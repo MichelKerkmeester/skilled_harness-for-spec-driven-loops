@@ -165,26 +165,6 @@
    ]
   },
   {
-   "name": "Group heading",
-   "layer": "molecules",
-   "folder": "group-heading",
-   "file": "src/components/group_heading.rs",
-   "gallery": "group-heading.png",
-   "states": [
-    "plain",
-    "clipped",
-    "folded",
-    "open",
-    "selected",
-    "panel needs you",
-    "panel failed",
-    "panel working",
-    "may need you",
-    "panel folded",
-    "panel narrow"
-   ]
-  },
-  {
    "name": "Markdown",
    "layer": "molecules",
    "folder": "markdown",
@@ -522,7 +502,6 @@
     "elsewhere rows",
     "filtered list",
     "a filter with no match",
-    "a folded group",
     "a scrolled list",
     "a bot with no questions",
     "a working bot that needs a look"

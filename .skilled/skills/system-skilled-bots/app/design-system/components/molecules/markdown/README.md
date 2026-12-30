@@ -44,7 +44,7 @@ One rendered line of a reply with each run styled by its meaning.
 
 | State | What changes |
 |---|---|
-| `inline` | Bold underlined heading in Text. Italic words in Text. Code in Code Text on Hover. List mark in Secondary |
+| `inline` | Bold underlined heading in Text. Italic words in Text. Code in Code Text on Hover. List mark in Frame Blue |
 | `block` | Fenced rust lines in one plain Text look in this frame |
 | `quote, tasks, table and rule` | Quote bar in Secondary. Done task in Done Green. Open task in Faint |
 | `highlighted block` | Fenced rust runs take per-kind colours when reply colouring stands on |
@@ -84,7 +84,7 @@ One rendered line of a reply with each run styled by its meaning.
 ### Inline runs
 
 - Inline code stands in Code Text on Hover.
-- A list item opens with `◦` in Secondary and one blank cell.
+- A list item opens with `◉` in Frame Blue and one blank cell.
 - The marker the reply typed never shows.
 - A quote line opens with `▎` in Secondary and one blank cell.
 - A done task opens with `✓` in Done Green.
@@ -106,7 +106,7 @@ One rendered line of a reply with each run styled by its meaning.
 - Every thought run takes the Thought ink.
 - Every thought run takes the italic weight.
 - Bold thought runs keep the bold weight.
-- The thought list mark is `•` in place of `◦`.
+- The thought list mark is `•` in place of `◉`.
 
 ### Tables and links
 
@@ -122,15 +122,15 @@ One rendered line of a reply with each run styled by its meaning.
 
 - Truecolour and 256 colours: runs take the named inks with Hover behind inline code.
 - 16 colours: runs take the nearest palette colour with no Hover fill.
-- 16 colours: the bullet mark and quote bar take the dim weight.
+- 16 colours: the quote bar takes the dim weight.
 
 ### Looks in mono and ASCII
 
 - Mono: no colour draws and bold and italic stay.
 - Mono: keyword runs stay bold while colouring stands on.
 - Mono: comment runs stay italic while colouring stands on.
-- Mono: the bullet mark and quote bar take dim weight.
-- `--ascii`: the bullet mark is `-` and the quote bar is `|`.
+- Mono: the quote bar takes dim weight.
+- `--ascii`: the bullet mark is `o` and the quote bar is `|`.
 - `--ascii`: a done task is `+` and an open task is `.`.
 
 ## Keyboard and mouse

@@ -18,7 +18,6 @@ Which part fits a need and how keys and the pointer act on it.
 | The row the keys act on | [Selection mark](../components/atoms/selection-mark/README.md) |
 | A plain rule with a title on it | [Rule](../components/atoms/rule/README.md) |
 | A button face at rest or lit | [Button look](../components/atoms/button-look/README.md) |
-| A heading over a group of rows | [Group heading](../components/molecules/group-heading/README.md) |
 | One row of a run with its facts | [Step row](../components/molecules/step-row/README.md) |
 | One turn of the talk | [Turn](../components/molecules/turn/README.md) |
 | The words a bot sends | [Composer](../components/organisms/composer/README.md) |

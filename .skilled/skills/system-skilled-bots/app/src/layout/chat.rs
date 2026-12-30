@@ -24,7 +24,7 @@ pub mod talk;
 
 use self::block::block_rows;
 use self::talk::{
-    active_permissions, answer_rows, page_answer, resting_rows, taken_back_rows, TalkRow,
+    active_permissions, answer_rows, ask_rows, page_answer, resting_rows, taken_back_rows, TalkRow,
 };
 use crate::ids::{EpochMs, Surface};
 use crate::layout::overlay::card::{card_content, card_view, saw, CardView};
@@ -32,10 +32,10 @@ use crate::layout::overlay::question_screen::{question_screen_fits, ScreenRoom};
 use crate::model::{parse_utc, ItemEntry, Role, RunEntry, RunState, TimelineEntry};
 use crate::state::card::{Card, Clock, Sort};
 use crate::state::{
-    chat_held_step_words, chat_queued_line, closing_line, file_list_matches, history_matches,
-    is_notice, local_day, page_item_at, page_items, page_schedule, page_unread, run_standing,
-    shown_timeline, waiting_items, working_run, ChatFailed, ChatMode, ChatSending, NoticeKey,
-    Overlay, PageItem, PaneState, Source, State, StatusLine, Zone,
+    ask_steps_held, chat_held_step_words, chat_queued_line, closing_line, file_list_matches,
+    history_matches, is_notice, local_day, page_item_at, page_items, page_schedule, page_unread,
+    run_standing, shown_timeline, waiting_items, working_run, ChatFailed, ChatMode, ChatSending,
+    NoticeKey, Overlay, PageItem, PaneState, Source, State, StatusLine, Zone,
 };
 use crate::style::metrics::{composer_max_rows, BODY_MARGIN, COMPOSER_FRAMED_ROWS, NARROW_BELOW};
 use crate::text::draft::wrap_draft;
@@ -107,8 +107,8 @@ pub enum ChatLine {
     /// One line of the question card at this index of the page's items, then which of its lines
     /// it is: a row of the question at rest or of the open card's box.
     Card(usize, usize),
-    /// One row of the answered question at this index of the page's items, or of what the take back
-    /// of an answer did.
+    /// One row of the answered question at this index of the page's items, of an ask or of what the
+    /// take back of an answer did.
     Answer(usize, usize),
     /// The one line of the expired questions' group at this index of the page's items.
     Expired(usize),
@@ -635,14 +635,26 @@ pub fn question_screen_rows(state: &State) -> usize {
         return 0;
     }
     card_view(state).map_or(0, |open| {
-        open.lines.len() + usize::from(state.size.rows >= PANEL_AIR_FROM_ROWS)
+        // The air row a tall screen keeps stands only where the screen's own last row is not
+        // already blank, so one blank row parts the keys row from the footer at every height.
+        let ends_blank = open
+            .lines
+            .last()
+            .is_some_and(|line| line.text().trim().is_empty());
+        open.lines.len() + usize::from(state.size.rows >= PANEL_AIR_FROM_ROWS && !ends_blank)
     })
+}
+
+/// Whether a list stands in the place of the input, where the list itself names what waits: the
+/// bots list, or the health list proper rather than the settings or one run's sheet.
+pub(crate) fn list_stands(state: &State) -> bool {
+    state.list_open || state.health_list_stands()
 }
 
 /// The folded question of the shown bot that still waits, absent while none does. This finds the
 /// item only; it does not lay out the transcript or build the hint's words.
 fn folded_question_item(state: &State) -> Option<&crate::model::InboxItem> {
-    if !state.conversation() || state.overlay.is_some() {
+    if !state.conversation() || state.overlay.is_some() || list_stands(state) {
         return None;
     }
     let bot = state.chat_view.bot.as_ref()?;
@@ -1025,8 +1037,8 @@ pub fn page_lines(state: &State, items: &[PageItem], width: usize) -> Vec<ChatLi
     lines_of(state, items, width, false)
 }
 
-/// The rows an answered question or a take back takes on the page, none for any other entry. `whole`
-/// leaves nothing of what was shown folded.
+/// The rows an ask, an answered question or a take back takes on the page, none for any other
+/// entry. `whole` leaves nothing of what was shown folded.
 pub fn talk_rows(state: &State, item: &PageItem, width: usize, whole: bool) -> Vec<TalkRow> {
     match item {
         PageItem::Answer(item, at) => {
@@ -1034,6 +1046,7 @@ pub fn talk_rows(state: &State, item: &PageItem, width: usize, whole: bool) -> V
         }
         PageItem::TakenBack(fate, at) => taken_back_rows(state, *fate, *at, width),
         PageItem::Card(card) => resting_rows(state, card, width),
+        PageItem::Ask { item, waits, .. } => ask_rows(state, item, *waits, width),
         _ => Vec::new(),
     }
 }
@@ -1067,9 +1080,17 @@ pub fn entry_run<'a>(state: &'a State, item: &'a PageItem) -> Option<&'a RunEntr
 }
 
 /// The entries a closing line stands under, by their index: the last entry of each run that has
-/// ended. A run the working line still stands for has not ended for the page.
+/// ended. A run the working line still stands for has not ended for the page. A run whose ask has
+/// its rows on the page ends on those, so it gets no line of its own.
 fn turn_ends(state: &State, items: &[PageItem]) -> BTreeSet<usize> {
     let working = working_run(state).filter(|_| working_line_stands(state));
+    let asked: BTreeSet<&str> = items
+        .iter()
+        .filter_map(|item| match item {
+            PageItem::Ask { run_at, .. } => run_at.as_deref(),
+            _ => None,
+        })
+        .collect();
     let mut by_run: BTreeMap<&str, usize> = BTreeMap::new();
     let mut ends = BTreeSet::new();
     for (at, item) in items.iter().enumerate() {
@@ -1078,6 +1099,8 @@ fn turn_ends(state: &State, items: &[PageItem]) -> BTreeSet<usize> {
         };
         if working.is_some_and(|working| working.run_id == run.run_id)
             || closing_line(state, run).is_none()
+            || (asked.contains(run.at.as_str())
+                && run_standing(state, run).state == RunState::NeedsYou)
         {
             continue;
         }
@@ -1085,22 +1108,10 @@ fn turn_ends(state: &State, items: &[PageItem]) -> BTreeSet<usize> {
             Some(id) => {
                 by_run.insert(id, at);
             }
-            // A run that only stopped to ask has no id, and its one entry is its last.
+            // A run without an id has one entry, so that one is its last.
             None => {
                 ends.insert(at);
             }
-        }
-    }
-    // While a read still lists the run that stopped to ask, the row its question brings stands for
-    // the same run and closes it alone.
-    let newest = by_run.iter().max_by_key(|(_, at)| **at).map(|(id, _)| *id);
-    if let Some(id) = newest.filter(|_| !ends.is_empty()) {
-        let asked = by_run
-            .get(id)
-            .and_then(|at| entry_run(state, &items[*at]))
-            .is_some_and(|run| run_standing(state, run).state == RunState::NeedsYou);
-        if asked {
-            by_run.remove(id);
         }
     }
     ends.extend(by_run.into_values());
@@ -1133,6 +1144,13 @@ fn lines_of(state: &State, items: &[PageItem], width: usize, whole: bool) -> Vec
         // The open question stands in the screen at the foot of the page, not in the talk above it.
         if question_screen_open(state)
             && matches!(item, PageItem::Card(card) if card_overlay(state, card).is_some())
+        {
+            continue;
+        }
+        // While a list stands in the place of the input, the page above it draws no question
+        // card: the list itself names the question. The card the cursor holds stays.
+        if list_stands(state)
+            && matches!(item, PageItem::Card(card) if card_overlay(state, card).is_none())
         {
             continue;
         }
@@ -1213,6 +1231,34 @@ fn lines_of(state: &State, items: &[PageItem], width: usize, whole: bool) -> Vec
                     None => resting_rows(state, card, width).len(),
                 };
                 lines.extend((0..rows).map(|row| ChatLine::Card(at, row)));
+                last_was_run = false;
+            }
+            PageItem::Ask { item: asked, .. } => {
+                // The run that asked is parked, so the page lists no row for it: its held steps
+                // draw here above the ask row, and once a read lists the run again its own row
+                // draws them and these stop.
+                if let Some(run_id) = ask_steps_held(state, asked) {
+                    let rows = kept::kept_rows(state, &run_id, width);
+                    if !rows.is_empty() {
+                        if !lines.is_empty() && !last_was_run {
+                            lines.push(ChatLine::Blank);
+                        }
+                        lines.extend(rows.into_iter().map(|row| {
+                            ChatLine::Kept(
+                                run_id.clone(),
+                                row.step.unwrap_or(kept::NO_STEP),
+                                row.row,
+                            )
+                        }));
+                    }
+                }
+                // The tool row and the waiting line are two blocks, a blank row apart.
+                for row in 0..talk_rows(state, item, width, whole).len() {
+                    if !lines.is_empty() {
+                        lines.push(ChatLine::Blank);
+                    }
+                    lines.push(ChatLine::Answer(at, row));
+                }
                 last_was_run = false;
             }
             PageItem::Answer(..) | PageItem::TakenBack(..) => {
@@ -1310,6 +1356,11 @@ fn lines_of(state: &State, items: &[PageItem], width: usize, whole: bool) -> Vec
             lines.push(ChatLine::Blank);
         }
         lines.push(ChatLine::StaleNote);
+    }
+    // The composer's blank goes with the composer, so the screen that stands in its place keeps
+    // the talk a blank row off its rule.
+    if !lines.is_empty() && state.size.rows >= TALK_AIR_FROM_ROWS && question_screen_open(state) {
+        lines.push(ChatLine::Blank);
     }
     lines
 }
@@ -1414,6 +1465,10 @@ pub fn card_drawn(state: &mut State) {
         && !stop_question_drawn(state)
     {
         state.timelines.stop_asks = None;
+    }
+    let line = crate::layout::palette::confirm_frame(state);
+    if let Some(menu) = state.palette.as_mut() {
+        menu.drawn = line;
     }
     let shown = card_shown(state);
     let Some(card) = state.card.as_mut() else {
@@ -2406,5 +2461,234 @@ mod tests {
                 );
             }
         }
+    }
+
+    /// The page of `hello` with one human message and these entries, oldest first.
+    fn page_with_entries(entries: Vec<TimelineEntry>) -> State {
+        use crate::ids::BotId;
+        use crate::model::{Message, TimelinePayload};
+        let mut state = State {
+            size: crate::state::Size { cols: 80, rows: 24 },
+            ..State::default()
+        };
+        state.chat_view.bot = Some(BotId("hello".to_string()));
+        state.chat.last_ok_at = Some(0);
+        state.inbox.last_ok_at = Some(0);
+        state.chat.rows.messages = vec![Message {
+            bot_id: "hello".to_string(),
+            role: Role::Human,
+            text: "go".to_string(),
+            at: "2026-11-25T21:00:00.000Z".to_string(),
+            ..Message::default()
+        }];
+        state.timelines.by_bot.insert(
+            "hello".to_string(),
+            crate::state::Shown {
+                payload: Some(TimelinePayload {
+                    bot_id: "hello".to_string(),
+                    entries,
+                    ..TimelinePayload::default()
+                }),
+                error: None,
+            },
+        );
+        state
+    }
+
+    /// One open decision item entry, asked at this instant, whose id is its run's id.
+    fn open_item(at: &str, id: &str) -> TimelineEntry {
+        TimelineEntry::Item(ItemEntry {
+            id: crate::ids::ItemId(id.to_string()),
+            at: at.to_string(),
+            question: "Ship it?".to_string(),
+            state: crate::model::ItemState::Open,
+            expires_at: "2026-11-26T01:14:04.000Z".to_string(),
+            ..ItemEntry::default()
+        })
+    }
+
+    /// One `say` record kept for a run, as a read that ended would leave it.
+    fn hold_say(state: &mut State, run_id: &str, text: &str) {
+        let record = crate::model::StepRecord {
+            seq: 1,
+            record: "say".to_string(),
+            text: Some(text.to_string()),
+            ..crate::model::StepRecord::default()
+        };
+        let id = state.kept.begin(run_id);
+        assert!(state.kept.add(id, run_id, vec![record], 0));
+        assert!(state
+            .kept
+            .finish(id, run_id, crate::state::FollowEnd::Ended));
+    }
+
+    /// The rows of one run's kept steps in the page's lines, by their places.
+    fn kept_at(lines: &[ChatLine], run: &str) -> Vec<usize> {
+        lines
+            .iter()
+            .enumerate()
+            .filter_map(|(at, line)| match line {
+                ChatLine::Kept(id, ..) if id == run => Some(at),
+                _ => None,
+            })
+            .collect()
+    }
+
+    /// The places of the ask and answer rows in the page's lines.
+    fn answer_at(lines: &[ChatLine]) -> Vec<usize> {
+        lines
+            .iter()
+            .enumerate()
+            .filter_map(|(at, line)| match line {
+                ChatLine::Answer(..) => Some(at),
+                _ => None,
+            })
+            .collect()
+    }
+
+    /// The steps of the run that asked draw above the ask row while the page lists no run for
+    /// it, and the ask row keeps its place under them.
+    #[test]
+    fn the_asking_runs_steps_draw_above_the_ask_row() {
+        let mut state = page_with_entries(vec![open_item("2026-11-25T21:01:00.000Z", "r1")]);
+        hold_say(
+            &mut state,
+            "r1",
+            "Two codes can be handled in more than one way.",
+        );
+        let lines = chat_lines(&state, 80);
+        let kept = kept_at(&lines, "r1");
+        let asked = answer_at(&lines);
+        assert!(!kept.is_empty(), "the held steps draw: {lines:?}");
+        assert!(!asked.is_empty(), "the ask row stands: {lines:?}");
+        assert!(
+            kept.iter().all(|at| *at < asked[0]),
+            "the steps stand above the ask row: {lines:?}"
+        );
+    }
+
+    /// Once the read lists the run again, its own row draws the steps and the ask row adds none,
+    /// so no step is drawn twice.
+    #[test]
+    fn the_listed_run_draws_its_steps_once() {
+        let mut state = page_with_entries(vec![
+            TimelineEntry::Run(RunEntry {
+                at: "2026-11-25T21:00:30.000Z".to_string(),
+                run_id: Some("r1".to_string()),
+                state: "done".to_string(),
+                ..RunEntry::default()
+            }),
+            open_item("2026-11-25T21:01:00.000Z", "r1"),
+        ]);
+        hold_say(
+            &mut state,
+            "r1",
+            "Two codes can be handled in more than one way.",
+        );
+        let lines = chat_lines(&state, 80);
+        assert_eq!(
+            kept_at(&lines, "r1").len(),
+            kept::kept_rows(&state, "r1", 80).len(),
+            "the steps draw once, from the run's own row: {lines:?}"
+        );
+    }
+
+    /// Two open asks of one bot each draw their own run's steps above their own ask row, and no
+    /// step is drawn twice.
+    #[test]
+    fn two_open_asks_each_draw_their_own_runs_steps() {
+        let mut state = page_with_entries(vec![
+            open_item("2026-11-25T21:01:00.000Z", "r1"),
+            open_item("2026-11-25T21:02:00.000Z", "r2"),
+        ]);
+        hold_say(&mut state, "r1", "The first question's work.");
+        hold_say(&mut state, "r2", "The second question's work.");
+        let lines = chat_lines(&state, 80);
+        let (first, second) = (kept_at(&lines, "r1"), kept_at(&lines, "r2"));
+        assert_eq!(first.len(), kept::kept_rows(&state, "r1", 80).len());
+        assert_eq!(second.len(), kept::kept_rows(&state, "r2", 80).len());
+        assert!(
+            first[0] < second[0] && second[0] < *answer_at(&lines).last().expect("an ask row"),
+            "each run's steps stand above its own ask row: {lines:?}"
+        );
+    }
+
+    /// An ask that expired still draws its run's steps above the group's ask row.
+    #[test]
+    fn an_expired_ask_draws_its_runs_steps_above_its_row() {
+        let mut state = page_with_entries(vec![open_item("2026-11-25T21:01:00.000Z", "r1")]);
+        state.now = parse_utc("2026-11-26T02:00:00.000Z").expect("a fixed clock");
+        hold_say(
+            &mut state,
+            "r1",
+            "Two codes can be handled in more than one way.",
+        );
+        let lines = chat_lines(&state, 80);
+        let kept = kept_at(&lines, "r1");
+        let asked = answer_at(&lines);
+        assert!(!kept.is_empty(), "the held steps draw: {lines:?}");
+        assert!(!asked.is_empty(), "the group's ask row stands: {lines:?}");
+        assert!(
+            kept.iter().all(|at| *at < asked[0]),
+            "the steps stand above the ask row: {lines:?}"
+        );
+    }
+
+    /// A folded question stands above a plain conversation and gives way while a list is open,
+    /// and comes back when the list closes.
+    #[test]
+    fn the_folded_question_gives_way_while_a_list_is_open() {
+        use crate::ids::{BotId, ItemId};
+        use crate::model::{InboxItem, ItemState};
+        let mut state = State {
+            size: crate::state::Size { cols: 80, rows: 24 },
+            ..State::default()
+        };
+        state.chat_view.bot = Some(BotId("hello".to_string()));
+        state.chat.last_ok_at = Some(0);
+        state.inbox.last_ok_at = Some(0);
+        state.inbox.rows = vec![InboxItem {
+            id: ItemId("q".to_string()),
+            bot_id: "hello".to_string(),
+            question: "Ship it?".to_string(),
+            state: ItemState::Open,
+            at: "2026-11-25T21:12:04.000Z".to_string(),
+            expires_at: "2026-11-26T01:14:04.000Z".to_string(),
+            ..InboxItem::default()
+        }];
+        state.closed_questions = vec![ItemId("q".to_string())];
+        assert!(folded_question_stands(&state), "it stands on a plain page");
+        state.list_open = true;
+        assert!(
+            !folded_question_stands(&state),
+            "it gives way under the bots list"
+        );
+        state.list_open = false;
+        assert!(
+            folded_question_stands(&state),
+            "it comes back when the list closes"
+        );
+    }
+
+    /// While a list is open the page above it draws no question card, since the list names the
+    /// question, and the ask row with its waiting line stays.
+    #[test]
+    fn no_question_card_stands_above_an_open_list() {
+        let mut state = page_with_entries(vec![open_item("2026-11-25T21:01:00.000Z", "r1")]);
+        let cards = |state: &State| {
+            chat_lines(state, 80)
+                .iter()
+                .filter(|line| matches!(line, ChatLine::Card(..)))
+                .count()
+        };
+        assert!(cards(&state) > 0, "the card stands on a plain page");
+        state.list_open = true;
+        assert_eq!(cards(&state), 0, "no card stands above the list");
+        assert!(
+            chat_lines(&state, 80)
+                .iter()
+                .any(|line| matches!(line, ChatLine::Answer(..))),
+            "the ask row stays above the list"
+        );
     }
 }

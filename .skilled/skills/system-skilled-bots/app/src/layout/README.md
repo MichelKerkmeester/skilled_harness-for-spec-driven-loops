@@ -5,7 +5,7 @@ trigger_phrases:
   - "bots-tui layout geometry"
   - "frame bands and pane geometry"
   - "answer panel rows and palette confirm fit"
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # bots-tui src/layout: where things go on the screen
@@ -39,7 +39,7 @@ layout/
 ├── chat/
 │   ├── block.rs # the steps under a run at work: whole thoughts and the lines of the tools, or one line each in a small window
 │   ├── groups.rs # which calls fold into one quiet line, and the sentence that line reads
-│   ├── kept.rs  # the kept steps of a finished run, laid out where the run stands
+│   ├── kept.rs  # the kept steps of a run, laid out where the run stands or above the ask that parked it
 │   └── talk.rs  # the rows of a question at rest and of an answered one, and how a run stands in words
 └── README.md
 ```
@@ -78,7 +78,7 @@ layout/
 
 Every offset goes through saturating arithmetic, so a smaller frame yields empty rectangles and never an underflow. `body_rect(state)` builds a rectangle from the state's size, takes the body band from `bands` and splits it with `split_body`, so the reducer and the frame never disagree about where the pane sits or how wide a line in it is. `components::too_small` owns the one line the shell draws when the terminal is below the floor.
 
-`split_body(body)` returns a `BodySplit` with the region the main panes draw into, rules included: the body less `BODY_MARGIN` (1) page column at each side, at every width. No column stands beside the page, and the bots list opens over the lower part of the page rather than in a region of the body. `split_in(body, state)` gives the draw, the click and the key logic one split. Inside a region `pane::geometry` draws a rule around each pane from `RULED_FROM_ROWS` (3) rows.
+`split_body(body)` returns a `BodySplit` with the region the main panes draw into, rules included: the body less `BODY_MARGIN` (1) page column at each side, at every width. No column stands beside the page, and the bots list stands in the place of the input rather than in a region of the body. `split_in(body, state)` gives the draw, the click and the key logic one split. Inside a region `pane::geometry` draws a rule around each pane from `RULED_FROM_ROWS` (3) rows.
 
 ### Pane geometry
 
@@ -96,7 +96,7 @@ Every pane's text stands two columns inside its rule, the side and one blank, an
 
 ### The fixed rows above the input
 
-The fixed rows stand between the transcript's window and the input's top rule and do not scroll. From top to bottom they are the notice, the held step, the search line or rename prompt, the queued line, the file list, the folded question and the working line, and `chat_head_rows(state)` counts them in that order with their blanks. A row stands only while there is something to say.
+The fixed rows stand between the transcript's window and the input's top rule and do not scroll. From top to bottom they are the notice, the held step, the search line or rename prompt, the queued line, the file list, the folded question and the working line, and `chat_head_rows(state)` counts them in that order with their blanks. A row stands only while there is something to say. The folded question's row and card give way while a list stands in the place of the input, where the list itself names the question, and come back when the list closes.
 
 `working_line_stands(state)` is true while a send is out to the shown bot or the shown bot has a working run on a conversation page, so a run this app did not send gets the row too, and false while the bot's open question holds the keys in place of the input. `working_line_rows(state)` is the one row the line takes, plus the blank row above it on a conversation page from `TALK_AIR_FROM_ROWS` (24) rows on. `input_air_rows(state)` counts the blank between that line, or the talk, and the input's top rule from the same height on, and none where a scrolled window's marker stands on that rule. A screen that is not a conversation keeps one blank under the line from `PANEL_AIR_FROM_ROWS` (36) rows on. `working_began(state)` is the instant the line counts its time from: the working run's own start, or the send's own start until the page names the run it began, which `sent_run_works(state)` decides. The transcript draws no head row for a run the working line stands for, so the line is the only row that says a run works.
 
@@ -138,7 +138,7 @@ An open question docks under nothing. `card_view(state)` returns the open card a
 
 `confirm_text(verb, bot, name)` builds the two rows a verb waits on: the question with what follows from a yes, such as `Pause digest?  Its schedule stops until you resume it`, and the command under it, `bots pause -- digest`. `name` is the bot's alias with its id behind it and the command holds the id. `pass_confirm_text(name)` words the confirm line of `no questions`. `Enter` says yes and `Esc` goes back. The names are made printable. `chat.rs`'s `rename_line(text, width)` draws the rename prompt's row at one width, keeping the end of the typed text and the caret in view and dropping the keys before the text would shrink under eight cells.
 
-`palette_confirm_shown(state)` reports whether the frame shows the confirm line whole, and the key handler asks it before a send, so a confirm line the operator cannot read whole never sends. The footer asks it too and leaves `Enter Yes` out while the line is missing. `components/palette_panel.rs` reads `Menu.confirm` to decide whether to draw the line under its entries, and `components/palette_confirm.rs` builds the line itself.
+`palette_confirm_shown(state)` reports whether the frame shows the confirm line whole, and `confirm_frame(state)` names the line a frame draws whole, none in a window too small for the screen. `card_drawn` records it after each whole frame, and the key handler sends only where `confirm_was_drawn(state)` finds the line that stands now to be the recorded one, so a confirm line the operator did not read whole never sends. The footer asks it too and leaves `Enter Yes` out while the line is missing. `components/palette_panel.rs` reads `Menu.confirm` to decide whether to draw the line under its entries, and `components/palette_confirm.rs` builds the line itself.
 
 ---
 

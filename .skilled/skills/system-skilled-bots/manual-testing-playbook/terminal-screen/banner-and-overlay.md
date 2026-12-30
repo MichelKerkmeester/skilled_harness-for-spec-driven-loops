@@ -1,7 +1,7 @@
 ---
 title: "BOT-045 -- Every bound key is drawn in the frame that binds it"
 description: "This scenario proves that every bound key is drawn in the frame that binds it or listed in the help panel for the same place, that the bots list draws its own keys row, that the source names `1-9 Choose`, `↑↓ Move` and `Enter Send` for an open question and no letter that denies or approves, that the command menu names `Enter Run` and `Esc Back`, and that a conversation draws no status bar and no tab row."
-version: 1.0.15.0
+version: 1.0.16.0
 ---
 
 # BOT-045 -- Every bound key is drawn in the frame that binds it
@@ -63,7 +63,7 @@ rg -o 'Enter Open|↑↓ Move|1-9 Choose|Type your answer|Enter Send|Esc Back|En
 diff "$W/overlay.txt" "$W/overlay-seen.txt"; echo "exit=$?"
 rg -n 'label: "[a-z] ' "$REPO_ROOT/.skilled/skills/system-skilled-bots/app/src/keys/overlay.rs"; echo "exit=$?"
 # 5. Turn 5: read the bots list layer's own title, bot and keys rows. No row draws the open bots.
-rg -n 'pub fn (list_title_line|list_bot_line|list_keys_line)' "$REPO_ROOT/.skilled/skills/system-skilled-bots/app/src/components/sidebar.rs"; echo "exit=$?"
+rg -n 'pub fn (list_title_line|bot_line|list_keys_line)' "$REPO_ROOT/.skilled/skills/system-skilled-bots/app/src/components/sidebar.rs"; echo "exit=$?"
 # Last. Remove the throwaway world.
 rm -rf "$W"
 ```
@@ -82,19 +82,19 @@ rm -rf "$W"
 
 ### Turn 4 -- the list, menu and card labels stand in the source
 
-- Expected: `diff` prints nothing and `exit=0`, so the source holds exactly `Enter Open`, `↑↓ Move`, `1-9 Choose`, `Type your answer`, `Enter Send`, `Esc Back` and `Enter Run`. The list itself draws its own keys row ` ↑↓ move · Enter open · Esc close` from `list_keys_line` in `src/components/sidebar.rs`, not from these table labels.
+- Expected: `diff` prints nothing and `exit=0`, so the source holds exactly `Enter Open`, `↑↓ Move`, `1-9 Choose`, `Type your answer`, `Enter Send`, `Esc Back` and `Enter Run`. The list itself draws its own keys row `type to search · ↑↓ move · Enter open · / actions · Esc close` from `list_keys_line` in `src/components/sidebar.rs`, not from these table labels.
 - Expected: the last search finds nothing and prints `exit=1`, so no single letter is a key on a question.
 
 ### Turn 5 -- the bots list layer draws its own title, bot and keys rows
 
-- Expected: three matches, one each for `list_title_line`, `list_bot_line` and `list_keys_line`, with exit 0.
+- Expected: three matches, one each for `list_title_line`, `bot_line` and `list_keys_line`, with exit 0.
 
 ### Expected
 
 - `test result: ok` on both tests.
 - Both `diff` runs printing nothing with `exit=0`.
 - `Enter Open`, `↑↓ Move`, `1-9 Choose`, `Type your answer`, `Enter Send`, `Esc Back` and `Enter Run` each present, and no single-letter label in `keys/overlay.rs`.
-- The three list layer functions `list_title_line`, `list_bot_line` and `list_keys_line`.
+- The three list layer functions `list_title_line`, `bot_line` and `list_keys_line`.
 
 ### Evidence
 
@@ -112,7 +112,7 @@ Both `cargo test` outputs with their exits, both `diff` exits with their empty o
 2. `no test target named render_keys`: the test file is missing. Check that `tests/render_keys.rs` exists in the crate.
 3. The test fails at 80x24: a key-table row's label is neither drawn in its frame nor listed in the help panel for that place. Read the view that draws that row's context and the groups in `src/state/help.rs`.
 4. The test fails at 30x7: the too-small frame draws more than the resize line. Read the too-small branch and draw the resize line alone.
-5. The list layer draws no keys row: read `list_keys_line` in `src/components/sidebar.rs`, which draws ` ↑↓ move · Enter open · Esc close` and `Esc Clear filter` while a filter is on.
+5. The list layer draws no keys row: read `list_keys_line` in `src/components/sidebar.rs`, which draws `type to search · ↑↓ move · Enter open · / actions · Esc close`, drops `↑↓ move` and then `Ctrl+N next question` when the row is too narrow, and says `Esc clear` while a search is on.
 6. The letter search finds a row: a single letter became a key on a question. Read that row in `keys/overlay.rs`, because every letter there must open the line for your words.
 7. The list layer draws no bot row: the status read named no bot. Wait for the status read and read `bots_by_attention` in `src/state/attention.rs`.
 

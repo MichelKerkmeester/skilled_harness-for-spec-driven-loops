@@ -61,16 +61,17 @@ use ratatui::layout::Rect;
 
 use crate::ids::{BotId, EpochMs, ItemId};
 use crate::model::{
-    ActivityGroup, BoardRow, InboxItem, Routine, StandingGrant, StatusPayload, Transcript,
+    ActivityGroup, BoardRow, InboxItem, Routine, StandingGrant, StatusPayload, StatusRow,
+    Transcript,
 };
 use crate::style::metrics::{CHROME_ROWS, MIN_COLS, MIN_ROWS};
 
 pub use attention::{
-    answered_items, baseline_seen, bot_mark, bot_working, bots_at_work, bots_by_attention,
-    failed_draft, failed_runs, group_counts, group_of, next_card, next_needs_you, note_seen,
-    panel_bots, passes_filter, preview, questions_unread, quiet_for, run_failed, shown_bot,
-    shown_last_run_id, step_bot, step_order, unseen, unseen_count, waiting_items, waiting_walk,
-    working_row, BotMark, Group, Outcome as PreviewOutcome, PanelFilter, Preview, Step, QUIET_MS,
+    baseline_seen, bot_mark, bot_working, bots_at_work, bots_by_attention, failed_draft,
+    failed_runs, group_counts, group_of, next_card, next_needs_you, note_seen, preview,
+    questions_unread, quiet_for, run_failed, shown_bot, shown_last_run_id, step_bot, step_order,
+    unseen, unseen_count, waiting_items, waiting_walk, working_row, BotMark, Group,
+    Outcome as PreviewOutcome, Preview, Step, QUIET_MS,
 };
 pub use chat::{
     chat_bots, chat_held, chat_held_step_words, chat_queued_line, chat_unanswered,
@@ -82,6 +83,7 @@ pub use chat::{
 
 pub(crate) use attention::{unread_question_at, waiting};
 pub(crate) use chat::history_preview;
+pub(crate) use timeline::{ask_run_id, ask_steps_held, item_run_id};
 
 pub use context::{
     chat_fields_open, cond, context_stack, exit_hint_text, read_branch, ExitHint, EXIT_HINT_MS,
@@ -91,8 +93,9 @@ pub(crate) use context::detail_open;
 use context::{cond_with, help_stack, stack_of};
 
 pub use health::{
-    health_rows, reason_headline, run_input_bot, run_rows, settings_rows, sheet_asks_why, Health,
-    HealthRow, PageInk, PageLead, RunRead, Settings, CALM_LINE,
+    change_setting, health_rows, health_stops, health_target, picked_health, picked_setting,
+    reason_headline, run_input_bot, run_rows, settings_rows, sheet_asks_why, Health, HealthPick,
+    HealthRow, Locks, PageInk, PageLead, RunRead, Setting, SettingRow, Settings, CALM_LINE,
 };
 
 pub use help::{help_groups, help_key_rows, help_lines, Help};
@@ -123,7 +126,7 @@ pub use pointer::{Armed, Button};
 
 pub use palette::{
     ask_line, initials_at, menu_bot, palette_armed, palette_listed, pass_offer, pause_verb,
-    run_label, Command, MenuEntry, Palette, PASS_HOURS,
+    run_label, Command, ConfirmLine, MenuEntry, Palette, PASS_HOURS,
 };
 
 pub(crate) use palette::palette_keys;
@@ -263,12 +266,11 @@ pub struct State {
     /// Whether the bots list is open as a layer over the page. The conversation underneath keeps
     /// its draft, caret, scroll and mode while the layer is open.
     pub list_open: bool,
-    /// The quiet panel groups the operator opened, which otherwise draw folded on a crowded panel.
-    pub panel_open: Vec<Group>,
-    /// The quiet panel groups the operator folded, which otherwise draw open on a panel that fits.
-    pub panel_folded: Vec<Group>,
-    /// The one-list view the bots panel keeps, absent while it lists every bot.
-    pub panel_filter: Option<PanelFilter>,
+    /// The typed search of the bots list, which narrows it to the bots it matches.
+    pub bots_search: String,
+    /// The bot the pick of the bots list was put on, absent until it was moved. It moves apart
+    /// from the shown bot, so moving it leaves the page as it is.
+    pub bots_pick: Option<String>,
     /// The chosen bot's conversation, read by the chat pane.
     pub chat: Remote<Transcript>,
     /// The chat pane's bot, mode, draft, history, scroll and send in flight.
@@ -470,9 +472,8 @@ impl Default for State {
             grants_read_at: None,
             zone: Zone::Pane,
             list_open: false,
-            panel_open: Vec::new(),
-            panel_folded: Vec::new(),
-            panel_filter: None,
+            bots_search: String::new(),
+            bots_pick: None,
             chat: Default::default(),
             chat_view: Default::default(),
             tabs: BotTabs::default(),
@@ -610,6 +611,14 @@ impl State {
             .is_some_and(|health| health.run.is_some())
     }
 
+    /// Whether the health list proper stands, rather than the settings list or one run's sheet:
+    /// the list itself names the channels that do not listen and the bots that wait.
+    pub fn health_list_stands(&self) -> bool {
+        self.health
+            .as_ref()
+            .is_some_and(|open| !open.settings && open.run.is_none())
+    }
+
     /// Whether the terminal is too small to draw the screen.
     pub fn too_small(&self) -> bool {
         self.size.cols < MIN_COLS || self.size.rows < MIN_ROWS
@@ -683,6 +692,9 @@ impl State {
 /// zone in the same breath, so the list and the zone that holds the keys never disagree: the list
 /// is open exactly while the panel is the zone.
 pub fn open_list(state: &mut State) {
+    state.bots_search.clear();
+    state.bots_pick = None;
+    state.panel_elsewhere = None;
     state.list_open = true;
     state.zone = Zone::Panel;
 }
@@ -692,6 +704,48 @@ pub fn open_list(state: &mut State) {
 pub fn close_list(state: &mut State) {
     state.list_open = false;
     state.zone = Zone::Pane;
+}
+
+/// Whether a name holds the typed search, case aside. An empty search holds everywhere.
+pub fn search_matches(name: &str, search: &str) -> bool {
+    name.to_lowercase().contains(&search.to_lowercase())
+}
+
+/// The bots the list draws under its typed search, in attention order. A bot matches by the name
+/// the screen draws for it or by its id.
+pub fn listed_bots(state: &State) -> Vec<&StatusRow> {
+    bots_by_attention(state)
+        .into_iter()
+        .filter(|row| {
+            search_matches(&bot_name(state, &row.bot_id), &state.bots_search)
+                || search_matches(&row.bot_id, &state.bots_search)
+        })
+        .collect()
+}
+
+/// How many bots wait on an answer, whatever the search shows.
+pub fn bots_waiting(state: &State) -> usize {
+    bots_by_attention(state)
+        .into_iter()
+        .filter(|row| group_of(state, row) == Group::NeedsYou)
+        .count()
+}
+
+/// The bot the pick of the bots list stands on: where it was put, else the shown bot, else the
+/// first one listed. None while the search matches no bot or the pick stands on another
+/// repository.
+pub fn picked_bot(state: &State) -> Option<&str> {
+    if state.picked_elsewhere().is_some() {
+        return None;
+    }
+    let listed = listed_bots(state);
+    let shown = state.chat_view.bot.as_ref().map(|bot| bot.0.as_str());
+    [state.bots_pick.as_deref(), shown]
+        .into_iter()
+        .flatten()
+        .find_map(|wanted| listed.iter().find(|row| row.bot_id == wanted))
+        .or_else(|| listed.first())
+        .map(|row| row.bot_id.as_str())
 }
 
 /// The state the screen opens in: the page, waiting for the first status read to choose a bot and

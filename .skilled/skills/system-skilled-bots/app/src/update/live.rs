@@ -1722,13 +1722,16 @@ mod tests {
             .position(|row| row.contains("digest"))
             .expect("digest is drawn in the list") as u16;
         let shown = |state: &State| state.chat_view.bot.clone().expect("a bot is shown").0;
-        update(
-            &mut state,
-            Msg::Click {
-                column: 8,
-                row: digest_row,
-            },
-        );
+        // The first click picks the row and the second one opens it.
+        for _ in 0..2 {
+            update(
+                &mut state,
+                Msg::Click {
+                    column: 8,
+                    row: digest_row,
+                },
+            );
+        }
         assert_eq!(shown(&state), "digest");
     }
 

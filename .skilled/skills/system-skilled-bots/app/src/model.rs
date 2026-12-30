@@ -1284,21 +1284,6 @@ fn required_true() -> bool {
     true
 }
 
-/// The short name a batch tab carries: the first words of the question.
-pub fn tab_name(question: &str) -> String {
-    let mut name = String::new();
-    for (at, word) in question.split_whitespace().take(3).enumerate() {
-        if at > 0 {
-            name.push(' ');
-        }
-        name.push_str(word);
-    }
-    if name.is_empty() {
-        name.push_str("Question");
-    }
-    name
-}
-
 /// Reads a JSON null as an empty list, so a null `options` key parses.
 fn null_as_empty<'de, D>(deserializer: D) -> Result<Vec<String>, D::Error>
 where
@@ -2140,10 +2125,6 @@ mod tests {
         assert_eq!(
             serde_json::to_string(&answers[0]).expect("serializes"),
             r#"{"questionId":"q1","text":"yes","selected":[],"note":null}"#
-        );
-        assert_eq!(
-            tab_name("Which channel should hold the notes?"),
-            "Which channel should"
         );
     }
 }

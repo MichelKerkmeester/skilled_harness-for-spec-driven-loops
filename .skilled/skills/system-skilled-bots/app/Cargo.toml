@@ -25,3 +25,8 @@ libc = "0.2"
 
 [profile.release]
 panic = "unwind"
+
+# The frame tests draw a card at hundreds of window sizes, which takes about ten minutes without
+# optimisation. Debug assertions and overflow checks stay on, and no shipped build changes.
+[profile.test]
+opt-level = 2

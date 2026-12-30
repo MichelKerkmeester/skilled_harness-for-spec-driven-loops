@@ -1,6 +1,6 @@
 {
   "baseline_prose_count": 501,
-  "derived_count": 850,
+  "derived_count": 849,
   "directories": [
     ".",
     ".claude",
@@ -618,7 +618,6 @@
     ".skilled/skills/system-skilled-bots/app/design-system/components/molecules/activity-row",
     ".skilled/skills/system-skilled-bots/app/design-system/components/molecules/detail-block",
     ".skilled/skills/system-skilled-bots/app/design-system/components/molecules/empty-state",
-    ".skilled/skills/system-skilled-bots/app/design-system/components/molecules/group-heading",
     ".skilled/skills/system-skilled-bots/app/design-system/components/molecules/markdown",
     ".skilled/skills/system-skilled-bots/app/design-system/components/molecules/palette-confirm",
     ".skilled/skills/system-skilled-bots/app/design-system/components/molecules/pane-frame",

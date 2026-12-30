@@ -358,7 +358,12 @@ fn alt_digits_and_brackets_bind_nothing() {
             Key::Char(']'),
             Key::Char('1'),
         ] {
-            assert_eq!(resolve(stack, &key, &cond), None, "{key:?} on {stack:?}");
+            // On the list a plain character is typed into its search.
+            let typed = match key {
+                Key::Char(c) if stack[0] == Context::Panel => Some(Action::SearchType(c)),
+                _ => None,
+            };
+            assert_eq!(resolve(stack, &key, &cond), typed, "{key:?} on {stack:?}");
         }
     }
     assert_eq!(
@@ -394,6 +399,35 @@ fn tab_toggles_focus_from_every_zone() {
         }));
 }
 
+/// Shift+Tab goes back a question on a card that asks several and reads as Tab everywhere else.
+#[test]
+fn shift_tab_reads_as_tab_outside_a_card_of_several_questions() {
+    let card = [Context::Card, Context::Overlay];
+    let batch = Cond {
+        batch: true,
+        ..Cond::default()
+    };
+    assert_eq!(
+        resolve(&card, &Key::ShiftTab, &batch),
+        Some(Action::PrevQuestionTab)
+    );
+    assert_eq!(
+        resolve(&card, &Key::Tab, &batch),
+        Some(Action::NextQuestionTab)
+    );
+    for stack in [
+        &card[..],
+        &[Context::Composer],
+        &[Context::Panel, Context::Main],
+    ] {
+        assert_eq!(
+            resolve(stack, &Key::ShiftTab, &Cond::default()),
+            Some(Action::ToggleFocus),
+            "{stack:?}"
+        );
+    }
+}
+
 /// Esc undoes the nearest thing, never quitting: a card goes one step back, a panel filter comes
 /// off, a page at rest opens the bots list, and the open list closes on the next Esc.
 #[test]
@@ -423,20 +457,6 @@ fn esc_ladder() {
         resolve(&page, &Key::Esc, &Cond::default()),
         Some(Action::FocusPanel)
     );
-    // A panel filter is the next rung down: the filter comes off, and only then do the keys move,
-    // on the page and in the panel alike.
-    let filtered = Cond {
-        filtered: true,
-        ..Cond::default()
-    };
-    assert_eq!(
-        resolve(&page, &Key::Esc, &filtered),
-        Some(Action::ClearFilter)
-    );
-    assert_eq!(
-        resolve(&[Context::Panel, Context::Main], &Key::Esc, &filtered),
-        Some(Action::ClearFilter)
-    );
     assert_eq!(
         resolve(
             &[Context::Panel, Context::Main],
@@ -448,7 +468,7 @@ fn esc_ladder() {
     );
     // The live view stands over the page, so its Esc closes the view before any rung of the page.
     assert_eq!(
-        resolve(&[Context::Live], &Key::Esc, &filtered),
+        resolve(&[Context::Live], &Key::Esc, &Cond::default()),
         Some(Action::Close)
     );
     assert!(rows()
@@ -566,12 +586,12 @@ fn palette_up_and_down_move_the_selection() {
     // The shown bot names the bot its six verbs act on, so the menu holds more than two entries.
     state.chat_view.bot = Some(crate::ids::BotId("digest".to_string()));
     crate::update::update(&mut state, crate::state::Msg::Key(Key::Ctrl('p')));
-    // The six verbs, the commands that open something, the three panel filters, what a letter does
+    // The six verbs, the commands that open something, what a letter does
     // in the bots list and the other keys of the page, each named once. The output toggle keeps
     // its key entry, and the transcript stands apart as a command with no key, where the
     // transcript alone stood before.
     let count = crate::state::palette_listed(&state).len();
-    assert_eq!(count, 33);
+    assert_eq!(count, 30);
 
     crate::update::update(&mut state, crate::state::Msg::Key(Key::Down));
     let palette = state.palette.as_ref().expect("the palette is open");
@@ -600,7 +620,7 @@ fn palette_up_and_down_move_the_selection() {
 /// Every overlay row binds in the overlay context and carries a label the footer can draw.
 #[test]
 fn overlay_bindings_carry_labels() {
-    assert_eq!(OVERLAY_ROWS.len(), 48);
+    assert_eq!(OVERLAY_ROWS.len(), 51);
     for row in OVERLAY_ROWS {
         let key = row.key;
         assert!(
@@ -698,10 +718,7 @@ fn shell_split_sits_before_the_main_quit_keys() {
     assert_eq!(SHELL_ROWS[SHELL_SPLIT].context, Context::Main);
     assert_eq!(SHELL_ROWS[SHELL_SPLIT].key, KeyMatch::Exact(Key::Ctrl('c')));
     assert_eq!(SHELL_ROWS[SHELL_SPLIT - 1].context, Context::Panel);
-    assert_eq!(
-        SHELL_ROWS[SHELL_SPLIT - 1].key,
-        KeyMatch::Exact(Key::Char('r'))
-    );
+    assert_eq!(SHELL_ROWS[SHELL_SPLIT - 1].key, KeyMatch::Printable);
 }
 
 /// The chat rows add no palette entry, so the palette's frame is the same on the panel and the page.
@@ -850,7 +867,14 @@ fn a_letter_on_the_page_is_text() {
         );
     }
     let list = [Context::Panel, Context::Main];
-    for (c, action) in [('e', Action::EditBot), ('r', Action::Refresh)] {
+    // On the list a letter is text for the search, and the two keys that lead on stay.
+    for c in ['a', 'e', 'p', 'r'] {
+        assert_eq!(
+            resolve(&list, &Key::Char(c), &empty),
+            Some(Action::SearchType(c))
+        );
+    }
+    for (c, action) in [('/', Action::OpenPalette), ('?', Action::OpenHelp)] {
         assert_eq!(resolve(&list, &Key::Char(c), &empty), Some(action));
     }
 }

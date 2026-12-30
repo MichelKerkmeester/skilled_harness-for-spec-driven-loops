@@ -75,7 +75,7 @@ The six look tests in the crate root, one line each:
 | `vr_09_the_dark_operator_turn_stands_on_the_band` | On the dark page the operator's turn stands on the `#221f1e` band across the pane's text width at the truecolor and 256 tiers, and mono drops the band. |
 | `vr_09_a_reply_opens_on_its_mark_with_no_head_above_it` | A reply opens on its own mark with no head row above it: the row above stands empty where a blank separated the turns before, the reply's words start in the same column as the operator's after the mark and its gap, and no facts line follows the text. |
 | `vr_09_composer_mark_stays_quiet_while_typing` | The composer's prompt stays muted at rest and while a draft is written, and the input stands between two full-width rules that keep one weight in both, so only the draft text says that the line takes the keys. |
-| `vr_09_folded_ask_draws_from_16_body_rows` | The open question draws once, as the card at the foot of the page, and never as a line of its own above the composer. |
+| `vr_09_folded_ask_draws_from_16_body_rows` | The open question draws once, as the screen in the place of the input, and never as an ask line of its own above it. |
 | `vr_09_newest_turn_meets_the_input_at_every_size` | A desktop transcript that fits reads from the top, two rows under the caption, while a narrow or short body keeps its newest turn above the composer and a filled desktop window keeps that same bottom edge. |
 | `vr_09_a_desktop_window_that_cannot_hold_the_conversation_ends_on_its_last_row` | A desktop window that cannot hold the whole conversation ends on the newest turn's last text row, with its empty rows above its lines, and a scrolled window spends that last row on the count of the lines below. |
 

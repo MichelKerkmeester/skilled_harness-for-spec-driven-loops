@@ -14,6 +14,8 @@ An open question of the shown bot that waits for your answer.
 
 - Choose a numbered answer of the shown bot.
 - Type your own words as the answer.
+- Read the ask in the transcript as `● Ask 1 question`, with `✻ Waiting for your answer (asked HH:MM)` under it while it waits.
+- Answer several questions of one ask through their tabs and the Send screen.
 - Read the evidence the bot shows for what it wants to do.
 - Put the question off and answer it later.
 - Fold the question away and bring it back.
@@ -23,6 +25,7 @@ An open question of the shown bot that waits for your answer.
 | Area | Holds | Built from |
 |---|---|---|
 | Screen | The question between two rules in the place of the input | [Question card](../../components/organisms/question-card/README.md) |
+| Transcript | The ask as `● Ask 1 question` and the waiting line under it | [Timeline event](../../components/organisms/timeline-event/README.md) |
 | Card | The same question with a title rule where the page holds a box | [Question card](../../components/organisms/question-card/README.md) |
 | Whole window | The card takes the whole window when the screen cannot hold it | [Question card](../../components/organisms/question-card/README.md) |
 | Keys | The keys of the card where a key line draws. A quiet row names them on the screen | [Footer keys](../../components/organisms/footer-keys/README.md) |
@@ -60,9 +63,17 @@ An open question of the shown bot that waits for your answer.
 - Stepping to another answer lets go of the chosen answer.
 - A number chooses its answer where that answer can be chosen.
 - `Enter` on a marked answer shows the send line.
-- A second `Enter` sends the chosen answer.
+- A second `Enter` sends the chosen answer, and only 700 ms after the `Enter` that chose, so a held key sends nothing.
 - Your own words never count as yes.
 - A `No` with your words opens its send line with `No, `.
+
+### Several questions in one ask
+
+- A tab row stands under the top rule: `←`, one tab per question named `Question 1` and so on, then `Send`, then `→`.
+- A tab marks `■` where its question holds an answer and `□` where it does not. The `Send` tab marks `✓` while it shows.
+- `Tab` moves to the next question, and to the Send screen once every required question holds an answer.
+- The Send screen reads each question back with its chosen answer. Nothing sends before `Enter`.
+- The quiet row counts the answers, as `1 of 3 answered · nothing is sent yet`.
 
 ### Reading the question
 
@@ -95,7 +106,7 @@ An open question of the shown bot that waits for your answer.
 
 - `Up` and `Down` move the mark over the answers. They choose nothing.
 - `1` to `9`: choose the answer with that number where it can be chosen.
-- `Enter`: choose a marked answer. A second `Enter` sends it.
+- `Enter`: choose a marked answer. A second `Enter` sends it, 700 ms after the first at the soonest.
 - `Left` and `Right`: change how long a chosen permission stands where your words are not open.
 
 ### Typing and leaving

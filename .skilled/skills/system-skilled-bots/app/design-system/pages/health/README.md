@@ -1,6 +1,6 @@
 # Health
 
-The sheet that names what each bot needs from you.
+The list that names what each bot needs from you, in the place of the input, with the transcript above it.
 
 ![Health](./screenshots/health.png)
 
@@ -13,54 +13,55 @@ The sheet that names what each bot needs from you.
 
 ## What you can do
 
-- Read one block for each bot that needs a look.
+- Read one row for each bot that needs a look.
 - Read why the list puts that bot where it stands.
 - Read the next run time where the board names a future run.
 - Read a fix command on a row of its own.
 - Read one line for each listener that needs a look.
 - Show the ids behind a held bot or a lost job.
-- Scroll the blocks when they pass the sheet.
+- Move the pick and open a bot's page with `Enter`.
 
 ## Layout
 
 | Area | Holds | Built from |
 |---|---|---|
-| Header | The brand, the counts and the warnings over the sheet | [Header](../../components/organisms/header/README.md) |
-| Title | `Health` at the left with the count of listed bots at the right | [Health page](../../components/organisms/health-page/README.md) |
-| Bot block | A mark, the bot name and detail lines under the name | [Status mark](../../components/atoms/status-mark/README.md) |
-| Listener lines | One line per listener that needs a look | [Health page](../../components/organisms/health-page/README.md) |
-| Note line | A calm line, a waiting line or a line about an older read | [Health page](../../components/organisms/health-page/README.md) |
-| Footer | The `HEALTH` chip with the keys of the sheet | [Footer keys](../../components/organisms/footer-keys/README.md) |
+| List | The rows between two rules in the place of the input | [Health page](../../components/organisms/health-page/README.md) |
+| Title row | `Health` at the left with the count of problems at the right | [Health page](../../components/organisms/health-page/README.md) |
+| Hint row | `↑↓ move · Enter open · i show ids · Esc close` | [Health page](../../components/organisms/health-page/README.md) |
+| Bot row | Pick mark, state mark, name, status words and age, with detail and fix lines under it | [Status mark](../../components/atoms/status-mark/README.md) |
+| Listener row | One line per listener that needs a look | [Health page](../../components/organisms/health-page/README.md) |
+| Note row | A calm line, a waiting line or a line about an older read | [Health page](../../components/organisms/health-page/README.md) |
 
 ## Terminal width
 
 | Width | What changes |
 |---|---|
-| Every width | The same sheet draws over the page. Long lines wrap at the sheet width. |
+| Every width | The same list draws in the place of the input. Long rows wrap. |
 | Title count does not fit | The count drops and the title stands alone. |
 | A bot name is too long | The name wraps under itself. The mark stands on the first line only. |
-| Rows go past the sheet | The last row counts the lines below in the longest form that fits. |
+| Rows go past the list | The first and last rows count the rows above and below, as `↑ <n> more`. |
+| A short screen | The hint row drops first, then the title. |
 
 ## States
 
 | State | What shows | Picture |
 |---|---|---|
-| `blocks` | Bot blocks stand under the title. A listener line follows where one needs a look. | [View](./screenshots/health.png) |
-| `calm` | The title stands alone. The page reads `Every bot is fine.` | [View](./screenshots/health-calm.png) |
-| Waiting | One note line says no status read has landed yet. | [View](./screenshots/health-waiting.png) |
-| Stale | A note line names the failed newest read. Older rows stand under it. | [View](./screenshots/health-stale.png) |
-| Read failed | One note line names the failed read. No bot block stands. | [View](./screenshots/health-read-failed.png) |
-| Ids shown | A held bot names the id that holds it, and a lost job line names its label. | [View](./screenshots/health-ids-shown.png) |
+| `blocks` | Bot rows stand under the title row. A repair block and a listener row follow where they are needed. | [View](./screenshots/health.png) |
+| `calm` | The title stands alone with no count. The page reads `Every bot is fine.` | [View](./screenshots/health-calm.png) |
+| Waiting | One note row says no status read has landed yet. | [View](./screenshots/health-waiting.png) |
+| Stale | A note row names the failed newest read. Older rows stand under it. | [View](./screenshots/health-stale.png) |
+| Read failed | One note row names the failed read. No bot row stands. | [View](./screenshots/health-read-failed.png) |
+| Ids shown | A held bot names the id that holds it, and a lost job row names its label. | [View](./screenshots/health-ids-shown.png) |
 
 ## Rules
 
-### Which bots get a block
+### Which bots get a row
 
-- A bot in the `Needs you` group always gets a block.
-- A bot in the `Failed` group always gets a block.
-- Any other bot gets a block only when a fault line stands for it.
-- A paused bot gets no block for that word alone.
-- A disabled bot gets no block for that word alone.
+- A bot in the `Needs you` group always gets a row.
+- A bot in the `Failed` group always gets a row.
+- Any other bot gets a row only when a fault line stands for it.
+- A paused bot gets no row for that word alone.
+- A disabled bot gets no row for that word alone.
 
 ### Cause and next run lines
 
@@ -72,8 +73,7 @@ The sheet that names what each bot needs from you.
 
 ### Indent and fix lines
 
-- Detail lines stand two cells in under the bot name.
-- A fix line stands four cells in.
+- Detail and fix lines stand under the bot's row, indented under its name.
 - The words over a fix line read `to fix it, run:`.
 - A fix line copies whole.
 - The screen never runs a fix command.
@@ -90,52 +90,48 @@ The sheet that names what each bot needs from you.
 - With ids on, each lost job gets a line with its label.
 - A path line names a path that is missing or unreadable.
 - A moved bot names its old path and its new path.
-- A reinstall need names each reason.
+- A reinstall need names each reason, as `Its schedule needs a reinstall: schedule file changed since install`. Without a reason it reads `Its schedule needs a reinstall`.
 
 ### Listeners
 
-- Only `degraded`, `credential-rejected`, `halted` and `down` get a line.
+- Only a listener that is degraded, credential-rejected, halted or down gets a line.
 - `up` and any other state get no line.
-- A listener line reads `listener <state>: <channel> (<identity>)`.
-- Listener lines draw in Error Red.
-- Listener lines stand after the bot blocks.
+- A listener row names its state and channel, as `listener down: telegram`.
+- Listener rows draw in Error Red.
+- Listener rows stand after the bot rows.
 
 ### Reads and scroll
 
-- Opening the page starts no read. It reads the status the screen already holds.
+- Opening the list starts no read. It reads the status the screen already holds.
 - A failed later read keeps the older rows under a stale note.
-- The title stays in place. The rows scroll under it.
-- One blank row stands over each bot block.
-- One blank row stands over the listener lines or the calm line.
+- The title and the hint keep their place while the rows move under them.
+- One blank row stands over each bot's rows.
+- One blank row stands over the listener rows or the calm line.
 
 ### Colours and signs
 
 - Bot names draw in Text.
-- Detail lines draw in Secondary.
-- Note lines draw in Secondary.
-- The mark takes the ink of its group state.
+- Detail lines draw in Faint.
+- Note rows draw in Faint.
+- The words `to fix it, run:` draw in Faint and the fix command in Accent.
+- The mark takes the ink of its state.
 - A stopped bot takes the stopped ink for its mark.
-- The count at the right of the title draws in Faint.
+- The count at the right of the title row draws in Faint.
 
 ## Keyboard and mouse
 
-### Scroll and ids
+### Keys
 
-- `Up` and `Down` scroll one row.
-- `PgUp` and `PgDn` scroll one page.
-- `i` shows the ids or hides them again.
-- `i` puts the first row back at the top.
-
-### Keys that leave the sheet
-
-- `Esc` goes back.
-- `Alt+E` closes the sheet.
-- `Ctrl+C` closes the sheet.
-- `Ctrl+P` closes the sheet. It opens the command menu.
-- `Ctrl+N` or `Alt+N` opens the next waiting question where one waits.
+- `Up` and `Down`: move the pick between rows.
+- `Enter`: open the picked bot's page. A listener row has no page.
+- `i`: show the ids or hide them again.
+- `Esc`: close the list.
+- `Alt+E`: open or close the list.
+- `Ctrl+N` or `Alt+N`: open the next waiting question where one waits.
 
 ### Mouse
 
+- A click on a row puts the pick on it and opens nothing. A click on the picked row opens it.
 - With the mouse on, the wheel scrolls one row.
 
 ## Change this page

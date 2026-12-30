@@ -7,7 +7,7 @@ trigger_phrases:
   - "bots ui terminal captures"
 importance_tier: "normal"
 contextType: "reference"
-version: 1.9.2.0
+version: 1.9.3.0
 ---
 
 # Terminal screen captures
@@ -40,16 +40,16 @@ Read the sheet beside the table in section 2. Follow section 3 to replace it.
 |---|---|
 | [`conversation-reply`](../../../app/design-system/pages/conversation/screenshots/conversation-reply.png) | A conversation with a reply and the input |
 | [`question`](../../../app/design-system/pages/question/screenshots/question.png) | A question a bot waits on |
-| [`bots-list`](../../../app/design-system/pages/bots-list/screenshots/bots-list.png) | The bots list over the page |
-| [`run-detail`](../../../app/design-system/pages/run-detail/screenshots/run-detail.png) | The run detail |
+| [`bots-list`](../../../app/design-system/pages/bots-list/screenshots/bots-list.png) | The bots list in the place of the input |
+| [`run-detail`](../../../app/design-system/pages/run-detail/screenshots/run-detail.png) | A run's page |
 | [`command-menu`](../../../app/design-system/pages/command-menu/screenshots/command-menu.png) | The command menu |
 | [`first-run`](../../../app/design-system/pages/first-run/screenshots/first-run.png) | The page of a repository with no bot |
-| [`health`](../../../app/design-system/pages/health/screenshots/health.png) | The health page |
-| [`settings`](../../../app/design-system/pages/settings/screenshots/settings.png) | The settings page |
+| [`health`](../../../app/design-system/pages/health/screenshots/health.png) | The health list |
+| [`settings`](../../../app/design-system/pages/settings/screenshots/settings.png) | The settings list |
 | [`conversation-narrow`](../../../app/design-system/pages/conversation/screenshots/conversation-narrow.png) | A conversation in a narrow window |
 | [`question-narrow`](../../../app/design-system/pages/question/screenshots/question-narrow.png) | A question in a narrow window |
 | [`bots-list-narrow`](../../../app/design-system/pages/bots-list/screenshots/bots-list-narrow.png) | The bots list in a narrow window |
-| [`run-detail-narrow`](../../../app/design-system/pages/run-detail/screenshots/run-detail-narrow.png) | The run detail in a narrow window |
+| [`run-detail-narrow`](../../../app/design-system/pages/run-detail/screenshots/run-detail-narrow.png) | A run's page in a narrow window |
 
 ---
 

@@ -28,8 +28,8 @@ static HOOK: Once = Once::new();
 /// Whether stdout is a terminal, filled on the first frame that brackets a draw.
 static STDOUT_TERMINAL: OnceLock<bool> = OnceLock::new();
 
-/// Whether the installed guard captures the mouse, so every leave turns capture off and a return
-/// from a suspend turns it on again. Without `--mouse` it stays false and capture is never on.
+/// Whether the screen captures the mouse, so every leave turns capture off and a return from a
+/// suspend turns it on again.
 static MOUSE: AtomicBool = AtomicBool::new(false);
 /// Whether the installed guard turned focus reports on, so every leave turns them off and a return
 /// turns them on again. A report reaching a shell or an editor after the screen left would type
@@ -61,7 +61,8 @@ pub enum Mode {
     CursorHidden,
     /// The terminal's own title, saved on entry and restored on exit.
     Title,
-    /// Mouse capture, so the wheel and a click arrive as events. On only under `--mouse`.
+    /// Mouse capture, so the wheel and a click arrive as events. On unless the start or the
+    /// settings turn it off.
     MouseCapture,
     /// Synchronized output, opened before a frame is drawn and closed after it, so the terminal
     /// shows the frame whole rather than half painted.
@@ -392,6 +393,20 @@ impl Bracket {
     /// Holds the modes one frame's bracket is written through.
     pub fn new(modes: Arc<dyn Modes>) -> Bracket {
         Bracket { modes }
+    }
+
+    /// Turns mouse capture on or off while the screen runs, so every later leave and return
+    /// follows the newest choice. The flag is raised before capture goes on and lowered after it
+    /// goes off, so a leave that lands in between still releases it.
+    pub fn set_mouse(&self, on: bool) {
+        if on {
+            MOUSE.store(true, Ordering::SeqCst);
+            if self.modes.set(Mode::MouseCapture, true).is_ok() {
+                return;
+            }
+        }
+        let _ = self.modes.set(Mode::MouseCapture, false);
+        MOUSE.store(false, Ordering::SeqCst);
     }
 
     /// Opens the bracket, so the terminal holds the frame's bytes until the close arrives.
@@ -829,6 +844,23 @@ mod tests {
             .entries()
             .iter()
             .any(|(mode, _)| *mode == Mode::MouseCapture));
+    }
+
+    /// Capture turned on or off while the screen runs is the choice every later leave undoes.
+    #[test]
+    fn the_guard_leaves_capture_as_the_screen_last_set_it() {
+        let _serial = serial();
+        for (at_start, set, releases) in [(false, true, true), (true, false, false)] {
+            clear_active();
+            let modes = Arc::new(RecordingModes::new(None));
+            let dyn_modes: Arc<dyn Modes> = modes.clone();
+            let guard = Guard::install_with(dyn_modes, at_start).unwrap();
+            guard.bracket().set_mouse(set);
+            let before = modes.entries().len();
+            guard.restore();
+            let released = modes.entries()[before..].contains(&(Mode::MouseCapture, false));
+            assert_eq!(released, releases, "start {at_start}, set {set}");
+        }
     }
 
     /// After a stop the modes come back as the guard set them: capture last under the flag, and

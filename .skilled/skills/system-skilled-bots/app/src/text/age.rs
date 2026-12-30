@@ -68,11 +68,14 @@ pub fn stale_label(now: EpochMs, last_ok_at: EpochMs) -> String {
 /// How long a send has been out, in whole seconds, as the chat title and the working line draw it.
 ///
 /// A negative span counts as no time at all, so a clock that steps back never draws a negative
-/// label. From a minute on the seconds are two digits, so the label keeps one width per minute.
+/// label. A whole minute reads in the short form every other place uses; past it the seconds are
+/// two digits, so the label keeps one width per minute.
 pub fn elapsed_label(ms: i64) -> String {
     let s = ms.max(0) / 1000;
     if s < 60 {
         format!("{s}s")
+    } else if s % 60 == 0 {
+        format!("{}m", s / 60)
     } else {
         format!("{}m {:02}s", s / 60, s % 60)
     }
@@ -402,5 +405,16 @@ mod tests {
         );
         assert_eq!(when(NOW, "", utc), None);
         assert_eq!(when(NOW, "soon", utc), None);
+    }
+
+    /// A whole minute reads in the short form every other place uses, and a minute with seconds
+    /// left keeps them.
+    #[test]
+    fn elapsed_label_reads_a_whole_minute_short() {
+        assert_eq!(elapsed_label(59_000), "59s");
+        assert_eq!(elapsed_label(60_000), "1m");
+        assert_eq!(elapsed_label(540_000), "9m");
+        assert_eq!(elapsed_label(545_000), "9m 05s");
+        assert_eq!(elapsed_label(75_000), "1m 15s");
     }
 }

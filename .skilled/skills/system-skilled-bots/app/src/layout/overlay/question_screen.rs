@@ -20,14 +20,15 @@
 
 use std::borrow::Cow;
 
-use unicode_width::UnicodeWidthStr;
+use unicode_width::{UnicodeWidthChar, UnicodeWidthStr};
 
 use super::card::{
-    foot_tone, names_drawn, tab_line, value_marks, window, CardAct, CardButton, CardView, Content,
-    Line, Parts, Row, Tone, ANSWER_MARK,
+    foot_tone, names_drawn, settled, tab_line, value_marks, window, CardAct, CardButton, CardView,
+    Content, Line, Parts, Row, Sight, Tone, Unit, ANSWER_MARK,
 };
 use crate::state::card::{
-    Answer, Card, Clock, Drawn, Enter, Esc, Frame, Gate, Kind, LastLine, Opening, Part, Sort,
+    Answer, Card, Clock, Drawn, Enter, Esc, Frame, Gate, Kind, LastLine, Opening, Part,
+    Row as AnswerRow, Sort,
 };
 use crate::text::draft::{draft_caret, wrap_draft};
 use crate::text::shown::{self, Role};
@@ -46,6 +47,16 @@ const WORDS_LEAD: usize = 7;
 
 /// The most blank rows the screen keeps between its parts where the spare rows are not spent.
 const BLANKS: usize = 2;
+
+/// The widest text on which a description stands beside its option, which saves the rows a wide
+/// window has to spare.
+const BESIDE_UP_TO: usize = 100;
+
+/// The fewest cells a description gets beside its option before it goes under it.
+const DESCRIPTION_MIN: usize = 24;
+
+/// The words of the send line while answers stand below the last row drawn.
+const SEND_LATER_KEY: &str = "↓ to read on before you send";
 
 /// The words of the send line: the key that sends and the key that changes.
 const SEND_KEY: &str = "Enter to send";
@@ -107,7 +118,11 @@ fn question_screen_spare(
     let parts = Parts::measure(card, content, text_width, clock, true);
 
     // The head: who asks, the deadline beside it, and the question. It never gives way.
+    let review = card.on_review();
+    let narrow = text_width <= BESIDE_UP_TO;
     let head = screen_head(card, &parts, text_width, clock);
+    let question_rows = if review { 0 } else { parts.question.len() };
+    let who_rows = head.len() - question_rows;
 
     // The one text that scrolls: the action rows, then the rows of the change. A folded change
     // stands as its one row and reports nothing, since no name was drawn. The rows of a command
@@ -159,6 +174,29 @@ fn question_screen_spare(
     }
     let action_declared = parts.action_label.is_some() || !parts.action.is_empty();
 
+    // The Send screen reads every answer back where the evidence scrolls, so a set taller than
+    // the room moves under the arrows and is never cut away. The blank rows between the
+    // questions go first.
+    let evidence_rows = text.len();
+    let mut owners: Vec<usize> = Vec::new();
+    if review {
+        let spaced = review_list(card, content, text_width, true);
+        // The rule, the tab row, the send line, the lower rule and two blank rows.
+        let list = if !narrow && head.len() + spaced.len() + 6 <= room.rows {
+            spaced
+        } else {
+            review_list(card, content, text_width, false)
+        };
+        for (at, (question, line)) in list.into_iter().enumerate() {
+            owners.push(question);
+            text.push(Cow::Owned(Row {
+                line,
+                unit: Some(Unit::Action(evidence_rows + at)),
+                name: None,
+            }));
+        }
+    }
+
     // The answers with their numbers, or the one short send line in their place. A reply is drawn
     // with each of its characters named, as the card's own painter draws it.
     let chosen = card.chosen_number();
@@ -174,56 +212,17 @@ fn question_screen_spare(
     let mut places: Vec<(usize, usize, usize)> = Vec::new();
     let mut answer_buttons: Vec<CardButton> = Vec::new();
     let mut send: Vec<Line> = Vec::new();
-    let mut send_button: Option<CardButton> = None;
-    let mut change_buttons: Vec<CardButton> = Vec::new();
-    // The rows and cells of the words that name the key that changes, where the keys wrapped.
-    let mut change_spans: Vec<(usize, usize, usize)> = Vec::new();
-    if card.on_review() {
-        // One truncated row per question, then the submit line. A row click opens its
-        // question again, and only the submit line sends.
-        for (at, (row_text, answered)) in card.review_rows(text_width).iter().enumerate() {
-            let tone = if *answered { Tone::Text } else { Tone::Stale };
-            let start = options.len();
-            options.push(Line::one("  ", tone).and(row_text.clone(), tone));
-            if room.buttons {
-                answer_buttons.push(CardButton {
-                    act: CardAct::Tab(at),
-                    rows: (start, start + 1),
-                    cells: (1, 1 + text_width),
-                    live: true,
-                    chosen: false,
-                    over: false,
-                    pressed: false,
-                });
-            }
-        }
-        let start = options.len();
-        let label = if card.submit_chosen() {
-            "❯ Submit answers"
-        } else {
-            "  Submit answers"
-        };
-        // An ended card takes no answers, so its submit never looks live.
-        let complete = card.batch_complete() && card.takes_answers();
-        let tone = if complete { Tone::Strong } else { Tone::Faint };
-        options.push(Line::one(label, tone));
-        if room.buttons {
-            answer_buttons.push(CardButton {
-                act: CardAct::Send,
-                rows: (start, start + 1),
-                cells: (1, 1 + text_width),
-                live: complete,
-                chosen: false,
-                over: false,
-                pressed: false,
-            });
-        }
+    let mut send_buttons: Vec<CardButton> = Vec::new();
+    let column = label_column(content, text_width);
+    if review {
+        // The send line stands under the answers once the last of them is drawn.
     } else if send_line {
-        // The content of the send line: the words in quotes while they are confirmed, else the
-        // label of the chosen answer.
-        let hang = 2;
+        // The content of the send line: the chosen answer with its number, or the words in
+        // quotes while they are confirmed, and what a chosen reply means under it.
+        let number = chosen.unwrap_or(1);
+        let hang = ANSWER_MARK + number.to_string().len() + 2;
         let width = text_width.saturating_sub(hang).max(1);
-        let mut texts: Vec<Line> = if words_confirmed {
+        let texts: Vec<Line> = if words_confirmed {
             // Words that go with a no name it, so a refusal never reads as a plain reply.
             let lead = match card.chosen() {
                 Some(Answer::No) => "No, ",
@@ -231,128 +230,87 @@ fn question_screen_spare(
             };
             let quoted = format!("{lead}“{}”", card.words().trim().replace('\n', " "));
             let cut = clip(&quoted, width, "…");
-            vec![Line::one(cut, Tone::Strong)]
+            vec![Line::one(cut, Tone::Picked)]
         } else if let Some(row) = rows.iter().find(|row| Some(row.number) == chosen) {
             // The end a chosen standing offer names stands in its marks, as the options draw it.
             let marks = (row.answer == Answer::Standing && !card.is_closed()).then_some(('‹', '›'));
-            match row.answer {
-                Answer::Reply(at) => shown::rows(
-                    content.replies.get(at).map_or("", String::as_str),
-                    Role::Prose,
-                    width,
-                )
-                .iter()
-                .map(|row| Line::default().pieces(&row.pieces, Tone::Strong))
-                .collect(),
-                _ => row
-                    .label
-                    .rows(width, marks)
-                    .into_iter()
-                    .map(|text| match marks {
-                        Some(marks) => value_marks(&text, marks, Tone::Strong),
-                        None => Line::one(text, Tone::Strong),
-                    })
-                    .collect(),
-            }
+            option_texts(content, row, width, None, Tone::Picked, marks)
         } else {
             Vec::new()
         };
-        if texts.is_empty() {
-            texts.push(Line::default());
-        }
-        // The keys stand behind the answer, on its last row when they fit there.
-        let standing = card.chosen() == Some(Answer::Standing) && !card.is_closed();
-        let between = match standing {
-            true => format!("   {UNTIL_KEY}"),
-            false => String::new(),
-        };
-        let hints = [
-            (format!("  {SEND_KEY}"), Tone::Strong),
-            (between.clone(), Tone::Quiet),
-            (format!("   {CHANGE_KEY}"), Tone::Quiet),
-        ];
-        let hints_width: usize = hints.iter().map(|(words, _)| words.width()).sum();
-        let fits = texts
-            .last()
-            .is_some_and(|last| last.width() + hints_width <= width);
-        // The cells of the words that name the key that changes, in the drawn row: the row
-        // opens on a blank and the two cells of the lead, so they stand three cells past
-        // their place in the text.
-        let mut change_cells: Option<(usize, usize)> = None;
-        if fits {
-            for (at, (words, ink)) in hints.iter().enumerate() {
-                let before = texts.last().expect("one row at least").width();
-                texts
-                    .last_mut()
-                    .expect("one row at least")
-                    .push(words.clone(), *ink);
-                if at == 2 {
-                    let after = texts.last().expect("one row at least").width();
-                    change_cells = Some((before + 3, after + 3));
-                }
-            }
-        } else {
-            // The keys wrap to rows of their own. The words that name the key that changes
-            // carry its button cell for cell, and every other cell of the send line stays
-            // the button that sends.
-            // The arrows take a row of their own where the three do not stand on one.
-            let all = format!("{SEND_KEY}{between}   {CHANGE_KEY}");
-            let wrapped = if standing && all.width() > width {
-                let mut rows = wrap_words(UNTIL_KEY, width);
-                rows.extend(wrap_words(&format!("{SEND_KEY}   {CHANGE_KEY}"), width));
-                rows
-            } else {
-                wrap_words(&all, width)
-            };
-            let first = texts.len();
-            for words in &wrapped {
-                texts.push(Line::one(words.clone(), Tone::Quiet));
-            }
-            change_spans = change_word_spans(&wrapped, first);
-        }
         for (at, text) in texts.iter().enumerate() {
             let lead = match at {
-                0 => "❯ ".to_string(),
+                0 => format!("❯ {number}. "),
                 _ => " ".repeat(hang),
             };
-            let mut line = Line::one(lead, Tone::Strong);
+            let mut line = Line::one(lead, Tone::Picked);
             line.runs.extend(text.runs.iter().cloned());
             send.push(line);
         }
-        if room.buttons {
-            send_button = Some(CardButton {
-                act: CardAct::Send,
-                rows: (0, send.len()),
-                cells: (1, 1 + text_width),
-                live: matches!(card.enter(), Enter::Send(_)),
-                chosen: false,
-                over: false,
-                pressed: false,
-            });
-        }
-        if room.buttons && card.esc() == Esc::Change {
-            // The words that name the key that changes carry its button, listed in front of
-            // the button that sends, so a click on those words lets go of the choice and a
-            // click anywhere else on the line sends. Where the keys wrapped to rows of their
-            // own, the button takes only the cells of those words.
-            let last = send.len().saturating_sub(1);
-            let spans = match change_cells {
-                Some(cells) => vec![(last, cells.0, cells.1)],
-                None if change_spans.is_empty() => {
-                    vec![(last, 1, send.last().map_or(1, |line| 1 + line.width()))]
+        // The keys stand on their own row under the answer.
+        let changes = card.esc() == Esc::Change;
+        let standing = card.chosen() == Some(Answer::Standing) && !card.is_closed();
+        // The key that sends is named only while Enter sends. Where it would do nothing, the
+        // line on what happens next says why.
+        let sends = matches!(card.enter(), Enter::Send(_));
+        let keys = [
+            sends.then_some(SEND_KEY),
+            standing.then_some(UNTIL_KEY),
+            changes.then_some(CHANGE_KEY),
+        ];
+        let all = keys.into_iter().flatten().collect::<Vec<_>>().join("   ");
+        let wrapped = if all.is_empty() {
+            Vec::new()
+        } else if all.width() <= width {
+            vec![all]
+        } else if standing {
+            // The arrows take a row of their own where the keys do not stand on one.
+            let mut rows = wrap_words(UNTIL_KEY, width);
+            let rest = [sends.then_some(SEND_KEY), changes.then_some(CHANGE_KEY)];
+            let rest = rest.into_iter().flatten().collect::<Vec<_>>().join("   ");
+            rows.extend(wrap_words(&rest, width));
+            rows
+        } else {
+            wrap_words(&all, width)
+        };
+        let answer_rows = send.len();
+        for words in &wrapped {
+            let mut line = Line::one(" ".repeat(hang), Tone::Quiet);
+            match words.strip_prefix(SEND_KEY) {
+                Some(rest) => {
+                    line.push(SEND_KEY, Tone::Strong);
+                    line.push(rest, Tone::Quiet);
                 }
-                None => change_spans.clone(),
-            };
-            for (row, from, to) in spans {
-                change_buttons.push(CardButton {
-                    act: CardAct::Change,
-                    rows: (row, row + 1),
-                    cells: (from, to),
-                    live: true,
-                    chosen: false,
-                    over: false,
-                    pressed: false,
-                });
+                None => line.push(words.clone(), Tone::Quiet),
+            }
+            send.push(line);
+        }
+        for line in &mut send {
+            line.band = true;
+        }
+        if room.buttons {
+            // Only the answer's own rows and the words that name sending send. The marks of a
+            // standing end name the arrows, so a click on them does nothing.
+            let mut sending: Vec<(usize, usize, usize)> = Vec::new();
+            for (row, line) in send.iter().take(answer_rows).enumerate() {
+                let marks: &[char] = if standing { &['‹', '›'] } else { &[] };
+                sending.extend(
+                    cells_without(&line.text(), marks, text_width)
+                        .into_iter()
+                        .map(|(from, to)| (row, from, to)),
+                );
+            }
+            if sends {
+                sending.extend(word_spans(&wrapped, answer_rows, 1 + hang, "Enter", "send"));
+            }
+            for (row, from, to) in sending {
+                send_buttons.push(line_button(CardAct::Send, row, (from, to), sends));
+            }
+            if changes {
+                for (row, from, to) in word_spans(&wrapped, answer_rows, 1 + hang, "Esc", "change")
+                {
+                    send_buttons.push(line_button(CardAct::Change, row, (from, to), true));
+                }
             }
         }
     } else {
@@ -361,10 +319,10 @@ fn question_screen_spare(
         for row in &rows {
             let is_chosen = chosen == Some(row.number);
             let is_highlighted = highlighted == Some(row.number);
-            // An option that can be chosen stands in the full ink, the chosen or highlighted one
-            // in bold, and one that cannot be chosen stays faint.
+            // An option that can be chosen stands in the full ink, the highlighted one in bold,
+            // the chosen one in the accent, and one that cannot be chosen stays faint.
             let tone = match (is_chosen, is_highlighted, row.gate) {
-                (true, _, _) => Tone::Strong,
+                (true, _, _) => Tone::Picked,
                 (false, true, _) => Tone::Strong,
                 (false, false, Gate::Open) if !card.is_closed() => Tone::Text,
                 (false, false, _) => Tone::Faint,
@@ -374,36 +332,8 @@ fn question_screen_spare(
             // The marks name the keys that change the end, which act on a chosen offer only.
             let marks = (is_chosen && row.answer == Answer::Standing && !card.is_closed())
                 .then_some(('‹', '›'));
-            let texts: Vec<Line> = match row.answer {
-                Answer::Reply(at) => shown::rows(
-                    content.replies.get(at).map_or("", String::as_str),
-                    Role::Prose,
-                    width,
-                )
-                .iter()
-                .map(|row| Line::default().pieces(&row.pieces, tone))
-                .collect(),
-                _ => row
-                    .label
-                    .rows(width, marks)
-                    .into_iter()
-                    .map(|text| match marks {
-                        Some(marks) => value_marks(&text, marks, tone),
-                        None => Line::one(text, tone),
-                    })
-                    .collect(),
-            };
-            // A description stands under its reply, indented and muted, and its rows belong to
-            // the reply button, so a click on it picks that reply.
-            let mut texts = texts;
-            if let Answer::Reply(at) = row.answer {
-                if let Some(Some(description)) = content.descriptions.get(at) {
-                    let room_desc = width.saturating_sub(2).max(1);
-                    for row_text in wrap_words(description, room_desc) {
-                        texts.push(Line::one(format!("  {row_text}"), Tone::Quiet));
-                    }
-                }
-            }
+            // A description's rows belong to the reply's button, so a click on it picks it.
+            let texts = option_texts(content, row, width, column, tone, marks);
             let start = options.len();
             for (at, text) in texts.iter().enumerate() {
                 // The point takes the number's first blank, so no cell of the row moves.
@@ -438,7 +368,29 @@ fn question_screen_spare(
             }
         }
     }
-    let tail = if send_line { &send } else { &options };
+    // The send line of the Send screen. An ended card takes no answers, so it has none.
+    let sends = review && matches!(card.enter(), Enter::Send(_));
+    if review && !over {
+        let mut line = Line::one("  ", Tone::Quiet);
+        if sends {
+            line.push(SEND_KEY, Tone::Strong);
+            line.push("   ", Tone::Quiet);
+        } else if !card.is_closed() && !card.last_line(clock).not_sent {
+            // No line on what happens next covers this, so the send line says it.
+            let why = match card.unanswered_required().is_empty() {
+                true => "The words of one answer are too long.",
+                false => "A required question has no answer.",
+            };
+            line.push(why, Tone::Stale);
+            line.push("   ", Tone::Quiet);
+        }
+        if card.esc() == Esc::Change {
+            line.push(CHANGE_KEY, Tone::Quiet);
+        }
+        line.band = true;
+        send.push(line);
+    }
+    let tail = if send_line || review { &send } else { &options };
 
     // The line for the operator's words, open while the chosen answer takes words. Hidden while
     // the words stand confirmed on the send line.
@@ -452,6 +404,7 @@ fn question_screen_spare(
         card.words()
     };
     if (words_open || editing_note)
+        && !review
         && (!words_confirmed || card.is_batch())
         && !(over && active_text.is_empty() && !editing_note)
     {
@@ -516,7 +469,7 @@ fn question_screen_spare(
     // words stand confirmed on the send line, which carries its own buttons.
     let mut foot: Vec<Line> = Vec::new();
     let mut foot_buttons: Vec<CardButton> = Vec::new();
-    if room.buttons && words_open && !words_confirmed && !over && !card.is_opened() {
+    if room.buttons && words_open && !words_confirmed && !over && !review && !card.is_opened() {
         let live = matches!(card.enter(), Enter::Send(_) | Enter::ConfirmWords);
         let mut line = Line::one(" ", Tone::Text);
         let mut put = |line: &mut Line, words: &str, act: CardAct, live: bool| {
@@ -542,9 +495,9 @@ fn question_screen_spare(
 
     // The rows each part gets. What a yes opens on never gives way: the rule, the head, the
     // answers or the send line come first, then the line on what happens next, then the words,
-    // the keys of the words and the buttons row, in their order on the screen. Then the evidence, which
-    // scrolls in what is left, then the notes and the place, dropped from their tail, and last
-    // the blank rows.
+    // the keys of the words and the buttons row, in their order on the screen. The warnings and
+    // the place are funded before the evidence, which scrolls in what is left, so no long text
+    // takes their rows. Then the other notes, dropped from their tail, and last the blank rows.
     let mut left = room.rows;
     let rule_rows = left.min(1);
     left -= rule_rows;
@@ -570,52 +523,78 @@ fn question_screen_spare(
     left -= words_keys;
     let foot_rows = left.min(foot.len());
     left -= foot_rows;
+    let kept_place = left.min(parts.place.len());
+    left -= kept_place;
+    // The warnings come before the evidence too, but leave it a row and the mark that it goes on.
+    let warning_rows = if parts.warns {
+        left.saturating_sub(text.len().min(2))
+            .min(parts.notes.len())
+    } else {
+        0
+    };
+    left -= warning_rows;
     // While the evidence is taller than the room it gets, or its file names are folded, and Enter
     // reads on, one quiet row says so. It is counted before the evidence, so the row stands
     // whenever the evidence overflows, and it goes once all was read.
     let folded = card.unread() == Some(Part::Change) && card.is_change_folded();
     let more = text.len() > left || folded;
+    // The text keeps a row before the mark that it goes on.
     let read_on_rows = if matches!(card.enter(), Enter::ReadOn) && more {
-        left.min(1)
+        usize::from(left > 1 || (left == 1 && text.is_empty()))
     } else {
         0
     };
     left -= read_on_rows;
     let evidence_room = left.min(text.len());
     left -= evidence_room;
-    let under_wanted = parts.notes.len() + parts.place.len();
-    let under_kept = left.min(under_wanted);
-    left -= under_kept;
+    let other_notes = if parts.warns {
+        0
+    } else {
+        left.min(parts.notes.len())
+    };
+    left -= other_notes;
+    let kept_notes = warning_rows + other_notes;
+    let under_kept = kept_notes + kept_place;
     // The rows left once every part is funded, spent in the order the look wants them, each only
-    // while a row is left: the keys row, the lower rule, the blank between who asks and the
-    // question, the blank over the answers and the blank under the question. No spend takes a row
-    // of a funded part, and where the spare rows are not spent the two blanks share what is left
-    // as they did before.
-    // The blank between who asks and the question stands only where the question has rows of its
-    // own; the head is funded before any spend, so it stood whole whenever this blank is funded.
-    let who_blank_wanted = !parts.question.is_empty();
-    let (keys_rows, lower_rows, who_blank, blank_b, blank_a) = if spare {
+    // while a row is left: the keys row, the lower rule, the blank under the tab row, the blank
+    // over the answers and the blank under the question. No spend takes a row of a funded part,
+    // and where the spare rows are not spent the two blanks share what is left as they did
+    // before. The rows no blank takes stay with the transcript above the screen.
+    // No blank stands under the row that names who asks: the question or the tab row of a batch
+    // follows it directly, at every size. The blank over the answers stands only where what a yes
+    // rests on stands between the question and them: on the Send screen over its send line, and
+    // around the command, the place or the evidence a card carries there. A plain question draws
+    // its answers directly under its text.
+    let over_wanted = review || !text.is_empty();
+    let (keys_rows, lower_rows, tab_blank, blank_b, blank_a, keys_gap) = if spare {
         let spare_keys = left.min(usize::from(keys.is_some() && !words_open));
         left -= spare_keys;
         let keys_rows = words_keys + spare_keys;
         let lower_rows = left.min(1);
         left -= lower_rows;
-        let who_blank = left.min(usize::from(who_blank_wanted));
-        left -= who_blank;
-        let blank_b = left.min(1);
+        let tab_blank = left.min(tab_rows);
+        left -= tab_blank;
+        let blank_b = if over_wanted { left.min(1) } else { 0 };
         left -= blank_b;
         // With nothing between the question and the answers the two blanks would stand together.
         let between = evidence_room + read_on_rows + under_kept;
-        let blank_a = left.min(1).min(between);
-        (keys_rows, lower_rows, who_blank, blank_b, blank_a)
+        let blank_a = if over_wanted && !review {
+            left.min(1).min(between)
+        } else {
+            0
+        };
+        left -= blank_a;
+        // The keys row keeps a blank between itself and the page's own rows under the screen.
+        let keys_gap = left.min(keys_rows.min(lower_rows));
+        (keys_rows, lower_rows, tab_blank, blank_b, blank_a, keys_gap)
     } else {
-        let blanks = left.min(BLANKS);
-        (words_keys, 0, 0, blanks - blanks.min(1), blanks.min(1))
+        let blanks = if over_wanted { left.min(BLANKS) } else { 0 };
+        (words_keys, 0, 0, blanks - blanks.min(1), blanks.min(1), 0)
     };
 
     // The evidence window, and what it drew of each part, reported exactly as the card's own
     // painter reports it: a part counts only for the rows this frame really drew.
-    let ev = window(&text, evidence_room, top, false);
+    let ev = window(&text, evidence_room, top, None, text_width);
     let mut drawn: Vec<Drawn> = Vec::new();
     drawn.push(Drawn {
         part: Part::Question,
@@ -650,8 +629,6 @@ fn question_screen_spare(
             });
         }
     }
-    let kept_notes = parts.notes.len().min(under_kept);
-    let kept_place = under_kept - kept_notes;
     if parts.warns && kept_notes > 0 {
         drawn.push(Drawn {
             part: Part::Warning,
@@ -667,24 +644,26 @@ fn question_screen_spare(
     if rule_rows > 0 {
         raw.push(Line::one("─".repeat(outer), Tone::Border));
     }
-    // The first row under the rule is the tab row.
+    // Who asks, then the tab row of a batch, then the question.
     let mut tab_spans: Vec<(usize, usize, usize)> = Vec::new();
+    let mut tab_at = 0;
+    raw.extend(head.iter().take(who_rows.min(head_rows)).cloned());
     if tab_rows > 0 {
         let (tabline, spans) = tab_line(card, text_width);
         tab_spans = spans;
+        tab_at = raw.len();
         raw.push(tabline);
     }
-    if who_blank > 0 {
-        // The head stood whole, so the blank stands between who asks and the question, and the
-        // head's own report counts only its own rows.
-        let at = head.len() - parts.question.len();
-        raw.extend(head[..at].iter().cloned());
-        raw.push(Line::default());
-        raw.extend(head[at..].iter().cloned());
-    } else {
-        raw.extend(head.iter().take(head_rows).cloned());
-    }
+    raw.extend(std::iter::repeat_n(Line::default(), tab_blank));
+    raw.extend(
+        head.iter()
+            .take(head_rows)
+            .skip(who_rows)
+            .take(question_rows)
+            .cloned(),
+    );
     raw.extend(std::iter::repeat_n(Line::default(), blank_a));
+    let ev_start = raw.len();
     raw.extend(ev.lines.iter().cloned());
     if read_on_rows > 0 {
         raw.push(Line::one(READ_ON_KEY, Tone::Quiet));
@@ -708,6 +687,7 @@ fn question_screen_spare(
     if keys_rows > 0 {
         if let Some(line) = &keys {
             raw.push(line.clone());
+            raw.extend(std::iter::repeat_n(Line::default(), keys_gap));
         }
     }
 
@@ -721,6 +701,7 @@ fn question_screen_spare(
         }
         let fitted = line.fit(text_width);
         let mut whole = Line::one(" ", Tone::Text);
+        whole.band = fitted.band;
         whole.runs.extend(fitted.runs);
         whole.push(" ", Tone::Text);
         lines.push(whole);
@@ -741,17 +722,43 @@ fn question_screen_spare(
         button.rows.0 += tail_start;
         button.rows.1 += tail_start;
     }
-    for button in &mut change_buttons {
+    for mut button in send_buttons {
         button.rows.0 += tail_start;
         button.rows.1 += tail_start;
-        buttons.push(*button);
-    }
-    if let Some(button) = &mut send_button {
-        button.rows.0 += tail_start;
-        button.rows.1 += tail_start;
-        buttons.push(*button);
+        buttons.push(button);
     }
     buttons.retain(|button| button.rows.1 <= tail_end);
+    // A click on an answer of the Send screen opens its question again.
+    if room.buttons && review {
+        let shown = ev.view.start..ev.view.end;
+        // The count of the rows above takes the first row of a scrolled list.
+        let first = ev_start + usize::from(ev.view.above);
+        let mut last: Option<usize> = None;
+        for (row, at) in shown.enumerate() {
+            // The blank between two questions belongs to neither.
+            let question = at
+                .checked_sub(evidence_rows)
+                .filter(|_| !text[at].line.text().trim().is_empty())
+                .and_then(|at| owners.get(at));
+            let Some(&question) = question else {
+                continue;
+            };
+            let row = first + row;
+            match buttons.last_mut() {
+                Some(button) if last == Some(question) => button.rows.1 = row + 1,
+                _ => buttons.push(CardButton {
+                    act: CardAct::Tab(question),
+                    rows: (row, row + 1),
+                    cells: (1, 1 + text_width),
+                    live: true,
+                    chosen: false,
+                    over: false,
+                    pressed: false,
+                }),
+            }
+            last = Some(question);
+        }
+    }
     // The tab row stands under the rule, so its buttons take that row and the cells of each
     // tab name inside the side blanks the screen adds to every row.
     if room.buttons && tab_rows == tab_wanted {
@@ -759,7 +766,7 @@ fn question_screen_spare(
         for (at, from, to) in tab_spans {
             buttons.push(CardButton {
                 act: CardAct::Tab(at),
-                rows: (rule_rows, rule_rows + 1),
+                rows: (tab_at, tab_at + 1),
                 cells: (1 + from, 1 + to),
                 live: true,
                 chosen: stops.get(at).is_some_and(|stop| stop.current),
@@ -780,8 +787,43 @@ fn question_screen_spare(
         .map(|(row, column)| (words_start + row, column))
         .filter(|(row, column)| *row < lines.len() && *column < outer);
 
+    // On the Send screen the send waits for the last answer, and the send line says so, since an
+    // Enter that does nothing must not name itself as the key that sends.
+    let unread_answers = review && ev.view.end < text.len();
+    if unread_answers && sends && tail_rows > 0 {
+        let row = &mut lines[tail_start];
+        let mut said = Line::one(" ", Tone::Text).and("  ", Tone::Quiet);
+        said.push(SEND_LATER_KEY, Tone::Quiet);
+        if card.esc() == Esc::Change {
+            said.push(format!("   {CHANGE_KEY}"), Tone::Quiet);
+        }
+        said.band = true;
+        *row = said.fit(outer);
+    }
+    // On the Send screen too only the words that name a key press it, and nothing sends while
+    // answers are unread or cannot go.
+    if room.buttons && review && !over && tail_rows > 0 {
+        let row = lines[tail_start].text();
+        let cells = |words: &str| {
+            let from = row[..row.find(words)?].width();
+            Some((from, from + words.width()))
+        };
+        let send = (sends && !unread_answers)
+            .then(|| cells(SEND_KEY))
+            .flatten()
+            .map(|cells| (CardAct::Send, cells));
+        let change = (card.esc() == Esc::Change)
+            .then(|| cells(CHANGE_KEY))
+            .flatten()
+            .map(|cells| (CardAct::Change, cells));
+        for (act, cells) in send.into_iter().chain(change) {
+            buttons.push(line_button(act, tail_start, cells, true));
+        }
+    }
+
     // The chosen answer and the send line stood whole, so a key counts for what was seen.
-    let choice = rule_rows == 1
+    let whole = !unread_answers
+        && rule_rows == 1
         && tab_rows == tab_wanted
         && head_rows == head.len()
         && tail_rows == tail.len()
@@ -797,8 +839,21 @@ fn question_screen_spare(
             .iter()
             .any(|(number, start, end)| *number == row.number && start < end),
     };
-    let command_at = (action_declared && ev.view.start >= parts.command).then_some(0);
+    let mut sight = Sight::default();
+    sight.look(&ev.view, ev.room, 0..parts.action.len(), parts.command);
+    let command_at =
+        (action_declared && (ev.view.start >= parts.command || sight.unseen)).then_some(0);
     let names_at = (change_marks_names && action_declared).then_some(parts.action.len());
+
+    // What a yes rests on stood whole: the deadline and the question, the answers or the send
+    // line, the place and at least the way to the text that scrolls.
+    let yes_fits = head_rows == head.len()
+        && tail_rows == tail.len()
+        && kept_place == parts.place.len()
+        && (text.is_empty() || evidence_room > 0)
+        && !sight.no_yes;
+    let approves = matches!(card.chosen(), Some(Answer::Yes | Answer::Standing));
+    let choice = (whole && !(approves && (sight.unseen || !yes_fits))).then(|| card.choice());
 
     CardView {
         boxed: false,
@@ -820,24 +875,36 @@ fn question_screen_spare(
             choice,
         },
         standing_fits,
+        yes_fits,
+        lets_go: false,
     }
 }
 
 /// The head of the screen: who asks in the accent ink and bold, as the rules draw, the deadline
 /// beside it as today, and the question in bold. It never gives way.
 fn screen_head(card: &Card, parts: &Parts, text_width: usize, clock: Clock) -> Vec<Line> {
-    let mut head: Vec<Line> = parts
-        .who
-        .iter()
-        .map(|line| retone(line, Tone::Text, Tone::Border))
-        .collect();
+    let who = card.who();
+    let mut head: Vec<Line> = if card.is_batch() && who.ends_with(" asks") {
+        // A batch says how many questions it asks.
+        let count = card.question_count();
+        wrap_words(&format!("{who} {count} questions"), text_width)
+            .into_iter()
+            .map(|row| Line::one(row, Tone::Border))
+            .collect()
+    } else {
+        parts
+            .who
+            .iter()
+            .map(|line| retone(line, Tone::Text, Tone::Border))
+            .collect()
+    };
     if let Some(deadline) = card.deadline(clock.now) {
         let ink = if deadline.last_hour {
             Tone::Stale
         } else {
             Tone::Faint
         };
-        if parts.beside(&deadline.text, text_width) {
+        if beside(&head, &deadline.text, text_width) {
             let pad = text_width.saturating_sub(head[0].width() + deadline.text.width());
             head[0].push(" ".repeat(pad), Tone::Text);
             head[0].push(deadline.text.clone(), ink);
@@ -848,7 +915,7 @@ fn screen_head(card: &Card, parts: &Parts, text_width: usize, clock: Clock) -> V
         // The question is over, so no deadline stands: the word that says how it ended takes the
         // place beside who asks.
         let word = card.title().word;
-        if parts.beside(word, text_width) {
+        if beside(&head, word, text_width) {
             let pad = text_width.saturating_sub(head[0].width() + word.width());
             head[0].push(" ".repeat(pad), Tone::Text);
             head[0].push(word, Tone::Stale);
@@ -856,13 +923,176 @@ fn screen_head(card: &Card, parts: &Parts, text_width: usize, clock: Clock) -> V
             head.insert(0, Line::one(word, Tone::Stale));
         }
     }
-    head.extend(
-        parts
-            .question
-            .iter()
-            .map(|line| retone(line, Tone::Text, Tone::Strong)),
-    );
+    // The Send screen reads each question back with its answer, so none stands over them.
+    if !card.on_review() {
+        head.extend(
+            parts
+                .question
+                .iter()
+                .map(|line| retone(line, Tone::Text, Tone::Strong)),
+        );
+    }
     head
+}
+
+/// Whether the words at the right fit on the one row of who asks.
+fn beside(head: &[Line], words: &str, width: usize) -> bool {
+    head.len() == 1 && head[0].width() + 2 + words.width() <= width
+}
+
+/// The rows of a bot's own words, each of its characters named, in one ink.
+fn said_rows(words: &str, width: usize, tone: Tone) -> Vec<Line> {
+    shown::rows(words, Role::Prose, width.max(1))
+        .iter()
+        .map(|row| Line::default().pieces(&row.pieces, tone))
+        .collect()
+}
+
+/// The column the descriptions start in, counted from the labels, where they stand beside: the
+/// widest label that has one, over every question of the card, so no tab move shifts it. Absent
+/// on a wide window and where a label leaves a description too few cells.
+fn label_column(content: &Content, text_width: usize) -> Option<usize> {
+    if text_width > BESIDE_UP_TO {
+        return None;
+    }
+    let questions: Vec<(&[String], &[Option<String>])> = if content.sub.is_empty() {
+        vec![(&content.replies, &content.descriptions)]
+    } else {
+        content
+            .sub
+            .iter()
+            .map(|sub| (sub.replies.as_slice(), sub.descriptions.as_slice()))
+            .collect()
+    };
+    let mut column = 0;
+    for (replies, descriptions) in questions {
+        for (reply, description) in replies.iter().zip(descriptions) {
+            if description.is_some() {
+                let rows = said_rows(reply, usize::from(u16::MAX), Tone::Text);
+                if rows.len() != 1 {
+                    return None;
+                }
+                column = column.max(rows[0].width());
+            }
+        }
+    }
+    let lead = ANSWER_MARK + 3;
+    (column > 0 && lead + column + 2 + DESCRIPTION_MIN <= text_width).then_some(column)
+}
+
+/// A label with what it means: beside it from `column`, else in the rows under it.
+fn described(
+    mut label: Vec<Line>,
+    description: Option<&str>,
+    width: usize,
+    column: Option<usize>,
+) -> Vec<Line> {
+    let Some(description) = description else {
+        return label;
+    };
+    match column {
+        Some(column) if label.len() == 1 && label[0].width() <= column => {
+            let gap = column + 2 - label[0].width();
+            let rows = said_rows(description, width.saturating_sub(column + 2), Tone::Quiet);
+            for (at, row) in rows.into_iter().enumerate() {
+                if at > 0 {
+                    label.push(Line::default());
+                }
+                let lead = if at == 0 { gap } else { column + 2 };
+                let line = &mut label[at];
+                line.push(" ".repeat(lead), Tone::Quiet);
+                line.runs.extend(row.runs);
+            }
+        }
+        _ => label.extend(said_rows(description, width, Tone::Quiet)),
+    }
+    label
+}
+
+/// The rows of one option after its number: its label and, for a reply that says what it means,
+/// its description. The draw and the measures share it, so they count the same rows.
+fn option_texts(
+    content: &Content,
+    row: &AnswerRow,
+    width: usize,
+    column: Option<usize>,
+    tone: Tone,
+    marks: Option<(char, char)>,
+) -> Vec<Line> {
+    match row.answer {
+        Answer::Reply(at) => described(
+            said_rows(
+                content.replies.get(at).map_or("", String::as_str),
+                width,
+                tone,
+            ),
+            content.descriptions.get(at).and_then(Option::as_deref),
+            width,
+            column,
+        ),
+        _ => row
+            .label
+            .rows(width, marks)
+            .into_iter()
+            .map(|text| match marks {
+                Some(marks) => value_marks(&text, marks, tone),
+                None => Line::one(text, tone),
+            })
+            .collect(),
+    }
+}
+
+/// Every question of a batch in full with its answer, the number, the description and the note,
+/// each row beside the index of its question. `spaced` keeps a blank between two questions.
+fn review_list(
+    card: &Card,
+    content: &Content,
+    text_width: usize,
+    spaced: bool,
+) -> Vec<(usize, Line)> {
+    let column = label_column(content, text_width);
+    let mut list = Vec::new();
+    for (at, row) in card.review_rows().into_iter().enumerate() {
+        if spaced && at > 0 {
+            list.push((at - 1, Line::default()));
+        }
+        let mut lines = said_rows(&row.question, text_width, Tone::Strong);
+        let lead = match row.number {
+            Some(number) => format!("  {number}. "),
+            None => "  ".to_string(),
+        };
+        let width = text_width.saturating_sub(lead.width()).max(1);
+        let tone = if row.answered {
+            Tone::Picked
+        } else {
+            Tone::Quiet
+        };
+        let answer = described(
+            said_rows(&row.label, width, tone),
+            row.description.as_deref(),
+            width,
+            column,
+        );
+        for (n, text) in answer.into_iter().enumerate() {
+            let lead = match n {
+                0 => lead.clone(),
+                _ => " ".repeat(lead.width()),
+            };
+            let mut line = Line::one(lead, tone);
+            line.runs.extend(text.runs);
+            lines.push(line);
+        }
+        if let Some(note) = &row.note {
+            let hang = " ".repeat(lead.width());
+            for text in said_rows(&format!("note: “{note}”"), width, Tone::Quiet) {
+                let mut line = Line::one(hang.clone(), Tone::Quiet);
+                line.runs.extend(text.runs);
+                lines.push(line);
+            }
+        }
+        list.extend(lines.into_iter().map(|line| (at, line)));
+    }
+    list
 }
 
 /// The row with its runs in `from` drawn in `to` instead, every other run kept as it stands.
@@ -894,39 +1124,86 @@ fn danger(line: &Line) -> Line {
     out
 }
 
-/// The footer row of a batch screen. It names only keys this screen handles now: the arrows
-/// navigate, Tab and Alt brackets move between tabs, Enter continues or submits, and Esc goes
-/// back. The longest wording that fits the width stands.
+/// The footer row of a batch screen: how many questions hold an answer, that nothing has left yet
+/// and the keys that work now. The longest wording that fits the width stands. The Send screen
+/// has none, since its send line names its keys.
 fn batch_keys_row(card: &Card, text_width: usize) -> Option<Line> {
-    let (full, short): (&str, &str) = if card.editing_note() {
-        (
-            "type your note · enter to finish · esc to cancel",
-            "type note · enter done · esc cancel",
-        )
-    } else if card.on_review() && card.submit_chosen() {
-        (
-            "enter to submit · esc to change",
-            "enter submit · esc change",
-        )
-    } else if card.on_review() {
-        (
-            "↑/↓ to navigate · tab for next question · enter to choose submit · esc to go back",
-            "↑↓ navigate · tab next · enter choose · esc back",
-        )
-    } else {
-        (
-            "↑/↓ to navigate · tab for next question · enter to continue · esc to cancel",
-            "↑↓ navigate · tab next · enter continue · esc cancel",
-        )
-    };
-    let words = if full.width() <= text_width {
-        full
-    } else if short.width() <= text_width {
-        short
-    } else {
+    if card.on_review() {
         return None;
+    }
+    if card.editing_note() {
+        let full = "type your note · enter to finish · esc to cancel";
+        let short = "type note · enter done · esc cancel";
+        return [full, short]
+            .into_iter()
+            .find(|words| words.width() <= text_width)
+            .map(|words| Line::one(words, Tone::Quiet));
+    }
+    let answered = card
+        .tabs()
+        .iter()
+        .filter(|stop| !stop.review && stop.answered)
+        .count();
+    let count = format!("{answered} of {} answered", card.question_count());
+    // On the last question with every required answer given, Tab is the way to the Send screen
+    // and Enter is not, so Enter is not named for it.
+    let to_send = card.tab() + 1 == card.question_count() && card.unanswered_required().is_empty();
+    let (tab, tab_short) = match to_send {
+        true => ("Tab for the Send screen", "Tab to send"),
+        false => ("Tab for the next question", "Tab next"),
     };
-    Some(Line::one(words, Tone::Quiet))
+    let (long, short) = match card.enter() {
+        Enter::Advance if to_send => (String::new(), String::new()),
+        Enter::Nothing if to_send && card.chosen().is_some() => (String::new(), String::new()),
+        Enter::Advance => ("Enter to continue".to_string(), "Enter next".to_string()),
+        Enter::Choose(_) => (
+            "Enter to choose · ↑/↓ to move".to_string(),
+            "Enter choose · ↑↓ move".to_string(),
+        ),
+        Enter::ConfirmWords => ("Enter to choose".to_string(), "Enter choose".to_string()),
+        _ if card.words_open() => ("Type your words".to_string(), "Type words".to_string()),
+        _ => {
+            let named = named_numbers(&card.numbers());
+            (
+                format!("{named} or ↑/↓ to choose"),
+                format!("{named} or ↑/↓ choose"),
+            )
+        }
+    };
+    let (esc, esc_short) = match card.esc() {
+        Esc::Change => (CHANGE_KEY, "Esc change"),
+        _ => ("Esc for later", "Esc later"),
+    };
+    let join = |parts: &[&str]| {
+        parts
+            .iter()
+            .filter(|part| !part.is_empty())
+            .copied()
+            .collect::<Vec<_>>()
+            .join(" · ")
+    };
+    [
+        join(&[&count, "nothing is sent yet", &long, tab, esc]),
+        join(&[&count, "nothing sent", &short, tab_short, esc]),
+        join(&[&count, &short, tab_short, esc_short]),
+        join(&[&count, tab_short, esc_short]),
+    ]
+    .into_iter()
+    .find(|words| words.width() <= text_width)
+    .map(|words| Line::one(words, Tone::Quiet))
+}
+
+/// The numbers that can be chosen: a range where they run without a gap, and commas where only
+/// some in between can be chosen.
+fn named_numbers(numbers: &[usize]) -> String {
+    match numbers {
+        [first, .., last] if last - first + 1 == numbers.len() => format!("{first}-{last}"),
+        _ => numbers
+            .iter()
+            .map(usize::to_string)
+            .collect::<Vec<_>>()
+            .join(", "),
+    }
 }
 
 /// The quiet row of keys under the lower rule. With a highlight and nothing chosen it names the
@@ -977,22 +1254,10 @@ fn keys_row(
         return Some(Line::one(words, Tone::Quiet));
     }
     let numbers = card.numbers();
-    let (Some(first), Some(last)) = (numbers.first(), numbers.last()) else {
+    if numbers.is_empty() {
         return None;
-    };
-    // The numbers name a range where they run without a gap, and stand with commas where only
-    // some in between can be chosen.
-    let named = if first == last {
-        first.to_string()
-    } else if numbers.len() == last - first + 1 {
-        format!("{first}-{last}")
-    } else {
-        numbers
-            .iter()
-            .map(usize::to_string)
-            .collect::<Vec<_>>()
-            .join(", ")
-    };
+    }
+    let named = named_numbers(&numbers);
     let full = format!(
         "Nothing is chosen yet · {named} or ↑/↓ to choose{}",
         if later { " · Esc for later" } else { "" }
@@ -1046,7 +1311,7 @@ fn words_keys_row(card: &Card, text_width: usize) -> Option<Line> {
 /// Whether a batch screen can hold every question, measured from the parts the screen draws
 /// for each stored question alone at this width. Each question stands measured as a card of
 /// its own, so its head counts whole with the rows under the question and the warning notes
-/// where it warns. The review is measured from the last question parts with its own title.
+/// where it warns.
 /// Nothing chosen, typed, noted or read enters the measure, so no tab move can flip the
 /// screen to the window or back.
 fn batch_screen_fits(
@@ -1058,7 +1323,6 @@ fn batch_screen_fits(
 ) -> bool {
     let questions = card.stored_questions();
     let mut tallest = 0usize;
-    let mut last: Option<(Card, Content)> = None;
     for (at, question) in questions.iter().enumerate() {
         let mut facts = card.facts().clone();
         facts.text = question.text.clone();
@@ -1081,52 +1345,26 @@ fn batch_screen_fits(
         // The rule and the tab row, then the whole head as the screen draws it.
         let mut rows = 2 + screen_head(&probe, &parts, text_width, clock).len();
         // Every option row, as the screen draws the options with nothing chosen.
+        let column = label_column(&shown, text_width);
         for row in probe.rows(clock) {
             let indent = ANSWER_MARK + row.number.to_string().len() + 2;
             let width = text_width.saturating_sub(indent).max(1);
-            rows += match row.answer {
-                Answer::Reply(reply_at) => {
-                    shown::rows(
-                        shown.replies.get(reply_at).map_or("", String::as_str),
-                        Role::Prose,
-                        width,
-                    )
-                    .len()
-                        + shown
-                            .descriptions
-                            .get(reply_at)
-                            .and_then(|description| description.as_deref())
-                            .map_or(0, |description| {
-                                wrap_words(description, width.saturating_sub(2).max(1)).len()
-                            })
-                }
-                _ => row.label.rows(width, None).len(),
-            };
+            rows += option_texts(&shown, &row, width, column, Tone::Text, None).len();
         }
         // The words line at its smallest, its keys, its status row, and its button row when
         // the mouse is on.
         rows += WORDS_ROWS + 2 + usize::from(room.buttons);
-        // The warning notes when the card warns.
+        // The warning notes when the card warns, and the place.
         if parts.warns {
             rows += parts.notes.len();
         }
+        rows += parts.place.len();
         // One row of the evidence when there is any.
         rows += usize::from(!parts.action.is_empty() || parts.change_label.is_some());
         tallest = tallest.max(rows);
-        last = Some((probe, shown));
     }
-    // The review: the rule and the tab row, its head, one truncated row per question with
-    // the submit line, its keys and its status row.
-    let review = match &last {
-        Some((probe, shown)) => {
-            let mut title = shown.clone();
-            title.question = "Review your answers".to_string();
-            let parts = Parts::measure(probe, &title, text_width, clock, true);
-            2 + screen_head(probe, &parts, text_width, clock).len() + questions.len() + 1 + 2
-        }
-        None => 0,
-    };
-    tallest.max(review) <= room.rows
+    // The Send screen scrolls its answers, so it asks for no more than a question does.
+    tallest <= room.rows
 }
 
 /// Whether the screen can hold what an answer needs, measured from the facts of the card and the
@@ -1142,9 +1380,8 @@ pub fn question_screen_fits(
     clock: Clock,
 ) -> bool {
     let text_width = room.cols.saturating_sub(2).max(1);
-    // A batch is measured from its stored questions alone: one fixed row for the tab row, the
-    // tallest question with its options and descriptions, and the review at one truncated row
-    // per question. Nothing chosen, typed, noted or read enters the measure, so typing a
+    // A batch is measured from its stored questions alone: one fixed row for the tab row and the
+    // tallest question with its options and descriptions. Nothing chosen, typed, noted or read enters the measure, so typing a
     // long note or moving a tab never flips the screen to the window or back.
     if card.is_batch() {
         return batch_screen_fits(card, content, room, text_width, clock);
@@ -1153,37 +1390,25 @@ pub fn question_screen_fits(
     // The rule and the whole head.
     let mut needed = 1 + screen_head(card, &parts, text_width, clock).len();
     // Every option row, as the screen draws the options with nothing chosen.
+    let column = label_column(content, text_width);
     for row in card.rows(clock) {
         let indent = ANSWER_MARK + row.number.to_string().len() + 2;
         let width = text_width.saturating_sub(indent).max(1);
-        needed += match row.answer {
-            Answer::Reply(at) => {
-                shown::rows(
-                    content.replies.get(at).map_or("", String::as_str),
-                    Role::Prose,
-                    width,
-                )
-                .len()
-                    + content
-                        .descriptions
-                        .get(at)
-                        .and_then(|description| description.as_deref())
-                        .map_or(0, |description| {
-                            wrap_words(description, width.saturating_sub(2).max(1)).len()
-                        })
-            }
-            _ => row.label.rows(width, None).len(),
-        };
+        needed += option_texts(content, &row, width, column, Tone::Text, None).len();
     }
     // The deny editor at its smallest: two rows for words, its keys, its status row, and its button
     // row when the mouse is on.
     needed += WORDS_ROWS + 2 + usize::from(room.buttons);
-    // The warning notes when the card warns.
+    // The warning notes when the card warns, and the place.
     if parts.warns {
         needed += parts.notes.len();
     }
-    // One row of the evidence when there is any.
-    needed += usize::from(!parts.action.is_empty() || parts.change_label.is_some());
+    needed += parts.place.len();
+    // One row of the evidence when there is any, and one for the mark that it goes on.
+    needed += match parts.action.len() {
+        0 => usize::from(parts.change_label.is_some()),
+        rows => rows.min(2),
+    };
     needed <= room.rows
 }
 
@@ -1208,39 +1433,86 @@ fn status_rows(line: LastLine, width: usize) -> Vec<Line> {
     rows
 }
 
-/// The cells of the words that name the key that changes, row by row, inside the wrapped hint
-/// rows: each span is a row of the send line and the cells its words stand in, three cells past
-/// their place in the text, for the blank and the lead the drawn row opens on. The words open at
-/// `Esc` and run to the end of `change`; a wrap carries them to the next row, where they start at
-/// its first cell. The arrows in front of them are no plain ascii, so the cells are measured.
-fn change_word_spans(wrapped: &[String], first: usize) -> Vec<(usize, usize, usize)> {
+/// The cells of the words from `open` to `close`, row by row, inside the wrapped hint rows:
+/// each span is a row of the send line and the cells its words stand in, `lead` cells past their
+/// place in the text, for the blank and the indent the drawn row opens on. A wrap carries the
+/// words to the next row, where they start at its first cell. The arrows in front of them are
+/// no plain ascii, so the cells are measured.
+fn word_spans(
+    wrapped: &[String],
+    first: usize,
+    lead: usize,
+    open: &str,
+    close: &str,
+) -> Vec<(usize, usize, usize)> {
     let mut spans = Vec::new();
-    let mut open = false;
+    let mut opened = false;
     for (at, words) in wrapped.iter().enumerate() {
-        let from = if open {
+        let from = if opened {
             0
         } else {
-            match words.find("Esc") {
+            match words.find(open) {
                 Some(byte) => byte,
                 None => continue,
             }
         };
-        open = true;
-        // `change` is the last word of the hint, so a row that holds it ends with it.
+        opened = true;
         let end = words[from..]
-            .find("change")
-            .map(|byte| from + byte + "change".len());
+            .find(close)
+            .map(|byte| from + byte + close.len());
         let to = end.unwrap_or(words.len());
         spans.push((
             first + at,
-            words[..from].width() + 3,
-            words[..to].width() + 3,
+            words[..from].width() + lead,
+            words[..to].width() + lead,
         ));
         if end.is_some() {
             break;
         }
     }
     spans
+}
+
+/// The cells of one row of the send line that send: all of it from edge to edge, less the cells
+/// of `skip` and the blanks beside them, so no bracket of a button stands against a mark. The row
+/// stands one blank in from the edge of the screen.
+fn cells_without(row: &str, skip: &[char], width: usize) -> Vec<(usize, usize)> {
+    let mut spans = Vec::new();
+    let (mut from, mut to, mut at) = (1, 1, 1);
+    let mut after_mark = false;
+    for c in row.chars() {
+        let cells = c.width().unwrap_or(0);
+        if skip.contains(&c) {
+            spans.push((from, to));
+            after_mark = true;
+        } else if c != ' ' {
+            if std::mem::take(&mut after_mark) {
+                from = at;
+            }
+            to = at + cells;
+        }
+        at += cells;
+    }
+    // A row without a mark is the button whole. Past a mark the button runs to the edge only
+    // where text follows that mark.
+    if !after_mark {
+        spans.push((from, 1 + width));
+    }
+    spans.retain(|(from, to)| from < to);
+    spans
+}
+
+/// A button on one row of the send line.
+fn line_button(act: CardAct, row: usize, cells: (usize, usize), live: bool) -> CardButton {
+    CardButton {
+        act,
+        rows: (row, row + 1),
+        cells,
+        live,
+        chosen: false,
+        over: false,
+        pressed: false,
+    }
 }
 
 /// Draws the screen as the card stands once this frame was seen, so the gates, the inks and the
@@ -1253,13 +1525,9 @@ pub fn draw_question_screen(
     top: usize,
     clock: Clock,
 ) -> CardView {
-    let first = question_screen(card, content, room, top, clock);
-    let mut seen = card.clone();
-    seen.drawn(&first.frame);
-    seen.set_standing_fits(first.standing_fits);
-    let mut view = question_screen(&seen, content, room, top, clock);
-    view.frame.turn = card.turn();
-    view
+    settled(card, top, clock, |card, top| {
+        question_screen(card, content, room, top, clock)
+    })
 }
 
 // ───────────────────────────────────────────────────────────────────
@@ -1268,14 +1536,27 @@ pub fn draw_question_screen(
 
 #[cfg(test)]
 mod tests {
-    use super::super::card::{saw, Shown};
+    use ratatui::backend::TestBackend;
+    use ratatui::layout::Position;
+    use ratatui::Terminal;
+    use serde_json::{json, Value};
+
+    use super::super::card::{draw_card, saw, Shown};
     use super::*;
-    use crate::ids::{EpochMs, ItemId};
-    use crate::model::{ChangedFile, RunChange};
+    use crate::ids::{BotId, EpochMs, ItemId};
+    use crate::keys::{resolve, Action, Key};
+    use crate::layout::chat::card_drawn;
+    use crate::model::{ChangedFile, InboxItem, RunChange, RunDetail, StatusRow};
+    use crate::screens::buttons::buttons;
     use crate::state::card::{
-        Ask, Asks, Change, Covers, Facts, Kind, Opening, Shows, Standing, Whereabouts,
+        Ask, Asks, BatchQuestion, Change, Covers, Facts, Kind, Opening, Room, Shows, Standing,
+        Whereabouts,
     };
+    use crate::state::{cond, context_stack, Effect, Msg, Payload, Read, Size, State, Zone};
     use crate::text::shown::Args;
+    use crate::update::overlay::on_overlay_action;
+    use crate::update::update;
+    use crate::Options;
 
     /// 21:14 on some day.
     const NOW: EpochMs = 20_000 * 24 * HOUR_MS + 21 * HOUR_MS + 14 * 60_000;
@@ -1555,7 +1836,7 @@ mod tests {
             assert!(card.choose(1));
             let view = question_screen(&card, &content, room, 0, clock());
             let drawn = text(&view);
-            assert!(drawn.contains("❯ Yes"), "{cols}x{rows}: {drawn}");
+            assert!(drawn.contains("❯ 1. Yes"), "{cols}x{rows}: {drawn}");
             assert!(drawn.contains("Enter to send"), "{cols}x{rows}: {drawn}");
             assert!(drawn.contains("Esc to change"), "{cols}x{rows}: {drawn}");
             // The options are gone: no numbered row stands any more.
@@ -1566,8 +1847,15 @@ mod tests {
                 .iter()
                 .filter(|button| button.act == CardAct::Send)
                 .collect();
-            assert_eq!(sends.len(), 1, "one button sends: {cols}x{rows}");
-            assert!(sends[0].live, "the yes was read, so the button is live");
+            assert_eq!(
+                sends.len(),
+                2,
+                "the answer and the words that send: {cols}x{rows}"
+            );
+            assert!(
+                sends.iter().all(|button| button.live),
+                "the yes was read, so both are live"
+            );
             assert!(
                 view.buttons
                     .iter()
@@ -1917,9 +2205,10 @@ mod tests {
             assert_eq!(card.send_words(), "Send No");
             let drawn = text(&question_screen(&card, &content, room, 0, clock()));
             assert!(
-                drawn.contains("No, “keep the newest one”  Enter to send"),
+                drawn.contains("❯ 3. No, “keep the newest one”"),
                 "{cols}x{rows}: {drawn}"
             );
+            assert!(drawn.contains("Enter to send"), "{cols}x{rows}: {drawn}");
         }
     }
 
@@ -2048,7 +2337,7 @@ mod tests {
         assert!(
             tones(&view, "❯ 3. No")
                 .iter()
-                .all(|tone| *tone == Tone::Strong),
+                .all(|tone| *tone == Tone::Picked),
             "the chosen row stays strong: {view:?}"
         );
     }
@@ -2108,5 +2397,435 @@ mod tests {
                 .all(|tone| *tone == Tone::Danger),
             "the rest of the command stands in the error ink: {line:?}"
         );
+    }
+
+    // ── A conversation page, to click on what the frame draws ──────
+
+    const ITEM: &str = "20261125T211204Z-7c1e9a40";
+    const AT: EpochMs = 1_795_641_244_000;
+
+    /// A conversation page with the question these fields make open on it, seen once.
+    fn page(cols: u16, rows: u16, fields: Value) -> State {
+        let mut row = json!({
+            "id": ITEM, "botId": "hello", "state": "open", "at": "2026-11-25T21:12:04.000Z",
+            "expiresAt": "2026-11-26T01:14:04.000Z", "masked": false,
+            "question": "Delete last year's build folders?",
+        });
+        for (key, value) in fields.as_object().expect("the fields are an object") {
+            row[key] = value.clone();
+        }
+        let item: InboxItem = serde_json::from_value(row).expect("the question parses");
+        let mut state = State {
+            size: Size { cols, rows },
+            now: AT,
+            zone: Zone::Pane,
+            local_offset: |_| 0,
+            next_poll_at: i64::MAX,
+            ..State::default()
+        };
+        state.chat_view.bot = Some(BotId(item.bot_id.clone()));
+        state.chat.last_ok_at = Some(AT);
+        state.inbox.last_ok_at = Some(AT);
+        state.inbox.generation = 1;
+        state.inbox.rows = vec![item.clone()];
+        state.status.rows.rows = vec![StatusRow {
+            kind: "bot".to_string(),
+            bot_id: "hello".to_string(),
+            ..StatusRow::default()
+        }];
+        press(&mut state, Key::Ctrl('n'));
+        let run_id = item.id.0.clone();
+        let detail = Box::new(RunDetail {
+            run_id: run_id.clone(),
+            ..RunDetail::default()
+        });
+        update(
+            &mut state,
+            Msg::RunShown {
+                run_id,
+                outcome: Ok(Read {
+                    payload: Payload::Run(detail),
+                    warning: None,
+                }),
+            },
+        );
+        state.mouse = true;
+        settle(&mut state);
+        state
+    }
+
+    fn frame(state: &State) -> Vec<Vec<String>> {
+        let mut terminal = Terminal::new(TestBackend::new(state.size.cols, state.size.rows))
+            .expect("the test terminal opens");
+        terminal
+            .draw(|frame| crate::screens::draw(frame, state, &Options::default()))
+            .expect("the frame draws");
+        let buffer = terminal.backend().buffer();
+        (0..state.size.rows)
+            .map(|y| {
+                (0..state.size.cols)
+                    .map(|x| buffer[(x, y)].symbol().to_string())
+                    .collect()
+            })
+            .collect()
+    }
+
+    fn settle(state: &mut State) {
+        frame(state);
+        card_drawn(state);
+    }
+
+    fn press(state: &mut State, key: Key) {
+        match resolve(&context_stack(state), &key, &cond(state)) {
+            Some(action @ (Action::CardEnter | Action::CardEsc)) => {
+                on_overlay_action(state, action);
+            }
+            _ => {
+                update(state, Msg::Key(key));
+            }
+        }
+        settle(state);
+    }
+
+    /// The cells the words stand in, on every row that holds them.
+    fn cells_of(drawn: &[Vec<String>], words: &str) -> Vec<(u16, u16)> {
+        let mut found = Vec::new();
+        for (y, row) in drawn.iter().enumerate() {
+            let text = row.concat();
+            if let Some(byte) = text.find(words) {
+                let from = text[..byte].chars().count();
+                found.extend((from..from + words.chars().count()).map(|x| (x as u16, y as u16)));
+            }
+        }
+        found
+    }
+
+    fn permission(command: &str, standing: bool) -> Value {
+        json!({
+            "asks": "approval",
+            "asked": "Delete last year's build folders?",
+            "args": { "command": command },
+            "masked": false,
+            "commandKinds": ["delete"],
+            "kindShown": "delete",
+            "where": { "kind": "checkout", "path": "~/code/shop", "branch": null },
+            "standing": {
+                "offer": standing, "kind": "delete", "covers": "action", "target": null,
+                "maxHours": 24
+            },
+        })
+    }
+
+    fn batch() -> Value {
+        let question = |id: &str, text: &str| {
+            json!({
+                "id": id, "text": text, "required": true,
+                "options": [{"label": "email"}, {"label": "chat"}], "asks": "answer",
+                "facts": {"asks": "answer", "asked": text, "yesNo": false}
+            })
+        };
+        json!({
+            "asks": "answer",
+            "question": "Which channel should hold the notes?",
+            "options": ["email", "chat"],
+            "questions": [
+                question("q1", "Which channel should hold the notes?"),
+                question("q2", "Which channel should hold the alerts?")
+            ]
+        })
+    }
+
+    /// Every cell of the frame is clicked in a fresh copy of the state: only the words that name
+    /// sending and the chosen answer's own rows send.
+    #[test]
+    fn a_click_sends_only_on_the_answer_and_the_words_that_send() {
+        let long =
+            "rm -rf build/2025 build/2024 dist/old node_modules/.cache target/debug ".repeat(6);
+        let cases = [
+            ("plain", permission("rm -r dist/2025-*", false), "1"),
+            ("long", permission(&long, false), "1"),
+            ("standing", permission("rm -r dist/2025-*", true), "2"),
+            ("batch", batch(), ""),
+        ];
+        for (name, fields, choice) in cases {
+            for (cols, rows) in [(120u16, 40u16), (80, 24), (60, 24), (80, 18)] {
+                let at = format!("{name} {cols}x{rows}");
+                let mut state = page(cols, rows, fields.clone());
+                if name == "batch" {
+                    for key in [Key::Char('1'), Key::Enter, Key::Char('1'), Key::Tab] {
+                        press(&mut state, key);
+                    }
+                    assert!(state.card.as_ref().expect("open").on_review(), "{at}");
+                } else {
+                    for _ in 0..20 {
+                        if state.card.as_ref().expect("open").takes_yes() {
+                            break;
+                        }
+                        press(&mut state, Key::Enter);
+                    }
+                    press(
+                        &mut state,
+                        Key::Char(choice.chars().next().expect("a number")),
+                    );
+                }
+                let drawn = frame(&state);
+                // The window card, which takes over where the screen has no room, names sending on
+                // a button with two blanks at each side and on the footer.
+                let screen = crate::layout::chat::question_screen_open(&state);
+                let words: Vec<(u16, u16)> = match screen {
+                    true => cells_of(&drawn, "Enter to send"),
+                    false => ["  Send Yes  ", "  Send Yes for 24 h  ", "Enter Send Yes"]
+                        .iter()
+                        .flat_map(|words| cells_of(&drawn, words))
+                        .collect(),
+                };
+                assert!(!words.is_empty(), "{at}: nothing names sending");
+                // The answer's rows stand from its mark down to the row of the keys.
+                let answer: Vec<u16> = match cells_of(&drawn, "❯ ").first() {
+                    Some(&(_, top)) if screen && name != "batch" => (top..words[0].1).collect(),
+                    _ => Vec::new(),
+                };
+                let mut sent_answer = false;
+                let mut sent_words = false;
+                // A click acts through a button or not at all, so only cells a button covers
+                // are pressed, which keeps the sweep quick.
+                let pressable = buttons(&state);
+                for y in 0..rows {
+                    for x in 0..cols {
+                        let cell = Position::new(x, y);
+                        if !pressable.iter().any(|(_, cells)| cells.contains(cell)) {
+                            continue;
+                        }
+                        let mut clicked = state.clone();
+                        let mut effects = update(&mut clicked, Msg::Press { column: x, row: y });
+                        effects.extend(update(&mut clicked, Msg::Release { column: x, row: y }));
+                        if !effects.iter().any(|e| matches!(e, Effect::SendAnswer(_))) {
+                            continue;
+                        }
+                        let symbol = drawn[usize::from(y)][usize::from(x)].as_str();
+                        let on_words = words.contains(&(x, y));
+                        assert!(
+                            on_words || answer.contains(&y),
+                            "{at}: a click at {x},{y} on {symbol:?} sent\n{}",
+                            drawn
+                                .iter()
+                                .map(|r| r.concat())
+                                .collect::<Vec<_>>()
+                                .join("\n")
+                        );
+                        assert!(!["‹", "›"].contains(&symbol), "{at}: a mark sent");
+                        sent_words |= on_words;
+                        sent_answer |= !on_words;
+                    }
+                }
+                assert!(sent_words, "{at}: the words that name sending do not send");
+                assert_eq!(sent_answer, screen && name != "batch", "{at}");
+                // The words that change go back and send nothing.
+                let way_back = if screen { "Esc to change" } else { "Change" };
+                let change = cells_of(&drawn, way_back);
+                let &(x, y) = change.first().expect("the words that change stand");
+                let mut clicked = state.clone();
+                update(&mut clicked, Msg::Press { column: x, row: y });
+                settle(&mut clicked);
+                update(&mut clicked, Msg::Release { column: x, row: y });
+                let card = clicked.card.as_ref().expect("open");
+                assert!(!card.on_review() && card.chosen_number() == state_choice(name, card));
+
+                // Once the answer is on its way, Esc closes and the words are gone.
+                press(&mut state, Key::Enter);
+                let drawn = frame(&state);
+                assert!(
+                    cells_of(&drawn, "Esc to change").is_empty(),
+                    "{at}: sending"
+                );
+            }
+        }
+    }
+
+    /// The blank between two questions on the Send screen is no part of either button.
+    #[test]
+    fn the_blank_between_two_questions_takes_no_button() {
+        let mut state = page(120, 40, batch());
+        for key in [Key::Char('1'), Key::Enter, Key::Char('1'), Key::Tab] {
+            press(&mut state, key);
+        }
+        assert!(state.card.as_ref().expect("open").on_review());
+        let drawn = frame(&state);
+        // The tab row holds the first of these buttons, and every other one belongs to a question.
+        let rows: Vec<u16> = buttons(&state)
+            .into_iter()
+            .filter(|(button, _)| matches!(button, crate::state::Button::Tab(..)))
+            .flat_map(|(_, cells)| cells.top()..cells.bottom())
+            .collect();
+        assert!(rows.len() > 4, "each question takes a click: {rows:?}");
+        for y in rows {
+            let row = drawn[usize::from(y)].concat();
+            let words = row.trim_matches([' ', '[', ']']);
+            assert!(!words.is_empty(), "a button on the blank row {y}");
+        }
+    }
+
+    /// The chosen number after letting go: none on a permission, the kept pick on a batch.
+    fn state_choice(name: &str, card: &Card) -> Option<usize> {
+        match name {
+            "batch" => card.chosen_number(),
+            _ => None,
+        }
+    }
+
+    #[test]
+    fn a_long_command_never_takes_the_place_or_the_deadline() {
+        let long = "rm -rf build/2025 build/2024 dist/old node_modules/.cache ".repeat(30);
+        for (cols, rows) in [(120u16, 40u16), (80, 24), (60, 24), (80, 18)] {
+            let mut state = page(cols, rows, permission(&long, false));
+            let seen = |state: &State, what: &str| {
+                let text = frame(state)
+                    .iter()
+                    .map(|row| row.concat())
+                    .collect::<Vec<_>>()
+                    .join("\n");
+                assert!(text.contains("~/code/shop"), "{cols}x{rows} {what}\n{text}");
+                assert!(text.contains("Expires in"), "{cols}x{rows} {what}\n{text}");
+                assert!(text.contains("rm -rf") || text.contains("↪"), "{text}");
+            };
+            seen(&state, "at open");
+            for _ in 0..40 {
+                if state.card.as_ref().expect("open").takes_yes() {
+                    break;
+                }
+                press(&mut state, Key::Enter);
+            }
+            press(&mut state, Key::Char('1'));
+            assert_eq!(
+                state.card.as_ref().expect("open").chosen(),
+                Some(crate::state::card::Answer::Yes)
+            );
+            seen(&state, "on the send line");
+        }
+    }
+
+    /// The card as it takes a window of this size, drawn and seen, at the first row or the next.
+    fn window_frame(
+        card: &mut Card,
+        content: &Content,
+        size: (usize, usize),
+        top: usize,
+    ) -> CardView {
+        let room = Room {
+            window_rows: size.1,
+            window_text: size.0 - 2,
+            page: None,
+            buttons: true,
+        };
+        let view = draw_card(card, content, room, top, clock());
+        saw(card, view.clone());
+        view
+    }
+
+    fn read_to_the_end(card: &mut Card, content: &Content, size: (usize, usize)) {
+        let mut top = 0;
+        for _ in 0..80 {
+            let view = window_frame(card, content, size, top);
+            if card.press_enter() != Enter::ReadOn {
+                return;
+            }
+            top = view.scroll.next;
+        }
+    }
+
+    #[test]
+    fn a_window_that_cannot_show_the_command_and_the_place_takes_no_yes() {
+        let mut ask = command();
+        let place = ask.runs_in.as_mut().expect("the command has a place");
+        place.copy = false;
+        place.path = "~/code/clients/northern-division/storefront-rewrite/checkout/shop".into();
+        let content = command_content(&"rm -rf build/2025 build/2024 dist/old ".repeat(8));
+        let mut card = asked(ask);
+        read_to_the_end(&mut card, &content, (80, 24));
+        assert!(card.choose(1), "a window with room takes the yes");
+        for size in [(24, 8), (40, 8)] {
+            let view = window_frame(&mut card, &content, size, 0);
+            assert_eq!(card.chosen(), None, "{size:?}: the yes stands");
+            assert!(!card.takes_yes(), "{size:?}");
+            assert!(!matches!(card.enter(), Enter::Send(_)), "{size:?}");
+            let view = window_frame(&mut card, &content, size, view.scroll.next);
+            assert!(text(&view).contains("Enlarge for Yes"), "{}", text(&view));
+            assert!(
+                card.numbers().contains(&3),
+                "{size:?}: no is still possible"
+            );
+        }
+        window_frame(&mut card, &content, (80, 24), 0);
+        assert!(card.takes_yes(), "the room is back, so is the yes");
+    }
+
+    /// Eight questions, each answered with one long reply, on the Send screen.
+    fn answered_batch(replies: &[String], question: &str) -> Card {
+        let questions = replies
+            .iter()
+            .enumerate()
+            .map(|(at, reply)| BatchQuestion {
+                id: format!("q{}", at + 1),
+                text: question.to_string(),
+                required: true,
+                ask: Ask {
+                    asks: Some(Asks::Answer),
+                    replies: vec![reply.clone()],
+                    ..Ask::default()
+                },
+            })
+            .collect::<Vec<_>>();
+        let mut facts = facts(Sort::Ask(Box::new(questions[0].ask.clone())));
+        facts.questions = questions;
+        let mut card = Card::open(facts, Opening::Asked);
+        let content = question_content(question, &[&replies[0]]);
+        for at in 0..replies.len() {
+            window_frame(&mut card, &content, (200, 60), 0);
+            assert!(card.choose(1), "question {at}");
+            if at + 1 < replies.len() {
+                window_frame(&mut card, &content, (200, 60), 0);
+                card.press_enter();
+            }
+        }
+        assert!(card.go_tab(replies.len()));
+        card
+    }
+
+    #[test]
+    fn the_send_screen_sends_only_answers_that_were_drawn_whole() {
+        let replies: Vec<String> = (1..=8)
+            .map(|n| format!("{}end{n}", format!("answer {n} goes on ").repeat(9)))
+            .collect();
+        let long = "Which folder should go first? ".repeat(34);
+        let squeezed = |words: &str| words.split_whitespace().collect::<String>();
+        for question in ["Which one?", long.as_str()] {
+            let content = question_content(question, &[&replies[0]]);
+            let mut card = answered_batch(&replies, question);
+            for size in [(80, 60), (80, 24), (80, 18), (80, 12), (80, 60)] {
+                let view = window_frame(&mut card, &content, size, 0);
+                let drawn = squeezed(&text(&view));
+                let whole = replies.iter().all(|reply| drawn.contains(&squeezed(reply)));
+                let live = view
+                    .buttons
+                    .iter()
+                    .any(|button| button.act == CardAct::Send && button.live);
+                assert_eq!(whole, size.1 == 60, "{size:?}\n{}", text(&view));
+                assert_eq!(matches!(card.enter(), Enter::Send(_)), whole, "{size:?}");
+                assert_eq!(live, whole, "{size:?}");
+                assert_eq!(
+                    text(&view).contains("Make the window larger"),
+                    !whole,
+                    "{size:?}\n{}",
+                    text(&view)
+                );
+            }
+            // On the screen nothing sends from the rows that only say there is more.
+            let view = draw_question_screen(&card, &content, room(80, 14), 0, clock());
+            assert!(text(&view).contains("to read on"), "{}", text(&view));
+            assert!(view
+                .buttons
+                .iter()
+                .all(|button| button.act != CardAct::Send));
+        }
     }
 }

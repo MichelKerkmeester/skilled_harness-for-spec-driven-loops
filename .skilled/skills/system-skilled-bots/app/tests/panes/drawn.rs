@@ -2,7 +2,8 @@
 // MODULE: Drawn Page Tests
 // ───────────────────────────────────────────────────────────────────
 
-//! Whole screens beside their drawings: Health at each drawn width, the first screen and the help.
+//! Whole screens beside their drawings: the health and the settings lists at each drawn width,
+//! the first screen and the help.
 
 use super::support::*;
 use bots_tui::ids::{BotId, Surface};
@@ -11,7 +12,7 @@ use bots_tui::model::{
     ActivityGroup, ActivityRow, BoardRow, CheckoutScope, RunProgress, RunState, RunStep,
     ScheduleEntry, StatusRow, TimelineEntry, TimelinePayload,
 };
-use bots_tui::state::{Msg, Payload, Read, State};
+use bots_tui::state::{Health, HealthPick, Msg, Payload, Read, State};
 use bots_tui::update::update;
 use bots_tui::Options;
 
@@ -68,6 +69,22 @@ fn five_bots(cols: u16, rows: u16) -> State {
         next_fire_at: Some("2026-11-26T02:00:00.000Z".to_string()),
         ..BoardRow::default()
     }];
+    state
+}
+
+/// The five bots with the faults the health drawings show: a failed run that names the command
+/// that repairs it, a listener down, and no fault left on the switched-off bot, so the list
+/// counts four problems as the drawing does.
+fn health_bots(cols: u16, rows: u16) -> State {
+    let mut state = five_bots(cols, rows);
+    let bots = &mut state.status.rows.rows;
+    for bot in bots.iter_mut().filter(|bot| bot.bot_id == "nightly-report") {
+        bot.fix = Some("bots retry nightly-report".to_string());
+    }
+    for bot in bots.iter_mut().filter(|bot| bot.bot_id == "archive") {
+        bot.launchd.clear();
+    }
+    state.status.rows.listeners[0].state = "down".to_string();
     state
 }
 
@@ -142,22 +159,20 @@ fn without_tail(mut rows: Vec<String>) -> Vec<String> {
     rows
 }
 
-#[track_caller]
-fn same(drawing: &str, state: &State) {
-    // One newline opens the raw string and one closes it; a blank first row of the frame stands
-    // between them, so only those two come off.
+/// The rows a drawing names: one newline opens its raw string and one closes it, and the blank
+/// rows over the last rule come off, as `without_tail` takes them off the drawn frame.
+fn wanted(drawing: &str) -> Vec<String> {
     let drawing = drawing
         .strip_prefix('\n')
         .and_then(|rest| rest.strip_suffix('\n'))
         .unwrap_or(drawing);
-    let wanted = drawing.lines().map(str::to_string);
+    without_tail(drawing.lines().map(str::to_string).collect())
+}
+
+#[track_caller]
+fn same(drawing: &str, state: &State) {
     let drawn = without_tail(drawn(state));
-    assert_eq!(
-        drawn,
-        without_tail(wanted.collect()),
-        "\n{}",
-        drawn.join("\n")
-    );
+    assert_eq!(drawn, wanted(drawing), "\n{}", drawn.join("\n"));
 }
 
 /// The height each of these drawings has room in, with every pane under a title row of its own.
@@ -165,18 +180,171 @@ const ROWS: u16 = 26;
 
 #[test]
 fn health_reads_as_drawn_at_each_width() {
-    for (cols, drawing) in [
-        (80, HEALTH_80),
-        (60, HEALTH_60),
-        (46, HEALTH_46),
-        (32, HEALTH_32),
-    ] {
-        let mut state = five_bots(cols, ROWS);
+    let mut wrong = String::new();
+    for (cols, drawing) in [(120, HEALTH_120), (80, HEALTH_80)] {
+        let mut state = health_bots(cols, ROWS);
         state.chat_view.bot = Some(BotId("hello".to_string()));
         state.tabs.open_tab(&BotId("hello".to_string()));
         state.health = Some(Default::default());
-        same(drawing, &state);
+        let actual = without_tail(drawn(&state));
+        if actual != wanted(drawing) {
+            wrong.push_str(&format!("== {cols} ==\n{}\n", actual.join("\n")));
+        }
     }
+    assert!(wrong.is_empty(), "{wrong}");
+}
+
+/// The settings list at each drawn width: its search line empty, the six settings under it with
+/// the picked one's arrow, what the picked setting means, and the keys under all of it.
+#[test]
+fn settings_reads_as_drawn_at_each_width() {
+    let mut wrong = String::new();
+    for (cols, drawing) in [(120, SETTINGS_120), (80, SETTINGS_80)] {
+        let mut state = five_bots(cols, ROWS);
+        state.chat_view.bot = Some(BotId("hello".to_string()));
+        state.tabs.open_tab(&BotId("hello".to_string()));
+        state.health = Some(Health {
+            settings: true,
+            ..Default::default()
+        });
+        let actual = without_tail(drawn(&state));
+        if actual != wanted(drawing) {
+            wrong.push_str(&format!("== {cols} ==\n{}\n", actual.join("\n")));
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong}");
+}
+
+/// Enter on the health list opens the page of the bot the pick stands on and closes the list,
+/// and Enter on a listener's row opens nothing, so a row that names no bot opens no page.
+#[test]
+fn enter_on_the_health_list_opens_the_picked_bot() {
+    let mut state = health_bots(80, 24);
+    state.chat_view.bot = Some(BotId("hello".to_string()));
+    state.tabs.open_tab(&BotId("hello".to_string()));
+    state.health = Some(Default::default());
+    let frame = drawn(&state);
+    assert!(
+        frame.iter().any(|row| row.contains("4 problems")),
+        "the title counts the problems: {frame:#?}"
+    );
+    assert!(
+        frame.iter().any(|row| row.contains("Enter open")),
+        "the list names its keys: {frame:#?}"
+    );
+    // The pick starts on the first problem; two steps down stand on the failed bot, whose page
+    // opens no question card, and Enter opens that page over the list.
+    assert_eq!(
+        bots_tui::state::picked_health(&state),
+        Some(HealthPick::Bot("digest".to_string()))
+    );
+    for _ in 0..2 {
+        press(&mut state, Key::Down);
+    }
+    assert_eq!(
+        bots_tui::state::picked_health(&state),
+        Some(HealthPick::Bot("nightly-report".to_string()))
+    );
+    state.footer_unseen = false;
+    press(&mut state, Key::Enter);
+    assert!(state.health.is_none(), "Enter left the health list open");
+    assert_eq!(bots_tui::state::shown_bot(&state), Some("nightly-report"));
+    // The list opens again with nothing above it in the key stack; three steps down stand on the
+    // listener's row, and Enter there leaves the list and the page as they stand.
+    state.health = Some(Default::default());
+    for _ in 0..3 {
+        press(&mut state, Key::Down);
+    }
+    let picked = bots_tui::state::picked_health(&state);
+    assert!(
+        picked == Some(HealthPick::Listener(0)),
+        "the pick stands on {picked:?} instead: {}",
+        drawn(&state).join("\n")
+    );
+    state.footer_unseen = false;
+    press(&mut state, Key::Enter);
+    assert!(
+        state.health.is_some(),
+        "Enter on a listener closed the list"
+    );
+    assert_eq!(bots_tui::state::shown_bot(&state), Some("nightly-report"));
+}
+
+/// A down listener and a stale read are still said on each list, where the old header bar said
+/// them: the footer under every list carries the warning, the bots list names the stale read in
+/// its title, and the health list stands a note and a listener row of its own.
+#[test]
+fn a_down_listener_and_a_stale_read_are_said_on_each_list() {
+    // A down listener: the footer under each list names the channel, and the health list stands
+    // the listener's own row.
+    let mut state = base(80, 24);
+    state.status.rows.listeners[0].state = "down".to_string();
+    bots_tui::state::open_list(&mut state);
+    let frame = drawn(&state);
+    assert!(
+        frame
+            .iter()
+            .any(|row| row.contains("listener down: telegram")),
+        "the bots list says no down listener: {frame:#?}"
+    );
+    bots_tui::state::close_list(&mut state);
+    state.health = Some(Default::default());
+    let frame = drawn(&state);
+    assert!(
+        frame
+            .iter()
+            .any(|row| row.contains("listener down: telegram")),
+        "the health list says no down listener: {frame:#?}"
+    );
+    state.health = Some(Health {
+        settings: true,
+        ..Default::default()
+    });
+    let frame = drawn(&state);
+    assert!(
+        frame
+            .iter()
+            .any(|row| row.contains("listener down: telegram")),
+        "the settings list says no down listener: {frame:#?}"
+    );
+    // A stale read: the bots list names it in its title, the health list stands the note, and
+    // the footer under each list says the read failed.
+    let mut state = base(80, 24);
+    fail(&mut state, Surface::Status);
+    bots_tui::state::open_list(&mut state);
+    let frame = drawn(&state);
+    assert!(
+        frame
+            .iter()
+            .any(|row| row.starts_with("Bots (") && row.contains("stale")),
+        "the bots list names no stale read: {frame:#?}"
+    );
+    assert!(
+        frame
+            .iter()
+            .any(|row| row.contains("status --json exited 1")),
+        "the footer under the bots list says no failed read: {frame:#?}"
+    );
+    bots_tui::state::close_list(&mut state);
+    state.health = Some(Default::default());
+    let frame = drawn(&state);
+    assert!(
+        frame
+            .iter()
+            .any(|row| row.contains("The newest status read failed")),
+        "the health list stands no stale note: {frame:#?}"
+    );
+    state.health = Some(Health {
+        settings: true,
+        ..Default::default()
+    });
+    let frame = drawn(&state);
+    assert!(
+        frame
+            .iter()
+            .any(|row| row.contains("status --json exited 1")),
+        "the footer under the settings list says no failed read: {frame:#?}"
+    );
 }
 
 /// With no bot remembered the list starts closed, and the page shows the bot that needs the
@@ -197,102 +365,135 @@ fn the_help_reads_as_drawn() {
 
 // ── The drawings ───────────────────────────────────────────────────
 
+/// Health at 120 columns.
+const HEALTH_120: &str = r#"
+
+
+
+
+                                                  hello · 5 bots ready
+                                               Loading the conversation.
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+Health                                                                                                       4 problems
+↑↓ move · Enter open · i show ids · Esc close
+
+› ? digest          Needs you · Which channel?                                                                   9m ago
+  ? hello           Needs you · Delete last year's build folders?                                                2m ago
+  × nightly-report  Run failed · Postcheck failed                                                                4m ago
+                    to fix it, run:
+                    bots retry nightly-report
+
+  × listener down: telegram
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+hello
+
+
+"#;
+
 /// Health at 80 columns.
 const HEALTH_80: &str = r#"
- BOTS    2 need you  1 failed                              Ctrl+N Next question
+
+
+
+
+                              hello · 5 bots ready
+                           Loading the conversation.
+
+
+
+
+
+
 ────────────────────────────────────────────────────────────────────────────────
- Health                                                       4 bots to look at
+Health                                                               4 problems
+↑↓ move · Enter open · i show ids · Esc close
+› ? digest          Needs you · Which channel?                           9m ago
+  ? hello           Needs you · Delete last year's build folders?        2m ago
+  × nightly-report  Run failed · Postcheck failed                        4m ago
+                    to fix it, run:
+                    bots retry nightly-report
 
- ? digest
-   Waits for your answer, 9m
+  × listener down: telegram
 
- ? hello
-   Waits for your answer, 2m
-
- × nightly-report
-   Failed 4m ago: the postcheck failed
-   Next run tomorrow 02:00
-
- ○ archive
-   Schedule is not loaded
 ────────────────────────────────────────────────────────────────────────────────
- HEALTH    ↑↓ Scroll    i Show ids    Esc Back
+hello
+
+
 "#;
 
-/// Health at 60 columns.
-const HEALTH_60: &str = r#"
- BOTS    2 need you  1 failed          Ctrl+N Next question
-────────────────────────────────────────────────────────────
- Health                                   4 bots to look at
+/// The settings list at 120 columns.
+const SETTINGS_120: &str = r#"
 
- ? digest
-   Waits for your answer, 9m
 
- ? hello
-   Waits for your answer, 2m
 
- × nightly-report
-   Failed 4m ago: the postcheck failed
-   Next run tomorrow 02:00
+                                                  hello · 5 bots ready
+                                               Loading the conversation.
 
- ○ archive
-   Schedule is not loaded
-────────────────────────────────────────────────────────────
- HEALTH    ↑↓ Scroll    i Show ids    Esc Back
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+>
+
+→ Theme                             dark
+  Mouse                             off
+  Notices                           off
+  Motion                            on
+  Glyphs                            unicode
+  Editor                            none
+
+  Colours of the screen: dark or mono
+
+  Type to search · Enter/Space to change · Esc to close
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+hello                                                                                     ? digest +1 needs you · Ctrl+N
+
+
 "#;
 
-/// Health at 46 columns.
-const HEALTH_46: &str = r#"
- BOTS  2 need you  1 failed       Ctrl+N Next
-──────────────────────────────────────────────
- Health                     4 bots to look at
-
- ? digest
-   Waits for your answer, 9m
-
- ? hello
-   Waits for your answer, 2m
-
- × nightly-report
-   Failed 4m ago: the postcheck failed
-   Next run tomorrow 02:00
-
- ○ archive
-   Schedule is not loaded
+/// The settings list at 80 columns.
+const SETTINGS_80: &str = r#"
 
 
-──────────────────────────────────────────────
- HEALTH    ↑↓ Scroll    i Show ids    Esc Back
-"#;
 
-/// Health at 32 columns.
-const HEALTH_32: &str = r#"
- 2 need you         Ctrl+N Next
-────────────────────────────────
- Health       4 bots to look at
+                              hello · 5 bots ready
+                           Loading the conversation.
 
- ? digest
-   Waits for your answer, 9m
 
- ? hello
-   Waits for your answer, 2m
 
- × nightly-report
-   Failed 4m ago: the postcheck
-   failed
-   Next run tomorrow 02:00
 
- ○ archive
-   Schedule is not loaded
 
-────────────────────────────────
- HEALTH  i Show ids  Esc Back
+────────────────────────────────────────────────────────────────────────────────
+>
+
+→ Theme                             dark
+  Mouse                             off
+  Notices                           off
+  Motion                            on
+  Glyphs                            unicode
+  Editor                            none
+
+  Colours of the screen: dark or mono
+
+  Type to search · Enter/Space to change · Esc to close
+────────────────────────────────────────────────────────────────────────────────
+hello                                             ? digest +1 needs you · Ctrl+N
+
+
 "#;
 
 /// The first screen, with the waiting question standing as a screen in place of the input.
 const FIRST_80: &str = r#"
- ✻ Asked you a question (21:05)
+ ● Ask 1 question
 
+ ✻ Waiting for your answer (asked 21:05)
 
 
 
@@ -307,9 +508,7 @@ const FIRST_80: &str = r#"
 
 ────────────────────────────────────────────────────────────────────────────────
  digest asks                                                     Expires in 23h
-
  Which channel?
-
    1. Yes is not possible: the bots command is older than this app
    2. Asks every time
    3. No, and tell digest what to do instead
@@ -342,7 +541,7 @@ const HELP: &str = r#"
   Enter Type              Start typing a message to the bot
   Ctrl+W Close            Close the shown bot's tab
   / Commands              Open the command menu for what you are on
-    ↓ 109 more lines
+    ↓ 111 more lines
 
  ──────────────────────────────────────────────────────────────────────────────
  ❯ Answer hello

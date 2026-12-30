@@ -1,7 +1,7 @@
 ---
 title: "BOT-059 -- Start-up opens on the bot page with the composer focused"
-description: "This scenario proves that the screen opens on the bot page with the composer focused, that the welcome block reads `pb-chat · 1 bot ready` with `No run yet` under it and `Message pb-chat` in the input, that typing `1 2 3 ?` keeps every character in the draft with no help panel, that Ctrl+U clears the draft and `?` then opens the key list with the `Ctrl+U Clear` row, that Esc closes help and Esc again leaves typing, that a bare `1` on the page starts a message, and that Ctrl+D twice exits."
-version: 1.0.14.0
+description: "This scenario proves that the screen opens on the bot page with the composer focused, that the start header names the app `bots` with its key rows and the line `pb-chat has no conversation yet. Write a message to start one.` and the input shows a bare `❯`, that typing `1 2 3 ?` keeps every character in the draft with no help panel, that Ctrl+U clears the draft and `?` then opens the key list with the `Ctrl+U Clear` row, that Esc closes help and Esc again leaves typing, that a bare `1` on the page starts a message, and that Ctrl+D twice exits."
+version: 1.0.15.0
 ---
 
 # BOT-059 -- Start-up opens on the bot page with the composer focused
@@ -26,7 +26,7 @@ The first key an operator presses is often the first character of a message, and
 - Real user request: `Open the bots screen and show me it starts on the bot page with the composer taking what I type, that a message can start with a digit, and that two Ctrl+D presses leave.`
 - Prompt: `Open the bots screen and show me it starts on the bot page with the composer taking what I type, that a message can start with a digit, and that two Ctrl+D presses leave.`
 - Expected execution process: build the release binary, build the throwaway world, open the screen at 60x30 or larger, then read the launch frame, type `1 2 3 ?`, press Ctrl+U, press `?`, press Esc twice, press `1`, press Ctrl+U and press Ctrl+D twice.
-- Expected signals: the welcome block's `pb-chat · 1 bot ready` and `No run yet` with no key line under it, and `Message pb-chat` in the input on the launch frame, with no header line, no tab row and no key legend bar anywhere on the page. The draft `1 2 3 ?` in the composer with the bot page still active and no help panel. The `Ctrl+U Clear` row in the key list after Ctrl+U and `?`. No caret in the input after the second Esc leaves typing. `❯ 1` in the composer after `1`. The screen closing after the second Ctrl+D. An empty transcript.
+- Expected signals: the start header's name `bots`, its key rows `/`, `/bots`, `Ctrl+N`, `Ctrl+T` and `Ctrl+D`, and the line `pb-chat has no conversation yet. Write a message to start one.`, with a bare `❯` in the input on the launch frame, with no header line, no tab row and no key legend bar anywhere on the page. The draft `1 2 3 ?` in the composer with the bot page still active and no help panel. The `Ctrl+U Clear` row in the key list after Ctrl+U and `?`. No caret in the input after the second Esc leaves typing. `❯ 1` in the composer after `1`. The screen closing after the second Ctrl+D. An empty transcript.
 - Desired user-visible outcome: the operator sees the screen open on the bot page with the composer taking the first character, every typed character kept, help only on an empty draft and the screen leaving on the second Ctrl+D.
 - Pass/fail: PASS if every named string appears in the turn named for it, typing keeps `1 2 3 ?` in the draft, `?` opens help only on the empty draft, the second Esc leaves typing, a bare `1` starts a message, two Ctrl+D presses close the screen and the transcript stays empty. FAIL if the screen opens on another bot or with no composer, a typed character is swallowed, the shown bot changes or help opens while the draft holds text, `?` fails to open help on the empty draft, the composer text differs, a bare `1` changes the shown bot, one Ctrl+D leaves or the transcript holds a message.
 
@@ -40,7 +40,7 @@ The first key an operator presses is often the first character of a message, and
 
 Run this from a real interactive terminal, never from inside an AI runtime session, because the recursion guard refuses a chat send whose ancestry names an executor.
 
-> **Screen size.** Open the terminal at 60 columns by 30 rows or larger. Under three rows the welcome block folds to the single line `? help`, so a smaller screen cannot show the strings this scenario reads.
+> **Screen size.** Open the terminal at 60 columns by 30 rows or larger. Under three rows the start header folds to the single line `? help`, so a smaller screen cannot show the strings this scenario reads.
 
 ### Commands
 
@@ -77,25 +77,25 @@ rm -rf "$W" && unset -f penv pbots pui
 
 ### Turn 1 -- the first frame opens on the bot page
 
-- Expected: once the first status and chat reads have landed, no row stands above the transcript: no header line, no page name, no schedule line, no open-bot tab row and no key legend bar. The page carries the welcome block with the composer at its foot.
-- Expected: the welcome block's heading reads `pb-chat · 1 bot ready`, and the line under it reads `No run yet`.
-- Expected: the block stops at those two lines and draws no key line.
-- Expected: the composer reads `❯ Message pb-chat`, the prompt glyph and the hint after the caret cell.
+- Expected: once the first status and chat reads have landed, no row stands above the transcript: no header line, no page name, no schedule line, no open-bot tab row and no key legend bar. The page carries the start header with the composer at its foot.
+- Expected: the start header names the app `bots`, then draws its key rows: `/` for commands, `/bots` to see 1 bot, `Ctrl+N` to open the next bot that needs you, `Ctrl+T` to read each step and `Ctrl+D` twice to leave.
+- Expected: the line under the key rows reads `pb-chat has no conversation yet. Write a message to start one.`
+- Expected: the composer reads a bare `❯` between two accent rules, the caret after the prompt glyph and no hint words, because the draft is empty and no question waits.
 
 ### Turn 2 -- typing `1 2 3 ?` keeps every character in the draft
 
 - Expected: the composer reads `❯ 1 2 3 ?`, so every key landed in the draft, digits included.
-- Expected: no help panel is drawn and the welcome block stays, because a draft is not a turn.
+- Expected: no help panel is drawn and the start header stays, because the header draws while the conversation holds no message yet and a draft is not a message.
 
 ### Turn 3 -- Ctrl+U clears the draft and `?` opens help
 
-- Expected: after Ctrl+U the draft is gone and the composer reads `❯ Message pb-chat` again, with the screen still typing.
+- Expected: after Ctrl+U the draft is gone and the composer reads a bare `❯` again, with the screen still typing.
 - Expected: then `?` opens the help panel. It opens on the few main keys, and its page key list under `All keys here` holds the row `Ctrl+U Clear` with its description `Clear the whole draft and keep it in the history`, so the key opened on the empty draft. At 60 columns the row is below the first view of the list: press `PgDn` until it shows.
 
 ### Turn 4 -- Esc closes help, Esc again leaves typing, and a bare `1` starts a message
 
-- Expected: the first Esc closes the help panel and the composer still reads `❯ Message pb-chat`, so the screen is still typing with an empty draft.
-- Expected: the second Esc leaves typing: the composer still reads `❯ Message pb-chat` and the caret leaves the input row, the draft kept.
+- Expected: the first Esc closes the help panel and the composer still reads a bare `❯`, so the screen is still typing with an empty draft.
+- Expected: the second Esc leaves typing: the composer still reads a bare `❯` and the caret leaves the input row, the draft kept.
 - Expected: `1` starts a message: the composer takes the keys and reads `❯ 1`. Press Ctrl+U to clear it.
 - Expected: the source agrees with the frame. The page and main contexts bind `Ctrl+Left` and `Ctrl+Right` to the previous and next open bot, `Ctrl+W` to closing the shown bot's tab and `Tab` to opening the bots list, and the only digit row is the overlay's `1-9 Choose`, so a bare `1` on the page reaches the row that types a letter.
 
@@ -107,7 +107,7 @@ rm -rf "$W" && unset -f penv pbots pui
 
 ### Expected
 
-- The launch frame carries the welcome block's `pb-chat · 1 bot ready` and `No run yet` with no key line under it, and `❯ Message pb-chat`, with no header line, tab row or key legend bar on the page.
+- The launch frame carries the start header's name `bots`, its five key rows and the line `pb-chat has no conversation yet. Write a message to start one.`, and a bare `❯` in the input, with no header line, tab row or key legend bar on the page.
 - Turn 2 keeps `1 2 3 ?` in the draft with no help panel.
 - Turn 3 clears the draft and opens the key list with its `Ctrl+U Clear` row.
 - Turn 4 leaves typing on the second Esc, and a bare `1` starts a message.
@@ -127,8 +127,8 @@ Each turn's screen text as it appeared: the launch frame in full, the composer r
 
 1. `error: manifest path ... does not exist`: the crate is absent. Confirm it sits at `.skilled/skills/system-skilled-bots/app`.
 2. A compile error: read the error and the file it names before running the screen again.
-3. The welcome block reads `? help`: the pane is under three rows. Resize to 60x30 or larger.
-4. The welcome block reads `Loading the conversation.`: the first chat read has not landed. Wait for the next frame.
+3. The start header reads `? help`: the pane is under three rows. Resize to 60x30 or larger.
+4. The page reads `pb-chat · 1 bot ready` with `Loading the conversation.`: the first chat read has not landed. Wait for the next frame.
 5. The screen opens on another bot or with no bot chosen: read `start_state` and its `start_on_chat` field and the `chat_first_choice` branch.
 6. No caret stands in the input at launch: the start-up choice did not enter typing. Read the start-up branch that sets `ChatMode::Typing`.
 7. A digit in turn 2 leaves the draft or changes the shown bot: a row matches the digit ahead of the printable row. Read the composer rows in `keys/chat.rs`.
@@ -157,8 +157,8 @@ Each turn's screen text as it appeared: the launch frame in full, the composer r
 | `.skilled/skills/system-skilled-bots/app/src/update/shell.rs` | The help close |
 | `.skilled/skills/system-skilled-bots/app/src/state/context.rs` | The exit hint |
 | `.skilled/skills/system-skilled-bots/app/src/keys/` | The typing rows, the empty-draft help row, the exit row and the overlay's digit row |
-| `.skilled/skills/system-skilled-bots/app/src/components/welcome.rs` | The heading, the last-run line and the key lines |
-| `.skilled/skills/system-skilled-bots/app/src/components/composer.rs` | The `Message <bot>` and `Answer <bot>` composer lines |
+| `.skilled/skills/system-skilled-bots/app/src/components/welcome.rs` | The start header: the name, the key rows and the line that says how to begin |
+| `.skilled/skills/system-skilled-bots/app/src/components/composer.rs` | The composer rows: a bare `❯` on the conversation page, with hint words only when a question waits or a refusal is held |
 | `.skilled/skills/system-skilled-bots/app/src/screens/mod.rs` | `draw_shell` draws a conversation over the whole terminal, with no header line, bots column, tab row or key legend bar |
 | `.skilled/skills/system-skilled-bots/app/src/components/help_panel.rs` | Draws the key list the `?` opens |
 

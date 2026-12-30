@@ -4,6 +4,7 @@
 
 //! The operator's own words on a card: how they open, how they are edited and what they are sent as.
 
+use super::batch::three_fields;
 use super::support::*;
 use bots_tui::keys::Key;
 use bots_tui::state::card::Answer;
@@ -181,4 +182,75 @@ fn too_many_words_are_not_sent() {
     show(&mut state);
     assert!(press(&mut state, Key::Enter).is_empty());
     assert!(text(&state).contains("Too long by 120 characters."));
+}
+
+/// `Something else` keeps the typed words for the send line: the first Enter shows them in
+/// quotes and sends nothing, the second sends them, empty words send nothing, and on a batch
+/// the words stay on their own tab and leave only from the Send screen.
+#[test]
+fn something_else_keeps_typed_words_for_the_send_line() {
+    // The last answer of a question with options is Something else, and a number chooses it.
+    let mut state = open(replies());
+    press(&mut state, Key::Char('3'));
+    assert_eq!(card(&state).chosen(), Some(Answer::Other));
+    type_text(&mut state, "post it here");
+    assert!(
+        press(&mut state, Key::Enter).is_empty(),
+        "the first Enter only shows the words on the send line"
+    );
+    assert!(card(&state).words_confirmed());
+    assert!(
+        text(&state).contains("“post it here”"),
+        "the words stand in quotes on the send line: {}",
+        text(&state)
+    );
+    let effects = press(&mut state, Key::Enter);
+    assert_eq!(sent(&effects), Some(&call("post it here", None)));
+
+    // Empty words are not sent.
+    let mut state = open(replies());
+    press(&mut state, Key::Char('3'));
+    type_text(&mut state, " ");
+    assert!(
+        press(&mut state, Key::Enter).is_empty(),
+        "empty words send nothing"
+    );
+    assert!(
+        press(&mut state, Key::Enter).is_empty(),
+        "empty words send nothing"
+    );
+
+    // On a batch the words stay on their own tab and leave only from the Send screen.
+    let mut state = open(three_fields());
+    press(&mut state, Key::Char('3'));
+    type_text(&mut state, "own words");
+    assert!(
+        press(&mut state, Key::Enter).is_empty(),
+        "the first Enter only confirms the words"
+    );
+    let effects = press(&mut state, Key::Enter);
+    assert!(sent(&effects).is_none(), "a batch tab Enter sends nothing");
+    assert_eq!(
+        card(&state).tab(),
+        1,
+        "the Enter puts the words aside and moves to the next question"
+    );
+    assert_eq!(card(&state).batch_answers()[0].text, "own words");
+    // The other questions take their answers; Enter on the last one sends nothing.
+    press(&mut state, Key::Char('1'));
+    press(&mut state, Key::Enter);
+    press(&mut state, Key::Char('1'));
+    let effects = press(&mut state, Key::Enter);
+    assert!(
+        sent(&effects).is_none(),
+        "Enter on the last question sends nothing"
+    );
+    press(&mut state, Key::Tab);
+    assert!(card(&state).on_review(), "Tab opens the Send screen");
+    let effects = press(&mut state, Key::Enter);
+    let call = sent(&effects).expect("one Enter on Send sends").clone();
+    assert_eq!(call.answers.len(), 3);
+    assert_eq!(call.answers[0].text, "own words");
+    assert_eq!(call.answers[1].text, "daily");
+    assert_eq!(call.answers[2].text, "nobody");
 }

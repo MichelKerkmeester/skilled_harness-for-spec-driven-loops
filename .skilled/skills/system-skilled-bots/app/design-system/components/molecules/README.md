@@ -15,7 +15,6 @@ Molecules join a few atoms into one row or block inside a page.
 - [`activity-row`](activity-row/README.md): Activity row in `activity_row.rs`.
 - [`detail-block`](detail-block/README.md): Detail block in `detail_block.rs`.
 - [`empty-state`](empty-state/README.md): Empty state in `empty_state.rs`.
-- [`group-heading`](group-heading/README.md): Group heading in `group_heading.rs`.
 - [`markdown`](markdown/README.md): Markdown in `markdown.rs`.
 - [`palette-confirm`](palette-confirm/README.md): Palette confirm in `palette_confirm.rs`.
 - [`pane-frame`](pane-frame/README.md): Pane frame in `pane_frame.rs`.

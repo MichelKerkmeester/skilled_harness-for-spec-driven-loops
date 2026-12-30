@@ -1,6 +1,6 @@
 # Health page
 
-The sheet that names the bots and listeners that need a look.
+The list that names the bots and listeners that need a look, in the place of the input.
 
 ![Health page gallery](./health-page.png)
 
@@ -17,7 +17,8 @@ The sheet that names the bots and listeners that need a look.
 ### Use it for
 
 - Every bot that needs a look in one read.
-- Every listener that needs a look beside the bot blocks.
+- Every listener that needs a look beside the bot rows.
+- The settings list and one run's page, which this module draws too.
 
 ### Use something else
 
@@ -28,32 +29,31 @@ The sheet that names the bots and listeners that need a look.
 
 | Slot | Holds | Optional |
 |---|---|---|
-| Title row | `Health` at the left with its count at the right where it fits | No |
-| Bot blocks | One block for each bot that needs a look | Yes |
-| Detail lines | Lines under a bot name in Secondary | Yes |
-| Fix line | A repair command on its own row | Yes |
-| Listener lines | One line for each listener that needs a look | Yes |
-| Note row | A calm line or a line about the status read | Yes |
-| Rows below count | A count of rows below the shown rows | Yes |
+| Title row | `Health` at the left with the count of problems at the right | No |
+| Hint row | The list's keys, as `↑↓ move · Enter open · i show ids · Esc close` | Yes |
+| Bot rows | One row for each bot that needs a look, with detail and fix lines under it | Yes |
+| Listener rows | One line for each listener that needs a look | Yes |
+| Note row | A calm line, a waiting line or a line about an older read | Yes |
+| Count rows | A count of the rows outside the window, as `↑ <n> more` | Yes |
 
-- The title keeps its place while the rows under it scroll.
-- No count shows where no bot needs a look.
-- A blank row opens each bot block.
-- A bot heading has a mark and one blank before the bot name.
-- A long name wraps under itself with no mark on following rows.
-- Detail lines sit two cells in under the name.
-- Long detail words wrap under their own indent. No detail value is cut.
+- The title and the hint keep their place while the rows under them move.
+- A short screen drops the hint row first and the title after it.
+- No count shows where no problem stands.
+- A blank row opens each bot's rows.
+- A bot row opens on its pick mark, its state mark and its name.
+- The picked row wears a `›` mark and the selection band.
+- Detail and fix lines stand indented past the bot's name column.
 
 ## States
 
 | State | What changes |
 |---|---|
-| `blocks` | Title count `<n> bots to look at` in Faint at right. Bot blocks follow with indented lines. A listener line in Error Red follows the blocks |
-| `calm` | Title alone at left. Blank row then `Every bot is fine.` in Secondary |
-| `run detail` | When a run is opened its title stands over a rule with its diagnosis, fields and steps under it |
-| `settings` | When the settings sheet opens its title stands over one row for each setting |
-| `read failed` | When the first status read fails one note line stands under the title with no bot blocks |
-| `ids shown` | When ids are shown held bots and lost jobs name their holder and job ids |
+| `blocks` | Bot rows stand under the title and hint. Detail lines, a repair block and listener rows follow where they are needed |
+| `calm` | The title stands alone with no count. One note row reads `Every bot is fine.` |
+| `run detail` | One run's page covers the screen, with its hint line, its input between two rules and the footer rows |
+| `settings` | The settings list stands in the place of the input, with its search row and one row per setting |
+| `read failed` | One note row names the failed read. No bot row stands |
+| `ids shown` | Held bots and lost jobs name their holder and job ids |
 
 <!-- component-pages:state-pictures:start -->
 ### Each state
@@ -85,133 +85,137 @@ The sheet that names the bots and listeners that need a look.
 
 ## Behaviour
 
-### Bots
+### Which bots get a row
 
-- The page lists bots under Needs you and Failed.
-- Any other bot stands on the page only for a setup fault.
-- Bot blocks stand in the bots list attention order.
-- A cause line stands before the fault lines under the bot name.
-- A next run line can stand after the cause line.
-- Detail lines can name how long a wait has stood.
-- Detail lines can name a last failure and its reason.
+- A bot in the `Needs you` group always gets a row.
+- A bot in the `Failed` group always gets a row.
+- Any other bot gets a row only when a fault line stands for it.
+- A paused bot gets no row for that word alone.
+- A disabled bot gets no row for that word alone.
+
+### Lines under a bot
+
+- A wait line gives the age of the oldest question it knows. With no known question, it gives no age.
+- A failed line gives the age of the last run where the run time reads, and the reason where one stands.
+- A stopped bot reads `Stopped` with no reason.
+- Detail and fix lines stand under the bot's row, indented past its name column.
+- The words over a fix command read `to fix it, run:`.
+- A fix command copies whole from its own row. The screen never runs it.
 
 ### Held bots and lost jobs
 
-- Holder ids and lost job labels stay out until `i` asks for them.
-- Pressing `i` puts the first row back at the top.
-- A lost job adds a `Schedule is not loaded` detail line.
+- With ids off, a held bot reads `Held by an open question`.
+- With ids on, the held line names the id that holds the bot.
+- A lost schedule job adds a `Schedule is not loaded` line.
+- With ids on, each lost job gets a line with its label.
+- `i` shows the ids or hides them again.
 
-### Notes and listeners
+### Listeners
 
-- A note can read `No status read has landed yet.`
-- A note can say the newest status read failed over an older read.
-- A note can read `The status read failed: <error>` after a failed first read.
-- A listener line reads `listener <state>: <channel> (<identity>)` in Error Red.
-- The listener states are `degraded`, `credential-rejected`, `halted` and `down`.
-- A blank row stands before the listener lines.
+- Only a listener that is degraded, credential-rejected, halted or down gets a line.
+- `up` and any other state get no line.
+- A listener row reads `listener <state>: <channel>`, as `listener down: telegram`.
+- With ids on, the row adds the identity in brackets.
+- Listener rows draw in Error Red with a `×` mark.
+- Listener rows stand after the bot rows, under one blank row.
 
-### Fix lines
+### Notes and reads
 
-- Fix words `to fix it, run:` are a detail line two cells in.
-- The fix command has its own row four cells in.
-- The screen never runs that command.
-- A reader can copy the whole command from its own row.
+- A calm list reads `Every bot is fine.` under one blank row.
+- Before the first read lands, a note reads `No status read has landed yet.`
+- A failed newest read keeps the older rows under a stale note.
+- Opening the list starts no read. It shows the status the screen already holds.
 
-### Same sheet under other titles
+### The settings list and a run's page
 
-- The same sheet draws `Settings` where the caller asks for settings.
-- It draws `RUN DETAIL` for the detail of one run.
-- This page describes the sheet under the `Health` title.
-- `i` does nothing while a run detail stands.
+- The same module draws the settings list in the place of the input.
+- The settings list holds a search row and one row for each setting.
+- A run's page covers the whole screen. It holds its rows, a dim hint line, the input between two accent rules and the two footer rows.
+- On a run's page the arrow keys scroll the rows instead of moving a pick.
 
-### Colours of titles and names
+### Colours of titles and rows
 
-- The `Health` title draws in Secondary.
-- The count draws in Faint.
+- The title draws bold in Text.
+- The count and the hint row draw in Faint.
 - Bot names draw in Text.
-- Bot marks take the ink of their group state.
-- An idle bot mark draws in Faint.
-- A stopped bot mark draws in Stopped Faint.
+- The picked row stands on the selection band. Its `›` mark and its name draw bold in Accent.
+- Bot marks take the ink of their state.
 
 ### Colours of other lines
 
-- Detail lines draw in Secondary.
-- Fix lines draw in Secondary.
-- Note lines draw in Secondary.
-- Listener lines draw in Error Red.
-- The rows below count draws in Text.
+- Detail lines and note rows draw in Faint.
+- The words `to fix it, run:` draw in Faint. The fix command draws in Accent.
 
 ### At 16 colours
 
 - Words take the nearest palette colours.
-- Detail lines take dim weight at 16 colours.
-- Fix lines take dim weight at 16 colours.
-- Note lines take dim weight at 16 colours.
-- A needs-you mark is bold at 16 colours.
+- Faint lines take the terminal's dark gray.
+- A needs-you mark is bold.
 
 ### Mono
 
 - Mono draws no colour.
-- Detail lines keep dim weight in mono.
-- Fix lines keep dim weight in mono.
-- Note lines keep dim weight in mono.
-- A needs-you mark stays bold in mono.
-- Bot marks keep a distinct sign for each state in mono.
+- Bot marks keep a distinct sign for each state.
 
 ### ASCII look
 
-- `--ascii` draws `v` for the down sign in the count.
+- `--ascii` draws `v` for the down sign in the count rows.
 - Cut text takes `...` with `--ascii`.
 - Marks take `!` for needs you, `x` for failed and `*` for working.
 - Marks take `o` for scheduled, `+` for done and `.` for idle.
 - The stopped mark takes `-` with `--ascii`.
+- The pick mark takes `>` with `--ascii`.
 
 ## Keyboard and mouse
 
-### Scroll and ids
+### Keys
 
-- `Up` and `Down` scroll the rows by one row.
-- `PgUp` and `PgDn` scroll the rows by one page.
-- `i` toggles holder ids and lost job labels.
+- `Up` and `Down` move the pick one row.
+- `Enter` opens the picked bot's page. A listener row has no page.
+- `i` shows the ids or hides them again.
+- `Esc` closes the list. On the settings list it clears a typed search first.
+- `Alt+E` closes the list.
+- `Ctrl+C` closes the list.
+- `Ctrl+P` closes the list and opens the command menu.
+- `Ctrl+N` or `Alt+N` opens the next waiting question where one waits.
 
-### Closing the sheet
+### On a run's page
 
-- `Alt+E` closes the sheet while it is open.
-- `Esc` closes the sheet.
-- `Ctrl+C` closes the sheet.
-- `Ctrl+P` closes this sheet and opens the command menu.
-- `Ctrl+N` and `Alt+N` open the next waiting question where one waits.
+- `Up` and `Down` scroll the rows.
+- `PgUp` and `PgDn` move by one page.
+- `Ctrl+T` opens the steps of the run.
 
 ### Mouse
 
-- With the mouse on, the wheel scrolls the rows by one row.
-- A click inside the sheet runs no key.
+- A click on a row puts the pick on it and opens nothing. A click on the picked row does what `Enter` does.
+- With the mouse on, the wheel scrolls one row.
 
 ## Properties
 
 <!-- component-pages:properties:start -->
 | Function | Takes | Gives | Meaning |
 |---|---|---|---|
-| `row_line` | `row: &HealthRow, look: &Look, width: usize, under: Style` | `Line<'static>` | One page row as a line in its role: a bot's name and state word in the panel's one bold, a listener that is down in the failure role, a calm or waiting line in the hint role, and every detail and fix command in the row role. A run's page rows draw as the conversation draws them: the mark that leads the row in its column, then each part of its words in its own ink. |
+| `row_line` | `row: &HealthRow, look: &Look, width: usize` | `Line<'static>` | One row of a run's page as the conversation draws it: the mark that leads the row in its column, then each part of its words in its own ink. |
+| `draw_list` | `frame: &mut Frame, place: ListPlace, lines: Vec<Line<'static>>, look: &Look` | - | A list between its two rules, in the place of the input: the rules of the message box, the picked row's band under them, then the lines. |
+| `more_rows` | `left: usize, up: bool, look: &Look` | `Line<'static>` | The row that counts what stands above or below a list's window. |
+| `health_columns` | `state: &State, list: &HealthList` | `ListColumns` | The columns the bot rows of one health list share. |
+| `health_row_line` | `state: &State, look: &Look, list: &HealthList, columns: ListColumns, index: usize, width: usize` | `Line<'static>` | One row of the health list. A bot's row and a listener's row wear the pick mark and the band while picked. What stands under a bot starts on the column its words do. |
+| `health_place` | `state: &State, screen: Rect` | `ListPlace` | The rows the open health or settings list takes on a screen. |
 | `more_below` | `left: usize, width: usize, look: &Look` | `Line<'static>` | The last row of a sheet that goes on: how many of its lines are below, in the longest form that fits. The keys that reach them stand in the footer. |
 | `wrapped_rows` | `main: Rect, state: &State` | `Vec<(u16, u16, Join)>` | The drawn rows of the sheet that carry on the row above, by screen row, with the column their words start on and how they join, so a copy reads a wrapped value whole. |
-| `draw_health` | `frame: &mut Frame, body: Rect, state: &State, look: &Look` | - | Draws the sheet in the place of the page: its title on the first row and its rows under it, the rows left over blank on the raised surface. |
+| `draw_health` | `frame: &mut Frame, body: Rect, state: &State, look: &Look` | - | Draws the open list at the foot of `body`, or the run's page over the whole of it. |
 <!-- component-pages:properties:end -->
 
 ## Tokens
 
 <!-- component-pages:tokens:start -->
 <details>
-<summary><b>All 20 tokens</b></summary>
+<summary><b>All 23 tokens</b></summary>
 
 | Name | Value | Meaning |
 |---|---|---|
-| `roles.row` | `text` | A row of a list. |
 | `glyphs.ellipsis` | `… / ...` | The mark that stands for text cut short, which `clip` measures. |
-| `glyphs.separator` | `· / -` | The dot between two pieces of one line. |
-| `roles.row_selected` | `bold, reversed at 16 colours and in mono` | The row the cursor is on, which patches the row it lies over. |
-| `roles.flag_failed` | `error` | The header's flag for a failed run. |
-| `roles.hint` | `dim, dim at 16 colours and in mono` | A hint under a list or a prompt. |
+| `roles.row` | `text` | A row of a list. |
 | `roles.md_bold` | `text, bold` | A reply's bold run. |
 | `roles.row_meta` | `faint` | A row's age and the muted second lines under it. |
 | `roles.md_bullet` | `accent` | The mark that opens an item of a reply's list. |
@@ -219,12 +223,19 @@ The sheet that names the bots and listeners that need a look.
 | `glyphs.reply` | `● / =` | The mark that opens a bot's reply. |
 | `roles.pane_rule` | `rule, dim at 16 colours and in mono` | The thin rounded rule around a pane that does not hold the keys. |
 | `glyphs.accent_bullet` | `◉ / o` | The mark that opens an item of a reply's list, drawn in the accent. |
-| `roles.pane_title` | `dim` | The title of a pane. |
-| `glyphs.arrow_down` | `↓ / v` | An arrow pointing down. |
-| `roles.note` | `text` | A note beside the shell. |
 | `glyphs.rule` | `─ / -` | A horizontal rule. |
 | `roles.composer_frame` | `accent` | The rounded frame around the chat input. |
+| `glyphs.arrow_up` | `↑ / ^` | An arrow pointing up. |
+| `glyphs.arrow_down` | `↓ / v` | An arrow pointing down. |
+| `glyphs.separator` | `· / -` | The dot between two pieces of one line. |
+| `roles.flag_failed` | `error` | The header's flag for a failed run. |
+| `glyphs.failed` | `× / x` | A run that failed. |
+| `glyphs.arrow_to` | - | An arrow pointing at a result. |
+| `roles.mark_failed` | `failed_dot` | The mark for a run that failed. |
+| `roles.status_failed` | `text` | The status line when the last reading failed. |
+| `roles.note` | `text` | A note beside the shell. |
 | `glyphs.composer_prompt` | `❯ / >` | The prompt in front of the composer. |
+| `roles.hint` | `dim, dim at 16 colours and in mono` | A hint under a list or a prompt. |
 | `roles.composer` | `text` | The line the operator types on. |
 
 </details>
@@ -235,6 +246,7 @@ The sheet that names the bots and listeners that need a look.
 <!-- component-pages:where-used:start -->
 ### Pages
 
+- [Bots list](../../../pages/bots-list/README.md): `src/screens/bot_panel.rs`
 - [Health](../../../pages/health/README.md)
 - [Run detail](../../../pages/run-detail/README.md)
 - [Settings](../../../pages/settings/README.md)

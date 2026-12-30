@@ -1,7 +1,7 @@
 ---
 title: "BOT-185 -- The chat draws as an open transcript with a ruled input and two quiet footer lines"
-description: "This scenario proves that the bot page draws in Claude Code's dark look with no box, your line on a grey band opening on the prompt sign `❯` and a reply opening on the round mark `●`, the composer between two plain rules with its placeholder `Message <bot>` and two quiet footer lines under them, no header line, tab row or key row anywhere, a ten-line draft held to nine rows with a count of the rest, the same frame under --nerd-font and the ASCII stand-ins under --ascii."
-version: 1.0.15.0
+description: "This scenario proves that the bot page draws in Claude Code's dark look with no box, your line on a grey band opening on the prompt sign `❯` and a reply opening on the round mark `●`, the composer between two accent rules with a bare `❯` and two quiet footer lines under them, no header line, tab row or key row anywhere, a ten-line draft held to nine rows with a count of the rest, the same frame under --nerd-font and the ASCII stand-ins under --ascii."
+version: 1.0.16.0
 ---
 
 # BOT-185 -- The chat draws as an open transcript with a ruled input and two quiet footer lines
@@ -12,7 +12,7 @@ This document is the execution contract for `BOT-185`. It names the world, the s
 
 ## 1. OVERVIEW
 
-The operator builds the release binary and a throwaway world with one chat bot in a checkout on branch `main`, then opens the screen at 132 columns by 30 rows in a private tmux server. They send `hello look`, and once the reply lands they read the frame in the dark theme the screen draws: the transcript stands open from the top of the terminal with no header line above it, and the composer stands between two plain rules with its `Message <bot>` placeholder and two quiet footer lines under them. The first footer line names the checkout folder, the branch and the shown bot, and the second holds the last run's tokens and model where the app knows them. A grey band stands behind your own turn. The window then shrinks to 80 by 24, where the input and both footer lines still read whole. A ten-line draft shows nine rows and counts the rest. Two more starts read the frame under `--nerd-font`, which draws no icon on this page, and the stand-ins under `--ascii`.
+The operator builds the release binary and a throwaway world with one chat bot in a checkout on branch `main`, then opens the screen at 132 columns by 30 rows in a private tmux server. They send `hello look`, and once the reply lands they read the frame in the dark theme the screen draws: the transcript stands open from the top of the terminal with no header line above it, and the composer stands between two accent rules with a bare `❯` and two quiet footer lines under them. The first footer line names the checkout folder, the branch and the shown bot, and the second holds the run's tokens and cost at the left and the model with its effort at the right where the app knows them. A grey band stands behind your own turn. The window then shrinks to 80 by 24, where the input and both footer lines still read whole. A ten-line draft shows nine rows and counts the rest. Two more starts read the frame under `--nerd-font`, which draws no icon on this page, and the stand-ins under `--ascii`.
 
 The scenario runs twice, once per executor variant: the stub variant with a stand-in executor, and the external variant with a real `cli-pi` bot on opencode-go `deepseek-v4.1-flash`.
 
@@ -28,9 +28,9 @@ The chat drew as a box inside a box, so it read like a form rather than a conver
 - Real user request: `Show me the chat screen and prove it looks like Claude Code: no boxes, a ruled input and quiet footer lines.`
 - Prompt: `Show me the chat screen and prove it looks like Claude Code: no boxes, a ruled input and quiet footer lines.`
 - Expected execution process: build the binary, make the world, open the screen at 132x30 in a private tmux server, send one line, read the frame with and without escapes, shrink to 80x24 and read again, type a ten-line draft and read the frame, then start again under `--nerd-font` and under `--ascii` and read the first frame of each.
-- Expected signals: at 132x30 the row holding `hello look` opens on the prompt mark ` ❯ ` and carries the band's background escape, the row holding the reply opens on the round reply mark ` ● `, the input stands between two plain rules that name no bot, no header line draws above the transcript and no row reads `BOTS`, no key row draws on the page, no row holds a message count, and no row holds `┌`, `└`, `╭` or `╰`. One row carries the band of your turn, the row of its words, its head row standing empty above it. The last rows are the two quiet footer lines under the input's lower rule, the first naming the folder, the branch and the shown bot or the words of a notice while one stands. At 80x24 the input and both footer lines still read whole. A ten-line draft leaves the input's top rule reading `↑ 1 more line` and shows nine draft rows. Under `--nerd-font` the frame holds no private-use code point. Under `--ascii` the input's row reads `> Message pb-look` under a rule of `-`, the row holding `hello look` opening on the prompt stand-in ` > ` and the row holding the reply on the reply stand-in ` = `.
+- Expected signals: at 132x30 the row holding `hello look` opens on the prompt mark ` ❯ ` and carries the band's background escape, the row holding the reply opens on the round reply mark ` ● `, the input stands between two accent rules with a bare `❯` and no hint words, no header line draws above the transcript and no row reads `BOTS`, no key row draws on the page, no row holds a message count, and no row holds `┌`, `└`, `╭` or `╰`. One row carries the band of your turn, the row of its words, its head row standing empty above it. The last rows are the two quiet footer lines under the input's lower rule, the first naming the folder, the branch and the shown bot or the words of a notice while one stands. At 80x24 the input and both footer lines still read whole. A ten-line draft leaves the input's top rule reading `↑ 1 more line` and shows nine draft rows. Under `--nerd-font` the frame holds no private-use code point. Under `--ascii` the input's row reads the bare stand-in `>` under a rule of `-`, the row holding `hello look` opening on the prompt stand-in ` > ` and the row holding the reply on the reply stand-in ` = `.
 - Desired user-visible outcome: the operator sees an open conversation with the input between two rules and two quiet footer lines under them, and no header line, tab row or key row anywhere.
-- Pass/fail: PASS if every expected signal holds in both variants. FAIL if any box corner draws, a header line, tab row or key row draws on the page, the input's rules name the bot, a footer line is cut at 80 columns, the draft shows other than nine rows at 30 rows or `--nerd-font` puts an icon in the frame.
+- Pass/fail: PASS if every expected signal holds in both variants. FAIL if any box corner draws, a header line, tab row or key row draws on the page, the input row reads other than a bare `❯`, a footer line is cut at 80 columns, the draft shows other than nine rows at 30 rows or `--nerd-font` puts an icon in the frame.
 
 ---
 
@@ -89,12 +89,12 @@ shot() { $T capture-pane -p -t pb > "$W/$1.txt"; $T capture-pane -p -e -t pb > "
 
 # Turn 1 and 2: 132x30, one line sent, the frame read.
 $T new-session -d -s pb -x 132 -y 30 "$W/pui"
-wait_for "Message pb-look" 20
+wait_for "pb-look has no conversation yet" 20
 # A key that follows typed text at once reads as part of a paste, so Enter waits a moment.
 $T send-keys -t pb -l "hello look" && sleep 0.5 && $T send-keys -t pb Enter
 wait_for "look answer" 180
 sleep 1 && shot wide
-grep -n -F 'hello look' "$W/wide.txt"; grep -n -F 'look answer' "$W/wide.txt"; grep -n -F '❯ Message pb-look' "$W/wide.txt"
+grep -n -F 'hello look' "$W/wide.txt"; grep -n -F 'look answer' "$W/wide.txt"; echo "placeholder rows: $(grep -c -F 'Message pb-look' "$W/wide.txt")"
 echo "brand rows: $(grep -c -F ' BOTS' "$W/wide.txt")"; echo "key rows: $(grep -c -F 'Enter Send' "$W/wide.txt")"; echo "box corners: $(grep -c -E '┌|└|╭|╰' "$W/wide.txt")"
 # No header line and no key row draw on a conversation, so the last row carries no chip fill.
 echo "last row fills: $(sed -n 30p "$W/wide.ans" | grep -c $'\e\\[[0-9;]*48;')"
@@ -122,7 +122,7 @@ $T kill-server
 # Turn 6: the stand-ins under --ascii.
 $T new-session -d -s pb -x 132 -y 30 "$W/pui --ascii"
 wait_for "look answer" 20 && sleep 1 && shot ascii
-grep -n -F 'hello look' "$W/ascii.txt"; grep -n -F 'look answer' "$W/ascii.txt"; grep -n -F '> Message pb-look' "$W/ascii.txt"
+grep -n -F 'hello look' "$W/ascii.txt"; grep -n -F 'look answer' "$W/ascii.txt"; echo "placeholder rows: $(grep -c -F 'Message pb-look' "$W/ascii.txt")"
 echo "non-ascii cells: $(LC_ALL=C grep -c '[^ -~]' "$W/ascii.txt")"
 $T kill-server
 # The model each send ran on, as the run records and dispatch receipts name it.
@@ -142,12 +142,12 @@ tmux -L pb185 kill-server 2>/dev/null; rm -rf "$W" && unset -f wait_for shot
 ### Turn 2 -- the input rules and the two footer lines
 
 - Action: read the rest of `wide.txt` and the escape lines the block prints.
-- Expected: a row holds `❯ Message pb-look` between two plain rules that name no bot, with two quiet footer lines under the lower rule. The first footer line names the checkout folder, the branch and the shown bot as `checkout (main) · pb-look`, or the words of a notice while one stands, such as the `done` word of the run that just finished. The second holds the last run's tokens and model where the app knows them. No row holds a message count, `last row fills: 0` and `band rows: 1`, the text row of your turn, its head row standing empty.
+- Expected: the input row reads a bare `❯` between two accent rules, with no hint words because the draft is empty and no question waits, and `placeholder rows: 0`. Two quiet footer lines stand under the lower rule. The first footer line names the checkout folder, the branch and the shown bot as `checkout (main) · pb-look`, or the words of a notice while one stands, such as the `done` word of the run that just finished. The second holds the run's tokens in and out and their cost at the left and the model with its effort at the right, where the app knows them. No row holds a message count, `last row fills: 0` and `band rows: 1`, the text row of your turn, its head row standing empty.
 
 ### Turn 3 -- 80 columns keep the input and the footer whole
 
 - Action: the block shrinks the window to 80x24.
-- Expected: the last five rows the block prints read as a rule, the input row `❯ Message pb-look`, a rule and the two quiet footer lines under them, every word whole at 80 columns, and no key row draws anywhere on the page.
+- Expected: the last five rows the block prints read as a rule, the input row a bare `❯`, a rule and the two quiet footer lines under them, every word whole at 80 columns, and no key row draws anywhere on the page.
 
 ### Turn 4 -- a long draft holds nine rows
 
@@ -162,12 +162,12 @@ tmux -L pb185 kill-server 2>/dev/null; rm -rf "$W" && unset -f wait_for shot
 ### Turn 6 -- the stand-ins draw under --ascii
 
 - Action: the block starts again with `--ascii`.
-- Expected: the row holding `hello look` opens on the prompt stand-in ` > ` and the row holding `look answer` on the reply stand-in ` = `, a row holds `> Message pb-look`, and `non-ascii cells: 0`.
+- Expected: the row holding `hello look` opens on the prompt stand-in ` > ` and the row holding `look answer` on the reply stand-in ` = `, the input row reads the bare stand-in `>` with `placeholder rows: 0`, and `non-ascii cells: 0`.
 
 ### Expected
 
 - The transcript draws with no box: a grey band behind your line, which opens on the prompt mark `❯`, and a reply opening on the round reply mark `●`.
-- The input stands between two plain grey rules and its empty row names the bot as `❯ Message pb-look`, with two quiet footer lines under the lower rule. No header line draws above the transcript, no row counts the messages, and at 80 columns the input and both footer lines read whole.
+- The input stands between two accent rules and its empty row reads a bare `❯` with no hint words, with two quiet footer lines under the lower rule. No header line draws above the transcript, no row counts the messages, and at 80 columns the input and both footer lines read whole.
 - No tab row and no key row draw on the page.
 - A draft taller than nine rows shows nine and counts the rest.
 - `--nerd-font` draws no icon on this page, and `--ascii` draws plain ASCII.
@@ -179,12 +179,12 @@ Keep `wide.txt`, `narrow.txt`, `draft.txt`, `nerd.txt` and `ascii.txt` and every
 ### Pass / Fail
 
 - **Pass**: every expected line above holds in the variant run.
-- **Fail**: a box corner draws, a header line, tab row or key row draws on the page, your line carries no band, the input's rules name the bot, a footer line is cut at 80 columns, the draft shows other than nine rows at 30 rows, `icons` reads above 0, or `--ascii` leaves a non-ASCII cell.
+- **Fail**: a box corner draws, a header line, tab row or key row draws on the page, your line carries no band, the input row names the bot or draws hint words while the draft is empty and no question waits, a footer line is cut at 80 columns, the draft shows other than nine rows at 30 rows, `icons` reads above 0, or `--ascii` leaves a non-ASCII cell.
 - **Skip**: no tmux, `cargo` missing or the release build failing, the CLI refusing with `child-write-refused` or exit 3 because the run sits inside an AI session or for the external variant `pi` missing, not logged in or the model never answering, naming the blocker
 
 ### Failure Triage
 
-1. `missing: Message pb-look`: the screen did not open on the bot. Read `$T capture-pane -p -t pb` for a refusal, and check `"$W/pbots" status` lists `pb-look` as enabled.
+1. `missing: pb-look has no conversation yet`: the screen did not open on the bot. Read `$T capture-pane -p -t pb` for a refusal, and check `"$W/pbots" status` lists `pb-look` as enabled.
 2. The first footer line reads other than the folder, the branch and the bot: a read failed, a questions read never landed or the last good read is a minute old, and its words stand in the place of the repository. Read the words and wait for the next read.
 3. A header line, tab row or key row draws on the page: the conversation drew chrome it should not. Compare with `tests/panes/dl_04.rs`, which asserts the health sheet keeps its header line and key row where a conversation draws neither.
 4. `band rows` reads other than 1: the band behind your line is gone or has spread to other rows. Compare with `vr_09_the_dark_operator_turn_stands_on_the_band` in `tests/chat.rs`. At 16 colours no band draws at all, so read the frame at 256 colours or truer.

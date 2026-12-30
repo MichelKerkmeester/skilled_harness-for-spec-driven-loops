@@ -410,7 +410,7 @@ const USAGE = [
   '                 --no-motion draws no animation, as BOTS_NO_MOTION=1 does',
   '                 --theme opens in that theme, system by default; NO_COLOR still wins',
   '                 the screen draws in the current terminal, whatever it is, and --terminal here does the same;',
-  '                 --nerd-font draws the icons there when its font is a Nerd Font',
+  '                 --nerd-font is kept for a Nerd Font; no screen draws its icons today',
   '                 --terminal ghostty, wezterm, kitty or terminal opens a new window of that terminal on macOS',
   '                 in JetBrainsMono Nerd Font with its icons; over SSH, in tmux or screen, without a TTY',
   '                 and off macOS it draws in the current terminal instead',

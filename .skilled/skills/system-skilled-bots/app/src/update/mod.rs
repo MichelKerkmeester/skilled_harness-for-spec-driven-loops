@@ -51,6 +51,7 @@ use crate::keys::{self, Action, Context, Key};
 use crate::layout::chat::{
     chat_lines, chat_max_scroll, chat_width, chat_window, chat_window_rows, viewer_max, ChatLine,
 };
+use crate::layout::palette::{health_hit_at, setting_hit_at};
 use crate::screens::bot_page::tool_calls_in_line;
 use crate::screens::bot_panel::Hit;
 use crate::screens::buttons::button_at;
@@ -114,6 +115,10 @@ pub fn update(state: &mut State, msg: Msg) -> Vec<Effect> {
         _ => None,
     };
     let asked_to_stop = asks_to_stop(state);
+    // A read can reorder a list, so the row its pick stands on is held across it.
+    let held_pick = matches!(msg, Msg::Fetched { .. })
+        .then(|| lists::drawn_pick(state))
+        .flatten();
     // Read before the message is handled, to compare after it: whether the list stood open and
     // whether a layer covered the page.
     let list_open = state.list_open;
@@ -146,6 +151,9 @@ pub fn update(state: &mut State, msg: Msg) -> Vec<Effect> {
         .filter(|_| may_move)
         .map(|selection| (selection, selection.text(&crate::selection::frame(state))));
     let mut effects = reduce(state, msg);
+    if let Some(pick) = held_pick {
+        lists::keep_pick(state, pick);
+    }
     let sent = effects
         .iter()
         .any(|effect| matches!(effect, Effect::ChatSend { .. } | Effect::ChatSendTo { .. }))
@@ -523,10 +531,15 @@ fn reduce(state: &mut State, msg: Msg) -> Vec<Effect> {
                 prompt.text.push_str(&rename_paste(&text));
                 return Vec::new();
             }
-            // The list holds the keys, so a paste reaches none of the page's own lines
-            // and the draft stays as it was. A menu open over the list still takes the text
-            // into its filter, as the find and the searches above do.
-            if state.list_open && state.palette.is_none() {
+            // A list holds the keys, so a paste reaches its search or nothing, and none of the
+            // page's own lines. A menu open over the list still takes the text into its filter,
+            // as the find and the searches above do.
+            let listed = matches!(
+                context_stack(state).first(),
+                Some(Context::Panel | Context::Health)
+            );
+            if (state.list_open && state.palette.is_none()) || listed && sheet_open(state) {
+                lists::type_search(state, &text);
                 return Vec::new();
             }
             // A run's page that reaches here has no message box, so nothing pasted on it is kept
@@ -547,8 +560,20 @@ fn reduce(state: &mut State, msg: Msg) -> Vec<Effect> {
         Msg::Resize { cols, rows } => {
             state.selection = None;
             state.press = None;
-            if let Some(card) = state.card.as_mut() {
-                card.free_shape();
+            if state.size != (Size { cols, rows }) {
+                if let Some(card) = state.card.as_mut() {
+                    card.resized();
+                    state.overlay_view.top = 0;
+                    state.overlay_view.names_open = false;
+                }
+                // A card folded away while its answer was out comes back as it is kept.
+                for card in &mut state.overlay_view.left {
+                    card.resized();
+                }
+                // Nothing of the menu's confirm line stands at the new size before a frame draws it.
+                if let Some(menu) = state.palette.as_mut() {
+                    menu.drawn = None;
+                }
             }
             on_resize(state, cols, rows);
             Vec::new()
@@ -772,6 +797,11 @@ fn tick_exit_hint(state: &mut State, now: EpochMs) {
 /// Stores the new terminal size.
 pub fn on_resize(state: &mut State, cols: u16, rows: u16) {
     state.size = Size { cols, rows };
+    // A new size cuts the health list's picked block elsewhere, so it is read from its first line.
+    // A run's page keeps its place.
+    if let Some(open) = state.health.as_mut().filter(|open| open.run.is_none()) {
+        open.scroll = 0;
+    }
     if state.overlay.is_none() || !state.overlay_view.on_card {
         return;
     }
@@ -838,6 +868,11 @@ pub fn on_key(state: &mut State, key: Key) -> Vec<Effect> {
     if !matches!(action, Some(Action::NextBot | Action::PrevBot)) {
         state.held_rank.clear();
     }
+    // `Esc` takes a typed search back before it closes the list that holds it.
+    let backs_out = matches!(action, Some(Action::ToggleBotsList | Action::Close));
+    if key == Key::Esc && backs_out && lists::clear_search(state) {
+        return Vec::new();
+    }
     match action {
         Some(action) => apply(state, action),
         None => Vec::new(),
@@ -854,6 +889,11 @@ fn on_wheel(state: &mut State, up: bool) -> Vec<Effect> {
         return Vec::new();
     }
     let step = if up { Action::MoveUp } else { Action::MoveDown };
+    // A list moves its pick, which the draw keeps in view. Help and a run's page scroll.
+    if state.help.is_none() && state.health.is_some() && !state.run_sheet() {
+        lists::move_pick(state, !up);
+        return Vec::new();
+    }
     if state.help.is_some() || state.health.is_some() {
         scroll_help(state, up, 1);
         return Vec::new();
@@ -948,9 +988,13 @@ fn on_release(state: &mut State, column: u16, row: u16) -> Vec<Effect> {
     on_click(state, column, row)
 }
 
-/// Whether two cells belong to the same line of the bots panel, so a hand that shakes between the
-/// press and the release still clicks.
+/// Whether two cells belong to the same line of a list, so a hand that shakes between the press
+/// and the release still clicks.
 fn same_target(state: &State, from: (u16, u16), to: (u16, u16)) -> bool {
+    // A row of the health or the settings list is one target across its width.
+    if state.health.is_some() && !state.run_sheet() {
+        return from.1 == to.1;
+    }
     let line = |cell: (u16, u16)| panel_hit_at(state, cell.0, cell.1);
     if let Some(hit) = line(from) {
         return line(to) == Some(hit);
@@ -998,6 +1042,14 @@ fn on_click(state: &mut State, column: u16, row: u16) -> Vec<Effect> {
             }
             return update(state, Msg::Key(key));
         }
+    }
+    // The health and settings lists stand over whatever is under them, so they take the click.
+    if state.health.is_some()
+        && !state.run_sheet()
+        && state.help.is_none()
+        && state.palette.is_none()
+    {
+        return click_list(state, row);
     }
     if state.live.is_some() {
         return click_beside_live(state, on_panel, column, row);
@@ -1067,23 +1119,17 @@ fn on_click(state: &mut State, column: u16, row: u16) -> Vec<Effect> {
     // The Chat pane's own rows take a click while no panel, prompt or fields panel is open, also
     // while a draft holds the keys.
     let bare = uncovered && state.overlay.is_none();
-    // A bot's line in the bots list shows that bot and closes the list over it, and a quiet
-    // group's heading folds or opens the group while the list stays up.
+    // A bot's line in the bots list shows that bot and closes the list over it.
     if beside_question && (row != 0 || state.conversation()) && !state.too_small() {
         match on_panel {
-            Some(Hit::Bot(bot)) => {
+            // A click on a row picks it, and only one on the picked row does what `Enter` does.
+            Some(row @ (Hit::Bot(_) | Hit::Elsewhere(_))) => {
+                if lists::list_pick(state).as_ref() != Some(&row) {
+                    lists::put_list_pick(state, row);
+                    return Vec::new();
+                }
                 leave_question(state);
-                close_list(state);
-                return show_bot(state, &bot);
-            }
-            Some(Hit::Group(group, open)) => {
-                leave_question(state);
-                crate::screens::bot_panel::fold_or_open(state, group, open);
-                return Vec::new();
-            }
-            Some(Hit::Elsewhere(identity)) => {
-                leave_question(state);
-                return open_elsewhere(state, &identity);
+                return apply(state, Action::FocusPage);
             }
             None => {}
         }
@@ -1094,6 +1140,34 @@ fn on_click(state: &mut State, column: u16, row: u16) -> Vec<Effect> {
         }
     }
     Vec::new()
+}
+
+/// A click on the health or the settings list. One on a row that is not picked picks it, one on
+/// the picked row does what `Enter` does there, and one anywhere else does nothing.
+fn click_list(state: &mut State, row: u16) -> Vec<Effect> {
+    if state.health.as_ref().is_some_and(|open| open.settings) {
+        let Some(setting) = setting_hit_at(state, row) else {
+            return Vec::new();
+        };
+        if crate::state::picked_setting(state) != Some(setting) {
+            if let Some(open) = state.health.as_mut() {
+                open.setting_pick = Some(setting);
+            }
+            return Vec::new();
+        }
+    } else {
+        let Some(stop) = health_hit_at(state, row) else {
+            return Vec::new();
+        };
+        if crate::state::picked_health(state).as_ref() != Some(&stop) {
+            if let Some(open) = state.health.as_mut() {
+                open.pick = Some(stop);
+                open.scroll = 0;
+            }
+            return Vec::new();
+        }
+    }
+    apply(state, Action::OpenPick)
 }
 
 /// A click while the live view is open, which reaches nothing of the page under the view: only the
@@ -1111,9 +1185,6 @@ fn click_beside_live(
         // Showing the shown bot again would put its hidden page back to its own conversation.
         Some(Hit::Bot(bot)) if crate::state::shown_bot(state) != Some(bot.as_str()) => {
             return show_bot(state, &bot);
-        }
-        Some(Hit::Group(group, open)) => {
-            crate::screens::bot_panel::fold_or_open(state, group, open);
         }
         Some(Hit::Bot(_) | Hit::Elsewhere(_)) => {}
         None => live::on_click(state, column, row),
@@ -1136,10 +1207,6 @@ fn click_beside_page(
             show_bot(state, &bot)
         }
         Some(Hit::Elsewhere(identity)) => open_elsewhere(state, &identity),
-        Some(Hit::Group(group, open)) => {
-            crate::screens::bot_panel::fold_or_open(state, group, open);
-            Vec::new()
-        }
         None => {
             permissions::on_click(state, column, row);
             Vec::new()
@@ -1166,9 +1233,8 @@ fn leave_question(state: &mut State) {
     }
 }
 
-/// What the bots list layer holds under a cell: a bot's line, a quiet group's heading or another
-/// repository's row, read from the same place the layer draws at, so a click lands on what the eye
-/// sees there. While the list is closed, or a view draws over it, nothing of the list is under the
+/// What the bots list layer holds under a cell: a bot's line or another repository's row, read from
+/// the same place the layer draws at, so a click lands on what the eye sees there. While the list is closed, or a view draws over it, nothing of the list is under the
 /// pointer.
 fn panel_hit_at(state: &State, column: u16, row: u16) -> Option<Hit> {
     if !state.list_open || state.too_small() {
@@ -1663,7 +1729,13 @@ pub fn apply(state: &mut State, action: Action) -> Vec<Effect> {
             if let Some(identity) = state.picked_elsewhere().map(|page| page.identity.clone()) {
                 return open_elsewhere(state, &identity);
             }
-            // Opening the picked bot closes the list over it.
+            if state.list_open {
+                // A search that matches no bot, or a list whose bots are gone, opens nothing.
+                return match crate::state::picked_bot(state).map(str::to_string) {
+                    Some(bot) => lists::open_bot(state, &bot),
+                    None => Vec::new(),
+                };
+            }
             close_list(state);
             tabs::open_shown_tab(state);
             lists::enter_page(state)
@@ -1784,12 +1856,27 @@ pub fn apply(state: &mut State, action: Action) -> Vec<Effect> {
         }
         Action::AskFailed => draft_failed_run(state),
         Action::EditBot => lists::edit_bot(state),
-        Action::PauseBot => lists::confirm_pause(state),
-        Action::ClearFilter => lists::set_filter(state, None),
         Action::NextBot => show_bot_step(state, true),
         Action::PrevBot => show_bot_step(state, false),
         Action::Pick(_) => on_overlay_action(state, action),
         Action::Refresh => refresh_now(state),
+        Action::SearchType(c) => {
+            lists::type_search(state, &c.to_string());
+            Vec::new()
+        }
+        Action::SearchDelete => {
+            lists::delete_search(state);
+            Vec::new()
+        }
+        Action::PickUp | Action::PickDown => {
+            lists::move_pick(state, action == Action::PickDown);
+            Vec::new()
+        }
+        Action::OpenPick => shell::open_pick(state),
+        Action::ChangeSetting => {
+            shell::change_pick(state);
+            Vec::new()
+        }
         Action::OpenDetail => {
             // The fields describe the chosen bot's conversation, so with no bot chosen they open
             // nothing.
@@ -1808,10 +1895,7 @@ pub fn apply(state: &mut State, action: Action) -> Vec<Effect> {
         | Action::OpenFileList => on_chat_action(state, action),
         Action::RenameConversation => open_rename(state),
         Action::ShowIds => {
-            if let Some(health) = state.health.as_mut().filter(|open| open.run.is_none()) {
-                health.ids = !health.ids;
-                health.scroll = 0;
-            }
+            shell::show_ids(state);
             Vec::new()
         }
         Action::NextQuestionTab | Action::PrevQuestionTab | Action::ToggleNote => {
@@ -2052,13 +2136,10 @@ mod tests {
     }
 
     /// The list layer holds the keys over the page, so it reads no run for a preview while
-    /// it is open, and the `Esc` ladder never undoes a filter that is out of sight: a closed list
-    /// hides its filter, so `Esc` opens the list first, the filter comes off where the list is in
-    /// sight, and the next `Esc` closes the list.
+    /// it is open, and `Esc` takes a typed search back first and then closes the list.
     #[test]
-    fn the_list_layer_previews_nothing_and_esc_keeps_a_filter_out_of_sight() {
+    fn the_list_layer_previews_nothing_and_esc_clears_the_search_then_closes() {
         use crate::keys::Key;
-        use crate::state::PanelFilter;
 
         let mut state = on_panel(59, 24);
         state.status.rows.rows[1].last_run = Some(crate::model::StatusLastRun {
@@ -2068,16 +2149,12 @@ mod tests {
         crate::state::open_list(&mut state);
         assert!(update(&mut state, Msg::Branch { name: None }).is_empty());
 
-        crate::state::close_list(&mut state);
-        state.panel_filter = Some(PanelFilter::Needs);
+        state.bots_search = "hel".to_string();
         update(&mut state, Msg::Key(Key::Esc));
-        assert_eq!(state.panel_filter, Some(PanelFilter::Needs));
-        assert!(state.list_shown(), "Esc opens the list the filter narrows");
-        update(&mut state, Msg::Key(Key::Esc));
-        assert_eq!(state.panel_filter, None);
+        assert!(state.bots_search.is_empty());
         assert!(
             state.list_shown(),
-            "the filter comes off before the list closes"
+            "the search comes off before the list closes"
         );
         update(&mut state, Msg::Key(Key::Esc));
         assert!(!state.list_shown());
@@ -2395,11 +2472,7 @@ mod tests {
 
         let mut state = list_state();
         // The row of the first bot's name in the layer, for the click that opens a bot.
-        let bot_row = crate::screens::bot_panel::list_window(
-            &state,
-            usize::from(state.size.cols),
-            usize::from(state.size.rows),
-        )
+        let bot_row = crate::screens::bot_panel::list_window(&state, usize::from(state.size.rows))
         .iter()
         .position(|entry| {
             matches!(entry, crate::screens::bot_panel::ListEntry::Bot(id) if id == "digest")
@@ -2550,10 +2623,10 @@ mod tests {
         }
     }
 
-    /// The list's ask-why key writes its line on the bot's page, so it closes the list first:
+    /// Asking why writes its line on the bot's page, so it closes the list first:
     /// the composer takes the keys where the operator sees them, not under the drawn list.
     #[test]
-    fn the_lists_ask_why_key_closes_the_list() {
+    fn asking_why_from_the_list_menu_closes_the_list() {
         use crate::keys::Key;
         use crate::state::{ChatMode, Zone};
 
@@ -2567,8 +2640,12 @@ mod tests {
         update(&mut state, Msg::Key(Key::Alt('s')));
         assert!(state.list_open && state.zone == Zone::Panel);
 
-        update(&mut state, Msg::Key(Key::Char('a')));
-        assert!(!state.list_open, "the ask-why key closed the list");
+        for key in ['/', 'w', 'h', 'y'] {
+            update(&mut state, Msg::Key(Key::Char(key)));
+        }
+        state.footer_unseen = false;
+        update(&mut state, Msg::Key(Key::Enter));
+        assert!(!state.list_open, "asking why closed the list");
         assert_eq!(state.zone, Zone::Pane);
         assert_eq!(state.chat_view.mode, ChatMode::Typing);
         assert!(

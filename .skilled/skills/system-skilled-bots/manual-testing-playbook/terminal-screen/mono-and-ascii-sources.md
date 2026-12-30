@@ -1,7 +1,7 @@
 ---
 title: "BOT-068 -- Mono and ASCII sources"
 description: "This scenario proves that `NO_COLOR` with a value, `TERM=dumb`, the `--mono` flag and a piped stdout each draw the whole frame with no colour while keeping every glyph, weight and label, that a forced mono wins over the theme `--theme dark` names, that `NO_COLOR` set to an empty value is not mono by itself, that a piped screen also captures no mouse, and that `--ascii` draws the ASCII table's fallbacks in place of every symbol."
-version: 2.0.7.0
+version: 2.0.8.0
 ---
 
 # BOT-068 -- Mono and ASCII sources
@@ -95,23 +95,23 @@ rm -rf "$W" && unset -f penv pbots pui
 
 ### Turn 1 -- `NO_COLOR` with a value draws the frame with no colour
 
-- Action: launch with `NO_COLOR=1 pui` at 80 columns by 24 rows. Wait until the composer's one row reads `❯ Message pb-chat`, press `Esc`, which leaves typing and keeps the draft, then press `Ctrl+D` twice to leave.
+- Action: launch with `NO_COLOR=1 pui` at 80 columns by 24 rows. Wait until the composer's one row reads a bare `❯`, press `Esc`, which leaves typing and keeps the draft, then press `Ctrl+D` twice to leave.
 - Expected: the whole frame draws with no colour, because `NO_COLOR` set to a value that is not empty is a request for mono, and the environment can only add mono, never take it away. Weights do the work instead, and the `❯` prompt mark stays.
-- Expected: the welcome block still reads `pb-chat · 1 bot ready` with `No run yet` under it and draws no key lines, because the ready form gives a chosen bot's block its last run in place of the keys.
+- Expected: the start header still draws: the word `bots`, its key rows and the notice `pb-chat has no conversation yet. Write a message to start one.`
 - Expected: the first `Ctrl+D` press draws `Second Ctrl+D quits` on the footer's first line, and the second one leaves.
 
 ### Turn 2 -- `TERM=dumb` forces mono and leaves the mouse alone
 
 - Action: from the shell, run `penv TERM=dumb "$UI" --repo "$W/checkout" --skilled-tree "$REPO_ROOT"`. The world's `pui` sets `TERM` from the environment, so the launch goes through `penv` to hold `TERM=dumb`. Wait for the composer, press `Esc`, then press `Ctrl+D` twice.
 - Expected: the frame draws with no colour, because `env_mono` reads a `TERM` of `dumb` as a request for mono.
-- Expected: the welcome block reads `pb-chat · 1 bot ready` with `No run yet` under it and draws no key lines, as Turn 1's does, because a dumb terminal changes the capture and not the block's form.
+- Expected: the start header reads as Turn 1's does, because a dumb terminal changes the capture and the ink and not the header's rows.
 - Expected: every glyph and label is the one Turn 1 drew, because mono keeps them.
 
 ### Turn 3 -- `--mono` forces mono and keeps the mouse
 
 - Action: launch with `pui --mono`, wait for the composer, press `Esc`, then press `Ctrl+D` twice.
 - Expected: the frame draws with no colour, and the frame is the one Turn 1 drew, glyph for glyph and weight for weight.
-- Expected: the welcome block draws the same heading, `No run yet` and no key lines as Turn 1, because `--mono` takes colour away and no glyph.
+- Expected: the start header draws the same rows as Turn 1, because `--mono` takes colour away and no glyph.
 
 ### Turn 4 -- a piped screen writes no colour and captures no mouse
 
@@ -137,15 +137,15 @@ rm -rf "$W" && unset -f penv pbots pui
 
 - Action: from the shell, launch `pui --ascii`, wait for the composer, and read the composer's frame. Press `Esc`, read the prompt again, then press `Ctrl+D` twice.
 - Expected: the composer's two rules draw `-` in place of `─`, with no corner and no side, because the dark page draws the composer between two plain rules, and nothing draws an `=` underline.
-- Expected: the composer reads `> Message pb-chat` before and after `Esc`, because the `❯` mark draws `>`, and the frame keeps its colour, because `--ascii` is not a mono source.
-- Expected: the welcome block reads `pb-chat - 1 bot ready` with `No run yet` under it, because the `·` separator draws `-`.
+- Expected: the composer reads a bare `>` before and after `Esc`, because the `❯` mark draws `>`, and the frame keeps its colour, because `--ascii` is not a mono source.
+- Expected: the start header reads as Turn 1's does, because its words are already ASCII.
 - Expected: the last pass over every cell replaces any symbol the per-site choices left with its fallback from the table, and a symbol with no fallback draws `?`. The table: `·` `-`, `…` `.`, `→` `>`, `←` `<`, `↑` `^`, `↓` `v`, `❯` `>`, `›` `>`, `‹` `<`, `×` `x`, `─` `-`, `│` `|`, `✗` `x`, `◐` `*`, `◌` `o`, `⊘` `-`, `⎿` `\`, `⏎` `;`, `✓` `+`, `○` `.`, `✻` `~`, `●` `=`, `◦` `-`, `•` `-`, `↪` `\`, `▸` `+`, `▾` `-`, a curly double quote `"`, `╌` `-`, any other box-drawing sign `+`, and anything else `?`.
 - Expected: no cell of the frame holds a byte at or above 0x80, because the pass runs after everything else has drawn.
 
 ### Expected
 
 - Four mono launches, each drawing the frame with no colour, and every glyph, weight and label of the colour frame kept.
-- The welcome block in every mono launch reading `pb-chat · 1 bot ready` over `No run yet`, with no key lines.
+- The start header in every mono launch reading the word `bots`, its key rows and the notice `pb-chat has no conversation yet. Write a message to start one.`
 - The piped check printing `no colour sequence` and `no mouse capture sequence` over its 2000 bytes.
 - The empty `NO_COLOR` launch drawing colour.
 - `--theme dark --mono` drawing no colour.
@@ -154,7 +154,7 @@ rm -rf "$W" && unset -f penv pbots pui
 
 ### Evidence
 
-Keep the two check lines from the piped run with their `exit=0`, and the piped bytes file. Copy the composer's frame and the `> Message pb-chat` prompt from the `--ascii` launch. Keep the empty `git status` with its `exit=0`.
+Keep the two check lines from the piped run with their `exit=0`, and the piped bytes file. Copy the composer's frame and its bare `>` prompt from the `--ascii` launch. Keep the empty `git status` with its `exit=0`.
 
 ### Pass / Fail
 
@@ -164,7 +164,7 @@ Keep the two check lines from the piped run with their `exit=0`, and the piped b
 
 ### Failure Triage
 
-1. `error: manifest path ... does not exist`: the crate is missing. Read the crate table in the 020 terminal UX build spec before running any turn.
+1. `error: manifest path ... does not exist`: the app crate is missing. Check that the checkout holds `.skilled/skills/system-skilled-bots/app/` before running any turn.
 2. A mono launch still draws colour: the mono flag never reached the screen. Confirm `NO_COLOR=1` prefixes `pui`, that the `TERM=dumb` launch went through `penv` and not `pui`, and that stdout is a terminal, since a piped screen forces mono as well.
 3. The piped check prints `colour sequence found`: the bytes are not a mono frame's. Confirm the launch was `pui | cat -v` and rebuild the binary, because a stale one may predate the mono flags.
 4. The piped check prints `mouse capture sequence found`: capture turned on. Read the two mouse gates and confirm both stdout and stdin are checked.

@@ -17,7 +17,7 @@ use bots_tui::state::{AnswerCall, AnswerDraft, Button, State};
 
 /// A batch item as the runtime sends it: a choice question with descriptions, then a
 /// free-text question.
-fn batch_fields() -> Value {
+pub fn batch_fields() -> Value {
     json!({
         "asks": "answer",
         "asked": "Which channel should hold the notes?",
@@ -44,7 +44,7 @@ fn batch_fields() -> Value {
 }
 
 /// A batch of three choice questions.
-fn three_fields() -> Value {
+pub fn three_fields() -> Value {
     let question = |id: &str, text: &str, first: &str, second: &str| {
         json!({
             "id": id, "text": text, "required": true,
@@ -66,29 +66,32 @@ fn three_fields() -> Value {
     })
 }
 
-/// Answers the batch on the keyboard and sends it from the review. Returns the call sent.
+/// Answers the batch on the keyboard and sends it from the Send screen. Returns the call sent.
 fn send_batch(state: &mut State) -> AnswerCall {
     press(state, Key::Char('1'));
     let effects = press(state, Key::Enter);
     assert!(sent(&effects).is_none(), "a tab Enter sends nothing");
     assert_eq!(card(state).tab(), 1);
     type_text(state, "hello team");
-    press(state, Key::Enter);
-    press(state, Key::Enter);
-    assert!(card(state).on_review());
+    assert!(
+        press(state, Key::Enter).is_empty(),
+        "the first Enter only confirms the words"
+    );
+    // Enter on the last question does not open the Send screen.
     let effects = press(state, Key::Enter);
     assert!(
         sent(&effects).is_none(),
-        "the first review Enter only chooses"
+        "an Enter on the last question sends nothing"
     );
+    assert!(!card(state).on_review());
+    press(state, Key::Tab);
+    assert!(card(state).on_review(), "Tab opens the Send screen");
     let effects = press(state, Key::Enter);
-    sent(&effects)
-        .expect("the second review Enter sends")
-        .clone()
+    sent(&effects).expect("one Enter on Send sends").clone()
 }
 
-/// Enter on the review chooses Submit and a second Enter sends the set once, as one
-/// `--answers` argument with no positional text.
+/// One Enter on the Send screen sends the set once, as one `--answers` argument with no
+/// positional text.
 #[test]
 fn enter_on_the_review_sends_one_batch_answer() {
     let mut state = open(batch_fields());
@@ -234,4 +237,120 @@ fn message_box_words_leave_a_restored_review_card_and_its_picks_alone() {
         state.chat_view.draft, "later words",
         "the words stay in the message box"
     );
+}
+
+/// The Send tab stays shut while a required question holds no answer, opens once every required
+/// question has one, and sends an empty entry for an optional question left open.
+#[test]
+fn the_send_tab_opens_only_when_every_required_question_is_answered() {
+    let mut fields = batch_fields();
+    fields["questions"][1]["required"] = json!(false);
+    let mut state = open(fields);
+    // Send is shut: Tab walks the two questions and wraps back to the first.
+    press(&mut state, Key::Tab);
+    assert_eq!(card(&state).tab(), 1);
+    press(&mut state, Key::Tab);
+    assert_eq!(card(&state).tab(), 0, "Tab wraps while Send is shut");
+    assert!(!card(&state).on_review());
+    // The required answer opens Send, and the optional question may stay empty.
+    press(&mut state, Key::Char('1'));
+    press(&mut state, Key::Tab);
+    assert_eq!(card(&state).tab(), 1);
+    press(&mut state, Key::Tab);
+    assert!(
+        card(&state).on_review(),
+        "Send opens with the optional question still open"
+    );
+    let effects = press(&mut state, Key::Enter);
+    let call = sent(&effects).expect("one Enter on Send sends").clone();
+    assert_eq!(call.answers.len(), 2);
+    assert_eq!(call.answers[0].text, "email");
+    assert_eq!(call.answers[1].question_id, "q2");
+    assert_eq!(
+        call.answers[1].text, "",
+        "the optional question sends an empty entry"
+    );
+    assert!(call.answers[1].selected.is_empty());
+}
+
+/// Esc on the Send screen goes back to the last question with every answer kept, and one Enter
+/// on Send sends the whole set once.
+#[test]
+fn esc_on_send_keeps_every_answer_and_one_enter_sends() {
+    let mut state = open(batch_fields());
+    press(&mut state, Key::Char('1'));
+    press(&mut state, Key::Enter);
+    type_text(&mut state, "hello team");
+    press(&mut state, Key::Enter);
+    press(&mut state, Key::Tab);
+    assert!(card(&state).on_review(), "Tab opens the Send screen");
+    // Esc goes back to the last question and keeps every answer.
+    press(&mut state, Key::Esc);
+    assert_eq!(card(&state).tab(), 1, "Esc returns to the last question");
+    assert!(!card(&state).on_review());
+    let answers = card(&state).batch_answers();
+    assert_eq!(answers[0].text, "email");
+    assert_eq!(answers[1].text, "hello team");
+    assert_eq!(
+        card(&state).words(),
+        "hello team",
+        "the words come back on their own tab"
+    );
+    // Tab returns to Send, and one Enter sends the set once.
+    press(&mut state, Key::Tab);
+    assert!(card(&state).on_review());
+    let effects = press(&mut state, Key::Enter);
+    let call = sent(&effects).expect("one Enter on Send sends").clone();
+    assert_eq!(call.answers.len(), 2);
+    assert_eq!(call.answers[0].text, "email");
+    assert_eq!(call.answers[1].text, "hello team");
+    assert!(
+        sent(&press(&mut state, Key::Enter)).is_none(),
+        "a second Enter sends nothing"
+    );
+}
+
+/// Tab and right move to the next question, Shift+Tab and left move to the one before, and
+/// while words are typed left and right move the caret in them and not the tabs.
+#[test]
+fn left_right_and_shift_tab_move_between_the_questions() {
+    let mut state = open(three_fields());
+    // Tab moves forward and wraps from the last open tab to the first; Send is shut.
+    press(&mut state, Key::Tab);
+    assert_eq!(card(&state).tab(), 1);
+    press(&mut state, Key::Tab);
+    assert_eq!(card(&state).tab(), 2);
+    press(&mut state, Key::Tab);
+    assert_eq!(card(&state).tab(), 0, "Tab wraps to the first question");
+    // Shift+Tab moves back and wraps from the first to the last open tab.
+    press(&mut state, Key::ShiftTab);
+    assert_eq!(
+        card(&state).tab(),
+        2,
+        "Shift+Tab wraps to the last open tab"
+    );
+    press(&mut state, Key::ShiftTab);
+    assert_eq!(card(&state).tab(), 1);
+    // Right and left move one tab and stop at the ends.
+    press(&mut state, Key::Right);
+    assert_eq!(card(&state).tab(), 2);
+    press(&mut state, Key::Right);
+    assert_eq!(card(&state).tab(), 2, "right stops at the last open tab");
+    press(&mut state, Key::Left);
+    assert_eq!(card(&state).tab(), 1);
+    press(&mut state, Key::Left);
+    assert_eq!(card(&state).tab(), 0);
+    press(&mut state, Key::Left);
+    assert_eq!(card(&state).tab(), 0, "left stops at the first question");
+    // While words are typed, left and right move the caret and not the tab.
+    press(&mut state, Key::Tab);
+    assert_eq!(card(&state).tab(), 1);
+    type_text(&mut state, "ab");
+    assert!(card(&state).words_open(), "the words line is open");
+    press(&mut state, Key::Left);
+    assert_eq!(card(&state).tab(), 1, "left moves the caret, not the tab");
+    assert_eq!(card(&state).caret(), 1);
+    press(&mut state, Key::Right);
+    assert_eq!(card(&state).tab(), 1, "right moves the caret, not the tab");
+    assert_eq!(card(&state).caret(), 2);
 }

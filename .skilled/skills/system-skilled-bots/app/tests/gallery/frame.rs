@@ -21,8 +21,8 @@ use bots_tui::keys::ExitKey;
 use bots_tui::model::{InboxItem, ItemState, ListenerRow, RunState};
 use bots_tui::state::card::{Card, Opening};
 use bots_tui::state::{
-    AnswerCall, ChatMode, ExitHint, Finished, Group, Help, LastSaid, Outcome, Overlay, Palette,
-    PanelFilter, Payload, Phase, Source, State, StatusLine,
+    AnswerCall, ChatMode, ExitHint, Finished, Help, LastSaid, Outcome, Overlay, Palette, Payload,
+    Phase, Source, State, StatusLine,
 };
 use bots_tui::style::look::Look;
 
@@ -211,8 +211,8 @@ pub fn entries() -> Vec<Entry> {
         entry("rule", "empty title", 40, 3, |frame, area, look| {
             rule::draw(frame, area, &Line::from(""), false, true, look)
         }),
-        // The bots list opens as a layer over the whole page: its title, a heading per group and
-        // one row per bot, with a waiting bot's question on the rows under it.
+        // The bots list opens as a layer over the whole page: its title and one row per bot,
+        // with a waiting bot's question on the rows under it.
         entry("sidebar", "four bots", 80, 24, |frame, area, look| {
             let lines = bots_tui::screens::bot_panel::list_lines(
                 &sidebar_state(),
@@ -297,10 +297,10 @@ pub fn entries() -> Vec<Entry> {
             );
             frame.render_widget(Paragraph::new(lines), area);
         }),
-        // A filter on the list names its word and hidden count in the title and the keys row.
+        // A typed search narrows the list to the bots its words name.
         entry("sidebar", "filtered list", 80, 24, |frame, area, look| {
             let mut state = sidebar_state();
-            state.panel_filter = Some(PanelFilter::Needs);
+            state.bots_search = "night".to_string();
             let lines = bots_tui::screens::bot_panel::list_lines(
                 &state,
                 look,
@@ -309,7 +309,7 @@ pub fn entries() -> Vec<Entry> {
             );
             frame.render_widget(Paragraph::new(lines), area);
         }),
-        // A filter that keeps no bot gives its groups way to one empty line under the title.
+        // A search that matches no bot says so on the list.
         entry(
             "sidebar",
             "a filter with no match",
@@ -317,8 +317,7 @@ pub fn entries() -> Vec<Entry> {
             24,
             |frame, area, look| {
                 let mut state = sidebar_state();
-                state.inbox.rows.clear();
-                state.panel_filter = Some(PanelFilter::Needs);
+                state.bots_search = "zz".to_string();
                 let lines = bots_tui::screens::bot_panel::list_lines(
                     &state,
                     look,
@@ -328,18 +327,6 @@ pub fn entries() -> Vec<Entry> {
                 frame.render_widget(Paragraph::new(lines), area);
             },
         ),
-        // A folded quiet group shows only its heading with the fold mark and its count.
-        entry("sidebar", "a folded group", 80, 24, |frame, area, look| {
-            let mut state = sidebar_state();
-            state.panel_folded = vec![Group::Idle];
-            let lines = bots_tui::screens::bot_panel::list_lines(
-                &state,
-                look,
-                usize::from(area.width),
-                usize::from(area.height),
-            );
-            frame.render_widget(Paragraph::new(lines), area);
-        }),
         // A list taller than its window counts the bots above and below the rows in view.
         entry("sidebar", "a scrolled list", 80, 10, |frame, area, look| {
             let mut state = sidebar_state();

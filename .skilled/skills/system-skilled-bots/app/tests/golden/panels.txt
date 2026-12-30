@@ -1,8 +1,8 @@
 # Whole-cell golden of bots-ui. Rewrite it with BOTS_GOLDEN_WRITE=1, never by hand.
 === panel: the decision prompt 80x24 color
- ✻ Asked you a question (21:12)
+ ● Ask permission
 
-
+ ✻ Waiting for your answer (asked 21:12)
 
 
 
@@ -11,7 +11,6 @@
 
 ────────────────────────────────────────────────────────────────────────────────
  hello asks                                                      Expires in 23h
-
  Ship the release?
 
  git push --tags
@@ -22,22 +21,26 @@
    3. No, and tell hello what to do instead
 ────────────────────────────────────────────────────────────────────────────────
  Nothing is chosen yet · 1, 3 or ↑/↓ to choose · Esc for later
+
 hello
 
-style 0:0-30 fg=DarkGray bg=Reset mod=NONE
+style 0:1-1 fg=Yellow bg=Reset mod=BOLD
+style 0:3-6 fg=Reset bg=Reset mod=BOLD
+style 2:0-39 fg=Yellow bg=Reset mod=BOLD
 style 9:0-79 fg=Blue bg=Reset mod=BOLD
 style 10:1-10 fg=Blue bg=Reset mod=BOLD
 style 10:65-78 fg=DarkGray bg=Reset mod=NONE
-style 12:1-17 fg=Reset bg=Reset mod=BOLD
-style 15:1-42 fg=DarkGray bg=Reset mod=NONE
-style 18:1-20 fg=DarkGray bg=Reset mod=NONE
-style 20:0-79 fg=Blue bg=Reset mod=BOLD
-style 21:1-61 fg=DarkGray bg=Reset mod=DIM
+style 11:1-17 fg=Reset bg=Reset mod=BOLD
+style 14:1-42 fg=DarkGray bg=Reset mod=NONE
+style 17:1-20 fg=DarkGray bg=Reset mod=NONE
+style 19:0-79 fg=Blue bg=Reset mod=BOLD
+style 20:1-61 fg=DarkGray bg=Reset mod=DIM
 style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 
 === panel: the decision prompt 120x40 color
- ✻ Asked you a question (21:12)
+ ● Ask permission
 
+ ✻ Waiting for your answer (asked 21:12)
 
 
 
@@ -62,7 +65,6 @@ style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  hello asks                                                                                              Expires in 23h
-
  Ship the release?
 
  git push --tags
@@ -76,10 +78,12 @@ style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 
 hello
 
-style 0:0-30 fg=DarkGray bg=Reset mod=NONE
-style 24:0-119 fg=Blue bg=Reset mod=BOLD
-style 25:1-10 fg=Blue bg=Reset mod=BOLD
-style 25:105-118 fg=DarkGray bg=Reset mod=NONE
+style 0:1-1 fg=Yellow bg=Reset mod=BOLD
+style 0:3-6 fg=Reset bg=Reset mod=BOLD
+style 2:0-39 fg=Yellow bg=Reset mod=BOLD
+style 25:0-119 fg=Blue bg=Reset mod=BOLD
+style 26:1-10 fg=Blue bg=Reset mod=BOLD
+style 26:105-118 fg=DarkGray bg=Reset mod=NONE
 style 27:1-17 fg=Reset bg=Reset mod=BOLD
 style 30:1-42 fg=DarkGray bg=Reset mod=NONE
 style 33:1-20 fg=DarkGray bg=Reset mod=NONE
@@ -119,9 +123,9 @@ style 11:58-63 fg=DarkGray bg=Reset mod=NONE
 style 11:74-78 fg=DarkGray bg=Reset mod=NONE
 
 === panel: the decision prompt 80x24 mono
- ✻ Asked you a question (21:12)
+ ● Ask permission
 
-
+ ✻ Waiting for your answer (asked 21:12)
 
 
 
@@ -130,7 +134,6 @@ style 11:74-78 fg=DarkGray bg=Reset mod=NONE
 
 ────────────────────────────────────────────────────────────────────────────────
  hello asks                                                      Expires in 23h
-
  Ship the release?
 
  git push --tags
@@ -141,18 +144,22 @@ style 11:74-78 fg=DarkGray bg=Reset mod=NONE
    3. No, and tell hello what to do instead
 ────────────────────────────────────────────────────────────────────────────────
  Nothing is chosen yet · 1, 3 or ↑/↓ to choose · Esc for later
+
 hello
 
+style 0:1-1 fg=Reset bg=Reset mod=BOLD
+style 0:3-6 fg=Reset bg=Reset mod=BOLD
+style 2:0-39 fg=Reset bg=Reset mod=BOLD
 style 9:0-79 fg=Reset bg=Reset mod=BOLD
 style 10:1-10 fg=Reset bg=Reset mod=BOLD
-style 12:1-17 fg=Reset bg=Reset mod=BOLD
-style 20:0-79 fg=Reset bg=Reset mod=BOLD
-style 21:1-61 fg=Reset bg=Reset mod=DIM
+style 11:1-17 fg=Reset bg=Reset mod=BOLD
+style 19:0-79 fg=Reset bg=Reset mod=BOLD
+style 20:1-61 fg=Reset bg=Reset mod=DIM
 
 === panel: the decision prompt 80x24 ascii
- * Asked you a question (21:12)
+ = Ask permission
 
-
+ * Waiting for your answer (asked 21:12)
 
 
 
@@ -161,7 +168,6 @@ style 21:1-61 fg=Reset bg=Reset mod=DIM
 
 --------------------------------------------------------------------------------
  hello asks                                                      Expires in 23h
-
  Ship the release?
 
  git push --tags
@@ -172,22 +178,26 @@ style 21:1-61 fg=Reset bg=Reset mod=DIM
    3. No, and tell hello what to do instead
 --------------------------------------------------------------------------------
  Nothing is chosen yet - 1, 3 or ^/v to choose - Esc for later
+
 hello
 
-style 0:0-30 fg=DarkGray bg=Reset mod=NONE
+style 0:1-1 fg=Yellow bg=Reset mod=BOLD
+style 0:3-6 fg=Reset bg=Reset mod=BOLD
+style 2:0-39 fg=Yellow bg=Reset mod=BOLD
 style 9:0-79 fg=Blue bg=Reset mod=BOLD
 style 10:1-10 fg=Blue bg=Reset mod=BOLD
 style 10:65-78 fg=DarkGray bg=Reset mod=NONE
-style 12:1-17 fg=Reset bg=Reset mod=BOLD
-style 15:1-42 fg=DarkGray bg=Reset mod=NONE
-style 18:1-20 fg=DarkGray bg=Reset mod=NONE
-style 20:0-79 fg=Blue bg=Reset mod=BOLD
-style 21:1-61 fg=DarkGray bg=Reset mod=DIM
+style 11:1-17 fg=Reset bg=Reset mod=BOLD
+style 14:1-42 fg=DarkGray bg=Reset mod=NONE
+style 17:1-20 fg=DarkGray bg=Reset mod=NONE
+style 19:0-79 fg=Blue bg=Reset mod=BOLD
+style 20:1-61 fg=DarkGray bg=Reset mod=DIM
 style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 
 === panel: the choice prompt 80x24 color
- ✻ Asked you a question (21:05)
+ ● Ask 1 question
 
+ ✻ Waiting for your answer (asked 21:05)
 
 
 
@@ -200,27 +210,30 @@ style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 
 ────────────────────────────────────────────────────────────────────────────────
  digest asks                                                     Expires in 23h
-
  Which channel?
-
    1. email
    2. chat
    3. Something else
 ────────────────────────────────────────────────────────────────────────────────
  Nothing is chosen yet · 1-3 or ↑/↓ to choose · Esc for later
+
 digest
 
-style 0:0-30 fg=DarkGray bg=Reset mod=NONE
-style 12:0-79 fg=Blue bg=Reset mod=BOLD
-style 13:1-11 fg=Blue bg=Reset mod=BOLD
-style 13:65-78 fg=DarkGray bg=Reset mod=NONE
+style 0:1-1 fg=Yellow bg=Reset mod=BOLD
+style 0:3-6 fg=Reset bg=Reset mod=BOLD
+style 2:0-39 fg=Yellow bg=Reset mod=BOLD
+style 13:0-79 fg=Blue bg=Reset mod=BOLD
+style 14:1-11 fg=Blue bg=Reset mod=BOLD
+style 14:65-78 fg=DarkGray bg=Reset mod=NONE
 style 15:1-14 fg=Reset bg=Reset mod=BOLD
-style 20:0-79 fg=Blue bg=Reset mod=BOLD
-style 21:1-60 fg=DarkGray bg=Reset mod=DIM
+style 19:0-79 fg=Blue bg=Reset mod=BOLD
+style 20:1-60 fg=DarkGray bg=Reset mod=DIM
 style 22:0-5 fg=DarkGray bg=Reset mod=NONE
 
 === panel: the choice prompt 120x40 color
- ✻ Asked you a question (21:05)
+ ● Ask 1 question
+
+ ✻ Waiting for your answer (asked 21:05)
 
 
 
@@ -249,9 +262,7 @@ style 22:0-5 fg=DarkGray bg=Reset mod=NONE
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  digest asks                                                                                             Expires in 23h
-
  Which channel?
-
    1. email
    2. chat
    3. Something else
@@ -260,11 +271,13 @@ style 22:0-5 fg=DarkGray bg=Reset mod=NONE
 
 digest
 
-style 0:0-30 fg=DarkGray bg=Reset mod=NONE
-style 27:0-119 fg=Blue bg=Reset mod=BOLD
-style 28:1-11 fg=Blue bg=Reset mod=BOLD
-style 28:105-118 fg=DarkGray bg=Reset mod=NONE
-style 30:1-14 fg=Reset bg=Reset mod=BOLD
+style 0:1-1 fg=Yellow bg=Reset mod=BOLD
+style 0:3-6 fg=Reset bg=Reset mod=BOLD
+style 2:0-39 fg=Yellow bg=Reset mod=BOLD
+style 29:0-119 fg=Blue bg=Reset mod=BOLD
+style 30:1-11 fg=Blue bg=Reset mod=BOLD
+style 30:105-118 fg=DarkGray bg=Reset mod=NONE
+style 31:1-14 fg=Reset bg=Reset mod=BOLD
 style 35:0-119 fg=Blue bg=Reset mod=BOLD
 style 36:1-60 fg=DarkGray bg=Reset mod=DIM
 style 38:0-5 fg=DarkGray bg=Reset mod=NONE
@@ -299,8 +312,9 @@ style 11:55-60 fg=DarkGray bg=Reset mod=NONE
 style 11:71-75 fg=DarkGray bg=Reset mod=NONE
 
 === panel: the choice prompt 80x24 mono
- ✻ Asked you a question (21:05)
+ ● Ask 1 question
 
+ ✻ Waiting for your answer (asked 21:05)
 
 
 
@@ -313,25 +327,28 @@ style 11:71-75 fg=DarkGray bg=Reset mod=NONE
 
 ────────────────────────────────────────────────────────────────────────────────
  digest asks                                                     Expires in 23h
-
  Which channel?
-
    1. email
    2. chat
    3. Something else
 ────────────────────────────────────────────────────────────────────────────────
  Nothing is chosen yet · 1-3 or ↑/↓ to choose · Esc for later
+
 digest
 
-style 12:0-79 fg=Reset bg=Reset mod=BOLD
-style 13:1-11 fg=Reset bg=Reset mod=BOLD
+style 0:1-1 fg=Reset bg=Reset mod=BOLD
+style 0:3-6 fg=Reset bg=Reset mod=BOLD
+style 2:0-39 fg=Reset bg=Reset mod=BOLD
+style 13:0-79 fg=Reset bg=Reset mod=BOLD
+style 14:1-11 fg=Reset bg=Reset mod=BOLD
 style 15:1-14 fg=Reset bg=Reset mod=BOLD
-style 20:0-79 fg=Reset bg=Reset mod=BOLD
-style 21:1-60 fg=Reset bg=Reset mod=DIM
+style 19:0-79 fg=Reset bg=Reset mod=BOLD
+style 20:1-60 fg=Reset bg=Reset mod=DIM
 
 === panel: the choice prompt 80x24 ascii
- * Asked you a question (21:05)
+ = Ask 1 question
 
+ * Waiting for your answer (asked 21:05)
 
 
 
@@ -344,35 +361,35 @@ style 21:1-60 fg=Reset bg=Reset mod=DIM
 
 --------------------------------------------------------------------------------
  digest asks                                                     Expires in 23h
-
  Which channel?
-
    1. email
    2. chat
    3. Something else
 --------------------------------------------------------------------------------
  Nothing is chosen yet - 1-3 or ^/v to choose - Esc for later
+
 digest
 
-style 0:0-30 fg=DarkGray bg=Reset mod=NONE
-style 12:0-79 fg=Blue bg=Reset mod=BOLD
-style 13:1-11 fg=Blue bg=Reset mod=BOLD
-style 13:65-78 fg=DarkGray bg=Reset mod=NONE
+style 0:1-1 fg=Yellow bg=Reset mod=BOLD
+style 0:3-6 fg=Reset bg=Reset mod=BOLD
+style 2:0-39 fg=Yellow bg=Reset mod=BOLD
+style 13:0-79 fg=Blue bg=Reset mod=BOLD
+style 14:1-11 fg=Blue bg=Reset mod=BOLD
+style 14:65-78 fg=DarkGray bg=Reset mod=NONE
 style 15:1-14 fg=Reset bg=Reset mod=BOLD
-style 20:0-79 fg=Blue bg=Reset mod=BOLD
-style 21:1-60 fg=DarkGray bg=Reset mod=DIM
+style 19:0-79 fg=Blue bg=Reset mod=BOLD
+style 20:1-60 fg=DarkGray bg=Reset mod=DIM
 style 22:0-5 fg=DarkGray bg=Reset mod=NONE
 
 === panel: the typed answer 80x24 color
- ✻ Asked you a question (21:12)
+ ● Ask permission
 
-
+ ✻ Waiting for your answer (asked 21:12)
 
 
 
 ────────────────────────────────────────────────────────────────────────────────
  hello asks                                                      Expires in 23h
-
  Ship the release?
 
  git push --tags
@@ -386,26 +403,30 @@ style 22:0-5 fg=DarkGray bg=Reset mod=NONE
  hello gets your words and goes on in a new run.
 ────────────────────────────────────────────────────────────────────────────────
  Enter to choose · Esc to change
+
 hello
 
-style 0:0-30 fg=DarkGray bg=Reset mod=NONE
+style 0:1-1 fg=Yellow bg=Reset mod=BOLD
+style 0:3-6 fg=Reset bg=Reset mod=BOLD
+style 2:0-39 fg=Yellow bg=Reset mod=BOLD
 style 6:0-79 fg=Blue bg=Reset mod=BOLD
 style 7:1-10 fg=Blue bg=Reset mod=BOLD
 style 7:65-78 fg=DarkGray bg=Reset mod=NONE
-style 9:1-17 fg=Reset bg=Reset mod=BOLD
-style 12:1-42 fg=DarkGray bg=Reset mod=NONE
-style 15:1-20 fg=DarkGray bg=Reset mod=NONE
-style 16:1-42 fg=Reset bg=Reset mod=BOLD
-style 17:6-6 fg=DarkGray bg=Reset mod=DIM
-style 19:1-47 fg=DarkGray bg=Reset mod=DIM
-style 20:0-79 fg=Blue bg=Reset mod=BOLD
-style 21:1-31 fg=DarkGray bg=Reset mod=DIM
+style 8:1-17 fg=Reset bg=Reset mod=BOLD
+style 11:1-42 fg=DarkGray bg=Reset mod=NONE
+style 14:1-20 fg=DarkGray bg=Reset mod=NONE
+style 15:1-42 fg=Blue bg=Reset mod=BOLD
+style 16:6-6 fg=DarkGray bg=Reset mod=DIM
+style 18:1-47 fg=DarkGray bg=Reset mod=DIM
+style 19:0-79 fg=Blue bg=Reset mod=BOLD
+style 20:1-31 fg=DarkGray bg=Reset mod=DIM
 style 22:0-4 fg=DarkGray bg=Reset mod=NONE
-cursor 32,17
+cursor 32,16
 
 === panel: the typed answer 120x40 color
- ✻ Asked you a question (21:12)
+ ● Ask permission
 
+ ✻ Waiting for your answer (asked 21:12)
 
 
 
@@ -427,7 +448,6 @@ cursor 32,17
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  hello asks                                                                                              Expires in 23h
-
  Ship the release?
 
  git push --tags
@@ -444,14 +464,16 @@ cursor 32,17
 
 hello
 
-style 0:0-30 fg=DarkGray bg=Reset mod=NONE
-style 21:0-119 fg=Blue bg=Reset mod=BOLD
-style 22:1-10 fg=Blue bg=Reset mod=BOLD
-style 22:105-118 fg=DarkGray bg=Reset mod=NONE
+style 0:1-1 fg=Yellow bg=Reset mod=BOLD
+style 0:3-6 fg=Reset bg=Reset mod=BOLD
+style 2:0-39 fg=Yellow bg=Reset mod=BOLD
+style 22:0-119 fg=Blue bg=Reset mod=BOLD
+style 23:1-10 fg=Blue bg=Reset mod=BOLD
+style 23:105-118 fg=DarkGray bg=Reset mod=NONE
 style 24:1-17 fg=Reset bg=Reset mod=BOLD
 style 27:1-42 fg=DarkGray bg=Reset mod=NONE
 style 30:1-20 fg=DarkGray bg=Reset mod=NONE
-style 31:1-42 fg=Reset bg=Reset mod=BOLD
+style 31:1-42 fg=Blue bg=Reset mod=BOLD
 style 32:6-6 fg=DarkGray bg=Reset mod=DIM
 style 34:1-47 fg=DarkGray bg=Reset mod=DIM
 style 35:0-119 fg=Blue bg=Reset mod=BOLD
@@ -489,15 +511,14 @@ style 11:47-51 fg=DarkGray bg=Reset mod=NONE
 cursor 32,10
 
 === panel: the typed answer 80x24 mono
- ✻ Asked you a question (21:12)
+ ● Ask permission
 
-
+ ✻ Waiting for your answer (asked 21:12)
 
 
 
 ────────────────────────────────────────────────────────────────────────────────
  hello asks                                                      Expires in 23h
-
  Ship the release?
 
  git push --tags
@@ -511,28 +532,31 @@ cursor 32,10
  hello gets your words and goes on in a new run.
 ────────────────────────────────────────────────────────────────────────────────
  Enter to choose · Esc to change
+
 hello
 
+style 0:1-1 fg=Reset bg=Reset mod=BOLD
+style 0:3-6 fg=Reset bg=Reset mod=BOLD
+style 2:0-39 fg=Reset bg=Reset mod=BOLD
 style 6:0-79 fg=Reset bg=Reset mod=BOLD
 style 7:1-10 fg=Reset bg=Reset mod=BOLD
-style 9:1-17 fg=Reset bg=Reset mod=BOLD
-style 16:1-42 fg=Reset bg=Reset mod=BOLD
-style 17:6-6 fg=Reset bg=Reset mod=DIM
-style 19:1-47 fg=Reset bg=Reset mod=DIM
-style 20:0-79 fg=Reset bg=Reset mod=BOLD
-style 21:1-31 fg=Reset bg=Reset mod=DIM
-cursor 32,17
+style 8:1-17 fg=Reset bg=Reset mod=BOLD
+style 15:1-42 fg=Reset bg=Reset mod=BOLD
+style 16:6-6 fg=Reset bg=Reset mod=DIM
+style 18:1-47 fg=Reset bg=Reset mod=DIM
+style 19:0-79 fg=Reset bg=Reset mod=BOLD
+style 20:1-31 fg=Reset bg=Reset mod=DIM
+cursor 32,16
 
 === panel: the typed answer 80x24 ascii
- * Asked you a question (21:12)
+ = Ask permission
 
-
+ * Waiting for your answer (asked 21:12)
 
 
 
 --------------------------------------------------------------------------------
  hello asks                                                      Expires in 23h
-
  Ship the release?
 
  git push --tags
@@ -546,26 +570,30 @@ cursor 32,17
  hello gets your words and goes on in a new run.
 --------------------------------------------------------------------------------
  Enter to choose - Esc to change
+
 hello
 
-style 0:0-30 fg=DarkGray bg=Reset mod=NONE
+style 0:1-1 fg=Yellow bg=Reset mod=BOLD
+style 0:3-6 fg=Reset bg=Reset mod=BOLD
+style 2:0-39 fg=Yellow bg=Reset mod=BOLD
 style 6:0-79 fg=Blue bg=Reset mod=BOLD
 style 7:1-10 fg=Blue bg=Reset mod=BOLD
 style 7:65-78 fg=DarkGray bg=Reset mod=NONE
-style 9:1-17 fg=Reset bg=Reset mod=BOLD
-style 12:1-42 fg=DarkGray bg=Reset mod=NONE
-style 15:1-20 fg=DarkGray bg=Reset mod=NONE
-style 16:1-42 fg=Reset bg=Reset mod=BOLD
-style 17:6-6 fg=DarkGray bg=Reset mod=DIM
-style 19:1-47 fg=DarkGray bg=Reset mod=DIM
-style 20:0-79 fg=Blue bg=Reset mod=BOLD
-style 21:1-31 fg=DarkGray bg=Reset mod=DIM
+style 8:1-17 fg=Reset bg=Reset mod=BOLD
+style 11:1-42 fg=DarkGray bg=Reset mod=NONE
+style 14:1-20 fg=DarkGray bg=Reset mod=NONE
+style 15:1-42 fg=Blue bg=Reset mod=BOLD
+style 16:6-6 fg=DarkGray bg=Reset mod=DIM
+style 18:1-47 fg=DarkGray bg=Reset mod=DIM
+style 19:0-79 fg=Blue bg=Reset mod=BOLD
+style 20:1-31 fg=DarkGray bg=Reset mod=DIM
 style 22:0-4 fg=DarkGray bg=Reset mod=NONE
-cursor 32,17
+cursor 32,16
 
 === panel: a sending answer 80x24 color
- ✻ Asked you a question (21:12)
+ ● Ask permission
 
+ ✻ Waiting for your answer (asked 21:12)
 
 
 
@@ -577,32 +605,33 @@ cursor 32,17
 
 ────────────────────────────────────────────────────────────────────────────────
  hello asks                                                      Expires in 23h
-
  Ship the release?
 
  git push --tags
  in ~/code/shop, your checkout, branch main
 
- ❯ Yes  Enter to send   Esc to change
+ ❯ 1. Yes
  Sending Yes to hello…
 ────────────────────────────────────────────────────────────────────────────────
 hello
 
-style 0:0-30 fg=DarkGray bg=Reset mod=NONE
-style 11:0-79 fg=Blue bg=Reset mod=BOLD
-style 12:1-10 fg=Blue bg=Reset mod=BOLD
-style 12:65-78 fg=DarkGray bg=Reset mod=NONE
+style 0:1-1 fg=Yellow bg=Reset mod=BOLD
+style 0:3-6 fg=Reset bg=Reset mod=BOLD
+style 2:0-39 fg=Yellow bg=Reset mod=BOLD
+style 12:0-79 fg=Blue bg=Reset mod=BOLD
+style 13:1-10 fg=Blue bg=Reset mod=BOLD
+style 13:65-78 fg=DarkGray bg=Reset mod=NONE
 style 14:1-17 fg=Reset bg=Reset mod=BOLD
 style 17:1-42 fg=DarkGray bg=Reset mod=NONE
-style 19:1-20 fg=Reset bg=Reset mod=BOLD
-style 19:21-36 fg=DarkGray bg=Reset mod=DIM
+style 19:1-8 fg=Blue bg=Reset mod=BOLD
 style 20:1-21 fg=DarkGray bg=Reset mod=DIM
 style 21:0-79 fg=Blue bg=Reset mod=BOLD
 style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 
 === panel: a sending answer 120x40 color
- ✻ Asked you a question (21:12)
+ ● Ask permission
 
+ ✻ Waiting for your answer (asked 21:12)
 
 
 
@@ -629,26 +658,26 @@ style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  hello asks                                                                                              Expires in 23h
-
  Ship the release?
 
  git push --tags
  in ~/code/shop, your checkout, branch main
 
- ❯ Yes  Enter to send   Esc to change
+ ❯ 1. Yes
  Sending Yes to hello…
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 hello
 
-style 0:0-30 fg=DarkGray bg=Reset mod=NONE
-style 26:0-119 fg=Blue bg=Reset mod=BOLD
-style 27:1-10 fg=Blue bg=Reset mod=BOLD
-style 27:105-118 fg=DarkGray bg=Reset mod=NONE
+style 0:1-1 fg=Yellow bg=Reset mod=BOLD
+style 0:3-6 fg=Reset bg=Reset mod=BOLD
+style 2:0-39 fg=Yellow bg=Reset mod=BOLD
+style 27:0-119 fg=Blue bg=Reset mod=BOLD
+style 28:1-10 fg=Blue bg=Reset mod=BOLD
+style 28:105-118 fg=DarkGray bg=Reset mod=NONE
 style 29:1-17 fg=Reset bg=Reset mod=BOLD
 style 32:1-42 fg=DarkGray bg=Reset mod=NONE
-style 34:1-20 fg=Reset bg=Reset mod=BOLD
-style 34:21-36 fg=DarkGray bg=Reset mod=DIM
+style 34:1-8 fg=Blue bg=Reset mod=BOLD
 style 35:1-21 fg=DarkGray bg=Reset mod=DIM
 style 36:0-119 fg=Blue bg=Reset mod=BOLD
 style 38:0-4 fg=DarkGray bg=Reset mod=NONE
@@ -707,8 +736,9 @@ style 11:12-17 fg=DarkGray bg=Reset mod=NONE
 style 11:26-30 fg=DarkGray bg=Reset mod=NONE
 
 === panel: a sending answer 80x24 mono
- ✻ Asked you a question (21:12)
+ ● Ask permission
 
+ ✻ Waiting for your answer (asked 21:12)
 
 
 
@@ -720,28 +750,30 @@ style 11:26-30 fg=DarkGray bg=Reset mod=NONE
 
 ────────────────────────────────────────────────────────────────────────────────
  hello asks                                                      Expires in 23h
-
  Ship the release?
 
  git push --tags
  in ~/code/shop, your checkout, branch main
 
- ❯ Yes  Enter to send   Esc to change
+ ❯ 1. Yes
  Sending Yes to hello…
 ────────────────────────────────────────────────────────────────────────────────
 hello
 
-style 11:0-79 fg=Reset bg=Reset mod=BOLD
-style 12:1-10 fg=Reset bg=Reset mod=BOLD
+style 0:1-1 fg=Reset bg=Reset mod=BOLD
+style 0:3-6 fg=Reset bg=Reset mod=BOLD
+style 2:0-39 fg=Reset bg=Reset mod=BOLD
+style 12:0-79 fg=Reset bg=Reset mod=BOLD
+style 13:1-10 fg=Reset bg=Reset mod=BOLD
 style 14:1-17 fg=Reset bg=Reset mod=BOLD
-style 19:1-20 fg=Reset bg=Reset mod=BOLD
-style 19:21-36 fg=Reset bg=Reset mod=DIM
+style 19:1-8 fg=Reset bg=Reset mod=BOLD
 style 20:1-21 fg=Reset bg=Reset mod=DIM
 style 21:0-79 fg=Reset bg=Reset mod=BOLD
 
 === panel: a sending answer 80x24 ascii
- * Asked you a question (21:12)
+ = Ask permission
 
+ * Waiting for your answer (asked 21:12)
 
 
 
@@ -753,32 +785,33 @@ style 21:0-79 fg=Reset bg=Reset mod=BOLD
 
 --------------------------------------------------------------------------------
  hello asks                                                      Expires in 23h
-
  Ship the release?
 
  git push --tags
  in ~/code/shop, your checkout, branch main
 
- > Yes  Enter to send   Esc to change
+ > 1. Yes
  Sending Yes to hello.
 --------------------------------------------------------------------------------
 hello
 
-style 0:0-30 fg=DarkGray bg=Reset mod=NONE
-style 11:0-79 fg=Blue bg=Reset mod=BOLD
-style 12:1-10 fg=Blue bg=Reset mod=BOLD
-style 12:65-78 fg=DarkGray bg=Reset mod=NONE
+style 0:1-1 fg=Yellow bg=Reset mod=BOLD
+style 0:3-6 fg=Reset bg=Reset mod=BOLD
+style 2:0-39 fg=Yellow bg=Reset mod=BOLD
+style 12:0-79 fg=Blue bg=Reset mod=BOLD
+style 13:1-10 fg=Blue bg=Reset mod=BOLD
+style 13:65-78 fg=DarkGray bg=Reset mod=NONE
 style 14:1-17 fg=Reset bg=Reset mod=BOLD
 style 17:1-42 fg=DarkGray bg=Reset mod=NONE
-style 19:1-20 fg=Reset bg=Reset mod=BOLD
-style 19:21-36 fg=DarkGray bg=Reset mod=DIM
+style 19:1-8 fg=Blue bg=Reset mod=BOLD
 style 20:1-21 fg=DarkGray bg=Reset mod=DIM
 style 21:0-79 fg=Blue bg=Reset mod=BOLD
 style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 
 === panel: a refused answer 80x24 color
- ✻ Asked you a question (21:12)
+ ● Ask permission
 
+ ✻ Waiting for your answer (asked 21:12)
 
 
 
@@ -788,7 +821,6 @@ style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 
 ────────────────────────────────────────────────────────────────────────────────
  hello asks                                                      Expires in 23h
-
  Ship the release?
 
  git push --tags
@@ -801,10 +833,12 @@ style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 ────────────────────────────────────────────────────────────────────────────────
 hello
 
-style 0:0-30 fg=DarkGray bg=Reset mod=NONE
-style 9:0-79 fg=Blue bg=Reset mod=BOLD
-style 10:1-10 fg=Blue bg=Reset mod=BOLD
-style 10:65-78 fg=DarkGray bg=Reset mod=NONE
+style 0:1-1 fg=Yellow bg=Reset mod=BOLD
+style 0:3-6 fg=Reset bg=Reset mod=BOLD
+style 2:0-39 fg=Yellow bg=Reset mod=BOLD
+style 10:0-79 fg=Blue bg=Reset mod=BOLD
+style 11:1-10 fg=Blue bg=Reset mod=BOLD
+style 11:65-78 fg=DarkGray bg=Reset mod=NONE
 style 12:1-17 fg=Reset bg=Reset mod=BOLD
 style 15:1-42 fg=DarkGray bg=Reset mod=NONE
 style 17:1-8 fg=DarkGray bg=Reset mod=NONE
@@ -816,8 +850,9 @@ style 21:0-79 fg=Blue bg=Reset mod=BOLD
 style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 
 === panel: a refused answer 120x40 color
- ✻ Asked you a question (21:12)
+ ● Ask permission
 
+ ✻ Waiting for your answer (asked 21:12)
 
 
 
@@ -842,7 +877,6 @@ style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  hello asks                                                                                              Expires in 23h
-
  Ship the release?
 
  git push --tags
@@ -856,10 +890,12 @@ style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 
 hello
 
-style 0:0-30 fg=DarkGray bg=Reset mod=NONE
-style 24:0-119 fg=Blue bg=Reset mod=BOLD
-style 25:1-10 fg=Blue bg=Reset mod=BOLD
-style 25:105-118 fg=DarkGray bg=Reset mod=NONE
+style 0:1-1 fg=Yellow bg=Reset mod=BOLD
+style 0:3-6 fg=Reset bg=Reset mod=BOLD
+style 2:0-39 fg=Yellow bg=Reset mod=BOLD
+style 25:0-119 fg=Blue bg=Reset mod=BOLD
+style 26:1-10 fg=Blue bg=Reset mod=BOLD
+style 26:105-118 fg=DarkGray bg=Reset mod=NONE
 style 27:1-17 fg=Reset bg=Reset mod=BOLD
 style 30:1-42 fg=DarkGray bg=Reset mod=NONE
 style 32:1-8 fg=DarkGray bg=Reset mod=NONE
@@ -926,8 +962,9 @@ style 11:12-17 fg=DarkGray bg=Reset mod=NONE
 style 11:26-30 fg=DarkGray bg=Reset mod=NONE
 
 === panel: a refused answer 80x24 mono
- ✻ Asked you a question (21:12)
+ ● Ask permission
 
+ ✻ Waiting for your answer (asked 21:12)
 
 
 
@@ -937,7 +974,6 @@ style 11:26-30 fg=DarkGray bg=Reset mod=NONE
 
 ────────────────────────────────────────────────────────────────────────────────
  hello asks                                                      Expires in 23h
-
  Ship the release?
 
  git push --tags
@@ -950,15 +986,19 @@ style 11:26-30 fg=DarkGray bg=Reset mod=NONE
 ────────────────────────────────────────────────────────────────────────────────
 hello
 
-style 9:0-79 fg=Reset bg=Reset mod=BOLD
-style 10:1-10 fg=Reset bg=Reset mod=BOLD
+style 0:1-1 fg=Reset bg=Reset mod=BOLD
+style 0:3-6 fg=Reset bg=Reset mod=BOLD
+style 2:0-39 fg=Reset bg=Reset mod=BOLD
+style 10:0-79 fg=Reset bg=Reset mod=BOLD
+style 11:1-10 fg=Reset bg=Reset mod=BOLD
 style 12:1-17 fg=Reset bg=Reset mod=BOLD
 style 20:10-42 fg=Reset bg=Reset mod=DIM
 style 21:0-79 fg=Reset bg=Reset mod=BOLD
 
 === panel: a refused answer 80x24 ascii
- * Asked you a question (21:12)
+ = Ask permission
 
+ * Waiting for your answer (asked 21:12)
 
 
 
@@ -968,7 +1008,6 @@ style 21:0-79 fg=Reset bg=Reset mod=BOLD
 
 --------------------------------------------------------------------------------
  hello asks                                                      Expires in 23h
-
  Ship the release?
 
  git push --tags
@@ -981,10 +1020,12 @@ style 21:0-79 fg=Reset bg=Reset mod=BOLD
 --------------------------------------------------------------------------------
 hello
 
-style 0:0-30 fg=DarkGray bg=Reset mod=NONE
-style 9:0-79 fg=Blue bg=Reset mod=BOLD
-style 10:1-10 fg=Blue bg=Reset mod=BOLD
-style 10:65-78 fg=DarkGray bg=Reset mod=NONE
+style 0:1-1 fg=Yellow bg=Reset mod=BOLD
+style 0:3-6 fg=Reset bg=Reset mod=BOLD
+style 2:0-39 fg=Yellow bg=Reset mod=BOLD
+style 10:0-79 fg=Blue bg=Reset mod=BOLD
+style 11:1-10 fg=Blue bg=Reset mod=BOLD
+style 11:65-78 fg=DarkGray bg=Reset mod=NONE
 style 12:1-17 fg=Reset bg=Reset mod=BOLD
 style 15:1-42 fg=DarkGray bg=Reset mod=NONE
 style 17:1-8 fg=DarkGray bg=Reset mod=NONE
@@ -1049,7 +1090,8 @@ style 11:12-17 fg=DarkGray bg=Reset mod=NONE
 style 11:26-30 fg=DarkGray bg=Reset mod=NONE
 
 === panel: a gone answer 80x24 color
- ✻ Asked you a question (21:12)
+ ● Ask permission
+
 
 
 
@@ -1063,7 +1105,6 @@ style 11:26-30 fg=DarkGray bg=Reset mod=NONE
 
 ────────────────────────────────────────────────────────────────────────────────
  hello asks                                                             EXPIRED
-
  Ship the release?
 
  git push --tags
@@ -1073,10 +1114,10 @@ style 11:26-30 fg=DarkGray bg=Reset mod=NONE
 ────────────────────────────────────────────────────────────────────────────────
 hello
 
-style 0:0-30 fg=DarkGray bg=Reset mod=NONE
-style 12:0-79 fg=Blue bg=Reset mod=BOLD
-style 13:1-10 fg=Blue bg=Reset mod=BOLD
-style 13:72-78 fg=Yellow bg=Reset mod=NONE
+style 0:3-6 fg=Reset bg=Reset mod=BOLD
+style 13:0-79 fg=Blue bg=Reset mod=BOLD
+style 14:1-10 fg=Blue bg=Reset mod=BOLD
+style 14:72-78 fg=Yellow bg=Reset mod=NONE
 style 15:1-17 fg=Reset bg=Reset mod=BOLD
 style 18:1-42 fg=DarkGray bg=Reset mod=NONE
 style 20:1-49 fg=DarkGray bg=Reset mod=DIM
@@ -1084,7 +1125,8 @@ style 21:0-79 fg=Blue bg=Reset mod=BOLD
 style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 
 === panel: a gone answer 120x40 color
- ✻ Asked you a question (21:12)
+ ● Ask permission
+
 
 
 
@@ -1113,7 +1155,6 @@ style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  hello asks                                                                                                     EXPIRED
-
  Ship the release?
 
  git push --tags
@@ -1124,10 +1165,10 @@ style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 
 hello
 
-style 0:0-30 fg=DarkGray bg=Reset mod=NONE
-style 27:0-119 fg=Blue bg=Reset mod=BOLD
-style 28:1-10 fg=Blue bg=Reset mod=BOLD
-style 28:112-118 fg=Yellow bg=Reset mod=NONE
+style 0:3-6 fg=Reset bg=Reset mod=BOLD
+style 28:0-119 fg=Blue bg=Reset mod=BOLD
+style 29:1-10 fg=Blue bg=Reset mod=BOLD
+style 29:112-118 fg=Yellow bg=Reset mod=NONE
 style 30:1-17 fg=Reset bg=Reset mod=BOLD
 style 33:1-42 fg=DarkGray bg=Reset mod=NONE
 style 35:1-49 fg=DarkGray bg=Reset mod=DIM
@@ -1161,7 +1202,8 @@ style 11:14-19 fg=DarkGray bg=Reset mod=NONE
 style 11:30-34 fg=DarkGray bg=Reset mod=NONE
 
 === panel: a gone answer 80x24 mono
- ✻ Asked you a question (21:12)
+ ● Ask permission
+
 
 
 
@@ -1175,7 +1217,6 @@ style 11:30-34 fg=DarkGray bg=Reset mod=NONE
 
 ────────────────────────────────────────────────────────────────────────────────
  hello asks                                                             EXPIRED
-
  Ship the release?
 
  git push --tags
@@ -1185,14 +1226,16 @@ style 11:30-34 fg=DarkGray bg=Reset mod=NONE
 ────────────────────────────────────────────────────────────────────────────────
 hello
 
-style 12:0-79 fg=Reset bg=Reset mod=BOLD
-style 13:1-10 fg=Reset bg=Reset mod=BOLD
+style 0:3-6 fg=Reset bg=Reset mod=BOLD
+style 13:0-79 fg=Reset bg=Reset mod=BOLD
+style 14:1-10 fg=Reset bg=Reset mod=BOLD
 style 15:1-17 fg=Reset bg=Reset mod=BOLD
 style 20:1-49 fg=Reset bg=Reset mod=DIM
 style 21:0-79 fg=Reset bg=Reset mod=BOLD
 
 === panel: a gone answer 80x24 ascii
- * Asked you a question (21:12)
+ = Ask permission
+
 
 
 
@@ -1206,7 +1249,6 @@ style 21:0-79 fg=Reset bg=Reset mod=BOLD
 
 --------------------------------------------------------------------------------
  hello asks                                                             EXPIRED
-
  Ship the release?
 
  git push --tags
@@ -1216,10 +1258,10 @@ style 21:0-79 fg=Reset bg=Reset mod=BOLD
 --------------------------------------------------------------------------------
 hello
 
-style 0:0-30 fg=DarkGray bg=Reset mod=NONE
-style 12:0-79 fg=Blue bg=Reset mod=BOLD
-style 13:1-10 fg=Blue bg=Reset mod=BOLD
-style 13:72-78 fg=Yellow bg=Reset mod=NONE
+style 0:3-6 fg=Reset bg=Reset mod=BOLD
+style 13:0-79 fg=Blue bg=Reset mod=BOLD
+style 14:1-10 fg=Blue bg=Reset mod=BOLD
+style 14:72-78 fg=Yellow bg=Reset mod=NONE
 style 15:1-17 fg=Reset bg=Reset mod=BOLD
 style 18:1-42 fg=DarkGray bg=Reset mod=NONE
 style 20:1-49 fg=DarkGray bg=Reset mod=DIM
@@ -1227,8 +1269,9 @@ style 21:0-79 fg=Blue bg=Reset mod=BOLD
 style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 
 === phone: the decision prompt 46x24 color
- ✻ Asked you a question (21:12)
+ ● Ask permission
 
+ ✻ Waiting for your answer (asked 21:12)
 
 
 
@@ -1239,7 +1282,6 @@ style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 
 ──────────────────────────────────────────────
  hello asks                    Expires in 23h
-
  Ship the release?
 
  git push --tags
@@ -1251,10 +1293,12 @@ style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 ──────────────────────────────────────────────
 hello
 
-style 0:0-30 fg=DarkGray bg=Reset mod=NONE
-style 10:0-45 fg=Blue bg=Reset mod=BOLD
-style 11:1-10 fg=Blue bg=Reset mod=BOLD
-style 11:31-44 fg=DarkGray bg=Reset mod=NONE
+style 0:1-1 fg=Yellow bg=Reset mod=BOLD
+style 0:3-6 fg=Reset bg=Reset mod=BOLD
+style 2:0-39 fg=Yellow bg=Reset mod=BOLD
+style 11:0-45 fg=Blue bg=Reset mod=BOLD
+style 12:1-10 fg=Blue bg=Reset mod=BOLD
+style 12:31-44 fg=DarkGray bg=Reset mod=NONE
 style 13:1-17 fg=Reset bg=Reset mod=BOLD
 style 16:1-42 fg=DarkGray bg=Reset mod=NONE
 style 19:1-20 fg=DarkGray bg=Reset mod=NONE
@@ -1262,7 +1306,9 @@ style 21:0-45 fg=Blue bg=Reset mod=BOLD
 style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 
 === phone: the choice prompt 46x24 color
- ✻ Asked you a question (21:05)
+ ● Ask 1 question
+
+ ✻ Waiting for your answer (asked 21:05)
 
 
 
@@ -1277,20 +1323,20 @@ style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 
 ──────────────────────────────────────────────
  digest asks                   Expires in 23h
-
  Which channel?
-
    1. email
    2. chat
    3. Something else
 ──────────────────────────────────────────────
 digest
 
-style 0:0-30 fg=DarkGray bg=Reset mod=NONE
-style 13:0-45 fg=Blue bg=Reset mod=BOLD
-style 14:1-11 fg=Blue bg=Reset mod=BOLD
-style 14:31-44 fg=DarkGray bg=Reset mod=NONE
-style 16:1-14 fg=Reset bg=Reset mod=BOLD
+style 0:1-1 fg=Yellow bg=Reset mod=BOLD
+style 0:3-6 fg=Reset bg=Reset mod=BOLD
+style 2:0-39 fg=Yellow bg=Reset mod=BOLD
+style 15:0-45 fg=Blue bg=Reset mod=BOLD
+style 16:1-11 fg=Blue bg=Reset mod=BOLD
+style 16:31-44 fg=DarkGray bg=Reset mod=NONE
+style 17:1-14 fg=Reset bg=Reset mod=BOLD
 style 21:0-45 fg=Blue bg=Reset mod=BOLD
 style 22:0-5 fg=DarkGray bg=Reset mod=NONE
 
@@ -1354,9 +1400,9 @@ style 23:15-19 fg=DarkGray bg=Reset mod=NONE
 style 23:37-41 fg=DarkGray bg=Reset mod=NONE
 
 === panel: a permission on offer 80x24 color
- ✻ Asked you a question (21:12)
+ ● Ask permission
 
-
+ ✻ Waiting for your answer (asked 21:12)
 
 
 
@@ -1365,7 +1411,6 @@ style 23:37-41 fg=DarkGray bg=Reset mod=NONE
 
 ────────────────────────────────────────────────────────────────────────────────
  hello asks                                                      Expires in 23h
-
  Ship the release?
 
  git push --tags
@@ -1376,21 +1421,25 @@ style 23:37-41 fg=DarkGray bg=Reset mod=NONE
    3. No, and tell hello what to do instead
 ────────────────────────────────────────────────────────────────────────────────
  Nothing is chosen yet · 1-3 or ↑/↓ to choose · Esc for later
+
 hello
 
-style 0:0-30 fg=DarkGray bg=Reset mod=NONE
+style 0:1-1 fg=Yellow bg=Reset mod=BOLD
+style 0:3-6 fg=Reset bg=Reset mod=BOLD
+style 2:0-39 fg=Yellow bg=Reset mod=BOLD
 style 9:0-79 fg=Blue bg=Reset mod=BOLD
 style 10:1-10 fg=Blue bg=Reset mod=BOLD
 style 10:65-78 fg=DarkGray bg=Reset mod=NONE
-style 12:1-17 fg=Reset bg=Reset mod=BOLD
-style 15:1-42 fg=DarkGray bg=Reset mod=NONE
-style 20:0-79 fg=Blue bg=Reset mod=BOLD
-style 21:1-60 fg=DarkGray bg=Reset mod=DIM
+style 11:1-17 fg=Reset bg=Reset mod=BOLD
+style 14:1-42 fg=DarkGray bg=Reset mod=NONE
+style 19:0-79 fg=Blue bg=Reset mod=BOLD
+style 20:1-60 fg=DarkGray bg=Reset mod=DIM
 style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 
 === panel: a permission on offer 120x40 color
- ✻ Asked you a question (21:12)
+ ● Ask permission
 
+ ✻ Waiting for your answer (asked 21:12)
 
 
 
@@ -1415,7 +1464,6 @@ style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  hello asks                                                                                              Expires in 23h
-
  Ship the release?
 
  git push --tags
@@ -1429,10 +1477,12 @@ style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 
 hello
 
-style 0:0-30 fg=DarkGray bg=Reset mod=NONE
-style 24:0-119 fg=Blue bg=Reset mod=BOLD
-style 25:1-10 fg=Blue bg=Reset mod=BOLD
-style 25:105-118 fg=DarkGray bg=Reset mod=NONE
+style 0:1-1 fg=Yellow bg=Reset mod=BOLD
+style 0:3-6 fg=Reset bg=Reset mod=BOLD
+style 2:0-39 fg=Yellow bg=Reset mod=BOLD
+style 25:0-119 fg=Blue bg=Reset mod=BOLD
+style 26:1-10 fg=Blue bg=Reset mod=BOLD
+style 26:105-118 fg=DarkGray bg=Reset mod=NONE
 style 27:1-17 fg=Reset bg=Reset mod=BOLD
 style 30:1-42 fg=DarkGray bg=Reset mod=NONE
 style 35:0-119 fg=Blue bg=Reset mod=BOLD
@@ -1470,9 +1520,9 @@ style 11:55-60 fg=DarkGray bg=Reset mod=NONE
 style 11:71-75 fg=DarkGray bg=Reset mod=NONE
 
 === panel: a permission on offer 80x24 mono
- ✻ Asked you a question (21:12)
+ ● Ask permission
 
-
+ ✻ Waiting for your answer (asked 21:12)
 
 
 
@@ -1481,7 +1531,6 @@ style 11:71-75 fg=DarkGray bg=Reset mod=NONE
 
 ────────────────────────────────────────────────────────────────────────────────
  hello asks                                                      Expires in 23h
-
  Ship the release?
 
  git push --tags
@@ -1492,18 +1541,22 @@ style 11:71-75 fg=DarkGray bg=Reset mod=NONE
    3. No, and tell hello what to do instead
 ────────────────────────────────────────────────────────────────────────────────
  Nothing is chosen yet · 1-3 or ↑/↓ to choose · Esc for later
+
 hello
 
+style 0:1-1 fg=Reset bg=Reset mod=BOLD
+style 0:3-6 fg=Reset bg=Reset mod=BOLD
+style 2:0-39 fg=Reset bg=Reset mod=BOLD
 style 9:0-79 fg=Reset bg=Reset mod=BOLD
 style 10:1-10 fg=Reset bg=Reset mod=BOLD
-style 12:1-17 fg=Reset bg=Reset mod=BOLD
-style 20:0-79 fg=Reset bg=Reset mod=BOLD
-style 21:1-60 fg=Reset bg=Reset mod=DIM
+style 11:1-17 fg=Reset bg=Reset mod=BOLD
+style 19:0-79 fg=Reset bg=Reset mod=BOLD
+style 20:1-60 fg=Reset bg=Reset mod=DIM
 
 === panel: a permission on offer 80x24 ascii
- * Asked you a question (21:12)
+ = Ask permission
 
-
+ * Waiting for your answer (asked 21:12)
 
 
 
@@ -1512,7 +1565,6 @@ style 21:1-60 fg=Reset bg=Reset mod=DIM
 
 --------------------------------------------------------------------------------
  hello asks                                                      Expires in 23h
-
  Ship the release?
 
  git push --tags
@@ -1523,21 +1575,25 @@ style 21:1-60 fg=Reset bg=Reset mod=DIM
    3. No, and tell hello what to do instead
 --------------------------------------------------------------------------------
  Nothing is chosen yet - 1-3 or ^/v to choose - Esc for later
+
 hello
 
-style 0:0-30 fg=DarkGray bg=Reset mod=NONE
+style 0:1-1 fg=Yellow bg=Reset mod=BOLD
+style 0:3-6 fg=Reset bg=Reset mod=BOLD
+style 2:0-39 fg=Yellow bg=Reset mod=BOLD
 style 9:0-79 fg=Blue bg=Reset mod=BOLD
 style 10:1-10 fg=Blue bg=Reset mod=BOLD
 style 10:65-78 fg=DarkGray bg=Reset mod=NONE
-style 12:1-17 fg=Reset bg=Reset mod=BOLD
-style 15:1-42 fg=DarkGray bg=Reset mod=NONE
-style 20:0-79 fg=Blue bg=Reset mod=BOLD
-style 21:1-60 fg=DarkGray bg=Reset mod=DIM
+style 11:1-17 fg=Reset bg=Reset mod=BOLD
+style 14:1-42 fg=DarkGray bg=Reset mod=NONE
+style 19:0-79 fg=Blue bg=Reset mod=BOLD
+style 20:1-60 fg=DarkGray bg=Reset mod=DIM
 style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 
 === panel: the permission chosen 80x24 color
- ✻ Asked you a question (21:12)
+ ● Ask permission
 
+ ✻ Waiting for your answer (asked 21:12)
 
 
 
@@ -1549,35 +1605,35 @@ style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 
 ────────────────────────────────────────────────────────────────────────────────
  hello asks                                                      Expires in 23h
-
  Ship the release?
 
  git push --tags
  in ~/code/shop, your checkout, branch main
 
- ❯ Yes, and don't ask again for this exact command until ‹ tomorrow 21:14 ›
-   Enter to send   ←/→ to change the end   Esc to change
+ ❯ 2. Yes, and don't ask again for this exact command until ‹ tomorrow 21:14 ›
+      Enter to send   ←/→ to change the end   Esc to change
 ────────────────────────────────────────────────────────────────────────────────
 hello
 
-style 0:0-30 fg=DarkGray bg=Reset mod=NONE
-style 11:0-79 fg=Blue bg=Reset mod=BOLD
-style 12:1-10 fg=Blue bg=Reset mod=BOLD
-style 12:65-78 fg=DarkGray bg=Reset mod=NONE
+style 0:1-1 fg=Yellow bg=Reset mod=BOLD
+style 0:3-6 fg=Reset bg=Reset mod=BOLD
+style 2:0-39 fg=Yellow bg=Reset mod=BOLD
+style 12:0-79 fg=Blue bg=Reset mod=BOLD
+style 13:1-10 fg=Blue bg=Reset mod=BOLD
+style 13:65-78 fg=DarkGray bg=Reset mod=NONE
 style 14:1-17 fg=Reset bg=Reset mod=BOLD
 style 17:1-42 fg=DarkGray bg=Reset mod=NONE
-style 19:1-56 fg=Reset bg=Reset mod=BOLD
-style 19:57-57 fg=DarkGray bg=Reset mod=DIM
-style 19:58-73 fg=Reset bg=Reset mod=BOLD
-style 19:74-74 fg=DarkGray bg=Reset mod=DIM
-style 20:1-2 fg=Reset bg=Reset mod=BOLD
-style 20:3-55 fg=DarkGray bg=Reset mod=DIM
+style 19:1-77 fg=Blue bg=Reset mod=BOLD
+style 20:1-5 fg=DarkGray bg=Reset mod=DIM
+style 20:6-18 fg=Reset bg=Reset mod=BOLD
+style 20:19-58 fg=DarkGray bg=Reset mod=DIM
 style 21:0-79 fg=Blue bg=Reset mod=BOLD
 style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 
 === panel: the permission chosen 120x40 color
- ✻ Asked you a question (21:12)
+ ● Ask permission
 
+ ✻ Waiting for your answer (asked 21:12)
 
 
 
@@ -1604,30 +1660,29 @@ style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  hello asks                                                                                              Expires in 23h
-
  Ship the release?
 
  git push --tags
  in ~/code/shop, your checkout, branch main
 
- ❯ Yes, and don't ask again for this exact command until ‹ tomorrow 21:14 ›
-   Enter to send   ←/→ to change the end   Esc to change
+ ❯ 2. Yes, and don't ask again for this exact command until ‹ tomorrow 21:14 ›
+      Enter to send   ←/→ to change the end   Esc to change
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 hello
 
-style 0:0-30 fg=DarkGray bg=Reset mod=NONE
-style 26:0-119 fg=Blue bg=Reset mod=BOLD
-style 27:1-10 fg=Blue bg=Reset mod=BOLD
-style 27:105-118 fg=DarkGray bg=Reset mod=NONE
+style 0:1-1 fg=Yellow bg=Reset mod=BOLD
+style 0:3-6 fg=Reset bg=Reset mod=BOLD
+style 2:0-39 fg=Yellow bg=Reset mod=BOLD
+style 27:0-119 fg=Blue bg=Reset mod=BOLD
+style 28:1-10 fg=Blue bg=Reset mod=BOLD
+style 28:105-118 fg=DarkGray bg=Reset mod=NONE
 style 29:1-17 fg=Reset bg=Reset mod=BOLD
 style 32:1-42 fg=DarkGray bg=Reset mod=NONE
-style 34:1-56 fg=Reset bg=Reset mod=BOLD
-style 34:57-57 fg=DarkGray bg=Reset mod=DIM
-style 34:58-73 fg=Reset bg=Reset mod=BOLD
-style 34:74-74 fg=DarkGray bg=Reset mod=DIM
-style 35:1-2 fg=Reset bg=Reset mod=BOLD
-style 35:3-55 fg=DarkGray bg=Reset mod=DIM
+style 34:1-77 fg=Blue bg=Reset mod=BOLD
+style 35:1-5 fg=DarkGray bg=Reset mod=DIM
+style 35:6-18 fg=Reset bg=Reset mod=BOLD
+style 35:19-58 fg=DarkGray bg=Reset mod=DIM
 style 36:0-119 fg=Blue bg=Reset mod=BOLD
 style 38:0-4 fg=DarkGray bg=Reset mod=NONE
 
@@ -1664,8 +1719,9 @@ style 11:53-59 fg=DarkGray bg=Reset mod=NONE
 style 11:70-74 fg=DarkGray bg=Reset mod=NONE
 
 === panel: the permission chosen 80x24 mono
- ✻ Asked you a question (21:12)
+ ● Ask permission
 
+ ✻ Waiting for your answer (asked 21:12)
 
 
 
@@ -1677,31 +1733,32 @@ style 11:70-74 fg=DarkGray bg=Reset mod=NONE
 
 ────────────────────────────────────────────────────────────────────────────────
  hello asks                                                      Expires in 23h
-
  Ship the release?
 
  git push --tags
  in ~/code/shop, your checkout, branch main
 
- ❯ Yes, and don't ask again for this exact command until ‹ tomorrow 21:14 ›
-   Enter to send   ←/→ to change the end   Esc to change
+ ❯ 2. Yes, and don't ask again for this exact command until ‹ tomorrow 21:14 ›
+      Enter to send   ←/→ to change the end   Esc to change
 ────────────────────────────────────────────────────────────────────────────────
 hello
 
-style 11:0-79 fg=Reset bg=Reset mod=BOLD
-style 12:1-10 fg=Reset bg=Reset mod=BOLD
+style 0:1-1 fg=Reset bg=Reset mod=BOLD
+style 0:3-6 fg=Reset bg=Reset mod=BOLD
+style 2:0-39 fg=Reset bg=Reset mod=BOLD
+style 12:0-79 fg=Reset bg=Reset mod=BOLD
+style 13:1-10 fg=Reset bg=Reset mod=BOLD
 style 14:1-17 fg=Reset bg=Reset mod=BOLD
-style 19:1-56 fg=Reset bg=Reset mod=BOLD
-style 19:57-57 fg=Reset bg=Reset mod=DIM
-style 19:58-73 fg=Reset bg=Reset mod=BOLD
-style 19:74-74 fg=Reset bg=Reset mod=DIM
-style 20:1-2 fg=Reset bg=Reset mod=BOLD
-style 20:3-55 fg=Reset bg=Reset mod=DIM
+style 19:1-77 fg=Reset bg=Reset mod=BOLD
+style 20:1-5 fg=Reset bg=Reset mod=DIM
+style 20:6-18 fg=Reset bg=Reset mod=BOLD
+style 20:19-58 fg=Reset bg=Reset mod=DIM
 style 21:0-79 fg=Reset bg=Reset mod=BOLD
 
 === panel: the permission chosen 80x24 ascii
- * Asked you a question (21:12)
+ = Ask permission
 
+ * Waiting for your answer (asked 21:12)
 
 
 
@@ -1713,36 +1770,35 @@ style 21:0-79 fg=Reset bg=Reset mod=BOLD
 
 --------------------------------------------------------------------------------
  hello asks                                                      Expires in 23h
-
  Ship the release?
 
  git push --tags
  in ~/code/shop, your checkout, branch main
 
- > Yes, and don't ask again for this exact command until < tomorrow 21:14 >
-   Enter to send   </> to change the end   Esc to change
+ > 2. Yes, and don't ask again for this exact command until < tomorrow 21:14 >
+      Enter to send   </> to change the end   Esc to change
 --------------------------------------------------------------------------------
 hello
 
-style 0:0-30 fg=DarkGray bg=Reset mod=NONE
-style 11:0-79 fg=Blue bg=Reset mod=BOLD
-style 12:1-10 fg=Blue bg=Reset mod=BOLD
-style 12:65-78 fg=DarkGray bg=Reset mod=NONE
+style 0:1-1 fg=Yellow bg=Reset mod=BOLD
+style 0:3-6 fg=Reset bg=Reset mod=BOLD
+style 2:0-39 fg=Yellow bg=Reset mod=BOLD
+style 12:0-79 fg=Blue bg=Reset mod=BOLD
+style 13:1-10 fg=Blue bg=Reset mod=BOLD
+style 13:65-78 fg=DarkGray bg=Reset mod=NONE
 style 14:1-17 fg=Reset bg=Reset mod=BOLD
 style 17:1-42 fg=DarkGray bg=Reset mod=NONE
-style 19:1-56 fg=Reset bg=Reset mod=BOLD
-style 19:57-57 fg=DarkGray bg=Reset mod=DIM
-style 19:58-73 fg=Reset bg=Reset mod=BOLD
-style 19:74-74 fg=DarkGray bg=Reset mod=DIM
-style 20:1-2 fg=Reset bg=Reset mod=BOLD
-style 20:3-55 fg=DarkGray bg=Reset mod=DIM
+style 19:1-77 fg=Blue bg=Reset mod=BOLD
+style 20:1-5 fg=DarkGray bg=Reset mod=DIM
+style 20:6-18 fg=Reset bg=Reset mod=BOLD
+style 20:19-58 fg=DarkGray bg=Reset mod=DIM
 style 21:0-79 fg=Blue bg=Reset mod=BOLD
 style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 
 === panel: a long question scrolled 80x24 color
- ✻ Asked you a question (21:12)
+ ● Ask permission
 
-
+ ✻ Waiting for your answer (asked 21:12)
 
 
 
@@ -1751,7 +1807,6 @@ style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 
 ────────────────────────────────────────────────────────────────────────────────
  hello asks                                                      Expires in 23h
-
  Ship the release?
 
  git push --tags
@@ -1762,22 +1817,26 @@ style 22:0-4 fg=DarkGray bg=Reset mod=NONE
    3. No, and tell hello what to do instead
 ────────────────────────────────────────────────────────────────────────────────
  Nothing is chosen yet · 1, 3 or ↑/↓ to choose · Esc for later
+
 hello
 
-style 0:0-30 fg=DarkGray bg=Reset mod=NONE
+style 0:1-1 fg=Yellow bg=Reset mod=BOLD
+style 0:3-6 fg=Reset bg=Reset mod=BOLD
+style 2:0-39 fg=Yellow bg=Reset mod=BOLD
 style 9:0-79 fg=Blue bg=Reset mod=BOLD
 style 10:1-10 fg=Blue bg=Reset mod=BOLD
 style 10:65-78 fg=DarkGray bg=Reset mod=NONE
-style 12:1-17 fg=Reset bg=Reset mod=BOLD
-style 15:1-42 fg=DarkGray bg=Reset mod=NONE
-style 18:1-20 fg=DarkGray bg=Reset mod=NONE
-style 20:0-79 fg=Blue bg=Reset mod=BOLD
-style 21:1-61 fg=DarkGray bg=Reset mod=DIM
+style 11:1-17 fg=Reset bg=Reset mod=BOLD
+style 14:1-42 fg=DarkGray bg=Reset mod=NONE
+style 17:1-20 fg=DarkGray bg=Reset mod=NONE
+style 19:0-79 fg=Blue bg=Reset mod=BOLD
+style 20:1-61 fg=DarkGray bg=Reset mod=DIM
 style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 
 === panel: a long question scrolled 120x40 color
- ✻ Asked you a question (21:12)
+ ● Ask permission
 
+ ✻ Waiting for your answer (asked 21:12)
 
 
 
@@ -1802,7 +1861,6 @@ style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  hello asks                                                                                              Expires in 23h
-
  Ship the release?
 
  git push --tags
@@ -1816,10 +1874,12 @@ style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 
 hello
 
-style 0:0-30 fg=DarkGray bg=Reset mod=NONE
-style 24:0-119 fg=Blue bg=Reset mod=BOLD
-style 25:1-10 fg=Blue bg=Reset mod=BOLD
-style 25:105-118 fg=DarkGray bg=Reset mod=NONE
+style 0:1-1 fg=Yellow bg=Reset mod=BOLD
+style 0:3-6 fg=Reset bg=Reset mod=BOLD
+style 2:0-39 fg=Yellow bg=Reset mod=BOLD
+style 25:0-119 fg=Blue bg=Reset mod=BOLD
+style 26:1-10 fg=Blue bg=Reset mod=BOLD
+style 26:105-118 fg=DarkGray bg=Reset mod=NONE
 style 27:1-17 fg=Reset bg=Reset mod=BOLD
 style 30:1-42 fg=DarkGray bg=Reset mod=NONE
 style 33:1-20 fg=DarkGray bg=Reset mod=NONE
@@ -1859,9 +1919,9 @@ style 11:58-63 fg=DarkGray bg=Reset mod=NONE
 style 11:74-78 fg=DarkGray bg=Reset mod=NONE
 
 === panel: a long question scrolled 80x24 mono
- ✻ Asked you a question (21:12)
+ ● Ask permission
 
-
+ ✻ Waiting for your answer (asked 21:12)
 
 
 
@@ -1870,7 +1930,6 @@ style 11:74-78 fg=DarkGray bg=Reset mod=NONE
 
 ────────────────────────────────────────────────────────────────────────────────
  hello asks                                                      Expires in 23h
-
  Ship the release?
 
  git push --tags
@@ -1881,18 +1940,22 @@ style 11:74-78 fg=DarkGray bg=Reset mod=NONE
    3. No, and tell hello what to do instead
 ────────────────────────────────────────────────────────────────────────────────
  Nothing is chosen yet · 1, 3 or ↑/↓ to choose · Esc for later
+
 hello
 
+style 0:1-1 fg=Reset bg=Reset mod=BOLD
+style 0:3-6 fg=Reset bg=Reset mod=BOLD
+style 2:0-39 fg=Reset bg=Reset mod=BOLD
 style 9:0-79 fg=Reset bg=Reset mod=BOLD
 style 10:1-10 fg=Reset bg=Reset mod=BOLD
-style 12:1-17 fg=Reset bg=Reset mod=BOLD
-style 20:0-79 fg=Reset bg=Reset mod=BOLD
-style 21:1-61 fg=Reset bg=Reset mod=DIM
+style 11:1-17 fg=Reset bg=Reset mod=BOLD
+style 19:0-79 fg=Reset bg=Reset mod=BOLD
+style 20:1-61 fg=Reset bg=Reset mod=DIM
 
 === panel: a long question scrolled 80x24 ascii
- * Asked you a question (21:12)
+ = Ask permission
 
-
+ * Waiting for your answer (asked 21:12)
 
 
 
@@ -1901,7 +1964,6 @@ style 21:1-61 fg=Reset bg=Reset mod=DIM
 
 --------------------------------------------------------------------------------
  hello asks                                                      Expires in 23h
-
  Ship the release?
 
  git push --tags
@@ -1912,17 +1974,20 @@ style 21:1-61 fg=Reset bg=Reset mod=DIM
    3. No, and tell hello what to do instead
 --------------------------------------------------------------------------------
  Nothing is chosen yet - 1, 3 or ^/v to choose - Esc for later
+
 hello
 
-style 0:0-30 fg=DarkGray bg=Reset mod=NONE
+style 0:1-1 fg=Yellow bg=Reset mod=BOLD
+style 0:3-6 fg=Reset bg=Reset mod=BOLD
+style 2:0-39 fg=Yellow bg=Reset mod=BOLD
 style 9:0-79 fg=Blue bg=Reset mod=BOLD
 style 10:1-10 fg=Blue bg=Reset mod=BOLD
 style 10:65-78 fg=DarkGray bg=Reset mod=NONE
-style 12:1-17 fg=Reset bg=Reset mod=BOLD
-style 15:1-42 fg=DarkGray bg=Reset mod=NONE
-style 18:1-20 fg=DarkGray bg=Reset mod=NONE
-style 20:0-79 fg=Blue bg=Reset mod=BOLD
-style 21:1-61 fg=DarkGray bg=Reset mod=DIM
+style 11:1-17 fg=Reset bg=Reset mod=BOLD
+style 14:1-42 fg=DarkGray bg=Reset mod=NONE
+style 17:1-20 fg=DarkGray bg=Reset mod=NONE
+style 19:0-79 fg=Blue bg=Reset mod=BOLD
+style 20:1-61 fg=DarkGray bg=Reset mod=DIM
 style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 
 === live: working 24x24 color
@@ -3394,10 +3459,7 @@ style 21:0-31 fg=Blue bg=Reset mod=NONE
 style 22:0-15 fg=DarkGray bg=Reset mod=NONE
 
 === bot page: the card in a small window 46x24 color
- ↑ 4 lines above · PgUp
-
-Today
-
+ ↑ 7 lines above · PgUp
  ❯ what changed on main since yesterday?
 
  ● Three merges: the lint fix, the changelog
@@ -3405,74 +3467,82 @@ Today
 
  ✻ Turn ended (21:02)
 
- ✻ Asked for a permission (21:12)
+ ● Ask 1 question
+
+ ✻ Waiting for your answer (asked 21:12)
+
 ──────────────────────────────────────────────
  hello asks                    Expires in 23h
-
  Ship the release?
 
  git push --tags
  in ~/code/shop, your checkout, branch main
 
- ❯ Yes  Enter to send   Esc to change
+ ❯ 1. Yes
+      Enter to send   Esc to change
 ──────────────────────────────────────────────
 hello   ? digest needs you · /bots or Option+N
 
 style 0:0-22 fg=DarkGray bg=Reset mod=NONE
-style 2:0-4 fg=DarkGray bg=Reset mod=BOLD
-style 4:0-2 fg=DarkGray bg=Reset mod=DIM
-style 9:0-20 fg=DarkGray bg=Reset mod=NONE
-style 11:0-32 fg=DarkGray bg=Reset mod=NONE
+style 1:0-2 fg=DarkGray bg=Reset mod=DIM
+style 6:0-20 fg=DarkGray bg=Reset mod=NONE
+style 8:1-1 fg=Yellow bg=Reset mod=BOLD
+style 8:3-6 fg=Reset bg=Reset mod=BOLD
+style 10:0-39 fg=Yellow bg=Reset mod=BOLD
 style 12:0-45 fg=Blue bg=Reset mod=BOLD
 style 13:1-10 fg=Blue bg=Reset mod=BOLD
 style 13:31-44 fg=DarkGray bg=Reset mod=NONE
-style 15:1-17 fg=Reset bg=Reset mod=BOLD
-style 18:1-42 fg=DarkGray bg=Reset mod=NONE
-style 20:1-20 fg=Reset bg=Reset mod=BOLD
-style 20:21-36 fg=DarkGray bg=Reset mod=DIM
+style 14:1-17 fg=Reset bg=Reset mod=BOLD
+style 17:1-42 fg=DarkGray bg=Reset mod=NONE
+style 19:1-8 fg=Blue bg=Reset mod=BOLD
+style 20:1-5 fg=DarkGray bg=Reset mod=DIM
+style 20:6-18 fg=Reset bg=Reset mod=BOLD
+style 20:19-34 fg=DarkGray bg=Reset mod=DIM
 style 21:0-45 fg=Blue bg=Reset mod=BOLD
 style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 style 22:8-45 fg=Yellow bg=Reset mod=BOLD
 
 === bot page: the card in a small window 32x24 color
- ↑ 9 lines above · PgUp
-
- ● Three merges: the lint fix,
+ ↑ 11 lines above · PgUp
    the changelog and the CI
    cache bump.
 
  ✻ Turn ended (21:02)
 
- ✻ Asked for a permission
+ ● Ask 1 question
+
+ ✻ Waiting for your answer
+
 ────────────────────────────────
  hello asks      Expires in 23h
-
  Ship the release?
 
  git push --tags
  in  ~/code/shop, your checkout
      branch main
 
- ❯ Yes
-   Enter to send   Esc to
-   change
+ ❯ 1. Yes
+      Enter to send   Esc to
+      change
 ────────────────────────────────
 hello      ? 1 needs you · /bots
 
-style 0:0-22 fg=DarkGray bg=Reset mod=NONE
-style 6:0-20 fg=DarkGray bg=Reset mod=NONE
-style 8:0-24 fg=DarkGray bg=Reset mod=NONE
-style 9:0-31 fg=Blue bg=Reset mod=BOLD
-style 10:1-10 fg=Blue bg=Reset mod=BOLD
-style 10:17-30 fg=DarkGray bg=Reset mod=NONE
+style 0:0-23 fg=DarkGray bg=Reset mod=NONE
+style 4:0-20 fg=DarkGray bg=Reset mod=NONE
+style 6:1-1 fg=Yellow bg=Reset mod=BOLD
+style 6:3-6 fg=Reset bg=Reset mod=BOLD
+style 8:0-25 fg=Yellow bg=Reset mod=BOLD
+style 10:0-31 fg=Blue bg=Reset mod=BOLD
+style 11:1-10 fg=Blue bg=Reset mod=BOLD
+style 11:17-30 fg=DarkGray bg=Reset mod=NONE
 style 12:1-17 fg=Reset bg=Reset mod=BOLD
 style 15:1-30 fg=DarkGray bg=Reset mod=NONE
 style 16:1-15 fg=DarkGray bg=Reset mod=NONE
-style 18:1-5 fg=Reset bg=Reset mod=BOLD
-style 19:1-2 fg=Reset bg=Reset mod=BOLD
-style 19:3-24 fg=DarkGray bg=Reset mod=DIM
-style 20:1-2 fg=Reset bg=Reset mod=BOLD
-style 20:3-8 fg=DarkGray bg=Reset mod=DIM
+style 18:1-8 fg=Blue bg=Reset mod=BOLD
+style 19:1-5 fg=DarkGray bg=Reset mod=DIM
+style 19:6-18 fg=Reset bg=Reset mod=BOLD
+style 19:19-27 fg=DarkGray bg=Reset mod=DIM
+style 20:1-11 fg=DarkGray bg=Reset mod=DIM
 style 21:0-31 fg=Blue bg=Reset mod=BOLD
 style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 style 22:11-31 fg=Yellow bg=Reset mod=BOLD
@@ -3759,209 +3829,215 @@ style 23:0-6 fg=DarkGray bg=Reset mod=NONE
 cursor 3,20
 
 === narrow: list 24x24 color
- ↑ 7 lines above · PgUp
- ❯ what changed on main
-   since yesterday?
+ ↑ 13 lines above · PgUp
+   cache bump.
+
+ ✻ Turn ended (21:02)
+
+ ● Ask 1 question
+
+ ✻ Waiting for your ans…
+ ✻ Working… (4m)
 
 ────────────────────────
- Bots · 4  ? 2 need you
-Needs you  2
-  ? digest  Needs you 9m
-    Which channel?
-❯ ? hello  Needs you  2m
-    Ship the release?
+Bots (4)   ? 2 need you
+Esc close
 
-Failed  1
-  × …port  Run failed 4m
-    error
+>
 
-Idle  1
-  ○ archive  Idle     1h
-    disabled
+  ? digest    Needs you
+› ? hello     Needs you
+  × nigh…ort  Run fail…
+  ○ archive   Idle
 
- ↑↓ move · Enter open ·…
 ────────────────────────
 hello
 
-style 0:0-22 fg=DarkGray bg=Reset mod=NONE
-style 1:0-2 fg=DarkGray bg=Reset mod=DIM
-style 2:0-2 fg=DarkGray bg=Reset mod=DIM
-style 4:0-23 fg=Blue bg=Reset mod=BOLD
-style 5:0-4 fg=DarkGray bg=Reset mod=BOLD
-style 5:5-8 fg=DarkGray bg=Reset mod=NONE
-style 5:9-23 fg=Yellow bg=Reset mod=BOLD
-style 6:0-11 fg=Yellow bg=Reset mod=BOLD
-style 7:2-2 fg=Yellow bg=Reset mod=BOLD
-style 7:12-23 fg=DarkGray bg=Reset mod=NONE
-style 8:4-17 fg=DarkGray bg=Reset mod=NONE
-style 9:0-0 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 9:2-2 fg=Yellow bg=Reset mod=BOLD
-style 9:4-8 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 9:11-23 fg=DarkGray bg=Reset mod=NONE
-style 10:4-20 fg=DarkGray bg=Reset mod=NONE
-style 12:0-5 fg=Red bg=Reset mod=BOLD
-style 12:6-8 fg=Red bg=Reset mod=NONE
-style 13:2-2 fg=Red bg=Reset mod=NONE
-style 13:11-23 fg=DarkGray bg=Reset mod=NONE
-style 14:4-8 fg=DarkGray bg=Reset mod=NONE
-style 16:0-3 fg=DarkGray bg=Reset mod=BOLD
-style 16:4-6 fg=DarkGray bg=Reset mod=NONE
-style 17:2-2 fg=DarkGray bg=Reset mod=NONE
-style 17:13-23 fg=DarkGray bg=Reset mod=NONE
-style 18:4-11 fg=DarkGray bg=Reset mod=NONE
-style 20:0-23 fg=DarkGray bg=Reset mod=NONE
-style 21:0-23 fg=Blue bg=Reset mod=BOLD
+style 0:0-23 fg=DarkGray bg=Reset mod=NONE
+style 3:0-20 fg=DarkGray bg=Reset mod=NONE
+style 5:1-1 fg=Yellow bg=Reset mod=BOLD
+style 5:3-6 fg=Reset bg=Reset mod=BOLD
+style 7:0-23 fg=Yellow bg=Reset mod=BOLD
+style 8:0-10 fg=Blue bg=Reset mod=NONE
+style 8:11-15 fg=DarkGray bg=Reset mod=NONE
+style 10:0-23 fg=Blue bg=Reset mod=NONE
+style 11:0-3 fg=Reset bg=Reset mod=BOLD
+style 11:4-7 fg=DarkGray bg=Reset mod=NONE
+style 11:11-22 fg=Yellow bg=Reset mod=BOLD
+style 12:0-8 fg=DarkGray bg=Reset mod=NONE
+style 16:0-0 fg=Blue bg=Reset mod=BOLD | REVERSED
+style 16:2-2 fg=Yellow bg=Reset mod=BOLD
+style 16:14-22 fg=Yellow bg=Reset mod=BOLD
+style 17:0-0 fg=Blue bg=Reset mod=BOLD | REVERSED
+style 17:2-2 fg=Yellow bg=Reset mod=BOLD
+style 17:4-13 fg=Blue bg=Reset mod=BOLD | REVERSED
+style 17:14-22 fg=Yellow bg=Reset mod=BOLD
+style 18:0-0 fg=Blue bg=Reset mod=BOLD | REVERSED
+style 18:2-2 fg=Red bg=Reset mod=NONE
+style 18:14-22 fg=Red bg=Reset mod=NONE
+style 19:0-0 fg=Blue bg=Reset mod=BOLD | REVERSED
+style 19:2-2 fg=DarkGray bg=Reset mod=NONE
+style 19:14-17 fg=DarkGray bg=Reset mod=NONE
+style 21:0-23 fg=Blue bg=Reset mod=NONE
 style 22:0-4 fg=DarkGray bg=Reset mod=NONE
+cursor 2,14
 
 === narrow: list 40x14 color
- Bots · 4                  ? 2 need you
- Needs you  2
-   ? digest  Needs you                9m
-     Which channel?
- ❯ ? hello  Needs you                 2m
-     Ship the release?
+────────────────────────────────────────
+Bots (4)                   ? 2 need you
+type to search · Enter open · Esc close
 
- Failed  1
-   × nightly-report  Run failed       4m
-     error
+>
 
- Idle  1
-   ○ archive  Idle · disabled         1h
- ↑↓ move · Enter open · Esc close
-style 0:0-4 fg=DarkGray bg=Reset mod=BOLD
-style 0:5-8 fg=DarkGray bg=Reset mod=NONE
-style 0:9-39 fg=Yellow bg=Reset mod=BOLD
-style 1:1-12 fg=Yellow bg=Reset mod=BOLD
-style 2:3-3 fg=Yellow bg=Reset mod=BOLD
-style 2:13-39 fg=DarkGray bg=Reset mod=NONE
-style 3:5-18 fg=DarkGray bg=Reset mod=NONE
-style 4:1-1 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 4:3-3 fg=Yellow bg=Reset mod=BOLD
-style 4:5-9 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 4:12-39 fg=DarkGray bg=Reset mod=NONE
-style 5:5-21 fg=DarkGray bg=Reset mod=NONE
-style 7:1-6 fg=Red bg=Reset mod=BOLD
-style 7:7-9 fg=Red bg=Reset mod=NONE
-style 8:3-3 fg=Red bg=Reset mod=NONE
-style 8:21-39 fg=DarkGray bg=Reset mod=NONE
-style 9:5-9 fg=DarkGray bg=Reset mod=NONE
-style 11:1-4 fg=DarkGray bg=Reset mod=BOLD
-style 11:5-7 fg=DarkGray bg=Reset mod=NONE
-style 12:3-3 fg=DarkGray bg=Reset mod=NONE
-style 12:14-39 fg=DarkGray bg=Reset mod=NONE
-style 13:0-32 fg=DarkGray bg=Reset mod=NONE
+  ? digest         Needs you     9m ago
+› ? hello          Needs you     2m ago
+  × night…-report  Run failed    4m ago
+  ○ archive        Idle · dis…   1h ago
+
+────────────────────────────────────────
+hello
+
+style 0:0-39 fg=Blue bg=Reset mod=NONE
+style 1:0-3 fg=Reset bg=Reset mod=BOLD
+style 1:4-7 fg=DarkGray bg=Reset mod=NONE
+style 1:27-38 fg=Yellow bg=Reset mod=BOLD
+style 2:0-38 fg=DarkGray bg=Reset mod=NONE
+style 6:0-0 fg=Blue bg=Reset mod=BOLD | REVERSED
+style 6:2-2 fg=Yellow bg=Reset mod=BOLD
+style 6:19-27 fg=Yellow bg=Reset mod=BOLD
+style 6:28-38 fg=DarkGray bg=Reset mod=NONE
+style 7:0-0 fg=Blue bg=Reset mod=BOLD | REVERSED
+style 7:2-2 fg=Yellow bg=Reset mod=BOLD
+style 7:4-18 fg=Blue bg=Reset mod=BOLD | REVERSED
+style 7:19-27 fg=Yellow bg=Reset mod=BOLD
+style 7:28-38 fg=DarkGray bg=Reset mod=NONE
+style 8:0-0 fg=Blue bg=Reset mod=BOLD | REVERSED
+style 8:2-2 fg=Red bg=Reset mod=NONE
+style 8:19-28 fg=Red bg=Reset mod=NONE
+style 8:29-38 fg=DarkGray bg=Reset mod=NONE
+style 9:0-0 fg=Blue bg=Reset mod=BOLD | REVERSED
+style 9:2-2 fg=DarkGray bg=Reset mod=NONE
+style 9:19-38 fg=DarkGray bg=Reset mod=NONE
+style 11:0-39 fg=Blue bg=Reset mod=NONE
+style 12:0-4 fg=DarkGray bg=Reset mod=NONE
+cursor 2,4
 
 === narrow: list 40x24 color
- ↑ 4 lines above · PgUp
+ ↑ 10 lines above · PgUp
+   changelog and the CI cache bump.
 
-Today
+ ✻ Turn ended (21:02)
 
- ❯ what changed on main since yesterday?
+ ● Ask 1 question
+
+ ✻ Waiting for your answer (asked 21:12)
+ ✻ Working… (4m · Ctrl+T steps)
+
 ────────────────────────────────────────
- Bots · 4                  ? 2 need you
- Needs you  2
-   ? digest  Needs you                9m
-     Which channel?
- ❯ ? hello  Needs you                 2m
-     Ship the release?
+Bots (4)                   ? 2 need you
+type to search · Enter open · Esc close
 
- Failed  1
-   × nightly-report  Run failed       4m
-     error
+>
 
- Idle  1
-   ○ archive  Idle · disabled         1h
+  ? digest         Needs you     9m ago
+› ? hello          Needs you     2m ago
+  × night…-report  Run failed    4m ago
+  ○ archive        Idle · dis…   1h ago
 
- ↑↓ move · Enter open · Esc close
 ────────────────────────────────────────
 hello
 
-style 0:0-22 fg=DarkGray bg=Reset mod=NONE
-style 2:0-4 fg=DarkGray bg=Reset mod=BOLD
-style 4:0-2 fg=DarkGray bg=Reset mod=DIM
-style 5:0-39 fg=Blue bg=Reset mod=BOLD
-style 6:0-4 fg=DarkGray bg=Reset mod=BOLD
-style 6:5-8 fg=DarkGray bg=Reset mod=NONE
-style 6:9-39 fg=Yellow bg=Reset mod=BOLD
-style 7:1-12 fg=Yellow bg=Reset mod=BOLD
-style 8:3-3 fg=Yellow bg=Reset mod=BOLD
-style 8:13-39 fg=DarkGray bg=Reset mod=NONE
-style 9:5-18 fg=DarkGray bg=Reset mod=NONE
-style 10:1-1 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 10:3-3 fg=Yellow bg=Reset mod=BOLD
-style 10:5-9 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 10:12-39 fg=DarkGray bg=Reset mod=NONE
-style 11:5-21 fg=DarkGray bg=Reset mod=NONE
-style 13:1-6 fg=Red bg=Reset mod=BOLD
-style 13:7-9 fg=Red bg=Reset mod=NONE
-style 14:3-3 fg=Red bg=Reset mod=NONE
-style 14:21-39 fg=DarkGray bg=Reset mod=NONE
-style 15:5-9 fg=DarkGray bg=Reset mod=NONE
-style 17:1-4 fg=DarkGray bg=Reset mod=BOLD
-style 17:5-7 fg=DarkGray bg=Reset mod=NONE
-style 18:3-3 fg=DarkGray bg=Reset mod=NONE
-style 18:14-39 fg=DarkGray bg=Reset mod=NONE
-style 20:0-32 fg=DarkGray bg=Reset mod=NONE
-style 21:0-39 fg=Blue bg=Reset mod=BOLD
+style 0:0-23 fg=DarkGray bg=Reset mod=NONE
+style 3:0-20 fg=DarkGray bg=Reset mod=NONE
+style 5:1-1 fg=Yellow bg=Reset mod=BOLD
+style 5:3-6 fg=Reset bg=Reset mod=BOLD
+style 7:0-39 fg=Yellow bg=Reset mod=BOLD
+style 8:0-10 fg=Blue bg=Reset mod=NONE
+style 8:11-30 fg=DarkGray bg=Reset mod=NONE
+style 10:0-39 fg=Blue bg=Reset mod=NONE
+style 11:0-3 fg=Reset bg=Reset mod=BOLD
+style 11:4-7 fg=DarkGray bg=Reset mod=NONE
+style 11:27-38 fg=Yellow bg=Reset mod=BOLD
+style 12:0-38 fg=DarkGray bg=Reset mod=NONE
+style 16:0-0 fg=Blue bg=Reset mod=BOLD | REVERSED
+style 16:2-2 fg=Yellow bg=Reset mod=BOLD
+style 16:19-27 fg=Yellow bg=Reset mod=BOLD
+style 16:28-38 fg=DarkGray bg=Reset mod=NONE
+style 17:0-0 fg=Blue bg=Reset mod=BOLD | REVERSED
+style 17:2-2 fg=Yellow bg=Reset mod=BOLD
+style 17:4-18 fg=Blue bg=Reset mod=BOLD | REVERSED
+style 17:19-27 fg=Yellow bg=Reset mod=BOLD
+style 17:28-38 fg=DarkGray bg=Reset mod=NONE
+style 18:0-0 fg=Blue bg=Reset mod=BOLD | REVERSED
+style 18:2-2 fg=Red bg=Reset mod=NONE
+style 18:19-28 fg=Red bg=Reset mod=NONE
+style 18:29-38 fg=DarkGray bg=Reset mod=NONE
+style 19:0-0 fg=Blue bg=Reset mod=BOLD | REVERSED
+style 19:2-2 fg=DarkGray bg=Reset mod=NONE
+style 19:19-38 fg=DarkGray bg=Reset mod=NONE
+style 21:0-39 fg=Blue bg=Reset mod=NONE
 style 22:0-4 fg=DarkGray bg=Reset mod=NONE
+cursor 2,14
 
 === narrow: list 59x24 color
- ↑ 4 lines above · PgUp
+ ↑ 10 lines above · PgUp
+   cache bump.
 
-Today
+ ✻ Turn ended (21:02)
 
- ❯ what changed on main since yesterday?
+ ● Ask 1 question
+
+ ✻ Waiting for your answer (asked 21:12)
+ ✻ Working… (4m · Ctrl+T steps)
 
 ───────────────────────────────────────────────────────────
- Bots · 4                                     ? 2 need you
- Needs you  2
-   ? digest  Needs you                                   9m
-     Which channel?
- ❯ ? hello  Needs you                                    2m
-     Ship the release?
+Bots (4)                                      ? 2 need you
+type to search · Enter open · / actions · Esc close
 
- Failed  1
-   × nightly-report  Run failed · error                  4m
+>
 
- Idle  1
-   ○ archive  Idle · disabled                            1h
+  ? digest          Needs you · Which channel?      9m ago
+› ? hello           Needs you · Ship the release?   2m ago
+  × nightly-report  Run failed · error              4m ago
+  ○ archive         Idle · disabled                 1h ago
 
- ↑↓ move · Enter open · Esc close
 ───────────────────────────────────────────────────────────
 hello
 
-style 0:0-22 fg=DarkGray bg=Reset mod=NONE
-style 2:0-4 fg=DarkGray bg=Reset mod=BOLD
-style 4:0-2 fg=DarkGray bg=Reset mod=DIM
-style 6:0-58 fg=Blue bg=Reset mod=BOLD
-style 7:0-4 fg=DarkGray bg=Reset mod=BOLD
-style 7:5-8 fg=DarkGray bg=Reset mod=NONE
-style 7:9-58 fg=Yellow bg=Reset mod=BOLD
-style 8:1-12 fg=Yellow bg=Reset mod=BOLD
-style 9:3-3 fg=Yellow bg=Reset mod=BOLD
-style 9:13-58 fg=DarkGray bg=Reset mod=NONE
-style 10:5-18 fg=DarkGray bg=Reset mod=NONE
-style 11:1-1 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 11:3-3 fg=Yellow bg=Reset mod=BOLD
-style 11:5-9 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 11:12-58 fg=DarkGray bg=Reset mod=NONE
-style 12:5-21 fg=DarkGray bg=Reset mod=NONE
-style 14:1-6 fg=Red bg=Reset mod=BOLD
-style 14:7-9 fg=Red bg=Reset mod=NONE
-style 15:3-3 fg=Red bg=Reset mod=NONE
-style 15:21-58 fg=DarkGray bg=Reset mod=NONE
-style 17:1-4 fg=DarkGray bg=Reset mod=BOLD
-style 17:5-7 fg=DarkGray bg=Reset mod=NONE
-style 18:3-3 fg=DarkGray bg=Reset mod=NONE
-style 18:14-58 fg=DarkGray bg=Reset mod=NONE
-style 20:0-32 fg=DarkGray bg=Reset mod=NONE
-style 21:0-58 fg=Blue bg=Reset mod=BOLD
+style 0:0-23 fg=DarkGray bg=Reset mod=NONE
+style 3:0-20 fg=DarkGray bg=Reset mod=NONE
+style 5:1-1 fg=Yellow bg=Reset mod=BOLD
+style 5:3-6 fg=Reset bg=Reset mod=BOLD
+style 7:0-39 fg=Yellow bg=Reset mod=BOLD
+style 8:0-10 fg=Blue bg=Reset mod=NONE
+style 8:11-30 fg=DarkGray bg=Reset mod=NONE
+style 10:0-58 fg=Blue bg=Reset mod=NONE
+style 11:0-3 fg=Reset bg=Reset mod=BOLD
+style 11:4-7 fg=DarkGray bg=Reset mod=NONE
+style 11:46-57 fg=Yellow bg=Reset mod=BOLD
+style 12:0-50 fg=DarkGray bg=Reset mod=NONE
+style 16:0-0 fg=Blue bg=Reset mod=BOLD | REVERSED
+style 16:2-2 fg=Yellow bg=Reset mod=BOLD
+style 16:20-28 fg=Yellow bg=Reset mod=BOLD
+style 16:29-57 fg=DarkGray bg=Reset mod=NONE
+style 17:0-0 fg=Blue bg=Reset mod=BOLD | REVERSED
+style 17:2-2 fg=Yellow bg=Reset mod=BOLD
+style 17:4-19 fg=Blue bg=Reset mod=BOLD | REVERSED
+style 17:20-28 fg=Yellow bg=Reset mod=BOLD
+style 17:29-57 fg=DarkGray bg=Reset mod=NONE
+style 18:0-0 fg=Blue bg=Reset mod=BOLD | REVERSED
+style 18:2-2 fg=Red bg=Reset mod=NONE
+style 18:20-29 fg=Red bg=Reset mod=NONE
+style 18:30-57 fg=DarkGray bg=Reset mod=NONE
+style 19:0-0 fg=Blue bg=Reset mod=BOLD | REVERSED
+style 19:2-2 fg=DarkGray bg=Reset mod=NONE
+style 19:20-57 fg=DarkGray bg=Reset mod=NONE
+style 21:0-58 fg=Blue bg=Reset mod=NONE
 style 22:0-4 fg=DarkGray bg=Reset mod=NONE
+cursor 2,14
 
 === narrow: page 24x24 color
- ↑ 7 lines above · PgUp
- ❯ what changed on main
-   since yesterday?
+ ↑ 9 lines above · PgUp
 
  ● Three merges: the
    lint fix, the
@@ -3970,7 +4046,9 @@ style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 
  ✻ Turn ended (21:02)
 
- ✻ Asked you a question
+ ● Ask 1 question
+
+ ✻ Waiting for your ans…
 
 ? hello asks         23h
   Ship the release?
@@ -3984,10 +4062,10 @@ style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 h… ? 1 needs you · /bots
 
 style 0:0-22 fg=DarkGray bg=Reset mod=NONE
-style 1:0-2 fg=DarkGray bg=Reset mod=DIM
-style 2:0-2 fg=DarkGray bg=Reset mod=DIM
-style 9:0-20 fg=DarkGray bg=Reset mod=NONE
-style 11:0-22 fg=DarkGray bg=Reset mod=NONE
+style 7:0-20 fg=DarkGray bg=Reset mod=NONE
+style 9:1-1 fg=Yellow bg=Reset mod=BOLD
+style 9:3-6 fg=Reset bg=Reset mod=BOLD
+style 11:0-23 fg=Yellow bg=Reset mod=BOLD
 style 13:0-0 fg=Yellow bg=Reset mod=BOLD
 style 13:2-11 fg=Reset bg=Reset mod=BOLD
 style 13:21-23 fg=DarkGray bg=Reset mod=NONE
@@ -4001,10 +4079,10 @@ style 22:0-1 fg=DarkGray bg=Reset mod=NONE
 style 22:3-23 fg=Yellow bg=Reset mod=BOLD
 
 === narrow: page 40x14 color
- ↑ 12 lines above · PgUp
- ✻ Turn ended (21:02)
+ ↑ 14 lines above · PgUp
+ ● Ask 1 question
 
- ✻ Asked you a question (21:12)
+ ✻ Waiting for your answer (asked 21:12)
 
 ? hello asks              Expires in 23h
   Ship the release?
@@ -4016,8 +4094,9 @@ style 22:3-23 fg=Yellow bg=Reset mod=BOLD
 hello              ? 1 needs you · /bots
 
 style 0:0-23 fg=DarkGray bg=Reset mod=NONE
-style 1:0-20 fg=DarkGray bg=Reset mod=NONE
-style 3:0-30 fg=DarkGray bg=Reset mod=NONE
+style 1:1-1 fg=Yellow bg=Reset mod=BOLD
+style 1:3-6 fg=Reset bg=Reset mod=BOLD
+style 3:0-39 fg=Yellow bg=Reset mod=BOLD
 style 5:0-0 fg=Yellow bg=Reset mod=BOLD
 style 5:2-11 fg=Reset bg=Reset mod=BOLD
 style 5:26-39 fg=DarkGray bg=Reset mod=NONE
@@ -4031,9 +4110,7 @@ style 12:0-4 fg=DarkGray bg=Reset mod=NONE
 style 12:19-39 fg=Yellow bg=Reset mod=BOLD
 
 === narrow: page 40x24 color
- ↑ 4 lines above · PgUp
-
-Today
+Today               5 lines above · PgUp
 
  ❯ what changed on main since yesterday?
 
@@ -4042,7 +4119,9 @@ Today
 
  ✻ Turn ended (21:02)
 
- ✻ Asked you a question (21:12)
+ ● Ask 1 question
+
+ ✻ Waiting for your answer (asked 21:12)
 
 ? hello asks              Expires in 23h
   Ship the release?
@@ -4055,11 +4134,14 @@ Today
 ────────────────────────────────────────
 hello              ? 1 needs you · /bots
 
-style 0:0-22 fg=DarkGray bg=Reset mod=NONE
-style 2:0-4 fg=DarkGray bg=Reset mod=BOLD
-style 4:0-2 fg=DarkGray bg=Reset mod=DIM
-style 9:0-20 fg=DarkGray bg=Reset mod=NONE
-style 11:0-30 fg=DarkGray bg=Reset mod=NONE
+style 0:0-4 fg=DarkGray bg=Reset mod=BOLD
+style 0:20-35 fg=DarkGray bg=Reset mod=NONE
+style 0:36-39 fg=Reset bg=Reset mod=BOLD
+style 2:0-2 fg=DarkGray bg=Reset mod=DIM
+style 7:0-20 fg=DarkGray bg=Reset mod=NONE
+style 9:1-1 fg=Yellow bg=Reset mod=BOLD
+style 9:3-6 fg=Reset bg=Reset mod=BOLD
+style 11:0-39 fg=Yellow bg=Reset mod=BOLD
 style 13:0-0 fg=Yellow bg=Reset mod=BOLD
 style 13:2-11 fg=Reset bg=Reset mod=BOLD
 style 13:26-39 fg=DarkGray bg=Reset mod=NONE
@@ -4073,9 +4155,7 @@ style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 style 22:19-39 fg=Yellow bg=Reset mod=BOLD
 
 === narrow: page 59x24 color
- ↑ 4 lines above · PgUp
-
-Today
+Today                                  5 lines above · PgUp
 
  ❯ what changed on main since yesterday?
 
@@ -4084,7 +4164,9 @@ Today
 
  ✻ Turn ended (21:02)
 
- ✻ Asked you a question (21:12)
+ ● Ask 1 question
+
+ ✻ Waiting for your answer (asked 21:12)
 
 ? hello asks                                 Expires in 23h
   Ship the release?
@@ -4097,11 +4179,14 @@ Today
 ───────────────────────────────────────────────────────────
 hello                ? digest needs you · /bots or Option+N
 
-style 0:0-22 fg=DarkGray bg=Reset mod=NONE
-style 2:0-4 fg=DarkGray bg=Reset mod=BOLD
-style 4:0-2 fg=DarkGray bg=Reset mod=DIM
-style 9:0-20 fg=DarkGray bg=Reset mod=NONE
-style 11:0-30 fg=DarkGray bg=Reset mod=NONE
+style 0:0-4 fg=DarkGray bg=Reset mod=BOLD
+style 0:39-54 fg=DarkGray bg=Reset mod=NONE
+style 0:55-58 fg=Reset bg=Reset mod=BOLD
+style 2:0-2 fg=DarkGray bg=Reset mod=DIM
+style 7:0-20 fg=DarkGray bg=Reset mod=NONE
+style 9:1-1 fg=Yellow bg=Reset mod=BOLD
+style 9:3-6 fg=Reset bg=Reset mod=BOLD
+style 11:0-39 fg=Yellow bg=Reset mod=BOLD
 style 13:0-0 fg=Yellow bg=Reset mod=BOLD
 style 13:2-11 fg=Reset bg=Reset mod=BOLD
 style 13:45-58 fg=DarkGray bg=Reset mod=NONE
@@ -4177,13 +4262,14 @@ style 11:16-23 fg=DarkGray bg=Reset mod=NONE
 style 11:31-36 fg=DarkGray bg=Reset mod=NONE
 
 === question: unread 40x24 color
- ↑ 15 lines above · PgUp
+ ↑ 20 lines above · PgUp
+ ✻ Waiting for your answer (asked 21:12)
 
 ? hello asks              Expires in 23h
   Ship the release?
+
 ────────────────────────────────────────
  hello asks               Expires in 4h
-
  The live view plan covers one screen,
  but the review found that small
  windows and narrow boards break the
@@ -4192,7 +4278,6 @@ style 11:31-36 fg=DarkGray bg=Reset mod=NONE
  plan as written and hand the small
  windows to a new spec that starts
  later?
-
    1. Widen the scope of 014 and keep
       building
    2. Split it into a new spec
@@ -4202,64 +4287,66 @@ style 11:31-36 fg=DarkGray bg=Reset mod=NONE
 hello
 
 style 0:0-23 fg=DarkGray bg=Reset mod=NONE
-style 2:0-0 fg=Yellow bg=Reset mod=BOLD
-style 2:2-11 fg=Reset bg=Reset mod=BOLD
-style 2:26-39 fg=DarkGray bg=Reset mod=NONE
-style 4:0-39 fg=Blue bg=Reset mod=BOLD
-style 5:1-10 fg=Blue bg=Reset mod=BOLD
-style 5:26-38 fg=DarkGray bg=Reset mod=NONE
-style 7:1-37 fg=Reset bg=Reset mod=BOLD
-style 8:1-31 fg=Reset bg=Reset mod=BOLD
-style 9:1-35 fg=Reset bg=Reset mod=BOLD
+style 1:0-39 fg=Yellow bg=Reset mod=BOLD
+style 3:0-0 fg=Yellow bg=Reset mod=BOLD
+style 3:2-11 fg=Reset bg=Reset mod=BOLD
+style 3:26-39 fg=DarkGray bg=Reset mod=NONE
+style 6:0-39 fg=Blue bg=Reset mod=BOLD
+style 7:1-10 fg=Blue bg=Reset mod=BOLD
+style 7:26-38 fg=DarkGray bg=Reset mod=NONE
+style 8:1-37 fg=Reset bg=Reset mod=BOLD
+style 9:1-31 fg=Reset bg=Reset mod=BOLD
 style 10:1-35 fg=Reset bg=Reset mod=BOLD
-style 11:1-37 fg=Reset bg=Reset mod=BOLD
-style 12:1-34 fg=Reset bg=Reset mod=BOLD
-style 13:1-33 fg=Reset bg=Reset mod=BOLD
-style 14:1-6 fg=Reset bg=Reset mod=BOLD
+style 11:1-35 fg=Reset bg=Reset mod=BOLD
+style 12:1-37 fg=Reset bg=Reset mod=BOLD
+style 13:1-34 fg=Reset bg=Reset mod=BOLD
+style 14:1-33 fg=Reset bg=Reset mod=BOLD
+style 15:1-6 fg=Reset bg=Reset mod=BOLD
 style 21:0-39 fg=Blue bg=Reset mod=BOLD
 style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 
 === question: unread 60x24 color
- ↑ 12 lines above · PgUp
- ✻ Turn ended (21:02)
+ ↑ 18 lines above · PgUp
+ ● Ask 1 question
 
- ✻ Asked you a question (21:12)
+ ✻ Waiting for your answer (asked 21:12)
 
 ? hello asks                                  Expires in 23h
   Ship the release?
+
 ────────────────────────────────────────────────────────────
  hello asks                                   Expires in 4h
-
  The live view plan covers one screen, but the review found
  that small windows and narrow boards break the same way.
  Should this run widen the scope of 014 to fix both, or
  keep the plan as written and hand the small windows to a
  new spec that starts later?
-
    1. Widen the scope of 014 and keep building
    2. Split it into a new spec
    3. Stop the run
    4. Something else
 ────────────────────────────────────────────────────────────
  Nothing chosen yet · 1-4 or ↑↓ choose · Esc later
+
 hello
 
 style 0:0-23 fg=DarkGray bg=Reset mod=NONE
-style 1:0-20 fg=DarkGray bg=Reset mod=NONE
-style 3:0-30 fg=DarkGray bg=Reset mod=NONE
+style 1:1-1 fg=Yellow bg=Reset mod=BOLD
+style 1:3-6 fg=Reset bg=Reset mod=BOLD
+style 3:0-39 fg=Yellow bg=Reset mod=BOLD
 style 5:0-0 fg=Yellow bg=Reset mod=BOLD
 style 5:2-11 fg=Reset bg=Reset mod=BOLD
 style 5:46-59 fg=DarkGray bg=Reset mod=NONE
-style 7:0-59 fg=Blue bg=Reset mod=BOLD
-style 8:1-10 fg=Blue bg=Reset mod=BOLD
-style 8:46-58 fg=DarkGray bg=Reset mod=NONE
+style 8:0-59 fg=Blue bg=Reset mod=BOLD
+style 9:1-10 fg=Blue bg=Reset mod=BOLD
+style 9:46-58 fg=DarkGray bg=Reset mod=NONE
 style 10:1-58 fg=Reset bg=Reset mod=BOLD
 style 11:1-56 fg=Reset bg=Reset mod=BOLD
 style 12:1-54 fg=Reset bg=Reset mod=BOLD
 style 13:1-56 fg=Reset bg=Reset mod=BOLD
 style 14:1-27 fg=Reset bg=Reset mod=BOLD
-style 20:0-59 fg=Blue bg=Reset mod=BOLD
-style 21:1-49 fg=DarkGray bg=Reset mod=DIM
+style 19:0-59 fg=Blue bg=Reset mod=BOLD
+style 20:1-49 fg=DarkGray bg=Reset mod=DIM
 style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 
 === question: unread 80x12 color
@@ -4291,45 +4378,46 @@ style 11:57-61 fg=DarkGray bg=Reset mod=NONE
 style 11:72-76 fg=DarkGray bg=Reset mod=NONE
 
 === question: unread 80x24 color
- ↑ 10 lines above · PgUp
+ ↑ 16 lines above · PgUp
 
- ✻ Turn ended (21:02)
+ ● Ask 1 question
 
- ✻ Asked you a question (21:12)
+ ✻ Waiting for your answer (asked 21:12)
 
 ? hello asks                                                      Expires in 23h
   Ship the release?
+
 ────────────────────────────────────────────────────────────────────────────────
  hello asks                                                       Expires in 4h
-
  The live view plan covers one screen, but the review found that small windows
  and narrow boards break the same way. Should this run widen the scope of 014
  to fix both, or keep the plan as written and hand the small windows to a new
  spec that starts later?
-
    1. Widen the scope of 014 and keep building
    2. Split it into a new spec
    3. Stop the run
    4. Something else
 ────────────────────────────────────────────────────────────────────────────────
  Nothing is chosen yet · 1-4 or ↑/↓ to choose · Esc for later
+
 hello
 
 style 0:0-23 fg=DarkGray bg=Reset mod=NONE
-style 2:0-20 fg=DarkGray bg=Reset mod=NONE
-style 4:0-30 fg=DarkGray bg=Reset mod=NONE
+style 2:1-1 fg=Yellow bg=Reset mod=BOLD
+style 2:3-6 fg=Reset bg=Reset mod=BOLD
+style 4:0-39 fg=Yellow bg=Reset mod=BOLD
 style 6:0-0 fg=Yellow bg=Reset mod=BOLD
 style 6:2-11 fg=Reset bg=Reset mod=BOLD
 style 6:66-79 fg=DarkGray bg=Reset mod=NONE
-style 8:0-79 fg=Blue bg=Reset mod=BOLD
-style 9:1-10 fg=Blue bg=Reset mod=BOLD
-style 9:66-78 fg=DarkGray bg=Reset mod=NONE
+style 9:0-79 fg=Blue bg=Reset mod=BOLD
+style 10:1-10 fg=Blue bg=Reset mod=BOLD
+style 10:66-78 fg=DarkGray bg=Reset mod=NONE
 style 11:1-77 fg=Reset bg=Reset mod=BOLD
 style 12:1-76 fg=Reset bg=Reset mod=BOLD
 style 13:1-76 fg=Reset bg=Reset mod=BOLD
 style 14:1-23 fg=Reset bg=Reset mod=BOLD
-style 20:0-79 fg=Blue bg=Reset mod=BOLD
-style 21:1-60 fg=DarkGray bg=Reset mod=DIM
+style 19:0-79 fg=Blue bg=Reset mod=BOLD
+style 20:1-60 fg=DarkGray bg=Reset mod=DIM
 style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 
 === question: read to the end 24x24 color
@@ -4394,15 +4482,16 @@ style 11:16-22 fg=DarkGray bg=Reset mod=NONE
 style 11:30-36 fg=DarkGray bg=Reset mod=NONE
 
 === question: read to the end 40x24 color
- ↑ 13 lines above · PgUp
+ ↑ 18 lines above · PgUp
+ ● Ask 1 question
 
- ✻ Asked you a question (21:12)
+ ✻ Waiting for your answer (asked 21:12)
 
 ? hello asks              Expires in 23h
   Ship the release?
+
 ────────────────────────────────────────
  hello asks               Expires in 4h
-
  The live view plan covers one screen,
  but the review found that small
  windows and narrow boards break the
@@ -4411,78 +4500,85 @@ style 11:30-36 fg=DarkGray bg=Reset mod=NONE
  plan as written and hand the small
  windows to a new spec that starts
  later?
-
- ❯ Widen the scope of 014 and keep
-   building
-   Enter to send   Esc to change
+ ❯ 1. Widen the scope of 014 and keep
+      building
+      Enter to send   Esc to change
 ────────────────────────────────────────
 hello
 
 style 0:0-23 fg=DarkGray bg=Reset mod=NONE
-style 2:0-30 fg=DarkGray bg=Reset mod=NONE
-style 4:0-0 fg=Yellow bg=Reset mod=BOLD
-style 4:2-11 fg=Reset bg=Reset mod=BOLD
-style 4:26-39 fg=DarkGray bg=Reset mod=NONE
-style 6:0-39 fg=Blue bg=Reset mod=BOLD
-style 7:1-10 fg=Blue bg=Reset mod=BOLD
-style 7:26-38 fg=DarkGray bg=Reset mod=NONE
-style 9:1-37 fg=Reset bg=Reset mod=BOLD
-style 10:1-31 fg=Reset bg=Reset mod=BOLD
-style 11:1-35 fg=Reset bg=Reset mod=BOLD
+style 1:1-1 fg=Yellow bg=Reset mod=BOLD
+style 1:3-6 fg=Reset bg=Reset mod=BOLD
+style 3:0-39 fg=Yellow bg=Reset mod=BOLD
+style 5:0-0 fg=Yellow bg=Reset mod=BOLD
+style 5:2-11 fg=Reset bg=Reset mod=BOLD
+style 5:26-39 fg=DarkGray bg=Reset mod=NONE
+style 8:0-39 fg=Blue bg=Reset mod=BOLD
+style 9:1-10 fg=Blue bg=Reset mod=BOLD
+style 9:26-38 fg=DarkGray bg=Reset mod=NONE
+style 10:1-37 fg=Reset bg=Reset mod=BOLD
+style 11:1-31 fg=Reset bg=Reset mod=BOLD
 style 12:1-35 fg=Reset bg=Reset mod=BOLD
-style 13:1-37 fg=Reset bg=Reset mod=BOLD
-style 14:1-34 fg=Reset bg=Reset mod=BOLD
-style 15:1-33 fg=Reset bg=Reset mod=BOLD
-style 16:1-6 fg=Reset bg=Reset mod=BOLD
-style 18:1-33 fg=Reset bg=Reset mod=BOLD
-style 19:1-10 fg=Reset bg=Reset mod=BOLD
-style 20:1-2 fg=Reset bg=Reset mod=BOLD
-style 20:3-31 fg=DarkGray bg=Reset mod=DIM
+style 13:1-35 fg=Reset bg=Reset mod=BOLD
+style 14:1-37 fg=Reset bg=Reset mod=BOLD
+style 15:1-34 fg=Reset bg=Reset mod=BOLD
+style 16:1-33 fg=Reset bg=Reset mod=BOLD
+style 17:1-6 fg=Reset bg=Reset mod=BOLD
+style 18:1-36 fg=Blue bg=Reset mod=BOLD
+style 19:1-13 fg=Blue bg=Reset mod=BOLD
+style 20:1-5 fg=DarkGray bg=Reset mod=DIM
+style 20:6-18 fg=Reset bg=Reset mod=BOLD
+style 20:19-34 fg=DarkGray bg=Reset mod=DIM
 style 21:0-39 fg=Blue bg=Reset mod=BOLD
 style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 
 === question: read to the end 60x24 color
- ↑ 9 lines above · PgUp
- ● Three merges: the lint fix, the changelog and the CI
-   cache bump.
+ ↑ 14 lines above · PgUp
+ ● Ask 1 question
 
- ✻ Turn ended (21:02)
+ ✻ Waiting for your answer (asked 21:12)
 
- ✻ Asked you a question (21:12)
+ ● Ask 1 question
+
+ ✻ Waiting for your answer (asked 21:12)
 
 ? hello asks                                  Expires in 23h
   Ship the release?
+
 ────────────────────────────────────────────────────────────
  hello asks                                   Expires in 4h
-
  The live view plan covers one screen, but the review found
  that small windows and narrow boards break the same way.
  Should this run widen the scope of 014 to fix both, or
  keep the plan as written and hand the small windows to a
  new spec that starts later?
-
- ❯ Widen the scope of 014 and keep building
-   Enter to send   Esc to change
+ ❯ 1. Widen the scope of 014 and keep building
+      Enter to send   Esc to change
 ────────────────────────────────────────────────────────────
 hello
 
-style 0:0-22 fg=DarkGray bg=Reset mod=NONE
-style 4:0-20 fg=DarkGray bg=Reset mod=NONE
-style 6:0-30 fg=DarkGray bg=Reset mod=NONE
-style 8:0-0 fg=Yellow bg=Reset mod=BOLD
-style 8:2-11 fg=Reset bg=Reset mod=BOLD
-style 8:46-59 fg=DarkGray bg=Reset mod=NONE
-style 10:0-59 fg=Blue bg=Reset mod=BOLD
-style 11:1-10 fg=Blue bg=Reset mod=BOLD
-style 11:46-58 fg=DarkGray bg=Reset mod=NONE
-style 13:1-58 fg=Reset bg=Reset mod=BOLD
-style 14:1-56 fg=Reset bg=Reset mod=BOLD
-style 15:1-54 fg=Reset bg=Reset mod=BOLD
-style 16:1-56 fg=Reset bg=Reset mod=BOLD
-style 17:1-27 fg=Reset bg=Reset mod=BOLD
-style 19:1-42 fg=Reset bg=Reset mod=BOLD
-style 20:1-2 fg=Reset bg=Reset mod=BOLD
-style 20:3-31 fg=DarkGray bg=Reset mod=DIM
+style 0:0-23 fg=DarkGray bg=Reset mod=NONE
+style 1:1-1 fg=Yellow bg=Reset mod=BOLD
+style 1:3-6 fg=Reset bg=Reset mod=BOLD
+style 3:0-39 fg=Yellow bg=Reset mod=BOLD
+style 5:1-1 fg=Yellow bg=Reset mod=BOLD
+style 5:3-6 fg=Reset bg=Reset mod=BOLD
+style 7:0-39 fg=Yellow bg=Reset mod=BOLD
+style 9:0-0 fg=Yellow bg=Reset mod=BOLD
+style 9:2-11 fg=Reset bg=Reset mod=BOLD
+style 9:46-59 fg=DarkGray bg=Reset mod=NONE
+style 12:0-59 fg=Blue bg=Reset mod=BOLD
+style 13:1-10 fg=Blue bg=Reset mod=BOLD
+style 13:46-58 fg=DarkGray bg=Reset mod=NONE
+style 14:1-58 fg=Reset bg=Reset mod=BOLD
+style 15:1-56 fg=Reset bg=Reset mod=BOLD
+style 16:1-54 fg=Reset bg=Reset mod=BOLD
+style 17:1-56 fg=Reset bg=Reset mod=BOLD
+style 18:1-27 fg=Reset bg=Reset mod=BOLD
+style 19:1-45 fg=Blue bg=Reset mod=BOLD
+style 20:1-5 fg=DarkGray bg=Reset mod=DIM
+style 20:6-18 fg=Reset bg=Reset mod=BOLD
+style 20:19-34 fg=DarkGray bg=Reset mod=DIM
 style 21:0-59 fg=Blue bg=Reset mod=BOLD
 style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 
@@ -4514,48 +4610,51 @@ style 11:44-48 fg=DarkGray bg=Reset mod=NONE
 style 11:59-63 fg=DarkGray bg=Reset mod=NONE
 
 === question: read to the end 80x24 color
-Today                                                       5 lines above · PgUp
+ ↑ 12 lines above · PgUp
 
- ❯ what changed on main since yesterday?
+ ● Ask 1 question
 
- ● Three merges: the lint fix, the changelog and the CI cache bump.
+ ✻ Waiting for your answer (asked 21:12)
 
- ✻ Turn ended (21:02)
+ ● Ask 1 question
 
- ✻ Asked you a question (21:12)
+ ✻ Waiting for your answer (asked 21:12)
 
 ? hello asks                                                      Expires in 23h
   Ship the release?
+
 ────────────────────────────────────────────────────────────────────────────────
  hello asks                                                       Expires in 4h
-
  The live view plan covers one screen, but the review found that small windows
  and narrow boards break the same way. Should this run widen the scope of 014
  to fix both, or keep the plan as written and hand the small windows to a new
  spec that starts later?
-
- ❯ Widen the scope of 014 and keep building  Enter to send   Esc to change
+ ❯ 1. Widen the scope of 014 and keep building
+      Enter to send   Esc to change
 ────────────────────────────────────────────────────────────────────────────────
 hello
 
-style 0:0-4 fg=DarkGray bg=Reset mod=BOLD
-style 0:60-75 fg=DarkGray bg=Reset mod=NONE
-style 0:76-79 fg=Reset bg=Reset mod=BOLD
-style 2:0-2 fg=DarkGray bg=Reset mod=DIM
-style 6:0-20 fg=DarkGray bg=Reset mod=NONE
-style 8:0-30 fg=DarkGray bg=Reset mod=NONE
+style 0:0-23 fg=DarkGray bg=Reset mod=NONE
+style 2:1-1 fg=Yellow bg=Reset mod=BOLD
+style 2:3-6 fg=Reset bg=Reset mod=BOLD
+style 4:0-39 fg=Yellow bg=Reset mod=BOLD
+style 6:1-1 fg=Yellow bg=Reset mod=BOLD
+style 6:3-6 fg=Reset bg=Reset mod=BOLD
+style 8:0-39 fg=Yellow bg=Reset mod=BOLD
 style 10:0-0 fg=Yellow bg=Reset mod=BOLD
 style 10:2-11 fg=Reset bg=Reset mod=BOLD
 style 10:66-79 fg=DarkGray bg=Reset mod=NONE
-style 12:0-79 fg=Blue bg=Reset mod=BOLD
-style 13:1-10 fg=Blue bg=Reset mod=BOLD
-style 13:66-78 fg=DarkGray bg=Reset mod=NONE
+style 13:0-79 fg=Blue bg=Reset mod=BOLD
+style 14:1-10 fg=Blue bg=Reset mod=BOLD
+style 14:66-78 fg=DarkGray bg=Reset mod=NONE
 style 15:1-77 fg=Reset bg=Reset mod=BOLD
 style 16:1-76 fg=Reset bg=Reset mod=BOLD
 style 17:1-76 fg=Reset bg=Reset mod=BOLD
 style 18:1-23 fg=Reset bg=Reset mod=BOLD
-style 20:1-57 fg=Reset bg=Reset mod=BOLD
-style 20:58-73 fg=DarkGray bg=Reset mod=DIM
+style 19:1-45 fg=Blue bg=Reset mod=BOLD
+style 20:1-5 fg=DarkGray bg=Reset mod=DIM
+style 20:6-18 fg=Reset bg=Reset mod=BOLD
+style 20:19-34 fg=DarkGray bg=Reset mod=DIM
 style 21:0-79 fg=Blue bg=Reset mod=BOLD
 style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 
@@ -4659,7 +4758,7 @@ style 9:1-37 fg=Reset bg=Reset mod=BOLD
 style 10:1-34 fg=Reset bg=Reset mod=BOLD
 style 11:1-33 fg=Reset bg=Reset mod=BOLD
 style 12:1-6 fg=Reset bg=Reset mod=BOLD
-style 17:1-19 fg=Reset bg=Reset mod=BOLD
+style 17:1-19 fg=Blue bg=Reset mod=BOLD
 style 18:6-6 fg=DarkGray bg=Reset mod=DIM
 style 20:0-39 fg=Blue bg=Reset mod=BOLD
 style 21:1-31 fg=DarkGray bg=Reset mod=DIM
@@ -4667,19 +4766,18 @@ style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 cursor 13,19
 
 === question: typed answer 60x24 color
- ↑ 15 lines above · PgUp
+ ↑ 21 lines above · PgUp
 
 ? hello asks                                  Expires in 23h
   Ship the release?
+
 ────────────────────────────────────────────────────────────
  hello asks                                   Expires in 4h
-
  The live view plan covers one screen, but the review found
  that small windows and narrow boards break the same way.
  Should this run widen the scope of 014 to fix both, or
  keep the plan as written and hand the small windows to a
  new spec that starts later?
-
    1. Widen the scope of 014 and keep building
    2. Split it into a new spec
    3. Stop the run
@@ -4689,27 +4787,28 @@ cursor 13,19
  hello goes on with your words in a new run.
 ────────────────────────────────────────────────────────────
  Enter to choose · Esc to change
+
 hello
 
 style 0:0-23 fg=DarkGray bg=Reset mod=NONE
 style 2:0-0 fg=Yellow bg=Reset mod=BOLD
 style 2:2-11 fg=Reset bg=Reset mod=BOLD
 style 2:46-59 fg=DarkGray bg=Reset mod=NONE
-style 4:0-59 fg=Blue bg=Reset mod=BOLD
-style 5:1-10 fg=Blue bg=Reset mod=BOLD
-style 5:46-58 fg=DarkGray bg=Reset mod=NONE
+style 5:0-59 fg=Blue bg=Reset mod=BOLD
+style 6:1-10 fg=Blue bg=Reset mod=BOLD
+style 6:46-58 fg=DarkGray bg=Reset mod=NONE
 style 7:1-58 fg=Reset bg=Reset mod=BOLD
 style 8:1-56 fg=Reset bg=Reset mod=BOLD
 style 9:1-54 fg=Reset bg=Reset mod=BOLD
 style 10:1-56 fg=Reset bg=Reset mod=BOLD
 style 11:1-27 fg=Reset bg=Reset mod=BOLD
-style 16:1-19 fg=Reset bg=Reset mod=BOLD
-style 17:6-6 fg=DarkGray bg=Reset mod=DIM
-style 19:1-43 fg=DarkGray bg=Reset mod=DIM
-style 20:0-59 fg=Blue bg=Reset mod=BOLD
-style 21:1-31 fg=DarkGray bg=Reset mod=DIM
+style 15:1-19 fg=Blue bg=Reset mod=BOLD
+style 16:6-6 fg=DarkGray bg=Reset mod=DIM
+style 18:1-43 fg=DarkGray bg=Reset mod=DIM
+style 19:0-59 fg=Blue bg=Reset mod=BOLD
+style 20:1-31 fg=DarkGray bg=Reset mod=DIM
 style 22:0-4 fg=DarkGray bg=Reset mod=NONE
-cursor 42,17
+cursor 42,16
 
 === question: typed answer 80x12 color
 ── QUESTION ────────────────────────────────────────────────────────────────────
@@ -4740,19 +4839,18 @@ style 11:67-71 fg=DarkGray bg=Reset mod=NONE
 cursor 42,10
 
 === question: typed answer 80x24 color
- ↑ 13 lines above · PgUp
- ✻ Asked you a question (21:12)
+ ↑ 19 lines above · PgUp
+ ✻ Waiting for your answer (asked 21:12)
 
 ? hello asks                                                      Expires in 23h
   Ship the release?
+
 ────────────────────────────────────────────────────────────────────────────────
  hello asks                                                       Expires in 4h
-
  The live view plan covers one screen, but the review found that small windows
  and narrow boards break the same way. Should this run widen the scope of 014
  to fix both, or keep the plan as written and hand the small windows to a new
  spec that starts later?
-
    1. Widen the scope of 014 and keep building
    2. Split it into a new spec
    3. Stop the run
@@ -4762,32 +4860,33 @@ cursor 42,10
  hello goes on with your words in a new run.
 ────────────────────────────────────────────────────────────────────────────────
  Enter to choose · Esc to change
+
 hello
 
 style 0:0-23 fg=DarkGray bg=Reset mod=NONE
-style 1:0-30 fg=DarkGray bg=Reset mod=NONE
+style 1:0-39 fg=Yellow bg=Reset mod=BOLD
 style 3:0-0 fg=Yellow bg=Reset mod=BOLD
 style 3:2-11 fg=Reset bg=Reset mod=BOLD
 style 3:66-79 fg=DarkGray bg=Reset mod=NONE
-style 5:0-79 fg=Blue bg=Reset mod=BOLD
-style 6:1-10 fg=Blue bg=Reset mod=BOLD
-style 6:66-78 fg=DarkGray bg=Reset mod=NONE
+style 6:0-79 fg=Blue bg=Reset mod=BOLD
+style 7:1-10 fg=Blue bg=Reset mod=BOLD
+style 7:66-78 fg=DarkGray bg=Reset mod=NONE
 style 8:1-77 fg=Reset bg=Reset mod=BOLD
 style 9:1-76 fg=Reset bg=Reset mod=BOLD
 style 10:1-76 fg=Reset bg=Reset mod=BOLD
 style 11:1-23 fg=Reset bg=Reset mod=BOLD
-style 16:1-19 fg=Reset bg=Reset mod=BOLD
-style 17:6-6 fg=DarkGray bg=Reset mod=DIM
-style 19:1-43 fg=DarkGray bg=Reset mod=DIM
-style 20:0-79 fg=Blue bg=Reset mod=BOLD
-style 21:1-31 fg=DarkGray bg=Reset mod=DIM
+style 15:1-19 fg=Blue bg=Reset mod=BOLD
+style 16:6-6 fg=DarkGray bg=Reset mod=DIM
+style 18:1-43 fg=DarkGray bg=Reset mod=DIM
+style 19:0-79 fg=Blue bg=Reset mod=BOLD
+style 20:1-31 fg=DarkGray bg=Reset mod=DIM
 style 22:0-4 fg=DarkGray bg=Reset mod=NONE
-cursor 42,17
+cursor 42,16
 
 === answer: the decision prompt 80x24 color
- ✻ Asked you a question (21:12)
+ ● Ask permission
 
-
+ ✻ Waiting for your answer (asked 21:12)
 
 
 
@@ -4796,7 +4895,6 @@ cursor 42,17
 
 ────────────────────────────────────────────────────────────────────────────────
  hello asks                                                      Expires in 23h
-
  Ship the release?
 
  git push --tags
@@ -4807,23 +4905,26 @@ cursor 42,17
    3. No, and tell hello what to do instead
 ────────────────────────────────────────────────────────────────────────────────
  Nothing is chosen yet · 1, 3 or ↑/↓ to choose · Esc for later
+
 hello
 
-style 0:0-30 fg=DarkGray bg=Reset mod=NONE
+style 0:1-1 fg=Yellow bg=Reset mod=BOLD
+style 0:3-6 fg=Reset bg=Reset mod=BOLD
+style 2:0-39 fg=Yellow bg=Reset mod=BOLD
 style 9:0-79 fg=Blue bg=Reset mod=BOLD
 style 10:1-10 fg=Blue bg=Reset mod=BOLD
 style 10:65-78 fg=DarkGray bg=Reset mod=NONE
-style 12:1-17 fg=Reset bg=Reset mod=BOLD
-style 15:1-42 fg=DarkGray bg=Reset mod=NONE
-style 18:1-20 fg=DarkGray bg=Reset mod=NONE
-style 20:0-79 fg=Blue bg=Reset mod=BOLD
-style 21:1-61 fg=DarkGray bg=Reset mod=DIM
+style 11:1-17 fg=Reset bg=Reset mod=BOLD
+style 14:1-42 fg=DarkGray bg=Reset mod=NONE
+style 17:1-20 fg=DarkGray bg=Reset mod=NONE
+style 19:0-79 fg=Blue bg=Reset mod=BOLD
+style 20:1-61 fg=DarkGray bg=Reset mod=DIM
 style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 
 === answer: the decision prompt 80x24 mono
- ✻ Asked you a question (21:12)
+ ● Ask permission
 
-
+ ✻ Waiting for your answer (asked 21:12)
 
 
 
@@ -4832,7 +4933,6 @@ style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 
 ────────────────────────────────────────────────────────────────────────────────
  hello asks                                                      Expires in 23h
-
  Ship the release?
 
  git push --tags
@@ -4843,18 +4943,22 @@ style 22:0-4 fg=DarkGray bg=Reset mod=NONE
    3. No, and tell hello what to do instead
 ────────────────────────────────────────────────────────────────────────────────
  Nothing is chosen yet · 1, 3 or ↑/↓ to choose · Esc for later
+
 hello
 
+style 0:1-1 fg=Reset bg=Reset mod=BOLD
+style 0:3-6 fg=Reset bg=Reset mod=BOLD
+style 2:0-39 fg=Reset bg=Reset mod=BOLD
 style 9:0-79 fg=Reset bg=Reset mod=BOLD
 style 10:1-10 fg=Reset bg=Reset mod=BOLD
-style 12:1-17 fg=Reset bg=Reset mod=BOLD
-style 20:0-79 fg=Reset bg=Reset mod=BOLD
-style 21:1-61 fg=Reset bg=Reset mod=DIM
+style 11:1-17 fg=Reset bg=Reset mod=BOLD
+style 19:0-79 fg=Reset bg=Reset mod=BOLD
+style 20:1-61 fg=Reset bg=Reset mod=DIM
 
 === answer: the decision prompt 80x24 ascii
- * Asked you a question (21:12)
+ = Ask permission
 
-
+ * Waiting for your answer (asked 21:12)
 
 
 
@@ -4863,7 +4967,6 @@ style 21:1-61 fg=Reset bg=Reset mod=DIM
 
 --------------------------------------------------------------------------------
  hello asks                                                      Expires in 23h
-
  Ship the release?
 
  git push --tags
@@ -4874,22 +4977,26 @@ style 21:1-61 fg=Reset bg=Reset mod=DIM
    3. No, and tell hello what to do instead
 --------------------------------------------------------------------------------
  Nothing is chosen yet - 1, 3 or ^/v to choose - Esc for later
+
 hello
 
-style 0:0-30 fg=DarkGray bg=Reset mod=NONE
+style 0:1-1 fg=Yellow bg=Reset mod=BOLD
+style 0:3-6 fg=Reset bg=Reset mod=BOLD
+style 2:0-39 fg=Yellow bg=Reset mod=BOLD
 style 9:0-79 fg=Blue bg=Reset mod=BOLD
 style 10:1-10 fg=Blue bg=Reset mod=BOLD
 style 10:65-78 fg=DarkGray bg=Reset mod=NONE
-style 12:1-17 fg=Reset bg=Reset mod=BOLD
-style 15:1-42 fg=DarkGray bg=Reset mod=NONE
-style 18:1-20 fg=DarkGray bg=Reset mod=NONE
-style 20:0-79 fg=Blue bg=Reset mod=BOLD
-style 21:1-61 fg=DarkGray bg=Reset mod=DIM
+style 11:1-17 fg=Reset bg=Reset mod=BOLD
+style 14:1-42 fg=DarkGray bg=Reset mod=NONE
+style 17:1-20 fg=DarkGray bg=Reset mod=NONE
+style 19:0-79 fg=Blue bg=Reset mod=BOLD
+style 20:1-61 fg=DarkGray bg=Reset mod=DIM
 style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 
 === answer: the choice prompt 80x24 color
- ✻ Asked you a question (21:05)
+ ● Ask 1 question
 
+ ✻ Waiting for your answer (asked 21:05)
 
 
 
@@ -4902,28 +5009,30 @@ style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 
 ────────────────────────────────────────────────────────────────────────────────
  digest asks                                                     Expires in 23h
-
  Which channel?
-
    1. email
    2. chat
    3. Something else
 ────────────────────────────────────────────────────────────────────────────────
  Nothing is chosen yet · 1-3 or ↑/↓ to choose · Esc for later
+
 digest
 
-style 0:0-30 fg=DarkGray bg=Reset mod=NONE
-style 12:0-79 fg=Blue bg=Reset mod=BOLD
-style 13:1-11 fg=Blue bg=Reset mod=BOLD
-style 13:65-78 fg=DarkGray bg=Reset mod=NONE
+style 0:1-1 fg=Yellow bg=Reset mod=BOLD
+style 0:3-6 fg=Reset bg=Reset mod=BOLD
+style 2:0-39 fg=Yellow bg=Reset mod=BOLD
+style 13:0-79 fg=Blue bg=Reset mod=BOLD
+style 14:1-11 fg=Blue bg=Reset mod=BOLD
+style 14:65-78 fg=DarkGray bg=Reset mod=NONE
 style 15:1-14 fg=Reset bg=Reset mod=BOLD
-style 20:0-79 fg=Blue bg=Reset mod=BOLD
-style 21:1-60 fg=DarkGray bg=Reset mod=DIM
+style 19:0-79 fg=Blue bg=Reset mod=BOLD
+style 20:1-60 fg=DarkGray bg=Reset mod=DIM
 style 22:0-5 fg=DarkGray bg=Reset mod=NONE
 
 === answer: the choice prompt 80x24 mono
- ✻ Asked you a question (21:05)
+ ● Ask 1 question
 
+ ✻ Waiting for your answer (asked 21:05)
 
 
 
@@ -4936,25 +5045,28 @@ style 22:0-5 fg=DarkGray bg=Reset mod=NONE
 
 ────────────────────────────────────────────────────────────────────────────────
  digest asks                                                     Expires in 23h
-
  Which channel?
-
    1. email
    2. chat
    3. Something else
 ────────────────────────────────────────────────────────────────────────────────
  Nothing is chosen yet · 1-3 or ↑/↓ to choose · Esc for later
+
 digest
 
-style 12:0-79 fg=Reset bg=Reset mod=BOLD
-style 13:1-11 fg=Reset bg=Reset mod=BOLD
+style 0:1-1 fg=Reset bg=Reset mod=BOLD
+style 0:3-6 fg=Reset bg=Reset mod=BOLD
+style 2:0-39 fg=Reset bg=Reset mod=BOLD
+style 13:0-79 fg=Reset bg=Reset mod=BOLD
+style 14:1-11 fg=Reset bg=Reset mod=BOLD
 style 15:1-14 fg=Reset bg=Reset mod=BOLD
-style 20:0-79 fg=Reset bg=Reset mod=BOLD
-style 21:1-60 fg=Reset bg=Reset mod=DIM
+style 19:0-79 fg=Reset bg=Reset mod=BOLD
+style 20:1-60 fg=Reset bg=Reset mod=DIM
 
 === answer: the choice prompt 80x24 ascii
- * Asked you a question (21:05)
+ = Ask 1 question
 
+ * Waiting for your answer (asked 21:05)
 
 
 
@@ -4967,35 +5079,35 @@ style 21:1-60 fg=Reset bg=Reset mod=DIM
 
 --------------------------------------------------------------------------------
  digest asks                                                     Expires in 23h
-
  Which channel?
-
    1. email
    2. chat
    3. Something else
 --------------------------------------------------------------------------------
  Nothing is chosen yet - 1-3 or ^/v to choose - Esc for later
+
 digest
 
-style 0:0-30 fg=DarkGray bg=Reset mod=NONE
-style 12:0-79 fg=Blue bg=Reset mod=BOLD
-style 13:1-11 fg=Blue bg=Reset mod=BOLD
-style 13:65-78 fg=DarkGray bg=Reset mod=NONE
+style 0:1-1 fg=Yellow bg=Reset mod=BOLD
+style 0:3-6 fg=Reset bg=Reset mod=BOLD
+style 2:0-39 fg=Yellow bg=Reset mod=BOLD
+style 13:0-79 fg=Blue bg=Reset mod=BOLD
+style 14:1-11 fg=Blue bg=Reset mod=BOLD
+style 14:65-78 fg=DarkGray bg=Reset mod=NONE
 style 15:1-14 fg=Reset bg=Reset mod=BOLD
-style 20:0-79 fg=Blue bg=Reset mod=BOLD
-style 21:1-60 fg=DarkGray bg=Reset mod=DIM
+style 19:0-79 fg=Blue bg=Reset mod=BOLD
+style 20:1-60 fg=DarkGray bg=Reset mod=DIM
 style 22:0-5 fg=DarkGray bg=Reset mod=NONE
 
 === answer: the typed line 80x24 color
- ✻ Asked you a question (21:12)
+ ● Ask permission
 
-
+ ✻ Waiting for your answer (asked 21:12)
 
 
 
 ────────────────────────────────────────────────────────────────────────────────
  hello asks                                                      Expires in 23h
-
  Ship the release?
 
  git push --tags
@@ -5009,33 +5121,35 @@ style 22:0-5 fg=DarkGray bg=Reset mod=NONE
  hello gets your words and goes on in a new run.
 ────────────────────────────────────────────────────────────────────────────────
  Enter to choose · Esc to change
+
 hello
 
-style 0:0-30 fg=DarkGray bg=Reset mod=NONE
+style 0:1-1 fg=Yellow bg=Reset mod=BOLD
+style 0:3-6 fg=Reset bg=Reset mod=BOLD
+style 2:0-39 fg=Yellow bg=Reset mod=BOLD
 style 6:0-79 fg=Blue bg=Reset mod=BOLD
 style 7:1-10 fg=Blue bg=Reset mod=BOLD
 style 7:65-78 fg=DarkGray bg=Reset mod=NONE
-style 9:1-17 fg=Reset bg=Reset mod=BOLD
-style 12:1-42 fg=DarkGray bg=Reset mod=NONE
-style 15:1-20 fg=DarkGray bg=Reset mod=NONE
-style 16:1-42 fg=Reset bg=Reset mod=BOLD
-style 17:6-6 fg=DarkGray bg=Reset mod=DIM
-style 19:1-47 fg=DarkGray bg=Reset mod=DIM
-style 20:0-79 fg=Blue bg=Reset mod=BOLD
-style 21:1-31 fg=DarkGray bg=Reset mod=DIM
+style 8:1-17 fg=Reset bg=Reset mod=BOLD
+style 11:1-42 fg=DarkGray bg=Reset mod=NONE
+style 14:1-20 fg=DarkGray bg=Reset mod=NONE
+style 15:1-42 fg=Blue bg=Reset mod=BOLD
+style 16:6-6 fg=DarkGray bg=Reset mod=DIM
+style 18:1-47 fg=DarkGray bg=Reset mod=DIM
+style 19:0-79 fg=Blue bg=Reset mod=BOLD
+style 20:1-31 fg=DarkGray bg=Reset mod=DIM
 style 22:0-4 fg=DarkGray bg=Reset mod=NONE
-cursor 11,17
+cursor 11,16
 
 === answer: the typed line 80x24 mono
- ✻ Asked you a question (21:12)
+ ● Ask permission
 
-
+ ✻ Waiting for your answer (asked 21:12)
 
 
 
 ────────────────────────────────────────────────────────────────────────────────
  hello asks                                                      Expires in 23h
-
  Ship the release?
 
  git push --tags
@@ -5049,28 +5163,31 @@ cursor 11,17
  hello gets your words and goes on in a new run.
 ────────────────────────────────────────────────────────────────────────────────
  Enter to choose · Esc to change
+
 hello
 
+style 0:1-1 fg=Reset bg=Reset mod=BOLD
+style 0:3-6 fg=Reset bg=Reset mod=BOLD
+style 2:0-39 fg=Reset bg=Reset mod=BOLD
 style 6:0-79 fg=Reset bg=Reset mod=BOLD
 style 7:1-10 fg=Reset bg=Reset mod=BOLD
-style 9:1-17 fg=Reset bg=Reset mod=BOLD
-style 16:1-42 fg=Reset bg=Reset mod=BOLD
-style 17:6-6 fg=Reset bg=Reset mod=DIM
-style 19:1-47 fg=Reset bg=Reset mod=DIM
-style 20:0-79 fg=Reset bg=Reset mod=BOLD
-style 21:1-31 fg=Reset bg=Reset mod=DIM
-cursor 11,17
+style 8:1-17 fg=Reset bg=Reset mod=BOLD
+style 15:1-42 fg=Reset bg=Reset mod=BOLD
+style 16:6-6 fg=Reset bg=Reset mod=DIM
+style 18:1-47 fg=Reset bg=Reset mod=DIM
+style 19:0-79 fg=Reset bg=Reset mod=BOLD
+style 20:1-31 fg=Reset bg=Reset mod=DIM
+cursor 11,16
 
 === answer: the typed line 80x24 ascii
- * Asked you a question (21:12)
+ = Ask permission
 
-
+ * Waiting for your answer (asked 21:12)
 
 
 
 --------------------------------------------------------------------------------
  hello asks                                                      Expires in 23h
-
  Ship the release?
 
  git push --tags
@@ -5084,26 +5201,30 @@ cursor 11,17
  hello gets your words and goes on in a new run.
 --------------------------------------------------------------------------------
  Enter to choose - Esc to change
+
 hello
 
-style 0:0-30 fg=DarkGray bg=Reset mod=NONE
+style 0:1-1 fg=Yellow bg=Reset mod=BOLD
+style 0:3-6 fg=Reset bg=Reset mod=BOLD
+style 2:0-39 fg=Yellow bg=Reset mod=BOLD
 style 6:0-79 fg=Blue bg=Reset mod=BOLD
 style 7:1-10 fg=Blue bg=Reset mod=BOLD
 style 7:65-78 fg=DarkGray bg=Reset mod=NONE
-style 9:1-17 fg=Reset bg=Reset mod=BOLD
-style 12:1-42 fg=DarkGray bg=Reset mod=NONE
-style 15:1-20 fg=DarkGray bg=Reset mod=NONE
-style 16:1-42 fg=Reset bg=Reset mod=BOLD
-style 17:6-6 fg=DarkGray bg=Reset mod=DIM
-style 19:1-47 fg=DarkGray bg=Reset mod=DIM
-style 20:0-79 fg=Blue bg=Reset mod=BOLD
-style 21:1-31 fg=DarkGray bg=Reset mod=DIM
+style 8:1-17 fg=Reset bg=Reset mod=BOLD
+style 11:1-42 fg=DarkGray bg=Reset mod=NONE
+style 14:1-20 fg=DarkGray bg=Reset mod=NONE
+style 15:1-42 fg=Blue bg=Reset mod=BOLD
+style 16:6-6 fg=DarkGray bg=Reset mod=DIM
+style 18:1-47 fg=DarkGray bg=Reset mod=DIM
+style 19:0-79 fg=Blue bg=Reset mod=BOLD
+style 20:1-31 fg=DarkGray bg=Reset mod=DIM
 style 22:0-4 fg=DarkGray bg=Reset mod=NONE
-cursor 11,17
+cursor 11,16
 
 === answer: a send in flight 80x24 color
- ✻ Asked you a question (21:12)
+ ● Ask permission
 
+ ✻ Waiting for your answer (asked 21:12)
 
 
 
@@ -5115,32 +5236,33 @@ cursor 11,17
 
 ────────────────────────────────────────────────────────────────────────────────
  hello asks                                                      Expires in 23h
-
  Ship the release?
 
  git push --tags
  in ~/code/shop, your checkout, branch main
 
- ❯ Yes  Enter to send   Esc to change
+ ❯ 1. Yes
  Sending Yes to hello…
 ────────────────────────────────────────────────────────────────────────────────
 hello
 
-style 0:0-30 fg=DarkGray bg=Reset mod=NONE
-style 11:0-79 fg=Blue bg=Reset mod=BOLD
-style 12:1-10 fg=Blue bg=Reset mod=BOLD
-style 12:65-78 fg=DarkGray bg=Reset mod=NONE
+style 0:1-1 fg=Yellow bg=Reset mod=BOLD
+style 0:3-6 fg=Reset bg=Reset mod=BOLD
+style 2:0-39 fg=Yellow bg=Reset mod=BOLD
+style 12:0-79 fg=Blue bg=Reset mod=BOLD
+style 13:1-10 fg=Blue bg=Reset mod=BOLD
+style 13:65-78 fg=DarkGray bg=Reset mod=NONE
 style 14:1-17 fg=Reset bg=Reset mod=BOLD
 style 17:1-42 fg=DarkGray bg=Reset mod=NONE
-style 19:1-20 fg=Reset bg=Reset mod=BOLD
-style 19:21-36 fg=DarkGray bg=Reset mod=DIM
+style 19:1-8 fg=Blue bg=Reset mod=BOLD
 style 20:1-21 fg=DarkGray bg=Reset mod=DIM
 style 21:0-79 fg=Blue bg=Reset mod=BOLD
 style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 
 === answer: a send in flight 80x24 mono
- ✻ Asked you a question (21:12)
+ ● Ask permission
 
+ ✻ Waiting for your answer (asked 21:12)
 
 
 
@@ -5152,28 +5274,30 @@ style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 
 ────────────────────────────────────────────────────────────────────────────────
  hello asks                                                      Expires in 23h
-
  Ship the release?
 
  git push --tags
  in ~/code/shop, your checkout, branch main
 
- ❯ Yes  Enter to send   Esc to change
+ ❯ 1. Yes
  Sending Yes to hello…
 ────────────────────────────────────────────────────────────────────────────────
 hello
 
-style 11:0-79 fg=Reset bg=Reset mod=BOLD
-style 12:1-10 fg=Reset bg=Reset mod=BOLD
+style 0:1-1 fg=Reset bg=Reset mod=BOLD
+style 0:3-6 fg=Reset bg=Reset mod=BOLD
+style 2:0-39 fg=Reset bg=Reset mod=BOLD
+style 12:0-79 fg=Reset bg=Reset mod=BOLD
+style 13:1-10 fg=Reset bg=Reset mod=BOLD
 style 14:1-17 fg=Reset bg=Reset mod=BOLD
-style 19:1-20 fg=Reset bg=Reset mod=BOLD
-style 19:21-36 fg=Reset bg=Reset mod=DIM
+style 19:1-8 fg=Reset bg=Reset mod=BOLD
 style 20:1-21 fg=Reset bg=Reset mod=DIM
 style 21:0-79 fg=Reset bg=Reset mod=BOLD
 
 === answer: a send in flight 80x24 ascii
- * Asked you a question (21:12)
+ = Ask permission
 
+ * Waiting for your answer (asked 21:12)
 
 
 
@@ -5185,32 +5309,33 @@ style 21:0-79 fg=Reset bg=Reset mod=BOLD
 
 --------------------------------------------------------------------------------
  hello asks                                                      Expires in 23h
-
  Ship the release?
 
  git push --tags
  in ~/code/shop, your checkout, branch main
 
- > Yes  Enter to send   Esc to change
+ > 1. Yes
  Sending Yes to hello.
 --------------------------------------------------------------------------------
 hello
 
-style 0:0-30 fg=DarkGray bg=Reset mod=NONE
-style 11:0-79 fg=Blue bg=Reset mod=BOLD
-style 12:1-10 fg=Blue bg=Reset mod=BOLD
-style 12:65-78 fg=DarkGray bg=Reset mod=NONE
+style 0:1-1 fg=Yellow bg=Reset mod=BOLD
+style 0:3-6 fg=Reset bg=Reset mod=BOLD
+style 2:0-39 fg=Yellow bg=Reset mod=BOLD
+style 12:0-79 fg=Blue bg=Reset mod=BOLD
+style 13:1-10 fg=Blue bg=Reset mod=BOLD
+style 13:65-78 fg=DarkGray bg=Reset mod=NONE
 style 14:1-17 fg=Reset bg=Reset mod=BOLD
 style 17:1-42 fg=DarkGray bg=Reset mod=NONE
-style 19:1-20 fg=Reset bg=Reset mod=BOLD
-style 19:21-36 fg=DarkGray bg=Reset mod=DIM
+style 19:1-8 fg=Blue bg=Reset mod=BOLD
 style 20:1-21 fg=DarkGray bg=Reset mod=DIM
 style 21:0-79 fg=Blue bg=Reset mod=BOLD
 style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 
 === answer: a refusal keeps the item 80x24 color
- ✻ Asked you a question (21:12)
+ ● Ask permission
 
+ ✻ Waiting for your answer (asked 21:12)
 
 
 
@@ -5220,7 +5345,6 @@ style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 
 ────────────────────────────────────────────────────────────────────────────────
  hello asks                                                      Expires in 23h
-
  Ship the release?
 
  git push --tags
@@ -5233,10 +5357,12 @@ style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 ────────────────────────────────────────────────────────────────────────────────
 hello
 
-style 0:0-30 fg=DarkGray bg=Reset mod=NONE
-style 9:0-79 fg=Blue bg=Reset mod=BOLD
-style 10:1-10 fg=Blue bg=Reset mod=BOLD
-style 10:65-78 fg=DarkGray bg=Reset mod=NONE
+style 0:1-1 fg=Yellow bg=Reset mod=BOLD
+style 0:3-6 fg=Reset bg=Reset mod=BOLD
+style 2:0-39 fg=Yellow bg=Reset mod=BOLD
+style 10:0-79 fg=Blue bg=Reset mod=BOLD
+style 11:1-10 fg=Blue bg=Reset mod=BOLD
+style 11:65-78 fg=DarkGray bg=Reset mod=NONE
 style 12:1-17 fg=Reset bg=Reset mod=BOLD
 style 15:1-42 fg=DarkGray bg=Reset mod=NONE
 style 17:1-8 fg=DarkGray bg=Reset mod=NONE
@@ -5248,8 +5374,9 @@ style 21:0-79 fg=Blue bg=Reset mod=BOLD
 style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 
 === answer: a refusal keeps the item 80x24 mono
- ✻ Asked you a question (21:12)
+ ● Ask permission
 
+ ✻ Waiting for your answer (asked 21:12)
 
 
 
@@ -5259,7 +5386,6 @@ style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 
 ────────────────────────────────────────────────────────────────────────────────
  hello asks                                                      Expires in 23h
-
  Ship the release?
 
  git push --tags
@@ -5272,15 +5398,19 @@ style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 ────────────────────────────────────────────────────────────────────────────────
 hello
 
-style 9:0-79 fg=Reset bg=Reset mod=BOLD
-style 10:1-10 fg=Reset bg=Reset mod=BOLD
+style 0:1-1 fg=Reset bg=Reset mod=BOLD
+style 0:3-6 fg=Reset bg=Reset mod=BOLD
+style 2:0-39 fg=Reset bg=Reset mod=BOLD
+style 10:0-79 fg=Reset bg=Reset mod=BOLD
+style 11:1-10 fg=Reset bg=Reset mod=BOLD
 style 12:1-17 fg=Reset bg=Reset mod=BOLD
 style 20:10-42 fg=Reset bg=Reset mod=DIM
 style 21:0-79 fg=Reset bg=Reset mod=BOLD
 
 === answer: a refusal keeps the item 80x24 ascii
- * Asked you a question (21:12)
+ = Ask permission
 
+ * Waiting for your answer (asked 21:12)
 
 
 
@@ -5290,7 +5420,6 @@ style 21:0-79 fg=Reset bg=Reset mod=BOLD
 
 --------------------------------------------------------------------------------
  hello asks                                                      Expires in 23h
-
  Ship the release?
 
  git push --tags
@@ -5303,10 +5432,12 @@ style 21:0-79 fg=Reset bg=Reset mod=BOLD
 --------------------------------------------------------------------------------
 hello
 
-style 0:0-30 fg=DarkGray bg=Reset mod=NONE
-style 9:0-79 fg=Blue bg=Reset mod=BOLD
-style 10:1-10 fg=Blue bg=Reset mod=BOLD
-style 10:65-78 fg=DarkGray bg=Reset mod=NONE
+style 0:1-1 fg=Yellow bg=Reset mod=BOLD
+style 0:3-6 fg=Reset bg=Reset mod=BOLD
+style 2:0-39 fg=Yellow bg=Reset mod=BOLD
+style 10:0-79 fg=Blue bg=Reset mod=BOLD
+style 11:1-10 fg=Blue bg=Reset mod=BOLD
+style 11:65-78 fg=DarkGray bg=Reset mod=NONE
 style 12:1-17 fg=Reset bg=Reset mod=BOLD
 style 15:1-42 fg=DarkGray bg=Reset mod=NONE
 style 17:1-8 fg=DarkGray bg=Reset mod=NONE
@@ -5321,7 +5452,8 @@ style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 
 24 Nov
 
- ✻ Asked you a question (20:14)
+ ● Ask permission
+
 
 
 
@@ -5332,7 +5464,6 @@ style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 
 ────────────────────────────────────────────────────────────────────────────────
  archive asks                                                           EXPIRED
-
  Delete the old runs?
 
  rm -r runs/old
@@ -5343,10 +5474,10 @@ style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 archive
 
 style 1:0-5 fg=DarkGray bg=Reset mod=BOLD
-style 3:0-30 fg=DarkGray bg=Reset mod=NONE
-style 12:0-79 fg=Blue bg=Reset mod=BOLD
-style 13:1-12 fg=Blue bg=Reset mod=BOLD
-style 13:72-78 fg=Yellow bg=Reset mod=NONE
+style 3:3-6 fg=Reset bg=Reset mod=BOLD
+style 13:0-79 fg=Blue bg=Reset mod=BOLD
+style 14:1-12 fg=Blue bg=Reset mod=BOLD
+style 14:72-78 fg=Yellow bg=Reset mod=NONE
 style 15:1-20 fg=Reset bg=Reset mod=BOLD
 style 18:1-42 fg=DarkGray bg=Reset mod=NONE
 style 20:1-49 fg=DarkGray bg=Reset mod=DIM
@@ -5357,7 +5488,8 @@ style 22:0-6 fg=DarkGray bg=Reset mod=NONE
 
 24 Nov
 
- ✻ Asked you a question (20:14)
+ ● Ask permission
+
 
 
 
@@ -5368,7 +5500,6 @@ style 22:0-6 fg=DarkGray bg=Reset mod=NONE
 
 ────────────────────────────────────────────────────────────────────────────────
  archive asks                                                           EXPIRED
-
  Delete the old runs?
 
  rm -r runs/old
@@ -5379,8 +5510,9 @@ style 22:0-6 fg=DarkGray bg=Reset mod=NONE
 archive
 
 style 1:0-5 fg=Reset bg=Reset mod=BOLD
-style 12:0-79 fg=Reset bg=Reset mod=BOLD
-style 13:1-12 fg=Reset bg=Reset mod=BOLD
+style 3:3-6 fg=Reset bg=Reset mod=BOLD
+style 13:0-79 fg=Reset bg=Reset mod=BOLD
+style 14:1-12 fg=Reset bg=Reset mod=BOLD
 style 15:1-20 fg=Reset bg=Reset mod=BOLD
 style 20:1-49 fg=Reset bg=Reset mod=DIM
 style 21:0-79 fg=Reset bg=Reset mod=BOLD
@@ -5389,7 +5521,8 @@ style 21:0-79 fg=Reset bg=Reset mod=BOLD
 
 24 Nov
 
- * Asked you a question (20:14)
+ = Ask permission
+
 
 
 
@@ -5400,7 +5533,6 @@ style 21:0-79 fg=Reset bg=Reset mod=BOLD
 
 --------------------------------------------------------------------------------
  archive asks                                                           EXPIRED
-
  Delete the old runs?
 
  rm -r runs/old
@@ -5411,10 +5543,10 @@ style 21:0-79 fg=Reset bg=Reset mod=BOLD
 archive
 
 style 1:0-5 fg=DarkGray bg=Reset mod=BOLD
-style 3:0-30 fg=DarkGray bg=Reset mod=NONE
-style 12:0-79 fg=Blue bg=Reset mod=BOLD
-style 13:1-12 fg=Blue bg=Reset mod=BOLD
-style 13:72-78 fg=Yellow bg=Reset mod=NONE
+style 3:3-6 fg=Reset bg=Reset mod=BOLD
+style 13:0-79 fg=Blue bg=Reset mod=BOLD
+style 14:1-12 fg=Blue bg=Reset mod=BOLD
+style 14:72-78 fg=Yellow bg=Reset mod=NONE
 style 15:1-20 fg=Reset bg=Reset mod=BOLD
 style 18:1-42 fg=DarkGray bg=Reset mod=NONE
 style 20:1-49 fg=DarkGray bg=Reset mod=DIM
@@ -5422,9 +5554,9 @@ style 21:0-79 fg=Blue bg=Reset mod=BOLD
 style 22:0-6 fg=DarkGray bg=Reset mod=NONE
 
 === answer: a permission on offer 80x24 color
- ✻ Asked you a question (21:12)
+ ● Ask permission
 
-
+ ✻ Waiting for your answer (asked 21:12)
 
 
 
@@ -5433,7 +5565,6 @@ style 22:0-6 fg=DarkGray bg=Reset mod=NONE
 
 ────────────────────────────────────────────────────────────────────────────────
  hello asks                                                      Expires in 23h
-
  Ship the release?
 
  git push --tags
@@ -5444,22 +5575,25 @@ style 22:0-6 fg=DarkGray bg=Reset mod=NONE
    3. No, and tell hello what to do instead
 ────────────────────────────────────────────────────────────────────────────────
  Nothing is chosen yet · 1-3 or ↑/↓ to choose · Esc for later
+
 hello
 
-style 0:0-30 fg=DarkGray bg=Reset mod=NONE
+style 0:1-1 fg=Yellow bg=Reset mod=BOLD
+style 0:3-6 fg=Reset bg=Reset mod=BOLD
+style 2:0-39 fg=Yellow bg=Reset mod=BOLD
 style 9:0-79 fg=Blue bg=Reset mod=BOLD
 style 10:1-10 fg=Blue bg=Reset mod=BOLD
 style 10:65-78 fg=DarkGray bg=Reset mod=NONE
-style 12:1-17 fg=Reset bg=Reset mod=BOLD
-style 15:1-42 fg=DarkGray bg=Reset mod=NONE
-style 20:0-79 fg=Blue bg=Reset mod=BOLD
-style 21:1-60 fg=DarkGray bg=Reset mod=DIM
+style 11:1-17 fg=Reset bg=Reset mod=BOLD
+style 14:1-42 fg=DarkGray bg=Reset mod=NONE
+style 19:0-79 fg=Blue bg=Reset mod=BOLD
+style 20:1-60 fg=DarkGray bg=Reset mod=DIM
 style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 
 === answer: a permission on offer 80x24 mono
- ✻ Asked you a question (21:12)
+ ● Ask permission
 
-
+ ✻ Waiting for your answer (asked 21:12)
 
 
 
@@ -5468,7 +5602,6 @@ style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 
 ────────────────────────────────────────────────────────────────────────────────
  hello asks                                                      Expires in 23h
-
  Ship the release?
 
  git push --tags
@@ -5479,18 +5612,22 @@ style 22:0-4 fg=DarkGray bg=Reset mod=NONE
    3. No, and tell hello what to do instead
 ────────────────────────────────────────────────────────────────────────────────
  Nothing is chosen yet · 1-3 or ↑/↓ to choose · Esc for later
+
 hello
 
+style 0:1-1 fg=Reset bg=Reset mod=BOLD
+style 0:3-6 fg=Reset bg=Reset mod=BOLD
+style 2:0-39 fg=Reset bg=Reset mod=BOLD
 style 9:0-79 fg=Reset bg=Reset mod=BOLD
 style 10:1-10 fg=Reset bg=Reset mod=BOLD
-style 12:1-17 fg=Reset bg=Reset mod=BOLD
-style 20:0-79 fg=Reset bg=Reset mod=BOLD
-style 21:1-60 fg=Reset bg=Reset mod=DIM
+style 11:1-17 fg=Reset bg=Reset mod=BOLD
+style 19:0-79 fg=Reset bg=Reset mod=BOLD
+style 20:1-60 fg=Reset bg=Reset mod=DIM
 
 === answer: a permission on offer 80x24 ascii
- * Asked you a question (21:12)
+ = Ask permission
 
-
+ * Waiting for your answer (asked 21:12)
 
 
 
@@ -5499,7 +5636,6 @@ style 21:1-60 fg=Reset bg=Reset mod=DIM
 
 --------------------------------------------------------------------------------
  hello asks                                                      Expires in 23h
-
  Ship the release?
 
  git push --tags
@@ -5510,21 +5646,25 @@ style 21:1-60 fg=Reset bg=Reset mod=DIM
    3. No, and tell hello what to do instead
 --------------------------------------------------------------------------------
  Nothing is chosen yet - 1-3 or ^/v to choose - Esc for later
+
 hello
 
-style 0:0-30 fg=DarkGray bg=Reset mod=NONE
+style 0:1-1 fg=Yellow bg=Reset mod=BOLD
+style 0:3-6 fg=Reset bg=Reset mod=BOLD
+style 2:0-39 fg=Yellow bg=Reset mod=BOLD
 style 9:0-79 fg=Blue bg=Reset mod=BOLD
 style 10:1-10 fg=Blue bg=Reset mod=BOLD
 style 10:65-78 fg=DarkGray bg=Reset mod=NONE
-style 12:1-17 fg=Reset bg=Reset mod=BOLD
-style 15:1-42 fg=DarkGray bg=Reset mod=NONE
-style 20:0-79 fg=Blue bg=Reset mod=BOLD
-style 21:1-60 fg=DarkGray bg=Reset mod=DIM
+style 11:1-17 fg=Reset bg=Reset mod=BOLD
+style 14:1-42 fg=DarkGray bg=Reset mod=NONE
+style 19:0-79 fg=Blue bg=Reset mod=BOLD
+style 20:1-60 fg=DarkGray bg=Reset mod=DIM
 style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 
 === answer: the permission chosen 80x24 color
- ✻ Asked you a question (21:12)
+ ● Ask permission
 
+ ✻ Waiting for your answer (asked 21:12)
 
 
 
@@ -5536,35 +5676,35 @@ style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 
 ────────────────────────────────────────────────────────────────────────────────
  hello asks                                                      Expires in 23h
-
  Ship the release?
 
  git push --tags
  in ~/code/shop, your checkout, branch main
 
- ❯ Yes, and don't ask again for this exact command until ‹ tomorrow 21:14 ›
-   Enter to send   ←/→ to change the end   Esc to change
+ ❯ 2. Yes, and don't ask again for this exact command until ‹ tomorrow 21:14 ›
+      Enter to send   ←/→ to change the end   Esc to change
 ────────────────────────────────────────────────────────────────────────────────
 hello
 
-style 0:0-30 fg=DarkGray bg=Reset mod=NONE
-style 11:0-79 fg=Blue bg=Reset mod=BOLD
-style 12:1-10 fg=Blue bg=Reset mod=BOLD
-style 12:65-78 fg=DarkGray bg=Reset mod=NONE
+style 0:1-1 fg=Yellow bg=Reset mod=BOLD
+style 0:3-6 fg=Reset bg=Reset mod=BOLD
+style 2:0-39 fg=Yellow bg=Reset mod=BOLD
+style 12:0-79 fg=Blue bg=Reset mod=BOLD
+style 13:1-10 fg=Blue bg=Reset mod=BOLD
+style 13:65-78 fg=DarkGray bg=Reset mod=NONE
 style 14:1-17 fg=Reset bg=Reset mod=BOLD
 style 17:1-42 fg=DarkGray bg=Reset mod=NONE
-style 19:1-56 fg=Reset bg=Reset mod=BOLD
-style 19:57-57 fg=DarkGray bg=Reset mod=DIM
-style 19:58-73 fg=Reset bg=Reset mod=BOLD
-style 19:74-74 fg=DarkGray bg=Reset mod=DIM
-style 20:1-2 fg=Reset bg=Reset mod=BOLD
-style 20:3-55 fg=DarkGray bg=Reset mod=DIM
+style 19:1-77 fg=Blue bg=Reset mod=BOLD
+style 20:1-5 fg=DarkGray bg=Reset mod=DIM
+style 20:6-18 fg=Reset bg=Reset mod=BOLD
+style 20:19-58 fg=DarkGray bg=Reset mod=DIM
 style 21:0-79 fg=Blue bg=Reset mod=BOLD
 style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 
 === answer: the permission chosen 80x24 mono
- ✻ Asked you a question (21:12)
+ ● Ask permission
 
+ ✻ Waiting for your answer (asked 21:12)
 
 
 
@@ -5576,31 +5716,32 @@ style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 
 ────────────────────────────────────────────────────────────────────────────────
  hello asks                                                      Expires in 23h
-
  Ship the release?
 
  git push --tags
  in ~/code/shop, your checkout, branch main
 
- ❯ Yes, and don't ask again for this exact command until ‹ tomorrow 21:14 ›
-   Enter to send   ←/→ to change the end   Esc to change
+ ❯ 2. Yes, and don't ask again for this exact command until ‹ tomorrow 21:14 ›
+      Enter to send   ←/→ to change the end   Esc to change
 ────────────────────────────────────────────────────────────────────────────────
 hello
 
-style 11:0-79 fg=Reset bg=Reset mod=BOLD
-style 12:1-10 fg=Reset bg=Reset mod=BOLD
+style 0:1-1 fg=Reset bg=Reset mod=BOLD
+style 0:3-6 fg=Reset bg=Reset mod=BOLD
+style 2:0-39 fg=Reset bg=Reset mod=BOLD
+style 12:0-79 fg=Reset bg=Reset mod=BOLD
+style 13:1-10 fg=Reset bg=Reset mod=BOLD
 style 14:1-17 fg=Reset bg=Reset mod=BOLD
-style 19:1-56 fg=Reset bg=Reset mod=BOLD
-style 19:57-57 fg=Reset bg=Reset mod=DIM
-style 19:58-73 fg=Reset bg=Reset mod=BOLD
-style 19:74-74 fg=Reset bg=Reset mod=DIM
-style 20:1-2 fg=Reset bg=Reset mod=BOLD
-style 20:3-55 fg=Reset bg=Reset mod=DIM
+style 19:1-77 fg=Reset bg=Reset mod=BOLD
+style 20:1-5 fg=Reset bg=Reset mod=DIM
+style 20:6-18 fg=Reset bg=Reset mod=BOLD
+style 20:19-58 fg=Reset bg=Reset mod=DIM
 style 21:0-79 fg=Reset bg=Reset mod=BOLD
 
 === answer: the permission chosen 80x24 ascii
- * Asked you a question (21:12)
+ = Ask permission
 
+ * Waiting for your answer (asked 21:12)
 
 
 
@@ -5612,29 +5753,28 @@ style 21:0-79 fg=Reset bg=Reset mod=BOLD
 
 --------------------------------------------------------------------------------
  hello asks                                                      Expires in 23h
-
  Ship the release?
 
  git push --tags
  in ~/code/shop, your checkout, branch main
 
- > Yes, and don't ask again for this exact command until < tomorrow 21:14 >
-   Enter to send   </> to change the end   Esc to change
+ > 2. Yes, and don't ask again for this exact command until < tomorrow 21:14 >
+      Enter to send   </> to change the end   Esc to change
 --------------------------------------------------------------------------------
 hello
 
-style 0:0-30 fg=DarkGray bg=Reset mod=NONE
-style 11:0-79 fg=Blue bg=Reset mod=BOLD
-style 12:1-10 fg=Blue bg=Reset mod=BOLD
-style 12:65-78 fg=DarkGray bg=Reset mod=NONE
+style 0:1-1 fg=Yellow bg=Reset mod=BOLD
+style 0:3-6 fg=Reset bg=Reset mod=BOLD
+style 2:0-39 fg=Yellow bg=Reset mod=BOLD
+style 12:0-79 fg=Blue bg=Reset mod=BOLD
+style 13:1-10 fg=Blue bg=Reset mod=BOLD
+style 13:65-78 fg=DarkGray bg=Reset mod=NONE
 style 14:1-17 fg=Reset bg=Reset mod=BOLD
 style 17:1-42 fg=DarkGray bg=Reset mod=NONE
-style 19:1-56 fg=Reset bg=Reset mod=BOLD
-style 19:57-57 fg=DarkGray bg=Reset mod=DIM
-style 19:58-73 fg=Reset bg=Reset mod=BOLD
-style 19:74-74 fg=DarkGray bg=Reset mod=DIM
-style 20:1-2 fg=Reset bg=Reset mod=BOLD
-style 20:3-55 fg=DarkGray bg=Reset mod=DIM
+style 19:1-77 fg=Blue bg=Reset mod=BOLD
+style 20:1-5 fg=DarkGray bg=Reset mod=DIM
+style 20:6-18 fg=Reset bg=Reset mod=BOLD
+style 20:19-58 fg=DarkGray bg=Reset mod=DIM
 style 21:0-79 fg=Blue bg=Reset mod=BOLD
 style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 
@@ -5989,7 +6129,7 @@ style 18:73-78 fg=DarkGray bg=Reset mod=NONE
      rename         rename the conversation on screen
      refresh        read everything again now
      Ctrl+L Redraw  Clear the terminal and draw the whole screen again
-     (1/24)
+     (1/22)
 digest
 
 style 5:29-34 fg=Reset bg=Reset mod=BOLD
@@ -6048,7 +6188,7 @@ style 22:0-5 fg=DarkGray bg=Reset mod=NONE
      rename         rename the conversation on screen
      refresh        read everything again now
      Ctrl+L Redraw  Clear the terminal and draw the whole screen again
-     (1/24)
+     (1/22)
 digest
 
 style 13:49-54 fg=Reset bg=Reset mod=BOLD
@@ -6119,7 +6259,7 @@ Too small · Ctrl+D Exit
      rename         rename the conversation on screen
      refresh        read everything again now
      Ctrl+L Redraw  Clear the terminal and draw the whole screen again
-     (1/24)
+     (1/22)
 digest
 
 style 5:29-34 fg=Reset bg=Reset mod=BOLD
@@ -6178,7 +6318,7 @@ style 22:0-5 fg=DarkGray bg=Reset mod=NONE
      rename         rename the conversation on screen
      refresh        read everything again now
      Ctrl+L Redraw  Clear the terminal and draw the whole screen again
-     (1/24)
+     (1/22)
 digest
 
 style 13:49-54 fg=Reset bg=Reset mod=BOLD
@@ -6249,7 +6389,7 @@ Too small - Ctrl+D Exit
      rename         rename the conversation on screen
      refresh        read everything again now
      Ctrl+L Redraw  Clear the terminal and draw the whole screen again
-     (1/24)
+     (1/22)
 digest
 
 style 5:29-34 fg=Reset bg=Reset mod=BOLD
@@ -6278,7 +6418,7 @@ style 20:12-12 fg=Reset bg=Reset mod=BOLD | REVERSED
   Tab Bots                Open the bots list
   ↑↓ Scroll               Scroll the text one row up or down
   Enter Type              Start typing a message to the bot
-    ↓ 83 more lines
+    ↓ 85 more lines
 
  ──────────────────────────────────────────────────────────────────────────────
  ❯ Message hello
@@ -6317,7 +6457,7 @@ style 23:25-29 fg=DarkGray bg=Reset mod=NONE
   Tab Bots                Open the bots list
   ↑↓ Scroll               Scroll the text one row up or down
   Enter Type              Start typing a message to the bot
-    ↓ 83 more lines
+    ↓ 85 more lines
 
  ──────────────────────────────────────────────────────────────────────────────
  ❯ Message hello
@@ -6352,7 +6492,7 @@ style 23:9-10 fg=Reset bg=Reset mod=BOLD
   Tab Bots                Open the bots list
   ^v Scroll               Scroll the text one row up or down
   Enter Type              Start typing a message to the bot
-    v 83 more lines
+    v 85 more lines
 
  ------------------------------------------------------------------------------
  > Message hello
@@ -6395,7 +6535,7 @@ style 23:25-29 fg=DarkGray bg=Reset mod=NONE
   ? Help                  Open this list of keys for what you are on
   Ctrl+D Exit             Press twice to leave the screen, the second press
                           quits
-    ↓ 77 more lines
+    ↓ 81 more lines
  HELP    ↑↓ Scroll    Esc Back
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
@@ -6430,7 +6570,7 @@ style 23:25-29 fg=DarkGray bg=Reset mod=NONE
   ? Help                  Open this list of keys for what you are on
   Ctrl+D Exit             Press twice to leave the screen, the second press
                           quits
-    ↓ 77 more lines
+    ↓ 81 more lines
  HELP    ↑↓ Scroll    Esc Back
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=Reset bg=Reset mod=DIM
@@ -6463,7 +6603,7 @@ style 23:9-10 fg=Reset bg=Reset mod=BOLD
   ? Help                  Open this list of keys for what you are on
   Ctrl+D Exit             Press twice to leave the screen, the second press
                           quits
-    v 77 more lines
+    v 81 more lines
  HELP    ^v Scroll    Esc Back
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
@@ -6603,7 +6743,7 @@ cursor 4,20
      pause    hold its schedule
      resume   start its schedule again
      enable   let it run
-     (1/33)
+     (1/30)
 hello
 
 style 1:0-91 fg=Blue bg=Reset mod=NONE
@@ -6646,7 +6786,7 @@ style 8:0-4 fg=DarkGray bg=Reset mod=NONE
   Ctrl+N       Go to the next question
   Ctrl+T       Read each step of this bot
   Tab          Go between the bots and the page
-    ↓ 87 more lines
+    ↓ 90 more lines
  ❯ Message hello
 ────────────────────────────────────────────────────────────────────────────────────────────
  HELP    ↑↓ Scroll    Esc Back
@@ -6667,7 +6807,7 @@ style 11:25-29 fg=DarkGray bg=Reset mod=NONE
   ↑↓  Enter    Pick a bot and open it
   Enter        Send your message
   Ctrl+N       Go to the next question
-    ↓ 94 more lines
+    ↓ 96 more lines
  ❯ Message hello
 ────────────────────────────────────────────────────────────────────────────────
  HELP    ↑↓ Scroll    Esc Back
@@ -6692,7 +6832,7 @@ style 9:25-29 fg=DarkGray bg=Reset mod=NONE
   Tab          Go between the bots and the page
   Ctrl+C       Stop this bot. Enter says yes
   Ctrl+D       Twice: leave the app, every run goes on
-    ↓ 88 more lines
+    ↓ 92 more lines
  HELP    ↑↓ Scroll    Esc Back
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:2-77 fg=Blue bg=Reset mod=BOLD
@@ -6725,7 +6865,7 @@ style 11:25-29 fg=DarkGray bg=Reset mod=NONE
   ? Help                  Open this list of keys for what you are on
   Ctrl+D Exit             Press twice to leave the screen, the second press
                           quits
-    ↓ 77 more lines
+    ↓ 81 more lines
  HELP    ↑↓ Scroll    Esc Back
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=Reset bg=Reset mod=DIM
@@ -6758,7 +6898,7 @@ style 23:9-10 fg=Reset bg=Reset mod=BOLD
   ? Help                  Open this list of keys for what you are on
   Ctrl+D Exit             Press twice to leave the screen, the second press
                           quits
-    v 77 more lines
+    v 81 more lines
  HELP    ^v Scroll    Esc Back
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
@@ -6792,7 +6932,7 @@ style 23:25-29 fg=DarkGray bg=Reset mod=NONE
      pause    hold its schedule
      resume   start its schedule again
      enable   let it run
-     (1/33)
+     (1/30)
 digest
 
 style 5:30-35 fg=Reset bg=Reset mod=BOLD
@@ -6831,7 +6971,7 @@ style 22:0-5 fg=DarkGray bg=Reset mod=NONE
      pause    hold its schedule
      resume   start its schedule again
      enable   let it run
-     (1/33)
+     (1/30)
 digest
 
 style 5:30-35 fg=Reset bg=Reset mod=BOLD
@@ -6859,7 +6999,7 @@ style 16:3-28 fg=Reset bg=Reset mod=BOLD | REVERSED
      pause    hold its schedule
      resume   start its schedule again
      enable   let it run
-     (1/33)
+     (1/30)
 digest
 
 style 5:30-35 fg=Reset bg=Reset mod=BOLD
@@ -6969,130 +7109,130 @@ style 22:0-5 fg=DarkGray bg=Reset mod=NONE
 
 === palette: the body draws blank beside it 80x24 color
  ──────────────────────────────────────────────────────────────────────────────
- Commands                                                               1 of 22
+ Commands                                                               1 of 19
 
  /
 
-   bots             open the bots list over the page, or close it · Alt+S
-   health           what each bot needs · Alt+E
-   help             every key of where you are · ?
-   answer           hello: Ship the release?
-   permissions      what runs without asking
-   refresh          read everything again now
-   settings         the flags this screen started with
-   is:needs         list only the bots that need you
-   is:answered      list only the bots with an answered question
-   answered today   list only the bots you answered today
-   ask              ask @bot @bot <text>: one message to each bot named
-   Tab Bots         Open the bots list
-   d Detail         Show the conversation's fields where no message can be…
-   Ctrl+F Search    Search the transcript, then n and N to step
-   Ctrl+O Output    Open or fold all tool output on the page
-   Enter Type       Start typing a message to the bot
-   Ctrl+L Redraw    Clear the terminal and draw the whole screen again
-   Alt+H Highlight  Turn code colouring in replies off or back on
-   Ctrl+Z Suspend   Suspend the screen to the shell, fg brings it back
+   bots                  open the bots list over the page, or close it · Alt+S
+   health                what each bot needs · Alt+E
+   help                  every key of where you are · ?
+   answer                hello: Ship the release?
+   permissions           what runs without asking
+   refresh               read everything again now
+   settings              the flags this screen started with
+   ask                   ask @bot @bot <text>: one message to each bot named
+   Tab Bots              Open the bots list
+   d Detail              Show the conversation's fields where no message can…
+   Ctrl+F Search         Search the transcript, then n and N to step
+   Ctrl+O Output         Open or fold all tool output on the page
+   Enter Type            Start typing a message to the bot
+   Ctrl+L Redraw         Clear the terminal and draw the whole screen again
+   Alt+H Highlight       Turn code colouring in replies off or back on
+   Ctrl+Z Suspend        Suspend the screen to the shell, fg brings it back
+   Ctrl+N Next question  Open the next question waiting on you
+   Ctrl+X Take back      Take back the newest answer while its run waits and…
+   Esc Bots              Go back to the bots list
 style 0:1-78 fg=Blue bg=Reset mod=BOLD
 style 1:1-8 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 1:72-78 fg=DarkGray bg=Reset mod=NONE
 style 5:1-2 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 5:20-72 fg=DarkGray bg=Reset mod=NONE
-style 6:20-46 fg=DarkGray bg=Reset mod=NONE
-style 7:20-49 fg=DarkGray bg=Reset mod=NONE
-style 8:20-43 fg=DarkGray bg=Reset mod=NONE
-style 9:20-43 fg=DarkGray bg=Reset mod=NONE
-style 10:20-44 fg=DarkGray bg=Reset mod=NONE
-style 11:20-53 fg=DarkGray bg=Reset mod=NONE
-style 12:20-51 fg=DarkGray bg=Reset mod=NONE
-style 13:20-63 fg=DarkGray bg=Reset mod=NONE
-style 14:20-56 fg=DarkGray bg=Reset mod=NONE
-style 15:20-70 fg=DarkGray bg=Reset mod=NONE
-style 16:20-37 fg=DarkGray bg=Reset mod=NONE
-style 17:20-74 fg=DarkGray bg=Reset mod=NONE
-style 18:20-62 fg=DarkGray bg=Reset mod=NONE
-style 19:20-59 fg=DarkGray bg=Reset mod=NONE
-style 20:20-52 fg=DarkGray bg=Reset mod=NONE
-style 21:20-69 fg=DarkGray bg=Reset mod=NONE
-style 22:20-64 fg=DarkGray bg=Reset mod=NONE
-style 23:20-69 fg=DarkGray bg=Reset mod=NONE
+style 5:25-77 fg=DarkGray bg=Reset mod=NONE
+style 6:25-51 fg=DarkGray bg=Reset mod=NONE
+style 7:25-54 fg=DarkGray bg=Reset mod=NONE
+style 8:25-48 fg=DarkGray bg=Reset mod=NONE
+style 9:25-48 fg=DarkGray bg=Reset mod=NONE
+style 10:25-49 fg=DarkGray bg=Reset mod=NONE
+style 11:25-58 fg=DarkGray bg=Reset mod=NONE
+style 12:25-75 fg=DarkGray bg=Reset mod=NONE
+style 13:25-42 fg=DarkGray bg=Reset mod=NONE
+style 14:25-76 fg=DarkGray bg=Reset mod=NONE
+style 15:25-67 fg=DarkGray bg=Reset mod=NONE
+style 16:25-64 fg=DarkGray bg=Reset mod=NONE
+style 17:25-57 fg=DarkGray bg=Reset mod=NONE
+style 18:25-74 fg=DarkGray bg=Reset mod=NONE
+style 19:25-69 fg=DarkGray bg=Reset mod=NONE
+style 20:25-74 fg=DarkGray bg=Reset mod=NONE
+style 21:25-61 fg=DarkGray bg=Reset mod=NONE
+style 22:25-76 fg=DarkGray bg=Reset mod=NONE
+style 23:25-48 fg=DarkGray bg=Reset mod=NONE
 
 === palette: the body draws blank beside it 80x24 mono
  ──────────────────────────────────────────────────────────────────────────────
- Commands                                                               1 of 22
+ Commands                                                               1 of 19
 
  /
 
-   bots             open the bots list over the page, or close it · Alt+S
-   health           what each bot needs · Alt+E
-   help             every key of where you are · ?
-   answer           hello: Ship the release?
-   permissions      what runs without asking
-   refresh          read everything again now
-   settings         the flags this screen started with
-   is:needs         list only the bots that need you
-   is:answered      list only the bots with an answered question
-   answered today   list only the bots you answered today
-   ask              ask @bot @bot <text>: one message to each bot named
-   Tab Bots         Open the bots list
-   d Detail         Show the conversation's fields where no message can be…
-   Ctrl+F Search    Search the transcript, then n and N to step
-   Ctrl+O Output    Open or fold all tool output on the page
-   Enter Type       Start typing a message to the bot
-   Ctrl+L Redraw    Clear the terminal and draw the whole screen again
-   Alt+H Highlight  Turn code colouring in replies off or back on
-   Ctrl+Z Suspend   Suspend the screen to the shell, fg brings it back
+   bots                  open the bots list over the page, or close it · Alt+S
+   health                what each bot needs · Alt+E
+   help                  every key of where you are · ?
+   answer                hello: Ship the release?
+   permissions           what runs without asking
+   refresh               read everything again now
+   settings              the flags this screen started with
+   ask                   ask @bot @bot <text>: one message to each bot named
+   Tab Bots              Open the bots list
+   d Detail              Show the conversation's fields where no message can…
+   Ctrl+F Search         Search the transcript, then n and N to step
+   Ctrl+O Output         Open or fold all tool output on the page
+   Enter Type            Start typing a message to the bot
+   Ctrl+L Redraw         Clear the terminal and draw the whole screen again
+   Alt+H Highlight       Turn code colouring in replies off or back on
+   Ctrl+Z Suspend        Suspend the screen to the shell, fg brings it back
+   Ctrl+N Next question  Open the next question waiting on you
+   Ctrl+X Take back      Take back the newest answer while its run waits and…
+   Esc Bots              Go back to the bots list
 style 0:1-78 fg=Reset bg=Reset mod=BOLD
 style 1:1-8 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 5:1-2 fg=Reset bg=Reset mod=BOLD | REVERSED
 
 === palette: the body draws blank beside it 80x24 ascii
  ------------------------------------------------------------------------------
- Commands                                                               1 of 22
+ Commands                                                               1 of 19
 
  /
 
-   bots             open the bots list over the page, or close it - Alt+S
-   health           what each bot needs - Alt+E
-   help             every key of where you are - ?
-   answer           hello: Ship the release?
-   permissions      what runs without asking
-   refresh          read everything again now
-   settings         the flags this screen started with
-   is:needs         list only the bots that need you
-   is:answered      list only the bots with an answered question
-   answered today   list only the bots you answered today
-   ask              ask @bot @bot <text>: one message to each bot named
-   Tab Bots         Open the bots list
-   d Detail         Show the conversation's fields where no message can be...
-   Ctrl+F Search    Search the transcript, then n and N to step
-   Ctrl+O Output    Open or fold all tool output on the page
-   Enter Type       Start typing a message to the bot
-   Ctrl+L Redraw    Clear the terminal and draw the whole screen again
-   Alt+H Highlight  Turn code colouring in replies off or back on
-   Ctrl+Z Suspend   Suspend the screen to the shell, fg brings it back
+   bots                  open the bots list over the page, or close it - Alt+S
+   health                what each bot needs - Alt+E
+   help                  every key of where you are - ?
+   answer                hello: Ship the release?
+   permissions           what runs without asking
+   refresh               read everything again now
+   settings              the flags this screen started with
+   ask                   ask @bot @bot <text>: one message to each bot named
+   Tab Bots              Open the bots list
+   d Detail              Show the conversation's fields where no message can...
+   Ctrl+F Search         Search the transcript, then n and N to step
+   Ctrl+O Output         Open or fold all tool output on the page
+   Enter Type            Start typing a message to the bot
+   Ctrl+L Redraw         Clear the terminal and draw the whole screen again
+   Alt+H Highlight       Turn code colouring in replies off or back on
+   Ctrl+Z Suspend        Suspend the screen to the shell, fg brings it back
+   Ctrl+N Next question  Open the next question waiting on you
+   Ctrl+X Take back      Take back the newest answer while its run waits and...
+   Esc Bots              Go back to the bots list
 style 0:1-78 fg=Blue bg=Reset mod=BOLD
 style 1:1-8 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 1:72-78 fg=DarkGray bg=Reset mod=NONE
 style 5:1-2 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 5:20-72 fg=DarkGray bg=Reset mod=NONE
-style 6:20-46 fg=DarkGray bg=Reset mod=NONE
-style 7:20-49 fg=DarkGray bg=Reset mod=NONE
-style 8:20-43 fg=DarkGray bg=Reset mod=NONE
-style 9:20-43 fg=DarkGray bg=Reset mod=NONE
-style 10:20-44 fg=DarkGray bg=Reset mod=NONE
-style 11:20-53 fg=DarkGray bg=Reset mod=NONE
-style 12:20-51 fg=DarkGray bg=Reset mod=NONE
-style 13:20-63 fg=DarkGray bg=Reset mod=NONE
-style 14:20-56 fg=DarkGray bg=Reset mod=NONE
-style 15:20-70 fg=DarkGray bg=Reset mod=NONE
-style 16:20-37 fg=DarkGray bg=Reset mod=NONE
-style 17:20-76 fg=DarkGray bg=Reset mod=NONE
-style 18:20-62 fg=DarkGray bg=Reset mod=NONE
-style 19:20-59 fg=DarkGray bg=Reset mod=NONE
-style 20:20-52 fg=DarkGray bg=Reset mod=NONE
-style 21:20-69 fg=DarkGray bg=Reset mod=NONE
-style 22:20-64 fg=DarkGray bg=Reset mod=NONE
-style 23:20-69 fg=DarkGray bg=Reset mod=NONE
+style 5:25-77 fg=DarkGray bg=Reset mod=NONE
+style 6:25-51 fg=DarkGray bg=Reset mod=NONE
+style 7:25-54 fg=DarkGray bg=Reset mod=NONE
+style 8:25-48 fg=DarkGray bg=Reset mod=NONE
+style 9:25-48 fg=DarkGray bg=Reset mod=NONE
+style 10:25-49 fg=DarkGray bg=Reset mod=NONE
+style 11:25-58 fg=DarkGray bg=Reset mod=NONE
+style 12:25-75 fg=DarkGray bg=Reset mod=NONE
+style 13:25-42 fg=DarkGray bg=Reset mod=NONE
+style 14:25-78 fg=DarkGray bg=Reset mod=NONE
+style 15:25-67 fg=DarkGray bg=Reset mod=NONE
+style 16:25-64 fg=DarkGray bg=Reset mod=NONE
+style 17:25-57 fg=DarkGray bg=Reset mod=NONE
+style 18:25-74 fg=DarkGray bg=Reset mod=NONE
+style 19:25-69 fg=DarkGray bg=Reset mod=NONE
+style 20:25-74 fg=DarkGray bg=Reset mod=NONE
+style 21:25-61 fg=DarkGray bg=Reset mod=NONE
+style 22:25-78 fg=DarkGray bg=Reset mod=NONE
+style 23:25-48 fg=DarkGray bg=Reset mod=NONE
 
 === palette: the confirm line waits 80x24 color
 
@@ -7594,7 +7734,7 @@ cursor 3,20
   Tab
     Go between the
     bots and the page
-    ↓ 296 more lines
+    ↓ 303 more lines
 
  ──────────────────────
  ❯ Message hello
@@ -7631,7 +7771,7 @@ style 23:10-14 fg=DarkGray bg=Reset mod=NONE
     Stop this bot. Enter says yes
   Ctrl+D
     Twice: leave the app, every run
-    ↓ 207 more lines
+    ↓ 212 more lines
 
  ──────────────────────────────────────
  ❯ Message hello
@@ -7669,7 +7809,7 @@ style 23:25-29 fg=DarkGray bg=Reset mod=NONE
   Tab Bots                Open the bots list
   ↑↓ Scroll               Scroll the text one row up or down
   Enter Type              Start typing a message to the bot
-    ↓ 83 more lines
+    ↓ 85 more lines
 
  ──────────────────────────────────────────────────────────────────────────────
  ❯ Message hello
@@ -7711,7 +7851,7 @@ style 23:25-29 fg=DarkGray bg=Reset mod=NONE
   pause    hold its sch…
   resume   start its sc…
   enable   let it run
-  (1/38)
+  (1/35)
 hello
 
 style 0:0-20 fg=DarkGray bg=Reset mod=NONE
@@ -7751,7 +7891,7 @@ style 22:0-4 fg=DarkGray bg=Reset mod=NONE
      pause    hold its schedule
      resume   start its schedule again
      enable   let it run
-     (1/38)
+     (1/35)
 hello
 
 style 0:0-20 fg=DarkGray bg=Reset mod=NONE
@@ -7792,7 +7932,7 @@ style 22:0-4 fg=DarkGray bg=Reset mod=NONE
      pause    hold its schedule
      resume   start its schedule again
      enable   let it run
-     (1/38)
+     (1/35)
 hello
 
 style 0:0-20 fg=DarkGray bg=Reset mod=NONE

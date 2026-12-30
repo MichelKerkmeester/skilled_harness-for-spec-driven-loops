@@ -482,11 +482,12 @@ mod tests {
     /// The widths a copy is checked at, from the narrowest frame to a wide one.
     const WIDTHS: [u16; 9] = [24, 30, 40, 48, 59, 60, 72, 80, 120];
 
-    /// Drags from one cell to another and returns what the release copies.
+    /// Drags from one cell to another as the pointer does, with a press that acts on nothing until
+    /// the button comes up, and returns what the release copies.
     fn dragged(state: &mut State, from: (u16, u16), to: (u16, u16)) -> String {
         update(
             state,
-            Msg::Click {
+            Msg::Press {
                 column: from.0,
                 row: from.1,
             },
@@ -541,7 +542,8 @@ mod tests {
         let body = crate::layout::frame::body_rect(state);
         let panel = crate::layout::palette::health(state, body).panel;
         let to = (state.size.cols - 2, state.size.rows - 4);
-        dragged(state, (panel.x, panel.y + 2), to)
+        // The first column holds only the pick mark and lies outside the text a drag selects.
+        dragged(state, (panel.x + 1, panel.y + 2), to)
     }
 
     /// A code line the pane wraps keeps every blank that stands at a break.

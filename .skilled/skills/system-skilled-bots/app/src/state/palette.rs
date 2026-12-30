@@ -13,7 +13,7 @@ use crate::keys::{self, Action, Context, KeyMatch};
 use crate::model::{asked_text, InboxItem, RunEntry, TimelineEntry};
 use crate::text::{count, printable};
 
-use super::attention::{waiting_items, PanelFilter};
+use super::attention::waiting_items;
 use super::chat::chat_bots;
 use super::identity::{bot_name, conversation_title};
 use super::messages::Verb;
@@ -42,6 +42,20 @@ pub struct Palette {
     pub armed_by_move: bool,
     /// Why the last command refused to run, drawn in the menu until the filter changes.
     pub refusal: Option<String>,
+    /// The confirm line the last frame drew whole, absent where it drew none. A yes counts only
+    /// for this line.
+    pub drawn: Option<ConfirmLine>,
+}
+
+/// A confirm line as one frame drew it: what a yes would act on and the words that asked for it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ConfirmLine {
+    /// The question the pass would answer, on the pass's line.
+    pub pass: Option<ItemId>,
+    /// The verb and its bot, on a verb's line.
+    pub verb: Option<(Verb, BotId)>,
+    /// What the line says.
+    pub words: String,
 }
 
 /// One command the menu lists.
@@ -68,8 +82,6 @@ pub enum Command {
     OlderSteps(String),
     /// Open the settings page: how the screen was started and the flag that changes each setting.
     Settings,
-    /// Keep only the bots this filter names in the bots panel.
-    Filter(PanelFilter),
     /// Send the text after the named bots to each of them, one chat message per bot.
     Ask,
     /// Write the shown conversation to the shell as plain text once the screen exits.
@@ -113,7 +125,6 @@ impl Command {
             Command::Live | Command::OlderSteps(_) => "steps",
             Command::Transcript => "transcript",
             Command::Settings => "settings",
-            Command::Filter(filter) => filter.word(),
             Command::Ask => "ask",
             Command::Print => "print",
             Command::Answer(_) => "answer",
@@ -362,24 +373,6 @@ pub fn palette_listed(state: &State) -> Vec<MenuEntry> {
         detail: "the flags this screen started with".to_string(),
         key: None,
     });
-    // The filters are the one-list views the tabs used to give: what waits, and what was answered.
-    for (filter, detail) in [
-        (PanelFilter::Needs, "list only the bots that need you"),
-        (
-            PanelFilter::Answered,
-            "list only the bots with an answered question",
-        ),
-        (
-            PanelFilter::AnsweredToday,
-            "list only the bots you answered today",
-        ),
-    ] {
-        entries.push(MenuEntry {
-            command: Command::Filter(filter),
-            detail: detail.to_string(),
-            key: None,
-        });
-    }
     entries.push(MenuEntry {
         command: Command::Ask,
         detail: "ask @bot @bot <text>: one message to each bot named".to_string(),
@@ -399,9 +392,6 @@ pub fn palette_listed(state: &State) -> Vec<MenuEntry> {
             Action::OpenLive => Some(Command::Live),
             Action::OpenHealth => Some(Command::Health),
             Action::OpenHelp => Some(Command::Help),
-            Action::PauseBot => bot
-                .as_ref()
-                .map(|bot| Command::Verb(pause_verb(state, &bot.0))),
             _ => None,
         };
         let entry = named.and_then(|named| entries.iter_mut().find(|it| it.command == named));
@@ -701,7 +691,7 @@ pub(crate) fn palette_keys(state: &State) -> Vec<(&'static str, Action)> {
         // Nor is a letter that is text on this page.
         if matches!(
             action,
-            Action::OpenPalette | Action::Exit(_) | Action::TypeChar(_)
+            Action::OpenPalette | Action::Exit(_) | Action::TypeChar(_) | Action::SearchDelete
         ) {
             continue;
         }

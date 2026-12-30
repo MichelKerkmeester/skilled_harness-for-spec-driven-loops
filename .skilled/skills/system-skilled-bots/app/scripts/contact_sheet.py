@@ -26,7 +26,7 @@ DEFAULT_OUT = Path(__file__).resolve().parents[2] / "assets/screenshots/contact-
 WIDE = [
     ("conversation/conversation-reply", "Conversation: a reply and the input"),
     ("question/question", "Question a bot waits on"),
-    ("bots-list/bots-list", "Bots list over the page"),
+    ("bots-list/bots-list", "Bots list in the place of the input"),
     ("run-detail/run-detail", "Run detail"),
     ("command-menu/command-menu", "Command menu"),
     ("first-run/first-run", "First run, no bot yet"),

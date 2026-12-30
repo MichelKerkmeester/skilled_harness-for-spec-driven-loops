@@ -64,7 +64,7 @@ The foot rows that name the keys and the place on screen.
 | `conversation` | Two quiet rows name folder and branch and bot then run values and model |
 | `warning` | A failed read stands in place of the folder and bot words |
 | `waiting cue` | A yellow cue at the right edge names a bot that waits |
-| `health` | `HEALTH` chip with scroll and ids and close hints |
+| `health` | The health list draws its own hint row. The two quiet rows stand under it |
 | `live` | `LIVE` chip with open and move and back and stop hints |
 | `stop asking` | `READ` chip with Enter Stop and Esc Keep and Ctrl+C Leave hints |
 | `no chip` | At 24 columns no chip stands and Enter Type and Esc Bots remain |
@@ -273,13 +273,11 @@ The foot rows that name the keys and the place on screen.
 - [Command menu](../../../pages/command-menu/README.md)
 - [Conversation](../../../pages/conversation/README.md)
 - [Elsewhere](../../../pages/elsewhere/README.md)
-- [Health](../../../pages/health/README.md)
 - [Help](../../../pages/help/README.md)
 - [Live view](../../../pages/live-view/README.md)
 - [Permissions](../../../pages/permissions/README.md)
 - [Question](../../../pages/question/README.md)
 - [Run detail](../../../pages/run-detail/README.md)
-- [Settings](../../../pages/settings/README.md)
 
 ### Parts
 
@@ -289,7 +287,6 @@ The foot rows that name the keys and the place on screen.
 
 ### Other files
 
-- Attention tests file: `src/update/attention_tests.rs`
 - Buttons screen: `src/screens/buttons.rs`
 - Shared screens file: `src/screens/mod.rs`
 - Shared update file: `src/update/mod.rs`

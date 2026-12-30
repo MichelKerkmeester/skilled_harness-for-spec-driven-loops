@@ -954,7 +954,7 @@ mod tests {
             false,
             false,
         );
-        let title: String = crate::screens::bot_panel::title(&state, &look)
+        let title: String = crate::components::sidebar::list_title_line(&state, &look, 80)
             .spans
             .iter()
             .map(|span| span.content.as_ref())

@@ -208,7 +208,7 @@ fn run_detail_opens_from_the_menu_and_draws_reason_times_and_steps() {
             "   ◉ Folder: /trees/hello-1",
             "   ◉ Branch: bots/hello-1",
             "   ◉ Record: /state/runs/20261125T210404Z-e7d1c0a5",
-            " ✻ Run failed after 30m 00s (25 Nov 21:04)",
+            " ✻ Run failed after 30m (25 Nov 21:04)",
             "   Run 20261125T210404Z-e7d1c0a5",
             " /ask why for the reason · Ctrl+T shows the steps · Esc goes back",
         ] {
@@ -569,7 +569,7 @@ fn run_detail_draws_the_success_line_since_approval() {
         },
     );
     let seen = run_page_rows(&mut state, cols, rows);
-    let closing = " ✻ Run failed after 30m 00s (25 Nov 21:04 · 2 of 2 runs done since approval)";
+    let closing = " ✻ Run failed after 30m (25 Nov 21:04 · 2 of 2 runs done since approval)";
     assert!(
         seen.iter().any(|row| row == closing),
         "{cols}x{rows}: the page never drew the runs since approval: {seen:#?}"
@@ -610,15 +610,16 @@ fn run_detail_leads_with_the_diagnosis_before_the_sections() {
         at(" ● Ran out of time"),
         at("   ran past 30 minutes"),
         at("   ◉ Folder: /trees/hello-1"),
-        at(" ✻ Run failed after 30m 00s (25 Nov 21:04)"),
+        at(" ✻ Run failed after 30m (25 Nov 21:04)"),
         at("   Run 20261125T210404Z-e7d1c0a5"),
     ];
     assert!(order.is_sorted(), "the page draws out of order: {seen:#?}");
 }
 
-/// The health and the settings sheets take the page's full height: on a tall frame whose page
-/// centres the welcome block, no row of the frame draws the block's words while either sheet is
-/// open, where a sheet docked to its content leaves the block on show above it.
+/// The health and the settings lists stand in the input band between two rules, with the page
+/// above them still on show: on a tall frame whose page centres the welcome block, the block's
+/// words stay drawn while either list is open, and no BOTS header or key legend bar stands
+/// around the list.
 #[test]
 fn health_and_settings_sheets_cover_the_welcome_block() {
     let (cols, rows) = (120, 40);
@@ -663,30 +664,77 @@ fn health_and_settings_sheets_cover_the_welcome_block() {
             frame.join("\n")
         );
     }
-    // The health sheet, opened with its own key.
+    // The health list, opened with its own key: the welcome block stays on show above it, and
+    // the list stands between two rules with its title, its problem count and its key hint.
     press(&mut state, Key::Alt('e'));
     assert!(state.health.is_some(), "Alt+E opened no sheet");
     let frame = draw_frame(&state, cols, rows, Options::default());
-    for row in &frame {
+    for words in ["to see all", "has no conversation yet"] {
         assert!(
-            !row.contains("to see all") && !row.contains("has no conversation yet"),
-            "the health sheet left the welcome block on show: {row:?}"
+            frame.iter().any(|row| row.contains(words)),
+            "the health list hid the welcome block's {words:?} row:\n{}",
+            frame.join("\n")
         );
     }
+    let title = frame
+        .iter()
+        .position(|row| row.starts_with("Health"))
+        .expect("the health title stands");
+    assert!(
+        frame[title].contains("1 problem"),
+        "the title counts the problems: {:?}",
+        frame[title]
+    );
+    let rule = |row: &String| !row.is_empty() && row.chars().all(|c| c == '\u{2500}');
+    assert!(rule(&frame[title - 1]), "no rule over the list: {frame:#?}");
+    assert!(
+        frame.iter().any(|row| row.contains("Enter open")),
+        "the list keeps its key hint: {frame:#?}"
+    );
+    let bot = frame
+        .iter()
+        .position(|row| row.contains("Run failed"))
+        .expect("the failed bot is listed");
+    assert!(
+        frame[bot + 1..].iter().any(rule),
+        "no rule under the list: {frame:#?}"
+    );
+    assert!(
+        !frame.iter().any(|row| row.starts_with(" BOTS")),
+        "a BOTS header stands around the list: {frame:#?}"
+    );
     press(&mut state, Key::Esc);
     assert!(state.health.is_none(), "Esc left the health sheet open");
-    // The settings sheet, opened from its menu entry.
+    // The settings list, opened from its menu entry: the same placement, its search line empty
+    // and its six rows under it.
     type_in_menu(&mut state, "settings");
     press(&mut state, Key::Enter);
     let open = state.health.as_ref().expect("settings opens the sheet");
     assert!(open.settings, "the menu entry opened no settings sheet");
     let frame = draw_frame(&state, cols, rows, Options::default());
-    for row in &frame {
+    for words in ["to see all", "has no conversation yet"] {
         assert!(
-            !row.contains("to see all") && !row.contains("has no conversation yet"),
-            "the settings sheet left the welcome block on show: {row:?}"
+            frame.iter().any(|row| row.contains(words)),
+            "the settings list hid the welcome block's {words:?} row:\n{}",
+            frame.join("\n")
         );
     }
+    assert!(
+        frame.iter().any(|row| row.trim_end() == ">"),
+        "the empty search line stands: {frame:#?}"
+    );
+    assert!(
+        frame.iter().any(|row| row.contains("Theme")),
+        "the settings rows stand: {frame:#?}"
+    );
+    assert!(
+        frame.iter().any(|row| row.contains("Type to search")),
+        "the list keeps its key hint: {frame:#?}"
+    );
+    assert!(
+        !frame.iter().any(|row| row.starts_with(" BOTS")),
+        "a BOTS header stands around the list: {frame:#?}"
+    );
 }
 
 /// The sample timeline the pictures are taken from parses and draws its thirty expired questions
@@ -2583,8 +2631,11 @@ fn a_question_at_rest_equals_the_drawing() {
     assert_eq!(rows[1], "  Delete last year's build folders?");
     assert_eq!(rows[2], "  rm -r dist/2025-*");
     assert_eq!(rows[3], "");
-    let asked = drawn_from(&state, "Asked for a permission", 1).remove(0);
-    assert_eq!(asked, "✻ Asked for a permission (21:10)");
+    // The transcript row names what is asked, and the waiting line says since when.
+    let asked = drawn_from(&state, "Ask permission to delete", 1).remove(0);
+    assert_eq!(asked, "● Ask permission to delete");
+    let waiting = drawn_from(&state, "Waiting for your answer", 1).remove(0);
+    assert_eq!(waiting, "✻ Waiting for your answer (asked 21:10)");
 }
 
 /// How many rows of a frame hold the words.
@@ -2803,7 +2854,7 @@ fn asked_run_entries(asks: &str, item_state: &str) -> Vec<TimelineEntry> {
         "actor": "you", "durationMs": 21000
     }))
     .expect("a run entry");
-    let item: TimelineEntry = serde_json::from_value(serde_json::json!({
+    let mut item = serde_json::json!({
         "kind": "item", "at": "2026-11-25T21:12:04.000Z", "itemKind": null,
         "id": "q-asked", "state": item_state,
         "question": "Delete the old build folders?",
@@ -2816,15 +2867,19 @@ fn asked_run_entries(asks: &str, item_state: &str) -> Vec<TimelineEntry> {
         } else {
             "2026-11-26T21:12:04.000Z"
         }
-    }))
-    .expect("an asked item");
+    });
+    // An answered item never comes without the record of its answer.
+    if item_state == "answered" {
+        item["answer"] = answer_record();
+    }
+    let item: TimelineEntry = serde_json::from_value(item).expect("an asked item");
     vec![run, item]
 }
 
 #[test]
 fn a_run_that_asked_for_a_permission_says_so_before_and_after_its_answer() {
-    let permission = ("Asked for a permission", "Asked you a question");
-    let question = ("Asked you a question", "Asked for a permission");
+    let permission = ("permission", "question");
+    let question = ("question", "permission");
     for (asks, item_state, (words, absent)) in [
         ("approval", "open", permission),
         ("approval", "answered", permission),
@@ -2835,7 +2890,8 @@ fn a_run_that_asked_for_a_permission_says_so_before_and_after_its_answer() {
         land_shown_entries(&mut state, asked_run_entries(asks, item_state));
         let frame = draw_frame(&state, 80, 24, Options::default());
         let drawn = frame.join("\n");
-        let asked: Vec<&String> = frame.iter().filter(|row| row.contains("Asked")).collect();
+        // The ask row stands while it waits and stays once it is answered.
+        let asked: Vec<&String> = frame.iter().filter(|row| row.contains("Ask")).collect();
         assert!(!asked.is_empty(), "{asks}: {drawn}");
         for row in asked {
             assert!(row.contains(words), "{asks}: {row:?}\n{drawn}");
@@ -2844,8 +2900,9 @@ fn a_run_that_asked_for_a_permission_says_so_before_and_after_its_answer() {
     }
 }
 
-/// A read that still lists the run that stopped to ask closes it once, beside the row its question
-/// brings for the same run.
+/// A read that still lists the run that stopped to ask draws no second line for it: while the
+/// question waits, its ask row and waiting line stand once each; once answered, the ask row stays
+/// and the waiting line goes.
 #[test]
 fn a_run_that_asked_closes_with_one_line() {
     for asks in ["approval", "answer"] {
@@ -2854,7 +2911,18 @@ fn a_run_that_asked_closes_with_one_line() {
             land_shown_entries(&mut state, asked_run_entries(asks, item_state));
             let frame = draw_frame(&state, 80, 24, Options::default());
             let drawn = frame.join("\n");
-            assert_eq!(rows_with(&frame, "\u{273b} Asked"), 1, "{asks}: {drawn}");
+            // The run draws no line of its own. The question brings its ask row, and its waiting
+            // line only for as long as it waits.
+            let own = rows_with(&frame, "\u{273b} Asked");
+            let brought = rows_with(&frame, "\u{25cf} Ask");
+            let waiting = rows_with(&frame, "Waiting for your answer");
+            assert_eq!(own, 0, "{asks}: {drawn}");
+            assert_eq!(brought, 1, "{asks}: {drawn}");
+            assert_eq!(
+                waiting,
+                usize::from(item_state == "open"),
+                "{asks}: {drawn}"
+            );
         }
     }
 }
@@ -2862,16 +2930,17 @@ fn a_run_that_asked_closes_with_one_line() {
 #[test]
 fn a_run_whose_question_expired_says_so() {
     for (asks, words) in [
-        ("approval", "The permission expired"),
-        ("answer", "The question expired"),
+        ("approval", "expired permission"),
+        ("answer", "expired question"),
     ] {
         let mut state = blank_page(120, 40);
         land_shown_entries(&mut state, asked_run_entries(asks, "expired"));
         let frame = draw_frame(&state, 120, 40, Options::default());
         let drawn = frame.join("\n");
+        // The folded row of expired questions names the kind, and no waiting line stands.
         assert_eq!(rows_with(&frame, words), 1, "{asks}: {drawn}");
         assert_eq!(
-            rows_with(&frame, "Asked you a question"),
+            rows_with(&frame, "Waiting for your answer"),
             0,
             "{asks}: {drawn}"
         );

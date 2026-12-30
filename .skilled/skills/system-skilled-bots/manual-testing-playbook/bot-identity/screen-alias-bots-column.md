@@ -1,7 +1,7 @@
 ---
 title: "BOT-170 -- The bots list names a bot by its alias"
 description: "This scenario proves that the terminal screen's bots list draws each bot by its alias, and that a bot with no alias keeps its id."
-version: 2.0.10.0
+version: 2.0.11.0
 ---
 
 # BOT-170 -- The bots list names a bot by its alias
@@ -12,7 +12,7 @@ This document is the execution contract for `BOT-170`. It names the screen, the 
 
 ## 1. OVERVIEW
 
-The world holds three bots, two with an alias. At start a bot is chosen whatever the count, the last one chatted with first, and the composer takes the keys, so the screen opens on a bot's page with the list closed; the operator opens the list with `Tab`, shows `pb-chat` from it and reads its welcome block.
+The world holds three bots, two with an alias. At start a bot is chosen whatever the count, the last one chatted with first, and the composer takes the keys, so the screen opens on a bot's page with the list closed; the operator opens the list with `Tab`, shows `pb-chat` from it and reads its start header.
 
 ### Why This Matters
 
@@ -25,8 +25,8 @@ The bots list is where an operator finds a bot at a glance. If it drew the id be
 - Objective: Prove the list reads `helper`, `hal` and `pb-plain`.
 - Real user request: `Show my bots by the nicknames I gave them in the bots list.`
 - Prompt: `Show my bots by the nicknames I gave them in the bots list.`
-- Expected execution process: build the world, open the screen (it opens on a bot's page), open the bots list with `Tab`, press `Down` until the list marks `helper` and `Enter` to open `pb-chat`'s page, read its welcome block, exit, remove the world.
-- Expected signals: a welcome block reading `helper · 3 bots ready`, and list rows naming `helper`, `hal` and `pb-plain`.
+- Expected execution process: build the world, open the screen (it opens on a bot's page), open the bots list with `Tab`, press `Down` until the list marks `helper` and `Enter` to open `pb-chat`'s page, read its start header, exit, remove the world.
+- Expected signals: a start header whose notice line reads `helper has no conversation yet. Write a message to start one.`, and list rows naming `helper`, `hal` and `pb-plain`.
 - Desired user-visible outcome: the operator reads each bot by the name they chose.
 - Pass/fail: PASS if the list names the aliases and the bot with none by its id. FAIL if any row is built from `pb-chat` or `pb-hal`.
 
@@ -46,7 +46,7 @@ The bots list is where an operator finds a bot at a glance. If it drew the id be
 
 > **The world.** Three bots: `pb-chat` carries `alias: helper`, `pb-hal` carries `alias: hal` and `pb-plain` carries no alias.
 
-> **The size matters.** Open at 140 columns by 30 rows. The bots list opens over the page.
+> **The size matters.** Open at 140 columns by 30 rows. The bots list opens in the place of the input, with the transcript above it.
 
 ### Commands
 
@@ -94,29 +94,29 @@ cd "$W/checkout" && "$W/pui"
 cd / && rm -rf "$W" && unset -f bot
 ```
 
-### Turn 0 -- the welcome block names the alias
+### Turn 0 -- the start header names the alias
 
-- Action: open the screen at 140 columns by 30 rows. At start a bot is chosen whatever the count, the last one chatted with first, so it opens on a bot's page with the list closed. Press `Tab` to open the bots list over the page; it marks the shown bot. If it already marks `helper`, press `Enter` at once; otherwise press `Down` until it marks `helper`, then press `Enter`. The conversation of `pb-chat` is empty, so a welcome block stands in the transcript space. Copy it.
-- Expected: its heading reads `helper · 3 bots ready`, the line under it reads `No run yet`, and no key line follows, because a chosen bot's block shows its last run in place of the keys. Neither line names `pb-chat`.
+- Action: open the screen at 140 columns by 30 rows. At start a bot is chosen whatever the count, the last one chatted with first, so it opens on a bot's page with the list closed. Press `Tab` to open the bots list in the place of the input; it marks the shown bot. If it already marks `helper`, press `Enter` at once; otherwise press `Down` until it marks `helper`, then press `Enter`. The conversation of `pb-chat` is empty, so the start header stands in the transcript space. Copy it.
+- Expected: while the first read is still in flight the block names the bot and its count, `helper · 3 bots ready`, with `Loading the conversation.` under it. Once the read lands the start header stands instead: it names the app `bots`, the keys that matter, and its notice line reads `helper has no conversation yet. Write a message to start one.` No line names `pb-chat`.
 
 ### Turn 1 -- the full list names the aliases
 
 - Action: press `Tab` to open the bots list again and copy it.
-- Expected: three bot rows under `Idle  3` whose names read `helper`, `hal` and `pb-plain`, each after the idle mark with nothing under it. No row reads `pb-chat` or `pb-hal`.
+- Expected: the title row reads `Bots (3)` and three flat rows stand under it with no group headings, their names reading `helper`, `hal` and `pb-plain`, each after the idle mark `○` with nothing under it. No row reads `pb-chat` or `pb-hal`.
 
 ### Expected
 
-- The welcome block reads `helper · 3 bots ready` and draws no key line.
+- The start header's notice line reads `helper has no conversation yet. Write a message to start one.`
 - The list names `helper`, `hal` and `pb-plain`.
 
 ### Evidence
 
-Copy the welcome block and the list. Name the variant, and for the external variant say that no run was dispatched, since the bots never run.
+Copy the start header and the list. Name the variant, and for the external variant say that no run was dispatched, since the bots never run.
 
 ### Pass / Fail
 
 - **Pass**: every expected line above holds in the variant run.
-- **Fail**: the welcome block or a row is built from an id that has an alias, or a glyph falls outside the list.
+- **Fail**: the start header or a row is built from an id that has an alias, or a glyph falls outside the list.
 - **Skip**: no interactive terminal or tmux, `cargo` missing or the release build failing, the CLI refusing with `child-write-refused` or exit 3 because the run sits inside an AI session, or for the external variant `pi` missing, not logged in or the model never answering, naming the blocker
 
 ### Failure Triage
@@ -140,8 +140,8 @@ Copy the welcome block and the list. Name the variant, and for the external vari
 | File | Role |
 |---|---|
 | `.skilled/skills/system-skilled-bots/app/src/state/identity.rs` | `bot_alias`, `bot_name`, `bot_name_with_id`, `conversation_title` and `shown_title` |
-| `.skilled/skills/system-skilled-bots/app/src/components/welcome.rs` | The welcome block's heading and its last-run line |
-| `.skilled/skills/system-skilled-bots/app/src/components/sidebar.rs` | `list_bot_line` draws the idle mark and the shown name on a list row |
+| `.skilled/skills/system-skilled-bots/app/src/components/welcome.rs` | The start header and the centred blocks, with the notice line that names the bot |
+| `.skilled/skills/system-skilled-bots/app/src/components/sidebar.rs` | `bot_line` draws the idle mark `○` and the shown name on a list row |
 | `.skilled/skills/system-skilled-bots/app/tests/chat/identity.rs` | The crate tests for the alias, the title and the rename |
 
 ---

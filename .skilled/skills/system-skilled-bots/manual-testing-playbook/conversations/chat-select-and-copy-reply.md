@@ -1,7 +1,7 @@
 ---
 title: "BOT-084 -- A copied reply returns through the composer as text or as one chip"
 description: "This scenario proves that a triple click copies the reply's own text and a double click the file path inside it as one word, each leaving `Copied N characters with pbcopy` on the first footer line while `pbpaste` in a second shell prints what was taken, that a short paste lands in the composer as its text and a paste over ten lines lands as one chip that one `Backspace` takes whole, and that the send draws the pasted text as typed on the operator's own row with the stand-in reply under it, and the read after exit holds four messages, human, bot, human, bot."
-version: 1.0.15.0
+version: 1.0.16.0
 ---
 
 # BOT-084 -- A copied reply returns through the composer as text or as one chip
@@ -103,7 +103,7 @@ rm -rf "$W" && unset -f penv pbots pui
  ● Run cargo test --locked in the crate folder, then open target/release/bots-ui.
 ```
 
-- Expected: no row of a turn carries its clock time or names its speaker, because the mark names the speaker and no head row carries a clock — the day line draws the day's name alone and the clock stands on the run row only — and no other row stands between a turn's mark and its words.
+- Expected: no message row of a turn carries its clock time or names its speaker, because the mark names the speaker and no head row carries a clock — no day line draws, because the page holds only today, and the clock stands on the turn's closing line, ` ✻ Turn took <n>s (HH:MM)`, under the reply — and no other row stands between a turn's mark and its words.
 - Expected: watch the notice row, the last body row above the blank row that parts the body from the composer's top rule. `bots-ui` drops the executor's audit note, `[executor-audit] child stdout 79 bytes, not echoed`, before it picks a warning, and on a send that exits 0 a notice may carry only a line the bots CLI wrote itself, marked `bots: `, so after a send that appended both messages no notice row stands and the two messages and the count stay as they are.
 
 ### Turn 2 -- the triple click copies the reply row whole
@@ -126,7 +126,7 @@ rm -rf "$W" && unset -f penv pbots pui
 ### Turn 4 -- the short paste lands in the composer as its text
 
 - Action: press `Enter` once, then paste with the chord the terminal carries, `Cmd+V` on macOS and `Ctrl+Shift+V` in most Linux terminals.
-- Expected: the press drops the selection the double click drew, because `Enter` is one of the keys that clear a selection, and it sends nothing, because the draft is empty and an empty send is dropped. The composer row still reads `❯ Message pb-chat`, the words it draws while it holds the keys, which it has held since the screen chose its bot at start-up.
+- Expected: the press drops the selection the double click drew, because `Enter` is one of the keys that clear a selection, and it sends nothing, because the draft is empty and an empty send is dropped. The composer row still reads a bare `❯`, which it has drawn since the screen chose its bot at start-up.
 - Expected: the paste lands in the draft at the caret as its text. A paste of ten lines or fewer is never a chip; a paste only draws as the chip `[pasted N lines]` over ten lines. The composer draws the pasted path after its prompt:
 
 ```text
@@ -197,7 +197,7 @@ Copy the frame that catches the working line of the first send, and the frame wi
 ### Failure Triage
 
 1. `error: manifest path ... does not exist`: the crate is missing, or the release build failed. Read step 1's exit and its output before running any turn.
-2. The screen opens on another tab, or the composer names no bot: the first status read has not landed, or it lists no bot. Wait one poll, then run `pbots status --json` and read the bots it names.
+2. The screen opens on another tab, or the footer names no bot: the first status read has not landed, or it lists no bot. Wait one poll, then run `pbots status --json` and read the bots it names.
 3. The footer line draws no toast after a release: the toast's three seconds passed, or the exit hint took the first footer line's place. Read the line at once after the release, before touching any key.
 4. The triple click toast names a count other than 78: the terminal is narrower than the size note asks, so the reply wrapped and the triple click took the one drawn row under the pointer. Resize to 100 columns by 30 rows and rerun the scenario from a fresh world.
 5. Either count differs from the row it names while the reply is on one row: the stand-in printed a line other than the one this scenario fixes. Read `$W/reply.md` and the block's stand-in lines.
@@ -233,7 +233,7 @@ Copy the frame that catches the working line of the first send, and the frame wi
 | `.skilled/skills/system-skilled-bots/app/src/paste_burst.rs` | Folds a fast run of keys into one paste for terminals without bracketed paste |
 | `.skilled/skills/system-skilled-bots/app/src/update/chat.rs` | Lands a paste in the draft and takes a chip whole on `Backspace` |
 | `.skilled/skills/system-skilled-bots/app/src/text/draft.rs` | The chip threshold a paste of more than ten lines crosses and the spans a chip draws in |
-| `.skilled/skills/system-skilled-bots/app/src/components/composer.rs` | Draws the hint row and the draft row the pastes land in |
+| `.skilled/skills/system-skilled-bots/app/src/components/composer.rs` | Draws the composer between two rules: a bare `❯` at rest and the draft rows the pastes land in |
 | `.skilled/skills/system-skilled-bots/app/src/components/turn.rs` | The mark a turn opens on, the words of its message and the state mark a reply opens on |
 | `.skilled/skills/system-skilled-bots/app/src/components/working_line.rs` | The working line a run at work draws as a fixed row above the input, with one blank row above it and one blank row below it from 24 rows on |
 | `.skilled/skills/system-skilled-bots/app/src/screens/bot_page.rs` | The transcript rows a copy reads, each message's text named from the column after the turn's mark |

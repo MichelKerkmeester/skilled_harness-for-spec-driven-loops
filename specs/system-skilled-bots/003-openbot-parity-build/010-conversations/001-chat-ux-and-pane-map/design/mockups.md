@@ -7,7 +7,7 @@ trigger_phrases:
   - "chat tab 80x24 120x40"
 importance_tier: "important"
 contextType: "implementation"
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # Chat pane mockups
@@ -179,12 +179,12 @@ hello                                                                           
 **80x24**
 
 ```text
- ✻ Asked you a question (21:12)
+ ● Ask 1 question
+
+ ✻ Waiting for your answer (asked 21:12)
 
 ? hello asks                                                      Expires in 23h
   Ship the release?
-
-
 
 
 
@@ -208,12 +208,12 @@ hello                                     ? digest needs you · /bots or Option+
 **120x40**
 
 ```text
- ✻ Asked you a question (21:12)
+ ● Ask 1 question
+
+ ✻ Waiting for your answer (asked 21:12)
 
 ? hello asks                                                                                              Expires in 23h
   Ship the release?
-
-
 
 
 
@@ -260,12 +260,12 @@ hello                                                                           
 
  ● Three merges: the lint fix, the changelog and the CI cache bump.
 
- ✻ Asked you a question (21:12)
+ ● Ask 1 question
+
+ ✻ Waiting for your answer (asked 21:12)
 
 ? hello asks                                                      Expires in 23h
   Ship the release?
-
-
 
 
 
@@ -289,12 +289,12 @@ hello                                     ? digest needs you · /bots or Option+
 
  ● Three merges: the lint fix, the changelog and the CI cache bump.
 
- ✻ Asked you a question (21:12)
+ ● Ask 1 question
+
+ ✻ Waiting for your answer (asked 21:12)
 
 ? hello asks                                                                                              Expires in 23h
   Ship the release?
-
-
 
 
 
@@ -336,12 +336,12 @@ hello                                                                           
 
  ● Three merges: the lint fix, the changelog and the CI cache bump.
 
- ✻ Asked you a question (21:12)
+ ● Ask 1 question
+
+ ✻ Waiting for your answer (asked 21:12)
 
 ? hello asks                                                      Expires in 23h
   Ship the release?
-
-
 
 
 
@@ -365,12 +365,12 @@ hello                                     ? digest needs you · /bots or Option+
 
  ● Three merges: the lint fix, the changelog and the CI cache bump.
 
- ✻ Asked you a question (21:12)
+ ● Ask 1 question
+
+ ✻ Waiting for your answer (asked 21:12)
 
 ? hello asks                                                                                              Expires in 23h
   Ship the release?
-
-
 
 
 
@@ -414,14 +414,14 @@ hello                                                                           
 
  ❯ is the release ready?
 
- ✻ Asked you a question (21:12)
+ ● Ask 1 question
+
+ ✻ Waiting for your answer (asked 21:12)
 
 ? hello asks                                                      Expires in 23h
   Ship the release?
 
  ❯ is the release ready?                                                sending…
-
-
   Ctrl+] brings it back · typing does not answer the question
 
  ✻ Working… (3s)
@@ -443,14 +443,14 @@ hello                                     ? digest needs you · /bots or Option+
 
  ❯ is the release ready?
 
- ✻ Asked you a question (21:12)
+ ● Ask 1 question
+
+ ✻ Waiting for your answer (asked 21:12)
 
 ? hello asks                                                                                              Expires in 23h
   Ship the release?
 
  ❯ is the release ready?                                                                                        sending…
-
-
 
 
 
@@ -490,14 +490,14 @@ hello                                                                           
 
  ❯ is the release ready?
 
- ✻ Asked you a question (21:12)
+ ● Ask 1 question
+
+ ✻ Waiting for your answer (asked 21:12)
 
  ● Yes. CI is green and the changelog is merged.
 
 ? hello asks                                                      Expires in 23h
   Ship the release?
-
-
 
 
   Ctrl+] brings it back · typing does not answer the question
@@ -519,14 +519,14 @@ hello                                     ? digest needs you · /bots or Option+
 
  ❯ is the release ready?
 
- ✻ Asked you a question (21:12)
+ ● Ask 1 question
+
+ ✻ Waiting for your answer (asked 21:12)
 
  ● Yes. CI is green and the changelog is merged.
 
 ? hello asks                                                                                              Expires in 23h
   Ship the release?
-
-
 
 
 
@@ -566,12 +566,12 @@ hello                                                                           
 
  ❯ is the release ready?
 
- ✻ Asked you a question (21:12)
+ ● Ask 1 question
+
+ ✻ Waiting for your answer (asked 21:12)
 
 ? hello asks                                                      Expires in 23h
   Ship the release?
-
-
 
 
 
@@ -595,12 +595,12 @@ hello                                     ? digest needs you · /bots or Option+
 
  ❯ is the release ready?
 
- ✻ Asked you a question (21:12)
+ ● Ask 1 question
+
+ ✻ Waiting for your answer (asked 21:12)
 
 ? hello asks                                                                                              Expires in 23h
   Ship the release?
-
-
 
 
 
@@ -642,14 +642,14 @@ hello                                                                           
 
  ❯ is the release ready?
 
- ✻ Asked you a question (21:12)
+ ● Ask 1 question
+
+ ✻ Waiting for your answer (asked 21:12)
 
  × failed: executor exited 1
 
 ? hello asks                                                      Expires in 23h
   Ship the release?
-
-
 
 × bots: chat --message exited 1: executor exited 1 · Enter Type
   Ctrl+] brings it back · typing does not answer the question
@@ -671,14 +671,14 @@ hello                                     ? digest needs you · /bots or Option+
 
  ❯ is the release ready?
 
- ✻ Asked you a question (21:12)
+ ● Ask 1 question
+
+ ✻ Waiting for your answer (asked 21:12)
 
  × failed: executor exited 1
 
 ? hello asks                                                                                              Expires in 23h
   Ship the release?
-
-
 
 
 
@@ -716,7 +716,9 @@ hello                                                                           
 
  ● Three merges: the lint fix, the changelog and the CI cache bump.
 
- ✻ Asked you a question (21:12)
+ ● Ask 1 question
+
+ ✻ Waiting for your answer (asked 21:12)
 
  ❯ where is the release token kept?
 
@@ -724,8 +726,6 @@ hello                                                                           
 
 ? hello asks                                                      Expires in 23h
   Ship the release?
-
-
 
 
   Ctrl+] brings it back · typing does not answer the question
@@ -745,7 +745,9 @@ hello                                     ? digest needs you · /bots or Option+
 
  ● Three merges: the lint fix, the changelog and the CI cache bump.
 
- ✻ Asked you a question (21:12)
+ ● Ask 1 question
+
+ ✻ Waiting for your answer (asked 21:12)
 
  ❯ where is the release token kept?
 
@@ -753,8 +755,6 @@ hello                                     ? digest needs you · /bots or Option+
 
 ? hello asks                                                                                              Expires in 23h
   Ship the release?
-
-
 
 
 
@@ -794,12 +794,12 @@ hello                                                                           
 
  ❯ is the release ready?
 
- ✻ Asked you a question (21:12)
+ ● Ask 1 question
+
+ ✻ Waiting for your answer (asked 21:12)
 
 ? hello asks                                                      Expires in 23h
   Ship the release?
-
-
 
 
 
@@ -823,12 +823,12 @@ hello                                     ? digest needs you · /bots or Option+
 
  ❯ is the release ready?
 
- ✻ Asked you a question (21:12)
+ ● Ask 1 question
+
+ ✻ Waiting for your answer (asked 21:12)
 
 ? hello asks                                                                                              Expires in 23h
   Ship the release?
-
-
 
 
 
@@ -868,14 +868,14 @@ hello                                                                           
 
  ● Three merges: the lint fix, the changelog and the CI cache bump.
 
- ✻ Asked you a question (21:12)
+ ● Ask 1 question
+
+ ✻ Waiting for your answer (asked 21:12)
 
 ? hello asks                                                      Expires in 23h
   Ship the release?
 
   Messages from the last successful read stay on screen.
-
-
 
 
 
@@ -897,14 +897,14 @@ Updated 2m ago                            ? digest needs you · /bots or Option+
 
  ● Three merges: the lint fix, the changelog and the CI cache bump.
 
- ✻ Asked you a question (21:12)
+ ● Ask 1 question
+
+ ✻ Waiting for your answer (asked 21:12)
 
 ? hello asks                                                                                              Expires in 23h
   Ship the release?
 
   Messages from the last successful read stay on screen.
-
-
 
 
 

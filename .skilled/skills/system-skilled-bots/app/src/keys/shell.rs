@@ -38,18 +38,18 @@ pub const SHELL_ROWS: &[Row] = &[
         context: Context::Panel,
         key: KeyMatch::Exact(Key::Up),
         when: &[],
-        action: Action::PrevBot,
+        action: Action::PickUp,
         label: "↑↓ Move",
-        description: "Show the bot above or below in the list",
+        description: "Move the pick to the row above or below in the list",
         line: FooterLine::One,
     },
     Row {
         context: Context::Panel,
         key: KeyMatch::Exact(Key::Down),
         when: &[],
-        action: Action::NextBot,
+        action: Action::PickDown,
         label: "↑↓ Move",
-        description: "Show the bot above or below in the list",
+        description: "Move the pick to the row above or below in the list",
         line: FooterLine::One,
     },
     Row {
@@ -58,7 +58,7 @@ pub const SHELL_ROWS: &[Row] = &[
         when: &[],
         action: Action::FocusPage,
         label: "Enter Open",
-        description: "Open the shown bot's page and give it the keys",
+        description: "Open the picked bot's page and give it the keys",
         line: FooterLine::One,
     },
     Row {
@@ -88,13 +88,42 @@ pub const SHELL_ROWS: &[Row] = &[
         description: "Open this list of keys for what you are on",
         line: FooterLine::Two,
     },
+    // A letter on the list is text for its search, so what acts on a bot stands in the menu. The
+    // two keys that lead to the menu and to help come first, which the search would else take.
     Row {
         context: Context::Panel,
-        key: KeyMatch::Exact(Key::Char('r')),
+        key: KeyMatch::Exact(Key::Char('/')),
         when: &[],
-        action: Action::Refresh,
-        label: "r Refresh",
-        description: "Read the bots and the page again now",
+        action: Action::OpenPalette,
+        label: "/ Commands",
+        description: "Open the command menu for what you are on",
+        line: FooterLine::Two,
+    },
+    Row {
+        context: Context::Panel,
+        key: KeyMatch::Exact(Key::Char('?')),
+        when: &[],
+        action: Action::OpenHelp,
+        label: "? Help",
+        description: "Open this list of keys for what you are on",
+        line: FooterLine::Two,
+    },
+    Row {
+        context: Context::Panel,
+        key: KeyMatch::Exact(Key::Backspace),
+        when: &[],
+        action: Action::SearchDelete,
+        label: "Bksp Delete",
+        description: "Delete the last character of the search",
+        line: FooterLine::Help,
+    },
+    Row {
+        context: Context::Panel,
+        key: KeyMatch::Printable,
+        when: &[],
+        action: Action::SearchType(' '),
+        label: "type to search",
+        description: "Type to narrow the list to the bots whose name or id holds the text",
         line: FooterLine::Help,
     },
     Row {
@@ -440,15 +469,6 @@ pub const SHELL_ROWS: &[Row] = &[
         line: FooterLine::Help,
     },
     Row {
-        context: Context::Panel,
-        key: KeyMatch::Exact(Key::Char('a')),
-        when: &[When::FailedRun],
-        action: Action::AskFailed,
-        label: "a Ask why",
-        description: "Write the bot a line asking why its run failed; Enter sends it",
-        line: FooterLine::One,
-    },
-    Row {
         context: Context::Main,
         key: KeyMatch::Exact(Key::Alt('s')),
         when: &[],
@@ -485,24 +505,6 @@ pub const SHELL_ROWS: &[Row] = &[
         line: FooterLine::Help,
     },
     Row {
-        context: Context::Panel,
-        key: KeyMatch::Exact(Key::Char('e')),
-        when: &[When::BotShown],
-        action: Action::EditBot,
-        label: "e Edit",
-        description: "Open the shown bot's BOT.md in your editor",
-        line: FooterLine::Help,
-    },
-    Row {
-        context: Context::Panel,
-        key: KeyMatch::Exact(Key::Char('p')),
-        when: &[When::BotShown],
-        action: Action::PauseBot,
-        label: "p Pause",
-        description: "Pause or resume the shown bot, after a confirm",
-        line: FooterLine::Help,
-    },
-    Row {
         context: Context::Main,
         key: KeyMatch::Exact(Key::CtrlRight),
         when: &[When::TabsMany],
@@ -534,26 +536,6 @@ pub const SHELL_ROWS: &[Row] = &[
 /// The `Esc` that steps back to the list. It comes after the shell's rows, so a pending drill
 /// returns first and the list comes back on the next press.
 pub const STACK_BACK_ROWS: &[Row] = &[
-    // A filter is undone before the keys leave the page, so one Esc ladder walks back from the
-    // narrowest view: typing, an armed card, the filter, then the page's focus.
-    Row {
-        context: Context::Page,
-        key: KeyMatch::Exact(Key::Esc),
-        when: &[When::Filtered],
-        action: Action::ClearFilter,
-        label: "Esc Clear filter",
-        description: "List every bot in the list again",
-        line: FooterLine::One,
-    },
-    Row {
-        context: Context::Panel,
-        key: KeyMatch::Exact(Key::Esc),
-        when: &[When::Filtered],
-        action: Action::ClearFilter,
-        label: "Esc Clear filter",
-        description: "List every bot in the list again",
-        line: FooterLine::One,
-    },
     Row {
         context: Context::Page,
         key: KeyMatch::Exact(Key::Esc),
@@ -564,19 +546,17 @@ pub const STACK_BACK_ROWS: &[Row] = &[
         // `Tab bots` already names the way to the panel on the bar, so this one waits in help.
         line: FooterLine::Help,
     },
-    // After the filter row above, so one Esc ladder walks back from the narrowest view: the
-    // filter comes off first, and the next Esc closes the list. `Tab Page` already names the way
-    // back on the bar, so this one waits in help, as the page's `Esc Bots` does.
     Row {
         context: Context::Panel,
         key: KeyMatch::Exact(Key::Esc),
         when: &[],
         action: Action::ToggleBotsList,
         label: "Esc Close",
-        description: "Close the bots list and give the keys back to the page",
+        description:
+            "Clear the search, else close the bots list and give the keys back to the page",
         line: FooterLine::Help,
     },
 ];
 
 /// The SHELL_ROWS rows that come before the chat rows: the focus, panel and palette keys, ahead of the quit keys.
-pub(super) const SHELL_SPLIT: usize = 9;
+pub(super) const SHELL_SPLIT: usize = 12;

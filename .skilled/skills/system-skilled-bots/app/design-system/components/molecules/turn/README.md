@@ -42,7 +42,7 @@ One conversation message with the mark and words for you or a bot.
 
 | State | What changes |
 |---|---|
-| `human` | `❯` and your words in Text on Message Band |
+| `human` | `❯` in Secondary and your words in Text on Message Band |
 | `human wrapped` | The next row hangs three cells in under your words |
 | `human unanswered` | Your words alone stand in this frame with no reply |
 | `bot done` | `●` in Text and plain reply words in Text |

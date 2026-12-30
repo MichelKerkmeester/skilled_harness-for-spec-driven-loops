@@ -2,9 +2,9 @@
 // MODULE: Wide Layout Tests
 // ───────────────────────────────────────────────────────────────────
 
-//! No width draws a column of bots beside the page: the bots list opens as a layer over the whole
-//! terminal at every width, and its rows carry each bot's mark, group word and age. The phone
-//! frames draw every screen without cutting a word.
+//! No width draws a column of bots beside the page: the bots list opens in the input band at
+//! every width, and its rows carry each bot's mark, state word and age. The phone frames draw
+//! every screen without cutting a word.
 
 use ratatui::backend::TestBackend;
 use ratatui::Terminal;
@@ -16,7 +16,7 @@ use bots_tui::model::{
     ActivityGroup, ActivityRow, RunState, StatusLastRun, StatusPayload, StatusRow,
 };
 use bots_tui::screens;
-use bots_tui::state::{Group, Payload, State};
+use bots_tui::state::{Payload, State};
 use bots_tui::style::metrics::NARROW_BELOW;
 use bots_tui::Options;
 
@@ -43,14 +43,13 @@ fn body_rows<'a>(drawn: &'a [String], last: usize) -> impl Iterator<Item = (usiz
 // MODULE: Bots List Layer
 // ───────────────────────────────────────────────────────────────────
 
-// The list layer over the whole terminal: no column at any width, and the rows a bot's standing
-// draws in.
+// The bots list in the input band: no column at any width, and the rows a bot's standing draws in.
 
 /// The bot every case below lists, and the only bot its status read names.
 const BOT: &str = "hello";
 
 /// The glyph of a bot at work, which no read too old to describe the screen may draw.
-const WORKING: char = '\u{25d0}';
+const WORKING: char = '\u{25cf}';
 
 /// The glyph of a run that failed on the dark page.
 const FAILED: char = '\u{d7}';
@@ -82,9 +81,6 @@ fn one_bot(last_run: Option<StatusLastRun>) -> State {
             ..StatusPayload::default()
         }),
     );
-    // The quiet groups fold until the operator opens them, so every case opens them to read the
-    // bot's row whichever group holds it.
-    state.panel_open = vec![Group::Scheduled, Group::Done, Group::Idle];
     state
 }
 
@@ -125,7 +121,7 @@ fn bot_row<'a>(drawn: &'a [String], bot: &str) -> &'a str {
 }
 
 /// No width draws a column of bots beside the page: the page draws whole at every width, and the
-/// bots are one key away in a layer over the whole terminal. A status read that names no bot
+/// bots are one key away in the list in the input band. A status read that names no bot
 /// draws no count anywhere.
 #[test]
 fn no_width_draws_a_bots_column_beside_the_page() {
@@ -151,15 +147,18 @@ fn no_width_draws_a_bots_column_beside_the_page() {
                 "row {y} at {cols} columns holds a divider: {row:?}"
             );
         }
-        // The bots are one key away: the list opens as a layer over the whole area.
+        // The bots are one key away: the list opens in the input band, under the page.
         let drawn = list_at(&state, cols, 40);
+        let title = drawn
+            .iter()
+            .find(|row| row.starts_with("Bots ("))
+            .unwrap_or_else(|| panic!("{cols} columns: no list title: {drawn:#?}"));
         assert!(
-            drawn[0].contains("Bots \u{b7} 4"),
-            "{cols} columns: the layer's title: {:?}",
-            drawn[0]
+            title.contains("Bots (4)"),
+            "{cols} columns: the layer's title: {title:?}"
         );
         assert!(
-            drawn.iter().any(|row| row.contains("Needs you  2")),
+            drawn.iter().any(|row| row.contains("? 2 need you")),
             "{cols} columns: {drawn:#?}"
         );
     }
@@ -216,22 +215,22 @@ fn vr_14_list_line_follows_the_first_rule_that_applies() {
         );
     }
 
-    // The reason an exit names reads on the health page, which lists every failed bot with when
+    // The reason an exit names reads on the health list, which lists every failed bot with when
     // and why its last run ended.
     for (class, reason, words) in [
         (Some("author"), Some("denied"), "denied"),
         (Some("environment"), Some("error"), "error"),
-        (Some("budget"), Some("timeout"), "ran out of time"),
+        (Some("budget"), Some("timeout"), "Ran out of time"),
         (Some("operator"), Some("crashed"), "crashed"),
     ] {
         let mut state = one_bot(Some(run(class, reason)));
         press(&mut state, Key::Alt('e'));
         let drawn = draw_frame(&state, 140, 40, Options::default());
         assert!(
-            drawn
-                .iter()
-                .any(|row| row.contains("Failed 7d ago") && row.contains(words)),
-            "the health page names no reason for the exit {class:?} and {reason:?}: {drawn:#?}"
+            drawn.iter().any(|row| {
+                row.contains("Run failed") && row.contains(words) && row.contains("7d ago")
+            }),
+            "the health list names no reason for the exit {class:?} and {reason:?}: {drawn:#?}"
         );
     }
 

@@ -17,7 +17,8 @@ use crate::layout::live::{
 };
 use crate::model::Role;
 use crate::state::{
-    page_items, turn_words, Fold, FollowEnd, PageItem, PagePart, RunStep, State, StepLine,
+    ask_run_id, page_items, turn_words, Fold, FollowEnd, PageItem, PagePart, RunStep, State,
+    StepLine,
 };
 use crate::text::words::{not_shown, NOT_KEPT};
 use std::collections::BTreeMap;
@@ -345,6 +346,9 @@ fn message_above<'a>(state: &'a State, run_id: &str) -> Option<&'a str> {
     let items = page_items(state);
     let at = items.iter().position(|item| match item {
         PageItem::KeptSteps(run) | PageItem::Run(run) => run.run_id.as_deref() == Some(run_id),
+        // The run that asked is parked and lists no row of its own: its steps draw above the ask
+        // row, so the message above that row is the one a first task may repeat.
+        PageItem::Ask { item, .. } => ask_run_id(state, item) == Some(run_id),
         _ => false,
     })?;
     let PageItem::Message(index) = items.get(at.checked_sub(1)?)? else {
@@ -709,6 +713,62 @@ mod tests {
     #[test]
     fn a_task_that_repeats_the_message_is_not_drawn() {
         let mut state = page("r1");
+        state.chat.last_ok_at = Some(0);
+        state.chat.rows.messages.push(Message {
+            id: "m1".to_string(),
+            bot_id: "hello".to_string(),
+            role: Role::Human,
+            text: "go fix it".to_string(),
+            at: "2026-11-25T21:00:00.000Z".to_string(),
+            run_id: None,
+            by: "ada".to_string(),
+        });
+        hold(
+            &mut state,
+            "r1",
+            vec![
+                task(1, "go fix it"),
+                task(2, "write the tests"),
+                say(3, "done"),
+            ],
+            FollowEnd::Ended,
+        );
+        let rows = kept_rows(&state, "r1", 80);
+        let drawn: Vec<u64> = rows.iter().filter_map(|row| row.step).collect();
+        assert!(
+            !drawn.contains(&0),
+            "the task that repeats the message draws no row: {rows:?}"
+        );
+        assert!(
+            drawn.contains(&1),
+            "a task whose words stand nowhere on the page is still drawn: {rows:?}"
+        );
+    }
+
+    /// The run that asked is parked, so the page lists no row for it and its steps draw above the
+    /// ask row: the message above that row is still the one its first task repeats, and a task
+    /// whose words stand nowhere is still drawn.
+    #[test]
+    fn the_asking_runs_task_does_not_repeat_the_message_above_the_ask() {
+        let mut state = page("r1");
+        // The read lists no run for the question, only the item that asked it.
+        state.timelines.by_bot.insert(
+            "hello".to_string(),
+            Shown {
+                payload: Some(TimelinePayload {
+                    entries: vec![TimelineEntry::Item(crate::model::ItemEntry {
+                        id: crate::ids::ItemId("r1".to_string()),
+                        at: "2026-11-25T21:00:30.000Z".to_string(),
+                        question: "Ship it?".to_string(),
+                        state: crate::model::ItemState::Open,
+                        expires_at: "2026-11-26T01:14:04.000Z".to_string(),
+                        ..crate::model::ItemEntry::default()
+                    })],
+                    ..TimelinePayload::default()
+                }),
+                error: None,
+            },
+        );
         state.chat.last_ok_at = Some(0);
         state.chat.rows.messages.push(Message {
             id: "m1".to_string(),

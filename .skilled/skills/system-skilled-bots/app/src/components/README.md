@@ -5,7 +5,7 @@ trigger_phrases:
   - "bots-tui component library"
   - "terminal visual parts"
   - "component gallery"
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # bots-tui src/components: the visual parts of the screen
@@ -70,10 +70,9 @@ src/components/
 ├── empty_state.rs      # the notes the page draws while its conversation holds nothing to show
 ├── first_run.rs        # the page drawn while the repository holds no bot
 ├── footer_keys.rs      # the status bar: the keys at its left, read from the key table, and the bar end at its right
-├── group_heading.rs    # the heading line over a group of activity rows
 ├── header.rs           # the header line: the brand, what needs you, a warning and one thing at its right edge, such as the next question, the way to take an answer back or the read age
 ├── highlight.rs        # the role each kind of code draws in, and a one-line block helper the gallery draws with
-├── health_page.rs      # the health page in the place of the page: its title and a block per bot that needs a look, paged, and one run's detail as a short conversation
+├── health_page.rs      # the health and settings lists in the place of the input, and one run's page with its rows, hint and input
 ├── help_panel.rs       # the help panel: the bold rule it docks under and the sections of keys it pages
 ├── key_fit.rs          # the one rule that fits a footer's keys into the width
 ├── markdown.rs         # one rendered line of a reply, each run in the role its meaning names
@@ -87,7 +86,7 @@ src/components/
 ├── schedule_line.rs    # the line under the page title: when the bot runs next, and the line that counts its permissions
 ├── scroll_marker.rs    # the markers naming the messages or the earlier lines a scrolled transcript hides
 ├── selection_mark.rs   # the selection role patched over the cells a selection covers
-├── sidebar.rs          # the rows of the bots list layer: a bot's mark, name, status words and age, and the wrapped rows under it — a waiting bot's question, or the news behind its status word where that does not fit the main row
+├── sidebar.rs          # the rows of the bots list: a bot's mark, name, status words and age, and the wrapped rows under it where the news does not fit the main row
 ├── slash_list.rs       # the slash command list under the input: its name column, rows, chosen command's `→` mark and count row, drawn from the measures of `layout::slash_list`
 ├── step_row.rs         # one step of a run: its mark, what it did, the fact at its right edge and the rows under it
 ├── status_line.rs      # the status bar's right end: the exit hint, a toast, the failure, the unplaced flag or a run that just finished
@@ -119,7 +118,7 @@ src/components/
 | `turn.rs` | `head_line`, `text_line`, `failed_text_line`, `sent_text_line`, `sending_mark_line`, `failed_note_line` | One turn's head line, its text lines, the sent line with its quiet `sending…` mark at the right end, the mark's own row where the text leaves no room, and the failed note. The chat pane draws every turn as plain text on the page, a blank row between two exchanges. |
 | `composer.rs` | `chat_composer_block` | The composer's rows and caret. On a conversation page it draws the two full-width rules around the input, the slash list under the lower rule and the two footer lines. On the screens that keep a frame it draws one plain grey rule above them, carrying the counts of the draft rows the window hides. `pane_frame::paint_open` draws it at the foot of the chat pane, on the page. |
 | `panel.rs` | `rule_line`, `block` | `rule_line` is the bold rule a docked panel draws across its top row, the one mark that sets it off from the pane above. `block` is the bordered box a frame may still draw a panel's rows inside, and a nonzero `above` or `below` adds a right-aligned count of the rows it hides. |
-| `sidebar.rs` | `list_bot_line`, `list_under_lines`, `list_title_line`, `list_keys_line` | The rows of the bots list layer: a bot's main row with its pick mark, state mark, name, status in whole words and age, the wrapped rows under it — a waiting bot's question, or the news behind its status word where that does not fit the main row — the title row and the key legend row. |
+| `sidebar.rs` | `bot_line`, `fault_line`, `list_title_line`, `list_keys_line`, `search_line` | The rows of the bots list: a bot's main row with its pick mark, state mark, name, status in whole words and age, the wrapped rows under it where the news does not fit the main row, the title row, the keys row and the search line. |
 | `slash_list.rs` | `rows`, `name_columns` | The slash command list under the input on a conversation page: the width of its name column, the rows it draws, the `→` mark in front of the chosen command and the quiet count row `(chosen/total)` when more commands match than the list shows. Every measure it reads — whether the list rides under the input, its rows, window, count row and confirm question — comes from `layout::slash_list`. |
 | `markdown.rs` | `md_spans` | The spans of one rendered reply line: the sheet's list mark in place of the typed marker and each block run in its kind's role while highlighting is on. |
 | `highlight.rs` | `token_style`, `code_spans` | `token_style` is the one place a kind of code meets its role, and a rendered reply's block runs reach it through `md_spans`. `code_spans` tokenizes one standalone line by its tag. No screen calls it: the gallery and this file's tests draw with it. |

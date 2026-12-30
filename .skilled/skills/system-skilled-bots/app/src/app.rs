@@ -10,6 +10,7 @@
 
 use std::collections::VecDeque;
 use std::io::Write;
+use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{self, Receiver, Sender};
 use std::sync::{Arc, Mutex};
@@ -27,8 +28,12 @@ use crate::keys::{Action, Key};
 use crate::notify_osc::OscBackend;
 use crate::paste_burst::{CharDecision, FlushResult, PasteBurst};
 use crate::screens::buttons::{button_at, buttons};
-use crate::state::{card::Enter, Button, Effect, Focus, Msg, Source, State, StatusLine};
-use crate::Options;
+use crate::state::{
+    card::Enter, Button, ConfirmLine, Effect, Focus, Locks, Msg, Settings, Source, State,
+    StatusLine,
+};
+use crate::style::look::ThemeName;
+use crate::{Options, Stored};
 
 // ───────────────────────────────────────────────────────────────────
 // 2. TYPES
@@ -77,17 +82,36 @@ pub struct App<'t, B: Backend> {
     stood: Vec<(Button, Rect, Instant)>,
     /// The last press: when, on which cell, and how many quick presses on that cell it ends.
     last_click: Option<(Instant, u16, u16, u8)>,
-    /// The card the last whole frame showed, with its turn and since when it has stood
-    /// unchanged, so an `Enter` that would send waits for the line to have stood.
-    card_since: Option<(ItemId, u64, Instant)>,
+    /// The line the last whole frame showed for an `Enter` to send, and since when it has stood
+    /// unchanged, so that `Enter` waits for the line to have stood.
+    line_since: Option<(SendLine, Instant)>,
     /// When the last `Enter` reached the loop, so a doubled or held key sends at most once.
     last_enter: Option<Instant>,
     /// The size of the last whole frame, so a resize starts the send line's wait anew.
     last_frame_size: Option<(u16, u16)>,
     /// The times the input thread read each terminal event, shared with the event source.
     stamps: crate::event::StampQueue,
-    /// The synchronized-output bracket each frame is drawn inside, absent on a test terminal.
+    /// The synchronized-output bracket each frame is drawn inside, absent on a test terminal. It
+    /// also turns mouse capture on and off while the screen runs.
     bracket: Option<crate::terminal::Bracket>,
+    /// Where a changed setting is kept, absent on a screen that keeps none.
+    kept: Option<Kept>,
+}
+
+/// What a start hands the loop so a setting changed on screen is kept.
+#[derive(Clone, Debug, Default)]
+pub struct SettingsStart {
+    /// The settings file, absent when the environment names no folder for it.
+    pub path: Option<PathBuf>,
+    /// The settings something else decided for this start.
+    pub locks: Locks,
+}
+
+/// The settings file and the choices last read from it or set here. A setting held for this start
+/// keeps the file's value here, so saving another one never writes the flag into the file.
+struct Kept {
+    path: Option<PathBuf>,
+    stored: Stored,
 }
 
 /// What a start asked the bell for: a notice for each new waiting item under `--bell`, and one
@@ -114,10 +138,22 @@ impl From<bool> for Bell {
 /// for the button. A hand that was already on its way lands within it.
 const SETTLE: Duration = Duration::from_millis(300);
 
-/// How long an open card's send line must stand unchanged, and how long since the last `Enter`,
-/// before an `Enter` sends it: a doubled or held key can approve a command nobody meant to
-/// approve.
+/// How long a line that an `Enter` would send, on a card or in the command menu, must stand
+/// unchanged before it does.
 const SEND_WAIT: Duration = Duration::from_millis(350);
+/// How long since the last `Enter` before one sends: a doubled or held key can approve a command
+/// nobody meant to approve. A held key by default repeats for the first time after 500 to 660 ms
+/// on the systems the app runs on, and that is no second press.
+const REPEAT_WAIT: Duration = Duration::from_millis(700);
+
+/// A line an `Enter` would send, as a frame showed it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+enum SendLine {
+    /// The send line of the open card, with the card's turn.
+    Card(ItemId, u64),
+    /// The confirm line of the command menu.
+    Menu(ConfirmLine),
+}
 
 /// How soon a second press on the same cell counts as a double-click, and a third as a triple.
 pub const MULTI_CLICK: Duration = Duration::from_millis(500);
@@ -135,6 +171,9 @@ pub fn title_text(open: usize) -> String {
     }
 }
 
+/// How the line for a settings file that did not take a change begins.
+const SAVE_FAILED: &str = "Could not save settings:";
+
 /// The kind of the inbox item the runtime files when a run fails.
 const FAILURE_NOTICE: &str = "failure-notice";
 
@@ -148,10 +187,7 @@ impl<'t, B: Backend> App<'t, B> {
             // fire is a time the operator has to act on.
             local_offset: crate::local_offset,
             mouse: opts.mouse,
-            flat_boxes: crate::style::Theme::new(&opts)
-                .look()
-                .ground(|roles| roles.box_done)
-                .is_none(),
+            flat_boxes: flat_boxes(&opts),
             editor: crate::external_editor::resolve_editor_command().ok(),
             select: opts.select,
             alt_key: crate::keys::AltKey::of_this_system(),
@@ -161,10 +197,10 @@ impl<'t, B: Backend> App<'t, B> {
                     false => "dark",
                 },
                 ascii: opts.ascii,
-                nerd_font: opts.nerd_font,
                 no_motion: opts.no_motion,
                 bell: false,
                 bell_failed: false,
+                locks: Locks::default(),
             },
             // The screen opens on Chat with the composer focused, and the checkout names its own
             // identity, so it is read before the program moves on.
@@ -197,7 +233,7 @@ impl<'t, B: Backend> App<'t, B> {
             working: Arc::new(AtomicBool::new(false)),
             burst: PasteBurst::default(),
             last_click: None,
-            card_since: None,
+            line_since: None,
             last_enter: None,
             last_frame_size: None,
             stamps: Arc::new(Mutex::new(VecDeque::new())),
@@ -210,6 +246,101 @@ impl<'t, B: Backend> App<'t, B> {
                 "xdg-open".to_string()
             }],
             bracket: None,
+            kept: None,
+        }
+    }
+
+    /// Keeps the settings changed on screen in the file a start names.
+    pub fn keep_settings(&mut self, start: SettingsStart) {
+        self.state.settings.locks = start.locks;
+        let stored = start.path.as_deref().and_then(Stored::read);
+        self.kept = Some(Kept {
+            path: start.path,
+            stored: stored.unwrap_or_default(),
+        });
+    }
+
+    /// Puts the settings the last message changed into effect and saves them, before the next
+    /// frame and the next key.
+    fn apply_settings(&mut self, before: Settings, mouse_before: bool) {
+        let after = self.state.settings;
+        let mouse = self.state.mouse;
+        if after == before && mouse == mouse_before {
+            return;
+        }
+        let mono = after.theme == "mono";
+        self.opts.mono = mono;
+        self.opts.theme = if mono {
+            ThemeName::Mono
+        } else {
+            ThemeName::Dark
+        };
+        self.opts.ascii = after.ascii;
+        self.opts.no_motion = after.no_motion;
+        self.opts.mouse = mouse;
+        self.state.flat_boxes = flat_boxes(&self.opts);
+        self.bell = after.bell;
+        self.bell_failed = after.bell_failed;
+        if mouse != mouse_before {
+            if let Some(bracket) = &self.bracket {
+                bracket.set_mouse(mouse);
+            }
+        }
+        self.save_settings(before, mouse_before);
+    }
+
+    /// Writes the file whole with the changed choices. It is read again first, so a choice another
+    /// screen saved before this one stays.
+    fn save_settings(&mut self, before: Settings, mouse_before: bool) {
+        let Some(kept) = self.kept.as_mut() else {
+            return;
+        };
+        let after = self.state.settings;
+        let mut stored = kept
+            .path
+            .as_deref()
+            .and_then(Stored::read)
+            .unwrap_or(kept.stored);
+        if after.theme != before.theme {
+            stored.mono = after.theme == "mono";
+        }
+        if self.state.mouse != mouse_before {
+            stored.mouse = self.state.mouse;
+        }
+        if (after.bell, after.bell_failed) != (before.bell, before.bell_failed) {
+            stored.notices = Bell {
+                items: after.bell,
+                failed: after.bell_failed,
+            };
+        }
+        if after.no_motion != before.no_motion {
+            stored.motion = !after.no_motion;
+        }
+        if after.ascii != before.ascii {
+            stored.ascii = after.ascii;
+        }
+        kept.stored = stored;
+        let failed = match kept.path.as_deref() {
+            Some(path) => stored
+                .write(path)
+                .err()
+                .map(|error| format!("{}: {error}", path.display())),
+            None => Some("set HOME or XDG_CONFIG_HOME to name a folder".to_string()),
+        };
+        match failed {
+            Some(reason) => {
+                self.state.last_error = Some(StatusLine {
+                    source: Source::Shell,
+                    text: crate::text::printable(&format!("{SAVE_FAILED} {reason}")),
+                });
+            }
+            // A line about an earlier write is no longer true.
+            None => {
+                let stale = self.state.last_error.as_ref();
+                if stale.is_some_and(|line| line.text.starts_with(SAVE_FAILED)) {
+                    self.state.last_error = None;
+                }
+            }
         }
     }
 
@@ -357,7 +488,9 @@ impl<'t, B: Backend> App<'t, B> {
 
     /// Reduces one message, hands off its effects and reports a quit.
     pub fn handle(&mut self, msg: Msg) -> Option<i32> {
+        let (settings, mouse) = (self.state.settings, self.state.mouse);
         let effects = crate::update::update(&mut self.state, msg);
+        self.apply_settings(settings, mouse);
         // The event source ticks faster only while the working mark moves, so the flag follows
         // every message that can start or end a send.
         // A still screen draws no steps, so it never asks for them.
@@ -470,13 +603,22 @@ impl<'t, B: Backend> App<'t, B> {
             }
             _ => None,
         };
-        // An `Enter` that would send the open card is dropped until the send line has stood
-        // unchanged for SEND_WAIT and no `Enter` came inside that wait, so a doubled or held key
-        // approves nothing nobody meant to approve. Every `Enter` restarts the wait, one dropped
-        // here included. An `Enter` the paste detector would take as a line of a run stays a line
-        // of the paste and never waits, and never restarts the wait either, so the last line of a
-        // paste does not delay a later meant `Enter`.
+        // An `Enter` that would send the open card, or say yes on the menu's confirm line, is
+        // dropped until that line has stood unchanged for SEND_WAIT and no `Enter` came inside
+        // REPEAT_WAIT, so a doubled or held key approves nothing nobody meant to approve. Every
+        // `Enter` restarts that wait, one that was dropped or did nothing included, because it can
+        // be the first of a held key whose repeat would otherwise send. An `Enter` the paste
+        // detector would take as a line of a run stays a line of the paste and never waits, and
+        // never restarts the wait either, so the last line of a paste does not delay a later meant
+        // `Enter`.
         if let Msg::Key(key @ (Key::Enter | Key::ShiftEnter | Key::AltEnter)) = &msg {
+            // A key the detector still holds goes first, because the reducer lets it go before it
+            // reads this `Enter`: the guard must judge the same state the reducer will see.
+            if self.takes_text() {
+                if let Some(code) = self.flush_burst(now) {
+                    return Some(code);
+                }
+            }
             // Only a plain `Enter` can be a line of a paste run.
             let in_paste = *key == Key::Enter
                 && self.takes_text()
@@ -486,24 +628,32 @@ impl<'t, B: Backend> App<'t, B> {
             } else {
                 self.last_enter.replace(now)
             };
-            if let Some(card) = self.state.card.as_ref().filter(|card| {
-                crate::update::action_of(&self.state, key) == Some(Action::CardEnter)
-                    && matches!(card.enter(), Enter::Send(_))
-            }) {
-                let stood = self.card_since.as_ref().is_some_and(|(item, turn, since)| {
-                    *item == card.facts().item
-                        && *turn == card.turn()
-                        && now.saturating_duration_since(*since) >= SEND_WAIT
+            let asked = match crate::update::action_of(&self.state, key) {
+                Some(Action::CardEnter) => self
+                    .state
+                    .card
+                    .as_ref()
+                    .filter(|card| matches!(card.enter(), Enter::Send(_)))
+                    .map(|card| SendLine::Card(card.facts().item.clone(), card.turn())),
+                Some(Action::PaletteConfirm) => {
+                    crate::layout::palette::confirm_frame(&self.state).map(SendLine::Menu)
+                }
+                _ => None,
+            };
+            if let Some(asked) = asked {
+                let stood = self.line_since.as_ref().is_some_and(|(line, since)| {
+                    *line == asked && now.saturating_duration_since(*since) >= SEND_WAIT
                 });
                 let spaced =
-                    previous.is_none_or(|at| now.saturating_duration_since(at) >= SEND_WAIT);
+                    previous.is_none_or(|at| now.saturating_duration_since(at) >= REPEAT_WAIT);
                 if !(in_paste || (stood && spaced)) {
                     return None;
                 }
             }
         }
-        if let Some(code) = self.feed_one(msg, now) {
-            return Some(code);
+        let code = self.feed_one(msg, now);
+        if code.is_some() {
+            return code;
         }
         multi.and_then(|msg| self.handle(msg))
     }
@@ -915,31 +1065,37 @@ impl<'t, B: Backend> App<'t, B> {
         if whole {
             crate::layout::chat::card_drawn(&mut self.state);
             self.state.footer_unseen = false;
-        } else if let Some(card) = self.state.card.as_mut() {
-            card.scrolled();
+        } else {
+            if let Some(card) = self.state.card.as_mut() {
+                card.scrolled();
+            }
+            if let Some(menu) = self.state.palette.as_mut() {
+                menu.drawn = None;
+            }
         }
         // A resize moves every cell, so the send line starts its wait anew on the first whole
         // frame at the new size.
         let size_changed = self.last_frame_size != Some((area.width, area.height));
         self.last_frame_size = Some((area.width, area.height));
-        // The send line counts its wait from the frame that first showed this card unchanged: a
-        // card that changed or moved starts the wait anew, and no card or no whole frame clears it.
-        let card_since = match (whole, self.state.card.as_ref()) {
-            (true, Some(card)) => {
-                let item = card.facts().item.clone();
-                let turn = card.turn();
-                match &self.card_since {
-                    Some((shown, shown_turn, since))
-                        if *shown == item && *shown_turn == turn && !size_changed =>
-                    {
-                        Some((shown.clone(), *shown_turn, *since))
-                    }
-                    _ => Some((item, turn, after_draw)),
-                }
-            }
-            _ => None,
+        // A send line counts its wait from the frame that first showed it unchanged: a line that
+        // changed or moved starts the wait anew, and no line or no whole frame clears it.
+        let menu = self.state.palette.as_ref();
+        let line = match menu.and_then(|menu| menu.drawn.clone()) {
+            Some(line) => Some(SendLine::Menu(line)),
+            None => self
+                .state
+                .card
+                .as_ref()
+                .map(|card| SendLine::Card(card.facts().item.clone(), card.turn())),
         };
-        self.card_since = card_since;
+        self.line_since = line.filter(|_| whole).map(|line| {
+            let since = self
+                .line_since
+                .as_ref()
+                .filter(|(shown, _)| *shown == line && !size_changed)
+                .map_or(after_draw, |(_, since)| *since);
+            (line, since)
+        });
         // A button that moved or that says something else now starts its time anew.
         let before = std::mem::take(&mut self.stood);
         if whole {
@@ -1014,7 +1170,7 @@ fn first_words(question: &str) -> String {
 const NOTICE_WORDS: usize = 60;
 
 /// The notifier a start takes. The detection reads `TERM_PROGRAM` and `TMUX`, which only a
-/// `--bell` start uses, so a start without the flag never reads them.
+/// start that can post a notice uses: one with `--bell`, or one whose settings can turn it on.
 fn notifier_for(bell: bool, detect: impl FnOnce() -> Option<OscBackend>) -> Option<OscBackend> {
     if bell {
         detect()
@@ -1041,7 +1197,7 @@ pub fn run<B: Backend>(
     opts: Options,
     bell: impl Into<Bell>,
 ) -> i32 {
-    run_to_exit(terminal, events, program, opts, bell, None).code
+    run_to_exit(terminal, events, program, opts, bell, None, None).code
 }
 
 /// Runs the loop until it quits and returns how it ended.
@@ -1052,6 +1208,7 @@ pub fn run_to_exit<B: Backend>(
     opts: Options,
     bell: impl Into<Bell>,
     bracket: Option<crate::terminal::Bracket>,
+    settings: Option<SettingsStart>,
 ) -> Exit {
     run_with_detect(
         terminal,
@@ -1060,7 +1217,7 @@ pub fn run_to_exit<B: Backend>(
         opts,
         bell,
         OscBackend::detect,
-        bracket,
+        (bracket, settings),
     )
 }
 
@@ -1073,10 +1230,13 @@ fn run_with_detect<B: Backend>(
     opts: Options,
     bell: impl Into<Bell>,
     detect: impl FnOnce() -> Option<OscBackend>,
-    bracket: Option<crate::terminal::Bracket>,
+    (bracket, settings): (Option<crate::terminal::Bracket>, Option<SettingsStart>),
 ) -> Exit {
     let mut app = App::new(terminal, program, opts);
     app.set_bracket(bracket);
+    if let Some(start) = settings {
+        app.keep_settings(start);
+    }
     let code = drive(&mut app, events, bell.into(), detect);
     let print = exit_print(code, &app.state);
     Exit { code, print }
@@ -1092,6 +1252,14 @@ fn exit_print(code: i32, state: &crate::state::State) -> Option<String> {
     }
 }
 
+/// Whether the screen draws no ground behind the box of a tool under these options.
+fn flat_boxes(opts: &Options) -> bool {
+    crate::style::Theme::new(opts)
+        .look()
+        .ground(|roles| roles.box_done)
+        .is_none()
+}
+
 /// Runs the loop of an app until it quits and returns its exit code.
 fn drive<B: Backend>(
     app: &mut App<'_, B>,
@@ -1101,7 +1269,9 @@ fn drive<B: Backend>(
 ) -> i32 {
     app.set_bell(bell.items);
     app.set_bell_failed(bell.failed);
-    app.set_notifier(notifier_for(bell.items, detect));
+    // A screen that keeps its settings can turn notices on later, so it looks for the desktop's
+    // notices at the start even while they are off.
+    app.set_notifier(notifier_for(bell.items || app.kept.is_some(), detect));
     // The guard has entered title mode, so the screen names itself before the first read lands.
     app.write_title(0);
     let tx = app.sender();
@@ -1214,6 +1384,389 @@ mod tests {
         std::fs::read_to_string(log).unwrap_or_default()
     }
 
+    /// The line that asks for the yes of the command menu, the pass's or a verb's.
+    #[derive(Clone, Copy, Debug)]
+    enum Asks {
+        Pass,
+        Pause,
+    }
+
+    /// Both lines of the menu, with the message box holding the keys and at rest.
+    const LINES: [(Asks, bool); 4] = [
+        (Asks::Pass, true),
+        (Asks::Pass, false),
+        (Asks::Pause, true),
+        (Asks::Pause, false),
+    ];
+
+    const LINE_SIZE: (u16, u16) = (120, 40);
+
+    /// The loop with one confirm line of the menu, and the time each step happens at.
+    struct Line<'t> {
+        app: App<'t, TestBackend>,
+        start: Instant,
+        log: std::path::PathBuf,
+        _dir: crate::cli::TestDir,
+    }
+
+    impl<'t> Line<'t> {
+        /// The menu over a question that was read to its end, with the entry picked out by typing
+        /// and nothing confirmed yet.
+        fn menu(
+            terminal: &'t mut Terminal<TestBackend>,
+            name: &str,
+            asks: Asks,
+            typing: bool,
+            docked: bool,
+        ) -> Self {
+            let (cols, rows) = LINE_SIZE;
+            let dir = test_dir(&format!("{name}-{asks:?}-{typing}"));
+            let log = dir.join("argv.log");
+            let _ = std::fs::remove_file(&log);
+            let program = test_program(&log, "ok");
+            let mut app = App::new(terminal, program, Options::default());
+            app.set_out(Box::new(std::io::sink()));
+            app.handle(Msg::Resize { cols, rows });
+            app.state.mouse = true;
+            app.state.now = 1_795_641_244_000;
+            app.state.next_poll_at = i64::MAX;
+            app.state.chat_view.bot = Some(BotId("hello".to_string()));
+            app.state.inbox.last_ok_at = Some(1_795_641_244_000);
+            app.state.inbox.generation = 1;
+            let run_id = "20261125T211204Z-7c1e9a40".to_string();
+            app.state.inbox.rows = vec![serde_json::from_value(serde_json::json!({
+                "id": run_id, "botId": "hello", "kind": null,
+                "question": "Delete the build folders?", "asked": "Delete the build folders?",
+                "state": "open", "at": "2026-11-25T21:12:04.000Z", "options": null,
+                "expiresAt": "2026-11-26T01:14:04.000Z", "answer": null,
+                "asks": "approval", "args": { "command": "rm -r q000" }, "masked": false,
+                "commandKinds": ["delete"], "kindShown": "delete",
+                "where": { "kind": "checkout", "path": "~/code/shop", "branch": null },
+                "standing": {
+                    "offer": true, "kind": "delete", "covers": "action", "target": null,
+                    "maxHours": 24
+                },
+            }))
+            .expect("the question parses")];
+            app.handle(Msg::Key(Key::Ctrl('n')));
+            // The startup reads answer in real time, so take every reply now: one landing
+            // mid-scene would change the card after it was read and void the read mark.
+            assert!(app.settle(Duration::from_secs(10)));
+            // The run read the card asked for does not count for settle's idle, so take its
+            // reply here too, before any frame notes the card as read.
+            for _ in 0..200 {
+                let read = app.state.overlay_view.run.as_ref();
+                if read.is_none_or(|read| read.detail.is_some()) {
+                    break;
+                }
+                app.pump(Duration::from_millis(25));
+            }
+            app.handle(Msg::RunShown {
+                run_id: run_id.clone(),
+                outcome: Ok(crate::state::Read {
+                    payload: crate::state::Payload::Run(Box::new(crate::model::RunDetail {
+                        run_id,
+                        ..Default::default()
+                    })),
+                    warning: None,
+                }),
+            });
+            let mut line = Line {
+                app,
+                start: Instant::now(),
+                log,
+                _dir: dir,
+            };
+            line.draw(0);
+            for step in 1..10 {
+                let unread = line.app.state.card.as_ref();
+                if unread.is_none_or(|card| card.unread().is_none()) {
+                    break;
+                }
+                line.key(Key::Enter, step * 1_000);
+                line.draw(step * 1_000);
+            }
+            line.key(Key::Esc, 20_000);
+            line.draw(20_000);
+            line.app.state.chat_view.mode = match typing {
+                true => ChatMode::Typing,
+                false => ChatMode::Main,
+            };
+            line.draw(20_100);
+            line.key(Key::Char('/'), 21_000);
+            line.draw(21_000);
+            let filter = match asks {
+                Asks::Pass => "no quest",
+                Asks::Pause => "pause",
+            };
+            for (at, letter) in (0..).zip(filter.chars()) {
+                line.key(Key::Char(letter), 22_000 + 300 * at);
+            }
+            // Under a conversation's input the menu draws no words to click. Docked as a panel
+            // over the live view it has a footer that does.
+            if docked {
+                line.app.state.live = Some(Default::default());
+            }
+            line.draw(27_000);
+            line
+        }
+
+        /// The menu with its confirm line drawn, picked by an `Enter` at 30 seconds.
+        fn asked(
+            terminal: &'t mut Terminal<TestBackend>,
+            name: &str,
+            asks: Asks,
+            typing: bool,
+            docked: bool,
+        ) -> Self {
+            let mut line = Self::menu(terminal, name, asks, typing, docked);
+            line.key(Key::Enter, 30_000);
+            line.draw(30_000);
+            let menu = line.app.state.palette.as_ref();
+            assert!(
+                menu.is_some_and(Palette::confirming),
+                "no confirm line:\n{}",
+                line.screen()
+            );
+            line
+        }
+
+        fn at(&self, ms: u64) -> Instant {
+            self.start + Duration::from_millis(ms)
+        }
+
+        fn key(&mut self, key: Key, ms: u64) {
+            let at = self.at(ms);
+            self.app.feed(Msg::Key(key), at);
+            self.app.flush_burst(at + Duration::from_millis(1));
+        }
+
+        fn draw(&mut self, ms: u64) {
+            let at = self.at(ms);
+            self.app.try_draw_at(at).expect("the frame draws");
+        }
+
+        fn resize(&mut self, cols: u16, rows: u16) {
+            self.app.terminal.backend_mut().resize(cols, rows);
+            self.app.handle(Msg::Resize { cols, rows });
+        }
+
+        fn screen(&self) -> String {
+            let buffer = self.app.terminal.backend().buffer();
+            let area = buffer.area;
+            (0..area.height)
+                .map(|y| {
+                    let row = (0..area.width).map(|x| buffer[(x, y)].symbol());
+                    row.collect::<String>()
+                })
+                .collect::<Vec<_>>()
+                .join("\n")
+        }
+
+        /// The cell of the footer's `Enter Yes`.
+        fn yes_words(&self) -> (u16, u16) {
+            let all = buttons(&self.app.state);
+            let found = all
+                .iter()
+                .find(|(button, _)| matches!(button, Button::Footer(Key::Enter, _)));
+            let (_, cells) = found.unwrap_or_else(|| panic!("no yes words in {all:?}"));
+            (cells.x, cells.y)
+        }
+
+        fn click(&mut self, (column, row): (u16, u16), ms: u64) {
+            let at = self.at(ms);
+            self.app.feed(Msg::Press { column, row }, at);
+            self.app.feed(Msg::Release { column, row }, at);
+        }
+
+        /// The yes and verb calls that left the loop.
+        fn sent(&mut self) -> Vec<String> {
+            assert!(self.app.settle(Duration::from_secs(10)));
+            logged(&self.log)
+                .lines()
+                .filter(|call| call.starts_with("answer ") || call.starts_with("pause "))
+                .map(str::to_string)
+                .collect()
+        }
+    }
+
+    fn line_terminal() -> Terminal<TestBackend> {
+        Terminal::new(TestBackend::new(LINE_SIZE.0, LINE_SIZE.1)).expect("a terminal")
+    }
+
+    /// A frame without the line takes the yes away, though the window grows back before the next
+    /// frame.
+    #[test]
+    fn no_yes_from_a_line_the_last_frame_did_not_show() {
+        let mut bad = Vec::new();
+        for (asks, typing) in LINES {
+            let mut terminal = line_terminal();
+            let mut line = Line::asked(&mut terminal, "line-gone", asks, typing, false);
+            line.resize(30, 6);
+            line.draw(40_000);
+            line.resize(LINE_SIZE.0, LINE_SIZE.1);
+            line.key(Key::Enter, 45_000);
+            if !line.sent().is_empty() {
+                bad.push(format!("{asks:?} typing={typing}"));
+            }
+        }
+        assert_eq!(bad, Vec::<String>::new());
+    }
+
+    /// The terminal shrank and the loop has not heard of it, so the frame is cut and shows no line
+    /// to say yes to, by key or by click.
+    #[test]
+    fn no_yes_after_a_frame_that_was_cut() {
+        let mut bad = Vec::new();
+        for (asks, typing) in LINES {
+            for click in [true, false] {
+                let mut terminal = line_terminal();
+                let name = format!("line-cut-{click}");
+                let mut line = Line::asked(&mut terminal, &name, asks, typing, click);
+                let words = click.then(|| line.yes_words());
+                line.app.terminal.backend_mut().resize(20, 4);
+                line.draw(40_000);
+                match words {
+                    Some(words) => line.click(words, 45_000),
+                    None => line.key(Key::Enter, 45_000),
+                }
+                if !line.sent().is_empty() {
+                    bad.push(format!("{asks:?} typing={typing} click={click}"));
+                }
+            }
+        }
+        assert_eq!(bad, Vec::<String>::new());
+    }
+
+    /// A doubled `Enter` and a held one say yes to nothing, and the line stays.
+    #[test]
+    fn no_yes_from_a_doubled_or_held_enter() {
+        let mut bad = Vec::new();
+        for (asks, typing) in LINES {
+            for gap in [33, 500] {
+                let mut terminal = line_terminal();
+                let name = format!("line-twice-{gap}");
+                let mut line = Line::asked(&mut terminal, &name, asks, typing, false);
+                line.key(Key::Enter, 30_000 + gap);
+                let menu = line.app.state.palette.as_ref();
+                let stays = menu.is_some_and(Palette::confirming);
+                if !line.sent().is_empty() || !stays {
+                    bad.push(format!("{asks:?} typing={typing} after {gap}ms"));
+                }
+            }
+            let mut terminal = line_terminal();
+            let mut line = Line::asked(&mut terminal, "line-held", asks, typing, false);
+            for step in 1..=90 {
+                line.key(Key::Enter, 30_000 + 33 * step);
+                line.draw(30_000 + 33 * step);
+            }
+            if !line.sent().is_empty() {
+                bad.push(format!("{asks:?} typing={typing} held"));
+            }
+        }
+        assert_eq!(bad, Vec::<String>::new());
+    }
+
+    /// An `Enter` of its own sends once. One that came too early is not kept for later.
+    #[test]
+    fn a_meant_enter_on_the_menu_line_sends_once() {
+        for (asks, typing) in LINES {
+            let mut terminal = line_terminal();
+            let mut line = Line::asked(&mut terminal, "line-meant", asks, typing, false);
+            line.key(Key::Enter, 30_100);
+            line.draw(31_000);
+            assert_eq!(line.sent(), Vec::<String>::new(), "{asks:?} {typing}");
+            line.key(Key::Enter, 31_000);
+            line.draw(31_000);
+            line.key(Key::Enter, 33_000);
+            assert_eq!(line.sent().len(), 1, "{asks:?} {typing}");
+        }
+    }
+
+    #[test]
+    fn a_click_on_the_yes_words_of_the_menu_line_sends_once() {
+        for (asks, typing) in LINES {
+            let mut terminal = line_terminal();
+            let mut line = Line::asked(&mut terminal, "line-click", asks, typing, true);
+            let words = line.yes_words();
+            line.click(words, 31_000);
+            assert_eq!(line.sent().len(), 1, "{asks:?} {typing}");
+        }
+    }
+
+    /// A read that lands behind the drawn confirm line changes what the line would say, while the
+    /// frame still shows the old words. A click on its yes words and an `Enter` before the next
+    /// frame send nothing; after a new frame and the full wait, one press sends the new line once.
+    #[test]
+    fn a_read_behind_the_drawn_line_sends_nothing_until_a_frame_shows_it() {
+        for click in [true, false] {
+            let mut terminal = line_terminal();
+            let name = format!("line-read-{click}");
+            let mut line = Line::asked(&mut terminal, &name, Asks::Pass, false, click);
+            // The yes words as the drawn frame shows them.
+            let words = click.then(|| line.yes_words());
+            // A background read lands that gives the bot an alias, so the line would say other
+            // words now, while the last frame still shows the old ones. The scene stands as if a
+            // status read had landed before, so this one issues no first-read fetches.
+            line.app.state.status.last_ok_at = Some(line.app.state.now);
+            let mut payload = line.app.state.status.rows.clone();
+            match payload
+                .rows
+                .iter_mut()
+                .find(|row| row.kind == "bot" && row.bot_id == "hello")
+            {
+                Some(row) => row.alias = Some("helper".to_string()),
+                None => payload.rows.push(crate::model::StatusRow {
+                    kind: "bot".to_string(),
+                    bot_id: "hello".to_string(),
+                    alias: Some("helper".to_string()),
+                    ..crate::model::StatusRow::default()
+                }),
+            }
+            let generation = line.app.state.status.generation;
+            line.app.handle(Msg::Fetched {
+                surface: crate::ids::Surface::Status,
+                generation,
+                outcome: Ok(crate::state::Read {
+                    payload: crate::state::Payload::Status(payload),
+                    warning: None,
+                }),
+            });
+            // The line the state would draw now is not the line the last frame drew.
+            let drawn = line
+                .app
+                .state
+                .palette
+                .as_ref()
+                .and_then(|menu| menu.drawn.clone());
+            let now = crate::layout::palette::confirm_frame(&line.app.state);
+            assert!(
+                drawn.is_some() && now.is_some() && drawn != now,
+                "click={click}: the read changed no line"
+            );
+            // Before the next frame, a click on the yes words and an `Enter` send nothing.
+            match words {
+                Some(words) => line.click(words, 31_500),
+                None => line.key(Key::Enter, 31_500),
+            }
+            assert!(
+                line.sent().is_empty(),
+                "click={click}: a yes left on the old line"
+            );
+            // One frame shows the new line, and after the full wait one press sends it once.
+            line.draw(32_000);
+            match words {
+                Some(words) => line.click(words, 33_000),
+                None => line.key(Key::Enter, 33_000),
+            }
+            assert_eq!(
+                line.sent().len(),
+                1,
+                "click={click}: the new line sends once"
+            );
+        }
+    }
+
     /// A second press on the footer counts as a repeat one cell beside the first too, and a press
     /// elsewhere or after the double click time does not.
     #[test]
@@ -1271,6 +1824,155 @@ mod tests {
         app.feed(Msg::Press { column, row }, now);
         app.feed(Msg::Release { column, row }, now);
         app.try_draw_at(now).expect("the frame draws");
+    }
+
+    /// In these windows the answer with the permission does not fit. A frame that refuses it must
+    /// leave nothing chosen on the card, or the next `Enter` sends what the screen never showed.
+    #[test]
+    fn a_yes_the_frame_refuses_never_leaves_the_loop() {
+        for (cols, rows) in [(32, 8), (36, 8), (40, 8), (32, 9)] {
+            let dir = test_dir(&format!("refused-yes-{cols}-{rows}"));
+            let log = dir.join("argv.log");
+            let program = test_program(&log, "ok");
+            let mut terminal = Terminal::new(TestBackend::new(cols, rows)).expect("a terminal");
+            let mut app = App::new(&mut terminal, program, Options::default());
+            app.set_out(Box::new(std::io::sink()));
+            app.handle(Msg::Resize { cols, rows });
+            let row = serde_json::from_value(serde_json::json!({
+                "id": "20261125T211204Z-7c1e9a40", "botId": "hello", "kind": null,
+                "question": "Delete the build folders?", "asked": "Delete the build folders?",
+                "state": "open", "at": "2026-11-25T21:12:04.000Z", "options": null,
+                "expiresAt": "2026-11-26T01:14:04.000Z", "answer": null,
+                "asks": "approval", "args": { "command": "rm -r q000" }, "masked": false,
+                "commandKinds": ["delete"], "kindShown": "delete",
+                "where": { "kind": "checkout", "path": "~/code/shop", "branch": null },
+                "standing": {
+                    "offer": true, "kind": "delete", "covers": "action", "target": null,
+                    "maxHours": 24
+                },
+            }))
+            .expect("the question parses");
+            app.state.now = 1_795_641_244_000;
+            app.state.next_poll_at = i64::MAX;
+            app.state.chat_view.bot = Some(BotId("hello".to_string()));
+            app.state.inbox.last_ok_at = Some(1_795_641_244_000);
+            app.state.inbox.generation = 1;
+            app.state.inbox.rows = vec![row];
+            app.handle(Msg::Key(Key::Ctrl('n')));
+            let start = Instant::now();
+            app.try_draw_at(start).expect("the frame draws");
+            // `Enter` reads on while part of the card is unread, then the permission is asked for
+            // and sent.
+            let reads = std::iter::repeat_n(Key::Enter, 8);
+            let keys = reads.chain([Key::Char('2'), Key::Enter]);
+            for (at, key) in (1..).step_by(3).zip(keys) {
+                let now = start + Duration::from_secs(at);
+                app.feed(Msg::Key(key), now);
+                app.flush_burst(now + Duration::from_secs(1));
+                app.try_draw_at(now + Duration::from_secs(1))
+                    .expect("the frame draws");
+            }
+            assert!(app.settle(Duration::from_secs(10)));
+            let calls = logged(&log);
+            assert!(
+                !calls.lines().any(|call| call.starts_with("answer ")),
+                "{cols}x{rows}: {calls}"
+            );
+        }
+    }
+
+    /// A digit that chooses the yes and an `Enter` 20 ms behind it arrive in one batch, with no
+    /// frame between them: no frame showed the yes chosen, so nothing is sent. One frame and the
+    /// full wait later, one `Enter` sends exactly one yes.
+    #[test]
+    fn a_yes_chosen_and_entered_in_one_batch_waits_for_its_frame() {
+        let (cols, rows) = (120, 40);
+        let dir = test_dir("batch-yes-waits-for-frame");
+        let log = dir.join("argv.log");
+        let program = test_program(&log, "ok");
+        let mut terminal = Terminal::new(TestBackend::new(cols, rows)).expect("a terminal");
+        let mut app = App::new(&mut terminal, program, Options::default());
+        app.set_out(Box::new(std::io::sink()));
+        app.handle(Msg::Resize { cols, rows });
+        let row = serde_json::from_value(serde_json::json!({
+            "id": "20261125T211204Z-7c1e9a40", "botId": "hello", "kind": null,
+            "question": "Delete the build folders?", "asked": "Delete the build folders?",
+            "state": "open", "at": "2026-11-25T21:12:04.000Z", "options": null,
+            "expiresAt": "2026-11-26T01:14:04.000Z", "answer": null,
+            "asks": "approval", "args": { "command": "rm -r q000" }, "masked": false,
+            "commandKinds": ["delete"], "kindShown": "delete",
+            "where": { "kind": "checkout", "path": "~/code/shop", "branch": null },
+            "standing": {
+                "offer": true, "kind": "delete", "covers": "action", "target": null,
+                "maxHours": 24
+            },
+        }))
+        .expect("the question parses");
+        app.state.now = 1_795_641_244_000;
+        app.state.next_poll_at = i64::MAX;
+        app.state.chat_view.bot = Some(BotId("hello".to_string()));
+        app.state.inbox.last_ok_at = Some(1_795_641_244_000);
+        app.state.inbox.generation = 1;
+        app.state.inbox.rows = vec![row];
+        app.handle(Msg::Key(Key::Ctrl('n')));
+        // The startup reads answer in real time, so take every reply now: one landing mid-scene
+        // would change the card after it was read and void the read mark.
+        assert!(app.settle(Duration::from_secs(10)));
+        // The run read the card asked for does not count for settle's idle, so take its reply
+        // here too, before the digit and the `Enter` that follow it.
+        for _ in 0..200 {
+            let read = app.state.overlay_view.run.as_ref();
+            if read.is_none_or(|read| read.detail.is_some()) {
+                break;
+            }
+            app.pump(Duration::from_millis(25));
+        }
+        let start = Instant::now();
+        app.try_draw_at(start).expect("the frame draws");
+        // Read the card to its end, each `Enter` with the frame that shows what it read.
+        for step in 1..10u64 {
+            let now = start + Duration::from_secs(step);
+            let unread = app
+                .state
+                .card
+                .as_ref()
+                .is_some_and(|card| card.unread().is_some());
+            if !unread {
+                break;
+            }
+            app.feed(Msg::Key(Key::Enter), now);
+            app.flush_burst(now + Duration::from_millis(1));
+            app.try_draw_at(now + Duration::from_millis(1))
+                .expect("the frame draws");
+        }
+        let card = app.state.card.as_ref().expect("the card stands open");
+        assert!(card.unread().is_none(), "the card was not read to its end");
+        assert_eq!(card.chosen(), None, "nothing is chosen yet");
+        // The card stands drawn with nothing chosen. The digit and the `Enter` 20 ms behind it
+        // arrive in one batch, with no frame between them.
+        let batch = start + Duration::from_secs(30);
+        app.feed(Msg::Key(Key::Char('1')), batch);
+        app.feed(Msg::Key(Key::Enter), batch + Duration::from_millis(20));
+        assert!(app.settle(Duration::from_secs(10)));
+        let calls = logged(&log);
+        assert!(
+            !calls.lines().any(|call| call.starts_with("answer ")),
+            "a yes left before its frame: {calls}"
+        );
+        // The digit did choose the yes; only the send waits for a frame that shows it chosen.
+        let card = app.state.card.as_ref().expect("the card stands open");
+        assert_eq!(card.chosen(), Some(crate::state::card::Answer::Yes));
+        // One frame shows the yes chosen, and after the full wait one `Enter` sends it once.
+        let frame = batch + Duration::from_secs(1);
+        app.try_draw_at(frame).expect("the frame draws");
+        app.feed(Msg::Key(Key::Enter), frame + Duration::from_secs(2));
+        assert!(app.settle(Duration::from_secs(10)));
+        let calls = logged(&log);
+        let sent: Vec<&str> = calls
+            .lines()
+            .filter(|call| call.starts_with("answer "))
+            .collect();
+        assert_eq!(sent.len(), 1, "exactly one yes is sent: {calls}");
     }
 
     fn an_answer(button: &Button) -> bool {
@@ -1366,7 +2068,7 @@ mod tests {
         assert!(!answered(), "a held Enter sent");
 
         // One `Enter` a full wait after the last one sends, and exactly once.
-        app.feed(Msg::Key(Key::Enter), after(100 + 30 * 66 + 350));
+        app.feed(Msg::Key(Key::Enter), after(100 + 30 * 66 + 700));
         assert!(app.settle(Duration::from_secs(10)));
         assert_eq!(
             logged(&log)
@@ -1376,6 +2078,105 @@ mod tests {
             1,
             "one Enter after the wait did not send exactly once"
         );
+    }
+
+    /// A key held since before the send line was drawn never sends: not after a first press that
+    /// came too early, not after one that did nothing and not after a send that failed.
+    #[test]
+    fn a_key_held_since_before_the_send_line_never_sends() {
+        for first_press in [100, 0] {
+            let dir = test_dir(&format!(
+                "a-held-key-from-before-the-send-line-{first_press}"
+            ));
+            let log = dir.join("argv.log");
+            let program = test_program(&log, "ok");
+            let mut terminal = test_terminal();
+            let (mut app, start) = asked(&mut terminal, program);
+            let answered = || logged(&log).lines().any(|line| line.starts_with("answer"));
+            let after = |ms| start + Duration::from_millis(ms);
+
+            // At 0 the key goes down with nothing chosen, so it does nothing. At 100 it goes down
+            // on a send line that just appeared.
+            if first_press == 0 {
+                app.feed(Msg::Key(Key::Enter), start);
+            }
+            click_at(&mut app, an_answer, after(50));
+            if first_press == 100 {
+                app.feed(Msg::Key(Key::Enter), after(100));
+            }
+            for repeat in 0..30 {
+                let at = after(first_press + 500 + 33 * repeat);
+                app.feed(Msg::Key(Key::Enter), at);
+                app.try_draw_at(at).expect("the frame draws");
+            }
+            assert!(app.settle(Duration::from_secs(10)));
+            assert!(!answered(), "a key held from {first_press} ms sent");
+        }
+    }
+
+    /// The repeats of the key that sent do not send again once the send failed.
+    #[test]
+    fn a_held_enter_does_not_send_again_after_a_failed_send() {
+        let dir = test_dir("a-held-enter-does-not-send-again-after-a-failed-send");
+        let log = dir.join("argv.log");
+        let program = test_program(&log, "fail-answer");
+        let mut terminal = test_terminal();
+        let (mut app, start) = asked(&mut terminal, program);
+        let sends = || {
+            let log = logged(&log);
+            log.lines()
+                .filter(|line| line.starts_with("answer"))
+                .count()
+        };
+        let after = |ms| start + Duration::from_millis(ms);
+
+        click_at(&mut app, an_answer, start);
+        app.feed(Msg::Key(Key::Enter), after(400));
+        assert!(app.settle(Duration::from_secs(10)));
+        app.try_draw_at(after(450)).expect("the frame draws");
+        assert_eq!(sends(), 1);
+        for repeat in 0..30 {
+            let at = after(400 + 500 + 33 * repeat);
+            app.feed(Msg::Key(Key::Enter), at);
+            app.try_draw_at(at).expect("the frame draws");
+        }
+        assert!(app.settle(Duration::from_secs(10)));
+        assert_eq!(sends(), 1, "a held Enter sent again");
+    }
+
+    /// One held `Enter` on a highlighted answer chooses it and never sends it: the first repeat of a
+    /// key comes half a second after the press, when the send line has stood long enough.
+    #[test]
+    fn a_held_enter_that_chose_an_answer_never_sends_it() {
+        let dir = test_dir("a-held-enter-that-chose-an-answer-never-sends-it");
+        let log = dir.join("argv.log");
+        let program = test_program(&log, "ok");
+        let mut terminal = test_terminal();
+        let (mut app, start) = asked(&mut terminal, program);
+        let answered = || logged(&log).lines().any(|line| line.starts_with("answer"));
+        let after = |ms| start + Duration::from_millis(ms);
+
+        app.feed(Msg::Key(Key::Down), start);
+        app.try_draw_at(start).expect("the frame draws");
+        assert_eq!(chosen(&app), None, "a highlight chooses nothing");
+        app.feed(Msg::Key(Key::Enter), after(400));
+        app.try_draw_at(after(400)).expect("the frame draws");
+        let first = chosen(&app);
+        assert!(first.is_some(), "the press chooses");
+
+        for repeat in 0..30 {
+            let at = after(400 + 500 + 33 * repeat);
+            app.feed(Msg::Key(Key::Enter), at);
+            app.try_draw_at(at).expect("the frame draws");
+        }
+        assert!(app.settle(Duration::from_secs(10)));
+        assert!(!answered(), "a held Enter sent");
+        assert_eq!(chosen(&app), first);
+
+        // A press of its own after the key was let go sends.
+        app.feed(Msg::Key(Key::Enter), after(400 + 500 + 33 * 29 + 700));
+        assert!(app.settle(Duration::from_secs(10)));
+        assert!(answered(), "a second press sends");
     }
 
     /// A terminal that sleeps inside a frame for a wait the test sets, so the loop is busy
@@ -1595,10 +2396,9 @@ mod tests {
             card.chosen_number().is_some(),
             "the first Enter chose no answer"
         );
-        let (item, turn, _) = app
-            .card_since
-            .as_ref()
-            .expect("no frame set the send line's wait");
+        let Some((SendLine::Card(item, turn), _)) = app.line_since.as_ref() else {
+            panic!("no frame set the send line's wait: {:?}", app.line_since);
+        };
         assert_eq!(item, &card.facts().item, "the wait names another card");
         assert_eq!(
             *turn,
@@ -1747,7 +2547,7 @@ mod tests {
             assert!(app.settle(Duration::from_secs(10)));
             assert!(!answered(), "{key:?} sent 100 ms after the frame");
 
-            app.feed(Msg::Key(key), after(450));
+            app.feed(Msg::Key(key), after(800));
             assert!(app.settle(Duration::from_secs(10)));
             assert!(answered(), "{key:?} sends after the wait");
         }
@@ -2175,6 +2975,44 @@ mod tests {
         assert_eq!(crate::terminal::take_signal(), None);
     }
 
+    /// A changed setting acts before the next frame and saves that choice alone, so what another
+    /// screen saved in the meantime stays, and a file that takes no write leaves one line and the
+    /// change in force.
+    #[test]
+    fn a_changed_setting_acts_at_once_and_is_saved() {
+        let dir = test_dir("a-changed-setting-acts-and-is-saved");
+        let path = dir.join("config").join("ui.json");
+        let mut terminal = Terminal::new(TestBackend::new(80, 24)).expect("the terminal opens");
+        let program = test_program(&dir.join("argv.log"), "ok");
+        let mut app = App::new(&mut terminal, program, Options::default());
+        app.keep_settings(SettingsStart {
+            path: Some(path.clone()),
+            locks: Locks::default(),
+        });
+        let change = |app: &mut App<'_, TestBackend>, setting| {
+            let (before, mouse) = (app.state.settings, app.state.mouse);
+            assert!(crate::state::change_setting(&mut app.state, setting));
+            app.apply_settings(before, mouse);
+        };
+
+        change(&mut app, crate::state::Setting::Glyphs);
+        assert!(app.opts.ascii && app.state.flat_boxes);
+        let mut other = Stored::read(&path).expect("the file is written");
+        other.motion = false;
+        other.write(&path).expect("the other screen writes");
+        change(&mut app, crate::state::Setting::Theme);
+        let saved = Stored::read(&path).expect("the file reads");
+        assert!(saved.ascii && saved.mono && !saved.motion, "{saved:?}");
+
+        std::fs::remove_file(&path).expect("the file goes");
+        std::fs::create_dir(&path).expect("a folder takes its name");
+        change(&mut app, crate::state::Setting::Notices);
+        assert!(app.bell);
+        let line = app.state.last_error.as_ref().expect("the failure is named");
+        assert!(line.text.starts_with(SAVE_FAILED), "{}", line.text);
+        assert!(line.text.contains("ui.json"), "{}", line.text);
+    }
+
     /// A recording double for the modes a frame's bracket writes through.
     struct SyncLog(std::sync::Mutex<Vec<(crate::terminal::Mode, bool)>>);
 
@@ -2227,6 +3065,7 @@ mod tests {
             Options::default(),
             false,
             Some(guard.bracket()),
+            None,
         )
         .code;
         assert_eq!(code, 128 + libc::SIGTERM);
@@ -2337,7 +3176,7 @@ mod tests {
                     asked = true;
                     None
                 },
-                None,
+                (None, None),
             )
             .code;
             assert_eq!(code, 0);

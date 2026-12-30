@@ -2,8 +2,8 @@
 // MODULE: Talk Rows
 // ───────────────────────────────────────────────────────────────────
 
-//! The rows of a question at rest, of an answered one and of what a take back did, and the words
-//! the page keeps of a thought. They are measured here so the scroll, the clicks and the draw count
+//! The rows of an ask, of a question at rest, of an answered one and of what a take back did, and
+//! the words the page keeps of a thought. They are measured here so the scroll, the clicks and the draw count
 //! the same rows.
 
 // ───────────────────────────────────────────────────────────────────
@@ -12,15 +12,13 @@
 
 use unicode_width::UnicodeWidthStr;
 
-use super::{page_form, text_column, PageForm};
+use super::{page_form, text_column, PageForm, MESSAGE_TEXT_COLUMN};
 use crate::ids::EpochMs;
 use crate::layout::overlay::withdrawn_cause_words;
 use crate::model::{parse_utc, Answer, InboxItem, ItemEntry, ItemState, RunEntry, TimelineEntry};
 use crate::state::card::{Card, Opening};
-use crate::state::{
-    bot_name, newest_run, page_items, shown_timeline, PageItem, State, TakeBack, Timelines,
-};
-use crate::text::age::short_date;
+use crate::state::{bot_name, newest_run, page_items, shown_timeline, PageItem, State, TakeBack};
+use crate::text::age::{local_clock, short_date};
 use crate::text::markdown::{render, Mark, MdLine};
 use crate::text::shown::{self, Args, Piece, Role};
 use crate::text::{count, printable, wrap};
@@ -45,6 +43,13 @@ pub struct TalkRow {
 /// What a row of a question says.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum TalkKind {
+    /// The tool row of an ask, with what was asked for after its name.
+    Ask {
+        /// Whether the operator is still waited on.
+        waits: bool,
+    },
+    /// The line under it while the operator is waited on.
+    Waiting,
     /// Who wants what, on a question at rest, with the deadline at the right edge.
     Asks {
         /// The deadline or why it takes no answer, absent when there is none.
@@ -297,21 +302,23 @@ fn answer_said(item: &ItemEntry, answer: &Answer) -> AnswerSaid {
     AnswerSaid::Words((!text.is_empty()).then(|| text.to_string()))
 }
 
-/// Whether the shown page draws the row of a run that stopped to ask.
+/// Whether the shown page waits on an ask, whose run is then the one the steps are of.
 fn asks_on_page(items: &[PageItem]) -> bool {
-    items.iter().any(is_asked_row)
-}
-
-fn is_asked_row(item: &PageItem) -> bool {
-    matches!(item, PageItem::Run(run) if run.run_id.is_none() && matches!(run.state.as_str(), Timelines::ASKS | Timelines::ASKED))
+    items.iter().any(|item| {
+        matches!(
+            item,
+            PageItem::Ask {
+                waits: true,
+                newest: true,
+                ..
+            }
+        )
+    })
 }
 
 /// Whether a click on this run's closing line opens the steps: on the newest run of the page
 /// alone, since that is the one they are of.
 pub fn leads_to_steps(state: &State, run: &RunEntry) -> bool {
-    if matches!(run.state.as_str(), Timelines::ASKS | Timelines::ASKED) {
-        return true;
-    }
     let newest = newest_run(state).and_then(|run| run.run_id.as_ref());
     newest.is_some() && newest == run.run_id.as_ref() && !asks_on_page(&page_items(state))
 }
@@ -327,12 +334,48 @@ pub fn active_permissions(state: &State, bot: &str) -> usize {
 }
 
 // ───────────────────────────────────────────────────────────────────
-// 4. A QUESTION AT REST
+// 4. AN ASK AND A QUESTION AT REST
 // ───────────────────────────────────────────────────────────────────
 
-/// The rows of a question that is not open: who wants what and until when, the question and what
-/// it shows. It has no answers, since they take no key here.
-pub fn resting_rows(state: &State, item: &ItemEntry, width: usize) -> Vec<TalkRow> {
+/// The tool row of an ask and, while the operator is waited on, the line that says since when.
+/// Neither counts anything, so an open question redraws for neither.
+pub fn ask_rows(state: &State, item: &ItemEntry, waits: bool, width: usize) -> Vec<TalkRow> {
+    let words = match item.facts.asks.as_deref() {
+        // The deed is the one the card's title names, so the two never disagree.
+        Some("approval") => {
+            let card = card_of(state, item);
+            let lead = format!("{} wants to ", card.facts().bot);
+            let deed = card.who().strip_prefix(&lead).map(str::to_string);
+            deed.map_or_else(
+                || "permission".to_string(),
+                |deed| format!("permission to {deed}"),
+            )
+        }
+        _ => count(item.questions.len().max(1), "question", "questions"),
+    };
+    let row = |kind, words| TalkRow {
+        kind,
+        column: MESSAGE_TEXT_COLUMN,
+        pieces: plain(words),
+        back: None,
+    };
+    let mut rows = vec![row(TalkKind::Ask { waits }, words)];
+    if waits {
+        let said = "Waiting for your answer";
+        let clock = local_clock(&item.at, state.local_offset);
+        let timed = format!("{said} (asked {clock})");
+        // The time goes whole where the row has no room for it.
+        let words = match MESSAGE_TEXT_COLUMN + timed.width() <= width {
+            true => timed,
+            false => said.to_string(),
+        };
+        rows.push(row(TalkKind::Waiting, words));
+    }
+    rows
+}
+
+/// The card this question would open, for the words it says of itself.
+fn card_of(state: &State, item: &ItemEntry) -> Card {
     let bot = state.chat_view.bot.as_ref();
     let row = InboxItem {
         id: item.id.clone(),
@@ -344,7 +387,13 @@ pub fn resting_rows(state: &State, item: &ItemEntry, width: usize) -> Vec<TalkRo
         facts: item.facts.clone(),
         ..InboxItem::default()
     };
-    let card = Card::open(state.card_facts(&row), Opening::Asked);
+    Card::open(state.card_facts(&row), Opening::Asked)
+}
+
+/// The rows of a question that is not open: who wants what and until when, the question and what
+/// it shows. It has no answers, since they take no key here.
+pub fn resting_rows(state: &State, item: &ItemEntry, width: usize) -> Vec<TalkRow> {
+    let card = card_of(state, item);
     let who = card.who();
     let deadline = card.deadline(state.now);
     let waits = item.state == ItemState::Open && !super::expired(state, item);

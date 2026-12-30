@@ -34,8 +34,7 @@ use bots_tui::model::{
 use bots_tui::screens;
 use bots_tui::state::permissions::{ElsewherePage, TakenBack};
 use bots_tui::state::{
-    AnswerError, Effect, FailKind, FollowEnd, Group, Health, Msg, PanelFilter, Payload, Read,
-    ReadError, Size, State,
+    AnswerError, Effect, FailKind, FollowEnd, Health, Msg, Payload, Read, ReadError, Size, State,
 };
 use bots_tui::update::update;
 
@@ -772,41 +771,6 @@ fn page_may_need_you(cols: u16, rows: u16) -> State {
     state
 }
 
-/// The open bots list narrowed to the bots that need you.
-fn page_filtered_list(cols: u16, rows: u16) -> State {
-    let mut state = super::bots_list(cols, rows);
-    bots_tui::update::lists::set_filter(&mut state, Some(PanelFilter::Needs));
-    assert!(
-        state.list_open && state.panel_filter == Some(PanelFilter::Needs),
-        "the filter is not on the open list"
-    );
-    state
-}
-
-/// The open bots list filtered down to no bot at all.
-fn page_filtered_empty_list(cols: u16, rows: u16) -> State {
-    let mut state = super::bots_list(cols, rows);
-    state.inbox.rows.clear();
-    bots_tui::update::lists::set_filter(&mut state, Some(PanelFilter::Needs));
-    assert!(
-        state.panel_filter == Some(PanelFilter::Needs)
-            && bots_tui::state::panel_bots(&state).is_empty(),
-        "a bot still passes the filter"
-    );
-    state
-}
-
-/// The open bots list with its quiet idle group folded to the heading.
-fn page_folded_group(cols: u16, rows: u16) -> State {
-    let mut state = super::bots_list(cols, rows);
-    state.panel_folded = vec![Group::Idle];
-    assert!(
-        state.panel_folded.contains(&Group::Idle),
-        "the idle group did not fold"
-    );
-    state
-}
-
 /// The open bots list with another repository waiting under Elsewhere.
 fn page_elsewhere_rows(cols: u16, rows: u16) -> State {
     let mut state = super::bots_list(cols, rows);
@@ -1118,21 +1082,6 @@ fn picture_entries() -> Vec<Entry> {
         Entry {
             name: "page: may need you".to_string(),
             build: Box::new(page_may_need_you),
-            shots: Vec::new(),
-        },
-        Entry {
-            name: "page: the filtered list".to_string(),
-            build: Box::new(page_filtered_list),
-            shots: Vec::new(),
-        },
-        Entry {
-            name: "page: the filtered empty list".to_string(),
-            build: Box::new(page_filtered_empty_list),
-            shots: Vec::new(),
-        },
-        Entry {
-            name: "page: the folded group".to_string(),
-            build: Box::new(page_folded_group),
             shots: Vec::new(),
         },
         Entry {

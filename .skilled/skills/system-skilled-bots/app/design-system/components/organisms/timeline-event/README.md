@@ -16,10 +16,10 @@ The rows that put one run, one question and one day in time order on a bot page.
 
 ### Use it for
 
-- The head row of a run on a bot page.
-- The detail row under a head with no steps under it.
+- The line that closes a turn on a bot page.
+- The detail row under a run with no steps under it.
 - The day line where the day changes on the page.
-- A question at rest and an answered question in the talk.
+- An ask in the talk, its waiting line, a question at rest and an answered one.
 - The expired fold line and the stop question row.
 
 ### Use something else
@@ -33,10 +33,10 @@ The rows that put one run, one question and one day in time order on a bot page.
 | Slot | Holds | Optional |
 |---|---|---|
 | Day line | The day name alone at the left | No |
-| Run head | Clock, mark and state words | No |
+| Closing line | The star, how the turn ended and its facts | No |
 | Stop question | Clock, the stop question and its keys | Yes |
-| Detail row | Words under a head with no steps | Yes |
-| Talk row | A question at rest or an answered one | Yes |
+| Detail row | Words under a run with no steps | Yes |
+| Talk rows | An ask, its waiting line, a question at rest or an answered one | Yes |
 | Fold line | The count of expired and withdrawn questions | Yes |
 
 ### Day line
@@ -55,38 +55,25 @@ The rows that put one run, one question and one day in time order on a bot page.
 - A narrow marked day line has the day name alone.
 - The name and the marker keep at least two cells between them.
 
-### Run head
+### Closing line
 
-- A run head opens with the clock time in Faint and two blanks.
-- The mark shows the run state in its state colour.
-- A run that asked and no longer waits keeps its `?` mark in Secondary.
-- The words draw in Text on a run that did not fail.
-- A working run shows the time so far.
-- A done run joins its length with `in` where a length is known.
+- A turn ends on one quiet line that opens with the star `✻`.
+- A done turn reads `Turn took 21s`. A turn with no known length reads `Turn ended`.
+- A failed turn reads `Turn failed after 21s` and draws its words in Error Red.
+- A stopped turn reads `Turn stopped after 21s` and draws quiet, not red.
+- The facts stand in brackets after the words: the step count and the clock, joined by a separator dot.
+- The step count stands only where the run's steps are read whole.
+- A narrow row drops the step count first, then the clock, then the tail.
+- A failed newest turn ends on the tail `/ask why for the reason`. Another reason stands there too.
 
-### Run facts
+### Detail row
 
-- A failed or stopped run joins its length with `after` where a length is known.
-- A step count is in Faint after a separator dot on a wide page where the count is known.
-- A reason follows a separator dot where a reason is shown.
-- On a failed run the words and the reason are in Error Red.
-- On other runs the words and the reason are in Text.
-- `Ctrl+T` stands in Text at the right edge where the key leads to steps.
+- A detail row stands under a run with no steps, three cells in.
+- Detail words draw in Secondary and lose an end to the ellipsis at the row end.
 
-### Steps key and detail
+### Stop question
 
-- The long form adds `Steps` in Faint after `Ctrl+T`.
-- A small page has only the key there.
-- Whole facts stand before the main words lose an end.
-- A detail row stands under a head with no steps under it.
-- It is nine cells in on a wide page.
-- It is two cells in on a small page and on a middle page.
-
-### Detail and stop question
-
-- Detail words are in Secondary.
-- Detail words lose an end to the ellipsis at the row end.
-- While the stop question stands the head gives way to it.
+- While the stop question stands it takes the run's row.
 - It opens with the clock in Faint and `Stop <bot>?` in Text.
 - The words `This ends its run.` follow where there is room for them.
 - `Enter Stop` and `Esc Keep` draw in Secondary.
@@ -102,16 +89,16 @@ The rows that put one run, one question and one day in time order on a bot page.
 
 | State | What changes |
 |---|---|
-| `working` | The working mark in Work Blue. The clock in Faint. The words `working 10m` in Text |
-| `done` | The done mark in Done Green. The clock in Faint. The word `done` in Text |
-| `failed` | The failed mark in Failed Dot. The words `failed` and its reason in Error Red |
-| `stopped` | The stopped mark in Stopped Faint. The words `stopped` and its reason in Text |
+| `working` | The run at work shows its steps. No closing line stands while it works |
+| `done` | The closing line reads `Turn took 21s` with its facts in Faint |
+| `failed` | The closing line draws its words in Error Red and ends on `/ask why for the reason` |
+| `stopped` | The closing line reads `Turn stopped after 21s` in the quiet ink |
 | `day line` | `Today` alone on its row in bold Secondary |
-| `a waiting question` | A person sees this row while a question still waits. Its deadline is in its last hour |
-| `an answered question` | A person sees this row after a question was answered yes. It says a run follows next |
+| `a waiting question` | An ask row stands with `Waiting for your answer (asked HH:MM)` under it in Attention Yellow |
+| `an answered question` | An answered question keeps its clock, its done mark and its words. `runs next` follows where a run follows |
 | `an expired fold line` | A person sees this line where expired and withdrawn questions fold into one count |
 | `a marked day line` | A person sees this day line while lines above the window are hidden on the page |
-| `done with its steps key` | A person sees this head on the newest done run. It names the step count and key |
+| `done with its steps key` | The closing line names the step count where the run's steps are read whole |
 
 <!-- component-pages:state-pictures:start -->
 ### Each state
@@ -159,11 +146,9 @@ The rows that put one run, one question and one day in time order on a bot page.
 
 ## Behaviour
 
-### Run head order
+### Closing line order
 
-- The count goes before the key word does where the row is narrow.
-- The reason goes before the time is ever cut.
-- A fact at the right edge keeps its whole words while left words lose an end.
+- The facts stand whole where the row has room, and the words give way first.
 - A fact goes whole rather than leave fewer than eight cells for the words at the left.
 - No tool step under a working run stands on a box ground on the page.
 
@@ -184,12 +169,18 @@ The rows that put one run, one question and one day in time order on a bot page.
 
 ### Talk rows
 
+- An ask opens with the reply mark `●` in Attention Yellow while it waits, and in Text once it does not.
+- The word `Ask` draws bold in Text, and its count follows in Text.
+- The count reads `1 question` or `3 questions`. A permission reads `permission to <deed>`.
+- While an ask waits, a line under it reads `Waiting for your answer (asked HH:MM)` in Attention Yellow.
+- The clock drops from that line where the row has no room for it.
 - A row that counts hidden steps opens with a fold mark in Faint with its words in Faint.
-- A question at rest opens with `?` and bold Text words.
-- Its mark is in Attention Yellow while it waits.
-- Its mark is in Secondary after the wait ends.
-- Its deadline stands at the right in Faint.
-- Its deadline stands in Warning Amber in its last hour.
+
+### Question at rest
+
+- A question at rest opens with the `?` mark in Attention Yellow while it waits, and in Secondary after.
+- Its words draw bold in Text.
+- Its deadline stands at the right in Faint, and in Warning Amber in its last hour.
 
 ### Answered rows
 
@@ -240,7 +231,6 @@ The rows that put one run, one question and one day in time order on a bot page.
 
 ### Keyboard
 
-- `Ctrl+T` opens the steps where a run head names it.
 - `PgUp` pages up to the hidden lines where a marked day line names it.
 - While the stop question stands `Enter` stops the run.
 - While the stop question stands `Esc` keeps it.
@@ -250,7 +240,6 @@ The rows that put one run, one question and one day in time order on a bot page.
 ### Mouse
 
 - A click on the way back words takes it back too.
-- A click on a run head that leads to steps opens the steps view.
 - A click on a whole thought folds it or opens it again.
 - A click on a call in the whole form toggles its output in place.
 - In the short form a click on a step opens the steps view at that step.
@@ -266,7 +255,7 @@ The rows that put one run, one question and one day in time order on a bot page.
 | `stop_line` | `state: &State, look: &Look, clock: &str, width: usize` | `Option<Line<'static>>` | The question that stands in the row of the shown bot's run once the operator asked to stop it. Absent while nobody did. The keys that answer it stand behind it in the hint ink, two spaces apart, because the page draws no key legend row of its own. |
 | `block_lines` | `state: &State, look: &Look, width: usize` | `Vec<Line<'static>>` | The rows of the run at work under the words of its head, one line for each row of the block, so a page lays the block out once for all of them. |
 | `place_step_line` | `mut line: Line<'static>, full: u16, ground: Option<Style>` | `Line<'static>` | A step row of the talk drawn through the steps view, placed at the page's step column. The row was laid out in `step_cells` cells, which carry the clock column of the steps view where the width has one: those first 7 cells are dropped here — the clock span and its blanks on a head row, leading blanks of the padding on any other row — and one blank is put in front, so the mark stands at `step_column()` and the words at the message's column while the right edge stays the edge of the page. Where the width has no clock column the row is laid out one cell narrower than the page and takes the one blank alone. A row with nothing drawn stays empty. |
-| `talk_line` | `look: &Look, row: &TalkRow, width: usize` | `Line<'static>` | One row of a question at rest, of an answered one or of what a take back did. |
+| `talk_line` | `look: &Look, row: &TalkRow, width: usize` | `Line<'static>` | One row of an ask, of a question at rest, of an answered one or of what a take back did. |
 | `expired_line` | `look: &Look, expired: usize, withdrawn: usize, permissions: bool, open: bool, width: usize` | `Line<'static>` | The one line the page's expired and withdrawn questions fold into: the fold mark, how many there are in the heading's weight, and the command that opens or folds them in the quiet ink. |
 | `day_name` | `state: &State, day: i64` | `String` | The name a day in the operator's own zone reads by: `Today` for the day the screen's clock is on there, and the date for every older day, so a page read days later still says which day its turns belong to. |
 | `day_line` | `state: &State, look: &Look, day: i64, width: usize` | `Line<'static>` | The line where the page's day changes: the day's name in the secondary ink, bold, left alone on the row so the turns under it read as one day's conversation. |
@@ -308,6 +297,7 @@ The rows that put one run, one question and one day in time order on a bot page.
 ### Pages
 
 - [Conversation](../../../pages/conversation/README.md): `src/screens/bot_page.rs`
+- [Question](../../../pages/question/README.md)
 
 ### Parts
 

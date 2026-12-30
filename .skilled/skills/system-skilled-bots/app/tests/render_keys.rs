@@ -333,11 +333,6 @@ fn every_bound_label_is_drawn() {
                 state.steps.run = Some(Default::default());
             }
         }
-        // The filter's way out binds only while a filter is on and the list shows it.
-        if row.when.contains(&When::Filtered) {
-            state.panel_filter = Some(bots_tui::state::PanelFilter::Needs);
-            bots_tui::state::open_list(&mut state);
-        }
         // The keys that act on one bot bind only while the page shows one.
         if row.when.contains(&When::BotShown) && state.chat_view.bot.is_none() {
             state.chat_view.bot = Some(BotId("hello".to_string()));
@@ -1291,11 +1286,11 @@ fn footer_modes_lead_with_chip_and_first_key() {
 /// Text ink makes every shortcut stand out from its label. Only the first key leads in bold.
 #[test]
 fn vr_05_footer_leads_with_its_chip_and_bold_first_key() {
-    // A conversation draws no key bar, so the bar is read on the health view, which keeps the old
+    // A conversation draws no key bar, so the bar is read on the help panel, which keeps the
     // frame and draws its footer through the same code.
     let mut state = State { ..shell(80, 24) };
     state.chat_view.bot = Some(BotId("hello".to_string()));
-    state.health = Some(bots_tui::state::Health::default());
+    state.help = Some(Help::default());
 
     let look = Theme::new(&Options::default()).look();
     let banded = look.banded(|roles| roles.footer_mode);
@@ -1321,7 +1316,7 @@ fn vr_05_footer_leads_with_its_chip_and_bold_first_key() {
 
     let buffer = drawn_buffer(&state, 80, 24);
     let row: String = (0..80).map(|x| buffer[(x, 23)].symbol()).collect();
-    let line = bots_tui::components::footer_keys::bar_line(&state, 78);
+    let line = bots_tui::components::footer_keys::bar_line(&state, 79);
     assert_eq!(row.trim_end(), format!(" {line}"), "the status bar");
 
     // One cell's ink and weights against the role it should draw in.
@@ -1350,7 +1345,7 @@ fn vr_05_footer_leads_with_its_chip_and_bold_first_key() {
     for x in 0..chip_width {
         check(x, chip, "chip");
     }
-    for (index, label) in ["↑↓ Scroll", "i Show ids", "Esc Back"].iter().enumerate() {
+    for (index, label) in ["↑↓ Scroll", "Esc Back"].iter().enumerate() {
         let at = row
             .find(label)
             .unwrap_or_else(|| panic!("no {label:?}: {row}"));
@@ -1416,14 +1411,45 @@ fn ui_24_a_narrow_footer_drops_keys_from_the_right_whole() {
         "/ Commands \u{b7} ? Help \u{b7} Ctrl+D Exit"
     );
 
-    // A conversation draws no key bar, so the narrow fit is read on the health view, which keeps
-    // the old frame: the chip stays, the keys that fit draw whole, and none is cut.
-    state.health = Some(bots_tui::state::Health::default());
+    // A conversation draws no key bar, so the narrow fit is read on the help panel, which keeps
+    // the frame: the chip stays, the keys that fit draw whole, and none is cut.
+    state.help = Some(Help::default());
+    state.size = Size { cols: 30, rows: 24 };
     let drawn = draw(&state, 30, 24);
     assert_eq!(
         drawn[23].trim_end(),
-        " HEALTH  i Show ids  Esc Back",
+        format!(
+            " {}",
+            bots_tui::components::footer_keys::bar_line(&state, 29)
+        ),
         "the 30x24 footer is {:?}",
+        drawn[23]
+    );
+    assert!(
+        drawn[23].contains("HELP"),
+        "the chip stands: {:?}",
+        drawn[23]
+    );
+    // At 24 columns the arrows that only scroll give way first, and the way back stands whole.
+    state.size = Size { cols: 24, rows: 24 };
+    let drawn = draw(&state, 24, 24);
+    assert_eq!(
+        drawn[23].trim_end(),
+        format!(
+            " {}",
+            bots_tui::components::footer_keys::bar_line(&state, 23)
+        ),
+        "the 24x24 footer is {:?}",
+        drawn[23]
+    );
+    assert!(
+        drawn[23].contains("HELP"),
+        "the chip stands: {:?}",
+        drawn[23]
+    );
+    assert!(
+        drawn[23].contains("Esc Back") && !drawn[23].contains("Scroll"),
+        "the 24x24 footer drops the wrong key: {:?}",
         drawn[23]
     );
 }
@@ -1499,28 +1525,38 @@ fn header_draws_bot_count() {
     bots_tui::state::open_list(&mut state);
     let drawn = draw(&state, 80, 24);
     assert!(
-        drawn.iter().any(|row| row == " Bots · 3"),
+        drawn.iter().any(|row| row == "Bots (3)"),
         "the list draws no count:\n{drawn:#?}"
     );
 }
 
-/// A stale index draws its age in the flag at the bar's right edge and keeps the brand, on the
-/// views that keep the old frame.
+/// A stale read says so on the lists: the bots list's title carries the flag, and the health
+/// list names the read the failed one replaced.
 #[test]
 fn header_draws_stale_age() {
     let mut state = shell(80, 24);
     state.status.rows = bots(3);
-    state.status.rows.stale = true;
-    state.now = at("2026-11-25T21:15:52.000Z");
+    // A failed read after a good one leaves the last good rows standing as the read before it.
+    state.status.error = Some("bots: index locked".to_string());
+    bots_tui::state::open_list(&mut state);
+    let drawn = draw(&state, 80, 24);
+    assert!(
+        drawn
+            .iter()
+            .any(|row| row.contains("Bots (3)") && row.contains("stale")),
+        "the list title says no stale:\n{drawn:#?}"
+    );
+    bots_tui::state::close_list(&mut state);
     state.health = Some(bots_tui::state::Health::default());
     let drawn = draw(&state, 80, 24);
-    assert!(drawn[0].starts_with(" BOTS  "), "{}", drawn[0]);
-    assert!(drawn[0].ends_with("BOTS    stale 2m"), "{}", drawn[0]);
-    assert!(!drawn[0].contains("3 bots"), "{}", drawn[0]);
+    assert!(
+        drawn.join("\n").contains("The newest status read failed"),
+        "the health list says no stale read:\n{drawn:#?}"
+    );
 }
 
-/// The header flags each channel whose listener is down, and nothing while every listener is up,
-/// on the views that keep the old frame.
+/// The health list flags each channel whose listener is down, and nothing while every listener
+/// is up; a stale read and a down listener are both said.
 #[test]
 fn io_13_header_flags_each_down_listener() {
     let mut state = shell(80, 24);
@@ -1551,46 +1587,56 @@ fn io_13_header_flags_each_down_listener() {
             since: None,
         },
     ];
-    // The listener flag is the widest one, so a wide bar holds it beside the brand.
     let drawn = draw(&state, 120, 24);
-    assert!(drawn[0].starts_with(" BOTS  "), "{}", drawn[0]);
-    assert!(
-        drawn[0].ends_with("listener down: signal, slack, telegram"),
-        "{}",
-        drawn[0]
-    );
-
-    // The last cell of the flag carries the failure ink.
+    let frame = drawn.join("\n");
+    // Each down channel stands on its own row, and the up one is left off.
+    for channel in ["slack", "signal", "telegram"] {
+        assert!(
+            frame.contains(&format!("listener down: {channel}")),
+            "no row for {channel}:\n{frame}"
+        );
+    }
+    assert!(!frame.contains("listener up"), "{frame}");
+    // The row carries the failure ink.
     let buffer = drawn_buffer(&state, 120, 24);
-    let end = drawn[0].trim_end().chars().count() - 1;
+    let row = drawn
+        .iter()
+        .position(|row| row.contains("listener down: slack"))
+        .expect("the listener row is drawn");
+    let at = drawn[row].find("listener down: slack").expect("the words");
+    let column = drawn[row][..at].chars().count() as u16;
     assert_eq!(
-        buffer[(end as u16, 0)].fg,
-        Theme::new(&Options::default()).colors().error
+        buffer[(column, row as u16)].fg,
+        Theme::new(&Options::default()).colors().error,
+        "the listener row carries another ink"
     );
 
     for listener in &mut state.status.rows.listeners {
         listener.state = "up".to_string();
     }
     let drawn = draw(&state, 120, 24);
-    assert!(!drawn[0].contains("Updated"), "{}", drawn[0]);
-    assert!(!drawn[0].contains("listener down"), "{}", drawn[0]);
-    assert!(drawn[0].starts_with(" BOTS"), "{}", drawn[0]);
+    assert!(
+        !drawn.join("\n").contains("listener down"),
+        "an up listener is flagged:\n{drawn:#?}"
+    );
 
+    // A stale read and a down listener are both said.
     state.status.rows.listeners = vec![ListenerRow {
         identity: "skilled-scratch/hello".to_string(),
         channel: "slack".to_string(),
         state: "down".to_string(),
         since: None,
     }];
-    state.status.rows.stale = true;
-    state.now = at("2026-11-25T21:15:52.000Z");
+    state.status.error = Some("bots: index locked".to_string());
     let drawn = draw(&state, 80, 24);
-    assert!(drawn[0].ends_with("BOTS    stale 2m"), "{}", drawn[0]);
-    assert!(!drawn[0].contains("listener down"), "{}", drawn[0]);
+    let frame = drawn.join("\n");
+    assert!(frame.contains("The newest status read failed"), "{frame}");
+    assert!(frame.contains("listener down: slack"), "{frame}");
 }
 
-/// A failed status read keeps the last good rows, flags the failure and draws the failure line,
-/// on the views that keep the old frame.
+/// A failed status read keeps the last good rows, and the lists say so: the health list names
+/// the read before the failed one, the failure line still draws under the list, and the bots
+/// list's title keeps the count with its stale flag.
 #[test]
 fn header_keeps_the_count_on_error() {
     let mut state = shell(80, 24);
@@ -1618,19 +1664,31 @@ fn header_keeps_the_count_on_error() {
             line: "bots: index locked".to_string(),
         }),
     );
-    let drawn = draw(&state, 80, 24);
     assert_eq!(
         state.status.rows.rows.len(),
         4,
         "the failed read keeps the rows of the last good one"
     );
-    assert!(drawn[0].starts_with(" BOTS  "), "{}", drawn[0]);
-    assert!(drawn[0].ends_with("status failed"), "{}", drawn[0]);
-    assert!(!drawn[0].contains("3 bots"), "{}", drawn[0]);
+    let drawn = draw(&state, 80, 24);
+    let frame = drawn.join("\n");
     assert!(
-        drawn[23].ends_with("\u{d7} bots: index locked"),
-        "{}",
-        drawn[23]
+        frame.contains("The newest status read failed"),
+        "the health list says no stale read:\n{frame}"
+    );
+    assert!(
+        drawn
+            .iter()
+            .any(|row| row.starts_with("\u{d7} bots: index locked")),
+        "the failure line is gone:\n{frame}"
+    );
+    state.health = None;
+    bots_tui::state::open_list(&mut state);
+    let drawn = draw(&state, 80, 24);
+    assert!(
+        drawn
+            .iter()
+            .any(|row| row.contains("Bots (3)") && row.contains("stale")),
+        "the list title keeps no count or no stale flag:\n{drawn:#?}"
     );
 }
 
@@ -1783,9 +1841,6 @@ fn palette_lists_every_binding() {
             "fields",
             "refresh",
             "settings",
-            "is:needs",
-            "is:answered",
-            "answered today",
             "ask",
             "Tab Bots",
             "Ctrl+F Search",
@@ -1977,9 +2032,6 @@ fn ui_08_the_palette_lists_what_runs_here_and_names_a_miss() {
             Command::Health,
             Command::Help,
             Command::Settings,
-            Command::Filter(bots_tui::state::PanelFilter::Needs),
-            Command::Filter(bots_tui::state::PanelFilter::Answered),
-            Command::Filter(bots_tui::state::PanelFilter::AnsweredToday),
             Command::Ask,
         ],
         "the menu with no bot lists commands that do not run there: {listed:?}"
@@ -2012,15 +2064,15 @@ fn ui_08_the_palette_lists_what_runs_here_and_names_a_miss() {
 /// rows and no counter.
 #[test]
 fn ui_23_the_palette_fills_the_body_and_counts_the_position() {
-    // The bots list page's menu holds the verbs, the commands that open something, the three
-    // panel filters, the ask and the keys of the list.
+    // The bots list page's menu holds the verbs, the commands that open something, the ask and
+    // the keys of the list.
     let (cols, rows) = (140u16, 46u16);
     let mut state = with_bot_row(routines_state());
     state.size = Size { cols, rows };
     state.list_open = true;
     press(&mut state, Key::Ctrl('p'));
     let matches = bots_tui::state::palette_listed(&state).len();
-    assert_eq!(matches, 29, "the page's menu lists {matches} commands");
+    assert_eq!(matches, 26, "the page's menu lists {matches} commands");
 
     let details: Vec<String> = bots_tui::state::palette_listed(&state)
         .into_iter()
@@ -2506,9 +2558,6 @@ fn ui_17_word_start_matches_rank_first() {
             "fields",
             "refresh",
             "settings",
-            "is:needs",
-            "is:answered",
-            "answered today",
             "Ctrl+F Search",
             "Ctrl+L Redraw",
             "Ctrl+Z Suspend",
@@ -2963,11 +3012,11 @@ fn type_filter(state: &mut State, text: &str) {
     }
 }
 
-/// Enter on refresh in the menu does what the key does in the bots list.
+/// Enter on refresh in the menu does what the key does on the page, where no bot is shown and
+/// the letter is free to read again.
 #[test]
 fn tx_14_r_refresh_from_the_menu_runs_as_the_key_does() {
     let mut by_key = inbox_with_item();
-    by_key.zone = bots_tui::state::Zone::Panel;
     let mut by_menu = by_key.clone();
     let key_effects = press(&mut by_key, Key::Char('r'));
     press(&mut by_menu, Key::Ctrl('p'));
@@ -3553,30 +3602,30 @@ fn label_cells(frame: &[String], row: usize, label: &str) -> (u16, u16) {
 /// A click on a footer key hint runs that key in the current context, on its first and its last
 /// cell, at four widths, and a click on the blank before it or on the band past the last hint
 /// runs nothing. A conversation draws no key bar and the menu draws none over it, so the hints
-/// are read on the health view, which keeps the old frame and its footer.
+/// are read on the help panel, which keeps the frame and its footer.
 #[test]
 fn tx_26_a_click_on_a_footer_hint_runs_its_key() {
     for cols in [80u16, 100, 120, 140] {
         let rows = 24u16;
-        // The health view's key bar stands on the frame's last row.
+        // The help panel's key bar stands on the frame's last row.
         let bar = usize::from(rows) - 1;
         for edge in [0usize, 1] {
             let mut state = shell(cols, rows);
             state.chat_view.bot = Some(BotId("hello".to_string()));
-            state.health = Some(bots_tui::state::Health::default());
+            state.help = Some(Help::default());
             state.mouse = true;
             let frame = draw(&state, cols, rows);
             let (first, last) = label_cells(&frame, bar, "Esc Back");
             let column = if edge == 0 { first } else { last };
             click(&mut state, column, bar as u16);
             assert!(
-                state.health.is_none(),
-                "{cols}: the Esc Back hint did not close the view"
+                state.help.is_none(),
+                "{cols}: the Esc Back hint did not close the panel"
             );
         }
         let mut state = shell(cols, rows);
         state.chat_view.bot = Some(BotId("hello".to_string()));
-        state.health = Some(bots_tui::state::Health::default());
+        state.help = Some(Help::default());
         state.mouse = true;
         let frame = draw(&state, cols, rows);
         let (first, _) = label_cells(&frame, bar, "Esc Back");
@@ -3585,9 +3634,9 @@ fn tx_26_a_click_on_a_footer_hint_runs_its_key() {
         click(&mut state, first.saturating_sub(1), bar as u16);
         click(&mut state, cols - 1, bar as u16);
         assert_eq!(
-            state.health.is_some(),
-            before.health.is_some(),
-            "{cols}: a blank click closed the view"
+            state.help.is_some(),
+            before.help.is_some(),
+            "{cols}: a blank click closed the panel"
         );
         assert_eq!(state.zone, before.zone, "{cols}");
     }
@@ -4569,9 +4618,9 @@ fn an_initials_hit_waits_for_an_arrow_before_enter_runs_it() {
     assert!(bots_tui::state::palette_armed(&state));
 }
 
-/// Alt+E opens the health page on the Activity and the Inbox tab, the page draws its title, its
-/// calm line and its own way out on the footer, and Esc, Alt+E and Ctrl+C each close it. Nothing
-/// on the way returns an effect.
+/// Alt+E opens the health list on the Activity and the Inbox tab, the list draws its title, its
+/// calm line and its own way out in its hint row, and Esc, Alt+E and Ctrl+C each close it.
+/// Nothing on the way returns an effect.
 #[test]
 fn health_alt_e_opens_the_page_and_three_keys_close_it() {
     for zone in [bots_tui::state::Zone::Pane, bots_tui::state::Zone::Panel] {
@@ -4582,10 +4631,14 @@ fn health_alt_e_opens_the_page_and_three_keys_close_it() {
             };
             assert!(press(&mut state, Key::Alt('e')).is_empty());
             assert!(state.health.is_some(), "{zone:?}: Alt+E opened no page");
-            let drawn = draw(&state, 80, 24).join("\n");
-            assert!(drawn.contains(" Health"), "{drawn}");
-            assert!(drawn.contains("Every bot is fine."), "{drawn}");
-            assert!(drawn.contains("Esc Back"), "{drawn}");
+            let drawn = draw(&state, 80, 24);
+            let frame = drawn.join("\n");
+            assert!(
+                drawn.iter().any(|row| row == "Health"),
+                "{zone:?}: the list draws no title:\n{frame}"
+            );
+            assert!(frame.contains("Every bot is fine."), "{frame}");
+            assert!(frame.contains("Esc close"), "{frame}");
             assert!(press(&mut state, close).is_empty());
             assert!(
                 state.health.is_none(),
@@ -4619,10 +4672,11 @@ fn health_the_menu_entry_opens_the_page() {
     assert!(state.health.is_some(), "the entry opened no page");
 }
 
-/// A page longer than the pane scrolls one row with the arrows and one page with the Page keys,
-/// stops at its first row and at its last page, and the wheel moves it as the arrows do.
+/// A list longer than its room moves its pick one stop with the arrows and with the wheel, wraps
+/// at both ends, and the draw keeps the picked bot with its command in view under the count of
+/// what stands above. The page keys belong to a run's page, not to the list's pick.
 #[test]
-fn health_the_arrows_and_page_keys_scroll_a_long_page() {
+fn health_the_arrows_and_wheel_move_the_pick_of_a_long_list() {
     let mut state = State {
         mouse: true,
         ..shell(80, 24)
@@ -4637,26 +4691,48 @@ fn health_the_arrows_and_page_keys_scroll_a_long_page() {
         })
         .collect();
     press(&mut state, Key::Alt('e'));
-    let scroll = |state: &State| state.health.as_ref().map_or(usize::MAX, |page| page.scroll);
-    let main =
-        bots_tui::layout::palette::panels_main(&state, bots_tui::layout::frame::body_rect(&state));
-    let placed = bots_tui::layout::palette::health(&state, main);
-    let last = placed.rows.len() - placed.room;
-    assert!(last > 2, "the page fits the pane: {placed:?}");
-    press(&mut state, Key::Up);
-    assert_eq!(scroll(&state), 0);
+    let pick = |state: &State| bots_tui::state::picked_health(state);
+    let bot = |name: &str| Some(bots_tui::state::HealthPick::Bot(name.to_string()));
+    assert_eq!(
+        pick(&state),
+        bot("bot00"),
+        "the pick starts on the first bot"
+    );
     press(&mut state, Key::Down);
-    assert_eq!(scroll(&state), 1);
+    assert_eq!(pick(&state), bot("bot01"));
     update(&mut state, Msg::Wheel { up: false });
-    assert_eq!(scroll(&state), 2);
-    for _ in 0..10 {
-        press(&mut state, Key::PageDown);
+    assert_eq!(
+        pick(&state),
+        bot("bot02"),
+        "the wheel moves as the arrows do"
+    );
+    press(&mut state, Key::Up);
+    press(&mut state, Key::Up);
+    assert_eq!(pick(&state), bot("bot00"));
+    // The pick wraps at both ends.
+    press(&mut state, Key::Up);
+    assert_eq!(
+        pick(&state),
+        bot("bot11"),
+        "Up from the first stop wraps to the last"
+    );
+    press(&mut state, Key::Down);
+    assert_eq!(
+        pick(&state),
+        bot("bot00"),
+        "Down from the last stop wraps to the first"
+    );
+    // The draw keeps the picked bot with its command in view and counts what stands outside.
+    for _ in 0..11 {
+        press(&mut state, Key::Down);
     }
-    assert_eq!(scroll(&state), last);
+    assert_eq!(pick(&state), bot("bot11"));
     let drawn = draw(&state, 80, 24).join("\n");
     assert!(drawn.contains("bots schedule install bot11"), "{drawn}");
-    press(&mut state, Key::PageUp);
-    assert!(scroll(&state) < last);
+    assert!(drawn.contains("\u{2191} "), "{drawn}");
+    // The page keys scroll a run's page, so they leave the list's pick where it stands.
+    press(&mut state, Key::PageDown);
+    assert_eq!(pick(&state), bot("bot11"));
 }
 
 /// A desk on the Chat tab with three bots, two of them waiting on a question, `gamma`'s asked
@@ -4698,10 +4774,10 @@ fn waiting_desk() -> State {
 /// holds the page, and on the list's picked row while the layer covers the card.
 #[test]
 fn open_question_draws_one_selection_mark_in_the_view_in_sight() {
-    let marks = |frame: &[String]| {
+    let marks = |frame: &[String], mark: char| {
         frame
             .iter()
-            .map(|row| row.chars().filter(|c| *c == '❯').count())
+            .map(|row| row.chars().filter(|c| *c == mark).count())
             .sum::<usize>()
     };
     for (cols, rows) in [(120, 40), (80, 24)] {
@@ -4712,11 +4788,21 @@ fn open_question_draws_one_selection_mark_in_the_view_in_sight() {
         assert!(state.overlay_view.on_card);
         // The card holds the page: its chosen row carries the one mark.
         let frame = draw(&state, cols, rows);
-        assert_eq!(marks(&frame), 1, "{cols}x{rows}:\n{}", frame.join("\n"));
+        assert_eq!(
+            marks(&frame, '❯'),
+            1,
+            "{cols}x{rows}:\n{}",
+            frame.join("\n")
+        );
         // The list opens as a layer over the card: its picked row carries the one mark instead.
         bots_tui::state::open_list(&mut state);
         let frame = draw(&state, cols, rows);
-        assert_eq!(marks(&frame), 1, "{cols}x{rows}:\n{}", frame.join("\n"));
+        assert_eq!(
+            marks(&frame, '›'),
+            1,
+            "{cols}x{rows}:\n{}",
+            frame.join("\n")
+        );
     }
 }
 
@@ -4759,7 +4845,7 @@ fn alt_n_selects_the_next_waiting_bot_with_the_cursor_on_its_card() {
     );
     let drawn = draw(&state, 120, 40).join("\n");
     assert!(drawn.contains("Question i1?"), "{drawn}");
-    assert!(drawn.contains("❯ email"), "{drawn}");
+    assert!(drawn.contains("❯ 1. email"), "{drawn}");
     assert!(drawn.contains("Enter to send"), "{drawn}");
 
     press(&mut state, Key::Alt('n'));
@@ -4961,8 +5047,8 @@ fn a_wrong_ask_line_sends_nothing_and_says_why() {
     }
 }
 
-/// The settings command opens the read-only sheet of how the screen was started, and the health
-/// page's own Esc closes it.
+/// The settings command opens the settings list, where each row names a setting and the value in
+/// effect, the picked row carries the arrow, and the health page's own Esc closes it.
 #[test]
 fn the_settings_command_opens_the_settings_sheet() {
     let mut state = shell(80, 40);
@@ -4970,12 +5056,38 @@ fn the_settings_command_opens_the_settings_sheet() {
     press(&mut state, Key::Enter);
     let health = state.health.as_ref().expect("settings opens the sheet");
     assert!(health.settings);
-    let drawn = draw(&state, 80, 40).join("\n");
+    let frame = draw(&state, 80, 40);
+    let drawn = frame.join("\n");
+    for (name, value) in [
+        ("Theme", "dark"),
+        ("Mouse", "off"),
+        ("Notices", "off"),
+        ("Motion", "on"),
+        ("Glyphs", "unicode"),
+        ("Editor", "none"),
+    ] {
+        let row = frame
+            .iter()
+            .find(|row| row.contains(name))
+            .unwrap_or_else(|| panic!("the list draws no {name}:\n{drawn}"));
+        assert!(
+            row.trim_end().ends_with(value),
+            "{name} draws no {value}: {row}"
+        );
+    }
+    let picked = frame
+        .iter()
+        .find(|row| row.contains("Theme"))
+        .expect("the list names the theme");
+    assert!(
+        picked.starts_with('\u{2192}'),
+        "the picked row carries no arrow: {picked}"
+    );
     for words in [
-        "Settings",
-        "theme \u{b7} dark",
-        "icons \u{b7} off",
-        "editor \u{b7} none",
+        "Colours of the screen: dark or mono",
+        "Type to search",
+        "Enter/Space to change",
+        "Esc to close",
     ] {
         assert!(
             drawn.contains(words),
@@ -4983,146 +5095,480 @@ fn the_settings_command_opens_the_settings_sheet() {
         );
     }
     press(&mut state, Key::Esc);
-    assert!(state.health.is_none(), "Esc Backs the settings sheet");
+    assert!(state.health.is_none(), "Esc closes the settings list");
 }
 
-/// A setting too long for its row goes on under two columns, as the line that explains it stands,
-/// and a copy over its rows reads the value whole.
+/// A value too long for its row clips with an ellipsis on the one row, and every setting stays
+/// listed with the picked one's meaning under the rows.
 #[test]
-fn a_long_setting_keeps_its_indent_and_copies_whole() {
+fn a_long_setting_value_clips_on_its_row_and_the_list_stays_whole() {
     let editor =
         "/Users/ada/Applications/Editors/bin/a-very-long-editor-name --wait --reuse-window";
     let mut state = shell(60, 40);
     state.editor = Some(editor.split(" ").map(str::to_string).collect());
-    state.mouse = true;
     type_in_menu(&mut state, "settings");
     press(&mut state, Key::Enter);
+    // Walk the pick down to the editor, whose value is the long one.
+    for _ in 0..5 {
+        press(&mut state, Key::Down);
+    }
+    assert_eq!(
+        bots_tui::state::picked_setting(&state),
+        Some(bots_tui::state::Setting::Editor)
+    );
     let frame = draw(&state, 60, 40);
-    let first = frame
+    let drawn = frame.join("\n");
+    // The long value clips on its own row with the ellipsis, and no row wraps under it.
+    let row = frame
         .iter()
-        .position(|row| row.contains("editor \u{b7}"))
-        .expect("the sheet names the editor");
-    let edge = frame[first].find("editor").expect("the row holds it");
-    let next = &frame[first + 1];
-    assert_eq!(
-        next.len() - next.trim_start().len(),
-        edge + 2,
-        "{}",
-        frame.join("\n")
-    );
-    let last = first
-        + frame[first..]
-            .iter()
-            .position(|row| row.contains("--reuse-window"))
-            .expect("the value ends on a row");
-    assert!(last > first);
-    let end = frame[last].trim_end().chars().count() - 1;
-    let cell = |column: usize, row: usize| (column as u16, row as u16);
-    let (column, row) = cell(edge, first);
-    update(&mut state, Msg::Press { column, row });
-    let (column, row) = cell(end, last);
-    update(&mut state, Msg::Drag { column, row });
-    let effects = update(&mut state, Msg::Release { column, row });
-    let copied = effects.iter().find_map(|effect| match effect {
-        Effect::Copy { text } => Some(text.as_str()),
-        _ => None,
-    });
-    assert_eq!(copied, Some(format!("editor \u{b7} {editor}").as_str()));
-}
-
-/// A filter from the menu narrows the bots list, an empty filter says so in the list, and one Esc
-/// ladder walks back from the narrowest view: the page's Esc opens the list with the filter still
-/// on, the list's Esc takes the filter off, and the next Esc closes the list.
-#[test]
-fn a_panel_filter_names_itself_and_esc_takes_it_off() {
-    let mut state = shell(120, 40);
-    type_in_menu(&mut state, "is:answered");
-    press(&mut state, Key::Enter);
-    assert_eq!(
-        state.panel_filter,
-        Some(bots_tui::state::PanelFilter::Answered)
-    );
-    // The menu leaves the list closed, and a closed list hides its filter.
-    assert!(!state.list_open, "the menu opened the list");
-
-    // On the page the first Esc opens the list, with the filter still on.
-    press(&mut state, Key::Esc);
-    assert_eq!(
-        state.panel_filter,
-        Some(bots_tui::state::PanelFilter::Answered),
-        "the page's Esc took the filter off before the list was in sight"
-    );
-    assert!(state.list_open, "the page's Esc opened no list");
-    assert_eq!(state.zone, bots_tui::state::Zone::Panel);
-
-    // In the list an empty filter says so.
-    let drawn = draw(&state, 120, 40).join("\n");
-    assert!(drawn.contains("Nothing answered yet."), "{drawn}");
-
-    // The list's Esc takes the filter off before it closes the list.
-    press(&mut state, Key::Esc);
-    assert_eq!(
-        state.panel_filter, None,
-        "the list's Esc left the filter on"
+        .find(|row| row.contains("Editor"))
+        .expect("the list names the editor");
+    assert!(
+        row.contains('\u{2026}'),
+        "the value clips with no ellipsis: {row}"
     );
     assert!(
-        state.list_open,
-        "the list's Esc closed the list with a filter on"
+        !row.contains("--reuse-window"),
+        "the value draws whole: {row}"
     );
-    press(&mut state, Key::Esc);
-    assert!(!state.list_open, "the second Esc left the list open");
-    assert_eq!(state.zone, bots_tui::state::Zone::Pane);
-
-    // The list names the filter on its title and the key that takes it off on its key line.
-    let mut filtered = shell(120, 40);
-    type_in_menu(&mut filtered, "is:needs");
-    press(&mut filtered, Key::Enter);
-    press(&mut filtered, Key::Esc);
-    assert!(filtered.list_open, "the page's Esc opened no list");
-    let drawn = draw(&filtered, 120, 40).join("\n");
-    assert!(drawn.contains("Esc Clear filter"), "{drawn}");
-    assert!(drawn.contains("is:needs"), "{drawn}");
+    // Every setting stays listed, and the picked one's meaning stands under the rows.
+    for name in ["Theme", "Mouse", "Notices", "Motion", "Glyphs", "Editor"] {
+        assert!(drawn.contains(name), "the list lost {name}:\n{drawn}");
+    }
+    assert!(
+        drawn.contains("Set by VISUAL or EDITOR"),
+        "the picked setting draws no meaning:\n{drawn}"
+    );
 }
 
-/// `p` asks before it pauses: it opens the menu's confirm line on the shown bot, and on a paused
-/// bot the same key offers resume.
+/// A fresh temporary folder for one test, removed with everything in it when the guard drops.
+/// The crate's own `test_dir` is private to its unit tests, so the integration tests keep this
+/// one, and no test here ever touches the real settings file.
+struct TestDir(std::path::PathBuf);
+
+impl TestDir {
+    fn new(name: &str) -> TestDir {
+        let path =
+            std::env::temp_dir().join(format!("bots-tui-keys-{}-{name}", std::process::id()));
+        if path.exists() {
+            let _ = std::fs::remove_dir_all(&path);
+        }
+        std::fs::create_dir_all(&path).expect("the temporary folder is made");
+        TestDir(path)
+    }
+
+    fn join(&self, part: &str) -> std::path::PathBuf {
+        self.0.join(part)
+    }
+}
+
+impl Drop for TestDir {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
+
+/// The bots list takes its keys: a letter types into the search and narrows the rows to the bots
+/// it names, Backspace takes a letter back, a search that matches none says so, the arrows move
+/// the pick, Enter opens the picked bot's page, and Esc takes the search back before it closes
+/// the list.
 #[test]
-fn p_opens_the_pause_confirm_line_on_the_shown_bot() {
+fn the_bots_list_keys_search_and_open_the_picked_bot() {
+    let mut state = shell(80, 24);
+    state.status.rows.rows = ["alpha", "beta", "gamma"]
+        .into_iter()
+        .map(|id| StatusRow {
+            kind: "bot".to_string(),
+            bot_id: id.to_string(),
+            ..StatusRow::default()
+        })
+        .collect();
+    bots_tui::state::open_list(&mut state);
+    let listed = |state: &State| -> Vec<String> {
+        bots_tui::state::listed_bots(state)
+            .iter()
+            .map(|row| row.bot_id.clone())
+            .collect()
+    };
+    // A letter types into the search, and the rows narrow to the bots it names.
+    for c in "bet".chars() {
+        press(&mut state, Key::Char(c));
+    }
+    assert_eq!(state.bots_search, "bet");
+    assert_eq!(listed(&state), ["beta"]);
+    // Backspace takes a letter back.
+    press(&mut state, Key::Backspace);
+    assert_eq!(state.bots_search, "be");
+    // Esc takes the search back first, and a second Esc closes the list.
+    press(&mut state, Key::Esc);
+    assert_eq!(state.bots_search, "");
+    assert!(state.list_open, "the first Esc only takes the search back");
+    press(&mut state, Key::Esc);
+    assert!(!state.list_open, "the second Esc closes the list");
+    // A search that matches no bot says so on the list.
+    bots_tui::state::open_list(&mut state);
+    for c in "zz".chars() {
+        press(&mut state, Key::Char(c));
+    }
+    assert!(listed(&state).is_empty());
+    let drawn = draw(&state, 80, 24).join("\n");
+    assert!(drawn.contains("Nothing matches zz."), "{drawn}");
+    press(&mut state, Key::Esc);
+    assert!(state.list_open, "the first Esc only takes the search back");
+    // The arrows move the pick over the rows the search leaves.
+    let rows = listed(&state);
+    assert_eq!(rows.len(), 3);
+    assert_eq!(
+        bots_tui::state::picked_bot(&state),
+        rows.first().map(String::as_str)
+    );
+    press(&mut state, Key::Down);
+    assert_eq!(
+        bots_tui::state::picked_bot(&state),
+        rows.get(1).map(String::as_str)
+    );
+    press(&mut state, Key::Up);
+    assert_eq!(
+        bots_tui::state::picked_bot(&state),
+        rows.first().map(String::as_str)
+    );
+    // Enter opens the picked bot's page and closes the list over it.
+    let opened = rows[1].clone();
+    press(&mut state, Key::Down);
+    press(&mut state, Key::Enter);
+    assert_eq!(state.chat_view.bot, Some(BotId(opened)));
+    assert!(!state.list_open, "Enter closes the list over the page");
+}
+
+/// The health list takes its keys: the arrows move the pick from stop to stop, Enter on a bot's
+/// stop opens that bot's page, Enter on a listener line opens nothing, a note names no stop at
+/// all, `i` names the ids and leaves them out again, and Esc closes.
+#[test]
+fn the_health_list_keys_open_each_kind_of_row() {
+    // A bot that needs a repair, a listener down and a stale read over them, so every kind of
+    // row stands: a note, a bot with the lines under it, and a listener.
+    fn desk() -> State {
+        let mut state = shell(80, 24);
+        state.status.rows.rows = vec![StatusRow {
+            kind: "bot".to_string(),
+            bot_id: "digest".to_string(),
+            state: "needs-reinstall".to_string(),
+            fix: Some("bots schedule install digest".to_string()),
+            ..StatusRow::default()
+        }];
+        state.status.rows.listeners = vec![ListenerRow {
+            channel: "slack".to_string(),
+            state: "down".to_string(),
+            ..ListenerRow::default()
+        }];
+        state.status.error = Some("bots: index locked".to_string());
+        state
+    }
+    // The stops are one for the bot and one for the listener; the note and the blanks name none.
+    let mut state = desk();
+    press(&mut state, Key::Alt('e'));
+    let stops = bots_tui::state::health_stops(&state);
+    assert_eq!(
+        stops,
+        vec![
+            bots_tui::state::HealthPick::Bot("digest".to_string()),
+            bots_tui::state::HealthPick::Listener(0),
+        ],
+        "one stop for the bot and one for the listener, and none for the note: {stops:?}"
+    );
+    assert_eq!(
+        bots_tui::state::picked_health(&state),
+        Some(bots_tui::state::HealthPick::Bot("digest".to_string())),
+        "the pick starts on the first stop"
+    );
+    // Enter on the bot's stop opens its page and closes the list.
+    press(&mut state, Key::Enter);
+    assert_eq!(state.chat_view.bot, Some(BotId("digest".to_string())));
+    assert!(state.health.is_none(), "Enter closes the health list");
+    // Enter on the listener's stop opens nothing and leaves the list open.
+    let mut state = desk();
+    press(&mut state, Key::Alt('e'));
+    press(&mut state, Key::Down);
+    assert_eq!(
+        bots_tui::state::picked_health(&state),
+        Some(bots_tui::state::HealthPick::Listener(0))
+    );
+    let effects = press(&mut state, Key::Enter);
+    assert!(
+        effects.is_empty(),
+        "a listener line opens nothing: {effects:?}"
+    );
+    assert!(state.health.is_some(), "the list stays open on a listener");
+    // `i` names the ids and leaves them out again.
+    assert!(!state.health.as_ref().expect("the list is open").ids);
+    press(&mut state, Key::Char('i'));
+    assert!(state.health.as_ref().expect("the list is open").ids);
+    press(&mut state, Key::Char('i'));
+    assert!(!state.health.as_ref().expect("the list is open").ids);
+    // Esc closes the list.
+    press(&mut state, Key::Esc);
+    assert!(state.health.is_none(), "Esc closes the health list");
+}
+
+/// The settings list takes its keys: the arrows walk the pick down the six settings, Enter and
+/// Space change each one to its next value, a letter types into the search and narrows the rows,
+/// a search that matches none says so, and Esc takes the search back before it closes the list.
+#[test]
+fn the_settings_list_keys_change_each_setting() {
+    use bots_tui::state::Setting;
+    let mut state = shell(80, 40);
+    type_in_menu(&mut state, "settings");
+    press(&mut state, Key::Enter);
+    let value = |state: &State, setting: Setting| -> String {
+        bots_tui::state::settings_rows(state)
+            .into_iter()
+            .find(|row| row.setting == setting)
+            .map(|row| row.value)
+            .expect("the setting is listed")
+    };
+    // The pick starts on the first setting, and Enter and Space change it between its two values.
+    assert_eq!(
+        bots_tui::state::picked_setting(&state),
+        Some(Setting::Theme)
+    );
+    assert_eq!(value(&state, Setting::Theme), "dark");
+    press(&mut state, Key::Enter);
+    assert_eq!(value(&state, Setting::Theme), "mono");
+    press(&mut state, Key::Char(' '));
+    assert_eq!(value(&state, Setting::Theme), "dark");
+    // The mouse turns on and off.
+    press(&mut state, Key::Down);
+    assert_eq!(
+        bots_tui::state::picked_setting(&state),
+        Some(Setting::Mouse)
+    );
+    assert_eq!(value(&state, Setting::Mouse), "off");
+    press(&mut state, Key::Enter);
+    assert_eq!(value(&state, Setting::Mouse), "on");
+    assert!(state.mouse);
+    // The notices step through off, questions, and questions and failed runs.
+    press(&mut state, Key::Down);
+    assert_eq!(value(&state, Setting::Notices), "off");
+    press(&mut state, Key::Enter);
+    assert_eq!(value(&state, Setting::Notices), "questions");
+    press(&mut state, Key::Enter);
+    assert_eq!(value(&state, Setting::Notices), "questions and failed runs");
+    press(&mut state, Key::Enter);
+    assert_eq!(value(&state, Setting::Notices), "off");
+    // The motion turns off and on.
+    press(&mut state, Key::Down);
+    assert_eq!(value(&state, Setting::Motion), "on");
+    press(&mut state, Key::Enter);
+    assert_eq!(value(&state, Setting::Motion), "off");
+    assert!(state.settings.no_motion);
+    // The glyphs change between unicode and ascii.
+    press(&mut state, Key::Down);
+    assert_eq!(value(&state, Setting::Glyphs), "unicode");
+    press(&mut state, Key::Enter);
+    assert_eq!(value(&state, Setting::Glyphs), "ascii");
+    assert!(state.settings.ascii);
+    // The editor never changes on the list: the start alone names it.
+    press(&mut state, Key::Down);
+    assert_eq!(
+        bots_tui::state::picked_setting(&state),
+        Some(Setting::Editor)
+    );
+    assert_eq!(value(&state, Setting::Editor), "none");
+    press(&mut state, Key::Enter);
+    assert_eq!(value(&state, Setting::Editor), "none");
+    // A letter types into the search and narrows the rows to the settings it names.
+    for c in "mo".chars() {
+        press(&mut state, Key::Char(c));
+    }
+    let listed: Vec<Setting> = bots_tui::state::settings_rows(&state)
+        .into_iter()
+        .map(|row| row.setting)
+        .collect();
+    assert_eq!(listed, [Setting::Mouse, Setting::Motion]);
+    // A search that matches no setting says so on the list.
+    for c in "zz".chars() {
+        press(&mut state, Key::Char(c));
+    }
+    assert!(bots_tui::state::settings_rows(&state).is_empty());
+    let drawn = draw(&state, 80, 40).join("\n");
+    assert!(drawn.contains("Nothing matches mozz."), "{drawn}");
+    // Esc takes the search back first, and a second Esc closes the list.
+    press(&mut state, Key::Esc);
+    assert!(
+        state.health.is_some(),
+        "the first Esc only takes the search back"
+    );
+    assert_eq!(state.health.as_ref().expect("the list is open").search, "");
+    press(&mut state, Key::Esc);
+    assert!(state.health.is_none(), "the second Esc closes the list");
+}
+
+/// A setting a start flag, NO_COLOR or BOTS_NO_MOTION decided keeps the value the start gave it:
+/// the list says what wins this start, and Enter leaves the value where the start put it.
+#[test]
+fn a_start_flag_or_variable_holds_its_setting() {
+    use bots_tui::state::Setting;
+    let mut state = shell(80, 40);
+    state.settings.locks.theme = Some("NO_COLOR");
+    state.settings.locks.mouse = Some("--mouse");
+    state.settings.locks.motion = Some("BOTS_NO_MOTION");
+    state.settings.theme = "mono";
+    state.mouse = true;
+    state.settings.no_motion = true;
+    type_in_menu(&mut state, "settings");
+    press(&mut state, Key::Enter);
+    // Each held setting says what wins it, and keeps the value the start gave it.
+    let rows = bots_tui::state::settings_rows(&state);
+    let row = |setting: Setting| {
+        rows.iter()
+            .find(|row| row.setting == setting)
+            .expect("the setting is listed")
+    };
+    assert_eq!(row(Setting::Theme).value, "mono");
+    assert_eq!(row(Setting::Theme).explain, "NO_COLOR wins this start");
+    assert_eq!(row(Setting::Mouse).value, "on");
+    assert_eq!(row(Setting::Mouse).explain, "--mouse wins this start");
+    assert_eq!(row(Setting::Motion).value, "off");
+    assert_eq!(
+        row(Setting::Motion).explain,
+        "BOTS_NO_MOTION wins this start"
+    );
+    // The picked setting's line says it on the list too.
+    let drawn = draw(&state, 80, 40).join("\n");
+    assert!(drawn.contains("NO_COLOR wins this start"), "{drawn}");
+    // Enter on each held setting changes nothing.
+    press(&mut state, Key::Enter);
+    assert_eq!(state.settings.theme, "mono");
+    press(&mut state, Key::Down);
+    press(&mut state, Key::Enter);
+    assert!(state.mouse);
+    press(&mut state, Key::Down);
+    press(&mut state, Key::Down);
+    press(&mut state, Key::Enter);
+    assert!(state.settings.no_motion);
+}
+
+/// The settings file is written whole and privately: mode 600, through a new file in the same
+/// folder and a rename, so no partial file stands beside it and a link at its name is replaced
+/// rather than written through.
+#[test]
+fn the_settings_file_is_written_whole_and_privately() {
+    use std::os::unix::fs::PermissionsExt as _;
+    let dir = TestDir::new("settings-file-write");
+    let path = dir.join("config/skilled-bots/ui.json");
+    let stored = bots_tui::Stored {
+        mono: true,
+        mouse: false,
+        notices: bots_tui::app::Bell {
+            items: true,
+            failed: true,
+        },
+        motion: false,
+        ascii: true,
+    };
+    stored.write(&path).expect("the file is written");
+    // What is written reads back whole, and the file is the owner's alone.
+    assert_eq!(bots_tui::Stored::read(&path), Some(stored));
+    let mode = std::fs::metadata(&path)
+        .expect("it stands")
+        .permissions()
+        .mode();
+    assert_eq!(mode & 0o777, 0o600);
+    // The rename leaves no temporary file beside the one file.
+    let folder = path.parent().expect("a folder");
+    assert_eq!(std::fs::read_dir(folder).expect("it lists").count(), 1);
+    // A link at the file's name is replaced, never written through.
+    let target = dir.join("elsewhere");
+    std::fs::write(&target, "kept").expect("the target is written");
+    std::fs::remove_file(&path).expect("the file goes");
+    std::os::unix::fs::symlink(&target, &path).expect("the link is made");
+    bots_tui::Stored::default()
+        .write(&path)
+        .expect("the file is written");
+    assert_eq!(std::fs::read_to_string(&target).expect("it reads"), "kept");
+    assert!(!std::fs::symlink_metadata(&path)
+        .expect("it stands")
+        .file_type()
+        .is_symlink());
+}
+
+/// A settings file that is missing or broken reads as nothing, so a start falls back to its
+/// defaults, and an unwritable one fails the write, so a change says why it was not kept.
+#[test]
+fn a_missing_broken_or_unwritable_settings_file() {
+    let dir = TestDir::new("settings-file-bad");
+    let path = dir.join("config/skilled-bots/ui.json");
+    // Missing reads as nothing.
+    assert_eq!(bots_tui::Stored::read(&path), None);
+    // Broken reads as nothing: empty, half written, or not an object at all.
+    std::fs::create_dir_all(path.parent().expect("a folder")).expect("the folder is made");
+    for text in ["", "{\"mouse\":", "[]", "7"] {
+        std::fs::write(&path, text).expect("written");
+        assert_eq!(bots_tui::Stored::read(&path), None, "{text:?}");
+    }
+    // Unwritable: a folder at the file's name cannot be renamed over, so the write fails.
+    std::fs::remove_file(&path).expect("the file goes");
+    std::fs::create_dir_all(&path).expect("the folder stands");
+    assert!(
+        bots_tui::Stored::default().write(&path).is_err(),
+        "a folder at the file's name takes no write"
+    );
+}
+
+/// A verb asks before it acts: the menu's pause entry opens the confirm line on the shown bot,
+/// and a letter typed on the bots list is search text, not a command.
+#[test]
+fn the_menu_pause_entry_opens_the_confirm_line_on_the_shown_bot() {
+    // On the bots list a letter types into the search, so the list's own words filter it.
+    let mut listed = routines_state();
+    bots_tui::state::open_list(&mut listed);
+    let effects = press(&mut listed, Key::Char('p'));
+    assert!(effects.is_empty(), "p runs nothing on the list");
+    assert_eq!(listed.bots_search, "p", "p types into the list's search");
+    // The menu's pause entry opens the confirm line on the shown bot and sends nothing.
     let mut state = routines_state();
-    state.zone = bots_tui::state::Zone::Panel;
-    let effects = press(&mut state, Key::Char('p'));
-    assert!(effects.is_empty(), "p runs nothing before the confirm");
-    let palette = state.palette.as_ref().expect("p opens the confirm line");
+    type_in_menu(&mut state, "pause");
+    let effects = press(&mut state, Key::Enter);
+    assert!(effects.is_empty(), "pause runs nothing before the confirm");
+    let palette = state
+        .palette
+        .as_ref()
+        .expect("pause opens the confirm line");
     assert_eq!(
         palette.confirm,
         Some((Verb::Pause, BotId("digest".to_string())))
     );
 }
 
-/// `e` names why it cannot open an editor rather than doing nothing: outside a checkout it cannot
-/// find the bot's file, and with no editor named it says which variable to set.
+/// The menu's edit entry names why it cannot open an editor rather than doing nothing: outside a
+/// checkout it cannot find the bot's file, and with no editor named it says which variable to set.
 #[test]
-fn e_says_why_it_opens_no_editor() {
+fn the_menu_edit_entry_says_why_it_opens_no_editor() {
     let mut state = routines_state();
-    state.zone = bots_tui::state::Zone::Panel;
     state.editor = None;
-    let effects = press(&mut state, Key::Char('e'));
+    type_in_menu(&mut state, "edit");
+    let effects = press(&mut state, Key::Enter);
     assert!(effects.is_empty());
     let line = state
         .last_error
         .as_ref()
-        .expect("e names why it did nothing");
+        .expect("edit names why it did nothing");
     assert!(line.text.contains("no checkout"), "{}", line.text);
 
     state.last_error = None;
     state.checkout = Some("/repo".to_string());
-    let effects = press(&mut state, Key::Char('e'));
+    type_in_menu(&mut state, "edit");
+    let effects = press(&mut state, Key::Enter);
     assert!(effects.is_empty());
-    let line = state.last_error.as_ref().expect("e names the unset editor");
+    let line = state
+        .last_error
+        .as_ref()
+        .expect("edit names the unset editor");
     assert!(line.text.contains("VISUAL or EDITOR"), "{}", line.text);
 
     state.editor = Some(vec!["vi".to_string()]);
-    let effects = press(&mut state, Key::Char('e'));
+    type_in_menu(&mut state, "edit");
+    let effects = press(&mut state, Key::Enter);
     assert!(
         effects.iter().any(|effect| matches!(
             effect,
@@ -5376,18 +5822,17 @@ fn a_click_on_a_card_answer_chooses_it_and_never_sends() {
     }
 }
 
-/// Esc undoes the nearest thing, one step a press, from typed words on the card with a panel filter
-/// on: the choice (the words stay), then the card, then the list opens with the filter still on,
-/// then the filter comes off, then the list closes, and no press ever leaves the screen or sends.
+/// Esc undoes the nearest thing, one step a press, from typed words on the card: the choice (the
+/// words stay), then the card, then the list opens, then the list closes, and no press ever leaves
+/// the screen or sends.
 #[test]
-fn esc_walks_back_from_typed_words_with_a_filter_on() {
+fn esc_walks_back_from_typed_words() {
     let mut state = inbox_with_item();
     state.size = Size {
         cols: 120,
         rows: 40,
     };
     state.chat_view.bot = Some(BotId("digest".to_string()));
-    state.panel_filter = Some(bots_tui::state::PanelFilter::Needs);
     state.zone = bots_tui::state::Zone::Pane;
     press(&mut state, Key::Alt('n'));
     press(&mut state, Key::Char('3'));
@@ -5400,30 +5845,13 @@ fn esc_walks_back_from_typed_words_with_a_filter_on() {
 
     effects.extend(press(&mut state, Key::Esc));
     assert!(state.overlay.is_none(), "the second Esc closes the card");
-    assert!(state.panel_filter.is_some());
 
-    // A closed list hides its filter, so the third Esc opens the list with the filter still on.
     effects.extend(press(&mut state, Key::Esc));
-    assert!(
-        state.list_open,
-        "the third Esc opened no list over the filtered page"
-    );
-    assert_eq!(
-        state.panel_filter,
-        Some(bots_tui::state::PanelFilter::Needs),
-        "the third Esc took the filter off before the list was in sight"
-    );
+    assert!(state.list_open, "the third Esc opened no list");
     assert_eq!(state.zone, bots_tui::state::Zone::Panel);
 
     effects.extend(press(&mut state, Key::Esc));
-    assert_eq!(
-        state.panel_filter, None,
-        "the fourth Esc takes the filter off"
-    );
-    assert!(state.list_open, "the fourth Esc closed the list");
-
-    effects.extend(press(&mut state, Key::Esc));
-    assert!(!state.list_open, "the fifth Esc left the list open");
+    assert!(!state.list_open, "the fourth Esc left the list open");
     assert_eq!(state.zone, bots_tui::state::Zone::Pane);
     assert!(
         !sends_an_answer(&effects)
@@ -5737,4 +6165,64 @@ fn tabs_ctrl_arrows_map_from_the_terminal() {
     );
     assert_eq!(map(KeyCode::Left, KeyModifiers::NONE), Some(Key::Left));
     assert_eq!(map(KeyCode::Right, KeyModifiers::NONE), Some(Key::Right));
+}
+
+/// A click on the health or the settings list only picks the row it lands on. A second click on
+/// the picked row does what Enter does, and a click on a blank row or the title does nothing.
+#[test]
+fn a_click_picks_a_list_row_and_a_second_click_acts() {
+    use bots_tui::state::{picked_health, picked_setting, settings_rows, HealthPick, Setting};
+    let mut state = shell(80, 24);
+    state.status.rows.rows = ["digest", "nightly"]
+        .map(|id| StatusRow {
+            kind: "bot".to_string(),
+            bot_id: id.to_string(),
+            state: "needs-reinstall".to_string(),
+            fix: Some(format!("bots schedule install {id}")),
+            ..StatusRow::default()
+        })
+        .to_vec();
+    press(&mut state, Key::Alt('e'));
+    let first = picked_health(&state);
+    let frame = draw(&state, 80, 24);
+    let (column, title) = cell_of(&frame, 0, "problems");
+    click(&mut state, column, title);
+    assert_eq!(picked_health(&state), first, "the title picks nothing");
+    // The repair line stands under its bot and means that bot.
+    let (column, repair) = cell_of(&frame, 0, "bots schedule install nightly");
+    click(&mut state, column, repair);
+    assert_eq!(
+        picked_health(&state),
+        Some(HealthPick::Bot("nightly".to_string()))
+    );
+    assert!(state.health.is_some(), "the first click opens nothing");
+    let frame = draw(&state, 80, 24);
+    let (column, repair) = cell_of(&frame, 0, "bots schedule install nightly");
+    click(&mut state, column, repair);
+    assert!(state.health.is_none(), "the second click opens the page");
+    assert_eq!(state.chat_view.bot, Some(BotId("nightly".to_string())));
+
+    let mut state = shell(80, 40);
+    type_in_menu(&mut state, "settings");
+    press(&mut state, Key::Enter);
+    let motion = |state: &State| {
+        settings_rows(state)
+            .into_iter()
+            .find(|row| row.setting == Setting::Motion)
+            .map(|row| row.value)
+            .expect("the setting is listed")
+    };
+    let frame = draw(&state, 80, 40);
+    let (column, row) = cell_of(&frame, 0, "Motion");
+    click(&mut state, column, row);
+    assert_eq!(picked_setting(&state), Some(Setting::Motion));
+    assert_eq!(motion(&state), "on", "the first click changes nothing");
+    let frame = draw(&state, 80, 40);
+    let (column, row) = cell_of(&frame, 0, "Motion");
+    click(&mut state, column, row);
+    assert_eq!(
+        motion(&state),
+        "off",
+        "the second click does what Enter does"
+    );
 }

@@ -4,8 +4,8 @@
 
 //! The health page's data and the rows it draws from the status read: a block for each bot that
 //! needs a look, a line for each listener that is not healthy, and a calm line when neither
-//! applies. The settings page shares its sheet and keys: how the screen was started and the flag
-//! that changes each setting. One run's detail shares its keys and scroll, and draws as a short
+//! applies. The settings page shares its sheet and keys: the display choices the screen runs with,
+//! which a start flag or the environment can hold for one start. One run's detail shares its keys and scroll, and draws as a short
 //! conversation: what it did, why it ended and what it kept.
 
 // ───────────────────────────────────────────────────────────────────
@@ -17,12 +17,12 @@ use crate::model::{
     calm_state_word, parse_utc, RunDelivery, RunDetail, RunEntry, RunState, StatusRow,
 };
 use crate::style::metrics::TITLE_ROW_FROM_ROWS;
-use crate::text::age::{compact_age, day_month, elapsed_label, local_clock, short_date};
+use crate::text::age::{day_month, elapsed_label, local_clock};
 use crate::text::{plain_output, printable};
 
 use super::{
-    bot_mark, bot_name, bots_by_attention, group_of, run_length, run_standing, waiting_items,
-    BotMark, Group, PaneState, RunStanding, State,
+    bot_mark, bot_name, bots_by_attention, group_of, run_length, run_standing, BotMark, Group,
+    PaneState, RunStanding, State,
 };
 
 // ───────────────────────────────────────────────────────────────────
@@ -40,11 +40,11 @@ const UNHEALTHY_LISTENER_STATES: [&str; 4] = ["degraded", "credential-rejected",
 /// The line the page draws before the first status read lands, when it knows nothing yet.
 const WAITING_LINE: &str = "No status read has landed yet.";
 
+/// The line that introduces a bot's repair command.
+const FIX_LINE: &str = "to fix it, run:";
+
 /// The line above the rows of an older read, when the newest status read failed.
 const STALE_LINE: &str = "The newest status read failed; this is the read before it.";
-
-/// The line above the settings, which says how one changes.
-const SETTINGS_LINE: &str = "Set when the screen starts; start it again with a flag to change one.";
 
 /// The channel of a record that sent nothing off the host.
 const LOCAL_ONLY: &str = "local-only";
@@ -57,12 +57,20 @@ const LOCAL_ONLY: &str = "local-only";
 /// run's detail instead.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Health {
-    /// The first row the page draws.
+    /// The first row a run's page draws. On the health list it counts the lines of the picked
+    /// block above the window, which only a block taller than the room has.
     pub scroll: usize,
     /// The sheet shows the screen's settings rather than what the bots need.
     pub settings: bool,
     /// The rows name the item that holds a bot and the launchd jobs it lost.
     pub ids: bool,
+    /// What the pick of the health list stands on, absent while it stands on the first row. It
+    /// names the row rather than counting it, because a read reorders the list.
+    pub pick: Option<HealthPick>,
+    /// The typed search of the settings list.
+    pub search: String,
+    /// The setting the pick stands on, absent while it stands on the first one listed.
+    pub setting_pick: Option<Setting>,
     /// The sheet shows this run's detail rather than what the bots need.
     pub run: Option<RunRead>,
 }
@@ -79,22 +87,22 @@ pub struct RunRead {
     pub error: Option<String>,
 }
 
-/// How the screen was started, which the settings page reads back. Nothing here is stored: a
-/// setting changes only when the screen starts again with another flag.
-#[derive(Clone, Debug, PartialEq, Eq)]
+/// The display choices the screen runs with, which the settings list reads and changes. The mouse
+/// and the editor stand on the state itself, where the rest of the screen reads them.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Settings {
     /// The sheet the screen draws in: `dark`, or `mono` without colour.
     pub theme: &'static str,
     /// The screen draws ASCII stand-ins for its glyphs.
     pub ascii: bool,
-    /// The screen draws the Nerd Font icons.
-    pub nerd_font: bool,
     /// The working mark stands still.
     pub no_motion: bool,
     /// A new waiting question posts a notice or rings the bell.
     pub bell: bool,
     /// A failed run posts a notice too.
     pub bell_failed: bool,
+    /// The settings something outside the file decided for this start.
+    pub locks: Locks,
 }
 
 /// The screen started with no flag: the dark sheet, Unicode glyphs, no icons, motion and no
@@ -104,12 +112,83 @@ impl Default for Settings {
         Self {
             theme: "dark",
             ascii: false,
-            nerd_font: false,
             no_motion: false,
             bell: false,
             bell_failed: false,
+            locks: Locks::default(),
         }
     }
+}
+
+/// For each setting that can change, what decided it for this start: a flag, a variable or the
+/// terminal. A setting so decided does not change on screen and never reaches the file.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Locks {
+    /// What decided the colours.
+    pub theme: Option<&'static str>,
+    /// What decided the mouse.
+    pub mouse: Option<&'static str>,
+    /// What decided the notices.
+    pub notices: Option<&'static str>,
+    /// What decided the motion.
+    pub motion: Option<&'static str>,
+    /// What decided the glyphs.
+    pub glyphs: Option<&'static str>,
+}
+
+/// One row of the settings list.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Setting {
+    Theme,
+    Mouse,
+    Notices,
+    Motion,
+    Glyphs,
+    Editor,
+}
+
+impl Setting {
+    /// Every setting, in the order the list draws them.
+    pub const ALL: [Setting; 6] = [
+        Self::Theme,
+        Self::Mouse,
+        Self::Notices,
+        Self::Motion,
+        Self::Glyphs,
+        Self::Editor,
+    ];
+
+    /// The name the row draws, which the search reads.
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Theme => "Theme",
+            Self::Mouse => "Mouse",
+            Self::Notices => "Notices",
+            Self::Motion => "Motion",
+            Self::Glyphs => "Glyphs",
+            Self::Editor => "Editor",
+        }
+    }
+}
+
+/// One setting as the list draws it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct SettingRow {
+    /// The setting the row stands for.
+    pub setting: Setting,
+    /// The value in effect.
+    pub value: String,
+    /// What the line under the list says while the row is picked.
+    pub explain: String,
+}
+
+/// What the pick of the health list can stand on.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum HealthPick {
+    /// A bot, by its id, whose page `Enter` opens.
+    Bot(String),
+    /// A listener line, by its place among them. It has no page.
+    Listener(usize),
 }
 
 /// The ink a field's value draws in, named by meaning rather than colour, so the state layer
@@ -156,29 +235,32 @@ pub enum PageInk {
 pub enum HealthRow {
     /// The blank row between two blocks.
     Gap,
-    /// A bot's heading: its mark and the name the screen draws for it, as the bots list does.
+    /// A bot's row: its mark and the name the screen draws for it, as the bots list does.
     Bot {
+        /// The bot's id.
+        bot_id: String,
         /// The bot's shown name, or the rest of a name too long for one row.
         name: String,
         /// What the mark that leads the row says, absent on a row that carries a long name on.
         mark: Option<BotMark>,
+        /// The setup fault the row says of itself. Absent for a bot whose standing is the news,
+        /// which the row words as the bots list does.
+        said: Option<String>,
     },
-    /// One thing a bot needs, under its heading.
+    /// One more thing a bot needs, under its row.
     Detail(String),
     /// The command that repairs the bot, drawn on a row of its own so it copies whole. The screen
     /// never runs it.
     Fix(String),
     /// A listener that is degraded, stopped on a rejected credential, or down.
-    Listener(String),
+    Listener {
+        /// The line, or the rest of one too long for one row.
+        text: String,
+        /// Its place among the listener lines.
+        nth: usize,
+    },
     /// A line about the page as a whole: calm, waiting for a read, or reading an older one.
     Note(String),
-    /// One setting's heading: its name and the value the screen started with.
-    Setting {
-        /// The setting's name.
-        name: &'static str,
-        /// The value the screen runs with.
-        value: String,
-    },
     /// A section heading on the run detail sheet, in the secondary bold ink.
     /// One row of a run's page, in the columns the conversation uses: what leads it and its words,
     /// each part in its own ink.
@@ -219,17 +301,29 @@ fn health_rows_with(state: &State, ids: bool) -> Vec<HealthRow> {
     let mut said = false;
     for row in bots_by_attention(state) {
         let group = group_of(state, row);
-        let faults = bot_details(row, group, ids);
-        if faults.is_empty() && !matches!(group, Group::NeedsYou | Group::Failed) {
+        let mut faults = bot_details(row, group, ids);
+        let standing = matches!(group, Group::NeedsYou | Group::Failed);
+        if faults.is_empty() && !standing {
             continue;
         }
-        rows.push(HealthRow::Gap);
+        if !said {
+            rows.push(HealthRow::Gap);
+        }
+        // A bot with no standing to report leads with its first fault instead. The line that
+        // introduces a command stays under the row, where the command follows it.
+        let own = match faults.first() {
+            Some(HealthRow::Detail(text)) if !standing && text != FIX_LINE => Some(text.clone()),
+            _ => None,
+        };
+        if own.is_some() {
+            faults.remove(0);
+        }
         rows.push(HealthRow::Bot {
+            bot_id: row.bot_id.clone(),
             name: printable(&bot_name(state, &row.bot_id)),
             mark: Some(bot_mark(row, group)),
+            said: own,
         });
-        rows.extend(cause(state, row, group));
-        rows.extend(next_run(state, row, group));
         rows.extend(faults);
         said = true;
     }
@@ -239,11 +333,16 @@ fn health_rows_with(state: &State, ids: bool) -> Vec<HealthRow> {
         .listeners
         .iter()
         .filter(|listener| UNHEALTHY_LISTENER_STATES.contains(&listener.state.as_str()))
-        .map(|listener| {
-            HealthRow::Listener(printable(&format!(
-                "listener {}: {} ({})",
-                listener.state, listener.channel, listener.identity
-            )))
+        .enumerate()
+        .map(|(nth, listener)| {
+            let mut text = format!("listener {}: {}", listener.state, listener.channel);
+            if ids {
+                text.push_str(&format!(" ({})", listener.identity));
+            }
+            HealthRow::Listener {
+                text: printable(&text),
+                nth,
+            }
         })
         .collect();
     if !down.is_empty() {
@@ -258,140 +357,152 @@ fn health_rows_with(state: &State, ids: bool) -> Vec<HealthRow> {
     rows
 }
 
-/// Why the list puts this bot where it does: how long its oldest question has waited, or when and
-/// why its last run failed.
-fn cause(state: &State, row: &StatusRow, group: Group) -> Option<HealthRow> {
-    let words = match group {
-        Group::NeedsYou => {
-            let oldest = waiting_items(state)
-                .into_iter()
-                .filter(|item| item.bot_id == row.bot_id)
-                .min_by_key(|item| parse_utc(&item.at));
-            match oldest {
-                Some(item) => format!(
-                    "Waits for your answer, {}",
-                    compact_age(state.now, &item.at)
-                ),
-                // A question the inbox read has not brought yet has no age to name.
-                None => "Waits for your answer".to_string(),
-            }
+/// What the pick stands on when it is on this row, read from the rows themselves so a wrapped row
+/// and every row under a bot name the same bot. A blank row and a note name nothing.
+pub fn health_target(rows: &[HealthRow], index: usize) -> Option<HealthPick> {
+    match rows.get(index)? {
+        HealthRow::Listener { nth, .. } => Some(HealthPick::Listener(*nth)),
+        HealthRow::Bot { .. } | HealthRow::Detail(_) | HealthRow::Fix(_) => {
+            rows[..=index].iter().rev().find_map(|row| match row {
+                HealthRow::Bot { bot_id, .. } => Some(HealthPick::Bot(bot_id.clone())),
+                _ => None,
+            })
         }
-        Group::Failed => {
-            let run = row.last_run.as_ref()?;
-            let stopped = bot_mark(row, group) == BotMark::Stopped;
-            let mut words = if stopped { "Stopped" } else { "Failed" }.to_string();
-            if let Some(at) = run
-                .dispatched_at
-                .as_deref()
-                .filter(|at| parse_utc(at).is_some())
-            {
-                match compact_age(state.now, at).as_str() {
-                    "now" => words.push_str(" just now"),
-                    age => words.push_str(&format!(" {age} ago")),
-                }
-            }
-            // The mark is the operator's own stop, so its reason would only say that again.
-            let reason = run.exit_reason.as_deref().filter(|_| !stopped);
-            if let Some(reason) = reason.filter(|word| !word.is_empty()) {
-                words.push_str(&format!(": {}", reason_in_a_sentence(reason)));
-            }
-            words
-        }
-        _ => return None,
-    };
-    Some(HealthRow::Detail(printable(&words)))
-}
-
-/// A reason's headline as it reads after a colon, with no capital in the middle of the line.
-fn reason_in_a_sentence(reason: &str) -> String {
-    if reason == "postcheck-failed" {
-        return "the postcheck failed".to_string();
-    }
-    let headline = reason_headline(reason);
-    let mut chars = headline.chars();
-    match chars.next() {
-        Some(first) => first.to_lowercase().chain(chars).collect(),
-        None => headline,
+        _ => None,
     }
 }
 
-/// When the board says the bot runs next. A bot that waits for an answer is held by its
-/// question, so no time is promised for it.
-fn next_run(state: &State, row: &StatusRow, group: Group) -> Option<HealthRow> {
-    if group == Group::NeedsYou {
-        return None;
+/// The places the pick of the health list can stand, top to bottom: one for each bot listed and
+/// one for each listener line, so their count is the list's count of problems.
+pub fn health_stops(state: &State) -> Vec<HealthPick> {
+    let rows = health_rows(state);
+    let mut stops: Vec<HealthPick> = Vec::new();
+    for at in 0..rows.len() {
+        if let Some(stop) = health_target(&rows, at) {
+            if stops.last() != Some(&stop) {
+                stops.push(stop);
+            }
+        }
     }
-    let at = state
-        .board
-        .rows
+    stops
+}
+
+/// Where the pick of the health list stands: where it was put while that is still listed, else
+/// the first place.
+pub fn picked_health(state: &State) -> Option<HealthPick> {
+    let mut stops = health_stops(state);
+    let held = state.health.as_ref().and_then(|open| open.pick.as_ref());
+    let at = stops
         .iter()
-        .find(|board| board.id == row.bot_id)?
-        .next_fire_at
-        .as_deref()
-        .and_then(parse_utc)
-        .filter(|at| *at > state.now)?;
-    let when = short_date(state.now, at, state.local_offset).replace("Tomorrow", "tomorrow");
-    Some(HealthRow::Detail(format!("Next run {when}")))
+        .position(|stop| Some(stop) == held)
+        .unwrap_or(0);
+    (at < stops.len()).then(|| stops.swap_remove(at))
 }
 
-/// The settings page's rows: a line that says how a setting changes, then each setting with its
-/// value and the flag or variable that changes it.
-pub fn settings_rows(state: &State) -> Vec<HealthRow> {
+/// The settings the typed search leaves, each with its value in effect.
+pub fn settings_rows(state: &State) -> Vec<SettingRow> {
+    let search = state.health.as_ref().map_or("", |open| &open.search);
+    Setting::ALL
+        .into_iter()
+        .filter(|setting| super::search_matches(setting.name(), search))
+        .map(|setting| setting_row(state, setting))
+        .collect()
+}
+
+/// The setting the pick stands on: where it was put while the search still lists it, else the
+/// first one listed, and none while the search matches nothing.
+pub fn picked_setting(state: &State) -> Option<Setting> {
+    let rows = settings_rows(state);
+    let held = state.health.as_ref().and_then(|open| open.setting_pick);
+    rows.iter()
+        .find(|row| Some(row.setting) == held)
+        .or_else(|| rows.first())
+        .map(|row| row.setting)
+}
+
+fn setting_row(state: &State, setting: Setting) -> SettingRow {
     let set = &state.settings;
     let word = |on: bool| if on { "on" } else { "off" }.to_string();
-    let editor = state.editor.as_ref().map_or_else(
-        || "none".to_string(),
-        |command| printable(&command.join(" ")),
-    );
-    let notices = match (set.bell, set.bell_failed) {
-        (_, true) => "questions and failed runs",
-        (true, false) => "questions",
-        (false, false) => "off",
-    };
-    let settings: [(&'static str, String, &str); 7] = [
-        (
-            "theme",
+    let (value, lock, explain) = match setting {
+        Setting::Theme => (
             set.theme.to_string(),
-            "--mono or NO_COLOR draws without colour",
+            set.locks.theme,
+            "Colours of the screen: dark or mono",
         ),
-        (
-            "mouse",
+        Setting::Mouse => (
             word(state.mouse),
-            "--no-mouse leaves the mouse to the terminal",
+            set.locks.mouse,
+            "The screen takes clicks and the wheel: on or off",
         ),
-        (
-            "notices",
-            notices.to_string(),
-            "--bell for waiting questions, --bell-failed for failed runs as well",
+        Setting::Notices => (
+            match (set.bell, set.bell_failed) {
+                (_, true) => "questions and failed runs",
+                (true, false) => "questions",
+                (false, false) => "off",
+            }
+            .to_string(),
+            set.locks.notices,
+            "Notices: off, questions or questions and failed runs",
         ),
-        (
-            "motion",
+        Setting::Motion => (
             word(!set.no_motion),
-            "--no-motion keeps the working mark still",
+            set.locks.motion,
+            "The working mark moves: on or off",
         ),
-        (
-            "icons",
-            word(set.nerd_font),
-            "--nerd-font draws the Nerd Font icons",
-        ),
-        (
-            "glyphs",
+        Setting::Glyphs => (
             if set.ascii { "ascii" } else { "unicode" }.to_string(),
-            "--ascii draws plain stand-ins",
+            set.locks.glyphs,
+            "Characters the screen draws its marks with: unicode or ascii",
         ),
-        (
-            "editor",
-            editor,
-            "VISUAL or EDITOR names the editor Ctrl+G and e open",
+        Setting::Editor => (
+            state.editor.as_ref().map_or_else(
+                || "none".to_string(),
+                |command| printable(&command.join(" ")),
+            ),
+            None,
+            "Set by VISUAL or EDITOR before the screen starts",
         ),
-    ];
-    let mut rows = vec![HealthRow::Note(SETTINGS_LINE.to_string())];
-    for (name, value, change) in settings {
-        rows.push(HealthRow::Gap);
-        rows.push(HealthRow::Setting { name, value });
-        rows.push(HealthRow::Detail(change.to_string()));
+    };
+    SettingRow {
+        setting,
+        value,
+        explain: lock.map_or_else(
+            || explain.to_string(),
+            |source| format!("{source} wins this start"),
+        ),
     }
-    rows
+}
+
+/// Moves a setting on to its next value and reports whether it changed. One held for this start
+/// and the editor stay as they are. The loop sees the new value, acts on it and saves it.
+pub fn change_setting(state: &mut State, setting: Setting) -> bool {
+    let locks = state.settings.locks;
+    let set = &mut state.settings;
+    match setting {
+        Setting::Theme if locks.theme.is_none() => {
+            set.theme = if set.theme == "dark" { "mono" } else { "dark" };
+        }
+        Setting::Mouse if locks.mouse.is_none() => {
+            state.mouse = !state.mouse;
+            // A press or a selection held while capture goes off would never see its release.
+            state.press = None;
+            state.selection = None;
+            state.pointer = None;
+            state.hover = None;
+            state.armed = None;
+        }
+        Setting::Notices if locks.notices.is_none() => {
+            (set.bell, set.bell_failed) = match (set.bell, set.bell_failed) {
+                (false, false) => (true, false),
+                (true, false) => (true, true),
+                _ => (false, false),
+            };
+        }
+        Setting::Motion if locks.motion.is_none() => set.no_motion = !set.no_motion,
+        Setting::Glyphs if locks.glyphs.is_none() => set.ascii = !set.ascii,
+        _ => return false,
+    }
+    true
 }
 
 /// Whether a run's exit reads as a failure: a class the screen counts as failed, or an operator
@@ -801,11 +912,17 @@ fn bot_details(row: &StatusRow, group: Group, ids: bool) -> Vec<HealthRow> {
             "moved from {previous} to {path}"
         ))));
     }
-    if !row.reinstall.is_empty() {
-        details.push(HealthRow::Detail(printable(&format!(
-            "needs reinstall: {}",
-            row.reinstall.join(", ")
-        ))));
+    // The schedule needs a reinstall: the reasons the read gives follow on the same line, and
+    // none are invented when it gives none.
+    if !row.reinstall.is_empty() || row.state == "needs-reinstall" {
+        let words = match row.reinstall.is_empty() {
+            true => "Its schedule needs a reinstall".to_string(),
+            false => format!(
+                "Its schedule needs a reinstall: {}",
+                row.reinstall.join(", ")
+            ),
+        };
+        details.push(HealthRow::Detail(printable(&words)));
     }
     // A pause or a switch is the operator's own choice, so neither is a fault. Any other word
     // that is not calm is named only when no line above already says what is wrong.
@@ -822,7 +939,7 @@ fn bot_details(row: &StatusRow, group: Group, ids: bool) -> Vec<HealthRow> {
         details.push(HealthRow::Detail(printable(&said)));
     }
     if let Some(fix) = row.fix.as_deref() {
-        details.push(HealthRow::Detail("to fix it, run:".to_string()));
+        details.push(HealthRow::Detail(FIX_LINE.to_string()));
         details.push(HealthRow::Fix(printable(fix)));
     }
     // A bot under `Needs you` already says what holds it.
@@ -859,7 +976,7 @@ fn bot_details(row: &StatusRow, group: Group, ids: bool) -> Vec<HealthRow> {
 mod tests {
     use super::*;
 
-    use crate::model::{BoardRow, KeptTree, LaunchdJob, ListenerRow, StatusLastRun, StatusPayload};
+    use crate::model::{KeptTree, LaunchdJob, ListenerRow, StatusLastRun, StatusPayload};
     use crate::state::Remote;
 
     /// A code the runner writes reads in plain words, and a code the table has never seen reads
@@ -915,17 +1032,29 @@ mod tests {
         vec![HealthRow::Gap, HealthRow::Note(CALM_LINE.to_string())]
     }
 
-    /// The detail rows of the block headed by one bot.
+    /// What one bot's block says: the fault its own row leads with, then the rows under it.
     fn block(rows: &[HealthRow], id: &str) -> Vec<HealthRow> {
         let start = rows
             .iter()
             .position(|row| matches!(row, HealthRow::Bot { name, .. } if name == id))
             .unwrap_or_else(|| panic!("no block for {id}: {rows:?}"));
-        rows[start + 1..]
+        let own = match &rows[start] {
+            HealthRow::Bot { said, .. } => said.clone().map(HealthRow::Detail),
+            _ => None,
+        };
+        let under = rows[start + 1..]
             .iter()
             .take_while(|row| matches!(row, HealthRow::Detail(_) | HealthRow::Fix(_)))
-            .cloned()
-            .collect()
+            .cloned();
+        own.into_iter().chain(under).collect()
+    }
+
+    /// One listener line at its place.
+    fn down(nth: usize, text: &str) -> HealthRow {
+        HealthRow::Listener {
+            text: text.to_string(),
+            nth,
+        }
     }
 
     /// A bot that needs a reinstall after its checkout moved gets every fault in its block, the
@@ -965,7 +1094,7 @@ mod tests {
             vec![
                 line("path missing: /new/place"),
                 line("moved from /old/place to /new/place"),
-                line("needs reinstall: checkout moved, label changed"),
+                line("Its schedule needs a reinstall: checkout moved, label changed"),
                 line("to fix it, run:"),
                 HealthRow::Fix("bots schedule install mover".to_string()),
             ]
@@ -999,46 +1128,177 @@ mod tests {
             );
         }
         assert!(!rows.contains(&HealthRow::Note(CALM_LINE.to_string())));
-        // One blank row stands over each block, the first one under the page's title.
+        // The bots stand together under one blank row.
         assert_eq!(rows.first(), Some(&HealthRow::Gap));
-        assert_eq!(rows.iter().filter(|row| **row == HealthRow::Gap).count(), 3);
+        assert_eq!(rows.iter().filter(|row| **row == HealthRow::Gap).count(), 1);
+        assert_eq!(health_stops(&state).len(), 3);
     }
 
-    /// A bot whose last run failed stands on the page as it does in the list, with when and why,
-    /// then the next run. A failure with no time and no reason still says it failed.
+    /// A schedule that needs a reinstall says so even when the read gives no reason, and says it
+    /// beside another fault rather than losing it under that fault's words.
     #[test]
-    fn health_a_failed_bot_says_when_why_and_what_runs_next() {
+    fn health_a_reinstall_without_a_reason_is_still_named() {
+        let line = |text: &str| HealthRow::Detail(text.to_string());
+        // No reason given and no other fault: the row carries the words alone.
+        let state = landed(vec![bot("mover", "needs-reinstall")], Vec::new());
+        assert_eq!(
+            block(&health_rows(&state), "mover"),
+            vec![line("Its schedule needs a reinstall")]
+        );
+        // No reason given beside another fault: both faults are named.
+        let mut moved = bot("mover", "needs-reinstall");
+        moved.path_state = Some("missing".to_string());
+        let state = landed(vec![moved], Vec::new());
+        assert_eq!(
+            block(&health_rows(&state), "mover"),
+            vec![
+                line("path missing: /code/mover"),
+                line("Its schedule needs a reinstall"),
+            ]
+        );
+    }
+
+    /// A bot whose standing is the news says nothing of its own here, so its row is worded as the
+    /// bots list words it, and it counts as a problem with no fault under it.
+    #[test]
+    fn health_a_failed_bot_leaves_its_row_to_the_list_words() {
         let mut nightly = bot("nightly", "ok");
         nightly.last_run = Some(StatusLastRun {
-            dispatched_at: Some("2026-11-25T21:00:00.000Z".to_string()),
             exit_reason: Some("postcheck-failed".to_string()),
             exit_class: Some("author".to_string()),
             ..StatusLastRun::default()
         });
-        let mut bare = bot("bare", "ok");
-        bare.last_run = Some(StatusLastRun {
-            exit_class: Some("hub".to_string()),
-            ..StatusLastRun::default()
-        });
-        let mut state = landed(vec![nightly, bare], Vec::new());
-        state.now = parse_utc("2026-11-25T21:04:00.000Z").expect("the instant parses");
-        state.board.rows = vec![BoardRow {
-            id: "nightly".to_string(),
-            next_fire_at: Some("2026-11-26T02:00:00.000Z".to_string()),
-            ..BoardRow::default()
-        }];
-        state.local_offset = |_| 0;
-        let rows = health_rows(&state);
+        let state = landed(vec![nightly], Vec::new());
         assert_eq!(
-            block(&rows, "nightly"),
+            health_rows(&state),
             vec![
-                HealthRow::Detail("Failed 4m ago: the postcheck failed".to_string()),
-                HealthRow::Detail("Next run tomorrow 02:00".to_string()),
+                HealthRow::Gap,
+                HealthRow::Bot {
+                    bot_id: "nightly".to_string(),
+                    name: "nightly".to_string(),
+                    mark: Some(BotMark::Group(Group::Failed)),
+                    said: None,
+                },
             ]
         );
+    }
+
+    /// The pick stands on each bot and each listener line, a row under a bot names that bot, and a
+    /// held pick that is no longer listed falls back to the first place.
+    #[test]
+    fn the_health_pick_stands_on_bots_and_listener_lines() {
+        let mut stale = bot("mover", "needs-reinstall");
+        stale.fix = Some("bots schedule install mover".to_string());
+        let mut state = landed(
+            vec![stale],
+            vec![listener("telegram", "down"), listener("email", "down")],
+        );
+        state.health = Some(Health::default());
+        let mover = HealthPick::Bot("mover".to_string());
         assert_eq!(
-            block(&rows, "bare"),
-            vec![HealthRow::Detail("Failed".to_string())]
+            health_stops(&state),
+            vec![
+                mover.clone(),
+                HealthPick::Listener(0),
+                HealthPick::Listener(1)
+            ]
+        );
+        let rows = health_rows(&state);
+        let fix = rows
+            .iter()
+            .position(|row| matches!(row, HealthRow::Fix(_)))
+            .expect("the command is listed");
+        assert_eq!(health_target(&rows, fix), Some(mover.clone()));
+        assert_eq!(health_target(&rows, 0), None);
+        assert_eq!(picked_health(&state), Some(mover.clone()));
+        let pick = |state: &mut State, pick| state.health.as_mut().expect("open").pick = Some(pick);
+        pick(&mut state, HealthPick::Listener(1));
+        assert_eq!(picked_health(&state), Some(HealthPick::Listener(1)));
+        pick(&mut state, HealthPick::Bot("gone".to_string()));
+        assert_eq!(picked_health(&state), Some(mover));
+        assert_eq!(picked_health(&landed(Vec::new(), Vec::new())), None);
+    }
+
+    /// The list holds six settings with their values, the search narrows it by name, and a
+    /// search that matches nothing leaves no pick.
+    #[test]
+    fn the_settings_list_reads_values_and_narrows_by_search() {
+        let mut state = State {
+            mouse: true,
+            health: Some(Health {
+                settings: true,
+                ..Health::default()
+            }),
+            ..State::default()
+        };
+        let values: Vec<String> = settings_rows(&state)
+            .iter()
+            .map(|row| format!("{} {}", row.setting.name(), row.value))
+            .collect();
+        assert_eq!(
+            values,
+            [
+                "Theme dark",
+                "Mouse on",
+                "Notices off",
+                "Motion on",
+                "Glyphs unicode",
+                "Editor none"
+            ]
+        );
+        let search = |state: &mut State, words: &str| {
+            state.health.as_mut().expect("open").search = words.to_string();
+        };
+        search(&mut state, "mO");
+        assert_eq!(picked_setting(&state), Some(Setting::Mouse));
+        assert_eq!(settings_rows(&state).len(), 2);
+        search(&mut state, "nothing here");
+        assert_eq!(picked_setting(&state), None);
+    }
+
+    /// Each setting cycles through its values, the editor never changes, and a setting held for
+    /// this start says what holds it and stays.
+    #[test]
+    fn a_setting_cycles_its_values_unless_something_holds_it() {
+        let mut state = State {
+            mouse: true,
+            press: Some((1, 1)),
+            ..State::default()
+        };
+        let value = |state: &State, setting| setting_row(state, setting).value;
+        for (setting, values) in [
+            (Setting::Theme, &["mono", "dark"][..]),
+            (Setting::Mouse, &["off", "on"]),
+            (
+                Setting::Notices,
+                &["questions", "questions and failed runs", "off"],
+            ),
+            (Setting::Motion, &["off", "on"]),
+            (Setting::Glyphs, &["ascii", "unicode"]),
+        ] {
+            for wanted in values {
+                assert!(change_setting(&mut state, setting), "{setting:?}");
+                assert_eq!(value(&state, setting), *wanted);
+            }
+        }
+        assert_eq!(state.press, None, "a held press goes with the capture");
+        assert!(!change_setting(&mut state, Setting::Editor));
+        state.settings.locks = Locks {
+            theme: Some("--mono"),
+            mouse: Some("--no-mouse"),
+            notices: Some("--bell"),
+            motion: Some("BOTS_NO_MOTION"),
+            glyphs: Some("--ascii"),
+        };
+        let held = state.settings;
+        for setting in Setting::ALL {
+            assert!(!change_setting(&mut state, setting), "{setting:?}");
+        }
+        assert_eq!(state.settings, held);
+        assert!(state.mouse);
+        assert_eq!(
+            setting_row(&state, Setting::Motion).explain,
+            "BOTS_NO_MOTION wins this start"
         );
     }
 
@@ -1058,8 +1318,8 @@ mod tests {
             health_rows(&state),
             vec![
                 HealthRow::Gap,
-                HealthRow::Listener("listener down: telegram (o/r)".to_string()),
-                HealthRow::Listener("listener down: email (o/r)".to_string()),
+                down(0, "listener down: telegram"),
+                down(1, "listener down: email"),
             ]
         );
         let quiet = landed(vec![bot("calm", "ok")], vec![listener("telegram", "up")]);
@@ -1085,10 +1345,10 @@ mod tests {
             health_rows(&state),
             vec![
                 HealthRow::Gap,
-                HealthRow::Listener("listener degraded: telegram (o/r)".to_string()),
-                HealthRow::Listener("listener credential-rejected: slack (o/r)".to_string()),
-                HealthRow::Listener("listener halted: discord (o/r)".to_string()),
-                HealthRow::Listener("listener down: signal (o/r)".to_string()),
+                down(0, "listener degraded: telegram"),
+                down(1, "listener credential-rejected: slack"),
+                down(2, "listener halted: discord"),
+                down(3, "listener down: signal"),
             ]
         );
     }
@@ -1130,8 +1390,10 @@ mod tests {
         let rows = health_rows(&older);
         assert_eq!(rows.first(), Some(&HealthRow::Note(STALE_LINE.to_string())));
         assert!(rows.contains(&HealthRow::Bot {
+            bot_id: "stuck".to_string(),
             name: "stuck".to_string(),
             mark: Some(BotMark::Group(Group::Idle)),
+            said: Some("Its schedule job failed".to_string()),
         }));
     }
 
@@ -1158,10 +1420,11 @@ mod tests {
             vec![
                 HealthRow::Gap,
                 HealthRow::Bot {
+                    bot_id: "b".to_string(),
                     name: "b".to_string(),
                     mark: Some(BotMark::Group(Group::Idle)),
+                    said: Some("Its schedule job failed".to_string()),
                 },
-                HealthRow::Detail("Its schedule job failed".to_string()),
             ]
         );
     }
@@ -1183,15 +1446,17 @@ mod tests {
         }];
         let mut down = listener("tele\u{1b}gram", "down");
         down.identity = "o\u{2066}r".to_string();
-        let rows = health_rows(&landed(vec![row], vec![down]));
+        let state = landed(vec![row], vec![down]);
+        let rows = health_rows_with(&state, true);
         let text: Vec<String> = rows
             .iter()
             .map(|row| match row {
-                HealthRow::Bot { name, .. } => name.clone(),
-                HealthRow::Setting { name, value } => format!("{name} {value}"),
+                HealthRow::Bot { name, said, .. } => {
+                    format!("{name}{}", said.as_deref().unwrap_or_default())
+                }
                 HealthRow::Detail(text)
                 | HealthRow::Fix(text)
-                | HealthRow::Listener(text)
+                | HealthRow::Listener { text, .. }
                 | HealthRow::Note(text) => text.clone(),
                 HealthRow::Page { parts, .. } => {
                     parts.iter().map(|(text, _)| text.as_str()).collect()
@@ -1207,7 +1472,10 @@ mod tests {
                 "{line:?}"
             );
         }
-        assert!(text.contains(&"x?[31m".to_string()), "{text:?}");
+        assert!(
+            text.iter().any(|line| line.starts_with("x?[31m")),
+            "{text:?}"
+        );
         assert!(
             text.contains(&"bots schedule install x?[2J".to_string()),
             "{text:?}"

@@ -154,9 +154,6 @@ pub(super) fn cond_with(state: &State, palette_open: bool) -> Cond {
         held: chat_held(state).is_some(),
         queued: state.chat_view.queued.is_some(),
         failed_run: super::menu_bot(state).is_some() && super::failed_draft(state).is_some(),
-        // A filter narrows the list, so it comes off only where the list is in sight: while the
-        // layer is open. A closed list hides its filter, and `Esc` opens the list first.
-        filtered: state.panel_filter.is_some() && state.list_shown(),
         bot_shown: super::menu_bot(state).is_some(),
         tabs_many: super::tab_order(state).len() > 1,
         tab_open: !super::tab_order(state).is_empty(),

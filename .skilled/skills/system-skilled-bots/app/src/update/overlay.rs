@@ -89,6 +89,8 @@ pub(super) fn open_question(state: &mut State, id: &ItemId, opening: Opening) ->
         // It was left with an answer on its way, so it stands as it was left.
         Some(mut card) => {
             card.update(state.card_facts(&item));
+            // No key counts for it before a frame showed it again.
+            card.scrolled();
             card
         }
         None => Card::open(state.card_facts(&item), opening),
@@ -459,7 +461,6 @@ fn overlay_action(state: &mut State, action: Action, clicked_send: bool) -> Vec<
                 Enter::Choose(_) => {}
                 Enter::ConfirmWords => {}
                 Enter::Advance => {}
-                Enter::ChooseSubmit => {}
                 Enter::FinishNote => {}
                 Enter::Send(reply) => effects = send(state, reply),
             }
@@ -514,7 +515,13 @@ fn overlay_action(state: &mut State, action: Action, clicked_send: bool) -> Vec<
         }
         Action::PageUp | Action::PageDown => page(state, action == Action::PageDown),
         Action::CaretLeft | Action::CaretRight if !card.words_open() && !card.editing_note() => {
-            if !card.move_end(action == Action::CaretRight) {
+            let right = action == Action::CaretRight;
+            // A permission is never a card of several questions, so it keeps these for its end.
+            let moved = match card.is_batch() {
+                true => card.side_tab(right),
+                false => card.move_end(right),
+            };
+            if !moved {
                 card.stirred(now);
             }
         }

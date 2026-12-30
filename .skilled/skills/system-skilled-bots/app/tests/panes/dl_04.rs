@@ -2,7 +2,7 @@
 // MODULE: Open Top Bar Tests
 // ───────────────────────────────────────────────────────────────────
 
-//! A screen that keeps its frame, the health sheet, draws its header line on the page itself at
+//! A screen that keeps its frame, the help panel, draws its header line on the page itself at
 //! every width and tier, and the key row with it but the mode chip's own band, which the footer
 //! opens with. A conversation draws neither row.
 
@@ -12,16 +12,16 @@ use ratatui::style::Color;
 use ratatui::Terminal;
 
 use super::support::*;
-use bots_tui::state::{Health, Payload, State};
+use bots_tui::state::{Help, Payload, State};
 use bots_tui::style::look::Tier;
 use bots_tui::Options;
 
 /// Draws the shell at one size with the given options and returns its state and its buffer. The
-/// health sheet keeps the header line and the key row, where a conversation draws neither.
+/// help panel keeps the header line and the key row, where a conversation draws neither.
 fn shell(cols: u16, rows: u16, opts: &Options) -> (State, Buffer) {
     let mut state = base(cols, rows);
     land(&mut state, Payload::Activity(activity_fixture()));
-    state.health = Some(Health::default());
+    state.help = Some(Help::default());
     let mut terminal =
         Terminal::new(TestBackend::new(cols, rows)).expect("the test terminal opens");
     terminal

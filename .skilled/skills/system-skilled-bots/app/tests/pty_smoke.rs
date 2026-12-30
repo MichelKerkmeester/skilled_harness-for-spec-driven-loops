@@ -884,6 +884,24 @@ fn after(output: &Arc<Mutex<Vec<u8>>>, offset: usize) -> Vec<u8> {
     bytes.get(offset..).unwrap_or_default().to_vec()
 }
 
+/// Waits until the terminal wrote more bytes than `offset` holds, so one more frame drew, and
+/// returns the new length. Every frame closes its synchronized-output bracket, so a frame that
+/// changed no cell still writes bytes.
+fn wait_frame(output: &Arc<Mutex<Vec<u8>>>, offset: usize, limit: Duration) -> usize {
+    let started = Instant::now();
+    loop {
+        let now = written(output);
+        if now > offset {
+            return now;
+        }
+        assert!(
+            started.elapsed() < limit,
+            "the screen drew no further frame within {limit:?}"
+        );
+        std::thread::sleep(POLL);
+    }
+}
+
 /// Waits until the bytes written after `offset` hold `needle`, and returns those bytes.
 ///
 /// A timeout prints everything written after `offset`, so the panic names what the terminal drew
@@ -1083,6 +1101,8 @@ fn spawn_screen_env(
     let mut command = Command::new(env!("CARGO_BIN_EXE_bots-ui"));
     command.arg("--repo").arg(&repo);
     command.arg("--skilled-tree").arg(&tree);
+    // No case may read the settings of the person who runs the suite.
+    command.env("XDG_CONFIG_HOME", tree.join("config"));
     command.args(extra);
     command.env_remove("TERM_PROGRAM");
     command.env_remove("TMUX");
@@ -1172,6 +1192,8 @@ fn piped_screen_steps(dir: &Path, stdout_on_pipe: bool, steps: &[(&[u8], &str)])
     let mut command = Command::new(env!("CARGO_BIN_EXE_bots-ui"));
     command.arg("--repo").arg(&repo);
     command.arg("--skilled-tree").arg(&tree);
+    // No case may read the settings of the person who runs the suite.
+    command.env("XDG_CONFIG_HOME", tree.join("config"));
     // The environment alone must never turn the colour off, so the two variables a screen reads
     // for a colour request are cleared and TERM names one that asks for colour.
     command.env_remove("NO_COLOR");
@@ -1514,6 +1536,8 @@ fn answers_one_item_in_a_pseudo_terminal() {
     let mut command = Command::new(env!("CARGO_BIN_EXE_bots-ui"));
     command.arg("--repo").arg(&repo);
     command.arg("--skilled-tree").arg(&tree);
+    // No case may read the settings of the person who runs the suite.
+    command.env("XDG_CONFIG_HOME", tree.join("config"));
     command.stdin(slave_stdio(slave));
     command.stdout(slave_stdio(slave));
     command.stderr(slave_stdio(slave));
@@ -1565,13 +1589,28 @@ fn answers_one_item_in_a_pseudo_terminal() {
     wait_screen(&output, "1 more file", Duration::from_secs(10));
     wait_screen(&output, "Read every file name", Duration::from_secs(10));
     press(&mut keys, b"\r");
+    // The frame this Enter draws goes out after the app stamped the Enter, so the moment the wait
+    // sees its words is never before the app's own count of its wait starts.
     wait_screen(&output, "docs/notes.md", Duration::from_secs(10));
+    let enter_seen = Instant::now();
     press(&mut keys, b"1");
+    // The chosen answer must stand drawn before the Enter that sends, so the wait reads the words
+    // the choice drew, never a fixed time.
     wait_screen(&output, "Enter to send", Duration::from_secs(10));
-    // An Enter sends only once the send line has stood unchanged for a moment and no Enter came
-    // inside that wait, so a doubled or held key approves nothing. The press waits out that
-    // moment in real time, as an operator's hand would.
-    std::thread::sleep(Duration::from_millis(400));
+    let line_seen = Instant::now();
+    // An Enter sends only once the send line has stood unchanged for 350 ms and no Enter came
+    // inside the 700 ms before it, so a doubled or held key approves nothing. Both counts start
+    // in the app at or before the frames above, which the waits already saw drawn, so waiting for
+    // further drawn frames until both have run out sends like an unhurried hand, not a guess.
+    let mut drawn = written(&output);
+    loop {
+        drawn = wait_frame(&output, drawn, Duration::from_secs(10));
+        if enter_seen.elapsed() >= Duration::from_millis(700)
+            && line_seen.elapsed() >= Duration::from_millis(350)
+        {
+            break;
+        }
+    }
     press(&mut keys, b"\r");
     wait_screen(&output, "You said yes", Duration::from_secs(15));
 
@@ -1677,7 +1716,7 @@ fn tabs_terminal_keys_and_click_reach_the_page() {
         ROWS,
         "the list holding the keys",
         limit,
-        |rows| holds(rows, "Esc close") && holds(rows, "Needs you  2"),
+        |rows| holds(rows, "Esc close") && holds(rows, "2 need you"),
     );
     press(&mut session.keys, b"\x1b[B");
     wait_screen_from(
@@ -1689,7 +1728,7 @@ fn tabs_terminal_keys_and_click_reach_the_page() {
         limit,
         |rows| {
             rows.iter()
-                .any(|row| row.starts_with(" \u{276f}") && row.contains("digest"))
+                .any(|row| row.starts_with('\u{203a}') && row.contains("digest"))
         },
     );
     press(&mut session.keys, b"\r");
@@ -2219,6 +2258,8 @@ fn start_held_screen(dir: &Path, stderr_on_terminal: bool, own_session: bool) ->
     let mut command = Command::new(env!("CARGO_BIN_EXE_bots-ui"));
     command.arg("--repo").arg(&repo);
     command.arg("--skilled-tree").arg(&tree);
+    // No case may read the settings of the person who runs the suite.
+    command.env("XDG_CONFIG_HOME", tree.join("config"));
     command.env("TERM", "xterm-256color");
     command.stdin(slave_stdio(slave));
     command.stdout(slave_stdio(slave));
@@ -2513,10 +2554,10 @@ fn vr_16_phone_rail_bytes_reach_every_action() {
         |rows| holds(rows, "Esc close"),
     );
 
-    // The two arrows walk the bots list, which shows each bot's page as it lands on it, so the bot
-    // the picked row names is what proves a press reached the list. Up and then Down land back on
-    // the bot the walk left, and Down walks on until hello, the one bot whose conversation the
-    // fixture prints, is the bot shown.
+    // The two arrows walk the bots list, whose picked row draws its name in reverse video where no
+    // band can draw, so the picked bot is what proves a press reached the list. Up and then Down
+    // land back on the bot the walk left, and Down walks on until hello, the one bot whose
+    // conversation the fixture prints, is picked.
     let first = wait_phone_bot(&output, "the list with a bot picked", PHONE_LIMIT, |bot| {
         bot.is_some()
     })
@@ -2562,13 +2603,37 @@ fn vr_16_phone_rail_bytes_reach_every_action() {
             PHONE_ROWS,
         );
     }
-    assert_eq!(now, Some("hello"), "the list walk never showed hello");
+    assert_eq!(now, Some("hello"), "the list walk never picked hello");
     // At this width the footer's first line names the shown bot at its left, the folder and the
     // branch giving way to it, so that line proves which bot the page shows.
     let shown = |name: &'static str| move |rows: &[String]| rows[PHONE_ROWS - 2].starts_with(name);
 
-    // Shift+Tab, which a terminal sends as CSI Z, reads as Tab and closes the list over the bot the
-    // walk left, giving the keys back to that bot's page.
+    // The arrows move a pick that opens nothing until Enter, so the walk above left the shown bot
+    // where it was. Enter opens the picked bot's page and gives its box the keys.
+    press(&mut session.keys, b"\r");
+    wait_screen_from(
+        &output,
+        0,
+        PHONE_COLS,
+        PHONE_ROWS,
+        "hello's page opened by Enter",
+        PHONE_LIMIT,
+        |rows| holds(rows, "Answer hello") && shown("hello")(rows),
+    );
+    // Tab opens the list again over hello's page.
+    press(&mut session.keys, b"\t");
+    wait_screen_from(
+        &output,
+        0,
+        PHONE_COLS,
+        PHONE_ROWS,
+        "the list open over hello's page",
+        PHONE_LIMIT,
+        |rows| holds(rows, "Esc close"),
+    );
+
+    // Shift+Tab, which a terminal sends as CSI Z, reads as Tab and closes the list back onto the
+    // page it opened over, giving the keys back to that bot's page.
     press(&mut session.keys, b"\x1b[Z");
     wait_screen_from(
         &output,
@@ -3400,9 +3465,29 @@ fn tx_26_mouse_capture_by_default_off_under_no_mouse_and_the_wheel_moves_a_row()
         rows.iter().any(|row| row.contains("Its run at work ends")),
         "the wheel did not move the selection to the second entry: {rows:#?}"
     );
-    // Leave the question and close the menu, so the quit reads as it does on the plain page.
+    // Leave the question and close the menu, so the quit reads as it does on the plain page. Each
+    // Esc waits for the frame that draws its close: two keys written together can reach the screen
+    // as Alt with the second key, and a quit an open question swallows would look like a hang.
     press(&mut session.keys, b"\x1b");
+    wait_screen_from(
+        &session.output,
+        0,
+        COLS,
+        ROWS,
+        "the question to close",
+        Duration::from_secs(10),
+        |rows| !holds(rows, "Its run at work ends"),
+    );
     press(&mut session.keys, b"\x1b");
+    wait_screen_from(
+        &session.output,
+        0,
+        COLS,
+        ROWS,
+        "the menu to close",
+        Duration::from_secs(10),
+        |rows| !holds(rows, "start a run now"),
+    );
     let bytes = quit_and_read(session);
     let on = find(&bytes, b"\x1b[?1000h").unwrap_or_else(|| {
         panic!(

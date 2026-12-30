@@ -55,11 +55,13 @@ pub mod update;
 use std::ffi::OsStr;
 use std::io::IsTerminal;
 use std::io::Write;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
 
 use crate::ids::EpochMs;
 use crate::keys::SelectKey;
+use crate::state::Locks;
 use crate::style::look::{ThemeName, Tier};
 
 // ───────────────────────────────────────────────────────────────────
@@ -75,6 +77,13 @@ pub const REMOVED_THEME: &str = "light";
 
 /// The one line an old `--theme` value prints on stderr.
 pub const REMOVED_THEME_NOTICE: &str = "the light theme was removed; drawing dark";
+
+/// Where the display choices are kept, under the config folder.
+const SETTINGS_FILE: &str = "skilled-bots/ui.json";
+
+/// The most of a settings file that is read. The five choices take far less, so a longer file is
+/// not one.
+const SETTINGS_FILE_LIMIT: u64 = 64 * 1024;
 
 // ───────────────────────────────────────────────────────────────────
 // 3. TYPES
@@ -94,6 +103,10 @@ pub struct Env<'a> {
     pub term_program: Option<&'a OsStr>,
     /// `BOTS_NO_MOTION`, which asks the screen to draw the working mark still.
     pub no_motion: Option<&'a OsStr>,
+    /// `XDG_CONFIG_HOME`, the folder that holds the settings file.
+    pub xdg_config_home: Option<&'a OsStr>,
+    /// `HOME`, whose `.config` holds the settings file when no config folder is named.
+    pub home: Option<&'a OsStr>,
 }
 
 /// The parsed command line.
@@ -131,6 +144,145 @@ pub struct Args {
     pub removed_theme: bool,
     /// Print the version line and leave.
     pub version: bool,
+    /// The settings something on the command line, in the environment or about the terminal
+    /// decided, which the settings file does not override.
+    pub locks: Locks,
+    /// The settings file, absent when the environment names no folder for it.
+    pub settings_file: Option<PathBuf>,
+}
+
+/// The display choices the settings file keeps.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Stored {
+    /// Draw without colour.
+    pub mono: bool,
+    /// Capture the mouse.
+    pub mouse: bool,
+    /// What posts a notice.
+    pub notices: app::Bell,
+    /// The working mark moves.
+    pub motion: bool,
+    /// Draw with ASCII glyphs only.
+    pub ascii: bool,
+}
+
+/// What a start with no flag and no file runs with.
+impl Default for Stored {
+    fn default() -> Self {
+        Self {
+            mono: false,
+            mouse: true,
+            notices: app::Bell::default(),
+            motion: true,
+            ascii: false,
+        }
+    }
+}
+
+impl Stored {
+    /// Reads the file at `path`, absent when it is missing or is not a JSON object. A choice the
+    /// file leaves out, or writes as a value nobody knows, reads as its default.
+    pub fn read(path: &Path) -> Option<Stored> {
+        // A pipe at this name would hold the start until somebody wrote to it.
+        let meta = std::fs::metadata(path).ok()?;
+        if !meta.is_file() || meta.len() > SETTINGS_FILE_LIMIT {
+            return None;
+        }
+        let text = std::fs::read_to_string(path).ok()?;
+        let value: serde_json::Value = serde_json::from_str(&text).ok()?;
+        let object = value.as_object()?;
+        let word = |key: &str| object.get(key).and_then(serde_json::Value::as_str);
+        let notices = match word("notices") {
+            Some("questions") => app::Bell::from(true),
+            Some("questions and failed runs") => app::Bell {
+                items: true,
+                failed: true,
+            },
+            _ => app::Bell::default(),
+        };
+        Some(Stored {
+            mono: word("theme") == Some("mono"),
+            mouse: word("mouse") != Some("off"),
+            notices,
+            motion: word("motion") != Some("off"),
+            ascii: word("glyphs") == Some("ascii"),
+        })
+    }
+
+    /// Writes the whole file at `path` with mode 600, through a new file in the same folder and a
+    /// rename, so a reader never sees part of it. A link at `path` is replaced, never written
+    /// through.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when the folder cannot be made or is a link to elsewhere, or when the
+    /// file cannot be written or renamed.
+    pub fn write(&self, path: &Path) -> std::io::Result<()> {
+        static WRITES: AtomicU64 = AtomicU64::new(0);
+        let folder = path
+            .parent()
+            .ok_or_else(|| std::io::Error::other("the path names no folder"))?;
+        std::fs::create_dir_all(folder)?;
+        if std::fs::symlink_metadata(folder)?.file_type().is_symlink() {
+            return Err(std::io::Error::other("its folder is a link"));
+        }
+        let word = |on: bool| if on { "on" } else { "off" };
+        let notices = match (self.notices.items, self.notices.failed) {
+            (_, true) => "questions and failed runs",
+            (true, false) => "questions",
+            (false, false) => "off",
+        };
+        let text = format!(
+            "{:#}\n",
+            serde_json::json!({
+                "theme": if self.mono { "mono" } else { "dark" },
+                "mouse": word(self.mouse),
+                "notices": notices,
+                "motion": word(self.motion),
+                "glyphs": if self.ascii { "ascii" } else { "unicode" },
+            })
+        );
+        // The process and the count keep two screens, and two writes of one, off each other's file.
+        let mut temp = path.as_os_str().to_owned();
+        temp.push(format!(
+            ".{}-{}.tmp",
+            std::process::id(),
+            WRITES.fetch_add(1, Ordering::Relaxed)
+        ));
+        let temp = PathBuf::from(temp);
+        // A file a crashed screen left under this name would refuse the new one.
+        let _ = std::fs::remove_file(&temp);
+        let written = write_new(&temp, text.as_bytes()).and_then(|()| std::fs::rename(&temp, path));
+        if written.is_err() {
+            let _ = std::fs::remove_file(&temp);
+        }
+        written
+    }
+}
+
+/// Creates a file that did not stand before, readable by its owner alone, and writes it through to
+/// the disk.
+fn write_new(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
+    use std::os::unix::fs::{OpenOptionsExt as _, PermissionsExt as _};
+    let mut file = std::fs::OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .mode(0o600)
+        .open(path)?;
+    // The creation mode passes through the umask, which may take the owner's own bits.
+    file.set_permissions(std::fs::Permissions::from_mode(0o600))?;
+    file.write_all(bytes)?;
+    file.sync_all()
+}
+
+/// The settings file under the config folder: `XDG_CONFIG_HOME`, else `.config` in `HOME`. A value
+/// that is empty or relative names no folder.
+pub fn settings_path(xdg_config_home: Option<&OsStr>, home: Option<&OsStr>) -> Option<PathBuf> {
+    let absolute =
+        |value: Option<&OsStr>| value.map(PathBuf::from).filter(|path| path.is_absolute());
+    let folder =
+        absolute(xdg_config_home).or_else(|| absolute(home).map(|home| home.join(".config")))?;
+    Some(folder.join(SETTINGS_FILE))
 }
 
 /// The two drawing flags the view needs.
@@ -176,8 +328,44 @@ impl Args {
         }
     }
 
+    /// Takes what the settings file at this start's path says for every setting nothing else
+    /// decided.
+    pub fn with_settings_file(mut self) -> Args {
+        let stored = self
+            .settings_file
+            .as_deref()
+            .and_then(Stored::read)
+            .unwrap_or_default();
+        if self.locks.theme.is_none() {
+            self.mono = stored.mono;
+        }
+        if self.locks.mouse.is_none() {
+            self.mouse = stored.mouse;
+        }
+        if self.locks.notices.is_none() {
+            self.bell = stored.notices.items;
+            self.bell_failed = stored.notices.failed;
+        }
+        if self.locks.motion.is_none() {
+            self.no_motion = !stored.motion;
+        }
+        if self.locks.glyphs.is_none() {
+            self.ascii = stored.ascii;
+        }
+        self
+    }
+
+    /// Names the settings file from the config folder the environment points at.
+    pub fn with_env_config(mut self, xdg: Option<&OsStr>, home: Option<&OsStr>) -> Args {
+        self.settings_file = settings_path(xdg, home);
+        self
+    }
+
     /// Turns mouse capture off for a dumb terminal, which cannot report the mouse.
     pub fn with_env_mouse(mut self, term: Option<&OsStr>) -> Args {
+        if term == Some(OsStr::new("dumb")) {
+            self.locks.mouse = Some("TERM=dumb");
+        }
         self.mouse = self.mouse && term != Some(OsStr::new("dumb"));
         self
     }
@@ -185,6 +373,9 @@ impl Args {
     /// Turns mouse capture off unless both stdout and stdin are terminals, so a piped screen or
     /// one fed by a program never writes the capture sequence.
     pub fn with_tty_mouse(mut self, stdout_is_terminal: bool, stdin_is_terminal: bool) -> Args {
+        if !(stdout_is_terminal && stdin_is_terminal) {
+            self.locks.mouse = Some("A redirected stream");
+        }
         self.mouse = self.mouse && stdout_is_terminal && stdin_is_terminal;
         self
     }
@@ -205,6 +396,9 @@ impl Args {
     ///
     /// The value has to be exactly `1`, so an empty variable and a `0` both leave the motion on.
     pub fn with_env_no_motion(mut self, value: Option<&OsStr>) -> Args {
+        if value == Some(OsStr::new("1")) {
+            self.locks.motion = self.locks.motion.or(Some("BOTS_NO_MOTION"));
+        }
         self.no_motion = self.no_motion || value == Some(OsStr::new("1"));
         self
     }
@@ -213,6 +407,12 @@ impl Args {
     ///
     /// The environment can only add mono, so a flag on argv survives an empty `NO_COLOR`.
     pub fn with_env_mono(mut self, no_color: Option<&OsStr>, term: Option<&OsStr>) -> Args {
+        if env_mono(no_color, term) && self.locks.theme != Some("--mono") {
+            self.locks.theme = Some(match no_color.is_some_and(|value| !value.is_empty()) {
+                true => "NO_COLOR",
+                false => "TERM=dumb",
+            });
+        }
         self.mono = self.mono || env_mono(no_color, term);
         self
     }
@@ -222,6 +422,9 @@ impl Args {
     /// A piped or redirected screen is read by a program or a file rather than a person, so it
     /// draws the same frames NO_COLOR draws and writes no colour.
     pub fn with_tty_mono(mut self, stdout_is_terminal: bool) -> Args {
+        if !stdout_is_terminal && !self.mono {
+            self.locks.theme = Some("A redirected stream");
+        }
         self.mono = self.mono || !stdout_is_terminal;
         self
     }
@@ -314,21 +517,38 @@ pub fn parse_args(argv: &[String]) -> Result<Args, String> {
             "--skilled-tree" => {
                 args.skilled_tree = PathBuf::from(next_value(&mut rest, "--skilled-tree")?)
             }
-            "--mono" => args.mono = true,
-            "--ascii" => args.ascii = true,
-            "--no-motion" => args.no_motion = true,
+            "--mono" => {
+                args.mono = true;
+                args.locks.theme = Some("--mono");
+            }
+            "--ascii" => {
+                args.ascii = true;
+                args.locks.glyphs = Some("--ascii");
+            }
+            "--no-motion" => {
+                args.no_motion = true;
+                args.locks.motion = Some("--no-motion");
+            }
             "--nerd-font" => args.nerd_font = true,
-            "--bell" => args.bell = true,
+            "--bell" => {
+                args.bell = true;
+                args.locks.notices = args.locks.notices.or(Some("--bell"));
+            }
             "--bell-failed" => {
+                args.locks.notices = Some("--bell-failed");
                 args.bell = true;
                 args.bell_failed = true;
             }
             // The mouse is on by default, so `--mouse` changes nothing and stays accepted for the
             // scripts that pass it.
-            "--mouse" => {}
-            "--no-mouse" => args.mouse = false,
+            "--mouse" => args.locks.mouse = args.locks.mouse.or(Some("--mouse")),
+            "--no-mouse" => {
+                args.mouse = false;
+                args.locks.mouse = Some("--no-mouse");
+            }
             "--theme" => {
                 let value = next_value(&mut rest, "--theme")?;
+                args.locks.theme = args.locks.theme.or(Some("--theme"));
                 args.removed_theme = value == REMOVED_THEME;
                 args.theme = if args.removed_theme {
                     ThemeName::Dark
@@ -392,6 +612,8 @@ pub fn local_offset(at: EpochMs) -> i64 {
 /// The guard restores the terminal however the loop leaves, so it outlives the terminal and
 /// is dropped last.
 pub fn run(args: Args) -> i32 {
+    // The file is read before the guard, so the modes the screen opens with are already its own.
+    let args = args.with_settings_file();
     // A screen that crashed with its editor open left its draft file behind, so a start removes
     // every draft whose screen is gone. The sweep reads every name in the shared temp folder,
     // which on a busy machine holds hundreds of thousands and takes seconds to list, so it runs on
@@ -459,6 +681,10 @@ pub fn run(args: Args) -> i32 {
             failed: args.bell_failed,
         },
         Some(guard.bracket()),
+        Some(app::SettingsStart {
+            path: args.settings_file.clone(),
+            locks: args.locks,
+        }),
     );
 
     // A hung-up terminal fails ratatui's own cursor restore, and its drop would then report the
@@ -529,7 +755,8 @@ pub fn main_with_env(argv: &[String], env: &Env) -> i32 {
                     )
                     .with_env_select(env.term_program)
                     .with_env_links(env.term_program)
-                    .with_env_no_motion(env.no_motion))
+                    .with_env_no_motion(env.no_motion)
+                    .with_env_config(env.xdg_config_home, env.home))
             }
         }
         Err(message) => {
@@ -832,5 +1059,133 @@ mod args {
             parse_args(&strings(&["--theme", "pink"])),
             Err("unknown theme: pink (system, dark or mono)".to_string())
         );
+    }
+}
+
+#[cfg(test)]
+mod settings_file {
+    use super::*;
+
+    use std::os::unix::fs::PermissionsExt as _;
+
+    use crate::cli::test_dir;
+
+    /// The argv of a plain start, plus what one case adds.
+    fn start(extra: &[&str], file: &Path) -> Args {
+        let mut argv = vec!["--repo", "/r", "--skilled-tree", "/s"];
+        argv.extend_from_slice(extra);
+        let argv: Vec<String> = argv.into_iter().map(str::to_string).collect();
+        let mut args = parse_args(&argv).expect("the flags parse");
+        args.settings_file = Some(file.to_path_buf());
+        args
+    }
+
+    /// The file under the config folder is the named one, else the one in `HOME`, and a value
+    /// that is empty or relative names none.
+    #[test]
+    fn the_file_stands_under_the_config_folder() {
+        let os = OsStr::new;
+        let path = |xdg: &str, home: &str| settings_path(Some(os(xdg)), Some(os(home)));
+        assert_eq!(
+            path("/x", "/h"),
+            Some(PathBuf::from("/x").join(SETTINGS_FILE))
+        );
+        assert_eq!(
+            path("", "/h"),
+            Some(PathBuf::from("/h/.config").join(SETTINGS_FILE))
+        );
+        assert_eq!(path("relative", ""), None);
+        assert_eq!(settings_path(None, None), None);
+    }
+
+    /// What is written reads back whole, the file is the owner's alone, no other file is left
+    /// beside it and a link at its name is replaced rather than written through.
+    #[test]
+    fn a_write_is_whole_private_and_never_through_a_link() {
+        let dir = test_dir("settings-file-write");
+        let path = dir.join("config").join(SETTINGS_FILE);
+        let stored = Stored {
+            mono: true,
+            mouse: false,
+            notices: app::Bell {
+                items: true,
+                failed: true,
+            },
+            motion: false,
+            ascii: true,
+        };
+        stored.write(&path).expect("the file is written");
+        assert_eq!(Stored::read(&path), Some(stored));
+        let mode = std::fs::metadata(&path)
+            .expect("it stands")
+            .permissions()
+            .mode();
+        assert_eq!(mode & 0o777, 0o600);
+
+        let target = dir.join("elsewhere");
+        std::fs::write(&target, "kept").expect("the target is written");
+        std::fs::remove_file(&path).expect("the file goes");
+        std::os::unix::fs::symlink(&target, &path).expect("the link is made");
+        Stored::default().write(&path).expect("the file is written");
+        assert_eq!(std::fs::read_to_string(&target).expect("it reads"), "kept");
+        assert!(!std::fs::symlink_metadata(&path)
+            .expect("it stands")
+            .file_type()
+            .is_symlink());
+        let folder = path.parent().expect("a folder");
+        assert_eq!(std::fs::read_dir(folder).expect("it lists").count(), 1);
+    }
+
+    /// A missing, broken, half written or foreign file reads as nothing, and a wrong type or an
+    /// unknown value leaves that one choice at its default.
+    #[test]
+    fn a_bad_file_reads_as_the_defaults() {
+        let dir = test_dir("settings-file-bad");
+        let path = dir.join("ui.json");
+        assert_eq!(Stored::read(&path), None);
+        for text in ["", "{\"mouse\":\"of", "[]", "7"] {
+            std::fs::write(&path, text).expect("written");
+            assert_eq!(Stored::read(&path), None, "{text:?}");
+        }
+        std::fs::write(
+            &path,
+            r#"{"theme":"system","mouse":false,"notices":"all","glyphs":"ascii","x":1}"#,
+        )
+        .expect("written");
+        assert_eq!(
+            Stored::read(&path),
+            Some(Stored {
+                ascii: true,
+                ..Stored::default()
+            })
+        );
+        assert_eq!(Stored::read(&dir), None, "a folder is no file");
+    }
+
+    /// The file decides what nothing else did: a flag and a variable win for this start and the
+    /// file keeps its own value.
+    #[test]
+    fn a_flag_or_a_variable_wins_over_the_file() {
+        let dir = test_dir("settings-file-wins");
+        let path = dir.join("ui.json");
+        let stored = Stored {
+            mouse: false,
+            motion: true,
+            ascii: true,
+            ..Stored::default()
+        };
+        stored.write(&path).expect("written");
+        let plain = start(&[], &path).with_settings_file();
+        assert!(!plain.mouse && plain.ascii && !plain.mono && !plain.no_motion);
+        let held = start(&["--mouse", "--theme", "mono"], &path)
+            .with_env_mono(Some(OsStr::new("1")), None)
+            .with_env_no_motion(Some(OsStr::new("1")))
+            .with_settings_file();
+        assert!(held.mouse && held.mono && held.no_motion);
+        assert_eq!(held.locks.mouse, Some("--mouse"));
+        assert_eq!(held.locks.theme, Some("NO_COLOR"));
+        assert_eq!(held.locks.motion, Some("BOTS_NO_MOTION"));
+        assert_eq!(held.locks.glyphs, None);
+        assert_eq!(Stored::read(&path), Some(stored));
     }
 }

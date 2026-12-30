@@ -1,7 +1,7 @@
 ---
 title: "BOT-193 -- The command menu offers each waiting question as an answer entry and finds a key by its first letters"
 description: "This scenario proves that a waiting item draws in the command menu as `answer` beside `<bot>: <question>`, after the commands and before the keys, that choosing the entry lands on the same question prompt `Ctrl+N` opens with nothing sent, and that typing `nq` lists an answer whose question holds the letters in a run above `Ctrl+N Next question`, whose matched letters draw bold, with `Enter` armed only once an arrow picks the row."
-version: 1.0.11.0
+version: 1.0.12.0
 ---
 
 # BOT-193 -- The command menu offers each waiting question as an answer entry and finds a key by its first letters
@@ -12,7 +12,7 @@ This document is the execution contract for `BOT-193`. It names the world, the k
 
 ## 1. OVERVIEW
 
-The operator builds a throwaway world with one bot, `pb-digest`, and its shipped stand-in executor, which parks the decision `Can you unquote it?`. They open the screen at 140 columns by 40 rows in a private tmux server, where the waiting question opens by itself. They press `Esc` to close it and then `/`, and the command menu lists the waiting item as the `answer` entry `pb-digest: Can you unquote it?`, standing among the commands and before the keys. Typing `answer` puts that entry first, above the two filters whose words also open with it, and `Enter` lands where `Ctrl+N` lands: the open question on its card, with nothing sent. Typing `nq` lists the same answer because its question holds the letters inside `unquote`, above `Ctrl+N Next question`, whose `N` and `q` draw bold. `Enter` alone runs nothing until an arrow picks a row.
+The operator builds a throwaway world with one bot, `pb-digest`, and its shipped stand-in executor, which parks the decision `Can you unquote it?`. They open the screen at 140 columns by 40 rows in a private tmux server, where the waiting question opens by itself. They press `Esc` to close it and then `/`, and the command menu lists the waiting item as the `answer` entry `pb-digest: Can you unquote it?`, standing among the commands and before the keys. Typing `answer` puts that entry first, and `Enter` lands where `Ctrl+N` lands: the open question on its card, with nothing sent. Typing `nq` lists the same answer because its question holds the letters inside `unquote`, above `Ctrl+N Next question`, whose `N` and `q` draw bold. `Enter` alone runs nothing until an arrow picks a row.
 
 The scenario runs once, with the shipped stand-in executor: the bot parks its question, so no model is called.
 
@@ -28,7 +28,7 @@ The scenario runs once, with the shipped stand-in executor: the bot parks its qu
 - Real user request: `Show me which question my bot is waiting on, and let me pick it from the command menu instead of pressing Ctrl+N until I reach it.`
 - Prompt: `Show me which question my bot is waiting on, and let me pick it from the command menu instead of pressing Ctrl+N until I reach it.`
 - Expected execution process: build the world with one bot whose stand-in parks `Can you unquote it?`, park it, open the screen at 140x40 in a private tmux server, press `Esc` and `/`, read the menu, type `answer` and press `Enter`, read the prompt, press `Esc` and `Ctrl+N` and compare the two, read the inbox, press `Esc`, `/` and `nq`, read the list plain and with escapes, press `Enter`, press `Down` twice and `Enter`, then `Esc` and `Ctrl+D` twice.
-- Expected signals: the `answer` row reads `pb-digest: Can you unquote it?`, standing among the command rows ahead of the key rows, with `? Help` carrying `Open this list of keys for what you are on`. `/answer` leaves `answer` armed on the first row. `Enter` opens the question on `pb-digest`'s page as a screen in the place of the input, under one plain rule with no title word on it, with `pb-digest asks`, the question `Can you unquote it?`, the rows `1. Yes`, `2. No` and `3. Something else`, and a quiet keys row under the lower rule reading `Nothing is chosen yet · 1-3 or ↑/↓ to choose · Esc for later`, with the page's two footer lines under the screen and no `Enter` sending while nothing is chosen. `Ctrl+N` opens the same prompt and the inbox line still starts `open`. `/nq` lists `answer` above `Ctrl+N Next question`, the `N` of `Next` and the `q` of `question` opening `\x1b[1m`, and `Enter` changes nothing. Two `Down` presses mark `Ctrl+N Next question` on the second row, and `Enter` opens the same prompt.
+- Expected signals: the `answer` row reads `pb-digest: Can you unquote it?`, standing among the command rows ahead of the key rows, with the `help` row carrying `every key of where you are` and `?` named at its end. `/answer` leaves `answer` armed on the first row. `Enter` opens the question on `pb-digest`'s page as a screen in the place of the input, between two rules with its head row reading `pb-digest asks` and the deadline at the right end, with the question `Can you unquote it?`, the rows `1. Yes`, `2. No` and `3. Something else`, and a quiet keys row under the lower rule reading `Nothing is chosen yet · 1-3 or ↑/↓ to choose · Esc for later`, with the page's two footer lines under the screen and no `Enter` sending while nothing is chosen. `Ctrl+N` opens the same prompt and the inbox line still starts `open`. `/nq` lists `answer` above `Ctrl+N Next question`, the `N` of `Next` and the `q` of `question` opening `\x1b[1m`, and `Enter` changes nothing. Two `Down` presses mark `Ctrl+N Next question` on the second row, and `Enter` opens the same prompt.
 - Desired user-visible outcome: the operator picks a waiting question by name from the menu, sees the same prompt the walking key opens, and sees why a first-letters guess is listed without being run by `Enter`.
 - Pass/fail: PASS if every expected line holds in both the plain and the styled capture. FAIL if the `answer` entry is missing or draws among the keys, choosing it answers or lands anywhere `Ctrl+N` would not, `/nq` misses the answer row or ranks it below the key, a matched letter draws plain, `Enter` runs a row, or an arrow cannot arm the entry.
 
@@ -129,8 +129,8 @@ rm -rf "$W" && unset -f wait_for shot
 ### Turn 2 -- choosing the entry lands where Ctrl+N would and sends nothing
 
 - Action: type `answer`, then press `Enter`.
-- Expected: while typing, the input row reads ` ❯ /answer`, and the first row reads `answer` with `→` in front and the picked weight beside `pb-digest: Can you unquote it?`, armed because the filter starts the entry's own name. The filters `answered today` and `is:answered` follow it without the `→`.
-- Expected: after `Enter` the menu is gone and the question on `pb-digest`'s page is open as a screen in the place of the input: one plain rule on top with no title word on it, `pb-digest asks` with the deadline, the question `Can you unquote it?`, then `1. Yes`, `2. No` and `3. Something else`, with the page's two quiet footer lines under the screen and no status bar drawing to name `Esc Later`. No `Enter` sends while nothing is chosen.
+- Expected: while typing, the input row reads ` ❯ /answer`, and the first row reads `answer` with `→` in front and the picked weight beside `pb-digest: Can you unquote it?`, armed because the filter starts the entry's own name.
+- Expected: after `Enter` the menu is gone and the question on `pb-digest`'s page is open as a screen in the place of the input: two rules with the card between them, its head row reading `pb-digest asks` with the deadline at the right end, the question `Can you unquote it?`, then `1. Yes`, `2. No` and `3. Something else`, with the page's two quiet footer lines under the screen and no status bar drawing to name `Esc Later`. No `Enter` sends while nothing is chosen.
 
 ### Turn 3 -- Ctrl+N opens the same prompt, and the item still waits
 
@@ -153,7 +153,7 @@ rm -rf "$W" && unset -f wait_for shot
 
 ### Expected
 
-- `answer` beside `pb-digest: Can you unquote it?`, standing among the command rows ahead of the key rows, with `? Help` carrying `Open this list of keys for what you are on`.
+- `answer` beside `pb-digest: Can you unquote it?`, standing among the command rows ahead of the key rows, with the `help` row carrying `every key of where you are` and `?` named at its end.
 - `/answer` with `answer` on the first of its rows and `answer` armed on the first row, and `Enter` opening the question with `Can you unquote it?` on the bot page with nothing sent.
 - `Ctrl+N` opening the same prompt, and the inbox line still starting `open` with `exit=0`.
 - `/nq` listing `answer` above `Ctrl+N Next question`, the `N` of `Next` and the `q` of `question` inside `\x1b[1m`, and `Enter` running nothing.
@@ -199,7 +199,7 @@ Copy the menu frame of turn 1, the `/answer` frame and the prompt after its `Ent
 | `.skilled/skills/system-skilled-bots/app/src/state/attention.rs` | `waiting_items` orders the entries oldest first and skips answered and pending items |
 | `.skilled/skills/system-skilled-bots/app/src/update/shell.rs` | Choosing an `answer` entry closes the menu and calls `open_card`. The first arrow with no row armed arms the first row |
 | `.skilled/skills/system-skilled-bots/app/src/update/lists.rs` | `open_next_waiting` picks the next question and `open_card` shows its bot's page with the question open |
-| `.skilled/skills/system-skilled-bots/app/src/keys/shell.rs` | The `? Help`, `Ctrl+N Next question` and other labels and descriptions the menu lists |
+| `.skilled/skills/system-skilled-bots/app/src/keys/shell.rs` | The `Ctrl+N Next question` and other key labels and descriptions the menu lists |
 | `.skilled/skills/system-skilled-bots/app/tests/render_keys.rs` | `the_menu_ranks_an_initials_hit_after_every_run_of_letters` and `an_initials_hit_waits_for_an_arrow_before_enter_runs_it` |
 | `.skilled/skills/system-skilled-bots/app/src/update/attention_tests.rs` | `the_menu_lists_each_waiting_item_oldest_first` and `a_menu_answer_lands_where_alt_n_would` |
 

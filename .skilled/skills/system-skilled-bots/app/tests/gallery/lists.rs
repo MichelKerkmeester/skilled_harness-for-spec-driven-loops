@@ -2,7 +2,7 @@
 // MODULE: List Gallery Entries
 // ───────────────────────────────────────────────────────────────────
 
-//! The panel's parts and the docked fields: `group_heading`, `status_mark` and `detail_block`.
+//! The docked fields and the state marks: `status_mark` and `detail_block`.
 
 // ───────────────────────────────────────────────────────────────────
 // 1. IMPORTS
@@ -14,14 +14,12 @@ use ratatui::widgets::Paragraph;
 use ratatui::Frame;
 
 use bots_tui::components::detail_block::chat_detail;
-use bots_tui::components::group_heading;
 use bots_tui::components::status_mark::{marker, standing_mark, state_color};
-use bots_tui::ids::Surface;
 use bots_tui::model::{ConversationSummary, RunState};
-use bots_tui::state::{Group, PaneState, Payload, RunStanding, State};
+use bots_tui::state::{PaneState, RunStanding, State};
 use bots_tui::style::look::Look;
 
-use crate::{chat_support, pane_support, Entry};
+use crate::{chat_support, Entry};
 
 // ───────────────────────────────────────────────────────────────────
 // 2. CONSTANTS
@@ -43,8 +41,7 @@ const NO_DETAIL_ROWS: u16 = 2;
 
 /// Every state of the rows and lines this file owns, one entry per state of each component.
 pub fn entries() -> Vec<Entry> {
-    let mut entries = group_headings();
-    entries.extend(status_marks());
+    let mut entries = status_marks();
     entries.extend(detail_blocks());
     entries
 }
@@ -72,120 +69,6 @@ fn paragraph_entry(
 /// The detail column's paragraph, painted in the detail role as the pane frame paints it.
 fn detail_paragraph(lines: Vec<Line<'static>>, look: &Look) -> Paragraph<'static> {
     Paragraph::new(lines).style(look.role(|roles| roles.detail))
-}
-
-/// The heading above a group of activity rows, one title that fits and one cut to the width, and
-/// the bots list form in the ink of its group, drawn by the list that holds it.
-fn group_headings() -> Vec<Entry> {
-    let panel = panel_state();
-    let working = working_state();
-    let unread = unread_state();
-    let mut folded = panel_state();
-    folded.panel_folded = vec![Group::Idle];
-    vec![
-        paragraph_entry("group_heading", "plain", 24, 1, |width, look| {
-            Paragraph::new(group_heading::line("Needs you", 2, width, look))
-        }),
-        paragraph_entry("group_heading", "clipped", 24, 1, |width, look| {
-            Paragraph::new(group_heading::line(
-                "Scheduled for the next 24 hours",
-                2,
-                width,
-                look,
-            ))
-        }),
-        // A quiet group draws folded to its heading, open while the selection is in it, and on
-        // the selection band with the focus mark while the heading itself is selected.
-        paragraph_entry("group_heading", "folded", 24, 1, |width, look| {
-            Paragraph::new(group_heading::fold_line(
-                "Done",
-                4,
-                group_heading::Fold::Closed,
-                width,
-                look,
-            ))
-        }),
-        paragraph_entry("group_heading", "open", 24, 1, |width, look| {
-            Paragraph::new(group_heading::fold_line(
-                "Done",
-                4,
-                group_heading::Fold::Open,
-                width,
-                look,
-            ))
-        }),
-        paragraph_entry("group_heading", "selected", 24, 1, |width, look| {
-            Paragraph::new(group_heading::fold_line(
-                "Done",
-                4,
-                group_heading::Fold::Selected,
-                width,
-                look,
-            ))
-        }),
-        panel_entry(panel, "panel needs you", ROW_COLS, "Needs you"),
-        panel_entry(panel_state(), "panel failed", ROW_COLS, "Failed"),
-        panel_entry(working, "panel working", ROW_COLS, "Working"),
-        panel_entry(unread, "may need you", ROW_COLS, "May need you"),
-        panel_entry(folded, "panel folded", ROW_COLS, "Idle"),
-        panel_entry(panel_state(), "panel narrow", 24, "Needs you"),
-    ]
-}
-
-/// One heading of the bots list, taken from the lines the list draws for the state.
-fn panel_entry(state: State, name: &'static str, cols: u16, title: &'static str) -> Entry {
-    paragraph_entry("group_heading", name, cols, 1, move |width, look| {
-        Paragraph::new(panel_heading(&state, look, width, title))
-    })
-}
-
-/// The heading line the bots list draws over one group, found among the lines it draws.
-fn panel_heading(state: &State, look: &Look, width: usize, title: &str) -> Line<'static> {
-    bots_tui::screens::bot_panel::list_lines(state, look, width, 40)
-        .into_iter()
-        .find(|line| {
-            let text = line.to_string();
-            let text = text
-                .trim_start()
-                .trim_start_matches('\u{25b8}')
-                .trim_start_matches("[+]")
-                .trim_start();
-            text.starts_with(title)
-        })
-        .expect("the list draws the heading")
-}
-
-/// A state whose status and inbox reads landed, so the list holds its groups.
-fn panel_state() -> State {
-    let mut state = pane_support::base(140, 40);
-    pane_support::land(&mut state, Payload::Inbox(pane_support::inbox_fixture()));
-    state
-}
-
-/// The same state with a working run read, so its bot stands in the working group.
-fn working_state() -> State {
-    let mut state = panel_state();
-    pane_support::land(
-        &mut state,
-        Payload::Activity(pane_support::activity_fixture()),
-    );
-    if let Some(row) = state
-        .status
-        .rows
-        .rows
-        .iter_mut()
-        .find(|row| row.kind == "bot" && row.bot_id == "nightly-report")
-    {
-        row.last_run = None;
-    }
-    state
-}
-
-/// A state whose first questions read failed, so the heading warns instead of counting.
-fn unread_state() -> State {
-    let mut state = pane_support::base(140, 40);
-    pane_support::fail(&mut state, Surface::Inbox);
-    state
 }
 
 /// The eight run states, each drawn as the marker glyph and the mark role its state names.

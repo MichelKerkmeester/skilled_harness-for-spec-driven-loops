@@ -11,7 +11,7 @@
 // ───────────────────────────────────────────────────────────────────
 
 use crate::ids::{BotId, ItemId};
-use crate::keys::{FooterLine, Key};
+use crate::keys::Key;
 use crate::model::{
     parse_utc, ActivityRow, InboxItem, ItemState, RunDetail, RunExit, RunState, StatusLastRun,
     StatusPayload, StatusRow,
@@ -207,28 +207,20 @@ fn a_landed_card_answer_leaves_a_receipt_and_keeps_the_bot() {
         .collect();
     assert_eq!(order.first(), Some(&"gamma"));
     assert_eq!(crate::state::shown_bot(&state), Some("beta"));
-    // The panel draws the answered bot under its new group, never under Needs you,
-    // and keeps that group open because the bot is still the shown one.
+    // The list draws the answered bot under its new group, never as one that waits.
     let group = crate::state::bots_by_attention(&state)
         .into_iter()
         .find(|row| row.bot_id == "beta")
         .map(|row| crate::state::group_of(&state, row))
         .expect("beta has a status row");
     assert_ne!(group, crate::state::Group::NeedsYou);
-    let entries = crate::screens::bot_panel::list_window(&state, 200, 200);
-    let under = entries
-        .iter()
-        .take_while(
-            |entry| !matches!(entry, crate::screens::bot_panel::ListEntry::Bot(id) if id == "beta"),
-        )
-        .filter_map(|entry| match entry {
-            crate::screens::bot_panel::ListEntry::Heading { group, open, .. } => {
-                Some((*group, *open))
-            }
-            _ => None,
-        })
-        .last();
-    assert_eq!(under, Some((group, true)), "{entries:?}");
+    let entries = crate::screens::bot_panel::list_window(&state, 200);
+    assert!(
+        entries.contains(&crate::screens::bot_panel::ListEntry::Bot(
+            "beta".to_string()
+        )),
+        "{entries:?}"
+    );
 }
 
 /// The bots list puts the bots with a waiting item first, the longest-waiting question first,
@@ -276,13 +268,13 @@ fn a_click_or_alt_j_k_selects_a_bot() {
         .iter()
         .position(|row| row.contains("beta"))
         .expect("beta is drawn in the list") as u16;
-    update(
-        &mut state,
-        Msg::Click {
-            column: 6,
-            row: beta_row,
-        },
-    );
+    let click = Msg::Click {
+        column: 6,
+        row: beta_row,
+    };
+    update(&mut state, click.clone());
+    assert!(state.list_open, "the first click only picks");
+    update(&mut state, click);
     assert_eq!(state.chat_view.bot, Some(BotId("beta".to_string())));
     assert!(!state.list_open, "the list closes over the picked bot");
     press(&mut state, Key::Alt('j'));
@@ -348,13 +340,12 @@ fn alt_s_over_a_card_folds_it_for_the_list_and_esc_brings_it_back() {
         .iter()
         .position(|row| row.contains("beta"))
         .expect("beta is drawn in the list") as u16;
-    let effects = update(
-        &mut state,
-        Msg::Click {
-            column: 6,
-            row: beta_row,
-        },
-    );
+    let click = Msg::Click {
+        column: 6,
+        row: beta_row,
+    };
+    update(&mut state, click.clone());
+    let effects = update(&mut state, click);
     assert_eq!(state.chat_view.bot, Some(BotId("beta".to_string())));
     assert!(!state.list_open, "the list closes over the picked bot");
     assert_eq!(
@@ -953,12 +944,24 @@ fn failed_on_activity(reason: Option<&str>, detail: Option<&str>) -> State {
     state
 }
 
+/// Asks why through the menu the list opens for its picked bot.
+fn ask_why_in_list(state: &mut State) -> Vec<crate::state::Effect> {
+    let mut effects = update(state, Msg::Key(Key::Char('/')));
+    for c in "why".chars() {
+        effects.extend(update(state, Msg::Key(Key::Char(c))));
+    }
+    // The menu draws before its Enter counts.
+    state.footer_unseen = false;
+    effects.extend(update(state, Msg::Key(Key::Enter)));
+    effects
+}
+
 /// In the list on a bot whose last run failed, the ask key puts an unsent line naming the run and its
 /// reason in the message box, ready to send with Enter.
 #[test]
 fn a_failed_row_becomes_an_unsent_chat_draft() {
     let mut state = failed_on_activity(Some("timeout"), Some("budget"));
-    let effects = update(&mut state, Msg::Key(Key::Char('a')));
+    let effects = ask_why_in_list(&mut state);
     assert!(!writes(&effects), "{effects:?}");
     assert_eq!(state.chat_view.bot, Some(BotId("beta".to_string())));
     assert_eq!(
@@ -971,11 +974,12 @@ fn a_failed_row_becomes_an_unsent_chat_draft() {
     // A bot the page cannot reach has no conversation to ask in, so the key does nothing.
     let mut stranger = failed_on_activity(Some("timeout"), None);
     stranger.chat_view.bot = Some(BotId("zeta".to_string()));
-    assert!(update(&mut stranger, Msg::Key(Key::Char('a'))).is_empty());
+    ask_why_in_list(&mut stranger);
+    assert!(stranger.chat_view.draft.is_empty());
 }
 
 /// In the list the key asks about the shown bot's last run, the one the list marks, and the
-/// footer names it there.
+/// menu names it there.
 #[test]
 fn the_shown_bots_failed_run_becomes_a_draft_from_another_tab() {
     let mut state = desk();
@@ -984,8 +988,7 @@ fn the_shown_bots_failed_run_becomes_a_draft_from_another_tab() {
         run.exit_reason = Some("hub-down".to_string());
         run.exit_class = Some("hub".to_string());
     }
-    assert!(crate::components::footer_keys::labels(&state, FooterLine::One).contains(&"a Ask why"));
-    let effects = update(&mut state, Msg::Key(Key::Char('a')));
+    let effects = ask_why_in_list(&mut state);
     assert!(!writes(&effects), "{effects:?}");
     assert_eq!(state.chat_view.bot, Some(BotId("alpha".to_string())));
     assert_eq!(
@@ -996,7 +999,8 @@ fn the_shown_bots_failed_run_becomes_a_draft_from_another_tab() {
     // A last run that ended well offers nothing.
     let mut calm = desk();
     calm.zone = crate::state::Zone::Panel;
-    assert!(!crate::components::footer_keys::labels(&calm, FooterLine::One).contains(&"a Ask why"));
+    ask_why_in_list(&mut calm);
+    assert!(calm.chat_view.draft.is_empty());
 }
 
 /// A draft already in the composer is set aside as Ctrl+S would set it aside, never overwritten,
@@ -1005,7 +1009,7 @@ fn the_shown_bots_failed_run_becomes_a_draft_from_another_tab() {
 fn the_failure_draft_sets_a_typed_draft_aside() {
     let mut state = failed_on_activity(Some("timeout"), None);
     state.chat_view.draft = "half a line".to_string();
-    press(&mut state, Key::Char('a'));
+    ask_why_in_list(&mut state);
     assert_eq!(
         state.chat_view.draft,
         "Run r9 failed: timeout (author). What went wrong?"
@@ -1020,13 +1024,13 @@ fn the_failure_draft_sets_a_typed_draft_aside() {
     // A second press finds its own line in the composer and sets nothing more aside.
     state.chat_view.mode = ChatMode::Main;
     state.zone = crate::state::Zone::Panel;
-    press(&mut state, Key::Char('a'));
+    ask_why_in_list(&mut state);
     assert_eq!(state.chat_view.stash, "half a line");
 
     let mut full = failed_on_activity(Some("timeout"), None);
     full.chat_view.draft = "mine".to_string();
     full.chat_view.stash = "older".to_string();
-    press(&mut full, Key::Char('a'));
+    ask_why_in_list(&mut full);
     assert_eq!(full.chat_view.draft, "mine");
     assert_eq!(full.chat_view.stash, "older");
     let notice = full.toast.as_ref().map(|toast| toast.text.as_str());
@@ -1250,6 +1254,8 @@ fn ask_why(state: &mut State) -> Vec<crate::state::Effect> {
     for c in "/ask why".chars() {
         effects.extend(update(state, Msg::Key(Key::Char(c))));
     }
+    // The menu draws before its Enter counts.
+    state.footer_unseen = false;
     effects.extend(update(state, Msg::Key(Key::Enter)));
     effects
 }
@@ -1628,15 +1634,20 @@ fn health_and_the_list_name_the_same_bots_in_the_same_order() {
     unloaded.state = "unloaded".to_string();
     rows.push(unloaded);
 
-    let mut group = None;
     let mut listed = Vec::new();
-    for entry in crate::screens::bot_panel::list_window(&state, 200, 200) {
-        match entry {
-            ListEntry::Heading { group: next, .. } => group = Some(next),
-            ListEntry::Bot(id) if matches!(group, Some(Group::NeedsYou | Group::Failed)) => {
-                listed.push(id);
-            }
-            _ => {}
+    for entry in crate::screens::bot_panel::list_window(&state, 200) {
+        let ListEntry::Bot(id) = entry else {
+            continue;
+        };
+        let group = state
+            .status
+            .rows
+            .rows
+            .iter()
+            .find(|row| row.bot_id == id)
+            .map(|row| crate::state::group_of(&state, row));
+        if matches!(group, Some(Group::NeedsYou | Group::Failed)) {
+            listed.push(id);
         }
     }
     assert_eq!(listed.len(), 4, "{listed:?}");
@@ -1712,8 +1723,8 @@ fn health_and_the_list_draw_the_same_mark_for_a_bot() {
     };
 
     for (ascii, marks) in [
-        (false, ["?", "×", "⊘", "◐", "○"]),
-        (true, ["!", "x", "-", "*", "."]),
+        (false, ["?", "×", "⊘", "●", "○"]),
+        (true, ["!", "x", "-", "=", "."]),
     ] {
         let options = crate::Options {
             ascii,
@@ -1742,7 +1753,5 @@ fn health_and_the_list_draw_the_same_mark_for_a_bot() {
             );
             assert_eq!(health, list, "Health, {name}: {health_frame:#?}");
         }
-        let words = health_frame.join("\n");
-        assert!(words.contains("Stopped 5m ago"), "{words}");
     }
 }

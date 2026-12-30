@@ -35,7 +35,7 @@ What gives a screen its order and its emphasis in one dark look.
 | Done and added | A finished run and an added line |
 | Error and failed dot | A failure and a removed line |
 | Stale | A stale reading and a danger on a card |
-| Rule | A frame rule and the rules of the composer |
+| Rule | A frame rule and a rule line inside a reply |
 | Text | Body words, titles and the brand |
 
 - Pale yellow shows only what waits on you.

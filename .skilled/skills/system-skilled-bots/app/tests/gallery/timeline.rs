@@ -539,7 +539,8 @@ pub fn entries() -> Vec<Entry> {
             "timeline_event",
             "an expired fold line",
             1,
-            |_, look, width| vec![expired_line(look, 2, 1, false, false, width)],
+            // Open, so the fold mark the line draws open reaches a cell of the gallery.
+            |_, look, width| vec![expired_line(look, 2, 1, false, true, width)],
         ),
         entry(
             "timeline_event",

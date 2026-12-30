@@ -174,7 +174,7 @@ fn status_row_at(rows: u16) -> usize {
 }
 
 /// The header line, the header flag and the chat composer all stay drawn at every size. The
-/// header stands on a view that keeps the old frame, so the sweep opens the health page; the
+/// header stands on a view that keeps the old frame, so the sweep opens the help panel; the
 /// composer stands on the conversation, which is the whole terminal.
 #[test]
 fn io_32_f113_no_frame_part_hides_between_24_by_8_and_80_by_24() {
@@ -182,7 +182,7 @@ fn io_32_f113_no_frame_part_hides_between_24_by_8_and_80_by_24() {
         let size = format!("{cols}x{rows}");
         for (tab, _) in TAB_LABELS {
             let mut state = base(cols, rows);
-            state.health = Some(Health::default());
+            state.help = Some(Help::default());
             let drawn = draw_frame(&state, cols, rows, Options::default());
             assert!(
                 // Below 40 columns only the first count stands, so the brand gives way.
@@ -196,7 +196,7 @@ fn io_32_f113_no_frame_part_hides_between_24_by_8_and_80_by_24() {
     for (cols, rows) in SIZES {
         let size = format!("{cols}x{rows}");
         let mut state = base(cols, rows);
-        state.health = Some(Health::default());
+        state.help = Some(Help::default());
         fail(&mut state, Surface::Status);
         // The bar's flag is read on its own, with no failure line in the row it can be handed to.
         state.last_error = None;
@@ -521,11 +521,11 @@ fn vr_02_bands_give_the_body_every_row_the_chrome_leaves() {
 
 /// On a view that keeps the old frame the header line stands on the page itself: its brand in
 /// bold, its counts in the inks of their states and no fill under any of its cells. The
-/// conversation draws no header, so the health page carries it.
+/// conversation draws no header, so the help panel carries it.
 #[test]
 fn vr_03_the_header_line_stands_on_the_page() {
     let mut state = frame_state("Page, every read landed", 140, 40);
-    state.health = Some(Health::default());
+    state.help = Some(Help::default());
     let colour = Options {
         tier: Tier::Rgb,
         ..Options::default()
@@ -938,7 +938,9 @@ fn tx_08_a_finished_run_is_named_for_five_seconds() {
     bots_tui::state::open_list(&mut open);
     let layer = draw_frame(&open, 80, 24, Options::default());
     assert!(
-        layer.iter().any(|row| row.contains("Working  1")),
+        layer
+            .iter()
+            .any(|row| row.contains("\u{25cf} digest") && row.contains("Working")),
         "the list names the working bot again: {layer:#?}"
     );
 

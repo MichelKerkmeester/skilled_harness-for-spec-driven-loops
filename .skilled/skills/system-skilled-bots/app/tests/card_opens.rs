@@ -556,7 +556,9 @@ fn a_masked_command_says_why_a_typed_yes_does_nothing() {
 }
 
 /// The last line under a yes says that exactly this is run, so the command itself comes back and not
-/// only the fields beside it, also where they fill more than one page.
+/// only the fields beside it, also where they fill more than one page. Where the one row left draws
+/// no row of the command and no mark fits beside the row it draws, no yes is right: the card asks
+/// for a larger window and sends nothing.
 #[test]
 fn a_yes_shows_the_command_and_not_only_its_other_fields() {
     let few = json!({ "command": "mail send", "to": "ops@example.com", "text": "Done" });
@@ -572,6 +574,15 @@ fn a_yes_shows_the_command_and_not_only_its_other_fields() {
                 let at = format!("{name} {cols}x{rows}");
                 let mut state = command_read(cols, rows, fields.clone());
                 press(&mut state, Key::Char('1'));
+                if (cols, rows) == (24, 8) {
+                    // The one row left draws who asks, and no mark fits beside those words, so
+                    // the frame says nothing of the command hidden below it.
+                    assert_eq!(chosen(&state), None, "{at}");
+                    assert!(!writes(&press(&mut state, Key::Enter)), "{at}");
+                    let shown = drawn(&state);
+                    assert!(shown.contains("Enlarge for Yes"), "{at}:\n{shown}");
+                    continue;
+                }
                 assert_eq!(chosen(&state), Some(Answer::Yes), "{at}");
                 let shown = drawn(&state);
                 assert!(shown.contains("mail send"), "{at}:\n{shown}");

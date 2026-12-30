@@ -1,7 +1,7 @@
 ---
 title: "Skilled Bots Install Guide"
 description: "Install the skilled bots backend, prove it with a first bot, then add the terminal screen, schedules and messaging clients, with a check after every step."
-version: 1.1.78.0
+version: 1.1.79.0
 ---
 
 # Skilled Bots Install Guide
@@ -86,7 +86,7 @@ Every step below ends with a check, so you know the step worked before you start
 
 ### 3.1 Run the guided setup
 
-One command takes a repository from nothing to a first bot. `bots setup` installs the runtime dependencies, creates the state root, writes `bots/config.json`, writes a first bot from a recipe, installs and enables the drain job, then offers the screen build, the Nerd Font install the screen draws its icons in and one offer per channel. Every host change waits for a typed yes.
+One command takes a repository from nothing to a first bot. `bots setup` installs the runtime dependencies, creates the state root, writes `bots/config.json`, writes a first bot from a recipe, installs and enables the drain job, then offers the screen build, the Nerd Font install and one offer per channel. The screen draws its marks as plain Unicode glyphs and needs no icon font. Every host change waits for a typed yes.
 
 Run it from the root of your checkout. The `bots` alias arrives in section 3.3, so this section spells the command out.
 

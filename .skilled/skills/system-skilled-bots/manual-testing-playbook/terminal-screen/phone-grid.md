@@ -1,10 +1,10 @@
 ---
-title: "BOT-076 -- At phone sizes the bots list opens over the page and a waiting question takes a number or a click"
-description: "This scenario proves that at every width the bots list opens over the page, that a waiting question of the shown bot opens by itself and takes a typed number or a click at 46x36, 92x12, 40x24 and 24x24, that nothing is sent before a second step, and that a chat read failure is said on the notice row directly above the input."
-version: 1.0.22.0
+title: "BOT-076 -- At phone sizes the bots list opens in the place of the input and a waiting question takes a number or a click"
+description: "This scenario proves that at every width the bots list opens in the place of the input with the page above it, that a waiting question of the shown bot opens by itself and takes a typed number or a click at 46x36, 92x12, 40x24 and 24x24, that nothing is sent before a second step, and that a chat read failure is said on the notice row directly above the input."
+version: 1.0.23.0
 ---
 
-# BOT-076 -- At phone sizes the bots list opens over the page and a waiting question takes a number or a click
+# BOT-076 -- At phone sizes the bots list opens in the place of the input and a waiting question takes a number or a click
 
 This document is the execution contract for `BOT-076`. It names the phone sizes, the list and the page, the question that opens by itself, the ruled input and the row that carries a failed read, and it gives one bash block an operator runs from a plain terminal.
 
@@ -14,25 +14,25 @@ This document is the execution contract for `BOT-076`. It names the phone sizes,
 
 The operator builds the release binary and makes a throwaway world with two bots: a chat bot and an asking bot whose prompt carries the decision marker and two options. The block parks one needs-you item with the asking bot and sends `hello` to the chat bot so the shipped stub executor answers `stub done`.
 
-The operator sizes the window to 46 columns by 36 rows, the portrait shape a phone over SSH gives, and opens the screen. It opens on the chat bot's page, the last send having gone to it, and `Tab` opens the bots list over the page. `Up` picks the asking bot and `Enter` shows its page, where its question opens by itself. The operator answers it up to the last step with a typed number and with a click, takes each back with `Esc`, then does the same at 92x12, at 40x24 and at 24x24. At 24x24 `Enter` sends the answer.
+The operator sizes the window to 46 columns by 36 rows, the portrait shape a phone over SSH gives, and opens the screen. It opens on the chat bot's page, the last send having gone to it, and `Tab` opens the bots list in the place of the input with the page above it. `Up` picks the asking bot and `Enter` shows its page, where its question opens by itself. The operator answers it up to the last step with a typed number and with a click, takes each back with `Esc`, then does the same at 92x12, at 40x24 and at 24x24. At 24x24 `Enter` sends the answer.
 
 The operator then returns to 92x12, shows the chat bot, reads the ruled input, drops the chat bot from a second shell and runs the menu's `refresh`: the transcript read fails, and the failure draws on the notice row directly above the input's top rule. The operator leaves with `Ctrl+D` twice, reads the constants and the JSON inbox.
 
 ### Why This Matters
 
-A phone over SSH shows about 46 columns by 36 rows in portrait and 92 by 12 in landscape. A list beside a page left neither enough columns, so the list now opens over the page and `Tab` opens and closes it. A question that waits has to be answerable there with what a phone has: a number key or a tap. It opens by itself, so no key is needed to reach it, and a number typed at it never goes to the bot as a chat message. No number key and no click on a reply sends an answer; a chosen reply goes out only on the second step, `Enter` or a click on the send line. On the short landscape body the input keeps its two rules and a failed read draws on the notice row directly above them.
+A phone over SSH shows about 46 columns by 36 rows in portrait and 92 by 12 in landscape. A list beside a page left neither enough columns, so the list now opens in the place of the input with the page above it and `Tab` opens and closes it. A question that waits has to be answerable there with what a phone has: a number key or a tap. It opens by itself, so no key is needed to reach it, and a number typed at it never goes to the bot as a chat message. No number key and no click on a reply sends an answer; a chosen reply goes out only on the second step, `Enter` or a click on the send line. On the short landscape body the input keeps its two rules and a failed read draws on the notice row directly above them.
 
 ---
 
 ## 2. SCENARIO CONTRACT
 
-- Objective: Prove that at 46x36, 92x12, 40x24 and 24x24 the waiting question of the shown bot opens by itself and takes a typed number or a click, that the bots list opens over the page, and that a short body keeps the ruled input and says a failed read on the notice row above it.
+- Objective: Prove that at 46x36, 92x12, 40x24 and 24x24 the waiting question of the shown bot opens by itself and takes a typed number or a click, that the bots list opens in the place of the input with the page above it, and that a short body keeps the ruled input and says a failed read on the notice row above it.
 - Real user request: `Show me my screen the way a phone sees it, and let me answer the waiting question there with a number or a tap.`
 - Prompt: `Show me my screen the way a phone sees it, and let me answer the waiting question there with a number or a tap.`
 - Expected execution process: build the release binary, park one needs-you item and send `hello` in the throwaway world, open the screen at 46x36, open the list with `Tab` and pick the asking bot, pick and take back with a number and a click, repeat at 92x12, 40x24 and 24x24, send at 24x24, read the ruled input and a failed read at 92x12, then leave with `Ctrl+D` twice and read the constants and the JSON inbox.
-- Expected signals: at 46x36 the launch frame is the chat bot's page, and `Tab` opens the bots list over the page. After `Enter` on `pb-ask` its question opens by itself as a screen in the place of the input, under one plain rule with no title word on it, with `1. ship now`, `2. wait for review` and `3. Something else`. A number or a click chooses a reply and the replies fold into one short send line that reads `Enter to send` with `Esc to change`, without sending. At 92x12 the question takes the whole window. At 40x24 and 24x24 the question opens by itself again each time the page comes back. `Enter` at 24x24 sends and leaves `✓ You answered` in the talk. At 92x12 a chat read failure reads `× pb-chat is not a bot in this repository.` on the notice row directly above the input's top rule. The JSON inbox reads the item `answered` with `wait for review`.
+- Expected signals: at 46x36 the launch frame is the chat bot's page, and `Tab` opens the bots list in the place of the input. After `Enter` on `pb-ask` its question opens by itself as a screen in the place of the input, between two rules with its head row reading `pb-ask asks` and the deadline at the right end, with `1. ship now`, `2. wait for review` and `3. Something else`. A number or a click chooses a reply and the replies close into one send line that reads `❯ 2. wait for review`, keeping its number, with `Enter to send` and `Esc to change` under it, without sending. At 92x12 the question takes the whole window. At 40x24 and 24x24 the question opens by itself again each time the page comes back. `Enter` at 24x24 sends and leaves `✓ You answered` in the talk. At 92x12 a chat read failure reads `× pb-chat is not a bot in this repository.` on the notice row directly above the input's top rule. The JSON inbox reads the item `answered` with `wait for review`.
 - Desired user-visible outcome: the operator answers a waiting question on a phone-sized screen with a number or a tap and never sends it by accident.
-- Pass/fail: PASS if every turn draws what it names and the one send happens on `Enter` at 24x24. FAIL if the list does not open over the page, the question does not open by itself, a number or a click does nothing, a key or click that only chooses sends, a number reaches the chat as a message, or the failed read leaves no line.
+- Pass/fail: PASS if every turn draws what it names and the one send happens on `Enter` at 24x24. FAIL if the list does not open in the place of the input, the question does not open by itself, a number or a click does nothing, a key or click that only chooses sends, a number reaches the chat as a message, or the failed read leaves no line.
 
 ---
 
@@ -99,45 +99,45 @@ rm -rf "$W" && unset -f penv pbots pui
 ### Turn 1 -- 46 columns by 36 rows open on the chat bot's page
 
 - Action: with the window at 46 columns by 36 rows, run the block and wait for the first reads to land. Press `Tab` to open the bots list and read it.
-- Expected: the screen opens on `pb-chat`'s page, because the last send went to it. The transcript holds `hello` and the reply `stub done`, the input stands between two rules reading `❯ Message pb-chat`, and two quiet footer lines stand under them. The first footer line names the shown bot at its left and carries the cue `? pb-ask needs you · /bots or Option+N` at its right edge, because the asking bot waits and is not the shown bot. No header line, no tab row and no bots panel draw. `Tab` opens the bots list over the page.
-- Expected: in the list the title row reads ` Bots · 2` with `? 1 needs you` at its right edge. `Needs you  1` stands over `pb-ask`, whose row carries the mark `?`, the name and the status word `Needs you`, with its question `Ship the release notes now or wait for review?` on the rows under it. `Done  1` stands over `pb-chat` with the pick mark `❯`, because the last send went to it. The keys line under them reads ` ↑↓ move · Enter open · Esc close`.
+- Expected: the screen opens on `pb-chat`'s page, because the last send went to it. The transcript holds `hello` and the reply `stub done`, the input stands between two rules reading a bare `❯`, and two quiet footer lines stand under them. The first footer line names the shown bot at its left and carries the cue `? pb-ask needs you · /bots or Option+N` at its right edge, Option on macOS and Alt elsewhere, because the asking bot waits and is not the shown bot. No header line, no tab row and no bots panel draw. `Tab` opens the bots list in the place of the input with the page above it.
+- Expected: in the list the title row reads `Bots (2)` with `? 1 needs you` at its right edge. The keys line under it reads `type to search · Enter open · Esc close` at 46 columns. Then a blank row, the search row `>` and another blank row, and under those the bot rows stand flat in attention order: `pb-ask` first on its needs-you mark `?` with the words `Needs you · Ship the release notes now or wait for review?` beside the name, cut with an ellipsis where the width runs out, and its age at the right end; `pb-chat` under it with the pick mark `›`, because the last send went to it. No group heading stands over either row.
 - Expected: no header line and no status bar draw while the list is open, and no question has opened, because the list holds the keys.
 
 ### Turn 2 -- the question opens by itself and takes a number or a click at 46x36
 
 - Action: press `Up` to pick `pb-ask`, then press `Enter`.
-- Expected: the page takes the whole body and the question opens with it, with no `Ctrl+N`, as a screen in the place of the input with the conversation's rows above it. One plain rule stands on top across the full width, with no title word on it and no box around the rows: `pb-ask asks` with the deadline at its right, the question wrapped, the words `pb-ask works in your checkout. Its changes are not measured.`, and the replies `1. ship now`, `2. wait for review` and `3. Something else`. No status bar draws on a conversation; the page's two quiet footer lines stand under the screen, and no `Enter` sends while nothing is chosen.
+- Expected: the page takes the whole body and the question opens with it, with no `Ctrl+N`, as a screen in the place of the input with the conversation's rows above it. The card stands between two rules across the full width, with no box around the rows: its head row reads `pb-ask asks` with the deadline at its right, the question wrapped, the words `pb-ask works in your checkout. Its changes are not measured.`, and the replies `1. ship now`, `2. wait for review` and `3. Something else`. No status bar draws on a conversation; the page's two quiet footer lines stand under the screen, and no `Enter` sends while nothing is chosen.
 - Action: type `2`.
-- Expected: the replies fold into one short send line that reads `❯ wait for review` with `Enter to send` and `Esc to change`, and nothing is sent.
+- Expected: the replies close into one send line that reads `❯ 2. wait for review`, keeping its number, with `Enter to send` and `Esc to change` under it, and nothing is sent.
 - Action: press `Esc`, then click the `ship now` row.
-- Expected: `Esc` lets go of the choice, so the numbered replies stand again. The click chooses `ship now` and the send line reads `Enter to send` with `Esc to change` again. Nothing is sent.
+- Expected: `Esc` lets go of the choice, so the numbered replies stand again. The click chooses `ship now` and the send line reads `❯ 1. ship now` with `Enter to send` and `Esc to change` again. Nothing is sent.
 - Action: press `Esc`.
 - Expected: the choice is let go, the numbered replies stand again with nothing chosen and the question stays open.
 
 ### Turn 3 -- 92 columns by 12 rows give the question the whole window
 
 - Action: resize the window to 92 columns by 12 rows.
-- Expected: 12 rows leave the screen too little room for what an answer needs, so the card takes the whole window under the header line. It draws its title rule `QUESTION`, `pb-ask asks` with its deadline, the question on one row, the block `Change` and the three replies. The blank rows and the line under the replies are gone, because they give way first.
+- Expected: 12 rows leave the screen too little room for the question to stand in the place of the input, so the card takes the whole window. Its head row reads `pb-ask asks` with the deadline at the right end, the question follows, then the replies `1. ship now`, `2. wait for review` and `3. Something else`, and the keys hint under them reads `Nothing is chosen yet · 1-3 or ↑/↓ to choose · Esc for later`. No status bar draws on a conversation and no `QUESTION` title rule stands over the card.
 - Action: type `1`.
-- Expected: `ship now` is chosen, the status bar reads `ANSWER    Enter Send 1    Esc Change    Tab Bots    Ctrl+] Fold` and nothing is sent.
+- Expected: `ship now` is chosen, the replies close into one send line that reads `❯ 1. ship now`, keeping its number, with `Enter to send` and `Esc to change` under it, and nothing is sent.
 - Action: press `Esc`, then click the `wait for review` row.
-- Expected: the click chooses `wait for review`, the status bar names `Enter Send 2` and nothing is sent.
+- Expected: the click chooses `wait for review`, the send line reads `❯ 2. wait for review` and nothing is sent.
 - Action: press `Esc`.
 - Expected: the pick is taken back and the question stays open.
 
 ### Turn 4 -- 40 columns by 24 rows open the question again with the page
 
 - Action: resize the window to 40 columns by 24 rows, press `Tab`, then press `Tab` again.
-- Expected: after the resize the question stands as a screen in the place of the input, because 24 rows leave it room for what an answer needs. The first `Tab` opens the bots list over the page. The second `Tab` closes the list and gives the page back, and the question opens by itself with nothing chosen: one plain rule on top, `pb-ask asks` with its deadline, the question, the replies `1. ship now`, `2. wait for review` and `3. Something else`, and the page's two quiet footer lines under the screen. No status bar draws on a conversation. A card that opened by itself takes no number in its first second, so wait that long before the next key.
+- Expected: after the resize the question stands as a screen in the place of the input, because 24 rows leave it room for what an answer needs. The first `Tab` opens the bots list in the place of the input. The second `Tab` closes the list and gives the page back, and the question opens by itself with nothing chosen: the card between two rules, its head row reading `pb-ask asks` with its deadline at the right end, the question, the replies `1. ship now`, `2. wait for review` and `3. Something else`, and the page's two quiet footer lines under the screen. No status bar draws on a conversation. A card that opened by itself takes no number in its first second, so wait that long before the next key.
 - Action: type `1`, press `Esc`, then click the `wait for review` row and press `Esc`.
-- Expected: the number chooses `ship now` and the click chooses `wait for review`, each folding the replies into one short send line that reads `Enter to send` with `Esc to change`; each `Esc` lets the choice go and nothing is sent.
+- Expected: the number chooses `ship now` and the click chooses `wait for review`, each closing the replies into one send line that keeps its number, with `Enter to send` and `Esc to change` under it; each `Esc` lets the choice go and nothing is sent.
 
 ### Turn 5 -- 24 columns by 24 rows, where Enter sends
 
 - Action: resize the window to 24 columns by 24 rows, press `Tab`, then press `Tab` again.
-- Expected: the first `Tab` opens the bots list over the page and the second closes it, and the question opens by itself as a screen in the place of the input, because 24 rows still leave it room for what an answer needs. No header line and no status bar draw on a conversation; the page's two quiet footer lines stand under the screen. Under 40 columns the deadline stands on its own row above `pb-ask asks`.
+- Expected: the first `Tab` opens the bots list in the place of the input and the second closes it, and the question opens by itself as a screen in the place of the input, because 24 rows still leave it room for what an answer needs. No header line and no status bar draw on a conversation; the page's two quiet footer lines stand under the screen. Under 40 columns the deadline stands on its own row above `pb-ask asks`.
 - Action: type `1`, press `Esc`, then click the `wait for review` row.
-- Expected: the number chooses `ship now` and the click chooses `wait for review`, each folding the replies into one short send line that reads `Enter to send` with `Esc to change`, and nothing is sent.
+- Expected: the number chooses `ship now` and the click chooses `wait for review`, each closing the replies into one send line that keeps its number, with `Enter to send` and `Esc to change` under it, and nothing is sent.
 - Action: click the words `Esc to change` on the send line.
 - Expected: the click lets go of the choice and sends nothing; the numbered replies stand again.
 - Action: click the `wait for review` row, then press `Enter`.
@@ -146,7 +146,7 @@ rm -rf "$W" && unset -f penv pbots pui
 ### Turn 6 -- the short body keeps the ruled input
 
 - Action: resize the window to 92 columns by 12 rows, then press `Tab`, press `Down` until `pb-chat` is the shown bot and press `Enter`. Press `Tab` again to open the bots list, read it, then press `Esc` to close it. For the rest of the ten seconds the answer can still be taken back with `Ctrl+X`, but no header line draws on the page to offer it.
-- Expected: the page shows `pb-chat` with `stub done` in view under a head row that stands empty, the reply opening on the round reply mark as ` ● stub done`. The input stands between two rules reading `❯ Message pb-chat`, with the two quiet footer lines under them, because on a conversation the input keeps its frame at every height. No bots panel stands beside the page. In the bots list `pb-ask` stands under `Scheduled  1` with the words `Answered. Runs next.`
+- Expected: the page shows `pb-chat` with `stub done` in view under a head row that stands empty, the reply opening on the round reply mark as ` ● stub done`. The input stands between two rules reading a bare `❯`, with the two quiet footer lines under them, because on a conversation the input keeps its frame at every height. No bots panel stands beside the page. In the bots list `pb-ask` stands flat among the rows with the words `Answered. Runs next.` beside its name.
 
 ### Turn 7 -- a chat read failure on the short body is said above the input
 
@@ -170,9 +170,9 @@ rm -rf "$W" && unset -f penv pbots pui
 
 ### Expected
 
-- At 46x36 the screen opens on `pb-chat`'s page, `Tab` opens the bots list over the page, and `Enter` on `pb-ask` shows its page with the question already open.
+- At 46x36 the screen opens on `pb-chat`'s page, `Tab` opens the bots list in the place of the input, and `Enter` on `pb-ask` shows its page with the question already open.
 - At 46x36, 92x12, 40x24 and 24x24 a typed number and a click each pick a reply, and neither sends it.
-- The list opens over the page, and the question opens again with its page.
+- The list opens in the place of the input, and the question opens again with its page.
 - `Enter` at 24x24 sends `wait for review` once.
 - At 92x12 the input keeps its two rules, and the failed read draws `× pb-chat is not a bot in this repository.` on the notice row above the input's top rule.
 - The constants print with the values above and the JSON inbox reads the item `answered`.
@@ -184,7 +184,7 @@ Copy the launch page and the list at 46x36, the open question at 46x36 before an
 ### Pass / Fail
 
 - **Pass**: every turn draws what it names, the question opens by itself at each size and the one send happens on `Enter` at 24x24.
-- **Fail**: the list does not open over the page, the question stays closed where a turn says it opens, a number or a click picks nothing, a key or click that only chooses sends, a number lands in the chat, the failed read leaves no line or the constants disagree.
+- **Fail**: the list does not open in the place of the input, the question stays closed where a turn says it opens, a number or a click picks nothing, a key or click that only chooses sends, a number lands in the chat, the failed read leaves no line or the constants disagree.
 - **Skip**: only when there is no interactive terminal, when `cargo` is missing or when the release binary fails to build, naming the missing piece as the blocker and the environment as the cause.
 
 ### Failure Triage
@@ -216,14 +216,14 @@ Copy the launch page and the list at 46x36, the open question at 46x36 before an
 | File | Role |
 |---|---|
 | `.skilled/skills/system-skilled-bots/app/src/style/metrics.rs` | `NARROW_BELOW`, `QUESTION_PAGE_BELOW` and `COMPOSER_FRAMED_ROWS` |
-| `.skilled/skills/system-skilled-bots/app/src/state/mod.rs` | `list_shown`, which says the bots list is open as a layer over the page |
+| `.skilled/skills/system-skilled-bots/app/src/state/mod.rs` | `list_shown`, which says the bots list is open |
 | `.skilled/skills/system-skilled-bots/app/src/update/chat.rs` | `chat_first_choice`, which chooses a bot at start-up at every width and starts with the list closed |
 | `.skilled/skills/system-skilled-bots/app/src/update/lists.rs` | `open_shown_question`, which opens the shown bot's waiting question by itself |
 | `.skilled/skills/system-skilled-bots/app/src/update/overlay.rs` | `click_answer`, which chooses on a click and never sends |
 | `.skilled/skills/system-skilled-bots/app/src/layout/chat.rs` | `question_screen_open` and `question_page`, which say when the question stands as a screen in the place of the input and when the card takes the whole window, and `chat_notice`, the failure row above the input's top rule |
 | `.skilled/skills/system-skilled-bots/app/src/screens/bot_page.rs` | `transcript_lines` and `card_reply_at` |
 | `.skilled/skills/system-skilled-bots/app/tests/card_opens.rs` | `a_guest_card_takes_a_number_and_then_enter` and `a_number_in_the_first_second_is_text` |
-| `.skilled/skills/system-skilled-bots/app/tests/panes/panel.rs` | `below_sixty_columns_one_view_fills_the_body`, which now proves every width starts on the page with the list a layer over it, and `a_resize_across_sixty_keeps_the_view` |
+| `.skilled/skills/system-skilled-bots/app/tests/panes/panel.rs` | `below_sixty_columns_one_view_fills_the_body`, which proves every width starts on the page with the list closed and `Tab` opens the list in the place of the input, and `a_resize_across_sixty_keeps_the_view` |
 
 ---
 

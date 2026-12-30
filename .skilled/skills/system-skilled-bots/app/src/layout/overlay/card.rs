@@ -16,6 +16,7 @@
 use std::borrow::{Borrow, Cow};
 use std::cell::RefCell;
 use std::collections::BTreeSet;
+use std::ops::Range;
 use std::rc::Rc;
 
 use serde_json::Value;
@@ -104,6 +105,12 @@ pub enum Tone {
     Fold,
     /// The rows of a command a permission would delete with, in the error ink and bold.
     Danger,
+    /// The answer that is chosen, in the accent ink and bold.
+    Picked,
+    /// The tab that is shown, picked out as a picked row is.
+    TabShown,
+    /// The tab of a question that holds an answer.
+    TabDone,
 }
 
 /// Some characters in one ink.
@@ -120,6 +127,8 @@ pub struct Run {
 pub struct Line {
     /// The runs in draw order.
     pub runs: Vec<Run>,
+    /// Whether the whole row stands on the selection's band.
+    pub band: bool,
 }
 
 /// What a press can hit in the drawn rows: the answers, whether they all fit, the other buttons
@@ -172,7 +181,10 @@ impl Line {
             return self.and(" ".repeat(width - have), Tone::Text);
         }
         let mut left = width.saturating_sub(1);
-        let mut cut = Self::default();
+        let mut cut = Self {
+            band: self.band,
+            ..Self::default()
+        };
         'runs: for run in self.runs {
             let mut kept = String::new();
             for c in run.text.chars() {
@@ -335,8 +347,8 @@ pub struct CardView {
     pub buttons: Vec<CardButton>,
     /// What scrolls.
     pub scroll: Scroll,
-    /// The row of the text that brings the command back, while no row of the command is on the
-    /// screen.
+    /// The row of the text that brings the command back, while this frame does not show of it what
+    /// a yes needs.
     pub command_at: Option<usize>,
     /// The row of the first file name, where the names stand under the command in one text.
     pub names_at: Option<usize>,
@@ -346,6 +358,10 @@ pub struct CardView {
     pub frame: Frame,
     /// Whether the answer with a permission has room. It goes to `Card::set_standing_fits`.
     pub standing_fits: bool,
+    /// Whether what a yes rests on can be seen. It goes to `Card::set_yes_fits`.
+    pub yes_fits: bool,
+    /// Whether the yes chosen before this frame cannot be shown, so `Card::let_go_yes` takes it.
+    pub lets_go: bool,
 }
 
 /// One row of the evidence with the piece of text it belongs to, so what is out of sight is
@@ -1266,7 +1282,7 @@ fn place_rows(card: &Card, content: &Content, width: usize, screen: bool) -> Vec
     // column, so a place that is one row alone takes one blank.
     let alone = screen && where_rows.len() == 1 && wrap_words(&where_rows[0], wrap_at).len() == 1;
     for (at, words) in where_rows.iter().enumerate() {
-        for (row, words) in wrap_words(words, wrap_at).into_iter().enumerate() {
+        for (row, words) in wrap_place(words, wrap_at).into_iter().enumerate() {
             let lead = match (at + row == 0, alone) {
                 (true, true) => "in ",
                 (true, false) => "in  ",
@@ -1284,6 +1300,27 @@ fn place_rows(card: &Card, content: &Content, width: usize, screen: bool) -> Vec
         );
         for row in path_rows(&plain(path, Role::Prose), width.saturating_sub(2).max(1)) {
             rows.push(Line::one(format!("  {row}"), Tone::Text));
+        }
+    }
+    rows
+}
+
+/// The words of a place, a long path broken after a `/` so that each folder name stays whole.
+fn wrap_place(words: &str, width: usize) -> Vec<String> {
+    let mut rows: Vec<String> = Vec::new();
+    for word in words.split_whitespace() {
+        let pieces = match word.width() > width {
+            true => path_rows(word, width),
+            false => vec![word.to_string()],
+        };
+        for (at, piece) in pieces.into_iter().enumerate() {
+            match rows.last_mut() {
+                Some(row) if at == 0 && row.width() + 1 + piece.width() <= width => {
+                    row.push(' ');
+                    row.push_str(&piece);
+                }
+                _ => rows.push(piece),
+            }
         }
     }
     rows
@@ -1322,83 +1359,80 @@ fn dashed(label: &[String], width: usize) -> Line {
     line.and("╌".repeat(fill), Tone::Dash).fit(width)
 }
 
-/// The tab row of a batch card: one short name per question and Submit last, the shown tab
-/// strong and the others quiet. A row wider than the window scrolls so the shown tab stays
-/// visible, with a mark at each cut end where more tabs stand. The spans it returns name the
-/// cells of each drawn tab, index first, so a click on a tab opens it.
+/// The tab row of a batch card: an arrow, one tab per question with the mark that says whether it
+/// holds an answer, the Send tab and an arrow. A row wider than the window shows the tabs around
+/// the shown one. The spans it returns name the cells of each drawn tab, index first, so a click
+/// on a tab opens it.
 pub(super) fn tab_line(card: &Card, width: usize) -> (Line, Vec<(usize, usize, usize)>) {
     let stops = card.tabs();
-    // A label stands as drawn, cleaned like the other shown text, and its cleaned width is
-    // the width the row is laid out and scrolled by.
-    let labels: Vec<String> = stops
+    // A tab as its mark and its words, each tab with a blank at both sides.
+    let tabs: Vec<(Option<&str>, String)> = stops
         .iter()
-        .map(|stop| plain(&stop.label, Role::Prose))
+        .map(|stop| {
+            let mark = match (stop.review, stop.current, stop.answered) {
+                (true, true, _) => Some("✓"),
+                (true, false, _) => None,
+                (false, _, true) => Some("■"),
+                (false, _, false) => Some("□"),
+            };
+            (mark, plain(&stop.label, Role::Prose))
+        })
         .collect();
-    let cell = |at: usize| labels[at].width() + 2;
-    let total: usize = (0..stops.len()).map(cell).sum();
+    let cell = |at: usize| tabs[at].1.width() + if tabs[at].0.is_some() { 4 } else { 2 };
+    // The arrows and the blanks beside them, then each tab with the blank before the next.
+    let room = width.saturating_sub("←  ".width() + " →".width());
     let current = stops
         .iter()
         .position(|stop| stop.current)
         .unwrap_or(0)
         .min(stops.len().saturating_sub(1));
-    let (mut lo, mut hi) = if total <= width {
-        (0, stops.len())
-    } else {
-        // Grow a window around the shown tab until the row with its cut marks is full.
-        let room = width.saturating_sub(2).max(cell(current));
-        let (mut lo, mut hi) = (current, current + 1);
-        let mut used = cell(current);
-        loop {
-            let grow_left = lo > 0 && used + cell(lo - 1) <= room;
-            let grow_right = hi < stops.len() && used + cell(hi) <= room;
-            match (grow_left, grow_right) {
-                (true, true) => {
-                    if cell(lo - 1) <= cell(hi) {
-                        lo -= 1;
-                        used += cell(lo);
-                    } else {
-                        used += cell(hi);
-                        hi += 1;
-                    }
-                }
-                (true, false) => {
-                    lo -= 1;
-                    used += cell(lo);
-                }
-                (false, true) => {
-                    used += cell(hi);
-                    hi += 1;
-                }
-                (false, false) => break,
+    let (mut lo, mut hi) = (current, (current + 1).min(stops.len()));
+    let mut used = if stops.is_empty() { 0 } else { cell(current) };
+    loop {
+        let left = (lo > 0).then(|| cell(lo - 1) + 1);
+        let right = (hi < stops.len()).then(|| cell(hi) + 1);
+        let fits = |cells: Option<usize>| cells.filter(|cells| used + cells <= room);
+        match (fits(left), fits(right)) {
+            (Some(left), Some(right)) if left <= right => {
+                lo -= 1;
+                used += left;
             }
+            (_, Some(right)) => {
+                hi += 1;
+                used += right;
+            }
+            (Some(left), None) => {
+                lo -= 1;
+                used += left;
+            }
+            (None, None) => break,
         }
-        (lo, hi)
-    };
-    if stops.is_empty() {
-        lo = 0;
-        hi = 0;
     }
-    let mut line = Line::default();
+    let mut line = Line::one("←", Tone::Quiet).and("  ", Tone::Quiet);
     let mut spans = Vec::new();
-    if lo > 0 {
-        line.push("…", Tone::Quiet);
-    }
     for at in lo..hi {
         let stop = &stops[at];
-        let from = line.width();
         let tone = if stop.current {
-            Tone::Strong
-        } else if stop.answered {
-            Tone::Text
+            Tone::TabShown
+        } else if stop.answered && !stop.review {
+            Tone::TabDone
         } else {
             Tone::Quiet
         };
-        line.push(format!(" {} ", labels[at]), tone);
+        if at > lo {
+            line.push(" ", Tone::Quiet);
+        }
+        let from = line.width();
+        line.push(" ", tone);
+        if let Some(mark) = tabs[at].0 {
+            line.push(mark, tone);
+            line.push(" ", tone);
+        }
+        line.push(format!("{} ", tabs[at].1), tone);
         spans.push((at, from, line.width()));
     }
-    if hi < stops.len() {
-        line.push("…", Tone::Quiet);
-    }
+    line.push(" ", Tone::Quiet);
+    line.push("→", Tone::Quiet);
     (line, spans)
 }
 
@@ -1411,20 +1445,36 @@ pub(super) struct Window {
     pub(super) lines: Vec<Line>,
     pub(super) view: View,
     pub(super) scroll: Scroll,
+    /// The room the guard is told: the rows drawn in, plus one where the mark that more follows
+    /// stands at the right end of a drawn row, since it does a mark row's work without taking one.
+    pub(super) room: usize,
 }
 
 /// Where all parts share one `area`, every row counts, since it holds the question and the command
-/// alike.
-pub(super) fn window<R: Borrow<Row>>(rows: &[R], room: usize, top: usize, area: bool) -> Window {
-    let view = view(rows.len(), room, top, !area);
-    let hidden = |rows: &[R]| {
+/// alike. `area` then names the row the command starts on, and a command cut at the top has a row
+/// that says so.
+pub(super) fn window<R: Borrow<Row>>(
+    rows: &[R],
+    room: usize,
+    top: usize,
+    area: Option<usize>,
+    width: usize,
+) -> Window {
+    let mut view = view(rows.len(), room, top, area.is_none());
+    if area.is_some_and(|command| view.start > command) {
+        view = crate::state::card::view(rows.len(), room, top, true);
+    }
+    let area = area.is_some();
+    let count_of = |rows: &[R]| -> (usize, bool) {
         if area {
-            let count = rows.len().max(1);
-            return format!("{} more line{}", grouped(count as u64), plural(count));
+            return (rows.len().max(1), false);
         }
         let units: BTreeSet<Unit> = rows.iter().filter_map(|row| row.borrow().unit).collect();
         let files = !units.is_empty() && units.iter().all(|unit| matches!(unit, Unit::Name(_)));
-        let count = units.len().max(1);
+        (units.len().max(1), files)
+    };
+    let hidden = |rows: &[R]| {
+        let (count, files) = count_of(rows);
         match files {
             true => format!("{} more file{}", grouped(count as u64), plural(count)),
             false => format!("{} more line{}", grouped(count as u64), plural(count)),
@@ -1444,6 +1494,29 @@ pub(super) fn window<R: Borrow<Row>>(rows: &[R], room: usize, top: usize, area: 
         let words = format!("↓ {}", hidden(&rows[view.end..]));
         lines.push(Line::one(words, Tone::Quiet));
     }
+    // One row left has no row to spare for a mark, so the mark that more of the action follows
+    // stands at the right end of the row drawn, in the short form that fits beside the whole row.
+    // A row that leaves no room for even the shortest mark draws none, and the guard refuses.
+    let mut told = room;
+    let below = &rows[view.end..];
+    let action_below = below
+        .iter()
+        .any(|row| matches!(row.borrow().unit, Some(Unit::Action(_))));
+    if room < 2 && !below.is_empty() && action_below && !lines.is_empty() {
+        let (count, _) = count_of(below);
+        let count = grouped(count as u64);
+        for words in [format!("↓ {count} more"), format!("↓ {count}")] {
+            let last = lines.last_mut().expect("a row was drawn");
+            if last.width() + 1 + words.width() <= width {
+                let pad = width - last.width() - words.width();
+                last.push(" ".repeat(pad), Tone::Text);
+                last.push(words, Tone::Quiet);
+                view.below = true;
+                told += 1;
+                break;
+            }
+        }
+    }
     // A name that goes on below opens the next page, since it only counts once it was seen whole.
     let split = rows.get(view.end).and_then(|row| row.borrow().name);
     let next = match split {
@@ -1457,6 +1530,7 @@ pub(super) fn window<R: Borrow<Row>>(rows: &[R], room: usize, top: usize, area: 
     Window {
         lines,
         view,
+        room: told,
         scroll: Scroll {
             view,
             next,
@@ -1604,16 +1678,107 @@ pub fn first_row(state: &State) -> usize {
 
 /// Draws a card into the room it may take. `top` is the first row of the text that scrolls.
 pub fn draw_card(card: &Card, content: &Content, room: Room, top: usize, clock: Clock) -> CardView {
-    let first = one_frame(card, content, room, top, clock);
-    // The last line speaks of what was read, and this very frame reads. So the frame is drawn as
-    // the card stands once it was seen.
+    settled(card, top, clock, |card, top| {
+        one_frame(card, content, room, top, clock)
+    })
+}
+
+/// Draws a card with `paint` as it stands once this frame was seen: with what the frame reads and
+/// with each yes judged for this window.
+pub(super) fn settled(
+    card: &Card,
+    top: usize,
+    clock: Clock,
+    paint: impl Fn(&Card, usize) -> CardView,
+) -> CardView {
+    let first = paint(card, top);
+    // The last line speaks of what was read, and this very frame reads.
     let mut seen = card.clone();
     seen.drawn(&first.frame);
-    seen.set_standing_fits(first.standing_fits);
     seen.hold_shape(first.boxed);
-    let mut view = one_frame(&seen, content, room, top, clock);
+    let fits = judge(&seen, &first, clock, &paint);
+    seen.set_standing_fits(fits.standing);
+    seen.set_yes_fits(fits.yes);
+    if fits.lets_go {
+        seen.let_go_yes();
+    }
+    let mut view = paint(&seen, top);
     view.frame.turn = card.turn();
+    // What was refused is told to the card itself, so it then stands as this frame shows it.
+    view.standing_fits = fits.standing;
+    view.yes_fits = fits.yes;
+    view.lets_go = fits.lets_go;
     view
+}
+
+/// What a window can show of each yes.
+struct Fits {
+    yes: bool,
+    standing: bool,
+    /// The yes chosen now cannot be shown as chosen.
+    lets_go: bool,
+}
+
+/// Judges each yes by the frame that would show it chosen, never by the frame that stands now. So a
+/// yes is offered only where choosing it can be drawn, and the verdict of a window does not change
+/// from one frame to the next.
+fn judge(
+    card: &Card,
+    first: &CardView,
+    clock: Clock,
+    paint: &impl Fn(&Card, usize) -> CardView,
+) -> Fits {
+    let kept = |(yes, standing)| Fits {
+        yes,
+        standing,
+        lets_go: false,
+    };
+    // The Send screen says itself whether it lists every answer.
+    if card.on_review() {
+        return kept((first.yes_fits, first.standing_fits));
+    }
+    // An answer on its way and a card that takes none keep what they were told.
+    if !card.offers_yes() {
+        return kept(card.fits());
+    }
+    let offered = card.as_offered();
+    let open = paint(&offered, 0);
+    if card.never_yes() {
+        return kept((open.yes_fits, open.standing_fits));
+    }
+    // Choosing a yes brings a hidden command back, so the frame from there counts too.
+    let shows = |card: &Card| {
+        let good = |view: &CardView| view.yes_fits && view.frame.choice == Some(card.choice());
+        let view = paint(card, 0);
+        good(&view) || view.command_at.is_some_and(|at| good(&paint(card, at)))
+    };
+    let standing = open.standing_fits
+        && offered
+            .clone()
+            .with_widest_end(clock)
+            .with_chosen(Answer::Standing)
+            .is_some_and(|card| shows(&card));
+    let mut plain = offered;
+    plain.set_standing_fits(standing);
+    let yes = open.yes_fits
+        && plain
+            .with_chosen(Answer::Yes)
+            .is_none_or(|card| shows(&card));
+    let lets_go = match card.chosen() {
+        Some(answer @ (Answer::Yes | Answer::Standing)) => {
+            // A part is unread under a chosen yes only where the window changed while the answer
+            // was out. The yes could not go, so it is let go and the card reads on.
+            !yes || answer == Answer::Standing && !standing
+                || card.unread().is_some()
+                || !shows(card)
+        }
+        _ => false,
+    };
+    Fits {
+        yes,
+        standing,
+        lets_go,
+    }
 }
 
 /// Tells the card what it showed once `drawn` stands on the screen.
@@ -1625,6 +1790,10 @@ pub fn saw(card: &mut Card, mut drawn: CardView) {
         return;
     }
     card.set_standing_fits(drawn.standing_fits);
+    card.set_yes_fits(drawn.yes_fits);
+    if drawn.lets_go {
+        card.let_go_yes();
+    }
     drawn.frame.turn = card.turn();
     card.drawn(&drawn.frame);
     card.hold_shape(drawn.boxed);
@@ -1682,7 +1851,14 @@ fn one_frame(card: &Card, content: &Content, room: Room, top: usize, clock: Cloc
         flow = parts.flow(false, width);
         plan = card.plan(parts.body(mode, flow.len(), until, width), &shape, clock);
     }
-    Painter {
+    // The Send screen draws every answer whole under who asks, so it takes no rows from a plan
+    // that was made for one question.
+    if card.on_review() {
+        plan.area = None;
+        plan.words = 0;
+        plan.gap = 0;
+    }
+    let mut painter = Painter {
         card,
         replies: &content.replies,
         parts: &parts,
@@ -1695,8 +1871,56 @@ fn one_frame(card: &Card, content: &Content, room: Room, top: usize, clock: Cloc
         boxed: shape.boxed,
         rows: shape.rows,
         buttons: room.buttons,
+        cut: false,
+        deadline_in_title: plan.deadline_in_title,
+    };
+    if let (Some(area), Some(until), false) = (plan.area, until, plan.deadline_in_title) {
+        // Among the rows of one area the expiry scrolls away with the head.
+        let label = usize::from(parts.action_label.is_some() || parts.change_label.is_some());
+        let rows = painter.parts.who.len()
+            + parts.question.len()
+            + usize::from(parts.tab_row)
+            + label
+            + flow.len()
+            + parts.notes.len()
+            + parts.place.len();
+        painter.deadline_in_title = rows > area || !parts.beside(until, width);
     }
-    .paint()
+    let view = painter.paint();
+    if !card.on_review() || view.frame.choice.is_some() {
+        return view;
+    }
+    // Some answer was cut off, so nothing sends and the card says why above the answers.
+    painter.cut = true;
+    painter.paint()
+}
+
+/// What the text that scrolls shows of the action a yes is for: the command and the fields beside
+/// it.
+#[derive(Default)]
+pub(super) struct Sight {
+    /// The window can neither hold the whole action nor say in a row that there is more of it.
+    pub(super) no_yes: bool,
+    /// This frame shows no row of the command, or hides rows of the action on a side that no mark
+    /// names, so a chosen yes waits.
+    pub(super) unseen: bool,
+}
+
+impl Sight {
+    /// Takes the rows `view` draws in its room, where the action stands in the rows `action` and
+    /// opens with `command` rows of the command.
+    pub(super) fn look(&mut self, view: &View, room: usize, action: Range<usize>, command: usize) {
+        if action.is_empty() {
+            return;
+        }
+        let command = action.start..action.start + command.min(action.len());
+        let shown = command.is_empty() || view.start < command.end && command.start < view.end;
+        let marked =
+            (view.start <= action.start || view.above) && (view.end >= action.end || view.below);
+        self.unseen |= !(shown && marked);
+        // A window of one row draws no mark, so only the whole action will do.
+        self.no_yes |= room < 2 && action.len() > room;
+    }
 }
 
 /// The first `room` rows of a text. The last of them ends in an ellipsis when the text goes on.
@@ -1729,6 +1953,10 @@ struct Painter<'a> {
     boxed: bool,
     rows: usize,
     buttons: bool,
+    /// The Send screen lost rows to the window, so it cannot send.
+    cut: bool,
+    /// The expiry stands in the title and not among the rows.
+    deadline_in_title: bool,
 }
 
 impl Painter<'_> {
@@ -1738,10 +1966,11 @@ impl Painter<'_> {
         let mut drawn: Vec<Drawn> = Vec::new();
         let mut scroll = Scroll::default();
         let mut command_at = None;
+        let mut sight = Sight::default();
         // A command and a change in one text.
         let both = parts.action_label.is_some() && parts.change_label.is_some();
         let deadline = card.deadline(self.clock.now);
-        let deadline = deadline.as_ref().filter(|_| !plan.deadline_in_title);
+        let deadline = deadline.as_ref().filter(|_| !self.deadline_in_title);
         let ink = |last_hour| if last_hour { Tone::Stale } else { Tone::Faint };
 
         let mut head = parts.who.clone();
@@ -1754,7 +1983,10 @@ impl Painter<'_> {
                 head.insert(0, Line::one(deadline.text.clone(), ink(deadline.last_hour)));
             }
         }
-        head.extend(parts.question.iter().cloned());
+        // The Send screen reads each answer back, so no question stands over them.
+        if !card.on_review() {
+            head.extend(parts.question.iter().cloned());
+        }
         // The tab row stands first on a batch card, over who asks.
         let mut tab_buttons: Vec<CardButton> = Vec::new();
         if parts.tab_row {
@@ -1775,7 +2007,9 @@ impl Painter<'_> {
             head.insert(0, tabline);
         }
 
-        if let Some(room) = plan.area {
+        if card.on_review() {
+            lines.extend(head);
+        } else if let Some(room) = plan.area {
             let heading = |line: Line| {
                 Cow::Owned(Row {
                     line,
@@ -1787,10 +2021,24 @@ impl Painter<'_> {
             let label = parts.action_label.as_ref().or(parts.change_label.as_ref());
             rows.extend(label.map(|label| heading(dashed(label, width))));
             rows.extend(self.flow.iter().map(|row| Cow::Borrowed(row.as_ref())));
-            rows.extend(parts.notes.iter().chain(&parts.place).cloned().map(heading));
+            rows.extend(parts.notes.iter().cloned().map(heading));
+            // Once everything was read the place stands under the text and no longer scrolls with
+            // it, so no yes stands over a frame without it. An area that cannot hold the place and
+            // the command or a way to it takes no yes.
+            let spare = room.saturating_sub(parts.place.len());
+            sight.no_yes = spare == 0 || spare < 2 && parts.command > spare;
+            let pinned = spare > 0 && card.unread().is_none();
+            if !pinned {
+                rows.extend(parts.place.iter().cloned().map(heading));
+            }
+            let room = if pinned { spare } else { room };
             // In one row the label would hide the command it names.
             let command = label_at + usize::from(room < 3);
-            let window = window(&rows, room, self.top, true);
+            let window = window(&rows, room, self.top, Some(label_at + 1), width);
+            if pinned {
+                let action = label_at + 1..label_at + 1 + parts.action.len();
+                sight.look(&window.view, window.room, action, parts.command);
+            }
             // The tab row stands first among these rows, so it is drawn only while the window
             // starts at it. Scrolled past, no tab button may stay live over another row.
             match (window.view.start == 0).then_some(usize::from(window.view.above)) {
@@ -1801,16 +2049,24 @@ impl Painter<'_> {
                 }
                 None => tab_buttons.clear(),
             }
-            let action = label_at + 1..label_at + 1 + parts.command;
-            let hidden = window.view.end <= action.start || window.view.start >= action.end;
-            command_at = (parts.action_label.is_some() && hidden).then_some(command);
+            let end = label_at + 1 + parts.command;
+            let hidden = window.view.end <= label_at + 1 || window.view.start >= end;
+            command_at =
+                (parts.action_label.is_some() && (hidden || sight.unseen)).then_some(command);
             lines.extend(window.lines);
+            if pinned {
+                lines.extend(parts.place.iter().cloned());
+            }
+            // A pinned place stays counted as the end of the text, so what was read of it does
+            // not depend on where its rows stand.
+            let under = if pinned { parts.place.len() } else { 0 };
+            let at_end = window.view.end == rows.len();
             drawn.push(Drawn {
                 part: Part::All,
                 width,
-                of: rows.len(),
+                of: rows.len() + under,
                 start: window.view.start,
-                end: window.view.end,
+                end: window.view.end + if at_end { under } else { 0 },
             });
             scroll = window.scroll;
         } else {
@@ -1822,10 +2078,12 @@ impl Painter<'_> {
                 end: head.len(),
             });
             lines.extend(head);
-            scroll = self.evidence(&mut lines, &mut drawn).unwrap_or(scroll);
+            scroll = self
+                .evidence(&mut lines, &mut drawn, &mut sight)
+                .unwrap_or(scroll);
             // Beside the names the command has rows of its own, which never scroll.
             let scrolls = parts.action_label.is_some() && self.mode != Mode::Split;
-            if scrolls && scroll.view.start >= parts.command {
+            if scrolls && (scroll.view.start >= parts.command || sight.unseen) {
                 command_at = Some(0);
             }
             // The file names behind the folded row are the next text once the action was read.
@@ -1859,6 +2117,11 @@ impl Painter<'_> {
             drawn,
             scroll,
         );
+        view.yes_fits &= !sight.no_yes;
+        let approves = matches!(card.chosen(), Some(Answer::Yes | Answer::Standing));
+        if approves && (sight.unseen || !view.yes_fits) {
+            view.frame.choice = None;
+        }
         view.command_at = command_at;
         // One past the rule that labels the change, which then stands over the names itself.
         view.names_at = (both && self.mode == Mode::Flow && plan.area.is_none())
@@ -1867,7 +2130,12 @@ impl Painter<'_> {
     }
 
     /// The rows between the dashed rules, their labels among them.
-    fn evidence(&self, lines: &mut Vec<Line>, drawn: &mut Vec<Drawn>) -> Option<Scroll> {
+    fn evidence(
+        &self,
+        lines: &mut Vec<Line>,
+        drawn: &mut Vec<Drawn>,
+        sight: &mut Sight,
+    ) -> Option<Scroll> {
         let (parts, width, room) = (self.parts, self.width, self.plan.evidence);
         let action_drawn = |view: &View| Drawn {
             part: Part::Action,
@@ -1894,7 +2162,13 @@ impl Painter<'_> {
             let both = parts.action_label.is_some() && parts.change_label.is_some();
             let rule = parts.action.len();
             let top = self.top + usize::from(both && self.top == rule);
-            let mut window = window(self.flow, room, top, false);
+            let mut window = window(self.flow, room, top, None, width);
+            sight.look(
+                &window.view,
+                window.room,
+                0..parts.action.len(),
+                parts.command,
+            );
             // A text that ends here starts no lower, and the row of the rule stays free.
             if both && window.view.start == rule {
                 window.lines.remove(usize::from(window.view.above));
@@ -1927,7 +2201,13 @@ impl Painter<'_> {
             };
             left -= room;
             let top = if split { 0 } else { self.top };
-            let window = window(&parts.action, room, top, false);
+            let window = window(&parts.action, room, top, None, width);
+            sight.look(
+                &window.view,
+                window.room,
+                0..parts.action.len(),
+                parts.command,
+            );
             drawn.push(action_drawn(&window.view));
             lines.extend(window.lines);
             scroll = Some(window.scroll).filter(|_| !split);
@@ -1949,7 +2229,7 @@ impl Painter<'_> {
             }
             return scroll;
         }
-        let window = window(&parts.change.names, left, self.top, false);
+        let window = window(&parts.change.names, left, self.top, None, width);
         drawn.extend(names_drawn(&parts.change.names, &window.view).map(names));
         let spare = left.saturating_sub(window.lines.len());
         lines.extend(window.lines);
@@ -2048,23 +2328,47 @@ impl Painter<'_> {
         (places, whole, Vec::new())
     }
 
-    /// The review rows of a batch drawn in place of the answers: one truncated row per
-    /// question, then the submit line. A review row click opens its question again.
+    /// The review rows of a batch drawn in place of the answers: every answer whole, then the
+    /// submit line. A click on the rows of an answer opens its question again.
     fn review_answers(
         &self,
         lines: &mut Vec<Line>,
     ) -> (Vec<(usize, usize, usize)>, bool, Vec<CardButton>) {
         let mut extras = Vec::new();
         // An ended card takes no answers, so its submit never looks live.
-        let complete = self.card.batch_complete() && self.card.takes_answers();
-        for (at, (row_text, answered)) in self.card.review_rows(self.width).iter().enumerate() {
+        let complete = self.card.batch_complete() && self.card.takes_answers() && !self.cut;
+        if self.cut {
+            let words = "Make the window larger to read every answer and send.";
+            lines.extend(
+                wrap_words(words, self.width.max(1))
+                    .into_iter()
+                    .map(|row| Line::one(row, Tone::Stale)),
+            );
+        }
+        for (at, row) in self.card.review_rows().iter().enumerate() {
             let start = lines.len();
-            let tone = if *answered { Tone::Text } else { Tone::Stale };
-            lines.push(Line::one("  ", tone).and(row_text.clone(), tone));
+            let tone = if row.answered {
+                Tone::Text
+            } else {
+                Tone::Stale
+            };
+            let mut words = format!("Question {}: ", at + 1);
+            if let Some(number) = row.number {
+                words.push_str(&format!("{number}. "));
+            }
+            words.push_str(&plain(&row.label, Role::Prose));
+            if let Some(note) = &row.note {
+                words.push_str(&format!(" (note: “{}”)", plain(note, Role::Prose)));
+            }
+            let wrapped = wrap_words(&words, self.width.saturating_sub(4).max(1));
+            for (n, words) in wrapped.into_iter().enumerate() {
+                let lead = if n == 0 { "  " } else { "    " };
+                lines.push(Line::one(lead, tone).and(words, tone));
+            }
             if self.buttons {
                 extras.push(CardButton {
                     act: CardAct::Tab(at),
-                    rows: (start, start + 1),
+                    rows: (start, lines.len()),
                     cells: (self.edge() + 1, self.edge() + self.width + 1),
                     live: true,
                     chosen: false,
@@ -2074,18 +2378,15 @@ impl Painter<'_> {
             }
         }
         let start = lines.len();
-        let label = if self.card.submit_chosen() {
-            "❯ Submit answers"
-        } else {
-            "  Submit answers"
-        };
+        let label = "Send answers";
         let tone = if complete { Tone::Strong } else { Tone::Faint };
-        lines.push(Line::one(label, tone));
+        lines.push(Line::one("  ", tone).and(label, tone));
         if self.buttons {
+            // Only the words that name sending send.
             extras.push(CardButton {
                 act: CardAct::Send,
                 rows: (start, start + 1),
-                cells: (self.edge() + 1, self.edge() + self.width + 1),
+                cells: (self.edge() + 2, self.edge() + 2 + label.width()),
                 live: complete,
                 chosen: false,
                 over: false,
@@ -2223,6 +2524,17 @@ impl Painter<'_> {
         };
         let fits = rows.len() <= most;
         rows.truncate(most);
+        // A yes rests on rows that stand in the window. What scrolls among them is judged where
+        // it is drawn.
+        let yes_fits = if self.card.on_review() {
+            !self.cut
+        } else {
+            !matches!(self.card.facts().sort, Sort::Ask(_)) || fits
+        };
+        // A no approves nothing, so it goes wherever the card draws, rows cut or not.
+        let refuses = !self.card.on_review()
+            && self.card.words().trim().is_empty()
+            && matches!(self.card.chosen(), None | Some(Answer::No));
         for button in &mut buttons {
             button.rows = (foot_at, foot_at + 1);
         }
@@ -2255,9 +2567,12 @@ impl Painter<'_> {
                 turn: self.card.turn(),
                 parts: drawn,
                 scrolls: scroll.moves,
-                choice: whole && fits && last_whole,
+                choice: (refuses || whole && fits && last_whole && !self.cut)
+                    .then(|| self.card.choice()),
             },
             standing_fits: plan.standing_fits,
+            yes_fits,
+            lets_go: false,
         }
     }
 
@@ -2290,7 +2605,7 @@ impl Painter<'_> {
 
     /// The row that sends the chosen answer or lets go of it, and its buttons without their row.
     fn foot_buttons(&self) -> (Option<Line>, Vec<CardButton>) {
-        let live = matches!(self.card.enter(), Enter::Send(_) | Enter::ConfirmWords);
+        let live = !self.cut && matches!(self.card.enter(), Enter::Send(_) | Enter::ConfirmWords);
         let mut send = self.card.send_words();
         // The blank in front and two at each side of the words.
         if 1 + 4 + send.width() > self.width {
@@ -2350,7 +2665,7 @@ impl Painter<'_> {
         let mut line = Line::one(format!("{open}─ {}", title.word), Tone::Border);
         let deadline = self.card.deadline(self.clock.now);
         match (deadline, title.place) {
-            (Some(deadline), _) if self.plan.deadline_in_title => {
+            (Some(deadline), _) if self.deadline_in_title => {
                 let tone = if deadline.last_hour {
                     Tone::Stale
                 } else {
@@ -2379,7 +2694,13 @@ pub(super) fn value_marks(text: &str, marks: (char, char), tone: Tone) -> Line {
         {
             Some(mark) => {
                 line.push(&piece[..piece.len() - mark.len_utf8()], tone);
-                line.push(mark, Tone::Quiet);
+                // The marks of a chosen answer keep its ink, beside an option they stay quiet.
+                let ink = if tone == Tone::Picked {
+                    tone
+                } else {
+                    Tone::Quiet
+                };
+                line.push(mark, ink);
             }
             None => line.push(piece, tone),
         }

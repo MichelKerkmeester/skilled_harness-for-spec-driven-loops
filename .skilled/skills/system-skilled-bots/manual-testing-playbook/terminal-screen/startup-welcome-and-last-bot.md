@@ -1,7 +1,7 @@
 ---
 title: "BOT-060 -- The welcome block, the first run page and the bot last chatted with"
 description: "This scenario proves that a repository with no bot draws the first-run check page titled `Your AI teammate` with `No bot in this repository yet.`, that a second visit with two enabled bots and no recorded last bot opens on the first bot's page with the composer taking the keys and the list closed, that the operator opens the list with `Tab`, picks the second bot with `Down` and opens its page with `Enter`, and that after a chat with the chosen bot the screen opens on the bot last chatted with."
-version: 1.0.19.0
+version: 1.0.20.0
 ---
 
 # BOT-060 -- The welcome block, the first run page and the bot last chatted with
@@ -18,13 +18,13 @@ A separate visit uses `--skilled-tree /nonexistent-tree`. Its failed status read
 
 ### Why This Matters
 
-The empty state is the first screen a new operator sees, so a wrong greeting is the first thing they read. The empty page has to say there is no bot and show how far setup got rather than an empty list. The first choice matters because a repository with several bots and no last one opens on the first bot the list orders first, with the composer naming that bot, so the operator sees who a message would reach before typing, and the list is one key away to pick another. The last-bot record is what makes reopening the screen a return to a conversation instead of a restart, so a screen that opens on the wrong bot breaks the one piece of memory the operator can check by hand.
+The empty state is the first screen a new operator sees, so a wrong greeting is the first thing they read. The empty page has to say there is no bot and show how far setup got rather than an empty list. The first choice matters because a repository with several bots and no last one opens on the first bot the list orders first, with the start header naming that bot, so the operator sees who a message would reach before typing, and the list is one key away to pick another. The last-bot record is what makes reopening the screen a return to a conversation instead of a restart, so a screen that opens on the wrong bot breaks the one piece of memory the operator can check by hand.
 
 ---
 
 ## 2. SCENARIO CONTRACT
 
-- Objective: Prove the first run check page for a repository with no bot, the start-up choice with two enabled bots and no recorded last bot, the bots list opening over the page to pick another bot, and the reopening on the bot last chatted with.
+- Objective: Prove the first run check page for a repository with no bot, the start-up choice with two enabled bots and no recorded last bot, the bots list opening in the place of the input to pick another bot, and the reopening on the bot last chatted with.
 - Real user request: `Show me what the screen says before any bot exists, and that it remembers the bot I talked to last.`
 - Prompt: `Show me what the screen says before any bot exists, and that it remembers the bot I talked to last.`
 - Expected execution process: build the release binary, open the screen on a world with no bot, read the first-run check page, leave, add two bots and commit and enable them, reopen the screen, open the list with `Tab`, show `pb-two` with one press of `Down` and open its page with `Enter`, type `hi` and send it, leave, open the screen a third time, then read the conversation with the CLI.
@@ -41,7 +41,7 @@ The empty state is the first screen a new operator sees, so a wrong greeting is 
 
 - Prompt: `Show me what the screen says before any bot exists, and that it remembers the bot I talked to last.`
 
-> **A real terminal.** Open it at 120 columns by 30 rows. An empty page needs that room for its words. The conversation is the whole terminal at every width, and the bots list opens over it only by `Tab`, Option+S or `/bots`. A repository with no bot draws the first-run page at every width. Run this from a real interactive terminal, never from inside an AI runtime session, because the recursion guard refuses a chat send whose ancestry names an executor.
+> **A real terminal.** Open it at 120 columns by 30 rows. An empty page needs that room for its words. The conversation is the whole terminal at every width, and the bots list opens in the place of the input only by `Tab`, `Alt+S` (`Option+S` on macOS) or `/bots`. A repository with no bot draws the first-run page at every width. Run this from a real interactive terminal, never from inside an AI runtime session, because the recursion guard refuses a chat send whose ancestry names an executor.
 
 > **One stub reply.** The stub executor at `.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor` answers every chat send with the one-line reply `stub done`, so the reply's text is fixed whatever the clock.
 
@@ -118,22 +118,22 @@ rm -rf "$W" && unset -f penv pbots pui pui_missing_tree
 
 ### Turn 4 -- the start-up choice picks a bot and the list starts closed
 
-- Expected: once the first status read lands, a bot is chosen at start-up, the first the list orders first, `pb-chat`. The page shows its welcome block, `pb-chat · 2 bots ready`, with `Loading the conversation.` while the transcript read is out and `No run yet` under it once that read lands. The composer takes the keys, its row reading `❯ Message pb-chat`. The list starts closed, and no tab row draws anywhere because no row draws the open bots.
+- Expected: once the first status read lands, a bot is chosen at start-up, the first the list orders first, `pb-chat`. While the transcript read is out the page shows the loading block, `pb-chat · 2 bots ready` with `Loading the conversation.` under it. Once that read lands the conversation is empty, so the page opens on the start header: the name `bots`, the key rows `/`, `/bots`, `Ctrl+N`, `Ctrl+T` and `Ctrl+D`, and the line `pb-chat has no conversation yet. Write a message to start one.`. The composer takes the keys, its row reading a bare `❯` between its two rules. The list starts closed, and no tab row draws anywhere because no row draws the open bots.
 
 ### Turn 5 -- the list picks pb-two and Enter opens its page
 
-- Expected: `Tab` opens the bots list over the page: its title row reads ` Bots · 2`, the group heading `Idle  2` stands above the `pb-chat` and `pb-two` rows, the pick stands on `pb-chat`, the shown bot, and the keys line under them reads ` ↑↓ move · Enter open · Esc close`.
-- Expected: `Down` moves the pick to `pb-two` and the page under the list follows it. The walk opens no tab, because no row draws the open bots.
-- Expected: `Enter` opens `pb-two`'s page and closes the list. The welcome names `pb-two · 2 bots ready`, with `No run yet` under it once the transcript read lands, and the composer takes the keys, its row reading `❯ Message pb-two`.
+- Expected: `Tab` opens the bots list in the place of the input, with the page still above it: its title row reads `Bots (2)`, the keys line under it reads `type to search · ↑↓ move · Enter open · / actions · Esc close`, then a blank row, the search row `>` and another blank row, and under those the bot rows stand flat, the pick standing on `pb-chat`, the shown bot.
+- Expected: `Down` moves the pick to `pb-two`, while the page above the list stays on `pb-chat` until `Enter` opens the picked bot. The walk opens no tab, because no row draws the open bots.
+- Expected: `Enter` opens `pb-two`'s page and closes the list. The page opens on the start header with the line `pb-two has no conversation yet. Write a message to start one.` once the transcript read lands, and the composer takes the keys, its row reading a bare `❯`.
 
 ### Turn 6 -- hi goes to pb-two and the reply lands
 
-- Expected: after `Enter`, the composer hint names `Message pb-two`. Typing `h` and `i` draws the draft `hi` on the composer row. `Enter` sends: the working line reads ` ✻ Working… (<n>s)` as a fixed row above the input, with one blank row above it and one blank row between it and the input's top rule at 120 columns by 30 rows, and the composer is empty again. The page keeps no title row: the conversation is the whole terminal, so no tab name, no close mark and no message count draws above the transcript. When the send lands, the transcript read brings the conversation back: your turn, a head row that stands empty over ` ❯ hi`, then the reply, a head row that stands empty over ` ● stub done`.
+- Expected: the composer row reads a bare `❯` between its two rules. Typing `h` and `i` draws the draft `❯ hi` on the composer row. `Enter` sends: the working line stands as a fixed row above the input, with one blank row above it and one blank row between it and the input's top rule at 120 columns by 30 rows, its star moving and its words reading `Working…` followed by the facts in brackets, the time from the send's start first, and the composer is empty again. The page keeps no title row: the conversation is the whole terminal, so no tab name, no close mark and no message count draws above the transcript. When the send lands, the transcript read brings the conversation back: your turn, a head row that stands empty over ` ❯ hi`, then the reply, a head row that stands empty over ` ● stub done`, and the turn closes with its own quiet line `✻ Turn took <n>s (HH:MM)` under the reply.
 - Expected: `Ctrl+D` twice leaves. The first press draws `Second Ctrl+D quits` on the page's first footer line under the input.
 
 ### Turn 7 -- the screen reopens on the bot last chatted with
 
-- Expected: the screen opens on `pb-two`'s page as the whole terminal, with no list open, and the composer takes the keys at start-up, so its row reads `❯ Message pb-two`. Once the transcript read lands, the transcript draws the conversation from the first row: a blank row, then the day heading, then `hi` under a head row that stands empty, opening on the prompt mark as ` ❯ hi`, then `stub done` under a head row that stands empty, opening on the round reply mark as ` ● stub done`. No page name, no tab row and no status bar draw. No welcome block draws, because the conversation holds turns. The chosen bot is `pb-two`, the one the send recorded as the last chatted with.
+- Expected: the screen opens on `pb-two`'s page as the whole terminal, with no list open, and the composer takes the keys at start-up, so its row reads a bare `❯`. Once the transcript read lands, the transcript draws the conversation from the first row: a blank row, then `hi` under a head row that stands empty, opening on the prompt mark as ` ❯ hi`, then `stub done` under a head row that stands empty, opening on the round reply mark as ` ● stub done`, with the turn's closing line `✻ Turn took <n>s (HH:MM)` under the reply. No day line draws, because the page holds only today. No page name, no tab row and no status bar draw. No start header draws, because the conversation holds turns. The chosen bot is `pb-two`, the one the send recorded as the last chatted with.
 - Expected: `Ctrl+D` twice leaves.
 
 ### Turn 8 -- the CLI reads the conversation the screen wrote
@@ -146,9 +146,9 @@ rm -rf "$W" && unset -f penv pbots pui pui_missing_tree
 - The first run page: `Your AI teammate`, `No bot in this repository yet.`, the three check lines with `bot none installed` drawn scheduled, the nested `/bots:create to write the first one`, and the setup line.
 - `exit=0` from both enables on turn 3.
 - The second visit opens on `pb-chat`'s page with the composer taking the keys and the list closed.
-- `Tab` opens the list over the page, `Down` picks `pb-two` with the page above it following, and the walk opens no tab because no row draws the open bots. `Enter` opens `pb-two`'s page and closes the list.
+- `Tab` opens the list in the place of the input, `Down` moves the pick to `pb-two` while the page above stays on `pb-chat`, and the walk opens no tab because no row draws the open bots. `Enter` opens `pb-two`'s page and closes the list.
 - The working line, then `hi` opening on the prompt mark as ` ❯ hi` and `stub done` opening on the round reply mark as ` ● stub done` on the `pb-two` page.
-- The third visit opens on `pb-two`'s page, names `pb-two` in the composer hint, draws the conversation, and opens no bot list.
+- The third visit opens on `pb-two`'s page, names `pb-two` on the footer's place line, draws the conversation, and opens no bot list.
 - The CLI transcript read names `pb-two` and holds `hi` and `stub done`.
 
 ### Evidence

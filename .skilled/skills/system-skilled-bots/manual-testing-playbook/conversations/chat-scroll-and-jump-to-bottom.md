@@ -1,7 +1,7 @@
 ---
 title: "BOT-085 -- A scrolled conversation keeps its place and Jump to bottom returns"
 description: "This scenario proves that a forty-message conversation opens on its newest lines under an `↑ <n> lines above · PgUp` marker, that `PgUp` scrolls the window off the bottom a page at a time, each page keeping one line of the window in view, and draws `↓ <n> lines below · PgDn` on its last row, that a reply landing while the window is scrolled keeps the window off the newest line and still offers the jump, that `End` returns the window to the newest reply and puts the marker away, and that the wheel scrolls the transcript one line per notch."
-version: 1.0.20.0
+version: 1.0.21.0
 ---
 
 # BOT-085 -- A scrolled conversation keeps its place and Jump to bottom returns
@@ -46,7 +46,7 @@ A conversation that outgrows its window is the ordinary case for a chat a team h
 
 > **A real terminal only.** Run this from a real interactive terminal, never from inside an AI runtime session, because the recursion guard refuses a chat send whose ancestry names an executor.
 
-> **The conversation is seeded, not written.** The block copies the crate's `long-wrapped.json` fixture into the world's own state root, one JSON message per line, so the screen reads a conversation of forty messages without a send per message. It dates each seeded message four days and twelve hours back, a minute apart, so the seeded turns stand under an older day's line rather than under `Today`. No head line reads a clock time or a speaker name any more: every seeded bot message records the shown bot's own id in its `botId` key and no message carries a role this build does not know, so every head row draws empty. Every one of those messages records its own sender, `ada`, in its `by` key, and the screen names no sender at all: the operator's turn opens on the prompt mark and the reply on the round reply mark, so no `by` key draws. Nothing here reads a live state root.
+> **The conversation is seeded, not written.** The block copies the crate's `long-wrapped.json` fixture into the world's own state root, one JSON message per line, so the screen reads a conversation of forty messages without a send per message. It dates each seeded message four days and twelve hours back, a minute apart, so the seeded turns stand under an older day's line rather than under `Today`. No head line reads a clock time or a speaker name: every seeded bot message records the shown bot's own id in its `botId` key and no message carries a role this build does not know, so every head row draws empty. Every one of those messages records its own sender, `ada`, in its `by` key, and the screen names no sender at all: the operator's turn opens on the prompt mark and the reply on the round reply mark, so no `by` key draws. Nothing here reads a live state root.
 
 > **Executor stand-in.** The scenario writes its own executor at `$W/bin/codex`, ahead of the shipped stub on PATH, because the shipped stub answers at once and this scenario needs a send that stays out long enough to read the window under it. The stand-in answers `--version`, reads the prompt from stdin and discards it, waits twelve seconds and prints `$W/reply.md`, so no model is called. Twelve is chosen so the reply cannot land before the poll that brings the send's own turn into the transcript: that poll is due within five seconds of the send, so a twelve-second send leaves it seven seconds of room.
 
@@ -136,7 +136,7 @@ rm -rf "$W" && unset -f penv pbots pui
 - Expected: each operator turn draws an empty head row and opens on the prompt mark, and the line `Three open questions before tomorrow: do we hold the collaborative-editing flag at five percent` stands on the band as ` ❯ Three open questions before tomorrow: do we hold the collaborative-editing flag at five percent`, with its two wrapped rows hanging three cells in under the words. The operator's `All sensible` turn fits one row as ` ❯ All sensible. Lock it in, and send me the final checklist at 08:00 tomorrow.`. A blank row follows each operator turn, the reply's own empty head row, then the reply opens on the round mark and its wrapped rows hang three cells in under its words.
 - Expected: no head line of a seeded turn names a clock time or a speaker, because every seeded bot message records the shown bot's own id and no message carries a role this build does not know, so every head row draws empty and no facts line stands under either turn. The block dates every seeded message four days and twelve hours back, a minute apart, so the seeded turns stand under an older day's line rather than under `Today`.
 - Expected: the reply's last text row, `the conflict-copy edge case again.`, is the window's last row, and one blank row stands between it and the composer's top rule.
-- Expected: the composer's one row reads `❯ Message pb-chat`, because the screen opened on the bot page and the composer took the keys. No `↓` marker row stands anywhere, because the scroll is zero.
+- Expected: the composer's one row reads a bare `❯`, because the screen opened on the bot page and the composer took the keys. No `↓` marker row stands anywhere, because the scroll is zero.
 
 ### Turn 2 -- Esc and two PgUp scroll the window off the bottom and draw the jump marker
 
@@ -198,7 +198,7 @@ rm -rf "$W" && unset -f penv pbots pui
  ↓ 44 lines below · PgDn
 ```
 
-- Expected: `Esc` leaves the composer, its row still reads `❯ Message pb-chat`. No key legend row draws on the page, so the mode shows in what the keys do rather than in a footer reading.
+- Expected: `Esc` leaves the composer, its row still reads a bare `❯`. No key legend row draws on the page, so the mode shows in what the keys do rather than in a footer reading.
 - Expected: a scrolled window fills every row it has, the blank row over the composer's top rule included: the earlier marker, 23 lines of the conversation and the jump marker.
 - Expected: each page keeps one line of the window in view. The first press ends on `the top of the notes, and the escalation order is on-call, then me, then you.`, the first line the window at rest drew, so the count above falls. The second press ends on the first line the first page drew, `watch list through Friday. Second, the nightly surfaced a deprecation warning from the legacy`, so the count above falls again. The scroll stops where the conversation's first line reaches the first conversation row, so no press can pass the beginning.
 - Expected: the earlier marker stays on the window's first row with no blank row of its own under it. It reads ` ↑ 197 lines above · PgUp` after the first press and ` ↑ 175 lines above · PgUp` after the second, with no message text.
@@ -214,7 +214,7 @@ rm -rf "$W" && unset -f penv pbots pui
  ↓ 49 lines below · PgDn
 ```
 
-- Expected: the composer keeps the keys after the send. Its row reads `❯ Message pb-chat`, the words a composer draws only while it holds the keys. `Ctrl+C` here asks to stop the run — the key binds while a send is out — which is why this turn does not press it; no footer row names it, because a conversation page draws no key legend row.
+- Expected: the composer keeps the keys after the send. Its row reads a bare `❯`, because on the conversation page the hint words draw only while a refusal holds the composer or a question of the bot waits. `Ctrl+C` here asks to stop the run — the key binds while a send is out — which is why this turn does not press it; no footer row names it, because a conversation page draws no key legend row.
 - Expected: the working line stands in the fixed block below the window, above the composer, with one blank row above it and one blank row below it at this height of 30 rows. The window gives the working line its rows from its foot and counts each line it gives up in the jump marker, so the earlier marker stays on the first row, the jump marker stays on the last and no conversation row at the top moves. The count above stays as the second `PgUp` left it, and the first conversation row is the one the second `PgUp` left, `   starts with rc4 tonight. Canary error budget under half a percent for twenty-four hours: pending,`.
 - Expected: the working line itself stands below the window, so this frame does not draw it. Do not read its absence from this window as a missing line. The sent line stands at once at the foot of the transcript, below the scrolled window and with the quiet mark `sending…` at its right end, so this frame does not draw it either, and the jump marker counts its lines among those below.
 - Expected: the poll that brings the sent line's own turn in keeps the window where it was. The count above stays the same, and the jump marker counts the lines below, the sent turn's among them. No row on the screen counts the messages.
@@ -229,7 +229,7 @@ rm -rf "$W" && unset -f penv pbots pui
 - Expected: the read that brings the reply keeps the window off the reply. The window keeps the lines it drew, so the reply's own lines stay below it.
 - Expected: the jump marker still stands, and it is what names the way back. Its count of lines below is higher once the reply lands, and it does not change sides or leave the last row.
 - Expected: the first footer line reads `✓ pb-chat done` at its left end once the reply lands. The footer line is how a scrolled operator knows the reply arrived without seeing it.
-- Expected: the composer still holds the keys, now with nothing out. Its row reads `❯ Message pb-chat`, the words a composer draws only while it holds the keys.
+- Expected: the composer still holds the keys, now with nothing out. Its row reads a bare `❯`.
 - Expected: no notice row stands above the composer's top edge. The send wrote the executor's audit note to its stderr, and the screen drops that note, because it reports how much child output the run kept back. The window therefore keeps all 24 of its rows once the send ends.
 
 ### Turn 4 -- End returns the window to the newest reply
@@ -382,9 +382,9 @@ Copy the whole frame at six decisive moments: at open, where the earlier marker 
 | `.skilled/skills/system-skilled-bots/app/src/update/reads.rs` | The read that keeps a scrolled window where it was |
 | `.skilled/skills/system-skilled-bots/app/src/screens/bot_page.rs` | Assembles the chat page, draws the window with its blank rows above its lines, and maps a click on a marker to the end it names |
 | `.skilled/skills/system-skilled-bots/app/src/components/turn.rs` | Draws a turn's head row, empty while the band and the mark name the speaker, and the text rows under it |
-| `.skilled/skills/system-skilled-bots/app/src/components/working_line.rs` | Draws the working line's stepping star, its working word, its elapsed time in brackets and its `Ctrl+T Steps` key |
+| `.skilled/skills/system-skilled-bots/app/src/components/working_line.rs` | Draws the working line's stepping star, its working word, its elapsed time in brackets and its `Ctrl+T steps` key words |
 | `.skilled/skills/system-skilled-bots/app/src/components/rule.rs` | Draws the composer's rules and cuts a caption longer than the pane with `…` |
-| `.skilled/skills/system-skilled-bots/app/src/components/composer.rs` | Draws the hint the composer shows at rest and while typing |
+| `.skilled/skills/system-skilled-bots/app/src/components/composer.rs` | Draws the composer between two rules: a bare `❯` at rest on the conversation page, hint words only while a refusal holds it or a question of the bot waits |
 | `.skilled/skills/system-skilled-bots/app/src/keys/chat.rs` | Binds `PgUp`, `PgDn`, `Home` and `End` on the bot page, and `Esc Read`, `Ctrl+C Stop` and `Enter Send` in the composer |
 | `.skilled/skills/system-skilled-bots/app/tests/chat.rs` | `tx_26_a_scrolled_transcript_offers_jump_to_bottom` pins the marker above the composer, the click's jump, `End`'s jump and `End`'s caret-first order while typing; `tx_26_every_wheel_notch_moves_the_transcript_one_line` pins that every notch fills the window with one more line and never raises the earlier count or drops it by more than one message; `tx_26_a_wheel_step_scrolls_the_transcript_one_step` pins one line per notch; `tx_26_page_up_and_down_leave_no_line_undrawn` pins that every page ends on a line the window before it drew, so no line falls between two pages, and `tx_26_the_first_up_on_a_tall_reply_stays_on_the_lines_in_view` pins that the first `Up` on a reply taller than the window stays on the lines in view |
 | `.skilled/skills/system-skilled-bots/app/tests/fixtures/conversations/long-wrapped.json` | The forty-message conversation the block seeds and dates, long enough to overflow the transcript window |

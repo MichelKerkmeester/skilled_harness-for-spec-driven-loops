@@ -20,7 +20,7 @@
 use std::collections::BTreeMap;
 
 use crate::ids::{EpochMs, ItemId};
-use crate::model::{tab_name, PayloadAnswer};
+use crate::model::PayloadAnswer;
 use crate::text::age::{short_date, span};
 use crate::text::shown::{self, Role};
 use crate::text::{clip, strip_hidden, wrap, wrap_words};
@@ -629,8 +629,27 @@ pub struct Frame {
     pub parts: Vec<Drawn>,
     /// Whether text was longer than its room, so the arrows scroll it.
     pub scrolls: bool,
-    /// Whether the chosen answer and the last line stood on the screen as far as the plan has them.
-    pub choice: bool,
+    /// What the frame drew as chosen. Absent where the chosen answer, what it rests on or the last
+    /// line did not stand on the screen as far as a key needs them.
+    pub choice: Option<Choice>,
+}
+
+/// What stands chosen on a card, so a frame can say what it showed.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Choice {
+    /// No answer is chosen.
+    Nothing,
+    /// One answer.
+    Answer {
+        /// Its number.
+        number: usize,
+        /// The answer.
+        answer: Answer,
+        /// The end a standing permission names.
+        hours: u32,
+    },
+    /// The set the Send screen of a batch lists.
+    Set(Vec<PayloadAnswer>),
 }
 
 /// How far one part was read.
@@ -653,7 +672,8 @@ struct Reading {
 impl Reading {
     fn draw(&mut self, drawn: &Drawn) {
         let read = self.parts.entry(drawn.part).or_default();
-        // A part that was read stays read at every width, since each of its rows was on the screen.
+        // A part that was read stays read while the window keeps its size, since each of its rows
+        // was on the screen. A new size starts the reading over.
         if read.done {
             return;
         }
@@ -703,7 +723,8 @@ pub struct View {
 }
 
 /// Places a text of `of` rows in `room` rows with `top` first. `mark_above` is false in the area
-/// all parts share, which has no row to spare for what was read already.
+/// all parts share while no row of the command is above it, since that area has no row to spare
+/// for what was read already.
 ///
 /// `end` is the `top` of the next page, so paging draws each row.
 pub fn view(of: usize, room: usize, top: usize, mark_above: bool) -> View {
@@ -778,10 +799,9 @@ pub enum Enter {
     Choose(usize),
     /// It shows the operator's words on the send line and sends nothing yet.
     ConfirmWords,
-    /// On a batch question tab it puts this answer aside and shows the next tab.
+    /// On a batch question tab it puts this answer aside and shows the next question. On the last
+    /// one it shows the required question that is still open.
     Advance,
-    /// On the review tab it chooses Submit, so the next `Enter` sends.
-    ChooseSubmit,
     /// It closes the note editor of this tab and sends nothing.
     FinishNote,
     /// It sends this.
@@ -945,7 +965,7 @@ struct Pick {
     editing_note: bool,
 }
 
-/// One tab stop of a batch: a question, or the review at the end.
+/// One tab stop of a batch: a question, or the Send screen at the end.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct TabStop {
     /// The question id, or `submit` on the review tab.
@@ -991,7 +1011,12 @@ pub struct Card {
     standing_refused: bool,
     /// The window has room for the answer with the permission.
     standing_fits: bool,
+    /// Whether the window can show what a yes rests on: the command or the way to read on, the
+    /// place and the deadline. On the Send screen, whether it shows every answer whole.
+    yes_fits: bool,
     reading: Reading,
+    /// The window changed its size and no frame of the new size was taken yet.
+    unframed: bool,
     scrolls: bool,
     turn: u64,
     /// The newest turn the operator saw.
@@ -1008,8 +1033,25 @@ pub struct Card {
     note_caret: usize,
     /// Whether typed characters go into the note of the shown tab.
     editing_note: bool,
-    /// Whether Submit was chosen on the review tab, so the next `Enter` sends.
-    submit_chosen: bool,
+}
+
+/// One question of a batch as the Send screen reads it back.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ReviewRow {
+    /// The question id.
+    pub id: String,
+    /// The question as the bot asked it.
+    pub question: String,
+    /// The number of the chosen answer, absent without an answer.
+    pub number: Option<usize>,
+    /// The chosen answer, typed words in quotes, or that there is none yet.
+    pub label: String,
+    /// What the chosen reply means, when the bot said it.
+    pub description: Option<String>,
+    /// The operator's note beside the answer.
+    pub note: Option<String>,
+    /// Whether the question holds an answer.
+    pub answered: bool,
 }
 
 impl Card {
@@ -1034,7 +1076,9 @@ impl Card {
             change_folded,
             standing_refused: false,
             standing_fits: true,
+            yes_fits: true,
             reading: Reading::default(),
+            unframed: false,
             scrolls: false,
             turn: 0,
             seen: None,
@@ -1044,7 +1088,6 @@ impl Card {
             note: String::new(),
             note_caret: 0,
             editing_note: false,
-            submit_chosen: false,
         };
         card.hours = card.ends().last().copied().unwrap_or(0);
         match opening {
@@ -1094,9 +1137,18 @@ impl Card {
         self.tab
     }
 
-    /// Whether Submit was chosen on the review tab.
-    pub fn submit_chosen(&self) -> bool {
-        self.submit_chosen
+    /// Whether the Send tab opens: every required question of a batch holds an answer. Words over
+    /// their limit still open it and then hold the send back.
+    fn send_open(&self) -> bool {
+        self.is_batch() && self.unanswered_required().is_empty()
+    }
+
+    /// The last tab that opens now.
+    fn last_tab(&self) -> usize {
+        match self.send_open() {
+            true => self.question_count(),
+            false => self.question_count().saturating_sub(1),
+        }
     }
 
     /// Whether the review tab is shown.
@@ -1150,7 +1202,7 @@ impl Card {
             .enumerate()
             .map(|(at, question)| TabStop {
                 id: question.id.clone(),
-                label: tab_name(&question.text),
+                label: format!("Question {}", at + 1),
                 required: question.required,
                 answered: self.pick_answered(at),
                 current: at == self.tab && !self.on_review(),
@@ -1159,7 +1211,7 @@ impl Card {
             .collect();
         stops.push(TabStop {
             id: "submit".to_string(),
-            label: "Submit".to_string(),
+            label: "Send".to_string(),
             required: false,
             answered: self.batch_complete(),
             current: self.on_review(),
@@ -1242,7 +1294,7 @@ impl Card {
     /// Shows one tab. A move saves the pick of the tab it leaves and loads the one it enters,
     /// and nothing that was read for another question counts for this one.
     pub fn go_tab(&mut self, to: usize) -> bool {
-        if !self.is_batch() || to > self.question_count() || to == self.tab {
+        if !self.is_batch() || to > self.last_tab() || to == self.tab {
             return false;
         }
         if !(self.takes_answers() || matches!(self.phase, Phase::Refused { .. })) {
@@ -1252,7 +1304,6 @@ impl Card {
         self.guest = None;
         self.draft_waits = false;
         self.tab = to;
-        self.submit_chosen = false;
         self.reading = Reading::default();
         self.opened = false;
         self.change_folded = self
@@ -1277,12 +1328,12 @@ impl Card {
         true
     }
 
-    /// Moves to the next tab, wrapping from the review back to the first question.
+    /// Moves to the next tab, wrapping from the last open one back to the first question.
     pub fn next_tab(&mut self) -> bool {
         if !self.is_batch() {
             return false;
         }
-        let to = if self.tab >= self.question_count() {
+        let to = if self.tab >= self.last_tab() {
             0
         } else {
             self.tab + 1
@@ -1290,17 +1341,30 @@ impl Card {
         self.go_tab(to)
     }
 
-    /// Moves to the tab before this one, wrapping from the first question to the review.
+    /// Moves to the tab before this one, wrapping from the first question to the last open tab.
     pub fn prev_tab(&mut self) -> bool {
         if !self.is_batch() {
             return false;
         }
         let to = if self.tab == 0 {
-            self.question_count()
+            self.last_tab()
         } else {
             self.tab - 1
         };
         self.go_tab(to)
+    }
+
+    /// Moves one tab left or right and stops at the ends. A card that opened by itself stays,
+    /// because these keys also move the caret in the message box.
+    pub fn side_tab(&mut self, right: bool) -> bool {
+        if self.guest.is_some() {
+            return false;
+        }
+        let to = match right {
+            true => Some(self.tab + 1),
+            false => self.tab.checked_sub(1),
+        };
+        to.is_some_and(|to| self.go_tab(to))
     }
 
     /// A click on a tab opens it and sends nothing. A press that came too soon chooses nothing.
@@ -1843,12 +1907,29 @@ impl Card {
         if frame.turn != self.turn {
             return;
         }
+        self.unframed = false;
         for drawn in &frame.parts {
             self.reading.draw(drawn);
         }
         self.scrolls = frame.scrolls;
-        if frame.choice {
-            self.seen = Some(frame.turn);
+        // An answer goes only from a frame that drew that very answer as chosen. The last frame
+        // decides, so an earlier one of the same turn counts no more.
+        let shown = frame.choice.as_ref() == Some(&self.choice());
+        self.seen = shown.then_some(frame.turn);
+    }
+
+    /// What stands chosen now.
+    pub fn choice(&self) -> Choice {
+        if self.on_review() {
+            return Choice::Set(self.batch_answers());
+        }
+        match (self.chosen_number(), self.chosen()) {
+            (Some(number), Some(answer)) => Choice::Answer {
+                number,
+                answer,
+                hours: self.hours,
+            },
+            _ => Choice::Nothing,
         }
     }
 
@@ -1860,9 +1941,21 @@ impl Card {
         }
     }
 
-    /// Lets the next frame pick the shape anew, for a window that changed its size.
-    pub fn free_shape(&mut self) {
+    /// Takes a new window size. The next frame picks the shape anew and cuts the text anew, so
+    /// what was read is read again, a chosen yes is let go and nothing is chosen or sent before
+    /// that frame was drawn.
+    pub fn resized(&mut self) {
         self.held_box = None;
+        self.reading = Reading::default();
+        self.unframed = true;
+        self.drop_yes();
+        if self
+            .highlighted
+            .is_some_and(|index| !self.can_choose(index))
+        {
+            self.highlighted = None;
+        }
+        self.touch();
     }
 
     /// Marks that the text moved, so an `Enter` pressed before the next frame does not skip a page.
@@ -1876,7 +1969,7 @@ impl Card {
             return;
         }
         self.standing_fits = fits;
-        if !fits && self.chosen() == Some(Answer::Standing) {
+        if !fits && !self.is_sending() && self.chosen() == Some(Answer::Standing) {
             self.chosen = None;
         }
         // A highlight that can no longer be chosen goes away.
@@ -1889,9 +1982,109 @@ impl Card {
         self.touch();
     }
 
+    /// Tells whether the window can show what a yes rests on. Where it cannot, no yes stands.
+    pub fn set_yes_fits(&mut self, fits: bool) {
+        if self.yes_fits == fits {
+            return;
+        }
+        self.yes_fits = fits;
+        if !fits && !self.on_review() {
+            self.drop_yes();
+        }
+        if self
+            .highlighted
+            .is_some_and(|index| !self.can_choose(index))
+        {
+            self.highlighted = None;
+        }
+        self.touch();
+    }
+
+    /// Lets go of a chosen yes that no frame of this window can show as chosen.
+    pub fn let_go_yes(&mut self) {
+        if self.drop_yes() {
+            self.touch();
+        }
+    }
+
+    /// Whether an answer is on its way, so its choice stays until the reply.
+    fn is_sending(&self) -> bool {
+        matches!(self.phase, Phase::Sending(_))
+    }
+
+    fn drop_yes(&mut self) -> bool {
+        let yes =
+            !self.is_sending() && matches!(self.chosen(), Some(Answer::Yes | Answer::Standing));
+        if yes {
+            self.chosen = None;
+        }
+        yes
+    }
+
+    // ── What a window can show ─────────────────────────────────────
+
+    /// Whether the card offers a yes now, so a window has to be judged for it.
+    pub(crate) fn offers_yes(&self) -> bool {
+        self.takes_answers() && !self.on_review() && self.has_yes()
+    }
+
+    /// Whether no window makes this yes possible.
+    pub(crate) fn never_yes(&self) -> bool {
+        matches!(self.lock(), Lock::Never(_))
+    }
+
+    /// Whether the window has room for each yes, as it was last told.
+    pub(crate) fn fits(&self) -> (bool, bool) {
+        (self.yes_fits, self.standing_fits)
+    }
+
+    /// This card with everything read, so what a window can show does not depend on how far the
+    /// operator got.
+    pub(crate) fn as_read(&self) -> Self {
+        let mut card = self.clone();
+        card.reading.parts.entry(Part::All).or_default().done = true;
+        card
+    }
+
+    /// This card read and offering each yes, with nothing chosen.
+    pub(crate) fn as_offered(&self) -> Self {
+        let mut card = self.as_read();
+        card.phase = Phase::Open;
+        card.chosen = None;
+        card.highlighted = None;
+        card.words_confirmed = false;
+        card.guest = None;
+        card.draft_waits = false;
+        card.yes_fits = true;
+        card.standing_fits = true;
+        card
+    }
+
+    /// This card with `answer` chosen, as a key would leave it. Absent where the card has no such
+    /// answer.
+    pub(crate) fn with_chosen(mut self, answer: Answer) -> Option<Self> {
+        self.chosen = Some(self.answers().iter().position(|row| *row == answer)?);
+        Some(self)
+    }
+
+    /// This card with the permission ending after the one of its ends whose words are widest, so no
+    /// end chosen later needs more room.
+    pub(crate) fn with_widest_end(mut self, clock: Clock) -> Self {
+        let width = |hours: u32| {
+            let until = clock
+                .now
+                .saturating_add(i64::from(hours).saturating_mul(HOUR_MS));
+            day(clock, until).chars().count()
+        };
+        if let Some(hours) = self.ends().into_iter().max_by_key(|hours| width(*hours)) {
+            self.hours = hours;
+        }
+        self
+    }
+
     /// Chooses the answer with this number.
     pub fn choose(&mut self, number: usize) -> bool {
-        if self.on_review() {
+        if self.on_review() || self.unframed {
             return false;
         }
         let Some(index) = number
@@ -1943,7 +2136,7 @@ impl Card {
     pub fn step(&mut self, down: bool) -> bool {
         // The arrows are the habit that sends the last message again, so they never take a card
         // that opened by itself.
-        if self.guest.is_some() {
+        if self.guest.is_some() || self.on_review() {
             return false;
         }
         let count = self.answers().len();
@@ -2131,11 +2324,10 @@ impl Card {
             return Enter::FinishNote;
         }
         if self.on_review() {
-            if !self.batch_complete() {
+            // The same set would be refused the same way.
+            let refused = matches!(self.phase, Phase::NotSent { again: false, .. });
+            if refused || !self.batch_complete() || !self.yes_fits {
                 return Enter::Nothing;
-            }
-            if !self.submit_chosen {
-                return Enter::ChooseSubmit;
             }
             return Enter::Send(self.batch_reply());
         }
@@ -2173,8 +2365,13 @@ impl Card {
             }
         }
         // On a batch tab a chosen answer is put aside, never sent: the review sends the set.
+        // Enter sends on the Send screen, so it never opens that screen: a held key repeats, and
+        // its repeats would send the set the first press opened.
         if self.is_batch() {
-            return Enter::Advance;
+            return match self.tab + 1 >= self.question_count() && self.send_open() {
+                true => Enter::Nothing,
+                false => Enter::Advance,
+            };
         }
         Enter::Send(self.reply(answer))
     }
@@ -2208,14 +2405,18 @@ impl Card {
             }
             Enter::Advance => {
                 self.save_pick();
-                let to = self.tab + 1;
+                let mut to = self.tab + 1;
+                if to >= self.question_count() {
+                    let open = self.unanswered_required();
+                    let questions = self.stored_questions();
+                    to = questions
+                        .iter()
+                        .position(|question| open.contains(&question.id))
+                        .unwrap_or(self.tab);
+                }
                 if !self.go_tab(to) {
                     self.touch();
                 }
-            }
-            Enter::ChooseSubmit => {
-                self.submit_chosen = true;
-                self.touch();
             }
             Enter::FinishNote => {
                 self.editing_note = false;
@@ -2237,13 +2438,6 @@ impl Card {
         if self.seen != Some(self.turn) {
             return Enter::Nothing;
         }
-        // A click on Submit sends the set at once, as a click on the send line sends words.
-        if self.on_review() && self.batch_complete() && self.takes_answers() {
-            self.phase = Phase::Sending(None);
-            self.submit_chosen = false;
-            self.touch();
-            return Enter::Send(self.batch_reply());
-        }
         // On a batch tab the send button only confirms the words, as Enter does: a batch
         // answer leaves only from the review.
         if self.enter() == Enter::ConfirmWords && !self.is_batch() {
@@ -2264,11 +2458,7 @@ impl Card {
     /// names no answer.
     pub fn send_words(&self) -> String {
         if self.on_review() {
-            return if self.submit_chosen {
-                "Submit answers".to_string()
-            } else {
-                "Submit".to_string()
-            };
+            return "Send answers".to_string();
         }
         if !matches!(self.enter(), Enter::Send(_) | Enter::ConfirmWords) {
             return "Send".to_string();
@@ -2320,12 +2510,7 @@ impl Card {
             return Esc::Change;
         }
         if self.on_review() && self.takes_answers() {
-            if self.submit_chosen {
-                self.submit_chosen = false;
-                self.touch();
-            } else {
-                self.prev_tab();
-            }
+            self.prev_tab();
             return Esc::Change;
         }
         let esc = self.esc();
@@ -2358,7 +2543,6 @@ impl Card {
             self.highlighted = None;
             self.words_confirmed = false;
             self.editing_note = false;
-            self.submit_chosen = false;
             self.phase = Phase::Open;
             self.touch();
         }
@@ -2387,7 +2571,6 @@ impl Card {
         if other_text {
             self.picks = vec![Pick::default(); Self::count_of(&self.facts)];
             self.tab = 0;
-            self.submit_chosen = false;
             // The words stood for the old text, so they leave the card with it. No kept line is
             // promised here, because words typed on the card stand nowhere else.
             self.words.clear();
@@ -2627,7 +2810,8 @@ impl Card {
     }
 
     fn insert(&mut self, text: &str) -> Typed {
-        let Some(row) = self.words_row() else {
+        // The Send screen shows no line for words, so none is typed or pasted unseen.
+        let Some(row) = self.words_row().filter(|_| !self.on_review()) else {
             return Typed::Nothing;
         };
         let text = text.replace("\r\n", "\n").replace('\r', "\n");
@@ -2797,6 +2981,7 @@ impl Card {
             _ => Gate::Locked,
         };
         match answer {
+            Answer::Yes | Answer::Standing if !self.yes_fits && lock == Gate::Open => Gate::Locked,
             Answer::Yes => lock,
             Answer::Standing if self.offer().is_none() || !self.standing_fits => Gate::Never,
             Answer::Standing => lock,
@@ -2818,6 +3003,7 @@ impl Card {
             .ask()
             .is_some_and(|ask| matches!(ask.shows, Shows::Plan { .. }));
         match answer {
+            Answer::Yes if !self.yes_fits => Label::plain("Enlarge for Yes"),
             Answer::Yes => Label::plain(match (self.gap(), &self.facts.sort) {
                 (Some(gap), _) => format!("Yes is not possible: {}", gap.words()),
                 (None, Sort::Memory) => "Yes, remember this".to_string(),
@@ -2866,7 +3052,7 @@ impl Card {
                 })
             }
         };
-        if !self.standing_fits {
+        if !self.standing_fits || !self.yes_fits {
             return Label::plain("Needs more room");
         }
         Label {
@@ -3085,36 +3271,43 @@ impl Card {
             .collect()
     }
 
-    /// One truncated review row per question, with whether it holds an answer. Notes stand
-    /// beside the words in quotes, cut to the width given.
-    pub fn review_rows(&self, width: usize) -> Vec<(String, bool)> {
+    /// Every question with the answer it holds, in question order.
+    pub fn review_rows(&self) -> Vec<ReviewRow> {
         let questions = self.stored_questions();
         questions
-            .iter()
+            .into_iter()
             .enumerate()
             .map(|(at, question)| {
                 let pick = self.pick_at(at).unwrap_or_default();
                 let (text, _) = pick_text(&question.ask, &pick);
-                let shown = if text.trim().is_empty() {
-                    "Not answered yet".to_string()
-                } else if pick.chosen.is_some_and(|index| {
-                    answers_of_ask(&question.ask)
-                        .get(index)
-                        .is_some_and(|answer| {
-                            matches!(answer, Answer::Reply(_) | Answer::Yes | Answer::No)
-                        })
-                }) {
-                    text.clone()
-                } else {
-                    format!("“{}”", text.trim())
+                let answered = !text.trim().is_empty();
+                let chosen = pick.chosen.filter(|_| answered);
+                let answer =
+                    chosen.and_then(|index| answers_of_ask(&question.ask).get(index).copied());
+                let quoted = || format!("“{}”", text.trim());
+                let (label, description) = match answer {
+                    None => ("Not answered yet".to_string(), None),
+                    Some(Answer::Reply(reply)) => {
+                        let description = question.ask.descriptions.get(reply).cloned();
+                        (text.clone(), description.flatten())
+                    }
+                    Some(Answer::Yes) => ("Yes".to_string(), None),
+                    // A refusal with words of its own sends those words.
+                    Some(Answer::No) if matches!(text.as_str(), "no" | "deny") => {
+                        ("No".to_string(), None)
+                    }
+                    Some(_) => (quoted(), None),
                 };
                 let note = pick.note.trim();
-                let row = if note.is_empty() {
-                    format!("{}: {}", question.id, shown)
-                } else {
-                    format!("{}: {} (note: “{}”)", question.id, shown, note)
-                };
-                (clip(&row, width.max(1), "…"), self.pick_answered(at))
+                ReviewRow {
+                    id: question.id,
+                    question: question.text,
+                    number: chosen.map(|index| index + 1),
+                    label,
+                    description,
+                    note: (!note.is_empty()).then(|| note.to_string()),
+                    answered,
+                }
             })
             .collect()
     }
@@ -3125,6 +3318,9 @@ impl Card {
         let bot = &self.facts.bot;
         match self.chosen() {
             None if self.draft_waits => "Your words are kept. Choose an answer first.".to_string(),
+            None if !self.yes_fits && self.has_yes() => {
+                "Make the window larger to say yes.".to_string()
+            }
             None => self.locked_line().unwrap_or_else(|| {
                 if self.reading.paged && self.unread().is_none() {
                     "Read to the end. Now choose.".to_string()
@@ -4145,6 +4341,7 @@ impl Card {
         let answers = self.answers();
         let mut whole = self.clone();
         whole.standing_fits = true;
+        whole.yes_fits = true;
         answers
             .iter()
             .enumerate()
@@ -4339,7 +4536,7 @@ mod tests {
             turn: card.turn(),
             parts,
             scrolls: of > end,
-            choice: true,
+            choice: Some(card.choice()),
         });
     }
 
@@ -4763,7 +4960,7 @@ mod tests {
                 })
                 .to_vec(),
             scrolls: true,
-            choice: true,
+            choice: Some(card.choice()),
         };
         jumped.drawn(&frame(&jumped, 7));
         assert!(!jumped.choose(1));
@@ -4863,7 +5060,7 @@ mod tests {
             turn: card.turn(),
             parts: vec![part(Part::Question), part(Part::Action)],
             scrolls: false,
-            choice: true,
+            choice: Some(card.choice()),
         });
         assert_eq!(line(&card), "Read every file name before you can say yes.");
         assert_eq!(card.press_enter(), Enter::ReadOn);
@@ -4931,7 +5128,7 @@ mod tests {
         card.choose(1);
         card.drawn(&Frame {
             turn,
-            choice: true,
+            choice: Some(card.choice()),
             ..Frame::default()
         });
         assert_eq!(card.press_enter(), Enter::Nothing);
@@ -5817,7 +6014,7 @@ mod tests {
     }
 
     #[test]
-    fn a_batch_enter_advances_and_the_review_chooses_then_sends_once() {
+    fn a_batch_enter_advances_and_one_enter_on_send_sends_once() {
         let mut card = Card::open(batch_facts(), Opening::Asked);
         read(&mut card);
         assert!(card.choose(1));
@@ -5836,17 +6033,22 @@ mod tests {
         read(&mut card);
         assert_eq!(card.press_enter(), Enter::ConfirmWords);
         read(&mut card);
-        assert_eq!(card.press_enter(), Enter::Advance);
+        assert_eq!(
+            card.press_enter(),
+            Enter::Nothing,
+            "Enter never opens the screen on which it sends"
+        );
+        assert!(!card.on_review());
+        assert!(card.next_tab());
         assert!(card.on_review());
         read(&mut card);
-        assert_eq!(card.press_enter(), Enter::ChooseSubmit);
-        read(&mut card);
         let Enter::Send(Reply::Batch { text, answers }) = card.press_enter() else {
-            panic!("the second Enter on the review sends");
+            panic!("one Enter on the drawn Send screen sends");
         };
         assert_eq!(text, "q1: email\nq2: the note");
         assert_eq!(answers.len(), 2);
         assert_eq!(answers[0].selected, ["email"]);
+        read(&mut card);
         assert_eq!(
             card.press_enter(),
             Enter::Nothing,
@@ -5855,22 +6057,69 @@ mod tests {
     }
 
     #[test]
-    fn a_batch_review_refuses_submit_while_a_required_question_is_open() {
+    fn an_open_required_question_keeps_send_closed_on_every_way_in() {
         let mut card = Card::open(batch_facts(), Opening::Asked);
         read(&mut card);
-        assert!(card.choose(1));
+        assert!(!card.click_tab(2, false), "a click");
+        assert!(card.side_tab(true));
+        assert!(!card.side_tab(true), "right stops at the last question");
+        assert!(card.next_tab(), "Tab wraps past the closed Send tab");
+        assert_eq!(card.tab(), 0);
+        assert!(!card.side_tab(false), "left stops at the first question");
+        assert!(card.prev_tab(), "back from the first is the last question");
+        assert_eq!(card.tab(), 1);
+        for c in "hi".chars() {
+            card.typed(c, NOW);
+        }
+        read(&mut card);
+        assert_eq!(card.press_enter(), Enter::ConfirmWords);
         read(&mut card);
         assert_eq!(card.press_enter(), Enter::Advance);
+        assert_eq!(card.tab(), 0, "Enter shows the question that is open");
+        assert!(!card.on_review());
+    }
+
+    #[test]
+    fn an_optional_question_stays_empty_and_send_still_opens() {
+        let mut facts = batch_facts();
+        facts.questions[1].required = false;
+        let mut card = Card::open(facts, Opening::Asked);
         read(&mut card);
-        assert!(card.next_tab(), "a tab move needs no answer");
-        assert!(card.on_review());
-        assert_eq!(card.unanswered_required(), ["q2"]);
-        let rows = card.review_rows(40);
-        assert!(rows[1].0.contains("Not answered yet"), "{rows:?}");
-        assert!(!rows[1].1);
+        assert!(card.choose(1));
+        assert!(card.click_tab(2, false));
+        let rows = card.review_rows();
+        assert_eq!((rows[0].number, rows[0].label.as_str()), (Some(1), "email"));
+        assert_eq!(
+            rows[0].description.as_deref(),
+            Some("One message a day, easy to search later.")
+        );
+        assert_eq!(rows[0].question, "Which channel should hold the notes?");
+        assert!(!rows[1].answered && rows[1].number.is_none());
+        assert_eq!(card.batch_answers()[1].text, "");
+        assert!(card.batch_complete());
+    }
+
+    #[test]
+    fn esc_on_the_send_screen_goes_back_with_every_pick_kept() {
+        let mut card = Card::open(batch_facts(), Opening::Asked);
         read(&mut card);
-        assert_eq!(card.press_enter(), Enter::Nothing, "submit stays refused");
-        assert!(!card.batch_complete());
+        assert!(card.choose(2));
+        assert!(card.next_tab());
+        card.typed('a', NOW);
+        assert!(card.next_tab());
+        assert_eq!(card.paste("unseen"), Typed::Nothing);
+        assert!(!card.step(true), "no answer is highlighted unseen");
+        assert_eq!(card.press_esc(), Esc::Change);
+        assert_eq!((card.tab(), card.words()), (1, "a"));
+        assert_eq!(card.batch_answers()[0].text, "chat");
+    }
+
+    #[test]
+    fn left_and_right_leave_a_card_that_opened_by_itself() {
+        let mut card = Card::open(batch_facts(), Opening::Itself(NOW));
+        read(&mut card);
+        assert!(!card.side_tab(true));
+        assert!(card.is_guest());
     }
 
     #[test]
@@ -5902,7 +6151,9 @@ mod tests {
     fn a_review_plan_at_the_smallest_window_reads_no_answer_past_its_list() {
         let mut card = Card::open(batch_facts(), Opening::Asked);
         read(&mut card);
+        assert!(card.choose(1));
         assert!(card.next_tab());
+        card.typed('a', NOW);
         assert!(card.next_tab());
         assert!(card.on_review());
         // The review rows outnumber the one answer of the last question here.

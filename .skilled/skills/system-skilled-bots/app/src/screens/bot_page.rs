@@ -967,6 +967,10 @@ pub fn talk_hit_at(
                 .map(|_| TalkHit::Steps(None)),
             ChatLine::Answer(at, row) => {
                 let item = items.get(*at)?;
+                // The steps held are of the newest run, so an ask before it opens none.
+                if let PageItem::Ask { newest, .. } = item {
+                    return newest.then_some(TalkHit::Steps(None));
+                }
                 let PageItem::Answer(asked, given) = item else {
                     return None;
                 };

@@ -1,6 +1,6 @@
 # Welcome
 
-The centred block a conversation page draws while it holds no turn yet.
+The block a conversation page draws in the transcript's space while it holds no turn yet.
 
 ![Welcome gallery](./welcome.png)
 
@@ -17,8 +17,8 @@ The centred block a conversation page draws while it holds no turn yet.
 ### Use it for
 
 - The block in place of a transcript while a conversation holds no turn.
-- Naming the chosen bot and what its last run did.
-- Offering the main keys where no bot is ready to take typing.
+- The start header for a chosen bot with an empty conversation.
+- The main keys on the centred forms.
 
 ### Use something else
 
@@ -30,80 +30,56 @@ The centred block a conversation page draws while it holds no turn yet.
 
 | Slot | Holds | Optional |
 |---|---|---|
-| Heading lines | The strong line and its quiet lines | No |
+| Start header | The program's name, its key rows and the line that says how to begin | Yes |
+| Heading lines | The strong line and its quiet lines on the centred forms | Yes |
 | Blank row | Space before the key lines | Yes |
 | Key lines | Keys in one column with their words | Yes |
 | Click line | What a click does with the mouse on | Yes |
 
+### Start header
+
+- A chosen bot with an empty conversation gets the start header at the top of the page.
+- A blank row, the name `bots` in bold Frame Blue, then a blank row open it.
+- Each key row opens on one blank cell. The key stands in Text in a column of 12 cells, its words in Faint.
+- The keys read `/` with `for commands` and `/bots` with the count of bots.
+- `Ctrl+N` reads `to open the next bot that needs you`. `Ctrl+T` reads `to read each step`.
+- `Ctrl+D` reads `twice to leave`.
+- The closing line reads `<bot> has no conversation yet. Write a message to start one.` in Faint.
+- A short page gives up key rows from the bottom so the closing line stays.
+
 ### Heading lines
 
-- Heading lines draw first and centred across the width.
-- The strong heading line is bold.
-- The quiet heading lines are in Faint.
-- The first ready line has the bot name in bold.
-- The ready count follows it in Faint.
-- The count reads `· 1 bot ready` for one bot.
-
-### Ready lines
-
-- The count reads `· N bots ready` for more bots.
-- A bot with no last run has `No run yet` in Faint as its second line.
-- A bot with a last run has a mark, a blank cell and age words in Faint as its second line.
-- The mark is `✓` in Done Green for an ended run.
-- The words read `Last run ended <age>` for an ended run.
-- The mark is `×` in Failed Dot for a failed run.
-
-### More ready lines
-
-- The words read `Last run failed <age>` for a failed run.
-- Two blank cells and the bot's news words in Faint follow the last run line where the run left news words.
-- The loading line reads `Loading the conversation.` in Faint under the bot name.
-- Each refused line is in Faint.
-- A refused line can be the first line of a failed status read.
-- A refused line can be the words of a held send step.
-
-### Other headings
-
-- The failed read form stands after a failed transcript read.
-- The no bots first line reads `No bots in this repository yet.` in bold.
-- Its second line reads `Create one with /bots:create.` in Faint.
-- The no bot chosen first line reads `No bot chosen.` in bold.
-- Its second line reads `Press Tab and pick one in the bots list.` in Faint.
-- The failed read first line reads `Could not load <bot>` in bold.
-- The cause stands in Faint under that heading line.
-
-### Failed read keys line
-
-- A third quiet line holds the refresh and detail keys for the current letter mode.
-- One blank row stands between the heading lines and the key lines where key lines draw.
+- The centred forms draw a strong heading line in bold and quiet lines in Faint.
+- The loading form names the bot in bold with the ready count in Faint, as ` · 2 bots ready`.
+- Its second line reads `Loading the conversation.` in Faint.
+- The no bots form reads `No bots in this repository yet.` in bold and `Create one with /bots:create.` in Faint.
+- The no bot chosen form reads `No bot chosen.` in bold. Its second line reads `Press Tab and pick one in the bots list.` in Faint.
+- The failed read form reads `Could not load <bot>` in bold with its cause in Faint.
+- A refused form draws each of its lines in Faint.
 
 ### Key lines
 
 - The key block centres as one block across the width.
-- Each key is in Text in a column of 15 cells.
-- Each description follows that column in Faint.
+- Each key is in Text in a column of 15 cells. Each description follows in Faint.
 - The lines read `Tab` with `bots list` and `?` with `every key`.
 - One line reads `/ Ctrl+P` with `commands`.
-- It is the last key line when the mouse is on and the form has key lines.
-
-### Click line
-
-- The click line reads `click` with `any bot, row, button`.
-- Ready and loading forms have no key lines.
+- The ready and loading forms draw no key lines.
+- The click line reads `click` with `any bot, row, button` where the mouse is on.
+- Each key line is one click target across its key and description words.
 
 ## States
 
 | State | What changes |
 |---|---|
-| `ready` | The bot name is bold with the ready count in Faint. A last run line follows. News words can follow that line |
+| `ready` | The start header stands at the top: the name `bots`, five key rows and the line that says how to begin |
 | `loading` | The bot name and the ready count stand first. `Loading the conversation.` in Faint follows |
 | `refused` | The refusal line is in Faint. A blank row follows it and the key lines follow that row |
 | `no bot` | `No bots in this repository yet.` is bold and `Create one with /bots:create.` follows in Faint |
 | `folded` | One centred line reads `? help` with no other line standing |
 | `read failed` | `Could not load <bot>` stands bold with cause and keys under it when a transcript read fails |
 | `no bot chosen` | `No bot chosen.` stands bold with the Tab line under it when bots exist and none is chosen |
-| `last run failed` | The failed mark and failure age follow the bot name when its last run failed |
-| `never ran` | `No run yet` stands under the bot name at the page top when the chosen bot has no run |
+| `last run failed` | The start header stands the same when the bot's last run failed. No run line stands in the block |
+| `never ran` | The start header stands the same for a bot that never ran. The block names no run |
 | `no click line` | The key lines end at the commands line with no click line when the mouse is off |
 
 <!-- component-pages:state-pictures:start -->
@@ -164,9 +140,9 @@ The centred block a conversation page draws while it holds no turn yet.
 
 ### Placement
 
-- The block centres in its rows with blank rows above it.
-- On a conversation page a ready block starts at the first transcript row.
-- The block draws where a conversation holds no turn.
+- The centred forms centre in their rows with blank rows above them.
+- The start header stands at the top of the page.
+- The block draws only while a conversation holds no turn.
 
 ### Truecolour and 256 colours
 
@@ -174,7 +150,7 @@ The centred block a conversation page draws while it holds no turn yet.
 - Quiet lines are in Faint.
 - Keys are in Text.
 - Descriptions are in Faint.
-- Last run marks are in Done Green and Failed Dot.
+- The start header's name draws bold in Frame Blue.
 - No fill draws in any look.
 
 ### At 16 colours
@@ -187,13 +163,10 @@ The centred block a conversation page draws while it holds no turn yet.
 - Mono draws no colour.
 - Mono draws no fill.
 - The bold heading stays bold in mono.
-- Last run marks keep their signs in mono.
 
 ### ASCII look
 
 - The separator is `-` with `--ascii`.
-- A done last run mark is `+` with `--ascii`.
-- A failed last run mark is `x` with `--ascii`.
 
 ## Keyboard and mouse
 
@@ -215,6 +188,7 @@ The centred block a conversation page draws while it holds no turn yet.
 - A click on the `/ Ctrl+P` line opens the command menu.
 - A click on the click line focuses the composer where a bot is chosen.
 - A click there focuses the composer only where the composer is not held.
+- The start header's rows take no click.
 
 ### Folded line click
 

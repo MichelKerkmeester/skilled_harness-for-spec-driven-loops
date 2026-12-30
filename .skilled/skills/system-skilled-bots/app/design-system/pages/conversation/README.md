@@ -25,7 +25,7 @@ The whole terminal page where you talk with the shown bot and watch its work.
 |---|---|---|
 | Transcript | Turns, run events and day lines in time order | [Turn](../../components/molecules/turn/README.md), [Timeline event](../../components/organisms/timeline-event/README.md) |
 | Fixed rows | Notice, held step, search or rename prompt, queued line, file list, folded question and working line | [Working line](../../components/molecules/working-line/README.md) |
-| Input | The draft between two full width rules at the foot | [Composer](../../components/organisms/composer/README.md) |
+| Input | The draft between two accent rules at the foot, opening on a bare `❯` | [Composer](../../components/organisms/composer/README.md) |
 | Question screen | An open question in the place of the input | [Question card](../../components/organisms/question-card/README.md) |
 | Footer | Two quiet lines under the input lower rule | [Footer keys](../../components/organisms/footer-keys/README.md) and [Status line](../../components/molecules/status-line/README.md) |
 
@@ -69,6 +69,8 @@ The whole terminal page where you talk with the shown bot and watch its work.
 
 - Newest lines stand at the bottom and turns stand in time order.
 - One blank row parts two turns. A blank row stands above each day line.
+- A turn ends with one quiet closing row, `✻ Turn took 21s (8 steps · 13:37)`. A failed turn draws red and ends on `· /ask why for the reason`.
+- An open ask stands in the transcript as `● Ask 1 question`, with `✻ Waiting for your answer (asked HH:MM)` under it while it waits.
 - A fixed row above the input stands only while it has something to say.
 - The fixed rows stand in this order: notice, held step, search or rename prompt, queued line and file list. Then come the folded question and the working line.
 - On the first footer line a warning takes the place of the repository and the bot.
@@ -82,8 +84,9 @@ The whole terminal page where you talk with the shown bot and watch its work.
 
 ### Runs on the page
 
-- The working line is the only row that says a run works.
-- The working line stands for any run at work of the shown bot. It also stands for a run that no send from this app started.
+- The working line is the only row that says a run works. It stands for any run at work of the shown bot, even one no send from this app started.
+- The working line names the step the runtime reports. Its facts stand in brackets: the time, the tokens out, the step count and the key that shows the steps.
+- Below 81 columns the step count drops out of the working line. The line keeps the time and the tokens.
 - Steps of the run at work stand at the message column. The newest thought always stands among them.
 - Below 24 rows and while a question card holds the page the steps stand one to a row.
 - Four steps stand on a wide page. Three stand on a narrower one.
@@ -101,6 +104,7 @@ The whole terminal page where you talk with the shown bot and watch its work.
 
 - `Enter` or a letter starts a message when the page holds the keys.
 - `Enter` sends the draft while typing. While a send is out it queues one draft.
+- A next `Enter` sends only 700 ms after one that did something.
 - `Ctrl+J` adds a new line without sending. `Esc` keeps the draft while typing.
 - `Ctrl+S` sets the draft aside while typing. Press it again to bring the draft back.
 - `Ctrl+G` edits the draft in the editor. `Ctrl+U` clears it while typing.

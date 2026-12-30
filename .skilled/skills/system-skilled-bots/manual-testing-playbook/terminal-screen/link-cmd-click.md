@@ -1,7 +1,7 @@
 ---
 title: "BOT-074 -- A modified click opens a reply's link and a missing opener says why"
 description: "This scenario proves that a Cmd-click on macOS, or a Ctrl-click elsewhere, opens an `https` link from a reply in the browser, that a plain click on the link selects nothing, that a double-click selects the link as one word and copies it on release, that a modified click on a file path opens nothing, and that a screen whose `PATH` holds no opener reads `Open failed:` with the reason on the footer's first line."
-version: 1.0.14.0
+version: 1.0.15.0
 ---
 
 # BOT-074 -- A modified click opens a reply's link and a missing opener says why
@@ -50,9 +50,9 @@ The failure half matters as much as the success half. The opener is spawned by n
 
 > **One reserved address.** The only address the open turns can reach is `https://example.com/docs`. The `example.com` domain is reserved for examples in documentation, so a passing run proves the hand-off to the browser without touching a real site. No other turn in this scenario opens anything.
 
-> **The size matters.** Resize the terminal to 100 columns by 30 rows before the first turn. The reply draws on one row at this width, so the link is one word under the pointer rather than two halves of a wrap, and a wrapped link is one a modified click cannot open whole.
+> **The size matters.** Resize the terminal to 100 columns by 30 rows before the first turn. The reply draws on one row at this width, so the link is one word under the pointer rather than two halves of a wrap.
 
-> **The key and the program differ by platform.** The modified key is `Cmd` on macOS and `Ctrl` elsewhere, and a terminal that reports the key as `Super` is taken as well. The opener program is `open` on macOS and `xdg-open` elsewhere. Read both once in the help panel's `Mouse` section and use this machine's pair throughout.
+> **The key and the program differ by platform.** The modified key is `Cmd` on macOS and `Ctrl` elsewhere, and a terminal that reports the key as `Super` is taken as well. The opener program is `open` on macOS and `xdg-open` elsewhere. The help panel's `Mouse` section names the key as `Cmd-click open link` or `Ctrl-click open link`; use this machine's pair throughout.
 
 > **The toast lasts three seconds.** A copy line and a failed open line each hold the footer's first line for three seconds. Read the row at once after the click that draws it.
 
@@ -99,8 +99,8 @@ rm -rf "$W" && unset -f penv pbots pui
 ### Turn 1 -- the send draws the reply with the link and the file path
 
 - Action: type `links please`, then press `Enter`.
-- Expected: the operator's own line draws as typed on its grey band, opening on the prompt mark as ` ❯ links please` under a head row that stands empty.
-- Expected: the stand-in prints `$W/reply.md`, so the run stands as one line, `✓ done in <n>s` with `Ctrl+T Steps` at its right edge. Under it the reply draws under a head row that stands empty, opening on the round reply mark as ` ● Docs at https://example.com/docs and the file src/app.rs`, the line whole on one row.
+- Expected: the operator's own line draws as typed on its band, opening on the prompt mark as ` ❯ links please` under a head row that stands empty.
+- Expected: the stand-in prints `$W/reply.md`, so the reply draws under a head row that stands empty, opening on the round reply mark as ` ● Docs at https://example.com/docs and the file src/app.rs`, the line whole on one row, and the turn closes under the reply with the quiet line ` ✻ Turn took <n>s` and its step count and clock in brackets.
 - Expected: each turn opens on its own mark, the operator's on the prompt mark and the reply's on the round reply mark, neither draws a facts line under it, and no row of the reply draws a backtick.
 
 ### Turn 2 -- the modified click opens the link
@@ -164,10 +164,10 @@ Copy the whole frame at five moments: after Turn 1, where the operator's row and
 
 ### Failure Triage
 
-1. `error: manifest path ... does not exist`: the phase 003 crate is missing. Read the crate list in the phase 003 spec before running any turn.
+1. `error: manifest path ... does not exist`: the app crate is missing. Check that the checkout holds `.skilled/skills/system-skilled-bots/app/` before running any turn.
 2. Every click does nothing and no selection ever draws: capture is off for this launch. Check the launch line for `--no-mouse` or `TERM=dumb` and relaunch plainly, because only a capturing screen reports the mouse.
 3. The send appends a turn whose text is `stub done`: `$W/bin/codex` did not win on `PATH`, so the shipped stub answered and the reply holds no link. Run `ls "$W/bin"`, rewrite the stand-in and send again.
-4. The modified click opens nothing in the first screen: the reply wrapped so the link is two half words, the press landed off the body, or the terminal did not report the modifier. Widen the terminal so the reply holds one row, click the middle of the URL and read the key the help panel's `Mouse` section names for this terminal.
+4. The modified click opens nothing in the first screen: the press landed off the body or off the link's word, or the terminal did not report the modifier. Click the middle of the URL and read the key the help panel's `Mouse` section names for this terminal.
 5. The link opens on the plain click of Turn 3: a modifier was still held or the terminal reports one stuck on. Release every modifier and press once more.
 6. The double-click selects only part of the link: the two presses landed more than half a second apart or on different cells, so the screen counted two single clicks. Press twice, fast, on the same cell.
 7. `Copy failed:` where `Copied` was expected in Turn 4: the machine has no clipboard tool, which is the copy's business and not the selection's. Read the tools the row names, install one, or read the reversed selection as the turn's subject.
@@ -195,13 +195,13 @@ Copy the whole frame at five moments: after Turn 1, where the operator's row and
 | `.skilled/skills/system-skilled-bots/app/src/update/mod.rs` | The open effect keeps the cell inside the body and hands it to the link read, the multi-click arm selects the double-clicked word, and the click and release arms hold the plain click and the copy on release |
 | `.skilled/skills/system-skilled-bots/app/src/selection.rs` | The word reader that makes a URL one word, the sentence punctuation it drops, and the link read that opens only words starting `https://` or `http://` |
 | `.skilled/skills/system-skilled-bots/app/src/app.rs` | The opener defaults to `open` on macOS and `xdg-open` elsewhere, the open spawns it on a thread of its own and leaves the `Open failed:` toast on a failure, and the half second a double-click has |
-| `.skilled/skills/system-skilled-bots/app/src/cli/child.rs` | The helper runner that spawns the opener program by name, so a program the `PATH` lacks fails as the program's name and `not found` |
+| `.skilled/skills/system-skilled-bots/app/src/cli/parse.rs` | `run_helper`, the helper runner that spawns the opener program by name, so a program the `PATH` lacks fails as the program's name and `not found` |
 | `.skilled/skills/system-skilled-bots/app/src/components/status_line.rs` | Draws the toast on the footer's first line, the failed mark with the text, ahead of every other line the row holds |
 | `.skilled/skills/system-skilled-bots/app/src/clipboard.rs` | The copy toast's words, `Copied N characters with` and `Copy failed:`, and `no clipboard tool` where it found none |
 | `.skilled/skills/system-skilled-bots/app/src/components/turn.rs` | The head row of a turn, empty while the band and the mark name the speaker, and the mark each turn opens on |
 | `.skilled/skills/system-skilled-bots/app/tests/chat.rs` | `tx_26_a_modified_click_opens_a_web_link_and_a_plain_click_selects_nothing`, which maps `Ctrl` and `Super` to the open and a plain press to a click, and `tx_26_a_double_click_selects_a_word_and_a_triple_click_its_line` |
 | `.skilled/skills/system-skilled-bots/app/tests/end_to_end.rs` | `tx_26_a_ctrl_click_runs_the_opener_with_the_link`, which runs a fake opener and then a missing one and asserts the `Open failed:` toast |
-| `.skilled/skills/system-skilled-bots/USER-GUIDE.md` | The mouse paragraph, whose sentence names the plain click on a link that selects nothing |
+| `.skilled/skills/system-skilled-bots/USER-GUIDE.md` | Section 6's bot page paragraph, which names `Cmd`-click or `Ctrl`-click opening an `http` or `https` link |
 
 ---
 

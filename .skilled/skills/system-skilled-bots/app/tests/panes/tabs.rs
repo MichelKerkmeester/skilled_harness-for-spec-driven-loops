@@ -12,7 +12,7 @@ use bots_tui::keys::Key;
 use bots_tui::model::{BoardRow, StatusRow, TimelinePayload};
 use bots_tui::screens::bot_panel::{hit_at, Hit};
 use bots_tui::state::{
-    tab_order, ChatMode, ChatOk, ChatSending, Effect, Group, Msg, Payload, Read, Size, State,
+    tab_order, ChatMode, ChatOk, ChatSending, Effect, Msg, Payload, Read, Size, State,
 };
 use bots_tui::update::tabs::{close_tab, open_or_focus};
 use bots_tui::update::update;
@@ -306,14 +306,20 @@ fn narrow_panel_keeps_each_age_beside_its_name() {
     state
         .aliases
         .insert("hello".into(), "hello-with-a-long-name".into());
-    let drawn = list_at(&state, 80, 24, Options::default());
+    let mut open = state.clone();
+    press(&mut open, Key::Alt('s'));
+    let drawn = draw_frame(&open, 80, 24, Options::default());
+    // The page stays in view above the list and names the shown bot too, so each row is read
+    // inside the list's own region.
+    let place = bots_tui::screens::bot_panel::list_place(&open).rows;
+    let listed = usize::from(place.y)..usize::from(place.bottom());
     for (name, age) in [
-        ("hello-with-a-long-name", "2m"),
-        ("digest", "9m"),
-        ("nightly-report", "4m"),
-        ("archive", "1h"),
+        ("hello-with-a-long-name", "2m ago"),
+        ("digest", "9m ago"),
+        ("nightly-report", "4m ago"),
+        ("archive", "1h ago"),
     ] {
-        let row = drawn
+        let row = drawn[listed.clone()]
             .iter()
             .find(|row| row.contains(&format!(" {name}")))
             .unwrap_or_else(|| panic!("{name} is not listed: {drawn:#?}"));
@@ -323,7 +329,7 @@ fn narrow_panel_keeps_each_age_beside_its_name() {
         );
     }
     // A bot that is switched off reads idle in the layer, the group's own word beside its mark.
-    let row = drawn
+    let row = drawn[listed.clone()]
         .iter()
         .find(|row| row.contains(" archive"))
         .expect("archive is listed");
@@ -333,8 +339,8 @@ fn narrow_panel_keeps_each_age_beside_its_name() {
     );
 }
 
-/// The picked and the background bots both keep their question rows under their own row in the
-/// list layer, the headings keep their counts, and each click lands on the row drawn there.
+/// The picked and the background bots both keep their question on their own row in the list
+/// layer, the title counts the waiting bots, and each click lands on the row drawn there.
 #[test]
 fn panel_tab_active_row_keeps_its_subtitle() {
     let mut state = world(120, 32);
@@ -350,26 +356,25 @@ fn panel_tab_active_row_keeps_its_subtitle() {
         .find(|row| drawn[*row].contains(" digest"))
         .expect("the layer lists digest");
     assert!(
-        drawn[digest_row + 1].contains("Which channel?"),
+        drawn[digest_row].contains("Which channel?"),
         "{:?}",
-        drawn[digest_row + 1]
+        drawn[digest_row]
     );
     let hello_row = listed
         .clone()
         .find(|row| drawn[*row].contains(" hello"))
         .expect("the layer lists hello");
     assert!(
-        drawn[hello_row + 1].contains("Ship the release?"),
+        drawn[hello_row].contains("Ship the release?"),
         "{:?}",
-        drawn[hello_row + 1]
+        drawn[hello_row]
     );
     assert!(
-        drawn.iter().any(|row| row.contains("Needs you  2")),
-        "the headings keep their counts: {drawn:#?}"
+        drawn.iter().any(|row| row.contains("? 2 need you")),
+        "the title counts the waiting bots: {drawn:#?}"
     );
-    // Each row's click hit names what the row draws: a bot's row means that bot, a question row
-    // means the bot it stands under, a folded quiet heading means its group, and any other row
-    // means nothing.
+    // Each row's click hit names what the row draws: a bot's row means that bot, another
+    // repository's row means that repository, and any other row means nothing.
     for (index, row) in drawn.iter().enumerate() {
         let hit = hit_at(&open, index as u16);
         if !listed.contains(&index) {
@@ -382,22 +387,8 @@ fn panel_tab_active_row_keeps_its_subtitle() {
         match (named, hit) {
             (Some(bot), Some(Hit::Bot(id))) => assert_eq!(id, bot, "row {index}: {row:?}"),
             (Some(bot), other) => panic!("row {index} names {bot} but hits {other:?}: {row:?}"),
-            (None, Some(Hit::Bot(id))) => assert!(
-                row.starts_with("    "),
-                "row {index} hits {id} but draws neither a name nor a question row: {row:?}"
-            ),
-            (None, Some(Hit::Group(group, _))) => {
-                // Only a quiet group's heading takes a click, to fold the group or open it again.
-                let words = match group {
-                    Group::Scheduled => "Scheduled",
-                    Group::Done => "Done",
-                    Group::Idle => "Idle",
-                    other => panic!("row {index} hits the non-quiet group {other:?}: {row:?}"),
-                };
-                assert!(
-                    row.contains(words),
-                    "row {index} hits {group:?} but draws no heading: {row:?}"
-                );
+            (None, Some(Hit::Bot(id))) => {
+                panic!("row {index} hits {id} but draws no bot name: {row:?}")
             }
             (None, Some(Hit::Elsewhere(_))) => {}
             (None, None) => {}
@@ -506,10 +497,11 @@ fn list_layer_size_sweep() {
                 add_bot(&mut state, name);
                 let drawn = list_at(&state, cols, rows, opts);
                 assert_eq!(drawn.len(), usize::from(rows), "{at} {label}");
-                // A name too long for its row is cut with the ellipsis at the frame's edge; a row
-                // below the fold waits behind the scroll cue the list counts at its foot. A wide
+                // A name too long for its row is cut in its middle with the ellipsis, which keeps
+                // both ends, so the row is found by the first characters of the name; a row below
+                // the fold waits behind the scroll cue the list counts at its foot. A wide
                 // character fills two cells, so the rows are read with their spaces squashed out.
-                let head: String = name.chars().take(6).collect();
+                let head: String = name.chars().take(4).collect();
                 let squashed = |row: &String| row.chars().filter(|c| *c != ' ').collect::<String>();
                 match drawn.iter().find(|row| squashed(row).contains(&head)) {
                     Some(row) if !squashed(row).contains(name.as_str()) => assert!(
@@ -676,13 +668,13 @@ fn land_show(state: &mut State, id: &str) {
     );
 }
 
-/// Walking the bots panel previews each bot without opening a tab for it, so the open tabs stay
-/// as they were, and the preview gains its tab once its page takes the keys.
+/// Walking the bots list moves its pick without opening a tab, so the open tabs stay as they
+/// were, and the picked bot gains its tab once Enter gives its page the keys.
 #[test]
 fn a_panel_walk_opens_no_tab_until_the_page_takes_the_keys() {
     let mut state = world(120, 32);
     open_all(&mut state, &["digest"]);
-    state.zone = bots_tui::state::Zone::Panel;
+    bots_tui::state::open_list(&mut state);
     let open = |state: &State| -> Vec<String> {
         state.tabs.open.iter().map(|bot| bot.0.clone()).collect()
     };
@@ -690,9 +682,14 @@ fn a_panel_walk_opens_no_tab_until_the_page_takes_the_keys() {
         press(&mut state, Key::Down);
         assert_eq!(open(&state), vec!["digest"], "the walk opened a tab");
     }
-    let previewed = active(&state).expect("the walk shows a bot");
-    assert_ne!(previewed, "digest");
+    let picked = bots_tui::state::picked_bot(&state)
+        .expect("the walk picks a bot")
+        .to_string();
+    assert_ne!(picked, "digest");
+    // The page still shows the bot it showed before the walk.
+    assert_eq!(active(&state).as_deref(), Some("digest"));
+    state.footer_unseen = false;
     press(&mut state, Key::Enter);
     assert_eq!(state.zone, bots_tui::state::Zone::Pane);
-    assert_eq!(open(&state), vec!["digest".to_string(), previewed]);
+    assert_eq!(open(&state), vec!["digest".to_string(), picked]);
 }

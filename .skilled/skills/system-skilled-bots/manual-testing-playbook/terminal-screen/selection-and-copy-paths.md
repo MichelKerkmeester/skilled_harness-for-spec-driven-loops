@@ -1,7 +1,7 @@
 ---
 title: "BOT-073 -- Every selection the body marks is copied, and the footer's first line names the path it took"
 description: "This scenario proves that a drag across a reply reverses its cells and on release leaves `Copied 9 characters with pbcopy` on the footer's first line while `pbpaste` prints `stub done`, that a double click takes the word and a triple click the whole drawn line, that `Ctrl+Shift+C` copies the held selection again and does nothing with nothing selected, that an arrow key, `Enter`, a typed character, a wheel step, a click, a tab change and a resize each clear the selection, and that the copy names `pbcopy and tmux`, `OSC 52` or `Copy failed: pbcopy not found` as the environment says."
-version: 1.0.17.0
+version: 1.0.18.0
 ---
 
 # BOT-073 -- Every selection the body marks is copied, and the footer's first line names the path it took
@@ -101,7 +101,7 @@ rm -rf "$W" && unset -f penv pbots pui
 
 - Action: type `hello` and press `Enter`, then wait for the reply.
 - Expected: the transcript draws the operator's turn `hello` on its band under a head row that draws empty, because the band and the mark name the speaker already, its row reading ` ❯ hello`. The reply `stub done` draws under its own head row, which draws empty and stands where a blank separated the turns before, its row reading ` ● stub done`. Both turns open on a mark, the operator's on the prompt sign `❯` and the reply's on the round mark `●`, and neither draws a facts line under it.
-- Expected: the composer's hint comes back after the send, so its row reads `❯ Message pb-chat`. No tab row, header line or key legend draws on the page: the transcript opens on its first row, and the input stands between two rules at the foot with the two quiet footer lines under it.
+- Expected: the composer's row reads a bare `❯` after the send, because the draft left with it. No tab row, header line or key legend draws on the page: the transcript opens on its first row, and the input stands between two rules at the foot with the two quiet footer lines under it.
 
 ### Turn 2 -- the drag marks the cells and the release copies them
 
@@ -132,11 +132,11 @@ rm -rf "$W" && unset -f penv pbots pui
 - Expected: `Up` recalls the last sent line `hello` into the draft and drops the mark, because a key that moves the draft clears the selection.
 - Expected: the second `Ctrl+Shift+C` draws no toast and changes no cell, because with nothing selected the copy key does nothing.
 - Action: press `Ctrl+U` to empty the draft, then `Ctrl+C` once.
-- Expected: `Ctrl+U` empties the draft the recall filled, and `Ctrl+C` then leaves typing rather than copying or quitting, so the caret leaves the input row, the composer still reads `❯ Message pb-chat` and no copy line draws.
+- Expected: `Ctrl+U` empties the draft the recall filled, and `Ctrl+C` then leaves typing rather than copying or quitting, so the caret leaves the input row, the composer still reads a bare `❯` and no copy line draws.
 - Action: press `Ctrl+C` again, then `Esc`.
 - Expected: with the composer left and the draft empty, `Ctrl+C` is this screen's exit key, so the footer's first line reads `Second Ctrl+C quits`, which is the key `Ctrl+Shift+C` did not act as, and `Esc` puts the hint away without quitting.
 - Action: press `Enter` to type again.
-- Expected: `Enter` returns to the composer on the empty draft, so its row reads `❯ Message pb-chat` and the caret stands in it again.
+- Expected: `Enter` returns to the composer on the empty draft, so its row reads a bare `❯` and the caret stands in it again.
 
 ### Turn 6 -- an arrow key, `Enter` and a typed character each clear the selection
 
@@ -247,7 +247,7 @@ Copy the whole frame at seven decisive moments: the reply row with the drag's re
 | `.skilled/skills/system-skilled-bots/app/tests/end_to_end.rs` | Asserts the local tool, the tmux buffer, the OSC 52 path and the failure row |
 | `.skilled/skills/system-skilled-bots/app/tests/chat.rs` | Asserts the toast's text and that it expires |
 
-The operator-facing contract for the gestures is [SOURCE: .skilled/skills/system-skilled-bots/USER-GUIDE.md:1376]. The result line is `toast_text`, and the paths it names are chosen per environment by `Clipboard::plan`, both in [SOURCE: .skilled/skills/system-skilled-bots/app/src/clipboard.rs].
+The result line is `toast_text`, and the paths it names are chosen per environment by `Clipboard::plan`, both in [SOURCE: .skilled/skills/system-skilled-bots/app/src/clipboard.rs]. The gestures themselves are pinned by the app's own tests in `src/selection.rs` and `tests/end_to_end.rs`; no operator guide page documents them.
 
 ---
 

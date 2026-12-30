@@ -61,8 +61,8 @@ use crate::common::sheet_lines::{every_glyph, every_ink, every_role, every_spaci
 /// The state count of each component, alphabetical, so a component cannot lose a state unnoticed.
 ///
 /// A component is a file under `src/components`, named without its `.rs`, and its count is the
-/// number of gallery entries it holds. The counts add up to the library's 270 states.
-const STATES: [(&str, usize); 35] = [
+/// number of gallery entries it holds. The counts add up to the library's 257 states.
+const STATES: [(&str, usize); 34] = [
     ("activity_row", 0),
     ("button_look", 6),
     ("composer", 13),
@@ -71,7 +71,6 @@ const STATES: [(&str, usize); 35] = [
     ("empty_state", 3),
     ("first_run", 4),
     ("footer_keys", 17),
-    ("group_heading", 11),
     ("header", 12),
     ("health_page", 6),
     ("help_panel", 4),
@@ -89,7 +88,7 @@ const STATES: [(&str, usize); 35] = [
     ("schedule_line", 8),
     ("scroll_marker", 11),
     ("selection_mark", 1),
-    ("sidebar", 11),
+    ("sidebar", 10),
     ("slash_list", 8),
     ("status_line", 13),
     ("status_mark", 9),

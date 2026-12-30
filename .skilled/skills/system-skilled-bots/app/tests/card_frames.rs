@@ -3386,23 +3386,36 @@ fn a_batch_boxed_frame_shows_tabs_descriptions_and_the_review() {
     assert!(text.contains("Which channel should"), "{text}");
     assert!(text.contains("One message a day"), "{text}");
     assert!(text.contains("email"), "{text}");
-    // The second tab opens the second question with its own replies. At this width the
-    // row scrolls, so Submit stands beside the second tab and not beside the first.
+    // The tab row names Question 1 to Question N and Send.
+    assert!(text.contains("Question 1"), "{text}");
+    assert!(text.contains("Send"), "{text}");
+    // The second tab opens the second question with its own replies.
     assert!(open.card().next_tab());
     let drawn = open.show();
     let text = text_of(&drawn).join("\n");
-    assert!(text.contains("Submit"), "{text}");
+    assert!(text.contains("Question 2"), "{text}");
     assert!(text.contains("Should the old build"), "{text}");
     assert!(text.contains("delete them"), "{text}");
     assert!(text.contains("Frees the checkout"), "{text}");
-    // The review lists both questions and names the missing answers.
+    // Send stays shut while a required question is open: the next Tab wraps to Question 1.
+    assert!(open.card().next_tab());
+    assert!(!open.card().on_review());
+    assert_eq!(open.card().tab(), 0);
+    // Both questions answered, the Send screen opens and lists each with its answer.
+    open.show();
+    assert!(open.card().choose(1));
+    open.show();
+    assert!(open.card().next_tab());
+    open.show();
+    assert!(open.card().choose(2));
+    open.show();
     assert!(open.card().next_tab());
     assert!(open.card().on_review());
     let drawn = open.show();
     let text = text_of(&drawn).join("\n");
-    assert!(text.contains("q1:"), "{text}");
-    assert!(text.contains("Not answered yet"), "{text}");
-    assert!(text.contains("Submit answers"), "{text}");
+    assert!(text.contains("Question 1: 1. email"), "{text}");
+    assert!(text.contains("Question 2: 2. delete them"), "{text}");
+    assert!(text.contains("Send answers"), "{text}");
 }
 
 #[test]
@@ -3524,9 +3537,15 @@ fn a_batch_description_and_tab_label_draw_their_hidden_characters_by_name() {
     );
     let drawn = open.draw();
     let lines = text_of(&drawn);
+    // The tabs name Question 1 to Question N, so a hidden character of a question text draws by
+    // name where the question stands, not on a tab.
     let tab_row = lines
         .iter()
-        .find(|line| line.contains("Should the old") && line.contains('…'))
+        .find(|line| line.contains("Question 1") && line.contains("Send"))
         .expect("the tab row stands drawn");
-    assert!(tab_row.contains("<U+202E>"), "{tab_row}");
+    assert!(!tab_row.contains("<U+202E>"), "{tab_row}");
+    assert!(
+        lines.iter().any(|line| line.contains("<U+202E>")),
+        "the hidden character is not named where the question stands: {lines:?}"
+    );
 }

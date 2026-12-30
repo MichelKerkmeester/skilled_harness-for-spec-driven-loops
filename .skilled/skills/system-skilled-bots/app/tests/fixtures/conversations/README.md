@@ -28,8 +28,8 @@ The `conversations` test target (`tests/conversations.rs`) reads all six and dra
 | `code-languages.json` | 12 messages. Fenced blocks tagged `rust`, `python`, `typescript`, `bash`, `json`, `yaml` and `diff`, one untagged block and one line over 120 characters | a highlight frame test per tag, the `Alt+H` toggle test, a screenshot shot of code |
 | `long-wrapped.json` | 40 messages. Twelve bot replies are single paragraphs over 400 characters, six human lines run over 200 characters | the scroll and `Jump to bottom` tests, a narrow-width wrap test, the phone-size shots |
 | `cjk-and-emoji.json` | 8 messages. Japanese, Chinese, Korean and Arabic text, a ZWJ family emoji, a flag, a skin tone, keycaps, a combining accent, a long CJK line with no space and a code block with CJK comments | a wide-character width test, a selection test over wide cells, a screenshot shot |
-| `failed-turn.json` | 12 messages. A failed reply `failed: executor exited 1`, the same line sent again and answered, a parked `needs you:` reply and a reply holding `[redacted: deploy-token]` | the failed, parked and redacted frame tests on a long transcript, the Chat fields panel test |
-| `empty-reply.json` | 6 messages. One reply with empty text and one holding only blank lines and spaces | an empty-reply frame test, which pins what a bare bullet draws |
+| `failed-turn.json` | 12 messages. A failed reply `failed: executor exited 1`, the same line sent again and answered, a parked `needs you:` reply and a reply holding `[redacted: deploy-token]` | the failed, parked and redacted frame tests on a long transcript, the Detail panel test |
+| `empty-reply.json` | 6 messages. One reply with empty text and one holding only blank lines and spaces | an empty-reply frame test, which pins the `(empty reply)` words an empty reply draws |
 
 ---
 

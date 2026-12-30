@@ -15,7 +15,7 @@ use bots_tui::state::{
 };
 use bots_tui::update::update;
 
-use super::support::{base, draw_frame, hello, land_chat, no_question};
+use super::support::{base, draw_frame, draw_frame_seen, hello, land_chat, no_question};
 use super::type_text;
 
 /// A conversation page at one size with the transcript landed and no question waiting.
@@ -267,8 +267,9 @@ fn a_confirm_that_does_not_fit_is_never_sent() {
             Some((Verb::Pause, long.clone())),
             "{cols}x{rows}: the pause entry raised no confirm"
         );
-        // The loop draws a whole frame between keys, which clears the Enter guard.
-        let frame = draw_frame(&state, cols, rows);
+        // The loop draws a whole frame between keys and tells the state what it showed, which
+        // clears the Enter guard.
+        let frame = draw_frame_seen(&mut state, cols, rows);
         state.footer_unseen = false;
         assert!(
             !frame.iter().any(|row| row.contains("Its schedule stops")),
@@ -299,7 +300,7 @@ fn a_confirm_that_does_not_fit_is_never_sent() {
                 .is_some_and(|palette| palette.confirming()),
             "{cols}x{rows}: the short confirm raised no question"
         );
-        let frame = draw_frame(&short, cols, rows);
+        let frame = draw_frame_seen(&mut short, cols, rows);
         short.footer_unseen = false;
         assert!(
             frame.iter().any(|row| row.contains("Its schedule stops")),

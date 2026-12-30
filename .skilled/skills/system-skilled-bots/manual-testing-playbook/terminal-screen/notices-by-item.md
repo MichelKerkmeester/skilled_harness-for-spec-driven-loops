@@ -1,7 +1,7 @@
 ---
 title: "BOT-103 -- A notice names the bot and the question that waits, and a failed run posts its own under --bell-failed"
 description: "This scenario proves that under `--bell-failed` the screen posts one OSC 9 notification naming the bot and the first words of the question that waits, never the old count wording, and one per failed run naming the bot, by counting the bytes the screen wrote."
-version: 1.0.9.0
+version: 1.0.10.0
 ---
 
 # BOT-103 -- A notice names the bot and the question that waits, and a failed run posts its own under --bell-failed
@@ -102,7 +102,7 @@ rm -rf "$W" && unset -f bot
 ### Turn 1 -- the screen opens with nothing waiting
 
 - Action: run the block and wait for the first reads to land.
-- Expected: the first status read chooses `pb-ask` and opens its page, because the world remembers no last bot and `pb-ask` stands first in the read. The bots list starts closed, and no tab row, header line or key legend draws on the page. The welcome block reads `pb-ask · 2 bots ready` with `No run yet` under it, and the input stands between two rules at the foot with the row `❯ Message pb-ask`. No notification has posted.
+- Expected: the first status read chooses `pb-ask` and opens its page, because the world remembers no last bot and `pb-ask` stands first in the read. The bots list starts closed, and no tab row, header line or key legend draws on the page. While the transcript read is out the page shows the loading block, `pb-ask · 2 bots ready` with `Loading the conversation.` under it; once that read lands the conversation is empty, so the page opens on the start header: the name `bots`, the key rows `/`, `/bots`, `Ctrl+N`, `Ctrl+T` and `Ctrl+D`, and the line `pb-ask has no conversation yet. Write a message to start one.`, and the input stands between two rules at the foot with a bare `❯`. No notification has posted.
 
 ### Turn 2 -- a question parks and a run fails
 

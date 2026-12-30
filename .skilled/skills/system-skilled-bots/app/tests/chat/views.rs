@@ -223,7 +223,7 @@ fn esc_closes_the_list_and_keeps_draft_caret_and_scroll() {
 }
 
 /// Enter on the picked bot of the list opens that bot's page: the list closes and the picked bot
-/// becomes the shown one.
+/// becomes the shown one. Moving the pick shows nothing on its own; only Enter opens it.
 #[test]
 fn enter_opens_the_picked_bot() {
     let mut state = page_state();
@@ -232,9 +232,15 @@ fn enter_opens_the_picked_bot() {
     update(&mut state, Msg::Key(Key::Alt('s')));
     assert!(state.list_open, "Alt+S did not open the list layer");
 
-    // Down moves the pick to another bot.
+    // Down moves the pick to another bot and shows nothing yet.
     update(&mut state, Msg::Key(Key::Down));
-    let picked = bots_tui::state::shown_bot(&state).map(str::to_string);
+    let picked = bots_tui::state::picked_bot(&state).map(str::to_string);
+    assert!(picked.is_some(), "Down moved the pick to no bot: {state:?}");
+    assert_eq!(
+        bots_tui::state::shown_bot(&state).map(str::to_string),
+        before,
+        "moving the pick showed a bot before Enter"
+    );
 
     // Once the list stands on the screen, Enter opens the picked bot and closes the list.
     state.footer_unseen = false;

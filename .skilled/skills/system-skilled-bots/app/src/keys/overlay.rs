@@ -159,6 +159,24 @@ pub const OVERLAY_ROWS: &[Row] = &[
     Row {
         context: Context::Overlay,
         key: KeyMatch::Exact(Key::Left),
+        when: &[When::Batch, When::NotTyping],
+        action: Action::CaretLeft,
+        label: "←→ Questions",
+        description: "Show the question beside this one, or the Send screen once it is open",
+        line: FooterLine::Help,
+    },
+    Row {
+        context: Context::Overlay,
+        key: KeyMatch::Exact(Key::Right),
+        when: &[When::Batch, When::NotTyping],
+        action: Action::CaretRight,
+        label: "←→ Questions",
+        description: "Show the question beside this one, or the Send screen once it is open",
+        line: FooterLine::Help,
+    },
+    Row {
+        context: Context::Overlay,
+        key: KeyMatch::Exact(Key::Left),
         when: &[When::NotTyping],
         action: Action::CaretLeft,
         label: "←→ Until",
@@ -349,11 +367,20 @@ pub const OVERLAY_ROWS: &[Row] = &[
     // and before the Tab that gives the keys to the bots list on every other card.
     Row {
         context: Context::Card,
+        key: KeyMatch::Exact(Key::ShiftTab),
+        when: &[When::Batch],
+        action: Action::PrevQuestionTab,
+        label: "Shift+Tab Previous question",
+        description: "Show the question before this one on this card",
+        line: FooterLine::Help,
+    },
+    Row {
+        context: Context::Card,
         key: KeyMatch::Exact(Key::Tab),
         when: &[When::Batch],
         action: Action::NextQuestionTab,
         label: "Tab Next question",
-        description: "Show the next question of this card, or its review at the end",
+        description: "Show the next question of this card, or the Send screen once it is open",
         line: FooterLine::Help,
     },
     Row {
@@ -362,7 +389,7 @@ pub const OVERLAY_ROWS: &[Row] = &[
         when: &[When::Batch],
         action: Action::NextQuestionTab,
         label: "Alt+] Next question",
-        description: "Show the next question of this card, or its review at the end",
+        description: "Show the next question of this card, or the Send screen once it is open",
         line: FooterLine::Help,
     },
     Row {

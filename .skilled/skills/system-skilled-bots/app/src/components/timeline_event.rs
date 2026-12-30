@@ -2,8 +2,8 @@
 // MODULE: Timeline Event
 // ───────────────────────────────────────────────────────────────────
 
-//! One run on a bot's page as its detail or its last steps and the line that closes it, a question
-//! at rest and an answered one, the line that marks where the page's day changes, and the one line the
+//! One run on a bot's page as its detail or its last steps and the line that closes it, an ask, a
+//! question at rest and an answered one, the line that marks where the page's day changes, and the one line the
 //! page's expired questions fold into.
 
 // ───────────────────────────────────────────────────────────────────
@@ -413,7 +413,7 @@ fn short_line(state: &State, look: &Look, row: &BlockRow, width: usize) -> Line<
     )
 }
 
-/// One row of a question at rest, of an answered one or of what a take back did.
+/// One row of an ask, of a question at rest, of an answered one or of what a take back did.
 pub fn talk_line(look: &Look, row: &TalkRow, width: usize) -> Line<'static> {
     let ellipsis = look.glyph(|glyphs| glyphs.ellipsis);
     let separator = look.glyph(|glyphs| glyphs.separator);
@@ -430,6 +430,25 @@ pub fn talk_line(look: &Look, row: &TalkRow, width: usize) -> Line<'static> {
         .map_or_else(Vec::new, |back| back_spans(look, back));
     let mut tail = None;
     match &row.kind {
+        // Yellow marks only what waits on the operator, so the settled row takes the plain ink.
+        TalkKind::Ask { waits } => {
+            let plain_ink = look.role(|roles| roles.row);
+            let dot = match waits {
+                true => state_color(look, &RunState::NeedsYou),
+                false => plain_ink,
+            };
+            spans.extend([
+                Span::raw(" "),
+                Span::styled(look.glyph(|glyphs| glyphs.reply), dot),
+                Span::raw(" "),
+                Span::styled("Ask ", look.role(|roles| roles.md_bold)),
+            ]);
+            ink = plain_ink;
+        }
+        TalkKind::Waiting => {
+            ink = state_color(look, &RunState::NeedsYou);
+            spans.push(Span::styled(format!(" {} ", look.star_spinner(0)), ink));
+        }
         TalkKind::Asks {
             until,
             last_hour,

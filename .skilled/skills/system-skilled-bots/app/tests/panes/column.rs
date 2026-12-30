@@ -43,7 +43,8 @@ fn list_at(state: &State, cols: u16, rows: u16) -> Vec<String> {
     draw_frame(&state, cols, rows, Options::default())
 }
 
-/// The layer's title names the count of bots, whichever mode the page under it is in.
+/// The layer's title names the count of bots, whichever mode the page under it is in, and stands
+/// in the input band between its two rules with the page above it.
 #[test]
 fn the_list_title_names_the_bot_count_in_every_chat_mode() {
     use bots_tui::state::ChatMode;
@@ -51,37 +52,100 @@ fn the_list_title_names_the_bot_count_in_every_chat_mode() {
         let mut state = landed(120, 40);
         state.chat_view.mode = mode;
         let drawn = list_at(&state, 120, 40);
+        let title = drawn
+            .iter()
+            .find(|row| row.starts_with("Bots ("))
+            .unwrap_or_else(|| panic!("{at}: no list title stands: {drawn:#?}"));
         assert!(
-            drawn[0].contains("Bots · 4"),
-            "{at}: the title names the count: {drawn:#?}"
+            title.contains("Bots (4)"),
+            "{at}: the title names the count: {title:?}"
         );
     }
 }
 
-/// The list layer draws the same bots once at 59 and at 60 columns: one layout at every width, so
-/// a narrow window changes how the rows wrap and nothing else.
+/// The title counts every bot the read names while a typed search narrows the rows to the bots
+/// it names, case aside, and the search line shows what was typed.
+#[test]
+fn the_title_counts_every_bot_and_a_search_narrows_the_rows() {
+    // Three bots in the read: the title says so.
+    let mut state = landed(120, 40);
+    let mut status = status_fixture();
+    status
+        .rows
+        .retain(|row| row.kind == "bot" && row.bot_id != "archive");
+    land(&mut state, Payload::Status(status));
+    let drawn = list_at(&state, 120, 40);
+    let title = drawn
+        .iter()
+        .find(|row| row.starts_with("Bots ("))
+        .expect("the title stands");
+    assert!(
+        title.contains("Bots (3)"),
+        "the title counts the read: {title:?}"
+    );
+
+    // A typed search narrows the rows case aside; the title still counts every bot.
+    let mut state = landed(120, 40);
+    press(&mut state, Key::Alt('s'));
+    for c in "DIGEST".chars() {
+        press(&mut state, Key::Char(c));
+    }
+    let drawn = draw_frame(&state, 120, 40, Options::default());
+    let text = drawn.join("\n");
+    assert!(
+        drawn.iter().any(|row| row.starts_with("> DIGEST")),
+        "the search line shows the typed text: {drawn:#?}"
+    );
+    let waiting: Vec<&String> = drawn
+        .iter()
+        .filter(|row| row.contains("Needs you"))
+        .collect();
+    assert_eq!(
+        waiting.len(),
+        1,
+        "the search leaves one waiting row: {drawn:#?}"
+    );
+    assert!(waiting[0].contains("digest"), "{drawn:#?}");
+    assert!(
+        !text.contains("Ship the release?"),
+        "the search leaves another bot's row: {drawn:#?}"
+    );
+    assert!(
+        drawn
+            .iter()
+            .any(|row| row.starts_with("Bots (") && row.contains("Bots (4)")),
+        "the title still counts every bot: {drawn:#?}"
+    );
+}
+
+/// The list layer draws the same bots once at 59 and at 60 columns: one flat layout at every
+/// width, so a narrow window changes how the rows cut and nothing else.
 #[test]
 fn the_list_layer_draws_the_same_bots_at_59_and_60_columns() {
     for cols in [59u16, 60] {
         let state = landed(cols, 30);
         let drawn = list_at(&state, cols, 30);
         let text = drawn.join("\n");
-        for bot in ["hello", "digest", "nightly-report"] {
+        for bot in ["hello", "digest", "nightly-report", "archive"] {
             assert_eq!(
                 text.matches(bot).count(),
                 1,
                 "{cols} columns lists {bot} once: {drawn:#?}"
             );
         }
-        for heading in ["Needs you  2", "Failed  1"] {
-            assert_eq!(
-                text.matches(heading).count(),
-                1,
-                "{cols} columns counts {heading} once: {drawn:#?}"
-            );
-        }
+        // One flat row per bot carries its state words beside its name; no group heading stands.
         assert_eq!(
-            text.matches("Bots · 4").count(),
+            text.matches("Needs you").count(),
+            2,
+            "{cols} columns says the waiting words once per bot: {drawn:#?}"
+        );
+        assert_eq!(
+            text.matches("Run failed").count(),
+            1,
+            "{cols} columns says the failed words once: {drawn:#?}"
+        );
+        assert_eq!(
+            text.matches("Bots (4)").count(),
             1,
             "{cols} columns repeats no list title: {drawn:#?}"
         );
@@ -89,25 +153,11 @@ fn the_list_layer_draws_the_same_bots_at_59_and_60_columns() {
 }
 
 /// The list lists every bot the checkout defines, and a bot that never ran stands last, in the
-/// Idle group, with its idle mark. The group draws folded once the operator folds it.
+/// Idle group, with its idle mark.
 #[test]
 fn every_defined_bot_is_listed_and_a_new_one_stands_last() {
     let mut state = landed(140, 40);
     land(&mut state, Payload::Status(status_defining_a_new_bot()));
-    state.panel_folded = vec![bots_tui::state::Group::Done, bots_tui::state::Group::Idle];
-    let folded = list_at(&state, 140, 40);
-    assert!(
-        folded.iter().filter(|row| row.contains("Bots · 5")).count() == 1
-            && folded.iter().any(|row| row.contains("Needs you  2")),
-        "{folded:#?}"
-    );
-    let idle = folded
-        .iter()
-        .rposition(|row| row.trim_start().starts_with('\u{25b8}'))
-        .expect("a folded group draws");
-    assert!(folded[idle].contains("Idle  2"), "{folded:#?}");
-
-    state.panel_folded.clear();
     let list = list_at(&state, 140, 40);
     let row_of = |bot: &str| {
         list.iter()

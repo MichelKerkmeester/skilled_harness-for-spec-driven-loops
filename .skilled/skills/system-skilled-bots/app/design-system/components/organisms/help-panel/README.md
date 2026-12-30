@@ -116,7 +116,7 @@ The docked panel that lists the keys for the current place.
 
 ### Mouse
 
-- With the mouse on the wheel scrolls the list by one row.
+- With the mouse on, the wheel scrolls the list by one row.
 - Clicks inside the panel do nothing.
 
 ## Properties

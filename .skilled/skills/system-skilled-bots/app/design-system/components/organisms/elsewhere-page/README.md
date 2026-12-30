@@ -17,7 +17,7 @@ The page that says where to answer a question waiting in another repository.
 ### Use it for
 
 - A question that waits in another repository.
-- The page shown while the bots list pick stands on that repository.
+- The page that opens from its row in the bots list, with `Enter` or a click on the picked row.
 
 ### Use something else
 

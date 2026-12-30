@@ -146,7 +146,6 @@ The bold top rule of a docked panel and its bordered box form.
 
 ### Parts
 
-- [Health page](../../organisms/health-page/README.md)
 - [Help panel](../../organisms/help-panel/README.md)
 - [Palette panel](../../organisms/palette-panel/README.md)
 

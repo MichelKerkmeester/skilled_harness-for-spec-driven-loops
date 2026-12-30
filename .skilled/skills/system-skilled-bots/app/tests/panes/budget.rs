@@ -10,7 +10,8 @@ use bots_tui::state::Payload;
 use bots_tui::Options;
 
 /// Under 60 columns the one page has every row of the terminal less its foot, and the bots list
-/// opened over it covers every row, on a tall frame and on a shorter one.
+/// opened in the input band draws its title, its rows and its way out, on a tall frame and on a
+/// shorter one.
 #[test]
 fn one_view_has_every_row_under_60_columns() {
     for rows in [24u16, 20] {
@@ -39,10 +40,10 @@ fn one_view_has_every_row_under_60_columns() {
             "the foot stands off the window at 59x{rows}"
         );
 
-        // The bots list opens over the whole terminal and holds every row, the foot's included.
+        // The bots list opens in the input band and holds its title, its rows and its way out.
         press(&mut state, Key::Alt('s'));
         let layer = draw_frame(&state, 59, rows, Options::default());
-        for words in [" Bots", "hello", "Esc close"] {
+        for words in ["Bots (4)", "hello", "Esc close"] {
             assert!(
                 layer.iter().any(|row| row.contains(words)),
                 "the open list draws no {words:?} row at 59x{rows}: {layer:#?}"
@@ -145,8 +146,8 @@ fn a_wide_bot_name_is_cut_on_a_cell_boundary() {
     });
     land(&mut state, Payload::Status(status));
     state.chat_view.bot = Some(bots_tui::ids::BotId(name.clone()));
-    // The bot rows live in the bots list now, a layer over the whole terminal at every width, so
-    // the name is cut only where the terminal is narrower than it.
+    // The bot rows live in the bots list now, in the input band at every width, so the name is
+    // cut only where the terminal is narrower than it.
     press(&mut state, Key::Alt('s'));
     assert!(state.list_open, "Alt+S opens no bots list");
     let drawn = draw_frame(&state, 59, 24, Options::default());

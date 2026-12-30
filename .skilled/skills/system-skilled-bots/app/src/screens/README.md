@@ -1,11 +1,11 @@
 ---
 title: "bots-tui src/screens: what stands where and the order the frame draws in"
-description: "The screen layer of the bots-ui terminal: the band split, the draw order, the last two passes over the frame, the bots list layer and the bot page."
+description: "The screen layer of the bots-ui terminal: the band split, the draw order, the last two passes over the frame, the lists and the bot page."
 trigger_phrases:
   - "bots-tui screens"
   - "terminal frame draw order"
   - "pane screen"
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # bots-tui src/screens: what stands where and the order the frame draws in
@@ -14,9 +14,9 @@ version: 1.0.4.0
 
 ## 1. OVERVIEW
 
-`screens/` decides what stands where on the frame and in which order the frame is drawn. It reads a `State` and the `Options`, splits the terminal area into three bands on every screen but a conversation, draws each band and hands the body to the bot page. A conversation is the whole terminal: its page draws from the first row to the last, and the bots list opens over the lower part of the page. Nothing here holds state, opens a file or starts a process.
+`screens/` decides what stands where on the frame and in which order the frame is drawn. It reads a `State` and the `Options`, splits the terminal area into three bands on the screens that keep them, draws each band and hands the body to the bot page. A conversation is the whole terminal: its page draws from the first row to the last, and the bots, health and settings lists stand in the place of the input. Nothing here holds state, opens a file or starts a process.
 
-`mod.rs` holds the band split, the draw order and the ASCII pass, and paints the page with the bots list over the lower part of the page. `bot_panel.rs` builds the bots list and fixes its place in `list_place`, which the draw and the click both read, and `bot_page.rs` builds the shown bot's page from the parts in `components/`, and each returns the lines it built rather than drawing them. `live_run.rs` draws the live view of a run's steps into the areas `layout::live` gives.
+`mod.rs` holds the band split, the draw order and the ASCII pass, and paints the page with the lists in the place of the input. `bot_panel.rs` builds the bots list and fixes its place in `list_place`, which the draw and the click both read, and `bot_page.rs` builds the shown bot's page from the parts in `components/`, and each returns the lines it built rather than drawing them. `live_run.rs` draws the live view of a run's steps into the areas `layout::live` gives.
 
 ---
 
@@ -49,11 +49,11 @@ The body is `h - 2` rows tall. A pane of three rows or more keeps its first and 
 11  the transcript viewer, when one is open
 ```
 
-A conversation draws none of these bands: its page takes the whole terminal, then the bots list layer, the command menu and the transcript viewer draw over it in that order. While an open question takes the whole window, `draw_shell` draws the header line the card leaves room for, the answer keys on the footer row and the question, and stops there.
+A conversation draws none of these bands: its page takes the whole terminal, and the lists, the command menu and the transcript viewer draw after it in that order. While an open question takes the whole window, `draw_shell` draws the header line the card leaves room for, the answer keys on the footer row and the question, and stops there.
 
 While the live view is open `draw_shell` draws no page. `draw_live` draws the status bar, the live view and the help panel when it is open, and from `LIVE_PANEL_FROM` (100) columns also the header line and its rules. The run detail opens over the live view as the whole window.
 
-At every width the page has one layout: the bots list opens over the lower part of the page while it holds the keys, and closing it gives the page back with its draft, caret, scroll and mode as they were left. While an open question takes the whole body, `draw_shell` draws the header line, the status bar and the question and stops there.
+At every width the page has one layout: the bots list stands in the place of the input while it holds the keys, and closing it gives the page back with its draft, caret, scroll and mode as they were left. While an open question takes the whole body, `draw_shell` draws the header line, the status bar and the question and stops there.
 
 The two full-width rules frame the body. The top one draws before the panes so a pane's title can stand on it, and the bottom one is laid after every panel and only on a row that holds no words, so a docked panel's last line is never overdrawn and a panel's own style never recolours the rule.
 
@@ -74,7 +74,7 @@ The main region is the body less its one page column at each side, at every widt
 ```text
 src/screens/
 ├── mod.rs       # the band split, the draw order, the size floor and the last two passes
-├── bot_panel.rs # the bots list layer: every bot once, grouped and folded
+├── bot_panel.rs # the bots list: every bot once, in attention order
 ├── bot_page.rs  # the bot page: timeline, fixed rows, question card and composer
 ├── buttons.rs   # the words that work as buttons now and the cells of each
 ├── live_run.rs  # the live view: title, other bots, steps, find line and status line
@@ -88,7 +88,7 @@ src/screens/
 | File | Item | What it owns |
 |---|---|---|
 | `mod.rs` | `draw` | Clears the area, waits for the first size, builds the theme, draws the size floor or the shell, runs the ASCII pass and marks the covered columns last. |
-| `mod.rs` | `draw_shell` | Draws the page over the whole terminal on a conversation and the three shell bands on every other screen, the bots list layer, the panels and the transcript viewer in the order above. |
+| `mod.rs` | `draw_shell` | Draws the page over the whole terminal on a conversation and the three shell bands on the screens that keep them, the lists, the panels and the transcript viewer in the order above. |
 | `mod.rs` | `ascii_pass` | Gives every non-ASCII cell its stand-in and blanks the cells a wide symbol covered. |
 | `mod.rs` | `skip_covered_columns` | Marks the blank column a wide glyph covers as one the frame's diff skips, so an incremental write cannot shift the rest of the row. |
 | `bot_page.rs` | `chat_pane` | Builds the transcript window, the fixed rows above the input with the working line among them, and the composer, and returns them as a `Body` and an optional `Composer`. |

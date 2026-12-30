@@ -1,7 +1,7 @@
 ---
 title: "BOT-187 -- The chat's working line counts its run and leaves nothing of the progress behind"
 description: "This scenario proves that while a chat send is out the working line reads a moving star and `Working…` with the seconds in brackets, that the line leads to the steps with `Ctrl+T` once the page knows the run, and that no progress line reaches a notice or the transcript."
-version: 1.0.8.0
+version: 1.0.9.0
 ---
 
 # BOT-187 -- The chat's working line counts its run and leaves nothing of the progress behind
@@ -12,7 +12,7 @@ This document is the execution contract for `BOT-187`. It names the world, the r
 
 ## 1. OVERVIEW
 
-The operator builds the release binary and a throwaway world with one chat bot, opens the screen at 100 columns by 30 rows in a private tmux server and sends `hello steps`. While the run works they read the working line every two seconds. The line counts the seconds from the send and ends on `Ctrl+T Steps` once the page knows the run. It names the step the runtime reports where it reports one, and it carries no step count. The steps a run brings stand on rows of their own in the talk, at the column of the messages. Once the reply lands no row holds a `· pb-step ·` progress line.
+The operator builds the release binary and a throwaway world with one chat bot, opens the screen at 100 columns by 30 rows in a private tmux server and sends `hello steps`. While the run works they read the working line every two seconds. The line counts the seconds from the send, and once the page knows the run its brackets also hold the key `Ctrl+T steps`, or `Ctrl+T shows them` beside the step count at this width. It names the step the runtime reports where it reports one. The steps a run brings stand on rows of their own in the talk, at the column of the messages. Once the reply lands no row holds a `· pb-step ·` progress line.
 
 The scenario runs twice, once per executor variant: the stub variant with the shipped stub executor, and the external variant with a real `cli-pi` bot on opencode-go `deepseek-v4.1-flash`.
 
@@ -28,7 +28,7 @@ A run can take minutes, and seconds alone do not say whether the bot is still ge
 - Real user request: `Show me what the bot is doing while it works on my message.`
 - Prompt: `Show me what the bot is doing while it works on my message.`
 - Expected execution process: build the binary, make the world, open the screen, send one line, read the working line every two seconds until the reply lands, then read the final frame.
-- Expected signals: every working row read starts on one blank, a star frame and `Working… (<n>s)`, with no clock in front and no step count on the line, and `Ctrl+T Steps` at its right edge once the page knows the run, and the seconds never go down. Where the runtime reports a step the line names it, reading `<verb> <title>… (<n>s)` with the verb Running, Reading, Editing or Searching. The external variant may name no step. In the final frame a row holds the reply, and `progress rows: 0`.
+- Expected signals: every working row read starts on one blank, a star frame and `Working… (<n>s)`, with no clock in front and the seconds never going down; once the page knows the run the brackets also hold `Ctrl+T steps`, and at this width the step count with `Ctrl+T shows them` once the run's steps are read. Where the runtime reports a step the line names it, reading `<verb> <title>… (<n>s)` with the verb Running, Reading, Editing or Searching. The external variant may name no step. In the final frame a row holds the reply, and `progress rows: 0`.
 - Desired user-visible outcome: the operator sees that the bot works and for how long, and the reply lands with nothing left of the progress.
 - Pass/fail: PASS if every expected signal holds in both variants. FAIL if the line shows run output, the seconds go down or a progress line reaches a notice or the transcript.
 
@@ -82,7 +82,7 @@ wait_for() { i=0; while [ $i -lt $(( $2 * 5 )) ]; do $T capture-pane -p -t pb | 
 
 # Turn 1: send, then read the working line every two seconds until it is gone.
 $T new-session -d -s pb -x 100 -y 30 "$W/pui"
-wait_for "Message pb-step" 20
+wait_for "has no conversation yet" 20
 # A key that follows typed text at once reads as part of a paste, so Enter waits a moment.
 $T send-keys -t pb -l "hello steps" && sleep 0.5 && $T send-keys -t pb Enter
 # The line reads Working… or names the step the runtime reports, with its time in brackets.
@@ -110,7 +110,7 @@ tmux -L pb187 kill-server 2>/dev/null; rm -rf "$W" && unset -f wait_for
 ### Turn 1 -- the working line follows the run
 
 - Action: the block sends `hello steps` and reads the working line every two seconds until it goes.
-- Expected: every line in `steps.txt` is the working line. It starts on one blank and a star frame and reads `Working… (<n>s)`, or names the step the runtime reports as `Running <title>… (<n>s)`, with the seconds never going down, no clock in front and no step count. `rows with the steps key:` is 1 or more. The steps of the run stand in the talk at the column of the messages, the mark at column 1 and the words at column 3, with one blank row between two steps.
+- Expected: every line in `steps.txt` is the working line. It starts on one blank and a star frame and reads `Working… (<n>s)`, or names the step the runtime reports as `Running <title>… (<n>s)`, with the seconds never going down and no clock in front; once the page knows the run the brackets hold `Ctrl+T steps`, so `rows with the steps key:` is 1 or more. The steps of the run stand in the talk at the column of the messages, the mark at column 1 and the words at column 3, with one blank row between two steps.
 
 ### Turn 2 -- nothing of the progress stays
 
@@ -136,7 +136,7 @@ Keep `steps.txt`, `final.txt` and every line the block printed. Name the variant
 
 1. The wait prints `missing:`: the send did not go out, or the reply landed in under a second. Read `$T capture-pane -p -t pb` for a refusal.
 2. No row carries `Ctrl+T`: the run ended before the page read it. Check the BOT.md body still carries `STUB:event-gap=4`.
-3. `progress rows` above 0: the screen's filter let a step line through. `without_progress` in `cli/write.rs` drops every `· <bot> · <step>…` line.
+3. `progress rows` above 0: the screen's progress drop let a step line through. `without_progress` in `cli/write.rs` drops every `· <bot> · <step>…` line.
 
 ---
 

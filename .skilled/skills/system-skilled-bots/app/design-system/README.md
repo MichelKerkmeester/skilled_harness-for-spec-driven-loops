@@ -8,7 +8,7 @@ trigger_phrases:
   - "visual language"
 importance_tier: normal
 contextType: general
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # Bots terminal app design reference
@@ -120,7 +120,6 @@ Open [design-system.html](design-system.html) in a browser. It is a plain file. 
 - [Activity row](components/molecules/activity-row/README.md)
 - [Detail block](components/molecules/detail-block/README.md)
 - [Empty state](components/molecules/empty-state/README.md)
-- [Group heading](components/molecules/group-heading/README.md)
 - [Markdown](components/molecules/markdown/README.md)
 - [Palette confirm](components/molecules/palette-confirm/README.md)
 - [Pane frame](components/molecules/pane-frame/README.md)

@@ -459,11 +459,13 @@ fn enter_between_a_resize_and_its_frame_sends_nothing_unseen() {
         let text = sent(&effects).map(|call| call.text.as_str());
         assert_eq!(text, Some(WORDS), "{at}: typed and drawn");
 
-        // A choice that was on the screen may leave, and only that one.
+        // A choice that was on the screen leaves once the new size was drawn, and only that one.
         let mut state = open_state(&name("seen"), from, question());
         press(&mut state, Key::Char('2'));
         assert_holds(&show(&mut state), OPTIONS[1], &at);
         resize(&mut state, to);
+        assert_eq!(sent(&press(&mut state, Key::Enter)), None, "{at}: undrawn");
+        show(&mut state);
         let effects = press(&mut state, Key::Enter);
         let text = sent(&effects).map(|call| call.text.as_str());
         assert_eq!(text, Some(OPTIONS[1]), "{at}: seen before the resize");
@@ -492,4 +494,44 @@ fn enter_between_a_resize_and_its_frame_sends_nothing_unseen() {
             "{at}: read and drawn"
         );
     }
+}
+
+/// A long permission at 80 by 24 keeps its command, its place and its expiry on every frame
+/// while the command pages, and a yes goes only once the last row has stood.
+#[test]
+fn a_long_permission_keeps_command_place_and_expiry_at_eighty() {
+    let mut state = open_state("sizes-long-permission-eighty", (80, 24), command());
+    // Nothing is chosen on the open screen, and a yes waits for the whole command.
+    press(&mut state, Key::Char('1'));
+    assert_eq!(card(&state).chosen(), None, "an unread yes");
+    // Page through the command: every file stands on some frame, and the place and the expiry
+    // stand on every frame.
+    let mut seen = [false; FILES];
+    for _ in 0..200 {
+        let rows = show(&mut state);
+        note_files(&mut seen, &rows);
+        assert_holds(&rows, "~/code/shop", "80x24");
+        assert_holds(&rows, "Expires in 4h", "80x24");
+        if card(&state).unread().is_none() {
+            break;
+        }
+        assert_eq!(sent(&press(&mut state, Key::Enter)), None, "reading sent");
+    }
+    assert_eq!(seen, [true; FILES], "a file was never on the screen");
+    assert_eq!(card(&state).unread(), None, "Enter never got there");
+    // Read to its end and drawn, the yes can be chosen and sent once.
+    press(&mut state, Key::Char('1'));
+    show(&mut state);
+    assert_eq!(
+        card(&state).chosen(),
+        Some(Answer::Yes),
+        "the read command took no yes"
+    );
+    let effects = press(&mut state, Key::Enter);
+    let call = sent(&effects).expect("the read command takes a yes");
+    assert_eq!(
+        (call.text.as_str(), call.scope),
+        ("approve", Some(Scope::Once)),
+        "the yes sends once"
+    );
 }

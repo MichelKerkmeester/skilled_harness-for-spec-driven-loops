@@ -251,24 +251,6 @@
      "rows": 26
     },
     {
-     "file": "bots-list-filtered.png",
-     "entry": "page: the filtered list",
-     "cols": 100,
-     "rows": 26
-    },
-    {
-     "file": "bots-list-filtered-empty.png",
-     "entry": "page: the filtered empty list",
-     "cols": 100,
-     "rows": 26
-    },
-    {
-     "file": "bots-list-folded.png",
-     "entry": "page: the folded group",
-     "cols": 100,
-     "rows": 26
-    },
-    {
      "file": "bots-list-may-need-you.png",
      "entry": "page: may need you",
      "cols": 40,

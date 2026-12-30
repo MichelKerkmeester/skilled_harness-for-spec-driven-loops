@@ -19,8 +19,11 @@ use crate::components::clip_spans;
 use crate::layout::chat::{question_rect, question_screen_open};
 use crate::layout::overlay::card::{card_view, CardAct, CardButton, CardView, Tone};
 use crate::state::State;
-use crate::style::look::{on_top, Ink, Look, COMMAND_DELETE};
-use crate::style::sheet::WORDS_MARK;
+use crate::style::look::{on_top, Glyph, Ink, Look, Surface, COMMAND_DELETE};
+use crate::style::sheet::{END_BACK, END_ON, TAB_ANSWERED, TAB_BACK, TAB_OPEN, WORDS_MARK};
+
+/// The marks a row holds as runs of their own, each drawn through the look so it has its stand-in.
+const MARKS: [Glyph; 5] = [TAB_ANSWERED, TAB_OPEN, TAB_BACK, END_BACK, END_ON];
 
 // ───────────────────────────────────────────────────────────────────
 // 2. CORE LOGIC
@@ -48,11 +51,14 @@ fn open_line_on(
     let Some(line) = open.lines.get(row) else {
         return Line::default();
     };
-    let under = if screen {
+    let mut under = if screen {
         look.ground_style()
     } else {
         ground(look)
     };
+    if line.band {
+        under = under.patch(look.surface_style(Surface::Selection));
+    }
     let mut spans: Vec<Span<'static>> = Vec::with_capacity(line.runs.len() + 1);
     // A sign whose stand-in is wider than itself takes its cells from the next blank ones, so the
     // edge of the box stays where it is.
@@ -61,15 +67,23 @@ fn open_line_on(
         let mut text = match run.tone {
             Tone::Fold => look.glyph(|glyphs| glyphs.fold_closed).to_string(),
             Tone::WordsMark => look.glyph(|_| WORDS_MARK).to_string(),
-            _ => run.text.clone(),
+            _ => match MARKS.iter().find(|mark| mark.glyph == run.text) {
+                Some(mark) => look.glyph(|_| *mark).to_string(),
+                None => run.text.clone(),
+            },
         };
         debt += Span::raw(text.as_str()).width() - Span::raw(run.text.as_str()).width();
         if debt > 0 && text.len() > debt && text.chars().all(|c| c == ' ') {
             text.truncate(text.len() - debt);
             debt = 0;
         }
-        spans.push(Span::styled(text, under.patch(ink(look, run.tone))));
+        let mut style = under.patch(ink(look, run.tone));
+        if run.tone == Tone::TabShown {
+            style = style.patch(look.surface_style(Surface::Selection));
+        }
+        spans.push(Span::styled(text, style));
     }
+    let line_is_band = line.band;
     let mut line = clip_spans(spans, open.width, look.glyph(|glyphs| glyphs.ellipsis));
     let here = |button: &&CardButton| button.live && (button.rows.0..button.rows.1).contains(&row);
     for button in open.buttons.iter().filter(here) {
@@ -79,10 +93,13 @@ fn open_line_on(
             // up everywhere, so the one button on a ground is the one Enter presses. Where no
             // ground draws, the brackets that mark a button stay, since that is how a click is
             // seen there. Hover, pressed and chosen keep their ground either way.
+            // So do the tabs and the rows of the Send screen, and the send line keeps its band.
             stands_out: !(matches!(button.act, CardAct::Change)
-                || (screen && matches!(button.act, CardAct::Answer(_))))
+                || line_is_band
+                || (screen && matches!(button.act, CardAct::Answer(_) | CardAct::Tab(_))))
                 || !look.banded(|_| on_top().on(Ink::Button)),
-            chosen: button.chosen,
+            // The shown tab of the screen already stands on the selection's band.
+            chosen: button.chosen && !(screen && matches!(button.act, CardAct::Tab(_))),
             over: button.over,
             pressed: button.pressed,
         };
@@ -119,6 +136,9 @@ fn ink(look: &Look, tone: Tone) -> Style {
         Tone::Removed => roles.code_removed,
         Tone::Error => roles.turn_failed,
         Tone::Danger => COMMAND_DELETE,
+        Tone::Picked => roles.panel_rule,
+        Tone::TabShown => roles.row_picked,
+        Tone::TabDone => roles.mark_done,
     })
 }
 

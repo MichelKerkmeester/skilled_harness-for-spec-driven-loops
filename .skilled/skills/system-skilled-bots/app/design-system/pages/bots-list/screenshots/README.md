@@ -15,24 +15,6 @@ Every picture of the [Bots list](../README.md) page, drawn from invented data.
 
 `bots-list-elsewhere.png`
 
-## Bots list filtered
-
-![bots list filtered](bots-list-filtered.png)
-
-`bots-list-filtered.png`
-
-## Bots list filtered empty
-
-![bots list filtered empty](bots-list-filtered-empty.png)
-
-`bots-list-filtered-empty.png`
-
-## Bots list folded
-
-![bots list folded](bots-list-folded.png)
-
-`bots-list-folded.png`
-
 ## Bots list may need you
 
 ![bots list may need you](bots-list-may-need-you.png)

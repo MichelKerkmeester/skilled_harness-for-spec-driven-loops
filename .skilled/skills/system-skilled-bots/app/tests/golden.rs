@@ -48,9 +48,9 @@ use bots_tui::model::{
 use bots_tui::screens;
 use bots_tui::state::card::{Answer, Card, Ended, Enter, Found, Opening};
 use bots_tui::state::{
-    AnswerError, AnsweredRow, ChatError, ChatMode, ChatSending, FailKind, Group, Health, Msg,
-    Outcome, Overlay, Palette, Payload, Phase, Read, ReadError, Remote, RunRead, Scope, Shown,
-    Size, Source, State, StatusLine, Zone,
+    AnswerError, AnsweredRow, ChatError, ChatMode, ChatSending, FailKind, Health, Msg, Outcome,
+    Overlay, Palette, Payload, Phase, Read, ReadError, Remote, RunRead, Scope, Shown, Size, Source,
+    State, StatusLine, Zone,
 };
 use bots_tui::style::look::{Colour, Surface as Plane, Tier};
 use bots_tui::style::sheet::SHEET;
@@ -3188,6 +3188,7 @@ fn withdrawn_success_sheet(cols: u16, rows: u16) -> State {
             detail: Some(detail),
             error: None,
         }),
+        ..Health::default()
     });
     state
 }
@@ -3425,7 +3426,6 @@ fn mockup_main_screen(cols: u16, rows: u16) -> State {
         BotId("hello".to_string()),
         BotId("digest".to_string()),
     ];
-    state.panel_open.push(Group::Done);
     land_mockup_chat(
         &mut state,
         "archive",
@@ -3560,7 +3560,6 @@ fn mockup_pinned_question(cols: u16, rows: u16) -> State {
         BotId("hello".to_string()),
         BotId("digest".to_string()),
     ];
-    state.panel_open.push(Group::Done);
     land_mockup_chat(
         &mut state,
         "hello",
@@ -3688,7 +3687,6 @@ fn mockup_bots_panel_preview(cols: u16, rows: u16) -> State {
         BotId("hello".to_string()),
         BotId("digest".to_string()),
     ];
-    state.panel_open.push(Group::Done);
     land_mockup_chat(&mut state, "nightly-report", Vec::new());
     // Archive's own read, which the panel's news line reads for a done bot.
     land_mockup_show(
@@ -3873,6 +3871,7 @@ fn mockup_run_detail(cols: u16, rows: u16) -> State {
             }),
             error: None,
         }),
+        ..Health::default()
     });
     state
 }

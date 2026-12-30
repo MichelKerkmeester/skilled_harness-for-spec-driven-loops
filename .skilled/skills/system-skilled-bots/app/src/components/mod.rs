@@ -22,8 +22,6 @@ pub mod empty_state;
 pub mod first_run;
 /// The two key lines under the body.
 pub mod footer_keys;
-/// The heading line a group of activity rows draws above its own rows.
-pub mod group_heading;
 /// The header row.
 pub mod header;
 /// The health page: what each bot and listener needs, from the status read.

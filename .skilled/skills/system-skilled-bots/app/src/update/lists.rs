@@ -3,7 +3,7 @@
 // ───────────────────────────────────────────────────────────────────
 
 //! The reducer's bot actions: read everything again, show a bot on its page, walk to the next
-//! question that waits, narrow the bots panel and act on the shown bot's schedule.
+//! question that waits, narrow the bots panel, search the lists, move their pick and open what it names.
 
 // ───────────────────────────────────────────────────────────────────
 // 1. IMPORTS
@@ -11,11 +11,16 @@
 
 use super::reads::refresh;
 use crate::ids::{BotId, ItemId};
+use crate::keys::Context;
+use crate::layout::palette::health_list;
 use crate::model::InboxItem;
 use crate::screens::bot_panel::{stops, Hit};
 use crate::state::card::Opening;
 use crate::state::status::{Source, StatusLine};
-use crate::state::{Effect, PageItem, Palette, PanelFilter, State, Toast, Zone, TOAST_MS};
+use crate::state::{
+    health_stops, listed_bots, picked_bot, picked_health, picked_setting, settings_rows, Effect,
+    HealthPick, PageItem, State, Toast, Zone, TOAST_MS,
+};
 
 // ───────────────────────────────────────────────────────────────────
 // 2. CORE LOGIC
@@ -361,46 +366,185 @@ fn put_on_card(state: &mut State, id: &ItemId, opening: Opening) -> Vec<Effect> 
     effects
 }
 
-/// Puts a filter on the bots panel, or takes it off. A shown bot the filter leaves out gives its
-/// page to the first bot the panel still lists, so the page never shows a bot the panel hides.
-pub fn set_filter(state: &mut State, filter: Option<PanelFilter>) -> Vec<Effect> {
-    state.panel_filter = filter;
-    let listed: Vec<String> = crate::state::panel_bots(state)
-        .into_iter()
-        .map(|row| row.bot_id.clone())
-        .collect();
-    let shown = crate::state::shown_bot(state).map(str::to_string);
-    match listed.first() {
-        Some(first) if !shown.is_some_and(|bot| listed.contains(&bot)) => {
-            let first = first.clone();
-            show_bot(state, &first)
-        }
-        _ => Vec::new(),
+/// The row the pick of the bots list stands on.
+pub(super) fn list_pick(state: &State) -> Option<Hit> {
+    match state.picked_elsewhere() {
+        Some(page) => Some(Hit::Elsewhere(page.identity.clone())),
+        None => picked_bot(state).map(|bot| Hit::Bot(bot.to_string())),
     }
 }
 
-/// Opens the menu on its confirm line for pausing or resuming the shown bot, so one stray key
-/// never acts on a bot.
-pub fn confirm_pause(state: &mut State) -> Vec<Effect> {
-    let Some(bot) = crate::state::menu_bot(state) else {
-        return Vec::new();
+/// Puts the pick of the bots list on a row, which shows and opens nothing.
+pub(super) fn put_list_pick(state: &mut State, row: Hit) {
+    if let Hit::Bot(bot) = row {
+        state.panel_elsewhere = None;
+        state.bots_pick = Some(bot);
+    } else if let Hit::Elsewhere(identity) = row {
+        state.panel_elsewhere = Some(super::permissions::elsewhere(&identity));
+    }
+}
+
+/// The row after or before the picked one, wrapping. With nothing picked, the first or the last.
+fn stepped<T: Clone + PartialEq>(rows: &[T], picked: Option<T>, forward: bool) -> Option<T> {
+    let last = rows.len().checked_sub(1)?;
+    let at = picked.and_then(|picked| rows.iter().position(|row| *row == picked));
+    let next = match (at, forward) {
+        (Some(at), true) if at < last => at + 1,
+        (Some(at), false) if at > 0 => at - 1,
+        (_, true) => 0,
+        (_, false) => last,
     };
-    let verb = crate::state::pause_verb(state, &bot.0);
-    state.palette = Some(Palette {
-        confirm: Some((verb, bot)),
-        ..Palette::default()
-    });
-    // An `Enter` typed before the line was drawn was meant for something else.
-    state.footer_unseen = true;
-    Vec::new()
+    rows.get(next).cloned()
+}
+
+/// Moves the pick of the open list one row, wrapping. A run's page has no pick, so it scrolls.
+pub fn move_pick(state: &mut State, forward: bool) {
+    match state
+        .health
+        .as_ref()
+        .map(|open| (open.run.is_some(), open.settings))
+    {
+        Some((true, _)) => super::shell::scroll_help(state, !forward, 1),
+        Some((false, true)) => {
+            let rows: Vec<_> = settings_rows(state).iter().map(|row| row.setting).collect();
+            let next = stepped(&rows, picked_setting(state), forward);
+            if let Some(open) = state.health.as_mut() {
+                open.setting_pick = next;
+            }
+        }
+        Some((false, false)) => move_health_pick(state, forward),
+        None => {
+            if let Some(next) = stepped(&stops(state), list_pick(state), forward) {
+                put_list_pick(state, next);
+            }
+        }
+    }
+}
+
+/// Moves through the health list: first over the lines of a picked block taller than the room, then
+/// to the next bot, which is entered at the end the pick came from.
+fn move_health_pick(state: &mut State, forward: bool) {
+    let screen = ratatui::layout::Rect::new(0, 0, state.size.cols, state.size.rows);
+    let list = health_list(state, screen);
+    let inside = match forward {
+        true => Some(list.inner + 1).filter(|next| *next <= list.inner_most),
+        false => list.inner.checked_sub(1),
+    };
+    let next = stepped(&health_stops(state), picked_health(state), forward);
+    let Some(open) = state.health.as_mut() else {
+        return;
+    };
+    if let Some(inner) = inside {
+        open.scroll = inner;
+        return;
+    }
+    open.pick = next;
+    open.scroll = 0;
+    if !forward {
+        let most = health_list(state, screen).inner_most;
+        if let Some(open) = state.health.as_mut() {
+            open.scroll = most;
+        }
+    }
+}
+
+/// The search of the open list: the settings' own, or the bots list's. The health list and a run's
+/// page have none.
+fn search(state: &mut State) -> Option<&mut String> {
+    match crate::state::context_stack(state).first() {
+        Some(Context::Health) => state
+            .health
+            .as_mut()
+            .filter(|open| open.settings && open.run.is_none())
+            .map(|open| &mut open.search),
+        Some(Context::Panel) if state.list_open => Some(&mut state.bots_search),
+        _ => None,
+    }
+}
+
+/// Adds text to the search of the open list. Only its first line counts and no control character,
+/// since a fast typed run can arrive as a paste.
+pub fn type_search(state: &mut State, text: &str) {
+    let first = text.split(['\r', '\n']).next().unwrap_or_default();
+    let Some(search) = search(state) else {
+        return;
+    };
+    search.extend(first.chars().filter(|c| !c.is_control()));
+    // Typing is about the bots, so a pick on another repository comes back to them.
+    if state.health.is_none() {
+        state.panel_elsewhere = None;
+    }
+}
+
+/// Takes the last character off the search of the open list.
+pub fn delete_search(state: &mut State) {
+    if let Some(search) = search(state) {
+        search.pop();
+    }
+}
+
+/// Empties the search of the open list and reports whether it held anything.
+pub(super) fn clear_search(state: &mut State) -> bool {
+    let Some(search) = search(state).filter(|search| !search.is_empty()) else {
+        return false;
+    };
+    search.clear();
+    true
+}
+
+/// The row a bots or health list draws its pick on, read before a read lands.
+pub(super) fn drawn_pick(state: &State) -> Option<HealthPick> {
+    match state.health.as_ref() {
+        Some(open) if open.settings || open.run.is_some() => None,
+        Some(_) => picked_health(state),
+        None if state.list_open => picked_bot(state).map(|bot| HealthPick::Bot(bot.to_string())),
+        None => None,
+    }
+}
+
+/// Holds the pick on its row after a read reordered the list. A row the read took away leaves the
+/// pick on another one, so an `Enter` pressed for it drops until the screen has drawn that.
+pub(super) fn keep_pick(state: &mut State, held: HealthPick) {
+    let listed = match (state.health.as_ref(), &held) {
+        (Some(_), _) => health_stops(state).contains(&held),
+        (None, HealthPick::Bot(bot)) => listed_bots(state).iter().any(|row| &row.bot_id == bot),
+        (None, HealthPick::Listener(_)) => false,
+    };
+    if !listed {
+        // The pick falls to another row, which starts from its first line.
+        if let Some(open) = state.health.as_mut() {
+            open.scroll = 0;
+        }
+        state.footer_unseen = true;
+        return;
+    }
+    match (state.health.as_mut(), held) {
+        (Some(open), held) => open.pick = Some(held),
+        (None, HealthPick::Bot(bot)) => state.bots_pick = Some(bot),
+        (None, HealthPick::Listener(_)) => {}
+    }
+}
+
+/// Opens one bot's page from a list, closing the list over it, as `Enter` on the bot does.
+pub(super) fn open_bot(state: &mut State, bot: &str) -> Vec<Effect> {
+    leave_sheets(state);
+    crate::state::close_list(state);
+    // Showing the shown bot again would put its page back to its own conversation.
+    let mut effects = match state.chat_view.bot.as_ref().is_some_and(|it| it.0 == bot) {
+        true => Vec::new(),
+        false => show_bot(state, bot),
+    };
+    super::tabs::open_shown_tab(state);
+    effects.extend(enter_page(state));
+    effects
 }
 
 /// The line the status row draws when the screen cannot name the bot's file: it was started
 /// outside a checkout, or the id is not one a folder can carry.
-pub const BOT_FILE_UNKNOWN: &str = "e: no checkout here to find the bot's BOT.md in";
+pub const BOT_FILE_UNKNOWN: &str = "no checkout here to find the bot's BOT.md in";
 
 /// The line the status row draws when no editor is named.
-pub const BOT_EDITOR_UNSET: &str = "e: set VISUAL or EDITOR to edit a bot in an editor";
+pub const BOT_EDITOR_UNSET: &str = "set VISUAL or EDITOR to edit a bot in an editor";
 
 /// Hands the terminal to the operator's editor on the shown bot's `BOT.md`, where its schedule is
 /// written. The screen writes nothing itself: the editor does, and the next read shows the change.
@@ -457,6 +601,8 @@ pub fn on_bot_edited(state: &mut State, path: &std::path::Path, outcome: Result<
 ///
 /// While the list holds the keys the walk also stands on the rows of the other repositories.
 pub fn show_bot_step(state: &mut State, forward: bool) -> Vec<Effect> {
+    // The pick follows the bot this key shows.
+    state.bots_pick = None;
     let rows = stops(state);
     let away = |hit: &Hit| matches!(hit, Hit::Elsewhere(_));
     if state.zone == Zone::Panel && rows.iter().any(away) {
@@ -501,7 +647,6 @@ fn step_list(state: &mut State, rows: &[Hit], forward: bool) -> Vec<Effect> {
                     return effects;
                 }
             }
-            Hit::Group(..) => {}
         }
     }
     Vec::new()
@@ -549,5 +694,36 @@ mod tests {
         };
         assert!(held("own"));
         assert!(!held("far"));
+    }
+
+    /// A pick left on another repository names no bot, so a list opened again would have no bot
+    /// to open. It starts on a bot instead.
+    #[test]
+    fn a_list_opened_again_picks_a_bot() {
+        let mut state = State::default();
+        state.status.rows.rows.push(crate::model::StatusRow {
+            kind: "bot".to_string(),
+            bot_id: "alpha".to_string(),
+            ..Default::default()
+        });
+        crate::state::open_list(&mut state);
+        put_list_pick(&mut state, Hit::Elsewhere("far".to_string()));
+        assert_eq!(picked_bot(&state), None);
+        crate::state::close_list(&mut state);
+        crate::state::open_list(&mut state);
+        assert_eq!(picked_bot(&state), Some("alpha"));
+    }
+
+    /// The letters of a list are its search, so a message names no key that begins it.
+    #[test]
+    fn a_message_about_the_bot_file_names_no_key() {
+        let mut state = State::default();
+        state.chat_view.bot = Some(BotId("alpha".to_string()));
+        let said = |state: &State| state.last_error.clone().map(|line| line.text);
+        edit_bot(&mut state);
+        assert!(said(&state).is_some_and(|text| text.starts_with("no checkout")));
+        state.checkout = Some("/repo".to_string());
+        edit_bot(&mut state);
+        assert!(said(&state).is_some_and(|text| text.starts_with("set VISUAL")));
     }
 }

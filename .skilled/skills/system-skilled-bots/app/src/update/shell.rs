@@ -2,7 +2,7 @@
 // MODULE: Shell Actions
 // ───────────────────────────────────────────────────────────────────
 
-//! The shell's actions in the reducer: the palette, help and quit.
+//! The shell's actions in the reducer: the palette, help, the health and settings lists and quit.
 
 // ───────────────────────────────────────────────────────────────────
 // 1. IMPORTS
@@ -13,11 +13,12 @@ use crate::layout::palette::{help_visible, palette_visible};
 
 use super::answers::send_verb;
 use super::apply;
-use super::lists::open_card;
+use super::lists::{open_bot, open_card, type_search};
 use crate::state::status::{Toast, TOAST_MS};
 use crate::state::{
-    menu_bot, palette_armed, palette_keys, palette_listed, pass_offer, ChatMode, Command, Effect,
-    Health, Help, MenuEntry, Palette, Payload, Read, ReadError, RunRead, State, PASS_HOURS,
+    change_setting, menu_bot, palette_armed, palette_keys, palette_listed, pass_offer, picked_bot,
+    picked_health, picked_setting, ChatMode, Command, Effect, Health, HealthPick, Help, MenuEntry,
+    Palette, Payload, Read, ReadError, RunRead, State, PASS_HOURS,
 };
 
 // ───────────────────────────────────────────────────────────────────
@@ -43,6 +44,10 @@ pub(super) fn scroll_help(state: &mut State, up: bool, by: usize) {
     // starts where a whole page of them still fits.
     let body = crate::layout::frame::body_rect(state);
     let main = crate::layout::palette::panels_main(state, body);
+    // The health and settings lists move by their pick, so no page key scrolls them.
+    if state.health.is_some() && !state.run_sheet() {
+        return;
+    }
     if state.health.is_some() {
         let placed = crate::layout::palette::health(state, main);
         let last = placed.rows.len().saturating_sub(placed.room);
@@ -75,6 +80,18 @@ pub(super) fn scroll_help(state: &mut State, up: bool, by: usize) {
 pub fn on_shell_action(state: &mut State, action: Action) -> Vec<Effect> {
     match action {
         Action::OpenPalette => {
+            // Over the bots list the menu acts on the picked bot, so that bot is shown first. A
+            // search that matches none leaves nothing to act on.
+            let mut effects = Vec::new();
+            if state.list_open && state.picked_elsewhere().is_none() {
+                match picked_bot(state).map(str::to_string) {
+                    Some(bot) if menu_bot(state).is_none_or(|shown| shown.0 != bot) => {
+                        effects = super::lists::show_bot(state, &bot);
+                    }
+                    None if !state.bots_search.is_empty() => return Vec::new(),
+                    _ => {}
+                }
+            }
             // A prompt on the card gives the keys up to the menu, keeping any typed answer for its
             // item, so the menu opens from the card as it does from everywhere else.
             if state.overlay.is_some() {
@@ -92,7 +109,7 @@ pub fn on_shell_action(state: &mut State, action: Action) -> Vec<Effect> {
             // The grants change only on an answer or a permission taken back, and the menu lists the
             // shown bot's conversations, so both are read each time the menu opens: a conversation
             // started elsewhere is listed.
-            let mut effects: Vec<Effect> = issue_grants_fetch(state).into_iter().collect();
+            effects.extend(issue_grants_fetch(state));
             effects.extend(super::chat::list_conversations(state));
             effects
         }
@@ -303,10 +320,6 @@ pub fn on_shell_action(state: &mut State, action: Action) -> Vec<Effect> {
                     }
                     Vec::new()
                 }
-                Command::Filter(filter) => {
-                    state.palette = None;
-                    super::lists::set_filter(state, Some(filter))
-                }
                 Command::Ask => {
                     // The whole line is the ask, so a refusal stays in the menu with the line
                     // kept, and the operator mends it rather than types it again.
@@ -366,11 +379,13 @@ pub fn on_shell_action(state: &mut State, action: Action) -> Vec<Effect> {
             if state.footer_unseen {
                 return Vec::new();
             }
+            // The yes counts only for the line the last frame drew whole, in the same words.
+            if !crate::layout::palette::confirm_was_drawn(state) {
+                return Vec::new();
+            }
             if let Some(id) = state.palette.as_ref().and_then(|menu| menu.pass.clone()) {
-                // A line the operator cannot read whole must not say yes. A question that changed
-                // since the line came up is asked about anew.
-                let offered = pass_offer(state).is_some_and(|item| item.id == id);
-                if !crate::layout::palette::palette_confirm_shown(state) || !offered {
+                // A question that changed since the line came up is asked about anew.
+                if pass_offer(state).is_none_or(|item| item.id != id) {
                     return Vec::new();
                 }
                 state.palette = None;
@@ -383,10 +398,6 @@ pub fn on_shell_action(state: &mut State, action: Action) -> Vec<Effect> {
             else {
                 return Vec::new();
             };
-            // A line the operator cannot read whole must not send.
-            if !crate::layout::palette::palette_confirm_shown(state) {
-                return Vec::new();
-            }
             state.palette = None;
             send_verb(state, verb, bot)
         }
@@ -405,6 +416,45 @@ pub fn on_shell_action(state: &mut State, action: Action) -> Vec<Effect> {
         }
         Action::Quit => vec![Effect::Quit { code: 0 }],
         _ => Vec::new(),
+    }
+}
+
+/// `Enter` on the health or the settings list: opens the picked bot's page or changes the picked
+/// setting. A listener, a note and a run's page have nothing to open.
+pub(super) fn open_pick(state: &mut State) -> Vec<Effect> {
+    match state.health.as_ref() {
+        Some(open) if open.run.is_some() => Vec::new(),
+        Some(open) if open.settings => {
+            change_pick(state);
+            Vec::new()
+        }
+        Some(_) => match picked_health(state) {
+            Some(HealthPick::Bot(bot)) => open_bot(state, &bot),
+            _ => Vec::new(),
+        },
+        None => Vec::new(),
+    }
+}
+
+/// Moves the picked setting on to its next value. The loop applies the value and saves it.
+pub(super) fn change_pick(state: &mut State) {
+    if !state.health.as_ref().is_some_and(|open| open.settings) {
+        return;
+    }
+    if let Some(setting) = picked_setting(state) {
+        change_setting(state, setting);
+    }
+}
+
+/// `i` names the ids on the health list, and is a letter of the search on the settings list.
+pub(super) fn show_ids(state: &mut State) {
+    match state.health.as_mut() {
+        Some(open) if open.settings => type_search(state, "i"),
+        Some(open) if open.run.is_none() => {
+            open.ids = !open.ids;
+            open.scroll = 0;
+        }
+        _ => {}
     }
 }
 

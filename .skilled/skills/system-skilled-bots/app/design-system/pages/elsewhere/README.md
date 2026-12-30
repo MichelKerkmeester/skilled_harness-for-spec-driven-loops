@@ -6,7 +6,7 @@ The page that says where to answer a question in another repository.
 
 | Fact | Value |
 |---|---|
-| Opens from | Picking its repository row in the bots list |
+| Opens from | Its repository row in the bots list, with `Enter` or a click on the picked row |
 | Main code | [`permissions.rs`](../../../src/state/permissions.rs) |
 | Drawing | [`elsewhere_page.rs`](../../../src/components/elsewhere_page.rs) |
 | Keys | [`keys/permissions.rs`](../../../src/keys/permissions.rs) |
@@ -54,7 +54,7 @@ The page that says where to answer a question in another repository.
 - The count comes from the status rows the screen holds.
 - The folder comes from the status rows the screen holds.
 - A failed newest read keeps the old count and the old folder. The page adds no stale note.
-- In the bots list, the repository row shows the name. A row under it shows the count.
+- In the bots list, one repository row shows its name and the count of its waiting questions.
 
 ### Folder
 

@@ -29,11 +29,11 @@ The line that counts what a scrolled page hides and names the way back.
 
 | Slot | Holds | Optional |
 |---|---|---|
-| Opening | One blank cell over or under the talk, two on the health page and the other forms, and one arrow | No |
+| Opening | One blank before the arrow on the talk's own markers, two on the newer and below forms | No |
 | Count | Lines or messages the window hides | Yes |
 | Key words | The key or command that reaches what is hidden | Yes |
 
-- The count and key words draw in Text.
+- The count and key words draw in Faint.
 - The counted forms never wrap and never end mid-word.
 - No blank row parts a marker from the talk or from the input's rule. A blank row of the talk itself still shows.
 
@@ -41,15 +41,15 @@ The line that counts what a scrolled page hides and names the way back.
 
 | State | What changes |
 |---|---|
-| `earlier` | One blank and the up arrow. It reads `3 lines above` with `PgUp` in Text |
-| `newer whole` | Two blanks and the down arrow. It reads `3 newer` with `Jump to bottom` in Text |
-| `newer short` | Two blanks and the down arrow. It reads `Jump to bottom` in Text with no count |
+| `earlier` | One blank and the up arrow. It reads `3 lines above · PgUp` in Faint |
+| `newer whole` | Two blanks and the down arrow. It reads `3 newer messages · Jump to bottom · End` in Faint |
+| `newer short` | Two blanks and the down arrow. It reads `Jump to bottom` in Faint with no count |
 | `newer bare` | Two blanks and the down arrow alone |
-| `below whole` | Two blanks and the down arrow. It reads `26 more lines` with `/transcript read all` in Text |
+| `below whole` | Two blanks and the down arrow. It reads `26 more lines · /transcript read all` in Faint |
 | `below bare` | Two blanks and the down arrow alone |
 | `below count alone` | The count stands alone with no command when a card on the page holds the keys |
 | `below short command` | The count stands with `/transcript` only when the row is too narrow for the full command |
-| `newer nothing below` | `Jump to bottom` with `End` and no count when the window cuts inside the newest message |
+| `newer nothing below` | `Jump to bottom · End` with no count when the window cuts inside the newest message |
 | `earlier short` | The count words stand with no `PgUp` at a narrow width |
 | `earlier bare count` | The arrow and number stand alone when the row is narrower still |
 
@@ -112,7 +112,7 @@ The line that counts what a scrolled page hides and names the way back.
 
 ### Lines below the talk
 
-- Where `PgDn` pages the talk, the foot of a scrolled window counts the lines below it. It reads `<n> lines below` and names `PgDn`, with whole messages below too.
+- Where `PgDn` pages the talk, the foot of a scrolled window counts the lines below it. It reads `<n> lines below · PgDn`.
 - The Newer form stands only where `PgDn` does not page the talk.
 
 ### Newer form
@@ -132,8 +132,8 @@ The line that counts what a scrolled page hides and names the way back.
 
 ### Looks by terminal
 
-- Truecolour and 256 colours draw the marker in Text at regular weight.
-- At 16 colours the marker takes the terminal own text colour.
+- Truecolour and 256 colours draw the marker in Faint at regular weight.
+- At 16 colours the marker takes the terminal's dark gray.
 - Mono draws no colour. Mono keeps the same arrows and the same words.
 - The arrow direction carries the side in mono.
 - With `--ascii` the up arrow sign is `^`. The down arrow sign is `v`.

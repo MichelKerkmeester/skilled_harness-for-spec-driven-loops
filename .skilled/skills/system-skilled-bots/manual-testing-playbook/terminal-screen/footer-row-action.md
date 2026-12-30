@@ -1,7 +1,7 @@
 ---
 title: "BOT-104 -- The conversation foot draws two quiet lines, and the bots list names its own keys"
-description: "This scenario proves that the conversation page draws no key legend bar, that its foot is the input between two rules with two quiet footer lines under them when no question holds the keys, that the parked question opens as a screen in the place of the input with those footer lines under it, that the bots list opens over the page and names its keys on the row under its last group, that Esc closes the list and gives the draft back, and that no `Ctrl+C Exit` is drawn on the page."
-version: 1.0.13.0
+description: "This scenario proves that the conversation page draws no key legend bar, that its foot is the input between two rules with two quiet footer lines under them when no question holds the keys, that the parked question opens as a screen in the place of the input with those footer lines under it, that the bots list opens in the place of the input and names its keys on the line under its title, that Esc closes the list and gives the draft back, and that no `Ctrl+C Exit` is drawn on the page."
+version: 1.0.14.0
 ---
 
 # BOT-104 -- The conversation foot draws two quiet lines, and the bots list names its own keys
@@ -12,26 +12,26 @@ This document is the execution contract for `BOT-104`. It names the world, the k
 
 ## 1. OVERVIEW
 
-The operator builds the release binary and a throwaway world with one asking bot, parks its question and opens the screen at 120 columns by 30 rows. The conversation is the whole terminal: the transcript opens on the first row, and the parked question opens by itself as a screen in the place of the input, under one plain rule, with a lower rule and its quiet keys row under it and the page's two quiet footer lines under them. No header line, no bots column, no tab row and no key legend bar draw. `Tab` opens the bots list over the page, and the list names its keys on the row under its last group. `Esc` closes the list and gives the page back as it was left.
+The operator builds the release binary and a throwaway world with one asking bot, parks its question and opens the screen at 120 columns by 30 rows. The conversation is the whole terminal: the transcript opens on the first row, and the parked question opens by itself as a screen in the place of the input, between two rules with its head row reading `pb-ask asks` and the deadline at the right end, a quiet keys row under the lower rule and the page's two quiet footer lines under them. No header line, no bots column, no tab row and no key legend bar draw. `Tab` opens the bots list in the place of the input, with the conversation's rows above it, and the list names its keys on the line under its title. `Esc` closes the list and gives the page back as it was left.
 
-Before parking the question, the operator checks the foot at 60 columns by 30 rows, with the composer typing and then with the bots list open over the page.
+Before parking the question, the operator checks the foot at 60 columns by 30 rows, with the composer typing and then with the bots list open in the place of the input.
 
 The scenario runs twice, once per executor variant: the stub variant with the shipped stand-in executor, and the external variant with real `cli-pi` bots on opencode-go `deepseek-v4.1-flash`.
 
 ### Why This Matters
 
-The foot is where the operator looks for what the page says about itself. A conversation draws no key legend bar, so its two quiet lines name where the operator is and what the shown bot's last run cost, and the bots list names the keys that move, open and close on the row under its last group. `Ctrl+C Exit` stays in the help panel.
+The foot is where the operator looks for what the page says about itself. A conversation draws no key legend bar, so its two quiet lines name where the operator is and what the shown bot's last run cost, and the bots list names the keys that move, open and close on the line under its title. `Ctrl+C Exit` stays in the help panel.
 
 ---
 
 ## 2. SCENARIO CONTRACT
 
-- Objective: Prove that the conversation page draws no key legend bar, that its foot holds the input between two rules with two quiet footer lines under them when no question holds the keys, that a parked question opens as a screen in the place of the input, and that the bots list layer names its keys on the row under its last group.
+- Objective: Prove that the conversation page draws no key legend bar, that its foot holds the input between two rules with two quiet footer lines under them when no question holds the keys, that a parked question opens as a screen in the place of the input, and that the bots list names its keys on the line under its title.
 - Additional objective: Prove that Esc closes the list and gives the draft, caret and typing mode back unchanged.
 - Real user request: `Show me what the foot of the conversation says, and what keys the bots list names.`
 - Prompt: `Show me what the foot of the conversation says, and what keys the bots list names.`
 - Expected execution process: build the binary, make the world, open the screen at 60x30, read the foot of the page, press `Tab` and read the list's key row, press `Esc`, leave with `Ctrl+D` twice, park one question, open the screen at 120x30, read the foot again, press `Tab`, read the list, press `Esc`, leave with `Ctrl+D` twice.
-- Expected signals: the park prints `exit=5`. At 60 columns the input stands between two full-width rules with two quiet footer lines under them. At 120 columns the parked question opens as a screen in the place of the input, under one plain rule with no title word on it, with a lower rule and a quiet keys row under it and the page's two quiet footer lines under the screen. No header line, tab row or key legend bar draws. The list's key row reads ` ↑↓ move · Enter open · Esc close` under its last group. With the question parked the list's title row reads ` Bots · 1` with `? 1 needs you` at its right edge, and `Esc` closes the list and gives the page back as it was left. No `Ctrl+C Exit` is drawn on the page.
+- Expected signals: the park prints `exit=5`. At 60 columns the input stands between two full-width rules with two quiet footer lines under them. At 120 columns the parked question opens as a screen in the place of the input, between two rules with its head row reading `pb-ask asks` and the deadline at the right end, a quiet keys row under the lower rule and the page's two quiet footer lines under the screen. No header line, tab row or key legend bar draws. At 60 columns the list's keys line reads `type to search · Enter open · / actions · Esc close` under the title, and at 120 columns with the question parked it reads `type to search · ↑↓ move · Enter open · / actions · Esc close · Ctrl+N next question`. With the question parked the list's title row reads `Bots (1)` with `? 1 needs you` at its right edge, and `Esc` closes the list and gives the page back as it was left. No `Ctrl+C Exit` is drawn on the page.
 - Narrow-screen signals: at 60 columns the two footer lines and the list's key row still draw whole.
 - Desired user-visible outcome: the operator reads what the foot of the page says and the keys the list names.
 - Additional desired outcome: the way out of the list stays named on its key row.
@@ -106,19 +106,19 @@ rm -rf "$W" && unset -f bot
 
 - Action: resize the first screen session to 60 columns by 30 rows, wait for the first reads to land, read the foot of the page, type one letter, press `Tab`, read the list, press `Esc`, press `Ctrl+U`, then press `Ctrl+D` twice.
 - Expected: the input stands between two full-width rules at the foot of the terminal, and two quiet footer lines stand under them. The first footer line names the repository folder and branch and the shown bot at the left. No header line, no tab row and no key legend bar draw anywhere on the page, and no `Ctrl+C Exit`.
-- Expected: with one letter typed, `Tab` opens the bots list over the page, and the draft stands as it was. The list's key row reads ` ↑↓ move · Enter open · Esc close` under its last group.
+- Expected: with one letter typed, `Tab` opens the bots list in the place of the input, and the draft stands as it was. The list's keys line reads `type to search · Enter open · / actions · Esc close` under the title at 60 columns.
 - Expected: `Esc` closes the list and gives the draft back, so `Ctrl+U` clears it. The UI exits 0.
 
 ### Turn 1 -- the foot of the page with a question parked
 
 - Action: resize to 120 columns by 30 rows and start the second session. Wait for the first reads to land and read the foot of the page.
-- Expected: the screen opens on the page of `pb-ask` with its waiting question open as a screen in the place of the input. The question draws under one plain rule with no title word on it, with `pb-ask asks`, `Ship the footer notes?`, the replies `1. Yes`, `2. No` and `3. Something else`, a lower rule and a quiet keys row under it reading `Nothing is chosen yet · 1-3 or ↑/↓ to choose · Esc for later`, and the page's two quiet footer lines under the screen. No input row draws while the question holds the keys.
+- Expected: the screen opens on the page of `pb-ask` with its waiting question open as a screen in the place of the input. The question draws between two rules with its head row reading `pb-ask asks` and the deadline at the right end, then `Ship the footer notes?`, the replies `1. Yes`, `2. No` and `3. Something else`, and a quiet keys row under the lower rule reading `Nothing is chosen yet · 1-3 or ↑/↓ to choose · Esc for later`, and the page's two quiet footer lines under the screen. No input row draws while the question holds the keys.
 - Expected: no row stands above the transcript, no header line, no page name, no schedule line and no tab row, and no key legend bar draws at the foot. The page's two quiet footer lines stand under the question screen.
 
 ### Turn 2 -- the bots list over the parked question
 
 - Action: press `Tab` and read the list.
-- Expected: the list opens over the page. Its title row reads ` Bots · 1` with `? 1 needs you` at the right edge, the heading `Needs you  1` stands over `pb-ask`'s row, and the question wraps whole on the rows under it. The key row under the last group reads ` ↑↓ move · Enter open · Esc close`. No key legend bar draws under the layer.
+- Expected: the list opens in the place of the input, with the conversation's rows above it. Its title row reads `Bots (1)` with `? 1 needs you` at the right edge, and `pb-ask`'s row reads `? pb-ask` with the words `Needs you · Ship the footer notes?` and its age at the right end. The keys line under the title reads `type to search · ↑↓ move · Enter open · / actions · Esc close · Ctrl+N next question` at 120 columns. No key legend bar draws on the page.
 
 ### Turn 3 -- Esc closes the list and gives the page back
 
@@ -132,9 +132,9 @@ rm -rf "$W" && unset -f bot
 
 ### Expected
 
-- The first UI exits 0. At 60 columns the input stands between two rules with two quiet footer lines under them, and the list's key row reads ` ↑↓ move · Enter open · Esc close` under its last group.
+- The first UI exits 0. At 60 columns the input stands between two rules with two quiet footer lines under them, and the list's keys line reads `type to search · Enter open · / actions · Esc close` under the title.
 - `exit=5` for the park.
-- At 120 columns the waiting question opens as a screen in the place of the input, with its numbered replies and quiet keys row, the list's title row reads ` Bots · 1` with `? 1 needs you` at its right edge, and `Esc` closes the list and gives the page back as it was left.
+- At 120 columns the waiting question opens as a screen in the place of the input, with its numbered replies and quiet keys row, the list's title row reads `Bots (1)` with `? 1 needs you` at its right edge, and `Esc` closes the list and gives the page back as it was left.
 - No key legend bar draws on the conversation, and no `Ctrl+C Exit` is drawn on the page.
 
 ### Evidence
@@ -144,7 +144,7 @@ Copy the foot of the page at 60 columns with the first UI exit, then the list an
 ### Pass / Fail
 
 - **Pass**: every expected line above holds.
-- **Fail**: a key legend bar draws on the conversation, the list's key row misses one of its three keys, `Esc` does not give the draft back, or `Ctrl+C Exit` is drawn on the page.
+- **Fail**: a key legend bar draws on the conversation, the list's keys line misses a key, `Esc` does not give the draft back, or `Ctrl+C Exit` is drawn on the page.
 - **Skip**: no interactive terminal or tmux, `cargo` missing or the release build failing, the CLI refusing with `child-write-refused` or exit 3 because the run sits inside an AI session or for the external variant `pi` missing, not logged in or the model never asking, naming the blocker
 
 ### Failure Triage
@@ -173,8 +173,8 @@ Copy the foot of the page at 60 columns with the first UI exit, then the list an
 | `.skilled/skills/system-skilled-bots/app/src/keys/chat.rs` | The composer's key rows, including `Tab Bots` |
 | `.skilled/skills/system-skilled-bots/app/src/keys/overlay.rs` | The open question's key rows |
 | `.skilled/skills/system-skilled-bots/app/src/keys/shell.rs` | The list's `Tab Page` and `Esc Close` rows, `Alt+S Bots`, and `Ctrl+C Exit` listed in help only |
-| `.skilled/skills/system-skilled-bots/app/src/components/sidebar.rs` | `list_keys_line` draws the list layer's key row and `list_title_line` its title row |
-| `.skilled/skills/system-skilled-bots/app/src/screens/mod.rs` | `draw_list_layer` clears the place of the list and draws its rows and rules there |
+| `.skilled/skills/system-skilled-bots/app/src/components/sidebar.rs` | `list_keys_line` draws the list's keys line and `list_title_line` its title row |
+| `.skilled/skills/system-skilled-bots/app/src/screens/mod.rs` | `draw_list_screen` draws the conversation above the list, the list where the input stood and the two footer rows under it |
 
 ---
 

@@ -36,16 +36,16 @@ tests/gallery.rs
 
 | File | Components it draws | Entries |
 |---|---|---|
-| `frame.rs` | `header`, `sidebar`, `rule`, `selection_mark`, `too_small`, `pane_frame`, `status_line`, `footer_keys` | 73 |
-| `lists.rs` | `group_heading`, `status_mark`, `detail_block` | 28 |
-| `chat.rs` | `welcome`, `turn`, `markdown`, `highlight`, `scroll_marker`, `slash_list`, `working_line`, `composer` | 73 |
+| `frame.rs` | `header`, `sidebar`, `rule`, `selection_mark`, `too_small`, `pane_frame`, `status_line`, `footer_keys` | 72 |
+| `lists.rs` | `status_mark`, `detail_block` | 17 |
+| `chat.rs` | `welcome`, `turn`, `markdown`, `highlight`, `scroll_marker`, `slash_list`, `working_line`, `composer` | 72 |
 | `states.rs` | `empty_state`, `first_run`, `step_row` | 27 |
 | `panels.rs` | `panel`, `palette_panel`, `palette_confirm`, `help_panel`, `health_page`, `permissions_page`, `elsewhere_page` | 38 |
 | `timeline.rs` | `button_look`, `question_card`, `schedule_line`, `timeline_event` | 31 |
 
 `pages.rs` draws no entry. It compares `design-system/components` with the library.
 
-The six counts add up to the 270 states the `STATES` table in `tests/gallery.rs` names. That table holds one row for each of the 35 component files under `src/components`. `activity_row` and `key_fit` stand there with no state of their own, and every component named in this folder's entries has a row there.
+The six counts add up to the 257 states the `STATES` table in `tests/gallery.rs` names. That table holds one row for each of the 34 component files under `src/components`. `activity_row` and `key_fit` stand there with no state of their own, and every component named in this folder's entries has a row there.
 
 ---
 

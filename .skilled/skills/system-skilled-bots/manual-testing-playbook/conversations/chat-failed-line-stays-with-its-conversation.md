@@ -1,7 +1,7 @@
 ---
 title: "BOT-089 -- A failed send's line returns only to the conversation it was sent from"
 description: "This scenario proves that a chat line whose run fails after the operator moved to another conversation of the same bot goes into no draft there, the resend key stays with the originating conversation, `Up` still recalls the line from the bot's history and both conversation files keep what each send appended."
-version: 1.0.13.0
+version: 1.0.14.0
 ---
 
 # BOT-089 -- A failed send's line returns only to the conversation it was sent from
@@ -28,7 +28,7 @@ Before this fix the send's reply named only its bot, so a failed line came back 
 - Real user request: `Send my bot a line, switch to another of its conversations while it runs, and show me the failed line does not end up in that other conversation's draft.`
 - Prompt: `Send my bot a line, switch to another of its conversations while it runs, and show me the failed line does not end up in that other conversation's draft.`
 - Expected execution process: build the binary, make the world with one chat bot, seed conversation `side` with one CLI send, open the screen at 120 columns by 30 rows, type `run the report` and press `Enter`, wait for the notice row, then press `Esc`, `Ctrl+P`, type `conv` and press `Enter` on `side`, read the composer and the notice row, press `Up`, leave with `Ctrl+D` twice, then read both conversations as JSON.
-- Expected signals: after the switch the transcript shows the seeded line `hello side` and its bot reply in place of the bot's own turns. After the failure the composer row on `side` reads `❯ Message pb-chat`, at rest and once `Enter` focuses it, never `❯ run the report`. The notice row above the composer names `bots: chat --message exited 1`. `Up` draws `❯ run the report`. `exit=0` for both reads, `pb-chat`'s own conversation holding `run the report` and a bot message whose text starts `failed: `, and `side` holding only its seeded messages.
+- Expected signals: after the switch the transcript shows the seeded line `hello side` and its bot reply in place of the bot's own turns. After the failure the composer row on `side` reads a bare `❯`, at rest and once `Enter` focuses it, never `❯ run the report`. The notice row above the composer names `bots: chat --message exited 1`. `Up` draws `❯ run the report`. `exit=0` for both reads, `pb-chat`'s own conversation holding `run the report` and a bot message whose text starts `failed: `, and `side` holding only its seeded messages.
 - Desired user-visible outcome: the operator sees the failure named while reading `side`, finds no stray line in `side`'s draft, and can still pull the line back on purpose with `Up`.
 - Pass/fail: PASS if the composer on `side` stays empty after the failure, the notice row names the failure, `Up` recalls the line and the two files hold what this contract names. FAIL if `run the report` appears in the composer on `side` without `Up`, or either file holds another count or text.
 
@@ -99,27 +99,27 @@ rm -rf "$W" && unset -f penv pbots pui
 ### Turn 1 -- the screen opens on the bot's own conversation
 
 - Action: in the shell where step 1 defined `pui`, run `pui` and wait for the first reads to land.
-- Expected: the transcript opens on the first row of the terminal. The composer row reads `❯ Message pb-chat`.
+- Expected: the start header opens the page on its first rows while the transcript holds no turn: a blank row, the name `bots`, the key rows `/` for commands, `/bots` to see 1 bot, `Ctrl+N` to open the next bot that needs you, `Ctrl+T` to read each step and `Ctrl+D` twice to leave, then the line `pb-chat has no conversation yet. Write a message to start one.` The composer row under it reads a bare `❯` between its two rules.
 
 ### Turn 2 -- the line goes out and the operator moves to conversation side
 
 - Action: type `run the report`, wait a quarter second and press `Enter`. Wait for the notice row, about four seconds, then press `Esc`, `Ctrl+P`, wait half a second for the conversation list, type `conv` so the entry `conversation  side` is highlighted and press `Enter`.
 - Expected: while the send is out the sent line stands at once in the transcript as the row ` ❯ run the report`, with the quiet mark `sending…` at its right end, before the bot's file holds the message, and the working line ` ✻ Working… (<n>s)` stands as a fixed row above the input, with one blank row above it and one blank row below it at this height of 30 rows, its star one of `✻ ✽ ✶ ✢` stepping every 250 ms.
-- Expected: after `Enter` on `side` the transcript shows the seeded line `hello side` and its bot reply, so the pane reads `side`, not the bot's own conversation, which holds only the line out.
+- Expected: after `Enter` on `side` the transcript shows the seeded line `hello side` and its bot reply, so the page reads `side`'s conversation, not the bot's own, which holds only the line out. No pane title and no conversation title draw on the page.
 
 ### Turn 3 -- the failure is named while side is on screen
 
 - Action: read the notice row above the blank row over the composer's top rule, still drawn on `side` after the switch.
 - Expected: the notice row above the blank row over the composer's top rule names `bots: chat --message exited 1: <request-id> quarantined: <cause>`.
-- Expected: the composer row reads `❯ Message pb-chat` at rest. Press `Enter` once to focus it: the words stay. The line `run the report` is not in the draft on `side`.
+- Expected: the composer row reads a bare `❯` at rest. Press `Enter` once to focus it: the row stays bare. The line `run the report` is not in the draft on `side`.
 
 ```text
 bots: chat --message exited 1: <request-id> quarantined: <cause>
 
-❯ Message pb-chat
+❯
 ```
 
-The block above is one run's notice after `Enter`, with the blank row that parts it from the composer's top rule between the two rows. The request id and the cause after the colon differ by run and by variant. The CLI prints that quarantine line in place of the stand-in's stderr text. A focused composer with an empty draft draws only its prompt row, `❯ Message pb-chat`, with no key label on it, and at rest that row reads the same.
+The block above is one run's notice after `Enter`, with the blank row that parts it from the composer's top rule between the two rows. The request id and the cause after the colon differ by run and by variant. The CLI prints that quarantine line in place of the stand-in's stderr text. A focused composer with an empty draft draws only its prompt row, a bare `❯`, with no key label on it, and at rest that row reads the same.
 
 ### Turn 4 -- the line is still recallable on purpose
 
@@ -135,7 +135,7 @@ The block above is one run's notice after `Enter`, with the blank row that parts
 ### Expected
 
 - The seeded line `hello side` and its bot reply in the transcript after the switch.
-- The notice row naming `bots: chat --message exited 1` without the resend key and an empty composer on `side` after the failure: `❯ Message pb-chat`, at rest and once focused.
+- The notice row naming `bots: chat --message exited 1` without the resend key and an empty composer on `side` after the failure: a bare `❯`, at rest and once focused.
 - `❯ run the report` after one `Up`.
 - Two reads with `exit=0`: the own conversation holds the line and a failed bot message, and `side` holds no `run the report`.
 - The focused test reports `tx_06_a_failed_send_draws_no_resend_key_on_another_conversation ... ok`, one passed and `resend scope test exit=0`, proving the key is absent on `side` and present on the originating conversation with its draft.
@@ -146,7 +146,7 @@ Copy the frame right after the switch with the seeded line. Copy the frame after
 
 ### Pass / Fail
 
-- **Pass**: after the failure the composer on `side` holds no draft (`❯ Message pb-chat`), the notice row names the failure without the resend key, the focused test confirms the key is on the originating conversation only, `Up` recalls `❯ run the report` and both reads print `exit=0` with the messages named above.
+- **Pass**: after the failure the composer on `side` holds no draft (a bare `❯`), the notice row names the failure without the resend key, the focused test confirms the key is on the originating conversation only, `Up` recalls `❯ run the report` and both reads print `exit=0` with the messages named above.
 - **Fail**: `❯ run the report` stands in the composer on `side` before `Up` is pressed, the notice row shows the resend key on `side`, the focused test fails, `Up` recalls nothing or a file holds another count or text.
 - **Skip**: no interactive terminal or tmux, `cargo` missing, the release build failing or the external variant's `pi` missing or not logged in, naming the blocker.
 
@@ -176,6 +176,8 @@ Copy the frame right after the switch with the seeded line. Copy the frame after
 | File | Role |
 |---|---|
 | `.skilled/skills/system-skilled-bots/app/src/update/chat.rs` | `on_chat_sent` and `restore_failed_text` put a failed line back only on its own bot and conversation |
+| `.skilled/skills/system-skilled-bots/app/src/components/composer.rs` | The composer between two rules: a bare `❯` at rest on the conversation page, hint words only while a refusal holds it or a question of the bot waits |
+| `.skilled/skills/system-skilled-bots/app/src/components/welcome.rs` | The start header: the name, the key rows and the line that says how to begin |
 | `.skilled/skills/system-skilled-bots/app/src/state/messages.rs` | `Msg::ChatSent` carries the conversation the send was written in |
 | `.skilled/skills/system-skilled-bots/app/src/data.rs` | The chat worker names the job's conversation on its reply |
 | `.skilled/skills/system-skilled-bots/app/tests/chat.rs` | `tx_06_a_failed_line_returns_only_to_the_conversation_it_was_sent_from` |

@@ -293,6 +293,15 @@ pub fn draw_frame(state: &State, cols: u16, rows: u16) -> Vec<String> {
         .collect()
 }
 
+/// Draws the whole shell at one size, tells the state what the frame showed, as the loop does
+/// after a whole frame, and returns every row's cells. A key that acts only on what stood drawn
+/// needs this call between the frame and the key.
+pub fn draw_frame_seen(state: &mut State, cols: u16, rows: u16) -> Vec<String> {
+    let drawn = draw_frame(state, cols, rows);
+    bots_tui::layout::chat::card_drawn(state);
+    drawn
+}
+
 /// The approved chat frame at one size, padded to its declared width.
 pub fn expected(heading: &str, size: &str) -> Vec<String> {
     super::common::frames::load_frame_in("chat-mockups.md", heading, size)

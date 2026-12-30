@@ -11,7 +11,9 @@
 use crate::ids::BotId;
 use crate::layout::chat::{chat_lines, chat_max_scroll, chat_width, chat_window_rows, ChatLine};
 use crate::model::StepRecord;
-use crate::state::{page_items, working_run, Effect, FollowEnd, PageItem, State, RUNS_KEPT};
+use crate::state::{
+    item_run_id, page_items, working_run, Effect, FollowEnd, PageItem, State, RUNS_KEPT,
+};
 
 use super::reads::holding_page;
 
@@ -93,6 +95,13 @@ pub(super) fn wanted_kept(state: &State) -> Vec<(BotId, String)> {
                     if let Some(run_id) = run.run_id.as_deref() {
                         note(&mut found, run_id, distance(at));
                     }
+                }
+            }
+            ChatLine::Answer(item, _) | ChatLine::Card(item, _) if near => {
+                // A decision item stands for the run that asked it while the page lists no run
+                // for it: the item's id is the run's id, so its steps are read from here.
+                if let Some(run_id) = items.get(*item).and_then(|item| item_run_id(state, item)) {
+                    note(&mut found, run_id, distance(at));
                 }
             }
             _ => {}
@@ -505,5 +514,65 @@ mod tests {
         let again = asked(&settle_kept(&mut state));
         assert_eq!(again.len(), 1, "the run is asked for again");
         assert_eq!(again[0].1, "r1");
+    }
+
+    /// The page of `hello` whose only entry is one item, open, whose id is its run's id.
+    fn item_page(kind: Option<&str>, notice: Option<&str>) -> State {
+        let mut state = page(&[]);
+        let shown = state
+            .timelines
+            .by_bot
+            .get_mut("hello")
+            .and_then(|shown| shown.payload.as_mut())
+            .expect("the page holds a payload");
+        shown
+            .entries
+            .push(TimelineEntry::Item(crate::model::ItemEntry {
+                id: crate::ids::ItemId("r1".to_string()),
+                at: "2026-11-25T21:01:00.000Z".to_string(),
+                question: "Ship it?".to_string(),
+                state: crate::model::ItemState::Open,
+                expires_at: "2026-11-26T01:14:04.000Z".to_string(),
+                item_kind: kind.map(str::to_string),
+                facts: crate::model::QuestionFacts {
+                    notice: notice.map(str::to_string),
+                    ..crate::model::QuestionFacts::default()
+                },
+                ..crate::model::ItemEntry::default()
+            }));
+        state
+    }
+
+    /// The run behind an open question is asked for by the item's id, which is its run's id,
+    /// while the page lists no run for it, and not again once its steps are held.
+    #[test]
+    fn the_run_behind_an_open_question_is_asked_for_once() {
+        let mut state = item_page(None, None);
+        let first = asked(&settle_kept(&mut state));
+        assert_eq!(first.len(), 1, "the asking run is asked for: {first:?}");
+        assert_eq!(first[0].1, "r1");
+        let (id, run_id) = first[0].clone();
+        on_kept_steps(&mut state, id, run_id.clone(), vec![say(1, "step")], 0);
+        on_kept_ended(&mut state, id, run_id, FollowEnd::Ended);
+        for _ in 0..3 {
+            assert!(
+                asked(&settle_kept(&mut state)).is_empty(),
+                "no pass loops on a held run"
+            );
+        }
+    }
+
+    /// An item that is no decision, and a notice, stand for no run: neither is asked for.
+    #[test]
+    fn an_item_that_is_no_decision_is_not_asked_for() {
+        for mut state in [
+            item_page(Some("memory-proposal"), None),
+            item_page(None, Some("config-changed")),
+        ] {
+            assert!(
+                asked(&settle_kept(&mut state)).is_empty(),
+                "no read is asked for an item that stands for no run"
+            );
+        }
     }
 }

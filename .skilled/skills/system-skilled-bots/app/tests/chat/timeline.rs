@@ -61,7 +61,9 @@ fn timeline_order_puts_the_schedule_first_and_the_newest_last() {
     let failed = row_of(&frame, "Turn failed (20:50)").unwrap_or_else(|| panic!("{drawn}"));
     let today = row_of(&frame, "Today").unwrap_or_else(|| panic!("{drawn}"));
     let asked = row_of(&frame, "what changed on main").unwrap_or_else(|| panic!("{drawn}"));
-    let ended = row_of(&frame, "Asked you a question (21:12)").unwrap_or_else(|| panic!("{drawn}"));
+    let ask = row_of(&frame, "Ask 1 question").unwrap_or_else(|| panic!("{drawn}"));
+    let ended = row_of(&frame, "Waiting for your answer (asked 21:12)")
+        .unwrap_or_else(|| panic!("{drawn}"));
     let working = row_of(&frame, "Working\u{2026}").unwrap_or_else(|| panic!("{drawn}"));
     let card = row_of(&frame, "hello asks").unwrap_or_else(|| panic!("{drawn}"));
     let composer = frame
@@ -69,7 +71,10 @@ fn timeline_order_puts_the_schedule_first_and_the_newest_last() {
         .position(|row| row.trim_end() == " \u{276f}")
         .and_then(|at| at.checked_sub(1))
         .unwrap_or_else(|| panic!("{drawn}"));
-    assert!(failed < today && today < asked && asked < ended, "{drawn}");
+    assert!(
+        failed < today && today < asked && asked < ask && ask < ended,
+        "{drawn}"
+    );
     assert!(
         ended < card && card < working && working < composer,
         "{drawn}"

@@ -5,7 +5,7 @@ trigger_phrases:
   - "bots-tui reducer"
   - "message to effect"
   - "key action routing and reads"
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # bots-tui src/update: the reducer that changes the screen state
@@ -16,7 +16,7 @@ version: 1.0.4.0
 
 `update/` owns every change to the screen state. `update(state, msg)` is the one entry the loop calls, `on_key` turns a press into the action the key table binds, `apply` routes an action to the file that owns it and `refresh` issues the reads a poll owes. The functions that ask the loop to act return `Effect` values, so no file starts a child process, reads a file or draws a cell.
 
-The files split by area, so a contributor edits the file named for the flow being changed. `mod.rs` holds the entry points, the mouse and selection routes, `apply` and the readline edit. `answers.rs` holds the answer and verb replies, the stop of a run and the taking back of an answer, `chat.rs` the chat pane, `kept.rs` the reads of finished runs near the window and how they land, `lists.rs` showing a bot and the next waiting question, `live.rs` the live view and the follow that reads a run's steps, `overlay.rs` the open question, `permissions.rs` the page of permissions and the page of another repository and `reads.rs` the reads and the identity filter. `shell.rs` holds the shell actions, palette and help, and `tabs.rs` holds the open-bot tab state, switching, closing and page snapshots. `test_support.rs` holds the fixtures the tests share, and `attention_tests.rs` holds the tests that take the operator to what needs them.
+The files split by area, so a contributor edits the file named for the flow being changed. `mod.rs` holds the entry points, the mouse and selection routes, `apply` and the readline edit. `answers.rs` holds the answer and verb replies, the stop of a run and the taking back of an answer, `chat.rs` the chat pane, `kept.rs` the reads of finished runs near the window and of the run behind an open question a read names, and how they land, `lists.rs` showing a bot and the next waiting question, `live.rs` the live view and the follow that reads a run's steps, `overlay.rs` the open question, `permissions.rs` the page of permissions and the page of another repository and `reads.rs` the reads and the identity filter. `shell.rs` holds the shell actions, palette and help, and `tabs.rs` holds the open-bot tab state, switching, closing and page snapshots. `test_support.rs` holds the fixtures the tests share, and `attention_tests.rs` holds the tests that take the operator to what needs them.
 
 The folder names the drawing modules only to ask where a cell was drawn. The footer, the open-bot tab row, the bots panel and the page's own rows answer a pointer hit, and no drawing module calls back into this folder, so the direction stays one way. The crate modules this folder may name are `ids`, `model`, `keys`, `state`, `layout`, `text`, `style`, `clipboard`, `selection`, `components` and `screens`, as the import table in `tests/architecture.rs` has it. The same table allows only `ratatui::layout` from `ratatui`. `select_region` builds the body `Rect`, `press_cell` tests a cell against it and `plain_look` builds the style look the row hit tests and the scroll clamp measure with.
 
@@ -29,7 +29,7 @@ update/
 ├── mod.rs             # the entry points, the mouse routes, apply and the readline edit
 ├── answers.rs         # the answer and verb replies, the stop of a run and taking an answer back
 ├── chat.rs            # the chat actions, sends, searches, file list and editor reply
-├── kept.rs            # the reads of finished runs near the window and how they land
+├── kept.rs            # the reads of finished runs near the window and of the run behind an open question a read names, and how they land
 ├── lists.rs           # showing a bot, the next waiting question and the card
 ├── live.rs            # the live view: opening, moving, folding, finding, stopping and the one follow
 ├── overlay.rs         # the open question's keys, paging and reply
@@ -52,7 +52,7 @@ update/
 | `answers.rs` | `on_answered`, `send_verb`, `on_verb_sent`, `stop_run`, `take_back_newest`, `take_back_key`, `drops_after_take_back`, `take_back`, `on_took_back` |
 | `chat.rs` | `scroll_lines`, `scroll_page`, `off_rest_lines`, `close_chat_lines`, `history_search_key`, `transcript_search_key`, `transcript_search_jump`, `viewer_key`, `toggle_all_tool_output`, `early_draft`, `chat_first_choice`, `start_bot`, `clear_transcript`, `choose_chat_bot`, `choose_conversation`, `draft_failed_run`, `on_chat_action`, `removed_notice`, `on_chat_sent`, `draft_for_send`, `take_sent_draft`, `start_chat_send`, `restore_failed_text`, `file_list_key`, `EDITOR_UNSET`, `on_editor_done`, `restore_queued_text`, `add_send_note`, `list_conversations`, `on_conversations_listed`, `list_owed_conversations`, `open_rename`, `rename_key`, `on_renamed`, `keep_chips_whole`, `chat_on_paste` |
 | `kept.rs` | `wanted_kept`, `settle_kept`, `on_kept_steps`, `on_kept_ended` |
-| `lists.rs` | `open_next_waiting`, `wait_for_questions`, `settle_owed_question`, `open_shown_question`, `rest_waiting`, `leave_sheets`, `open_card`, `set_filter`, `confirm_pause`, `edit_bot`, `on_bot_edited`, `show_bot`, `show_bot_step`, `enter_page`, `refresh_now` |
+| `lists.rs` | `open_next_waiting`, `wait_for_questions`, `settle_owed_question`, `open_shown_question`, `rest_waiting`, `leave_sheets`, `open_card`, `edit_bot`, `on_bot_edited`, `show_bot`, `show_bot_step`, `enter_page`, `refresh_now` |
 | `live.rs` | `open`, `close`, `on_action`, `on_wheel`, `on_click`, `on_steps`, `on_ended`, `on_page_read`, `settle`, `live_find_key`, `find_paste` |
 | `overlay.rs` | `open_question`, `close_prompt`, `answer_with`, `keep_typed_answer`, `stash_answer_draft`, `on_overlay_action`, `scroll_question`, `click_answer`, `read_change_again`, `overlay_on_paste`, `on_card_verb`, `overlay_on_answered`, `card_tick`, `reconcile_overlay`, `card_run_shown`, `reveal_card`, `resize_question`, `place_question`, `follows_card` |
 | `permissions.rs` | `open`, `open_elsewhere`, `close`, `refresh`, `on_action`, `on_wheel`, `on_click`, `on_listed`, `on_taken` |
@@ -108,7 +108,7 @@ The menu's `rename` entry opens the rename prompt through `open_rename`, on the 
 
 `enter_page` answers `Enter` on a bot in the panel. It opens the card of that bot's oldest question when one waits, else it puts the keys in the message box. `open_next_waiting` walks the waiting questions, oldest first. While the first read of them is out, `wait_for_questions` remembers the press and `settle_owed_question` opens the question once the read lands.
 
-`edit_bot` opens the shown bot's file in the editor and `confirm_pause` opens the menu on the confirm line of a pause or a resume. `set_filter` narrows the panel and `refresh_now` reads everything again.
+`edit_bot` opens the shown bot's file in the editor, and a `pause` or `resume` entry of the command menu opens the confirm line of that verb. `refresh_now` reads everything again.
 
 ### The answer panel
 
@@ -124,7 +124,7 @@ The menu's `rename` entry opens the rename prompt through `open_rename`, on the 
 
 ### The shell and the writes
 
-`on_shell_action` owns the palette, the help panel and the health page, which opens on `OpenHealth` without a read and shares the help panel's scroll keys and close. The open-bot tab actions open or focus a tab, switch tabs restoring each bot's page snapshot, and close a tab focusing the right neighbour or else the left before it refreshes. The help panel and the health page scroll by a row or a page and stop at their last page. A focus report sets the state's focus and returns no effect, and the `note_seen` the reducer runs after every message reads it. The palette arms its first row on the first arrow, resets that arming when its filter changes and runs the entry the filter holds. A verb entry waits on its confirm line, a key entry runs the action it names, the bot entry opens the chosen bot on its page, the filter entry narrows the active list and the print entry writes the conversation on exit. A confirm line sends only when the frame shows it whole. `Close` clears the palette and the help panel first, then the prompt and then the chat pane.
+`on_shell_action` owns the palette, the help panel and the health page, which opens on `OpenHealth` without a read and shares the help panel's scroll keys and close. The open-bot tab actions open or focus a tab, switch tabs restoring each bot's page snapshot, and close a tab focusing the right neighbour or else the left before it refreshes. The help panel and the health page scroll by a row or a page and stop at their last page. A focus report sets the state's focus and returns no effect, and the `note_seen` the reducer runs after every message reads it. The palette arms its first row on the first arrow, resets that arming when its filter changes and runs the entry the filter holds. A verb entry waits on its confirm line, a key entry runs the action it names, the bot entry opens the chosen bot on its page, the print entry writes the conversation on exit. A confirm line sends only when the frame shows it whole. `Close` clears the palette and the help panel first, then the prompt and then the chat pane.
 
 `answers.rs` takes the two writes. `on_answered` removes the pending answer, draws a warning or clears its own line, records the outcome word the answered row draws and hands the reply to the open panel. `send_verb` marks one operator verb pending and returns its effect. `on_verb_sent` removes that pending entry, draws a refusal or reads again on a landed verb.
 

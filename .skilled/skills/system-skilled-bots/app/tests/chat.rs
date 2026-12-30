@@ -256,13 +256,17 @@ fn vr_09_a_reply_opens_on_its_mark_with_no_head_above_it() {
     let look = Look::new(&SHEET, Tier::C256, false, false);
     let lines = body_lines(&state, &look);
     let reply = look.glyph(|glyphs| glyphs.reply);
+    // The ask of a waiting question draws on the same mark, so the reply is found by its words.
     let text = lines
         .iter()
-        .position(|line| words(line).starts_with(&format!(" {reply} ")))
+        .position(|line| words(line).starts_with(&format!(" {reply} Three merges")))
         .expect("the reply text is drawn on its mark");
     // The row above the reply carries no clock and no name: it stands empty, where a blank
     // separated the turns before.
-    let head = lines.get(text - 1).expect("the reply keeps its head row");
+    let head = text
+        .checked_sub(1)
+        .and_then(|at| lines.get(at))
+        .expect("the reply keeps its head row");
     assert!(
         words(head).trim().is_empty(),
         "the head row above the reply still carries facts: {:?}",
@@ -2511,7 +2515,8 @@ fn tx_04_mono_and_ascii_keep_the_structure() {
     };
     let rows = draw_with(&state, 80, 24, &options);
     let shown = rows.join("\n");
-    let closing = " * Asked you a question (21:12)";
+    // The waiting line's own mark is the ASCII stand-in, not a marker of the reply's source.
+    let closing = " * Waiting for your answer (asked 21:12)";
     assert!(rows.iter().any(|row| row.trim_end() == closing), "{shown}");
     for marker in ['#', '*', '`'] {
         assert!(

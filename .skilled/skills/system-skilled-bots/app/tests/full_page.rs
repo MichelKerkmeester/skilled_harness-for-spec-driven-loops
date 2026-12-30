@@ -4,10 +4,11 @@
 
 //! The conversation as the whole page: every view opens by its key and by its slash command, the
 //! bots list opens over a half-written draft and gives it back, another bot's question names
-//! itself in the footer and moves nothing, a long status stands whole in the list, the marks of
-//! done, failed and waiting differ at both colour tiers, a long draft leaves the conversation in
-//! sight, a click on take back lands on its drawn row, a held or doubled Enter on the composer
-//! sends once and queues nothing, a click that slips acts nowhere, and a resize keeps the draft.
+//! itself in the footer and moves nothing, a long status keeps its name, state and time whole
+//! while its detail is cut at the edge, the marks of done, failed and waiting differ at both
+//! colour tiers, a long draft leaves the conversation in sight, a click on take back lands on
+//! its drawn row, a held or doubled Enter on the composer sends once and queues nothing, a
+//! click that slips acts nowhere, and a resize keeps the draft.
 
 mod common;
 #[path = "chat/support.rs"]
@@ -16,7 +17,7 @@ mod support;
 use ratatui::backend::TestBackend;
 use ratatui::Terminal;
 
-use bots_tui::components::sidebar::{list_lead, LIST_MARK_COLUMNS};
+use bots_tui::components::sidebar::LIST_MARK_COLUMNS;
 use bots_tui::ids::{BotId, ItemId, Surface};
 use bots_tui::keys::{Action, Key};
 use bots_tui::model::{MessageEntry, Role, TimelineEntry, TimelinePayload};
@@ -110,7 +111,7 @@ fn every_view_opens_by_key_and_by_slash_command() {
             slash: "bots",
             action: Action::ToggleBotsList,
             open: |state| state.list_open,
-            word: "Needs you  ",
+            word: "type to search",
             body_word: None,
             slash_only: false,
         },
@@ -120,7 +121,7 @@ fn every_view_opens_by_key_and_by_slash_command() {
             slash: "health",
             action: Action::OpenHealth,
             open: |state| state.health.is_some(),
-            word: "Waits for your answer",
+            word: "i show ids",
             body_word: None,
             slash_only: false,
         },
@@ -374,11 +375,11 @@ fn a_short_list_stands_over_the_lower_part_of_the_page() {
             );
         }
         assert!(
-            listed[top + 1].starts_with(" Bots "),
+            listed[top + 1].starts_with("Bots ("),
             "{cols}x{rows}:\n{joined}"
         );
         assert!(
-            listed[end - 2].contains("Esc close"),
+            listed[top + 2].contains("Esc close"),
             "{cols}x{rows}:\n{joined}"
         );
         for row in (0..=place.outer.y).chain(place.outer.bottom() - 1..rows) {
@@ -397,36 +398,47 @@ fn a_short_list_stands_over_the_lower_part_of_the_page() {
     }
 }
 
-/// The page keeps three rows above the list or none: one terminal row fewer than that takes, and
-/// the list draws from the first row to the last without a rule, so it loses no row to the page.
+/// The page keeps three rows above the list while the terminal has room for them, and none when
+/// it does not: a short terminal gives the list every row but the two footer rows, still between
+/// its two rules, so it loses no row to the page.
 #[test]
 fn a_list_that_leaves_no_page_takes_the_whole_terminal() {
     use bots_tui::screens::bot_panel::list_place;
 
     let mut state = page_state(80, 60);
     update(&mut state, Msg::Key(Key::Alt('s')));
-    // Three page rows, the list between its two rules and the two footer rows.
-    let least = list_place(&state).outer.height + 5;
-    update(
-        &mut state,
-        Msg::Resize {
-            cols: 80,
-            rows: least,
-        },
+    // A tall terminal keeps the whole page above the list, which fits in its room.
+    assert!(
+        list_place(&state).outer.y > 3,
+        "a tall terminal keeps no page above the list"
     );
+    // Sixteen rows are the height where the page keeps exactly its three rows and the list is
+    // taller than the room it leaves.
+    update(&mut state, Msg::Resize { cols: 80, rows: 16 });
     assert_eq!(list_place(&state).outer.y, 3);
-    update(
-        &mut state,
-        Msg::Resize {
-            cols: 80,
-            rows: least - 1,
-        },
-    );
+    // Two rows fewer and the page keeps nothing: the list takes every row but the two footer
+    // rows, between its two rules.
+    update(&mut state, Msg::Resize { cols: 80, rows: 14 });
     let place = list_place(&state);
-    assert_eq!(place.outer, place.rows);
-    assert_eq!((place.rows.y, place.rows.height), (0, least - 1));
-    let drawn = draw_frame(&state, 80, least - 1);
-    assert!(drawn[0].starts_with(" Bots "), "{}", drawn.join("\n"));
+    assert_eq!(place.outer.y, 0);
+    assert_eq!(usize::from(place.outer.bottom()), 14 - 2);
+    assert_eq!(place.rows.y, 1);
+    assert_eq!(
+        usize::from(place.rows.height),
+        usize::from(place.outer.height) - 2
+    );
+    let drawn = draw_frame(&state, 80, 14);
+    assert_eq!(
+        drawn[0].trim_end(),
+        "\u{2500}".repeat(80),
+        "the short terminal draws no rule over the list:\n{}",
+        drawn.join("\n")
+    );
+    assert!(
+        drawn[1].starts_with("Bots ("),
+        "the short terminal draws no list title:\n{}",
+        drawn.join("\n")
+    );
     assert!(state.list_open, "a resize closed the list");
 }
 
@@ -508,16 +520,16 @@ fn another_bots_question_shows_in_the_footer_and_moves_nothing() {
 }
 
 /// A waiting bot whose question is long, a finished bot whose last reply opens with a long
-/// sentence and a failed bot with a long reason: the list wraps each whole on the rows under
-/// the bot's own row, the main rows keep the name, the status word and the age with no
-/// ellipsis, every word stands on the screen, and the footer cue is not drawn while the list
-/// is open.
+/// sentence and a failed bot with a long reason: the list keeps one flat row per bot. The row
+/// keeps the name, the state in whole words and the time whole, and cuts the long detail with
+/// an ellipsis at the right edge, so the operator sees there is more than the row shows. The
+/// footer cue is not drawn while the list is open.
 #[test]
-fn a_long_status_stands_whole_in_the_list() {
+fn a_long_status_keeps_name_state_and_time_whole() {
     const LONG: &str = "Which channel should the nightly report go to when the primary channel is down and the secondary channel has also failed?";
-    /// The opening sentence of a finished bot's last reply, long enough to wrap at both sizes.
+    /// The opening sentence of a finished bot's last reply, long enough to cut at both sizes.
     const REPLY: &str = "The nightly report found the primary channel down and sent the summary to the secondary channel instead of waiting.";
-    /// The reason a failed bot's last run ended with, long enough to wrap at both sizes.
+    /// The reason a failed bot's last run ended with, long enough to cut at both sizes.
     const REASON: &str = "The run could not write the summary because the disk filled up while the report was rendering and every retry hit the same wall.";
     for (cols, rows) in [(120u16, 40u16), (80, 24)] {
         let mut state = page_state(cols, rows);
@@ -579,84 +591,37 @@ fn a_long_status_stands_whole_in_the_list() {
         assert!(state.list_open, "{cols}x{rows}: the list did not open");
         let drawn = draw_frame(&state, cols, rows);
         let joined = drawn.join("\n");
-        // The bot's own row stands with its name, its status words and its age.
-        let main = drawn
-            .iter()
-            .find(|row| row.contains("digest") && row.contains("Needs you"))
-            .unwrap_or_else(|| panic!("{cols}x{rows}: no row holds the waiting bot:\n{joined}"));
-        assert!(
-            !main.contains('…') && !main.contains("..."),
-            "{cols}x{rows}: the bot's row is cut: {main:?}"
-        );
-        // The question wraps to rows of its own and every word of it stands.
-        let question_rows: Vec<&String> = drawn
-            .iter()
-            .filter(|row| {
-                row.contains("channel") || row.contains("secondary") || row.contains("failed?")
-            })
-            .collect();
-        assert!(
-            question_rows.len() > 1,
-            "{cols}x{rows}: the long question does not wrap to several rows:\n{joined}"
-        );
-        for row in &drawn {
-            assert!(
-                !row.contains('…') && !row.contains("..."),
-                "{cols}x{rows}: a row cuts the status with an ellipsis: {row:?}"
-            );
-        }
-        for word in [
-            "Which",
-            "channel",
-            "nightly",
-            "primary",
-            "secondary",
-            "failed?",
+        // Each bot keeps one flat row: the name, the state in whole words and the time stand
+        // whole on it, the long detail opens on the same row and is cut with an ellipsis.
+        for (bot, words, time, head) in [
+            ("digest", "Needs you", "9m ago", "Which channel"),
+            ("archive", "Done", "1h", "The nightly report found"),
+            ("nightly-report", "Run failed", "4m", "The run could not"),
         ] {
+            let main = drawn
+                .iter()
+                .find(|row| row.contains(bot) && row.contains(words))
+                .unwrap_or_else(|| {
+                    panic!("{cols}x{rows}: no row holds {bot} with {words:?}:\n{joined}")
+                });
             assert!(
-                joined.contains(word),
-                "{cols}x{rows}: the word {word:?} of the question is not drawn:\n{joined}"
+                main.contains(time),
+                "{cols}x{rows}: {bot}'s time is not whole on its row: {main:?}"
+            );
+            assert!(
+                main.contains(head),
+                "{cols}x{rows}: {bot}'s detail does not open on its own row: {main:?}"
+            );
+            assert!(
+                main.contains('\u{2026}'),
+                "{cols}x{rows}: {bot}'s cut detail wears no ellipsis: {main:?}"
             );
         }
-        // The finished bot's main row keeps its name, the status word and the age, without the
-        // reply; the reply wraps on the rows under the bot, whole.
-        let finished = drawn
-            .iter()
-            .find(|row| row.contains("archive") && row.contains("Done"))
-            .unwrap_or_else(|| panic!("{cols}x{rows}: no row holds the finished bot:\n{joined}"));
-        assert!(finished.contains("1h"), "{cols}x{rows}: {finished:?}");
-        assert!(
-            !finished.contains("instead"),
-            "{cols}x{rows}: the reply stands on the main row: {finished:?}"
-        );
-        assert!(
-            drawn
-                .iter()
-                .any(|row| row.contains("instead") && !row.contains("archive")),
-            "{cols}x{rows}: the reply wraps to no row under the bot:\n{joined}"
-        );
-        // The failed bot's main row keeps its name, the status word and the age, without the
-        // reason; the reason wraps on the rows under the bot, whole.
-        let failed = drawn
-            .iter()
-            .find(|row| row.contains("nightly-report") && row.contains("Run failed"))
-            .unwrap_or_else(|| panic!("{cols}x{rows}: no row holds the failed bot:\n{joined}"));
-        assert!(failed.contains("4m"), "{cols}x{rows}: {failed:?}");
-        assert!(
-            !failed.contains("disk"),
-            "{cols}x{rows}: the reason stands on the main row: {failed:?}"
-        );
-        assert!(
-            drawn
-                .iter()
-                .any(|row| row.contains("disk") && !row.contains("nightly-report")),
-            "{cols}x{rows}: the reason wraps to no row under the bot:\n{joined}"
-        );
-        // Every word of both texts stands on the screen.
-        for word in REPLY.split_whitespace().chain(REASON.split_whitespace()) {
+        // The cut is final: the tail of each long text stands on no row, wrapped or otherwise.
+        for word in ["failed?", "instead", "wall"] {
             assert!(
-                joined.contains(word),
-                "{cols}x{rows}: the word {word:?} is not drawn:\n{joined}"
+                !joined.contains(word),
+                "{cols}x{rows}: the word {word:?} of a cut detail stands on the screen:\n{joined}"
             );
         }
         // The footer cue is not drawn while the list is open.
@@ -709,9 +674,9 @@ fn done_failed_and_waiting_differ_with_256_and_16_colours() {
         let drawn: Vec<String> = (0..24)
             .map(|y| (0..80).map(|x| buffer[(x, y)].symbol()).collect())
             .collect();
-        // The state mark stands in the mark columns of each bot's own row.
-        let column =
-            u16::try_from(list_lead(80) + LIST_MARK_COLUMNS - 2).expect("the mark column fits");
+        // The state mark stands in the mark columns of each bot's own row: the pick mark, a
+        // blank, the state mark, a blank, then the name.
+        let column = u16::try_from(LIST_MARK_COLUMNS - 2).expect("the mark column fits");
         let mut marks: Vec<(&str, String, ratatui::style::Color)> = Vec::new();
         for bot in ["archive", "digest", "nightly-report"] {
             let at = drawn
@@ -1112,10 +1077,11 @@ fn walking_the_list_over_a_typing_page_opens_no_tab_and_keeps_the_draft() {
     let shown = state.chat_view.bot.clone();
     update(&mut state, Msg::Key(Key::Alt('s')));
     assert!(state.list_open, "the list did not open");
+    // Down moves the pick and shows nothing: the shown bot and the open tabs stay as they were.
     update(&mut state, Msg::Key(Key::Down));
-    assert_ne!(
+    assert_eq!(
         state.chat_view.bot, shown,
-        "the first step did not move to another bot"
+        "the first step showed a bot before Enter"
     );
     for step in 2..=3 {
         update(&mut state, Msg::Key(Key::Down));
@@ -1124,7 +1090,13 @@ fn walking_the_list_over_a_typing_page_opens_no_tab_and_keeps_the_draft() {
             state.tabs.open, tabs_before,
             "step {step}: the walk opened a tab for a bot passed"
         );
+        assert_eq!(
+            state.chat_view.bot, shown,
+            "step {step}: the walk showed a bot before Enter"
+        );
     }
+    let picked = bots_tui::state::picked_bot(&state).map(str::to_string);
+    assert!(picked.is_some(), "the walk moved the pick to no bot");
     // The draft survives the walk: on the page it was written on, kept for its bot, or
     // back on the page if the walk returned to it.
     let kept = state
@@ -1138,6 +1110,24 @@ fn walking_the_list_over_a_typing_page_opens_no_tab_and_keeps_the_draft() {
         kept == Some(("half a thought", ChatMode::Typing))
             || live == ("half a thought", ChatMode::Typing),
         "the draft was lost: kept {kept:?}, live {live:?}"
+    );
+    // Enter opens the picked bot, closes the list and gives the bot its tab.
+    state.footer_unseen = false;
+    update(&mut state, Msg::Key(Key::Enter));
+    assert!(!state.list_open, "Enter did not close the list");
+    assert_eq!(
+        bots_tui::state::shown_bot(&state).map(str::to_string),
+        picked,
+        "Enter did not open the picked bot"
+    );
+    assert!(
+        state
+            .tabs
+            .open
+            .iter()
+            .any(|bot| Some(bot.0.as_str()) == picked.as_deref()),
+        "the opened bot took no tab: {:?}",
+        state.tabs.open
     );
 }
 

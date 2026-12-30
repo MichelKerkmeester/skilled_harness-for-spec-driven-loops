@@ -1,7 +1,7 @@
 ---
 title: "BOT-069 -- A reply's markdown and fenced code draw as structure, and Alt+H drops the code colour"
 description: "This scenario proves that a reply's headings draw without their hashes, that its bullets draw on the sheet's `◦`, that bold, italic and inline code take their own look, that a nested list, a numbered list, a rust, a python and a diff fence, an untagged fence, a table, a blockquote and a link each draw as the screen reads them, and that `Alt+H` turns the block colouring off and back on with every character unchanged, while the operator's own line draws as it was typed."
-version: 1.0.17.0
+version: 1.0.18.0
 ---
 
 # BOT-069 -- A reply's markdown and fenced code draw as structure, and Alt+H drops the code colour
@@ -44,7 +44,7 @@ Colour is the one part of that reading the operator can switch. `Alt+H` has to m
 
 > **No live state.** The world holds one chat bot of its own under a throwaway folder, with its own state root and account home, so nothing here touches the operator's own bots.
 
-> **The size matters.** Resize the terminal to at least 120 columns by 45 rows before the first turn. The reply draws seventeen text rows and the turns, their heads and the run line draw about eight more, so a 45 row body holds the whole exchange at once and the three frames are compared without a scroll. On a shorter body the pane keeps the newest rows and `↑` scrolls back through the reply, which is still a usable read but a worse comparison.
+> **The size matters.** Resize the terminal to at least 120 columns by 45 rows before the first turn. The reply draws seventeen text rows and the two turns, their head rows and the closing line draw the rest, so a 45 row body holds the whole exchange at once and the three frames are compared without a scroll. On a shorter body the page keeps the newest rows and `↑` scrolls back through the reply, which is still a usable read but a worse comparison.
 
 ### Commands
 
@@ -113,8 +113,8 @@ rm -rf "$W" && unset -f penv pbots pui
 ### Turn 1 -- the reply draws its structure and keeps its plain forms
 
 - Action: type `show me everything`, then press `Enter`.
-- Expected: the operator's own line draws as typed on the turn's band across the pane, opening on the prompt sign, so the row reads ` ❯ show me everything`. The head row above it draws empty, because the band and the mark name the speaker already, and stands where a blank separated the turns before. The line the operator sends here holds no marker, so this row fixes the placement alone. The typed path is the only path a human turn takes, and section 4 names the code that takes it.
-- Expected: the stand-in prints `$W/reply.md`, so the send appends one bot turn whose text is that file. The reply's head row draws empty too, and its first row opens on the round mark, so it reads ` ● Everything`, the h1's text with no hash in the frame, drawn in the heading look. Between the two turns stands the run's own line, `✓ done in <n>s` with `Ctrl+T Steps` at the right edge.
+- Expected: the operator's own line draws as typed on the turn's band across the whole width, opening on the prompt sign, so the row reads ` ❯ show me everything`. The head row above it draws empty, because the band and the mark name the speaker already, and stands where a blank separated the turns before. The line the operator sends here holds no marker, so this row fixes the placement alone. The typed path is the only path a human turn takes, and section 4 names the code that takes it.
+- Expected: the stand-in prints `$W/reply.md`, so the send appends one bot turn whose text is that file. The reply's head row draws empty too, and its first row opens on the round mark, so it reads ` ● Everything`, the h1's text with no hash in the frame, drawn in the heading look.
 - Expected: the h2 draws on the next row as `Lists`, in the heading look, again with no hash.
 - Expected: the paragraph draws as `Plain text with bold words, italic words and code span inside.` with `bold words` in the bold look, `italic words` in the italic look and `code span` in the code look, and with no star and no backtick anywhere in the row.
 - Expected: the bullet rows open on the sheet's list glyph `◦` and never on the `-` or the `*` that the reply typed, so `first bullet` draws at the item column and `deeper bullet` draws one level further in, still on `◦`.
@@ -124,7 +124,7 @@ rm -rf "$W" && unset -f penv pbots pui
 - Expected: the diff fence draws `-old line` and `+new line` with their leading sign kept, the first in the removed ink and the second in the added ink.
 - Expected: the untagged fence draws `an untagged line` in the block's one plain ink, because a tag the tokenizer does not know is plain throughout.
 - Expected: the table row draws `| Key | Value |` exactly as typed, because a pipe row with no separator line under it is a line of text and loses no cell. The quoted line draws the sheet's quotation bar in place of the `>` it was written with, so the row reads `▎ a quoted line`. The link draws its text and then its target, so the row reads `docs (https://example.com/docs)` with no square bracket in it.
-- Expected: no row stands under the reply, because a message turn draws only its head row and its text rows, and no row of the reply draws a backtick.
+- Expected: the turn closes under the reply with the quiet line ` ✻ Turn took <n>s` and its step count and clock in brackets, and no row of the reply draws a backtick.
 
 ### Turn 2 -- Esc and Alt+H draw every block in one ink and move no character
 
@@ -169,14 +169,14 @@ Copy the whole frame at three moments: after Turn 1, where every mark and every 
 
 ### Failure Triage
 
-1. `error: manifest path ... does not exist`: the crate is missing. Read the crate list before running any turn.
+1. `error: manifest path ... does not exist`: the app crate is missing. Check that the checkout holds `.skilled/skills/system-skilled-bots/app/` before running any turn.
 2. The frame holds the raw `#` and the fence lines: read the transcript read before anything else. A text the screen holds as the operator's own turn draws exactly as it was typed, so a second message with the human role means the reply was appended on the wrong side of the conversation.
 3. Every row is one colour and `Alt+H` moves nothing: the screen is drawing under the `mono` theme, which keeps no foreground at all. Run without `--theme mono` and compare the inks again.
 4. The bullet draws as `-` and the quote bar as `|`: the screen is in its `--ascii` form, where every glyph falls back to a stand-in. Run without `--ascii`.
 5. A fence line still shows its backticks: the reply holds a block the tokenizer did not close, because a closing fence must use the same character and be at least as long as the opening one. Read `$W/reply.md` and close the block.
 6. A tagged block draws plain: the tag names no language the tokenizer knows, so check the fence line against `rust`, `python` and `diff`. Capitalisation is not the cause, because the tag is lowercased before it is read.
 7. The second `Alt+H` does nothing: the press landed while the composer held the keys, where only the Composer context answers and the row is not bound. Press `Esc` first, then `Alt+H`.
-8. Only the bottom of the reply is on screen: the body is shorter than the reply and the pane keeps the newest rows. Press `↑` to scroll back, or resize to 45 rows and read it whole.
+8. Only the bottom of the reply is on screen: the body is shorter than the reply and the page keeps the newest rows. Press `↑` to scroll back, or resize to 45 rows and read it whole.
 9. The send draws no turn and the composer keeps the line: the send appended nothing, which is exit 2 or 4. Read the notice row for the exit line, then send the kept line again.
 10. The send appends a turn whose text is `stub done`: `$W/bin/codex` did not win on `PATH`, so the shipped stub answered. Run `ls "$W/bin"` and rewrite the stand-in.
 11. The send fails as `bots: chat --message exited 1` with a failed reply that names `recursion-guard`: the recursion guard failed the run because the screen ran inside an AI session, and a chat send reports that as a failed run, never as exit 3. Run it from a plain terminal.

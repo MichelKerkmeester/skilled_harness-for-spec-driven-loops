@@ -1,6 +1,6 @@
 # Working line
 
-The one row over the input that names a run at work with its time.
+The one row over the input that names a run at work with its facts.
 
 ![Working line gallery](./working-line.png)
 
@@ -30,33 +30,35 @@ The one row over the input that names a run at work with its time.
 |---|---|---|
 | Lead | One blank cell and the moving star and one blank cell | No |
 | Work words | The reported step or the working words | No |
-| Bracketed time | The time since the run began | Yes |
-| Right key | `Ctrl+T` at the right edge | Yes |
+| Bracketed facts | The time, the tokens out, the step count and the key | Yes |
 
 - One blank cell opens the row.
 - The star steps through four shapes every quarter second.
-- The bracketed time follows the work words.
+- The bracketed facts follow the work words.
+- The tokens and the step count stand only while the steps held are the working run's.
+- The key stands only while the page names the run.
 - No clock stands in front of the star.
 
 ## Sizes
 
-- On a small page the key word `Steps` drops. Only `Ctrl+T` can stand.
-- Outside that form the key word `Steps` can stand.
+- From 81 cells the row can count the steps and say `Ctrl+T shows them`.
+- A narrower row drops the step count, then the tokens, then the key's word.
+- The narrowest row keeps only the time.
 - A long work name loses its end first.
-- The bracketed time stays whole while the name cuts.
+- The bracketed facts stay whole while the name cuts.
 - A cut name keeps eight cells while a key still shows.
 
 ## States
 
 | State | What changes |
 |---|---|
-| `one` | A moving star and `Working…` and `(3s)` with no key at the right |
-| `steps key` | `Ctrl+T Steps` stands at the right while a working run of the shown bot has no reported step |
+| `one` | A moving star and `Working…` with the bracketed time. No key stands while the page names no run |
+| `steps key` | The brackets say `Ctrl+T steps` while the page names the run and counts no step |
 | `reported step` | The verb and step title stand in place of the working words while the runtime reports a step |
 | `stop question` | The clock, the stop question and its keys take the whole row while a stop is asked |
 | `stopping` | The star and stopping words stand with no time while a stop runs |
 | `queued` | The queued line and what becomes of it stand above the working line |
-| `bare steps key` | Only `Ctrl+T` stands at the right on a small page while a run works |
+| `bare steps key` | On a narrow row the brackets keep only the time and `Ctrl+T` |
 | `long step clipped` | The step name cuts with the cut mark while the time and key stay whole at a narrow width |
 
 <!-- component-pages:state-pictures:start -->
@@ -125,8 +127,7 @@ The one row over the input that names a run at work with its time.
 ### Looks in colour
 
 - Truecolour and 256 colours: the star and work words stand in Work Blue.
-- Truecolour and 256 colours: the bracketed time stands in Faint.
-- Truecolour and 256 colours: `Ctrl+T` stands in Text and `Steps` in Faint.
+- Truecolour and 256 colours: the whole bracket stands in Faint.
 - 16 colours: Work Blue falls to the reader blue.
 - 16 colours: Faint falls to the reader dark grey.
 - 16 colours: the stop keys take dim weight.

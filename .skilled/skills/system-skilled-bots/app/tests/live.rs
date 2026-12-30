@@ -536,7 +536,7 @@ fn one_run_has_one_set_of_words_on_every_surface() {
             "done in 9m",
             "done in 9m",
             "✻ Turn took 9m (12:33)",
-            "✻ Run took 9m 00s (25 Nov 12:33)",
+            "✻ Run took 9m (25 Nov 12:33)",
         ),
         (
             "failed",
@@ -547,7 +547,7 @@ fn one_run_has_one_set_of_words_on_every_surface() {
             "failed after 9m",
             "Postcheck failed",
             "✻ Turn failed after 9m (12:33) · /ask why for the reason",
-            "✻ Run failed after 9m 00s (25 Nov 12:33)",
+            "✻ Run failed after 9m (25 Nov 12:33)",
         ),
         (
             "failed",
@@ -558,7 +558,7 @@ fn one_run_has_one_set_of_words_on_every_surface() {
             "stopped after 9m",
             "stopped after 9m",
             "✻ Turn stopped after 9m (12:33)",
-            "✻ Run stopped after 9m 00s (25 Nov 12:33)",
+            "✻ Run stopped after 9m (25 Nov 12:33)",
         ),
         (
             "stopped",
@@ -568,7 +568,7 @@ fn one_run_has_one_set_of_words_on_every_surface() {
             "?",
             "asked you a question",
             "Widen the scope or split it?",
-            "✻ Asked you a question (12:44)",
+            "✻ Waiting for your answer (asked 12:44)",
             "✻ Run asked you a question (25 Nov 12:33)",
         ),
     ] {
@@ -593,22 +593,22 @@ fn one_run_has_one_set_of_words_on_every_surface() {
         }
         land_chat(&mut state);
         // The page is the whole width now, so its rows are read without the panel's divider. The
-        // line that closes the turn says how it ended in a sentence.
+        // line that closes the turn says how it ended in a sentence. A run that asks has not ended
+        // for its reader, so the waiting line stands in that place.
         let rows = rows_of(&state);
         assert!(
             rows.iter().any(|row| row.trim() == closing),
             "talk, {closing}: {rows:#?}"
         );
-        // The list draws as a layer over the page and names the bot with its mark and its news on
-        // one row. A waiting question keeps its words on the row under.
+        // The list stands in the place of the input and names the bot with its mark and its news on
+        // one row, the words of a waiting question included.
         bots_tui::state::open_list(&mut state);
         let layer = rows_of(&state);
         let name = format!("{mark} {BOT}");
-        let listed = layer
+        let news = layer
             .iter()
-            .position(|row| row.contains(&name))
+            .find(|row| row.contains(&name))
             .unwrap_or_else(|| panic!("{name}: {layer:#?}"));
-        let news = &layer[listed + usize::from(asks)];
         assert!(news.contains(last), "list: {layer:#?}");
         bots_tui::state::close_list(&mut state);
 
@@ -1614,10 +1614,13 @@ fn mouse_moves_only_the_steps() {
     assert!(state.live.is_none());
 }
 
-/// A click on a bot's line of the list shows that bot, wherever the line stands. The list draws
-/// as a layer over the page, not beside the live view, so the view closes before the list opens.
+/// A click on a bot's line of the list picks that bot, wherever the line stands, and a second
+/// click on the picked line opens it, as Enter does. The list draws in the input band over the
+/// page, not beside the live view, so the view closes before the list opens.
 #[test]
 fn mouse_finds_the_bot_the_list_draws() {
+    use bots_tui::screens::bot_panel::list_place;
+
     for rows in [20, 24, 36] {
         for bot in ["docs-sweep", "api-reviewer"] {
             let mut state = working(120, rows);
@@ -1627,18 +1630,45 @@ fn mouse_finds_the_bot_the_list_draws() {
                 state.list_open,
                 "the list opens over the page at {rows} rows"
             );
+            let place = list_place(&state);
             let drawn = rows_of(&state);
+            // The bot's own line inside the band the list draws in, not a word of the page above.
             let row = drawn
                 .iter()
-                .position(|row| row.contains(bot))
+                .enumerate()
+                .skip(usize::from(place.outer.y))
+                .take(usize::from(place.outer.height))
+                .find(|(_, row)| row.contains(bot))
+                .map(|(at, _)| at)
                 .unwrap_or_else(|| panic!("{bot} is drawn at {rows}"));
-            let msg = Msg::Click {
+            let click = || Msg::Click {
                 column: 8,
                 row: row as u16,
             };
-            update(&mut state, msg);
+            // The first click only moves the pick: the shown bot and the open list stay.
+            let shown = state.chat_view.bot.clone();
+            update(&mut state, click());
+            assert_eq!(
+                state.chat_view.bot, shown,
+                "at {rows} rows: the first click opened a bot before the pick stood on it"
+            );
+            assert!(
+                state.list_open,
+                "at {rows} rows: the first click closed the list"
+            );
+            assert_eq!(
+                bots_tui::state::picked_bot(&state).map(str::to_string),
+                Some(bot.to_string()),
+                "at {rows} rows: the first click did not pick {bot}"
+            );
+            // The second click on the picked line does what Enter does: it opens the bot.
+            update(&mut state, click());
             let shown = state.chat_view.bot.as_ref().map(|bot| bot.0.as_str());
             assert_eq!(shown, Some(bot), "at {rows} rows");
+            assert!(
+                !state.list_open,
+                "at {rows} rows: the opening click left the list open"
+            );
         }
     }
 }

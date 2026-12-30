@@ -32,17 +32,20 @@ The open question of a bot with its answers and its send row until the reader an
 |---|---|---|
 | Top rule or title | Frame Blue rule or title row | No |
 | Who asks | Who wants what with its deadline | No |
+| Tab row | One tab per question and a Send tab where several questions stand | Yes |
 | Question | The question words | No |
 | Evidence | What the bot wants to do | Yes |
 | Answers | Numbered answers | No |
 | Words | Your typed answer | Yes |
 | Last line | What happens next | Yes |
+| Keys row | The quiet keys under the bottom rule | Yes |
 
 ### Rows
 
 - Boxed and whole window forms show a title row first.
 - The screen form shows one full rule on top with no title and no box.
-- A tab row shows under the title or top rule where the card holds several questions.
+- A tab row shows under the who asks row where the card holds several questions.
+- The who asks row names the count where several questions stand, as `shop-helper asks 3 questions`.
 - On screen who asks draws in Frame Blue and bold.
 - On boxed and whole window forms who asks draws in Text.
 - The deadline draws in Faint beside who asks. A tight card shows the short deadline in Frame Blue in its title.
@@ -52,6 +55,7 @@ The open question of a bot with its answers and its send row until the reader an
 
 - On screen the question draws in bold Text.
 - On boxed and whole window forms the question draws in Text.
+- A wide screen puts an answer's description under its name in Faint. A narrow screen puts it beside the name.
 - Dashed label rules frame the evidence on boxed and whole window forms where a label stands.
 - On screen the evidence scrolls as text under the head.
 - Plain evidence draws in Text.
@@ -62,18 +66,20 @@ The open question of a bot with its answers and its send row until the reader an
 - Hidden pieces of evidence draw in Warning Amber.
 - Warning notes draw in Warning Amber and other notes draw in Secondary.
 - Numbered answers show in order.
-- A chosen or marked answer has a focus mark and draws in bold Text.
+- The screen opens with nothing chosen. Its keys row reads `Nothing is chosen yet`.
+- A chosen answer stands on the selection band in bold Frame Blue with the prompt mark in front of it.
 - Other answers that cannot be chosen draw in Faint.
 - Open answers draw in Secondary on boxed forms while the card takes answers.
 
 ### Screen answers and words
 
 - Open answers draw in Text on screen while the card takes answers.
-- A chosen answer can stand as a short send line in place of the options on screen.
+- On screen a chosen answer replaces the options with one send line, as ` ❯ 1. Best code wins`.
+- Under the send line the row reads `Enter to send` in bold Text and `Esc to change` in Faint.
 - Where the words line is open it shows your words.
 - The first text row has a words mark where that row shows.
 - The caret shows in your words where the words line stands and the card is not closed.
-- Where a batch review stands it replaces the answers with one cut row per question.
+- Where a batch review stands it shows each question with its chosen answer.
 
 ### Send row and frame
 
@@ -108,10 +114,10 @@ The open question of a bot with its answers and its send row until the reader an
 | `open` | A top rule shows first. Who asks shows with its deadline. The bold question and numbered answers follow |
 | `boxed card` | A person sees this box in the talk on a wide page. It holds the card on its surface |
 | `whole window` | A person sees the whole card fill the window where no box stands on a small window |
-| `batch tab row` | A person sees this tab row while the second batch question is shown and Submit stands last |
-| `batch review` | A person sees one cut row per question on the review, after both answers were given |
+| `batch tab row` | The tab row names `Question 1` to `Question 8` and ends on `Send`. Answered tabs draw in Done Green |
+| `batch review` | The review shows each question with its chosen answer, then `Enter to send` and `Esc to change` |
 | `typed words` | A person sees the words line here while your own words stand in the card |
-| `chosen answer` | A person sees the chosen answer lit here, with Send and Change under it |
+| `chosen answer` | The chosen answer stands as a send line on the band, with `Enter to send` and `Esc to change` under it |
 
 <!-- component-pages:state-pictures:start -->
 ### Each state
@@ -187,11 +193,12 @@ The open question of a bot with its answers and its send row until the reader an
 
 ### Choosing
 
-- `Up` and `Down` move the mark over the answers where the arrows choose. They choose nothing.
-- A number chooses its answer where digits choose.
-- `Enter` on a marked answer chooses it.
+- A question and a permission open with nothing chosen.
+- `Up` and `Down` move the mark over the answers. They choose nothing on their own.
+- A number chooses its answer at once.
+- `Enter` chooses the marked answer where nothing is chosen yet.
 - A second `Enter` sends the chosen answer.
-- `Esc` goes one step back where a step back stands.
+- `Esc` goes one step back: the chosen answer, the opened text, then the card.
 - `Esc` puts a waiting question off where no step back stands.
 - `Esc` closes a card that takes no answer.
 
@@ -220,6 +227,8 @@ The open question of a bot with its answers and its send row until the reader an
 - `Alt+]` shows the next batch question or the batch review.
 - `Alt+[` shows the previous batch question or the batch review.
 - `Ctrl+B` opens the note editor of the shown batch question or closes it again.
+- On a batch tab a chosen answer is put aside, never sent. The review sends the set.
+- Send opens when every required question has an answer.
 
 ### Mouse
 
@@ -227,7 +236,7 @@ The open question of a bot with its answers and its send row until the reader an
 - A click on a live Send button sends it.
 - A click on a live Change button lets go of a chosen answer.
 - A click on a question tab opens that question.
-- A click on a live submit line sends the batch answers.
+- A click on the Send tab opens the review.
 
 ## Properties
 
@@ -241,6 +250,9 @@ The open question of a bot with its answers and its send row until the reader an
 ## Tokens
 
 <!-- component-pages:tokens:start -->
+<details>
+<summary><b>All 14 tokens</b></summary>
+
 | Name | Value | Meaning |
 |---|---|---|
 | `glyphs.fold_closed` | `▸ / [+]` | The mark before a folded group's heading. |
@@ -255,6 +267,10 @@ The open question of a bot with its answers and its send row until the reader an
 | `roles.code_added` | `added` | A line a highlighted diff adds. |
 | `roles.code_removed` | `error` | A line a highlighted diff removes. |
 | `roles.turn_failed` | `error` | The reason a chat send failed, on its row above the input. |
+| `roles.row_picked` | `bold, reversed at 16 colours and in mono` | The ink the words of the row the cursor is on take over their own weight, where no band marks the row: nothing on a sheet that bands it. |
+| `roles.mark_done` | `done` | The mark for a run that finished. |
+
+</details>
 <!-- component-pages:tokens:end -->
 
 ## Where it is used

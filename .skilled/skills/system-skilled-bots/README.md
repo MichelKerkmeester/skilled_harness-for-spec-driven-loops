@@ -5,7 +5,7 @@ trigger_phrases:
   - "system-skilled-bots"
   - "skilled bots hub"
   - "headless bots"
-version: 1.0.54.0
+version: 1.0.55.0
 ---
 
 # Skilled Bots
@@ -19,7 +19,7 @@ You wake up to a report of last night's commits, a review of each one and a sing
 A bot is one `BOT.md` file in your repository. It says when to start, which AI tool to use, what it may touch and what to do. The bot then works on a schedule, on an event, from a chat message or when you ask.
 
 <p align="center">
-  <img src="app/design-system/pages/conversation/screenshots/conversation-full-screen.png" alt="A bot at work on a full screen: your request, what it read and thought, its change to a file, and a box with three questions, a tab for each and numbered answers" width="820" />
+  <img src="app/design-system/pages/conversation/screenshots/conversation-full-screen.png" alt="A bot at work on a full screen: your request, what it read and thought, its change to a file, and three questions with a tab for each and numbered answers" width="820" />
 </p>
 <p align="center"><sub>One bot at work: your request, its steps, its change and the questions only you can answer. All pictures here show invented bots.</sub></p>
 
@@ -168,7 +168,7 @@ A conversation fills the whole terminal. Your messages, the replies, the runs an
 
 ### See Who Needs You
 
-`Option+S` or `/bots` opens the bots list over the page. Bots stand in order of urgency: needs you, failed, working, scheduled, done and idle.
+`Option+S` or `/bots` opens the bots list in the place of the input. Bots stand in order of urgency: needs you, failed, working, scheduled, done and idle.
 
 - **Next question** - `Ctrl+N` jumps to the oldest question that waits
 - **Other repositories** - a question in another checkout shows there too, with the commands to open it
@@ -177,10 +177,10 @@ A conversation fills the whole terminal. Your messages, the replies, the runs an
 
 ### Answer A Question
 
-A bot that needs you pins its question to its page, with the choices and the time that is left. Nothing is chosen or sent until you do it.
+A bot that needs you stands its question in the place of the input, with the choices and the time that is left. Nothing is chosen or sent until you do it.
 
 <p align="center">
-  <img src="app/design-system/pages/question/screenshots/question.png" alt="A pinned question with numbered answers and the time that is left" width="820" />
+  <img src="app/design-system/pages/question/screenshots/question.png" alt="A question in the place of the input, with numbered answers and the time that is left" width="820" />
 </p>
 
 - **Pick or write** - choose a number or type your own answer, then confirm it with a second `Enter`
@@ -206,11 +206,11 @@ A bot that needs you pins its question to its page, with the choices and the tim
 Each run keeps its reason, duration, tokens and cost. It also says what was delivered and where unfinished changes are kept.
 
 <p align="center">
-  <img src="app/design-system/pages/run-detail/screenshots/run-detail.png" alt="The detail page of a failed run: what happened, where to look and the run record" width="820" />
+  <img src="app/design-system/pages/run-detail/screenshots/run-detail.png" alt="The page of a failed run: its steps, the facts it left and the way to ask why" width="820" />
 </p>
 
-- **Ask the bot why** - `a` in the bots list drafts the question for you
-- **Health page** - `Option+E` shows schedules, listeners and what needs a repair
+- **Ask the bot why** - `ask why` in the command menu drafts the question for you
+- **Health list** - `Option+E` shows what needs you, what needs a repair and each listener that is down
 - **Everything in one menu** - `Ctrl+P` finds each command, and `?` shows the keys
 
 The [design system](./app/design-system/README.md) holds more pictures of each page and part.

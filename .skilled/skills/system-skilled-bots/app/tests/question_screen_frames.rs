@@ -353,7 +353,7 @@ fn the_send_line_sends_once_by_enter_and_once_by_click() {
         press(&mut state, Key::Char('1'));
         let drawn = frame(&state);
         assert!(
-            drawn.iter().any(|row| row.contains("❯ Yes")),
+            drawn.iter().any(|row| row.contains("❯ 1. Yes")),
             "{cols}x{rows}: {drawn:#?}"
         );
         assert!(
@@ -1696,18 +1696,21 @@ fn a_batch_screen_shows_tabs_one_question_and_the_footer_at_each_size() {
             drawn.contains("Which channel should"),
             "{cols}x{rows}: {drawn}"
         );
-        assert!(drawn.contains("Submit"), "{cols}x{rows}: {drawn}");
-        // A tab carries the first three words of its question.
-        assert!(
-            drawn.contains("  What should the  Submit"),
-            "{cols}x{rows}: {drawn}"
-        );
+        // The tab row names Question 1 to Question N and Send, with nothing chosen yet.
+        for tab in ["□ Question 1", "□ Question 2", "Send"] {
+            assert!(
+                drawn.contains(tab),
+                "{cols}x{rows}: no tab {tab:?}: {drawn}"
+            );
+        }
         assert!(
             drawn.contains("One message a day"),
             "{cols}x{rows}: the description stands under its reply: {drawn}"
         );
+        // The footer counts the answered questions and names the keys that work.
+        assert!(drawn.contains("0 of 2 answered"), "{cols}x{rows}: {drawn}");
         assert!(
-            drawn.contains("enter to continue") || drawn.contains("enter continue"),
+            drawn.contains("Tab for the next question") || drawn.contains("Tab next"),
             "{cols}x{rows}: the footer names the keys that work: {drawn}"
         );
         assert!(
@@ -1732,38 +1735,84 @@ fn a_batch_screen_shows_tabs_one_question_and_the_footer_at_each_size() {
 fn a_batch_review_lists_answers_and_refuses_an_open_required_question() {
     let mut state = page(80, 24, batch_fields());
     press(&mut state, Key::Char('2'));
-    // Tab walks q1 to q2 to the review without sending.
+    // Tab walks q1 to q2 without sending.
     press(&mut state, Key::Tab);
     let drawn = frame(&state).join("\n");
     assert!(drawn.contains("What should the note say?"), "{drawn}");
+    // While q2 is open the Send tab stays shut: the next Tab wraps back to Question 1.
+    press(&mut state, Key::Tab);
+    let card = state.card.as_ref().expect("the card is open");
+    assert!(
+        !card.on_review(),
+        "Send opened with a required question open"
+    );
+    assert_eq!(
+        card.tab(),
+        0,
+        "Tab wraps from the last open tab to Question 1"
+    );
+    // Answer q2 with words: once every required question holds an answer, Tab reaches Send.
+    press(&mut state, Key::Tab);
     type_text(&mut state, "hello team");
     press(&mut state, Key::Tab);
     let card = state.card.as_ref().expect("the card is open");
-    assert!(card.on_review(), "the second Tab stands on the review");
+    assert!(card.on_review(), "the Tab stands on the Send screen");
     let drawn = frame(&state).join("\n");
-    assert!(drawn.contains("Review your answers"), "{drawn}");
-    assert!(drawn.contains("q1: chat"), "{drawn}");
-    assert!(drawn.contains("q2:"), "{drawn}");
-    assert!(drawn.contains("hello team"), "{drawn}");
-    assert!(drawn.contains("Submit answers"), "{drawn}");
-    // One Enter chooses Submit, the second sends the whole set once.
+    // Every question stands in full with its chosen answer number, label and description.
+    for fact in [
+        "Which channel should hold the notes?",
+        "2. chat",
+        "Everyone sees it at once.",
+        "What should the note say?",
+        "“hello team”",
+        "Enter to send",
+        "Esc to change",
+    ] {
+        assert!(drawn.contains(fact), "no row draws {fact:?}: {drawn}");
+    }
+    // One Enter sends the whole set once, and a second sends nothing.
     let effects = press(&mut state, Key::Enter);
-    assert!(sends(&effects).is_empty(), "the first Enter only chooses");
-    let effects = press(&mut state, Key::Enter);
-    assert_eq!(sends(&effects).len(), 1, "{effects:?}");
+    assert_eq!(
+        sends(&effects),
+        vec![("q1: chat\nq2: hello team".to_string(), None)],
+        "{effects:?}"
+    );
+    assert!(
+        sends(&press(&mut state, Key::Enter)).is_empty(),
+        "a second Enter sent again"
+    );
 }
 
 #[test]
-fn a_batch_review_names_the_unanswered_question_and_submit_stays_refused() {
+fn a_batch_review_names_the_unanswered_question_and_send_stays_refused() {
     let mut state = page(80, 24, batch_fields());
+    // Tab walks to the second question and wraps back: Send stays shut while a required
+    // question is open.
     press(&mut state, Key::Tab);
     press(&mut state, Key::Tab);
+    let card = state.card.as_ref().expect("the card is open");
+    assert!(
+        !card.on_review(),
+        "Send opened with required questions open"
+    );
+    assert_eq!(
+        card.tab(),
+        0,
+        "Tab wraps from the last open tab to Question 1"
+    );
+    assert_eq!(
+        card.unanswered_required(),
+        ["q1", "q2"],
+        "both required questions are named as unanswered"
+    );
     let drawn = frame(&state).join("\n");
-    assert!(drawn.contains("Not answered yet"), "{drawn}");
+    assert!(drawn.contains("Send"), "{drawn}");
+    assert!(
+        !drawn.contains("Tab for the Send screen") && !drawn.contains("Tab to send"),
+        "the footer offers the Send screen while it is shut: {drawn}"
+    );
     let effects = press(&mut state, Key::Enter);
     assert!(sends(&effects).is_empty(), "{effects:?}");
-    let card = state.card.as_ref().expect("the card is open");
-    assert_eq!(card.unanswered_required(), ["q1", "q2"]);
 }
 
 #[test]
@@ -1802,13 +1851,19 @@ fn a_batch_with_eight_tabs_keeps_the_current_tab_visible_at_narrow_widths() {
         let drawn = frame(&state).join("\n");
         let tab_row = drawn
             .lines()
-            .find(|line| line.contains("Question number 8"))
+            .find(|line| line.contains("Question 8") && line.contains("Send"))
             .expect("the current tab is drawn");
+        // The shown tab stands in view, with an arrow at each cut end of the row.
         assert!(
-            tab_row.contains('…'),
+            tab_row.contains('←') && tab_row.contains('→'),
             "{cols}: a cut end is marked: {tab_row}"
         );
-        assert!(drawn.contains("Submit"), "{cols}: {drawn}");
+        // The first tabs are cut away where the row is narrow.
+        assert!(
+            !tab_row.contains("Question 1 "),
+            "{cols}: the first tab still stands: {tab_row}"
+        );
+        assert!(drawn.contains("Send"), "{cols}: {drawn}");
     }
 }
 
@@ -1841,7 +1896,7 @@ fn cell_in(row: &str, needle: &str) -> (u16, u16) {
 }
 
 /// Clicks land where the drawn words stand: a tab label, a description row, a review row
-/// and the submit line, each pressed at the cell its own text drew.
+/// and the send line, each pressed at the cell its own text drew.
 #[test]
 fn batch_clicks_land_where_the_drawn_words_stand() {
     let mut state = screen(80, 24, batch_fields());
@@ -1852,16 +1907,16 @@ fn batch_clicks_land_where_the_drawn_words_stand() {
         let (drawn, ..) = frame_full(state);
         let at = drawn
             .iter()
-            .position(|row| row.contains("What should the") && row.contains("Submit"))
+            .position(|row| row.contains("Question 1") && row.contains("Send"))
             .expect("the tab row draws");
         let (x, _) = cell_in(&drawn[at], label);
         (x, at as u16)
     };
     // A click on the drawn label of the second tab opens it, and on the first label back.
-    let at = tab_cell(&state, "What should the");
+    let at = tab_cell(&state, "Question 2");
     click(&mut state, at);
     assert_eq!(state.card.as_ref().expect("the card is open").tab(), 1);
-    let at = tab_cell(&state, "Which channel should");
+    let at = tab_cell(&state, "Question 1");
     click(&mut state, at);
     assert_eq!(state.card.as_ref().expect("the card is open").tab(), 0);
     // A click on the description under a reply chooses that reply.
@@ -1880,7 +1935,7 @@ fn batch_clicks_land_where_the_drawn_words_stand() {
             .chosen_number(),
         Some(1)
     );
-    // Answer the second question and stand on the review.
+    // Answer the second question and stand on the Send screen.
     press(&mut state, Key::Tab);
     type_text(&mut state, "hello team");
     press(&mut state, Key::Tab);
@@ -1889,21 +1944,21 @@ fn batch_clicks_land_where_the_drawn_words_stand() {
     let (drawn, ..) = frame_full(&state);
     let row = drawn
         .iter()
-        .position(|row| row.contains("q1:"))
+        .position(|row| row.contains("Which channel should hold the notes?"))
         .expect("the review row draws");
-    let (x, _) = cell_in(&drawn[row], "q1:");
+    let (x, _) = cell_in(&drawn[row], "Which channel");
     click(&mut state, (x, row as u16));
     assert_eq!(state.card.as_ref().expect("the card is open").tab(), 0);
     press(&mut state, Key::Tab);
     press(&mut state, Key::Tab);
     assert!(state.card.as_ref().expect("the card is open").on_review());
-    // A click on the drawn submit line sends the whole set once.
+    // A click on the drawn send line sends the whole set once.
     let (drawn, ..) = frame_full(&state);
     let row = drawn
         .iter()
-        .position(|row| row.contains("Submit answers"))
-        .expect("the submit line draws");
-    let (x, _) = cell_in(&drawn[row], "Submit answers");
+        .position(|row| row.contains("Enter to send"))
+        .expect("the send line draws");
+    let (x, _) = cell_in(&drawn[row], "Enter to send");
     let effects = click(&mut state, (x, row as u16));
     let sent = sends(&effects);
     assert_eq!(sent.len(), 1, "{effects:?}");
@@ -1943,9 +1998,9 @@ fn a_click_on_a_drawn_tab_of_a_scrolled_eight_tab_row_opens_it() {
     let (drawn, ..) = frame_full(&state);
     let row = drawn
         .iter()
-        .position(|line| line.contains("Question number 8"))
+        .position(|line| line.contains("Question 8") && line.contains("Send"))
         .expect("the current tab draws");
-    let (x, _) = cell_in(&drawn[row], "Question number 7");
+    let (x, _) = cell_in(&drawn[row], "Question 7");
     click(&mut state, (x, row as u16));
     assert_eq!(
         state.card.as_ref().expect("the card is open").tab(),
@@ -1965,15 +2020,15 @@ fn batch_clicks_land_where_the_drawn_words_stand_in_the_window() {
         let (drawn, ..) = frame_full(state);
         let at = drawn
             .iter()
-            .position(|row| row.contains("What should the") && row.contains("Submit"))
+            .position(|row| row.contains("Question 1") && row.contains("Send"))
             .expect("the tab row draws");
         let (x, _) = cell_in(&drawn[at], label);
         (x, at as u16)
     };
-    let at = tab_cell(&state, "What should the");
+    let at = tab_cell(&state, "Question 2");
     click(&mut state, at);
     assert_eq!(state.card.as_ref().expect("the card is open").tab(), 1);
-    let at = tab_cell(&state, "Which channel should");
+    let at = tab_cell(&state, "Question 1");
     click(&mut state, at);
     assert_eq!(state.card.as_ref().expect("the card is open").tab(), 0);
     let (drawn, ..) = frame_full(&state);
@@ -1991,5 +2046,925 @@ fn batch_clicks_land_where_the_drawn_words_stand_in_the_window() {
             .chosen_number(),
         Some(1),
         "the description belongs to its reply"
+    );
+}
+
+// ───────────────────────────────────────────────────────────────────
+// The six proposal screens, box row for box row
+// ───────────────────────────────────────────────────────────────────
+
+/// The instant the six proposal screens stand at, 2026-11-25T22:44:00Z: the deadline reads
+/// "Expires in 23h" and a standing end reads "tomorrow 22:44".
+const PIC_NOW: i64 = 1_795_646_640_000;
+
+/// A conversation page at one size with the question these fields make open, read at PIC_NOW
+/// with the deadline 23 hours out, on the bot the proposals name. The run behind the question
+/// read and changed nothing, so no change rows stand in the way of the box.
+fn pic_page(cols: u16, rows: u16, fields: Value) -> State {
+    let mut row = json!({
+        "id": ASKED,
+        "botId": "shop-helper",
+        "state": "open",
+        "at": "2026-11-25T22:42:04.000Z",
+        "expiresAt": "2026-11-26T21:44:00.000Z",
+        "masked": false,
+    });
+    for (key, value) in fields.as_object().expect("the fields are an object") {
+        row[key] = value.clone();
+    }
+    let item: InboxItem = serde_json::from_value(row).expect("the question parses");
+    let mut state = State {
+        size: Size { cols, rows },
+        now: PIC_NOW,
+        zone: Zone::Pane,
+        local_offset: |_| 0,
+        next_poll_at: i64::MAX,
+        ..State::default()
+    };
+    state.chat_view.bot = Some(BotId(item.bot_id.clone()));
+    state.chat.last_ok_at = Some(PIC_NOW);
+    state.inbox.last_ok_at = Some(PIC_NOW);
+    state.inbox.generation = 1;
+    state.inbox.rows = vec![item.clone()];
+    state.status.rows.rows = vec![StatusRow {
+        kind: "bot".to_string(),
+        bot_id: "shop-helper".to_string(),
+        ..StatusRow::default()
+    }];
+    press(&mut state, Key::Ctrl('n'));
+    assert_eq!(
+        state.overlay.as_ref().map(|open| open.item_id.0.as_str()),
+        Some(ASKED),
+        "the next-question key opens it"
+    );
+    let run_id = item.id.0.clone();
+    let detail = Box::new(RunDetail {
+        run_id: run_id.clone(),
+        change: Some(RunChange {
+            state: "read".to_string(),
+            ..RunChange::default()
+        }),
+        ..RunDetail::default()
+    });
+    update(
+        &mut state,
+        Msg::RunShown {
+            run_id,
+            outcome: Ok(Read {
+                payload: Payload::Run(detail),
+                warning: None,
+            }),
+        },
+    );
+    settle(&mut state);
+    state
+}
+
+/// One question with three described replies, as the ask proposals picture it. The question
+/// rides in the questions list so its replies keep their descriptions.
+fn pic_ask_fields() -> Value {
+    let asked = "How should two codes on one cart combine?";
+    json!({
+        "asks": "answer",
+        "asked": asked,
+        "yesNo": false,
+        "question": asked,
+        "options": null,
+        "questions": [
+            {
+                "id": "q1",
+                "text": asked,
+                "required": true,
+                "options": [
+                    {
+                        "label": "Best code wins",
+                        "description": "Only the code that saves the customer most is applied."
+                    },
+                    {
+                        "label": "Add them up",
+                        "description": "Every code counts once, on the full price."
+                    },
+                    {
+                        "label": "Refuse the second",
+                        "description": "The cart keeps the first code and says why."
+                    }
+                ],
+                "asks": "answer",
+                "facts": { "asks": "answer", "asked": asked, "yesNo": false }
+            }
+        ]
+    })
+}
+
+/// Three questions as the ask-many proposals picture them: the first as the ask proposals,
+/// then where the discount shows first, then which line the customer reads.
+fn pic_many_fields() -> Value {
+    let mut fields = pic_ask_fields();
+    let first = fields["questions"][0].clone();
+    fields["questions"] = json!([
+        first,
+        {
+            "id": "q2",
+            "text": "Where should the discount show first?",
+            "required": true,
+            "options": [
+                { "label": "Cart page", "description": "Under the item list." },
+                { "label": "Checkout", "description": "Above the total." },
+                { "label": "Receipt mail", "description": "As its own line." }
+            ],
+            "asks": "answer",
+            "facts": {
+                "asks": "answer",
+                "asked": "Where should the discount show first?",
+                "yesNo": false
+            }
+        },
+        {
+            "id": "q3",
+            "text": "Which line should the customer read?",
+            "required": true,
+            "options": [
+                { "label": "Short", "description": "One line, no code." }
+            ],
+            "asks": "answer",
+            "facts": {
+                "asks": "answer",
+                "asked": "Which line should the customer read?",
+                "yesNo": false
+            }
+        }
+    ]);
+    fields
+}
+
+/// The delete permission of the approve proposals, run in its own copy on branch main.
+fn pic_approve_fields() -> Value {
+    json!({
+        "asks": "approval",
+        "asked": "Delete the old build folders?",
+        "question": "Delete the old build folders?",
+        "args": { "command": "rm -r dist/2025-*" },
+        "masked": false,
+        "commandKinds": ["delete"],
+        "kindShown": "delete",
+        "where": { "kind": "copy", "path": "~/code/shop", "branch": "main" },
+        "standing": {
+            "offer": true, "kind": "delete", "covers": "action", "target": null, "maxHours": 24
+        }
+    })
+}
+
+/// The box rows a frame draws of the open screen: from the rule on top to the rule at the
+/// foot, each with its trailing cells cut, as the proposal texts write them.
+fn box_rows(state: &State) -> Vec<String> {
+    assert!(question_screen_open(state), "the screen stands open");
+    let drawn = frame(state);
+    let rect = question_rect(state);
+    let rows = &drawn[usize::from(rect.y)..usize::from(rect.bottom())];
+    let rule = |row: &String| !row.is_empty() && row.chars().all(|c| c == '─');
+    let first = rows.iter().position(&rule).expect("the top rule");
+    let last = rows.iter().rposition(rule).expect("the lower rule");
+    rows[first..=last].to_vec()
+}
+
+/// The rows of one proposal at this width: the 120-column text or the 80-column one.
+fn at_width(
+    cols: u16,
+    wide: &'static [&'static str],
+    narrow: &'static [&'static str],
+) -> &'static [&'static str] {
+    if cols == 120 {
+        wide
+    } else {
+        narrow
+    }
+}
+
+/// The rows of one proposal box with its two rules at this width.
+fn box_with_rules(cols: u16, rows: &[&str]) -> Vec<String> {
+    let rule = "─".repeat(usize::from(cols));
+    std::iter::once(rule.clone())
+        .chain(rows.iter().map(|row| row.to_string()))
+        .chain(std::iter::once(rule))
+        .collect()
+}
+
+/// The box rows of the ask-120 proposal, rules excepted, as its text writes them.
+const ASK_120: &[&str] = &[
+    " shop-helper asks                                                                                        Expires in 23h",
+    " How should two codes on one cart combine?",
+    "   1. Best code wins",
+    "      Only the code that saves the customer most is applied.",
+    "   2. Add them up",
+    "      Every code counts once, on the full price.",
+    "   3. Refuse the second",
+    "      The cart keeps the first code and says why.",
+    "   4. Something else",
+];
+
+/// The box rows of the ask-80 proposal, rules excepted, as its text writes them.
+const ASK_80: &[&str] = &[
+    " shop-helper asks                                                Expires in 23h",
+    " How should two codes on one cart combine?",
+    "   1. Best code wins     Only the code that saves the customer most is applied.",
+    "   2. Add them up        Every code counts once, on the full price.",
+    "   3. Refuse the second  The cart keeps the first code and says why.",
+    "   4. Something else",
+];
+
+/// The box rows of the ask-send-120 proposal, rules excepted, as its text writes them.
+const ASK_SEND_120: &[&str] = &[
+    " shop-helper asks                                                                                        Expires in 23h",
+    " How should two codes on one cart combine?",
+    " ❯ 1. Best code wins",
+    "      Only the code that saves the customer most is applied.",
+    "      Enter to send   Esc to change",
+];
+
+/// The box rows of the ask-send-80 proposal, rules excepted, as its text writes them.
+const ASK_SEND_80: &[&str] = &[
+    " shop-helper asks                                                Expires in 23h",
+    " How should two codes on one cart combine?",
+    " ❯ 1. Best code wins",
+    "      Only the code that saves the customer most is applied.",
+    "      Enter to send   Esc to change",
+];
+
+/// The box rows of the ask-many-120 proposal, rules excepted, as its text writes them.
+const ASK_MANY_120: &[&str] = &[
+    " shop-helper asks 3 questions                                                                            Expires in 23h",
+    " ←   ■ Question 1   □ Question 2   □ Question 3   Send  →",
+    "",
+    " Where should the discount show first?",
+    "   1. Cart page",
+    "      Under the item list.",
+    "   2. Checkout",
+    "      Above the total.",
+    "   3. Receipt mail",
+    "      As its own line.",
+    "   4. Something else",
+];
+
+/// The box rows of the ask-many-80 proposal, rules excepted, as its text writes them.
+const ASK_MANY_80: &[&str] = &[
+    " shop-helper asks 3 questions                                    Expires in 23h",
+    " ←   ■ Question 1   □ Question 2   □ Question 3   Send  →",
+    "",
+    " Where should the discount show first?",
+    "   1. Cart page          Under the item list.",
+    "   2. Checkout           Above the total.",
+    "   3. Receipt mail       As its own line.",
+    "   4. Something else",
+];
+
+/// The box rows of the ask-many-send-120 proposal, rules excepted, as its text writes them.
+const ASK_MANY_SEND_120: &[&str] = &[
+    " shop-helper asks 3 questions                                                                            Expires in 23h",
+    " ←   ■ Question 1   ■ Question 2   ■ Question 3   ✓ Send  →",
+    "",
+    " How should two codes on one cart combine?",
+    "   1. Best code wins",
+    "      Only the code that saves the customer most is applied.",
+    "",
+    " Where should the discount show first?",
+    "   2. Checkout",
+    "      Above the total.",
+    "",
+    " Which line should the customer read?",
+    "   1. Short",
+    "      One line, no code.",
+    "",
+    "   Enter to send   Esc to change",
+];
+
+/// The box rows of the ask-many-send-80 proposal, rules excepted, as its text writes them.
+const ASK_MANY_SEND_80: &[&str] = &[
+    " shop-helper asks 3 questions                                    Expires in 23h",
+    " ←   ■ Question 1   ■ Question 2   ■ Question 3   ✓ Send  →",
+    "",
+    " How should two codes on one cart combine?",
+    "   1. Best code wins     Only the code that saves the customer most is applied.",
+    " Where should the discount show first?",
+    "   2. Checkout           Above the total.",
+    " Which line should the customer read?",
+    "   1. Short              One line, no code.",
+    "",
+    "   Enter to send   Esc to change",
+];
+
+/// The box rows of the approve-120 proposal, rules excepted, as its text writes them.
+const APPROVE_120: &[&str] = &[
+    " shop-helper wants to delete                                                                             Expires in 23h",
+    " Delete the old build folders?",
+    "",
+    " rm -r dist/2025-*",
+    " in its own copy, branch main",
+    "",
+    "   1. Yes",
+    "   2. Yes, and don't ask again for this exact command until tomorrow 22:44",
+    "   3. No, and tell shop-helper what to do instead",
+];
+
+/// The box rows of the approve-80 proposal, rules excepted, as its text writes them.
+const APPROVE_80: &[&str] = &[
+    " shop-helper wants to delete                                     Expires in 23h",
+    " Delete the old build folders?",
+    "",
+    " rm -r dist/2025-*",
+    " in its own copy, branch main",
+    "",
+    "   1. Yes",
+    "   2. Yes, and don't ask again for this exact command until tomorrow 22:44",
+    "   3. No, and tell shop-helper what to do instead",
+];
+
+/// The box rows of the approve-send-120 proposal, rules excepted, as its text writes them.
+const APPROVE_SEND_120: &[&str] = &[
+    " shop-helper wants to delete                                                                             Expires in 23h",
+    " Delete the old build folders?",
+    "",
+    " rm -r dist/2025-*",
+    " in its own copy, branch main",
+    "",
+    " ❯ 2. Yes, and don't ask again for this exact command until ‹ tomorrow 22:44 ›",
+    "      Enter to send   ←/→ to change the end   Esc to change",
+];
+
+/// The box rows of the approve-send-80 proposal, rules excepted, as its text writes them.
+const APPROVE_SEND_80: &[&str] = &[
+    " shop-helper wants to delete                                     Expires in 23h",
+    " Delete the old build folders?",
+    "",
+    " rm -r dist/2025-*",
+    " in its own copy, branch main",
+    "",
+    " ❯ 2. Yes, and don't ask again for this exact command until ‹ tomorrow 22:44 ›",
+    "      Enter to send   ←/→ to change the end   Esc to change",
+];
+
+/// The six proposal screens drawn by the app at 120 by 40 and 80 by 24, their box rows
+/// compared row for row with the rows the proposal texts write.
+#[test]
+fn the_box_rows_match_the_six_proposal_screens() {
+    for (cols, rows) in SIZES {
+        let at = format!("{cols}x{rows}");
+        // ask: one question with described replies, nothing chosen.
+        let state = pic_page(cols, rows, pic_ask_fields());
+        assert_eq!(
+            box_rows(&state),
+            box_with_rules(cols, at_width(cols, ASK_120, ASK_80)),
+            "ask {at}"
+        );
+        // ask-send: the first reply chosen, the send line in place of the replies.
+        let mut state = pic_page(cols, rows, pic_ask_fields());
+        press(&mut state, Key::Char('1'));
+        assert_eq!(
+            box_rows(&state),
+            box_with_rules(cols, at_width(cols, ASK_SEND_120, ASK_SEND_80)),
+            "ask-send {at}"
+        );
+        // ask-many: the first question answered, the second tab shown, nothing chosen there.
+        let mut state = pic_page(cols, rows, pic_many_fields());
+        press(&mut state, Key::Char('1'));
+        press(&mut state, Key::Tab);
+        assert_eq!(
+            box_rows(&state),
+            box_with_rules(cols, at_width(cols, ASK_MANY_120, ASK_MANY_80)),
+            "ask-many {at}"
+        );
+        // ask-many-send: every question answered, the Send screen standing over its list.
+        let mut state = pic_page(cols, rows, pic_many_fields());
+        press(&mut state, Key::Char('1'));
+        press(&mut state, Key::Tab);
+        press(&mut state, Key::Char('2'));
+        press(&mut state, Key::Tab);
+        press(&mut state, Key::Char('1'));
+        press(&mut state, Key::Tab);
+        assert!(
+            state.card.as_ref().is_some_and(|card| card.on_review()),
+            "ask-many-send {at}: the Send screen stands"
+        );
+        assert_eq!(
+            box_rows(&state),
+            box_with_rules(cols, at_width(cols, ASK_MANY_SEND_120, ASK_MANY_SEND_80)),
+            "ask-many-send {at}"
+        );
+        // approve: the permission with nothing chosen.
+        let state = pic_page(cols, rows, pic_approve_fields());
+        assert_eq!(
+            box_rows(&state),
+            box_with_rules(cols, at_width(cols, APPROVE_120, APPROVE_80)),
+            "approve {at}"
+        );
+        // approve-send: the standing yes chosen, its end in marks on the send line.
+        let mut state = pic_page(cols, rows, pic_approve_fields());
+        press(&mut state, Key::Char('2'));
+        assert_eq!(
+            box_rows(&state),
+            box_with_rules(cols, at_width(cols, APPROVE_SEND_120, APPROVE_SEND_80)),
+            "approve-send {at}"
+        );
+    }
+}
+
+// The screens above the box, the tabs at 80, the Send gate, a long command and the ask rows.
+
+/// The six screens at 120 by 40 and 80 by 24: what stands above the box, the tool row of the
+/// ask and the waiting line while the answer is waited on, and nothing chosen on a screen that
+/// opens fresh. The box rows themselves are compared with the proposals in the test above.
+#[test]
+fn the_six_question_and_permission_screens_draw_at_both_sizes() {
+    for (cols, rows) in SIZES {
+        let at = format!("{cols}x{rows}");
+        // The rows above the box: the tool row of the ask and the waiting line under it.
+        let above = |state: &State, tool: &str| {
+            let drawn = frame(state);
+            let top = usize::from(question_rect(state).y);
+            let text = drawn[..top].join("\n");
+            assert!(
+                text.contains(tool),
+                "{at}: no tool row {tool:?} above the box: {text}"
+            );
+            assert!(
+                text.contains("Waiting for your answer (asked 22:42)"),
+                "{at}: no waiting line above the box: {text}"
+            );
+        };
+        // Nothing is chosen on a screen that opens fresh: no mark on any row, no send line.
+        let nothing_chosen = |state: &State| {
+            let drawn = box_rows(state);
+            assert!(
+                drawn.iter().all(|row| !row.contains('❯')),
+                "{at}: a row carries the chosen mark: {drawn:?}"
+            );
+            assert!(
+                drawn.iter().all(|row| !row.contains("Enter to send")),
+                "{at}: a send line stands on a fresh screen: {drawn:?}"
+            );
+        };
+        // ask: one question, nothing chosen.
+        let state = pic_page(cols, rows, pic_ask_fields());
+        above(&state, "Ask 1 question");
+        nothing_chosen(&state);
+        // ask-send: the first reply chosen.
+        let mut state = pic_page(cols, rows, pic_ask_fields());
+        press(&mut state, Key::Char('1'));
+        above(&state, "Ask 1 question");
+        // ask-many: the first question answered, the second tab shown, nothing chosen there.
+        let mut state = pic_page(cols, rows, pic_many_fields());
+        press(&mut state, Key::Char('1'));
+        press(&mut state, Key::Tab);
+        above(&state, "Ask 3 questions");
+        nothing_chosen(&state);
+        // The tab row marks the answered question and the footer counts it.
+        let drawn = frame(&state).join("\n");
+        assert!(drawn.contains("■ Question 1"), "{at}: {drawn}");
+        assert!(drawn.contains("□ Question 2"), "{at}: {drawn}");
+        assert!(drawn.contains("1 of 3 answered"), "{at}: {drawn}");
+        // ask-many-send: every question answered, the Send screen standing over its list.
+        let mut state = pic_page(cols, rows, pic_many_fields());
+        press(&mut state, Key::Char('1'));
+        press(&mut state, Key::Tab);
+        press(&mut state, Key::Char('2'));
+        press(&mut state, Key::Tab);
+        press(&mut state, Key::Char('1'));
+        press(&mut state, Key::Tab);
+        above(&state, "Ask 3 questions");
+        // approve: the permission with nothing chosen.
+        let state = pic_page(cols, rows, pic_approve_fields());
+        above(&state, "Ask permission to delete");
+        nothing_chosen(&state);
+        // approve-send: the standing yes chosen.
+        let mut state = pic_page(cols, rows, pic_approve_fields());
+        press(&mut state, Key::Char('2'));
+        above(&state, "Ask permission to delete");
+    }
+}
+
+/// Five to eight questions at 80 columns: the tab row names Question 1 to Question N and Send
+/// rather than the questions' words, the shown tab stays in view as the row scrolls around it,
+/// and Send opens once every required question holds an answer.
+#[test]
+fn the_question_tabs_name_questions_and_send_and_scroll_at_80() {
+    for count in 5..=8usize {
+        let questions: Vec<Value> = (1..=count)
+            .map(|n| {
+                json!({
+                    "id": format!("q{n}"),
+                    "text": format!("Question number {n} about the build folders and the old notes?"),
+                    "required": true,
+                    "options": [
+                        {"label": format!("choice {n}a"), "description": null},
+                        {"label": format!("choice {n}b"), "description": null}
+                    ],
+                    "asks": "answer",
+                    "facts": {"asks": "answer", "yesNo": false}
+                })
+            })
+            .collect();
+        let fields = json!({
+            "asks": "answer",
+            "asked": "Question number 1 about the build folders and the old notes?",
+            "question": "Question number 1 about the build folders and the old notes?",
+            "options": ["choice 1a", "choice 1b"],
+            "questions": questions,
+        });
+        let at = format!("{count} questions at 80x24");
+        let mut state = page(80, 24, fields);
+        assert!(
+            question_screen_open(&state),
+            "{at}: the batch stands as a screen"
+        );
+        // The tab row names the questions by their number, not by their words.
+        let drawn = frame(&state).join("\n");
+        let tab_row = drawn
+            .lines()
+            .find(|line| line.contains("Question 1"))
+            .expect("the tab row draws");
+        assert!(
+            !tab_row.contains("Question number"),
+            "{at}: a tab carries question words: {tab_row}"
+        );
+        // Walk to the last question, answering each on the way.
+        for _ in 1..count {
+            press(&mut state, Key::Char('1'));
+            press(&mut state, Key::Tab);
+        }
+        let card = state.card.as_ref().expect("the card is open");
+        assert_eq!(card.tab(), count - 1, "{at}");
+        // The shown tab stays in view, with an arrow at each cut end and the first tab cut away.
+        let drawn = frame(&state).join("\n");
+        let tab_row = drawn
+            .lines()
+            .find(|line| line.contains(&format!("Question {count}")) && line.contains("Send"))
+            .expect("the shown tab draws");
+        assert!(
+            tab_row.contains('←') && tab_row.contains('→'),
+            "{at}: no cut mark: {tab_row}"
+        );
+        assert!(
+            !tab_row.contains("Question 1 "),
+            "{at}: the first tab still stands: {tab_row}"
+        );
+        // The last answer opens Send, and the footer says so before Tab goes there.
+        press(&mut state, Key::Char('1'));
+        let drawn = frame(&state).join("\n");
+        assert!(
+            drawn.contains("Tab for the Send screen") || drawn.contains("Tab to send"),
+            "{at}: the footer does not offer Send: {drawn}"
+        );
+        press(&mut state, Key::Tab);
+        assert!(
+            state.card.as_ref().is_some_and(|card| card.on_review()),
+            "{at}: Tab did not reach the Send screen"
+        );
+        let drawn = frame(&state).join("\n");
+        assert!(
+            drawn.contains("✓ Send"),
+            "{at}: no done mark on Send: {drawn}"
+        );
+    }
+}
+
+/// A batch of one required and one optional question: Send stays shut while the required one is
+/// open, and opens once it has an answer, sending an empty entry for the optional one left open.
+#[test]
+fn the_send_tab_waits_for_every_required_answer() {
+    for (cols, rows) in SIZES {
+        let at = format!("{cols}x{rows}");
+        let mut state = page(cols, rows, required_and_optional_fields());
+        // Nothing answered: Tab walks to the optional question and wraps back, Send stays shut.
+        press(&mut state, Key::Tab);
+        press(&mut state, Key::Tab);
+        let card = state.card.as_ref().expect("the card is open");
+        assert!(
+            !card.on_review(),
+            "{at}: Send opened with the required question open"
+        );
+        assert_eq!(card.tab(), 0, "{at}: Tab did not wrap to Question 1");
+        assert_eq!(
+            card.unanswered_required(),
+            ["q1"],
+            "{at}: the optional question is counted as required"
+        );
+        // Answer the required question only: Send opens with the optional one left open.
+        press(&mut state, Key::Char('1'));
+        press(&mut state, Key::Tab);
+        press(&mut state, Key::Tab);
+        let card = state.card.as_ref().expect("the card is open");
+        assert!(
+            card.on_review(),
+            "{at}: Send stayed shut with every required question answered"
+        );
+        let drawn = frame(&state).join("\n");
+        // The optional question left open is listed as such.
+        for fact in [
+            "Which channel should hold the notes?",
+            "1. email",
+            "Which day should the note go out?",
+            "Not answered yet",
+            "Enter to send",
+        ] {
+            assert!(drawn.contains(fact), "{at}: no row draws {fact:?}: {drawn}");
+        }
+        // One Enter sends the whole set once, with an empty entry for the optional question.
+        let effects = press(&mut state, Key::Enter);
+        assert_eq!(
+            sends(&effects),
+            vec![("q1: email\nq2: ".to_string(), None)],
+            "{at}: {effects:?}"
+        );
+        assert!(
+            sends(&press(&mut state, Key::Enter)).is_empty(),
+            "{at}: a second Enter sent again"
+        );
+    }
+}
+
+/// The fields of a batch with one required question and one optional one.
+fn required_and_optional_fields() -> Value {
+    json!({
+        "asks": "answer",
+        "asked": "Which channel should hold the notes?",
+        "question": "Which channel should hold the notes?",
+        "options": ["email", "chat"],
+        "questions": [
+            {
+                "id": "q1", "text": "Which channel should hold the notes?", "required": true,
+                "options": [
+                    {"label": "email", "description": "One message a day, easy to search later."},
+                    {"label": "chat", "description": "Everyone sees it at once."}
+                ],
+                "asks": "answer",
+                "facts": {"asks": "answer", "asked": "Which channel should hold the notes?", "yesNo": false}
+            },
+            {
+                "id": "q2", "text": "Which day should the note go out?", "required": false,
+                "options": [
+                    {"label": "Friday", "description": null},
+                    {"label": "Monday", "description": null}
+                ],
+                "asks": "answer",
+                "facts": {"asks": "answer", "asked": "Which day should the note go out?", "yesNo": false}
+            }
+        ]
+    })
+}
+
+/// A delete permission whose command is far taller than its room: the whole command pages with
+/// Enter, and the place and the expiry stand on every frame while it pages. A yes goes only
+/// once the last row has stood.
+#[test]
+fn a_permission_keeps_its_command_place_and_expiry_at_80() {
+    for (cols, rows) in SIZES {
+        let at = format!("{cols}x{rows}");
+        let command = (1..=80)
+            .map(|n| format!("rm -r dist/2025-{n:02}*"))
+            .collect::<Vec<_>>()
+            .join("\n");
+        let mut state = screen(
+            cols,
+            rows,
+            over(permission(), json!({ "args": { "command": command } })),
+        );
+        assert!(
+            question_screen_open(&state),
+            "{at}: the permission stands as a screen"
+        );
+        card_drawn(&mut state);
+        // Nothing is chosen on the open screen, and a yes waits for the whole command.
+        press(&mut state, Key::Char('1'));
+        assert_eq!(
+            state.card.as_ref().map(|card| card.chosen()),
+            Some(None),
+            "{at}: a yes was chosen before the command was read"
+        );
+        // The waiting line stands above the screen while it waits. At 80 by 24 the kept
+        // transcript rows also hold the tool row; at 120 by 40 a command taller than the
+        // screen leaves two rows above it and cuts the tool row, which is reported.
+        let drawn = frame(&state);
+        let text = drawn[..usize::from(question_rect(&state).y)].join("\n");
+        assert!(
+            text.contains("Waiting for your answer (asked 21:12)"),
+            "{at}: {text}"
+        );
+        if cols == 80 {
+            assert!(text.contains("Ask permission to delete"), "{at}: {text}");
+        }
+        // Page through the command: every line stands on some frame, the place and the expiry
+        // stand on every frame, and Enter reads on.
+        let mut seen = [false; 80];
+        for _ in 0..128 {
+            let drawn = frame(&state);
+            for (n, seen) in seen.iter_mut().enumerate() {
+                *seen |= drawn
+                    .iter()
+                    .any(|row| row.contains(&format!("2025-{:02}*", n + 1)));
+            }
+            for fact in ["~/code/shop", "Expires in 4h"] {
+                assert!(
+                    drawn.iter().any(|row| row.contains(fact)),
+                    "{at}: no row draws {fact:?} while the command pages: {drawn:#?}"
+                );
+            }
+            if state
+                .card
+                .as_ref()
+                .is_some_and(|card| card.unread().is_none())
+            {
+                break;
+            }
+            assert!(
+                drawn.iter().any(|row| row.contains("Enter Read on")),
+                "{at}: no row names the key that reads on: {drawn:#?}"
+            );
+            assert!(
+                sends(&press(&mut state, Key::Enter)).is_empty(),
+                "{at}: reading sent"
+            );
+        }
+        assert_eq!(
+            seen, [true; 80],
+            "{at}: a line of the command never stood on a frame"
+        );
+        assert!(
+            state
+                .card
+                .as_ref()
+                .is_some_and(|card| card.unread().is_none()),
+            "{at}: paging never read it all"
+        );
+        // Read to its end, the yes can be chosen and sent once.
+        press(&mut state, Key::Char('1'));
+        assert_eq!(
+            state.card.as_ref().map(|card| card.chosen()),
+            Some(Some(Answer::Yes)),
+            "{at}: the read command took no yes"
+        );
+        let effects = press(&mut state, Key::Enter);
+        assert_eq!(
+            sends(&effects),
+            vec![("approve".to_string(), Some(Scope::Once))],
+            "{at}: {effects:?}"
+        );
+    }
+}
+
+/// A conversation page of `hello` at 80 by 24 with these inbox rows and no card open, so the
+/// transcript draws alone.
+fn talk_page(rows: Vec<Value>) -> State {
+    let mut state = State {
+        size: Size { cols: 80, rows: 24 },
+        now: NOW,
+        zone: Zone::Pane,
+        local_offset: |_| 0,
+        next_poll_at: i64::MAX,
+        ..State::default()
+    };
+    state.chat_view.bot = Some(BotId("hello".to_string()));
+    state.chat.last_ok_at = Some(NOW);
+    state.inbox.last_ok_at = Some(NOW);
+    state.inbox.generation = 1;
+    state.inbox.rows = rows
+        .into_iter()
+        .map(|row| serde_json::from_value(row).expect("the question parses"))
+        .collect();
+    state.status.rows.rows = vec![StatusRow {
+        kind: "bot".to_string(),
+        bot_id: "hello".to_string(),
+        ..StatusRow::default()
+    }];
+    state
+}
+
+/// One question of `hello` in the inbox, in the state named.
+fn talk_row(state: &str) -> Value {
+    json!({
+        "id": ASKED,
+        "botId": "hello",
+        "state": state,
+        "at": "2026-11-25T21:12:04.000Z",
+        "expiresAt": "2026-11-26T01:14:04.000Z",
+        "masked": false,
+        "question": "Delete last year's build folders?",
+        "asks": "answer",
+        "asked": "Delete last year's build folders?",
+        "options": ["keep them", "delete them"]
+    })
+}
+
+/// The tool row of an ask and its waiting line follow the answer and the expiry: while the
+/// question waits, the tool row and the yellow waiting line stand; once it is answered or
+/// withdrawn, only the plain tool row and the outcome rows stand.
+#[test]
+fn the_tool_row_and_waiting_line_follow_the_answer_and_expiry() {
+    let look = Look::new(&SHEET, Tier::Rgb, false, false);
+    let needs = look
+        .role(|roles| roles.mark_needs_you)
+        .fg
+        .expect("the needs-you ink has a colour");
+    // While the question waits: the tool row, and the waiting line in the needs-you ink.
+    let state = talk_page(vec![talk_row("open")]);
+    let (drawn, buffer, _) = frame_full(&state);
+    let text = drawn.join("\n");
+    assert!(text.contains("Ask 1 question"), "{text}");
+    assert!(
+        text.contains("Waiting for your answer (asked 21:12)"),
+        "{text}"
+    );
+    assert_eq!(
+        ink_cell(&drawn, &buffer, "Waiting for your answer").fg,
+        needs,
+        "the waiting line does not carry the needs-you ink"
+    );
+    let y = drawn
+        .iter()
+        .position(|row| row.contains("Ask 1 question"))
+        .expect("the tool row draws");
+    assert!(
+        (0..80).any(|x| buffer[(x, y as u16)].fg == needs),
+        "the waiting tool row carries no needs-you mark: {drawn:#?}"
+    );
+    // Answered: the waiting line goes, the plain tool row and the answer rows stay.
+    let mut row = talk_row("answered");
+    row["answer"] = json!({
+        "text": "delete them",
+        "answeredAt": "2026-11-25T21:13:30.000Z",
+        "by": "you"
+    });
+    let state = talk_page(vec![row]);
+    let (drawn, buffer, _) = frame_full(&state);
+    let text = drawn.join("\n");
+    assert!(text.contains("Ask 1 question"), "{text}");
+    assert!(
+        !text.contains("Waiting for your answer"),
+        "the waiting line still stands after the answer: {text}"
+    );
+    assert!(
+        text.contains("Delete last year's build folders?"),
+        "the outcome rows are gone: {text}"
+    );
+    let y = drawn
+        .iter()
+        .position(|row| row.contains("Ask 1 question"))
+        .expect("the tool row draws");
+    assert!(
+        (0..80).all(|x| buffer[(x, y as u16)].fg != needs),
+        "the settled tool row still carries the needs-you ink: {drawn:#?}"
+    );
+    // Withdrawn: the waiting line goes, the plain tool row and the group line stay.
+    let mut state = talk_page(Vec::new());
+    state.timelines.generation += 1;
+    let generation = state.timelines.generation;
+    let payload: bots_tui::model::TimelinePayload = serde_json::from_value(json!({
+        "version": 1,
+        "botId": "hello",
+        "transcript": "ok",
+        "runs": "ok",
+        "items": "ok",
+        "truncated": false,
+        "entries": [{
+            "kind": "item",
+            "id": ASKED,
+            "at": "2026-11-25T21:12:04.000Z",
+            "itemKind": null,
+            "question": "Delete last year's build folders?",
+            "state": "withdrawn",
+            "options": null,
+            "expiresAt": "2026-11-26T01:14:04.000Z",
+            "answer": null,
+            "grants": null
+        }]
+    }))
+    .expect("the payload parses");
+    update(
+        &mut state,
+        Msg::Shown {
+            bot: BotId("hello".to_string()),
+            generation,
+            outcome: Ok(Read {
+                payload: Payload::Timeline(payload),
+                warning: None,
+            }),
+        },
+    );
+    let (drawn, buffer, _) = frame_full(&state);
+    let text = drawn.join("\n");
+    assert!(text.contains("Ask 1 question"), "{text}");
+    assert!(
+        !text.contains("Waiting for your answer"),
+        "the waiting line still stands after the withdrawal: {text}"
+    );
+    assert!(
+        text.contains("1 withdrawn question"),
+        "the outcome line is gone: {text}"
+    );
+    let y = drawn
+        .iter()
+        .position(|row| row.contains("Ask 1 question"))
+        .expect("the tool row draws");
+    assert!(
+        (0..80).all(|x| buffer[(x, y as u16)].fg != needs),
+        "the settled tool row still carries the needs-you ink: {drawn:#?}"
     );
 }

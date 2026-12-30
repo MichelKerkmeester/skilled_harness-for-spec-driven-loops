@@ -211,11 +211,9 @@ The top line on framed screens that says what needs you and what failed.
 ### Pages
 
 - [Elsewhere](../../../pages/elsewhere/README.md)
-- [Health](../../../pages/health/README.md)
 - [Help](../../../pages/help/README.md)
 - [Live view](../../../pages/live-view/README.md)
 - [Permissions](../../../pages/permissions/README.md)
-- [Settings](../../../pages/settings/README.md)
 
 ### Parts
 

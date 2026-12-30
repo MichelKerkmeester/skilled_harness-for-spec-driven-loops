@@ -192,6 +192,7 @@ No roles or glyphs or spacing values were found in the part file.
 
 - [Composer](../../organisms/composer/README.md)
 - [First run](../../organisms/first-run/README.md)
+- [Health page](../../organisms/health-page/README.md)
 - [Palette panel](../../organisms/palette-panel/README.md)
 - [Permissions page](../../organisms/permissions-page/README.md)
 

@@ -195,8 +195,10 @@ pub enum Key {
     Ctrl(char),
     /// The Enter key.
     Enter,
-    /// The Tab key, or Tab with Shift held, which both move the keys to the other zone.
+    /// The Tab key, which moves the keys to the other zone.
     Tab,
+    /// Tab with Shift held. A row for `Tab` takes it too, unless a row of its own came first.
+    ShiftTab,
     /// Enter with Shift held, which only a terminal that sends disambiguated keys reports.
     ShiftEnter,
     /// Enter with Alt held, which a terminal sends as Esc then a carriage return.
@@ -274,8 +276,6 @@ pub enum When {
     WordStart,
     /// The shown bot's last run failed, so a line asking what went wrong is in reach.
     FailedRun,
-    /// The bots panel keeps only the bots its filter names.
-    Filtered,
     /// The page shows a bot, which the keys that act on one need.
     BotShown,
     /// Two or more bots are open as tabs, so a tab key has another tab to step to.
@@ -367,10 +367,6 @@ pub enum Action {
     AskFailed,
     /// Open the shown bot's `BOT.md` in the operator's editor.
     EditBot,
-    /// Pause the shown bot, or resume a paused one, after the menu's confirm line.
-    PauseBot,
-    /// Clear the bots panel's filter, so it lists every bot again.
-    ClearFilter,
     /// Show the bot in the tab after the shown one, wrapping.
     NextTab,
     /// Show the bot in the tab before the shown one, wrapping.
@@ -399,6 +395,18 @@ pub enum Action {
     OpenHelp,
     /// Open the health page.
     OpenHealth,
+    /// Add a character to the typed search of the bots or the settings list.
+    SearchType(char),
+    /// Delete the last character of the typed search.
+    SearchDelete,
+    /// Move the list pick up one row.
+    PickUp,
+    /// Move it down one row.
+    PickDown,
+    /// Open what the pick of the health list stands on.
+    OpenPick,
+    /// Move the picked setting on to its next value.
+    ChangeSetting,
     /// Open the live view of the shown bot's run, or of the run whose detail is open.
     OpenLive,
     /// Open the picked step of the live view, or fold it.
@@ -574,8 +582,6 @@ pub struct Cond {
     pub word_start: bool,
     /// A failed run of a chat bot is in reach.
     pub failed_run: bool,
-    /// The bots panel keeps only the bots its filter names, where the operator can see it.
-    pub filtered: bool,
     /// The page shows a bot.
     pub bot_shown: bool,
     /// Two or more bots are open as tabs.
@@ -728,7 +734,6 @@ pub fn label_priority(row: &Row) -> u8 {
             Action::PaletteBack
             | Action::FocusPanel
             | Action::StopSend
-            | Action::ClearFilter
             | Action::Close
             | Action::Quit
             | Action::Exit(_) => 3,
@@ -809,7 +814,7 @@ pub fn palette_action(label: &str, stack: &[Context], cond: &Cond) -> Option<Act
 /// Whether a row's match covers the pressed key.
 fn key_matches(key_match: KeyMatch, key: &Key) -> bool {
     match key_match {
-        KeyMatch::Exact(bound) => *key == bound,
+        KeyMatch::Exact(bound) => *key == bound || (bound == Key::Tab && *key == Key::ShiftTab),
         KeyMatch::Digit => matches!(key, Key::Char(c) if c.is_ascii_digit() && *c != '0'),
         KeyMatch::Printable => matches!(key, Key::Char(c) if !c.is_control()),
     }
@@ -831,7 +836,6 @@ fn when_holds(when: When, cond: &Cond) -> bool {
         When::Queued => cond.queued,
         When::WordStart => cond.word_start,
         When::FailedRun => cond.failed_run,
-        When::Filtered => cond.filtered,
         When::BotShown => cond.bot_shown,
         When::TabsMany => cond.tabs_many,
         When::TabOpen => cond.tab_open,
@@ -860,6 +864,7 @@ fn action_for(row: &Row, key: &Key) -> Action {
         }
         (KeyMatch::Printable, Action::PaletteType(_)) => Action::PaletteType(pressed),
         (KeyMatch::Printable, Action::TypeChar(_)) => Action::TypeChar(pressed),
+        (KeyMatch::Printable, Action::SearchType(_)) => Action::SearchType(pressed),
         _ => row.action,
     }
 }

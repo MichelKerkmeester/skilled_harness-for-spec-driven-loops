@@ -1,7 +1,7 @@
 ---
 title: "BOT-100 -- One key opens the next question that waits, and an answer moves on to the one after"
 description: "This scenario proves that `Ctrl+N` opens the oldest open question in the place of the input from the bot page, that a second `Ctrl+N` in the open prompt moves to the next question and wraps, and that an approve closes the prompt and leaves its row, so the next question takes one more `Ctrl+N`."
-version: 1.0.17.0
+version: 1.0.18.0
 ---
 
 # BOT-100 -- One key opens the next question that waits, and an answer moves on to the one after
@@ -108,7 +108,7 @@ rm -rf "$W" && unset -f bot
 ### Turn 2 -- `Ctrl+N` opens the oldest question from the bot page
 
 - Action: press `Ctrl+N`.
-- Expected: the page of `pb-ask-a` shows with its question holding the keys as a screen in the place of the input, with the conversation's rows above it. One plain rule stands on top across the full width with no title word on it, the head reads `pb-ask-a asks` with the deadline and the question `Ship the notes for team A?` follows. The answers are numbered and none is chosen.
+- Expected: the page of `pb-ask-a` shows with its question holding the keys as a screen in the place of the input, with the conversation's rows above it. The card stands between two rules across the full width, its head row reading `pb-ask-a asks` with the deadline at the right end, and the question `Ship the notes for team A?` follows. The answers are numbered and none is chosen.
 
 ### Turn 3 -- `Ctrl+N` on the question moves on and wraps
 
@@ -123,7 +123,7 @@ rm -rf "$W" && unset -f bot
 ### Turn 4 -- an answer closes the question and leaves its row
 
 - Action: delete the words with `Backspace`, press `Esc` to close the line, press `1`, then press `Enter` and wait up to ten seconds for the answer.
-- Expected: `1` chooses the first answer and sends nothing, and the replies fold into one short send line that reads `Enter to send` with `Esc to change`. Once the answer lands the question closes and the talk shows an answered row with `Ctrl+X Take back`.
+- Expected: `1` chooses the first answer and sends nothing, and the replies close into one send line that reads `❯ 1.` with the chosen answer, keeping its number, with `Enter to send` and `Esc to change` under it. Once the answer lands the question closes and the talk shows an answered row with `Ctrl+X Take back`.
 
 ### Turn 5 -- the last answer leaves nothing waiting
 

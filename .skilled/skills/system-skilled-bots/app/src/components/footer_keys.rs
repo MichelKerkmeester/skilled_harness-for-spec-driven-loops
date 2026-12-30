@@ -280,7 +280,7 @@ fn place(state: &State) -> Place {
                 .flatten()
                 .collect(),
         },
-        Some(Context::Health) => health_place(state),
+        Some(Context::Health) if state.run_sheet() => run_place(state),
         Some(Context::Live) => live_place(state),
         Some(Context::Detail) => Place {
             chip: "READ",
@@ -358,12 +358,8 @@ fn panel_place(state: &State) -> Place {
     let tab = state.has_bots().then(|| bound(state, Action::ToggleFocus));
     let hints = [
         bound(state, Action::FocusPage),
-        bound(state, Action::ClearFilter),
         state.has_bots().then(|| silent(ARROWS_MOVE)),
         tab.flatten(),
-        bound(state, Action::EditBot),
-        bound(state, Action::PauseBot),
-        bound(state, Action::AskFailed),
         bound(state, Action::OpenHelp),
     ];
     Place {
@@ -373,13 +369,11 @@ fn panel_place(state: &State) -> Place {
 }
 
 fn page_place(state: &State) -> Place {
-    // A filter is undone before the keys leave the page, and without a list there is no way back.
-    let back = bound(state, Action::ClearFilter).or_else(|| {
-        state
-            .has_bots()
-            .then(|| bound(state, Action::FocusPanel))
-            .flatten()
-    });
+    // Without a list there is no way back to one.
+    let back = state
+        .has_bots()
+        .then(|| bound(state, Action::FocusPanel))
+        .flatten();
     let hints = [
         bound(state, Action::EnterText),
         back,
@@ -464,50 +458,28 @@ fn hint_button(hint: &Hint) -> Option<Button> {
     }
 }
 
-fn health_place(state: &State) -> Place {
-    let health = state.health.as_ref();
-    if health.is_some_and(|health| health.run.is_some()) {
-        // A run's page names its keys in words, in the order a reader of a failure needs them.
-        let worded = |action: Action, words: &str| {
-            bound(state, action).map(|row| Hint {
-                label: words.to_string(),
-                key: row.key,
-            })
-        };
-        // Asking why is typed, so its words stand for no key and a click on them asks.
-        let ask = Hint {
-            label: ASK_WHY_HINT.to_string(),
-            key: None,
-        };
-        let hints = [
-            Some(ask).filter(|_| crate::state::sheet_asks_why(state)),
-            worded(Action::OpenLive, "Ctrl+T shows the steps"),
-            worded(Action::Close, "Esc goes back"),
-        ];
-        return Place {
-            chip: "RUN",
-            hints: hints.into_iter().flatten().collect(),
-        };
-    }
-    let chip = match health.is_some_and(|health| health.settings) {
-        true => "SETTINGS",
-        false => "HEALTH",
+/// The keys of a run's page. The health and settings lists name theirs in their own rows.
+fn run_place(state: &State) -> Place {
+    // A run's page names its keys in words, in the order a reader of a failure needs them.
+    let worded = |action: Action, words: &str| {
+        bound(state, action).map(|row| Hint {
+            label: words.to_string(),
+            key: row.key,
+        })
     };
-    let ids = bound(state, Action::ShowIds).map(|row| match health.is_some_and(|open| open.ids) {
-        true => hint("i Hide ids", Key::Char('i')),
-        false => row,
-    });
-    let ids = ids.filter(|_| chip == "HEALTH");
+    // Asking why is typed, so its words stand for no key and a click on them asks.
+    let ask = Hint {
+        label: ASK_WHY_HINT.to_string(),
+        key: None,
+    };
+    let hints = [
+        Some(ask).filter(|_| crate::state::sheet_asks_why(state)),
+        worded(Action::OpenLive, "Ctrl+T shows the steps"),
+        worded(Action::Close, "Esc goes back"),
+    ];
     Place {
-        chip,
-        hints: [
-            Some(silent(ARROWS_SCROLL)),
-            ids,
-            bound(state, Action::Close),
-        ]
-        .into_iter()
-        .flatten()
-        .collect(),
+        chip: "RUN",
+        hints: hints.into_iter().flatten().collect(),
     }
 }
 
@@ -661,7 +633,6 @@ fn card_place(state: &State, card: &Card) -> Place {
             answers(vec![enter(words), moving, Some(esc), fold_all, tab])
         }
         Enter::Advance => answers(vec![enter("Enter Next question".into()), Some(esc), tab]),
-        Enter::ChooseSubmit => answers(vec![enter("Enter Submit".into()), Some(esc), tab]),
         Enter::FinishNote => answers(vec![enter("Enter Done".into()), Some(esc), tab]),
         Enter::ConfirmWords => {
             let words = format!("Enter {}", card.send_words());
@@ -754,7 +725,7 @@ fn bar(state: &State, width: usize) -> Bar {
 /// The key hints of a run's page as one row, parted by the separator. A narrow row takes the short
 /// words and then lets whole hints go, the steps first and the way back never.
 fn run_bar(state: &State, width: usize) -> Bar {
-    let mut hints = health_place(state).hints;
+    let mut hints = run_place(state).hints;
     let cells = |hints: &[Hint]| {
         1 + hints.iter().map(|hint| hint.label.width()).sum::<usize>()
             + 3 * hints.len().saturating_sub(1)
@@ -924,7 +895,9 @@ fn drawn_bar(state: &State) -> Option<(Rect, Bar)> {
         return Some((band, run_bar(state, usize::from(band.width))));
     }
     let question = state.overlay.is_some() && crate::layout::chat::question_page(state);
-    if state.conversation() && !question {
+    // The health and settings lists cover everything, a waiting question too, and draw no bar.
+    let listed = state.health.is_some() && state.live.is_none();
+    if listed || state.conversation() && !question {
         return None;
     }
     let band =
@@ -1045,8 +1018,10 @@ pub fn draw(frame: &mut Frame, area: Rect, state: &State, look: &Look, status: &
 /// each value left out where the app does not know it.
 pub fn page_footer(state: &State, look: &Look, width: usize) -> Vec<Line<'static>> {
     let bot = state.chat_view.bot.as_ref().map(|bot| bot.0.as_str());
+    // Under the health and settings lists the same rows stand with no page above them.
+    let page = state.health.is_none();
     vec![
-        footer_place_line(state, look, width, bot, true),
+        footer_place_line(state, look, width, bot, page),
         footer_run_line(state, look, width),
     ]
 }
@@ -1146,11 +1121,15 @@ const QUESTIONS_NOT_READ: &str = "Questions not read";
 /// not read, then how old the page is.
 fn page_warning(state: &State, look: &Look) -> Option<(String, Style)> {
     if let Some(words) = crate::components::header::flag(state) {
-        let style = match crate::components::header::is_failure(&words) {
-            true => look.role(|roles| roles.flag_failed),
-            false => look.role(|roles| roles.flag_stale),
-        };
-        return Some((printable(&words), style));
+        // Under the health list the list itself names the channels that do not listen, so that
+        // flag gives way there; a failed or old read still stands.
+        if !(state.health_list_stands() && words.starts_with("listener ")) {
+            let style = match crate::components::header::is_failure(&words) {
+                true => look.role(|roles| roles.flag_failed),
+                false => look.role(|roles| roles.flag_stale),
+            };
+            return Some((printable(&words), style));
+        }
     }
     // A screen that never read the questions holds no list of them, and silence would read as
     // none, so the failure stands in the header's old words and its failure colour. A failed
@@ -1172,14 +1151,15 @@ fn page_warning(state: &State, look: &Look) -> Option<(String, Style)> {
 }
 
 /// The first footer line: the status row's own words while one stands, else the place the operator
-/// is and the bot the page is about, with the cue for another bot at the right edge. The cue names
-/// the bots list only where the page can open it.
+/// is and the bot the page is about, with the cue for another bot at the right edge. `page` says
+/// that the shown bot's page stands above: only there does its own question show and can `/bots` be
+/// typed.
 fn footer_place_line(
     state: &State,
     look: &Look,
     width: usize,
     bot: Option<&str>,
-    list: bool,
+    page: bool,
 ) -> Line<'static> {
     let ellipsis = look.glyph(|glyphs| glyphs.ellipsis);
     // What the status row draws today takes the line while it stands, in the colours it draws in.
@@ -1224,11 +1204,13 @@ fn footer_place_line(
     }
     // The cue for the other bots that wait gives way in two steps when the line is too narrow for
     // it: first the repository gives way to the bot's name alone, then the cue counts the wait
-    // instead of naming the bots. While the bots list is open over the page it draws no cue, since
-    // the list itself shows every bot that waits.
-    // A run's page shows no question, so its cue counts the bot it is about as well.
-    let others = waiting_other_bots(state, bot.filter(|_| list));
-    if !others.is_empty() && !state.list_open {
+    // instead of naming the bots. While the bots list is what the screen draws there is no cue,
+    // since the list itself shows every bot that waits.
+    // A run's page and the settings list show no question of their own, so their cue counts the bot
+    // they name as well. The health list names each bot that waits, so it draws none.
+    let others = waiting_other_bots(state, bot.filter(|_| page));
+    let bots_listed = state.list_open && state.health.is_none();
+    if !others.is_empty() && !bots_listed && !state.health_list_stands() {
         let attention = look.role(|roles| roles.mark_needs_you);
         // While several bots wait the cue names the first and counts the rest behind it.
         let named = if others.len() == 1 {
@@ -1236,7 +1218,7 @@ fn footer_place_line(
         } else {
             format!("{} +{}", others[0], others.len() - 1)
         };
-        let keys = match list {
+        let keys = match page {
             true => format!("/bots or {}", state.alt_key.chord("N")),
             false => "Ctrl+N".to_string(),
         };
@@ -1250,7 +1232,7 @@ fn footer_place_line(
             } else {
                 "need you"
             };
-            let key = if list { "/bots" } else { "Ctrl+N" };
+            let key = if page { "/bots" } else { "Ctrl+N" };
             cue = format!("? {} {noun} {separator} {key}", others.len());
         }
         // The cue stands whole with a blank before it, and the words beside it take what is left.
@@ -1488,17 +1470,6 @@ mod tests {
         assert_eq!(
             bar_line(&help, 79),
             "HELP    \u{2191}\u{2193} Scroll    Esc Back"
-        );
-        let settings = State {
-            health: Some(crate::state::Health {
-                settings: true,
-                ..Default::default()
-            }),
-            ..state_on(Zone::Pane)
-        };
-        assert_eq!(
-            bar_line(&settings, 79),
-            "SETTINGS    \u{2191}\u{2193} Scroll    Esc Back"
         );
         let run = State {
             health: Some(crate::state::Health {
@@ -1803,6 +1774,61 @@ mod tests {
         assert!(text.contains(&short), "{text:?}");
     }
 
+    /// Under the health list the place row stays quiet: the list itself names the listener that is
+    /// down and the bot that waits, so neither the warning nor the cue takes the row. A plain page
+    /// keeps the warning, and a read that failed still wins under the list.
+    #[test]
+    fn the_health_list_keeps_the_quiet_place_row() {
+        let look = plain_look();
+        let words = |state: &State, width: usize| -> String {
+            let line = page_footer(state, &look, width).remove(0);
+            line.spans
+                .iter()
+                .map(|span| span.content.as_ref())
+                .collect()
+        };
+        let mut state = state_on(Zone::Pane);
+        state.size = Size {
+            cols: 120,
+            rows: 40,
+        };
+        state.now = 1_795_641_244_000;
+        state.chat_view.bot = Some(crate::ids::BotId("hello".to_string()));
+        state.branch = Some("main".to_string());
+        state.status.last_ok_at = Some(state.now);
+        state.inbox.last_ok_at = Some(state.now);
+        state.chat.last_ok_at = Some(state.now);
+        state.status.rows.listeners = vec![crate::model::ListenerRow {
+            identity: "o/r".to_string(),
+            channel: "telegram".to_string(),
+            state: "down".to_string(),
+            since: None,
+        }];
+        state.inbox.rows = vec![crate::model::InboxItem {
+            id: crate::ids::ItemId("q".to_string()),
+            bot_id: "hello".to_string(),
+            question: "Ship it?".to_string(),
+            state: crate::model::ItemState::Open,
+            at: "2026-11-25T21:12:04.000Z".to_string(),
+            ..crate::model::InboxItem::default()
+        }];
+        // A plain page: the listener warning takes the place of the repository.
+        let plain = words(&state, 120);
+        assert!(plain.contains("listener down: telegram"), "{plain}");
+        // The health list open: the quiet place row stands, since the list names both facts.
+        state.health = Some(crate::state::Health::default());
+        let listed = words(&state, 120);
+        assert!(!listed.contains("listener down"), "{listed}");
+        assert!(!listed.contains("needs you"), "{listed}");
+        assert!(listed.contains("main"), "{listed}");
+        assert!(listed.contains("hello"), "{listed}");
+        // A questions read that failed still wins under the list.
+        state.inbox.error = Some("index locked".to_string());
+        state.inbox.last_ok_at = None;
+        let failed = words(&state, 120);
+        assert!(failed.starts_with("Questions not read"), "{failed}");
+    }
+
     /// A questions read that never landed says so on the quiet page at every size, in the failure
     /// colour the header used, and a read that landed since takes the words away; a failed status
     /// read still wins over it.
@@ -1947,6 +1973,75 @@ mod tests {
             assert!(shown.ends_with("back"), "{width}: {shown}");
             assert!(shown.width() < width, "{width}: {shown}");
         }
+    }
+
+    /// The health and settings lists cover the whole screen and draw no key bar, so no cell of
+    /// their blank last row stands for a key.
+    #[test]
+    fn a_health_or_settings_list_has_no_hidden_keys() {
+        for settings in [false, true] {
+            for (cols, rows) in [(24, 8), (40, 10), (80, 24), (120, 40)] {
+                let mut state = state_on(Zone::Pane);
+                state.size = Size { cols, rows };
+                state.health = Some(crate::state::Health {
+                    settings,
+                    ..Default::default()
+                });
+                assert!(drawn_bar(&state).is_none(), "{cols}x{rows}");
+                assert!(footer_buttons(&state).is_empty(), "{cols}x{rows}");
+                for column in 0..cols {
+                    assert_eq!(key_at(&state, column, rows - 1), None, "{cols}x{rows}");
+                }
+            }
+        }
+    }
+
+    /// A question of the shown bot stays said on the settings list, also when the bots list is
+    /// open under it, and the key the cue names opens it. The bots list itself drops the cue, and
+    /// so does the health list, whose own rows name the bot that waits; its key still opens the
+    /// question.
+    #[test]
+    fn a_list_over_the_bots_list_still_says_who_waits() {
+        let look = plain_look();
+        let mut state = state_on(Zone::Panel);
+        state.chat_view.bot = Some(crate::ids::BotId("hello".to_string()));
+        state.inbox.last_ok_at = Some(0);
+        state.inbox.rows = vec![crate::model::InboxItem {
+            id: crate::ids::ItemId("q".to_string()),
+            bot_id: "hello".to_string(),
+            state: crate::model::ItemState::Open,
+            ..crate::model::InboxItem::default()
+        }];
+        state.closed_questions.push(state.inbox.rows[0].id.clone());
+        state.list_open = true;
+        let first = |state: &State| -> String {
+            let line = page_footer(state, &look, 80).remove(0);
+            line.spans
+                .iter()
+                .map(|span| span.content.as_ref())
+                .collect()
+        };
+        assert!(!first(&state).contains("needs you"));
+        // The health list names the waiting bot in its own rows, so its place row stays quiet.
+        let mut health = state.clone();
+        health.health = Some(crate::state::Health::default());
+        let line = first(&health);
+        assert!(!line.contains("needs you"), "{line:?}");
+        crate::update::update(&mut health, crate::state::Msg::Key(Key::Ctrl('n')));
+        assert!(health.health.is_none() && health.overlay.is_some());
+        // The settings list names neither the wait nor the channels, so the cue stands there.
+        let mut settings = state.clone();
+        settings.health = Some(crate::state::Health {
+            settings: true,
+            ..Default::default()
+        });
+        let line = first(&settings);
+        assert!(
+            line.ends_with("? hello needs you \u{b7} Ctrl+N"),
+            "{line:?}"
+        );
+        crate::update::update(&mut settings, crate::state::Msg::Key(Key::Ctrl('n')));
+        assert!(settings.health.is_none() && settings.overlay.is_some());
     }
 
     /// A page of the shown bot that lists these runs, oldest first, each in the state word given.

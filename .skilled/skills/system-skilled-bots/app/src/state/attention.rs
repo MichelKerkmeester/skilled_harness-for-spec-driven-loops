@@ -9,8 +9,6 @@
 // 1. IMPORTS
 // ───────────────────────────────────────────────────────────────────
 
-use std::cmp::Reverse;
-
 use crate::ids::{BotId, EpochMs, ItemId};
 use crate::model::{
     parse_utc, ActivityRow, InboxItem, ItemState, RunState, StatusLastRun, StatusRow, TimelineEntry,
@@ -19,7 +17,7 @@ use crate::text::age::{age, clock};
 use crate::text::printable;
 
 use super::status::{LastSaid, Outcome as AnswerMark};
-use super::{local_day, reason_headline, State};
+use super::{reason_headline, State};
 
 // ───────────────────────────────────────────────────────────────────
 // 2. CONSTANTS
@@ -376,48 +374,6 @@ impl Group {
             Group::Idle => "Idle",
         }
     }
-
-    /// Whether the group is quiet, which folds it until the operator opens it: nothing in it asks
-    /// for a look now.
-    pub fn quiet(self) -> bool {
-        matches!(self, Group::Scheduled | Group::Done | Group::Idle)
-    }
-}
-
-/// What the bots panel keeps while a filter is on: the one-list views the palette sets.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum PanelFilter {
-    /// Only the bots with a question waiting on the operator.
-    Needs,
-    /// Only the bots with an answered question the inbox read still lists.
-    Answered,
-    /// Only the bots with a question answered since the operator's local midnight.
-    AnsweredToday,
-}
-
-impl PanelFilter {
-    /// The words the panel's chip and the palette entry draw for the filter.
-    pub fn word(self) -> &'static str {
-        match self {
-            PanelFilter::Needs => "is:needs",
-            PanelFilter::Answered => "is:answered",
-            PanelFilter::AnsweredToday => "answered today",
-        }
-    }
-
-    /// The line the panel draws when no bot passes the filter.
-    pub fn empty_line(self) -> &'static str {
-        match self {
-            PanelFilter::Needs => "Nothing waits on you.",
-            PanelFilter::Answered => "Nothing answered yet.",
-            PanelFilter::AnsweredToday => "Nothing answered today.",
-        }
-    }
-
-    /// Whether the filter keeps the answered questions on a bot's news line.
-    pub fn answered(self) -> bool {
-        matches!(self, PanelFilter::Answered | PanelFilter::AnsweredToday)
-    }
 }
 
 /// When one item was answered: the answer's own time, or now for an answer sent from this screen
@@ -435,38 +391,6 @@ fn answered_at(state: &State, item: &InboxItem) -> Option<EpochMs> {
         .and_then(|answer| parse_utc(&answer.answered_at));
     // A record that names no time still counts as answered, dated by its question.
     at.or_else(|| parse_utc(&item.at))
-}
-
-/// The answered items of one bot that a filter keeps, the newest answer first.
-pub fn answered_items<'a>(state: &'a State, bot: &str, filter: PanelFilter) -> Vec<&'a InboxItem> {
-    let today = local_day(state, state.now);
-    let mut items: Vec<(EpochMs, &InboxItem)> = state
-        .inbox
-        .rows
-        .iter()
-        .filter(|item| item.bot_id == bot)
-        .filter_map(|item| answered_at(state, item).map(|at| (at, item)))
-        .filter(|(at, _)| filter != PanelFilter::AnsweredToday || local_day(state, *at) == today)
-        .collect();
-    items.sort_by_key(|(at, item)| (Reverse(*at), item.id.0.clone()));
-    items.into_iter().map(|(_, item)| item).collect()
-}
-
-/// Whether a bot passes the panel's filter; every bot passes while no filter is on.
-pub fn passes_filter(state: &State, row: &StatusRow) -> bool {
-    match state.panel_filter {
-        None => true,
-        Some(PanelFilter::Needs) => group_of(state, row) == Group::NeedsYou,
-        Some(filter) => !answered_items(state, &row.bot_id, filter).is_empty(),
-    }
-}
-
-/// The bots the panel lists, in attention order: every bot, or the ones the filter keeps.
-pub fn panel_bots(state: &State) -> Vec<&StatusRow> {
-    bots_by_attention(state)
-        .into_iter()
-        .filter(|row| passes_filter(state, row))
-        .collect()
 }
 
 /// Whether a bot has a fire due: its board row names a next fire or a schedule, or the Activity
@@ -779,12 +703,12 @@ pub fn step_bot(state: &State, forward: bool) -> Option<String> {
     step_order(state, forward).into_iter().next()
 }
 
-/// Every bot the panel lists but the shown one, in the order a walk meets them from the shown one,
+/// Every bot of the status read but the shown one, in the order a walk meets them from the shown one,
 /// wrapping: the next bot first. With no bot shown the walk starts at the top of the column.
 ///
 /// A list may hold no row for a bot, so the walk tries each in turn until one can be shown.
 pub fn step_order(state: &State, forward: bool) -> Vec<String> {
-    let bots: Vec<&str> = panel_bots(state)
+    let bots: Vec<&str> = bots_by_attention(state)
         .into_iter()
         .map(|row| row.bot_id.as_str())
         .collect();
@@ -1565,7 +1489,7 @@ mod tests {
             .find(|row| row.bot_id == "ran")
             .expect("the bot is listed");
         assert_eq!(group_of(&state, row), Group::NeedsYou);
-        let entries = crate::screens::bot_panel::list_window(&state, 80, 40);
+        let entries = crate::screens::bot_panel::list_window(&state, 40);
         let at = entries
             .iter()
             .position(|entry| {
@@ -1575,7 +1499,8 @@ mod tests {
         assert!(
             entries[..at].iter().all(|entry| !matches!(
                 entry,
-                crate::screens::bot_panel::ListEntry::Heading { group, .. } if *group != Group::NeedsYou
+                crate::screens::bot_panel::ListEntry::Bot(id) if bot_rows(&state)
+                    .any(|row| &row.bot_id == id && group_of(&state, row) != Group::NeedsYou)
             )),
             "{entries:?}"
         );

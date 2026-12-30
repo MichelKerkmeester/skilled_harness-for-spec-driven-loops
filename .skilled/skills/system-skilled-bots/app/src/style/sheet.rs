@@ -38,6 +38,18 @@ pub const THOUGHT_BULLET: Glyph = glyph("•", "-");
 /// Opens the line for your words on a card. ASCII takes `:` since `>` marks the chosen row there.
 pub const WORDS_MARK: Glyph = glyph(">", ":");
 
+/// The tab of a question that holds an answer and of one that holds none. The two differ by shape,
+/// so the row reads without colour.
+pub const TAB_ANSWERED: Glyph = glyph("■", "#");
+pub const TAB_OPEN: Glyph = glyph("□", ".");
+
+/// The arrow at the left end of the tab row. Its right end takes the sheet's own arrow.
+pub const TAB_BACK: Glyph = glyph("←", "<");
+
+/// The marks round the end of a standing yes, which the arrows change.
+pub const END_BACK: Glyph = glyph("‹", "<");
+pub const END_ON: Glyph = glyph("›", ">");
+
 /// Reverse video turns this background into the open tab's lettering.
 pub const TAB_INK: Colour = tiers(DEFAULT, idx(234), hex("#1f1f1f"));
 
@@ -332,7 +344,7 @@ mod tests {
     use ratatui::style::Color;
     use unicode_width::UnicodeWidthStr;
 
-    use super::{SHEET, THINKING, WORDS_MARK};
+    use super::{END_BACK, END_ON, SHEET, TAB_ANSWERED, TAB_BACK, TAB_OPEN, THINKING, WORDS_MARK};
     use crate::style::look::{Glyph, Glyphs, Look, Role, Roles, Tier};
 
     /// Every glyph line of the sheet with its name, so a sweep cannot miss one.
@@ -617,7 +629,15 @@ mod tests {
     /// takes the sign of a run at work or of the chosen row.
     #[test]
     fn marks_beside_the_table_are_one_cell_with_ascii_stand_ins() {
-        for (mark, stand_in) in [(THINKING, "~"), (WORDS_MARK, ":")] {
+        for (mark, stand_in) in [
+            (THINKING, "~"),
+            (WORDS_MARK, ":"),
+            (TAB_ANSWERED, "#"),
+            (TAB_OPEN, "."),
+            (TAB_BACK, "<"),
+            (END_BACK, "<"),
+            (END_ON, ">"),
+        ] {
             assert_eq!(UnicodeWidthStr::width(mark.glyph), 1, "{:?}", mark.glyph);
             assert_eq!(mark.stand_in, stand_in, "{:?}", mark.glyph);
         }

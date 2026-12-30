@@ -1,7 +1,7 @@
 ---
 title: "BOT-077 -- The first chat send draws the human turn, the working line and the reply"
 description: "This scenario proves that a first chat send from the composer draws the operator's turn as the row ` ❯ hello there` opening on the prompt mark, the working line ` ✻ Working… (0s)` while the send is out, the reply as the row ` ● stub done` opening on the round reply mark, and that the transcript read after exit holds two messages, `human` then `bot`."
-version: 1.0.16.0
+version: 1.0.17.0
 ---
 
 # BOT-077 -- The first chat send draws the human turn, the working line and the reply
@@ -16,7 +16,7 @@ The operator builds the release binary, makes a throwaway world holding one chat
 
 ### Why This Matters
 
-The first send is the one an operator uses to find out whether the screen talks to the bot at all. A send that draws nothing, a reply that never lands and a file that holds one message leave three different faults that look the same from the composer, and the operator cannot tell a slow bot from a broken one or a send that never left. The composer's row naming the bot is how the operator knows the line went to the bot they meant, and the read after exit is how they know it was written rather than only drawn.
+The first send is the one an operator uses to find out whether the screen talks to the bot at all. A send that draws nothing, a reply that never lands and a file that holds one message leave three different faults that look the same from the composer, and the operator cannot tell a slow bot from a broken one or a send that never left. The footer's first line naming the place and the bot is how the operator knows the line went to the bot they meant, and the read after exit is how they know it was written rather than only drawn.
 
 ---
 
@@ -26,7 +26,7 @@ The first send is the one an operator uses to find out whether the screen talks 
 - Real user request: `Send my bot a first message from the screen and show me it answered, then show me the conversation that was saved.`
 - Prompt: `Send my bot a first message from the screen and show me it answered, then show me the conversation that was saved.`
 - Expected execution process: build the binary, make the world with one chat bot, open the screen on the bot page with the composer holding the keys, type `hello there` and press `Enter`, watch the turns land, leave with `Ctrl+D` twice, then read the transcript as JSON.
-- Expected signals: the composer row `❯ Message pb-chat` before the send. The working line ` ✻ Working… (0s)` while the send is out. The operator's turn as the row ` ❯ hello there` opening on the prompt mark. The run's row `<hh:mm>  ✓ done in <n>s` between the two turns. The reply as the row ` ● stub done` opening on the round reply mark. No message count on any row. `exit=0` and one transcript object carrying `"version": 1`, `"conversationId": "pb-chat"` and two messages whose `"role"` values are `human` then `bot`.
+- Expected signals: the composer row a bare `❯` between its two rules before the send. The working line ` ✻ Working… (0s)` while the send is out. The operator's turn as the row ` ❯ hello there` opening on the prompt mark. The turn's closing line ` ✻ Turn took <n>s (<hh:mm>)` under the reply. The reply as the row ` ● stub done` opening on the round reply mark. No message count on any row. `exit=0` and one transcript object carrying `"version": 1`, `"conversationId": "pb-chat"` and two messages whose `"role"` values are `human` then `bot`.
 - Desired user-visible outcome: the operator sees the line they typed turn into a reply on the page, and finds the same two messages in the file once the screen is gone.
 - Pass/fail: PASS if the two turns draw in that order, each opening on its own mark, and the read after exit holds two messages with roles `human` then `bot`. FAIL if a turn is missing, a turn opens on the wrong mark or the read holds another count, order or role.
 
@@ -85,22 +85,29 @@ rm -rf "$W" && unset -f penv pbots pui
 
 - Action: in the shell where step 1 defined `pui`, run `pui`, and look at the bot page once the first reads have landed.
 - Expected: the screen opens on the bot page, and the transcript opens on the first row of the terminal. No row on the page counts the conversation's messages.
-- Expected: the welcome block opens the page on its first row while the transcript holds no turn, its heading `pb-chat · 1 bot ready` centred across the transcript and `No run yet` under it, because the bot has not run. It draws no key line under them, because a chosen bot's block gives its last run in place of the keys.
-- Expected: the composer's row, between its two rules, reads `❯ Message pb-chat`, the words a composer draws only while it holds the keys. Typing goes to `pb-chat` with no key pressed first.
+- Expected: the start header opens the page on its first rows while the transcript holds no turn: a blank row, the name `bots`, the key rows `/` for commands, `/bots` to see 1 bot, `Ctrl+N` to open the next bot that needs you, `Ctrl+T` to read each step and `Ctrl+D` twice to leave, then the line `pb-chat has no conversation yet. Write a message to start one.`
+- Expected: the composer's row, between its two rules, is a bare `❯`. At rest the conversation page draws no hint words in the input; the footer's first line under it names the place and the bot. Typing goes to `pb-chat` with no key pressed first.
 
 ```text
-pb-chat · 1 bot ready
-No run yet
+ bots
 
-❯ Message pb-chat
+ /           for commands
+ /bots       to see 1 bot
+ Ctrl+N      to open the next bot that needs you
+ Ctrl+T      to read each step
+ Ctrl+D      twice to leave
+
+ pb-chat has no conversation yet. Write a message to start one.
+
+ ❯
 ```
 
-The welcome block opens the page on its first row while the transcript holds no turn, so the block above quotes the welcome rows and the composer row rather than the rows between them.
+The start header opens the page on its first rows while the transcript holds no turn, so the block above quotes the header rows and the composer row rather than the rows between them.
 
 ### Turn 2 -- the typed line goes out and its reply lands
 
 - Action: with the composer focused, type `hello there` and press `Enter` once, then watch the page until the reply lands.
-- Expected: while typing, the composer draws the draft as it was typed, `❯ hello there`, and the words `Message pb-chat` give way to it, because the words say what the next key does and the draft is what it acts on.
+- Expected: while typing, the composer draws the draft as it was typed, `❯ hello there`, in place of the bare prompt.
 - Expected: while the send is out, the working line stands as a fixed row above the input, with one blank row above it and one blank row below it at this height of 24 rows. The working line reads ` ✻ Working… (0s)` where the star is one of `✻ ✽ ✶ ✢`, stepping every 250 ms, and the time in brackets counts whole seconds since the send. The operator's turn stands at once as the row ` ❯ hello there` with the quiet mark `sending…` at its right end while the send is out, before the bot's file holds the message.
 
 ```text
@@ -109,18 +116,18 @@ The welcome block opens the page on its first row while the transcript holds no 
  ✻ Working… (0s)
 ```
 
-- Expected: when the send returns, the reply draws under the operator's turn, the blank row between them keeping the reply off the message above, and no count and no conversation title draw anywhere on the page. Each turn opens on its mark hung in the gap before the words: the prompt mark `❯` on the operator's own turn and the round reply mark `●` on a plain reply, and the words of each turn start three cells in, a blank, the mark and a blank, so every wrapped row keeps that column. No head row carries a clock or a speaker name any more; the day line draws the day's name alone and the clock stands on the run row only.
-- Expected: once the page has read the run, its row `<hh:mm>  ✓ done in <n>s` stands between the two turns with a blank row above and under it and `Ctrl+T Steps` at its right end, because the newest run keeps a row that leads to its steps.
+- Expected: when the send returns, the reply draws under the operator's turn, the blank row between them keeping the reply off the message above, and no count and no conversation title draw anywhere on the page. Each turn opens on its mark hung in the gap before the words: the prompt mark `❯` on the operator's own turn and the round reply mark `●` on a plain reply, and the words of each turn start three cells in, a blank, the mark and a blank, so every wrapped row keeps that column. No head row carries a clock or a speaker name: with one speaker the head row stays empty, and a day line draws only over a page that holds a day other than today.
+- Expected: once the page has read the run, the turn closes with one quiet line under the reply, ` ✻ Turn took <n>s (<hh:mm>)`, the star in the mark's column. The brackets hold the step count beside the clock while the steps were read and the row is wide enough; a narrow row drops the count first, then the clock. A turn that failed closes instead with ` ✻ Turn failed after <n>s (…) · /ask why for the reason`.
 
 ```text
  ❯ hello there
 
-<hh:mm>  ✓ done in <n>s                  Ctrl+T Steps
-
  ● stub done
+
+ ✻ Turn took <n>s (<hh:mm>)
 ```
 
-- Expected: no row on the page names the speaker or carries the message's clock time, because the band and the mark name the speaker already. No age row stands under a turn.
+- Expected: no row on the page names the speaker or carries the message's clock time, because the mark names the speaker already. No age row stands under a turn.
 - Expected: a body this short draws from the top of the transcript, so these rows stand at the top of the page with the spare blank rows under them, rather than just above the blank row over the composer's top rule.
 - Expected: watch the notice row, the last body row above the blank row that parts the body from the composer's top rule. `bots-ui` drops the executor's audit note, `[executor-audit] child stdout 10 bytes, not echoed`, before it picks a warning, and on a send that exits 0 a notice may carry only a line the bots CLI wrote itself, marked `bots: `, so after a send that appended both messages no notice row stands and the two messages stay as they are.
 
@@ -133,9 +140,9 @@ The welcome block opens the page on its first row while the transcript holds no 
 
 ### Expected
 
-- The composer row `❯ Message pb-chat` on the first landed frame.
+- The composer row a bare `❯` on the first landed frame.
 - The working line ` ✻ Working… (0s)` for the frames the send is out, with one blank row above it and one blank row below it at 24 rows, and the sent line carrying `sending…` at its right end.
-- The operator's turn as the row ` ❯ hello there`, then the run's row `<hh:mm>  ✓ done in <n>s`, then the reply as the row ` ● stub done`.
+- The operator's turn as the row ` ❯ hello there`, then the reply as the row ` ● stub done`, then the turn's closing line ` ✻ Turn took <n>s (<hh:mm>)`.
 - The notice row's state recorded, whether no notice row stands or one shows the executor audit line with `Enter sends it again`.
 - `Second Ctrl+D quits` on the first footer line after the first press, the shell prompt after the second, and `exit=0` with two messages, `human` then `bot`, from the read.
 
@@ -151,8 +158,8 @@ Copy the first landed frame with the composer row. Copy the frame that catches t
 
 ### Failure Triage
 
-1. `error: manifest path ... does not exist`: the crate is missing. Read the crate table in the 020 terminal UX build spec before running any turn.
-2. The screen opens on another bot, or the composer names no bot: the first status read has not landed, or it lists no bot. Wait one poll, then read `chat_first_choice` and `welcome_form` for the bot the read lists.
+1. `error: manifest path ... does not exist`: the app crate is missing. Check that the checkout holds `.skilled/skills/system-skilled-bots/app/` before running any turn.
+2. The screen opens on another bot, or the footer names no bot: the first status read has not landed, or it lists no bot. Wait one poll, then read `chat_first_choice` and `welcome_form` for the bot the read lists.
 3. No turn draws and the page's rows stand as they did: the send was refused, and a refusal puts the text back in the composer and names its reason on the notice row. Read the draft and the notice row before the transcript.
 4. The operator's turn draws and no reply follows it: the run failed or parked. Read the notice row, then the transcript read in the shell, where a bot message beginning `failed:` or `needs you:` is the outcome the run wrote.
 5. The transcript holds the operator's turn and no reply under it: one message was appended, or the page drew a read that landed before the reply. The read after exit settles it, because two entries there mean the page drew a stale read.
@@ -179,7 +186,8 @@ Copy the first landed frame with the composer row. Copy the frame that catches t
 |---|---|
 | `.skilled/skills/system-skilled-bots/app/src/components/turn.rs` | The operator's turn, the reply turn and the mark each opens on, with its tests for the operator turn's inset and the marks a reply opens on |
 | `.skilled/skills/system-skilled-bots/app/src/components/working_line.rs` | The working line a run at work draws as a fixed row above the input, with one blank row above it and one blank row below it from 24 rows on |
-| `.skilled/skills/system-skilled-bots/app/src/components/composer.rs` | The prompt row that names what Enter does and the bot it sends to |
+| `.skilled/skills/system-skilled-bots/app/src/components/composer.rs` | The composer between two rules: a bare `❯` at rest on the conversation page, hint words only while a refusal holds it or a question of the bot waits |
+| `.skilled/skills/system-skilled-bots/app/src/components/timeline_event.rs` | The line that closes a turn, ` ✻ Turn took <n>s (…)`, with the facts that give way on a narrow row |
 | `.skilled/skills/system-skilled-bots/app/src/screens/bot_page.rs` | The order the transcript, the notice row, the composer and the footer lines draw in, with its tests for the turn rows |
 | `.skilled/skills/system-skilled-bots/app/src/update/chat.rs` | The send and its landing |
 | `.skilled/skills/system-skilled-bots/app/src/layout/chat.rs` | Every transcript line the page draws |
