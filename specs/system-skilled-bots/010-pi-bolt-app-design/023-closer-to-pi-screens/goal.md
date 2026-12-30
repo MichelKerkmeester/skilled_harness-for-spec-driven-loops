@@ -109,6 +109,7 @@ and findings belong here.
 | Merged copy, tests joined | The frame and flow tests are in, and the panes and live suites pass | 160 and 42 passed on Linux. The four frozen safety tests equal those on main |
 | Merged copy of the three phases | Library tests and lint pass | 1102 passed, 0 failed on Linux. A fresh review of the lists found no P0 or P1 |
 | Phase 003, old filters | Removed in the merged copy | The three filter entries, the folding groups and their keys are gone |
+| Merged copy, five design gaps | Closed in the merged copy, a fresh review runs | The steps of a run that asks stand above its ask, a folded question leaves while a list is open, the health list keeps the quiet place row, the reinstall words are right and one blank row parts the keys from the footer. 1116 library tests pass and lint of all targets exits 0 on Linux |
 
 ### Deviations and findings
 
@@ -143,7 +144,7 @@ and findings belong here.
 | D6 is the lead's choice | The operator approved a settings screen that changes values. Where they are kept was not said |
 | Tighter question box | The operator asked for it on 2026-12-30. The proposals of the six question and permission screens are redrawn to it, see the log of phase 002 |
 | First macOS run on GitHub | On 2026-12-30 the app job of main failed on macOS in one test, `interposer_holds_a_report_cut_after_its_escape`. The app lets a lone escape go after 15 ms and the slow runner slept longer between the two halves. The test measures its gap now, in the copy of phase 001. The app is not changed |
-| Captures on the server | The final pictures come from the app running in a Linux container on the server. Only the drawing of the PNG files happens on the Mac, so the key reads `Alt+Up` as the proposals show |
+| Captures on the server | The final pictures come from the app running in a Linux container on the server, so the key reads `Alt+Up` as the proposals show. The PNG files are drawn there too since 2026-12-30. A trial drew all 34, and the one compared with its proposal has the same size, face and colours |
 | Tests on the server | On 2026-12-30 the operator asked for the tests to leave this Mac. Builds, tests and lint run on the Linux server, and the macOS proof comes from GitHub |
 | All work on the server | On 2026-12-30 the operator said "Run all work and tests on cloud" and "Dont do locally". The five Vibe workers on the Mac were stopped, their files and notes are kept, and they go on on the server |
 | Workers on the server | The Vibe runs work in the agents container with its standing sign-in, each in a copy of its own. Cargo runs beside it in a build lane that takes checked arguments only. A trial run proved the way before the three open pieces went on |

@@ -6,7 +6,7 @@
     "phase",
     "questions-and-permissions"
   ],
-  "lastUpdated": "2026-12-30T15:04:40.351Z",
+  "lastUpdated": "2026-12-30T15:25:32.061Z",
   "specId": "002",
   "folderSlug": "questions-and-permissions",
   "parentChain": [
@@ -14,9 +14,8 @@
     "010-pi-bolt-app-design",
     "023-closer-to-pi-screens"
   ],
-  "memorySequence": 22,
+  "memorySequence": 23,
   "memoryNameHistory": [
-    "30-12-26_04-14__phase-002-is-built-in-the-merged-copy-the-second.md",
     "30-12-26_05-18__the-second-safety-repair-of-the-cards-is-read-by.md",
     "30-12-26_06-43__the-fresh-review-of-the-second-safety-repair.md",
     "30-12-26_07-01__the-third-repair-of-the-approval-card-is-written.md",
@@ -35,6 +34,7 @@
     "30-12-26_14-42__the-two-ask-rows-were-missing-in-the-joined-copy.md",
     "30-12-26_14-48__all-34-captures-of-the-joined-copy-were-taken-the.md",
     "30-12-26_15-38__the-attack-on-the-guard-of-a-yes-and-the-two.md",
-    "30-12-26_16-04__the-finished-frame-and-flow-tests-are-joined-in.md"
+    "30-12-26_16-04__the-finished-frame-and-flow-tests-are-joined-in.md",
+    "30-12-26_16-25__the-five-design-gaps-are-closed-in-the-merged.md"
   ]
 }
