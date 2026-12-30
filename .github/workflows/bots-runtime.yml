@@ -400,11 +400,17 @@ jobs:
   bots-tui:
     name: Bots terminal screen crate
     if: vars.SKILLED_CI != 'off' && vars.SKILLED_CI_TESTS != 'off'
-    # The screen draws in any Unix terminal and ships for macOS and Linux, so the
-    # Linux runner proves the crate. The toolchain and every action are pinned by
-    # commit, so a moved tag cannot change the compiler under the job.
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # The screen ships for macOS and Linux, and the terminal, the clipboard and the key
+    # names differ between the two, so the crate is linted and tested on both. The
+    # toolchain and every action are pinned by commit, so a moved tag cannot change the
+    # compiler under the job. The Linux entry took at most nine minutes, and the limit
+    # leaves room for a slow macOS runner that builds with a cold cache.
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, ubuntu-latest]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -413,6 +419,7 @@ jobs:
       # The design system folder is held to the code by scripts that need no build, so a page
       # that fell behind fails before the long Rust steps start.
       - name: Check the design system folder
+        if: matrix.os == 'ubuntu-latest'
         run: |
           set -euo pipefail
           DS=.skilled/skills/system-skilled-bots/app/design-system
@@ -453,6 +460,7 @@ jobs:
       # The crate ships two frame fixtures copied from the packet's design files, and its sample payloads, so
       # an edit made on one side only fails here rather than drifting.
       - name: Keep the shipped design copy equal to the packet copies
+        if: matrix.os == 'ubuntu-latest'
         run: |
           set -euo pipefail
           D1=specs/system-skilled-bots/003-openbot-parity-build/003-terminal-screen/001-ux-and-component-map/design
