@@ -6,7 +6,7 @@
     "phase",
     "questions-and-permissions"
   ],
-  "lastUpdated": "2026-12-30T16:33:18.523Z",
+  "lastUpdated": "2026-12-30T17:15:35.213Z",
   "specId": "002",
   "folderSlug": "questions-and-permissions",
   "parentChain": [
@@ -14,9 +14,8 @@
     "010-pi-bolt-app-design",
     "023-closer-to-pi-screens"
   ],
-  "memorySequence": 24,
+  "memorySequence": 25,
   "memoryNameHistory": [
-    "30-12-26_06-43__the-fresh-review-of-the-second-safety-repair.md",
     "30-12-26_07-01__the-third-repair-of-the-approval-card-is-written.md",
     "30-12-26_07-18__the-third-repair-of-the-approval-card-stands-in.md",
     "30-12-26_07-43__the-third-repair-of-the-approval-card-passes-the.md",
@@ -35,6 +34,7 @@
     "30-12-26_15-38__the-attack-on-the-guard-of-a-yes-and-the-two.md",
     "30-12-26_16-04__the-finished-frame-and-flow-tests-are-joined-in.md",
     "30-12-26_16-25__the-five-design-gaps-are-closed-in-the-merged.md",
-    "30-12-26_17-33__the-whole-app-suite-ran-on-the-server-on-the.md"
+    "30-12-26_17-33__the-whole-app-suite-ran-on-the-server-on-the.md",
+    "30-12-26_18-15__the-joined-copy-of-phases-002-and-003-is-ready-to.md"
   ]
 }

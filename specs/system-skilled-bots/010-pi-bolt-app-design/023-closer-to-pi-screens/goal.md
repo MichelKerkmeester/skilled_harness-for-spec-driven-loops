@@ -110,6 +110,9 @@ and findings belong here.
 | Merged copy of the three phases | Library tests and lint pass | 1102 passed, 0 failed on Linux. A fresh review of the lists found no P0 or P1 |
 | Phase 003, old filters | Removed in the merged copy | The three filter entries, the folding groups and their keys are gone |
 | Merged copy, five design gaps | Closed in the merged copy, a fresh review runs | The steps of a run that asks stand above its ask, a folded question leaves while a list is open, the health list keeps the quiet place row, the reinstall words are right and one blank row parts the keys from the footer. 1116 library tests pass and lint of all targets exits 0 on Linux |
+| Merged copy, whole suite | Passes on Linux | The run of 2026-12-30 had two failures in document tests. Both are repaired and passed on their own again, with the format check and lint |
+| Merged copy, last code review | No open P0 or P1 | A fresh Mistral 5 Flash answered seven questions with probes and named only P2 notes |
+| Speed of the gap change | No cost | The slow card test took 63 and 59 s without it and 56 and 64 s with it |
 
 ### Deviations and findings
 
