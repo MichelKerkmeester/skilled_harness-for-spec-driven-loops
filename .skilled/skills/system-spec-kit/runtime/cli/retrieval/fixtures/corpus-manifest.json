@@ -1,5 +1,5 @@
 {
-  "corpusHash": "574c4b4a030df0e7633367bb1ee737f164937eb3e40ef7160e9d48b033d2583a",
+  "corpusHash": "d0641ae5def74ce85b7a8782bab7cd40428fb4404eacbe8c4c022bd6c2329087",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: JSON with sorted keys and a two-space indent of [path, diagnostics row or null, [normalized phrase, raw spelling] pairs in code-unit order] + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 32176,
+  "includedPathCount": 32180,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -12200,6 +12200,10 @@
     "specs/hooks-plugins-extensions/session-handover/004-operator-messages-and-lookup-reach/003-single-recovery-instruction/plan.md",
     "specs/hooks-plugins-extensions/session-handover/004-operator-messages-and-lookup-reach/003-single-recovery-instruction/spec.md",
     "specs/hooks-plugins-extensions/session-handover/004-operator-messages-and-lookup-reach/003-single-recovery-instruction/tasks.md",
+    "specs/hooks-plugins-extensions/session-handover/004-operator-messages-and-lookup-reach/004-live-lookup-on-every-runtime/implementation-summary.md",
+    "specs/hooks-plugins-extensions/session-handover/004-operator-messages-and-lookup-reach/004-live-lookup-on-every-runtime/plan.md",
+    "specs/hooks-plugins-extensions/session-handover/004-operator-messages-and-lookup-reach/004-live-lookup-on-every-runtime/spec.md",
+    "specs/hooks-plugins-extensions/session-handover/004-operator-messages-and-lookup-reach/004-live-lookup-on-every-runtime/tasks.md",
     "specs/hooks-plugins-extensions/session-handover/004-operator-messages-and-lookup-reach/decision-record.md",
     "specs/hooks-plugins-extensions/session-handover/004-operator-messages-and-lookup-reach/spec.md",
     "specs/hooks-plugins-extensions/skill-advisor/001-pi-input-hook-latency/implementation-summary.md",
@@ -32200,7 +32204,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 3,
-  "manifestHash": "1cd8a14ccafe7461736bc0c814a40b8d22b3cd55cbad28962c1e608128fc719f",
+  "manifestHash": "3fd6652b815b3cfe9dcd0ee944cf306a3a6bf69e4a92fdfae1cb09f8088c67b6",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
@@ -35580,6 +35584,10 @@
     },
     {
       "path": "specs/hooks-plugins-extensions/session-handover/004-operator-messages-and-lookup-reach/003-single-recovery-instruction/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/hooks-plugins-extensions/session-handover/004-operator-messages-and-lookup-reach/004-live-lookup-on-every-runtime/scratch",
       "reason": "excluded directory"
     },
     {

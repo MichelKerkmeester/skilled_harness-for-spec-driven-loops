@@ -1,5 +1,5 @@
 {
-  "manifestHash": "1cd8a14ccafe7461736bc0c814a40b8d22b3cd55cbad28962c1e608128fc719f",
+  "manifestHash": "3fd6652b815b3cfe9dcd0ee944cf306a3a6bf69e4a92fdfae1cb09f8088c67b6",
   "normalization": {
     "case": "lower",
     "maxPhraseLength": 120,
@@ -2786,6 +2786,7 @@
     "1f791e64cb": "specs/sk-doc/document-standards/001-frontmatter-and-description-budget/001-sk-create-frontmatter/001-inventory-and-contract/tasks.md",
     "1f7960935a": "specs/sk-prompt/008-sk-prompt-standalone-conversion/008-docs-and-final-gate/implementation-summary.md",
     "1f7a789d5e": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/000-release-and-program-cleanup/005-stress-test/003-fix-mcp-runtime-stress-findings/023-live-handler-envelope-capture-interface/spec.md",
+    "1f7f209078": "specs/hooks-plugins-extensions/session-handover/004-operator-messages-and-lookup-reach/004-live-lookup-on-every-runtime/spec.md",
     "1f8783c085": "specs/system-speckit/runtime-and-release/001-system-speckit-v4/041-skilled-source-root-migration/006-dual-root-code-and-contracts/acceptance-criteria.md",
     "1f8a2ecbed": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/002-spec-memory-stack/022-hardcoded-default-remediation-arc/006-cocoindex-p1-dedup/tasks.md",
     "1f92ba95b0": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/changelog/003-memory-and-causal-runtime/changelog-011-001-off-baseline-audit.md",
@@ -8392,6 +8393,7 @@
     "5d909800d9": ".skilled/skills/system-skilled-bots/ROUTER.md",
     "5d917639c5": "specs/sk-doc/authoring-modes-and-playbooks/002-create-goal-mode/009-verification-and-closeout/implementation-summary.md",
     "5d92e8533d": "specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelligence/003-spec-data-quality/007-metadata-rename-reconciliation/plan.md",
+    "5d93f3a477": "specs/hooks-plugins-extensions/session-handover/004-operator-messages-and-lookup-reach/004-live-lookup-on-every-runtime/tasks.md",
     "5d9ed87df1": "specs/sk-prompt/008-sk-prompt-standalone-conversion/006-standalone-conversion/spec.md",
     "5d9fc100ef": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/007-executor-and-cli-hardening/002-executor-wiring-and-parity/003-cli-executor-fanout-parity/006-docs-and-closeout/plan.md",
     "5da3fdbe85": "specs/sk-code/hub-architecture/002-rust-standards-for-code-skilled/005-touchpoints-and-multilang/spec.md",
@@ -11860,6 +11862,7 @@
     "83ac11bf87": "specs/sk-doc/authoring-modes-and-playbooks/005-skill-readability-refinement/005-mcp-tooling/004-mcp-click-up/goal.md",
     "83ac91b534": "specs/system-speckit/runtime-and-release/004-v4-release-line-research/010-validate-and-retrieval-exit-honesty/spec.md",
     "83ace22324": "specs/hooks-plugins-extensions/pi-fast-mode/002-cli-pi-worktree-extension-clash/spec.md",
+    "83b1ec1ad8": "specs/hooks-plugins-extensions/session-handover/004-operator-messages-and-lookup-reach/004-live-lookup-on-every-runtime/implementation-summary.md",
     "83b99d2cde": "specs/system-speckit/memory-search-and-knowledge/002-xce-research-based-refinement/005-verification-and-remediation/005-fresh-regression-remediation/004-cli-frontdoor-safety/plan.md",
     "83bdf4b6ed": "specs/hooks-plugins-extensions/directive-lifecycle/003-retire-governor-and-proof-directives/acceptance-criteria.md",
     "83c3dc75f0": "specs/mcp/mcp-code-mode/001-code-mode-fresh-clone-build/implementation-summary.md",
@@ -14484,6 +14487,7 @@
     "a12da431de": ".skilled/skills/sk-git/changelog/v1.8.6.0.md",
     "a12f8d6764": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/016-llama-cpp-retrieval-quality-probe/tasks.md",
     "a13236e413": "specs/system-speckit/runtime-and-release/001-system-speckit-v4/003-spec-doc-template-reduction/006-template-reduction-verification/spec.md",
+    "a133873cb2": "specs/hooks-plugins-extensions/session-handover/004-operator-messages-and-lookup-reach/004-live-lookup-on-every-runtime/plan.md",
     "a1342beca5": "specs/sk-doc/document-standards/001-frontmatter-and-description-budget/001-sk-create-frontmatter/006-verification-and-closeout/acceptance-criteria.md",
     "a13a0d35ff": "specs/system-cli-orchestration/opencode-platform/002-opencode-v1-v2-dual-compat/024-plugin-inventory-guards/tasks.md",
     "a13b45eba7": "specs/sk-doc/hub-routing-and-surfaces/001-hub-routing-quality/002-skill-routing-and-clarity/009-standalone-skills/tasks.md",
@@ -98888,6 +98892,18 @@
     "live hop lookup proof": [
       "07f2420d99"
     ],
+    "live lookup on every runtime": [
+      "1f7f209078"
+    ],
+    "live lookup on every runtime implementation summary": [
+      "83b1ec1ad8"
+    ],
+    "live lookup on every runtime plan": [
+      "a133873cb2"
+    ],
+    "live lookup on every runtime tasks": [
+      "5d93f3a477"
+    ],
     "live mcp probe contract": [
       "0a76fb8f52",
       "632baf6237"
@@ -121212,6 +121228,9 @@
     ],
     "phase 4 linux host move": [
       "ebc3bf7c5f"
+    ],
+    "phase 4 live lookup on every runtime": [
+      "1f7f209078"
     ],
     "phase 4 live thoughts and text": [
       "fe057187cd"

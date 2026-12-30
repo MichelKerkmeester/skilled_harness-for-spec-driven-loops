@@ -2,10 +2,10 @@
   "counts": {
     "duplicate-phrase": 51,
     "missing-frontmatter": 7529,
-    "ok": 23022,
+    "ok": 23026,
     "valid-empty-list": 1574
   },
-  "documentsScanned": 32176,
+  "documentsScanned": 32180,
   "ignoredMalformedDocuments": 0,
   "ignoredPaths": [
     {
@@ -17,7 +17,7 @@
     "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/012-mcp-chrome-devtools-readme/context/seats/iter-002/deepseek.extracted.md"
   ],
   "malformedDocuments": 0,
-  "manifestHash": "1cd8a14ccafe7461736bc0c814a40b8d22b3cd55cbad28962c1e608128fc719f",
+  "manifestHash": "3fd6652b815b3cfe9dcd0ee944cf306a3a6bf69e4a92fdfae1cb09f8088c67b6",
   "parserVersion": "1.0.0",
   "phraseQuality": {
     "documents": {
@@ -35,7 +35,7 @@
       "folder-token-fallback": 28,
       "generic-workflow-word": 3,
       "numeric-only": 27,
-      "ok": 49648,
+      "ok": 49653,
       "prose-sentence": 24,
       "single-token": 151,
       "stop-word-only": 1,
@@ -59964,6 +59964,10 @@
     },
     {
       "path": "specs/hooks-plugins-extensions/session-handover/004-operator-messages-and-lookup-reach/003-single-recovery-instruction/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/hooks-plugins-extensions/session-handover/004-operator-messages-and-lookup-reach/004-live-lookup-on-every-runtime/scratch",
       "reason": "excluded directory"
     },
     {

@@ -1,5 +1,5 @@
 {
-  "manifestHash": "1cd8a14ccafe7461736bc0c814a40b8d22b3cd55cbad28962c1e608128fc719f",
+  "manifestHash": "3fd6652b815b3cfe9dcd0ee944cf306a3a6bf69e4a92fdfae1cb09f8088c67b6",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -70646,6 +70646,18 @@
     "live hop lookup proof": [
       "live hop lookup proof"
     ],
+    "live lookup on every runtime": [
+      "live lookup on every runtime"
+    ],
+    "live lookup on every runtime implementation summary": [
+      "live lookup on every runtime implementation summary"
+    ],
+    "live lookup on every runtime plan": [
+      "live lookup on every runtime plan"
+    ],
+    "live lookup on every runtime tasks": [
+      "live lookup on every runtime tasks"
+    ],
     "live mcp probe contract": [
       "live MCP probe contract"
     ],
@@ -91462,6 +91474,9 @@
     ],
     "phase 4 linux host move": [
       "phase 4 linux host move"
+    ],
+    "phase 4 live lookup on every runtime": [
+      "phase 4 live lookup on every runtime"
     ],
     "phase 4 live thoughts and text": [
       "phase 4 live thoughts and text"
