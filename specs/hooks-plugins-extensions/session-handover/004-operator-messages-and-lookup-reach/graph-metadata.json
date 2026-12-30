@@ -41,18 +41,18 @@
     "entities": [],
     "causal_summary": "A fresh session after a handover misses what the operator typed later, cannot always look it up, and after a compaction is told twice how to recover",
     "created_at": "2026-12-30T07:11:37Z",
-    "last_save_at": "2026-12-30T11:21:18.139Z",
+    "last_save_at": "2026-12-30T11:44:50.785Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "decision-record.md"
     ],
-    "source_fingerprint": "sha256:c9dd09a8d0ea56d615598742d8ff9400d03741e59793bd4eaee222ebd26afb20",
+    "source_fingerprint": "sha256:3a8f7e1ef049325f2b23ebb9d527bb931bcf2e8d2239f90b522ffe27f0622044",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "511c77c4100a4672c69813266e650cf7636319e6cfffc33d4e2659fec5f0d49a",
-      "decision-record.md": "1570fde007f1ef0c2cb7c7a736e78ea48e2440332fe03b9f556566f93a4ee3f6"
+      "decision-record.md": "87b25c20b1384e91d8097dc5766bd52f11445be86e2dc8b83410c8cddc5f0bb7"
     },
     "last_active_child_id": null,
     "last_active_at": null

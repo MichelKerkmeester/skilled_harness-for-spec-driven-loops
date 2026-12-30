@@ -53,6 +53,7 @@ contextType: "general"
 - [x] T006 Run the handover suite once. Verify: 0 failures against `scratch/baseline.txt`. Evidence: 1151 passed, 0 failed, 2 skipped.
 - [x] T007 Run one live Claude handover with a limit typed in the middle session (`scratch/live-hop.md`). Verify: the third session's claim prints it. Evidence: `scratch/live-hop.md`, all 8 messages of the middle session printed.
 - [x] T008 Validate the packet. Verify: `validate.sh <this folder> --strict` prints `RESULT: PASSED`. Evidence: `RESULT: PASSED` on 2026-12-30.
+- [x] T009 Redact one-time login codes, chosen by the operator after the live handover (`.skilled/hooks/session-handover/lib/relaunch-core.cjs`). Verify: the test `a login code the operator typed is stored redacted and other numbers are kept` passes. Evidence: handover suite 1152 passed, 0 failed, 2 skipped.
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -112,7 +113,7 @@ contextType: "general"
 <!-- ANCHOR:testing -->
 ## Testing Checklist
 
-- [x] CHK-020 [P0] All acceptance criteria met Evidence: five rows Met in `acceptance-criteria.md`.
+- [x] CHK-020 [P0] All acceptance criteria met Evidence: six rows Met in `acceptance-criteria.md`.
 - [x] CHK-021 [P0] The live handover shows the message Evidence: `scratch/live-hop.md`.
 - [x] CHK-022 [P1] Edge cases of `spec.md` tested Evidence: tests for no message, a cut message and a damaged field.
 <!-- /ANCHOR:testing -->

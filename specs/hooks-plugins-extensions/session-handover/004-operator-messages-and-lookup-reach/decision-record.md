@@ -39,6 +39,7 @@ _memory:
 | Q003 | A handover carries up to 4,000 characters of later messages | The largest measured session held 2,780 | None | 002-operator-messages REQ-004 |
 | Q004 | All three phases stay in the plan | The operator gave no reason | None | All three phases |
 | Q005 | Commit the plan and build later | The operator gave no reason | None | Not linked to a requirement yet. |
+| Q006 | Redact one-time login codes, also a message that is only the code | The operator gave no reason | None | 002-operator-messages REQ-006 |
 <!-- /ANCHOR:operator-decisions -->
 
 ---
@@ -147,4 +148,23 @@ Answer:
 Commit the plan, build later (Recommended)
 ```
 
+### Q006
+<!-- source: claude:02ff41a9-209d-4cba-81cd-a34c1191f567:toolu_0181nXVBNN6zvfpfuBCAGApB:0 -->
+
+Question:
+```text
+Handovers now store your later messages in a local note that git ignores. Passwords and keys with a known shape are redacted, but a one-time login code typed as plain text (such as 482913) is stored as typed. Should those codes be redacted too?
+```
+
+Options:
+```text
+Leave as is (Recommended)
+Redact near code words
+Redact bare codes too
+```
+
+Answer:
+```text
+Redact bare codes too
+```
 <!-- /ANCHOR:operator-answers-verbatim -->

@@ -65,6 +65,7 @@ Vibe with Mistral 5 Flash at high wrote it in a copy outside the checkout. The o
 |----------|-----|
 | A 24 hour lookup lifetime instead of a refresh command | Saved state is cleaned at that age, and the lookup stays read-only |
 | Read the messages typed while a turn runs from the queued entries | A read of a real session missed 3 of 8 messages without them |
+| Redact login codes by the words beside them | The operator chose it. A login code has no shape of its own |
 | A separate note field for later messages | The first instruction keeps its shape, and older code ignores the new field |
 | Leave one line out instead of merging the compaction hooks | It gives one instruction with the smallest change |
 <!-- /ANCHOR:decisions -->
@@ -77,6 +78,7 @@ Vibe with Mistral 5 Flash at high wrote it in a copy outside the checkout. The o
 | Check | Result |
 |-------|--------|
 | Handover suite | 1151 passed, 0 failed, 2 skipped |
+| Handover suite after the login code change | 1152 passed, 0 failed, 2 skipped |
 | Session reader suite | 83 passed, 0 failed |
 | Read of a real session | all 8 typed messages found in time order, 342 characters, in about 0.3 seconds |
 | `prepare` with a 17 MB log of short messages | about 4 seconds, against 3.5 before the change |
@@ -90,7 +92,7 @@ Vibe with Mistral 5 Flash at high wrote it in a copy outside the checkout. The o
 ## Known Limitations
 
 1. **Counted on Claude sessions only.** Other runtimes share the code path but were not counted. Messages typed during a turn are read on Claude Code only.
-2. **Redaction knows fixed shapes.** A one-time login code typed as plain text is stored as typed. The notes stay on the machine and git ignores them.
+2. **Redaction knows fixed shapes.** A login code typed among other words with no code word beside it is stored as typed, and so is a second code in one sentence. A real number of 6 to 8 digits beside such a word is hidden. The first message of a chain is not checked for login codes. The notes stay on the machine and git ignores them.
 3. **A note kept outside the loop carries no messages.** It carries no first instruction either.
 <!-- /ANCHOR:limitations -->
 

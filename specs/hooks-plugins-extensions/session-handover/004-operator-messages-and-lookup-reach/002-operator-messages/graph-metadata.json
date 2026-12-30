@@ -49,7 +49,7 @@
     "entities": [],
     "causal_summary": "A handover carries only the operator's first message of the first session",
     "created_at": "2026-12-30T07:11:39Z",
-    "last_save_at": "2026-12-30T11:21:18.119Z",
+    "last_save_at": "2026-12-30T11:44:50.876Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -59,13 +59,13 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:7c1f9f18c4adc4db35d488e0dadc3cd7da7a226d865e5772ca0a1c97fd9db315",
+    "source_fingerprint": "sha256:d23a87b0bcb1e3fefda5ddbf3be607b23becfcfa8c629d73c6257af766e4116e",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "b5881df150cb22d21106370c01c36af0e6fb81093643bd69d17e0c7bb0c1b979",
+      "spec.md": "1ef916403c4701c8918e0b824dbddcae8aee98600ac12c3aa4c2cbcd74a86359",
       "plan.md": "b1b59c72cc8c238762db40a19cc39df97d60047dad205a3b1ace8c1632e1b530",
-      "tasks.md": "b842b9fc2df80be535e2351668c37760ae374c5f28b1b36d0ea0199a4866a85d",
-      "implementation-summary.md": "a9116718581336443bfe951c31e21e10d571c91e7392df8f922a538c3361b34e"
+      "tasks.md": "938fe890b6925cc947d98623a757eba3cea93f27d6e74984b0076a9f3bdc50a6",
+      "implementation-summary.md": "36c72e339eb023c920cf486bdb2ea527e9b8dbfed94840543c5ed329721c77b7"
     },
     "last_active_child_id": null,
     "last_active_at": null

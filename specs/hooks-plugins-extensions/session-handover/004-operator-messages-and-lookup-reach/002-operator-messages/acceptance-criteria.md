@@ -56,6 +56,7 @@ One row per criterion. `AC-ID` is stable once written: supersede a criterion, ne
 | AC-003 | REQ-003 | Given carried messages, When `claim` prints them, Then the fence and the label on limits, tasks and approvals are present | `session-handover-cli.test.cjs` | Met | - | a33fcbdb47d |
 | AC-004 | REQ-004 | Given more than 4,000 characters of messages, When `prepare` runs, Then the oldest are dropped and their number is printed at the claim | `relaunch-core.test.cjs` | Met | - | a33fcbdb47d |
 | AC-005 | REQ-005 | Given a typed secret, When `prepare` runs, Then the note holds the redacted form, and with no redactor `prepare` exits 0 and stores no later message | `relaunch-core.test.cjs` | Met | - | a33fcbdb47d |
+| AC-006 | REQ-006 | Given login codes beside a code word or alone, and a PR number and a port, When `prepare` collects the messages, Then only the codes are replaced | `relaunch-core.test.cjs` | Met | - | 408ddf6ed50 |
 
 `Verified-At` stays last because `check-completion.sh` reads Status and Waiver by position. When a row turns `Met`, write the commit its evidence was observed at, plus `:<digest12>` when the rule hands one out, so EVIDENCE_STATE_FINGERPRINT can warn once a watched path moves past it.
 
@@ -84,5 +85,5 @@ waiver is treated as an unmet criterion rather than as a pass.
 
 **Closeable:** Yes
 
-All five criteria are met. A live handover on 2026-12-30 printed the messages of the middle session in the third session.
+All six criteria are met. A live handover on 2026-12-30 printed the messages of the middle session in the third session.
 <!-- /ANCHOR:closure -->

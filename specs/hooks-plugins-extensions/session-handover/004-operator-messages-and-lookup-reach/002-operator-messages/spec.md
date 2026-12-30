@@ -107,6 +107,7 @@ N/A: the counts come from local session logs, read 2026-12-30 by the research pa
 |----|-------------|
 | REQ-004 | The carried block holds at most 4,000 characters, drops the oldest first and says how many were left out |
 | REQ-005 | Secrets are redacted before a message is stored. When the redactor cannot load, no later message is stored and `prepare` still succeeds |
+| REQ-006 | A one-time login code of 6 to 8 digits is redacted when a word such as code, OTP or 2FA stands beside it or when it is the whole message. Other numbers stay |
 
 > Acceptance criteria live in `acceptance-criteria.md`, which decides whether this packet may close.
 <!-- /ANCHOR:requirements -->
