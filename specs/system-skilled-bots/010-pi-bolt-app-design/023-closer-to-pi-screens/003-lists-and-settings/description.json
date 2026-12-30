@@ -1,11 +1,12 @@
 {
+  "level": "2",
   "specFolder": "system-skilled-bots/010-pi-bolt-app-design/023-closer-to-pi-screens/003-lists-and-settings",
   "description": "Phase 3: lists-and-settings",
   "keywords": [
     "phase",
     "lists-and-settings"
   ],
-  "lastUpdated": "2026-12-29T23:09:19.695Z",
+  "lastUpdated": "2026-12-30T02:28:09.023Z",
   "specId": "003",
   "folderSlug": "lists-and-settings",
   "parentChain": [
@@ -13,7 +14,8 @@
     "010-pi-bolt-app-design",
     "023-closer-to-pi-screens"
   ],
-  "memorySequence": 0,
-  "memoryNameHistory": [],
-  "level": "2"
+  "memorySequence": 1,
+  "memoryNameHistory": [
+    "30-12-26_03-28__phase-003-of-the-closer-to-pi-screens-is-built-in.md"
+  ]
 }

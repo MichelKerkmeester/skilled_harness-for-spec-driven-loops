@@ -60,8 +60,8 @@
     "entities": [],
     "causal_summary": "The bots list opens as a layer over the page with group headings and filters",
     "created_at": "2026-12-29T23:09:18Z",
-    "last_save_at": "2026-12-29T23:20:59.937Z",
-    "save_lineage": "graph_only",
+    "last_save_at": "2026-12-30T02:28:09.023Z",
+    "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
@@ -71,13 +71,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:0eeb81a7c31d8b2487d18822705675559844ba80ca230d2c495a84253c59c05e",
+    "source_fingerprint": "sha256:5d8351a6c4b75d0603653edf0eca0baab3e200639d424e4de88a350505c1d829",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "046495e5a2ae2a2291cebf83616a20b0d2cb7d9797ad8c01bb22bcafff035eb7",
       "plan.md": "517ccb9b142c3965ae3a6ab3d29e645201b96d6744f439968659423a69144e4a",
       "tasks.md": "f90265002c7f42b2bb48f778bc329d5671bae5332ef624b3f098ec37d05c8bfd",
-      "implementation-summary.md": "674e9eb8e21d89b53bbd16ef0f9c483e4a06bfc4b676544c4d3e51b7b699ce97"
+      "implementation-summary.md": "0bdd802a3afad68f002c624b85463d3ea5e0017a69b26d18b3c34d109e06f1b4"
     },
     "last_active_child_id": null,
     "last_active_at": null

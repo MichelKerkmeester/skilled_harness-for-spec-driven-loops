@@ -100,11 +100,12 @@ and findings belong here.
 |------|-------|----------|
 | Split into four phases | Done | `recommend-level.sh --loc 4000 --files 40 --architectural` printed Level 3 and phase score 40/50 |
 | Specs of the four phases | Done | DeepSeek Flash high wrote them, the lead read and amended each |
-| Phase 001, all screens | Built and reviewed in a copy, not on main | The review of the run page found no P0. Its six repairs stand in a copy, 1063 library tests pass there |
-| Phase 001, tests and recordings | Partly done in a copy | Nine test targets moved to the new look and pass, the golden inks, missing cases and pictures are open |
-| Phase 002, card rules, six screens, ask rows | Built and reviewed in copies | The review of the screens found three P0, their repair is in its last checks |
+| Phase 001, all screens | Built, reviewed and repaired in a copy, not on main | The six repairs of the run page review are read by the lead and merged in the copies |
+| Phase 001, tests and recordings | Written in a copy, one target open | Every target but the release smoke test passes there. Some of its cases fail and their cause is not known yet |
+| Phase 002, card rules, six screens, ask rows | Built in copies, the safety repairs wait for their review | The six safety repairs are read by the lead and merged, 1072 library tests pass. The second review was started and not finished |
 | Phase 003, settings file and list state | Built and reviewed in a copy | 1070 library tests pass, 21 file and environment cases start right |
-| Phase 003, list screens and keys | Written in two copies, to be merged | The two compile together, the screens are in their last checks |
+| Phase 003, list screens and keys | Merged and reviewed in a copy | The review found no P0 and three P1. The seven repairs are written, 1074 library tests pass, their last check is open |
+| Phase 003, old filters | Removed in the merged copy | The three filter entries, the folding groups and their keys are gone |
 
 ### Deviations and findings
 
@@ -118,6 +119,9 @@ and findings belong here.
 | Building ahead | 002 is built in copies on the shared look. It lands after 001, as D5 says |
 | 002 and 003 share one file | `app/src/keys/mod.rs`. The key actions of 002 land there first, then the first package of 003 starts |
 | Effort in the footer | Drawn only from the suffix of the model id, as in `deepseek-v4.1-flash#high` |
+| Answered bots | The menu entries that listed only the bots with an answered question went with the filters, as the spec of 003 says. No other list shows them alone |
+| Age of stale data | The bots list says `stale` and no longer how old the read is |
+| End of a standing yes | The marks around the end time take no click any more. The arrow keys change it |
 | Theme row | Reads `dark` or `mono`. `system` is an old name for dark in the app |
 | D6 is the lead's choice | The operator approved a settings screen that changes values. Where they are kept was not said |
 <!-- /ANCHOR:log -->

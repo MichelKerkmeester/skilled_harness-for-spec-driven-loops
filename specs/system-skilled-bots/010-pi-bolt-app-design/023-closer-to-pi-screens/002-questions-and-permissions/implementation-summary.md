@@ -8,28 +8,28 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/010-pi-bolt-app-design/023-closer-to-pi-screens/002-questions-and-permissions"
-    last_updated_at: "2026-12-29T23:18:45Z"
+    last_updated_at: "2026-12-30T02:28:05Z"
     last_updated_by: "generate-context"
-    recent_action: "Spec of 002 written, read and amended"
-    next_safe_action: "Review the specs of 001, 003 and 004, then build 001"
+    recent_action: "Merged the six safety repairs of the answer screens"
+    next_safe_action: "Review the safety repairs with a second Sonnet, then build the tests"
     packet_purpose: "Purpose: The operator answers one question or several, and approves or refuses a permission, in screens that read like the approved proposals while every safety check of an answer stays."
     blockers: []
     key_files:
-      - "specs/system-skilled-bots/010-pi-bolt-app-design/023-closer-to-pi-screens/spec.md"
-      - "specs/system-skilled-bots/010-pi-bolt-app-design/023-closer-to-pi-screens/goal.md"
-      - "specs/system-skilled-bots/010-pi-bolt-app-design/023-closer-to-pi-screens/scratch/RULES.md"
+      - ".skilled/skills/system-skilled-bots/app/src/layout/overlay/question_screen.rs"
+      - ".skilled/skills/system-skilled-bots/app/src/layout/overlay/card.rs"
+      - ".skilled/skills/system-skilled-bots/app/src/state/card.rs"
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-002-questions-and-permissions"
       parent_session_id: null
     session_ref:
       runtime: "claude"
-      sessionId: "4e07eca7-2fef-4ba0-87bb-d1c2af08826c"
+      sessionId: "b97332e5-67e8-4661-8939-af2ee0aadedf"
       workspace: "/Users/michelkerkmeester/MEGA/Development/Skilled"
-      savedAt: "2026-12-29T23:18:45Z"
+      savedAt: "2026-12-30T02:28:05Z"
       locatorKind: "transcript_path"
       version: 1
-    completion_pct: 5
+    completion_pct: 65
     open_questions: []
     answered_questions: []
 ---

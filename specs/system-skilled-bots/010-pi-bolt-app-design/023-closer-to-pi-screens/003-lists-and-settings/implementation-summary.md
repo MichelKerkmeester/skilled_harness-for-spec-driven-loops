@@ -8,17 +8,28 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/010-pi-bolt-app-design/023-closer-to-pi-screens/003-lists-and-settings"
-    last_updated_at: "2026-12-29T23:09:19Z"
-    last_updated_by: "template-author"
-    recent_action: "Initialized Level 2 template"
-    next_safe_action: "Replace continuity placeholders"
+    last_updated_at: "2026-12-30T02:28:09Z"
+    last_updated_by: "generate-context"
+    recent_action: "Merged the lists with their keys and repaired what the review found"
+    next_safe_action: "Run the last check of the list repairs, then build the tests"
+    packet_purpose: "Purpose: The three lists stand where the input stood, under the transcript, and the owner can type to search, pick a row by key or mouse, open what it names, and change a display setting on screen with the choice kept for the next start."
     blockers: []
-    key_files: []
+    key_files:
+      - ".skilled/skills/system-skilled-bots/app/src/layout/palette.rs"
+      - ".skilled/skills/system-skilled-bots/app/src/components/sidebar.rs"
+      - ".skilled/skills/system-skilled-bots/app/src/update/lists.rs"
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-003-lists-and-settings"
       parent_session_id: null
-    completion_pct: 0
+    session_ref:
+      runtime: "claude"
+      sessionId: "b97332e5-67e8-4661-8939-af2ee0aadedf"
+      workspace: "/Users/michelkerkmeester/MEGA/Development/Skilled"
+      savedAt: "2026-12-30T02:28:09Z"
+      locatorKind: "transcript_path"
+      version: 1
+    completion_pct: 60
     open_questions: []
     answered_questions: []
 ---

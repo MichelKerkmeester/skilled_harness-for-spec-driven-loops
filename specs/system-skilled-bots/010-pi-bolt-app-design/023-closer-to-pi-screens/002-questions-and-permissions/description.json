@@ -6,7 +6,7 @@
     "phase",
     "questions-and-permissions"
   ],
-  "lastUpdated": "2026-12-29T23:18:45.832Z",
+  "lastUpdated": "2026-12-30T02:28:05.137Z",
   "specId": "002",
   "folderSlug": "questions-and-permissions",
   "parentChain": [
@@ -14,8 +14,9 @@
     "010-pi-bolt-app-design",
     "023-closer-to-pi-screens"
   ],
-  "memorySequence": 1,
+  "memorySequence": 2,
   "memoryNameHistory": [
-    "30-12-26_00-18__phase-023-was-split-into-four-phases-the-spec-of.md"
+    "30-12-26_00-18__phase-023-was-split-into-four-phases-the-spec-of.md",
+    "30-12-26_03-28__phase-002-of-the-closer-to-pi-screens-is-built-in.md"
   ]
 }
