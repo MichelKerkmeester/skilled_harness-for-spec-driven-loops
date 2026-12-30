@@ -1,5 +1,5 @@
 {
-  "corpusHash": "418d4153b0563f82617d389d5a4c419a4c7871f86054a9acd0405404f74890ea",
+  "corpusHash": "093111ee6c0d7e173dbc43c5e2a2d251a60e774d58c510a69814c2109787afc6",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: JSON with sorted keys and a two-space indent of [path, diagnostics row or null, [normalized phrase, raw spelling] pairs in code-unit order] + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 32077,
+  "includedPathCount": 32078,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -7223,6 +7223,7 @@
     ".skilled/skills/system-deep-loop/changelog/v2.3.19.0.md",
     ".skilled/skills/system-deep-loop/changelog/v2.3.2.0.md",
     ".skilled/skills/system-deep-loop/changelog/v2.3.20.0.md",
+    ".skilled/skills/system-deep-loop/changelog/v2.3.21.0.md",
     ".skilled/skills/system-deep-loop/changelog/v2.3.3.0.md",
     ".skilled/skills/system-deep-loop/changelog/v2.3.4.0.md",
     ".skilled/skills/system-deep-loop/changelog/v2.3.5.0.md",
@@ -32101,7 +32102,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 3,
-  "manifestHash": "062a6d3374960567af565e73f07035651a3991866a7523a10f79ddfde5b0a32c",
+  "manifestHash": "3264c5dce0a9763ba3cf2fe0f70a6ab3deb79cb62dba2f9ebaf2a4c8464a8682",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [

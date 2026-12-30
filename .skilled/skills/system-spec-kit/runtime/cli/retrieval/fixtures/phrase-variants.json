@@ -1,5 +1,5 @@
 {
-  "manifestHash": "062a6d3374960567af565e73f07035651a3991866a7523a10f79ddfde5b0a32c",
+  "manifestHash": "3264c5dce0a9763ba3cf2fe0f70a6ab3deb79cb62dba2f9ebaf2a4c8464a8682",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -56309,6 +56309,9 @@
     ],
     "flagged packages leave the lockfile": [
       "flagged packages leave the lockfile"
+    ],
+    "flash effort kept": [
+      "flash effort kept"
     ],
     "flash variant max pin": [
       "flash variant max pin"
@@ -135512,6 +135515,9 @@
     "system deep loop 2 3 20 0": [
       "system-deep-loop 2.3.20.0"
     ],
+    "system deep loop 2 3 21 0": [
+      "system-deep-loop 2.3.21.0"
+    ],
     "system deep loop 2 3 3 0": [
       "system-deep-loop 2.3.3.0"
     ],
@@ -135865,6 +135871,9 @@
     ],
     "system deep loop v2 3 20 0": [
       "system-deep-loop v2.3.20.0"
+    ],
+    "system deep loop v2 3 21 0": [
+      "system-deep-loop v2.3.21.0"
     ],
     "system deep loop v2 3 3 0": [
       "system-deep-loop v2.3.3.0"
