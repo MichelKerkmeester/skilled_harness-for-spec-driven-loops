@@ -1,7 +1,7 @@
 ---
 title: "BOT-184 -- Channel setup prints its step sheet without inline code marks"
 description: "This scenario proves that `bots setup channel telegram` at a terminal prints the Telegram sheet's manual steps with the BotFather address bare, `https://t.me/BotFather`, and no backtick on any printed sheet line, while the shipped sheet keeps the address in backticks for the markdown checks, and that the run changes nothing when the first prompt gets no answer."
-version: 1.0.7.0
+version: 1.0.8.0
 ---
 
 # BOT-184 -- Channel setup prints its step sheet without inline code marks
@@ -40,7 +40,7 @@ The sheet is the one thing setup cannot do for the operator, so it has to read c
 
 > **Two executor variants.** Set `VARIANT=stub` for a bot on the shipped stand-in executor, or `VARIANT=external` for a bot on real `cli-pi` with opencode-go `deepseek-v4.1-flash`. Setup starts no bot run, so both variants print the same lines; the variant only changes the bot the world defines.
 
-> **A pseudo-terminal.** Setup prints the sheet only when it may ask for a token, which needs a terminal. The block runs it through macOS `script -q <file> <command>`, so stdin stays closed and the prompt reads end of input. On Linux the form is `script -q -c "<command>" <file>`.
+> **A pseudo-terminal.** Setup prints the sheet only when it may ask for a token, which needs a terminal. The block runs it through `script`, which takes the command as arguments on macOS and as one `-c` string on Linux, so the block probes once which form this machine has. On macOS stdin is closed and the prompt reads end of input. On Linux the block waits until the prompt stands and then presses Ctrl+D, because `script` there sends its end of input before the prompt can read it.
 
 > **A real terminal only.** Run this from a plain shell, never from inside an AI runtime session.
 
@@ -66,8 +66,12 @@ git -C "$W/checkout" -c user.email=playbook@example.invalid -c user.name=playboo
 # 2. Turn 1: the shipped sheet keeps the address in backticks.
 grep -c '`https://t.me/BotFather`' "$SHEET"
 # 3. Turn 2: setup at a pseudo-terminal, with no token typed.
-( cd "$W/checkout" && SKILLED_BOTS_STATE_ROOT="$W/state" script -q "$W/setup.txt" "$NODE" "$BOTS_CLI" setup channel telegram --repo "$W/checkout" < /dev/null > /dev/null 2>&1 ); echo "exit=$?"
-tr -d '\r' < "$W/setup.txt" | sed -n '1,5p'
+if script -q -c true /dev/null >/dev/null 2>&1; then
+  ( cd "$W/checkout" && ( for _ in $(seq 1 60); do grep -q 'secret value for' "$W/setup.txt" 2>/dev/null && break; sleep 1; done; printf '\004' ) | SKILLED_BOTS_STATE_ROOT="$W/state" script -q -e -f -c "\"$NODE\" \"$BOTS_CLI\" setup channel telegram --repo \"$W/checkout\"" "$W/setup.txt" > /dev/null 2>&1 ); echo "exit=$?"
+else
+  ( cd "$W/checkout" && SKILLED_BOTS_STATE_ROOT="$W/state" script -q "$W/setup.txt" "$NODE" "$BOTS_CLI" setup channel telegram --repo "$W/checkout" < /dev/null > /dev/null 2>&1 ); echo "exit=$?"
+fi
+tr -d '\r' < "$W/setup.txt" | sed -n '1,6p'
 # 4. Turn 3: the printed lines hold the bare address and no backtick.
 tr -d '\r' < "$W/setup.txt" | grep -c '1\. Open BotFather at https://t.me/BotFather and send /newbot\.$'
 tr -d '\r' < "$W/setup.txt" | grep -c '`'
@@ -86,7 +90,7 @@ rm -rf "$W"
 
 ### Turn 2 -- setup prints the sheet, then asks
 
-- Expected: `exit=5`, because the token prompt read end of input, then five lines: the four numbered steps and `secret value for telegram:`. The pseudo-terminal echoes the end of input as `^D` ahead of the first step, which is why Turn 3 matches the step without anchoring it to the line start.
+- Expected: `exit=5`, because the token prompt read end of input or Ctrl+D, then the four numbered steps and `secret value for telegram:`. On macOS the pseudo-terminal echoes the end of input as `^D` ahead of the first step, and on Linux `script` writes a `Script started` line first, which is why Turn 3 matches the step without anchoring it to the line start.
 
 ### Turn 3 -- the address is bare
 

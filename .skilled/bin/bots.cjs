@@ -3647,29 +3647,29 @@ function confirmChange(commands, io) {
   return answer === 'yes';
 }
 
+// One byte typed at the terminal, or null at the end of the input.
+// Reading process.stdin.isTTY opens a tty stream, which turns fd 0 non-blocking, so a read before
+// the operator types throws EAGAIN; the read then waits 50 ms and tries again.
+function readTerminalByte() {
+  const fs = require('node:fs');
+  const one = Buffer.alloc(1);
+  for (;;) {
+    try {
+      return fs.readSync(0, one, 0, 1, null) === 0 ? null : one[0];
+    } catch (error) {
+      if (!error || error.code !== 'EAGAIN') throw error;
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 50);
+    }
+  }
+}
+
 // One typed line, read a byte at a time so the read stops at the answer instead of swallowing the
 // bytes of whatever the operator types next. Echo stays on, because this line is an answer the
 // operator should see and never a stored value.
-// Reading process.stdin.isTTY opens a tty stream, which turns fd 0 non-blocking, so a read before
-// the operator types throws EAGAIN; the read then waits 50 ms and tries again.
 function readTerminalLine() {
-  const fs = require('node:fs');
   const bytes = [];
-  const one = Buffer.alloc(1);
-  const pause = new Int32Array(new SharedArrayBuffer(4));
-  for (;;) {
-    let read;
-    try {
-      read = fs.readSync(0, one, 0, 1, null);
-    } catch (error) {
-      if (error && error.code === 'EAGAIN') {
-        Atomics.wait(pause, 0, 0, 50);
-        continue;
-      }
-      throw error;
-    }
-    if (read === 0 || one[0] === 0x0a) break;
-    bytes.push(one[0]);
+  for (let byte = readTerminalByte(); byte !== null && byte !== 0x0a; byte = readTerminalByte()) {
+    bytes.push(byte);
   }
   return Buffer.from(bytes).toString('utf8');
 }
@@ -4411,18 +4411,12 @@ function secretPromptBytes(nextByte) {
 // A prompt with echo off, read one byte at a time so a backspace can drop a character the terminal
 // never shows. The mode is restored in a finally, so a failed read never leaves the terminal raw.
 function readSecretFromPrompt(name) {
-  const fs = require('node:fs');
   process.stderr.write(`secret value for ${name}: `);
   let bytes = [];
   let stopped = false;
   process.stdin.setRawMode(true);
   try {
-    const one = Buffer.alloc(1);
-    const nextByte = () => {
-      const read = fs.readSync(0, one, 0, 1, null);
-      return read === 0 ? null : one[0];
-    };
-    const result = secretPromptBytes(nextByte);
+    const result = secretPromptBytes(readTerminalByte);
     bytes = result.bytes;
     stopped = result.stopped;
   } finally {

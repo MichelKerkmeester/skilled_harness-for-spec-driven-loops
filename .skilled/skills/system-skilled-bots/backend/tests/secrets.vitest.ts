@@ -1247,6 +1247,7 @@ function secretCli(
   args: string[],
   input = '',
   extraEnv: NodeJS.ProcessEnv = {},
+  startedBy: string[] = [],
 ): { status: number | null; stdout: string; stderr: string } {
   const k = fixtureKeychain(fixture);
   const env: NodeJS.ProcessEnv = { ...process.env, ...TEST_MARKER_ENV };
@@ -1260,7 +1261,8 @@ function secretCli(
     const program = hostKeychainProgram({ env, platform: process.platform, keychainPath: k.keychain });
     if (program === null || !program.path.startsWith(`${k.bin}/`)) throw new Error(`an unmarked CLI call would reach ${program?.path ?? 'no keychain program'}`);
   }
-  const run = spawnSync(process.execPath, [BOTS_CLI, 'secret', ...args, '--repo', fixture.root], {
+  const [program, ...rest] = [...startedBy, process.execPath, BOTS_CLI, 'secret', ...args, '--repo', fixture.root];
+  const run = spawnSync(program as string, rest, {
     cwd: fixture.root,
     encoding: 'utf8',
     timeout: 60_000,
@@ -1640,4 +1642,38 @@ describe('secret prompt keys', () => {
   it('stops when input ends after partial input', () => {
     expect(secretPromptBytes(promptByteReader([0x61]))).toMatchObject({ stopped: true });
   });
+});
+
+// Types the value at a real terminal, and only once the prompt stands, so the first read finds no byte.
+const TYPE_AT_PROMPT = `
+import os, pty, sys, time
+pid, fd = pty.fork()
+if pid == 0:
+    os.execvp(sys.argv[2], sys.argv[2:])
+seen, typed = b"", False
+while True:
+    try:
+        part = os.read(fd, 1024)
+    except OSError:
+        break
+    if not part:
+        break
+    seen += part
+    if not typed and b"secret value for" in seen:
+        typed = True
+        time.sleep(0.3)
+        os.write(fd, sys.argv[1].encode() + b"\\r")
+sys.stdout.write(seen.decode())
+sys.exit(os.waitstatus_to_exitcode(os.waitpid(pid, 0)[1]))
+`;
+
+describe('secret prompt at a terminal', () => {
+  it('waits for a value typed after the prompt and never shows it', () => {
+    const fixture = cliFixture();
+    const set = secretCli(fixture, ['set', 'typed', '--store', 'file'], '', {}, ['python3', '-c', TYPE_AT_PROMPT, VALUE]);
+    expect(set.stdout).toContain('bots: secret typed stored (file)');
+    expect(set.status).toBe(0);
+    expect(set.stdout).not.toContain(VALUE);
+    expect(readFileSync(join(fixture.state, 'secrets', 'typed.value'), 'utf8')).toContain(VALUE);
+  }, 90_000);
 });
