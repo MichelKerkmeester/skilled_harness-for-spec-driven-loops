@@ -103,8 +103,10 @@ and findings belong here.
 | Item | State | Evidence |
 |------|-------|----------|
 | Request of the operator, 2026-12-30 | Taken up | "each skill mode needs a feature catalog and manual testing playbook with testing scenarios or conversation scenarios" |
-| Research | Running | Four fresh Mistral 5 Flash runs on the server, k1 to k4: the rules, the modes cloud, scheduling and status, the modes creation and execution, and the other parent skills with the symlink question |
-| Specs of the seven phases | Pending | Scaffolds stand, they are written from the four reports |
+| Research | Done | k1 to k4 ended with exit 0. k1 to k3 were read in the parts the homes rest on, k4 in its conclusion |
+| Homes of the 240 pages | Settled | `001-homes-and-rules/scratch/homes.py`: features root 8, cloud 4, creation 3, execution 21, scheduling 5, status 4. Scenarios root 92, cloud 8, creation 3, execution 71, scheduling 9, status 12 |
+| Mover and count script | Tried on a copy, not on main | `move.py` moved 142 pages, two of them between root groups. `count.py` printed 0 lost and 0 double, all six bots playbooks passed the package check and all six bots catalogs passed theirs |
+| Specs of the seven phases | Pending | Scaffolds stand. 001 moves every page and repairs every reader, 002 to 006 each add the missing pages of one mode, 007 closes the root |
 
 ### Deviations and findings
 
@@ -112,5 +114,10 @@ and findings belong here.
 |------|------|
 | Overlap with the root | The operator: "if things overlap, place them in relevant mode skill and symlink to root if needed", "Or seperate", "what you think is wise", "also check other parent skills for reference" |
 | Other parent skills | Checked on 2026-12-30: every mode of the other hubs has a playbook. The modes of `mcp-browser-use`, `mcp-tooling` and `system-deep-loop` have a feature catalog too, those of `sk-code`, `sk-doc` and `system-cli-orchestration` have none |
+| Move against add | The k1 report advised to add mode packages and leave the root pages where they are. D1 and D2 ask for one home, so the lead keeps the split. Its list of readers is finite and each reader is repaired in phase 001 |
+| The root form | An index with a table that leads to the five modes. No symlink is used, because no reader needs an old path once each is repaired |
+| Routing gold | BOT-001 to BOT-008 and BOT-209 stay at the root. `compiled-route-admission.cjs` reads only the hub playbook |
+| The terminal app | Its pages stay at the root by D1, with the conversations and names an operator checks on the screen |
+| New ids | Unique across the hub and the five modes. Blocks: cloud 230 to 259, creation 260 to 289, scheduling 290 to 329, status 330 to 349, execution 350 to 399 |
 | Place in the work order | After the screens packet and before `017-bots-keep-the-thread`, a choice of the lead. 017 adds features, and their pages then go straight to their mode |
 <!-- /ANCHOR:log -->

@@ -46,8 +46,8 @@
     "entities": [],
     "causal_summary": "[YOURVALUEHERE: What is broken, missing, or inefficient? 2-3 sentences describing the specific pain point.]",
     "created_at": "2026-12-30T19:27:20Z",
-    "last_save_at": "2026-12-30T19:27:27.660Z",
-    "save_lineage": "graph_only",
+    "last_save_at": "2026-12-30T19:36:40.553Z",
+    "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
@@ -57,13 +57,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:e86e5b918f4c9eced1ee9feda4121ecab15737f8d9853348decf2933599b83d8",
+    "source_fingerprint": "sha256:9461c4d373ed957d959f662c3cb5083fc82e46c08bc6f6beee7cad35948ebc76",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "a8330532c1b2b1f2aad0cc22448545a480db9742c8dfab2f1c7b721e0f12c800",
       "plan.md": "1582b3bfcb8f34f86d149af75436dffa153b7d91e1c7896a96487027d85b1d83",
       "tasks.md": "1afe06e5b57c02b5a9b0f48c7acfebb305caabb0f9e43869c6f40b911bd33c89",
-      "implementation-summary.md": "3f157beceb0ed1322dbeae5e0fc3ba7da3982f5991fd36e905577119cfc4ff8c"
+      "implementation-summary.md": "12b60b8c8db7db286d151c4a204a0178375d5b70b878bd62e1198780ffca7a45"
     },
     "last_active_child_id": null,
     "last_active_at": null

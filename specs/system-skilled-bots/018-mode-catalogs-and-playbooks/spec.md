@@ -10,8 +10,8 @@ _memory:
     packet_pointer: "system-skilled-bots/018-mode-catalogs-and-playbooks"
     last_updated_at: "2026-12-30T19:35:00Z"
     last_updated_by: "claude"
-    recent_action: "Wrote the parent spec and goal, four researchers run"
-    next_safe_action: "Review the four research reports, then write phase 001"
+    recent_action: "Settled the homes and tried the mover on a copy"
+    next_safe_action: "Run the mover on main after the readers are repaired"
     blockers: []
     key_files: []
     session_dedup:
@@ -80,10 +80,10 @@ Whoever opens one mode of the bots skill finds what it does and how to test it t
 ### Files to Change
 | File Path | Change Type | Phase | Description |
 |-----------|-------------|-------|-------------|
-| `.skilled/skills/system-skilled-bots/skilled-bot-*/feature-catalog/` | Create | 002 to 006 | One catalog for each mode |
-| `.skilled/skills/system-skilled-bots/skilled-bot-*/manual-testing-playbook/` | Create | 002 to 006 | One playbook for each mode |
-| `.skilled/skills/system-skilled-bots/feature-catalog/` | Modify | 002 to 007 | Mode pages leave, the root index stays |
-| `.skilled/skills/system-skilled-bots/manual-testing-playbook/` | Modify | 002 to 007 | Mode scenarios leave, the root index stays |
+| `.skilled/skills/system-skilled-bots/skilled-bot-*/feature-catalog/` | Create | 001 to 006 | One catalog for each mode |
+| `.skilled/skills/system-skilled-bots/skilled-bot-*/manual-testing-playbook/` | Create | 001 to 006 | One playbook for each mode |
+| `.skilled/skills/system-skilled-bots/feature-catalog/` | Modify | 001 and 007 | Mode pages leave, the root index stays |
+| `.skilled/skills/system-skilled-bots/manual-testing-playbook/` | Modify | 001 and 007 | Mode scenarios leave, the root index stays |
 | `.skilled/skills/system-skilled-bots/` | Modify | 007 | Routers, manifests, README tables, changelog and version lines |
 <!-- /ANCHOR:scope -->
 
@@ -96,7 +96,7 @@ Whoever opens one mode of the bots skill finds what it does and how to test it t
 
 | Phase | Folder | Focus | Status |
 |-------|--------|-------|--------|
-| 1 | 001-homes-and-rules/ | The home of every page, the root form (index or symlink), the id rules and the list of readers | Draft |
+| 1 | 001-homes-and-rules/ | The home of every page, the move of all of them, the id rules and the repair of every reader | Draft |
 | 2 | 002-cloud-mode/ | Both packages of `skilled-bot-cloud` | Draft |
 | 3 | 003-creation-mode/ | Both packages of `skilled-bot-creation` | Draft |
 | 4 | 004-execution-mode/ | Both packages of `skilled-bot-execution` | Draft |
@@ -128,10 +128,10 @@ Whoever opens one mode of the bots skill finds what it does and how to test it t
 <!-- ANCHOR:questions -->
 ## 4. OPEN QUESTIONS
 
-None for the operator now. The operator left the choice of move, symlink or separate packages to the lead on 2026-12-30. Phase 001 settles these from the research:
+None. The operator left the choice of move, symlink or separate packages to the lead on 2026-12-30. Phase 001 settled both questions:
 
-- Whether a symlink from the root survives the validators, the trigger index, the leaf manifest and the public export. UNKNOWN until the fourth report
-- Whether the scenarios of the terminal app belong to `skilled-bot-status` or stay at the hub root. UNKNOWN until the reports are read
+- The root keeps an index and no symlink, because each reader of a moved page is repaired
+- The scenarios of the terminal app stay at the hub root, because the app serves several modes
 <!-- /ANCHOR:questions -->
 
 ---
