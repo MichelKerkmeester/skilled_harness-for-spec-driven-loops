@@ -1274,7 +1274,9 @@ fn page_cells(state: &State) -> ((u16, u16), (u16, u16)) {
     for row in area.y..area.bottom() {
         for column in area.x..area.right() {
             let symbol = frame[(column, row)].symbol();
-            if symbol.trim().is_empty() || !symbol.chars().all(char::is_alphanumeric) {
+            // An empty input holds no word, so its prompt stands for the input row.
+            let word = !symbol.trim().is_empty() && symbol.chars().all(char::is_alphanumeric);
+            if !word && symbol != "\u{276f}" {
                 continue;
             }
             let on_composer =
@@ -1282,7 +1284,7 @@ fn page_cells(state: &State) -> ((u16, u16), (u16, u16)) {
                     .is_some();
             if on_composer {
                 composer = composer.or(Some((column, row)));
-            } else if button_at(state, column, row).is_none() {
+            } else if word && button_at(state, column, row).is_none() {
                 transcript = transcript.or(Some((column, row)));
             }
         }

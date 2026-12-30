@@ -483,7 +483,19 @@ fn the_key_opens_every_output_and_folds_them_all() {
             let effects = update(&mut state, Msg::Key(Key::Ctrl('o')));
             assert!(!sends(&effects), "{cols}x{rows}: the key sent: {effects:?}");
             let drawn = frame(&state, cols, rows);
-            for shown in ["alpha", "beta", "gamma"] {
+            // A run at work fills a short window from its newest step back, so the two oldest
+            // opened calls no longer fit and the page counts them.
+            let open: &[&str] = match drawn
+                .iter()
+                .any(|row| row.trim_end() == " ▸ 2 steps not shown")
+            {
+                true => {
+                    assert_eq!(rows, 24, "{cols}x{rows}:\n{}", drawn.join("\n"));
+                    &["gamma"]
+                }
+                false => &["alpha", "beta", "gamma"],
+            };
+            for shown in open {
                 assert!(
                     drawn.iter().any(|row| row.contains(shown)),
                     "{cols}x{rows}: the key did not open {shown}:\n{}",
@@ -601,8 +613,9 @@ fn a_failed_call_of_a_group_shows_its_exit_code() {
                 "{cols}x{rows}: the calls share a row:\n{}",
                 drawn.join("\n")
             );
-            assert!(
-                drawn[failed].contains("exit 1"),
+            assert_eq!(
+                drawn[failed + 1].trim_end(),
+                "   └ Exit 1 (1 line) (Ctrl+O to toggle)",
                 "{cols}x{rows}: the failed call shows no exit code:\n{}",
                 drawn.join("\n")
             );
@@ -632,13 +645,15 @@ fn a_failed_call_of_a_group_shows_its_exit_code() {
     let mut state = finished_page(120, 40, vec![failed_command(1, "make fail", "oops", None)]);
     update(&mut state, Msg::Key(Key::Ctrl('o')));
     let drawn = frame(&state, 120, 40);
-    let row = drawn
+    let at = drawn
         .iter()
-        .find(|row| row.contains("make fail"))
+        .position(|row| row.contains("make fail"))
         .unwrap_or_else(|| panic!("no failed call row:\n{}", drawn.join("\n")));
     assert!(
-        !row.contains("exit"),
-        "a record with no exit code draws no exit code: {row}"
+        !drawn[at..=at + 1]
+            .iter()
+            .any(|row| row.to_lowercase().contains("exit")),
+        "a record with no exit code draws no exit code: {drawn:#?}"
     );
 }
 

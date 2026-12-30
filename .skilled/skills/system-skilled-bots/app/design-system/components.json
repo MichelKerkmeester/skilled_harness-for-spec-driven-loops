@@ -80,12 +80,11 @@
     "newer bare",
     "below whole",
     "below bare",
-    "earlier named",
-    "below count alone",
+     "below count alone",
     "below short command",
     "newer nothing below",
-    "earlier lines short",
-    "earlier lines bare count"
+    "earlier short",
+    "earlier bare count"
    ]
   },
   {
@@ -292,7 +291,8 @@
     "quiet diff",
     "plan all done",
     "box picked",
-    "asks"
+    "asks",
+    "note"
    ]
   },
   {
@@ -330,6 +330,7 @@
     "reported step",
     "stop question",
     "stopping",
+    "queued",
     "bare steps key",
     "long step clipped"
    ]
@@ -556,7 +557,6 @@
     "failed",
     "stopped",
     "day line",
-    "stop question",
     "a waiting question",
     "an answered question",
     "an expired fold line",

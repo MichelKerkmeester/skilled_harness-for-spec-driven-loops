@@ -20,6 +20,8 @@ mod identity;
 mod motion;
 #[path = "chat/open.rs"]
 mod open;
+#[path = "chat/paging.rs"]
+mod paging;
 #[path = "chat/queued.rs"]
 mod queued;
 #[path = "chat/quiet.rs"]
@@ -280,16 +282,14 @@ fn vr_09_a_reply_opens_on_its_mark_with_no_head_above_it() {
     );
 }
 
-/// The composer's prompt takes the typing weight while a draft is written and the resting weight
-/// when it is not. A conversation draws its input between two plain rules that keep one role in
-/// both states, so only the prompt and the draft text change weight. A prompt that stayed bold
-/// once the draft was sent would read as a line still being written.
+/// A conversation draws its input between two plain rules that keep one role at rest and while a
+/// draft is written, and its prompt stays quiet in both, so only the draft text says that the line
+/// takes the keys.
 #[test]
-fn vr_09_composer_mark_turns_bold_while_typing() {
+fn vr_09_composer_mark_stays_quiet_while_typing() {
     let look = Look::new(&SHEET, Tier::C256, false, false);
     let rule = look.role(|roles| roles.composer_frame);
     let hint = look.role(|roles| roles.hint);
-    let typing = look.role(|roles| roles.composer_rule_typing);
 
     let mut state = chat_state_at(80, 24, fresh_transcript());
     // A conversation's composer draws its lines as: top rule, input row, bottom rule, footer.
@@ -327,12 +327,12 @@ fn vr_09_composer_mark_turns_bold_while_typing() {
     let mark = drawn_line(writing.lines[1].clone(), 80);
     assert_eq!(
         mark[(prompt, 0)].modifier,
-        typing.add_modifier,
-        "the prompt takes no typing weight while a draft is written"
+        hint.add_modifier,
+        "the prompt leaves its muted weight while a draft is written"
     );
     assert!(
-        mark[(prompt, 0)].modifier.contains(Modifier::BOLD),
-        "the prompt draws no bold while a draft is written"
+        !mark[(prompt, 0)].modifier.contains(Modifier::BOLD),
+        "the prompt draws bold while a draft is written"
     );
     let drawn = drawn_line(writing.lines[0].clone(), 80);
     assert_eq!(
@@ -512,18 +512,9 @@ fn vr_09_a_desktop_window_that_cannot_hold_the_conversation_ends_on_its_last_row
     );
     let drawn = draw_frame(&scrolled, 100, 30);
     let rule = top_rule_row(&drawn);
-    assert_eq!(
-        support::inner(&drawn[rule - 1]),
-        "",
-        "the blank row over the input's rule: {drawn:#?}"
-    );
     assert!(
-        drawn.iter().any(|row| row.contains("Jump to bottom")),
-        "the scrolled window draws no jump marker: {drawn:#?}"
-    );
-    assert!(
-        pane_row(&scrolled, &drawn, rule - 2).contains("Jump to bottom"),
-        "the jump marker is not the transcript's last row: {drawn:#?}"
+        drawn[rule - 1].contains(" below \u{b7} PgDn"),
+        "the jump marker does not stand on the composer's rule: {drawn:#?}"
     );
 }
 
@@ -733,8 +724,9 @@ fn ui_01_the_cursor_sits_after_the_draft_only_while_typing() {
     assert!(visible, "the cursor is hidden once the palette closes");
 }
 
-/// An empty draft in typing mode draws the dim hint that names the bot one blank cell past the
-/// prompt, because the caret holds the cell between them. One typed character removes the hint.
+/// An empty draft draws the prompt alone between the two rules. The one hint left is the offer to
+/// answer while a question of the bot waits, dim and one blank cell past the prompt, because the
+/// caret holds the cell between them. One typed character takes its place.
 #[test]
 fn ui_22_an_empty_draft_draws_the_hint_until_a_character_is_typed() {
     let mut state = support::base(80, 24);
@@ -742,27 +734,35 @@ fn ui_22_an_empty_draft_draws_the_hint_until_a_character_is_typed() {
     state.chat_view.mode = ChatMode::Typing;
     state.chat_view.draft = String::new();
 
-    let (rows, fg) = draw_cells(&state);
-    let (row, at) = rows
+    let mut waiting = state.clone();
+    state.inbox.rows.clear();
+    let (rows, _) = draw_cells(&state);
+    assert!(
+        rows.iter().any(|row| row.trim_end() == " \u{276f}"),
+        "the empty input draws more than its prompt: {rows:#?}"
+    );
+
+    waiting.closed_questions.clear();
+    waiting.later_questions.clear();
+    let (rows, fg) = draw_cells(&waiting);
+    let row = rows
         .iter()
-        .enumerate()
-        .find_map(|(y, text)| text.find("\u{276f} Message hello").map(|at| (y, at)))
-        .expect("the composer draws the hint");
-    let x = rows[row][..at].chars().count() + 2;
+        .position(|row| row.trim_end() == " \u{276f} Answer hello")
+        .unwrap_or_else(|| panic!("the composer draws no hint: {rows:#?}"));
     let dim = Theme::new(&Options::default()).colors().dim;
     assert_eq!(
-        fg[row][x], dim,
+        fg[row][3], dim,
         "the hint is not drawn dim: {:?}",
         rows[row]
     );
 
-    update(&mut state, Msg::Key(Key::Char('x')));
-    let (rows, _) = draw_cells(&state);
+    update(&mut waiting, Msg::Key(Key::Char('x')));
+    let (rows, _) = draw_cells(&waiting);
     for row in &rows {
-        assert!(!row.contains("Message hello"), "{row}");
+        assert!(!row.contains("Answer hello"), "{row}");
     }
     assert!(
-        rows.iter().any(|row| row.contains("\u{276f} x")),
+        rows.iter().any(|row| row.trim_end() == " \u{276f} x"),
         "the composer does not draw the typed character: {rows:#?}"
     );
 }
@@ -1763,57 +1763,24 @@ fn turns_at_four_heights() -> Transcript {
     }
 }
 
-/// The rows one scrolled window draws between its two markers: the lines above the scroll position,
-/// with the blank that sets the jump marker off its last line left out. A window at the very top of
-/// the conversation has nothing above it, so its first row is a blank in place of the marker and
-/// the lines start under it.
+/// The rows one scrolled window draws between its two markers: the lines above the scroll position.
+/// A window at the very top of the conversation has nothing above it, so its first row is a blank
+/// in place of the marker and the lines start under it.
 fn rows_between_the_markers(window: &[ChatLine]) -> Vec<ChatLine> {
-    let head = window
-        .iter()
-        .position(|line| matches!(line, ChatLine::Earlier(..) | ChatLine::EarlierLines(_)))
-        .unwrap_or(0);
     let tail = window
         .iter()
         .rposition(|line| matches!(line, ChatLine::Newer(_)))
         .expect("a scrolled window ends on the jump marker");
-    let mut rows = window[head + 1..tail].to_vec();
-    // The blank row the earlier marker keeps under it, and the one the jump marker keeps above it.
-    if matches!(rows.first(), Some(ChatLine::Blank)) {
-        rows.remove(0);
-    }
-    if matches!(rows.last(), Some(ChatLine::Blank)) {
-        rows.pop();
-    }
-    rows
+    window[1..tail].to_vec()
 }
 
-/// The count the earlier marker of one window names. A window that names no count has only lines of
-/// the first message above it, and one whose first row is blank has nothing above it at all, so
-/// both stand above zero whole messages.
+/// The count of hidden lines the marker of one window names, none where its first row stands blank
+/// at the top of the conversation.
 fn earlier_count(window: &[ChatLine]) -> usize {
-    window
-        .iter()
-        .find_map(|line| match line {
-            ChatLine::Earlier(n, _) => Some(*n),
-            ChatLine::EarlierLines(_) => Some(0),
-            _ => None,
-        })
-        .unwrap_or(0)
-}
-
-/// The messages whose whole turn — its head and its text lines — stands above the line at
-/// `start`: the count an earlier marker names for the messages above a window.
-fn whole_turns_above(lines: &[ChatLine], start: usize) -> usize {
-    (0..start)
-        .filter(|at| matches!(lines[*at], ChatLine::Head(_)))
-        .filter(|at| {
-            let texts = lines[*at + 1..]
-                .iter()
-                .take_while(|line| matches!(line, ChatLine::Text(_)))
-                .count();
-            at + 1 + texts <= start
-        })
-        .count()
+    match window.first() {
+        Some(ChatLine::EarlierLines(lines)) => *lines,
+        _ => 0,
+    }
 }
 
 /// One notch of the wheel moves the scrolled transcript by exactly one line at every turn height:
@@ -1863,30 +1830,14 @@ fn tx_26_every_wheel_notch_moves_the_transcript_one_line() {
         previous = Some(lines);
     }
 
-    // The marker counts the messages wholly above the window, so scrolling up through the
-    // transcript uncovers them: the count falls by at most the one message a notch can reach and
-    // never rises.
-    for (at, pair) in counted.windows(2).enumerate() {
-        assert!(
-            pair[1] <= pair[0],
-            "the count rises from {} to {} at scroll {}: {counted:?}",
-            pair[0],
-            pair[1],
-            at + 2
-        );
-        assert!(
-            pair[0] - pair[1] <= 1,
-            "the count falls from {} to {} at scroll {}, more messages than left the window: \
-             {counted:?}",
-            pair[0],
-            pair[1],
-            at + 2
-        );
+    // The marker counts the lines above the window, so each notch up counts exactly one fewer.
+    for pair in counted.windows(2) {
+        assert_eq!(pair[0], pair[1] + 1, "the count skips a line: {counted:?}");
     }
     assert_eq!(
         counted.last().copied(),
         Some(0),
-        "the last notch has no message above it: {counted:?}"
+        "the last notch has no line above it: {counted:?}"
     );
 
     let window = bots_tui::layout::chat::chat_window(&state, width, rows);
@@ -1922,17 +1873,11 @@ fn run_at(all: &[ChatLine], rows: &[ChatLine]) -> usize {
 /// The transcript lines a window at rest draws, as a range of `chat_lines`, with the marker rows
 /// above them and the marker row under a turn too tall for the window left out.
 ///
-/// A window at rest opens on its earlier marker and the blank under it when the transcript runs
-/// past its rows, on the two blanks a first turn taller than the window draws under the card's own
-/// cut, or on a line of the conversation itself when the transcript fits. Under the line cut the
-/// first drawn line is whatever the cut lands on, a blank between turns included.
+/// A window at rest opens on its earlier marker when the transcript runs past its rows, or on a
+/// line of the conversation itself when the transcript fits. Under the line cut the first drawn
+/// line is whatever the cut lands on, a blank between turns included.
 fn rest_run(all: &[ChatLine], window: &[ChatLine]) -> std::ops::Range<usize> {
-    let head = match window {
-        [ChatLine::Earlier(..), ChatLine::Blank, ..]
-        | [ChatLine::EarlierLines(_), ChatLine::Blank, ..]
-        | [ChatLine::Blank, ChatLine::Blank, ..] => 2,
-        _ => 0,
-    };
+    let head = usize::from(matches!(window, [ChatLine::EarlierLines(_), ..]));
     let tail = if matches!(window.last(), Some(ChatLine::Below(_))) {
         window.len() - 1
     } else {
@@ -2256,7 +2201,7 @@ fn tx_26_a_search_hit_under_a_tall_reply_is_drawn() {
 /// and a cut that leaves only lines of the first message above it names those lines and no count.
 #[test]
 fn tx_26_a_scrolled_window_never_counts_zero_earlier_messages() {
-    let mut transcript = numbered_transcript(12);
+    let mut transcript = numbered_transcript(14);
     transcript.messages.insert(
         0,
         message(
@@ -2285,7 +2230,8 @@ fn tx_26_a_scrolled_window_never_counts_zero_earlier_messages() {
 
     // The last notch reaches the first line of the conversation, so nothing is above the window and
     // its first row stands blank in place of a marker that would page up to nowhere.
-    let window = bots_tui::layout::chat::chat_window(&state, width, rows);
+    let scrolled = bots_tui::layout::chat::chat_window_rows(&state);
+    let window = bots_tui::layout::chat::chat_window(&state, width, scrolled);
     assert_eq!(
         window[0],
         ChatLine::Blank,
@@ -2347,7 +2293,7 @@ fn tx_26_a_window_at_rest_with_one_tall_turn_never_counts_zero_earlier() {
         "the transcript holds {} lines in {rows} rows",
         all.len()
     );
-    let hidden = all.len() - (rows - 2);
+    let hidden = all.len() - (rows - 1);
     assert_eq!(window.len(), rows, "the window pads its rows: {window:?}");
     assert_eq!(
         window[0],
@@ -2355,7 +2301,7 @@ fn tx_26_a_window_at_rest_with_one_tall_turn_never_counts_zero_earlier() {
         "the window opens on {window:?}"
     );
     assert_eq!(
-        &window[2..],
+        &window[1..],
         &all[hidden..],
         "the window does not draw the transcript's last lines: {window:?}"
     );
@@ -2377,10 +2323,8 @@ fn tx_26_a_window_at_rest_with_one_tall_turn_never_counts_zero_earlier() {
     );
 }
 
-/// A transcript longer than its window fills every row at rest: forty-three display lines in a
-/// twenty-three-row window draw the earlier marker, its blank, then the last lines cut by line, so
-/// one blank and no more stands between the marker and the first transcript line. An empty row the
-/// cut lands on goes to the foot of the window.
+/// A transcript longer than its window fills every row at rest: forty-one display lines in a
+/// twenty-two-row window draw the earlier marker, then the last lines cut by line.
 /// The transcript is one day long, so no day divider reaches the window and the marker row keeps
 /// the count of the lines above.
 #[test]
@@ -2412,22 +2356,17 @@ fn tx_26_a_long_transcript_at_rest_fills_every_row_before_any_padding() {
     assert_eq!(rows, 22, "the window holds {rows} rows at 120x28");
     assert_eq!(
         all.len(),
-        43,
+        41,
         "the transcript holds {} display lines",
         all.len()
     );
     let window = bots_tui::layout::chat::chat_window(&state, width, rows);
-    // The window fills every row: the earlier marker, its blank, then the transcript's last
-    // rows - 2 display lines, ending on talk rather than on a blank row.
+    // The window fills every row: the earlier marker, then the transcript's last rows - 1
+    // display lines, ending on talk rather than on a blank row.
     assert_eq!(window.len(), rows, "the window pads its rows: {window:?}");
-    let hidden = all.len() - (rows - 2);
+    let hidden = all.len() - (rows - 1);
     assert_eq!(
-        window[1],
-        ChatLine::Blank,
-        "the marker's blank is not the second row: {window:?}"
-    );
-    assert_eq!(
-        &window[2..],
+        &window[1..],
         &all[hidden..],
         "the window does not fill its rows with the last talk: {window:?}"
     );
@@ -2435,12 +2374,10 @@ fn tx_26_a_long_transcript_at_rest_fills_every_row_before_any_padding() {
         !matches!(window[rows - 1], ChatLine::Blank),
         "the window ends on a padding blank row: {window:?}"
     );
-    // The marker counts the hidden display lines and the messages whose whole turn stands wholly
-    // above the first drawn line.
-    let above = whole_turns_above(&all, hidden);
+    // The marker counts the hidden display lines.
     assert_eq!(
         window[0],
-        ChatLine::Earlier(above, hidden),
+        ChatLine::EarlierLines(hidden),
         "the marker miscounts the {hidden} hidden lines: {window:?}"
     );
 }
@@ -2535,8 +2472,8 @@ fn tx_04_a_reply_draws_its_markdown_as_structure() {
         assert!(!shown.contains(marker), "a {marker:?} was drawn:\n{shown}");
     }
     assert!(find(&rows, "The plan").is_some(), "{shown}");
-    assert!(find(&rows, "\u{25e6} first step").is_some(), "{shown}");
-    assert!(find(&rows, "\u{25e6} second step").is_some(), "{shown}");
+    assert!(find(&rows, "\u{25c9} first step").is_some(), "{shown}");
+    assert!(find(&rows, "\u{25c9} second step").is_some(), "{shown}");
     assert!(find(&rows, "Done with ci.yml.").is_some(), "{shown}");
     let open = find(&rows, "fn main() {").expect("the block's first line");
     let body = find(&rows, "let n = 1;").expect("the block's second line");
@@ -2574,10 +2511,18 @@ fn tx_04_mono_and_ascii_keep_the_structure() {
     };
     let rows = draw_with(&state, 80, 24, &options);
     let shown = rows.join("\n");
+    let closing = " * Asked you a question (21:12)";
+    assert!(rows.iter().any(|row| row.trim_end() == closing), "{shown}");
     for marker in ['#', '*', '`'] {
-        assert!(!shown.contains(marker), "a {marker:?} was drawn:\n{shown}");
+        assert!(
+            !rows
+                .iter()
+                .filter(|row| row.trim_end() != closing)
+                .any(|row| row.contains(marker)),
+            "a {marker:?} was drawn:\n{shown}"
+        );
     }
-    assert!(find(&rows, "- first step").is_some(), "{shown}");
+    assert!(find(&rows, "o first step").is_some(), "{shown}");
     let open = find(&rows, "fn main() {").expect("the block's first line");
     let body = find(&rows, "let n = 1;").expect("the block's second line");
     assert_eq!(body.1, open.1 + 4);
@@ -2804,10 +2749,10 @@ fn tx_26_a_click_on_a_transcript_marker_jumps_to_that_end() {
         let frame = frame_rows(&state, cols, 24);
         let newer = frame
             .iter()
-            .position(|row| row.contains("newer message"))
-            .unwrap_or_else(|| panic!("{cols}: no newer marker:\n{}", frame.join("\n")));
+            .position(|row| row.contains("lines below"))
+            .unwrap_or_else(|| panic!("{cols}: no lower marker:\n{}", frame.join("\n")));
         let column = frame[newer]
-            .find("newer")
+            .find("lines below")
             .map(|at| frame[newer][..at].chars().count());
         update(
             &mut state,
@@ -3041,9 +2986,9 @@ fn tx_26_a_release_and_ctrl_shift_c_copy_the_selection() {
     assert!(!drawn.iter().any(|row| row.contains("Copied 12")));
 }
 
-/// While the transcript is scrolled up, even by one line, a `Jump to bottom` button stands above
-/// the input; a click on it or `End` jumps to the newest line and re-pins the follow, and a
-/// transcript at its bottom draws no button.
+/// While the transcript is scrolled up, even by one line, the count of the lines below stands
+/// above the input; a click on it or `End` jumps to the newest line and re-pins the follow, and a
+/// transcript at its bottom draws none.
 #[test]
 fn tx_26_a_scrolled_transcript_offers_jump_to_bottom() {
     for (cols, rows) in [(80u16, 10u16), (90, 10)] {
@@ -3056,7 +3001,7 @@ fn tx_26_a_scrolled_transcript_offers_jump_to_bottom() {
         );
         let (drawn, _) = frame_and_cursor(&state, cols, rows);
         assert!(
-            !drawn.join("\n").contains("Jump to bottom"),
+            !drawn.join("\n").contains(" below \u{b7} PgDn"),
             "at the bottom"
         );
         for (scroll, name) in [(Key::Up, "one line"), (Key::PageUp, "one page")] {
@@ -3067,7 +3012,7 @@ fn tx_26_a_scrolled_transcript_offers_jump_to_bottom() {
                 "{name} scrolls at {cols}x{rows}, max {}",
                 bots_tui::layout::chat::chat_max_scroll(&up)
             );
-            let (x, y) = cell_of(&up, "Jump to bottom");
+            let (x, y) = cell_of(&up, "below \u{b7} PgDn");
             let composer = frame_and_cursor(&up, cols, rows)
                 .0
                 .iter()
@@ -3090,7 +3035,7 @@ fn tx_26_a_scrolled_transcript_offers_jump_to_bottom() {
                 "{name}: the click jumps"
             );
             let (drawn, _) = frame_and_cursor(&clicked, cols, rows);
-            assert!(!drawn.join("\n").contains("Jump to bottom"));
+            assert!(!drawn.join("\n").contains(" below \u{b7} PgDn"));
             let mut ended = up.clone();
             update(&mut ended, Msg::Key(Key::End));
             assert_eq!(ended.chat_view.scroll_from_bottom, 0, "{name}: End jumps");
@@ -3401,7 +3346,7 @@ fn tx_12_home_and_end_jump_to_either_end_of_the_transcript() {
         let (drawn, _) = frame_and_cursor(&state, cols, rows);
         let text = drawn.join("\n");
         assert!(text.contains("reply number 40"), "{text}");
-        assert!(!text.contains("Jump to bottom"), "{text}");
+        assert!(!text.contains(" below \u{b7} PgDn"), "{text}");
         // While typing, Home moves the caret and leaves the scroll alone.
         let mut typing = state.clone();
         update(&mut typing, Msg::Key(Key::Enter));
@@ -3545,20 +3490,17 @@ fn a_reply_taller_than_the_pane_says_more_is_below() {
         all.len()
     );
     let window = bots_tui::layout::chat::chat_window(&state, width, rows);
-    let hidden = all.len() - (rows - 2);
-    // The window fills every row: the earlier marker, its blank, then the transcript's last lines.
+    let hidden = all.len() - (rows - 1);
+    // The window fills every row: the earlier marker, then the transcript's last lines.
     assert_eq!(window.len(), rows, "the window pads its rows: {window:?}");
-    assert_eq!(window[1], ChatLine::Blank);
     assert_eq!(
-        &window[2..],
+        &window[1..],
         &all[hidden..],
         "the window does not draw the transcript's last lines: {window:?}"
     );
-    // The marker counts the hidden lines and the messages whose whole turn stands wholly above.
-    let above = whole_turns_above(&all, hidden);
     assert_eq!(
         window[0],
-        ChatLine::Earlier(above, hidden),
+        ChatLine::EarlierLines(hidden),
         "the marker miscounts the hidden lines: {window:?}"
     );
     // The drawn frame shows the reply's end under the marker, not its start.
@@ -3717,50 +3659,6 @@ fn tx_16_ctrl_f_finds_and_steps_through_transcript_matches() {
     assert_eq!(state.chat_view.draft, "h", "the draft is kept");
 }
 
-/// While turns are cut from the top of the window, its first row names the newest operator line
-/// above it beside the earlier count, clipped to the row, and names none when no operator line is
-/// above it.
-#[test]
-fn tx_22_the_earlier_marker_names_the_operator_line_above_the_window() {
-    let mut transcript = numbered_transcript(20);
-    transcript.messages.insert(
-        0,
-        message(Role::Human, "status of every bot right now", "ada"),
-    );
-    transcript
-        .messages
-        .insert(1, message(Role::Human, "run triage 中文 please", "ada"));
-    for (cols, rows) in [(80u16, 24u16), (44, 24)] {
-        let state = chat_at_rest(cols, rows, transcript.clone());
-        let drawn = frame_and_cursor(&state, cols, rows).0;
-        let top = drawn
-            .iter()
-            .find(|row| row.contains("lines above"))
-            .unwrap_or_else(|| panic!("no earlier marker:\n{}", drawn.join("\n")));
-        let named = if cols >= 80 { "run triage 中" } else { "run" };
-        assert!(top.contains(named), "{cols}: {top}");
-        assert!(!top.contains("status of every"), "{cols}: only the newest");
-        // A conversation has no side margin, so the marker clips at the row's own edge: one longer
-        // than the row ends on the ellipsis in its last cell, one that fits leaves it blank.
-        let want = if cols >= 80 { Some(' ') } else { Some('…') };
-        assert_eq!(
-            top.chars().nth(usize::from(cols) - 1),
-            want,
-            "{cols}: {top}"
-        );
-    }
-    let state = chat_at_rest(80, 24, numbered_transcript(20));
-    let drawn = frame_and_cursor(&state, 80, 24).0;
-    let top = drawn
-        .iter()
-        .find(|row| row.contains("lines above"))
-        .expect("a marker");
-    assert!(
-        support::inner(top).ends_with("PgUp"),
-        "no operator line: {top}"
-    );
-}
-
 // ───────────────────────────────────────────────────────────────────
 // MODULE: Send Outcome Fixes
 // ───────────────────────────────────────────────────────────────────
@@ -3914,9 +3812,16 @@ fn tx_06_enter_during_a_send_queues_the_draft_and_sends_it_when_the_send_returns
         "the blank row over the working line:\n{}",
         frame.join("\n")
     );
-    assert!(
-        frame[rule - 4].contains("next one"),
-        "the queued line stands above the blank row:\n{}",
+    assert_eq!(
+        [
+            support::inner(&frame[rule - 5]),
+            support::inner(&frame[rule - 4])
+        ],
+        [
+            "Queued: next one",
+            "\u{21b3} Sends when this reply is in \u{b7} Option+Up takes it back"
+        ],
+        "the queued block stands above the blank row:\n{}",
         frame.join("\n")
     );
     let look = Look::new(&SHEET, Tier::C256, true, false);
@@ -5444,5 +5349,265 @@ fn tx_28_the_list_reads_git_ls_files_or_walks_the_folder() {
         list_files(&broken.0),
         Vec::<String>::new(),
         "a failed git gives no files"
+    );
+}
+
+// ───────────────────────────────────────────────────────────────────
+// MODULE: Closing Line And Model Name
+// ───────────────────────────────────────────────────────────────────
+
+/// The run the closing line and model cases follow.
+const CLOSED_RUN: &str = "20261125T210204Z-00000000";
+
+/// A conversation of one question with one run of this state, length, dispatch time and reason,
+/// with these step records read to the end.
+fn closed_page(
+    word: &str,
+    duration_ms: Option<u64>,
+    at: &str,
+    reason: Option<&str>,
+    records: &[serde_json::Value],
+) -> State {
+    let mut state = support::base(120, 36);
+    support::no_question(&mut state);
+    let mut transcript = support::transcript("chat-transcript.json");
+    transcript.messages.truncate(1);
+    transcript.messages[0].run_id = None;
+    land(&mut state, Surface::Chat, Payload::Chat(transcript));
+    let entry = |word: &str, at: &str| bots_tui::model::TimelinePayload {
+        entries: vec![bots_tui::model::TimelineEntry::Run(
+            bots_tui::model::RunEntry {
+                at: at.to_string(),
+                run_id: Some(CLOSED_RUN.to_string()),
+                state: word.to_string(),
+                duration_ms,
+                reason: reason.map(str::to_string),
+                ..bots_tui::model::RunEntry::default()
+            },
+        )],
+        ..bots_tui::model::TimelinePayload::default()
+    };
+    // The follow starts on a dated run, so a case with no clock loses it only afterwards.
+    support::land_show(&mut state, Ok(entry("working", "2026-11-25T21:02:04.000Z")));
+    if !records.is_empty() {
+        let id = state.steps.reader_id;
+        let records = records
+            .iter()
+            .map(|record| serde_json::from_value(record.clone()).expect("a step record"))
+            .collect();
+        update(
+            &mut state,
+            Msg::Steps {
+                id,
+                records,
+                unread: 0,
+            },
+        );
+        update(
+            &mut state,
+            Msg::FollowEnded {
+                id,
+                end: bots_tui::state::FollowEnd::Ended,
+            },
+        );
+    }
+    support::land_show(&mut state, Ok(entry(word, at)));
+    state
+}
+
+/// The closing rows of a page, the lines that open on the star and say how a turn went.
+fn closing_rows(state: &State) -> Vec<String> {
+    draw_frame(state, 120, 36)
+        .into_iter()
+        .map(|row| row.trim_end().to_string())
+        .filter(|row| row.starts_with(" \u{273b} Turn "))
+        .collect()
+}
+
+#[test]
+fn the_closing_line_drops_what_it_does_not_know() {
+    let at = "2026-11-25T21:02:04.000Z";
+    let read = |seq: u64| {
+        serde_json::json!({"v": 1, "seq": seq, "type": "tool", "id": format!("t{seq}"),
+            "kind": "read", "state": "ok", "title": format!("src/{seq}.rs")})
+    };
+    // A count stands only on a run whose end record was read, so these records close with one.
+    let ended = |outcome: &str| {
+        let end = serde_json::json!({"v": 1, "seq": 3, "type": "end", "outcome": outcome});
+        [read(1), read(2), end]
+    };
+    let long = Some(21_000);
+    let row = |words: &str| vec![format!(" \u{273b} {words}")];
+    let cases = [
+        // No step count, no clock, no length.
+        (
+            closed_page("done", long, at, None, &[]),
+            row("Turn took 21s (21:02)"),
+        ),
+        (
+            closed_page("done", long, "", None, &ended("completed")),
+            row("Turn took 21s (2 steps)"),
+        ),
+        (
+            closed_page("done", long, "", None, &[]),
+            row("Turn took 21s"),
+        ),
+        (
+            closed_page("done", None, at, None, &[]),
+            row("Turn ended (21:02)"),
+        ),
+        (closed_page("done", None, "", None, &[]), row("Turn ended")),
+        (
+            closed_page("done", long, at, None, &ended("completed")),
+            row("Turn took 21s (2 steps \u{b7} 21:02)"),
+        ),
+        // A run at work has no closing line.
+        (closed_page("working", None, at, None, &[]), Vec::new()),
+        // A stop by the operator is quiet and points nowhere.
+        (
+            closed_page("failed", long, at, Some("stopped-by-operator"), &[]),
+            row("Turn stopped after 21s (21:02)"),
+        ),
+        (
+            closed_page("failed", long, at, None, &ended("failed")),
+            row("Turn failed after 21s (2 steps \u{b7} 21:02) \u{b7} /ask why for the reason"),
+        ),
+    ];
+    for (at, (state, expected)) in cases.iter().enumerate() {
+        assert_eq!(&closing_rows(state), expected, "case {at}");
+    }
+}
+
+#[test]
+fn the_footer_names_the_model_and_its_effort() {
+    for (model, named) in [
+        (
+            "x/deepseek-v4.1-flash#high",
+            "deepseek-v4.1-flash \u{b7} high",
+        ),
+        ("x/deepseek-v4.1-flash", "deepseek-v4.1-flash"),
+    ] {
+        let run = serde_json::json!({"v": 1, "seq": 1, "type": "run", "runId": CLOSED_RUN,
+            "runtime": "cli-codex", "model": model});
+        let state = closed_page(
+            "done",
+            Some(21_000),
+            "2026-11-25T21:02:04.000Z",
+            None,
+            &[run],
+        );
+        for (opts, named) in [
+            (Options::default(), named.to_string()),
+            (
+                Options {
+                    ascii: true,
+                    ..Options::default()
+                },
+                named.replace('\u{b7}', "-"),
+            ),
+            (
+                Options {
+                    mono: true,
+                    ..Options::default()
+                },
+                named.to_string(),
+            ),
+        ] {
+            let mut terminal =
+                Terminal::new(TestBackend::new(120, 36)).expect("the test terminal opens");
+            terminal
+                .draw(|frame| screens::draw(frame, &state, &opts))
+                .expect("the frame draws");
+            let buffer = terminal.backend().buffer();
+            let last: String = (0..120).map(|x| buffer[(x, 35)].symbol()).collect();
+            assert!(last.trim_end().ends_with(&format!(" {named}")), "{last:?}");
+        }
+    }
+}
+
+/// The marker rows of one frame, by row.
+fn marker_rows(drawn: &[String]) -> Vec<(usize, String)> {
+    drawn
+        .iter()
+        .enumerate()
+        .filter(|(_, row)| row.contains("lines above") || row.contains("line above"))
+        .chain(
+            drawn
+                .iter()
+                .enumerate()
+                .filter(|(_, row)| row.contains("below")),
+        )
+        .map(|(at, row)| (at, row.trim_end().to_string()))
+        .collect()
+}
+
+#[test]
+fn both_markers_count_the_hidden_lines_at_the_first_and_the_last_scroll_step() {
+    let mut state = chat_at_rest(80, 24, numbered_transcript(30));
+    let rows = bots_tui::layout::chat::chat_window_rows(&state);
+    let width = bots_tui::layout::chat::chat_width(&state);
+    let all = bots_tui::layout::chat::chat_lines(&state, width).len();
+    let most = bots_tui::layout::chat::chat_max_scroll(&state);
+    // A scrolled window also takes the blank that parts the talk from the input at rest.
+    let scrolled = rows + 1;
+    assert_eq!(most, all - (scrolled - 2));
+
+    // At rest nothing is below and no marker says so.
+    let drawn = draw_frame(&state, 80, 24);
+    assert!(!drawn.iter().any(|row| row.contains("below")), "{drawn:#?}");
+    assert_eq!(
+        drawn[0].trim_end(),
+        format!(" ↑ {} lines above · PgUp", all - (rows - 1))
+    );
+
+    state.chat_view.scroll_from_bottom = 1;
+    let drawn = draw_frame(&state, 80, 24);
+    assert_eq!(
+        marker_rows(&drawn),
+        [
+            (
+                0,
+                format!(" ↑ {} lines above · PgUp", all - 1 - (scrolled - 2))
+            ),
+            (scrolled - 1, " ↓ 1 line below · PgDn".to_string()),
+        ],
+        "{drawn:#?}"
+    );
+
+    state.chat_view.scroll_from_bottom = most;
+    let drawn = draw_frame(&state, 80, 24);
+    assert_eq!(
+        marker_rows(&drawn),
+        [(scrolled - 1, format!(" ↓ {most} lines below · PgDn"))],
+        "{drawn:#?}"
+    );
+}
+
+#[test]
+fn the_top_marker_names_no_question() {
+    let mut state = chat_at_rest(120, 24, numbered_transcript(30));
+    let mut asked = message(Role::Human, "what changed on main?", "ada");
+    asked.id = "asked".to_string();
+    state.chat.rows.messages.insert(0, asked);
+    let top = draw_frame(&state, 120, 24)[0].trim_end().to_string();
+    assert!(top.ends_with("lines above · PgUp"), "{top}");
+}
+
+/// With no bot to name, the footer ends on the folder and branch and draws no separator after them.
+#[test]
+fn a_footer_with_no_bot_ends_on_the_branch() {
+    let mut state = chat_at_rest(80, 24, numbered_transcript(0));
+    state.checkout = Some("/srv/storefront".to_string());
+    state.branch = Some("main".to_string());
+    let named = draw_frame(&state, 80, 24).join("\n");
+    assert!(named.contains("storefront (main) \u{b7} hello"), "{named}");
+    state.chat_view.bot = None;
+    state.status.rows.rows.clear();
+    let frame = draw_frame(&state, 80, 24);
+    assert!(
+        frame
+            .iter()
+            .any(|row| row.trim_end().ends_with("storefront (main)")),
+        "{frame:#?}"
     );
 }

@@ -481,16 +481,6 @@ fn news_words(state: &State, row: &StatusRow, group: Group, separator: &str) -> 
     }
 }
 
-/// The welcome screen keeps the full status description.
-pub(crate) fn panel_news_text(state: &State, look: &Look, row: &StatusRow) -> Option<String> {
-    let news = news(state, row);
-    let group = group_of(state, row);
-    let separator = look.glyph(|glyphs| glyphs.separator);
-    asked_line(state, row, group)
-        .map(str::to_string)
-        .or_else(|| panel_detail(state, row, group, &news, separator))
-}
-
 /// An answer in the words a person would say it: the approval or the denial by its scope, or the
 /// typed or chosen text in quotes.
 fn answer_words(item: &crate::model::InboxItem) -> String {

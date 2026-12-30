@@ -296,11 +296,6 @@ pub fn command_facts(step: &RunStep, now: EpochMs) -> Vec<String> {
     facts
 }
 
-/// Whether opening the call shows more than its own line does: it printed a line that is not blank.
-pub fn has_output(record: &StepRecord) -> bool {
-    shown_lines(record.output.as_deref()) > 0
-}
-
 /// How many lines a command printed, absent when the recorder says the whole count is not
 /// known.
 fn printed_lines(record: &StepRecord) -> Option<usize> {

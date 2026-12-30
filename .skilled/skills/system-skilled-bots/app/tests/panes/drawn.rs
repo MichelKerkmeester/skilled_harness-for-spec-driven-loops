@@ -291,10 +291,10 @@ const HEALTH_32: &str = r#"
 
 /// The first screen, with the waiting question standing as a screen in place of the input.
 const FIRST_80: &str = r#"
+ ✻ Asked you a question (21:05)
 
-Today
 
-21:05  ? asked you a question                                       Ctrl+T Steps
+
 
 
 

@@ -107,6 +107,11 @@ impl Selection {
                 Row::Text { from, .. } => from,
                 Row::Drawn => self.region.x,
             };
+            // The rule that parts the gutter of a changed line from its code is no text.
+            let divider = match kind {
+                Row::Text { from, .. } => gutter_divider(buffer, row, from),
+                _ => None,
+            };
             let mut line = String::new();
             let mut skip = 0usize;
             for column in self.region.x..self.region.right() {
@@ -117,7 +122,9 @@ impl Selection {
                 let symbol = symbol(buffer, column, row);
                 // A wide character's second cell belongs to the character, so it adds nothing.
                 skip = UnicodeWidthStr::width(symbol).saturating_sub(1);
-                if column >= from && self.covers(column, row) {
+                // The rule goes with one of the two blanks after it.
+                let ruled = divider.is_some_and(|at| column == at || column == at + 1);
+                if column >= from && !ruled && self.covers(column, row) {
                     line.push_str(symbol);
                 }
             }
@@ -170,6 +177,23 @@ fn symbol(buffer: &Buffer, column: u16, row: u16) -> &str {
     buffer
         .cell(Position::new(column, row))
         .map_or(" ", |cell| cell.symbol())
+}
+
+/// The column of the rule between the gutter and the code of a changed line whose copy starts at
+/// `from`. Such a row alone has the stem of its call three cells before its words, and nothing but
+/// a number and a sign between them and the rule.
+fn gutter_divider(buffer: &Buffer, row: u16, from: u16) -> Option<u16> {
+    let rule = |column: u16| matches!(symbol(buffer, column, row), "│" | "|");
+    let stem = from.checked_sub(3)?;
+    if !rule(stem) || symbol(buffer, stem + 1, row) != " " {
+        return None;
+    }
+    let gutter = |column: &u16| {
+        let cell = symbol(buffer, *column, row);
+        matches!(cell, " " | "+" | "-") || cell.bytes().all(|byte| byte.is_ascii_digit())
+    };
+    let end = (from..buffer.area.right()).find(|column| !gutter(column))?;
+    rule(end).then_some(end)
 }
 
 /// Whether a cell's symbol belongs to a word, a file path or a URL: anything but a blank, a
@@ -786,5 +810,28 @@ mod tests {
         let want = "pha two  three four five six seven omeg";
         assert_eq!(dragged(&mut state, from, to), want);
         assert_eq!(dragged(&mut state, to, from), want);
+    }
+
+    /// A copy of a changed line keeps its number, sign and code and leaves the gutter's rule out.
+    #[test]
+    fn a_copy_of_a_changed_line_leaves_out_the_gutter_divider() {
+        for (row, copy) in [
+            ("  │ ▌ 6+ │  a │ b", " 6+  a │ b"),
+            ("  |   7  |  a", " 7   a"),
+            ("    │ 6 │ quoted", "6 │ quoted"),
+        ] {
+            let buffer = buffer(&[row]);
+            let selection = Selection {
+                anchor: (0, 0),
+                head: (19, 0),
+                region: Rect::new(0, 0, 20, 1),
+            };
+            let from = if row.contains("quoted") { 6 } else { 5 };
+            let text = selection.text_in(&buffer, &|_| Row::Text {
+                from,
+                join: Join::Line,
+            });
+            assert_eq!(text, copy, "{row}");
+        }
     }
 }

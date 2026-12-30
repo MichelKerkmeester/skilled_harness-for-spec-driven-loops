@@ -192,17 +192,17 @@ The sheet that names the bots and listeners that need a look.
 <!-- component-pages:properties:start -->
 | Function | Takes | Gives | Meaning |
 |---|---|---|---|
-| `row_line` | `row: &HealthRow, look: &Look, width: usize, under: Style` | `Line<'static>` | One page row as a line in its role: a bot's name and state word in the panel's one bold, a listener that is down in the failure role, a calm or waiting line in the hint role, and every detail and fix command in the row role. The run detail sheet's rows draw in the roles its sections name: headings in the secondary bold, the diagnosis on the error band, fields with a muted label and their value's ink, and steps with the glyph in its state ink. |
+| `row_line` | `row: &HealthRow, look: &Look, width: usize, under: Style` | `Line<'static>` | One page row as a line in its role: a bot's name and state word in the panel's one bold, a listener that is down in the failure role, a calm or waiting line in the hint role, and every detail and fix command in the row role. A run's page rows draw as the conversation draws them: the mark that leads the row in its column, then each part of its words in its own ink. |
 | `more_below` | `left: usize, width: usize, look: &Look` | `Line<'static>` | The last row of a sheet that goes on: how many of its lines are below, in the longest form that fits. The keys that reach them stand in the footer. |
 | `wrapped_rows` | `main: Rect, state: &State` | `Vec<(u16, u16, Join)>` | The drawn rows of the sheet that carry on the row above, by screen row, with the column their words start on and how they join, so a copy reads a wrapped value whole. |
-| `draw_health` | `frame: &mut Frame, body: Rect, state: &State, look: &Look` | - | Draws the sheet in the place of the page: its title on the first row and its rows under it, the rows left over blank on the raised surface. The run detail draws a rule under its title. |
+| `draw_health` | `frame: &mut Frame, body: Rect, state: &State, look: &Look` | - | Draws the sheet in the place of the page: its title on the first row and its rows under it, the rows left over blank on the raised surface. |
 <!-- component-pages:properties:end -->
 
 ## Tokens
 
 <!-- component-pages:tokens:start -->
 <details>
-<summary><b>All 23 tokens</b></summary>
+<summary><b>All 20 tokens</b></summary>
 
 | Name | Value | Meaning |
 |---|---|---|
@@ -212,23 +212,20 @@ The sheet that names the bots and listeners that need a look.
 | `roles.row_selected` | `bold, reversed at 16 colours and in mono` | The row the cursor is on, which patches the row it lies over. |
 | `roles.flag_failed` | `error` | The header's flag for a failed run. |
 | `roles.hint` | `dim, dim at 16 colours and in mono` | A hint under a list or a prompt. |
-| `roles.day_heading` | `dim, bold` | The name of a day on the page, in bold secondary ink. |
-| `glyphs.rule` | `─ / -` | A horizontal rule. |
-| `roles.pane_rule` | `rule, dim at 16 colours and in mono` | The thin rounded rule around a pane that does not hold the keys. |
-| `roles.mark_done` | `done` | The mark for a run that finished. |
-| `roles.code_string` | `literal` | A quoted literal in a highlighted block. |
-| `roles.flag_stale` | `stale` | The header's warning that the readings are stale. |
+| `roles.md_bold` | `text, bold` | A reply's bold run. |
 | `roles.row_meta` | `faint` | A row's age and the muted second lines under it. |
-| `glyphs.done` | `✓ / +` | A run that finished. |
-| `glyphs.failed` | `× / x` | A run that failed. |
+| `roles.md_bullet` | `accent` | The mark that opens an item of a reply's list. |
+| `roles.turn_failed` | `error` | The reason a chat send failed, on its row above the input. |
+| `glyphs.reply` | `● / =` | The mark that opens a bot's reply. |
+| `roles.pane_rule` | `rule, dim at 16 colours and in mono` | The thin rounded rule around a pane that does not hold the keys. |
+| `glyphs.accent_bullet` | `◉ / o` | The mark that opens an item of a reply's list, drawn in the accent. |
 | `roles.pane_title` | `dim` | The title of a pane. |
-| `roles.pane_title_focus` | `text, bold` | The title of the pane that holds the keys, drawn on its rule. |
-| `roles.mark_needs_you` | `needs_you, bold at 16 colours and in mono` | The mark for a run waiting for an answer. |
-| `roles.footer_key_primary` | `text, bold` | The footer's primary key, the first key the mode draws, in bold primary ink. |
-| `roles.footer_key_secondary` | `dim` | Secondary ink keeps labels quieter than their keys. |
 | `glyphs.arrow_down` | `↓ / v` | An arrow pointing down. |
 | `roles.note` | `text` | A note beside the shell. |
-| `roles.panel_rule` | `accent, bold` | The rule a docked panel draws across its top, which sets it apart from the pane above. |
+| `glyphs.rule` | `─ / -` | A horizontal rule. |
+| `roles.composer_frame` | `accent` | The rounded frame around the chat input. |
+| `glyphs.composer_prompt` | `❯ / >` | The prompt in front of the composer. |
+| `roles.composer` | `text` | The line the operator types on. |
 
 </details>
 <!-- component-pages:tokens:end -->

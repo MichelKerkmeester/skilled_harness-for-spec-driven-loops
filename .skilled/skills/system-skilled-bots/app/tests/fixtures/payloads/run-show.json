@@ -20,7 +20,7 @@
       {
         "channel": "telegram",
         "target": "ops",
-        "state": "sent",
+        "state": "delivered",
         "evidence": "message 4411"
       }
     ],

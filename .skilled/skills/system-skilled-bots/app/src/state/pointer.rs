@@ -34,6 +34,8 @@ pub enum Button {
     /// Presses a key of the footer. The words belong to the name, because one key can stand there
     /// for `Read on` and a moment later for `Send No`.
     Footer(Key, String),
+    /// Writes the unsent line that asks why the open run failed. No one key stands for it.
+    AskWhy,
 }
 
 /// What the left button went down on.

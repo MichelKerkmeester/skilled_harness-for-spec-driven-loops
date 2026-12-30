@@ -9,6 +9,8 @@
 // ───────────────────────────────────────────────────────────────────
 
 use ratatui::layout::Rect;
+use std::collections::{BTreeMap, BTreeSet};
+use std::ops::Range;
 use unicode_width::UnicodeWidthStr;
 
 /// The rows of the run at work.
@@ -27,13 +29,13 @@ use self::talk::{
 use crate::ids::{EpochMs, Surface};
 use crate::layout::overlay::card::{card_content, card_view, saw, CardView};
 use crate::layout::overlay::question_screen::{question_screen_fits, ScreenRoom};
-use crate::model::{parse_utc, ItemEntry, Role, RunEntry};
+use crate::model::{parse_utc, ItemEntry, Role, RunEntry, RunState, TimelineEntry};
 use crate::state::card::{Card, Clock, Sort};
 use crate::state::{
-    chat_held_step_words, chat_queued_line, file_list_matches, history_matches, is_notice,
-    local_day, page_item_at, page_items, page_schedule, page_unread, waiting_items, working_run,
-    ChatFailed, ChatMode, ChatSending, NoticeKey, Overlay, PageItem, PaneState, Source, State,
-    StatusLine, Zone,
+    chat_held_step_words, chat_queued_line, closing_line, file_list_matches, history_matches,
+    is_notice, local_day, page_item_at, page_items, page_schedule, page_unread, run_standing,
+    shown_timeline, waiting_items, working_run, ChatFailed, ChatMode, ChatSending, NoticeKey,
+    Overlay, PageItem, PaneState, Source, State, StatusLine, Zone,
 };
 use crate::style::metrics::{composer_max_rows, BODY_MARGIN, COMPOSER_FRAMED_ROWS, NARROW_BELOW};
 use crate::text::draft::wrap_draft;
@@ -62,11 +64,7 @@ pub struct TextLine {
 /// One display line of the chat transcript, before the view styles it.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum ChatLine {
-    /// The chip for what stands above the window: how many whole messages are above it, which name
-    /// the operator line it shows, and how many display lines, which it counts.
-    Earlier(usize, usize),
-    /// The chip for the window that stands under part of the first message alone, holding how many
-    /// display lines are above it, since no whole message is.
+    /// The chip for what stands above the window, holding how many display lines are above it.
     EarlierLines(usize),
     /// The marker for the messages below the window, holding how many there are.
     Newer(usize),
@@ -96,9 +94,11 @@ pub enum ChatLine {
     /// The day line carrying the marker for the lines a cut window hides above it: the day, and
     /// how many display lines stand hidden above the window.
     DayMarked(i64, usize),
-    /// One row of the run at this index of the page's items: its head, or a row under it, which is
-    /// one of its last steps while the page holds those and its detail otherwise.
+    /// One row of the run at this index of the page's items, counted from 1: one of its last steps
+    /// while the page holds those and its detail otherwise.
     Event(usize, usize),
+    /// The line that closes the turn whose last entry is at this index of the page's items.
+    Closing(usize),
     /// One row of a finished run's kept steps: the run's id, the step's number (the run's own rows
     /// carry `kept::NO_STEP`) and the row within them, so a landing read finds the same row again.
     Kept(String, u64, usize),
@@ -462,11 +462,19 @@ pub(crate) fn chat_head_rows(state: &State) -> usize {
         + usize::from(chat_notice_row(state))
         + usize::from(chat_held_step(state).is_some())
         + usize::from(chat_search_open(state))
-        + usize::from(chat_queued_line(state).is_some())
+        + chat_queued_rows(state)
         + chat_file_list_rows(state)
         + usize::from(folded_question_stands(state))
         + working_line_rows(state)
         + input_air_rows(state)
+}
+
+/// The rows the queued block takes above the working line: the held line and what becomes of it.
+pub fn chat_queued_rows(state: &State) -> usize {
+    match chat_queued_line(state) {
+        Some(_) => 2,
+        None => 0,
+    }
 }
 
 /// The most file rows the open file list draws: five on a body of 14 rows or more, two below.
@@ -905,14 +913,39 @@ pub(crate) fn working_blank_above(state: &State) -> bool {
 }
 
 /// The rows of the blank directly above the composer's upper rule: one on a conversation page
-/// that draws a framed composer and is tall enough, none anywhere else.
+/// that draws a framed composer and is tall enough, none anywhere else. The marker that counts the
+/// lines under a scrolled window stands on the rule itself, so no blank parts them.
 pub(crate) fn input_air_rows(state: &State) -> usize {
-    usize::from(
-        state.conversation()
-            && state.size.rows >= TALK_AIR_FROM_ROWS
-            && page_has_composer(state)
-            && chat_composer_framed(state),
-    )
+    let dropped = state.chat_view.scroll_from_bottom > 0
+        && !working_line_stands(state)
+        && air_goes_to_a_scrolled_window(state);
+    usize::from(input_takes_air(state) && !dropped)
+}
+
+/// Whether the page is one that keeps a blank above the composer's upper rule at rest.
+fn input_takes_air(state: &State) -> bool {
+    state.conversation()
+        && state.size.rows >= TALK_AIR_FROM_ROWS
+        && page_has_composer(state)
+        && chat_composer_framed(state)
+}
+
+/// Whether a scrolled window takes the blank above the rule for itself, which it does while no
+/// fixed row but the working line docks between the two.
+fn air_goes_to_a_scrolled_window(state: &State) -> bool {
+    input_takes_air(state)
+        && chat_held_step(state).is_none()
+        && !chat_search_open(state)
+        && chat_queued_rows(state) == 0
+        && chat_file_list_rows(state) == 0
+        && !folded_question_stands(state)
+}
+
+/// The rows of a window at rest and of a scrolled one, read from the rows of the window drawn now.
+fn rest_and_scrolled_rows(state: &State, rows: usize) -> (usize, usize) {
+    let gives = air_goes_to_a_scrolled_window(state) && !working_line_stands(state);
+    let rest = rows.saturating_sub(usize::from(gives && state.chat_view.scroll_from_bottom > 0));
+    (rest, rest + usize::from(gives))
 }
 
 /// The rows the working line takes above the input: none while it stands nowhere, its own row on
@@ -978,8 +1011,8 @@ fn stop_question_drawn(state: &State) -> bool {
 /// A turn is its head row and its text lines. The head draws empty while the band and the mark
 /// name the speaker already, and stands where a blank separated the turns before, so a reply never
 /// sits against the message above it; where more than one speaker talks, a blank sets the head's
-/// quiet name row off from the words above it. A run is its head row and the detail row under it
-/// where the read carries one, and runs in a row stand together under one blank; a question and an
+/// quiet name row off from the words above it. A run is its steps or the detail its read carries,
+/// and one closing line stands under the last entry of each finished run; a question and an
 /// answer each stand under a blank of their own. A day line opens every day the page draws, the
 /// first one included, under a blank that sets it off from the page's top line, so the page always
 /// says which day its turns belong to.
@@ -1012,6 +1045,68 @@ fn replied(state: &State, run: &RunEntry) -> bool {
         && messages.any(|message| message.role == Role::Bot && message.run_id == run.run_id)
 }
 
+/// The run an entry of the page belongs to: its own for a run, and the run that wrote it for a
+/// reply. Absent for every other entry, and for a reply of a run the page's read does not list.
+pub fn entry_run<'a>(state: &'a State, item: &'a PageItem) -> Option<&'a RunEntry> {
+    match item {
+        PageItem::Run(run) | PageItem::KeptSteps(run) => Some(run),
+        PageItem::Message(index) => {
+            let message = state.chat.rows.messages.get(*index)?;
+            let id = message.run_id.as_deref()?;
+            if message.role != Role::Bot {
+                return None;
+            }
+            let entries = &shown_timeline(state)?.payload.as_ref()?.entries;
+            entries.iter().find_map(|entry| match entry {
+                TimelineEntry::Run(run) if run.run_id.as_deref() == Some(id) => Some(run),
+                _ => None,
+            })
+        }
+        _ => None,
+    }
+}
+
+/// The entries a closing line stands under, by their index: the last entry of each run that has
+/// ended. A run the working line still stands for has not ended for the page.
+fn turn_ends(state: &State, items: &[PageItem]) -> BTreeSet<usize> {
+    let working = working_run(state).filter(|_| working_line_stands(state));
+    let mut by_run: BTreeMap<&str, usize> = BTreeMap::new();
+    let mut ends = BTreeSet::new();
+    for (at, item) in items.iter().enumerate() {
+        let Some(run) = entry_run(state, item) else {
+            continue;
+        };
+        if working.is_some_and(|working| working.run_id == run.run_id)
+            || closing_line(state, run).is_none()
+        {
+            continue;
+        }
+        match run.run_id.as_deref() {
+            Some(id) => {
+                by_run.insert(id, at);
+            }
+            // A run that only stopped to ask has no id, and its one entry is its last.
+            None => {
+                ends.insert(at);
+            }
+        }
+    }
+    // While a read still lists the run that stopped to ask, the row its question brings stands for
+    // the same run and closes it alone.
+    let newest = by_run.iter().max_by_key(|(_, at)| **at).map(|(id, _)| *id);
+    if let Some(id) = newest.filter(|_| !ends.is_empty()) {
+        let asked = by_run
+            .get(id)
+            .and_then(|at| entry_run(state, &items[*at]))
+            .is_some_and(|run| run_standing(state, run).state == RunState::NeedsYou);
+        if asked {
+            by_run.remove(id);
+        }
+    }
+    ends.extend(by_run.into_values());
+    ends
+}
+
 /// Whether a question takes no answer any more, by its state or by the clock.
 pub(super) fn expired(state: &State, item: &ItemEntry) -> bool {
     parse_utc(&item.expires_at).is_some_and(|until| until <= state.now)
@@ -1025,8 +1120,15 @@ fn lines_of(state: &State, items: &[PageItem], width: usize, whole: bool) -> Vec
     // draw no day line between them and the group.
     let mut grouped: Vec<&str> = Vec::new();
     let block = block_rows(state, width).len();
+    let ends = turn_ends(state, items);
     // One reading for the whole page: either every message names its speaker or none does.
     let named = names_stand(state);
+    // A day line over a page that holds only today says nothing the reader does not know.
+    let today = local_day(state, state.now);
+    let days_told = items
+        .iter()
+        .filter_map(|item| page_item_at(state, item))
+        .any(|at| local_day(state, at) != today);
     for (at, item) in items.iter().enumerate() {
         // The open question stands in the screen at the foot of the page, not in the talk above it.
         if question_screen_open(state)
@@ -1042,8 +1144,10 @@ fn lines_of(state: &State, items: &[PageItem], width: usize, whole: bool) -> Vec
         };
         if let Some(now) = item_day {
             if day != Some(now) {
-                lines.push(ChatLine::Blank);
-                lines.push(ChatLine::Day(now));
+                if days_told {
+                    lines.push(ChatLine::Blank);
+                    lines.push(ChatLine::Day(now));
+                }
                 last_was_run = false;
             }
         }
@@ -1066,45 +1170,39 @@ fn lines_of(state: &State, items: &[PageItem], width: usize, whole: bool) -> Vec
                 last_was_run = false;
             }
             PageItem::Run(run) => {
-                if !lines.is_empty() && !last_was_run {
-                    lines.push(ChatLine::Blank);
-                }
-                // While the working line above the input stands for this very run, that line is
-                // the run's head row and the transcript draws no second head for it. The steps
-                // still stand here under the blank, with the row identities the scroll and the
-                // clicks use unchanged.
-                let head_is_the_working_line = working_line_stands(state)
-                    && run.run_id.is_some()
-                    && working_run(state).is_some_and(|working| working.run_id == run.run_id);
-                if !head_is_the_working_line {
-                    lines.push(ChatLine::Event(at, 0));
-                }
-                if block > 0 && run.run_id == state.steps.run_id {
-                    lines.extend((1..=block).map(|row| ChatLine::Event(at, row)));
+                // The steps of the run at work, or the detail of a run the talk holds no reply
+                // of. The working line above the input and the closing line say how it stands.
+                let rows = if block > 0 && run.run_id == state.steps.run_id {
+                    1..block + 1
                 } else if run.detail.is_some() && !replied(state, run) {
-                    lines.push(ChatLine::Event(at, 1));
+                    1..2
+                } else {
+                    1..1
+                };
+                if !rows.is_empty() {
+                    if !lines.is_empty() && !last_was_run {
+                        lines.push(ChatLine::Blank);
+                    }
+                    lines.extend(rows.map(|row| ChatLine::Event(at, row)));
+                    last_was_run = true;
                 }
-                last_was_run = true;
             }
             PageItem::KeptSteps(run) => {
-                let Some(run_id) = run.run_id.as_deref() else {
-                    continue;
-                };
+                let run_id = run.run_id.as_deref().unwrap_or_default();
                 let rows = kept::kept_rows(state, run_id, width);
-                if rows.is_empty() {
-                    continue;
+                if !rows.is_empty() {
+                    if !lines.is_empty() && !last_was_run {
+                        lines.push(ChatLine::Blank);
+                    }
+                    lines.extend(rows.into_iter().map(|row| {
+                        ChatLine::Kept(
+                            run_id.to_string(),
+                            row.step.unwrap_or(kept::NO_STEP),
+                            row.row,
+                        )
+                    }));
+                    last_was_run = true;
                 }
-                if !lines.is_empty() && !last_was_run {
-                    lines.push(ChatLine::Blank);
-                }
-                lines.extend(rows.into_iter().map(|row| {
-                    ChatLine::Kept(
-                        run_id.to_string(),
-                        row.step.unwrap_or(kept::NO_STEP),
-                        row.row,
-                    )
-                }));
-                last_was_run = true;
             }
             PageItem::Card(card) => {
                 if !lines.is_empty() {
@@ -1133,6 +1231,13 @@ fn lines_of(state: &State, items: &[PageItem], width: usize, whole: bool) -> Vec
                 grouped = group.iter().map(|item| item.id.0.as_str()).collect();
                 last_was_run = false;
             }
+        }
+        if ends.contains(&at) {
+            if !lines.is_empty() {
+                lines.push(ChatLine::Blank);
+            }
+            lines.push(ChatLine::Closing(at));
+            last_was_run = false;
         }
     }
     let carded = items.iter().any(|item| matches!(item, PageItem::Card(_)));
@@ -1367,18 +1472,18 @@ pub fn card_scroll(state: &State) -> Option<usize> {
     (state.chat_view.scroll_from_bottom > after).then_some(after)
 }
 
-/// Whether a display line opens an entry of the page: a turn's head, a run's head row or a card's
-/// head. The card's own cut at rest opens only at such a line, so no entry draws without its start.
+/// Whether a display line opens an entry of the page: a turn's head, the first row of a run's
+/// steps or a card's head. The card's own cut at rest opens only at such a line, so no entry draws without its start.
 fn opens_entry(line: &ChatLine) -> bool {
-    match line {
-        ChatLine::Kept(_, step, 0) => *step == kept::NO_STEP,
+    matches!(
+        line,
         ChatLine::Head(_)
-        | ChatLine::Event(_, 0)
-        | ChatLine::Card(_, 0)
-        | ChatLine::Answer(_, 0)
-        | ChatLine::Expired(_) => true,
-        _ => false,
-    }
+            | ChatLine::Kept(_, _, 0)
+            | ChatLine::Event(_, 1)
+            | ChatLine::Card(_, 0)
+            | ChatLine::Answer(_, 0)
+            | ChatLine::Expired(_)
+    )
 }
 
 /// Whether a display line is part of an entry of the page rather than a marker, a blank or a day.
@@ -1388,35 +1493,12 @@ fn entry_line(line: &ChatLine) -> bool {
         ChatLine::Text(_)
             | ChatLine::Head(_)
             | ChatLine::Event(..)
+            | ChatLine::Closing(_)
             | ChatLine::Kept(..)
             | ChatLine::Card(..)
             | ChatLine::Answer(..)
             | ChatLine::Expired(_)
     )
-}
-
-/// The messages whose whole turn stands above the first drawn line at `start`: a turn counts once
-/// its last line — its last text line — stands above the window, so a turn the window cuts in half
-/// counts as on screen, not above it.
-fn turns_above(lines: &[ChatLine], start: usize) -> usize {
-    let mut count = 0;
-    let mut at = 0;
-    while at < start {
-        if matches!(lines[at], ChatLine::Head(_)) {
-            let mut end = at + 1;
-            while end < lines.len() && matches!(lines[end], ChatLine::Text(_)) {
-                end += 1;
-            }
-            if end > start {
-                break;
-            }
-            count += 1;
-            at = end;
-        } else {
-            at += 1;
-        }
-    }
-    count
 }
 
 /// The transcript's display lines holding the search text, as indexes into `chat_lines`, oldest
@@ -1551,29 +1633,15 @@ fn collapse_spaces(chars: impl Iterator<Item = (char, usize)>) -> Vec<(char, usi
     out
 }
 
-/// The rows the marker for the messages below the window takes. A window of four rows or more
-/// gives it its own row and the blank above it, except a five-row window, which gives it the
-/// marker alone. A three-row window gives it the marker alone too. A shorter window gives it
-/// nothing, so its rows stay with the messages. The rows left for messages are therefore never
-/// exactly three, which is too few to hold the earlier marker, a blank and one message line.
-pub(super) fn chat_marker_rows(rows: usize) -> usize {
+/// The rows a scrolled window gives the lines of the transcript: every row but the marker over them
+/// and the one under them. A window of two rows or fewer draws no marker, and one of three keeps
+/// the jump marker alone, so its rows stay with the messages.
+fn chat_scrolled_room(rows: usize) -> usize {
     match rows {
-        0..=2 => 0,
-        3 | 5 => 1,
-        _ => 2,
+        0..=2 => rows,
+        3 => 2,
+        _ => rows - 2,
     }
-}
-
-/// The rows a scrolled window gives the lines above the scroll position, and whether the blank
-/// that sets the jump marker off them is among the rows it has.
-///
-/// The earlier marker and the blank under it take two rows and the jump marker one, so a window
-/// of four rows draws a single line. The blank above the jump marker is the first row spent: only
-/// a window with a line to spare, under a marker that keeps such a blank, spends one on it.
-pub(super) fn chat_scrolled_room(rows: usize) -> (usize, bool) {
-    let room = rows.saturating_sub(3);
-    let blank = room > 1 && chat_marker_rows(rows) > 1;
-    (room.saturating_sub(usize::from(blank)), blank)
 }
 
 /// The largest scroll a window of these rows takes over a transcript of this many lines.
@@ -1581,54 +1649,43 @@ pub(super) fn chat_scrolled_room(rows: usize) -> (usize, bool) {
 /// A scrolled window hides its rows behind the markers, so its last step is the one that brings
 /// the first line to the top of the lines it draws. A window of three rows or fewer keeps the room
 /// its marker rows leave it. A transcript that fits needs no marker or scroll.
-fn scroll_limit(rows: usize, len: usize) -> usize {
-    if len <= rows {
+fn scroll_limit((rest, scrolled): (usize, usize), len: usize) -> usize {
+    if len <= rest {
         0
-    } else if rows > 3 {
-        len.saturating_sub(chat_scrolled_room(rows).0)
     } else {
-        len.saturating_sub(rows.saturating_sub(chat_marker_rows(rows)))
+        len.saturating_sub(chat_scrolled_room(scrolled))
     }
 }
 
-/// The row above a window: the chip counting the display lines above it, with the count of the
-/// messages wholly above it where there are any, or a blank where nothing is above.
+/// The row above a window: the chip counting the display lines above it, or a blank where nothing
+/// is above.
 ///
 /// A blank row is the honest first row at the top of the conversation, where a count of zero would
 /// claim there are earlier lines to page up to.
-fn earlier_row(earlier: usize, lines_above: usize) -> ChatLine {
-    match (earlier, lines_above) {
-        (0, 0) => ChatLine::Blank,
-        (0, lines) => ChatLine::EarlierLines(lines),
-        (count, lines) => ChatLine::Earlier(count, lines),
+fn earlier_row(lines_above: usize) -> ChatLine {
+    match lines_above {
+        0 => ChatLine::Blank,
+        lines => ChatLine::EarlierLines(lines),
     }
 }
 
-/// The lines a scrolled window draws: the marker for the lines above it, the blank under it, the
-/// last lines above the scroll position and the jump marker, with the blank above the marker where
-/// the window has the row.
+/// The lines a scrolled window draws: the marker for the lines above it, the last lines above the
+/// scroll position and the jump marker, with no blank row between them.
 ///
 /// The lines are cut by line rather than at the start of a turn, so every row the window has draws
 /// a line of the conversation and one notch moves the text by one line. A cut that lands inside a
 /// turn leaves that turn's mark and its first lines above the window, on the rows the reader
 /// scrolled past.
 fn scrolled_window(lines: &[ChatLine], rows: usize, scroll: usize) -> Vec<ChatLine> {
-    let (room, blank) = chat_scrolled_room(rows);
     let end = lines.len() - scroll;
-    let start = end - room;
-    // A message counts as above the window once its whole turn stands above the first line the
-    // window draws.
-    let earlier = turns_above(lines, start);
+    let start = end - chat_scrolled_room(rows);
     // A message counts as below the window only while its first line is still to come.
     let newer = lines[end..]
         .iter()
         .filter(|line| matches!(line, ChatLine::Head(_)))
         .count();
-    let mut window = vec![earlier_row(earlier, start), ChatLine::Blank];
+    let mut window = vec![earlier_row(start)];
     window.extend(lines[start..end].iter().cloned());
-    if blank {
-        window.push(ChatLine::Blank);
-    }
     window.push(ChatLine::Newer(newer));
     window
 }
@@ -1667,7 +1724,7 @@ fn rest_window(lines: &[ChatLine], rows: usize, card_open: bool) -> RestWindow {
         };
     }
     RestWindow {
-        start: len - (rows - 2),
+        start: len - (rows - 1),
         end: len,
         marker: true,
     }
@@ -1713,7 +1770,7 @@ fn card_rest_window(lines: &[ChatLine], rows: usize) -> RestWindow {
         .map(|(index, _)| index)
         .collect();
     // The oldest entry whose lines all fit under the marker rows opens the window.
-    if let Some(at) = entries.iter().copied().find(|at| 2 + (len - at) <= rows) {
+    if let Some(at) = entries.iter().copied().find(|at| (len - at) < rows) {
         return RestWindow {
             start: at,
             end: len,
@@ -1722,21 +1779,22 @@ fn card_rest_window(lines: &[ChatLine], rows: usize) -> RestWindow {
     }
     // Drop status lines alone without claiming any conversation is hidden.
     if entries.last().is_some_and(|at| {
-        len.saturating_sub(rows) <= *at && !lines[at + rows - 2..len].iter().any(entry_line)
+        len.saturating_sub(rows) <= *at && !lines[at + rows - 1..len].iter().any(entry_line)
     }) {
         return tail;
     }
     if let Some(at) = entries.last().copied() {
         return RestWindow {
             start: at,
-            end: at + rows - 3,
+            end: at + rows - 2,
             marker: true,
         };
     }
     tail
 }
 
-/// The lines the transcript window draws at rest, top first.
+/// The lines the transcript window draws at rest, top first, with the index of the first line of
+/// the transcript among them. A window that opens on a day line can start above the cut.
 ///
 /// A cut window opens on the day line of the first day it draws: the divider carries the count of
 /// the lines above it at its right edge, so the count stands on the day it hides rather than on a
@@ -1755,13 +1813,13 @@ fn rest_lines(
     rows: usize,
     card_open: bool,
     empty: impl Fn(&ChatLine) -> bool,
-) -> Vec<ChatLine> {
+) -> (Vec<ChatLine>, usize) {
     let rest = rest_window(lines, rows, card_open);
     // Only the card's own cut stops short of the transcript's end, under an entry too tall for
     // the window, and the marker that names the lines below it takes a row of its own.
     let below = rest.end < lines.len();
     if !rest.marker {
-        return lines[rest.start..rest.end].to_vec();
+        return (lines[rest.start..rest.end].to_vec(), rest.start);
     }
     // The window opens on the last day line that still leaves room for the lines under it: the
     // divider of the first day the cut would draw, so no turn is cut out from under its head.
@@ -1780,7 +1838,7 @@ fn rest_lines(
                     let mut window = lines[anchor..rest.end].to_vec();
                     let fill = rows.saturating_sub(window.len());
                     window.extend(std::iter::repeat_n(ChatLine::Blank, fill));
-                    return window;
+                    return (window, anchor);
                 }
                 let mut content = lines[anchor + 1..rest.end].to_vec();
                 let leftover = rows.saturating_sub(1 + content.len() + usize::from(below));
@@ -1796,26 +1854,18 @@ fn rest_lines(
                 if below {
                     window.push(ChatLine::Below(below_count(lines, rest.end)));
                 }
-                return window;
+                return (window, anchor);
             }
         }
     }
-    // No day line reaches: the window keeps the earlier marker row it always had, and a message
-    // counts as above it once its whole turn stands above the first line drawn.
-    // The marker always takes the first row, so it never moves while the talk grows, and one blank
-    // parts it from the talk. A cut that lands on an empty row has that blank already, so the row
-    // it saves goes to the line before the cut.
-    let brings_blank = lines[rest.start..rest.end].first().is_some_and(&empty);
-    let start = rest.start - usize::from(brings_blank);
-    let mut window = vec![earlier_row(turns_above(lines, start), start)];
-    if !brings_blank {
-        window.push(ChatLine::Blank);
-    }
-    window.extend_from_slice(&lines[start..rest.end]);
+    // No day line reaches: the window keeps the earlier marker row it always had. It always takes
+    // the first row, so it never moves while the talk grows.
+    let mut window = vec![earlier_row(rest.start)];
+    window.extend_from_slice(&lines[rest.start..rest.end]);
     if below {
         window.push(ChatLine::Below(below_count(lines, rest.end)));
     }
-    window
+    (window, rest.start)
 }
 
 /// Whether a line draws as an empty row at this width: a blank, a head that names no speaker, and
@@ -1846,6 +1896,7 @@ fn below_count(lines: &[ChatLine], end: usize) -> usize {
                 ChatLine::Text(_)
                     | ChatLine::Head(_)
                     | ChatLine::Event(..)
+                    | ChatLine::Closing(_)
                     | ChatLine::Kept(..)
                     | ChatLine::Card(..)
                     | ChatLine::Answer(..)
@@ -1874,60 +1925,133 @@ fn below_count(lines: &[ChatLine], end: usize) -> usize {
 /// stops where the first line reaches the top of the window, and a transcript that fits its window
 /// whole does not scroll at all.
 pub fn chat_window(state: &State, width: usize, rows: usize) -> Vec<ChatLine> {
+    chat_window_counted(state, width, rows).0
+}
+
+/// A window of the transcript with the lines of the talk it draws.
+struct Window {
+    /// The rows it draws, markers and blanks included.
+    lines: Vec<ChatLine>,
+    /// The display lines it leaves below a scrolled position.
+    below: usize,
+    /// The display lines of the talk that stand in it, by their index in the transcript.
+    talk: Range<usize>,
+}
+
+/// The display lines of the transcript the window draws now, by index.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct DrawnTalk {
+    /// From the first line that carries words to the last, or the whole cut where none does.
+    pub lines: Range<usize>,
+    /// Whether any line in it carries words rather than a blank, a name or a day.
+    pub words: bool,
+}
+
+/// What of the talk the window draws now. The page keys size their steps from this, so a step
+/// never passes a line the window has not drawn, two pages share words and no page is wordless.
+pub fn chat_talk_drawn(state: &State) -> DrawnTalk {
+    let width = chat_width(state);
+    chat_talk_drawn_over(state, &chat_lines(state, width), width)
+}
+
+/// The same over display lines already built. The lines do not depend on the scroll, so a page
+/// key builds them once and measures every probe of the press against the same ones.
+pub fn chat_talk_drawn_over(state: &State, lines: &[ChatLine], width: usize) -> DrawnTalk {
+    let talk = window_drawn(state, lines, width, chat_window_rows(state)).talk;
+    let carries = |at: &usize| {
+        !matches!(lines[*at], ChatLine::Day(_) | ChatLine::Head(_))
+            && !empty_row(state, &lines[*at], width)
+    };
+    match (talk.clone().find(carries), talk.clone().rev().find(carries)) {
+        (Some(first), Some(last)) => DrawnTalk {
+            lines: first..last + 1,
+            words: true,
+        },
+        _ => DrawnTalk {
+            lines: talk,
+            words: false,
+        },
+    }
+}
+
+/// The window of [`chat_window`] with the count of the display lines it leaves below a scrolled
+/// position. A window at rest and the open card's own window count none.
+pub(crate) fn chat_window_counted(
+    state: &State,
+    width: usize,
+    rows: usize,
+) -> (Vec<ChatLine>, usize) {
     let lines = chat_lines(state, width);
-    if let Some(window) = open_card_window(state, &lines, rows) {
+    let window = window_drawn(state, &lines, width, rows);
+    (window.lines, window.below)
+}
+
+fn window_drawn(state: &State, lines: &[ChatLine], width: usize, rows: usize) -> Window {
+    if let Some(window) = open_card_window(state, lines, rows) {
         return window;
     }
     // A scrolled reader keeps the turn rows when the fixed working rows appear. Measure the
     // window at its former height, then spend marker rows rather than moving the text.
     let fixed = match state.chat_view.scroll_from_bottom {
         0 => 0,
-        _ => working_line_rows(state),
+        // The former height also held no blank above the rule, which the working row brings back.
+        _ => match working_line_rows(state) {
+            0 => 0,
+            working => working + usize::from(air_goes_to_a_scrolled_window(state)),
+        },
     };
-    let reference_rows = rows.saturating_add(fixed);
-    let window = transcript_window(state, &lines, width, reference_rows);
+    // A reference of three rows or fewer cuts on entries, so trimming it to the rows left would
+    // pass over lines that no scroll step then draws. Such a window is measured as it is.
+    let reference_rows = match rows.saturating_add(fixed) {
+        small if small <= 3 && state.chat_view.scroll_from_bottom > 0 => rows,
+        reference => reference,
+    };
+    let window = transcript_window(state, lines, width, reference_rows);
     if state.chat_view.scroll_from_bottom == 0
         && (!page_holds_card(state) || question_screen_open(state))
     {
-        return keep_question(&lines, rows, window);
+        return keep_question(lines, rows, window);
     }
     if fixed > 0 {
-        fit_scrolled_working_row(window, rows, reference_rows, |line| {
-            empty_row(state, line, width)
-        })
+        fit_scrolled_working_row(window, rows)
     } else {
         window
     }
 }
 
-/// Fits a scrolled window measured before the fixed working rows stood into the rows left for it,
-/// one row at a time. The blank rows over the jump marker go first, since no text moves then, next
-/// the one under the top marker; a turn row is spent only where no blank is left to spend. A head
-/// that names no speaker draws as a blank row, so it counts as one.
-fn fit_scrolled_working_row(
-    mut window: Vec<ChatLine>,
-    rows: usize,
-    reference_rows: usize,
-    empty: impl Fn(&ChatLine) -> bool,
-) -> Vec<ChatLine> {
-    let (_, blank) = chat_scrolled_room(reference_rows);
-    while window.len() > rows {
-        let last = window.len().saturating_sub(1);
-        if reference_rows > 3 {
-            if blank && last > 0 && empty(&window[last - 1]) {
-                window.remove(last - 1);
-            } else if window.len() > 2 && empty(&window[1]) {
-                window.remove(1);
-            } else {
-                window.truncate(rows);
-            }
-        } else if matches!(window.last(), Some(ChatLine::Newer(_))) {
-            window.pop();
+/// Fits a scrolled window measured before the fixed working rows stood into the rows left for it.
+/// The top of the window stays, so no text moves, and each line the foot gives up is counted. A
+/// window of two rows has none to give the jump marker, so it goes before the talk does, and a
+/// window of one row gives up the marker above too, so it still draws a line of the talk.
+fn fit_scrolled_working_row(window: Window, rows: usize) -> Window {
+    let Window {
+        mut lines,
+        mut below,
+        talk,
+    } = window;
+    let tail = usize::from(matches!(lines.last(), Some(ChatLine::Newer(_))));
+    let mut lead = lines.len().saturating_sub(talk.len() + tail);
+    while lines.len() > rows {
+        let marked = matches!(lines.last(), Some(ChatLine::Newer(_)));
+        if marked && rows > 2 && lines.len() > 2 {
+            lines.remove(lines.len() - 2);
+            below += 1;
+        } else if marked {
+            lines.pop();
+        } else if rows == 1 && lead > 0 {
+            lines.remove(0);
+            lead -= 1;
         } else {
-            window.truncate(rows);
+            lines.truncate(rows);
         }
     }
-    window
+    let tail = usize::from(matches!(lines.last(), Some(ChatLine::Newer(_))));
+    let end = talk.start + lines.len().saturating_sub(lead + tail);
+    Window {
+        lines,
+        below,
+        talk: talk.start..end.min(talk.end),
+    }
 }
 
 /// The window that ends on the open card, which stands whole in it. Absent while no box is open or
@@ -1937,7 +2061,7 @@ fn fit_scrolled_working_row(
 /// at the foot like the place one types. A page that is cut starts on the count of the lines above
 /// where four rows or more are left to it, and a single row holds the line that led to the question
 /// rather than a blank.
-fn open_card_window(state: &State, lines: &[ChatLine], rows: usize) -> Option<Vec<ChatLine>> {
+fn open_card_window(state: &State, lines: &[ChatLine], rows: usize) -> Option<Window> {
     let at = open_card_index(state)?;
     let of_card = |line: &ChatLine| matches!(line, ChatLine::Card(item, _) if *item == at);
     let head = lines.iter().position(of_card)?;
@@ -1960,27 +2084,34 @@ fn open_card_window(state: &State, lines: &[ChatLine], rows: usize) -> Option<Ve
         let start = above.len() - room;
         window.extend_from_slice(&above[start..]);
         if room > 3 {
-            window[0] = earlier_row(turns_above(lines, start + 1), start + 1);
+            window[0] = earlier_row(start + 1);
         }
     } else {
         window.extend_from_slice(above);
         window.resize(room, ChatLine::Blank);
     }
+    // The rows of the talk above the card, less the marker that counts what stands over them.
+    let first = head - room.min(above.len()) + usize::from(room > 3 && room < head);
     window.extend_from_slice(&lines[head..end]);
-    Some(window)
+    Some(Window {
+        lines: window,
+        below: 0,
+        talk: first..end,
+    })
 }
 
 /// The window at rest with a question at rest whole enough to read. A command with no question above
 /// it says nothing, so a window that would cut the question off its last card starts on the
 /// question instead: as many of the rows under it as fit follow it, then the count of the lines left out and the
 /// status lines that stand under the card.
-fn keep_question(lines: &[ChatLine], rows: usize, window: Vec<ChatLine>) -> Vec<ChatLine> {
+fn keep_question(lines: &[ChatLine], rows: usize, drawn: Window) -> Window {
+    let window = &drawn.lines;
     let last = lines.iter().rposition(entry_line);
     let Some((last, card)) = last.and_then(|at| match lines[at] {
         ChatLine::Card(card, _) => Some((at, card)),
         _ => None,
     }) else {
-        return window;
+        return drawn;
     };
     let is = |line: &ChatLine, row: usize| matches!(line, ChatLine::Card(at, of) if *at == card && *of == row);
     let under = |line: &ChatLine| matches!(line, ChatLine::Card(at, of) if *at == card && *of > 1);
@@ -1990,56 +2121,69 @@ fn keep_question(lines: &[ChatLine], rows: usize, window: Vec<ChatLine>) -> Vec<
         .filter(|line| !matches!(line, ChatLine::Blank))
         .collect();
     let Some(question) = lines.iter().position(|line| is(line, 1)).filter(|_| cut) else {
-        return window;
+        return drawn;
     };
     let room = rows.saturating_sub(status.len());
     // Beside a status the question needs its own row and the one that counts the rows under it.
     if room == 0 || (room == 1 && !status.is_empty()) {
-        return window;
+        return drawn;
     }
     let end = last + 1;
     let mut kept = Vec::with_capacity(rows);
+    let mut shown = end;
     if end - question <= room {
         kept.extend_from_slice(&lines[question..end]);
     } else if room == 1 {
+        shown = question + 1;
         kept.push(lines[question].clone());
     } else {
         // A window with a row to spare still says how much stands above.
         if room > 3 {
-            kept.push(earlier_row(turns_above(lines, question), question));
+            kept.push(earlier_row(question));
         }
         let stop = question + room - 1 - kept.len();
         kept.extend_from_slice(&lines[question..stop]);
         kept.push(ChatLine::Below(end - stop));
+        shown = stop;
     }
     kept.extend(status.into_iter().cloned());
-    kept
+    Window {
+        lines: kept,
+        below: 0,
+        talk: question..shown,
+    }
 }
 
 /// The lines the transcript window draws before the open card claims its rows.
-fn transcript_window(
-    state: &State,
-    lines: &[ChatLine],
-    width: usize,
-    rows: usize,
-) -> Vec<ChatLine> {
+fn transcript_window(state: &State, lines: &[ChatLine], width: usize, rows: usize) -> Window {
     let len = lines.len();
     let scroll = state
         .chat_view
         .scroll_from_bottom
-        .min(scroll_limit(rows, len));
+        .min(scroll_limit(rest_and_scrolled_rows(state, rows), len));
     if rows > 3 {
         return match scroll {
-            0 => rest_lines(lines, rows, cuts_by_entry(state, lines, rows), |line| {
-                empty_row(state, line, width)
-            }),
-            _ => scrolled_window(lines, rows, scroll),
+            0 => {
+                let cut = cuts_by_entry(state, lines, rows);
+                let (window, first) =
+                    rest_lines(lines, rows, cut, |line| empty_row(state, line, width));
+                Window {
+                    lines: window,
+                    below: 0,
+                    talk: first..rest_window(lines, rows, cut).end,
+                }
+            }
+            _ => Window {
+                lines: scrolled_window(lines, rows, scroll),
+                below: scroll,
+                talk: len - scroll - chat_scrolled_room(rows)..len - scroll,
+            },
         };
     }
     // A window of three rows or fewer keeps the whole-turn cut and the scroll step it always had,
     // so its few rows stay with the conversation rather than with markers.
-    let marker = chat_marker_rows(rows);
-    let tail = if scroll > 0 { marker } else { 0 };
+    // Only a three-row window has a row to give the jump marker.
+    let tail = usize::from(rows == 3 && scroll > 0);
     let room = rows - tail;
     let mut end = len - scroll;
     if len > rows {
@@ -2060,28 +2204,35 @@ fn transcript_window(
                 .map_or(first + 1, |at| at + 1);
         }
     }
-    let mut window = lines[end.saturating_sub(room)..end].to_vec();
+    let start = end.saturating_sub(room);
+    let mut window = lines[start..end].to_vec();
     // The marker is the jump-to-bottom button, so it stands whenever the window is scrolled, also
     // when the scroll hides only the lines under the newest message and it has no message to count.
     if tail > 0 {
-        if tail > 1 {
-            window.push(ChatLine::Blank);
-        }
         let newer = lines[end..]
             .iter()
             .filter(|line| matches!(line, ChatLine::Head(_)))
             .count();
         window.push(ChatLine::Newer(newer));
     }
-    window
+    Window {
+        lines: window,
+        below: len - end,
+        talk: start..end,
+    }
 }
 
 /// The largest scroll the window takes: the display lines that do not fit above it, so the last
 /// step still reaches the first line. A transcript that fits its window whole takes no scroll.
 pub fn chat_max_scroll(state: &State) -> usize {
-    let rows = chat_window_rows(state);
-    let len = chat_lines(state, chat_width(state)).len();
-    scroll_limit(rows, len)
+    chat_max_scroll_over(state, &chat_lines(state, chat_width(state)))
+}
+
+/// The same over display lines already built, so a page key measures its whole press against
+/// the one build it made.
+pub fn chat_max_scroll_over(state: &State, lines: &[ChatLine]) -> usize {
+    let rows = rest_and_scrolled_rows(state, chat_window_rows(state));
+    scroll_limit(rows, lines.len())
 }
 
 /// The transcript window's scroll steps at one size, shared by the window the pane draws and the
@@ -2095,43 +2246,27 @@ pub struct ChatScroll {
     pub base: usize,
     /// The scroll one line up from the window at rest makes.
     pub line: usize,
-    /// The scroll one page up from the window at rest makes, its first line still drawn.
-    pub from_rest: usize,
-    /// The scroll one page up from a scrolled window makes, its last line still drawn.
-    pub page: usize,
 }
 
 /// The transcript window's scroll steps at the state's size.
 ///
 /// The scroll counts display lines up from the transcript's last line. Under the line cut the
 /// window at rest ends on that line; under the card's own cut it can stop short of it, and the
-/// steps then count from the line that window really ends on. A page keeps one line of the text in
-/// view, so the line the window drew before the key is the last one it draws after: no line of the
-/// conversation is a page away from the ones drawn.
+/// steps then count from the line that window really ends on.
 pub fn chat_scroll(state: &State) -> ChatScroll {
-    let rows = chat_window_rows(state);
-    let lines = chat_lines(state, chat_width(state));
+    chat_scroll_over(state, &chat_lines(state, chat_width(state)))
+}
+
+/// The same over display lines already built, for the same reason as [`chat_max_scroll_over`].
+pub fn chat_scroll_over(state: &State, lines: &[ChatLine]) -> ChatScroll {
+    let (rows, scrolled) = rest_and_scrolled_rows(state, chat_window_rows(state));
     let len = lines.len();
-    let rest = rest_window(&lines, rows, cuts_by_entry(state, &lines, rows));
-    let most = scroll_limit(rows, len);
+    let rest = rest_window(lines, rows, cuts_by_entry(state, lines, rows));
+    let most = scroll_limit((rows, scrolled), len);
     let base = len.saturating_sub(rest.end);
-    // A window of three rows or fewer keeps the page it always had.
-    let page = if rows > 3 {
-        chat_scrolled_room(rows).0.saturating_sub(1).max(1)
-    } else {
-        rows
-    };
-    let line = (base + 1).min(most);
     ChatScroll {
         base,
-        line,
-        from_rest: if rows > 3 {
-            // The first line the window at rest drew is the last one the page from rest draws.
-            len.saturating_sub(rest.start + 1).min(most).max(line)
-        } else {
-            page.min(most)
-        },
-        page,
+        line: (base + 1).min(most),
     }
 }
 
@@ -2145,8 +2280,8 @@ mod tests {
         let rows = 8;
         for len in [rows - 1, rows] {
             let lines: Vec<_> = (0..len).map(|line| ChatLine::Card(0, line)).collect();
-            assert_eq!(rest_lines(&lines, rows, true, |_| false), lines);
-            assert_eq!(scroll_limit(rows, len), 0);
+            assert_eq!(rest_lines(&lines, rows, true, |_| false).0, lines);
+            assert_eq!(scroll_limit((rows, rows), len), 0);
         }
     }
 

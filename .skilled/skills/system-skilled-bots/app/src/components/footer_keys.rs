@@ -22,8 +22,9 @@ use crate::components::key_fit::fit_keys;
 use crate::components::status_line::without_speaker;
 use crate::keys::{Action, Context, FooterLine, Key, KeyMatch, Row};
 use crate::layout::chat::card_once_seen;
+use crate::model::{RunEntry, TimelineEntry};
 use crate::state::card::{Answer, Arrows, Card, Change, Clock, Enter, Esc, Sort};
-use crate::state::{Button, State};
+use crate::state::{Button, State, ASK_WHY_HINT};
 use crate::style::look::{Look, Tier};
 use crate::style::metrics::LIVE_PANEL_FROM;
 use crate::style::sheet::{ARROWS_MOVE, ARROWS_SCROLL, ARROWS_UNTIL, SHEET};
@@ -450,14 +451,38 @@ fn menu_place(state: &State) -> Place {
     }
 }
 
+/// The short form of the words of a run's page that ask why its run failed.
+const ASK_WHY_SHORT: &str = "/ask why";
+
+/// The button a hint makes, absent where a click on it would do nothing.
+fn hint_button(hint: &Hint) -> Option<Button> {
+    match hint.key {
+        Some(key) => Some(Button::Footer(key, hint.label.clone())),
+        None => [ASK_WHY_HINT, ASK_WHY_SHORT]
+            .contains(&hint.label.as_str())
+            .then_some(Button::AskWhy),
+    }
+}
+
 fn health_place(state: &State) -> Place {
     let health = state.health.as_ref();
     if health.is_some_and(|health| health.run.is_some()) {
+        // A run's page names its keys in words, in the order a reader of a failure needs them.
+        let worded = |action: Action, words: &str| {
+            bound(state, action).map(|row| Hint {
+                label: words.to_string(),
+                key: row.key,
+            })
+        };
+        // Asking why is typed, so its words stand for no key and a click on them asks.
+        let ask = Hint {
+            label: ASK_WHY_HINT.to_string(),
+            key: None,
+        };
         let hints = [
-            bound(state, Action::Close),
-            bound(state, Action::OpenLive),
-            Some(silent(ARROWS_SCROLL)),
-            bound(state, Action::AskFailed),
+            Some(ask).filter(|_| crate::state::sheet_asks_why(state)),
+            worded(Action::OpenLive, "Ctrl+T shows the steps"),
+            worded(Action::Close, "Esc goes back"),
         ];
         return Place {
             chip: "RUN",
@@ -726,6 +751,70 @@ fn bar(state: &State, width: usize) -> Bar {
     }
 }
 
+/// The key hints of a run's page as one row, parted by the separator. A narrow row takes the short
+/// words and then lets whole hints go, the steps first and the way back never.
+fn run_bar(state: &State, width: usize) -> Bar {
+    let mut hints = health_place(state).hints;
+    let cells = |hints: &[Hint]| {
+        1 + hints.iter().map(|hint| hint.label.width()).sum::<usize>()
+            + 3 * hints.len().saturating_sub(1)
+    };
+    if cells(&hints) > width {
+        for hint in &mut hints {
+            hint.label = hint
+                .label
+                .replace(ASK_WHY_HINT, ASK_WHY_SHORT)
+                .replace("shows the steps", "steps")
+                .replace("goes back", "back");
+        }
+    }
+    // The way back stands last. The steps stand before it and are needed less than the reason.
+    while cells(&hints) > width && hints.len() > 1 {
+        hints.remove(hints.len() - 2);
+    }
+    Bar {
+        chip: None,
+        hints,
+        gap: 3,
+    }
+}
+
+/// The hint row of a run's page: each key with its words, clickable as the status bar's are.
+pub fn run_hint(state: &State, look: &Look, width: usize) -> Line<'static> {
+    let ink = look.role(|roles| roles.hint);
+    let separator = look.glyph(|glyphs| glyphs.separator);
+    let bar = run_bar(state, width);
+    let words: Vec<&str> = bar.hints.iter().map(|hint| hint.label.as_str()).collect();
+    let line = Line::styled(format!(" {}", words.join(&format!(" {separator} "))), ink);
+    let row = Rect::new(0, 0, u16::try_from(width).unwrap_or(u16::MAX), 1);
+    hovered(state, look, line, row, &bar)
+}
+
+/// The line with the hint under the pointer drawn as a button.
+fn hovered(
+    state: &State,
+    look: &Look,
+    mut line: Line<'static>,
+    area: Rect,
+    bar: &Bar,
+) -> Line<'static> {
+    if let Some(over @ (Button::Footer(..) | Button::AskWhy)) = state.hover.as_ref() {
+        let armed = state.armed.as_ref().and_then(|armed| armed.button.as_ref());
+        let shows = Shows {
+            over: true,
+            pressed: armed == Some(over),
+            ..Shows::default()
+        };
+        for (start, end, hint) in hint_spans(area, bar) {
+            if hint_button(hint).as_ref() == Some(over) {
+                let cells = usize::from(start - area.x)..usize::from(end - area.x);
+                line = button_cells(look, line, cells, shows);
+            }
+        }
+    }
+    line
+}
+
 /// The words of a bar in one line, without the margin that stands before it.
 fn text_of(bar: &Bar) -> String {
     bar.chip
@@ -819,11 +908,21 @@ fn hint_spans(area: Rect, bar: &Bar) -> Vec<(u16, u16, &Hint)> {
     spans
 }
 
-/// The row of the status bar and the bar it draws now, absent where the frame has no such row.
+/// The row of the key hints and the bar it draws now, absent where the frame has no such row.
 ///
 /// A conversation has none, so no click there may stand for a key nobody sees. A question that takes
 /// its whole window is the one that draws the bar.
 fn drawn_bar(state: &State) -> Option<(Rect, Bar)> {
+    if state.run_sheet() {
+        // The hints stand between the two rules over the footer.
+        let rows = state.size.rows;
+        if !crate::layout::palette::run_hint_stands(rows) {
+            return None;
+        }
+        let row = rows.checked_sub(crate::layout::palette::run_foot(rows))?;
+        let band = Rect::new(0, row, state.size.cols, 1);
+        return Some((band, run_bar(state, usize::from(band.width))));
+    }
     let question = state.overlay.is_some() && crate::layout::chat::question_page(state);
     if state.conversation() && !question {
         return None;
@@ -848,7 +947,7 @@ fn drawn_bar(state: &State) -> Option<(Rect, Bar)> {
 /// The warning a drawn header line has no room for. A view without that line hands none over.
 fn handed_over(state: &State, look: &Look) -> Option<String> {
     let cols = state.size.cols;
-    if state.run_sheet() || (state.live.is_some() && cols < LIVE_PANEL_FROM) {
+    if state.live.is_some() && cols < LIVE_PANEL_FROM {
         return None;
     }
     crate::components::header::top_bar(state, cols, look).overflow
@@ -863,7 +962,7 @@ pub fn footer_buttons(state: &State) -> Vec<(Button, Rect)> {
         .into_iter()
         .filter_map(|(start, end, hint)| {
             let cells = Rect::new(start, band.y, end.saturating_sub(start), 1);
-            Some((Button::Footer(hint.key?, hint.label.clone()), cells))
+            Some((hint_button(hint)?, cells))
         })
         .collect()
 }
@@ -932,21 +1031,7 @@ pub fn draw(frame: &mut Frame, area: Rect, state: &State, look: &Look, status: &
             line.push_span(Span::styled(text, style));
         }
     }
-    if let Some(over @ Button::Footer(key, words)) = state.hover.as_ref() {
-        let armed = state.armed.as_ref().and_then(|armed| armed.button.as_ref());
-        let shows = Shows {
-            over: true,
-            pressed: armed == Some(over),
-            ..Shows::default()
-        };
-        for (start, end, hint) in hint_spans(area, &bar) {
-            if hint.key == Some(*key) && hint.label == *words {
-                let cells = usize::from(start - area.x)..usize::from(end - area.x);
-                line = button_cells(look, line, cells, shows);
-            }
-        }
-    }
-    frame.render_widget(Paragraph::new(line), area);
+    frame.render_widget(Paragraph::new(hovered(state, look, line, area, &bar)), area);
 }
 
 /// The two quiet lines at the foot of a conversation page, drawn as the last rows of the composer's
@@ -959,16 +1044,71 @@ pub fn draw(frame: &mut Frame, area: Rect, state: &State, look: &Look, status: &
 /// knows of the shown bot's last run on the left and the model the run asked for at the right,
 /// each value left out where the app does not know it.
 pub fn page_footer(state: &State, look: &Look, width: usize) -> Vec<Line<'static>> {
+    let bot = state.chat_view.bot.as_ref().map(|bot| bot.0.as_str());
     vec![
-        footer_place_line(state, look, width),
+        footer_place_line(state, look, width, bot, true),
         footer_run_line(state, look, width),
     ]
 }
 
-/// The folder name of the checkout, absent while the path names no folder.
-fn checkout_folder(checkout: &str) -> Option<String> {
-    std::path::Path::new(checkout)
-        .file_name()
+/// The same two rows under a run's page, for the bot that ran and the run itself: its own tokens
+/// and cost, and the model where the steps held are this run's, from the live store while it
+/// names the run and else from the run's kept store.
+pub fn run_footer(state: &State, look: &Look, width: usize) -> Vec<Line<'static>> {
+    let read = state.health.as_ref().and_then(|open| open.run.as_ref());
+    let run = read.and_then(|read| read.detail.as_ref());
+    let bot = run
+        .map(|run| run.bot_id.as_str())
+        .filter(|id| !id.is_empty());
+    let shown = state.chat_view.bot.as_ref().map(|bot| bot.0.as_str());
+    let store = run.and_then(|run| state.steps_of(&run.run_id));
+    let usage = store.map(|store| store.usage());
+    let cost = run
+        .and_then(|run| run.cost_usd)
+        .or_else(|| usage.as_ref().and_then(|usage| usage.cost_usd));
+    let tokens = usage
+        .as_ref()
+        .map_or((None, None), |usage| (usage.tokens_in, usage.tokens_out));
+    let left = spent_words(look, tokens, cost.map(|cost| format!("${cost:.4}")));
+    let model = store.and_then(|store| store.run.as_ref()?.model.as_deref());
+    let separator = look.glyph(|glyphs| glyphs.separator);
+    let right = model.map_or_else(String::new, |model| model_words(model, separator));
+    vec![
+        footer_place_line(state, look, width, bot.or(shown), false),
+        split_line(look, width, left, right),
+    ]
+}
+
+/// The tokens a run took in and gave out and what it cost, each left out where it is not known.
+fn spent_words(
+    look: &Look,
+    (tokens_in, tokens_out): (Option<u64>, Option<u64>),
+    cost: Option<String>,
+) -> String {
+    let up = look.glyph(|glyphs| glyphs.arrow_up);
+    let down = look.glyph(|glyphs| glyphs.arrow_down);
+    let tokens: Vec<String> = [(up, tokens_in), (down, tokens_out)]
+        .into_iter()
+        .filter_map(|(arrow, tokens)| Some(format!("{arrow}{}", compact_tokens(tokens?))))
+        .collect();
+    let tokens = Some(tokens.join(" ")).filter(|tokens| !tokens.is_empty());
+    let parts: Vec<String> = tokens.into_iter().chain(cost).collect();
+    let separator = look.glyph(|glyphs| glyphs.separator);
+    parts.join(&format!(" {separator} "))
+}
+
+/// The place of the checkout: from the operator's home folder where it stands under it, else its
+/// folder name. Absent while the path names no folder.
+fn checkout_folder(checkout: &str, home: Option<&std::path::Path>) -> Option<String> {
+    let path = std::path::Path::new(checkout);
+    let under_home = home
+        .filter(|home| home.parent().is_some())
+        .and_then(|home| path.strip_prefix(home).ok())
+        .filter(|rest| !rest.as_os_str().is_empty());
+    if let Some(rest) = under_home {
+        return Some(format!("~/{}", rest.to_string_lossy()));
+    }
+    path.file_name()
         .map(|name| name.to_string_lossy().into_owned())
         .filter(|name| !name.is_empty())
 }
@@ -976,8 +1116,7 @@ fn checkout_folder(checkout: &str) -> Option<String> {
 /// The other bots that wait for the operator, each once, oldest question first. Absent while only
 /// the shown bot waits or no bot does. A question of another bot never moves the focus and never
 /// changes the draft; it only names itself here.
-fn waiting_other_bots(state: &State) -> Vec<String> {
-    let shown = state.chat_view.bot.as_ref().map(|bot| bot.0.as_str());
+fn waiting_other_bots(state: &State, shown: Option<&str>) -> Vec<String> {
     let mut seen: Vec<&str> = Vec::new();
     let mut names: Vec<String> = Vec::new();
     for item in crate::state::waiting_items(state) {
@@ -1033,8 +1172,15 @@ fn page_warning(state: &State, look: &Look) -> Option<(String, Style)> {
 }
 
 /// The first footer line: the status row's own words while one stands, else the place the operator
-/// is, with the cue for another bot at the right edge.
-fn footer_place_line(state: &State, look: &Look, width: usize) -> Line<'static> {
+/// is and the bot the page is about, with the cue for another bot at the right edge. The cue names
+/// the bots list only where the page can open it.
+fn footer_place_line(
+    state: &State,
+    look: &Look,
+    width: usize,
+    bot: Option<&str>,
+    list: bool,
+) -> Line<'static> {
     let ellipsis = look.glyph(|glyphs| glyphs.ellipsis);
     // What the status row draws today takes the line while it stands, in the colours it draws in.
     let status = crate::components::status_line::bar_parts(state, look, width, None);
@@ -1047,15 +1193,14 @@ fn footer_place_line(state: &State, look: &Look, width: usize) -> Line<'static> 
     }
     let muted = look.role(|roles| roles.footer);
     let separator = look.glyph(|glyphs| glyphs.separator);
-    let name = state
-        .chat_view
-        .bot
-        .as_ref()
-        .map(|bot| printable(&crate::state::bot_name(state, &bot.0)))
+    let name = bot
+        .map(|bot| printable(&crate::state::bot_name(state, bot)))
         .unwrap_or_default();
     // The repository folder and branch, when the app knows them, then the shown bot's name.
     let mut left = String::new();
-    if let Some(folder) = state.checkout.as_deref().and_then(checkout_folder) {
+    let home = std::env::var_os("HOME").map(std::path::PathBuf::from);
+    let folder = state.checkout.as_deref();
+    if let Some(folder) = folder.and_then(|path| checkout_folder(path, home.as_deref())) {
         left.push_str(&printable(&folder));
     }
     if let Some(branch) = state.branch.as_deref() {
@@ -1065,7 +1210,7 @@ fn footer_place_line(state: &State, look: &Look, width: usize) -> Line<'static> 
             left.push_str(&format!(" ({})", printable(branch)));
         }
     }
-    if !left.is_empty() {
+    if !left.is_empty() && !name.is_empty() {
         left.push_str(&format!(" {separator} "));
     }
     left.push_str(&name);
@@ -1081,7 +1226,8 @@ fn footer_place_line(state: &State, look: &Look, width: usize) -> Line<'static> 
     // it: first the repository gives way to the bot's name alone, then the cue counts the wait
     // instead of naming the bots. While the bots list is open over the page it draws no cue, since
     // the list itself shows every bot that waits.
-    let others = waiting_other_bots(state);
+    // A run's page shows no question, so its cue counts the bot it is about as well.
+    let others = waiting_other_bots(state, bot.filter(|_| list));
     if !others.is_empty() && !state.list_open {
         let attention = look.role(|roles| roles.mark_needs_you);
         // While several bots wait the cue names the first and counts the rest behind it.
@@ -1090,10 +1236,11 @@ fn footer_place_line(state: &State, look: &Look, width: usize) -> Line<'static> 
         } else {
             format!("{} +{}", others[0], others.len() - 1)
         };
-        let mut cue = format!(
-            "? {named} needs you {separator} /bots or {}",
-            state.alt_key.chord("N")
-        );
+        let keys = match list {
+            true => format!("/bots or {}", state.alt_key.chord("N")),
+            false => "Ctrl+N".to_string(),
+        };
+        let mut cue = format!("? {named} needs you {separator} {keys}");
         if UnicodeWidthStr::width(left.as_str()) + UnicodeWidthStr::width(cue.as_str()) >= width {
             left = short;
         }
@@ -1103,7 +1250,8 @@ fn footer_place_line(state: &State, look: &Look, width: usize) -> Line<'static> 
             } else {
                 "need you"
             };
-            cue = format!("? {} {noun} {separator} /bots", others.len());
+            let key = if list { "/bots" } else { "Ctrl+N" };
+            cue = format!("? {} {noun} {separator} {key}", others.len());
         }
         // The cue stands whole with a blank before it, and the words beside it take what is left.
         let room = width.saturating_sub(UnicodeWidthStr::width(cue.as_str()) + 1);
@@ -1117,7 +1265,7 @@ fn footer_place_line(state: &State, look: &Look, width: usize) -> Line<'static> 
 }
 
 /// A token count in the quiet short form: plain under a thousand, then thousands and millions.
-fn compact_tokens(tokens: u64) -> String {
+pub(crate) fn compact_tokens(tokens: u64) -> String {
     match tokens {
         0..1_000 => format!("{tokens}"),
         1_000..1_000_000 => format!("{}k", tokens / 1_000),
@@ -1125,41 +1273,87 @@ fn compact_tokens(tokens: u64) -> String {
     }
 }
 
-/// The second footer line: what the app knows of the shown bot's last run on the left — the tokens
-/// it used and what they cost, each left out where no record named it — and the model the run asked
-/// for at the right. The app knows no share of the context and no effort to name, so it names none.
-/// While the two do not fit with at least one blank between them the model gives way whole rather
-/// than cut in half, and the values are cut with the ellipsis only when they alone are too long.
+/// The second footer line: what the app knows of the shown bot's newest ended run on the left —
+/// the tokens it used and what they cost, each left out where no record named it — and the model
+/// the run asked for at the right. The live store answers while it names the shown bot and holds
+/// a run at least as new as the newest ended run the page lists, as it does today; otherwise the
+/// kept store of that run answers, and no older run's numbers stand in for it. Before a first run
+/// of the bot ends the left side stays empty. The app knows no share of the context, so it names
+/// none. While the two do not fit with at least one blank between them the model gives way whole
+/// rather than cut in half, and the values are cut with the ellipsis only when they alone are too
+/// long.
 fn footer_run_line(state: &State, look: &Look, width: usize) -> Line<'static> {
-    let muted = look.role(|roles| roles.footer);
-    let ellipsis = look.glyph(|glyphs| glyphs.ellipsis);
+    let separator = look.glyph(|glyphs| glyphs.separator);
     let mut left = String::new();
     let mut right = String::new();
-    // The steps the app holds are the shown bot's last run only while they name that bot.
-    if state.chat_view.bot.is_some() && state.steps.bot == state.chat_view.bot {
+    let ended = newest_ended_run(state);
+    if live_store_answers(state, ended) {
         let usage = state.steps.usage();
-        let up = look.glyph(|glyphs| glyphs.arrow_up);
-        let down = look.glyph(|glyphs| glyphs.arrow_down);
-        let mut parts: Vec<String> = Vec::new();
-        if let Some(tokens) = usage.tokens_in {
-            parts.push(format!("{up}{}", compact_tokens(tokens)));
+        if a_run_has_ended(state) {
+            let cost = usage.cost_usd.map(|cost| format!("${cost:.2}"));
+            left = spent_words(look, (usage.tokens_in, usage.tokens_out), cost);
         }
-        if let Some(tokens) = usage.tokens_out {
-            parts.push(format!("{down}{}", compact_tokens(tokens)));
-        }
-        if let Some(cost) = usage.cost_usd {
-            parts.push(format!("${cost:.2}"));
-        }
-        left = parts.join(" ");
         if let Some(model) = state
             .steps
             .run
             .as_ref()
             .and_then(|run| run.model.as_deref())
         {
-            right = printable(model);
+            right = model_words(model, separator);
+        }
+    } else if let Some(store) = ended
+        .and_then(|run| run.run_id.as_deref())
+        .and_then(|id| state.kept.of(id))
+    {
+        // The kept store answers with the newest ended run's own facts; where it holds none, the
+        // parts stay away rather than an older run's numbers passing for the newest one's.
+        let usage = store.usage();
+        let cost = usage.cost_usd.map(|cost| format!("${cost:.2}"));
+        left = spent_words(look, (usage.tokens_in, usage.tokens_out), cost);
+        if let Some(model) = store.run.as_ref().and_then(|run| run.model.as_deref()) {
+            right = model_words(model, separator);
         }
     }
+    split_line(look, width, left, right)
+}
+
+/// The newest run of the shown page that has ended, in the order the page sorts its runs by: run
+/// ids sort by the time a run started. Absent while the page lists no ended run.
+fn newest_ended_run(state: &State) -> Option<&RunEntry> {
+    let entries = &crate::state::shown_timeline(state)?
+        .payload
+        .as_ref()?
+        .entries;
+    entries
+        .iter()
+        .filter_map(|entry| match entry {
+            TimelineEntry::Run(run) if run.run_id.is_some() => Some(run),
+            _ => None,
+        })
+        .filter(|run| !matches!(run.state.as_str(), "working" | "queued"))
+        .max_by(|left, right| left.run_id.cmp(&right.run_id))
+}
+
+/// Whether the live store answers for the row: it names the shown bot and holds a run at least as
+/// new as the newest ended run the page lists. A store that names no run, or an older one, would
+/// let its numbers pass for a newer run's, so that run's kept store answers instead.
+fn live_store_answers(state: &State, ended: Option<&RunEntry>) -> bool {
+    if state.chat_view.bot.is_none() || state.steps.bot != state.chat_view.bot {
+        return false;
+    }
+    let Some(ended) = ended else {
+        return true;
+    };
+    match state.steps.run_id.as_deref() {
+        None => false,
+        Some(live) => ended.run_id.as_deref().is_some_and(|id| live >= id),
+    }
+}
+
+/// The values at the left and the model at the right of the second footer row.
+fn split_line(look: &Look, width: usize, left: String, right: String) -> Line<'static> {
+    let muted = look.role(|roles| roles.footer);
+    let ellipsis = look.glyph(|glyphs| glyphs.ellipsis);
     let left_width = UnicodeWidthStr::width(left.as_str());
     let right_width = UnicodeWidthStr::width(right.as_str());
     // At least one blank stays between the values and the model, so the model gives way whole
@@ -1172,6 +1366,32 @@ fn footer_run_line(state: &State, look: &Look, width: usize) -> Line<'static> {
         spans.push(Span::styled(right, muted));
     }
     clip_spans(spans, width, ellipsis)
+}
+
+/// Whether a run of the shown bot is over: the one whose steps are read, or one the page lists.
+fn a_run_has_ended(state: &State) -> bool {
+    state.steps.end.is_some()
+        || crate::state::shown_timeline(state)
+            .and_then(|shown| shown.payload.as_ref())
+            .is_some_and(|payload| {
+                payload.entries.iter().any(|entry| {
+                    matches!(entry, TimelineEntry::Run(run)
+                        if !matches!(run.state.as_str(), "working" | "queued"))
+                })
+            })
+}
+
+/// A model by its own name, the part of its id after the last `/`, and the effort where the id
+/// carries it as a suffix.
+fn model_words(model: &str, separator: &str) -> String {
+    let name = model.rsplit('/').next().unwrap_or(model);
+    match name.split_once('#') {
+        Some((name, effort)) if !effort.is_empty() => {
+            format!("{} {separator} {}", printable(name), printable(effort))
+        }
+        Some((name, _)) => printable(name),
+        None => printable(name),
+    }
 }
 
 // ───────────────────────────────────────────────────────────────────
@@ -1287,8 +1507,10 @@ mod tests {
             }),
             ..state_on(Zone::Pane)
         };
-        assert!(bar_line(&run, 79).starts_with("RUN    Esc Back    "));
-        assert!(!bar_line(&run, 79).contains("Ask why"));
+        assert_eq!(
+            bar_line(&run, 79),
+            "RUN    Ctrl+T shows the steps    Esc goes back"
+        );
         assert_eq!(
             bar_line(&state_on(Zone::Pane), 79),
             "READ    Enter Type    \u{2191}\u{2193} Scroll    / Commands"
@@ -1553,7 +1775,7 @@ mod tests {
             ask("archive", "2026-12-01T03:00:00.000Z"),
         ];
         // Room for the long cue: it names the first bot and counts the rest behind it.
-        let line = footer_place_line(&state, &look, 120);
+        let line = footer_place_line(&state, &look, 120, Some("hello"), true);
         let text = words(&line);
         let long = format!(
             "? digest +2 needs you {separator} /bots or {}",
@@ -1562,10 +1784,10 @@ mod tests {
         assert!(text.contains(&long), "{text:?}");
         // A keyboard that is no Mac's names the same key its own way.
         state.alt_key = crate::keys::AltKey::Alt;
-        let text = words(&footer_place_line(&state, &look, 120));
+        let text = words(&footer_place_line(&state, &look, 120, Some("hello"), true));
         assert!(text.contains("/bots or Alt+N"), "{text:?}");
         // Too narrow for the long cue: the short cue counts the bots that wait, not the questions.
-        let line = footer_place_line(&state, &look, 30);
+        let line = footer_place_line(&state, &look, 30, Some("hello"), true);
         let text = words(&line);
         let short = format!("? 3 need you {separator} /bots");
         assert!(text.contains(&short), "{text:?}");
@@ -1575,7 +1797,7 @@ mod tests {
         );
         // One other bot waits, on two questions: the count reads singular and stays one bot.
         state.inbox.rows.retain(|item| item.bot_id == "digest");
-        let line = footer_place_line(&state, &look, 30);
+        let line = footer_place_line(&state, &look, 30, Some("hello"), true);
         let text = words(&line);
         let short = format!("? 1 needs you {separator} /bots");
         assert!(text.contains(&short), "{text:?}");
@@ -1659,11 +1881,15 @@ mod tests {
             cost_usd: Some(0.42),
             ..Default::default()
         }];
-        let left = "\u{2191}92k \u{2193}238 $0.42";
-        let long = "cli-pi/opus-4.5-20261201-long";
+        state.steps.end = Some(crate::model::StepRecord {
+            record: "end".to_string(),
+            ..Default::default()
+        });
+        let left = "\u{2191}92k \u{2193}238 \u{b7} $0.42";
+        let long = "opus-4.5-20261201-long";
         state.steps.run = Some(crate::model::StepRecord {
             record: "run".to_string(),
-            model: Some(long.to_string()),
+            model: Some(format!("cli-pi/{long}")),
             ..Default::default()
         });
         // At 80 both stand: the model whole at the right edge, with blanks before it.
@@ -1672,20 +1898,19 @@ mod tests {
             run_line(&state, 80),
             format!("{left}{}{long}", " ".repeat(gap))
         );
-        // At 40 and at 24 the two do not fit: the model gives way whole and the values stand.
-        for width in [40, 24] {
+        // At 39 and at 24 the two do not fit: the model gives way whole and the values stand.
+        for width in [39, 24] {
             assert_eq!(run_line(&state, width), left, "{width}");
         }
         // Where they fit with exactly one blank to spare, the blank is kept and neither is cut.
+        let snug = "opus-4.5-20261201";
         state.steps.run = Some(crate::model::StepRecord {
             record: "run".to_string(),
-            model: Some("cli-pi/opus-4.5-20261201".to_string()),
+            model: Some(format!("cli-pi/{snug}")),
             ..Default::default()
         });
-        assert_eq!(
-            run_line(&state, 40),
-            format!("{left} cli-pi/opus-4.5-20261201")
-        );
+        let width = left.chars().count() + 1 + snug.len();
+        assert_eq!(run_line(&state, width), format!("{left} {snug}"));
         // Values too long alone are cut with the ellipsis once the model has given way.
         state.steps.usage_records = vec![crate::model::StepRecord {
             record: "usage".to_string(),
@@ -1699,5 +1924,291 @@ mod tests {
         assert!(line.ends_with('\u{2026}'), "{line:?}");
         assert!(!line.contains("cli-pi"), "{line:?}");
         assert_eq!(line.chars().count(), 24, "{line:?}");
+    }
+
+    /// A narrow run page keeps its hints whole and lets them go one at a time, never the way back.
+    #[test]
+    fn the_run_hints_shorten_in_whole_steps() {
+        let mut state = State {
+            health: Some(crate::state::Health {
+                run: Some(Default::default()),
+                ..Default::default()
+            }),
+            ..State::default()
+        };
+        state.size = crate::state::Size { cols: 80, rows: 24 };
+        for width in [80, 40, 30, 24, 12] {
+            let words: Vec<String> = run_bar(&state, width)
+                .hints
+                .into_iter()
+                .map(|hint| hint.label)
+                .collect();
+            let shown = words.join(" \u{b7} ");
+            assert!(shown.ends_with("back"), "{width}: {shown}");
+            assert!(shown.width() < width, "{width}: {shown}");
+        }
+    }
+
+    /// A page of the shown bot that lists these runs, oldest first, each in the state word given.
+    fn page_with_runs(runs: &[(&str, &str)]) -> State {
+        let mut state = state_on(Zone::Pane);
+        state.chat_view.bot = Some(crate::ids::BotId("hello".to_string()));
+        let entries = runs
+            .iter()
+            .map(|(id, word)| {
+                crate::model::TimelineEntry::Run(crate::model::RunEntry {
+                    run_id: Some((*id).to_string()),
+                    state: (*word).to_string(),
+                    ..crate::model::RunEntry::default()
+                })
+            })
+            .collect();
+        state.timelines.by_bot.insert(
+            "hello".to_string(),
+            crate::state::Shown {
+                payload: Some(crate::model::TimelinePayload {
+                    entries,
+                    ..crate::model::TimelinePayload::default()
+                }),
+                error: None,
+            },
+        );
+        state
+    }
+
+    /// Fills the kept store of one run with these records, as a read that ended would.
+    fn hold_run(state: &mut State, run_id: &str, records: Vec<crate::model::StepRecord>) {
+        let id = state.kept.begin(run_id);
+        assert!(state.kept.add(id, run_id, records, 0));
+        assert!(state
+            .kept
+            .finish(id, run_id, crate::state::FollowEnd::Ended));
+    }
+
+    /// The record that opens a run and names the model it asked for.
+    fn run_record(model: &str) -> crate::model::StepRecord {
+        crate::model::StepRecord {
+            record: "run".to_string(),
+            model: Some(model.to_string()),
+            ..crate::model::StepRecord::default()
+        }
+    }
+
+    /// A usage record that counts the whole run, so the store reads it as the run's own total.
+    fn usage_record(tokens_in: u64, tokens_out: u64, cost_usd: f64) -> crate::model::StepRecord {
+        crate::model::StepRecord {
+            record: "usage".to_string(),
+            scope: Some("run".to_string()),
+            tokens_in: Some(tokens_in),
+            tokens_out: Some(tokens_out),
+            cost_usd: Some(cost_usd),
+            ..crate::model::StepRecord::default()
+        }
+    }
+
+    /// The record that closes a run.
+    fn end_record() -> crate::model::StepRecord {
+        crate::model::StepRecord {
+            record: "end".to_string(),
+            ..crate::model::StepRecord::default()
+        }
+    }
+
+    /// The words of the footer's second row at a width.
+    fn run_line_words(state: &State, width: usize) -> String {
+        let line = page_footer(state, &plain_look(), width).remove(1);
+        line.spans
+            .iter()
+            .map(|span| span.content.as_ref())
+            .collect()
+    }
+
+    /// A finished run whose steps are kept shows its tokens, its cost and its model on the row,
+    /// even while the live store holds no run of the shown bot: the row reads the kept store of
+    /// the newest ended run the page lists.
+    #[test]
+    fn a_finished_run_with_a_kept_store_shows_its_facts() {
+        let mut state = page_with_runs(&[("r1", "done")]);
+        hold_run(
+            &mut state,
+            "r1",
+            vec![
+                run_record("cli-pi/deepseek-v4.1-flash#high"),
+                usage_record(74_000, 214, 0.04),
+                end_record(),
+            ],
+        );
+        let line = run_line_words(&state, 120);
+        assert!(
+            line.starts_with("\u{2191}74k \u{2193}214 \u{b7} $0.04"),
+            "{line:?}"
+        );
+        assert!(
+            line.ends_with("deepseek-v4.1-flash \u{b7} high"),
+            "{line:?}"
+        );
+    }
+
+    /// A finished run with no kept store shows no facts: the parts the app does not hold stay
+    /// away rather than falling back to an older run.
+    #[test]
+    fn a_finished_run_without_a_kept_store_shows_no_facts() {
+        let state = page_with_runs(&[("r1", "done")]);
+        assert_eq!(run_line_words(&state, 120), "");
+    }
+
+    /// A newer ended run without a usage record shows none of an older run's numbers: its own
+    /// unknown parts stay away, and neither an older kept store nor the live store's older run
+    /// stands in for it.
+    #[test]
+    fn a_newer_run_without_usage_shows_no_older_runs_numbers() {
+        let mut state = page_with_runs(&[("r1", "done"), ("r2", "done")]);
+        hold_run(
+            &mut state,
+            "r1",
+            vec![
+                run_record("cli-pi/old-model"),
+                usage_record(74_000, 214, 0.04),
+            ],
+        );
+        // The newer run's kept store names its model but holds no usage record.
+        hold_run(&mut state, "r2", vec![run_record("cli-pi/new-model")]);
+        let line = run_line_words(&state, 120);
+        assert!(!line.contains("74k"), "{line:?}");
+        assert!(!line.contains("$0.04"), "{line:?}");
+        assert!(!line.contains("old-model"), "{line:?}");
+        assert!(line.ends_with("new-model"), "{line:?}");
+        // With no kept store for the newer run at all the row stays empty.
+        let mut state = page_with_runs(&[("r1", "done"), ("r2", "done")]);
+        hold_run(
+            &mut state,
+            "r1",
+            vec![
+                run_record("cli-pi/old-model"),
+                usage_record(74_000, 214, 0.04),
+            ],
+        );
+        assert_eq!(run_line_words(&state, 120), "");
+        // Nor does the live store's older run stand in for the newer one.
+        let mut state = page_with_runs(&[("r1", "done"), ("r2", "done")]);
+        state.steps.bot = Some(crate::ids::BotId("hello".to_string()));
+        state.steps.run_id = Some("r1".to_string());
+        state.steps.run = Some(run_record("cli-pi/old-model"));
+        state.steps.usage_records = vec![usage_record(74_000, 214, 0.04)];
+        state.steps.end = Some(end_record());
+        assert_eq!(run_line_words(&state, 120), "");
+    }
+
+    /// Another bot's kept run is never shown: the row reads only the runs the shown bot's own
+    /// page lists, and a live store that names another bot answers for nothing here.
+    #[test]
+    fn another_bots_kept_run_is_never_shown() {
+        let mut state = page_with_runs(&[("r1", "done")]);
+        hold_run(
+            &mut state,
+            "r9",
+            vec![
+                run_record("cli-pi/other-model"),
+                usage_record(99_000, 999, 0.99),
+            ],
+        );
+        if let Some(kept) = state.kept.by_run.get_mut("r9") {
+            kept.store.bot = Some(crate::ids::BotId("digest".to_string()));
+        }
+        assert_eq!(run_line_words(&state, 120), "");
+        // A live store that names another bot shows nothing either, though it holds facts.
+        let mut state = page_with_runs(&[("r1", "done")]);
+        state.steps.bot = Some(crate::ids::BotId("digest".to_string()));
+        state.steps.run_id = Some("r9".to_string());
+        state.steps.run = Some(run_record("cli-pi/other-model"));
+        state.steps.usage_records = vec![usage_record(99_000, 999, 0.99)];
+        state.steps.end = Some(end_record());
+        assert_eq!(run_line_words(&state, 120), "");
+    }
+
+    /// The live store wins for a working run: while it names the shown bot and holds a run at
+    /// least as new as the newest ended run the page lists, its own numbers stand, and before a
+    /// first run has ended the row keeps no tokens and no cost.
+    #[test]
+    fn the_live_store_wins_for_a_working_run() {
+        // An older run ended with kept facts; the working run's own numbers stand beside its model.
+        let mut state = page_with_runs(&[("r1", "done"), ("r2", "working")]);
+        hold_run(
+            &mut state,
+            "r1",
+            vec![
+                run_record("cli-pi/old-model"),
+                usage_record(74_000, 214, 0.04),
+            ],
+        );
+        state.steps.bot = Some(crate::ids::BotId("hello".to_string()));
+        state.steps.run_id = Some("r2".to_string());
+        state.steps.run = Some(run_record("cli-pi/deepseek-v4.1-flash#high"));
+        state.steps.usage_records = vec![usage_record(18_000, 52, 0.01)];
+        let line = run_line_words(&state, 120);
+        assert!(
+            line.starts_with("\u{2191}18k \u{2193}52 \u{b7} $0.01"),
+            "{line:?}"
+        );
+        assert!(
+            line.ends_with("deepseek-v4.1-flash \u{b7} high"),
+            "{line:?}"
+        );
+        assert!(!line.contains("74k"), "{line:?}");
+        // Before a first run has ended the left side stays empty and only the model stands.
+        let mut state = page_with_runs(&[("r1", "working")]);
+        state.steps.bot = Some(crate::ids::BotId("hello".to_string()));
+        state.steps.run_id = Some("r1".to_string());
+        state.steps.run = Some(run_record("cli-pi/deepseek-v4.1-flash#high"));
+        state.steps.usage_records = vec![usage_record(18_000, 52, 0.01)];
+        let line = run_line_words(&state, 120);
+        assert!(!line.contains("18k"), "{line:?}");
+        assert!(!line.contains('$'), "{line:?}");
+        assert!(
+            line.ends_with("deepseek-v4.1-flash \u{b7} high"),
+            "{line:?}"
+        );
+    }
+
+    /// A run page whose run's steps sit in a kept store shows that run's own tokens, cost and
+    /// model, where the live store follows another run.
+    #[test]
+    fn the_run_page_reads_the_kept_store_of_its_run() {
+        let mut state = state_on(Zone::Pane);
+        state.health = Some(crate::state::Health {
+            run: Some(crate::state::RunRead {
+                run_id: "r1".to_string(),
+                detail: Some(crate::model::RunDetail {
+                    run_id: "r1".to_string(),
+                    bot_id: "hello".to_string(),
+                    ..crate::model::RunDetail::default()
+                }),
+                ..crate::state::RunRead::default()
+            }),
+            ..crate::state::Health::default()
+        });
+        hold_run(
+            &mut state,
+            "r1",
+            vec![
+                run_record("cli-pi/deepseek-v4.1-flash#high"),
+                usage_record(74_000, 214, 0.04),
+                end_record(),
+            ],
+        );
+        let line = run_footer(&state, &plain_look(), 120).remove(1);
+        let words: String = line
+            .spans
+            .iter()
+            .map(|span| span.content.as_ref())
+            .collect();
+        assert!(
+            words.starts_with("\u{2191}74k \u{2193}214 \u{b7} $0.0400"),
+            "{words:?}"
+        );
+        assert!(
+            words.ends_with("deepseek-v4.1-flash \u{b7} high"),
+            "{words:?}"
+        );
     }
 }

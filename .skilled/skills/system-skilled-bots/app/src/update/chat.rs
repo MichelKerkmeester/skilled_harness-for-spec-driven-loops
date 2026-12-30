@@ -15,8 +15,9 @@ use crate::keys::{Action, Key};
 use crate::layout::chat::block::block_rows;
 use crate::layout::chat::kept::{kept_rows, KeptDraw, NO_STEP};
 use crate::layout::chat::{
-    chat_draft_width, chat_lines, chat_max_scroll, chat_scroll, chat_width, chat_window,
-    chat_window_rows, transcript_matches, viewer_max, viewer_rows, ChatLine,
+    chat_draft_width, chat_lines, chat_max_scroll, chat_max_scroll_over, chat_scroll,
+    chat_scroll_over, chat_talk_drawn_over, chat_width, chat_window, chat_window_rows,
+    transcript_matches, viewer_max, viewer_rows, ChatLine,
 };
 use crate::model::{RunState, Transcript};
 use crate::text::draft::{
@@ -72,16 +73,8 @@ pub(super) fn toggle_all_tool_output(state: &mut State) {
     for line in &lines {
         let named = match line {
             ChatLine::Step(row) => {
-                match (
-                    block.get(*row).and_then(|row| row.calls.as_ref()),
-                    run_id.as_ref(),
-                ) {
-                    (Some(calls), Some(run)) => Some((
-                        run.clone(),
-                        calls.iter().map(|call| call.number).collect::<Vec<_>>(),
-                    )),
-                    _ => None,
-                }
+                let calls = block.get(*row).and_then(|row| row.toggled_calls());
+                run_id.clone().zip(calls)
             }
             ChatLine::Event(at, row) if *row > 0 => match (&items.get(*at), run_id.as_deref()) {
                 (Some(PageItem::Run(run)), Some(run_id))
@@ -89,13 +82,8 @@ pub(super) fn toggle_all_tool_output(state: &mut State) {
                 {
                     block
                         .get(*row - 1)
-                        .and_then(|row| row.calls.as_ref())
-                        .map(|calls| {
-                            (
-                                run_id.to_string(),
-                                calls.iter().map(|call| call.number).collect::<Vec<_>>(),
-                            )
-                        })
+                        .and_then(|row| row.toggled_calls())
+                        .map(|calls| (run_id.to_string(), calls))
                 }
                 _ => None,
             },
@@ -118,6 +106,15 @@ pub(super) fn toggle_all_tool_output(state: &mut State) {
             }
         }
     }
+    // A short page counts the older steps of the run at work instead of drawing them. Their calls
+    // take the key too, or a second press would leave the ones the first press opened standing.
+    if let (false, Some(run_id)) = (block.is_empty(), run_id.as_deref()) {
+        for step in &state.steps.steps {
+            if step.record.record == "tool" {
+                calls.insert((run_id.to_string(), step.number));
+            }
+        }
+    }
     if calls.is_empty() {
         return;
     }
@@ -136,8 +133,7 @@ pub(super) fn toggle_all_tool_output(state: &mut State) {
             .find(|line| {
                 !matches!(
                     line,
-                    ChatLine::Earlier(..)
-                        | ChatLine::EarlierLines(..)
+                    ChatLine::EarlierLines(..)
                         | ChatLine::Newer(..)
                         | ChatLine::Below(..)
                         | ChatLine::Blank
@@ -245,31 +241,75 @@ pub(super) fn scroll_lines(state: &mut State, up: bool) {
 
 /// Moves the transcript's scroll one page, up or down, keeping one line of the text in view.
 ///
-/// A page up from a scrolled window ends on the line that window opened on, and a page up from rest
-/// ends on the first line the window at rest drew. A page down returns to rest once the window at
-/// rest still draws the line the scrolled window ends on, which mirrors the page up from rest, so a
-/// page up and a page down always land back where they started. A page down that would come to
-/// rest among the lines under that window returns to rest too.
+/// The step is measured on the windows themselves: how many lines a window draws changes with
+/// the rows docked under it, so no size worked out beforehand holds in every state.
+///
+/// A page up ends on the line the window opened on, and a page down opens on the line it ended on,
+/// or returns to rest once the window at rest reaches that line or already draws all the next page
+/// would. A step that would draw the same lines, or none with words, goes on until the talk moves.
 pub(super) fn scroll_page(state: &mut State, up: bool) {
-    let steps = chat_scroll(state);
-    let most = chat_max_scroll(state);
+    // The display lines do not depend on the scroll, so one build serves every probe of the
+    // press; only the window a probe measures moves with the scroll it sets in the state.
+    let width = chat_width(state);
+    let lines = chat_lines(state, width);
+    let steps = chat_scroll_over(state, &lines);
+    let most = chat_max_scroll_over(state, &lines);
     let scroll = state.chat_view.scroll_from_bottom.min(most);
-    state.chat_view.scroll_from_bottom = if up {
-        if scroll <= steps.base {
-            steps.from_rest
+    let drawn = |state: &mut State, scroll: usize| {
+        state.chat_view.scroll_from_bottom = scroll;
+        chat_talk_drawn_over(state, &lines, width)
+    };
+    let now = drawn(state, scroll).lines;
+    let next = if up {
+        let len = lines.len();
+        let floor = if scroll <= steps.base {
+            steps.line
         } else {
-            (scroll + steps.page).min(most)
+            (scroll + 1).min(most)
+        };
+        let mut next = len.saturating_sub(now.start + 1).max(floor).min(most);
+        while next > floor && drawn(state, next).lines.end <= now.start {
+            next -= 1;
         }
-    } else if scroll <= steps.from_rest {
-        0
+        while next < most && {
+            let page = drawn(state, next);
+            !page.words || page.lines.start >= now.start
+        } {
+            next += 1;
+        }
+        next
     } else {
-        let down = scroll.saturating_sub(steps.page);
-        if down <= steps.base {
-            0
-        } else {
-            down
+        let rest = drawn(state, 0).lines;
+        if rest.start < now.end || scroll <= steps.line {
+            state.chat_view.scroll_from_bottom = 0;
+            return;
+        }
+        let page = now.len().saturating_sub(1).max(1);
+        let mut next = scroll.saturating_sub(page).max(steps.line);
+        while next + 1 < scroll && drawn(state, next).lines.start >= now.end {
+            next += 1;
+        }
+        // Names, days and blanks cut from the page's edges leave its length short of the window's,
+        // so the step goes on while the lower page still opens on the line this one ends on.
+        while next > steps.line && {
+            let lower = drawn(state, next - 1);
+            lower.words && lower.lines.start < now.end
+        } {
+            next -= 1;
+        }
+        while next > steps.line && {
+            let page = drawn(state, next);
+            !page.words || page.lines.end <= now.end
+        } {
+            next -= 1;
+        }
+        let page = drawn(state, next).lines;
+        match page.start >= rest.start && page.end <= rest.end {
+            true => 0,
+            false => next,
         }
     };
+    state.chat_view.scroll_from_bottom = next;
 }
 
 /// Lifts the transcript's scroll off the lines under the window at rest, to the scrolled window
@@ -2559,11 +2599,11 @@ mod on_chat_action {
         let rows = chat_window_rows(&state);
         assert_eq!(rows, 9);
         let window = chat_window(&state, chat_width(&state), rows);
-        // The marker and its blank take two rows and the last seven lines are cut by line, so the
-        // window fills all nine rows and the marker counts the three lines hidden above it.
+        // The marker takes one row and the last eight lines are cut by line, so the window fills
+        // all nine rows and the marker counts the two lines hidden above it.
         assert_eq!(window.len(), rows);
-        assert_eq!(window[0], ChatLine::Earlier(1, 3));
-        assert_eq!(window[1], ChatLine::Blank);
+        assert_eq!(window[0], ChatLine::EarlierLines(2));
+        assert_eq!(window[1], ChatLine::Head(1));
         // The cut lands by line, inside the second turn, whose text draws under the marker.
         assert!(
             matches!(

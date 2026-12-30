@@ -266,22 +266,34 @@ fn dl_17_welcome_block_stands_on_the_raised_pair() {
     }
 }
 
-/// A chosen bot with no conversation draws its last run in place of the generic key list: the
-/// last-run line stands, and no row offers the keys the footer already lists.
+/// The rows of the start header of a conversation of `hello` with none yet, for a fleet of four.
+const START: [&str; 9] = [
+    " bots",
+    "",
+    " /           for commands",
+    " /bots       to see all 4 bots",
+    " Ctrl+N      to open the next bot that needs you",
+    " Ctrl+T      to read each step",
+    " Ctrl+D      twice to leave",
+    "",
+    " hello has no conversation yet. Write a message to start one.",
+];
+
+/// A chosen bot with no conversation draws the start header: the keys that lead everywhere and the
+/// notice that says it has no conversation yet. No line about its last run stands there.
 #[test]
-fn dl_17_ready_welcome_draws_the_last_run_and_no_key_rows() {
+fn dl_17_ready_welcome_draws_the_start_header() {
     let state = welcome_state(120, 40);
     let drawn = draw_frame(&state, 120, 40, boxed());
     let text = drawn.join("\n");
-    assert!(text.contains("Last run ended 2m ago"), "{text}");
-    assert!(
-        !drawn.iter().any(|row| row.contains("type + Enter")),
-        "{text}"
-    );
+    let rows: Vec<&str> = drawn.iter().map(|row| row.trim_end()).collect();
+    assert!(rows.windows(START.len()).any(|at| at == START), "{text}");
+    assert!(!text.contains("Last run"), "{text}");
+    assert!(!text.contains("type + Enter"), "{text}");
 }
 
-/// A chosen bot with no conversation and no run opens the page on its name instead of leaving two
-/// lines halfway down an empty page.
+/// A chosen bot with no conversation and no run opens the page on the start header instead of
+/// leaving lines halfway down an empty page.
 #[test]
 fn dl_17_a_bot_with_no_run_opens_the_page() {
     for (cols, rows) in SIZES {
@@ -301,15 +313,22 @@ fn dl_17_a_bot_with_no_run_opens_the_page() {
         // A conversation draws its page from the body's first row, with no title row or rule above
         // it; any other screen keeps the pane's inset.
         let page = body_lines_rect(body, state.title_row(), state.conversation(), 0);
-        assert!(
-            row_text(&plain, page.y, body).contains("hello"),
-            "{size} leaves rows above the bot's name"
-        );
-        assert!(
-            row_text(&plain, page.y + 1, body).contains("No run yet"),
-            "{size}"
-        );
-        let below = page.y + 2..composer_rows(&size, &state, body).start();
+        // One blank row, then the header from the top of the page.
+        let top = page.y + 1;
+        // A short page gives up key rows from the bottom and keeps the notice.
+        let header: Vec<&str> = match rows {
+            24 => START.to_vec(),
+            _ => [&START[..4], &START[7..]].concat(),
+        };
+        for (at, row) in (0u16..).zip(header.iter().copied()) {
+            assert_eq!(
+                row_text(&plain, top + at, page).trim_end(),
+                row,
+                "{size} row {at} of the header"
+            );
+        }
+        assert_eq!(row_text(&plain, page.y, body).trim(), "", "{size}");
+        let below = top + header.len() as u16..composer_rows(&size, &state, body).start();
         for y in below {
             assert_eq!(
                 row_text(&plain, y, page).trim(),

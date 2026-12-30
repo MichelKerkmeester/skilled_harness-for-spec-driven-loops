@@ -384,7 +384,7 @@ fn closing_the_list_gives_the_draft_back() {
 }
 
 /// A short window shows fewer commands than five and Enter runs the one drawn: at 40 by 13 with
-/// a notice, a queued line and the working line the window leaves the list four rows, so four
+/// a notice, a queued line and the working line the window leaves the list three rows, so three
 /// commands stand under the input, and Enter raises the confirm of the picked command, which stands in those rows.
 #[test]
 fn a_short_window_shows_fewer_commands_and_enter_runs_the_drawn_one() {
@@ -395,7 +395,7 @@ fn a_short_window_shows_fewer_commands_and_enter_runs_the_drawn_one() {
     let listed = listed_rows(&frame, 13);
     assert_eq!(
         listed.len(),
-        4,
+        3,
         "the short window drew {} command rows:\n{}",
         listed.len(),
         frame.join("\n")
@@ -416,7 +416,7 @@ fn a_short_window_shows_fewer_commands_and_enter_runs_the_drawn_one() {
     );
     let frame = draw_frame(&state, 40, 13);
     let listed = listed_rows(&frame, 13);
-    assert_eq!(listed.len(), 4, "the list changed height after a move");
+    assert_eq!(listed.len(), 3, "the list changed height after a move");
     assert!(
         listed
             .iter()
@@ -460,7 +460,7 @@ fn arrow_down_keeps_the_picked_command_in_view_in_a_short_window() {
         let listed = listed_rows(&frame, 13);
         assert_eq!(
             listed.len(),
-            4,
+            3,
             "step {step}: the list changed height:\n{}",
             frame.join("\n")
         );
@@ -524,11 +524,11 @@ fn enter_runs_nothing_while_no_command_row_is_drawn() {
 /// the next Enter sends nothing.
 #[test]
 fn a_confirm_question_that_does_not_fit_sends_nothing() {
-    let mut state = short_page(40, 10);
+    let mut state = short_page(40, 11);
     update(&mut state, Msg::Key(Key::Ctrl('p')));
     type_text(&mut state, "pause");
-    let frame = draw_frame(&state, 40, 10);
-    let listed = listed_rows(&frame, 10);
+    let frame = draw_frame(&state, 40, 11);
+    let listed = listed_rows(&frame, 11);
     assert_eq!(
         listed.len(),
         1,
@@ -556,7 +556,7 @@ fn a_confirm_question_that_does_not_fit_sends_nothing() {
         "Enter raised no confirm"
     );
     // The question needs more rows than the window leaves, so no row of it draws.
-    let frame = draw_frame(&state, 40, 10);
+    let frame = draw_frame(&state, 40, 11);
     state.footer_unseen = false;
     assert!(
         !frame.iter().any(|row| row.contains("Its schedule stops")),
@@ -564,7 +564,7 @@ fn a_confirm_question_that_does_not_fit_sends_nothing() {
         frame.join("\n")
     );
     assert!(
-        listed_rows(&frame, 10).is_empty(),
+        listed_rows(&frame, 11).is_empty(),
         "a row of the question drew:\n{}",
         frame.join("\n")
     );
@@ -580,6 +580,27 @@ fn a_confirm_question_that_does_not_fit_sends_nothing() {
             .is_some_and(|palette| palette.confirming()),
         "the Enter closed the question unanswered"
     );
+}
+
+/// A window too short to draw any command row runs nothing: the `Enter` that would have raised the
+/// confirm of a row nobody sees, and the one after it, send nothing.
+#[test]
+fn a_menu_with_no_room_for_a_row_sends_nothing() {
+    let mut state = short_page(40, 10);
+    update(&mut state, Msg::Key(Key::Ctrl('p')));
+    type_text(&mut state, "pause");
+    let frame = draw_frame(&state, 40, 10);
+    assert!(
+        listed_rows(&frame, 10).is_empty(),
+        "a command row drew:\n{}",
+        frame.join("\n")
+    );
+    for press in 0..2 {
+        let effects = update(&mut state, Msg::Key(Key::Enter));
+        assert!(effects.is_empty(), "Enter {press} sent: {effects:?}");
+        draw_frame(&state, 40, 10);
+        state.footer_unseen = false;
+    }
 }
 
 /// Names that start with the typed letters stand first, then names that hold them, then commands

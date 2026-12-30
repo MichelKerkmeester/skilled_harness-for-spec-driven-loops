@@ -2,8 +2,8 @@
 // MODULE: Timeline Event
 // ───────────────────────────────────────────────────────────────────
 
-//! One run on a bot's page as a head row with its detail or its last steps under it, a question at
-//! rest and an answered one, the line that marks where the page's day changes, and the one line the
+//! One run on a bot's page as its detail or its last steps and the line that closes it, a question
+//! at rest and an answered one, the line that marks where the page's day changes, and the one line the
 //! page's expired questions fold into.
 
 // ───────────────────────────────────────────────────────────────────
@@ -16,34 +16,24 @@ use unicode_width::UnicodeWidthStr;
 
 use crate::components::clip_spans;
 use crate::components::markdown::{md_spans, thought_spans};
-use crate::components::status_mark::{marker, standing_mark, state_color};
+use crate::components::status_mark::{marker, state_color};
 use crate::components::step_row::{box_ground, head_line, on_ground, step_lines};
 use crate::layout::chat::block::{
     block_rows, is_spoken, step_cells, talk_fold, BlockRow, MARK_CELLS,
 };
-use crate::layout::chat::talk::{
-    leads_to_steps, Back, TalkKind, TalkRow, RUNS_NEXT, TAKE_BACK, TAKE_BACK_KEY,
-};
-use crate::layout::chat::{page_form, step_column, text_column, PageForm};
+use crate::layout::chat::talk::{Back, TalkKind, TalkRow, RUNS_NEXT, TAKE_BACK, TAKE_BACK_KEY};
+use crate::layout::chat::{step_column, MESSAGE_TEXT_COLUMN};
 use crate::layout::live::{cut_to, has_clock, verb_column};
 use crate::model::{RunEntry, RunState};
-use crate::state::{
-    bot_name, local_day, run_standing, step_count, RunStanding, State, StepLine, StepLineKind,
-    StepRows,
-};
+use crate::state::{bot_name, closing_line, local_day, State, StepLine, StepLineKind, StepRows};
 use crate::style::look::Look;
 use crate::style::sheet::THINKING;
-use crate::text::age::local_clock;
 use crate::text::words::lines_above;
 use crate::text::{clip, count, pad, printable};
 
 // ───────────────────────────────────────────────────────────────────
 // 2. CONSTANTS
 // ───────────────────────────────────────────────────────────────────
-
-/// The column a run's words start on: the five cells of its clock time, the two spaces after
-/// them, its mark and the space after the mark.
-const EVENT_TEXT_COLUMN: usize = 9;
 
 // ───────────────────────────────────────────────────────────────────
 // 3. CORE LOGIC
@@ -86,8 +76,8 @@ pub fn split_line(
     line
 }
 
-/// One row of a run's entry: the head row, or the detail row under a head that has no steps,
-/// indented to the head's words.
+/// One row of a run's entry: its closing line as row 0, or the detail its read carries under a run
+/// with no steps, its words in the message's column.
 pub fn event_line(
     state: &State,
     look: &Look,
@@ -96,17 +86,12 @@ pub fn event_line(
     width: usize,
 ) -> Line<'static> {
     if row == 0 {
-        return run_head(state, look, run, width);
+        return closing_row(state, look, run, width);
     }
     let Some(detail) = run.detail.as_deref() else {
         return Line::from("");
     };
-    // A narrow page hangs every line of text under its time line at the one text column.
-    let column = match page_form(state) {
-        PageForm::Wide => EVENT_TEXT_COLUMN,
-        PageForm::Small | PageForm::Middle => text_column(state),
-    };
-    let inset = " ".repeat(column);
+    let inset = " ".repeat(MESSAGE_TEXT_COLUMN);
     Line::styled(
         clip(
             &format!("{inset}{}", printable(detail.trim())),
@@ -117,120 +102,50 @@ pub fn event_line(
     )
 }
 
-/// The head of a run: its clock time, its mark, how it stands and at the right the key that shows
-/// its steps, on the newest run of the page.
-fn run_head(state: &State, look: &Look, run: &RunEntry, width: usize) -> Line<'static> {
-    let clock = local_clock(&run.at, state.local_offset);
-    if run.state == "working" {
-        if let Some(line) = stop_line(state, look, &clock, width) {
-            return line;
-        }
-    }
-    let standing = run_standing(state, run);
-    let mark = standing_mark(&standing, look);
-    let steps = &state.steps;
-    let held = steps.run_id.is_some() && steps.run_id == run.run_id;
-    // A run read in part has no count, since it would be wrong.
-    let counts = held && (standing.state == RunState::Working || steps.end.is_some());
-    standing_line(
-        state,
-        look,
-        StandingLine {
-            clock,
-            mark,
-            standing,
-            steps: if counts { step_count(steps) } else { 0 },
-            key: leads_to_steps(state, run),
-        },
-        width,
-    )
-}
-
-/// What the row of a run says.
-pub(crate) struct StandingLine {
-    /// When it began, on the operator's clock.
-    pub clock: String,
-    /// Its mark. The one of a message that is out moves.
-    pub mark: Span<'static>,
-    /// How it stands.
-    pub standing: RunStanding,
-    /// How many steps it took, 0 while that is not known.
-    pub steps: usize,
-    /// Whether the key that shows them stands here.
-    pub key: bool,
-}
-
-/// The row of a run. A fact goes whole where the row has no room for it: first the count, then the
-/// reason and never the time. The key gives up its word before the reason goes.
-pub(crate) fn standing_line(
-    state: &State,
-    look: &Look,
-    line: StandingLine,
-    width: usize,
-) -> Line<'static> {
-    let words = look.role(|roles| roles.row);
-    let meta = look.role(|roles| roles.row_meta);
-    let failed = line.standing.state == RunState::Failed;
-    let ink = match failed {
+/// The line that closes a turn, the same on every page that draws one: the star in the mark's
+/// column, how the turn ended and what is known of it. A fact goes whole where the row has no room
+/// for it: first the count, then the clock and the way to a failure's reason last.
+fn closing_row(state: &State, look: &Look, run: &RunEntry, width: usize) -> Line<'static> {
+    let Some(closing) = closing_line(state, run) else {
+        return Line::from("");
+    };
+    let quiet = look.role(|roles| roles.row_meta);
+    let ink = match closing.failed {
         true => look.role(|roles| roles.turn_failed),
-        false => words,
+        false => quiet,
     };
-    let form = page_form(state);
     let separator = look.glyph(|glyphs| glyphs.separator);
-    let reason = line.standing.reason.as_deref();
-    let steps =
-        (line.steps > 0 && form == PageForm::Wide).then(|| count(line.steps, "step", "steps"));
-    let left = |counted: bool, reasoned: bool| {
-        let mut left = vec![
-            Span::styled(line.clock.clone(), meta),
-            Span::styled("  ", meta),
-            line.mark.clone(),
-            Span::raw(" "),
-            Span::styled(line.standing.words.clone(), ink),
-        ];
-        if let Some(steps) = steps.as_ref().filter(|_| counted) {
-            left.push(Span::styled(format!(" {separator} {steps}"), meta));
+    let spans = |counted: bool, timed: bool, tailed: bool| {
+        let mut spans = vec![Span::styled(
+            format!(" {} {}", look.star_spinner(0), closing.words),
+            ink,
+        )];
+        let steps = closing.steps.filter(|_| counted);
+        let facts: Vec<String> = steps
+            .map(|steps| count(steps, "step", "steps"))
+            .into_iter()
+            .chain(closing.clock.clone().filter(|_| timed))
+            .collect();
+        if !facts.is_empty() {
+            let facts = facts.join(&format!(" {separator} "));
+            spans.push(Span::styled(format!(" ({facts})"), quiet));
         }
-        if let Some(reason) = reason.filter(|_| reasoned) {
-            left.push(Span::styled(format!(" {separator} {reason}"), ink));
+        if let Some(tail) = closing.tail.as_ref().filter(|_| tailed) {
+            spans.push(Span::styled(format!(" {separator} {tail}"), quiet));
         }
-        left
+        spans
     };
-    let key = |long: bool| {
-        let mut key = vec![Span::styled("Ctrl+T", words)];
-        if long {
-            key.push(Span::styled(" Steps", meta));
-        }
-        key
-    };
-    let long = form != PageForm::Small;
-    let rights: &[Option<bool>] = match (line.key, long) {
-        (true, true) => &[Some(true), Some(false), None],
-        (true, false) => &[Some(false), None],
-        (false, _) => &[None],
-    };
-    let width_of = |spans: &[Span]| spans.iter().map(Span::width).sum::<usize>();
-    // The count goes before the key's word does.
-    let lefts = [(true, true), (false, true), (false, false)];
-    for (counted, reasoned) in lefts {
-        for right in rights {
-            let last = !counted && !reasoned;
-            if counted && *right == Some(false) && long || (right.is_none() && line.key && !last) {
-                continue;
-            }
-            let left = left(counted, reasoned);
-            let right = right.map_or_else(Vec::new, key);
-            let gap = if right.is_empty() { 0 } else { SIDE_GAP };
-            if width_of(&left) + gap + width_of(&right) <= width {
-                return split_line(left, right, width, "");
-            }
-        }
-    }
-    clip_spans(
-        left(false, false),
-        width,
-        look.glyph(|glyphs| glyphs.ellipsis),
-    )
+    let fits = |spans: &[Span]| spans.iter().map(Span::width).sum::<usize>() <= width;
+    let drawn = [
+        (true, true, true),
+        (false, true, true),
+        (false, false, true),
+    ]
+    .into_iter()
+    .map(|(counted, timed, tailed)| spans(counted, timed, tailed))
+    .find(|spans| fits(spans))
+    .unwrap_or_else(|| spans(false, false, false));
+    clip_spans(drawn, width, look.glyph(|glyphs| glyphs.ellipsis))
 }
 
 /// The question that stands in the row of the shown bot's run once the operator asked to stop it.
@@ -723,6 +638,7 @@ mod tests {
     use super::*;
 
     use crate::model::parse_utc;
+    use crate::state::run_standing;
     use crate::style::look::Tier;
     use crate::style::sheet::SHEET;
 
@@ -783,65 +699,78 @@ mod tests {
         assert_eq!(words(&entry), ("stopped after 3m".to_string(), None));
     }
 
-    /// Each state draws its own static mark and words under its clock time in the muted ink.
+    /// Each finished state closes its turn in the mark's column with the clock in brackets, and a
+    /// run at work draws no closing line.
     #[test]
-    fn timeline_event_draws_each_state() {
+    fn a_closing_line_says_how_the_turn_ended() {
         let look = look();
-        for (word, mark, said) in [
-            ("working", "◐", "working 10m"),
-            ("done", "✓", "done"),
-            ("stopped", "⊘", "stopped"),
-            ("queued", "◌", "queued"),
+        for (word, said) in [
+            ("working", ""),
+            ("done", " \u{273b} Turn ended (21:04)"),
+            ("stopped", " \u{273b} Turn stopped (21:04)"),
+            ("queued", " \u{273b} Queued (21:04)"),
         ] {
             let drawn = text(&event_line(&state(), &look, &run(word, None), 0, 60));
-            assert_eq!(drawn, format!("21:04  {mark} {said}"), "{drawn:?}");
+            assert_eq!(drawn, said, "{word}");
         }
+        let mut timed = run("done", None);
+        timed.duration_ms = Some(21_000);
+        assert_eq!(
+            text(&event_line(&state(), &look, &timed, 0, 60)),
+            " \u{273b} Turn took 21s (21:04)"
+        );
+        timed.at = "no time".to_string();
+        assert_eq!(
+            text(&event_line(&state(), &look, &timed, 0, 60)),
+            " \u{273b} Turn took 21s",
+            "no empty brackets"
+        );
+        let lost = run("working", Some("leftover-child"));
+        let drawn = text(&event_line(&state(), &look, &lost, 0, 80));
+        assert!(drawn.starts_with(" \u{273b} Working"), "{drawn}");
+        assert!(drawn.contains("\u{b7} "), "it says why: {drawn}");
     }
 
-    /// A failed run says why, in the error ink, and offers no key that is not one of the page.
+    /// A failed turn draws red before its dim bracket. The command that asks why is about the
+    /// bot's last run, so a run the page does not know as its newest gives its reason instead.
     #[test]
-    fn a_failed_run_says_why_in_the_error_ink() {
+    fn a_failed_closing_line_is_red_before_its_bracket() {
         let look = look();
-        let line = event_line(&state(), &look, &run("failed", Some("timeout")), 0, 80);
-        assert_eq!(text(&line), "21:04  × failed · Ran out of time");
-        assert_eq!(line.spans[4].style, look.role(|roles| roles.turn_failed));
+        let mut failed = run("failed", Some("timeout"));
+        failed.duration_ms = Some(21_000);
+        let line = event_line(&state(), &look, &failed, 0, 80);
+        assert_eq!(
+            text(&line),
+            " \u{273b} Turn failed after 21s (21:04) \u{b7} Ran out of time"
+        );
+        assert_eq!(line.spans[0].style, look.role(|roles| roles.turn_failed));
+        assert_eq!(line.spans[1].style, look.role(|roles| roles.row_meta));
     }
 
-    /// A run's detail stands on the row under its head, indented to the head's words, or on a
-    /// narrow page two columns in as every other text, and a run with no detail draws no second
-    /// row.
+    /// A run's detail stands on its own row in the message's column, and a run with no detail draws
+    /// no such row.
     #[test]
-    fn timeline_event_hangs_its_detail_under_the_head() {
+    fn timeline_event_hangs_its_detail_in_the_message_column() {
         let look = look();
         let mut with_detail = run("done", None);
         with_detail.detail = Some("Archived 18 files.".to_string());
         let drawn = text(&event_line(&state(), &look, &with_detail, 1, 60));
-        assert_eq!(drawn, "         Archived 18 files.");
-        let narrow = State {
-            size: crate::state::Size { cols: 59, rows: 24 },
-            ..state()
-        };
-        assert_eq!(
-            text(&event_line(&narrow, &look, &with_detail, 1, 57)),
-            "  Archived 18 files."
-        );
+        assert_eq!(drawn, "   Archived 18 files.");
         assert_eq!(
             text(&event_line(&state(), &look, &run("done", None), 1, 60)),
             ""
         );
     }
 
-    /// A row too narrow for its whole head keeps its time, mark and words. A fact goes whole and the
-    /// reason is never cut.
+    /// A narrow row drops whole facts: first the clock and then what stands behind it.
     #[test]
-    fn a_narrow_run_drops_whole_facts() {
-        let draw = |entry: &RunEntry, width| text(&event_line(&state(), &look(), entry, 0, width));
-        let drawn = draw(&run("done", None), 12);
-        assert!(drawn.starts_with("21:04  ✓"), "{drawn:?}");
-        assert!(UnicodeWidthStr::width(drawn.as_str()) <= 12, "{drawn:?}");
-        let failed = run("failed", Some("timeout"));
-        assert_eq!(draw(&failed, 33), "21:04  × failed · Ran out of time");
-        assert_eq!(draw(&failed, 32), "21:04  × failed");
+    fn a_narrow_closing_line_drops_whole_facts() {
+        let draw = |width| {
+            let failed = run("failed", Some("timeout"));
+            text(&event_line(&state(), &look(), &failed, 0, width))
+        };
+        assert_eq!(draw(32), " \u{273b} Turn failed \u{b7} Ran out of time");
+        assert_eq!(draw(20), " \u{273b} Turn failed");
     }
 
     /// The folded group names its count and the command that opens it, and the open one the

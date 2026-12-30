@@ -202,7 +202,7 @@ const SHELL_80X24: [(usize, &str); 4] = [
         19,
         "────────────────────────────────────────────────────────────────────────────────",
     ),
-    (20, " ❯ Message hello"),
+    (20, " ❯"),
     (
         21,
         "────────────────────────────────────────────────────────────────────────────────",
@@ -216,7 +216,7 @@ const SHELL_120X40: [(usize, &str); 4] = [
         35,
         "────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────",
     ),
-    (36, " ❯ Message hello"),
+    (36, " ❯"),
     (
         37,
         "────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────",
@@ -1248,13 +1248,6 @@ fn ui_02_help_scrolls_when_it_does_not_fit() {
 /// the list names its keys on its own key line instead.
 #[test]
 fn footer_modes_lead_with_chip_and_first_key() {
-    // The run sheet keeps its old frame, so its footer still draws at 100 columns.
-    let mut run = shell(100, 40);
-    run.chat_view.bot = Some(BotId("hello".into()));
-    run.health = Some(bots_tui::state::Health {
-        run: Some(Default::default()),
-        ..Default::default()
-    });
     // A question long enough that the screen cannot hold it takes the whole window at 60
     // columns and keeps the old frame there.
     let mut review = waiting_desk();
@@ -1266,15 +1259,33 @@ fn footer_modes_lead_with_chip_and_first_key() {
     press(&mut review, Key::Alt('n'));
     press(&mut review, Key::Alt('n'));
     press(&mut review, Key::Char('3'));
-    for (state, cols, rows, at, mode, first) in [
-        (run, 100, 40, 39, "RUN", "Esc Back"),
-        (review, 60, 24, 23, "ANSWER", "Enter Send No"),
-    ] {
-        let frame = draw(&state, cols, rows);
-        let line = frame[at].trim();
-        assert!(line.starts_with(&format!("{mode}    {first}")), "{line}");
-        assert!(line.split("    ").skip(1).count() <= 5, "{line}");
-    }
+    let frame = draw(&review, 60, 24);
+    let line = frame[23].trim();
+    assert!(line.starts_with("ANSWER    Enter Send No"), "{line}");
+    assert!(line.split("    ").skip(1).count() <= 5, "{line}");
+
+    // A run's page draws no key bar: its hints stand over the input, whose prompt stands between
+    // two rules.
+    let mut run = shell(100, 40);
+    run.status.rows.rows[0].bot_id = "hello".into();
+    run.chat_view.bot = Some(BotId("hello".into()));
+    run.health = Some(bots_tui::state::Health {
+        run: Some(Default::default()),
+        ..Default::default()
+    });
+    let frame = draw(&run, 100, 40);
+    let joined = frame.join("\n");
+    let at = frame
+        .iter()
+        .position(|row| row.trim_end() == " Ctrl+T shows the steps \u{b7} Esc goes back")
+        .unwrap_or_else(|| panic!("no hint row:\n{joined}"));
+    let rule = "\u{2500}".repeat(100);
+    assert_eq!([&frame[at + 1], &frame[at + 3]], [&rule, &rule], "{joined}");
+    assert_eq!(frame[at + 2].trim_end(), " \u{276f}", "{joined}");
+    assert!(
+        !frame.iter().any(|row| row.starts_with(" RUN ")),
+        "{joined}"
+    );
 }
 
 /// Text ink makes every shortcut stand out from its label. Only the first key leads in bold.
@@ -3332,7 +3343,7 @@ fn tx_03_d_on_the_chat_tab_docks_the_chat_fields_and_d_or_esc_closes_them() {
             // The composer keeps its rows under the open panel.
             let input = open
                 .iter()
-                .position(|line| line.contains("\u{276f} Message hello"))
+                .position(|line| line.trim_end() == " \u{276f}")
                 .unwrap_or_else(|| panic!("{cols}: the composer is covered:\n{joined}"));
             assert!(
                 title < input,
@@ -3396,16 +3407,16 @@ fn tx_03_on_a_short_body_a_panel_docks_above_the_chat_input() {
             let frame = draw(&state, cols, rows);
             let joined = frame.join("\n");
             let status = usize::from(rows) - 1;
-            // The menu types its slash into the input row; the other panels leave the draft's
-            // placeholder standing.
-            let word = if panel == "menu" {
-                "\u{276f} /"
-            } else {
-                "\u{276f} Message hello"
+            // The menu types its slash into the input row. Help takes the page from the
+            // conversation, so its input keeps the placeholder; under the fields it stands empty.
+            let holds_input = |line: &String| match panel {
+                "menu" => line.contains("\u{276f} /"),
+                "help" => line.contains("\u{276f} Message hello"),
+                _ => line.trim_end() == " \u{276f}",
             };
             let input = frame[..status]
                 .iter()
-                .rposition(|line| line.contains(word))
+                .rposition(holds_input)
                 .unwrap_or_else(|| {
                     panic!("the {panel} at {cols}x{rows} covered the input:\n{joined}")
                 });
@@ -3620,7 +3631,10 @@ fn tx_26_the_held_composer_footer_offers_no_enter_type() {
     let mut state = State { ..shell(80, 24) };
     state.chat_view.bot = Some(BotId("hello".to_string()));
     let rest = draw(&state, 80, 24).join("\n");
-    assert!(rest.contains(" \u{276f} Message hello"), "{rest}");
+    assert!(
+        rest.lines().any(|row| row.trim_end() == " \u{276f}"),
+        "{rest}"
+    );
     state.chat.error = Some(
         "bots: chat --transcript --json exited 4: {\"version\":1,\"reason\":\"bot-unknown\",\"class\":null,\"detail\":\"hello\"}"
             .to_string(),
@@ -3962,9 +3976,9 @@ fn welcome_state(cols: u16, rows: u16) -> State {
     state
 }
 
-/// While the conversation holds no turn the transcript's space centres the welcome block in plain
-/// text with no fill, one form per empty state: ready, loading, refused and no bot. The focused
-/// composer's placeholder names the bot. A short body folds the block, and a turn removes it.
+/// While the conversation holds no turn the transcript's space draws one block in plain text with
+/// no fill, one form per empty state: the start header when ready, then loading, refused and no
+/// bot. The focused composer stands empty. A short body gives up rows, and a turn removes it.
 #[test]
 fn tx_26_the_welcome_block_draws_each_form() {
     for (cols, rows) in [(80u16, 24u16), (100, 24), (120, 24), (140, 24), (92, 12)] {
@@ -3972,29 +3986,34 @@ fn tx_26_the_welcome_block_draws_each_form() {
         let ready = welcome_state(cols, rows);
         let frame = draw(&ready, cols, rows);
         let text = frame.join("\n");
-        assert!(text.contains("Message hello"), "{cols}x{rows}:\n{text}");
+        let has = |words: &str| frame.iter().any(|row| row.trim_end() == words);
+        assert!(has(" \u{276f}"), "{cols}x{rows}:\n{text}");
+        // The start header stands at the page's left edge. A short body gives up key rows and
+        // keeps the notice.
+        assert!(has(" bots"), "{cols}x{rows}:\n{text}");
+        assert!(
+            has(" hello has no conversation yet. Write a message to start one."),
+            "{cols}x{rows}:\n{text}"
+        );
         if tall {
-            for words in ["hello · 1 bot ready", "No run yet"] {
-                assert!(text.contains(words), "{cols}x{rows} {words}:\n{text}");
+            for words in [
+                " /           for commands",
+                " /bots       to see 1 bot",
+                " Ctrl+N      to open the next bot that needs you",
+                " Ctrl+T      to read each step",
+                " Ctrl+D      twice to leave",
+            ] {
+                assert!(has(words), "{cols}x{rows} {words}:\n{text}");
             }
-            // The ready block draws no key lines: a chosen bot's block shows its last run.
-            for words in ["send to hello", "type + Enter", "bots list"] {
+            for words in ["send to hello", "type + Enter", "bots list", "No run yet"] {
                 assert!(!text.contains(words), "{cols}x{rows} {words}:\n{text}");
             }
-            // The block is centred: its heading stands clear of the pane's left edge.
-            let (column, row) = cell_of(&frame, 0, "hello · 1 bot ready");
-            assert!(column > 10, "{cols}: the heading is not centred");
+            let (column, row) = cell_of(&frame, 0, "has no conversation yet");
             let buffer = drawn_buffer(&ready, cols, rows);
-            let blank = buffer[(column - 2, row)].bg;
             assert_eq!(
                 buffer[(column, row)].bg,
-                blank,
-                "{cols}: the block has a fill"
-            );
-        } else {
-            assert!(
-                text.contains("? Help") || text.contains("hello · 1 bot ready"),
-                "{cols}x{rows}:\n{text}"
+                buffer[(0, row)].bg,
+                "{cols}x{rows}: the header has a fill"
             );
         }
 
@@ -4002,7 +4021,7 @@ fn tx_26_the_welcome_block_draws_each_form() {
         loading.chat.last_ok_at = None;
         let text = draw(&loading, cols, rows).join("\n");
         assert!(
-            text.contains("Message hello"),
+            text.lines().any(|row| row.trim_end() == " \u{276f}"),
             "{cols}x{rows} loading:\n{text}"
         );
         if tall {

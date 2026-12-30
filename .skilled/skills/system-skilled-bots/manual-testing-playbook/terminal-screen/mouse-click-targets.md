@@ -1,7 +1,7 @@
 ---
 title: "BOT-072 -- Every mouse click target answers where the pointer names it"
 description: "This scenario proves that a left click runs the target the pointer names on the one screen: a status bar key hint on a screen that draws the bar runs its key, a menu entry runs as Enter does and a verb opens its confirm line, each welcome key line runs its key's action, a composer cell focuses at rest and places the caret while typing, a bot's line in the bots list closes the list and shows that bot and a quiet group's heading folds or opens it, a click on a reply of the open question chooses it and a click on the send line sends it, a send that waits draws its notice with no failed mark and no key, so a click on that row sends nothing, a refused send stands as a failed turn and goes out again on `Enter`, the transcript markers jump to the ends they name, a blank row of the list names nothing, and a click outside the open menu closes the menu and nothing else."
-version: 1.1.14.0
+version: 1.1.15.0
 ---
 
 # BOT-072 -- Every mouse click target answers where the pointer names it
@@ -200,10 +200,10 @@ rm -rf "$W" && unset -f penv pbots pui
 ### Turn 15 -- the transcript markers jump to the ends they name
 
 - Action: resize the terminal window to 120 columns by 11 rows. Under tmux, run `tmux resize-window -x 120 -y 11`.
-- Expected: the page's timeline outgrows the window that is left, so the window holds the newest lines with `↑ <n> lines above · PgUp · Ask a question.` at its top, the marker counting the lines it hides and naming the newest operator line among them, and the composer keeps its frame, because on a conversation the input stands between two rules whatever the height.
+- Expected: the page's timeline outgrows the window that is left, so the window holds the newest lines with `↑ <n> lines above · PgUp` at its top, the marker counting the lines it hides, and the composer keeps its frame, because on a conversation the input stands between two rules whatever the height.
 - Action: click the `↑ <n> lines above` marker.
-- Expected: the window jumps to the top of the timeline. At this height only the day line `Today` draws there, with blank rows around it. A `↓ <n> newer message · Jump to bottom · End` marker holds the window's last row and counts the messages still below it.
-- Action: click the `Jump to bottom` marker.
+- Expected: the window jumps to the top of the timeline. Two blank rows open it over the first turn's opening rows, and no day line draws while the page holds only today. A ` ↓ <n> lines below · PgDn` marker holds the window's last row and counts the lines still below it.
+- Action: click the `↓ <n> lines below` marker.
 - Expected: the window returns to the newest entry, the `↑ <n> lines above` marker draws at its top again, and no jump marker stands under the newest entry.
 
 ### Turn 16 -- a waiting send empties the draft and draws a plain notice

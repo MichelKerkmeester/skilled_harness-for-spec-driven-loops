@@ -296,9 +296,9 @@ fn assert_status_on_page(size: &str, input: Input, status: Rect, cells: &Buffer)
     }
 }
 
-/// Asserts the prompt of a typed draft draws in the typing weight, so the input reads as focused
-/// even where the fill cannot be drawn.
-fn assert_prompt_bold(size: &str, input: Input, x: u16, y: u16, cells: &Buffer) {
+/// Asserts the prompt of a typed draft stays quiet: the input reads by its two rules and the caret,
+/// not by a weight on the prompt.
+fn assert_prompt_quiet(size: &str, input: Input, x: u16, y: u16, cells: &Buffer) {
     assert_eq!(
         cells[(x, y)].symbol(),
         PROMPT,
@@ -306,8 +306,8 @@ fn assert_prompt_bold(size: &str, input: Input, x: u16, y: u16, cells: &Buffer) 
         input.name()
     );
     assert!(
-        cells[(x, y)].modifier.contains(Modifier::BOLD),
-        "{size} {} input ({x},{y}) draws the prompt {:?} in no weight",
+        !cells[(x, y)].modifier.contains(Modifier::BOLD),
+        "{size} {} input ({x},{y}) draws the prompt {:?} bold",
         input.name(),
         cells[(x, y)].symbol()
     );
@@ -397,7 +397,7 @@ fn dl_15_composer_stands_on_the_raised_pair() {
                         drawn.caret,
                         "{size} focused input hides the caret of the draft it draws"
                     );
-                    assert_prompt_bold(&size, input, x, y, &drawn.cells);
+                    assert_prompt_quiet(&size, input, x, y, &drawn.cells);
                 }
                 // A hint row, a refusal and the welcome's keys read alone, so none puts the caret
                 // on a cell no key types into.

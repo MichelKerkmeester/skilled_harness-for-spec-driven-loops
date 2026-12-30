@@ -731,7 +731,7 @@ fn a_folded_permission_says_that_typing_does_not_answer_it() {
             "{cols}x{rows}: no row says typing does not answer it: {drawn:#?}"
         );
         assert!(
-            drawn.iter().any(|row| row.contains("❯ Message hello")),
+            drawn.iter().any(|row| row.trim_end() == " ❯"),
             "{cols}x{rows}: the input does not stand again: {drawn:#?}"
         );
         // Typed letters reach the message box and answer nothing.

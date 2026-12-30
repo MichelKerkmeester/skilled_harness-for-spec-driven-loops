@@ -75,16 +75,16 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 **80x24**
 
 ```text
-                             archive · 4 bots ready
-                            ✓ Last run ended 1h ago
 
+ bots
 
+ /           for commands
+ /bots       to see all 4 bots
+ Ctrl+N      to open the next bot that needs you
+ Ctrl+T      to read each step
+ Ctrl+D      twice to leave
 
-
-
-
-
-
+ archive has no conversation yet. Write a message to start one.
 
 
 
@@ -95,7 +95,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 
 
 ────────────────────────────────────────────────────────────────────────────────
- ❯ Message archive
+ ❯
 ────────────────────────────────────────────────────────────────────────────────
 shop · archive                         ? digest +1 needs you · /bots or Option+N
 
@@ -104,16 +104,16 @@ shop · archive                         ? digest +1 needs you · /bots or Option
 **120x40**
 
 ```text
-                                                 archive · 4 bots ready
-                                                ✓ Last run ended 1h ago
 
+ bots
 
+ /           for commands
+ /bots       to see all 4 bots
+ Ctrl+N      to open the next bot that needs you
+ Ctrl+T      to read each step
+ Ctrl+D      twice to leave
 
-
-
-
-
-
+ archive has no conversation yet. Write a message to start one.
 
 
 
@@ -140,7 +140,7 @@ shop · archive                         ? digest +1 needs you · /bots or Option
 
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- ❯ Message archive
+ ❯
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 shop · archive                                                                 ? digest +1 needs you · /bots or Option+N
 

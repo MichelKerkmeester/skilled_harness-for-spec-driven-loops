@@ -99,7 +99,8 @@ pub fn update(state: &mut State, msg: Msg) -> Vec<Effect> {
     );
     let key = matches!(msg, Msg::Key(_));
     let begins = match msg {
-        Msg::Key(_) | Msg::Paste(_) if state.chat_view.draft.is_empty() => {
+        // What is typed on a run's page leaves it for a draft that answers no question.
+        Msg::Key(_) | Msg::Paste(_) if state.chat_view.draft.is_empty() && !state.run_sheet() => {
             // Only words typed or pasted on the page answer the question there. A line the menu,
             // the list or a run's detail writes into the message box is about something else.
             let typed = matches!(msg, Msg::Paste(_))
@@ -117,6 +118,17 @@ pub fn update(state: &mut State, msg: Msg) -> Vec<Effect> {
     // whether a layer covered the page.
     let list_open = state.list_open;
     let covered = layer_covers_page(state);
+    let queued_before = state
+        .chat_view
+        .queued
+        .as_ref()
+        .map(|line| line.text.clone());
+    // The conversation a run's page left him in. The message that leaves the page may itself show
+    // another bot's conversation, so only one that already stood there is compared.
+    let left_in = state
+        .left_run
+        .as_ref()
+        .map(|_| state.chat_view.conversation.clone());
     // A tick redraws clocks and marks and moves no row, and the mouse's own messages set the
     // selection anew.
     let may_move = !matches!(
@@ -134,6 +146,18 @@ pub fn update(state: &mut State, msg: Msg) -> Vec<Effect> {
         .filter(|_| may_move)
         .map(|selection| (selection, selection.text(&crate::selection::frame(state))));
     let mut effects = reduce(state, msg);
+    let sent = effects
+        .iter()
+        .any(|effect| matches!(effect, Effect::ChatSend { .. } | Effect::ChatSendTo { .. }))
+        || state
+            .chat_view
+            .queued
+            .as_ref()
+            .is_some_and(|line| queued_before.as_ref() != Some(&line.text));
+    let moved = left_in.is_some_and(|held| held != state.chat_view.conversation);
+    if sent || moved || !still_in_run_box(state) {
+        state.left_run = None;
+    }
     close_stale_rename(state);
     drop_stale_failed_turn(state);
     if let Some((_, question)) = begins.filter(|(bot, _)| *bot == state.chat_view.bot) {
@@ -168,6 +192,50 @@ pub fn update(state: &mut State, msg: Msg) -> Vec<Effect> {
             state.selection = None;
             state.press = None;
         }
+    }
+    effects
+}
+
+/// Whether the operator still stands in the message box a run's page left him in: its bot shown,
+/// the box or the menu holding the keys and no other page or sheet open.
+fn still_in_run_box(state: &State) -> bool {
+    state.left_run.as_ref().is_some_and(|(bot, _)| {
+        state.chat_view.bot.as_ref() == Some(bot)
+            && (state.palette.is_some() || state.chat_view.mode == ChatMode::Typing)
+            && state.conversation()
+            && state.overlay.is_none()
+            && state.viewer.is_none()
+            && !state.chat_detail
+            && !state.list_open
+    })
+}
+
+/// Whether a character typed or pasted now is typed on a run's page, with nothing open over it
+/// and a message box for it to land in.
+fn typed_on_run_page(state: &State) -> bool {
+    context_stack(state).first() == Some(&Context::Health)
+        && crate::state::run_input_bot(state).is_some()
+}
+
+/// Closes a run's page for the message box of the run's bot, where what is being typed then lands
+/// after any draft that stands there.
+fn leave_run_page(state: &mut State) -> Vec<Effect> {
+    let Some(bot) = crate::state::run_input_bot(state) else {
+        return Vec::new();
+    };
+    let ask = crate::state::failed_draft(state).map(|(_, line)| line);
+    crate::state::close_list(state);
+    chat::close_chat_lines(state);
+    lists::leave_sheets(state);
+    let effects = chat::choose_chat_bot(state, bot.clone());
+    if crate::state::chat_held(state).is_none() {
+        state.chat_view.mode = ChatMode::Typing;
+    }
+    state.chat_view.caret = state.chat_view.draft.chars().count();
+    state.left_run = Some((bot, ask));
+    if state.chat_view.draft.is_empty() {
+        // No question stood on the screen, so a draft begun here answers none.
+        state.chat_view.draft_answers = None;
     }
     effects
 }
@@ -275,6 +343,17 @@ fn reduce(state: &mut State, msg: Msg) -> Vec<Effect> {
                 if let Some(effects) = held_key(state, key) {
                     return effects;
                 }
+            }
+            if matches!(key, Key::Char(_)) && typed_on_run_page(state) {
+                let mut effects = leave_run_page(state);
+                // A slash starts a command over a standing draft as it does in an empty box. The
+                // menu types into its own line, so the draft waits under it untouched.
+                if key == Key::Char('/') && !state.chat_view.draft.is_empty() {
+                    effects.extend(on_shell_action(state, Action::OpenPalette));
+                } else {
+                    effects.extend(reduce(state, Msg::Key(key)));
+                }
+                return effects;
             }
             // The rename prompt takes the keys it names while it is open, so a typed title never
             // reaches the draft and Enter never sends.
@@ -413,6 +492,11 @@ fn reduce(state: &mut State, msg: Msg) -> Vec<Effect> {
             if state.question_owed {
                 return Vec::new();
             }
+            if !text.is_empty() && typed_on_run_page(state) {
+                let mut effects = leave_run_page(state);
+                effects.extend(reduce(state, Msg::Paste(text)));
+                return effects;
+            }
             if let Some(search) = state.history_search.as_mut() {
                 // A paste types its first line into the search text, never into the draft.
                 search
@@ -443,6 +527,12 @@ fn reduce(state: &mut State, msg: Msg) -> Vec<Effect> {
             // and the draft stays as it was. A menu open over the list still takes the text
             // into its filter, as the find and the searches above do.
             if state.list_open && state.palette.is_none() {
+                return Vec::new();
+            }
+            // A run's page that reaches here has no message box, so nothing pasted on it is kept
+            // in a draft the operator cannot see. What decides is the page and its box, not the
+            // window's size, which names no page at all when it is too small.
+            if state.run_sheet() && crate::state::run_input_bot(state).is_none() {
                 return Vec::new();
             }
             // A paste on the page starts the message, as a letter does.
@@ -892,6 +982,10 @@ fn on_click(state: &mut State, column: u16, row: u16) -> Vec<Effect> {
     let on_panel = panel_hit_at(state, column, row);
     if !matches!(on_panel, Some(Hit::Bot(_))) {
         state.held_rank.clear();
+    }
+    // The words that ask why a run failed stand for no key, so they act by themselves.
+    if pressed == Some(Button::AskWhy) && page_drawn {
+        return apply(state, Action::AskFailed);
     }
     // A key hint on the footer runs its key in whatever context the footer draws, so a click on
     // `Esc close` closes the open panel as `Esc` would. The footer under the open list names no
@@ -1438,7 +1532,9 @@ fn holding_row<T>(
             estimate.saturating_sub(step),
         ] {
             state.chat_view.scroll_from_bottom = candidate;
-            let window = chat_window(state, width, rows);
+            // A scrolled window has one row more than the window at rest, so the rows are read
+            // for this scroll.
+            let window = chat_window(state, width, chat_window_rows(state));
             if window.iter().position(|line| line == anchor) == Some(screen_row) {
                 return done;
             }

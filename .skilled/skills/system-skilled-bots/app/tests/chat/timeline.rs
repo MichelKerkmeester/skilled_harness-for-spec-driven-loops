@@ -58,13 +58,15 @@ fn rows_with(frame: &[String], text: &str) -> usize {
 fn timeline_order_puts_the_schedule_first_and_the_newest_last() {
     let frame = draw_frame(&page(120, 36), 120, 36);
     let drawn = frame.join("\n");
-    let failed = row_of(&frame, "\u{d7} failed").unwrap_or_else(|| panic!("{drawn}"));
+    let failed = row_of(&frame, "Turn failed (20:50)").unwrap_or_else(|| panic!("{drawn}"));
     let today = row_of(&frame, "Today").unwrap_or_else(|| panic!("{drawn}"));
     let asked = row_of(&frame, "what changed on main").unwrap_or_else(|| panic!("{drawn}"));
-    let ended = row_of(&frame, "asked you a question").unwrap_or_else(|| panic!("{drawn}"));
+    let ended = row_of(&frame, "Asked you a question (21:12)").unwrap_or_else(|| panic!("{drawn}"));
     let working = row_of(&frame, "Working\u{2026}").unwrap_or_else(|| panic!("{drawn}"));
     let card = row_of(&frame, "hello asks").unwrap_or_else(|| panic!("{drawn}"));
-    let composer = row_of(&frame, "Message hello")
+    let composer = frame
+        .iter()
+        .position(|row| row.trim_end() == " \u{276f}")
         .and_then(|at| at.checked_sub(1))
         .unwrap_or_else(|| panic!("{drawn}"));
     assert!(failed < today && today < asked && asked < ended, "{drawn}");
@@ -203,7 +205,13 @@ fn day_lines_follow_the_operators_own_day() {
     let drawn = frame.join("\n");
     let noon = row_of(&frame, "noon push").unwrap_or_else(|| panic!("{drawn}"));
     let evening = row_of(&frame, "evening push").unwrap_or_else(|| panic!("{drawn}"));
-    let night = row_of(&frame, "night push").unwrap_or_else(|| panic!("{drawn}"));
+    // The newest failure names the command that tells why in place of its reason.
+    let night = frame
+        .iter()
+        .position(|row| {
+            row.trim_end() == " \u{273b} Turn failed (00:40) \u{b7} /ask why for the reason"
+        })
+        .unwrap_or_else(|| panic!("{drawn}"));
     let today = row_of(&frame, "Today").unwrap_or_else(|| panic!("{drawn}"));
     assert_eq!(rows_with(&frame, "Today"), 1, "{drawn}");
     assert!(
@@ -220,7 +228,12 @@ fn timeline_order_draws_runs_on_a_page_with_no_turn() {
     land_chat(&mut state, "chat-empty.json");
     land_show(&mut state, Ok(timeline("show-hello.json")));
     let drawn = draw_frame(&state, 120, 36).join("\n");
-    assert!(drawn.contains("\u{d7} failed"), "{drawn}");
+    assert!(
+        drawn
+            .lines()
+            .any(|row| row.trim_end() == " \u{273b} Turn failed (20:50) \u{b7} git push rejected"),
+        "{drawn}"
+    );
     assert!(drawn.contains("Working\u{2026}"), "{drawn}");
 }
 

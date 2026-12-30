@@ -25,46 +25,47 @@ use crate::components::pane_frame::{
 use crate::components::question_card::open_line;
 use crate::components::schedule_line::{permissions_line, schedule_line, unread_line};
 use crate::components::scroll_marker;
-use crate::components::status_mark::{standing_mark, state_color};
 use crate::components::step_row::{
-    box_ground, call_line, diff_lines, edit_lang, fact_spans, group_line, step_lines,
+    box_ground, call_line, diff_lines, edit_lang, group_line, step_lines,
 };
 use crate::components::timeline_event::{
-    block_lines, day_line, day_line_marked, event_line, expired_line, place_step_line,
-    standing_line, stop_line, talk_line, StandingLine,
+    block_lines, day_line, day_line_marked, event_line, expired_line, place_step_line, stop_line,
+    talk_line,
 };
 use crate::components::turn;
-use crate::components::welcome::{form_for_no_bot, welcome_rows, Form, Target, WelcomeRow};
+use crate::components::welcome::{form_for_no_bot, welcome_rows, Form, Target};
 use crate::components::working_line;
 use crate::ids::{BotId, ItemId};
 use crate::layout::chat::block::{
     block_rows, is_spoken, step_cells, talk_fold, BlockRow, MARK_CELLS,
 };
-use crate::layout::chat::kept::{kept_rows, step_form, talk_step_rows, KeptDraw, KeptRow, NO_STEP};
+use crate::layout::chat::kept::{
+    kept_rows, part_cells, step_form, talk_step_rows, KeptDraw, KeptRow, NO_STEP,
+};
 use crate::layout::chat::talk::{
     back_words, leads_to_steps, page_answer, PageAnswer, TalkKind, TalkRow,
 };
 use crate::layout::chat::{
     card_overlay, chat_composer_framed, chat_draft_drawn_rows, chat_draft_rows, chat_draft_width,
     chat_failed_turn, chat_file_list_rows, chat_held_step, chat_notice, chat_notice_row,
-    chat_permissions, chat_schedule_row, chat_search_line, chat_search_open, chat_top_rows,
-    chat_transcript_rows, chat_window, chat_window_rows, file_list_window, folded_question_hint,
-    folded_question_stands, input_air_rows, page_has_composer, page_holds_card, page_previewed,
-    question_page, question_rect, rename_line, step_column, talk_rows, viewer_lines, viewer_max,
-    viewer_rows, viewer_width, working_blank_above, working_line_rows, working_line_stands,
-    ChatLine, MESSAGE_TEXT_COLUMN,
+    chat_permissions, chat_queued_rows, chat_schedule_row, chat_search_line, chat_search_open,
+    chat_top_rows, chat_transcript_rows, chat_window, chat_window_counted, chat_window_rows,
+    entry_run, file_list_window, folded_question_hint, folded_question_stands, input_air_rows,
+    page_has_composer, page_holds_card, page_previewed, question_page, question_rect, rename_line,
+    step_column, talk_rows, viewer_lines, viewer_max, viewer_rows, viewer_width,
+    working_blank_above, working_line_rows, working_line_stands, ChatLine, MESSAGE_TEXT_COLUMN,
 };
 use crate::layout::live::{
-    body_column, cut_to, drawn_head, step_rows_within, text_column as live_text_column, verb_column,
+    body_column, cut_to, step_rows_within, text_column as live_text_column, verb_column,
 };
 use crate::layout::overlay::card::card_view;
 use crate::layout::pane::geometry;
-use crate::model::{ItemEntry, RunEntry, RunState, StepRecord, TimelineEntry};
+use crate::model::ItemEntry;
 use crate::state::{
     bot_name, chat_held, chat_held_step_words, chat_queued_line, file_list_matches,
     notice_key_label, page_has_events, page_items, page_schedule, page_stale, page_unread,
-    refusal_of, refusal_words, run_standing, shown_timeline, step_count, working_row, Button, Fold,
-    NoticeKey, PageItem, PaneState, RunStep, State, StepLine, StepLineKind, StepRows,
+    refusal_of, refusal_words, shown_timeline, working_row, Button, NoticeKey, PageItem, PagePart,
+    PaneState, RunStep, State, StepLine, StepLineKind, StepRows,
 };
 use crate::style::look::Look;
 use crate::style::sheet::THINKING;
@@ -100,6 +101,8 @@ struct PageDraw<'a> {
     block: Vec<Line<'static>>,
     /// The drawn rows of the finished runs whose kept steps stand in the window.
     kept: KeptPage,
+    /// The display lines of the transcript below a scrolled window.
+    below: usize,
 }
 
 /// One page line, styled by the entry it belongs to: a turn's line here, and a day line, a run or
@@ -107,17 +110,12 @@ struct PageDraw<'a> {
 fn chat_line(state: &State, look: &Look, page: &PageDraw, line: &ChatLine) -> Line<'static> {
     let width = page.width;
     match line {
-        ChatLine::Earlier(n, lines) => {
-            // The newest operator line among the messages wholly above the window. A turn the
-            // window cut in half is on screen, so it names nothing.
-            let above = state.chat.rows.messages[..(*n).min(state.chat.rows.messages.len())]
-                .iter()
-                .rev()
-                .find(|message| matches!(message.role, crate::model::Role::Human))
-                .map(|message| message.text.as_str());
-            scroll_marker::earlier_line_naming(*lines, above, width, look)
+        ChatLine::EarlierLines(lines) => scroll_marker::earlier_line(*lines, width, look),
+        // Where the page keys move the talk the marker names the one that reaches what is under
+        // it. Elsewhere it names the messages there and the jump to them.
+        ChatLine::Newer(_) if page.below > 0 && keys_page_the_talk(state) => {
+            scroll_marker::talk_below_line(page.below, width, look)
         }
-        ChatLine::EarlierLines(lines) => scroll_marker::earlier_lines_line(*lines, width, look),
         ChatLine::Newer(n) => scroll_marker::newer_line(*n, width, look),
         ChatLine::Below(n) => scroll_marker::below_line(*n, width, look, !page_holds_card(state)),
         ChatLine::Text(text) => turn::text_line(state, look, text, width),
@@ -135,6 +133,7 @@ fn chat_line(state: &State, look: &Look, page: &PageDraw, line: &ChatLine) -> Li
         ChatLine::Day(_)
         | ChatLine::DayMarked(..)
         | ChatLine::Event(..)
+        | ChatLine::Closing(_)
         | ChatLine::Kept(..)
         | ChatLine::Step(_)
         | ChatLine::Card(..)
@@ -142,6 +141,11 @@ fn chat_line(state: &State, look: &Look, page: &PageDraw, line: &ChatLine) -> Li
         | ChatLine::Expired(_) => timeline_line(state, look, page, line).unwrap_or_default(),
         ChatLine::Blank => Line::from(""),
     }
+}
+
+/// Whether PgDn moves the page: no list and no help stands over it and no question holds the keys.
+fn keys_page_the_talk(state: &State) -> bool {
+    state.palette.is_none() && state.help.is_none() && !page_holds_card(state)
 }
 
 /// The rows the page draws above its timeline: the bot's name in a preview, the schedule line, the
@@ -207,6 +211,10 @@ fn timeline_line(
             PageItem::Run(run) => Some(event_line(state, look, run, *row, width)),
             _ => None,
         },
+        ChatLine::Closing(at) => {
+            let run = entry_run(state, items.get(*at)?)?;
+            Some(event_line(state, look, run, 0, width))
+        }
         ChatLine::Step(row) => page.block.get(*row).cloned(),
         ChatLine::Kept(run_id, step, row) => page
             .kept
@@ -342,7 +350,6 @@ fn kept_row_line(
     width: usize,
 ) -> Line<'static> {
     match &row.draw {
-        KeptDraw::Head => kept_head_line(state, look, run_id, width),
         KeptDraw::Note(words) => {
             let column = MESSAGE_TEXT_COLUMN;
             let ellipsis = look.glyph(|glyphs| glyphs.ellipsis);
@@ -367,16 +374,6 @@ fn kept_row_line(
         }
         KeptDraw::Quiet(line) => match line.kind {
             StepLineKind::Air => Line::default(),
-            StepLineKind::Head => {
-                let Some(store) = state.steps_of(run_id) else {
-                    return Line::default();
-                };
-                let number = row.step.unwrap_or(NO_STEP);
-                let Some(step) = store.steps.iter().find(|step| step.number == number) else {
-                    return Line::default();
-                };
-                quiet_head_line(look, step, width)
-            }
             _ => {
                 let column = MESSAGE_TEXT_COLUMN;
                 let cells = u16::try_from(width.saturating_sub(column)).unwrap_or(u16::MAX);
@@ -398,35 +395,6 @@ fn kept_row_line(
         },
         KeptDraw::Blank | KeptDraw::Step => Line::default(),
     }
-}
-
-/// The head row of a finished run, as the run's own row draws it but with no key on it.
-fn kept_head_line(state: &State, look: &Look, run_id: &str, width: usize) -> Line<'static> {
-    let Some(run) = kept_run_entry(state, run_id) else {
-        return Line::default();
-    };
-    let clock = local_clock(&run.at, state.local_offset);
-    let standing = run_standing(state, run);
-    let mark = standing_mark(&standing, look);
-    // A run read in part has no count, since it would be wrong.
-    let store = state.steps_of(run_id);
-    let counts = store.is_some_and(|store| store.end.is_some());
-    standing_line(
-        state,
-        look,
-        StandingLine {
-            clock,
-            mark,
-            standing,
-            steps: if counts {
-                store.map_or(0, step_count)
-            } else {
-                0
-            },
-            key: false,
-        },
-        width,
-    )
 }
 
 /// One row of a kept thought or of speech: its mark in front of the first row, and no title, since
@@ -553,57 +521,7 @@ fn indent(mut line: Line<'static>, column: usize) -> Line<'static> {
     line
 }
 
-/// The head row of a tool on the quiet page: its dot in the ink of its state, the verb and what
-/// it did, and its facts at the right edge, where a command line puts its count and clock.
-fn quiet_head_line(look: &Look, step: &RunStep, width: usize) -> Line<'static> {
-    let column = step_column();
-    let cells = u16::try_from(width.saturating_sub(column)).unwrap_or(u16::MAX);
-    let ellipsis = look.glyph(|glyphs| glyphs.ellipsis);
-    let separator = look.glyph(|glyphs| glyphs.separator);
-    let head = drawn_head(&step.record, cells, Fold::default());
-    let facts = head.facts.join(&format!(" {separator} "));
-    let dot = Span::styled(
-        look.glyph(|glyphs| glyphs.reply),
-        state_color(look, &dot_state(&step.record)),
-    );
-    let verb = match head.verb.is_empty() {
-        true => String::new(),
-        false => format!("{} ", head.verb),
-    };
-    let width_of = |words: &str| unicode_width::UnicodeWidthStr::width(words);
-    let room = usize::from(cells).saturating_sub(dot.width() + 1 + width_of(&verb));
-    let fact_room = width_of(&facts).min(room);
-    let title_room = room.saturating_sub(fact_room + usize::from(!facts.is_empty()));
-    let title = cut_to(&printable(&head.title), title_room, ellipsis);
-    let fact = cut_to(&facts, fact_room, ellipsis);
-    let mut spans = vec![dot, Span::raw(" ")];
-    if !verb.is_empty() {
-        // The name of the tool stands out in the bold ink; what it did stays in the plain ink.
-        spans.push(Span::styled(verb, look.role(|roles| roles.md_bold)));
-    }
-    spans.push(Span::styled(title, look.role(|roles| roles.row)));
-    if !fact.is_empty() {
-        let used: usize = spans.iter().map(Span::width).sum();
-        let gap = usize::from(cells).saturating_sub(used + width_of(&fact));
-        spans.push(Span::raw(" ".repeat(gap)));
-        spans.extend(fact_spans(&fact, look.role(|roles| roles.row_meta), look));
-    }
-    indent(Line::from(spans), column)
-}
-
-/// The state a tool record draws its dot in, as the steps view reads its mark.
-fn dot_state(record: &StepRecord) -> RunState {
-    match record.state.as_deref() {
-        Some("running") => RunState::Working,
-        Some("ok") => RunState::Done,
-        Some("failed") => RunState::Failed,
-        Some("denied") => RunState::Stopped,
-        _ => RunState::Unknown(String::new()),
-    }
-}
-
-/// The rows of a tool on the quiet page: its head as one quiet line, and its other rows through
-/// `diff_lines`, so only the lines an edit changed stand on a ground. The air of a box draws as
+/// The rows under a tool's call line on the quiet page, drawn through `diff_lines`, so only the lines an edit changed stand on a ground. The air of a box draws as
 /// the blank row it always was, with no box to stand in.
 fn quiet_tool_lines(
     look: &Look,
@@ -616,7 +534,6 @@ fn quiet_tool_lines(
     rows.iter()
         .map(|row| match row.kind {
             StepLineKind::Air => Line::default(),
-            StepLineKind::Head => quiet_head_line(look, step, width),
             _ => indent(
                 diff_lines(std::slice::from_ref(row), cells, look, edit_lang(step, row))
                     .into_iter()
@@ -724,19 +641,6 @@ fn step_view_lines(
     .collect()
 }
 
-/// The run's entry on the shown page, absent while the page does not name it.
-fn kept_run_entry<'a>(state: &'a State, run_id: &str) -> Option<&'a RunEntry> {
-    shown_timeline(state)?
-        .payload
-        .as_ref()?
-        .entries
-        .iter()
-        .find_map(|entry| match entry {
-            TimelineEntry::Run(run) if run.run_id.as_deref() == Some(run_id) => Some(run),
-            _ => None,
-        })
-}
-
 /// Keep the first day beside the schedule. The pane fills unused rows below the transcript
 /// so the composer stays fixed as new turns arrive.
 fn transcript_lines(
@@ -746,7 +650,7 @@ fn transcript_lines(
     width: usize,
     rows: usize,
 ) -> Vec<Line<'static>> {
-    let window = chat_window(state, width, rows);
+    let (window, below) = chat_window_counted(state, width, rows);
     let items = page_items(state);
     // The transcript reads plain on the page: no exchange stands on a sheet of its own.
     // The open card is measured once for all its rows.
@@ -761,6 +665,7 @@ fn transcript_lines(
         whole: false,
         block: quiet_block_lines(state, look, width),
         kept: kept_draw(state, look, width, &window),
+        below,
     };
     window
         .iter()
@@ -858,7 +763,7 @@ pub fn marker_at(state: &State, look: &Look, area: Rect, column: u16, row: u16) 
             // The marker that stands under part of the first message still has lines above it to
             // page up to, and the count a day line carries hides lines above it too, while the
             // blank row at the top of the conversation carries no key at all.
-            ChatLine::Earlier(..) | ChatLine::EarlierLines(_) | ChatLine::DayMarked(..) => true,
+            ChatLine::EarlierLines(_) | ChatLine::DayMarked(..) => true,
             ChatLine::Newer(_) => false,
             _ => continue,
         };
@@ -959,9 +864,9 @@ pub fn tool_calls_in_line(
     let block = |row: usize| {
         let rows = block_rows(state, width);
         let row = rows.get(row)?;
-        let calls = row.calls.as_ref()?;
+        let calls = row.toggled_calls()?;
         let run_id = state.steps.run_id.clone()?;
-        Some((run_id, calls.iter().map(|call| call.number).collect()))
+        Some((run_id, calls))
     };
     match line {
         ChatLine::Step(row) => block(*row),
@@ -984,6 +889,42 @@ pub fn tool_calls_in_line(
     }
 }
 
+/// The call a row under its line offers to open or fold: the summary that names the key and the
+/// count of the output lines folded away above. A click takes the offer, while the toggle key keeps
+/// to the lines that name their calls.
+fn call_offered_in_line(
+    state: &State,
+    items: &[PageItem],
+    width: usize,
+    line: &ChatLine,
+) -> Option<(String, Vec<u64>)> {
+    let offers =
+        |part: PagePart| matches!(part, PagePart::Above | PagePart::Summary { hint: true, .. });
+    let block = |row: usize| {
+        let rows = block_rows(state, width);
+        let row = rows.get(row)?;
+        row.line.as_ref().filter(|line| offers(line.part))?;
+        Some((state.steps.run_id.clone()?, vec![row.step.number]))
+    };
+    match line {
+        ChatLine::Step(row) => block(*row),
+        ChatLine::Event(at, row) => match items.get(*at)? {
+            PageItem::Run(run) if *row > 0 && run.run_id == state.steps.run_id => block(row - 1),
+            _ => None,
+        },
+        ChatLine::Kept(run_id, step, at) => {
+            let row = kept_rows(state, run_id, width)
+                .into_iter()
+                .find(|row| row.step.unwrap_or(NO_STEP) == *step && row.row == *at)?;
+            match row.draw {
+                KeptDraw::Quiet(line) if offers(line.part) => Some((run_id.clone(), vec![*step])),
+                _ => None,
+            }
+        }
+        _ => None,
+    }
+}
+
 /// What a click on one cell of the talk reaches, absent off the rows of a run and of an answer and
 /// while something covers the page.
 pub fn talk_hit_at(
@@ -998,7 +939,9 @@ pub fn talk_hit_at(
     page_line_at(state, look, area, column, row, |items, line| {
         // A row of calls opens and folds its output where it stands, so the click never reaches
         // the steps view from it.
-        if let Some((run, calls)) = tool_calls_in_line(state, items, width, line) {
+        let named = tool_calls_in_line(state, items, width, line)
+            .or_else(|| call_offered_in_line(state, items, width, line));
+        if let Some((run, calls)) = named {
             return Some(TalkHit::Tool(run, calls));
         }
         let step = |row: usize| {
@@ -1014,12 +957,14 @@ pub fn talk_hit_at(
         match line {
             ChatLine::Step(row) => step(*row),
             ChatLine::Event(at, row) => match items.get(*at)? {
-                PageItem::Run(run) if leads_to_steps(state, run) => match row {
-                    0 => Some(TalkHit::Steps(None)),
-                    row => step(row - 1).or(Some(TalkHit::Steps(None))),
-                },
+                PageItem::Run(run) if leads_to_steps(state, run) => {
+                    step(row.saturating_sub(1)).or(Some(TalkHit::Steps(None)))
+                }
                 _ => None,
             },
+            ChatLine::Closing(at) => entry_run(state, items.get(*at)?)
+                .filter(|run| leads_to_steps(state, run))
+                .map(|_| TalkHit::Steps(None)),
             ChatLine::Answer(at, row) => {
                 let item = items.get(*at)?;
                 let PageItem::Answer(asked, given) = item else {
@@ -1250,32 +1195,6 @@ fn read_failed_form(state: &State, bot: &BotId) -> Form {
     }
 }
 
-/// The welcome rows as the chosen bot's page draws them: a ready header, with or without a last
-/// run to name, opens the page on its first row, so both empty pages place their header alike.
-/// Other forms keep the block's centred place.
-fn placed_welcome_rows(
-    state: &State,
-    look: &Look,
-    form: &Form,
-    width: usize,
-    rows: usize,
-) -> Vec<WelcomeRow> {
-    let mut drawn = welcome_rows(state, look, form, width, rows);
-    if matches!(form, Form::Ready(_)) {
-        let empty = |row: &&WelcomeRow| {
-            row.0
-                .spans
-                .iter()
-                .all(|span| span.content.trim().is_empty())
-        };
-        let first = drawn.iter().take_while(empty).count();
-        if first > 0 {
-            drawn.drain(..first);
-        }
-    }
-    drawn
-}
-
 /// The welcome block's click target at one screen cell, absent on every other cell.
 pub fn welcome_at(state: &State, look: &Look, area: Rect, column: u16, row: u16) -> Option<Target> {
     let (form, rows, head) = match state.chat_view.bot.as_ref() {
@@ -1293,7 +1212,7 @@ pub fn welcome_at(state: &State, look: &Look, area: Rect, column: u16, row: u16)
     let (body, composer) = chat_pane(state, look, area);
     let width = geometry(area, look.titles_rows()).width;
     let mut keys: Vec<Option<Vec<(usize, usize, Target)>>> = vec![None; body.lines.len()];
-    for (at, (_, targets)) in placed_welcome_rows(state, look, &form, width, rows)
+    for (at, (_, targets)) in welcome_rows(state, look, &form, width, rows)
         .into_iter()
         .enumerate()
     {
@@ -1404,12 +1323,12 @@ pub fn notice_at(
 }
 
 /// The rows the pane draws between the notice row and the composer: the held step, the search
-/// line, the queued line, the file list, the folded question and the working row with the air
+/// line, the queued block, the file list, the folded question and the working row with the air
 /// under it, in that order.
 fn rows_below_notice(state: &State) -> usize {
     usize::from(chat_held_step(state).is_some())
         + usize::from(chat_search_open(state))
-        + usize::from(chat_queued_line(state).is_some())
+        + chat_queued_rows(state)
         + chat_file_list_rows(state)
         + usize::from(folded_question_stands(state))
         + working_line_rows(state)
@@ -1473,45 +1392,48 @@ fn file_list_lines(state: &State, look: &Look, width: usize) -> Vec<Line<'static
     lines
 }
 
-/// The queued line in the fixed block: the line as typed, in the muted ink, with the key that
-/// takes it back. The key hint leaves whole before the message's words are clipped on a narrow
-/// row, so the words the operator wrote stay readable longest.
-fn queued_row(state: &State, look: &Look, width: usize) -> Option<Line<'static>> {
-    let queued = chat_queued_line(state)?;
+/// The queued block in the fixed block: the first held line, then when it goes out and the key
+/// that takes it back. A row too narrow for the long sentence keeps the key.
+fn queued_rows(state: &State, look: &Look, width: usize) -> Vec<Line<'static>> {
+    let Some(queued) = chat_queued_line(state) else {
+        return Vec::new();
+    };
     let ellipsis = look.glyph(|glyphs| glyphs.ellipsis);
     let separator = look.glyph(|glyphs| glyphs.separator);
+    let arrow = look.glyph(|glyphs| glyphs.queued_arrow);
+    let quiet = look.role(|roles| roles.row_meta);
     let first = queued.text.lines().next().unwrap_or_default();
-    let more = if queued.text.lines().nth(1).is_some() {
-        format!(" {ellipsis}")
-    } else {
-        String::new()
+    let more = match queued.text.lines().nth(1) {
+        Some(_) => format!(" {ellipsis}"),
+        None => String::new(),
     };
-    let message = format!("  queued {separator} {}{more}", printable(first));
-    // These are the words of the Alt+Up row in the chat key table.
-    let with_key = format!("{message} {separator} Alt+Up Take back");
-    let drawn = if unicode_width::UnicodeWidthStr::width(with_key.as_str()) <= width {
-        with_key
-    } else {
-        message
-    };
-    Some(Line::styled(
-        clip(&drawn, width, ellipsis),
-        look.role(|roles| roles.row_meta),
-    ))
+    let key = state.alt_key.chord("Up");
+    let mut sends = format!(" {arrow} Sends when this reply is in {separator} {key} takes it back");
+    if unicode_width::UnicodeWidthStr::width(sends.as_str()) > width {
+        sends = format!(" {arrow} {key} takes it back");
+    }
+    [format!(" Queued: {}{more}", printable(first)), sends]
+        .into_iter()
+        .map(|row| Line::styled(clip(&row, width, ellipsis), quiet))
+        .collect()
 }
 
-/// Whether a click lands on the queued line's row.
+/// Whether a click lands on a row of the queued block.
 pub fn queued_at(state: &State, look: &Look, area: Rect, column: u16, row: u16) -> bool {
     chat_queued_line(state).is_some() && {
         let (body, composer) = chat_pane(state, look, area);
         let mut keys: Vec<Option<()>> = vec![None; body.lines.len()];
-        // The file list, folded question and working row with its air draw under the queued line.
+        // The file list, folded question and working row with its air draw under the queued block.
         let below = chat_file_list_rows(state)
             + usize::from(folded_question_stands(state))
             + working_line_rows(state)
             + input_air_rows(state);
-        let at = body.lines.len().checked_sub(1 + below);
-        if let Some(slot) = at.and_then(|at| keys.get_mut(at)) {
+        let end = body.lines.len().saturating_sub(below);
+        for slot in keys
+            .iter_mut()
+            .take(end)
+            .skip(end.saturating_sub(chat_queued_rows(state)))
+        {
             *slot = Some(());
         }
         row_at(
@@ -1609,6 +1531,13 @@ pub fn composer_index_at(
     Some(draft_index_at(draft, width, at, cell))
 }
 
+/// How a row of a change joins the row above in a copy. A row the wrap carried on joins it, so a
+/// wrapped line pastes as one. Every other row starts a line of its own.
+fn code_join(line: Option<&StepLine>) -> crate::text::markdown::Join {
+    let code = line.filter(|line| line.part == PagePart::Code);
+    code.map_or(crate::text::markdown::Join::Line, |line| line.join)
+}
+
 /// The column a row of the run at work starts its words on, past the mark the page draws in front
 /// of them, so a copy takes the words alone. Every row's words start at the message's column: a
 /// tool's head past its dot, its diff and output rows on their own text, which keeps its sign, a
@@ -1638,8 +1567,9 @@ fn block_row_words_column(row: &BlockRow, width: usize, quiet: bool) -> usize {
         (false, false) => MESSAGE_TEXT_COLUMN + nest,
         _ => MESSAGE_TEXT_COLUMN,
     };
+    let part = row.line.as_ref().map_or(0, |line| part_cells(line.part));
     match (tool, head) {
-        (true, false) => MESSAGE_TEXT_COLUMN,
+        (true, false) => MESSAGE_TEXT_COLUMN + part,
         _ => base,
     }
 }
@@ -1705,19 +1635,20 @@ pub fn transcript_rows(
                     let kept = rows
                         .iter()
                         .find(|kept| kept.step.unwrap_or(NO_STEP) == *step && kept.row == *row)?;
-                    Some((
-                        list.x.saturating_add(kept.from as u16),
-                        crate::text::markdown::Join::Line,
-                    ))
+                    let line = match &kept.draw {
+                        KeptDraw::Quiet(line) => Some(line),
+                        _ => None,
+                    };
+                    Some((list.x.saturating_add(kept.from as u16), code_join(line)))
                 }
                 // A copy takes a row of the run at work from its words on, past its indent,
                 // mark and branches.
                 ChatLine::Step(row) => {
                     let row = block.get(*row)?;
+                    let from = block_row_words_column(row, width, quiet);
                     Some((
-                        list.x
-                            .saturating_add(block_row_words_column(row, width, quiet) as u16),
-                        crate::text::markdown::Join::Line,
+                        list.x.saturating_add(from as u16),
+                        code_join(row.line.as_ref()),
                     ))
                 }
                 ChatLine::Event(at, row) => match items.get(*at)? {
@@ -1725,16 +1656,15 @@ pub fn transcript_rows(
                     // the page follows; the head itself and another run's rows copy as drawn.
                     PageItem::Run(run) if *row > 0 && run.run_id == state.steps.run_id => {
                         let row = block.get(*row - 1)?;
+                        let from = block_row_words_column(row, width, quiet);
                         Some((
-                            list.x
-                                .saturating_add(block_row_words_column(row, width, quiet) as u16),
-                            crate::text::markdown::Join::Line,
+                            list.x.saturating_add(from as u16),
+                            code_join(row.line.as_ref()),
                         ))
                     }
                     _ => return None,
                 },
                 ChatLine::Head(_)
-                | ChatLine::Earlier(..)
                 | ChatLine::EarlierLines(_)
                 | ChatLine::Newer(_)
                 | ChatLine::Below(_) => None,
@@ -1769,6 +1699,7 @@ pub fn viewer_body(state: &State, look: &Look) -> Vec<Line<'static>> {
         whole: true,
         block: quiet_block_lines(state, look, width),
         kept: kept_draw(state, look, width, &shown),
+        below: 0,
     };
     shown
         .iter()
@@ -1776,31 +1707,13 @@ pub fn viewer_body(state: &State, look: &Look) -> Vec<Line<'static>> {
         .collect()
 }
 
-/// The question to stop the run where the talk draws no row of that run: while the page still
-/// loads or could not be read, or with that row outside the window. `Enter` sends only what stood
-/// on the screen, so the question always stands somewhere.
+/// The question to stop the run while no working line stands to carry it, as while the page still
+/// loads or could not be read. `Enter` sends only what stood on the screen, so the question always
+/// stands somewhere.
 fn stop_line_alone(state: &State, look: &Look, bot: &BotId, width: usize) -> Option<Line<'static>> {
-    if state.timelines.stop_asks.as_ref() != Some(&bot.0) {
+    // The working line's own draw carries the question, so no second one stands in the talk.
+    if state.timelines.stop_asks.as_ref() != Some(&bot.0) || working_line_stands(state) {
         return None;
-    }
-    // The working row stands in the fixed block now, for any run at work of the shown bot. Its
-    // own draw carries the question, so the fallback below must not put a second question on a
-    // transcript row.
-    if working_line_stands(state) {
-        return None;
-    }
-    if welcome_form(state).is_none() {
-        let items = page_items(state);
-        let window = chat_window(state, width, chat_window_rows(state));
-        let asked = window.iter().any(|line| match line {
-            ChatLine::Event(at, 0) => {
-                matches!(items.get(*at), Some(PageItem::Run(run)) if run.state == "working")
-            }
-            _ => false,
-        });
-        if asked {
-            return None;
-        }
     }
     let began = working_row(state, &bot.0).map(|row| local_clock(&row.at, state.local_offset));
     stop_line(state, look, &began.unwrap_or_default(), width)
@@ -1832,7 +1745,7 @@ pub fn chat_pane(state: &State, look: &Look, area: Rect) -> (Body, Option<Compos
             _ if welcome_form(state).is_some() => {
                 if let Some(form) = welcome_form(state) {
                     lines.extend(
-                        placed_welcome_rows(state, look, &form, g.width, rows)
+                        welcome_rows(state, look, &form, g.width, rows)
                             .into_iter()
                             .map(|(line, _)| line),
                     );
@@ -1881,9 +1794,7 @@ pub fn chat_pane(state: &State, look: &Look, area: Rect) -> (Body, Option<Compos
                     look.role(|roles| roles.hint),
                 ));
             }
-            if let Some(queued) = queued_row(state, look, g.width) {
-                lines.push(queued);
-            }
+            lines.extend(queued_rows(state, look, g.width));
             lines.extend(file_list_lines(state, look, g.width));
             // The folded question and the send's row dock in that order directly above the
             // input's top rule. The layout counts these same two presence predicates.
@@ -1931,6 +1842,7 @@ pub fn chat_pane(state: &State, look: &Look, area: Rect) -> (Body, Option<Compos
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::layout::chat::{chat_lines, chat_max_scroll};
 
     use crate::ids::ItemId;
     use crate::layout::frame::body_rect;
@@ -2071,8 +1983,8 @@ mod tests {
     }
 
     /// A conversation draws no row above its transcript: the title is empty, the page keeps no
-    /// name, schedule, permissions or unread row, and the transcript opens on the first row, its
-    /// first words the day the page's turns belong to.
+    /// name, schedule, permissions or unread row, and the transcript opens on the first row. A page
+    /// that holds only today names no day.
     #[test]
     fn the_page_opens_on_the_transcript_with_no_tab_strip() {
         let (state, area) = state_at(140, 40);
@@ -2084,7 +1996,24 @@ mod tests {
             "no name, schedule, permissions or unread row stands above the transcript"
         );
         let first = rows(&body).into_iter().find(|row| !row.is_empty());
-        assert_eq!(first.as_deref(), Some("Today"));
+        assert_eq!(
+            first.as_deref(),
+            Some(" \u{276f} what changed on main since yesterday?")
+        );
+    }
+
+    /// A page that holds more than one day names each, since then the day tells the reader when a
+    /// turn was.
+    #[test]
+    fn a_page_of_more_than_one_day_names_its_days() {
+        let (mut state, area) = state_at(140, 40);
+        let mut older = messages();
+        older[0].at = "2026-11-24T21:14:00.000Z".to_string();
+        state.chat.rows.messages = older;
+        let drawn = rows(&pane(&state, &look(), area));
+        for day in ["24 Nov", "Today"] {
+            assert!(drawn.iter().any(|row| row == day), "{day}: {drawn:#?}");
+        }
     }
 
     /// Your turn opens on the prompt mark and its words stand on the turn's band, and a reply
@@ -2099,18 +2028,16 @@ mod tests {
         let top = drawn
             .iter()
             .position(|row| !row.is_empty())
-            .expect("the transcript draws a day");
+            .expect("the transcript draws a turn");
         let prompt = look.glyph(|glyphs| glyphs.composer_prompt);
         let reply = look.glyph(|glyphs| glyphs.reply);
-        assert_eq!(drawn[top], "Today");
-        assert_eq!(drawn[top + 1], "", "the head row draws empty");
         assert_eq!(
-            drawn[top + 2],
+            drawn[top],
             format!(" {prompt} what changed on main since yesterday?")
         );
-        assert_eq!(drawn[top + 3], "", "the reply's head row draws empty too");
+        assert_eq!(drawn[top + 1], "", "the reply's head row draws empty");
         assert_eq!(
-            drawn[top + 4],
+            drawn[top + 2],
             format!(" {reply} Three merges: the lint fix, the changelog and the CI cache bump.")
         );
         // No row carries a clock time or a speaker's name.
@@ -2126,17 +2053,17 @@ mod tests {
         );
         let band = look.role(|roles| roles.turn_band);
         assert_eq!(
-            body.lines[top + 2].spans[0].style.fg,
+            body.lines[top].spans[0].style.fg,
             look.role(|roles| roles.turn_bar).fg,
             "the mark draws in the quiet role"
         );
         assert_eq!(
-            body.lines[top + 2].spans[1].style,
+            body.lines[top].spans[1].style,
             look.role(|roles| roles.turn_text).patch(band),
             "your words draw in the transcript's own ink on the band"
         );
         assert_eq!(
-            body.lines[top + 4].spans[2].style,
+            body.lines[top + 2].spans[2].style,
             look.role(|roles| roles.turn_text),
             "the reply's words draw in the transcript's own ink"
         );
@@ -2189,7 +2116,7 @@ mod tests {
     /// the slash commands reach those views — while the day heading stands over the day's turns
     /// and a message opens on its mark, with no clock and no name on its row.
     #[test]
-    fn the_page_at_one_hundred_and_twenty_columns_draws_the_day_and_marked_messages() {
+    fn the_page_at_one_hundred_and_twenty_columns_draws_marked_messages_and_no_day() {
         let (mut state, _) = state_at(120, 40);
         // A scheduled bot with a standing grant: both views exist, and neither draws on the page.
         state.timelines.by_bot.insert(
@@ -2230,8 +2157,8 @@ mod tests {
             );
         }
         assert!(
-            page.iter().any(|row| row == "Today"),
-            "the day heading stands over the turns: {page:?}"
+            page.iter().all(|row| row != "Today"),
+            "a page of today alone names no day: {page:?}"
         );
         // A message opens on its mark, and no message row carries a clock time or a name.
         let look = look();
@@ -2289,7 +2216,7 @@ mod tests {
         assert_eq!(drawn[1], "Schedule      every day at 02:00", "{drawn:#?}");
         assert_eq!(drawn[2], "Permissions   1 active", "{drawn:#?}");
         let page = drawn.join("\n");
-        assert!(page.contains("× failed · Ran out of time"), "{page}");
+        assert!(page.contains("Turn failed"), "{page}");
         assert!(page.contains("? hello asks"), "{page}");
         for gone in ["PREVIEW", "Open tab", "Last run", "Delivery"] {
             assert!(!page.contains(gone), "{gone:?} is drawn:\n{page}");
@@ -2347,7 +2274,7 @@ mod tests {
             Some(ItemId("i1".to_string()))
         );
         assert_eq!(talk_hit_at(&state, &look(), area, list.x + 4, ask), None);
-        let run = row_of("✓ done");
+        let run = row_of("Turn ended");
         assert_eq!(
             talk_hit_at(&state, &look(), area, list.x + 4, run),
             Some(TalkHit::Steps(None))
@@ -2399,7 +2326,7 @@ mod tests {
                 format!("{cols}x{height} row {row}:\n{}", drawn.join("\n"))
             };
             // The drawn row of the run reaches its steps, and the rows beside it name no run.
-            let run = row_of("\u{2713} done");
+            let run = row_of("Turn ended");
             assert_eq!(
                 talk_hit_at(&state, &look, area, column, run),
                 Some(TalkHit::Steps(None)),
@@ -2651,21 +2578,19 @@ mod tests {
         let reply = look.glyph(|glyphs| glyphs.reply);
         assert_eq!(body.lines.len(), 35, "the rows the composer leaves");
         assert_eq!(drawn[0], "");
-        assert_eq!(drawn[1], "Today");
-        assert_eq!(drawn[2], "", "the head row draws empty");
         assert_eq!(
-            drawn[3],
+            drawn[1],
             format!(" {prompt} what changed on main since yesterday?")
         );
-        assert_eq!(drawn[4], "", "the reply's head row draws empty too");
+        assert_eq!(drawn[2], "", "the reply's head row draws empty");
         assert_eq!(
-            drawn[5],
+            drawn[3],
             format!(" {reply} Three merges: the lint fix, the changelog and the CI cache bump.")
         );
-        assert_eq!(drawn[6], "");
-        assert_eq!(drawn[7], "? hello asks");
-        assert_eq!(drawn[8], "  Ship the release?");
-        assert!(drawn[9..].iter().all(String::is_empty));
+        assert_eq!(drawn[4], "");
+        assert_eq!(drawn[5], "? hello asks");
+        assert_eq!(drawn[6], "  Ship the release?");
+        assert!(drawn[7..].iter().all(String::is_empty));
     }
 
     /// A short conversation starts near the top, and once it outgrows the window the newest lines
@@ -2680,19 +2605,17 @@ mod tests {
         let drawn = rows(&pane(&state, &look, area));
         assert_eq!(drawn.len(), 19);
         assert_eq!(drawn[0], "");
-        assert_eq!(drawn[1], "Today");
-        assert_eq!(drawn[2], "", "the head row draws empty");
         assert_eq!(
-            drawn[3],
+            drawn[1],
             format!(" {prompt} what changed on main since yesterday?")
         );
-        assert_eq!(drawn[4], "", "the reply's head row draws empty too");
+        assert_eq!(drawn[2], "", "the reply's head row draws empty");
         assert_eq!(
-            drawn[5].trim_end(),
+            drawn[3].trim_end(),
             format!(" {reply} Three merges: the lint fix, the changelog and the CI cache bump."),
             "the reply draws on one row at the page's full width: {drawn:#?}"
         );
-        assert!(drawn[6..].iter().all(String::is_empty));
+        assert!(drawn[4..].iter().all(String::is_empty));
 
         state.chat.rows.messages[1].text = format!("{}latest", "older\n".repeat(20));
         let drawn = rows(&pane(&state, &look, area));
@@ -2776,11 +2699,10 @@ mod tests {
         let body = pane(&state, &look(), area);
         let drawn = rows(&body);
         assert_eq!(words(&body.title), "", "the title row stays empty");
-        assert_eq!(drawn[0].trim(), "hello · 4 bots ready", "{drawn:#?}");
-        assert_eq!(drawn[1].trim(), "No run yet", "{drawn:#?}");
-        // The block shows the bot's last run instead of the key lines the footer already lists.
-        assert!(
-            drawn.iter().all(|row| !row.contains("type + Enter")),
+        assert_eq!(drawn[1].trim(), "bots", "{drawn:#?}");
+        assert_eq!(
+            drawn[9].trim(),
+            "hello has no conversation yet. Write a message to start one.",
             "{drawn:#?}"
         );
         assert!(drawn.iter().all(|row| !row.contains("Alt+N")));
@@ -2804,7 +2726,7 @@ mod tests {
         );
         assert_eq!(
             words(&composer.lines[1]).trim_end(),
-            " \u{276f} Message hello",
+            " \u{276f}",
             "the input's row"
         );
         assert_eq!(
@@ -2903,14 +2825,10 @@ mod tests {
             let row = |y: u16| -> String { (0..cols).map(|x| buffer[(x, y)].symbol()).collect() };
             let page: Vec<String> = (0..rows).map(row).collect();
             // The transcript opens on the first rows and its text starts at the left edge.
-            let day = page
-                .iter()
-                .position(|row| row.trim_end() == "Today")
-                .unwrap_or_else(|| panic!("{at}: no day line draws: {page:?}"));
             assert!(
-                page[day].starts_with("Today"),
-                "{at}: the text starts at the left edge: {:?}",
-                page[day]
+                page.iter()
+                    .any(|row| row.starts_with(" \u{276f} what changed")),
+                "{at}: the text starts at the left edge: {page:?}"
             );
             // The input's top rule is the first rule on the page.
             let rule = "\u{2500}".repeat(usize::from(cols));
@@ -3101,6 +3019,7 @@ mod tests {
             cost_usd: Some(0.42),
             ..StepRecord::default()
         }];
+        state.steps.end = Some(StepRecord::default());
         let composer = body_composer(&state, &look(), area);
         let line = words(&composer.lines[4]);
         assert!(line.contains('\u{2191}'), "the tokens in: {line:?}");
@@ -3112,7 +3031,7 @@ mod tests {
         assert!(line.contains("238"), "the tokens out: {line:?}");
         assert!(line.contains("$0.42"), "the cost: {line:?}");
         assert!(
-            line.trim_end().ends_with("cli-pi/opus-4.5"),
+            line.trim_end().ends_with(" opus-4.5"),
             "the model at the right edge: {line:?}"
         );
         // A run of another bot says nothing on this page.
@@ -3267,14 +3186,14 @@ mod tests {
     }
 
     /// The name of a tool stands in the bold ink where the talk draws it, and what it did stays
-    /// in the plain ink: on the head line of an edit and on the call line of a command.
+    /// out of the bold: on the call line of an edit and of a command.
     #[test]
     fn the_name_of_a_tool_is_bold() {
         use ratatui::style::Modifier;
 
         let look = look();
         let bold = look.role(|roles| roles.md_bold);
-        let plain = look.role(|roles| roles.row);
+        let path = look.role(|roles| roles.md_bullet);
         let now = crate::model::parse_utc(NOW).expect("the fixture instant parses");
         let edit_step = RunStep {
             number: 1,
@@ -3286,7 +3205,7 @@ mod tests {
             record: command(2, "npm test"),
             ..RunStep::default()
         };
-        let head = quiet_head_line(&look, &edit_step, 80);
+        let head = call_line(&edit_step, now, 80, &look);
         let call = call_line(&command_step, now, 60, &look);
         for (line, verb) in [(&head, "Edit "), (&call, "Run ")] {
             let spans = &line.spans;
@@ -3308,8 +3227,8 @@ mod tests {
                 "the name of the tool is bold: {spans:?}"
             );
             assert_eq!(
-                title.style, plain,
-                "what the tool did stays in the plain ink: {spans:?}"
+                title.style, path,
+                "a path and a command wear the accent: {spans:?}"
             );
             assert!(
                 !title.style.add_modifier.contains(Modifier::BOLD),
@@ -3355,17 +3274,204 @@ mod tests {
                     chars.len() > from,
                     "{width}: no words stand at column {from}: {text:?}"
                 );
+                // The branch and the bar of a row under a call stand in the text column.
+                let under = row.line.as_ref().map_or(0, |line| part_cells(line.part));
+                let branch = from.saturating_sub(under)..from;
                 for (at, c) in chars.iter().enumerate().take(from) {
                     assert!(
-                        c == &' ' || at == step_column(),
+                        c == &' ' || at == step_column() || branch.contains(&at),
                         "{width}: a mark stands outside the step column at {at}: {text:?}"
                     );
                 }
+                // A changed line's copy opens on its gutter, whose number may stand after a blank.
+                let gutter = under == part_cells(crate::state::PagePart::Code);
                 assert!(
-                    !chars[from].is_whitespace(),
+                    !chars[from].is_whitespace() || gutter,
                     "{width}: the words do not start at column {from}: {text:?}"
                 );
             }
+        }
+    }
+
+    /// A state whose talk is one reply of sixty lines, each of them its own.
+    fn long_talk(cols: u16, rows: u16, working: bool) -> State {
+        let mut state = match working {
+            true => working_state(),
+            false => state_at(cols, rows).0,
+        };
+        state.size = Size { cols, rows };
+        state.inbox.rows.clear();
+        let text: Vec<String> = (1..=60).map(|line| format!("line {line:02}")).collect();
+        state.chat.rows.messages = vec![message(Role::Bot, &text.join("\n\n"), "bot")];
+        state
+    }
+
+    /// The drawn rows of the whole frame.
+    fn screen(state: &State) -> Vec<String> {
+        let buffer = crate::selection::frame(state);
+        (0..state.size.rows)
+            .map(|y| {
+                (0..state.size.cols)
+                    .filter_map(|x| buffer.cell((x, y)))
+                    .map(|cell| cell.symbol())
+                    .collect::<String>()
+                    .trim_end()
+                    .to_string()
+            })
+            .collect()
+    }
+
+    /// A page scrolled up says how many lines stand below its window, the lines the window really
+    /// leaves out, also while a working line takes rows from it and at the very top.
+    #[test]
+    fn a_scrolled_page_counts_the_lines_below() {
+        for working in [false, true] {
+            for (cols, rows) in [(120u16, 40u16), (80, 24), (30, 20), (24, 8)] {
+                let mut state = long_talk(cols, rows, working);
+                assert_eq!(working_line_stands(&state), working);
+                for scroll in [1, 7, chat_max_scroll(&state)] {
+                    state.chat_view.scroll_from_bottom = scroll;
+                    let width = geometry(body_rect(&state), state.title_row()).width;
+                    let (window, below) =
+                        chat_window_counted(&state, width, chat_window_rows(&state));
+                    if !window.iter().any(|line| matches!(line, ChatLine::Newer(0))) {
+                        continue;
+                    }
+                    let lines = chat_lines(&state, width);
+                    let last = window
+                        .iter()
+                        .rev()
+                        .find_map(|line| match line {
+                            ChatLine::Text(text) if !text.line.is_empty() => {
+                                lines.iter().position(|of| of == line)
+                            }
+                            _ => None,
+                        })
+                        .expect("a line of the reply stands in the window");
+                    let after = lines.len() - last - 1;
+                    // The blank under the last shown words may stand in the window too.
+                    assert!(
+                        below == after || below + 1 == after,
+                        "{working} {cols}x{rows} {scroll}: {below} of {after}"
+                    );
+                    let drawn = screen(&state).join("\n");
+                    assert!(
+                        drawn.contains(&format!("\u{2193} {below} line")),
+                        "{working} {cols}x{rows} {scroll}: {below}\n{drawn}"
+                    );
+                }
+                // The count names no key while help holds the page.
+                state.chat_view.scroll_from_bottom = 7;
+                state.help = Some(Default::default());
+                assert!(!screen(&state).join("\n").contains("below \u{b7} PgDn"));
+            }
+        }
+    }
+
+    /// A run at work with a failed command of thirty lines of output.
+    fn failed_output() -> State {
+        let mut state = working_state();
+        state.size = Size {
+            cols: 120,
+            rows: 40,
+        };
+        let mut record = command(1, "npm test");
+        record.state = Some("failed".to_string());
+        record.exit = Some(1);
+        let lines: Vec<String> = (1..=60).map(|line| format!("out {line:02}")).collect();
+        record.output = Some(lines.join("\n"));
+        state.steps.add(record);
+        state
+    }
+
+    /// A click on the summary that names the key, or on the count of the lines folded away above,
+    /// opens that call and folds it again, on the run at work and on a kept run.
+    #[test]
+    fn a_click_on_a_row_that_offers_to_open_a_call_opens_it() {
+        for kept in [false, true] {
+            for offer in ["(Ctrl+O to toggle)", "lines above"] {
+                let mut state = failed_output();
+                if kept {
+                    let records: Vec<StepRecord> = state
+                        .steps
+                        .steps
+                        .iter()
+                        .map(|step| step.record.clone())
+                        .collect();
+                    state.steps = Default::default();
+                    let shown = state.timelines.by_bot.get_mut("hello").expect("a timeline");
+                    let entries = &mut shown.payload.as_mut().expect("a payload").entries;
+                    if let TimelineEntry::Run(run) = &mut entries[0] {
+                        run.state = "done".to_string();
+                    }
+                    let id = state.kept.begin("r1");
+                    assert!(state.kept.add(id, "r1", records, 0));
+                    assert!(state.kept.finish(id, "r1", crate::state::FollowEnd::Ended));
+                }
+                let drawn = screen(&state);
+                let row = drawn
+                    .iter()
+                    .position(|row| row.contains(offer))
+                    .unwrap_or_else(|| panic!("{kept} {offer}:\n{}", drawn.join("\n")));
+                let hit = talk_hit_at(
+                    &state,
+                    &look(),
+                    body_rect(&state),
+                    6,
+                    u16::try_from(row).expect("a row"),
+                );
+                let Some(TalkHit::Tool(run, calls)) = hit else {
+                    panic!("{kept} {offer}: {hit:?}");
+                };
+                assert_eq!((run.as_str(), calls.len()), ("r1", 1), "{kept} {offer}");
+            }
+        }
+    }
+
+    /// A line of a change that the page wraps copies as one line.
+    #[test]
+    fn a_wrapped_line_of_a_change_copies_as_one_line() {
+        let code = "let total = first_value + second_value + third_value + fourth_value + five;";
+        for cols in [80u16, 30] {
+            let mut state = working_state();
+            state.size = Size { cols, rows: 60 };
+            let mut record = edit(1);
+            if let Some(files) = record.files.as_mut() {
+                files[0].patch = Some(format!("@@ -1 +1 @@\n-old\n+{code}"));
+            }
+            state.steps.add(record);
+            let drawn = screen(&state);
+            let first = drawn
+                .iter()
+                .position(|row| row.contains("let total"))
+                .expect("the changed line");
+            let last = drawn
+                .iter()
+                .position(|row| row.contains("five;"))
+                .expect("its end");
+            assert!(last > first, "{cols}: the line wraps");
+            let row = |at: usize| u16::try_from(at).expect("a row");
+            let kinds = transcript_rows(&state, body_rect(&state));
+            let selection = crate::state::Selection {
+                anchor: (0, row(first)),
+                head: (cols - 1, row(last)),
+                region: Rect::new(0, 0, cols, state.size.rows),
+            };
+            let copied = selection.text_in(&crate::selection::frame(&state), &|y| match kinds
+                .iter()
+                .find(|(at, _)| *at == y)
+            {
+                Some((_, Some((from, join)))) => crate::selection::Row::Text {
+                    from: *from,
+                    join: *join,
+                },
+                Some((_, None)) => crate::selection::Row::Skip,
+                None => crate::selection::Row::Drawn,
+            });
+            assert!(
+                copied.lines().any(|line| line.ends_with(code)),
+                "{cols}: {copied:?}"
+            );
         }
     }
 }

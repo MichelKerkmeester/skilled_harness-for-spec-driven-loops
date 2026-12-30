@@ -23,7 +23,9 @@ The signs the terminal app draws, one row per exported glyph.
 | `arrow_up` | `↑` | `^` |  | An arrow pointing up. |
 | `arrow_down` | `↓` | `v` |  | An arrow pointing down. |
 | `ellipsis` | `…` | `...` |  | The mark that stands for text cut short, which `clip` measures. |
-| `list_bullet` | `◦` | `-` |  | The mark that opens an item of a reply's list. |
+| `list_bullet` | `◦` | `-` |  | The mark that opens a row of a list, such as a step that says nothing else or a task. |
+| `accent_bullet` | `◉` | `o` |  | The mark that opens an item of a reply's list, drawn in the accent. |
+| `queued_arrow` | `↳` | `->` |  | The mark in front of the row that says when a held line goes out. |
 | `quote_bar` | `▎` | `\|` |  | The bar a block quote's lines start with in a reply. |
 | `idle` | `○` | `.` |  | The mark after a bot that never ran, in the bots column. |
 | `fold_closed` | `▸` | `[+]` |  | The mark before a folded group's heading. |

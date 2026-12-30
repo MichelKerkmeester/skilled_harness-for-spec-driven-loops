@@ -148,7 +148,7 @@ fn run_first_line(state: &State, at: usize) -> usize {
     chat_lines(state, chat_width(state))
         .iter()
         .position(|line| matches!(line, ChatLine::Event(item, _) if *item == at))
-        .expect("the run draws its head row")
+        .expect("the run draws its first row")
 }
 
 /// Scrolls the window so its last drawn row is the line at this index of the page's lines.
@@ -467,7 +467,10 @@ fn assert_kept_steps_in_order(state: &State, cols: u16, rows: u16, what: &str, e
 
 /// Asserts these words stand once each on the drawn frame, in this order.
 fn assert_words_once_in_order(state: &State, cols: u16, rows: u16, words: &[&str]) {
-    let frame = frame_text(state, cols, rows);
+    // Drawn tall enough to hold the whole page, so a row above a short window is still read.
+    let mut tall = state.clone();
+    tall.size.rows = 60;
+    let frame = frame_text(&tall, cols, 60);
     let mut at = 0;
     for word in words {
         assert_eq!(
@@ -515,13 +518,13 @@ fn run_first_line_of(state: &State, run_id: &str) -> usize {
     chat_lines(state, chat_width(state))
         .iter()
         .position(|line| match line {
-            ChatLine::Event(at, 0) => {
+            ChatLine::Event(at, 1) => {
                 matches!(items.get(*at), Some(PageItem::Run(run)) if run.run_id.as_deref() == Some(run_id))
             }
-            ChatLine::Kept(id, step, 0) => id == run_id && *step == NO_STEP,
+            ChatLine::Kept(id, _, 0) => id == run_id,
             _ => false,
         })
-        .expect("the run draws its head row")
+        .expect("the run draws its first row")
 }
 
 /// The drawn rows of the scrolled window above the run with this id: every row before its first.
@@ -974,5 +977,50 @@ fn a_copy_over_kept_rows_takes_their_words_without_the_marks() {
             "hmm thought",
             "{cols}x{rows}: the copy took the marks or the indent: {copied:?}"
         );
+    }
+}
+
+/// A failed command keeps the end of what it printed on the page under the count of the lines
+/// above, at both approved sizes.
+#[test]
+fn a_failed_command_folds_under_the_count_of_the_lines_above() {
+    for (cols, rows) in [(120u16, 40u16), (80, 24)] {
+        let output: Vec<String> = (1..=20).map(|n| format!("out {n}.")).collect();
+        let mut record = command(1, "make test", &output.join("\n"));
+        record.state = Some("failed".to_string());
+        let mut state = base(cols, rows);
+        no_question(&mut state);
+        land(
+            &mut state,
+            Surface::Chat,
+            Payload::Chat(transcript_of(vec![question(0)])),
+        );
+        land_show(
+            &mut state,
+            Ok(TimelinePayload {
+                entries: vec![run("2026-11-25T21:02:04.000Z", RUN, "working")],
+                ..TimelinePayload::default()
+            }),
+        );
+        let id = state.steps.reader_id;
+        update(
+            &mut state,
+            Msg::Steps {
+                id,
+                records: vec![record],
+                unread: 0,
+            },
+        );
+        let frame = draw_frame(&state, cols, rows);
+        let at = frame
+            .iter()
+            .position(|row| row.contains("lines above") && row.contains('\u{25b8}'))
+            .unwrap_or_else(|| panic!("{cols}x{rows}:\n{}", frame.join("\n")));
+        assert!(
+            frame[at].contains("\u{25b8} 15 lines above"),
+            "{}",
+            frame[at]
+        );
+        assert!(frame[at + 1].contains("out 16."), "{frame:#?}");
     }
 }

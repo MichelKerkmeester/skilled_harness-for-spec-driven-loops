@@ -112,3 +112,40 @@ fn io_30_the_check_page_is_ascii_under_the_flag() {
         );
     }
 }
+
+/// The start header counts the bots that `/bots` leads to, for one bot as for many. With no bot
+/// the check page stands in its place.
+#[test]
+fn the_start_header_counts_the_bots() {
+    let none = draw_frame(&first_run_state(80, 24), 80, 24, Options::default()).join("\n");
+    assert!(!none.contains("to see"), "{none}");
+    assert!(!none.contains("has no conversation yet"), "{none}");
+    for (bots, counted) in [(1, "to see 1 bot"), (4, "to see all 4 bots")] {
+        let mut status = status_fixture();
+        let mut seen = 0;
+        status.rows.retain(|row| {
+            seen += usize::from(row.kind == "bot");
+            row.kind != "bot" || seen <= bots
+        });
+        let mut state = base(80, 24);
+        state.chat_view.bot = Some(bots_tui::ids::BotId("hello".to_string()));
+        state.closed_questions = inbox_fixture().into_iter().map(|item| item.id).collect();
+        land(&mut state, Payload::Status(status));
+        land(
+            &mut state,
+            Payload::Chat(bots_tui::model::Transcript {
+                version: 1,
+                conversation_id: "hello".to_string(),
+                messages: Vec::new(),
+            }),
+        );
+        let drawn = draw_frame(&state, 80, 24, Options::default());
+        let rows: Vec<&str> = drawn.iter().map(|row| row.trim_end()).collect();
+        for row in [
+            format!(" /bots       {counted}"),
+            " hello has no conversation yet. Write a message to start one.".to_string(),
+        ] {
+            assert!(rows.contains(&row.as_str()), "{bots}: {drawn:#?}");
+        }
+    }
+}

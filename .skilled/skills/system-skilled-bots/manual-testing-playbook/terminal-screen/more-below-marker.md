@@ -1,7 +1,7 @@
 ---
 title: "BOT-128 -- A reply taller than the transcript shows its end and counts the lines above"
 description: "This scenario proves that a chat reply taller than the transcript at 80x24 shows its last lines at rest, counts the lines above them on its first row and reads whole in the viewer."
-version: 1.0.9.0
+version: 1.0.10.0
 ---
 
 # BOT-128 -- A reply taller than the transcript shows its end and counts the lines above
@@ -12,7 +12,7 @@ This document is the execution contract for `BOT-128`. It names the world, the s
 
 ## 1. OVERVIEW
 
-The operator builds the release binary and a throwaway world with one chat bot whose answer is forty numbered lines. The operator opens the screen at 80 columns by 24 rows, sends `tall one` and reads the transcript once the reply lands. The transcript follows the reply to its end at `tall line 40`, and its first row reads `↑ <n> lines above · PgUp · tall one`. `/transcript`, or the menu's `transcript` entry, opens the viewer, where `Home` reaches `tall line 01` and `End` reaches `tall line 40`.
+The operator builds the release binary and a throwaway world with one chat bot whose answer is forty numbered lines. The operator opens the screen at 80 columns by 24 rows, sends `tall one` and reads the transcript once the reply lands. The transcript follows the reply to its end at `tall line 40`, and its first row reads `↑ <n> lines above · PgUp`. `/transcript`, or the menu's `transcript` entry, opens the viewer, where `Home` reaches `tall line 01` and `End` reaches `tall line 40`.
 
 The scenario runs twice, once per executor variant: the stub variant with a stand-in executor, and the external variant with a real `cli-pi` bot on opencode-go `deepseek-v4.1-flash`.
 
@@ -28,7 +28,7 @@ A reply taller than the pane cannot show whole. The screen has to say that lines
 - Real user request: `Show me when a long reply does not fit on screen.`
 - Prompt: `Show me when a long reply does not fit on screen.`
 - Expected execution process: build the binary, make the world, open the screen at 80x24, send a message whose reply is forty lines, read the transcript, open the viewer and read its start and its end.
-- Expected signals: after the reply lands the transcript shows `tall line 40` and not `tall line 01`. Its first row reads `↑ <n> lines above · PgUp · tall one`. After `/transcript` and `Home` the viewer shows `tall line 01`, and after `End` it shows `tall line 40`. A short reply sent next shows whole and no row reads `more lines`.
+- Expected signals: after the reply lands the transcript shows `tall line 40` and not `tall line 01`. Its first row reads `↑ <n> lines above · PgUp`. After `/transcript` and `Home` the viewer shows `tall line 01`, and after `End` it shows `tall line 40`. A short reply sent next shows whole and no row reads `more lines`.
 - Desired user-visible outcome: the operator sees that part of the reply stands above and reads it.
 - Pass/fail: PASS if every expected signal holds. FAIL if the cut reply draws no count, the viewer cannot reach both ends or the short reply does not show.
 
@@ -96,7 +96,7 @@ rm -rf "$W" && unset -f bot
 ### Turn 1 -- the cut reply is counted
 
 - Action: wait for the composer to read `Message pb-tall`, type `tall one`, press `Enter` and wait up to 60 seconds for the reply.
-- Expected: `tall line 40` stands above the composer, `tall line 01` is off screen in the transcript, and the transcript's first row reads `↑ <n> lines above · PgUp · tall one`.
+- Expected: `tall line 40` stands above the composer, `tall line 01` is off screen in the transcript, and the transcript's first row reads `↑ <n> lines above · PgUp`.
 
 ### Turn 2 -- the viewer reads it whole
 
@@ -127,7 +127,7 @@ Copy the transcript rows after turn 1 and turn 3 and the viewer's first and last
 ### Failure Triage
 
 1. The whole reply fits: the model answered fewer lines. The count draws only when the reply outgrows the transcript.
-2. A row reads `Jump to bottom`: the transcript was scrolled. Press `End` first.
+2. A row reads `lines below`: the transcript was scrolled. Press `End` first.
 3. The reply to `short one` comes back forty lines: the model took the long answer for a short message. The external variant relies on the bot body's short branch, so rerun turn 3 and read that reply again.
 
 ---
@@ -147,7 +147,7 @@ Copy the transcript rows after turn 1 and turn 3 and the viewer's first and last
 | File | Role |
 |---|---|
 | `.skilled/skills/system-skilled-bots/app/src/layout/chat.rs` | `chat_window` follows the transcript's end and counts the lines above |
-| `.skilled/skills/system-skilled-bots/app/src/components/scroll_marker.rs` | `earlier_line_naming` draws the count of the lines above |
+| `.skilled/skills/system-skilled-bots/app/src/components/scroll_marker.rs` | `earlier_line` draws the count of the lines above |
 | `.skilled/skills/system-skilled-bots/app/tests/chat.rs` | `a_reply_taller_than_the_pane_says_more_is_below` |
 
 ---

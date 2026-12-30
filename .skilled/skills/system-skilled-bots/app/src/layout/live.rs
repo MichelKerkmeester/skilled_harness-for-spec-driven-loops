@@ -16,13 +16,15 @@ use unicode_width::UnicodeWidthStr;
 
 use crate::layout::frame::state_split;
 use crate::model::{parse_utc, StepCut, StepFile, StepRecord};
-use crate::state::{Fold, FollowEnd, ReaderState, RunStep, Size, State, StepLine, StepLineKind};
+use crate::state::{
+    Fold, FollowEnd, PagePart, ReaderState, RunStep, Size, State, StepLine, StepLineKind,
+};
 use crate::style::metrics::{BODY_MARGIN, LIVE_PANEL_FROM, NARROW_BELOW, TITLE_ROW_FROM_ROWS};
 use crate::text::age::elapsed_label;
 use crate::text::changed_words::changed_words;
-use crate::text::markdown::{render, Mark};
+use crate::text::markdown::{render, Join, Mark};
 use crate::text::words::{cut_words, grouped, lines_above, more_lines, not_shown, NOT_KEPT};
-use crate::text::{clip, count, printable, wrap};
+use crate::text::{clip, count, printable, wrap_joined};
 
 // ───────────────────────────────────────────────────────────────────
 // 2. TYPES AND CONSTANTS
@@ -76,6 +78,9 @@ const NEST_COLUMN: usize = 2;
 /// The rows a folded step shows of a thought, of speech or of a reason, in a roomy window, in a
 /// smaller one and in the smallest.
 const FOLDED_WORDS: [usize; 3] = [10, 6, 2];
+
+/// The words that say a paragraph of the talk is a thought and not something the bot said.
+const THOUGHT_LEAD: &str = "Thinking:";
 
 /// The window height from which a folded thought gets its most rows and a tool its box.
 const ROOMY_FROM_ROWS: u16 = 24;
@@ -614,7 +619,7 @@ fn body_rows(
     fold: Fold,
 ) -> Vec<StepLine> {
     match record.record.as_str() {
-        "thinking" | "say" => spoken_rows(record, open, room, fold),
+        "thinking" | "say" => spoken_rows(record, open, room, fold, ""),
         "task" => task_rows(record, open, room),
         "plan" => plan_rows(record, open, room),
         "tool" if open => open_tool_rows(record, wide, room, fold.boxed),
@@ -727,16 +732,44 @@ pub fn whole_words(record: &StepRecord, room: usize) -> Vec<StepLine> {
         boxed: true,
         ..Fold::default()
     };
-    spoken_rows(record, true, room, fold)
+    let lead = match record.record.as_str() {
+        "thinking" => THOUGHT_LEAD,
+        _ => "",
+    };
+    spoken_rows(record, true, room, fold, lead)
 }
 
 /// A thought or speech, by the marks it was written with: its first rows, or all of them when it is
 /// open or the final answer. In a small window the rows of a thought stand close, since its bar
 /// already ties them together.
-fn spoken_rows(record: &StepRecord, open: bool, room: usize, fold: Fold) -> Vec<StepLine> {
+fn spoken_rows(
+    record: &StepRecord,
+    open: bool,
+    room: usize,
+    fold: Fold,
+    lead: &str,
+) -> Vec<StepLine> {
     let whole = open || is_final(record);
     let cut = record.cut.as_ref();
-    let (lines, skipped) = body_lines(record.text.as_deref());
+    let (mut lines, skipped) = body_lines(record.text.as_deref());
+    let led = lines.first().filter(|_| !lead.is_empty()).map(|first| {
+        // A list, a heading, a quote or a fence only reads as one at the start of its own line.
+        let block = first.starts_with(['#', '-', '*', '+', '>', '`', '|', '~'])
+            && !first.starts_with("**")
+            || first
+                .trim_start_matches(|c: char| c.is_ascii_digit())
+                .starts_with(". ");
+        match block {
+            true => lead.to_string(),
+            false => format!("{lead} {first}"),
+        }
+    });
+    if let Some(led) = &led {
+        match led == lead {
+            true => lines.insert(0, led),
+            false => lines[0] = led,
+        }
+    }
     // A folded text counts what was cut with the rows it hides.
     let place = cut
         .filter(|_| whole)
@@ -888,18 +921,26 @@ fn last_lines(record: &StepRecord, room: usize) -> Vec<StepLine> {
     while start > after && ends.len() <= OUTPUT_LINES {
         start -= 1;
         let rows: Vec<StepLine> = wrapped(lines[start], room, StepLineKind::Body).collect();
-        let rows = rows.into_iter().enumerate();
-        let rows = rows.map(|(at, row)| (start + usize::from(at > 0), row));
-        ends.extend(rows.rev());
+        ends.extend(rows.into_iter().rev().map(|row| (start, row)));
     }
     // The row that counts one line takes the room of that line.
     let whole = start == 0 && cut.is_none() && ends.len() <= OUTPUT_LINES + 1;
     if !whole {
         ends.truncate(OUTPUT_LINES);
     }
+    // The count takes only the lines with no row on screen.
     let hidden = ends.last().map_or(0, |(hidden, _)| *hidden);
     let gone = cut.filter(|_| place < Some(lines.len()));
     let mut rows = Vec::from_iter(earlier_row(hidden, gone));
+    // A first line cut short with no line above it has no count, yet must not read as whole.
+    let partly = !whole
+        && lines.get(hidden).is_some_and(|line| {
+            let kept = ends.iter().filter(|(at, _)| *at == hidden).count();
+            kept < wrapped(line, room, StepLineKind::Body).count()
+        });
+    if rows.is_empty() && partly {
+        rows.push(StepLine::new(StepLineKind::More, "part of a line above"));
+    }
     rows.extend(ends.into_iter().rev().map(|(_, row)| row));
     rows.extend(cut.filter(|_| gone.is_none()).and_then(cut_row));
     rows
@@ -1095,32 +1136,293 @@ fn cut_row(cut: &StepCut) -> Option<StepLine> {
 }
 
 /// One line as rows of at most `room` cells. The rows after the first keep the line's own indent,
-/// so listed output still reads as a list.
+/// so listed output still reads as a list. Every row of a line that opens on a cross says so.
 fn wrapped(line: &str, room: usize, kind: StepLineKind) -> impl Iterator<Item = StepLine> {
     let words = line.trim_start_matches(' ').trim_end();
     let indent = (line.len() - line.trim_start_matches(' ').len()).min(room / 2);
     // A format width ends at 65,535, and the find reads a line whole with whatever indent it has.
     let blanks = " ".repeat(indent);
-    wrap_within(words, room - indent)
+    let part = match words.starts_with(['✗', '×']) {
+        true => PagePart::Output {
+            failed: false,
+            crossed: true,
+        },
+        false => PagePart::None,
+    };
+    wrap_within_joined(words, room - indent)
         .into_iter()
-        .map(move |text| StepLine::new(kind, format!("{blanks}{text}").trim_end()))
+        .map(move |(text, join)| StepLine {
+            part,
+            join,
+            ..StepLine::new(kind, format!("{blanks}{text}").trim_end())
+        })
 }
 
 /// Text wrapped at a display width, by the rule `cut_to` cuts by.
 fn wrap_within(text: &str, room: usize) -> Vec<String> {
+    let rows = wrap_within_joined(text, room).into_iter();
+    rows.map(|(row, _)| row).collect()
+}
+
+/// The rows of [`wrap_within`], each with how it joins the one above.
+fn wrap_within_joined(text: &str, room: usize) -> Vec<(String, Join)> {
     // No character takes more cells than bytes, so this much text is one row.
     if text.len() <= room {
-        return vec![text.to_string()];
+        return vec![(text.to_string(), Join::Line)];
     }
-    let rows = wrap(text, room);
-    if rows.iter().any(|row| row.width() > room) {
-        return wrap(text, room / 2);
+    let rows = wrap_joined(text, room);
+    if rows.iter().any(|(row, _)| row.width() > room) {
+        return wrap_joined(text, room / 2);
     }
     rows
 }
 
 // ───────────────────────────────────────────────────────────────────
-// 6. SENTENCES ABOUT THE RUN
+// 6. ROWS UNDER A CALL ON THE CONVERSATION PAGE
+// ───────────────────────────────────────────────────────────────────
+
+/// The cells in front of a printed line on the page: the page's text column and two more.
+const PAGE_OUTPUT_COLUMN: usize = 5;
+
+/// The cells of a page row that a line of a change does not get, besides its line number: the
+/// page's text column, the stem, the bar, the sign, the divider and the blanks around them.
+const PAGE_CODE_TAKEN: usize = 12;
+
+/// The rows under one call's own line on a page `width` wide and `height` high.
+///
+/// A finished call says how it ended and how much it printed. Open, it shows what it printed, and
+/// in a window too low for all of it the end, under the count of the lines above. A failed call
+/// shows that end also while folded.
+pub fn page_tool_rows(step: &RunStep, open: bool, width: usize, height: u16) -> Vec<StepLine> {
+    let record = &step.record;
+    let room = width.saturating_sub(PAGE_OUTPUT_COLUMN + 1).max(2);
+    if crate::state::opens_by_itself(record) {
+        return page_edit_rows(record, open, width);
+    }
+    let state = record.state.as_deref();
+    let running = matches!(state, Some("running") | None);
+    let failed = state == Some("failed");
+    let printed = has_output(record);
+    let why = body_lines(record.why.as_deref()).0;
+    let why = why.iter().filter(|line| !line.trim().is_empty());
+    let why: Vec<StepLine> = why
+        .flat_map(|line| wrapped(line, room, StepLineKind::Body))
+        .map(|row| output_row(row.text, false, false))
+        .collect();
+    let files = record.files.as_deref().unwrap_or_default();
+    // A change that did not go through still shows when opened, under the row that says so.
+    let change =
+        record.kind.as_deref() == Some("edit") && files.iter().any(|file| file.patch.is_some());
+    let mut rows = Vec::new();
+    if !running {
+        let lead = match state {
+            Some("ok") => "Done".to_string(),
+            Some("failed") => record
+                .exit
+                .map_or_else(|| "Failed".to_string(), |exit| format!("Exit {exit}")),
+            Some("denied") => "Denied".to_string(),
+            Some("ended") => "Stopped".to_string(),
+            _ => "Ended".to_string(),
+        };
+        let cut = record.cut.as_ref();
+        let counted = !cut.is_some_and(|cut| cut.by_cli || cut.more);
+        let gone = cut.map_or(0, |cut| cut.lines);
+        let lines = match printed {
+            true => body_lines(record.output.as_deref()).0.len() + gone,
+            false => gone,
+        };
+        let words = match lines {
+            _ if !counted => String::new(),
+            0 if record.kind.as_deref() == Some("command") => " (no output)".to_string(),
+            0 => String::new(),
+            lines => format!(" ({})", count(lines, "line", "lines")),
+        };
+        let summary = |last: bool, words: String| StepLine {
+            fact: lead.clone(),
+            part: PagePart::Summary {
+                last,
+                failed,
+                hint: last && (printed || change || !why.is_empty()),
+            },
+            ..StepLine::new(StepLineKind::Body, words)
+        };
+        if open && change {
+            let (body, places, _) = change_rows(record, width);
+            rows.push(summary(false, words));
+            // The reason stands beside the stem, which runs on to the change.
+            rows.extend(why.iter().cloned().map(|row| StepLine {
+                part: PagePart::Stem,
+                ..row
+            }));
+            rows.push(rule_row());
+            rows.extend(body);
+            rows.push(rule_row());
+            let total = format!(" · {}", count(places, "place", "places"));
+            rows.push(summary(true, total));
+        } else {
+            rows.push(summary(true, words));
+            // Why a call did not run is the whole of what it has to say, so it never folds.
+            rows.extend(why);
+        }
+    } else {
+        rows.extend(why);
+    }
+    if open && (running || !change) {
+        for file in files {
+            let words = file_words(file, state == Some("ok"));
+            let words = wrapped(&words, room, StepLineKind::Body);
+            rows.extend(words.map(|row| output_row(row.text, false, false)));
+        }
+    }
+    if printed && (open || failed) {
+        let short = !open || height < AIR_FROM_ROWS;
+        let output = match short {
+            true => last_lines(record, room),
+            false => whole_body(record.output.as_deref(), record.cut.as_ref(), room),
+        };
+        rows.extend(printed_rows(output, failed));
+    } else if open && running {
+        let cut = record.cut.as_ref().and_then(cut_row);
+        rows.extend(cut.map(|row| output_row(row.text, false, false)));
+    }
+    if open && !running && printed {
+        if let Some(took) = record.ms.map(took_label) {
+            rows.push(output_row(format!("Took {took}"), false, false));
+        }
+    }
+    rows
+}
+
+fn output_row(text: String, failed: bool, crossed: bool) -> StepLine {
+    StepLine {
+        part: PagePart::Output { failed, crossed },
+        ..StepLine::new(StepLineKind::Body, text)
+    }
+}
+
+/// The wrapped rows of an output as page rows. A row that wrapped off a line with a cross keeps
+/// the cross's ink.
+fn printed_rows(rows: Vec<StepLine>, failed: bool) -> Vec<StepLine> {
+    rows.into_iter()
+        .map(|row| {
+            if row.kind == StepLineKind::More && row.text.ends_with(" above") {
+                return StepLine {
+                    part: PagePart::Above,
+                    ..row
+                };
+            }
+            let cross = failed && matches!(row.part, PagePart::Output { crossed: true, .. });
+            output_row(row.text, failed, cross)
+        })
+        .collect()
+}
+
+/// A file of an edit and what happens to it, in the app's words. A change that is not known to be
+/// made reads as one still to make.
+fn file_words(file: &StepFile, made: bool) -> String {
+    let change = match (file.change.as_str(), made) {
+        ("add", true) => "added",
+        ("update", true) => "changed",
+        ("delete", true) => "deleted",
+        ("add", false) => "to add",
+        ("update", false) => "to change",
+        ("delete", false) => "to delete",
+        (other, _) => other,
+    };
+    format!("{change} {}", file.path).trim().to_string()
+}
+
+fn rule_row() -> StepLine {
+    StepLine {
+        part: PagePart::Rule,
+        ..StepLine::new(StepLineKind::Body, "")
+    }
+}
+
+/// The rows of a change that stand between its two rules, with how many places it changes and
+/// the first changed line. A file without a patch is named, so it never goes unseen.
+fn change_rows(record: &StepRecord, width: usize) -> (Vec<StepLine>, usize, Option<usize>) {
+    let files = record.files.as_deref().unwrap_or_default();
+    let made = record.state.as_deref() == Some("ok");
+    let room = width.saturating_sub(PAGE_OUTPUT_COLUMN + 1).max(2);
+    let mut places = 0;
+    let mut first = None;
+    let mut body = Vec::new();
+    for file in files {
+        if file.patch.is_none() {
+            let words = file_words(file, made);
+            body.extend(wrapped(&words, room, StepLineKind::Body));
+            continue;
+        }
+        let lines = patch_lines(file);
+        let hunks = lines
+            .iter()
+            .filter(|line| matches!(line, PatchLine::Hunk(_)));
+        places += hunks.count().max(1);
+        first = first.or_else(|| {
+            lines.iter().find_map(|line| match line {
+                PatchLine::Code {
+                    kind: StepLineKind::Added | StepLineKind::Removed,
+                    number,
+                    ..
+                } => *number,
+                _ => None,
+            })
+        });
+        if files.len() > 1 {
+            body.push(StepLine::new(StepLineKind::Body, file.path.as_str()));
+        }
+        let room = width.saturating_sub(PAGE_CODE_TAKEN);
+        body.extend(patch_rows(file, true, PatchForm::Page { room }));
+    }
+    let any = body.iter().any(is_change);
+    body.extend(cut_row(&cut_from(files)));
+    if any && files.iter().any(is_so_far) {
+        body.insert(0, so_far_row());
+    }
+    // A row that is no line of code stands beside the stem.
+    for row in &mut body {
+        if row.part != PagePart::Code {
+            row.part = PagePart::Stem;
+            row.text = row.text.trim_start().to_string();
+        }
+    }
+    (body, places, first)
+}
+
+/// The rows of a change: open, the changed lines between two rules under where they stand, and
+/// folded one row that says as much.
+fn page_edit_rows(record: &StepRecord, open: bool, width: usize) -> Vec<StepLine> {
+    let files = record.files.as_deref().unwrap_or_default();
+    let (body, places, first) = change_rows(record, width);
+    let counts = changed_label(record).unwrap_or_else(|| "Changed".to_string());
+    let place = match (files.len(), places, first) {
+        (1, 1, Some(line)) => format!(" at line {line}"),
+        (1, places, _) => format!(" in {}", count(places, "place", "places")),
+        (files, ..) => format!(" in {}", count(files, "file", "files")),
+    };
+    let summary = |last: bool, hint: bool, words: String| StepLine {
+        fact: counts.clone(),
+        part: PagePart::Summary {
+            last,
+            failed: false,
+            hint,
+        },
+        ..StepLine::new(StepLineKind::Body, words)
+    };
+    if !open {
+        return vec![summary(true, true, place)];
+    }
+    let total = format!(" · {}", count(places, "place", "places"));
+    let mut rows = vec![summary(false, false, place), rule_row()];
+    rows.extend(body);
+    rows.push(rule_row());
+    rows.push(summary(true, false, total));
+    rows
+}
+
+// ───────────────────────────────────────────────────────────────────
+// 7. SENTENCES ABOUT THE RUN
 // ───────────────────────────────────────────────────────────────────
 
 /// The name people know a runtime by.
@@ -1285,7 +1587,7 @@ fn wrap_note(words: &str, room: usize, kind: StepLineKind) -> Vec<StepLine> {
 }
 
 // ───────────────────────────────────────────────────────────────────
-// 7. PATCHES
+// 8. PATCHES
 // ───────────────────────────────────────────────────────────────────
 
 fn is_so_far(file: &StepFile) -> bool {
@@ -1396,6 +1698,8 @@ enum PatchForm {
     Changes,
     /// The changed lines and the ones around them are, whole, with dots between two hunks.
     Around,
+    /// The rows `Around` gives, each with its gutter apart from its code.
+    Page { room: usize },
     /// Every line is, wrapped to `room` cells. In a box each opens on its sign, as in `Around`.
     Whole { room: usize, boxed: bool },
 }
@@ -1511,9 +1815,25 @@ fn patch_rows(file: &StepFile, wide: bool, form: PatchForm) -> Vec<StepLine> {
         form,
         PatchForm::Around | PatchForm::Whole { boxed: true, .. }
     );
+    // On the page the change leads: the lines in front of it say nothing the summary has not.
+    let from = match form {
+        PatchForm::Page { .. } => lines
+            .iter()
+            .position(|line| {
+                matches!(
+                    line,
+                    PatchLine::Code {
+                        kind: StepLineKind::Added | StepLineKind::Removed,
+                        ..
+                    }
+                )
+            })
+            .unwrap_or(0),
+        _ => 0,
+    };
     let mut shared: Option<usize> = None;
     let mut last = 0;
-    for line in &lines {
+    for line in lines.iter().skip(from) {
         let PatchLine::Code { kind, number, text } = line else {
             continue;
         };
@@ -1531,7 +1851,7 @@ fn patch_rows(file: &StepFile, wide: bool, form: PatchForm) -> Vec<StepLine> {
     // Two digits at least, so the code of a short file does not stand closer to the edge.
     let digits = last.to_string().len().max(2);
     let mut rows = Vec::new();
-    for (line, changed) in lines.into_iter().zip(changed) {
+    for (line, changed) in lines.into_iter().zip(changed).skip(from) {
         let (kind, number, text) = match (line, form) {
             (PatchLine::Code { kind, number, text }, _) => (kind, number, text),
             (PatchLine::About(row), PatchForm::Whole { room, .. }) => {
@@ -1553,6 +1873,32 @@ fn patch_rows(file: &StepFile, wide: bool, form: PatchForm) -> Vec<StepLine> {
                 continue;
             }
         };
+        if let PatchForm::Page { room } = form {
+            let sign = match kind {
+                StepLineKind::Added => '+',
+                StepLineKind::Removed => '-',
+                _ => ' ',
+            };
+            let code = text.get(shared..).unwrap_or_default().trim_end();
+            let number = number.map_or(String::new(), |number| number.to_string());
+            let mut solid = solid_marks(text, &changed).into_iter();
+            let gutter = format!("{number:>digits$}{sign}");
+            let inner = room.saturating_sub(digits).max(2);
+            for (at, line) in wrapped(code, inner, kind).enumerate() {
+                rows.push(StepLine {
+                    changed: row_marks(&line.text, 0, &mut solid),
+                    // A row that goes on has a blank gutter.
+                    fact: match at {
+                        0 => gutter.clone(),
+                        _ => " ".repeat(gutter.len()),
+                    },
+                    part: PagePart::Code,
+                    join: line.join,
+                    ..StepLine::new(kind, line.text)
+                });
+            }
+            continue;
+        }
         let mut solid = solid_marks(text, &changed).into_iter();
         let mut row = |text: String, lead: usize| {
             let text = text.trim_end();
@@ -1590,7 +1936,7 @@ fn patch_rows(file: &StepFile, wide: bool, form: PatchForm) -> Vec<StepLine> {
 }
 
 // ───────────────────────────────────────────────────────────────────
-// 8. TESTS
+// 9. TESTS
 // ───────────────────────────────────────────────────────────────────
 
 #[cfg(test)]
@@ -2082,14 +2428,14 @@ mod tests {
     }
 
     /// A line too long for the box wraps, and its rows count toward the five. The one that starts
-    /// above them counts with the lines above.
+    /// above them still stands in part, so it is no line above.
     #[test]
     fn a_box_wraps_a_long_line() {
         let long = "word ".repeat(31);
         let mut record = printed(3);
         record["output"] = format!("one\n{long}\ntwo\nthree\nfour").into();
         let rows = boxed(record.clone(), 24);
-        assert_eq!(rows[1], "More| 2 lines above");
+        assert_eq!(rows[1], "More| 1 line above");
         assert_eq!(rows.len(), 9, "{rows:?}");
         assert!(rows[2..4].iter().all(|row| row.starts_with("word")));
         assert_eq!(rows[4..7], ["two", "three", "four"]);

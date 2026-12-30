@@ -10,12 +10,12 @@
 // 1. IMPORTS
 // ───────────────────────────────────────────────────────────────────
 
-use ratatui::text::{Line, Span};
+use ratatui::text::Line;
 use unicode_width::UnicodeWidthStr;
 
 use crate::style::look::Look;
+use crate::text::count;
 use crate::text::words;
-use crate::text::{clip, count, printable};
 
 // ───────────────────────────────────────────────────────────────────
 // 2. CORE LOGIC
@@ -51,67 +51,56 @@ pub fn newer_marker(n: usize, width: usize, look: &Look) -> String {
         .unwrap_or_else(|| format!("  {down}"))
 }
 
-/// The chip counting the lines above the scrolled window, with the key that returns to them.
-pub fn earlier_line(lines: usize, width: usize, look: &Look) -> Line<'static> {
-    earlier_line_naming(lines, None, width, look)
+/// The same marker under the talk, which stands one cell in like the marks of its rows.
+pub fn talk_below_line(lines: usize, width: usize, look: &Look) -> Line<'static> {
+    counted_below(" ", lines, width, look)
 }
 
-/// The earlier chip naming the newest operator line above the window after the count, in the
-/// muted ink of a row's facts, so a scrolled reader knows which question the turns below answer.
-/// The line is clipped to the row and drawn on its first line only.
-///
-/// The chip counts display lines rather than messages, because one notch of the scroll moves the
-/// window by one line, so the count says how far up the conversation's start still is.
-pub fn earlier_line_naming(
-    lines: usize,
-    above: Option<&str>,
-    width: usize,
-    look: &Look,
-) -> Line<'static> {
-    let up = look.glyph(|glyphs| glyphs.arrow_up);
+fn counted_below(lead: &str, lines: usize, width: usize, look: &Look) -> Line<'static> {
+    let down = look.glyph(|glyphs| glyphs.arrow_down);
     let separator = look.glyph(|glyphs| glyphs.separator);
-    let ellipsis = look.glyph(|glyphs| glyphs.ellipsis);
-    let text = format!("  {up} {} {separator} PgUp", words::lines_above(lines));
-    let Some(above) = above else {
-        return Line::styled(clip(&text, width, ellipsis), look.role(|roles| roles.note));
-    };
-    let first = printable(above.lines().next().unwrap_or_default());
-    crate::components::clip_spans(
-        vec![
-            Span::styled(text, look.role(|roles| roles.note)),
-            Span::styled(format!(" {separator} "), look.role(|roles| roles.note)),
-            Span::styled(first, look.role(|roles| roles.row_meta)),
-        ],
-        width,
-        ellipsis,
-    )
-}
-
-/// The chip counting the lines above a scrolled window that holds no whole message above it, with
-/// the key that pages up to them, shortened to the longest form that fits.
-///
-/// Only part of the first message stands above such a window, so the chip names no operator line,
-/// because none of them is wholly above. A frame too narrow for the full form drops the key and
-/// then the noun, so the chip never wraps and never ends mid-word.
-pub fn earlier_lines_line(lines: usize, width: usize, look: &Look) -> Line<'static> {
-    let up = look.glyph(|glyphs| glyphs.arrow_up);
-    let separator = look.glyph(|glyphs| glyphs.separator);
-    let counted = words::lines_above(lines);
+    let counted = count(lines, "line below", "lines below");
     let forms = [
-        format!("  {up} {counted} {separator} PgUp"),
-        format!("  {up} {counted}"),
-        format!("  {up} {lines}"),
+        format!("{lead}{down} {counted} {separator} PgDn"),
+        format!("{lead}{down} {counted}"),
+        format!("{lead}{down} {lines} below"),
+        format!("{lead}{down} {lines}"),
     ];
     let text = forms
         .into_iter()
         .find(|form| UnicodeWidthStr::width(form.as_str()) <= width)
-        .unwrap_or_else(|| format!("  {up}"));
-    Line::styled(text, look.role(|roles| roles.note))
+        .unwrap_or_else(|| format!("{lead}{down}"));
+    Line::styled(text, look.role(|roles| roles.row_meta))
+}
+
+/// The chip counting the display lines above a window, with the key that pages up to them,
+/// shortened to the longest form that fits. A frame too narrow for the full form drops the key and
+/// then the noun, so the chip never wraps and never ends mid-word.
+///
+/// The chip counts display lines rather than messages, because one notch of the scroll moves the
+/// window by one line, so the count says how far up the conversation's start still is.
+pub fn earlier_line(lines: usize, width: usize, look: &Look) -> Line<'static> {
+    let up = look.glyph(|glyphs| glyphs.arrow_up);
+    let separator = look.glyph(|glyphs| glyphs.separator);
+    let counted = words::lines_above(lines);
+    let forms = [
+        format!(" {up} {counted} {separator} PgUp"),
+        format!(" {up} {counted}"),
+        format!(" {up} {lines}"),
+    ];
+    let text = forms
+        .into_iter()
+        .find(|form| UnicodeWidthStr::width(form.as_str()) <= width)
+        .unwrap_or_else(|| format!(" {up}"));
+    Line::styled(text, look.role(|roles| roles.row_meta))
 }
 
 /// The line naming the messages below the scrolled window, drawn from the marker itself.
 pub fn newer_line(n: usize, width: usize, look: &Look) -> Line<'static> {
-    Line::styled(newer_marker(n, width, look), look.role(|roles| roles.note))
+    Line::styled(
+        newer_marker(n, width, look),
+        look.role(|roles| roles.row_meta),
+    )
 }
 
 /// The quiet line under a turn too tall for the window: how many of its lines are below and the
@@ -135,7 +124,7 @@ pub fn below_line(n: usize, width: usize, look: &Look, read_all: bool) -> Line<'
         .into_iter()
         .find(|form| UnicodeWidthStr::width(form.as_str()) <= width)
         .unwrap_or_else(|| format!("  {down}"));
-    Line::styled(text, look.role(|roles| roles.note))
+    Line::styled(text, look.role(|roles| roles.row_meta))
 }
 
 // ───────────────────────────────────────────────────────────────────
@@ -157,31 +146,40 @@ mod tests {
             .collect()
     }
 
-    /// The chip above a scrolled window counts the lines above it, one line in the singular, and
-    /// names the key that pages up to them, whether whole messages or part of one stand there.
+    /// The chip above a window counts the lines above it, one line in the singular, names the key
+    /// that pages up to them and gives way in whole steps.
     #[test]
     fn the_earlier_chip_counts_the_lines_above() {
         let look = Look::new(&SHEET, Tier::C16, false, false);
-        assert_eq!(
-            words(&earlier_line(19, 80, &look)),
-            "  ↑ 19 lines above · PgUp"
-        );
-        assert_eq!(
-            words(&earlier_line(1, 80, &look)),
-            "  ↑ 1 line above · PgUp"
-        );
-        assert_eq!(
-            words(&earlier_lines_line(3, 80, &look)),
-            "  ↑ 3 lines above · PgUp"
-        );
-        assert_eq!(
-            words(&earlier_line_naming(4, Some("what changed?"), 80, &look)),
-            "  ↑ 4 lines above · PgUp · what changed?"
-        );
+        for (lines, width, shown) in [
+            (19, 80, " \u{2191} 19 lines above \u{b7} PgUp"),
+            (1, 80, " \u{2191} 1 line above \u{b7} PgUp"),
+            (19, 18, " \u{2191} 19 lines above"),
+            (19, 6, " \u{2191} 19"),
+            (19, 3, " \u{2191}"),
+        ] {
+            assert_eq!(words(&earlier_line(lines, width, &look)), shown);
+        }
     }
 
-    /// Every form of the chip draws the one wording for the rows above, with its own arrow and
-    /// key around the words.
+    /// The marker under the talk counts the lines below it and gives way in whole steps.
+    #[test]
+    fn the_lines_below_marker_shortens_in_whole_steps() {
+        let look = Look::new(&SHEET, Tier::C16, false, false);
+        for (lines, width, shown) in [
+            (13, 80, " \u{2193} 13 lines below \u{b7} PgDn"),
+            (1, 80, " \u{2193} 1 line below \u{b7} PgDn"),
+            (12, 23, " \u{2193} 12 lines below"),
+            (12, 16, " \u{2193} 12 below"),
+            (12, 8, " \u{2193} 12"),
+            (12, 3, " \u{2193}"),
+        ] {
+            assert_eq!(words(&talk_below_line(lines, width, &look)), shown);
+        }
+    }
+
+    /// The chip draws the one wording for the rows above, with its own arrow and key around the
+    /// words.
     #[test]
     fn the_chip_draws_the_one_wording_for_rows_above() {
         let look = Look::new(&SHEET, Tier::C16, false, false);
@@ -190,16 +188,6 @@ mod tests {
             let one = crate::text::words::lines_above(lines);
             assert!(drawn.contains(&one), "{drawn}");
         }
-        let drawn = words(&earlier_lines_line(3, 80, &look));
-        assert!(
-            drawn.contains(&crate::text::words::lines_above(3)),
-            "{drawn}"
-        );
-        let drawn = words(&earlier_line_naming(4, Some("what changed?"), 80, &look));
-        assert!(
-            drawn.contains(&crate::text::words::lines_above(4)),
-            "{drawn}"
-        );
     }
 
     /// The line under a cut turn names the command that reads it whole, and an open question,

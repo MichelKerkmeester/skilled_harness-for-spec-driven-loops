@@ -73,6 +73,7 @@ One step of a run with its mark and the rows under its head.
 | `plan all done` | The head mark is the done tick in Done Green when every plan item is done |
 | `box picked` | A picked step in its box keeps the box ground and reads from its bold head |
 | `asks` | The run level asks row with its clock and needs you mark after a run ends on a question |
+| `note` | A line the runtime noted about the run stands under its own mark |
 
 <!-- component-pages:state-pictures:start -->
 ### Each state
@@ -152,6 +153,10 @@ One step of a run with its mark and the rows under its head.
 **asks**
 
 ![asks](states/asks.png)
+
+**note**
+
+![note](states/note.png)
 <!-- component-pages:state-pictures:end -->
 
 ## Behaviour
@@ -328,8 +333,8 @@ One step of a run with its mark and the rows under its head.
 | `note_line` | `row: &StepLine, offset: fn(EpochMs) -> i64, width: u16, look: &Look` | `Line<'static>` | One row the view says about the run, in the columns of the steps around it. |
 | `head_line` | `step: &RunStep, picked: bool, now: EpochMs, offset: fn(EpochMs) -> i64, width: u16, look: &Look` | `Line<'static>` | The first row of a step: its clock time where the width has room for one, its mark, what it did and the fact pinned to the right edge. |
 | `group_line` | `steps: &[&RunStep], width: u16, look: &Look` | `Line<'static>` | The line of a folded group of calls: the dot of the group's state, the sentence the calls read as one, and the quiet hint with the key that opens them. The count of the calls that failed stands in the error ink. When the width runs out the hint goes first, whole and never cut in the middle — the long hint first, then the short one where it fits — then the words that count the calls are cut with the ellipsis, and the counts of the calls that did not work stay whole as long as they fit the row at all. |
-| `call_line` | `step: &RunStep, now: EpochMs, width: u16, look: &Look` | `Line<'static>` | One call on the quiet page, as a single line: its dot, the verb and what it did, and at the right edge the facts `command_facts` gives. A long title is cut; the facts stay whole while the row holds them. A call that printed something names the key that opens and folds it behind its title, where the row holds that beside the whole title and the facts. |
-| `diff_lines` | `rows: &[StepLine], width: u16, look: &Look, lang: Option<Lang>` | `Vec<Line<'static>>` | The rows of an edit on the quiet page, without a box. An added row stands on the added ground and a removed row on the removed one, each with the quieter ground on the gutter that opens the row and the stronger one on the words the edit changed. The gutter keeps the ink of its sign, and the code after it draws in the inks of its language, every other word in the bright plain ink. A row around the change draws in one quiet ink on no ground at all, so only the lines an edit changed stand out. The first row of the step draws as its words alone; a caller that wants its mark and its facts draws that row separately. |
+| `call_line` | `step: &RunStep, now: EpochMs, width: u16, look: &Look` | `Line<'static>` | One call on the quiet page, as a single line: its dot, the verb and what it did, and at the right edge how long it took, or the count and clock of a call still at work. How it ended and what it printed stand on the rows under it. A long title is cut; the facts stay whole while the row holds them. |
+| `diff_lines` | `rows: &[StepLine], width: u16, look: &Look, lang: Option<Lang>` | `Vec<Line<'static>>` | The rows under a call on the quiet page, without a box: how it ended, what it printed and the change it made. Every other row draws blank. |
 | `edit_lang` | `step: &RunStep, row: &StepLine` | `Option<Lang>` | The language the code of a row of an edit draws in, from the file the row belongs to. An edit of one file gives every row the language of that file's path. An edit of several files gives a row the language of the file it names, and none where it names no file, so the code of a row that does not say its file draws plain. |
 | `fact_spans` | `fact: &str, ink: Style, look: &Look` | `Vec<Span<'static>>` | The fact at the right edge of a head as spans: a count that opens on `+` draws in the added ink and one that opens on `-` in the removed ink, so the head of an edit says what it did in the inks its rows draw in. Any other word keeps the ink it is given. |
 <!-- component-pages:properties:end -->
@@ -338,7 +343,7 @@ One step of a run with its mark and the rows under its head.
 
 <!-- component-pages:tokens:start -->
 <details>
-<summary><b>All 33 tokens</b></summary>
+<summary><b>All 35 tokens</b></summary>
 
 | Name | Value | Meaning |
 |---|---|---|
@@ -352,7 +357,7 @@ One step of a run with its mark and the rows under its head.
 | `roles.box_failed` | - | The ground of a tool that failed, was refused or never ended. |
 | `roles.word_changed` | `reversed` | A word an edit changed inside its line. |
 | `roles.hint` | `dim, dim at 16 colours and in mono` | A hint under a list or a prompt. |
-| `glyphs.list_bullet` | `◦ / -` | The mark that opens an item of a reply's list. |
+| `glyphs.list_bullet` | `◦ / -` | The mark that opens a row of a list, such as a step that says nothing else or a task. |
 | `roles.row_meta` | `faint` | A row's age and the muted second lines under it. |
 | `roles.row` | `text` | A row of a list. |
 | `roles.turn_head` | `text, bold` | The speaker a turn's head names, in bold primary ink. |
@@ -368,13 +373,15 @@ One step of a run with its mark and the rows under its head.
 | `roles.turn_text` | `text` | The words of a turn of the transcript. |
 | `roles.code_added` | `added` | A line a highlighted diff adds. |
 | `roles.code_removed` | `error` | A line a highlighted diff removes. |
+| `roles.md_bullet` | `accent` | The mark that opens an item of a reply's list. |
 | `roles.md_bold` | `text, bold` | A reply's bold run. |
-| `roles.add_row` | - | The ground of a line a diff adds. |
-| `roles.add_gutter` | - | The ground of the number column of a line a diff adds, quieter than the row. |
-| `roles.add_word` | - | The ground of a word an added line changed, stronger than the row. |
+| `glyphs.rule` | `─ / -` | A horizontal rule. |
 | `roles.del_row` | - | The ground of a line a diff removes. |
 | `roles.del_gutter` | - | The ground of the number column of a line a diff removes, quieter than the row. |
 | `roles.del_word` | - | The ground of a word a removed line changed, stronger than the row. |
+| `roles.add_row` | - | The ground of a line a diff adds. |
+| `roles.add_gutter` | - | The ground of the number column of a line a diff adds, quieter than the row. |
+| `roles.add_word` | - | The ground of a word an added line changed, stronger than the row. |
 
 </details>
 <!-- component-pages:tokens:end -->

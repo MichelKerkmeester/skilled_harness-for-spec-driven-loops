@@ -213,10 +213,12 @@ fn a_full_step_block_leaves_the_conversation_its_rows() {
     let turn = |line: &&ChatLine| !matches!(line, ChatLine::Event(..) | ChatLine::Blank);
     assert!(window.iter().filter(turn).count() >= 5, "{window:#?}");
     let drawn = draw_frame(&state, 59, 20, Options::default());
-    for words in ["Word 9", "\u{276f} Message hello"] {
-        assert!(
-            drawn.iter().any(|row| row.contains(words)),
-            "{words:?} is not drawn: {drawn:#?}"
-        );
-    }
+    assert!(
+        drawn.iter().any(|row| row.contains("Word 9")),
+        "the newest word is not drawn: {drawn:#?}"
+    );
+    assert!(
+        drawn.iter().any(|row| row.trim_end() == " \u{276f}"),
+        "the input is not drawn: {drawn:#?}"
+    );
 }

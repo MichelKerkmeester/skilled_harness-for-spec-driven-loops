@@ -157,7 +157,7 @@ One rendered line of a reply with each run styled by its meaning.
 
 <!-- component-pages:tokens:start -->
 <details>
-<summary><b>All 16 tokens</b></summary>
+<summary><b>All 17 tokens</b></summary>
 
 | Name | Value | Meaning |
 |---|---|---|
@@ -166,10 +166,11 @@ One rendered line of a reply with each run styled by its meaning.
 | `roles.md_italic` | `text, italic` | A reply's italic run. |
 | `roles.md_code` | `code` | A reply's inline code run. |
 | `roles.md_heading` | `text, bold, underlined` | A reply's heading line. |
-| `glyphs.list_bullet` | `◦ / -` | The mark that opens an item of a reply's list. |
-| `roles.md_bullet` | `dim, dim at 16 colours and in mono` | The mark that opens an item of a reply's list. |
+| `glyphs.accent_bullet` | `◉ / o` | The mark that opens an item of a reply's list, drawn in the accent. |
+| `roles.md_bullet` | `accent` | The mark that opens an item of a reply's list. |
 | `roles.md_block` | `text` | A line of a fenced block in a reply. |
 | `glyphs.quote_bar` | `▎ / \|` | The bar a block quote's lines start with in a reply. |
+| `roles.hint` | `dim, dim at 16 colours and in mono` | A hint under a list or a prompt. |
 | `glyphs.rule` | `─ / -` | A horizontal rule. |
 | `roles.divider` | `rule, dim at 16 colours and in mono` | The column between two panes. |
 | `glyphs.done` | `✓ / +` | A run that finished. |

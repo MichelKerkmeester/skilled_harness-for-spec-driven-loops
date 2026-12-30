@@ -273,7 +273,8 @@ fn panel_glyph_and_word_name_each_state_at_every_tier() {
             rows[at + 1]
         );
     }
-    // The failed bot's own page says why its run failed too, next to the mark and the run's age.
+    // The failed bot's own page with no conversation opens on the start header. The reason stands
+    // in the list, so the page draws no line about that run.
     let mut state = base(SIZE.0, SIZE.1);
     land(&mut state, Payload::Inbox(inbox_fixture()));
     let mut chat = chat_fixture();
@@ -282,12 +283,8 @@ fn panel_glyph_and_word_name_each_state_at_every_tier() {
     state.chat_view.bot = Some(bots_tui::ids::BotId("nightly-report".to_string()));
     land(&mut state, Payload::Chat(chat));
     let rows = frame_rows(&state);
-    assert!(
-        rows.iter()
-            .any(|row| row.contains("Last run failed 4m ago")),
-        "{rows:#?}"
-    );
-    assert!(rows.iter().any(|row| row.contains("error")), "{rows:#?}");
+    let notice = " nightly-report has no conversation yet. Write a message to start one.";
+    assert!(rows.iter().any(|row| row.trim_end() == notice), "{rows:#?}");
 }
 
 /// A click reads the rows the draw laid out: a quiet heading folds and opens its group, a bot's
@@ -444,10 +441,9 @@ fn draws_list(rows: &[String]) -> bool {
     rows.iter().any(|row| row.contains("Needs you  2"))
 }
 
-/// Whether a frame draws the page, which keeps its message box at every size here.
+/// Whether a frame draws the page, which keeps its empty input at every size here.
 fn draws_page(rows: &[String]) -> bool {
-    rows.iter()
-        .any(|row| row.contains("\u{276f} Message hello"))
+    rows.iter().any(|row| row.trim_end() == " \u{276f}")
 }
 
 /// The page of a bot that asks nothing, with a conversation, both questions of the fixture waiting

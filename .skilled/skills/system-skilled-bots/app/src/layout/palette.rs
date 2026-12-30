@@ -18,8 +18,8 @@ use crate::ids::BotId;
 use crate::layout::frame::body_rect;
 use crate::layout::overlay::{dock, rule_rows};
 use crate::layout::pane::inset;
-use crate::state::{Command, FieldInk, HealthRow, RunStanding, State, Verb, PASS_HOURS};
-use crate::style::metrics::{NARROW_BELOW, PANEL_MARGIN};
+use crate::state::{Command, HealthRow, PageInk, PageLead, State, Verb, PASS_HOURS};
+use crate::style::metrics::PANEL_MARGIN;
 use crate::text::markdown::Join;
 
 // ───────────────────────────────────────────────────────────────────
@@ -215,19 +215,39 @@ pub fn sheet_rect(state: &State, main: Rect) -> Rect {
     inset(main, false)
 }
 
+/// The rows a run's page keeps under its words: the key hints, the input between its two rules
+/// and the two footer rows.
+const RUN_FOOT: u16 = 6;
+
+/// The fewest rows of a run that must stay above the hints. A shorter page gives up the hint row.
+const RUN_ROWS_BESIDE_HINT: u16 = 3;
+
+/// The rows under a run's words on a page of this height.
+pub fn run_foot(height: u16) -> u16 {
+    if height >= RUN_FOOT + RUN_ROWS_BESIDE_HINT {
+        RUN_FOOT
+    } else {
+        RUN_FOOT - 1
+    }
+}
+
+/// Whether a run's page of this height has the row for its key hints.
+pub fn run_hint_stands(height: u16) -> bool {
+    run_foot(height) == RUN_FOOT
+}
+
 /// The health page at one main pane.
 ///
 /// Health and the settings stand in the place of the page under its tabs: the title on the first
-/// row and the rows under it, those left over blank on the raised surface. The run detail covers
-/// the whole pane. A sheet with more rows than fit pages through the state's own health scroll,
-/// its title kept.
+/// row and the rows under it, those left over blank on the raised surface. A run's page covers the
+/// whole pane from its first row down to the hints and the footer. A page with more rows than fit
+/// pages through the state's own health scroll.
 pub fn health(state: &State, main: Rect) -> HealthPage {
     let (panel, room) = if state.run_sheet() {
-        // The run detail sheet holds its title above a rule and leaves its foot for the bottom
-        // rule. It stands one column in from each side.
-        let edges = 1usize + 2 * usize::from(rule_rows(main));
-        let room = usize::from(main.height).saturating_sub(edges);
-        (dock(main, main.height).1, room)
+        (
+            main,
+            usize::from(main.height.saturating_sub(run_foot(main.height))),
+        )
     } else {
         let sheet = sheet_rect(state, main);
         (sheet, usize::from(sheet.height).saturating_sub(1))
@@ -261,54 +281,48 @@ fn wrap_marked(text: &str, room: usize, at: usize, joins: &mut Vec<(usize, Join)
         .collect()
 }
 
-/// One value's rows at one width, so no value is cut: a value too long for its row goes on under
-/// its own column. Where `stacked`, the label stands on a row of its own and the value under it,
-/// because a narrow sheet has no room for two columns.
-fn field_rows(
-    label: &str,
-    value: &str,
-    ink: FieldInk,
-    width: usize,
-    stacked: bool,
-    at: usize,
-    joins: &mut Vec<(usize, Join)>,
-) -> Vec<HealthRow> {
-    let field = |label: String, value: String| HealthRow::Field { label, value, ink };
-    // A field draws two columns in, and a stacked value three further.
-    let under = " ".repeat(3);
-    let (mut rows, indent) = if stacked {
-        let name = label.trim_end();
-        let head = (!name.is_empty()).then(|| field(name.to_string(), String::new()));
-        (head.into_iter().collect::<Vec<_>>(), under)
-    } else {
-        (Vec::new(), " ".repeat(UnicodeWidthStr::width(label)))
-    };
-    let room = width.saturating_sub(2 + indent.len()).max(1);
-    let top = at + rows.len();
-    for (at, line) in wrap_marked(value, room, top, joins).into_iter().enumerate() {
-        let label = if at == 0 && !stacked {
-            label.to_string()
-        } else {
-            indent.clone()
-        };
-        rows.push(field(label, line));
-    }
-    rows
-}
-
 /// The health page's rows at one width, each detail indented under its bot and each one wrapped
 /// to a cell row, so the scroll counts the rows the panel draws and no value is cut.
 pub fn health_page_rows(state: &State, width: usize) -> Vec<HealthRow> {
     page_layout(state, width).0
 }
 
-/// The cells of a run's headline: its mark and a blank, its words, its count and its reason.
-fn diagnosis_width(standing: &RunStanding, steps: usize, reason: &str) -> usize {
-    let count = (steps > 0).then(|| crate::text::count(steps, "step", "steps"));
-    let facts = [count.as_deref().unwrap_or_default(), reason].into_iter();
-    let facts = facts.filter(|fact| !fact.is_empty());
-    let facts: usize = facts.map(|fact| 3 + UnicodeWidthStr::width(fact)).sum();
-    2 + UnicodeWidthStr::width(standing.words.as_str()) + facts
+/// One row of a run's page wrapped to the width, one cell kept free at the edge. Every part keeps
+/// its ink across the break and a line that goes on stands under the words it carries on.
+fn page_row(
+    lead: PageLead,
+    parts: &[(String, PageInk)],
+    width: usize,
+    at: usize,
+    joins: &mut Vec<(usize, Join)>,
+) -> Vec<HealthRow> {
+    let column = lead.column();
+    let full: String = parts.iter().map(|(text, _)| text.as_str()).collect();
+    let room = width.saturating_sub(column + 1).max(1);
+    let mut from = 0;
+    let mut rows = Vec::new();
+    for (line, words) in wrap_marked(&full, room, at, joins).into_iter().enumerate() {
+        // Each line is a run of the whole words, so its place says which parts it holds.
+        let start = full[from..].find(&words).map_or(from, |found| from + found);
+        let end = start + words.len();
+        from = end;
+        let mut held = Vec::new();
+        let mut part_start = 0;
+        for (text, ink) in parts {
+            let part_end = part_start + text.len();
+            let (low, high) = (start.max(part_start), end.min(part_end));
+            if low < high {
+                held.push((full[low..high].to_string(), *ink));
+            }
+            part_start = part_end;
+        }
+        let lead = match line {
+            0 => lead.clone(),
+            _ => PageLead::Under(column),
+        };
+        rows.push(HealthRow::Page { lead, parts: held });
+    }
+    rows
 }
 
 /// The page's rows with the places where the wrap broke a value, as `HealthPage::joins` holds them.
@@ -330,7 +344,6 @@ fn page_layout(state: &State, width: usize) -> (Vec<HealthRow>, Vec<(usize, Join
         Some(open) if open.settings => crate::state::settings_rows(state),
         _ => crate::state::health_rows(state),
     };
-    let stacked = state.size.cols < NARROW_BELOW;
     for row in source {
         let at = rows.len();
         match row {
@@ -348,62 +361,8 @@ fn page_layout(state: &State, width: usize) -> (Vec<HealthRow>, Vec<(usize, Join
                         }),
                 );
             }
-            HealthRow::Field { label, value, ink } => {
-                rows.extend(field_rows(
-                    &label, &value, ink, width, stacked, at, &mut joins,
-                ));
-            }
-            HealthRow::Consequence(text) => rows.extend(
-                wrap_marked(&text, width.saturating_sub(2).max(1), at, &mut joins)
-                    .into_iter()
-                    .map(HealthRow::Consequence),
-            ),
-            HealthRow::Step { ok, text } => {
-                // The words start five columns in, after the glyph.
-                let room = width.saturating_sub(5).max(1);
-                let mut lines = wrap_marked(&text, room, at, &mut joins).into_iter();
-                if let Some(text) = lines.next() {
-                    rows.push(HealthRow::Step { ok, text });
-                }
-                let ink = if ok {
-                    FieldInk::Primary
-                } else {
-                    FieldInk::Failed
-                };
-                rows.extend(lines.map(|value| HealthRow::Field {
-                    label: " ".repeat(3),
-                    value,
-                    ink,
-                }));
-            }
-            HealthRow::Diagnosis {
-                mut standing,
-                steps,
-            } => {
-                let reason = standing.reason.take().unwrap_or_default();
-                let needs = |steps, reason: &str| diagnosis_width(&standing, steps, reason);
-                // The count goes before the reason does.
-                let kept = [steps, 0]
-                    .into_iter()
-                    .find(|steps| needs(*steps, &reason) <= width);
-                let alone = if needs(steps, "") <= width { steps } else { 0 };
-                if kept.is_some() && !reason.is_empty() {
-                    standing.reason = Some(reason.clone());
-                }
-                rows.push(HealthRow::Diagnosis {
-                    standing,
-                    steps: kept.unwrap_or(alone),
-                });
-                // A reason too long for the row stands whole under the words.
-                if kept.is_none() && !reason.is_empty() {
-                    let room = width.saturating_sub(2).max(1);
-                    let lines = wrap_marked(&reason, room, at + 1, &mut joins);
-                    rows.extend(lines.into_iter().map(|value| HealthRow::Field {
-                        label: String::new(),
-                        value,
-                        ink: FieldInk::Primary,
-                    }));
-                }
+            HealthRow::Page { lead, parts } => {
+                rows.extend(page_row(lead, &parts, width, at, &mut joins));
             }
             HealthRow::Detail(text) => {
                 let lines = wrapped(&text, 2, at, &mut joins);
@@ -437,50 +396,6 @@ fn page_layout(state: &State, width: usize) -> (Vec<HealthRow>, Vec<(usize, Join
                             _ => format!("  {words}"),
                         })
                     }));
-                }
-            }
-            // The facts share a row while they fit and go on to the next one, and a stacked
-            // sheet gives each one its label and value rows.
-            HealthRow::Facts(pairs) => {
-                let fits = |kept: &[(String, String)]| -> bool {
-                    let text: String = kept
-                        .iter()
-                        .map(|(label, value)| format!("{label}   {value}"))
-                        .collect::<Vec<_>>()
-                        .join("       ");
-                    UnicodeWidthStr::width(format!("  {text}").as_str()) <= width
-                };
-                let mut kept: Vec<(String, String)> = Vec::new();
-                for pair in pairs {
-                    if !stacked {
-                        kept.push(pair.clone());
-                        if fits(&kept) {
-                            continue;
-                        }
-                        kept.pop();
-                        if !kept.is_empty() {
-                            rows.push(HealthRow::Facts(std::mem::take(&mut kept)));
-                        }
-                        if fits(std::slice::from_ref(&pair)) {
-                            kept.push(pair);
-                            continue;
-                        }
-                    }
-                    let (label, value) = pair;
-                    let label = format!("{label}   ");
-                    let at = rows.len();
-                    rows.extend(field_rows(
-                        &label,
-                        &value,
-                        FieldInk::Primary,
-                        width,
-                        stacked,
-                        at,
-                        &mut joins,
-                    ));
-                }
-                if !kept.is_empty() {
-                    rows.push(HealthRow::Facts(kept));
                 }
             }
             other => rows.push(other),
@@ -938,8 +853,8 @@ mod tests {
         assert_eq!(palette_window(4, 0, 3, 5), (2, 5));
     }
 
-    /// Every value of the run sheet and the health page reads whole at a narrow and a wide
-    /// width: no row is wider than the sheet and no character of a value is lost.
+    /// Every value of the run page reads whole at a narrow and a wide
+    /// width: no row is wider than the page and no character of a value is lost.
     #[test]
     fn no_value_is_cut() {
         let folder = "/Users/ada/state/system-skilled-bots/runs/github.com_2facme_2fweb-platform/nightly-dependency-audit/20261222T020004Z-5e1a8b39";
@@ -989,25 +904,11 @@ mod tests {
             let rows = health_page_rows(&state, width);
             let mut said = String::new();
             for row in &rows {
-                let (used, words) = match row {
-                    HealthRow::Field { label, value, .. } => {
-                        (2 + label.len() + value.len(), value.clone())
-                    }
-                    HealthRow::Step { text, .. } => (5 + text.len(), text.clone()),
-                    HealthRow::Consequence(text) => (2 + text.len(), text.clone()),
-                    HealthRow::Diagnosis { standing, steps } => {
-                        let reason = standing.reason.clone().unwrap_or_default();
-                        (diagnosis_width(standing, *steps, &reason), reason)
-                    }
-                    HealthRow::Facts(pairs) => {
-                        let text: Vec<String> = pairs
-                            .iter()
-                            .map(|(label, value)| format!("{label}   {value}"))
-                            .collect();
-                        (2 + text.join("       ").len(), text.join(" "))
-                    }
-                    _ => (0, String::new()),
+                let HealthRow::Page { lead, parts } = row else {
+                    continue;
                 };
+                let words: String = parts.iter().map(|(text, _)| text.as_str()).collect();
+                let used = lead.column() + UnicodeWidthStr::width(words.as_str());
                 assert!(used <= width, "{cols}: {row:?} takes {used} of {width}");
                 said.push_str(&squeeze(&words));
             }
@@ -1015,22 +916,18 @@ mod tests {
                 answer,
                 branch,
                 folder,
-                "a-reason-code-nobody-has-written-words-for-yet(environment)",
-                "2 files changed, 14 insertions(+), 3 deletions(-)",
+                "a-reason-code-nobody-has-written-words-for-yet",
+                "environment",
+                "2 files changed, 14 lines added, 3 lines removed",
                 "the remote branch moved while the run worked on it",
-                "30.0 min",
-                "$0.0123",
-                "2 of 3 runs done",
+                "30m 00s",
+                "2 of 3 runs done since approval",
             ] {
                 assert!(
                     said.contains(&squeeze(value)),
                     "{cols}: lost {value:?} in {rows:#?}"
                 );
             }
-            let label_alone = rows.iter().any(|row| {
-                matches!(row, HealthRow::Field { label, value, .. } if label == "Evidence" && value.is_empty())
-            });
-            assert_eq!(label_alone, cols < 60, "{cols}: {rows:#?}");
         }
     }
 

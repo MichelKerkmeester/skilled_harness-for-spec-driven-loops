@@ -201,3 +201,24 @@ fn shift_enter_never_sends() {
     assert_eq!(state.chat_view.draft, "two\n");
     assert_eq!(queued_text(&state), None, "Shift+Enter queues nothing");
 }
+
+/// A line sent while a reply is out stands whole as `Queued:`, with what becomes of it and the key
+/// that takes it back on the row under it, at both approved sizes.
+#[test]
+fn the_queued_block_says_when_the_line_goes() {
+    for (cols, rows) in [(120u16, 40u16), (80, 24)] {
+        let mut state = hello_sent();
+        state.size = bots_tui::state::Size { cols, rows };
+        type_text(&mut state, "next one");
+        update(&mut state, Msg::Key(Key::Enter));
+        let frame = draw_frame(&state, cols, rows);
+        let at = frame
+            .iter()
+            .position(|row| row.trim_end() == " Queued: next one")
+            .unwrap_or_else(|| panic!("{cols}x{rows}:\n{}", frame.join("\n")));
+        assert_eq!(
+            frame[at + 1].trim_end(),
+            " \u{21b3} Sends when this reply is in \u{b7} Option+Up takes it back"
+        );
+    }
+}

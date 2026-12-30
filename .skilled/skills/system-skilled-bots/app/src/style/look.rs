@@ -526,8 +526,12 @@ pub struct Glyphs {
     pub arrow_down: Glyph,
     /// The mark that stands for text cut short, which `clip` measures.
     pub ellipsis: Glyph,
-    /// The mark that opens an item of a reply's list.
+    /// The mark that opens a row of a list, such as a step that says nothing else or a task.
     pub list_bullet: Glyph,
+    /// The mark that opens an item of a reply's list, drawn in the accent.
+    pub accent_bullet: Glyph,
+    /// The mark in front of the row that says when a held line goes out.
+    pub queued_arrow: Glyph,
     /// The bar a block quote's lines start with in a reply.
     pub quote_bar: Glyph,
     /// The mark after a bot that never ran, in the bots column.
@@ -752,19 +756,6 @@ pub const fn role(ink: Ink) -> Role {
         weights16: Modifier::empty(),
     }
 }
-
-/// The run detail sheet's diagnosis headline for a failed run: the failure ink bold on the error
-/// surface, so the outcome reads as the page's own trouble.
-pub const DIAGNOSIS_FAILED: Role = role(Ink::Error).on(Ink::ErrorSurface).bold();
-
-/// The run detail sheet's diagnosis headline for a clean run: the done ink bold.
-pub const DIAGNOSIS_DONE: Role = role(Ink::Done).bold();
-
-/// The reason beside a failed diagnosis headline, in the primary ink on the error surface.
-pub const DIAGNOSIS_REASON: Role = role(Ink::Text).on(Ink::ErrorSurface);
-
-/// The consequence under a failed diagnosis, in the secondary ink on the error surface.
-pub const DIAGNOSIS_CONSEQUENCE: Role = role(Ink::Dim).on(Ink::ErrorSurface);
 
 /// The rows of a command a permission would delete with: the error ink bold, so the action a yes
 /// would run reads as the page's own trouble, on the ground the rows stand on.

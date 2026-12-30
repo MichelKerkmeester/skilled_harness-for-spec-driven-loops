@@ -266,16 +266,13 @@ fn an_edit_keeps_its_changed_lines() {
         for page in [working_page, finished_page] {
             let state = page(cols, rows, vec![edit(1, "src/form.rs", patch)]);
             let (frame, _) = draw(&state, cols, rows, &Options::default());
-            let changed = |sign: char, word: &str| {
-                frame.iter().any(|row| {
-                    let trimmed = row.trim();
-                    trimmed.starts_with(sign) && trimmed.ends_with(word)
-                })
-            };
-            assert!(changed('-', "a"), "{cols}x{rows}: {frame:#?}");
-            assert!(changed('+', "b"), "{cols}x{rows}: {frame:#?}");
-            assert!(changed('+', "c"), "{cols}x{rows}: {frame:#?}");
-            assert!(changed('+', "d"), "{cols}x{rows}: {frame:#?}");
+            for line in ["1- │  a", "1+ │  b", "2+ │  c", "3+ │  d"] {
+                let drawn = format!("   │ ▌ {line}");
+                assert!(
+                    frame.iter().any(|row| row.trim_end() == drawn),
+                    "{cols}x{rows}: {line:?} is not drawn: {frame:#?}"
+                );
+            }
             assert!(
                 frame.iter().any(|row| row.contains("src/form.rs")),
                 "{cols}x{rows}: the edit names no file: {frame:#?}"
@@ -492,7 +489,9 @@ fn only_changed_lines_have_a_ground() {
             }
             let trimmed = frame[y as usize].trim();
             assert!(
-                trimmed.starts_with('-') || trimmed.starts_with('+'),
+                ["1- │  a", "1+ │  b", "2+ │  c", "3+ │  d"]
+                    .iter()
+                    .any(|line| trimmed == format!("│ ▌ {line}")),
                 "{cols}x{rows}: a ground stands on no diff row: {trimmed:?}"
             );
             diff_rows += 1;
@@ -560,4 +559,37 @@ fn a_held_back_value_stands_in_no_row() {
         state.steps.toggle_tool_open(RUN, number);
         assert!(!state.steps.is_tool_open(RUN, number));
     }
+}
+
+/// In a failed command's output only a line that opens on a cross is red whole, and on a summary
+/// line only the count of failures: a count of none and every other line stay as they were.
+#[test]
+fn only_crossed_lines_and_failure_counts_are_red() {
+    let mut record = tool(1, "command", "make test", "failed");
+    record.output =
+        Some("\u{2717} one.test.ts\nTests 0 failed | 12 failed\n\u{2713} two.test.ts".to_string());
+    let mut state = working_page(120, 40, vec![record]);
+    let number = state.steps.steps.front().expect("a step").number;
+    state.steps.toggle_tool_open(RUN, number);
+    let opts = rgb();
+    let (frame, buffer) = draw(&state, 120, 40, &opts);
+    let look = Theme::new(&opts).look();
+    let red = state_color(&look, &RunState::Failed)
+        .fg
+        .expect("failed has an ink");
+    let reds = |words: &str| -> String {
+        let y = frame
+            .iter()
+            .position(|row| row.contains(words))
+            .unwrap_or_else(|| panic!("{words}: {frame:#?}"));
+        let start = frame[y].find(words).expect("found above");
+        let from = frame[y][..start].chars().count() as u16;
+        (from..from + words.chars().count() as u16)
+            .filter(|x| buffer[(*x, y as u16)].fg == red)
+            .map(|x| buffer[(x, y as u16)].symbol())
+            .collect()
+    };
+    assert_eq!(reds("\u{2717} one.test.ts"), "\u{2717} one.test.ts");
+    assert_eq!(reds("Tests 0 failed | 12 failed"), "12 failed");
+    assert_eq!(reds("\u{2713} two.test.ts"), "");
 }

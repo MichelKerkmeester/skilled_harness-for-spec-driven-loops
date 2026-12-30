@@ -307,7 +307,7 @@ fn page_at(cols: u16, rows: u16) -> State {
 /// Only the star of the working line, the dot of the running step and the digits of a clock or an
 /// elapsed time move on the conversation page while a run works. Two draws of the same state
 /// `LATER_MS` apart differ in the star (the mark steps five frames on), in the elapsed words of the
-/// working line (`Working… (45s)` becomes `Working… (46s)`) and in the running command's fact (`41s`
+/// working line (`45s` becomes `46s`) and in the running command's fact (`41s`
 /// becomes `42s`), and in nothing else: no row shifts, no word changes, no style moves. The
 /// elapsed words count as the run's clock, so their digits are allowed to move with it.
 #[test]
@@ -325,10 +325,13 @@ fn only_the_star_the_dot_and_the_clock_move() {
             .flat_map(|row| row.iter().map(|cell| cell.symbol.as_str()))
             .collect();
         assert!(
-            text.contains("Working… (45s)"),
+            text.contains("Working… (45s · "),
             "{at}: no working line: {text:?}"
         );
-        assert!(text.contains("queued"), "{at}: no queued line: {text:?}");
+        assert!(
+            text.contains("Queued: next one"),
+            "{at}: no queued line: {text:?}"
+        );
 
         state.now += LATER_MS;
         let after = draw(&state, cols, rows);

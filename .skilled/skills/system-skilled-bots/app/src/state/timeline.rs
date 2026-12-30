@@ -25,11 +25,12 @@ use crate::model::{
     parse_utc, InboxItem, ItemEntry, ItemState, Message, Role, RunEntry, RunState, ScheduleEntry,
     StatusRow, TimelineEntry,
 };
+use crate::text::age::local_clock;
 use crate::text::printable;
 
 use super::{
-    newest_run, reason_headline, run_failed, waiting, working_run, FollowEnd, State, TakeBack,
-    HOLD_SECONDS,
+    newest_run, reason_headline, run_failed, step_count, waiting, working_run, FollowEnd, State,
+    TakeBack, HOLD_SECONDS,
 };
 
 // ───────────────────────────────────────────────────────────────────
@@ -117,6 +118,26 @@ pub struct RunStanding {
     /// Whether it stopped to ask and the question waits no more, so its mark is quiet.
     pub settled: bool,
 }
+
+/// What the line that closes a turn says, each part kept apart so the draw can ink it and drop it
+/// whole where the row has no room.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ClosingLine {
+    /// Whether the turn failed, which draws the words red.
+    pub failed: bool,
+    /// How the turn ended and after how long, such as `Turn took 21s`.
+    pub words: String,
+    /// The steps the run took, absent until its steps were read to the end.
+    pub steps: Option<usize>,
+    /// The operator's clock as the run began, absent where its time does not parse.
+    pub clock: Option<String>,
+    /// What stands after the facts: the way to the reason of a failure, or the reason itself.
+    pub tail: Option<String>,
+}
+
+/// The words a failed closing line ends on. The command asks about the bot's last run, so only
+/// the newest run of the page names it.
+pub const ASK_WHY_HINT: &str = "/ask why for the reason";
 
 impl Timelines {
     /// The state word of the row for a run that stopped to ask, while its question waits.
@@ -790,6 +811,57 @@ pub fn run_standing(state: &State, run: &RunEntry) -> RunStanding {
         reason,
         settled: word == Timelines::ASKED,
     }
+}
+
+/// The line that closes the turn of this run, absent while the run still works. A run that works
+/// with a reason has lost its runner, so the working line does not stand for it and this line is
+/// the one place its reason shows.
+pub fn closing_line(state: &State, run: &RunEntry) -> Option<ClosingLine> {
+    let standing = run_standing(state, run);
+    let after = |words: &str, join: &str| match &standing.took {
+        Some(took) => format!("{words}{join}{took}"),
+        None => words.to_string(),
+    };
+    let words = match standing.state {
+        RunState::Working if standing.reason.is_none() => return None,
+        // A turn whose length is not known says only that it ended.
+        RunState::Done if standing.took.is_none() => "Turn ended".to_string(),
+        RunState::Done => after("Turn took", " "),
+        RunState::Failed => after("Turn failed", " after "),
+        RunState::Stopped => after("Turn stopped", " after "),
+        _ if standing.words == "ended" => "Turn ended".to_string(),
+        _ => capitalized(&standing.words),
+    };
+    let steps = run
+        .run_id
+        .as_deref()
+        .and_then(|id| state.steps_of(id))
+        // A run read in part has no count, since it would be wrong.
+        .filter(|store| store.end.is_some())
+        .map(step_count)
+        .filter(|steps| *steps > 0);
+    let failed = standing.state == RunState::Failed;
+    let newest =
+        run.run_id.is_some() && newest_run(state).is_some_and(|newest| newest.run_id == run.run_id);
+    let tail = match failed && newest {
+        true => Some(ASK_WHY_HINT.to_string()),
+        false => standing.reason,
+    };
+    Some(ClosingLine {
+        failed,
+        words,
+        steps,
+        clock: parse_utc(&run.at).map(|_| local_clock(&run.at, state.local_offset)),
+        tail,
+    })
+}
+
+/// The words with their first letter raised, so a state word opens a line.
+fn capitalized(words: &str) -> String {
+    let mut chars = words.chars();
+    chars.next().map_or_else(String::new, |first| {
+        first.to_uppercase().chain(chars).collect()
+    })
 }
 
 /// The words of a run that stopped to ask, by what it asked for. A permission says so before and

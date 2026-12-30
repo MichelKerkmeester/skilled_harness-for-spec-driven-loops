@@ -70,23 +70,34 @@ fn edit_keeps_its_lines_at_80_by_24() {
             text.contains(&marker).then_some(marker)
         })
         .collect();
-    // One changed group takes four rows, so the window holds the last two groups whole and a part
-    // of the one before, with the two rows that end the edit.
+    // One changed group takes four rows, so the window holds the last two groups whole and the
+    // two rows that end the edit.
     assert_eq!(
         shown,
         ["new 4", "new 5"],
         "the newest groups stand whole: {rows:#?}"
     );
-    let edit_rows = rows
+    let edit_rows: Vec<&str> = rows
         .iter()
-        .filter(|row| {
-            let cell = row.trim_start();
-            cell.starts_with(['+', '-']) || cell.starts_with("60 ") || cell.starts_with("61 ")
-        })
-        .count();
-    assert!(
-        edit_rows >= 12,
-        "the edit fills the window past its head, {edit_rows} rows: {rows:#?}"
+        .map(|row| row.trim())
+        .filter(|row| row.starts_with("│ ▌") || row.starts_with("│  "))
+        .collect();
+    assert_eq!(
+        edit_rows,
+        [
+            "│ ▌53+ │    }",
+            "│ ▌46- │    if (!result) return null; // old 4",
+            "│ ▌54+ │    if (result.timedOut) { // new 4",
+            "│ ▌55+ │      return <AddressRetry />; // 4",
+            "│ ▌56+ │    }",
+            "│ ▌47- │    if (!result) return null; // old 5",
+            "│ ▌57+ │    if (result.timedOut) { // new 5",
+            "│ ▌58+ │      return <AddressRetry />; // 5",
+            "│ ▌59+ │    }",
+            "│  60  │    return <AddressFields value={result} />;",
+            "│  61  │  }",
+        ],
+        "the edit fills the window past its head: {rows:#?}"
     );
     assert!(
         text.contains("old 0") || text.contains("old 5"),
@@ -109,7 +120,7 @@ fn reply_uses_blank_rows_inside_boxes() {
             "A test covers the timeout and the known postcode path as well.")});
     let state = chat(
         160,
-        36,
+        40,
         vec![
             run_record("cli-claude-code", "summary", true),
             task(),
@@ -222,7 +233,8 @@ fn kept_thought_starts_at_a_sentence() {
                 })
                 .collect();
             let mut record = thought();
-            record["text"] = words.join(" ").into();
+            // A short first sentence, so the kept rows can never open on the thought's own start.
+            record["text"] = format!("Note.\n{}", words.join(" ")).into();
             let state = chat(
                 46,
                 24,
@@ -399,14 +411,8 @@ fn one_form_for_the_hint_about_rows() {
             .map(|span| span.content.as_ref())
             .collect()
     };
-    let chip = words(&bots_tui::components::scroll_marker::earlier_lines_line(
+    let chip = words(&bots_tui::components::scroll_marker::earlier_line(
         3, 80, &look,
-    ));
-    let naming = words(&bots_tui::components::scroll_marker::earlier_line_naming(
-        4,
-        Some("Show a retry button when the lookup times out"),
-        120,
-        &look,
     ));
     let day_state = bots_tui::state::State {
         now: common::live::now(),
@@ -416,7 +422,7 @@ fn one_form_for_the_hint_about_rows() {
     let day = words(&bots_tui::components::timeline_event::day_line_marked(
         &day_state, &look, today, 43, 80,
     ));
-    for (hint, count) in [(&chip, 3usize), (&naming, 4), (&day, 43)] {
+    for (hint, count) in [(&chip, 3usize), (&day, 43)] {
         let counted = format!("{count} lines above");
         assert!(
             hint.contains(&counted),

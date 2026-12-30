@@ -116,11 +116,11 @@ fn markdown_every_block_strips_inline_marks_and_draws_lists_and_code() {
     // Nested bullets, a numbered list and a task list each keep their own marker.
     assert_drawn(
         &rows,
-        "◦ Shadow traffic mirrors real jobs with no side effects",
+        "◉ Shadow traffic mirrors real jobs with no side effects",
     );
     assert_drawn(
         &rows,
-        "  ◦ Compare queue depth against the legacy worker every hour",
+        "  ◉ Compare queue depth against the legacy worker every hour",
     );
     assert_drawn(
         &rows,

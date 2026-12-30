@@ -129,9 +129,23 @@
     },
     {
       "name": "list_bullet",
-      "meaning": "The mark that opens an item of a reply's list.",
+      "meaning": "The mark that opens a row of a list, such as a step that says nothing else or a task.",
       "sign": "◦",
       "ascii": "-",
+      "nerd": null
+    },
+    {
+      "name": "accent_bullet",
+      "meaning": "The mark that opens an item of a reply's list, drawn in the accent.",
+      "sign": "◉",
+      "ascii": "o",
+      "nerd": null
+    },
+    {
+      "name": "queued_arrow",
+      "meaning": "The mark in front of the row that says when a held line goes out.",
+      "sign": "↳",
+      "ascii": "->",
       "nerd": null
     },
     {

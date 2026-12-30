@@ -242,7 +242,7 @@ The rows of the bots list with its title, its groups and one row for each bot.
 
 <!-- component-pages:properties:start -->
 <details>
-<summary><b>All 15 properties</b></summary>
+<summary><b>All 14 properties</b></summary>
 
 | Function | Takes | Gives | Meaning |
 |---|---|---|---|
@@ -253,7 +253,6 @@ The rows of the bots list with its title, its groups and one row for each bot.
 | `panel_age` | `state: &State, row: &StatusRow, group: Group` | `Option<String>` | - |
 | `step_words` | `step: &RunStep` | `String` | The words of a step the runtime reports: the verb its kind asks for before its title, the bare word for an older runtime's thought, and the title without its markdown marks. Each surface adds the lead that says what the step means to it and makes the words printable. |
 | `bot_mark` | `look: &Look, row: &StatusRow, group: Group` | `(&'static str, ratatui::style::Style)` | The mark of one bot in its group, with its ink. |
-| `panel_news_text` | `state: &State, look: &Look, row: &StatusRow` | `Option<String>` | The welcome screen keeps the full status description. |
 | `list_status_words` | `row: &StatusRow, group: Group` | `String` | The status of a bot in whole words for its main row in the full-width list: the group's title, or a more specific word where the bot's own state says more than the group does. |
 | `list_lead` | `width: usize` | `usize` | The blank columns in front of the list's headings and marks at a width: they put both in the column the title and the words of the page stand in. |
 | `list_bot_line` | `state: &State, look: &Look, row: &StatusRow, group: Group, picked: bool, width: usize` | `Line<'static>` | A bot's main row in the full-width list: the pick mark, the state mark, the name, the status in whole words with the news behind it while that news fits, and the age at the right edge, with the word `new` before the age while the bot's last run ended unseen. News that does not fit stays off the row whole, to wrap on the rows under the bot instead of cutting here. |
@@ -277,8 +276,8 @@ The rows of the bots list with its title, its groups and one row for each bot.
 | `roles.row_band` | `bold` | The selected row on its band: the selected weight, drawn through the selection surface, which carries the band's fill, so the parts that use the selected weight as plain bold stay unbanded. |
 | `roles.row_meta` | `faint` | A row's age and the muted second lines under it. |
 | `glyphs.idle` | `○ / .` | The mark after a bot that never ran, in the bots column. |
-| `glyphs.separator` | `· / -` | The dot between two pieces of one line. |
 | `glyphs.ellipsis` | `… / ...` | The mark that stands for text cut short, which `clip` measures. |
+| `glyphs.separator` | `· / -` | The dot between two pieces of one line. |
 | `glyphs.focus_mark` | `❯ / >` | The mark in front of the focused row. |
 | `roles.row` | `text` | A row of a list. |
 | `roles.row_picked` | `bold, reversed at 16 colours and in mono` | The ink the words of the row the cursor is on take over their own weight, where no band marks the row: nothing on a sheet that bands it. |
@@ -305,7 +304,6 @@ The rows of the bots list with its title, its groups and one row for each bot.
 
 - [Group heading](../../molecules/group-heading/README.md)
 - [Health page](../health-page/README.md)
-- [Welcome](../welcome/README.md)
 <!-- component-pages:where-used:end -->
 
 ## Notes for engineers

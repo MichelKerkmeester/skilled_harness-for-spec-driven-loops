@@ -18,15 +18,15 @@ use crate::components::highlight::{diff_code_ink, token_style};
 use crate::components::markdown::{md_spans, thought_spans};
 use crate::components::status_mark::{marker, state_color};
 use crate::ids::EpochMs;
-use crate::layout::chat::groups::{command_facts, group_sentence_parts, group_state, has_output};
+use crate::layout::chat::groups::{command_facts, group_sentence_parts, group_state};
 use crate::layout::live::{
     body_column, cut_to, drawn_head, has_bar, has_clock, has_took_row, head_room, is_boxed,
     is_final, text_column, verb_column, words_column,
 };
 use crate::model::{PlanItem, RunState, StepFile, StepRecord};
-use crate::state::{Fold, RunStep, StepLine, StepLineKind, StepRows};
+use crate::state::{Fold, PagePart, RunStep, StepLine, StepLineKind, StepRows};
 use crate::style::look::{Look, Roles, Surface};
-use crate::style::sheet::THINKING;
+use crate::style::sheet::{DETAIL_LAST, DETAIL_MORE, DIFF_BAR, THINKING};
 use crate::text::age::elapsed_label;
 use crate::text::highlight::{lang_of_path, tokens, Lang, Token};
 use crate::text::{pad, printable};
@@ -579,8 +579,22 @@ pub fn group_line(steps: &[&RunStep], width: u16, look: &Look) -> Line<'static> 
         Span::raw(" "),
         Span::styled(words, look.role(|roles| roles.row)),
     ];
+    let (joint, failed) = failed.split_at(
+        failed
+            .find(|c: char| c.is_ascii_digit())
+            .unwrap_or(failed.len()),
+    );
+    if !joint.is_empty() {
+        spans.push(Span::styled(
+            joint.to_string(),
+            look.role(|roles| roles.row),
+        ));
+    }
     if !failed.is_empty() {
-        spans.push(Span::styled(failed, look.role(|roles| roles.turn_failed)));
+        spans.push(Span::styled(
+            failed.to_string(),
+            look.role(|roles| roles.turn_failed),
+        ));
     }
     if !rest.is_empty() {
         spans.push(Span::styled(rest, look.role(|roles| roles.row)));
@@ -601,54 +615,62 @@ fn toggle_hint(room: usize) -> &'static str {
 }
 
 /// One call on the quiet page, as a single line: its dot, the verb and what it did, and at the
-/// right edge the facts `command_facts` gives. A long title is cut; the facts stay whole while
-/// the row holds them. A call that printed something names the key that opens and folds it behind
-/// its title, where the row holds that beside the whole title and the facts.
+/// right edge how long it took, or the count and clock of a call still at work. How it ended and
+/// what it printed stand on the rows under it. A long title is cut; the facts stay whole while the
+/// row holds them.
 pub fn call_line(step: &RunStep, now: EpochMs, width: u16, look: &Look) -> Line<'static> {
     let ellipsis = look.glyph(|glyphs| glyphs.ellipsis);
     let separator = look.glyph(|glyphs| glyphs.separator);
-    let head = drawn_head(&step.record, width, Fold::default());
-    let facts = command_facts(step, now).join(&format!(" {separator} "));
-    let dot = quiet_dot(&tool_state(&step.record), look);
-    let verb = if head.verb.is_empty() {
-        String::new()
-    } else {
-        format!("{} ", head.verb)
+    let record = &step.record;
+    let head = drawn_head(record, width, Fold::default());
+    let facts = match record.state.as_deref() {
+        Some("running") | None => command_facts(step, now).join(&format!(" {separator} ")),
+        _ => took_seconds(record),
     };
-    let room = usize::from(width).saturating_sub(dot.width() + 1 + verb.width());
+    let dot = quiet_dot(&tool_state(record), look);
+    let verb = match head.verb.is_empty() {
+        true => String::new(),
+        false => format!("{} ", head.verb),
+    };
+    // The facts end one cell before the edge.
+    let edge = usize::from(width).saturating_sub(1);
+    let room = edge.saturating_sub(dot.width() + 1 + verb.width());
     let fact_room = facts.width().min(room);
     let title_room = room.saturating_sub(fact_room + usize::from(!facts.is_empty()));
     let title = cut_to(&printable(&head.title), title_room, ellipsis);
     let fact = cut_to(&facts, fact_room, ellipsis);
-    let hint = match has_output(&step.record) {
-        true => toggle_hint(title_room.saturating_sub(printable(&head.title).width())),
-        false => "",
+    // A command, a path and an address are things to point at; the name of any other tool is words.
+    let title_ink = match record.kind.as_deref() {
+        Some("command" | "read" | "edit" | "search" | "web") => look.role(|roles| roles.md_bullet),
+        _ => look.role(|roles| roles.row),
     };
     let mut spans = vec![dot, Span::raw(" ")];
     if !verb.is_empty() {
-        // The name of the tool stands out in the bold ink; what it did stays in the plain ink.
+        // The name of the tool stands out in the bold ink.
         spans.push(Span::styled(verb, look.role(|roles| roles.md_bold)));
     }
-    spans.push(Span::styled(title, look.role(|roles| roles.row)));
-    if !hint.is_empty() {
-        spans.push(Span::styled(hint, look.role(|roles| roles.hint)));
-    }
+    spans.push(Span::styled(title, title_ink));
     if !fact.is_empty() {
         let used: usize = spans.iter().map(Span::width).sum();
-        let gap = usize::from(width).saturating_sub(used + fact.width());
+        let gap = edge.saturating_sub(used + fact.width());
         spans.push(Span::raw(" ".repeat(gap)));
         spans.push(Span::styled(fact, look.role(|roles| roles.row_meta)));
     }
     Line::from(spans)
 }
 
-/// The rows of an edit on the quiet page, without a box. An added row stands on the added
-/// ground and a removed row on the removed one, each with the quieter ground on the gutter that
-/// opens the row and the stronger one on the words the edit changed. The gutter keeps the ink
-/// of its sign, and the code after it draws in the inks of its language, every other word in
-/// the bright plain ink. A row around the change draws in one quiet ink on no ground at all,
-/// so only the lines an edit changed stand out. The first row of the step draws as its words
-/// alone; a caller that wants its mark and its facts draws that row separately.
+/// How long a finished call took, to the nearest second. Nothing where the time is not known or
+/// rounds to none.
+fn took_seconds(record: &StepRecord) -> String {
+    let seconds = record.ms.map_or(0, |ms| ms.saturating_add(500) / 1_000);
+    match seconds {
+        0 => String::new(),
+        seconds => elapsed_label(i64::try_from(seconds.saturating_mul(1_000)).unwrap_or(i64::MAX)),
+    }
+}
+
+/// The rows under a call on the quiet page, without a box: how it ended, what it printed and the
+/// change it made. Every other row draws blank.
 ///
 /// `lang` is the language of the file the rows belong to where the caller knows it, and None
 /// where it does not, so the code of those rows draws in the plain ink.
@@ -660,64 +682,202 @@ pub fn diff_lines(
 ) -> Vec<Line<'static>> {
     let ellipsis = look.glyph(|glyphs| glyphs.ellipsis);
     rows.iter()
-        .map(|row| diff_line(row, width, ellipsis, look, lang))
+        .map(|row| page_line(row, width, ellipsis, look, lang))
         .collect()
 }
 
-/// One row of an edit, cut to the width it is drawn at.
-fn diff_line(
+/// One row under a call on the page: its branch, the line beside it or the indent of what the call
+/// printed. Every row ends one cell before the edge.
+fn page_line(
     row: &StepLine,
     width: u16,
     ellipsis: &str,
     look: &Look,
     lang: Option<Lang>,
 ) -> Line<'static> {
-    let cut = cut_to(&row.text, usize::from(width), ellipsis);
-    if cut.is_empty() {
-        return Line::default();
-    }
-    let (row_ground, gutter_ground, word_ground, sign_ink) = match row.kind {
-        StepLineKind::Added => (
-            look.ground(|roles| roles.add_row),
-            look.ground(|roles| roles.add_gutter),
-            look.ground(|roles| roles.add_word),
-            token_style(look, Token::Added),
+    let edge = usize::from(width).saturating_sub(1);
+    let meta = look.role(|roles| roles.row_meta);
+    let rule_ink = look.role(|roles| roles.pane_rule);
+    let branch = |glyph: &str| Span::styled(format!("{glyph} "), rule_ink);
+    let stem = || branch(look.glyph(|glyphs| glyphs.divider));
+    let words = |text: &str, used: usize| cut_to(text, edge.saturating_sub(used), ellipsis);
+    let spans = match row.part {
+        PagePart::Summary { last, failed, hint } => {
+            let lead = match last {
+                true => look.glyph(|_| DETAIL_LAST),
+                false => look.glyph(|_| DETAIL_MORE),
+            };
+            let lead_ink = match failed {
+                true => look.role(|roles| roles.turn_failed),
+                false => meta,
+            };
+            let mut spans = vec![branch(lead)];
+            spans.extend(fact_spans(&words(&row.fact, 2), lead_ink, look));
+            let used: usize = spans.iter().map(Span::width).sum();
+            let text = words(&row.text, used);
+            let used = used + text.width();
+            spans.push(Span::styled(text, meta));
+            if hint {
+                spans.push(Span::styled(toggle_hint(edge.saturating_sub(used)), meta));
+            }
+            spans
+        }
+        PagePart::Running => {
+            let mut spans = vec![branch(look.glyph(|_| DETAIL_LAST))];
+            let fact = words(&row.fact, 2);
+            let title = words(&row.text, 2 + fact.width() + 1);
+            let gap = edge.saturating_sub(2 + title.width() + fact.width());
+            spans.push(Span::styled(title, look.role(|roles| roles.md_bullet)));
+            spans.push(Span::raw(" ".repeat(gap)));
+            spans.push(Span::styled(fact, meta));
+            spans
+        }
+        PagePart::Stem => vec![stem(), Span::styled(words(&row.text, 2), meta)],
+        PagePart::Rule => {
+            let rule = look
+                .glyph(|glyphs| glyphs.rule)
+                .repeat(edge.saturating_sub(2));
+            vec![stem(), Span::styled(rule, rule_ink)]
+        }
+        PagePart::Code => return code_line(row, width, ellipsis, look, lang, stem()),
+        PagePart::Output { failed, crossed } => {
+            let text = words(&row.text, 2);
+            let mut spans = vec![Span::raw("  ")];
+            match failed {
+                true => spans.extend(failed_output_ink(&text, crossed, look)),
+                false => spans.push(Span::styled(text, meta)),
+            }
+            spans
+        }
+        PagePart::Above => {
+            let mark = look.glyph(|glyphs| glyphs.fold_closed);
+            let text = words(&row.text, 3 + mark.width());
+            vec![Span::styled(format!("  {mark} {text}"), meta)]
+        }
+        PagePart::None => Vec::new(),
+    };
+    Line::from(spans)
+}
+
+/// One line of a change beside the stem: a bar where it changed, its number and sign, and its code
+/// on the ground of what happened to it, out to the edge.
+fn code_line(
+    row: &StepLine,
+    width: u16,
+    ellipsis: &str,
+    look: &Look,
+    lang: Option<Lang>,
+    stem: Span<'static>,
+) -> Line<'static> {
+    let edge = usize::from(width).saturating_sub(1);
+    let meta = look.role(|roles| roles.row_meta);
+    let (row_ground, gutter_ground, word_ground, sign_ink) = diff_grounds(row.kind, look);
+    let changed = matches!(row.kind, StepLineKind::Added | StepLineKind::Removed);
+    let ink = match changed {
+        true => sign_ink,
+        false => meta,
+    };
+    let bar = match changed {
+        true => look.glyph(|_| DIFF_BAR),
+        false => " ",
+    };
+    let mut spans = vec![
+        stem,
+        Span::styled(bar, ink),
+        grounded(&format!("{} ", row.fact), ink, gutter_ground),
+        Span::styled(
+            look.glyph(|glyphs| glyphs.divider),
+            look.role(|roles| roles.pane_rule),
         ),
+    ];
+    let used: usize = spans.iter().map(Span::width).sum();
+    let room = edge.saturating_sub(used);
+    let code = cut_to(&row.text, room.saturating_sub(2), ellipsis);
+    let mut tail = vec![grounded("  ", meta, row_ground)];
+    if changed {
+        // The cut keeps a prefix of the line, so a changed part ends where the cut does.
+        let kept: usize = row
+            .text
+            .chars()
+            .zip(code.chars())
+            .take_while(|(a, b)| a == b)
+            .map(|(c, _)| c.len_utf8())
+            .sum();
+        tail.extend(token_spans(
+            &code[..kept],
+            0,
+            &row.changed,
+            lang,
+            word_ground,
+            look,
+        ));
+        tail.push(grounded(&code[kept..], sign_ink, None));
+    } else {
+        tail.push(Span::styled(code, meta));
+    }
+    let mut tail = Line::from(tail);
+    if changed {
+        tail = on_ground(tail, u16::try_from(room).unwrap_or(u16::MAX), row_ground);
+    }
+    spans.extend(tail.spans);
+    Line::from(spans)
+}
+
+/// The inks of one line a failed call printed. A line that opens on a cross is red whole. On any
+/// other only a count of failures above none is, so a clean count stays quiet.
+fn failed_output_ink(text: &str, crossed: bool, look: &Look) -> Vec<Span<'static>> {
+    let meta = look.role(|roles| roles.row_meta);
+    let red = look.role(|roles| roles.turn_failed);
+    if crossed {
+        return vec![Span::styled(text.to_string(), red)];
+    }
+    let mut spans = Vec::new();
+    let mut from = 0;
+    for (at, word) in text.match_indices(" failed") {
+        let end = at + word.len();
+        // A comma inside the digits belongs to the count.
+        let mut start = text[..at]
+            .rfind(|c: char| !c.is_ascii_digit() && c != ',')
+            .map_or(0, |i| {
+                i + text[i..].chars().next().map_or(1, char::len_utf8)
+            });
+        start = at - text[start..at].trim_start_matches(',').len();
+        let count = &text[start..at];
+        // A digit that ends a name or a version is no count.
+        let stands_alone = !text[..start].ends_with(|c: char| c.is_alphanumeric() || c == '.');
+        let whole_word = !text[end..].starts_with(char::is_alphanumeric);
+        if stands_alone && whole_word && count.bytes().any(|b| b.is_ascii_digit() && b != b'0') {
+            spans.push(Span::styled(text[from..start].to_string(), meta));
+            spans.push(Span::styled(text[start..end].to_string(), red));
+            from = end;
+        }
+    }
+    spans.push(Span::styled(text[from..].to_string(), meta));
+    spans.retain(|span| !span.content.is_empty());
+    spans
+}
+
+/// The grounds of one row of a change, and the ink of its sign: the row's, the gutter's and the
+/// words the edit changed.
+fn diff_grounds(
+    kind: StepLineKind,
+    look: &Look,
+) -> (Option<Style>, Option<Style>, Option<Style>, Style) {
+    match kind {
         StepLineKind::Removed => (
             look.ground(|roles| roles.del_row),
             look.ground(|roles| roles.del_gutter),
             look.ground(|roles| roles.del_word),
             token_style(look, Token::Removed),
         ),
-        // A row around the change reads as one quiet line, so the changed rows stand out alone.
-        _ => return Line::from(Span::styled(cut, look.role(|roles| roles.row_meta))),
-    };
-    // The cut keeps a prefix of the row, so a changed part ends where the cut does.
-    let kept: usize = row
-        .text
-        .chars()
-        .zip(cut.chars())
-        .take_while(|(a, b)| a == b)
-        .map(|(c, _)| c.len_utf8())
-        .sum();
-    let text = &cut[..kept];
-    let mut spans = Vec::new();
-    let gutter = gutter_end(text);
-    if gutter > 0 {
-        spans.push(grounded(&text[..gutter], sign_ink, gutter_ground));
+        StepLineKind::Added => (
+            look.ground(|roles| roles.add_row),
+            look.ground(|roles| roles.add_gutter),
+            look.ground(|roles| roles.add_word),
+            token_style(look, Token::Added),
+        ),
+        _ => (None, None, None, look.role(|roles| roles.row_meta)),
     }
-    spans.extend(token_spans(
-        &text[gutter..],
-        gutter,
-        &row.changed,
-        lang,
-        word_ground,
-        look,
-    ));
-    if kept < cut.len() {
-        spans.push(Span::styled(cut[kept..].to_string(), sign_ink));
-    }
-    on_ground(Line::from(spans), width, row_ground)
 }
 
 /// The spans of the code of a diff row after its gutter: every run in the ink of its token in
@@ -846,33 +1006,6 @@ fn grounded(text: &str, ink: Style, ground: Option<Style>) -> Span<'static> {
     }
 }
 
-/// The cells of a row the patch set before its code: the sign, the number column and the one
-/// blank after it, nothing more. The column is the digits after the sign, left-padded with
-/// blanks, and the gutter ends at the first blank after those digits, so the indentation of the
-/// code and a code that opens on a blank, a digit or a sign are code and not gutter. A row
-/// without a number keeps only its sign and one blank.
-fn gutter_end(text: &str) -> usize {
-    let mut end = 0;
-    let mut digit = false;
-    for (at, c) in text.char_indices() {
-        match c {
-            '+' | '-' if at == 0 => end = at + 1,
-            '0'..='9' => {
-                digit = true;
-                end = at + 1;
-            }
-            // The one blank after the number column ends the gutter.
-            ' ' if digit => return at + 1,
-            // A blank before any digit only pads the column, and a row without a number keeps
-            // one blank alone.
-            ' ' if end == 1 => end = at + 1,
-            ' ' => {}
-            _ => break,
-        }
-    }
-    end
-}
-
 // ───────────────────────────────────────────────────────────────────
 // 3. TESTS
 // ───────────────────────────────────────────────────────────────────
@@ -881,7 +1014,7 @@ fn gutter_end(text: &str) -> usize {
 mod tests {
     use super::*;
 
-    use crate::layout::live::{fold_of, step_rows, step_rows_within};
+    use crate::layout::live::{fold_of, page_tool_rows, step_rows, step_rows_within};
     use crate::model::parse_utc;
     use crate::state::{Size, StepStore};
     use crate::style::look::Tier;
@@ -1491,7 +1624,7 @@ mod tests {
         let failed = line
             .spans
             .iter()
-            .find(|span| span.content == " · 1 failed")
+            .find(|span| span.content == "1 failed")
             .unwrap_or_else(|| panic!("no failed count in {text:?}"));
         assert_eq!(
             failed.style.fg,
@@ -1573,8 +1706,8 @@ mod tests {
         }
     }
 
-    /// A running command line holds its line count and its clock; an ended one keeps the count
-    /// and loses the clock.
+    /// A running command line holds its line count and its clock; an ended one says how long it
+    /// took and leaves the count to the row under it.
     #[test]
     fn a_running_command_line_holds_its_clock_and_its_line_count() {
         let look = Look::new(&SHEET, Tier::Rgb, false, false);
@@ -1590,17 +1723,25 @@ mod tests {
         let text = line.to_string();
         assert!(text.contains("npm test"), "{text}");
         assert!(text.contains("14 lines"), "{text}");
-        assert!(text.contains("4s"), "{text}");
-        assert!(line.width() <= 60, "{text}");
+        assert!(text.ends_with("4s"), "{text}");
+        assert!(line.width() <= 59, "{text}");
         let mut done = tool("command", "npm test", "ok");
         done["output"] = output.into();
-        done["ms"] = 4_000.into();
+        done["ms"] = 1_500.into();
         let step = stored(done);
         let line = call_line(&step, since + 4_000, 60, &look);
         let text = line.to_string();
-        assert!(text.contains("14 lines"), "{text}");
-        assert!(!text.contains("4s"), "{text}");
-        assert!(line.width() <= 60, "{text}");
+        assert!(!text.contains("lines"), "{text}");
+        assert!(text.ends_with(" 2s"), "{text}");
+        assert_eq!(line.width(), 59, "{text}");
+    }
+
+    /// The lines of code of an opened edit, as the page lays them out.
+    fn code_rows(step: &RunStep) -> Vec<StepLine> {
+        page_tool_rows(step, true, 80, 40)
+            .into_iter()
+            .filter(|row| row.part == PagePart::Code)
+            .collect()
     }
 
     /// Only the rows of a diff carry a ground: an added row on the added grounds and a removed
@@ -1643,7 +1784,7 @@ mod tests {
                 "patch": "@@ -1,2 +1,2 @@\n old\n-match x\n+if x\n",
             }]);
             let step = stored(edit);
-            let rows = step_rows(&step, true, 40);
+            let rows = page_tool_rows(&step, true, 43, 40);
             assert!(
                 rows.iter().any(|row| row.kind == StepLineKind::Added),
                 "{tier:?}: the edit has an added row"
@@ -1669,7 +1810,14 @@ mod tests {
             let mut removed_word = false;
             for (row, line) in rows.iter().zip(&lines) {
                 assert!(line.width() <= 40, "{tier:?} {row:?}: {line}");
-                let bgs: Vec<_> = line.spans.iter().map(|span| span.style.bg).collect();
+                // The stem, the bar and the rule beside the number stand on the page itself.
+                let bgs: Vec<_> = line
+                    .spans
+                    .iter()
+                    .enumerate()
+                    .filter(|(at, _)| row.part != PagePart::Code || ![0, 1, 3].contains(at))
+                    .map(|(_, span)| span.style.bg)
+                    .collect();
                 match row.kind {
                     StepLineKind::Added => {
                         let grounds = [add_row, add_gutter, add_word];
@@ -1717,8 +1865,8 @@ mod tests {
         }
     }
 
-    /// The gutter of an edit ends at one column on every row: the sign, the number column and
-    /// the one blank after it, however deep the code is indented and whatever it opens on.
+    /// The rule beside the numbers stands in one column on every row of a change, however deep
+    /// the code is indented and whatever it opens on.
     #[test]
     fn the_gutter_of_an_edit_ends_at_one_column() {
         let look = Look::new(&SHEET, Tier::Rgb, false, false);
@@ -1728,35 +1876,14 @@ mod tests {
             "change": "update",
             "patch": "@@ -7,4 +7,4 @@\n-zero\n+zero\n-  two\n+  two\n-        eight\n+        eight\n-404 digit\n+405 digit",
         }]);
-        let step = stored(edit);
-        let fold = fold_of(Size { cols: 80, rows: 24 });
-        let rows = step_rows_within(&step, false, 78, fold, false);
+        let rows = code_rows(&stored(edit));
         let lines = diff_lines(&rows, 78, &look, Some(Lang::Rust));
-        let mut ends = Vec::new();
-        for (row, line) in rows.iter().zip(&lines) {
-            let ground = match row.kind {
-                StepLineKind::Added => look.ground(|roles| roles.add_gutter),
-                StepLineKind::Removed => look.ground(|roles| roles.del_gutter),
-                _ => continue,
-            };
-            let ground = ground
-                .and_then(|ground| ground.bg)
-                .expect("a gutter ground");
-            let mut column = 0;
-            let mut end = None;
-            for span in &line.spans {
-                column += span.width();
-                if span.style.bg == Some(ground) {
-                    end = Some(column);
-                }
-            }
-            ends.push(end.expect("a gutter span on a diff row"));
-        }
-        // Eight changed rows: indents of 0, 2 and 8 blanks, a code that opens on a digit, and
-        // numbers of one and of two digits.
+        let ends: Vec<usize> = lines
+            .iter()
+            .map(|line| line.spans[..4].iter().map(Span::width).sum())
+            .collect();
         assert_eq!(ends.len(), 8, "{rows:?}");
-        // The sign, the two cells of the number column and the one blank after it.
-        assert!(ends.iter().all(|end| *end == 4), "{ends:?}");
+        assert!(ends.iter().all(|end| *end == ends[0]), "{ends:?}");
     }
 
     /// A changed line draws its code in the inks of its language: the gutter keeps the ink of
@@ -1772,8 +1899,7 @@ mod tests {
             "patch": "@@ -1,1 +1,2 @@\n old\n+let n = 42; let s = \"hi\"; // ok\n",
         }]);
         let step = stored(edit);
-        let fold = fold_of(Size { cols: 80, rows: 24 });
-        let rows = step_rows_within(&step, false, 78, fold, false);
+        let rows = code_rows(&step);
         let row = rows
             .iter()
             .find(|row| row.kind == StepLineKind::Added)
@@ -1790,9 +1916,9 @@ mod tests {
                 .unwrap_or_else(|| panic!("no span holds {words:?}: {line:?}"))
         };
         // The gutter keeps the ink of its sign, on its own ground.
-        assert_eq!(line.spans[0].style.fg, ink(Token::Added));
+        assert_eq!(line.spans[2].style.fg, ink(Token::Added));
         assert_eq!(
-            line.spans[0].style.bg,
+            line.spans[2].style.bg,
             look.ground(|roles| roles.add_gutter)
                 .and_then(|ground| ground.bg)
         );
@@ -1807,7 +1933,10 @@ mod tests {
             look.ground(|roles| roles.add_row)
                 .and_then(|ground| ground.bg)
         );
-        for span in &line.spans[1..] {
+        for span in &line.spans[4..] {
+            if span.content.trim().is_empty() {
+                continue;
+            }
             assert_ne!(span.style.fg, ink(Token::Added), "{span:?}");
         }
     }
@@ -1821,11 +1950,10 @@ mod tests {
         edit["files"] = serde_json::json!([{
             "path": "one.rs",
             "change": "update",
-            "patch": "@@ -1,2 +1,2 @@\n old\n-match x\n+if x\n",
+            "patch": "@@ -1,2 +1,2 @@\n-match x\n+if x\n old\n",
         }]);
         let step = stored(edit);
-        let fold = fold_of(Size { cols: 80, rows: 24 });
-        let rows = step_rows_within(&step, false, 78, fold, false);
+        let rows = code_rows(&step);
         let quiet = look.role(|roles| roles.row_meta);
         assert_ne!(
             quiet.fg,
@@ -1843,9 +1971,10 @@ mod tests {
                 continue;
             }
             seen = true;
-            assert_eq!(line.spans.len(), 1, "{row:?}: {line:?}");
-            assert_eq!(line.spans[0].style.fg, quiet.fg, "{row:?}");
-            assert_eq!(line.spans[0].style.bg, None, "{row:?}");
+            for span in &line.spans[4..] {
+                assert_eq!(span.style.fg, quiet.fg, "{row:?}");
+                assert_eq!(span.style.bg, None, "{row:?}");
+            }
         }
         assert!(seen, "the edit has a row around its change: {rows:?}");
     }
@@ -1863,8 +1992,7 @@ mod tests {
             "patch": "@@ -1 +1 @@\n-let a = 1;\n+let a = 2;\n",
         }]);
         let step = stored(edit);
-        let fold = fold_of(Size { cols: 80, rows: 24 });
-        let rows = step_rows_within(&step, false, 78, fold, false);
+        let rows = code_rows(&step);
         let row = rows
             .iter()
             .find(|row| row.kind == StepLineKind::Added)
@@ -1908,8 +2036,7 @@ mod tests {
             "patch": "@@ -1 +1 @@\n-let a = 1;\n+let a = 2;\n",
         }]);
         let step = stored(edit);
-        let fold = fold_of(Size { cols: 80, rows: 24 });
-        let rows = step_rows_within(&step, false, 78, fold, false);
+        let rows = code_rows(&step);
         let row = rows
             .iter()
             .find(|row| row.kind == StepLineKind::Added)
@@ -1921,8 +2048,8 @@ mod tests {
             .next()
             .expect("a line");
         let plain = token_style(&look, Token::Plain).fg;
-        assert_eq!(line.spans[0].style.fg, token_style(&look, Token::Added).fg);
-        for span in &line.spans[1..] {
+        assert_eq!(line.spans[2].style.fg, token_style(&look, Token::Added).fg);
+        for span in &line.spans[4..] {
             if span.content.trim().is_empty() {
                 continue;
             }
@@ -1936,7 +2063,7 @@ mod tests {
             "patch": "@@ -1 +1 @@\n-let a = 1;\n+let a = 2;\n",
         }]);
         let step = stored(rust);
-        let rows = step_rows_within(&step, false, 78, fold, false);
+        let rows = code_rows(&step);
         let row = rows
             .iter()
             .find(|row| row.kind == StepLineKind::Added)
@@ -1971,16 +2098,21 @@ mod tests {
     /// only.
     #[test]
     fn no_colour_still_shows_the_signs() {
+        let line = |kind, fact: &str| StepLine {
+            fact: fact.to_string(),
+            part: PagePart::Code,
+            ..StepLine::new(kind, "let a = 1;")
+        };
         let rows = [
-            StepLine::new(StepLineKind::Body, "  1 let a = 1;"),
-            StepLine::new(StepLineKind::Removed, "- 1 let a = 1;"),
-            StepLine::new(StepLineKind::Added, "+ 1 let a = 2;"),
+            line(StepLineKind::Body, " 1 "),
+            line(StepLineKind::Removed, " 1-"),
+            line(StepLineKind::Added, " 1+"),
         ];
         // No colour at all: every span draws without an ink or a ground.
         let mono = Look::new(&SHEET, Tier::C16, true, false);
         let lines = diff_lines(&rows, 78, &mono, Some(Lang::Rust));
-        assert!(lines[1].to_string().starts_with('-'), "{lines:?}");
-        assert!(lines[2].to_string().starts_with('+'), "{lines:?}");
+        assert!(lines[1].to_string().contains("1-"), "{lines:?}");
+        assert!(lines[2].to_string().contains("1+"), "{lines:?}");
         for line in &lines {
             for span in &line.spans {
                 assert_eq!(span.style.fg, None, "{span:?}");
@@ -1996,8 +2128,8 @@ mod tests {
         // An ASCII frame draws no ground, and the signs still say which line changed.
         let ascii = Look::new(&SHEET, Tier::Rgb, false, true);
         let lines = diff_lines(&rows, 78, &ascii, Some(Lang::Rust));
-        assert!(lines[1].to_string().starts_with('-'), "{lines:?}");
-        assert!(lines[2].to_string().starts_with('+'), "{lines:?}");
+        assert!(lines[1].to_string().contains("1-"), "{lines:?}");
+        assert!(lines[2].to_string().contains("1+"), "{lines:?}");
         for line in &lines {
             for span in &line.spans {
                 assert_eq!(span.style.bg, None, "{span:?}");
@@ -2038,7 +2170,7 @@ mod tests {
     }
 
     /// A long command at 60 columns is cut with the ellipsis, and its facts stay whole at the
-    /// right edge, with the clock beside the count while it runs.
+    /// right, with the clock beside the count while it runs.
     #[test]
     fn a_long_command_at_60_columns_keeps_its_facts() {
         let look = Look::new(&SHEET, Tier::Rgb, false, false);
@@ -2054,54 +2186,91 @@ mod tests {
         let step = stored(done);
         let line = call_line(&step, since + 4_000, 60, &look);
         let text = line.to_string();
-        assert!(line.width() <= 60, "{text}");
-        assert!(text.contains("14 lines"), "{text}");
+        assert!(line.width() <= 59, "{text}");
         assert!(
             text.contains(look.glyph(|glyphs| glyphs.ellipsis)),
             "{text}"
         );
-        assert!(text.trim_end().ends_with("14 lines"), "{text}");
+        assert!(text.ends_with(" 4s"), "{text}");
         let mut running = tool("command", title, "running");
         running["output"] = output.into();
         let step = stored(running);
         let line = call_line(&step, since + 4_000, 60, &look);
         let text = line.to_string();
-        assert!(line.width() <= 60, "{text}");
+        assert!(line.width() <= 59, "{text}");
         let separator = look.glyph(|glyphs| glyphs.separator);
-        assert!(text.contains(&format!("14 lines {separator} 4s")), "{text}");
-        assert!(text.trim_end().ends_with("4s"), "{text}");
+        assert!(
+            text.ends_with(&format!("14 lines {separator} 4s")),
+            "{text}"
+        );
         assert!(
             text.contains(look.glyph(|glyphs| glyphs.ellipsis)),
             "{text}"
         );
     }
 
-    /// The line of a call that printed something names the key that opens and folds it, long or
-    /// short as the row has room beside its whole title and facts. A call that printed nothing
-    /// names no key, since there is nothing to open.
-    #[test]
-    fn a_call_line_names_the_key_only_where_there_is_output() {
+    /// The rows under a call as they read on a page 80 wide.
+    fn under(record: serde_json::Value, open: bool, height: u16) -> Vec<String> {
         let look = Look::new(&SHEET, Tier::Rgb, false, false);
-        let now = parse_utc(AT).expect("a fixed clock");
-        let drawn = |output: &str, width| {
-            let mut record = tool("command", "npm test", "ok");
-            record["output"] = output.into();
-            call_line(&stored(record), now, width, &look).to_string()
-        };
-        assert!(
-            drawn("one\ntwo", 60).contains("npm test (Ctrl+O to toggle)  "),
-            "{}",
-            drawn("one\ntwo", 60)
+        let rows = page_tool_rows(&stored(record), open, 80, height);
+        diff_lines(&rows, 77, &look, None)
+            .iter()
+            .map(Line::to_string)
+            .collect()
+    }
+
+    /// A finished call says how it ended and what it printed, and names the key only where the
+    /// key would show something.
+    #[test]
+    fn the_row_under_a_call_names_the_key_only_where_there_is_output() {
+        let mut record = tool("command", "npm test", "ok");
+        record["output"] = "one\ntwo".into();
+        assert_eq!(
+            under(record, false, 40),
+            ["└ Done (2 lines) (Ctrl+O to toggle)"]
         );
-        let short = drawn("one\ntwo", 34);
-        assert!(short.contains("npm test (Ctrl+O) "), "{short}");
-        assert!(short.ends_with(" 2 lines"), "{short}");
-        let narrow = drawn("one\ntwo", 24);
-        assert!(narrow.contains("npm test"), "{narrow}");
-        assert!(!narrow.contains("Ctrl"), "{narrow}");
-        for silent in ["", "\n \n"] {
-            assert!(!drawn(silent, 60).contains("Ctrl"), "{silent:?}");
-        }
+        let silent = tool("command", "true", "ok");
+        assert_eq!(under(silent, false, 40), ["└ Done (no output)"]);
+    }
+
+    /// A low window shows the end of an opened output under the count of exactly the lines it
+    /// hides, and a tall one shows every line.
+    #[test]
+    fn a_low_window_counts_the_lines_it_folds_away() {
+        let mut record = tool("command", "npm test", "ok");
+        record["output"] = (1..=14)
+            .map(|line| format!("line {line}"))
+            .collect::<Vec<_>>()
+            .join("\n")
+            .into();
+        let low = under(record.clone(), true, 24);
+        assert_eq!(low[1], "  ▸ 9 lines above");
+        assert_eq!(low[2], "  line 10");
+        assert_eq!(low.last().map(String::as_str), Some("  line 14"));
+        let tall = under(record, true, 40);
+        assert_eq!(tall.len(), 15, "{tall:?}");
+    }
+
+    /// Only a failed call names its failures in red: a line with a cross is red whole, a count
+    /// above none is red alone and a count of none stays quiet.
+    #[test]
+    fn only_a_failed_call_prints_red() {
+        let look = Look::new(&SHEET, Tier::Rgb, false, false);
+        let red = look.role(|roles| roles.turn_failed).fg;
+        let output = " ✗ one.test.ts\n Tests 0 failed | 12 failed | 3 passed\n ✓ two.test.ts";
+        let reds = |state: &str| -> Vec<String> {
+            let mut record = tool("command", "npm test", state);
+            record["output"] = output.into();
+            let rows = page_tool_rows(&stored(record), true, 80, 40);
+            diff_lines(&rows[1..], 77, &look, None)
+                .into_iter()
+                .flat_map(|line| line.spans)
+                .filter(|span| span.style.fg == red)
+                .map(|span| span.content.into_owned())
+                .collect()
+        };
+        assert_eq!(reds("failed"), [" ✗ one.test.ts", "12 failed"]);
+        assert!(reds("ok").is_empty());
     }
 
     /// A title with an escape character and one with a secret mark draw safely at every colour
@@ -2136,7 +2305,7 @@ mod tests {
                 "patch": "@@ -1 +1 @@\n-old\n+new\n",
             }]);
             let step = stored(edit);
-            let rows = step_rows(&step, true, 40);
+            let rows = page_tool_rows(&step, true, 43, 40);
             for line in diff_lines(&rows, 40, &look, Some(Lang::Rust)) {
                 let text = line.to_string();
                 assert!(line.width() <= 40, "{tier:?} {text}");
@@ -2144,5 +2313,123 @@ mod tests {
                 assert!(text.chars().all(|c| !c.is_control()), "{tier:?} {text:?}");
             }
         }
+    }
+
+    /// An edit record with these files.
+    fn edit_of(state: &str, files: serde_json::Value) -> serde_json::Value {
+        let mut record = tool("edit", "src/form.rs", state);
+        record["files"] = files;
+        record
+    }
+
+    fn patched(path: &str, patch: &str) -> serde_json::Value {
+        serde_json::json!({"path": path, "change": "update", "patch": patch})
+    }
+
+    /// An edit that did not go through shows its change when opened, under the row that says so.
+    #[test]
+    fn a_failed_or_denied_edit_opens_on_its_change() {
+        for (state, lead) in [("failed", "Failed"), ("denied", "Denied")] {
+            let mut record = edit_of(
+                state,
+                serde_json::json!([patched("src/form.rs", "@@ -1 +1 @@\n-old\n+new\n")]),
+            );
+            record["why"] = "the file moved".into();
+            let open = under(record.clone(), true, 40);
+            assert!(open[0].contains(lead), "{open:?}");
+            assert!(open.iter().any(|row| row.contains("│  new")), "{open:?}");
+            assert!(!open.iter().any(|row| row.contains("+1 -1")), "{open:?}");
+            let folded = under(record, false, 40);
+            assert!(folded[0].contains(lead), "{folded:?}");
+            assert!(folded.iter().any(|row| row.ends_with("the file moved")));
+            assert!(!folded.iter().any(|row| row.contains("new")), "{folded:?}");
+        }
+    }
+
+    /// A long changed line wraps whole, and a row that goes on has no number and no sign.
+    #[test]
+    fn a_long_changed_line_wraps_whole() {
+        let words = "word ".repeat(30);
+        let patch = format!("@@ -1 +1 @@\n-old\n+{words}end\n");
+        let record = edit_of("ok", serde_json::json!([patched("src/form.rs", &patch)]));
+        let rows = under(record, true, 40);
+        assert!(!rows.iter().any(|row| row.contains('…')), "{rows:?}");
+        let at = rows
+            .iter()
+            .position(|row| row.contains("1+"))
+            .expect("the added row");
+        assert!(rows[at + 1].starts_with("│ ▌    │  word"), "{rows:?}");
+        let count: usize = rows.iter().map(|row| row.matches("word").count()).sum();
+        assert_eq!(count, 30, "{rows:?}");
+    }
+
+    /// Only the line that opens on a cross is red, not a line with the words of its wrapped tail.
+    #[test]
+    fn the_red_of_a_cross_stays_on_its_own_line() {
+        let look = Look::new(&SHEET, Tier::Rgb, false, false);
+        let red = look.role(|roles| roles.turn_failed).fg;
+        let mut record = tool("command", "npm test", "failed");
+        record["output"] = format!("✗ {} tail words\ntail words", "a".repeat(72)).into();
+        let rows = page_tool_rows(&stored(record), true, 80, 40);
+        let reds: Vec<bool> = diff_lines(&rows[1..], 77, &look, None)
+            .into_iter()
+            .filter(|line| line.to_string().trim() == "tail words")
+            .map(|line| line.spans.iter().any(|span| span.style.fg == red))
+            .collect();
+        assert_eq!(reds, [true, false]);
+    }
+
+    /// The count over an output takes only the lines that have no row on screen.
+    #[test]
+    fn a_line_partly_on_screen_is_not_counted_as_above() {
+        let mut record = tool("command", "npm test", "failed");
+        record["output"] = format!("one\ntwo\n{}\nlast", "long ".repeat(70)).into();
+        let rows = under(record.clone(), false, 24);
+        assert_eq!(rows[1], "  ▸ 2 lines above", "{rows:?}");
+        record["output"] = "long ".repeat(200).into();
+        let rows = under(record, false, 24);
+        assert_eq!(rows[1], "  ▸ part of a line above", "{rows:?}");
+    }
+
+    #[test]
+    fn a_count_with_a_comma_is_red_whole() {
+        let look = Look::new(&SHEET, Tier::Rgb, false, false);
+        let red = |text: &str| -> Vec<String> {
+            let ink = look.role(|roles| roles.turn_failed).fg;
+            failed_output_ink(text, false, &look)
+                .into_iter()
+                .filter(|span| span.style.fg == ink)
+                .map(|span| span.content.into_owned())
+                .collect()
+        };
+        assert_eq!(red("Tests 1,000 failed"), ["1,000 failed"]);
+        assert_eq!(red("a,5 failed"), ["5 failed"]);
+        assert!(red("0,000 failed").is_empty());
+    }
+
+    /// The files of an edit read in the app's words, and a file without a patch is still named.
+    #[test]
+    fn every_file_of_an_edit_is_named_in_plain_words() {
+        let files = serde_json::json!([
+            patched("src/form.rs", "@@ -1 +1 @@\n-old\n+new\n"),
+            {"path": "src/old.rs", "change": "delete"},
+        ]);
+        let rows = under(edit_of("ok", files), true, 40);
+        assert!(rows[0].ends_with("in 2 files"), "{rows:?}");
+        assert!(
+            rows.iter().any(|row| row == "│ deleted src/old.rs"),
+            "{rows:?}"
+        );
+        let bare = serde_json::json!([{"path": "src/form.rs", "change": "update"}]);
+        let done = under(edit_of("ok", bare.clone()), true, 40);
+        assert!(
+            done.iter().any(|row| row == "  changed src/form.rs"),
+            "{done:?}"
+        );
+        let refused = under(edit_of("denied", bare), true, 40);
+        assert!(
+            refused.iter().any(|row| row == "  to change src/form.rs"),
+            "{refused:?}"
+        );
     }
 }

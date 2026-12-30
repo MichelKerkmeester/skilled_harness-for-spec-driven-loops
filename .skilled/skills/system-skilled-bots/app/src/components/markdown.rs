@@ -37,7 +37,7 @@ pub fn md_spans(look: &Look, line: &MdLine, highlight: bool) -> Vec<Span<'static
             Mark::Code => Span::styled(seg.text.clone(), look.role(|roles| roles.md_code)),
             Mark::Heading => Span::styled(seg.text.clone(), look.role(|roles| roles.md_heading)),
             Mark::Bullet => Span::styled(
-                look.glyph(|glyphs| glyphs.list_bullet),
+                look.glyph(|glyphs| glyphs.accent_bullet),
                 look.role(|roles| roles.md_bullet),
             ),
             Mark::Block(token) if highlight => {
@@ -46,7 +46,7 @@ pub fn md_spans(look: &Look, line: &MdLine, highlight: bool) -> Vec<Span<'static
             Mark::Block(_) => Span::styled(seg.text.clone(), look.role(|roles| roles.md_block)),
             Mark::QuoteBar => Span::styled(
                 look.glyph(|glyphs| glyphs.quote_bar),
-                look.role(|roles| roles.md_bullet),
+                look.role(|roles| roles.hint),
             ),
             Mark::Rule => Span::styled(
                 look.glyph(|glyphs| glyphs.rule)
@@ -70,7 +70,7 @@ pub fn md_spans(look: &Look, line: &MdLine, highlight: bool) -> Vec<Span<'static
 pub fn thought_spans(look: &Look, line: &MdLine) -> Vec<Span<'static>> {
     let quiet = look.role(|roles| roles.thought);
     let mut spans = md_spans(look, line, false);
-    let reply = look.glyph(|glyphs| glyphs.list_bullet);
+    let reply = look.glyph(|glyphs| glyphs.accent_bullet);
     let own = look.glyph(|_| THOUGHT_BULLET);
     for span in &mut spans {
         if span.content.as_ref() == reply {
@@ -108,8 +108,8 @@ mod tests {
         let lines = render("* first", 40);
         let unicode = Look::new(&SHEET, Tier::C16, false, false);
         let ascii = Look::new(&SHEET, Tier::C16, false, true);
-        assert_eq!(drawn(&unicode, &lines[0]), "\u{25e6} first");
-        assert_eq!(drawn(&ascii, &lines[0]), "- first");
+        assert_eq!(drawn(&unicode, &lines[0]), "\u{25c9} first");
+        assert_eq!(drawn(&ascii, &lines[0]), "o first");
     }
 
     /// The style of every drawn character of a render, row after row, so a case reads the colour a

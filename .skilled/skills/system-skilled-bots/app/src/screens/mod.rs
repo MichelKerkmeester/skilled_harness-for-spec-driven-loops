@@ -52,9 +52,11 @@ pub fn draw(frame: &mut Frame, state: &State, opts: &Options) {
         return;
     }
     let mut theme = drawn_theme(state, opts);
-    // A conversation draws no title row: it is the whole terminal. Every other screen keeps the
-    // titled look the frame height gives it.
-    theme.titled = !state.conversation() && crate::layout::frame::titles_rows(area.height);
+    // A conversation and a run's page draw no title row: they are the whole terminal. Every other
+    // screen keeps the titled look the frame height gives it.
+    theme.titled = !state.conversation()
+        && !state.run_sheet()
+        && crate::layout::frame::titles_rows(area.height);
     if area.width < MIN_COLS || area.height < MIN_ROWS {
         too_small::draw(frame, area, &theme.look());
     } else {
@@ -259,11 +261,9 @@ fn draw_shell(frame: &mut Frame, area: Rect, state: &State, theme: &Theme) {
         }
         return;
     }
+    // A run's page carries its own hints and footer, so no status bar draws under it.
     if state.run_sheet() {
-        let status = status_line::bar_parts(state, &look, usize::from(b.footer.width), None);
-        footer_keys::draw(frame, b.footer, state, &look, &status);
-        let sheet = Rect::new(area.x, area.y, area.width, area.height.saturating_sub(1));
-        crate::components::health_page::draw_health(frame, sheet, state, &look);
+        crate::components::health_page::draw_health(frame, area, state, &look);
         return;
     }
     // The live view draws nothing of the page, so the page is not laid out under it.

@@ -107,7 +107,6 @@ The rows that put one run, one question and one day in time order on a bot page.
 | `failed` | The failed mark in Failed Dot. The words `failed` and its reason in Error Red |
 | `stopped` | The stopped mark in Stopped Faint. The words `stopped` and its reason in Text |
 | `day line` | `Today` alone on its row in bold Secondary |
-| `stop question` | A person sees this row in place of the head while a working run is asked to stop |
 | `a waiting question` | A person sees this row while a question still waits. Its deadline is in its last hour |
 | `an answered question` | A person sees this row after a question was answered yes. It says a run follows next |
 | `an expired fold line` | A person sees this line where expired and withdrawn questions fold into one count |
@@ -136,10 +135,6 @@ The rows that put one run, one question and one day in time order on a bot page.
 **day line**
 
 ![day line](states/day-line.png)
-
-**stop question**
-
-![stop question](states/stop-question.png)
 
 **a waiting question**
 
@@ -267,8 +262,7 @@ The rows that put one run, one question and one day in time order on a bot page.
 | Function | Takes | Gives | Meaning |
 |---|---|---|---|
 | `split_line` | `left: Vec<Span<'static>>, right: Vec<Span<'static>>, width: usize, ellipsis: &str` | `Line<'static>` | One line with words on the left and a short fact that ends on the line's last cell, where the composer's rule ends too. |
-| `event_line` | `state: &State, look: &Look, run: &RunEntry, row: usize, width: usize` | `Line<'static>` | One row of a run's entry: the head row, or the detail row under a head that has no steps, indented to the head's words. |
-| `standing_line` | `state: &State, look: &Look, line: StandingLine, width: usize` | `Line<'static>` | The row of a run. A fact goes whole where the row has no room for it: first the count, then the reason and never the time. The key gives up its word before the reason goes. |
+| `event_line` | `state: &State, look: &Look, run: &RunEntry, row: usize, width: usize` | `Line<'static>` | One row of a run's entry: its closing line as row 0, or the detail its read carries under a run with no steps, its words in the message's column. |
 | `stop_line` | `state: &State, look: &Look, clock: &str, width: usize` | `Option<Line<'static>>` | The question that stands in the row of the shown bot's run once the operator asked to stop it. Absent while nobody did. The keys that answer it stand behind it in the hint ink, two spaces apart, because the page draws no key legend row of its own. |
 | `block_lines` | `state: &State, look: &Look, width: usize` | `Vec<Line<'static>>` | The rows of the run at work under the words of its head, one line for each row of the block, so a page lays the block out once for all of them. |
 | `place_step_line` | `mut line: Line<'static>, full: u16, ground: Option<Style>` | `Line<'static>` | A step row of the talk drawn through the steps view, placed at the page's step column. The row was laid out in `step_cells` cells, which carry the clock column of the steps view where the width has one: those first 7 cells are dropped here — the clock span and its blanks on a head row, leading blanks of the padding on any other row — and one blank is put in front, so the mark stands at `step_column()` and the words at the message's column while the right edge stays the edge of the page. Where the width has no clock column the row is laid out one cell narrower than the page and takes the one blank alone. A row with nothing drawn stays empty. |
@@ -289,10 +283,10 @@ The rows that put one run, one question and one day in time order on a bot page.
 |---|---|---|
 | `glyphs.ellipsis` | `… / ...` | The mark that stands for text cut short, which `clip` measures. |
 | `roles.hint` | `dim, dim at 16 colours and in mono` | A hint under a list or a prompt. |
-| `roles.row` | `text` | A row of a list. |
 | `roles.row_meta` | `faint` | A row's age and the muted second lines under it. |
 | `roles.turn_failed` | `error` | The reason a chat send failed, on its row above the input. |
 | `glyphs.separator` | `· / -` | The dot between two pieces of one line. |
+| `roles.row` | `text` | A row of a list. |
 | `glyphs.fold_closed` | `▸ / [+]` | The mark before a folded group's heading. |
 | `roles.thought` | `thought, italic, dim at 16 colours and in mono` | A bot's thinking. |
 | `roles.turn_text` | `text` | The words of a turn of the transcript. |

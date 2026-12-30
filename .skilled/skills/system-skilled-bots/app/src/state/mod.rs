@@ -91,8 +91,8 @@ pub(crate) use context::detail_open;
 use context::{cond_with, help_stack, stack_of};
 
 pub use health::{
-    health_rows, reason_headline, run_rows, settings_rows, FieldInk, Health, HealthRow, RunRead,
-    Settings, CALM_LINE,
+    health_rows, reason_headline, run_input_bot, run_rows, settings_rows, sheet_asks_why, Health,
+    HealthRow, PageInk, PageLead, RunRead, Settings, CALM_LINE,
 };
 
 pub use help::{help_groups, help_key_rows, help_lines, Help};
@@ -106,11 +106,11 @@ pub use kept::{KeptRun, KeptRuns, RUNS_KEPT};
 
 pub use live::{
     live_matches, newer_run, step_count, step_place, step_text, FindRestore, Fold, FoundLines,
-    LiveFind, LiveView, Place, ReaderState, RunStep, StepLine, StepLineKind, StepRows, StepStore,
-    Usage, STEPS_KEPT,
+    LiveFind, LiveView, PagePart, Place, ReaderState, RunStep, StepLine, StepLineKind, StepRows,
+    StepStore, Usage, STEPS_KEPT,
 };
 
-pub(crate) use live::{newest_run, working_run};
+pub(crate) use live::{newest_run, opens_by_itself, working_run};
 
 pub use messages::{
     AnswerCall, AnswerError, AnswerOk, ChatError, ChatOk, Effect, FailKind, FollowEnd, Msg,
@@ -134,9 +134,10 @@ pub use tabs::{
 };
 
 pub use timeline::{
-    all_permissions, folded_counts, last_run_standing, local_day, page_has_events, page_item_at,
-    page_items, page_schedule, page_stale, page_unread, parked_item_id, run_length, run_standing,
-    shown_timeline, utc_day, PageItem, RunStanding, Shown, Timelines, Unread,
+    all_permissions, closing_line, folded_counts, last_run_standing, local_day, page_has_events,
+    page_item_at, page_items, page_schedule, page_stale, page_unread, parked_item_id, run_length,
+    run_standing, shown_timeline, utc_day, ClosingLine, PageItem, RunStanding, Shown, Timelines,
+    Unread, ASK_WHY_HINT,
 };
 
 pub use status::{
@@ -275,6 +276,10 @@ pub struct State {
     /// The bots open as tabs above the page, the shown one among them, and the pages the others
     /// left behind.
     pub tabs: BotTabs,
+    /// The run page that typing just left, as its bot and the line that would ask why its run
+    /// failed, absent for a run that did not fail. It stands while the menu that typing opened does,
+    /// so `/ask why` there is about that run and not about another one.
+    pub left_run: Option<(BotId, Option<String>)>,
     /// Every bot's `show` read, which the bot page draws its schedule, runs and questions from.
     pub timelines: Timelines,
     /// The operator asked for the next question before the questions were read. Until that read
@@ -471,6 +476,7 @@ impl Default for State {
             chat: Default::default(),
             chat_view: Default::default(),
             tabs: BotTabs::default(),
+            left_run: None,
             timelines: Default::default(),
             question_owed: false,
             closed_questions: Default::default(),
@@ -596,8 +602,8 @@ impl State {
         self.checkout.is_some() && self.status.last_ok_at.is_none()
     }
 
-    /// Whether the health sheet shows one run's detail, which takes the whole screen above the
-    /// status bar.
+    /// Whether the health sheet shows one run's detail, which takes the whole screen and draws
+    /// as a short conversation with the page's footer under it.
     pub fn run_sheet(&self) -> bool {
         self.health
             .as_ref()

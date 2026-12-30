@@ -28,7 +28,7 @@ A conversation is the whole terminal: no header line, no status bar and no rule 
 |----------|-------|--------|---------|
 | Transcript window | 1 to 19 | 1 to 35 | The newest turns that fit, bottom aligned, opening on the page's first row. Fixed rows stand under them and above the input's top rule and do not scroll: from top to bottom the notice, the held step, the search line or rename prompt, the queued line, the file list, the folded question and the working line. A row stands only while there is something to say |
 | Composer's top rule | 20 | 36 | A full-width grey rule carrying the `stash` word while a draft is set aside and the count of the draft rows above the window, `↑ <n> more lines` |
-| Composer | 21 | 37 | A blank, `❯` and a blank, then the draft, or `Message <bot>` at rest and `Answer <bot>` while a question of the bot stands open, over the rows the draft wraps to, each later row opening on three blanks. A folded or put-off question reads `Message <bot>` again |
+| Composer | 21 | 37 | A blank, `❯` and a blank, then the draft, nothing at rest, or `Answer <bot>` while a question of the bot stands open, over the rows the draft wraps to, each later row opening on three blanks. A folded or put-off question leaves the row empty again |
 | Composer's bottom rule | 22 | 38 | A full-width grey rule carrying the count of the draft rows below the window, `↓ <n> more lines` |
 | Footer's first line | 23 | 39 | The checkout folder with the branch and the shown bot's name, else the warning or the read age, with the cue for another bot that waits at the right edge |
 | Footer's second line | 24 | 40 | The tokens in, the tokens out and the cost of the shown bot's last run at the left, the model at the right |
@@ -67,7 +67,7 @@ A message is a turn: its head row, then its text lines, and the head row stands 
 
 The marks are the crate's glyph sheet: `?` needs you in its own ink, `×` failed, `⊘` stopped and `◇` unknown, each with its ASCII stand-in (`!`, `x`, `-` and `?`). [SOURCE: `SHEET` in `.skilled/skills/system-skilled-bots/app/src/style/sheet.rs`] [SOURCE: `reply_mark` in `.skilled/skills/system-skilled-bots/app/src/components/turn.rs`] The operator's turn opens on the prompt mark and a reply on its state's mark, each hung in the gap before the words with a blank on each side, so the words of both start in the same column. `<bot>` is the bot's shown name, its alias or else its id.
 
-A window at rest that cannot hold every line opens on the day line of the first day it draws, so no turn is cut out from under its head. That day line carries the count of the lines above it at its right edge, reading `PgUp  <n> lines above`. A cut window whose rows reach no day line keeps the marker row `  ↑ <n> lines above · PgUp` on its first row, with one blank row under it. Where the cut lands on an empty row, the line of talk before that row stands under the marker instead. A window scrolled up instead fills every row it has: under the marker and its blank come the lines above the scroll position, cut by line rather than at the start of a turn, so one notch of the wheel moves the text by one line, and then the blank and the `↓ <n> newer messages · Jump to bottom · End` marker that lead back down, which reads `↓ Jump to bottom · End` when no whole message is below. [SOURCE: `rest_lines` in `.skilled/skills/system-skilled-bots/app/src/layout/chat.rs`] The upper marker counts display lines, because one notch of the scroll moves the window by one line, and after a separator it names the newest operator line among the turns wholly above the window, in the muted facts ink and clipped to the row. Where only lines of the first message stand above the window the marker names no operator line, reading `  ↑ <n> lines above · PgUp`, which a narrow row shortens to `  ↑ <n> lines above` and then `  ↑ <n>`. [SOURCE: `earlier_line` in `.skilled/skills/system-skilled-bots/app/src/components/scroll_marker.rs`] Under a turn too tall for the window the last row reads `  ↓ <n> more lines · /transcript read all`.
+A window at rest that cannot hold every line opens on the day line of the first day it draws, so no turn is cut out from under its head. That day line carries the count of the lines above it at its right edge, reading `PgUp  <n> lines above`. A cut window whose rows reach no day line keeps the marker row ` ↑ <n> lines above · PgUp` on its first row, with no blank row of its own under it. A window scrolled up fills every row it has: under the marker come the lines above the scroll position, cut by line rather than at the start of a turn, so one notch of the wheel moves the text by one line, and then ` ↓ <n> lines below · PgDn`, which stands on the input's rule with no blank row between and counts the display lines under the window. Where `PgDn` does not page the talk that last row reads `↓ <n> newer messages · Jump to bottom · End`, or `↓ Jump to bottom · End` when no whole message is below. [SOURCE: `rest_lines` in `.skilled/skills/system-skilled-bots/app/src/layout/chat.rs`] The upper marker counts display lines, because one notch of the scroll moves the window by one line, and it names no message. A narrow row shortens it to ` ↑ <n> lines above` and then ` ↑ <n>`. [SOURCE: `earlier_line` in `.skilled/skills/system-skilled-bots/app/src/components/scroll_marker.rs`] Under a turn too tall for the window the last row reads `  ↓ <n> more lines · /transcript read all`.
 
 The composer wraps the draft and draws the rows around the caret, so the character being typed is always on screen, and it grows to 30 percent of the terminal rows, at least five, before the draft scrolls inside it. [SOURCE: `composer_max_rows` in `.skilled/skills/system-skilled-bots/app/src/style/metrics.rs`] [SOURCE: `chat_draft_drawn_rows` in `.skilled/skills/system-skilled-bots/app/src/layout/chat.rs`] `Ctrl+J` adds a line feed, and so does a backslash before `Enter`, while a bare `Enter` sends the line, or queues it while a send is out. A stored message can hold line feeds too, which a bot reply brings (D10 in `contracts/decisions.md`). The queued line stands in the fixed block above the input and ends with `Alt+Up Take back`. On a narrow window the key leaves before the words of the message.
 
@@ -88,7 +88,7 @@ The composer wraps the draft and draws the rows around the caret, so the charact
 | C9 | Chat, redacted reply | `main` | The token drawn as stored on an ordinary reply |
 | C10 | Chat, unanswered message | `main` | A human message with no reply and no send in flight, read back after a crash or from another process, drawn as any other operator turn because the head carries no reply state |
 | C11 | Chat, stale with the rows kept | `main` | A failed read that keeps the last messages, `stale 2m` in the caption, the note under the messages and the stderr line with `r retry` on the notice row above the composer |
-| C12 | Chat, load error with no rows | `main` | A failed first read: the body says the last read failed, the stderr line stands on the notice row and the composer is at rest under it. A refusal no typed line can fix draws the composer held, with the reason in place of `Message <bot>` (Q125) |
+| C12 | Chat, load error with no rows | `main` | A failed first read: the body says the last read failed, the stderr line stands on the notice row and the composer is at rest under it. A refusal no typed line can fix draws the composer held, with the reason on its row (Q125) |
 
 Every frame uses one data set, the screen's: clock `2026-11-25T21:14:04Z`, operator `ada`, bots `archive`, `digest`, `hello` and `nightly-report`, and the open item `20261125T211204Z-7c1e9a40` that the screen's inbox frame already lists for `hello`. [SOURCE: `4. THE FRAMES` in `specs/system-skilled-bots/003-openbot-parity-build/003-terminal-screen/001-ux-and-component-map/design/mockups.md`] The conversation is `hello`, whose default bot is `hello`.
 
@@ -123,7 +123,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
   Ctrl+] brings it back · typing does not answer the question
 
 ────────────────────────────────────────────────────────────────────────────────
- ❯ Message hello
+ ❯
 ────────────────────────────────────────────────────────────────────────────────
 hello                                     ? digest needs you · /bots or Option+N
 
@@ -168,7 +168,7 @@ hello                                     ? digest needs you · /bots or Option+
   Ctrl+] brings it back · typing does not answer the question
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- ❯ Message hello
+ ❯
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 hello                                                                             ? digest needs you · /bots or Option+N
 
@@ -179,10 +179,7 @@ hello                                                                           
 **80x24**
 
 ```text
-
-Today
-
-21:12  ? asked you a question                                       Ctrl+T Steps
+ ✻ Asked you a question (21:12)
 
 ? hello asks                                                      Expires in 23h
   Ship the release?
@@ -196,10 +193,13 @@ Today
 
 
 
+
+
+
   Ctrl+] brings it back · typing does not answer the question
 
 ────────────────────────────────────────────────────────────────────────────────
- ❯ Message hello
+ ❯
 ────────────────────────────────────────────────────────────────────────────────
 hello                                     ? digest needs you · /bots or Option+N
 
@@ -208,10 +208,7 @@ hello                                     ? digest needs you · /bots or Option+
 **120x40**
 
 ```text
-
-Today
-
-21:12  ? asked you a question                                                                               Ctrl+T Steps
+ ✻ Asked you a question (21:12)
 
 ? hello asks                                                                                              Expires in 23h
   Ship the release?
@@ -241,10 +238,13 @@ Today
 
 
 
+
+
+
   Ctrl+] brings it back · typing does not answer the question
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- ❯ Message hello
+ ❯
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 hello                                                                             ? digest needs you · /bots or Option+N
 
@@ -256,13 +256,11 @@ hello                                                                           
 
 ```text
 
-Today
-
  ❯ what changed on main since yesterday?
 
  ● Three merges: the lint fix, the changelog and the CI cache bump.
 
-21:12  ? asked you a question                                       Ctrl+T Steps
+ ✻ Asked you a question (21:12)
 
 ? hello asks                                                      Expires in 23h
   Ship the release?
@@ -272,10 +270,12 @@ Today
 
 
 
+
+
   Ctrl+] brings it back · typing does not answer the question
 
 ────────────────────────────────────────────────────────────────────────────────
- ❯ Message hello
+ ❯
 ────────────────────────────────────────────────────────────────────────────────
 hello                                     ? digest needs you · /bots or Option+N
 
@@ -285,13 +285,11 @@ hello                                     ? digest needs you · /bots or Option+
 
 ```text
 
-Today
-
  ❯ what changed on main since yesterday?
 
  ● Three merges: the lint fix, the changelog and the CI cache bump.
 
-21:12  ? asked you a question                                                                               Ctrl+T Steps
+ ✻ Asked you a question (21:12)
 
 ? hello asks                                                                                              Expires in 23h
   Ship the release?
@@ -317,10 +315,12 @@ Today
 
 
 
+
+
   Ctrl+] brings it back · typing does not answer the question
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- ❯ Message hello
+ ❯
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 hello                                                                             ? digest needs you · /bots or Option+N
 
@@ -332,16 +332,16 @@ hello                                                                           
 
 ```text
 
-Today
-
  ❯ what changed on main since yesterday?
 
  ● Three merges: the lint fix, the changelog and the CI cache bump.
 
-21:12  ? asked you a question                                       Ctrl+T Steps
+ ✻ Asked you a question (21:12)
 
 ? hello asks                                                      Expires in 23h
   Ship the release?
+
+
 
 
 
@@ -361,16 +361,16 @@ hello                                     ? digest needs you · /bots or Option+
 
 ```text
 
-Today
-
  ❯ what changed on main since yesterday?
 
  ● Three merges: the lint fix, the changelog and the CI cache bump.
 
-21:12  ? asked you a question                                                                               Ctrl+T Steps
+ ✻ Asked you a question (21:12)
 
 ? hello asks                                                                                              Expires in 23h
   Ship the release?
+
+
 
 
 
@@ -408,26 +408,26 @@ hello                                                                           
 
 ```text
 
-Today
-
  ❯ what changed on main since yesterday?
 
  ● Three merges: the lint fix, the changelog and the CI cache bump.
 
  ❯ is the release ready?
 
-21:12  ? asked you a question                                       Ctrl+T Steps
+ ✻ Asked you a question (21:12)
 
 ? hello asks                                                      Expires in 23h
   Ship the release?
 
  ❯ is the release ready?                                                sending…
+
+
   Ctrl+] brings it back · typing does not answer the question
 
  ✻ Working… (3s)
 
 ────────────────────────────────────────────────────────────────────────────────
- ❯ Message hello
+ ❯
 ────────────────────────────────────────────────────────────────────────────────
 hello                                     ? digest needs you · /bots or Option+N
 
@@ -437,15 +437,13 @@ hello                                     ? digest needs you · /bots or Option+
 
 ```text
 
-Today
-
  ❯ what changed on main since yesterday?
 
  ● Three merges: the lint fix, the changelog and the CI cache bump.
 
  ❯ is the release ready?
 
-21:12  ? asked you a question                                                                               Ctrl+T Steps
+ ✻ Asked you a question (21:12)
 
 ? hello asks                                                                                              Expires in 23h
   Ship the release?
@@ -467,12 +465,14 @@ Today
 
 
 
+
+
   Ctrl+] brings it back · typing does not answer the question
 
  ✻ Working… (3s)
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- ❯ Message hello
+ ❯
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 hello                                                                             ? digest needs you · /bots or Option+N
 
@@ -484,15 +484,13 @@ hello                                                                           
 
 ```text
 
-Today
-
  ❯ what changed on main since yesterday?
 
  ● Three merges: the lint fix, the changelog and the CI cache bump.
 
  ❯ is the release ready?
 
-21:12  ? asked you a question                                       Ctrl+T Steps
+ ✻ Asked you a question (21:12)
 
  ● Yes. CI is green and the changelog is merged.
 
@@ -500,10 +498,12 @@ Today
   Ship the release?
 
 
+
+
   Ctrl+] brings it back · typing does not answer the question
 
 ────────────────────────────────────────────────────────────────────────────────
- ❯ Message hello
+ ❯
 ────────────────────────────────────────────────────────────────────────────────
 hello                                     ? digest needs you · /bots or Option+N
 
@@ -513,15 +513,13 @@ hello                                     ? digest needs you · /bots or Option+
 
 ```text
 
-Today
-
  ❯ what changed on main since yesterday?
 
  ● Three merges: the lint fix, the changelog and the CI cache bump.
 
  ❯ is the release ready?
 
-21:12  ? asked you a question                                                                               Ctrl+T Steps
+ ✻ Asked you a question (21:12)
 
  ● Yes. CI is green and the changelog is merged.
 
@@ -545,10 +543,12 @@ Today
 
 
 
+
+
   Ctrl+] brings it back · typing does not answer the question
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- ❯ Message hello
+ ❯
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 hello                                                                             ? digest needs you · /bots or Option+N
 
@@ -560,15 +560,13 @@ hello                                                                           
 
 ```text
 
-Today
-
  ❯ what changed on main since yesterday?
 
  ● Three merges: the lint fix, the changelog and the CI cache bump.
 
  ❯ is the release ready?
 
-21:12  ? asked you a question                                       Ctrl+T Steps
+ ✻ Asked you a question (21:12)
 
 ? hello asks                                                      Expires in 23h
   Ship the release?
@@ -576,10 +574,12 @@ Today
 
 
 
+
+
   Ctrl+] brings it back · typing does not answer the question
 
 ────────────────────────────────────────────────────────────────────────────────
- ❯ Message hello
+ ❯
 ────────────────────────────────────────────────────────────────────────────────
 hello                                     ? digest needs you · /bots or Option+N
 
@@ -589,15 +589,13 @@ hello                                     ? digest needs you · /bots or Option+
 
 ```text
 
-Today
-
  ❯ what changed on main since yesterday?
 
  ● Three merges: the lint fix, the changelog and the CI cache bump.
 
  ❯ is the release ready?
 
-21:12  ? asked you a question                                                                               Ctrl+T Steps
+ ✻ Asked you a question (21:12)
 
 ? hello asks                                                                                              Expires in 23h
   Ship the release?
@@ -621,10 +619,12 @@ Today
 
 
 
+
+
   Ctrl+] brings it back · typing does not answer the question
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- ❯ Message hello
+ ❯
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 hello                                                                             ? digest needs you · /bots or Option+N
 
@@ -636,26 +636,26 @@ hello                                                                           
 
 ```text
 
-Today
-
  ❯ what changed on main since yesterday?
 
  ● Three merges: the lint fix, the changelog and the CI cache bump.
 
  ❯ is the release ready?
 
-21:12  ? asked you a question                                       Ctrl+T Steps
+ ✻ Asked you a question (21:12)
 
  × failed: executor exited 1
 
 ? hello asks                                                      Expires in 23h
   Ship the release?
 
+
+
 × bots: chat --message exited 1: executor exited 1 · Enter Type
   Ctrl+] brings it back · typing does not answer the question
 
 ────────────────────────────────────────────────────────────────────────────────
- ❯ Message hello
+ ❯
 ────────────────────────────────────────────────────────────────────────────────
 hello                                     ? digest needs you · /bots or Option+N
 
@@ -665,15 +665,13 @@ hello                                     ? digest needs you · /bots or Option+
 
 ```text
 
-Today
-
  ❯ what changed on main since yesterday?
 
  ● Three merges: the lint fix, the changelog and the CI cache bump.
 
  ❯ is the release ready?
 
-21:12  ? asked you a question                                                                               Ctrl+T Steps
+ ✻ Asked you a question (21:12)
 
  × failed: executor exited 1
 
@@ -696,11 +694,13 @@ Today
 
 
 
+
+
 × bots: chat --message exited 1: executor exited 1 · Enter Type
   Ctrl+] brings it back · typing does not answer the question
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- ❯ Message hello
+ ❯
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 hello                                                                             ? digest needs you · /bots or Option+N
 
@@ -712,13 +712,11 @@ hello                                                                           
 
 ```text
 
-Today
-
  ❯ what changed on main since yesterday?
 
  ● Three merges: the lint fix, the changelog and the CI cache bump.
 
-21:12  ? asked you a question                                       Ctrl+T Steps
+ ✻ Asked you a question (21:12)
 
  ❯ where is the release token kept?
 
@@ -728,10 +726,12 @@ Today
   Ship the release?
 
 
+
+
   Ctrl+] brings it back · typing does not answer the question
 
 ────────────────────────────────────────────────────────────────────────────────
- ❯ Message hello
+ ❯
 ────────────────────────────────────────────────────────────────────────────────
 hello                                     ? digest needs you · /bots or Option+N
 
@@ -741,13 +741,11 @@ hello                                     ? digest needs you · /bots or Option+
 
 ```text
 
-Today
-
  ❯ what changed on main since yesterday?
 
  ● Three merges: the lint fix, the changelog and the CI cache bump.
 
-21:12  ? asked you a question                                                                               Ctrl+T Steps
+ ✻ Asked you a question (21:12)
 
  ❯ where is the release token kept?
 
@@ -773,10 +771,12 @@ Today
 
 
 
+
+
   Ctrl+] brings it back · typing does not answer the question
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- ❯ Message hello
+ ❯
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 hello                                                                             ? digest needs you · /bots or Option+N
 
@@ -788,15 +788,13 @@ hello                                                                           
 
 ```text
 
-Today
-
  ❯ what changed on main since yesterday?
 
  ● Three merges: the lint fix, the changelog and the CI cache bump.
 
  ❯ is the release ready?
 
-21:12  ? asked you a question                                       Ctrl+T Steps
+ ✻ Asked you a question (21:12)
 
 ? hello asks                                                      Expires in 23h
   Ship the release?
@@ -804,10 +802,12 @@ Today
 
 
 
+
+
   Ctrl+] brings it back · typing does not answer the question
 
 ────────────────────────────────────────────────────────────────────────────────
- ❯ Message hello
+ ❯
 ────────────────────────────────────────────────────────────────────────────────
 hello                                     ? digest needs you · /bots or Option+N
 
@@ -817,15 +817,13 @@ hello                                     ? digest needs you · /bots or Option+
 
 ```text
 
-Today
-
  ❯ what changed on main since yesterday?
 
  ● Three merges: the lint fix, the changelog and the CI cache bump.
 
  ❯ is the release ready?
 
-21:12  ? asked you a question                                                                               Ctrl+T Steps
+ ✻ Asked you a question (21:12)
 
 ? hello asks                                                                                              Expires in 23h
   Ship the release?
@@ -849,10 +847,12 @@ Today
 
 
 
+
+
   Ctrl+] brings it back · typing does not answer the question
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- ❯ Message hello
+ ❯
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 hello                                                                             ? digest needs you · /bots or Option+N
 
@@ -864,13 +864,11 @@ hello                                                                           
 
 ```text
 
-Today
-
  ❯ what changed on main since yesterday?
 
  ● Three merges: the lint fix, the changelog and the CI cache bump.
 
-21:12  ? asked you a question                                       Ctrl+T Steps
+ ✻ Asked you a question (21:12)
 
 ? hello asks                                                      Expires in 23h
   Ship the release?
@@ -879,11 +877,13 @@ Today
 
 
 
+
+
 × bots: chat --transcript --json exited 1: conversation file … · Ctrl+P refresh
   Ctrl+] brings it back · typing does not answer the question
 
 ────────────────────────────────────────────────────────────────────────────────
- ❯ Message hello
+ ❯
 ────────────────────────────────────────────────────────────────────────────────
 Updated 2m ago                            ? digest needs you · /bots or Option+N
 
@@ -893,18 +893,18 @@ Updated 2m ago                            ? digest needs you · /bots or Option+
 
 ```text
 
-Today
-
  ❯ what changed on main since yesterday?
 
  ● Three merges: the lint fix, the changelog and the CI cache bump.
 
-21:12  ? asked you a question                                                                               Ctrl+T Steps
+ ✻ Asked you a question (21:12)
 
 ? hello asks                                                                                              Expires in 23h
   Ship the release?
 
   Messages from the last successful read stay on screen.
+
+
 
 
 
@@ -928,7 +928,7 @@ Today
   Ctrl+] brings it back · typing does not answer the question
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- ❯ Message hello
+ ❯
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 Updated 2m ago                                                                    ? digest needs you · /bots or Option+N
 
@@ -959,7 +959,7 @@ Updated 2m ago                                                                  
   Ctrl+] brings it back · typing does not answer the question
 
 ────────────────────────────────────────────────────────────────────────────────
- ❯ Message hello
+ ❯
 ────────────────────────────────────────────────────────────────────────────────
 hello                                     ? digest needs you · /bots or Option+N
 
@@ -1004,7 +1004,7 @@ hello                                     ? digest needs you · /bots or Option+
   Ctrl+] brings it back · typing does not answer the question
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- ❯ Message hello
+ ❯
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 hello                                                                             ? digest needs you · /bots or Option+N
 

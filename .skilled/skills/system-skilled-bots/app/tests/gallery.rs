@@ -61,7 +61,7 @@ use crate::common::sheet_lines::{every_glyph, every_ink, every_role, every_spaci
 /// The state count of each component, alphabetical, so a component cannot lose a state unnoticed.
 ///
 /// A component is a file under `src/components`, named without its `.rs`, and its count is the
-/// number of gallery entries it holds. The counts add up to the library's 269 states.
+/// number of gallery entries it holds. The counts add up to the library's 270 states.
 const STATES: [(&str, usize); 35] = [
     ("activity_row", 0),
     ("button_look", 6),
@@ -87,18 +87,18 @@ const STATES: [(&str, usize); 35] = [
     ("question_card", 7),
     ("rule", 6),
     ("schedule_line", 8),
-    ("scroll_marker", 12),
+    ("scroll_marker", 11),
     ("selection_mark", 1),
     ("sidebar", 11),
     ("slash_list", 8),
     ("status_line", 13),
     ("status_mark", 9),
-    ("step_row", 19),
-    ("timeline_event", 11),
+    ("step_row", 20),
+    ("timeline_event", 10),
     ("too_small", 3),
     ("turn", 14),
     ("welcome", 10),
-    ("working_line", 7),
+    ("working_line", 8),
 ];
 
 /// What a failure of the page test tells the reader to do.
@@ -888,13 +888,14 @@ fn composer_surroundings_keep_their_order_and_the_cursor_in_the_composer() {
                 };
                 let want = above_standing_rows(&drawn.rows, under);
                 assert!(
-                    drawn.rows[want].contains("and the tests?"),
+                    drawn.rows[want - 1].trim() == "Queued: and the tests?"
+                        && drawn.rows[want].contains("takes it back"),
                     "queued at {cols}x{rows}:\n{}",
                     drawn.rows.join("\n")
                 );
                 if framed {
                     assert!(
-                        drawn.rows[want - 1].contains("bots-ui: chat"),
+                        drawn.rows[want - 2].contains("bots-ui: chat"),
                         "notice above the queued line at {cols}x{rows}:\n{}",
                         drawn.rows.join("\n")
                     );
@@ -965,13 +966,22 @@ fn composer_surroundings_keep_their_order_and_the_cursor_in_the_composer() {
             );
             // No panel covers the input: one that fits under it docks there, and one that would
             // fill the body docks above it and takes the rows left.
-            // The menu is typed in the input itself, so its slash stands there and not the hint.
-            let input = if panel == "command menu" {
-                "/"
-            } else {
-                "Message hello"
+            // The menu is typed in the input itself, so its slash stands there. Help takes the page
+            // from the conversation and keeps the hint; under the fields the input stands empty.
+            let input = match panel {
+                "command menu" => "/",
+                "help" => "Message hello",
+                _ => "",
             };
             let drawn = surroundings(&state, cols, rows, input, panel);
+            if input.is_empty() {
+                assert_eq!(
+                    drawn.rows[drawn.prompt].trim(),
+                    "\u{276f}",
+                    "the {panel} at {cols}x{rows} covered the input:\n{}",
+                    drawn.rows.join("\n")
+                );
+            }
             assert!(
                 drawn.prompt < status_row,
                 "the {panel} at {cols}x{rows} covered the input:\n{}",

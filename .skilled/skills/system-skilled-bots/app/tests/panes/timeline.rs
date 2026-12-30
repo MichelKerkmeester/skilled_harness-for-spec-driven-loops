@@ -10,15 +10,18 @@ use bots_tui::components::timeline_event::expired_line;
 use bots_tui::ids::{BotId, ItemId, Surface};
 use bots_tui::keys::Key;
 use bots_tui::layout::chat::block::block_rows;
-use bots_tui::layout::chat::{card_drawn, chat_width, chat_window, chat_window_rows, ChatLine};
+use bots_tui::layout::chat::{
+    card_drawn, chat_width, chat_window, chat_window_rows, working_line_stands, ChatLine,
+};
 use bots_tui::model::{
     InboxItem, ItemEntry, ItemState, KeptTree, Message, Role, RunDelivery, RunDetail, RunEntry,
     RunExit, SinceApproval, StandingGrant, StatusLastRun, StatusRow, TimelineEntry,
     TimelinePayload, Transcript,
 };
 use bots_tui::state::{
-    AnswerError, AnswerOk, ChatOk, ChatQueued, ChatSending, Effect, FailKind, FileList, FollowEnd,
-    Msg, OverlayView, Payload, Read, Scope, Source, State, StatusLine, TakeBack, TranscriptSearch,
+    AnswerError, AnswerOk, ChatMode, ChatOk, ChatQueued, ChatSending, Effect, FailKind, FileList,
+    FollowEnd, Msg, OverlayView, Payload, Read, Scope, Source, State, StatusLine, TakeBack,
+    TranscriptSearch,
 };
 use bots_tui::style::look::{Look, Tier};
 use bots_tui::style::sheet::SHEET;
@@ -89,7 +92,7 @@ fn failed_detail() -> RunDetail {
         delivery: vec![RunDelivery {
             channel: "telegram".to_string(),
             target: "ops".to_string(),
-            state: "sent".to_string(),
+            state: "delivered".to_string(),
             evidence: None,
         }],
         run_folder: "/state/runs/20261125T210404Z-e7d1c0a5".to_string(),
@@ -126,6 +129,18 @@ fn expired_items(n: usize) -> Vec<TimelineEntry> {
         .collect()
 }
 
+/// Every row of the shown run's page, walked down with PageDown, so a row below a short window is
+/// read too.
+fn run_page_rows(state: &mut State, cols: u16, rows: u16) -> Vec<String> {
+    let mut seen = Vec::new();
+    for _ in 0..12 {
+        let drawn = draw_frame(state, cols, rows, Options::default());
+        seen.extend(drawn.iter().map(|row| row.trim_end().to_string()));
+        press(state, Key::PageDown);
+    }
+    seen
+}
+
 /// Opens the command menu and types a filter into it.
 fn type_in_menu(state: &mut State, filter: &str) {
     press(state, Key::Ctrl('p'));
@@ -134,14 +149,12 @@ fn type_in_menu(state: &mut State, filter: &str) {
     }
 }
 
-/// The run detail opens from the menu entry for the page's run and reads that run, then draws
-/// its diagnosis, its fields, its steps and its record on the sheet, and Esc closes it, at every
-/// size. The sheet clips at narrow widths by design, so every phrase and the no-cut check are read
-/// on a frame wide enough to hold every row whole, and the narrow sizes read the section headings.
+/// The run detail opens from the menu entry for the page's run and reads that run, then draws what
+/// the run did, how it ended and what it left as a page of the conversation, and Esc closes it, at
+/// every size. A row wider than the window wraps there, so only the rows that fit are read whole.
 #[test]
 fn run_detail_opens_from_the_menu_and_draws_reason_times_and_steps() {
     for (cols, rows) in std::iter::once((120, 40)).chain(SIZES) {
-        let wide = cols >= 120;
         let mut state = page_with(cols, rows, vec![failed_run()]);
         state.timelines.in_flight = false;
         type_in_menu(&mut state, "detail");
@@ -181,82 +194,44 @@ fn run_detail_opens_from_the_menu_and_draws_reason_times_and_steps() {
                 }),
             },
         );
-        let mut seen = String::new();
-        // The sheet pages through its rows, so every row is read by walking it down. Only the
-        // page's own columns are kept, and wrapped rows are joined so a phrase reads whole.
-        for _ in 0..12 {
-            let drawn = draw_frame(&state, cols, rows, Options::default());
-            let page: String = drawn
-                .iter()
-                .map(|row| {
-                    row.chars()
-                        .skip(usize::from(main.x))
-                        .take(usize::from(main.width))
-                        .collect::<String>()
-                })
-                .collect::<Vec<_>>()
-                .join(" ");
-            seen.push_str(&page);
-            seen.push(' ');
-            press(&mut state, Key::PageDown);
-        }
-        let flat = seen.split_whitespace().collect::<Vec<_>>().join(" ");
-        if !wide {
-            for text in [
-                "RUN DETAIL",
-                "× failed",
-                "WHAT HAPPENED",
-                "WHERE TO LOOK",
-                "RUN RECORD",
-            ] {
-                assert!(
-                    flat.contains(text),
-                    "{cols}x{rows}: the sheet never drew {text:?}:\n{seen}"
-                );
-            }
-        }
-        let phrases: &[&str] = if wide {
-            &[
-                "RUN DETAIL",
-                "× failed after 30m · Ran out of time",
-                "ran past 30 minutes",
-                "Local changes kept",
-                "2 files changed",
-                "Delivery sent",
-                "Telegram / ops",
-                "Answer",
-                "Partial notes before the timeout.",
-                "WHAT HAPPENED",
-                "Started on schedule",
-                "Sent to ops on telegram",
-                "Kept the working tree for inspection",
-                "WHERE TO LOOK",
-                "Tree",
-                "/trees/hello-1",
-                "Branch",
-                "bots/hello-1",
-                "Reason",
-                "timeout (budget)",
-                "Evidence",
-                "RUN RECORD",
-                "ID",
-                "20261125T210404Z-e7d1c0a5",
-                "Duration",
-                "30.0 min",
-                "Cost",
-                "$0.0123",
-            ]
-        } else {
-            &[]
-        };
-        for text in phrases {
+        let seen = run_page_rows(&mut state, cols, rows);
+        // What every size holds whole: how the run started, how it ended and what it left.
+        for row in [
+            " ● Start on schedule",
+            "   Partial notes before the timeout.",
+            " ● Send Telegram / ops",
+            "   └ Delivery sent",
+            " ● Ran out of time",
+            "   └ Failed · budget · timeout",
+            "   ran past 30 minutes",
+            "   ◉ Kept: 2 files changed",
+            "   ◉ Folder: /trees/hello-1",
+            "   ◉ Branch: bots/hello-1",
+            "   ◉ Record: /state/runs/20261125T210404Z-e7d1c0a5",
+            " ✻ Run failed after 30m 00s (25 Nov 21:04)",
+            "   Run 20261125T210404Z-e7d1c0a5",
+            " /ask why for the reason · Ctrl+T shows the steps · Esc goes back",
+        ] {
+            let narrow = usize::from(cols) < row.chars().count() + 1;
             assert!(
-                flat.contains(text),
-                "{cols}x{rows}: the sheet never drew {text:?}:\n{seen}"
+                narrow || seen.iter().any(|drawn| drawn == row),
+                "{cols}x{rows}: the page never drew {row:?}: {seen:#?}"
             );
         }
-        if wide {
-            assert!(!seen.contains('…'), "{cols}x{rows}: a row was cut:\n{seen}");
+        assert!(
+            seen.iter().any(|row| row.ends_with("$0.0123")),
+            "{cols}x{rows}: the footer shows no cost: {seen:#?}"
+        );
+        // The input stands on the run's page with its prompt and nothing typed.
+        assert!(
+            seen.iter().any(|row| row == " ❯"),
+            "{cols}x{rows}: {seen:#?}"
+        );
+        if cols >= 120 {
+            assert!(
+                !seen.iter().any(|row| row.contains('…')),
+                "{cols}x{rows}: a row was cut: {seen:#?}"
+            );
         }
 
         press(&mut state, Key::Esc);
@@ -566,8 +541,8 @@ fn withdrawn_questions_fold_beside_expired_with_both_counts() {
     );
 }
 
-/// The run detail sheet draws the since-approval fact on the run record line with nothing clipped
-/// at a wide size; at narrow widths the facts line drops its rightmost pairs by design.
+/// The line that closes a run's page counts the runs done since its approval, with nothing clipped
+/// at a wide size.
 #[test]
 fn run_detail_draws_the_success_line_since_approval() {
     let detail = RunDetail {
@@ -578,55 +553,35 @@ fn run_detail_draws_the_success_line_since_approval() {
         }),
         ..failed_detail()
     };
-    for (cols, rows) in [(140, 40)] {
-        let mut state = page_with(cols, rows, vec![failed_run()]);
-        state.timelines.in_flight = false;
-        type_in_menu(&mut state, "detail");
-        press(&mut state, Key::Enter);
-        update(
-            &mut state,
-            Msg::RunShown {
-                run_id: "20261125T210404Z-e7d1c0a5".to_string(),
-                outcome: Ok(Read {
-                    payload: Payload::Run(Box::new(detail.clone())),
-                    warning: None,
-                }),
-            },
-        );
-        let main = bots_tui::layout::frame::body_rect(&state);
-        let mut seen = String::new();
-        for _ in 0..12 {
-            let drawn = draw_frame(&state, cols, rows, Options::default());
-            let page: String = drawn
-                .iter()
-                .map(|row| {
-                    row.chars()
-                        .skip(usize::from(main.x))
-                        .take(usize::from(main.width))
-                        .collect::<String>()
-                })
-                .collect::<Vec<_>>()
-                .join(" ");
-            seen.push_str(&page);
-            seen.push(' ');
-            press(&mut state, Key::PageDown);
-        }
-        let flat = seen.split_whitespace().collect::<Vec<_>>().join(" ");
-        assert!(
-            flat.contains("Since approval"),
-            "{cols}x{rows}: the sheet never drew Since approval:\n{seen}"
-        );
-        assert!(
-            flat.contains("2 of 2 runs done"),
-            "{cols}x{rows}: the sheet never drew the success line:\n{seen}"
-        );
-        assert!(!seen.contains('…'), "{cols}x{rows}: a row was cut:\n{seen}");
-    }
+    let (cols, rows) = (140, 40);
+    let mut state = page_with(cols, rows, vec![failed_run()]);
+    state.timelines.in_flight = false;
+    type_in_menu(&mut state, "detail");
+    press(&mut state, Key::Enter);
+    update(
+        &mut state,
+        Msg::RunShown {
+            run_id: "20261125T210404Z-e7d1c0a5".to_string(),
+            outcome: Ok(Read {
+                payload: Payload::Run(Box::new(detail.clone())),
+                warning: None,
+            }),
+        },
+    );
+    let seen = run_page_rows(&mut state, cols, rows);
+    let closing = " ✻ Run failed after 30m 00s (25 Nov 21:04 · 2 of 2 runs done since approval)";
+    assert!(
+        seen.iter().any(|row| row == closing),
+        "{cols}x{rows}: the page never drew the runs since approval: {seen:#?}"
+    );
+    assert!(
+        !seen.iter().any(|row| row.contains('…')),
+        "{cols}x{rows}: a row was cut: {seen:#?}"
+    );
 }
 
-/// The run detail sheet at 100 columns leads with the diagnosis before the metadata: the title
-/// line draws `RUN DETAIL` first, then the `× failed` row, then the `WHAT HAPPENED`,
-/// `WHERE TO LOOK` and `RUN RECORD` sections in that order.
+/// A run's page at 100 columns reads in order: how the run started, what went wrong, what it left,
+/// the line that closes it and the run's id.
 #[test]
 fn run_detail_leads_with_the_diagnosis_before_the_sections() {
     let (cols, rows) = (100, 40);
@@ -644,42 +599,21 @@ fn run_detail_leads_with_the_diagnosis_before_the_sections() {
             }),
         },
     );
-    let main = bots_tui::layout::frame::body_rect(&state);
-    let mut seen = String::new();
-    for _ in 0..12 {
-        let drawn = draw_frame(&state, cols, rows, Options::default());
-        let page: String = drawn
-            .iter()
-            .map(|row| {
-                row.chars()
-                    .skip(usize::from(main.x))
-                    .take(usize::from(main.width))
-                    .collect::<String>()
-            })
-            .collect::<Vec<_>>()
-            .join(" ");
-        seen.push_str(&page);
-        seen.push(' ');
-        press(&mut state, Key::PageDown);
-    }
-    let flat = seen.split_whitespace().collect::<Vec<_>>().join(" ");
-    let title = flat.find("RUN DETAIL").expect("the title draws RUN DETAIL");
-    let diagnosis = flat
-        .find("× failed")
-        .expect("the diagnosis says that it failed");
-    let happened = flat
-        .find("WHAT HAPPENED")
-        .expect("the WHAT HAPPENED section draws");
-    let look = flat
-        .find("WHERE TO LOOK")
-        .expect("the WHERE TO LOOK section draws");
-    let record = flat
-        .find("RUN RECORD")
-        .expect("the RUN RECORD section draws");
-    assert!(
-        title < diagnosis && diagnosis < happened && happened < look && look < record,
-        "the sheet draws the title, diagnosis, WHAT HAPPENED, WHERE TO LOOK and RUN RECORD in order:\n{flat}"
-    );
+    let seen = run_page_rows(&mut state, cols, rows);
+    let at = |words: &str| {
+        seen.iter()
+            .position(|row| row == words)
+            .unwrap_or_else(|| panic!("the page never drew {words:?}: {seen:#?}"))
+    };
+    let order = [
+        at(" ● Start on schedule"),
+        at(" ● Ran out of time"),
+        at("   ran past 30 minutes"),
+        at("   ◉ Folder: /trees/hello-1"),
+        at(" ✻ Run failed after 30m 00s (25 Nov 21:04)"),
+        at("   Run 20261125T210404Z-e7d1c0a5"),
+    ];
+    assert!(order.is_sorted(), "the page draws out of order: {seen:#?}");
 }
 
 /// The health and the settings sheets take the page's full height: on a tall frame whose page
@@ -722,7 +656,7 @@ fn health_and_settings_sheets_cover_the_welcome_block() {
         }),
     );
     let frame = draw_frame(&state, cols, rows, Options::default());
-    for words in ["bots ready", "Last run"] {
+    for words in ["to see all", "has no conversation yet"] {
         assert!(
             frame.iter().any(|row| row.contains(words)),
             "the fixture draws no {words:?} row:\n{}",
@@ -735,7 +669,7 @@ fn health_and_settings_sheets_cover_the_welcome_block() {
     let frame = draw_frame(&state, cols, rows, Options::default());
     for row in &frame {
         assert!(
-            !row.contains("bots ready") && !row.contains("Last run"),
+            !row.contains("to see all") && !row.contains("has no conversation yet"),
             "the health sheet left the welcome block on show: {row:?}"
         );
     }
@@ -749,7 +683,7 @@ fn health_and_settings_sheets_cover_the_welcome_block() {
     let frame = draw_frame(&state, cols, rows, Options::default());
     for row in &frame {
         assert!(
-            !row.contains("bots ready") && !row.contains("Last run"),
+            !row.contains("to see all") && !row.contains("has no conversation yet"),
             "the settings sheet left the welcome block on show: {row:?}"
         );
     }
@@ -937,7 +871,7 @@ fn a_run_at_work_draws_its_last_four_steps() {
     );
     assert_eq!(cells(&rows[2]), "× Run npm run lint exit 1");
     assert_eq!(cells(&rows[3]), "◐ Run npm run build 41s");
-    assert_eq!(cells(&rows[4]), "✻ Working… (12m) Ctrl+T Steps");
+    assert_eq!(cells(&rows[4]), "✻ Working… (12m · Ctrl+T steps)");
     let page = page_rows(&state).join("\n");
     for gone in [
         "◐ working",
@@ -951,8 +885,9 @@ fn a_run_at_work_draws_its_last_four_steps() {
     }
 }
 
-/// Every fact ends in the column the working line's key ends in, and every mark stands under the
-/// marks of the messages, at each width the page draws the block in.
+/// Every fact of a step ends in the last column, and every mark stands under the marks of the
+/// messages, at each width the page draws the block in. The working line names its key in its
+/// brackets, right after its facts.
 #[test]
 fn the_steps_line_up_with_the_working_line() {
     for cols in [38, 52, 59, 60, 80, 100, 120, 200] {
@@ -966,9 +901,15 @@ fn the_steps_line_up_with_the_working_line() {
         let wide = bots_tui::layout::chat::text_column(&state) == 7;
         assert_eq!(last - first, if wide { 3 } else { 2 }, "{cols}: {page:#?}");
         assert!(line > last, "{cols}: {page:#?}");
-        assert!(page[line].contains("Ctrl+T"), "{cols}: {page:#?}");
+        let working = page[line].trim_end();
+        assert!(
+            working.starts_with(" ✻ Working… (12m · ") && working.ends_with(')'),
+            "{cols}: {page:#?}"
+        );
+        assert!(working.contains("Ctrl+T"), "{cols}: {page:#?}");
         let end = |row: &String| row.trim_end().chars().count();
-        assert_eq!(end(&page[last]), end(&page[line]), "{cols}: {page:#?}");
+        assert_eq!(end(&page[last]), usize::from(cols), "{cols}: {page:#?}");
+        assert_eq!(end(&page[last - 1]), usize::from(cols), "{cols}: {page:#?}");
         for row in page[first..=last].iter().chain([&page[line]]) {
             let mark = row.chars().position(|c| "◐∴✻✓×".contains(c));
             let column = bots_tui::layout::chat::step_column();
@@ -983,8 +924,8 @@ fn a_narrow_page_draws_three_steps_and_no_count() {
     let state = watched(59, 20);
     let rows = rows_from(&state, "∴ Think", 4);
     assert!(rows[2].starts_with("◐ Run"), "{rows:#?}");
-    assert!(rows[3].starts_with("✻ Working… (12m)"), "{rows:#?}");
-    assert!(!page_rows(&state).join("\n").contains("steps"));
+    assert_eq!(rows[3], "✻ Working… (12m · Ctrl+T steps)", "{rows:#?}");
+    assert!(!page_rows(&state).join("\n").contains("steps not shown"));
 }
 
 /// A run keeps the fact row its log gave while no step is held and while the steps held are of
@@ -995,7 +936,7 @@ fn a_run_without_held_steps_keeps_its_rows() {
         let page = page_rows(state);
         let has = |words: &str| page.iter().any(|row| row.contains(words));
         assert!(has("last event assistant, 2.0 KB"), "{page:#?}");
-        assert!(has("✻ Working… (12m)"), "{page:#?}");
+        assert!(has("✻ Working… (12m · Ctrl+T steps)"), "{page:#?}");
         assert!(!has("◐ working") && !has("5 steps"), "{page:#?}");
     };
     let mut state = page_with(80, 24, Vec::new());
@@ -1008,21 +949,20 @@ fn a_run_without_held_steps_keeps_its_rows() {
     state.steps.run_id = Some("20261125T200000Z-00000000".to_string());
     plain(&state);
 
-    // A run that lost its runner says why on its head, and its held steps stand under it.
+    // A run that lost its runner says why on the line that closes it, under its held steps.
     let mut state = watched(80, 40);
     let mut left = run_at_work("working");
     left.reason = Some("leftover-child".to_string());
     land_run(&mut state, left);
-    let page = page_rows(&state).join("\n");
-    assert!(page.contains("◐ working 12m · leftover-child"), "{page}");
-    // The held steps stand under the head that says why.
-    let head = page
-        .find("◐ working 12m · leftover-child")
-        .expect("the head draws");
-    let steps = page.find("npm run build").expect("the held steps draw");
+    let page = page_rows(&state);
+    let at = |words: &str| page.iter().position(|row| row.contains(words));
+    let closing = page
+        .iter()
+        .position(|row| row == "✻ Working 12m (21:02) · leftover-child");
+    assert!(closing.is_some(), "{page:#?}");
     assert!(
-        steps > head,
-        "the steps do not stand under the head: {page}"
+        at("npm run build").is_some_and(|step| Some(step) < closing),
+        "{page:#?}"
     );
 }
 
@@ -1042,7 +982,7 @@ fn one_follow_reads_the_shown_run() {
         assert_eq!(follow_effects(&effects), (0, 0), "{key:?}");
     }
     assert!(state.live.is_none());
-    assert!(page_rows(&state).join("\n").contains("Ctrl+T Steps"));
+    assert!(page_rows(&state).join("\n").contains("Ctrl+T steps"));
 
     let mut state = page_with(80, 24, Vec::new());
     let effects = land_run(&mut state, run_at_work("done"));
@@ -1083,11 +1023,14 @@ fn a_send_draws_the_steps_under_its_working_line() {
     let page = page_rows(&state);
     let working = page
         .iter()
-        .position(|row| row.contains("Working… (12m)"))
+        .position(|row| row.contains("Working… (12m · "))
         .unwrap_or_else(|| panic!("no fixed working row: {page:#?}"));
     let steps = &page[working - 4..working];
     let cells = |row: &str| row.split_whitespace().collect::<Vec<_>>().join(" ");
-    assert!(page[working].ends_with("Ctrl+T Steps"), "{page:#?}");
+    assert_eq!(
+        page[working], "✻ Working… (12m · Ctrl+T steps)",
+        "{page:#?}"
+    );
     assert!(!page[working].contains('◐'), "{page:#?}");
     assert!(
         cells(&steps[0]).starts_with("∴ Think I will check"),
@@ -1095,7 +1038,7 @@ fn a_send_draws_the_steps_under_its_working_line() {
     );
     assert!(steps[3].starts_with("◐ Run"), "{page:#?}");
     let page = page.join("\n");
-    assert_eq!(page.matches("Ctrl+T Steps").count(), 1, "{page}");
+    assert_eq!(page.matches("Ctrl+T steps").count(), 1, "{page}");
     assert!(!page.contains("Esc to stop"), "{page}");
 
     let asked = TimelineEntry::Item(ItemEntry {
@@ -1111,7 +1054,7 @@ fn a_send_draws_the_steps_under_its_working_line() {
     payload.entries.push(asked);
     let page = page_rows(&state).join("\n");
     assert!(
-        page.contains("Which channel?") && page.contains("Working… (12m)"),
+        page.contains("Which channel?") && page.contains("Working… (12m · "),
         "{page}"
     );
     assert!(!page.contains("npm run build"), "{page}");
@@ -1129,7 +1072,7 @@ fn a_send_draws_no_step_of_the_run_before_it() {
         started_at: state.now,
     });
     let page = page_rows(&state).join("\n");
-    assert!(page.contains(" Working… (0s)"), "{page}");
+    assert!(page.contains("✻ Working… (0s · Ctrl+T steps)"), "{page}");
     assert!(!page.contains("npm run build"), "{page}");
 }
 
@@ -1142,7 +1085,10 @@ fn the_reply_stands_under_the_row_of_its_run() {
     land_run(&mut state, run_at_work("done"));
     land(&mut state, Payload::Chat(talk(1, Some("All fixed."))));
     let page = page_rows(&state).join("\n");
-    assert!(page.contains("✓ done"), "{page}");
+    assert!(
+        page_rows(&state).contains(&"✻ Turn ended (21:02)".to_string()),
+        "{page}"
+    );
     assert!(
         page.contains("All fixed.") && !page.contains(" steps"),
         "{page}"
@@ -1161,45 +1107,42 @@ fn the_reply_stands_under_the_row_of_its_run() {
         "type": "end", "outcome": "completed", "at": "2026-11-25T21:14:04.000Z"
     });
     land_records(&mut state, &[end.clone()]);
-    let rows = rows_from(&state, "5 steps", 3);
-    // The kept head carries the clock, the mark and the standing, and no key hint.
-    assert!(
-        rows[0].starts_with("21:02  ✓ done in 12m · 5 steps"),
-        "{rows:#?}"
-    );
-    assert!(
-        !rows[0].contains("Ctrl+T"),
-        "the kept head carries a key hint: {rows:#?}"
-    );
-    // The rows under the head are the kept steps, and the reply stands under them all.
-    let page = page_rows(&state).join("\n");
-    assert!(page.contains("● All fixed."), "{page}");
+    // The closing line carries the length, the steps and the clock, and no key hint.
+    let closing = |state: &State| {
+        let rows = page_rows(state);
+        let found = rows
+            .iter()
+            .find(|row| row.starts_with("✻ Turn ") || row.starts_with("✻ Asked "));
+        found
+            .cloned()
+            .unwrap_or_else(|| panic!("no closing line: {rows:#?}"))
+    };
+    assert_eq!(closing(&state), "✻ Turn took 12m (5 steps · 21:02)");
+    // The reply stands above the line that closes its turn.
+    let rows = page_rows(&state);
+    let at = |words: &str| rows.iter().position(|row| row.contains(words));
+    assert!(at("● All fixed.") < at("✻ Turn took"), "{rows:#?}");
     for (outcome, reason, words) in [
         (
             "failed",
             "timeout",
-            "× failed after 12m · 5 steps · Ran out of time",
+            "✻ Turn failed after 12m (5 steps · 21:02) · /ask why for the reason",
         ),
         (
             "failed",
             "stopped-by-operator",
-            "⊘ stopped after 12m · 5 steps",
+            "✻ Turn stopped after 12m (5 steps · 21:02)",
         ),
-        ("awaiting-decision", "", "? asked you a question"),
+        (
+            "awaiting-decision",
+            "",
+            "✻ Asked you a question (5 steps · 21:02)",
+        ),
     ] {
         end["outcome"] = outcome.into();
         end["reason"] = reason.into();
         state.steps.end = Some(serde_json::from_value(end.clone()).expect("an end"));
-        let rows = rows_from(&state, "21:02  ", 9);
-        // The kept head names how the run ended, with no key hint on it.
-        assert!(
-            rows.iter().any(|row| row.contains(words)),
-            "{words}: {rows:#?}"
-        );
-        assert!(
-            !rows[0].contains("Ctrl+T"),
-            "the kept head carries a key hint: {rows:#?}"
-        );
+        assert_eq!(closing(&state), words);
     }
 }
 
@@ -1209,10 +1152,28 @@ fn held_lines(state: &State) -> Vec<ChatLine> {
     let turn = |line: &ChatLine| {
         matches!(
             line,
-            ChatLine::Earlier(..) | ChatLine::Text(_) | ChatLine::Head(_)
+            ChatLine::EarlierLines(..) | ChatLine::Text(_) | ChatLine::Head(_)
         )
     };
     window.into_iter().filter(turn).collect()
+}
+
+/// The turn lines a scrolled window gives up at its foot while the working row stands: the working
+/// row, the blank over it and the blank over the input take those rows.
+const WORKING_TAKES: usize = 3;
+
+/// The scrolled window still opens on the same line. `whole` is the number of turn lines it draws
+/// with no working row, so a window with none shows every held line again and one with a working
+/// row is short by exactly the rows that row takes, which the marker under the window counts.
+fn assert_top_held(state: &State, held: &[ChatLine], whole: usize, what: &str) {
+    let now = held_lines(state);
+    let expected = match working_line_stands(state) {
+        true => whole - WORKING_TAKES,
+        false => whole,
+    };
+    assert_eq!(now.len(), expected, "{what}: {now:#?}");
+    let shared = held.len().min(now.len());
+    assert_eq!(held[..shared], now[..shared], "{what}");
 }
 
 /// A window the operator scrolled up keeps its lines while the block comes, grows and rolls, when
@@ -1234,7 +1195,12 @@ fn a_scrolled_window_holds_still_through_the_whole_run() {
         state.chat_view.scroll_from_bottom = 20;
         let held = held_lines(&state);
         assert!(held.len() > 6, "{held:#?}");
-        let still = |state: &State, what: &str| assert_eq!(held_lines(state), held, "{at}: {what}");
+        // A send still out already has the working row on the page.
+        assert_eq!(working_line_stands(&state), sending, "{at}");
+        let whole = held.len() + usize::from(sending) * WORKING_TAKES;
+        let still = |state: &State, what: &str| {
+            assert_top_held(state, &held, whole, &format!("{at}: {what}"));
+        };
         land_run(&mut state, run_at_work("working"));
         still(&state, "the run begins");
         for record in five_steps() {
@@ -1295,7 +1261,10 @@ fn a_scrolled_window_holds_still_when_the_page_changes_at_both_ends() {
     let held = turns(&state);
     assert!(held.len() > 6, "{held:#?}");
     land_run(&mut state, run_at_work("working"));
-    assert_eq!(turns(&state), held);
+    let after = turns(&state);
+    // The working row takes its rows from the foot, and no other held line leaves the window.
+    assert_eq!(after.len(), held.len() - WORKING_TAKES, "{after:#?}");
+    assert_eq!(held[..after.len()], after[..]);
 }
 
 /// A window scrolled up inside the reply keeps its lines when the line above that reply goes,
@@ -1446,109 +1415,127 @@ fn a_run_at_work_equals_the_drawing() {
             120,
             40,
             "
-        ● Run git status                                                                                              no output
+        ● Run git status
+          └ Done (no output)
 
-        ∴ Reading the form
+        ∴ Thinking: Reading the form
 
           The lookup can time out. I will check how the lookup client reports a timeout before I change the form.
 
-        ● Edit src/checkout/address-form.tsx                                                                              +3 -1
-          - 1 a
-          + 1 b
-          + 2 c
-          + 3 d
+        ● Edit src/checkout/address-form.tsx
+          ├ +3 -1 at line 1
+          │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+          │ ▌ 1- │  a
+          │ ▌ 1+ │  b
+          │ ▌ 2+ │  c
+          │ ▌ 3+ │  d
+          │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+          └ +3 -1 · 1 place
 
         ● Running 2 shell commands… · 1 failed (Ctrl+O to toggle)
-        ● Run npm run build                                                                                       0 lines · 41s",
+          └ npm run build                                                                                        0 lines · 41s",
         ),
         (
             80,
             24,
             "
-        ▸ 1 step not shown
-        ∴ Reading the form
-
-          The lookup can time out. I will check how the lookup client reports a timeout
-          before I change the form.
-
-        ● Edit src/checkout/address-form.tsx                                      +3 -1
-          - 1 a
-          + 1 b
-          + 2 c
-          + 3 d
+        ● Edit src/checkout/address-form.tsx
+          ├ +3 -1 at line 1
+          │ ──────────────────────────────────────────────────────────────────────────
+          │ ▌ 1- │  a
+          │ ▌ 1+ │  b
+          │ ▌ 2+ │  c
+          │ ▌ 3+ │  d
+          │ ──────────────────────────────────────────────────────────────────────────
+          └ +3 -1 · 1 place
 
         ● Running 2 shell commands… · 1 failed (Ctrl+O to toggle)
-        ● Run npm run build                                               0 lines · 41s",
+          └ npm run build                                                0 lines · 41s",
         ),
         (
             80,
             32,
             "
-        ● Run git status                                                      no output
+        ● Run git status
+          └ Done (no output)
 
-        ∴ Reading the form
+        ∴ Thinking: Reading the form
 
           The lookup can time out. I will check how the lookup client reports a timeout
           before I change the form.
 
-        ● Edit src/checkout/address-form.tsx                                      +3 -1
-          - 1 a
-          + 1 b
-          + 2 c
-          + 3 d
+        ● Edit src/checkout/address-form.tsx
+          ├ +3 -1 at line 1
+          │ ──────────────────────────────────────────────────────────────────────────
+          │ ▌ 1- │  a
+          │ ▌ 1+ │  b
+          │ ▌ 2+ │  c
+          │ ▌ 3+ │  d
+          │ ──────────────────────────────────────────────────────────────────────────
+          └ +3 -1 · 1 place
 
         ● Running 2 shell commands… · 1 failed (Ctrl+O to toggle)
-        ● Run npm run build                                               0 lines · 41s",
+          └ npm run build                                                0 lines · 41s",
         ),
         (
             46,
             32,
             "
-        ● Run git status                    no output
+        ● Run git status
+          └ Done (no output)
 
-        ∴ Reading the form
+        ∴ Thinking: Reading the form
 
           The lookup can time out. I will check how
           the lookup client reports a timeout before
           I change the form.
 
-        ● Edit address-form.tsx                 +3 -1
-          - 1 a
-          + 1 b
-          + 2 c
-          + 3 d
+        ● Edit address-form.tsx
+          ├ +3 -1 at line 1
+          │ ────────────────────────────────────────
+          │ ▌ 1- │  a
+          │ ▌ 1+ │  b
+          │ ▌ 2+ │  c
+          │ ▌ 3+ │  d
+          │ ────────────────────────────────────────
+          └ +3 -1 · 1 place
 
         ● Running 2 shell commands… · 1 failed
-        ● Run npm run build             0 lines · 41s",
+          └ npm run build              0 lines · 41s",
         ),
         (
             32,
             32,
             "
-        ● Run git status      no output
+        ● Run git status
+          └ Done (no output)
 
-        ∴ Reading the form
+        ∴ Thinking: Reading the form
 
           The lookup can time out. I
           will check how the lookup
           client reports a timeout
           before I change the form.
 
-        ● Edit address-form.tsx   +3 -1
-          - 1 a
-          + 1 b
-          + 2 c
-          + 3 d
+        ● Edit address-form.tsx
+          ├ +3 -1 at line 1
+          │ ──────────────────────────
+          │ ▌ 1- │  a
+          │ ▌ 1+ │  b
+          │ ▌ 2+ │  c
+          │ ▌ 3+ │  d
+          │ ──────────────────────────
+          └ +3 -1 · 1 place
 
         ● Running 2 shell c… · 1 failed
-        ● Run npm run bu… 0 lines · 41s",
+          └ npm run bui… 0 lines · 41s",
         ),
     ] {
         let drawn = drawing(drawn);
         let mut state = sent(cols, rows);
         land_records(&mut state, &[printed()]);
-        // The drawing opens on the oldest step the page still shows, or on the count of those it
-        // does not.
+        // The drawing opens on the oldest step the page still shows. In the short window the
+        // newest edit stands whole and the steps before it have scrolled above it.
         assert_eq!(
             drawn_from(&state, &drawn[0], drawn.len()),
             drawn,
@@ -1578,7 +1565,7 @@ fn a_thought_stands_whole_in_the_chat() {
     for cols in [120, 80, 46] {
         let state = thinking(cols, 36, words);
         let wanted = [
-            "∴ Reading the form",
+            "∴ Thinking: Reading the form",
             "",
             "  It has no error state.",
             "",
@@ -1677,8 +1664,40 @@ fn steps_without_room_are_counted() {
     );
 }
 
-/// A finished command folds to one line with the count of what it printed, so it goes before an
-/// older thought and the thought ends in the rows that are left. While a newer command runs, the
+/// The rows a failed command that printed 25 lines takes on the page: its line and how it ended,
+/// then, where there is room, the end of what it printed under the count of the lines above.
+fn assert_ends_on_its_last_lines(drawn: &[String], at: usize, what: &str) {
+    assert!(drawn[at].ends_with(" 1s"), "{what}: {drawn:#?}");
+    assert_eq!(
+        drawn[at + 1],
+        "└ Exit 1 (25 lines) (Ctrl+O to toggle)",
+        "{what}: {drawn:#?}"
+    );
+    // A window with no room for the output goes on to what stands under the page.
+    if drawn[at + 2].starts_with("▸ ") || drawn[at + 2].starts_with("line ") {
+        assert_eq!(
+            drawn[at + 2..at + 8],
+            [
+                "▸ 20 lines above",
+                "line 21",
+                "line 22",
+                "line 23",
+                "line 24",
+                "line 25",
+            ],
+            "{what}: {drawn:#?}"
+        );
+    }
+    assert!(
+        !drawn
+            .iter()
+            .any(|row| row == "line 20" || row.contains("Took 1.1s")),
+        "{what}: {drawn:#?}"
+    );
+}
+
+/// A failed command that finished keeps only the end of what it printed, so it leaves an older
+/// thought the rows above it. While a newer command runs, the
 /// two read as one sentence that counts the failure.
 #[test]
 fn a_finished_command_goes_before_an_older_thought() {
@@ -1702,13 +1721,6 @@ fn a_finished_command_goes_before_an_older_thought() {
                 .any(|row| row.starts_with("▸ ") && row.contains("lines above")),
             "{drawn:#?}"
         );
-        // The output of the finished command stays folded at both windows.
-        assert!(
-            !drawn
-                .iter()
-                .any(|row| row.contains("line 25") || row.contains("Took 1.1s")),
-            "{drawn:#?}"
-        );
         if running {
             // The two commands read as one sentence that counts the failure, and the running one
             // keeps its own line with its clock under it.
@@ -1728,12 +1740,12 @@ fn a_finished_command_goes_before_an_older_thought() {
                 "{drawn:#?}"
             );
         } else {
-            // The finished command keeps one line with its line count, right under the thought.
+            // The finished command stands right under the thought.
             let at = drawn
                 .iter()
                 .position(|row| row.contains("npm run lint"))
                 .unwrap_or_else(|| panic!("no command line: {drawn:#?}"));
-            assert!(drawn[at].contains("25 lines"), "{drawn:#?}");
+            assert_ends_on_its_last_lines(&drawn, at, "24 rows");
             assert!(drawn[at - 1].contains("thought 14"), "{drawn:#?}");
             assert_eq!(
                 drawn
@@ -1747,8 +1759,8 @@ fn a_finished_command_goes_before_an_older_thought() {
     }
 }
 
-/// Whatever a longer draft leaves of the smallest window, a finished command keeps its one line
-/// with its line count, and its output stays folded. The thought before it ends in the rows that
+/// Whatever a longer draft leaves of the smallest window, a failed command that finished keeps its
+/// line, its exit and the end of its output. The thought before it ends in the rows that
 /// are left, under the count of the rows above it.
 #[test]
 fn a_finished_command_that_fits_is_never_cut() {
@@ -1787,15 +1799,7 @@ fn a_finished_command_that_fits_is_never_cut() {
                 .iter()
                 .position(|row| row.contains("npm run lint"))
                 .unwrap_or_else(|| panic!("no command line at room {room}: {drawn:#?}"));
-            // One line, with the count of the lines the command printed, at every room.
-            assert!(drawn[at].contains("25 lines"), "{room}: {drawn:#?}");
-            // Its output stays folded, however many rows are free.
-            assert!(
-                !drawn
-                    .iter()
-                    .any(|row| row.contains("line 25") || row.contains("Took 1.1s")),
-                "{room}: {drawn:#?}"
-            );
+            assert_ends_on_its_last_lines(&drawn, at, &format!("room {room}"));
             // The thought ends in the rows that are left, right above the command.
             assert!(drawn[at - 1].contains("thought 14"), "{room}: {drawn:#?}");
             assert!(
@@ -2013,6 +2017,10 @@ fn cell_of(state: &State, words: &str) -> (u16, u16) {
 fn a_click_folds_a_thought_and_opens_it_again() {
     for (cols, rows) in [(120, 40), (80, 24), (46, 30)] {
         let mut state = sent(cols, rows);
+        // The edit stands whole and would push the thought above the common window.
+        if rows == 24 {
+            without_edits(&mut state);
+        }
         state.mouse = true;
         let before = draw_frame(&state, cols, rows, Options::default());
         for words in ["Reading the form", "The lookup can"] {
@@ -2035,12 +2043,12 @@ fn a_click_folds_a_thought_and_opens_it_again() {
     assert!(state.live.is_some());
 }
 
-/// The changed lines of an edit stand on one ground from the page's text column to the last
-/// column, the added lines on another ground than the removed one, and no other row of the run
+/// The changed lines of an edit stand on one ground from the box's bar to the page's right
+/// margin, the added lines on another ground than the removed one, and no other row of the run
 /// carries a ground: a call's line, a group's sentence and an edit's own line draw on none.
 #[test]
 fn a_changed_line_has_one_ground_from_its_column_to_the_edge() {
-    for (cols, rows) in [(120, 40), (80, 32), (46, 32), (32, 32)] {
+    for (cols, rows) in [(120, 40), (80, 32), (46, 32), (32, 48)] {
         let mut state = sent(cols, rows);
         land_records(&mut state, &[printed()]);
         let opts = Options {
@@ -2055,24 +2063,19 @@ fn a_changed_line_has_one_ground_from_its_column_to_the_edge() {
         let buffer = terminal.backend().buffer();
         let (_, head) = cell_of(&state, "❯ Question");
         let mut grounds = Vec::new();
-        for words in ["- 1 a", "+ 1 b", "+ 2 c", "+ 3 d"] {
+        for words in ["▌ 1- │  a", "▌ 1+ │  b", "▌ 2+ │  c", "▌ 3+ │  d"] {
             let (column, row) = cell_of(&state, words);
             assert!(row > head, "{cols} {words}");
-            // The row stands on a ground from its first cell to the last, in the two shades of
-            // the gutter and of the words, with no ungrounded cell between them.
+            // The row stands on a ground from past its bar to the page's right margin, in the two shades
+            // of the gutter and of the words. Only the gutter's rule, the box's own line, has none.
             let filled: Vec<u16> = (0..cols)
                 .filter(|x| buffer[(*x, row)].bg != ratatui::style::Color::Reset)
                 .collect();
-            assert!(!filled.is_empty(), "{cols} {words}: no ground");
-            let (first, last) = (filled[0], filled[filled.len() - 1]);
-            assert_eq!(
-                usize::from(last - first) + 1,
-                filled.len(),
-                "{cols} {words}"
-            );
-            assert_eq!(first, column, "{cols} {words}");
-            assert_eq!(last, cols - 1, "{cols} {words}");
-            grounds.push(buffer[(cols - 1, row)].bg);
+            let rule = column + 5;
+            assert_eq!(buffer[(rule, row)].symbol(), "│", "{cols} {words}");
+            let wanted: Vec<u16> = (column + 1..cols - 1).filter(|x| *x != rule).collect();
+            assert_eq!(filled, wanted, "{cols} {words}");
+            grounds.push(buffer[(cols - 2, row)].bg);
         }
         // One span for all the changed rows, and the added lines on another ground than the
         // removed one.
@@ -2580,11 +2583,8 @@ fn a_question_at_rest_equals_the_drawing() {
     assert_eq!(rows[1], "  Delete last year's build folders?");
     assert_eq!(rows[2], "  rm -r dist/2025-*");
     assert_eq!(rows[3], "");
-    let asked = drawn_from(&state, "asked for a permission", 1).remove(0);
-    assert_eq!(
-        asked,
-        "21:10  ? asked for a permission                                     Ctrl+T Steps"
-    );
+    let asked = drawn_from(&state, "Asked for a permission", 1).remove(0);
+    assert_eq!(asked, "✻ Asked for a permission (21:10)");
 }
 
 /// How many rows of a frame hold the words.
@@ -2823,8 +2823,8 @@ fn asked_run_entries(asks: &str, item_state: &str) -> Vec<TimelineEntry> {
 
 #[test]
 fn a_run_that_asked_for_a_permission_says_so_before_and_after_its_answer() {
-    let permission = ("asked for a permission", "asked you a question");
-    let question = ("asked you a question", "asked for a permission");
+    let permission = ("Asked for a permission", "Asked you a question");
+    let question = ("Asked you a question", "Asked for a permission");
     for (asks, item_state, (words, absent)) in [
         ("approval", "open", permission),
         ("approval", "answered", permission),
@@ -2835,7 +2835,7 @@ fn a_run_that_asked_for_a_permission_says_so_before_and_after_its_answer() {
         land_shown_entries(&mut state, asked_run_entries(asks, item_state));
         let frame = draw_frame(&state, 80, 24, Options::default());
         let drawn = frame.join("\n");
-        let asked: Vec<&String> = frame.iter().filter(|row| row.contains("asked")).collect();
+        let asked: Vec<&String> = frame.iter().filter(|row| row.contains("Asked")).collect();
         assert!(!asked.is_empty(), "{asks}: {drawn}");
         for row in asked {
             assert!(row.contains(words), "{asks}: {row:?}\n{drawn}");
@@ -2844,11 +2844,26 @@ fn a_run_that_asked_for_a_permission_says_so_before_and_after_its_answer() {
     }
 }
 
+/// A read that still lists the run that stopped to ask closes it once, beside the row its question
+/// brings for the same run.
+#[test]
+fn a_run_that_asked_closes_with_one_line() {
+    for asks in ["approval", "answer"] {
+        for item_state in ["open", "answered"] {
+            let mut state = blank_page(80, 24);
+            land_shown_entries(&mut state, asked_run_entries(asks, item_state));
+            let frame = draw_frame(&state, 80, 24, Options::default());
+            let drawn = frame.join("\n");
+            assert_eq!(rows_with(&frame, "\u{273b} Asked"), 1, "{asks}: {drawn}");
+        }
+    }
+}
+
 #[test]
 fn a_run_whose_question_expired_says_so() {
     for (asks, words) in [
-        ("approval", "the permission expired"),
-        ("answer", "the question expired"),
+        ("approval", "The permission expired"),
+        ("answer", "The question expired"),
     ] {
         let mut state = blank_page(120, 40);
         land_shown_entries(&mut state, asked_run_entries(asks, "expired"));
@@ -2856,9 +2871,386 @@ fn a_run_whose_question_expired_says_so() {
         let drawn = frame.join("\n");
         assert_eq!(rows_with(&frame, words), 1, "{asks}: {drawn}");
         assert_eq!(
-            rows_with(&frame, "asked you a question"),
+            rows_with(&frame, "Asked you a question"),
             0,
             "{asks}: {drawn}"
         );
     }
+}
+
+/// The line `/ask why` writes about the run `failed_detail` gives.
+const ASK_LINE: &str = "Run 20261125T210404Z-e7d1c0a5 failed: timeout (budget). What went wrong?";
+
+/// The open run page of `hello`, its read landed with this detail.
+fn run_page(cols: u16, rows: u16, detail: RunDetail) -> State {
+    let mut state = page_with(cols, rows, vec![failed_run()]);
+    state.timelines.in_flight = false;
+    type_in_menu(&mut state, "detail");
+    press(&mut state, Key::Enter);
+    update(
+        &mut state,
+        Msg::RunShown {
+            run_id: detail.run_id.clone(),
+            outcome: Ok(Read {
+                payload: Payload::Run(Box::new(detail)),
+                warning: None,
+            }),
+        },
+    );
+    assert!(state.run_sheet(), "the run page is not open");
+    state
+}
+
+fn frame_of(state: &State) -> Vec<String> {
+    let (cols, rows) = (state.size.cols, state.size.rows);
+    draw_frame(state, cols, rows, Options::default())
+        .iter()
+        .map(|row| row.trim_end().to_string())
+        .collect()
+}
+
+#[test]
+fn a_run_page_draws_its_hint_over_an_input_with_a_prompt() {
+    for (cols, rows) in [(120u16, 40u16), (80, 24)] {
+        let frame = frame_of(&run_page(cols, rows, failed_detail()));
+        let at = usize::from(rows) - 6;
+        assert_eq!(
+            frame[at],
+            " /ask why for the reason · Ctrl+T shows the steps · Esc goes back"
+        );
+        assert!(frame[at + 1].starts_with('─'), "{frame:#?}");
+        assert_eq!(frame[at + 2], " ❯");
+        assert!(frame[at + 3].starts_with('─'), "{frame:#?}");
+    }
+}
+
+#[test]
+fn a_letter_typed_on_a_run_page_lands_in_the_message_box_after_the_draft() {
+    let mut state = run_page(80, 24, failed_detail());
+    state.chat_view.draft = "look ".to_string();
+    state.chat_view.caret = 0;
+    assert!(frame_of(&state).iter().any(|row| row == " ❯ look"));
+    let effects = update(&mut state, Msg::Key(Key::Char('a')));
+    assert!(state.health.is_none(), "the run page stayed open");
+    assert_eq!(state.chat_view.draft, "look a");
+    assert!(
+        !effects
+            .iter()
+            .any(|effect| matches!(effect, Effect::ChatSend { .. })),
+        "{effects:?}"
+    );
+}
+
+#[test]
+fn a_paste_on_a_run_page_lands_in_the_message_box() {
+    let mut state = run_page(80, 24, failed_detail());
+    update(&mut state, Msg::Paste("see the log".to_string()));
+    assert!(state.health.is_none(), "the run page stayed open");
+    assert_eq!(state.chat_view.draft, "see the log");
+}
+
+#[test]
+fn ask_why_typed_on_a_run_page_is_about_the_open_run() {
+    let mut state = run_page(120, 40, failed_detail());
+    // A newer run of the same bot failed too, and the bots read names that one as its last.
+    state.status.rows.rows.iter_mut().for_each(|row| {
+        if row.bot_id == "hello" {
+            row.last_run = Some(StatusLastRun {
+                run_id: Some("20261125T215000Z-ffff0000".to_string()),
+                exit_reason: Some("crash".to_string()),
+                exit_class: Some("environment".to_string()),
+                ..StatusLastRun::default()
+            });
+        }
+    });
+    for c in "/ask why".chars() {
+        press(&mut state, Key::Char(c));
+    }
+    press(&mut state, Key::Enter);
+    assert_eq!(state.chat_view.draft, ASK_LINE);
+}
+
+#[test]
+fn a_run_that_did_not_fail_offers_no_question_about_another_run() {
+    let mut detail = failed_detail();
+    detail.exit = RunExit {
+        reason: "completed".to_string(),
+        class: None,
+        detail: None,
+        refusal: None,
+    };
+    let mut state = run_page(120, 40, detail);
+    assert!(frame_of(&state)
+        .iter()
+        .any(|row| row == " Ctrl+T shows the steps · Esc goes back"));
+    state.status.rows.rows.iter_mut().for_each(|row| {
+        if row.bot_id == "hello" {
+            row.last_run = Some(StatusLastRun {
+                run_id: Some("20261125T215000Z-ffff0000".to_string()),
+                exit_reason: Some("crash".to_string()),
+                exit_class: Some("environment".to_string()),
+                ..StatusLastRun::default()
+            });
+        }
+    });
+    press(&mut state, Key::Char('/'));
+    let menu = frame_of(&state).join("\n");
+    assert!(menu.contains("/ask"), "the menu did not open: {menu}");
+    assert!(!menu.contains("ask why its last run failed"), "{menu}");
+}
+
+#[test]
+fn enter_on_an_empty_run_page_does_nothing() {
+    let mut state = run_page(80, 24, failed_detail());
+    let before = frame_of(&state);
+    let effects = update(&mut state, Msg::Key(Key::Enter));
+    assert!(effects.is_empty(), "{effects:?}");
+    assert_eq!(frame_of(&state), before);
+    assert_eq!(state.chat_view.draft, "");
+}
+
+#[test]
+fn a_digit_typed_on_a_run_page_is_text_and_answers_no_open_question() {
+    let mut state = run_page(80, 24, failed_detail());
+    land(
+        &mut state,
+        Payload::Inbox(vec![InboxItem {
+            id: ItemId("q1".to_string()),
+            bot_id: "hello".to_string(),
+            question: "Ship the release?".to_string(),
+            state: ItemState::Open,
+            options: vec!["Yes".to_string(), "No".to_string()],
+            expires_at: "2026-11-26T21:10:00.000Z".to_string(),
+            ..InboxItem::default()
+        }]),
+    );
+    assert!(state.run_sheet());
+    let effects = update(&mut state, Msg::Key(Key::Char('1')));
+    assert_eq!(state.chat_view.draft, "1");
+    assert!(state.overlay.is_none(), "a card opened under typed text");
+    assert!(
+        !effects
+            .iter()
+            .any(|effect| matches!(effect, Effect::SendAnswer(_) | Effect::ChatSend { .. })),
+        "{effects:?}"
+    );
+}
+
+fn type_text(state: &mut State, text: &str) {
+    for c in text.chars() {
+        press(state, Key::Char(c));
+    }
+}
+
+/// The run page over a message box that holds this draft, with this much set aside.
+fn run_page_with_draft(draft: &str, stash: &str) -> State {
+    let mut state = run_page(80, 24, failed_detail());
+    state.chat_view.draft = draft.to_string();
+    state.chat_view.caret = draft.chars().count();
+    state.chat_view.stash = stash.to_string();
+    state
+}
+
+#[test]
+fn ask_why_typed_over_a_standing_draft_asks_and_keeps_the_draft() {
+    let mut state = run_page_with_draft("half a thought ", "");
+    type_text(&mut state, "/ask why");
+    state.footer_unseen = false;
+    let effects = update(&mut state, Msg::Key(Key::Enter));
+    assert!(
+        !effects
+            .iter()
+            .any(|effect| matches!(effect, Effect::ChatSend { .. })),
+        "{effects:?}"
+    );
+    assert_eq!(state.chat_view.draft, ASK_LINE);
+    assert_eq!(state.chat_view.stash, "half a thought ");
+}
+
+#[test]
+fn ask_why_typed_over_a_draft_and_a_stash_overwrites_neither() {
+    let mut state = run_page_with_draft("half a thought ", "older");
+    type_text(&mut state, "/ask why");
+    state.footer_unseen = false;
+    press(&mut state, Key::Enter);
+    assert_eq!(state.chat_view.draft, "half a thought ");
+    assert_eq!(state.chat_view.stash, "older");
+    assert!(state.toast.is_some());
+}
+
+#[test]
+fn a_menu_opened_by_a_slash_over_a_draft_gives_the_draft_back() {
+    let mut state = run_page_with_draft("half a thought ", "older");
+    press(&mut state, Key::Char('/'));
+    assert!(state.palette.is_some());
+    press(&mut state, Key::Esc);
+    assert!(state.palette.is_none());
+    assert_eq!(state.chat_view.draft, "half a thought ");
+    assert_eq!(state.chat_view.stash, "older");
+}
+
+/// The line the composer holds once `/ask why` is typed now.
+fn asked(state: &mut State) -> String {
+    type_text(state, "/ask why");
+    state.footer_unseen = false;
+    press(state, Key::Enter);
+    state.chat_view.draft.clone()
+}
+
+/// The run page of a run that is not the bot's last one, which failed another way.
+fn older_run_page() -> State {
+    let mut state = run_page(80, 24, failed_detail());
+    state.status.rows.rows.iter_mut().for_each(|row| {
+        if row.bot_id == "hello" {
+            row.last_run = Some(StatusLastRun {
+                run_id: Some("20261125T215000Z-ffff0000".to_string()),
+                exit_reason: Some("crash".to_string()),
+                exit_class: Some("environment".to_string()),
+                ..StatusLastRun::default()
+            });
+        }
+    });
+    state
+}
+
+#[test]
+fn ask_why_stays_about_the_run_while_the_operator_stays_in_the_box() {
+    let mut state = older_run_page();
+    press(&mut state, Key::Char('x'));
+    press(&mut state, Key::Backspace);
+    assert_eq!(asked(&mut state), ASK_LINE);
+}
+
+#[test]
+fn ask_why_forgets_the_run_once_the_box_is_left() {
+    let mut state = older_run_page();
+    press(&mut state, Key::Char('x'));
+    press(&mut state, Key::Backspace);
+    press(&mut state, Key::Esc);
+    assert_eq!(state.left_run, None);
+}
+
+#[test]
+fn ask_why_forgets_the_run_once_a_message_is_sent() {
+    let mut state = older_run_page();
+    land(&mut state, Payload::Inbox(Vec::new()));
+    press(&mut state, Key::Char('x'));
+    state.footer_unseen = false;
+    let effects = update(&mut state, Msg::Key(Key::Enter));
+    assert!(
+        effects
+            .iter()
+            .any(|effect| matches!(effect, Effect::ChatSend { .. })),
+        "{effects:?}"
+    );
+    assert_eq!(state.left_run, None);
+}
+
+#[test]
+fn a_run_page_of_an_unknown_bot_has_no_prompt_and_takes_no_letter() {
+    let mut state = run_page(80, 24, failed_detail());
+    state.chat.error = Some(
+        "bots: chat --transcript --json exited 4: {\"version\":1,\"reason\":\"bot-unknown\",\"class\":null,\"detail\":\"hello\"}"
+            .to_string(),
+    );
+    let before = frame_of(&state);
+    assert!(
+        !before.iter().any(|row| row.contains('\u{276f}')),
+        "{before:#?}"
+    );
+    assert!(
+        !before.iter().any(|row| row.contains("/ask why")),
+        "{before:#?}"
+    );
+    for key in ['a', 'r', '/'] {
+        press(&mut state, Key::Char(key));
+    }
+    // A box left in typing mode by the page under the run takes no paste either.
+    state.chat_view.mode = ChatMode::Typing;
+    update(&mut state, Msg::Paste("words".to_string()));
+    state.chat_view.mode = ChatMode::Main;
+    assert!(state.run_sheet(), "the run page closed");
+    assert!(state.palette.is_none());
+    assert_eq!(state.chat_view.draft, "");
+    assert_eq!(frame_of(&state), before);
+}
+
+/// The refusal line that holds the shown bot's box, as the existing test above writes it.
+const HELD_CHAT_LINE: &str = "bots: chat --transcript --json exited 4: {\"version\":1,\"reason\":\"bot-unknown\",\"class\":null,\"detail\":\"hello\"}";
+
+/// A run page with a draft left in its box's place, on a window too small to draw any frame.
+fn run_page_with_a_kept_draft_on_a_too_small_screen(detail: RunDetail) -> State {
+    let mut state = run_page(80, 24, detail);
+    state.chat_view.draft = "KEPT".to_string();
+    state.chat_view.caret = 4;
+    state.chat_view.mode = ChatMode::Typing;
+    state.size.cols = 23;
+    state.size.rows = 7;
+    assert!(state.too_small(), "the screen is not too small");
+    assert!(state.run_sheet(), "the run page is not open");
+    state
+}
+
+#[test]
+fn a_paste_on_a_held_run_page_lands_nowhere_on_a_too_small_screen() {
+    // Below the smallest frame the context stack names no page at all, so what keeps a paste off
+    // a boxless run page must read the page and its box, not the window's size.
+    let mut state = run_page_with_a_kept_draft_on_a_too_small_screen(failed_detail());
+    state.chat.error = Some(HELD_CHAT_LINE.to_string());
+    update(&mut state, Msg::Paste("PASTED".to_string()));
+    assert_eq!(
+        state.chat_view.draft, "KEPT",
+        "the paste landed in a draft no screen draws"
+    );
+    assert!(state.run_sheet(), "the run page closed");
+}
+
+#[test]
+fn a_paste_on_an_unknown_bots_run_page_lands_nowhere_on_a_too_small_screen() {
+    let mut detail = failed_detail();
+    detail.bot_id = "ghost".to_string();
+    let mut state = run_page_with_a_kept_draft_on_a_too_small_screen(detail);
+    update(&mut state, Msg::Paste("PASTED".to_string()));
+    assert_eq!(
+        state.chat_view.draft, "KEPT",
+        "the paste landed in a draft no screen draws"
+    );
+    assert!(state.run_sheet(), "the run page closed");
+}
+
+#[test]
+fn a_letter_on_a_held_run_page_joins_no_draft_on_a_too_small_screen() {
+    // A letter resolves through the key map, which a too-small window cuts to one context that
+    // binds no character, so unlike a paste a letter never reaches the draft at any size.
+    let mut state = run_page_with_a_kept_draft_on_a_too_small_screen(failed_detail());
+    state.chat.error = Some(HELD_CHAT_LINE.to_string());
+    for ch in (33u8..127).map(|b| b as char).chain([' ']) {
+        let mut t = state.clone();
+        update(&mut t, Msg::Key(Key::Char(ch)));
+        assert!(t.run_sheet(), "key={ch:?}: the run page closed");
+        assert_eq!(
+            t.chat_view.draft, "KEPT",
+            "key={ch:?}: the letter joined the draft"
+        );
+    }
+}
+
+#[test]
+fn a_paste_on_a_run_page_with_a_box_still_lands_on_a_too_small_screen() {
+    // Control for the tests above: where the run's bot has a box the page draws once the window
+    // grows, a paste keeps landing in the draft at every size, as it did before.
+    let mut state = run_page_with_a_kept_draft_on_a_too_small_screen(failed_detail());
+    update(&mut state, Msg::Paste("PASTED".to_string()));
+    assert_eq!(state.chat_view.draft, "KEPTPASTED");
+    assert!(state.run_sheet(), "the run page closed");
+}
+
+#[test]
+fn ask_why_stays_about_the_run_when_the_box_belongs_to_another_bot() {
+    let mut state = older_run_page();
+    state.chat_view.bot = Some(BotId("other".to_string()));
+    state.chat_view.conversation = Some("plans".to_string());
+    press(&mut state, Key::Char('x'));
+    press(&mut state, Key::Backspace);
+    assert_eq!(asked(&mut state), ASK_LINE);
 }

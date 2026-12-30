@@ -1,8 +1,5 @@
 # Whole-cell golden of bots-ui. Rewrite it with BOTS_GOLDEN_WRITE=1, never by hand.
 === withdrawn: the folded group 80x24 color
-
-Today
-
 ▸ 2 expired, 1 withdrawn · /expired shows them
 
 
@@ -19,23 +16,22 @@ Today
 
 
 
+
+
+
 ────────────────────────────────────────────────────────────────────────────────
- ❯ Message hello
+ ❯
 ────────────────────────────────────────────────────────────────────────────────
 hello
 
-style 1:0-4 fg=DarkGray bg=Reset mod=BOLD
-style 3:0-23 fg=DarkGray bg=Reset mod=NONE
-style 3:24-45 fg=DarkGray bg=Reset mod=DIM
-style 19:0-79 fg=DarkGray bg=Reset mod=DIM
-style 20:0-15 fg=DarkGray bg=Reset mod=DIM
-style 21:0-79 fg=DarkGray bg=Reset mod=DIM
+style 0:0-23 fg=DarkGray bg=Reset mod=NONE
+style 0:24-45 fg=DarkGray bg=Reset mod=DIM
+style 19:0-79 fg=Blue bg=Reset mod=NONE
+style 20:0-2 fg=DarkGray bg=Reset mod=DIM
+style 21:0-79 fg=Blue bg=Reset mod=NONE
 style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 
 === withdrawn: the folded group 80x24 c256
-
-Today
-
 ▸ 2 expired, 1 withdrawn · /expired shows them
 
 
@@ -52,22 +48,21 @@ Today
 
 
 
+
+
+
 ────────────────────────────────────────────────────────────────────────────────
- ❯ Message hello
+ ❯
 ────────────────────────────────────────────────────────────────────────────────
 hello
 
-style 1:0-4 fg=Indexed(247) bg=Reset mod=BOLD
-style 3:0-45 fg=Indexed(247) bg=Reset mod=NONE
-style 19:0-79 fg=Indexed(238) bg=Reset mod=NONE
-style 20:0-15 fg=Indexed(247) bg=Reset mod=NONE
-style 21:0-79 fg=Indexed(238) bg=Reset mod=NONE
+style 0:0-45 fg=Indexed(247) bg=Reset mod=NONE
+style 19:0-79 fg=Indexed(153) bg=Reset mod=NONE
+style 20:0-2 fg=Indexed(247) bg=Reset mod=NONE
+style 21:0-79 fg=Indexed(153) bg=Reset mod=NONE
 style 22:0-4 fg=Indexed(247) bg=Reset mod=NONE
 
 === withdrawn: the folded group 80x24 rgb
-
-Today
-
 ▸ 2 expired, 1 withdrawn · /expired shows them
 
 
@@ -84,22 +79,21 @@ Today
 
 
 
+
+
+
 ────────────────────────────────────────────────────────────────────────────────
- ❯ Message hello
+ ❯
 ────────────────────────────────────────────────────────────────────────────────
 hello
 
-style 1:0-4 fg=Rgb(161, 160, 159) bg=Reset mod=BOLD
-style 3:0-45 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
-style 19:0-79 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 20:0-15 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
-style 21:0-79 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
+style 0:0-45 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
+style 19:0-79 fg=Rgb(165, 213, 254) bg=Reset mod=NONE
+style 20:0-2 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
+style 21:0-79 fg=Rgb(165, 213, 254) bg=Reset mod=NONE
 style 22:0-4 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
 
 === withdrawn: the folded group 80x24 mono
-
-Today
-
 ▸ 2 expired, 1 withdrawn · /expired shows them
 
 
@@ -116,21 +110,18 @@ Today
 
 
 
+
+
+
 ────────────────────────────────────────────────────────────────────────────────
- ❯ Message hello
+ ❯
 ────────────────────────────────────────────────────────────────────────────────
 hello
 
-style 1:0-4 fg=Reset bg=Reset mod=BOLD
-style 3:24-45 fg=Reset bg=Reset mod=DIM
-style 19:0-79 fg=Reset bg=Reset mod=DIM
-style 20:0-15 fg=Reset bg=Reset mod=DIM
-style 21:0-79 fg=Reset bg=Reset mod=DIM
+style 0:24-45 fg=Reset bg=Reset mod=DIM
+style 20:0-2 fg=Reset bg=Reset mod=DIM
 
 === withdrawn: the folded group 70x16 color
-
-Today
-
 ▸ 2 expired, 1 withdrawn · /expired shows them
 
 
@@ -139,23 +130,22 @@ Today
 
 
 
+
+
+
 ──────────────────────────────────────────────────────────────────────
- ❯ Message hello
+ ❯
 ──────────────────────────────────────────────────────────────────────
 hello
 
-style 1:0-4 fg=DarkGray bg=Reset mod=BOLD
-style 3:0-23 fg=DarkGray bg=Reset mod=NONE
-style 3:24-45 fg=DarkGray bg=Reset mod=DIM
-style 11:0-69 fg=DarkGray bg=Reset mod=DIM
-style 12:0-15 fg=DarkGray bg=Reset mod=DIM
-style 13:0-69 fg=DarkGray bg=Reset mod=DIM
+style 0:0-23 fg=DarkGray bg=Reset mod=NONE
+style 0:24-45 fg=DarkGray bg=Reset mod=DIM
+style 11:0-69 fg=Blue bg=Reset mod=NONE
+style 12:0-2 fg=DarkGray bg=Reset mod=DIM
+style 13:0-69 fg=Blue bg=Reset mod=NONE
 style 14:0-4 fg=DarkGray bg=Reset mod=NONE
 
 === withdrawn: the folded group 70x16 c256
-
-Today
-
 ▸ 2 expired, 1 withdrawn · /expired shows them
 
 
@@ -164,22 +154,21 @@ Today
 
 
 
+
+
+
 ──────────────────────────────────────────────────────────────────────
- ❯ Message hello
+ ❯
 ──────────────────────────────────────────────────────────────────────
 hello
 
-style 1:0-4 fg=Indexed(247) bg=Reset mod=BOLD
-style 3:0-45 fg=Indexed(247) bg=Reset mod=NONE
-style 11:0-69 fg=Indexed(238) bg=Reset mod=NONE
-style 12:0-15 fg=Indexed(247) bg=Reset mod=NONE
-style 13:0-69 fg=Indexed(238) bg=Reset mod=NONE
+style 0:0-45 fg=Indexed(247) bg=Reset mod=NONE
+style 11:0-69 fg=Indexed(153) bg=Reset mod=NONE
+style 12:0-2 fg=Indexed(247) bg=Reset mod=NONE
+style 13:0-69 fg=Indexed(153) bg=Reset mod=NONE
 style 14:0-4 fg=Indexed(247) bg=Reset mod=NONE
 
 === withdrawn: the folded group 70x16 rgb
-
-Today
-
 ▸ 2 expired, 1 withdrawn · /expired shows them
 
 
@@ -188,22 +177,21 @@ Today
 
 
 
+
+
+
 ──────────────────────────────────────────────────────────────────────
- ❯ Message hello
+ ❯
 ──────────────────────────────────────────────────────────────────────
 hello
 
-style 1:0-4 fg=Rgb(161, 160, 159) bg=Reset mod=BOLD
-style 3:0-45 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
-style 11:0-69 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 12:0-15 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
-style 13:0-69 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
+style 0:0-45 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
+style 11:0-69 fg=Rgb(165, 213, 254) bg=Reset mod=NONE
+style 12:0-2 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
+style 13:0-69 fg=Rgb(165, 213, 254) bg=Reset mod=NONE
 style 14:0-4 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
 
 === withdrawn: the folded group 70x16 mono
-
-Today
-
 ▸ 2 expired, 1 withdrawn · /expired shows them
 
 
@@ -212,110 +200,104 @@ Today
 
 
 
+
+
+
 ──────────────────────────────────────────────────────────────────────
- ❯ Message hello
+ ❯
 ──────────────────────────────────────────────────────────────────────
 hello
 
-style 1:0-4 fg=Reset bg=Reset mod=BOLD
-style 3:24-45 fg=Reset bg=Reset mod=DIM
-style 11:0-69 fg=Reset bg=Reset mod=DIM
-style 12:0-15 fg=Reset bg=Reset mod=DIM
-style 13:0-69 fg=Reset bg=Reset mod=DIM
+style 0:24-45 fg=Reset bg=Reset mod=DIM
+style 12:0-2 fg=Reset bg=Reset mod=DIM
 
 === withdrawn: the folded group 60x14 color
-
-Today
-
 ▸ 2 expired, 1 withdrawn · /expired shows them
 
 
 
 
 
+
+
+
 ────────────────────────────────────────────────────────────
- ❯ Message hello
+ ❯
 ────────────────────────────────────────────────────────────
 hello
 
-style 1:0-4 fg=DarkGray bg=Reset mod=BOLD
-style 3:0-23 fg=DarkGray bg=Reset mod=NONE
-style 3:24-45 fg=DarkGray bg=Reset mod=DIM
-style 9:0-59 fg=DarkGray bg=Reset mod=DIM
-style 10:0-15 fg=DarkGray bg=Reset mod=DIM
-style 11:0-59 fg=DarkGray bg=Reset mod=DIM
+style 0:0-23 fg=DarkGray bg=Reset mod=NONE
+style 0:24-45 fg=DarkGray bg=Reset mod=DIM
+style 9:0-59 fg=Blue bg=Reset mod=NONE
+style 10:0-2 fg=DarkGray bg=Reset mod=DIM
+style 11:0-59 fg=Blue bg=Reset mod=NONE
 style 12:0-4 fg=DarkGray bg=Reset mod=NONE
 
 === withdrawn: the folded group 60x14 c256
-
-Today
-
 ▸ 2 expired, 1 withdrawn · /expired shows them
 
 
 
 
 
+
+
+
 ────────────────────────────────────────────────────────────
- ❯ Message hello
+ ❯
 ────────────────────────────────────────────────────────────
 hello
 
-style 1:0-4 fg=Indexed(247) bg=Reset mod=BOLD
-style 3:0-45 fg=Indexed(247) bg=Reset mod=NONE
-style 9:0-59 fg=Indexed(238) bg=Reset mod=NONE
-style 10:0-15 fg=Indexed(247) bg=Reset mod=NONE
-style 11:0-59 fg=Indexed(238) bg=Reset mod=NONE
+style 0:0-45 fg=Indexed(247) bg=Reset mod=NONE
+style 9:0-59 fg=Indexed(153) bg=Reset mod=NONE
+style 10:0-2 fg=Indexed(247) bg=Reset mod=NONE
+style 11:0-59 fg=Indexed(153) bg=Reset mod=NONE
 style 12:0-4 fg=Indexed(247) bg=Reset mod=NONE
 
 === withdrawn: the folded group 60x14 rgb
-
-Today
-
 ▸ 2 expired, 1 withdrawn · /expired shows them
 
 
 
 
 
+
+
+
 ────────────────────────────────────────────────────────────
- ❯ Message hello
+ ❯
 ────────────────────────────────────────────────────────────
 hello
 
-style 1:0-4 fg=Rgb(161, 160, 159) bg=Reset mod=BOLD
-style 3:0-45 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
-style 9:0-59 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 10:0-15 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
-style 11:0-59 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
+style 0:0-45 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
+style 9:0-59 fg=Rgb(165, 213, 254) bg=Reset mod=NONE
+style 10:0-2 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
+style 11:0-59 fg=Rgb(165, 213, 254) bg=Reset mod=NONE
 style 12:0-4 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
 
 === withdrawn: the folded group 60x14 mono
-
-Today
-
 ▸ 2 expired, 1 withdrawn · /expired shows them
 
 
 
 
 
+
+
+
 ────────────────────────────────────────────────────────────
- ❯ Message hello
+ ❯
 ────────────────────────────────────────────────────────────
 hello
 
-style 1:0-4 fg=Reset bg=Reset mod=BOLD
-style 3:24-45 fg=Reset bg=Reset mod=DIM
-style 9:0-59 fg=Reset bg=Reset mod=DIM
-style 10:0-15 fg=Reset bg=Reset mod=DIM
-style 11:0-59 fg=Reset bg=Reset mod=DIM
+style 0:24-45 fg=Reset bg=Reset mod=DIM
+style 10:0-2 fg=Reset bg=Reset mod=DIM
 
 === withdrawn: the card 80x24 color
+ ✻ Asked you a question (21:12)
 
-Today
 
-21:12  ? asked you a question                                       Ctrl+T Steps
+
 
 
 
@@ -336,10 +318,7 @@ Today
 ────────────────────────────────────────────────────────────────────────────────
 hello
 
-style 1:0-4 fg=DarkGray bg=Reset mod=BOLD
-style 3:0-6 fg=DarkGray bg=Reset mod=NONE
-style 3:7-7 fg=DarkGray bg=Reset mod=DIM
-style 3:74-79 fg=DarkGray bg=Reset mod=NONE
+style 0:0-30 fg=DarkGray bg=Reset mod=NONE
 style 12:0-79 fg=Blue bg=Reset mod=BOLD
 style 13:1-10 fg=Blue bg=Reset mod=BOLD
 style 13:70-78 fg=Yellow bg=Reset mod=NONE
@@ -350,10 +329,10 @@ style 21:0-79 fg=Blue bg=Reset mod=BOLD
 style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 
 === withdrawn: the card 80x24 c256
+ ✻ Asked you a question (21:12)
 
-Today
 
-21:12  ? asked you a question                                       Ctrl+T Steps
+
 
 
 
@@ -374,11 +353,7 @@ Today
 ────────────────────────────────────────────────────────────────────────────────
 hello
 
-style 1:0-4 fg=Indexed(247) bg=Reset mod=BOLD
-style 3:0-7 fg=Indexed(247) bg=Reset mod=NONE
-style 3:9-28 fg=Indexed(255) bg=Reset mod=NONE
-style 3:68-73 fg=Indexed(255) bg=Reset mod=NONE
-style 3:74-79 fg=Indexed(247) bg=Reset mod=NONE
+style 0:0-30 fg=Indexed(247) bg=Reset mod=NONE
 style 12:0-79 fg=Indexed(153) bg=Reset mod=BOLD
 style 13:0-0 fg=Indexed(255) bg=Reset mod=NONE
 style 13:1-10 fg=Indexed(153) bg=Reset mod=BOLD
@@ -402,10 +377,10 @@ style 21:0-79 fg=Indexed(153) bg=Reset mod=BOLD
 style 22:0-4 fg=Indexed(247) bg=Reset mod=NONE
 
 === withdrawn: the card 80x24 rgb
+ ✻ Asked you a question (21:12)
 
-Today
 
-21:12  ? asked you a question                                       Ctrl+T Steps
+
 
 
 
@@ -426,11 +401,7 @@ Today
 ────────────────────────────────────────────────────────────────────────────────
 hello
 
-style 1:0-4 fg=Rgb(161, 160, 159) bg=Reset mod=BOLD
-style 3:0-7 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
-style 3:9-28 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
-style 3:68-73 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
-style 3:74-79 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
+style 0:0-30 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
 style 12:0-79 fg=Rgb(165, 213, 254) bg=Reset mod=BOLD
 style 13:0-0 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
 style 13:1-10 fg=Rgb(165, 213, 254) bg=Reset mod=BOLD
@@ -454,10 +425,10 @@ style 21:0-79 fg=Rgb(165, 213, 254) bg=Reset mod=BOLD
 style 22:0-4 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
 
 === withdrawn: the card 80x24 mono
+ ✻ Asked you a question (21:12)
 
-Today
 
-21:12  ? asked you a question                                       Ctrl+T Steps
+
 
 
 
@@ -478,8 +449,6 @@ Today
 ────────────────────────────────────────────────────────────────────────────────
 hello
 
-style 1:0-4 fg=Reset bg=Reset mod=BOLD
-style 3:7-7 fg=Reset bg=Reset mod=DIM
 style 12:0-79 fg=Reset bg=Reset mod=BOLD
 style 13:1-10 fg=Reset bg=Reset mod=BOLD
 style 15:1-27 fg=Reset bg=Reset mod=BOLD
@@ -487,10 +456,10 @@ style 20:1-29 fg=Reset bg=Reset mod=DIM
 style 21:0-79 fg=Reset bg=Reset mod=BOLD
 
 === withdrawn: the card 70x16 color
+ ✻ Asked you a question (21:12)
 
-Today
 
-21:12  ? asked you a question                             Ctrl+T Steps
+
 ──────────────────────────────────────────────────────────────────────
  hello asks                                                 WITHDRAWN
 
@@ -503,10 +472,7 @@ Today
 ──────────────────────────────────────────────────────────────────────
 hello
 
-style 1:0-4 fg=DarkGray bg=Reset mod=BOLD
-style 3:0-6 fg=DarkGray bg=Reset mod=NONE
-style 3:7-7 fg=DarkGray bg=Reset mod=DIM
-style 3:64-69 fg=DarkGray bg=Reset mod=NONE
+style 0:0-30 fg=DarkGray bg=Reset mod=NONE
 style 4:0-69 fg=Blue bg=Reset mod=BOLD
 style 5:1-10 fg=Blue bg=Reset mod=BOLD
 style 5:60-68 fg=Yellow bg=Reset mod=NONE
@@ -517,10 +483,10 @@ style 13:0-69 fg=Blue bg=Reset mod=BOLD
 style 14:0-4 fg=DarkGray bg=Reset mod=NONE
 
 === withdrawn: the card 70x16 c256
+ ✻ Asked you a question (21:12)
 
-Today
 
-21:12  ? asked you a question                             Ctrl+T Steps
+
 ──────────────────────────────────────────────────────────────────────
  hello asks                                                 WITHDRAWN
 
@@ -533,11 +499,7 @@ Today
 ──────────────────────────────────────────────────────────────────────
 hello
 
-style 1:0-4 fg=Indexed(247) bg=Reset mod=BOLD
-style 3:0-7 fg=Indexed(247) bg=Reset mod=NONE
-style 3:9-28 fg=Indexed(255) bg=Reset mod=NONE
-style 3:58-63 fg=Indexed(255) bg=Reset mod=NONE
-style 3:64-69 fg=Indexed(247) bg=Reset mod=NONE
+style 0:0-30 fg=Indexed(247) bg=Reset mod=NONE
 style 4:0-69 fg=Indexed(153) bg=Reset mod=BOLD
 style 5:0-0 fg=Indexed(255) bg=Reset mod=NONE
 style 5:1-10 fg=Indexed(153) bg=Reset mod=BOLD
@@ -561,10 +523,10 @@ style 13:0-69 fg=Indexed(153) bg=Reset mod=BOLD
 style 14:0-4 fg=Indexed(247) bg=Reset mod=NONE
 
 === withdrawn: the card 70x16 rgb
+ ✻ Asked you a question (21:12)
 
-Today
 
-21:12  ? asked you a question                             Ctrl+T Steps
+
 ──────────────────────────────────────────────────────────────────────
  hello asks                                                 WITHDRAWN
 
@@ -577,11 +539,7 @@ Today
 ──────────────────────────────────────────────────────────────────────
 hello
 
-style 1:0-4 fg=Rgb(161, 160, 159) bg=Reset mod=BOLD
-style 3:0-7 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
-style 3:9-28 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
-style 3:58-63 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
-style 3:64-69 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
+style 0:0-30 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
 style 4:0-69 fg=Rgb(165, 213, 254) bg=Reset mod=BOLD
 style 5:0-0 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
 style 5:1-10 fg=Rgb(165, 213, 254) bg=Reset mod=BOLD
@@ -605,10 +563,10 @@ style 13:0-69 fg=Rgb(165, 213, 254) bg=Reset mod=BOLD
 style 14:0-4 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
 
 === withdrawn: the card 70x16 mono
+ ✻ Asked you a question (21:12)
 
-Today
 
-21:12  ? asked you a question                             Ctrl+T Steps
+
 ──────────────────────────────────────────────────────────────────────
  hello asks                                                 WITHDRAWN
 
@@ -621,8 +579,6 @@ Today
 ──────────────────────────────────────────────────────────────────────
 hello
 
-style 1:0-4 fg=Reset bg=Reset mod=BOLD
-style 3:7-7 fg=Reset bg=Reset mod=DIM
 style 4:0-69 fg=Reset bg=Reset mod=BOLD
 style 5:1-10 fg=Reset bg=Reset mod=BOLD
 style 7:1-27 fg=Reset bg=Reset mod=BOLD
@@ -630,9 +586,9 @@ style 12:1-29 fg=Reset bg=Reset mod=DIM
 style 13:0-69 fg=Reset bg=Reset mod=BOLD
 
 === withdrawn: the card 60x14 color
-Today
+ ✻ Asked you a question (21:12)
 
-21:12  ? asked you a question                   Ctrl+T Steps
+
 ────────────────────────────────────────────────────────────
  hello asks                                       WITHDRAWN
 
@@ -644,10 +600,7 @@ Today
 ────────────────────────────────────────────────────────────
 hello
 
-style 0:0-4 fg=DarkGray bg=Reset mod=BOLD
-style 2:0-6 fg=DarkGray bg=Reset mod=NONE
-style 2:7-7 fg=DarkGray bg=Reset mod=DIM
-style 2:54-59 fg=DarkGray bg=Reset mod=NONE
+style 0:0-30 fg=DarkGray bg=Reset mod=NONE
 style 3:0-59 fg=Blue bg=Reset mod=BOLD
 style 4:1-10 fg=Blue bg=Reset mod=BOLD
 style 4:50-58 fg=Yellow bg=Reset mod=NONE
@@ -658,9 +611,9 @@ style 11:0-59 fg=Blue bg=Reset mod=BOLD
 style 12:0-4 fg=DarkGray bg=Reset mod=NONE
 
 === withdrawn: the card 60x14 c256
-Today
+ ✻ Asked you a question (21:12)
 
-21:12  ? asked you a question                   Ctrl+T Steps
+
 ────────────────────────────────────────────────────────────
  hello asks                                       WITHDRAWN
 
@@ -672,11 +625,7 @@ Today
 ────────────────────────────────────────────────────────────
 hello
 
-style 0:0-4 fg=Indexed(247) bg=Reset mod=BOLD
-style 2:0-7 fg=Indexed(247) bg=Reset mod=NONE
-style 2:9-28 fg=Indexed(255) bg=Reset mod=NONE
-style 2:48-53 fg=Indexed(255) bg=Reset mod=NONE
-style 2:54-59 fg=Indexed(247) bg=Reset mod=NONE
+style 0:0-30 fg=Indexed(247) bg=Reset mod=NONE
 style 3:0-59 fg=Indexed(153) bg=Reset mod=BOLD
 style 4:0-0 fg=Indexed(255) bg=Reset mod=NONE
 style 4:1-10 fg=Indexed(153) bg=Reset mod=BOLD
@@ -699,9 +648,9 @@ style 11:0-59 fg=Indexed(153) bg=Reset mod=BOLD
 style 12:0-4 fg=Indexed(247) bg=Reset mod=NONE
 
 === withdrawn: the card 60x14 rgb
-Today
+ ✻ Asked you a question (21:12)
 
-21:12  ? asked you a question                   Ctrl+T Steps
+
 ────────────────────────────────────────────────────────────
  hello asks                                       WITHDRAWN
 
@@ -713,11 +662,7 @@ Today
 ────────────────────────────────────────────────────────────
 hello
 
-style 0:0-4 fg=Rgb(161, 160, 159) bg=Reset mod=BOLD
-style 2:0-7 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
-style 2:9-28 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
-style 2:48-53 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
-style 2:54-59 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
+style 0:0-30 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
 style 3:0-59 fg=Rgb(165, 213, 254) bg=Reset mod=BOLD
 style 4:0-0 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
 style 4:1-10 fg=Rgb(165, 213, 254) bg=Reset mod=BOLD
@@ -740,9 +685,9 @@ style 11:0-59 fg=Rgb(165, 213, 254) bg=Reset mod=BOLD
 style 12:0-4 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
 
 === withdrawn: the card 60x14 mono
-Today
+ ✻ Asked you a question (21:12)
 
-21:12  ? asked you a question                   Ctrl+T Steps
+
 ────────────────────────────────────────────────────────────
  hello asks                                       WITHDRAWN
 
@@ -754,8 +699,6 @@ Today
 ────────────────────────────────────────────────────────────
 hello
 
-style 0:0-4 fg=Reset bg=Reset mod=BOLD
-style 2:7-7 fg=Reset bg=Reset mod=DIM
 style 3:0-59 fg=Reset bg=Reset mod=BOLD
 style 4:1-10 fg=Reset bg=Reset mod=BOLD
 style 6:1-27 fg=Reset bg=Reset mod=BOLD
@@ -763,593 +706,457 @@ style 10:1-29 fg=Reset bg=Reset mod=DIM
 style 11:0-59 fg=Reset bg=Reset mod=BOLD
 
 === withdrawn: the run detail success line 80x24 color
- RUN DETAIL    hello    25 Nov 21:04
- ──────────────────────────────────────────────────────────────────────────────
+ ● Start on schedule
 
- × failed after 30m · Ran out of time
+   Partial notes before the timeout.
+
+ ● Send Telegram / ops
+   └ Delivery sent
+
+ ● Ran out of time
+   └ Failed · budget · timeout
+
    ran past 30 minutes
 
-   Answer          Partial notes before the timeout.
-   Delivery sent   Telegram / ops
+   ◉ Record: /state/runs/20261125T210404Z-e7d1c0a5
 
- ──────────────────────────────────────────────────────────────────────────────
- WHAT HAPPENED
-   ✓  Started on schedule
-   ✓  Sent to ops on telegram
-   ×  Ran out of time
+ ✻ Run failed after 30m 00s (25 Nov 21:04 · 2 of 2 runs done since approval)
 
- WHERE TO LOOK
-   Reason     timeout (budget)
-   Evidence   /state/runs/20261125T210404Z-e7d1c0a5
+   Run 20261125T210404Z-e7d1c0a5
 
- RUN RECORD
-   ID         20261125T210404Z-e7d1c0a5
-   ↓ 2 more lines
- ──────────────────────────────────────────────────────────────────────────────
- RUN    Esc Back    Ctrl+T Steps    ↑↓ Scroll    a Ask why
-style 0:1-10 fg=DarkGray bg=Reset mod=BOLD
-style 0:15-19 fg=Reset bg=Reset mod=BOLD
-style 0:24-35 fg=DarkGray bg=Reset mod=NONE
-style 1:1-78 fg=DarkGray bg=Reset mod=BOLD
-style 3:1-1 fg=Red bg=Reset mod=BOLD
-style 3:3-18 fg=Red bg=Reset mod=BOLD
-style 3:19-21 fg=DarkGray bg=Reset mod=NONE
-style 4:1-21 fg=DarkGray bg=Reset mod=NONE
-style 6:1-18 fg=DarkGray bg=Reset mod=NONE
-style 7:1-18 fg=DarkGray bg=Reset mod=NONE
-style 7:19-32 fg=Green bg=Reset mod=NONE
-style 9:1-78 fg=DarkGray bg=Reset mod=DIM
-style 10:1-13 fg=DarkGray bg=Reset mod=BOLD
-style 11:3-5 fg=Green bg=Reset mod=NONE
-style 12:3-5 fg=Green bg=Reset mod=NONE
-style 13:3-20 fg=Red bg=Reset mod=NONE
-style 15:1-13 fg=DarkGray bg=Reset mod=BOLD
-style 16:1-13 fg=DarkGray bg=Reset mod=NONE
-style 17:1-13 fg=DarkGray bg=Reset mod=NONE
-style 17:14-50 fg=Yellow bg=Reset mod=NONE
-style 19:1-10 fg=DarkGray bg=Reset mod=BOLD
-style 20:1-13 fg=DarkGray bg=Reset mod=NONE
-style 22:1-78 fg=DarkGray bg=Reset mod=BOLD
-style 23:0-4 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 23:8-10 fg=Reset bg=Reset mod=BOLD
-style 23:11-15 fg=DarkGray bg=Reset mod=NONE
-style 23:26-31 fg=DarkGray bg=Reset mod=NONE
-style 23:38-44 fg=DarkGray bg=Reset mod=NONE
-style 23:50-57 fg=DarkGray bg=Reset mod=NONE
+ /ask why for the reason · Ctrl+T shows the steps · Esc goes back
+────────────────────────────────────────────────────────────────────────────────
+ ❯
+────────────────────────────────────────────────────────────────────────────────
+hello
+$0.0123
+style 0:1-1 fg=Green bg=Reset mod=NONE
+style 0:3-7 fg=Reset bg=Reset mod=BOLD
+style 4:1-1 fg=Green bg=Reset mod=NONE
+style 4:3-6 fg=Reset bg=Reset mod=BOLD
+style 5:3-4 fg=DarkGray bg=Reset mod=DIM
+style 5:5-17 fg=DarkGray bg=Reset mod=NONE
+style 7:1-1 fg=Red bg=Reset mod=NONE
+style 7:3-17 fg=Reset bg=Reset mod=BOLD
+style 8:3-4 fg=DarkGray bg=Reset mod=DIM
+style 8:5-10 fg=Red bg=Reset mod=NONE
+style 8:11-29 fg=DarkGray bg=Reset mod=NONE
+style 10:3-21 fg=Red bg=Reset mod=NONE
+style 12:3-4 fg=Blue bg=Reset mod=NONE
+style 12:5-12 fg=Reset bg=Reset mod=BOLD
+style 12:13-49 fg=Blue bg=Reset mod=NONE
+style 14:0-26 fg=Red bg=Reset mod=NONE
+style 14:27-75 fg=DarkGray bg=Reset mod=NONE
+style 16:3-31 fg=DarkGray bg=Reset mod=NONE
+style 18:0-64 fg=DarkGray bg=Reset mod=DIM
+style 19:0-79 fg=Blue bg=Reset mod=NONE
+style 20:0-2 fg=DarkGray bg=Reset mod=DIM
+style 21:0-79 fg=Blue bg=Reset mod=NONE
+style 22:0-4 fg=DarkGray bg=Reset mod=NONE
+style 23:0-6 fg=DarkGray bg=Reset mod=NONE
+cursor 3,20
 
 === withdrawn: the run detail success line 80x24 c256
- RUN DETAIL    hello    25 Nov 21:04
- ──────────────────────────────────────────────────────────────────────────────
+ ● Start on schedule
 
- × failed after 30m · Ran out of time
+   Partial notes before the timeout.
+
+ ● Send Telegram / ops
+   └ Delivery sent
+
+ ● Ran out of time
+   └ Failed · budget · timeout
+
    ran past 30 minutes
 
-   Answer          Partial notes before the timeout.
-   Delivery sent   Telegram / ops
+   ◉ Record: /state/runs/20261125T210404Z-e7d1c0a5
 
- ──────────────────────────────────────────────────────────────────────────────
- WHAT HAPPENED
-   ✓  Started on schedule
-   ✓  Sent to ops on telegram
-   ×  Ran out of time
+ ✻ Run failed after 30m 00s (25 Nov 21:04 · 2 of 2 runs done since approval)
 
- WHERE TO LOOK
-   Reason     timeout (budget)
-   Evidence   /state/runs/20261125T210404Z-e7d1c0a5
+   Run 20261125T210404Z-e7d1c0a5
 
- RUN RECORD
-   ID         20261125T210404Z-e7d1c0a5
-   ↓ 2 more lines
- ──────────────────────────────────────────────────────────────────────────────
- RUN    Esc Back    Ctrl+T Steps    ↑↓ Scroll    a Ask why
-style 0:1-10 fg=Indexed(247) bg=Reset mod=BOLD
-style 0:15-19 fg=Indexed(255) bg=Reset mod=BOLD
-style 0:24-35 fg=Indexed(247) bg=Reset mod=NONE
-style 1:1-78 fg=Indexed(238) bg=Reset mod=BOLD
-style 2:1-78 fg=Reset bg=Indexed(234) mod=NONE
-style 3:1-1 fg=Indexed(209) bg=Indexed(234) mod=BOLD
-style 3:2-2 fg=Reset bg=Indexed(234) mod=NONE
-style 3:3-18 fg=Indexed(209) bg=Indexed(234) mod=BOLD
-style 3:19-21 fg=Indexed(247) bg=Indexed(234) mod=NONE
-style 3:22-36 fg=Indexed(255) bg=Indexed(234) mod=NONE
-style 3:37-78 fg=Reset bg=Indexed(234) mod=NONE
-style 4:1-21 fg=Indexed(247) bg=Indexed(234) mod=NONE
-style 4:22-78 fg=Reset bg=Indexed(234) mod=NONE
-style 5:1-78 fg=Reset bg=Indexed(234) mod=NONE
-style 6:1-18 fg=Indexed(247) bg=Indexed(234) mod=NONE
-style 6:19-51 fg=Indexed(255) bg=Indexed(234) mod=NONE
-style 6:52-78 fg=Reset bg=Indexed(234) mod=NONE
-style 7:1-18 fg=Indexed(247) bg=Indexed(234) mod=NONE
-style 7:19-32 fg=Indexed(155) bg=Indexed(234) mod=NONE
-style 7:33-78 fg=Reset bg=Indexed(234) mod=NONE
-style 8:1-78 fg=Reset bg=Indexed(234) mod=NONE
-style 9:1-78 fg=Indexed(238) bg=Reset mod=NONE
-style 10:1-13 fg=Indexed(247) bg=Reset mod=BOLD
-style 11:1-2 fg=Indexed(255) bg=Reset mod=NONE
-style 11:3-5 fg=Indexed(155) bg=Reset mod=NONE
-style 11:6-24 fg=Indexed(255) bg=Reset mod=NONE
-style 12:1-2 fg=Indexed(255) bg=Reset mod=NONE
-style 12:3-5 fg=Indexed(155) bg=Reset mod=NONE
-style 12:6-28 fg=Indexed(255) bg=Reset mod=NONE
-style 13:1-2 fg=Indexed(255) bg=Reset mod=NONE
-style 13:3-20 fg=Indexed(209) bg=Reset mod=NONE
-style 15:1-13 fg=Indexed(247) bg=Reset mod=BOLD
-style 16:1-13 fg=Indexed(247) bg=Reset mod=NONE
-style 16:14-29 fg=Indexed(255) bg=Reset mod=NONE
-style 17:1-13 fg=Indexed(247) bg=Reset mod=NONE
-style 17:14-50 fg=Indexed(186) bg=Reset mod=NONE
-style 19:1-10 fg=Indexed(247) bg=Reset mod=BOLD
-style 20:1-13 fg=Indexed(247) bg=Reset mod=NONE
-style 20:14-38 fg=Indexed(255) bg=Reset mod=NONE
-style 21:1-16 fg=Indexed(255) bg=Reset mod=NONE
-style 22:1-78 fg=Indexed(238) bg=Reset mod=BOLD
-style 23:0-4 fg=Indexed(255) bg=Indexed(234) mod=BOLD
-style 23:8-10 fg=Indexed(255) bg=Reset mod=BOLD
-style 23:11-15 fg=Indexed(247) bg=Reset mod=NONE
-style 23:20-25 fg=Indexed(255) bg=Reset mod=NONE
-style 23:26-31 fg=Indexed(247) bg=Reset mod=NONE
-style 23:36-37 fg=Indexed(255) bg=Reset mod=NONE
-style 23:38-44 fg=Indexed(247) bg=Reset mod=NONE
-style 23:49-49 fg=Indexed(255) bg=Reset mod=NONE
-style 23:50-57 fg=Indexed(247) bg=Reset mod=NONE
+ /ask why for the reason · Ctrl+T shows the steps · Esc goes back
+────────────────────────────────────────────────────────────────────────────────
+ ❯
+────────────────────────────────────────────────────────────────────────────────
+hello
+$0.0123
+style 0:1-1 fg=Indexed(155) bg=Reset mod=NONE
+style 0:3-7 fg=Indexed(255) bg=Reset mod=BOLD
+style 0:8-19 fg=Indexed(255) bg=Reset mod=NONE
+style 2:3-35 fg=Indexed(255) bg=Reset mod=NONE
+style 4:1-1 fg=Indexed(155) bg=Reset mod=NONE
+style 4:3-6 fg=Indexed(255) bg=Reset mod=BOLD
+style 4:7-21 fg=Indexed(255) bg=Reset mod=NONE
+style 5:3-4 fg=Indexed(238) bg=Reset mod=NONE
+style 5:5-17 fg=Indexed(247) bg=Reset mod=NONE
+style 7:1-1 fg=Indexed(209) bg=Reset mod=NONE
+style 7:3-17 fg=Indexed(255) bg=Reset mod=BOLD
+style 8:3-4 fg=Indexed(238) bg=Reset mod=NONE
+style 8:5-10 fg=Indexed(209) bg=Reset mod=NONE
+style 8:11-29 fg=Indexed(247) bg=Reset mod=NONE
+style 10:3-21 fg=Indexed(209) bg=Reset mod=NONE
+style 12:3-4 fg=Indexed(153) bg=Reset mod=NONE
+style 12:5-12 fg=Indexed(255) bg=Reset mod=BOLD
+style 12:13-49 fg=Indexed(153) bg=Reset mod=NONE
+style 14:0-26 fg=Indexed(209) bg=Reset mod=NONE
+style 14:27-75 fg=Indexed(247) bg=Reset mod=NONE
+style 16:3-31 fg=Indexed(247) bg=Reset mod=NONE
+style 18:0-64 fg=Indexed(247) bg=Reset mod=NONE
+style 19:0-79 fg=Indexed(153) bg=Reset mod=NONE
+style 20:0-2 fg=Indexed(247) bg=Reset mod=NONE
+style 21:0-79 fg=Indexed(153) bg=Reset mod=NONE
+style 22:0-4 fg=Indexed(247) bg=Reset mod=NONE
+style 23:0-6 fg=Indexed(247) bg=Reset mod=NONE
+cursor 3,20
 
 === withdrawn: the run detail success line 80x24 rgb
- RUN DETAIL    hello    25 Nov 21:04
- ──────────────────────────────────────────────────────────────────────────────
+ ● Start on schedule
 
- × failed after 30m · Ran out of time
+   Partial notes before the timeout.
+
+ ● Send Telegram / ops
+   └ Delivery sent
+
+ ● Ran out of time
+   └ Failed · budget · timeout
+
    ran past 30 minutes
 
-   Answer          Partial notes before the timeout.
-   Delivery sent   Telegram / ops
+   ◉ Record: /state/runs/20261125T210404Z-e7d1c0a5
 
- ──────────────────────────────────────────────────────────────────────────────
- WHAT HAPPENED
-   ✓  Started on schedule
-   ✓  Sent to ops on telegram
-   ×  Ran out of time
+ ✻ Run failed after 30m 00s (25 Nov 21:04 · 2 of 2 runs done since approval)
 
- WHERE TO LOOK
-   Reason     timeout (budget)
-   Evidence   /state/runs/20261125T210404Z-e7d1c0a5
+   Run 20261125T210404Z-e7d1c0a5
 
- RUN RECORD
-   ID         20261125T210404Z-e7d1c0a5
-   ↓ 2 more lines
- ──────────────────────────────────────────────────────────────────────────────
- RUN    Esc Back    Ctrl+T Steps    ↑↓ Scroll    a Ask why
-style 0:1-10 fg=Rgb(161, 160, 159) bg=Reset mod=BOLD
-style 0:15-19 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
-style 0:24-35 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
-style 1:1-78 fg=Rgb(63, 63, 70) bg=Reset mod=BOLD
-style 2:1-78 fg=Reset bg=Rgb(34, 26, 26) mod=NONE
-style 3:1-1 fg=Rgb(255, 130, 114) bg=Rgb(34, 26, 26) mod=BOLD
-style 3:2-2 fg=Reset bg=Rgb(34, 26, 26) mod=NONE
-style 3:3-18 fg=Rgb(255, 130, 114) bg=Rgb(34, 26, 26) mod=BOLD
-style 3:19-21 fg=Rgb(161, 160, 159) bg=Rgb(34, 26, 26) mod=NONE
-style 3:22-36 fg=Rgb(240, 240, 240) bg=Rgb(34, 26, 26) mod=NONE
-style 3:37-78 fg=Reset bg=Rgb(34, 26, 26) mod=NONE
-style 4:1-21 fg=Rgb(161, 160, 159) bg=Rgb(34, 26, 26) mod=NONE
-style 4:22-78 fg=Reset bg=Rgb(34, 26, 26) mod=NONE
-style 5:1-78 fg=Reset bg=Rgb(34, 26, 26) mod=NONE
-style 6:1-18 fg=Rgb(161, 160, 159) bg=Rgb(34, 26, 26) mod=NONE
-style 6:19-51 fg=Rgb(240, 240, 240) bg=Rgb(34, 26, 26) mod=NONE
-style 6:52-78 fg=Reset bg=Rgb(34, 26, 26) mod=NONE
-style 7:1-18 fg=Rgb(161, 160, 159) bg=Rgb(34, 26, 26) mod=NONE
-style 7:19-32 fg=Rgb(180, 250, 114) bg=Rgb(34, 26, 26) mod=NONE
-style 7:33-78 fg=Reset bg=Rgb(34, 26, 26) mod=NONE
-style 8:1-78 fg=Reset bg=Rgb(34, 26, 26) mod=NONE
-style 9:1-78 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 10:1-13 fg=Rgb(161, 160, 159) bg=Reset mod=BOLD
-style 11:1-2 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
-style 11:3-5 fg=Rgb(180, 250, 114) bg=Reset mod=NONE
-style 11:6-24 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
-style 12:1-2 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
-style 12:3-5 fg=Rgb(180, 250, 114) bg=Reset mod=NONE
-style 12:6-28 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
-style 13:1-2 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
-style 13:3-20 fg=Rgb(255, 130, 114) bg=Reset mod=NONE
-style 15:1-13 fg=Rgb(161, 160, 159) bg=Reset mod=BOLD
-style 16:1-13 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
-style 16:14-29 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
-style 17:1-13 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
-style 17:14-50 fg=Rgb(230, 219, 116) bg=Reset mod=NONE
-style 19:1-10 fg=Rgb(161, 160, 159) bg=Reset mod=BOLD
-style 20:1-13 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
-style 20:14-38 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
-style 21:1-16 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
-style 22:1-78 fg=Rgb(63, 63, 70) bg=Reset mod=BOLD
-style 23:0-4 fg=Rgb(240, 240, 240) bg=Rgb(34, 31, 30) mod=BOLD
-style 23:8-10 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
-style 23:11-15 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
-style 23:20-25 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
-style 23:26-31 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
-style 23:36-37 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
-style 23:38-44 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
-style 23:49-49 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
-style 23:50-57 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
+ /ask why for the reason · Ctrl+T shows the steps · Esc goes back
+────────────────────────────────────────────────────────────────────────────────
+ ❯
+────────────────────────────────────────────────────────────────────────────────
+hello
+$0.0123
+style 0:1-1 fg=Rgb(180, 250, 114) bg=Reset mod=NONE
+style 0:3-7 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
+style 0:8-19 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 2:3-35 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 4:1-1 fg=Rgb(180, 250, 114) bg=Reset mod=NONE
+style 4:3-6 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
+style 4:7-21 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 5:3-4 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
+style 5:5-17 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
+style 7:1-1 fg=Rgb(255, 130, 114) bg=Reset mod=NONE
+style 7:3-17 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
+style 8:3-4 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
+style 8:5-10 fg=Rgb(255, 130, 114) bg=Reset mod=NONE
+style 8:11-29 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
+style 10:3-21 fg=Rgb(255, 130, 114) bg=Reset mod=NONE
+style 12:3-4 fg=Rgb(165, 213, 254) bg=Reset mod=NONE
+style 12:5-12 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
+style 12:13-49 fg=Rgb(165, 213, 254) bg=Reset mod=NONE
+style 14:0-26 fg=Rgb(255, 130, 114) bg=Reset mod=NONE
+style 14:27-75 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
+style 16:3-31 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
+style 18:0-64 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
+style 19:0-79 fg=Rgb(165, 213, 254) bg=Reset mod=NONE
+style 20:0-2 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
+style 21:0-79 fg=Rgb(165, 213, 254) bg=Reset mod=NONE
+style 22:0-4 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
+style 23:0-6 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
+cursor 3,20
 
 === withdrawn: the run detail success line 80x24 mono
- RUN DETAIL    hello    25 Nov 21:04
- ──────────────────────────────────────────────────────────────────────────────
+ ● Start on schedule
 
- × failed after 30m · Ran out of time
+   Partial notes before the timeout.
+
+ ● Send Telegram / ops
+   └ Delivery sent
+
+ ● Ran out of time
+   └ Failed · budget · timeout
+
    ran past 30 minutes
 
-   Answer          Partial notes before the timeout.
-   Delivery sent   Telegram / ops
+   ◉ Record: /state/runs/20261125T210404Z-e7d1c0a5
 
- ──────────────────────────────────────────────────────────────────────────────
- WHAT HAPPENED
-   ✓  Started on schedule
-   ✓  Sent to ops on telegram
-   ×  Ran out of time
+ ✻ Run failed after 30m 00s (25 Nov 21:04 · 2 of 2 runs done since approval)
 
- WHERE TO LOOK
-   Reason     timeout (budget)
-   Evidence   /state/runs/20261125T210404Z-e7d1c0a5
+   Run 20261125T210404Z-e7d1c0a5
 
- RUN RECORD
-   ID         20261125T210404Z-e7d1c0a5
-   ↓ 2 more lines
- ──────────────────────────────────────────────────────────────────────────────
- RUN    Esc Back    Ctrl+T Steps    ↑↓ Scroll    a Ask why
-style 0:1-10 fg=Reset bg=Reset mod=BOLD
-style 0:15-19 fg=Reset bg=Reset mod=BOLD
-style 1:1-78 fg=Reset bg=Reset mod=BOLD
-style 3:1-1 fg=Reset bg=Reset mod=BOLD
-style 3:3-18 fg=Reset bg=Reset mod=BOLD
-style 9:1-78 fg=Reset bg=Reset mod=DIM
-style 10:1-13 fg=Reset bg=Reset mod=BOLD
-style 15:1-13 fg=Reset bg=Reset mod=BOLD
-style 19:1-10 fg=Reset bg=Reset mod=BOLD
-style 22:1-78 fg=Reset bg=Reset mod=BOLD
-style 23:0-4 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 23:8-10 fg=Reset bg=Reset mod=BOLD
+ /ask why for the reason · Ctrl+T shows the steps · Esc goes back
+────────────────────────────────────────────────────────────────────────────────
+ ❯
+────────────────────────────────────────────────────────────────────────────────
+hello
+$0.0123
+style 0:3-7 fg=Reset bg=Reset mod=BOLD
+style 4:3-6 fg=Reset bg=Reset mod=BOLD
+style 5:3-4 fg=Reset bg=Reset mod=DIM
+style 7:3-17 fg=Reset bg=Reset mod=BOLD
+style 8:3-4 fg=Reset bg=Reset mod=DIM
+style 12:5-12 fg=Reset bg=Reset mod=BOLD
+style 18:0-64 fg=Reset bg=Reset mod=DIM
+style 20:0-2 fg=Reset bg=Reset mod=DIM
+cursor 3,20
 
 === withdrawn: the run detail success line 70x16 color
- RUN DETAIL    hello    25 Nov 21:04
- ────────────────────────────────────────────────────────────────────
+ ● Start on schedule
 
- × failed after 30m · Ran out of time
-   ran past 30 minutes
+   Partial notes before the timeout.
 
-   Answer          Partial notes before the timeout.
-   Delivery sent   Telegram / ops
+ ● Send Telegram / ops
+   └ Delivery sent
 
- ────────────────────────────────────────────────────────────────────
- WHAT HAPPENED
-   ✓  Started on schedule
-   ✓  Sent to ops on telegram
-   ↓ 10 more lines
- ────────────────────────────────────────────────────────────────────
- RUN    Esc Back    Ctrl+T Steps    ↑↓ Scroll    a Ask why
-style 0:1-10 fg=DarkGray bg=Reset mod=BOLD
-style 0:15-19 fg=Reset bg=Reset mod=BOLD
-style 0:24-35 fg=DarkGray bg=Reset mod=NONE
-style 1:1-68 fg=DarkGray bg=Reset mod=BOLD
-style 3:1-1 fg=Red bg=Reset mod=BOLD
-style 3:3-18 fg=Red bg=Reset mod=BOLD
-style 3:19-21 fg=DarkGray bg=Reset mod=NONE
-style 4:1-21 fg=DarkGray bg=Reset mod=NONE
-style 6:1-18 fg=DarkGray bg=Reset mod=NONE
-style 7:1-18 fg=DarkGray bg=Reset mod=NONE
-style 7:19-32 fg=Green bg=Reset mod=NONE
-style 9:1-68 fg=DarkGray bg=Reset mod=DIM
-style 10:1-13 fg=DarkGray bg=Reset mod=BOLD
-style 11:3-5 fg=Green bg=Reset mod=NONE
-style 12:3-5 fg=Green bg=Reset mod=NONE
-style 14:1-68 fg=DarkGray bg=Reset mod=BOLD
-style 15:0-4 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 15:8-10 fg=Reset bg=Reset mod=BOLD
-style 15:11-15 fg=DarkGray bg=Reset mod=NONE
-style 15:26-31 fg=DarkGray bg=Reset mod=NONE
-style 15:38-44 fg=DarkGray bg=Reset mod=NONE
-style 15:50-57 fg=DarkGray bg=Reset mod=NONE
+ ● Ran out of time
+   └ Failed · budget · timeout
+ ↓ 9 lines below · PgDn
+ /ask why for the reason · Ctrl+T shows the steps · Esc goes back
+──────────────────────────────────────────────────────────────────────
+ ❯
+──────────────────────────────────────────────────────────────────────
+hello
+$0.0123
+style 0:1-1 fg=Green bg=Reset mod=NONE
+style 0:3-7 fg=Reset bg=Reset mod=BOLD
+style 4:1-1 fg=Green bg=Reset mod=NONE
+style 4:3-6 fg=Reset bg=Reset mod=BOLD
+style 5:3-4 fg=DarkGray bg=Reset mod=DIM
+style 5:5-17 fg=DarkGray bg=Reset mod=NONE
+style 7:1-1 fg=Red bg=Reset mod=NONE
+style 7:3-17 fg=Reset bg=Reset mod=BOLD
+style 8:3-4 fg=DarkGray bg=Reset mod=DIM
+style 8:5-10 fg=Red bg=Reset mod=NONE
+style 8:11-29 fg=DarkGray bg=Reset mod=NONE
+style 9:0-22 fg=DarkGray bg=Reset mod=NONE
+style 10:0-64 fg=DarkGray bg=Reset mod=DIM
+style 11:0-69 fg=Blue bg=Reset mod=NONE
+style 12:0-2 fg=DarkGray bg=Reset mod=DIM
+style 13:0-69 fg=Blue bg=Reset mod=NONE
+style 14:0-4 fg=DarkGray bg=Reset mod=NONE
+style 15:0-6 fg=DarkGray bg=Reset mod=NONE
+cursor 3,12
 
 === withdrawn: the run detail success line 70x16 c256
- RUN DETAIL    hello    25 Nov 21:04
- ────────────────────────────────────────────────────────────────────
+ ● Start on schedule
 
- × failed after 30m · Ran out of time
-   ran past 30 minutes
+   Partial notes before the timeout.
 
-   Answer          Partial notes before the timeout.
-   Delivery sent   Telegram / ops
+ ● Send Telegram / ops
+   └ Delivery sent
 
- ────────────────────────────────────────────────────────────────────
- WHAT HAPPENED
-   ✓  Started on schedule
-   ✓  Sent to ops on telegram
-   ↓ 10 more lines
- ────────────────────────────────────────────────────────────────────
- RUN    Esc Back    Ctrl+T Steps    ↑↓ Scroll    a Ask why
-style 0:1-10 fg=Indexed(247) bg=Reset mod=BOLD
-style 0:15-19 fg=Indexed(255) bg=Reset mod=BOLD
-style 0:24-35 fg=Indexed(247) bg=Reset mod=NONE
-style 1:1-68 fg=Indexed(238) bg=Reset mod=BOLD
-style 2:1-68 fg=Reset bg=Indexed(234) mod=NONE
-style 3:1-1 fg=Indexed(209) bg=Indexed(234) mod=BOLD
-style 3:2-2 fg=Reset bg=Indexed(234) mod=NONE
-style 3:3-18 fg=Indexed(209) bg=Indexed(234) mod=BOLD
-style 3:19-21 fg=Indexed(247) bg=Indexed(234) mod=NONE
-style 3:22-36 fg=Indexed(255) bg=Indexed(234) mod=NONE
-style 3:37-68 fg=Reset bg=Indexed(234) mod=NONE
-style 4:1-21 fg=Indexed(247) bg=Indexed(234) mod=NONE
-style 4:22-68 fg=Reset bg=Indexed(234) mod=NONE
-style 5:1-68 fg=Reset bg=Indexed(234) mod=NONE
-style 6:1-18 fg=Indexed(247) bg=Indexed(234) mod=NONE
-style 6:19-51 fg=Indexed(255) bg=Indexed(234) mod=NONE
-style 6:52-68 fg=Reset bg=Indexed(234) mod=NONE
-style 7:1-18 fg=Indexed(247) bg=Indexed(234) mod=NONE
-style 7:19-32 fg=Indexed(155) bg=Indexed(234) mod=NONE
-style 7:33-68 fg=Reset bg=Indexed(234) mod=NONE
-style 8:1-68 fg=Reset bg=Indexed(234) mod=NONE
-style 9:1-68 fg=Indexed(238) bg=Reset mod=NONE
-style 10:1-13 fg=Indexed(247) bg=Reset mod=BOLD
-style 11:1-2 fg=Indexed(255) bg=Reset mod=NONE
-style 11:3-5 fg=Indexed(155) bg=Reset mod=NONE
-style 11:6-24 fg=Indexed(255) bg=Reset mod=NONE
-style 12:1-2 fg=Indexed(255) bg=Reset mod=NONE
-style 12:3-5 fg=Indexed(155) bg=Reset mod=NONE
-style 12:6-28 fg=Indexed(255) bg=Reset mod=NONE
-style 13:1-17 fg=Indexed(255) bg=Reset mod=NONE
-style 14:1-68 fg=Indexed(238) bg=Reset mod=BOLD
-style 15:0-4 fg=Indexed(255) bg=Indexed(234) mod=BOLD
-style 15:8-10 fg=Indexed(255) bg=Reset mod=BOLD
-style 15:11-15 fg=Indexed(247) bg=Reset mod=NONE
-style 15:20-25 fg=Indexed(255) bg=Reset mod=NONE
-style 15:26-31 fg=Indexed(247) bg=Reset mod=NONE
-style 15:36-37 fg=Indexed(255) bg=Reset mod=NONE
-style 15:38-44 fg=Indexed(247) bg=Reset mod=NONE
-style 15:49-49 fg=Indexed(255) bg=Reset mod=NONE
-style 15:50-57 fg=Indexed(247) bg=Reset mod=NONE
+ ● Ran out of time
+   └ Failed · budget · timeout
+ ↓ 9 lines below · PgDn
+ /ask why for the reason · Ctrl+T shows the steps · Esc goes back
+──────────────────────────────────────────────────────────────────────
+ ❯
+──────────────────────────────────────────────────────────────────────
+hello
+$0.0123
+style 0:1-1 fg=Indexed(155) bg=Reset mod=NONE
+style 0:3-7 fg=Indexed(255) bg=Reset mod=BOLD
+style 0:8-19 fg=Indexed(255) bg=Reset mod=NONE
+style 2:3-35 fg=Indexed(255) bg=Reset mod=NONE
+style 4:1-1 fg=Indexed(155) bg=Reset mod=NONE
+style 4:3-6 fg=Indexed(255) bg=Reset mod=BOLD
+style 4:7-21 fg=Indexed(255) bg=Reset mod=NONE
+style 5:3-4 fg=Indexed(238) bg=Reset mod=NONE
+style 5:5-17 fg=Indexed(247) bg=Reset mod=NONE
+style 7:1-1 fg=Indexed(209) bg=Reset mod=NONE
+style 7:3-17 fg=Indexed(255) bg=Reset mod=BOLD
+style 8:3-4 fg=Indexed(238) bg=Reset mod=NONE
+style 8:5-10 fg=Indexed(209) bg=Reset mod=NONE
+style 8:11-29 fg=Indexed(247) bg=Reset mod=NONE
+style 9:0-22 fg=Indexed(247) bg=Reset mod=NONE
+style 10:0-64 fg=Indexed(247) bg=Reset mod=NONE
+style 11:0-69 fg=Indexed(153) bg=Reset mod=NONE
+style 12:0-2 fg=Indexed(247) bg=Reset mod=NONE
+style 13:0-69 fg=Indexed(153) bg=Reset mod=NONE
+style 14:0-4 fg=Indexed(247) bg=Reset mod=NONE
+style 15:0-6 fg=Indexed(247) bg=Reset mod=NONE
+cursor 3,12
 
 === withdrawn: the run detail success line 70x16 rgb
- RUN DETAIL    hello    25 Nov 21:04
- ────────────────────────────────────────────────────────────────────
+ ● Start on schedule
 
- × failed after 30m · Ran out of time
-   ran past 30 minutes
+   Partial notes before the timeout.
 
-   Answer          Partial notes before the timeout.
-   Delivery sent   Telegram / ops
+ ● Send Telegram / ops
+   └ Delivery sent
 
- ────────────────────────────────────────────────────────────────────
- WHAT HAPPENED
-   ✓  Started on schedule
-   ✓  Sent to ops on telegram
-   ↓ 10 more lines
- ────────────────────────────────────────────────────────────────────
- RUN    Esc Back    Ctrl+T Steps    ↑↓ Scroll    a Ask why
-style 0:1-10 fg=Rgb(161, 160, 159) bg=Reset mod=BOLD
-style 0:15-19 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
-style 0:24-35 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
-style 1:1-68 fg=Rgb(63, 63, 70) bg=Reset mod=BOLD
-style 2:1-68 fg=Reset bg=Rgb(34, 26, 26) mod=NONE
-style 3:1-1 fg=Rgb(255, 130, 114) bg=Rgb(34, 26, 26) mod=BOLD
-style 3:2-2 fg=Reset bg=Rgb(34, 26, 26) mod=NONE
-style 3:3-18 fg=Rgb(255, 130, 114) bg=Rgb(34, 26, 26) mod=BOLD
-style 3:19-21 fg=Rgb(161, 160, 159) bg=Rgb(34, 26, 26) mod=NONE
-style 3:22-36 fg=Rgb(240, 240, 240) bg=Rgb(34, 26, 26) mod=NONE
-style 3:37-68 fg=Reset bg=Rgb(34, 26, 26) mod=NONE
-style 4:1-21 fg=Rgb(161, 160, 159) bg=Rgb(34, 26, 26) mod=NONE
-style 4:22-68 fg=Reset bg=Rgb(34, 26, 26) mod=NONE
-style 5:1-68 fg=Reset bg=Rgb(34, 26, 26) mod=NONE
-style 6:1-18 fg=Rgb(161, 160, 159) bg=Rgb(34, 26, 26) mod=NONE
-style 6:19-51 fg=Rgb(240, 240, 240) bg=Rgb(34, 26, 26) mod=NONE
-style 6:52-68 fg=Reset bg=Rgb(34, 26, 26) mod=NONE
-style 7:1-18 fg=Rgb(161, 160, 159) bg=Rgb(34, 26, 26) mod=NONE
-style 7:19-32 fg=Rgb(180, 250, 114) bg=Rgb(34, 26, 26) mod=NONE
-style 7:33-68 fg=Reset bg=Rgb(34, 26, 26) mod=NONE
-style 8:1-68 fg=Reset bg=Rgb(34, 26, 26) mod=NONE
-style 9:1-68 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 10:1-13 fg=Rgb(161, 160, 159) bg=Reset mod=BOLD
-style 11:1-2 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
-style 11:3-5 fg=Rgb(180, 250, 114) bg=Reset mod=NONE
-style 11:6-24 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
-style 12:1-2 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
-style 12:3-5 fg=Rgb(180, 250, 114) bg=Reset mod=NONE
-style 12:6-28 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
-style 13:1-17 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
-style 14:1-68 fg=Rgb(63, 63, 70) bg=Reset mod=BOLD
-style 15:0-4 fg=Rgb(240, 240, 240) bg=Rgb(34, 31, 30) mod=BOLD
-style 15:8-10 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
-style 15:11-15 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
-style 15:20-25 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
-style 15:26-31 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
-style 15:36-37 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
-style 15:38-44 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
-style 15:49-49 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
-style 15:50-57 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
+ ● Ran out of time
+   └ Failed · budget · timeout
+ ↓ 9 lines below · PgDn
+ /ask why for the reason · Ctrl+T shows the steps · Esc goes back
+──────────────────────────────────────────────────────────────────────
+ ❯
+──────────────────────────────────────────────────────────────────────
+hello
+$0.0123
+style 0:1-1 fg=Rgb(180, 250, 114) bg=Reset mod=NONE
+style 0:3-7 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
+style 0:8-19 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 2:3-35 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 4:1-1 fg=Rgb(180, 250, 114) bg=Reset mod=NONE
+style 4:3-6 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
+style 4:7-21 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 5:3-4 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
+style 5:5-17 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
+style 7:1-1 fg=Rgb(255, 130, 114) bg=Reset mod=NONE
+style 7:3-17 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
+style 8:3-4 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
+style 8:5-10 fg=Rgb(255, 130, 114) bg=Reset mod=NONE
+style 8:11-29 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
+style 9:0-22 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
+style 10:0-64 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
+style 11:0-69 fg=Rgb(165, 213, 254) bg=Reset mod=NONE
+style 12:0-2 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
+style 13:0-69 fg=Rgb(165, 213, 254) bg=Reset mod=NONE
+style 14:0-4 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
+style 15:0-6 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
+cursor 3,12
 
 === withdrawn: the run detail success line 70x16 mono
- RUN DETAIL    hello    25 Nov 21:04
- ────────────────────────────────────────────────────────────────────
+ ● Start on schedule
 
- × failed after 30m · Ran out of time
-   ran past 30 minutes
+   Partial notes before the timeout.
 
-   Answer          Partial notes before the timeout.
-   Delivery sent   Telegram / ops
+ ● Send Telegram / ops
+   └ Delivery sent
 
- ────────────────────────────────────────────────────────────────────
- WHAT HAPPENED
-   ✓  Started on schedule
-   ✓  Sent to ops on telegram
-   ↓ 10 more lines
- ────────────────────────────────────────────────────────────────────
- RUN    Esc Back    Ctrl+T Steps    ↑↓ Scroll    a Ask why
-style 0:1-10 fg=Reset bg=Reset mod=BOLD
-style 0:15-19 fg=Reset bg=Reset mod=BOLD
-style 1:1-68 fg=Reset bg=Reset mod=BOLD
-style 3:1-1 fg=Reset bg=Reset mod=BOLD
-style 3:3-18 fg=Reset bg=Reset mod=BOLD
-style 9:1-68 fg=Reset bg=Reset mod=DIM
-style 10:1-13 fg=Reset bg=Reset mod=BOLD
-style 14:1-68 fg=Reset bg=Reset mod=BOLD
-style 15:0-4 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 15:8-10 fg=Reset bg=Reset mod=BOLD
+ ● Ran out of time
+   └ Failed · budget · timeout
+ ↓ 9 lines below · PgDn
+ /ask why for the reason · Ctrl+T shows the steps · Esc goes back
+──────────────────────────────────────────────────────────────────────
+ ❯
+──────────────────────────────────────────────────────────────────────
+hello
+$0.0123
+style 0:3-7 fg=Reset bg=Reset mod=BOLD
+style 4:3-6 fg=Reset bg=Reset mod=BOLD
+style 5:3-4 fg=Reset bg=Reset mod=DIM
+style 7:3-17 fg=Reset bg=Reset mod=BOLD
+style 8:3-4 fg=Reset bg=Reset mod=DIM
+style 10:0-64 fg=Reset bg=Reset mod=DIM
+style 12:0-2 fg=Reset bg=Reset mod=DIM
+cursor 3,12
 
 === withdrawn: the run detail success line 60x14 color
- RUN DETAIL    hello    25 Nov 21:04
- ──────────────────────────────────────────────────────────
+ ● Start on schedule
 
- × failed after 30m · Ran out of time
-   ran past 30 minutes
+   Partial notes before the timeout.
 
-   Answer          Partial notes before the timeout.
-   Delivery sent   Telegram / ops
+ ● Send Telegram / ops
+   └ Delivery sent
 
- ──────────────────────────────────────────────────────────
- WHAT HAPPENED
-   ↓ 12 more lines
- ──────────────────────────────────────────────────────────
- RUN    Esc Back    Ctrl+T Steps    ↑↓ Scroll    a Ask why
-style 0:1-10 fg=DarkGray bg=Reset mod=BOLD
-style 0:15-19 fg=Reset bg=Reset mod=BOLD
-style 0:24-35 fg=DarkGray bg=Reset mod=NONE
-style 1:1-58 fg=DarkGray bg=Reset mod=BOLD
-style 3:1-1 fg=Red bg=Reset mod=BOLD
-style 3:3-18 fg=Red bg=Reset mod=BOLD
-style 3:19-21 fg=DarkGray bg=Reset mod=NONE
-style 4:1-21 fg=DarkGray bg=Reset mod=NONE
-style 6:1-18 fg=DarkGray bg=Reset mod=NONE
-style 7:1-18 fg=DarkGray bg=Reset mod=NONE
-style 7:19-32 fg=Green bg=Reset mod=NONE
-style 9:1-58 fg=DarkGray bg=Reset mod=DIM
-style 10:1-13 fg=DarkGray bg=Reset mod=BOLD
-style 12:1-58 fg=DarkGray bg=Reset mod=BOLD
-style 13:0-4 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 13:8-10 fg=Reset bg=Reset mod=BOLD
-style 13:11-15 fg=DarkGray bg=Reset mod=NONE
-style 13:26-31 fg=DarkGray bg=Reset mod=NONE
-style 13:38-44 fg=DarkGray bg=Reset mod=NONE
-style 13:50-57 fg=DarkGray bg=Reset mod=NONE
+ ↓ 11 lines below · PgDn
+ /ask why · Ctrl+T steps · Esc back
+────────────────────────────────────────────────────────────
+ ❯
+────────────────────────────────────────────────────────────
+hello
+$0.0123
+style 0:1-1 fg=Green bg=Reset mod=NONE
+style 0:3-7 fg=Reset bg=Reset mod=BOLD
+style 4:1-1 fg=Green bg=Reset mod=NONE
+style 4:3-6 fg=Reset bg=Reset mod=BOLD
+style 5:3-4 fg=DarkGray bg=Reset mod=DIM
+style 5:5-17 fg=DarkGray bg=Reset mod=NONE
+style 7:0-23 fg=DarkGray bg=Reset mod=NONE
+style 8:0-34 fg=DarkGray bg=Reset mod=DIM
+style 9:0-59 fg=Blue bg=Reset mod=NONE
+style 10:0-2 fg=DarkGray bg=Reset mod=DIM
+style 11:0-59 fg=Blue bg=Reset mod=NONE
+style 12:0-4 fg=DarkGray bg=Reset mod=NONE
+style 13:0-6 fg=DarkGray bg=Reset mod=NONE
+cursor 3,10
 
 === withdrawn: the run detail success line 60x14 c256
- RUN DETAIL    hello    25 Nov 21:04
- ──────────────────────────────────────────────────────────
+ ● Start on schedule
 
- × failed after 30m · Ran out of time
-   ran past 30 minutes
+   Partial notes before the timeout.
 
-   Answer          Partial notes before the timeout.
-   Delivery sent   Telegram / ops
+ ● Send Telegram / ops
+   └ Delivery sent
 
- ──────────────────────────────────────────────────────────
- WHAT HAPPENED
-   ↓ 12 more lines
- ──────────────────────────────────────────────────────────
- RUN    Esc Back    Ctrl+T Steps    ↑↓ Scroll    a Ask why
-style 0:1-10 fg=Indexed(247) bg=Reset mod=BOLD
-style 0:15-19 fg=Indexed(255) bg=Reset mod=BOLD
-style 0:24-35 fg=Indexed(247) bg=Reset mod=NONE
-style 1:1-58 fg=Indexed(238) bg=Reset mod=BOLD
-style 2:1-58 fg=Reset bg=Indexed(234) mod=NONE
-style 3:1-1 fg=Indexed(209) bg=Indexed(234) mod=BOLD
-style 3:2-2 fg=Reset bg=Indexed(234) mod=NONE
-style 3:3-18 fg=Indexed(209) bg=Indexed(234) mod=BOLD
-style 3:19-21 fg=Indexed(247) bg=Indexed(234) mod=NONE
-style 3:22-36 fg=Indexed(255) bg=Indexed(234) mod=NONE
-style 3:37-58 fg=Reset bg=Indexed(234) mod=NONE
-style 4:1-21 fg=Indexed(247) bg=Indexed(234) mod=NONE
-style 4:22-58 fg=Reset bg=Indexed(234) mod=NONE
-style 5:1-58 fg=Reset bg=Indexed(234) mod=NONE
-style 6:1-18 fg=Indexed(247) bg=Indexed(234) mod=NONE
-style 6:19-51 fg=Indexed(255) bg=Indexed(234) mod=NONE
-style 6:52-58 fg=Reset bg=Indexed(234) mod=NONE
-style 7:1-18 fg=Indexed(247) bg=Indexed(234) mod=NONE
-style 7:19-32 fg=Indexed(155) bg=Indexed(234) mod=NONE
-style 7:33-58 fg=Reset bg=Indexed(234) mod=NONE
-style 8:1-58 fg=Reset bg=Indexed(234) mod=NONE
-style 9:1-58 fg=Indexed(238) bg=Reset mod=NONE
-style 10:1-13 fg=Indexed(247) bg=Reset mod=BOLD
-style 11:1-17 fg=Indexed(255) bg=Reset mod=NONE
-style 12:1-58 fg=Indexed(238) bg=Reset mod=BOLD
-style 13:0-4 fg=Indexed(255) bg=Indexed(234) mod=BOLD
-style 13:8-10 fg=Indexed(255) bg=Reset mod=BOLD
-style 13:11-15 fg=Indexed(247) bg=Reset mod=NONE
-style 13:20-25 fg=Indexed(255) bg=Reset mod=NONE
-style 13:26-31 fg=Indexed(247) bg=Reset mod=NONE
-style 13:36-37 fg=Indexed(255) bg=Reset mod=NONE
-style 13:38-44 fg=Indexed(247) bg=Reset mod=NONE
-style 13:49-49 fg=Indexed(255) bg=Reset mod=NONE
-style 13:50-57 fg=Indexed(247) bg=Reset mod=NONE
+ ↓ 11 lines below · PgDn
+ /ask why · Ctrl+T steps · Esc back
+────────────────────────────────────────────────────────────
+ ❯
+────────────────────────────────────────────────────────────
+hello
+$0.0123
+style 0:1-1 fg=Indexed(155) bg=Reset mod=NONE
+style 0:3-7 fg=Indexed(255) bg=Reset mod=BOLD
+style 0:8-19 fg=Indexed(255) bg=Reset mod=NONE
+style 2:3-35 fg=Indexed(255) bg=Reset mod=NONE
+style 4:1-1 fg=Indexed(155) bg=Reset mod=NONE
+style 4:3-6 fg=Indexed(255) bg=Reset mod=BOLD
+style 4:7-21 fg=Indexed(255) bg=Reset mod=NONE
+style 5:3-4 fg=Indexed(238) bg=Reset mod=NONE
+style 5:5-17 fg=Indexed(247) bg=Reset mod=NONE
+style 7:0-23 fg=Indexed(247) bg=Reset mod=NONE
+style 8:0-34 fg=Indexed(247) bg=Reset mod=NONE
+style 9:0-59 fg=Indexed(153) bg=Reset mod=NONE
+style 10:0-2 fg=Indexed(247) bg=Reset mod=NONE
+style 11:0-59 fg=Indexed(153) bg=Reset mod=NONE
+style 12:0-4 fg=Indexed(247) bg=Reset mod=NONE
+style 13:0-6 fg=Indexed(247) bg=Reset mod=NONE
+cursor 3,10
 
 === withdrawn: the run detail success line 60x14 rgb
- RUN DETAIL    hello    25 Nov 21:04
- ──────────────────────────────────────────────────────────
+ ● Start on schedule
 
- × failed after 30m · Ran out of time
-   ran past 30 minutes
+   Partial notes before the timeout.
 
-   Answer          Partial notes before the timeout.
-   Delivery sent   Telegram / ops
+ ● Send Telegram / ops
+   └ Delivery sent
 
- ──────────────────────────────────────────────────────────
- WHAT HAPPENED
-   ↓ 12 more lines
- ──────────────────────────────────────────────────────────
- RUN    Esc Back    Ctrl+T Steps    ↑↓ Scroll    a Ask why
-style 0:1-10 fg=Rgb(161, 160, 159) bg=Reset mod=BOLD
-style 0:15-19 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
-style 0:24-35 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
-style 1:1-58 fg=Rgb(63, 63, 70) bg=Reset mod=BOLD
-style 2:1-58 fg=Reset bg=Rgb(34, 26, 26) mod=NONE
-style 3:1-1 fg=Rgb(255, 130, 114) bg=Rgb(34, 26, 26) mod=BOLD
-style 3:2-2 fg=Reset bg=Rgb(34, 26, 26) mod=NONE
-style 3:3-18 fg=Rgb(255, 130, 114) bg=Rgb(34, 26, 26) mod=BOLD
-style 3:19-21 fg=Rgb(161, 160, 159) bg=Rgb(34, 26, 26) mod=NONE
-style 3:22-36 fg=Rgb(240, 240, 240) bg=Rgb(34, 26, 26) mod=NONE
-style 3:37-58 fg=Reset bg=Rgb(34, 26, 26) mod=NONE
-style 4:1-21 fg=Rgb(161, 160, 159) bg=Rgb(34, 26, 26) mod=NONE
-style 4:22-58 fg=Reset bg=Rgb(34, 26, 26) mod=NONE
-style 5:1-58 fg=Reset bg=Rgb(34, 26, 26) mod=NONE
-style 6:1-18 fg=Rgb(161, 160, 159) bg=Rgb(34, 26, 26) mod=NONE
-style 6:19-51 fg=Rgb(240, 240, 240) bg=Rgb(34, 26, 26) mod=NONE
-style 6:52-58 fg=Reset bg=Rgb(34, 26, 26) mod=NONE
-style 7:1-18 fg=Rgb(161, 160, 159) bg=Rgb(34, 26, 26) mod=NONE
-style 7:19-32 fg=Rgb(180, 250, 114) bg=Rgb(34, 26, 26) mod=NONE
-style 7:33-58 fg=Reset bg=Rgb(34, 26, 26) mod=NONE
-style 8:1-58 fg=Reset bg=Rgb(34, 26, 26) mod=NONE
-style 9:1-58 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 10:1-13 fg=Rgb(161, 160, 159) bg=Reset mod=BOLD
-style 11:1-17 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
-style 12:1-58 fg=Rgb(63, 63, 70) bg=Reset mod=BOLD
-style 13:0-4 fg=Rgb(240, 240, 240) bg=Rgb(34, 31, 30) mod=BOLD
-style 13:8-10 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
-style 13:11-15 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
-style 13:20-25 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
-style 13:26-31 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
-style 13:36-37 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
-style 13:38-44 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
-style 13:49-49 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
-style 13:50-57 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
+ ↓ 11 lines below · PgDn
+ /ask why · Ctrl+T steps · Esc back
+────────────────────────────────────────────────────────────
+ ❯
+────────────────────────────────────────────────────────────
+hello
+$0.0123
+style 0:1-1 fg=Rgb(180, 250, 114) bg=Reset mod=NONE
+style 0:3-7 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
+style 0:8-19 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 2:3-35 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 4:1-1 fg=Rgb(180, 250, 114) bg=Reset mod=NONE
+style 4:3-6 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
+style 4:7-21 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 5:3-4 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
+style 5:5-17 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
+style 7:0-23 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
+style 8:0-34 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
+style 9:0-59 fg=Rgb(165, 213, 254) bg=Reset mod=NONE
+style 10:0-2 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
+style 11:0-59 fg=Rgb(165, 213, 254) bg=Reset mod=NONE
+style 12:0-4 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
+style 13:0-6 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
+cursor 3,10
 
 === withdrawn: the run detail success line 60x14 mono
- RUN DETAIL    hello    25 Nov 21:04
- ──────────────────────────────────────────────────────────
+ ● Start on schedule
 
- × failed after 30m · Ran out of time
-   ran past 30 minutes
+   Partial notes before the timeout.
 
-   Answer          Partial notes before the timeout.
-   Delivery sent   Telegram / ops
+ ● Send Telegram / ops
+   └ Delivery sent
 
- ──────────────────────────────────────────────────────────
- WHAT HAPPENED
-   ↓ 12 more lines
- ──────────────────────────────────────────────────────────
- RUN    Esc Back    Ctrl+T Steps    ↑↓ Scroll    a Ask why
-style 0:1-10 fg=Reset bg=Reset mod=BOLD
-style 0:15-19 fg=Reset bg=Reset mod=BOLD
-style 1:1-58 fg=Reset bg=Reset mod=BOLD
-style 3:1-1 fg=Reset bg=Reset mod=BOLD
-style 3:3-18 fg=Reset bg=Reset mod=BOLD
-style 9:1-58 fg=Reset bg=Reset mod=DIM
-style 10:1-13 fg=Reset bg=Reset mod=BOLD
-style 12:1-58 fg=Reset bg=Reset mod=BOLD
-style 13:0-4 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 13:8-10 fg=Reset bg=Reset mod=BOLD
+ ↓ 11 lines below · PgDn
+ /ask why · Ctrl+T steps · Esc back
+────────────────────────────────────────────────────────────
+ ❯
+────────────────────────────────────────────────────────────
+hello
+$0.0123
+style 0:3-7 fg=Reset bg=Reset mod=BOLD
+style 4:3-6 fg=Reset bg=Reset mod=BOLD
+style 5:3-4 fg=Reset bg=Reset mod=DIM
+style 8:0-34 fg=Reset bg=Reset mod=DIM
+style 10:0-2 fg=Reset bg=Reset mod=DIM
+cursor 3,10
 

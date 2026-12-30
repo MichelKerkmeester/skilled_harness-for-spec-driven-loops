@@ -55,6 +55,7 @@ The one row over the input that names a run at work with its time.
 | `reported step` | The verb and step title stand in place of the working words while the runtime reports a step |
 | `stop question` | The clock, the stop question and its keys take the whole row while a stop is asked |
 | `stopping` | The star and stopping words stand with no time while a stop runs |
+| `queued` | The queued line and what becomes of it stand above the working line |
 | `bare steps key` | Only `Ctrl+T` stands at the right on a small page while a run works |
 | `long step clipped` | The step name cuts with the cut mark while the time and key stay whole at a narrow width |
 
@@ -80,6 +81,10 @@ The one row over the input that names a run at work with its time.
 **stopping**
 
 ![stopping](states/stopping.png)
+
+**queued**
+
+![queued](states/queued.png)
 
 **bare steps key**
 
@@ -151,7 +156,7 @@ The one row over the input that names a run at work with its time.
 <!-- component-pages:properties:start -->
 | Function | Takes | Gives | Meaning |
 |---|---|---|---|
-| `line` | `state: &State, look: &Look, width: usize` | `Line<'static>` | The row of the run at work above the input. It reads as the row of any run at work of the shown bot: the star moves on the screen's clock, the words name the step the runtime reports or say only that the bot works, and the time in brackets counts from the run's own start, with the send that is out as the fallback. The key that shows the steps stands at the right edge while the page names the run. Once the operator asked to stop the run, the stop question takes the row. Once a stop runs, the row says only that it stops. |
+| `line` | `state: &State, look: &Look, width: usize` | `Line<'static>` | The row of the run at work above the input. It reads as the row of any run at work of the shown bot: the star moves on the screen's clock, the words name the step the runtime reports or say only that the bot works, and the facts stand in brackets: the time from the run's own start, with the send that is out as the fallback, the tokens out, the steps and the key that shows them, while the page names the run. Once the operator asked to stop the run, the stop question takes the row. Once a stop runs, the row says only that it stops. |
 <!-- component-pages:properties:end -->
 
 ## Tokens
@@ -161,7 +166,8 @@ The one row over the input that names a run at work with its time.
 |---|---|---|
 | `glyphs.ellipsis` | `… / ...` | The mark that stands for text cut short, which `clip` measures. |
 | `roles.row_meta` | `faint` | A row's age and the muted second lines under it. |
-| `roles.row` | `text` | A row of a list. |
+| `glyphs.separator` | `· / -` | The dot between two pieces of one line. |
+| `glyphs.arrow_down` | `↓ / v` | An arrow pointing down. |
 <!-- component-pages:tokens:end -->
 
 ## Where it is used

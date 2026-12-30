@@ -12,36 +12,38 @@
 use ratatui::text::{Line, Span};
 use unicode_width::UnicodeWidthStr;
 
+use crate::components::clip_spans;
+use crate::components::footer_keys::compact_tokens;
 use crate::components::status_mark::state_color;
-use crate::components::timeline_event::{split_line, stop_line};
-use crate::layout::chat::{page_form, working_began, PageForm};
+use crate::components::timeline_event::stop_line;
+use crate::layout::chat::working_began;
 use crate::model::RunState;
-use crate::state::{run_length, working_row, working_run, State};
+use crate::state::{run_length, step_count, working_row, working_run, State};
 use crate::style::look::Look;
 use crate::text::age::short_date;
-use crate::text::{clip, printable};
+use crate::text::{clip, count, printable};
 
 // ───────────────────────────────────────────────────────────────────
 // 2. CORE LOGIC
 // ───────────────────────────────────────────────────────────────────
 
-/// The fewest cells the name of the work keeps before the key gives way, so a cut name still
+/// The fewest cells the name of the work keeps before the facts give way, so a cut name still
 /// says what the run does.
 const NAME_FLOOR: usize = 8;
-
-/// The blank cells between the words of the row and the key at its right edge, the same gap
-/// `split_line` keeps beside a fact at the right.
-const KEY_GAP: usize = 2;
 
 /// The cells the lead takes: one blank, the star and one blank.
 const LEAD_CELLS: usize = 3;
 
+/// The narrowest row that counts the steps and says what the key does in words. A row of 80 cells
+/// keeps the shorter form.
+const COUNT_FROM: usize = 81;
+
 /// The row of the run at work above the input. It reads as the row of any run at work of the
 /// shown bot: the star moves on the screen's clock, the words name the step the runtime reports
-/// or say only that the bot works, and the time in brackets counts from the run's own start,
-/// with the send that is out as the fallback. The key that shows the steps stands at the right
-/// edge while the page names the run. Once the operator asked to stop the run, the stop question
-/// takes the row. Once a stop runs, the row says only that it stops.
+/// or say only that the bot works, and the facts stand in brackets: the time from the run's own
+/// start, with the send that is out as the fallback, the tokens out, the steps and the key that
+/// shows them, while the page names the run. Once the operator asked to stop the run, the stop
+/// question takes the row. Once a stop runs, the row says only that it stops.
 pub fn line(state: &State, look: &Look, width: usize) -> Line<'static> {
     let began = working_began(state);
     let clock = short_date(began, began, state.local_offset);
@@ -60,58 +62,76 @@ pub fn line(state: &State, look: &Look, width: usize) -> Line<'static> {
             reported_step_words(state, ellipsis).unwrap_or_else(|| format!("Working{ellipsis}"))
         }
     };
-    let took = match stopping {
-        true => None,
-        false => {
-            let ms = u64::try_from(state.now.saturating_sub(began)).unwrap_or(0);
-            Some(format!(" ({})", run_length(ms)))
-        }
+    let brackets = match stopping {
+        true => Vec::new(),
+        false => bracket_forms(state, look, began, width),
     };
-    // The key stands while the page names the run. On a small page it gives up its word first,
-    // as the rows of a run do.
-    let keys: &[(&str, &str)] = match (working_run(state).is_some(), page_form(state)) {
-        (false, _) => &[("", "")],
-        (true, PageForm::Small) => &[("Ctrl+T", ""), ("", "")],
-        (true, _) => &[("Ctrl+T", " Steps"), ("Ctrl+T", ""), ("", "")],
-    };
-    let time_width = took.as_deref().map_or(0, UnicodeWidthStr::width);
-    // The name is cut at its end so the time and the key stay whole: the first key that leaves
-    // the name its floor wins, and the last candidate, no key, always cuts the name to fit.
+    // The name is cut at its end so the facts stay whole. The form that counts the steps draws
+    // only beside a whole name, and the last form always cuts the name to fit.
+    let name_width = UnicodeWidthStr::width(name.as_str());
     let mut fitted = name.clone();
-    let mut key = "";
-    let mut word = "";
-    for (index, &(candidate, candidate_word)) in keys.iter().enumerate() {
-        let last = index + 1 == keys.len();
-        let key_width = UnicodeWidthStr::width(candidate) + UnicodeWidthStr::width(candidate_word);
-        let gap = if key_width > 0 { KEY_GAP } else { 0 };
-        let room = width.saturating_sub(LEAD_CELLS + time_width + gap + key_width);
-        if UnicodeWidthStr::width(name.as_str()) <= room {
-            key = candidate;
-            word = candidate_word;
-            break;
-        }
-        if last || room >= NAME_FLOOR {
-            fitted = clip(&name, room, ellipsis);
-            key = candidate;
-            word = candidate_word;
+    let mut bracket = String::new();
+    for (index, (form, whole)) in brackets.iter().enumerate() {
+        let room = width.saturating_sub(LEAD_CELLS + UnicodeWidthStr::width(form.as_str()));
+        let last = index + 1 == brackets.len();
+        if name_width <= room || (!whole && room >= NAME_FLOOR) || last {
+            if name_width > room {
+                fitted = clip(&name, room, ellipsis);
+            }
+            bracket.clone_from(form);
             break;
         }
     }
-    let mut left = vec![
+    let spans = vec![
         Span::styled(format!(" {} ", look.star_spinner(state.now)), working),
         Span::styled(fitted, working),
+        Span::styled(bracket, quiet),
     ];
-    if let Some(took) = took {
-        left.push(Span::styled(took, quiet));
+    clip_spans(spans, width, ellipsis)
+}
+
+/// The bracketed facts of the row, the fullest first, each with whether it draws only beside a
+/// whole name. A narrow row drops the count of steps, then the tokens, then the key's word.
+fn bracket_forms(state: &State, look: &Look, began: i64, width: usize) -> Vec<(String, bool)> {
+    let separator = look.glyph(|glyphs| glyphs.separator);
+    let ms = u64::try_from(state.now.saturating_sub(began)).unwrap_or(0);
+    let time = run_length(ms);
+    let steps = &state.steps;
+    // The steps held say something of this row only while they are the working run's.
+    let run = working_run(state);
+    let held =
+        run.is_some_and(|run| run.run_id == steps.run_id) && steps.bot == state.chat_view.bot;
+    let tokens = steps.usage().tokens_out.filter(|_| held).map(|tokens| {
+        let down = look.glyph(|glyphs| glyphs.arrow_down);
+        let noun = if tokens == 1 { "token" } else { "tokens" };
+        format!("{down} {} {noun}", compact_tokens(tokens))
+    });
+    let counted = Some(step_count(steps))
+        .filter(|steps| held && *steps > 0)
+        .map(|steps| count(steps, "step", "steps"));
+    let form = |facts: &[Option<&str>]| {
+        let facts: Vec<&str> = facts.iter().copied().flatten().collect();
+        format!(" ({})", facts.join(&format!(" {separator} ")))
+    };
+    let time = Some(time.as_str());
+    let tokens = tokens.as_deref();
+    // The key stands while the page names the run.
+    if run.is_none() {
+        return vec![(form(&[time, tokens]), false), (form(&[time]), false)];
     }
-    let mut right = Vec::new();
-    if !key.is_empty() {
-        right.push(Span::styled(key.to_string(), look.role(|roles| roles.row)));
-        if !word.is_empty() {
-            right.push(Span::styled(word.to_string(), quiet));
-        }
+    let mut forms = Vec::new();
+    if width >= COUNT_FROM {
+        // "them" are the steps, so the long words stand only beside their count.
+        let key = Some(match counted {
+            Some(_) => "Ctrl+T shows them",
+            None => "Ctrl+T steps",
+        });
+        forms.push((form(&[time, tokens, counted.as_deref(), key]), true));
     }
-    split_line(left, right, width, ellipsis)
+    forms.push((form(&[time, tokens, Some("Ctrl+T steps")]), false));
+    forms.push((form(&[time, Some("Ctrl+T")]), false));
+    forms.push((form(&[time]), false));
+    forms
 }
 
 /// The step the runtime reports for the shown bot's working run, in the words this row uses:
@@ -295,7 +315,7 @@ mod tests {
             "{drawn}"
         );
         assert!(
-            drawn.contains(&format!("Working{ellipsis} (2s)")),
+            drawn.contains(&format!("Working{ellipsis} (2s · ")),
             "{drawn}"
         );
         assert!(drawn.contains("Ctrl+T"), "{drawn}");
@@ -310,7 +330,7 @@ mod tests {
         let state = with_reported_step(state_with_run(), command_step("npm test", None));
         let drawn = words(&line(&state, &look, 80));
         assert!(
-            drawn.contains(&format!("Running npm test{ellipsis} (2s)")),
+            drawn.contains(&format!("Running npm test{ellipsis} (2s · ")),
             "{drawn}"
         );
     }
@@ -354,7 +374,7 @@ mod tests {
         );
         assert!(!drawn.contains("configuration release"), "{drawn}");
         assert!(drawn.contains(ellipsis), "{drawn}");
-        assert!(drawn.contains("(2s)"), "{drawn}");
+        assert!(drawn.contains("(2s · "), "{drawn}");
         assert!(drawn.contains("Ctrl+T"), "{drawn}");
         assert!(line.width() <= 80, "{drawn}");
     }
@@ -392,7 +412,7 @@ mod tests {
         );
         let drawn = words(&line(&reported, &look, 80));
         assert!(
-            drawn.contains(&format!("Working{ellipsis} (2s)")),
+            drawn.contains(&format!("Working{ellipsis} (2s · ")),
             "{drawn}"
         );
     }
@@ -409,7 +429,7 @@ mod tests {
             let width = usize::from(cols);
             let line = line(&state, &look, width);
             let drawn = words(&line);
-            assert!(drawn.contains("(2s)"), "{drawn}");
+            assert!(drawn.contains("(2s · "), "{drawn}");
             assert!(drawn.contains("Ctrl+T"), "{drawn}");
             assert!(!drawn.contains("configuration release"), "{drawn}");
             assert!(line.width() <= width, "{drawn}");
@@ -426,8 +446,8 @@ mod tests {
         let mut later = state.clone();
         later.now += 1_000;
         let second = words(&line(&later, &look, 80));
-        assert!(first.contains("(2s)"), "{first}");
-        assert!(second.contains("(3s)"), "{second}");
+        assert!(first.contains("(2s · "), "{first}");
+        assert!(second.contains("(3s · "), "{second}");
         assert_ne!(first, second, "a second on draws the same row");
     }
 
@@ -441,7 +461,7 @@ mod tests {
         let drawn = words(&line(&state, &look, 80));
         assert!(!drawn.contains("Running npm test"), "{drawn}");
         assert!(
-            drawn.contains(&format!("Working{ellipsis} (2s)")),
+            drawn.contains(&format!("Working{ellipsis} (2s · ")),
             "{drawn}"
         );
         assert_eq!(

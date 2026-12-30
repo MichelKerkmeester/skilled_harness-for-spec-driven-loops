@@ -1,10 +1,8 @@
 # Whole-cell golden of bots-ui. Rewrite it with BOTS_GOLDEN_WRITE=1, never by hand.
 === Mockup 1 Main screen 100x28 color
+   Archived 18 files. No files skipped.
 
-Today
-
-09:00  ✓ done in 12s                                                                    Ctrl+T Steps
-         Archived 18 files. No files skipped.
+ ✻ Turn took 12s (09:00)
 
  ❯ How did queue latency compare last week?
 
@@ -23,33 +21,32 @@ Today
 
 
 
+
+
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  ❯ Summarize the canary results when ready.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 archive                                                     ? hello +1 needs you · /bots or Option+N
 
-style 1:0-4 fg=DarkGray bg=Reset mod=BOLD
-style 3:0-6 fg=DarkGray bg=Reset mod=NONE
-style 3:7-7 fg=Green bg=Reset mod=NONE
-style 3:94-99 fg=DarkGray bg=Reset mod=NONE
-style 4:0-44 fg=DarkGray bg=Reset mod=DIM
-style 6:0-2 fg=DarkGray bg=Reset mod=DIM
-style 23:0-99 fg=DarkGray bg=Reset mod=DIM
-style 24:0-2 fg=Reset bg=Reset mod=BOLD
-style 25:0-99 fg=DarkGray bg=Reset mod=DIM
+style 0:0-38 fg=DarkGray bg=Reset mod=DIM
+style 2:0-23 fg=DarkGray bg=Reset mod=NONE
+style 4:0-2 fg=DarkGray bg=Reset mod=DIM
+style 23:0-99 fg=Blue bg=Reset mod=NONE
+style 24:0-2 fg=DarkGray bg=Reset mod=DIM
+style 25:0-99 fg=Blue bg=Reset mod=NONE
 style 26:0-6 fg=DarkGray bg=Reset mod=NONE
 style 26:60-99 fg=Yellow bg=Reset mod=BOLD
 cursor 43,24
 
 === Mockup 2 Pinned question 100x28 color
-
-Today
-
-09:06  ? asked for a permission                                                         Ctrl+T Steps
+ ✻ Asked for a permission (09:06)
 
  ❯ What changed on main since yesterday?
 
  ● Three merges: lint fix, changelog and CI cache update.
+
+
+
 
 
 
@@ -70,11 +67,8 @@ Today
  Nothing is chosen yet · 1, 3 or ↑/↓ to choose · Esc for later
 hello                                                         ? digest needs you · /bots or Option+N
 
-style 1:0-4 fg=DarkGray bg=Reset mod=BOLD
-style 3:0-6 fg=DarkGray bg=Reset mod=NONE
-style 3:7-7 fg=Yellow bg=Reset mod=BOLD
-style 3:94-99 fg=DarkGray bg=Reset mod=NONE
-style 5:0-2 fg=DarkGray bg=Reset mod=DIM
+style 0:0-32 fg=DarkGray bg=Reset mod=NONE
+style 2:0-2 fg=DarkGray bg=Reset mod=DIM
 style 15:0-99 fg=Blue bg=Reset mod=BOLD
 style 16:1-10 fg=Blue bg=Reset mod=BOLD
 style 16:85-98 fg=Yellow bg=Reset mod=NONE
@@ -89,10 +83,10 @@ style 26:62-99 fg=Yellow bg=Reset mod=BOLD
 === Mockup 3 Bots panel preview 100x26 color
 nightly-report
 Schedule   Daily 02:00 UTC   Next Tomorrow 02:00
+ ✻ Turn failed (02:02) · /ask why for the reason
 
-Today
 
-02:02  × failed · Upload timed out after 60s                                            Ctrl+T Steps
+
 
 
 
@@ -117,73 +111,65 @@ style 0:0-13 fg=Reset bg=Reset mod=BOLD
 style 1:0-25 fg=DarkGray bg=Reset mod=NONE
 style 1:29-32 fg=DarkGray bg=Reset mod=NONE
 style 1:34-47 fg=DarkGray bg=Reset mod=NONE
-style 3:0-4 fg=DarkGray bg=Reset mod=BOLD
-style 5:0-6 fg=DarkGray bg=Reset mod=NONE
-style 5:7-7 fg=Red bg=Reset mod=NONE
-style 5:9-43 fg=Red bg=Reset mod=NONE
-style 5:94-99 fg=DarkGray bg=Reset mod=NONE
+style 2:0-13 fg=Red bg=Reset mod=NONE
+style 2:14-47 fg=DarkGray bg=Reset mod=NONE
 
 === Mockup 4 Run detail 100x27 color
- RUN DETAIL    hello    24 Nov 21:50
- ──────────────────────────────────────────────────────────────────────────────────────────────────
 
- × failed after 4m · Postcheck failed
+ ● Start on schedule
+
+ ● Send Telegram / ops
+   └ Delivery sent · message 4411
+
+ ● Check after the run
+   └ Failed · environment
+
    The remote branch changed while this run was working.
 
-   Local changes kept   2 files changed, 14 insertions
-   Tree                 /trees/hello-aa11bb22
-   Branch               bots/hello-aa11bb22
-   Delivery sent        Telegram / ops / message 4411
+   ◉ Kept: 2 files changed, 14 lines added
+   ◉ Folder: /trees/hello-aa11bb22
+   ◉ Branch: bots/hello-aa11bb22
 
- ──────────────────────────────────────────────────────────────────────────────────────────────────
- WHAT HAPPENED
-   ✓  Started on schedule
-   ✓  Sent message 4411 to ops
-   ×  Postcheck failed
-   ✓  Kept the working tree for inspection
+ ✻ Run failed after 4m 12s (24 Nov 21:50 · 2 of 3 runs done since approval)
 
- WHERE TO LOOK
-   Reason   postcheck-failed (environment)
+   Run 20261124T205000Z-aa11bb22
 
- RUN RECORD
-   ID         20261124T205000Z-aa11bb22
-   Duration   4.2 min       Cost   $0.0123       Since approval   2 of 3 runs done
 
- ──────────────────────────────────────────────────────────────────────────────────────────────────
- RUN    Esc Back    Ctrl+T Steps    ↑↓ Scroll    a Ask why
-style 0:1-10 fg=DarkGray bg=Reset mod=BOLD
-style 0:15-19 fg=Reset bg=Reset mod=BOLD
-style 0:24-35 fg=DarkGray bg=Reset mod=NONE
-style 1:1-98 fg=DarkGray bg=Reset mod=BOLD
-style 3:1-1 fg=Red bg=Reset mod=BOLD
-style 3:3-17 fg=Red bg=Reset mod=BOLD
-style 3:18-20 fg=DarkGray bg=Reset mod=NONE
-style 4:1-55 fg=DarkGray bg=Reset mod=NONE
-style 6:1-23 fg=DarkGray bg=Reset mod=NONE
-style 7:1-23 fg=DarkGray bg=Reset mod=NONE
-style 7:24-44 fg=Yellow bg=Reset mod=NONE
-style 8:1-23 fg=DarkGray bg=Reset mod=NONE
-style 8:24-42 fg=Yellow bg=Reset mod=NONE
-style 9:1-23 fg=DarkGray bg=Reset mod=NONE
-style 9:24-52 fg=Green bg=Reset mod=NONE
-style 11:1-98 fg=DarkGray bg=Reset mod=DIM
-style 12:1-13 fg=DarkGray bg=Reset mod=BOLD
-style 13:3-5 fg=Green bg=Reset mod=NONE
-style 14:3-5 fg=Green bg=Reset mod=NONE
-style 15:3-21 fg=Red bg=Reset mod=NONE
-style 16:3-5 fg=Green bg=Reset mod=NONE
-style 18:1-13 fg=DarkGray bg=Reset mod=BOLD
-style 19:1-11 fg=DarkGray bg=Reset mod=NONE
-style 21:1-10 fg=DarkGray bg=Reset mod=BOLD
-style 22:1-13 fg=DarkGray bg=Reset mod=NONE
-style 23:3-13 fg=DarkGray bg=Reset mod=NONE
-style 23:28-34 fg=DarkGray bg=Reset mod=NONE
-style 23:49-65 fg=DarkGray bg=Reset mod=NONE
-style 25:1-98 fg=DarkGray bg=Reset mod=BOLD
-style 26:0-4 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 26:8-10 fg=Reset bg=Reset mod=BOLD
-style 26:11-15 fg=DarkGray bg=Reset mod=NONE
-style 26:26-31 fg=DarkGray bg=Reset mod=NONE
-style 26:38-44 fg=DarkGray bg=Reset mod=NONE
-style 26:50-57 fg=DarkGray bg=Reset mod=NONE
+
+ /ask why for the reason · Ctrl+T shows the steps · Esc goes back
+────────────────────────────────────────────────────────────────────────────────────────────────────
+ ❯
+────────────────────────────────────────────────────────────────────────────────────────────────────
+hello
+$0.0123
+style 1:1-1 fg=Green bg=Reset mod=NONE
+style 1:3-7 fg=Reset bg=Reset mod=BOLD
+style 3:1-1 fg=Green bg=Reset mod=NONE
+style 3:3-6 fg=Reset bg=Reset mod=BOLD
+style 4:3-4 fg=DarkGray bg=Reset mod=DIM
+style 4:5-32 fg=DarkGray bg=Reset mod=NONE
+style 6:1-1 fg=Red bg=Reset mod=NONE
+style 6:3-21 fg=Reset bg=Reset mod=BOLD
+style 7:3-4 fg=DarkGray bg=Reset mod=DIM
+style 7:5-10 fg=Red bg=Reset mod=NONE
+style 7:11-24 fg=DarkGray bg=Reset mod=NONE
+style 9:3-55 fg=Red bg=Reset mod=NONE
+style 11:3-4 fg=Blue bg=Reset mod=NONE
+style 11:5-10 fg=Reset bg=Reset mod=BOLD
+style 12:3-4 fg=Blue bg=Reset mod=NONE
+style 12:5-12 fg=Reset bg=Reset mod=BOLD
+style 12:13-33 fg=Blue bg=Reset mod=NONE
+style 13:3-4 fg=Blue bg=Reset mod=NONE
+style 13:5-12 fg=Reset bg=Reset mod=BOLD
+style 13:13-31 fg=Blue bg=Reset mod=NONE
+style 15:0-25 fg=Red bg=Reset mod=NONE
+style 15:26-74 fg=DarkGray bg=Reset mod=NONE
+style 17:3-31 fg=DarkGray bg=Reset mod=NONE
+style 21:0-64 fg=DarkGray bg=Reset mod=DIM
+style 22:0-99 fg=Blue bg=Reset mod=NONE
+style 23:0-2 fg=DarkGray bg=Reset mod=DIM
+style 24:0-99 fg=Blue bg=Reset mod=NONE
+style 25:0-4 fg=DarkGray bg=Reset mod=NONE
+style 26:0-6 fg=DarkGray bg=Reset mod=NONE
+cursor 3,23
 

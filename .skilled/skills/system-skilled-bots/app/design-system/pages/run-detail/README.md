@@ -17,7 +17,7 @@ What one run did and left behind in one sheet.
 - Follow each step under `WHAT HAPPENED`.
 - Find the reason and evidence under `WHERE TO LOOK`.
 - Read the ID and facts under `RUN RECORD`.
-- Ask why with `a` after a failed run.
+- Ask why with `/ask why` after a failed run.
 
 ## Layout
 
@@ -27,7 +27,7 @@ What one run did and left behind in one sheet.
 | Diagnosis | How the run stands with its reason and consequence | [Health page](../../components/organisms/health-page/README.md) |
 | Kept fields | The answer, kept changes, tree, branch and delivery | [Health page](../../components/organisms/health-page/README.md) |
 | Sections | `WHAT HAPPENED`, `WHERE TO LOOK` and `RUN RECORD` under a rule | [Health page](../../components/organisms/health-page/README.md) |
-| Footer keys | `Esc Back`, `Ctrl+T Steps`, scroll keys and `a Ask why` after a failed run | [Footer keys](../../components/organisms/footer-keys/README.md) |
+| Footer keys | The hint ` /ask why for the reason · Ctrl+T shows the steps · Esc goes back` (`/ask why` only after a failed run) over the input | [Footer keys](../../components/organisms/footer-keys/README.md) |
 
 ## Terminal width
 
@@ -42,7 +42,7 @@ What one run did and left behind in one sheet.
 |---|---|---|
 | Main | A failed run with kept changes and delivery | [View](./screenshots/run-detail.png) |
 | Long values | A long answer and long paths wrap whole | [View](./screenshots/run-detail-long-values.png) |
-| Done run | A finished run draws in done ink. No ask why key stands | [View](./screenshots/run-detail-done.png) |
+| Done run | A finished run draws in done ink. No `/ask why` hint stands | [View](./screenshots/run-detail-done.png) |
 | Read failed | One note row says the run read failed | [View](./screenshots/run-detail-read-failed.png) |
 | Reading | One note row says the run is still being read | [View](./screenshots/run-detail-reading.png) |
 | Narrow | Labels stand above values in a narrow window | [View](./screenshots/run-detail-narrow.png) |
@@ -80,7 +80,8 @@ What one run did and left behind in one sheet.
 - `Up` and `Down`: scroll one row. `PgUp` and `PgDn`: scroll by one page.
 - `Esc`: go back.
 - `Ctrl+T`: open the steps of this run.
-- `a` closes the sheet and writes the asking line in the message box where it can. `Enter` sends it there.
+- A character typed or pasted closes the sheet and lands in the message box of the run's bot, after any draft there.
+- `/ask why`, typed or clicked, writes the asking line about the open run where it can. `Enter` sends it.
 - An old draft goes to the set aside place where that place is empty. Where it is full the line is not written.
 - `Ctrl+N`: open the next question waiting on you where one waits.
 

@@ -15,8 +15,8 @@ use super::{Action, Context, ExitKey, FooterLine, Key, KeyMatch, Row, When};
 // ───────────────────────────────────────────────────────────────────
 
 /// The health page's rows: the scroll it shares with the help panel, its ways out, and the
-/// keys every context keeps. No key on the page writes, because the page only reads: the one that
-/// asks why a run failed leaves an unsent line in the message box.
+/// keys every context keeps. No key on the page writes, because the page only reads. A character
+/// typed on a run's page is not a key of this table: it goes to the bot's message box.
 pub const HEALTH_ROWS: &[Row] = &[
     Row {
         context: Context::Health,
@@ -134,15 +134,6 @@ pub const HEALTH_ROWS: &[Row] = &[
         label: "Ctrl+T Steps",
         description: "Read each step of this run",
         line: FooterLine::Help,
-    },
-    Row {
-        context: Context::Health,
-        key: KeyMatch::Exact(Key::Char('a')),
-        when: &[When::RunOpen, When::FailedRun],
-        action: Action::AskFailed,
-        label: "a Ask why",
-        description: "Write the bot a line asking why this run failed; Enter sends it",
-        line: FooterLine::One,
     },
     Row {
         context: Context::Health,

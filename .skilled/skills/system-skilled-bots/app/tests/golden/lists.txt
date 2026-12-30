@@ -1241,16 +1241,16 @@ style 34:113-118 fg=DarkGray bg=Reset mod=NONE
 
 === chat: the transcript's first message 80x24 color
 
-Today
-
  ❯ what changed on main since yesterday?
 
  ● Three merges: the lint fix, the changelog and the CI cache bump.
 
-21:12  ? asked you a question                                       Ctrl+T Steps
+ ✻ Asked you a question (21:12)
 
 ? hello asks                                                      Expires in 23h
   Ship the release?
+
+
 
 
 
@@ -1264,32 +1264,29 @@ Today
 ────────────────────────────────────────────────────────────────────────────────
 hello                                     ? digest needs you · /bots or Option+N
 
-style 1:0-4 fg=DarkGray bg=Reset mod=BOLD
-style 3:0-2 fg=DarkGray bg=Reset mod=DIM
-style 7:0-6 fg=DarkGray bg=Reset mod=NONE
-style 7:7-7 fg=Yellow bg=Reset mod=BOLD
-style 7:74-79 fg=DarkGray bg=Reset mod=NONE
-style 9:0-0 fg=Yellow bg=Reset mod=BOLD
-style 9:2-11 fg=Reset bg=Reset mod=BOLD
-style 9:66-79 fg=DarkGray bg=Reset mod=NONE
-style 19:0-79 fg=DarkGray bg=Reset mod=DIM
+style 1:0-2 fg=DarkGray bg=Reset mod=DIM
+style 5:0-30 fg=DarkGray bg=Reset mod=NONE
+style 7:0-0 fg=Yellow bg=Reset mod=BOLD
+style 7:2-11 fg=Reset bg=Reset mod=BOLD
+style 7:66-79 fg=DarkGray bg=Reset mod=NONE
+style 19:0-79 fg=Blue bg=Reset mod=NONE
 style 20:0-14 fg=DarkGray bg=Reset mod=DIM
-style 21:0-79 fg=DarkGray bg=Reset mod=DIM
+style 21:0-79 fg=Blue bg=Reset mod=NONE
 style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 style 22:42-79 fg=Yellow bg=Reset mod=BOLD
 
 === chat: the transcript's first message 120x40 color
 
-Today
-
  ❯ what changed on main since yesterday?
 
  ● Three merges: the lint fix, the changelog and the CI cache bump.
 
-21:12  ? asked you a question                                                                               Ctrl+T Steps
+ ✻ Asked you a question (21:12)
 
 ? hello asks                                                                                              Expires in 23h
   Ship the release?
+
+
 
 
 
@@ -1319,17 +1316,14 @@ Today
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 hello                                                                             ? digest needs you · /bots or Option+N
 
-style 1:0-4 fg=DarkGray bg=Reset mod=BOLD
-style 3:0-2 fg=DarkGray bg=Reset mod=DIM
-style 7:0-6 fg=DarkGray bg=Reset mod=NONE
-style 7:7-7 fg=Yellow bg=Reset mod=BOLD
-style 7:114-119 fg=DarkGray bg=Reset mod=NONE
-style 9:0-0 fg=Yellow bg=Reset mod=BOLD
-style 9:2-11 fg=Reset bg=Reset mod=BOLD
-style 9:106-119 fg=DarkGray bg=Reset mod=NONE
-style 35:0-119 fg=DarkGray bg=Reset mod=DIM
+style 1:0-2 fg=DarkGray bg=Reset mod=DIM
+style 5:0-30 fg=DarkGray bg=Reset mod=NONE
+style 7:0-0 fg=Yellow bg=Reset mod=BOLD
+style 7:2-11 fg=Reset bg=Reset mod=BOLD
+style 7:106-119 fg=DarkGray bg=Reset mod=NONE
+style 35:0-119 fg=Blue bg=Reset mod=NONE
 style 36:0-14 fg=DarkGray bg=Reset mod=DIM
-style 37:0-119 fg=DarkGray bg=Reset mod=DIM
+style 37:0-119 fg=Blue bg=Reset mod=NONE
 style 38:0-4 fg=DarkGray bg=Reset mod=NONE
 style 38:82-119 fg=Yellow bg=Reset mod=BOLD
 
@@ -1510,16 +1504,16 @@ style 13:43-50 fg=DarkGray bg=Reset mod=NONE
 
 === sweep: chat with a non-ascii message 80x24 ascii
 
-Today
-
  > caf? ?
 
  = Three merges: the lint fix, the changelog and the CI cache bump.
 
-21:12  ! asked you a question                                       Ctrl+T Steps
+ * Asked you a question (21:12)
 
 ! hello asks                                                      Expires in 23h
   Ship the release?
+
+
 
 
 
@@ -1533,17 +1527,14 @@ Today
 --------------------------------------------------------------------------------
 hello                                     ? digest needs you - /bots or Option+N
 
-style 1:0-4 fg=DarkGray bg=Reset mod=BOLD
-style 3:0-2 fg=DarkGray bg=Reset mod=DIM
-style 7:0-6 fg=DarkGray bg=Reset mod=NONE
-style 7:7-7 fg=Yellow bg=Reset mod=BOLD
-style 7:74-79 fg=DarkGray bg=Reset mod=NONE
-style 9:0-0 fg=Yellow bg=Reset mod=BOLD
-style 9:2-11 fg=Reset bg=Reset mod=BOLD
-style 9:66-79 fg=DarkGray bg=Reset mod=NONE
-style 19:0-79 fg=DarkGray bg=Reset mod=DIM
+style 1:0-2 fg=DarkGray bg=Reset mod=DIM
+style 5:0-30 fg=DarkGray bg=Reset mod=NONE
+style 7:0-0 fg=Yellow bg=Reset mod=BOLD
+style 7:2-11 fg=Reset bg=Reset mod=BOLD
+style 7:66-79 fg=DarkGray bg=Reset mod=NONE
+style 19:0-79 fg=Blue bg=Reset mod=NONE
 style 20:0-14 fg=DarkGray bg=Reset mod=DIM
-style 21:0-79 fg=DarkGray bg=Reset mod=DIM
+style 21:0-79 fg=Blue bg=Reset mod=NONE
 style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 style 22:42-79 fg=Yellow bg=Reset mod=BOLD
 
@@ -1559,23 +1550,23 @@ style 22:42-79 fg=Yellow bg=Reset mod=BOLD
 style 1:0-0 fg=Yellow bg=Reset mod=BOLD
 style 1:2-11 fg=Reset bg=Reset mod=BOLD
 style 1:21-23 fg=DarkGray bg=Reset mod=NONE
-style 3:0-23 fg=DarkGray bg=Reset mod=DIM
+style 3:0-23 fg=Blue bg=Reset mod=NONE
 style 4:0-14 fg=DarkGray bg=Reset mod=DIM
-style 5:0-23 fg=DarkGray bg=Reset mod=DIM
+style 5:0-23 fg=Blue bg=Reset mod=NONE
 style 6:3-23 fg=Yellow bg=Reset mod=BOLD
 
 === sweep: chat typing a non-ascii draft 80x24 ascii
-
-Today
 
  > caf? ?
 
  = Three merges: the lint fix, the changelog and the CI cache bump.
 
-21:12  ! asked you a question                                       Ctrl+T Steps
+ * Asked you a question (21:12)
 
 ! hello asks                                                      Expires in 23h
   Ship the release?
+
+
 
 
 
@@ -1589,17 +1580,14 @@ Today
 --------------------------------------------------------------------------------
 hello                                     ? digest needs you - /bots or Option+N
 
-style 1:0-4 fg=DarkGray bg=Reset mod=BOLD
-style 3:0-2 fg=DarkGray bg=Reset mod=DIM
-style 7:0-6 fg=DarkGray bg=Reset mod=NONE
-style 7:7-7 fg=Yellow bg=Reset mod=BOLD
-style 7:74-79 fg=DarkGray bg=Reset mod=NONE
-style 9:0-0 fg=Yellow bg=Reset mod=BOLD
-style 9:2-11 fg=Reset bg=Reset mod=BOLD
-style 9:66-79 fg=DarkGray bg=Reset mod=NONE
-style 19:0-79 fg=DarkGray bg=Reset mod=DIM
-style 20:0-2 fg=Reset bg=Reset mod=BOLD
-style 21:0-79 fg=DarkGray bg=Reset mod=DIM
+style 1:0-2 fg=DarkGray bg=Reset mod=DIM
+style 5:0-30 fg=DarkGray bg=Reset mod=NONE
+style 7:0-0 fg=Yellow bg=Reset mod=BOLD
+style 7:2-11 fg=Reset bg=Reset mod=BOLD
+style 7:66-79 fg=DarkGray bg=Reset mod=NONE
+style 19:0-79 fg=Blue bg=Reset mod=NONE
+style 20:0-2 fg=DarkGray bg=Reset mod=DIM
+style 21:0-79 fg=Blue bg=Reset mod=NONE
 style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 style 22:42-79 fg=Yellow bg=Reset mod=BOLD
 cursor 3,20
@@ -1616,9 +1604,9 @@ cursor 3,20
 style 1:0-0 fg=Yellow bg=Reset mod=BOLD
 style 1:2-11 fg=Reset bg=Reset mod=BOLD
 style 1:21-23 fg=DarkGray bg=Reset mod=NONE
-style 3:0-23 fg=DarkGray bg=Reset mod=DIM
-style 4:0-2 fg=Reset bg=Reset mod=BOLD
-style 5:0-23 fg=DarkGray bg=Reset mod=DIM
+style 3:0-23 fg=Blue bg=Reset mod=NONE
+style 4:0-2 fg=DarkGray bg=Reset mod=DIM
+style 5:0-23 fg=Blue bg=Reset mod=NONE
 style 6:3-23 fg=Yellow bg=Reset mod=BOLD
 cursor 3,4
 
@@ -1989,16 +1977,16 @@ h… ? 1 needs you · /bots
 style 1:0-0 fg=Yellow bg=Reset mod=BOLD
 style 1:2-11 fg=Reset bg=Reset mod=BOLD
 style 1:21-23 fg=DarkGray bg=Reset mod=NONE
-style 3:0-23 fg=DarkGray bg=Reset mod=DIM
-style 4:0-2 fg=Reset bg=Reset mod=BOLD
-style 5:0-23 fg=DarkGray bg=Reset mod=DIM
+style 3:0-23 fg=Blue bg=Reset mod=NONE
+style 4:0-2 fg=DarkGray bg=Reset mod=DIM
+style 5:0-23 fg=Blue bg=Reset mod=NONE
 style 6:0-1 fg=DarkGray bg=Reset mod=NONE
 style 6:3-23 fg=Yellow bg=Reset mod=BOLD
 cursor 3,4
 
 === sizes: the chat composer 30x10 color
-  ↑ 10 lines above · PgUp · w…
-21:12  ? asked you a question
+ ↑ 8 lines above · PgUp
+ ✻ Asked you a question
 
 ? hello asks    Expires in 23h
   Ship the release?
@@ -2007,24 +1995,23 @@ cursor 3,4
 ──────────────────────────────
 hello    ? 1 needs you · /bots
 
-style 0:28-29 fg=DarkGray bg=Reset mod=NONE
-style 1:0-6 fg=DarkGray bg=Reset mod=NONE
-style 1:7-7 fg=Yellow bg=Reset mod=BOLD
+style 0:0-22 fg=DarkGray bg=Reset mod=NONE
+style 1:0-22 fg=DarkGray bg=Reset mod=NONE
 style 3:0-0 fg=Yellow bg=Reset mod=BOLD
 style 3:2-11 fg=Reset bg=Reset mod=BOLD
 style 3:16-29 fg=DarkGray bg=Reset mod=NONE
-style 5:0-29 fg=DarkGray bg=Reset mod=DIM
-style 6:0-2 fg=Reset bg=Reset mod=BOLD
-style 7:0-29 fg=DarkGray bg=Reset mod=DIM
+style 5:0-29 fg=Blue bg=Reset mod=NONE
+style 6:0-2 fg=DarkGray bg=Reset mod=DIM
+style 7:0-29 fg=Blue bg=Reset mod=NONE
 style 8:0-4 fg=DarkGray bg=Reset mod=NONE
 style 8:9-29 fg=Yellow bg=Reset mod=BOLD
 cursor 3,6
 
 === sizes: the chat composer 40x12 color
-  ↑ 6 lines above · PgUp · what changed…
+ ↑ 4 lines above · PgUp
    changelog and the CI cache bump.
 
-21:12  ? asked you a question     Ctrl+T
+ ✻ Asked you a question (21:12)
 
 ? hello asks              Expires in 23h
   Ship the release?
@@ -2033,63 +2020,59 @@ cursor 3,6
 ────────────────────────────────────────
 hello              ? 1 needs you · /bots
 
-style 0:27-39 fg=DarkGray bg=Reset mod=NONE
-style 3:0-6 fg=DarkGray bg=Reset mod=NONE
-style 3:7-7 fg=Yellow bg=Reset mod=BOLD
+style 0:0-22 fg=DarkGray bg=Reset mod=NONE
+style 3:0-30 fg=DarkGray bg=Reset mod=NONE
 style 5:0-0 fg=Yellow bg=Reset mod=BOLD
 style 5:2-11 fg=Reset bg=Reset mod=BOLD
 style 5:26-39 fg=DarkGray bg=Reset mod=NONE
-style 7:0-39 fg=DarkGray bg=Reset mod=DIM
-style 8:0-2 fg=Reset bg=Reset mod=BOLD
-style 9:0-39 fg=DarkGray bg=Reset mod=DIM
+style 7:0-39 fg=Blue bg=Reset mod=NONE
+style 8:0-2 fg=DarkGray bg=Reset mod=DIM
+style 9:0-39 fg=Blue bg=Reset mod=NONE
 style 10:0-4 fg=DarkGray bg=Reset mod=NONE
 style 10:19-39 fg=Yellow bg=Reset mod=BOLD
 cursor 3,8
 
 === sizes: the chat composer 60x16 color
-Today
 
  ❯ what changed on main since yesterday?
 
  ● Three merges: the lint fix, the changelog and the CI
    cache bump.
 
-21:12  ? asked you a question                   Ctrl+T Steps
+ ✻ Asked you a question (21:12)
 
 ? hello asks                                  Expires in 23h
   Ship the release?
+
 ────────────────────────────────────────────────────────────
  ❯ zq7
 ────────────────────────────────────────────────────────────
 hello                 ? digest needs you · /bots or Option+N
 
-style 0:0-4 fg=DarkGray bg=Reset mod=BOLD
-style 2:0-2 fg=DarkGray bg=Reset mod=DIM
-style 7:0-6 fg=DarkGray bg=Reset mod=NONE
-style 7:7-7 fg=Yellow bg=Reset mod=BOLD
-style 7:54-59 fg=DarkGray bg=Reset mod=NONE
-style 9:0-0 fg=Yellow bg=Reset mod=BOLD
-style 9:2-11 fg=Reset bg=Reset mod=BOLD
-style 9:46-59 fg=DarkGray bg=Reset mod=NONE
-style 11:0-59 fg=DarkGray bg=Reset mod=DIM
-style 12:0-2 fg=Reset bg=Reset mod=BOLD
-style 13:0-59 fg=DarkGray bg=Reset mod=DIM
+style 1:0-2 fg=DarkGray bg=Reset mod=DIM
+style 6:0-30 fg=DarkGray bg=Reset mod=NONE
+style 8:0-0 fg=Yellow bg=Reset mod=BOLD
+style 8:2-11 fg=Reset bg=Reset mod=BOLD
+style 8:46-59 fg=DarkGray bg=Reset mod=NONE
+style 11:0-59 fg=Blue bg=Reset mod=NONE
+style 12:0-2 fg=DarkGray bg=Reset mod=DIM
+style 13:0-59 fg=Blue bg=Reset mod=NONE
 style 14:0-4 fg=DarkGray bg=Reset mod=NONE
 style 14:22-59 fg=Yellow bg=Reset mod=BOLD
 cursor 3,12
 
 === sizes: the chat composer 80x24 color
 
-Today
-
  ❯ what changed on main since yesterday?
 
  ● Three merges: the lint fix, the changelog and the CI cache bump.
 
-21:12  ? asked you a question                                       Ctrl+T Steps
+ ✻ Asked you a question (21:12)
 
 ? hello asks                                                      Expires in 23h
   Ship the release?
+
+
 
 
 
@@ -2103,33 +2086,30 @@ Today
 ────────────────────────────────────────────────────────────────────────────────
 hello                                     ? digest needs you · /bots or Option+N
 
-style 1:0-4 fg=DarkGray bg=Reset mod=BOLD
-style 3:0-2 fg=DarkGray bg=Reset mod=DIM
-style 7:0-6 fg=DarkGray bg=Reset mod=NONE
-style 7:7-7 fg=Yellow bg=Reset mod=BOLD
-style 7:74-79 fg=DarkGray bg=Reset mod=NONE
-style 9:0-0 fg=Yellow bg=Reset mod=BOLD
-style 9:2-11 fg=Reset bg=Reset mod=BOLD
-style 9:66-79 fg=DarkGray bg=Reset mod=NONE
-style 19:0-79 fg=DarkGray bg=Reset mod=DIM
-style 20:0-2 fg=Reset bg=Reset mod=BOLD
-style 21:0-79 fg=DarkGray bg=Reset mod=DIM
+style 1:0-2 fg=DarkGray bg=Reset mod=DIM
+style 5:0-30 fg=DarkGray bg=Reset mod=NONE
+style 7:0-0 fg=Yellow bg=Reset mod=BOLD
+style 7:2-11 fg=Reset bg=Reset mod=BOLD
+style 7:66-79 fg=DarkGray bg=Reset mod=NONE
+style 19:0-79 fg=Blue bg=Reset mod=NONE
+style 20:0-2 fg=DarkGray bg=Reset mod=DIM
+style 21:0-79 fg=Blue bg=Reset mod=NONE
 style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 style 22:42-79 fg=Yellow bg=Reset mod=BOLD
 cursor 3,20
 
 === composer: the rules at the six-row threshold 80x24 color
 
-Today
-
  ❯ what changed on main since yesterday?
 
  ● Three merges: the lint fix, the changelog and the CI cache bump.
 
-21:12  ? asked you a question                                       Ctrl+T Steps
+ ✻ Asked you a question (21:12)
 
 ? hello asks                                                      Expires in 23h
   Ship the release?
+
+
 
 
 
@@ -2143,33 +2123,30 @@ Today
 ────────────────────────────────────────────────────────────────────────────────
 hello                                     ? digest needs you · /bots or Option+N
 
-style 1:0-4 fg=DarkGray bg=Reset mod=BOLD
-style 3:0-2 fg=DarkGray bg=Reset mod=DIM
-style 7:0-6 fg=DarkGray bg=Reset mod=NONE
-style 7:7-7 fg=Yellow bg=Reset mod=BOLD
-style 7:74-79 fg=DarkGray bg=Reset mod=NONE
-style 9:0-0 fg=Yellow bg=Reset mod=BOLD
-style 9:2-11 fg=Reset bg=Reset mod=BOLD
-style 9:66-79 fg=DarkGray bg=Reset mod=NONE
-style 19:0-79 fg=DarkGray bg=Reset mod=DIM
-style 20:0-2 fg=Reset bg=Reset mod=BOLD
-style 21:0-79 fg=DarkGray bg=Reset mod=DIM
+style 1:0-2 fg=DarkGray bg=Reset mod=DIM
+style 5:0-30 fg=DarkGray bg=Reset mod=NONE
+style 7:0-0 fg=Yellow bg=Reset mod=BOLD
+style 7:2-11 fg=Reset bg=Reset mod=BOLD
+style 7:66-79 fg=DarkGray bg=Reset mod=NONE
+style 19:0-79 fg=Blue bg=Reset mod=NONE
+style 20:0-2 fg=DarkGray bg=Reset mod=DIM
+style 21:0-79 fg=Blue bg=Reset mod=NONE
 style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 style 22:42-79 fg=Yellow bg=Reset mod=BOLD
 cursor 3,20
 
 === composer: the rules at the six-row threshold 80x24 ascii
 
-Today
-
  > what changed on main since yesterday?
 
  = Three merges: the lint fix, the changelog and the CI cache bump.
 
-21:12  ! asked you a question                                       Ctrl+T Steps
+ * Asked you a question (21:12)
 
 ! hello asks                                                      Expires in 23h
   Ship the release?
+
+
 
 
 
@@ -2183,17 +2160,14 @@ Today
 --------------------------------------------------------------------------------
 hello                                     ? digest needs you - /bots or Option+N
 
-style 1:0-4 fg=DarkGray bg=Reset mod=BOLD
-style 3:0-2 fg=DarkGray bg=Reset mod=DIM
-style 7:0-6 fg=DarkGray bg=Reset mod=NONE
-style 7:7-7 fg=Yellow bg=Reset mod=BOLD
-style 7:74-79 fg=DarkGray bg=Reset mod=NONE
-style 9:0-0 fg=Yellow bg=Reset mod=BOLD
-style 9:2-11 fg=Reset bg=Reset mod=BOLD
-style 9:66-79 fg=DarkGray bg=Reset mod=NONE
-style 19:0-79 fg=DarkGray bg=Reset mod=DIM
-style 20:0-2 fg=Reset bg=Reset mod=BOLD
-style 21:0-79 fg=DarkGray bg=Reset mod=DIM
+style 1:0-2 fg=DarkGray bg=Reset mod=DIM
+style 5:0-30 fg=DarkGray bg=Reset mod=NONE
+style 7:0-0 fg=Yellow bg=Reset mod=BOLD
+style 7:2-11 fg=Reset bg=Reset mod=BOLD
+style 7:66-79 fg=DarkGray bg=Reset mod=NONE
+style 19:0-79 fg=Blue bg=Reset mod=NONE
+style 20:0-2 fg=DarkGray bg=Reset mod=DIM
+style 21:0-79 fg=Blue bg=Reset mod=NONE
 style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 style 22:42-79 fg=Yellow bg=Reset mod=BOLD
 cursor 3,20
@@ -2210,9 +2184,9 @@ h… ? 1 needs you · /bots
 style 1:0-0 fg=Yellow bg=Reset mod=BOLD
 style 1:2-11 fg=Reset bg=Reset mod=BOLD
 style 1:21-23 fg=DarkGray bg=Reset mod=NONE
-style 3:0-23 fg=DarkGray bg=Reset mod=DIM
-style 4:0-2 fg=Reset bg=Reset mod=BOLD
-style 5:0-23 fg=DarkGray bg=Reset mod=DIM
+style 3:0-23 fg=Blue bg=Reset mod=NONE
+style 4:0-2 fg=DarkGray bg=Reset mod=DIM
+style 5:0-23 fg=Blue bg=Reset mod=NONE
 style 6:0-1 fg=DarkGray bg=Reset mod=NONE
 style 6:3-23 fg=Yellow bg=Reset mod=BOLD
 cursor 3,4
@@ -2229,17 +2203,17 @@ cursor 3,4
 style 1:0-0 fg=Yellow bg=Reset mod=BOLD
 style 1:2-11 fg=Reset bg=Reset mod=BOLD
 style 1:21-23 fg=DarkGray bg=Reset mod=NONE
-style 3:0-23 fg=DarkGray bg=Reset mod=DIM
-style 4:0-2 fg=Reset bg=Reset mod=BOLD
-style 5:0-23 fg=DarkGray bg=Reset mod=DIM
+style 3:0-23 fg=Blue bg=Reset mod=NONE
+style 4:0-2 fg=DarkGray bg=Reset mod=DIM
+style 5:0-23 fg=Blue bg=Reset mod=NONE
 style 6:3-23 fg=Yellow bg=Reset mod=BOLD
 cursor 3,4
 
 === composer: the rules at the six-row threshold 80x12 color
-  ↑ 5 lines above · PgUp · what changed on main since yesterday?
+ ↑ 3 lines above · PgUp
  ● Three merges: the lint fix, the changelog and the CI cache bump.
 
-21:12  ? asked you a question                                       Ctrl+T Steps
+ ✻ Asked you a question (21:12)
 
 ? hello asks                                                      Expires in 23h
   Ship the release?
@@ -2248,25 +2222,23 @@ cursor 3,4
 ────────────────────────────────────────────────────────────────────────────────
 hello                                     ? digest needs you · /bots or Option+N
 
-style 0:27-63 fg=DarkGray bg=Reset mod=NONE
-style 3:0-6 fg=DarkGray bg=Reset mod=NONE
-style 3:7-7 fg=Yellow bg=Reset mod=BOLD
-style 3:74-79 fg=DarkGray bg=Reset mod=NONE
+style 0:0-22 fg=DarkGray bg=Reset mod=NONE
+style 3:0-30 fg=DarkGray bg=Reset mod=NONE
 style 5:0-0 fg=Yellow bg=Reset mod=BOLD
 style 5:2-11 fg=Reset bg=Reset mod=BOLD
 style 5:66-79 fg=DarkGray bg=Reset mod=NONE
-style 7:0-79 fg=DarkGray bg=Reset mod=DIM
-style 8:0-2 fg=Reset bg=Reset mod=BOLD
-style 9:0-79 fg=DarkGray bg=Reset mod=DIM
+style 7:0-79 fg=Blue bg=Reset mod=NONE
+style 8:0-2 fg=DarkGray bg=Reset mod=DIM
+style 9:0-79 fg=Blue bg=Reset mod=NONE
 style 10:0-4 fg=DarkGray bg=Reset mod=NONE
 style 10:42-79 fg=Yellow bg=Reset mod=BOLD
 cursor 3,8
 
 === composer: the rules at the six-row threshold 80x12 ascii
-  ^ 5 lines above - PgUp - what changed on main since yesterday?
+ ^ 3 lines above - PgUp
  = Three merges: the lint fix, the changelog and the CI cache bump.
 
-21:12  ! asked you a question                                       Ctrl+T Steps
+ * Asked you a question (21:12)
 
 ! hello asks                                                      Expires in 23h
   Ship the release?
@@ -2275,26 +2247,24 @@ cursor 3,8
 --------------------------------------------------------------------------------
 hello                                     ? digest needs you - /bots or Option+N
 
-style 0:27-63 fg=DarkGray bg=Reset mod=NONE
-style 3:0-6 fg=DarkGray bg=Reset mod=NONE
-style 3:7-7 fg=Yellow bg=Reset mod=BOLD
-style 3:74-79 fg=DarkGray bg=Reset mod=NONE
+style 0:0-22 fg=DarkGray bg=Reset mod=NONE
+style 3:0-30 fg=DarkGray bg=Reset mod=NONE
 style 5:0-0 fg=Yellow bg=Reset mod=BOLD
 style 5:2-11 fg=Reset bg=Reset mod=BOLD
 style 5:66-79 fg=DarkGray bg=Reset mod=NONE
-style 7:0-79 fg=DarkGray bg=Reset mod=DIM
-style 8:0-2 fg=Reset bg=Reset mod=BOLD
-style 9:0-79 fg=DarkGray bg=Reset mod=DIM
+style 7:0-79 fg=Blue bg=Reset mod=NONE
+style 8:0-2 fg=DarkGray bg=Reset mod=DIM
+style 9:0-79 fg=Blue bg=Reset mod=NONE
 style 10:0-4 fg=DarkGray bg=Reset mod=NONE
 style 10:42-79 fg=Yellow bg=Reset mod=BOLD
 cursor 3,8
 
 === composer: the rules at the six-row threshold 80x13 color
-  ↑ 5 lines above · PgUp · what changed on main since yesterday?
+ ↑ 2 lines above · PgUp
 
  ● Three merges: the lint fix, the changelog and the CI cache bump.
 
-21:12  ? asked you a question                                       Ctrl+T Steps
+ ✻ Asked you a question (21:12)
 
 ? hello asks                                                      Expires in 23h
   Ship the release?
@@ -2303,26 +2273,24 @@ cursor 3,8
 ────────────────────────────────────────────────────────────────────────────────
 hello                                     ? digest needs you · /bots or Option+N
 
-style 0:27-63 fg=DarkGray bg=Reset mod=NONE
-style 4:0-6 fg=DarkGray bg=Reset mod=NONE
-style 4:7-7 fg=Yellow bg=Reset mod=BOLD
-style 4:74-79 fg=DarkGray bg=Reset mod=NONE
+style 0:0-22 fg=DarkGray bg=Reset mod=NONE
+style 4:0-30 fg=DarkGray bg=Reset mod=NONE
 style 6:0-0 fg=Yellow bg=Reset mod=BOLD
 style 6:2-11 fg=Reset bg=Reset mod=BOLD
 style 6:66-79 fg=DarkGray bg=Reset mod=NONE
-style 8:0-79 fg=DarkGray bg=Reset mod=DIM
-style 9:0-2 fg=Reset bg=Reset mod=BOLD
-style 10:0-79 fg=DarkGray bg=Reset mod=DIM
+style 8:0-79 fg=Blue bg=Reset mod=NONE
+style 9:0-2 fg=DarkGray bg=Reset mod=DIM
+style 10:0-79 fg=Blue bg=Reset mod=NONE
 style 11:0-4 fg=DarkGray bg=Reset mod=NONE
 style 11:42-79 fg=Yellow bg=Reset mod=BOLD
 cursor 3,9
 
 === composer: the rules at the six-row threshold 80x13 ascii
-  ^ 5 lines above - PgUp - what changed on main since yesterday?
+ ^ 2 lines above - PgUp
 
  = Three merges: the lint fix, the changelog and the CI cache bump.
 
-21:12  ! asked you a question                                       Ctrl+T Steps
+ * Asked you a question (21:12)
 
 ! hello asks                                                      Expires in 23h
   Ship the release?
@@ -2331,16 +2299,14 @@ cursor 3,9
 --------------------------------------------------------------------------------
 hello                                     ? digest needs you - /bots or Option+N
 
-style 0:27-63 fg=DarkGray bg=Reset mod=NONE
-style 4:0-6 fg=DarkGray bg=Reset mod=NONE
-style 4:7-7 fg=Yellow bg=Reset mod=BOLD
-style 4:74-79 fg=DarkGray bg=Reset mod=NONE
+style 0:0-22 fg=DarkGray bg=Reset mod=NONE
+style 4:0-30 fg=DarkGray bg=Reset mod=NONE
 style 6:0-0 fg=Yellow bg=Reset mod=BOLD
 style 6:2-11 fg=Reset bg=Reset mod=BOLD
 style 6:66-79 fg=DarkGray bg=Reset mod=NONE
-style 8:0-79 fg=DarkGray bg=Reset mod=DIM
-style 9:0-2 fg=Reset bg=Reset mod=BOLD
-style 10:0-79 fg=DarkGray bg=Reset mod=DIM
+style 8:0-79 fg=Blue bg=Reset mod=NONE
+style 9:0-2 fg=DarkGray bg=Reset mod=DIM
+style 10:0-79 fg=Blue bg=Reset mod=NONE
 style 11:0-4 fg=DarkGray bg=Reset mod=NONE
 style 11:42-79 fg=Yellow bg=Reset mod=BOLD
 cursor 3,9
@@ -2357,9 +2323,9 @@ h… ? 1 needs you · /bots
 style 1:0-0 fg=Yellow bg=Reset mod=BOLD
 style 1:2-11 fg=Reset bg=Reset mod=BOLD
 style 1:21-23 fg=DarkGray bg=Reset mod=NONE
-style 3:0-23 fg=DarkGray bg=Reset mod=DIM
+style 3:0-23 fg=Blue bg=Reset mod=NONE
 style 4:0-14 fg=DarkGray bg=Reset mod=DIM
-style 5:0-23 fg=DarkGray bg=Reset mod=DIM
+style 5:0-23 fg=Blue bg=Reset mod=NONE
 style 6:0-1 fg=DarkGray bg=Reset mod=NONE
 style 6:3-23 fg=Yellow bg=Reset mod=BOLD
 
@@ -2374,9 +2340,9 @@ Updated 2m ago                            ? digest needs you · /bots or Option+
 
 style 2:0-54 fg=Red bg=Reset mod=NONE
 style 2:55-57 fg=DarkGray bg=Reset mod=NONE
-style 3:0-79 fg=DarkGray bg=Reset mod=DIM
+style 3:0-79 fg=Blue bg=Reset mod=NONE
 style 4:0-14 fg=DarkGray bg=Reset mod=DIM
-style 5:0-79 fg=DarkGray bg=Reset mod=DIM
+style 5:0-79 fg=Blue bg=Reset mod=NONE
 style 6:0-13 fg=DarkGray bg=Reset mod=NONE
 style 6:42-79 fg=Yellow bg=Reset mod=BOLD
 
@@ -2510,16 +2476,16 @@ style 21:63-70 fg=DarkGray bg=Reset mod=NONE
 
 
 ────────────────────────────────────────────────────────────────────────────────
- ❯ Message hello
+ ❯
 ────────────────────────────────────────────────────────────────────────────────
 hello
 
 style 8:30-34 fg=Reset bg=Reset mod=BOLD
 style 8:35-49 fg=DarkGray bg=Reset mod=NONE
 style 9:27-51 fg=DarkGray bg=Reset mod=NONE
-style 19:0-79 fg=DarkGray bg=Reset mod=DIM
-style 20:0-15 fg=DarkGray bg=Reset mod=DIM
-style 21:0-79 fg=DarkGray bg=Reset mod=DIM
+style 19:0-79 fg=Blue bg=Reset mod=NONE
+style 20:0-2 fg=DarkGray bg=Reset mod=DIM
+style 21:0-79 fg=Blue bg=Reset mod=NONE
 style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 
 === keys: the chat footer in typing 80x24 color
@@ -2543,17 +2509,16 @@ style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 
 
 ────────────────────────────────────────────────────────────────────────────────
- ❯ Message hello
+ ❯
 ────────────────────────────────────────────────────────────────────────────────
 hello
 
 style 8:30-34 fg=Reset bg=Reset mod=BOLD
 style 8:35-49 fg=DarkGray bg=Reset mod=NONE
 style 9:27-51 fg=DarkGray bg=Reset mod=NONE
-style 19:0-79 fg=DarkGray bg=Reset mod=DIM
-style 20:0-2 fg=Reset bg=Reset mod=BOLD
-style 20:3-15 fg=DarkGray bg=Reset mod=DIM
-style 21:0-79 fg=DarkGray bg=Reset mod=DIM
+style 19:0-79 fg=Blue bg=Reset mod=NONE
+style 20:0-2 fg=DarkGray bg=Reset mod=DIM
+style 21:0-79 fg=Blue bg=Reset mod=NONE
 style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 cursor 3,20
 
@@ -2578,7 +2543,7 @@ cursor 3,20
  ✻ Working… (0s)
 
 ────────────────────────────────────────────────────────────────────────────────
- ❯ Message hello
+ ❯
 ────────────────────────────────────────────────────────────────────────────────
 hello
 
@@ -2587,10 +2552,9 @@ style 7:35-49 fg=DarkGray bg=Reset mod=NONE
 style 8:27-51 fg=DarkGray bg=Reset mod=NONE
 style 17:0-10 fg=Blue bg=Reset mod=NONE
 style 17:11-15 fg=DarkGray bg=Reset mod=NONE
-style 19:0-79 fg=DarkGray bg=Reset mod=DIM
-style 20:0-2 fg=Reset bg=Reset mod=BOLD
-style 20:3-15 fg=DarkGray bg=Reset mod=DIM
-style 21:0-79 fg=DarkGray bg=Reset mod=DIM
+style 19:0-79 fg=Blue bg=Reset mod=NONE
+style 20:0-2 fg=DarkGray bg=Reset mod=DIM
+style 21:0-79 fg=Blue bg=Reset mod=NONE
 style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 cursor 3,20
 

@@ -19,7 +19,7 @@ use bots_tui::components::pane_frame::{paint, Body};
 use bots_tui::components::step_row::{
     call_line, diff_lines, edit_lang, group_line, note_line as run_note_line, step_lines,
 };
-use bots_tui::layout::live::{fold_of, step_rows, step_rows_within};
+use bots_tui::layout::live::{fold_of, page_tool_rows, step_rows, step_rows_within};
 use bots_tui::model::StatusPayload;
 use bots_tui::state::{Payload, RunStep, Size, State, StepLine, StepLineKind, StepRows, StepStore};
 use bots_tui::style::look::Look;
@@ -213,6 +213,13 @@ fn step_entries() -> Vec<Entry> {
             r#"{"type":"tool","kind":"command","title":"npm test","state":"ok","exit":0,"ms":8200,"output":"one\ntwo\nthree\nfour\nfive\nsix\n31 tests passed"}"#,
         ),
         asks_entry(),
+        step_entry(
+            "note",
+            78,
+            1,
+            false,
+            r#"{"type":"note","level":"info","text":"The provider answered on the second try"}"#,
+        ),
     ]
 }
 
@@ -274,20 +281,16 @@ fn call_entry() -> Entry {
 /// The changed rows of an edit on the quiet page, on their grounds.
 fn diff_entry(record: &str) -> Entry {
     let step = stored_step(record);
-    let rows = step_rows(&step, true, 78)
-        .into_iter()
-        .filter(|row| !matches!(row.kind, StepLineKind::Head | StepLineKind::Air))
-        .count();
+    let rows = page_tool_rows(&step, true, 78, 40).len();
     Entry {
         component: "step_row",
         state: "quiet diff",
         cols: 78,
         rows: rows as u16,
         draw: Box::new(move |frame, area, look| {
-            let laid = step_rows(&step, true, area.width);
+            let laid = page_tool_rows(&step, true, usize::from(area.width), 40);
             let lines: Vec<Line<'static>> = laid
                 .iter()
-                .filter(|row| !matches!(row.kind, StepLineKind::Head | StepLineKind::Air))
                 .flat_map(|row| {
                     diff_lines(
                         std::slice::from_ref(row),

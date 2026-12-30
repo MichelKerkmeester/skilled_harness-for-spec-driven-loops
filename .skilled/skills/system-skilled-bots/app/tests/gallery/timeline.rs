@@ -507,25 +507,14 @@ pub fn entries() -> Vec<Entry> {
                 )]
             },
         ),
-        event_entry("working", "working", None),
+        // A run at work has a closing line only once it lost its runner, which says why there.
+        event_entry("working", "working", Some("leftover-child")),
         event_entry("done", "done", None),
         event_entry("failed", "failed", Some("git push rejected")),
         event_entry("stopped", "stopped", Some("stopped by ada")),
         entry("timeline_event", "day line", 1, |state, look, width| {
             vec![day_line(state, look, local_day(state, state.now), width)]
         }),
-        // The stop question stands in the head row while a working run is asked to stop.
-        entry(
-            "timeline_event",
-            "stop question",
-            1,
-            |state, look, width| {
-                let mut state = state.clone();
-                state.chat_view.bot = Some(BotId("hello".to_string()));
-                state.timelines.stop_asks = Some("hello".to_string());
-                vec![event_line(&state, look, &run("working", None), 0, width)]
-            },
-        ),
         talk_entry(
             "a waiting question",
             TalkKind::Asks {

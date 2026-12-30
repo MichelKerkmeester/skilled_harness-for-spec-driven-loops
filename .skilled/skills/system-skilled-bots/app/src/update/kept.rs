@@ -88,7 +88,7 @@ pub(super) fn wanted_kept(state: &State) -> Vec<(BotId, String)> {
                     note(&mut found, run_id, distance(at));
                 }
             }
-            ChatLine::Event(item, _) if near => {
+            ChatLine::Event(item, _) | ChatLine::Closing(item) if near => {
                 if let Some(PageItem::Run(run)) = items.get(*item) {
                     if let Some(run_id) = run.run_id.as_deref() {
                         note(&mut found, run_id, distance(at));

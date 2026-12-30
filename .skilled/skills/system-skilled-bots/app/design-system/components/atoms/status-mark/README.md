@@ -168,7 +168,6 @@ The one sign that says how a run stands in every list.
 ### Pages
 
 - [Bots list](../../../pages/bots-list/README.md)
-- [Conversation](../../../pages/conversation/README.md): `src/screens/bot_page.rs`
 - [First run](../../../pages/first-run/README.md)
 - [Health](../../../pages/health/README.md)
 - [Live view](../../../pages/live-view/README.md): `src/screens/live_run.rs`
@@ -183,7 +182,6 @@ The one sign that says how a run stands in every list.
 - [Step row](../../molecules/step-row/README.md)
 - [Timeline event](../../organisms/timeline-event/README.md)
 - [Turn](../../molecules/turn/README.md)
-- [Welcome](../../organisms/welcome/README.md)
 - [Working line](../../molecules/working-line/README.md)
 <!-- component-pages:where-used:end -->
 

@@ -4,7 +4,8 @@
 
 //! The health page: the sheet that covers the main pane under its rule, its title, and a block for
 //! each bot that needs a look, a line for each listener that is down or its calm line, paged
-//! through the state's own scroll.
+//! through the state's own scroll. One run's detail draws here too, as a short conversation with
+//! its key hints, the input and the page's footer under it.
 
 // ───────────────────────────────────────────────────────────────────
 // 1. IMPORTS
@@ -18,20 +19,21 @@ use ratatui::Frame;
 use unicode_width::UnicodeWidthStr;
 
 use crate::components::clip_spans;
+use crate::components::footer_keys::{run_footer, run_hint};
 use crate::components::panel;
 use crate::components::schedule_line::right_aligned;
+use crate::components::scroll_marker::talk_below_line;
 use crate::components::sidebar::mark_sign;
-use crate::components::status_mark::standing_mark;
-use crate::layout::overlay::rule_rows;
-use crate::layout::palette::{health, HealthPage};
-use crate::model::{parse_utc, RunState};
-use crate::state::{bot_name, waiting_items, FieldInk, HealthRow, State};
-use crate::style::look::{
-    Look, Role, DIAGNOSIS_CONSEQUENCE, DIAGNOSIS_DONE, DIAGNOSIS_FAILED, DIAGNOSIS_REASON,
-};
-use crate::text::age::{day_month, local_clock};
+use crate::components::status_mark::state_color;
+use crate::keys::Context;
+use crate::layout::palette::{health, run_hint_stands, HealthPage};
+use crate::state::{context_stack, run_input_bot, HealthRow, PageInk, PageLead, State};
+use crate::style::look::Look;
+use crate::style::sheet::DETAIL_LAST;
+use crate::text::count;
+use crate::text::draft::{draft_caret, wrap_draft};
 use crate::text::markdown::Join;
-use crate::text::{count, printable};
+use crate::text::printable;
 
 // ───────────────────────────────────────────────────────────────────
 // 2. CONSTANTS
@@ -47,16 +49,10 @@ pub const SETTINGS_TITLE: &str = "Settings";
 // 3. CORE LOGIC
 // ───────────────────────────────────────────────────────────────────
 
-/// The sheet paints the whole failure block together, so individual spans supply only their ink.
-fn diagnosis_ink(look: &Look, role: Role) -> Style {
-    look.role(|_| Role { on: None, ..role })
-}
-
 /// One page row as a line in its role: a bot's name and state word in the panel's one bold, a
 /// listener that is down in the failure role, a calm or waiting line in the hint role, and every
-/// detail and fix command in the row role. The run detail sheet's rows draw in the roles its
-/// sections name: headings in the secondary bold, the diagnosis on the error band, fields with a
-/// muted label and their value's ink, and steps with the glyph in its state ink.
+/// detail and fix command in the row role. A run's page rows draw as the conversation draws them:
+/// the mark that leads the row in its column, then each part of its words in its own ink.
 pub fn row_line(row: &HealthRow, look: &Look, width: usize, under: Style) -> Line<'static> {
     let plain = look.role(|roles| roles.row);
     let ellipsis = look.glyph(|glyphs| glyphs.ellipsis);
@@ -89,181 +85,59 @@ pub fn row_line(row: &HealthRow, look: &Look, width: usize, under: Style) -> Lin
             Line::styled(text.clone(), look.role(|roles| roles.flag_failed))
         }
         HealthRow::Note(text) => Line::styled(text.clone(), look.role(|roles| roles.hint)),
-        HealthRow::Section(words) => clip_spans(
-            vec![Span::styled(*words, look.role(|roles| roles.day_heading))],
-            width,
-            ellipsis,
-        ),
-        HealthRow::Rule => {
-            let rule = look.glyph(|glyphs| glyphs.rule);
-            Line::styled(rule.repeat(width), look.role(|roles| roles.pane_rule))
-        }
-        HealthRow::Diagnosis { standing, steps } => {
-            let separator = look.glyph(|glyphs| glyphs.separator);
-            let quiet = diagnosis_ink(look, DIAGNOSIS_CONSEQUENCE);
-            let (mark, words) = match standing.state {
-                RunState::Failed => {
-                    let ink = diagnosis_ink(look, DIAGNOSIS_FAILED);
-                    (standing_mark(standing, look).style(ink), ink)
-                }
-                RunState::Done => {
-                    let ink = look.role(|_| DIAGNOSIS_DONE);
-                    (standing_mark(standing, look).style(ink), ink)
-                }
-                _ => (standing_mark(standing, look), plain),
+        HealthRow::Page { lead, parts } => {
+            let ink = |ink: &PageInk| {
+                look.role(|roles| match ink {
+                    PageInk::Plain => roles.row,
+                    PageInk::Bold => roles.md_bold,
+                    PageInk::Dim => roles.row_meta,
+                    PageInk::Path => roles.md_bullet,
+                    PageInk::Failed => roles.turn_failed,
+                })
             };
-            let mut spans = vec![
-                mark,
-                Span::raw(" "),
-                Span::styled(standing.words.clone(), words),
-            ];
-            if *steps > 0 {
-                let steps = count(*steps, "step", "steps");
-                spans.push(Span::styled(format!(" {separator} {steps}"), quiet));
-            }
-            if let Some(reason) = &standing.reason {
-                spans.push(Span::styled(format!(" {separator} "), quiet));
-                spans.push(Span::styled(reason.clone(), plain));
-            }
-            clip_spans(spans, width, ellipsis)
-        }
-        HealthRow::Consequence(text) => clip_spans(
-            vec![Span::styled(
-                format!("  {}", text),
-                diagnosis_ink(look, DIAGNOSIS_CONSEQUENCE),
-            )],
-            width,
-            ellipsis,
-        ),
-        HealthRow::Field { label, value, ink } => {
-            let value_style = match ink {
-                FieldInk::Primary => look.role(|roles| roles.row),
-                FieldInk::Done => look.role(|roles| roles.mark_done),
-                FieldInk::Literal => look.role(|roles| roles.code_string),
-                FieldInk::Warning => look.role(|roles| roles.flag_stale),
-                FieldInk::Failed => look.role(|roles| roles.flag_failed),
-            };
-            clip_spans(
-                vec![
-                    Span::styled(format!("  {label}"), look.role(|roles| roles.row_meta)),
-                    Span::styled(value.clone(), value_style),
+            let mut spans = match lead {
+                PageLead::Dot(state) => vec![
+                    Span::raw(" "),
+                    Span::styled(look.glyph(|glyphs| glyphs.reply), state_color(look, state)),
+                    Span::raw(" "),
                 ],
-                width,
-                ellipsis,
-            )
-        }
-        HealthRow::Step { ok, text } => {
-            let (glyph, mark, words) = match ok {
-                true => (
-                    look.glyph(|glyphs| glyphs.done),
-                    look.role(|roles| roles.mark_done),
-                    look.role(|roles| roles.row),
-                ),
-                false => (
-                    look.glyph(|glyphs| glyphs.failed),
-                    look.role(|roles| roles.flag_failed),
-                    look.role(|roles| roles.flag_failed),
-                ),
-            };
-            clip_spans(
-                vec![
-                    Span::styled("  ", plain),
-                    Span::styled(format!("{glyph}  "), mark),
-                    Span::styled(text.clone(), words),
+                PageLead::Corner => vec![
+                    Span::raw("   "),
+                    Span::styled(
+                        format!("{} ", look.glyph(|_| DETAIL_LAST)),
+                        look.role(|roles| roles.pane_rule),
+                    ),
                 ],
-                width,
-                ellipsis,
-            )
-        }
-        HealthRow::Facts(pairs) => {
-            let mut spans = vec![Span::styled("  ", plain)];
-            for (index, (label, value)) in pairs.iter().enumerate() {
-                if index > 0 {
-                    spans.push(Span::styled("       ", plain));
+                PageLead::Bullet => vec![
+                    Span::raw("   "),
+                    Span::styled(
+                        format!("{} ", look.glyph(|glyphs| glyphs.accent_bullet)),
+                        look.role(|roles| roles.md_bullet),
+                    ),
+                ],
+                PageLead::Star { failed } => {
+                    let ink = ink(if *failed {
+                        &PageInk::Failed
+                    } else {
+                        &PageInk::Dim
+                    });
+                    vec![Span::styled(format!(" {} ", look.star_spinner(0)), ink)]
                 }
-                spans.push(Span::styled(
-                    format!("{label}   "),
-                    look.role(|roles| roles.row_meta),
-                ));
-                spans.push(Span::styled(value.clone(), plain));
-            }
+                PageLead::Text => vec![Span::raw("   ")],
+                PageLead::Under(column) => vec![Span::raw(" ".repeat(*column))],
+            };
+            spans.extend(
+                parts
+                    .iter()
+                    .map(|(text, part)| Span::styled(text.clone(), ink(part))),
+            );
             clip_spans(spans, width, ellipsis)
         }
     }
-}
-
-/// The run detail sheet's title line: `RUN DETAIL`, the bot's name and the run's start as
-/// `D Mon HH:MM`, with who waits for an answer and the key to them at the right. A narrow sheet
-/// keeps the title and the name.
-fn run_title(
-    state: &State,
-    look: &Look,
-    read: &crate::state::RunRead,
-    width: usize,
-) -> Line<'static> {
-    let ellipsis = look.glyph(|glyphs| glyphs.ellipsis);
-    let Some(run) = read.detail.as_ref() else {
-        return Line::styled(
-            format!("RUN DETAIL    {}", printable(&read.run_id)),
-            look.role(|roles| roles.pane_title),
-        );
-    };
-    let name = printable(&bot_name(state, &run.bot_id));
-    let when = match parse_utc(&run.dispatched_at) {
-        Some(at) => format!(
-            "{} {}",
-            day_month(state.now, at, state.local_offset),
-            local_clock(&run.dispatched_at, state.local_offset)
-        ),
-        None => printable(&run.dispatched_at),
-    };
-    let head = |gap: &'static str| {
-        vec![
-            Span::styled("RUN DETAIL", look.role(|roles| roles.day_heading)),
-            Span::raw(gap),
-            Span::styled(name.clone(), look.role(|roles| roles.pane_title_focus)),
-        ]
-    };
-    let mut left = head("    ");
-    left.push(Span::raw("    "));
-    left.push(Span::styled(when, look.role(|roles| roles.row_meta)));
-    let right = waiting_words(state, look);
-    if let Some(line) = right_aligned(left.clone(), right, width) {
-        return line;
-    }
-    let whole: usize = left
-        .iter()
-        .map(|span| UnicodeWidthStr::width(span.content.as_ref()))
-        .sum();
-    if whole <= width {
-        return Line::from(left);
-    }
-    clip_spans(head("  "), width, ellipsis)
-}
-
-/// Who waits for an answer and the key to them, empty while no question waits.
-fn waiting_words(state: &State, look: &Look) -> Vec<Span<'static>> {
-    let mut bots: Vec<&str> = waiting_items(state)
-        .into_iter()
-        .map(|item| item.bot_id.as_str())
-        .collect();
-    bots.sort_unstable();
-    bots.dedup();
-    let words = match bots.len() {
-        0 => return Vec::new(),
-        1 => "1 needs you".to_string(),
-        many => format!("{many} need you"),
-    };
-    vec![
-        Span::styled(words, look.role(|roles| roles.mark_needs_you)),
-        Span::raw("   "),
-        Span::styled("Ctrl+N", look.role(|roles| roles.footer_key_primary)),
-        Span::styled(" Next", look.role(|roles| roles.footer_key_secondary)),
-    ]
 }
 
 /// The ink of the rows under a heading: quiet under a bot on the health page, and the row's own
-/// on the settings and run sheets, whose lines are the content.
+/// on the settings sheet, whose lines are the content.
 fn under_ink(state: &State, look: &Look) -> Style {
     let health = state
         .health
@@ -321,23 +195,17 @@ fn shown(state: &State, placed: &HealthPage) -> (usize, usize, bool) {
 pub fn wrapped_rows(main: Rect, state: &State) -> Vec<(u16, u16, Join)> {
     let placed = health(state, main);
     let (start, end, _) = shown(state, &placed);
-    // The rows start under the title, which the run detail draws a rule under.
-    let rule = if state.run_sheet() {
-        rule_rows(main)
-    } else {
-        0
-    };
-    let first = placed.panel.y.saturating_add(rule).saturating_add(1);
+    // The rows start under the title, which a run's page does not draw.
+    let title = u16::from(!state.run_sheet());
+    let first = placed.panel.y.saturating_add(title);
     placed
         .joins
         .iter()
         .filter(|(at, _)| (start..end).contains(at))
         .filter_map(|(at, join)| {
             let indent = match placed.rows.get(*at)? {
-                HealthRow::Field { label, .. } => 2 + UnicodeWidthStr::width(label.as_str()),
-                HealthRow::Consequence(_)
-                | HealthRow::Detail(_)
-                | HealthRow::Bot { mark: None, .. } => 2,
+                HealthRow::Page { lead, .. } => lead.column(),
+                HealthRow::Detail(_) | HealthRow::Bot { mark: None, .. } => 2,
                 HealthRow::Fix(_) => 4,
                 _ => 0,
             };
@@ -351,85 +219,21 @@ pub fn wrapped_rows(main: Rect, state: &State) -> Vec<(u16, u16, Join)> {
 }
 
 /// Draws the sheet in the place of the page: its title on the first row and its rows under it, the
-/// rows left over blank on the raised surface. The run detail draws a rule under its title.
+/// rows left over blank on the raised surface.
 pub fn draw_health(frame: &mut Frame, body: Rect, state: &State, look: &Look) {
     let placed = health(state, body);
     let rect = placed.panel;
     if rect.width == 0 || rect.height == 0 {
         return;
     }
-    let (start, end, below) = shown(state, &placed);
-    let left = placed.rows.len() - end;
     // The page covers the pane rows it took, so nothing the pane drew shows through a blank row.
     frame.render_widget(Clear, rect);
-    let rule = rule_rows(body);
-    if let Some(read) = state.health.as_ref().and_then(|open| open.run.as_ref()) {
-        let (_, raised) = panel::raise(frame, rect, 0, look);
-        let width = usize::from(rect.width);
-        let title = run_title(state, &raised, read, width);
-        frame.render_widget(
-            Paragraph::new(title),
-            Rect::new(rect.x, rect.y, rect.width, 1),
-        );
-        let top = rect.y.saturating_add(1);
-        let bottom = match rule > 0 {
-            true => rect.bottom().saturating_sub(1),
-            false => rect.bottom(),
-        };
-        if rule > 0 && rect.height >= 2 {
-            let edge = Line::styled(
-                look.glyph(|glyphs| glyphs.rule).repeat(width),
-                look.role(|roles| Role {
-                    ink: roles.pane_rule.ink,
-                    ..roles.panel_rule
-                }),
-            );
-            frame.render_widget(
-                Paragraph::new(edge.clone()),
-                Rect::new(rect.x, top, rect.width, 1),
-            );
-            if bottom > rect.y {
-                frame.render_widget(
-                    Paragraph::new(edge),
-                    Rect::new(rect.x, bottom, rect.width, 1),
-                );
-            }
-        }
-        let content_y = rect.y.saturating_add(1).saturating_add(rule);
-        let content_height = bottom.saturating_sub(content_y);
-        if content_height > 0 && end > start {
-            let mut lines: Vec<Line<'static>> = placed.rows[start..end]
-                .iter()
-                .map(|row| row_line(row, &raised, width, under_ink(state, &raised)))
-                .collect();
-            if below {
-                lines.push(more_below(left, width, &raised));
-            }
-            frame.render_widget(
-                Paragraph::new(lines),
-                Rect::new(rect.x, content_y, rect.width, content_height),
-            );
-            // The first rule ends the diagnosis. Count from the unscrolled rows so the band
-            // keeps both its padding and its boundary when the headline scrolls off screen.
-            let failed = matches!(
-                placed.rows.as_slice(),
-                [HealthRow::Gap, HealthRow::Diagnosis { standing, .. }, ..]
-                    if standing.state == RunState::Failed
-            );
-            if failed && raised.banded(|_| DIAGNOSIS_REASON) {
-                let height = placed.rows[..end]
-                    .iter()
-                    .take_while(|row| !matches!(row, HealthRow::Rule))
-                    .count()
-                    .saturating_sub(start);
-                frame.buffer_mut().set_style(
-                    Rect::new(rect.x, content_y, rect.width, height as u16),
-                    raised.band_fill_style(|_| DIAGNOSIS_REASON),
-                );
-            }
-        }
+    if state.run_sheet() {
+        draw_run(frame, state, look, &placed);
         return;
     }
+    let (start, end, below) = shown(state, &placed);
+    let left = placed.rows.len() - end;
     let (rows, raised) = panel::raise(frame, rect, 0, look);
     let width = usize::from(rows.width);
     let mut lines: Vec<Line<'static>> = Vec::with_capacity(end - start + 1);
@@ -450,6 +254,80 @@ pub fn draw_health(frame: &mut Frame, body: Rect, state: &State, look: &Look) {
         lines.push(more_below(left, width, &raised));
     }
     frame.render_widget(Paragraph::new(lines), rows);
+}
+
+/// A run's page: its rows from the top of the screen, then the key hints, the input between its
+/// two rules and the two footer rows. What is typed here leaves for the message box of the run's
+/// bot, so the input stands only where there is such a box.
+fn draw_run(frame: &mut Frame, state: &State, look: &Look, placed: &HealthPage) {
+    let rect = placed.panel;
+    let width = usize::from(rect.width);
+    let (start, end, below) = shown(state, placed);
+    let left = placed.rows.len() - end;
+    let mut lines: Vec<Line<'static>> = placed.rows[start..end]
+        .iter()
+        .map(|row| row_line(row, look, width, under_ink(state, look)))
+        .collect();
+    // No key bar draws under a run's page, so the count names the key that reaches the rest.
+    if below {
+        lines.push(talk_below_line(left, width, look));
+    }
+    let room = u16::try_from(placed.room).unwrap_or(u16::MAX);
+    frame.render_widget(
+        Paragraph::new(lines),
+        Rect::new(rect.x, rect.y, rect.width, room.min(rect.height)),
+    );
+    let rule = Line::styled(
+        look.glyph(|glyphs| glyphs.rule).repeat(width),
+        look.role(|roles| roles.composer_frame),
+    );
+    let mut foot = Vec::new();
+    if run_hint_stands(rect.height) {
+        foot.push(run_hint(state, look, width));
+    }
+    let (input, caret) = run_input(state, look, width);
+    let input_row = room.saturating_add(u16::try_from(foot.len()).unwrap_or(0) + 1);
+    foot.extend([rule.clone(), input, rule]);
+    foot.extend(run_footer(state, look, width));
+    let height = rect.height.saturating_sub(room);
+    frame.render_widget(
+        Paragraph::new(foot),
+        Rect::new(rect.x, rect.y.saturating_add(room), rect.width, height),
+    );
+    let typing = context_stack(state).first() == Some(&Context::Health);
+    if let Some(column) = caret.filter(|_| typing && input_row < rect.height) {
+        frame.set_cursor_position((rect.x + column, rect.y + input_row));
+    }
+}
+
+/// The run page's one input row and the column of its caret: the prompt and the row of the
+/// standing draft the next character joins. No prompt and no caret where the run's bot has no
+/// message box.
+fn run_input(state: &State, look: &Look, width: usize) -> (Line<'static>, Option<u16>) {
+    let Some(bot) = run_input_bot(state) else {
+        return (Line::default(), None);
+    };
+    let lead = format!(" {} ", look.glyph(|glyphs| glyphs.composer_prompt));
+    let lead_width = UnicodeWidthStr::width(lead.as_str());
+    let draft = match state.chat_view.bot.as_ref() == Some(&bot) {
+        true => state.chat_view.draft.as_str(),
+        false => "",
+    };
+    let room = width.saturating_sub(lead_width).max(1);
+    let (row, column) = draft_caret(draft, room, draft.chars().count());
+    let words = wrap_draft(draft, room)
+        .get(row)
+        .map_or_else(String::new, |row| printable(row));
+    let line = clip_spans(
+        vec![
+            Span::styled(lead, look.role(|roles| roles.hint)),
+            Span::styled(words, look.role(|roles| roles.composer)),
+        ],
+        width,
+        look.glyph(|glyphs| glyphs.ellipsis),
+    );
+    let caret = (lead_width + column).min(width.saturating_sub(1));
+    (line, u16::try_from(caret).ok())
 }
 
 // ───────────────────────────────────────────────────────────────────

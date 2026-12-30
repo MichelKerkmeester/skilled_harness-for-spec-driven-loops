@@ -29,33 +29,29 @@ The line that counts what a scrolled page hides and names the way back.
 
 | Slot | Holds | Optional |
 |---|---|---|
-| Opening | Two blank cells and one arrow | No |
+| Opening | One blank cell over or under the talk, two on the health page and the other forms, and one arrow | No |
 | Count | Lines or messages the window hides | Yes |
 | Key words | The key or command that reaches what is hidden | Yes |
-| Named line | The first line of the newest operator message above | Yes |
 
 - The count and key words draw in Text.
-- A named line draws in Faint after the count.
-- A named line is cut to the row with the ellipsis sign.
-- The named line is the first line only.
-- The counted forms never wrap and never end mid-word. The named line is cut by cells with the cut mark.
+- The counted forms never wrap and never end mid-word.
+- No blank row parts a marker from the talk or from the input's rule. A blank row of the talk itself still shows.
 
 ## States
 
 | State | What changes |
 |---|---|
-| `earlier` | Two blanks and the up arrow. It reads `3 lines above` with `PgUp` in Text |
+| `earlier` | One blank and the up arrow. It reads `3 lines above` with `PgUp` in Text |
 | `newer whole` | Two blanks and the down arrow. It reads `3 newer` with `Jump to bottom` in Text |
 | `newer short` | Two blanks and the down arrow. It reads `Jump to bottom` in Text with no count |
 | `newer bare` | Two blanks and the down arrow alone |
 | `below whole` | Two blanks and the down arrow. It reads `26 more lines` with `/transcript read all` in Text |
 | `below bare` | Two blanks and the down arrow alone |
-| `earlier named` | Count, `PgUp` and the newest operator line above in Faint when whole messages hide above |
 | `below count alone` | The count stands alone with no command when a card on the page holds the keys |
 | `below short command` | The count stands with `/transcript` only when the row is too narrow for the full command |
 | `newer nothing below` | `Jump to bottom` with `End` and no count when the window cuts inside the newest message |
-| `earlier lines short` | The count words stand with no `PgUp` when only part of the first message hides above at a narrow width |
-| `earlier lines bare count` | The arrow and number stand alone when the row is narrower still |
+| `earlier short` | The count words stand with no `PgUp` at a narrow width |
+| `earlier bare count` | The arrow and number stand alone when the row is narrower still |
 
 <!-- component-pages:state-pictures:start -->
 ### Each state
@@ -84,10 +80,6 @@ The line that counts what a scrolled page hides and names the way back.
 
 ![below bare](states/below-bare.png)
 
-**earlier named**
-
-![earlier named](states/earlier-named.png)
-
 **below count alone**
 
 ![below count alone](states/below-count-alone.png)
@@ -100,13 +92,13 @@ The line that counts what a scrolled page hides and names the way back.
 
 ![newer nothing below](states/newer-nothing-below.png)
 
-**earlier lines short**
+**earlier short**
 
-![earlier lines short](states/earlier-lines-short.png)
+![earlier short](states/earlier-short.png)
 
-**earlier lines bare count**
+**earlier bare count**
 
-![earlier lines bare count](states/earlier-lines-bare-count.png)
+![earlier bare count](states/earlier-bare-count.png)
 <!-- component-pages:state-pictures:end -->
 
 ## Behaviour
@@ -114,10 +106,14 @@ The line that counts what a scrolled page hides and names the way back.
 ### Earlier form
 
 - The earlier form counts display lines above the window. It reads `1 line above` for one line and `<n> lines above` for more lines.
-- It names `PgUp` after the count. Where a whole operator message stands above, it may name its first line after the count.
-- Where only part of the first message shows above it names no line.
-- The lines-only form on a narrow row drops `PgUp` first. It then drops the count words apart from the number.
+- It names `PgUp` after the count and names no message.
+- A narrow row drops `PgUp` first. It then drops the count words apart from the number.
 - It then shows the arrow alone.
+
+### Lines below the talk
+
+- Where `PgDn` pages the talk, the foot of a scrolled window counts the lines below it. It reads `<n> lines below` and names `PgDn`, with whole messages below too.
+- The Newer form stands only where `PgDn` does not page the talk.
 
 ### Newer form
 
@@ -137,11 +133,11 @@ The line that counts what a scrolled page hides and names the way back.
 ### Looks by terminal
 
 - Truecolour and 256 colours draw the marker in Text at regular weight.
-- At 16 colours the marker takes the terminal own text colour. A named line takes the dark grey palette word there.
+- At 16 colours the marker takes the terminal own text colour.
 - Mono draws no colour. Mono keeps the same arrows and the same words.
 - The arrow direction carries the side in mono.
 - With `--ascii` the up arrow sign is `^`. The down arrow sign is `v`.
-- With `--ascii` the middle dot sign is `-`. A cut name ends in `...`.
+- With `--ascii` the middle dot sign is `-`.
 
 ## Keyboard and mouse
 
@@ -166,9 +162,8 @@ The line that counts what a scrolled page hides and names the way back.
 | Function | Takes | Gives | Meaning |
 |---|---|---|---|
 | `newer_marker` | `n: usize, width: usize, look: &Look` | `String` | The marker for the messages below a scrolled window, shortened to the longest form that fits. |
-| `earlier_line` | `lines: usize, width: usize, look: &Look` | `Line<'static>` | The chip counting the lines above the scrolled window, with the key that returns to them. |
-| `earlier_line_naming` | `lines: usize, above: Option<&str>, width: usize, look: &Look` | `Line<'static>` | The earlier chip naming the newest operator line above the window after the count, in the muted ink of a row's facts, so a scrolled reader knows which question the turns below answer. The line is clipped to the row and drawn on its first line only. |
-| `earlier_lines_line` | `lines: usize, width: usize, look: &Look` | `Line<'static>` | The chip counting the lines above a scrolled window that holds no whole message above it, with the key that pages up to them, shortened to the longest form that fits. |
+| `talk_below_line` | `lines: usize, width: usize, look: &Look` | `Line<'static>` | The same marker under the talk, which stands one cell in like the marks of its rows. |
+| `earlier_line` | `lines: usize, width: usize, look: &Look` | `Line<'static>` | The chip counting the display lines above a window, with the key that pages up to them, shortened to the longest form that fits. A frame too narrow for the full form drops the key and then the noun, so the chip never wraps and never ends mid-word. |
 | `newer_line` | `n: usize, width: usize, look: &Look` | `Line<'static>` | The line naming the messages below the scrolled window, drawn from the marker itself. |
 | `below_line` | `n: usize, width: usize, look: &Look, read_all: bool` | `Line<'static>` | The quiet line under a turn too tall for the window: how many of its lines are below and the command that reads the transcript whole, shortened to the longest form that fits. |
 <!-- component-pages:properties:end -->
@@ -180,10 +175,8 @@ The line that counts what a scrolled page hides and names the way back.
 |---|---|---|
 | `glyphs.arrow_down` | `↓ / v` | An arrow pointing down. |
 | `glyphs.separator` | `· / -` | The dot between two pieces of one line. |
-| `glyphs.arrow_up` | `↑ / ^` | An arrow pointing up. |
-| `glyphs.ellipsis` | `… / ...` | The mark that stands for text cut short, which `clip` measures. |
-| `roles.note` | `text` | A note beside the shell. |
 | `roles.row_meta` | `faint` | A row's age and the muted second lines under it. |
+| `glyphs.arrow_up` | `↑ / ^` | An arrow pointing up. |
 <!-- component-pages:tokens:end -->
 
 ## Where it is used
@@ -192,6 +185,10 @@ The line that counts what a scrolled page hides and names the way back.
 ### Pages
 
 - [Conversation](../../../pages/conversation/README.md): `src/screens/bot_page.rs`
+
+### Parts
+
+- [Health page](../../organisms/health-page/README.md)
 <!-- component-pages:where-used:end -->
 
 ## Notes for engineers

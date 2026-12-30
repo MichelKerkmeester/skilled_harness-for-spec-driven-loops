@@ -147,14 +147,10 @@ pub fn questions_failure(state: &State) -> Vec<String> {
 /// A conversation is the whole terminal: column 0 to the last, row 0 to the last, with no header
 /// line, no bots column, no pane title row, no outer rules, no key legend row and no side margin,
 /// at every width. Any other screen keeps its bands and draws over the full width without the bots
-/// column. A run's detail sheet covers the whole screen above the status bar, so while it is open
-/// the region spans that whole area.
+/// column. A run's page covers the whole screen, so while it is open the region spans it all.
 pub fn body_rect(state: &State) -> Rect {
-    if state.conversation() {
+    if state.conversation() || state.run_sheet() {
         return Rect::new(0, 0, state.size.cols, state.size.rows);
-    }
-    if state.run_sheet() {
-        return Rect::new(0, 0, state.size.cols, state.size.rows.saturating_sub(1));
     }
     state_split(state).main
 }

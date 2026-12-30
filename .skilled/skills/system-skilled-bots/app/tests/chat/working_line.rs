@@ -188,7 +188,7 @@ fn held_turns(state: &State) -> Vec<ChatLine> {
         .filter(|line| {
             matches!(
                 line,
-                ChatLine::Earlier(..) | ChatLine::Text(_) | ChatLine::Head(_)
+                ChatLine::EarlierLines(..) | ChatLine::Text(_) | ChatLine::Head(_)
             )
         })
         .collect()
@@ -478,9 +478,11 @@ fn a_scrolled_window_keeps_its_turns_when_a_send_starts_and_returns() {
         state.chat_view.caret = 4;
         update(&mut state, Msg::Key(Key::Enter));
         assert!(state.chat_view.sending.is_some(), "{cols}x{rows}");
-        assert_eq!(
-            held_turns(&state),
-            before,
+        // The working row, its blank and the blank above the input take their rows from the foot,
+        // so the window opens on the same line.
+        let during = held_turns(&state);
+        assert!(
+            before.starts_with(&during) && before.len() - during.len() <= 3,
             "{cols}x{rows}: the send start moved the reader"
         );
         update(
@@ -556,8 +558,8 @@ fn the_working_line_no_longer_scrolls_with_the_transcript() {
     }
 }
 
-/// The queued row uses the key table's words, and a narrow row gives up the key before the
-/// operator's message.
+/// The queued block keeps the operator's line on its own row and says on the next what becomes of it
+/// and which key takes it back. A narrow row keeps the key and drops the rest.
 #[test]
 fn the_queued_row_names_its_key() {
     for (cols, rows) in [(120u16, 40u16), (80u16, 24u16), (24u16, 24u16)] {
@@ -568,17 +570,17 @@ fn the_queued_row_names_its_key() {
         update(&mut state, Msg::Key(Key::Enter));
         assert!(state.chat_view.queued.is_some(), "{cols}x{rows}");
         let frame = draw_frame(&state, cols, rows);
-        let queued = frame
+        let at = frame
             .iter()
-            .find(|row| row.contains("queued"))
+            .position(|row| row.trim_end() == " Queued: next")
             .unwrap_or_else(|| panic!("{cols}x{rows}:\n{}", frame.join("\n")));
-        assert!(queued.contains("next"), "{cols}x{rows}: {queued}");
+        let becomes = frame[at + 1].trim_end();
         if cols == 24 {
-            assert!(!queued.contains("Alt+Up"), "{queued}");
+            assert!(becomes.starts_with(" \u{21b3} Option+Up"), "{becomes}");
         } else {
-            assert!(
-                queued.contains("Alt+Up Take back"),
-                "{cols}x{rows}: {queued}"
+            assert_eq!(
+                becomes, " \u{21b3} Sends when this reply is in \u{b7} Option+Up takes it back",
+                "{cols}x{rows}"
             );
         }
     }
@@ -654,5 +656,43 @@ fn a_folded_permission_keeps_its_row_on_a_full_conversation() {
             .into_iter()
             .any(|(row, _)| row == u16::try_from(hint).expect("the row fits"));
         assert!(!covered, "{cols}x{rows}: the hint covers a transcript row");
+    }
+}
+
+/// One thought, two reads and one command count 4 steps while a line waits: the queued block stands
+/// two rows above and adds none. The wide row names the tokens out and the count, the narrow one
+/// gives the count up.
+#[test]
+fn the_working_line_counts_tokens_and_steps_beside_a_queued_line() {
+    for (cols, rows, counted) in [(120u16, 40u16, true), (80, 24, false)] {
+        let mut state = run_at_work(cols, rows);
+        let read = |id: &str| {
+            json!({"at": BEGAN_AT, "type": "tool", "id": id, "kind": "read", "state": "ok",
+                "title": format!("src/{id}.rs")})
+        };
+        land_steps(
+            &mut state,
+            vec![
+                read("one"),
+                read("two"),
+                json!({"at": BEGAN_AT, "type": "usage", "id": "u", "out": 238, "scope": "step"}),
+            ],
+        );
+        for c in "next".chars() {
+            update(&mut state, Msg::Key(Key::Char(c)));
+        }
+        update(&mut state, Msg::Key(Key::Enter));
+        let frame = draw_frame(&state, cols, rows);
+        let queued = frame
+            .iter()
+            .position(|row| row.trim_end() == " Queued: next")
+            .unwrap_or_else(|| panic!("{cols}x{rows}:\n{}", frame.join("\n")));
+        let working = working_row_of(&frame, top_rule(&frame));
+        let line = frame[working].trim_end();
+        assert!(queued < working, "{cols}x{rows}: {frame:#?}");
+        assert!(line.starts_with(" \u{273b} "), "{line}");
+        assert!(line.contains("\u{2193} 238 tokens"), "{line}");
+        assert_eq!(line.contains("4 steps"), counted, "{line}");
+        assert!(line.contains("Ctrl+T"), "{line}");
     }
 }

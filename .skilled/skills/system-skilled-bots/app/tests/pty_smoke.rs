@@ -555,7 +555,7 @@ fn leave_chat_start(output: &Arc<Mutex<Vec<u8>>>, keys: &mut File, cols: usize, 
 /// The page draws no key legend any more, so the waits read what the page draws instead: the input
 /// row marks the box drawn, the terminal's cursor marks it focused, and the card's own words mark
 /// it open. A card covers the input row and the footer while it stands, so the frame Esc writes
-/// draws them again, and each wait reads only the bytes its own press wrote, never words an
+/// draws them again, and each wait for a card reads only the bytes its own press wrote, never words an
 /// earlier frame already drew.
 fn show_hello(output: &Arc<Mutex<Vec<u8>>>, keys: &mut File, cols: usize, rows: usize) {
     let limit = Duration::from_secs(10);
@@ -602,14 +602,14 @@ fn show_hello(output: &Arc<Mutex<Vec<u8>>>, keys: &mut File, cols: usize, rows: 
     press(keys, b"\x1b");
     wait_screen_from(
         output,
-        from,
+        0,
         cols,
         rows,
         "hello's page with the card left",
         limit,
-        // The diff after the card may leave a cell the card already drew, so the full hint need
-        // not replay from the bytes after `from`; the prompt and the hint's first word do.
-        |drawn| holds(drawn, "\u{276f} Message"),
+        // The diff after the card may leave a cell the card already drew, so the screen is read
+        // whole. The card covers the input row and the footer until this press is drawn.
+        |drawn| empty_box_of(drawn, "hello"),
     );
     // The box must be at rest once the card is left, because the keys a case presses next read
     // differently on a focused box. The wait above can return mid-frame, and a wait for the mode
@@ -738,12 +738,30 @@ fn wait_tail_cursor_hidden(
     }
 }
 
-/// Whether a row draws the message box's own row: the prompt and the words that say what the
-/// input is for, `Message <bot>` or `Answer <bot>` while a question of that bot waits. No other
-/// row draws the prompt with those words, so this marks the composer drawn with a bot chosen.
+/// The input's first row, the one between the box's two rules, absent while no box is drawn: a
+/// card covers it, and a page without a bot chosen draws none.
+fn input_row(rows: &[String]) -> Option<&str> {
+    rows.windows(3)
+        .find(|three| {
+            three[0].starts_with('\u{2500}')
+                && three[1].starts_with(" \u{276f}")
+                && three[2].starts_with('\u{2500}')
+        })
+        .map(|three| three[1].trim_end())
+}
+
+/// Whether the message box stands with no draft in it: the prompt alone, or the offer to answer
+/// while a question of the shown bot waits. A page draws the box only with a bot chosen.
 fn composer_row(rows: &[String]) -> bool {
-    rows.iter()
-        .any(|row| row.contains("\u{276f} Message ") || row.contains("\u{276f} Answer "))
+    input_row(rows).is_some_and(|row| row == " \u{276f}" || row.starts_with(" \u{276f} Answer "))
+}
+
+/// Whether `bot`'s page stands with an empty box that offers no answer: the input row holds the
+/// prompt alone, and the footer's first line names the bot, after the folder where there is room.
+fn empty_box_of(rows: &[String], bot: &str) -> bool {
+    let footer = rows.len().checked_sub(2).map_or("", |at| rows[at].as_str());
+    input_row(rows) == Some(" \u{276f}")
+        && (footer.starts_with(bot) || footer.starts_with(&format!("repo \u{b7} {bot}")))
 }
 
 /// Waits until some row of the drawn screen holds the composer prompt with `first` and the row
@@ -1636,8 +1654,8 @@ fn tabs_terminal_keys_and_click_reach_the_page() {
     let output = Arc::clone(&session.output);
     let limit = Duration::from_secs(15);
 
-    // The screen opens on archive's page: the message box names the shown bot and the footer's
-    // cue names the bots that wait.
+    // The screen opens on archive's page: the message box is empty, and the footer names the shown
+    // bot and the bots that wait.
     wait_screen_from(
         &output,
         0,
@@ -1645,7 +1663,7 @@ fn tabs_terminal_keys_and_click_reach_the_page() {
         ROWS,
         "archive's page at start",
         limit,
-        |rows| holds(rows, "\u{276f} Message archive") && holds(rows, "? digest +1 needs you"),
+        |rows| empty_box_of(rows, "archive") && holds(rows, "? digest +1 needs you"),
     );
 
     // Tab opens the bots list over the whole terminal, its pick on the shown bot. Down steps the
@@ -1704,7 +1722,7 @@ fn tabs_terminal_keys_and_click_reach_the_page() {
         ROWS,
         "archive shown after Ctrl+Left",
         limit,
-        |rows| holds(rows, "\u{276f} Message archive"),
+        |rows| empty_box_of(rows, "archive"),
     );
     press(&mut session.keys, b"\x1b[1;5C");
     wait_screen_from(
@@ -1724,7 +1742,7 @@ fn tabs_terminal_keys_and_click_reach_the_page() {
         ROWS,
         "archive shown again after the wrap",
         limit,
-        |rows| holds(rows, "\u{276f} Message archive"),
+        |rows| empty_box_of(rows, "archive"),
     );
 
     // While the message box is typing, Ctrl+W deletes the word before the caret and closes no
@@ -2597,7 +2615,7 @@ fn vr_16_phone_rail_bytes_reach_every_action() {
             holds(rows, " asks ")
                 && holds(rows, "EXPIRED")
                 && holds(rows, "Nobody answered by")
-                && !holds(rows, "Message hello")
+                && input_row(rows).is_none()
         },
     );
     press(&mut session.keys, b"\x1b");
@@ -2611,7 +2629,7 @@ fn vr_16_phone_rail_bytes_reach_every_action() {
         PHONE_ROWS,
         "the page with the card left",
         PHONE_LIMIT,
-        |rows| holds(rows, "Message hello"),
+        |rows| empty_box_of(rows, "hello"),
     );
 
     // A letter is text on the page: b starts a message to hello and opens no list of bots.
@@ -2637,12 +2655,12 @@ fn vr_16_phone_rail_bytes_reach_every_action() {
         PHONE_ROWS,
         "the clear key emptying the draft",
         PHONE_LIMIT,
-        |rows| holds(rows, "Message hello") && !holds(rows, "\u{276f} b"),
+        |rows| empty_box_of(rows, "hello"),
     );
 
     // Enter pressed while typing over a waiting question opens that question's card, so the box is
-    // left with Esc first. Enter at rest then opens the message box, which the folded question
-    // words with `Message hello`. The typed line, its last character removed and the draft the
+    // left with Esc first. Enter at rest then opens the message box, which stays empty while the
+    // question is folded. The typed line, its last character removed and the draft the
     // clear key empties all land on the box's row, where the phone shows them.
     press(&mut session.keys, b"\x1b");
     std::thread::sleep(Duration::from_millis(250));
@@ -2662,7 +2680,7 @@ fn vr_16_phone_rail_bytes_reach_every_action() {
         PHONE_ROWS,
         "the composer taking a line",
         PHONE_LIMIT,
-        |rows| holds(rows, "Message hello"),
+        |rows| empty_box_of(rows, "hello"),
     );
     wait_cursor(
         &output,
@@ -2700,7 +2718,7 @@ fn vr_16_phone_rail_bytes_reach_every_action() {
         PHONE_ROWS,
         "the draft cleared",
         PHONE_LIMIT,
-        |rows| holds(rows, "Message hello") && !holds(rows, "❯ h"),
+        |rows| empty_box_of(rows, "hello"),
     );
     // A bracketed paste arrives as one event, so its five letters land in the draft together.
     press(&mut session.keys, b"\x1b[200~hello\x1b[201~");
@@ -3018,11 +3036,29 @@ fn interposer_puts_a_pseudo_terminal_on_stdin() {
 #[test]
 fn interposer_holds_a_report_cut_after_its_escape() {
     let dir = case_dir("interposer-split");
-    let mut session = start_screen_env(&dir, COLS, ROWS, &[], &pinned_envs(), write_shim);
-    open_hello_composer(&mut session);
-    press(&mut session.keys, b"\x1b");
-    std::thread::sleep(Duration::from_millis(3));
-    press(&mut session.keys, b"[?997;2nxy");
+    // The screen lets a lone escape go after 15 ms, so a busy machine that sleeps longer than asked
+    // cuts the report later than this case means to. Such a try proves nothing and starts again
+    // with a new screen, while a report cut in time has to hold.
+    let in_time = Duration::from_millis(10);
+    let mut tries = 0;
+    let mut session = loop {
+        let mut session = start_screen_env(&dir, COLS, ROWS, &[], &pinned_envs(), write_shim);
+        open_hello_composer(&mut session);
+        let cut = Instant::now();
+        press(&mut session.keys, b"\x1b");
+        std::thread::sleep(Duration::from_millis(3));
+        press(&mut session.keys, b"[?997;2nxy");
+        let gap = cut.elapsed();
+        if gap <= in_time {
+            break session;
+        }
+        tries += 1;
+        assert!(
+            tries < 10,
+            "no report was cut in time, the last gap was {gap:?}"
+        );
+        drop(quit_and_read(session));
+    };
     let rows = wait_screen(&session.output, "\u{276f} xy", Duration::from_secs(10));
     assert!(
         !rows
@@ -3104,7 +3140,7 @@ fn interposer_passes_a_paste_with_escapes_whole() {
         &mut session.keys,
         b"\x1b[200~one\x1b[?997;2ntwo\x1b[Bthree\x1b[201~z",
     );
-    let end = wait_complete_frame(&session.output, from, "three", Duration::from_secs(10));
+    let end = wait_complete_frame(&session.output, from, "threez", Duration::from_secs(10));
     let drawn = {
         let bytes = session
             .output
@@ -3402,13 +3438,13 @@ Three merges: the lint fix, the changelog and the CI cache bump.\n";
 /// Alt+N takes the keys whatever the message box's mode is, so no Esc leaves the box first, and
 /// the page draws no key legend, so each wait reads words only the frame after its press draws:
 /// the footer's cue without the `+1` once hello is the shown bot and the card is left, and the
-/// input row's `Message hello` once the card is folded away.
+/// footer's name of hello, which the card covered until it was folded away.
 const PRINT_STEPS: &[(&[u8], &str)] = &[
     (b"", "? digest +1 needs you"),
     (b"\x1bn", "digest asks"),
     (b"\x1bn", "Ship the release?"),
     (b"\x1b", "? digest needs you"),
-    (b"", "Message hello"),
+    (b"", "repo \u{b7} hello"),
     // The print takes the conversation at exit, so this wait proves hello's read landed
     // before the command is armed: every word above can draw before that read does.
     (b"", "Three merges"),
@@ -3563,7 +3599,23 @@ fn tx_06_a_line_queued_during_a_held_send_goes_out_after_it() {
     wait_screen(&session.output, "second", Duration::from_secs(10));
     std::thread::sleep(Duration::from_millis(300));
     press(&mut session.keys, b"\r");
-    wait_screen(&session.output, "queued", Duration::from_secs(10));
+    // The queued block is two rows: the line itself, then when it goes and the key that takes it
+    // back. The key's name follows the system.
+    wait_screen_from(
+        &session.output,
+        0,
+        COLS,
+        ROWS,
+        "the queued block",
+        Duration::from_secs(10),
+        |rows| {
+            rows.windows(2).any(|two| {
+                two[0].trim_end() == " Queued: second"
+                    && two[1].starts_with(" \u{21b3} Sends when this reply is in \u{b7} ")
+                    && two[1].trim_end().ends_with("+Up takes it back")
+            })
+        },
+    );
 
     let started = std::fs::read_to_string(&starts).unwrap_or_default();
     assert_eq!(
@@ -3898,10 +3950,10 @@ fn dl_03_each_frame_sits_in_a_sync_bracket() {
         );
     }
 
-    // The open is written before the frame it holds, so the message box's own words, drawn in the
+    // The open is written before the frame it holds, so the message box's own prompt, drawn in the
     // first frames the page paints, come after the first open.
     let first_open = find(&bytes, open).expect("the terminal wrote a frame");
-    let first_label = find(&bytes, b"Message archive").expect("the first frames drew the page");
+    let first_label = find(&bytes, "\u{276f}".as_bytes()).expect("the first frames drew the page");
     assert!(
         first_open < first_label,
         "the first open came at {first_open}, after the frame's own text at {first_label}"

@@ -274,10 +274,10 @@ img{max-width:100%;height:auto;display:block} img.thumb{width:180px}
 <tr><td><code>turn_text</code></td><td><span style="color:#f0f0f0">turn_text</span></td><td>The words of a turn of the transcript.</td><td>text</td><td>regular</td></tr>
 <tr><td><code>turn_head</code></td><td><span style="color:#f0f0f0;font-weight:bold">turn_head</span></td><td>The speaker a turn&#x27;s head names, in bold primary ink.</td><td>text</td><td>bold</td></tr>
 <tr><td><code>turn_failed</code></td><td><span style="color:#ff8272">turn_failed</span></td><td>The reason a chat send failed, on its row above the input.</td><td>error</td><td>regular</td></tr>
-<tr><td><code>composer_frame</code></td><td><span style="color:#3f3f46">composer_frame</span></td><td>The rounded frame around the chat input.</td><td>rule</td><td>dim at 16 colours and in mono</td></tr>
+<tr><td><code>composer_frame</code></td><td><span style="color:#a5d5fe">composer_frame</span></td><td>The rounded frame around the chat input.</td><td>accent</td><td>regular</td></tr>
 <tr><td><code>turn_bar</code></td><td><span style="color:#a1a09f">turn_bar</span></td><td>The bar in front of each line the operator wrote.</td><td>dim</td><td>dim at 16 colours and in mono</td></tr>
 <tr><td><code>composer</code></td><td><span style="color:#f0f0f0">composer</span></td><td>The line the operator types on.</td><td>text</td><td>regular</td></tr>
-<tr><td><code>composer_rule</code></td><td><span style="color:#a1a09f">composer_rule</span></td><td>The rule above the composer while it rests.</td><td>dim</td><td>dim at 16 colours and in mono</td></tr>
+<tr><td><code>composer_rule</code></td><td><span style="color:#a5d5fe">composer_rule</span></td><td>The rule above the composer while it rests.</td><td>accent</td><td>regular</td></tr>
 <tr><td><code>composer_rule_typing</code></td><td><span style="color:#f0f0f0;font-weight:bold">composer_rule_typing</span></td><td>The rule above the composer while a key is in it.</td><td>text</td><td>bold</td></tr>
 <tr><td><code>hint</code></td><td><span style="color:#a1a09f">hint</span></td><td>A hint under a list or a prompt.</td><td>dim</td><td>dim at 16 colours and in mono</td></tr>
 <tr><td><code>note</code></td><td><span style="color:#f0f0f0">note</span></td><td>A note beside the shell.</td><td>text</td><td>regular</td></tr>
@@ -289,7 +289,7 @@ img{max-width:100%;height:auto;display:block} img.thumb{width:180px}
 <tr><td><code>md_italic</code></td><td><span style="color:#f0f0f0;font-style:italic">md_italic</span></td><td>A reply&#x27;s italic run.</td><td>text</td><td>italic</td></tr>
 <tr><td><code>md_code</code></td><td><span style="color:#f8f8f2">md_code</span></td><td>A reply&#x27;s inline code run.</td><td>code</td><td>regular</td></tr>
 <tr><td><code>md_heading</code></td><td><span style="color:#f0f0f0;font-weight:bold;text-decoration:underline">md_heading</span></td><td>A reply&#x27;s heading line.</td><td>text</td><td>bold, underlined</td></tr>
-<tr><td><code>md_bullet</code></td><td><span style="color:#a1a09f">md_bullet</span></td><td>The mark that opens an item of a reply&#x27;s list.</td><td>dim</td><td>dim at 16 colours and in mono</td></tr>
+<tr><td><code>md_bullet</code></td><td><span style="color:#a5d5fe">md_bullet</span></td><td>The mark that opens an item of a reply&#x27;s list.</td><td>accent</td><td>regular</td></tr>
 <tr><td><code>md_block</code></td><td><span style="color:#f0f0f0">md_block</span></td><td>A line of a fenced block in a reply.</td><td>text</td><td>regular</td></tr>
 <tr><td><code>code_keyword</code></td><td><span style="color:#66d9ef;font-weight:bold">code_keyword</span></td><td>A reserved word in a highlighted block.</td><td>keyword</td><td>bold</td></tr>
 <tr><td><code>code_string</code></td><td><span style="color:#e6db74">code_string</span></td><td>A quoted literal in a highlighted block.</td><td>literal</td><td>regular</td></tr>
@@ -334,7 +334,9 @@ img{max-width:100%;height:auto;display:block} img.thumb{width:180px}
 <tr><td><code>arrow_up</code></td><td><span class="sign">↑</span></td><td><code>^</code></td><td>none</td><td>An arrow pointing up.</td></tr>
 <tr><td><code>arrow_down</code></td><td><span class="sign">↓</span></td><td><code>v</code></td><td>none</td><td>An arrow pointing down.</td></tr>
 <tr><td><code>ellipsis</code></td><td><span class="sign">…</span></td><td><code>...</code></td><td>none</td><td>The mark that stands for text cut short, which <code>clip</code> measures.</td></tr>
-<tr><td><code>list_bullet</code></td><td><span class="sign">◦</span></td><td><code>-</code></td><td>none</td><td>The mark that opens an item of a reply&#x27;s list.</td></tr>
+<tr><td><code>list_bullet</code></td><td><span class="sign">◦</span></td><td><code>-</code></td><td>none</td><td>The mark that opens a row of a list, such as a step that says nothing else or a task.</td></tr>
+<tr><td><code>accent_bullet</code></td><td><span class="sign">◉</span></td><td><code>o</code></td><td>none</td><td>The mark that opens an item of a reply&#x27;s list, drawn in the accent.</td></tr>
+<tr><td><code>queued_arrow</code></td><td><span class="sign">↳</span></td><td><code>-&gt;</code></td><td>none</td><td>The mark in front of the row that says when a held line goes out.</td></tr>
 <tr><td><code>quote_bar</code></td><td><span class="sign">▎</span></td><td><code>|</code></td><td>none</td><td>The bar a block quote&#x27;s lines start with in a reply.</td></tr>
 <tr><td><code>idle</code></td><td><span class="sign">○</span></td><td><code>.</code></td><td>none</td><td>The mark after a bot that never ran, in the bots column.</td></tr>
 <tr><td><code>fold_closed</code></td><td><span class="sign">▸</span></td><td><code>[+]</code></td><td>none</td><td>The mark before a folded group&#x27;s heading.</td></tr>
@@ -401,8 +403,8 @@ img{max-width:100%;height:auto;display:block} img.thumb{width:180px}
 <p>States: scheduled, no schedule, stale, a live bypass, runs unavailable, permissions stand, timeline unavailable, a live bypass, stale, narrow, no next time.</p>
 <p><a href="components/atoms/schedule-line/README.md">Schedule line README</a></p></article>
 <article class="part" id="part-scroll-marker"><h4>Scroll marker</h4>
-<img src="components/atoms/scroll-marker/scroll-marker.png" width="1200" height="1304" alt="Scroll marker picture" loading="lazy">
-<p>States: earlier, newer whole, newer short, newer bare, below whole, below bare, earlier named, below count alone, below short command, newer nothing below, earlier lines short, earlier lines bare count.</p>
+<img src="components/atoms/scroll-marker/scroll-marker.png" width="720" height="1198" alt="Scroll marker picture" loading="lazy">
+<p>States: earlier, newer whole, newer short, newer bare, below whole, below bare, below count alone, below short command, newer nothing below, earlier short, earlier bare count.</p>
 <p><a href="components/atoms/scroll-marker/README.md">Scroll marker README</a></p></article>
 <article class="part" id="part-selection-mark"><h4>Selection mark</h4>
 <img src="components/atoms/selection-mark/selection-mark.png" width="400" height="170" alt="Selection mark picture" loading="lazy">
@@ -454,16 +456,16 @@ img{max-width:100%;height:auto;display:block} img.thumb{width:180px}
 <p>States: keys alone, failure, failure with re-run, notice, exit hint, exit hint with a draft, blank, finished done, finished failed, failure with resend key, overflow stale, overflow failed, failure without speaker.</p>
 <p><a href="components/molecules/status-line/README.md">Status line README</a></p></article>
 <article class="part" id="part-step-row"><h4>Step row</h4>
-<img src="components/molecules/step-row/step-row.png" width="1328" height="4030" alt="Step row picture" loading="lazy">
-<p>States: running, picked, failed and folded, edit open, box running, box done, box failed, box changed word, thinking, says, plan, denied, hostile text, quiet group, quiet call, quiet diff, plan all done, box picked, asks.</p>
+<img src="components/molecules/step-row/step-row.png" width="1328" height="4168" alt="Step row picture" loading="lazy">
+<p>States: running, picked, failed and folded, edit open, box running, box done, box failed, box changed word, thinking, says, plan, denied, hostile text, quiet group, quiet call, quiet diff, plan all done, box picked, asks, note.</p>
 <p><a href="components/molecules/step-row/README.md">Step row README</a></p></article>
 <article class="part" id="part-turn"><h4>Turn</h4>
 <img src="components/molecules/turn/turn.png" width="1680" height="1772" alt="Turn picture" loading="lazy">
 <p>States: human, human wrapped, human unanswered, bot done, bot list, bot needs you, bot failed, unknown role, bot stopped, failed send note, sending mark on last row, sending mark on own row, bot empty reply, speaker name.</p>
 <p><a href="components/molecules/turn/README.md">Turn README</a></p></article>
 <article class="part" id="part-working-line"><h4>Working line</h4>
-<img src="components/molecules/working-line/working-line.png" width="1200" height="774" alt="Working line picture" loading="lazy">
-<p>States: one, steps key, reported step, stop question, stopping, bare steps key, long step clipped.</p>
+<img src="components/molecules/working-line/working-line.png" width="1200" height="912" alt="Working line picture" loading="lazy">
+<p>States: one, steps key, reported step, stop question, stopping, queued, bare steps key, long step clipped.</p>
 <p><a href="components/molecules/working-line/README.md">Working line README</a></p></article>
 <h3>Organisms</h3>
 <article class="part" id="part-composer"><h4>Composer</h4>
@@ -515,11 +517,11 @@ img{max-width:100%;height:auto;display:block} img.thumb{width:180px}
 <p>States: first chosen, later chosen, narrowed, no match, confirm question, no row armed, run entries, short window.</p>
 <p><a href="components/organisms/slash-list/README.md">Slash list README</a></p></article>
 <article class="part" id="part-timeline-event"><h4>Timeline event</h4>
-<img src="components/organisms/timeline-event/timeline-event.png" width="1232" height="1198" alt="Timeline event picture" loading="lazy">
-<p>States: working, done, failed, stopped, day line, stop question, a waiting question, an answered question, an expired fold line, a marked day line, done with its steps key.</p>
+<img src="components/organisms/timeline-event/timeline-event.png" width="1232" height="1092" alt="Timeline event picture" loading="lazy">
+<p>States: working, done, failed, stopped, day line, a waiting question, an answered question, an expired fold line, a marked day line, done with its steps key.</p>
 <p><a href="components/organisms/timeline-event/README.md">Timeline event README</a></p></article>
 <article class="part" id="part-welcome"><h4>Welcome</h4>
-<img src="components/organisms/welcome/welcome.png" width="1200" height="2724" alt="Welcome picture" loading="lazy">
+<img src="components/organisms/welcome/welcome.png" width="1200" height="3236" alt="Welcome picture" loading="lazy">
 <p>States: ready, loading, refused, no bot, folded, read failed, no bot chosen, last run failed, never ran, no click line.</p>
 <p><a href="components/organisms/welcome/README.md">Welcome README</a></p></article>
 </section>

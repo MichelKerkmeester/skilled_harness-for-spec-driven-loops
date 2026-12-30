@@ -19,9 +19,7 @@ use ratatui::Frame;
 use bots_tui::components::composer::chat_composer_block;
 use bots_tui::components::highlight::code_spans;
 use bots_tui::components::markdown::{md_spans, thought_spans};
-use bots_tui::components::scroll_marker::{
-    below_line, earlier_line, earlier_line_naming, earlier_lines_line, newer_line,
-};
+use bots_tui::components::scroll_marker::{below_line, earlier_line, newer_line};
 use bots_tui::components::slash_list;
 use bots_tui::components::turn::{
     failed_note_line, failed_text_line, head_line, sending_mark_line, sent_text_line, text_line,
@@ -38,9 +36,10 @@ use bots_tui::model::{
     ActivityGroup, ActivityRow, InboxItem, ItemState, Message, Role, RunEntry, RunProgress,
     RunState, RunStep, StatusLastRun, StatusRow, TimelineEntry, TimelinePayload, Transcript,
 };
+use bots_tui::screens::bot_page::chat_pane;
 use bots_tui::state::{
-    palette_listed, ChatFailed, ChatMode, ChatSending, Command, Help, Palette, Payload, Remote,
-    Shown, Size, State, Verb,
+    palette_listed, ChatFailed, ChatMode, ChatQueued, ChatSending, Command, Help, Palette, Payload,
+    Remote, Shown, Size, State, Verb,
 };
 use bots_tui::style::look::Look;
 use bots_tui::text::markdown::{render, MdLine};
@@ -87,11 +86,11 @@ const NEWER_BARE_COLS: u16 = 8;
 /// The columns a below marker draws in when only its short command fits.
 const BELOW_SHORT_COLS: u16 = 35;
 
-/// The columns an earlier lines marker draws in with its count words and no key.
-const EARLIER_LINES_SHORT_COLS: u16 = 20;
+/// The columns an earlier marker draws in with its count words and no key.
+const EARLIER_SHORT_COLS: u16 = 20;
 
-/// The columns an earlier lines marker draws in with its bare count.
-const EARLIER_LINES_BARE_COLS: u16 = 10;
+/// The columns an earlier marker draws in with its bare count.
+const EARLIER_BARE_COLS: u16 = 10;
 
 /// The columns a failed send note draws in, wide enough for its full hint.
 const FAILED_NOTE_COLS: u16 = 100;
@@ -803,8 +802,8 @@ fn turn_entries() -> Vec<Entry> {
     ]
 }
 
-/// The twelve marker states: the earlier line whole and naming a line, the earlier lines line
-/// shortened in two steps, the newer line whole, short, bare and with nothing below, and the
+/// The eleven marker states: the earlier line whole and shortened in two steps, the newer line
+/// whole, short, bare and with nothing below, and the
 /// below line whole, short, count alone and bare.
 fn marker_entries() -> Vec<Entry> {
     vec![
@@ -826,14 +825,6 @@ fn marker_entries() -> Vec<Entry> {
         marker_entry("below bare", NEWER_BARE_COLS, |width, look| {
             below_line(26, width, look, true)
         }),
-        marker_entry("earlier named", LINE_COLS, |width, look| {
-            earlier_line_naming(
-                3,
-                Some("what changed on main since yesterday?"),
-                width,
-                look,
-            )
-        }),
         marker_entry("below count alone", NEWER_FULL_COLS, |width, look| {
             below_line(26, width, look, false)
         }),
@@ -843,16 +834,12 @@ fn marker_entries() -> Vec<Entry> {
         marker_entry("newer nothing below", NEWER_FULL_COLS, |width, look| {
             newer_line(0, width, look)
         }),
-        marker_entry(
-            "earlier lines short",
-            EARLIER_LINES_SHORT_COLS,
-            |width, look| earlier_lines_line(3, width, look),
-        ),
-        marker_entry(
-            "earlier lines bare count",
-            EARLIER_LINES_BARE_COLS,
-            |width, look| earlier_lines_line(3, width, look),
-        ),
+        marker_entry("earlier short", EARLIER_SHORT_COLS, |width, look| {
+            earlier_line(3, width, look)
+        }),
+        marker_entry("earlier bare count", EARLIER_BARE_COLS, |width, look| {
+            earlier_line(3, width, look)
+        }),
     ]
 }
 
@@ -987,7 +974,34 @@ fn working_entry(name: &'static str, state: State, cols: u16) -> Entry {
     })
 }
 
-/// The seven working line states: the send-only line, the line with its steps key, the reported
+/// The block of a line held back while a send is out: the line, then when it goes out and the key
+/// that takes it back. The page draws it above the working line.
+fn queued_entry() -> Entry {
+    let mut state = working_state();
+    state.chat_view.queued = Some(ChatQueued {
+        bot: hello(),
+        conversation: None,
+        text: "and the tests?".to_string(),
+        removed: 0,
+    });
+    entry(
+        "working_line",
+        "queued",
+        LINE_COLS,
+        2,
+        move |frame, area, look| {
+            let page = Rect::new(0, 0, area.width, 24);
+            let body = chat_pane(&state, look, page).0.lines;
+            let at = body
+                .iter()
+                .position(|line| line.to_string().starts_with(" Queued:"))
+                .expect("the page draws the held line");
+            lines(frame, area, body[at..at + 2].to_vec());
+        },
+    )
+}
+
+/// The eight working line states: the send-only line, the line with its steps key, the reported
 /// step line and its long clipped form, the stop question and the stopping line, and the bare
 /// steps key on a small page.
 fn working_entries() -> Vec<Entry> {
@@ -1001,6 +1015,7 @@ fn working_entries() -> Vec<Entry> {
         ),
         working_entry("stop question", stop_asked_state(), LINE_COLS),
         working_entry("stopping", stopping_state(), LINE_COLS),
+        queued_entry(),
         working_entry("bare steps key", small_working_state(), SMALL_PAGE_COLS),
         working_entry(
             "long step clipped",

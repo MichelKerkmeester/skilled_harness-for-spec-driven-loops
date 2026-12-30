@@ -306,8 +306,8 @@ fn is_asked_row(item: &PageItem) -> bool {
     matches!(item, PageItem::Run(run) if run.run_id.is_none() && matches!(run.state.as_str(), Timelines::ASKS | Timelines::ASKED))
 }
 
-/// Whether the key that opens the steps stands on this row: on the newest run of the page alone,
-/// since that is the one it opens.
+/// Whether a click on this run's closing line opens the steps: on the newest run of the page
+/// alone, since that is the one they are of.
 pub fn leads_to_steps(state: &State, run: &RunEntry) -> bool {
     if matches!(run.state.as_str(), Timelines::ASKS | Timelines::ASKED) {
         return true;

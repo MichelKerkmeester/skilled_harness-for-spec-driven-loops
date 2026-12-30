@@ -23,6 +23,15 @@ pub const ARROWS_UNTIL: &str = "←→ Until";
 /// is already a run at work.
 pub const THINKING: Glyph = glyph("∴", "~");
 
+/// The branch from a tool call to a row under it that another one follows.
+pub const DETAIL_MORE: Glyph = glyph("├", "+");
+
+/// The branch from a tool call to the last row under it.
+pub const DETAIL_LAST: Glyph = glyph("└", "\\");
+
+/// The bar in front of a line an edit changed. Its sign says the same, so ASCII leaves it blank.
+pub const DIFF_BAR: Glyph = glyph("▌", " ");
+
 /// The mark of a list item inside a thought, which the round mark of a reply never stands for.
 pub const THOUGHT_BULLET: Glyph = glyph("•", "-");
 
@@ -173,11 +182,11 @@ pub const SHEET: Sheet = Sheet {
         turn_text: role(Text),
         turn_head: role(Text).bold(),
         turn_failed: role(Error),
-        composer_frame: role(Rule).dim16(),
+        composer_frame: role(Accent),
         // The operator's turn opens on a grey mark, its words white on the band.
         turn_bar: role(Dim).dim16(),
         composer: role(Text),
-        composer_rule: role(Dim).dim16(),
+        composer_rule: role(Accent),
         composer_rule_typing: role(Text).bold(),
         hint: role(Dim).dim16(),
         note: role(Text),
@@ -190,7 +199,7 @@ pub const SHEET: Sheet = Sheet {
         md_italic: role(Text).italic(),
         md_code: role(Code).on(Hover),
         md_heading: role(Text).bold().underlined(),
-        md_bullet: role(Dim).dim16(),
+        md_bullet: role(Accent),
         md_block: role(Text),
         code_keyword: role(Keyword).bold(),
         code_string: role(Literal),
@@ -248,6 +257,8 @@ pub const SHEET: Sheet = Sheet {
         arrow_down: glyph("↓", "v"),
         ellipsis: glyph("…", "..."),
         list_bullet: glyph("◦", "-"),
+        accent_bullet: glyph("◉", "o"),
+        queued_arrow: glyph("↳", "->"),
         quote_bar: glyph("▎", "|"),
         idle: glyph("○", "."),
         fold_closed: glyph("▸", "[+]"),
@@ -325,7 +336,7 @@ mod tests {
     use crate::style::look::{Glyph, Glyphs, Look, Role, Roles, Tier};
 
     /// Every glyph line of the sheet with its name, so a sweep cannot miss one.
-    fn every_glyph() -> [(&'static str, Glyph); 25] {
+    fn every_glyph() -> [(&'static str, Glyph); 27] {
         let Glyphs {
             needs_you,
             working,
@@ -347,6 +358,8 @@ mod tests {
             arrow_down,
             ellipsis,
             list_bullet,
+            accent_bullet,
+            queued_arrow,
             quote_bar,
             idle,
             fold_closed,
@@ -374,6 +387,8 @@ mod tests {
             ("arrow_down", arrow_down),
             ("ellipsis", ellipsis),
             ("list_bullet", list_bullet),
+            ("accent_bullet", accent_bullet),
+            ("queued_arrow", queued_arrow),
             ("quote_bar", quote_bar),
             ("idle", idle),
             ("fold_closed", fold_closed),
@@ -585,6 +600,9 @@ mod tests {
             // mark keeps its brackets, since a bare sign reads as an added or removed line.
             if matches!(name, "ellipsis" | "fold_closed" | "fold_open") {
                 assert_eq!(chars, 3, "the {name} stand-in {:?}", glyph.stand_in);
+            } else if name == "queued_arrow" {
+                // A bare `>` is the prompt mark, so the row of a held line draws a whole arrow.
+                assert_eq!(glyph.stand_in, "->");
             } else {
                 assert_eq!(
                     chars, 1,

@@ -336,7 +336,7 @@ pub fn every_role() -> [Line<Role, Roles>; 67] {
 }
 
 /// Every glyph line of the sheet, destructured so a glyph the sheet gains fails to compile here.
-pub fn every_glyph() -> [Line<Glyph, Glyphs>; 23] {
+pub fn every_glyph() -> [Line<Glyph, Glyphs>; 25] {
     let Glyphs {
         needs_you,
         working,
@@ -360,6 +360,8 @@ pub fn every_glyph() -> [Line<Glyph, Glyphs>; 23] {
         arrow_down,
         ellipsis,
         list_bullet,
+        accent_bullet,
+        queued_arrow,
         quote_bar,
         idle,
         fold_closed,
@@ -368,7 +370,7 @@ pub fn every_glyph() -> [Line<Glyph, Glyphs>; 23] {
         // stand-in. A change that paints with it adds its line back.
         dash: _,
     } = SHEET.glyphs;
-    let lines: [Line<Glyph, Glyphs>; 23] = [
+    let lines: [Line<Glyph, Glyphs>; 25] = [
         ("needs_you", needs_you, |glyphs| &mut glyphs.needs_you),
         ("working", working, |glyphs| &mut glyphs.working),
         ("scheduled", scheduled, |glyphs| &mut glyphs.scheduled),
@@ -390,6 +392,12 @@ pub fn every_glyph() -> [Line<Glyph, Glyphs>; 23] {
         ("arrow_down", arrow_down, |glyphs| &mut glyphs.arrow_down),
         ("ellipsis", ellipsis, |glyphs| &mut glyphs.ellipsis),
         ("list_bullet", list_bullet, |glyphs| &mut glyphs.list_bullet),
+        ("accent_bullet", accent_bullet, |glyphs| {
+            &mut glyphs.accent_bullet
+        }),
+        ("queued_arrow", queued_arrow, |glyphs| {
+            &mut glyphs.queued_arrow
+        }),
         ("quote_bar", quote_bar, |glyphs| &mut glyphs.quote_bar),
         ("idle", idle, |glyphs| &mut glyphs.idle),
         ("fold_closed", fold_closed, |glyphs| &mut glyphs.fold_closed),

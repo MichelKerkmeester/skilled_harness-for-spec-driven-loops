@@ -248,27 +248,33 @@ fn a_copy_over_a_tool_call_leaves_out_its_mark_and_branches() {
 }
 
 /// A copy over a diff leaves out its borders and keeps the signs of the lines: each changed line
-/// copies from its sign on, with no indent in front of it, and the edit's head row copies without
-/// its mark.
+/// copies its number, its sign and its text, with no indent or bar in front of them, and the edit's
+/// head row copies without its mark.
 #[test]
 fn a_copy_over_a_diff_leaves_out_its_borders_and_keeps_the_signs_of_the_lines() {
     let patch = "@@ -1,1 +1,3 @@\n-a\n+b\n+c\n+d\n";
     for (cols, rows) in [(120u16, 40u16), (80, 24)] {
         let state = working_page(cols, rows, vec![edit(1, "src/form.rs", patch)]);
         let (frame, _) = draw(&state, cols, rows);
-        for line in ["- 1 a", "+ 1 b", "+ 2 c", "+ 3 d"] {
+        // The number and the sign stand before the gutter's rule, which is a border of the page.
+        for (line, taken) in [
+            ("1- │  a", " 1-  a"),
+            ("1+ │  b", " 1+  b"),
+            ("2+ │  c", " 2+  c"),
+            ("3+ │  d", " 3+  d"),
+        ] {
             let (x, y) = cell_of(&frame, line);
-            let end = x + line.len() as u16 - 1;
-            // The sign is the first thing the row draws past its indent.
+            let end = x + UnicodeWidthStr::width(line) as u16 - 1;
+            // The bar and the line are all the row draws past its indent.
             assert_eq!(
                 frame[y as usize].trim(),
-                line,
+                format!("│ ▌ {line}"),
                 "{cols}x{rows}: the row draws more than its line: {}",
                 frame[y as usize]
             );
             let copied = dragged(&mut state.clone(), (0, y), (end, y));
             assert_eq!(
-                copied, line,
+                copied, taken,
                 "{cols}x{rows}: the copy took the indent or lost the sign: {copied:?}"
             );
         }

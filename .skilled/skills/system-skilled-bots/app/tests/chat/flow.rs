@@ -1142,10 +1142,10 @@ fn ui_15_a_draft_equal_to_the_newest_line_is_not_stored_twice() {
     assert_eq!(state.chat_view.draft, "");
 }
 
-/// A window scrolled up counts the messages whose first line is still below it on its last row,
-/// under a blank row, and the count goes away at the bottom of the transcript.
+/// A window scrolled up counts the lines below it on its last row and names the key that pages
+/// down to them, and the count goes away at the bottom of the transcript.
 #[test]
-fn ui_11_a_scrolled_window_counts_the_newer_messages_below_it() {
+fn ui_11_a_scrolled_window_counts_the_lines_below_it() {
     let mut state = base(80, 24);
     // No ask waits, so the transcript's last row stands right on the composer's rule.
     state.inbox.rows.clear();
@@ -1167,65 +1167,35 @@ fn ui_11_a_scrolled_window_counts_the_newer_messages_below_it() {
 
     let frame = draw_frame(&state, 80, 24);
     let rule = top_rule_row(&frame);
-    assert_eq!(
-        inner(&frame[rule - 1]),
-        "",
-        "the blank row over the input's rule: {frame:#?}"
-    );
     let at = frame
         .iter()
-        .position(|row| row.contains("newer message"))
-        .expect("the scrolled window counts the messages below it");
+        .position(|row| row.contains("below"))
+        .expect("the scrolled window counts the lines below it");
     assert_eq!(
         at,
-        rule - 2,
-        "the marker does not take the transcript's last row: {frame:#?}"
-    );
-    let marker = &frame[at];
-    assert!(
-        in_pane(marker).trim_start().starts_with('\u{2193}'),
-        "{marker:?}"
+        rule - 1,
+        "the marker does not stand on the input's rule: {frame:#?}"
     );
     assert_eq!(
-        inner(&frame[at - 1]),
-        "",
-        "the row above the marker is blank: {frame:#?}"
+        frame[at].trim_end(),
+        format!(
+            " \u{2193} {} lines below \u{b7} PgDn",
+            state.chat_view.scroll_from_bottom
+        ),
+        "{frame:#?}"
     );
-
-    let counted: usize = in_pane(marker)
-        .split_whitespace()
-        .nth(1)
-        .and_then(|word| word.parse().ok())
-        .expect("the marker counts the messages below the window");
     assert!(
         frame
             .iter()
             .any(|row| texts.iter().any(|text| row.contains(text.as_str()))),
         "no message text is drawn: {frame:#?}"
     );
-    // The count names the messages whose first line is still below the window: a turn the window
-    // cuts between its head and its text counts as on screen, not below it.
-    let lines =
-        bots_tui::layout::chat::chat_lines(&state, bots_tui::layout::chat::chat_width(&state));
-    let end = lines.len() - state.chat_view.scroll_from_bottom;
-    let below = lines[end..]
-        .iter()
-        .filter(|line| matches!(line, bots_tui::layout::chat::ChatLine::Head(_)))
-        .count();
-    assert_eq!(counted, below, "{frame:#?}");
-    assert!(
-        below < texts.len(),
-        "the window never scrolled up: {frame:#?}"
-    );
 
     while state.chat_view.scroll_from_bottom > 0 {
         update(&mut state, Msg::Key(Key::PageDown));
     }
     let frame = draw_frame(&state, 80, 24);
-    assert!(
-        !frame.iter().any(|row| row.contains("newer message")),
-        "{frame:#?}"
-    );
+    assert!(!frame.iter().any(|row| row.contains("below")), "{frame:#?}");
 }
 
 /// Paging up to the limit reaches the first line of the transcript, so the oldest message can be
@@ -1251,8 +1221,8 @@ fn ui_11_page_up_to_the_limit_reaches_the_first_message() {
     );
 }
 
-/// A window of one row keeps a message text line when it is scrolled up, rather than spending its
-/// only row on the newer-messages marker or on a label.
+/// A window of three rows keeps a message text line when it is scrolled up and counts the lines
+/// below it on its last row.
 #[test]
 fn ui_11_a_short_scrolled_window_keeps_a_message_line() {
     let mut state = base(40, 8);
@@ -1267,8 +1237,9 @@ fn ui_11_a_short_scrolled_window_keeps_a_message_line() {
     // A conversation gives the transcript every row above the composer's top rule.
     let body = &frame[..top_rule_row(&frame)];
     assert!(
-        !body.iter().any(|row| row.contains("newer message")),
-        "a short window has no room for the marker: {frame:#?}"
+        body.last()
+            .is_some_and(|row| row.trim_end() == " \u{2193} 2 lines below \u{b7} PgDn"),
+        "the short window counts what it hides below: {frame:#?}"
     );
     assert!(
         body.iter().any(|row| row.contains("msg-")),
@@ -1346,26 +1317,15 @@ fn ui_11_a_five_row_window_shows_every_message_text_while_scrolling() {
         frames.push(draw_frame(&state, 80, 13));
     }
 
-    // The first Up press hides only the newest message's facts line, so no message is below the
-    // window and no newer marker is drawn yet.
+    // The first Up press hides one line, so both markers stand from the first press on.
     let first_up = &frames[1];
     assert!(
         first_up.iter().any(|row| row.contains("above")),
         "the first Up press draws the earlier marker: {first_up:#?}"
     );
     assert!(
-        !first_up.iter().any(|row| row.contains("newer")),
-        "the first Up press has no newer message to count: {first_up:#?}"
-    );
-    // The five-row window gives the newer marker one row, so the earlier marker still has room
-    // once a message is below the window.
-    let counted = frames
-        .iter()
-        .find(|frame| frame.iter().any(|row| row.contains("newer")))
-        .expect("a later Up press draws the newer marker");
-    assert!(
-        counted.iter().any(|row| row.contains("above")),
-        "the newer marker leaves the earlier marker room: {counted:#?}"
+        first_up.iter().any(|row| row.contains("1 line below")),
+        "the first Up press counts the line below: {first_up:#?}"
     );
 
     for index in 1..=10 {
@@ -1411,7 +1371,7 @@ fn ui_11_a_transcript_that_fits_does_not_scroll() {
 
     let frame = draw_frame(&state, 80, 24);
     assert!(
-        !frame.iter().any(|row| row.contains("newer")),
+        !frame.iter().any(|row| row.contains("below")),
         "no row counts newer messages over a transcript that fits: {frame:#?}"
     );
 }

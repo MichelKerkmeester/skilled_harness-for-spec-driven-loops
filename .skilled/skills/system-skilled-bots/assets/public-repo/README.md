@@ -239,7 +239,7 @@ See what a run did and what it left behind, also when it failed.
 
 - **How it ended and why** - with its duration, tokens and cost
 - **Nothing gets lost** - the record names where unfinished changes are kept
-- **Ask why** - press `a` on a failed run
+- **Ask why** - type `/ask why` on a failed run
 
 &nbsp;
 

@@ -225,7 +225,7 @@ The centred block a conversation page draws while it holds no turn yet.
 <!-- component-pages:properties:start -->
 | Function | Takes | Gives | Meaning |
 |---|---|---|---|
-| `welcome_rows` | `state: &State, look: &Look, form: &Form, width: usize, rows: usize` | `Vec<WelcomeRow>` | The block's rows, centred in `width` columns and `rows` rows, except that a chosen bot with no run keeps its two lines on the first rows of the page. Lines drop from the bottom when the rows run out; below three rows, or where a key line does not fit the width, the block folds to the one line `? help`. |
+| `welcome_rows` | `state: &State, look: &Look, form: &Form, width: usize, rows: usize` | `Vec<WelcomeRow>` | The block's rows in `width` columns and `rows` rows: the start header from the top for a chosen bot, every other form centred. Lines drop from the bottom of a centred block when the rows run out; below three rows, or where a key line does not fit the width, the block folds to the one line `? help`. |
 | `form_for_no_bot` | `state: &State` | `Form` | The form the pane is in, for the state it holds. |
 <!-- component-pages:properties:end -->
 
@@ -236,6 +236,7 @@ The centred block a conversation page draws while it holds no turn yet.
 |---|---|---|
 | `roles.row` | `text` | A row of a list. |
 | `roles.row_meta` | `faint` | A row's age and the muted second lines under it. |
+| `roles.panel_rule` | `accent, bold` | The rule a docked panel draws across its top, which sets it apart from the pane above. |
 | `glyphs.separator` | `· / -` | The dot between two pieces of one line. |
 | `glyphs.ellipsis` | `… / ...` | The mark that stands for text cut short, which `clip` measures. |
 | `roles.row_band` | `bold` | The selected row on its band: the selected weight, drawn through the selection surface, which carries the band's fill, so the parts that use the selected weight as plain bold stay unbanded. |

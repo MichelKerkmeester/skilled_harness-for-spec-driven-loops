@@ -351,7 +351,7 @@ fn health_pages() -> Vec<Entry> {
                     delivery: vec![RunDelivery {
                         channel: "telegram".to_string(),
                         target: "ops".to_string(),
-                        state: "sent".to_string(),
+                        state: "delivered".to_string(),
                         evidence: None,
                     }],
                     run_folder: "/state/runs/20261125T210404Z-e7d1c0a5".to_string(),

@@ -3166,7 +3166,7 @@ fn withdrawn_success_sheet(cols: u16, rows: u16) -> State {
         delivery: vec![bots_tui::model::RunDelivery {
             channel: "telegram".to_string(),
             target: "ops".to_string(),
-            state: "sent".to_string(),
+            state: "delivered".to_string(),
             evidence: None,
         }],
         run_folder: "/state/runs/20261125T210404Z-e7d1c0a5".to_string(),
@@ -3852,7 +3852,7 @@ fn mockup_run_detail(cols: u16, rows: u16) -> State {
                 delivery: vec![RunDelivery {
                     channel: "telegram".to_string(),
                     target: "ops".to_string(),
-                    state: "sent".to_string(),
+                    state: "delivered".to_string(),
                     evidence: Some("message 4411".to_string()),
                 }],
                 run_folder: String::new(),
@@ -3979,32 +3979,39 @@ fn golden_mockups() {
     check("mockups.txt", &mockup_entries());
 }
 
-/// The diagnosis includes both blank edges and every kept field, even when delivery succeeded.
+/// A run's page stands on the page with no ground of its own. A dot takes the ink of how its step
+/// went and the line that closes a failed run is red whole, so only they carry the outcome.
 #[test]
-fn run_detail_failure_band_and_inks() {
+fn run_detail_failure_inks() {
     let mut state = mockup_run_detail(100, 27);
     let rgb = Mode::Rgb.options();
-    let frame = drawn_frame(&state, 100, 27, &rgb);
-    let band = Color::Rgb(0x22, 0x1a, 0x1a);
-    for y in 0..27 {
-        for x in 0..100 {
-            let inside = (1..99).contains(&x) && (2..11).contains(&y);
-            assert_eq!(frame[(x, y)].bg == band, inside, "cell {x},{y}");
-        }
-    }
-    for y in [1, 25] {
-        assert_eq!(frame[(1, y)].fg, Color::Rgb(0x3f, 0x3f, 0x46));
-    }
-    assert_eq!(frame[(24, 9)].fg, Color::Rgb(0xb4, 0xfa, 0x72));
-
-    for mode in [Mode::Ascii, Mode::Mono] {
+    let done = Color::Rgb(0xb4, 0xfa, 0x72);
+    let failed = Color::Rgb(0xff, 0x82, 0x72);
+    let text = |frame: &Buffer, y: u16| -> String {
+        let row: String = (0..100).map(|x| frame[(x, y)].symbol()).collect();
+        row.trim_end().to_string()
+    };
+    let at = |frame: &Buffer, words: &str| -> u16 {
+        (0..27)
+            .find(|y| text(frame, *y) == words)
+            .unwrap_or_else(|| panic!("no row says {words:?}"))
+    };
+    let check = " \u{25cf} Check after the run";
+    let send = " \u{25cf} Send Telegram / ops";
+    let closing =
+        " \u{273b} Run failed after 4m 12s (24 Nov 21:50 \u{b7} 2 of 3 runs done since approval)";
+    for mode in [Mode::Rgb, Mode::Ascii, Mode::Mono] {
         let opts = Options {
             tier: Tier::Rgb,
             ..mode.options()
         };
         let frame = drawn_frame(&state, 100, 27, &opts);
-        assert!(frame.content.iter().all(|cell| cell.bg != band));
+        assert!(frame.content.iter().all(|cell| cell.bg == Color::Reset));
     }
+    let frame = drawn_frame(&state, 100, 27, &rgb);
+    assert_eq!(frame[(1, at(&frame, send))].fg, done);
+    assert_eq!(frame[(1, at(&frame, check))].fg, failed);
+    assert_eq!(frame[(1, at(&frame, closing))].fg, failed);
 
     let run = state
         .health
@@ -4013,10 +4020,17 @@ fn run_detail_failure_band_and_inks() {
         .and_then(|read| read.detail.as_mut())
         .expect("mockup has a run");
     run.exit.class = None;
-    run.delivery[0].state = "pending".to_string();
+    run.delivery[0].state = "queued".to_string();
     let frame = drawn_frame(&state, 100, 27, &rgb);
-    assert!(frame.content.iter().all(|cell| cell.bg != band));
-    assert_eq!(frame[(24, 9)].fg, Color::Rgb(0xea, 0xb3, 0x08));
+    // A delivery still waiting is neither sent nor failed, so its dot takes the ink of the unknown.
+    assert_eq!(frame[(1, at(&frame, send))].fg, Color::Reset);
+    at(
+        &frame,
+        "   \u{2514} Delivery waiting to be sent \u{b7} message 4411",
+    );
+    // With no failure class the run no longer failed, so its closing line says only how long it took.
+    let took = closing.replace("failed after", "took");
+    assert_ne!(frame[(1, at(&frame, &took))].fg, failed);
 }
 
 /// Whatever a later change puts on a surface, the text over it must stay readable and no glyph may

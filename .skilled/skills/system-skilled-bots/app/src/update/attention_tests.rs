@@ -1244,16 +1244,44 @@ fn run_sheet(state: &mut State, reason: &str, class: Option<&str>) {
     });
 }
 
-/// On the detail of a failed run the key writes the question about that run and leads to its page.
+/// Types `/ask why` and takes it, as an operator on a run's page does.
+fn ask_why(state: &mut State) -> Vec<crate::state::Effect> {
+    let mut effects = Vec::new();
+    for c in "/ask why".chars() {
+        effects.extend(update(state, Msg::Key(Key::Char(c))));
+    }
+    effects.extend(update(state, Msg::Key(Key::Enter)));
+    effects
+}
+
+/// Clicks the `/ask why` words on a run's page, the way to ask with a draft already in the box.
+fn click_ask_why(state: &mut State) {
+    let frame = bots_frame(state);
+    let (row, at) = frame
+        .iter()
+        .enumerate()
+        .find_map(|(row, line)| line.find("/ask why").map(|at| (row, at)))
+        .expect("the page names the command");
+    let column = frame[row][..at].chars().count() as u16 + 1;
+    update(
+        state,
+        Msg::Click {
+            column,
+            row: row as u16,
+        },
+    );
+}
+
+/// On the detail of a failed run the typed command writes the question about that run and leads to its page.
 /// A run that ended well, the health page and the settings neither name the key nor take it.
 #[test]
 fn a_failed_runs_detail_asks_why_that_run_failed() {
-    let footer = |state: &State| bots_frame(state).last().cloned().unwrap_or_default();
+    let footer = |state: &State| bots_frame(state).join("\n");
     let mut state = desk();
     run_sheet(&mut state, "timeout", Some("budget"));
     let named = footer(&state);
-    assert!(named.contains("a Ask why"), "{named}");
-    let effects = update(&mut state, Msg::Key(Key::Char('a')));
+    assert!(named.contains("/ask why for the reason"), "{named}");
+    let effects = ask_why(&mut state);
     assert!(!writes(&effects), "{effects:?}");
     assert_eq!(
         state.chat_view.draft,
@@ -1282,9 +1310,14 @@ fn a_failed_runs_detail_asks_why_that_run_failed() {
     });
     for mut calm in [well, health, settings] {
         let line = footer(&calm);
-        assert!(!line.contains("Ask why"), "{line}");
+        assert!(
+            !line.contains("ask why") && !line.contains("Ask why"),
+            "{line}"
+        );
         press(&mut calm, Key::Char('a'));
-        assert!(calm.chat_view.draft.is_empty() && calm.health.is_some());
+        // A letter on a run's page is text for the message box. The other sheets take none.
+        let on_run = calm.health.is_none();
+        assert_eq!(calm.chat_view.draft, if on_run { "a" } else { "" });
     }
 }
 
@@ -1296,7 +1329,7 @@ fn the_line_about_a_failed_run_never_answers_a_resting_question() {
     state.inbox.rows = vec![open("i9", "alpha", "2026-12-01T00:01:00.000Z")];
     state.closed_questions = vec![ItemId("i9".to_string())];
     run_sheet(&mut state, "timeout", Some("budget"));
-    press(&mut state, Key::Char('a'));
+    ask_why(&mut state);
     let line = state.chat_view.draft.clone();
     assert!(line.starts_with("Run r7 failed"), "{line}");
     // The page stands on the screen again before the operator reads the line and presses Enter.
@@ -1317,7 +1350,7 @@ fn the_line_about_a_failed_run_never_answers_a_resting_question() {
         Some(ItemId("i9".to_string()))
     );
     run_sheet(&mut begun, "timeout", Some("budget"));
-    press(&mut begun, Key::Char('a'));
+    click_ask_why(&mut begun);
     assert_eq!(
         (
             begun.chat_view.draft.as_str(),
@@ -1326,6 +1359,126 @@ fn the_line_about_a_failed_run_never_answers_a_resting_question() {
         (line.as_str(), "w")
     );
     assert_eq!(begun.chat_view.draft_answers, None);
+}
+
+/// The page of a failed run of a bot whose question rests under it, closed by the operator.
+fn run_page_over_a_question() -> State {
+    let mut state = desk();
+    state.inbox.rows = vec![open("i9", "alpha", "2026-12-01T00:01:00.000Z")];
+    state.closed_questions = vec![ItemId("i9".to_string())];
+    run_sheet(&mut state, "timeout", Some("budget"));
+    state
+}
+
+/// Presses `Enter` twice on the drawn page and asserts that neither press answers the question: the
+/// first may open it, with nothing chosen and the words left in the message box.
+fn enters_never_answer(state: &mut State, words: &str) {
+    for _ in 0..2 {
+        bots_frame(state);
+        state.footer_unseen = false;
+        let effects = update(state, Msg::Key(Key::Enter));
+        assert!(
+            !effects.iter().any(|effect| matches!(
+                effect,
+                crate::state::Effect::Answer { .. } | crate::state::Effect::Verb { .. }
+            )),
+            "{effects:?}"
+        );
+        if let Some(card) = state.card.as_ref() {
+            assert_eq!((card.words(), card.chosen()), ("", None));
+        }
+        assert_eq!(state.chat_view.draft_answers, None);
+        assert_eq!(state.chat_view.draft, words);
+    }
+}
+
+/// Words begun on a run's page, where no question stood on the screen, answer none, however they
+/// got there and however many more are typed on the bot's page.
+#[test]
+fn words_begun_on_a_run_page_never_answer_a_resting_question() {
+    let mut typed = run_page_over_a_question();
+    press(&mut typed, Key::Char('o'));
+    press(&mut typed, Key::Char('k'));
+    assert!(!typed.run_sheet());
+    let page = bots_frame(&typed).join("\n");
+    assert!(
+        page.contains("typing does not answer the question"),
+        "{page}"
+    );
+    enters_never_answer(&mut typed, "ok");
+
+    let mut pasted = run_page_over_a_question();
+    update(&mut pasted, Msg::Paste("yes".to_string()));
+    enters_never_answer(&mut pasted, "yes");
+
+    let mut asked = run_page_over_a_question();
+    ask_why(&mut asked);
+    let line = asked.chat_view.draft.clone();
+    assert!(line.starts_with("Run r7 failed"), "{line}");
+    enters_never_answer(&mut asked, &line);
+}
+
+/// A failed run's page opened after words were begun as the answer to a resting question and
+/// taken back again, so the emptied box still remembers that question.
+fn run_page_after_an_answer_taken_back() -> State {
+    let mut state = desk();
+    state.inbox.rows = vec![open("i9", "alpha", "2026-12-01T00:01:00.000Z")];
+    state.closed_questions = vec![ItemId("i9".to_string())];
+    press(&mut state, Key::Char('w'));
+    press(&mut state, Key::Backspace);
+    assert_eq!(state.chat_view.draft, "");
+    assert_eq!(
+        state.chat_view.draft_answers,
+        Some(ItemId("i9".to_string()))
+    );
+    run_sheet(&mut state, "timeout", Some("budget"));
+    state
+}
+
+#[test]
+fn a_letter_typed_on_a_run_page_never_answers_a_resting_question() {
+    let mut state = run_page_after_an_answer_taken_back();
+    press(&mut state, Key::Char('y'));
+    enters_never_answer(&mut state, "y");
+}
+
+#[test]
+fn a_paste_on_a_run_page_never_answers_a_resting_question() {
+    let mut state = run_page_after_an_answer_taken_back();
+    update(&mut state, Msg::Paste("yes".to_string()));
+    enters_never_answer(&mut state, "yes");
+}
+
+#[test]
+fn ask_why_typed_on_a_run_page_never_answers_a_resting_question() {
+    let mut state = run_page_after_an_answer_taken_back();
+    ask_why(&mut state);
+    let line = state.chat_view.draft.clone();
+    assert!(line.starts_with("Run r7 failed"), "{line}");
+    enters_never_answer(&mut state, &line);
+}
+
+/// An answer already begun stays one through a run's page, and once it is emptied the words typed
+/// on the bot's page answer the question as they always do.
+#[test]
+fn a_run_page_keeps_an_answer_begun_and_an_emptied_box_starts_over() {
+    let question = Some(ItemId("i9".to_string()));
+    let mut begun = desk();
+    begun.inbox.rows = vec![open("i9", "alpha", "2026-12-01T00:01:00.000Z")];
+    begun.closed_questions = vec![ItemId("i9".to_string())];
+    press(&mut begun, Key::Char('w'));
+    run_sheet(&mut begun, "timeout", Some("budget"));
+    press(&mut begun, Key::Char('x'));
+    assert_eq!(begun.chat_view.draft, "wx");
+    assert_eq!(begun.chat_view.draft_answers, question);
+
+    let mut emptied = run_page_over_a_question();
+    press(&mut emptied, Key::Char('n'));
+    assert_eq!(emptied.chat_view.draft_answers, None);
+    press(&mut emptied, Key::Backspace);
+    press(&mut emptied, Key::Char('y'));
+    assert_eq!(emptied.chat_view.draft, "y");
+    assert_eq!(emptied.chat_view.draft_answers, question);
 }
 
 /// An answer that failed after its card was left for another bot brings its own card back with the
@@ -1384,26 +1537,27 @@ fn a_failed_answer_comes_back_with_its_bot() {
     assert_eq!(landed(&state), Some(("i2".to_string(), true)));
 }
 
-/// The run detail names who waits and the key to them at the right of its title. A phone keeps the
-/// title and the bot's name alone.
+/// The run's page names who waits and the key to them under its hints, the run's own bot among
+/// them, since no question shows there.
 #[test]
-fn a_run_detail_names_who_waits_in_its_title() {
-    let title = |cols: u16| {
+fn a_run_page_names_who_waits_at_its_foot() {
+    let foot = |cols: u16| {
         let mut state = desk();
         state.size.cols = cols;
         run_sheet(&mut state, "timeout", Some("budget"));
-        let read = state.health.as_mut().and_then(|sheet| sheet.run.as_mut());
-        let run = read.and_then(|read| read.detail.as_mut());
-        run.expect("the detail is read").dispatched_at = "2026-12-01T00:00:00.000Z".to_string();
         let rows = bots_frame(&state);
-        let row = rows.into_iter().find(|row| row.contains("RUN DETAIL"));
-        row.expect("the title is drawn").trim_end().to_string()
+        let row = rows.into_iter().find(|row| row.contains("you"));
+        row.expect("the cue is drawn").trim_end().to_string()
     };
     for cols in [80, 140] {
-        let row = title(cols);
-        assert!(row.ends_with("2 need you   Ctrl+N Next"), "{cols}: {row}");
+        let row = foot(cols);
+        assert!(row.ends_with("needs you \u{b7} Ctrl+N"), "{cols}: {row}");
     }
-    assert!(title(32).ends_with("RUN DETAIL  alpha"), "{}", title(32));
+    assert!(
+        foot(32).ends_with("? 2 need you \u{b7} Ctrl+N"),
+        "{}",
+        foot(32)
+    );
 }
 
 /// The key for the next question works over every sheet: it opens the question and leaves nothing

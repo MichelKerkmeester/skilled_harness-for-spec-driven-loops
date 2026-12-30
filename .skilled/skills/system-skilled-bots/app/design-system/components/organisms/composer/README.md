@@ -192,8 +192,8 @@ The input at the foot of the chat where a message to the shown bot takes shape.
 | `roles.composer_rule_typing` | `text, bold` | The rule above the composer while a key is in it. |
 | `roles.composer` | `text` | The line the operator types on. |
 | `glyphs.rule` | `─ / -` | A horizontal rule. |
-| `roles.composer_frame` | `rule, dim at 16 colours and in mono` | The rounded frame around the chat input. |
-| `roles.composer_rule` | `dim, dim at 16 colours and in mono` | The rule above the composer while it rests. |
+| `roles.composer_frame` | `accent` | The rounded frame around the chat input. |
+| `roles.composer_rule` | `accent` | The rule above the composer while it rests. |
 | `glyphs.arrow_up` | `↑ / ^` | An arrow pointing up. |
 | `glyphs.arrow_down` | `↓ / v` | An arrow pointing down. |
 <!-- component-pages:tokens:end -->

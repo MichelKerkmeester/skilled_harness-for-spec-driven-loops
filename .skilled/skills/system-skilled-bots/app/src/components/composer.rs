@@ -2,9 +2,9 @@
 // MODULE: Composer
 // ───────────────────────────────────────────────────────────────────
 
-//! The chat composer: the line a chat draft is written on, drawn the way Claude Code draws its
-//! input. A plain rule stands above, the line under it holds only the prompt and the draft, and the
-//! screen's own rule closes it below. Its placeholder names the bot and what is waited for.
+//! The chat composer: the line a chat draft is written on. A conversation draws it between two
+//! rules over the page's two footer rows. Any other screen draws one rule above it and the screen's
+//! own rule closes it below, with a placeholder that names the bot and what is waited for.
 
 // ───────────────────────────────────────────────────────────────────
 // 1. IMPORTS
@@ -48,14 +48,22 @@ fn chat_hint(state: &State) -> Option<String> {
             return Some(held);
         }
     }
+    let verb = if question_waits(state) {
+        "Answer"
+    } else {
+        "Message"
+    };
+    Some(format!("{verb} {bot}").trim_end().to_string())
+}
+
+/// Whether a question of the shown bot waits that is neither folded away nor put off.
+fn question_waits(state: &State) -> bool {
     let id = state.chat_view.bot.as_ref().map(|bot| bot.0.as_str());
-    let asks = waiting_items(state).iter().any(|item| {
+    waiting_items(state).iter().any(|item| {
         Some(item.bot_id.as_str()) == id
             && !state.closed_questions.contains(&item.id)
             && !state.later_questions.contains(&item.id)
-    });
-    let verb = if asks { "Answer" } else { "Message" };
-    Some(format!("{verb} {bot}").trim_end().to_string())
+    })
 }
 
 /// The one row an empty composer draws: the prompt, then the words for whoever holds the keys.
@@ -206,9 +214,9 @@ fn chat_bare_composer(
 /// aside, so the reader knows Ctrl+S brings it back. A field the width cannot hold is dropped
 /// rather than cut, the stash first.
 ///
-/// The frame draws in the sheet's composer ink, the page's grey rule, which runs into the corner
-/// cells so the edge reads as a plain rule. The counts take the rule's quiet weight, so the frame
-/// holds still while the line inside it changes.
+/// The frame draws in the sheet's composer ink, the accent, which runs into the corner cells so the
+/// edge reads as a plain rule. The counts take the same ink, so the frame holds still while the line
+/// inside it changes.
 fn frame_edge(
     look: &Look,
     above: Option<usize>,
@@ -307,8 +315,9 @@ fn chat_page_composer(state: &State, look: &Look, width: usize) -> Composer {
     let prompt = look.glyph(|glyphs| glyphs.composer_prompt);
     let lead = format!(" {prompt} ");
     let lead_width = UnicodeWidthStr::width(lead.as_str());
-    let (typing, composer) = draft_inks(state, look);
-    let rests = state.chat_view.mode != ChatMode::Typing;
+    let (_, composer) = draft_inks(state, look);
+    // The prompt stays quiet between the two rules, whoever holds the keys.
+    let quiet = look.role(|roles| roles.hint);
     let mut lines = vec![frame_edge(look, above, None, stashed, width)];
     let caret_row;
     let caret;
@@ -321,23 +330,22 @@ fn chat_page_composer(state: &State, look: &Look, width: usize) -> Composer {
         caret = (lead_width + UnicodeWidthStr::width(typed.as_str())).min(width.saturating_sub(1));
         let cells = vec![Span::styled(lead.clone(), ink), Span::styled(typed, ink)];
         lines.push(clip_spans(cells, width, ellipsis));
-    } else if state.chat_view.draft.is_empty() || (rests && chat_held(state).is_some()) {
-        // No draft to draw: the one row says what the input is for, and the caret stands on the
-        // first cell past the lead, where the next character lands.
-        let words = chat_hint(state).unwrap_or_default();
-        let row = if rests {
-            Line::styled(clip(&format!("{lead}{words}"), width, ellipsis), typing)
-        } else {
-            clip_spans(
-                vec![
-                    Span::styled(lead.clone(), typing),
-                    Span::styled(words, look.role(|roles| roles.hint)),
-                ],
-                width,
-                ellipsis,
-            )
-        };
-        lines.push(row);
+    } else if state.chat_view.draft.is_empty()
+        || (state.chat_view.mode != ChatMode::Typing && chat_held(state).is_some())
+    {
+        // No draft to draw: the input stays empty unless a refusal holds it or a question waits,
+        // and the caret stands on the first cell past the lead, where the next character lands.
+        let words = chat_hint(state)
+            .filter(|_| chat_held(state).is_some() || question_waits(state))
+            .unwrap_or_default();
+        lines.push(clip_spans(
+            vec![
+                Span::styled(lead.clone(), quiet),
+                Span::styled(words, quiet),
+            ],
+            width,
+            ellipsis,
+        ));
         caret_row = 1;
         caret = lead_width;
     } else {
@@ -346,7 +354,7 @@ fn chat_page_composer(state: &State, look: &Look, width: usize) -> Composer {
             if at == 0 {
                 lines.push(clip_spans(
                     vec![
-                        Span::styled(lead.clone(), typing),
+                        Span::styled(lead.clone(), quiet),
                         Span::styled(text, composer),
                     ],
                     width,

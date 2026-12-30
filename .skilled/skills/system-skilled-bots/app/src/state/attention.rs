@@ -822,6 +822,9 @@ pub fn failed_draft(state: &State) -> Option<(BotId, String)> {
         return sheet_draft(state, health);
     }
     let shown = shown_bot(state)?;
+    if let Some((bot, line)) = state.left_run.as_ref().filter(|(bot, _)| bot.0 == shown) {
+        return line.clone().map(|line| (bot.clone(), line));
+    }
     let row = bot_rows(state).find(|row| row.bot_id == shown)?;
     let run = row.last_run.as_ref().filter(|run| run_failed(run))?;
     let (bot, run_id, reason, detail) = (

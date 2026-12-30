@@ -1,7 +1,7 @@
 ---
 title: "BOT-073 -- Every selection the body marks is copied, and the footer's first line names the path it took"
 description: "This scenario proves that a drag across a reply reverses its cells and on release leaves `Copied 9 characters with pbcopy` on the footer's first line while `pbpaste` prints `stub done`, that a double click takes the word and a triple click the whole drawn line, that `Ctrl+Shift+C` copies the held selection again and does nothing with nothing selected, that an arrow key, `Enter`, a typed character, a wheel step, a click, a tab change and a resize each clear the selection, and that the copy names `pbcopy and tmux`, `OSC 52` or `Copy failed: pbcopy not found` as the environment says."
-version: 1.0.16.0
+version: 1.0.17.0
 ---
 
 # BOT-073 -- Every selection the body marks is copied, and the footer's first line names the path it took
@@ -150,7 +150,7 @@ rm -rf "$W" && unset -f penv pbots pui
 ### Turn 7 -- a wheel step, a click, a tab change and a resize each clear the selection
 
 - Action: drag `stub done`, then roll the wheel one notch up.
-- Expected: the mark drops at the notch, and the transcript does not move, because its day line and its two turns fit whole in the rows the window holds at 100 by 30, so a transcript that fits its window whole takes no scroll and keeps the cut it drew: ` ❯ hello` under its empty head row, then ` ● stub done` under its own empty head row, which stands where the blank row stood, and no row naming `lines above` or `newer messages`, because a transcript that fits its window draws neither marker.
+- Expected: the mark drops at the notch, and the transcript does not move, because its day line and its two turns fit whole in the rows the window holds at 100 by 30, so a transcript that fits its window whole takes no scroll and keeps the cut it drew: ` ❯ hello` under its empty head row, then ` ● stub done` under its own empty head row, which stands where the blank row stood, and no row naming `lines above` or `lines below`, because a transcript that fits its window draws neither marker.
 - Action: drag again, then click a blank row of the transcript.
 - Expected: the mark drops and the click selects nothing, because a blank row is no target.
 - Action: drag again, then resize the terminal window.

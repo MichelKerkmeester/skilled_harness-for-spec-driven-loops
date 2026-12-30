@@ -69,9 +69,10 @@ pub struct StepStore {
     pub failing: bool,
     /// The numbers of the thoughts the operator folded on the page.
     pub folded: BTreeSet<u64>,
-    /// The calls whose output the operator opened on the page, by run and step number. The run
-    /// travels with the key, so a read of another run never inherits an open call.
-    pub open_tools: BTreeSet<(String, u64)>,
+    /// Whether the operator left a call open or folded on the page, by run and step number. A call
+    /// they never touched is not here. The run travels with the key, so a read of another run
+    /// never inherits an open call.
+    pub open_tools: BTreeMap<(String, u64), bool>,
 }
 
 /// Whether a follow is out.
@@ -245,6 +246,39 @@ pub struct StepLine {
     pub verb: &'static str,
     /// The fact at the right edge of a row about the run.
     pub fact: String,
+    /// How the row stands under a tool call on the conversation page. The steps view leaves it at
+    /// its default.
+    pub part: PagePart,
+    /// How the row joins the one above it where a wrap carried its words on, for a copy.
+    pub join: crate::text::markdown::Join,
+}
+
+/// The place of one row under a tool call on the conversation page.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum PagePart {
+    /// A row of the steps view.
+    #[default]
+    None,
+    /// A branch that sums the call up: its lead fact and then its words.
+    Summary {
+        last: bool,
+        failed: bool,
+        hint: bool,
+    },
+    /// The call still at work under the sentence of its group: its words, then the row's fact at
+    /// the right edge.
+    Running,
+    /// A row beside the line that joins two branches.
+    Stem,
+    /// The rule that opens and closes an opened change.
+    Rule,
+    /// A line of a change. Its gutter is the row's fact and its code the row's words.
+    Code,
+    /// A line a call printed. A failed call names its failures in red, and a line that opens on a
+    /// cross is red whole, also where it wraps.
+    Output { failed: bool, crossed: bool },
+    /// The count of the output lines folded away above.
+    Above,
 }
 
 /// What one row of a step holds.
@@ -293,7 +327,10 @@ impl StepLine {
 
     /// Whether this is the blank row that sets a step apart from the next one.
     pub(crate) fn is_blank(&self) -> bool {
-        self.kind == StepLineKind::Body && self.text.is_empty() && self.md.is_none()
+        self.kind == StepLineKind::Body
+            && self.text.is_empty()
+            && self.md.is_none()
+            && self.part == PagePart::None
     }
 
     /// Whether the row is about the run and belongs to no step.
@@ -303,6 +340,19 @@ impl StepLine {
             StepLineKind::Note | StepLineKind::NoThinking | StepLineKind::Busy | StepLineKind::Asks
         )
     }
+}
+
+/// Whether a call stands open before the operator touches it: an edit that went through, or still
+/// runs, shows its change, so a change never hides unless the operator folds it.
+pub(crate) fn opens_by_itself(record: &StepRecord) -> bool {
+    record.record == "tool"
+        && record.kind.as_deref() == Some("edit")
+        && matches!(record.state.as_deref(), Some("ok" | "running") | None)
+        && record
+            .files
+            .iter()
+            .flatten()
+            .any(|file| file.patch.is_some())
 }
 
 impl StepStore {
@@ -315,17 +365,21 @@ impl StepStore {
 
     /// Opens a call's output on the page, or folds it again.
     pub fn toggle_tool_open(&mut self, run_id: &str, number: u64) {
-        let key = (run_id.to_string(), number);
-        if !self.open_tools.remove(&key) {
-            self.open_tools.insert(key);
-        }
+        let open = !self.is_tool_open(run_id, number);
+        self.open_tools.insert((run_id.to_string(), number), open);
     }
 
-    /// Whether a call's output stands open on the page.
+    /// Whether a call's output stands open on the page: as the operator left it, else as its
+    /// record stands by itself.
     pub fn is_tool_open(&self, run_id: &str, number: u64) -> bool {
-        self.open_tools
-            .iter()
-            .any(|(run, at)| run == run_id && *at == number)
+        let mut left = self.open_tools.iter();
+        match left.find(|((run, at), _)| run == run_id && *at == number) {
+            Some((_, open)) => *open,
+            None => self
+                .steps
+                .iter()
+                .any(|step| step.number == number && opens_by_itself(&step.record)),
+        }
     }
 
     /// Takes one record in: it updates the step with its type and id, or becomes a new one.
@@ -1134,5 +1188,31 @@ mod tests {
             r#"{"seq":2,"type":"usage","id":"u2","scope":"step","in":1}"#,
         ));
         assert_eq!(store.usage().tokens_in, Some(u64::MAX));
+    }
+
+    /// What the operator folded stays folded when the edit ends another way, and a call they never
+    /// touched takes the default of its new state.
+    #[test]
+    fn the_operators_fold_outlives_the_end_of_an_edit() {
+        let edit = |id: &str, state: &str| {
+            format!(
+                r#"{{"type":"tool","id":"{id}","kind":"edit","state":"{state}","files":[{{"path":"a","change":"update","patch":"+x"}}]}}"#
+            )
+        };
+        let mut store = store(&format!(
+            "{}\n{}",
+            edit("a", "running"),
+            edit("b", "running")
+        ));
+        let numbers: Vec<u64> = store.steps.iter().map(|step| step.number).collect();
+        store.toggle_tool_open("run", numbers[0]);
+        assert!(!store.is_tool_open("run", numbers[0]));
+        assert!(store.is_tool_open("run", numbers[1]));
+        for id in ["a", "b"] {
+            let record = serde_json::from_str(&edit(id, "failed")).expect("a record");
+            store.add(record);
+        }
+        assert!(!store.is_tool_open("run", numbers[0]));
+        assert!(!store.is_tool_open("run", numbers[1]));
     }
 }

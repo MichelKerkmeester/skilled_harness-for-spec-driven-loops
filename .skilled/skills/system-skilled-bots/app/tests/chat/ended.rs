@@ -172,9 +172,12 @@ fn assert_kept_steps_in_order(state: &State, cols: u16, rows: u16, what: &str, e
     assert_eq!(once, expected, "{cols}x{rows}: {what}: {steps:?}");
 }
 
-/// Asserts these words stand once each on the drawn frame, in this order.
+/// Asserts these words stand once each on the page, in this order. The window is drawn tall enough
+/// to hold the whole page, so a row that scrolled above a short window is still read.
 fn assert_words_once_in_order(state: &State, cols: u16, rows: u16, words: &[&str]) {
-    let frame = draw_frame(state, cols, rows).join("\n");
+    let mut tall = state.clone();
+    tall.size.rows = 60;
+    let frame = draw_frame(&tall, cols, 60).join("\n");
     let mut at = 0;
     for word in words {
         assert_eq!(
