@@ -1,5 +1,6 @@
 120 40
-[[subtle| ↑ 23 lines above · PgUp]]
+[[subtle| ↑ 22 lines above · PgUp]]
+   [[rule|│]] [[dim| 10  ]][[rule|│]] [[dim|      total = total - total * discount.rate;]]
    [[rule|│]] [[dim| 11  ]][[rule|│]] [[dim|    }]]
    [[rule|│]] [[dim| 12  ]][[rule|│]] [[dim|  }]]
    [[rule|│ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────]]
@@ -25,7 +26,6 @@
 
 %rule accent
  [[accent+bold|shop-helper wants to delete]] >> [[dim|Expires in 23h]] 
-
  [[bold|Delete the old build folders?]]
 
  [[error+bold|rm -r dist/2025-*]]

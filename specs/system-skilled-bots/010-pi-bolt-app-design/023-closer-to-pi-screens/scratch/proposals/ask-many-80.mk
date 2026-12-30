@@ -1,5 +1,7 @@
 80 24
-[[subtle| ↑ 41 lines above · PgUp]]
+[[subtle| ↑ 39 lines above · PgUp]]
+%band band| [[dim|❯]] Ask me how two codes should combine.
+
  ● Two codes on one cart can be handled in more than one way, so I need your
    choice.
 
@@ -9,11 +11,9 @@
 
 %rule accent
  [[accent+bold|shop-helper asks 3 questions]] >> [[dim|Expires in 23h]] 
-
  [[dim|←]]  [[done| ■ Question 1 ]] [[text+on-select| □ Question 2 ]] [[dim| □ Question 3 ]] [[dim| Send ]] [[dim|→]]
 
  [[bold|Where should the discount show first?]]
-
    1. Cart page          [[dim|Under the item list.]]
    2. Checkout           [[dim|Above the total.]]
    3. Receipt mail       [[dim|As its own line.]]

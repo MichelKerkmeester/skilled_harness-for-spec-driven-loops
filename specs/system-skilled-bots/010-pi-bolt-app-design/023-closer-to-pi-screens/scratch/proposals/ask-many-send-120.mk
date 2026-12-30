@@ -1,5 +1,6 @@
 120 40
-[[subtle| ↑ 30 lines above · PgUp]]
+[[subtle| ↑ 29 lines above · PgUp]]
+   [[rule|└]] [[dim|Done (8 lines) (Ctrl+O to toggle)]]
 
  ● A code now counts once, even when it is entered twice.
 
@@ -20,7 +21,6 @@
 
 %rule accent
  [[accent+bold|shop-helper asks 3 questions]] >> [[dim|Expires in 23h]] 
-
  [[dim|←]]  [[done| ■ Question 1 ]] [[done| ■ Question 2 ]] [[done| ■ Question 3 ]] [[text+on-select| ✓ Send ]] [[dim|→]]
 
  [[bold|How should two codes on one cart combine?]]

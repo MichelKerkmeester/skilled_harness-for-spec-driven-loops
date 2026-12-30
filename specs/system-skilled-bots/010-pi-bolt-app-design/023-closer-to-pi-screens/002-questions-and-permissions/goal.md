@@ -88,4 +88,5 @@ and findings belong here.
 | New marks are not in the glyph sheet | The glyph list at `src/style/sheet.rs:226` has `●`, `✓` and `→` but no `■`, `□`, `←`, `‹` or `›`. The phase adds them with ASCII stand-ins. The waiting star `✻` stands in the star frames at `src/style/sheet.rs:266` with ASCII `*` and is drawn through the look. |
 | Expired questions fold into one group | `src/state/timeline.rs:401` pushes `PageItem::Expired` and `src/components/timeline_event.rs:601` draws one folded group line. The waiting line therefore cannot stay per expired question. After expiry the waiting line goes and the expired row or group stands. |
 | The time of the ask is available | `src/model.rs:274` holds `InboxItem.at`, so the waiting line `(asked HH:MM)` needs no new runtime field. |
+| Tighter question box | On 2026-12-30 the operator asked for less space between the title, the question and the answers. The six question and permission proposals are redrawn: no blank row under the title, and none between a question and its answers. A batch keeps one under its tabs and a permission keeps those around its command, which are the lead's choice |
 <!-- /ANCHOR:log -->

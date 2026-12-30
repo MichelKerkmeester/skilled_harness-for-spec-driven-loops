@@ -1,5 +1,7 @@
 80 24
-[[subtle| ↑ 39 lines above · PgUp]]
+[[subtle| ↑ 37 lines above · PgUp]]
+ [[dim|✻ Turn took 21s (8 steps · 22:42)]]
+
 %band band| [[dim|❯]] Ask me how two codes should combine.
 
  ● Two codes on one cart can be handled in more than one way, so I need your
@@ -11,9 +13,7 @@
 
 %rule accent
  [[accent+bold|shop-helper asks]] >> [[dim|Expires in 23h]] 
-
  [[bold|How should two codes on one cart combine?]]
-
    1. Best code wins     [[dim|Only the code that saves the customer most is applied.]]
    2. Add them up        [[dim|Every code counts once, on the full price.]]
    3. Refuse the second  [[dim|The cart keeps the first code and says why.]]

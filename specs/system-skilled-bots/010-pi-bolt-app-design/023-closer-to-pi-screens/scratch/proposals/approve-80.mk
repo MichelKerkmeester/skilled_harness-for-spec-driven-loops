@@ -1,5 +1,6 @@
 80 24
-[[subtle| ↑ 38 lines above · PgUp]]
+[[subtle| ↑ 37 lines above · PgUp]]
+ [[dim|✻ Turn took 21s (8 steps · 22:42)]]
 
 %band band| [[dim|❯]] Clean up the build output.
 
@@ -9,7 +10,6 @@
 
 %rule accent
  [[accent+bold|shop-helper wants to delete]] >> [[dim|Expires in 23h]] 
-
  [[bold|Delete the old build folders?]]
 
  [[error+bold|rm -r dist/2025-*]]

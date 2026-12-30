@@ -1,4 +1,6 @@
- ↑ 20 lines above · PgUp
+ ↑ 18 lines above · PgUp
+   │   7  │   for (const discount of discounts) {
+   │ ▌ 7- │     if (discount.active) {
    │ ▌ 8+ │     if (discount.active && !seen.has(discount.code)) {
    │ ▌ 9+ │       seen.add(discount.code);
    │  10  │       total = total - total * discount.rate;
@@ -29,9 +31,7 @@
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  shop-helper asks                                                                                        Expires in 23h
-
  How should two codes on one cart combine?
-
  ❯ 1. Best code wins
       Only the code that saves the customer most is applied.
       Enter to send   Esc to change

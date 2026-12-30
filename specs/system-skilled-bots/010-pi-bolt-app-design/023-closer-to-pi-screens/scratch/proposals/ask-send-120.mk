@@ -1,5 +1,7 @@
 120 40
-[[subtle| ↑ 20 lines above · PgUp]]
+[[subtle| ↑ 18 lines above · PgUp]]
+   [[rule|│]] [[dim|  7  ]][[rule|│]] [[dim|  for (const discount of discounts) {]]
+   [[rule|│]] [[removed|▌]][[removed+on-del_gutter| 7- ]][[rule|│]] [[on-del_row|    ]][[keyword+on-del_row|if]][[on-del_row| (discount.active) {]][[on-del_row|<fill>]]
    [[rule|│]] [[added|▌]][[added+on-add_gutter| 8+ ]][[rule|│]] [[on-add_row|    ]][[keyword+on-add_row|if]][[on-add_row| (discount.active]][[on-add_word| && !seen.has(discount.code)]][[on-add_row|) {]][[on-add_row|<fill>]]
    [[rule|│]] [[added|▌]][[added+on-add_gutter| 9+ ]][[rule|│]] [[on-add_row|      seen.add(discount.code);]][[on-add_row|<fill>]]
    [[rule|│]] [[dim| 10  ]][[rule|│]] [[dim|      total = total - total * discount.rate;]]
@@ -30,9 +32,7 @@
 
 %rule accent
  [[accent+bold|shop-helper asks]] >> [[dim|Expires in 23h]] 
-
  [[bold|How should two codes on one cart combine?]]
-
 %band select| [[accent+bold|❯ 1. Best code wins]]
 %band select|      [[dim|Only the code that saves the customer most is applied.]]
 %band select|      [[bold|Enter to send]]   [[dim|Esc to change]]

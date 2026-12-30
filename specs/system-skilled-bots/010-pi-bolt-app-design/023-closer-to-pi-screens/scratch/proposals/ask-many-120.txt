@@ -1,4 +1,6 @@
- ↑ 28 lines above · PgUp
+ ↑ 26 lines above · PgUp
+   └ +3 -1 · 1 place
+
  ● Run ./scripts/test.sh                                                                                             2s
    └ Done (8 lines) (Ctrl+O to toggle)
 
@@ -21,11 +23,9 @@
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  shop-helper asks 3 questions                                                                            Expires in 23h
-
  ←   ■ Question 1   □ Question 2   □ Question 3   Send  →
 
  Where should the discount show first?
-
    1. Cart page
       Under the item list.
    2. Checkout

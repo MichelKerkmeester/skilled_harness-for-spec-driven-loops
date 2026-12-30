@@ -1,4 +1,5 @@
- ↑ 35 lines above · PgUp
+ ↑ 34 lines above · PgUp
+   The checkout still calculates the total two times. That is slow, not wrong,
    so I left it alone.
 
  ✻ Turn took 21s (8 steps · 22:42)
@@ -11,7 +12,6 @@
 
 ────────────────────────────────────────────────────────────────────────────────
  shop-helper wants to delete                                     Expires in 23h
-
  Delete the old build folders?
 
  rm -r dist/2025-*

@@ -1,4 +1,6 @@
- ↑ 36 lines above · PgUp
+ ↑ 34 lines above · PgUp
+   The checkout still calculates the total two times. That is slow, not wrong,
+   so I left it alone.
 
  ✻ Turn took 21s (8 steps · 22:42)
 
@@ -13,9 +15,7 @@
 
 ────────────────────────────────────────────────────────────────────────────────
  shop-helper asks                                                Expires in 23h
-
  How should two codes on one cart combine?
-
  ❯ 1. Best code wins
       Only the code that saves the customer most is applied.
       Enter to send   Esc to change

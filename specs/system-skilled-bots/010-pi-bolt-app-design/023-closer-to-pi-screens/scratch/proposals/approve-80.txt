@@ -1,4 +1,5 @@
- ↑ 38 lines above · PgUp
+ ↑ 37 lines above · PgUp
+ ✻ Turn took 21s (8 steps · 22:42)
 
  ❯ Clean up the build output.
 
@@ -8,7 +9,6 @@
 
 ────────────────────────────────────────────────────────────────────────────────
  shop-helper wants to delete                                     Expires in 23h
-
  Delete the old build folders?
 
  rm -r dist/2025-*

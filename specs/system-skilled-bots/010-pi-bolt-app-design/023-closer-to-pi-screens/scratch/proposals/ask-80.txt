@@ -1,4 +1,6 @@
- ↑ 39 lines above · PgUp
+ ↑ 37 lines above · PgUp
+ ✻ Turn took 21s (8 steps · 22:42)
+
  ❯ Ask me how two codes should combine.
 
  ● Two codes on one cart can be handled in more than one way, so I need your
@@ -10,9 +12,7 @@
 
 ────────────────────────────────────────────────────────────────────────────────
  shop-helper asks                                                Expires in 23h
-
  How should two codes on one cart combine?
-
    1. Best code wins     Only the code that saves the customer most is applied.
    2. Add them up        Every code counts once, on the full price.
    3. Refuse the second  The cart keeps the first code and says why.

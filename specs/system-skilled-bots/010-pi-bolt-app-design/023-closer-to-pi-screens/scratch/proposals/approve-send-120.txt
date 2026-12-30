@@ -1,4 +1,5 @@
- ↑ 20 lines above · PgUp
+ ↑ 19 lines above · PgUp
+   │ ▌ 7- │     if (discount.active) {
    │ ▌ 8+ │     if (discount.active && !seen.has(discount.code)) {
    │ ▌ 9+ │       seen.add(discount.code);
    │  10  │       total = total - total * discount.rate;
@@ -27,7 +28,6 @@
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  shop-helper wants to delete                                                                             Expires in 23h
-
  Delete the old build folders?
 
  rm -r dist/2025-*

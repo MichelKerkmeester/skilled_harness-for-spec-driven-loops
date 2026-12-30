@@ -1,4 +1,5 @@
- ↑ 30 lines above · PgUp
+ ↑ 29 lines above · PgUp
+   └ Done (8 lines) (Ctrl+O to toggle)
 
  ● A code now counts once, even when it is entered twice.
 
@@ -19,7 +20,6 @@
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  shop-helper asks 3 questions                                                                            Expires in 23h
-
  ←   ■ Question 1   ■ Question 2   ■ Question 3   ✓ Send  →
 
  How should two codes on one cart combine?

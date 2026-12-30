@@ -135,4 +135,6 @@ and findings belong here.
 | Theme row | Reads `dark` or `mono`. `system` is an old name for dark in the app |
 | D4 amended | On 2026-12-30 the operator moved the building and the reviews from Sonnet 5.6 to Mistral 5 Flash at high effort. The work before that day was built by Sonnet |
 | D6 is the lead's choice | The operator approved a settings screen that changes values. Where they are kept was not said |
+| Tighter question box | The operator asked for it on 2026-12-30. The proposals of the six question and permission screens are redrawn to it, see the log of phase 002 |
+| Tests on the server | On 2026-12-30 the operator asked for the tests to leave this Mac. Builds, tests and lint run on the Linux server, and the macOS proof comes from GitHub |
 <!-- /ANCHOR:log -->

@@ -61,7 +61,7 @@
     "entities": [],
     "causal_summary": "The app draws a question and a permission as one long list with no descriptions at 80 columns",
     "created_at": "2026-12-29T23:09:16Z",
-    "last_save_at": "2026-12-30T11:26:37.213Z",
+    "last_save_at": "2026-12-30T11:42:48.658Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -73,7 +73,7 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:bf9cfda8a404d1b651d8a2b67092474430bc645cb79a4e85c03cb20583c74fbc",
+    "source_fingerprint": "sha256:3efe5ed5ef13d2be260fcf760224fcfa770438294e46362f79ec53b29e2c759f",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "68729dfae969c872b5674ae02ede0ee3a600ba2a834a4c33d40bfc9c917def43",

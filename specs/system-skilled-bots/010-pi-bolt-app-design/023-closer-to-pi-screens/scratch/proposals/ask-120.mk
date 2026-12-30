@@ -1,5 +1,7 @@
 120 40
-[[subtle| ↑ 26 lines above · PgUp]]
+[[subtle| ↑ 24 lines above · PgUp]]
+   [[rule|│]] [[dim| 12  ]][[rule|│]] [[dim|  }]]
+   [[rule|│ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────]]
    [[rule|└]] [[added|+3]] [[removed|-1]] [[dim|· 1 place]]
 
  [[done|●]] [[bold|Run]] [[accent|./scripts/test.sh]] >> [[dim|2s]] 
@@ -24,9 +26,7 @@
 
 %rule accent
  [[accent+bold|shop-helper asks]] >> [[dim|Expires in 23h]] 
-
  [[bold|How should two codes on one cart combine?]]
-
    1. Best code wins
       [[dim|Only the code that saves the customer most is applied.]]
    2. Add them up

@@ -1,5 +1,6 @@
 120 40
-[[subtle| ↑ 20 lines above · PgUp]]
+[[subtle| ↑ 19 lines above · PgUp]]
+   [[rule|│]] [[removed|▌]][[removed+on-del_gutter| 7- ]][[rule|│]] [[on-del_row|    ]][[keyword+on-del_row|if]][[on-del_row| (discount.active) {]][[on-del_row|<fill>]]
    [[rule|│]] [[added|▌]][[added+on-add_gutter| 8+ ]][[rule|│]] [[on-add_row|    ]][[keyword+on-add_row|if]][[on-add_row| (discount.active]][[on-add_word| && !seen.has(discount.code)]][[on-add_row|) {]][[on-add_row|<fill>]]
    [[rule|│]] [[added|▌]][[added+on-add_gutter| 9+ ]][[rule|│]] [[on-add_row|      seen.add(discount.code);]][[on-add_row|<fill>]]
    [[rule|│]] [[dim| 10  ]][[rule|│]] [[dim|      total = total - total * discount.rate;]]
@@ -28,7 +29,6 @@
 
 %rule accent
  [[accent+bold|shop-helper wants to delete]] >> [[dim|Expires in 23h]] 
-
  [[bold|Delete the old build folders?]]
 
  [[error+bold|rm -r dist/2025-*]]

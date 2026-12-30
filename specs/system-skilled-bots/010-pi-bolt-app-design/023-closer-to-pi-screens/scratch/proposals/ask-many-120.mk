@@ -1,5 +1,7 @@
 120 40
-[[subtle| ↑ 28 lines above · PgUp]]
+[[subtle| ↑ 26 lines above · PgUp]]
+   [[rule|└]] [[added|+3]] [[removed|-1]] [[dim|· 1 place]]
+
  [[done|●]] [[bold|Run]] [[accent|./scripts/test.sh]] >> [[dim|2s]] 
    [[rule|└]] [[dim|Done (8 lines) (Ctrl+O to toggle)]]
 
@@ -22,11 +24,9 @@
 
 %rule accent
  [[accent+bold|shop-helper asks 3 questions]] >> [[dim|Expires in 23h]] 
-
  [[dim|←]]  [[done| ■ Question 1 ]] [[text+on-select| □ Question 2 ]] [[dim| □ Question 3 ]] [[dim| Send ]] [[dim|→]]
 
  [[bold|Where should the discount show first?]]
-
    1. Cart page
       [[dim|Under the item list.]]
    2. Checkout

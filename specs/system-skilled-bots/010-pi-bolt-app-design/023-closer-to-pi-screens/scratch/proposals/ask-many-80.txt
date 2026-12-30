@@ -1,4 +1,6 @@
- ↑ 41 lines above · PgUp
+ ↑ 39 lines above · PgUp
+ ❯ Ask me how two codes should combine.
+
  ● Two codes on one cart can be handled in more than one way, so I need your
    choice.
 
@@ -8,11 +10,9 @@
 
 ────────────────────────────────────────────────────────────────────────────────
  shop-helper asks 3 questions                                    Expires in 23h
-
  ←   ■ Question 1   □ Question 2   □ Question 3   Send  →
 
  Where should the discount show first?
-
    1. Cart page          Under the item list.
    2. Checkout           Above the total.
    3. Receipt mail       As its own line.

@@ -1,5 +1,7 @@
 80 24
-[[subtle| ↑ 36 lines above · PgUp]]
+[[subtle| ↑ 34 lines above · PgUp]]
+   The checkout still calculates the total two times. That is slow, not wrong,
+   so I left it alone.
 
  [[dim|✻ Turn took 21s (8 steps · 22:42)]]
 
@@ -14,9 +16,7 @@
 
 %rule accent
  [[accent+bold|shop-helper asks]] >> [[dim|Expires in 23h]] 
-
  [[bold|How should two codes on one cart combine?]]
-
 %band select| [[accent+bold|❯ 1. Best code wins]]
 %band select|      [[dim|Only the code that saves the customer most is applied.]]
 %band select|      [[bold|Enter to send]]   [[dim|Esc to change]]

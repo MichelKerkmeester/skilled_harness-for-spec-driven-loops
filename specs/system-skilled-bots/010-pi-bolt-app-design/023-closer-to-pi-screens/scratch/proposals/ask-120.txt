@@ -1,4 +1,6 @@
- ↑ 26 lines above · PgUp
+ ↑ 24 lines above · PgUp
+   │  12  │   }
+   │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────
    └ +3 -1 · 1 place
 
  ● Run ./scripts/test.sh                                                                                             2s
@@ -23,9 +25,7 @@
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  shop-helper asks                                                                                        Expires in 23h
-
  How should two codes on one cart combine?
-
    1. Best code wins
       Only the code that saves the customer most is applied.
    2. Add them up
