@@ -36,6 +36,7 @@ _memory:
 |----|---------|-----|------------|------------|
 | Q001 | The operator asked for the link to the mockups in the chat before choosing what to build. | Not stated. | None | scratch/proposals |
 | Q002 | All seventeen proposals are built. DeepSeek Flash high writes the specs and Sonnet 5.6 at medium effort implements them with the proposal pictures as reference. | Not stated. Evidence: yes_no, option false, overlap 1, imperative false, shift true. | None | spec.md, scratch/proposals |
+| Q003 | All work goes on with Mistral 5 Flash at high effort through the Vibe CLI. The repo rule that allowed only max is changed as well. | Not stated. | The builder named in Q002 | goal.md D4 |
 <!-- /ANCHOR:operator-decisions -->
 
 ---
@@ -81,6 +82,28 @@ Options: none
 Answer:
 ```text
 Lets build all proposals use deepseek flash high to write specs, etc snd implement with soment 5.6 mediums be sure to give them the proposal reference
+```
+
+### Q003
+<!-- source: claude:1cfac360-0f40-4c15-9523-b379059b0c5c:toolu_01EJJtwQpMtd6Nfbcd4En5kL:0 -->
+
+Asked after the message "CONTINUE ALL WORK USING MISTRAL 5 FLASH 'HIGH' CLI VIBE".
+
+Question:
+```text
+You asked for Mistral 5 Flash at 'high'. The repo's Vibe rule (cli-mistral-vibe/hard-rules.json) allows only 'max' for it: "any other level is refused". Mistral does serve the model at high. Which effort should the workers run at?
+```
+
+Options:
+```text
+High, this session (Recommended)
+High, change the rule too
+Max, as the rule says
+```
+
+Answer:
+```text
+High, change the rule too
 ```
 
 <!-- /ANCHOR:operator-answers-verbatim -->

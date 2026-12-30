@@ -11,7 +11,7 @@ _memory:
     last_updated_at: "2026-12-30T07:05:00Z"
     last_updated_by: "lead"
     recent_action: "Split the picked features into one phase each"
-    next_safe_action: "Review the specs and start with phase 003"
+    next_safe_action: "Start phase 003 once the app phases are on main"
     blockers: []
     key_files: []
     session_dedup:
@@ -70,6 +70,7 @@ Skilled Bots gets the twelve features the operator picked on 2026-12-30, each as
 - Meeting notes come from any text file in a folder the operator names. No transcriber is required.
 - The demo uses the AI login of the user. A pretend model was offered and not picked.
 - Bots may ask each other, only where a fixed list allows it.
+- The twelve features are built after the app phases 001 to 004 of `010-pi-bolt-app-design/023-closer-to-pi-screens` are on `main`. On 2026-12-30 the operator answered "Yes, after the app", which replaces the "Not yet" of that morning.
 - Chats that are not kept sit behind a feature flag and are switched for each single chat of a bot.
 
 ### Out of Scope

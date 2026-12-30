@@ -44,7 +44,7 @@ Frozen choices. Changing one is an amendment.
 | D1 | `scratch/proposals/` is the design. Where a proposal and a safety rule of `scratch/RULES.md` disagree, the safety rule wins. |
 | D2 | A question and a permission open with nothing chosen, and every answer takes two steps: choose, then send. The checks of a permission are not touched. |
 | D3 | No screen shows a fact the app does not have. |
-| D4 | DeepSeek Flash high writes the specs. Sonnet 5.6 at medium effort builds, with the proposal pictures, texts and notes of its screens. A second Sonnet reviews each package and the lead reads each diff. |
+| D4 | DeepSeek Flash high writes the specs. Mistral 5 Flash at high effort builds through the Vibe CLI, with the proposal pictures, texts and notes of its screens. A second run of it reviews each package and the lead reads each diff. |
 | D5 | Phase 001 lands first, because 002 and 003 stand on its shared look. Builders never share a file at the same time. |
 | D6 | A setting changed on screen acts at once and is kept in one small file under the config folder of the user. A start flag, `NO_COLOR` and `BOTS_NO_MOTION` always win over it. |
 | D7 | Tabs say Question 1 to Question 8. No new runtime field. |
@@ -133,5 +133,6 @@ and findings belong here.
 | Age of stale data | The bots list says `stale` and no longer how old the read is |
 | End of a standing yes | The marks around the end time take no click any more. The arrow keys change it |
 | Theme row | Reads `dark` or `mono`. `system` is an old name for dark in the app |
+| D4 amended | On 2026-12-30 the operator moved the building and the reviews from Sonnet 5.6 to Mistral 5 Flash at high effort. The work before that day was built by Sonnet |
 | D6 is the lead's choice | The operator approved a settings screen that changes values. Where they are kept was not said |
 <!-- /ANCHOR:log -->
