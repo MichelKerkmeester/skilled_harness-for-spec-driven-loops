@@ -1,5 +1,5 @@
 {
-  "corpusHash": "56dcfc2b95771bf9e587a3e9fec437ccb508aa80bdea57b95e4e2aa1cb432c1b",
+  "corpusHash": "574c4b4a030df0e7633367bb1ee737f164937eb3e40ef7160e9d48b033d2583a",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: JSON with sorted keys and a two-space indent of [path, diagnostics row or null, [normalized phrase, raw spelling] pairs in code-unit order] + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 32175,
+  "includedPathCount": 32176,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -12200,6 +12200,7 @@
     "specs/hooks-plugins-extensions/session-handover/004-operator-messages-and-lookup-reach/003-single-recovery-instruction/plan.md",
     "specs/hooks-plugins-extensions/session-handover/004-operator-messages-and-lookup-reach/003-single-recovery-instruction/spec.md",
     "specs/hooks-plugins-extensions/session-handover/004-operator-messages-and-lookup-reach/003-single-recovery-instruction/tasks.md",
+    "specs/hooks-plugins-extensions/session-handover/004-operator-messages-and-lookup-reach/decision-record.md",
     "specs/hooks-plugins-extensions/session-handover/004-operator-messages-and-lookup-reach/spec.md",
     "specs/hooks-plugins-extensions/skill-advisor/001-pi-input-hook-latency/implementation-summary.md",
     "specs/hooks-plugins-extensions/skill-advisor/001-pi-input-hook-latency/plan.md",
@@ -32199,7 +32200,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 3,
-  "manifestHash": "192143178afc8f213c70e7ac38847671514a1e3a0e00ca7239b89931a5f254b7",
+  "manifestHash": "1cd8a14ccafe7461736bc0c814a40b8d22b3cd55cbad28962c1e608128fc719f",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [

@@ -1,5 +1,5 @@
 {
-  "manifestHash": "192143178afc8f213c70e7ac38847671514a1e3a0e00ca7239b89931a5f254b7",
+  "manifestHash": "1cd8a14ccafe7461736bc0c814a40b8d22b3cd55cbad28962c1e608128fc719f",
   "normalization": {
     "case": "lower",
     "maxPhraseLength": 120,
@@ -12443,6 +12443,7 @@
     "8a134c7b9a": "specs/sk-code/quality-and-review-modes/002-quality-agnostic-gate/003-config-and-doctor/tasks.md",
     "8a1523d232": "specs/system-cli-orchestration/runtime-lifecycle/004-cli-mistral-vibe-creation/001-deep-research/spec.md",
     "8a17c0150d": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/003-mode-contracts-migration-and-cutover/002-mode-and-lane-migrations/005-agent-improvement/003-sealed-artifacts/tasks.md",
+    "8a1849fb7f": "specs/hooks-plugins-extensions/session-handover/004-operator-messages-and-lookup-reach/decision-record.md",
     "8a189bb8f3": "specs/agents-md/instruction-surface-integrity/004-doctor-agents-md/001-doctor-agents-md/002-check-engine/spec.md",
     "8a19b519c5": "specs/system-speckit/runtime-and-release/006-test-cycle-speed/018-cli-vitest-shards/spec.md",
     "8a1fc85e0d": "specs/system-cli-orchestration/opencode-platform/002-opencode-v1-v2-dual-compat/020-plugins-purity-dual-export/spec.md",
@@ -24433,6 +24434,9 @@
     ],
     "004 open items operator decisions": [
       "6daf0bcde7"
+    ],
+    "004 operator messages and lookup reach operator decisions": [
+      "8a1849fb7f"
     ],
     "004 p2 triage implementation summary": [
       "f0788fa22a"

@@ -1,5 +1,5 @@
 {
-  "manifestHash": "192143178afc8f213c70e7ac38847671514a1e3a0e00ca7239b89931a5f254b7",
+  "manifestHash": "1cd8a14ccafe7461736bc0c814a40b8d22b3cd55cbad28962c1e608128fc719f",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -1314,6 +1314,9 @@
     ],
     "004 open items operator decisions": [
       "004-open-items operator decisions"
+    ],
+    "004 operator messages and lookup reach operator decisions": [
+      "004-operator-messages-and-lookup-reach operator decisions"
     ],
     "004 p2 triage implementation summary": [
       "004-p2-triage implementation summary"
