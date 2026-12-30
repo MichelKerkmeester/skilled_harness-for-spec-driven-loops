@@ -17,7 +17,7 @@
     "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/012-mcp-chrome-devtools-readme/context/seats/iter-002/deepseek.extracted.md"
   ],
   "malformedDocuments": 0,
-  "manifestHash": "df0ae4a53ea02718786dd4534d57fb3e1d5e6afbf00ae22167c76e3971be5d73",
+  "manifestHash": "824f988fb8df50911b11bf6fd5020beefd5dacb5a021d544e5771026b33c84e7",
   "parserVersion": "1.0.0",
   "phraseQuality": {
     "documents": {
@@ -35,7 +35,7 @@
       "folder-token-fallback": 28,
       "generic-workflow-word": 3,
       "numeric-only": 27,
-      "ok": 49660,
+      "ok": 49659,
       "prose-sentence": 24,
       "single-token": 151,
       "stop-word-only": 1,
@@ -67586,10 +67586,6 @@
     },
     {
       "path": "specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/research/locks-and-fencing-v1",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/research/pictures",
       "reason": "excluded directory"
     },
     {

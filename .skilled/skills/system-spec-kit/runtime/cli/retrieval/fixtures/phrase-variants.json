@@ -1,5 +1,5 @@
 {
-  "manifestHash": "df0ae4a53ea02718786dd4534d57fb3e1d5e6afbf00ae22167c76e3971be5d73",
+  "manifestHash": "824f988fb8df50911b11bf6fd5020beefd5dacb5a021d544e5771026b33c84e7",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -146906,9 +146906,6 @@
     ],
     "vibe plan login tasks": [
       "vibe plan login tasks"
-    ],
-    "vibe plan on linux": [
-      "vibe plan on linux"
     ],
     "vibe post agent": [
       "vibe post_agent"

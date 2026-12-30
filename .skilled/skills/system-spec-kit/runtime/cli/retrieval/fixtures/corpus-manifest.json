@@ -1,5 +1,5 @@
 {
-  "corpusHash": "e7ccaf2d735e68ea429dd8a2c5c2569e4f465c3250a12b15dd1cf6b2c4701f4f",
+  "corpusHash": "9e69f9fbaacaa92741d362eb61de6b1d214ac047bf534f37d898c6c71ed16134",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: JSON with sorted keys and a two-space indent of [path, diagnostics row or null, [normalized phrase, raw spelling] pairs in code-unit order] + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -32205,7 +32205,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 3,
-  "manifestHash": "df0ae4a53ea02718786dd4534d57fb3e1d5e6afbf00ae22167c76e3971be5d73",
+  "manifestHash": "824f988fb8df50911b11bf6fd5020beefd5dacb5a021d544e5771026b33c84e7",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
@@ -43213,10 +43213,6 @@
     },
     {
       "path": "specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/research/locks-and-fencing-v1",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/research/pictures",
       "reason": "excluded directory"
     },
     {

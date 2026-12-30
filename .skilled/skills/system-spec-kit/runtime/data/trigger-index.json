@@ -1,5 +1,5 @@
 {
-  "manifestHash": "df0ae4a53ea02718786dd4534d57fb3e1d5e6afbf00ae22167c76e3971be5d73",
+  "manifestHash": "824f988fb8df50911b11bf6fd5020beefd5dacb5a021d544e5771026b33c84e7",
   "normalization": {
     "case": "lower",
     "maxPhraseLength": 120,
@@ -179266,9 +179266,6 @@
     ],
     "vibe plan login tasks": [
       "26f4c01443"
-    ],
-    "vibe plan on linux": [
-      "8f4880ce2f"
     ],
     "vibe post agent": [
       "ff6fe59c14"
