@@ -1,5 +1,5 @@
 {
-  "corpusHash": "35156cfeac4aafe6c84bbde4ee548500473f4eb0faf1704605cb14d07cf158e7",
+  "corpusHash": "acf42bd9911baf2b5a4bb69ae67706a04735bf71e042168b9ff1c4ebfb59080c",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: JSON with sorted keys and a two-space indent of [path, diagnostics row or null, [normalized phrase, raw spelling] pairs in code-unit order] + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 32172,
+  "includedPathCount": 32173,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -23098,6 +23098,7 @@
     "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/012-bots-ask-each-other/spec.md",
     "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/012-bots-ask-each-other/tasks.md",
     "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/013-chats-not-kept/acceptance-criteria.md",
+    "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/013-chats-not-kept/decision-record.md",
     "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/013-chats-not-kept/implementation-summary.md",
     "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/013-chats-not-kept/plan.md",
     "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/013-chats-not-kept/spec.md",
@@ -32196,7 +32197,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 3,
-  "manifestHash": "b55ac91d1c16595100772d5d224d317e61b304f7ed5df53c38e507d6c241b35e",
+  "manifestHash": "9bb4a192edf259a0d25d66bbede5d00978e783ad403588f164b21093a5483978",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
@@ -33832,6 +33833,14 @@
     },
     {
       "path": "specs/agents/007-agent-alignment-follow-ups/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/cli-external-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/001-deep-research/research/lineages",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/cli-external-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/013-dsh-live-contract-pin/research/fanout-live-2",
       "reason": "excluded directory"
     },
     {
@@ -47344,6 +47353,14 @@
     },
     {
       "path": "specs/system-speckit/spec-authoring-and-continuity/003-weak-model-spec-authoring/review/lineages",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-speckit/spec-authoring-and-continuity/004-decision-capture/research/lineages",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-speckit/spec-authoring-and-continuity/004-decision-capture/review/lineages",
       "reason": "excluded directory"
     },
     {

@@ -1,5 +1,5 @@
 {
-  "manifestHash": "b55ac91d1c16595100772d5d224d317e61b304f7ed5df53c38e507d6c241b35e",
+  "manifestHash": "9bb4a192edf259a0d25d66bbede5d00978e783ad403588f164b21093a5483978",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -3592,6 +3592,9 @@
     ],
     "013 central verification record": [
       "013 central verification record"
+    ],
+    "013 chats not kept operator decisions": [
+      "013-chats-not-kept operator decisions"
     ],
     "013 checklist evidence": [
       "013 checklist evidence"

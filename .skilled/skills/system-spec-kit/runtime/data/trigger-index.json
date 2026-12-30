@@ -1,5 +1,5 @@
 {
-  "manifestHash": "b55ac91d1c16595100772d5d224d317e61b304f7ed5df53c38e507d6c241b35e",
+  "manifestHash": "9bb4a192edf259a0d25d66bbede5d00978e783ad403588f164b21093a5483978",
   "normalization": {
     "case": "lower",
     "maxPhraseLength": 120,
@@ -3225,6 +3225,7 @@
     "246c6e426b": "specs/system-skilled-doctor/009-flat-consumer-layout/005-review-remediation/002-capture-guard-and-validators/plan.md",
     "246e94858d": "specs/sk-code/hub-architecture/003-sk-code-poinytail-based-refinement/031-epic-review-fixes/plan.md",
     "2470b37c85": "specs/system-speckit/memory-search-and-knowledge/002-xce-research-based-refinement/002-memory-store-and-search/018-maintenance-grace-daemon-survives-reelection/implementation-summary.md",
+    "247367e208": "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/013-chats-not-kept/decision-record.md",
     "24741b28c9": "specs/system-speckit/runtime-and-release/004-v4-release-line-research/009-gate3-and-continuity-root/plan.md",
     "2478b590f8": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/002-substrate-and-orchestration/005-fanout-fanin-durable-orchestration/002-result-envelopes-and-resume-salvage/spec.md",
     "2478c0347a": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/011-spec-memory-rerank-decision-arc/003-domain-tuned-finetune/implementation-summary.md",
@@ -26788,6 +26789,9 @@
     ],
     "013 central verification record": [
       "78f57e2fac"
+    ],
+    "013 chats not kept operator decisions": [
+      "247367e208"
     ],
     "013 checklist evidence": [
       "85678aa2c5"

@@ -1,6 +1,6 @@
 ---
 title: "Implementation Plan: Phase 13: chats-not-kept"
-description: "Adds the chats.notKept feature flag and one switch file per conversation, skips every chat text write for a switched-on chat and removes the text this host already kept."
+description: "Adds the chats.notKept feature flag and one switch file per conversation, holds the lines of a switched-on chat only while it is open and removes the text this host already kept."
 trigger_phrases:
   - "chats not kept plan"
   - "phase 13 chats not kept plan"
@@ -9,10 +9,10 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/016-rupert-upgrades-for-skilled/013-chats-not-kept"
-    last_updated_at: "2026-12-30T07:02:34Z"
+    last_updated_at: "2026-12-30T07:46:26Z"
     last_updated_by: "spec-writer"
-    recent_action: "Wrote the spec of this phase"
-    next_safe_action: "Review the spec before the build"
+    recent_action: "Amended the spec with the two operator answers"
+    next_safe_action: "Wait for the operator's yes to build"
     blockers: []
     key_files: []
     session_dedup:
@@ -20,10 +20,10 @@ _memory:
       session_id: "013-chats-not-kept"
       parent_session_id: null
     completion_pct: 0
-    open_questions:
-      - "Should a not kept chat remember its lines while it is open and lose them after one quiet hour or on closing, or should each message stand alone"
-      - "Should the session file of the AI tool be deleted after the reply where the runtime knows its exact name for Pi and Claude Code"
-    answered_questions: []
+    open_questions: []
+    answered_questions:
+      - "Does a not kept chat remember its lines while it is open. Yes, and they are gone after one quiet hour or on closing"
+      - "Is the session file of the AI tool deleted. Yes for Pi and Claude Code, the other three tools keep theirs and the screen says so"
 ---
 <!-- SPECKIT_TEMPLATE_SOURCE: plan-core | v2.4 -->
 # Implementation Plan: Phase 13: chats-not-kept
@@ -45,7 +45,7 @@ _memory:
 | **Testing** | `vitest` in `.skilled/skills/system-skilled-bots/backend` and `cargo test` in `.skilled/skills/system-skilled-bots/app` |
 
 ### Overview
-Add one boolean flag `chats.notKept` to the repository config reader and one switch file per conversation id under the identity state folder, so each thread is its own chat. Turning the flag on changes `bots/config.json`, which the bot approval pins through `configDigest` (`backend/lib/approval.ts:49` and `137`), so it asks for a new approval of the bots of that repository. A small set of helpers in `conversation.ts` reads the switch and every writer of chat text asks them first. As built here each message of a not kept chat stands alone and the bot sees no earlier message. The existing `removeConversation` and `clearKeptBlocks` do the immediate cleanup. After the reply the runner removes the run folder text and clears the request prompt. An approval item keeps its question, options, answer and approved action, and its prompt copies are cleared when the question closes. The CLI, the app command menu and a `/not-kept` chat command set the switch. Turning the flag off never begins to store a not kept chat and only hides the choice for other chats. Tests grep the state root for a unique phrase after a reply.
+Add one boolean flag `chats.notKept` to the repository config reader and one switch file per conversation id under the identity state folder, so each thread is its own chat. Turning the flag on changes `bots/config.json`, which the bot approval pins through `configDigest` (`backend/lib/approval.ts:49` and `137`), so it asks for a new approval of the bots of that repository. A switched-on chat writes no conversation and no title. Its lines go to one open file that builds the next prompt and is gone after one quiet hour or on closing. The check at read and a sweep at the start of the bots commands enforce the hour. The existing `removeConversation` and `clearKeptBlocks` do the immediate cleanup. After the reply the runner removes the run folder text, clears the request prompt and deletes the Pi or Claude Code session of the run. An approval item keeps its question, options, answer and approved action, and its prompt copies are cleared when the question closes. The backup leaves out the open folder. Tests grep the state root for a unique phrase while the chat is open and after it is closed.
 <!-- /ANCHOR:summary -->
 
 ---
@@ -76,12 +76,18 @@ Modular monolith with a file-per-conversation switch.
 ### Key Components
 - **Config flag**: `backend/lib/repo-config.ts` reads `chats.notKept`, default false. Without it there is no place to turn the choice on for a repository. Turning it on asks for a new approval of the bots of that repository because the approval covers `bots/config.json` (`backend/lib/approval.ts:49` and `137`). Turning it off never turns a not kept chat back into a kept chat and only hides the choice for other chats.
 - **Switch store**: `backend/lib/conversation.ts` with a new `chatNotKept` folder from `backend/lib/state-root.ts`. It reads and writes `<stateRoot>/<identity>/chat-not-kept/<conversationId>.json`, one switch for each conversation id, and holds no chat text. It is the one owner of the switch state. An existing switch stays active when the flag is off.
-- **Write gates**: the five places that call `appendMessage`, the title writer and the not-kept chat prompt builder ask the switch store first. A not kept chat builds its prompt from the current message only, so each message stands alone and the bot sees no earlier message. Without the gate the transcript and title come back.
+- **Write gates**: the five places that call `appendMessage`, the title writer and the prompt builder ask the switch store first. Without the gate the transcript and title come back.
+- **Open file**: `backend/lib/conversation.ts` writes `<stateRoot>/<identity>/chat-open/<conversationId>.json` with mode 0600, under a lock for each conversation. It takes every line after the same secret check as a kept line and keeps no more than the bounds of a kept chat can use. It is the bot's only memory of the chat.
+- **Prompt at dispatch**: the stored request holds its own message. The drain renders the prompt from the open file with `renderDispatchBlock` and hands it to the run without storing it (`backend/lib/request-drain.ts:447-465` and `899-911`). Today a reply that is not appended is also not handed back (`request-drain.ts:398-399`), so the drain returns the reply of a not kept chat also when no line is written.
+- **Quiet hour**: every reader checks the time of the last line. A working run or a parked question of the chat holds the hour. `backend/lib/chat-sweep.ts` removes expired files at the start of the commands that drain, deliver, list or chat. The app's start and refresh run those commands, so no periodic job is added.
+- **Closing**: `/reset`, `--reset` and `--delete` go through `removeConversation`, which also removes the open file. `chat --close` removes the open file alone, so the app can call it on quit without risk to a chat that was switched back to kept.
+- **Sessions**: before dispatch the runner writes a text-free pending mark with the tool kind, the session id, the run id and the resolved session folder. After the run, `backend/lib/dispatch.ts` deletes the exact Pi file or the Claude Code file and folder and removes the mark. A parked question leaves the mark until the job has ended. A failure records `session-delete-failed` and leaves the mark for the sweep.
 - **Cleanup**: the existing `removeConversation` and `clearKeptBlocks` run on switch on. The runner removes the run text evidence after the run record is written. `channel-queue.ts` removes a terminal queue entry. An approval item keeps the question, the options, the answer and the approved action, and its prompt copies clear when the question closes. While the question is open the screen says that the copies stay until it closes. Without cleanup old text stays on disk.
+- **Backup**: `backupExcludedRelativePath` in `backend/lib/state-root.ts` leaves out `chat-open`. The pack skips it (`backend/lib/host-backup.ts:270`) and the restore drops it (`host-backup.ts:960-965`).
 - **Visible state**: the CLI prints the line and reports on bare `--not-kept`, and the app draws the marker in `layout/chat.rs` on every page. In a messenger the line comes once when the switch is set and again as the answer to a bare `/not-kept`, not on every message. Without it the person cannot see the state of the chat.
 
 ### Data Flow
-A message arrives from the CLI, the terminal transport or a channel handler. It calls the switch store with its conversation id. When the chat is not kept the message is not appended, the prompt is built from that one message with no earlier lines and the request is queued as today. The drain runs, the reply is sent, the run record is written, the request prompt is rewritten to `(cleared with its conversation)` and the run text evidence is removed. The product name `not-kept` never adds a new port or a new process. An approval item keeps its question, options, answer and approved action. Its prompt copies stay while the question is open, with a screen notice, and clear when the item closes. With the flag off a not kept chat stays not kept until a person switches it back.
+A message arrives from the CLI, the terminal transport or a channel handler. It calls the switch store with its conversation id. When the chat is not kept the line is written to the open file, not to the conversation, and the request is queued with that message and the not kept mark. The drain renders the prompt from the open file, the run works, the reply is written to the open file if it still holds the message and is sent in every case. The run record is written, the request prompt is rewritten to `(cleared with its conversation)`, the run text evidence is removed and the session is deleted. The product name `not-kept` never adds a new port or a new process. With the flag off a not kept chat stays not kept until a person switches it back.
 <!-- /ANCHOR:architecture -->
 
 ---
@@ -93,23 +99,27 @@ Use this section when `research_intent=fix_bug`, when planning from a deep-revie
 
 | Surface | Current Role | Action | Verification |
 |---------|--------------|--------|--------------|
-| `backend/lib/conversation.ts` | Owns the conversation file, append, remove and clear of finished request blocks | Update. Add the per-conversation switch helpers, the `/not-kept` parser and the payload fields. Keep a not kept chat not kept when the flag is off | `npx vitest run tests/conversation.vitest.ts` |
-| `backend/lib/request-drain.ts:398` | Appends the one bot reply | Update. Skip append for a not kept chat, use the single-message block and clear the prompt after the reply | `npx vitest run tests/chat-not-kept.vitest.ts` |
-| `backend/lib/runner.ts` | Writes run records and run folder evidence | Update. Remove run text evidence after the record and refuse the memory proposal | `npx vitest run tests/runner.vitest.ts` |
+| `backend/lib/conversation.ts` | Owns the conversation file, append, remove and clear of finished request blocks | Update. Add the switch helpers, the open file, the quiet hour, the `/not-kept` parser and the payload fields. Keep a not kept chat not kept when the flag is off | `npx vitest run tests/conversation.vitest.ts tests/chat-open.vitest.ts` |
+| `backend/lib/request-drain.ts:398` | Appends the one bot reply and renders the prompt at dispatch | Update. Render from the open file, write the reply there only while its message stands, always hand the reply back and clear the prompt after it | `npx vitest run tests/chat-not-kept.vitest.ts tests/chat-open.vitest.ts` |
+| `backend/lib/runner.ts` | Writes run records, run folder evidence and the parked question | Update. Remove run text evidence after the record, refuse the memory proposal and handle the session mark | `npx vitest run tests/runner.vitest.ts tests/chat-session-delete.vitest.ts` |
+| `backend/lib/dispatch.ts:372-410` | Names and finds the tool session | Update. Delete one session by its exact id | `npx vitest run tests/chat-session-delete.vitest.ts tests/dispatch.vitest.ts` |
+| `backend/lib/run-steps-recorder.ts:114-123` | Finds the Pi session file from the resolved working folder | Unchanged. The session mark keeps the resolved folder because this finder returns nothing for a removed folder | `npx vitest run tests/chat-session-delete.vitest.ts` |
+| `backend/lib/request-record.ts:135` | Refuses an unknown request key | Update. Add `notKept` | `npx vitest run tests/request-record.vitest.ts` |
+| `backend/lib/chat-sweep.ts` | New | Create. Expired open files and pending session marks | `npx vitest run tests/chat-open.vitest.ts` |
 | `backend/lib/channel-queue.ts` | Owns the outbound send queue with text in `QueueEntry.text` and `parts` | Update. Remove terminal entries of a not kept chat, post the line once when the switch is set and answer a bare `/not-kept` | `npx vitest run tests/channel-queue.vitest.ts` |
-| `backend/lib/channel-terminal.ts:415` | Appends a terminal transport message | Update. Skip the append for a not kept chat and build the single-message block | `npx vitest run tests/cli-chat.vitest.ts` |
+| `backend/lib/channel-terminal.ts:415` | Appends a terminal transport message | Update. Write a not kept line to the open file | `npx vitest run tests/cli-chat.vitest.ts` |
 | `backend/lib/needs-you.ts` | Keeps the question, options, answer, approved action, prompt and basePrompt of an approval item | Update. Clear prompt, basePrompt and earlier at close, keep the approval fields, and say on screen that an open question keeps the copies until it closes | `npx vitest run tests/needs-you.vitest.ts` |
 | `backend/lib/memory.ts` | Appends operator-confirmed facts | Unchanged. The runner refuses the proposal before this module | `rg -n "memory-proposal-not-kept" backend/lib` |
-| `backend/lib/host-backup.ts` and `backend/lib/state-root.ts:392` | Pack the state root | Unchanged. Future backups hold no removed file | `rg -n "backupExcludedRelativePath" backend/lib/state-root.ts` |
+| `backend/lib/host-backup.ts` and `backend/lib/state-root.ts:392` | Pack the state root | Update the exclusion only. `chat-open` is never packed or restored | `npx vitest run tests/host-backup.vitest.ts` |
 | `backend/lib/repo-config.ts:399-401` | Refuses unknown top-level keys | Update. Add the `chats` block with `notKept`. Note the new approval the flag asks for through `configDigest` | `npx vitest run tests/repo-config.vitest.ts` |
-| `app/src` chat screen and command menu | Reads the transcript and list JSON, draws the chat | Update. Read the new fields, draw the marker on every page, add the menu entry and hide the choice for other chats when the flag is off | `cargo test --locked --manifest-path .skilled/skills/system-skilled-bots/app/Cargo.toml --lib` |
-| `.skilled/bin/bots.cjs` chat verb | Parses `--message`, `--transcript`, `--list`, `--reset` | Update. Add `--not-kept` with the on, off and bare report forms, the flag-off refusal for kept chats, the CLI visible line and the single-message prompt | `npx vitest run tests/cli-chat.vitest.ts` |
+| `app/src` chat screen, command menu and quit | Reads the transcript and list JSON, draws the chat, ends at `app.rs:371-376` | Update. Read the new fields, draw the marker on every page, add the menu entry, hide the choice for other chats when the flag is off and close its not kept chats on a clean quit | `cargo test --locked --manifest-path .skilled/skills/system-skilled-bots/app/Cargo.toml --lib` |
+| `.skilled/bin/bots.cjs` | Parses `chat` and runs the verbs that drain, deliver and list | Update. Add `--not-kept`, `--close`, the flag-off refusal for kept chats, the CLI visible line and the sweep | `npx vitest run tests/cli-chat.vitest.ts tests/chat-open.vitest.ts` |
 
 Required inventories:
 - Same-class writers of chat text: `rg -n "appendMessage\(" .skilled/bin/bots.cjs .skilled/skills/system-skilled-bots/backend/lib`.
 - Consumers of the transcript and list payloads: `rg -n "notKept|conversationId" .skilled/skills/system-skilled-bots/app/src`.
-- Matrix axes: chat source (CLI, terminal transport, seven channel transports), switch state (kept, not kept, flag off with a not kept chat), moment (before message, during run, after reply, back to kept) and retention place (transcript, request, run evidence, queue, memory, approval).
-- Algorithm invariant: for a not kept chat no new file under the state root and the run root holds the message or reply text, a removed file is never recreated by a late reply, and turning the flag off never begins to store a not kept chat. Each message of a not kept chat stands alone.
+- Matrix axes: chat source (CLI, terminal transport, seven channel transports), switch state (kept, not kept, flag off with a not kept chat), moment (before message, waiting, during run, parked, after reply, expired, closed, back to kept) and retention place (transcript, open file, request, run evidence, queue, memory, approval, tool session, backup).
+- Algorithm invariant: between messages the lines of a not kept chat are in its open file only, an expired or closed file is never read and never recreated by a late reply, only a session with the exact id of a not kept run is deleted and turning the flag off never begins to store a not kept chat.
 <!-- /ANCHOR:affected-surfaces -->
 
 
@@ -128,12 +138,12 @@ Follow the ordered tasks in `tasks.md`. It owns the Setup, Implementation and Ve
 
 | Test Type | Scope | Tools |
 |-----------|-------|-------|
-| Unit | Config flag and its new approval, per-conversation switch store, `/not-kept` parser, payload fields, approval prompt clearing at close and the open-question screen notice | `npx vitest run tests/repo-config.vitest.ts tests/conversation.vitest.ts tests/needs-you.vitest.ts` |
-| Integration | CLI switch, switch during a run, switch back, flag off with a not kept chat, single-message standalone prompt, bare `/not-kept` answer, channel command, queue removal, memory refusal and grep for the unique phrase | `npx vitest run tests/cli-chat.vitest.ts tests/chat-not-kept.vitest.ts tests/runner.vitest.ts tests/channel-queue.vitest.ts tests/channel.vitest.ts` |
+| Unit | Config flag and its new approval, switch store, open file bounds and mode, quiet hour at read, unreadable file, `/not-kept` parser, payload fields, approval prompt clearing and the backup exclusion | `npx vitest run tests/repo-config.vitest.ts tests/conversation.vitest.ts tests/chat-open.vitest.ts tests/needs-you.vitest.ts tests/host-backup.vitest.ts` |
+| Integration | CLI switch, second message sees the first, switch during a run, close while waiting, sweep, switch back, flag off with a not kept chat, session deletion, parked question, foreign session, queue removal, memory refusal and grep for the unique phrase | `npx vitest run tests/cli-chat.vitest.ts tests/chat-not-kept.vitest.ts tests/chat-open.vitest.ts tests/chat-session-delete.vitest.ts tests/runner.vitest.ts tests/channel-queue.vitest.ts tests/channel.vitest.ts` |
 | App | Transcript fields, marker draw, command menu and argv | `cargo test --locked --manifest-path .skilled/skills/system-skilled-bots/app/Cargo.toml --lib` |
 | Manual | One scenario from the playbook on macOS and on Linux | `manual-testing-playbook/conversations/chat-not-kept.md` |
 
-The one proof is a unique phrase sent and answered in a not kept chat. After the reply `rg -n "<phrase>" <stateRoot> <runRoot>` exits 1 with no output, while the run record still exists.
+The proof is a unique phrase sent and answered in a not kept chat. While the chat is open `rg -l "<phrase>" <stateRoot> <runRoot>` prints the open file only. After the chat is closed it exits 1 with no output, while the run record still exists. The session tests use a temporary home folder, never the real one.
 <!-- /ANCHOR:testing -->
 
 ---
@@ -155,8 +165,8 @@ The one proof is a unique phrase sent and answered in a not kept chat. After the
 <!-- ANCHOR:rollback -->
 ## 7. ROLLBACK PLAN
 
-- **Trigger**: A kept chat loses text, a not kept chat keeps text after the reply, turning the flag off begins to store a not kept chat, or the flag changes behavior of bots of today.
-- **Procedure**: Revert the change commit. Setting `chats.notKept` to false or removing the key hides the choice for other chats. It does not turn a not kept chat back into a kept chat. Switch each not kept chat back with `--not-kept off` to put it on the kept path. Removed text cannot be restored from the host. The older backup is the only copy.
+- **Trigger**: A kept chat loses text, a not kept chat keeps text after its hour or closing, a foreign session is deleted, turning the flag off begins to store a not kept chat or the flag changes behavior of bots of today.
+- **Procedure**: Switch each not kept chat back with `--not-kept off`, which removes its open lines, then revert the change commit. Setting `chats.notKept` to false or removing the key only hides the choice for other chats. A request still queued with the `notKept` mark is refused by the reverted code as an unknown key, so drain the queue first. Removed text and deleted sessions cannot be restored from the host.
 <!-- /ANCHOR:rollback -->
 
 ---
