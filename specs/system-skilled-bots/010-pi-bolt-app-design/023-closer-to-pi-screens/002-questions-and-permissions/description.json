@@ -6,7 +6,7 @@
     "phase",
     "questions-and-permissions"
   ],
-  "lastUpdated": "2026-12-30T07:07:26.843Z",
+  "lastUpdated": "2026-12-30T07:17:11.288Z",
   "specId": "002",
   "folderSlug": "questions-and-permissions",
   "parentChain": [
@@ -14,7 +14,7 @@
     "010-pi-bolt-app-design",
     "023-closer-to-pi-screens"
   ],
-  "memorySequence": 9,
+  "memorySequence": 10,
   "memoryNameHistory": [
     "30-12-26_00-18__phase-023-was-split-into-four-phases-the-spec-of.md",
     "30-12-26_03-28__phase-002-of-the-closer-to-pi-screens-is-built-in.md",
@@ -24,6 +24,7 @@
     "30-12-26_07-01__the-third-repair-of-the-approval-card-is-written.md",
     "30-12-26_07-18__the-third-repair-of-the-approval-card-stands-in.md",
     "30-12-26_07-43__the-third-repair-of-the-approval-card-passes-the.md",
-    "30-12-26_08-07__a-new-test-on-the-question-screen-failed-with.md"
+    "30-12-26_08-07__a-new-test-on-the-question-screen-failed-with.md",
+    "30-12-26_08-17__the-repair-of-the-approval-card-stands.md"
   ]
 }

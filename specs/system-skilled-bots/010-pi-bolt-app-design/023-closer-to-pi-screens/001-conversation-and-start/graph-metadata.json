@@ -60,7 +60,7 @@
     "entities": [],
     "causal_summary": "Today a run row with a left clock stands above the work",
     "created_at": "2026-12-29T23:09:15Z",
-    "last_save_at": "2026-12-30T07:07:15.845Z",
+    "last_save_at": "2026-12-30T07:17:04.296Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -71,13 +71,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:14bae8612e827735cfe541b2559a5e91c7ed91d96a4e27fcec03876bd05ce9e6",
+    "source_fingerprint": "sha256:57f9026b5204c4c0e47539ed11bac73457ca6a2758598563b3409208684094a4",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "76b1fdf966cd8c7e2415c5e7b0a7d8b5a59cc1508fa8214176c648fffe366b8d",
       "plan.md": "165eae00249994e262cac7cdc74d75ffe1c3720cc38c80c6ad15a156c5559106",
       "tasks.md": "77dc64e8f01051e81c6fca9219823e8d85c40ab1209f69024ddb23411cb06cc1",
-      "implementation-summary.md": "fced598befaa1b95dfea532c07019c711296a8fc787e7407dec511e5926fae44"
+      "implementation-summary.md": "84608619abb3e8f2217ad9ab41b530e9b2b90fe97a8ec26cbeb6a5d683dec680"
     },
     "last_active_child_id": null,
     "last_active_at": null
