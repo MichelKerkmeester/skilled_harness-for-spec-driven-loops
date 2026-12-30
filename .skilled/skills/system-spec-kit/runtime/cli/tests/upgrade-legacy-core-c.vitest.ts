@@ -8,7 +8,7 @@ import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 
-import { PACKET, DIRTY_PACKET, sandbox, runUpgrade, manifest, upgradeManifestPath, resetSandbox, commitChanges, writeLegacyPacket, prepareDirtyManifest, setupSandbox, teardownSandbox } from './helpers/upgrade-legacy-harness';
+import { PACKET, DIRTY_PACKET, sandbox, runUpgrade, upgradeManifestPath, resetSandbox, commitChanges, writeLegacyPacket, prepareDirtyManifest, setupSandbox, teardownSandbox } from './helpers/upgrade-legacy-harness';
 
 beforeAll(setupSandbox, 180_000);
 afterAll(teardownSandbox, 180_000);

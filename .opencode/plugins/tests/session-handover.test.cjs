@@ -52,6 +52,7 @@ const ENV_KEYS = [
   'SYSTEM_SPEC_FOLDER',
   'XDG_RUNTIME_DIR',
   'HOOK_FLAGS_CONFIG',
+  'AI_SESSION_CHILD',
 ];
 
 function setupEnv(t) {
@@ -67,6 +68,8 @@ function setupEnv(t) {
   process.env.SESSION_HANDOVER_REPO_ROOT = root;
   // Set outright, so these cases run with the hooks on whatever the shipped default is.
   process.env.SYSTEM_SESSION_HANDOVER_ENABLED = '1';
+  // The plugin leaves a dispatched worker alone, which is what a suite started by one looks like.
+  delete process.env.AI_SESSION_CHILD;
   delete process.env.SYSTEM_SESSION_HANDOVER_DISABLED;
   delete process.env.SYSTEM_HOOKS_DISABLED;
   delete process.env.MK_HOOKS_DISABLED;

@@ -15,6 +15,10 @@ const path = require('node:path');
 const test = require('node:test');
 const { pathToFileURL } = require('node:url');
 
+// The plugin stays silent inside a dispatched worker, so a suite started by one would test
+// nothing. node --test gives each file its own process, so this reaches no other file.
+delete process.env.AI_SESSION_CHILD;
+
 const WORKSPACE_ROOT = path.resolve(__dirname, '..', '..', '..');
 const PLUGIN_PATH = path.join(WORKSPACE_ROOT, '.opencode', 'plugins', 'system-skilled-advisor.js');
 const BRIDGE_PATH = path.join(WORKSPACE_ROOT, '.opencode', 'plugins', 'lib', 'v2-bridge.js');
@@ -235,6 +239,13 @@ function settleWithin(promise, label, ms = 2000) {
   });
   return Promise.race([promise, guard]).finally(() => clearTimeout(timer));
 }
+
+// The held runs have to finish before their own timeout, which a busy machine can delay by
+// more than a hundred milliseconds. The wait keeps the queue deadline well ahead of the
+// timeout of the runs that start after it.
+const QUEUE_TEST_TIMEOUT_MS = 2000;
+const QUEUE_TEST_WAIT_MS = 300;
+const QUEUE_TEST_SETTLE_MS = 6000;
 
 async function holdAdvisorChildren(bridgeTimeoutMs) {
   const calls = [];
@@ -954,7 +965,7 @@ test('concurrent unique advisor lookups keep at most two CLI children live', asy
 });
 
 test('a queued lookup fails open at its queue deadline while the granted runs stay live', async () => {
-  const { hooks, calls, flush, complete } = await holdAdvisorChildren(400);
+  const { hooks, calls, flush, complete } = await holdAdvisorChildren(QUEUE_TEST_TIMEOUT_MS);
 
   const held = [0, 1].map((index) => runPrompt(hooks, {
     sessionID: 'queue-deadline-held',
@@ -978,7 +989,7 @@ test('a queued lookup fails open at its queue deadline while the granted runs st
 
   // The queue waits before the held runs release, so the third queued lookup's
   // deadline lands inside the granted runs rather than at the same instant.
-  await new Promise((resolve) => setTimeout(resolve, 40));
+  await new Promise((resolve) => setTimeout(resolve, QUEUE_TEST_WAIT_MS));
   assert.deepEqual(queueSettled, [false, false, false]);
 
   complete(0);
@@ -990,7 +1001,7 @@ test('a queued lookup fails open at its queue deadline while the granted runs st
   await flush();
   assert.equal(calls.length, 4, 'the first two queued lookups start once the slots free');
 
-  const timedOut = await settleWithin(queued[2], 'third queued lookup');
+  const timedOut = await settleWithin(queued[2], 'third queued lookup', QUEUE_TEST_SETTLE_MS);
   await flush();
   assert.equal(timedOut.system[0], OUTAGE_FAIL_OPEN_FALLBACK_CONTEXT);
   assert.match(await status(hooks), /last_error_code=QUEUE_TIMEOUT/);
@@ -1037,7 +1048,7 @@ test('a queued lookup for a deleted session fails open on deletion', async () =>
 });
 
 test('a queue deadline leaves both slots free for later lookups', async () => {
-  const { hooks, calls, flush, complete } = await holdAdvisorChildren(400);
+  const { hooks, calls, flush, complete } = await holdAdvisorChildren(QUEUE_TEST_TIMEOUT_MS);
 
   const held = [0, 1].map((index) => runPrompt(hooks, {
     sessionID: 'deadline-held',
@@ -1050,7 +1061,7 @@ test('a queue deadline leaves both slots free for later lookups', async () => {
     prompt: `deadline queued prompt ${index}`,
   }));
   await flush();
-  await new Promise((resolve) => setTimeout(resolve, 40));
+  await new Promise((resolve) => setTimeout(resolve, QUEUE_TEST_WAIT_MS));
 
   complete(0);
   complete(1);
@@ -1062,7 +1073,7 @@ test('a queue deadline leaves both slots free for later lookups', async () => {
   await flush();
   assert.equal(calls.length, 4);
 
-  const timedOut = await settleWithin(queued[2], 'queued lookup at its deadline');
+  const timedOut = await settleWithin(queued[2], 'queued lookup at its deadline', QUEUE_TEST_SETTLE_MS);
   assert.equal(timedOut.system[0], OUTAGE_FAIL_OPEN_FALLBACK_CONTEXT);
 
   // Both granted runs still hold their slots at the third deadline, so their
