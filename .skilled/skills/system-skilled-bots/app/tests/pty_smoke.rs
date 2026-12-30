@@ -3046,7 +3046,10 @@ fn interposer_holds_a_report_cut_after_its_escape() {
         open_hello_composer(&mut session);
         let cut = Instant::now();
         press(&mut session.keys, b"\x1b");
-        std::thread::sleep(Duration::from_millis(3));
+        // A sleep of 3 ms lasts 17 ms on some machines, so the wait keeps the processor.
+        while cut.elapsed() < Duration::from_millis(3) {
+            std::hint::spin_loop();
+        }
         press(&mut session.keys, b"[?997;2nxy");
         let gap = cut.elapsed();
         if gap <= in_time {
