@@ -1,0 +1,382 @@
+{
+ "sample": true,
+ "title": "Photo archive",
+ "purpose": "Bring twenty years of family photos into one place that everybody can search.",
+ "now": "The import engine is almost ready. Search is half way.",
+ "at": "2027-03-19T17:10",
+ "kind": "loop and goals",
+ "groups": [
+  {
+   "id": "001",
+   "title": "Source audit",
+   "items": [
+    {
+     "id": "001/001",
+     "title": "List every photo source",
+     "state": "done",
+     "note": "Every rule has a check that failed first and passes now.",
+     "proof": "closed by its own records",
+     "at": "2027-03-10T10:20",
+     "path": "specs/archive/001-photo-archive/001-source-audit/001-list-every-photo-source"
+    },
+    {
+     "id": "001/002",
+     "title": "Count duplicates",
+     "state": "done",
+     "note": "Three wrong dates were found and repaired on the way.",
+     "proof": "closed by its own records",
+     "at": "2027-03-11T11:20",
+     "path": "specs/archive/001-photo-archive/001-source-audit/002-count-duplicates"
+    },
+    {
+     "id": "001/003",
+     "title": "Record broken files",
+     "state": "done",
+     "note": "Works on all 12 test sources. The slowest one took four minutes.",
+     "proof": "closed by its own records",
+     "at": "2027-03-11T12:20",
+     "path": "specs/archive/001-photo-archive/001-source-audit/003-record-broken-files"
+    },
+    {
+     "id": "001/004",
+     "title": "Agree on folder names",
+     "state": "done",
+     "note": "The list is agreed and frozen.",
+     "proof": "closed by its own records",
+     "at": "2027-03-12T13:20",
+     "path": "specs/archive/001-photo-archive/001-source-audit/004-agree-on-folder-names"
+    }
+   ],
+   "path": "specs/archive/001-photo-archive/001-source-audit"
+  },
+  {
+   "id": "002",
+   "title": "Import engine",
+   "items": [
+    {
+     "id": "002/001",
+     "title": "Read camera metadata",
+     "state": "done",
+     "note": "The list is agreed and frozen.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T14:20",
+     "path": "specs/archive/001-photo-archive/002-import-engine/001-read-camera-metadata"
+    },
+    {
+     "id": "002/002",
+     "title": "Copy with a checksum",
+     "state": "done",
+     "note": "Every rule has a check that failed first and passes now.",
+     "proof": "verified by the loop",
+     "at": "2027-03-13T15:20",
+     "path": "specs/archive/001-photo-archive/002-import-engine/002-copy-with-a-checksum"
+    },
+    {
+     "id": "002/003",
+     "title": "Resume after a broken connection",
+     "state": "done",
+     "note": "Works on all 12 test sources. The slowest one took four minutes.",
+     "proof": "verified by the loop",
+     "at": "2027-03-13T16:20",
+     "path": "specs/archive/001-photo-archive/002-import-engine/003-resume-after-a-broken-connection"
+    },
+    {
+     "id": "002/004",
+     "title": "Skip exact duplicates",
+     "state": "review",
+     "note": "Built. A second reader checks the edge cases now.",
+     "flag": "stale",
+     "at": "2027-03-19T15:05",
+     "path": "specs/archive/001-photo-archive/002-import-engine/004-skip-exact-duplicates"
+    },
+    {
+     "id": "002/005",
+     "title": "Report what was skipped",
+     "state": "running",
+     "note": "The first half reads well. Old video files come next.",
+     "at": "2027-03-19T16:40",
+     "path": "specs/archive/001-photo-archive/002-import-engine/005-report-what-was-skipped"
+    },
+    {
+     "id": "002/006",
+     "title": "Keep the original dates when a camera clock was wrong for part of a trip",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/002-import-engine/006-keep-the-original-dates-when-a-camera-clock-was-wrong-for-part-of-a-trip"
+    }
+   ],
+   "path": "specs/archive/001-photo-archive/002-import-engine"
+  },
+  {
+   "id": "003",
+   "title": "Search",
+   "items": [
+    {
+     "id": "003/001",
+     "title": "Index names and dates",
+     "state": "done",
+     "note": "The list is agreed and frozen.",
+     "proof": "verified by the loop",
+     "at": "2027-03-15T11:20",
+     "path": "specs/archive/001-photo-archive/003-search/001-index-names-and-dates"
+    },
+    {
+     "id": "003/002",
+     "title": "Search by place",
+     "state": "review",
+     "note": "The check ran and one of its nine cases failed. The repair is under way.",
+     "flag": "failed",
+     "at": "2027-03-19T15:05",
+     "path": "specs/archive/001-photo-archive/003-search/002-search-by-place"
+    },
+    {
+     "id": "003/003",
+     "title": "Search by person",
+     "state": "running",
+     "note": "The first half reads well. Old video files come next.",
+     "at": "2027-03-19T16:40",
+     "path": "specs/archive/001-photo-archive/003-search/003-search-by-person"
+    },
+    {
+     "id": "003/004",
+     "title": "Filter by camera",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/003-search/004-filter-by-camera"
+    },
+    {
+     "id": "003/005",
+     "title": "Show <b>bold</b> text in a title safely",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/003-search/005-show-bold-text-in-a-title-safely"
+    }
+   ],
+   "path": "specs/archive/001-photo-archive/003-search"
+  },
+  {
+   "id": "004",
+   "title": "Albums",
+   "items": [
+    {
+     "id": "004/001",
+     "title": "Create an album",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/004-albums/001-create-an-album"
+    },
+    {
+     "id": "004/002",
+     "title": "Share an album",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/004-albums/002-share-an-album"
+    },
+    {
+     "id": "004/003",
+     "title": "Order photos by hand",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/004-albums/003-order-photos-by-hand"
+    },
+    {
+     "id": "004/004",
+     "title": "Album cover",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/004-albums/004-album-cover"
+    }
+   ],
+   "path": "specs/archive/001-photo-archive/004-albums"
+  },
+  {
+   "id": "005",
+   "title": "Phone app",
+   "items": [
+    {
+     "id": "005/001",
+     "title": "Sign in",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/005-phone-app/001-sign-in"
+    },
+    {
+     "id": "005/002",
+     "title": "Browse the timeline",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/005-phone-app/002-browse-the-timeline"
+    },
+    {
+     "id": "005/003",
+     "title": "Upload in the background",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/005-phone-app/003-upload-in-the-background"
+    },
+    {
+     "id": "005/004",
+     "title": "Work without a connection",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/005-phone-app/004-work-without-a-connection"
+    },
+    {
+     "id": "005/005",
+     "title": "Share from the phone",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/005-phone-app/005-share-from-the-phone"
+    }
+   ],
+   "path": "specs/archive/001-photo-archive/005-phone-app"
+  },
+  {
+   "id": "006",
+   "title": "Printing",
+   "items": [
+    {
+     "id": "006/001",
+     "title": "Choose paper size",
+     "state": "unknown",
+     "note": "The state file cannot be read.",
+     "path": "specs/archive/001-photo-archive/006-printing/001-choose-paper-size"
+    },
+    {
+     "id": "006/002",
+     "title": "Preview a page",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/006-printing/002-preview-a-page"
+    },
+    {
+     "id": "006/003",
+     "title": "Send to the print shop",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/006-printing/003-send-to-the-print-shop"
+    }
+   ],
+   "path": "specs/archive/001-photo-archive/006-printing"
+  },
+  {
+   "id": "007",
+   "title": "Release",
+   "items": [
+    {
+     "id": "007/001",
+     "title": "Write the user guide",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/007-release/001-write-the-user-guide"
+    },
+    {
+     "id": "007/002",
+     "title": "Test on old computers",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/007-release/002-test-on-old-computers"
+    },
+    {
+     "id": "007/003",
+     "title": "Publish version one",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/007-release/003-publish-version-one"
+    }
+   ],
+   "path": "specs/archive/001-photo-archive/007-release"
+  }
+ ],
+ "other": [
+  {
+   "title": "Compare three storage services",
+   "kind": "Research",
+   "state": "done",
+   "note": "The cheapest one loses the original dates, so the second was chosen.",
+   "evidence": "storage-report.md"
+  },
+  {
+   "title": "Buy a second disk",
+   "kind": "Set-up",
+   "state": "done",
+   "note": "Installed and tested with a full copy.",
+   "evidence": "receipt"
+  },
+  {
+   "title": "Scan the paper albums",
+   "kind": "Side job",
+   "state": "running",
+   "note": "Two of nine albums are scanned."
+  },
+  {
+   "title": "Tell the family how to join",
+   "kind": "Release",
+   "state": "open",
+   "note": "After version one."
+  }
+ ],
+ "need": [
+  {
+   "title": "Keep blurred photos?",
+   "group": "002 Import engine",
+   "detail": "About 1,900 photos are too blurred to use. They take 6 GB.",
+   "advice": "Keep them in a separate folder. Deleting cannot be undone."
+  },
+  {
+   "title": "Who may see the albums?",
+   "group": "004 Albums",
+   "detail": "An album can be open to the whole family or by invitation.",
+   "advice": "By invitation, because opening up later is easy."
+  }
+ ],
+ "made": [
+  {
+   "group": "Storage",
+   "title": "One main copy at home",
+   "detail": "The second copy is on a disk in another house.",
+   "at": "2027-03-02"
+  },
+  {
+   "group": "Storage",
+   "title": "Original files never change",
+   "detail": "Edits are stored beside the original.",
+   "at": "2027-03-03"
+  },
+  {
+   "group": "Search",
+   "title": "No face recognition",
+   "detail": "People are named by hand.",
+   "at": "2027-03-05"
+  },
+  {
+   "group": "Search",
+   "title": "Places come from the camera",
+   "detail": "Photos without a place stay without one.",
+   "at": "2027-03-08"
+  },
+  {
+   "group": "Phone app",
+   "title": "iPhone first",
+   "detail": "Android follows after version one.",
+   "at": "2027-03-11"
+  },
+  {
+   "group": "Way of working",
+   "title": "One item at a time",
+   "detail": "The next starts when the check of the last one passes.",
+   "at": "2027-03-01"
+  }
+ ],
+ "found": [
+  {
+   "title": "Two cameras used the same file names",
+   "detail": "The import now adds the date to the name."
+  },
+  {
+   "title": "Some old videos have no sound",
+   "detail": "The originals have none either."
+  }
+ ],
+ "base": "https://github.com/example/photo-archive/tree/main/"
+}

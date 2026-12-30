@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-speckit/spec-folder-tooling/008-progress-board/001-plan-and-page-design",
+  "spec_folder": "system-speckit/spec-folder-tooling/008-progress-board/001-plan-and-page-design",
+  "parent_id": "system-speckit/spec-folder-tooling/008-progress-board",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "progress board plan and page design",
+      "progress board plan",
+      "progress board plan and page design tasks",
+      "progress board plan and page design acceptance criteria",
+      "progress board plan and page design goal",
+      "progress board plan and page design implementation summary"
+    ],
+    "key_topics": [
+      "progress",
+      "board",
+      "plan",
+      "page",
+      "design",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "goal",
+      "implementation",
+      "summary",
+      "feature"
+    ],
+    "importance_tier": "important",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      "scratch/design/q/template.html",
+      "scratch/design/checks/check.sh"
+    ],
+    "entities": [],
+    "causal_summary": "The feature needed an agreed plan and an agreed look before any code, because a page nobody likes is not opened",
+    "created_at": "2026-12-30T19:57:00Z",
+    "last_save_at": "2026-12-30T20:01:19.481Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:e31cd27d422fc94bce86e53a44a941a5424e588bd1e077ab44081946f1020974",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "af33ca52211d926410752aea0543b3d4b83b96b30165ab67d0d09cea070ac3dc",
+      "plan.md": "5aae9520bdc9f828914b6867c80ae04c3f6a8734fc082380cdfab1980590c7a2",
+      "tasks.md": "fb19f98892c9830a8a40b77b753370120414703f4818b8d5f977f18e053b9780",
+      "implementation-summary.md": "eefca47144255b1e150dff935e0bbddc8f5045b8633057a23d89e5b9e2406546"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

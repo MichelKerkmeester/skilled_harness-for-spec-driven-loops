@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-speckit/spec-folder-tooling/008-progress-board",
+  "spec_folder": "system-speckit/spec-folder-tooling/008-progress-board",
+  "parent_id": "system-speckit/spec-folder-tooling",
+  "children_ids": [
+    "system-speckit/spec-folder-tooling/008-progress-board/001-plan-and-page-design",
+    "system-speckit/spec-folder-tooling/008-progress-board/002-mode-and-design-system",
+    "system-speckit/spec-folder-tooling/008-progress-board/003-generator",
+    "system-speckit/spec-folder-tooling/008-progress-board/004-loop-connection",
+    "system-speckit/spec-folder-tooling/008-progress-board/005-commands-and-skills",
+    "system-speckit/spec-folder-tooling/008-progress-board/006-catalog-playbook-routing",
+    "system-speckit/spec-folder-tooling/008-progress-board/007-proof",
+    "system-speckit/spec-folder-tooling/008-progress-board/008-loop-board-build"
+  ],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "progress board phase parent spec",
+      "progress board goal"
+    ],
+    "key_topics": [
+      "progress",
+      "board",
+      "phase",
+      "parent",
+      "spec",
+      "goal",
+      "loop",
+      "records",
+      "state",
+      "loop-state",
+      "jsonl",
+      "nested"
+    ],
+    "importance_tier": "important",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "goal.md",
+      ".skilled/skills/sk-design/mode-registry.json",
+      ".skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs",
+      ".skilled/skills/system-deep-loop/deep-loop/scripts/detached-driver.cjs",
+      ".skilled/commands/deep/loop.md",
+      ".skilled/commands/create/goal.md",
+      ".skilled/commands/speckit/plan.md",
+      ".skilled/commands/speckit/handoff.md",
+      "001-plan-and-page-design/plan.md",
+      "001-plan-and-page-design/scratch/design/q/template.html",
+      "001-plan-and-page-design/goal.md",
+      "002-mode-and-design-system/goal.md",
+      "003-generator/goal.md",
+      "004-loop-connection/goal.md",
+      "005-commands-and-skills/goal.md",
+      "006-catalog-playbook-routing/goal.md",
+      "007-proof/goal.md",
+      "008-loop-board-build/goal.md"
+    ],
+    "entities": [],
+    "causal_summary": "A loop records its state in `loop-state.jsonl` and nested goals record theirs in many child folders",
+    "created_at": "2026-12-30T19:56:59Z",
+    "last_save_at": "2026-12-30T20:01:20.709Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "goal.md"
+    ],
+    "source_fingerprint": "sha256:215dba0884aec52fa0c527b415208dce136ef77c36455306f91c8cd2a7c6120e",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "a1e463d10dfc05f4d01df3efbe70b9f8b17637a85c221d514a4102a883a999ef"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

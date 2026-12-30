@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-speckit/spec-folder-tooling/008-progress-board/004-loop-connection",
+  "spec_folder": "system-speckit/spec-folder-tooling/008-progress-board/004-loop-connection",
+  "parent_id": "system-speckit/spec-folder-tooling/008-progress-board",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "progress board loop connection",
+      "progress board loop connection plan",
+      "progress board loop connection tasks",
+      "progress board loop connection acceptance criteria",
+      "progress board loop connection goal",
+      "progress board loop connection implementation summary"
+    ],
+    "key_topics": [
+      "progress",
+      "board",
+      "loop",
+      "connection",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "goal",
+      "implementation",
+      "summary",
+      "instruction"
+    ],
+    "importance_tier": "normal",
+    "status": "draft",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      ".skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs",
+      ".skilled/skills/system-deep-loop/deep-loop/scripts/detached-driver.cjs"
+    ],
+    "entities": [],
+    "causal_summary": "An instruction to refresh a page is forgotten, and a detached lead has no chat to be reminded in",
+    "created_at": "2026-12-30T19:57:02Z",
+    "last_save_at": "2026-12-30T20:01:19.769Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:2ac6b984bd48180f09020430ce55d0c740e3f54bc037d24a8eeb36cb5f848f5c",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "e9a2600a30fa831fc4d0768cbbab42c8d0898abb478bbaebaf6998eaaac273fe",
+      "plan.md": "bdd63b8c41a0f051c69638a904bd9924399d36022799c16bb7e5e967990541d6",
+      "tasks.md": "a12f991ec891dc5c5afe30ec2c23da965604c6b39326cfb7888a136780478514",
+      "implementation-summary.md": "1dd70863aa04e2262f7cc72065064151407645db22a4e92703ac4ce169aa549c"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

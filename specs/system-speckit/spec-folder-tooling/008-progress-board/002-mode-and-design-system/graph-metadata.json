@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-speckit/spec-folder-tooling/008-progress-board/002-mode-and-design-system",
+  "spec_folder": "system-speckit/spec-folder-tooling/008-progress-board/002-mode-and-design-system",
+  "parent_id": "system-speckit/spec-folder-tooling/008-progress-board",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "progress board mode and mini design system",
+      "progress board mode and mini design system plan",
+      "progress board mode and mini design system tasks",
+      "progress board mode and mini design system acceptance criteria",
+      "progress board mode and mini design system goal",
+      "progress board mode and mini design system implementation summary"
+    ],
+    "key_topics": [
+      "progress",
+      "board",
+      "mode",
+      "mini",
+      "design",
+      "system",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "goal",
+      "implementation"
+    ],
+    "importance_tier": "normal",
+    "status": "draft",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      ".skilled/skills/sk-design/mode-registry.json"
+    ],
+    "entities": [],
+    "causal_summary": "The approved page is one file of 44 kB",
+    "created_at": "2026-12-30T19:57:00Z",
+    "last_save_at": "2026-12-30T20:01:19.611Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:5d598a7af5b631287b0a772e95b911daf2584a1999f034cc9e033923bb80a6de",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "707eda7c1390589a3370444eb9f66f07b9ad591f22ab90aa0e3002d8ecc082ca",
+      "plan.md": "0d2ed7842e8444e503ebd33be7e892371e6bcc9c2c0a9b406d3f1ec0f50b7a49",
+      "tasks.md": "9cda0014f39be4d8428889a738a7310c63a453615c798486913d02eb3a7420f0",
+      "implementation-summary.md": "f219a4c06d05c554f615d9b1ac0b1942c989ce09fe22dcb2aae594f5b6bf8a12"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-speckit/spec-folder-tooling/008-progress-board/007-proof",
+  "spec_folder": "system-speckit/spec-folder-tooling/008-progress-board/007-proof",
+  "parent_id": "system-speckit/spec-folder-tooling/008-progress-board",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "progress board proof",
+      "progress board proof plan",
+      "progress board proof tasks",
+      "progress board proof acceptance criteria",
+      "progress board proof goal",
+      "progress board proof implementation summary"
+    ],
+    "key_topics": [
+      "progress",
+      "board",
+      "proof",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "goal",
+      "implementation",
+      "summary",
+      "passing",
+      "cases"
+    ],
+    "importance_tier": "normal",
+    "status": "draft",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "entities": [],
+    "causal_summary": "Passing cases do not show that the feature works for an operator in a real session",
+    "created_at": "2026-12-30T19:57:06Z",
+    "last_save_at": "2026-12-30T20:01:20.002Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:f25559ce84a49c9aadd9f667e0f894c4d315a43e3bca5ee06ffa054f2bbe0be2",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "1f62dfd137f84fee2b3e55e8a8d79a0354ad105c4bb4d9edae70c7193af455e7",
+      "plan.md": "80b3ee0081b61873ff81ce840063bd4c5a8a0a1245496506d75914223dd7dad1",
+      "tasks.md": "a09a57f9b0ae179158339fb0866a81d53b2d8ab47159b9b41097e5da72c819c1",
+      "implementation-summary.md": "67eccff62ceed398f8e9283224d2b6319129f2e35df7d7ca1077116f9f06ad94"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

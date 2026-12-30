@@ -1,0 +1,25 @@
+{
+  "level": "2",
+  "specFolder": "system-speckit/spec-folder-tooling/008-progress-board/005-commands-and-skills",
+  "description": "A feature that must be asked for by name is not found, and the operator wants to be asked each time",
+  "keywords": [
+    "feature",
+    "must",
+    "asked",
+    "name",
+    "found",
+    "operator",
+    "wants",
+    "time"
+  ],
+  "lastUpdated": "2026-12-30T20:01:18.680Z",
+  "specId": "005",
+  "folderSlug": "commands-and-skills",
+  "parentChain": [
+    "system-speckit",
+    "spec-folder-tooling",
+    "008-progress-board"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

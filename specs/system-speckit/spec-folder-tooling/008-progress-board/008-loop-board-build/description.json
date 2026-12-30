@@ -1,0 +1,29 @@
+{
+  "level": "2",
+  "specFolder": "system-speckit/spec-folder-tooling/008-progress-board/008-loop-board-build",
+  "description": "Seven phases of work by several models need one list that says what is ready, what failed and what is proven",
+  "keywords": [
+    "seven",
+    "phases",
+    "work",
+    "several",
+    "models",
+    "need",
+    "one",
+    "list",
+    "says",
+    "ready",
+    "failed",
+    "proven"
+  ],
+  "lastUpdated": "2026-12-30T20:01:18.681Z",
+  "specId": "008",
+  "folderSlug": "loop-board-build",
+  "parentChain": [
+    "system-speckit",
+    "spec-folder-tooling",
+    "008-progress-board"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

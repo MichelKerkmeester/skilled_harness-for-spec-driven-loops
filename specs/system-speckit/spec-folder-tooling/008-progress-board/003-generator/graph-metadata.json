@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-speckit/spec-folder-tooling/008-progress-board/003-generator",
+  "spec_folder": "system-speckit/spec-folder-tooling/008-progress-board/003-generator",
+  "parent_id": "system-speckit/spec-folder-tooling/008-progress-board",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "progress board generator",
+      "progress board generator plan",
+      "progress board generator tasks",
+      "progress board generator acceptance criteria",
+      "progress board generator goal",
+      "progress board generator implementation summary"
+    ],
+    "key_topics": [
+      "progress",
+      "board",
+      "generator",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "goal",
+      "implementation",
+      "summary",
+      "loop",
+      "keeps"
+    ],
+    "importance_tier": "normal",
+    "status": "draft",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "entities": [],
+    "causal_summary": "A loop keeps its state in JSON lines and nested goals keep theirs in many folders",
+    "created_at": "2026-12-30T19:57:01Z",
+    "last_save_at": "2026-12-30T20:01:19.688Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:d83b03c8fc8d3a3de7cc9915b05f51a463fe05b32a66673c93b46deadb03927c",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "d185ed22b8df8d2978982a66b492dc44c9e8542b7d86136c3e0397d6e68865ea",
+      "plan.md": "b59e1464769810cdc3bd7b54d20a901cd11b6241dfd1fea7317d92fb4b272d20",
+      "tasks.md": "f9171d7621eff63b3573d33fbc0686a8053b1e71d4b7d2070a0b1251924ff60f",
+      "implementation-summary.md": "a1ec3728cf69f96da825eeae563a515e798161408939949186a972650ae779f6"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

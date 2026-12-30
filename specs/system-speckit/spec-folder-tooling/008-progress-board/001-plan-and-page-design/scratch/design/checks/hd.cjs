@@ -1,0 +1,4 @@
+// Usage: node hd.cjs <pub folder> <out>. Full HD pictures of the views of Q and of the Kanban of every version.
+const {chromium}=require('/Volumes/ExternalSSD/worktrees/skilled/830-progress-board/.skilled/skills/sk-design/sk-design-md-generator/backend/node_modules/playwright-core');
+(async()=>{const b=await chromium.launch({executablePath:process.env.HOME+'/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell'});
+await Promise.all([['q','overview'],['q','roadmap'],['q','decisions'],...['q','p','o','n','m'].map(v=>[v,'kanban'])].map(async([v,n])=>{const p=await b.newPage({viewport:{width:1920,height:1080},colorScheme:'dark'});await p.goto('file://'+process.argv[2]+`/${v}.html#${n}`);await p.waitForTimeout(300);await p.screenshot({path:process.argv[3]+`/${n}-${v}.png`});await p.close()}));await b.close()})()

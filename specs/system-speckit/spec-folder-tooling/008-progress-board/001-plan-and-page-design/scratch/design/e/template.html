@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Progress</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17181b);--ink:light-dark(#1c1d21,#e7e7ea);--grey:light-dark(#5d6068,#a3a6ae);--line:light-dark(#e4e5e8,#32343a);--accent:light-dark(#2455c3,#93b2ff);--red:light-dark(#b3261e,#ff8d84)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+nav{position:sticky;top:0;z-index:1;background:var(--bg);display:flex;justify-content:center;gap:8px;padding:8px}
+nav a{min-height:44px;display:flex;align-items:center;padding:0 8px;color:var(--grey);text-decoration:none;border-bottom:2px solid transparent}
+nav a[aria-current]{color:var(--ink);border-color:var(--accent)}
+main{max-width:624px;margin:0 auto;padding:48px 16px 96px}
+main.wide{max-width:1184px;padding-top:32px}
+h1,h2{font-size:16px;font-weight:600}
+h1{color:var(--grey);margin-bottom:24px}
+summary{display:flex;gap:12px;align-items:flex-start;min-height:44px;padding:10px 0;cursor:pointer;list-style:none;overflow-wrap:anywhere}
+summary::-webkit-details-marker{display:none}
+summary:hover .name{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+.name{flex:1;min-width:0}
+.side{color:var(--grey);font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.side.bad{color:var(--red)}
+.mark{flex:none;width:16px;height:16px;margin-top:4px;color:var(--grey)}
+.mark.running,.mark.review,.mark.wait{color:var(--accent)}
+.mark.failed{color:var(--red)}
+.body{padding:0 0 16px 28px;color:var(--grey);overflow-wrap:anywhere}
+.body p{margin-bottom:8px}
+.body .meta,.label,.quiet{font-size:14px;color:var(--grey)}
+.lead summary{font-size:24px;line-height:1.3;font-weight:600}
+.lead .mark{margin-top:8px}
+.advice{padding:0 0 8px 28px;text-wrap:pretty}
+p.lead{font-size:24px;line-height:1.3;font-weight:600}
+.label{margin:48px 0 4px}
+.bar{height:4px;background:var(--line);border-radius:2px;margin:48px 0 8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent)}
+.rest{margin-top:48px}
+.rest>summary{color:var(--grey);border-top:1px solid var(--line)}
+input,select,button{font:inherit;color:inherit;background:var(--bg);min-height:44px;border:0}
+input,select{border-bottom:1px solid var(--line);border-radius:0;max-width:100%}
+input::placeholder{color:var(--grey)}
+.tools{display:flex;flex-wrap:wrap;gap:8px 24px;margin-bottom:32px}
+.tools input{width:240px}
+.tools select{color:var(--grey);width:200px}
+button{color:var(--grey);cursor:pointer;padding:0 0 0 28px;text-align:left}
+.cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:32px;align-items:start}
+.col>summary{border-bottom:1px solid var(--line);margin-bottom:8px;font-weight:600}
+.aside{margin:-16px 0 24px;color:var(--grey)}
+@media(max-width:899px){main.wide{max-width:624px}.cols{grid-template-columns:minmax(0,1fr);gap:8px}}
+@media(min-width:900px){.col>summary{cursor:default}.col>summary:hover .name{color:inherit}}
+@media(max-width:480px){nav{justify-content:space-between;gap:0}main{padding-top:32px}.tools input,.tools select{width:100%}}
+</style>
+</head>
+<body>
+<nav aria-label="Views"></nav>
+<main></main>
+<script>
+const D=/*DATA*/;
+const START='/*VIEW*/';
+const $=(tag,props,...kids)=>{const e=Object.assign(document.createElement(tag),props);e.append(...kids.filter(Boolean));return e};
+const list=a=>Array.isArray(a)?a:[];
+const groups=list(D.groups).map(g=>({...g,items:list(g.items)}));
+const items=groups.flatMap(g=>g.items.map(i=>({...i,group:[g.id,g.title].filter(Boolean).join(' ')})));
+const need=list(D.need),made=list(D.made),other=list(D.other),found=list(D.found);
+const NAMES={open:'Open',running:'Running',review:'Built and in review',done:'Done',unknown:'State unknown',failed:'Failed',wait:'Waiting for you'};
+const stateOf=i=>i.flag==='failed'||i.state==='failed'?'failed':NAMES[i.state]?i.state:'unknown';
+const column=i=>i.state==='failed'?'review':NAMES[i.state]&&i.state!=='wait'?i.state:'unknown';
+const trouble=[...items.filter(i=>stateOf(i)==='failed'),...items.filter(i=>i.flag==='stale'&&stateOf(i)!=='failed'),...items.filter(i=>stateOf(i)==='unknown'&&i.flag!=='stale')];
+const date=s=>{const d=new Date(s);return !s||isNaN(d)?'':d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})};
+
+function mark(state){
+  const NS='http://www.w3.org/2000/svg',s=document.createElementNS(NS,'svg');
+  s.setAttribute('viewBox','0 0 16 16');s.setAttribute('class','mark '+state);s.setAttribute('role','img');s.setAttribute('aria-label',NAMES[state]);
+  const add=(tag,a)=>{const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);s.append(e)};
+  const full=state==='done';
+  add('circle',{cx:8,cy:8,r:6.5,fill:full?'currentColor':'none',stroke:'currentColor','stroke-width':1.5,...(state==='unknown'?{'stroke-dasharray':'2.5 2.6'}:{})});
+  if(state==='running')add('path',{d:'M8 4a4 4 0 0 1 0 8z',fill:'currentColor'});
+  if(state==='review')add('path',{d:'M8 8V4a4 4 0 1 1-4 4z',fill:'currentColor'});
+  if(state==='failed')add('path',{d:'M5.8 5.8l4.4 4.4M10.2 5.8l-4.4 4.4',stroke:'currentColor','stroke-width':1.5});
+  return s;
+}
+function line(state,name,side,body,cls){
+  return $('details',{className:cls||''},$('summary',{},mark(state),$('span',{className:'name',textContent:name||'Untitled'}),side&&$('span',{className:'side'+(side==='Failed'?' bad':''),textContent:side})),body&&$('div',{className:'body'},...body));
+}
+const p=(textContent,className)=>textContent?$('p',{textContent,className:className||''}):null;
+const itemLine=i=>line(stateOf(i),i.title,stateOf(i)==='failed'?'Failed':i.flag==='stale'?'Changed':'',[
+  p(i.flag==='stale'?'Changed since its check.':stateOf(i)==='failed'?'Its check failed.':''),p(i.note),
+  p([NAMES[stateOf(i)],i.group,i.id&&'Number '+i.id,date(i.at)].filter(Boolean).join(' · '),'meta'),p(i.proof&&'Proof: '+i.proof,'meta')]);
+const needLine=(n,cls)=>line('wait',n.title,'',[p(n.detail),p(n.group,'meta')],cls);
+const waiting=(n,cls)=>$('div',{className:cls||''},needLine(n,cls),p(n.advice,'advice'));
+const otherLine=o=>line(stateOf(o),o.title,'',[p(o.note),p([NAMES[stateOf(o)],o.kind,date(o.at)].filter(Boolean).join(' · '),'meta'),p(o.evidence&&'Proof: '+o.evidence,'meta')]);
+const section=(title,rows,empty)=>[$('h2',{className:'label',textContent:title}),...(rows.length?rows:[p(empty,'quiet')])];
+
+const views={
+overview(){
+  const running=[...items.filter(i=>stateOf(i)==='running').map(itemLine),...other.filter(o=>o.state==='running').map(otherLine)];
+  const done=items.filter(i=>stateOf(i)==='done'),first=trouble[0];
+  let lead;
+  if(need.length)lead=waiting(need[0],'lead');
+  else if(first){lead=itemLine(first);lead.className='lead'}
+  else lead=p(D.now||'Nothing needs you.','lead');
+  if(running.length>3){const more=running.splice(3);running.push($('details',{},$('summary',{},$('span',{className:'name quiet',textContent:more.length+' more running'})),...more))}
+  const pct=items.length?Math.round(done.length*100/items.length):0;
+  const bar=$('div',{className:'bar',role:'progressbar',ariaLabel:'Work done, '+pct+' percent',ariaValueNow:pct,ariaValueMin:0,ariaValueMax:100},$('i'));
+  bar.firstChild.style.width=pct+'%';
+  const extra=need.length>1?need.length-1+' more '+(need.length>2?'decisions':'decision'):'';
+  const rest=$('details',{className:'rest'},$('summary',{},$('span',{className:'name',textContent:'Everything else'}),extra&&$('span',{className:'side',textContent:extra})));
+  if(need.length>1)rest.append(...section('Also waiting',need.slice(1).map(n=>waiting(n))));
+  rest.append(
+    ...section('In trouble: '+trouble.length,trouble.map(itemLine),'Nothing is in trouble.'),
+    ...section('Latest results',[...done].sort((a,b)=>String(b.at||'').localeCompare(String(a.at||''))).slice(0,5).map(itemLine),'No results yet.'),
+    ...section('Other work',other.map(otherLine),'No other work.'),
+    ...section('Things found',found.map(f=>line('done',f.title,'',[p(f.detail)])),'Nothing found yet.'),
+    ...section('About',[p(D.purpose),p(D.now),p([D.kind&&D.kind[0].toUpperCase()+D.kind.slice(1),date(D.at)&&'Updated '+date(D.at)+' at '+String(D.at).slice(11,16),D.sample&&'Sample data'].filter(Boolean).join(' · '),'quiet')].filter(Boolean),'No description.'));
+  return [$('h1',{textContent:D.title||'Progress'}),lead,
+    ...section('Running now',running,'Nothing is running now.'),
+    bar,p(items.length?done.length+' of '+items.length+' done':'No work items yet.','quiet'),rest];
+},
+roadmap(){
+  const current=groups.find(g=>g.items.some(i=>i.state==='running'));
+  const rows=groups.map(g=>{
+    const n=g.items.filter(i=>stateOf(i)==='done').length;
+    const state=n&&n===g.items.length?'done':n||g.items.some(i=>i.state==='running'||i.state==='review')?'running':'open';
+    const row=line(state,g.title,n+' of '+g.items.length,g.items.length?g.items.map(i=>itemLine({...i,group:[g.id,g.title].filter(Boolean).join(' ')})):[p('No items in this group.')]);
+    row.open=g===current;return row;
+  });
+  const running=other.some(o=>o.state==='running');
+  return [$('h1',{textContent:'Roadmap'}),...(rows.length?rows:[p('No groups yet.','quiet')]),
+    $('div',{className:'rest'},line(running?'running':other.length&&other.every(o=>o.state==='done')?'done':'open','Other work',other.filter(o=>o.state==='done').length+' of '+other.length,other.length?other.map(otherLine):[p('No other work.')]))];
+},
+kanban(){
+  const wide=matchMedia('(min-width:900px)'),all={},opened={running:true};
+  const search=$('input',{type:'search',placeholder:'Search work',ariaLabel:'Search work'});
+  const pick=$('select',{ariaLabel:'Group'},$('option',{value:'',textContent:'All groups'}),...[...new Set(items.map(i=>i.group))].map(g=>$('option',{value:g,textContent:g||'No group'})));
+  const board=$('div');
+  const draw=()=>{
+    const q=search.value.trim().toLowerCase();
+    const shown=items.filter(i=>(!pick.selectedIndex||i.group===pick.value)&&[i.title,i.id,i.note].join(' ').toLowerCase().includes(q));
+    const unknown=shown.filter(i=>column(i)==='unknown');
+    const cols=$('div',{className:'cols'},...['open','running','review','done'].map(key=>{
+      let rows=shown.filter(i=>column(i)===key);
+      if(key==='done')rows.sort((a,b)=>String(b.at||'').localeCompare(String(a.at||'')));
+      const box=$('details',{className:'col',open:wide.matches||!!opened[key]||!!q},$('summary',{},$('span',{className:'name',textContent:NAMES[key]}),$('span',{className:'side',textContent:rows.length})),...(all[key]?rows:rows.slice(0,5)).map(itemLine));
+      if(!all[key]&&rows.length>5)box.append($('button',{type:'button',textContent:'Show '+(rows.length-5)+' more',onclick(){all[key]=opened[key]=true;draw()}}));
+      if(!rows.length)box.append(p('Nothing here.','quiet'));
+      const head=box.firstChild;
+      head.onclick=e=>{if(wide.matches)e.preventDefault();else opened[key]=!box.open};
+      if(wide.matches)head.tabIndex=-1;
+      return box;
+    }));
+    board.replaceChildren(...[unknown.length&&$('details',{className:'aside'},$('summary',{},mark('unknown'),$('span',{className:'name',textContent:unknown.length+' with state unknown'})),...unknown.map(itemLine)),cols].filter(Boolean));
+  };
+  search.oninput=pick.onchange=draw;wide.onchange=draw;draw();
+  return [$('div',{className:'tools'},search,pick),board];
+},
+decisions(){
+  const search=$('input',{type:'search',placeholder:'Search decisions',ariaLabel:'Search decisions'});
+  const out=$('div');
+  const draw=()=>{
+    const q=search.value.trim().toLowerCase(),has=d=>[d.title,d.detail,d.advice,d.group].join(' ').toLowerCase().includes(q);
+    const wait=need.filter(has),old=made.filter(has);
+    out.replaceChildren(...section('Waiting for you',wait.map(n=>waiting(n)),q?'No waiting decision matches.':'No decision is waiting.'),
+      ...(old.length?[...new Set(old.map(d=>d.group||'Other'))].flatMap(g=>section(g,old.filter(d=>(d.group||'Other')===g).map(d=>line('done',d.title,'',[p(d.detail),p(date(d.at),'meta')])))):section('Made',[],q?'No past decision matches.':'No decisions made yet.')));
+  };
+  search.oninput=draw;draw();
+  return [$('div',{className:'tools'},search),out];
+}};
+
+const nav=document.querySelector('nav'),main=document.querySelector('main');
+for(const v in views)nav.append($('a',{href:'#'+v,textContent:v[0].toUpperCase()+v.slice(1)}));
+function show(){
+  const hash=location.hash.slice(1),view=Object.hasOwn(views,hash)?hash:Object.hasOwn(views,START)?START:'overview';
+  for(const a of nav.children)a.hash==='#'+view?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
+  main.className=view==='kanban'?'wide':'';
+  main.replaceChildren(...views[view]().filter(Boolean));
+  document.title=(D.title||'Progress')+' · '+view[0].toUpperCase()+view.slice(1);
+  scrollTo(0,0);
+}
+addEventListener('hashchange',show);
+addEventListener('keydown',e=>{
+  if(e.key!=='Escape')return;
+  const d=e.target.closest?.('details[open]:not(.col)');
+  if(d){d.open=false;d.querySelector('summary').focus()}
+});
+show();
+</script>
+</body>
+</html>

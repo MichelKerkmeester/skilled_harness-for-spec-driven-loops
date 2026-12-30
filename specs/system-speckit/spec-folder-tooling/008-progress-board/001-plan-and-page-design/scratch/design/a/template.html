@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Progress board</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--ink:light-dark(#151413,#f3efe9);--dim:light-dark(#524d47,#b8b0a6);--panel:light-dark(#fff,#24211e);--tray:light-dark(#dedad3,#1e1b19);--line:light-dark(#b9b3aa,#4a443e);--hot:light-dark(#a92c16,#ff8a70);--on:light-dark(#fff,#171513);--warn:light-dark(#f6c445,#e9b535);--wink:#1b1503}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Avenir Next",Avenir,"Segoe UI Variable Text","Segoe UI",Roboto,system-ui,sans-serif;overflow-wrap:anywhere}
+.wrap{max-width:1240px;margin:auto;padding:0 max(16px,3vw)}
+header.wrap{padding-top:22px}main.wrap{padding-bottom:64px}
+h1{font-size:clamp(28px,4vw,38px);line-height:1.1;margin:0}h2{font-size:22px;line-height:1.2;margin:0 0 10px}h3{font-size:16px;line-height:1.3;margin:0}
+p{margin:0;max-width:72ch}a{color:inherit}.dim,small{color:var(--dim);font-size:14px}.now{font-weight:600;margin-top:4px}
+nav{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line);margin-top:8px}nav div{display:flex;overflow-x:auto}
+nav a{flex:none;display:flex;align-items:center;gap:6px;min-height:48px;padding:0 14px;text-decoration:none;color:var(--dim);font-weight:600;border-bottom:3px solid transparent}
+nav a[aria-current]{color:var(--ink);border-color:var(--hot)}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--hot);outline-offset:1px}
+section{margin-top:28px}[hidden]{display:none!important}
+.top{margin-top:18px}.head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 20px}.head h2{font-size:clamp(24px,3vw,32px);margin:0}
+.alerts{display:flex;flex-wrap:wrap;gap:8px}
+.pill{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 14px;border-radius:8px;text-decoration:none;font-weight:600;background:var(--warn);color:var(--wink)}
+.pill.you{background:var(--ink);color:var(--bg)}
+.ribbon{display:flex;gap:7px;margin-top:8px}.ribbon a{display:block;min-height:52px;padding-top:6px;text-decoration:none;font-size:13px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:4px}
+.bar{display:flex;gap:2px;height:26px;align-items:flex-end}.bar i{flex:1 1 0;height:20px;border-radius:3px;border:1.5px solid var(--line)}
+i.done{background:var(--ink);border-color:var(--ink)!important}i.review{background:linear-gradient(135deg,var(--ink) 50%,transparent 50%);border-color:var(--ink)!important}i.running{background:var(--hot);border-color:var(--hot)!important}
+i.unknown{background:repeating-linear-gradient(45deg,var(--ink) 0 2px,var(--warn) 2px 5px);border-color:var(--ink)!important}.bar i.flag{height:26px;background:var(--warn);border:2px solid var(--ink)!important}
+.key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;margin-top:4px}.key span{display:inline-flex;align-items:center;gap:6px}.key i{width:14px;height:12px;border-radius:3px;border:1.5px solid var(--line)}.key i.flag{background:var(--warn);border:2px solid var(--ink)}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:start}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 36px;align-items:start}
+.stack{display:grid;gap:8px}.need{background:var(--ink);color:var(--bg);border-radius:10px;padding:14px 16px}.need small{color:inherit;opacity:.8}.need .advice{margin-top:10px;padding-top:8px;border-top:1px solid color-mix(in srgb,currentColor 35%,transparent);font-weight:600}
+.card{background:var(--panel);border-radius:8px;padding:11px 13px}.card h3{margin:2px 0}.card p{font-size:15px}
+a.card{display:block;text-decoration:none}.run{border:2px solid var(--hot)}
+.flagchip{display:inline-flex;align-items:center;gap:5px;padding:1px 8px;border-radius:5px;background:var(--warn);color:var(--wink);font-size:13px;font-weight:700}
+.flagchip.stale{border:1.5px dashed var(--wink)}
+svg{width:15px;height:15px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.meta{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;justify-content:space-between}
+.proof{display:flex;gap:6px;align-items:flex-start;margin-top:8px;padding-top:7px;border-top:1px solid var(--line);font-size:14px;font-weight:600}.proof svg{margin-top:3px}
+.list>div{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:4px 14px;padding:10px 0;border-top:1px solid var(--line)}.list.plain>div{display:block}.list p{font-size:15px}
+.row{border-top:1px solid var(--line);padding:6px 0}.line{display:flex;gap:10px;align-items:center}
+.go{flex:1;display:grid;grid-template-columns:minmax(0,16em) minmax(0,1fr) 6.5em;gap:4px 16px;align-items:center;min-height:52px;padding:4px 8px;text-decoration:none;border-radius:8px}.go:hover{background:var(--panel)}.go .count{text-align:right;font-variant-numeric:tabular-nums}
+button{font:inherit;color:var(--ink);background:transparent;border:1.5px solid var(--line);border-radius:8px;min-height:44px;padding:4px 14px;cursor:pointer}.line button{width:10em;flex:none;font-size:14px}
+.items{margin:4px 0 8px;padding:0 12px;background:var(--panel);border-radius:8px}.items>div{display:grid;grid-template-columns:5em minmax(0,1fr) minmax(0,13em);gap:4px 12px;padding:9px 0;border-top:1px solid var(--line);font-size:15px}.items>div:first-child{border:0}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 12px;min-height:44px;flex:1 1 220px;max-width:420px}
+.strip{border:2px dashed var(--ink);border-radius:10px;padding:12px;margin-bottom:16px}.strip h2{font-size:17px;display:flex;gap:8px;align-items:center}.strip .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:8px}
+.board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:start}.col{background:var(--tray);border-radius:10px;padding:10px;display:grid;gap:8px}
+.col h2{display:flex;justify-content:space-between;gap:8px;font-size:17px;margin:0;padding:2px 2px 8px;border-bottom:3px solid var(--ink)}.col.running h2{border-color:var(--hot);color:var(--hot)}
+details{border-top:1px solid var(--line)}summary{cursor:pointer;min-height:44px;padding:10px 2px;font-weight:600;font-size:15px}details>div{display:grid;gap:8px;padding-bottom:8px}
+@media(max-width:980px){.three{grid-template-columns:repeat(2,minmax(0,1fr))}.board{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){.three,.two,.board{grid-template-columns:minmax(0,1fr)}.board .running{order:-2}.board .review{order:-1}.ribbon{gap:3px}.ribbon a{font-size:0}.ribbon .bar{gap:1px}.ribbon .bar i{border-width:1px}
+.line{flex-wrap:wrap;justify-content:flex-end}.go{flex-basis:100%;grid-template-columns:minmax(0,1fr) auto}.go .bar{grid-row:2;grid-column:1/-1}.items>div{grid-template-columns:4.5em minmax(0,1fr)}.items>div :last-child{grid-column:2}.list>div{grid-template-columns:minmax(0,1fr)}nav a{padding:0 9px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="wrap"><h1 id="title"></h1><p id="purpose"></p><p class="now" id="now"></p><p class="dim" id="at"></p></header>
+<nav aria-label="Views"><div class="wrap" id="tabs"></div></nav>
+<main class="wrap">
+<div data-v="overview" id="overview-page"></div>
+<div data-v="roadmap" id="roadmap-page"></div>
+<div data-v="kanban"><div class="tools"><input id="q" type="search" placeholder="Search number, title or note" aria-label="Search the cards"><select id="f" aria-label="Group"></select></div><div id="strip"></div><div class="board" id="board"></div></div>
+<div data-v="decisions" id="decisions-page"></div>
+</main>
+<script>
+const D=/*DATA*/;
+const $=id=>document.getElementById(id);
+const h=(tag,a,...kids)=>{const n=document.createElement(tag);for(const k in a||{}){const v=a[k];if(v===false||v==null)continue;if(k.startsWith('on'))n[k]=v;else n.setAttribute(k,v===true?'':v)}n.append(...kids.flat().filter(x=>x!==null&&x!==undefined&&x!==false&&x!==''));return n};
+const ICON={failed:'<circle cx="8" cy="8" r="6.5"/><path d="M5.5 5.5l5 5m0-5l-5 5"/>',stale:'<circle cx="8" cy="8" r="6.5"/><path d="M8 4.5V8l2.5 1.5"/>',unknown:'<circle cx="8" cy="8" r="6.5"/><path d="M6 6.2c0-2.6 4-2.6 4 0 0 1.4-2 1.4-2 3M8 11.5v.1"/>',proof:'<path d="M2.5 8.5l3.5 3.5 7.5-8"/>',other:'<path d="M8 2l6.5 11.5h-13zM8 6.5v3M8 11.5v.1"/>'};
+const icon=k=>{const s=document.createElement('span');s.innerHTML='<svg viewBox="0 0 16 16" aria-hidden="true">'+(ICON[k]||ICON.other)+'</svg>';return s.firstChild};
+const NAME={open:'Open',running:'Running',review:'Built, in review',done:'Done',unknown:'Unknown'};
+const state=s=>NAME[s]?s:'unknown';
+const cap=s=>{s=String(s).replace(/[_-]+/g,' ');return s.charAt(0).toUpperCase()+s.slice(1)};
+const many=(n,one,more)=>n+' '+(n===1?one:more||one+'s');
+const groups=(D.groups||[]).map(g=>({...g,label:[g.id,g.title].filter(Boolean).join(' '),items:(g.items||[])}));
+groups.forEach(g=>g.items=g.items.map(i=>({...i,state:state(i.state),g})));
+const all=groups.flatMap(g=>g.items),other=D.other||[],need=D.need||[],made=D.made||[],found=D.found||[];
+const count=(list,s)=>list.filter(i=>i.state===s).length;
+const trouble=all.filter(i=>i.flag||i.state==='unknown').sort((a,b)=>(a.flag==='failed'?0:a.flag?1:2)-(b.flag==='failed'?0:b.flag?1:2));
+const kindOf=i=>i.flag||'unknown';
+const chip=k=>h('span',{class:'flagchip '+(k==='stale'?'stale':'')},icon(k),cap(k));
+const when=(s,time=true)=>{if(!s)return'';const d=new Date(s.length>10?s:s+'T00:00');if(isNaN(d))return String(s);const now=new Date(D.at||Date.now()),days=Math.round((new Date(now).setHours(0,0,0,0)-new Date(d).setHours(0,0,0,0))/864e5);
+const day=days===0?'Today':days===1?'Yesterday':d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:d.getFullYear()===now.getFullYear()?undefined:'numeric'});return day+(time&&s.length>10?', '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):'')};
+const empty=t=>h('p',{class:'dim'},t);
+const sec=(title,...kids)=>h('section',null,h('h2',null,title),...kids);
+const bar=items=>{const b=h('span',{class:'bar','aria-hidden':'true'});
+if(items.length<=40&&all.length<=90)items.forEach(i=>b.append(h('i',{class:i.state+(i.flag?' flag':''),title:i.id+' '+i.title+': '+NAME[i.state]+(i.flag?', '+i.flag:'')})));
+else{const part=(c,n)=>n&&b.append(h('i',{class:c,style:'flex:'+n+' 1 0'}));part('done',items.filter(i=>i.state==='done'&&!i.flag).length);part('review',items.filter(i=>i.state==='review'&&!i.flag).length);part('running',items.filter(i=>i.state==='running'&&!i.flag).length);part('flag',items.filter(i=>i.flag).length);part('unknown',items.filter(i=>i.state==='unknown'&&!i.flag).length);part('',items.filter(i=>i.state==='open'&&!i.flag).length)}
+return b};
+const summary=items=>Object.keys(NAME).map(s=>count(items,s)&&count(items,s)+' '+NAME[s].toLowerCase()).filter(Boolean).join(', ')||'no items';
+const toBoard=(e,g,q)=>{e.preventDefault();$('f').value=g;$('q').value=q||'';draw();if(location.hash==='#kanban')show();else location.hash='kanban';scrollTo(0,0)};
+const needCard=n=>h('article',{class:'need'},h('small',null,n.group),h('h3',null,n.title),h('p',null,n.detail),n.advice&&h('p',{class:'advice'},'Advice: '+n.advice));
+const needs=()=>need.length?h('div',{class:'stack'},need.map(needCard)):empty('No decision waits for you.');
+const itemCard=(i,cls)=>h('a',{class:'card '+(cls||''),href:'#kanban',onclick:e=>toBoard(e,i.g.id,i.id)},h('div',{class:'meta'},h('small',null,i.id+', '+i.g.title),(i.flag||i.state==='unknown')&&chip(kindOf(i))),h('h3',null,i.title),h('p',null,i.note),i.at&&h('small',null,when(i.at)));
+function overview(){
+const done=count(all,'done'),kinds={};trouble.forEach(i=>kinds[kindOf(i)]=(kinds[kindOf(i)]||0)+1);
+const anchor=id=>e=>{e.preventDefault();$(id).scrollIntoView({block:'center'})};
+const top=h('div',{class:'top'},h('div',{class:'head'},h('h2',null,all.length?done+' of '+many(all.length,'item')+' done ('+Math.floor(done*100/all.length)+'%)':'No items are planned yet.'),
+h('div',{class:'alerts'},Object.entries(kinds).map(([k,n])=>h('a',{class:'pill',href:'#overview',onclick:anchor('trouble')},icon(k),n+' '+String(k).toLowerCase())),need.length>0&&h('a',{class:'pill you',href:'#decisions'},many(need.length,'decision waits','decisions wait')+' for you'))),
+h('div',{class:'ribbon'},groups.filter(g=>g.items.length).map(g=>h('a',{href:'#kanban',style:'flex:'+g.items.length+' 1 0','aria-label':g.label+': '+summary(g.items),title:g.label,onclick:e=>toBoard(e,g.id)},bar(g.items),g.items.length>2?g.label:g.id))),
+h('div',{class:'key'},Object.keys(NAME).filter(s=>s!=='unknown'||count(all,s)).map(s=>h('span',null,h('i',{class:s}),NAME[s]+' '+count(all,s))),all.some(i=>i.flag)&&h('span',null,h('i',{class:'flag'}),'Flagged '+all.filter(i=>i.flag).length)));
+const running=all.filter(i=>i.state==='running'),results=all.filter(i=>i.at&&(i.state==='done'||i.state==='review')).sort((a,b)=>b.at.localeCompare(a.at));
+const more=(n,text)=>n>0&&h('p',{class:'dim'},text.replace('#',n));
+$('overview-page').append(top,h('div',{class:'three'},sec('Waiting for you',needs()),
+h('section',{id:'trouble'},h('h2',null,'Trouble'),trouble.length?h('div',{class:'stack'},trouble.slice(0,4).map(i=>itemCard(i)),trouble.length>4&&h('a',{class:'pill',href:'#kanban',onclick:e=>toBoard(e,'')},(trouble.length-4)+' more on the Kanban page')):empty('Nothing is failed, stale or unknown.')),
+sec('Running now',running.length?h('div',{class:'stack'},running.slice(0,5).map(i=>itemCard(i,'run')),more(running.length-5,'# more running items are on the Kanban page.')):empty('Nothing runs right now.'))),
+h('div',{class:'two'},sec('Latest results',results.length?h('div',{class:'list'},results.slice(0,6).map(i=>h('div',null,h('small',null,when(i.at)),h('div',null,h('h3',null,i.title),h('small',null,i.id+', '+NAME[i.state]+(i.state==='done'?'. Proof: '+(i.proof||'none recorded'):'')),i.flag&&h('div',null,chip(i.flag)),h('p',null,i.note)))),more(results.length-6,'# earlier results are on the Kanban page.')):empty('There are no dated results yet.')),
+h('div',null,sec('Other work',otherList()),sec('Things found',found.length?h('div',{class:'list plain'},found.map(f=>h('div',null,h('h3',null,f.title),h('p',null,f.detail)))):empty('Nothing new has been found.')))));
+}
+function otherList(){return other.length?h('div',{class:'list plain'},other.map(o=>h('div',null,h('div',{class:'meta'},h('h3',null,o.title),o.flag&&chip(o.flag)),h('small',null,[o.kind,NAME[state(o.state)],o.at&&when(o.at)].filter(Boolean).join(', ')),h('p',null,o.note),o.evidence&&h('small',null,'Evidence: '+o.evidence)))):empty('There is no other work.')}
+function roadmap(){
+const rows=groups.map(g=>{const list=h('div',{class:'items',hidden:true});
+const fill=()=>list.append(...(g.items.length?g.items.map(i=>h('div',null,h('small',null,i.id),h('div',null,i.title,i.flag&&h('div',null,chip(i.flag))),h('small',null,[NAME[i.state],when(i.at)].filter(Boolean).join(', ')))):[empty('This group has no items.')]));
+const b=h('button',{type:'button','aria-expanded':'false',onclick:()=>{if(!list.firstChild)fill();list.hidden=!list.hidden;b.setAttribute('aria-expanded',!list.hidden);b.textContent=list.hidden?'Show '+many(g.items.length,'item'):'Hide items'}},'Show '+many(g.items.length,'item'));
+const flags=[...new Set(g.items.filter(i=>i.flag||i.state==='unknown').map(kindOf))];
+const row=h('div',{class:'row'},h('div',{class:'line'},h('a',{class:'go',href:'#kanban','aria-label':g.label+': '+summary(g.items)+(flags.length?', '+flags.join(', '):'')+'. Show cards',onclick:e=>toBoard(e,g.id)},h('span',null,h('h3',null,g.label),h('small',null,summary(g.items.filter(i=>i.state!=='done'))==='no items'?'All done':summary(g.items.filter(i=>i.state!=='done'))),flags.length>0&&h('span',{class:'alerts'},flags.map(chip))),bar(g.items),h('span',{class:'count'},count(g.items,'done')+' of '+g.items.length)),b),list);
+return row});
+$('roadmap-page').append(sec('Roadmap',h('div',{class:'key'},Object.keys(NAME).map(s=>h('span',null,h('i',{class:s}),NAME[s])),h('span',null,h('i',{class:'flag'}),'Flagged')),h('div',{class:'head'},h('p',{class:'dim'},'Press a group to see its cards. The figure at the right counts done items.'),rows.length>0&&h('button',{type:'button',onclick:e=>{const open=e.target.textContent==='Show all items';rows.forEach(x=>{const b=x.querySelector('button');if((b.getAttribute('aria-expanded')==='true')!==open)b.click()});e.target.textContent=open?'Hide all items':'Show all items'}},'Show all items')),rows.length?rows:empty('No groups are planned yet.')),sec('Other work',otherList()));
+}
+const card=i=>h('article',{class:'card'},h('div',{class:'meta'},h('small',null,i.id+', '+i.g.title),(i.flag||i.state==='unknown')&&chip(kindOf(i))),h('h3',null,i.title),h('p',null,i.note),i.at&&h('small',null,when(i.at)),i.state==='done'&&h('div',{class:'proof'},icon(i.proof?'proof':'other'),i.proof?'Proof: '+i.proof:'No proof recorded'));
+function paged(box,list,size){let n=0;const more=h('button',{type:'button',onclick:()=>add()});const add=()=>{const next=list.slice(n,n+size);n+=next.length;more.remove();box.append(...next.map(card));if(n<list.length){const left=list.length-n;more.textContent=left>size?'Show '+size+' more of '+left+' left':'Show the last '+left;box.append(more)}};add()}
+function fold(g,list,word){const box=h('div'),d=h('details',null,h('summary',null,g.label+', '+list.length+' '+word),box);d.addEventListener('toggle',()=>{if(d.open&&!box.firstChild)paged(box,list,12)});return d}
+function draw(){
+const q=$('q').value.trim().toLowerCase(),f=$('f').value;
+const hit=all.filter(i=>(!f||i.g.id===f)&&(!q||[i.id,i.title,i.note,i.g.label,i.flag,i.proof].join(' ').toLowerCase().includes(q)));
+const unknown=hit.filter(i=>i.state==='unknown'),strip=$('strip');strip.replaceChildren();
+if(unknown.length){const grid=h('div',{class:'grid'});paged(grid,unknown,8);strip.append(h('div',{class:'strip'},h('h2',null,icon('unknown'),'State unknown: '+many(unknown.length,'item')+', not placed in any column'),grid))}
+$('board').replaceChildren(...['open','running','review','done'].map(s=>{let list=hit.filter(i=>i.state===s);
+if(s==='done')list=[...list].sort((a,b)=>String(b.at||'').localeCompare(String(a.at||'')));else list=[...list].sort((a,b)=>!!b.flag-!!a.flag);
+const col=h('section',{class:'col '+s,style:'margin:0','aria-label':NAME[s]},h('h2',null,h('span',null,NAME[s]),h('span',null,list.length)));
+const long=(s==='open'||s==='done')&&list.length>(q||f?12:5),shown=long?list.slice(0,3):list;
+if(!list.length)col.append(empty(q||f?'No match here.':{open:'Nothing is waiting to start.',running:'Nothing runs right now.',review:'Nothing waits for review.',done:'Nothing is done yet.'}[s]));
+else if(long){const rest=list.slice(3),word=s==='done'?'done':'open';col.append(h('small',null,s==='done'?'The 3 newest':'The next 3'));shown.forEach(i=>col.append(card(i)));col.append(h('small',null,rest.length+' more are folded by group'),h('div',null,groups.map(g=>{const own=rest.filter(i=>i.g===g);return own.length?fold(g,own,word):null}).filter(Boolean)))}
+else paged(col,list,12);
+return col}));
+}
+function decisions(){
+const box=h('div',{class:'two'}),q=h('input',{type:'search',placeholder:'Search the decisions made','aria-label':'Search the decisions made'});
+const fill=()=>{const t=q.value.trim().toLowerCase(),hit=made.filter(m=>!t||[m.group,m.title,m.detail].join(' ').toLowerCase().includes(t));
+box.replaceChildren(...[...new Set(hit.map(m=>m.group||'Other'))].map(g=>sec(g,h('div',{class:'list'},hit.filter(m=>(m.group||'Other')===g).map(m=>h('div',null,h('small',null,when(m.at,false)),h('div',null,h('h3',null,m.title),h('p',null,m.detail))))))));
+if(!hit.length)box.append(empty(made.length?'No decision matches your search.':'No decisions have been made yet.'))};
+q.oninput=fill;fill();
+$('decisions-page').append(sec('Open decisions',need.length?h('div',{class:'three'},need.map(needCard)):empty('No decision waits for you.')),sec('Decisions made',h('div',{class:'tools'},q),box));
+}
+$('title').textContent=document.title=D.title||'Progress board';
+$('purpose').textContent=D.purpose||'';$('now').textContent=D.now||'';
+$('at').textContent=[D.at&&'Updated '+new Date(D.at).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})+', '+String(D.at).slice(11,16),D.kind&&'Run as '+D.kind,D.sample&&'Sample data'].filter(Boolean).join('. ');
+const V=['overview','roadmap','kanban','decisions'];
+$('tabs').append(...V.map(v=>h('a',{href:'#'+v,'data-t':v},cap(v),v==='decisions'&&need.length>0&&h('span',{class:'flagchip','aria-label':need.length+' open'},need.length))));
+$('f').append(h('option',{value:''},'All groups'),...groups.map(g=>h('option',{value:g.id},g.label)));
+$('q').oninput=draw;$('f').onchange=draw;
+const START='/*VIEW*/';
+function show(){const x=location.hash.slice(1),v=V.includes(x)?x:V.includes(START)?START:'overview';
+document.querySelectorAll('[data-v]').forEach(n=>n.hidden=n.dataset.v!==v);
+document.querySelectorAll('nav a').forEach(n=>n.dataset.t===v?n.setAttribute('aria-current','page'):n.removeAttribute('aria-current'))}
+overview();roadmap();decisions();draw();show();addEventListener('hashchange',()=>{show();scrollTo(0,0)});
+</script>
+</body>
+</html>

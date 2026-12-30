@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Progress board</title>
+<style>
+/* Roles of the Skilled Transcriber design system. Dark is its own palette. It has no light look, so light uses its print inks on warm paper. */
+:root{color-scheme:light dark;--zoom:1.1;
+--background-base:light-dark(#faf8f6,#0f0d0b);--background-raised:light-dark(#fff,#181513);--background-hover:light-dark(#f1edea,#1c1916);
+--surface-primary:light-dark(#ece7e3,#201c19);--surface-selected:light-dark(#e6e0db,#26221f);--surface-border:light-dark(#0000002b,#ffffff30);--border-strong:light-dark(#00000080,#ffffff5c);--list-hairline:light-dark(#e6e0db,#24201e);
+--text-primary:light-dark(#0f0d0b,#fff);--text-row:light-dark(#2f3031,#e6e6e6);--text-label:light-dark(#595b5d,#9c9c9d);--text-tertiary:light-dark(#595b5d,#98999a);--accent-text:light-dark(#201c19,#e6e6e6);
+--success:light-dark(#1b6e3c,#59d499);--transcribing:light-dark(#855600,#ffc531);--destructive-text:light-dark(#a61b12,#ff6363);--on-destructive:light-dark(#fff,#000);--chart-track:light-dark(#d2ccc7,#454647);--scrim:#0000004d;
+--status-fill:12%;--floating:0 10px 18px light-dark(#0003,#0009);
+--title:600 calc(20px*var(--zoom))/1.3 var(--font);--pane-title:600 calc(16px*var(--zoom))/1.4 var(--font);--body:400 calc(13px*var(--zoom))/1.5 var(--font);--metadata:400 calc(11px*var(--zoom))/1.5 var(--font);--font:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+--control:42px;--row:44px;--corner-badge:6px;--corner-button:8px;--corner-card:12px;--corner-dialog:16px;--feedback:.12s;--reveal:.2s;--face:var(--background-base)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:112px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--background-base);color:var(--text-primary);font:var(--body);overflow-wrap:anywhere;-webkit-tap-highlight-color:transparent}
+button,select{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0;padding:0;text-align:left}
+a{color:var(--accent-text);text-decoration:none}[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--accent-text);outline-offset:2px;border-radius:var(--corner-button)}
+:root[data-pointer] :focus-visible{outline:none}
+nav a:focus-visible,.row:focus-visible,.tg:focus-visible,.more:focus-visible{outline-offset:-2px}main:focus{outline:none}
+.here{outline:2px solid var(--accent-text);outline-offset:2px;border-radius:var(--corner-button)}
+h1,h2,h3,p,ul,dl,dd{margin:0;padding:0;list-style:none}strong{font-weight:600}
+h1{font:var(--pane-title)}h2,h3{font:var(--body);font-weight:600}
+.soft{color:var(--text-label)}.facts,.n{font:var(--metadata);color:var(--text-tertiary);font-variant-numeric:tabular-nums}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+/* page bar with underline tabs */
+.bar{position:sticky;top:0;z-index:5;background:var(--background-base);border-bottom:1px solid var(--list-hairline)}
+.bar>div,main{max-width:1240px;margin:0 auto;padding:0 24px}
+.bar>div{display:flex;align-items:center;gap:24px;height:55px}
+.name{font:var(--pane-title);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+nav{display:flex;margin:0 -16px 0 auto;height:100%}
+nav a{position:relative;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 16px;color:var(--text-label);white-space:nowrap}
+nav a::after{content:"";position:absolute;inset:auto 16px 0;height:2px;border-radius:1px}
+nav a[aria-current]{color:var(--text-primary);font-weight:600}nav a[aria-current]::after{background:var(--accent-text)}
+nav .n,.tag{font:var(--metadata);display:inline-flex;align-items:center;min-height:calc(20px*var(--zoom));padding:0 8px;border-radius:var(--corner-badge);background:var(--surface-primary);color:var(--text-primary);white-space:nowrap}
+.tag.bad{color:var(--destructive-text);background:color-mix(in srgb,var(--destructive-text) var(--status-fill),transparent)}
+main{padding-top:20px;padding-bottom:64px}
+/* top of the overview */
+.head,.two{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:16px 32px;align-items:start}
+.head{padding:4px 0 16px;border-bottom:1px solid var(--list-hairline);align-items:center}
+.lead{font:var(--title);display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:12px}
+.lead span{font:var(--pane-title);font-variant-numeric:tabular-nums}
+.breakdown{display:flex;align-items:center;flex-wrap:wrap;gap:0 16px;min-height:var(--control);color:var(--text-label)}
+.breakdown:empty{display:none}
+.breakdown a{display:inline-flex;align-items:center;gap:6px;min-height:var(--control)}
+.breakdown a[href$="/trouble"]{color:var(--destructive-text)}
+.breakdown a:hover{text-decoration:underline;text-underline-offset:4px}
+.context{display:grid;gap:6px}.now{color:var(--text-row)}.now strong{margin-right:4px;color:var(--text-primary)}
+.meter{display:block;height:6px;border-radius:6px;overflow:hidden;background:var(--chart-track)}.meter i{display:block;height:100%;border-radius:6px;background:var(--success)}
+.head+.two{margin-top:24px}
+/* sections, rows and cards */
+.two{row-gap:0}
+section{margin-bottom:32px}
+h2{display:flex;gap:8px;align-items:baseline;margin-bottom:8px}.t1>h2{font:var(--pane-title)}.t3>h2{color:var(--text-row)}.sub-h{margin:16px 0 8px;color:var(--text-label)}
+.t3:not(section)>h2{font:var(--pane-title)}
+.fact>p:first-child{font-weight:600}
+/* a made decision keeps its date on the title line, so the list reads in two lines instead of three */
+.made{display:flex;align-items:baseline;justify-content:space-between;gap:2px 12px}.made .facts{flex:none;white-space:nowrap}
+.ask p:not(.facts),.row .soft,.kcard .soft,.fact .soft,.stop .note{color:var(--text-row)}
+.ask a,.kids a.more:not(.asked){gap:8px;font:var(--metadata)}
+.ask a .caret,.kids a.more .caret,dialog .btn .caret{transform:rotate(-90deg)}
+.ask:focus,.ask.here{outline-offset:-2px}
+.t3 .fact{display:grid;gap:2px}
+.under{margin:-4px 0 8px}
+.box,.kcard{background:var(--background-raised);border:1px solid var(--surface-border);border-radius:var(--corner-card);--face:var(--background-raised)}.box{overflow:hidden}
+.box>*+*,.plain>*{border-top:1px solid var(--list-hairline)}
+.row,.ask,.fact,.empty{padding:12px 16px}.plain>*{padding-left:0;padding-right:0}
+.ask{padding:16px}.ask p{margin-top:4px}.ask a{display:inline-flex;align-items:center;min-height:var(--control);margin:4px 0 -10px;color:var(--text-label)}.empty{color:var(--text-label)}
+.row{position:relative;isolation:isolate;display:grid;grid-template-columns:16px minmax(0,1fr) fit-content(45%);gap:2px 10px;width:100%;min-height:var(--row)}
+.row::before{content:"";position:absolute;inset:0;z-index:-1}.plain .row::before{inset:0 -10px;border-radius:var(--corner-button)}
+.sub{grid-column:2/-1}.end{font:var(--metadata);align-self:baseline;text-align:right;color:var(--text-label)}.end.bad{color:var(--destructive-text)}
+.t{font-weight:600}
+.more{display:flex;align-items:center;gap:8px;width:100%;min-height:var(--row);padding:0 16px;color:var(--text-label)}.plain>.more{padding:0}
+.sym{width:16px;height:16px;flex:none;margin-top:3px;fill:var(--face);stroke:var(--text-tertiary);stroke-width:1.5}
+.sym .f{stroke:none}.sym .k{fill:none;stroke-width:1.6;stroke-linecap:round}
+.sym.running{stroke:var(--transcribing)}.sym.running .f{fill:var(--transcribing)}.sym.review,.sym.ask-mark{stroke:var(--accent-text)}.sym.review .f{fill:var(--accent-text)}
+.sym.done{stroke:var(--success)}.sym.done .d{stroke:none;fill:color-mix(in srgb,var(--success) 22%,var(--face))}
+.sym.bad .f{fill:var(--destructive-text)}.sym.bad .k{stroke:var(--on-destructive)}
+.caret{width:12px;height:12px;flex:none;fill:none;stroke:var(--text-label);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}.name-of[data-open]>.caret,.less .caret{transform:rotate(180deg)}
+/* controls */
+.tools{display:flex;flex-wrap:wrap;gap:8px;min-height:var(--control);margin-bottom:12px;align-items:center}.tools h1{margin-right:auto;display:flex;gap:8px;align-items:baseline}
+.pop{position:relative;display:flex;align-items:center;min-width:0}.tools h1{flex-wrap:wrap;min-width:0}
+select,.btn{min-height:var(--control);border:1px solid var(--surface-border);border-radius:var(--corner-button);background:var(--background-raised);padding:0 14px}
+select{appearance:none;width:100%;max-width:280px;padding-right:34px;font-weight:600;text-overflow:ellipsis}.pop .caret{position:absolute;right:12px;pointer-events:none}
+.btn{display:inline-flex;text-align:center;align-items:center;justify-content:center;gap:8px;font-weight:600;color:var(--text-primary)}
+.btn[aria-pressed=true]{background:var(--surface-selected);border-color:var(--border-strong)}
+.btn[aria-pressed=true]::before{content:"✓"}
+.btn.text{background:none;border-color:transparent;color:var(--text-label)}
+.group{--inset:20px;--rail:calc(var(--inset) + 9px);--indent:calc(var(--inset) + 32px);--gap:12px;position:relative}
+.group:not(:last-child){padding-bottom:var(--gap)}
+.tg{background:var(--background-raised);--face:var(--background-raised)}
+.name-of .facts{display:inline-block;min-width:36px}
+.stop:focus-visible,.kids .more:focus-visible{outline-offset:-2px}
+.stop .note:empty{display:none}
+.stop .end{grid-column:-2;grid-row:1}
+.kids .empty,.kids .more{position:relative;padding-inline:var(--indent) var(--inset)}
+/* roadmap: one line from the first item to the last */
+.stop{position:relative;display:grid;grid-template-columns:20px 72px minmax(0,4fr) minmax(0,6fr) minmax(156px,20%);gap:0 12px;align-items:baseline;width:100%;min-height:var(--row);padding:11px var(--inset)}
+.stop>.sym,.tg>.sym{position:relative;z-index:1;justify-self:center;align-self:start}
+.group:not(:last-child)::after,.stop::after,.tg::after,.kids .more::after,.kids .empty::after{content:"";position:absolute;left:var(--rail);top:0;bottom:0;width:2px;background:var(--chart-track);pointer-events:none}
+.group:not(:last-child)::after{top:auto;height:var(--gap)}
+.stop.done::after,.tg.done::after,.group.full::after,.group.full .more::after{background:var(--success)}
+.group:first-child>.tg::after{top:50%}.group:last-child>.tg[aria-expanded=false]::after,.group:last-child:has(.kids>.empty:only-child)>.tg::after{bottom:50%}.group:last-child .stop.last::after{bottom:calc(100% - 22px)}
+.tg{position:relative;display:grid;grid-template-columns:20px minmax(0,1fr) fit-content(42%) 120px 100px;gap:4px 12px;align-items:center;width:100%;min-height:56px;padding:8px var(--inset)}
+.tg>.sym{align-self:center;margin:0;width:20px;height:20px}
+.name-of{display:flex;align-items:center;gap:8px;min-width:0}.tags{display:flex;flex-wrap:wrap;gap:4px 6px;justify-content:flex-end}.tg>.facts{text-align:right}
+.stop,.tg,.kids .more{border-radius:var(--corner-button)}
+.group:last-child .kids a.more:not(.asked)::after,.group:last-child .kids .empty::after{display:none}.group:last-child .asked:has(+.empty)::after{bottom:50%}
+.stop .t{font-weight:400}.stop.live .t{font-weight:600}.asked{color:var(--text-primary)!important}
+.kids .more .sym{position:absolute;left:calc(var(--inset) + 2px);z-index:1;margin:0}
+/* kanban: what runs, what broke and what is in review take the wide first columns, so Open waits last in a narrow lane */
+.board{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1.15fr) minmax(0,1fr) minmax(0,.9fr);align-items:start;gap:12px}
+.stack{display:grid;gap:12px;align-content:start;grid-column:1;grid-row:1}
+.col{--tone:var(--text-label);--lane:color-mix(in srgb,var(--tone) 8%,var(--background-base));--face:var(--lane);background:var(--lane);border-radius:var(--corner-card);padding:0 8px 8px}
+.col.running{--tone:var(--transcribing)}.col.unknown{--tone:var(--destructive-text)}
+.col.review{--tone:light-dark(#116594,#56c2ff);grid-column:2;grid-row:1}.col.done{--tone:var(--success);grid-column:3;grid-row:1}.col.open{grid-column:4;grid-row:1}
+/* the lane note sits inside the lane header, right above the cards it explains */
+.lane-head{position:sticky;top:56px;z-index:2;background:var(--lane);border-radius:var(--corner-card) var(--corner-card) 0 0;margin:0 -8px;padding:10px 10px 8px}
+.col h2{align-items:center;gap:8px;margin:0;color:var(--tone);font:var(--metadata);font-weight:600}
+/* the count stands at the right edge of its lane header, so the counts of all lanes line up for a fast scan */
+.col h2 .n{color:inherit;font-weight:600;margin-left:auto}
+.lane-note{margin-top:4px;color:var(--text-label);font:var(--metadata)}
+.lane-label{display:flex;align-items:center;gap:6px;border-radius:var(--corner-badge);padding:3px 8px;background:color-mix(in srgb,var(--tone) var(--status-fill),var(--lane));color:var(--text-primary)}
+.lane-label .sym{margin:0;fill:none}.lane-label .review{stroke:var(--tone)}.lane-label .review .f{fill:var(--tone)}
+.col ul{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.col:focus{outline:none}
+.kcard{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;align-content:start;width:100%;padding:12px;border-radius:var(--corner-button)}
+.kcard:hover{border-color:var(--border-strong)}.kcard .facts{margin-top:2px}
+/* Open cards are tighter and fewer, so the waiting work never outweighs the running work; titles keep their size */
+.col.open .kcard{padding:8px 10px;gap:2px;min-height:44px}
+.col.open .kcard .facts{margin-top:0}
+.flag{display:flex;gap:6px;color:var(--destructive-text)}.col .empty{padding:8px}.col .more{border-radius:var(--corner-button);padding:0 8px}
+.pick{display:none}.none{padding:48px 16px;text-align:center}.none .btn{margin-top:16px}
+/* details of one item */
+dialog{position:fixed;margin:0;inset:0 0 0 auto;width:min(480px,100%);height:100%;max-height:100%;max-width:100%;border:0;border-left:1px solid var(--surface-border);padding:0;background:var(--background-raised);--face:var(--background-raised);color:var(--text-primary);box-shadow:var(--floating);overscroll-behavior:contain}
+dialog::backdrop{background:var(--scrim)}
+dialog .top{position:sticky;top:0;z-index:2;background:var(--background-raised);display:flex;justify-content:space-between;align-items:center;gap:16px;padding:7px 16px 7px 24px;border-bottom:1px solid var(--list-hairline)}
+.mk{display:inline-flex;gap:8px}
+/* the panel keeps the red trouble word of the rows, so a bad state never reads as calm */
+dialog .top .mk.bad{color:var(--destructive-text)}
+dialog .body{padding:24px 24px 32px}dialog h2{font:var(--pane-title);display:block}
+dl{display:grid;grid-template-columns:104px minmax(0,1fr);gap:8px 12px;margin:24px 0}dt{color:var(--text-label)}
+/* one answer to the pointer: a row, card, fold and button change their face */
+.row:active::before,.stop:active,.tg:active,.kcard:active,.more:active,.btn:active{background:var(--surface-selected)}
+.kcard>*{grid-column:1/-1}
+@media(hover:hover){.row:hover::before,.stop:hover,.tg:hover,.kcard:hover,.more:hover,.btn:hover{background:var(--background-hover)}.row:hover,.stop:hover,.tg:hover,.kcard:hover,.more:hover{--face:var(--background-hover)}
+nav a:hover,.more:hover,.ask a:hover{color:var(--text-primary)}.ask a:hover{text-decoration:underline;text-underline-offset:4px}.tg:hover .caret,.more:hover .caret{stroke:var(--text-primary)}}
+@media(pointer:coarse){:root{--control:44px}select{font-size:16px}}
+@media(prefers-contrast:more){:root{--surface-border:var(--border-strong);--list-hairline:var(--surface-border)}}
+@media(prefers-reduced-motion:no-preference){.btn,.kcard,.tg,.stop,.more,nav a{transition:background-color var(--feedback),color var(--feedback)}.caret{transition:transform var(--reveal)}dialog[open]{animation:in var(--reveal) ease-out}@keyframes in{from{opacity:0;transform:translateX(24px)}}}
+@media(min-width:961px){.title{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}/* a stop without a note gives its title the note's width, so long titles keep one line */.stop:has(.note:empty) .t{grid-column:3/5}}
+@media(max-width:960px){
+.name{display:none}nav{margin:0 auto}
+.two,.head{grid-template-columns:minmax(0,1fr)}
+.head{gap:12px}.two{gap:0}.head .context{gap:4px}
+.tg{grid-template-columns:20px minmax(0,1fr) fit-content(42%) 100px}.tg .meter{display:none}
+.stop{grid-template-columns:20px 72px minmax(0,1fr) auto}.stop .note{grid-column:3/-1;grid-row:2}.stop .end{grid-column:4;grid-row:1}
+/* two by two: running and review on the first screen, done and the waiting Open below */
+.board{grid-template-columns:repeat(2,minmax(0,1fr))}.stack{grid-column:1;grid-row:1}.col.review{grid-column:2;grid-row:1}.col.done{grid-column:1;grid-row:2}.col.open{grid-column:2;grid-row:2}}
+@media(max-width:760px){
+.tools h1{width:100%}
+.tg{grid-template-columns:20px minmax(0,1fr) auto;padding:10px var(--inset)}.tg .tags{grid-column:2/-1;grid-row:2;justify-content:flex-start}.tg .tags:empty{display:none}
+}
+@media(max-width:620px){
+html{scroll-padding-top:136px}.bar>div,main{padding-left:16px;padding-right:16px}main{padding-top:12px}
+nav{width:100%;margin:0}nav a{flex:1 1 auto;padding:0 4px}nav a::after{inset:auto 4px 0}
+.head+.two{margin-top:20px}.breakdown{column-gap:12px;font:var(--metadata)}
+.row{grid-template-columns:16px minmax(0,1fr)}.row>.end{grid-column:2;text-align:left}.row>span:empty{display:none}
+.group{--inset:16px}.pop{flex:1}select{max-width:none}
+.stop{grid-template-columns:20px auto minmax(0,1fr)}.stop>.t{grid-column:2/-1}.stop .note{grid-column:2/-1}.stop .num{grid-column:2;grid-row:3}.stop .end{grid-column:3;grid-row:3;text-align:left}
+/* one column in board order: running first, the waiting Open last */
+.board{display:flex;flex-direction:column;gap:12px;align-items:stretch}.lane-head{position:static}
+.pick{display:flex;gap:4px;position:sticky;top:56px;z-index:3;background:var(--background-base);padding:8px 0}.pick .btn{flex:1 0 auto;padding:4px 2px;gap:0;flex-direction:column;font:var(--metadata);font-weight:600}.pick .n{line-height:1.2}
+dialog{inset:auto 0 0;width:100%;height:auto;max-height:85dvh;border:0;border-radius:var(--corner-dialog) var(--corner-dialog) 0 0}@keyframes in{from{opacity:0;transform:translateY(24px)}}}
+@media(max-width:400px){
+nav a{font:var(--metadata);gap:2px;padding:0 2px}nav .n{padding:0 4px}
+.tools .btn{padding:0 10px}.tg{column-gap:8px}.tg>.facts{max-width:82px}
+}
+@media(max-width:350px){.pick{margin-inline:-12px}.bar>div{padding:0 6px}nav a{white-space:normal}}
+</style>
+</head>
+<body>
+<header class="bar"><div><span class="name" id="name"></span><nav aria-label="Views" id="nav"></nav></div></header>
+<main id="main" tabindex="-1"></main>
+<dialog id="panel" aria-labelledby="ptitle"></dialog>
+<script>
+const D=/*DATA*/;
+const START='/*VIEW*/';
+const $=id=>document.getElementById(id);
+function h(tag,attrs,...kids){const e=document.createElement(tag);for(const [k,v] of Object.entries(attrs||{})){if(v==null||v===false)continue;if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else e.setAttribute(k,v===true?'':v)}e.append(...kids.flat().filter(x=>x!=null&&x!==false&&x!==''));return e}
+const button=(cls,onclick,...kids)=>h('button',{class:cls,type:'button',onclick},...kids);
+
+/* marks: one shape per state, the same on every tab */
+const RING='<circle cx="8" cy="8" r="6"/>',DISC='<circle class="f" cx="8" cy="8" r="7"/>',SOFT='<circle class="d" cx="8" cy="8" r="7"/>';
+const SHAPES={open:RING,running:RING+'<path class="f" d="M8 2a6 6 0 0 1 0 12z"/>',review:RING+'<circle class="f" cx="8" cy="8" r="2.6"/>',done:SOFT+'<path class="k" d="M4.8 8.2l2.2 2.2 4.2-4.4"/>',bad:DISC+'<path class="k" d="M8 4.4v4.4M8 10.4v1.6"/>','ask-mark':'<circle cx="8" cy="8" r="7"/><path class="k" d="M6.2 6.4a1.8 1.8 0 1 1 2.6 1.7c-.5.3-.8.6-.8 1.1M8 10.8v1.2"/>'};
+function svg(cls,box,inner){const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox',`0 0 ${box} ${box}`);s.setAttribute('class',cls);s.setAttribute('aria-hidden','true');s.innerHTML=inner;return s}
+const sym=kind=>svg('sym '+kind,16,SHAPES[kind]||SHAPES.open),caret=()=>svg('caret',12,'<path d="M2 4l4 4 4-4"/>');
+
+/* words */
+const WORD={open:'Open',running:'Running',review:'In review',done:'Done',unknown:'State unknown'};
+const FLAG={failed:'Check failed',stale:'Changed since its check'};
+const cap=s=>s?String(s).charAt(0).toUpperCase()+String(s).slice(1).replace(/_/g,' '):'';
+const plural=(n,one,many)=>n+' '+(n===1?one:many||one+'s');
+const word=i=>Object.hasOwn(WORD,i.state)?WORD[i.state]:WORD.unknown;
+const isBad=i=>!!i.flag||!WORD[i.state]||i.state==='unknown';
+const kind=i=>isBad(i)?'bad':i.state,icon=i=>sym(kind(i));
+const flagged=i=>i.flag?FLAG[i.flag]||cap(i.flag):isBad(i)?WORD.unknown:'';
+const status=i=>i.flag?flagged(i)+', '+word(i).toLowerCase():word(i);
+const MONTHS='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
+const YEAR=String(D.at||'').slice(0,4)||String(new Date().getFullYear());
+function when(s,time){const m=/^(\d+)-(\d+)-(\d+)(?:T(\d+:\d+))?/.exec(s||'');return m?`${+m[3]} ${MONTHS[m[2]-1]}${m[1]!==YEAR?' '+m[1]:''}${time&&m[4]?', '+m[4]:''}`:s||''}
+const lately=i=>i.at?i.state==='done'?when(i.at):'Updated\u00a0'+when(i.at,true).replace(/ /g,'\u00a0'):'';
+
+/* data, each item once */
+const groups=(D.groups||[]).map(g=>({id:g.id||'',title:g.title||'Untitled group',key:String(g.id||g.title||'')}));
+groups.forEach((g,n)=>{g.list=(D.groups[n].items||[]).map(i=>({...i,title:i.title||'Untitled',state:Object.hasOwn(WORD,i.state)?i.state:'unknown',group:g.title,gid:g.key,order:n}));g.name=(g.id+' '+g.title).trim()});
+const items=groups.flatMap(g=>g.list);
+const other=(D.other||[]).map(o=>({...o,title:o.title||'Untitled',other:true}));
+const groupOf=d=>groups.find(g=>g.id&&(d.group===g.id||String(d.group||'').startsWith(g.id+' ')))||groups.find(g=>g.title===d.group);
+const need=(D.need||[]).map((d,n)=>({...d,ref:'ask-'+n,g:groupOf(d)})),made=D.made||[],found=D.found||[];
+const isLive=i=>(i.state==='running'||i.state==='review')&&!isBad(i);
+const isDone=i=>i.state==='done'&&!isBad(i);
+const byNew=(a,b)=>String(b.at||'').localeCompare(String(a.at||''));
+const trouble=[...items,...other].filter(isBad).sort((a,b)=>(b.flag==='failed')-(a.flag==='failed'));
+/* a text that most rows share is said once above them */
+function shared(all,key,none){const n=new Map();all.forEach(i=>i[key]&&n.set(i[key],(n.get(i[key])||0)+1));
+const [text,c]=[...n].sort((a,b)=>b[1]-a[1])[0]||[],on=c>1&&c*2>=all.length;
+return{line:on?text:'',rest:c===all.length?'':', unless noted',of:i=>on&&i[key]===text?'':i[key]||none}}
+const say=(name,s)=>{if(!s.line)return'';const {rest,line:text}=s;return(name?name+': ':'')+cap(text).replace(/\.$/,'')+rest+'.'};
+
+/* details of one item */
+const panel=$('panel');let opener=null,place=0;
+function show(i,from){opener=from;place=scrollY;const close=button('btn',()=>panel.close(),'Close'),g=groups.find(x=>x.key===i.gid);
+const facts=[['Number',i.id],['Group',i.group],['Kind',i.kind],['Proof',i.proof||(i.state==='done'&&!i.other?'None recorded':'')],['Evidence',i.evidence],['Updated',when(i.at,true)]].filter(f=>f[1]);
+panel.replaceChildren(h('div',{class:'top'},h('span',{class:'mk'+(isBad(i)?' bad':'')},icon(i),status(i)),close),h('div',{class:'body'},h('h2',{id:'ptitle'},i.title),h('p',{},i.note||'No note yet.'),facts.length?h('dl',{},facts.flatMap(f=>[h('dt',{},f[0]),h('dd',{},f[1])])):null,g&&!(view==='kanban'&&F.g===g.key)?cardsLink(g,'btn'):null));
+panel.showModal();panel.scrollTop=0;close.focus()}
+// Safari draws a focus ring when a script moves focus after a tap. The ring is for keyboard use only.
+addEventListener('pointerdown',()=>document.documentElement.toggleAttribute('data-pointer',true),true);
+addEventListener('keydown',()=>document.documentElement.toggleAttribute('data-pointer',false),true);
+panel.addEventListener('close',()=>{if(!opener||!opener.isConnected)return;scrollTo(0,place);opener.focus({preventScroll:true})});
+panel.addEventListener('click',e=>{if(e.target===panel)panel.close()});
+const cardsLink=(g,cls)=>h('a',{class:cls,href:'#kanban/'+encodeURIComponent(g.key),onclick:()=>{F.bad=false}},`View ${plural(g.list.length,'card')} on Kanban`,caret());
+
+/* a list shows a first part, folds back, and remembers how far it was unfolded */
+const unfolded={};
+let expandAll=false;
+function list(box,all,render,{none='',tag,first=8}={}){if(!all.length){box.append(h(tag||'p',{class:'empty'},none));return box}
+const nodes=[],step=first*3,key=[view,none,all[0].id||all[0].title].join(),more=button('more',()=>{const y=more.getBoundingClientRect().top;if(nodes.length===all.length){nodes.splice(first).forEach(x=>x.remove());label();more.focus({preventScroll:true});scrollBy(0,more.getBoundingClientRect().top-y)}else{const x=add(step);(x.matches('button')?x:x.querySelector('button')||x).focus()}unfolded[key]=nodes.length});
+const label=()=>{const rest=all.length-nodes.length;more.classList.toggle('less',!rest);more.replaceChildren(caret(),rest?`Show ${Math.min(rest,step)} more`+(rest>step?` of ${rest}`:''):'Show fewer');if(all.length>first)box.append(more)};
+const add=k=>{const made=all.slice(nodes.length,nodes.length+k).map(render).map(x=>tag?h(tag,{},x):x);nodes.push(...made);more.remove();box.append(...made);label();return made[0]};
+add(expandAll?all.length:Math.max(first,unfolded[key]||0));return box}
+const factsOf=parts=>{const t=parts.filter(Boolean).join(' · ');return t?h('span',{class:'sub facts'},t):null};
+/* when a row shows no state word, its heading already names the state; screen readers still hear it */
+const row=(i,end,facts)=>h('button',{class:'row',type:'button',onclick:e=>show(i,e.currentTarget)},icon(i),h('span',{class:'t'},i.title),end?h('span',{class:'end'+(isBad(i)?' bad':'')},end):h('span',{class:'sr'},status(i)),i.note?h('span',{class:'sub soft'},i.note):null,factsOf(facts));
+const itemRow=i=>row(i,status(i),[i.id,i.group||i.kind,lately(i)]);
+const otherRow=o=>row(o,status(o),[o.kind,o.evidence&&'Evidence: '+o.evidence,lately(o)]);
+const section=(tier,title,n,body,under,id)=>h('section',{class:'t'+tier,id,tabindex:id?'-1':null},h('h2',{},title,n?h('span',{class:'n'},n):null),under?h('p',{class:'under facts'},under):null,body);
+const box=()=>h('div',{class:'box'}),plain=()=>h('div',{class:'plain'});
+const askCard=d=>h('div',{class:'ask',id:d.ref,tabindex:'-1'},h('h3',{},d.title||'Untitled'),d.detail?h('p',{},d.detail):null,d.advice?h('p',{},h('strong',{},'Advice: '),d.advice):null,
+d.g?h('a',{href:'#roadmap/'+encodeURIComponent(d.g.key)},`${d.group} · ${doneOf(d.g)}`,caret()):d.group?h('p',{class:'facts'},'Waits in '+d.group):null);
+const asks=(all,title,none)=>section(1,title,all.length,list(box(),all,askCard,{none}),all.length?'Reply in the chat.':'','decide');
+
+const doneOf=g=>`${g.list.filter(isDone).length} of ${g.list.length} done`;
+/* what is going on in a group. One hue at most: trouble */
+function tags(g){const c=f=>g.list.filter(f).length,bad=c(isBad),run=c(i=>i.state==='running'&&!isBad(i)),rev=c(i=>i.state==='review'&&!isBad(i)),ask=need.filter(d=>d.g===g).length;
+return[bad&&bad+' in trouble',run&&run+' running',rev&&rev+' in review',ask&&plural(ask,'decision waits','decisions wait')].map((x,n)=>x?h('span',{class:'tag'+(n?'':' bad')},x):null)}
+const meter=(done,all)=>h('span',{class:'meter','aria-hidden':'true'},h('i',{style:`width:${done/(all||1)*100}%`}));
+
+/* the progress block opens Overview, so the first look says where the work stands */
+function snapshot(){const total=items.length,done=items.filter(isDone).length,c=s=>items.filter(i=>i.state===s&&!isBad(i)).length;
+const live=[...items,...other].filter(isLive),side=live.filter(i=>i.other).length,percent=Math.round(done/(total||1)*100);
+const jump=(id,count,label)=>count?h('a',{href:'#overview/'+id},label,caret()):null;
+return h('div',{class:'progress'},
+h('div',{class:'lead'},total?`${done} of ${plural(total,'item')} done`:'No items yet',total?h('span',{},percent+'%'):null),
+total?meter(done,total):null,
+h('div',{class:'breakdown'},
+c('open')?h('span',{},c('open')+' open'):null,
+jump('live',live.length,[c('running')&&c('running')+' running',c('review')&&c('review')+' in review',side&&plural(side,'other job')+' active'].filter(Boolean).join(' · ')),
+jump('trouble',trouble.length,trouble.length+' in trouble'),jump('decide',need.length,plural(need.length,'decision'))))}
+
+function overview(){const total=items.length;
+const live=[...items,...other].filter(isLive).sort(byNew),side=live.filter(i=>i.other).length,review=live.some(i=>i.state==='review');
+const results=items.filter(isDone).sort(byNew),proof=shared(results,'proof','No proof recorded'),rest=other.filter(o=>!isBad(o)&&!live.includes(o)),away=other.length-rest.length;
+/* the Running heading already names the state, so a live row only needs a word on the right when it adds something */
+const liveEnd=i=>(i.flag||isBad(i)||(review&&i.state==='review'))?status(i):'';
+const summary=snapshot();
+return[h('div',{class:'head'},h('h1',{class:'title'},D.title||'Progress board'),summary,
+h('div',{class:'context'},D.purpose?h('p',{class:'soft'},D.purpose):null,
+D.now?h('p',{class:'now'},h('strong',{},'Right now'), ' ',D.now):total?null:h('p',{class:'soft'},'The first items show here as soon as the work is laid out.'),
+h('p',{class:'facts'},[D.at?'Updated '+when(D.at,true):'',D.kind?'Way of working: '+D.kind:'',D.sample?'Sample data':''].filter(Boolean).join(' · ')))),
+h('div',{class:'two'},h('div',{},
+total||need.length?asks(need,'Decisions for you','No decision waits for you.'):null,
+total||trouble.length?section(2,'In trouble',trouble.length,list(plain(),trouble,itemRow,{none:'Nothing is in trouble.'}),'','trouble'):null,
+total||live.length?section(2,review?'Running and in review':'Running',side&&live.length>side?`${plural(live.length-side,'item')} and ${plural(side,'other job')}`:live.length,list(plain(),live,i=>row(i,liveEnd(i),[i.id,i.group||i.kind,lately(i)]),{none:'Nothing is running.'}),'','live'):null,
+found.length?section(3,'Things found',found.length,list(plain(),found,f=>h('div',{class:'fact'},h('p',{},f.title||''),h('p',{class:'soft'},f.detail||'')))):null),
+h('div',{},
+total?section(3,'Latest results',results.length,list(plain(),results,i=>row(i,'',[i.id,i.group,when(i.at),proof.of(i)]),{none:'Nothing is finished yet.'}),cap(say('',proof))):null,
+rest.length?section(3,'Other work',away?`${rest.length} of ${other.length}`:rest.length,list(plain(),rest,otherRow),away?`${away} more ${away===1?'is':'are'} listed under Running or In trouble.`:''):null))]}
+
+const tools=(title,count,...controls)=>h('div',{class:'tools'},h('h1',{},title,h('span',{class:'n'},count)),controls.flat());
+const openGroups=new Set(groups.filter(g=>g.list.some(i=>isLive(i)||isBad(i))).slice(0,groups.length>8?2:8).map(g=>g.key));
+const waits=shared(items.filter(i=>i.state==='open'),'note','');
+function stop(i,last){const note=i.state==='open'?waits.of(i):i.note;return h('button',{class:'stop '+kind(i)+(isBad(i)||isLive(i)?' live':'')+(last?' last':''),type:'button',onclick:e=>show(i,e.currentTarget)},icon(i),h('span',{class:'num facts'},i.id||''),h('span',{class:'t'},i.title),h('span',{class:'note soft'},note||''),h('span',{class:'end'+(isBad(i)?' bad':'')},status(i)))}
+function outline(g){const kids=h('div',{class:'kids'}),done=g.list.filter(isDone).length,full=done>0&&done===g.list.length;
+const fill=()=>{kids.append(...need.filter(d=>d.g===g).map(d=>h('a',{class:'more asked',href:'#decisions/'+d.ref},sym('ask-mark'),'Decision for you: '+(d.title||'Untitled'))));
+list(kids,g.list,i=>stop(i,i===g.list[g.list.length-1]),{none:'This group has no items yet.',first:20});
+if(g.list.length)kids.append(cardsLink(g,'more'))};
+const name=h('span',{class:'name-of'},h('span',{},h('span',{class:'facts'},g.id?g.id+' ':''),h('span',{class:'t'},g.title)),caret());
+const set=on=>{tg.setAttribute('aria-expanded',on);name.toggleAttribute('data-open',on);kids.hidden=!on;if(on&&!kids.firstChild)fill();openGroups[on?'add':'delete'](g.key)};
+const tg=button('tg'+(full?' done':''),()=>set(kids.hidden),sym(full?'done':'open'),name,h('span',{class:'tags'},tags(g)),meter(done,g.list.length),h('span',{class:'facts'},doneOf(g)));
+const el=h('div',{class:'group'+(full?' full':''),id:'group-'+g.key},tg,kids);el.set=set;set(openGroups.has(g.key));return el}
+function roadmap(arg){if(arg)openGroups.add(arg);const rows=groups.map(outline),all=on=>button('btn',()=>rows.forEach(r=>r.set(on)),on?'Open all':'Close all');
+/* one slim line only a roadmap can tell: which groups are being worked on now */
+const live=groups.filter(g=>g.list.some(isLive));
+return[tools('Roadmap',`${plural(groups.length,'group')}, ${plural(items.length,'item')}`,rows.length?[all(true),all(false)]:null),
+live.length?h('p',{class:'under facts'},'In progress now: '+live.map(g=>g.title).join(' · ')):null,
+waits.line?h('p',{class:'under facts'},say('Open',waits)):null,
+h('section',{},rows.length?rows:h('p',{class:'none box soft'},'No groups yet. They show here as soon as the work is laid out.')),
+other.length?section(3,'Other work',other.length,list(plain(),other,otherRow)):null]}
+
+const F={g:'',bad:false};
+/* the lane words match the status words the rows use */
+const COLS=[['open','Open'],['running','Running'],['review','In review'],['unknown','State unknown'],['done','Done']];
+
+const card=(i,note,proof)=>h('button',{class:'kcard',type:'button',onclick:e=>show(i,e.currentTarget)},h('span',{class:'t'},i.title),i.flag?h('span',{class:'flag'},sym('bad'),flagged(i)):null,note?h('span',{class:'soft'},note):null,factsOf([i.id,F.g?'':i.group,lately(i),proof]));
+function kanban(arg){F.g=groups.some(g=>g.key===arg)?arg:'';if(!items.length)return[tools('Kanban','0 items'),h('p',{class:'none box soft'},'No cards yet. They show here as soon as the work is laid out.')];
+const out=h('div'),note=h('span',{role:'status'});
+/* 'Show all' opens every fold once, so the button keeps its word */
+const clear=()=>{F.bad=false;expandAll=true;setGroup('');render('');expandAll=false;$('main').focus()};
+const reset=button('btn text',clear,'Show all');
+const setGroup=g=>{F.g=g;keep(null,'#kanban'+(g?'/'+encodeURIComponent(g):''));tabs()};
+const draw=()=>{const hit=items.filter(i=>(!F.g||i.gid===F.g)&&(!F.bad||isBad(i)));
+const some=F.g||F.bad;note.textContent=some?`${hit.length} of ${plural(items.length,'item')}`:plural(items.length,'item');reset.hidden=!some||!hit.length;
+if(!hit.length)return out.replaceChildren(h('div',{class:'none box'},h('p',{},'No item '+(F.bad?'in trouble ':'')+(F.g?'in '+groups.find(g=>g.key===F.g).name+' ':'')+'was found.'),button('btn',clear,'Show all items')));
+const by=Object.fromEntries(COLS.map(([s])=>[s,hit.filter(i=>i.state===s).sort(s==='done'?byNew:(a,b)=>!!b.flag-!!a.flag||a.order-b.order)]));
+const same={open:shared(by.open,'note','No note yet.'),done:shared(by.done,'proof','No proof recorded')};
+const cols=COLS.map(([s,name])=>{if(s==='unknown'&&!by[s].length)return null;
+/* a note most cards share is said once inside the lane header it explains; Open folds early, so the waiting work stays secondary */
+const note=(s==='open'||s==='done')&&same[s].line?say('',same[s]):'';
+return h('div',{class:'col '+s,id:'lane-'+s,tabindex:'-1','aria-label':name,'data-s':s},
+h('div',{class:'lane-head'},h('h2',{},h('span',{class:'lane-label'},sym(s==='unknown'?'bad':s),name),h('span',{class:'n'},by[s].length)),note?h('p',{class:'lane-note'},note):null),
+list(h('ul'),by[s],i=>card(i,s==='open'?same.open.of(i):i.note,s==='done'?same.done.of(i):i.proof),{none:some?'No match here.':'Nothing here.',tag:'li',first:s==='open'?8:(items.length>60?10:30)}))}).filter(Boolean);
+const lane=s=>cols.find(col=>col.dataset.s===s);
+const pick=h('div',{class:'pick'},['running','unknown','review','done','open'].map(lane).filter(Boolean).map(col=>{
+const s=col.dataset.s;
+return button('btn',()=>{col.scrollIntoView();col.focus({preventScroll:true})},h('span',{},s==='unknown'?'Unknown':s==='review'?'Review':WORD[s]),h('span',{class:'n'},by[s].length))}));
+/* running and what broke stand first in one column, Open waits last */
+out.replaceChildren(pick,h('div',{class:'board'},h('div',{class:'stack'},lane('running'),lane('unknown')),lane('review'),lane('done'),lane('open')))};
+const only=h('button',{class:'btn',type:'button','aria-pressed':String(F.bad),onclick:()=>{F.bad=!F.bad;only.setAttribute('aria-pressed',F.bad);draw()}},'Only trouble');
+const pop=h('span',{class:'pop'},h('select',{'aria-label':'Group',onchange:e=>{setGroup(e.target.value);draw()}},h('option',{value:''},'All groups'),groups.map(g=>h('option',{value:g.key,selected:F.g===g.key},g.name))),caret());
+draw();return[tools('Kanban',note,reset,pop,only),out]}
+
+function decisions(){const by=new Map();
+for(const d of made){const key=d.group||'Other';if(!by.has(key))by.set(key,[]);by.get(key).push(d)}
+const historyByGroup=[...by].map(([g,ds])=>h('section',{},h('h3',{class:'sub-h'},g),
+list(plain(),ds,d=>h('div',{class:'fact'},h('p',{class:'made'},h('span',{},d.title||''),d.at?h('span',{class:'facts'},when(d.at)):null),d.detail?h('p',{class:'soft'},d.detail):null))));
+return[tools('Decisions',`${need.length} waiting, ${made.length} made`),
+h('div',{class:'two'},asks(need,'Waiting for you','No decision waits for you.'),
+h('div',{class:'t3'},h('h2',{},'Decisions made',made.length?h('span',{class:'n'},made.length):null),
+made.length?historyByGroup:h('div',{class:'plain'},h('p',{class:'empty'},'No decision has been made yet.'))))]}
+
+/* the address holds the tab and what to point at, so that Back returns to the same place */
+const VIEWS={overview:['Overview',overview],roadmap:['Roadmap',roadmap],kanban:['Kanban',kanban],decisions:['Decisions',decisions]};
+let view;
+const keep=(state,url)=>{try{history.replaceState(state,'',url)}catch{}};
+const tabs=()=>[...$('nav').children].forEach(a=>{const id=a.dataset.v;a.setAttribute('href','#'+id+(id==='kanban'&&F.g?'/'+encodeURIComponent(F.g):''));if(id===view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+function render(arg){$('main').replaceChildren(...VIEWS[view][1](arg).filter(Boolean));tabs();document.title=(view==='overview'?'':VIEWS[view][0]+' · ')+(D.title||'Progress board')}
+function go(e){const [v,raw='']=location.hash.slice(1).split('/'),was=view;let arg=raw;try{arg=decodeURIComponent(raw)}catch{}
+view=Object.hasOwn(VIEWS,v)?v:Object.hasOwn(VIEWS,START)?START:'overview';opener=null;if(panel.open)panel.close();
+const saved=e?.state;
+if(saved?.filters){
+ Object.assign(F,saved.filters);
+ openGroups.clear();saved.expanded.forEach(key=>openGroups.add(key));
+}
+render(saved?.filters&&view==='roadmap'?'':arg);if(!e&&!arg)return;
+const spot=arg&&$(view==='roadmap'?'group-'+arg:arg),back=saved?.y;
+if(back!=null)scrollTo(0,back);else if(spot&&$('main').contains(spot)){spot.classList.add('here');spot.scrollIntoView();(spot.querySelector('.tg')||spot).focus({preventScroll:true})}else{scrollTo(0,0);if(was!==view&&!$('nav').contains(document.activeElement))$('main').focus({preventScroll:true})}}
+$('name').textContent=D.title||'Progress board';
+$('nav').append(...Object.entries(VIEWS).map(([id,v])=>h('a',{'data-v':id},v[0],id==='decisions'&&need.length?h('span',{class:'n'},need.length,h('span',{class:'sr'},' waiting')):null)));
+if('scrollRestoration' in history)history.scrollRestoration='manual';
+addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="#"]');if(a)keep({y:scrollY,filters:{...F},expanded:[...openGroups]},location.href)},true);
+addEventListener('popstate',go);
+go();
+</script>
+</body>
+</html>

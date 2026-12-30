@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Progress board</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fdfdfd,#141416);--ink:light-dark(#18181b,#e8e8ec);--dim:light-dark(#4b4b53,#b9b9c1);--faint:light-dark(#66666e,#9a9aa3);--line:light-dark(#e4e4e7,#2e2e34);--edge:light-dark(#87878f,#6e6e78);--accent:light-dark(#2b50c8,#93acff);--red:light-dark(#b8271b,#ff8d83);--tint:light-dark(#eef2fc,#1d2132);--done:light-dark(#52525b,#c4c4cb);--review:light-dark(#a6a6ae,#71717a);--open:light-dark(#e4e4e7,#313137)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-wrap:anywhere}
+.wrap{max-width:1200px;margin:auto;padding:0 max(16px,3vw)}
+header.wrap{padding-top:24px}main.wrap{padding-bottom:64px}
+h1,h2,h3{font-weight:600;margin:0}h1{font-size:18px}h2{font-size:18px;line-height:1.3;margin-bottom:8px}h3{font-size:16px;line-height:1.4}
+p{margin:0;max-width:64ch}a{color:inherit}.dim{color:var(--dim)}.meta{display:block;color:var(--faint);font-size:14px}
+body:not([data-tab=overview]) :is(#purpose,#at){display:none}#purpose{color:var(--dim)}#at{color:var(--faint);font-size:14px}
+[data-v]>section:first-child{margin-top:32px}
+nav{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line);margin-top:8px}nav div{display:flex;overflow-x:auto}
+nav a{flex:none;display:flex;align-items:center;gap:8px;min-height:48px;margin-right:24px;text-decoration:none;color:var(--dim);font-weight:600;border-bottom:2px solid transparent}
+nav a[aria-current]{color:var(--ink);border-color:var(--accent)}nav a span{color:var(--accent)}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+section{margin-top:48px}[hidden]{display:none!important}
+.top{margin-top:32px}.figure{font-size:24px;line-height:1.3;margin-bottom:16px}
+.ribbon{display:flex;flex-wrap:wrap;gap:8px 12px}.ribbon a{display:block;min-height:44px;text-decoration:none;font-size:14px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ribbon a:hover{color:var(--ink)}.ribbon.dense{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr))}
+.bar{display:flex;gap:2px;height:16px;margin:0 0 4px}.bar i{flex:1 1 0;border-radius:2px;background:var(--open)}
+.bar i.done{background:var(--done)}.bar i.review{background:var(--review)}.bar i.running{background:var(--accent)}.bar i.failed{background:var(--red)}.bar i.stale,.bar i.unknown{background:transparent;box-shadow:inset 0 0 0 2px var(--ink)}
+.counts,.alerts{display:flex;flex-wrap:wrap;column-gap:24px;align-items:center}.counts{margin-top:8px;font-size:14px;color:var(--faint)}.counts .done{color:var(--ink)}.counts .running{color:var(--accent)}
+.alerts a{display:inline-flex;align-items:center;min-height:44px;font-weight:600;text-underline-offset:4px}.alerts .you{color:var(--accent)}
+.mark{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600}.mark::before,.alerts .flag::before{content:"";width:8px;height:8px;flex:none;border-radius:2px;box-shadow:inset 0 0 0 2px currentColor}
+.alerts .flag::before{margin-right:8px}.mark.failed,.alerts .failed{color:var(--red)}.mark.failed::before,.alerts .failed::before{background:var(--red)}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 32px;align-items:start}#overview-page .three{margin-top:-16px}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 64px;align-items:start}
+.stack{display:grid;gap:8px}.need{background:var(--tint);border-radius:8px;padding:16px}.need .advice{margin-top:12px;font-weight:600}
+.item{display:block;border-top:1px solid var(--line);padding:12px 0}.item .meta{margin-top:4px}a.item{text-decoration:none}a.item:hover h3{text-decoration:underline;text-underline-offset:4px}
+.more{display:flex;align-items:center;min-height:44px;color:var(--dim)}
+.low h2{color:var(--dim);font-size:16px}.low p{color:var(--dim)}.low>.meta{margin-bottom:8px}
+.row{border-top:1px solid var(--line);padding:8px 0}.line{display:flex;gap:16px;align-items:center}
+.go{flex:1;display:grid;grid-template-columns:minmax(0,20em) minmax(0,1fr) 7em;gap:4px 24px;align-items:center;min-height:56px;text-decoration:none}.go:hover h3{text-decoration:underline;text-underline-offset:4px}.go .count{text-align:right;font-variant-numeric:tabular-nums;color:var(--dim);font-size:14px}.go .bar{margin:0}
+.slot{width:14em;flex:none;display:flex;justify-content:flex-end}
+.live>div,.items>div{display:grid;grid-template-columns:72px minmax(0,232px) minmax(0,1fr);gap:4px 16px;padding:4px 0;align-items:baseline}.items{border-top:1px solid var(--line);margin-top:8px;padding-top:8px;color:var(--dim)}
+button{font:inherit;font-size:14px;color:var(--ink);background:transparent;border:1px solid var(--edge);border-radius:8px;min-height:44px;padding:4px 16px;cursor:pointer}
+.headline{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}.headline h2{margin:0}
+.tools{display:flex;flex-wrap:wrap;gap:12px;margin:16px 0 24px}input,select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--edge);border-radius:8px;padding:8px 12px;min-height:44px;flex:1 1 220px;max-width:384px}
+.strip{margin-bottom:32px}.strip .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,256px),1fr));gap:0 24px;align-items:start}
+.board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:32px 24px;align-items:start}.board section{margin:0}
+.col h2{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.col h2 span+span{color:var(--faint);font-weight:400}.col.running h2{color:var(--accent)}.col>.meta{margin-bottom:8px}
+details{border-top:1px solid var(--line)}summary{cursor:pointer;min-height:44px;padding:8px 0;line-height:28px;font-weight:600;font-size:14px}details>div{display:grid;padding:0 0 8px 16px}
+.board button{margin-top:8px}
+@media(max-width:980px){.three,.board{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){.three,.two,.board{grid-template-columns:minmax(0,1fr)}.board .running{order:-2}.board .review{order:-1}.ribbon a{flex-basis:72px!important;white-space:normal;line-height:1.3}
+.line{flex-wrap:wrap;gap:4px}.go{flex-basis:100%;grid-template-columns:minmax(0,1fr) auto}.go .bar{grid-row:2;grid-column:1/-1}.slot{width:auto}.slot:empty{display:none}.live>div,.items>div{grid-template-columns:64px minmax(0,1fr)}.live>div>:last-child,.items>div>:last-child{grid-column:2}nav a{margin-right:16px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="wrap"><h1 id="title"></h1><p id="purpose"></p><p class="now" id="now"></p><p class="dim" id="at"></p></header>
+<nav aria-label="Views"><div class="wrap" id="tabs"></div></nav>
+<main class="wrap">
+<div data-v="overview" id="overview-page"></div>
+<div data-v="roadmap" id="roadmap-page"></div>
+<div data-v="kanban"><div class="tools"><input id="q" type="search" placeholder="Search number, title or note" aria-label="Search the cards"><select id="f" aria-label="Group"></select></div><div id="strip"></div><div class="board" id="board"></div></div>
+<div data-v="decisions" id="decisions-page"></div>
+</main>
+<script>
+const D=/*DATA*/;
+const $=id=>document.getElementById(id);
+const h=(tag,a,...kids)=>{const n=document.createElement(tag);for(const k in a||{}){const v=a[k];if(v===false||v==null)continue;if(k.startsWith('on'))n[k]=v;else n.setAttribute(k,v===true?'':v)}n.append(...kids.flat(4).filter(x=>x!==null&&x!==undefined&&x!==false&&x!==''));return n};
+const NAME={open:'Open',running:'Running',review:'Built, in review',done:'Done',unknown:'Unknown'};
+const state=s=>NAME[s]?s:'unknown';
+const cap=s=>{s=String(s).replace(/[_-]+/g,' ');return s.charAt(0).toUpperCase()+s.slice(1)};
+const many=(n,one,more)=>n+' '+(n===1?one:more||one+'s');
+const groups=(D.groups||[]).map(g=>({...g,label:[g.id,g.title].filter(Boolean).join(' '),items:(g.items||[])}));
+groups.forEach(g=>g.items=g.items.map(i=>({...i,state:state(i.state),g})));
+const all=groups.flatMap(g=>g.items),other=D.other||[],need=D.need||[],made=D.made||[],found=D.found||[];
+const count=(list,s)=>list.filter(i=>i.state===s).length;
+const trouble=all.filter(i=>i.flag||i.state==='unknown').sort((a,b)=>(a.flag==='failed'?0:a.flag?1:2)-(b.flag==='failed'?0:b.flag?1:2));
+const kindOf=i=>i.flag||'unknown';
+const FLAG={failed:'Failed',stale:'Changed since its check',unknown:'State unknown'};
+const word=k=>FLAG[k]||cap(k);
+const mark=k=>h('span',{class:'mark '+k},word(k));
+const troubled=i=>!!i.flag||i.state==='unknown';
+const when=s=>{if(!s)return'';const d=new Date(s.length>10?s:s+'T00:00');if(isNaN(d))return String(s);const now=new Date(D.at||Date.now()),days=Math.round((new Date(now).setHours(0,0,0,0)-new Date(d).setHours(0,0,0,0))/864e5);
+const day=days===0?'Today':days===1?'Yesterday':d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:d.getFullYear()===now.getFullYear()?undefined:'numeric'});return day+(days>=0&&days<2&&s.length>10?' '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):'')};
+const facts=(...x)=>h('small',{class:'meta'},x.filter(Boolean).join(' · '));
+const usualOf=list=>{const n={};list.forEach(i=>i.state==='done'&&i.proof&&(n[i.proof]=(n[i.proof]||0)+1));return Object.keys(n).sort((a,b)=>n[b]-n[a])[0]||''};
+const usualLine=usual=>usual&&h('p',{class:'meta'},'Proof: '+usual+', unless an item says otherwise.');
+const proofOf=(i,usual)=>i.state!=='done'?'':!i.proof?'No proof recorded':i.proof!==usual&&'Proof: '+i.proof;
+const empty=t=>h('p',{class:'dim'},t);
+const sec=(title,...kids)=>h('section',null,h('h2',null,title),...kids);
+const bar=items=>{const b=h('span',{class:'bar','aria-hidden':'true'});
+const kind=i=>i.flag?(i.flag==='failed'?'failed':'stale'):i.state;
+if(items.length<=40&&all.length<=90)items.forEach(i=>b.append(h('i',{class:kind(i),title:i.id+' '+i.title+': '+NAME[i.state]+(i.flag?', '+word(i.flag):'')})));
+else['done','review','running','failed','stale','unknown','open'].forEach(c=>{const n=items.filter(i=>kind(i)===c).length;n&&b.append(h('i',{class:c,style:'flex:'+n+' 1 0'}))});
+return b};
+const summary=items=>Object.keys(NAME).map(s=>count(items,s)&&count(items,s)+' '+(s==='review'?'in review':NAME[s].toLowerCase())).filter(Boolean).join(', ')||'no items';
+const toBoard=(e,g,q)=>{e.preventDefault();$('f').value=g;$('q').value=q||'';draw();if(location.hash==='#kanban')show();else location.hash='kanban';scrollTo(0,0)};
+const needCard=n=>h('article',{class:'need'},h('h3',null,n.title),h('p',null,n.detail),n.advice&&h('p',{class:'advice'},'Advice: '+n.advice),facts(n.group));
+const needs=()=>need.length?h('div',{class:'stack'},need.map(needCard)):empty('No decision waits for you.');
+const body=(i,o={})=>[o.mark!==false&&troubled(i)&&mark(kindOf(i)),h('h3',null,i.title),h('p',null,i.note),facts(i.id,o.group!==false&&i.g.title,when(i.at),o.state&&i.state!=='unknown'&&NAME[i.state],proofOf(i,o.usual))];
+const card=(i,o)=>h('article',{class:'item'},body(i,o));
+const link=(i,o)=>h('a',{class:'item',href:'#kanban',onclick:e=>toBoard(e,i.g.id,i.id)},body(i,o));
+function overview(){
+const done=count(all,'done'),kinds={};trouble.forEach(i=>kinds[kindOf(i)]=(kinds[kindOf(i)]||0)+1);
+const anchor=id=>e=>{e.preventDefault();$(id).scrollIntoView({block:'start'})};
+const top=h('div',{class:'top'},h('h2',{class:'figure'},all.length?done+' of '+many(all.length,'item')+' done ('+Math.round(done*100/all.length)+'%)':'No items are planned yet.'),
+h('div',{class:'ribbon'+(groups.length>12?' dense':'')},groups.filter(g=>g.items.length).map(g=>h('a',{href:'#kanban',style:'flex:'+g.items.length+' 1 80px','aria-label':g.label+': '+summary(g.items),title:g.label,onclick:e=>toBoard(e,g.id)},bar(g.items),g.items.length>2?g.label:g.id))),
+h('div',{class:'counts'},['done','review','running','open'].map(s=>h('span',{class:s},count(all,s)+' '+(s==='review'?'built, in review':NAME[s].toLowerCase())))),
+h('div',{class:'alerts'},need.length>0&&h('a',{class:'you',href:'#decisions'},many(need.length,'decision waits','decisions wait')+' for you'),Object.entries(kinds).map(([k,n])=>h('a',{class:'flag '+k,href:'#overview',onclick:anchor('trouble')},n+' '+(k==='unknown'?'unknown':word(k).toLowerCase())))));
+const running=all.filter(i=>i.state==='running'&&!i.flag),stuck=count(all,'running')-running.length,results=all.filter(i=>i.at&&!i.flag&&(i.state==='done'||i.state==='review')).sort((a,b)=>b.at.localeCompare(a.at));
+const usual=usualOf(results.slice(0,6)),more=(n,text)=>n>0&&h('p',{class:'more'},text.replace('#',n));
+$('overview-page').append(top,h('div',{class:'three'},sec('Waiting for you',needs()),
+h('section',{id:'trouble'},h('h2',null,'Trouble'),trouble.length?[trouble.slice(0,4).map(i=>link(i,{state:true})),trouble.length>4&&h('a',{class:'more',href:'#kanban',onclick:e=>toBoard(e,'')},(trouble.length-4)+' more on the Kanban page')]:empty('Nothing is failed, changed since its check or unknown.')),
+sec('Running now',running.length?running.slice(0,5).map(i=>link(i)):empty(stuck?'Every running item is listed under Trouble.':'Nothing runs right now.'),more(running.length-5,'# more running items are on the Kanban page.'),running.length>0&&more(stuck,'Running with trouble, counted under Trouble: #'))),
+h('div',{class:'two low'},sec('Latest results',usualLine(usual),results.length?[results.slice(0,6).map(i=>card(i,{state:i.state!=='done',usual})),more(results.length-6,'# earlier results are on the Kanban page.')]:empty('There are no dated results yet.')),
+h('div',null,sec('Other work',otherList()),sec('Things found',found.length?found.map(f=>h('div',{class:'item'},h('h3',null,f.title),h('p',null,f.detail))):empty('Nothing new has been found.')))));
+}
+function otherList(){return other.length?other.map(o=>h('div',{class:'item'},o.flag&&mark(o.flag),h('h3',null,o.title),h('p',null,o.note),facts(o.kind,NAME[state(o.state)],o.at&&when(o.at),o.evidence&&'Evidence: '+o.evidence))):empty('There is no other work.')}
+function roadmap(){
+const entry=i=>h('div',null,h('small',{class:'meta'},i.id),h('span',null,i.title),troubled(i)?mark(kindOf(i)):facts(NAME[i.state],when(i.at)));
+const rows=groups.map(g=>{const live=g.items.filter(i=>troubled(i)||i.state==='running'||i.state==='review').sort((a,b)=>troubled(b)-troubled(a)).slice(0,5),rest=g.items.filter(i=>!live.includes(i));
+const list=h('div',{class:'items',hidden:true}),show=()=>'Show '+many(rest.length,live.length?'other item':'item');
+const b=rest.length>0&&h('button',{type:'button','aria-expanded':'false',onclick:()=>{if(!list.firstChild)list.append(...rest.map(entry));list.hidden=!list.hidden;b.setAttribute('aria-expanded',!list.hidden);b.textContent=list.hidden?show():'Hide items'}},rest.length?show():'');
+const todo=g.items.filter(i=>i.state!=='done'),text=!g.items.length?'This group has no items.':todo.length?summary(todo):'All done';
+return h('div',{class:'row'},h('div',{class:'line'},h('a',{class:'go',href:'#kanban','aria-label':g.label+': '+summary(g.items)+'. Show cards',onclick:e=>toBoard(e,g.id)},h('span',null,h('h3',null,g.label),h('small',{class:'meta'},text)),bar(g.items),h('span',{class:'count'},count(g.items,'done')+' of '+g.items.length+' done')),h('span',{class:'slot'},b)),live.length>0&&h('div',{class:'live'},live.map(entry)),list)});
+$('roadmap-page').append(h('section',null,h('div',{class:'headline'},h('h2',null,'Roadmap'),rows.length>0&&h('button',{type:'button',onclick:e=>{const open=e.target.textContent==='Show all items';rows.forEach(x=>{const b=x.querySelector('button');if(b&&(b.getAttribute('aria-expanded')==='true')!==open)b.click()});e.target.textContent=open?'Hide all items':'Show all items'}},'Show all items')),rows.length?rows:empty('No groups are planned yet.')),h('div',{class:'low'},sec('Other work',otherList())));
+}
+function paged(box,list,size,o){let n=0;const more=h('button',{type:'button',onclick:()=>add()});const add=()=>{const next=list.slice(n,n+size);n+=next.length;more.remove();box.append(...next.map(i=>card(i,o)));if(n<list.length){const left=list.length-n;more.textContent=left>size?'Show '+size+' more of '+left+' left':'Show the last '+left;box.append(more)}};add()}
+function fold(g,list,name,usual){const box=h('div'),d=h('details',null,h('summary',null,g.label+', '+list.length+' '+name),box);d.addEventListener('toggle',()=>{if(d.open&&!box.firstChild)paged(box,list,12,{group:false,usual})});return d}
+function draw(){
+const q=$('q').value.trim().toLowerCase(),f=$('f').value;
+const hit=all.filter(i=>(!f||i.g.id===f)&&(!q||[i.id,i.title,i.note,i.g.label,i.flag,i.flag&&word(i.flag),i.proof].join(' ').toLowerCase().includes(q)));
+const unknown=hit.filter(i=>i.state==='unknown'),strip=$('strip');strip.replaceChildren();
+if(unknown.length){const grid=h('div',{class:'grid'});paged(grid,unknown,8,{mark:false,group:!f});strip.append(h('div',{class:'strip'},h('h2',null,'State unknown: '+many(unknown.length,'item')+', not placed in any column'),grid))}
+$('board').replaceChildren(...['open','running','review','done'].map(s=>{let list=hit.filter(i=>i.state===s);
+if(s==='done')list=[...list].sort((a,b)=>String(b.at||'').localeCompare(String(a.at||'')));else list=[...list].sort((a,b)=>!!b.flag-!!a.flag);
+const col=h('section',{class:'col '+s,'aria-label':NAME[s]},h('h2',null,h('span',null,NAME[s]),h('span',null,list.length)),s==='done'&&list.length>0&&usualLine(usualOf(list))),o={group:!f,usual:usualOf(list)};
+const long=(s==='open'||s==='done')&&list.length>(q||f?12:5);
+if(!list.length)col.append(empty(q||f?'No match here.':{open:'Nothing is waiting to start.',running:'Nothing runs right now.',review:'Nothing waits for review.',done:'Nothing is done yet.'}[s]));
+else if(long){const rest=list.slice(3),name=s==='done'?'done':'open';col.append(h('small',{class:'meta'},s==='done'?'The 3 newest':'The next 3'),...list.slice(0,3).map(i=>card(i,o)),h('small',{class:'meta'},rest.length+' more are folded by group'),h('div',null,groups.map(g=>{const own=rest.filter(i=>i.g===g);return own.length?fold(g,own,name,o.usual):null}).filter(Boolean)))}
+else paged(col,list,12,o);
+return col}));
+}
+function decisions(){
+const box=h('div',{class:'two'}),q=h('input',{type:'search',placeholder:'Search the decisions made','aria-label':'Search the decisions made'});
+const fill=()=>{const t=q.value.trim().toLowerCase(),hit=made.filter(m=>!t||[m.group,m.title,m.detail].join(' ').toLowerCase().includes(t));
+box.replaceChildren(...[...new Set(hit.map(m=>m.group||'Other'))].map(g=>sec(g,hit.filter(m=>(m.group||'Other')===g).map(m=>h('div',{class:'item'},h('h3',null,m.title),h('p',null,m.detail),facts(when(m.at)))))));
+if(!hit.length)box.append(empty(made.length?'No decision matches your search.':'No decisions have been made yet.'))};
+q.oninput=fill;fill();
+$('decisions-page').append(sec('Open decisions',need.length?h('div',{class:'three'},need.map(needCard)):empty('No decision waits for you.')),sec('Decisions made',h('div',{class:'tools'},q),box));
+}
+$('title').textContent=document.title=D.title||'Progress board';
+$('purpose').textContent=D.purpose||'';$('now').textContent=D.now||'';
+$('at').textContent=[D.at&&'Updated '+new Date(D.at).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})+', '+String(D.at).slice(11,16),D.kind&&'Run as '+D.kind,D.sample&&'Sample data'].filter(Boolean).join('. ');
+const V=['overview','roadmap','kanban','decisions'];
+$('tabs').append(...V.map(v=>h('a',{href:'#'+v,'data-t':v},cap(v),v==='decisions'&&need.length>0&&h('span',null,need.length))));
+$('f').append(h('option',{value:''},'All groups'),...groups.map(g=>h('option',{value:g.id},g.label)));
+$('q').oninput=draw;$('f').onchange=draw;
+const START='/*VIEW*/';
+function show(){const x=location.hash.slice(1),v=V.includes(x)?x:V.includes(START)?START:'overview';
+document.body.dataset.tab=v;
+document.querySelectorAll('[data-v]').forEach(n=>n.hidden=n.dataset.v!==v);
+document.querySelectorAll('nav a').forEach(n=>n.dataset.t===v?n.setAttribute('aria-current','page'):n.removeAttribute('aria-current'))}
+overview();roadmap();decisions();draw();show();addEventListener('hashchange',()=>{show();scrollTo(0,0)});
+</script>
+</body>
+</html>

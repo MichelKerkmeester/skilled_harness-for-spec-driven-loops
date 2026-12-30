@@ -1,0 +1,2592 @@
+{
+ "sample": true,
+ "title": "Photo archive, 301 items",
+ "purpose": "Bring twenty years of family photos into one place that everybody can search.",
+ "now": "The import engine is almost ready. Search is half way.",
+ "at": "2027-03-19T17:10",
+ "kind": "loop and goals",
+ "groups": [
+  {
+   "id": "001",
+   "title": "Part 1",
+   "items": [
+    {
+     "id": "001/001",
+     "title": "Skip exact duplicates",
+     "state": "done",
+     "note": "Three wrong dates were found and repaired on the way.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/001-part-1/001-skip-exact-duplicates"
+    },
+    {
+     "id": "001/002",
+     "title": "Report what was skipped",
+     "state": "done",
+     "note": "Every rule has a check that failed first and passes now.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/001-part-1/002-report-what-was-skipped"
+    },
+    {
+     "id": "001/003",
+     "title": "Send to the print shop",
+     "state": "done",
+     "note": "Works on all 12 test sources. The slowest one took four minutes.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/001-part-1/003-send-to-the-print-shop"
+    },
+    {
+     "id": "001/004",
+     "title": "Report what was skipped",
+     "state": "done",
+     "note": "Every rule has a check that failed first and passes now.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/001-part-1/004-report-what-was-skipped"
+    },
+    {
+     "id": "001/005",
+     "title": "Publish version one",
+     "state": "done",
+     "note": "Works on all 12 test sources. The slowest one took four minutes.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/001-part-1/005-publish-version-one"
+    },
+    {
+     "id": "001/006",
+     "title": "Send to the print shop",
+     "state": "done",
+     "note": "Three wrong dates were found and repaired on the way.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/001-part-1/006-send-to-the-print-shop"
+    },
+    {
+     "id": "001/007",
+     "title": "Preview a page",
+     "state": "done",
+     "note": "Three wrong dates were found and repaired on the way.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/001-part-1/007-preview-a-page"
+    },
+    {
+     "id": "001/008",
+     "title": "Resume after a broken connection",
+     "state": "done",
+     "note": "Every rule has a check that failed first and passes now.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/001-part-1/008-resume-after-a-broken-connection"
+    },
+    {
+     "id": "001/009",
+     "title": "Keep the original dates when a camera clock was wrong for part of a trip",
+     "state": "done",
+     "note": "Three wrong dates were found and repaired on the way.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/001-part-1/009-keep-the-original-dates-when-a-camera-clock-was-wrong-for-part-of-a-trip"
+    },
+    {
+     "id": "001/010",
+     "title": "Browse the timeline",
+     "state": "done",
+     "note": "Three wrong dates were found and repaired on the way.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/001-part-1/010-browse-the-timeline"
+    },
+    {
+     "id": "001/011",
+     "title": "Record broken files",
+     "state": "done",
+     "note": "Three wrong dates were found and repaired on the way.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/001-part-1/011-record-broken-files"
+    },
+    {
+     "id": "001/012",
+     "title": "Upload in the background",
+     "state": "done",
+     "note": "The list is agreed and frozen.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/001-part-1/012-upload-in-the-background"
+    },
+    {
+     "id": "001/013",
+     "title": "Share an album",
+     "state": "done",
+     "note": "Every rule has a check that failed first and passes now.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/001-part-1/013-share-an-album"
+    },
+    {
+     "id": "001/014",
+     "title": "Copy with a checksum",
+     "state": "done",
+     "note": "Every rule has a check that failed first and passes now.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/001-part-1/014-copy-with-a-checksum"
+    },
+    {
+     "id": "001/015",
+     "title": "Create an album",
+     "state": "done",
+     "note": "Three wrong dates were found and repaired on the way.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/001-part-1/015-create-an-album"
+    },
+    {
+     "id": "001/016",
+     "title": "Record broken files",
+     "state": "done",
+     "note": "Three wrong dates were found and repaired on the way.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/001-part-1/016-record-broken-files"
+    },
+    {
+     "id": "001/017",
+     "title": "List every photo source",
+     "state": "done",
+     "note": "Three wrong dates were found and repaired on the way.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/001-part-1/017-list-every-photo-source"
+    },
+    {
+     "id": "001/018",
+     "title": "Album cover",
+     "state": "done",
+     "note": "Three wrong dates were found and repaired on the way.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/001-part-1/018-album-cover"
+    },
+    {
+     "id": "001/019",
+     "title": "Write the user guide",
+     "state": "done",
+     "note": "Every rule has a check that failed first and passes now.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/001-part-1/019-write-the-user-guide"
+    }
+   ],
+   "path": "specs/archive/001-photo-archive/001-part-1"
+  },
+  {
+   "id": "002",
+   "title": "Part 2",
+   "items": [
+    {
+     "id": "002/001",
+     "title": "Filter by camera",
+     "state": "done",
+     "note": "The list is agreed and frozen.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/002-part-2/001-filter-by-camera"
+    },
+    {
+     "id": "002/002",
+     "title": "Sign in",
+     "state": "done",
+     "note": "Three wrong dates were found and repaired on the way.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/002-part-2/002-sign-in"
+    },
+    {
+     "id": "002/003",
+     "title": "Filter by camera",
+     "state": "done",
+     "note": "The list is agreed and frozen.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/002-part-2/003-filter-by-camera"
+    },
+    {
+     "id": "002/004",
+     "title": "Copy with a checksum",
+     "state": "done",
+     "note": "Every rule has a check that failed first and passes now.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/002-part-2/004-copy-with-a-checksum"
+    },
+    {
+     "id": "002/005",
+     "title": "Keep the original dates when a camera clock was wrong for part of a trip",
+     "state": "done",
+     "note": "Three wrong dates were found and repaired on the way.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/002-part-2/005-keep-the-original-dates-when-a-camera-clock-was-wrong-for-part-of-a-trip"
+    },
+    {
+     "id": "002/006",
+     "title": "Send to the print shop",
+     "state": "done",
+     "note": "Works on all 12 test sources. The slowest one took four minutes.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/002-part-2/006-send-to-the-print-shop"
+    },
+    {
+     "id": "002/007",
+     "title": "Record broken files",
+     "state": "done",
+     "note": "Works on all 12 test sources. The slowest one took four minutes.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/002-part-2/007-record-broken-files"
+    },
+    {
+     "id": "002/008",
+     "title": "Show <b>bold</b> text in a title safely",
+     "state": "done",
+     "note": "Three wrong dates were found and repaired on the way.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/002-part-2/008-show-bold-text-in-a-title-safely"
+    },
+    {
+     "id": "002/009",
+     "title": "Share an album",
+     "state": "done",
+     "note": "The list is agreed and frozen.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/002-part-2/009-share-an-album"
+    },
+    {
+     "id": "002/010",
+     "title": "Work without a connection",
+     "state": "done",
+     "note": "Three wrong dates were found and repaired on the way.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/002-part-2/010-work-without-a-connection"
+    },
+    {
+     "id": "002/011",
+     "title": "Read camera metadata",
+     "state": "done",
+     "note": "Every rule has a check that failed first and passes now.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/002-part-2/011-read-camera-metadata"
+    },
+    {
+     "id": "002/012",
+     "title": "Record broken files",
+     "state": "done",
+     "note": "The list is agreed and frozen.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/002-part-2/012-record-broken-files"
+    },
+    {
+     "id": "002/013",
+     "title": "Publish version one",
+     "state": "done",
+     "note": "Every rule has a check that failed first and passes now.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/002-part-2/013-publish-version-one"
+    },
+    {
+     "id": "002/014",
+     "title": "Browse the timeline",
+     "state": "done",
+     "note": "The list is agreed and frozen.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/002-part-2/014-browse-the-timeline"
+    },
+    {
+     "id": "002/015",
+     "title": "Report what was skipped",
+     "state": "done",
+     "note": "Every rule has a check that failed first and passes now.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/002-part-2/015-report-what-was-skipped"
+    },
+    {
+     "id": "002/016",
+     "title": "Search by place",
+     "state": "done",
+     "note": "The list is agreed and frozen.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/002-part-2/016-search-by-place"
+    },
+    {
+     "id": "002/017",
+     "title": "Share from the phone",
+     "state": "done",
+     "note": "Three wrong dates were found and repaired on the way.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/002-part-2/017-share-from-the-phone"
+    },
+    {
+     "id": "002/018",
+     "title": "Browse the timeline",
+     "state": "done",
+     "note": "Every rule has a check that failed first and passes now.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/002-part-2/018-browse-the-timeline"
+    },
+    {
+     "id": "002/019",
+     "title": "Test on old computers",
+     "state": "done",
+     "note": "Three wrong dates were found and repaired on the way.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/002-part-2/019-test-on-old-computers"
+    }
+   ],
+   "path": "specs/archive/001-photo-archive/002-part-2"
+  },
+  {
+   "id": "003",
+   "title": "Part 3",
+   "items": [
+    {
+     "id": "003/001",
+     "title": "Agree on folder names",
+     "state": "done",
+     "note": "Works on all 12 test sources. The slowest one took four minutes.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/003-part-3/001-agree-on-folder-names"
+    },
+    {
+     "id": "003/002",
+     "title": "Work without a connection",
+     "state": "done",
+     "note": "Every rule has a check that failed first and passes now.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/003-part-3/002-work-without-a-connection"
+    },
+    {
+     "id": "003/003",
+     "title": "Report what was skipped",
+     "state": "done",
+     "note": "Every rule has a check that failed first and passes now.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/003-part-3/003-report-what-was-skipped"
+    },
+    {
+     "id": "003/004",
+     "title": "Agree on folder names",
+     "state": "done",
+     "note": "Three wrong dates were found and repaired on the way.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/003-part-3/004-agree-on-folder-names"
+    },
+    {
+     "id": "003/005",
+     "title": "Publish version one",
+     "state": "done",
+     "note": "Every rule has a check that failed first and passes now.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/003-part-3/005-publish-version-one"
+    },
+    {
+     "id": "003/006",
+     "title": "Keep the original dates when a camera clock was wrong for part of a trip",
+     "state": "done",
+     "note": "The list is agreed and frozen.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/003-part-3/006-keep-the-original-dates-when-a-camera-clock-was-wrong-for-part-of-a-trip"
+    },
+    {
+     "id": "003/007",
+     "title": "List every photo source",
+     "state": "done",
+     "note": "Works on all 12 test sources. The slowest one took four minutes.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/003-part-3/007-list-every-photo-source"
+    },
+    {
+     "id": "003/008",
+     "title": "Search by place",
+     "state": "done",
+     "note": "Works on all 12 test sources. The slowest one took four minutes.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/003-part-3/008-search-by-place"
+    },
+    {
+     "id": "003/009",
+     "title": "Test on old computers",
+     "state": "done",
+     "note": "Three wrong dates were found and repaired on the way.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/003-part-3/009-test-on-old-computers"
+    },
+    {
+     "id": "003/010",
+     "title": "Share from the phone",
+     "state": "done",
+     "note": "Three wrong dates were found and repaired on the way.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/003-part-3/010-share-from-the-phone"
+    },
+    {
+     "id": "003/011",
+     "title": "List every photo source",
+     "state": "done",
+     "note": "Three wrong dates were found and repaired on the way.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/003-part-3/011-list-every-photo-source"
+    },
+    {
+     "id": "003/012",
+     "title": "Keep the original dates when a camera clock was wrong for part of a trip",
+     "state": "done",
+     "note": "Three wrong dates were found and repaired on the way.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/003-part-3/012-keep-the-original-dates-when-a-camera-clock-was-wrong-for-part-of-a-trip"
+    },
+    {
+     "id": "003/013",
+     "title": "Read camera metadata",
+     "state": "done",
+     "note": "The list is agreed and frozen.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/003-part-3/013-read-camera-metadata"
+    },
+    {
+     "id": "003/014",
+     "title": "Write the user guide",
+     "state": "done",
+     "note": "Works on all 12 test sources. The slowest one took four minutes.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/003-part-3/014-write-the-user-guide"
+    },
+    {
+     "id": "003/015",
+     "title": "Keep the original dates when a camera clock was wrong for part of a trip",
+     "state": "done",
+     "note": "Every rule has a check that failed first and passes now.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/003-part-3/015-keep-the-original-dates-when-a-camera-clock-was-wrong-for-part-of-a-trip"
+    },
+    {
+     "id": "003/016",
+     "title": "Test on old computers",
+     "state": "done",
+     "note": "The list is agreed and frozen.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/003-part-3/016-test-on-old-computers"
+    },
+    {
+     "id": "003/017",
+     "title": "Keep the original dates when a camera clock was wrong for part of a trip",
+     "state": "done",
+     "note": "Every rule has a check that failed first and passes now.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/003-part-3/017-keep-the-original-dates-when-a-camera-clock-was-wrong-for-part-of-a-trip"
+    },
+    {
+     "id": "003/018",
+     "title": "Report what was skipped",
+     "state": "done",
+     "note": "The list is agreed and frozen.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/003-part-3/018-report-what-was-skipped"
+    },
+    {
+     "id": "003/019",
+     "title": "Sign in",
+     "state": "done",
+     "note": "Every rule has a check that failed first and passes now.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/003-part-3/019-sign-in"
+    }
+   ],
+   "path": "specs/archive/001-photo-archive/003-part-3"
+  },
+  {
+   "id": "004",
+   "title": "Part 4",
+   "items": [
+    {
+     "id": "004/001",
+     "title": "Index names and dates",
+     "state": "done",
+     "note": "Works on all 12 test sources. The slowest one took four minutes.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/004-part-4/001-index-names-and-dates"
+    },
+    {
+     "id": "004/002",
+     "title": "Search by place",
+     "state": "done",
+     "note": "Works on all 12 test sources. The slowest one took four minutes.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/004-part-4/002-search-by-place"
+    },
+    {
+     "id": "004/003",
+     "title": "Show <b>bold</b> text in a title safely",
+     "state": "done",
+     "note": "Every rule has a check that failed first and passes now.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/004-part-4/003-show-bold-text-in-a-title-safely"
+    },
+    {
+     "id": "004/004",
+     "title": "Search by place",
+     "state": "done",
+     "note": "Three wrong dates were found and repaired on the way.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/004-part-4/004-search-by-place"
+    },
+    {
+     "id": "004/005",
+     "title": "Keep the original dates when a camera clock was wrong for part of a trip",
+     "state": "done",
+     "note": "Works on all 12 test sources. The slowest one took four minutes.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/004-part-4/005-keep-the-original-dates-when-a-camera-clock-was-wrong-for-part-of-a-trip"
+    },
+    {
+     "id": "004/006",
+     "title": "Show <b>bold</b> text in a title safely",
+     "state": "done",
+     "note": "Every rule has a check that failed first and passes now.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/004-part-4/006-show-bold-text-in-a-title-safely"
+    },
+    {
+     "id": "004/007",
+     "title": "Filter by camera",
+     "state": "done",
+     "note": "Every rule has a check that failed first and passes now.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/004-part-4/007-filter-by-camera"
+    },
+    {
+     "id": "004/008",
+     "title": "Agree on folder names",
+     "state": "done",
+     "note": "Works on all 12 test sources. The slowest one took four minutes.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/004-part-4/008-agree-on-folder-names"
+    },
+    {
+     "id": "004/009",
+     "title": "Count duplicates",
+     "state": "done",
+     "note": "Works on all 12 test sources. The slowest one took four minutes.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/004-part-4/009-count-duplicates"
+    },
+    {
+     "id": "004/010",
+     "title": "Share from the phone",
+     "state": "done",
+     "note": "Every rule has a check that failed first and passes now.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/004-part-4/010-share-from-the-phone"
+    },
+    {
+     "id": "004/011",
+     "title": "Sign in",
+     "state": "done",
+     "note": "Every rule has a check that failed first and passes now.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/004-part-4/011-sign-in"
+    },
+    {
+     "id": "004/012",
+     "title": "Sign in",
+     "state": "done",
+     "note": "Works on all 12 test sources. The slowest one took four minutes.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/004-part-4/012-sign-in"
+    },
+    {
+     "id": "004/013",
+     "title": "Order photos by hand",
+     "state": "done",
+     "note": "The list is agreed and frozen.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/004-part-4/013-order-photos-by-hand"
+    },
+    {
+     "id": "004/014",
+     "title": "Album cover",
+     "state": "done",
+     "note": "Every rule has a check that failed first and passes now.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/004-part-4/014-album-cover"
+    },
+    {
+     "id": "004/015",
+     "title": "Index names and dates",
+     "state": "done",
+     "note": "Works on all 12 test sources. The slowest one took four minutes.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/004-part-4/015-index-names-and-dates"
+    },
+    {
+     "id": "004/016",
+     "title": "Agree on folder names",
+     "state": "done",
+     "note": "Three wrong dates were found and repaired on the way.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/004-part-4/016-agree-on-folder-names"
+    },
+    {
+     "id": "004/017",
+     "title": "Choose paper size",
+     "state": "done",
+     "note": "The list is agreed and frozen.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/004-part-4/017-choose-paper-size"
+    },
+    {
+     "id": "004/018",
+     "title": "Browse the timeline",
+     "state": "done",
+     "note": "Every rule has a check that failed first and passes now.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/004-part-4/018-browse-the-timeline"
+    },
+    {
+     "id": "004/019",
+     "title": "Create an album",
+     "state": "done",
+     "note": "Every rule has a check that failed first and passes now.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/004-part-4/019-create-an-album"
+    }
+   ],
+   "path": "specs/archive/001-photo-archive/004-part-4"
+  },
+  {
+   "id": "005",
+   "title": "Part 5",
+   "items": [
+    {
+     "id": "005/001",
+     "title": "Skip exact duplicates",
+     "state": "done",
+     "note": "The list is agreed and frozen.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/005-part-5/001-skip-exact-duplicates"
+    },
+    {
+     "id": "005/002",
+     "title": "Filter by camera",
+     "state": "done",
+     "note": "The list is agreed and frozen.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/005-part-5/002-filter-by-camera"
+    },
+    {
+     "id": "005/003",
+     "title": "Count duplicates",
+     "state": "done",
+     "note": "Every rule has a check that failed first and passes now.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/005-part-5/003-count-duplicates"
+    },
+    {
+     "id": "005/004",
+     "title": "Filter by camera",
+     "state": "done",
+     "note": "The list is agreed and frozen.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/005-part-5/004-filter-by-camera"
+    },
+    {
+     "id": "005/005",
+     "title": "Skip exact duplicates",
+     "state": "done",
+     "note": "The list is agreed and frozen.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/005-part-5/005-skip-exact-duplicates"
+    },
+    {
+     "id": "005/006",
+     "title": "Send to the print shop",
+     "state": "done",
+     "note": "Every rule has a check that failed first and passes now.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/005-part-5/006-send-to-the-print-shop"
+    },
+    {
+     "id": "005/007",
+     "title": "Create an album",
+     "state": "done",
+     "note": "Every rule has a check that failed first and passes now.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/005-part-5/007-create-an-album"
+    },
+    {
+     "id": "005/008",
+     "title": "Count duplicates",
+     "state": "done",
+     "note": "Works on all 12 test sources. The slowest one took four minutes.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/005-part-5/008-count-duplicates"
+    },
+    {
+     "id": "005/009",
+     "title": "Report what was skipped",
+     "state": "done",
+     "note": "Three wrong dates were found and repaired on the way.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/005-part-5/009-report-what-was-skipped"
+    },
+    {
+     "id": "005/010",
+     "title": "Skip exact duplicates",
+     "state": "done",
+     "note": "Every rule has a check that failed first and passes now.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/005-part-5/010-skip-exact-duplicates"
+    },
+    {
+     "id": "005/011",
+     "title": "Choose paper size",
+     "state": "done",
+     "note": "Every rule has a check that failed first and passes now.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/005-part-5/011-choose-paper-size"
+    },
+    {
+     "id": "005/012",
+     "title": "Filter by camera",
+     "state": "done",
+     "note": "Three wrong dates were found and repaired on the way.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/005-part-5/012-filter-by-camera"
+    },
+    {
+     "id": "005/013",
+     "title": "Read camera metadata",
+     "state": "done",
+     "note": "Three wrong dates were found and repaired on the way.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/005-part-5/013-read-camera-metadata"
+    },
+    {
+     "id": "005/014",
+     "title": "Count duplicates",
+     "state": "done",
+     "note": "Three wrong dates were found and repaired on the way.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/005-part-5/014-count-duplicates"
+    },
+    {
+     "id": "005/015",
+     "title": "Album cover",
+     "state": "done",
+     "note": "Works on all 12 test sources. The slowest one took four minutes.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/005-part-5/015-album-cover"
+    },
+    {
+     "id": "005/016",
+     "title": "Album cover",
+     "state": "done",
+     "note": "The list is agreed and frozen.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/005-part-5/016-album-cover"
+    },
+    {
+     "id": "005/017",
+     "title": "Test on old computers",
+     "state": "done",
+     "note": "Works on all 12 test sources. The slowest one took four minutes.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/005-part-5/017-test-on-old-computers"
+    },
+    {
+     "id": "005/018",
+     "title": "Create an album",
+     "state": "done",
+     "note": "The list is agreed and frozen.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/005-part-5/018-create-an-album"
+    },
+    {
+     "id": "005/019",
+     "title": "Record broken files",
+     "state": "done",
+     "note": "The list is agreed and frozen.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/005-part-5/019-record-broken-files"
+    }
+   ],
+   "path": "specs/archive/001-photo-archive/005-part-5"
+  },
+  {
+   "id": "006",
+   "title": "Part 6",
+   "items": [
+    {
+     "id": "006/001",
+     "title": "Resume after a broken connection",
+     "state": "done",
+     "note": "Every rule has a check that failed first and passes now.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/006-part-6/001-resume-after-a-broken-connection"
+    },
+    {
+     "id": "006/002",
+     "title": "Index names and dates",
+     "state": "done",
+     "note": "Three wrong dates were found and repaired on the way.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/006-part-6/002-index-names-and-dates"
+    },
+    {
+     "id": "006/003",
+     "title": "Upload in the background",
+     "state": "done",
+     "note": "The list is agreed and frozen.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/006-part-6/003-upload-in-the-background"
+    },
+    {
+     "id": "006/004",
+     "title": "Preview a page",
+     "state": "done",
+     "note": "Three wrong dates were found and repaired on the way.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/006-part-6/004-preview-a-page"
+    },
+    {
+     "id": "006/005",
+     "title": "Send to the print shop",
+     "state": "done",
+     "note": "The list is agreed and frozen.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/006-part-6/005-send-to-the-print-shop"
+    },
+    {
+     "id": "006/006",
+     "title": "Share an album",
+     "state": "done",
+     "note": "Every rule has a check that failed first and passes now.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/006-part-6/006-share-an-album"
+    },
+    {
+     "id": "006/007",
+     "title": "Browse the timeline",
+     "state": "done",
+     "note": "Three wrong dates were found and repaired on the way.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/006-part-6/007-browse-the-timeline"
+    },
+    {
+     "id": "006/008",
+     "title": "Index names and dates",
+     "state": "done",
+     "note": "The list is agreed and frozen.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/006-part-6/008-index-names-and-dates"
+    },
+    {
+     "id": "006/009",
+     "title": "Create an album",
+     "state": "done",
+     "note": "Works on all 12 test sources. The slowest one took four minutes.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/006-part-6/009-create-an-album"
+    },
+    {
+     "id": "006/010",
+     "title": "Write the user guide",
+     "state": "done",
+     "note": "Three wrong dates were found and repaired on the way.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/006-part-6/010-write-the-user-guide"
+    },
+    {
+     "id": "006/011",
+     "title": "Browse the timeline",
+     "state": "done",
+     "note": "Every rule has a check that failed first and passes now.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/006-part-6/011-browse-the-timeline"
+    },
+    {
+     "id": "006/012",
+     "title": "Count duplicates",
+     "state": "done",
+     "note": "The list is agreed and frozen.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/006-part-6/012-count-duplicates"
+    },
+    {
+     "id": "006/013",
+     "title": "Test on old computers",
+     "state": "done",
+     "note": "Every rule has a check that failed first and passes now.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/006-part-6/013-test-on-old-computers"
+    },
+    {
+     "id": "006/014",
+     "title": "Choose paper size",
+     "state": "done",
+     "note": "Three wrong dates were found and repaired on the way.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/006-part-6/014-choose-paper-size"
+    },
+    {
+     "id": "006/015",
+     "title": "Upload in the background",
+     "state": "done",
+     "note": "Works on all 12 test sources. The slowest one took four minutes.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/006-part-6/015-upload-in-the-background"
+    },
+    {
+     "id": "006/016",
+     "title": "Write the user guide",
+     "state": "done",
+     "note": "Every rule has a check that failed first and passes now.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/006-part-6/016-write-the-user-guide"
+    },
+    {
+     "id": "006/017",
+     "title": "Work without a connection",
+     "state": "done",
+     "note": "The list is agreed and frozen.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/006-part-6/017-work-without-a-connection"
+    },
+    {
+     "id": "006/018",
+     "title": "Album cover",
+     "state": "done",
+     "note": "The list is agreed and frozen.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/006-part-6/018-album-cover"
+    },
+    {
+     "id": "006/019",
+     "title": "Share from the phone",
+     "state": "done",
+     "note": "The list is agreed and frozen.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/006-part-6/019-share-from-the-phone"
+    }
+   ],
+   "path": "specs/archive/001-photo-archive/006-part-6"
+  },
+  {
+   "id": "007",
+   "title": "Part 7",
+   "items": [
+    {
+     "id": "007/001",
+     "title": "Publish version one",
+     "state": "done",
+     "note": "The list is agreed and frozen.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/007-part-7/001-publish-version-one"
+    },
+    {
+     "id": "007/002",
+     "title": "Resume after a broken connection",
+     "state": "done",
+     "note": "Works on all 12 test sources. The slowest one took four minutes.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/007-part-7/002-resume-after-a-broken-connection"
+    },
+    {
+     "id": "007/003",
+     "title": "Resume after a broken connection",
+     "state": "done",
+     "note": "Every rule has a check that failed first and passes now.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/007-part-7/003-resume-after-a-broken-connection"
+    },
+    {
+     "id": "007/004",
+     "title": "List every photo source",
+     "state": "done",
+     "note": "Three wrong dates were found and repaired on the way.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/007-part-7/004-list-every-photo-source"
+    },
+    {
+     "id": "007/005",
+     "title": "Agree on folder names",
+     "state": "done",
+     "note": "The list is agreed and frozen.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/007-part-7/005-agree-on-folder-names"
+    },
+    {
+     "id": "007/006",
+     "title": "Preview a page",
+     "state": "done",
+     "note": "The list is agreed and frozen.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/007-part-7/006-preview-a-page"
+    },
+    {
+     "id": "007/007",
+     "title": "Test on old computers",
+     "state": "done",
+     "note": "Every rule has a check that failed first and passes now.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/007-part-7/007-test-on-old-computers"
+    },
+    {
+     "id": "007/008",
+     "title": "Order photos by hand",
+     "state": "done",
+     "note": "Works on all 12 test sources. The slowest one took four minutes.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/007-part-7/008-order-photos-by-hand"
+    },
+    {
+     "id": "007/009",
+     "title": "Test on old computers",
+     "state": "done",
+     "note": "Every rule has a check that failed first and passes now.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/007-part-7/009-test-on-old-computers"
+    },
+    {
+     "id": "007/010",
+     "title": "Copy with a checksum",
+     "state": "done",
+     "note": "Three wrong dates were found and repaired on the way.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/007-part-7/010-copy-with-a-checksum"
+    },
+    {
+     "id": "007/011",
+     "title": "Send to the print shop",
+     "state": "done",
+     "note": "The list is agreed and frozen.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/007-part-7/011-send-to-the-print-shop"
+    },
+    {
+     "id": "007/012",
+     "title": "Publish version one",
+     "state": "done",
+     "note": "The list is agreed and frozen.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/007-part-7/012-publish-version-one"
+    },
+    {
+     "id": "007/013",
+     "title": "List every photo source",
+     "state": "done",
+     "note": "Works on all 12 test sources. The slowest one took four minutes.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/007-part-7/013-list-every-photo-source"
+    },
+    {
+     "id": "007/014",
+     "title": "Count duplicates",
+     "state": "done",
+     "note": "Works on all 12 test sources. The slowest one took four minutes.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/007-part-7/014-count-duplicates"
+    },
+    {
+     "id": "007/015",
+     "title": "Create an album",
+     "state": "done",
+     "note": "Three wrong dates were found and repaired on the way.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/007-part-7/015-create-an-album"
+    },
+    {
+     "id": "007/016",
+     "title": "Sign in",
+     "state": "done",
+     "note": "Every rule has a check that failed first and passes now.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/007-part-7/016-sign-in"
+    },
+    {
+     "id": "007/017",
+     "title": "Count duplicates",
+     "state": "done",
+     "note": "Three wrong dates were found and repaired on the way.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/007-part-7/017-count-duplicates"
+    },
+    {
+     "id": "007/018",
+     "title": "Record broken files",
+     "state": "done",
+     "note": "Works on all 12 test sources. The slowest one took four minutes.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/007-part-7/018-record-broken-files"
+    },
+    {
+     "id": "007/019",
+     "title": "Keep the original dates when a camera clock was wrong for part of a trip",
+     "state": "done",
+     "note": "Three wrong dates were found and repaired on the way.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/007-part-7/019-keep-the-original-dates-when-a-camera-clock-was-wrong-for-part-of-a-trip"
+    }
+   ],
+   "path": "specs/archive/001-photo-archive/007-part-7"
+  },
+  {
+   "id": "008",
+   "title": "Part 8",
+   "items": [
+    {
+     "id": "008/001",
+     "title": "Record broken files",
+     "state": "done",
+     "note": "The list is agreed and frozen.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/008-part-8/001-record-broken-files"
+    },
+    {
+     "id": "008/002",
+     "title": "Resume after a broken connection",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/008-part-8/002-resume-after-a-broken-connection"
+    },
+    {
+     "id": "008/003",
+     "title": "Skip exact duplicates",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/008-part-8/003-skip-exact-duplicates"
+    },
+    {
+     "id": "008/004",
+     "title": "Agree on folder names",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/008-part-8/004-agree-on-folder-names"
+    },
+    {
+     "id": "008/005",
+     "title": "Publish version one",
+     "state": "done",
+     "note": "Three wrong dates were found and repaired on the way.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/008-part-8/005-publish-version-one"
+    },
+    {
+     "id": "008/006",
+     "title": "Filter by camera",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/008-part-8/006-filter-by-camera"
+    },
+    {
+     "id": "008/007",
+     "title": "Choose paper size",
+     "state": "unknown",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/008-part-8/007-choose-paper-size"
+    },
+    {
+     "id": "008/008",
+     "title": "Browse the timeline",
+     "state": "done",
+     "note": "Every rule has a check that failed first and passes now.",
+     "proof": "verified by the loop",
+     "at": "2027-03-12T10:00",
+     "path": "specs/archive/001-photo-archive/008-part-8/008-browse-the-timeline"
+    },
+    {
+     "id": "008/009",
+     "title": "Keep the original dates when a camera clock was wrong for part of a trip",
+     "state": "unknown",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/008-part-8/009-keep-the-original-dates-when-a-camera-clock-was-wrong-for-part-of-a-trip"
+    },
+    {
+     "id": "008/010",
+     "title": "Agree on folder names",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/008-part-8/010-agree-on-folder-names"
+    },
+    {
+     "id": "008/011",
+     "title": "Write the user guide",
+     "state": "running",
+     "note": "The first half reads well. Old video files come next.",
+     "path": "specs/archive/001-photo-archive/008-part-8/011-write-the-user-guide"
+    },
+    {
+     "id": "008/012",
+     "title": "Work without a connection",
+     "state": "review",
+     "note": "Built. A second reader checks the edge cases now.",
+     "path": "specs/archive/001-photo-archive/008-part-8/012-work-without-a-connection"
+    },
+    {
+     "id": "008/013",
+     "title": "Create an album",
+     "state": "running",
+     "note": "Upload works, the battery use is still being measured.",
+     "path": "specs/archive/001-photo-archive/008-part-8/013-create-an-album"
+    },
+    {
+     "id": "008/014",
+     "title": "Order photos by hand",
+     "state": "running",
+     "note": "The first half reads well. Old video files come next.",
+     "path": "specs/archive/001-photo-archive/008-part-8/014-order-photos-by-hand"
+    },
+    {
+     "id": "008/015",
+     "title": "Copy with a checksum",
+     "state": "unknown",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/008-part-8/015-copy-with-a-checksum"
+    },
+    {
+     "id": "008/016",
+     "title": "Keep the original dates when a camera clock was wrong for part of a trip",
+     "state": "unknown",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/008-part-8/016-keep-the-original-dates-when-a-camera-clock-was-wrong-for-part-of-a-trip"
+    },
+    {
+     "id": "008/017",
+     "title": "Agree on folder names",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/008-part-8/017-agree-on-folder-names"
+    },
+    {
+     "id": "008/018",
+     "title": "Sign in",
+     "state": "unknown",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/008-part-8/018-sign-in"
+    },
+    {
+     "id": "008/019",
+     "title": "Record broken files",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/008-part-8/019-record-broken-files"
+    }
+   ],
+   "path": "specs/archive/001-photo-archive/008-part-8"
+  },
+  {
+   "id": "009",
+   "title": "Part 9",
+   "items": [
+    {
+     "id": "009/001",
+     "title": "Filter by camera",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/009-part-9/001-filter-by-camera"
+    },
+    {
+     "id": "009/002",
+     "title": "Search by place",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/009-part-9/002-search-by-place"
+    },
+    {
+     "id": "009/003",
+     "title": "Choose paper size",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/009-part-9/003-choose-paper-size"
+    },
+    {
+     "id": "009/004",
+     "title": "Write the user guide",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/009-part-9/004-write-the-user-guide"
+    },
+    {
+     "id": "009/005",
+     "title": "Upload in the background",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/009-part-9/005-upload-in-the-background"
+    },
+    {
+     "id": "009/006",
+     "title": "Sign in",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/009-part-9/006-sign-in"
+    },
+    {
+     "id": "009/007",
+     "title": "Order photos by hand",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/009-part-9/007-order-photos-by-hand"
+    },
+    {
+     "id": "009/008",
+     "title": "Preview a page",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/009-part-9/008-preview-a-page"
+    },
+    {
+     "id": "009/009",
+     "title": "Publish version one",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/009-part-9/009-publish-version-one"
+    },
+    {
+     "id": "009/010",
+     "title": "Sign in",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/009-part-9/010-sign-in"
+    },
+    {
+     "id": "009/011",
+     "title": "Search by person",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/009-part-9/011-search-by-person"
+    },
+    {
+     "id": "009/012",
+     "title": "Report what was skipped",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/009-part-9/012-report-what-was-skipped"
+    },
+    {
+     "id": "009/013",
+     "title": "Upload in the background",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/009-part-9/013-upload-in-the-background"
+    },
+    {
+     "id": "009/014",
+     "title": "Read camera metadata",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/009-part-9/014-read-camera-metadata"
+    },
+    {
+     "id": "009/015",
+     "title": "Record broken files",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/009-part-9/015-record-broken-files"
+    },
+    {
+     "id": "009/016",
+     "title": "Upload in the background",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/009-part-9/016-upload-in-the-background"
+    },
+    {
+     "id": "009/017",
+     "title": "Keep the original dates when a camera clock was wrong for part of a trip",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/009-part-9/017-keep-the-original-dates-when-a-camera-clock-was-wrong-for-part-of-a-trip"
+    },
+    {
+     "id": "009/018",
+     "title": "Resume after a broken connection",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/009-part-9/018-resume-after-a-broken-connection"
+    },
+    {
+     "id": "009/019",
+     "title": "Upload in the background",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/009-part-9/019-upload-in-the-background"
+    }
+   ],
+   "path": "specs/archive/001-photo-archive/009-part-9"
+  },
+  {
+   "id": "010",
+   "title": "Part 10",
+   "items": [
+    {
+     "id": "010/001",
+     "title": "Record broken files",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/010-part-10/001-record-broken-files"
+    },
+    {
+     "id": "010/002",
+     "title": "Browse the timeline",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/010-part-10/002-browse-the-timeline"
+    },
+    {
+     "id": "010/003",
+     "title": "Index names and dates",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/010-part-10/003-index-names-and-dates"
+    },
+    {
+     "id": "010/004",
+     "title": "Index names and dates",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/010-part-10/004-index-names-and-dates"
+    },
+    {
+     "id": "010/005",
+     "title": "Keep the original dates when a camera clock was wrong for part of a trip",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/010-part-10/005-keep-the-original-dates-when-a-camera-clock-was-wrong-for-part-of-a-trip"
+    },
+    {
+     "id": "010/006",
+     "title": "Sign in",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/010-part-10/006-sign-in"
+    },
+    {
+     "id": "010/007",
+     "title": "Share an album",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/010-part-10/007-share-an-album"
+    },
+    {
+     "id": "010/008",
+     "title": "Preview a page",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/010-part-10/008-preview-a-page"
+    },
+    {
+     "id": "010/009",
+     "title": "Preview a page",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/010-part-10/009-preview-a-page"
+    },
+    {
+     "id": "010/010",
+     "title": "Copy with a checksum",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/010-part-10/010-copy-with-a-checksum"
+    },
+    {
+     "id": "010/011",
+     "title": "Album cover",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/010-part-10/011-album-cover"
+    },
+    {
+     "id": "010/012",
+     "title": "Upload in the background",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/010-part-10/012-upload-in-the-background"
+    },
+    {
+     "id": "010/013",
+     "title": "Choose paper size",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/010-part-10/013-choose-paper-size"
+    },
+    {
+     "id": "010/014",
+     "title": "Copy with a checksum",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/010-part-10/014-copy-with-a-checksum"
+    },
+    {
+     "id": "010/015",
+     "title": "Upload in the background",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/010-part-10/015-upload-in-the-background"
+    },
+    {
+     "id": "010/016",
+     "title": "Sign in",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/010-part-10/016-sign-in"
+    },
+    {
+     "id": "010/017",
+     "title": "Write the user guide",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/010-part-10/017-write-the-user-guide"
+    },
+    {
+     "id": "010/018",
+     "title": "Test on old computers",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/010-part-10/018-test-on-old-computers"
+    },
+    {
+     "id": "010/019",
+     "title": "Test on old computers",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/010-part-10/019-test-on-old-computers"
+    }
+   ],
+   "path": "specs/archive/001-photo-archive/010-part-10"
+  },
+  {
+   "id": "011",
+   "title": "Part 11",
+   "items": [
+    {
+     "id": "011/001",
+     "title": "Work without a connection",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/011-part-11/001-work-without-a-connection"
+    },
+    {
+     "id": "011/002",
+     "title": "Keep the original dates when a camera clock was wrong for part of a trip",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/011-part-11/002-keep-the-original-dates-when-a-camera-clock-was-wrong-for-part-of-a-trip"
+    },
+    {
+     "id": "011/003",
+     "title": "Skip exact duplicates",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/011-part-11/003-skip-exact-duplicates"
+    },
+    {
+     "id": "011/004",
+     "title": "Order photos by hand",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/011-part-11/004-order-photos-by-hand"
+    },
+    {
+     "id": "011/005",
+     "title": "Test on old computers",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/011-part-11/005-test-on-old-computers"
+    },
+    {
+     "id": "011/006",
+     "title": "Share an album",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/011-part-11/006-share-an-album"
+    },
+    {
+     "id": "011/007",
+     "title": "Send to the print shop",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/011-part-11/007-send-to-the-print-shop"
+    },
+    {
+     "id": "011/008",
+     "title": "Keep the original dates when a camera clock was wrong for part of a trip",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/011-part-11/008-keep-the-original-dates-when-a-camera-clock-was-wrong-for-part-of-a-trip"
+    },
+    {
+     "id": "011/009",
+     "title": "Filter by camera",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/011-part-11/009-filter-by-camera"
+    },
+    {
+     "id": "011/010",
+     "title": "Report what was skipped",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/011-part-11/010-report-what-was-skipped"
+    },
+    {
+     "id": "011/011",
+     "title": "Test on old computers",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/011-part-11/011-test-on-old-computers"
+    },
+    {
+     "id": "011/012",
+     "title": "Work without a connection",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/011-part-11/012-work-without-a-connection"
+    },
+    {
+     "id": "011/013",
+     "title": "Search by person",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/011-part-11/013-search-by-person"
+    },
+    {
+     "id": "011/014",
+     "title": "Sign in",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/011-part-11/014-sign-in"
+    },
+    {
+     "id": "011/015",
+     "title": "Read camera metadata",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/011-part-11/015-read-camera-metadata"
+    },
+    {
+     "id": "011/016",
+     "title": "Show <b>bold</b> text in a title safely",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/011-part-11/016-show-bold-text-in-a-title-safely"
+    },
+    {
+     "id": "011/017",
+     "title": "Sign in",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/011-part-11/017-sign-in"
+    },
+    {
+     "id": "011/018",
+     "title": "Publish version one",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/011-part-11/018-publish-version-one"
+    },
+    {
+     "id": "011/019",
+     "title": "Choose paper size",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/011-part-11/019-choose-paper-size"
+    }
+   ],
+   "path": "specs/archive/001-photo-archive/011-part-11"
+  },
+  {
+   "id": "012",
+   "title": "Part 12",
+   "items": [
+    {
+     "id": "012/001",
+     "title": "Create an album",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/012-part-12/001-create-an-album"
+    },
+    {
+     "id": "012/002",
+     "title": "Browse the timeline",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/012-part-12/002-browse-the-timeline"
+    },
+    {
+     "id": "012/003",
+     "title": "Test on old computers",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/012-part-12/003-test-on-old-computers"
+    },
+    {
+     "id": "012/004",
+     "title": "Read camera metadata",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/012-part-12/004-read-camera-metadata"
+    },
+    {
+     "id": "012/005",
+     "title": "Record broken files",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/012-part-12/005-record-broken-files"
+    },
+    {
+     "id": "012/006",
+     "title": "Read camera metadata",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/012-part-12/006-read-camera-metadata"
+    },
+    {
+     "id": "012/007",
+     "title": "Copy with a checksum",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/012-part-12/007-copy-with-a-checksum"
+    },
+    {
+     "id": "012/008",
+     "title": "Preview a page",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/012-part-12/008-preview-a-page"
+    },
+    {
+     "id": "012/009",
+     "title": "List every photo source",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/012-part-12/009-list-every-photo-source"
+    },
+    {
+     "id": "012/010",
+     "title": "Copy with a checksum",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/012-part-12/010-copy-with-a-checksum"
+    },
+    {
+     "id": "012/011",
+     "title": "Resume after a broken connection",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/012-part-12/011-resume-after-a-broken-connection"
+    },
+    {
+     "id": "012/012",
+     "title": "Index names and dates",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/012-part-12/012-index-names-and-dates"
+    },
+    {
+     "id": "012/013",
+     "title": "Agree on folder names",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/012-part-12/013-agree-on-folder-names"
+    },
+    {
+     "id": "012/014",
+     "title": "Count duplicates",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/012-part-12/014-count-duplicates"
+    },
+    {
+     "id": "012/015",
+     "title": "Sign in",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/012-part-12/015-sign-in"
+    },
+    {
+     "id": "012/016",
+     "title": "Share from the phone",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/012-part-12/016-share-from-the-phone"
+    },
+    {
+     "id": "012/017",
+     "title": "Browse the timeline",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/012-part-12/017-browse-the-timeline"
+    },
+    {
+     "id": "012/018",
+     "title": "Read camera metadata",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/012-part-12/018-read-camera-metadata"
+    },
+    {
+     "id": "012/019",
+     "title": "Order photos by hand",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/012-part-12/019-order-photos-by-hand"
+    }
+   ],
+   "path": "specs/archive/001-photo-archive/012-part-12"
+  },
+  {
+   "id": "013",
+   "title": "Part 13",
+   "items": [
+    {
+     "id": "013/001",
+     "title": "Work without a connection",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/013-part-13/001-work-without-a-connection"
+    },
+    {
+     "id": "013/002",
+     "title": "Share from the phone",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/013-part-13/002-share-from-the-phone"
+    },
+    {
+     "id": "013/003",
+     "title": "Share an album",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/013-part-13/003-share-an-album"
+    },
+    {
+     "id": "013/004",
+     "title": "Read camera metadata",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/013-part-13/004-read-camera-metadata"
+    },
+    {
+     "id": "013/005",
+     "title": "Write the user guide",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/013-part-13/005-write-the-user-guide"
+    },
+    {
+     "id": "013/006",
+     "title": "Create an album",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/013-part-13/006-create-an-album"
+    },
+    {
+     "id": "013/007",
+     "title": "Search by person",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/013-part-13/007-search-by-person"
+    },
+    {
+     "id": "013/008",
+     "title": "Copy with a checksum",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/013-part-13/008-copy-with-a-checksum"
+    },
+    {
+     "id": "013/009",
+     "title": "Share an album",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/013-part-13/009-share-an-album"
+    },
+    {
+     "id": "013/010",
+     "title": "Order photos by hand",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/013-part-13/010-order-photos-by-hand"
+    },
+    {
+     "id": "013/011",
+     "title": "Write the user guide",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/013-part-13/011-write-the-user-guide"
+    },
+    {
+     "id": "013/012",
+     "title": "Index names and dates",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/013-part-13/012-index-names-and-dates"
+    },
+    {
+     "id": "013/013",
+     "title": "Search by person",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/013-part-13/013-search-by-person"
+    },
+    {
+     "id": "013/014",
+     "title": "Filter by camera",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/013-part-13/014-filter-by-camera"
+    },
+    {
+     "id": "013/015",
+     "title": "Report what was skipped",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/013-part-13/015-report-what-was-skipped"
+    },
+    {
+     "id": "013/016",
+     "title": "Keep the original dates when a camera clock was wrong for part of a trip",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/013-part-13/016-keep-the-original-dates-when-a-camera-clock-was-wrong-for-part-of-a-trip"
+    },
+    {
+     "id": "013/017",
+     "title": "Record broken files",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/013-part-13/017-record-broken-files"
+    },
+    {
+     "id": "013/018",
+     "title": "Agree on folder names",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/013-part-13/018-agree-on-folder-names"
+    },
+    {
+     "id": "013/019",
+     "title": "Skip exact duplicates",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/013-part-13/019-skip-exact-duplicates"
+    }
+   ],
+   "path": "specs/archive/001-photo-archive/013-part-13"
+  },
+  {
+   "id": "014",
+   "title": "Part 14",
+   "items": [
+    {
+     "id": "014/001",
+     "title": "Order photos by hand",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/014-part-14/001-order-photos-by-hand"
+    },
+    {
+     "id": "014/002",
+     "title": "Create an album",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/014-part-14/002-create-an-album"
+    },
+    {
+     "id": "014/003",
+     "title": "Test on old computers",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/014-part-14/003-test-on-old-computers"
+    },
+    {
+     "id": "014/004",
+     "title": "Share from the phone",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/014-part-14/004-share-from-the-phone"
+    },
+    {
+     "id": "014/005",
+     "title": "Index names and dates",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/014-part-14/005-index-names-and-dates"
+    },
+    {
+     "id": "014/006",
+     "title": "Send to the print shop",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/014-part-14/006-send-to-the-print-shop"
+    },
+    {
+     "id": "014/007",
+     "title": "Agree on folder names",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/014-part-14/007-agree-on-folder-names"
+    },
+    {
+     "id": "014/008",
+     "title": "Sign in",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/014-part-14/008-sign-in"
+    },
+    {
+     "id": "014/009",
+     "title": "Keep the original dates when a camera clock was wrong for part of a trip",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/014-part-14/009-keep-the-original-dates-when-a-camera-clock-was-wrong-for-part-of-a-trip"
+    },
+    {
+     "id": "014/010",
+     "title": "Sign in",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/014-part-14/010-sign-in"
+    },
+    {
+     "id": "014/011",
+     "title": "Send to the print shop",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/014-part-14/011-send-to-the-print-shop"
+    },
+    {
+     "id": "014/012",
+     "title": "Report what was skipped",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/014-part-14/012-report-what-was-skipped"
+    },
+    {
+     "id": "014/013",
+     "title": "Preview a page",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/014-part-14/013-preview-a-page"
+    },
+    {
+     "id": "014/014",
+     "title": "Browse the timeline",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/014-part-14/014-browse-the-timeline"
+    },
+    {
+     "id": "014/015",
+     "title": "Preview a page",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/014-part-14/015-preview-a-page"
+    },
+    {
+     "id": "014/016",
+     "title": "Test on old computers",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/014-part-14/016-test-on-old-computers"
+    },
+    {
+     "id": "014/017",
+     "title": "Test on old computers",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/014-part-14/017-test-on-old-computers"
+    },
+    {
+     "id": "014/018",
+     "title": "Test on old computers",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/014-part-14/018-test-on-old-computers"
+    },
+    {
+     "id": "014/019",
+     "title": "Upload in the background",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/014-part-14/019-upload-in-the-background"
+    }
+   ],
+   "path": "specs/archive/001-photo-archive/014-part-14"
+  },
+  {
+   "id": "015",
+   "title": "Part 15",
+   "items": [
+    {
+     "id": "015/001",
+     "title": "Sign in",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/015-part-15/001-sign-in"
+    },
+    {
+     "id": "015/002",
+     "title": "Share an album",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/015-part-15/002-share-an-album"
+    },
+    {
+     "id": "015/003",
+     "title": "Search by place",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/015-part-15/003-search-by-place"
+    },
+    {
+     "id": "015/004",
+     "title": "Copy with a checksum",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/015-part-15/004-copy-with-a-checksum"
+    },
+    {
+     "id": "015/005",
+     "title": "Create an album",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/015-part-15/005-create-an-album"
+    },
+    {
+     "id": "015/006",
+     "title": "Count duplicates",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/015-part-15/006-count-duplicates"
+    },
+    {
+     "id": "015/007",
+     "title": "Upload in the background",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/015-part-15/007-upload-in-the-background"
+    },
+    {
+     "id": "015/008",
+     "title": "Index names and dates",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/015-part-15/008-index-names-and-dates"
+    },
+    {
+     "id": "015/009",
+     "title": "Work without a connection",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/015-part-15/009-work-without-a-connection"
+    },
+    {
+     "id": "015/010",
+     "title": "Agree on folder names",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/015-part-15/010-agree-on-folder-names"
+    },
+    {
+     "id": "015/011",
+     "title": "Record broken files",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/015-part-15/011-record-broken-files"
+    },
+    {
+     "id": "015/012",
+     "title": "Sign in",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/015-part-15/012-sign-in"
+    },
+    {
+     "id": "015/013",
+     "title": "Sign in",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/015-part-15/013-sign-in"
+    },
+    {
+     "id": "015/014",
+     "title": "Test on old computers",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/015-part-15/014-test-on-old-computers"
+    },
+    {
+     "id": "015/015",
+     "title": "List every photo source",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/015-part-15/015-list-every-photo-source"
+    },
+    {
+     "id": "015/016",
+     "title": "Work without a connection",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/015-part-15/016-work-without-a-connection"
+    },
+    {
+     "id": "015/017",
+     "title": "Resume after a broken connection",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/015-part-15/017-resume-after-a-broken-connection"
+    },
+    {
+     "id": "015/018",
+     "title": "Skip exact duplicates",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/015-part-15/018-skip-exact-duplicates"
+    },
+    {
+     "id": "015/019",
+     "title": "Send to the print shop",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/015-part-15/019-send-to-the-print-shop"
+    }
+   ],
+   "path": "specs/archive/001-photo-archive/015-part-15"
+  },
+  {
+   "id": "016",
+   "title": "Part 16",
+   "items": [
+    {
+     "id": "016/001",
+     "title": "Write the user guide",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/016-part-16/001-write-the-user-guide"
+    },
+    {
+     "id": "016/002",
+     "title": "Browse the timeline",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/016-part-16/002-browse-the-timeline"
+    },
+    {
+     "id": "016/003",
+     "title": "Count duplicates",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/016-part-16/003-count-duplicates"
+    },
+    {
+     "id": "016/004",
+     "title": "Filter by camera",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/016-part-16/004-filter-by-camera"
+    },
+    {
+     "id": "016/005",
+     "title": "Record broken files",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/016-part-16/005-record-broken-files"
+    },
+    {
+     "id": "016/006",
+     "title": "Order photos by hand",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/016-part-16/006-order-photos-by-hand"
+    },
+    {
+     "id": "016/007",
+     "title": "Preview a page",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/016-part-16/007-preview-a-page"
+    },
+    {
+     "id": "016/008",
+     "title": "Work without a connection",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/016-part-16/008-work-without-a-connection"
+    },
+    {
+     "id": "016/009",
+     "title": "Index names and dates",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/016-part-16/009-index-names-and-dates"
+    },
+    {
+     "id": "016/010",
+     "title": "Resume after a broken connection",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/016-part-16/010-resume-after-a-broken-connection"
+    },
+    {
+     "id": "016/011",
+     "title": "Create an album",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/016-part-16/011-create-an-album"
+    },
+    {
+     "id": "016/012",
+     "title": "Publish version one",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/016-part-16/012-publish-version-one"
+    },
+    {
+     "id": "016/013",
+     "title": "Index names and dates",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/016-part-16/013-index-names-and-dates"
+    },
+    {
+     "id": "016/014",
+     "title": "Browse the timeline",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/016-part-16/014-browse-the-timeline"
+    },
+    {
+     "id": "016/015",
+     "title": "Index names and dates",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/016-part-16/015-index-names-and-dates"
+    },
+    {
+     "id": "016/016",
+     "title": "Report what was skipped",
+     "state": "open",
+     "note": "Waits for the item before it.",
+     "path": "specs/archive/001-photo-archive/016-part-16/016-report-what-was-skipped"
+    }
+   ],
+   "path": "specs/archive/001-photo-archive/016-part-16"
+  }
+ ],
+ "other": [
+  {
+   "title": "Compare three storage services",
+   "kind": "Research",
+   "state": "done",
+   "note": "The cheapest one loses the original dates, so the second was chosen.",
+   "evidence": "storage-report.md"
+  },
+  {
+   "title": "Buy a second disk",
+   "kind": "Set-up",
+   "state": "done",
+   "note": "Installed and tested with a full copy.",
+   "evidence": "receipt"
+  },
+  {
+   "title": "Scan the paper albums",
+   "kind": "Side job",
+   "state": "running",
+   "note": "Two of nine albums are scanned."
+  },
+  {
+   "title": "Tell the family how to join",
+   "kind": "Release",
+   "state": "open",
+   "note": "After version one."
+  }
+ ],
+ "need": [
+  {
+   "title": "Keep blurred photos?",
+   "group": "002 Import engine",
+   "detail": "About 1,900 photos are too blurred to use. They take 6 GB.",
+   "advice": "Keep them in a separate folder. Deleting cannot be undone."
+  },
+  {
+   "title": "Who may see the albums?",
+   "group": "004 Albums",
+   "detail": "An album can be open to the whole family or by invitation.",
+   "advice": "By invitation, because opening up later is easy."
+  }
+ ],
+ "made": [
+  {
+   "group": "Storage",
+   "title": "One main copy at home",
+   "detail": "The second copy is on a disk in another house.",
+   "at": "2027-03-02"
+  },
+  {
+   "group": "Storage",
+   "title": "Original files never change",
+   "detail": "Edits are stored beside the original.",
+   "at": "2027-03-03"
+  },
+  {
+   "group": "Search",
+   "title": "No face recognition",
+   "detail": "People are named by hand.",
+   "at": "2027-03-05"
+  },
+  {
+   "group": "Search",
+   "title": "Places come from the camera",
+   "detail": "Photos without a place stay without one.",
+   "at": "2027-03-08"
+  },
+  {
+   "group": "Phone app",
+   "title": "iPhone first",
+   "detail": "Android follows after version one.",
+   "at": "2027-03-11"
+  },
+  {
+   "group": "Way of working",
+   "title": "One item at a time",
+   "detail": "The next starts when the check of the last one passes.",
+   "at": "2027-03-01"
+  }
+ ],
+ "found": [
+  {
+   "title": "Two cameras used the same file names",
+   "detail": "The import now adds the date to the name."
+  },
+  {
+   "title": "Some old videos have no sound",
+   "detail": "The originals have none either."
+  }
+ ],
+ "base": "https://github.com/example/photo-archive/tree/main/"
+}

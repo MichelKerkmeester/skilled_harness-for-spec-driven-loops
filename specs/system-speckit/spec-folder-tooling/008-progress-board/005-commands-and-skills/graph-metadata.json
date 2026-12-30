@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-speckit/spec-folder-tooling/008-progress-board/005-commands-and-skills",
+  "spec_folder": "system-speckit/spec-folder-tooling/008-progress-board/005-commands-and-skills",
+  "parent_id": "system-speckit/spec-folder-tooling/008-progress-board",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "progress board commands and skills",
+      "progress board commands and skills plan",
+      "progress board commands and skills tasks",
+      "progress board commands and skills acceptance criteria",
+      "progress board commands and skills goal",
+      "progress board commands and skills implementation summary"
+    ],
+    "key_topics": [
+      "progress",
+      "board",
+      "commands",
+      "skills",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "goal",
+      "implementation",
+      "summary",
+      "feature"
+    ],
+    "importance_tier": "normal",
+    "status": "draft",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      ".skilled/commands/deep/loop.md",
+      ".skilled/commands/create/goal.md",
+      ".skilled/commands/speckit/plan.md",
+      ".skilled/commands/speckit/handoff.md"
+    ],
+    "entities": [],
+    "causal_summary": "A feature that must be asked for by name is not found, and the operator wants to be asked each time",
+    "created_at": "2026-12-30T19:57:03Z",
+    "last_save_at": "2026-12-30T20:01:19.850Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:19c5d82e12becc85160ce39e4de63729890abe8627ecdaa44c61740c14ee9b5e",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "1264adbd20f535bf76973ae7e3e473d8cfae979e0f36423f583bc5944fe416c6",
+      "plan.md": "c7fcba720afd14b48bd9a448c78632a749640271890696cf23b63cd7f0f99c74",
+      "tasks.md": "963e94eccf2b881e818805ec82de5ee80e435805b41eba6c97b8ad758ca470e3",
+      "implementation-summary.md": "dd55ab13debdc86f4957b6d93b89e6fcfdab8ad9199a9567a826e021aaf8f421"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

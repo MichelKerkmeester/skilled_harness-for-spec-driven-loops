@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Progress</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fdfdfc,#17181b);--ink:light-dark(#1b1c1f,#e8e8e5);--grey:light-dark(#5f6168,#a5a7ae);--line:light-dark(#e7e7e4,#2e3035);--accent:light-dark(#2853c4,#93b2ff);--red:light-dark(#b3261e,#ff9187)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:64px}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-wrap:anywhere}
+nav{position:sticky;top:0;z-index:1;background:var(--bg);padding:8px 24px 0}
+nav div,main{max-width:640px;margin:0 auto}
+nav div{display:flex;gap:24px;border-bottom:1px solid var(--line)}
+nav a{min-height:48px;display:flex;align-items:center;color:var(--grey);text-decoration:none;font-size:14px;border-bottom:2px solid transparent;margin-bottom:-1px}
+nav a[aria-current]{color:var(--ink);border-color:var(--accent)}
+main{padding:64px 0 96px;width:calc(100% - 48px)}
+body.wide main,body.wide nav div{max-width:1152px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+h1,h2,h3{font-size:16px;font-weight:600;line-height:1.5}
+.quiet{color:var(--grey)}
+.small{font-size:14px}
+.bar{height:4px;background:var(--line);margin:16px 0 8px;border-radius:2px}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:2px}
+.lead{margin:96px 0 0}
+.lead h2{font-size:30px;line-height:1.2;margin:8px 0 16px;text-wrap:balance}
+.lead p{text-wrap:pretty;max-width:34em}
+.acts{display:flex;flex-wrap:wrap;column-gap:32px;align-items:flex-start;margin-top:8px}
+.acts details[open]{flex-basis:100%}
+a.go{color:var(--accent);min-height:48px;display:inline-flex;align-items:center;font-size:14px;text-decoration:none}
+.run{margin:64px 0 48px;color:var(--grey);text-wrap:pretty}
+summary{min-height:48px;display:flex;align-items:center;gap:16px;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+.press>summary{color:var(--accent);font-size:14px}
+.body{padding:0 0 16px;color:var(--grey);font-size:14px}
+.rows>details,.rows>p{border-top:1px solid var(--line)}
+.rows>p{padding:12px 0}
+.rows>:last-child{border-bottom:1px solid var(--line)}
+.sec{margin-top:48px}
+.sec>h2,.sec>h3{margin-bottom:8px}
+summary .end{margin-left:auto;color:var(--grey);font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}
+summary .name{flex:1;min-width:0;padding:8px 0}
+.group>summary .name{font-weight:600}
+.items{padding:0 0 16px}
+.mark{flex:none;width:8px;height:8px;border-radius:50%;border:1.5px solid var(--grey)}
+.done{background:var(--grey)}
+.running{background:var(--accent);border-color:var(--accent)}
+.review{border-color:var(--accent);background:linear-gradient(90deg,var(--accent) 50%,transparent 50%)}
+.unknown{border-style:dotted}
+.stale{border-color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--bg);background:var(--ink)}
+.failed{background:var(--red);border-color:var(--red)}
+.red,summary .end.red{color:var(--red)}
+.group>summary .name.quiet{font-weight:400}
+.sec .sec{margin-top:24px}
+.wait:first-of-type{margin-top:8px}
+.tools{display:flex;flex-wrap:wrap;gap:16px 32px;margin-bottom:32px}
+input,select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:0;border-bottom:1px solid var(--line);min-height:48px;border-radius:0}
+input{width:240px;max-width:100%}
+select{color:var(--grey);max-width:100%}
+input::placeholder{color:var(--grey)}
+.cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:32px;align-items:start;margin-top:32px}
+.col>summary{font-weight:600;border-bottom:1px solid var(--line)}
+.col .card{border-bottom:1px solid var(--line);font-size:14px}
+.card summary .name{padding:12px 0}
+button{font:inherit;font-size:14px;color:var(--accent);background:none;border:0;min-height:48px;cursor:pointer}
+.wait{padding:24px 0;border-top:1px solid var(--line)}
+.wait h3{font-size:20px;line-height:1.3;margin-bottom:8px}
+[hidden]{display:none!important}
+@media(min-width:700px){.col>summary{cursor:default;pointer-events:none}}
+@media(max-width:999px){.cols{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:699px){
+nav div{justify-content:space-between;gap:8px}
+main{padding-top:32px}
+.lead{margin-top:64px}
+.cols{grid-template-columns:minmax(0,1fr);gap:0}
+.col>summary::after{content:"+";margin-left:auto;color:var(--grey);font-weight:400}
+.col[open]>summary::after{content:"\2212"}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<nav aria-label="Views"><div></div></nav>
+<main></main>
+<script>
+const D=/*DATA*/;
+const VIEWS=['overview','roadmap','kanban','decisions'];
+const $=(tag,cls,...kids)=>{const e=document.createElement(tag);if(cls)e.className=cls;e.append(...kids.filter(k=>k!=null&&k!==false&&k!==''));return e};
+const list=a=>Array.isArray(a)?a:[];
+const groups=list(D.groups), need=list(D.need), made=list(D.made), found=list(D.found), other=list(D.other);
+const items=groups.flatMap(g=>list(g.items).map(i=>({...i,g,title:i.title||i.id||'Untitled'})));
+const flag=i=>i.flag==='failed'||i.state==='failed'?'failed':i.flag==='stale'||i.state==='stale'?'stale':'';
+const state=i=>['open','running','review','done'].includes(i.state)?i.state:(i.state==='failed'||i.state==='stale')?'review':'unknown';
+const WORD={open:'Open',running:'Running',review:'Built and in review',done:'Done',unknown:'State unknown',failed:'Failed its check',stale:'Changed since its check'};
+const trouble=['failed','stale','unknown'].flatMap(k=>items.filter(i=>(flag(i)||(state(i)==='unknown'?'unknown':''))===k));
+const why=i=>WORD[flag(i)||'unknown'];
+const date=s=>{if(!s)return '';const d=new Date(String(s).length===10?s+'T00:00':s);return isNaN(d)?String(s):d.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})+(String(s).length>10?', '+String(s).slice(11,16):'')};
+const newest=(a,b)=>String(b.at||'').localeCompare(String(a.at||''));
+const press=(label,cls,...body)=>$('details',cls,$('summary','',...[].concat(label)),$('div','body',...body));
+const line=(t,cls)=>t?$('p',cls,t):null;
+const mark=i=>{const k=flag(i)||state(i),m=$('span','mark '+k);m.setAttribute('role','img');m.setAttribute('aria-label',WORD[k]);return m};
+const itemBody=i=>[flag(i)?line(WORD[flag(i)],flag(i)==='failed'?'red':''):null,line(i.note),line(i.g.title),line([i.id&&'Number '+i.id,date(i.at)].filter(Boolean).join(', ')),line(i.proof&&'Proof: '+i.proof)];
+const rows=(arr,fn,empty)=>$('div','rows',...(arr.length?arr.map(fn):[$('p','quiet',empty)]));
+const sec=(title,...kids)=>$('section','sec',$('h2','',title),...kids);
+const otherRows=()=>rows(other,o=>press($('span','name',o.title||'Untitled'),'',line([o.kind,WORD[o.state]].filter(Boolean).join(', ')),line(o.note),line(o.evidence&&'Proof: '+o.evidence)),'There is no other work.');
+const done=items.filter(i=>state(i)==='done');
+
+function overview(){
+  const pct=items.length?Math.round(done.length/items.length*100):0;
+  const bar=$('div','bar',$('i'));bar.firstChild.style.width=pct+'%';bar.setAttribute('role','progressbar');bar.setAttribute('aria-label','Work done');bar.setAttribute('aria-valuenow',pct);
+  const lead=$('section','lead');let nowShown=false;
+  if(need.length){
+    const n=need[0],more=need.length-1;
+    lead.append($('p','quiet small','Waiting for you'),$('h2','',n.title||'A decision'),
+      $('p','',n.advice?'Advice: '+n.advice:'No advice was given.'),
+      $('div','acts',press('About this question','press',line(n.detail),line(n.group)),more?link(more+' more waiting'):null));
+  }else if(trouble.length){
+    const i=trouble[0];
+    lead.append($('p','small '+(flag(i)==='failed'?'red':'quiet'),why(i)),$('h2','',i.title),$('p','',i.note||''),
+      $('div','acts',press('About this item','press',...itemBody(i))));
+  }else{nowShown=true;lead.append($('h2','',D.now||'Nothing is waiting for you.'))}
+  const running=[...items.filter(i=>state(i)==='running'),...other.filter(o=>o.state==='running')].map(o=>o.title||'Untitled');
+  const names=running.slice(0,3);if(running.length>3)names.push(running.length-3+' more');
+  const run=$('p','run',running.length?'Running now: '+new Intl.ListFormat('en-GB').format(names)+'.':'Nothing is running now.');
+  const rest=$('div','',
+    nowShown?null:sec('Where it stands',line(D.now||'No update was written.')),
+    sec(trouble.length?'In trouble: '+trouble.length:'In trouble',rows(trouble,i=>press([mark(i),$('span','name',i.title),$('span','end'+(flag(i)==='failed'?' red':''),flag(i)==='failed'?'Failed':flag(i)?'Changed':'Unknown')],'',...itemBody(i)),'Nothing is in trouble.')),
+    sec('Latest results',rows([...done].sort(newest).slice(0,5),i=>press($('span','name',i.title),'',...itemBody(i)),'Nothing is finished yet.')),
+    sec('Other work',otherRows()),
+    sec('Things found',rows(found,f=>press($('span','name',f.title||'Untitled'),'',line(f.detail)),'Nothing has been found.')),
+    sec('About this work',line(D.purpose),line([D.kind&&'Kind: '+D.kind,D.at&&'Updated '+date(D.at),D.sample&&'Sample data'].filter(Boolean).join('. '),'quiet small')));
+  const label=trouble.length?trouble.length+' in trouble, results and more':'Results and more';
+  return [$('h1','',D.title||'Untitled'),bar,$('p','quiet small',items.length?done.length+' of '+items.length+' done':'No items yet.'),lead,run,press(label,'press',rest)];
+}
+function link(t){const a=$('a','go',t);a.href='#decisions';return a}
+
+function roadmap(){
+  const active=groups.find(g=>list(g.items).some(i=>i.state==='running'));
+  const r=rows(groups,g=>{
+    const mine=items.filter(i=>i.g===g);
+    const d=$('details','group',$('summary','',$('span','name',g.title||g.id||'Untitled'),$('span','end',mine.filter(i=>state(i)==='done').length+' of '+mine.length+' done')),
+      $('div','items',...(mine.length?mine.map(i=>press([mark(i),$('span','name',i.title)],'item',...itemBody(i))):[line('This group has no items.','quiet')])));
+    d.open=g===active;return d},'There are no groups yet.');
+  const o=$('details','group',$('summary','',$('span','name quiet','Other work')),otherRows());
+  r.append(o);return [r];
+}
+
+function kanban(){
+  const q=$('input');q.type='search';q.placeholder='Search';q.setAttribute('aria-label','Search items');
+  const sel=$('select','',new Option('All groups',''),...groups.map((g,n)=>new Option(g.title||g.id||'Untitled',n)));sel.setAttribute('aria-label','Group');
+  const out=$('div');const more={},opened={};const narrow=matchMedia('(max-width:699px)');
+  const card=i=>press([$('span','name',i.title),flag(i)?$('span','end'+(flag(i)==='failed'?' red':''),flag(i)==='failed'?'Failed':'Changed'):null],'card',...itemBody(i));
+  const draw=()=>{
+    const t=q.value.trim().toLowerCase(),g=sel.value===''?null:groups[sel.value];
+    const shown=items.filter(i=>(!g||i.g===g)&&(!t||[i.title,i.note,i.id].join(' ').toLowerCase().includes(t)));
+    const unk=shown.filter(i=>state(i)==='unknown');
+    const cols=$('div','cols',...['open','running','review','done'].map(k=>{
+      const all=shown.filter(i=>state(i)===k);
+      if(k==='done')all.sort(newest);else all.sort((a,b)=>!!flag(b)-!!flag(a));
+      const cards=all.slice(0,more[k]?all.length:5).map(card);
+      const c=$('details','col',$('summary','',WORD[k],$('span','quiet small',String(all.length))),...(all.length?cards:[line('Nothing here.','quiet small')]));
+      if(all.length>5&&!more[k]){const b=$('button','','Show '+(all.length-5)+' more');b.onclick=()=>{more[k]=true;draw();out.querySelectorAll('.col')[['open','running','review','done'].indexOf(k)].querySelectorAll('.card summary')[5].focus()};c.append(b)}
+      c.open=!narrow.matches||(opened[k]??k==='running');
+      c.querySelector('summary').tabIndex=narrow.matches?0:-1;
+      c.ontoggle=()=>{if(narrow.matches)opened[k]=c.open};
+      return c}));
+    out.replaceChildren(unk.length?press(unk.length+(unk.length>1?' items':' item')+' with unknown state','press',rows(unk,card,'')):'',cols);
+  };
+  q.oninput=sel.onchange=draw;narrow.onchange=draw;draw();
+  return [$('div','tools',q,sel),out];
+}
+
+function decisions(){
+  const q=$('input');q.type='search';q.placeholder='Search decisions';q.setAttribute('aria-label','Search decisions');
+  const out=$('div');
+  const draw=()=>{
+    const t=q.value.trim().toLowerCase(),hit=d=>!t||[d.title,d.detail,d.advice,d.group].join(' ').toLowerCase().includes(t);
+    const w=need.filter(hit),m=made.filter(hit);
+    const by=[...new Set(m.map(d=>d.group||'Other'))];
+    out.replaceChildren(
+      $('section','',$('h2','quiet small','Waiting for you'),...(w.length?w.map(n=>$('article','wait',$('h3','',n.title||'A decision'),$('p','',n.advice?'Advice: '+n.advice:'No advice was given.'),n.detail||n.group?press('About this question','press',line(n.detail),line(n.group)):null)):[line(t?'No waiting decision matches.':'Nothing waits for you.','wait')])),
+      sec('Made',...(by.length?by.map(g=>$('section','sec',$('h3','quiet small',g),rows(m.filter(d=>(d.group||'Other')===g),d=>press($('span','name',d.title||'A decision'),'',line(d.detail),line(date(d.at))),''))):[line(t?'No decision matches.':'No decision has been made yet.','quiet')])));
+  };
+  q.oninput=draw;draw();
+  return [$('div','tools',q),out];
+}
+
+const make={overview,roadmap,kanban,decisions},built={};
+const nav=document.querySelector('nav div'),main=document.querySelector('main');
+nav.append(...VIEWS.map(v=>{const a=$('a','',v[0].toUpperCase()+v.slice(1));a.href='#'+v;return a}));
+let start='/*VIEW*/';if(!VIEWS.includes(start))start='overview';
+function show(){
+  const h=location.hash.slice(1),v=VIEWS.includes(h)?h:start;
+  built[v]??=$('div','',...make[v]());
+  main.replaceChildren(built[v]);
+  document.body.classList.toggle('wide',v==='kanban');
+  [...nav.children].forEach(a=>a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  document.title=(D.title||'Progress')+', '+v;
+  scrollTo(0,0);
+}
+addEventListener('hashchange',show);
+addEventListener('keydown',e=>{if(e.key!=='Escape')return;const d=document.activeElement.closest('details[open]:not(.col)');if(d){d.open=false;d.querySelector('summary').focus()}});
+show();
+</script>
+</body>
+</html>
