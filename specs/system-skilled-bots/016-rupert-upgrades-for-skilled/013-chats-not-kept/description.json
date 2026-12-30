@@ -1,0 +1,18 @@
+{
+  "specFolder": "system-skilled-bots/016-rupert-upgrades-for-skilled/013-chats-not-kept",
+  "description": "Phase 13: chats-not-kept",
+  "keywords": [
+    "phase",
+    "chats-not-kept"
+  ],
+  "lastUpdated": "2026-12-30T07:02:34.490Z",
+  "specId": "013",
+  "folderSlug": "chats-not-kept",
+  "parentChain": [
+    "system-skilled-bots",
+    "016-rupert-upgrades-for-skilled"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

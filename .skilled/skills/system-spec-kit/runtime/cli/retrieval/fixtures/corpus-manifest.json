@@ -1,5 +1,5 @@
 {
-  "corpusHash": "130465ef3e91fb53a15b605b755e10152d2b98b16fc3f4a4a430e95491269211",
+  "corpusHash": "35156cfeac4aafe6c84bbde4ee548500473f4eb0faf1704605cb14d07cf158e7",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: JSON with sorted keys and a two-space indent of [path, diagnostics row or null, [normalized phrase, raw spelling] pairs in code-unit order] + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 32114,
+  "includedPathCount": 32172,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -23045,23 +23045,81 @@
     "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/001-research-rupert-upgrades-for-skilled/research/research.md",
     "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/001-research-rupert-upgrades-for-skilled/spec.md",
     "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/001-research-rupert-upgrades-for-skilled/tasks.md",
-    "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/002-watches-and-calm-notices/implementation-summary.md",
-    "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/002-watches-and-calm-notices/plan.md",
-    "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/002-watches-and-calm-notices/spec.md",
-    "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/002-watches-and-calm-notices/tasks.md",
-    "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/003-ready-made-bots/implementation-summary.md",
-    "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/003-ready-made-bots/plan.md",
-    "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/003-ready-made-bots/spec.md",
-    "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/003-ready-made-bots/tasks.md",
-    "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/004-one-command-demo/implementation-summary.md",
-    "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/004-one-command-demo/plan.md",
-    "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/004-one-command-demo/spec.md",
-    "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/004-one-command-demo/tasks.md",
-    "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/005-host-and-queue-upkeep/implementation-summary.md",
-    "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/005-host-and-queue-upkeep/plan.md",
-    "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/005-host-and-queue-upkeep/spec.md",
-    "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/005-host-and-queue-upkeep/tasks.md",
+    "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/002-watches/acceptance-criteria.md",
+    "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/002-watches/implementation-summary.md",
+    "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/002-watches/plan.md",
+    "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/002-watches/spec.md",
+    "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/002-watches/tasks.md",
+    "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/003-quiet-hours/acceptance-criteria.md",
+    "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/003-quiet-hours/implementation-summary.md",
+    "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/003-quiet-hours/plan.md",
+    "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/003-quiet-hours/spec.md",
+    "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/003-quiet-hours/tasks.md",
+    "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/004-old-secrets-notice/implementation-summary.md",
+    "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/004-old-secrets-notice/plan.md",
+    "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/004-old-secrets-notice/spec.md",
+    "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/004-old-secrets-notice/tasks.md",
+    "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/005-forgotten-promises/implementation-summary.md",
+    "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/005-forgotten-promises/plan.md",
+    "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/005-forgotten-promises/spec.md",
+    "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/005-forgotten-promises/tasks.md",
+    "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/006-checkable-findings/acceptance-criteria.md",
+    "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/006-checkable-findings/implementation-summary.md",
+    "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/006-checkable-findings/plan.md",
+    "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/006-checkable-findings/spec.md",
+    "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/006-checkable-findings/tasks.md",
+    "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/007-tickets-from-meeting-notes/acceptance-criteria.md",
+    "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/007-tickets-from-meeting-notes/implementation-summary.md",
+    "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/007-tickets-from-meeting-notes/plan.md",
+    "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/007-tickets-from-meeting-notes/spec.md",
+    "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/007-tickets-from-meeting-notes/tasks.md",
+    "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/008-one-command-demo/acceptance-criteria.md",
+    "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/008-one-command-demo/implementation-summary.md",
+    "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/008-one-command-demo/plan.md",
+    "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/008-one-command-demo/spec.md",
+    "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/008-one-command-demo/tasks.md",
+    "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/009-clickup-catch-up/acceptance-criteria.md",
+    "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/009-clickup-catch-up/implementation-summary.md",
+    "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/009-clickup-catch-up/plan.md",
+    "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/009-clickup-catch-up/spec.md",
+    "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/009-clickup-catch-up/tasks.md",
+    "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/010-self-undoing-update/acceptance-criteria.md",
+    "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/010-self-undoing-update/implementation-summary.md",
+    "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/010-self-undoing-update/plan.md",
+    "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/010-self-undoing-update/spec.md",
+    "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/010-self-undoing-update/tasks.md",
+    "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/011-important-work-first/implementation-summary.md",
+    "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/011-important-work-first/plan.md",
+    "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/011-important-work-first/spec.md",
+    "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/011-important-work-first/tasks.md",
+    "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/012-bots-ask-each-other/acceptance-criteria.md",
+    "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/012-bots-ask-each-other/implementation-summary.md",
+    "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/012-bots-ask-each-other/plan.md",
+    "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/012-bots-ask-each-other/spec.md",
+    "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/012-bots-ask-each-other/tasks.md",
+    "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/013-chats-not-kept/acceptance-criteria.md",
+    "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/013-chats-not-kept/implementation-summary.md",
+    "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/013-chats-not-kept/plan.md",
+    "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/013-chats-not-kept/spec.md",
+    "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/013-chats-not-kept/tasks.md",
     "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/spec.md",
+    "specs/system-skilled-bots/017-bots-keep-the-thread/001-chat-searches-its-own-older-lines/goal.md",
+    "specs/system-skilled-bots/017-bots-keep-the-thread/001-chat-searches-its-own-older-lines/implementation-summary.md",
+    "specs/system-skilled-bots/017-bots-keep-the-thread/001-chat-searches-its-own-older-lines/plan.md",
+    "specs/system-skilled-bots/017-bots-keep-the-thread/001-chat-searches-its-own-older-lines/spec.md",
+    "specs/system-skilled-bots/017-bots-keep-the-thread/001-chat-searches-its-own-older-lines/tasks.md",
+    "specs/system-skilled-bots/017-bots-keep-the-thread/002-resumed-bot-knows-what-was-done/goal.md",
+    "specs/system-skilled-bots/017-bots-keep-the-thread/002-resumed-bot-knows-what-was-done/implementation-summary.md",
+    "specs/system-skilled-bots/017-bots-keep-the-thread/002-resumed-bot-knows-what-was-done/plan.md",
+    "specs/system-skilled-bots/017-bots-keep-the-thread/002-resumed-bot-knows-what-was-done/spec.md",
+    "specs/system-skilled-bots/017-bots-keep-the-thread/002-resumed-bot-knows-what-was-done/tasks.md",
+    "specs/system-skilled-bots/017-bots-keep-the-thread/003-resumed-bot-reads-newer-memory/goal.md",
+    "specs/system-skilled-bots/017-bots-keep-the-thread/003-resumed-bot-reads-newer-memory/implementation-summary.md",
+    "specs/system-skilled-bots/017-bots-keep-the-thread/003-resumed-bot-reads-newer-memory/plan.md",
+    "specs/system-skilled-bots/017-bots-keep-the-thread/003-resumed-bot-reads-newer-memory/spec.md",
+    "specs/system-skilled-bots/017-bots-keep-the-thread/003-resumed-bot-reads-newer-memory/tasks.md",
+    "specs/system-skilled-bots/017-bots-keep-the-thread/goal.md",
+    "specs/system-skilled-bots/017-bots-keep-the-thread/spec.md",
     "specs/system-skilled-doctor/001-skill-and-overlay-build/001-skill-and-tag-move/acceptance-criteria.md",
     "specs/system-skilled-doctor/001-skill-and-overlay-build/001-skill-and-tag-move/decision-record.md",
     "specs/system-skilled-doctor/001-skill-and-overlay-build/001-skill-and-tag-move/goal.md",
@@ -32138,7 +32196,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 3,
-  "manifestHash": "71781f802188bda67d3c67c9a98cb6419f3087c0f9182faecb7e569d9bfbbcc3",
+  "manifestHash": "b55ac91d1c16595100772d5d224d317e61b304f7ed5df53c38e507d6c241b35e",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
@@ -33774,6 +33832,14 @@
     },
     {
       "path": "specs/agents/007-agent-alignment-follow-ups/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/cli-external-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/001-deep-research/research/lineages",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/cli-external-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/013-dsh-live-contract-pin/research/fanout-live-2",
       "reason": "excluded directory"
     },
     {
@@ -43465,19 +43531,63 @@
       "reason": "excluded directory"
     },
     {
-      "path": "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/002-watches-and-calm-notices/scratch",
+      "path": "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/002-watches/scratch",
       "reason": "excluded directory"
     },
     {
-      "path": "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/003-ready-made-bots/scratch",
+      "path": "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/003-quiet-hours/scratch",
       "reason": "excluded directory"
     },
     {
-      "path": "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/004-one-command-demo/scratch",
+      "path": "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/004-old-secrets-notice/scratch",
       "reason": "excluded directory"
     },
     {
-      "path": "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/005-host-and-queue-upkeep/scratch",
+      "path": "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/005-forgotten-promises/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/006-checkable-findings/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/007-tickets-from-meeting-notes/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/008-one-command-demo/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/009-clickup-catch-up/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/010-self-undoing-update/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/011-important-work-first/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/012-bots-ask-each-other/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/013-chats-not-kept/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/017-bots-keep-the-thread/001-chat-searches-its-own-older-lines/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/017-bots-keep-the-thread/002-resumed-bot-knows-what-was-done/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/017-bots-keep-the-thread/003-resumed-bot-reads-newer-memory/scratch",
       "reason": "excluded directory"
     },
     {
@@ -47242,6 +47352,14 @@
     },
     {
       "path": "specs/system-speckit/spec-authoring-and-continuity/003-weak-model-spec-authoring/review/lineages",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-speckit/spec-authoring-and-continuity/004-decision-capture/research/lineages",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-speckit/spec-authoring-and-continuity/004-decision-capture/review/lineages",
       "reason": "excluded directory"
     },
     {

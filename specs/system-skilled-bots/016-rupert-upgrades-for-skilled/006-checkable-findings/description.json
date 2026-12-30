@@ -1,0 +1,18 @@
+{
+  "specFolder": "system-skilled-bots/016-rupert-upgrades-for-skilled/006-checkable-findings",
+  "description": "Phase 6: checkable-findings",
+  "keywords": [
+    "phase",
+    "checkable-findings"
+  ],
+  "lastUpdated": "2026-12-30T07:02:16.376Z",
+  "specId": "006",
+  "folderSlug": "checkable-findings",
+  "parentChain": [
+    "system-skilled-bots",
+    "016-rupert-upgrades-for-skilled"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

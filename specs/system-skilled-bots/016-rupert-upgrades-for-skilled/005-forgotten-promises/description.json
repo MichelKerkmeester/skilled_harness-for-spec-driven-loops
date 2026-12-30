@@ -1,0 +1,18 @@
+{
+  "specFolder": "system-skilled-bots/016-rupert-upgrades-for-skilled/005-forgotten-promises",
+  "description": "Phase 5: forgotten-promises",
+  "keywords": [
+    "phase",
+    "forgotten-promises"
+  ],
+  "lastUpdated": "2026-12-30T07:02:13.888Z",
+  "specId": "005",
+  "folderSlug": "forgotten-promises",
+  "parentChain": [
+    "system-skilled-bots",
+    "016-rupert-upgrades-for-skilled"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "1"
+}

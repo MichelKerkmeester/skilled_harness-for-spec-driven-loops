@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-skilled-bots/016-rupert-upgrades-for-skilled/003-quiet-hours",
+  "spec_folder": "system-skilled-bots/016-rupert-upgrades-for-skilled/003-quiet-hours",
+  "parent_id": "system-skilled-bots/016-rupert-upgrades-for-skilled",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "quiet hours",
+      "repeat window",
+      "phase 3 quiet hours",
+      "quiet hours plan",
+      "repeat window plan",
+      "quiet hours tasks",
+      "quiet hours acceptance criteria",
+      "quiet hours implementation summary"
+    ],
+    "key_topics": [
+      "quiet",
+      "hours",
+      "repeat",
+      "window",
+      "phase",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "implementation",
+      "summary",
+      "bot"
+    ],
+    "importance_tier": "normal",
+    "status": "draft",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md",
+      ".skilled/skills/system-skilled-bots/backend/lib/definition.ts",
+      ".skilled/skills/system-skilled-bots/backend/lib/delivery.ts",
+      ".skilled/skills/system-skilled-bots/backend/lib/state-root.ts",
+      ".skilled/skills/system-skilled-bots/backend/lib/runner.ts",
+      ".skilled/bin/bots.cjs",
+      ".skilled/skills/system-skilled-bots/backend/tests/definition.vitest.ts",
+      ".skilled/skills/system-skilled-bots/backend/tests/delivery.vitest.ts",
+      ".skilled/skills/system-skilled-bots/USER-GUIDE.md",
+      ".skilled/skills/system-skilled-bots/feature-catalog/operator-loop/run-delivery.md",
+      ".skilled/skills/system-skilled-bots/feature-catalog/definition/bot-definition-contract.md",
+      ".skilled/skills/system-skilled-bots/manual-testing-playbook/manual-testing-playbook.md"
+    ],
+    "entities": [],
+    "causal_summary": "A bot with delivery targets tells them about every completed run",
+    "created_at": "2026-12-30T07:02:07Z",
+    "last_save_at": "2026-12-30T07:31:08.209Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:2237b0d9bde1df947c9356666fdb256adfda405821bd76489755c30a585036c6",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "53a3b588060216587bc7e4c8c43d95cabccc37dab929863acf646ec93a2b4714",
+      "plan.md": "786957ff4a4d23d141ebfd91c4afa67b7e435d8e55379ec9116f9a264f2b5388",
+      "tasks.md": "fa93262dd8d0ac54f437d50e511a3b625a5cbeffd63cd194261c7a1569a29520",
+      "implementation-summary.md": "07f604a54dabee2ee3321d40e777ccb7c7c203ed2a7b611d20d49d5228b75f9d"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

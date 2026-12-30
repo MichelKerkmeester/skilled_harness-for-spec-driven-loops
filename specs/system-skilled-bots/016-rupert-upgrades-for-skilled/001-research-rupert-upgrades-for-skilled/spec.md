@@ -24,10 +24,10 @@ contextType: "general"
 | **Created** | 2026-12-30 |
 | **Branch** | `main` |
 | **Parent Spec** | ../spec.md |
-| **Phase** | 1 of 5 |
+| **Phase** | 1 of 13 |
 | **Predecessor** | None |
-| **Successor** | 002-watches-and-calm-notices |
-| **Handoff Criteria** | The operator picks which of the phases 002 to 005 are built |
+| **Successor** | 002-watches |
+| **Handoff Criteria** | The operator picked the features, one phase each |
 <!-- /ANCHOR:metadata -->
 
 ---
@@ -145,7 +145,7 @@ $ ls research/lineages/flash/iterations | wc -l
 <!-- ANCHOR:questions -->
 ## 7. OPEN QUESTIONS
 
-- None for the research. The choices of the operator stand in section 10 of `research/research.md`.
+- None for the research. The operator answered section 10 of `research/research.md` on 2026-12-30: bots may ask each other, chats that are not kept become a switch and the demo gets no pretend model.
 <!-- /ANCHOR:questions -->
 
 ---

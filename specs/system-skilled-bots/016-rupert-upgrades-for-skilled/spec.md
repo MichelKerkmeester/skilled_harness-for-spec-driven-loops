@@ -1,6 +1,6 @@
 ---
 title: "Feature Specification: Rupert upgrades for Skilled Bots"
-description: "What Skilled Bots takes from the open source agent swarm Rupert: the research and four builds that wait for a pick."
+description: "Twelve features Skilled Bots takes from the open source agent swarm Rupert, one phase each, after the research of phase 001."
 trigger_phrases:
   - "rupert upgrades for skilled phase parent spec"
 importance_tier: "important"
@@ -10,8 +10,8 @@ _memory:
     packet_pointer: "system-skilled-bots/016-rupert-upgrades-for-skilled"
     last_updated_at: "2026-12-30T07:05:00Z"
     last_updated_by: "lead"
-    recent_action: "Finished the research and drafted four builds"
-    next_safe_action: "Review the ranking and pick a phase"
+    recent_action: "Split the picked features into one phase each"
+    next_safe_action: "Review the specs and start with phase 003"
     blockers: []
     key_files: []
     session_dedup:
@@ -49,10 +49,10 @@ _memory:
 ## 2. PROBLEM & PURPOSE
 
 ### Problem Statement
-Skilled Bots answers, runs on a schedule and works from a queue. It does not yet watch something and stay quiet, follow up on promises or show itself to a new user without a login. Rupert, an open source agent swarm, does several of these.
+Skilled Bots answers, runs on a schedule and works from a queue. It does not yet watch something and stay quiet, follow up on promises, let one bot ask another or show itself to a new user. Rupert, an open source agent swarm, does several of these.
 
 ### Purpose
-Skilled Bots takes the ideas of Rupert that fit, each as the smallest build that works here.
+Skilled Bots gets the twelve features the operator picked on 2026-12-30, each as the smallest build that works here.
 
 > **Phase-parent note:** This spec.md is the only authored document at the parent level. Plans, tasks and decisions live in the phase folders listed below.
 <!-- /ANCHOR:problem -->
@@ -64,32 +64,24 @@ Skilled Bots takes the ideas of Rupert that fit, each as the smallest build that
 
 ### In Scope
 - The research of Rupert and its ranking
-- Four builds, each only after a yes of the operator
+- Twelve features, one phase each: all ten ranked ideas, bots that ask each other and chats that are not kept
+
+### Choices of the operator
+- Meeting notes come from any text file in a folder the operator names. No transcriber is required.
+- The demo uses the AI login of the user. A pretend model was offered and not picked.
+- Bots may ask each other, only where a fixed list allows it.
+- Chats that are not kept sit behind a feature flag and are switched for each single chat of a bot.
 
 ### Out of Scope
 - The server parts of Rupert, which need a database service or an open port
-- Any change to approvals, sandboxes or hidden secrets
-- A new skill mode, as none of the ideas needs one
+- Any change that weakens approvals, sandboxes or hidden secrets
+- A new skill mode, as none of the features needs one
 
 ### Files to Change
 
 | File Path | Change Type | Phase | Description |
 |-----------|-------------|-------|-------------|
-| `001-research-rupert-upgrades-for-skilled/research/research.md` | Create | 1 | The synthesis with ten ranked ideas |
-| `001-research-rupert-upgrades-for-skilled/research/lineages/` | Create | 1 | The rounds of the two workers |
-| `.skilled/skills/system-skilled-bots/backend/lib/watch-rule.ts` | Create | 2 | State of one rule: armed, lasting, fired and cooling. Without it every operator writes this alone |
-| `.skilled/skills/system-skilled-bots/backend/lib/delivery.ts` | Modify | 2 | Quiet window and repeat window |
-| `.skilled/skills/system-skilled-bots/backend/lib/readiness.ts` | Modify | 2 | Row for old secrets |
-| `.skilled/skills/system-skilled-bots/assets/recipes/` | Modify | 2 | The watch recipe |
-| `.skilled/skills/system-skilled-bots/assets/recipes/` | Modify | 3 | Three recipes |
-| `.skilled/skills/system-skilled-bots/backend/lib/claims.ts` | Create | 3 | The claims file. No record holds a due date and an outcome today |
-| `.skilled/skills/system-skilled-bots/backend/lib/ticket-proposal.ts` | Create | 3 | A proposed ticket and its yes, in the shape of `skill-proposal.ts` |
-| `.skilled/skills/system-skilled-bots/scripts/` | Modify | 4 | The demo script |
-| `.skilled/skills/system-skilled-bots/assets/recipes/` | Modify | 4 | Two demo recipes with their files |
-| `.skilled/skills/system-skilled-bots/INSTALL-GUIDE.md` | Modify | 4 | The demo as the first step |
-| `.skilled/skills/system-skilled-bots/backend/lib/event-poll-clickup.ts` | Modify | 5 | Catch-up with limits |
-| `.skilled/skills/system-skilled-bots/backend/lib/host-deploy.ts` | Modify | 5 | Timer that restores |
-| `.skilled/skills/system-skilled-bots/backend/lib/request-queue.ts` | Modify | 5 | Priority of a request |
+| `.skilled/skills/system-skilled-bots/` | Modify | 002 to 013 | Each phase lists its own files in section 3 of its `spec.md` |
 <!-- /ANCHOR:scope -->
 
 ---
@@ -101,11 +93,27 @@ Skilled Bots takes the ideas of Rupert that fit, each as the smallest build that
 
 | Phase | Folder | Focus | Status |
 |-------|--------|-------|--------|
-| 1 | 001-research-rupert-upgrades-for-skilled/ | Fifteen research rounds over the open source agent swarm Rupert, ending in ten ranked ideas for Skilled Bots | Complete |
-| 2 | 002-watches-and-calm-notices/ | Bots that watch a number and speak up only when it lasts, with quiet hours, no repeats and a notice for old secrets | Draft |
-| 3 | 003-ready-made-bots/ | Ready-made bots for forgotten promises, findings that can be proven wrong and tickets proposed from meeting notes | Draft |
-| 4 | 004-one-command-demo/ | One command that starts bots on invented data and sends nothing out | Draft |
-| 5 | 005-host-and-queue-upkeep/ | Catch up after a long ClickUp outage, a server update that goes back by itself and the most important work first | Draft |
+| 1 | 001-research-rupert-upgrades-for-skilled/ | Fifteen research rounds over Rupert, ending in ten ranked ideas | Complete |
+| 2 | 002-watches/ | A bot looks at a number and tells the operator once when something stays wrong | Draft |
+| 3 | 003-quiet-hours/ | No notices at night and no repeats, while questions, approvals and failed runs always pass | Draft |
+| 4 | 004-old-secrets-notice/ | Names a stored secret that is older than a limit and never its value | Draft |
+| 5 | 005-forgotten-promises/ | A ready-made bot that finds what was promised in writing and not done | Draft |
+| 6 | 006-checkable-findings/ | A research bot writes down what would prove it wrong and comes back on that date | Draft |
+| 7 | 007-tickets-from-meeting-notes/ | A ready-made bot that proposes ClickUp tickets from any text notes, each with its own yes | Draft |
+| 8 | 008-one-command-demo/ | One command that shows bots working on invented data and sends nothing out | Draft |
+| 9 | 009-clickup-catch-up/ | The ClickUp poll goes on by itself after a very large backlog | Draft |
+| 10 | 010-self-undoing-update/ | A server update goes back to the old version when the new one is not healthy | Draft |
+| 11 | 011-important-work-first/ | A bot with little budget left spends it on the most important requests | Draft |
+| 12 | 012-bots-ask-each-other/ | A bot asks another bot one question when a fixed list allows it | Draft |
+| 13 | 013-chats-not-kept/ | A switch for each chat that keeps no text of it, behind a feature flag | Draft |
+
+### Build order
+
+1. Calm first: 003, then 002 and 004.
+2. Ready-made bots: 005, 007 and 006.
+3. Repairs and upkeep: 009, 010 and 011.
+4. The two with the largest reach into safety and records: 013, then 012.
+5. The demo last, so it can show the new bots: 008.
 
 ### Phase Transition Rules
 
@@ -118,10 +126,18 @@ Skilled Bots takes the ideas of Rupert that fit, each as the smallest build that
 
 | From | To | Criteria | Verification |
 |------|-----|----------|--------------|
-| 001-research-rupert-upgrades-for-skilled | 002-watches-and-calm-notices | The operator picks the next phase | The pick is written in the spec of that phase |
-| 002-watches-and-calm-notices | 003-ready-made-bots | None, the builds do not depend on each other | Each phase validates alone |
-| 003-ready-made-bots | 004-one-command-demo | None, the builds do not depend on each other | Each phase validates alone |
-| 004-one-command-demo | 005-host-and-queue-upkeep | None, the builds do not depend on each other | Each phase validates alone |
+| 001-research-rupert-upgrades-for-skilled | 002-watches | The operator picked the features | The choices in section 3 |
+| 002-watches | 003-quiet-hours | 003 is built before 002 sends a notice, as both share delivery | The tests of 003 pass first |
+| 003-quiet-hours | 004-old-secrets-notice | None, the builds do not depend on each other | Each phase validates alone |
+| 004-old-secrets-notice | 005-forgotten-promises | None, the builds do not depend on each other | Each phase validates alone |
+| 005-forgotten-promises | 006-checkable-findings | None, the builds do not depend on each other | Each phase validates alone |
+| 006-checkable-findings | 007-tickets-from-meeting-notes | None, the builds do not depend on each other | Each phase validates alone |
+| 007-tickets-from-meeting-notes | 008-one-command-demo | None, the builds do not depend on each other | Each phase validates alone |
+| 008-one-command-demo | 009-clickup-catch-up | None, the builds do not depend on each other | Each phase validates alone |
+| 009-clickup-catch-up | 010-self-undoing-update | None, the builds do not depend on each other | Each phase validates alone |
+| 010-self-undoing-update | 011-important-work-first | None, the builds do not depend on each other | Each phase validates alone |
+| 011-important-work-first | 012-bots-ask-each-other | None, the builds do not depend on each other | Each phase validates alone |
+| 012-bots-ask-each-other | 013-chats-not-kept | None, the builds do not depend on each other | Each phase validates alone |
 <!-- /ANCHOR:phase-map -->
 
 ---
@@ -129,10 +145,7 @@ Skilled Bots takes the ideas of Rupert that fit, each as the smallest build that
 <!-- ANCHOR:questions -->
 ## 4. OPEN QUESTIONS
 
-- Which of the phases 002 to 005 are built, and in which order? The research advises that order.
-- May bots ask each other? The lead advises to wait until two real bots need it.
-- May the demo use a pretend model? The lead advises yes, for the demo only.
-- Should there be chats that are not kept? They help with client data and cost the record.
+- The questions of each feature stand in the last section of its `spec.md`.
 <!-- /ANCHOR:questions -->
 
 ---

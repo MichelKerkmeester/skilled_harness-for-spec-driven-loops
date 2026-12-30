@@ -1,5 +1,5 @@
 {
-  "manifestHash": "71781f802188bda67d3c67c9a98cb6419f3087c0f9182faecb7e569d9bfbbcc3",
+  "manifestHash": "b55ac91d1c16595100772d5d224d317e61b304f7ed5df53c38e507d6c241b35e",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -18319,6 +18319,21 @@
     "bots apps key": [
       "bots apps key"
     ],
+    "bots ask each other": [
+      "bots ask each other"
+    ],
+    "bots ask each other acceptance criteria": [
+      "bots ask each other acceptance criteria"
+    ],
+    "bots ask each other implementation summary": [
+      "bots ask each other implementation summary"
+    ],
+    "bots ask each other plan": [
+      "bots ask each other plan"
+    ],
+    "bots ask each other tasks": [
+      "bots ask each other tasks"
+    ],
     "bots backend library": [
       "bots backend library"
     ],
@@ -18618,6 +18633,12 @@
     ],
     "bots json payloads": [
       "bots json payloads"
+    ],
+    "bots keep the thread goal": [
+      "bots keep the thread goal"
+    ],
+    "bots keep the thread phase parent spec": [
+      "bots keep the thread phase parent spec"
     ],
     "bots linux vm host": [
       "bots linux vm host"
@@ -23268,6 +23289,21 @@
     "chat search wrapped rows tasks": [
       "chat search wrapped rows tasks"
     ],
+    "chat searches its own older lines": [
+      "chat searches its own older lines"
+    ],
+    "chat searches its own older lines goal": [
+      "chat searches its own older lines goal"
+    ],
+    "chat searches its own older lines implementation summary": [
+      "chat searches its own older lines implementation summary"
+    ],
+    "chat searches its own older lines plan": [
+      "chat searches its own older lines plan"
+    ],
+    "chat searches its own older lines tasks": [
+      "chat searches its own older lines tasks"
+    ],
     "chat send worker": [
       "chat send worker"
     ],
@@ -23324,6 +23360,21 @@
     ],
     "chatgpt oauth sign in": [
       "chatgpt oauth sign-in"
+    ],
+    "chats not kept": [
+      "chats not kept"
+    ],
+    "chats not kept acceptance criteria": [
+      "chats not kept acceptance criteria"
+    ],
+    "chats not kept implementation summary": [
+      "chats not kept implementation summary"
+    ],
+    "chats not kept plan": [
+      "chats not kept plan"
+    ],
+    "chats not kept tasks": [
+      "chats not kept tasks"
     ],
     "cheap unclear changes": [
       "cheap unclear changes"
@@ -23625,6 +23676,21 @@
     ],
     "check whether the v4 0 1 0 release": [
       "check whether the v4 0 1 0 release"
+    ],
+    "checkable findings": [
+      "checkable findings"
+    ],
+    "checkable findings acceptance criteria": [
+      "checkable findings acceptance criteria"
+    ],
+    "checkable findings implementation summary": [
+      "checkable findings implementation summary"
+    ],
+    "checkable findings plan": [
+      "checkable findings plan"
+    ],
+    "checkable findings tasks": [
+      "checkable findings tasks"
     ],
     "checker debt closeout": [
       "checker debt closeout"
@@ -24787,6 +24853,12 @@
     "claim guard anchors": [
       "claim guard anchors"
     ],
+    "claim judge recipe": [
+      "claim judge recipe"
+    ],
+    "claim judge recipe plan": [
+      "claim judge recipe plan"
+    ],
     "claim line not built": [
       "claim line not built"
     ],
@@ -24822,6 +24894,15 @@
     ],
     "claimed note history lookup": [
       "claimed note history lookup"
+    ],
+    "claims file": [
+      "claims file"
+    ],
+    "claims file plan": [
+      "claims file plan"
+    ],
+    "claims file tasks": [
+      "claims file tasks"
     ],
     "clarification markers per pass": [
       "clarification markers per pass"
@@ -28069,6 +28150,21 @@
     ],
     "clickup browser hub": [
       "clickup browser hub"
+    ],
+    "clickup catch up": [
+      "clickup catch up"
+    ],
+    "clickup catch up acceptance criteria": [
+      "clickup catch up acceptance criteria"
+    ],
+    "clickup catch up implementation summary": [
+      "clickup catch up implementation summary"
+    ],
+    "clickup catch up plan": [
+      "clickup catch up plan"
+    ],
+    "clickup catch up tasks": [
+      "clickup catch up tasks"
     ],
     "clickup cli": [
       "clickup cli"
@@ -56873,6 +56969,18 @@
     "forget allowlist dominance cap": [
       "forget allowlist dominance cap"
     ],
+    "forgotten promises": [
+      "forgotten promises"
+    ],
+    "forgotten promises implementation summary": [
+      "forgotten promises implementation summary"
+    ],
+    "forgotten promises plan": [
+      "forgotten promises plan"
+    ],
+    "forgotten promises tasks": [
+      "forgotten promises tasks"
+    ],
     "fork and completed continue deferred": [
       "fork and completed-continue deferred"
     ],
@@ -64472,18 +64580,6 @@
     "hop withdrawn because the transcript was missing": [
       "hop withdrawn because the transcript was missing"
     ],
-    "host and queue upkeep": [
-      "host and queue upkeep"
-    ],
-    "host and queue upkeep implementation summary": [
-      "host and queue upkeep implementation summary"
-    ],
-    "host and queue upkeep plan": [
-      "host and queue upkeep plan"
-    ],
-    "host and queue upkeep tasks": [
-      "host and queue upkeep tasks"
-    ],
     "host deploy routine": [
       "host deploy routine"
     ],
@@ -65836,6 +65932,18 @@
     ],
     "importance tier value warning": [
       "importance_tier value warning"
+    ],
+    "important work first": [
+      "important work first"
+    ],
+    "important work first implementation summary": [
+      "important work first implementation summary"
+    ],
+    "important work first plan": [
+      "important work first plan"
+    ],
+    "important work first tasks": [
+      "important work first tasks"
     ],
     "impression capture scaffold": [
       "impression capture scaffold"
@@ -81685,6 +81793,9 @@
     "not caused by my change": [
       "not caused by my change"
     ],
+    "not kept chat": [
+      "not kept chat"
+    ],
     "not on a feature branch": [
       "not on a feature branch"
     ],
@@ -82709,6 +82820,18 @@
     "old path residue scan": [
       "old path residue scan"
     ],
+    "old secrets notice": [
+      "old secrets notice"
+    ],
+    "old secrets notice implementation summary": [
+      "old secrets notice implementation summary"
+    ],
+    "old secrets notice plan": [
+      "old secrets notice plan"
+    ],
+    "old secrets notice tasks": [
+      "old secrets notice tasks"
+    ],
     "old specs upgrade without a model": [
       "old specs upgrade without a model"
     ],
@@ -83053,6 +83176,9 @@
     ],
     "one command demo": [
       "one command demo"
+    ],
+    "one command demo acceptance criteria": [
+      "one command demo acceptance criteria"
     ],
     "one command demo implementation summary": [
       "one command demo implementation summary"
@@ -88580,6 +88706,9 @@
     "phase 1 channel ux and message map": [
       "phase 1 channel ux and message map"
     ],
+    "phase 1 chat searches its own older lines": [
+      "phase 1 chat searches its own older lines"
+    ],
     "phase 1 chat ux and pane map": [
       "phase 1 chat ux and pane map"
     ],
@@ -88979,6 +89108,9 @@
     "phase 10 route receipts research": [
       "phase 10 route receipts research"
     ],
+    "phase 10 self undoing update": [
+      "phase 10 self undoing update"
+    ],
     "phase 10 sk create goal": [
       "phase 10 sk create goal"
     ],
@@ -89065,6 +89197,9 @@
     ],
     "phase 11 goal fallback bound": [
       "phase 11 goal fallback bound"
+    ],
+    "phase 11 important work first": [
+      "phase 11 important work first"
     ],
     "phase 11 level match operator record": [
       "phase 11 level match operator record"
@@ -89161,6 +89296,9 @@
     ],
     "phase 12 authoring speed fixes and alignment": [
       "phase 12 authoring speed fixes and alignment"
+    ],
+    "phase 12 bots ask each other": [
+      "phase 12 bots ask each other"
     ],
     "phase 12 browser hub doc topic": [
       "phase 12 browser hub doc topic"
@@ -89290,6 +89428,15 @@
     ],
     "phase 13 attribution and install reach": [
       "phase 13 attribution and install reach"
+    ],
+    "phase 13 chats not kept": [
+      "phase 13 chats not kept"
+    ],
+    "phase 13 chats not kept plan": [
+      "phase 13 chats not kept plan"
+    ],
+    "phase 13 chats not kept tasks": [
+      "phase 13 chats not kept tasks"
     ],
     "phase 13 claude goal copy block": [
       "phase 13 claude goal copy block"
@@ -90149,6 +90296,9 @@
     "phase 2 resume purpose row": [
       "phase 2 resume purpose row"
     ],
+    "phase 2 resumed bot knows what was done": [
+      "phase 2 resumed bot knows what was done"
+    ],
     "phase 2 retrieval lessons research": [
       "phase 2 retrieval lessons research"
     ],
@@ -90239,8 +90389,8 @@
     "phase 2 v1 ci and package pins": [
       "phase 2 v1 ci and package pins"
     ],
-    "phase 2 watches and calm notices": [
-      "phase 2 watches and calm notices"
+    "phase 2 watches": [
+      "phase 2 watches"
     ],
     "phase 2 webflow labels and playbook": [
       "phase 2 webflow labels and playbook"
@@ -90893,14 +91043,14 @@
     "phase 3 question destination intent": [
       "phase 3 question destination intent"
     ],
+    "phase 3 quiet hours": [
+      "phase 3 quiet hours"
+    ],
     "phase 3 quota pool registry and account switch": [
       "phase 3 quota pool registry and account switch"
     ],
     "phase 3 rate limit signal research": [
       "phase 3 rate limit signal research"
-    ],
-    "phase 3 ready made bots": [
-      "phase 3 ready made bots"
     ],
     "phase 3 refuse single lineage fanout run": [
       "phase 3 refuse single lineage fanout run"
@@ -90913,6 +91063,9 @@
     ],
     "phase 3 repo profile and publisher": [
       "phase 3 repo profile and publisher"
+    ],
+    "phase 3 resumed bot reads newer memory": [
+      "phase 3 resumed bot reads newer memory"
     ],
     "phase 3 retrieval feature design research": [
       "phase 3 retrieval feature design research"
@@ -91328,8 +91481,8 @@
     "phase 4 offer lookup at claim": [
       "phase 4 offer lookup at claim"
     ],
-    "phase 4 one command demo": [
-      "phase 4 one command demo"
+    "phase 4 old secrets notice": [
+      "phase 4 old secrets notice"
     ],
     "phase 4 open items": [
       "phase 4 open items"
@@ -91607,6 +91760,9 @@
     "phase 5 external user guide": [
       "phase 5 external user guide"
     ],
+    "phase 5 forgotten promises": [
+      "phase 5 forgotten promises"
+    ],
     "phase 5 healer phrase seeding": [
       "phase 5 healer phrase seeding"
     ],
@@ -91618,9 +91774,6 @@
     ],
     "phase 5 hooks vitest scope": [
       "phase 5 hooks vitest scope"
-    ],
-    "phase 5 host and queue upkeep": [
-      "phase 5 host and queue upkeep"
     ],
     "phase 5 host deploy routine": [
       "phase 5 host deploy routine"
@@ -91894,6 +92047,9 @@
     ],
     "phase 6 chat and bots list steps": [
       "phase 6 chat and bots list steps"
+    ],
+    "phase 6 checkable findings": [
+      "phase 6 checkable findings"
     ],
     "phase 6 ci truth checks": [
       "phase 6 ci truth checks"
@@ -92435,6 +92591,9 @@
     "phase 7 test and ci bloat research": [
       "phase 7 test and ci bloat research"
     ],
+    "phase 7 tickets from meeting notes": [
+      "phase 7 tickets from meeting notes"
+    ],
     "phase 7 web only frontend": [
       "phase 7 web only frontend"
     ],
@@ -92557,6 +92716,9 @@
     ],
     "phase 8 mcp tooling changelogs": [
       "phase 8 mcp tooling changelogs"
+    ],
+    "phase 8 one command demo": [
+      "phase 8 one command demo"
     ],
     "phase 8 orchestrate routing and retry": [
       "phase 8 orchestrate routing and retry"
@@ -92698,6 +92860,9 @@
     ],
     "phase 9 chat answer evidence": [
       "phase 9 chat answer evidence"
+    ],
+    "phase 9 clickup catch up": [
+      "phase 9 clickup catch up"
     ],
     "phase 9 command surfacing research": [
       "phase 9 command surfacing research"
@@ -99556,6 +99721,21 @@
     "quiescence verification reindex decision": [
       "quiescence verification reindex decision"
     ],
+    "quiet hours": [
+      "quiet hours"
+    ],
+    "quiet hours acceptance criteria": [
+      "quiet hours acceptance criteria"
+    ],
+    "quiet hours implementation summary": [
+      "quiet hours implementation summary"
+    ],
+    "quiet hours plan": [
+      "quiet hours plan"
+    ],
+    "quiet hours tasks": [
+      "quiet hours tasks"
+    ],
     "quiet tools": [
       "quiet tools"
     ],
@@ -100818,18 +100998,6 @@
     ],
     "ready loop items": [
       "ready loop items"
-    ],
-    "ready made bots": [
-      "ready made bots"
-    ],
-    "ready made bots implementation summary": [
-      "ready made bots implementation summary"
-    ],
-    "ready made bots plan": [
-      "ready made bots plan"
-    ],
-    "ready made bots tasks": [
-      "ready made bots tasks"
     ],
     "ready once latch cache into reindex": [
       "ready-once latch cache-into-reindex"
@@ -105247,6 +105415,12 @@
     "repeat skip event sink allowlist": [
       "repeat skip event sink allowlist"
     ],
+    "repeat window": [
+      "repeat window"
+    ],
+    "repeat window plan": [
+      "repeat window plan"
+    ],
     "repeatable drift verifier": [
       "repeatable drift verifier"
     ],
@@ -107731,6 +107905,36 @@
     ],
     "resume workflow": [
       "resume workflow"
+    ],
+    "resumed bot knows what was done": [
+      "resumed bot knows what was done"
+    ],
+    "resumed bot knows what was done goal": [
+      "resumed bot knows what was done goal"
+    ],
+    "resumed bot knows what was done implementation summary": [
+      "resumed bot knows what was done implementation summary"
+    ],
+    "resumed bot knows what was done plan": [
+      "resumed bot knows what was done plan"
+    ],
+    "resumed bot knows what was done tasks": [
+      "resumed bot knows what was done tasks"
+    ],
+    "resumed bot reads newer memory": [
+      "resumed bot reads newer memory"
+    ],
+    "resumed bot reads newer memory goal": [
+      "resumed bot reads newer memory goal"
+    ],
+    "resumed bot reads newer memory implementation summary": [
+      "resumed bot reads newer memory implementation summary"
+    ],
+    "resumed bot reads newer memory plan": [
+      "resumed bot reads newer memory plan"
+    ],
+    "resumed bot reads newer memory tasks": [
+      "resumed bot reads newer memory tasks"
     ],
     "resumed prompt scope": [
       "resumed prompt scope"
@@ -115373,6 +115577,21 @@
     ],
     "self recommendation guard cut": [
       "self-recommendation guard cut"
+    ],
+    "self undoing update": [
+      "self undoing update"
+    ],
+    "self undoing update acceptance criteria": [
+      "self undoing update acceptance criteria"
+    ],
+    "self undoing update implementation summary": [
+      "self undoing update implementation summary"
+    ],
+    "self undoing update plan": [
+      "self undoing update plan"
+    ],
+    "self undoing update tasks": [
+      "self undoing update tasks"
     ],
     "semantic": [
       "semantic"
@@ -140685,6 +140904,21 @@
     "ticket review upkeep bots tasks": [
       "ticket review upkeep bots tasks"
     ],
+    "tickets from meeting notes": [
+      "tickets from meeting notes"
+    ],
+    "tickets from meeting notes acceptance criteria": [
+      "tickets from meeting notes acceptance criteria"
+    ],
+    "tickets from meeting notes implementation summary": [
+      "tickets from meeting notes implementation summary"
+    ],
+    "tickets from meeting notes plan": [
+      "tickets from meeting notes plan"
+    ],
+    "tickets from meeting notes tasks": [
+      "tickets from meeting notes tasks"
+    ],
     "tiebreak insertion rule": [
       "tiebreak insertion rule"
     ],
@@ -147450,6 +147684,9 @@
     "watch it fail first": [
       "watch it fail first"
     ],
+    "watch rule precheck": [
+      "watch rule precheck"
+    ],
     "watched crash test": [
       "watched crash test"
     ],
@@ -147489,17 +147726,17 @@
     "watcher target refresh leak": [
       "watcher target refresh leak"
     ],
-    "watches and calm notices": [
-      "watches and calm notices"
+    "watches acceptance criteria": [
+      "watches acceptance criteria"
     ],
-    "watches and calm notices implementation summary": [
-      "watches and calm notices implementation summary"
+    "watches implementation summary": [
+      "watches implementation summary"
     ],
-    "watches and calm notices plan": [
-      "watches and calm notices plan"
+    "watches plan": [
+      "watches plan"
     ],
-    "watches and calm notices tasks": [
-      "watches and calm notices tasks"
+    "watches tasks": [
+      "watches tasks"
     ],
     "wave 0 memory correctness breakdown": [
       "wave-0 memory correctness breakdown"

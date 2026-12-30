@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-skilled-bots/016-rupert-upgrades-for-skilled/010-self-undoing-update",
+  "spec_folder": "system-skilled-bots/016-rupert-upgrades-for-skilled/010-self-undoing-update",
+  "parent_id": "system-skilled-bots/016-rupert-upgrades-for-skilled",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "self undoing update",
+      "phase 10 self undoing update",
+      "self undoing update plan",
+      "self undoing update tasks",
+      "self undoing update acceptance criteria",
+      "self undoing update implementation summary"
+    ],
+    "key_topics": [
+      "self",
+      "undoing",
+      "phase",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "implementation",
+      "summary",
+      "server",
+      "docker",
+      "host"
+    ],
+    "importance_tier": "normal",
+    "status": "draft",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md",
+      ".skilled/skills/system-skilled-bots/backend/lib/state-root.ts",
+      ".skilled/skills/system-skilled-bots/backend/lib/host-backup.ts",
+      ".skilled/skills/system-skilled-bots/backend/lib/host-hold.ts",
+      ".skilled/skills/system-skilled-bots/backend/lib/serve.ts",
+      ".skilled/skills/system-skilled-bots/docker/README.md",
+      ".skilled/skills/system-skilled-bots/INSTALL-GUIDE.md",
+      ".skilled/skills/system-skilled-bots/USER-GUIDE.md",
+      ".skilled/skills/system-skilled-bots/backend/scripts/README.md",
+      ".skilled/skills/system-skilled-bots/feature-catalog/feature-catalog.md",
+      ".skilled/skills/system-skilled-bots/manual-testing-playbook/manual-testing-playbook.md",
+      ".skilled/bin/bots.cjs"
+    ],
+    "entities": [],
+    "causal_summary": "A server update on a Docker host is a set of manual commands over ssh",
+    "created_at": "2026-12-30T07:02:27Z",
+    "last_save_at": "2026-12-30T07:28:23.773Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:24e097f60bd4079a784091e18d6f9ddd4a8d7a73d58dc6a845931de22f2ed1d3",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "a0d13d44c51b1d245c9587fb15a84c90630142bb44650c5a41d59c6c5089ac42",
+      "plan.md": "47063fc6be8c452fd300cc90437f3875f38465fb99799f1aba813eb91912599c",
+      "tasks.md": "e92248bf9b4a7285f7f73fd2c4dfbecf3937827391497eb8980c701fc3b3f650",
+      "implementation-summary.md": "8084013baee90d2d1e9adb096663422ccce4ba61d9cd8c97df72d0513c46f4fc"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

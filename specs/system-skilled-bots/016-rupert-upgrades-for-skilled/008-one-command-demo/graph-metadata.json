@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-skilled-bots/016-rupert-upgrades-for-skilled/008-one-command-demo",
+  "spec_folder": "system-skilled-bots/016-rupert-upgrades-for-skilled/008-one-command-demo",
+  "parent_id": "system-skilled-bots/016-rupert-upgrades-for-skilled",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "one command demo",
+      "phase 8 one command demo",
+      "one command demo plan",
+      "one command demo tasks",
+      "one command demo acceptance criteria",
+      "one command demo implementation summary"
+    ],
+    "key_topics": [
+      "one",
+      "command",
+      "demo",
+      "phase",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "implementation",
+      "summary",
+      "person",
+      "wants"
+    ],
+    "importance_tier": "normal",
+    "status": "draft",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md",
+      ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts",
+      ".skilled/bin/bots.cjs",
+      ".skilled/skills/system-skilled-bots/backend/lib/delivery.ts",
+      ".skilled/skills/system-skilled-bots/backend/tests/delivery.vitest.ts",
+      ".skilled/skills/system-skilled-bots/USER-GUIDE.md",
+      ".skilled/skills/system-skilled-bots/feature-catalog/feature-catalog.md",
+      ".skilled/skills/system-skilled-bots/manual-testing-playbook/manual-testing-playbook.md"
+    ],
+    "entities": [],
+    "causal_summary": "A person who wants to see Skilled Bots work must install the runtime, set up a repository, write a bot, choose an AI tool, configure a login and find a channel before the first run",
+    "created_at": "2026-12-30T07:02:21Z",
+    "last_save_at": "2026-12-30T07:30:39.692Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:0f92e2194952e1acc7d13e87658ce6c500076cc3f2eb72b1dad082f6392b7ef3",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "9810db23bb7571a9eebf22231d45f7ee0d93e76d74f430bef2b3fa76bb687155",
+      "plan.md": "0a00f119d3bb370125019c21f8140eb6f4c4e07c01d832dc50829f27eba6b93e",
+      "tasks.md": "bcd4b4193fbc5dc9c8d8b6497682f3d475cc3be0f7fd673b0a481b09f9e0ac99",
+      "implementation-summary.md": "1ac5a14de65017b3e39de1d3d111587ad8bafc266013444d9af76d5add1529c2"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

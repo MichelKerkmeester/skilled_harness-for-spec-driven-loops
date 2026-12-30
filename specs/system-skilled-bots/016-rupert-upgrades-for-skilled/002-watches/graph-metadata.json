@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-skilled-bots/016-rupert-upgrades-for-skilled/002-watches",
+  "spec_folder": "system-skilled-bots/016-rupert-upgrades-for-skilled/002-watches",
+  "parent_id": "system-skilled-bots/016-rupert-upgrades-for-skilled",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "watch rule precheck",
+      "phase 2 watches",
+      "watches plan",
+      "watches tasks",
+      "watches acceptance criteria",
+      "watches implementation summary"
+    ],
+    "key_topics": [
+      "watch",
+      "rule",
+      "precheck",
+      "phase",
+      "watches",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "implementation",
+      "summary",
+      "bot"
+    ],
+    "importance_tier": "normal",
+    "status": "draft",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md",
+      ".skilled/skills/system-skilled-bots/backend/lib/state-root.ts",
+      ".skilled/skills/system-skilled-bots/backend/lib/identity.ts",
+      ".skilled/bin/bots.cjs",
+      ".skilled/skills/system-skilled-bots/backend/lib/runner.ts",
+      ".skilled/skills/system-skilled-bots/backend/lib/README.md",
+      ".skilled/skills/system-skilled-bots/backend/tests/state-root.vitest.ts",
+      ".skilled/skills/system-skilled-bots/backend/tests/recipe-gate.vitest.ts",
+      ".skilled/skills/system-skilled-bots/backend/tests/recipe-smoke.vitest.ts",
+      ".skilled/skills/system-skilled-bots/assets/recipes/README.md",
+      ".skilled/skills/system-skilled-bots/USER-GUIDE.md",
+      ".skilled/skills/system-skilled-bots/feature-catalog/feature-catalog.md",
+      ".skilled/skills/system-skilled-bots/feature-catalog/foundations/state-layout.md",
+      ".skilled/skills/system-skilled-bots/manual-testing-playbook/manual-testing-playbook.md",
+      ".skilled/skills/system-skilled-bots/SKILL.md",
+      ".skilled/skills/system-skilled-bots/description.json"
+    ],
+    "entities": [],
+    "causal_summary": "A bot on a schedule runs every slot even when the number it checks is fine",
+    "created_at": "2026-12-30T07:02:05Z",
+    "last_save_at": "2026-12-30T07:27:39.487Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:f5376ebb9b5ee08af949de9d1a6356766ccf9d3fbc90db96616064c2893e322f",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "35e693f0daf9f4157721ae15748bb52c1de0411ef36a2232b3c3b44ea8ff597c",
+      "plan.md": "3d795b1971e4b95abe62c81109645d741f7f690a20920ec97c91b55ac469daa4",
+      "tasks.md": "583befd9cb2d56ea469ac5337ee56b69476ac5e24062dae34a1d1aca1e3b47a5",
+      "implementation-summary.md": "fba25f333ad143f3f7b582d153a6b3e4efef5122669c0354dbdcd830fbbad54c"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

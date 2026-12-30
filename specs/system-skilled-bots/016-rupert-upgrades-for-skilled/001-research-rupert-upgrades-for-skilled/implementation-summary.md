@@ -11,7 +11,7 @@ _memory:
     last_updated_at: "2026-12-30T07:05:00Z"
     last_updated_by: "lead"
     recent_action: "Ranked ten ideas from fifteen rounds"
-    next_safe_action: "Review the ranking and pick a phase"
+    next_safe_action: "Review the specs of the phases"
     blockers: []
     key_files:
       - "research/research.md"
@@ -58,7 +58,7 @@ The three with the most value are watches that speak up only when something last
 |------|--------|---------|
 | `research/research.md` | Created | The synthesis |
 | `research/lineages/` | Created | The fifteen rounds |
-| `../002-watches-and-calm-notices/` to `../005-host-and-queue-upkeep/` | Created | Four drafts for the builds |
+| `../002-watches/` to `../013-chats-not-kept/` | Created | One phase for each picked feature |
 <!-- /ANCHOR:what-built -->
 
 ---
@@ -78,7 +78,7 @@ Muse Ember ran eight rounds and DeepSeek Flash seven, side by side. The merge to
 |----------|-----|
 | Watches run through `precheck` | It already runs before a model is called, so the scheduler stays as it is |
 | No new skill mode | Each idea runs through the command line program of today, and a mode adds a route and no ability |
-| Four drafts and no build | Which idea is worth its time is the choice of the operator |
+| One phase for each feature | The operator picked all ten ideas and two of the three extras on 2026-12-30 |
 <!-- /ANCHOR:decisions -->
 
 ---

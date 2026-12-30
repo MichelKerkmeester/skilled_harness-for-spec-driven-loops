@@ -1,0 +1,18 @@
+{
+  "specFolder": "system-skilled-bots/016-rupert-upgrades-for-skilled/011-important-work-first",
+  "description": "Phase 11: important-work-first",
+  "keywords": [
+    "phase",
+    "important-work-first"
+  ],
+  "lastUpdated": "2026-12-30T07:02:30.231Z",
+  "specId": "011",
+  "folderSlug": "important-work-first",
+  "parentChain": [
+    "system-skilled-bots",
+    "016-rupert-upgrades-for-skilled"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "1"
+}

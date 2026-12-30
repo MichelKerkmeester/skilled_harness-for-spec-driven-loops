@@ -44,7 +44,7 @@
     "entities": [],
     "causal_summary": "Skilled Bots runs well on a Mac and a server, and nobody had compared it with an always-on agent swarm",
     "created_at": "2026-12-30T05:58:17Z",
-    "last_save_at": "2026-12-30T06:54:16.628Z",
+    "last_save_at": "2026-12-30T07:35:11.205Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -54,13 +54,13 @@
       "implementation-summary.md",
       "research/research.md"
     ],
-    "source_fingerprint": "sha256:a670ddaf90759ed05529487a8021c1c2030fd12d2fe4a3fc8a799bc9d4645788",
+    "source_fingerprint": "sha256:be723a67b4afec6b0e2a507c641b9d9c7692b29af2d37fbbfd04546270fbeabd",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "c02737b1d962ba5e8a18a9facc1f6ba823470f4a6c23f3a940cd7ac7f4dda872",
+      "spec.md": "6fa2f9605630fe8d6a6c9f5cad354602cc05aa68d298a4674ce1977cd8ec612b",
       "plan.md": "8aada7d203b9e841fb78fe90f801c591449f1ca53e89969a3510ebeae3ed87f8",
       "tasks.md": "23b66635f5f7d2d4fea0b6ab10cb1c55fd6b889485888cbc5eafdbbf0d586ea7",
-      "implementation-summary.md": "5593662e4de6670d3aedd31768a796439c80d9a28dffdc35fa298c8fcec0289b",
+      "implementation-summary.md": "2eb5a8e44d018ca8a3c3e78c854f9b78a4848393109113791b59a76e75001f7f",
       "research/research.md": "c99b479d5a4de3c72bf84cd19a368c42aba3abd90ff135e7d3d5601386c018a8"
     },
     "last_active_child_id": null,

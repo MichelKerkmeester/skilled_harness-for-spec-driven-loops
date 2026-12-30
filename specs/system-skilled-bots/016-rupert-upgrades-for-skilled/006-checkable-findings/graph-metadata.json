@@ -1,0 +1,88 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-skilled-bots/016-rupert-upgrades-for-skilled/006-checkable-findings",
+  "spec_folder": "system-skilled-bots/016-rupert-upgrades-for-skilled/006-checkable-findings",
+  "parent_id": "system-skilled-bots/016-rupert-upgrades-for-skilled",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "checkable findings",
+      "phase 6 checkable findings",
+      "claims file",
+      "claim judge recipe",
+      "checkable findings plan",
+      "claims file plan",
+      "claim judge recipe plan",
+      "checkable findings tasks",
+      "claims file tasks",
+      "checkable findings acceptance criteria",
+      "checkable findings implementation summary"
+    ],
+    "key_topics": [
+      "checkable",
+      "findings",
+      "phase",
+      "claims",
+      "file",
+      "claim",
+      "judge",
+      "recipe",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria"
+    ],
+    "importance_tier": "normal",
+    "status": "draft",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md",
+      ".skilled/skills/system-skilled-bots/backend/lib/state-root.ts",
+      ".skilled/skills/system-skilled-bots/backend/lib/definition.ts",
+      ".skilled/skills/system-skilled-bots/backend/lib/dispatch.ts",
+      ".skilled/skills/system-skilled-bots/backend/lib/runner.ts",
+      ".skilled/skills/system-skilled-bots/backend/lib/needs-you.ts",
+      ".skilled/skills/system-skilled-bots/backend/lib/answer.ts",
+      ".skilled/skills/system-skilled-bots/backend/lib/label.ts",
+      ".skilled/skills/system-skilled-bots/backend/lib/question-facts.ts",
+      ".skilled/skills/system-skilled-bots/backend/lib/channel-approval.ts",
+      ".skilled/bin/bots.cjs",
+      ".skilled/skills/system-skilled-bots/assets/recipes/README.md",
+      ".skilled/skills/system-skilled-bots/USER-GUIDE.md",
+      ".skilled/skills/system-skilled-bots/feature-catalog/feature-catalog.md",
+      ".skilled/skills/system-skilled-bots/manual-testing-playbook/manual-testing-playbook.md",
+      ".skilled/skills/system-skilled-bots/SKILL.md"
+    ],
+    "entities": [],
+    "causal_summary": "A research or planning bot writes a finding in its answer and the finding is gone when the next run starts",
+    "created_at": "2026-12-30T07:02:15Z",
+    "last_save_at": "2026-12-30T07:33:48.221Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:3250f6b385cbde29fdda3130d549a33a42604c15f6a8baba6aaca17da14fc694",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "a006c26e987ca5e70da138099720411c00382c8c355dc9ac21dce0a0a8116cf2",
+      "plan.md": "b8864c0c520f951e410230bd0ea5912a630db042a6e1955280b9a01ffb08e423",
+      "tasks.md": "27a418619ccc4db963dbd701465850b6322d798f3504afcb74965dd5ce2a02a5",
+      "implementation-summary.md": "bf823cdc17cf090247d395999c321eccdc568302ce38f3d88a27a6b80b7e5e2b"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

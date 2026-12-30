@@ -1,0 +1,18 @@
+{
+  "specFolder": "system-skilled-bots/016-rupert-upgrades-for-skilled/012-bots-ask-each-other",
+  "description": "Phase 12: bots-ask-each-other",
+  "keywords": [
+    "phase",
+    "bots-ask-each-other"
+  ],
+  "lastUpdated": "2026-12-30T07:02:32.424Z",
+  "specId": "012",
+  "folderSlug": "bots-ask-each-other",
+  "parentChain": [
+    "system-skilled-bots",
+    "016-rupert-upgrades-for-skilled"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

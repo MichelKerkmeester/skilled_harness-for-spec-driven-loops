@@ -2,10 +2,10 @@
   "counts": {
     "duplicate-phrase": 51,
     "missing-frontmatter": 7529,
-    "ok": 22960,
+    "ok": 23018,
     "valid-empty-list": 1574
   },
-  "documentsScanned": 32114,
+  "documentsScanned": 32172,
   "ignoredMalformedDocuments": 0,
   "ignoredPaths": [
     {
@@ -17,7 +17,7 @@
     "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/012-mcp-chrome-devtools-readme/context/seats/iter-002/deepseek.extracted.md"
   ],
   "malformedDocuments": 0,
-  "manifestHash": "71781f802188bda67d3c67c9a98cb6419f3087c0f9182faecb7e569d9bfbbcc3",
+  "manifestHash": "b55ac91d1c16595100772d5d224d317e61b304f7ed5df53c38e507d6c241b35e",
   "parserVersion": "1.0.0",
   "phraseQuality": {
     "documents": {
@@ -35,7 +35,7 @@
       "folder-token-fallback": 28,
       "generic-workflow-word": 3,
       "numeric-only": 27,
-      "ok": 49563,
+      "ok": 49642,
       "prose-sentence": 24,
       "single-token": 151,
       "stop-word-only": 1,
@@ -58223,6 +58223,14 @@
       "reason": "excluded directory"
     },
     {
+      "path": "specs/cli-external-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/001-deep-research/research/lineages",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/cli-external-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/013-dsh-live-contract-pin/research/fanout-live-2",
+      "reason": "excluded directory"
+    },
+    {
       "path": "specs/commands/001-command-contract-reconciliation/scratch",
       "reason": "excluded directory"
     },
@@ -67911,19 +67919,63 @@
       "reason": "excluded directory"
     },
     {
-      "path": "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/002-watches-and-calm-notices/scratch",
+      "path": "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/002-watches/scratch",
       "reason": "excluded directory"
     },
     {
-      "path": "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/003-ready-made-bots/scratch",
+      "path": "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/003-quiet-hours/scratch",
       "reason": "excluded directory"
     },
     {
-      "path": "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/004-one-command-demo/scratch",
+      "path": "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/004-old-secrets-notice/scratch",
       "reason": "excluded directory"
     },
     {
-      "path": "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/005-host-and-queue-upkeep/scratch",
+      "path": "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/005-forgotten-promises/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/006-checkable-findings/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/007-tickets-from-meeting-notes/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/008-one-command-demo/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/009-clickup-catch-up/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/010-self-undoing-update/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/011-important-work-first/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/012-bots-ask-each-other/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/013-chats-not-kept/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/017-bots-keep-the-thread/001-chat-searches-its-own-older-lines/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/017-bots-keep-the-thread/002-resumed-bot-knows-what-was-done/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/017-bots-keep-the-thread/003-resumed-bot-reads-newer-memory/scratch",
       "reason": "excluded directory"
     },
     {
@@ -71688,6 +71740,14 @@
     },
     {
       "path": "specs/system-speckit/spec-authoring-and-continuity/003-weak-model-spec-authoring/review/lineages",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-speckit/spec-authoring-and-continuity/004-decision-capture/research/lineages",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-speckit/spec-authoring-and-continuity/004-decision-capture/review/lineages",
       "reason": "excluded directory"
     },
     {

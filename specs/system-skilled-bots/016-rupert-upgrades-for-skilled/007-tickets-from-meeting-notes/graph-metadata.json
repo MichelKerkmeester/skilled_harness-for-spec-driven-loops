@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-skilled-bots/016-rupert-upgrades-for-skilled/007-tickets-from-meeting-notes",
+  "spec_folder": "system-skilled-bots/016-rupert-upgrades-for-skilled/007-tickets-from-meeting-notes",
+  "parent_id": "system-skilled-bots/016-rupert-upgrades-for-skilled",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "tickets from meeting notes",
+      "phase 7 tickets from meeting notes",
+      "tickets from meeting notes plan",
+      "tickets from meeting notes tasks",
+      "tickets from meeting notes acceptance criteria",
+      "tickets from meeting notes implementation summary"
+    ],
+    "key_topics": [
+      "tickets",
+      "meeting",
+      "notes",
+      "phase",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "implementation",
+      "summary",
+      "today",
+      "skilled"
+    ],
+    "importance_tier": "normal",
+    "status": "draft",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md",
+      ".skilled/skills/system-skilled-bots/backend/lib/state-root.ts",
+      ".skilled/skills/system-skilled-bots/backend/lib/needs-you.ts",
+      ".skilled/skills/system-skilled-bots/backend/lib/runner.ts",
+      ".skilled/skills/system-skilled-bots/backend/lib/answer.ts",
+      ".skilled/bin/bots.cjs",
+      ".skilled/skills/system-skilled-bots/assets/recipes/README.md",
+      ".skilled/skills/system-skilled-bots/USER-GUIDE.md",
+      ".skilled/skills/system-skilled-bots/feature-catalog/feature-catalog.md",
+      ".skilled/skills/system-skilled-bots/feature-catalog/foundations/state-layout.md",
+      ".skilled/skills/system-skilled-bots/manual-testing-playbook/manual-testing-playbook.md",
+      ".skilled/skills/system-skilled-bots/backend/tests/recipe-gate.vitest.ts",
+      ".skilled/skills/system-skilled-bots/backend/tests/recipe-smoke.vitest.ts",
+      ".skilled/skills/system-skilled-bots/SKILL.md",
+      ".skilled/skills/system-skilled-bots/description.json",
+      ".skilled/skills/system-skilled-bots/mode-registry.json"
+    ],
+    "entities": [],
+    "causal_summary": "Today Skilled Bots can read ClickUp events and write review files but it cannot turn plain meeting notes into proposed tickets",
+    "created_at": "2026-12-30T07:02:18Z",
+    "last_save_at": "2026-12-30T07:33:48.321Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:5d4ce4f057031386b0d013dc52a3ee8d361792a61186bfa80cfd7aa0d6214a6e",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "1bc605a2625e4107a94d367f45eb105f9d157b5371b91475f0aaf25ab58d2c84",
+      "plan.md": "b46be40074a84d9aaf3b59cf6b2efeb44f2069ff1da66774f812778a27c5180a",
+      "tasks.md": "5b9967d7072eaccf18655d3fb6b768921e71deb0c06e52d2986533dc6c6a646b",
+      "implementation-summary.md": "37a715ac5ddd0c6b3e3c6f4f953a23088b0b4a9aa8c9d0f53c5f528a62919a7c"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}
