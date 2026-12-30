@@ -96,8 +96,9 @@ and findings belong here.
 | Item | State | Evidence |
 |------|-------|----------|
 | Specs of the three phases | Done | Each cited line was read in the code on 2026-12-30 |
-| Build of phase 001 | Running since 2026-12-30, 22:23 | A Mistral 5 Flash run works in its own copy on the server. Nothing is on main yet |
-| Build of phases 002 and 003 | Pending | 002 follows 001. 003 waits for the operator |
+| Build of phase 001 | Built in its own copy on the server, second reader started at 22:59 on 2026-12-30 | The lead read the diff. The search in one chat works. The note that names it is switched off for every bot, because the builder judged read-only bots only. A repair run follows the review. Nothing is on main yet |
+| Build of phase 002 | Running since 2026-12-30, 22:29 | It touches other code files than 001, so it runs beside it in its own copy. The shared text of the user guide is written to a file for the lead |
+| Build of phase 003 | Pending | Waits for the operator |
 
 ### Deviations and findings
 

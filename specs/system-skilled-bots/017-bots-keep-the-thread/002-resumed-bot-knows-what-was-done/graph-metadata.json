@@ -44,14 +44,13 @@
       ".skilled/skills/system-skilled-bots/backend/lib/needs-you.ts",
       ".skilled/skills/system-skilled-bots/backend/tests/resume.vitest.ts",
       ".skilled/skills/system-skilled-bots/backend/tests/session-resume.vitest.ts",
-      ".skilled/skills/system-skilled-bots/USER-GUIDE.md",
-      ".skilled/skills/system-skilled-bots/feature-catalog/operator-loop/needs-you-answer.md"
+      ".skilled/skills/system-skilled-bots/USER-GUIDE.md"
     ],
     "entities": [],
     "causal_summary": "A bot that asks a question stops and goes on in a new run after the answer",
     "created_at": "2026-12-30T07:11:41Z",
-    "last_save_at": "2026-12-30T07:21:09.519Z",
-    "save_lineage": "graph_only",
+    "last_save_at": "2026-12-30T21:59:08.212Z",
+    "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
@@ -60,13 +59,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:159f9dcc6ad2f3fda9595df3198f2488e8e52bad571f96a57c8636322b79c944",
+    "source_fingerprint": "sha256:909d4637104f6d52a989befca1d1884141302cbca25278d8fa1df1f4d68fbd7a",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "f094079a678724331ce89fdb161cbb047f93654f3578ed17142a1b09f36fefec",
       "plan.md": "006a112cf44c3b81bd845a5e3dffab844b9b81f638ba26025cc09fa3acb51f5a",
       "tasks.md": "105f81121dd915b690a27f66c0eeea3a216e656d7a62c6dfda3dc4196843d73c",
-      "implementation-summary.md": "94f6e2b038b2949e87ff02718090cf2fa0647a26f94616b76cbd4c89a653f975"
+      "implementation-summary.md": "08a5858e377aef72b1413e1a289202ad3d31c4e08803ce060c0d54bda95536a0"
     },
     "last_active_child_id": null,
     "last_active_at": null
