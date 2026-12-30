@@ -1,6 +1,6 @@
 ---
 title: "Feature Specification: Phase 4: execution-mode"
-description: "[YOUR_VALUE_HERE: What is broken, missing, or inefficient? 2-3 sentences describing the specific pain point.]"
+description: "The execution mode of the bots skill gets the feature pages and the free test scenarios it lacks today."
 trigger_phrases:
   - "execution mode"
   - "phase 4 execution mode"
@@ -15,20 +15,19 @@ contextType: "general"
 
 <!-- ANCHOR:metadata -->
 ## 1. METADATA
-<!-- FILL: Fill every row: level, priority, status, date and branch. Use the real branch name. GOOD: Priority P1. Status Draft. Branch `feat/rotate-logs-keep`. WEAK: Priority TBD. Status maybe. -->
 
 | Field | Value |
 |-------|-------|
 | **Level** | 2 |
-| **Priority** | [YOUR_VALUE_HERE: P0/P1/P2] |
+| **Priority** | P1 |
 | **Status** | Draft |
 | **Created** | 2026-12-30 |
-| **Branch** | `scaffold/004-execution-mode` |
+| **Branch** | `main` |
 | **Parent Spec** | ../spec.md |
 | **Phase** | 4 of 7 |
 | **Predecessor** | 003-creation-mode |
 | **Successor** | 005-scheduling-mode |
-| **Handoff Criteria** | [To be defined during planning] |
+| **Handoff Criteria** | Every criterion in `acceptance-criteria.md` is met |
 <!-- /ANCHOR:metadata -->
 
 ---
@@ -36,35 +35,37 @@ contextType: "general"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-This is **Phase 4** of the Each of the five modes of the bots skill gets its own feature catalog and manual testing playbook specification.
+This is **Phase 4** of 7 in the packet on mode catalogs and playbooks.
 
-**Scope Boundary**: [To be defined during planning]
+**Scope Boundary**: only the paths in the table of section 3.
 
 **Dependencies**:
-- [To be defined during planning]
+- Phase 001, which gave every page its home
 
 **Deliverables**:
-- [To be defined during planning]
+- Write 3 feature pages
+- Write 12 scenarios with ids from BOT-350 to BOT-399
 <!-- /ANCHOR:phase-context -->
 
 ---
 
 <!-- ANCHOR:problem -->
 ## 2. PROBLEM & PURPOSE
-<!-- FILL: State the problem in two sentences: what breaks, and for whom. GOOD: The rotate-logs script never deletes old archives, so a host that copies `logs/archive` fills its disk. WEAK: The script has issues with output. -->
 
 ### Problem Statement
-[YOUR_VALUE_HERE: What is broken, missing, or inefficient? 2-3 sentences describing the specific pain point.]
+The mode has the most pages, but a held answer, a batch answer and several run guards have none. A person who works in this mode cannot test those parts without a new recipe of their own, and an agent has no page that says what they do.
 
 ### Purpose
-[YOUR_VALUE_HERE: One-sentence outcome statement. What does success look like?]
+Every feature area of the execution mode has a page and a free scenario for its happy path, an edge case and a refusal or failure.
 <!-- /ANCHOR:problem -->
 
 <!-- ANCHOR:measured-behavior -->
 ### Measured Behavior
-<!-- FILL: Run the command this change affects and paste the command and its verbatim output. Quote every number the spec states about current behavior from this block. Write `N/A:` and a reason when no command applies. GOOD: `bash scripts/rotate-logs.sh` with 10 archives, then `ls logs/archive | wc -l` prints 10. WEAK: The script deletes old logs. -->
 ```text
-[YOUR_VALUE_HERE: command and its verbatim output]
+$ find .skilled/skills/system-skilled-bots/skilled-bot-execution/feature-catalog -mindepth 2 -name '*.md' | wc -l
+21
+$ find .skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook -mindepth 2 -name '*.md' | wc -l
+71
 ```
 <!-- /ANCHOR:measured-behavior -->
 
@@ -72,52 +73,60 @@ This is **Phase 4** of the Each of the five modes of the bots skill gets its own
 
 <!-- ANCHOR:scope -->
 ## 3. SCOPE
-<!-- FILL: List three to five things this change does, each starting with a verb. Before you list a new file, module, option, layer or dependency, name what fails today without it, or drop it. GOOD: Add a `--keep <n>` option that deletes all but the newest n archives in `logs/archive/`. WEAK: Update the script and docs. -->
 
 ### In Scope
-- [YOUR_VALUE_HERE: Deliverable 1]
-- [YOUR_VALUE_HERE: Deliverable 2]
-- [YOUR_VALUE_HERE: Deliverable 3]
+- Write 3 feature pages:
+  - Taking back and holding an answer
+  - Standing grants, with the kinds that always ask
+  - The guards of a run: child refusal, stuck judge, output cap and retry timeout
+- Write 12 scenarios with ids from BOT-350 to BOT-399:
+  - Take back an answer
+  - Hold an answer
+  - Answer several items with `--answers`
+  - Answer as another actor with `--as`
+  - A run started inside a bot run is refused
+  - The cursor of a bot moves on only as the code says
+  - The stuck judge ends a run
+  - The output cap cuts a long output
+  - The retry timeout
+  - A grant for a kind that always asks is refused
+  - A skill proposal from a finished run
+  - A conversation in which a person runs a bot, answers its question and sees the end
+- Add each page to the index of its package
+- Run each new command block on the server before it lands
 
 ### Out of Scope
-- [YOUR_VALUE_HERE: Excluded item 1] - [YOUR_VALUE_HERE: why]
-- [YOUR_VALUE_HERE: Excluded item 2] - [YOUR_VALUE_HERE: why]
+- New behaviour of the bots - a fault found on the way is written down and handled on its own
+- Paid runs, runs on the live server and real channel messages - each needs a yes of the operator
+- A scenario that repeats one that exists - one home and one proof for each behaviour
 
 ### Files to Change
 
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|
-| [YOUR_VALUE_HERE: path/to/file.js] | [YOUR_VALUE_HERE: Modify/Create/Delete] | [YOUR_VALUE_HERE: Brief description] |
+| `.skilled/skills/system-skilled-bots/skilled-bot-execution/feature-catalog/` | Create and modify | New feature pages and their index rows |
+| `.skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/` | Create and modify | New scenario pages and their index rows |
 <!-- /ANCHOR:scope -->
-
----
-
-<!-- ANCHOR:watch-set -->
-### Watch Set
-<!-- FILL: List the repo-relative paths the Verify lines read, one per line, or delete this block. EVIDENCE_STATE_FINGERPRINT warns when one of them changed after the commit a `[x]` task or a `Met` acceptance row records in `[VERIFIED_AT:<sha>]`. GOOD: `scripts/rotate-logs.sh`. WEAK: `scripts/` or `/abs/path/to/file`. -->
-```text
-[YOUR_VALUE_HERE: repo-relative path the Verify lines read]
-```
-<!-- /ANCHOR:watch-set -->
 
 ---
 
 <!-- ANCHOR:requirements -->
 ## 4. REQUIREMENTS
-<!-- FILL: Write one testable requirement per row. Name the exact command or output. GOOD: With 10 archives, `bash scripts/rotate-logs.sh --keep 3` exits 0 and `ls logs/archive | wc -l` prints 3. WEAK: The option should work well. -->
-REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes the highest REQ id plus one. validate.sh does not link ids between files.
 
 ### P0 - Blockers (MUST complete)
 
 | ID | Requirement |
 |----|-------------|
-| REQ-001 | [YOUR_VALUE_HERE: Requirement description] |
+| REQ-001 | `find .skilled/skills/system-skilled-bots/skilled-bot-execution/feature-catalog -mindepth 2 -name '*.md' \| wc -l` prints at least 24, and `find .skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook -mindepth 2 -name '*.md' \| wc -l` prints at least 83. A worker that drops a planned page because the code or an existing page speaks against it records the reason in `goal.md` section 4 |
+| REQ-002 | Each new command block ran on the server with `stub-executor` and printed what its page expects |
+| REQ-003 | Each claim of a new page agrees with the code, checked by a second fresh run and by the lead |
 
 ### P1 - Required (complete OR user-approved deferral)
 
 | ID | Requirement |
 |----|-------------|
-| REQ-002 | [YOUR_VALUE_HERE: Requirement description] |
+| REQ-004 | `node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/validate-playbook-package.cjs --strict`, `python3 .skilled/skills/sk-doc/sk-create-feature-catalog/scripts/validate_catalog_package.py` and `node .skilled/skills/system-spec-kit/runtime/cli/check-markdown-links.cjs` exit 0 |
+| REQ-005 | `python3 specs/system-skilled-bots/018-mode-catalogs-and-playbooks/001-homes-and-rules/scratch/count.py` prints 0 lost and 0 double, and every new id lies between BOT-350 and BOT-399 |
 
 > Acceptance criteria for these requirements live in `acceptance-criteria.md`,
 > which is the document that decides whether this packet may close.
@@ -127,81 +136,37 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 
 <!-- ANCHOR:success-criteria -->
 ## 5. SUCCESS CRITERIA
-<!-- FILL: Write one measurable outcome per line. A command can prove it. GOOD: With 10 archives in `logs/archive`, `bash scripts/rotate-logs.sh --keep 3` leaves 3. WEAK: The feature is successful. -->
 
-- **SC-001**: [YOUR_VALUE_HERE: Primary measurable outcome]
-- **SC-002**: [YOUR_VALUE_HERE: Secondary measurable outcome]
+- **SC-001**: Every feature area of the execution mode has a page and a free scenario for its happy path, an edge case and a refusal or failure.
+- **SC-002**: The package, link and count checks of this phase exit 0.
 <!-- /ANCHOR:success-criteria -->
 
 ---
 
 <!-- ANCHOR:risks -->
 ## 6. RISKS & DEPENDENCIES
-<!-- FILL: Name one dependency and one risk. Give each a concrete mitigation. GOOD: A script that reads `--keep` with no value could delete every archive. Mitigation: reject a missing value with exit 2 and test it. WEAK: There may be some risk. -->
 
 | Type | Item | Impact | Mitigation |
 |------|------|--------|------------|
-| Dependency | [YOUR_VALUE_HERE: System/API] | [YOUR_VALUE_HERE: What if blocked] | [YOUR_VALUE_HERE: Fallback plan] |
-| Risk | [YOUR_VALUE_HERE: Risk description] | [YOUR_VALUE_HERE: High/Med/Low] | [YOUR_VALUE_HERE: Mitigation strategy] |
+| Dependency | Stand-ins: `stub-executor` | A scenario would need a paid or live run | Leave that scenario out and record it |
+| Risk | A page names an output the code does not print | High | Each block runs on the server before it lands, and its output is set beside the page |
 <!-- /ANCHOR:risks -->
-
----
-
-
----
-
-<!-- ANCHOR:nfr -->
-## L2: NON-FUNCTIONAL REQUIREMENTS
-<!-- FILL: Name one measurable limit per line. Write `N/A` and one reason when the packet runs no service, or delete the whole section. GOOD: The option adds under 5 ms to a run. WEAK: Performance is good. -->
-<!-- /ANCHOR:nfr -->
-
-### Performance
-- **NFR-P01**: [YOUR_VALUE_HERE: Response time target - e.g., <200ms p95]
-- **NFR-P02**: [YOUR_VALUE_HERE: Throughput target - e.g., 100 req/sec]
-
-### Security
-- **NFR-S01**: [YOUR_VALUE_HERE: Auth requirement - e.g., JWT tokens required]
-- **NFR-S02**: [YOUR_VALUE_HERE: Data protection - e.g., TLS + encrypted at rest]
-
-### Reliability
-- **NFR-R01**: [YOUR_VALUE_HERE: Uptime target - e.g., 99.9%]
-- **NFR-R02**: [YOUR_VALUE_HERE: Error rate - e.g., <1%]
 
 ---
 
 <!-- ANCHOR:edge-cases -->
 ## L2: EDGE CASES
-<!-- FILL: Name the empty input, the maximum input and the failure path. One line each. Write `N/A` with one reason, or delete the whole section. GOOD: Empty input: an empty `logs/archive/` deletes nothing and exits 0. Maximum: `--keep 3` over 10,000 archives keeps the newest 3. Failure path: a missing `--keep` value exits 2 with usage. WEAK: Handle edge cases. -->
 
-- Empty input: [YOUR_VALUE_HERE: How system handles]
-- Maximum input: [YOUR_VALUE_HERE: Limit and behavior]
-- Failure path: [YOUR_VALUE_HERE: Exit code and message]
+- Empty input: a world with no bot is part of the refusal scenarios where the verb reads bots
+- Maximum input: the size limits named in the scope are read from the code, never guessed
+- Failure path: a block that fails on the server keeps its page out of `main`
 <!-- /ANCHOR:edge-cases -->
-
----
-
-<!-- ANCHOR:complexity -->
-## L2: COMPLEXITY ASSESSMENT
-<!-- FILL: Score each row with the number the change earns. The total must match the level. Write `N/A` with one reason, or delete the whole section. GOOD: Scope 6/25: one option in `scripts/rotate-logs.sh`. Total 18/100. WEAK: Complexity is medium. -->
-
-| Dimension | Score | Notes |
-|-----------|-------|-------|
-| Scope | [YOUR_VALUE_HERE: /25] | [YOUR_VALUE_HERE: Files, LOC, systems] |
-| Risk | [YOUR_VALUE_HERE: /25] | [YOUR_VALUE_HERE: Auth, API, breaking changes] |
-| Research | [YOUR_VALUE_HERE: /20] | [YOUR_VALUE_HERE: Investigation needs] |
-| **Total** | **[YOUR_VALUE_HERE: /70]** | **Level 2** |
-<!-- /ANCHOR:complexity -->
 
 ---
 
 <!-- ANCHOR:questions -->
 ## 10. OPEN QUESTIONS
-<!-- FILL: Write each open question as one line. Write `None` when nothing blocks. GOOD: Does a missing `--keep` value delete every archive? Decision: no, a missing value exits 2. WEAK: Edge cases are unclear. -->
 
-- [YOUR_VALUE_HERE: Question 1 requiring clarification]
-- [YOUR_VALUE_HERE: Question 2 requiring clarification]
+None.
 <!-- /ANCHOR:questions -->
-
----
-
 

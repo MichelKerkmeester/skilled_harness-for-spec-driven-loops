@@ -30,8 +30,8 @@
       "goal",
       "implementation",
       "summary",
-      "yourvaluehere",
-      "broken"
+      "eight",
+      "scenarios"
     ],
     "importance_tier": "normal",
     "status": "draft",
@@ -44,9 +44,9 @@
       "implementation-summary.md"
     ],
     "entities": [],
-    "causal_summary": "[YOURVALUEHERE: What is broken, missing, or inefficient? 2-3 sentences describing the specific pain point.]",
+    "causal_summary": "The eight scenarios all need the server of the operator, and four of them start a paid model run",
     "created_at": "2026-12-30T19:27:21Z",
-    "last_save_at": "2026-12-30T19:27:27.775Z",
+    "last_save_at": "2026-12-30T19:55:23.917Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -57,13 +57,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:39ce286046bb3a5adbb5c2c7bf9e9d297d254803924f95a4edde02bca69a71fd",
+    "source_fingerprint": "sha256:821862510daa33ba9404d31d7eb2b239f14675673fd2be036bfc6653a218a4c6",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "b6043b81b2719eb4623810ea21143aabdbacb2ec38a4d17eb1284968ba284658",
-      "plan.md": "e8f03d33d6f0dd6142f4b33a55fa91f2340fa4b2a9d0048a6b3c43069373cc6e",
-      "tasks.md": "61c13b4dad41cf6ebf893ff27d6740a81623290a2e1356b481ffaedac9ad028e",
-      "implementation-summary.md": "a0d6b2b95c669b13279a5a4dfeb0fa9ddd1baae8d95c1d921da7c8075f4054f0"
+      "spec.md": "d0c33b0242a71d79d81eb67de8b76459cf751e83070217466acd8c5da7309b4f",
+      "plan.md": "8faeed128c50bd36b1e64604ad32571ef7d675922b7b006101c213ac277175d6",
+      "tasks.md": "522173db5185666d31eb7bf63965022a509df696bd88b4b52f8e09d386dc59d9",
+      "implementation-summary.md": "24fe78728a63bff57f58b3e0de55e2ec3dcccdf0ebdb05167627ea47ee5b9767"
     },
     "last_active_child_id": null,
     "last_active_at": null

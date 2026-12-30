@@ -30,23 +30,26 @@
       "goal",
       "implementation",
       "summary",
-      "yourvaluehere",
-      "broken"
+      "feature",
+      "pages"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "in_progress",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
-      "implementation-summary.md"
+      "implementation-summary.md",
+      "scratch/homes.py",
+      "scratch/move.py",
+      "scratch/count.py"
     ],
     "entities": [],
-    "causal_summary": "[YOURVALUEHERE: What is broken, missing, or inefficient? 2-3 sentences describing the specific pain point.]",
+    "causal_summary": "All 240 feature pages and scenarios of the bots skill stood at the hub root",
     "created_at": "2026-12-30T19:27:20Z",
-    "last_save_at": "2026-12-30T19:48:58.109Z",
+    "last_save_at": "2026-12-30T19:55:21.635Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -57,13 +60,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:6577f971648fc20b30d91ea72167cf07a38dda4b2b938f9dfa3a18d890b525c8",
+    "source_fingerprint": "sha256:c97078403e52d784843300df6e6cb55700d1e1a73dca20a490dd7831d883e90b",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "a8330532c1b2b1f2aad0cc22448545a480db9742c8dfab2f1c7b721e0f12c800",
-      "plan.md": "1582b3bfcb8f34f86d149af75436dffa153b7d91e1c7896a96487027d85b1d83",
-      "tasks.md": "1afe06e5b57c02b5a9b0f48c7acfebb305caabb0f9e43869c6f40b911bd33c89",
-      "implementation-summary.md": "76ed3f3cf99d87aadffca772fd7eb09432d14db927ca6c03dda24162723e49f9"
+      "spec.md": "76001bf3c5e94592ee977a6080b547e0b95e3670b034efb5dce86c3087f3dec1",
+      "plan.md": "dc4c1ef6ee1efe52807a3d7d82baedaebc13ca8ab3a0c8143473d474b63d84b6",
+      "tasks.md": "0e0cce950c8554dd6da244078f152cbd6386871848b4fa1d98da299c731559cf",
+      "implementation-summary.md": "81c002dfcf895d9f1ccb6fcb7701293d01db6ce68750ceb62fa0b33962a96473"
     },
     "last_active_child_id": null,
     "last_active_at": null

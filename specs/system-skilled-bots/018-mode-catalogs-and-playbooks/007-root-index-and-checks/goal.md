@@ -1,13 +1,13 @@
 ---
 title: "Goal: Phase 7: root-index-and-checks"
-description: "The durable directive this packet executes against and the criteria that decide when it is done."
+description: "The hub root leads to all five modes, the version and changelog say what changed and every check is green."
 trigger_phrases:
   - "root index and checks goal"
 importance_tier: "important"
 contextType: "planning"
 _memory:
   continuity:
-    packet_pointer: "scaffold/007-root-index-and-checks"
+    packet_pointer: "system-skilled-bots/018-mode-catalogs-and-playbooks/007-root-index-and-checks"
     last_updated_at: "2026-12-30T19:27:27Z"
     last_updated_by: "scaffold"
     recent_action: "Authored the durable directive"
@@ -16,7 +16,7 @@ _memory:
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
-      session_id: "[SESSION-ID]"
+      session_id: "scaffold-007-root-index-and-checks"
       parent_session_id: null
     completion_pct: 0
     open_questions: []
@@ -32,9 +32,8 @@ _memory:
 
 <!-- ANCHOR:directive -->
 ## 1. DURABLE DIRECTIVE
-<!-- FILL: Write one sentence: what the packet is for, not how. GOOD: Keep only the newest n archives on request. WEAK: Improve the script. -->
 
-**Objective:** [One sentence. What this packet is for. Not how, not progress.]
+**Objective:** The hub root leads to all five modes and says what this packet changed.
 
 ### Decisions
 
@@ -42,27 +41,23 @@ Frozen choices. Changing one is an amendment.
 
 | ID | Decision |
 |----|----------|
-| D1 | [The decision, stated so a reader can tell whether work honors it] |
-
+| D1 | The root names modes and counts, and never repeats the pages of a mode. |
 <!-- /ANCHOR:directive -->
 
 ---
 
-
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
-<!-- FILL: Write one command-checkable criterion per line. GOOD: `--keep 3` leaves 3 archives in `logs/archive` and exits 0. WEAK: The work is done. -->
 
-- [ ] [A check whose answer is an exit code, a count, or a named artifact]
-- [ ] [Another]
-- [ ] [Another]
+- [ ] `node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/validate-playbook-package.cjs --strict`, `python3 .skilled/skills/sk-doc/sk-create-feature-catalog/scripts/validate_catalog_package.py` and `node .skilled/skills/system-spec-kit/runtime/cli/check-markdown-links.cjs` exit 0.
+- [ ] `python3 specs/system-skilled-bots/018-mode-catalogs-and-playbooks/001-homes-and-rules/scratch/count.py` prints 0 lost and 0 double.
+- [ ] The changelog holds an entry that names what each mode gained.
 <!-- /ANCHOR:completion -->
 
 ---
 
 <!-- ANCHOR:log -->
 ## 4. LOG
-<!-- FILL: Record each step with its command output. Keep this table current. GOOD: T001 Done. `ls logs/archive | wc -l` printed 3. WEAK: Progress is good. -->
 
 Everything below is VOLATILE. It is not part of the directive, it is not copied
 into the objective, and it is expected to grow. Progress, evidence, deviations
@@ -72,11 +67,12 @@ and findings belong here.
 
 | Item | State | Evidence |
 |------|-------|----------|
-| [Item] | [Pending/In Progress/Done] | [Command output, file:line, or artifact] |
+| Plan | Done | `spec.md`, `plan.md` and `tasks.md` are written |
+| Work | Pending | Not started |
 
 ### Deviations and findings
 
 | Item | Note |
 |------|------|
-| [What diverged from the directive] | [Why, and what was done instead] |
+| None | Nothing diverged so far |
 <!-- /ANCHOR:log -->

@@ -30,8 +30,8 @@
       "goal",
       "implementation",
       "summary",
-      "yourvaluehere",
-      "broken"
+      "reads",
+      "covered"
     ],
     "importance_tier": "normal",
     "status": "draft",
@@ -44,9 +44,9 @@
       "implementation-summary.md"
     ],
     "entities": [],
-    "causal_summary": "[YOURVALUEHERE: What is broken, missing, or inefficient? 2-3 sentences describing the specific pain point.]",
+    "causal_summary": "The reads are covered on their happy path",
     "created_at": "2026-12-30T19:27:25Z",
-    "last_save_at": "2026-12-30T19:27:28.283Z",
+    "last_save_at": "2026-12-30T19:55:32.120Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -57,13 +57,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:0dbe60042b68d559c09783396f12340dc81dc374a04853b7e89ca328b62336b9",
+    "source_fingerprint": "sha256:731ea0a5046390b6414d921a2798beb1aab13436990275c76af8ba6b59e1e0b2",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "50948745ee179bb243209eb2449ebfd5a810ec0b611de4317ab07f86581a07f5",
-      "plan.md": "8398ba2445e0f3950f3cb3acf3a4aca8ac6227149040545afa3831c26dda2745",
-      "tasks.md": "bdb57de867b0e2700b21b7ea15f6460bce96826a6b3a99a5b411ea3238fabb7a",
-      "implementation-summary.md": "e3cd2f6f2759efe69e4f23e14541a457ff24e5f42b22665075752c9841d91ddf"
+      "spec.md": "b01b37ac1e6f0617ffd8fcd9a46bfbd7abcf9a71adb99d60d1fa280de625bf2d",
+      "plan.md": "6eb17e587e6bb9465cfd11cc1b720e835bbe6e2de4a1ff331fa553691c3775c9",
+      "tasks.md": "d6a145cf828a2b6edaa824a1454f9d352945f319d714a4c2f6e83c9bfacec4d4",
+      "implementation-summary.md": "83cb9b335eeb087d48f3ec43a7bbaf957b59951b5fa8b04c9c4b5b1ffdbd32c0"
     },
     "last_active_child_id": null,
     "last_active_at": null

@@ -30,8 +30,8 @@
       "goal",
       "implementation",
       "summary",
-      "yourvaluehere",
-      "broken"
+      "pages",
+      "held"
     ],
     "importance_tier": "normal",
     "status": "draft",
@@ -44,9 +44,9 @@
       "implementation-summary.md"
     ],
     "entities": [],
-    "causal_summary": "[YOURVALUEHERE: What is broken, missing, or inefficient? 2-3 sentences describing the specific pain point.]",
+    "causal_summary": "The mode has the most pages, but a held answer, a batch answer and several run guards have none",
     "created_at": "2026-12-30T19:27:23Z",
-    "last_save_at": "2026-12-30T19:27:28.024Z",
+    "last_save_at": "2026-12-30T19:55:27.863Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -57,13 +57,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:a065a05f1906ac319a6e2fe5c9551f5d8b036108f02d04c22e1ca33a2935bb96",
+    "source_fingerprint": "sha256:30e53688c9c1975f3d6b608682d1af2796dfea2d5919ba7a705fcf72bda27a08",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "6065e6c9620f5d87dbcaa795a02e5223821739a0572d018383c829a060e9b73e",
-      "plan.md": "9ceed8d1b81bdecf5ee15bc537208a7cafe0342e3d90d4a7acb6e8cd8ff90eae",
-      "tasks.md": "c0de989f1eb045b9b2964221d13d4d06d8aa08fcd9d8c6e57c1394171d76a966",
-      "implementation-summary.md": "6440ce484867531bc8c8365048404564b8dd96b7ff1aa8ed41dbd0314440987b"
+      "spec.md": "3d9605a55bb0c64bb154a24e95b5f3b3c27b384c2266501cc1832fe9c19ef4e6",
+      "plan.md": "91b778513fd960946e52014491a6066ff8c207ba01df948207155a033235c937",
+      "tasks.md": "d67cf2b4596bedb4de0098bff64ea373016576c2eb603dc08f99e9cc0bd9ce34",
+      "implementation-summary.md": "d8030d328ec7a56a044aa90761c18560b077f2ebec6b4564577b2196933311c6"
     },
     "last_active_child_id": null,
     "last_active_at": null
