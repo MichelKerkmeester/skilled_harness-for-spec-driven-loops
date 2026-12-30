@@ -6,7 +6,7 @@
     "phase",
     "lists-and-settings"
   ],
-  "lastUpdated": "2026-12-30T02:28:09.023Z",
+  "lastUpdated": "2026-12-30T03:14:51.226Z",
   "specId": "003",
   "folderSlug": "lists-and-settings",
   "parentChain": [
@@ -14,8 +14,9 @@
     "010-pi-bolt-app-design",
     "023-closer-to-pi-screens"
   ],
-  "memorySequence": 1,
+  "memorySequence": 2,
   "memoryNameHistory": [
-    "30-12-26_03-28__phase-003-of-the-closer-to-pi-screens-is-built-in.md"
+    "30-12-26_03-28__phase-003-of-the-closer-to-pi-screens-is-built-in.md",
+    "30-12-26_04-14__phase-003-is-built-in-the-merged-copy-with-the.md"
   ]
 }

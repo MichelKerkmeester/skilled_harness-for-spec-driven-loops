@@ -60,7 +60,7 @@
     "entities": [],
     "causal_summary": "The app draws a question and a permission as one long list with no descriptions at 80 columns",
     "created_at": "2026-12-29T23:09:16Z",
-    "last_save_at": "2026-12-30T02:28:05.137Z",
+    "last_save_at": "2026-12-30T03:14:48.827Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -71,13 +71,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:99f18db8f23f96100f2451cb985f29ae03e1588b5f3bbce4c0f0accb0f44de2a",
+    "source_fingerprint": "sha256:878d1318dfb78ebc0012b3b999717925bc03f27acb00d020e3ec33e31550570e",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "68729dfae969c872b5674ae02ede0ee3a600ba2a834a4c33d40bfc9c917def43",
       "plan.md": "7dff67a3e233a3448776b938665bac3831fdc72f06d516caaec7665ad0e6d555",
       "tasks.md": "a5097d88103f463740ab7bfa7167f513c98c39ff16308037779bf5af73fd3efe",
-      "implementation-summary.md": "878b6e25c6caaf885a59b6d942f0db6fa00b32b24dcb46a69ad79b6d59902c59"
+      "implementation-summary.md": "79d165016995ee4d6f19b9040633940f6d64e50be05d796c94c7dc79cbbe2dd4"
     },
     "last_active_child_id": null,
     "last_active_at": null
