@@ -103,4 +103,6 @@ and findings belong here.
 | Item | Note |
 |------|------|
 | Newer AGENTS.md text | Left out of phase 003. `needs-you.ts` line 1137 compares the approval key, which covers AGENTS.md, and `runner.ts` line 2430 checks it for each resumed run, so a changed file always withdraws the question |
+| Night of 2026-12-30 to 31 | The operator: "We must be able to continue autonomously persisted post in session handover dont wait for me to answer questions, continue as recommended always and push things back to do need human decisions untill i wake up at 06:00". So until 06:00 each session takes the recommended path when it can be undone, asks nothing and parks what needs their own yes on their board. It ends at 06:00 |
+| Phase 003 waits | The last decision above names it to the operator once more before the build, so it is parked for 06:00. Phases 001 and 002 need no further yes: the operator said on 2026-12-30 that all work goes on as recommended |
 <!-- /ANCHOR:log -->
