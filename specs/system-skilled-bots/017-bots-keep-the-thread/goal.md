@@ -97,7 +97,7 @@ and findings belong here.
 |------|-------|----------|
 | Specs of the three phases | Done | Each cited line was read in the code on 2026-12-30 |
 | Build of phase 001 | Built in its own copy on the server, second reader started at 22:59 on 2026-12-30 | The lead read the diff. The search in one chat works. The note that names it is switched off for every bot, because the builder judged read-only bots only. A repair run follows the review. Nothing is on main yet |
-| Build of phase 002 | Running since 2026-12-30, 22:29 | It touches other code files than 001, so it runs beside it in its own copy. The shared text of the user guide is written to a file for the lead |
+| Build of phase 002 | Built in its own copy on the server, second reader started at 23:12 on 2026-12-30 | 25 tests and the type check pass in the lane, by the report of the builder. The lead found that a prompt which drops the block keeps the old folder and end time. A repair run follows the review and cuts the slow tests. Nothing is on main yet |
 | Build of phase 003 | Pending | Waits for the operator |
 
 ### Deviations and findings
@@ -106,5 +106,6 @@ and findings belong here.
 |------|------|
 | Newer AGENTS.md text | Left out of phase 003. `needs-you.ts` line 1137 compares the approval key, which covers AGENTS.md, and `runner.ts` line 2430 checks it for each resumed run, so a changed file always withdraws the question |
 | Night of 2026-12-30 to 31 | The operator: "We must be able to continue autonomously persisted post in session handover dont wait for me to answer questions, continue as recommended always and push things back to do need human decisions untill i wake up at 06:00". So until 06:00 each session takes the recommended path when it can be undone, asks nothing and parks what needs their own yes on their board. It ends at 06:00 |
+| Lean and efficient, 2026-12-30 | The operator: "Prevent over engineering, and slow test bloat along the way", "We want efficient architectures and setups" and "Make sure this persist post in session handover and loop". So each build, repair and review brief asks for the smallest change, few fast tests and no cost for a bot that does not use the feature. The lead cuts before landing. Tests that guard an approval, a secret, a lost notice or an injection stay. Each hand-over note and each check-in job carries this rule |
 | Phase 003 waits | The last decision above names it to the operator once more before the build, so it is parked for 06:00. Phases 001 and 002 need no further yes: the operator said on 2026-12-30 that all work goes on as recommended |
 <!-- /ANCHOR:log -->

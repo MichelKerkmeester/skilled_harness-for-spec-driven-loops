@@ -53,16 +53,16 @@
     "entities": [],
     "causal_summary": "Skilled Bots answers, runs on a schedule and works from a queue",
     "created_at": "2026-12-30T05:58:16Z",
-    "last_save_at": "2026-12-30T10:28:34.921Z",
+    "last_save_at": "2026-12-30T22:21:56.093Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md"
     ],
-    "source_fingerprint": "sha256:d09af8a0301145ca1a23f0b99a39588e790c04e18a607852e6d3c4ffd406ee3e",
+    "source_fingerprint": "sha256:163a04adb7148d522856eb1bc83b56905645d623382662e7311b1304058f262d",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "20bdec1ff8ccc484e23a701732b737ae657a6656763670bb66e9df53cddf0c21"
+      "spec.md": "841d7fff173eb9a19e6c58a7a1a9dfd0d4d02bcbe2aff55310d65d6137eebc9d"
     },
     "last_active_child_id": "system-skilled-bots/016-rupert-upgrades-for-skilled/013-chats-not-kept",
     "last_active_at": "2026-12-30T07:49:17.192Z"
