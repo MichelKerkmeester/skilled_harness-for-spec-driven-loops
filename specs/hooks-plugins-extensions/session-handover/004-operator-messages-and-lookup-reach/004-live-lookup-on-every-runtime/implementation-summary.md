@@ -119,6 +119,7 @@ Codex runs that do not count:
 | Wrapper launch and model tests alone | 146 passed, 1 failed | 146 passed, the same 1 failed |
 | Dispatch preflight lint alone, three rounds | 298 passed each time | 298 passed each time |
 | Advisor directive and Vibe tests | 6 and 1 failed | 3, 7 and 3 failed |
+| Pi entry type check, `tsc -p tsconfig.pi.json` | Failed on GitHub after the first push, exit 0 after the type was added | Passed on GitHub |
 | Handover CLI and adapters, final code | 306 passed, 0 failed | Not run |
 
 The 13 failures of the full suite were 2 killer tests and 11 wrapper tests that hit a 12 second limit while two other containers used the server's processors. Run alone, those files fail the same way with and without this change.

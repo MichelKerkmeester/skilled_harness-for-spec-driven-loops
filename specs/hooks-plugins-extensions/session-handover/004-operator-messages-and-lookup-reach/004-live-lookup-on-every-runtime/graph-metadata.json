@@ -42,6 +42,7 @@
       "scratch/score.mjs",
       ".opencode/plugins/session-cleanup.js",
       ".skilled/hooks/session-handover/pi/session-handover.ts",
+      ".pi/types/node-globals.d.ts",
       ".skilled/hooks/goal/pi/goal-context.ts",
       ".skilled/skills/system-spec-kit/runtime/hooks/pi/lib/claude-hook-adapter.ts",
       ".skilled/skills/system-skilled-advisor/hooks/lib/skill-advisor-cli-fallback.ts",
@@ -52,13 +53,12 @@
       ".skilled/commands/speckit/handoff.md",
       ".skilled/hooks/shared/session-readers/codex.mjs",
       ".skilled/hooks/shared/session-readers/vibe.mjs",
-      ".skilled/hooks/session-handover/pi/session-handover.test.ts",
-      ".skilled/hooks/session-handover/tests/session-handover-cli.test.cjs"
+      ".skilled/hooks/session-handover/pi/session-handover.test.ts"
     ],
     "entities": [],
     "causal_summary": "The history lookup had been proven live on Claude Code only",
     "created_at": "2026-12-30T14:00:01Z",
-    "last_save_at": "2026-12-30T14:48:20.697Z",
+    "last_save_at": "2026-12-30T14:52:22.483Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -67,13 +67,13 @@
       "tasks.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:03b5d004b987bc5680d29ffe516c33aaf8118ba956b9c2ae556c181789c331d0",
+    "source_fingerprint": "sha256:0a23e76ac8ff7c387735569f024296263cd8c39dbc40e34cc226efe3954b3bfa",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "d8dcc5f4334e593e72c120fe37afe66e77c64fbd45e6cda2476a56c5ed135ae9",
+      "spec.md": "7a4412a1698bd0435083c8dbcd3f5a980bea5abe032c94b72c1ded2eb328cbcf",
       "plan.md": "95b15476fc9ae64b56cf3c0bc4ccc34c44fd49b2e6e6e7f4a75b28216149cbe6",
       "tasks.md": "2b8ea061b3d5bbb3d22fb6e47ed9f81d4b35d4ec73e64e000fa15e523d47590c",
-      "implementation-summary.md": "837b0c8a2c996921c135e4495a57b9aab403dab2d5312c5ace8863dbc0e50637"
+      "implementation-summary.md": "bd0fda190c8782014c2e6a3fed1af3b57d4d71c0ca736c55f8889e9f1cd53692"
     },
     "last_active_child_id": null,
     "last_active_at": null

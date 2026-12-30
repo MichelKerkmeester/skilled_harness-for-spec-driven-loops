@@ -17,6 +17,7 @@ declare const process: {
   cwd(): string;
   pid: number;
   execPath: string;
+  versions: { bun?: string };
   stderr: { write(chunk: string): boolean };
 };
 

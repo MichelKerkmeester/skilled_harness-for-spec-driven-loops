@@ -85,6 +85,7 @@ Since 2026-12-29 Pi is a compiled binary, so `process.execPath` names Pi itself.
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|
 | `.skilled/hooks/session-handover/pi/session-handover.ts` | Modify | Relaunch helper runs under Node |
+| `.pi/types/node-globals.d.ts` | Modify | The type of `process.versions` for the Pi entry check |
 | `.skilled/hooks/goal/pi/goal-context.ts` | Modify | Goal command runs under Node |
 | `.skilled/skills/system-spec-kit/runtime/hooks/pi/lib/claude-hook-adapter.ts` | Modify | Session hooks run under Node |
 | `.skilled/skills/system-skilled-advisor/hooks/lib/skill-advisor-cli-fallback.ts` | Modify | Advisor command runs under Node |
