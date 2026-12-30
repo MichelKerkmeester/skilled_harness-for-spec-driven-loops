@@ -407,9 +407,12 @@ async function spawnKiller(
   if (typeof sessionFile === 'string' && sessionFile) {
     args.push('--transcript', sessionFile);
   }
+  // A compiled Pi reports its own binary as process.execPath, and that binary would open
+  // another Pi on the helper file instead of running it, so the relaunch never came.
+  const nodeCommand = process.versions.bun ? 'node' : process.execPath;
   try {
     const child: KillerChild = spawn(
-      process.execPath,
+      nodeCommand,
       args,
       { detached: true, stdio: 'ignore' },
     );

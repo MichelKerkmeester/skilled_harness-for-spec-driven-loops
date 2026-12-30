@@ -724,6 +724,32 @@ describe('session-handover Pi extension', () => {
     expect(existsSync(args[0])).toBe(true);
   });
 
+  it('spawns the killer with Node when Pi is a compiled binary', async () => {
+    setupEnv();
+    const loopId = 'pi-loop-compiled';
+    process.env.SKILLED_LOOP_ID = loopId;
+    preparePending({
+      loopId,
+      handoffPath: path.join(process.cwd(), 'handoff.md'),
+      sessionId: 'pi-session-0001',
+      runtime: 'pi',
+      cwd: process.cwd(),
+      env: process.env,
+    });
+    Object.defineProperty(process.versions, 'bun', { value: '1.5.1', configurable: true });
+    try {
+      const { api, handlers } = makeExtensionApi();
+      sessionHandover(api);
+      await emit(handlers, 'agent_settled', { aborted: false }, makeContext('pi-session-0001', process.cwd()));
+    } finally {
+      Reflect.deleteProperty(process.versions, 'bun');
+    }
+
+    expect(spawnMock).toHaveBeenCalledTimes(1);
+    const [command] = spawnMock.mock.calls[0];
+    expect(command).toBe('node');
+  });
+
   it('agent_settled logs a killer spawn error and leaves the record armed', async () => {
     setupEnv();
     const loopId = 'pi-loop-spawn-error';

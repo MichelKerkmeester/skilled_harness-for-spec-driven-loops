@@ -1,0 +1,22 @@
+{
+  "level": "1",
+  "specFolder": "hooks-plugins-extensions/session-handover/004-operator-messages-and-lookup-reach/004-live-lookup-on-every-runtime",
+  "description": "Phase 4: live-lookup-on-every-runtime",
+  "keywords": [
+    "phase",
+    "live-lookup-on-every-runtime"
+  ],
+  "lastUpdated": "2026-12-30T14:16:50.754Z",
+  "specId": "004",
+  "folderSlug": "live-lookup-on-every-runtime",
+  "parentChain": [
+    "hooks-plugins-extensions",
+    "session-handover",
+    "004-operator-messages-and-lookup-reach"
+  ],
+  "memorySequence": 2,
+  "memoryNameHistory": [
+    "30-12-26_15-00__live-test-of-the-history-lookup-on-all-five.md",
+    "30-12-26_15-16__four-runtimes-pass-three-live-handovers-each.md"
+  ]
+}

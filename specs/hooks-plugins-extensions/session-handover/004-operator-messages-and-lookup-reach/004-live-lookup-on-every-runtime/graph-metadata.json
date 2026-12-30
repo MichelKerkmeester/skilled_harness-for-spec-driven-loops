@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "packet_id": "hooks-plugins-extensions/session-handover/004-operator-messages-and-lookup-reach/004-live-lookup-on-every-runtime",
+  "spec_folder": "hooks-plugins-extensions/session-handover/004-operator-messages-and-lookup-reach/004-live-lookup-on-every-runtime",
+  "parent_id": "hooks-plugins-extensions/session-handover/004-operator-messages-and-lookup-reach",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "live lookup on every runtime",
+      "phase 4 live lookup on every runtime",
+      "live lookup on every runtime plan",
+      "live lookup on every runtime tasks",
+      "live lookup on every runtime implementation summary"
+    ],
+    "key_topics": [
+      "live",
+      "lookup",
+      "every",
+      "runtime",
+      "phase",
+      "plan",
+      "tasks",
+      "implementation",
+      "summary",
+      "history",
+      "proven",
+      "claude"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md",
+      "scratch/hop.sh",
+      "scratch/score.mjs",
+      ".opencode/plugins/session-cleanup.js",
+      ".skilled/hooks/session-handover/pi/session-handover.ts",
+      ".skilled/hooks/goal/pi/goal-context.ts",
+      ".skilled/skills/system-spec-kit/runtime/hooks/pi/lib/claude-hook-adapter.ts",
+      ".skilled/skills/system-skilled-advisor/hooks/lib/skill-advisor-cli-fallback.ts",
+      ".skilled/hooks/session-handover/lib/relaunch-core.cjs",
+      ".skilled/hooks/session-handover/handoff-protocol.md",
+      ".skilled/hooks/session-handover/bin/session-handover.cjs",
+      ".skilled/hooks/session-handover/runtime-behavior.md",
+      ".skilled/commands/speckit/handoff.md",
+      ".skilled/hooks/shared/session-readers/codex.mjs",
+      ".skilled/hooks/shared/session-readers/vibe.mjs",
+      ".skilled/hooks/session-handover/pi/session-handover.test.ts",
+      ".skilled/hooks/session-handover/tests/session-handover-cli.test.cjs"
+    ],
+    "entities": [],
+    "causal_summary": "The history lookup had been proven live on Claude Code only",
+    "created_at": "2026-12-30T14:00:01Z",
+    "last_save_at": "2026-12-30T14:48:20.697Z",
+    "save_lineage": "same_pass",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:03b5d004b987bc5680d29ffe516c33aaf8118ba956b9c2ae556c181789c331d0",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "d8dcc5f4334e593e72c120fe37afe66e77c64fbd45e6cda2476a56c5ed135ae9",
+      "plan.md": "95b15476fc9ae64b56cf3c0bc4ccc34c44fd49b2e6e6e7f4a75b28216149cbe6",
+      "tasks.md": "2b8ea061b3d5bbb3d22fb6e47ed9f81d4b35d4ec73e64e000fa15e523d47590c",
+      "implementation-summary.md": "837b0c8a2c996921c135e4495a57b9aab403dab2d5312c5ace8863dbc0e50637"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

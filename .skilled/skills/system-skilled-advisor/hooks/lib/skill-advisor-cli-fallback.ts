@@ -274,7 +274,9 @@ function runCliRecommend(args: {
     let stdout = '';
     let settled = false;
     let timedOut = false;
-    const child = spawn(process.execPath, [
+    // A compiled host such as Pi reports its own binary as process.execPath, which cannot
+    // run the CLI and would open another session of the host instead.
+    const child = spawn(process.versions.bun ? 'node' : process.execPath, [
       args.paths.cliPath,
       'advisor_recommend',
       '--json',

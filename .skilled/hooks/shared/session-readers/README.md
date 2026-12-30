@@ -166,7 +166,7 @@ Two runtimes also report context that a hook or the runtime added to the session
 - Claude Code also reports a message the operator typed while a turn was still running, which the log holds as a `queued_command` attachment with a human origin, in `queued` apart from the user entries.
 - Pi reports the entry custom type such as `session-start-context` and falls back to `custom_message`.
 
-The Vibe store adds one layer. An interactive session folds its journal into a snapshot generation at each quiet point, then restarts the journal. The reader starts from the generation that the `CURRENT` file names and its chunk files, then applies the journal tail after that generation's `snapshot_sequence`. A compaction folded into a snapshot keeps the snapshot's sequence.
+The Vibe store adds one layer. An interactive session folds its journal into a snapshot generation at each quiet point, then restarts the journal. The reader starts from the generation that the `CURRENT` file names and its chunk files, then applies the journal tail after that generation's `snapshot_sequence`. A compaction folded into a snapshot keeps the snapshot's sequence. Each tool call is reported with its result as one pair, and a call that is still running is reported without a result. Vibe leaves the result's `content` empty for most tools, so the reader then takes the text from `structured_content`.
 
 The history package CLI at `../../session-handover/history/lib/cli.ts` is the only hook that calls the dispatcher. The skill advisor's routing-accuracy scripts call it as well. It refuses a runtime whose capability `status` is not `ready`.
 

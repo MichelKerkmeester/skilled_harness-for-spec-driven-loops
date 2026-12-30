@@ -1,6 +1,6 @@
 ---
 title: "Feature Specification: Carry operator messages across hops and make the history lookup reach"
-description: "Three session handover changes, one phase each: lookup reach, carried operator messages and a single recovery instruction."
+description: "Four session handover changes, one phase each: lookup reach, carried operator messages, a single recovery instruction and a live test on every runtime."
 trigger_phrases:
   - "operator messages and lookup reach phase parent spec"
 importance_tier: "important"
@@ -10,7 +10,7 @@ _memory:
     packet_pointer: "hooks-plugins-extensions/session-handover/004-operator-messages-and-lookup-reach"
     last_updated_at: "2026-04-11T00:00:00Z"
     last_updated_by: "template-author"
-    recent_action: "All three phases are complete"
+    recent_action: "All four phases are complete"
     next_safe_action: "None, all phases are complete"
     blockers: []
     key_files: []
@@ -78,6 +78,7 @@ The next session receives what the operator said, can look up the rest for a ful
 - History lookup reach and lifetime
 - Operator messages carried across hops
 - One recovery instruction after a compaction
+- A live lookup test on every runtime
 
 ### Out of Scope
 - Bot continuity, planned in the bots track
@@ -88,9 +89,10 @@ Each child lists its own files.
 
 | File Path | Change Type | Phase | Description |
 |-----------|-------------|-------|-------------|
-| `.skilled/hooks/session-handover/` | Modify | 001, 002, 003 | Lookup and carried messages |
-| `.skilled/hooks/shared/session-readers/` | Modify | 002 | Messages typed while a turn runs |
-| `.skilled/skills/system-spec-kit/runtime/hooks/` | Modify | 003 | Compaction brief |
+| `.skilled/hooks/session-handover/` | Modify | 001, 002, 003, 004 | Lookup, carried messages and the Pi relaunch |
+| `.skilled/hooks/shared/session-readers/` | Modify | 002, 004 | Messages typed while a turn runs, Vibe tool calls |
+| `.skilled/skills/system-spec-kit/runtime/hooks/` | Modify | 003, 004 | Compaction brief, Pi hook start |
+| `.skilled/hooks/goal/pi/`, `.skilled/skills/system-skilled-advisor/hooks/lib/` | Modify | 004 | Helper starts under a compiled Pi |
 <!-- /ANCHOR:scope -->
 
 ---
@@ -105,6 +107,7 @@ Each child lists its own files.
 | 1 | 001-lookup-reach/ | Lookup works from any folder for 24 hours (Level 1) | Complete |
 | 2 | 002-operator-messages/ | Later operator messages reach every later session (Level 2) | Complete |
 | 3 | 003-single-recovery-instruction/ | One resume instruction after a compaction (Level 1) | Complete |
+| 4 | 004-live-lookup-on-every-runtime/ | The lookup proven live on all five runtimes (Level 1) | Complete |
 
 ### Phase Transition Rules
 
@@ -119,6 +122,7 @@ Each child lists its own files.
 |------|-----|----------|--------------|
 | 001-lookup-reach | 002-operator-messages | None, phases are independent | Each phase passes its own checks |
 | 002-operator-messages | 003-single-recovery-instruction | None, phases are independent | Each phase passes its own checks |
+| 003-single-recovery-instruction | 004-live-lookup-on-every-runtime | None, phases are independent | Each phase passes its own checks |
 <!-- /ANCHOR:phase-map -->
 
 ---

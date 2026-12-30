@@ -16,6 +16,9 @@ const nudge = require('../lib/nudge.cjs');
 const hopHistory = require('../lib/hop-history.cjs');
 const withdraw = require('../lib/withdraw.cjs');
 const { hookFlagDecision, loadConfigFile, configPath } = require('../../shared/hook-flags.cjs');
+// The runtimes that give their commands the session's own id, and the variable that holds it.
+const SESSION_ID_VARIABLES = { claude: 'CLAUDE_CODE_SESSION_ID', codex: 'CODEX_THREAD_ID' };
+
 // Must match the runtimes skilled-loop can launch, or prepare refuses a loop the wrapper started.
 const LOOP_RUNTIMES = core.RUNTIMES;
 const GOAL_FILENAME = 'goal.md';
@@ -85,7 +88,7 @@ const SUBCOMMANDS = {
   'session-id': {
     syntax: 'session-id [--runtime <runtime>]',
     summary: 'Print the session id prepare and claim use when --session is omitted: the Claude Code'
-      + ' session, or the Vibe session skilled-loop last saw.',
+      + ' or Codex session, or the Vibe session skilled-loop last saw.',
   },
   window: {
     syntax: 'window',
@@ -440,12 +443,23 @@ function loopVibeSessionId() {
 }
 
 function sessionIdFor(options, runtime) {
+  // The Stop hook arms only a record that carries the id Codex reports, so a made-up id would
+  // leave the hand-over prepared and never relaunched, with nothing on screen to say so.
+  const codexId = runtime === 'codex' ? process.env.CODEX_THREAD_ID : undefined;
+  if (codexId && options['--session'] && options['--session'] !== codexId) {
+    throw new Error(
+      `--session ${options['--session']} is not this Codex session; use ${codexId}, the value of`
+        + ' CODEX_THREAD_ID, in the note name, its session_id line and --session',
+    );
+  }
   const sessionId = options['--session']
-    || (runtime === 'claude' ? process.env.CLAUDE_CODE_SESSION_ID : undefined)
+    || process.env[SESSION_ID_VARIABLES[runtime]]
     || (runtime === 'vibe' ? loopVibeSessionId() : undefined);
   if (!sessionId) {
     let sessionSource = '--session';
-    if (runtime === 'claude') sessionSource = '--session or CLAUDE_CODE_SESSION_ID';
+    if (SESSION_ID_VARIABLES[runtime]) {
+      sessionSource = `--session or ${SESSION_ID_VARIABLES[runtime]}`;
+    }
     if (runtime === 'vibe') sessionSource = '--session, or a Vibe session started by skilled-loop';
     throw new Error(`session id is required through ${sessionSource}`);
   }
@@ -823,12 +837,10 @@ function claim(args) {
   const { options, positional } = parseArgs(args, { flags: ['--session'], positionalCount: 1 });
   const handoffPath = handoffPathWithinRepo(positional[0]);
   const runtime = process.env.SKILLED_LOOP_RUNTIME || 'claude';
-  const sessionId = options['--session']
-    || (runtime === 'claude' ? process.env.CLAUDE_CODE_SESSION_ID : undefined);
+  const variable = SESSION_ID_VARIABLES[runtime];
+  const sessionId = options['--session'] || process.env[variable];
   if (!sessionId) {
-    const sessionSource = runtime === 'claude'
-      ? '--session or CLAUDE_CODE_SESSION_ID'
-      : '--session';
+    const sessionSource = variable ? `--session or ${variable}` : '--session';
     throw new Error(`session id is required through ${sessionSource}`);
   }
   const claimed = core.claimHandoff(handoffPath, { sessionId });

@@ -170,5 +170,91 @@ test('the reader conforms to the shared session envelope', async () => {
   });
   assert.equal(result.ok, true, result.code);
   assert.equal(result.source.locatorKind, 'transcript_path');
-  assert.deepEqual(result.items.map((item) => item.role), ['user', 'assistant']);
+  assert.deepEqual(result.items.map((item) => item.role), ['user', 'assistant', 'toolResult', 'assistant']);
+});
+
+test('tool calls reach the shared envelope paired with what the tool returned', async () => {
+  await withTempAsync('vibe-tool-calls', async (root) => {
+    const sessionId = 'f47ac10b-58cc-4372-a567-0e02b2c3d479';
+    const turn = 'turn-tool-calls-1';
+    const entry = (value) => ({ op: 'append_entry', entry: { sessionId, turnId: turn, ...value } });
+    writeJsonl(join(root, 'journal', '0000000000000001.jsonl'), [
+      {
+        type: 'projection_delta',
+        sequence: 1,
+        payload: {
+          delta: [
+            entry({
+              type: 'message',
+              role: 'user',
+              id: 'message-user-1',
+              createdAt: 1700000000000,
+              content: [{ type: 'text', text: 'run the side word probe' }],
+            }),
+            entry({
+              type: 'effect',
+              id: 'effect-bash-1',
+              createdAt: 1700000001000,
+              updatedAt: 1700000002000,
+              detail: { kind: 'tool', toolName: 'file_system.bash', input: { command: 'printf side word' } },
+              state: {
+                status: 'completed',
+                output: {
+                  content: [],
+                  structured_content: { stdout: 'side word: LAGOON-1\n', stderr: '', returncode: 0 },
+                },
+              },
+            }),
+            entry({
+              type: 'effect',
+              id: 'effect-todo-1',
+              createdAt: 1700000003000,
+              updatedAt: 1700000004000,
+              detail: { kind: 'tool', toolName: 'todo_write', input: { todos: ['probe'] } },
+              state: {
+                status: 'completed',
+                output: { content: [{ type: 'text', text: 'todos updated' }] },
+              },
+            }),
+            entry({
+              type: 'effect',
+              id: 'effect-skipped-1',
+              createdAt: 1700000005000,
+              updatedAt: 1700000006000,
+              detail: { kind: 'tool', toolName: 'file_system.bash', input: { command: 'false' } },
+              state: { status: 'skipped', reason: 'permission denied' },
+            }),
+            entry({
+              type: 'effect',
+              id: 'effect-running-1',
+              createdAt: 1700000007000,
+              updatedAt: 1700000007000,
+              detail: { kind: 'tool', toolName: 'file_system.bash', input: { command: 'sleep 1' } },
+              state: { status: 'running' },
+            }),
+          ],
+        },
+      },
+    ]);
+
+    const result = await readSession({ runtime: 'vibe', sessionId, transcriptPath: root });
+    assert.equal(result.ok, true, result.code);
+    assert.deepEqual(
+      result.items.map((item) => item.role),
+      ['user', 'assistant', 'toolResult', 'assistant', 'toolResult', 'assistant', 'toolResult', 'assistant'],
+    );
+    // The bash result carries its answer only in structured_content, so the
+    // side word proves that field is read and not just the empty content.
+    const bashText = result.items[2].content.map((block) => block.text).join('\n');
+    assert.match(bashText, /side word: LAGOON-1/);
+    assert.deepEqual(result.items[4].content, [{ type: 'text', text: 'todos updated' }]);
+    const skipped = result.items[6];
+    assert.equal(skipped.isError, true);
+    assert.deepEqual(skipped.content, [{ type: 'text', text: 'permission denied' }]);
+    for (const index of [2, 4, 6]) {
+      const callBlock = result.items[index - 1].content[0];
+      assert.equal(callBlock.type, 'toolCall');
+      assert.equal(result.items[index].toolCallId, callBlock.id);
+    }
+  });
 });

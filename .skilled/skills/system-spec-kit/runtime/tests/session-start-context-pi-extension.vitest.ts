@@ -63,6 +63,30 @@ describe("session-start-context Pi extension", () => {
     expect(notices[0].message).toContain(projectDir);
   });
 
+  // A compiled Pi names its own binary as process.execPath. Started on the hook file it
+  // opened another Pi that ran the same hook, without end.
+  it("runs the adapter with Node when Pi is a compiled binary", async () => {
+    const projectDir = mkdtempSync(join(tmpdir(), "session-start-pi-compiled-"));
+    tempDirs.push(projectDir);
+    const adapterDir = join(projectDir, ".skilled", "skills", "system-spec-kit", "runtime", "dist", "hooks", "claude");
+    mkdirSync(adapterDir, { recursive: true });
+    writeFileSync(join(adapterDir, "session-prime.js"), "process.stdout.write('primed')", "utf8");
+    const execPath = process.execPath;
+    process.execPath = join(projectDir, "pi");
+    Object.defineProperty(process.versions, "bun", { value: "1.5.1", configurable: true });
+    const { api, handlers, sent } = makeApi();
+
+    try {
+      sessionStartContext(api);
+      await handlers.get("session_start")?.({ type: "session_start", reason: "startup" }, makeCtx(projectDir, []));
+    } finally {
+      process.execPath = execPath;
+      Reflect.deleteProperty(process.versions, "bun");
+    }
+
+    expect(sent.map((message) => message.content)).toEqual(["primed"]);
+  });
+
   it("stays quiet when the built adapter runs and prints nothing", async () => {
     const projectDir = mkdtempSync(join(tmpdir(), "session-start-pi-built-"));
     tempDirs.push(projectDir);

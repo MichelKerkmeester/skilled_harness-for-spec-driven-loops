@@ -99,6 +99,7 @@ function createSandbox(t) {
     'SKILLED_LOOP_NAME',
     'CLAUDE_PID',
     'CLAUDE_CODE_SESSION_ID',
+    'CODEX_THREAD_ID',
     'SESSION_HANDOVER_MAX_HOPS',
     'SESSION_HANDOVER_MAX_AGE_MIN',
     'SESSION_HANDOVER_GOAL',
@@ -566,6 +567,32 @@ test('prepare arms nothing under the loop when the global switch turns the conce
   assert.notEqual(result.status, 0);
   assert.match(result.stderr, /session handover is disabled by hook flags for codex/);
   assert.equal(fs.existsSync(relaunchPath(sandbox)), false);
+});
+
+// A record under an id the runtime never reports is never armed, so the hand-over would wait
+// for a relaunch that cannot come.
+test('prepare refuses a session id that is not the running Codex session', (t) => {
+  const sandbox = createSandbox(t);
+  const handoffPath = writeHandoff(sandbox);
+  sandbox.env.SKILLED_LOOP_RUNTIME = 'codex';
+  sandbox.env.SKILLED_LOOP_ID = LOOP_ID;
+  sandbox.env.CODEX_THREAD_ID = 'codex-thread-00000001';
+
+  const result = runCli(sandbox, ['prepare', '--handoff', handoffPath, '--session', SESSION_ID]);
+
+  assert.equal(result.status, 2, result.stderr);
+  assert.match(result.stderr, /is not this Codex session; use codex-thread-00000001/);
+  assert.equal(fs.existsSync(relaunchPath(sandbox)), false);
+});
+
+test('session-id prints the Codex thread id', (t) => {
+  const sandbox = createSandbox(t);
+  sandbox.env.CODEX_THREAD_ID = SESSION_ID;
+
+  const result = runCli(sandbox, ['session-id', '--runtime', 'codex']);
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.stdout, `${SESSION_ID}\n`);
 });
 
 // Claude Code is a runtime that hands over with no switch set.
@@ -3415,6 +3442,21 @@ test('claim prints the history lookup section for the sender after the note body
   assert.ok(completeAt > sectionAt, result.stdout);
   assert.ok(result.stdout.includes(`--session '${SESSION_ID}'`), result.stdout);
   assert.ok(result.stdout.includes(LOOKUP_SENTENCE), result.stdout);
+});
+
+// A sender can write its note without the folder line, and the receiver has no other sign that
+// the lookup exists.
+test('claim prints the history lookup section when the note names no folder', (t) => {
+  const sandbox = createSandbox(t);
+  const { handoffPath } = claimableHandoff(sandbox);
+  setNoteLine(handoffPath, /^cwd: .*\n/m, '');
+  writeClaudeSessionLog(sandbox, SESSION_ID);
+
+  const result = runCli(sandbox, ['claim', handoffPath, '--session', RECEIVER_SESSION_ID]);
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /## History Lookup/);
+  assert.ok(result.stdout.includes(`--session '${SESSION_ID}'`), result.stdout);
 });
 
 test('claim keeps the history lookup section inside the offer budget', (t) => {

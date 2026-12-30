@@ -14,7 +14,7 @@
 
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { isoOr, parseJsonLines } from './project.mjs';
+import { isoOr, parseJsonLines, textBlock, toolCallBlock } from './project.mjs';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 2. CONSTANTS
@@ -30,6 +30,7 @@ const GENERATION_NAME = /^\d+$/;
 const CHUNK_ID = /^[0-9a-f]{64}$/;
 const COMPACTION_ENTRY_PREFIX = 'checkpoint-compaction-';
 const MAX_ID_LENGTH = 128;
+const TOOL_RESULT_SUFFIX = '-result';
 
 // The record families this reader depends on. `transition_shape` and
 // `recovery_journal_record_version` are Vibe's own recovery bookkeeping, so they
@@ -291,28 +292,76 @@ function compactionOf(entry, sequence) {
 // 8. NEUTRAL RECORDS
 // ─────────────────────────────────────────────────────────────────────────────
 
-// The shared projection takes message records only. Tool effects stay reachable
-// through `turnToolCalls`, so a caller that needs the calls never re-parses the
-// journal and the projected entry list never carries an unpaired call.
+// The text of a finished call, first match wins. `structured_content` is read
+// because most results leave `content` empty and carry the answer only there.
+function toolResultText(state) {
+  const output = isObject(state.output) ? state.output : null;
+  if (output && Array.isArray(output.content)) {
+    const text = output.content
+      .filter((block) => isObject(block) && block.type === 'text' && typeof block.text === 'string')
+      .map((block) => block.text)
+      .join('\n');
+    if (text) return text;
+  }
+  if (output && isObject(output.structured_content)) {
+    return JSON.stringify(output.structured_content);
+  }
+  if (typeof state.outputText === 'string' && state.outputText) return state.outputText;
+  for (const value of [state.reason, state.error]) {
+    if (typeof value === 'string' && value) return value;
+    if (isObject(value)) return JSON.stringify(value);
+  }
+  if (typeof state.output === 'string' && state.output) return state.output;
+  if (isObject(state.output)) return JSON.stringify(state.output);
+  return '';
+}
+
+// A tool call and its result are emitted as one pair, because the shared
+// projection fails a whole read on a result without the call that owns it.
 function neutralRecords(entries) {
   const records = [];
   const seen = new Set();
   for (const entry of entries) {
-    if (entry.type !== 'message') continue;
-    if (entry.role !== 'user' && entry.role !== 'assistant') continue;
+    if (entry.type === 'message') {
+      if (entry.role !== 'user' && entry.role !== 'assistant') continue;
+      if (typeof entry.id !== 'string' || !entry.id || seen.has(entry.id)) continue;
+      const content = Array.isArray(entry.content)
+        ? entry.content
+          .filter((block) => isObject(block) && block.type === 'text' && typeof block.text === 'string')
+          .map((block) => ({ type: 'text', text: block.text }))
+        : [];
+      if (content.length === 0) continue;
+      seen.add(entry.id);
+      records.push({
+        id: entry.id.slice(0, MAX_ID_LENGTH),
+        role: entry.role,
+        timestamp: isoOr(entry.createdAt),
+        content,
+      });
+      continue;
+    }
+    if (entry.type !== 'effect') continue;
+    const detail = isObject(entry.detail) ? entry.detail : {};
+    if (detail.kind !== 'tool' || typeof detail.toolName !== 'string' || !detail.toolName) continue;
     if (typeof entry.id !== 'string' || !entry.id || seen.has(entry.id)) continue;
-    const content = Array.isArray(entry.content)
-      ? entry.content
-        .filter((block) => isObject(block) && block.type === 'text' && typeof block.text === 'string')
-        .map((block) => ({ type: 'text', text: block.text }))
-      : [];
-    if (content.length === 0) continue;
     seen.add(entry.id);
     records.push({
       id: entry.id.slice(0, MAX_ID_LENGTH),
-      role: entry.role,
+      role: 'assistant',
       timestamp: isoOr(entry.createdAt),
-      content,
+      content: [toolCallBlock({ id: entry.id, name: detail.toolName, arguments: detail.input })],
+    });
+    const state = isObject(entry.state) ? entry.state : {};
+    const status = state.status;
+    // A running call has no result yet, so only a finished status emits one.
+    if (status !== 'completed' && status !== 'failed' && status !== 'skipped' && status !== 'cancelled') continue;
+    records.push({
+      id: entry.id.slice(0, MAX_ID_LENGTH - TOOL_RESULT_SUFFIX.length) + TOOL_RESULT_SUFFIX,
+      role: 'toolResult',
+      timestamp: isoOr(entry.updatedAt, isoOr(entry.createdAt)),
+      toolCallId: entry.id,
+      isError: status !== 'completed',
+      content: [textBlock(toolResultText(state))],
     });
   }
   return records;

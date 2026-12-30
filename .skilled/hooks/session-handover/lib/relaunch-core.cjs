@@ -1286,14 +1286,10 @@ function handoverLookupSection({ frontmatter, cwd = process.cwd(), now } = {}) {
   try {
     const sessionId = frontmatter?.session_id;
     const runtime = frontmatter?.runtime;
-    const noteCwd = frontmatter?.cwd;
-    if (
-      !nonEmptyString(sessionId)
-      || !nonEmptyString(runtime)
-      || !nonEmptyString(noteCwd)
-    ) {
-      return null;
-    }
+    if (!nonEmptyString(sessionId) || !nonEmptyString(runtime)) return null;
+    // A sender that wrote its note by hand may leave the folder out. The receiver's folder
+    // stands in for it, because the mint still proves the session ran in that checkout.
+    const noteCwd = nonEmptyString(frontmatter.cwd) ? frontmatter.cwd : cwd;
     // The mint writes the sender's hook state, so the checkouts are compared before it runs
     // and a note from another checkout leaves that state untouched.
     const offer = loadLookupOffer();

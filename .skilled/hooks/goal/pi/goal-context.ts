@@ -120,7 +120,8 @@ async function runGoalCommand(
     const cliPath = join(repoRoot, MANAGE_CLI_RELATIVE_PATH);
     const userArgs = rawArgs.trim().split(/\s+/).filter(Boolean);
     const result = await pi.exec(
-      process.execPath,
+      // A compiled Pi reports its own binary as process.execPath, which cannot run the CLI.
+      process.versions.bun ? 'node' : process.execPath,
       [
         cliPath,
         ...(userArgs.length > 0 ? userArgs : ['show']),

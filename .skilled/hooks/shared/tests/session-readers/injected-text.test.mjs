@@ -59,6 +59,19 @@ test('Codex keeps operator text that opens with a tag and drops only injected co
         type: 'response_item',
         payload: {
           type: 'message',
+          id: 'codex-instruction-file',
+          role: 'user',
+          content: [
+            { type: 'input_text', text: '# AGENTS.md instructions for /workspace\n\n<INSTRUCTIONS>\nProject rules.\n</INSTRUCTIONS>' },
+            { type: 'input_text', text: '<environment_context>\n<cwd>/workspace</cwd>\n</environment_context>' },
+          ],
+        },
+      },
+      {
+        timestamp: NOW,
+        type: 'response_item',
+        payload: {
+          type: 'message',
           id: 'codex-permissions',
           role: 'user',
           content: [{ type: 'input_text', text: '<permissions instructions>Sandboxed.</permissions instructions>' }],
@@ -81,6 +94,7 @@ test('Codex keeps operator text that opens with a tag and drops only injected co
     const ids = result.items.map((item) => item.id);
     assert.equal(ids.includes('codex-environment'), false);
     assert.equal(ids.includes('codex-instructions'), false);
+    assert.equal(ids.includes('codex-instruction-file'), false);
     assert.equal(ids.includes('codex-permissions'), false);
     assert.equal(result.items.find((item) => item.id === 'codex-div')?.content[0].text, '<div>hello</div>');
   });

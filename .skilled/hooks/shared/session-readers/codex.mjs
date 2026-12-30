@@ -34,6 +34,13 @@ const ROLLOUT_PATTERN = /^rollout-\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-(.+)\.json
 // recognize those tags explicitly; any other text is operator content even when
 // it happens to open with a tag-like string.
 const INJECTED_USER_TAGS = ['<environment_context>', '<user_instructions>', '<permissions instructions>'];
+// Codex sends the project's instruction file under a heading instead of a tag. The heading alone
+// could open an operator's message, so the block tag under it is part of the match.
+const INJECTED_INSTRUCTION_FILE = /^# AGENTS\.md instructions for [^\n]+\n+<INSTRUCTIONS>/;
+
+function isInjectedUserText(text) {
+  return INJECTED_USER_TAGS.some((tag) => text.startsWith(tag)) || INJECTED_INSTRUCTION_FILE.test(text);
+}
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 3. STORE
@@ -95,7 +102,7 @@ function recordsFromLines(lines) {
       if (!text) return;
       // Codex injects environment context and harness notes as user messages;
       // they are attached to the turn, not typed by the operator.
-      if (payload.role === 'user' && INJECTED_USER_TAGS.some((tag) => text.startsWith(tag))) return;
+      if (payload.role === 'user' && isInjectedUserText(text)) return;
       records.push({ id, role: payload.role, timestamp, content: blocks });
       return;
     }

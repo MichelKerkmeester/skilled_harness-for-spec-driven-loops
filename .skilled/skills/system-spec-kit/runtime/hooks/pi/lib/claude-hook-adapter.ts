@@ -36,7 +36,10 @@ export function runClaudeHookAdapter(
       ".skilled/skills/system-spec-kit/runtime/dist/hooks/claude",
       filename,
     );
-    const result = spawnSync(process.execPath, [adapterPath], {
+    // A compiled Pi reports its own binary as process.execPath. Started on a hook file it
+    // opens another Pi, which runs this hook again, and the chain never ends.
+    const nodeCommand = process.versions.bun ? "node" : process.execPath;
+    const result = spawnSync(nodeCommand, [adapterPath], {
       cwd: projectDir,
       input: JSON.stringify(payload),
       encoding: "utf8",
