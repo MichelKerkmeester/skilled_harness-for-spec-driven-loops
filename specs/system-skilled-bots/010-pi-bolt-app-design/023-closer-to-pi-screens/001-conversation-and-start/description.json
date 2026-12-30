@@ -6,7 +6,7 @@
     "phase",
     "conversation-and-start"
   ],
-  "lastUpdated": "2026-12-29T23:43:08.178Z",
+  "lastUpdated": "2026-12-30T00:32:03.084Z",
   "specId": "001",
   "folderSlug": "conversation-and-start",
   "parentChain": [
@@ -14,8 +14,9 @@
     "010-pi-bolt-app-design",
     "023-closer-to-pi-screens"
   ],
-  "memorySequence": 1,
+  "memorySequence": 2,
   "memoryNameHistory": [
-    "30-12-26_00-43__the-four-specs-of-phase-023-were-reviewed-amended.md"
+    "30-12-26_00-43__the-four-specs-of-phase-023-were-reviewed-amended.md",
+    "30-12-26_01-32__phase-001-is-built-in-working-copies-shared-look.md"
   ]
 }

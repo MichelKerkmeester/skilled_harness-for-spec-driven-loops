@@ -100,11 +100,17 @@ and findings belong here.
 |------|-------|----------|
 | Split into four phases | Done | `recommend-level.sh --loc 4000 --files 40 --architectural` printed Level 3 and phase score 40/50 |
 | Specs of the four phases | Done | DeepSeek Flash high wrote them, the lead read and amended each |
+| Phase 001, shared look, start header, tool rows | Built and reviewed in a copy, not on main | Library tests 1054 of 1055, the one failure holds the old look of a tool name |
+| Phase 001, run page | Being built in a copy | - |
+| Phase 002, card rules and six screens | Built in a copy, screens under review | Frozen lock, refusal, card and permission tests pass |
 
 ### Deviations and findings
 
 | Item | Note |
 |------|------|
+| Held Enter | A key held down repeats after half a second, which passed the 350 ms wait. A held Enter chose and sent. Enter on a question no longer opens Send, and an Enter sends only 700 ms after the last Enter that did something. The single question fault is older and stands on main until 002 lands |
+| Edit in a group | The diff stands open until the operator folds it. The group pictures draw it folded, the done and failed pictures open |
+| Building ahead | 002 is built in copies on the shared look. It lands after 001, as D5 says |
 | 002 and 003 share one file | `app/src/keys/mod.rs`. The key actions of 002 land there first, then the first package of 003 starts |
 | Effort in the footer | Drawn only from the suffix of the model id, as in `deepseek-v4.1-flash#high` |
 | Theme row | Reads `dark` or `mono`. `system` is an old name for dark in the app |

@@ -8,28 +8,26 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/010-pi-bolt-app-design/023-closer-to-pi-screens/001-conversation-and-start"
-    last_updated_at: "2026-12-29T23:43:08Z"
+    last_updated_at: "2026-12-30T00:32:03Z"
     last_updated_by: "generate-context"
-    recent_action: "Built the shared look in a copy, not landed yet"
-    next_safe_action: "Review the shared look, then build the start header and folds"
+    recent_action: "Built and reviewed the shared look, start header and tool rows in a copy"
+    next_safe_action: "Build the run page, then build the test package of phase 001"
     packet_purpose: "Purpose: The operator reads one calm transcript in the look of Pi-Bolt, with one closing line for each turn, two quiet footer rows and the input between two accent rules."
     blockers: []
     key_files:
-      - ".skilled/skills/system-skilled-bots/app/src/layout/chat.rs"
-      - ".skilled/skills/system-skilled-bots/app/src/state/timeline.rs"
-      - ".skilled/skills/system-skilled-bots/app/src/components/footer_keys.rs"
+      - "specs/system-skilled-bots/010-pi-bolt-app-design/023-closer-to-pi-screens/001-conversation-and-start/plan.md"
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-001-conversation-and-start"
       parent_session_id: null
     session_ref:
       runtime: "claude"
-      sessionId: "ed70ceb5-e963-44fb-ba66-4cf7e67c5b97"
+      sessionId: "3e302ac3-2ddd-49d4-a340-6f12bb61ca11"
       workspace: "/Users/michelkerkmeester/MEGA/Development/Skilled"
-      savedAt: "2026-12-29T23:43:08Z"
+      savedAt: "2026-12-30T00:32:03Z"
       locatorKind: "transcript_path"
       version: 1
-    completion_pct: 20
+    completion_pct: 60
     open_questions: []
     answered_questions: []
 ---
