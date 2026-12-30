@@ -8,10 +8,10 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/010-pi-bolt-app-design/023-closer-to-pi-screens/003-lists-and-settings"
-    last_updated_at: "2026-12-30T12:37:09Z"
+    last_updated_at: "2026-12-30T13:20:27Z"
     last_updated_by: "generate-context"
-    recent_action: "Read and joined the list tests in the copy and found rows without a name"
-    next_safe_action: "Review the repair of the narrow rows, then retake the recordings"
+    recent_action: "Read and committed the repair of the narrow rows in the copy"
+    next_safe_action: "Review every changed block of the rewritten recordings, then take the pictures again"
     packet_purpose: "Purpose: The three lists stand where the input stood, under the transcript, and the owner can type to search, pick a row by key or mouse, open what it names, and change a display setting on screen with the choice kept for the next start."
     blockers: []
     key_files:
@@ -23,12 +23,12 @@ _memory:
       parent_session_id: null
     session_ref:
       runtime: "claude"
-      sessionId: "f0bc30ce-51cc-462d-b6a7-d0bb3f6a364f"
+      sessionId: "43a36738-f58c-4bcc-b3e7-125ab7ccca23"
       workspace: "/Users/michelkerkmeester/MEGA/Development/Skilled"
-      savedAt: "2026-12-30T12:37:09Z"
+      savedAt: "2026-12-30T13:20:27Z"
       locatorKind: "transcript_path"
       version: 1
-    completion_pct: 80
+    completion_pct: 84
     open_questions: []
     answered_questions: []
 ---

@@ -6,7 +6,7 @@
     "phase",
     "lists-and-settings"
   ],
-  "lastUpdated": "2026-12-30T12:37:09.026Z",
+  "lastUpdated": "2026-12-30T13:20:27.140Z",
   "specId": "003",
   "folderSlug": "lists-and-settings",
   "parentChain": [
@@ -14,13 +14,14 @@
     "010-pi-bolt-app-design",
     "023-closer-to-pi-screens"
   ],
-  "memorySequence": 6,
+  "memorySequence": 7,
   "memoryNameHistory": [
     "30-12-26_03-28__phase-003-of-the-closer-to-pi-screens-is-built-in.md",
     "30-12-26_04-14__phase-003-is-built-in-the-merged-copy-with-the.md",
     "30-12-26_05-18__phase-003-is-built-in-the-merged-copy-whose-1079.md",
     "30-12-26_12-04__the-commits-of-the-conversation-tests-and-of.md",
     "30-12-26_13-14__the-key-tests-of-the-lists-and-settings-are.md",
-    "30-12-26_13-37__the-lead-read-the-test-changes-of-the-list.md"
+    "30-12-26_13-37__the-lead-read-the-test-changes-of-the-list.md",
+    "30-12-26_14-20__a-narrow-row-of-the-bots-list-keeps-at-least.md"
   ]
 }

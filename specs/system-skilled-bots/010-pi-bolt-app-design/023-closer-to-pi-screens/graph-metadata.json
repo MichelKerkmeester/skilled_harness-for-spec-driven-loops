@@ -53,7 +53,7 @@
     "entities": [],
     "causal_summary": "The app still reads as another program than Pi-Bolt",
     "created_at": "2026-12-29T23:06:26Z",
-    "last_save_at": "2026-12-30T12:37:11.777Z",
+    "last_save_at": "2026-12-30T13:20:32.952Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -61,13 +61,13 @@
       "goal.md",
       "decision-record.md"
     ],
-    "source_fingerprint": "sha256:19619cabd26afb91816faad0076981b635446dd526ad007ce1598cdf4973fb92",
+    "source_fingerprint": "sha256:7ebb430d8548296a3cecd3c6a61f52a10220ba6346705de0a0e95a83f1e623a2",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "73b7828263060226b6cbe26120f1d27fc566e231aaded3ba60e51399011c8038",
       "decision-record.md": "4b38cde547ecebebdb45dc2b3b237296b100156216db371ea1bfeae042362480"
     },
-    "last_active_child_id": "system-skilled-bots/010-pi-bolt-app-design/023-closer-to-pi-screens/003-lists-and-settings",
-    "last_active_at": "2026-12-30T12:37:09.075Z"
+    "last_active_child_id": "system-skilled-bots/010-pi-bolt-app-design/023-closer-to-pi-screens/004-picture-check-and-docs",
+    "last_active_at": "2026-12-30T13:20:30.781Z"
   }
 }

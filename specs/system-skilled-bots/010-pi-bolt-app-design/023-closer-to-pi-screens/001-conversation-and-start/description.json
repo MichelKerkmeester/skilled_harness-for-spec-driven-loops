@@ -6,7 +6,7 @@
     "phase",
     "conversation-and-start"
   ],
-  "lastUpdated": "2026-12-30T12:37:05.073Z",
+  "lastUpdated": "2026-12-30T13:20:23.541Z",
   "specId": "001",
   "folderSlug": "conversation-and-start",
   "parentChain": [
@@ -14,9 +14,8 @@
     "010-pi-bolt-app-design",
     "023-closer-to-pi-screens"
   ],
-  "memorySequence": 20,
+  "memorySequence": 21,
   "memoryNameHistory": [
-    "30-12-26_00-43__the-four-specs-of-phase-023-were-reviewed-amended.md",
     "30-12-26_01-32__phase-001-is-built-in-working-copies-shared-look.md",
     "30-12-26_02-48__phase-001-of-the-closer-to-pi-screens-is-built.md",
     "30-12-26_03-28__phase-001-of-the-closer-to-pi-screens-is-built.md",
@@ -35,6 +34,7 @@
     "30-12-26_12-04__one-page-key-press-is-being-made-fast-again-in.md",
     "30-12-26_12-26__the-attack-on-the-paging-repair-found-no-lost.md",
     "30-12-26_13-14__the-paste-repair-is-finished-and-read-by-the-lead.md",
-    "30-12-26_13-37__the-footer-of-a-finished-run-shows-its-tokens.md"
+    "30-12-26_13-37__the-footer-of-a-finished-run-shows-its-tokens.md",
+    "30-12-26_14-20__the-phase-stands-committed-in-its-copy-with-new.md"
   ]
 }

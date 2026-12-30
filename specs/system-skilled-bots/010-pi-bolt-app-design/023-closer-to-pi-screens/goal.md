@@ -137,5 +137,7 @@ and findings belong here.
 | D4 amended | On 2026-12-30 the operator moved the building and the reviews from Sonnet 5.6 to Mistral 5 Flash at high effort. The work before that day was built by Sonnet |
 | D6 is the lead's choice | The operator approved a settings screen that changes values. Where they are kept was not said |
 | Tighter question box | The operator asked for it on 2026-12-30. The proposals of the six question and permission screens are redrawn to it, see the log of phase 002 |
+| First macOS run on GitHub | On 2026-12-30 the app job of main failed on macOS in one test, `interposer_holds_a_report_cut_after_its_escape`. The app lets a lone escape go after 15 ms and the slow runner slept longer between the two halves. The test measures its gap now, in the copy of phase 001. The app is not changed |
+| Captures on the server | The final pictures come from the app running in a Linux container on the server. Only the drawing of the PNG files happens on the Mac, so the key reads `Alt+Up` as the proposals show |
 | Tests on the server | On 2026-12-30 the operator asked for the tests to leave this Mac. Builds, tests and lint run on the Linux server, and the macOS proof comes from GitHub |
 <!-- /ANCHOR:log -->
