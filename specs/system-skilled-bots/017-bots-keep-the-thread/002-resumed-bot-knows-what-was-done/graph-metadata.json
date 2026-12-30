@@ -49,7 +49,7 @@
     "entities": [],
     "causal_summary": "A bot that asks a question stops and goes on in a new run after the answer",
     "created_at": "2026-12-30T07:11:41Z",
-    "last_save_at": "2026-12-30T21:59:08.212Z",
+    "last_save_at": "2026-12-30T22:32:02.189Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -59,13 +59,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:909d4637104f6d52a989befca1d1884141302cbca25278d8fa1df1f4d68fbd7a",
+    "source_fingerprint": "sha256:b178c13f9acca2e6685d0be336b8923a5bec9803708b6e1432ed70352de925ba",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "f094079a678724331ce89fdb161cbb047f93654f3578ed17142a1b09f36fefec",
       "plan.md": "006a112cf44c3b81bd845a5e3dffab844b9b81f638ba26025cc09fa3acb51f5a",
       "tasks.md": "105f81121dd915b690a27f66c0eeea3a216e656d7a62c6dfda3dc4196843d73c",
-      "implementation-summary.md": "08a5858e377aef72b1413e1a289202ad3d31c4e08803ce060c0d54bda95536a0"
+      "implementation-summary.md": "0d4422efb29f4f60b7bd637b9ad0e4efdff4efcd1d3181c4ac65ebbe42589df5"
     },
     "last_active_child_id": null,
     "last_active_at": null

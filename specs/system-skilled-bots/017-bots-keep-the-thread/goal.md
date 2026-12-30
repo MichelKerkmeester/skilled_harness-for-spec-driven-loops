@@ -96,8 +96,8 @@ and findings belong here.
 | Item | State | Evidence |
 |------|-------|----------|
 | Specs of the three phases | Done | Each cited line was read in the code on 2026-12-30 |
-| Build of phase 001 | Built in its own copy on the server, second reader started at 22:59 on 2026-12-30 | The lead read the diff. The search in one chat works. The note that names it is switched off for every bot, because the builder judged read-only bots only. A repair run follows the review. Nothing is on main yet |
-| Build of phase 002 | Built in its own copy on the server, second reader started at 23:12 on 2026-12-30 | 25 tests and the type check pass in the lane, by the report of the builder. The lead found that a prompt which drops the block keeps the old folder and end time. A repair run follows the review and cuts the slow tests. Nothing is on main yet |
+| Build of phase 001 | Reviewed, a repair run works since 23:25 on 2026-12-30 | The review named no P0 and four P1. The repair takes the second search path out, gives the note to Pi and OpenCode bots that may write and adds one test on macOS that starts the search. Nothing is on main yet |
+| Build of phase 002 | Reviewed, a repair run works since 23:31 on 2026-12-30 | The review named one P0, found by the lead too: a prompt that drops the block keeps the folder and end time of the parked run. The repair also cuts the slow tests. Nothing is on main yet |
 | Build of phase 003 | Pending | Waits for the operator |
 
 ### Deviations and findings

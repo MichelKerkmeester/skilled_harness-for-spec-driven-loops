@@ -6,15 +6,16 @@
     "phase",
     "resumed-bot-knows-what-was-done"
   ],
-  "lastUpdated": "2026-12-30T21:59:08.212Z",
+  "lastUpdated": "2026-12-30T22:32:02.189Z",
   "specId": "002",
   "folderSlug": "resumed-bot-knows-what-was-done",
   "parentChain": [
     "system-skilled-bots",
     "017-bots-keep-the-thread"
   ],
-  "memorySequence": 1,
+  "memorySequence": 2,
   "memoryNameHistory": [
-    "30-12-26_22-59__started-the-build-in-a-copy-on-the-server.md"
+    "30-12-26_22-59__started-the-build-in-a-copy-on-the-server.md",
+    "30-12-26_23-32__the-build-and-its-review-are-done-one-p0-stands-a.md"
   ]
 }

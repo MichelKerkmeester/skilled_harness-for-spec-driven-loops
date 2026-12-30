@@ -8,10 +8,10 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/017-bots-keep-the-thread/002-resumed-bot-knows-what-was-done"
-    last_updated_at: "2026-12-30T21:59:08Z"
+    last_updated_at: "2026-12-30T22:32:02Z"
     last_updated_by: "generate-context"
-    recent_action: "Started the build in a copy on the server"
-    next_safe_action: "Review the report of the builder"
+    recent_action: "Read the review and started the repair run"
+    next_safe_action: "Review the repair report and diff, then land it on main"
     packet_purpose: "Purpose: A bot that starts cold after an answer reads what the earlier run said it had done."
     blockers: []
     key_files: []
@@ -21,12 +21,12 @@ _memory:
       parent_session_id: null
     session_ref:
       runtime: "claude"
-      sessionId: "3b4caceb-6294-43c3-9dd2-574d15777e3b"
+      sessionId: "87034519-9b54-43f6-8aa3-d85831ee3b2c"
       workspace: "/Users/michelkerkmeester/MEGA/Development/Skilled"
-      savedAt: "2026-12-30T21:59:08Z"
+      savedAt: "2026-12-30T22:32:02Z"
       locatorKind: "transcript_path"
       version: 1
-    completion_pct: 0
+    completion_pct: 60
     open_questions: []
     answered_questions: []
 ---

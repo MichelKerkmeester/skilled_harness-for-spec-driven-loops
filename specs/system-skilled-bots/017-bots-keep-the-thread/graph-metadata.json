@@ -45,19 +45,19 @@
     "entities": [],
     "causal_summary": "A bot loses the thread in three places",
     "created_at": "2026-12-30T07:11:40Z",
-    "last_save_at": "2026-12-30T22:22:36.570Z",
+    "last_save_at": "2026-12-30T22:32:07.625Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "goal.md"
     ],
-    "source_fingerprint": "sha256:a7d91cc4b5b65227e6dce9325e14fb0d9ca354ab8792a76868961dcb5a53659a",
+    "source_fingerprint": "sha256:24c717d2593ee630b706068345a694d3cf35c3a7cdb6d5389b21511615997d9f",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "994a88d874fb93b57680f70a75d1116bd2791b954707e3348ce72552bdb5e3d3"
     },
-    "last_active_child_id": "system-skilled-bots/017-bots-keep-the-thread/001-chat-searches-its-own-older-lines",
-    "last_active_at": "2026-12-30T22:00:36.800Z"
+    "last_active_child_id": "system-skilled-bots/017-bots-keep-the-thread/002-resumed-bot-knows-what-was-done",
+    "last_active_at": "2026-12-30T22:32:02.205Z"
   }
 }
