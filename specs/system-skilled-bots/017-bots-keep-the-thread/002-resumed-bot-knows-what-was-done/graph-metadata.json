@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-skilled-bots/017-bots-keep-the-thread/002-resumed-bot-knows-what-was-done",
+  "spec_folder": "system-skilled-bots/017-bots-keep-the-thread/002-resumed-bot-knows-what-was-done",
+  "parent_id": "system-skilled-bots/017-bots-keep-the-thread",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "resumed bot knows what was done",
+      "phase 2 resumed bot knows what was done",
+      "resumed bot knows what was done plan",
+      "resumed bot knows what was done tasks",
+      "resumed bot knows what was done goal",
+      "resumed bot knows what was done implementation summary"
+    ],
+    "key_topics": [
+      "resumed",
+      "bot",
+      "knows",
+      "done",
+      "phase",
+      "plan",
+      "tasks",
+      "goal",
+      "implementation",
+      "summary",
+      "asks",
+      "question"
+    ],
+    "importance_tier": "normal",
+    "status": "draft",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "goal.md",
+      "implementation-summary.md",
+      ".skilled/skills/system-skilled-bots/backend/lib/runner.ts",
+      ".skilled/skills/system-skilled-bots/backend/lib/needs-you.ts",
+      ".skilled/skills/system-skilled-bots/backend/tests/resume.vitest.ts",
+      ".skilled/skills/system-skilled-bots/backend/tests/session-resume.vitest.ts",
+      ".skilled/skills/system-skilled-bots/USER-GUIDE.md",
+      ".skilled/skills/system-skilled-bots/feature-catalog/operator-loop/needs-you-answer.md"
+    ],
+    "entities": [],
+    "causal_summary": "A bot that asks a question stops and goes on in a new run after the answer",
+    "created_at": "2026-12-30T07:11:41Z",
+    "last_save_at": "2026-12-30T07:21:09.519Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:159f9dcc6ad2f3fda9595df3198f2488e8e52bad571f96a57c8636322b79c944",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "f094079a678724331ce89fdb161cbb047f93654f3578ed17142a1b09f36fefec",
+      "plan.md": "006a112cf44c3b81bd845a5e3dffab844b9b81f638ba26025cc09fa3acb51f5a",
+      "tasks.md": "105f81121dd915b690a27f66c0eeea3a216e656d7a62c6dfda3dc4196843d73c",
+      "implementation-summary.md": "94f6e2b038b2949e87ff02718090cf2fa0647a26f94616b76cbd4c89a653f975"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

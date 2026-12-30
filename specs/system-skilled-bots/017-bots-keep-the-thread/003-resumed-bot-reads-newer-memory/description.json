@@ -1,0 +1,18 @@
+{
+  "specFolder": "system-skilled-bots/017-bots-keep-the-thread/003-resumed-bot-reads-newer-memory",
+  "description": "Phase 3: resumed-bot-reads-newer-memory",
+  "keywords": [
+    "phase",
+    "resumed-bot-reads-newer-memory"
+  ],
+  "lastUpdated": "2026-12-30T07:19:58.156Z",
+  "specId": "003",
+  "folderSlug": "resumed-bot-reads-newer-memory",
+  "parentChain": [
+    "system-skilled-bots",
+    "017-bots-keep-the-thread"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "1"
+}
