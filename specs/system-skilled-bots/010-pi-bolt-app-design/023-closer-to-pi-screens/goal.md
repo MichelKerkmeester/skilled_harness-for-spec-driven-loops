@@ -100,15 +100,20 @@ and findings belong here.
 |------|-------|----------|
 | Split into four phases | Done | `recommend-level.sh --loc 4000 --files 40 --architectural` printed Level 3 and phase score 40/50 |
 | Specs of the four phases | Done | DeepSeek Flash high wrote them, the lead read and amended each |
-| Phase 001, shared look, start header, tool rows | Built and reviewed in a copy, not on main | Library tests 1054 of 1055, the one failure holds the old look of a tool name |
-| Phase 001, run page | Being built in a copy | - |
-| Phase 002, card rules and six screens | Built in a copy, screens under review | Frozen lock, refusal, card and permission tests pass |
+| Phase 001, all screens | Built and reviewed in a copy, not on main | The review of the run page found no P0. Its six repairs stand in a copy, 1063 library tests pass there |
+| Phase 001, tests and recordings | Partly done in a copy | Nine test targets moved to the new look and pass, the golden inks, missing cases and pictures are open |
+| Phase 002, card rules, six screens, ask rows | Built and reviewed in copies | The review of the screens found three P0, their repair is in its last checks |
+| Phase 003, settings file and list state | Built and reviewed in a copy | 1070 library tests pass, 21 file and environment cases start right |
+| Phase 003, list screens and keys | Written in two copies, to be merged | The two compile together, the screens are in their last checks |
 
 ### Deviations and findings
 
 | Item | Note |
 |------|------|
 | Held Enter | A key held down repeats after half a second, which passed the 350 ms wait. A held Enter chose and sent. Enter on a question no longer opens Send, and an Enter sends only 700 ms after the last Enter that did something. The single question fault is older and stands on main until 002 lands |
+| Send clicks | On the screens of today a click on `←/→ to change the end` sends a standing yes, and a long command hides its folder while the yes can be sent. Both are older than this packet, stand on main and are repaired with 002 |
+| Refused starts | A bot that waits refuses each new start and lists it as a run. The waiting line stays through such entries |
+| Delivery states | The runtime writes `delivered`, never `sent`. The run page drew a success as stopped until its repair |
 | Edit in a group | The diff stands open until the operator folds it. The group pictures draw it folded, the done and failed pictures open |
 | Building ahead | 002 is built in copies on the shared look. It lands after 001, as D5 says |
 | 002 and 003 share one file | `app/src/keys/mod.rs`. The key actions of 002 land there first, then the first package of 003 starts |
