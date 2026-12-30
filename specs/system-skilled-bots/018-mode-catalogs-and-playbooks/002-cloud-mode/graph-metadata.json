@@ -46,8 +46,8 @@
     "entities": [],
     "causal_summary": "The eight scenarios all need the server of the operator, and four of them start a paid model run",
     "created_at": "2026-12-30T19:27:21Z",
-    "last_save_at": "2026-12-30T19:55:23.917Z",
-    "save_lineage": "graph_only",
+    "last_save_at": "2026-12-30T20:41:22.252Z",
+    "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
@@ -57,13 +57,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:821862510daa33ba9404d31d7eb2b239f14675673fd2be036bfc6653a218a4c6",
+    "source_fingerprint": "sha256:c3488711504644504948aff6eadd191dde46e1ce2ebab321fd5e922467ff5726",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "d0c33b0242a71d79d81eb67de8b76459cf751e83070217466acd8c5da7309b4f",
       "plan.md": "8faeed128c50bd36b1e64604ad32571ef7d675922b7b006101c213ac277175d6",
       "tasks.md": "522173db5185666d31eb7bf63965022a509df696bd88b4b52f8e09d386dc59d9",
-      "implementation-summary.md": "24fe78728a63bff57f58b3e0de55e2ec3dcccdf0ebdb05167627ea47ee5b9767"
+      "implementation-summary.md": "32c45926f5c8b8250de430af1dc1f0a1bcc9b4ca95819da3aa00936a79fc9f1b"
     },
     "last_active_child_id": null,
     "last_active_at": null
