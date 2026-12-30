@@ -11,14 +11,14 @@ _memory:
     last_updated_at: "2026-12-30T07:11:40Z"
     last_updated_by: "scaffold"
     recent_action: "Authored the acceptance criteria for this packet"
-    next_safe_action: "Meet, waive or supersede the open criteria"
+    next_safe_action: "None, all criteria are met"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-002-operator-messages"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -38,7 +38,7 @@ _memory:
 
 **Packet:** hooks-plugins-extensions/session-handover/004-operator-messages-and-lookup-reach/002-operator-messages
 **Level:** 2
-**Status:** In Progress
+**Status:** Complete
 **Date:** 2026-12-30
 <!-- /ANCHOR:metadata -->
 
@@ -51,7 +51,7 @@ One row per criterion. `AC-ID` is stable once written: supersede a criterion, ne
 
 | AC-ID | REQ | Given / When / Then | Verification | Status | Waiver | Verified-At |
 |-------|-----|---------------------|--------------|--------|--------|-------------|
-| AC-001 | REQ-001 | Given a limit typed in the second session, When the third session claims, Then the limit is printed with its date | Two-hop test in `session-handover-cli.test.cjs` and `scratch/live-hop.md` | Unmet | - | - |
+| AC-001 | REQ-001 | Given a limit typed in the second session, When the third session claims, Then the limit is printed with its date | Two-hop test in `session-handover-cli.test.cjs` and `scratch/live-hop.md` | Met | - | a33fcbdb47d |
 | AC-002 | REQ-002 | Given a session with hook text, task notices, another session's message and a command wrapper, When `prepare` runs, Then none of them is stored | `relaunch-core.test.cjs` | Met | - | a33fcbdb47d |
 | AC-003 | REQ-003 | Given carried messages, When `claim` prints them, Then the fence and the label on limits, tasks and approvals are present | `session-handover-cli.test.cjs` | Met | - | a33fcbdb47d |
 | AC-004 | REQ-004 | Given more than 4,000 characters of messages, When `prepare` runs, Then the oldest are dropped and their number is printed at the claim | `relaunch-core.test.cjs` | Met | - | a33fcbdb47d |
@@ -82,7 +82,7 @@ waiver is treated as an unmet criterion rather than as a pass.
 <!-- ANCHOR:closure -->
 ## 3. CLOSURE STATEMENT
 
-**Closeable:** No
+**Closeable:** Yes
 
-AC-001 is open until a live handover shows the message. The other criteria are met.
+All five criteria are met. A live handover on 2026-12-30 printed the messages of the middle session in the third session.
 <!-- /ANCHOR:closure -->

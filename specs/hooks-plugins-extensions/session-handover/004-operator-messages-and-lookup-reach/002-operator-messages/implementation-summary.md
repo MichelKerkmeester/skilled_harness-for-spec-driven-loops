@@ -10,15 +10,15 @@ _memory:
     packet_pointer: "hooks-plugins-extensions/session-handover/004-operator-messages-and-lookup-reach/002-operator-messages"
     last_updated_at: "2026-12-30T07:11:40Z"
     last_updated_by: "template-author"
-    recent_action: "Built and tested the carried operator messages"
-    next_safe_action: "Confirm the messages in the claim of a live handover"
+    recent_action: "Confirmed the carried messages in a live handover"
+    next_safe_action: "None, the phase is complete"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-002-operator-messages"
       parent_session_id: null
-    completion_pct: 90
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -36,7 +36,7 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 002-operator-messages |
-| **Completed** | Built 2026-12-30, live handover open |
+| **Completed** | 2026-12-30 |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -80,7 +80,7 @@ Vibe with Mistral 5 Flash at high wrote it in a copy outside the checkout. The o
 | Session reader suite | 83 passed, 0 failed |
 | Read of a real session | all 8 typed messages found in time order, 342 characters, in about 0.3 seconds |
 | `prepare` with a 17 MB log of short messages | about 4 seconds, against 3.5 before the change |
-| Live handover | Open |
+| Live handover | The third session printed all 8 messages of the second, see `scratch/live-hop.md` |
 | Packet documents | `validate.sh <this folder> --strict` prints `RESULT: PASSED` |
 <!-- /ANCHOR:verification -->
 

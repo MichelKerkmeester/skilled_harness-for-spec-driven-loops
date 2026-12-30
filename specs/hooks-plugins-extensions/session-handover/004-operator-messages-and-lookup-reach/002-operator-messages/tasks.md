@@ -51,8 +51,8 @@ contextType: "general"
 
 - [x] T005 Update `.skilled/hooks/session-handover/handoff-protocol.md`. Verify: `rg` finds the new behavior and no old statement. Evidence: the `operator_messages` paragraph.
 - [x] T006 Run the handover suite once. Verify: 0 failures against `scratch/baseline.txt`. Evidence: 1151 passed, 0 failed, 2 skipped.
-- [ ] T007 Run one live Claude handover with a limit typed in the middle session (`scratch/live-hop.md`). Verify: the third session's claim prints it.
-- [ ] T008 Validate the packet. Verify: `validate.sh <this folder> --strict` prints `RESULT: PASSED`.
+- [x] T007 Run one live Claude handover with a limit typed in the middle session (`scratch/live-hop.md`). Verify: the third session's claim prints it. Evidence: `scratch/live-hop.md`, all 8 messages of the middle session printed.
+- [x] T008 Validate the packet. Verify: `validate.sh <this folder> --strict` prints `RESULT: PASSED`. Evidence: `RESULT: PASSED` on 2026-12-30.
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -60,9 +60,9 @@ contextType: "general"
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]`
-- [ ] No `[B]` blocked tasks remaining
-- [ ] Manual verification passed
+- [x] All tasks marked `[x]`
+- [x] No `[B]` blocked tasks remaining
+- [x] Manual verification passed
 <!-- /ANCHOR:completion -->
 
 ---
@@ -112,8 +112,8 @@ contextType: "general"
 <!-- ANCHOR:testing -->
 ## Testing Checklist
 
-- [ ] CHK-020 [P0] All acceptance criteria met
-- [ ] CHK-021 [P0] The live handover shows the message
+- [x] CHK-020 [P0] All acceptance criteria met Evidence: five rows Met in `acceptance-criteria.md`.
+- [x] CHK-021 [P0] The live handover shows the message Evidence: `scratch/live-hop.md`.
 - [x] CHK-022 [P1] Edge cases of `spec.md` tested Evidence: tests for no message, a cut message and a damaged field.
 <!-- /ANCHOR:testing -->
 
@@ -160,11 +160,11 @@ contextType: "general"
 
 | Category | Total | Verified |
 |----------|-------|----------|
-| P0 Items | 9 | 7/9 |
+| P0 Items | 9 | 9/9 |
 | P1 Items | 7 | 7/7 |
 | P2 Items | 0 | 0/0 |
 
-**Verification Date**: 2026-12-30, live handover open
+**Verification Date**: 2026-12-30
 <!-- /ANCHOR:summary -->
 
 ---
