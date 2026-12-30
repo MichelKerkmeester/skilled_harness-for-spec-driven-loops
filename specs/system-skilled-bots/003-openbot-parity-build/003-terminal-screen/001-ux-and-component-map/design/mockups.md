@@ -7,7 +7,7 @@ trigger_phrases:
   - "80x24 120x40 frames"
 importance_tier: "important"
 contextType: "implementation"
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # Terminal screen mockups

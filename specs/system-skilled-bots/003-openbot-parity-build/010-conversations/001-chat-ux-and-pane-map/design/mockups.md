@@ -7,7 +7,7 @@ trigger_phrases:
   - "chat tab 80x24 120x40"
 importance_tier: "important"
 contextType: "implementation"
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # Chat pane mockups
