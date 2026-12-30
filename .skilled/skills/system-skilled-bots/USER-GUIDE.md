@@ -6,7 +6,7 @@ trigger_phrases:
   - "how do i use skilled bots"
   - "bots terminal app and messaging clients"
   - "bots loops and workflows"
-version: 1.2.179.0
+version: 1.2.180.0
 ---
 
 # Skilled Bots User Guide
@@ -1069,6 +1069,8 @@ Or read the task from a file:
 ```bash
 bots cloud start --name tidy-notes --file task.txt
 ```
+
+The job starts from the repository of the current folder. Name another one with `--repo <path>`.
 
 `start` takes no task as an argument, because your shell would read signs in it. It prints `started <job> (<session>). Run bots cloud list to follow it.` When the Mac checkout has uncommitted changes, `start` also prints a note that they do not go along. An agent on the server sees one commit and no older history. The server has no GitHub login.
 

@@ -4120,6 +4120,7 @@ async function runCloudVerb(parsed, io = {}) {
       ...(io.transport !== undefined ? { transport: io.transport } : {}),
       ...(io.homeDir !== undefined ? { homeDir: io.homeDir } : {}),
       ...(io.checkoutRoot !== undefined ? { checkoutRoot: io.checkoutRoot } : {}),
+      ...(parsed.options.repo !== undefined ? { startFolder: parsed.options.repo } : {}),
     },
   );
 }

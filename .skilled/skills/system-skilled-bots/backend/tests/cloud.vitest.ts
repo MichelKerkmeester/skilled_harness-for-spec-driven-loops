@@ -2307,5 +2307,20 @@ describe('the cloud verb in the CLI', () => {
     });
     expect(listed.status, `${String(listed.stdout)}\n${String(listed.stderr)}`).toBe(0);
     expect(String(listed.stdout)).toMatch(/e2e-job working \d{4}-\d{2}-\d{2} \d{2}:\d{2}/);
+    // Started from a folder that is no checkout, so only the named repository can make it work.
+    const startFrom = (name: string, repo: string) => spawnSync(process.execPath, [BOTS_CLI, 'cloud', 'start', '--name', name, '--repo', repo], {
+      cwd: world.base,
+      env,
+      input: 'do the named repository work\n',
+      encoding: 'utf8',
+      timeout: 120_000,
+      maxBuffer: 64 * 1024 * 1024,
+    });
+    const named = startFrom('repo-job', world.macRepo);
+    expect(named.status, `${String(named.stdout)}\n${String(named.stderr)}`).toBe(0);
+    expect(existsSync(jobFolderOf(world, 'repo-job'))).toBe(true);
+    const wrong = startFrom('wrong-job', world.base);
+    expect(wrong.status).toBe(1);
+    expect(String(wrong.stderr)).toContain('not a git checkout');
   }, 120_000);
 });

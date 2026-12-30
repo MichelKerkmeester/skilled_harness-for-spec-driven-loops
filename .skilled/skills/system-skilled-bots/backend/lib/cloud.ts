@@ -113,6 +113,8 @@ export interface CloudRunOptions {
   workDir?: string;
   /** The checkout to start from. The default resolves the current folder. */
   checkoutRoot?: string;
+  /** The folder the checkout is looked up from, else the current one. */
+  startFolder?: string;
   /** Bytes already read from standard input, for start and tell. */
   input?: Buffer | string;
   /** Replaces the server free space read. Only tests set it. */
@@ -729,7 +731,7 @@ function checkoutRoot(ctx: Ctx): string {
     ctx.checkoutRootCache = resolve(ctx.options.checkoutRoot);
     return ctx.checkoutRootCache;
   }
-  const top = spawnSync('git', ['-C', process.cwd(), 'rev-parse', '--show-toplevel'], { env: gitEnv(ctx.env), encoding: 'utf8' });
+  const top = spawnSync('git', ['-C', resolve(ctx.options.startFolder ?? process.cwd()), 'rev-parse', '--show-toplevel'], { env: gitEnv(ctx.env), encoding: 'utf8' });
   if (top.status === 0 && typeof top.stdout === 'string' && top.stdout.trim() !== '') {
     ctx.checkoutRootCache = resolve(top.stdout.trim());
     return ctx.checkoutRootCache;
