@@ -3652,7 +3652,7 @@ test('the capture reads the first user turn and never the injected context', asy
   const sandbox = createSandbox(t);
   const env = writeSessionLog(sandbox, SESSION_ID, HOP0_INSTRUCTION);
 
-  const captured = await relaunchCore.resolveOperatorInstruction({
+  const { instruction: captured } = await relaunchCore.resolveOperatorHistory({
     hops: 0,
     runtime: 'claude',
     sessionId: SESSION_ID,
@@ -3668,7 +3668,7 @@ test('the capture reads the first user turn and never the injected context', asy
 test('a reader that cannot prove the session stores no instruction', async (t) => {
   const sandbox = createSandbox(t);
 
-  const captured = await relaunchCore.resolveOperatorInstruction({
+  const { instruction: captured } = await relaunchCore.resolveOperatorHistory({
     hops: 0,
     runtime: 'claude',
     sessionId: SESSION_ID,
@@ -3694,7 +3694,7 @@ test('a later hop copies the instruction off the note it claimed, never its own 
     `${'[session-handover] claim and continue handoff '}${earlier}`,
   );
 
-  const carried = await relaunchCore.resolveOperatorInstruction({
+  const { instruction: carried } = await relaunchCore.resolveOperatorHistory({
     hops: 2,
     runtime: 'claude',
     sessionId: SESSION_ID,
@@ -3717,7 +3717,7 @@ test('a loop started from a claim command takes the instruction off the claimed 
     `${'[session-handover] claim and continue handoff '}${earlier}`,
   );
 
-  const resolved = await relaunchCore.resolveOperatorInstruction({
+  const { instruction: resolved } = await relaunchCore.resolveOperatorHistory({
     hops: 0,
     runtime: 'claude',
     sessionId: SESSION_ID,
@@ -3740,7 +3740,7 @@ test('a loop whose first turn is a nudge takes the claimed note\'s instruction, 
     '[session-handover] Context is about 82% full. Write a handoff note now.',
   );
 
-  const resolved = await relaunchCore.resolveOperatorInstruction({
+  const { instruction: resolved } = await relaunchCore.resolveOperatorHistory({
     hops: 0,
     runtime: 'claude',
     sessionId: SESSION_ID,
@@ -3760,7 +3760,7 @@ test('a nudge first turn with no claimed note stores nothing', async (t) => {
     '[session-handover] Context is about 82% full.',
   );
 
-  const resolved = await relaunchCore.resolveOperatorInstruction({
+  const { instruction: resolved } = await relaunchCore.resolveOperatorHistory({
     hops: 0,
     runtime: 'claude',
     sessionId: SESSION_ID,
@@ -3776,7 +3776,7 @@ test('a hop with no claimed note carries nothing rather than guessing', async (t
   const sandbox = createSandbox(t);
   const env = writeSessionLog(sandbox, SESSION_ID, 'a claim seed the note never carried');
 
-  const carried = await relaunchCore.resolveOperatorInstruction({
+  const { instruction: carried } = await relaunchCore.resolveOperatorHistory({
     hops: 1,
     runtime: 'claude',
     sessionId: SESSION_ID,

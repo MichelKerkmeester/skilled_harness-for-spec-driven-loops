@@ -16,9 +16,9 @@ const nudge = require('../lib/nudge.cjs');
 const hopHistory = require('../lib/hop-history.cjs');
 const withdraw = require('../lib/withdraw.cjs');
 const { hookFlagDecision, loadConfigFile, configPath } = require('../../shared/hook-flags.cjs');
+
 // The runtimes that give their commands the session's own id, and the variable that holds it.
 const SESSION_ID_VARIABLES = { claude: 'CLAUDE_CODE_SESSION_ID', codex: 'CODEX_THREAD_ID' };
-
 // Must match the runtimes skilled-loop can launch, or prepare refuses a loop the wrapper started.
 const LOOP_RUNTIMES = core.RUNTIMES;
 const GOAL_FILENAME = 'goal.md';

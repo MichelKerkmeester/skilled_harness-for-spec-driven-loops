@@ -25,6 +25,9 @@ const SKIP_SPEC_FOLDER_SUFFIX = ' (Gate 3 answered D, Skip, in the sending sessi
 const COMMAND_RUNTIME_SPEC_FOLDER =
   'specs/hooks/023-session-relaunch-loop/003-command-trigger-runtimes';
 const LOOP_ID_PATTERN = /^[0-9]+$/;
+// Only a hang should reach this limit. A hop starts many short node processes, so a run of
+// several hops takes well over ten seconds on a slow machine.
+const WRAPPER_HANG_LIMIT_MS = 60000;
 const OPEN_NOTE = '---\nstatus: open\n---\n';
 // A record an earlier wrapper left behind: withdrawn and without a note, so a surviving one
 // makes the wrapper decline silently instead of relaunching into a note this suite never wrote.
@@ -327,7 +330,7 @@ function runWrapperScript(sandbox, wrapperPath, args) {
     cwd: sandbox.repoRoot,
     env: sandbox.env,
     encoding: 'utf8',
-    timeout: 12000,
+    timeout: WRAPPER_HANG_LIMIT_MS,
   });
 }
 
@@ -452,7 +455,7 @@ function runManualCommand(sandbox, command) {
     cwd: sandbox.repoRoot,
     env: sandbox.env,
     encoding: 'utf8',
-    timeout: 12000,
+    timeout: WRAPPER_HANG_LIMIT_MS,
   });
 }
 

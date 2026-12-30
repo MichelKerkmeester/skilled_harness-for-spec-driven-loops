@@ -74,6 +74,18 @@ const OPERATOR_INSTRUCTION_FIELD = 'operator_instruction';
 const OPERATOR_MESSAGES_FIELD = 'operator_messages';
 const OPERATOR_MESSAGE_MAX_CHARS = 1000;
 const OPERATOR_MESSAGES_MAX_CHARS = 4000;
+// A cut message ends with this mark inside its own budget rather than on top of it, so every
+// reader can assume the stored text is at most OPERATOR_MESSAGE_MAX_CHARS long.
+const OPERATOR_MESSAGE_CUT_MARK = ' [cut]';
+// A runtime notification reaches the log as a user turn that opens with a tag.
+const OPERATOR_MESSAGE_TAG_PATTERN = /^<\/?[A-Za-z][\w-]*[\s>]/;
+// A login code has no shape of its own, so only a code word beside it or a message that is
+// nothing else tells it from a PR number or a port, and hiding a real number now and then is
+// the accepted cost.
+const LOGIN_CODE_PATTERN = '(?:\\d{6,8}|\\d{3}[ -]\\d{3}|\\d{4}[ -]\\d{4})';
+const LOGIN_CODE_WORD_PATTERN = '\\b(?:(?:pass)?codes?|t?otp|[2m]fa)\\b';
+const LOGIN_CODE_STANDALONE_PATTERN =
+  `(?<![\\w.#-])${LOGIN_CODE_PATTERN}(?![\\w-]|\\.\\d)`;
 const OPEN_CRITERION_PATTERN = /^[ \t]*-[ \t]+\[ \][ \t]+\S/m;
 const GOAL_LOG_PACKET_PATTERN = /specs\/(?:[A-Za-z0-9._-]+\/)+\d{3}-[a-z0-9]+(?:-[a-z0-9]+)*/g;
 const GOAL_LOG_MAX_CANDIDATES = 8;
@@ -1606,10 +1618,6 @@ function noteOperatorInstruction(frontmatter) {
   return decodeOperatorInstruction(frontmatter?.[OPERATOR_INSTRUCTION_FIELD]);
 }
 
-// A cut message ends with this mark inside its own budget rather than on top of it, so every
-// reader can assume the stored text is at most OPERATOR_MESSAGE_MAX_CHARS long.
-const OPERATOR_MESSAGE_CUT_MARK = ' [cut]';
-
 function cutOperatorMessage(text) {
   if (text.length <= OPERATOR_MESSAGE_MAX_CHARS) return text;
   return text.slice(0, OPERATOR_MESSAGE_MAX_CHARS - OPERATOR_MESSAGE_CUT_MARK.length)
@@ -1792,22 +1800,12 @@ async function readOperatorTurns({ runtime, sessionId, cwd, env } = {}) {
 // Hook seeds, interruptions, goal commands and runtime notifications all reach the log as user
 // turns, so a message counts as the operator's own only when it opens with none of their shapes.
 // A tag quoted in the middle of a message is the operator's own words about that tag.
-const OPERATOR_MESSAGE_TAG_PATTERN = /^<\/?[A-Za-z][\w-]*[\s>]/;
-
 function operatorTypedText(text) {
   return !text.startsWith(SEED_TAG)
     && !text.startsWith('[Request interrupted')
     && !/^\/goal(?:\s|$)/.test(text)
     && !OPERATOR_MESSAGE_TAG_PATTERN.test(text);
 }
-
-// A login code has no shape of its own, so only a code word beside it or a message that is
-// nothing else tells it from a PR number or a port, and hiding a real number now and then is
-// the accepted cost.
-const LOGIN_CODE_PATTERN = '(?:\\d{6,8}|\\d{3}[ -]\\d{3}|\\d{4}[ -]\\d{4})';
-const LOGIN_CODE_WORD_PATTERN = '\\b(?:(?:pass)?codes?|t?otp|[2m]fa)\\b';
-const LOGIN_CODE_STANDALONE_PATTERN =
-  `(?<![\\w.#-])${LOGIN_CODE_PATTERN}(?![\\w-]|\\.\\d)`;
 
 function redactLoginCodes(text) {
   if (new RegExp(`^${LOGIN_CODE_STANDALONE_PATTERN}[.!?]?$`).test(text.trim())) {
@@ -1923,26 +1921,6 @@ async function resolveOperatorHistory({
     messages = carried;
   }
   return { instruction, messages };
-}
-
-/**
- * Resolve the operator's instruction for one prepare.
- *
- * The session that opens the loop captures it, and every hop after that copies the note's copy
- * unchanged. A reader that refuses, a missing note or a store that cannot be read stores
- * nothing, so prepare continues exactly as it did before the instruction was carried.
- *
- * @param {Object} options - The session that is preparing.
- * @param {number} [options.hops=0] - Hops this session has completed.
- * @param {string} options.runtime - Runtime that owns the session.
- * @param {string} options.sessionId - The session's identifier.
- * @param {string} options.handoffPath - Note this prepare is handing over with.
- * @param {string} [options.cwd] - Folder the session ran in.
- * @param {NodeJS.ProcessEnv} [options.env=process.env] - Runtime environment.
- * @returns {Promise<string>} The instruction to store, or '' for none.
- */
-async function resolveOperatorInstruction(options = {}) {
-  return (await resolveOperatorHistory(options)).instruction;
 }
 
 /**
@@ -3286,7 +3264,6 @@ module.exports = {
   OPERATOR_MESSAGES_MAX_CHARS,
   noteOperatorInstruction,
   recordOperatorInstruction,
-  resolveOperatorInstruction,
   resolveOperatorHistory,
   noteOperatorMessages,
   recordOperatorMessages,
