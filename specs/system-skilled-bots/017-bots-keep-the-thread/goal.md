@@ -96,7 +96,8 @@ and findings belong here.
 | Item | State | Evidence |
 |------|-------|----------|
 | Specs of the three phases | Done | Each cited line was read in the code on 2026-12-30 |
-| Build | Pending | Waits for the app screens, see the last decision |
+| Build of phase 001 | Running since 2026-12-30, 22:23 | A Mistral 5 Flash run works in its own copy on the server. Nothing is on main yet |
+| Build of phases 002 and 003 | Pending | 002 follows 001. 003 waits for the operator |
 
 ### Deviations and findings
 

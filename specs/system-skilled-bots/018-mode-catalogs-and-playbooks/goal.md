@@ -109,7 +109,9 @@ and findings belong here.
 | Readers of a moved page | Repaired | The capability report reads the hub catalog and the five mode catalogs and prints 45 features. Both root indexes, the READMEs, `SKILL.md`, `ARCHITECTURE.md`, the benchmark README, the old report and the playbook allowlist name the new homes. Playbook, catalog, admission, link and parent-skill checks exit 0 |
 | Specs of the seven phases | Done, 2026-12-30 | Each phase names its pages, its id block, its stand-ins and its checks. 001 is complete, GitHub run 52827290395 is green, 002 to 006 each add the missing pages of one mode, 007 closes the root |
 | Scheduling and status modes | Complete, on main as 7ae7347ec84 and... | Each package had a second review and a read by the lead. The playbook, catalog and link checks exit 0 and the count script prints 0 lost and 0 double |
-| Exit status 7 in the lists of exit codes | Repaired in scheduling and status | Cloud, execution, creation and the hub root still lack it, for the root phase |
+| Cloud mode | Complete, on main as e411a03ffc3 | A second review named one P1 and one P2, both repaired. All package checks exit 0 |
+| Execution mode | Written, the older scenarios are run again | BOT-350 to BOT-359 PASS in the writer's runs. The lead read each page and found three small points |
+| Exit status 7 in the lists of exit codes | Repaired in scheduling, status and cloud | Execution, creation and the hub root still lack it |
 
 ### Deviations and findings
 
@@ -122,6 +124,7 @@ and findings belong here.
 | Routing gold | BOT-001 to BOT-008 and BOT-209 stay at the root. `compiled-route-admission.cjs` reads only the hub playbook |
 | The terminal app | Its pages stay at the root by D1, with the conversations and names an operator checks on the screen |
 | Real gaps, chosen by the lead from the two gap reports | Cloud: free stand-in scenarios with `backend/tests/fixtures/cloud-fake-*.cjs` for the whole job path, the setup script, the throwaway list, an over-size package and the refusals. Creation: private recipe folder, `acceptance.json`, workflow file, `AGENTS.md`, double alias, no checker in this mode. Scheduling: preview, listener and intake jobs, taken port, metered key, tool path, full access. Status: bad `--state`, unknown bot, `--follow`, `inbox --with`, run history, routines. Execution: take back, hold, `--answers`, `--as`, child refusal, cursor, stuck judge, output cap, retry timeout, a grant that always asks, skill proposal. Each mode also gets at least one conversation scenario |
+| `bots cloud --repo` | A fault in the code: the option is accepted and ignored, so the verb reads the repository of the current folder. It gets its own change after this packet |
 | New ids | Unique across the hub and the five modes. Blocks: cloud 230 to 259, creation 260 to 289, scheduling 290 to 329, status 330 to 349, execution 350 to 399 |
 | Place in the work order | After the screens packet and before `017-bots-keep-the-thread`, a choice of the lead. 017 adds features, and their pages then go straight to their mode |
 | Night of 2026-12-30 to 31 | The operator: "We must be able to continue autonomously persisted post in session handover dont wait for me to answer questions, continue as recommended always and push things back to do need human decisions untill i wake up at 06:00". So until 06:00 each session takes the recommended path when it can be undone, asks nothing and parks what needs their own yes on their board. It ends at 06:00 |

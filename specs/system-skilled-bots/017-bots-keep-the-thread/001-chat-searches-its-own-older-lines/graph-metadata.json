@@ -44,14 +44,13 @@
       ".skilled/skills/system-skilled-bots/backend/lib/conversation.ts",
       ".skilled/skills/system-skilled-bots/backend/tests/conversation.vitest.ts",
       ".skilled/skills/system-skilled-bots/backend/tests/cli-chat.vitest.ts",
-      ".skilled/skills/system-skilled-bots/USER-GUIDE.md",
-      ".skilled/skills/system-skilled-bots/feature-catalog/conversations/bot-conversations.md"
+      ".skilled/skills/system-skilled-bots/USER-GUIDE.md"
     ],
     "entities": [],
     "causal_summary": "A chat run gets the newest 40 messages within 8,000 characters",
     "created_at": "2026-12-30T07:11:40Z",
-    "last_save_at": "2026-12-30T07:21:07.928Z",
-    "save_lineage": "graph_only",
+    "last_save_at": "2026-12-30T21:25:26.938Z",
+    "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
@@ -60,13 +59,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:6ac4977d8301fa681c5e558d7ee11994611d0e55b4fa8c9ccd8e896536be30ee",
+    "source_fingerprint": "sha256:7b38dafcd21b6b04ee398f2533fb71fb49208a946d894529e918f068d19adb72",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "aae2bcf067f2356b1583139822dd0121a365604ebccf8a2a94fa07d40465c7c4",
       "plan.md": "a72c05ffe60362cde03caa45a225dc0c7db93ada2812ad36277c916f7ecbef74",
       "tasks.md": "e1269f3491c0e63539dbd2a1d6371b5cb1c0af192b05db4c270c764f1257404b",
-      "implementation-summary.md": "f614eff15d3f9f86157d9fb92eb4238291672fa29c00c7695425ef21a14d45aa"
+      "implementation-summary.md": "e7b628fd5c5d2ec22cfbe30a141ca8e9d8c7e0e4d952386e1dad0f8459cd8bc3"
     },
     "last_active_child_id": null,
     "last_active_at": null

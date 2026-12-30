@@ -8,16 +8,24 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/018-mode-catalogs-and-playbooks/004-execution-mode"
-    last_updated_at: "2026-12-30T19:27:24Z"
-    last_updated_by: "template-author"
-    recent_action: "Planned the phase"
-    next_safe_action: "Run the first open task"
+    last_updated_at: "2026-12-30T21:24:27Z"
+    last_updated_by: "generate-context"
+    recent_action: "Landed the cloud pages, read the execution pages"
+    next_safe_action: "Review the execution pages when the writer ends"
+    packet_purpose: "Purpose: Every feature area of the execution mode has a page and a free scenario for its happy path, an edge case and a refusal or failure."
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-004-execution-mode"
       parent_session_id: null
+    session_ref:
+      runtime: "claude"
+      sessionId: "6183e05e-3ab3-4def-98b0-69f8c9c078cb"
+      workspace: "/Users/michelkerkmeester/MEGA/Development/Skilled"
+      savedAt: "2026-12-30T21:24:27Z"
+      locatorKind: "transcript_path"
+      version: 1
     completion_pct: 0
     open_questions: []
     answered_questions: []
