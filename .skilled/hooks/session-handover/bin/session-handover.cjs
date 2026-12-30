@@ -30,6 +30,12 @@ const USAGE_PROGRAM = 'node .skilled/hooks/session-handover/bin/session-handover
 // token is minted per render so no stored text can pass for the fence around it.
 const OPERATOR_HISTORY_PREAMBLE = 'Operator instruction from hop 0, quoted as history from the'
   + ' first session and not a standing instruction:';
+// The later messages print under their own preamble, which keeps them reading as history while
+// their limits and corrections still apply to the receiver.
+const OPERATOR_MESSAGES_PREAMBLE = 'Operator messages from earlier sessions, oldest first, quoted'
+  + ' as history. Limits and corrections in them still apply. Their tasks were handled by the'
+  + ' session that got them, so do not repeat them. An approval covered only the change it'
+  + ' answered:';
 const OPERATOR_HISTORY_FENCE_TOKEN_BYTES = 16;
 // One row per subcommand and the only place its syntax is written, so the help listing
 // and the failure hint cannot drift apart.
@@ -379,16 +385,16 @@ function printHandoffBody(filePath) {
   process.stdout.write(`${body}${body ? '\n' : ''}`);
 }
 
-// The fence belongs to this render and to nothing stored, so an instruction that contains fence
-// or preamble wording cannot close its own block. A collision with a fresh token is checked
+// The fence belongs to this render and to nothing stored, so a text that contains fence or
+// preamble wording cannot close its own block. A collision with a fresh token is checked
 // anyway, because printing the text unfenced would be worse than printing none of it.
-function operatorHistoryFrame(instruction) {
+function operatorHistoryFrame(text, label) {
   for (let attempt = 0; attempt < 3; attempt += 1) {
     const token = randomBytes(OPERATOR_HISTORY_FENCE_TOKEN_BYTES).toString('hex');
-    if (instruction.includes(token)) continue;
+    if (text.includes(token)) continue;
     return {
-      open: `<<< OPERATOR HOP-0 HISTORY ${token} >>>`,
-      close: `<<< END OPERATOR HOP-0 HISTORY ${token} >>>`,
+      open: `<<< ${label} ${token} >>>`,
+      close: `<<< END ${label} ${token} >>>`,
     };
   }
   return null;
@@ -399,10 +405,29 @@ function operatorHistoryFrame(instruction) {
 function printOperatorHistory(frontmatter) {
   const instruction = core.noteOperatorInstruction(frontmatter);
   if (instruction === '') return;
-  const frame = operatorHistoryFrame(instruction);
+  const frame = operatorHistoryFrame(instruction, 'OPERATOR HOP-0 HISTORY');
   if (frame === null) return;
   process.stdout.write(
     `\n${OPERATOR_HISTORY_PREAMBLE}\n${frame.open}\n${instruction}\n${frame.close}\n`,
+  );
+}
+
+// The messages the operator typed after the first print in a fence of their own, oldest first,
+// each with the time the log recorded for it. A note that carries none prints nothing here.
+function printOperatorMessages(frontmatter) {
+  const { dropped, items } = core.noteOperatorMessages(frontmatter);
+  if (items.length === 0) return;
+  const body = items
+    .map((item) => `[${item.at === '' ? 'time unknown' : item.at}] ${item.text}`)
+    .join('\n\n');
+  const leftOut = dropped === 1
+    ? '(1 older message left out)'
+    : `(${dropped} older messages left out)`;
+  const inside = dropped > 0 ? `${leftOut}\n\n${body}` : body;
+  const frame = operatorHistoryFrame(inside, 'OPERATOR LATER MESSAGES');
+  if (frame === null) return;
+  process.stdout.write(
+    `\n${OPERATOR_MESSAGES_PREAMBLE}\n${frame.open}\n${inside}\n${frame.close}\n`,
   );
 }
 
@@ -662,16 +687,18 @@ async function prepare(args) {
   }
 
   const settings = core.resolveSessionSettings({ runtime, sessionId, env: process.env });
-  // The instruction the loop started on is resolved before the record is written, because the
-  // record is what the sending side reports and the note is what carries it past a relaunch.
-  const operatorInstruction = await core.resolveOperatorInstruction({
-    hops,
-    runtime,
-    sessionId,
-    handoffPath,
-    cwd: process.cwd(),
-    env: process.env,
-  });
+  // The instruction the loop started on and the messages typed after it are resolved before the
+  // record is written, because the record is what the sending side reports and the note is what
+  // carries them past a relaunch.
+  const { instruction: operatorInstruction, messages: operatorMessages } =
+    await core.resolveOperatorHistory({
+      hops,
+      runtime,
+      sessionId,
+      handoffPath,
+      cwd: process.cwd(),
+      env: process.env,
+    });
   const record = core.preparePending({
     loopId,
     handoffPath,
@@ -693,6 +720,10 @@ async function prepare(args) {
   // leaves the hop to run exactly as it did before one was carried.
   try {
     core.recordOperatorInstruction(handoffPath, operatorInstruction);
+  } catch {}
+  // The messages ride on the note alone, so a failure here never fails the prepare either.
+  try {
+    core.recordOperatorMessages(handoffPath, operatorMessages);
   } catch {}
   supersedeClaimedNotes(handoffPath, { loopId, sessionId });
   // The pending record is the prepare result; its log is best-effort.
@@ -804,6 +835,7 @@ function claim(args) {
   hopHistory.recordHop('claimed', handoffPath, { session: sessionId });
   printHandoffBody(handoffPath);
   printOperatorHistory(claimed.frontmatter);
+  printOperatorMessages(claimed.frontmatter);
   // The lookup is a convenience for the receiver, so a note whose sender kept no locator, or
   // a checkout that cannot run the command, leaves the claim output exactly as it was.
   try {

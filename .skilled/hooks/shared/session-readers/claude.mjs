@@ -200,6 +200,29 @@ function injectedFromEntries(entries) {
   return injected;
 }
 
+// The runtime logs a message the operator types while a turn is still running as a
+// queued_command attachment rather than a user entry, so the projected history never
+// carried it. It stays apart here, the way the injected context does, so the projection
+// keeps its shape. Only a human origin counts: task notifications and peer messages are
+// not the operator.
+function queuedFromEntries(entries) {
+  const queued = [];
+  for (const entry of entries) {
+    if (!entry || typeof entry !== 'object') continue;
+    if (entry.isSidechain === true) continue;
+    if (entry.type !== 'attachment' || entry?.attachment?.type !== 'queued_command') continue;
+    if (entry.attachment.commandMode !== 'prompt') continue;
+    if (entry.attachment.origin?.kind !== 'human') continue;
+    const text = attachmentText(entry.attachment.prompt).trim();
+    if (text === '') continue;
+    const timestamp = typeof entry.attachment.timestamp === 'string'
+      ? entry.attachment.timestamp
+      : typeof entry.timestamp === 'string' ? entry.timestamp : '';
+    queued.push({ timestamp, text });
+  }
+  return queued;
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 // 5. LOADER
 // ─────────────────────────────────────────────────────────────────────────────
@@ -265,5 +288,6 @@ export function loadClaudeSession({ sessionId, transcriptPath, ...options } = {}
     },
     records: recordsFromEntries(entries),
     injected: injectedFromEntries(entries),
+    queued: queuedFromEntries(entries),
   };
 }

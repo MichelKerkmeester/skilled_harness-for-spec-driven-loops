@@ -2,13 +2,18 @@
  * Resolve one exact session and return the shared entry list.
  * @param {{ runtime: string, sessionId: string }} options - Runtime and exact id,
  *   plus the runtime-specific locator fields its reader accepts.
- * @returns {Promise<{ ok: true, source: object, items: Array<object> }
+ * @returns {Promise<{ ok: true, source: object, items: Array<object>,
+ *   queued?: Array<{ timestamp: string, text: string }> }
  *   | { ok: false, code: string }>}
  */
 export function readSession(input: any): Promise<{
     ok: true;
     source: object;
     items: Array<object>;
+    queued?: Array<{
+        timestamp: string;
+        text: string;
+    }>;
 } | {
     ok: false;
     code: string;

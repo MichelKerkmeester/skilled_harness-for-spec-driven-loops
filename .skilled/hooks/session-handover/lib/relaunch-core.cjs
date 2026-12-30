@@ -68,6 +68,12 @@ const OPERATOR_INSTRUCTION_MAX_CHARS = 2000;
 // The note is the only artifact that outlives a hop, so it is what carries the instruction; the
 // relaunch record is gone by the time the next session starts.
 const OPERATOR_INSTRUCTION_FIELD = 'operator_instruction';
+// The messages the operator typed after the first travel on the note the same way, each cut to
+// its own budget and the list to a shared one, so a long session cannot grow the note without
+// bound.
+const OPERATOR_MESSAGES_FIELD = 'operator_messages';
+const OPERATOR_MESSAGE_MAX_CHARS = 1000;
+const OPERATOR_MESSAGES_MAX_CHARS = 4000;
 const OPEN_CRITERION_PATTERN = /^[ \t]*-[ \t]+\[ \][ \t]+\S/m;
 const GOAL_LOG_PACKET_PATTERN = /specs\/(?:[A-Za-z0-9._-]+\/)+\d{3}-[a-z0-9]+(?:-[a-z0-9]+)*/g;
 const GOAL_LOG_MAX_CANDIDATES = 8;
@@ -1604,6 +1610,86 @@ function noteOperatorInstruction(frontmatter) {
   return decodeOperatorInstruction(frontmatter?.[OPERATOR_INSTRUCTION_FIELD]);
 }
 
+// A cut message ends with this mark inside its own budget rather than on top of it, so every
+// reader can assume the stored text is at most OPERATOR_MESSAGE_MAX_CHARS long.
+const OPERATOR_MESSAGE_CUT_MARK = ' [cut]';
+
+function cutOperatorMessage(text) {
+  if (text.length <= OPERATOR_MESSAGE_MAX_CHARS) return text;
+  return text.slice(0, OPERATOR_MESSAGE_MAX_CHARS - OPERATOR_MESSAGE_CUT_MARK.length)
+    + OPERATOR_MESSAGE_CUT_MARK;
+}
+
+// The list counts the messages left out, and the oldest go first when the summed text passes
+// the shared budget, because the earliest context is the most replaceable.
+function boundedOperatorMessages(messages) {
+  const held = messages !== null && typeof messages === 'object' ? messages : {};
+  const dropped = Number.isInteger(held.dropped) && held.dropped >= 0 ? held.dropped : 0;
+  const items = [];
+  let total = 0;
+  for (const item of Array.isArray(held.items) ? held.items : []) {
+    const text = cutOperatorMessage(typeof item?.text === 'string' ? item.text : '');
+    items.push({ at: typeof item?.at === 'string' ? item.at : '', text });
+    total += text.length;
+  }
+  let first = 0;
+  while (first < items.length && total > OPERATOR_MESSAGES_MAX_CHARS) {
+    total -= items[first].text.length;
+    first += 1;
+  }
+  return { dropped: dropped + first, items: items.slice(first) };
+}
+
+// The field holds one JSON line, so a value that no longer decodes to the exact shape reads as
+// no messages at all rather than as a list the claim would print half of. A value that decodes
+// is bound again, because the note is a file anyone can edit.
+function noteOperatorMessages(frontmatter) {
+  const none = { dropped: 0, items: [] };
+  const value = frontmatter?.[OPERATOR_MESSAGES_FIELD];
+  if (!nonEmptyString(value)) return none;
+  let parsed;
+  try {
+    parsed = JSON.parse(value);
+  } catch {
+    return none;
+  }
+  if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) return none;
+  if (!Number.isInteger(parsed.dropped) || parsed.dropped < 0) return none;
+  if (!Array.isArray(parsed.items)) return none;
+  const items = [];
+  for (const item of parsed.items) {
+    if (item === null || typeof item !== 'object' || Array.isArray(item)) return none;
+    if (typeof item.at !== 'string' || typeof item.text !== 'string') return none;
+    items.push({ at: item.at, text: item.text });
+  }
+  return boundedOperatorMessages({ dropped: parsed.dropped, items });
+}
+
+/**
+ * Write the operator's later messages onto the hand-off note, the way
+ * recordOperatorInstruction writes the first one.
+ *
+ * @param {string} filePath - Hand-off note to update.
+ * @param {{dropped: number, items: {at: string, text: string}[]}} messages - Messages to store.
+ *   A list with no items removes the field.
+ * @returns {boolean} Whether the note changed.
+ */
+function recordOperatorMessages(filePath, messages) {
+  const bounded = boundedOperatorMessages(messages);
+  return withAppendLock(filePath, () => {
+    const text = readHandoffText(filePath);
+    const { frontmatter } = parseHandoff(text);
+    // A note that is no longer open belongs to another session's claim or to finished work,
+    // so its fields are not this hand-over's to rewrite.
+    if (frontmatter.status !== 'open') return false;
+    const held = Object.hasOwn(frontmatter, OPERATOR_MESSAGES_FIELD);
+    const value = bounded.items.length === 0 ? null : JSON.stringify(bounded);
+    if (value === null ? !held : frontmatter[OPERATOR_MESSAGES_FIELD] === value) return false;
+    writeHandoffUpdate(filePath, updateFrontmatter(text, { [OPERATOR_MESSAGES_FIELD]: value }));
+    return true;
+  });
+}
+
 // Every hop after the first inherits the instruction from the note the session claimed, because
 // its own first message is the claim seed rather than the operator.
 function carriedOperatorInstruction({ handoffPath, sessionId } = {}) {
@@ -1649,38 +1735,172 @@ function sessionReaderLocator({ runtime, sessionId, cwd = process.cwd(), env = p
 }
 
 /**
- * Read the operator's own first turn from the sending session.
+ * Read the operator's own user turns from the sending session, in order.
  *
- * Only the projected user entries are read. The injected context a reader keeps apart is never
- * consulted, and after the first hop that message is the claim seed rather than the operator.
+ * Only the projected user entries are read, and a message the operator typed while a turn
+ * was still running, which the runtime logs as a queued attachment rather than a user
+ * entry, joins the turns after the first in time order. The injected context a reader
+ * keeps apart is never consulted. A reader that refuses, or a store that cannot be read,
+ * returns no turns, so a prepare continues exactly as it did before the turns were carried.
  *
  * @param {Object} options - The session to read.
  * @param {string} options.runtime - Runtime that owns the session.
  * @param {string} options.sessionId - The session's identifier.
  * @param {string} [options.cwd] - Folder the session ran in.
  * @param {NodeJS.ProcessEnv} [options.env=process.env] - Environment carrying the log location.
- * @returns {Promise<string>} The bounded first user turn, or '' when no reader proves one.
+ * @returns {Promise<{at: string, text: string}[]>} The user turns, each with the timestamp the
+ *   log recorded for it or '' when it recorded none, or [] when no reader proves any.
  */
-async function captureOperatorInstruction({ runtime, sessionId, cwd, env } = {}) {
+async function readOperatorTurns({ runtime, sessionId, cwd, env } = {}) {
   try {
     const locator = sessionReaderLocator({ runtime, sessionId, cwd, env });
-    if (locator === null) return '';
+    if (locator === null) return [];
     const readers = await import(
       pathToFileURL(path.join(SESSION_READERS_DIR, 'index.mjs')).href,
     );
     const loaded = await readers.readSession({ runtime, sessionId, ...locator });
-    if (loaded?.ok !== true || !Array.isArray(loaded.items)) return '';
-    const firstTurn = loaded.items.find((item) => item?.role === 'user');
-    if (!Array.isArray(firstTurn?.content)) return '';
-    const text = firstTurn.content
-      .filter((block) => block?.type === 'text' && typeof block.text === 'string')
-      .map((block) => block.text)
-      .join('\n')
-      .trim();
-    return boundedOperatorInstruction(text);
+    if (loaded?.ok !== true || !Array.isArray(loaded.items)) return [];
+    const turns = [];
+    for (const item of loaded.items) {
+      if (item?.role !== 'user' || !Array.isArray(item.content)) continue;
+      const text = item.content
+        .filter((block) => block?.type === 'text' && typeof block.text === 'string')
+        .map((block) => block.text)
+        .join('\n')
+        .trim();
+      if (text === '') continue;
+      turns.push({ at: typeof item.timestamp === 'string' ? item.timestamp : '', text });
+    }
+    if (turns.length === 0) return [];
+    // A queued message stays out of the projected items, so it is merged in here. The
+    // first turn stays first because the capture reads it as the instruction, and only
+    // the turns after it take their time order once a queued message joins them.
+    if (Array.isArray(loaded.queued) && loaded.queued.length > 0) {
+      const [first, ...rest] = turns;
+      const merged = [
+        ...rest,
+        ...loaded.queued.map((item) => ({
+          at: typeof item?.timestamp === 'string' ? item.timestamp : '',
+          text: typeof item?.text === 'string' ? item.text : '',
+        })),
+      ];
+      merged.sort((left, right) => (left.at < right.at ? -1 : left.at > right.at ? 1 : 0));
+      return [first, ...merged];
+    }
+    return turns;
   } catch {
-    return '';
+    return [];
   }
+}
+
+// Hook seeds, interruptions, goal commands and runtime notifications all reach the log as user
+// turns, so a message counts as the operator's own only when it opens with none of their shapes.
+// A tag quoted in the middle of a message is the operator's own words about that tag.
+const OPERATOR_MESSAGE_TAG_PATTERN = /^<\/?[A-Za-z][\w-]*[\s>]/;
+
+function operatorTypedText(text) {
+  return !text.startsWith(SEED_TAG)
+    && !text.startsWith('[Request interrupted')
+    && !/^\/goal(?:\s|$)/.test(text)
+    && !OPERATOR_MESSAGE_TAG_PATTERN.test(text);
+}
+
+// Own messages are redacted before they are cut and stored, so a secret the operator typed
+// never reaches the note in a shape the redactor knows. A redactor that cannot be loaded or that
+// fails stores no own message rather than an unredacted one, and the carried messages were
+// redacted when they were stored. The work goes from the newest message back and stops once the
+// budget is passed, because a long log holds far more messages than a note can carry.
+async function redactOperatorMessages(turns) {
+  try {
+    const { redactText } = await import(
+      pathToFileURL(path.join(HISTORY_ENGINE_DIST, 'core.js')).href,
+    );
+    const items = [];
+    let total = 0;
+    let index = turns.length;
+    while (index > 0 && total <= OPERATOR_MESSAGES_MAX_CHARS) {
+      index -= 1;
+      const text = cutOperatorMessage(redactText(turns[index].text));
+      items.push({ at: turns[index].at, text });
+      total += text.length;
+    }
+    return { dropped: index, items: items.reverse() };
+  } catch {
+    return { dropped: 0, items: [] };
+  }
+}
+
+/**
+ * Resolve the operator's instruction and later messages for one prepare.
+ *
+ * The session that opens the loop captures its first turn as the instruction and carries its
+ * later turns as messages. Every hop after that copies both from the note its session claimed,
+ * because its own first message is the claim seed rather than the operator, and adds its own
+ * later turns to them. A reader that refuses, a missing note or a store that cannot be read
+ * stores nothing, so prepare continues exactly as it did before either was carried. The
+ * messages never throw out of here: a failure leaves the instruction as it was and gives the
+ * carried messages or none.
+ *
+ * @param {Object} options - The session that is preparing.
+ * @param {number} [options.hops=0] - Hops this session has completed.
+ * @param {string} options.runtime - Runtime that owns the session.
+ * @param {string} options.sessionId - The session's identifier.
+ * @param {string} options.handoffPath - Note this prepare is handing over with.
+ * @param {string} [options.cwd] - Folder the session ran in.
+ * @param {NodeJS.ProcessEnv} [options.env=process.env] - Runtime environment.
+ * @returns {Promise<{instruction: string, messages: {dropped: number,
+ *   items: {at: string, text: string}[]}}>} The instruction to store and the messages to store
+ *   with it.
+ */
+async function resolveOperatorHistory({
+  hops = 0,
+  runtime,
+  sessionId,
+  handoffPath,
+  cwd = process.cwd(),
+  env = process.env,
+} = {}) {
+  const turns = await readOperatorTurns({ runtime, sessionId, cwd, env });
+  // A loop started from a printed claim command counts no hops, yet its first message is the
+  // claim seed or a nudge the hook typed, so only a first turn that does not open with the seed
+  // tag makes this the first session. A hop after the first never reads its instruction from
+  // its own log.
+  const firstSession = hops === 0 && turns.length > 0 && !turns[0].text.startsWith(SEED_TAG);
+  let instruction = '';
+  if (firstSession) {
+    instruction = boundedOperatorInstruction(turns[0].text);
+  } else if (hops > 0 || turns.length > 0) {
+    instruction = carriedOperatorInstruction({ handoffPath, sessionId });
+  }
+  let carried = { dropped: 0, items: [] };
+  let messages = carried;
+  try {
+    if (hops > 0 || turns.length > 0) {
+      if (!firstSession && nonEmptyString(handoffPath) && nonEmptyString(sessionId)) {
+        const claimed = lastClaimedNote(handoffPath, sessionId);
+        if (claimed !== null) carried = noteOperatorMessages(claimed);
+      }
+      // A session that claims its own cancelled note gets its own messages back as carried ones.
+      // Those, and any the budget left out before them, are not newer than the newest carried
+      // message, so only newer ones are added and nothing is stored or counted twice.
+      const newest = carried.items.reduce((at, item) => (item.at > at ? item.at : at), '');
+      const untimed = new Set(
+        carried.items.filter((item) => item.at === '').map((item) => item.text),
+      );
+      const own = (firstSession ? turns.slice(1) : turns)
+        .filter((turn) => (turn.at === '' || turn.at > newest) && operatorTypedText(turn.text));
+      const redacted = await redactOperatorMessages(own);
+      const fresh = redacted.items.filter((item) => item.at !== '' || !untimed.has(item.text));
+      messages = boundedOperatorMessages({
+        dropped: carried.dropped + redacted.dropped,
+        items: [...carried.items, ...fresh],
+      });
+    }
+  } catch {
+    // The instruction stands as resolved, and the messages fall back to the carried ones.
+    messages = carried;
+  }
+  return { instruction, messages };
 }
 
 /**
@@ -1699,23 +1919,8 @@ async function captureOperatorInstruction({ runtime, sessionId, cwd, env } = {})
  * @param {NodeJS.ProcessEnv} [options.env=process.env] - Runtime environment.
  * @returns {Promise<string>} The instruction to store, or '' for none.
  */
-async function resolveOperatorInstruction({
-  hops = 0,
-  runtime,
-  sessionId,
-  handoffPath,
-  cwd = process.cwd(),
-  env = process.env,
-} = {}) {
-  if (hops > 0) return carriedOperatorInstruction({ handoffPath, sessionId });
-  const captured = await captureOperatorInstruction({ runtime, sessionId, cwd, env });
-  // A loop started from a printed claim command counts no hops, yet its first message is the
-  // claim seed or a nudge the hook typed, so the instruction is the one the claimed note
-  // carried, not that hook text.
-  if (captured.startsWith(SEED_TAG)) {
-    return carriedOperatorInstruction({ handoffPath, sessionId });
-  }
-  return captured;
+async function resolveOperatorInstruction(options = {}) {
+  return (await resolveOperatorHistory(options)).instruction;
 }
 
 /**
@@ -3054,9 +3259,15 @@ module.exports = {
   specFolderSuffix,
   parseClaimSeed,
   OPERATOR_INSTRUCTION_MAX_CHARS,
+  OPERATOR_MESSAGES_FIELD,
+  OPERATOR_MESSAGE_MAX_CHARS,
+  OPERATOR_MESSAGES_MAX_CHARS,
   noteOperatorInstruction,
   recordOperatorInstruction,
   resolveOperatorInstruction,
+  resolveOperatorHistory,
+  noteOperatorMessages,
+  recordOperatorMessages,
   goalPacketProblem,
   goalSwitchOn,
   goalRoots,

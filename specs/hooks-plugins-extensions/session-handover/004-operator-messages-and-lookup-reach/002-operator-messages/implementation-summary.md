@@ -10,15 +10,15 @@ _memory:
     packet_pointer: "hooks-plugins-extensions/session-handover/004-operator-messages-and-lookup-reach/002-operator-messages"
     last_updated_at: "2026-12-30T07:11:40Z"
     last_updated_by: "template-author"
-    recent_action: "Planned this phase from the research packet"
-    next_safe_action: "Run /speckit:implement on this phase once the operator approves"
+    recent_action: "Built and tested the carried operator messages"
+    next_safe_action: "Confirm the messages in the claim of a live handover"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-002-operator-messages"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 90
     open_questions: []
     answered_questions: []
 ---
@@ -36,7 +36,7 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 002-operator-messages |
-| **Completed** | Not started |
+| **Completed** | Built 2026-12-30, live handover open |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -45,7 +45,7 @@ _memory:
 <!-- ANCHOR:what-built -->
 ## What Was Built
 
-Nothing is built yet. The packet is planned.
+`prepare` stores the messages the operator typed after the first one, with their time, and every later session keeps them. On Claude Code that includes messages typed while a turn runs. `claim` prints them in their own fence, with a label that says limits still apply, tasks are not repeated and an approval covered only its change.
 <!-- /ANCHOR:what-built -->
 
 ---
@@ -53,7 +53,7 @@ Nothing is built yet. The packet is planned.
 <!-- ANCHOR:how-delivered -->
 ## How It Was Delivered
 
-Not started. `/speckit:implement` runs the tasks in `tasks.md`.
+Vibe with Mistral 5 Flash at high wrote it in a copy outside the checkout. The orchestrating session reviewed and corrected it, then tested it in a Linux container on the server.
 <!-- /ANCHOR:how-delivered -->
 
 ---
@@ -64,6 +64,7 @@ Not started. `/speckit:implement` runs the tasks in `tasks.md`.
 | Decision | Why |
 |----------|-----|
 | A 24 hour lookup lifetime instead of a refresh command | Saved state is cleaned at that age, and the lookup stays read-only |
+| Read the messages typed while a turn runs from the queued entries | A read of a real session missed 3 of 8 messages without them |
 | A separate note field for later messages | The first instruction keeps its shape, and older code ignores the new field |
 | Leave one line out instead of merging the compaction hooks | It gives one instruction with the smallest change |
 <!-- /ANCHOR:decisions -->
@@ -75,8 +76,12 @@ Not started. `/speckit:implement` runs the tasks in `tasks.md`.
 
 | Check | Result |
 |-------|--------|
-| Packet documents | `validate.sh <this folder> --strict` |
-| Code and tests | Not started |
+| Handover suite | 1151 passed, 0 failed, 2 skipped |
+| Session reader suite | 83 passed, 0 failed |
+| Read of a real session | all 8 typed messages found in time order, 342 characters, in about 0.3 seconds |
+| `prepare` with a 17 MB log of short messages | about 4 seconds, against 3.5 before the change |
+| Live handover | Open |
+| Packet documents | `validate.sh <this folder> --strict` prints `RESULT: PASSED` |
 <!-- /ANCHOR:verification -->
 
 ---
@@ -84,7 +89,9 @@ Not started. `/speckit:implement` runs the tasks in `tasks.md`.
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
-1. **Measured on Claude sessions only.** Other runtimes share the code path but were not counted.
+1. **Counted on Claude sessions only.** Other runtimes share the code path but were not counted. Messages typed during a turn are read on Claude Code only.
+2. **Redaction knows fixed shapes.** A one-time login code typed as plain text is stored as typed. The notes stay on the machine and git ignores them.
+3. **A note kept outside the loop carries no messages.** It carries no first instruction either.
 <!-- /ANCHOR:limitations -->
 
 ---

@@ -3523,8 +3523,11 @@ const HOP0_INSTRUCTION = [
 ].join('\n');
 
 // A Claude transcript is the one reader store a case can write by hand, so it stands in for the
-// session a hook would read and carries the first user turn the capture looks for.
-function writeSessionLog(sandbox, sessionId, prompt) {
+// session a hook would read and carries the user turns the capture looks for. Later turns the
+// operator typed after the first are appended in order, each with the time the log records. A
+// turn marked `queued` is written as the queued_command attachment the runtime logs for a
+// message typed while a turn is still running, with a human origin unless the turn names one.
+function writeSessionLog(sandbox, sessionId, prompt, laterTurns = []) {
   const configDirectory = path.join(sandbox.root, 'claude-config');
   const logPath = path.join(configDirectory, 'projects', 'sandbox', `${sessionId}.jsonl`);
   const turns = [
@@ -3556,6 +3559,29 @@ function writeSessionLog(sandbox, sessionId, prompt) {
       timestamp: '2026-10-16T11:58:01.000Z',
       message: { role: 'assistant', content: [{ type: 'text', text: 'Understood.' }] },
     },
+    ...laterTurns.map((turn, index) => (turn.queued === true
+      ? {
+        type: 'attachment',
+        uuid: `operator-q${index + 2}`,
+        sessionId,
+        cwd: sandbox.repoRoot,
+        timestamp: turn.at,
+        attachment: {
+          type: 'queued_command',
+          prompt: [{ type: 'text', text: turn.text }],
+          commandMode: 'prompt',
+          origin: { kind: turn.origin ?? 'human' },
+          timestamp: turn.at,
+        },
+      }
+      : {
+        type: 'user',
+        uuid: `operator-u${index + 2}`,
+        sessionId,
+        cwd: sandbox.repoRoot,
+        timestamp: turn.at,
+        message: { role: 'user', content: turn.text },
+      })),
   ];
   fs.mkdirSync(path.dirname(logPath), { recursive: true });
   fs.writeFileSync(logPath, `${turns.map((turn) => JSON.stringify(turn)).join('\n')}\n`);
@@ -3760,4 +3786,365 @@ test('a hop with no claimed note carries nothing rather than guessing', async (t
   });
 
   assert.equal(carried, '');
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// OPERATOR MESSAGES CARRY
+// ─────────────────────────────────────────────────────────────────────────────
+
+test('only the turns the operator typed become messages', async (t) => {
+  const sandbox = createSandbox(t);
+  const env = writeSessionLog(sandbox, SESSION_ID, 'Carry this instruction.', [
+    { at: '2026-10-16T11:59:00.000Z', text: '[session-handover] Context is about 82% full.' },
+    { at: '2026-10-16T11:59:01.000Z', text: '[Request interrupted by user]' },
+    { at: '2026-10-16T11:59:02.000Z', text: '/goal clear' },
+    { at: '2026-10-16T11:59:03.000Z', text: '/goal' },
+    { at: '2026-10-16T11:59:04.000Z', text: '<task-notification> a background task finished' },
+    { at: '2026-10-16T11:59:05.000Z', text: '<cross-session-message> from another session' },
+    { at: '2026-10-16T11:59:06.000Z', text: '</command-name> a closing tag no writer sends' },
+    { at: '2026-10-16T11:59:07.000Z', text: '<plugh-42 a tag shape no writer is known to use' },
+    { at: '2026-10-16T11:59:08.000Z', text: 'Quote a <task-notification> tag in the middle.' },
+    { at: '2026-10-16T11:59:09.000Z', text: '/goals are not a command' },
+  ]);
+
+  const { instruction, messages } = await relaunchCore.resolveOperatorHistory({
+    hops: 0,
+    runtime: 'claude',
+    sessionId: SESSION_ID,
+    handoffPath: writeHandoff(sandbox),
+    cwd: sandbox.repoRoot,
+    env,
+  });
+
+  assert.equal(instruction, 'Carry this instruction.');
+  assert.deepEqual(messages, {
+    dropped: 0,
+    items: [
+      { at: '2026-10-16T11:59:08.000Z', text: 'Quote a <task-notification> tag in the middle.' },
+      { at: '2026-10-16T11:59:09.000Z', text: '/goals are not a command' },
+    ],
+  });
+});
+
+test('a message typed during a turn is stored in time order and a peer one is left out', async (t) => {
+  const sandbox = createSandbox(t);
+  const env = writeSessionLog(sandbox, SESSION_ID, 'Carry this instruction.', [
+    { at: '2026-10-16T11:59:00.000Z', text: 'Limit the work to one packet.' },
+    { at: '2026-10-16T11:59:30.000Z', text: 'Typed while the runtime was still working.', queued: true },
+    {
+      at: '2026-10-16T11:59:45.000Z',
+      text: 'A message from a peer session, not the operator.',
+      queued: true,
+      origin: 'peer',
+    },
+    { at: '2026-10-16T12:00:00.000Z', text: 'Keep the note under two kilobytes.' },
+  ]);
+
+  const { messages } = await relaunchCore.resolveOperatorHistory({
+    hops: 0,
+    runtime: 'claude',
+    sessionId: SESSION_ID,
+    handoffPath: writeHandoff(sandbox),
+    cwd: sandbox.repoRoot,
+    env,
+  });
+
+  assert.deepEqual(messages, {
+    dropped: 0,
+    items: [
+      { at: '2026-10-16T11:59:00.000Z', text: 'Limit the work to one packet.' },
+      { at: '2026-10-16T11:59:30.000Z', text: 'Typed while the runtime was still working.' },
+      { at: '2026-10-16T12:00:00.000Z', text: 'Keep the note under two kilobytes.' },
+    ],
+  });
+});
+
+test('a message over 1000 characters is cut so the mark sits inside the budget', async (t) => {
+  const sandbox = createSandbox(t);
+  const long = `start ${'x'.repeat(relaunchCore.OPERATOR_MESSAGE_MAX_CHARS)}`;
+  const env = writeSessionLog(sandbox, SESSION_ID, 'Carry this instruction.', [
+    { at: '2026-10-16T11:59:00.000Z', text: long },
+  ]);
+
+  const { messages } = await relaunchCore.resolveOperatorHistory({
+    hops: 0,
+    runtime: 'claude',
+    sessionId: SESSION_ID,
+    handoffPath: writeHandoff(sandbox),
+    cwd: sandbox.repoRoot,
+    env,
+  });
+
+  assert.equal(messages.dropped, 0);
+  assert.equal(messages.items.length, 1);
+  const stored = messages.items[0].text;
+  assert.equal(stored.length, relaunchCore.OPERATOR_MESSAGE_MAX_CHARS);
+  assert.equal(
+    stored,
+    `${long.slice(0, relaunchCore.OPERATOR_MESSAGE_MAX_CHARS - ' [cut]'.length)} [cut]`,
+  );
+});
+
+test('the oldest messages are dropped and counted when the list passes 4000 characters', async (t) => {
+  const sandbox = createSandbox(t);
+  const laterTurns = [];
+  for (let index = 0; index < 5; index += 1) {
+    laterTurns.push({
+      at: `2026-10-16T11:59:0${index}.000Z`,
+      text: `${index} ${'y'.repeat(relaunchCore.OPERATOR_MESSAGE_MAX_CHARS - 2)}`,
+    });
+  }
+  const env = writeSessionLog(sandbox, SESSION_ID, 'Carry this instruction.', laterTurns);
+
+  const { messages } = await relaunchCore.resolveOperatorHistory({
+    hops: 0,
+    runtime: 'claude',
+    sessionId: SESSION_ID,
+    handoffPath: writeHandoff(sandbox),
+    cwd: sandbox.repoRoot,
+    env,
+  });
+
+  assert.equal(messages.dropped, 1);
+  assert.deepEqual(
+    messages.items.map((item) => item.at),
+    [
+      '2026-10-16T11:59:01.000Z',
+      '2026-10-16T11:59:02.000Z',
+      '2026-10-16T11:59:03.000Z',
+      '2026-10-16T11:59:04.000Z',
+    ],
+  );
+});
+
+test('a secret the operator typed is stored redacted', async (t) => {
+  const sandbox = createSandbox(t);
+  // The credential is joined from pieces so no scanner flags this file for holding one.
+  const value = ['aB3dE5fG7hJ9kL2m', 'N4pQ6rS8tV1wX3yZ5'].join('');
+  const typed = `Use ${['Authorization: Bearer ', value].join('')} for the call.`;
+  const env = writeSessionLog(sandbox, SESSION_ID, 'Carry this instruction.', [
+    { at: '2026-10-16T11:59:00.000Z', text: typed },
+  ]);
+  const handoffPath = writeHandoff(sandbox);
+
+  const { messages } = await relaunchCore.resolveOperatorHistory({
+    hops: 0,
+    runtime: 'claude',
+    sessionId: SESSION_ID,
+    handoffPath,
+    cwd: sandbox.repoRoot,
+    env,
+  });
+
+  assert.equal(messages.items.length, 1);
+  assert.equal(messages.items[0].text.includes(value), false);
+  assert.notEqual(messages.items[0].text, typed);
+
+  assert.equal(relaunchCore.recordOperatorMessages(handoffPath, messages), true);
+  const stored = parseHandoff(readNote(handoffPath));
+  const read = relaunchCore.noteOperatorMessages(stored.frontmatter);
+  assert.equal(read.items.length, 1);
+  assert.equal(read.items[0].text.includes(value), false);
+});
+
+test('a note round-trips the later messages, dropped count included', (t) => {
+  const sandbox = createSandbox(t);
+  const handoffPath = writeHandoff(sandbox);
+  const messages = {
+    dropped: 2,
+    items: [
+      { at: '2026-10-16T11:59:00.000Z', text: 'Limit the work to one packet.' },
+      { at: '', text: 'Keep the note under two kilobytes.' },
+    ],
+  };
+
+  assert.equal(relaunchCore.recordOperatorMessages(handoffPath, messages), true);
+  const stored = parseHandoff(readNote(handoffPath));
+  assert.deepEqual(relaunchCore.noteOperatorMessages(stored.frontmatter), messages);
+  // The stored line stays one line, so the note's flat frontmatter still parses.
+  assert.equal(stored.frontmatter.status, 'open');
+  assert.equal(
+    readNote(handoffPath).split('\n')
+      .filter((line) => line.startsWith('operator_messages:')).length,
+    1,
+  );
+  assert.equal(relaunchCore.recordOperatorMessages(handoffPath, messages), false);
+
+  // An empty list removes the field.
+  assert.equal(relaunchCore.recordOperatorMessages(handoffPath, { dropped: 0, items: [] }), true);
+  const cleared = parseHandoff(readNote(handoffPath));
+  assert.equal(Object.hasOwn(cleared.frontmatter, relaunchCore.OPERATOR_MESSAGES_FIELD), false);
+
+  // A note that is no longer open is not this hand-over's to rewrite.
+  const claimedPath = writeHandoff(sandbox, {
+    sessionId: 'hop9-session-00000002',
+    status: 'claimed',
+    claimedBy: SESSION_ID,
+  });
+  assert.equal(relaunchCore.recordOperatorMessages(claimedPath, messages), false);
+  assert.equal(
+    Object.hasOwn(
+      parseHandoff(readNote(claimedPath)).frontmatter,
+      relaunchCore.OPERATOR_MESSAGES_FIELD,
+    ),
+    false,
+  );
+});
+
+test('a damaged messages field reads as none', (t) => {
+  const sandbox = createSandbox(t);
+  const handoffPath = writeHandoff(sandbox);
+  const original = readNote(handoffPath);
+  const readWith = (value) => {
+    fs.writeFileSync(
+      handoffPath,
+      original.replace('\n---\n', `\noperator_messages: ${value}\n---\n`),
+    );
+    return relaunchCore.noteOperatorMessages(parseHandoff(readNote(handoffPath)).frontmatter);
+  };
+
+  assert.deepEqual(readWith('not json at all'), { dropped: 0, items: [] });
+  assert.deepEqual(readWith('["not", "an", "object"]'), { dropped: 0, items: [] });
+  assert.deepEqual(readWith('{"dropped": -1, "items": []}'), { dropped: 0, items: [] });
+  assert.deepEqual(readWith('{"dropped": 1.5, "items": []}'), { dropped: 0, items: [] });
+  assert.deepEqual(readWith('{"dropped": 0, "items": "none"}'), { dropped: 0, items: [] });
+  assert.deepEqual(
+    readWith('{"dropped": 0, "items": [{"at": 7, "text": "x"}]}'),
+    { dropped: 0, items: [] },
+  );
+
+  // A field that decodes but is over budget is bound again on the read.
+  const over = [];
+  for (let index = 0; index < 5; index += 1) {
+    over.push({
+      at: `2026-10-16T11:59:0${index}.000Z`,
+      text: 'z'.repeat(relaunchCore.OPERATOR_MESSAGE_MAX_CHARS),
+    });
+  }
+  const rebound = readWith(JSON.stringify({ dropped: 0, items: over }));
+  assert.equal(rebound.dropped, 1);
+  assert.equal(rebound.items.length, 4);
+});
+
+test('a later hop carries the claimed note\'s messages and adds its own, skipping repeats', async (t) => {
+  const sandbox = createSandbox(t);
+  const earlier = writeHandoff(sandbox, { sessionId: 'hop0-session-00000001' });
+  relaunchCore.recordOperatorInstruction(earlier, HOP0_INSTRUCTION);
+  relaunchCore.recordOperatorMessages(earlier, {
+    dropped: 1,
+    items: [{ at: '2026-10-16T11:59:00.000Z', text: 'Limit the work to one packet.' }],
+  });
+  claimHandoff(earlier, { sessionId: SESSION_ID });
+  // The later session's own log repeats one carried message verbatim and types one new turn.
+  const env = writeSessionLog(
+    sandbox,
+    SESSION_ID,
+    `[session-handover] claim and continue handoff ${earlier}`,
+    [
+      { at: '2026-10-16T11:59:00.000Z', text: 'Limit the work to one packet.' },
+      { at: '2026-10-16T12:01:00.000Z', text: 'Keep the note under two kilobytes.' },
+    ],
+  );
+
+  const { instruction, messages } = await relaunchCore.resolveOperatorHistory({
+    hops: 1,
+    runtime: 'claude',
+    sessionId: SESSION_ID,
+    handoffPath: writeHandoff(sandbox, { sessionId: SESSION_ID }),
+    cwd: sandbox.repoRoot,
+    env,
+  });
+
+  assert.equal(instruction, HOP0_INSTRUCTION);
+  assert.deepEqual(messages, {
+    dropped: 1,
+    items: [
+      { at: '2026-10-16T11:59:00.000Z', text: 'Limit the work to one packet.' },
+      { at: '2026-10-16T12:01:00.000Z', text: 'Keep the note under two kilobytes.' },
+    ],
+  });
+});
+
+test('a session that claims its own note again neither repeats nor recounts its messages', async (t) => {
+  const sandbox = createSandbox(t);
+  const laterTurns = [];
+  for (let index = 0; index < 5; index += 1) {
+    laterTurns.push({
+      at: `2026-10-16T11:59:0${index}.000Z`,
+      text: `${index} ${'y'.repeat(relaunchCore.OPERATOR_MESSAGE_MAX_CHARS - 2)}`,
+    });
+  }
+  const ownNote = writeHandoff(sandbox, { sessionId: SESSION_ID });
+  relaunchCore.recordOperatorMessages(ownNote, { dropped: 0, items: laterTurns });
+  claimHandoff(ownNote, { sessionId: SESSION_ID });
+  const env = writeSessionLog(sandbox, SESSION_ID, '[session-handover] claim', laterTurns);
+
+  const { messages } = await relaunchCore.resolveOperatorHistory({
+    hops: 1,
+    runtime: 'claude',
+    sessionId: SESSION_ID,
+    handoffPath: ownNote,
+    cwd: sandbox.repoRoot,
+    env,
+  });
+
+  assert.equal(messages.dropped, 1);
+  assert.deepEqual(messages.items, laterTurns.slice(1));
+});
+
+test('without the redactor no own message is stored and the instruction still is', async (t) => {
+  const sandbox = createSandbox(t);
+  const env = writeSessionLog(sandbox, SESSION_ID, HOP0_INSTRUCTION, [
+    { at: '2026-10-16T11:59:00.000Z', text: 'Limit the work to one packet.' },
+  ]);
+  // A copy of the hook whose history build lacks the module that redacts.
+  const hooks = path.join(__dirname, '..', '..');
+  const copy = path.join(sandbox.root, 'copy', '.skilled');
+  const hook = path.join(copy, 'hooks', 'session-handover');
+  fs.mkdirSync(hook, { recursive: true });
+  fs.symlinkSync(path.join(hooks, '..', 'skills'), path.join(copy, 'skills'), 'dir');
+  fs.symlinkSync(path.join(hooks, 'shared'), path.join(copy, 'hooks', 'shared'), 'dir');
+  fs.cpSync(path.join(hooks, 'session-handover', 'lib'), path.join(hook, 'lib'), { recursive: true });
+  fs.cpSync(
+    path.join(hooks, 'session-handover', 'history', 'dist'),
+    path.join(hook, 'history', 'dist'),
+    { recursive: true, filter: (source) => path.basename(source) !== 'core.js' },
+  );
+  const copied = require(path.join(hook, 'lib', 'relaunch-core.cjs'));
+
+  const { instruction, messages } = await copied.resolveOperatorHistory({
+    hops: 0,
+    runtime: 'claude',
+    sessionId: SESSION_ID,
+    handoffPath: writeHandoff(sandbox),
+    cwd: sandbox.repoRoot,
+    env,
+  });
+
+  assert.equal(instruction, HOP0_INSTRUCTION);
+  assert.deepEqual(messages, { dropped: 0, items: [] });
+});
+
+test('a log with very many messages stores the newest ones and counts the rest', async (t) => {
+  const sandbox = createSandbox(t);
+  const count = 200000;
+  const laterTurns = Array.from({ length: count }, (_, index) => ({
+    at: new Date(Date.UTC(2026, 9, 16, 12) + index).toISOString(),
+    text: 'filler',
+  }));
+  const env = writeSessionLog(sandbox, SESSION_ID, 'Carry this instruction.', laterTurns);
+
+  const { messages } = await relaunchCore.resolveOperatorHistory({
+    hops: 0,
+    runtime: 'claude',
+    sessionId: SESSION_ID,
+    handoffPath: writeHandoff(sandbox),
+    cwd: sandbox.repoRoot,
+    env,
+  });
+
+  const kept = Math.floor(relaunchCore.OPERATOR_MESSAGES_MAX_CHARS / 'filler'.length);
+  assert.equal(messages.items.length, kept);
+  assert.equal(messages.dropped, count - kept);
+  assert.equal(messages.items.at(-1).at, laterTurns.at(-1).at);
 });

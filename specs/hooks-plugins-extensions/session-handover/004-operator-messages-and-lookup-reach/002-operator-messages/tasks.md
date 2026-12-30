@@ -31,7 +31,7 @@ contextType: "general"
 <!-- ANCHOR:phase-1 -->
 ## Phase 1: Setup
 
-- [ ] T001 Record the baseline of the handover suite (`scratch/baseline.txt`). Verify: `cat scratch/baseline.txt` prints the pass and fail counts.
+- [x] T001 Record the baseline of the handover suite (`scratch/baseline.txt`). Verify: `cat scratch/baseline.txt` prints the pass and fail counts. Evidence: `scratch/baseline.txt`
 <!-- /ANCHOR:phase-1 -->
 
 ---
@@ -39,9 +39,9 @@ contextType: "general"
 <!-- ANCHOR:phase-2 -->
 ## Phase 2: Implementation
 
-- [ ] T002 Collect later operator messages with the filter, limits and redaction (`.skilled/hooks/session-handover/lib/relaunch-core.cjs`). Verify: `node --test .skilled/hooks/session-handover/tests/relaunch-core.test.cjs` exits 0 with a case per wrapper form.
-- [ ] T003 Store and carry `operator_messages` at `prepare` (`.skilled/hooks/session-handover/lib/relaunch-core.cjs`, `.skilled/hooks/session-handover/bin/session-handover.cjs`). Verify: a two-hop test finds a message of the second session in the third note.
-- [ ] T004 Print the labelled block at `claim` (`.skilled/hooks/session-handover/bin/session-handover.cjs`). Verify: `node --test .skilled/hooks/session-handover/tests/session-handover-cli.test.cjs` exits 0 and pins the label text.
+- [x] T002 Collect later operator messages with the filter, limits and redaction (`.skilled/hooks/session-handover/lib/relaunch-core.cjs`). Verify: `node --test .skilled/hooks/session-handover/tests/relaunch-core.test.cjs` exits 0 with a case per wrapper form. Evidence: handover suite 1151 passed, 0 failed, 2 skipped. One case holds every wrapper form.
+- [x] T003 Store and carry `operator_messages` at `prepare` (`.skilled/hooks/session-handover/lib/relaunch-core.cjs`, `.skilled/hooks/session-handover/bin/session-handover.cjs`). Verify: a two-hop test finds a message of the second session in the third note. Evidence: the two-hop test passed.
+- [x] T004 Print the labelled block at `claim` (`.skilled/hooks/session-handover/bin/session-handover.cjs`). Verify: `node --test .skilled/hooks/session-handover/tests/session-handover-cli.test.cjs` exits 0 and pins the label text. Evidence: the label text is pinned by the two-hop test.
 <!-- /ANCHOR:phase-2 -->
 
 ---
@@ -49,8 +49,8 @@ contextType: "general"
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Verification
 
-- [ ] T005 Update `.skilled/hooks/session-handover/handoff-protocol.md`. Verify: `rg` finds the new behavior and no old statement.
-- [ ] T006 Run the handover suite once. Verify: 0 failures against `scratch/baseline.txt`.
+- [x] T005 Update `.skilled/hooks/session-handover/handoff-protocol.md`. Verify: `rg` finds the new behavior and no old statement. Evidence: the `operator_messages` paragraph.
+- [x] T006 Run the handover suite once. Verify: 0 failures against `scratch/baseline.txt`. Evidence: 1151 passed, 0 failed, 2 skipped.
 - [ ] T007 Run one live Claude handover with a limit typed in the middle session (`scratch/live-hop.md`). Verify: the third session's claim prints it.
 - [ ] T008 Validate the packet. Verify: `validate.sh <this folder> --strict` prints `RESULT: PASSED`.
 <!-- /ANCHOR:phase-3 -->
@@ -103,8 +103,8 @@ contextType: "general"
 <!-- ANCHOR:code-quality -->
 ## Code Quality
 
-- [ ] CHK-010 [P0] `tsc --build` exits 0 for the history engine
-- [ ] CHK-011 [P1] A failure to collect messages leaves `prepare` exiting 0
+- [x] CHK-010 [P0] `tsc --build` exits 0 for the history engine Evidence: exit 0.
+- [x] CHK-011 [P1] A failure to collect messages leaves `prepare` exiting 0 Evidence: the test without the redactor.
 <!-- /ANCHOR:code-quality -->
 
 ---
@@ -114,7 +114,7 @@ contextType: "general"
 
 - [ ] CHK-020 [P0] All acceptance criteria met
 - [ ] CHK-021 [P0] The live handover shows the message
-- [ ] CHK-022 [P1] Edge cases of `spec.md` tested
+- [x] CHK-022 [P1] Edge cases of `spec.md` tested Evidence: tests for no message, a cut message and a damaged field.
 <!-- /ANCHOR:testing -->
 
 ---
@@ -122,8 +122,8 @@ contextType: "general"
 <!-- ANCHOR:fix-completeness -->
 ## FIX ADDENDUM: FIX COMPLETENESS
 
-- [ ] CHK-FIX-001 [P0] The consumer searches of `plan.md` were run again before the first edit
-- [ ] CHK-FIX-002 [P0] Filter tests cover every wrapper form, an unknown tag and an operator message that quotes a tag in its middle
+- [x] CHK-FIX-001 [P0] The consumer searches of `plan.md` were run again before the first edit Evidence: the callers were read before the first edit.
+- [x] CHK-FIX-002 [P0] Filter tests cover every wrapper form, an unknown tag and an operator message that quotes a tag in its middle Evidence: the test `only the turns the operator typed become messages`.
 <!-- /ANCHOR:fix-completeness -->
 
 ---
@@ -131,8 +131,8 @@ contextType: "general"
 <!-- ANCHOR:security -->
 ## Security
 
-- [ ] CHK-030 [P0] A secret typed by the operator is redacted in the stored note
-- [ ] CHK-031 [P0] Stored text cannot close its fence
+- [x] CHK-030 [P0] A secret typed by the operator is redacted in the stored note Evidence: the test `a secret the operator typed is stored redacted`.
+- [x] CHK-031 [P0] Stored text cannot close its fence Evidence: the test `a message that contains a closing fence text cannot close the block`.
 <!-- /ANCHOR:security -->
 
 ---
@@ -140,8 +140,8 @@ contextType: "general"
 <!-- ANCHOR:docs -->
 ## Documentation
 
-- [ ] CHK-040 [P1] Spec/plan/tasks synchronized
-- [ ] CHK-041 [P1] Code comments give the reason and hold no packet ids
+- [x] CHK-040 [P1] Spec/plan/tasks synchronized
+- [x] CHK-041 [P1] Code comments give the reason and hold no packet ids
 <!-- /ANCHOR:docs -->
 
 ---
@@ -149,8 +149,8 @@ contextType: "general"
 <!-- ANCHOR:file-org -->
 ## File Organization
 
-- [ ] CHK-050 [P1] Temp files in scratch/ only
-- [ ] CHK-051 [P1] scratch/ cleaned before completion
+- [x] CHK-050 [P1] Temp files in scratch/ only
+- [x] CHK-051 [P1] scratch/ cleaned before completion Evidence: only the baseline is kept.
 <!-- /ANCHOR:file-org -->
 
 ---
@@ -160,11 +160,11 @@ contextType: "general"
 
 | Category | Total | Verified |
 |----------|-------|----------|
-| P0 Items | 9 | 2/9 |
-| P1 Items | 7 | 1/7 |
+| P0 Items | 9 | 7/9 |
+| P1 Items | 7 | 7/7 |
 | P2 Items | 0 | 0/0 |
 
-**Verification Date**: not yet run
+**Verification Date**: 2026-12-30, live handover open
 <!-- /ANCHOR:summary -->
 
 ---

@@ -93,7 +93,8 @@ async function load(options) {
  * Resolve one exact session and return the shared entry list.
  * @param {{ runtime: string, sessionId: string }} options - Runtime and exact id,
  *   plus the runtime-specific locator fields its reader accepts.
- * @returns {Promise<{ ok: true, source: object, items: Array<object> }
+ * @returns {Promise<{ ok: true, source: object, items: Array<object>,
+ *   queued?: Array<{ timestamp: string, text: string }> }
  *   | { ok: false, code: string }>}
  */
 export async function readSession(input) {
@@ -105,7 +106,12 @@ export async function readSession(input) {
     const projected = projectEntries(loaded.records);
     if (!projected.ok) return failure('store_unreadable');
 
-    return { ok: true, source: loaded.source, items: projected.items };
+    return {
+      ok: true,
+      source: loaded.source,
+      items: projected.items,
+      ...(Array.isArray(loaded.queued) ? { queued: loaded.queued } : {}),
+    };
   } catch {
     return failure('store_unreadable');
   }
@@ -125,6 +131,7 @@ export async function loadSession(input) {
       source: loaded.source,
       records: loaded.records,
       ...(Array.isArray(loaded.injected) ? { injected: loaded.injected } : {}),
+      ...(Array.isArray(loaded.queued) ? { queued: loaded.queued } : {}),
     };
   } catch {
     return failure('store_unreadable');

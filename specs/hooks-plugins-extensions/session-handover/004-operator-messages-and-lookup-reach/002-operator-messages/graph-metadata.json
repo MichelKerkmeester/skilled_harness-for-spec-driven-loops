@@ -33,7 +33,7 @@
       "only"
     ],
     "importance_tier": "normal",
-    "status": "planned",
+    "status": "in_progress",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -42,12 +42,13 @@
       "implementation-summary.md",
       ".skilled/hooks/session-handover/lib/relaunch-core.cjs",
       ".skilled/hooks/session-handover/bin/session-handover.cjs",
-      ".skilled/hooks/session-handover/handoff-protocol.md"
+      ".skilled/hooks/session-handover/handoff-protocol.md",
+      "scratch/baseline.txt"
     ],
     "entities": [],
     "causal_summary": "A handover carries only the operator's first message of the first session",
     "created_at": "2026-12-30T07:11:39Z",
-    "last_save_at": "2026-12-30T07:14:23.533Z",
+    "last_save_at": "2026-12-30T11:10:03.492Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -57,13 +58,13 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:2a44630a9106442c171796ee51e54f061208422d1fa3486873c07f2b5d03d316",
+    "source_fingerprint": "sha256:d7c79f155e6a7bb87af58f0af9af88c6371da478dff4a84381e445e8082f3e1b",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "20599c9ab15c8a9b3c948aa31489d6429382df37f2869dc31f1e26b101d3876f",
+      "spec.md": "1dc7970d6617013a2927865d1ba275085c3036688487253a4ce23969b75f0cfe",
       "plan.md": "83e77245ca93a5adf9e0b9947a8757725cc707e2d2bbee78f32e9e4fbc3a0ff0",
-      "tasks.md": "0f45a3245837c0a1f5e2f07645332bca39e01af90d6202963dc4330a6c8b8377",
-      "implementation-summary.md": "d799f6666fe12282b24916040b63f75b6e3063d9c6a9549e79d8d1844fdb7f51"
+      "tasks.md": "2ffd4a671fa14660b7e522c77db0b3054e091aa64b2c3a0409cbc18db98ccdc4",
+      "implementation-summary.md": "d0e6d629899c004abc81ec18814314f54228dd96dd2b1a7739316473c3d429cf"
     },
     "last_active_child_id": null,
     "last_active_at": null

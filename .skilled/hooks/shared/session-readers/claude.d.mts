@@ -16,5 +16,9 @@ export function loadClaudeSession({ sessionId, transcriptPath, ...options }?: {}
         source: string;
         text: string;
     }[];
+    queued: {
+        timestamp: any;
+        text: string;
+    }[];
 };
 //# sourceMappingURL=claude.d.mts.map

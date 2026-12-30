@@ -171,3 +171,112 @@ test('OpenCode keeps an operator row that opens with a tag and ignores synthetic
     assert.equal(result.items.find((item) => item.id === 'oc-div')?.content[0].text, '<div>hello</div>');
   });
 });
+
+// A message the operator types while a turn is still running reaches the Claude log as a
+// queued_command attachment rather than a user entry, so it comes back in `queued` and
+// never in the projected items. Only a human origin with commandMode 'prompt' counts.
+test('Claude reads a queued human message apart from the user entries', async () => {
+  await withTempAsync('claude-queued-text', async (root) => {
+    const projectsDir = join(root, 'projects');
+    mkdirSync(projectsDir, { recursive: true });
+    const filePath = join(projectsDir, `${SESSION}.jsonl`);
+    appendJsonLines(filePath, [
+      {
+        type: 'user',
+        uuid: 'claude-user-1',
+        sessionId: SESSION,
+        timestamp: NOW,
+        message: { role: 'user', content: 'first turn' },
+      },
+      {
+        type: 'attachment',
+        uuid: 'claude-queued-list',
+        sessionId: SESSION,
+        timestamp: '2026-12-30T07:11:45.316Z',
+        attachment: {
+          type: 'queued_command',
+          prompt: [{ type: 'text', text: 'Use ask q tool for decisions' }],
+          commandMode: 'prompt',
+          origin: { kind: 'human' },
+          timestamp: '2026-12-30T07:11:42.856Z',
+        },
+      },
+      {
+        type: 'attachment',
+        uuid: 'claude-queued-string',
+        sessionId: SESSION,
+        timestamp: '2026-12-30T07:12:45.316Z',
+        attachment: {
+          type: 'queued_command',
+          prompt: 'Check the diff before committing',
+          commandMode: 'prompt',
+          origin: { kind: 'human' },
+          timestamp: '2026-12-30T07:12:42.856Z',
+        },
+      },
+      {
+        type: 'attachment',
+        uuid: 'claude-queued-peer',
+        sessionId: SESSION,
+        timestamp: '2026-12-30T07:13:45.316Z',
+        attachment: {
+          type: 'queued_command',
+          prompt: 'a message from a peer session',
+          commandMode: 'prompt',
+          origin: { kind: 'peer' },
+          timestamp: '2026-12-30T07:13:42.856Z',
+        },
+      },
+      {
+        type: 'attachment',
+        uuid: 'claude-queued-task',
+        sessionId: SESSION,
+        timestamp: '2026-12-30T07:14:45.316Z',
+        attachment: {
+          type: 'queued_command',
+          prompt: 'a background task finished',
+          commandMode: 'task-notification',
+          origin: { kind: 'human' },
+          timestamp: '2026-12-30T07:14:42.856Z',
+        },
+      },
+      {
+        type: 'attachment',
+        uuid: 'claude-queued-no-origin',
+        sessionId: SESSION,
+        timestamp: '2026-12-30T07:15:45.316Z',
+        attachment: {
+          type: 'queued_command',
+          prompt: 'an entry with no origin at all',
+          commandMode: 'prompt',
+          timestamp: '2026-12-30T07:15:42.856Z',
+        },
+      },
+    ]);
+
+    const options = {
+      runtime: 'claude',
+      sessionId: SESSION,
+      transcriptPath: filePath,
+      claudeRoot: projectsDir,
+    };
+    const expected = [
+      { timestamp: '2026-12-30T07:11:42.856Z', text: 'Use ask q tool for decisions' },
+      { timestamp: '2026-12-30T07:12:42.856Z', text: 'Check the diff before committing' },
+    ];
+
+    const loaded = await loadSession(options);
+    assert.equal(loaded.ok, true);
+    assert.deepEqual(loaded.queued, expected);
+
+    const projected = await readSession(options);
+    assert.equal(projected.ok, true);
+    assert.deepEqual(projected.queued, expected);
+    const itemText = projected.items
+      .flatMap((item) => (Array.isArray(item.content) ? item.content : []))
+      .map((block) => (typeof block?.text === 'string' ? block.text : ''))
+      .join('\n');
+    assert.equal(itemText.includes('Use ask q tool for decisions'), false);
+    assert.equal(itemText.includes('Check the diff before committing'), false);
+  });
+});

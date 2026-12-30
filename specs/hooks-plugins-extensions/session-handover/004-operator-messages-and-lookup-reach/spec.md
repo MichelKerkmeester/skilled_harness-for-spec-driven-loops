@@ -102,7 +102,7 @@ Each child lists its own files.
 | Phase | Folder | Focus | Status |
 |-------|--------|-------|--------|
 | 1 | 001-lookup-reach/ | Lookup works from any folder for 24 hours (Level 1) | Complete |
-| 2 | 002-operator-messages/ | Later operator messages reach every later session (Level 2) | Pending |
+| 2 | 002-operator-messages/ | Later operator messages reach every later session (Level 2) | In Progress: live handover open |
 | 3 | 003-single-recovery-instruction/ | One resume instruction after a compaction (Level 1) | Pending |
 
 ### Phase Transition Rules

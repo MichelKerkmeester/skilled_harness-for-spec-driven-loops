@@ -163,6 +163,7 @@ Main flow:
 Two runtimes also report context that a hook or the runtime added to the session, apart from the operator turns.
 
 - Claude Code reports an attachment entry of type `hook_additional_context`, one entry per attachment.
+- Claude Code also reports a message the operator typed while a turn was still running, which the log holds as a `queued_command` attachment with a human origin, in `queued` apart from the user entries.
 - Pi reports the entry custom type such as `session-start-context` and falls back to `custom_message`.
 
 The Vibe store adds one layer. An interactive session folds its journal into a snapshot generation at each quiet point, then restarts the journal. The reader starts from the generation that the `CURRENT` file names and its chunk files, then applies the journal tail after that generation's `snapshot_sequence`. A compaction folded into a snapshot keeps the snapshot's sequence.
@@ -175,8 +176,8 @@ The history package CLI at `../../session-handover/history/lib/cli.ts` is the on
 
 | Entrypoint | Type | Purpose |
 |---|---|---|
-| `readSession` | Function | Resolve one session and return the projected `HistoryEntry` list. |
-| `loadSession` | Function | Resolve one session and return its raw neutral records, with `injected` when the runtime carries it. |
+| `readSession` | Function | Resolve one session and return the projected `HistoryEntry` list, with `queued` when the runtime carries it. |
+| `loadSession` | Function | Resolve one session and return its raw neutral records, with `injected` and `queued` when the runtime carries them. |
 | `capabilities` | Constant | One row per supported runtime: `status`, `locatorKind` and `storeRoot`. |
 | Per-runtime loaders | Functions | `loadClaudeSession`, `loadCodexSession`, `loadPiSession`, `loadOpenCodeSession` and `loadVibeSession`. |
 | Store-root helpers | Functions | `claudeStoreRoot`, `codexStoreRoot`, `piStoreRoot` and `openCodeStoreRoot`. |

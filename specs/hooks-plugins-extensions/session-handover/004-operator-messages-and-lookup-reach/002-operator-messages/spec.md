@@ -20,7 +20,7 @@ contextType: "general"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1 |
-| **Status** | Planned |
+| **Status** | In Progress |
 | **Created** | 2026-12-30 |
 | **Branch** | `main` |
 | **Parent Spec** | ../spec.md |
@@ -84,6 +84,7 @@ N/A: the counts come from local session logs, read 2026-12-30 by the research pa
 | `.skilled/hooks/session-handover/lib/relaunch-core.cjs` | Modify | Collect, bound, store and read later operator messages |
 | `.skilled/hooks/session-handover/bin/session-handover.cjs` | Modify | Record them at `prepare`, print them at `claim` |
 | `.skilled/hooks/session-handover/handoff-protocol.md` | Modify | State the new behavior |
+| `.skilled/hooks/shared/session-readers/` (`claude.mjs`, `index.mjs`, their declarations, `README.md`) | Modify | Return the messages typed while a turn runs, which Claude Code logs apart |
 <!-- /ANCHOR:scope -->
 
 ---
