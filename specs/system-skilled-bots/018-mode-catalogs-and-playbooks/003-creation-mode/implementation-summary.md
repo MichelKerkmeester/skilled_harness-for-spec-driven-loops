@@ -36,7 +36,7 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 003-creation-mode |
-| **Completed** | Not yet |
+| **Completed** | 2026-12-30 |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -45,7 +45,14 @@ _memory:
 <!-- ANCHOR:what-built -->
 ## What Was Built
 
-Nothing yet. The phase is planned and its work has not started.
+Whoever writes a bot now finds what the acceptance stub, the workflow file and a private recipe folder do, and can test the first two for free.
+
+### Files Changed
+
+| File | Action | Purpose |
+|------|--------|---------|
+| `.skilled/skills/system-skilled-bots/skilled-bot-creation/feature-catalog/` | Modified | Two new pages, one new section and their index rows |
+| `.skilled/skills/system-skilled-bots/skilled-bot-creation/manual-testing-playbook/` | Modified | BOT-260 to BOT-262 and their index rows |
 <!-- /ANCHOR:what-built -->
 
 ---
@@ -53,7 +60,7 @@ Nothing yet. The phase is planned and its work has not started.
 <!-- ANCHOR:how-delivered -->
 ## How It Was Delivered
 
-Not delivered yet.
+One fresh run on the server wrote the pages and a second one reviewed them. Each command block ran in a fresh container without a network, twice. The lead read the package and repaired three wording points.
 <!-- /ANCHOR:how-delivered -->
 
 ---
@@ -75,7 +82,8 @@ Not delivered yet.
 
 | Check | Result |
 |-------|--------|
-| Checks of `acceptance-criteria.md` | Not run |
+| `validate-playbook-package.cjs --strict`, `validate_catalog_package.py` and `check-markdown-links.cjs` | Exit 0 |
+| BOT-260, BOT-261, BOT-262 and the three older scenarios | PASS |
 <!-- /ANCHOR:verification -->
 
 ---
@@ -83,6 +91,6 @@ Not delivered yet.
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
-1. **Pages still missing.** The gaps of `spec.md` section 2 stand until this phase lands.
+1. **The talk itself is not tested.** The block of BOT-262 proves the written bot. Whether the mode names `/doctor:bots` is read by a person.
 <!-- /ANCHOR:limitations -->
 

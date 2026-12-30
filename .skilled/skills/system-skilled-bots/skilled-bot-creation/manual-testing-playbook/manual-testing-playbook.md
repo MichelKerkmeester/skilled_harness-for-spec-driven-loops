@@ -1,7 +1,7 @@
 ---
 title: "skilled-bot-creation: Manual Testing Playbook"
-description: "Operator index for the skilled-bot-creation mode: writing a BOT.md and proving it with the definition checker before anything runs it."
-version: 1.0.0.0
+description: "Operator index for the skilled-bot-creation mode: writing a BOT.md and the files beside it and proving them with the definition checker before anything runs it."
+version: 1.0.1.0
 ---
 
 # skilled-bot-creation: Manual Testing Playbook
@@ -68,9 +68,9 @@ Each scenario stands in one file with its prompt, its commands and its expected 
 
 ---
 
-## 7. BOT AUTHORING (`BOT-009..BOT-011`)
+## 7. BOT AUTHORING (`BOT-009..BOT-011`, `BOT-260..BOT-262`)
 
-Three scenarios on writing a `BOT.md` and proving it with the definition checker before anything runs it.
+Six scenarios on writing a `BOT.md` and the files beside it, and proving them with the definition checker before anything runs them.
 
 ### BOT-009 | New bot from the template passes the definition checker
 
@@ -111,6 +111,45 @@ Expected signals: the checker prints `FAIL: executor-kind-native` with `exit=1`,
 #### Test Execution
 > **Feature File:** [BOT-011](bot-authoring/native-runtime-refused.md)
 
+### BOT-260 | An acceptance.json with a bad outcome is refused
+
+#### Description
+Verify the checker passes a stub that reads and refuses a stub whose outcome is outside the three.
+
+#### Scenario Contract
+Prompt: `I wrote an acceptance.json for my bot. Check it and tell me whether it reads.`
+
+Expected signals: the first check exits 0 with `PASS: acceptance: bots/pb-acc/acceptance.json states what one run of pb-acc should produce`, the second exits 1 with `FAIL: acceptance-invalid: bots/pb-acc/acceptance.json: expect.outcome must be completed, awaiting-decision or refused`.
+
+#### Test Execution
+> **Feature File:** [BOT-260](bot-authoring/acceptance-bad-outcome-refused.md)
+
+### BOT-261 | A workflow file passes the checker and a cycle is refused
+
+#### Description
+Verify the checker passes a workflow file whose steps name parsed bots, and refuses one whose needs form a cycle.
+
+#### Scenario Contract
+Prompt: `I wrote a workflow file that runs two bots in order. Check it and tell me whether the drain can follow it.`
+
+Expected signals: the first check exits 0 with the `workflow`, `workflow-steps` and `workflow-chain` pass lines, the second exits 1 with `FAIL: workflow.needs-cycle: bots/pb-pair.workflow.yaml: needs-cycle (one -> two -> one)`.
+
+#### Test Execution
+> **Feature File:** [BOT-261](bot-authoring/workflow-file-check.md)
+
+### BOT-262 | The create mode writes a bot and names /doctor:bots
+
+#### Description
+Verify a conversation in which the mode writes a `BOT.md` from the template and hands the check to `/doctor:bots`, because it runs no checker itself.
+
+#### Scenario Contract
+Prompt: `Make me a bot called note-digest that sums up the notes folder.`
+
+Expected signals: the conversation names `/doctor:bots` as the next step and runs no checker. The block writes the same file and the checker passes with `exit=0` and no `FAIL:` line.
+
+#### Test Execution
+> **Feature File:** [BOT-262](bot-authoring/create-writes-bot-and-names-doctor.md)
+
 ---
 
 ## 8. AUTOMATED TEST CROSS-REFERENCE
@@ -119,8 +158,10 @@ The runtime's automated suites cover the same behavior with stubbed hosts.
 
 | Test Module | Coverage | Playbook Overlap |
 |---|---|---|
-| `.skilled/skills/system-skilled-bots/backend/tests/bot-check.vitest.ts` | Definition checker invariants | BOT-009, BOT-010 |
+| `.skilled/skills/system-skilled-bots/backend/tests/bot-check.vitest.ts` | Definition checker invariants | BOT-009, BOT-010, BOT-260, BOT-261 |
 | `.skilled/skills/system-skilled-bots/backend/tests/posture.vitest.ts` | Posture refusals | BOT-011 |
+| `.skilled/skills/system-skilled-bots/backend/tests/acceptance.vitest.ts` | Acceptance stub reader and judge | BOT-260 |
+| `.skilled/skills/system-skilled-bots/backend/tests/workflow.vitest.ts` | Workflow file shape and refusals | BOT-261 |
 
 ---
 
@@ -133,3 +174,6 @@ The feature inventory of this mode lives in [`../feature-catalog/feature-catalog
 | BOT-009 | New bot from the template passes the definition checker | Bot Authoring | [BOT-009](bot-authoring/author-and-check-bot.md) | [bot-definition-contract](../feature-catalog/definition/bot-definition-contract.md) |
 | BOT-010 | Definition checker fails each defect by name | Bot Authoring | [BOT-010](bot-authoring/checker-reports-defects.md) | [definition-checker](../feature-catalog/definition/definition-checker.md) |
 | BOT-011 | A bot left on the native runtime is refused before dispatch | Bot Authoring | [BOT-011](bot-authoring/native-runtime-refused.md) | [executor-posture-and-secret-guard](../../skilled-bot-execution/feature-catalog/runs/executor-posture-and-secret-guard.md) |
+| BOT-260 | An acceptance.json with a bad outcome is refused | Bot Authoring | [BOT-260](bot-authoring/acceptance-bad-outcome-refused.md) | [acceptance-stub](../feature-catalog/definition/acceptance-stub.md) |
+| BOT-261 | A workflow file passes the checker and a cycle is refused | Bot Authoring | [BOT-261](bot-authoring/workflow-file-check.md) | [workflow-file](../feature-catalog/definition/workflow-file.md) |
+| BOT-262 | The create mode writes a bot and names /doctor:bots | Bot Authoring | [BOT-262](bot-authoring/create-writes-bot-and-names-doctor.md) | [bot-definition-contract](../feature-catalog/definition/bot-definition-contract.md) |

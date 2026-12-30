@@ -31,8 +31,8 @@ contextType: "general"
 <!-- ANCHOR:phase-1 -->
 ## Phase 1: Setup
 
-- [ ] T001 Confirm the pages of today (`.skilled/skills/system-skilled-bots/skilled-bot-creation/`). Verify: `find .skilled/skills/system-skilled-bots/skilled-bot-creation/manual-testing-playbook -mindepth 2 -name '*.md' | wc -l` prints 3.
-- [ ] T002 Write the brief of the worker with the scope, the id block and the stand-ins (`scratch/brief.md`). Verify: `ls scratch/brief.md` prints the path.
+- [x] T001 Confirm the pages of today (`.skilled/skills/system-skilled-bots/skilled-bot-creation/`). Verify: `find .skilled/skills/system-skilled-bots/skilled-bot-creation/manual-testing-playbook -mindepth 2 -name '*.md' | wc -l` prints 3.
+- [x] T002 Write the brief of the worker with the scope, the id block and the stand-ins (`scratch/brief.md`). Verify: `ls scratch/brief.md` prints the path.
 <!-- /ANCHOR:phase-1 -->
 
 ---
@@ -40,9 +40,9 @@ contextType: "general"
 <!-- ANCHOR:phase-2 -->
 ## Phase 2: Implementation
 
-- [ ] T003 Write the feature pages and their index rows (`.skilled/skills/system-skilled-bots/skilled-bot-creation/feature-catalog/`). Verify: `find .skilled/skills/system-skilled-bots/skilled-bot-creation/feature-catalog -mindepth 2 -name '*.md' | wc -l` prints at least 6.
-- [ ] T004 Write the scenario pages and their index rows (`.skilled/skills/system-skilled-bots/skilled-bot-creation/manual-testing-playbook/`). Verify: `find .skilled/skills/system-skilled-bots/skilled-bot-creation/manual-testing-playbook -mindepth 2 -name '*.md' | wc -l` prints at least 10.
-- [ ] T005 Review the package with a second fresh run (`scratch/review.md`). Verify: the file ends with a line that says 0 open P0 and P1.
+- [x] T003 Write the feature pages and their index rows (`.skilled/skills/system-skilled-bots/skilled-bot-creation/feature-catalog/`). Verify: `find .skilled/skills/system-skilled-bots/skilled-bot-creation/feature-catalog -mindepth 2 -name '*.md' | wc -l` prints 5, and the third subject is a section of `recipe-gallery.md`.
+- [x] T004 Write the scenario pages and their index rows (`.skilled/skills/system-skilled-bots/skilled-bot-creation/manual-testing-playbook/`). Verify: `find .skilled/skills/system-skilled-bots/skilled-bot-creation/manual-testing-playbook -mindepth 2 -name '*.md' | wc -l` prints 6, and `goal.md` section 4 names the four that were dropped.
+- [x] T005 Review the package with a second fresh run (`scratch/review.md`). Verify: the file ends with a line that says 0 open P0 and P1.
 <!-- /ANCHOR:phase-2 -->
 
 ---
@@ -50,9 +50,9 @@ contextType: "general"
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Verification
 
-- [ ] T006 Run every new block in the run lane (`scratch/runs.md`). Verify: the file names each new id with PASS.
-- [ ] T007 Run the package checks (`.skilled/skills/system-skilled-bots/skilled-bot-creation/`). Verify: the playbook, catalog and link checks exit 0.
-- [ ] T008 Run the count script (`.skilled/skills/system-skilled-bots/`). Verify: it prints 0 lost and 0 double.
+- [x] T006 Run every new block in the run lane (`scratch/runs.md`). Verify: the file names each new id with PASS.
+- [x] T007 Run the package checks (`.skilled/skills/system-skilled-bots/skilled-bot-creation/`). Verify: the playbook, catalog and link checks exit 0.
+- [x] T008 Run the count script (`.skilled/skills/system-skilled-bots/`). Verify: it prints 0 lost and 0 double.
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -60,9 +60,9 @@ contextType: "general"
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]`
-- [ ] No `[B]` blocked tasks remaining
-- [ ] Every row of `acceptance-criteria.md` is met
+- [x] All tasks marked `[x]`
+- [x] No `[B]` blocked tasks remaining
+- [x] Every row of `acceptance-criteria.md` is met
 <!-- /ANCHOR:completion -->
 
 ---
@@ -102,8 +102,8 @@ contextType: "general"
 <!-- ANCHOR:code-quality -->
 ## Code Quality
 
-- [ ] CHK-010 [P0] The playbook and catalog checks exit 0
-- [ ] CHK-011 [P1] Each page follows the template of its `sk-doc` mode
+- [x] CHK-010 [P0] The playbook and catalog checks exit 0
+- [x] CHK-011 [P1] Each page follows the template of its `sk-doc` mode
 <!-- /ANCHOR:code-quality -->
 
 ---
@@ -111,8 +111,8 @@ contextType: "general"
 <!-- ANCHOR:testing -->
 ## Testing Checklist
 
-- [ ] CHK-020 [P0] All acceptance criteria met
-- [ ] CHK-021 [P0] The count script prints 0 lost and 0 double
+- [x] CHK-020 [P0] All acceptance criteria met
+- [x] CHK-021 [P0] The count script prints 0 lost and 0 double
 <!-- /ANCHOR:testing -->
 
 ---
@@ -120,7 +120,7 @@ contextType: "general"
 <!-- ANCHOR:security -->
 ## Security
 
-- [ ] CHK-030 [P0] No page holds a key, a token or a real address
+- [x] CHK-030 [P0] No page holds a key, a token or a real address
 <!-- /ANCHOR:security -->
 
 ---
@@ -128,7 +128,7 @@ contextType: "general"
 <!-- ANCHOR:docs -->
 ## Documentation
 
-- [ ] CHK-040 [P1] Each index names every page of its package
+- [x] CHK-040 [P1] Each index names every page of its package
 <!-- /ANCHOR:docs -->
 
 ---
@@ -136,7 +136,7 @@ contextType: "general"
 <!-- ANCHOR:file-org -->
 ## File Organization
 
-- [ ] CHK-050 [P1] Work files stand only in `scratch/`
+- [x] CHK-050 [P1] Work files stand only in `scratch/`
 <!-- /ANCHOR:file-org -->
 
 ---
@@ -146,8 +146,8 @@ contextType: "general"
 
 | Category | Total | Verified |
 |----------|-------|----------|
-| P0 Items | 6 | 2/6 |
-| P1 Items | 3 | 0/3 |
+| P0 Items | 6 | 6/6 |
+| P1 Items | 3 | 3/3 |
 | P2 Items | 0 | 0/0 |
 
 **Verification Date**: 2026-12-30

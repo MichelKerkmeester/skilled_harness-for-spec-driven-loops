@@ -51,10 +51,10 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `find .skilled/skills/system-skilled-bots/skilled-bot-creation/feature-catalog -mindepth 2 -name '*.md' | wc -l` prints at least 6, and `find .skilled/skills/system-skilled-bots/skilled-bot-creation/manual-testing-playbook -mindepth 2 -name '*.md' | wc -l` prints at least 10. A worker that drops a planned page because the code or an existing page speaks against it records the reason in `goal.md` section 4.
-- [ ] Each new command block ran on the server with the definition checker, which starts no model and printed what its page expects.
-- [ ] Each claim of a new page agrees with the code, checked by a second fresh run and by the lead.
-- [ ] `node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/validate-playbook-package.cjs --strict`, `python3 .skilled/skills/sk-doc/sk-create-feature-catalog/scripts/validate_catalog_package.py` and `node .skilled/skills/system-spec-kit/runtime/cli/check-markdown-links.cjs` exit 0.
+- [x] `find .skilled/skills/system-skilled-bots/skilled-bot-creation/feature-catalog -mindepth 2 -name '*.md' | wc -l` prints at least 6, and `find .skilled/skills/system-skilled-bots/skilled-bot-creation/manual-testing-playbook -mindepth 2 -name '*.md' | wc -l` prints at least 10. A worker that drops a planned page because the code or an existing page speaks against it records the reason in `goal.md` section 4.
+- [x] Each new command block ran on the server with the definition checker, which starts no model and printed what its page expects.
+- [x] Each claim of a new page agrees with the code, checked by a second fresh run and by the lead.
+- [x] `node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/validate-playbook-package.cjs --strict`, `python3 .skilled/skills/sk-doc/sk-create-feature-catalog/scripts/validate_catalog_package.py` and `node .skilled/skills/system-spec-kit/runtime/cli/check-markdown-links.cjs` exit 0.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -71,11 +71,15 @@ and findings belong here.
 | Item | State | Evidence |
 |------|-------|----------|
 | Plan | Done | `spec.md`, `plan.md` and `tasks.md` are written |
-| Work | Pending | Not started |
+| Work | Done | Two feature pages, one new section and the scenarios BOT-260 to BOT-262 |
+| Review | Done | `scratch/review.md` ends with 0 open P0 and P1. Its three P2 points are repaired |
 
 ### Deviations and findings
 
 | Item | Note |
 |------|------|
-| None | Nothing diverged so far |
+| Private recipe folder | A section of `recipe-gallery.md`, because that page owns recipes. BOT-206 of the hub already proves it, so no new scenario |
+| Recipe folder that is a link | No scenario. Only the agent route of `/bots:create` refuses it. `loadRecipe` in `scripts/recipe-instantiate.cjs` follows the link and writes the bot, seen in the run lane and confirmed by the reviewer. The gate of the same script skips a linked folder. An open fault, handled on its own |
+| `AGENTS.md` over its limit | No scenario. BOT-167 of the execution mode proves it |
+| Double alias | No scenario. BOT-164 of the execution mode proves it |
 <!-- /ANCHOR:log -->

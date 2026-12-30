@@ -6,7 +6,7 @@ trigger_phrases:
   - "bot recipes"
   - "bots create --recipe"
   - "recipe-instantiate.cjs"
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # Recipe gallery (/bots:create --recipe)
@@ -44,6 +44,10 @@ The software factory has its own queue bots: `factory-ticket`, `factory-review`,
 
 `/bots:create <bot-id> --recipe <name>` copies `bot.txt` to `bots/<bot-id>/BOT.md` and fills each token. `:confirm` asks for each unnamed parameter with its prompt. `:auto` takes the value the request names or else the default and stops when a required parameter has no value. The route stops when the bot already exists or a value holds a line break, a double brace or a character outside letters, digits, space and `. _ / * , @ + -`. `--recipes-dir <path>` reads the recipe from a private folder. A skill that the recipe names and this copy does not hold is left out of the new file, and the result names it. The route runs no shell command. It prints the recipe's operator commands, runs none of them and leaves the definition check to `/doctor:bots`.
 
+### The private recipe folder
+
+`--recipes-dir <path>` beside `--recipe <name>` reads the recipe from a private folder instead of the gallery. The route reads `<path>/<name>/bot.txt` and `recipe.json` from that folder and applies the same checks as a gallery recipe. A relative path starts at the current working directory. The route stops with STATUS=FAIL, naming the path, when the folder is missing or when the recipe folder is a link. The script takes the same flag for a fill and for the gate, so a private folder gets the same gate as the gallery: `node scripts/recipe-instantiate.cjs --check --recipes-dir <path>`.
+
 ### The script
 
 `node scripts/recipe-instantiate.cjs <recipe> <checkout-root> [--param <name>=<value>]... [--samples] [--recipes-dir <path>]` makes the same kind of copy without the command. It refuses an invalid bot id, an existing bot, an unsafe value and a `bots` path that passes through a symbolic link. It leaves out a referenced skill whose whole skill the tree does not ship and prints an `INFO:` line for it. It then runs the definition checker on the new bot. A passing bot gets one `COMMAND:` line per operator command. A failing bot stays on disk with advice on how to fix or remove it and the exit is 1. A refusal exits 2. First-run setup loads the same module.
@@ -75,6 +79,7 @@ The software factory has its own queue bots: `factory-ticket`, `factory-review`,
 | `.skilled/skills/system-skilled-bots/backend/tests/recipe-smoke.vitest.ts` | Vitest | Each recipe on disk filled and run once through the stub executor with the network denied |
 | `.skilled/skills/system-skilled-bots/backend/tests/factory-recipes.vitest.ts` | Vitest | The posture, gate result and approve command of each factory recipe |
 | `.skilled/skills/system-skilled-bots/manual-testing-playbook/factory/factory-recipes-pass-the-gate.md` | Manual playbook | BOT-207 every factory recipe passes the gate |
+| `.skilled/skills/system-skilled-bots/manual-testing-playbook/factory/private-recipe-folder.md` | Manual playbook | BOT-206 a bot made from a recipe in a private folder |
 
 ---
 

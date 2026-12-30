@@ -1,16 +1,16 @@
 ---
 title: "skilled-bot-creation: Feature Catalog"
-description: "Current-state inventory of the skilled-bot-creation mode: writing a bot: the definition contract, the checker that proves it and the recipes that fill it."
+description: "Current-state inventory of the skilled-bot-creation mode: writing a bot: the definition contract, the checker that proves it, the recipes that fill it, the acceptance stub and the workflow file."
 trigger_phrases:
   - "skilled-bot-creation feature catalog"
   - "bot creation features"
   - "bot creation inventory"
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # skilled-bot-creation: Feature Catalog
 
-This document is the current feature inventory for writing a bot: the definition contract, the checker that proves it and the recipes that fill it. Each entry summarizes one shipped capability and links to a per-feature reference that carries its source files and tests. The shared foundations, the hub routing, the terminal screen and the software factory stand in the [hub catalog](../../feature-catalog/feature-catalog.md).
+This document is the current feature inventory for writing a bot: the definition contract, the checker that proves it, the recipes that fill it, the acceptance stub beside a bot and the workflow file beside the bot folders. Each entry summarizes one shipped capability and links to a per-feature reference that carries its source files and tests. The shared foundations, the hub routing, the terminal screen and the software factory stand in the [hub catalog](../../feature-catalog/feature-catalog.md).
 
 ---
 
@@ -67,4 +67,36 @@ General recipes and software factory recipes ship under `assets/recipes/`, each 
 #### Source Files
 
 See [`definition/recipe-gallery.md`](definition/recipe-gallery.md) for the recipes, their format and the gate, with full implementation and test file listings.
+
+---
+
+### Acceptance stub
+
+#### Description
+
+States what one run of a bot should produce, in an optional file beside its BOT.md that only an operator-named run reads.
+
+#### Current Reality
+
+`bots/<id>/acceptance.json` sits beside the `BOT.md` and holds a required `expect` with an `outcome` of `completed`, `awaiting-decision` or `refused`, an optional `answerContains` list that only a `completed` outcome may carry, and an optional `prompt` of at most 4,096 bytes. Only `bots run <id> --acceptance` turns a stub into a run, after one COST line and a `--yes` gate. The checker reads each stub and prints `acceptance` or fails `acceptance-invalid` with the cause, and runs nothing. The create mode may write the stub and never runs it.
+
+#### Source Files
+
+See [`definition/acceptance-stub.md`](definition/acceptance-stub.md) for the stub shape, the refusals and the on-request run, with full implementation and test file listings.
+
+---
+
+### Workflow file
+
+#### Description
+
+Declares a chain of bot steps in one YAML file beside the bot folders, which the checker reads and the drain follows once an operator approves it.
+
+#### Current Reality
+
+`bots/<workflow-id>.workflow.yaml` holds `what`, an optional event `start` and `steps`, each naming a bot, the precheck that bot declares and the steps it `needs`. The checker prints `workflow`, `workflow-steps` and `workflow-chain` lines and fails a bad file under `workflow.<reason>`, a cycle in `needs` included. Once an operator approves the file's sha256 with `bots workflow approve`, the drain queues each later step after every step it needs has completed, at most 8 steps per chain run and each once. An edit stops the chain until it is approved again.
+
+#### Source Files
+
+See [`definition/workflow-file.md`](definition/workflow-file.md) for the file shape, the refusals and the chain, with full implementation and test file listings.
 

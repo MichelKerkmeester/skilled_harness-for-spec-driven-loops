@@ -34,19 +34,22 @@
       "scenarios"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
-      "implementation-summary.md"
+      "implementation-summary.md",
+      "scratch/brief.md",
+      "scratch/review.md",
+      "scratch/runs.md"
     ],
     "entities": [],
     "causal_summary": "Three scenarios cover the template, the defects and the native runtime",
     "created_at": "2026-12-30T19:27:22Z",
-    "last_save_at": "2026-12-30T19:55:25.968Z",
+    "last_save_at": "2026-12-30T20:40:08.686Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -57,13 +60,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:c6fc41d797021e1d3fef63add30493d11690d7394775013bcb6229d416e4989d",
+    "source_fingerprint": "sha256:3b693fb08a59a5173d60a1b68adb62a2a1dcf2a3f47351a04ac0f34b73596fe5",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "bd9f021bc737926d0496a36bde2777829da50cf33f67a3624dcb20262bb84005",
-      "plan.md": "372e483afbf55d4911c6dd318bd0a19f4f0bac858c610e8fe20c09e7ff0cfd9d",
-      "tasks.md": "848bd73f939f3531eb15bffdc06e85a733a1161cbe41a5e020311d4b075aa51a",
-      "implementation-summary.md": "a23e4e43b3501cb4849dcc7ed89552e78e69d370f4ace8934d76d9d5f3b48674"
+      "spec.md": "420015a50e2eaf58b4b1ec69a27138964d90f050bf6ff6c920e632e6c64a38c7",
+      "plan.md": "83d2df69ff16cb32784fd6f8d993af5afbfc8e3b7c6f333c5617c2ea80088dfb",
+      "tasks.md": "83ad88c083d9a99e3ce3ca993e73f210e59a00c60d950607849c6dc67d333545",
+      "implementation-summary.md": "ae101d34ab16d91ab869acdd9639b55b1a36242fdec80a8372be9382f417fb4e"
     },
     "last_active_child_id": null,
     "last_active_at": null
