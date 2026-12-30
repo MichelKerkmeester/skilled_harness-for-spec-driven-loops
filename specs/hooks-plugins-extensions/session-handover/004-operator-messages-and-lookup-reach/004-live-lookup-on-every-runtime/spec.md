@@ -73,11 +73,11 @@ Since 2026-12-29 Pi is a compiled binary, so `process.execPath` names Pi itself.
 - Report Vibe tool calls and their results to the lookup
 - Offer the lookup when a note names no folder
 - Leave the instruction file Codex injects out of the operator's messages
+- Start the orphan sweep of OpenCode with Node
 - Refuse a hand-over under an id that is not the running Codex session's
 - Run three counted live handovers on each runtime
 
 ### Out of Scope
-- `.opencode/plugins/session-cleanup.js`, which also uses `process.execPath` - not checked under a compiled host
 - The "new release" dialog that can hold a relaunched Vibe session - Vibe has no supported way to skip it for one start
 
 ### Files to Change
@@ -85,6 +85,7 @@ Since 2026-12-29 Pi is a compiled binary, so `process.execPath` names Pi itself.
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|
 | `.skilled/hooks/session-handover/pi/session-handover.ts` | Modify | Relaunch helper runs under Node |
+| `.opencode/plugins/session-cleanup.js`, `.opencode/plugins/tests/session-cleanup.test.cjs` | Modify | The orphan sweep runs under Node, with its test |
 | `.pi/types/node-globals.d.ts` | Modify | The type of `process.versions` for the Pi entry check |
 | `.skilled/hooks/goal/pi/goal-context.ts` | Modify | Goal command runs under Node |
 | `.skilled/skills/system-spec-kit/runtime/hooks/pi/lib/claude-hook-adapter.ts` | Modify | Session hooks run under Node |

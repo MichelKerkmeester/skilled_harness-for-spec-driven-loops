@@ -280,11 +280,14 @@ async function sessionCleanupPlugin(input = {}, overrides = {}) {
       runScript(entry.path, `guard ${entry.path}`, entry.args)
         .then((result) => boundedText(`${result.stdout || ''}\n${result.stderr || ''}`))
     ));
+    // A compiled OpenCode reports its own binary as process.execPath, and that binary answers a
+    // script path with a usage error instead of running it.
+    const nodeCommand = process.versions.bun ? 'node' : process.execPath;
     runs.push(
       isSweepDisabled()
         ? Promise.resolve('[session-cleanup] orphan daemon sweep skipped: kill-switch-disabled')
         : runProcess(
-          process.execPath,
+          nodeCommand,
           [PROCESS_SWEEP_SCRIPT, 'apply'],
           'orphan daemon sweep',
         ).then((result) => boundedText(`${result.stdout || ''}\n${result.stderr || ''}`)),

@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary"
-description: "The history lookup works in a live handover on all five runtimes, after five repairs."
+description: "The history lookup works in a live handover on all five runtimes, after six repairs."
 trigger_phrases:
   - "live lookup on every runtime implementation summary"
 importance_tier: "normal"
@@ -56,13 +56,14 @@ _memory:
 <!-- ANCHOR:what-built -->
 ## What Was Built
 
-A fresh session on Claude Code, Codex, OpenCode, Pi or Vibe can look up what the earlier session's tools returned. The live test found five defects, and each is repaired with a regression test.
+A fresh session on Claude Code, Codex, OpenCode, Pi or Vibe can look up what the earlier session's tools returned. The live test found five defects and a check of the same pattern found a sixth. Each is repaired with a regression test.
 
 1. **Pi opened endless Pi processes.** Pi is a compiled binary, so a hook that started a helper with `process.execPath` started Pi again. Four places now start Node.
 2. **Vibe lost every tool result.** Its reader returned no tool call and no result. It now pairs them.
 3. **A note without a `cwd` line hid the lookup.** The receiver's folder now stands in.
 4. **Codex carried `AGENTS.md` as the operator's instruction.** The reader now leaves that injected text out.
 5. **A Codex hand-over could wait for ever.** The sender ran `uuidgen` for its session id, as `handoff.md` told it to. The Stop hook then found a record for another session and did nothing. `prepare` and `keep` now read `CODEX_THREAD_ID` and refuse another id, naming the right one.
+6. **The orphan sweep of OpenCode never ran.** OpenCode 2.7.0 answers a script path with a usage error, so `.opencode/plugins/session-cleanup.js` now starts Node. The sweep is off by default and only reports.
 
 `spec.md` lists the changed files.
 <!-- /ANCHOR:what-built -->
@@ -134,8 +135,7 @@ The 13 failures of the full suite were 2 killer tests and 11 wrapper tests that 
 
 1. **A model can still miss.** One Codex receiver had the lookup and did not find the word.
 2. **Only Codex and Claude Code give their commands a session id.** On OpenCode and Pi the nudge passes it, and a made-up id there is still accepted.
-3. **`.opencode/plugins/session-cleanup.js` also uses `process.execPath`.** It was not checked under a compiled host.
-4. **Vibe's "new release" dialog can hold a relaunched session** until someone answers it. The operator asked to skip it for relaunched sessions only, and Vibe 3.2.8 has no supported way. `enable_update_checks = false`, in the config or as `VIBE_ENABLE_UPDATE_CHECKS`, still shows a release that Vibe already found. Only `dismissed_version` in Vibe's own cache hides it, and that hides it from the operator's own starts too. "Continue with current version" sets that value, so the dialog holds at most one start per release.
+3. **Vibe's "new release" dialog can hold a relaunched session** until someone answers it. The operator asked to skip it for relaunched sessions only, and Vibe 3.2.8 has no supported way. `enable_update_checks = false`, in the config or as `VIBE_ENABLE_UPDATE_CHECKS`, still shows a release that Vibe already found. Only `dismissed_version` in Vibe's own cache hides it, and that hides it from the operator's own starts too. "Continue with current version" sets that value, so the dialog holds at most one start per release.
 <!-- /ANCHOR:limitations -->
 
 ---

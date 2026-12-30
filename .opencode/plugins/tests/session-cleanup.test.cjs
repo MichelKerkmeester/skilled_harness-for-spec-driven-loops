@@ -205,6 +205,37 @@ describe('session-cleanup plugin lifecycle', () => {
     assert.match(output.system[0], /delayed guard warning/);
   });
 
+  test('starts the orphan sweep with Node when the host is a compiled binary', async (t) => {
+    const versionsDescriptor = Object.getOwnPropertyDescriptor(process.versions, 'bun');
+    const previousSwitch = process.env.SPECKIT_SESSION_START_ORPHAN_SWEEP;
+    t.after(() => {
+      if (versionsDescriptor) Object.defineProperty(process.versions, 'bun', versionsDescriptor);
+      else delete process.versions.bun;
+      if (previousSwitch === undefined) delete process.env.SPECKIT_SESSION_START_ORPHAN_SWEEP;
+      else process.env.SPECKIT_SESSION_START_ORPHAN_SWEEP = previousSwitch;
+    });
+    Object.defineProperty(process.versions, 'bun', { value: '1.3.14', configurable: true });
+    process.env.SPECKIT_SESSION_START_ORPHAN_SWEEP = '1';
+    const sweepCommands = [];
+    const plugin = await loadPlugin();
+    const hooks = await plugin({ directory: '/workspace' }, {
+      spawn(command, args) {
+        if (args[1] === 'apply') sweepCommands.push(command);
+        const child = fakeChild();
+        setImmediate(() => finishChild(child));
+        return child;
+      },
+      spawnSync() {
+        return successfulResult();
+      },
+      writeDiagnostic() {},
+    });
+
+    await hooks.event({ event: { type: 'session.created', properties: { info: { id: 'compiled-host' } } } });
+
+    assert.deepEqual(sweepCommands, ['node']);
+  });
+
   test('starts startup guards concurrently', async () => {
     const guardChildren = [];
     let activeGuards = 0;

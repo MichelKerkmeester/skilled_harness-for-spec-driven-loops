@@ -38,10 +38,11 @@
       "plan.md",
       "tasks.md",
       "implementation-summary.md",
+      ".opencode/plugins/session-cleanup.js",
       "scratch/hop.sh",
       "scratch/score.mjs",
-      ".opencode/plugins/session-cleanup.js",
       ".skilled/hooks/session-handover/pi/session-handover.ts",
+      ".opencode/plugins/tests/session-cleanup.test.cjs",
       ".pi/types/node-globals.d.ts",
       ".skilled/hooks/goal/pi/goal-context.ts",
       ".skilled/skills/system-spec-kit/runtime/hooks/pi/lib/claude-hook-adapter.ts",
@@ -52,13 +53,12 @@
       ".skilled/hooks/session-handover/runtime-behavior.md",
       ".skilled/commands/speckit/handoff.md",
       ".skilled/hooks/shared/session-readers/codex.mjs",
-      ".skilled/hooks/shared/session-readers/vibe.mjs",
-      ".skilled/hooks/session-handover/pi/session-handover.test.ts"
+      ".skilled/hooks/shared/session-readers/vibe.mjs"
     ],
     "entities": [],
     "causal_summary": "The history lookup had been proven live on Claude Code only",
     "created_at": "2026-12-30T14:00:01Z",
-    "last_save_at": "2026-12-30T15:09:51.523Z",
+    "last_save_at": "2026-12-30T15:24:37.759Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -67,13 +67,13 @@
       "tasks.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:7edfb77c0e1aece14470d507da78d674a363010a6b4d24f2b5104cc9be2e4f6a",
+    "source_fingerprint": "sha256:26603cc35763a4ac4227cbafa43eb6d8a43a404d15c052d2e9e24607f8af87dc",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "9f527f43e770a232a9b5ca8850fda3110616253ec54c00c29ac89d0d5250e150",
+      "spec.md": "701a78559a5d738c29315a1c162e240ba2e851c5b6690f80d040397c5c29ee06",
       "plan.md": "95b15476fc9ae64b56cf3c0bc4ccc34c44fd49b2e6e6e7f4a75b28216149cbe6",
       "tasks.md": "2b8ea061b3d5bbb3d22fb6e47ed9f81d4b35d4ec73e64e000fa15e523d47590c",
-      "implementation-summary.md": "ed4c34bc480a39a851d631fff1beedb9774b2c9aa2a9c74acbcac70ad18444a5"
+      "implementation-summary.md": "543e424b64eab282769cb62eb37867f9404cf642765bbf9b5a4eaa10d68ad70e"
     },
     "last_active_child_id": null,
     "last_active_at": null
