@@ -1,7 +1,7 @@
 ---
 title: "BOT-181 -- A schedule installed through the Linux seams writes a persistent systemd timer, fires its service command and is removed"
 description: "This scenario proves that the installer's systemd seams hold a first install with no unit written, write a service and a timer with Persistent=true on enable through systemctl --user, run the bot when the service's command is started as systemd would start it, and remove the units on disable and the job file on uninstall, all against a fake systemctl so nothing reaches the host."
-version: 1.0.7.0
+version: 1.0.8.0
 ---
 
 # BOT-181 -- A schedule installed through the Linux seams writes a persistent systemd timer, fires its service command and is removed
@@ -83,6 +83,7 @@ case "$2" in
   disable) rm -f "$SYSTEMCTL_ENABLED/$unit" ;;
   is-enabled) test -e "$SYSTEMCTL_ENABLED/$unit" ;;
   show) printf 'ActiveState=inactive\nExecMainStartTimestampMonotonic=0\nExecMainStatus=0\n' ;;
+  show-environment) printf 'PATH=/usr/bin:/bin\n' ;;
   *) exit 64 ;;
 esac
 FAKE
@@ -160,7 +161,7 @@ rm -rf "$W"
 - `newline in a path: systemd-job-invalid WorkingDirectory`.
 - `fire: bots: pb-timer run <run id> completed exit=0`.
 - `disable: ok` then `units: none`, and `uninstall: ok` then `job file: gone`, and `drive: exit=0`.
-- The `systemctl calls:` list holds `--user daemon-reload`, `--user enable --now <label>.timer`, `--user is-enabled --quiet <label>.timer` and `--user disable --now <label>.timer`, and then `0` with `non-user calls: exit=1`.
+- The `systemctl calls:` list holds, in order: `--user show-environment`, which is the install reading the user manager's environment for the metered-key check. Then `--user daemon-reload` and `--user enable --now <label>.timer` from the enable. Then `--user show <label>.service -p ActiveState -p ExecMainStartTimestampMonotonic -p ExecMainStatus` from the enable's read-back. Then `--user is-enabled --quiet <label>.timer` and `--user disable --now <label>.timer` from the disable. Then the same `show` and `is-enabled --quiet` calls again as the bootout stops the job. Then a final `--user daemon-reload`. The count of calls that do not start with `--user` is `0`, with `non-user calls: exit=1`.
 - External: the same lines, with the fire one short model call.
 
 ### Evidence

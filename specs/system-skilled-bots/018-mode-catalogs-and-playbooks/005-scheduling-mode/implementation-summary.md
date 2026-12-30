@@ -36,7 +36,7 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 005-scheduling-mode |
-| **Completed** | Not yet |
+| **Completed** | 2026-12-30 |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -45,7 +45,14 @@ _memory:
 <!-- ANCHOR:what-built -->
 ## What Was Built
 
-Nothing yet. The phase is planned and its work has not started.
+Whoever schedules a bot can now test the preview, the listener and intake jobs, each refusal before an install and the full access grant for free.
+
+### Files Changed
+
+| File | Action | Purpose |
+|------|--------|---------|
+| `.skilled/skills/system-skilled-bots/skilled-bot-scheduling/feature-catalog/` | Modified | The section on the metered key and its index text |
+| `.skilled/skills/system-skilled-bots/skilled-bot-scheduling/manual-testing-playbook/` | Modified | BOT-290 to BOT-297, the repaired BOT-181 and their index rows |
 <!-- /ANCHOR:what-built -->
 
 ---
@@ -53,7 +60,7 @@ Nothing yet. The phase is planned and its work has not started.
 <!-- ANCHOR:how-delivered -->
 ## How It Was Delivered
 
-Not delivered yet.
+One fresh run on the server wrote the pages and a second one reviewed them. Each command block ran in a fresh container without a network, twice. The lead read the whole diff and repaired the two points of the review.
 <!-- /ANCHOR:how-delivered -->
 
 ---
@@ -75,7 +82,8 @@ Not delivered yet.
 
 | Check | Result |
 |-------|--------|
-| Checks of `acceptance-criteria.md` | Not run |
+| `validate-playbook-package.cjs --strict`, `validate_catalog_package.py` and `check-markdown-links.cjs` | Exit 0 |
+| BOT-290 to BOT-297 and BOT-181 | PASS |
 <!-- /ANCHOR:verification -->
 
 ---
@@ -83,6 +91,7 @@ Not delivered yet.
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
-1. **Pages still missing.** The gaps of `spec.md` section 2 stand until this phase lands.
+1. **Linux only.** Each block ran on Linux through the stand-ins. The macOS lines of BOT-294 and BOT-296 were read against the code and not run.
+2. **Not run.** BOT-021, BOT-036 and BOT-038 need the real scheduler of a Mac, and BOT-208 needs the `age` tool.
 <!-- /ANCHOR:limitations -->
 

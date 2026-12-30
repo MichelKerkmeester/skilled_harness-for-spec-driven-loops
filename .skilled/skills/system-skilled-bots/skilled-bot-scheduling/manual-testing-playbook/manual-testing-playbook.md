@@ -1,7 +1,7 @@
 ---
 title: "skilled-bot-scheduling: Manual Testing Playbook"
 description: "Operator index for the skilled-bot-scheduling mode: previewing, installing, holding and removing a schedule, the routine block, and the switches that pause or disable a bot."
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # skilled-bot-scheduling: Manual Testing Playbook
@@ -49,8 +49,9 @@ Each scenario stands in one file with its prompt, its commands and its expected 
 
 - Each scenario gives one bash block, run in order in one shell. A block that builds a throwaway world removes it in its last step.
 - `pbots <verb> ...` runs `.skilled/bin/bots.cjs` with HOME inside the world, PATH starting at the stub executor and `--repo` pointing into the world. The block defines it.
+- BOT-290 through BOT-297 also load the stand-in scheduler intercept, `backend/tests/fixtures/launchctl-intercept.cjs`, with node's `--require`, so their install verbs answer through it and touch no real launchd or systemd. BOT-294 puts a small world-local wrapper in front of that intercept to seed a metered key.
 - `records` prints one line per run record under the world's state root: run id, bot id, exit reason, exit class, delivery entries, worktree path and worktree evidence, separated by ` | `.
-- `echo "exit=$?"` after a command shows its exit status: 0 completed, 1 run failure, 2 usage, 3 recursion guard, 4 refused before dispatch, 5 awaiting decision, 6 a chat message that waits for a busy bot or its provider, 70 internal error.
+- `echo "exit=$?"` after a command shows its exit status: 0 completed, 1 run failure, 2 usage, 3 recursion guard, 4 refused before dispatch, 5 awaiting decision, 6 a chat message that waits for a busy bot or its provider, 7 host too busy for a backup, 70 internal error.
 
 ---
 
@@ -64,15 +65,15 @@ Each scenario stands in one file with its prompt, its commands and its expected 
 
 ## 6. SUB-AGENT ORCHESTRATION AND WAVE PLANNING
 
-- BOT-020, BOT-035, BOT-037, BOT-039, BOT-181 and BOT-208 build their own temp world, so they can run side by side.
+- BOT-020, BOT-035, BOT-037, BOT-039, BOT-181, BOT-208 and BOT-290 through BOT-297 build their own temp world, so they can run side by side.
 - BOT-021, BOT-036 and BOT-038 run one at a time and after all others, because each writes into the account's launchd domain. BOT-036 holds that domain for minutes while it waits for its slot. Confirm every removal step ran before the wave ends.
 - No wave may run from inside an AI runtime session.
 
 ---
 
-## 7. SCHEDULE LIFECYCLE (`BOT-020..BOT-021`, `BOT-181`, `BOT-208`)
+## 7. SCHEDULE LIFECYCLE (`BOT-020..BOT-021`, `BOT-181`, `BOT-208`, `BOT-290..BOT-297`)
 
-Four scenarios on stopping and scheduling a bot, BOT-181 through the Linux systemd seams. BOT-208 loses a host and comes back on another one from an encrypted backup. BOT-021 writes into the account's launchd domain, and it ends by removing what it installed. BOT-036 and BOT-038 install launchd jobs too, and the wave plan runs all three one at a time.
+Twelve scenarios on stopping and scheduling a bot, BOT-181 through the Linux systemd seams. BOT-208 loses a host and comes back on another one from an encrypted backup. BOT-021 writes into the account's launchd domain, and it ends by removing what it installed. BOT-036 and BOT-038 install launchd jobs too, and the wave plan runs all three one at a time. BOT-290 through BOT-297 preview a schedule, install the reserved-id jobs held, refuse a bad channel, a bad provider, a taken port, a metered key and a missing host tool, install with and without `--full-access`, and pause a weekday schedule in a conversation. They load the stand-in scheduler intercept, so they touch no real scheduler.
 
 ### BOT-020 | Pause and disable stop a bot's runs until lifted
 
@@ -125,6 +126,110 @@ Expected signals: `bots: backup written to <file> (<n> bytes, <n> files)` with `
 
 #### Test Execution
 > **Feature File:** [BOT-208](schedule-lifecycle/host-backup-restore.md)
+
+### BOT-290 | A schedule previews its next fire times and refuses a start that is not cron
+
+#### Description
+Verify a preview prints the phrase, the cron and the next five fire times, and that a manual start and the drain id are refused.
+
+#### Scenario Contract
+Prompt: `Show me when my weekday bot would fire, and why my manual bot cannot be scheduled.`
+
+Expected signals: `bots: pb-weekday fires weekdays 09:00 (0 9 * * 1-5) in <zone>` then five `<time>` lines with `exit=0`, `bots: schedule-not-cron: pb-manual has a manual start, so it has no schedule to preview` and `bots: schedule-not-cron: drain has no bot schedule`, each with `exit=4`, `calls: none`, and both counts `0`.
+
+#### Test Execution
+> **Feature File:** [BOT-290](schedule-lifecycle/schedule-preview-and-not-cron-refusal.md)
+
+### BOT-291 | A listener job installs held and a bad channel is refused
+
+#### Description
+Verify a listener job installs held on first install with its channel in the job arguments, and that a channel no listener job runs is refused.
+
+#### Scenario Contract
+Prompt: `Keep my Telegram listener alive, and tell me why my made-up channel cannot have one.`
+
+Expected signals: `bots: installed com.skilled.bots.local_2fbots-playbook.listen-telegram at <job file>` then `bots: held disabled (first-install); nothing fires until: bots enable listen:telegram` with `exit=0`, the job arguments naming `channel`, `listen` and `telegram`, the record printing `"hold": "first-install"`, and `bots: listen-channel-invalid: expected telegram, slack, signal, whatsapp, ntfy, discord, teams, webpush, imessage, sms, email, matrix` with `exit=4` and both counts `0`.
+
+#### Test Execution
+> **Feature File:** [BOT-291](schedule-lifecycle/listener-job-held-and-bad-channel.md)
+
+### BOT-292 | An intake job installs held and a bad provider is refused
+
+#### Description
+Verify an intake job installs held on first install with its provider and default port in the job arguments, and that a provider the intake does not serve is refused.
+
+#### Scenario Contract
+Prompt: `Keep the GitHub intake listener alive, and tell me why my made-up provider cannot have one.`
+
+Expected signals: `bots: installed com.skilled.bots.local_2fbots-playbook.intake-github at <job file>` then `bots: held disabled (first-install); nothing fires until: bots enable intake:github` with `exit=0`, the job arguments naming `intake`, `listen`, `github`, `--port` and `47800`, the record printing `"agent": "intake"`, and `bots: intake-provider-invalid: expected clickup, github, linear` with `exit=4` and both counts `0`.
+
+#### Test Execution
+> **Feature File:** [BOT-292](schedule-lifecycle/intake-job-held-and-bad-provider.md)
+
+### BOT-293 | A taken intake port is refused
+
+#### Description
+Verify a port another installed intake job holds is refused, so is a port one of the hub's own service jobs binds, and a free port installs.
+
+#### Scenario Contract
+Prompt: `Give my second intake job the same port as the first, and give my third the Signal daemon's port.`
+
+Expected signals: the first install held with `exit=0`, `bots: intake-port-taken: port 47800 is held by local/bots-playbook intake:github; pick another with --port; nothing changed` and `bots: intake-port-taken: port 8080 is held by the Signal daemon; pick another with --port; nothing changed`, each with `exit=4`, the refused counts `0` with the record count `1`, and the free-port install held with `exit=0` and the record count `2`.
+
+#### Test Execution
+> **Feature File:** [BOT-293](schedule-lifecycle/intake-port-taken-refusal.md)
+
+### BOT-294 | A metered key in the scheduler's environment is refused
+
+#### Description
+Verify an install is refused when the scheduler's environment names a metered provider key, and that `--metered` installs anyway.
+
+#### Scenario Contract
+Prompt: `Install my bot while this machine's scheduler holds a metered API key.`
+
+Expected signals: `bots: metered-key-in-unit: the job's environment names MISTRAL_API_KEY, which bills an API budget; remove it from the scheduler's environment, or pass --metered to choose metered billing. Nothing changed` with `exit=4` and a job file count of `0`, then the `--metered` install held with `exit=0`, and the call log holding one `["--user","show-environment"]` line from the refused install.
+
+#### Test Execution
+> **Feature File:** [BOT-294](schedule-lifecycle/metered-key-refusal.md)
+
+### BOT-295 | A host tool that is not on the path is refused
+
+#### Description
+Verify a daemon job whose host tool is not on PATH is refused, and that the same install succeeds once the tool is on PATH and is pinned by its absolute path.
+
+#### Scenario Contract
+Prompt: `Install the Signal daemon job on this machine.`
+
+Expected signals: `bots: tool-path-invalid: daemon:signal needs its host tool on PATH or an absolute path to it: run bots setup channel signal; nothing changed` with `exit=4` and a job file count of `0`, then the second install held with `exit=0` and the grep printing the stand-in tool's absolute path inside the world.
+
+#### Test Execution
+> **Feature File:** [BOT-295](schedule-lifecycle/tool-path-refusal.md)
+
+### BOT-296 | An install with and without --full-access
+
+#### Description
+Verify an install without the flag records no grant and writes no marker, the flag without a tty is refused, and the flag under a tty records the grant and writes the marker.
+
+#### Scenario Contract
+Prompt: `Install my bot with full access, and then without it.`
+
+Expected signals: the first install held with `exit=0`, `record` printing `"fullAccess": false` and `marker` printing `0` with `grep-exit=1`, the uninstall printing `bots: removed com.skilled.bots.local_2fbots-playbook.pb-full.0` with `exit=0`, the flag without a tty printing `bots: --full-access needs a tty` with `exit=2` and a job file count of `0`, and the install under the tty held with `exit=0`, `record` printing `"fullAccess": true` and `marker` printing `1` with `grep-exit=0`.
+
+#### Test Execution
+> **Feature File:** [BOT-296](schedule-lifecycle/full-access-grant.md)
+
+### BOT-297 | A person asks for a weekday schedule and pauses it
+
+#### Description
+Verify a conversation that asks for a weekday schedule ends with the job installed held, and that a later pause refuses the run and leaves its switch file.
+
+#### Scenario Contract
+Prompt: `Put my bot on a weekday schedule, but do not let it fire yet. Then pause it for now.`
+
+Expected signals: the preview printing `bots: pb-weekday fires weekdays 09:00 (0 9 * * 1-5) in <zone>` with `exit=0`, the install held with `exit=0`, the pause printing `bots: pb-weekday paused` with `exit=0`, the run printing `bots: pb-weekday refused before dispatch (paused)` with `exit=4`, the find printing the switch file ending in switches/pb-weekday.paused.json, and the record grep printing `"hold": "first-install"`.
+
+#### Test Execution
+> **Feature File:** [BOT-297](schedule-lifecycle/weekday-schedule-conversation-pause.md)
 
 ---
 
@@ -206,11 +311,14 @@ The runtime's automated suites cover the same behavior with stubbed hosts.
 | Test Module | Coverage | Playbook Overlap |
 |---|---|---|
 | `.skilled/skills/system-skilled-bots/backend/tests/runner.vitest.ts` | Manual runs and records | BOT-020 |
-| `.skilled/skills/system-skilled-bots/backend/tests/switches.vitest.ts` | Pause and disable switches | BOT-020 |
-| `.skilled/skills/system-skilled-bots/backend/tests/installer.vitest.ts` | Install, hold and uninstall | BOT-021 |
+| `.skilled/skills/system-skilled-bots/backend/tests/switches.vitest.ts` | Pause and disable switches | BOT-020, BOT-297 |
+| `.skilled/skills/system-skilled-bots/backend/tests/installer.vitest.ts` | Install, hold, uninstall and the preflight refusals | BOT-021, BOT-291, BOT-292, BOT-293, BOT-294, BOT-295, BOT-296 |
+| `.skilled/skills/system-skilled-bots/backend/tests/cli-run.vitest.ts` | The schedule preview, its refusals and the no-tty `--full-access` refusal | BOT-290, BOT-296 |
+| `.skilled/skills/system-skilled-bots/backend/tests/cron-translator.vitest.ts` | The preview's fire times | BOT-290 |
+| `.skilled/skills/system-skilled-bots/backend/tests/event-intake.vitest.ts` | The intake providers and their ports | BOT-292, BOT-293 |
 | `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/routine.vitest.ts` | Routine blocks, cron slots, until and the floor | BOT-035, BOT-036, BOT-037, BOT-038 |
 | `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/routine-state.vitest.ts` | Fatigue and the routine switches | BOT-039 |
-| `.skilled/skills/system-skilled-bots/backend/tests/systemd-backend.vitest.ts` | Golden systemd units and the install transaction through the Linux seams | BOT-181 |
+| `.skilled/skills/system-skilled-bots/backend/tests/systemd-backend.vitest.ts` | Golden systemd units and the install transaction through the Linux seams | BOT-181, BOT-294 |
 
 ---
 
@@ -229,3 +337,11 @@ The feature inventory of this mode lives in [`../feature-catalog/feature-catalog
 | BOT-039 | Ten consecutive failures fatigue a bot and one enable brings it back | Routines | [BOT-039](routines/fatigue-after-ten-failures.md) | [routine-layer](../feature-catalog/routines/routine-layer.md) |
 | BOT-181 | A schedule installed through the Linux seams writes a persistent systemd timer, fires its service command and is removed | Schedule Lifecycle | [BOT-181](schedule-lifecycle/systemd-timer-backend.md) | [launchd-installer](../feature-catalog/scheduling/launchd-installer.md) |
 | BOT-208 | Lose a host and come back on another one | Schedule Lifecycle | [BOT-208](schedule-lifecycle/host-backup-restore.md) | [launchd-installer](../feature-catalog/scheduling/launchd-installer.md) |
+| BOT-290 | A schedule previews its next fire times and refuses a start that is not cron | Schedule Lifecycle | [BOT-290](schedule-lifecycle/schedule-preview-and-not-cron-refusal.md) | [launchd-installer](../feature-catalog/scheduling/launchd-installer.md) |
+| BOT-291 | A listener job installs held and a bad channel is refused | Schedule Lifecycle | [BOT-291](schedule-lifecycle/listener-job-held-and-bad-channel.md) | [launchd-installer](../feature-catalog/scheduling/launchd-installer.md) |
+| BOT-292 | An intake job installs held and a bad provider is refused | Schedule Lifecycle | [BOT-292](schedule-lifecycle/intake-job-held-and-bad-provider.md) | [launchd-installer](../feature-catalog/scheduling/launchd-installer.md) |
+| BOT-293 | A taken intake port is refused | Schedule Lifecycle | [BOT-293](schedule-lifecycle/intake-port-taken-refusal.md) | [launchd-installer](../feature-catalog/scheduling/launchd-installer.md) |
+| BOT-294 | A metered key in the scheduler's environment is refused | Schedule Lifecycle | [BOT-294](schedule-lifecycle/metered-key-refusal.md) | [launchd-installer](../feature-catalog/scheduling/launchd-installer.md) |
+| BOT-295 | A host tool that is not on the path is refused | Schedule Lifecycle | [BOT-295](schedule-lifecycle/tool-path-refusal.md) | [launchd-installer](../feature-catalog/scheduling/launchd-installer.md) |
+| BOT-296 | An install with and without --full-access | Schedule Lifecycle | [BOT-296](schedule-lifecycle/full-access-grant.md) | [launchd-installer](../feature-catalog/scheduling/launchd-installer.md) |
+| BOT-297 | A person asks for a weekday schedule and pauses it | Schedule Lifecycle | [BOT-297](schedule-lifecycle/weekday-schedule-conversation-pause.md) | [stop-switches](../feature-catalog/operator-loop/stop-switches.md) |
