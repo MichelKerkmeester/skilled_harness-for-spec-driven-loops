@@ -12,7 +12,7 @@ trigger_phrases:
   - "pi opencode-go deepseek route"
 importance_tier: normal
 contextType: implementation
-version: 1.5.23.0
+version: 1.5.24.0
 ---
 
 # cli-pi Providers, Models & Invocation
@@ -82,7 +82,7 @@ OpenCode Go gateway passthrough. It carries two models. DeepSeek V4.1 Flash is t
 
 | Model id | Notes |
 |----------|-------|
-| `deepseek-v4.1-flash` | DeepSeek V4.1 Flash 1214 release. Reasoning and images, context 1M, output 384K. Pin `--thinking max`, the tier this route carries. **The deep-loop fan-out reaches this route through the provider-qualified literal `opencode-go/deepseek-v4.1-flash`**, which dispatches as `--model opencode-go/deepseek-v4.1-flash` at `--thinking max`. It is the cli-pi default. |
+| `deepseek-v4.1-flash` | DeepSeek V4.1 Flash 1214 release. Reasoning and images, context 1M, output 384K. Pin `--thinking max`, the tier this route carries. **The deep-loop fan-out reaches this route through the provider-qualified literal `opencode-go/deepseek-v4.1-flash`**, which dispatches as `--model opencode-go/deepseek-v4.1-flash` at the effort the lineage names, or at `--thinking max` when it names none. It is the cli-pi default. |
 | `muse-ember-1.1` | Meta's Muse Ember 1.1. Reasoning and images, context 1M, output 270K. **Pi 1.10.0 ships a stale catalog** that lists only `muse-ember-1.1-free`, which the gateway now refuses with `410 ModelDeprecated ... Use muse-ember-1.1 instead`, and a request for the bare id resolves to that stale row. `.pi/models.json` therefore declares `muse-ember-1.1` under its `opencode-go` block, priced at Meta's list rate of $0.07 in, $0.35 out and $0.002 cached per million tokens. It takes all six `--thinking` levels from `minimal` to `max` (§4). On 2026-12-17 `pi -p --offline --model opencode-go/muse-ember-1.1` replied `OK` at each of the six. The deep-loop fan-out reaches it through the provider-qualified literal `opencode-go/muse-ember-1.1`. The Zen id `opencode/muse-ember-1.1-free` is off this roster, because the gateway answers Pi with `429 FreeUsageLimitError` and says free models work only in OpenCode |
 
 ### mistral

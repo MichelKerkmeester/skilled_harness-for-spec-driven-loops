@@ -1,6 +1,6 @@
 ---
 name: system-deep-loop
-version: 2.3.20.0
+version: 2.3.21.0
 description: "Routes research, review and loop modes through registry-selected packets."
 allowed-tools: [Read, Write, Edit, Bash, Grep, Glob, Task, WebFetch]
 ---

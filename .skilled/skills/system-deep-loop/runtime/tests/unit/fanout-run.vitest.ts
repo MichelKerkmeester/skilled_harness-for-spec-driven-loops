@@ -2189,12 +2189,12 @@ describe('fanout-run.cjs — cli-pi adapter', () => {
         opts,
       ) as { command: string; args: string[]; effectiveConfig: { model: string } };
       expect(command.command).toBe('pi');
-      // DeepSeek Flash (provider-prefixed, or the -latest / -vision-exp variants) is pinned to
-      // its route's top thinking tier, so they always carry --thinking even when the
+      // DeepSeek Flash (provider-prefixed, or the -latest / -vision-exp variants) defaults to
+      // its route's top thinking tier, so it carries --thinking even though the
       // lineage names no reasoningEffort. The other picker ids carry no --thinking here.
-      const isFlashPinned = /(^|\/)(deepseek-v4-flash(-latest|-vision-exp)?|deepseek-v4\.1-flash)$/.test(model);
+      const defaultsToMax = /(^|\/)(deepseek-v4-flash(-latest|-vision-exp)?|deepseek-v4\.1-flash)$/.test(model);
       const modelSelector = selectorByModel[model] ?? `${provider}/${model}`;
-      const expectedArgs = isFlashPinned
+      const expectedArgs = defaultsToMax
         ? ['-p', '--offline', '--model', modelSelector, '--thinking', 'max', 'bounded prompt']
         : ['-p', '--offline', '--model', modelSelector, 'bounded prompt'];
       expect(command.args).toEqual(expectedArgs);
@@ -2261,7 +2261,7 @@ describe('fanout-run.cjs — cli-pi adapter', () => {
     )).toThrowError(/cli-pi model 'deepseek-v4\.1-flash' is not in the enforced allowlist/);
   });
 
-  it('routes the opencode-go DeepSeek literal as its own selector, pinned to max', () => {
+  it('routes the opencode-go DeepSeek literal as its own selector at the effort it names', () => {
     const binDir = makeTempDir('fanout-run-pi-opencode-go-');
     writeStubBinary(binDir, 'pi');
     const opts = { env: { ...process.env, PATH: `${binDir}:${process.env.PATH ?? ''}` } };
@@ -2269,11 +2269,11 @@ describe('fanout-run.cjs — cli-pi adapter', () => {
       { kind: 'cli-pi', model: 'opencode-go/deepseek-v4.1-flash', reasoningEffort: 'high' },
       'p', 'workspace-write', 'default', opts,
     ) as { args: string[]; effectiveConfig: { model: string; reasoningEffort: string | null } };
-    expect(command.args).toEqual(['-p', '--offline', '--model', 'opencode-go/deepseek-v4.1-flash', '--thinking', 'max', 'p']);
-    expect(command.effectiveConfig.reasoningEffort).toBe('max');
+    expect(command.args).toEqual(['-p', '--offline', '--model', 'opencode-go/deepseek-v4.1-flash', '--thinking', 'high', 'p']);
+    expect(command.effectiveConfig.reasoningEffort).toBe('high');
   });
 
-  it('pins cli-pi opencode-go/deepseek-v4.1-flash to --thinking max even when a lower effort is requested', () => {
+  it('keeps the effort a cli-pi Flash lineage names and runs max when it names none', () => {
     const binDir = makeTempDir('fanout-run-pi-flash-max-');
     writeStubBinary(binDir, 'pi');
     const opts = { env: { ...process.env, PATH: `${binDir}:${process.env.PATH ?? ''}` } };
@@ -2281,8 +2281,13 @@ describe('fanout-run.cjs — cli-pi adapter', () => {
       { kind: 'cli-pi', model: 'opencode-go/deepseek-v4.1-flash', reasoningEffort: 'high' },
       'p', 'workspace-write', 'default', opts,
     ) as { args: string[]; effectiveConfig: { reasoningEffort: string | null } };
-    expect(flashHigh.args).toEqual(['-p', '--offline', '--model', 'opencode-go/deepseek-v4.1-flash', '--thinking', 'max', 'p']);
-    expect(flashHigh.effectiveConfig.reasoningEffort).toBe('max');
+    expect(flashHigh.args).toEqual(['-p', '--offline', '--model', 'opencode-go/deepseek-v4.1-flash', '--thinking', 'high', 'p']);
+    expect(flashHigh.effectiveConfig.reasoningEffort).toBe('high');
+    const flashUnnamed = buildLineageCommand(
+      { kind: 'cli-pi', model: 'opencode-go/deepseek-v4.1-flash' },
+      'p', 'workspace-write', 'default', opts,
+    ) as { effectiveConfig: { reasoningEffort: string | null } };
+    expect(flashUnnamed.effectiveConfig.reasoningEffort).toBe('max');
     // A non-flash pi model keeps the requested effort.
     const proHigh = buildLineageCommand(
       { kind: 'cli-pi', model: 'gpt-6-sol', reasoningEffort: 'high' },
@@ -2293,7 +2298,7 @@ describe('fanout-run.cjs — cli-pi adapter', () => {
     expect(proHigh.args[idx + 1]).toBe('high');
   });
 
-  it('pins cli-opencode deepseek-v4-flash to the max effort suffix even when a lower effort is requested', () => {
+  it('keeps the effort a cli-opencode Flash lineage names and runs max when it names none', () => {
     const binDir = makeTempDir('fanout-run-opencode-effort-');
     writeStubBinary(binDir, 'opencode');
     const env = { ...process.env, PATH: `${binDir}:${process.env.PATH ?? ''}` };
@@ -2303,8 +2308,13 @@ describe('fanout-run.cjs — cli-pi adapter', () => {
     ) as { args: string[]; effectiveConfig: { reasoningEffort: string | null } };
     const mIdx = flashHigh.args.indexOf('-m');
     expect(mIdx).toBeGreaterThan(-1);
-    expect(flashHigh.args[mIdx + 1]).toBe('deepseek/deepseek-v4-flash#max');
-    expect(flashHigh.effectiveConfig.reasoningEffort).toBe('max');
+    expect(flashHigh.args[mIdx + 1]).toBe('deepseek/deepseek-v4-flash#high');
+    expect(flashHigh.effectiveConfig.reasoningEffort).toBe('high');
+    const flashUnnamed = buildLineageCommand(
+      { kind: 'cli-opencode', model: 'deepseek/deepseek-v4-flash' },
+      'p', 'danger-full-access', 'default', { env },
+    ) as { args: string[] };
+    expect(flashUnnamed.args).toContain('deepseek/deepseek-v4-flash#max');
     // A non-flash opencode model keeps the requested effort.
     const other = buildLineageCommand(
       { kind: 'cli-opencode', model: 'anthropic/claude-opus-4-8', reasoningEffort: 'high' },

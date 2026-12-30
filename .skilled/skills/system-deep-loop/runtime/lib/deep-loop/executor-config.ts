@@ -397,23 +397,23 @@ export function isVibeSupportedModel(model: string): model is VibeSupportedModel
 }
 
 /**
- * DeepSeek V4 Flash is a reasoning model pinned to its TOP tier: it is never dispatched at a
- * lower effort, and it tops out at `max` on every route reachable from here.
+ * DeepSeek V4 Flash is a reasoning model that runs at its top tier, `max`, unless the lineage
+ * names an effort. A named effort is the operator's choice, so it is never raised.
  *
  * The id is provider-prefixed on both cli-pi and cli-opencode (`opencode-go/deepseek-v4.1-flash`,
  * `deepseek/deepseek-v4-flash`), so the match runs on the trailing segment. The OpenRouter
- * `-latest` and `-vision-exp` variants are the same reasoning family and are pinned too.
+ * `-latest` and `-vision-exp` variants are the same reasoning family and share the default.
  */
-export function isFlashMaxPinnedModel(model: string): boolean {
+export function isFlashMaxDefaultModel(model: string): boolean {
   return /(^|\/)(deepseek-v4-flash(-latest|-vision-exp)?|deepseek-v4\.1-flash)$/.test(model);
 }
 
-/** Effective reasoning effort after the Flash top-tier pin. */
-export function pinReasoningEffortForModel(
+/** The effort a lineage runs at: the one it names, or `max` for a Flash model that names none. */
+export function resolveReasoningEffortForModel(
   model: string,
   reasoningEffort: string | null | undefined,
 ): string | null | undefined {
-  return isFlashMaxPinnedModel(model) ? 'max' : reasoningEffort;
+  return reasoningEffort || !isFlashMaxDefaultModel(model) ? reasoningEffort : 'max';
 }
 
 // ───────────────────────────────────────────────────────────────────

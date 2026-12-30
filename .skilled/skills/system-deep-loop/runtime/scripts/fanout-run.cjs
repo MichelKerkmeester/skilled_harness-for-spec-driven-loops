@@ -4986,21 +4986,21 @@ function buildClaudeLineageCommand(lineage, prompt, resolvedSandbox, resolvedPer
   });
 }
 
-// Mirrors isFlashMaxPinnedModel in executor-config.ts. DeepSeek V4 Flash is a reasoning
-// model whose top tier is `max`, pinned there by operator policy and never dispatched below
-// it. Its id is provider-prefixed on both runtimes, and the OpenRouter `-latest` and
-// `-vision-exp` variants are the same family and pinned too.
+// Mirrors isFlashMaxDefaultModel in executor-config.ts. DeepSeek V4 Flash is a reasoning
+// model that runs at its top tier, `max`, unless the lineage names an effort. Its id is
+// provider-prefixed on both runtimes, and the OpenRouter `-latest` and `-vision-exp`
+// variants are the same family and share the default.
 //
 // Gemini 3.7 Flash tops at `high` (no `max`) and is intentionally not matched. Duplicated as a plain function
-// so the pin lands inside the synchronous command builders below.
-function isFlashMaxPinnedModel(model) {
+// so the default lands inside the synchronous command builders below.
+function isFlashMaxDefaultModel(model) {
   return /(^|\/)(deepseek-v4-flash(-latest|-vision-exp)?|deepseek-v4\.1-flash)$/.test(model);
 }
 
-// Effective reasoning effort after the Flash top-tier pin.
-// Mirrors pinReasoningEffortForModel in executor-config.ts.
-function pinReasoningEffortForModel(model, reasoningEffort) {
-  return isFlashMaxPinnedModel(model) ? 'max' : reasoningEffort;
+// The effort a lineage runs at: the one it names, or `max` for a Flash model that names none.
+// Mirrors resolveReasoningEffortForModel in executor-config.ts.
+function resolveReasoningEffortForModel(model, reasoningEffort) {
+  return reasoningEffort || !isFlashMaxDefaultModel(model) ? reasoningEffort : 'max';
 }
 
 // The read actions a read-only lineage keeps. OpenCode passes these v1 permission keys through
@@ -5177,7 +5177,7 @@ function buildOpencodeLineageCommand(lineage, prompt, resolvedSandbox, resolvedP
   }
 
   const model = requireLineageModel('cli-opencode', lineage);
-  const opencodeEffort = pinReasoningEffortForModel(model, lineage.reasoningEffort);
+  const opencodeEffort = resolveReasoningEffortForModel(model, lineage.reasoningEffort);
   // Every headless mode runs with --auto, which approves any permission not explicitly
   // denied, MCP tools included. workspace-write adds an explicit external_directory deny,
   // which stops the file tools (edit, write, read) at the working directory; Bash is not
@@ -5384,7 +5384,7 @@ function buildPiLineageCommand(lineage, prompt, resolvedSandbox, resolvedPermiss
   if (resolvedSandbox === 'read-only') {
     args.push('--tools', 'read,grep,find,ls', '--no-extensions', '--no-skills', '--no-prompt-templates');
   }
-  const piEffort = pinReasoningEffortForModel(model, lineage.reasoningEffort);
+  const piEffort = resolveReasoningEffortForModel(model, lineage.reasoningEffort);
   if (piEffort) {
     const thinking = REASONING_TO_PI_THINKING.get(piEffort);
     if (!thinking) {

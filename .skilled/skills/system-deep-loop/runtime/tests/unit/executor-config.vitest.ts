@@ -26,8 +26,8 @@ import {
   isPiModelAllowed,
   VIBE_SUPPORTED_MODELS,
   isVibeSupportedModel,
-  isFlashMaxPinnedModel,
-  pinReasoningEffortForModel,
+  isFlashMaxDefaultModel,
+  resolveReasoningEffortForModel,
   assertExecutorMcpServerCapability,
 } from '../../lib/deep-loop/executor-config';
 
@@ -1152,37 +1152,37 @@ describe('VIBE_SUPPORTED_MODELS / isVibeSupportedModel', () => {
   });
 });
 
-describe('isFlashMaxPinnedModel / pinReasoningEffortForModel', () => {
+describe('isFlashMaxDefaultModel / resolveReasoningEffortForModel', () => {
   it('matches DeepSeek V4 Flash bare, provider-prefixed and the OpenRouter -latest variant', () => {
-    expect(isFlashMaxPinnedModel('deepseek-v4-flash')).toBe(true);
-    expect(isFlashMaxPinnedModel('deepseek-v4-flash-vision-exp')).toBe(true);
-    expect(isFlashMaxPinnedModel('deepseek-v4.1-flash')).toBe(true);
-    expect(isFlashMaxPinnedModel('opencode-go/deepseek-v4.1-flash')).toBe(true);
-    expect(isFlashMaxPinnedModel('deepseek/deepseek-v4-flash')).toBe(true);
-    expect(isFlashMaxPinnedModel('deepseek/deepseek-v4-flash-latest')).toBe(true);
-    expect(isFlashMaxPinnedModel('deepseek-v4.1-flash-1215')).toBe(false);
+    expect(isFlashMaxDefaultModel('deepseek-v4-flash')).toBe(true);
+    expect(isFlashMaxDefaultModel('deepseek-v4-flash-vision-exp')).toBe(true);
+    expect(isFlashMaxDefaultModel('deepseek-v4.1-flash')).toBe(true);
+    expect(isFlashMaxDefaultModel('opencode-go/deepseek-v4.1-flash')).toBe(true);
+    expect(isFlashMaxDefaultModel('deepseek/deepseek-v4-flash')).toBe(true);
+    expect(isFlashMaxDefaultModel('deepseek/deepseek-v4-flash-latest')).toBe(true);
+    expect(isFlashMaxDefaultModel('deepseek-v4.1-flash-1215')).toBe(false);
   });
 
   it('does not match other max variants, an off-roster OpenRouter id, the OpenRouter Luna, or other models', () => {
-    expect(isFlashMaxPinnedModel('deepseek-v4-flash-max')).toBe(false);
-    expect(isFlashMaxPinnedModel('deepseek/deepseek-v4-flash-max')).toBe(false);
-    expect(isFlashMaxPinnedModel('minimax-m3')).toBe(false);
-    expect(isFlashMaxPinnedModel('google/gemini-3.8-flash')).toBe(false);
-    expect(isFlashMaxPinnedModel('openai/gpt-6-luna')).toBe(false);
+    expect(isFlashMaxDefaultModel('deepseek-v4-flash-max')).toBe(false);
+    expect(isFlashMaxDefaultModel('deepseek/deepseek-v4-flash-max')).toBe(false);
+    expect(isFlashMaxDefaultModel('minimax-m3')).toBe(false);
+    expect(isFlashMaxDefaultModel('google/gemini-3.8-flash')).toBe(false);
+    expect(isFlashMaxDefaultModel('openai/gpt-6-luna')).toBe(false);
   });
 
-  it('pins each Flash family to its own top tier and leaves other models unchanged', () => {
-    expect(pinReasoningEffortForModel('deepseek-v4-flash', 'high')).toBe('max');
-    expect(pinReasoningEffortForModel('deepseek-v4-flash', null)).toBe('max');
-    expect(pinReasoningEffortForModel('deepseek-v4-flash', undefined)).toBe('max');
-    expect(pinReasoningEffortForModel('deepseek/deepseek-v4-flash-latest', 'low')).toBe('max');
-    expect(pinReasoningEffortForModel('opencode-go/deepseek-v4.1-flash', 'low')).toBe('max');
-    expect(pinReasoningEffortForModel('minimax-m3', 'high')).toBe('high');
-    expect(pinReasoningEffortForModel('minimax-m3', null)).toBe(null);
+  it('runs a Flash model at max only when no effort is named and leaves other models unchanged', () => {
+    expect(resolveReasoningEffortForModel('deepseek-v4-flash', 'high')).toBe('high');
+    expect(resolveReasoningEffortForModel('deepseek-v4-flash', null)).toBe('max');
+    expect(resolveReasoningEffortForModel('deepseek-v4-flash', undefined)).toBe('max');
+    expect(resolveReasoningEffortForModel('deepseek/deepseek-v4-flash-latest', 'low')).toBe('low');
+    expect(resolveReasoningEffortForModel('opencode-go/deepseek-v4.1-flash', 'low')).toBe('low');
+    expect(resolveReasoningEffortForModel('minimax-m3', 'high')).toBe('high');
+    expect(resolveReasoningEffortForModel('minimax-m3', null)).toBe(null);
   });
 
   it('leaves a non-Flash model at its requested effort', () => {
-    expect(pinReasoningEffortForModel('opencode-go/deepseek-v4.1-flash', undefined)).toBe('max');
-    expect(pinReasoningEffortForModel('gpt-6-sol', 'high')).toBe('high');
+    expect(resolveReasoningEffortForModel('opencode-go/deepseek-v4.1-flash', undefined)).toBe('max');
+    expect(resolveReasoningEffortForModel('gpt-6-sol', 'high')).toBe('high');
   });
 });
