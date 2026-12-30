@@ -8,25 +8,25 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/010-pi-bolt-app-design/023-closer-to-pi-screens/002-questions-and-permissions"
-    last_updated_at: "2026-12-30T05:43:20Z"
+    last_updated_at: "2026-12-30T06:01:16Z"
     last_updated_by: "generate-context"
-    recent_action: "Reviewed the second safety repair and found a P0"
-    next_safe_action: "Run the repair of the yes guard from its written brief"
+    recent_action: "Wrote the third repair of the approval card in a copy"
+    next_safe_action: "Run the card sweep on the repair, then review the whole diff"
     packet_purpose: "Purpose: The operator answers one question or several, and approves or refuses a permission, in screens that read like the approved proposals while every safety check of an answer stays."
     blockers: []
     key_files:
-      - ".skilled/skills/system-skilled-bots/app/src/layout/overlay/question_screen.rs"
-      - ".skilled/skills/system-skilled-bots/app/src/layout/overlay/card.rs"
       - ".skilled/skills/system-skilled-bots/app/src/state/card.rs"
+      - ".skilled/skills/system-skilled-bots/app/src/layout/overlay/card.rs"
+      - ".skilled/skills/system-skilled-bots/app/tests/card_sweep.rs"
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-002-questions-and-permissions"
       parent_session_id: null
     session_ref:
       runtime: "claude"
-      sessionId: "a1f59fc1-d355-4d5a-b186-f6e559104c26"
+      sessionId: "052a012b-9fb5-4469-b8ce-b50f03190ed7"
       workspace: "/Users/michelkerkmeester/MEGA/Development/Skilled"
-      savedAt: "2026-12-30T05:43:20Z"
+      savedAt: "2026-12-30T06:01:16Z"
       locatorKind: "transcript_path"
       version: 1
     completion_pct: 70

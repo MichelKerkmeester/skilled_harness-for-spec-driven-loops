@@ -102,8 +102,8 @@ and findings belong here.
 | Specs of the four phases | Done | DeepSeek Flash high wrote them, the lead read and amended each |
 | Phase 001, all screens | Built, reviewed and repaired in a copy, not on main | The six repairs of the run page review are read by the lead and merged in the copies |
 | Phase 001, tests and recordings | Pass in a copy, not on main | At commit 4f1dccc7ba0 of the copy 2055 tests pass and none fails, on macOS and on Linux, with formatting and lint clean |
-| Phase 001, comparison with the proposals | Three visible differences repaired in the copy | The run page takes typed text now, and both scroll markers count lines as the pictures show. The fresh review of these repairs has no verdict yet |
-| Phase 002, card rules, six screens, ask rows | Built in copies, one open P0 | The fresh review of the second safety repair found a yes for 24 hours that goes while the card shows nothing chosen. The brief for the repair is written |
+| Phase 001, comparison with the proposals | Three visible differences repaired in the copy | The run page takes typed text now, and both scroll markers count lines as the pictures show. The fresh review found two visible faults and no unsafe one. Their repair stands half done and uncommitted in the copy |
+| Phase 002, card rules, six screens, ask rows | Built in copies, one open P0 | The fresh review of the second safety repair found a yes for 24 hours that goes while the card shows nothing chosen. Its repair is written in the copy, uncommitted and not yet tested or read |
 | Phase 003, settings file and list state | Built and reviewed in a copy | 1070 library tests pass, 21 file and environment cases start right |
 | Phase 003, list screens and keys | Merged, reviewed and repaired in a copy | The lead read the seven repairs, 1074 library tests pass before the merge |
 | Merged copy of the three phases | Library tests pass | 1079 passed, 0 failed on macOS |
@@ -120,6 +120,7 @@ and findings belong here.
 | Settings at 40 by 10 | A failed save shows only the start of its message there, so the reason cannot be read. Repair it with the tests of 003 |
 | Linux container | Without Node the smoke test cannot start its stand-in command, and without an init process ended children stay and three tests fail. Two smoke tests failed once under the load of four suites and passed four times alone |
 | Text typed on a run page | It never counts as the answer to a question of that bot, because no question stood on that screen. The letter `a` alone no longer asks why a run failed, `/ask why` does |
+| Paging and drafts | The fresh review of the run page repairs found that Page Up and Page Down skip a line while a run works or a message is queued, and that `/ask why` typed on a run page joins a standing draft. The arrow keys still reach the line and a click on the hint works. Both are new in the copy and are being repaired |
 | Small differences left | Thoughts stay italic and a path in backticks keeps its code ink. The start footer names no model before a first run, as no record holds one |
 | Send clicks | On the screens of today a click on `←/→ to change the end` sends a standing yes, and a long command hides its folder while the yes can be sent. Both are older than this packet, stand on main and are repaired with 002 |
 | Refused starts | A bot that waits refuses each new start and lists it as a run. The waiting line stays through such entries |
