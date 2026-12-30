@@ -8,27 +8,27 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/010-pi-bolt-app-design/023-closer-to-pi-screens/004-picture-check-and-docs"
-    last_updated_at: "2026-12-30T13:48:56Z"
+    last_updated_at: "2026-12-30T17:44:06Z"
     last_updated_by: "generate-context"
-    recent_action: "Took all 34 captures of the joined copy once"
-    next_safe_action: "Run the repaired capture scripts again after the app repairs"
+    recent_action: "Landed 002 and 003 and read review round 1"
+    next_safe_action: "Run a builder on the server that gives inline code the accent"
     packet_purpose: "Purpose: The operator can open 34 pictures of the real app beside the approved proposals and read docs that match what the app draws."
     blockers: []
     key_files:
-      - ".skilled/skills/system-skilled-bots/app/src/layout/chat.rs"
-      - ".skilled/skills/system-skilled-bots/app/src/state/health.rs"
+      - ".skilled/skills/system-skilled-bots/app/src/style/sheet.rs"
+      - ".skilled/skills/system-skilled-bots/app/design-system/tokens/tokens.json"
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-004-picture-check-and-docs"
       parent_session_id: null
     session_ref:
       runtime: "claude"
-      sessionId: "1d797136-b3a0-4903-81be-f2682a1bda9f"
+      sessionId: "542aa520-6c61-4cbd-a9f1-49778e579d56"
       workspace: "/Users/michelkerkmeester/MEGA/Development/Skilled"
-      savedAt: "2026-12-30T13:48:56Z"
+      savedAt: "2026-12-30T17:44:06Z"
       locatorKind: "transcript_path"
       version: 1
-    completion_pct: 35
+    completion_pct: 70
     open_questions: []
     answered_questions: []
 ---

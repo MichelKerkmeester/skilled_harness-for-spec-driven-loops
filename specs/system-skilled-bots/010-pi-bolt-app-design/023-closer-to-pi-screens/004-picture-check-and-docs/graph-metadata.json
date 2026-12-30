@@ -42,6 +42,8 @@
       "acceptance-criteria.md",
       "goal.md",
       "implementation-summary.md",
+      "specs/system-skilled-bots/010-pi-bolt-app-design/023-closer-to-pi-screens/004-picture-check-and-docs/scratch/capture.sh",
+      "specs/system-skilled-bots/010-pi-bolt-app-design/023-closer-to-pi-screens/004-picture-check-and-docs/scratch/stand-in.cjs",
       ".skilled/skills/system-skilled-bots/app/design-system/pages/pages.json",
       ".skilled/skills/system-skilled-bots/app/design-system/pages/README.md",
       ".skilled/skills/system-skilled-bots/app/design-system/pages/conversation/README.md",
@@ -53,14 +55,12 @@
       ".skilled/skills/system-skilled-bots/app/design-system/DESIGN.md",
       ".skilled/skills/system-skilled-bots/app/design-system/README.md",
       ".skilled/skills/system-skilled-bots/app/design-system/guides/controls.md",
-      ".skilled/skills/system-skilled-bots/app/design-system/design-system.html",
-      ".skilled/skills/system-skilled-bots/app/README.md",
-      ".skilled/skills/system-skilled-bots/README.md"
+      ".skilled/skills/system-skilled-bots/app/design-system/design-system.html"
     ],
     "entities": [],
     "causal_summary": "The last three phases judged each screen part by part",
     "created_at": "2026-12-29T23:09:20Z",
-    "last_save_at": "2026-12-30T14:45:38.819Z",
+    "last_save_at": "2026-12-30T17:44:06.604Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -71,13 +71,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:f58d89dd0b295596611b1a828c7adb124ac07a059fe01aadbc5ab7b13050b825",
+    "source_fingerprint": "sha256:d89c5f0c0739c7036eb4bbadac637a667c74ed20fb35c68cc0e8fbb5ac72d224",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "c827690b4e7a00b6cf47c5b79b65ebcb7e30c41d9bfeced0853c29f8c22a455b",
       "plan.md": "17dec83388c179f9c7d31991ddde1c31aa6f2e5dc31afc7dbb6b39d74985703c",
       "tasks.md": "67dedcf9ec20051328321e9c481f6b7ed9d70ef685267bd403619ddb51187005",
-      "implementation-summary.md": "f96f670824ec96b6c9d611acf1047cb24df0cbb5b74b1433bd595a92a266d772"
+      "implementation-summary.md": "6e1b94a55fc93228484d3b9914b2addf7bf803b4569dd577e3b548537965463b"
     },
     "last_active_child_id": null,
     "last_active_at": null
