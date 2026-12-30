@@ -9,7 +9,7 @@ trigger_phrases:
   - "vibe prompt sources"
 importance_tier: important
 contextType: implementation
-version: 1.0.15.0
+version: 1.0.16.0
 ---
 
 # Mistral Vibe CLI - Print-Mode Command Reference
@@ -92,7 +92,7 @@ A `-p TEXT` or `--prompt-file` dispatch ends with `</dev/null`, so an inherited 
 | `--model ALIAS` | Picks a model row by alias. An id with no row exits 1 with `Error: Unknown model: <id>. Available: <aliases>` | `catalog.md` |
 | `--agent NAME` | Picks an agent profile for the run. 3.2.4 still accepts approval-policy names here for compatibility, and a dispatch uses neither | `vibe-help.txt` |
 | `--approval-policy NAME` | New in 3.2.4: `ask`, `accept-edits`, `smart-approve`, `auto-approve` or a custom policy. Not adopted, because the default is `accept-edits` and `--auto-approve` already covers the one other posture a dispatch needs | `capture-notes.md` |
-| `--thinking LEVEL` | New in 3.2.4: overrides the model row's `thinking` for the run. A dispatch omits it, and the closed-roster rule refuses any level but `max` | `export-thinking-low.json` |
+| `--thinking LEVEL` | New in 3.2.4: overrides the model row's `thinking` for the run. A dispatch omits it or passes `high` for `mistral-5-flash`. The closed-roster rule refuses every other level but `max` | `export-thinking-low.json` |
 | `--auto-approve` | Pre-approves tool calls so nothing waits on a human. 3.2.4 starts the auto-approve agent for it, and `config.tools` in `export.json` is `{}` | `export-auto-approve-bash.json` |
 | `--smart-approve` | Routes approvals through the smart-approve utility model | `research.md` section 3 |
 | `--trust` | Trusts the working directory for this run. It does not reach a `.vibe/config.toml` in a parent folder, so the repository config applies only through the home's `trusted_folders.toml` | `trust-probe.md` |
@@ -131,7 +131,7 @@ The model row's `thinking` field is the effort, and the `deepseek-flash` row car
 
 Vibe 3.2.4 added `--thinking <LEVEL>`, which overrides the row. A run with `--thinking low` recorded the `deepseek-flash` row at `thinking` `low` in its `export.json` (`export-thinking-low.json`), and a run with `--thinking max` recorded `max` (`export-thinking-max-explicit.json`). The 3.1.2 statement that no reasoning flag exists is therefore false on 3.2.4.
 
-A dispatch passes no `--thinking`, so the row's `max` stands. The `vibe-closed-roster` rule refuses any `--thinking` value other than `max`, and a caller confirms the effective level from `config.models["<alias>"].thinking` in `export.json`, for example `config.models["deepseek-flash"].thinking`.
+A dispatch passes no `--thinking`, so the row's `max` stands. The one exception is `mistral-5-flash`, which may run with `--thinking high`. The `vibe-closed-roster` rule refuses every other `--thinking` value but `max`, and a caller confirms the effective level from `config.models["<alias>"].thinking` in `export.json`, for example `config.models["deepseek-flash"].thinking`.
 
 ---
 

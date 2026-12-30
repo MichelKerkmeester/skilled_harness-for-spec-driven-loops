@@ -26,7 +26,7 @@ version: 1.0.1.0
 
 ### What You Get
 
-Vibe walks up from the working directory to find `.vibe/config.toml`. The config holds the provider row and the model rows, and each model row pins its reasoning effort at `max`, and a dispatch leaves out the `--thinking` flag that would override it. `hooks.toml` registers the hook entries beside it. Both project files apply only in a trusted checkout. The shared instructions arrive through the root `AGENTS.md`.
+Vibe walks up from the working directory to find `.vibe/config.toml`. The config holds the provider row and the model rows, and each model row pins its reasoning effort at `max`, and a dispatch leaves out the `--thinking` flag that would override it. Only `mistral-5-flash` may run with `--thinking high`. `hooks.toml` registers the hook entries beside it. Both project files apply only in a trusted checkout. The shared instructions arrive through the root `AGENTS.md`.
 
 The guards are thin adapters. Each guard script reads the hook payload and calls a runtime-neutral core under `.skilled/`, so a rule fix reaches Vibe with no copy here. The agent profiles are generated from `.skilled/`, and the skill links point into it. The prompt stubs follow the command sources the same way.
 

@@ -7,7 +7,7 @@ trigger_phrases:
   - "vibe print mode"
   - "delegate to vibe"
   - "cli-mistral-vibe"
-version: 1.0.11.0
+version: 1.0.12.0
 ---
 
 # Mistral Vibe Dispatch Mode (vibe)
@@ -16,7 +16,7 @@ version: 1.0.11.0
 
 `cli-mistral-vibe` is the fifth workflow mode. It composes and checks a one-task `vibe -p` print-mode dispatch over a closed single-alias DeepSeek V4.1 Flash roster, and it remains experimental. Print mode is pinned on vibe 3.2 from 3.2.4, with captures in this repository; the roster row is hand-written, `allowed_models` closes the roster by model name, and ACP (`vibe-acp`) is deferred.
 
-Vibe picks its model and its reasoning effort from a config row. Vibe 3.2.4 added a `--thinking` flag that overrides the row, so the packet fixes the model through a hand-written roster row, keeps the row at `max` and has the closed-roster rule refuse any other level. A caller reaches the mode through the hub like any sibling.
+Vibe picks its model and its reasoning effort from a config row. Vibe 3.2.4 added a `--thinking` flag that overrides the row, so the packet fixes the model through a hand-written roster row, keeps the row at `max` and has the closed-roster rule refuse any other level but `high` for `mistral-5-flash`. A caller reaches the mode through the hub like any sibling.
 
 ---
 

@@ -17,7 +17,8 @@ api_key_env_var = "MISTRAL_API_KEY"
 backend = "mistral"
 
 # Effort is pinned here. Vibe 3.2.1 also has a --thinking flag that overrides it, so a dispatch
-# omits the flag and the closed-roster rule refuses any level but max. A row without max is off-roster.
+# omits the flag. The closed-roster rule refuses any level but max, and high for mistral-5-flash.
+# A row without max is off-roster.
 [[models]]
 name = "deepseek-v4-1-flash-1017"
 provider = "mistral"

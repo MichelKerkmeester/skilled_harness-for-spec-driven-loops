@@ -10,7 +10,7 @@ trigger_phrases:
   - "vibe mistral-5-flash alias"
 importance_tier: important
 contextType: implementation
-version: 1.0.16.0
+version: 1.0.17.0
 ---
 
 # Mistral Vibe - Providers and Models
@@ -73,7 +73,7 @@ Exactly two aliases. A dispatch names one of them, and anything else is refused 
 | Alias | Model id | Provider | Reasoning |
 |---|---|---|---|
 | `deepseek-flash` | `deepseek-v4-1-flash-1017` | `mistral` | Row `thinking` set to `max` |
-| `mistral-5-flash` | `mistral-5-flash` | `mistral` | Row `thinking` set to `max` |
+| `mistral-5-flash` | `mistral-5-flash` | `mistral` | Row `thinking` set to `max`, or `high` with `--thinking high` |
 
 The rows, from `.../004-vibe-contract-pin/scratch/vibe-model-rows.toml` and the repository `.vibe/config.toml`:
 

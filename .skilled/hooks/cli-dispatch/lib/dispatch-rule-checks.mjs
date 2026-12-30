@@ -376,6 +376,8 @@ const VIBE_SKILL = 'cli-mistral-vibe';
 const VIBE_BINARIES = new Set(['vibe', 'vibe-rs', 'vibe-acp']);
 // Mirrors the alias row in the cli-mistral-vibe providers reference.
 export const VIBE_ROSTER_ALIASES = new Set(['deepseek-flash', 'mistral-5-flash']);
+// `max` is every row's own level. An alias listed here may also run at the levels it names.
+const VIBE_EXTRA_THINKING = new Map([['mistral-5-flash', new Set(['high'])]]);
 
 /** Read one flag's value in either `--flag value` or `--flag=value` form. */
 function vibeFlagValue(args, index, inlineValue) {
@@ -755,14 +757,15 @@ export const CHECKS = {
   // Vibe resolves `--model` against a model row, and its built-in catalog keeps
   // rows selectable beside the one hand-written row, so a value outside the
   // roster runs a model the dispatch never approved. An unexpanded variable is refused for the
-  // same reason: command text cannot prove which row it names. The roster is closed at max
-  // thinking, and `--thinking` overrides the row's level, so a level other than `max` runs a
-  // row the roster never approved.
+  // same reason: command text cannot prove which row it names. Every row runs at max
+  // thinking, and `--thinking` overrides that, so a level is refused unless the roster
+  // approves it for that alias.
   'vibe-closed-roster': (cmd) => {
     const dispatches = vibeDispatches(cmd);
     if (dispatches.length === 0) return true;
     return dispatches.every((dispatch) => VIBE_ROSTER_ALIASES.has(dispatch.model)
-      && (dispatch.thinking === null || dispatch.thinking === 'max'));
+      && (dispatch.thinking === null || dispatch.thinking === 'max'
+        || Boolean(VIBE_EXTRA_THINKING.get(dispatch.model)?.has(dispatch.thinking))));
   },
 };
 

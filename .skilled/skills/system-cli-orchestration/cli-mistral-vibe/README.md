@@ -6,7 +6,7 @@ trigger_phrases:
   - "vibe print mode"
   - "delegate to vibe"
   - "vibe cli"
-version: 1.0.18.0
+version: 1.0.19.0
 ---
 
 # cli-mistral-vibe
@@ -179,7 +179,7 @@ Stay out when the work needs an interactive session, because an unattended run h
 
 ### Why is there no reasoning flag?
 
-Effort is the model row's `thinking` field, and `max` is a property of that row. A dispatch cannot raise or lower it on the command line, and an alias whose row does not carry `max` is off-roster.
+Effort is the model row's `thinking` field, and `max` is a property of that row. A dispatch may lower `mistral-5-flash` to `high` with `--thinking high`. The closed-roster rule refuses every other change on the command line, and an alias whose row does not carry `max` is off-roster.
 
 ### Why copy `config.toml` into the run's home?
 
