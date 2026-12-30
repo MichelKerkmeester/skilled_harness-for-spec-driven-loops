@@ -101,12 +101,12 @@ and findings belong here.
 | Split into four phases | Done | `recommend-level.sh --loc 4000 --files 40 --architectural` printed Level 3 and phase score 40/50 |
 | Specs of the four phases | Done | DeepSeek Flash high wrote them, the lead read and amended each |
 | Phase 001, all screens | On main as bcd4eb14382 | The lead read the diff and the last fresh review names no open P0 or P1 |
-| Phase 001, tests and recordings | Pass on Linux, macOS runs on GitHub | 2083 tests passed, none failed, and lint exits 0 on the landed code. Run 52761372607 of `bots-runtime.yml` tests main on both systems |
+| Phase 001, tests and recordings | Pass on Linux and macOS | The app jobs of run 52766370035 on 96f25aa5dbe are green on both systems. The macOS job failed before in one test that slept 17 ms where it asked for 3, and the copy check failed on a version line. Both are repaired |
 | Phase 001, comparison with the proposals | Done | The footer names tokens, cost and model on every conversation page now |
-| Phase 002, card rules, six screens, ask rows | Built in copies, one open P0 | The fresh review of the second safety repair found a yes for 24 hours that goes while the card shows nothing chosen. Its repair is written in the copy, uncommitted and not yet tested or read |
+| Phase 002, card rules, six screens, ask rows | Built, attacked and reviewed in copies | The attack on the guard of a yes found no P0 or P1. The review of the screens named four P1 and the lead refuted each against the code. It did not cover batch clicks, mono looks and take-back |
 | Phase 003, settings file and list state | Built and reviewed in a copy | 1070 library tests pass, 21 file and environment cases start right |
 | Phase 003, list screens and keys | Merged, reviewed and repaired in a copy | The lead read the seven repairs, 1074 library tests pass before the merge |
-| Merged copy of the three phases | Library tests pass | 1079 passed, 0 failed on macOS |
+| Merged copy of the three phases | Library tests and lint pass | 1102 passed, 0 failed on Linux. A fresh review of the lists found no P0 or P1 |
 | Phase 003, old filters | Removed in the merged copy | The three filter entries, the folding groups and their keys are gone |
 
 ### Deviations and findings
@@ -144,4 +144,6 @@ and findings belong here.
 | First macOS run on GitHub | On 2026-12-30 the app job of main failed on macOS in one test, `interposer_holds_a_report_cut_after_its_escape`. The app lets a lone escape go after 15 ms and the slow runner slept longer between the two halves. The test measures its gap now, in the copy of phase 001. The app is not changed |
 | Captures on the server | The final pictures come from the app running in a Linux container on the server. Only the drawing of the PNG files happens on the Mac, so the key reads `Alt+Up` as the proposals show |
 | Tests on the server | On 2026-12-30 the operator asked for the tests to leave this Mac. Builds, tests and lint run on the Linux server, and the macOS proof comes from GitHub |
+| All work on the server | On 2026-12-30 the operator said "Run all work and tests on cloud" and "Dont do locally". The five Vibe workers on the Mac were stopped, their files and notes are kept, and they go on on the server |
+| Order of the bots list | The app lists a failed bot before one that works, the bots picture draws them the other way round. The spec asks for attention order and the health picture agrees with the app, so the app stays |
 <!-- /ANCHOR:log -->
