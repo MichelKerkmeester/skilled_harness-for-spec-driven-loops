@@ -106,6 +106,7 @@ and findings belong here.
 | Phase 002, card rules, six screens, ask rows | Built, attacked and reviewed in copies | The attack on the guard of a yes found no P0 or P1. The review of the screens named four P1 and the lead refuted each against the code. It did not cover batch clicks, mono looks and take-back |
 | Phase 003, settings file and list state | Built and reviewed in a copy | 1070 library tests pass, 21 file and environment cases start right |
 | Phase 003, list screens and keys | Merged, reviewed and repaired in a copy | The lead read the seven repairs, 1074 library tests pass before the merge |
+| Merged copy, tests joined | The frame and flow tests are in, and the panes and live suites pass | 160 and 42 passed on Linux. The four frozen safety tests equal those on main |
 | Merged copy of the three phases | Library tests and lint pass | 1102 passed, 0 failed on Linux. A fresh review of the lists found no P0 or P1 |
 | Phase 003, old filters | Removed in the merged copy | The three filter entries, the folding groups and their keys are gone |
 
