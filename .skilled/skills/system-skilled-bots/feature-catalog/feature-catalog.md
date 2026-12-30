@@ -12,7 +12,7 @@ trigger_phrases:
   - "software factory"
   - "cloud agent work"
 last_updated: "2026-12-29"
-version: 1.0.50.0
+version: 1.0.51.0
 ---
 
 # system-skilled-bots: Feature Catalog
@@ -599,7 +599,7 @@ See [`activity/activity-report.md`](activity/activity-report.md) for the seven g
 
 #### Description
 
-Draws the bots runtime as one terminal screen with a full-page conversation and a bots list that opens over it, reads the CLI's JSON verbs and answers a needs-you item without leaving the screen.
+Draws the bots runtime as one terminal screen with a full-page conversation and the bots, health and settings lists in the place of the input, reads the CLI's JSON verbs and answers a needs-you item without leaving the screen.
 
 #### Current Reality
 
