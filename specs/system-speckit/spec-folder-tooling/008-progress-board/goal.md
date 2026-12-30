@@ -111,7 +111,7 @@ and findings belong here.
 | Plan | Done | The operator said yes on 2026-12-30 |
 | Page design | Done | The operator said "Yes, freeze Q" on 2026-12-30 |
 | Structure | Done | The operator asked for a "multi ohased parent with nested goals and deep:loop" on 2026-12-30 |
-| Build | Running | Three of 14 items verified: `suite-baseline`, `page-parts`, `board-cases`. The generator is nearly done in a staging clone |
+| Build | Running | Three of 14 items verified: `suite-baseline`, `page-parts`, `board-cases`. The generator passed its checks in a staging clone. The first Astra review found 17 P0 and 15 P1, which are under repair |
 
 ### Deviations and findings
 
@@ -120,7 +120,7 @@ and findings belong here.
 | `phases.json` | No packet in this repository has one, so the phase folders are the main source |
 | Completion script | It reports gaps on closed packets, so the board reads the closing records itself |
 | Night of 2026-12-30 | The operator: "continue autonomously persisted post in session handover dont wait for me to answer questions, continue as recommended always and push things back to do need human decisions untill i wake up at 06:00" |
-| Waits for the operator | Approve a repair of the outside checks of the generator. The test repositories followed the personal git ignore list, the test loop did not follow the order of the runner and one check looked for a link in a folded group. No rule is dropped. Advice: yes |
-| Waits for the operator | Push the branch and join it to main. Advice: yes, once all 14 loop items are verified |
+| Operator, 2026-12-30 evening | "Yes, repair and pin" for the outside checks of the generator. Done in `578188b3466`. The contract now says that `todo` leaves out open items ("Correct the contract") |
+| Operator, 2026-12-30 evening | "Yes, when all 14 pass" for the push of the branch and the join to main. If one item fails, nothing is pushed |
 <!-- /ANCHOR:log -->
 
