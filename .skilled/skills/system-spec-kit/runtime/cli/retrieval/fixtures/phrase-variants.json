@@ -1,5 +1,5 @@
 {
-  "manifestHash": "890d6d0f13dfccd6b8b729340bce78a4185727de48b1b38c326974334458f860",
+  "manifestHash": "df0ae4a53ea02718786dd4534d57fb3e1d5e6afbf00ae22167c76e3971be5d73",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -11803,9 +11803,6 @@
     "agent swarms graph tasks": [
       "agent-swarms graph tasks"
     ],
-    "agent tasks on your server": [
-      "agent tasks on your server"
-    ],
     "agent template amendment": [
       "agent template amendment"
     ],
@@ -18475,9 +18472,6 @@
     "bots config json": [
       "bots config.json"
     ],
-    "bots conversation page": [
-      "bots conversation page"
-    ],
     "bots create": [
       "/bots:create"
     ],
@@ -18609,9 +18603,6 @@
     ],
     "bots help block": [
       "bots help block"
-    ],
-    "bots host backup": [
-      "bots host backup"
     ],
     "bots host redeploy": [
       "bots host redeploy"
@@ -80631,6 +80622,9 @@
     "named default export counts": [
       "named default export counts"
     ],
+    "named effort is kept": [
+      "named effort is kept"
+    ],
     "named refusal not raw errno": [
       "named refusal not raw errno"
     ],
@@ -81386,9 +81380,6 @@
     ],
     "nightly backup to the mac implementation summary": [
       "nightly backup to the mac implementation summary"
-    ],
-    "nightly bots backup": [
-      "nightly bots backup"
     ],
     "nightly deep review probe waiver": [
       "nightly deep review probe waiver"
@@ -146915,6 +146906,9 @@
     ],
     "vibe plan login tasks": [
       "vibe plan login tasks"
+    ],
+    "vibe plan on linux": [
+      "vibe plan on linux"
     ],
     "vibe post agent": [
       "vibe post_agent"

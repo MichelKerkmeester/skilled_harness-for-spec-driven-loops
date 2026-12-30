@@ -1,5 +1,5 @@
 {
-  "manifestHash": "890d6d0f13dfccd6b8b729340bce78a4185727de48b1b38c326974334458f860",
+  "manifestHash": "df0ae4a53ea02718786dd4534d57fb3e1d5e6afbf00ae22167c76e3971be5d73",
   "normalization": {
     "case": "lower",
     "maxPhraseLength": 120,
@@ -35385,9 +35385,6 @@
     "agent swarms graph tasks": [
       "b81bbd09da"
     ],
-    "agent tasks on your server": [
-      "8f4880ce2f"
-    ],
     "agent template amendment": [
       "4d3d5f5162"
     ],
@@ -42309,9 +42306,6 @@
     "bots config json": [
       "71ab76db13"
     ],
-    "bots conversation page": [
-      "47e15941ac"
-    ],
     "bots create": [
       "5dc5d2d201"
     ],
@@ -42446,9 +42440,6 @@
     ],
     "bots help block": [
       "43c3565384"
-    ],
-    "bots host backup": [
-      "47e15941ac"
     ],
     "bots host redeploy": [
       "f21bfda448"
@@ -77043,8 +77034,7 @@
       "ce2fdf28b8"
     ],
     "encrypted bots server": [
-      "1645368e5c",
-      "8f4880ce2f"
+      "1645368e5c"
     ],
     "end stray fsmonitor daemons": [
       "054251324c",
@@ -109373,6 +109363,9 @@
     "named default export counts": [
       "d353ae74d5"
     ],
+    "named effort is kept": [
+      "8f4880ce2f"
+    ],
     "named refusal not raw errno": [
       "6129a17f68"
     ],
@@ -110155,9 +110148,6 @@
     ],
     "nightly backup to the mac implementation summary": [
       "02eac2cec3"
-    ],
-    "nightly bots backup": [
-      "8f4880ce2f"
     ],
     "nightly deep review probe waiver": [
       "e046a7935a"
@@ -179276,6 +179266,9 @@
     ],
     "vibe plan login tasks": [
       "26f4c01443"
+    ],
+    "vibe plan on linux": [
+      "8f4880ce2f"
     ],
     "vibe post agent": [
       "ff6fe59c14"

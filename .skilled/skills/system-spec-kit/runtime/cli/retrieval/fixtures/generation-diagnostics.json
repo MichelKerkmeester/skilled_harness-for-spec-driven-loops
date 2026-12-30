@@ -17,7 +17,7 @@
     "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/012-mcp-chrome-devtools-readme/context/seats/iter-002/deepseek.extracted.md"
   ],
   "malformedDocuments": 0,
-  "manifestHash": "890d6d0f13dfccd6b8b729340bce78a4185727de48b1b38c326974334458f860",
+  "manifestHash": "df0ae4a53ea02718786dd4534d57fb3e1d5e6afbf00ae22167c76e3971be5d73",
   "parserVersion": "1.0.0",
   "phraseQuality": {
     "documents": {
@@ -35,7 +35,7 @@
       "folder-token-fallback": 28,
       "generic-workflow-word": 3,
       "numeric-only": 27,
-      "ok": 49662,
+      "ok": 49660,
       "prose-sentence": 24,
       "single-token": 151,
       "stop-word-only": 1,
@@ -57553,134 +57553,6 @@
       "reason": "excluded directory"
     },
     {
-      "path": ".skilled/skills/system-skilled-bots/assets/screenshots/components/button-look.png",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/assets/screenshots/components/composer.png",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/assets/screenshots/components/detail-block.png",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/assets/screenshots/components/elsewhere-page.png",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/assets/screenshots/components/empty-state.png",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/assets/screenshots/components/first-run.png",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/assets/screenshots/components/footer-keys.png",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/assets/screenshots/components/header.png",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/assets/screenshots/components/health-page.png",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/assets/screenshots/components/help-panel.png",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/assets/screenshots/components/highlight.png",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/assets/screenshots/components/markdown.png",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/assets/screenshots/components/palette-confirm.png",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/assets/screenshots/components/palette-panel.png",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/assets/screenshots/components/pane-frame.png",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/assets/screenshots/components/panel.png",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/assets/screenshots/components/permissions-page.png",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/assets/screenshots/components/question-card.png",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/assets/screenshots/components/rule.png",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/assets/screenshots/components/schedule-line.png",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/assets/screenshots/components/scroll-marker.png",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/assets/screenshots/components/selection-mark.png",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/assets/screenshots/components/sidebar.png",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/assets/screenshots/components/slash-list.png",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/assets/screenshots/components/status-line.png",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/assets/screenshots/components/status-mark.png",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/assets/screenshots/components/step-row.png",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/assets/screenshots/components/timeline-event.png",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/assets/screenshots/components/too-small.png",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/assets/screenshots/components/turn.png",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/assets/screenshots/components/welcome.png",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/assets/screenshots/components/working-line.png",
-      "reason": "symlink not followed"
-    },
-    {
       "path": ".skilled/skills/system-skilled-bots/backend/tests/fixtures",
       "reason": "excluded directory"
     },
@@ -67586,10 +67458,6 @@
     },
     {
       "path": "specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/research/locks-and-fencing-v1",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/research/pictures",
       "reason": "excluded directory"
     },
     {
