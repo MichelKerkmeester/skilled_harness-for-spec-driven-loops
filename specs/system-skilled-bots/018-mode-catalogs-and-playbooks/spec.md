@@ -96,7 +96,7 @@ Whoever opens one mode of the bots skill finds what it does and how to test it t
 
 | Phase | Folder | Focus | Status |
 |-------|--------|-------|--------|
-| 1 | 001-homes-and-rules/ | The home of every page, the move of all of them, the id rules and the repair of every reader | In Progress |
+| 1 | 001-homes-and-rules/ | The home of every page, the move of all of them, the id rules and the repair of every reader | Complete |
 | 2 | 002-cloud-mode/ | Both packages of `skilled-bot-cloud` | Draft |
 | 3 | 003-creation-mode/ | Both packages of `skilled-bot-creation` | Draft |
 | 4 | 004-execution-mode/ | Both packages of `skilled-bot-execution` | Draft |

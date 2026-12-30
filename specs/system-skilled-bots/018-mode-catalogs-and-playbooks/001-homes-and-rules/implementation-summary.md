@@ -46,7 +46,7 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 001-homes-and-rules |
-| **Completed** | Not yet |
+| **Completed** | 2026-12-30 |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -73,7 +73,7 @@ Whoever opens a mode of the bots skill now finds its features and its test scena
 <!-- ANCHOR:how-delivered -->
 ## How It Was Delivered
 
-The mover ran on a copy first and then on `main`, in commit 7f4160f510b. It moved 142 pages. Four test files ran on the server before the push: 53 tests passed and 2 were skipped. The whole suite runs on GitHub.
+The mover ran on a copy first and then on `main`, in commit 7f4160f510b. It moved 142 pages. Four test files ran on the server before the push: 53 tests passed and 2 were skipped. The whole suite then passed on GitHub on macOS and Linux.
 <!-- /ANCHOR:how-delivered -->
 
 ---
@@ -96,7 +96,7 @@ The mover ran on a copy first and then on `main`, in commit 7f4160f510b. It move
 |-------|--------|
 | Count script | 0 lost, 0 double |
 | Playbook, catalog, admission, link and parent-skill checks | Exit 0 |
-| Whole suite on GitHub, run 52827290395 | Still running |
+| Whole suite on GitHub, run 52827290395 | Success on macOS and Linux |
 <!-- /ANCHOR:verification -->
 
 ---

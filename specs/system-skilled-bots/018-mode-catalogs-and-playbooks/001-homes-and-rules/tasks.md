@@ -50,7 +50,7 @@ contextType: "general"
 ## Phase 3: Verification
 
 - [x] T005 Run the package checks (`.skilled/skills/system-skilled-bots/`). Verify: the playbook, catalog and link checks exit 0.
-- [ ] T006 Read the whole suite on GitHub (`.skilled/skills/system-skilled-bots/backend/`). Verify: run 52827290395 is green.
+- [x] T006 Read the whole suite on GitHub (`.skilled/skills/system-skilled-bots/backend/`). Verify: run 52827290395 is green.
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -58,9 +58,9 @@ contextType: "general"
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]`
-- [ ] No `[B]` blocked tasks remaining
-- [ ] Every row of `acceptance-criteria.md` is met
+- [x] All tasks marked `[x]`
+- [x] No `[B]` blocked tasks remaining
+- [x] Every row of `acceptance-criteria.md` is met
 <!-- /ANCHOR:completion -->
 
 ---
@@ -109,7 +109,7 @@ contextType: "general"
 <!-- ANCHOR:testing -->
 ## Testing Checklist
 
-- [ ] CHK-020 [P0] All acceptance criteria met
+- [x] CHK-020 [P0] All acceptance criteria met
 - [x] CHK-021 [P0] The count script prints 0 lost and 0 double
 <!-- /ANCHOR:testing -->
 
@@ -144,7 +144,7 @@ contextType: "general"
 
 | Category | Total | Verified |
 |----------|-------|----------|
-| P0 Items | 6 | 5/6 |
+| P0 Items | 6 | 6/6 |
 | P1 Items | 3 | 3/3 |
 | P2 Items | 0 | 0/0 |
 

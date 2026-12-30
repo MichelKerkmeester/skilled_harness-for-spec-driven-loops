@@ -38,7 +38,7 @@ _memory:
 
 **Packet:** 018-mode-catalogs-and-playbooks/001-homes-and-rules
 **Level:** 2
-**Status:** In Progress
+**Status:** Complete
 **Date:** 2026-12-30
 <!-- /ANCHOR:metadata -->
 
@@ -53,7 +53,7 @@ One row per criterion. `AC-ID` is stable once written: supersede a criterion, ne
 |-------|-----|---------------------|--------------|--------|--------|-------------|
 | AC-001 | REQ-001 | Given the last commit of this phase, When the check of REQ-001 runs, Then this holds: `python3 specs/system-skilled-bots/018-mode-catalogs-and-playbooks/001-homes-and-rules/scratch/count.py` prints 0 lost and 0 double | Seen on 2026-12-30 at the move commit | Met | - | 7f4160f510b |
 | AC-002 | REQ-002 | Given the last commit of this phase, When the check of REQ-002 runs, Then this holds: The capability report reads the hub catalog and the five mode catalogs | Seen on 2026-12-30 at the move commit | Met | - | 7f4160f510b |
-| AC-003 | REQ-003 | Given the last commit of this phase, When the check of REQ-003 runs, Then this holds: The GitHub run of the bots suites on the move commit is green | GitHub run 52827290395 | Unmet | - | - |
+| AC-003 | REQ-003 | Given the last commit of this phase, When the check of REQ-003 runs, Then this holds: The GitHub run of the bots suites on the move commit is green | GitHub run 52827290395 ended with success | Met | - | 7f4160f510b |
 | AC-004 | REQ-004 | Given the last commit of this phase, When the check of REQ-004 runs, Then this holds: `node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/validate-playbook-package.cjs --strict`, `python3 .skilled/skills/sk-doc/sk-create-feature-catalog/scripts/validate_catalog_package.py` and `node .skilled/skills/system-spec-kit/runtime/cli/check-markdown-links.cjs` exit 0 | Seen on 2026-12-30 at the move commit | Met | - | 7f4160f510b |
 | AC-005 | REQ-005 | Given the last commit of this phase, When the check of REQ-005 runs, Then this holds: Each mode has its own block of new ids, written in the parent `goal.md` | Seen on 2026-12-30 at the move commit | Met | - | 7f4160f510b |
 
@@ -82,7 +82,7 @@ waiver is treated as an unmet criterion rather than as a pass.
 <!-- ANCHOR:closure -->
 ## 3. CLOSURE STATEMENT
 
-**Closeable:** No
+**Closeable:** Yes
 
-AC-003 waits for the GitHub run of the move commit.
+Every row is met, and the whole suite is green on the move commit.
 <!-- /ANCHOR:closure -->

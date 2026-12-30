@@ -34,7 +34,7 @@
       "pages"
     ],
     "importance_tier": "normal",
-    "status": "in_progress",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -49,7 +49,7 @@
     "entities": [],
     "causal_summary": "All 240 feature pages and scenarios of the bots skill stood at the hub root",
     "created_at": "2026-12-30T19:27:20Z",
-    "last_save_at": "2026-12-30T19:55:21.635Z",
+    "last_save_at": "2026-12-30T20:21:44.890Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -60,13 +60,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:c97078403e52d784843300df6e6cb55700d1e1a73dca20a490dd7831d883e90b",
+    "source_fingerprint": "sha256:9baa56a9caedd3d264fa82eea4761b447a4efb39e59fcc5b05e3a0b9e224f534",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "76001bf3c5e94592ee977a6080b547e0b95e3670b034efb5dce86c3087f3dec1",
-      "plan.md": "dc4c1ef6ee1efe52807a3d7d82baedaebc13ca8ab3a0c8143473d474b63d84b6",
-      "tasks.md": "0e0cce950c8554dd6da244078f152cbd6386871848b4fa1d98da299c731559cf",
-      "implementation-summary.md": "81c002dfcf895d9f1ccb6fcb7701293d01db6ce68750ceb62fa0b33962a96473"
+      "spec.md": "fbd1bfbcbd50714a838fa864eb2d145a533fdb78935d02a92ac98fac49307fce",
+      "plan.md": "e68a401c8ff4e8e18818b2f83cc67c3acb311ec8d9d6984f320406d3a011dece",
+      "tasks.md": "4f24d23fff31aee56a8109c1beb3b98c84ac6efdfb1ce51a263efdfebe7cd5a2",
+      "implementation-summary.md": "976bc3471ad78bb096a4ba87586aab0d8328f39dee03df687e65a9400e0455cf"
     },
     "last_active_child_id": null,
     "last_active_at": null

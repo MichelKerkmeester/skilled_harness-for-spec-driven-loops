@@ -39,7 +39,7 @@ A map names the home of each page. A script moves the pages, splits the indexes 
 - [x] Each criterion names a command or an artifact
 
 ### Definition of Done
-- [ ] All acceptance criteria met
+- [x] All acceptance criteria met
 - [x] The playbook, catalog and link checks exit 0
 - [x] `spec.md`, `plan.md` and `tasks.md` say the same
 <!-- /ANCHOR:quality-gates -->

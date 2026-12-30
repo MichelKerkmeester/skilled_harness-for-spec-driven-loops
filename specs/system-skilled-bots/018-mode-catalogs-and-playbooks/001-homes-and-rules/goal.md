@@ -52,7 +52,7 @@ Frozen choices. Changing one is an amendment.
 
 - [x] `python3 specs/system-skilled-bots/018-mode-catalogs-and-playbooks/001-homes-and-rules/scratch/count.py` prints 0 lost and 0 double.
 - [x] The capability report reads the hub catalog and the five mode catalogs.
-- [ ] The GitHub run of the bots suites on the move commit is green.
+- [x] The GitHub run of the bots suites on the move commit is green.
 - [x] `node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/validate-playbook-package.cjs --strict`, `python3 .skilled/skills/sk-doc/sk-create-feature-catalog/scripts/validate_catalog_package.py` and `node .skilled/skills/system-spec-kit/runtime/cli/check-markdown-links.cjs` exit 0.
 <!-- /ANCHOR:completion -->
 
@@ -70,7 +70,7 @@ and findings belong here.
 | Item | State | Evidence |
 |------|-------|----------|
 | Move of the pages | Done | Commit 7f4160f510b, 142 pages |
-| Whole suite on GitHub | In Progress | Run 52827290395 |
+| Whole suite on GitHub | Done | Run 52827290395 ended with success |
 
 ### Deviations and findings
 
