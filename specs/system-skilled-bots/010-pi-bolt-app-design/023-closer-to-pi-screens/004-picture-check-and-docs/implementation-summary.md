@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary"
-description: "Open with a hook: what changed and why it matters. One paragraph, impact first."
+description: "What phase 4 checked and wrote, and what the checks showed."
 trigger_phrases:
   - "picture check and docs implementation summary"
 importance_tier: "normal"
@@ -28,7 +28,7 @@ _memory:
       savedAt: "2026-12-30T17:44:06Z"
       locatorKind: "transcript_path"
       version: 1
-    completion_pct: 70
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -42,12 +42,11 @@ _memory:
 
 <!-- ANCHOR:metadata -->
 ## Metadata
-<!-- FILL: Fill the folder name, the completion date and the level. Use the real date. GOOD: `004-rotate-logs-keep`. Completed 2026-10-24. Level 1. WEAK: Folder: TBD. -->
 
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 004-picture-check-and-docs |
-| **Completed** | 2026-12-29 |
+| **Completed** | 2026-12-30 |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -55,62 +54,67 @@ _memory:
 
 <!-- ANCHOR:what-built -->
 ## What Was Built
-<!-- FILL: Open with the user-visible change in two sentences, then list each changed file. GOOD: `--keep 3` leaves three archives in `logs/archive`. A plain run leaves all ten. WEAK: Implemented the feature. -->
 
-[YOUR_VALUE_HERE: Opening hook: 2-3 sentences on what changed and why it matters. Lead with impact.]
+You can open 34 pictures of the running app beside the approved proposals, one for each of the seventeen screens at 120 and at 80 columns. A fresh reviewer that built none of the screens compared them, and no P0 or P1 is open.
 
-### Phase 4: picture-check-and-docs
-
-[What this feature does and why it exists. 1-2 paragraphs. Use direct address.
-Explain what the user gains, not what files you touched.]
+The guides, the design system, its pictures, the feature catalogue and the playbook describe the screens as they draw now. The hub stands at version 1.19.0.0 with a changelog entry. Nothing was released or tagged.
 
 ### Files Changed
 
 | File | Action | Purpose |
 |------|--------|---------|
-| [YOUR_VALUE_HERE: path] | [YOUR_VALUE_HERE: Created/Modified/Deleted] | [YOUR_VALUE_HERE: What this change accomplishes] |
+| `pictures/` | Created | 34 pictures of the running app |
+| `review.md` | Created | The review rounds, their findings and the answers |
+| `scratch/capture.sh` | Created | Takes the pictures on invented data |
+| `scratch/stand-in.cjs` | Created | The invented bots and scenes |
+| `.skilled/skills/system-skilled-bots/app/design-system/` | Modified | Pages, parts, pictures and the catalogue as built |
+| `.skilled/skills/system-skilled-bots/USER-GUIDE.md` | Modified | The terminal app as built |
+| `.skilled/skills/system-skilled-bots/manual-testing-playbook/` | Modified | Steps that name the new screens |
+| `.skilled/skills/system-skilled-bots/changelog/v1.19.0.0.md` | Created | What changed for the reader |
 <!-- /ANCHOR:what-built -->
 
 ---
 
 <!-- ANCHOR:how-delivered -->
 ## How It Was Delivered
-<!-- FILL: Name the commands that proved it and the order they ran. GOOD: Ran `--keep 3` and a plain run, then the suite. All three passed. WEAK: Tested and shipped. -->
 
-[YOUR_VALUE_HERE: How was this tested, verified and shipped? What was the rollout approach?]
+The documents landed together with phases 002 and 003. The pictures were taken from the app running in a Linux container on the server, and the review ran there too. Both suites ran on GitHub on both systems, in run 52817959416 at 3e3095ee7e2.
 <!-- /ANCHOR:how-delivered -->
 
 ---
 
 <!-- ANCHOR:decisions -->
 ## Key Decisions
-<!-- FILL: Write one decision per row. Give the reason, not the label. GOOD: Option over environment variable: one run can pick a different count without editing config. WEAK: Used the best approach. -->
 
 | Decision | Why |
 |----------|-----|
-| [YOUR_VALUE_HERE: What was decided] | [YOUR_VALUE_HERE: Active-voice rationale with specific reasoning] |
+| The pictures come from Linux | The proposals name `Alt+Up`, and no browser or test runs on this Mac |
+| Known small differences stay | Each one follows a safety rule or a fact the app has, see `review.md` |
 <!-- /ANCHOR:decisions -->
 
 ---
 
 <!-- ANCHOR:verification -->
 ## Verification
-<!-- FILL: Write one check per row with the exact output. GOOD: `ls logs/archive | wc -l` after `--keep 3`: 3. After a plain run: 10. Suite: PASSED. WEAK: All tests pass. -->
 
 | Check | Result |
 |-------|--------|
-| [YOUR_VALUE_HERE: Validation, lint, tests, manual check] | [YOUR_VALUE_HERE: PASS/FAIL with specifics] |
+| App suite on Linux | 2163 passed, 0 failed |
+| App suite on macOS | 2163 passed, 0 failed |
+| Backend suite on Linux | 7021 passed, 0 failed |
+| Backend suite on macOS | 7029 passed, 0 failed |
+| Clippy with warnings denied | exit 0 on both systems |
+| Picture review | P0 0, P1 0 |
+| Design system checks | `issues 0`, `older pictures 0` |
 <!-- /ANCHOR:verification -->
 
 ---
 
 <!-- ANCHOR:limitations -->
 ## Known Limitations
-<!-- FILL: Name one real limit and the workaround. GOOD: `--keep` deletes the older archives for good. Copy `logs/archive/` aside first when a run may cut too deep. WEAK: No limitations. -->
 
-1. **[YOUR_VALUE_HERE: Limitation]** [YOUR_VALUE_HERE: Specific detail with workaround if one exists.]
+1. **The pictures show the clock of the capture.** Times differ from the proposals, the words do not.
+2. **`--nerd-font` changes nothing you can see.** The icons it switched left with the old bots list.
 <!-- /ANCHOR:limitations -->
 
 ---
-
-

@@ -78,11 +78,11 @@ string, not these files.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `004-picture-check-and-docs/pictures` holds 34 PNG files of the running app, one for each proposal at 120 and at 80 columns, and `review.md` beside it holds no open P0 or P1.
-- [ ] `cargo test` and `cargo clippy --all-targets -- -D warnings` in `.skilled/skills/system-skilled-bots/app` exit 0 with no failed test, on macOS and on Linux.
-- [ ] `npx vitest run` in `.skilled/skills/system-skilled-bots/backend` exits 0 with no failed test, on macOS and on Linux.
-- [ ] `rg -c '\| Unmet \|' specs/system-skilled-bots/010-pi-bolt-app-design/023-closer-to-pi-screens -g acceptance-criteria.md` prints nothing.
-- [ ] `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system-skilled-bots/010-pi-bolt-app-design/023-closer-to-pi-screens --strict --recursive` prints `RESULT: PASSED`.
+- [x] `004-picture-check-and-docs/pictures` holds 34 PNG files of the running app, one for each proposal at 120 and at 80 columns, and `review.md` beside it holds no open P0 or P1.
+- [x] `cargo test` and `cargo clippy --all-targets -- -D warnings` in `.skilled/skills/system-skilled-bots/app` exit 0 with no failed test, on macOS and on Linux.
+- [x] `npx vitest run` in `.skilled/skills/system-skilled-bots/backend` exits 0 with no failed test, on macOS and on Linux.
+- [x] `rg -c '\| Unmet \|' specs/system-skilled-bots/010-pi-bolt-app-design/023-closer-to-pi-screens -g acceptance-criteria.md` prints nothing.
+- [x] `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system-skilled-bots/010-pi-bolt-app-design/023-closer-to-pi-screens --strict --recursive` prints `RESULT: PASSED`.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -113,9 +113,10 @@ and findings belong here.
 | Merged copy, whole suite | Passes on Linux | The run of 2026-12-30 had two failures in document tests. Both are repaired and passed on their own again, with the format check and lint |
 | Merged copy, last code review | No open P0 or P1 | A fresh Mistral 5 Flash answered seven questions with probes and named only P2 notes |
 | Speed of the gap change | No cost | The slow card test took 63 and 59 s without it and 56 and 64 s with it |
-| Phases 002 and 003 | On main as 03833c97562, not closed yet | They close once the suites pass on GitHub. The first Linux app job stopped at a check that still counted 35 parts, repaired in bec0660371d |
-| Phase 004, pictures and version | 34 pictures stand, the hub is at 1.19.0.0 | Commit 6a35e5ae093. No release and no tag |
-| Phase 004, review round 1 | P0 0, one P1 to repair | The path in an answer draws as light text on a grey box in 16 pictures. The rules and the proposals give it the accent. The second P1, the fold of the open group at 80 columns, is refuted |
+| Phases 002 and 003 | Closed, on main as 03833c97562 | The app suite passed with 2163 tests on Linux and on macOS in GitHub run 52803717013 |
+| Phase 004, pictures and version | 34 pictures stand, the hub is at 1.19.0.0 | Taken again at 3e3095ee7e2. No release and no tag |
+| Phase 004, review rounds | Closed, P0 0 and P1 0 after round 2 | Round 1 named the grey box behind a path in 16 pictures, repaired in 3e3095ee7e2. The other P1 was refuted. `review.md` holds every finding |
+| Whole goal | Met | Run 52817959416 on 3e3095ee7e2: app 2163 passed on both systems, backend 7021 passed on Linux and 7029 on macOS, 0 failed, lint exits 0 |
 
 ### Deviations and findings
 
@@ -130,7 +131,7 @@ and findings belong here.
 | Linux container | Without Node the smoke test cannot start its stand-in command, and without an init process ended children stay and three tests fail. Two smoke tests failed once under the load of four suites and passed four times alone |
 | Text typed on a run page | It never counts as the answer to a question of that bot, because no question stood on that screen. The letter `a` alone no longer asks why a run failed, `/ask why` does |
 | Paging and drafts | The fresh review of the run page repairs found that Page Up and Page Down skip a line while a run works or a message is queued, and that `/ask why` typed on a run page joins a standing draft. The arrow keys still reach the line and a click on the hint works. Both are new in the copy and are being repaired |
-| Small differences left | Thoughts stay italic. A path in backticks kept its code ink until review round 1 of phase 004 named it a P1, so it is to be repaired. The start footer names no model before a first run, as no record holds one |
+| Small differences left | Thoughts stay italic. A path in backticks kept its code ink until review round 1 of phase 004 named it a P1. It wears the accent since 3e3095ee7e2. The start footer names no model before a first run, as no record holds one |
 | Send clicks | On the screens of today a click on `←/→ to change the end` sends a standing yes, and a long command hides its folder while the yes can be sent. Both are older than this packet, stand on main and are repaired with 002 |
 | Ask rows left out of the join | The rows `● Ask 1 question` and `✻ Waiting for your answer` stood in one copy only and were missing in the joined one. A capture run on 2026-12-30 showed it. Both commits are in the joined copy now |
 | Work of a run that asks | The backend lists no run for a question, so the steps of that run leave the transcript once it asks, also the sentence the proposals draw above the ask. The id of a question is the id of its run, so the app can read those steps without a new field. To be repaired in the joined copy |

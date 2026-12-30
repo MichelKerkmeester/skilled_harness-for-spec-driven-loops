@@ -55,12 +55,12 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `find specs/system-skilled-bots/010-pi-bolt-app-design/023-closer-to-pi-screens/004-picture-check-and-docs/pictures -name '*.png' | wc -l` prints 34 and `rg -n '^Final: P0 0, P1 0' specs/system-skilled-bots/010-pi-bolt-app-design/023-closer-to-pi-screens/004-picture-check-and-docs/review.md` prints one line.
-- [ ] `cargo test --manifest-path .skilled/skills/system-skilled-bots/app/Cargo.toml` and `cargo clippy --all-targets --manifest-path .skilled/skills/system-skilled-bots/app/Cargo.toml -- -D warnings` exit 0 on macOS and on Linux.
-- [ ] `(cd .skilled/skills/system-skilled-bots/backend && npx vitest run)` exits 0 on macOS and on Linux.
-- [ ] `DS=.skilled/skills/system-skilled-bots/app/design-system && python3 $DS/scripts/component-pages.py --check && python3 $DS/scripts/check-readme-shape.py && python3 $DS/scripts/component-links.py --older` prints `issues 0` and lists no picture older than its code.
-- [ ] `rg -c '\| Unmet \|' specs/system-skilled-bots/010-pi-bolt-app-design/023-closer-to-pi-screens/004-picture-check-and-docs/acceptance-criteria.md` prints nothing.
-- [ ] `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system-skilled-bots/010-pi-bolt-app-design/023-closer-to-pi-screens/004-picture-check-and-docs --strict --quiet` prints `RESULT: PASSED`.
+- [x] `find specs/system-skilled-bots/010-pi-bolt-app-design/023-closer-to-pi-screens/004-picture-check-and-docs/pictures -name '*.png' | wc -l` prints 34 and `rg -n '^Final: P0 0, P1 0' specs/system-skilled-bots/010-pi-bolt-app-design/023-closer-to-pi-screens/004-picture-check-and-docs/review.md` prints one line.
+- [x] `cargo test --manifest-path .skilled/skills/system-skilled-bots/app/Cargo.toml` and `cargo clippy --all-targets --manifest-path .skilled/skills/system-skilled-bots/app/Cargo.toml -- -D warnings` exit 0 on macOS and on Linux.
+- [x] `(cd .skilled/skills/system-skilled-bots/backend && npx vitest run)` exits 0 on macOS and on Linux.
+- [x] `DS=.skilled/skills/system-skilled-bots/app/design-system && python3 $DS/scripts/component-pages.py --check && python3 $DS/scripts/check-readme-shape.py && python3 $DS/scripts/component-links.py --older` prints `issues 0` and lists no picture older than its code.
+- [x] `rg -c '\| Unmet \|' specs/system-skilled-bots/010-pi-bolt-app-design/023-closer-to-pi-screens/004-picture-check-and-docs/acceptance-criteria.md` prints nothing.
+- [x] `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system-skilled-bots/010-pi-bolt-app-design/023-closer-to-pi-screens/004-picture-check-and-docs --strict --quiet` prints `RESULT: PASSED`.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -77,10 +77,13 @@ and findings belong here.
 | Item | State | Evidence |
 |------|-------|----------|
 | Spec and plan authored | Done | This packet, 2026-12-30 |
-| 34 pictures | Pending | None yet |
-| Review and repairs | Pending | None yet |
-| Suites on macOS and Linux | Pending | None yet |
-| Docs and version 1.19.0.0 | Pending | None yet |
+| 34 pictures | Done | In `pictures/`, drawn on the server from the running app |
+| Review and repairs | Done | 2 rounds in `review.md`, no open P0 or P1 |
+| App suite on Linux | Done | 2163 passed, 0 failed, run 52817959416 at 3e3095ee7e2 |
+| App suite on macOS | Done | 2163 passed, 0 failed, run 52817959416 at 3e3095ee7e2 |
+| Backend suite on Linux | Done | 7021 passed, 0 failed, run 52817959416 at 3e3095ee7e2 |
+| Backend suite on macOS | Done | 7029 passed, 0 failed, run 52817959416 at 3e3095ee7e2 |
+| Docs and version 1.19.0.0 | Done | The changelog entry and four version lines stand, no tag |
 
 ### Deviations and findings
 
