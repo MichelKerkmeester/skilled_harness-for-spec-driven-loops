@@ -1,5 +1,5 @@
 {
-  "manifestHash": "096933202cd36bdf39ab66feee5471ac5f3579f6f9678c3406e97859f777e31f",
+  "manifestHash": "1d1a6dcc8e5d7f327f1215053d19d1f9f8b1f48253065eed8b2f84a73578fb5e",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -18484,6 +18484,9 @@
     "bots cloud hosting": [
       "bots cloud hosting"
     ],
+    "bots cloud inside a bot run": [
+      "bots cloud inside a bot run"
+    ],
     "bots cloud remove": [
       "bots cloud remove"
     ],
@@ -18493,7 +18496,14 @@
     "bots cloud setup check": [
       "bots cloud setup --check"
     ],
+    "bots cloud setup script": [
+      "bots cloud setup script"
+    ],
+    "bots cloud setup sh": [
+      ".bots-cloud-setup.sh"
+    ],
     "bots cloud throwaway": [
+      "bots cloud throwaway",
       "bots-cloud-throwaway"
     ],
     "bots column attention acceptance": [
@@ -18657,6 +18667,9 @@
     ],
     "bots inbox": [
       "bots inbox"
+    ],
+    "bots inbox json with": [
+      "bots inbox --json --with"
     ],
     "bots install record": [
       "bots install record"
@@ -24043,6 +24056,9 @@
     "child write bar": [
       "child-write bar"
     ],
+    "child write refused cloud": [
+      "child-write-refused cloud"
+    ],
     "childpid lease field": [
       "childPid lease field"
     ],
@@ -28946,6 +28962,12 @@
     ],
     "cloud run and poll repairs tasks": [
       "cloud run and poll repairs tasks"
+    ],
+    "cloud verb refused in a bot run": [
+      "cloud verb refused in a bot run"
+    ],
+    "cloud verbs refused in a bot run": [
+      "Cloud verbs refused in a bot run"
     ],
     "cluster a to e code graph": [
       "cluster a to e code graph"
@@ -66263,6 +66285,9 @@
     "inbox grant column": [
       "inbox grant column"
     ],
+    "inbox joined read": [
+      "Inbox joined read"
+    ],
     "inbox json row": [
       "inbox json row"
     ],
@@ -66271,6 +66296,9 @@
     ],
     "inbox registry conflict": [
       "inbox registry conflict"
+    ],
+    "inbox with status activity routines list show chat": [
+      "inbox with status activity routines list show chat"
     ],
     "incident timeline": [
       "incident timeline"
@@ -83306,6 +83334,9 @@
     "one bot timeline page": [
       "one bot timeline page"
     ],
+    "one call answers several reads": [
+      "one call answers several reads"
+    ],
     "one call refresh": [
       "one call refresh"
     ],
@@ -97909,6 +97940,9 @@
     "project scoped state tasks": [
       "project scoped state tasks"
     ],
+    "project setup script": [
+      "Project setup script"
+    ],
     "projected iteration row": [
       "projected iteration row"
     ],
@@ -104951,6 +104985,9 @@
     ],
     "remove llmgateway luna route tasks": [
       "remove llmgateway luna route tasks"
+    ],
+    "remove loss naming throwaway": [
+      "remove loss naming throwaway"
     ],
     "remove markdown from cocoindex": [
       "remove markdown from cocoindex"
@@ -116865,6 +116902,9 @@
     ],
     "setup of a job copy": [
       "setup of a job copy"
+    ],
+    "setup of the copy failed": [
+      "setup of the copy failed"
     ],
     "setup remove": [
       "setup remove"
@@ -141149,6 +141189,9 @@
     ],
     "threshold proposal retired": [
       "threshold proposal retired"
+    ],
+    "throwaway list": [
+      "Throwaway list"
     ],
     "throwaway loop workspace": [
       "throwaway loop workspace"

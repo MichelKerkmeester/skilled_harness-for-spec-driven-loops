@@ -1,11 +1,11 @@
 {
   "counts": {
-    "duplicate-phrase": 51,
-    "missing-frontmatter": 7536,
-    "ok": 23080,
+    "duplicate-phrase": 52,
+    "missing-frontmatter": 7556,
+    "ok": 23083,
     "valid-empty-list": 1574
   },
-  "documentsScanned": 32241,
+  "documentsScanned": 32265,
   "ignoredMalformedDocuments": 0,
   "ignoredPaths": [
     {
@@ -17,7 +17,7 @@
     "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/012-mcp-chrome-devtools-readme/context/seats/iter-002/deepseek.extracted.md"
   ],
   "malformedDocuments": 0,
-  "manifestHash": "096933202cd36bdf39ab66feee5471ac5f3579f6f9678c3406e97859f777e31f",
+  "manifestHash": "1d1a6dcc8e5d7f327f1215053d19d1f9f8b1f48253065eed8b2f84a73578fb5e",
   "parserVersion": "1.0.0",
   "phraseQuality": {
     "documents": {
@@ -35,7 +35,7 @@
       "folder-token-fallback": 28,
       "generic-workflow-word": 3,
       "numeric-only": 27,
-      "ok": 49734,
+      "ok": 49748,
       "prose-sentence": 24,
       "single-token": 151,
       "stop-word-only": 1,
@@ -32724,9 +32724,34 @@
       "reason": "no trigger_phrases key in frontmatter"
     },
     {
+      "category": "duplicate-phrase",
+      "line": 7,
+      "path": ".skilled/skills/system-skilled-bots/skilled-bot-cloud/feature-catalog/cloud/throwaway-list.md",
+      "rawKey": "trigger_phrases",
+      "reason": "duplicate normalized phrase \"bots cloud throwaway\""
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
+      "path": ".skilled/skills/system-skilled-bots/skilled-bot-cloud/manual-testing-playbook/cloud-work/app-switch-without-full-login.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
       "category": "missing-frontmatter",
       "line": 2,
       "path": ".skilled/skills/system-skilled-bots/skilled-bot-cloud/manual-testing-playbook/cloud-work/claude-app-switch.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
+      "path": ".skilled/skills/system-skilled-bots/skilled-bot-cloud/manual-testing-playbook/cloud-work/cloud-verb-inside-bot-run.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
+      "path": ".skilled/skills/system-skilled-bots/skilled-bot-cloud/manual-testing-playbook/cloud-work/conversation-hands-task-to-server.md",
       "reason": "no trigger_phrases key in frontmatter"
     },
     {
@@ -32744,7 +32769,19 @@
     {
       "category": "missing-frontmatter",
       "line": 2,
+      "path": ".skilled/skills/system-skilled-bots/skilled-bot-cloud/manual-testing-playbook/cloud-work/follow-up-to-working-job-refused.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
       "path": ".skilled/skills/system-skilled-bots/skilled-bot-cloud/manual-testing-playbook/cloud-work/open-and-leave-a-job.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
+      "path": ".skilled/skills/system-skilled-bots/skilled-bot-cloud/manual-testing-playbook/cloud-work/package-over-byte-limit.md",
       "reason": "no trigger_phrases key in frontmatter"
     },
     {
@@ -32762,6 +32799,12 @@
     {
       "category": "missing-frontmatter",
       "line": 2,
+      "path": ".skilled/skills/system-skilled-bots/skilled-bot-cloud/manual-testing-playbook/cloud-work/setup-script-runs-on-start.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
       "path": ".skilled/skills/system-skilled-bots/skilled-bot-cloud/manual-testing-playbook/cloud-work/start-and-follow-a-job.md",
       "reason": "no trigger_phrases key in frontmatter"
     },
@@ -32769,6 +32812,18 @@
       "category": "missing-frontmatter",
       "line": 2,
       "path": ".skilled/skills/system-skilled-bots/skilled-bot-cloud/manual-testing-playbook/cloud-work/stop-keeps-the-copy.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
+      "path": ".skilled/skills/system-skilled-bots/skilled-bot-cloud/manual-testing-playbook/cloud-work/throwaway-list-keeps-files-out.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
+      "path": ".skilled/skills/system-skilled-bots/skilled-bot-cloud/manual-testing-playbook/cloud-work/whole-job-path-on-stand-ins.md",
       "reason": "no trigger_phrases key in frontmatter"
     },
     {
@@ -33333,7 +33388,37 @@
     {
       "category": "missing-frontmatter",
       "line": 2,
+      "path": ".skilled/skills/system-skilled-bots/skilled-bot-scheduling/manual-testing-playbook/schedule-lifecycle/full-access-grant.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
       "path": ".skilled/skills/system-skilled-bots/skilled-bot-scheduling/manual-testing-playbook/schedule-lifecycle/host-backup-restore.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
+      "path": ".skilled/skills/system-skilled-bots/skilled-bot-scheduling/manual-testing-playbook/schedule-lifecycle/intake-job-held-and-bad-provider.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
+      "path": ".skilled/skills/system-skilled-bots/skilled-bot-scheduling/manual-testing-playbook/schedule-lifecycle/intake-port-taken-refusal.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
+      "path": ".skilled/skills/system-skilled-bots/skilled-bot-scheduling/manual-testing-playbook/schedule-lifecycle/listener-job-held-and-bad-channel.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
+      "path": ".skilled/skills/system-skilled-bots/skilled-bot-scheduling/manual-testing-playbook/schedule-lifecycle/metered-key-refusal.md",
       "reason": "no trigger_phrases key in frontmatter"
     },
     {
@@ -33351,7 +33436,25 @@
     {
       "category": "missing-frontmatter",
       "line": 2,
+      "path": ".skilled/skills/system-skilled-bots/skilled-bot-scheduling/manual-testing-playbook/schedule-lifecycle/schedule-preview-and-not-cron-refusal.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
       "path": ".skilled/skills/system-skilled-bots/skilled-bot-scheduling/manual-testing-playbook/schedule-lifecycle/systemd-timer-backend.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
+      "path": ".skilled/skills/system-skilled-bots/skilled-bot-scheduling/manual-testing-playbook/schedule-lifecycle/tool-path-refusal.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
+      "path": ".skilled/skills/system-skilled-bots/skilled-bot-scheduling/manual-testing-playbook/schedule-lifecycle/weekday-schedule-conversation-pause.md",
       "reason": "no trigger_phrases key in frontmatter"
     },
     {
@@ -33406,6 +33509,12 @@
     {
       "category": "missing-frontmatter",
       "line": 2,
+      "path": ".skilled/skills/system-skilled-bots/skilled-bot-status/manual-testing-playbook/status-and-inbox/ask-what-bots-need.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
       "path": ".skilled/skills/system-skilled-bots/skilled-bot-status/manual-testing-playbook/status-and-inbox/bots-list-groups.md",
       "reason": "no trigger_phrases key in frontmatter"
     },
@@ -33424,7 +33533,25 @@
     {
       "category": "missing-frontmatter",
       "line": 2,
+      "path": ".skilled/skills/system-skilled-bots/skilled-bot-status/manual-testing-playbook/status-and-inbox/follow-refused-in-bot-run.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
+      "path": ".skilled/skills/system-skilled-bots/skilled-bot-status/manual-testing-playbook/status-and-inbox/inbox-with-joins-reads.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
       "path": ".skilled/skills/system-skilled-bots/skilled-bot-status/manual-testing-playbook/status-and-inbox/intake-failure-note.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
+      "path": ".skilled/skills/system-skilled-bots/skilled-bot-status/manual-testing-playbook/status-and-inbox/runs-lists-history.md",
       "reason": "no trigger_phrases key in frontmatter"
     },
     {
