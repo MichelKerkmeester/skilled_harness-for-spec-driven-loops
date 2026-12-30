@@ -1,11 +1,11 @@
 {
   "counts": {
     "duplicate-phrase": 51,
-    "missing-frontmatter": 7529,
-    "ok": 23026,
+    "missing-frontmatter": 7528,
+    "ok": 23028,
     "valid-empty-list": 1574
   },
-  "documentsScanned": 32180,
+  "documentsScanned": 32181,
   "ignoredMalformedDocuments": 0,
   "ignoredPaths": [
     {
@@ -17,7 +17,7 @@
     "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/012-mcp-chrome-devtools-readme/context/seats/iter-002/deepseek.extracted.md"
   ],
   "malformedDocuments": 0,
-  "manifestHash": "3fd6652b815b3cfe9dcd0ee944cf306a3a6bf69e4a92fdfae1cb09f8088c67b6",
+  "manifestHash": "890d6d0f13dfccd6b8b729340bce78a4185727de48b1b38c326974334458f860",
   "parserVersion": "1.0.0",
   "phraseQuality": {
     "documents": {
@@ -35,7 +35,7 @@
       "folder-token-fallback": 28,
       "generic-workflow-word": 3,
       "numeric-only": 27,
-      "ok": 49653,
+      "ok": 49662,
       "prose-sentence": 24,
       "single-token": 151,
       "stop-word-only": 1,
@@ -31628,12 +31628,6 @@
     {
       "category": "missing-frontmatter",
       "line": 1,
-      "path": ".skilled/skills/system-skilled-bots/app/design-system/components/molecules/group-heading/README.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
       "path": ".skilled/skills/system-skilled-bots/app/design-system/components/molecules/markdown/README.md",
       "reason": "no opening frontmatter delimiter"
     },
@@ -57215,10 +57209,6 @@
       "reason": "symlink not followed"
     },
     {
-      "path": ".skilled/skills/system-skilled-bots/app/design-system/components/molecules/group-heading/group_heading.rs",
-      "reason": "symlink not followed"
-    },
-    {
       "path": ".skilled/skills/system-skilled-bots/app/design-system/components/molecules/markdown/markdown.rs",
       "reason": "symlink not followed"
     },
@@ -57588,10 +57578,6 @@
     },
     {
       "path": ".skilled/skills/system-skilled-bots/assets/screenshots/components/footer-keys.png",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/assets/screenshots/components/group-heading.png",
       "reason": "symlink not followed"
     },
     {
@@ -58220,6 +58206,14 @@
     },
     {
       "path": "specs/agents/007-agent-alignment-follow-ups/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/cli-external-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/001-deep-research/research/lineages",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/cli-external-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/013-dsh-live-contract-pin/research/fanout-live-2",
       "reason": "excluded directory"
     },
     {
@@ -71736,6 +71730,14 @@
     },
     {
       "path": "specs/system-speckit/spec-authoring-and-continuity/003-weak-model-spec-authoring/review/lineages",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-speckit/spec-authoring-and-continuity/004-decision-capture/research/lineages",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-speckit/spec-authoring-and-continuity/004-decision-capture/review/lineages",
       "reason": "excluded directory"
     },
     {

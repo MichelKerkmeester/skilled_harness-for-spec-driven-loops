@@ -1,5 +1,5 @@
 {
-  "manifestHash": "3fd6652b815b3cfe9dcd0ee944cf306a3a6bf69e4a92fdfae1cb09f8088c67b6",
+  "manifestHash": "890d6d0f13dfccd6b8b729340bce78a4185727de48b1b38c326974334458f860",
   "normalization": {
     "case": "lower",
     "maxPhraseLength": 120,
@@ -12891,6 +12891,7 @@
     "8f3d556d7e": "specs/sk-doc/authoring-modes-and-playbooks/002-create-goal-mode/009-verification-and-closeout/spec.md",
     "8f3e628e7d": "specs/system-skilled-bots/003-openbot-parity-build/018-improvements-build/009-screen-commands/design/key-map-delta.md",
     "8f3f61e998": "specs/system-speckit/runtime-and-release/001-system-speckit-v4/038-goal-unification/001-goal-unification-research/plan.md",
+    "8f4880ce2f": ".skilled/changelog/skilled/v4.2.2.4.md",
     "8f4a0d9782": "specs/sk-design/019-sk-design-diagram-upgrade/006-capture-and-judgment/plan.md",
     "8f4f5f0461": "specs/hooks-plugins-extensions/directive-lifecycle/002-fable-governor-pi-hook/001-research/implementation-summary.md",
     "8f59239b5f": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/004-code-index-stack/010-daemon-resilience/tasks.md",
@@ -18938,6 +18939,7 @@
     "d19dfd4c19": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/003-mode-contracts-migration-and-cutover/002-mode-and-lane-migrations/004-deep-improvement-common/007-rollback-and-mode-gate/spec.md",
     "d1a0ab805e": "specs/system-deep-loop/loop-architecture/002-graph-engineering/008-dynamic-loop-mode/011-loop-mode-improvement-research/plan.md",
     "d1a9c72127": "specs/system-deep-loop/loop-architecture/002-graph-engineering/spec.md",
+    "d1abde4565": ".skilled/skills/system-skilled-bots/changelog/v1.19.0.0.md",
     "d1ac4c88e7": ".skilled/skills/mcp-tooling/mcp-figma/feature-catalog/design-system-extract-and-import/design-system-extract-and-import.md",
     "d1ad423f34": "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/039-hop-dialog-goal-title/009-document-corrections/acceptance-criteria.md",
     "d1b0bff25e": "specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelligence/003-spec-data-quality/005-shared-engine-and-research/007-z-future-always-ignored/tasks.md",
@@ -35383,6 +35385,9 @@
     "agent swarms graph tasks": [
       "b81bbd09da"
     ],
+    "agent tasks on your server": [
+      "8f4880ce2f"
+    ],
     "agent template amendment": [
       "4d3d5f5162"
     ],
@@ -44970,6 +44975,9 @@
     ],
     "carried forward question filter": [
       "1c76ebc6f2"
+    ],
+    "carried operator messages": [
+      "8f4880ce2f"
     ],
     "carry operator instruction": [
       "38c1aba323"
@@ -77035,7 +77043,8 @@
       "ce2fdf28b8"
     ],
     "encrypted bots server": [
-      "1645368e5c"
+      "1645368e5c",
+      "8f4880ce2f"
     ],
     "end stray fsmonitor daemons": [
       "054251324c",
@@ -91569,6 +91578,9 @@
     ],
     "history lookup docs plan": [
       "5df4bcd072"
+    ],
+    "history lookup for a day": [
+      "8f4880ce2f"
     ],
     "history lookup handover integration": [
       "4b811ee36c"
@@ -110144,6 +110156,9 @@
     "nightly backup to the mac implementation summary": [
       "02eac2cec3"
     ],
+    "nightly bots backup": [
+      "8f4880ce2f"
+    ],
     "nightly deep review probe waiver": [
       "e046a7935a"
     ],
@@ -112184,6 +112199,9 @@
     ],
     "one transcript implementation summary": [
       "9bd871c3d9"
+    ],
+    "one transcript one input place": [
+      "d1abde4565"
     ],
     "one transcript plan": [
       "5550a52b4d"
@@ -159777,6 +159795,9 @@
     "skilled v4 2 2 3": [
       "47e15941ac"
     ],
+    "skilled v4 2 2 4": [
+      "8f4880ce2f"
+    ],
     "skilled verification phase goal": [
       "0b7f47d4d2"
     ],
@@ -168794,6 +168815,9 @@
     "system skilled bots 1 18 2 0": [
       "41f54005c1"
     ],
+    "system skilled bots 1 19 0 0": [
+      "d1abde4565"
+    ],
     "system skilled bots 1 2 0 0": [
       "7b983c73f3"
     ],
@@ -168935,6 +168959,9 @@
     ],
     "system skilled bots v1 18 2 0": [
       "41f54005c1"
+    ],
+    "system skilled bots v1 19 0 0": [
+      "d1abde4565"
     ],
     "system skilled bots v1 2 0 0": [
       "7b983c73f3"
@@ -177110,6 +177137,9 @@
     ],
     "v4 2 2 3 release notes": [
       "47e15941ac"
+    ],
+    "v4 2 2 4 release notes": [
+      "8f4880ce2f"
     ],
     "v4 changelog": [
       "780ba972f4"

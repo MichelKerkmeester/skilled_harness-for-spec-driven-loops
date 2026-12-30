@@ -1,5 +1,5 @@
 {
-  "manifestHash": "3fd6652b815b3cfe9dcd0ee944cf306a3a6bf69e4a92fdfae1cb09f8088c67b6",
+  "manifestHash": "890d6d0f13dfccd6b8b729340bce78a4185727de48b1b38c326974334458f860",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -11803,6 +11803,9 @@
     "agent swarms graph tasks": [
       "agent-swarms graph tasks"
     ],
+    "agent tasks on your server": [
+      "agent tasks on your server"
+    ],
     "agent template amendment": [
       "agent template amendment"
     ],
@@ -21055,6 +21058,9 @@
     ],
     "carried forward question filter": [
       "carried forward question filter"
+    ],
+    "carried operator messages": [
+      "carried operator messages"
     ],
     "carry operator instruction": [
       "carry operator instruction"
@@ -63728,6 +63734,9 @@
     "history lookup docs plan": [
       "history lookup docs plan"
     ],
+    "history lookup for a day": [
+      "history lookup for a day"
+    ],
     "history lookup handover integration": [
       "history lookup handover integration"
     ],
@@ -81378,6 +81387,9 @@
     "nightly backup to the mac implementation summary": [
       "nightly backup to the mac implementation summary"
     ],
+    "nightly bots backup": [
+      "nightly bots backup"
+    ],
     "nightly deep review probe waiver": [
       "nightly deep review probe waiver"
     ],
@@ -83353,6 +83365,9 @@
     ],
     "one transcript implementation summary": [
       "one transcript implementation summary"
+    ],
+    "one transcript one input place": [
+      "one transcript one input place"
     ],
     "one transcript plan": [
       "one transcript plan"
@@ -128512,6 +128527,9 @@
     "skilled v4 2 2 3": [
       "skilled v4.2.2.3"
     ],
+    "skilled v4 2 2 4": [
+      "skilled v4.2.2.4"
+    ],
     "skilled verification phase goal": [
       "skilled verification phase goal"
     ],
@@ -137090,6 +137108,9 @@
     "system skilled bots 1 18 2 0": [
       "system-skilled-bots 1.18.2.0"
     ],
+    "system skilled bots 1 19 0 0": [
+      "system-skilled-bots 1.19.0.0"
+    ],
     "system skilled bots 1 2 0 0": [
       "system-skilled-bots 1.2.0.0"
     ],
@@ -137230,6 +137251,9 @@
     ],
     "system skilled bots v1 18 2 0": [
       "system-skilled-bots v1.18.2.0"
+    ],
+    "system skilled bots v1 19 0 0": [
+      "system-skilled-bots v1.19.0.0"
     ],
     "system skilled bots v1 2 0 0": [
       "system-skilled-bots v1.2.0.0"
@@ -144840,6 +144864,9 @@
     ],
     "v4 2 2 3 release notes": [
       "v4.2.2.3 release notes"
+    ],
+    "v4 2 2 4 release notes": [
+      "v4.2.2.4 release notes"
     ],
     "v4 changelog": [
       "v4 changelog"

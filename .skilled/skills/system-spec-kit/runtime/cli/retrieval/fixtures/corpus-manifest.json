@@ -1,5 +1,5 @@
 {
-  "corpusHash": "d0641ae5def74ce85b7a8782bab7cd40428fb4404eacbe8c4c022bd6c2329087",
+  "corpusHash": "fa058e3adfd05a7afe0fbf325c4efd5157543e4d8b04bef4620e0469c4a75737",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: JSON with sorted keys and a two-space indent of [path, diagnostics row or null, [normalized phrase, raw spelling] pairs in code-unit order] + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 32180,
+  "includedPathCount": 32181,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -91,6 +91,7 @@
     ".skilled/changelog/skilled/v4.2.2.1.md",
     ".skilled/changelog/skilled/v4.2.2.2.md",
     ".skilled/changelog/skilled/v4.2.2.3.md",
+    ".skilled/changelog/skilled/v4.2.2.4.md",
     ".skilled/hooks/README.md",
     ".skilled/hooks/ask-surface-guard/README.md",
     ".skilled/hooks/cli-dispatch/README.md",
@@ -8194,7 +8195,6 @@
     ".skilled/skills/system-skilled-bots/app/design-system/components/molecules/activity-row/README.md",
     ".skilled/skills/system-skilled-bots/app/design-system/components/molecules/detail-block/README.md",
     ".skilled/skills/system-skilled-bots/app/design-system/components/molecules/empty-state/README.md",
-    ".skilled/skills/system-skilled-bots/app/design-system/components/molecules/group-heading/README.md",
     ".skilled/skills/system-skilled-bots/app/design-system/components/molecules/markdown/README.md",
     ".skilled/skills/system-skilled-bots/app/design-system/components/molecules/palette-confirm/README.md",
     ".skilled/skills/system-skilled-bots/app/design-system/components/molecules/pane-frame/README.md",
@@ -8347,6 +8347,7 @@
     ".skilled/skills/system-skilled-bots/changelog/v1.18.0.0.md",
     ".skilled/skills/system-skilled-bots/changelog/v1.18.1.0.md",
     ".skilled/skills/system-skilled-bots/changelog/v1.18.2.0.md",
+    ".skilled/skills/system-skilled-bots/changelog/v1.19.0.0.md",
     ".skilled/skills/system-skilled-bots/changelog/v1.2.0.0.md",
     ".skilled/skills/system-skilled-bots/changelog/v1.2.1.0.md",
     ".skilled/skills/system-skilled-bots/changelog/v1.2.2.0.md",
@@ -32204,7 +32205,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 3,
-  "manifestHash": "3fd6652b815b3cfe9dcd0ee944cf306a3a6bf69e4a92fdfae1cb09f8088c67b6",
+  "manifestHash": "890d6d0f13dfccd6b8b729340bce78a4185727de48b1b38c326974334458f860",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
@@ -32835,10 +32836,6 @@
       "reason": "symlink not followed"
     },
     {
-      "path": ".skilled/skills/system-skilled-bots/app/design-system/components/molecules/group-heading/group_heading.rs",
-      "reason": "symlink not followed"
-    },
-    {
       "path": ".skilled/skills/system-skilled-bots/app/design-system/components/molecules/markdown/markdown.rs",
       "reason": "symlink not followed"
     },
@@ -33208,10 +33205,6 @@
     },
     {
       "path": ".skilled/skills/system-skilled-bots/assets/screenshots/components/footer-keys.png",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/system-skilled-bots/assets/screenshots/components/group-heading.png",
       "reason": "symlink not followed"
     },
     {
@@ -33840,6 +33833,14 @@
     },
     {
       "path": "specs/agents/007-agent-alignment-follow-ups/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/cli-external-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/001-deep-research/research/lineages",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/cli-external-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/013-dsh-live-contract-pin/research/fanout-live-2",
       "reason": "excluded directory"
     },
     {
@@ -47356,6 +47357,14 @@
     },
     {
       "path": "specs/system-speckit/spec-authoring-and-continuity/003-weak-model-spec-authoring/review/lineages",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-speckit/spec-authoring-and-continuity/004-decision-capture/research/lineages",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-speckit/spec-authoring-and-continuity/004-decision-capture/review/lineages",
       "reason": "excluded directory"
     },
     {
