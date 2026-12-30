@@ -247,9 +247,10 @@ const USAGE = [
   '                 give one conversation the title its list shows; without one a',
   '                 conversation is called by its first message. A reset, a delete or',
   '                 a prune drops the title with the conversation',
-  '  chat <id> --search <text> [--json]',
+  '  chat <id> --search <text> [--conversation <name>] [--json]',
   '                 print every stored message of the bot\'s conversations that holds',
-  '                 the text, literal and ignoring case, newest first',
+  '                 the text, literal and ignoring case, newest first. With --conversation',
+  '                 the search covers that one conversation only',
   '  chat <id> (--reset | --delete) [--conversation <name>]',
   '                 remove one conversation\'s file; memory is never touched',
   '  chat <id> --prune --older-than <days>',
@@ -909,7 +910,6 @@ function checkChat(ids, options) {
   if (options.rename !== undefined && options.rename.trim() === '') return 'chat --rename needs a title';
   if (options.search !== undefined) {
     if (options.search.trim() === '') return 'chat --search needs some text';
-    if (options.conversation !== undefined) return 'chat --search takes no --conversation';
   }
   // A list names no conversation and sends nothing, so the options that would do either are refused
   // rather than quietly ignored.
@@ -2066,7 +2066,7 @@ async function chatVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv, io = 
   const conversationId = parsed.options.conversation ?? botId;
   // The list names no conversation, so it runs before one is resolved and reads the folder itself.
   if (parsed.options.list === true) return listVerb(rt, context.value, checkoutRoot, botId, parsed.options.json === true);
-  if (parsed.options.search !== undefined) return searchVerb(rt, context.value, checkoutRoot, botId, parsed.options.search, parsed.options.json === true);
+  if (parsed.options.search !== undefined) return searchVerb(rt, context.value, checkoutRoot, botId, parsed.options.search, parsed.options.json === true, parsed.options.conversation);
   if (parsed.options.prune === true) return pruneVerb(rt, context.value, botId, Number(parsed.options['older-than']));
   const { stateRoot, identity } = context.value;
   const file = rt.conversation.conversationFile(stateRoot, identity, conversationId);
@@ -2139,11 +2139,12 @@ function listVerb(rt, contextValue, checkoutRoot, botId, json) {
 }
 
 // The search is a read over the stored text of every conversation that holds one of the bot's
-// messages: literal, ignoring case, newest first. A long message prints its first 160 characters on
-// one line, so a hit is one line however the message was typed.
-function searchVerb(rt, contextValue, checkoutRoot, botId, text, json) {
+// messages: literal, ignoring case, newest first. A conversation name narrows it to that one
+// conversation. A long message prints its first 160 characters on one line, so a hit is one
+// line however the message was typed.
+function searchVerb(rt, contextValue, checkoutRoot, botId, text, json, conversationId) {
   const secrets = titleSecretsFor(rt, checkoutRoot, contextValue);
-  const hits = rt.conversation.searchConversations(contextValue.stateRoot, contextValue.identity, botId, text, secrets.known);
+  const hits = rt.conversation.searchConversations(contextValue.stateRoot, contextValue.identity, botId, text, secrets.known, conversationId);
   if (json) {
     process.stdout.write(`${JSON.stringify({ version: 1, botId, query: text, hits }, null, 2)}\n`);
     return 0;

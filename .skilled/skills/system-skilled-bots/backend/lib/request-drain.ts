@@ -89,15 +89,20 @@ import { ANSWER_UNREADABLE, COST_CAPPED, GATEWAY_UNAVAILABLE, HANDED_OFF, OUTPUT
 import { settleRunChild, sideFilesNaming } from './run-control.js';
 import { resolveBotContext, runBot as defaultRunBot } from './runner.js';
 import { SEATBELT_NESTED, SEATBELT_UNAVAILABLE } from './seatbelt.js';
-import { definitionPath, readDefinition, resolveIsolation } from './definition.js';
-import { identityStatePaths, isSafeSegment, readHostResult, readWorkflowApproval } from './state-root.js';
+import { definitionPath, delegateOf, readDefinition, resolveIsolation } from './definition.js';
+import { identityStatePaths, isSafeSegment, PINNED_STATE_ROOT_ENV, readHostResult, readWorkflowApproval } from './state-root.js';
+import { kindConfinable } from './posture.js';
+import { BOTS_CLI } from './pull-request.js';
+import { resolveSandboxMode } from '../engine/executor-config.js';
 
 import type { ChainLink, ChainProgress, WorkflowRead } from './chain.js';
 import type { ConversationMessage } from './conversation.js';
+import type { BotDefinition } from './definition.js';
 import type { NeedsYouItem } from './needs-you.js';
 import type { RepoConfig, Result } from './repo-config.js';
 import type { QueuedRequest } from './request-record.js';
 import type { RunBotInput, RunOutcome } from './runner.js';
+import type { SandboxMode } from '../engine/executor-config.js';
 
 // ───────────────────────────────────────────────────────────────────
 // 1. TYPES & CONSTANTS
@@ -433,6 +438,37 @@ interface DispatchPrompt {
 }
 
 /**
+ * Whether a bot's run can start the limited search from inside its sandbox.
+ * A gate-only kind runs a write job only under the macOS seatbelt, whose
+ * profile allows every read, and Pi and OpenCode keep their shell at
+ * workspace-write. Claude Code asks before a shell command, so it stays off,
+ * and so does every kind that applies its own sandbox or has no write mode.
+ * A delegated run starts in the vendor's sandbox, so it stays off too.
+ */
+function botCanSearchOwnChat(definition: BotDefinition): boolean {
+  if (delegateOf(definition) !== null) return false;
+  const kind = definition.runtime.kind;
+  const sandbox = resolveSandboxMode(definition.posture.sandbox as SandboxMode | null);
+  return (kind === 'cli-pi' || kind === 'cli-opencode') && sandbox === 'workspace-write' && kindConfinable(kind, sandbox);
+}
+
+/** Quote one shell word, so a path with spaces or quotes stays one word. */
+function shellQuote(value: string): string {
+  return `'${value.replace(/'/g, `'\\''`)}'`;
+}
+
+/**
+ * The limited search command a cut note names, with the bot id and the
+ * conversation id filled in and every path quoted. Both ids are safe segments,
+ * so neither can add a second command. The search words stay the quoted
+ * placeholder 'words to find', because a placeholder in angle brackets would
+ * read as a shell redirect.
+ */
+export function searchCommandFor(botId: string, conversationId: string, stateRoot: string, checkoutRoot: string): string {
+  return `${PINNED_STATE_ROOT_ENV}=${shellQuote(stateRoot)} ${shellQuote(process.execPath)} ${shellQuote(BOTS_CLI)} chat ${botId} --search 'words to find' --conversation ${conversationId} --repo ${shellQuote(checkoutRoot)}`;
+}
+
+/**
  * The prompt a queued chat request runs on, rendered from its conversation
  * file at this moment rather than when the message arrived, so a message
  * that waited behind another run sees that run's reply. The request names its
@@ -444,7 +480,7 @@ interface DispatchPrompt {
  * chat message its parked run answered is still in the conversation, read
  * from the item. A request from no conversation runs on its own prompt.
  */
-function promptAtDispatch(stateRoot: string, identity: string, request: QueuedRequest): DispatchPrompt {
+function promptAtDispatch(stateRoot: string, identity: string, request: QueuedRequest, checkoutRoot: string): DispatchPrompt {
   const conversationId = request.conversationId ?? null;
   if (conversationId !== null && request.kind === 'resume') {
     const item = readNeedsYouItem(stateRoot, identity, request.idempotencyKey);
@@ -460,7 +496,16 @@ function promptAtDispatch(stateRoot: string, identity: string, request: QueuedRe
   const path = conversationFile(stateRoot, identity, conversationId);
   const messages = path.ok ? readConversationAtDispatch(path.value) : null;
   const messageId = request.idempotencyKey.slice(CHAT_KEY_PREFIX.length);
-  const block = messages === null ? null : renderDispatchBlock(conversationId, messages, messageId);
+  // The definition is read only when the bound cut lines, the one case the note can name a
+  // command, and only once for this request. The conversation id already passed conversationFile,
+  // so both ids in the command are safe segments.
+  const searchCommand = () => {
+    if (!isSafeSegment(request.workflowId)) return null;
+    const definition = readDefinition(definitionPath(checkoutRoot, request.workflowId));
+    if (!definition.ok || !botCanSearchOwnChat(definition.value)) return null;
+    return searchCommandFor(request.workflowId, conversationId, stateRoot, checkoutRoot);
+  };
+  const block = messages === null ? null : renderDispatchBlock(conversationId, messages, messageId, searchCommand);
   return block === null ? { prompt: request.prompt, replyAllowed: false, messageId } : { prompt: block, replyAllowed: true, messageId };
 }
 
@@ -896,7 +941,7 @@ export async function drainQueue(input: DrainInput): Promise<Result<DrainReport>
       return null;
     }
 
-    const dispatch = promptAtDispatch(stateRoot, identity, request);
+    const dispatch = promptAtDispatch(stateRoot, identity, request, input.checkoutRoot);
     let outcome: RunOutcome | null;
     try {
       outcome = await run({

@@ -357,6 +357,41 @@ describe('a queued chat run is rendered at dispatch', () => {
     if (!file.ok) throw new Error(file.reason);
     expect(readConversation(file.value).messages).toEqual([]);
   }, 120_000);
+
+  it('names the limited search in the cut note for a bot that can run it and keeps the old sentence for one that cannot', async () => {
+    const world = botWorld();
+    writeBot(world, 'oc-bot', '---\nid: oc-bot\ntrigger: {kind: manual}\nruntime: {kind: cli-opencode}\nisolation: shared\nsandbox: workspace-write\n---\nAnswer in one line.\n');
+    // Two chats of 45 messages each, so the bound cuts five older lines off each block.
+    for (const [botId, conversationId] of [
+      ['oc-bot', 'oc-chat'],
+      ['manual-ok', 'cx-chat'],
+    ]) {
+      const file = conversationFile(world.stateRoot, IDENTITY, conversationId);
+      if (!file.ok) throw new Error(file.reason);
+      for (let index = 0; index < 45; index += 1) {
+        const appended = appendMessage(file.value, humanMessage({ id: `h${index}`, conversationId, botId, text: `message ${index}`, by: 'ada', at: new Date(Date.UTC(2026, 11, 5, 10, index)) }));
+        if (!appended.ok) throw new Error(appended.reason);
+      }
+      const sent = enqueueFromCheckout(world.checkoutRoot, { workflowId: botId, source: CHAT_SOURCE, eventId: 'h44', prompt: 'STALE-SEND-TIME-BLOCK', conversationId }, world.env);
+      if (!sent.ok) throw new Error(sent.reason);
+    }
+    const prompts: Record<string, string> = {};
+    const drained = await drain(world, {
+      runBot: async (input) => {
+        prompts[input.botId] = input.request?.kind === 'queued' ? input.request.prompt : '';
+        return { kind: 'completed', runId: `run-note-${input.botId}`, recordPath: null, answer: 'ok' };
+      },
+    });
+    if (!drained.ok) throw new Error(drained.reason);
+
+    // A cli-opencode bot at workspace-write runs under the seatbelt, which allows every read, so its note names the command with this chat's id.
+    expect(prompts['oc-bot']).toContain('--conversation oc-chat');
+    expect(prompts['oc-bot']).toContain('chat oc-bot');
+    expect(prompts['oc-bot']).not.toContain('say you can no longer see it');
+    // A cli-codex bot keeps the sentence that says it can no longer see the lines.
+    expect(prompts['manual-ok']).toContain('[5 earlier messages not shown. If asked about one, say you can no longer see it.]');
+    expect(prompts['manual-ok']).not.toContain('--conversation cx-chat');
+  }, 120_000);
 });
 
 describe('chat lines drain in the order they were sent', () => {
