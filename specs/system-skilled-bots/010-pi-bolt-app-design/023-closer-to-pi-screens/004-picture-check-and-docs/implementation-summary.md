@@ -8,26 +8,26 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/010-pi-bolt-app-design/023-closer-to-pi-screens/004-picture-check-and-docs"
-    last_updated_at: "2026-12-30T13:20:30Z"
+    last_updated_at: "2026-12-30T13:42:16Z"
     last_updated_by: "generate-context"
-    recent_action: "Gave the app test job a macOS run and moved the captures to the server"
-    next_safe_action: "Run the captures again once the three screen phases have landed"
+    recent_action: "Repaired the capture script and started three docs writers"
+    next_safe_action: "Review the new captures and the three docs reports"
     packet_purpose: "Purpose: The operator can open 34 pictures of the real app beside the approved proposals and read docs that match what the app draws."
     blockers: []
     key_files:
-      - ".github/workflows/bots-runtime.yml"
+      - "specs/system-skilled-bots/010-pi-bolt-app-design/023-closer-to-pi-screens/004-picture-check-and-docs/tasks.md"
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-004-picture-check-and-docs"
       parent_session_id: null
     session_ref:
       runtime: "claude"
-      sessionId: "43a36738-f58c-4bcc-b3e7-125ab7ccca23"
+      sessionId: "34a2d54a-08ee-4763-9f98-ae13bea1454b"
       workspace: "/Users/michelkerkmeester/MEGA/Development/Skilled"
-      savedAt: "2026-12-30T13:20:30Z"
+      savedAt: "2026-12-30T13:42:16Z"
       locatorKind: "transcript_path"
       version: 1
-    completion_pct: 15
+    completion_pct: 25
     open_questions: []
     answered_questions: []
 ---

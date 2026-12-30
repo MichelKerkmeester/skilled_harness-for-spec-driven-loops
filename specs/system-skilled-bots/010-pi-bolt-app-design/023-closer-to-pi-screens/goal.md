@@ -100,9 +100,9 @@ and findings belong here.
 |------|-------|----------|
 | Split into four phases | Done | `recommend-level.sh --loc 4000 --files 40 --architectural` printed Level 3 and phase score 40/50 |
 | Specs of the four phases | Done | DeepSeek Flash high wrote them, the lead read and amended each |
-| Phase 001, all screens | Built, reviewed and repaired in a copy, not on main | The six repairs of the run page review are read by the lead and merged in the copies |
-| Phase 001, tests and recordings | Pass in a copy, not on main | At commit 4f1dccc7ba0 of the copy 2055 tests pass and none fails, on macOS and on Linux, with formatting and lint clean |
-| Phase 001, comparison with the proposals | Three visible differences repaired in the copy | The run page takes typed text now, and both scroll markers count lines as the pictures show. The fresh review found two visible faults and no unsafe one. Their repair stands half done and uncommitted in the copy |
+| Phase 001, all screens | On main as bcd4eb14382 | The lead read the diff and the last fresh review names no open P0 or P1 |
+| Phase 001, tests and recordings | Pass on Linux, macOS runs on GitHub | 2083 tests passed, none failed, and lint exits 0 on the landed code. Run 52761372607 of `bots-runtime.yml` tests main on both systems |
+| Phase 001, comparison with the proposals | Done | The footer names tokens, cost and model on every conversation page now |
 | Phase 002, card rules, six screens, ask rows | Built in copies, one open P0 | The fresh review of the second safety repair found a yes for 24 hours that goes while the card shows nothing chosen. Its repair is written in the copy, uncommitted and not yet tested or read |
 | Phase 003, settings file and list state | Built and reviewed in a copy | 1070 library tests pass, 21 file and environment cases start right |
 | Phase 003, list screens and keys | Merged, reviewed and repaired in a copy | The lead read the seven repairs, 1074 library tests pass before the merge |
@@ -124,6 +124,7 @@ and findings belong here.
 | Paging and drafts | The fresh review of the run page repairs found that Page Up and Page Down skip a line while a run works or a message is queued, and that `/ask why` typed on a run page joins a standing draft. The arrow keys still reach the line and a click on the hint works. Both are new in the copy and are being repaired |
 | Small differences left | Thoughts stay italic and a path in backticks keeps its code ink. The start footer names no model before a first run, as no record holds one |
 | Send clicks | On the screens of today a click on `←/→ to change the end` sends a standing yes, and a long command hides its folder while the yes can be sent. Both are older than this packet, stand on main and are repaired with 002 |
+| Ask rows left out of the join | The rows `● Ask 1 question` and `✻ Waiting for your answer` stood in one copy only and were missing in the joined one. A capture run on 2026-12-30 showed it. Both commits are in the joined copy now |
 | Refused starts | A bot that waits refuses each new start and lists it as a run. The waiting line stays through such entries |
 | Delivery states | The runtime writes `delivered`, never `sent`. The run page drew a success as stopped until its repair |
 | Edit in a group | The diff stands open until the operator folds it. The group pictures draw it folded, the done and failed pictures open |

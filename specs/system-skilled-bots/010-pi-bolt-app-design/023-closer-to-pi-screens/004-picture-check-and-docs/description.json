@@ -6,7 +6,7 @@
     "phase",
     "picture-check-and-docs"
   ],
-  "lastUpdated": "2026-12-30T13:20:30.748Z",
+  "lastUpdated": "2026-12-30T13:42:16.107Z",
   "specId": "004",
   "folderSlug": "picture-check-and-docs",
   "parentChain": [
@@ -14,9 +14,10 @@
     "010-pi-bolt-app-design",
     "023-closer-to-pi-screens"
   ],
-  "memorySequence": 2,
+  "memorySequence": 3,
   "memoryNameHistory": [
     "30-12-26_12-26__scripts-take-34-pictures-of-the-running-app-from.md",
-    "30-12-26_14-20__the-app-test-job-of-github-runs-on-macos-and.md"
+    "30-12-26_14-20__the-app-test-job-of-github-runs-on-macos-and.md",
+    "30-12-26_14-42__the-capture-script-and-stand-in-follow-the-new.md"
   ]
 }
