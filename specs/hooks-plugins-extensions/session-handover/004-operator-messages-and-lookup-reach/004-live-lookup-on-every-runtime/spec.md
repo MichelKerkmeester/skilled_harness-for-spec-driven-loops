@@ -78,7 +78,7 @@ Since 2026-12-29 Pi is a compiled binary, so `process.execPath` names Pi itself.
 
 ### Out of Scope
 - `.opencode/plugins/session-cleanup.js`, which also uses `process.execPath` - not checked under a compiled host
-- The "new release" dialog that can hold a relaunched Vibe session - the operator decides
+- The "new release" dialog that can hold a relaunched Vibe session - Vibe has no supported way to skip it for one start
 
 ### Files to Change
 

@@ -135,7 +135,7 @@ The 13 failures of the full suite were 2 killer tests and 11 wrapper tests that 
 1. **A model can still miss.** One Codex receiver had the lookup and did not find the word.
 2. **Only Codex and Claude Code give their commands a session id.** On OpenCode and Pi the nudge passes it, and a made-up id there is still accepted.
 3. **`.opencode/plugins/session-cleanup.js` also uses `process.execPath`.** It was not checked under a compiled host.
-4. **Vibe's "new release" dialog can hold a relaunched session** until someone answers it.
+4. **Vibe's "new release" dialog can hold a relaunched session** until someone answers it. The operator asked to skip it for relaunched sessions only, and Vibe 3.2.8 has no supported way. `enable_update_checks = false`, in the config or as `VIBE_ENABLE_UPDATE_CHECKS`, still shows a release that Vibe already found. Only `dismissed_version` in Vibe's own cache hides it, and that hides it from the operator's own starts too. "Continue with current version" sets that value, so the dialog holds at most one start per release.
 <!-- /ANCHOR:limitations -->
 
 ---

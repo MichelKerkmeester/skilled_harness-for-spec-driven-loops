@@ -58,7 +58,7 @@
     "entities": [],
     "causal_summary": "The history lookup had been proven live on Claude Code only",
     "created_at": "2026-12-30T14:00:01Z",
-    "last_save_at": "2026-12-30T14:52:22.483Z",
+    "last_save_at": "2026-12-30T15:09:51.523Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -67,13 +67,13 @@
       "tasks.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:0a23e76ac8ff7c387735569f024296263cd8c39dbc40e34cc226efe3954b3bfa",
+    "source_fingerprint": "sha256:7edfb77c0e1aece14470d507da78d674a363010a6b4d24f2b5104cc9be2e4f6a",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "7a4412a1698bd0435083c8dbcd3f5a980bea5abe032c94b72c1ded2eb328cbcf",
+      "spec.md": "9f527f43e770a232a9b5ca8850fda3110616253ec54c00c29ac89d0d5250e150",
       "plan.md": "95b15476fc9ae64b56cf3c0bc4ccc34c44fd49b2e6e6e7f4a75b28216149cbe6",
       "tasks.md": "2b8ea061b3d5bbb3d22fb6e47ed9f81d4b35d4ec73e64e000fa15e523d47590c",
-      "implementation-summary.md": "bd0fda190c8782014c2e6a3fed1af3b57d4d71c0ca736c55f8889e9f1cd53692"
+      "implementation-summary.md": "ed4c34bc480a39a851d631fff1beedb9774b2c9aa2a9c74acbcac70ad18444a5"
     },
     "last_active_child_id": null,
     "last_active_at": null
