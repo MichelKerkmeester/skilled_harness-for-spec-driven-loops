@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary"
-description: "Open with a hook: what changed and why it matters. One paragraph, impact first."
+description: "What phase 3 built and how it was checked."
 trigger_phrases:
   - "lists and settings implementation summary"
 importance_tier: "normal"
@@ -28,7 +28,7 @@ _memory:
       savedAt: "2026-12-30T13:29:19Z"
       locatorKind: "transcript_path"
       version: 1
-    completion_pct: 90
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -42,12 +42,11 @@ _memory:
 
 <!-- ANCHOR:metadata -->
 ## Metadata
-<!-- FILL: Fill the folder name, the completion date and the level. Use the real date. GOOD: `004-rotate-logs-keep`. Completed 2026-10-24. Level 1. WEAK: Folder: TBD. -->
 
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 003-lists-and-settings |
-| **Completed** | 2026-12-29 |
+| **Completed** | 2026-12-30 |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -55,62 +54,68 @@ _memory:
 
 <!-- ANCHOR:what-built -->
 ## What Was Built
-<!-- FILL: Open with the user-visible change in two sentences, then list each changed file. GOOD: `--keep 3` leaves three archives in `logs/archive`. A plain run leaves all ten. WEAK: Implemented the feature. -->
 
-[YOUR_VALUE_HERE: Opening hook: 2-3 sentences on what changed and why it matters. Lead with impact.]
+The bots, health and settings lists now stand where you type, with the conversation above them. You type to search, move with the arrows or the mouse, and open what a row names.
 
-### Phase 3: lists-and-settings
-
-[What this feature does and why it exists. 1-2 paragraphs. Use direct address.
-Explain what the user gains, not what files you touched.]
+A setting changed on screen acts at once and is kept for the next start in `skilled-bots/ui.json` under your config folder. A start flag, `NO_COLOR` or `BOTS_NO_MOTION` wins over the file, and the row says so.
 
 ### Files Changed
 
 | File | Action | Purpose |
 |------|--------|---------|
-| [YOUR_VALUE_HERE: path] | [YOUR_VALUE_HERE: Created/Modified/Deleted] | [YOUR_VALUE_HERE: What this change accomplishes] |
+| `.skilled/skills/system-skilled-bots/app/src/screens/bot_panel.rs` | Modified | The flat bots list with its search |
+| `.skilled/skills/system-skilled-bots/app/src/components/health_page.rs` | Modified | The health and settings lists |
+| `.skilled/skills/system-skilled-bots/app/src/layout/palette.rs` | Modified | The place of a list and what a click on a row means |
+| `.skilled/skills/system-skilled-bots/app/src/state/health.rs` | Modified | The rows, values and what holds a setting |
+| `.skilled/skills/system-skilled-bots/app/src/lib.rs` | Modified | The settings file, read and written whole |
+| `.skilled/skills/system-skilled-bots/app/src/app.rs` | Modified | A change that acts at once and is saved |
+| `.skilled/skills/system-skilled-bots/app/src/keys/shell.rs` | Modified | Search and pick keys of the bots list |
+| `.skilled/skills/system-skilled-bots/app/src/keys/health.rs` | Modified | Keys of the health and settings lists |
+| `.skilled/skills/system-skilled-bots/app/src/components/group_heading.rs` | Deleted | The flat list has no groups |
+| `.skilled/skills/system-skilled-bots/app/tests/` | Modified | New cases and recordings |
 <!-- /ANCHOR:what-built -->
 
 ---
 
 <!-- ANCHOR:how-delivered -->
 ## How It Was Delivered
-<!-- FILL: Name the commands that proved it and the order they ran. GOOD: Ran `--keep 3` and a plain run, then the suite. All three passed. WEAK: Tested and shipped. -->
 
-[YOUR_VALUE_HERE: How was this tested, verified and shipped? What was the rollout approach?]
+The phase was built in work copies outside the repository, joined with the other one and read by fresh reviews. Their findings were repaired before it landed. It is on main as 03833c97562. No server was changed.
 <!-- /ANCHOR:how-delivered -->
 
 ---
 
 <!-- ANCHOR:decisions -->
 ## Key Decisions
-<!-- FILL: Write one decision per row. Give the reason, not the label. GOOD: Option over environment variable: one run can pick a different count without editing config. WEAK: Used the best approach. -->
 
 | Decision | Why |
 |----------|-----|
-| [YOUR_VALUE_HERE: What was decided] | [YOUR_VALUE_HERE: Active-voice rationale with specific reasoning] |
+| The theme row offers `dark` and `mono` | `system` drew the same as `dark`, so it would have been a choice without an effect |
+| The letters `a`, `e`, `p` and `r` moved behind `/` | They type into the search now |
+| A listener row opens nothing | It has no page |
 <!-- /ANCHOR:decisions -->
 
 ---
 
 <!-- ANCHOR:verification -->
 ## Verification
-<!-- FILL: Write one check per row with the exact output. GOOD: `ls logs/archive | wc -l` after `--keep 3`: 3. After a plain run: 10. Suite: PASSED. WEAK: All tests pass. -->
 
 | Check | Result |
 |-------|--------|
-| [YOUR_VALUE_HERE: Validation, lint, tests, manual check] | [YOUR_VALUE_HERE: PASS/FAIL with specifics] |
+| App suite on Linux | 2163 passed, 0 failed, GitHub run 52803717013 at bec0660371d |
+| App suite on macOS | 2163 passed, 0 failed, GitHub run 52803717013 at bec0660371d |
+| `cargo clippy --all-targets` with warnings denied | exit 0 |
+| Three screens at 120 and 80 columns | Captured from the running app and read beside the proposals |
+| Last fresh review | No open P0 or P1 |
 <!-- /ANCHOR:verification -->
 
 ---
 
 <!-- ANCHOR:limitations -->
 ## Known Limitations
-<!-- FILL: Name one real limit and the workaround. GOOD: `--keep` deletes the older archives for good. Copy `logs/archive/` aside first when a run may cut too deep. WEAK: No limitations. -->
 
-1. **[YOUR_VALUE_HERE: Limitation]** [YOUR_VALUE_HERE: Specific detail with workaround if one exists.]
+1. **Two apps that save in the same instant can lose one choice.** The file stays whole, so change the setting once more.
+2. **`--nerd-font` changes nothing you can see.** The icons it switched left with the old list.
 <!-- /ANCHOR:limitations -->
 
 ---
-
-

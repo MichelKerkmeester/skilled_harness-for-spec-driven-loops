@@ -53,7 +53,7 @@
     "entities": [],
     "causal_summary": "The app still reads as another program than Pi-Bolt",
     "created_at": "2026-12-29T23:06:26Z",
-    "last_save_at": "2026-12-30T17:44:08.463Z",
+    "last_save_at": "2026-12-30T18:12:32.778Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -61,10 +61,10 @@
       "goal.md",
       "decision-record.md"
     ],
-    "source_fingerprint": "sha256:c4980264d5f9ed85679a114db026408b7e58a4df5113b651be9fdf04e75980d3",
+    "source_fingerprint": "sha256:ef790e3c0e314a91c752d57bcf544479d7ba40cffd9a6542223af6693ad9ca99",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "05808d2c78dfd391d77602ea9f06df8079eed52ecad1be47cf7038abd1092439",
+      "spec.md": "3cd8e0da12842046c1ddd32ffe6699c3220d4b70a681bbf02c194034eaf39b45",
       "decision-record.md": "4b38cde547ecebebdb45dc2b3b237296b100156216db371ea1bfeae042362480"
     },
     "last_active_child_id": "system-skilled-bots/010-pi-bolt-app-design/023-closer-to-pi-screens/004-picture-check-and-docs",

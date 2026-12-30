@@ -34,7 +34,7 @@
       "list"
     ],
     "importance_tier": "important",
-    "status": "draft",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -42,25 +42,25 @@
       "acceptance-criteria.md",
       "goal.md",
       "implementation-summary.md",
-      ".skilled/skills/system-skilled-bots/app/README.md",
-      ".skilled/skills/system-skilled-bots/ARCHITECTURE.md",
+      ".skilled/skills/system-skilled-bots/app/src/screens/bot_panel.rs",
+      ".skilled/skills/system-skilled-bots/app/src/components/health_page.rs",
+      ".skilled/skills/system-skilled-bots/app/src/layout/palette.rs",
       ".skilled/skills/system-skilled-bots/app/src/state/health.rs",
-      ".skilled/skills/system-skilled-bots/app/src/state/mod.rs",
-      ".skilled/skills/system-skilled-bots/app/src/keys/mod.rs",
+      ".skilled/skills/system-skilled-bots/app/src/lib.rs",
+      ".skilled/skills/system-skilled-bots/app/src/app.rs",
       ".skilled/skills/system-skilled-bots/app/src/keys/shell.rs",
       ".skilled/skills/system-skilled-bots/app/src/keys/health.rs",
+      ".skilled/skills/system-skilled-bots/app/README.md",
+      ".skilled/skills/system-skilled-bots/ARCHITECTURE.md",
+      ".skilled/skills/system-skilled-bots/app/src/state/mod.rs",
+      ".skilled/skills/system-skilled-bots/app/src/keys/mod.rs",
       ".skilled/skills/system-skilled-bots/app/src/update/lists.rs",
-      ".skilled/skills/system-skilled-bots/app/src/update/shell.rs",
-      ".skilled/skills/system-skilled-bots/app/src/update/mod.rs",
-      ".skilled/skills/system-skilled-bots/app/src/components/sidebar.rs",
-      ".skilled/skills/system-skilled-bots/app/src/components/health_page.rs",
-      ".skilled/skills/system-skilled-bots/app/src/screens/bot_panel.rs",
-      ".skilled/skills/system-skilled-bots/app/src/screens/mod.rs"
+      ".skilled/skills/system-skilled-bots/app/src/update/shell.rs"
     ],
     "entities": [],
     "causal_summary": "The bots list opens as a layer over the page with group headings and filters",
     "created_at": "2026-12-29T23:09:18Z",
-    "last_save_at": "2026-12-30T13:29:19.708Z",
+    "last_save_at": "2026-12-30T18:12:31.063Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -71,13 +71,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:74f8461b850ad90eab8bdd217ba01eb8298ad9192ff937698db22dfdb247076b",
+    "source_fingerprint": "sha256:191209cd16fa8b431da3292dae4acf95aa176714d37572d3fc86ad4b5c4ddb98",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "046495e5a2ae2a2291cebf83616a20b0d2cb7d9797ad8c01bb22bcafff035eb7",
+      "spec.md": "ef570a1101312a72dd46dc78ec77b3f5e6bf12015adbcdd3ac512b22da2468b9",
       "plan.md": "517ccb9b142c3965ae3a6ab3d29e645201b96d6744f439968659423a69144e4a",
-      "tasks.md": "f90265002c7f42b2bb48f778bc329d5671bae5332ef624b3f098ec37d05c8bfd",
-      "implementation-summary.md": "ef98b34439eeba7d02804369abba608f3ae3ccbf01536579225b7e785af8eca3"
+      "tasks.md": "2f4e56544444ace933cd541b57cf48f6bea0cb3cb84f735f7893296508388fd2",
+      "implementation-summary.md": "c8949e7983da1f8f62f849b5a7b65d042426bfe138e267231342fc8ea0dde431"
     },
     "last_active_child_id": null,
     "last_active_at": null

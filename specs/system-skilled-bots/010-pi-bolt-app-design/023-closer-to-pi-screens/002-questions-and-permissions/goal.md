@@ -56,11 +56,11 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `cargo test --manifest-path .skilled/skills/system-skilled-bots/app/Cargo.toml` exits 0 with no failed test.
-- [ ] The tests `a_masked_command_gets_no_yes`, `a_command_that_came_in_part_gets_no_yes`, `a_changed_command_takes_the_choice_away` and `too_late_keeps_the_words` pass with unchanged assertions in `.skilled/skills/system-skilled-bots/app/tests/answer_flow/lock.rs`, `card_frames.rs` and `answer_flow/refusal.rs`.
-- [ ] `rg -c '\| Unmet \|' specs/system-skilled-bots/010-pi-bolt-app-design/023-closer-to-pi-screens/002-questions-and-permissions/acceptance-criteria.md` prints nothing.
-- [ ] `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system-skilled-bots/010-pi-bolt-app-design/023-closer-to-pi-screens/002-questions-and-permissions --strict --quiet` prints `RESULT: PASSED`.
-- [ ] The six screen tests and the tab, Send gate, Esc, `Something else` and ask row tests stand in `.skilled/skills/system-skilled-bots/app/tests/question_screen_frames.rs`, `answer_flow/batch.rs`, `answer_flow/typing.rs` and `answer_sizes.rs` and pass in the one suite run.
+- [x] `cargo test --manifest-path .skilled/skills/system-skilled-bots/app/Cargo.toml` exits 0 with no failed test.
+- [x] The tests `a_masked_command_gets_no_yes`, `a_command_that_came_in_part_gets_no_yes`, `a_changed_command_takes_the_choice_away` and `too_late_keeps_the_words` pass with unchanged assertions in `.skilled/skills/system-skilled-bots/app/tests/answer_flow/lock.rs`, `card_frames.rs` and `answer_flow/refusal.rs`.
+- [x] `rg -c '\| Unmet \|' specs/system-skilled-bots/010-pi-bolt-app-design/023-closer-to-pi-screens/002-questions-and-permissions/acceptance-criteria.md` prints nothing.
+- [x] `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system-skilled-bots/010-pi-bolt-app-design/023-closer-to-pi-screens/002-questions-and-permissions --strict --quiet` prints `RESULT: PASSED`.
+- [x] The six screen tests and the tab, Send gate, Esc, `Something else` and ask row tests stand in `.skilled/skills/system-skilled-bots/app/tests/question_screen_frames.rs`, `answer_flow/batch.rs`, `answer_flow/typing.rs` and `answer_sizes.rs` and pass in the one suite run.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -77,6 +77,7 @@ and findings belong here.
 | Item | State | Evidence |
 |------|-------|----------|
 | Spec packet written | Done | `spec.md`, `plan.md`, `tasks.md`, `acceptance-criteria.md` and `goal.md` authored on 2026-12-29 |
+| Built and landed | Done | On main as 03833c97562, 2163 passed, 0 failed |
 
 ### Deviations and findings
 

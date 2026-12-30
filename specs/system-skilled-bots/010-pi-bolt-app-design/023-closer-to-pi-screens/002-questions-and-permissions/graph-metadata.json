@@ -35,7 +35,7 @@
       "implementation"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -45,23 +45,23 @@
       "decision-record.md",
       "implementation-summary.md",
       ".skilled/skills/system-skilled-bots/app/src/state/card.rs",
-      ".skilled/skills/system-skilled-bots/app/src/event.rs",
-      ".skilled/skills/system-skilled-bots/app/src/keys/mod.rs",
-      ".skilled/skills/system-skilled-bots/app/src/keys/overlay.rs",
-      ".skilled/skills/system-skilled-bots/app/src/update/overlay.rs",
       ".skilled/skills/system-skilled-bots/app/src/layout/overlay/question_screen.rs",
       ".skilled/skills/system-skilled-bots/app/src/layout/overlay/card.rs",
-      ".skilled/skills/system-skilled-bots/app/src/components/question_card.rs",
-      ".skilled/skills/system-skilled-bots/app/src/style/sheet.rs",
       ".skilled/skills/system-skilled-bots/app/src/state/timeline.rs",
-      ".skilled/skills/system-skilled-bots/app/src/layout/chat/talk.rs",
       ".skilled/skills/system-skilled-bots/app/src/layout/chat.rs",
+      ".skilled/skills/system-skilled-bots/app/src/keys/overlay.rs",
+      ".skilled/skills/system-skilled-bots/app/src/style/sheet.rs",
+      ".skilled/skills/system-skilled-bots/app/src/event.rs",
+      ".skilled/skills/system-skilled-bots/app/src/keys/mod.rs",
+      ".skilled/skills/system-skilled-bots/app/src/update/overlay.rs",
+      ".skilled/skills/system-skilled-bots/app/src/components/question_card.rs",
+      ".skilled/skills/system-skilled-bots/app/src/layout/chat/talk.rs",
       ".skilled/skills/system-skilled-bots/app/src/components/timeline_event.rs"
     ],
     "entities": [],
     "causal_summary": "The app draws a question and a permission as one long list with no descriptions at 80 columns",
     "created_at": "2026-12-29T23:09:16Z",
-    "last_save_at": "2026-12-30T17:15:35.213Z",
+    "last_save_at": "2026-12-30T18:12:28.527Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -73,14 +73,14 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:11f272ca50c03757cd8cc0b6b0f6e7637db5afa681d615a122e0229628a14e0f",
+    "source_fingerprint": "sha256:86a8230a07fc295b00ac5c55302210a0c562a20523ec9c16f07206cdb55bcf25",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "68729dfae969c872b5674ae02ede0ee3a600ba2a834a4c33d40bfc9c917def43",
+      "spec.md": "602eb0e1e4122ff629a799757b6286682419647c0fc18e2ce5c34dc3079d2f6d",
       "plan.md": "7dff67a3e233a3448776b938665bac3831fdc72f06d516caaec7665ad0e6d555",
-      "tasks.md": "a5097d88103f463740ab7bfa7167f513c98c39ff16308037779bf5af73fd3efe",
+      "tasks.md": "d7f97bac80180af15f574113d92267be2d2835f48dc4ae6f0e6ad40373e1e2e9",
       "decision-record.md": "2384dfc435965f01830e4dd06d36aada6edcebe42774b51633caa5e0782b768d",
-      "implementation-summary.md": "e4e65a328241e1f9c083c8e4beae2c128b31cc07d8fbc693222e51417883631d"
+      "implementation-summary.md": "38c993436ccf3931cf64cd396f352cd675636eaf7bed6588f61a81f5be8fd037"
     },
     "last_active_child_id": null,
     "last_active_at": null

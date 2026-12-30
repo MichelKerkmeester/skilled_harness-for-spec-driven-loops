@@ -57,11 +57,11 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `cargo test --manifest-path .skilled/skills/system-skilled-bots/app/Cargo.toml` prints no failed test.
-- [ ] `cargo clippy --manifest-path .skilled/skills/system-skilled-bots/app/Cargo.toml --all-targets -- -D warnings` exits 0.
-- [ ] `rg -n 'skilled-bots/ui.json' .skilled/skills/system-skilled-bots/app/src` prints at least one line and `rg -n 'XDG_CONFIG_HOME' .skilled/skills/system-skilled-bots/app/src` prints at least one line.
-- [ ] `rg -c '\| Unmet \|' specs/system-skilled-bots/010-pi-bolt-app-design/023-closer-to-pi-screens/003-lists-and-settings/acceptance-criteria.md` prints nothing.
-- [ ] `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system-skilled-bots/010-pi-bolt-app-design/023-closer-to-pi-screens/003-lists-and-settings --strict --quiet` prints `RESULT: PASSED`.
+- [x] `cargo test --manifest-path .skilled/skills/system-skilled-bots/app/Cargo.toml` prints no failed test.
+- [x] `cargo clippy --manifest-path .skilled/skills/system-skilled-bots/app/Cargo.toml --all-targets -- -D warnings` exits 0.
+- [x] `rg -n 'skilled-bots/ui.json' .skilled/skills/system-skilled-bots/app/src` prints at least one line and `rg -n 'XDG_CONFIG_HOME' .skilled/skills/system-skilled-bots/app/src` prints at least one line.
+- [x] `rg -c '\| Unmet \|' specs/system-skilled-bots/010-pi-bolt-app-design/023-closer-to-pi-screens/003-lists-and-settings/acceptance-criteria.md` prints nothing.
+- [x] `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system-skilled-bots/010-pi-bolt-app-design/023-closer-to-pi-screens/003-lists-and-settings --strict --quiet` prints `RESULT: PASSED`.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -78,6 +78,7 @@ and findings belong here.
 | Item | State | Evidence |
 |------|-------|----------|
 | Spec packet authored | Done | `spec.md`, `plan.md`, `tasks.md`, `acceptance-criteria.md` and this file |
+| Built and landed | Done | On main as 03833c97562, 2163 passed, 0 failed |
 
 ### Deviations and findings
 

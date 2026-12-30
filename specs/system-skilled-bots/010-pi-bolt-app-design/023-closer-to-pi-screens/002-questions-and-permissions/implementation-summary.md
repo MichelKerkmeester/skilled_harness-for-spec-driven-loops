@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary"
-description: "Open with a hook: what changed and why it matters. One paragraph, impact first."
+description: "What phase 2 built and how it was checked."
 trigger_phrases:
   - "questions and permissions implementation summary"
 importance_tier: "normal"
@@ -28,7 +28,7 @@ _memory:
       savedAt: "2026-12-30T17:15:35Z"
       locatorKind: "transcript_path"
       version: 1
-    completion_pct: 98
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -42,12 +42,11 @@ _memory:
 
 <!-- ANCHOR:metadata -->
 ## Metadata
-<!-- FILL: Fill the folder name, the completion date and the level. Use the real date. GOOD: `004-rotate-logs-keep`. Completed 2026-10-24. Level 1. WEAK: Folder: TBD. -->
 
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 002-questions-and-permissions |
-| **Completed** | 2026-12-29 |
+| **Completed** | 2026-12-30 |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -55,62 +54,67 @@ _memory:
 
 <!-- ANCHOR:what-built -->
 ## What Was Built
-<!-- FILL: Open with the user-visible change in two sentences, then list each changed file. GOOD: `--keep 3` leaves three archives in `logs/archive`. A plain run leaves all ten. WEAK: Implemented the feature. -->
 
-[YOUR_VALUE_HERE: Opening hook: 2-3 sentences on what changed and why it matters. Lead with impact.]
+A question now stands where you type, with nothing chosen. You choose an answer, read it back on a send line and send it with a second Enter. Several questions stand behind tabs named Question 1 to Question 8, and a Send tab that opens once each required one is answered.
 
-### Phase 2: questions-and-permissions
-
-[What this feature does and why it exists. 1-2 paragraphs. Use direct address.
-Explain what the user gains, not what files you touched.]
+A permission shows its whole command, its place and its end before a yes can go. A yes goes only from a frame that showed it chosen, and one held Enter cannot choose and send. In the transcript an ask has its own row, with a waiting line under it until the answer or the end.
 
 ### Files Changed
 
 | File | Action | Purpose |
 |------|--------|---------|
-| [YOUR_VALUE_HERE: path] | [YOUR_VALUE_HERE: Created/Modified/Deleted] | [YOUR_VALUE_HERE: What this change accomplishes] |
+| `.skilled/skills/system-skilled-bots/app/src/state/card.rs` | Modified | Tab names, the Send gate and one Enter on Send |
+| `.skilled/skills/system-skilled-bots/app/src/layout/overlay/question_screen.rs` | Modified | The question, permission and send screens |
+| `.skilled/skills/system-skilled-bots/app/src/layout/overlay/card.rs` | Modified | The window of tabs and their click cells |
+| `.skilled/skills/system-skilled-bots/app/src/state/timeline.rs` | Modified | The words and the state of an ask |
+| `.skilled/skills/system-skilled-bots/app/src/layout/chat.rs` | Modified | The ask row, the waiting line and the steps of the run that asked |
+| `.skilled/skills/system-skilled-bots/app/src/keys/overlay.rs` | Modified | Left, right and Shift+Tab between the questions |
+| `.skilled/skills/system-skilled-bots/app/src/style/sheet.rs` | Modified | The square, arrow and end marks with ASCII stand-ins |
+| `.skilled/skills/system-skilled-bots/app/tests/` | Modified | New cases and recordings |
 <!-- /ANCHOR:what-built -->
 
 ---
 
 <!-- ANCHOR:how-delivered -->
 ## How It Was Delivered
-<!-- FILL: Name the commands that proved it and the order they ran. GOOD: Ran `--keep 3` and a plain run, then the suite. All three passed. WEAK: Tested and shipped. -->
 
-[YOUR_VALUE_HERE: How was this tested, verified and shipped? What was the rollout approach?]
+The phase was built in work copies outside the repository, joined with the other one and read by fresh reviews. Their findings were repaired before it landed. It is on main as 03833c97562. No server was changed.
 <!-- /ANCHOR:how-delivered -->
 
 ---
 
 <!-- ANCHOR:decisions -->
 ## Key Decisions
-<!-- FILL: Write one decision per row. Give the reason, not the label. GOOD: Option over environment variable: one run can pick a different count without editing config. WEAK: Used the best approach. -->
 
 | Decision | Why |
 |----------|-----|
-| [YOUR_VALUE_HERE: What was decided] | [YOUR_VALUE_HERE: Active-voice rationale with specific reasoning] |
+| A yes needs a frame that showed it | A resize or a held key could send a line nobody had read |
+| The one hour yes of the command menu follows the same rule | The operator chose it, see `decision-record.md` |
+| The box is tighter than the first pictures | The operator asked for less space, and the pictures were redrawn |
 <!-- /ANCHOR:decisions -->
 
 ---
 
 <!-- ANCHOR:verification -->
 ## Verification
-<!-- FILL: Write one check per row with the exact output. GOOD: `ls logs/archive | wc -l` after `--keep 3`: 3. After a plain run: 10. Suite: PASSED. WEAK: All tests pass. -->
 
 | Check | Result |
 |-------|--------|
-| [YOUR_VALUE_HERE: Validation, lint, tests, manual check] | [YOUR_VALUE_HERE: PASS/FAIL with specifics] |
+| App suite on Linux | 2163 passed, 0 failed, GitHub run 52803717013 at bec0660371d |
+| App suite on macOS | 2163 passed, 0 failed, GitHub run 52803717013 at bec0660371d |
+| `cargo clippy --all-targets` with warnings denied | exit 0 |
+| Six screens at 120 and 80 columns | Captured from the running app and read beside the proposals |
+| Last fresh review | No open P0 or P1 |
 <!-- /ANCHOR:verification -->
 
 ---
 
 <!-- ANCHOR:limitations -->
 ## Known Limitations
-<!-- FILL: Name one real limit and the workaround. GOOD: `--keep` deletes the older archives for good. Copy `logs/archive/` aside first when a run may cut too deep. WEAK: No limitations. -->
 
-1. **[YOUR_VALUE_HERE: Limitation]** [YOUR_VALUE_HERE: Specific detail with workaround if one exists.]
+1. **A question whose time cannot be read gets no waiting line.** Its row still stands and it can be answered.
+2. **Many open permissions at once cost some ms a frame.** One or two cost nothing you can see.
+3. **At 24 columns the waiting line is not drawn.** The ask row above it stands.
 <!-- /ANCHOR:limitations -->
 
 ---
-
-
