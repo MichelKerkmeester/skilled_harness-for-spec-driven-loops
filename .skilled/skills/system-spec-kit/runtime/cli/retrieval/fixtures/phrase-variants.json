@@ -1,5 +1,5 @@
 {
-  "manifestHash": "f42833209983a5d98025c6aed290af9c85c42081f2d1791a06b360c35378f34d",
+  "manifestHash": "71781f802188bda67d3c67c9a98cb6419f3087c0f9182faecb7e569d9bfbbcc3",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -71267,6 +71267,18 @@
     "look up user": [
       "look up user"
     ],
+    "lookup reach": [
+      "lookup reach"
+    ],
+    "lookup reach implementation summary": [
+      "lookup reach implementation summary"
+    ],
+    "lookup reach plan": [
+      "lookup reach plan"
+    ],
+    "lookup reach tasks": [
+      "lookup reach tasks"
+    ],
     "lookup reports total candidates": [
       "lookup reports total candidates"
     ],
@@ -84551,6 +84563,24 @@
     "operator local reach note": [
       "operator-local reach note"
     ],
+    "operator messages": [
+      "operator messages"
+    ],
+    "operator messages acceptance criteria": [
+      "operator messages acceptance criteria"
+    ],
+    "operator messages and lookup reach phase parent spec": [
+      "operator messages and lookup reach phase parent spec"
+    ],
+    "operator messages implementation summary": [
+      "operator messages implementation summary"
+    ],
+    "operator messages plan": [
+      "operator messages plan"
+    ],
+    "operator messages tasks": [
+      "operator messages tasks"
+    ],
     "operator pair labels": [
       "operator pair labels"
     ],
@@ -88652,6 +88682,9 @@
     "phase 1 layout tooling and pilot": [
       "phase 1 layout tooling and pilot"
     ],
+    "phase 1 lookup reach": [
+      "phase 1 lookup reach"
+    ],
     "phase 1 loop verify review gate": [
       "phase 1 loop verify review gate"
     ],
@@ -90029,6 +90062,9 @@
     "phase 2 onboarding fixes": [
       "phase 2 onboarding fixes"
     ],
+    "phase 2 operator messages": [
+      "phase 2 operator messages"
+    ],
     "phase 2 outside path consumers": [
       "phase 2 outside path consumers"
     ],
@@ -90904,6 +90940,9 @@
     ],
     "phase 3 shell and navigation": [
       "phase 3 shell and navigation"
+    ],
+    "phase 3 single recovery instruction": [
+      "phase 3 single recovery instruction"
     ],
     "phase 3 sk code frontend": [
       "phase 3 sk code frontend"
@@ -118044,6 +118083,18 @@
     ],
     "single pass review ux": [
       "single pass review ux"
+    ],
+    "single recovery instruction": [
+      "single recovery instruction"
+    ],
+    "single recovery instruction implementation summary": [
+      "single recovery instruction implementation summary"
+    ],
+    "single recovery instruction plan": [
+      "single recovery instruction plan"
+    ],
+    "single recovery instruction tasks": [
+      "single recovery instruction tasks"
     ],
     "single research workflow file": [
       "single research workflow file"

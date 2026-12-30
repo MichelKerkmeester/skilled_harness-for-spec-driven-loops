@@ -1,5 +1,5 @@
 {
-  "corpusHash": "2cf23d31e329281d28c024f7149ea0b8fdef3c848970fdae2512e48905594869",
+  "corpusHash": "130465ef3e91fb53a15b605b755e10152d2b98b16fc3f4a4a430e95491269211",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: JSON with sorted keys and a two-space indent of [path, diagnostics row or null, [normalized phrase, raw spelling] pairs in code-unit order] + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 32100,
+  "includedPathCount": 32114,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -12186,6 +12186,20 @@
     "specs/hooks-plugins-extensions/session-handover/003-relaunch-from-repo-root/plan.md",
     "specs/hooks-plugins-extensions/session-handover/003-relaunch-from-repo-root/spec.md",
     "specs/hooks-plugins-extensions/session-handover/003-relaunch-from-repo-root/tasks.md",
+    "specs/hooks-plugins-extensions/session-handover/004-operator-messages-and-lookup-reach/001-lookup-reach/implementation-summary.md",
+    "specs/hooks-plugins-extensions/session-handover/004-operator-messages-and-lookup-reach/001-lookup-reach/plan.md",
+    "specs/hooks-plugins-extensions/session-handover/004-operator-messages-and-lookup-reach/001-lookup-reach/spec.md",
+    "specs/hooks-plugins-extensions/session-handover/004-operator-messages-and-lookup-reach/001-lookup-reach/tasks.md",
+    "specs/hooks-plugins-extensions/session-handover/004-operator-messages-and-lookup-reach/002-operator-messages/acceptance-criteria.md",
+    "specs/hooks-plugins-extensions/session-handover/004-operator-messages-and-lookup-reach/002-operator-messages/implementation-summary.md",
+    "specs/hooks-plugins-extensions/session-handover/004-operator-messages-and-lookup-reach/002-operator-messages/plan.md",
+    "specs/hooks-plugins-extensions/session-handover/004-operator-messages-and-lookup-reach/002-operator-messages/spec.md",
+    "specs/hooks-plugins-extensions/session-handover/004-operator-messages-and-lookup-reach/002-operator-messages/tasks.md",
+    "specs/hooks-plugins-extensions/session-handover/004-operator-messages-and-lookup-reach/003-single-recovery-instruction/implementation-summary.md",
+    "specs/hooks-plugins-extensions/session-handover/004-operator-messages-and-lookup-reach/003-single-recovery-instruction/plan.md",
+    "specs/hooks-plugins-extensions/session-handover/004-operator-messages-and-lookup-reach/003-single-recovery-instruction/spec.md",
+    "specs/hooks-plugins-extensions/session-handover/004-operator-messages-and-lookup-reach/003-single-recovery-instruction/tasks.md",
+    "specs/hooks-plugins-extensions/session-handover/004-operator-messages-and-lookup-reach/spec.md",
     "specs/hooks-plugins-extensions/skill-advisor/001-pi-input-hook-latency/implementation-summary.md",
     "specs/hooks-plugins-extensions/skill-advisor/001-pi-input-hook-latency/plan.md",
     "specs/hooks-plugins-extensions/skill-advisor/001-pi-input-hook-latency/spec.md",
@@ -32124,7 +32138,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 3,
-  "manifestHash": "f42833209983a5d98025c6aed290af9c85c42081f2d1791a06b360c35378f34d",
+  "manifestHash": "71781f802188bda67d3c67c9a98cb6419f3087c0f9182faecb7e569d9bfbbcc3",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
@@ -35492,6 +35506,18 @@
     },
     {
       "path": "specs/hooks-plugins-extensions/session-handover/003-relaunch-from-repo-root/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/hooks-plugins-extensions/session-handover/004-operator-messages-and-lookup-reach/001-lookup-reach/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/hooks-plugins-extensions/session-handover/004-operator-messages-and-lookup-reach/002-operator-messages/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/hooks-plugins-extensions/session-handover/004-operator-messages-and-lookup-reach/003-single-recovery-instruction/scratch",
       "reason": "excluded directory"
     },
     {
