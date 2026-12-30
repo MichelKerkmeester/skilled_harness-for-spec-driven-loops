@@ -56,14 +56,14 @@ function nested() {
 }
 
 function loops() {
-  const D = P + '/003-loop', ids = ['import-files', 'find-faces', 'share', 'sort', 'last'];
+  const D = P + '/003-loop', ids = ['import-files', 'share', 'sort', 'find-faces', 'last'];
   const r = repo({ ...parent(), ...phase(P + '/001-one', 'One', 'Complete'), ...phase(P + '/002-share', 'Share it', 'Draft'), ...loopPacket(D, ids, 'scope: sort done/sort\n') });
   board(r, P, 'set', '--answer', 'local');
   const L0 = (cmd, ...a) => { const x = loop(r, D, cmd, ...a); ok('fixture ' + cmd + ' ' + a.join(' '), x.code === 0, x.out + x.err); return x; };
   note(r, P, '001'); let d = built('loop without a log', r, P); for (const i of ids.filter((x) => x !== 'share')) ok('open before the start ' + i, state(d, i) === 'open', state(d, i));
   L0('rebind', '--no-review'); L0('next');
-  const finish = (i) => { L0('start', '--item', i, '--owner', 'x'); write(r, { ['done/' + i]: 'v1' }); L0('record', '--item', i, '--run'); };
-  finish('import-files'); finish('share'); finish('sort'); write(r, { 'done/sort': 'v2' }); L0('start', '--item', 'find-faces', '--owner', 'x');
+  const finish = (i) => { L0('next'); L0('start', '--item', i, '--owner', 'x'); write(r, { ['done/' + i]: 'v1' }); L0('record', '--item', i, '--run'); };
+  finish('import-files'); finish('share'); finish('sort'); write(r, { 'done/sort': 'v2' }); L0('next'); L0('start', '--item', 'find-faces', '--owner', 'x');
   note(r, P, 'import-files', 'sort', 'find-faces', '002'); d = built('loop', r, P);
   ok('verified is done', state(d, 'import-files') === 'done', state(d, 'import-files')); ok('proof of the loop', item(d, 'import-files')?.proof === 'verified by the loop'); ok('time of the row', /^\d{4}-\d\d-\d\dT\d\d:\d\d/.test(item(d, 'import-files')?.at || '')); ok('changed after its check', state(d, 'sort') === 'review/stale', state(d, 'sort')); ok('in flight is running', state(d, 'find-faces') === 'running', state(d, 'find-faces')); ok('untouched is open', state(d, 'last') === 'open');
   ok('loop item decides its phase', state(d, '002') === 'done' && item(d, '002')?.proof === 'verified by the loop' && !item(d, 'share'), state(d, '002') + ' ' + !!item(d, 'share')); ok('loop title', item(d, 'import-files')?.title === 'Import files', item(d, 'import-files')?.title); ok('loop path', item(d, 'import-files')?.path === D);
@@ -129,7 +129,7 @@ function extras() {
 }
 async function opens() {
   const r = repo({ ...parent(), ...phase(P + '/001-one', 'One <b>bold</b>', 'Draft') }); board(r, P, 'set', '--answer', 'local'); board(r, P, 'build'); const b = await L.chromium();
-  for (const p of pages(r)) { const g = await b.newPage(), e = []; g.on('pageerror', (x) => e.push(x.message)); await g.goto('file://' + path.join(r, 'specs', p)); const tab = p.replace(/.*--|\.html/g, ''); ok('opens on ' + tab, (await g.locator('nav a[aria-current]').getAttribute('data-v')) === tab && !e.length, e[0]); if (tab === 'roadmap') { const h = await g.evaluate(() => [...document.querySelectorAll('a.folder')].map((a) => a.href)); ok('local link leads to the folder', h.length > 0 && h.every((u) => has(decodeURIComponent(new URL(u).pathname))), h.join()); ok('title is text', await g.locator('b').count() === 0); } await g.close(); }
+  for (const p of pages(r)) { const g = await b.newPage(), e = []; g.on('pageerror', (x) => e.push(x.message)); await g.goto('file://' + path.join(r, 'specs', p)); const tab = p.replace(/.*--|\.html/g, ''); ok('opens on ' + tab, (await g.locator('nav a[aria-current]').getAttribute('data-v')) === tab && !e.length, e[0]); if (tab === 'roadmap') { const row = g.locator('.tg').first(); if (await row.getAttribute('aria-expanded') !== 'true') await row.click(); const h = await g.evaluate(() => [...document.querySelectorAll('a.folder')].map((a) => a.href)); ok('local link leads to the folder', h.length > 0 && h.every((u) => has(decodeURIComponent(new URL(u).pathname))), h.join()); ok('title is text', await g.locator('b').count() === 0); } await g.close(); }
   await b.close();
   let x = board(r, P, 'check'); ok('check passes on a good page', x.code === 0, x.out + x.err); const f = path.join(r, 'specs', pages(r).find((p) => p.endsWith('--overview.html'))); fs.writeFileSync(f, read(f).replace(/--text-label:[^;]+;/, '--text-label:light-dark(#d8d8d8,#333);')); x = board(r, P, 'check'); ok('check finds a planted contrast fault', x.code === 1 && /contrast/i.test(x.out + x.err), x.out + x.err);
 }

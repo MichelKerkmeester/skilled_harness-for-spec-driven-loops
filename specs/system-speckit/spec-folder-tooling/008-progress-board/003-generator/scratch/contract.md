@@ -43,7 +43,7 @@ A packet outside a folder named `specs` is refused with exit 2.
 | `note` | One of the forms below. Refuses an unknown item id and an empty text |
 | `build` | Checks, then writes the pages. Without a stored live or local it writes nothing, prints `board: none` and exits 0 |
 | `published --url <https address> [--version <text>]` | Stores the address in `board.json`, and version and content hash in the notes. A second address that differs is refused unless `--replace` is given, because a board keeps one address |
-| `todo` | One line per item without a note as `<id>: <title>`, or `nothing to write`. The only command that may print more than three lines |
+| `todo` | One line per done, running or in review item without a note as `<id>: <title>`, or `nothing to write`. The only command that may print more than three lines |
 | `check` | Runs the page checks on the built page. Exit 1 with one line per fault, exit 2 with `not checked: ...` when no browser is found |
 | `status` | Three lines: `board: <answer>, <n> done, <n> in review, <n> running, <n> open, <n> unknown`, then `address: <url or none>`, then `live page: current`, `live page: behind` or `live page: none` |
 

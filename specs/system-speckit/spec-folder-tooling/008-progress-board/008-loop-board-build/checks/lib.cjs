@@ -2,6 +2,9 @@
 // Shared by the checks. Each check collects faults and exits 1 when there is one.
 const fs = require('node:fs'), os = require('node:os'), path = require('node:path'), cp = require('node:child_process');
 
+// A personal ignore list or hook of the machine must not decide what a test repository commits.
+process.env.GIT_CONFIG_GLOBAL = '/dev/null'; process.env.GIT_CONFIG_SYSTEM = '/dev/null';
+
 const PHASE = path.resolve(__dirname, '..'), FEATURE = path.dirname(PHASE);
 const ROOT = cp.execFileSync('git', ['rev-parse', '--show-toplevel'], { cwd: PHASE, encoding: 'utf8' }).trim();
 const SKILLS = path.join(ROOT, '.skilled/skills'), HUB = path.join(SKILLS, 'sk-design'), MODE = path.join(HUB, 'sk-design-loop-artifact');
@@ -43,7 +46,7 @@ function phase(dir, title, status, { g = 'x', t = ['x'], a = ['Met'] } = {}) {
 // A loop whose items pass when their file under done/ exists.
 function loopPacket(dir, ids, extra = '') {
   return { [dir + '/spec.md']: spec('Import loop', 'In Progress'),
-    [dir + '/goal.md']: goal(' ', '| D2 | Loop: list. Round cap: at most 3 rounds. No-progress exit: stop after 3 failures. |\n'),
+    [dir + '/goal.md']: goal(' ', '| D2 | Loop: graph. Round cap: at most 3 rounds. No-progress exit: stop after 3 failures. |\n'),
     [dir + '/loop.md']: `---\ntitle: "Loop: x"\n---\n\n| id | after | executor | mutates | evidence bar | verify |\n|---|---|---|---|---|---|\n${ids.map((i) => `| ${i} | | local agent | yes | the file ${i} exists | test -f done/${i} |`).join('\n')}\n${extra}` };
 }
 const loopEnv = (root) => ({ ...process.env, DEEP_LOOP_RUN_INDEX: path.join(root, '.git/run-index.jsonl') });
