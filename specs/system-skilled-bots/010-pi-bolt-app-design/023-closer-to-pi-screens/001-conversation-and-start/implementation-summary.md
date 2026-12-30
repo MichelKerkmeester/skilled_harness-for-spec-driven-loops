@@ -8,25 +8,24 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/010-pi-bolt-app-design/023-closer-to-pi-screens/001-conversation-and-start"
-    last_updated_at: "2026-12-30T10:19:59Z"
+    last_updated_at: "2026-12-30T11:04:28Z"
     last_updated_by: "generate-context"
-    recent_action: "Found the cause of the slow page key and started its repair"
-    next_safe_action: "Review the page key repair and the findings of the check"
+    recent_action: "Proved equal scroll results for the faster page keys in the copy"
+    next_safe_action: "Review the two worker results, then run both suites and land the phase"
     packet_purpose: "Purpose: The operator reads one calm transcript in the look of Pi-Bolt, with one closing line for each turn, two quiet footer rows and the input between two accent rules."
     blockers: []
     key_files:
-      - ".skilled/skills/system-skilled-bots/app/src/update/chat.rs"
       - ".skilled/skills/system-skilled-bots/app/src/layout/chat.rs"
-      - ".skilled/skills/system-skilled-bots/app/tests/chat/paging.rs"
+      - ".skilled/skills/system-skilled-bots/app/src/update/chat.rs"
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-001-conversation-and-start"
       parent_session_id: null
     session_ref:
       runtime: "claude"
-      sessionId: "1cfac360-0f40-4c15-9523-b379059b0c5c"
+      sessionId: "e507478d-ceb8-48a2-9930-55ffbb3c4ff0"
       workspace: "/Users/michelkerkmeester/MEGA/Development/Skilled"
-      savedAt: "2026-12-30T10:19:59Z"
+      savedAt: "2026-12-30T11:04:28Z"
       locatorKind: "transcript_path"
       version: 1
     completion_pct: 95

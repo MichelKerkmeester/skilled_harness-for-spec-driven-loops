@@ -8,28 +8,28 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/010-pi-bolt-app-design/023-closer-to-pi-screens/003-lists-and-settings"
-    last_updated_at: "2026-12-30T04:18:38Z"
+    last_updated_at: "2026-12-30T11:04:33Z"
     last_updated_by: "generate-context"
-    recent_action: "Ran the library tests of the merged copy"
-    next_safe_action: "Build the tests of the list screens"
+    recent_action: "Joined the conversation commits with the list screens in a copy"
+    next_safe_action: "Review the two test workers, then join them and rewrite the recordings"
     packet_purpose: "Purpose: The three lists stand where the input stood, under the transcript, and the owner can type to search, pick a row by key or mouse, open what it names, and change a display setting on screen with the choice kept for the next start."
     blockers: []
     key_files:
-      - ".skilled/skills/system-skilled-bots/app/src/layout/palette.rs"
-      - ".skilled/skills/system-skilled-bots/app/src/components/sidebar.rs"
-      - ".skilled/skills/system-skilled-bots/app/src/update/lists.rs"
+      - ".skilled/skills/system-skilled-bots/app/tests/render_keys.rs"
+      - ".skilled/skills/system-skilled-bots/app/tests/panes/panel.rs"
+      - ".skilled/skills/system-skilled-bots/app/src/components/health_page.rs"
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-003-lists-and-settings"
       parent_session_id: null
     session_ref:
       runtime: "claude"
-      sessionId: "56505e49-f359-4f7a-9688-8435bd9dcb69"
+      sessionId: "e507478d-ceb8-48a2-9930-55ffbb3c4ff0"
       workspace: "/Users/michelkerkmeester/MEGA/Development/Skilled"
-      savedAt: "2026-12-30T04:18:38Z"
+      savedAt: "2026-12-30T11:04:33Z"
       locatorKind: "transcript_path"
       version: 1
-    completion_pct: 65
+    completion_pct: 75
     open_questions: []
     answered_questions: []
 ---
