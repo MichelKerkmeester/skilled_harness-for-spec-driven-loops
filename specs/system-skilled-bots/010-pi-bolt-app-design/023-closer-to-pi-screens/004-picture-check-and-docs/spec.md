@@ -37,7 +37,7 @@ contextType: "implementation"
 
 This is **Phase 4** of the Closer to Pi screens specification.
 
-**Scope Boundary**: Pictures of the running app beside the seventeen proposals at two sizes, a fresh review by Sonnet 5.6 with repair rounds, the whole suites of app and backend on macOS and on Linux and every doc and picture that shows or describes a changed screen. No new behaviour and no release or tag.
+**Scope Boundary**: Pictures of the running app beside the seventeen proposals at two sizes, a fresh review by Mistral 5 Flash with repair rounds, the whole suites of app and backend on macOS and on Linux and every doc and picture that shows or describes a changed screen. No new behaviour and no release or tag.
 
 **Dependencies**:
 - Phases 001, 002 and 003 finished and their acceptance criteria met.
@@ -47,7 +47,7 @@ This is **Phase 4** of the Closer to Pi screens specification.
 
 **Deliverables**:
 - 34 pictures in `pictures/` of the running app on the invented data of the proposals, one per screen at 120 by 40 and one at 80 by 24.
-- `review.md` with the P0, P1 and P2 grades of a fresh Sonnet 5.6 review and no open P0 or P1.
+- `review.md` with the P0, P1 and P2 grades of a fresh Mistral 5 Flash review and no open P0 or P1.
 - Repairs of any P0 or P1 fault found by the review, with no new behaviour.
 - Whole app and backend suites proved on macOS and on Linux.
 - Updated docs and pictures for every changed screen and the changelog entry with the version bump to 1.19.0.0.
@@ -89,7 +89,7 @@ specs/system-skilled-bots/010-pi-bolt-app-design/023-closer-to-pi-screens/scratc
 
 ### In Scope
 - Take 34 pictures of the running app in `pictures/` on the invented data of the proposals: seventeen screens at 120 by 40 and at 80 by 24.
-- Let a fresh Sonnet 5.6 set each picture beside its proposal and grade P0, P1 or P2 by `../scratch/RULES.md` in `review.md`.
+- Let a fresh Mistral 5 Flash set each picture beside its proposal and grade P0, P1 or P2 by `../scratch/RULES.md` in `review.md`.
 - Repair open P0 or P1 faults until none is open, with no new behaviour.
 - Prove the whole app suite and the whole backend suite on macOS and on Linux through heavy runs on GitHub, with the server as a second Linux.
 - Update every doc and picture that shows or describes a changed screen found with `rg` and add the changelog entry for version 1.19.0.0.
@@ -105,7 +105,7 @@ specs/system-skilled-bots/010-pi-bolt-app-design/023-closer-to-pi-screens/scratc
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|
 | `specs/system-skilled-bots/010-pi-bolt-app-design/023-closer-to-pi-screens/004-picture-check-and-docs/pictures/` | Create | 34 PNG files of the running app, `<screen>-120.png` and `<screen>-80.png` for all 17 screens |
-| `specs/system-skilled-bots/010-pi-bolt-app-design/023-closer-to-pi-screens/004-picture-check-and-docs/review.md` | Create | Fresh Sonnet 5.6 review rounds, grades and answers |
+| `specs/system-skilled-bots/010-pi-bolt-app-design/023-closer-to-pi-screens/004-picture-check-and-docs/review.md` | Create | Fresh Mistral 5 Flash review rounds, grades and answers |
 | `specs/system-skilled-bots/010-pi-bolt-app-design/023-closer-to-pi-screens/004-picture-check-and-docs/scratch/capture.sh` | Create | Capture script for the 17 screens at both sizes with the stand-in data |
 | `specs/system-skilled-bots/010-pi-bolt-app-design/023-closer-to-pi-screens/004-picture-check-and-docs/scratch/stand-in.cjs` | Create | Invented bots and scenes from the proposals for the capture |
 | `.skilled/skills/system-skilled-bots/app/src/` | Modify | Only faults named as P0 or P1 in `review.md` |
@@ -169,7 +169,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 | ID | Requirement |
 |----|-------------|
 | REQ-001 | `pictures/` holds 34 PNG files of the running app on the invented data of the proposals: one picture for each of the 17 screens at 120 by 40 and one at 80 by 24. |
-| REQ-002 | A fresh Sonnet 5.6 that built none of the screens opens all 34 pictures beside their proposals and grades each P0, P1 or P2 by `../scratch/RULES.md` in `review.md`. Repair rounds continue until no P0 or P1 is open at most 3 rounds. A round whose P0 and P1 count does not fall stops with its findings kept. |
+| REQ-002 | A fresh Mistral 5 Flash that built none of the screens opens all 34 pictures beside their proposals and grades each P0, P1 or P2 by `../scratch/RULES.md` in `review.md`. Repair rounds continue until no P0 or P1 is open at most 3 rounds. A round whose P0 and P1 count does not fall stops with its findings kept. |
 | REQ-003 | Every question and permission opens with nothing chosen and every answer takes two steps: choose, then send. A permission shows its whole command, where it runs and when it expires. No screen weakens this to look more like Pi. |
 | REQ-004 | No picture and no doc shows a fact the app does not have, such as context use, a percentage done or an effort the model id does not carry. Pictures and docs use invented data only: no real name, host, path or secret. |
 | REQ-005 | The whole app suite `cargo test --manifest-path .skilled/skills/system-skilled-bots/app/Cargo.toml` and `cargo clippy --all-targets -- -D warnings` exit 0 and `npx vitest run` in `backend` exits 0 on macOS and on Linux through heavy runs on GitHub, with the server as a second Linux. |

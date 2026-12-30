@@ -60,7 +60,7 @@
     "entities": [],
     "causal_summary": "The last three phases judged each screen part by part",
     "created_at": "2026-12-29T23:09:20Z",
-    "last_save_at": "2026-12-30T11:26:48.666Z",
+    "last_save_at": "2026-12-30T12:27:25.662Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -71,12 +71,12 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:95ad7f5d21252efc9465646650dcf4bf9ca523cf3f67778edb0be8719af2f57d",
+    "source_fingerprint": "sha256:e0b4e094c7e322d25522c675693c8962897430ce1babb79da61ee1f0983b1bba",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "0da8f2dbd938fa3975bec0adb9deb02cb87e593dbf5952bd8c06c49539249ede",
-      "plan.md": "bd18f372157170dc864bd2c27e2b79c0e60746709f0b89a683a4158e833634ff",
-      "tasks.md": "70704d507b766539b0531c413ceb344d540b0e527988722bf5f8d31a472c0893",
+      "spec.md": "9893cd4e1b448105fc8d95cf3c8f761c668d9634f650cfa8b83990541f57ab84",
+      "plan.md": "17dec83388c179f9c7d31991ddde1c31aa6f2e5dc31afc7dbb6b39d74985703c",
+      "tasks.md": "67dedcf9ec20051328321e9c481f6b7ed9d70ef685267bd403619ddb51187005",
       "implementation-summary.md": "e5a71b0854b4f9472177733ed1d5da110138dacc6182d417fda0649da5f08edf"
     },
     "last_active_child_id": null,

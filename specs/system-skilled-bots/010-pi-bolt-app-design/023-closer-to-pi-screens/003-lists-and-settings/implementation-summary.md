@@ -8,27 +8,27 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/010-pi-bolt-app-design/023-closer-to-pi-screens/003-lists-and-settings"
-    last_updated_at: "2026-12-30T12:14:24Z"
+    last_updated_at: "2026-12-30T12:37:09Z"
     last_updated_by: "generate-context"
-    recent_action: "Finished the list and settings tests in two copies"
-    next_safe_action: "Review the pane tests, then join both copies and rewrite the recordings"
+    recent_action: "Read and joined the list tests in the copy and found rows without a name"
+    next_safe_action: "Review the repair of the narrow rows, then retake the recordings"
     packet_purpose: "Purpose: The three lists stand where the input stood, under the transcript, and the owner can type to search, pick a row by key or mouse, open what it names, and change a display setting on screen with the choice kept for the next start."
     blockers: []
     key_files:
-      - ".skilled/skills/system-skilled-bots/app/tests/render_keys.rs"
-      - ".skilled/skills/system-skilled-bots/app/tests/panes.rs"
+      - ".skilled/skills/system-skilled-bots/app/src/components/sidebar.rs"
+      - ".skilled/skills/system-skilled-bots/app/tests/panes/panel.rs"
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-003-lists-and-settings"
       parent_session_id: null
     session_ref:
       runtime: "claude"
-      sessionId: "9ed5fcfa-cf32-4387-9b64-644818952f94"
+      sessionId: "f0bc30ce-51cc-462d-b6a7-d0bb3f6a364f"
       workspace: "/Users/michelkerkmeester/MEGA/Development/Skilled"
-      savedAt: "2026-12-30T12:14:24Z"
+      savedAt: "2026-12-30T12:37:09Z"
       locatorKind: "transcript_path"
       version: 1
-    completion_pct: 85
+    completion_pct: 80
     open_questions: []
     answered_questions: []
 ---

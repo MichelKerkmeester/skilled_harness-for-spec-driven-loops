@@ -26,7 +26,7 @@ contextType: "implementation"
 | **Testing** | cargo test and cargo clippy for the app, npx vitest run for the backend, the design system script checks |
 
 ### Overview
-Take 34 pictures of the running app on the invented data of the proposals at 120 by 40 and 80 by 24. A fresh Sonnet 5.6 sets each picture beside its proposal and grades every fault by `../scratch/RULES.md`, with repair rounds until no P0 or P1 is open. Then redraw every changed design system picture, update every doc found with `rg`, add the 1.19.0.0 changelog entry and prove both suites on macOS and on Linux.
+Take 34 pictures of the running app on the invented data of the proposals at 120 by 40 and 80 by 24. A fresh Mistral 5 Flash sets each picture beside its proposal and grades every fault by `../scratch/RULES.md`, with repair rounds until no P0 or P1 is open. Then redraw every changed design system picture, update every doc found with `rg`, add the 1.19.0.0 changelog entry and prove both suites on macOS and on Linux.
 <!-- /ANCHOR:summary -->
 
 ---
@@ -60,7 +60,7 @@ Picture audit and doc sync. No app behaviour change.
 
 ### Key Components
 - **Capture run**: runs the built `bots-ui` binary against a stand-in `bots` command holding the invented data of the proposals and writes the 17 screens at both sizes into `pictures/`.
-- **Fresh review**: a Sonnet 5.6 run that built none of the screens sets each picture beside its proposal and grades every fault P0, P1 or P2 by `../scratch/RULES.md` in `review.md`.
+- **Fresh review**: a Mistral 5 Flash run that built none of the screens sets each picture beside its proposal and grades every fault P0, P1 or P2 by `../scratch/RULES.md` in `review.md`.
 - **Repair rounds**: fix P0 and P1 faults only, retake the pictures and review again, at most 3 rounds and stop when the count does not fall.
 - **Design system sync**: the gallery and golden frames draw every page and state picture again. The page words and state tables follow the built screens.
 - **Doc sync**: every doc that shows or describes a changed screen is found with `rg` and updated. The 1.19.0.0 version line moves with the changelog entry.
@@ -116,7 +116,7 @@ Required inventories:
 
 Follow the ordered tasks in `tasks.md`. It owns the Setup, Implementation and Verification phase checkboxes and task state.
 
-Setup builds the app and takes the 34 pictures on the invented data of the proposals. Implementation runs the fresh Sonnet 5.6 review, repairs open P0 and P1 faults, redraws the design system pages and pictures, updates every changed doc and adds the 1.19.0.0 changelog entry with its version bump. Verification runs both suites once on macOS and on Linux through GitHub, with the server as a second Linux, checks the design system scripts and validates the packet.
+Setup builds the app and takes the 34 pictures on the invented data of the proposals. Implementation runs the fresh Mistral 5 Flash review, repairs open P0 and P1 faults, redraws the design system pages and pictures, updates every changed doc and adds the 1.19.0.0 changelog entry with its version bump. Verification runs both suites once on macOS and on Linux through GitHub, with the server as a second Linux, checks the design system scripts and validates the packet.
 <!-- /ANCHOR:phases -->
 
 ---
@@ -128,7 +128,7 @@ Setup builds the app and takes the 34 pictures on the invented data of the propo
 |-----------|-------|-------|
 | Unit | Style, ASCII stand-ins, key handling and picture stamps of changed parts | `cargo test --manifest-path .skilled/skills/system-skilled-bots/app/Cargo.toml` with `.skilled/skills/system-skilled-bots/app/tests/panes.rs`, `app/tests/chat.rs`, `app/tests/render_keys.rs`, `app/tests/golden.rs` and `app/tests/gallery.rs` |
 | Integration | Screens, answer flow, card frames, sizes and the pty smoke run | `.skilled/skills/system-skilled-bots/app/tests/answer_flow.rs`, `app/tests/answer_sizes.rs`, `app/tests/card_frames.rs`, `app/tests/question_screen_frames.rs`, `app/tests/full_page.rs`, `app/tests/pty_smoke.rs` |
-| Review | Each of 34 pictures set beside its proposal and graded P0, P1 or P2 | Fresh Sonnet 5.6 with `../scratch/RULES.md`, recorded in `review.md` |
+| Review | Each of 34 pictures set beside its proposal and graded P0, P1 or P2 | Fresh Mistral 5 Flash with `../scratch/RULES.md`, recorded in `review.md` |
 | Backend | Whole backend suite on macOS and Linux | `npx vitest run` in `.skilled/skills/system-skilled-bots/backend` |
 | Manual | Design system links, picture stamps and readme shape | `component-pages.py --check`, `check-readme-shape.py`, `component-links.py --older` |
 <!-- /ANCHOR:testing -->

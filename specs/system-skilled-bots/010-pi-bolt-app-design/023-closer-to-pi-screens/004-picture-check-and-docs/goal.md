@@ -41,7 +41,7 @@ Frozen choices. Changing one is an amendment.
 
 | ID | Decision |
 |----|----------|
-| D1 | The reviewer is a fresh Sonnet 5.6 that built none of the screens. It grades each picture P0, P1 or P2 by `../scratch/RULES.md`. |
+| D1 | The reviewer is a fresh run of Mistral 5 Flash at high effort through the Vibe CLI that built none of the screens. It grades each picture P0, P1 or P2 by `../scratch/RULES.md`. |
 | D2 | The review loop ends after 3 rounds at the latest or at the first round whose P0 and P1 count does not fall. That round stops with its findings kept. |
 | D3 | The pictures show the running app on the invented data of the proposals. Capture uses the built binary and the stand-in only, never a browser on the Mac. |
 | D4 | Where a proposal asks for a fact the app does not have, the safety rule of `../scratch/RULES.md` wins. Pictures show only facts the app has. |
@@ -86,6 +86,7 @@ and findings belong here.
 
 | Item | Note |
 |------|------|
+| D1 amended | The operator moved the building and the reviews from Sonnet 5.6 to Mistral 5 Flash on 2026-12-30. The parent goal records it as D4, and D1 follows it here. |
 | F1 Effort word in the footers | The app has no effort field, but the model id may carry the effort as a suffix, as `deepseek-v4.1-flash#high` does. Phase 001 draws it from there. The capture data uses that id, so the pictures read as the proposals. |
 | F2 Theme system on the settings screen | The proposals show `→ Theme system` at `../scratch/proposals/settings-120.txt:28` and `settings-80.txt:12`. The app stores `dark` or `mono` only (`.skilled/skills/system-skilled-bots/app/src/state/health.rs:80` and the default `dark` at line 98) and maps `--theme system` to dark (`.skilled/skills/system-skilled-bots/app/src/app.rs:158-161`). No system theme fact exists. The pictures and the settings doc show the theme the app has, `dark` or `mono`. |
 | F3 No macOS app suite job in CI | The job `bots-tui` in `.github/workflows/bots-runtime.yml` runs on `ubuntu-latest` only. This phase gives it a system matrix with `macos-latest`. |

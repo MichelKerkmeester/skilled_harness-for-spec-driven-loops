@@ -117,6 +117,7 @@ and findings belong here.
 | Group picture at 80 | The approved picture says 8 lines and accounts for 7, so its `13 lines below` cannot be true. The app counts 15. AC-006 of phase 001 gets the true count |
 | Held Enter | A key held down repeats after half a second, which passed the 350 ms wait. A held Enter chose and sent. Enter on a question no longer opens Send, and an Enter sends only 700 ms after the last Enter that did something. The single question fault is older and stands on main until 002 lands |
 | Small window card | After a window is made very small, 30 by 8 or 80 by 9, a yes can be sent while the folder is off screen, or while a long command is cut with no mark. An Enter that waits behind a change of size sends for a size nobody saw |
+| Rows without a name | At 24 columns the state words and the time leave no cell for the name of a bot in the bots list. The lead found it in the test changes of phase 003, and a worker repairs it in the copy |
 | Settings at 40 by 10 | A failed save shows only the start of its message there, so the reason cannot be read. Repair it with the tests of 003 |
 | Linux container | Without Node the smoke test cannot start its stand-in command, and without an init process ended children stay and three tests fail. Two smoke tests failed once under the load of four suites and passed four times alone |
 | Text typed on a run page | It never counts as the answer to a question of that bot, because no question stood on that screen. The letter `a` alone no longer asks why a run failed, `/ask why` does |
