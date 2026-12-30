@@ -32,12 +32,13 @@ A `prepare` exit code of 2 means the note or loop cannot be prepared. Common rea
 - The handoffs directory is reached through a symlink below the repository root.
 - The note has invalid flat frontmatter, a non-open status, a different supplied session id, a missing required field or an empty required section.
 - The note's `spec_folder` names a packet path that does not exist as a directory in the repository, so `keep` refuses it the same way.
-- No session id reached `prepare` or `claim`. Claude can fall back to `CLAUDE_CODE_SESSION_ID`, and a Vibe session under `skilled-loop` can omit `--session` on `prepare` through the id its turn-start hook recorded; every other runtime must pass `--session`.
+- No session id reached `prepare` or `claim`. Claude can fall back to `CLAUDE_CODE_SESSION_ID` and Codex to `CODEX_THREAD_ID`. A Vibe session under `skilled-loop` can omit `--session` on `prepare` through the id its turn-start hook recorded. Pi and OpenCode must pass `--session`.
+- On Codex, `--session` names an id other than `CODEX_THREAD_ID`. The message names the right id. Use it in the note name, its `session_id` line and `--session`.
 - The concern is off for this runtime, so the reason names which switch did it. The note is left unchanged.
   - `SYSTEM_SESSION_HANDOVER_DISABLED` or the master hook switch is set.
   - The runtime's `SYSTEM_SESSION_HANDOVER_<RUNTIME>_ENABLED` holds a falsy value.
   - That flag is empty and `SYSTEM_SESSION_HANDOVER_ENABLED` holds a falsy value.
-  - Both are empty on a runtime other than Claude Code.
+  - Both are empty on Pi, the one runtime where the concern is off by default.
 - Inside `skilled-loop`, the runtime still has a live child shell. The prepare command does not run this check outside the loop.
 - `SKILLED_LOOP_HOPS` is not a non-negative integer, so the hop count cannot be read.
 

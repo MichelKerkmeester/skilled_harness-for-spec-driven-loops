@@ -7,7 +7,7 @@ trigger_phrases:
   - "opaque history handle"
   - "history lookup CLI"
   - "handoff history lookup"
-version: 2.0.7.0
+version: 2.0.8.0
 ---
 
 # Handoff history lookup
@@ -20,7 +20,7 @@ The history lookup lets a model search, browse and load earlier turns of a sessi
 
 The lookup is offered when a handoff note is claimed. `claim` mints a locator for the sending session with provenance source `handover` and prints one small `## History Lookup` section after the note body. The section names the handle and one runnable command, then the sentence "Use it for a detail this note does not spell out, before you guess or ask the operator, even when the note says the detail cannot be recovered."
 
-A compaction no longer offers the lookup on any runtime. The Claude, Pi and Vibe compaction hooks mint no locator and print no lookup section, and the OpenCode plugin that did is gone. Compaction summaries and the `/speckit:resume` pointer are unchanged.
+A compaction no longer offers the lookup on any runtime. The Claude, Pi and Vibe compaction hooks mint no locator and print no lookup section, and the OpenCode plugin that did is gone. Compaction summaries are unchanged. On Claude Code and Pi the summary leaves its `/speckit:resume` line out when the session's open handoff note names a spec folder, because the handover pointer gives that instruction.
 
 The offer is conditional in both directions. Only a Claude Code, Codex, Vibe, Pi or OpenCode sender gets a locator, and the section is withheld when the sender left no transcript, when the note names another runtime, when the sender ran in another checkout, when the transcript records a folder outside the receiver's checkout or when the engine is not built. The claim then prints what it printed before. Before the claim-time offer, no receiver in six measured Claude Code hops attempted a lookup.
 

@@ -286,6 +286,8 @@ While this session has an open note, the nudge stays quiet. Writing the note the
 
 On Claude Code, the `compact-pointer` hook on `SessionStart` reads the event's `source`. After a compaction it resets this session's nudge level, so the next fill nudges again. It adds the claim instructions for the session's open note, so the compacted session claims the note. That session works its Remaining work and completes it. It adds nothing while a prepared hop owns the note.
 
+The instruction to run `/speckit:resume` comes once. When the note names a spec folder, the claim instructions carry it and the spec-kit compaction brief on Claude Code and Pi leaves its own line out.
+
 When the record for that note was withdrawn or cancelled and the session has not written to the note since, the hook logs `compact-pointer-stale-note`. It tells the session to read the note for background only and not to claim it. The note predates the work done since the withdraw, so the session updates it at the next nudge.
 
 Pi does the same on `session_compact` and OpenCode on `session.compacted`. Each resets the session's nudge level and drops a nudge it still holds. That text quotes the fill the compaction freed. Each sends the claim instructions for the open note, with Pi's sent as a hidden message and OpenCode's added to the next system prompt. Each logs `compact-pointer`.
@@ -324,7 +326,7 @@ A separate handover for sub-agents is on by default for OpenCode. `SYSTEM_SUBAGE
 
 A sub-agent the hook did not ask is never continued, so a report that only quotes a note changes nothing. A worker marked with `AI_SESSION_CHILD=1` is not asked.
 
-A runtime started from inside a looped session inherits `SKILLED_LOOP_ID` without being the loop's runtime. `claude -p` or `pi -p` run from a tool shell is one example. The Claude, Pi and OpenCode adapters and the `prepare`, `keep` and `cancel` commands check the process tree first. The Codex adapters do not.
+A runtime started from inside a looped session inherits `SKILLED_LOOP_ID` without being the loop's runtime. `claude -p` or `pi -p` run from a tool shell is one example. The Claude, Pi and OpenCode adapters and the `prepare`, `keep` and `cancel` commands check the process tree first. The Codex and Vibe adapters do not.
 
 When two or more processes sit between the host runtime and the loop pid, the run is nested. The host is the nearest ancestor that is neither a shell nor an OpenCode process whose parent is also an OpenCode process. OpenCode 2 runs each tool shell under a pty daemon that its serve process starts. Counting those two would read the loop's own OpenCode session as nested.
 

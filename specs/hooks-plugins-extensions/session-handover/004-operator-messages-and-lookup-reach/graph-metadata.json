@@ -42,7 +42,7 @@
     "entities": [],
     "causal_summary": "A fresh session after a handover misses what the operator typed later, cannot always look it up, and after a compaction is told twice how to recover",
     "created_at": "2026-12-30T07:11:37Z",
-    "last_save_at": "2026-12-30T14:48:22.295Z",
+    "last_save_at": "2026-12-30T16:26:35.670Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -56,6 +56,6 @@
       "decision-record.md": "87b25c20b1384e91d8097dc5766bd52f11445be86e2dc8b83410c8cddc5f0bb7"
     },
     "last_active_child_id": "hooks-plugins-extensions/session-handover/004-operator-messages-and-lookup-reach/004-live-lookup-on-every-runtime",
-    "last_active_at": "2026-12-30T14:16:50.770Z"
+    "last_active_at": "2026-12-30T16:26:35.670Z"
   }
 }

@@ -147,13 +147,13 @@ The folder is flat, so this table is its complete inventory.
 | `prepare --handoff <handoff-path> [--session <session-id>] [--runtime <runtime>]` | Checks the note and writes the pending record for the runtime's hand-off hook to arm. Claude and Codex arm it on `Stop`, Pi on `agent_settled`, Vibe after its agent turn and OpenCode on idle. A runtime that only runs the manual handoff command has no arm hook, so its session ends by hand. Outside a loop or at the hop cap, it prints the claim command and exits 3. |
 | `should-relaunch --loop-id <loop-id>` | Prints the relaunch decision as JSON. Exit 0 means relaunch, exit 1 means stay. |
 | `keep --handoff <handoff-path> [--session <session-id>] [--runtime <runtime>]` | For a session outside the loop. It records the note in the hop history and prints the claim command to run after auto-compaction. |
-| `claim <handoff-path> [--session <session-id>]` | Marks the note claimed and prints its body. The rest of the output adds the complete command and the goal packet when the note carries one. When the sender's session can be located, the claim mints a fresh history locator and adds the lookup section. |
+| `claim <handoff-path> [--session <session-id>]` | Marks the note claimed and prints its body. The rest of the output adds the complete command, plus the operator's first and later messages and the goal packet when the note carries them. When the sender's session can be located, the claim mints a fresh history locator and adds the lookup section. |
 | `complete <handoff-path>` | Marks a claimed note done. |
 | `consume --loop-id <loop-id>` | Removes the relaunch record under its lock and prints one JSON line. That line names the note and its spec folder, plus the note state. It adds the goal packet when the note carries one. |
 | `cancel [--loop-id <loop-id>]` | Disarms this loop's prepared hand-over and leaves the note open. The loop id defaults to `SKILLED_LOOP_ID`. |
 | `hand-over --handoff <handoff-path> [--hop <hop>] [--runtime <runtime>]` | Records the hand-over line when the note is open. Its desktop notice shows only when `SESSION_HANDOVER_NOTIFY_HOPS` is on. It prints nothing. |
 | `history [--last <count>]` | Prints the latest hops, 20 by default. |
-| `session-id [--runtime <runtime>]` | Prints the session id `prepare` uses when `--session` is omitted. With `claude` it reads `CLAUDE_CODE_SESSION_ID`. With `vibe` it reads the session `skilled-loop` recorded. |
+| `session-id [--runtime <runtime>]` | Prints the session id `prepare` uses when `--session` is omitted. With `claude` it reads `CLAUDE_CODE_SESSION_ID` and with `codex` it reads `CODEX_THREAD_ID`. With `vibe` it reads the session `skilled-loop` recorded. |
 | `window` | Prints the configured Claude context window or the settings needed to configure it. |
 
 `prepare` refuses a note that leaves the `Running workers:` line out or one whose line says neither `none` nor a `pid <digits>` entry. Inside a loop it also refuses while the runtime still has a live shell child. `keep` refuses a session that runs under `skilled-loop` and points at `prepare`.

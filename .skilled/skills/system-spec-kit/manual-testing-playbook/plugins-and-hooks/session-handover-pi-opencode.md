@@ -7,7 +7,7 @@ trigger_phrases:
   - "session-handover-pi-opencode"
   - "skilled-loop pi"
   - "skilled-loop opencode"
-version: 1.0.37.0
+version: 1.0.38.0
 id: session-handover-pi-opencode
 expected_workflow_mode: UNKNOWN
 expected_leaf_resources: []
@@ -48,7 +48,7 @@ Operators run the automatable checks and the live checks in each runtime. They v
 
 | Feature ID | Feature Name | Scenario Objective | Exact Prompt | Exact Command Sequence | Expected Signals | Evidence | Pass/Fail Criteria | Failure Triage |
 |---|---|---|---|---|---|---|---|---|
-| session-handover-pi-opencode | Pi and OpenCode session handover adapters | Run the automatable checks and one live handoff in each runtime. | Carry this short task through a context handoff, then finish it in the new session. Tell me when you are ready. | Pi extension smoke -> OpenCode import smoke -> Pi adapter suite -> OpenCode adapter suite -> built-in defaults and token ceiling -> Pi CLI opt-in nudge -> wrapper runtime suite -> shell shim resolution -> live Pi tmux hop -> live OpenCode tmux hop | Automatable commands exit 0. The Pi smoke loads its extension with `-ne -e`. OpenCode import prints `object`. The defaults check prints the Pi default-on decision, `threshold=0.7` and `cap_1m=500000`. The Pi CLI run records `[session-handover]` in its session file with no enable flag set. The wrapper tests show Pi name ordering and OpenCode `--prompt` without a name flag. Each live run arms the matching record and starts a fresh runtime with the claim seed. `history` shows `handed-over (hop 1)`, `claimed ... by <id>` and `done` (PO-1). A new turn over an armed record disarms it with `user-message`, logs `arm-cancelled` and leaves a `withdrawn` history line (PO-2). | Capture command output and exit codes. For each live run capture the tmux transcript, runtime log entries and handoff status from open through claimed. | PASS when every automated check exits 0 and both live sessions claim their prepared handoff after the matching wrapper relaunch. FAIL when an automated check fails, a runtime is mismatched or a live claim seed is not delivered. | 1. Confirm the adapter path and host smoke command. 2. Check adapter event logs and the matching runtime field in the pending record. 3. Check the default resolver probe and the capped-window test case. 4. Check the killer result, hop limit and runtime-specific seed arguments. |
+| session-handover-pi-opencode | Pi and OpenCode session handover adapters | Run the automatable checks and one live handoff in each runtime. | Carry this short task through a context handoff, then finish it in the new session. Tell me when you are ready. | Pi extension smoke -> OpenCode import smoke -> Pi adapter suite -> OpenCode adapter suite -> built-in defaults and token ceiling -> Pi CLI opt-in nudge -> wrapper runtime suite -> shell shim resolution -> live Pi tmux hop -> live OpenCode tmux hop | Automatable commands exit 0. The Pi smoke loads its extension with `-ne -e`. OpenCode import prints `object`. The defaults check prints the Pi default-off decision, `threshold=0.7` and `cap_1m=500000`. The Pi CLI run records `[session-handover]` in its session file with no enable flag set. The wrapper tests show Pi name ordering and OpenCode `--prompt` without a name flag. Each live run arms the matching record and starts a fresh runtime with the claim seed. `history` shows `handed-over (hop 1)`, `claimed ... by <id>` and `done` (PO-1). A new turn over an armed record disarms it with `user-message`, logs `arm-cancelled` and leaves a `withdrawn` history line (PO-2). | Capture command output and exit codes. For each live run capture the tmux transcript, runtime log entries and handoff status from open through claimed. | PASS when every automated check exits 0 and both live sessions claim their prepared handoff after the matching wrapper relaunch. FAIL when an automated check fails, a runtime is mismatched or a live claim seed is not delivered. | 1. Confirm the adapter path and host smoke command. 2. Check adapter event logs and the matching runtime field in the pending record. 3. Check the default resolver probe and the capped-window test case. 4. Check the killer result, hop limit and runtime-specific seed arguments. |
 
 ### Automatable Checks
 
@@ -100,7 +100,7 @@ const { hookFlagDecision } = require('./.skilled/hooks/shared/hook-flags.cjs');
 const { relaunchThreshold } = require('./.skilled/hooks/session-handover/lib/nudge.cjs');
 const { capWindow } = require('./.skilled/hooks/session-handover/lib/context-usage.cjs');
 const decision = hookFlagDecision('session-handover', {}, {}, { runtime: 'pi' });
-assert.deepEqual(decision, { enabled: true, key: null, reason: 'default' });
+assert.deepEqual(decision, { enabled: false, key: 'SYSTEM_SESSION_HANDOVER_ENABLED', reason: 'global' });
 assert.equal(relaunchThreshold({}, {}), 0.7);
 assert.equal(capWindow(1_000_000, {}, {}), 500_000);
 assert.equal(capWindow(200_000, {}, {}), 200_000);
@@ -150,7 +150,7 @@ Evidence: the wrapper suite records `SKILLED_LOOP_RUNTIME`, Pi `--name` before t
 node --test .skilled/hooks/session-handover/tests/skilled-loop-shell.test.cjs
 ~~~
 
-Evidence: all 37 tests pass under bash and zsh. The suite holds 18 cases and runs each under both shells. Plain `pi`, `pi --model <m> "<prompt>"`, `opencode` and `opencode -m <model>` resolve the wrapper through a symlinked `.skilled`. `pi -p`, `pi install`, `pi --mode rpc`, `opencode run` and `opencode serve` resolve nothing. The outside-loop note-only nudge for both adapters is the `a nudge outside skilled-loop asks for keep and never prepare` case in `.skilled/hooks/session-handover/tests/adapter-conformance.test.cjs` for OpenCode and in the Pi suite's conformance block.
+Evidence: all 43 tests pass. The suite holds 22 cases. 21 run under both bash and zsh, and one runs once. Plain `pi`, `pi --model <m> "<prompt>"`, `opencode` and `opencode -m <model>` resolve the wrapper through a symlinked `.skilled`. `pi -p`, `pi install`, `pi --mode rpc`, `opencode run` and `opencode serve` resolve nothing. The outside-loop note-only nudge for both adapters is the `a nudge outside skilled-loop asks for keep and never prepare` case in `.skilled/hooks/session-handover/tests/adapter-conformance.test.cjs` for OpenCode and in the Pi suite's conformance block.
 
 ### Live Checks
 

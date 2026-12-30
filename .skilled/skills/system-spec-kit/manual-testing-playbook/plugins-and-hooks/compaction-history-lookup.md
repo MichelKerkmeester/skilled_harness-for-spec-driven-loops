@@ -7,7 +7,7 @@ trigger_phrases:
   - "opaque history handle"
   - "history lookup CLI"
   - "locator freshness"
-version: 2.0.7.0
+version: 2.0.8.0
 id: plugins-and-hooks-compaction-history-lookup
 expected_workflow_mode: UNKNOWN
 expected_leaf_resources: []
@@ -21,7 +21,7 @@ expected_leaf_resources: []
 
 A handoff note carries the sending session's account of the work. When a receiving session claims that note, the claim may print one bounded `## History Lookup` section that names an opaque history handle and one read-only command for the sending session's earlier turns. The command redeems the handle through the runtime-neutral lookup core and prints one bounded JSON reply.
 
-A compaction no longer offers the lookup on any runtime. The compaction hooks mint no locator and print no lookup section, and the OpenCode plugin that did is gone. Compaction summaries and the `/speckit:resume` pointer are unchanged.
+A compaction no longer offers the lookup on any runtime. The compaction hooks mint no locator and print no lookup section, and the OpenCode plugin that did is gone. Compaction summaries are unchanged. On Claude Code and Pi the summary leaves its `/speckit:resume` line out when the session's open handoff note names a spec folder, because the handover pointer gives that instruction.
 
 The offer is deliberately conditional. Only a Claude Code, Codex, Vibe, Pi or OpenCode sender gets a locator, and a missing transcript, a note that names another runtime, a sender in another checkout or a missing build leaves the claim output exactly as it was. The locator is fresh for 24 hours from the claim.
 

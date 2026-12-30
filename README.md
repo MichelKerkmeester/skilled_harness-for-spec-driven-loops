@@ -369,7 +369,7 @@ These hooks keep your work from one session to the next.
 
 Never lose a long session to a full context window again. Near the limit, this hook asks the session to write a handoff note, and a fresh session in the same terminal picks it up. The goal, what is left, the running command, the model, the launch flags and the session name all carry over. Vibe is the one runtime that keeps no model.
 
-Handover is on by default for Claude Code, Codex, OpenCode and Vibe, and off for Pi. You can switch it per runtime. To start every runtime ready for handover, add the wrapper line from the README to your shell profile. Without the wrapper, Claude Code keeps the note and returns to it after its own compaction.
+Handover is on by default for Claude Code, Codex, OpenCode and Vibe, and off for Pi. You can switch it per runtime. To start every runtime ready for handover, add `source <checkout>/.skilled/bin/skilled-loop-shell.sh` to your shell profile. Without the wrapper, Claude Code keeps the note and returns to it after its own compaction.
 
 You choose when the request comes. One setting moves it for every runtime, and each runtime can have a point of its own, given as a share of the window or as a number of tokens.
 

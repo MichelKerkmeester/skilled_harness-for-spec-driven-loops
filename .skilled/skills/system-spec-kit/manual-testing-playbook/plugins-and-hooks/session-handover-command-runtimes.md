@@ -5,7 +5,7 @@ trigger_phrases:
   - "Codex session handover"
   - "session-handover-command-runtimes"
   - "skilled-loop codex"
-version: 1.0.33.0
+version: 1.0.34.0
 id: session-handover-command-runtimes
 expected_workflow_mode: UNKNOWN
 expected_leaf_resources: []
@@ -72,7 +72,7 @@ Evidence: the suite covers the shared handoff and seed text, the level rule and 
 node --test .skilled/hooks/session-handover/tests/skilled-loop-wrapper-*.test.cjs
 ~~~
 
-Evidence: the suite installs stub executables for `claude`, `pi`, `opencode` and `codex` into a sandbox bin directory, then records each launch's runtime, arguments and loop environment in `runtime-record.jsonl`. The command-runtime cases assert `codex --no-daemon -m <model> <seed>` on relaunch, valid model values carried on every hop, and none of `resume`, `fork`, `exec`, `queue`, `--resume`, `-r`, `--continue`, `-c`, `--session`, `--create-if-missing`, `--in`, `--no-restore-cwd`, `ls` or a name flag reaching the relaunch arguments. PASS when every case passes.
+Evidence: the suite installs stub executables for `claude`, `pi`, `opencode` and `codex` into a sandbox bin directory, then records each launch's runtime, arguments and loop environment in `runtime-record.jsonl`. The command-runtime cases assert `codex --no-daemon -m <model> <seed>` on relaunch, valid model values carried on every hop, and none of `resume`, `fork`, `exec`, `queue`, `--resume`, `-r`, `--continue`, `-c`, `--session` or a name flag reaching the relaunch arguments. PASS when every case passes.
 
 #### Shell shim resolution (Automatable)
 
@@ -191,7 +191,7 @@ Expected, with the time and your folder name in place of the examples:
 2026-10-24T15:06:21.909Z  done         codex     my-repo  <same Goal>  [<same note>]
 ~~~
 
-The `handed-over` line comes from the wrapper, which writes it through `hand-over --handoff <note> --hop 1 --runtime codex` only after it read an open note. Codex has no session-id variable, so the receiving session passes its own id to `claim --session`, and the `by <id>` value is the first eight characters of that id. `relaunch.log` holds `prepare loopId=<id> status=pending`, then `relaunch loopId=<id> reason=ready`.
+The `handed-over` line comes from the wrapper, which writes it through `hand-over --handoff <note> --hop 1 --runtime codex` only after it read an open note. The receiving session claims under its own id, which Codex holds in `CODEX_THREAD_ID`, and the `by <id>` value is the first eight characters of that id. `relaunch.log` holds `prepare loopId=<id> status=pending`, then `relaunch loopId=<id> reason=ready`.
 
 Evidence: the three history lines and the two log lines. PASS when the three lines name the same note in the order `handed-over`, `claimed`, `done`, the `handed-over` line carries `(hop 1)` and the `by <id>` value differs from the sender's id in the note file name. FAIL when a line is missing, when `claimed` shows no `by <id>` or when a `handed-over` line exists for a hop the wrapper declined.
 

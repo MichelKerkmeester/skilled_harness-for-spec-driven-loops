@@ -76,6 +76,8 @@ Since 2026-12-29 Pi is a compiled binary, so `process.execPath` names Pi itself.
 - Start the orphan sweep of OpenCode with Node
 - Refuse a hand-over under an id that is not the running Codex session's
 - Run three counted live handovers on each runtime
+- Align the documents that name the handover with the code, and the code with the style rules
+- Repair the older faults the alignment review found: two missed skill routes, an unused import and two test files that depended on machine load or on a worker's environment
 
 ### Out of Scope
 - The "new release" dialog that can hold a relaunched Vibe session - Vibe has no supported way to skip it for one start
@@ -96,6 +98,11 @@ Since 2026-12-29 Pi is a compiled binary, so `process.execPath` names Pi itself.
 | `.skilled/hooks/shared/session-readers/codex.mjs` and its declaration map | Modify | Injected instruction file |
 | `.skilled/hooks/shared/session-readers/vibe.mjs`, its declaration map and `README.md` | Modify | Tool calls and results |
 | `.skilled/hooks/session-handover/pi/session-handover.test.ts`, `.skilled/hooks/session-handover/tests/session-handover-cli.test.cjs`, `.skilled/hooks/shared/tests/session-readers/injected-text.test.mjs`, `.skilled/hooks/shared/tests/session-readers/vibe-reader.test.mjs`, `.skilled/skills/system-spec-kit/runtime/tests/session-start-context-pi-extension.vitest.ts` | Modify | Regression tests |
+| `.skilled/hooks/session-handover/tests/skilled-loop-wrapper-harness.cjs`, `.skilled/hooks/session-handover/tests/relaunch-core.test.cjs` | Modify | A hang limit that a slow machine does not reach, and tests on the function that is in use |
+| `README.md`, and documents under `.skilled/hooks/session-handover/`, `.skilled/hooks/session-lifecycle/`, `.skilled/skills/system-spec-kit/`, `.skilled/skills/system-skilled-advisor/` and `.skilled/skills/system-cli-orchestration/cli-mistral-vibe/` | Modify | Statements about the handover match the code |
+| `.skilled/skills/system-spec-kit/graph-metadata.json`, `.skilled/skills/system-skilled-advisor/runtime/scripts/skill-graph.json` | Modify | Requests about an earlier session's output and about carried messages reach the spec-kit skill |
+| `.skilled/bin/lib/compiled-routing/013-live-activation/activation/system-cli-orchestration/manifest.json` and its archived copy | Modify | The routing manifest matches the edited Vibe `SKILL.md` |
+| `.opencode/plugins/tests/system-skilled-advisor.test.cjs`, `.opencode/plugins/tests/session-handover.test.cjs`, `.skilled/skills/system-spec-kit/runtime/cli/tests/upgrade-legacy-core-c.vitest.ts` | Modify | Wider time margin, no dependence on `AI_SESSION_CHILD`, no unused import |
 <!-- /ANCHOR:scope -->
 
 ---

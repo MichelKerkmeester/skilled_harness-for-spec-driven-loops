@@ -57,6 +57,12 @@ contextType: "general"
 - [x] T008 Run three counted handovers per runtime (`scratch/hop.sh`). Verify: `node scratch/score.mjs <run>` prints `answered` true for each.
 - [x] T009 Run the affected suites on Linux. Verify: every failure also occurs without this change or passes when run alone.
 - [x] T010 Update the hook documents (`H/handoff-protocol.md`, `H/runtime-behavior.md`, `S/session-readers/README.md`, `.skilled/commands/speckit/handoff.md`). Verify: `rg -n CODEX_THREAD_ID .skilled/commands/speckit/handoff.md` prints lines.
+- [x] T011 Align the code with the style rules (`H/lib/relaunch-core.cjs`, `H/bin/session-handover.cjs`). Verify: `rg -c resolveOperatorInstruction .skilled/hooks/session-handover` prints nothing.
+- [x] T012 Raise the hang limit of the wrapper tests (`H/tests/skilled-loop-wrapper-harness.cjs`). Verify: the full handover suite on Linux reports 0 failed.
+- [x] T013 Correct the documents the alignment review names. Verify: `node .opencode/skills/system-spec-kit/runtime/cli/check-markdown-links.cjs` prints `0 broken`.
+- [x] T014 Route both missed handover questions (`.skilled/skills/system-spec-kit/graph-metadata.json`). Verify: `node .skilled/bin/skill-advisor.cjs advisor_recommend` names `system-spec-kit` first for each, and the routing test files report 0 failed.
+- [x] T015 Make two plugin test files independent of load and environment (`.opencode/plugins/tests/`). Verify: `AI_SESSION_CHILD=1 node --test` on each file reports 0 failed.
+- [x] T016 Remove the unused import. Verify: `npm --prefix .skilled/skills/system-spec-kit/runtime run check` exits 0.
 <!-- /ANCHOR:phase-3 -->
 
 ---

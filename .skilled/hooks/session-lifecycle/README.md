@@ -35,7 +35,7 @@ The concern key is `session-lifecycle`. It matches the folder name. Its switch i
 
 ## 2. HOW IT WORKS
 
-`runSessionStartHook()` branches on the input `source`. It handles `startup` and `resume` directly. For `compact`, it checks the cached brief's age and semantic validity before writing recovered context. A missing or stale brief returns a `/speckit:resume` pointer. A rejected brief follows the same recovery path. The `clear` source emits a fresh-context notice.
+`runSessionStartHook()` branches on the input `source`. It handles `startup` and `resume` directly. For `compact`, it checks the cached brief's age and semantic validity before writing recovered context. A missing or stale brief returns a `/speckit:resume` pointer, unless the session's open handoff note names a spec folder and the handover pointer gives that instruction. A rejected brief follows the same recovery path. The `clear` source emits a fresh-context notice.
 
 `buildMergedCompactResult()` removes recovered cache lines from the transcript tail. It builds active-file and recent-context sections, then calls `mergeCompactBrief()`. `persistCompactResult()` saves the result in per-session hook state.
 

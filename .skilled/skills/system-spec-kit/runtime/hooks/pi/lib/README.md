@@ -45,7 +45,7 @@ Dependency direction: Pi session bridge ───▶ claude-hook-adapter.ts ─�
 
 | File | Responsibility |
 |---|---|
-| `claude-hook-adapter.ts` | Spawns a compiled Claude lifecycle-hook `dist` file with a synthesized JSON payload on stdin, and extracts `hookSpecificOutput.additionalContext` from a Claude hook's raw stdout. The only file in this folder. |
+| `claude-hook-adapter.ts` | Spawns a compiled Claude lifecycle-hook `dist` file with a synthesized JSON payload on stdin, under `node` when Pi is a compiled binary because `process.execPath` then names Pi itself, and extracts `hookSpecificOutput.additionalContext` from a Claude hook's raw stdout. The only file in this folder. |
 
 ---
 

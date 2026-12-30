@@ -6,7 +6,7 @@ trigger_phrases:
   - "session-handover-claude"
   - "skilled-loop handoff"
   - "Claude context nudge"
-version: 1.0.38.0
+version: 1.0.39.0
 id: session-handover-claude
 expected_workflow_mode: UNKNOWN
 expected_leaf_resources: []
@@ -426,7 +426,7 @@ Run the shell shim suite. It sources `.skilled/bin/skilled-loop-shell.sh` under 
 node --test .skilled/hooks/session-handover/tests/skilled-loop-shell.test.cjs
 ~~~
 
-Evidence: all 37 tests pass, 18 cases each run under bash and zsh. PASS when the run reports 0 failures. FAIL when an interactive form resolves nothing, a pass-through form resolves the wrapper or the terminal test runs the binary directly.
+Evidence: all 43 tests pass. The suite holds 22 cases. 21 run under both bash and zsh, and one runs once. PASS when the run reports 0 failures. FAIL when an interactive form resolves nothing, a pass-through form resolves the wrapper or the terminal test runs the binary directly.
 
 #### Symlinked repository through the shell shim (Live)
 

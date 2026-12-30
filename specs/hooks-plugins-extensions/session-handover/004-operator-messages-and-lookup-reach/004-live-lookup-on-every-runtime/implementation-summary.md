@@ -8,25 +8,25 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "hooks-plugins-extensions/session-handover/004-operator-messages-and-lookup-reach/004-live-lookup-on-every-runtime"
-    last_updated_at: "2026-12-30T14:16:50Z"
+    last_updated_at: "2026-12-30T16:26:35Z"
     last_updated_by: "generate-context"
-    recent_action: "Proved the lookup live on all five runtimes"
+    recent_action: "Fixed all alignment findings, final suite has no failure"
     next_safe_action: "None, the phase is complete"
     packet_purpose: "Purpose: On each of the five runtimes, a fresh session can look up what the earlier session's tools returned."
     blockers: []
     key_files:
       - ".skilled/hooks/session-handover/lib/relaunch-core.cjs"
-      - ".skilled/hooks/shared/session-readers/codex.mjs"
-      - ".skilled/hooks/shared/session-readers/vibe.mjs"
+      - ".skilled/skills/system-spec-kit/graph-metadata.json"
+      - ".skilled/hooks/session-handover/tests/skilled-loop-wrapper-harness.cjs"
     session_dedup:
-      fingerprint: "sha256:e3ace4be9e504280e18ccc3249b0e3a3037caa2f4e687804f96193f163ffb8a0"
+      fingerprint: "sha256:b8f33517f5c8f4e860962f7cbb717c29fdd0c6e91d4bfaa9790dc29058e997f2"
       session_id: "scaffold-004-live-lookup-on-every-runtime"
       parent_session_id: null
     session_ref:
       runtime: "claude"
-      sessionId: "6606fa3f-202f-4385-a458-6b59ad6be70b"
+      sessionId: "250d94d5-8cf3-4668-a17e-556a26827fa1"
       workspace: "/Users/michelkerkmeester/MEGA/Development/Skilled"
-      savedAt: "2026-12-30T14:16:50Z"
+      savedAt: "2026-12-30T15:50:05Z"
       locatorKind: "transcript_path"
       version: 1
     completion_pct: 100
@@ -64,6 +64,14 @@ A fresh session on Claude Code, Codex, OpenCode, Pi or Vibe can look up what the
 4. **Codex carried `AGENTS.md` as the operator's instruction.** The reader now leaves that injected text out.
 5. **A Codex hand-over could wait for ever.** The sender ran `uuidgen` for its session id, as `handoff.md` told it to. The Stop hook then found a record for another session and did nothing. `prepare` and `keep` now read `CODEX_THREAD_ID` and refuse another id, naming the right one.
 6. **The orphan sweep of OpenCode never ran.** OpenCode 2.7.0 answers a script path with a usage error, so `.opencode/plugins/session-cleanup.js` now starts Node. The sweep is off by default and only reports.
+
+An alignment review then compared every document that names the handover with the code, and the code with the repository's style rules. The wrong or missing statements it found are corrected. In the code, constants moved to the constants section of `relaunch-core.cjs` and the unused `resolveOperatorInstruction` is gone. Its seven tests now call `resolveOperatorHistory`.
+
+The review also found older faults, which are repaired too:
+- Two questions about a handover reached no skill or the wrong one. New routing words lead both to the spec-kit skill.
+- Two advisor plugin tests left about 100 milliseconds of margin and failed on a busy machine. They now have well over a second.
+- 87 plugin tests failed inside a dispatched worker, because two test files did not clear `AI_SESSION_CHILD`. They now do.
+- An unused import made the spec-kit package check fail on every run.
 
 `spec.md` lists the changed files.
 <!-- /ANCHOR:what-built -->
@@ -115,15 +123,20 @@ Codex runs that do not count:
 | Session readers | 106 passed | Not run |
 | Goal on Pi | 29 passed | Not run |
 | History engine, spec-kit Pi tests | Exit 0 | Not run |
-| Handover, full suite | 1140 of 1155 passed, 13 failed | Not run |
+| Handover, full suite, first run | 1140 of 1155 passed, 13 failed | Not run |
+| Handover, full suite, final code | 1155 of 1157 passed, 0 failed, 2 skipped | Not run |
 | Killer tests alone, three rounds | 0, 0 and 2 failed | 0, 0 and 3 failed |
 | Wrapper launch and model tests alone | 146 passed, 1 failed | 146 passed, the same 1 failed |
 | Dispatch preflight lint alone, three rounds | 298 passed each time | 298 passed each time |
 | Advisor directive and Vibe tests | 6 and 1 failed | 3, 7 and 3 failed |
 | Pi entry type check, `tsc -p tsconfig.pi.json` | Failed on GitHub after the first push, exit 0 after the type was added | Passed on GitHub |
-| Handover CLI and adapters, final code | 306 passed, 0 failed | Not run |
+| Handover CLI and adapters, before the alignment review | 306 passed, 0 failed | Not run |
+| Advisor plugin tests, final code | 48 passed, also with `AI_SESSION_CHILD=1` | 30 failed with `AI_SESSION_CHILD=1` |
+| Handover plugin tests, final code | 109 passed, also with `AI_SESSION_CHILD=1` | 57 failed with `AI_SESSION_CHILD=1` |
+| Routing tests, 11 files | 181 passed, 0 failed | Not run |
+| Spec-kit package check | Exit 0 | Exit 1 |
 
-The 13 failures of the full suite were 2 killer tests and 11 wrapper tests that hit a 12 second limit while two other containers used the server's processors. Run alone, those files fail the same way with and without this change.
+The 13 failures of the first full run were 2 killer tests and 11 wrapper tests that hit a 12 second limit while two other containers used the server's processors. One test starts six sessions in a row, which does not fit in 12 seconds on that server even when it runs alone. The limit only has to catch a hang, so the wrapper harness now allows 60 seconds, and the final run has no failure.
 
 `node scratch/score.mjs <run folder>` prints `lookupReplyHasFact` and `answered` true for each counted run. `validate.sh <this folder> --strict` prints `RESULT: PASSED`.
 <!-- /ANCHOR:verification -->

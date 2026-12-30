@@ -89,9 +89,10 @@ tests/
 | `skilled-loop-shell.test.cjs` | Covers the shell shim under bash and zsh, with a terminal and without one. |
 | `skilled-loop-wrapper-claim-goal.test.cjs` | Covers the claim state, the withdrawn hand-overs and the goal packets. |
 | `skilled-loop-wrapper-decline-manual.test.cjs` | Covers the exit codes, the declined hops and the printed manual command. |
-| `skilled-loop-wrapper-harness.cjs` | Holds the sandbox and the runtime stubs that the four wrapper suites load. |
+| `skilled-loop-wrapper-harness.cjs` | Holds the sandbox and the runtime stubs that the five wrapper suites load. |
 | `skilled-loop-wrapper-launch-arguments.test.cjs` | Covers the first launch and the arguments a hop replays on each runtime. |
 | `skilled-loop-wrapper-model-effort.test.cjs` | Covers the model, effort, ultracode state and runtime options a hop carries. |
+| `skilled-loop-wrapper-repo-root.test.cjs` | Covers how the wrapper finds the repository it serves. |
 | `subagent-guard.test.cjs` | Covers the guard that denies lifecycle commands from a sub-agent and the question dialog. |
 | `vibe-adapters.test.cjs` | Covers the Vibe hooks for turn start, post tool, withdrawal and turn end. |
 | `withdraw.test.cjs` | Covers the shared helper that disarms a record and writes its history line. |
