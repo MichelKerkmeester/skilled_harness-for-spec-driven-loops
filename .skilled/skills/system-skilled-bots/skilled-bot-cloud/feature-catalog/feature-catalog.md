@@ -5,7 +5,7 @@ trigger_phrases:
   - "skilled-bot-cloud feature catalog"
   - "cloud agent work features"
   - "cloud agent work inventory"
-version: 1.0.0.0
+version: 1.1.0.0
 ---
 
 # skilled-bot-cloud: Feature Catalog
@@ -84,3 +84,50 @@ Switches the Claude app server on the reserved job app with app on and app off a
 
 See [`cloud/claude-app-switch.md`](cloud/claude-app-switch.md) for the switch file and reserved job and login limits, with full implementation and test file listings.
 
+---
+
+### Cloud verbs refused in a bot run
+
+#### Description
+
+Refuses every form of bots cloud inside a bot run before the parser, with one stderr line and exit 2.
+
+#### Current Reality
+
+Every call whose first word is `cloud` is refused inside a bot run before the parser. The markers are a non-empty `SKILLED_BOT_RUN_ID` and `AI_SESSION_CHILD=1`. The answer is `bots: child-write-refused: cloud runs no command inside a bot run` on stderr with exit 2. No option is checked and no settings file is read. Outside a bot run the same words run normally.
+
+#### Source Files
+
+See [`cloud/cloud-verbs-refused-in-bot-run.md`](cloud/cloud-verbs-refused-in-bot-run.md) for the markers and the refusal line, with full implementation and test file listings.
+
+---
+
+### Project setup script
+
+#### Description
+
+Runs a project-tracked `.bots-cloud-setup.sh` in each new job copy before the session and names a failed setup without stopping the job.
+
+#### Current Reality
+
+The server runs the file with bash in the new copy before the session, for ten minutes at most. A setup that passed also lets the project MCP servers of `.mcp.json` in. A failed setup does not stop the job. `start` prints a note, `list` shows `(setup failed)` and `show` prints `reason setup failed` with the last lines of the setup log. The ignored files the setup made are left out of the loss naming of a removal.
+
+#### Source Files
+
+See [`cloud/project-setup-script.md`](cloud/project-setup-script.md) for the run, the limit and the failed setup naming, with full implementation and test file listings.
+
+---
+
+### Throwaway list
+
+#### Description
+
+Leaves the ignored files a project lists in `.bots-cloud-throwaway` out of the loss naming of bots cloud remove.
+
+#### Current Reality
+
+The list stands at the project root in the form of a `.gitignore`. `remove` reads it from the commit the job started at, so a session cannot widen it. Only ignored files take part. A folder goes only when every file in it matches a pattern. Tracked and untracked work is never left out.
+
+#### Source Files
+
+See [`cloud/throwaway-list.md`](cloud/throwaway-list.md) for the read from the base commit and the folder rule, with full implementation and test file listings.

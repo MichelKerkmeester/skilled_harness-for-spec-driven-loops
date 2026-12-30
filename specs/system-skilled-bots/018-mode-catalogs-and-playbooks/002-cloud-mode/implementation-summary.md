@@ -45,7 +45,7 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 002-cloud-mode |
-| **Completed** | Not yet |
+| **Completed** | 2026-12-30 |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -54,7 +54,14 @@ _memory:
 <!-- ANCHOR:what-built -->
 ## What Was Built
 
-Nothing yet. The phase is planned and its work has not started.
+Whoever works on the cloud mode can now test the whole job path without a server, a network or a paid model. That holds for the setup script, the throwaway list, the size limit, the refusals and a conversation too.
+
+### Files Changed
+
+| File | Action | Purpose |
+|------|--------|---------|
+| `.skilled/skills/system-skilled-bots/skilled-bot-cloud/feature-catalog/` | Modified | Three pages and their index text |
+| `.skilled/skills/system-skilled-bots/skilled-bot-cloud/manual-testing-playbook/` | Modified | BOT-230 to BOT-237 and their index rows |
 <!-- /ANCHOR:what-built -->
 
 ---
@@ -62,7 +69,7 @@ Nothing yet. The phase is planned and its work has not started.
 <!-- ANCHOR:how-delivered -->
 ## How It Was Delivered
 
-Not delivered yet.
+One fresh run on the server wrote the pages and a second one reviewed them. Each command block ran in a fresh container without a network, twice. The lead read the whole diff and repaired the points of the review. No command block changed after its last run.
 <!-- /ANCHOR:how-delivered -->
 
 ---
@@ -84,7 +91,8 @@ Not delivered yet.
 
 | Check | Result |
 |-------|--------|
-| Checks of `acceptance-criteria.md` | Not run |
+| `validate-playbook-package.cjs --strict`, `validate_catalog_package.py` and `check-markdown-links.cjs` | Exit 0 |
+| BOT-230 to BOT-237 and the blocks of the three feature pages | PASS |
 <!-- /ANCHOR:verification -->
 
 ---
@@ -92,6 +100,8 @@ Not delivered yet.
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
-1. **Pages still missing.** The gaps of `spec.md` section 2 stand until this phase lands.
+1. **Not run.** BOT-210 to BOT-217 need the server of the operator.
+2. **The talk itself is not tested.** The block of BOT-237 proves the job state. What the agent says is read by a person.
+3. **`--repo` is ignored.** `bots cloud` accepts the option and reads the repository of the current folder.
 <!-- /ANCHOR:limitations -->
 

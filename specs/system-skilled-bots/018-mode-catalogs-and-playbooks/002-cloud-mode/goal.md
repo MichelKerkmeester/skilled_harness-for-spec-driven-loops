@@ -51,10 +51,10 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `find .skilled/skills/system-skilled-bots/skilled-bot-cloud/feature-catalog -mindepth 2 -name '*.md' | wc -l` prints at least 7, and `find .skilled/skills/system-skilled-bots/skilled-bot-cloud/manual-testing-playbook -mindepth 2 -name '*.md' | wc -l` prints at least 16. A worker that drops a planned page because the code or an existing page speaks against it records the reason in `goal.md` section 4.
-- [ ] Each new command block ran on the server with `cloud-fake-ssh.cjs`, `cloud-fake-docker.cjs` and `cloud-fake-claude.cjs` and printed what its page expects.
-- [ ] Each claim of a new page agrees with the code, checked by a second fresh run and by the lead.
-- [ ] `node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/validate-playbook-package.cjs --strict`, `python3 .skilled/skills/sk-doc/sk-create-feature-catalog/scripts/validate_catalog_package.py` and `node .skilled/skills/system-spec-kit/runtime/cli/check-markdown-links.cjs` exit 0.
+- [x] `find .skilled/skills/system-skilled-bots/skilled-bot-cloud/feature-catalog -mindepth 2 -name '*.md' | wc -l` prints at least 7, and `find .skilled/skills/system-skilled-bots/skilled-bot-cloud/manual-testing-playbook -mindepth 2 -name '*.md' | wc -l` prints at least 16. A worker that drops a planned page because the code or an existing page speaks against it records the reason in `goal.md` section 4.
+- [x] Each new command block ran on the server with `cloud-fake-ssh.cjs`, `cloud-fake-docker.cjs` and `cloud-fake-claude.cjs` and printed what its page expects.
+- [x] Each claim of a new page agrees with the code, checked by a second fresh run and by the lead.
+- [x] `node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/validate-playbook-package.cjs --strict`, `python3 .skilled/skills/sk-doc/sk-create-feature-catalog/scripts/validate_catalog_package.py` and `node .skilled/skills/system-spec-kit/runtime/cli/check-markdown-links.cjs` exit 0.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -71,11 +71,17 @@ and findings belong here.
 | Item | State | Evidence |
 |------|-------|----------|
 | Plan | Done | `spec.md`, `plan.md` and `tasks.md` are written |
-| Work | Pending | Not started |
+| Work | Done | Three feature pages and the scenarios BOT-230 to BOT-237 |
+| Review | Done | `scratch/review.md` ends with P0 0, P1 1, P2 1. The lead repaired both |
 
 ### Deviations and findings
 
 | Item | Note |
 |------|------|
-| None | Nothing diverged so far |
+| P1 of the review | The catalog index said every word that starts with `cloud` is refused in a bot run. Only the exact first word is |
+| P2 of the review | The block of BOT-237 proves the end state and not the talk. The page says so now |
+| Read of the lead, BOT-237 | The answer of the agent read `then a red line`, and `show` prints `second red line` |
+| Read of the lead, BOT-233 | The page names the free disk it needs. It also said nothing is written before the refusal, and the package does stream into a temp file first |
+| Exit status 7 | Added to the list of the playbook index |
+| Fault in the code, not repaired here | `bots cloud` accepts `--repo` and ignores it, so `bots cloud list --repo <path>` reads the repository of the current folder. `runCloudVerb` in `.skilled/bin/bots.cjs` never passes it on. It is new behaviour and gets its own change |
 <!-- /ANCHOR:log -->

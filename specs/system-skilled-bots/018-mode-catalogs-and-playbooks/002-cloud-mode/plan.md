@@ -39,9 +39,9 @@ Fresh Mistral 5 Flash runs write the pages of the cloud mode in a copy of `main`
 - [x] Each criterion names a command or an artifact
 
 ### Definition of Done
-- [ ] All acceptance criteria met
-- [ ] The playbook, catalog and link checks exit 0
-- [ ] `spec.md`, `plan.md` and `tasks.md` say the same
+- [x] All acceptance criteria met
+- [x] The playbook, catalog and link checks exit 0
+- [x] `spec.md`, `plan.md` and `tasks.md` say the same
 <!-- /ANCHOR:quality-gates -->
 
 ---
