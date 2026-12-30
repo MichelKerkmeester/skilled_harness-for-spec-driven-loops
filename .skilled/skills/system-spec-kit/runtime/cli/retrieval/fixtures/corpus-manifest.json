@@ -1,5 +1,5 @@
 {
-  "corpusHash": "59fc2ad27ea7e6362c6134fe8fa34e7150c0f6db06e06020fcb7dd36337411c0",
+  "corpusHash": "a78524b871d4c4847c5a7dbfcced4ecaa4f901c72d633dff6e23d4eadc234b93",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: JSON with sorted keys and a two-space indent of [path, diagnostics row or null, [normalized phrase, raw spelling] pairs in code-unit order] + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 32236,
+  "includedPathCount": 32241,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -8492,13 +8492,18 @@
     ".skilled/skills/system-skilled-bots/skilled-bot-creation/SKILL.md",
     ".skilled/skills/system-skilled-bots/skilled-bot-creation/changelog/v1.0.0.0.md",
     ".skilled/skills/system-skilled-bots/skilled-bot-creation/changelog/v1.1.0.0.md",
+    ".skilled/skills/system-skilled-bots/skilled-bot-creation/feature-catalog/definition/acceptance-stub.md",
     ".skilled/skills/system-skilled-bots/skilled-bot-creation/feature-catalog/definition/bot-definition-contract.md",
     ".skilled/skills/system-skilled-bots/skilled-bot-creation/feature-catalog/definition/definition-checker.md",
     ".skilled/skills/system-skilled-bots/skilled-bot-creation/feature-catalog/definition/recipe-gallery.md",
+    ".skilled/skills/system-skilled-bots/skilled-bot-creation/feature-catalog/definition/workflow-file.md",
     ".skilled/skills/system-skilled-bots/skilled-bot-creation/feature-catalog/feature-catalog.md",
+    ".skilled/skills/system-skilled-bots/skilled-bot-creation/manual-testing-playbook/bot-authoring/acceptance-bad-outcome-refused.md",
     ".skilled/skills/system-skilled-bots/skilled-bot-creation/manual-testing-playbook/bot-authoring/author-and-check-bot.md",
     ".skilled/skills/system-skilled-bots/skilled-bot-creation/manual-testing-playbook/bot-authoring/checker-reports-defects.md",
+    ".skilled/skills/system-skilled-bots/skilled-bot-creation/manual-testing-playbook/bot-authoring/create-writes-bot-and-names-doctor.md",
     ".skilled/skills/system-skilled-bots/skilled-bot-creation/manual-testing-playbook/bot-authoring/native-runtime-refused.md",
+    ".skilled/skills/system-skilled-bots/skilled-bot-creation/manual-testing-playbook/bot-authoring/workflow-file-check.md",
     ".skilled/skills/system-skilled-bots/skilled-bot-creation/manual-testing-playbook/manual-testing-playbook.md",
     ".skilled/skills/system-skilled-bots/skilled-bot-creation/references/bot-definition.md",
     ".skilled/skills/system-skilled-bots/skilled-bot-execution/README.md",
@@ -32260,7 +32265,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 3,
-  "manifestHash": "f273b3a8fb697dc1c437a204d1454ecf9310924b3c6df3ad94c37c88002ccc0b",
+  "manifestHash": "096933202cd36bdf39ab66feee5471ac5f3579f6f9678c3406e97859f777e31f",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [

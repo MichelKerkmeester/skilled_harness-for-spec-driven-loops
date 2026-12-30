@@ -1,5 +1,5 @@
 {
-  "manifestHash": "f273b3a8fb697dc1c437a204d1454ecf9310924b3c6df3ad94c37c88002ccc0b",
+  "manifestHash": "096933202cd36bdf39ab66feee5471ac5f3579f6f9678c3406e97859f777e31f",
   "normalization": {
     "case": "lower",
     "maxPhraseLength": 120,
@@ -13580,6 +13580,7 @@
     "967c644f72": "specs/system-speckit/memory-search-and-knowledge/002-xce-research-based-refinement/changelog/000-release-cleanup/changelog-000-009-019-sk-prompt-small-model.md",
     "967dac5247": "specs/system-speckit/runtime-and-release/004-v4-release-line-research/009-gate3-and-continuity-root/tasks.md",
     "9681f28a03": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/006-runtime-docs-and-integrity-hardening/013-deep-loop-alignment-review/011-routing-doctrine-and-discovery/plan.md",
+    "9682d28639": ".skilled/skills/system-skilled-bots/skilled-bot-creation/feature-catalog/definition/acceptance-stub.md",
     "9685968f0a": "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/002-retry-after-ceiling/acceptance-criteria.md",
     "96862708a4": "specs/sk-code/hub-architecture/005-private-surface-skills/003-advisor-vocabulary-cleanup/plan.md",
     "96865d0a2b": ".skilled/skills/system-cli-orchestration/cli-opencode/references/self-invocation-guard.md",
@@ -22193,6 +22194,7 @@
     "f5a221717c": "specs/system-skilled-bots/003-openbot-parity-build/016-improvement-research/001-app-and-logic-improvements/acceptance-criteria.md",
     "f5a54fa0f9": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/009-memory-leak-remediation/016-fix-sidecar-investigation-findings-for-resource-bounds-and-lifecycle/003-fix-investigation-p1s-for-sidecar-process-ownership-lifecycle/spec.md",
     "f5a773c8ff": "specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelligence/001-release-cleanup/001-code-readmes/spec.md",
+    "f5a7e28f66": ".skilled/skills/system-skilled-bots/skilled-bot-creation/feature-catalog/definition/workflow-file.md",
     "f5a8e60588": "specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/011-chart-command-surface/implementation-summary.md",
     "f5acfb32e3": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/001-research-inputs-and-architecture/003-baseline-taxonomy-and-state-census/spec.md",
     "f5ae756c06": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/003-mode-contracts-migration-and-cutover/002-mode-and-lane-migrations/001-deep-research/001-typed-ledger-schema/implementation-summary.md",
@@ -32193,11 +32195,20 @@
     "acceptance criteria template default": [
       "a24e73fd14"
     ],
+    "acceptance invalid": [
+      "9682d28639"
+    ],
+    "acceptance json": [
+      "9682d28639"
+    ],
     "acceptance packet correction": [
       "27eb248e19"
     ],
     "acceptance receipt binding evidence": [
       "89641a166e"
+    ],
+    "acceptance stub": [
+      "9682d28639"
     ],
     "accepted design handoff": [
       "feb68c74e6"
@@ -42793,6 +42804,9 @@
       "486fedd1dc",
       "aa9244081f"
     ],
+    "bots run acceptance": [
+      "9682d28639"
+    ],
     "bots run assets drift": [
       "237dd7e387"
     ],
@@ -43284,6 +43298,9 @@
     ],
     "bots without skilled tasks": [
       "d0897cce06"
+    ],
+    "bots workflow approve": [
+      "f5a7e28f66"
     ],
     "bots worktree run": [
       "e94c335027"
@@ -181392,6 +181409,9 @@
       "807bd24993",
       "ef75c6604c"
     ],
+    "workflow file": [
+      "f5a7e28f66"
+    ],
     "workflow file and event start": [
       "6b675057b8"
     ],
@@ -181448,6 +181468,9 @@
     ],
     "workflow measure soundness tasks": [
       "efbc18f4f4"
+    ],
+    "workflow needs cycle": [
+      "f5a7e28f66"
     ],
     "workflow outcome measure": [
       "d6a11ee9d6"
@@ -181575,6 +181598,9 @@
     ],
     "workflow vs transport two axis routing": [
       "f5bd9197e6"
+    ],
+    "workflow yaml": [
+      "f5a7e28f66"
     ],
     "workflow yaml alignment": [
       "bfdf7a850b"

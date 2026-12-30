@@ -1,11 +1,11 @@
 {
   "counts": {
     "duplicate-phrase": 51,
-    "missing-frontmatter": 7533,
-    "ok": 23078,
+    "missing-frontmatter": 7536,
+    "ok": 23080,
     "valid-empty-list": 1574
   },
-  "documentsScanned": 32236,
+  "documentsScanned": 32241,
   "ignoredMalformedDocuments": 0,
   "ignoredPaths": [
     {
@@ -17,7 +17,7 @@
     "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/012-mcp-chrome-devtools-readme/context/seats/iter-002/deepseek.extracted.md"
   ],
   "malformedDocuments": 0,
-  "manifestHash": "f273b3a8fb697dc1c437a204d1454ecf9310924b3c6df3ad94c37c88002ccc0b",
+  "manifestHash": "096933202cd36bdf39ab66feee5471ac5f3579f6f9678c3406e97859f777e31f",
   "parserVersion": "1.0.0",
   "phraseQuality": {
     "documents": {
@@ -35,7 +35,7 @@
       "folder-token-fallback": 28,
       "generic-workflow-word": 3,
       "numeric-only": 27,
-      "ok": 49726,
+      "ok": 49734,
       "prose-sentence": 24,
       "single-token": 151,
       "stop-word-only": 1,
@@ -32792,6 +32792,12 @@
     {
       "category": "missing-frontmatter",
       "line": 2,
+      "path": ".skilled/skills/system-skilled-bots/skilled-bot-creation/manual-testing-playbook/bot-authoring/acceptance-bad-outcome-refused.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
       "path": ".skilled/skills/system-skilled-bots/skilled-bot-creation/manual-testing-playbook/bot-authoring/author-and-check-bot.md",
       "reason": "no trigger_phrases key in frontmatter"
     },
@@ -32804,7 +32810,19 @@
     {
       "category": "missing-frontmatter",
       "line": 2,
+      "path": ".skilled/skills/system-skilled-bots/skilled-bot-creation/manual-testing-playbook/bot-authoring/create-writes-bot-and-names-doctor.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
       "path": ".skilled/skills/system-skilled-bots/skilled-bot-creation/manual-testing-playbook/bot-authoring/native-runtime-refused.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
+      "path": ".skilled/skills/system-skilled-bots/skilled-bot-creation/manual-testing-playbook/bot-authoring/workflow-file-check.md",
       "reason": "no trigger_phrases key in frontmatter"
     },
     {

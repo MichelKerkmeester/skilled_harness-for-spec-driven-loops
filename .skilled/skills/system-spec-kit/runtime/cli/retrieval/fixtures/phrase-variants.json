@@ -1,5 +1,5 @@
 {
-  "manifestHash": "f273b3a8fb697dc1c437a204d1454ecf9310924b3c6df3ad94c37c88002ccc0b",
+  "manifestHash": "096933202cd36bdf39ab66feee5471ac5f3579f6f9678c3406e97859f777e31f",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -8654,11 +8654,20 @@
     "acceptance criteria template default": [
       "acceptance criteria template default"
     ],
+    "acceptance invalid": [
+      "acceptance-invalid"
+    ],
+    "acceptance json": [
+      "acceptance.json"
+    ],
     "acceptance packet correction": [
       "acceptance packet correction"
     ],
     "acceptance receipt binding evidence": [
       "acceptance receipt binding evidence"
+    ],
+    "acceptance stub": [
+      "acceptance stub"
     ],
     "accepted design handoff": [
       "accepted design handoff"
@@ -18904,6 +18913,9 @@
     "bots run": [
       "bots run"
     ],
+    "bots run acceptance": [
+      "bots run --acceptance"
+    ],
     "bots run assets drift": [
       "bots run assets drift"
     ],
@@ -19382,6 +19394,9 @@
     ],
     "bots without skilled tasks": [
       "bots without skilled tasks"
+    ],
+    "bots workflow approve": [
+      "bots workflow approve"
     ],
     "bots worktree run": [
       "bots worktree run"
@@ -148923,6 +148938,9 @@
     "workflow correctness audit": [
       "workflow correctness audit"
     ],
+    "workflow file": [
+      "workflow file"
+    ],
     "workflow file and event start": [
       "workflow file and event start"
     ],
@@ -148979,6 +148997,9 @@
     ],
     "workflow measure soundness tasks": [
       "workflow measure soundness tasks"
+    ],
+    "workflow needs cycle": [
+      "workflow.needs-cycle"
     ],
     "workflow outcome measure": [
       "workflow outcome measure"
@@ -149106,6 +149127,9 @@
     ],
     "workflow vs transport two axis routing": [
       "workflow vs transport two-axis routing"
+    ],
+    "workflow yaml": [
+      "workflow.yaml"
     ],
     "workflow yaml alignment": [
       "workflow yaml alignment"
