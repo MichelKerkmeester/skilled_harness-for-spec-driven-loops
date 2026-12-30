@@ -6,7 +6,8 @@
   "children_ids": [
     "hooks-plugins-extensions/session-handover/001-history-lookup-handover-integration",
     "hooks-plugins-extensions/session-handover/002-session-handover-loop",
-    "hooks-plugins-extensions/session-handover/003-relaunch-from-repo-root"
+    "hooks-plugins-extensions/session-handover/003-relaunch-from-repo-root",
+    "hooks-plugins-extensions/session-handover/004-operator-messages-and-lookup-reach"
   ],
   "manual": {
     "depends_on": [],

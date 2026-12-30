@@ -1,0 +1,173 @@
+---
+title: "Tasks: Phase 2: operator-messages"
+description: "Carry the messages the operator typed after the first one to every later session."
+trigger_phrases:
+  - "operator messages tasks"
+importance_tier: "normal"
+contextType: "general"
+---
+<!-- SPECKIT_TEMPLATE_SOURCE: tasks-core | v2.4 -->
+# Tasks: Phase 2: operator-messages
+
+<!-- SPECKIT_LEVEL: 2 -->
+
+---
+
+<!-- ANCHOR:notation -->
+## Task Notation
+
+| Prefix | Meaning |
+|--------|---------|
+| `[ ]` | Pending |
+| `[x]` | Completed |
+| `[P]` | Parallelizable |
+| `[B]` | Blocked |
+
+**Task Format**: `T### [P?] Description (file path). Verify: <command> prints <expected output>`. When `spec.md` declares a Watch Set, a `[x]` task appends `[VERIFIED_AT:<sha>]` naming the commit its Verify ran at, plus `:<digest12>` copied from the `expected_digest` detail EVIDENCE_STATE_FINGERPRINT prints with `--digests`.
+<!-- /ANCHOR:notation -->
+
+---
+
+<!-- ANCHOR:phase-1 -->
+## Phase 1: Setup
+
+- [ ] T001 Record the baseline of the handover suite (`scratch/baseline.txt`). Verify: `cat scratch/baseline.txt` prints the pass and fail counts.
+<!-- /ANCHOR:phase-1 -->
+
+---
+
+<!-- ANCHOR:phase-2 -->
+## Phase 2: Implementation
+
+- [ ] T002 Collect later operator messages with the filter, limits and redaction (`.skilled/hooks/session-handover/lib/relaunch-core.cjs`). Verify: `node --test .skilled/hooks/session-handover/tests/relaunch-core.test.cjs` exits 0 with a case per wrapper form.
+- [ ] T003 Store and carry `operator_messages` at `prepare` (`.skilled/hooks/session-handover/lib/relaunch-core.cjs`, `.skilled/hooks/session-handover/bin/session-handover.cjs`). Verify: a two-hop test finds a message of the second session in the third note.
+- [ ] T004 Print the labelled block at `claim` (`.skilled/hooks/session-handover/bin/session-handover.cjs`). Verify: `node --test .skilled/hooks/session-handover/tests/session-handover-cli.test.cjs` exits 0 and pins the label text.
+<!-- /ANCHOR:phase-2 -->
+
+---
+
+<!-- ANCHOR:phase-3 -->
+## Phase 3: Verification
+
+- [ ] T005 Update `.skilled/hooks/session-handover/handoff-protocol.md`. Verify: `rg` finds the new behavior and no old statement.
+- [ ] T006 Run the handover suite once. Verify: 0 failures against `scratch/baseline.txt`.
+- [ ] T007 Run one live Claude handover with a limit typed in the middle session (`scratch/live-hop.md`). Verify: the third session's claim prints it.
+- [ ] T008 Validate the packet. Verify: `validate.sh <this folder> --strict` prints `RESULT: PASSED`.
+<!-- /ANCHOR:phase-3 -->
+
+---
+
+<!-- ANCHOR:completion -->
+## Completion Criteria
+
+- [ ] All tasks marked `[x]`
+- [ ] No `[B]` blocked tasks remaining
+- [ ] Manual verification passed
+<!-- /ANCHOR:completion -->
+
+---
+
+<!-- ANCHOR:cross-refs -->
+## Cross-References
+
+- **Specification**: See `spec.md`
+- **Plan**: See `plan.md`
+<!-- /ANCHOR:cross-refs -->
+
+---
+
+## Verification Checklist
+
+<!-- ANCHOR:protocol -->
+## Verification Protocol
+
+| Priority | Handling | Completion Impact |
+|----------|----------|-------------------|
+| **[P0]** | HARD BLOCKER | Cannot claim done until complete |
+| **[P1]** | Required | Must complete OR get user approval |
+| **[P2]** | Optional | Can defer with documented reason |
+<!-- /ANCHOR:protocol -->
+
+---
+
+<!-- ANCHOR:pre-impl -->
+## Pre-Implementation
+
+- [x] CHK-001 [P0] Requirements documented in spec.md
+- [x] CHK-002 [P0] Technical approach defined in plan.md
+- [x] CHK-003 [P1] Dependencies identified and available
+<!-- /ANCHOR:pre-impl -->
+
+---
+
+<!-- ANCHOR:code-quality -->
+## Code Quality
+
+- [ ] CHK-010 [P0] `tsc --build` exits 0 for the history engine
+- [ ] CHK-011 [P1] A failure to collect messages leaves `prepare` exiting 0
+<!-- /ANCHOR:code-quality -->
+
+---
+
+<!-- ANCHOR:testing -->
+## Testing Checklist
+
+- [ ] CHK-020 [P0] All acceptance criteria met
+- [ ] CHK-021 [P0] The live handover shows the message
+- [ ] CHK-022 [P1] Edge cases of `spec.md` tested
+<!-- /ANCHOR:testing -->
+
+---
+
+<!-- ANCHOR:fix-completeness -->
+## FIX ADDENDUM: FIX COMPLETENESS
+
+- [ ] CHK-FIX-001 [P0] The consumer searches of `plan.md` were run again before the first edit
+- [ ] CHK-FIX-002 [P0] Filter tests cover every wrapper form, an unknown tag and an operator message that quotes a tag in its middle
+<!-- /ANCHOR:fix-completeness -->
+
+---
+
+<!-- ANCHOR:security -->
+## Security
+
+- [ ] CHK-030 [P0] A secret typed by the operator is redacted in the stored note
+- [ ] CHK-031 [P0] Stored text cannot close its fence
+<!-- /ANCHOR:security -->
+
+---
+
+<!-- ANCHOR:docs -->
+## Documentation
+
+- [ ] CHK-040 [P1] Spec/plan/tasks synchronized
+- [ ] CHK-041 [P1] Code comments give the reason and hold no packet ids
+<!-- /ANCHOR:docs -->
+
+---
+
+<!-- ANCHOR:file-org -->
+## File Organization
+
+- [ ] CHK-050 [P1] Temp files in scratch/ only
+- [ ] CHK-051 [P1] scratch/ cleaned before completion
+<!-- /ANCHOR:file-org -->
+
+---
+
+<!-- ANCHOR:summary -->
+## Verification Summary
+
+| Category | Total | Verified |
+|----------|-------|----------|
+| P0 Items | 9 | 2/9 |
+| P1 Items | 7 | 1/7 |
+| P2 Items | 0 | 0/0 |
+
+**Verification Date**: not yet run
+<!-- /ANCHOR:summary -->
+
+---
+
+
+

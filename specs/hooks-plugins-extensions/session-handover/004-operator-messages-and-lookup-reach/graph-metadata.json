@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "packet_id": "hooks-plugins-extensions/session-handover/004-operator-messages-and-lookup-reach",
+  "spec_folder": "hooks-plugins-extensions/session-handover/004-operator-messages-and-lookup-reach",
+  "parent_id": "hooks-plugins-extensions/session-handover",
+  "children_ids": [
+    "hooks-plugins-extensions/session-handover/004-operator-messages-and-lookup-reach/001-lookup-reach",
+    "hooks-plugins-extensions/session-handover/004-operator-messages-and-lookup-reach/002-operator-messages",
+    "hooks-plugins-extensions/session-handover/004-operator-messages-and-lookup-reach/003-single-recovery-instruction"
+  ],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "operator messages and lookup reach phase parent spec"
+    ],
+    "key_topics": [
+      "operator",
+      "messages",
+      "lookup",
+      "reach",
+      "phase",
+      "parent",
+      "spec",
+      "fresh",
+      "session",
+      "handover",
+      "misses",
+      "typed"
+    ],
+    "importance_tier": "important",
+    "status": "draft",
+    "key_files": [
+      "spec.md"
+    ],
+    "entities": [],
+    "causal_summary": "A fresh session after a handover misses what the operator typed later, cannot always look it up, and after a compaction is told twice how to recover",
+    "created_at": "2026-12-30T07:11:37Z",
+    "last_save_at": "2026-12-30T07:12:53.713Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md"
+    ],
+    "source_fingerprint": "sha256:371ba0e5683f2ea3c96b02a0ec42a15a849bbe6e54c1d7d310ae29f05c89e865",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "80d837dae99ed2ea7a70adc1423259672ed8ec05246233ba2c2c986a2dbeddb6"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

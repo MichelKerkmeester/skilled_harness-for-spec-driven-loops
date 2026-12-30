@@ -1,0 +1,24 @@
+{
+  "specFolder": "hooks-plugins-extensions/session-handover/004-operator-messages-and-lookup-reach",
+  "description": "Carry operator messages across hops and make the history lookup reach",
+  "keywords": [
+    "carry",
+    "operator",
+    "messages",
+    "across",
+    "hops",
+    "history",
+    "lookup",
+    "reach"
+  ],
+  "lastUpdated": "2026-12-30T07:11:38.001Z",
+  "specId": "004",
+  "folderSlug": "operator-messages-and-lookup-reach",
+  "parentChain": [
+    "hooks-plugins-extensions",
+    "session-handover"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

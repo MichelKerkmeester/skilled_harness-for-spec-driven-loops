@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "packet_id": "hooks-plugins-extensions/session-handover/004-operator-messages-and-lookup-reach/001-lookup-reach",
+  "spec_folder": "hooks-plugins-extensions/session-handover/004-operator-messages-and-lookup-reach/001-lookup-reach",
+  "parent_id": "hooks-plugins-extensions/session-handover/004-operator-messages-and-lookup-reach",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "lookup reach",
+      "phase 1 lookup reach",
+      "lookup reach plan",
+      "lookup reach tasks",
+      "lookup reach implementation summary"
+    ],
+    "key_topics": [
+      "lookup",
+      "reach",
+      "phase",
+      "plan",
+      "tasks",
+      "implementation",
+      "summary",
+      "history",
+      "lets",
+      "next",
+      "session",
+      "read"
+    ],
+    "importance_tier": "normal",
+    "status": "planned",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md",
+      ".skilled/hooks/session-handover/history/lib/lookup-offer.ts",
+      ".skilled/hooks/session-handover/history/lib/cli.ts",
+      ".skilled/hooks/session-handover/handoff-protocol.md",
+      ".skilled/hooks/session-handover/history/README.md"
+    ],
+    "entities": [],
+    "causal_summary": "The history lookup lets the next session read what the handoff note left out",
+    "created_at": "2026-12-30T07:11:38Z",
+    "last_save_at": "2026-12-30T07:14:23.453Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:49771d1e8a80ad440af7a9445abb47fd06c38fbcc4d45c005780bbfb70833c28",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "887193c9af232e30277c6e17ffe34bf470a51b538120ea2963c4132f1a28a4c2",
+      "plan.md": "cf8f11c6a1c42be02d61908a6182aae550c52982c89885fa288a0c4c6997af18",
+      "tasks.md": "540235a68429d5f51890741dc06c4ee8098a90384607dd39eaf77896468c0bad",
+      "implementation-summary.md": "3f4227c52d341e07beabaf4367ee9167bede95b4fba7c836a26d35a7395b056e"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

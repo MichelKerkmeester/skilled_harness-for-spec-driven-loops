@@ -1,0 +1,19 @@
+{
+  "specFolder": "hooks-plugins-extensions/session-handover/004-operator-messages-and-lookup-reach/002-operator-messages",
+  "description": "Phase 2: operator-messages",
+  "keywords": [
+    "phase",
+    "operator-messages"
+  ],
+  "lastUpdated": "2026-12-30T07:11:40.874Z",
+  "specId": "002",
+  "folderSlug": "operator-messages",
+  "parentChain": [
+    "hooks-plugins-extensions",
+    "session-handover",
+    "004-operator-messages-and-lookup-reach"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}
