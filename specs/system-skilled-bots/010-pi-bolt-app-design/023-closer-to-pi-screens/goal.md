@@ -8,7 +8,7 @@ contextType: "planning"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/010-pi-bolt-app-design/023-closer-to-pi-screens"
-    last_updated_at: "2026-12-29T23:06:27Z"
+    last_updated_at: "2026-12-30T04:20:00Z"
     last_updated_by: "scaffold"
     recent_action: "Authored the durable directive"
     next_safe_action: "Execute against the completion criteria"
@@ -101,10 +101,12 @@ and findings belong here.
 | Split into four phases | Done | `recommend-level.sh --loc 4000 --files 40 --architectural` printed Level 3 and phase score 40/50 |
 | Specs of the four phases | Done | DeepSeek Flash high wrote them, the lead read and amended each |
 | Phase 001, all screens | Built, reviewed and repaired in a copy, not on main | The six repairs of the run page review are read by the lead and merged in the copies |
-| Phase 001, tests and recordings | Written in a copy, not on main | Every target passes on macOS, the smoke test with 36 cases included. On Linux formatting and clippy pass, one library test about a send that ignores its stop signal failed and the run is not finished |
-| Phase 002, card rules, six screens, ask rows | Built in copies, a second safety repair is needed | The review of the six repairs found two P0 and one P1, all about small windows and a changed size |
+| Phase 001, tests and recordings | Written in a copy, not on main | Every target passed on macOS and on Linux before the last repairs, the smoke test with 36 cases included. The full tests must run again after the repairs |
+| Phase 001, comparison with the proposals | Three visible differences, repairs written in a copy | The run page takes typed text now, and both scroll markers count lines as the pictures show |
+| Phase 002, card rules, six screens, ask rows | Built in copies, the second safety repair is read by the lead | One sweep test covers five cards at 56 window sizes. A fresh review has not started |
 | Phase 003, settings file and list state | Built and reviewed in a copy | 1070 library tests pass, 21 file and environment cases start right |
 | Phase 003, list screens and keys | Merged, reviewed and repaired in a copy | The lead read the seven repairs, 1074 library tests pass before the merge |
+| Merged copy of the three phases | Library tests pass | 1079 passed, 0 failed on macOS |
 | Phase 003, old filters | Removed in the merged copy | The three filter entries, the folding groups and their keys are gone |
 
 ### Deviations and findings
@@ -114,6 +116,9 @@ and findings belong here.
 | Held Enter | A key held down repeats after half a second, which passed the 350 ms wait. A held Enter chose and sent. Enter on a question no longer opens Send, and an Enter sends only 700 ms after the last Enter that did something. The single question fault is older and stands on main until 002 lands |
 | Small window card | After a window is made very small, 30 by 8 or 80 by 9, a yes can be sent while the folder is off screen, or while a long command is cut with no mark. An Enter that waits behind a change of size sends for a size nobody saw |
 | Settings at 40 by 10 | A failed save shows only the start of its message there, so the reason cannot be read. Repair it with the tests of 003 |
+| Linux container | Without Node the smoke test cannot start its stand-in command, and without an init process ended children stay and three tests fail. Two smoke tests failed once under the load of four suites and passed four times alone |
+| Text typed on a run page | It never counts as the answer to a question of that bot, because no question stood on that screen. The letter `a` alone no longer asks why a run failed, `/ask why` does |
+| Small differences left | Thoughts stay italic and a path in backticks keeps its code ink. The start footer names no model before a first run, as no record holds one |
 | Send clicks | On the screens of today a click on `←/→ to change the end` sends a standing yes, and a long command hides its folder while the yes can be sent. Both are older than this packet, stand on main and are repaired with 002 |
 | Refused starts | A bot that waits refuses each new start and lists it as a run. The waiting line stays through such entries |
 | Delivery states | The runtime writes `delivered`, never `sent`. The run page drew a success as stopped until its repair |

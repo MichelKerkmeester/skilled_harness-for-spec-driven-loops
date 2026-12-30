@@ -1,0 +1,24 @@
+ ↑ 18 lines above · PgUp
+   │ ▌ 6+ │  const seen = new Set<string>();
+   │   7  │  for (const discount of discounts) {
+   │ ▌ 7- │    if (discount.active) {
+   │ ▌ 8+ │    if (discount.active && !seen.has(discount.code)) {
+   │ ▌ 9+ │      seen.add(discount.code);
+   │  10  │      total = total - total * discount.rate;
+   │  11  │    }
+   │  12  │  }
+   │ ──────────────────────────────────────────────────────────────────────────
+   └ +3 -1 · 1 place
+
+ ● Run npm run lint                                                          4s
+   └ Exit 1 (2 lines) (Ctrl+O to toggle)
+     src/cart/checkout.ts
+       5:9  error  'retries' is assigned but never used
+
+ ✻ Turn failed after 21s (8 steps · 22:42) · /ask why for the reason
+
+────────────────────────────────────────────────────────────────────────────────
+ ❯
+────────────────────────────────────────────────────────────────────────────────
+~/storefront (main) · shop-helper
+↑55k ↓102 · $0.02                                     deepseek-v4.1-flash · high

@@ -1,0 +1,24 @@
+ ● Start on schedule
+
+ ● Send Telegram / ops
+   └ Delivery sent · message 4411
+
+ ● Check after the run
+   └ Failed · environment
+
+   The remote branch changed while this run was working.
+
+   ◉ Kept: 2 files changed, 14 lines added
+   ◉ Folder: /trees/price-watch-aa11bb22
+   ◉ Branch: bots/price-watch-aa11bb22
+
+ ✻ Run failed after 4m 12s (24 Nov 21:50 · 2 of 3 runs done since approval)
+
+   Run 20261124T205000Z-aa11bb22
+
+ /ask why for the reason · Ctrl+T shows the steps · Esc goes back
+────────────────────────────────────────────────────────────────────────────────
+ ❯
+────────────────────────────────────────────────────────────────────────────────
+~/storefront (main) · price-watch
+$0.0123                                               deepseek-v4.1-flash · high

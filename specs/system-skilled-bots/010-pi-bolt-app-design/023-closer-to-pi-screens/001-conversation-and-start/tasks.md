@@ -33,7 +33,7 @@ contextType: "implementation"
 
 - [ ] T001 Read the eight proposals, the notes and the safety rules (`specs/system-skilled-bots/010-pi-bolt-app-design/023-closer-to-pi-screens/scratch/proposals/notes-conversation.md`). Verify: `rg -n '^## (done|command|queued|failed|group|group-open|run|start)$' specs/system-skilled-bots/010-pi-bolt-app-design/023-closer-to-pi-screens/scratch/proposals/notes-conversation.md` prints 8 lines.
 - [ ] T002 Record the changed lines of today's frames as the baseline (`specs/system-skilled-bots/010-pi-bolt-app-design/023-closer-to-pi-screens/scratch/references/app-120-rest.txt`). Verify: `rg -n '22:42  ✓ done in 21s · 8 steps' specs/system-skilled-bots/010-pi-bolt-app-design/023-closer-to-pi-screens/scratch/references/app-120-rest.txt` prints 1 line.
-- [ ] T003 Confirm the file that draws the run detail page today (`src/components/health_page.rs`). Verify: `rg -n 'pub fn draw_health|fn run_title' .skilled/skills/system-skilled-bots/app/src/components/health_page.rs` prints 2 lines.
+- [ ] T003 Confirm the file that draws the run detail page today (`src/components/health_page.rs`). Verify: `rg -n 'pub fn draw_health' .skilled/skills/system-skilled-bots/app/src/components/health_page.rs` prints 1 line.
 <!-- /ANCHOR:phase-1 -->
 
 ---
@@ -44,7 +44,7 @@ contextType: "implementation"
 - [ ] T004 Add the closing line words and the missing fact cases (`src/state/timeline.rs`). Verify: `rg -n 'Turn took|Turn failed|Turn stopped' .skilled/skills/system-skilled-bots/app/src/state/timeline.rs` prints at least 1 line.
 - [ ] T005 Add the closing line row, one blank row between blocks and the mark and text columns (`src/layout/chat.rs`). Verify: `rg -n 'Closing|closing' .skilled/skills/system-skilled-bots/app/src/layout/chat.rs` prints at least 1 line.
 - [ ] T006 Remove the run head row and add the closing row draw hook (`src/components/timeline_event.rs`). Verify: `rg -n 'Closing|closing' .skilled/skills/system-skilled-bots/app/src/components/timeline_event.rs` prints at least 1 line.
-- [ ] T007 Keep the mark in column 1 and the text in column 3 with the quiet stopped reply (`src/components/turn.rs`). Verify: `rg -n 'stopped by you' .skilled/skills/system-skilled-bots/app/src/components/turn.rs` prints 1 line.
+- [ ] T007 Keep the mark in column 1 and the text in column 3 with the quiet stopped reply (`src/components/turn.rs`). Verify: `rg -n 'stopped by you' .skilled/skills/system-skilled-bots/app/src/components/turn.rs` prints 2 lines.
 - [ ] T008 Draw the two quiet footer rows with place on the first and tokens, cost and model on the second (`src/components/footer_keys.rs`). Verify: `rg -n 'pub fn page_footer|fn footer_place_line|fn footer_run_line' .skilled/skills/system-skilled-bots/app/src/components/footer_keys.rs` prints 3 lines.
 - [ ] T009 Draw the input between two accent rules with the accent prompt (`src/components/composer.rs`). Verify: `rg -n 'composer_rule|page_footer' .skilled/skills/system-skilled-bots/app/src/components/composer.rs` prints at least 1 line.
 - [ ] T010 Move the composer and frame roles to the accent ink (`src/style/sheet.rs`). Verify: `rg -n 'composer_frame: role\(Accent|composer_rule: role\(Accent' .skilled/skills/system-skilled-bots/app/src/style/sheet.rs` prints 2 lines.
@@ -62,9 +62,9 @@ contextType: "implementation"
 - [ ] T022 Draw the run detail page rows with the two footer rows and accent rules (`src/components/health_page.rs`). Verify: `rg -n 'draw_health|run_title' .skilled/skills/system-skilled-bots/app/src/components/health_page.rs` prints 2 lines.
 - [ ] T023 Keep Esc, Ctrl+T and the failed run why route on the run page (`src/keys/health.rs`). Verify: `rg -n "Esc Back|Ctrl\('t'\)|AskFailed" .skilled/skills/system-skilled-bots/app/src/keys/health.rs` prints at least 3 lines.
 - [ ] T024 Treat the run detail as a conversation for drawing and title rows (`src/state/mod.rs`). Verify: `rg -n 'fn conversation|pub fn run_sheet' .skilled/skills/system-skilled-bots/app/src/state/mod.rs` prints 2 lines.
-- [ ] T025 Keep the run detail geometry beside the health sheet (`src/layout/palette.rs`). Verify: `rg -n 'pub fn health' .skilled/skills/system-skilled-bots/app/src/layout/palette.rs` prints 1 line.
+- [ ] T025 Keep the run detail geometry beside the health sheet (`src/layout/palette.rs`). Verify: `rg -n 'pub fn health\(' .skilled/skills/system-skilled-bots/app/src/layout/palette.rs` prints 1 line.
 - [ ] T026 Keep the run context open flag for the steps view key (`src/state/context.rs`). Verify: `rg -n 'run_open' .skilled/skills/system-skilled-bots/app/src/state/context.rs` prints at least 1 line.
-- [ ] T027 Keep the steps view drawn by the live run screen (`src/screens/live_run.rs`). Verify: `rg -n 'pub fn draw|fn title' .skilled/skills/system-skilled-bots/app/src/screens/live_run.rs` prints 2 lines.
+- [ ] T027 Keep the steps view drawn by the live run screen (`src/screens/live_run.rs`). Verify: `rg -n 'pub fn draw\(|^fn title\(' .skilled/skills/system-skilled-bots/app/src/screens/live_run.rs` prints 2 lines.
 <!-- /ANCHOR:phase-2 -->
 
 ---
@@ -81,7 +81,7 @@ contextType: "implementation"
 - [ ] T034 Update the start header cases for 0, 1 and many bots (`tests/panes/first_run.rs`). Verify: `rg -n 'to see all|to see 1 bot|has no conversation yet' .skilled/skills/system-skilled-bots/app/tests/panes/first_run.rs` prints at least 1 line.
 - [ ] T035 Add the new states to the gallery (`tests/gallery.rs`). Verify: `rg -n 'closing|queued|start' .skilled/skills/system-skilled-bots/app/tests/gallery.rs` prints at least 1 line.
 - [ ] T036 Update the golden case list for the changed screens (`tests/golden.rs`). Verify: `rg -n 'Turn took|queued|start header' .skilled/skills/system-skilled-bots/app/tests/golden.rs` prints at least 1 line.
-- [ ] T037 Rewrite the chat golden frame text (`tests/golden/chat.txt`). Verify: `rg -n 'Turn took' .skilled/skills/system-skilled-bots/app/tests/golden/chat.txt` prints at least 1 line.
+- [ ] T037 Rewrite the chat golden frame text (`tests/golden/chat.txt`). Verify: `rg -n 'Turn ended|Turn failed' .skilled/skills/system-skilled-bots/app/tests/golden/chat.txt` prints at least 1 line.
 - [ ] T038 Rewrite the mockup golden frame text (`tests/golden/mockups.txt`). Verify: `rg -n 'Turn took|Queued:' .skilled/skills/system-skilled-bots/app/tests/golden/mockups.txt` prints at least 1 line.
 - [ ] T039 Update the run detail and steps view cases (`tests/live.rs`). Verify: `rg -n 'run detail|Ctrl' .skilled/skills/system-skilled-bots/app/tests/live.rs` prints at least 1 line.
 - [ ] T040 Update the full page key and mouse cases (`tests/full_page.rs`). Verify: `rg -n 'run_sheet|run detail|Ctrl' .skilled/skills/system-skilled-bots/app/tests/full_page.rs` prints at least 1 line.

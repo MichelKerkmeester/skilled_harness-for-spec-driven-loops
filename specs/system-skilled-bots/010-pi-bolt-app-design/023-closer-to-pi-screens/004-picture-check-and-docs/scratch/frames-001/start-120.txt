@@ -1,0 +1,40 @@
+
+ bots
+
+ /           for commands
+ /bots       to see all 3 bots
+ Ctrl+N      to open the next bot that needs you
+ Ctrl+T      to read each step
+ Ctrl+D      twice to leave
+
+ shop-helper has no conversation yet. Write a message to start one.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ ❯
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+~/storefront (main) · shop-helper
+
