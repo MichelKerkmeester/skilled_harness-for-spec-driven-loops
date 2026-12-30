@@ -1,0 +1,128 @@
+{
+  "sidecarVersion": 1,
+  "iteration": 4,
+  "loopType": "research",
+  "seal": {
+    "binding": {
+      "reference_version": 1,
+      "artifact_kind": "deep-research-branch-observation",
+      "digest_algorithm": "sha256",
+      "content_digest": "03778606ca7e6dd4b29f2de2c5a0311013f1cfd8debd615430985101b75cd5f1",
+      "qualified_digest": "sha256:03778606ca7e6dd4b29f2de2c5a0311013f1cfd8debd615430985101b75cd5f1",
+      "descriptor_version": 1,
+      "canonicalization_version": "deep-research-binding@1",
+      "descriptor_digest": "261658c27ae85874d42dcdc9ad437cbb6e20e89da4b7e6467f53090e26655b2f"
+    },
+    "files": {
+      "narrative": "9092847a2126ba624702fed16d1b8ab567a217d0bdbd4458563945e205ea5021",
+      "delta": "31eba5276754a5a48ed9a89817c3ec089b22106dde6d998a823da2952c454556"
+    },
+    "material": {
+      "observationId": "evidence-seal",
+      "observationDigest": "9092847a2126ba624702fed16d1b8ab567a217d0bdbd4458563945e205ea5021",
+      "observationRef": "artifact:evidence-seal",
+      "sourceArtifactDigest": "31eba5276754a5a48ed9a89817c3ec089b22106dde6d998a823da2952c454556",
+      "evidenceDigests": [
+        "9092847a2126ba624702fed16d1b8ab567a217d0bdbd4458563945e205ea5021",
+        "31eba5276754a5a48ed9a89817c3ec089b22106dde6d998a823da2952c454556"
+      ],
+      "status": "observed",
+      "locator": {
+        "scheme": "file",
+        "locatorDigest": "0000000000000000000000000000000000000000000000000000000000000000",
+        "selector": "evidence/seal",
+        "revision": null
+      },
+      "analysisVersion": "analysis@1"
+    }
+  },
+  "citations": [
+    {
+      "findingId": "f-iter004-001",
+      "ref": "specs/system-skilled-bots/context/Rupert/agents/exchange/functions/src/auth.ts:12-16",
+      "excerptSha256": "649e76b0338bd881b304759876af5a97a29edf14e82eef692a70f6bc2b3a0573",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter004-002",
+      "ref": "specs/system-skilled-bots/context/Rupert/agents/exchange/functions/src/key-age.ts:13-16",
+      "excerptSha256": "33f42de5307ece6eb879d378013653fe9522c945aa8dae3b64949d9dcb76594b",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter004-003",
+      "ref": "specs/system-skilled-bots/context/Rupert/agents/exchange/functions/src/credential-age.ts:28-33",
+      "excerptSha256": "5a195e08fd974917749a28c63c6717b2163a560789a1199034b3c42cd1dee88b",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter004-004",
+      "ref": ".skilled/skills/system-skilled-bots/backend/lib/dispatch.ts:694-695",
+      "excerptSha256": "f287e3b858d5245b758567f260764c59c8a7196ea0739f9a85fd1c84c1155f71",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter004-005",
+      "ref": "specs/system-skilled-bots/context/Rupert/agents/life/src/platform/strict-tools.ts:9-12",
+      "excerptSha256": "aba7de2dd108e4cce58fd7048cac01f0eb98b2af8eaf0cb982c78eff189c7b0e",
+      "status": "quote_not_found"
+    },
+    {
+      "findingId": "f-iter004-006",
+      "ref": "specs/system-skilled-bots/context/Rupert/agents/life/src/chat/extensions.ts:44-49",
+      "excerptSha256": "35392aa0e5b61ba01c027f1067008c64a4d60a92cc53b395c4717ed8a5751ceb",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter004-007",
+      "ref": "specs/system-skilled-bots/context/Rupert/agents/life/src/platform/providers.ts:200-200",
+      "excerptSha256": "04f892e98fe6aa839ef5e30262d042fbac61c406bd0c871d6bf11a6f7d6211e6",
+      "status": "bound"
+    }
+  ],
+  "readCoverage": {
+    "status": "deferred",
+    "logFormat": null
+  },
+  "findings": [
+    {
+      "findingId": "f-iter004-001",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter004-002",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter004-003",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter004-004",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter004-005",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter004-006",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter004-007",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    }
+  ],
+  "evidenceUse": {
+    "benchmarkGold": false,
+    "privateData": false
+  }
+}

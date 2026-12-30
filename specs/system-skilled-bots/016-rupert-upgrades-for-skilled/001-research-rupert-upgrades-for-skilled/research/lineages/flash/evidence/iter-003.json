@@ -1,0 +1,232 @@
+{
+  "sidecarVersion": 1,
+  "iteration": 3,
+  "loopType": "research",
+  "seal": {
+    "binding": {
+      "reference_version": 1,
+      "artifact_kind": "deep-research-branch-observation",
+      "digest_algorithm": "sha256",
+      "content_digest": "a383895e32f1b30d05077856ab3f2186903e0a7bf80ca579ebd45407133f1d4f",
+      "qualified_digest": "sha256:a383895e32f1b30d05077856ab3f2186903e0a7bf80ca579ebd45407133f1d4f",
+      "descriptor_version": 1,
+      "canonicalization_version": "deep-research-binding@1",
+      "descriptor_digest": "ec9509206a2f9cfef89695f07561ef82294b93a95975702ef538280eb0d70d23"
+    },
+    "files": {
+      "narrative": "358d50b073a0ff3d831fe1913c4b5664584dccf1181287b3b378fca3926b4000",
+      "delta": "971d6257cd0482784a3e4fa2ce9d2a39790a663a05e3856284f330450754fd1d"
+    },
+    "material": {
+      "observationId": "evidence-seal",
+      "observationDigest": "358d50b073a0ff3d831fe1913c4b5664584dccf1181287b3b378fca3926b4000",
+      "observationRef": "artifact:evidence-seal",
+      "sourceArtifactDigest": "971d6257cd0482784a3e4fa2ce9d2a39790a663a05e3856284f330450754fd1d",
+      "evidenceDigests": [
+        "358d50b073a0ff3d831fe1913c4b5664584dccf1181287b3b378fca3926b4000",
+        "971d6257cd0482784a3e4fa2ce9d2a39790a663a05e3856284f330450754fd1d"
+      ],
+      "status": "observed",
+      "locator": {
+        "scheme": "file",
+        "locatorDigest": "0000000000000000000000000000000000000000000000000000000000000000",
+        "selector": "evidence/seal",
+        "revision": null
+      },
+      "analysisVersion": "analysis@1"
+    }
+  },
+  "citations": [
+    {
+      "findingId": "f-iter003-001",
+      "ref": "specs/system-skilled-bots/context/Rupert/surfaces/tools/ops/make-stdin-installer.py:15-22",
+      "excerptSha256": "d6c21dc4ca9e17b2eaeb19bbbac4194fbb852c1253c9ffe55101657883577b86",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter003-001",
+      "ref": "specs/system-skilled-bots/context/Rupert/surfaces/tools/ops/make-stdin-installer.py:149-149",
+      "excerptSha256": "39d32d4f1090f9e0cc4bf42c755240a4e41c9b9e4794fe8c83486775af7bbcaa",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter003-001",
+      "ref": "specs/system-skilled-bots/context/Rupert/surfaces/tools/ops/make-stdin-installer.py:151-151",
+      "excerptSha256": "5d4bff17e9690546cd2529200f78bc1e27e1fa78947a9fafd7a0bc13a35a99ae",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter003-001",
+      "ref": ".skilled/skills/system-skilled-bots/backend/lib/installer.ts:16-19",
+      "excerptSha256": "7f433fa5e20eb6d5ee9e791fb180f51039bc19675407e540236bcf80ecac725b",
+      "status": "quote_not_found"
+    },
+    {
+      "findingId": "f-iter003-001",
+      "ref": ".skilled/skills/system-skilled-bots/backend/lib/host-deploy.ts:184-184",
+      "excerptSha256": "15e727fdf485277dda7587519ee0c90e1ce5395b56955e405309c09ed4ba73c1",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter003-002",
+      "ref": "specs/system-skilled-bots/context/Rupert/surfaces/tools/ops/update-all.py:7-12",
+      "excerptSha256": "a5362749f383c9fe259446ce8074c0699ceea53a3c78fb9d77e1b20a57c1fe12",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter003-002",
+      "ref": "specs/system-skilled-bots/context/Rupert/surfaces/tools/ops/update-all.py:29-29",
+      "excerptSha256": "89c4cb5ede9200403f0003c5fec7039f26b5dae82bd30f2142525f29b3b72e88",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter003-002",
+      "ref": "specs/system-skilled-bots/context/Rupert/surfaces/tools/ops/update-all.py:104-104",
+      "excerptSha256": "418d06bba2710836d9c61b3068ebd8679643e6e270ce1cd24dabb4c894c44a5e",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter003-002",
+      "ref": ".skilled/skills/system-skilled-bots/backend/lib/host-deploy.ts:145-147",
+      "excerptSha256": "f7056b48294a9cf454caf45f00b46447e17ed130d040df127f37df404bf44c2c",
+      "status": "quote_not_found"
+    },
+    {
+      "findingId": "f-iter003-002",
+      "ref": ".skilled/skills/system-skilled-bots/backend/lib/readiness.ts:5-9",
+      "excerptSha256": "4b644bf193a7e0b161f5110cbf3e63df083717b0a2b35b52e3e37b1cd55e37ac",
+      "status": "quote_not_found"
+    },
+    {
+      "findingId": "f-iter003-003",
+      "ref": "specs/system-skilled-bots/context/Rupert/surfaces/provisioning/README.md:5-7",
+      "excerptSha256": "e65e50f7d14e0b92475798338f738fe2dcd7bb018230c196d8a29951b9fdd340",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter003-003",
+      "ref": "specs/system-skilled-bots/context/Rupert/surfaces/provisioning/README.md:51-51",
+      "excerptSha256": "fe217ccf60d9bbff2a7b994be647984d4031415fb67a0bb6c9da7f37aa1c6d83",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter003-003",
+      "ref": "specs/system-skilled-bots/context/Rupert/surfaces/provisioning/manifest.py:36-41",
+      "excerptSha256": "f4348ca1cfce09b09b684aa328215cafc1c7825a222064a8bdaa60a32e1ea303",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter003-003",
+      "ref": "specs/system-skilled-bots/context/Rupert/surfaces/provisioning/manifest.py:31-34",
+      "excerptSha256": "37bdfc9b0d9e0e2c33c3e3f6c836a5ac27c565888bc0f14b3df55403c796f42b",
+      "status": "quote_not_found"
+    },
+    {
+      "findingId": "f-iter003-003",
+      "ref": "specs/system-skilled-bots/context/Rupert/surfaces/provisioning/inventory.py:8-9",
+      "excerptSha256": "484aef2fbf9545da51801d2dd3bb62ab56d2591337f541b6d6dc439aacb2f047",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter003-003",
+      "ref": ".skilled/skills/system-skilled-bots/scripts/README.md:45-45",
+      "excerptSha256": "59e46c7abfc6f9549bd05ef4a9a0192fc84a64949391ca1202e9f95a53eb0a9f",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter003-004",
+      "ref": "specs/system-skilled-bots/context/Rupert/surfaces/provisioning/provision.py:14-18",
+      "excerptSha256": "5c367df6c176052db1bb87adfd1a8036f727cf98eaf6eda10cb86681f2a784d5",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter003-004",
+      "ref": "specs/system-skilled-bots/context/Rupert/docs/deploy.md:92-92",
+      "excerptSha256": "13b6234389376f1e93aadf4a52b4b715c81cc37ea55160aa1c335e0bbb2355f9",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter003-004",
+      "ref": ".skilled/skills/system-skilled-bots/backend/lib/first-run-setup.ts:1572-1577",
+      "excerptSha256": "b028a5a9c5a95e5949955d14ae00de0f423606288d5fc2f2d8e57c17cc3642f7",
+      "status": "quote_not_found"
+    },
+    {
+      "findingId": "f-iter003-004",
+      "ref": ".skilled/skills/system-skilled-bots/backend/lib/readiness.ts:61-67",
+      "excerptSha256": "84bf0ba93bf97c33a391d9d35f6f1cbfd048bd5f23b705e133adeaf3fdd0412b",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter003-004",
+      "ref": ".skilled/skills/system-skilled-bots/backend/lib/host-deploy.ts:151-152",
+      "excerptSha256": "d8619967b7bf1132f1e88b58578ab51a4528840714575153e85edf416507e234",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter003-005",
+      "ref": "specs/system-skilled-bots/014-bots-server-hosting/003-backup-and-restore/spec.md:3-3",
+      "excerptSha256": "5bce2af872e745ec3c607c2999d86c604244e02ee1de4fceb0b63220bcc23d4f",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter003-005",
+      "ref": "specs/system-skilled-bots/014-bots-server-hosting/006-upgrade-and-rollback-test/spec.md:57-60",
+      "excerptSha256": "8b0e8d882054a09acf3ef9e96a19f4c9d4be3430b25bcb7c2c9add2421922fcc",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter003-005",
+      "ref": "specs/system-skilled-bots/014-bots-server-hosting/022-bots-tool-updates/spec.md:60-63",
+      "excerptSha256": "e8640b56f4abc97a9682fda94c7243e4a532e31bc4b6b90578bd82f8e5aeabbf",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter003-005",
+      "ref": ".skilled/skills/system-skilled-bots/INSTALL-GUIDE.md:809-809",
+      "excerptSha256": "a267406f2e957b20809d6469ce3a9579b2d3614b23f4126b9df7737736b7412f",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter003-005",
+      "ref": ".skilled/skills/system-skilled-bots/INSTALL-GUIDE.md:444-444",
+      "excerptSha256": "5e97bbf01c284d0a841ae6be1ac88aab2cc64bfff5fbb4a74fe7a266297d2db3",
+      "status": "bound"
+    }
+  ],
+  "readCoverage": {
+    "status": "deferred",
+    "logFormat": null
+  },
+  "findings": [
+    {
+      "findingId": "f-iter003-001",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter003-002",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter003-003",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter003-004",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter003-005",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    }
+  ],
+  "evidenceUse": {
+    "benchmarkGold": false,
+    "privateData": false
+  }
+}

@@ -1,0 +1,226 @@
+{
+  "sidecarVersion": 1,
+  "iteration": 2,
+  "loopType": "research",
+  "seal": {
+    "binding": {
+      "reference_version": 1,
+      "artifact_kind": "deep-research-branch-observation",
+      "digest_algorithm": "sha256",
+      "content_digest": "6b54e297ec7be940ef40e8a6563a5e4152ec9b4bcef9fea8770aadf0d953ab3f",
+      "qualified_digest": "sha256:6b54e297ec7be940ef40e8a6563a5e4152ec9b4bcef9fea8770aadf0d953ab3f",
+      "descriptor_version": 1,
+      "canonicalization_version": "deep-research-binding@1",
+      "descriptor_digest": "67162cee00954b91fa6617cbc4bd1109a3eb706ed7a48a7bcd4bc9fa5ae00cea"
+    },
+    "files": {
+      "narrative": "df6899becbe1333e8dfce05c57bb90fdea80f61a16a608d1dd7510aa3a8ca548",
+      "delta": "21d1bd39661660f0051cf01938208a8c0f6ed13cbe80586bb23ba862d9ce7fa7"
+    },
+    "material": {
+      "observationId": "evidence-seal",
+      "observationDigest": "df6899becbe1333e8dfce05c57bb90fdea80f61a16a608d1dd7510aa3a8ca548",
+      "observationRef": "artifact:evidence-seal",
+      "sourceArtifactDigest": "21d1bd39661660f0051cf01938208a8c0f6ed13cbe80586bb23ba862d9ce7fa7",
+      "evidenceDigests": [
+        "df6899becbe1333e8dfce05c57bb90fdea80f61a16a608d1dd7510aa3a8ca548",
+        "21d1bd39661660f0051cf01938208a8c0f6ed13cbe80586bb23ba862d9ce7fa7"
+      ],
+      "status": "observed",
+      "locator": {
+        "scheme": "file",
+        "locatorDigest": "0000000000000000000000000000000000000000000000000000000000000000",
+        "selector": "evidence/seal",
+        "revision": null
+      },
+      "analysisVersion": "analysis@1"
+    }
+  },
+  "citations": [
+    {
+      "findingId": "f-iter002-001",
+      "ref": "specs/system-skilled-bots/context/Rupert/scripts/local/demo.cjs:17-17",
+      "excerptSha256": "3af72b50530499b32da62f4310993c35b8ca8e8d32afd780899942a806b9e101",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-001",
+      "ref": "specs/system-skilled-bots/context/Rupert/scripts/local/demo.cjs:40-40",
+      "excerptSha256": "daff548ad8ad7a2349870505da97d85241e8a3adc2e5d88dbae2ce4d02a97bd3",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-001",
+      "ref": "specs/system-skilled-bots/context/Rupert/docs/install.md:20-20",
+      "excerptSha256": "2b4bc61340f64869f2b4329e64c851cc82b6020a9adf181429721b6f91ae60d9",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-001",
+      "ref": ".skilled/skills/system-skilled-bots/backend/lib/first-run-setup.ts:5-11",
+      "excerptSha256": "4c68d2f567d373454e55fe128bedebcc9bc9771f8ab4ff732c72a0a059c679b8",
+      "status": "quote_not_found"
+    },
+    {
+      "findingId": "f-iter002-001",
+      "ref": ".skilled/skills/system-skilled-bots/backend/lib/first-run-setup.ts:1563-1563",
+      "excerptSha256": "b83011a4094b8ba799b4b7aa8ec9fef2c818a570cdf8c81c77483b991ef55976",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-001",
+      "ref": ".skilled/skills/system-skilled-bots/backend/lib/first-run-setup.ts:1566-1567",
+      "excerptSha256": "458fc09ad10de73034e70636d618df1c80340676e8e03c396f3fab72e9978434",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-002",
+      "ref": "specs/system-skilled-bots/context/Rupert/scripts/local/run.cjs:23-23",
+      "excerptSha256": "a005394f5d55fb87c3aa9e633acbb163d30db44f0271fdcd5b27bc6df04d6e6d",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-002",
+      "ref": "specs/system-skilled-bots/context/Rupert/scripts/local/pretend-model.cjs:1-3",
+      "excerptSha256": "2ad98b9f431fdc4e7c3d50fa7b7de40e8a2e35985fe1b7c01da85659bda37338",
+      "status": "quote_not_found"
+    },
+    {
+      "findingId": "f-iter002-002",
+      "ref": "specs/system-skilled-bots/context/Rupert/scripts/local/answers.cjs:1-2",
+      "excerptSha256": "6179c2b587c3bf6eeee4fd3ce012e47c0341aeeaf84db74fdb3f615917b30a1f",
+      "status": "quote_not_found"
+    },
+    {
+      "findingId": "f-iter002-002",
+      "ref": ".skilled/skills/system-skilled-bots/backend/lib/first-run-setup.ts:1503-1504",
+      "excerptSha256": "748f8b2e281f41d3bcd7a060b7dbfde1ecba6a1cdc0abc54e36337537a9df6f5",
+      "status": "quote_not_found"
+    },
+    {
+      "findingId": "f-iter002-002",
+      "ref": ".skilled/skills/system-skilled-bots/USER-GUIDE.md:696-696",
+      "excerptSha256": "a790656af4e69a14a4350569446bd212370c7b2769d3649168dc25ebaf243ea3",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-002",
+      "ref": ".skilled/skills/system-skilled-bots/backend/lib/sandbox-fake.ts:5-10",
+      "excerptSha256": "f39984c7696e2bdac169789e13e4c4fe05b14268f2959c353c97166c791bb638",
+      "status": "quote_not_found"
+    },
+    {
+      "findingId": "f-iter002-003",
+      "ref": "specs/system-skilled-bots/context/Rupert/scripts/local/world.cjs:1-3",
+      "excerptSha256": "d3c579cb7a2beb9fdeb93e35d99a8fa757ec6eba58653bf61b8ac53398a2e42d",
+      "status": "quote_not_found"
+    },
+    {
+      "findingId": "f-iter002-003",
+      "ref": "specs/system-skilled-bots/context/Rupert/scripts/local/control.cjs:22-23",
+      "excerptSha256": "e646d3c6aeb18a8c8975b709bdd486cbd0d32ceedad186f624ba07dd31dd0b5c",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-003",
+      "ref": ".skilled/skills/system-skilled-bots/backend/lib/channel-email.ts:33-35",
+      "excerptSha256": "1fb2b2d5657679f29a03b2fbc5606ec15e19003c71d504a62dcc1e66e35b2163",
+      "status": "quote_not_found"
+    },
+    {
+      "findingId": "f-iter002-003",
+      "ref": ".skilled/skills/system-skilled-bots/backend/lib/sandbox-fake.ts:6-9",
+      "excerptSha256": "8c60078e3ba0bfeb956294f859cac84a32de29c74d92dfd31c4186076656448b",
+      "status": "quote_not_found"
+    },
+    {
+      "findingId": "f-iter002-004",
+      "ref": "specs/system-skilled-bots/context/Rupert/scripts/local/control.cjs:77-77",
+      "excerptSha256": "6148817140808663fbae6dd639768a63e79a35806d1dcb6ab1d1bba69ade0cc6",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-004",
+      "ref": "specs/system-skilled-bots/context/Rupert/docs/install.md:29-29",
+      "excerptSha256": "4ab91951377e9e0e86cdf7c44c8261960f74382a06cfa80dbc74a21e38412d5a",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-004",
+      "ref": "specs/system-skilled-bots/context/Rupert/docs/install.md:29-29",
+      "excerptSha256": "4ab91951377e9e0e86cdf7c44c8261960f74382a06cfa80dbc74a21e38412d5a",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-004",
+      "ref": ".skilled/skills/system-skilled-bots/USER-GUIDE.md:1462-1462",
+      "excerptSha256": "c991bbe1af1751d7a5e9f9a4368365ee1a737d2887a3b72c5b1652a6323f547b",
+      "status": "quote_not_found"
+    },
+    {
+      "findingId": "f-iter002-005",
+      "ref": "specs/system-skilled-bots/context/Rupert/scripts/local/demo.test.cjs:12-12",
+      "excerptSha256": "67680d45804186a84066124a8dcdc5423f6acd2bd9fc7c330411495b9df60afe",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-005",
+      "ref": "specs/system-skilled-bots/context/Rupert/scripts/local/demo.test.cjs:20-20",
+      "excerptSha256": "4a7ddc0111b7b0c2c60bd91c2095ce56afa2e239ad0a7e2c884ef1eb4bc3e237",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-005",
+      "ref": ".skilled/skills/system-skilled-bots/backend/lib/first-run-setup.ts:6-8",
+      "excerptSha256": "05759882ab266156eac325b0577378819237ffc22398b22d38c67ed6d4e8f402",
+      "status": "quote_not_found"
+    },
+    {
+      "findingId": "f-iter002-005",
+      "ref": ".skilled/skills/system-skilled-bots/scripts/README.md:42-42",
+      "excerptSha256": "9c8e18f9893b8ba3ed76182dba4c663203a654e4144a415a0d9c0c4bdc81160f",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-005",
+      "ref": ".skilled/skills/system-skilled-bots/scripts/bot-check.cjs:16-16",
+      "excerptSha256": "2ac4b350031b7681f291ee43c77adbc99245d438a74a5b9e7509639cb95a9a17",
+      "status": "quote_not_found"
+    }
+  ],
+  "readCoverage": {
+    "status": "deferred",
+    "logFormat": null
+  },
+  "findings": [
+    {
+      "findingId": "f-iter002-001",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter002-002",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter002-003",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter002-004",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter002-005",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    }
+  ],
+  "evidenceUse": {
+    "benchmarkGold": false,
+    "privateData": false
+  }
+}

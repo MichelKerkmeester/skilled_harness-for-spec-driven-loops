@@ -1,0 +1,1959 @@
+{
+  "sessionId": "fanout-muse-1798610600794-ls006l",
+  "parentSessionId": null,
+  "lineageMode": "new",
+  "generation": 1,
+  "continuedFromRun": null,
+  "terminalStop": {
+    "stopReason": "maxIterationsReached",
+    "totalIterations": 8,
+    "answeredCount": 8,
+    "totalQuestions": 8,
+    "timestamp": "2026-12-30T06:16:11.931Z"
+  },
+  "keyQuestions": [
+    {
+      "id": "question-1-exchange-sender-checks-routing-agent-to-agent-questions-and-joining-what-transfe",
+      "inboxId": null,
+      "text": "Exchange: sender checks, routing, agent-to-agent questions and joining - what transfers to Skilled Bots smallest?",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 1,
+      "resolved": true
+    },
+    {
+      "id": "question-2-life-signals-anomaly-detection-baselines-and-speak-or-stay-quiet-deciding-what-t",
+      "inboxId": null,
+      "text": "Life signals: anomaly detection, baselines and speak-or-stay-quiet deciding - what transfers?",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 2,
+      "resolved": true
+    },
+    {
+      "id": "question-3-life-brain-research-programs-briefs-confidence-statements-hypothesis-follow-up-a",
+      "inboxId": null,
+      "text": "Life brain: research programs, briefs, confidence statements, hypothesis follow-up and memory - what transfers?",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 3,
+      "resolved": true
+    },
+    {
+      "id": "question-4-security-rotating-keys-prompt-injection-scopes-tool-permission-private-extension",
+      "inboxId": null,
+      "text": "Security: rotating keys, prompt injection, scopes, tool permission, private extensions, egress - what transfers within fixed rules?",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": null,
+      "resolved": false
+    },
+    {
+      "id": "question-5-cost-model-choice-per-feature-model-gateway-lens-budgets-and-caching-what-transf",
+      "inboxId": null,
+      "text": "Cost: model choice per feature, model gateway (lens), budgets and caching - what transfers without recommending a provider in shared docs?",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 5,
+      "resolved": true
+    },
+    {
+      "id": "question-6-observability-action-log-engineering-log-evaluation-scoring-and-self-checks-what",
+      "inboxId": null,
+      "text": "Observability: action log, engineering log, evaluation, scoring and self-checks - what transfers?",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 6,
+      "resolved": true
+    },
+    {
+      "id": "question-7-new-skill-modes-or-bot-kinds-following-from-rupert-judged-against-the-five-exist",
+      "inboxId": null,
+      "text": "New skill modes or bot kinds following from Rupert, judged against the five existing modes - which earn a mode vs extend vs recipe?",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 7,
+      "resolved": true
+    },
+    {
+      "id": "question-8-attack-own-findings-re-open-cited-lines-both-sides-drop-what-already-exists-or-i",
+      "inboxId": null,
+      "text": "Attack own findings: re-open cited lines both sides, drop what already exists or is planned, rank the rest?",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 8,
+      "resolved": true
+    }
+  ],
+  "openQuestions": [
+    {
+      "id": "question-4-security-rotating-keys-prompt-injection-scopes-tool-permission-private-extension",
+      "inboxId": null,
+      "text": "Security: rotating keys, prompt injection, scopes, tool permission, private extensions, egress - what transfers within fixed rules?",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": null
+    }
+  ],
+  "resolvedQuestions": [
+    {
+      "id": "question-1-exchange-sender-checks-routing-agent-to-agent-questions-and-joining-what-transfe",
+      "inboxId": null,
+      "text": "Exchange: sender checks, routing, agent-to-agent questions and joining - what transfers to Skilled Bots smallest?",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 1
+    },
+    {
+      "id": "question-2-life-signals-anomaly-detection-baselines-and-speak-or-stay-quiet-deciding-what-t",
+      "inboxId": null,
+      "text": "Life signals: anomaly detection, baselines and speak-or-stay-quiet deciding - what transfers?",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 2
+    },
+    {
+      "id": "question-3-life-brain-research-programs-briefs-confidence-statements-hypothesis-follow-up-a",
+      "inboxId": null,
+      "text": "Life brain: research programs, briefs, confidence statements, hypothesis follow-up and memory - what transfers?",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 3
+    },
+    {
+      "id": "question-5-cost-model-choice-per-feature-model-gateway-lens-budgets-and-caching-what-transf",
+      "inboxId": null,
+      "text": "Cost: model choice per feature, model gateway (lens), budgets and caching - what transfers without recommending a provider in shared docs?",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 5
+    },
+    {
+      "id": "question-6-observability-action-log-engineering-log-evaluation-scoring-and-self-checks-what",
+      "inboxId": null,
+      "text": "Observability: action log, engineering log, evaluation, scoring and self-checks - what transfers?",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 6
+    },
+    {
+      "id": "question-7-new-skill-modes-or-bot-kinds-following-from-rupert-judged-against-the-five-exist",
+      "inboxId": null,
+      "text": "New skill modes or bot kinds following from Rupert, judged against the five existing modes - which earn a mode vs extend vs recipe?",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 7
+    },
+    {
+      "id": "question-8-attack-own-findings-re-open-cited-lines-both-sides-drop-what-already-exists-or-i",
+      "inboxId": null,
+      "text": "Attack own findings: re-open cited lines both sides, drop what already exists or is planned, rank the rest?",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 8
+    }
+  ],
+  "carriedForwardOpenQuestions": [],
+  "uncoveredQuestions": [
+    "Security: rotating keys, prompt injection, scopes, tool permission, private extensions, egress - what transfers within fixed rules?"
+  ],
+  "keyFindings": [
+    {
+      "id": "finding-1-3-adapt-admin-only-agent-registration-x-admin-key-hashed-api-key-stored-heartbeat-",
+      "text": "Adapt: admin-only agent registration (x-admin-key, hashed api key stored, heartbeat updates lastHeartbeat) becomes local join file under state root [SOURCE: specs/system-skilled-bots/context/Rupert/agents/exchange/functions/src/registry.ts:26-28] Rupert registerAgent requires SWARM_ADMIN_KEY, stores apiKeyHash. Ours: bots are installed locally via installer/BOT.md, no exchange join verb (absent by rg for inter-bot join in backend/lib beyond roster). Gain: explicit join step for a bot allowed to send/receive exchange types, revocable. Smallest build: bots exchange join/list/revoke verbs writing state-root/exchange/agents.json with botId, allowed types, enabled flag; terminal/operator only, no network port. Extends status+execution, no new mode. Effort M. Risk: registry drifting from installed bots; source of truth stays BOT.md install. Verdict: adapt. Idea only.",
+      "addedAtIteration": 1,
+      "sources": [
+        "specs/system-skilled-bots/context/Rupert/agents/exchange/functions/src/routes.ts:5-14",
+        "specs/system-skilled-bots/context/Rupert/agents/exchange/functions/src/coordinator.ts:79-87",
+        "specs/system-skilled-bots/context/Rupert/agents/exchange/functions/src/registry.ts:26-28",
+        "specs/system-skilled-bots/context/Rupert/agents/exchange/sdk/sse/sse.ts:7-15",
+        ".skilled/skills/system-skilled-bots/backend/lib/channel-link.ts:6-12",
+        ".skilled/skills/system-skilled-bots/backend/lib/chain.ts:5-9",
+        "specs/system-skilled-bots/002-openbot-parity-research/004-reference-evidence-research/research/findings-registry.json:5313"
+      ]
+    },
+    {
+      "id": "finding-1-4-later-adapt-narrowly-sealed-secret-exchange-ed25519-signed-x25519-sealed-kind-fi",
+      "text": "Later/adapt narrowly: sealed secret exchange (Ed25519 signed, X25519 sealed, kind-fixed shapes, slot/once, ttl, maxPerDay) [SOURCE: specs/system-skilled-bots/context/Rupert/agents/exchange/sdk/sse/sse.ts:7-15] Rupert SSE: exchange cannot read sealed secret, each agent verifies pinned keys. Ours fixed rule: secrets never reach a screen or model, state is files; bots already have secrets store (inferred from ARCHITECTURE load list) but no bot-to-bot sealed slot. Gain: pass a credential reference to a peer bot without putting plaintext in queue/log/lens. Smallest build: only if a concrete bot-to-bot credential flow appears; reuse existing secrets store with per-kind (sender,recipient,ttl,once) table, do not copy SSE crypto. Extends execution, no new mode. Effort L. Risk: new crypto, key pinning, replay. Verdict: later. If copying SSE code, Apache-2.0 notice required; prefer idea only.",
+      "addedAtIteration": 1,
+      "sources": [
+        "specs/system-skilled-bots/context/Rupert/agents/exchange/functions/src/routes.ts:5-14",
+        "specs/system-skilled-bots/context/Rupert/agents/exchange/functions/src/coordinator.ts:79-87",
+        "specs/system-skilled-bots/context/Rupert/agents/exchange/functions/src/registry.ts:26-28",
+        "specs/system-skilled-bots/context/Rupert/agents/exchange/sdk/sse/sse.ts:7-15",
+        ".skilled/skills/system-skilled-bots/backend/lib/channel-link.ts:6-12",
+        ".skilled/skills/system-skilled-bots/backend/lib/chain.ts:5-9",
+        "specs/system-skilled-bots/002-openbot-parity-research/004-reference-evidence-research/research/findings-registry.json:5313"
+      ]
+    },
+    {
+      "id": "finding-1-5-no-operator-choice-named-always-on-webhook-forwarding-to-registered-agent-urls-a",
+      "text": "No (operator choice named): always-on webhook forwarding to registered agent URLs and Firebase routing [SOURCE: specs/system-skilled-bots/context/Rupert/agents/exchange/functions/src/routes.ts:12] Rupert forwards {to} to registered webhook. Ours fixed rules: no open port, no Firebase, state files under state root, bots run via operator CLI tools. Gain of webhook form is none under fixed rules; file queue drained by existing request-drain gives same delivery locally. Smallest build: none. Verdict: no. Good idea turned down because transport conflicts with fixed rules and Mac/server CLI model.",
+      "addedAtIteration": 1,
+      "sources": [
+        "specs/system-skilled-bots/context/Rupert/agents/exchange/functions/src/routes.ts:5-14",
+        "specs/system-skilled-bots/context/Rupert/agents/exchange/functions/src/coordinator.ts:79-87",
+        "specs/system-skilled-bots/context/Rupert/agents/exchange/functions/src/registry.ts:26-28",
+        "specs/system-skilled-bots/context/Rupert/agents/exchange/sdk/sse/sse.ts:7-15",
+        ".skilled/skills/system-skilled-bots/backend/lib/channel-link.ts:6-12",
+        ".skilled/skills/system-skilled-bots/backend/lib/chain.ts:5-9",
+        "specs/system-skilled-bots/002-openbot-parity-research/004-reference-evidence-research/research/findings-registry.json:5313"
+      ]
+    },
+    {
+      "id": "finding-1-1-take-adapted-file-based-exhaustive-route-table-where-adding-a-message-type-witho",
+      "text": "Take (adapted, file-based): exhaustive route table where adding a message type without a route is a compile error, and unrouted types are rejected and alerted never silently accepted [SOURCE: specs/system-skilled-bots/context/Rupert/agents/exchange/functions/src/routes.ts:5-14] Rupert: Record<CommandType,Route> exhaustive; null route rejected+alerted. Ours today: request queue/chain exist [SOURCE: .skilled/skills/system-skilled-bots/backend/lib/chain.ts:5-9] but no typed inter-bot message-type registry; prior plan excluded bot-to-bot handoff [SOURCE: specs/system-skilled-bots/002-openbot-parity-research/004-reference-evidence-research/research/findings-registry.json:5313]. Gain: a new bot message type cannot be accepted and dropped silently. Smallest build: backend/lib/bot-exchange.ts route table (type -> {to, from?, local?}) + state-root exchange/ folder files, extends execution mode, no new mode. Effort M. Risk: scope creep into generic bus. Verdict: take. Idea only, no code copy.",
+      "addedAtIteration": 1,
+      "sources": [
+        "specs/system-skilled-bots/context/Rupert/agents/exchange/functions/src/routes.ts:5-14",
+        "specs/system-skilled-bots/context/Rupert/agents/exchange/functions/src/coordinator.ts:79-87",
+        "specs/system-skilled-bots/context/Rupert/agents/exchange/functions/src/registry.ts:26-28",
+        "specs/system-skilled-bots/context/Rupert/agents/exchange/sdk/sse/sse.ts:7-15",
+        ".skilled/skills/system-skilled-bots/backend/lib/channel-link.ts:6-12",
+        ".skilled/skills/system-skilled-bots/backend/lib/chain.ts:5-9",
+        "specs/system-skilled-bots/002-openbot-parity-research/004-reference-evidence-research/research/findings-registry.json:5313"
+      ]
+    },
+    {
+      "id": "finding-1-6-take-with-guard-from-prior-plan-agent-to-agent-clarification-question-types-only",
+      "text": "Take with guard from prior plan: agent-to-agent clarification/question types only under same grants and caps, never target bot posture [SOURCE: specs/system-skilled-bots/context/Rupert/agents/exchange/functions/src/types.ts:24] Rupert CLARIFICATION_NEEDED is PM to Life typed route. Ours prior finding: plan excludes bot-to-bot handoff and cites same-grants-and-caps rule to prevent posture escalation [SOURCE: specs/system-skilled-bots/002-openbot-parity-research/004-reference-evidence-research/research/findings-registry.json:5313]. Gain: Bot A can ask Bot B a typed question without escalating. Smallest build: exchange QUESTION type delivered as queued request to B under A grants/caps + B approval policy, answer file returned to A inbox; recipe BOT.md may declare it. Extends execution. Effort M. Risk: loop/question storms; cap depth and count. Verdict: take (guarded). Idea only.",
+      "addedAtIteration": 1,
+      "sources": [
+        "specs/system-skilled-bots/context/Rupert/agents/exchange/functions/src/routes.ts:5-14",
+        "specs/system-skilled-bots/context/Rupert/agents/exchange/functions/src/coordinator.ts:79-87",
+        "specs/system-skilled-bots/context/Rupert/agents/exchange/functions/src/registry.ts:26-28",
+        "specs/system-skilled-bots/context/Rupert/agents/exchange/sdk/sse/sse.ts:7-15",
+        ".skilled/skills/system-skilled-bots/backend/lib/channel-link.ts:6-12",
+        ".skilled/skills/system-skilled-bots/backend/lib/chain.ts:5-9",
+        "specs/system-skilled-bots/002-openbot-parity-research/004-reference-evidence-research/research/findings-registry.json:5313"
+      ]
+    },
+    {
+      "id": "finding-1-2-take-single-sender-routes-refused-403-when-sender-is-not-the-named-from-agent-af",
+      "text": "Take: single-sender routes refused 403 when sender is not the named from agent, after key auth and scope check [SOURCE: specs/system-skilled-bots/context/Rupert/agents/exchange/functions/src/coordinator.ts:79-87] Rupert: senderAllowed(route, agentId) plus commands:write scope and raiseUnhandled wrong_sender. Ours: chat actor trust is roster based [SOURCE: .skilled/skills/system-skilled-bots/backend/lib/channel-link.ts:6-12] for humans, not bot-to-bot senders. Gain: PM-only or Life-only message types cannot be forged by another bot. Smallest build: in bot-exchange.ts, sender = authenticated local bot id from run identity (not payload), check route.from, write refusal to activity log. Extends execution mode. Effort S. Risk: trusting caller-supplied from field. Verdict: take. Idea only.",
+      "addedAtIteration": 1,
+      "sources": [
+        "specs/system-skilled-bots/context/Rupert/agents/exchange/functions/src/routes.ts:5-14",
+        "specs/system-skilled-bots/context/Rupert/agents/exchange/functions/src/coordinator.ts:79-87",
+        "specs/system-skilled-bots/context/Rupert/agents/exchange/functions/src/registry.ts:26-28",
+        "specs/system-skilled-bots/context/Rupert/agents/exchange/sdk/sse/sse.ts:7-15",
+        ".skilled/skills/system-skilled-bots/backend/lib/channel-link.ts:6-12",
+        ".skilled/skills/system-skilled-bots/backend/lib/chain.ts:5-9",
+        "specs/system-skilled-bots/002-openbot-parity-research/004-reference-evidence-research/research/findings-registry.json:5313"
+      ]
+    },
+    {
+      "id": "finding-2-4-adapt-leads-ranked-by-kind-priority-only-threshold-record-near-etc-investigate-t",
+      "text": "Adapt: leads ranked by kind priority, only threshold/record/near/etc investigate=true, bookkeeping rules excluded [SOURCE: specs/system-skilled-bots/context/Rupert/agents/life/src/miner/leads.ts:20-30] Rupert RANK threshold 14 down to data-gap 1, INVESTIGATE map, BOOKKEEPING_RULES excluded. Ours: needs-you items exist [SOURCE: .skilled/skills/system-skilled-bots/backend/lib/status.ts:149-154] but no lead ranking across watch findings. Gain: when many watches fire, operator inbox ordered by severity not arrival. Smallest build: priority field on threshold fired events feeding inbox sort; bookkeeping kinds suppressed from investigate queue. Extends execution/status. Effort S. Risk: ranking hides low kinds; keep full list in activity. Verdict: adapt. Idea only.",
+      "addedAtIteration": 2,
+      "sources": [
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/signals/threshold.ts:47-52",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/signals/registry.ts:39-44",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/miner/day-load.ts:9-10",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/miner/leads.ts:20-30",
+        ".skilled/skills/system-skilled-bots/backend/lib/fixture-candidate.ts:610-613",
+        ".skilled/skills/system-skilled-bots/backend/lib/routine-state.ts:480-488",
+        ".skilled/skills/system-skilled-bots/backend/lib/status.ts:149-154"
+      ]
+    },
+    {
+      "id": "finding-2-5-no-health-environment-signal-registry-content-hrv-solar-sleep-adapters-as-a-ship",
+      "text": "No: health/environment signal registry content (HRV, solar, sleep adapters) as a shipped Skilled Bots feature [SOURCE: specs/system-skilled-bots/context/Rupert/agents/life/src/signals/registry.ts:39-44] Rupert registry is personal-health specific. Ours bots are operator task bots; fixed rules keep scope to bot operations. Gain would be recipe-level only if operator writes a health BOT.md using threshold engine above. Smallest build: none shipped; recipe example only. Effort S if recipe. Risk: privacy/health data handling. Verdict: no as built-in mode/feature; later as recipe example. Good idea turned down in shipped form.",
+      "addedAtIteration": 2,
+      "sources": [
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/signals/threshold.ts:47-52",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/signals/registry.ts:39-44",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/miner/day-load.ts:9-10",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/miner/leads.ts:20-30",
+        ".skilled/skills/system-skilled-bots/backend/lib/fixture-candidate.ts:610-613",
+        ".skilled/skills/system-skilled-bots/backend/lib/routine-state.ts:480-488",
+        ".skilled/skills/system-skilled-bots/backend/lib/status.ts:149-154"
+      ]
+    },
+    {
+      "id": "finding-2-3-take-explicit-no-baseline-level-median-p90-days-per-level-no-baseline-when-insuf",
+      "text": "Take: explicit no-baseline level (median/p90/days per level, no-baseline when insufficient history) [SOURCE: specs/system-skilled-bots/context/Rupert/agents/life/src/miner/day-load.ts:9-10] Rupert day-load Level {median,p90,days} and PmLevel includes no-baseline. Ours: fixture baseline-recorded verdict is closest analogue [SOURCE: .skilled/skills/system-skilled-bots/backend/lib/fixture-candidate.ts:613]. Gain: operator sees why a watch stayed quiet early instead of false confidence. Smallest build: status row for watch bots shows n, median, p90, level incl no-baseline. Extends status mode only. Effort S. Risk: none material. Verdict: take. Idea only.",
+      "addedAtIteration": 2,
+      "sources": [
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/signals/threshold.ts:47-52",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/signals/registry.ts:39-44",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/miner/day-load.ts:9-10",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/miner/leads.ts:20-30",
+        ".skilled/skills/system-skilled-bots/backend/lib/fixture-candidate.ts:610-613",
+        ".skilled/skills/system-skilled-bots/backend/lib/routine-state.ts:480-488",
+        ".skilled/skills/system-skilled-bots/backend/lib/status.ts:149-154"
+      ]
+    },
+    {
+      "id": "finding-2-2-take-own-baseline-comparison-hrv-vs-own-7-day-and-30-day-baselines-never-intrada",
+      "text": "Take: own-baseline comparison (HRV vs own 7-day and 30-day baselines, never intraday spot) [SOURCE: specs/system-skilled-bots/context/Rupert/agents/life/src/signals/registry.ts:43] Rupert registry description. Ours: result-ledger notes no comparison baseline for a bot result [SOURCE: .skilled/skills/system-skilled-bots/backend/lib/result-ledger.ts:154] (line checked via rg). Gain: watch bots judge values against their own history (run duration, cost, error count, inbox size) not fixed universal cutoffs. Smallest build: baseline window (7d/30d counts) in signal-threshold.ts, require MIN_HISTORY points before firing else record only. Extends status/scheduling. Effort M. Risk: short history false alarms; mitigated by no-baseline state. Verdict: take. Idea only.",
+      "addedAtIteration": 2,
+      "sources": [
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/signals/threshold.ts:47-52",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/signals/registry.ts:39-44",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/miner/day-load.ts:9-10",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/miner/leads.ts:20-30",
+        ".skilled/skills/system-skilled-bots/backend/lib/fixture-candidate.ts:610-613",
+        ".skilled/skills/system-skilled-bots/backend/lib/routine-state.ts:480-488",
+        ".skilled/skills/system-skilled-bots/backend/lib/status.ts:149-154"
+      ]
+    },
+    {
+      "id": "finding-2-1-take-threshold-state-machine-armed-sustaining-firing-cooling-with-sustainminutes",
+      "text": "Take: threshold state machine armed-sustaining-firing-cooling with sustainMinutes, cooldown, guard datapoint, and HOLDING state when datapoint absent (no reset) [SOURCE: specs/system-skilled-bots/context/Rupert/agents/life/src/signals/threshold.ts:47-52] Rupert code above. Ours: fixture baseline pairing exists [SOURCE: .skilled/skills/system-skilled-bots/backend/lib/fixture-candidate.ts:610-613] and fatigue streaks [SOURCE: .skilled/skills/system-skilled-bots/backend/lib/routine-state.ts:480-488], but no general sustain/cooldown numeric monitor. Gain: a watch bot can alert once on sustained breach, not every poll, and missing data does not reset it. Smallest build: backend/lib/signal-threshold.ts pure engine + state file under state root per bot watch definition in BOT.md; extends scheduling/execution, recipe BOT.md can declare watches. Effort M. Risk: alert fatigue if thresholds guessed. Verdict: take. Idea only; adapt state names, no Firestore timestamps copy.",
+      "addedAtIteration": 2,
+      "sources": [
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/signals/threshold.ts:47-52",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/signals/registry.ts:39-44",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/miner/day-load.ts:9-10",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/miner/leads.ts:20-30",
+        ".skilled/skills/system-skilled-bots/backend/lib/fixture-candidate.ts:610-613",
+        ".skilled/skills/system-skilled-bots/backend/lib/routine-state.ts:480-488",
+        ".skilled/skills/system-skilled-bots/backend/lib/status.ts:149-154"
+      ]
+    },
+    {
+      "id": "finding-3-4-adapt-queue-with-expiry-max-items-brain-calls-per-tick-delivery-cooldown-routing",
+      "text": "Adapt: queue with expiry, max items/brain calls per tick, delivery cooldown routing re-announcements to brief not push [SOURCE: specs/system-skilled-bots/context/Rupert/agents/life/src/brain/queue.ts:41-46] Rupert TickConfig deliveryCooldownMinutes comment at line 41 and DEFAULT_CONFIG below. Ours: request queue and needs-you exist, fatigue/cooldown analogues in routine-state, but no brief-vs-push routing for research findings. Gain: low findings batch into a daily brief file instead of interrupting. Smallest build: brief-outbox.jsonl per identity, severity/cooldown decides push (needs-you) vs brief; daily digest bot reads it. Extends scheduling. Effort M. Risk: brief becomes junk drawer; expiry required. Verdict: adapt. Idea only, no Firestore queue copy.",
+      "addedAtIteration": 3,
+      "sources": [
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/miner/miner.ts:17-20",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/miner/miner.ts:44-48",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/miner/investigate.ts:97-105",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/brain/queue.ts:38-46",
+        ".skilled/skills/system-skilled-bots/backend/lib/memory.ts:24-38"
+      ]
+    },
+    {
+      "id": "finding-3-5-no-miner-running-unrestricted-python-sandbox-analysis-as-shipped-bot-capability-",
+      "text": "No: miner running unrestricted python/sandbox analysis as shipped bot capability [SOURCE: specs/system-skilled-bots/context/Rupert/agents/life/src/miner/miner.ts:28-33] Rupert miner run_python tool preloads pandas/scipy sandbox. Ours fixed rules: approvals/sandboxes stay, bots run via operator CLI with own posture; a shipped auto-python miner would widen posture. Gain is real for a research bot but smallest safe form is operator-approved recipe where BOT.md names exact script path and run posture, not dynamic code generation. Verdict: no as shipped miner; later as reviewed recipe only. Good idea turned down in unrestricted form.",
+      "addedAtIteration": 3,
+      "sources": [
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/miner/miner.ts:17-20",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/miner/miner.ts:44-48",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/miner/investigate.ts:97-105",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/brain/queue.ts:38-46",
+        ".skilled/skills/system-skilled-bots/backend/lib/memory.ts:24-38"
+      ]
+    },
+    {
+      "id": "finding-3-2-take-evidence-must-carry-method-n-effect-uncertainty-and-code-turn-number-from-c",
+      "text": "Take: evidence must carry method, n, effect, uncertainty and code_turn (number from code actually run this session) [SOURCE: specs/system-skilled-bots/context/Rupert/agents/life/src/miner/miner.ts:46-48] Rupert record_insight description: Every number must come from code you ran this session. Ours: result/fixture records exist but no per-claim evidence tuple for research bots. Gain: briefs stop asserting numbers a model recalled. Smallest build: hypothesis.ts requires evidence {method,n,effect,uncertainty,sourceRunId}; status read shows it. Extends execution. Effort S once hypothesis exists. Risk: n/effect gaming; keep source run link mandatory. Verdict: take. Idea only.",
+      "addedAtIteration": 3,
+      "sources": [
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/miner/miner.ts:17-20",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/miner/miner.ts:44-48",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/miner/investigate.ts:97-105",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/brain/queue.ts:38-46",
+        ".skilled/skills/system-skilled-bots/backend/lib/memory.ts:24-38"
+      ]
+    },
+    {
+      "id": "finding-3-3-take-follow-up-closes-loop-prior-finding-plus-operator-answer-revise-finding-say",
+      "text": "Take: follow-up closes loop - prior finding plus operator answer, revise finding, say what changed and keep open questions alive [SOURCE: specs/system-skilled-bots/context/Rupert/agents/life/src/miner/investigate.ts:97-105] Rupert investigatorSystem follow/prior blocks: check what answer explains, revise, carry open questions forward rather than dropping. Ours: conversation thread exists [inferred from conversation.ts rg] but no hypothesis follow-up revision record. Gain: operator answers actually settle or revise research instead of vanishing into chat. Smallest build: needs-you question linked to hypothesis id; answer appends revision row (explains/still open), never rewrites prior. Extends execution + needs-you. Effort M. Risk: question spam; use iter2 cooldown/ranking. Verdict: take. Idea only.",
+      "addedAtIteration": 3,
+      "sources": [
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/miner/miner.ts:17-20",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/miner/miner.ts:44-48",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/miner/investigate.ts:97-105",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/brain/queue.ts:38-46",
+        ".skilled/skills/system-skilled-bots/backend/lib/memory.ts:24-38"
+      ]
+    },
+    {
+      "id": "finding-3-1-take-structured-insight-hypothesis-record-with-refutation-and-prediction-stateme",
+      "text": "Take: structured insight/hypothesis record with refutation and prediction (statement, horizon, metric) required, not free-text findings [SOURCE: specs/system-skilled-bots/context/Rupert/agents/life/src/miner/miner.ts:17-20] Rupert MinedInsight fields incl robustness/confounders/refutation/prediction/confidence. Ours memory is operator-confirmed fact lines [SOURCE: .skilled/skills/system-skilled-bots/backend/lib/memory.ts:34-38], no hypothesis record with falsifier. Gain: a research/watch bot must say what would prove it wrong and when to check, so stale claims die visibly. Smallest build: backend/lib/hypothesis.ts JSONL under state root per bot (claim, evidence refs, refutation, prediction, confidence, status open/confirmed/refuted/expired); recipe BOT.md declares it. Extends execution, no new mode yet (see iter7). Effort M. Risk: bots inventing predictions; require evidence code/run ref. Verdict: take. Idea only.",
+      "addedAtIteration": 3,
+      "sources": [
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/miner/miner.ts:17-20",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/miner/miner.ts:44-48",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/miner/investigate.ts:97-105",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/brain/queue.ts:38-46",
+        ".skilled/skills/system-skilled-bots/backend/lib/memory.ts:24-38"
+      ]
+    },
+    {
+      "id": "finding-4-5-adapt-strict-closed-tool-schemas-additionalproperties-false-required-on-objects-",
+      "text": "Adapt: strict closed tool schemas (additionalProperties:false required on objects, strict:true) as a bot-definition check [SOURCE: specs/system-skilled-bots/context/Rupert/agents/life/src/platform/strict-tools.ts:9-13] Rupert strictSchemaProblems. Ours: BOT.md/workflow definition checker exists (installer preflight posture/definition check per ARCHITECTURE) but tool-schema strictness for bot-declared tools not seen. Gain: bot tool inputs cannot smuggle extra fields past review. Smallest build: extend bot-check with object-closed rule for any declared tool/MCP schema in BOT.md frontmatter. Extends creation mode check. Effort S. Risk: rejecting valid loose schemas; warn first. Verdict: adapt. Idea only.",
+      "addedAtIteration": 4,
+      "sources": [
+        "specs/system-skilled-bots/context/Rupert/agents/exchange/functions/src/auth.ts:12-20",
+        "specs/system-skilled-bots/context/Rupert/agents/exchange/functions/src/key-age.ts:13-16",
+        "specs/system-skilled-bots/context/Rupert/agents/exchange/functions/src/credential-age.ts:28-33",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/platform/strict-tools.ts:9-13",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/chat/extensions.ts:44-49",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/platform/providers.ts:200",
+        ".skilled/skills/system-skilled-bots/backend/lib/dispatch.ts:694-695",
+        ".skilled/skills/system-skilled-bots/backend/lib/secrets.ts:2-6"
+      ]
+    },
+    {
+      "id": "finding-4-4-already-have-no-new-finding-prompt-injection-wrapping-of-queued-request-text-and",
+      "text": "Already have (no new finding): prompt-injection wrapping of queued request text and memory as untrusted data outranked by protocol/bot body [SOURCE: .skilled/skills/system-skilled-bots/backend/lib/dispatch.ts:694-695] Ours REQUEST_UNTRUSTED_LABEL and memory label [SOURCE: .skilled/skills/system-skilled-bots/backend/lib/memory.ts:34-38] plus mayStartFromChat roster/tier gate. Rupert equivalent searched (UNTRUSTED in life platform/brain) yielded no stronger general wrapper in this pass. Gain of copying would be none. Smallest build: none. Verdict: no (already built). Named so iter8 drops it from ranking.",
+      "addedAtIteration": 4,
+      "sources": [
+        "specs/system-skilled-bots/context/Rupert/agents/exchange/functions/src/auth.ts:12-20",
+        "specs/system-skilled-bots/context/Rupert/agents/exchange/functions/src/key-age.ts:13-16",
+        "specs/system-skilled-bots/context/Rupert/agents/exchange/functions/src/credential-age.ts:28-33",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/platform/strict-tools.ts:9-13",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/chat/extensions.ts:44-49",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/platform/providers.ts:200",
+        ".skilled/skills/system-skilled-bots/backend/lib/dispatch.ts:694-695",
+        ".skilled/skills/system-skilled-bots/backend/lib/secrets.ts:2-6"
+      ]
+    },
+    {
+      "id": "finding-4-6-later-private-chat-extensions-registry-duplicate-id-throws-source-gated-open-too",
+      "text": "Later: private chat extensions registry (duplicate id throws, source-gated open(), tool name validation/dedupe, splice before anchor tool) [SOURCE: specs/system-skilled-bots/context/Rupert/agents/life/src/chat/extensions.ts:44-49] Rupert includeChatExtension. Ours channels/transports are built-in modules loaded per channel; no operator-installed extension registry for bots (absent by design search). Gain: private add-on tools per bot without forking skill. Smallest build: only after iter7 mode judgement; local addons folder under state root, source+posture gated, duplicate-id refusal. Effort L. Risk: extension = code execution, must pass same posture/approval. Verdict: later. Idea only.",
+      "addedAtIteration": 4,
+      "sources": [
+        "specs/system-skilled-bots/context/Rupert/agents/exchange/functions/src/auth.ts:12-20",
+        "specs/system-skilled-bots/context/Rupert/agents/exchange/functions/src/key-age.ts:13-16",
+        "specs/system-skilled-bots/context/Rupert/agents/exchange/functions/src/credential-age.ts:28-33",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/platform/strict-tools.ts:9-13",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/chat/extensions.ts:44-49",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/platform/providers.ts:200",
+        ".skilled/skills/system-skilled-bots/backend/lib/dispatch.ts:694-695",
+        ".skilled/skills/system-skilled-bots/backend/lib/secrets.ts:2-6"
+      ]
+    },
+    {
+      "id": "finding-4-1-take-adapted-to-local-vault-rotation-grace-where-previous-key-accepted-only-unti",
+      "text": "Take (adapted to local vault): rotation grace where previous key accepted only until validUntil and pending key NOT accepted until confirmed [SOURCE: specs/system-skilled-bots/context/Rupert/agents/exchange/functions/src/auth.ts:12-20] Rupert keyMatch current/previous, pending excluded comment lines 12-14. Ours: vault index holds names never values [SOURCE: .skilled/skills/system-skilled-bots/backend/lib/secrets.ts:2-6 area via ARCHITECTURE vault note], no rotation grace/pending state found by rg rotat in secrets.ts/status.ts. Gain: rotating a bot credential cannot lock out in-flight server/cloud runs or accept an unconfirmed new key. Smallest build: secrets index adds rotatedAt, previousHash+validUntil (hash only), pendingSince; setSecret rotation path keeps grace window. Extends execution/status, no new mode. Effort M. Risk: hash storage misuse; values never printed. Verdict: take adapted. Idea only.",
+      "addedAtIteration": 4,
+      "sources": [
+        "specs/system-skilled-bots/context/Rupert/agents/exchange/functions/src/auth.ts:12-20",
+        "specs/system-skilled-bots/context/Rupert/agents/exchange/functions/src/key-age.ts:13-16",
+        "specs/system-skilled-bots/context/Rupert/agents/exchange/functions/src/credential-age.ts:28-33",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/platform/strict-tools.ts:9-13",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/chat/extensions.ts:44-49",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/platform/providers.ts:200",
+        ".skilled/skills/system-skilled-bots/backend/lib/dispatch.ts:694-695",
+        ".skilled/skills/system-skilled-bots/backend/lib/secrets.ts:2-6"
+      ]
+    },
+    {
+      "id": "finding-4-7-take-small-fetch-redirect-error-and-trustedendpoint-allowlist-pattern-for-bot-ou",
+      "text": "Take small: fetch redirect:error and trustedEndpoint allowlist pattern for bot outbound HTTP helpers [SOURCE: specs/system-skilled-bots/context/Rupert/agents/life/src/platform/providers.ts:200] Rupert lens/provider fetch forces redirect error (SSRF redirect hop refused). Ours bots run via CLI tools, outbound HTTP is inside executor/BOT.md recipes, no shared fetch helper policy found. Gain: recipe HTTP steps cannot bounce to internal/metadata endpoints via redirect. Smallest build: if/when a shared http helper ships, default redirect:error + endpoint allowlist in BOT.md. Extends execution recipes. Effort S. Risk: breaking legit redirects; per-recipe opt-in. Verdict: take as recipe rule. Idea only.",
+      "addedAtIteration": 4,
+      "sources": [
+        "specs/system-skilled-bots/context/Rupert/agents/exchange/functions/src/auth.ts:12-20",
+        "specs/system-skilled-bots/context/Rupert/agents/exchange/functions/src/key-age.ts:13-16",
+        "specs/system-skilled-bots/context/Rupert/agents/exchange/functions/src/credential-age.ts:28-33",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/platform/strict-tools.ts:9-13",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/chat/extensions.ts:44-49",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/platform/providers.ts:200",
+        ".skilled/skills/system-skilled-bots/backend/lib/dispatch.ts:694-695",
+        ".skilled/skills/system-skilled-bots/backend/lib/secrets.ts:2-6"
+      ]
+    },
+    {
+      "id": "finding-4-3-take-credential-inventory-drift-check-secret-present-but-not-on-credentials-json",
+      "text": "Take: credential inventory drift check - secret present but not on credentials.json list is paged, readings are names/dates never values [SOURCE: specs/system-skilled-bots/context/Rupert/agents/exchange/functions/src/credential-age.ts:28-33] Rupert findings() unlisted/tooOld/retired; header says never a value. Ours vault index is names-only analogue but no expected-list drift check found. Gain: a stray secret added to a bot vault is caught instead of forgotten. Smallest build: expected secrets list per bot in BOT.md/index; weekly diff names only -> needs-you. Extends status. Effort S. Risk: false positives during setup; grace for new installs. Verdict: take. Idea only.",
+      "addedAtIteration": 4,
+      "sources": [
+        "specs/system-skilled-bots/context/Rupert/agents/exchange/functions/src/auth.ts:12-20",
+        "specs/system-skilled-bots/context/Rupert/agents/exchange/functions/src/key-age.ts:13-16",
+        "specs/system-skilled-bots/context/Rupert/agents/exchange/functions/src/credential-age.ts:28-33",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/platform/strict-tools.ts:9-13",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/chat/extensions.ts:44-49",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/platform/providers.ts:200",
+        ".skilled/skills/system-skilled-bots/backend/lib/dispatch.ts:694-695",
+        ".skilled/skills/system-skilled-bots/backend/lib/secrets.ts:2-6"
+      ]
+    },
+    {
+      "id": "finding-4-2-take-weekly-overdue-check-that-pages-per-agent-when-key-never-rotated-or-rotatio",
+      "text": "Take: weekly overdue check that pages per agent when key never rotated or rotation pending over 1 day, unreadable date counts overdue [SOURCE: specs/system-skilled-bots/context/Rupert/agents/exchange/functions/src/key-age.ts:13-16] Rupert KEY_MAX_AGE_DAYS 45 and PENDING_MAX_DAYS 1 header. Ours: no secret-age overdue check found (rg rotat/overdue empty above). Gain: silent non-rotation (Rupert saw a month with none) becomes a needs-you item. Smallest build: status routine weekly check over secrets index dates (names/dates only), writes needs-you credential_due item. Extends scheduling/status. Effort S. Risk: nagging; threshold per secret class in index. Verdict: take. Idea only.",
+      "addedAtIteration": 4,
+      "sources": [
+        "specs/system-skilled-bots/context/Rupert/agents/exchange/functions/src/auth.ts:12-20",
+        "specs/system-skilled-bots/context/Rupert/agents/exchange/functions/src/key-age.ts:13-16",
+        "specs/system-skilled-bots/context/Rupert/agents/exchange/functions/src/credential-age.ts:28-33",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/platform/strict-tools.ts:9-13",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/chat/extensions.ts:44-49",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/platform/providers.ts:200",
+        ".skilled/skills/system-skilled-bots/backend/lib/dispatch.ts:694-695",
+        ".skilled/skills/system-skilled-bots/backend/lib/secrets.ts:2-6"
+      ]
+    },
+    {
+      "id": "finding-5-4-adapt-per-surface-per-step-model-pin-lensrequest-model-pinmodel-surfaceid-carrie",
+      "text": "Adapt: per-surface/per-step model pin (LensRequest model+pinModel, surfaceId carried to response) [SOURCE: specs/system-skilled-bots/context/Rupert/agents/life/src/platform/lens-call.ts:5-16] Rupert request carries model, pinModel, intent, correlationId, runMode. Ours: bot pins model (gateway model field) [SOURCE: .skilled/skills/system-skilled-bots/backend/lib/gateway.ts:212] at run level. Gain: cheap model for classify step, stronger for decide step inside one BOT.md workflow, without shared docs recommending a provider. Smallest build: BOT.md step-level model pin validated against price table (unpriced refused when cap set), recorded per step. Extends creation/execution. Effort M. Risk: pin proliferation; limit to workflow steps. Verdict: adapt. Idea only; no provider recommendation in shared docs.",
+      "addedAtIteration": 5,
+      "sources": [
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/platform/lens-call.ts:5-41",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/miner/budget.ts:6-15",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/miner/budget.ts:52-58",
+        ".skilled/skills/system-skilled-bots/backend/lib/gateway.ts:5-20",
+        ".skilled/skills/system-skilled-bots/backend/lib/spend-window.ts:5-16",
+        ".skilled/skills/system-skilled-bots/backend/lib/run-cost.ts:348-350"
+      ]
+    },
+    {
+      "id": "finding-5-5-already-have-cache-aware-pricing-cachedinput-billed-at-cached-rate-cache-write-a",
+      "text": "Already have: cache-aware pricing (cachedInput billed at cached rate, cache write as fresh input) [SOURCE: .skilled/skills/system-skilled-bots/backend/lib/run-cost.ts:348-350] Rupert costUsd separates cacheRead/cacheWrite prices [SOURCE: specs/system-skilled-bots/context/Rupert/agents/life/src/miner/budget.ts:12-15]. Ours priceUsage does equivalent. Gain of copying none. Verdict: no (already built).",
+      "addedAtIteration": 5,
+      "sources": [
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/platform/lens-call.ts:5-41",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/miner/budget.ts:6-15",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/miner/budget.ts:52-58",
+        ".skilled/skills/system-skilled-bots/backend/lib/gateway.ts:5-20",
+        ".skilled/skills/system-skilled-bots/backend/lib/spend-window.ts:5-16",
+        ".skilled/skills/system-skilled-bots/backend/lib/run-cost.ts:348-350"
+      ]
+    },
+    {
+      "id": "finding-5-2-already-have-cross-run-spend-window-pausing-bot-at-cap-with-inbox-notice-fail-cl",
+      "text": "Already have: cross-run spend window pausing bot at cap with inbox notice, fail-closed on damaged state/ledger [SOURCE: .skilled/skills/system-skilled-bots/backend/lib/spend-window.ts:5-16] Rupert daily investigator cap [SOURCE: specs/system-skilled-bots/context/Rupert/agents/life/src/miner/budget.ts:6-9] is single-purpose. Ours window is per-bot rolling with resume floor. Gain of Rupert form none. Verdict: no (already built).",
+      "addedAtIteration": 5,
+      "sources": [
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/platform/lens-call.ts:5-41",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/miner/budget.ts:6-15",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/miner/budget.ts:52-58",
+        ".skilled/skills/system-skilled-bots/backend/lib/gateway.ts:5-20",
+        ".skilled/skills/system-skilled-bots/backend/lib/spend-window.ts:5-16",
+        ".skilled/skills/system-skilled-bots/backend/lib/run-cost.ts:348-350"
+      ]
+    },
+    {
+      "id": "finding-5-1-already-have-loopback-credential-gateway-pricing-usage-refusing-next-call-at-cap",
+      "text": "Already have: loopback credential gateway pricing usage, refusing next call at cap, holds before forward so parallel calls cannot all pass [SOURCE: .skilled/skills/system-skilled-bots/backend/lib/gateway.ts:5-20] Ours gateway header lines 5-20 (paraphrased in finding text; quote in delta). Rupert lens is a model-call binding [SOURCE: specs/system-skilled-bots/context/Rupert/agents/life/src/platform/lens-call.ts:37-41], different layer. Gain of copying lens transport would be negative churn. Smallest build: none. Verdict: no (already built, stronger on key custody).",
+      "addedAtIteration": 5,
+      "sources": [
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/platform/lens-call.ts:5-41",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/miner/budget.ts:6-15",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/miner/budget.ts:52-58",
+        ".skilled/skills/system-skilled-bots/backend/lib/gateway.ts:5-20",
+        ".skilled/skills/system-skilled-bots/backend/lib/spend-window.ts:5-16",
+        ".skilled/skills/system-skilled-bots/backend/lib/run-cost.ts:348-350"
+      ]
+    },
+    {
+      "id": "finding-5-6-later-judge-lens-evaluation-calls-with-substrate-columns-and-coverage-divergence",
+      "text": "Later: judge/lens evaluation calls with substrate columns and coverage divergence ignored options [SOURCE: specs/system-skilled-bots/context/Rupert/agents/life/src/platform/providers.ts:193-200] Rupert openJudgeClient binds lens verdicts with substrate/correlation. Ours observability iter6 covers scoring; cost angle is judge calls themselves cost money per verdict. Gain: only worth it bundled with iter6 scoring design and its own cap. Smallest build: none now; if judge shipped, give it separate budget line in spend window. Effort M. Risk: judge cost exceeds task cost. Verdict: later. Idea only.",
+      "addedAtIteration": 5,
+      "sources": [
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/platform/lens-call.ts:5-41",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/miner/budget.ts:6-15",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/miner/budget.ts:52-58",
+        ".skilled/skills/system-skilled-bots/backend/lib/gateway.ts:5-20",
+        ".skilled/skills/system-skilled-bots/backend/lib/spend-window.ts:5-16",
+        ".skilled/skills/system-skilled-bots/backend/lib/run-cost.ts:348-350"
+      ]
+    },
+    {
+      "id": "finding-5-3-take-pre-run-plan-by-priority-and-estimated-cost-sort-leads-by-priority-run-only",
+      "text": "Take: pre-run plan by priority and estimated cost - sort leads by priority, run only floor(remaining/est) this tick, rest overCap explicitly [SOURCE: specs/system-skilled-bots/context/Rupert/agents/life/src/miner/budget.ts:52-58] Rupert planInvestigations. Ours spend window reacts after run records written; gateway holds react per call. Gain: a queue-draining bot with a daily cap spends on highest-priority items first instead of arrival order until cap hits mid-batch. Smallest build: spend-window/drain planning helper using declared est per bot/step, returns run/overCap lists recorded in run record. Extends execution/scheduling. Effort S. Risk: bad estimates starve work; operator sets est, overCap visible. Verdict: take. Idea only.",
+      "addedAtIteration": 5,
+      "sources": [
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/platform/lens-call.ts:5-41",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/miner/budget.ts:6-15",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/miner/budget.ts:52-58",
+        ".skilled/skills/system-skilled-bots/backend/lib/gateway.ts:5-20",
+        ".skilled/skills/system-skilled-bots/backend/lib/spend-window.ts:5-16",
+        ".skilled/skills/system-skilled-bots/backend/lib/run-cost.ts:348-350"
+      ]
+    },
+    {
+      "id": "finding-6-1-adapt-opt-in-per-surface-judge-rubrics-hashed-into-score-record-rubric-file-per-",
+      "text": "Adapt: opt-in per-surface judge rubrics hashed into score record (rubric file per judge, fullRubricHash truncated in subject columns) [SOURCE: specs/system-skilled-bots/context/Rupert/agents/life/src/judges/plan.ts:12-16] Rupert planJudges maps rubrics to judgeSurfaceId/dimension/rubricFile and prompt_versions hashes. Ours: acceptance fixtures judge pass/fail samples [SOURCE: .skilled/skills/system-skilled-bots/backend/lib/fixture-candidate.ts:750-754], no scored quality rubric per bot output. Gain: a bot that writes prose can be scored 0-10 against operator rubric, trend visible next to fixtures. Smallest build: optional rubric file per bot under state root, score stored in run folder with rubricHash; judge is separate capped call (iter5 finding 6). Extends execution/status. Effort M. Risk: judge noise/cost; opt-in only. Verdict: adapt. Idea only.",
+      "addedAtIteration": 6,
+      "sources": [
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/judges/plan.ts:1-16",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/judges/quality.ts:1-10",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/judges/quality.ts:55-65",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/brain/notability.ts:28-35",
+        ".skilled/skills/system-skilled-bots/backend/lib/fixture-candidate.ts:750-754"
+      ]
+    },
+    {
+      "id": "finding-6-5-already-have-run-records-plus-live-step-events-and-fixture-regression-verdicts-a",
+      "text": "Already have: run records plus live step events and fixture regression verdicts as the action log; no separate engineering-log module adopted [SOURCE: .skilled/skills/system-skilled-bots/backend/lib/fixture-candidate.ts:750-754] Ours activity/run-record/fixture system records what ran, outcome classes, lost-pass verdicts. Rupert engineering-log phrase search in life/src found no dedicated module this pass (only miner actionability). Gain of a parallel log file would duplicate run records. Smallest build: optional why-line in run record (bot-declared reason per step) if operator wants why, not new store. Verdict: no new store; later why-field only. Good idea turned down as duplicate store.",
+      "addedAtIteration": 6,
+      "sources": [
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/judges/plan.ts:1-16",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/judges/quality.ts:1-10",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/judges/quality.ts:55-65",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/brain/notability.ts:28-35",
+        ".skilled/skills/system-skilled-bots/backend/lib/fixture-candidate.ts:750-754"
+      ]
+    },
+    {
+      "id": "finding-6-3-take-grounding-facts-self-check-score-output-against-raw-inputs-producer-actuall",
+      "text": "Take: grounding-facts self-check - score output against raw inputs producer actually read, flag contradictions, and mark cuts transparently [SOURCE: specs/system-skilled-bots/context/Rupert/agents/life/src/judges/quality.ts:55-65] Rupert formatGroundingFacts and shown() CUT marker (quality.ts lines checked). Ours: run steps recorder removes secrets and writes events [ARCHITECTURE run-steps note], but no producer-inputs-vs-output contradiction check. Gain: catches hallucinated numbers against the bot's own inputs before operator reads result. Smallest build: judge prompt includes named input facts from run record (never secrets), score stored with contradictions list. Extends execution. Effort M. Risk: facts list leaks sensitive text; names/values from run record only, secrets excluded. Verdict: take. Idea only.",
+      "addedAtIteration": 6,
+      "sources": [
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/judges/plan.ts:1-16",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/judges/quality.ts:1-10",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/judges/quality.ts:55-65",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/brain/notability.ts:28-35",
+        ".skilled/skills/system-skilled-bots/backend/lib/fixture-candidate.ts:750-754"
+      ]
+    },
+    {
+      "id": "finding-6-2-take-judge-planning-skips-outputs-that-owe-no-verdict-tool-only-calls-chat-draft",
+      "text": "Take: judge planning skips outputs that owe no verdict (tool-only calls, chat drafts rewritten on stronger model) [SOURCE: specs/system-skilled-bots/context/Rupert/agents/life/src/judges/plan.ts:1-3] Rupert header lines 1-3. Ours fixture check always replays promoted fixtures; no equivalent skip rule for draft/tool steps. Gain: avoids paying to judge throwaway drafts and penalizing tool calls. Smallest build: score only final deliverable step type declared in BOT.md; drafts/tool-only marked unscored. Extends execution. Effort S. Risk: mislabelled final step; BOT.md declares. Verdict: take. Idea only.",
+      "addedAtIteration": 6,
+      "sources": [
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/judges/plan.ts:1-16",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/judges/quality.ts:1-10",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/judges/quality.ts:55-65",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/brain/notability.ts:28-35",
+        ".skilled/skills/system-skilled-bots/backend/lib/fixture-candidate.ts:750-754"
+      ]
+    },
+    {
+      "id": "finding-6-4-take-robust-notability-statistics-for-numeric-bot-outputs-median-mad-z-with-1-48",
+      "text": "Take: robust notability statistics for numeric bot outputs (median/MAD z with 1.4826, percentile, insufficient-baseline below n=10) [SOURCE: specs/system-skilled-bots/context/Rupert/agents/life/src/brain/notability.ts:28-35] Rupert judge() MIN_BASELINE_N=10. Ours day-load analogue in iter2 is Rupert too; our fixture pairing is boolean pass/fail, not numeric drift. Gain: watch bots flag unusually high cost/duration/counts with stated level, not just threshold breach. Smallest build: notability helper in signal-threshold.ts (iter2) feeding status rows. Extends status. Effort S. Risk: small-n misuse; insufficient level required. Verdict: take. Idea only.",
+      "addedAtIteration": 6,
+      "sources": [
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/judges/plan.ts:1-16",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/judges/quality.ts:1-10",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/judges/quality.ts:55-65",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/brain/notability.ts:28-35",
+        ".skilled/skills/system-skilled-bots/backend/lib/fixture-candidate.ts:750-754"
+      ]
+    },
+    {
+      "id": "finding-7-2-no-new-mode-now-research-hypothesis-bot-extends-execution-plus-recipe-lifecycle-",
+      "text": "No new mode now: research/hypothesis bot extends execution plus recipe; lifecycle is queued runs, needs-you follow-up and hypothesis store, all execution surfaces [SOURCE: .skilled/skills/system-skilled-bots/mode-registry.json:43-55] Candidate from iter3 miner/investigator. Execution mode already owns run/answer/channel/memory aliases. Gain of research mode today: none in backendKind (still bots-cli) and toolSurface would copy execution. Smallest build: execution extension (hypothesis.ts) + research-watch recipe pairing iter2 leads to iter3 follow-up. Effort M. Risk: research bots asking too often; cooldown from iter3 queue. Verdict: no new mode, extend+recipe. Revisit if research needs its own non-bots-cli backend (e.g. sandbox analysis runner), which iter3 finding 5 rejected for now.",
+      "addedAtIteration": 7,
+      "sources": [
+        ".skilled/skills/system-skilled-bots/mode-registry.json:5-19",
+        ".skilled/skills/system-skilled-bots/mode-registry.json:63-75",
+        ".skilled/skills/system-skilled-bots/backend/lib/first-run-setup.ts:187-189",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/signals/threshold.ts:47-52"
+      ]
+    },
+    {
+      "id": "finding-7-1-no-new-mode-now-watch-signal-bot-extends-scheduling-routines-plus-recipe-bot-md-",
+      "text": "No new mode now: watch/signal bot extends scheduling (routines) plus recipe BOT.md declaring watches; scheduling already owns timer lifecycle and bots-cli backend [SOURCE: .skilled/skills/system-skilled-bots/mode-registry.json:63-75] Candidate from iter2 threshold engine. Mode test: same backendKind bots-cli, verbs are schedule/watch-show under status read verbs. Gain of new mode would be branding only. Smallest build: scheduling extension (watch definitions in BOT.md, threshold state file, fired events to needs-you) + watch recipe in gallery. Effort M (engine) S (recipe slot). Risk: scheduling packet grows; revisit trigger: watch verbs need own allowlist distinct from schedule/status. Verdict: no new mode, extend+recipe. Idea only.",
+      "addedAtIteration": 7,
+      "sources": [
+        ".skilled/skills/system-skilled-bots/mode-registry.json:5-19",
+        ".skilled/skills/system-skilled-bots/mode-registry.json:63-75",
+        ".skilled/skills/system-skilled-bots/backend/lib/first-run-setup.ts:187-189",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/signals/threshold.ts:47-52"
+      ]
+    },
+    {
+      "id": "finding-7-3-no-new-mode-exchange-peer-bot-is-execution-verbs-over-a-file-queue-join-list-rev",
+      "text": "No new mode: exchange/peer bot is execution verbs over a file queue (join/list/revoke, ask/answer), not a packet lifecycle [SOURCE: .skilled/skills/system-skilled-bots/mode-registry.json:9] Candidate from iter1. Registry line 9: run/schedule/status/cloud all use bots-cli verbs. Exchange verbs fit that pattern (status already carries long verb allowlist). Gain of mode: routing confusion with cloud hand-off. Smallest build: execution/status verb group bots exchange ... in bot-exchange.ts. Effort M. Risk: peer posture escalation; iter1 same-grants guard mandatory. Verdict: no new mode. Idea only.",
+      "addedAtIteration": 7,
+      "sources": [
+        ".skilled/skills/system-skilled-bots/mode-registry.json:5-19",
+        ".skilled/skills/system-skilled-bots/mode-registry.json:63-75",
+        ".skilled/skills/system-skilled-bots/backend/lib/first-run-setup.ts:187-189",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/signals/threshold.ts:47-52"
+      ]
+    },
+    {
+      "id": "finding-7-4-no-new-mode-judge-eval-scoring-extends-status-reads-and-fixture-checks-creation-",
+      "text": "No new mode: judge/eval scoring extends status reads and fixture checks; creation only gains rubric authoring help if needed [SOURCE: .skilled/skills/system-skilled-bots/mode-registry.json:83-95] Candidate from iter6. Status mode owns read verbs (runs/activity/grants/channel list in allowlist). Scoring stored per run is a read surface. Gain of eval mode: none until judge has own lifecycle (queue/worker). Smallest build: status extension showing rubricHash/score/trend; creation recipe slot for rubric BOT.md. Effort M. Risk: judge cost (iter5 cap required). Verdict: no new mode now; later if judge queue/worker becomes separate backend, that is the revisit trigger.",
+      "addedAtIteration": 7,
+      "sources": [
+        ".skilled/skills/system-skilled-bots/mode-registry.json:5-19",
+        ".skilled/skills/system-skilled-bots/mode-registry.json:63-75",
+        ".skilled/skills/system-skilled-bots/backend/lib/first-run-setup.ts:187-189",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/signals/threshold.ts:47-52"
+      ]
+    },
+    {
+      "id": "finding-7-5-no-always-on-personal-agent-life-as-a-bot-kind-mode-turns-headless-bot-md-cli-mo",
+      "text": "No: always-on personal agent (Life) as a bot kind/mode; turns headless BOT.md CLI model into resident service and breaks fixed rules [SOURCE: specs/system-skilled-bots/context/Rupert/agents/life/src/brain/queue.ts:41-46] Rupert tick queue every 15 min with brain calls is resident-service shape. Ours fixed: bots run through operator CLI tools by hand/schedule/queue, no open port, file state. Gain is convenience of immediacy, obtainable via scheduled watch bots + channel needs-you. Smallest build: none as mode; watch recipe covers timely alerts within schedule granularity. Verdict: no. Good idea turned down in resident form; named operator choice if they want always-on.",
+      "addedAtIteration": 7,
+      "sources": [
+        ".skilled/skills/system-skilled-bots/mode-registry.json:5-19",
+        ".skilled/skills/system-skilled-bots/mode-registry.json:63-75",
+        ".skilled/skills/system-skilled-bots/backend/lib/first-run-setup.ts:187-189",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/signals/threshold.ts:47-52"
+      ]
+    },
+    {
+      "id": "finding-7-6-take-as-the-mode-rule-recipe-first-for-new-bot-kinds-gallery-recipe-loader-is-th",
+      "text": "Take as the mode rule: recipe-first for new bot kinds (gallery recipe loader is the only rules a recipe passes, loader/filler in scripts) [SOURCE: .skilled/skills/system-skilled-bots/backend/lib/first-run-setup.ts:187-189] Ours recipe gallery exists (assets/recipes folders listed). Gain: watch/research/exchange bot kinds ship as recipes immediately, modes only when backend/toolSurface truly diverge. Smallest build: add watch-* and research-* recipes once engines land; no registry change. Effort S per recipe. Risk: recipe promises engine features not built; gate recipes on engine merge. Verdict: take. This is the smallest good way for iters1-6 capabilities.",
+      "addedAtIteration": 7,
+      "sources": [
+        ".skilled/skills/system-skilled-bots/mode-registry.json:5-19",
+        ".skilled/skills/system-skilled-bots/mode-registry.json:63-75",
+        ".skilled/skills/system-skilled-bots/backend/lib/first-run-setup.ts:187-189",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/signals/threshold.ts:47-52"
+      ]
+    },
+    {
+      "id": "finding-8-1-correction-vault-index-already-records-when-each-secret-last-changed-so-age-data",
+      "text": "Correction: vault index already records when each secret last changed, so age data exists; rotation grace/pending-confirm and overdue/drift checks are still absent [SOURCE: .skilled/skills/system-skilled-bots/backend/lib/secrets.ts:5-7] Re-opened secrets.ts header: index records backend, when it last changed, who set it. Iter4 finding 1 overstated absence of age data; correct gap is grace/pending state machine plus weekly overdue/drift notices. Gain unchanged. Smallest build unchanged (add rotatedAt grace fields, status check). Effort S-M. Verdict: take (corrected).",
+      "addedAtIteration": 8,
+      "sources": [
+        "specs/system-skilled-bots/context/Rupert/agents/exchange/functions/src/coordinator.ts:79-84",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/signals/threshold.ts:47-52",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/miner/budget.ts:52-58",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/judges/plan.ts:1-3",
+        ".skilled/skills/system-skilled-bots/backend/lib/secrets.ts:5-7",
+        ".skilled/skills/system-skilled-bots/backend/lib/spend-window.ts:5-10",
+        ".skilled/skills/system-skilled-bots/mode-registry.json:9",
+        "specs/system-skilled-bots/005-bots-refinement-research (rg duplicate search)"
+      ]
+    },
+    {
+      "id": "finding-8-8-dropped-as-already-built-or-no-gateway-custody-caps-spend-window-cache-pricing-i",
+      "text": "Dropped as already-built or no: gateway custody/caps, spend window, cache pricing, injection wrapping, webhook/Firebase transport, sealed crypto now, always-on Life mode, new modes now [SOURCE: .skilled/skills/system-skilled-bots/mode-registry.json:9] Each re-verified on our side: gateway loopback header, spend-window header, run-cost cached pricing, REQUEST_UNTRUSTED_LABEL lines 694-695, mode registry backendKind line 9. Prior plans 002/005 confirm spend-window built/planned and bot-to-bot exclusion history. No rank. Verdict: no/already-built as recorded iters1-7.",
+      "addedAtIteration": 8,
+      "sources": [
+        "specs/system-skilled-bots/context/Rupert/agents/exchange/functions/src/coordinator.ts:79-84",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/signals/threshold.ts:47-52",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/miner/budget.ts:52-58",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/judges/plan.ts:1-3",
+        ".skilled/skills/system-skilled-bots/backend/lib/secrets.ts:5-7",
+        ".skilled/skills/system-skilled-bots/backend/lib/spend-window.ts:5-10",
+        ".skilled/skills/system-skilled-bots/mode-registry.json:9",
+        "specs/system-skilled-bots/005-bots-refinement-research (rg duplicate search)"
+      ]
+    },
+    {
+      "id": "finding-8-3-survives-rank-2-hypothesis-record-with-refutation-prediction-evidence-tuple-foll",
+      "text": "Survives Rank 2: hypothesis record with refutation/prediction/evidence tuple + follow-up revision [SOURCE: specs/system-skilled-bots/context/Rupert/agents/life/src/miner/miner.ts:17-20] Re-read miner fields; our memory label re-verified distinct (confirmed facts). No duplicate hypothesis store found in plans search. Gain: research bots falsifiable. Smallest build: hypothesis.ts + needs-you link + research recipe. Effort M. Risk: invented predictions; evidence sourceRun required. Verdict: take, rank 2 (pairs with Rank1 leads).",
+      "addedAtIteration": 8,
+      "sources": [
+        "specs/system-skilled-bots/context/Rupert/agents/exchange/functions/src/coordinator.ts:79-84",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/signals/threshold.ts:47-52",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/miner/budget.ts:52-58",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/judges/plan.ts:1-3",
+        ".skilled/skills/system-skilled-bots/backend/lib/secrets.ts:5-7",
+        ".skilled/skills/system-skilled-bots/backend/lib/spend-window.ts:5-10",
+        ".skilled/skills/system-skilled-bots/mode-registry.json:9",
+        "specs/system-skilled-bots/005-bots-refinement-research (rg duplicate search)"
+      ]
+    },
+    {
+      "id": "finding-8-4-survives-rank-3-exchange-route-table-single-sender-refusal-guarded-same-grants-q",
+      "text": "Survives Rank 3: Exchange route table + single-sender refusal + guarded same-grants questions, file transport only [SOURCE: specs/system-skilled-bots/context/Rupert/agents/exchange/functions/src/coordinator.ts:79-84] Re-read coordinator 79-84 sender check verified. Our prior exclusion re-cited iter1; same-grants guard is the condition that makes it safe. Gain: bot-to-bot ask/on-alert without posture escalation. Smallest build: bot-exchange.ts route table + state-root queue + join list. Effort M. Risk: question loops; caps required. Verdict: take guarded, rank 3.",
+      "addedAtIteration": 8,
+      "sources": [
+        "specs/system-skilled-bots/context/Rupert/agents/exchange/functions/src/coordinator.ts:79-84",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/signals/threshold.ts:47-52",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/miner/budget.ts:52-58",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/judges/plan.ts:1-3",
+        ".skilled/skills/system-skilled-bots/backend/lib/secrets.ts:5-7",
+        ".skilled/skills/system-skilled-bots/backend/lib/spend-window.ts:5-10",
+        ".skilled/skills/system-skilled-bots/mode-registry.json:9",
+        "specs/system-skilled-bots/005-bots-refinement-research (rg duplicate search)"
+      ]
+    },
+    {
+      "id": "finding-8-5-survives-rank-4-pre-run-priority-estimate-planning-against-remaining-budget-sour",
+      "text": "Survives Rank 4: pre-run priority/estimate planning against remaining budget [SOURCE: specs/system-skilled-bots/context/Rupert/agents/life/src/miner/budget.ts:52-58] Re-read planInvestigations verified at budget.ts lines 53-57 within cited range. Our spend-window re-verified reactive pausing [SOURCE: .skilled/skills/system-skilled-bots/backend/lib/spend-window.ts:5-10]; planning is the missing complement, and 005 plan search shows spend window already built/planned there, so iter5 already-built verdicts stand. Gain: cap spent on best items first. Effort S. Verdict: take, rank 4 (quick win, pair with Rank1/2 queues).",
+      "addedAtIteration": 8,
+      "sources": [
+        "specs/system-skilled-bots/context/Rupert/agents/exchange/functions/src/coordinator.ts:79-84",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/signals/threshold.ts:47-52",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/miner/budget.ts:52-58",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/judges/plan.ts:1-3",
+        ".skilled/skills/system-skilled-bots/backend/lib/secrets.ts:5-7",
+        ".skilled/skills/system-skilled-bots/backend/lib/spend-window.ts:5-10",
+        ".skilled/skills/system-skilled-bots/mode-registry.json:9",
+        "specs/system-skilled-bots/005-bots-refinement-research (rg duplicate search)"
+      ]
+    },
+    {
+      "id": "finding-8-6-survives-rank-5-secret-rotation-grace-overdue-drift-weekly-check-corrected-scope",
+      "text": "Survives Rank 5: secret rotation grace + overdue/drift weekly check (corrected scope per finding 1) [SOURCE: specs/system-skilled-bots/context/Rupert/agents/exchange/functions/src/key-age.ts:13-16] Re-read key-age header/policy. Our vault has last-changed dates but no overdue page or unlisted-secret drift (rg in iter4 still stands for checks). Gain: silent stale keys caught. Effort S. Risk: nagging; per-class thresholds. Verdict: take, rank 5.",
+      "addedAtIteration": 8,
+      "sources": [
+        "specs/system-skilled-bots/context/Rupert/agents/exchange/functions/src/coordinator.ts:79-84",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/signals/threshold.ts:47-52",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/miner/budget.ts:52-58",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/judges/plan.ts:1-3",
+        ".skilled/skills/system-skilled-bots/backend/lib/secrets.ts:5-7",
+        ".skilled/skills/system-skilled-bots/backend/lib/spend-window.ts:5-10",
+        ".skilled/skills/system-skilled-bots/mode-registry.json:9",
+        "specs/system-skilled-bots/005-bots-refinement-research (rg duplicate search)"
+      ]
+    },
+    {
+      "id": "finding-8-7-survives-rank-6-bundled-later-build-opt-in-judge-rubrics-with-hash-skip-draft-to",
+      "text": "Survives Rank 6 (bundled later build): opt-in judge rubrics with hash, skip-draft/tool-only, grounding check, notability stats [SOURCE: specs/system-skilled-bots/context/Rupert/agents/life/src/judges/plan.ts:1-3] Re-read plan header verified. Our fixtures judge pass/fail only. Gain real but judge needs own capped budget (iter5) and rubric authoring; notability helper can land earlier inside Rank1 engine at Effort S. Verdict: adapt/later bundled, rank 6; notability part pulled forward into Rank1.",
+      "addedAtIteration": 8,
+      "sources": [
+        "specs/system-skilled-bots/context/Rupert/agents/exchange/functions/src/coordinator.ts:79-84",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/signals/threshold.ts:47-52",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/miner/budget.ts:52-58",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/judges/plan.ts:1-3",
+        ".skilled/skills/system-skilled-bots/backend/lib/secrets.ts:5-7",
+        ".skilled/skills/system-skilled-bots/backend/lib/spend-window.ts:5-10",
+        ".skilled/skills/system-skilled-bots/mode-registry.json:9",
+        "specs/system-skilled-bots/005-bots-refinement-research (rg duplicate search)"
+      ]
+    },
+    {
+      "id": "finding-8-2-survives-re-check-rank-1-watch-threshold-engine-with-sustain-cooldown-guard-hold",
+      "text": "Survives re-check Rank 1: watch threshold engine with sustain/cooldown/guard/hold + own-baseline/no-baseline [SOURCE: specs/system-skilled-bots/context/Rupert/agents/life/src/signals/threshold.ts:47-52] Re-read lines 47-52: HOLDING state verified. Our side re-verified: fixture baseline-recorded and fatigue streaks only. No prior-plan duplicate found in 002/005 search for watch bots. Gain highest: new capability (proactive bots) for many recipes. Smallest build: signal-threshold.ts + scheduling extension + watch recipe (iter7). Effort M. Risk: threshold guessing, mitigated no-baseline. Verdict: take, rank 1.",
+      "addedAtIteration": 8,
+      "sources": [
+        "specs/system-skilled-bots/context/Rupert/agents/exchange/functions/src/coordinator.ts:79-84",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/signals/threshold.ts:47-52",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/miner/budget.ts:52-58",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/judges/plan.ts:1-3",
+        ".skilled/skills/system-skilled-bots/backend/lib/secrets.ts:5-7",
+        ".skilled/skills/system-skilled-bots/backend/lib/spend-window.ts:5-10",
+        ".skilled/skills/system-skilled-bots/mode-registry.json:9",
+        "specs/system-skilled-bots/005-bots-refinement-research (rg duplicate search)"
+      ]
+    }
+  ],
+  "ruledOutDirections": [
+    {
+      "id": "ruled-out-ff0bf50b39c0",
+      "text": "Generic pub/sub bus: no current bot need earns it; typed route table is smaller",
+      "contentHash": "ff0bf50b39c0",
+      "addedAtIteration": 1
+    },
+    {
+      "id": "ruled-out-f0c0ab9bf003",
+      "text": "SSE full crypto copy now: deferred until concrete sealed credential flow; not a dead end for route/sender ideas.",
+      "contentHash": "f0c0ab9bf003",
+      "addedAtIteration": 1
+    },
+    {
+      "id": "ruled-out-3ff2938a04fe",
+      "text": "Webhook/Firebase transport: conflicts fixed rules, file queue suffices locally",
+      "contentHash": "3ff2938a04fe",
+      "addedAtIteration": 1
+    },
+    {
+      "id": "ruled-out-ad40dcf4a5ed",
+      "text": "Chatty per-poll alerts: sustain+cooldown explicitly prevents this",
+      "contentHash": "ad40dcf4a5ed",
+      "addedAtIteration": 2
+    },
+    {
+      "id": "ruled-out-bf4ff8bd5c37",
+      "text": "Fixed universal thresholds for all bots: own-baseline beats it and avoids guessed cutoffs",
+      "contentHash": "bf4ff8bd5c37",
+      "addedAtIteration": 2
+    },
+    {
+      "id": "ruled-out-b5e1aa30fac1",
+      "text": "Gatekeeper interruptThreshold search in life/src returned no .ts hits in this pass; treat speak-quiet decision as threshold+cooldown+fatigue, not a separate gatekeeper module here. Recorded, not inferred further.",
+      "contentHash": "b5e1aa30fac1",
+      "addedAtIteration": 2
+    },
+    {
+      "id": "ruled-out-5aaa5e3bda4f",
+      "text": "Brief-delivery Firestore specifics do not transfer; file outbox analogue in finding 4 is the transferable part.",
+      "contentHash": "5aaa5e3bda4f",
+      "addedAtIteration": 3
+    },
+    {
+      "id": "ruled-out-c567bf7a1f00",
+      "text": "Free-text brief as memory: loses refutation/prediction/expiry",
+      "contentHash": "c567bf7a1f00",
+      "addedAtIteration": 3
+    },
+    {
+      "id": "ruled-out-01ee2d0b45cd",
+      "text": "Unrestricted miner python: posture risk, recipe-only instead",
+      "contentHash": "01ee2d0b45cd",
+      "addedAtIteration": 3
+    },
+    {
+      "id": "ruled-out-321a3b421ca7",
+      "text": "approved-scripts.json was empty {} in this copy; no finding drawn from it.",
+      "contentHash": "321a3b421ca7",
+      "addedAtIteration": 4
+    },
+    {
+      "id": "ruled-out-f1c955113153",
+      "text": "Copying injection wrapper: already have stronger local labels",
+      "contentHash": "f1c955113153",
+      "addedAtIteration": 4
+    },
+    {
+      "id": "ruled-out-028fdfbe66e0",
+      "text": "Secret Manager/Firebase credential store: conflicts fixed rules, vault stays",
+      "contentHash": "028fdfbe66e0",
+      "addedAtIteration": 4
+    },
+    {
+      "id": "ruled-out-ad349cc543ca",
+      "text": "Budget-alert GChat webhook form does not transfer (channel choice is operator config here); threshold-percentage idea already covered by spend window notice.",
+      "contentHash": "ad349cc543ca",
+      "addedAtIteration": 5
+    },
+    {
+      "id": "ruled-out-9aa5212da308",
+      "text": "Hardcoded model price tables from Rupert: ours run-cost table is the local truth",
+      "contentHash": "9aa5212da308",
+      "addedAtIteration": 5
+    },
+    {
+      "id": "ruled-out-3d104ad03983",
+      "text": "Replacing loopback gateway with lens client: ours stronger on key custody and caps",
+      "contentHash": "3d104ad03983",
+      "addedAtIteration": 5
+    },
+    {
+      "id": "ruled-out-4c5693d2a0dc",
+      "text": "Always-on judging every step: cost + draft noise (planJudges skip rule is the fix)",
+      "contentHash": "4c5693d2a0dc",
+      "addedAtIteration": 6
+    },
+    {
+      "id": "ruled-out-c54b58a56575",
+      "text": "Engineering log as named Rupert module: not found by rg in life/src *.ts/*.md this pass; treated as prompt phrase for run-record why-lines, not evidenced module.",
+      "contentHash": "c54b58a56575",
+      "addedAtIteration": 6
+    },
+    {
+      "id": "ruled-out-bd32c254117c",
+      "text": "Separate engineering-log store: duplicates run records/events",
+      "contentHash": "bd32c254117c",
+      "addedAtIteration": 6
+    },
+    {
+      "id": "ruled-out-7b6decfbaa16",
+      "text": "Always-on Life mode: resident service conflicts fixed rules",
+      "contentHash": "7b6decfbaa16",
+      "addedAtIteration": 7
+    },
+    {
+      "id": "ruled-out-65209a750d2b",
+      "text": "Mode proliferation by topic rejected; revisit triggers recorded per candidate (distinct backend, own allowlist, own worker lifecycle).",
+      "contentHash": "65209a750d2b",
+      "addedAtIteration": 7
+    },
+    {
+      "id": "ruled-out-5a1ffc9e168c",
+      "text": "New watch/research/exchange/eval modes now: same bots-cli backend and copied toolSurface, branding without lifecycle gain",
+      "contentHash": "5a1ffc9e168c",
+      "addedAtIteration": 7
+    },
+    {
+      "id": "ruled-out-02b104602441",
+      "text": "015-open-items path in prompt is 015-bots-open-items on disk; searched 002/005 and noted naming, no duplicate watch/hypothesis build found there.",
+      "contentHash": "02b104602441",
+      "addedAtIteration": 8
+    },
+    {
+      "id": "ruled-out-5261521115a2",
+      "text": "Iter4 age-data absence claim: corrected, vault index has last-changed",
+      "contentHash": "5261521115a2",
+      "addedAtIteration": 8
+    },
+    {
+      "id": "ruled-out-b9e6fdadfde9",
+      "text": "Sealed exchange, judge-always-on, new modes: dropped to later/no per iters1-7 verdicts",
+      "contentHash": "b9e6fdadfde9",
+      "addedAtIteration": 8
+    }
+  ],
+  "sourceReadIndex": [
+    {
+      "source": ".skilled/skills/system-skilled-bots/backend/lib/chain.ts",
+      "iterations": [
+        1
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-skilled-bots/backend/lib/channel-link.ts",
+      "iterations": [
+        1
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-skilled-bots/backend/lib/dispatch.ts",
+      "iterations": [
+        4
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-skilled-bots/backend/lib/first-run-setup.ts",
+      "iterations": [
+        7
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-skilled-bots/backend/lib/fixture-candidate.ts",
+      "iterations": [
+        2,
+        6
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-skilled-bots/backend/lib/gateway.ts",
+      "iterations": [
+        5
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-skilled-bots/backend/lib/memory.ts",
+      "iterations": [
+        3
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-skilled-bots/backend/lib/routine-state.ts",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-skilled-bots/backend/lib/run-cost.ts",
+      "iterations": [
+        5
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-skilled-bots/backend/lib/secrets.ts",
+      "iterations": [
+        4,
+        8
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-skilled-bots/backend/lib/spend-window.ts",
+      "iterations": [
+        5,
+        8
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-skilled-bots/backend/lib/status.ts",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-skilled-bots/mode-registry.json",
+      "iterations": [
+        7,
+        8
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/002-openbot-parity-research/004-reference-evidence-research/research/findings-registry.json",
+      "iterations": [
+        1
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/005-bots-refinement-research (rg duplicate search)",
+      "iterations": [
+        8
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/context/Rupert/agents/exchange/functions/src/auth.ts",
+      "iterations": [
+        4
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/context/Rupert/agents/exchange/functions/src/coordinator.ts",
+      "iterations": [
+        1,
+        8
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/context/Rupert/agents/exchange/functions/src/credential-age.ts",
+      "iterations": [
+        4
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/context/Rupert/agents/exchange/functions/src/key-age.ts",
+      "iterations": [
+        4
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/context/Rupert/agents/exchange/functions/src/registry.ts",
+      "iterations": [
+        1
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/context/Rupert/agents/exchange/functions/src/routes.ts",
+      "iterations": [
+        1
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/context/Rupert/agents/exchange/sdk/sse/sse.ts",
+      "iterations": [
+        1
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/context/Rupert/agents/life/src/brain/notability.ts",
+      "iterations": [
+        6
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/context/Rupert/agents/life/src/brain/queue.ts",
+      "iterations": [
+        3
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/context/Rupert/agents/life/src/chat/extensions.ts",
+      "iterations": [
+        4
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/context/Rupert/agents/life/src/judges/plan.ts",
+      "iterations": [
+        6,
+        8
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/context/Rupert/agents/life/src/judges/quality.ts",
+      "iterations": [
+        6
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/context/Rupert/agents/life/src/miner/budget.ts",
+      "iterations": [
+        5,
+        8
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/context/Rupert/agents/life/src/miner/day-load.ts",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/context/Rupert/agents/life/src/miner/investigate.ts",
+      "iterations": [
+        3
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/context/Rupert/agents/life/src/miner/leads.ts",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/context/Rupert/agents/life/src/miner/miner.ts",
+      "iterations": [
+        3
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/context/Rupert/agents/life/src/platform/lens-call.ts",
+      "iterations": [
+        5
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/context/Rupert/agents/life/src/platform/providers.ts",
+      "iterations": [
+        4
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/context/Rupert/agents/life/src/platform/strict-tools.ts",
+      "iterations": [
+        4
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/context/Rupert/agents/life/src/signals/registry.ts",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/context/Rupert/agents/life/src/signals/threshold.ts",
+      "iterations": [
+        2,
+        7,
+        8
+      ]
+    }
+  ],
+  "confirmedClaims": [
+    {
+      "findingId": "f-iter001-001",
+      "iteration": 1,
+      "refs": [
+        ".skilled/skills/system-skilled-bots/backend/lib/chain.ts:5-9",
+        "specs/system-skilled-bots/context/Rupert/agents/exchange/functions/src/routes.ts:5-14"
+      ],
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter001-002",
+      "iteration": 1,
+      "refs": [
+        ".skilled/skills/system-skilled-bots/backend/lib/channel-link.ts:6-10",
+        "specs/system-skilled-bots/context/Rupert/agents/exchange/functions/src/coordinator.ts:79-84"
+      ],
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter001-003",
+      "iteration": 1,
+      "refs": [
+        "specs/system-skilled-bots/context/Rupert/agents/exchange/functions/src/registry.ts:26-28"
+      ],
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter001-004",
+      "iteration": 1,
+      "refs": [
+        "specs/system-skilled-bots/context/Rupert/agents/exchange/sdk/sse/sse.ts:7-12"
+      ],
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter001-005",
+      "iteration": 1,
+      "refs": [
+        "specs/system-skilled-bots/context/Rupert/agents/exchange/functions/src/routes.ts:11-14"
+      ],
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter001-006",
+      "iteration": 1,
+      "refs": [
+        "specs/system-skilled-bots/context/Rupert/agents/exchange/functions/src/types.ts:24-24"
+      ],
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter002-001",
+      "iteration": 2,
+      "refs": [
+        ".skilled/skills/system-skilled-bots/backend/lib/routine-state.ts:480-488",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/signals/threshold.ts:47-52"
+      ],
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter002-002",
+      "iteration": 2,
+      "refs": [
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/signals/registry.ts:39-44"
+      ],
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter002-003",
+      "iteration": 2,
+      "refs": [
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/miner/day-load.ts:9-10"
+      ],
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter002-005",
+      "iteration": 2,
+      "refs": [
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/signals/registry.ts:36-40"
+      ],
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter003-001",
+      "iteration": 3,
+      "refs": [
+        ".skilled/skills/system-skilled-bots/backend/lib/memory.ts:34-38",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/miner/miner.ts:17-20"
+      ],
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter003-004",
+      "iteration": 3,
+      "refs": [
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/brain/queue.ts:38-42"
+      ],
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter004-001",
+      "iteration": 4,
+      "refs": [
+        "specs/system-skilled-bots/context/Rupert/agents/exchange/functions/src/auth.ts:12-16"
+      ],
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter004-002",
+      "iteration": 4,
+      "refs": [
+        "specs/system-skilled-bots/context/Rupert/agents/exchange/functions/src/key-age.ts:13-16"
+      ],
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter004-003",
+      "iteration": 4,
+      "refs": [
+        "specs/system-skilled-bots/context/Rupert/agents/exchange/functions/src/credential-age.ts:28-33"
+      ],
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter004-004",
+      "iteration": 4,
+      "refs": [
+        ".skilled/skills/system-skilled-bots/backend/lib/dispatch.ts:694-695"
+      ],
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter004-006",
+      "iteration": 4,
+      "refs": [
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/chat/extensions.ts:44-49"
+      ],
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter004-007",
+      "iteration": 4,
+      "refs": [
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/platform/providers.ts:200-200"
+      ],
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter005-001",
+      "iteration": 5,
+      "refs": [
+        ".skilled/skills/system-skilled-bots/backend/lib/gateway.ts:5-12"
+      ],
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter005-002",
+      "iteration": 5,
+      "refs": [
+        ".skilled/skills/system-skilled-bots/backend/lib/spend-window.ts:5-10"
+      ],
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter005-003",
+      "iteration": 5,
+      "refs": [
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/miner/budget.ts:52-58"
+      ],
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter005-004",
+      "iteration": 5,
+      "refs": [
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/platform/lens-call.ts:10-16"
+      ],
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter005-005",
+      "iteration": 5,
+      "refs": [
+        ".skilled/skills/system-skilled-bots/backend/lib/run-cost.ts:348-350"
+      ],
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter005-006",
+      "iteration": 5,
+      "refs": [
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/platform/providers.ts:193-200"
+      ],
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter006-001",
+      "iteration": 6,
+      "refs": [
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/judges/plan.ts:12-16"
+      ],
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter006-002",
+      "iteration": 6,
+      "refs": [
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/judges/plan.ts:1-3"
+      ],
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter006-004",
+      "iteration": 6,
+      "refs": [
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/brain/notability.ts:28-33"
+      ],
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter006-005",
+      "iteration": 6,
+      "refs": [
+        ".skilled/skills/system-skilled-bots/backend/lib/fixture-candidate.ts:750-754"
+      ],
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter007-001",
+      "iteration": 7,
+      "refs": [
+        ".skilled/skills/system-skilled-bots/mode-registry.json:63-66"
+      ],
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter007-002",
+      "iteration": 7,
+      "refs": [
+        ".skilled/skills/system-skilled-bots/mode-registry.json:43-46"
+      ],
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter007-003",
+      "iteration": 7,
+      "refs": [
+        ".skilled/skills/system-skilled-bots/mode-registry.json:9-9"
+      ],
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter007-004",
+      "iteration": 7,
+      "refs": [
+        ".skilled/skills/system-skilled-bots/mode-registry.json:83-86"
+      ],
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter007-005",
+      "iteration": 7,
+      "refs": [
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/brain/queue.ts:41-46"
+      ],
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter007-006",
+      "iteration": 7,
+      "refs": [
+        ".skilled/skills/system-skilled-bots/backend/lib/first-run-setup.ts:187-189"
+      ],
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter008-001",
+      "iteration": 8,
+      "refs": [
+        ".skilled/skills/system-skilled-bots/backend/lib/secrets.ts:5-7"
+      ],
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter008-002",
+      "iteration": 8,
+      "refs": [
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/signals/threshold.ts:47-50"
+      ],
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter008-003",
+      "iteration": 8,
+      "refs": [
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/miner/miner.ts:17-19"
+      ],
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter008-004",
+      "iteration": 8,
+      "refs": [
+        "specs/system-skilled-bots/context/Rupert/agents/exchange/functions/src/coordinator.ts:79-82"
+      ],
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter008-005",
+      "iteration": 8,
+      "refs": [
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/miner/budget.ts:53-57"
+      ],
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter008-006",
+      "iteration": 8,
+      "refs": [
+        "specs/system-skilled-bots/context/Rupert/agents/exchange/functions/src/key-age.ts:13-15"
+      ],
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter008-007",
+      "iteration": 8,
+      "refs": [
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/judges/plan.ts:1-2"
+      ],
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter008-008",
+      "iteration": 8,
+      "refs": [
+        ".skilled/skills/system-skilled-bots/mode-registry.json:9-9"
+      ],
+      "trustTier": "weak"
+    }
+  ],
+  "rejectedPatterns": [],
+  "rejectedPatternIndex": {
+    "maxEntries": 100,
+    "fuzzyThreshold": 0.85,
+    "entries": []
+  },
+  "rejectedPatternWarnings": [],
+  "suppressedCandidates": [],
+  "minIdeaObservations": 2,
+  "observedIdeas": [],
+  "promotedIdeas": [],
+  "suppressedIdeas": [],
+  "blockedStopHistory": [],
+  "graphConvergenceScore": 0,
+  "graphDecision": null,
+  "graphBlockers": [],
+  "divergence": {
+    "started": [],
+    "completed": [],
+    "failed": [],
+    "overrides": [],
+    "saturatedDirections": [],
+    "remainingFrontier": [],
+    "currentFocus": "",
+    "activePivotId": null,
+    "activeSourceIteration": null
+  },
+  "evidenceIntegrity": {
+    "citations": [
+      {
+        "iteration": 2,
+        "findingId": "f-iter002-004",
+        "ref": "specs/system-skilled-bots/context/Rupert/agents/life/src/miner/leads.ts:20-25",
+        "status": "quote_not_found"
+      },
+      {
+        "iteration": 3,
+        "findingId": "f-iter003-002",
+        "ref": "specs/system-skilled-bots/context/Rupert/agents/life/src/miner/miner.ts:44-48",
+        "status": "quote_not_found"
+      },
+      {
+        "iteration": 3,
+        "findingId": "f-iter003-003",
+        "ref": "specs/system-skilled-bots/context/Rupert/agents/life/src/miner/investigate.ts:97-100",
+        "status": "quote_not_found"
+      },
+      {
+        "iteration": 3,
+        "findingId": "f-iter003-005",
+        "ref": "specs/system-skilled-bots/context/Rupert/agents/life/src/miner/miner.ts:28-32",
+        "status": "quote_not_found"
+      },
+      {
+        "iteration": 4,
+        "findingId": "f-iter004-005",
+        "ref": "specs/system-skilled-bots/context/Rupert/agents/life/src/platform/strict-tools.ts:9-12",
+        "status": "quote_not_found"
+      },
+      {
+        "iteration": 6,
+        "findingId": "f-iter006-003",
+        "ref": "specs/system-skilled-bots/context/Rupert/agents/life/src/judges/quality.ts:55-60",
+        "status": "quote_not_found"
+      }
+    ],
+    "findings": [
+      {
+        "findingId": "f-iter001-001",
+        "iteration": 1,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter001-002",
+        "iteration": 1,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter001-003",
+        "iteration": 1,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter001-004",
+        "iteration": 1,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter001-005",
+        "iteration": 1,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter001-006",
+        "iteration": 1,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter002-001",
+        "iteration": 2,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter002-002",
+        "iteration": 2,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter002-003",
+        "iteration": 2,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter002-004",
+        "iteration": 2,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter002-005",
+        "iteration": 2,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter003-001",
+        "iteration": 3,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter003-002",
+        "iteration": 3,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter003-003",
+        "iteration": 3,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter003-004",
+        "iteration": 3,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter003-005",
+        "iteration": 3,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter004-001",
+        "iteration": 4,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter004-002",
+        "iteration": 4,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter004-003",
+        "iteration": 4,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter004-004",
+        "iteration": 4,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter004-005",
+        "iteration": 4,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter004-006",
+        "iteration": 4,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter004-007",
+        "iteration": 4,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter005-001",
+        "iteration": 5,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter005-002",
+        "iteration": 5,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter005-003",
+        "iteration": 5,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter005-004",
+        "iteration": 5,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter005-005",
+        "iteration": 5,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter005-006",
+        "iteration": 5,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter006-001",
+        "iteration": 6,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter006-002",
+        "iteration": 6,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter006-003",
+        "iteration": 6,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter006-004",
+        "iteration": 6,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter006-005",
+        "iteration": 6,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter007-001",
+        "iteration": 7,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter007-002",
+        "iteration": 7,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter007-003",
+        "iteration": 7,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter007-004",
+        "iteration": 7,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter007-005",
+        "iteration": 7,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter007-006",
+        "iteration": 7,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter008-001",
+        "iteration": 8,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter008-002",
+        "iteration": 8,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter008-003",
+        "iteration": 8,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter008-004",
+        "iteration": 8,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter008-005",
+        "iteration": 8,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter008-006",
+        "iteration": 8,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter008-007",
+        "iteration": 8,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter008-008",
+        "iteration": 8,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      }
+    ],
+    "contaminatedIterations": []
+  },
+  "metrics": {
+    "iterationsCompleted": 8,
+    "openQuestions": 1,
+    "resolvedQuestions": 7,
+    "carriedForwardOpenQuestions": 0,
+    "keyFindings": 48,
+    "sourceFindings": 48,
+    "rejectedPatterns": 0,
+    "suppressedCandidates": 0,
+    "observedIdeas": 0,
+    "promotedIdeas": 0,
+    "suppressedIdeas": 0,
+    "convergenceScore": 0.7,
+    "coverageBySources": {
+      "code": 46,
+      "other": 1
+    },
+    "completedPivots": 0,
+    "failedPivots": 0,
+    "pivotOverrides": 0
+  },
+  "corruptionWarnings": [],
+  "inboxPath": "/Users/michelkerkmeester/MEGA/Development/Skilled/specs/system-skilled-bots/016-rupert-upgrades-for-skilled/001-research-rupert-upgrades-for-skilled/research/lineages/muse/inbox.jsonl",
+  "inboxWarnings": [],
+  "status": "COMPLETE",
+  "advisoryEvents": [],
+  "strategyWarnings": []
+}

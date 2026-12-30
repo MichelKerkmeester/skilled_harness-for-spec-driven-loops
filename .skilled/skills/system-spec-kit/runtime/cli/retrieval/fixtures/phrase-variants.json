@@ -1,5 +1,5 @@
 {
-  "manifestHash": "3264c5dce0a9763ba3cf2fe0f70a6ab3deb79cb62dba2f9ebaf2a4c8464a8682",
+  "manifestHash": "f42833209983a5d98025c6aed290af9c85c42081f2d1791a06b360c35378f34d",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -64472,6 +64472,18 @@
     "hop withdrawn because the transcript was missing": [
       "hop withdrawn because the transcript was missing"
     ],
+    "host and queue upkeep": [
+      "host and queue upkeep"
+    ],
+    "host and queue upkeep implementation summary": [
+      "host and queue upkeep implementation summary"
+    ],
+    "host and queue upkeep plan": [
+      "host and queue upkeep plan"
+    ],
+    "host and queue upkeep tasks": [
+      "host and queue upkeep tasks"
+    ],
     "host deploy routine": [
       "host deploy routine"
     ],
@@ -83027,6 +83039,18 @@
     "one closeout one commit": [
       "one closeout one commit"
     ],
+    "one command demo": [
+      "one command demo"
+    ],
+    "one command demo implementation summary": [
+      "one command demo implementation summary"
+    ],
+    "one command demo plan": [
+      "one command demo plan"
+    ],
+    "one command demo tasks": [
+      "one command demo tasks"
+    ],
     "one command per channel": [
       "one command per channel"
     ],
@@ -88688,6 +88712,9 @@
     "phase 1 research pi bolt terminal design": [
       "phase 1 research pi bolt terminal design"
     ],
+    "phase 1 research rupert upgrades for skilled": [
+      "phase 1 research rupert upgrades for skilled"
+    ],
     "phase 1 research software factory loop bots": [
       "phase 1 research software factory loop bots"
     ],
@@ -90176,6 +90203,9 @@
     "phase 2 v1 ci and package pins": [
       "phase 2 v1 ci and package pins"
     ],
+    "phase 2 watches and calm notices": [
+      "phase 2 watches and calm notices"
+    ],
     "phase 2 webflow labels and playbook": [
       "phase 2 webflow labels and playbook"
     ],
@@ -90833,6 +90863,9 @@
     "phase 3 rate limit signal research": [
       "phase 3 rate limit signal research"
     ],
+    "phase 3 ready made bots": [
+      "phase 3 ready made bots"
+    ],
     "phase 3 refuse single lineage fanout run": [
       "phase 3 refuse single lineage fanout run"
     ],
@@ -91256,6 +91289,9 @@
     "phase 4 offer lookup at claim": [
       "phase 4 offer lookup at claim"
     ],
+    "phase 4 one command demo": [
+      "phase 4 one command demo"
+    ],
     "phase 4 open items": [
       "phase 4 open items"
     ],
@@ -91543,6 +91579,9 @@
     ],
     "phase 5 hooks vitest scope": [
       "phase 5 hooks vitest scope"
+    ],
+    "phase 5 host and queue upkeep": [
+      "phase 5 host and queue upkeep"
     ],
     "phase 5 host deploy routine": [
       "phase 5 host deploy routine"
@@ -100741,6 +100780,18 @@
     "ready loop items": [
       "ready loop items"
     ],
+    "ready made bots": [
+      "ready made bots"
+    ],
+    "ready made bots implementation summary": [
+      "ready made bots implementation summary"
+    ],
+    "ready made bots plan": [
+      "ready made bots plan"
+    ],
+    "ready made bots tasks": [
+      "ready made bots tasks"
+    ],
     "ready once latch cache into reindex": [
       "ready-once latch cache-into-reindex"
     ],
@@ -106795,6 +106846,18 @@
     "research run plan": [
       "research run plan"
     ],
+    "research rupert upgrades for skilled": [
+      "research rupert upgrades for skilled"
+    ],
+    "research rupert upgrades for skilled implementation summary": [
+      "research rupert upgrades for skilled implementation summary"
+    ],
+    "research rupert upgrades for skilled plan": [
+      "research rupert upgrades for skilled plan"
+    ],
+    "research rupert upgrades for skilled tasks": [
+      "research rupert upgrades for skilled tasks"
+    ],
     "research script entrypoints": [
       "research script entrypoints"
     ],
@@ -112832,6 +112895,9 @@
     ],
     "runtime vitest tmpdir": [
       "runtime vitest tmpdir"
+    ],
+    "rupert upgrades for skilled phase parent spec": [
+      "rupert upgrades for skilled phase parent spec"
     ],
     "rust adapter boundary review": [
       "rust adapter boundary review"
@@ -147371,6 +147437,18 @@
     ],
     "watcher target refresh leak": [
       "watcher target refresh leak"
+    ],
+    "watches and calm notices": [
+      "watches and calm notices"
+    ],
+    "watches and calm notices implementation summary": [
+      "watches and calm notices implementation summary"
+    ],
+    "watches and calm notices plan": [
+      "watches and calm notices plan"
+    ],
+    "watches and calm notices tasks": [
+      "watches and calm notices tasks"
     ],
     "wave 0 memory correctness breakdown": [
       "wave-0 memory correctness breakdown"

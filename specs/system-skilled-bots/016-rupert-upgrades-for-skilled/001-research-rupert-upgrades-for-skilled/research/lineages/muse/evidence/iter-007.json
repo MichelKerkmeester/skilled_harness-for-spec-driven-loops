@@ -1,0 +1,117 @@
+{
+  "sidecarVersion": 1,
+  "iteration": 7,
+  "loopType": "research",
+  "seal": {
+    "binding": {
+      "reference_version": 1,
+      "artifact_kind": "deep-research-branch-observation",
+      "digest_algorithm": "sha256",
+      "content_digest": "b0b3cf27aaf0663b46a410d7fab5966653385bcedef76ab444c693811286d945",
+      "qualified_digest": "sha256:b0b3cf27aaf0663b46a410d7fab5966653385bcedef76ab444c693811286d945",
+      "descriptor_version": 1,
+      "canonicalization_version": "deep-research-binding@1",
+      "descriptor_digest": "c63a7cb6b3c8597e1dc37bc2cfb285ed80d21fa2233fb327153adf0b11965192"
+    },
+    "files": {
+      "narrative": "c5d94856a004f4013d22519791e643b8bfa1dfb54c7f8a47368061531c4d8df8",
+      "delta": "4d513bb6b3306e33d3c713084b3e772437d07a36b0ce6e515bbc0e3aef9da810"
+    },
+    "material": {
+      "observationId": "evidence-seal",
+      "observationDigest": "c5d94856a004f4013d22519791e643b8bfa1dfb54c7f8a47368061531c4d8df8",
+      "observationRef": "artifact:evidence-seal",
+      "sourceArtifactDigest": "4d513bb6b3306e33d3c713084b3e772437d07a36b0ce6e515bbc0e3aef9da810",
+      "evidenceDigests": [
+        "c5d94856a004f4013d22519791e643b8bfa1dfb54c7f8a47368061531c4d8df8",
+        "4d513bb6b3306e33d3c713084b3e772437d07a36b0ce6e515bbc0e3aef9da810"
+      ],
+      "status": "observed",
+      "locator": {
+        "scheme": "file",
+        "locatorDigest": "0000000000000000000000000000000000000000000000000000000000000000",
+        "selector": "evidence/seal",
+        "revision": null
+      },
+      "analysisVersion": "analysis@1"
+    }
+  },
+  "citations": [
+    {
+      "findingId": "f-iter007-001",
+      "ref": ".skilled/skills/system-skilled-bots/mode-registry.json:63-66",
+      "excerptSha256": "9595ee2b0669f611f9e6324f67c3d797eacf864f2553870b878de765a470f76e",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter007-002",
+      "ref": ".skilled/skills/system-skilled-bots/mode-registry.json:43-46",
+      "excerptSha256": "d522848e247ef0c23c7555d8793928a2a226bef4b23eddb80f99e3d8dfba4e09",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter007-003",
+      "ref": ".skilled/skills/system-skilled-bots/mode-registry.json:9-9",
+      "excerptSha256": "2ba8288c88d54b7abb254dec72e1c7090523703105532b1717d75c991bed8b23",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter007-004",
+      "ref": ".skilled/skills/system-skilled-bots/mode-registry.json:83-86",
+      "excerptSha256": "f3dc5302f61550c4062a1387436ce10590a6cc59e1c031181c8a6c253687515f",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter007-005",
+      "ref": "specs/system-skilled-bots/context/Rupert/agents/life/src/brain/queue.ts:41-46",
+      "excerptSha256": "49f4573340644e87a82e1c2f3bcccc00a27a601c6fa3c2458c1378522afa1a73",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter007-006",
+      "ref": ".skilled/skills/system-skilled-bots/backend/lib/first-run-setup.ts:187-189",
+      "excerptSha256": "87c60efa20da0b52ec5eeeb42e4e94cb7a4bde9da8b3bb4c1d15c1ad513ecdb1",
+      "status": "bound"
+    }
+  ],
+  "readCoverage": {
+    "status": "deferred",
+    "logFormat": null
+  },
+  "findings": [
+    {
+      "findingId": "f-iter007-001",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter007-002",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter007-003",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter007-004",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter007-005",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter007-006",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    }
+  ],
+  "evidenceUse": {
+    "benchmarkGold": false,
+    "privateData": false
+  }
+}

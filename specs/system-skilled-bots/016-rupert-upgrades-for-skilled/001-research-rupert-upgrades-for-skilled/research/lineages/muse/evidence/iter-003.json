@@ -1,0 +1,112 @@
+{
+  "sidecarVersion": 1,
+  "iteration": 3,
+  "loopType": "research",
+  "seal": {
+    "binding": {
+      "reference_version": 1,
+      "artifact_kind": "deep-research-branch-observation",
+      "digest_algorithm": "sha256",
+      "content_digest": "a7d0ab3476fab89f6880c424de241a65c03d93499e6da2f7a4dac07ea92e783c",
+      "qualified_digest": "sha256:a7d0ab3476fab89f6880c424de241a65c03d93499e6da2f7a4dac07ea92e783c",
+      "descriptor_version": 1,
+      "canonicalization_version": "deep-research-binding@1",
+      "descriptor_digest": "f8bd36d3d888cb4f74ef3fdc5e573e9f17e8e0252beb138eb02a3ec42fd64291"
+    },
+    "files": {
+      "narrative": "8feb68ed57d56104bb242944348b57d8a836c70a4666402bbc5a102426331233",
+      "delta": "ad14118c3f6b31e267ef4b8d24bea169a07626a67b34bee232fbf746e0d8efe5"
+    },
+    "material": {
+      "observationId": "evidence-seal",
+      "observationDigest": "8feb68ed57d56104bb242944348b57d8a836c70a4666402bbc5a102426331233",
+      "observationRef": "artifact:evidence-seal",
+      "sourceArtifactDigest": "ad14118c3f6b31e267ef4b8d24bea169a07626a67b34bee232fbf746e0d8efe5",
+      "evidenceDigests": [
+        "8feb68ed57d56104bb242944348b57d8a836c70a4666402bbc5a102426331233",
+        "ad14118c3f6b31e267ef4b8d24bea169a07626a67b34bee232fbf746e0d8efe5"
+      ],
+      "status": "observed",
+      "locator": {
+        "scheme": "file",
+        "locatorDigest": "0000000000000000000000000000000000000000000000000000000000000000",
+        "selector": "evidence/seal",
+        "revision": null
+      },
+      "analysisVersion": "analysis@1"
+    }
+  },
+  "citations": [
+    {
+      "findingId": "f-iter003-001",
+      "ref": "specs/system-skilled-bots/context/Rupert/agents/life/src/miner/miner.ts:17-20",
+      "excerptSha256": "36033fa4a75a333c7364f7fe43d3bd157551317307888f3788516a2d33bc34ae",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter003-001",
+      "ref": ".skilled/skills/system-skilled-bots/backend/lib/memory.ts:34-38",
+      "excerptSha256": "208420a4a62ab69addbd22c0c532d7e9430704175c4e91cd7b052889b37f9efc",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter003-002",
+      "ref": "specs/system-skilled-bots/context/Rupert/agents/life/src/miner/miner.ts:44-48",
+      "excerptSha256": "f16467b2194840e72431d7094e1565721b2edb8a2218f99827b61759e849abc8",
+      "status": "quote_not_found"
+    },
+    {
+      "findingId": "f-iter003-003",
+      "ref": "specs/system-skilled-bots/context/Rupert/agents/life/src/miner/investigate.ts:97-100",
+      "excerptSha256": "35b0d7449dc7049580e02e4e3ac626deab14411457a9e42e477a14edaac4d678",
+      "status": "quote_not_found"
+    },
+    {
+      "findingId": "f-iter003-004",
+      "ref": "specs/system-skilled-bots/context/Rupert/agents/life/src/brain/queue.ts:38-42",
+      "excerptSha256": "0422854bc2dca86f39e3aa9678b167fd4fb4903b8b50ea96cf7607fbaf99dbfa",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter003-005",
+      "ref": "specs/system-skilled-bots/context/Rupert/agents/life/src/miner/miner.ts:28-32",
+      "excerptSha256": "893edec6d2eed437dafdc421d69977e845b3bbd2cb4751fa5686fba0226a30ac",
+      "status": "quote_not_found"
+    }
+  ],
+  "readCoverage": {
+    "status": "deferred",
+    "logFormat": null
+  },
+  "findings": [
+    {
+      "findingId": "f-iter003-001",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter003-002",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter003-003",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter003-004",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter003-005",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    }
+  ],
+  "evidenceUse": {
+    "benchmarkGold": false,
+    "privateData": false
+  }
+}

@@ -1,11 +1,11 @@
 {
   "counts": {
     "duplicate-phrase": 51,
-    "missing-frontmatter": 7528,
-    "ok": 22925,
+    "missing-frontmatter": 7529,
+    "ok": 22946,
     "valid-empty-list": 1574
   },
-  "documentsScanned": 32078,
+  "documentsScanned": 32100,
   "ignoredMalformedDocuments": 0,
   "ignoredPaths": [
     {
@@ -17,7 +17,7 @@
     "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/012-mcp-chrome-devtools-readme/context/seats/iter-002/deepseek.extracted.md"
   ],
   "malformedDocuments": 0,
-  "manifestHash": "3264c5dce0a9763ba3cf2fe0f70a6ab3deb79cb62dba2f9ebaf2a4c8464a8682",
+  "manifestHash": "f42833209983a5d98025c6aed290af9c85c42081f2d1791a06b360c35378f34d",
   "parserVersion": "1.0.0",
   "phraseQuality": {
     "documents": {
@@ -35,7 +35,7 @@
       "folder-token-fallback": 28,
       "generic-workflow-word": 3,
       "numeric-only": 27,
-      "ok": 49520,
+      "ok": 49546,
       "prose-sentence": 24,
       "single-token": 151,
       "stop-word-only": 1,
@@ -45310,6 +45310,12 @@
     {
       "category": "missing-frontmatter",
       "line": 1,
+      "path": "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/001-research-rupert-upgrades-for-skilled/research/research.md",
+      "reason": "no opening frontmatter delimiter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 1,
       "path": "specs/system-skilled-doctor/001-skill-and-overlay-build/005-barter-parity/research/research.md",
       "reason": "no opening frontmatter delimiter"
     },
@@ -58217,6 +58223,14 @@
       "reason": "excluded directory"
     },
     {
+      "path": "specs/cli-external-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/001-deep-research/research/lineages",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/cli-external-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/013-dsh-live-contract-pin/research/fanout-live-2",
+      "reason": "excluded directory"
+    },
+    {
       "path": "specs/commands/001-command-contract-reconciliation/scratch",
       "reason": "excluded directory"
     },
@@ -67873,6 +67887,42 @@
       "reason": "excluded directory"
     },
     {
+      "path": "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/001-research-rupert-upgrades-for-skilled/research/deep-research-audit-ledger",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/001-research-rupert-upgrades-for-skilled/research/deep-research-ledger",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/001-research-rupert-upgrades-for-skilled/research/lineages",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/001-research-rupert-upgrades-for-skilled/research/locks-and-fencing-v1",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/001-research-rupert-upgrades-for-skilled/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/002-watches-and-calm-notices/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/003-ready-made-bots/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/004-one-command-demo/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/005-host-and-queue-upkeep/scratch",
+      "reason": "excluded directory"
+    },
+    {
       "path": "specs/system-skilled-doctor/001-skill-and-overlay-build/001-skill-and-tag-move/scratch",
       "reason": "excluded directory"
     },
@@ -71634,6 +71684,14 @@
     },
     {
       "path": "specs/system-speckit/spec-authoring-and-continuity/003-weak-model-spec-authoring/review/lineages",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-speckit/spec-authoring-and-continuity/004-decision-capture/research/lineages",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-speckit/spec-authoring-and-continuity/004-decision-capture/review/lineages",
       "reason": "excluded directory"
     },
     {

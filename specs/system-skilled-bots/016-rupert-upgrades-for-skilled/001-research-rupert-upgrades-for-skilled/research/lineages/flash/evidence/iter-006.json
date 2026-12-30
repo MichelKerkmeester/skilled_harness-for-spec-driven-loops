@@ -1,0 +1,250 @@
+{
+  "sidecarVersion": 1,
+  "iteration": 6,
+  "loopType": "research",
+  "seal": {
+    "binding": {
+      "reference_version": 1,
+      "artifact_kind": "deep-research-branch-observation",
+      "digest_algorithm": "sha256",
+      "content_digest": "4f5ad8feb804147909171d226ccfafc9233a983fb3340e2bcd984256be092449",
+      "qualified_digest": "sha256:4f5ad8feb804147909171d226ccfafc9233a983fb3340e2bcd984256be092449",
+      "descriptor_version": 1,
+      "canonicalization_version": "deep-research-binding@1",
+      "descriptor_digest": "e6ecc94f02fefbc865917290261bd782987967d356cd354eb644bfbe9a66f31c"
+    },
+    "files": {
+      "narrative": "e1d191d676de7caf68be91f201576b281285f7eb4f0a3870c619df1e5c187a95",
+      "delta": "1534338730cd18d77624ea2fffe176b7debb39827af9c1e56848d61714a84f55"
+    },
+    "material": {
+      "observationId": "evidence-seal",
+      "observationDigest": "e1d191d676de7caf68be91f201576b281285f7eb4f0a3870c619df1e5c187a95",
+      "observationRef": "artifact:evidence-seal",
+      "sourceArtifactDigest": "1534338730cd18d77624ea2fffe176b7debb39827af9c1e56848d61714a84f55",
+      "evidenceDigests": [
+        "e1d191d676de7caf68be91f201576b281285f7eb4f0a3870c619df1e5c187a95",
+        "1534338730cd18d77624ea2fffe176b7debb39827af9c1e56848d61714a84f55"
+      ],
+      "status": "observed",
+      "locator": {
+        "scheme": "file",
+        "locatorDigest": "0000000000000000000000000000000000000000000000000000000000000000",
+        "selector": "evidence/seal",
+        "revision": null
+      },
+      "analysisVersion": "analysis@1"
+    }
+  },
+  "citations": [
+    {
+      "findingId": "f-iter006-001",
+      "ref": "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/clickup/catchup.ts:33-37",
+      "excerptSha256": "fe9e03b34fbbc1d36da52ebe5a113473ea2e26dfd485f6ba70db88f3ceca4f38",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter006-001",
+      "ref": "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/clickup/catchup.ts:50-54",
+      "excerptSha256": "2d679848d226c8a06574e4b415ae53fb862078981a7370bb8b6c4731b28d2c23",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter006-001",
+      "ref": "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/clickup/catchup.ts:105-112",
+      "excerptSha256": "8ba345f1f75840151b2237d97307a5565485bac2f5a8c26b519b1686e67b313d",
+      "status": "quote_not_found"
+    },
+    {
+      "findingId": "f-iter006-001",
+      "ref": ".skilled/skills/system-skilled-bots/backend/lib/event-intake.ts:702-707",
+      "excerptSha256": "c68779abbddd95f9ea26ef5787d876ead5cacbafe87690c661a5504605a7383b",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter006-001",
+      "ref": ".skilled/skills/system-skilled-bots/backend/lib/event-intake.ts:715-719",
+      "excerptSha256": "694a36302c3ab0457a8e8404bd19ac7df325728ddf5f0d0c3cd03d9d67556b84",
+      "status": "quote_not_found"
+    },
+    {
+      "findingId": "f-iter006-001",
+      "ref": ".skilled/skills/system-skilled-bots/backend/lib/event-poll-clickup.ts:483-484",
+      "excerptSha256": "60b5790ecee5a65a54aba74d1a4a9678ff718c28940f2ca384c43a2890d406e3",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter006-001",
+      "ref": ".skilled/skills/system-skilled-bots/backend/lib/request-record.ts:7-11",
+      "excerptSha256": "48b805f3a3cf4a34645452d43d470a18549cdd7f690a88a4966d4bc778866dd7",
+      "status": "quote_not_found"
+    },
+    {
+      "findingId": "f-iter006-002",
+      "ref": "specs/system-skilled-bots/context/Rupert/docs/testing.md:64-64",
+      "excerptSha256": "9ac9a686a0bd52aa6edd215ab38280e894a67316e7f54cb1a9014f517789cba2",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter006-002",
+      "ref": "specs/system-skilled-bots/context/Rupert/docs/testing.md:67-67",
+      "excerptSha256": "677976cc8415bfa837cb17b7ba7ed9a56e5f719f36869429573fb828282f3332",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter006-002",
+      "ref": "specs/system-skilled-bots/context/Rupert/docs/testing.md:71-71",
+      "excerptSha256": "af59f7034ddc8a5410d899d05b24f639e452fffc2ccb96f6747317aacb485023",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter006-002",
+      "ref": "specs/system-skilled-bots/context/Rupert/.github/workflows/whole-swarm.yml:3-5",
+      "excerptSha256": "dc3503966e13d9a3c899980d8229503da78c5f8a0ae1a6103c482608b9075347",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter006-002",
+      "ref": "specs/system-skilled-bots/context/Rupert/.github/workflows/whole-swarm.yml:47-47",
+      "excerptSha256": "f23d61a5fdf040832012e6b4045105bff6a5f60563294f180a2c252a91be957e",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter006-002",
+      "ref": ".github/workflows/bots-runtime.yml:7-8",
+      "excerptSha256": "a95f4e47302ab6d542dfefb088ca32ddd8324879e6f9898c5af655a9cc1f7157",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter006-002",
+      "ref": ".github/workflows/bots-image.yml:71-71",
+      "excerptSha256": "31ef10165fe98492a75234e221d538925dc4007bfd24de8f56275ef977e9f564",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter006-002",
+      "ref": ".skilled/skills/system-skilled-bots/backend/README.md:79-79",
+      "excerptSha256": "1333bd6f07b344835c4ba56f704e50a0ee8aab87ee0c38a3ac1ec70ff373b859",
+      "status": "quote_not_found"
+    },
+    {
+      "findingId": "f-iter006-003",
+      "ref": "specs/system-skilled-bots/context/Rupert/docs/testing.md:60-60",
+      "excerptSha256": "466a5d01a9e9feedb45aa8d60793d068bff027f7e9aff7c0074d09791fe8653a",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter006-003",
+      "ref": ".github/workflows/bots-runtime.yml:213-215",
+      "excerptSha256": "f3ba635e4ed37cd267e7d7a0fc567f803a00259a0e22e3a3bf190a9020ef9570",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter006-003",
+      "ref": ".github/workflows/bots-runtime.yml:256-260",
+      "excerptSha256": "b4cbc0453e9a15c4d915273f14aa08eca7aa9052a3f496478baa5e1b70c78a91",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter006-003",
+      "ref": ".github/workflows/bots-runtime.yml:265-267",
+      "excerptSha256": "7cdcf7d6fabfb86e8e68d72321fcc26deb32c2d2885c851c48271dbf7d7457b5",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter006-003",
+      "ref": "specs/system-skilled-bots/005-bots-refinement-research/029-test-suite-slimming-pass-2/implementation-summary.md:109-109",
+      "excerptSha256": "44a052dc3658b084db0ca6bac3dc73a4e169d7e1ec88f1cd8662530a54e9a6b1",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter006-004",
+      "ref": "specs/system-skilled-bots/context/Rupert/scripts/affected.mjs:2-3",
+      "excerptSha256": "24b573e6a8f36b16389acd6670179812a158a162a4d6b3237aa62058818b5d66",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter006-004",
+      "ref": "specs/system-skilled-bots/context/Rupert/scripts/affected.mjs:41-46",
+      "excerptSha256": "e32f3ccd256ec07c0fd0ce40dc8863c4372540e5b8c6d099dc623251c22db95f",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter006-004",
+      "ref": ".github/workflows/bots-runtime.yml:14-15",
+      "excerptSha256": "e83efe6adb21fbee5801661ab7e650dfb6db0d7a6ac52d9eec1c9e90ba1450d5",
+      "status": "quote_not_found"
+    },
+    {
+      "findingId": "f-iter006-004",
+      "ref": ".github/workflows/bots-runtime.yml:29-29",
+      "excerptSha256": "3fe4cf3d9fa8d313374b0061d4f8f34f249e99f93323b8583cb4131a44d71723",
+      "status": "quote_not_found"
+    },
+    {
+      "findingId": "f-iter006-005",
+      "ref": ".skilled/skills/system-skilled-bots/backend/lib/request-record.ts:5-11",
+      "excerptSha256": "b4aa1808a90a29f6d338ad10b5b8641b9686b8c0ac7f44dffd0011087e4f0200",
+      "status": "quote_not_found"
+    },
+    {
+      "findingId": "f-iter006-005",
+      "ref": ".skilled/skills/system-skilled-bots/backend/lib/request-drain.ts:11-17",
+      "excerptSha256": "420711631534d57ce681a7124ca2a58a6a9bab47102fc09fa91a4d7b33d24341",
+      "status": "quote_not_found"
+    },
+    {
+      "findingId": "f-iter006-005",
+      "ref": ".skilled/skills/system-skilled-bots/backend/lib/request-drain.ts:240-240",
+      "excerptSha256": "63741df0c3b5748f4b1ac7f18038501914a41c45fb30edcff827fe42137b8699",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter006-005",
+      "ref": ".skilled/skills/system-skilled-bots/backend/lib/channel-matrix.ts:785-786",
+      "excerptSha256": "048c0fe6b95bfb0b64a0e7b6fee859a4f2b98ccf7cb11014e6b28105ae216696",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter006-005",
+      "ref": "specs/system-skilled-bots/context/Rupert/agents/otto/functions/src/services/ingest.ts:242-245",
+      "excerptSha256": "a2600a27cb4e2df294fc5a3b54f39eb09cc2e8f94d9bc455a34b0734cfd46c8f",
+      "status": "bound"
+    }
+  ],
+  "readCoverage": {
+    "status": "deferred",
+    "logFormat": null
+  },
+  "findings": [
+    {
+      "findingId": "f-iter006-001",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter006-002",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter006-003",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter006-004",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter006-005",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    }
+  ],
+  "evidenceUse": {
+    "benchmarkGold": false,
+    "privateData": false
+  }
+}

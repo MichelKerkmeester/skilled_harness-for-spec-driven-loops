@@ -1,0 +1,51 @@
+{
+  "run_id": "1798611591577-7w5mcu",
+  "loop_type": "research",
+  "spec_folder": "/Users/michelkerkmeester/MEGA/Development/Skilled/specs/system-skilled-bots/016-rupert-upgrades-for-skilled/001-research-rupert-upgrades-for-skilled",
+  "base_artifact_dir": "/Users/michelkerkmeester/MEGA/Development/Skilled/specs/system-skilled-bots/016-rupert-upgrades-for-skilled/001-research-rupert-upgrades-for-skilled/research",
+  "total_cli_lineages": 1,
+  "orphaned_lineages": [],
+  "total": 2,
+  "succeeded": 2,
+  "failed": 0,
+  "all_failed": false,
+  "completed_with_containment_advisory": 1,
+  "concurrency": {
+    "configured": 2,
+    "observed_peak": 1,
+    "mean_in_flight": 1
+  },
+  "preempted": 0,
+  "gauges": {
+    "lag": 0,
+    "pending": 0,
+    "failed": 0
+  },
+  "failure_classes": {
+    "timeout": 0,
+    "exit": 0,
+    "salvage_miss": 0,
+    "artifact_miss": 0,
+    "projection_refusal": 0,
+    "unattributed_state_log": 0,
+    "needs_input": 0,
+    "quota": 0,
+    "rate_limit": 0
+  },
+  "lineages": [
+    {
+      "label": "muse",
+      "status": "succeeded",
+      "failure_class": null,
+      "exit_code": null,
+      "rerun_command": null
+    },
+    {
+      "label": "flash",
+      "status": "succeeded",
+      "failure_class": null,
+      "exit_code": 0,
+      "rerun_command": null
+    }
+  ]
+}

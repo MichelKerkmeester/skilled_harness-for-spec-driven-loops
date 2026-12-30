@@ -1,0 +1,255 @@
+{
+  "sidecarVersion": 1,
+  "iteration": 1,
+  "loopType": "research",
+  "seal": {
+    "binding": {
+      "reference_version": 1,
+      "artifact_kind": "deep-research-branch-observation",
+      "digest_algorithm": "sha256",
+      "content_digest": "2548d525e5c666e975b4a718361eb49525171b7d948c5d100526b850f8aa9bda",
+      "qualified_digest": "sha256:2548d525e5c666e975b4a718361eb49525171b7d948c5d100526b850f8aa9bda",
+      "descriptor_version": 1,
+      "canonicalization_version": "deep-research-binding@1",
+      "descriptor_digest": "d82b27db3dd44fbbd88cd111b362040c790ea55fe57293ba634eef76d7fbe065"
+    },
+    "files": {
+      "narrative": "4380cb87784c520a45baff4e5d3cfab081e3904b2dffbd63d9187267ded110f6",
+      "delta": "ece3feebefc32ce1ff50e63ebe2977a734c4d81d99452eb355bbe174d729547b"
+    },
+    "material": {
+      "observationId": "evidence-seal",
+      "observationDigest": "4380cb87784c520a45baff4e5d3cfab081e3904b2dffbd63d9187267ded110f6",
+      "observationRef": "artifact:evidence-seal",
+      "sourceArtifactDigest": "ece3feebefc32ce1ff50e63ebe2977a734c4d81d99452eb355bbe174d729547b",
+      "evidenceDigests": [
+        "4380cb87784c520a45baff4e5d3cfab081e3904b2dffbd63d9187267ded110f6",
+        "ece3feebefc32ce1ff50e63ebe2977a734c4d81d99452eb355bbe174d729547b"
+      ],
+      "status": "observed",
+      "locator": {
+        "scheme": "file",
+        "locatorDigest": "0000000000000000000000000000000000000000000000000000000000000000",
+        "selector": "evidence/seal",
+        "revision": null
+      },
+      "analysisVersion": "analysis@1"
+    }
+  },
+  "citations": [
+    {
+      "findingId": "f-iter001-001",
+      "ref": "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/attention/prompts.ts:57-57",
+      "excerptSha256": "a9b269d7291ecea1a095fc27d39815d3d439b0dbc7fcf0b5474f62a3fa90c48a",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter001-001",
+      "ref": "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/attention/prompts.ts:76-76",
+      "excerptSha256": "1e97d24e078b2502145768f3aafbbddb1427e375db9e17e4eac0662387c7cd34",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter001-001",
+      "ref": "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/attention/detectors/followthrough.ts:25-25",
+      "excerptSha256": "886ea9f7e8b7d960c6548aa4329b722881ea325a6c3cb73a1c7ca03b45ecfcd8",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter001-001",
+      "ref": "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/attention/registry.ts:58-58",
+      "excerptSha256": "5e1a48356df5dca4777cfc4840e5ecd84b0b2a9620deab074760d672c84ea624",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter001-001",
+      "ref": ".skilled/skills/system-skilled-bots/skilled-bot-creation/references/bot-definition.md:54-54",
+      "excerptSha256": "49f19c10f34d0e141a7566a4b73626ef52ea8e4f74d82a6d93943ac862e915d3",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter001-001",
+      "ref": ".skilled/skills/system-skilled-bots/backend/lib/channel-email.ts:15-16",
+      "excerptSha256": "df5c0344f7f94926139be09ebe60e66700d3e5f475aae250f95f685ce71a4940",
+      "status": "quote_not_found"
+    },
+    {
+      "findingId": "f-iter001-002",
+      "ref": "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/clickup/ticket-prompts.ts:23-23",
+      "excerptSha256": "f9962e211946621878eeb81e38be469361e0658c6032429f7da25e7705a0a781",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter001-002",
+      "ref": "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/clickup/ticket-prompts.ts:33-33",
+      "excerptSha256": "a4a083bed5e560155558183869aac31d1552015f8b76bf2d9b4f896f548b84e2",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter001-002",
+      "ref": "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/transcript/duplicate-guard.ts:6-6",
+      "excerptSha256": "70af025b19d8a2f308c9daae59676e776e88e01d0304b4372da3063fdc7ddb85",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter001-002",
+      "ref": "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/transcript/duplicate-guard.ts:46-46",
+      "excerptSha256": "f52857bc4dcfae0babc6b3f99038c2ab54e3b00736cd7188a543eb4832af5867",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter001-002",
+      "ref": ".skilled/skills/system-skilled-bots/backend/lib/event-poll-clickup.ts:5-7",
+      "excerptSha256": "d7e373ccd960d0e30b5219f722ff5d921b8f558d81409cb64cb4ac8f6ea3d8ca",
+      "status": "quote_not_found"
+    },
+    {
+      "findingId": "f-iter001-002",
+      "ref": ".skilled/skills/system-skilled-bots/backend/lib/skill-proposal.ts:5-7",
+      "excerptSha256": "e18195bb56f4285acd39b56b43436555c1e55cc284a4a2b1474af13e1976f52d",
+      "status": "quote_not_found"
+    },
+    {
+      "findingId": "f-iter001-003",
+      "ref": "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/gmail/draft-outcome.ts:26-26",
+      "excerptSha256": "8ca1b311e96cdae8d654485e9c6fa3a27dfac9159da431b8e6ad60c9cee662e5",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter001-003",
+      "ref": "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/hil/retriever.ts:15-15",
+      "excerptSha256": "b1b78be4569d72a7bed8af699fe14afdc87493d1ce31ef4b477da5e4d4fe91c1",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter001-003",
+      "ref": "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/personas/extractor.ts:20-22",
+      "excerptSha256": "dd6e05ac0aac852350600ae4de93c1bf09d8421b6b25c6a1f535ba992487030f",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter001-003",
+      "ref": ".skilled/skills/system-skilled-bots/backend/lib/memory.ts:28-28",
+      "excerptSha256": "efd8d9a030dc1a16d38eb9227569fedde24a235bfdbb2db1ab3facf91ae1d605",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter001-003",
+      "ref": ".skilled/skills/system-skilled-bots/backend/lib/memory.ts:37-38",
+      "excerptSha256": "5d750fc17d9f0710c355a84d400c6d65abca1c35ff90e6ad20ae506453e3db09",
+      "status": "quote_not_found"
+    },
+    {
+      "findingId": "f-iter001-003",
+      "ref": ".skilled/skills/system-skilled-bots/USER-GUIDE.md:892-892",
+      "excerptSha256": "85516c8b58fe84fc3850ed3f9415a098b763cb065285644074bef956d61aa84f",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter001-004",
+      "ref": "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/gmail/response-mode.ts:4-5",
+      "excerptSha256": "4b5fe8589cdad4169382d1119a75e14aa38e12a302b013617ffe1f5d43c4a4a1",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter001-004",
+      "ref": "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/firestore/auto-send-queue.ts:10-10",
+      "excerptSha256": "d28da8380837790f9c543e69c1ebb7900cd8c2786f7b7013bc03806381d3d758",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter001-004",
+      "ref": "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/firestore/auto-send-queue.ts:44-44",
+      "excerptSha256": "cfa265e9dec40ad30ec27621af060bfe4c34266907b0c0d86eb1b17f1b065afb",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter001-004",
+      "ref": ".skilled/skills/system-skilled-bots/backend/lib/needs-you.ts:5-7",
+      "excerptSha256": "4a52dcd27c6c83a5601a93da725027cfe08a268d810b3a93b08c1c318aa84a17",
+      "status": "quote_not_found"
+    },
+    {
+      "findingId": "f-iter001-004",
+      "ref": ".skilled/skills/system-skilled-bots/backend/lib/approval-ladder.ts:8-10",
+      "excerptSha256": "6bd07d3a2676aa2b98008a68eebbe0749d97246990b1ed27132db1a3145c4645",
+      "status": "quote_not_found"
+    },
+    {
+      "findingId": "f-iter001-005",
+      "ref": "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/calendar/scorer.ts:31-33",
+      "excerptSha256": "e110debcd0283056df368892a52ff9ed15ce8358040637eb8e15faa2682c2036",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter001-005",
+      "ref": "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/calendar/scorer.ts:60-62",
+      "excerptSha256": "e6f1a8f54b7a1f66dfd1ecd0bce1acdd6cf3f9fcf2f188a660cfa2bc10b8b137",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter001-005",
+      "ref": ".skilled/skills/system-skilled-bots/skilled-bot-creation/references/bot-definition.md:52-52",
+      "excerptSha256": "7ac8440f100d6bd009b48f7f2f336b620044648eb1f2ae044e601e75192d030e",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter001-006",
+      "ref": "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/clickup/direct-release.ts:5-5",
+      "excerptSha256": "cd90196e4971536ca313dab6e3a3a329e3956239c73947ae0a3f087bd22dcdb7",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter001-006",
+      "ref": "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/clickup/direct-release.ts:13-18",
+      "excerptSha256": "b4f7c09378ee27716379685bb4d0131f62cc6017f25e612e785c8c9cad151a45",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter001-006",
+      "ref": "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/firestore/auto-send-queue.ts:35-40",
+      "excerptSha256": "f4fafe8cb7c8b7d6a9b5ff5133e614d67f5d190d8499cbc174fbc64f0ed14d45",
+      "status": "bound"
+    }
+  ],
+  "readCoverage": {
+    "status": "deferred",
+    "logFormat": null
+  },
+  "findings": [
+    {
+      "findingId": "f-iter001-001",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter001-002",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter001-003",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter001-004",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter001-005",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter001-006",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    }
+  ],
+  "evidenceUse": {
+    "benchmarkGold": false,
+    "privateData": false
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "specFolder": "system-skilled-bots/016-rupert-upgrades-for-skilled/002-watches-and-calm-notices",
+  "description": "Phase 2: watches-and-calm-notices",
+  "keywords": [
+    "phase",
+    "watches-and-calm-notices"
+  ],
+  "lastUpdated": "2026-12-30T06:46:46.295Z",
+  "specId": "002",
+  "folderSlug": "watches-and-calm-notices",
+  "parentChain": [
+    "system-skilled-bots",
+    "016-rupert-upgrades-for-skilled"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "1"
+}

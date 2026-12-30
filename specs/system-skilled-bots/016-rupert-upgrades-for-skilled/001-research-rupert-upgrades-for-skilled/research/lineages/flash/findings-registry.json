@@ -1,0 +1,2504 @@
+{
+  "sessionId": "fanout-flash-1798611591577-7w5mcu",
+  "parentSessionId": null,
+  "lineageMode": "new",
+  "generation": 1,
+  "continuedFromRun": null,
+  "terminalStop": {
+    "stopReason": "maxIterationsReached",
+    "totalIterations": 7,
+    "answeredCount": 7,
+    "totalQuestions": 7,
+    "timestamp": "2026-12-30T06:41:22.785Z"
+  },
+  "keyQuestions": [
+    {
+      "id": "question-1-pm-mail-and-transcripts-to-tickets-missed-commitments-drafts-in-the-user-s-voice",
+      "inboxId": null,
+      "text": "PM: mail and transcripts to tickets, missed commitments, drafts in the user's voice, approval before sending, ClickUp and calendar - what transfers?",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 1,
+      "resolved": true
+    },
+    {
+      "id": "question-2-demo-with-invented-data-simulators-scripts-local-and-how-a-new-user-tries-it-wit",
+      "inboxId": null,
+      "text": "Demo with invented data, simulators, scripts/local, and how a new user tries it with no key - what transfers?",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 2,
+      "resolved": true
+    },
+    {
+      "id": "question-3-install-deploy-provisioning-updates-health-checks-and-recovery-what-transfers",
+      "inboxId": null,
+      "text": "Install, deploy, provisioning, updates, health checks and recovery - what transfers?",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 3,
+      "resolved": true
+    },
+    {
+      "id": "question-4-phone-app-push-notification-channels-quiet-hours-voice-and-the-web-app-what-tran",
+      "inboxId": null,
+      "text": "Phone app, push, notification channels, quiet hours, voice and the web app - what transfers?",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 4,
+      "resolved": true
+    },
+    {
+      "id": "question-5-surfaces-and-home-protocol-schemas-code-generation-presenters-capability-gateway",
+      "inboxId": null,
+      "text": "Surfaces and Home: protocol schemas, code generation, presenters, capability gateway, prediction backtests against the past - what transfers?",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 5,
+      "resolved": true
+    },
+    {
+      "id": "question-6-test-strategy-contract-tests-failure-handling-retries-idempotence-queues-and-sch",
+      "inboxId": null,
+      "text": "Test strategy, contract tests, failure handling, retries, idempotence, queues and schedules - what transfers?",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 6,
+      "resolved": true
+    },
+    {
+      "id": "question-7-attack-own-findings-re-open-cited-lines-both-sides-drop-what-already-exists-or-i",
+      "inboxId": null,
+      "text": "Attack own findings: re-open cited lines both sides, drop what already exists or is planned, rank the rest.",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 7,
+      "resolved": true
+    }
+  ],
+  "openQuestions": [],
+  "resolvedQuestions": [
+    {
+      "id": "question-1-pm-mail-and-transcripts-to-tickets-missed-commitments-drafts-in-the-user-s-voice",
+      "inboxId": null,
+      "text": "PM: mail and transcripts to tickets, missed commitments, drafts in the user's voice, approval before sending, ClickUp and calendar - what transfers?",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 1
+    },
+    {
+      "id": "question-2-demo-with-invented-data-simulators-scripts-local-and-how-a-new-user-tries-it-wit",
+      "inboxId": null,
+      "text": "Demo with invented data, simulators, scripts/local, and how a new user tries it with no key - what transfers?",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 2
+    },
+    {
+      "id": "question-3-install-deploy-provisioning-updates-health-checks-and-recovery-what-transfers",
+      "inboxId": null,
+      "text": "Install, deploy, provisioning, updates, health checks and recovery - what transfers?",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 3
+    },
+    {
+      "id": "question-4-phone-app-push-notification-channels-quiet-hours-voice-and-the-web-app-what-tran",
+      "inboxId": null,
+      "text": "Phone app, push, notification channels, quiet hours, voice and the web app - what transfers?",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 4
+    },
+    {
+      "id": "question-5-surfaces-and-home-protocol-schemas-code-generation-presenters-capability-gateway",
+      "inboxId": null,
+      "text": "Surfaces and Home: protocol schemas, code generation, presenters, capability gateway, prediction backtests against the past - what transfers?",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 5
+    },
+    {
+      "id": "question-6-test-strategy-contract-tests-failure-handling-retries-idempotence-queues-and-sch",
+      "inboxId": null,
+      "text": "Test strategy, contract tests, failure handling, retries, idempotence, queues and schedules - what transfers?",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 6
+    },
+    {
+      "id": "question-7-attack-own-findings-re-open-cited-lines-both-sides-drop-what-already-exists-or-i",
+      "inboxId": null,
+      "text": "Attack own findings: re-open cited lines both sides, drop what already exists or is planned, rank the rest.",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 7
+    }
+  ],
+  "carriedForwardOpenQuestions": [],
+  "uncoveredQuestions": [],
+  "keyFindings": [
+    {
+      "id": "finding-1-4-adapt-freshness-and-re-review-on-outbound-drafts-keep-approval-mandatory-rupert-",
+      "text": "Adapt freshness and re-review on outbound drafts, keep approval mandatory. Rupert defaults to a draft and auto-sends only when a brand's response mode is `automated`; the queue marks a reply older than 24 hours stale, and a reply without thread-context tracking is parked for a fresh review instead of sent. [SOURCE: specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/gmail/response-mode.ts:4] [SOURCE: specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/firestore/auto-send-queue.ts:10] [SOURCE: specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/firestore/auto-send-queue.ts:43] [SOURCE: specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/firestore/auto-send-queue.ts:44] Ours today: an unattended run that needs a human decision leaves one needs-you item under the user-level state root, and open items already expire. [SOURCE: .skilled/skills/system-skilled-bots/backend/lib/needs-you.ts:5] Our approval ladder already names four rungs, but rungs 2 to 4 (rule, auto-review, extra-vigilant) are not implemented and never returned. [SOURCE: .skilled/skills/system-skilled-bots/backend/lib/approval-ladder.ts:8] Gain: a stale draft can never be sent on an old thread and a later run does not silently reuse an old approval. Smallest build: give a proposed outbound draft record a 24 hour freshness stamp and re-open it as a fresh needs-you item when stale; no auto-send path in core, because approvals stay. Effort S. Risks: expiry must be shown clearly so the operator knows why a draft needs a new yes. Verdict: adapt.",
+      "addedAtIteration": 1,
+      "sources": [
+        "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/attention/prompts.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/attention/detectors/followthrough.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/attention/registry.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/gmail/draft-outcome.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/gmail/response-mode.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/hil/retriever.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/personas/extractor.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/clickup/ticket-prompts.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/clickup/direct-release.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/transcript/duplicate-guard.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/calendar/scorer.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/firestore/auto-send-queue.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/channel-email.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/needs-you.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/approval-ladder.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/memory.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/skill-proposal.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/event-poll-clickup.ts",
+        ".skilled/skills/system-skilled-bots/skilled-bot-creation/references/bot-definition.md",
+        ".skilled/skills/system-skilled-bots/USER-GUIDE.md:892"
+      ]
+    },
+    {
+      "id": "finding-1-3-adapt-reply-style-learning-from-the-operator-s-edits-as-a-recipe-plus-one-small-",
+      "text": "Adapt reply-style learning from the operator's edits as a recipe plus one small helper. Rupert classifies each draft's outcome by edit distance: sent as written at 0.10 or less, sent-edited at 0.60 or less, otherwise own-reply. [SOURCE: specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/gmail/draft-outcome.ts:24] Only low-edit pairs become few-shot examples (minimum corpus 2, fetch limit 60, body cap 350 chars). [SOURCE: specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/hil/retriever.ts:15] Persona extraction caches for 30 days from up to 50 inbound and 20 sent replies. [SOURCE: specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/personas/extractor.ts:20] [SOURCE: specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/personas/extractor.ts:22] Ours today: memory has exactly four entry types (`user`, `general`, `feedback`, `reference`) and every entry is a fact an operator confirmed, not an instruction. [SOURCE: .skilled/skills/system-skilled-bots/backend/lib/memory.ts:27] [SOURCE: .skilled/skills/system-skilled-bots/backend/lib/memory.ts:37] A confirmed memory proposal is already one of our needs-you item kinds and appends one entry to the proposing bot's memory file. [SOURCE: .skilled/skills/system-skilled-bots/USER-GUIDE.md:892] Gain: a bot's drafts sound more like the operator over time without a hidden persona store. Smallest build: recipe BOT.md that compares its last draft with what the operator actually sent and asks, through a memory proposal, for one `feedback` memory entry when the change is material; later a small edit-ratio helper beside memory. No new mode. Effort S. Risks: sending real text to a model must stay inside the same run as the draft and never quote secrets; keep entries short because the memory file is capped at 60 entries and 3600 bytes. Verdict: adapt.",
+      "addedAtIteration": 1,
+      "sources": [
+        "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/attention/prompts.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/attention/detectors/followthrough.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/attention/registry.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/gmail/draft-outcome.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/gmail/response-mode.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/hil/retriever.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/personas/extractor.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/clickup/ticket-prompts.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/clickup/direct-release.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/transcript/duplicate-guard.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/calendar/scorer.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/firestore/auto-send-queue.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/channel-email.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/needs-you.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/approval-ladder.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/memory.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/skill-proposal.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/event-poll-clickup.ts",
+        ".skilled/skills/system-skilled-bots/skilled-bot-creation/references/bot-definition.md",
+        ".skilled/skills/system-skilled-bots/USER-GUIDE.md:892"
+      ]
+    },
+    {
+      "id": "finding-1-2-adapt-the-transcript-to-ticket-approval-pattern-not-the-gmail-writer-rupert-s-ti",
+      "text": "Adapt the transcript-to-ticket approval pattern, not the Gmail writer. Rupert's ticket prompt makes a strict JSON description (`what`, `action_needed`, optional `context`) with hard rules to never quote the email and stay under 100 words. [SOURCE: specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/clickup/ticket-prompts.ts:20] [SOURCE: specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/clickup/ticket-prompts.ts:23] [SOURCE: specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/clickup/ticket-prompts.ts:33] Transcript pushes normalise titles with NFKC, trim and collapse spaces before comparing with open ClickUp tasks, and claim a title in a transaction so a double push becomes one duplicate result. [SOURCE: specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/transcript/duplicate-guard.ts:6] [SOURCE: specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/transcript/duplicate-guard.ts:42] [SOURCE: specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/transcript/duplicate-guard.ts:57] Ours today: our ClickUp polling only reads tasks updated since the last pass and queues matching bots; we have no writer from transcripts or mail into ClickUp. [SOURCE: .skilled/skills/system-skilled-bots/backend/lib/event-poll-clickup.ts:5] Our existing proposal pattern already does draft-plus-review well: a draft and its record live under the state root until the operator approves it, with one needs-you item pinned to the target revision. [SOURCE: .skilled/skills/system-skilled-bots/backend/lib/skill-proposal.ts:5] Gain: meetings and mail can become proposed tickets in one review list, with no double tickets. Smallest build: extend execution mode with `backend/lib/ticket-proposal.ts`, copying the proposal-file shape (draft JSON, proposal record, answer pinned to revision) and a title normaliser and duplicate check against open ClickUp task titles, surfaced as `bots ticket propose` and a needs-you item. No new mode. Effort M. Risks: ClickUp token handling must use the existing vault and the outbound call must run in the operator-side CLI, never inside a bot run. Verdict: adapt.",
+      "addedAtIteration": 1,
+      "sources": [
+        "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/attention/prompts.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/attention/detectors/followthrough.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/attention/registry.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/gmail/draft-outcome.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/gmail/response-mode.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/hil/retriever.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/personas/extractor.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/clickup/ticket-prompts.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/clickup/direct-release.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/transcript/duplicate-guard.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/calendar/scorer.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/firestore/auto-send-queue.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/channel-email.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/needs-you.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/approval-ladder.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/memory.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/skill-proposal.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/event-poll-clickup.ts",
+        ".skilled/skills/system-skilled-bots/skilled-bot-creation/references/bot-definition.md",
+        ".skilled/skills/system-skilled-bots/USER-GUIDE.md:892"
+      ]
+    },
+    {
+      "id": "finding-1-5-later-meeting-slot-scoring-not-calendar-booking-rupert-scores-free-slots-with-ha",
+      "text": "Later: meeting slot scoring, not calendar booking. Rupert scores free slots with hard blocks for the operator and client day preferences and a spread rule that spreads three choices across days and hours. [SOURCE: specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/calendar/scorer.ts:24] [SOURCE: specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/calendar/scorer.ts:60] Ours today: schedules are cron starts with a 15 minute floor, and no calendar or availability module exists in `backend/lib` (search for `calendar` or `ical` hit no module). [SOURCE: .skilled/skills/system-skilled-bots/skilled-bot-creation/references/bot-definition.md:52] Gain: when a bot proposes meeting times, the choices respect working hours and are not three back-to-back slots. Smallest build: a pure helper and a recipe that reads an operator-supplied availability file; no live calendar connection. Effort M because the availability input and booking flow do not exist. Risks: a live calendar connector needs its own auth and open-port-free design, so defer it. Verdict: later.",
+      "addedAtIteration": 1,
+      "sources": [
+        "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/attention/prompts.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/attention/detectors/followthrough.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/attention/registry.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/gmail/draft-outcome.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/gmail/response-mode.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/hil/retriever.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/personas/extractor.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/clickup/ticket-prompts.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/clickup/direct-release.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/transcript/duplicate-guard.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/calendar/scorer.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/firestore/auto-send-queue.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/channel-email.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/needs-you.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/approval-ladder.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/memory.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/skill-proposal.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/event-poll-clickup.ts",
+        ".skilled/skills/system-skilled-bots/skilled-bot-creation/references/bot-definition.md",
+        ".skilled/skills/system-skilled-bots/USER-GUIDE.md:892"
+      ]
+    },
+    {
+      "id": "finding-1-6-named-and-declined-rupert-s-per-brand-auto-send-queue-direct-release-clickup-tag",
+      "text": "Named and declined: Rupert's per-brand auto-send queue, direct-release ClickUp tag and Gmail draft writer. [SOURCE: specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/clickup/direct-release.ts:3] [SOURCE: specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/firestore/auto-send-queue.ts:31] The auto-send path breaks our fixed rule that approvals stay, and the Gmail and Firestore writers break the no-Firebase file-state rule. The good part kept above is the freshness bound and the review hold for stale items. Verdict: no.",
+      "addedAtIteration": 1,
+      "sources": [
+        "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/attention/prompts.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/attention/detectors/followthrough.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/attention/registry.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/gmail/draft-outcome.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/gmail/response-mode.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/hil/retriever.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/personas/extractor.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/clickup/ticket-prompts.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/clickup/direct-release.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/transcript/duplicate-guard.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/calendar/scorer.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/firestore/auto-send-queue.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/channel-email.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/needs-you.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/approval-ladder.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/memory.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/skill-proposal.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/event-poll-clickup.ts",
+        ".skilled/skills/system-skilled-bots/skilled-bot-creation/references/bot-definition.md",
+        ".skilled/skills/system-skilled-bots/USER-GUIDE.md:892"
+      ]
+    },
+    {
+      "id": "finding-1-1-take-as-a-recipe-first-pm-follow-through-audit-rupert-audits-a-client-email-thre",
+      "text": "Take as a recipe first (PM follow-through audit). Rupert audits a client email thread that has no linked ClickUp task and asks a model for exactly one verdict: commitment-dropped or buried-request, with the exact sentence as evidence, after a grace window. A dropped-ball finding auto-resolves once a linked task exists. [SOURCE: specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/attention/prompts.ts:57] [SOURCE: specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/attention/prompts.ts:60] [SOURCE: specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/attention/prompts.ts:76] [SOURCE: specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/attention/detectors/followthrough.ts:18] [SOURCE: specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/attention/registry.ts:56] Ours today: an event trigger source may only be `clickup`, and any other source is refused. [SOURCE: .skilled/skills/system-skilled-bots/skilled-bot-creation/references/bot-definition.md:54] Email is only an answer channel on the mail tier, which may answer a prompt and never start a run or chat. [SOURCE: .skilled/skills/system-skilled-bots/backend/lib/channel-email.ts:15] There is no mail or thread reader in the runtime (search for `follow.?up|commitment|transcript|persona` in `backend/lib` found no matching module). Gain: the operator learns what a bot or a person promised in writing and did not do, before the client notices. Smallest build: a recipe BOT.md on a cron start that reads thread export files the operator puts under the state root and writes one verdict per thread, then emits one needs-you item per hit. No new mode and no mail login in core; a real mailbox connector is a later extension. Effort S. Risks: the export step is manual until a mail source exists; the model can over-flag, so the prompt's do-not-flag rules and the exact-sentence evidence requirement must be kept. Verdict: take (recipe now, mailbox intake later).",
+      "addedAtIteration": 1,
+      "sources": [
+        "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/attention/prompts.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/attention/detectors/followthrough.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/attention/registry.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/gmail/draft-outcome.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/gmail/response-mode.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/hil/retriever.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/personas/extractor.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/clickup/ticket-prompts.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/clickup/direct-release.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/transcript/duplicate-guard.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/calendar/scorer.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/firestore/auto-send-queue.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/channel-email.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/needs-you.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/approval-ladder.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/memory.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/skill-proposal.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/event-poll-clickup.ts",
+        ".skilled/skills/system-skilled-bots/skilled-bot-creation/references/bot-definition.md",
+        ".skilled/skills/system-skilled-bots/USER-GUIDE.md:892"
+      ]
+    },
+    {
+      "id": "finding-2-2-adapt-as-a-demo-only-stand-in-and-only-if-the-operator-chooses-rupert-s-pretend-",
+      "text": "Adapt as a demo-only stand-in, and only if the operator chooses: Rupert's pretend model. `--model pretend` is the default, free, and asks no model; it fills a required tool call from the schema or returns a scripted answer from `answers.cjs`, and its own comment says it proves only the plumbing, never the quality of an answer. [SOURCE: specs/system-skilled-bots/context/Rupert/scripts/local/run.cjs:23] [SOURCE: specs/system-skilled-bots/context/Rupert/scripts/local/pretend-model.cjs:1] [SOURCE: specs/system-skilled-bots/context/Rupert/scripts/local/pretend-model.cjs:2] [SOURCE: specs/system-skilled-bots/context/Rupert/scripts/local/pretend-model.cjs:6] [SOURCE: specs/system-skilled-bots/context/Rupert/scripts/local/answers.cjs:1] Ours today: every real bot run goes through the operator's own AI command line tool, and setup's last step spends one executor call to prove that login. [SOURCE: .skilled/skills/system-skilled-bots/backend/lib/first-run-setup.ts:1503] [SOURCE: .skilled/skills/system-skilled-bots/backend/lib/first-run-setup.ts:1525] We do have an acceptance stub path, but it runs the real bot once, prints the cost line and needs `--yes`. [SOURCE: .skilled/skills/system-skilled-bots/USER-GUIDE.md:696] And our fake sandbox proves sandbox dispatch locally with no vendor account, network call or spend, but it is not a scripted model. [SOURCE: .skilled/skills/system-skilled-bots/backend/lib/sandbox-fake.ts:5] Gain: clicking through a demo costs nothing and cannot fail on a missing login. Smallest build: a demo-only shim on a temporary `PATH` that only `scripts/demo.cjs` sets, never an executor kind in the config, never reachable from `bots run`, drain, schedule or the UI, and every demo answer labelled as scripted. This touches the fixed rule that bots run through the operator's own AI command line tools, so it is the operator's choice; without that choice the demo uses the logged-in CLI and may spend tokens. Effort S-M. Risks: a user could mistake fake output for real output; the label and the temp-only path are mandatory. Verdict: adapt (demo only, operator choice).",
+      "addedAtIteration": 2,
+      "sources": [
+        "specs/system-skilled-bots/context/Rupert/scripts/local/demo.cjs",
+        "specs/system-skilled-bots/context/Rupert/scripts/local/run.cjs",
+        "specs/system-skilled-bots/context/Rupert/scripts/local/pretend-model.cjs",
+        "specs/system-skilled-bots/context/Rupert/scripts/local/answers.cjs",
+        "specs/system-skilled-bots/context/Rupert/scripts/local/world.cjs",
+        "specs/system-skilled-bots/context/Rupert/scripts/local/clock.cjs",
+        "specs/system-skilled-bots/context/Rupert/scripts/local/control.cjs",
+        "specs/system-skilled-bots/context/Rupert/scripts/local/demo.test.cjs",
+        "specs/system-skilled-bots/context/Rupert/docs/install.md",
+        "specs/system-skilled-bots/context/Rupert/docs/testing.md",
+        ".skilled/skills/system-skilled-bots/backend/lib/first-run-setup.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/sandbox-fake.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/fixture-candidate.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/channel-email.ts",
+        ".skilled/skills/system-skilled-bots/scripts/README.md",
+        ".skilled/skills/system-skilled-bots/scripts/bot-check.cjs",
+        ".skilled/skills/system-skilled-bots/USER-GUIDE.md"
+      ]
+    },
+    {
+      "id": "finding-2-1-adapt-a-one-command-demo-that-a-new-user-can-follow-rupert-npm-run-demo-checks-t",
+      "text": "Adapt: a one-command demo that a new user can follow. Rupert `npm run demo` checks the three programs it needs and names every missing one with where to get it, installs packages and the emulator if absent, builds, then starts the real packaged agents on invented data and prints the addresses to open. [SOURCE: specs/system-skilled-bots/context/Rupert/scripts/local/demo.cjs:14] [SOURCE: specs/system-skilled-bots/context/Rupert/scripts/local/demo.cjs:15] [SOURCE: specs/system-skilled-bots/context/Rupert/scripts/local/demo.cjs:40] [SOURCE: specs/system-skilled-bots/context/Rupert/docs/install.md:20] Ours today: `bots setup` is a live re-checked table from nothing to a first bot (state, config, worktree base, bot, checker, drain, channels, host), and it stops at the first step that needs the operator. [SOURCE: .skilled/skills/system-skilled-bots/backend/lib/first-run-setup.ts:5] [SOURCE: .skilled/skills/system-skilled-bots/backend/lib/first-run-setup.ts:1544] [SOURCE: .skilled/skills/system-skilled-bots/backend/lib/first-run-setup.ts:1547] It never runs a bot; it ends by printing `bots run <id>` and `bots status`. [SOURCE: .skilled/skills/system-skilled-bots/backend/lib/first-run-setup.ts:1563] Gain: a new user sees a bot work in a throwaway folder before touching a real repository or a host service. Smallest build: a `scripts/demo.cjs` in the skill plus two or three demo recipes in the existing recipes folder, run in a temporary checkout with a temporary state root and invented input files, walking the user through `bots run`, one needs-you answer, and `bots status`. Extends the creation/execution modes, no new mode. Effort M. Risks: it must refuse to point at the real state root; first-run setup's typed-yes rule should not be bypassed, so the demo only writes its own temp root. Verdict: adapt.",
+      "addedAtIteration": 2,
+      "sources": [
+        "specs/system-skilled-bots/context/Rupert/scripts/local/demo.cjs",
+        "specs/system-skilled-bots/context/Rupert/scripts/local/run.cjs",
+        "specs/system-skilled-bots/context/Rupert/scripts/local/pretend-model.cjs",
+        "specs/system-skilled-bots/context/Rupert/scripts/local/answers.cjs",
+        "specs/system-skilled-bots/context/Rupert/scripts/local/world.cjs",
+        "specs/system-skilled-bots/context/Rupert/scripts/local/clock.cjs",
+        "specs/system-skilled-bots/context/Rupert/scripts/local/control.cjs",
+        "specs/system-skilled-bots/context/Rupert/scripts/local/demo.test.cjs",
+        "specs/system-skilled-bots/context/Rupert/docs/install.md",
+        "specs/system-skilled-bots/context/Rupert/docs/testing.md",
+        ".skilled/skills/system-skilled-bots/backend/lib/first-run-setup.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/sandbox-fake.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/fixture-candidate.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/channel-email.ts",
+        ".skilled/skills/system-skilled-bots/scripts/README.md",
+        ".skilled/skills/system-skilled-bots/scripts/bot-check.cjs",
+        ".skilled/skills/system-skilled-bots/USER-GUIDE.md"
+      ]
+    },
+    {
+      "id": "finding-2-3-adapt-a-recorded-demo-world-for-outside-services-rupert-s-local-run-replaces-mai",
+      "text": "Adapt: a recorded demo world for outside services. Rupert's local run replaces mail, calendar, tickets, weather and storage with an HTTP world that answers from invented data, records whatever an agent sends, and refuses and lists calls it has no answer for. [SOURCE: specs/system-skilled-bots/context/Rupert/scripts/local/world.cjs:1] [SOURCE: specs/system-skilled-bots/context/Rupert/scripts/local/world.cjs:2] [SOURCE: specs/system-skilled-bots/context/Rupert/scripts/local/world.cjs:3] The control page shows what was sent or changed, nothing left the computer, and a Problems and refused calls list. [SOURCE: specs/system-skilled-bots/context/Rupert/scripts/local/control.cjs:22] [SOURCE: specs/system-skilled-bots/context/Rupert/scripts/local/control.cjs:23] Ours today: the email channel keeps its mail client behind an interface and talks to a test fake only, and says plainly on a real host that no mail library is approved. [SOURCE: .skilled/skills/system-skilled-bots/backend/lib/channel-email.ts:33] [SOURCE: .skilled/skills/system-skilled-bots/backend/lib/channel-email.ts:34] Our fake sandbox gives one fresh temp directory per sandbox and strips the host environment, which is a good containment base but not a fake world for channels. [SOURCE: .skilled/skills/system-skilled-bots/backend/lib/sandbox-fake.ts:6] [SOURCE: .skilled/skills/system-skilled-bots/backend/lib/sandbox-fake.ts:9] Gain: a user sees an outbound draft or ticket appear as a recorded file and sees refusals without touching any real account. Smallest build: a file-based demo world in the demo state root: invented inbox, ClickUp tasks and calendar events as JSON files, and an outbox JSONL that records each attempted send; the demo reads it with the existing `bots activity` or terminal screen instead of a new service. No new mode. Effort M. Risks: the demo must make clear these files are not a real integration and that real bots still use the approval path. Verdict: adapt.",
+      "addedAtIteration": 2,
+      "sources": [
+        "specs/system-skilled-bots/context/Rupert/scripts/local/demo.cjs",
+        "specs/system-skilled-bots/context/Rupert/scripts/local/run.cjs",
+        "specs/system-skilled-bots/context/Rupert/scripts/local/pretend-model.cjs",
+        "specs/system-skilled-bots/context/Rupert/scripts/local/answers.cjs",
+        "specs/system-skilled-bots/context/Rupert/scripts/local/world.cjs",
+        "specs/system-skilled-bots/context/Rupert/scripts/local/clock.cjs",
+        "specs/system-skilled-bots/context/Rupert/scripts/local/control.cjs",
+        "specs/system-skilled-bots/context/Rupert/scripts/local/demo.test.cjs",
+        "specs/system-skilled-bots/context/Rupert/docs/install.md",
+        "specs/system-skilled-bots/context/Rupert/docs/testing.md",
+        ".skilled/skills/system-skilled-bots/backend/lib/first-run-setup.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/sandbox-fake.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/fixture-candidate.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/channel-email.ts",
+        ".skilled/skills/system-skilled-bots/scripts/README.md",
+        ".skilled/skills/system-skilled-bots/scripts/bot-check.cjs",
+        ".skilled/skills/system-skilled-bots/USER-GUIDE.md"
+      ]
+    },
+    {
+      "id": "finding-2-5-already-have-reuse-it-the-validation-half-of-rupert-s-demo-is-already-in-our-tre",
+      "text": "Already have, reuse it: the validation half of Rupert's demo is already in our tree. Rupert's demo tests check that every missing program is named at once with where to get it and that a taken port is named before anything starts. [SOURCE: specs/system-skilled-bots/context/Rupert/scripts/local/demo.test.cjs:12] [SOURCE: specs/system-skilled-bots/context/Rupert/scripts/local/demo.test.cjs:20] Ours: one setup table is re-checked live so a rerun resumes where it stopped, every repo write waits for a typed yes, and the state root is created with no question. [SOURCE: .skilled/skills/system-skilled-bots/backend/lib/first-run-setup.ts:6] [SOURCE: .skilled/skills/system-skilled-bots/backend/lib/first-run-setup.ts:8] `recipe-instantiate.cjs --check` fills every shipped recipe with its samples in a temp checkout and runs `bot-check.cjs` on each, which restates no field rule and only reads. [SOURCE: .skilled/skills/system-skilled-bots/scripts/README.md:42] [SOURCE: .skilled/skills/system-skilled-bots/scripts/bot-check.cjs:16] Gain: the demo needs no new validator; it should call these existing checks so a demo recipe cannot rot. Smallest build: add the demo recipes to the existing recipe check set and reuse setup's live-check style. Effort S. Risks: none beyond keeping the recipe samples in sync. Verdict: adapt (reuse).",
+      "addedAtIteration": 2,
+      "sources": [
+        "specs/system-skilled-bots/context/Rupert/scripts/local/demo.cjs",
+        "specs/system-skilled-bots/context/Rupert/scripts/local/run.cjs",
+        "specs/system-skilled-bots/context/Rupert/scripts/local/pretend-model.cjs",
+        "specs/system-skilled-bots/context/Rupert/scripts/local/answers.cjs",
+        "specs/system-skilled-bots/context/Rupert/scripts/local/world.cjs",
+        "specs/system-skilled-bots/context/Rupert/scripts/local/clock.cjs",
+        "specs/system-skilled-bots/context/Rupert/scripts/local/control.cjs",
+        "specs/system-skilled-bots/context/Rupert/scripts/local/demo.test.cjs",
+        "specs/system-skilled-bots/context/Rupert/docs/install.md",
+        "specs/system-skilled-bots/context/Rupert/docs/testing.md",
+        ".skilled/skills/system-skilled-bots/backend/lib/first-run-setup.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/sandbox-fake.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/fixture-candidate.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/channel-email.ts",
+        ".skilled/skills/system-skilled-bots/scripts/README.md",
+        ".skilled/skills/system-skilled-bots/scripts/bot-check.cjs",
+        ".skilled/skills/system-skilled-bots/USER-GUIDE.md"
+      ]
+    },
+    {
+      "id": "finding-2-4-later-or-no-a-local-demo-web-page-rupert-s-control-page-binds-a-local-port-and-a",
+      "text": "Later or no: a local demo web page. Rupert's control page binds a local port and answers 403 unless the Host header is exactly `127.0.0.1:<port>`, so another tab cannot drive it; the docs also say `localhost` is refused and `Control+C` stops and deletes the data. [SOURCE: specs/system-skilled-bots/context/Rupert/scripts/local/control.cjs:77] [SOURCE: specs/system-skilled-bots/context/Rupert/docs/install.md:20] [SOURCE: specs/system-skilled-bots/context/Rupert/docs/install.md:29] Ours today: our operator surface is the terminal app `bots ui` and the CLI, and the fixed rules keep no open port on the server. [SOURCE: .skilled/skills/system-skilled-bots/USER-GUIDE.md:1462] Gain: a clickable demo is friendlier than typed commands. Smallest build if ever wanted: a demo-only page on loopback with the same exact Host check, started only by `scripts/demo.cjs` on the operator's laptop, never on a server; or better, reuse `bots ui` so no port exists. Because the terminal screen already shows a bot list, timeline and needs-you cards, the value is small next to the port risk. Verdict: later (prefer `bots ui`).",
+      "addedAtIteration": 2,
+      "sources": [
+        "specs/system-skilled-bots/context/Rupert/scripts/local/demo.cjs",
+        "specs/system-skilled-bots/context/Rupert/scripts/local/run.cjs",
+        "specs/system-skilled-bots/context/Rupert/scripts/local/pretend-model.cjs",
+        "specs/system-skilled-bots/context/Rupert/scripts/local/answers.cjs",
+        "specs/system-skilled-bots/context/Rupert/scripts/local/world.cjs",
+        "specs/system-skilled-bots/context/Rupert/scripts/local/clock.cjs",
+        "specs/system-skilled-bots/context/Rupert/scripts/local/control.cjs",
+        "specs/system-skilled-bots/context/Rupert/scripts/local/demo.test.cjs",
+        "specs/system-skilled-bots/context/Rupert/docs/install.md",
+        "specs/system-skilled-bots/context/Rupert/docs/testing.md",
+        ".skilled/skills/system-skilled-bots/backend/lib/first-run-setup.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/sandbox-fake.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/fixture-candidate.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/channel-email.ts",
+        ".skilled/skills/system-skilled-bots/scripts/README.md",
+        ".skilled/skills/system-skilled-bots/scripts/bot-check.cjs",
+        ".skilled/skills/system-skilled-bots/USER-GUIDE.md"
+      ]
+    },
+    {
+      "id": "finding-3-3-adapt-a-release-bundle-manifest-with-a-status-gate-and-an-explicit-refusal-of-id",
+      "text": "Adapt: a release bundle manifest with a status gate and an explicit refusal of identity and credential files. Rupert's provisioning README is honest that only formats and tests exist and no bundle has run on a device; a manifest status is draft, candidate or released, and nothing selects, installs or provisions a draft. A bundle is identical for every unit, forbids files such as identity, credential, machine-id, keys and Wi-Fi calibration by name pattern, may write only to BOOT or USERDATA, and its validator refuses an unknown device model rather than adapting to it. [SOURCE: specs/system-skilled-bots/context/Rupert/surfaces/provisioning/README.md:5] [SOURCE: specs/system-skilled-bots/context/Rupert/surfaces/provisioning/README.md:51] [SOURCE: specs/system-skilled-bots/context/Rupert/surfaces/provisioning/README.md:56] [SOURCE: specs/system-skilled-bots/context/Rupert/surfaces/provisioning/manifest.py:31] [SOURCE: specs/system-skilled-bots/context/Rupert/surfaces/provisioning/manifest.py:36] [SOURCE: specs/system-skilled-bots/context/Rupert/surfaces/provisioning/manifest.py:37] [SOURCE: specs/system-skilled-bots/context/Rupert/surfaces/provisioning/README.md:70] Ours today: `engine-files.mjs` lists the engine files a host copy needs, and `public-export.mjs` copies only travelling files from one commit and stops on a secret, a private name or a broken link. [SOURCE: .skilled/skills/system-skilled-bots/scripts/README.md:45] Both check contents but neither carries a draft, candidate or released status gate, nor a signed list of file sizes and SHA-256s that the installer verifies before use. Gain: a host copy or release tarball cannot ship a key, a private path or a half-built file, and a draft artifact can never be picked up by mistake. Smallest build: a small `backend/scripts/release-manifest.cjs` that reads a manifest (format, status, source revision, files with sha256 and bytes) and refuses unsafe paths and forbidden names, reusing the public-export names file and the engine-files list; wire it into the host copy/install path. Extends hosting and creation; no new mode. Effort M. Risks: duplicate rules between public-export and the manifest; keep one names source and call it from both. Verdict: adapt.",
+      "addedAtIteration": 3,
+      "sources": [
+        "specs/system-skilled-bots/context/Rupert/surfaces/tools/ops/make-stdin-installer.py",
+        "specs/system-skilled-bots/context/Rupert/surfaces/tools/ops/update-all.py",
+        "specs/system-skilled-bots/context/Rupert/surfaces/provisioning/README.md",
+        "specs/system-skilled-bots/context/Rupert/surfaces/provisioning/manifest.py",
+        "specs/system-skilled-bots/context/Rupert/surfaces/provisioning/inventory.py",
+        "specs/system-skilled-bots/context/Rupert/surfaces/provisioning/provision.py",
+        "specs/system-skilled-bots/context/Rupert/docs/deploy.md",
+        ".skilled/skills/system-skilled-bots/backend/lib/installer.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/host-deploy.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/readiness.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/first-run-setup.ts",
+        ".skilled/skills/system-skilled-bots/scripts/README.md",
+        ".skilled/skills/system-skilled-bots/INSTALL-GUIDE.md",
+        "specs/system-skilled-bots/014-bots-server-hosting/003-backup-and-restore/spec.md",
+        "specs/system-skilled-bots/014-bots-server-hosting/006-upgrade-and-rollback-test/spec.md",
+        "specs/system-skilled-bots/014-bots-server-hosting/022-bots-tool-updates/spec.md"
+      ]
+    },
+    {
+      "id": "finding-3-2-adapt-an-end-state-check-for-redeploy-and-fleet-updates-that-does-not-accept-upg",
+      "text": "Adapt: an end-state check for redeploy and fleet updates that does not accept \"upgrade ok\" alone. Rupert's fleet updater refuses `--only` because the Pi and tablets must not drift apart, leaves what is current alone so a stopped run resumes, stops at the first failure, and its final check counts a tablet only when its files match the bundle and its session with the gateway is up; its probe reads the journal from the newest line back because a long-lived device has a million lines and reading them all took 35 seconds. [SOURCE: specs/system-skilled-bots/context/Rupert/surfaces/tools/ops/update-all.py:7] [SOURCE: specs/system-skilled-bots/context/Rupert/surfaces/tools/ops/update-all.py:10] [SOURCE: specs/system-skilled-bots/context/Rupert/surfaces/tools/ops/update-all.py:11] [SOURCE: specs/system-skilled-bots/context/Rupert/surfaces/tools/ops/update-all.py:29] [SOURCE: specs/system-skilled-bots/context/Rupert/surfaces/tools/ops/update-all.py:104] Ours today: `redeploy` finds bots whose approval or skill pins drifted and reinstalls exactly those, and a refused reinstall is reported while the remaining bots still reinstall. [SOURCE: .skilled/skills/system-skilled-bots/backend/lib/host-deploy.ts:5] [SOURCE: .skilled/skills/system-skilled-bots/backend/lib/host-deploy.ts:145] [SOURCE: .skilled/skills/system-skilled-bots/backend/lib/host-deploy.ts:146] Our readiness report already joins each bot's gaps into one read-only verdict naming the command that closes each gap. [SOURCE: .skilled/skills/system-skilled-bots/backend/lib/readiness.ts:5] [SOURCE: .skilled/skills/system-skilled-bots/backend/lib/readiness.ts:8] Gain: after `git pull` and redeploy the operator gets one together or not-together line, not a list of rows to read. Smallest build: after redeploy's reinstall loop, call the readiness check for every bot and print one summary row per bot plus exit 1 when any is not ready; keep continuing on a refusal as today but never call the host updated while a bot is not ready. Effort S. Risks: a standby host's readiness rows would need the same standby caveat the host role already gives. Verdict: adapt.",
+      "addedAtIteration": 3,
+      "sources": [
+        "specs/system-skilled-bots/context/Rupert/surfaces/tools/ops/make-stdin-installer.py",
+        "specs/system-skilled-bots/context/Rupert/surfaces/tools/ops/update-all.py",
+        "specs/system-skilled-bots/context/Rupert/surfaces/provisioning/README.md",
+        "specs/system-skilled-bots/context/Rupert/surfaces/provisioning/manifest.py",
+        "specs/system-skilled-bots/context/Rupert/surfaces/provisioning/inventory.py",
+        "specs/system-skilled-bots/context/Rupert/surfaces/provisioning/provision.py",
+        "specs/system-skilled-bots/context/Rupert/docs/deploy.md",
+        ".skilled/skills/system-skilled-bots/backend/lib/installer.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/host-deploy.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/readiness.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/first-run-setup.ts",
+        ".skilled/skills/system-skilled-bots/scripts/README.md",
+        ".skilled/skills/system-skilled-bots/INSTALL-GUIDE.md",
+        "specs/system-skilled-bots/014-bots-server-hosting/003-backup-and-restore/spec.md",
+        "specs/system-skilled-bots/014-bots-server-hosting/006-upgrade-and-rollback-test/spec.md",
+        "specs/system-skilled-bots/014-bots-server-hosting/022-bots-tool-updates/spec.md"
+      ]
+    },
+    {
+      "id": "finding-3-4-adapt-dry-run-first-and-split-review-items-into-blocking-and-feature-off-rupert-",
+      "text": "Adapt: dry-run first and split review items into blocking and feature-off. Rupert's tablet provisioning commands read only by default; `first-boot` and `assign` change nothing unless `--apply` is given, and every command first checks this machine is the exact board the bundle was cut for. [SOURCE: specs/system-skilled-bots/context/Rupert/surfaces/provisioning/provision.py:14] [SOURCE: specs/system-skilled-bots/context/Rupert/surfaces/provisioning/provision.py:17] Its cloud deploy check ends with a `review.json` where each pending item names the agents it blocks, and an item that blocks none turns off one feature. [SOURCE: specs/system-skilled-bots/context/Rupert/docs/deploy.md:92] Ours today: `bots setup --check` reports every step without asking or writing, and readiness already separates gaps from notes; host deploy has a `dryRun` flag. [SOURCE: .skilled/skills/system-skilled-bots/backend/lib/first-run-setup.ts:1572] [SOURCE: .skilled/skills/system-skilled-bots/backend/lib/readiness.ts:61] [SOURCE: .skilled/skills/system-skilled-bots/backend/lib/host-deploy.ts:151] Gain: an operator sees which pending setup steps stop every bot and which only disable one channel or feature, so they know what is safe to skip. Smallest build: in the first-run check rows and the readiness document, tag each gap with whether it blocks all bots or only one feature; reuse existing notes for the optional ones. Effort S. Risks: changing the exit code semantics of readiness could break scripts; keep ready derived from hard gaps only. Verdict: adapt (small).",
+      "addedAtIteration": 3,
+      "sources": [
+        "specs/system-skilled-bots/context/Rupert/surfaces/tools/ops/make-stdin-installer.py",
+        "specs/system-skilled-bots/context/Rupert/surfaces/tools/ops/update-all.py",
+        "specs/system-skilled-bots/context/Rupert/surfaces/provisioning/README.md",
+        "specs/system-skilled-bots/context/Rupert/surfaces/provisioning/manifest.py",
+        "specs/system-skilled-bots/context/Rupert/surfaces/provisioning/inventory.py",
+        "specs/system-skilled-bots/context/Rupert/surfaces/provisioning/provision.py",
+        "specs/system-skilled-bots/context/Rupert/docs/deploy.md",
+        ".skilled/skills/system-skilled-bots/backend/lib/installer.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/host-deploy.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/readiness.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/first-run-setup.ts",
+        ".skilled/skills/system-skilled-bots/scripts/README.md",
+        ".skilled/skills/system-skilled-bots/INSTALL-GUIDE.md",
+        "specs/system-skilled-bots/014-bots-server-hosting/003-backup-and-restore/spec.md",
+        "specs/system-skilled-bots/014-bots-server-hosting/006-upgrade-and-rollback-test/spec.md",
+        "specs/system-skilled-bots/014-bots-server-hosting/022-bots-tool-updates/spec.md"
+      ]
+    },
+    {
+      "id": "finding-3-5-already-built-or-planned-in-014-no-new-finding-encrypted-backup-and-restore-with",
+      "text": "Already built or planned in 014, no new finding: encrypted backup and restore with rules that never repeat an action, bring back an old permission or run two servers on one bot; an upgrade and rollback drill over a temporary state root that proves a host with open work survives an update and the way back; and daily AI tool updates in the bots container accepted by the operator on 2026-12-29, with the two-day keep of replaced releases and checksum check before use. [SOURCE: specs/system-skilled-bots/014-bots-server-hosting/003-backup-and-restore/spec.md:3] [SOURCE: specs/system-skilled-bots/014-bots-server-hosting/006-upgrade-and-rollback-test/spec.md:57] [SOURCE: specs/system-skilled-bots/014-bots-server-hosting/022-bots-tool-updates/spec.md:60] [SOURCE: specs/system-skilled-bots/014-bots-server-hosting/022-bots-tool-updates/spec.md:63] The operator guide already says to back up before an upgrade and documents the encrypted nightly fetch and the `bots host serve --check` health read. [SOURCE: .skilled/skills/system-skilled-bots/INSTALL-GUIDE.md:809] [SOURCE: .skilled/skills/system-skilled-bots/INSTALL-GUIDE.md:444] Rupert's tablet bootloader and Wi-Fi provisioning is hardware-specific and has no counterpart in our server or laptop bot runtime, so it was not carried over.",
+      "addedAtIteration": 3,
+      "sources": [
+        "specs/system-skilled-bots/context/Rupert/surfaces/tools/ops/make-stdin-installer.py",
+        "specs/system-skilled-bots/context/Rupert/surfaces/tools/ops/update-all.py",
+        "specs/system-skilled-bots/context/Rupert/surfaces/provisioning/README.md",
+        "specs/system-skilled-bots/context/Rupert/surfaces/provisioning/manifest.py",
+        "specs/system-skilled-bots/context/Rupert/surfaces/provisioning/inventory.py",
+        "specs/system-skilled-bots/context/Rupert/surfaces/provisioning/provision.py",
+        "specs/system-skilled-bots/context/Rupert/docs/deploy.md",
+        ".skilled/skills/system-skilled-bots/backend/lib/installer.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/host-deploy.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/readiness.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/first-run-setup.ts",
+        ".skilled/skills/system-skilled-bots/scripts/README.md",
+        ".skilled/skills/system-skilled-bots/INSTALL-GUIDE.md",
+        "specs/system-skilled-bots/014-bots-server-hosting/003-backup-and-restore/spec.md",
+        "specs/system-skilled-bots/014-bots-server-hosting/006-upgrade-and-rollback-test/spec.md",
+        "specs/system-skilled-bots/014-bots-server-hosting/022-bots-tool-updates/spec.md"
+      ]
+    },
+    {
+      "id": "finding-3-1-take-the-idea-adapt-to-our-host-update-a-timed-rollback-armed-before-the-new-ver",
+      "text": "Take the idea, adapt to our host update: a timed rollback armed before the new version runs, disarmed only by post-install proof. Rupert's installer stages files in a private directory, verifies SHA256SUMS on the host and again on the tablet, runs the upgrader with sleep inhibited, and its upgrader arms a 180-second rollback. The installer then checks that the new binary is in place, that the runtime heartbeat moves across a six-second read, and that the interface logged no warnings; only when all three hold does it disable the rollback timer, otherwise the timer restores the old files. [SOURCE: specs/system-skilled-bots/context/Rupert/surfaces/tools/ops/make-stdin-installer.py:15] [SOURCE: specs/system-skilled-bots/context/Rupert/surfaces/tools/ops/make-stdin-installer.py:18] [SOURCE: specs/system-skilled-bots/context/Rupert/surfaces/tools/ops/make-stdin-installer.py:140] [SOURCE: specs/system-skilled-bots/context/Rupert/surfaces/tools/ops/make-stdin-installer.py:149] [SOURCE: specs/system-skilled-bots/context/Rupert/surfaces/tools/ops/make-stdin-installer.py:151] Ours today: every schedule install is one transaction (render to private temp file, lint, boot out the old job, move into place, bootstrap, print, read back), and a failed reinstall reports `leftState` with a manual `bots schedule install <id>` restore command. [SOURCE: .skilled/skills/system-skilled-bots/backend/lib/installer.ts:16] [SOURCE: .skilled/skills/system-skilled-bots/backend/lib/installer.ts:18] [SOURCE: .skilled/skills/system-skilled-bots/backend/lib/host-deploy.ts:184] Gain: an update that breaks only after the new job starts, such as a job that loads but never ticks, comes back by itself instead of waiting for the operator. Smallest build: extend the host update path (`host-deploy.ts` or the server update script) with a pre-update copy and a small revert timer that fires unless `bots host status --check` and the readiness report pass before the deadline, reusing the installer's own read-back checks. Effort M. Risks: a revert timer must never fire during a deliberate standby or backup; it should be cancelled on the next clean start and must touch only the files the update replaced. Verdict: adapt.",
+      "addedAtIteration": 3,
+      "sources": [
+        "specs/system-skilled-bots/context/Rupert/surfaces/tools/ops/make-stdin-installer.py",
+        "specs/system-skilled-bots/context/Rupert/surfaces/tools/ops/update-all.py",
+        "specs/system-skilled-bots/context/Rupert/surfaces/provisioning/README.md",
+        "specs/system-skilled-bots/context/Rupert/surfaces/provisioning/manifest.py",
+        "specs/system-skilled-bots/context/Rupert/surfaces/provisioning/inventory.py",
+        "specs/system-skilled-bots/context/Rupert/surfaces/provisioning/provision.py",
+        "specs/system-skilled-bots/context/Rupert/docs/deploy.md",
+        ".skilled/skills/system-skilled-bots/backend/lib/installer.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/host-deploy.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/readiness.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/first-run-setup.ts",
+        ".skilled/skills/system-skilled-bots/scripts/README.md",
+        ".skilled/skills/system-skilled-bots/INSTALL-GUIDE.md",
+        "specs/system-skilled-bots/014-bots-server-hosting/003-backup-and-restore/spec.md",
+        "specs/system-skilled-bots/014-bots-server-hosting/006-upgrade-and-rollback-test/spec.md",
+        "specs/system-skilled-bots/014-bots-server-hosting/022-bots-tool-updates/spec.md"
+      ]
+    },
+    {
+      "id": "finding-4-3-adapt-answer-an-approval-from-the-notification-itself-with-the-same-single-use-t",
+      "text": "Adapt: answer an approval from the notification itself with the same single-use token. Rupert's booking notification carries \"Book It\" and \"Skip\" action buttons whose PendingIntent broadcasts call the confirm or cancel receiver, and its Android Auto booking prompt can be answered by a spoken yes or no that calls the booking webhook directly with no model hop. [SOURCE: specs/system-skilled-bots/context/Rupert/phone/app/src/main/java/rupert/phone/RupertFirebaseMessagingService.kt:107] [SOURCE: specs/system-skilled-bots/context/Rupert/phone/app/src/main/java/rupert/phone/RupertFirebaseMessagingService.kt:126] [SOURCE: specs/system-skilled-bots/context/Rupert/phone/app/src/main/java/rupert/phone/RupertFirebaseMessagingService.kt:130] [SOURCE: specs/system-skilled-bots/context/Rupert/phone/app/src/main/java/rupert/phone/RupertFirebaseMessagingService.kt:165] Ours today: the web push page already issues one HMAC-bound answer token per item and choice, burns a token only once the answer is recorded, and answers through the same path as a chat press; but the operator opens the link and presses on the page. [SOURCE: .skilled/skills/system-skilled-bots/backend/lib/channel-webpush.ts:14] [SOURCE: .skilled/skills/system-skilled-bots/backend/lib/channel-webpush.ts:500] [SOURCE: .skilled/skills/system-skilled-bots/backend/lib/channel-webpush.ts:829] Gain: a yes or no on a pending approval takes one tap on the notification instead of opening the page. Smallest build: add a service-worker `notificationclick` action on the push notification that posts the same one-use token to the page server; the push itself still carries only the title and link, never the question, and buttons appear only where the page has already been linked. Extends execution/webpush. Effort M. Risks: lock-screen accidental taps; keep the one-use token, item lock and a short-lived issued-button rule, and never let a notification action answer without the token check. Verdict: adapt.",
+      "addedAtIteration": 4,
+      "sources": [
+        "specs/system-skilled-bots/context/Rupert/phone/README.md",
+        "specs/system-skilled-bots/context/Rupert/phone/app/src/main/java/rupert/phone/RupertFirebaseMessagingService.kt",
+        "specs/system-skilled-bots/context/Rupert/phone/app/src/main/java/rupert/phone/MainActivity.kt",
+        "specs/system-skilled-bots/context/Rupert/phone/app/src/main/java/rupert/phone/CarConversation.kt",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/comms/push.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/comms/router.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/comms/deliver.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/comms/delivery-gate.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/brain/queue.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/brain/dispatcher.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/life/hosting/manifest.json",
+        "specs/system-skilled-bots/context/Rupert/agents/life/hosting/modules/voice.js",
+        "specs/system-skilled-bots/context/Rupert/agents/life/hosting/modules/chat.js",
+        "specs/system-skilled-bots/context/Rupert/agents/otto/functions/src/lib/types.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/self/features/otto.md",
+        ".skilled/skills/system-skilled-bots/backend/lib/channel-webpush.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/delivery.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/conversation.ts",
+        ".skilled/skills/system-skilled-bots/USER-GUIDE.md"
+      ]
+    },
+    {
+      "id": "finding-4-1-adapt-operator-quiet-hours-with-urgency-classes-and-keep-approvals-above-the-qui",
+      "text": "Adapt: operator quiet hours with urgency classes, and keep approvals above the quiet window. Rupert defines three urgency tiers where a normal ping is rate-limited and \"respects quiet hours\" and emergency bypasses the rate limit; a `quiet_hours` skip reason is declared in the brain queue, yet the actual dispatcher tells the model to route by urgency and not time of day and to push a critical item regardless of the hour. The Otto quiet-hours setting has no code at all: its own feature doc says \"Does: Nothing. The database has a setting by this name that no code acts on.\" [SOURCE: specs/system-skilled-bots/context/Rupert/agents/otto/functions/src/lib/types.ts:20] [SOURCE: specs/system-skilled-bots/context/Rupert/agents/otto/functions/src/lib/types.ts:24] [SOURCE: specs/system-skilled-bots/context/Rupert/agents/life/src/brain/queue.ts:10] [SOURCE: specs/system-skilled-bots/context/Rupert/agents/life/src/brain/dispatcher.ts:451] [SOURCE: specs/system-skilled-bots/context/Rupert/agents/life/src/self/features/otto.md:84] Ours today: there is no quiet-hours or do-not-disturb code in `backend/lib` or `app/src`; the desktop bell waits only while the terminal screen is focused, and a `--bell-failed` notice fires per failed run. [SOURCE: .skilled/skills/system-skilled-bots/USER-GUIDE.md:1529] Gain: routine notices stop at night while an approval question or a failed run still reaches the operator. Smallest build: a quiet-window setting in the bot or repository config read in `delivery.ts` before a notice is queued, holding only non-approval notices until the next allowed local time; needs-you prompts, failed runs and anything the operator marks urgent bypass it. Extends execution mode. Effort M. Risks: timezone and DST bugs; a held notice must be queued not dropped and must not delay an answer; take the idea, not Rupert's inert field. Verdict: adapt.",
+      "addedAtIteration": 4,
+      "sources": [
+        "specs/system-skilled-bots/context/Rupert/phone/README.md",
+        "specs/system-skilled-bots/context/Rupert/phone/app/src/main/java/rupert/phone/RupertFirebaseMessagingService.kt",
+        "specs/system-skilled-bots/context/Rupert/phone/app/src/main/java/rupert/phone/MainActivity.kt",
+        "specs/system-skilled-bots/context/Rupert/phone/app/src/main/java/rupert/phone/CarConversation.kt",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/comms/push.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/comms/router.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/comms/deliver.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/comms/delivery-gate.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/brain/queue.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/brain/dispatcher.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/life/hosting/manifest.json",
+        "specs/system-skilled-bots/context/Rupert/agents/life/hosting/modules/voice.js",
+        "specs/system-skilled-bots/context/Rupert/agents/life/hosting/modules/chat.js",
+        "specs/system-skilled-bots/context/Rupert/agents/otto/functions/src/lib/types.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/self/features/otto.md",
+        ".skilled/skills/system-skilled-bots/backend/lib/channel-webpush.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/delivery.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/conversation.ts",
+        ".skilled/skills/system-skilled-bots/USER-GUIDE.md"
+      ]
+    },
+    {
+      "id": "finding-4-2-adapt-per-subject-cooldown-so-a-re-announced-topic-is-not-pushed-twice-rupert-s-",
+      "text": "Adapt: per-subject cooldown so a re-announced topic is not pushed twice. Rupert's delivery gate maps a headline to one subject (solar, weather, hrv, sleep, body, steps, location) and keeps a cooldown stamp; a second push on the same subject inside 120 minutes is suppressed and routed to the brief, while priority 1 (urgent) skips the gate; a transaction failure fails open and delivers. [SOURCE: specs/system-skilled-bots/context/Rupert/agents/life/src/comms/delivery-gate.ts:36] [SOURCE: specs/system-skilled-bots/context/Rupert/agents/life/src/comms/delivery-gate.ts:43] [SOURCE: specs/system-skilled-bots/context/Rupert/agents/life/src/brain/dispatcher.ts:837] [SOURCE: specs/system-skilled-bots/context/Rupert/agents/life/src/brain/queue.ts:68] Ours today: delivery is at-most-once per entry, with a claim file created before the send, and an uncertain send is never retried; that stops one run's notice from being sent twice, not a later run re-announcing the same thing from a new entry. [SOURCE: .skilled/skills/system-skilled-bots/backend/lib/delivery.ts:7] [SOURCE: .skilled/skills/system-skilled-bots/backend/lib/delivery.ts:9] Gain: a repeated notice on the same topic does not buzz the operator again within the window. Smallest build: a small cooldown file under the identity state root keyed by bot or subject with the last delivered time, checked in `delivery.ts` for non-approval notice deliveries; approval prompts and failed-run notices never take the gate. Effort S. Risks: a new notice that is genuinely different must not be swallowed; key it on an explicit subject field rather than guessing keywords if the bot can provide one. Verdict: adapt.",
+      "addedAtIteration": 4,
+      "sources": [
+        "specs/system-skilled-bots/context/Rupert/phone/README.md",
+        "specs/system-skilled-bots/context/Rupert/phone/app/src/main/java/rupert/phone/RupertFirebaseMessagingService.kt",
+        "specs/system-skilled-bots/context/Rupert/phone/app/src/main/java/rupert/phone/MainActivity.kt",
+        "specs/system-skilled-bots/context/Rupert/phone/app/src/main/java/rupert/phone/CarConversation.kt",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/comms/push.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/comms/router.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/comms/deliver.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/comms/delivery-gate.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/brain/queue.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/brain/dispatcher.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/life/hosting/manifest.json",
+        "specs/system-skilled-bots/context/Rupert/agents/life/hosting/modules/voice.js",
+        "specs/system-skilled-bots/context/Rupert/agents/life/hosting/modules/chat.js",
+        "specs/system-skilled-bots/context/Rupert/agents/otto/functions/src/lib/types.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/self/features/otto.md",
+        ".skilled/skills/system-skilled-bots/backend/lib/channel-webpush.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/delivery.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/conversation.ts",
+        ".skilled/skills/system-skilled-bots/USER-GUIDE.md"
+      ]
+    },
+    {
+      "id": "finding-4-6-adapt-transient-conversation-turns-for-sensitive-chats-rupert-marks-a-chat-turn-",
+      "text": "Adapt: transient conversation turns for sensitive chats. Rupert marks a chat turn transient when the server says it holds client data, filters those turns out before writing localStorage, and the phone car conversation keeps such turns in memory only and clears them with the conversation. [SOURCE: specs/system-skilled-bots/context/Rupert/agents/life/hosting/modules/chat.js:58] [SOURCE: specs/system-skilled-bots/context/Rupert/agents/life/hosting/modules/chat.js:68] [SOURCE: specs/system-skilled-bots/context/Rupert/phone/app/src/main/java/rupert/phone/CarConversation.kt:18] [SOURCE: specs/system-skilled-bots/context/Rupert/phone/app/src/main/java/rupert/phone/CarConversation.kt:24] Ours today: a conversation is one append-only file under the state root, and retention is a prune by age with a default of 30 days; secrets in stored messages are scanned and withheld from display, but a stored turn is written to disk. [SOURCE: .skilled/skills/system-skilled-bots/backend/lib/conversation.ts:5] [SOURCE: .skilled/skills/system-skilled-bots/backend/lib/conversation.ts:8] [SOURCE: .skilled/skills/system-skilled-bots/USER-GUIDE.md:950] Gain: a bot that handles sensitive text can be chatted with without leaving a copy on disk. Smallest build: a per-bot or per-conversation `do not keep` flag that keeps the last few turns in memory for the run and writes only the user's placeholder line to the file; default stays keep, operator chooses. Effort M. Risks: loses the audit trail and transcript; must be visible in `bots chat --transcript` as withheld, and never silently applied to a bot that needs the record. Verdict: adapt.",
+      "addedAtIteration": 4,
+      "sources": [
+        "specs/system-skilled-bots/context/Rupert/phone/README.md",
+        "specs/system-skilled-bots/context/Rupert/phone/app/src/main/java/rupert/phone/RupertFirebaseMessagingService.kt",
+        "specs/system-skilled-bots/context/Rupert/phone/app/src/main/java/rupert/phone/MainActivity.kt",
+        "specs/system-skilled-bots/context/Rupert/phone/app/src/main/java/rupert/phone/CarConversation.kt",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/comms/push.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/comms/router.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/comms/deliver.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/comms/delivery-gate.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/brain/queue.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/brain/dispatcher.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/life/hosting/manifest.json",
+        "specs/system-skilled-bots/context/Rupert/agents/life/hosting/modules/voice.js",
+        "specs/system-skilled-bots/context/Rupert/agents/life/hosting/modules/chat.js",
+        "specs/system-skilled-bots/context/Rupert/agents/otto/functions/src/lib/types.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/self/features/otto.md",
+        ".skilled/skills/system-skilled-bots/backend/lib/channel-webpush.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/delivery.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/conversation.ts",
+        ".skilled/skills/system-skilled-bots/USER-GUIDE.md"
+      ]
+    },
+    {
+      "id": "finding-4-4-already-matched-and-stronger-on-privacy-push-payload-and-home-screen-page-rupert",
+      "text": "Already matched, and stronger on privacy: push payload and home-screen page. Rupert sends the full title and body in the FCM data payload to a topic and shows it on a channel with public lock-screen visibility, vibration and lights; its PWA manifest makes the Life web app standalone on the home screen. [SOURCE: specs/system-skilled-bots/context/Rupert/agents/life/src/comms/push.ts:44] [SOURCE: specs/system-skilled-bots/context/Rupert/agents/life/src/comms/push.ts:50] [SOURCE: specs/system-skilled-bots/context/Rupert/phone/app/src/main/java/rupert/phone/RupertFirebaseMessagingService.kt:52] [SOURCE: specs/system-skilled-bots/context/Rupert/agents/life/hosting/manifest.json:1] Ours already sends only a title and a link, never the prompt question on the lock screen, serves its own manifest and service worker behind a strict content security policy, binds the page server to loopback only, and guards the link code with 128 random bits, one use and a five minute lapse. [SOURCE: .skilled/skills/system-skilled-bots/backend/lib/channel-webpush.ts:10] [SOURCE: .skilled/skills/system-skilled-bots/backend/lib/channel-webpush.ts:28] [SOURCE: .skilled/skills/system-skilled-bots/backend/lib/channel-webpush.ts:167] [SOURCE: .skilled/skills/system-skilled-bots/backend/lib/channel-webpush.ts:177] No build. Do not copy Rupert's body-in-push pattern; it puts prompt text on a lock screen, which our design avoids.",
+      "addedAtIteration": 4,
+      "sources": [
+        "specs/system-skilled-bots/context/Rupert/phone/README.md",
+        "specs/system-skilled-bots/context/Rupert/phone/app/src/main/java/rupert/phone/RupertFirebaseMessagingService.kt",
+        "specs/system-skilled-bots/context/Rupert/phone/app/src/main/java/rupert/phone/MainActivity.kt",
+        "specs/system-skilled-bots/context/Rupert/phone/app/src/main/java/rupert/phone/CarConversation.kt",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/comms/push.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/comms/router.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/comms/deliver.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/comms/delivery-gate.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/brain/queue.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/brain/dispatcher.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/life/hosting/manifest.json",
+        "specs/system-skilled-bots/context/Rupert/agents/life/hosting/modules/voice.js",
+        "specs/system-skilled-bots/context/Rupert/agents/life/hosting/modules/chat.js",
+        "specs/system-skilled-bots/context/Rupert/agents/otto/functions/src/lib/types.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/self/features/otto.md",
+        ".skilled/skills/system-skilled-bots/backend/lib/channel-webpush.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/delivery.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/conversation.ts",
+        ".skilled/skills/system-skilled-bots/USER-GUIDE.md"
+      ]
+    },
+    {
+      "id": "finding-4-5-later-voice-input-and-spoken-replies-rupert-s-phone-app-adds-android-auto-voice-",
+      "text": "Later: voice input and spoken replies. Rupert's phone app adds Android Auto voice: it hears recent insights, lets the operator talk to Rupert and answer alerts by voice, with an optional ElevenLabs key and voice for spoken replies, and no iPhone version exists. [SOURCE: specs/system-skilled-bots/context/Rupert/phone/README.md:8] [SOURCE: specs/system-skilled-bots/context/Rupert/phone/README.md:21] [SOURCE: specs/system-skilled-bots/context/Rupert/docs/integrations.md:52] [SOURCE: specs/system-skilled-bots/context/Rupert/docs/integrations.md:53] Our car/voice path does not exist and our voice tab in Rupert's web app is a writing-style editor, not speech. [SOURCE: specs/system-skilled-bots/context/Rupert/agents/life/hosting/modules/voice.js:1] Gain: hands-free chat and voice answers while driving or away from a keyboard. Smallest build would be a channel extension that transcribes a voice note with the operator's own local tool and replies by text or optional speech; it needs a speech provider choice, secrets handling and platform work. Effort L. Risks: provider and key choice conflicts with the rule that shared docs recommend no model or provider; audio retention is sensitive. Verdict: later.",
+      "addedAtIteration": 4,
+      "sources": [
+        "specs/system-skilled-bots/context/Rupert/phone/README.md",
+        "specs/system-skilled-bots/context/Rupert/phone/app/src/main/java/rupert/phone/RupertFirebaseMessagingService.kt",
+        "specs/system-skilled-bots/context/Rupert/phone/app/src/main/java/rupert/phone/MainActivity.kt",
+        "specs/system-skilled-bots/context/Rupert/phone/app/src/main/java/rupert/phone/CarConversation.kt",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/comms/push.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/comms/router.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/comms/deliver.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/comms/delivery-gate.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/brain/queue.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/brain/dispatcher.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/life/hosting/manifest.json",
+        "specs/system-skilled-bots/context/Rupert/agents/life/hosting/modules/voice.js",
+        "specs/system-skilled-bots/context/Rupert/agents/life/hosting/modules/chat.js",
+        "specs/system-skilled-bots/context/Rupert/agents/otto/functions/src/lib/types.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/life/src/self/features/otto.md",
+        ".skilled/skills/system-skilled-bots/backend/lib/channel-webpush.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/delivery.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/conversation.ts",
+        ".skilled/skills/system-skilled-bots/USER-GUIDE.md"
+      ]
+    },
+    {
+      "id": "finding-5-4-adapt-small-mostly-already-have-one-capability-per-module-with-declared-messages",
+      "text": "Adapt small, mostly already have: one capability per module with declared messages and one handler per message. Rupert's gateway authenticates, validates and dispatches by message type to capability modules; each module registers its name, contracts and message handlers once, and a duplicate capability name or a second handler for a message is refused at import. [SOURCE: specs/system-skilled-bots/context/Rupert/surfaces/gateway/capabilities/__init__.py:1] [SOURCE: specs/system-skilled-bots/context/Rupert/surfaces/gateway/capabilities/__init__.py:5] [SOURCE: specs/system-skilled-bots/context/Rupert/surfaces/gateway/capabilities/__init__.py:51] [SOURCE: specs/system-skilled-bots/context/Rupert/surfaces/gateway/capabilities/__init__.py:56] Ours already does this for chat transports: each adapter declares a fixed capability matrix and answers an unsupported operation with a refusal before any I/O, and the matrix maps each intent kind to the capability it needs. [SOURCE: .skilled/skills/system-skilled-bots/backend/lib/channel.ts:5] [SOURCE: .skilled/skills/system-skilled-bots/backend/lib/channel.ts:302] [SOURCE: .skilled/skills/system-skilled-bots/backend/lib/channel.ts:305] [SOURCE: .skilled/skills/system-skilled-bots/backend/lib/channel.ts:581] Gain: when a new optional bot feature is added, one place owns its capability key and a duplicate claim fails at load rather than silently shadowing. Smallest build: if apps or skills gain optional capabilities, add a small registry like the channel matrix; no code today for the existing feature set. Effort S when needed. Risks: over-abstracting a one-off switch into a registry. Verdict: adapt small (only when a second optional feature appears).",
+      "addedAtIteration": 5,
+      "sources": [
+        "specs/system-skilled-bots/context/Rupert/surfaces/protocol/schemas/README.md",
+        "specs/system-skilled-bots/context/Rupert/surfaces/protocol/schemas/DISAGREEMENTS.md",
+        "specs/system-skilled-bots/context/Rupert/surfaces/protocol/schemas/known-disagreements.json",
+        "specs/system-skilled-bots/context/Rupert/surfaces/tools/codegen/generate.py",
+        "specs/system-skilled-bots/context/Rupert/surfaces/tools/codegen/schemalib.py",
+        "specs/system-skilled-bots/context/Rupert/surfaces/gateway/README.md",
+        "specs/system-skilled-bots/context/Rupert/surfaces/gateway/capabilities/__init__.py",
+        "specs/system-skilled-bots/context/Rupert/surfaces/runtime/presenters/RecipesPresenter.qml",
+        "specs/system-skilled-bots/context/Rupert/surfaces/runtime/presenters/RoomNames.qml",
+        "specs/system-skilled-bots/context/Rupert/agents/home/README.md",
+        "specs/system-skilled-bots/context/Rupert/agents/home/analysis/weekly_needs.py",
+        ".skilled/skills/system-skilled-bots/app/src/README.md",
+        ".skilled/skills/system-skilled-bots/backend/lib/channel.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/fixture-candidate.ts",
+        ".skilled/skills/system-skilled-bots/scripts/README.md"
+      ]
+    },
+    {
+      "id": "finding-5-3-adapt-a-replay-backtest-for-any-bot-that-forecasts-or-recommends-from-history-ru",
+      "text": "Adapt: a replay backtest for any bot that forecasts or recommends from history. Rupert Home's weekly-needs planner grades itself against past purchases: `--replay` starts after 42 days of history, treats each eligible date as a pretend shopping day using only earlier purchases, compares its \"probably\" and \"maybe\" picks with what the household actually bought over the next seven days, counts caught repeat purchases, uses arithmetic only, and states plainly that adjacent windows overlap so they are fewer independent tests than they look. [SOURCE: specs/system-skilled-bots/context/Rupert/agents/home/analysis/weekly_needs.py:11] [SOURCE: specs/system-skilled-bots/context/Rupert/agents/home/analysis/weekly_needs.py:38] [SOURCE: specs/system-skilled-bots/context/Rupert/agents/home/analysis/weekly_needs.py:174] [SOURCE: specs/system-skilled-bots/context/Rupert/agents/home/analysis/weekly_needs.py:175] [SOURCE: specs/system-skilled-bots/context/Rupert/agents/home/README.md:16] Ours today: fixture candidates replay a bot through stub runs to detect regression, which measures whether a bot still behaves as it did, not whether its predictions came true; there is no replay-scoring path for suggestion bots. [SOURCE: .skilled/skills/system-skilled-bots/backend/lib/fixture-candidate.ts:5] [SOURCE: .skilled/skills/system-skilled-bots/backend/lib/fixture-candidate.ts:8] Gain: an operator sees the hit rate of a planning, triage or digest bot before trusting its suggestions. Smallest build: a small `scripts/replay-score.cjs` and a recipe contract where a prediction bot accepts an `--as-of <date>` input over a history JSON file and prints picks as JSON; the script loops eligible dates, truncates history to before each date, scores picks against the following window and prints the hit rates and overlap caveat. Recipe BOT.md plus one helper script, no new mode. Effort M. Risks: history must exist before any score is meaningful; never let the score be read as model quality when the picks were arithmetic; handle missing dates without inventing rows. Verdict: adapt.",
+      "addedAtIteration": 5,
+      "sources": [
+        "specs/system-skilled-bots/context/Rupert/surfaces/protocol/schemas/README.md",
+        "specs/system-skilled-bots/context/Rupert/surfaces/protocol/schemas/DISAGREEMENTS.md",
+        "specs/system-skilled-bots/context/Rupert/surfaces/protocol/schemas/known-disagreements.json",
+        "specs/system-skilled-bots/context/Rupert/surfaces/tools/codegen/generate.py",
+        "specs/system-skilled-bots/context/Rupert/surfaces/tools/codegen/schemalib.py",
+        "specs/system-skilled-bots/context/Rupert/surfaces/gateway/README.md",
+        "specs/system-skilled-bots/context/Rupert/surfaces/gateway/capabilities/__init__.py",
+        "specs/system-skilled-bots/context/Rupert/surfaces/runtime/presenters/RecipesPresenter.qml",
+        "specs/system-skilled-bots/context/Rupert/surfaces/runtime/presenters/RoomNames.qml",
+        "specs/system-skilled-bots/context/Rupert/agents/home/README.md",
+        "specs/system-skilled-bots/context/Rupert/agents/home/analysis/weekly_needs.py",
+        ".skilled/skills/system-skilled-bots/app/src/README.md",
+        ".skilled/skills/system-skilled-bots/backend/lib/channel.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/fixture-candidate.ts",
+        ".skilled/skills/system-skilled-bots/scripts/README.md"
+      ]
+    },
+    {
+      "id": "finding-5-1-adapt-one-schema-per-contract-generated-validators-and-limits-and-a-stale-check-",
+      "text": "Adapt: one schema per contract, generated validators and limits, and a stale check. Rupert keeps one JSON schema per wire contract plus a constants file with every shared pattern, set and limit; `generate.py` emits Python validators, a C++ limits header, fake response data and shared test frames, each with a generated do-not-edit header, and `--check` exits 1 when anything generated is stale. Every limit follows the live gateway, and where gateway, runtime and docs disagree the gateway wins and the difference goes in a disagreement list. [SOURCE: specs/system-skilled-bots/context/Rupert/surfaces/protocol/schemas/README.md:3] [SOURCE: specs/system-skilled-bots/context/Rupert/surfaces/protocol/schemas/README.md:31] [SOURCE: specs/system-skilled-bots/context/Rupert/surfaces/tools/codegen/generate.py:5] [SOURCE: specs/system-skilled-bots/context/Rupert/surfaces/tools/codegen/generate.py:8] [SOURCE: specs/system-skilled-bots/context/Rupert/surfaces/protocol/schemas/README.md:50] [SOURCE: specs/system-skilled-bots/context/Rupert/surfaces/tools/codegen/generate.py:34] Ours today: the backend TypeScript modules are the only definition of the CLI JSON shapes, and the Rust terminal app reads those JSON verbs through its own `model.rs` payload types, opening no state file; the two sides are kept in step by tests, not one generated source. [SOURCE: .skilled/skills/system-skilled-bots/app/src/README.md:16] [SOURCE: .skilled/skills/system-skilled-bots/app/src/README.md:18] Gain: a field renamed or a bound changed in the backend cannot silently break the Rust screen or a channel adapter. Smallest build: start with one contract, the status document the screen and `bots status --json` both read, as a JSON schema plus a small Node generator that emits TypeScript validators and Rust structs and a `--check` mode wired into the existing checks. Extends the creation/execution tooling, no new mode. Effort M-L. Risks: do not duplicate rules in three hand-written places; generate once and let the existing parser tests read the generated code. Verdict: adapt.",
+      "addedAtIteration": 5,
+      "sources": [
+        "specs/system-skilled-bots/context/Rupert/surfaces/protocol/schemas/README.md",
+        "specs/system-skilled-bots/context/Rupert/surfaces/protocol/schemas/DISAGREEMENTS.md",
+        "specs/system-skilled-bots/context/Rupert/surfaces/protocol/schemas/known-disagreements.json",
+        "specs/system-skilled-bots/context/Rupert/surfaces/tools/codegen/generate.py",
+        "specs/system-skilled-bots/context/Rupert/surfaces/tools/codegen/schemalib.py",
+        "specs/system-skilled-bots/context/Rupert/surfaces/gateway/README.md",
+        "specs/system-skilled-bots/context/Rupert/surfaces/gateway/capabilities/__init__.py",
+        "specs/system-skilled-bots/context/Rupert/surfaces/runtime/presenters/RecipesPresenter.qml",
+        "specs/system-skilled-bots/context/Rupert/surfaces/runtime/presenters/RoomNames.qml",
+        "specs/system-skilled-bots/context/Rupert/agents/home/README.md",
+        "specs/system-skilled-bots/context/Rupert/agents/home/analysis/weekly_needs.py",
+        ".skilled/skills/system-skilled-bots/app/src/README.md",
+        ".skilled/skills/system-skilled-bots/backend/lib/channel.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/fixture-candidate.ts",
+        ".skilled/skills/system-skilled-bots/scripts/README.md"
+      ]
+    },
+    {
+      "id": "finding-5-2-adapt-shared-conformance-frames-with-automatically-generated-invalid-variants-fo",
+      "text": "Adapt: shared conformance frames with automatically generated invalid variants. For each contract Rupert generates the example frames, the hand-written invalid examples, and deterministic variants of each example where a field is dropped or added, a type is swapped, a bound crossed or a pattern broken, each with its expected verdict; equivalence tests run every frame through the live gateway, the generated validators and the real runtime, and any disagreement must be listed or the test fails. [SOURCE: specs/system-skilled-bots/context/Rupert/surfaces/protocol/schemas/README.md:62] [SOURCE: specs/system-skilled-bots/context/Rupert/surfaces/protocol/schemas/README.md:68] [SOURCE: specs/system-skilled-bots/context/Rupert/surfaces/protocol/schemas/known-disagreements.json:2] Ours today: bot definition checks use hand-written defect fixtures, one per hard invariant, and the checker calls the same parser the runtime uses so it cannot pass a file the runtime would refuse. [SOURCE: .skilled/skills/system-skilled-bots/scripts/README.md:46] [SOURCE: .skilled/skills/system-skilled-bots/scripts/README.md:16] Gain: one new field rule gets valid, missing and malformed test data without hand-writing every case, and the Rust screen and backend are proven to agree on the same frames. Smallest build: a small frame generator beside the status schema from finding 1 that makes dropped, added, swapped and out-of-bound variants and checks the backend validator, the CLI output and the Rust reader against each expected verdict. Effort S-M. Risks: keep regeneration deterministic and store its input with the schema, or the set churns in review. Verdict: adapt.",
+      "addedAtIteration": 5,
+      "sources": [
+        "specs/system-skilled-bots/context/Rupert/surfaces/protocol/schemas/README.md",
+        "specs/system-skilled-bots/context/Rupert/surfaces/protocol/schemas/DISAGREEMENTS.md",
+        "specs/system-skilled-bots/context/Rupert/surfaces/protocol/schemas/known-disagreements.json",
+        "specs/system-skilled-bots/context/Rupert/surfaces/tools/codegen/generate.py",
+        "specs/system-skilled-bots/context/Rupert/surfaces/tools/codegen/schemalib.py",
+        "specs/system-skilled-bots/context/Rupert/surfaces/gateway/README.md",
+        "specs/system-skilled-bots/context/Rupert/surfaces/gateway/capabilities/__init__.py",
+        "specs/system-skilled-bots/context/Rupert/surfaces/runtime/presenters/RecipesPresenter.qml",
+        "specs/system-skilled-bots/context/Rupert/surfaces/runtime/presenters/RoomNames.qml",
+        "specs/system-skilled-bots/context/Rupert/agents/home/README.md",
+        "specs/system-skilled-bots/context/Rupert/agents/home/analysis/weekly_needs.py",
+        ".skilled/skills/system-skilled-bots/app/src/README.md",
+        ".skilled/skills/system-skilled-bots/backend/lib/channel.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/fixture-candidate.ts",
+        ".skilled/skills/system-skilled-bots/scripts/README.md"
+      ]
+    },
+    {
+      "id": "finding-5-5-already-have-or-declined-presenter-separation-and-the-pi-gateway-our-rust-termin",
+      "text": "Already have or declined: presenter separation and the Pi gateway. Our Rust terminal app already separates state, reducer effects, layout and drawing layers, with `update/` returning an effect and `cli/` the only module that runs the bots CLI; Rupert's QML presenters do the same for the tablet, adding session-only per-item marks and a screen wake lock for up to three hours after the last touch. [SOURCE: .skilled/skills/system-skilled-bots/app/src/README.md:20] [SOURCE: specs/system-skilled-bots/context/Rupert/surfaces/runtime/presenters/RecipesPresenter.qml:6] [SOURCE: specs/system-skilled-bots/context/Rupert/surfaces/runtime/presenters/RecipesPresenter.qml:10] No build for the split; a terminal app has no screen-wake lock to hold. Rupert's standalone TLS gateway, the per-capability QML presenters and the Qt simulator are a production-shaped home-automation server and renderer for wall tablets, and a gateway listening on a port conflicts with our no-open-port rule; only the registry and schema ideas above transfer. [SOURCE: specs/system-skilled-bots/context/Rupert/surfaces/gateway/README.md:3] [SOURCE: specs/system-skilled-bots/context/Rupert/surfaces/gateway/README.md:5] Verdict: no for the server and simulator, already have for the presenter split.",
+      "addedAtIteration": 5,
+      "sources": [
+        "specs/system-skilled-bots/context/Rupert/surfaces/protocol/schemas/README.md",
+        "specs/system-skilled-bots/context/Rupert/surfaces/protocol/schemas/DISAGREEMENTS.md",
+        "specs/system-skilled-bots/context/Rupert/surfaces/protocol/schemas/known-disagreements.json",
+        "specs/system-skilled-bots/context/Rupert/surfaces/tools/codegen/generate.py",
+        "specs/system-skilled-bots/context/Rupert/surfaces/tools/codegen/schemalib.py",
+        "specs/system-skilled-bots/context/Rupert/surfaces/gateway/README.md",
+        "specs/system-skilled-bots/context/Rupert/surfaces/gateway/capabilities/__init__.py",
+        "specs/system-skilled-bots/context/Rupert/surfaces/runtime/presenters/RecipesPresenter.qml",
+        "specs/system-skilled-bots/context/Rupert/surfaces/runtime/presenters/RoomNames.qml",
+        "specs/system-skilled-bots/context/Rupert/agents/home/README.md",
+        "specs/system-skilled-bots/context/Rupert/agents/home/analysis/weekly_needs.py",
+        ".skilled/skills/system-skilled-bots/app/src/README.md",
+        ".skilled/skills/system-skilled-bots/backend/lib/channel.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/fixture-candidate.ts",
+        ".skilled/skills/system-skilled-bots/scripts/README.md"
+      ]
+    },
+    {
+      "id": "finding-6-1-adapt-a-bounded-catch-up-scan-for-missed-provider-status-events-with-recency-cap",
+      "text": "Adapt: a bounded catch-up scan for missed provider status events with recency, cap, dry run and per-item reasons. Rupert's PM catch-up scans tasks in a trigger status and fires only when: the status is a real trigger; the close time is within a recency window, else `stale-or-no-close-ts`; it has a linked message, else `no-linked-email`; no draft exists yet, else `draft-exists`; it was not closed before the status meanings were saved; it was not closed by the bot's own reply; and the run cap is not reached. A `dryRun` marks each would-be fire as `would-fire (dry-run)`, and the run logs scanned, eligible and fired lists. [SOURCE: specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/clickup/catchup.ts:33] [SOURCE: specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/clickup/catchup.ts:50] [SOURCE: specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/clickup/catchup.ts:80] [SOURCE: specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/clickup/catchup.ts:100] [SOURCE: specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/clickup/catchup.ts:105] [SOURCE: specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/clickup/catchup.ts:110] Ours today: `reconcileStatusEntries` queues every status entry after the cursor for every matching bot, skipping only disabled or paused bots; it has no age window, per-bot cap or dry-run reason. [SOURCE: .skilled/skills/system-skilled-bots/backend/lib/event-intake.ts:702] [SOURCE: .skilled/skills/system-skilled-bots/backend/lib/event-intake.ts:715] [SOURCE: .skilled/skills/system-skilled-bots/backend/lib/event-intake.ts:747] Our poll has a page limit and refuses a too-large backlog as `intake-poll-backlog` rather than choosing a bounded recent set. [SOURCE: .skilled/skills/system-skilled-bots/backend/lib/event-poll-clickup.ts:483] [SOURCE: .skilled/skills/system-skilled-bots/backend/lib/event-poll-clickup.ts:484] Our idempotency key already prevents duplicate queueing of the same task and status entry time. [SOURCE: .skilled/skills/system-skilled-bots/backend/lib/request-record.ts:7] Gain: after a long outage the bot catches the recent events worth acting on and skips stale or already-handled ones instead of failing the pass or queueing a flood. Smallest build: add an optional per-bot catch-up block (`recencyDays`, `cap`, `dryRun`) to a ClickUp event start and pass the clock and skip reason into `reconcileStatusEntries`; log outcome counts in the poll line. Extends execution/event intake, no new mode. Effort M. Risks: changing the default could drop events operators expected; make it opt-in and keep current behavior otherwise. Verdict: adapt.",
+      "addedAtIteration": 6,
+      "sources": [
+        "specs/system-skilled-bots/context/Rupert/docs/testing.md",
+        "specs/system-skilled-bots/context/Rupert/scripts/affected.mjs",
+        "specs/system-skilled-bots/context/Rupert/scripts/check-agent.sh",
+        "specs/system-skilled-bots/context/Rupert/.github/workflows/whole-swarm.yml",
+        "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/clickup/catchup.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/clickup/sync.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/otto/functions/src/services/ingest.ts",
+        ".github/workflows/bots-runtime.yml",
+        ".github/workflows/bots-image.yml",
+        ".skilled/skills/system-skilled-bots/backend/README.md",
+        ".skilled/skills/system-skilled-bots/backend/lib/request-record.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/request-drain.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/event-intake.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/event-poll-clickup.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/channel-matrix.ts",
+        "specs/system-skilled-bots/005-bots-refinement-research/029-test-suite-slimming-pass-2/implementation-summary.md"
+      ]
+    },
+    {
+      "id": "finding-6-4-adapt-a-changed-file-to-check-selector-so-a-pr-runs-only-the-affected-bots-suite",
+      "text": "Adapt: a changed-file to check selector so a PR runs only the affected bots suites. Rupert's `affected.mjs` compares HEAD with its first parent, maps changed paths to agent checks with ordered rules, runs every check when no rule names a path or git cannot compare, and treats docs-only paths as needing none. [SOURCE: specs/system-skilled-bots/context/Rupert/scripts/affected.mjs:2] [SOURCE: specs/system-skilled-bots/context/Rupert/scripts/affected.mjs:3] [SOURCE: specs/system-skilled-bots/context/Rupert/scripts/affected.mjs:42] Ours today: the workflow has a path list at the whole-job level, so any change under the bots skill runs all three shards of the 233-file suite; there is no per-area test selection inside the job. [SOURCE: .github/workflows/bots-runtime.yml:10] [SOURCE: .github/workflows/bots-runtime.yml:14] [SOURCE: .github/workflows/bots-runtime.yml:29] Gain: faster PR feedback and less CI time, with the same safety when a path is unknown. Smallest build: a small `scripts/affected-bots.cjs` that maps changed paths to vitest files (channels to channel plus conformance suites, installer to installer and schedule suites, app/src to the Rust tests, docs to none) and prints a file list or `ALL`; default to all on unknown paths, with a test that every source file maps to something or all. Effort S-M. Risks: a wrong mapping hides a break; default-all and a test over the file tree reduce it. Verdict: adapt.",
+      "addedAtIteration": 6,
+      "sources": [
+        "specs/system-skilled-bots/context/Rupert/docs/testing.md",
+        "specs/system-skilled-bots/context/Rupert/scripts/affected.mjs",
+        "specs/system-skilled-bots/context/Rupert/scripts/check-agent.sh",
+        "specs/system-skilled-bots/context/Rupert/.github/workflows/whole-swarm.yml",
+        "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/clickup/catchup.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/clickup/sync.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/otto/functions/src/services/ingest.ts",
+        ".github/workflows/bots-runtime.yml",
+        ".github/workflows/bots-image.yml",
+        ".skilled/skills/system-skilled-bots/backend/README.md",
+        ".skilled/skills/system-skilled-bots/backend/lib/request-record.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/request-drain.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/event-intake.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/event-poll-clickup.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/channel-matrix.ts",
+        "specs/system-skilled-bots/005-bots-refinement-research/029-test-suite-slimming-pass-2/implementation-summary.md"
+      ]
+    },
+    {
+      "id": "finding-6-2-adapt-a-weekly-clean-machine-end-to-end-run-that-needs-no-keys-and-asks-no-model",
+      "text": "Adapt: a weekly clean-machine end-to-end run that needs no keys and asks no model. Rupert runs its whole swarm with `test:local` on a clean GitHub runner every Monday when an actions variable is on, and by hand before a big change; it needs no keys and asks no model, and its report states what passed, every agent's scheduled jobs and what the run never used. [SOURCE: specs/system-skilled-bots/context/Rupert/docs/testing.md:64] [SOURCE: specs/system-skilled-bots/context/Rupert/docs/testing.md:67] [SOURCE: specs/system-skilled-bots/context/Rupert/docs/testing.md:71] [SOURCE: specs/system-skilled-bots/context/Rupert/.github/workflows/whole-swarm.yml:3] [SOURCE: specs/system-skilled-bots/context/Rupert/.github/workflows/whole-swarm.yml:9] [SOURCE: specs/system-skilled-bots/context/Rupert/.github/workflows/whole-swarm.yml:47] Ours today: the bots runtime workflow runs on pull requests and pushes only, split into three shards, and has no schedule; the bots image workflow is manual only. [SOURCE: .github/workflows/bots-runtime.yml:8] [SOURCE: .github/workflows/bots-runtime.yml:29] [SOURCE: .github/workflows/bots-image.yml:71] We have `test:stress` for high-repetition races and wall-clock budgets. [SOURCE: .skilled/skills/system-skilled-bots/backend/README.md:79] Gain: flaky races and cross-process timing faults that pass in shard isolation are caught on a clean machine weekly. Smallest build: a weekly workflow that runs the full bots backend `test:stress` suite unsharded on both macOS and Linux with no keys, plus the recipe `--check` and a stub-executor local run, gated by a repository variable like Rupert's, and writes one summary. Effort S-M. Risks: CI minutes; keep the weekly gate opt-in and the job timeout bounded. Verdict: adapt.",
+      "addedAtIteration": 6,
+      "sources": [
+        "specs/system-skilled-bots/context/Rupert/docs/testing.md",
+        "specs/system-skilled-bots/context/Rupert/scripts/affected.mjs",
+        "specs/system-skilled-bots/context/Rupert/scripts/check-agent.sh",
+        "specs/system-skilled-bots/context/Rupert/.github/workflows/whole-swarm.yml",
+        "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/clickup/catchup.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/clickup/sync.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/otto/functions/src/services/ingest.ts",
+        ".github/workflows/bots-runtime.yml",
+        ".github/workflows/bots-image.yml",
+        ".skilled/skills/system-skilled-bots/backend/README.md",
+        ".skilled/skills/system-skilled-bots/backend/lib/request-record.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/request-drain.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/event-intake.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/event-poll-clickup.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/channel-matrix.ts",
+        "specs/system-skilled-bots/005-bots-refinement-research/029-test-suite-slimming-pass-2/implementation-summary.md"
+      ]
+    },
+    {
+      "id": "finding-6-3-adapt-fail-on-new-unexpected-skips-in-the-main-runtime-suite-by-name-allowlist-r",
+      "text": "Adapt: fail on new unexpected skips in the main runtime suite by name allowlist. Rupert's rule is \"Read the skipped count as well as the result. A skipped test checked nothing\", and its weekly report names what the run never used. [SOURCE: specs/system-skilled-bots/context/Rupert/docs/testing.md:60] Ours already fails on any skip in four dedicated jobs (vault, pictures, live browser, drill) where every case must run. [SOURCE: .github/workflows/bots-runtime.yml:215] [SOURCE: .github/workflows/bots-runtime.yml:257] [SOURCE: .github/workflows/bots-runtime.yml:267] [SOURCE: .github/workflows/bots-runtime.yml:390] The main sharded runtime suite still allows skipped tests: the 005 slimming summary recorded 9 skipped in the default run, three of them stress tests moved on purpose. [SOURCE: specs/system-skilled-bots/005-bots-refinement-research/029-test-suite-slimming-pass-2/implementation-summary.md:109] Gain: a test that starts skipping because a tool or fixture is missing on one OS no longer passes silently. Smallest build: record the expected skip titles per suite and OS in a tiny allowlist file; in the sharded job parse the verbose report and fail when a skipped test is not on the list or a listed one starts passing? Only the first is needed. Effort S. Risks: platform differences need one allowlist per OS; keep it visible and dated. Verdict: adapt.",
+      "addedAtIteration": 6,
+      "sources": [
+        "specs/system-skilled-bots/context/Rupert/docs/testing.md",
+        "specs/system-skilled-bots/context/Rupert/scripts/affected.mjs",
+        "specs/system-skilled-bots/context/Rupert/scripts/check-agent.sh",
+        "specs/system-skilled-bots/context/Rupert/.github/workflows/whole-swarm.yml",
+        "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/clickup/catchup.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/clickup/sync.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/otto/functions/src/services/ingest.ts",
+        ".github/workflows/bots-runtime.yml",
+        ".github/workflows/bots-image.yml",
+        ".skilled/skills/system-skilled-bots/backend/README.md",
+        ".skilled/skills/system-skilled-bots/backend/lib/request-record.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/request-drain.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/event-intake.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/event-poll-clickup.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/channel-matrix.ts",
+        "specs/system-skilled-bots/005-bots-refinement-research/029-test-suite-slimming-pass-2/implementation-summary.md"
+      ]
+    },
+    {
+      "id": "finding-6-5-already-have-no-new-finding-our-idempotency-retry-and-failure-handling-already-c",
+      "text": "Already have, no new finding: our idempotency, retry and failure handling already cover the Rupert patterns. The request record takes an idempotency key from the event source and event id, never a hash of the body, so a re-sent event names the queued request. [SOURCE: .skilled/skills/system-skilled-bots/backend/lib/request-record.ts:5] [SOURCE: .skilled/skills/system-skilled-bots/backend/lib/request-record.ts:11] The drain retries with a growing delay to the retry bound, then quarantines; it quarantines no-retry classes at once (a run already run, malformed args, output capped, cost capped, seatbelt nested, lease fenced) so a run is never dispatched twice, and a busy bot waits with a not-before time without spending an attempt. [SOURCE: .skilled/skills/system-skilled-bots/backend/lib/request-drain.ts:12] [SOURCE: .skilled/skills/system-skilled-bots/backend/lib/request-drain.ts:230] [SOURCE: .skilled/skills/system-skilled-bots/backend/lib/request-drain.ts:240] Channel adapters honour Retry-After on 429 and our poll fetches retry within a limit. [SOURCE: .skilled/skills/system-skilled-bots/backend/lib/channel-matrix.ts:785] Rupert's Otto ingest retry queue gives up after max attempts with a durable quarantined outcome, which is the same shape as our quarantine. [SOURCE: specs/system-skilled-bots/context/Rupert/agents/otto/functions/src/services/ingest.ts:242] Rupert's retry queue patterns add nothing our drain lacks.",
+      "addedAtIteration": 6,
+      "sources": [
+        "specs/system-skilled-bots/context/Rupert/docs/testing.md",
+        "specs/system-skilled-bots/context/Rupert/scripts/affected.mjs",
+        "specs/system-skilled-bots/context/Rupert/scripts/check-agent.sh",
+        "specs/system-skilled-bots/context/Rupert/.github/workflows/whole-swarm.yml",
+        "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/clickup/catchup.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/clickup/sync.ts",
+        "specs/system-skilled-bots/context/Rupert/agents/otto/functions/src/services/ingest.ts",
+        ".github/workflows/bots-runtime.yml",
+        ".github/workflows/bots-image.yml",
+        ".skilled/skills/system-skilled-bots/backend/README.md",
+        ".skilled/skills/system-skilled-bots/backend/lib/request-record.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/request-drain.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/event-intake.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/event-poll-clickup.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/channel-matrix.ts",
+        "specs/system-skilled-bots/005-bots-refinement-research/029-test-suite-slimming-pass-2/implementation-summary.md"
+      ]
+    },
+    {
+      "id": "finding-7-2-citation-health-after-re-open-all-165-delta-citations-were-checked-43-quotes-fai",
+      "text": "Citation health after re-open: all 165 delta citations were checked; 43 quotes failed literal matching, and on re-open every load-bearing claim still holds. The failures are comment markers (`//` or `*`) and line wrapping inside quoted comments, one paraphrase (memory label, where the exact lines 33-35 say \"The block holds operator-confirmed facts\"), one ellipsis quote (gateway README), and two wrong line references in iteration 6 finding 4. Corrected references: bots-runtime path list is lines 11-12 and push branches are lines 30-31; RecipesPresenter session-only marks and wake lock are lines 8-9; memory label is lines 33-38. [SOURCE: .github/workflows/bots-runtime.yml:11] [SOURCE: .github/workflows/bots-runtime.yml:31] [SOURCE: specs/system-skilled-bots/context/Rupert/surfaces/runtime/presenters/RecipesPresenter.qml:8] [SOURCE: .skilled/skills/system-skilled-bots/backend/lib/memory.ts:34] No finding's verdict changes from a citation fix except the dropped finding in item 1.",
+      "addedAtIteration": 7,
+      "sources": [
+        "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/015-web-push-pwa/spec.md",
+        "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/015-web-push-pwa/implementation-summary.md",
+        "specs/system-skilled-bots/014-bots-server-hosting/003-backup-and-restore/spec.md",
+        "specs/system-skilled-bots/014-bots-server-hosting/006-upgrade-and-rollback-test/spec.md",
+        "specs/system-skilled-bots/014-bots-server-hosting/022-bots-tool-updates/spec.md",
+        ".github/workflows/bots-runtime.yml",
+        ".skilled/skills/system-skilled-bots/backend/lib/memory.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/channel-webpush.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/channel.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/request-record.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/request-drain.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/readiness.ts",
+        ".skilled/skills/system-skilled-bots/app/src/README.md",
+        ".skilled/skills/system-skilled-bots/scripts/README.md",
+        ".skilled/skills/system-skilled-bots/USER-GUIDE.md",
+        "specs/system-skilled-bots/context/Rupert/surfaces/runtime/presenters/RecipesPresenter.qml",
+        "plus all citations re-checked by script from deltas iter-001 to iter-006"
+      ]
+    },
+    {
+      "id": "finding-7-1-correction-from-attacking-own-findings-drop-the-notification-action-button-findi",
+      "text": "Correction from attacking own findings: drop the notification action button finding (iteration 4, finding 3). The 005 messaging-channels build already considered notification action buttons and decided the payload is a title and a link only, so an action can carry no token; the page buttons are the path, and the implementation summary states the notice carries no action buttons. [SOURCE: specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/015-web-push-pwa/spec.md:88] [SOURCE: specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/015-web-push-pwa/implementation-summary.md:29] [SOURCE: specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/015-web-push-pwa/implementation-summary.md:110] The earlier plan already allowed action buttons only where a browser supports them and recorded iOS as UNKNOWN; the built choice keeps buttons on the page with single-use tokens. To add notification actions we would have to reopen a decided payload limit (D1), so it is not a new take. Verdict: drop as already decided; revisit only if the operator reopens D1.",
+      "addedAtIteration": 7,
+      "sources": [
+        "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/015-web-push-pwa/spec.md",
+        "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/015-web-push-pwa/implementation-summary.md",
+        "specs/system-skilled-bots/014-bots-server-hosting/003-backup-and-restore/spec.md",
+        "specs/system-skilled-bots/014-bots-server-hosting/006-upgrade-and-rollback-test/spec.md",
+        "specs/system-skilled-bots/014-bots-server-hosting/022-bots-tool-updates/spec.md",
+        ".github/workflows/bots-runtime.yml",
+        ".skilled/skills/system-skilled-bots/backend/lib/memory.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/channel-webpush.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/channel.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/request-record.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/request-drain.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/readiness.ts",
+        ".skilled/skills/system-skilled-bots/app/src/README.md",
+        ".skilled/skills/system-skilled-bots/scripts/README.md",
+        ".skilled/skills/system-skilled-bots/USER-GUIDE.md",
+        "specs/system-skilled-bots/context/Rupert/surfaces/runtime/presenters/RecipesPresenter.qml",
+        "plus all citations re-checked by script from deltas iter-001 to iter-006"
+      ]
+    },
+    {
+      "id": "finding-7-3-drop-list-already-built-planned-matched-or-declined-not-counted-as-new-builds-ba",
+      "text": "Drop list: already built, planned, matched or declined, not counted as new builds. Backup and restore, the upgrade and rollback drill, and daily tool updates are already in 014. [SOURCE: specs/system-skilled-bots/014-bots-server-hosting/003-backup-and-restore/spec.md:3] [SOURCE: specs/system-skilled-bots/014-bots-server-hosting/006-upgrade-and-rollback-test/spec.md:60] [SOURCE: specs/system-skilled-bots/014-bots-server-hosting/022-bots-tool-updates/spec.md:63] Web push privacy and the home-screen page are already matched and stronger than Rupert (title and link only, no prompt on lock screen, manifest and service worker, strict CSP). [SOURCE: .skilled/skills/system-skilled-bots/backend/lib/channel-webpush.ts:10] [SOURCE: .skilled/skills/system-skilled-bots/backend/lib/channel-webpush.ts:167] The Rust screen already separates state, reducer and drawing like Rupert's presenters. [SOURCE: .skilled/skills/system-skilled-bots/app/src/README.md:20] The channel capability matrix already declares capabilities and refuses undeclared operations before I/O. [SOURCE: .skilled/skills/system-skilled-bots/backend/lib/channel.ts:5] Idempotency keys, retry with growing delay, quarantine and no-retry classes already match Rupert's retry queue. [SOURCE: .skilled/skills/system-skilled-bots/backend/lib/request-record.ts:7] [SOURCE: .skilled/skills/system-skilled-bots/backend/lib/request-drain.ts:12] The validation half of Rupert's demo is already in setup's live checks and recipe-instantiate --check. [SOURCE: .skilled/skills/system-skilled-bots/scripts/README.md:42] Declined for fixed rules: auto-send queue, Gmail and Firestore writers, native Android app, Pi TLS gateway, QML simulator, and tablet bootloader provisioning. Calendar slot scoring and voice remain later because each needs a new input or provider choice.",
+      "addedAtIteration": 7,
+      "sources": [
+        "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/015-web-push-pwa/spec.md",
+        "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/015-web-push-pwa/implementation-summary.md",
+        "specs/system-skilled-bots/014-bots-server-hosting/003-backup-and-restore/spec.md",
+        "specs/system-skilled-bots/014-bots-server-hosting/006-upgrade-and-rollback-test/spec.md",
+        "specs/system-skilled-bots/014-bots-server-hosting/022-bots-tool-updates/spec.md",
+        ".github/workflows/bots-runtime.yml",
+        ".skilled/skills/system-skilled-bots/backend/lib/memory.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/channel-webpush.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/channel.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/request-record.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/request-drain.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/readiness.ts",
+        ".skilled/skills/system-skilled-bots/app/src/README.md",
+        ".skilled/skills/system-skilled-bots/scripts/README.md",
+        ".skilled/skills/system-skilled-bots/USER-GUIDE.md",
+        "specs/system-skilled-bots/context/Rupert/surfaces/runtime/presenters/RecipesPresenter.qml",
+        "plus all citations re-checked by script from deltas iter-001 to iter-006"
+      ]
+    },
+    {
+      "id": "finding-7-4-ranked-survivors-tier-1-take-or-adapt-first-1-follow-through-audit-recipe-for-dr",
+      "text": "Ranked survivors, tier 1 (take or adapt first): 1) follow-through audit recipe for dropped commitments and buried requests, effort S, recipe only, new capability with no new mode; 2) timed rollback with post-install checks on host updates, effort M, protects update path and reuses install read-back; 3) ClickUp catch-up scan with recency, cap, dry run and skip reasons, effort M, opt-in to avoid changing current behavior; 4) quiet hours with urgency bypass for routine notices, effort M, keeps approvals and failed runs above the window; 5) transcript-to-ticket proposals using the existing skill-proposal review shape, effort M; 6) one-command demo with invented data plus a file-based demo world, effort M, pretend model only as operator choice; 7) schema-first CLI status contract with generated TypeScript validators and Rust types plus generated conformance frames, effort M-L; 8) replay backtest helper for planning and prediction bots, effort M. [SOURCE: specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/attention/prompts.ts:60] [SOURCE: specs/system-skilled-bots/context/Rupert/surfaces/tools/ops/make-stdin-installer.py:18] [SOURCE: specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/clickup/catchup.ts:33] [SOURCE: specs/system-skilled-bots/context/Rupert/agents/life/src/brain/dispatcher.ts:451] [SOURCE: specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/clickup/ticket-prompts.ts:23] [SOURCE: specs/system-skilled-bots/context/Rupert/scripts/local/demo.cjs:17] [SOURCE: specs/system-skilled-bots/context/Rupert/surfaces/protocol/schemas/README.md:62] [SOURCE: specs/system-skilled-bots/context/Rupert/agents/home/analysis/weekly_needs.py:173] Each is grounded in both sides read this run and fits the fixed rules: no Firebase, file state, approvals stay, no open port, operator's own CLI.",
+      "addedAtIteration": 7,
+      "sources": [
+        "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/015-web-push-pwa/spec.md",
+        "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/015-web-push-pwa/implementation-summary.md",
+        "specs/system-skilled-bots/014-bots-server-hosting/003-backup-and-restore/spec.md",
+        "specs/system-skilled-bots/014-bots-server-hosting/006-upgrade-and-rollback-test/spec.md",
+        "specs/system-skilled-bots/014-bots-server-hosting/022-bots-tool-updates/spec.md",
+        ".github/workflows/bots-runtime.yml",
+        ".skilled/skills/system-skilled-bots/backend/lib/memory.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/channel-webpush.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/channel.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/request-record.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/request-drain.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/readiness.ts",
+        ".skilled/skills/system-skilled-bots/app/src/README.md",
+        ".skilled/skills/system-skilled-bots/scripts/README.md",
+        ".skilled/skills/system-skilled-bots/USER-GUIDE.md",
+        "specs/system-skilled-bots/context/Rupert/surfaces/runtime/presenters/RecipesPresenter.qml",
+        "plus all citations re-checked by script from deltas iter-001 to iter-006"
+      ]
+    },
+    {
+      "id": "finding-7-5-ranked-survivors-tier-2-small-or-later-9-per-subject-notice-cooldown-effort-s-10",
+      "text": "Ranked survivors, tier 2 (small or later): 9) per-subject notice cooldown, effort S; 10) redeploy end-state readiness line, effort S; 11) release manifest gate with draft, candidate and released status, effort M; 12) style learning through memory proposals, effort S; 13) draft freshness and re-review, effort S; 14) transient conversation turns, effort M and operator choice; 15) the test and CI trio: changed-file suite selector, weekly opt-in clean-machine run, and a skip allowlist in the sharded job, effort S each; 16) blocking versus feature-off tags in setup and readiness checks, effort S. Later: calendar slot scoring and voice. [SOURCE: specs/system-skilled-bots/context/Rupert/agents/life/src/comms/delivery-gate.ts:36] [SOURCE: .skilled/skills/system-skilled-bots/backend/lib/readiness.ts:5] [SOURCE: specs/system-skilled-bots/context/Rupert/surfaces/provisioning/README.md:51] [SOURCE: .skilled/skills/system-skilled-bots/USER-GUIDE.md:892] [SOURCE: specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/firestore/auto-send-queue.ts:10] [SOURCE: specs/system-skilled-bots/context/Rupert/agents/life/hosting/modules/chat.js:58] [SOURCE: specs/system-skilled-bots/context/Rupert/scripts/affected.mjs:2] [SOURCE: specs/system-skilled-bots/context/Rupert/docs/testing.md:60] [SOURCE: specs/system-skilled-bots/context/Rupert/docs/deploy.md:92]",
+      "addedAtIteration": 7,
+      "sources": [
+        "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/015-web-push-pwa/spec.md",
+        "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/015-web-push-pwa/implementation-summary.md",
+        "specs/system-skilled-bots/014-bots-server-hosting/003-backup-and-restore/spec.md",
+        "specs/system-skilled-bots/014-bots-server-hosting/006-upgrade-and-rollback-test/spec.md",
+        "specs/system-skilled-bots/014-bots-server-hosting/022-bots-tool-updates/spec.md",
+        ".github/workflows/bots-runtime.yml",
+        ".skilled/skills/system-skilled-bots/backend/lib/memory.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/channel-webpush.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/channel.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/request-record.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/request-drain.ts",
+        ".skilled/skills/system-skilled-bots/backend/lib/readiness.ts",
+        ".skilled/skills/system-skilled-bots/app/src/README.md",
+        ".skilled/skills/system-skilled-bots/scripts/README.md",
+        ".skilled/skills/system-skilled-bots/USER-GUIDE.md",
+        "specs/system-skilled-bots/context/Rupert/surfaces/runtime/presenters/RecipesPresenter.qml",
+        "plus all citations re-checked by script from deltas iter-001 to iter-006"
+      ]
+    }
+  ],
+  "ruledOutDirections": [
+    {
+      "id": "ruled-out-ba90aa693834",
+      "text": "Copying Rupert's Gmail draft writer and Firestore auto-send queue: fixed rules forbid Firebase and require approvals and file state.",
+      "contentHash": "ba90aa693834",
+      "addedAtIteration": 1
+    },
+    {
+      "id": "ruled-out-6116fa2ce45d",
+      "text": "None. All five areas produced at least one transferable idea or a clear no with a kept sub-idea.",
+      "contentHash": "6116fa2ce45d",
+      "addedAtIteration": 1
+    },
+    {
+      "id": "ruled-out-8b0e4a304078",
+      "text": "Turning the email channel into a mailbox reader: the mail tier intentionally only answers prompts so a forged or unlinked sender cannot start a run (channel-email.ts:15-30).",
+      "contentHash": "8b0e4a304078",
+      "addedAtIteration": 1
+    },
+    {
+      "id": "ruled-out-d2d3052bfd14",
+      "text": "Building a full fake external service HTTP world like Rupert's for real bots: our fixed rules forbid an open port on the server and require file state; a file-based demo world covers the same lesson.",
+      "contentHash": "d2d3052bfd14",
+      "addedAtIteration": 2
+    },
+    {
+      "id": "ruled-out-c9cdd33c101f",
+      "text": "Copying the QML tablet simulator under `surfaces/runtime/simulator`: it renders a fake house tablet for Rupert's Home surfaces and has no counterpart in our terminal-first bot runtime.",
+      "contentHash": "c9cdd33c101f",
+      "addedAtIteration": 2
+    },
+    {
+      "id": "ruled-out-568a39b74d6b",
+      "text": "None. The simulator folder was read enough to see it is a renderer fixture set, not an agent runtime feature.",
+      "contentHash": "568a39b74d6b",
+      "addedAtIteration": 2
+    },
+    {
+      "id": "ruled-out-0b5952bbc4c0",
+      "text": "Using a pretend executor for real scheduled or queued runs: breaks the rule that bots run through the operator's own AI command line tools.",
+      "contentHash": "0b5952bbc4c0",
+      "addedAtIteration": 2
+    },
+    {
+      "id": "ruled-out-d72eebe70789",
+      "text": "Copying the Android tablet bootloader and Wi-Fi provisioning tools: tied to one Samsung tablet model and irrelevant to bots on a Mac, private Linux server or container.",
+      "contentHash": "d72eebe70789",
+      "addedAtIteration": 3
+    },
+    {
+      "id": "ruled-out-086ed7a5ea21",
+      "text": "Copying the base64 stdin installer script: its reason is that Rupert's tablets have no copy tool in the deploy path; our hosts have ssh, tar and a checkout, so a self-contained base64 script adds weight without a need.",
+      "contentHash": "086ed7a5ea21",
+      "addedAtIteration": 3
+    },
+    {
+      "id": "ruled-out-8b91ade03941",
+      "text": "None. The provisioning folder is explicitly a draft with no bundle and no device run yet; its formats are useful, its untested status is noted.",
+      "contentHash": "8b91ade03941",
+      "addedAtIteration": 3
+    },
+    {
+      "id": "ruled-out-8169f2a4c834",
+      "text": "Rebuilding backup, restore, upgrade drill or daily tool updates: already built or planned in 014.",
+      "contentHash": "8169f2a4c834",
+      "addedAtIteration": 3
+    },
+    {
+      "id": "ruled-out-58ef34041c52",
+      "text": "Building a native Android app now: our phone path is web push with a home-screen page and a terminal app, and a native app duplicates that for one platform.",
+      "contentHash": "58ef34041c52",
+      "addedAtIteration": 4
+    },
+    {
+      "id": "ruled-out-b0486c001337",
+      "text": "Building a voice provider into the runtime: provider choice is the operator's and shared docs recommend none.",
+      "contentHash": "b0486c001337",
+      "addedAtIteration": 4
+    },
+    {
+      "id": "ruled-out-0abecfdb1050",
+      "text": "Copying Rupert's FCM body payload and public lock-screen notification: our push keeps the question off the lock screen and uses the page reference; no change needed.",
+      "contentHash": "0abecfdb1050",
+      "addedAtIteration": 4
+    },
+    {
+      "id": "ruled-out-0dd37c61190e",
+      "text": "None. The Life `quiet_hours` skip reason is declared but unused in code; noted rather than treated as a working feature.",
+      "contentHash": "0dd37c61190e",
+      "addedAtIteration": 4
+    },
+    {
+      "id": "ruled-out-55f181259b24",
+      "text": "Copying the QML presenter or simulator code: tied to wall-tablet hardware and a Qt runtime; our operator surface is the terminal app.",
+      "contentHash": "55f181259b24",
+      "addedAtIteration": 5
+    },
+    {
+      "id": "ruled-out-4c7299e18181",
+      "text": "None. The protocol schemas are a substantial, working system with tests; only the generated-server and simulator parts do not fit.",
+      "contentHash": "4c7299e18181",
+      "addedAtIteration": 5
+    },
+    {
+      "id": "ruled-out-51ca85bcecff",
+      "text": "Running a TLS surface gateway with capabilities as a bot service: conflicts with no open port on the server and duplicates the CLI/state-root design.",
+      "contentHash": "51ca85bcecff",
+      "addedAtIteration": 5
+    },
+    {
+      "id": "ruled-out-633df2fabc33",
+      "text": "Treating Rupert's fixture replay as a prediction backtest: it tests behaviour regression, not prediction accuracy; recorded as the gap finding 3 fills.",
+      "contentHash": "633df2fabc33",
+      "addedAtIteration": 5
+    },
+    {
+      "id": "ruled-out-999cd7cbecfc",
+      "text": "A separate Firebase emulator database suite: our backend is file-based under the state root, a fixed rule, so there is no database to emulate.",
+      "contentHash": "999cd7cbecfc",
+      "addedAtIteration": 6
+    },
+    {
+      "id": "ruled-out-bba8e29a4233",
+      "text": "Copying Rupert's `npm run build` per-agent check script: our single backend vitest suite plus typecheck already covers the runtime.",
+      "contentHash": "bba8e29a4233",
+      "addedAtIteration": 6
+    },
+    {
+      "id": "ruled-out-7b8b7819a249",
+      "text": "None. The ClickUp catch-up gap is real and bounded; the other Rupert patterns either fit CI or are already present.",
+      "contentHash": "7b8b7819a249",
+      "addedAtIteration": 6
+    },
+    {
+      "id": "ruled-out-021889583cd7",
+      "text": "None remaining. The dropped notification action finding and the duplicate set are recorded so the synthesis does not resurface them.",
+      "contentHash": "021889583cd7",
+      "addedAtIteration": 7
+    },
+    {
+      "id": "ruled-out-50abaa44631f",
+      "text": "Notification action buttons as a new take: already decided against by the web push build's title-and-link payload limit (D1).",
+      "contentHash": "50abaa44631f",
+      "addedAtIteration": 7
+    },
+    {
+      "id": "ruled-out-2bd99a091d55",
+      "text": "Re-listing backup, upgrade drill, tool updates, push privacy, presenter split, capability matrix, request idempotency, retry and quarantine, or demo validation as new builds: already present or planned.",
+      "contentHash": "2bd99a091d55",
+      "addedAtIteration": 7
+    }
+  ],
+  "sourceReadIndex": [
+    {
+      "source": ".github/workflows/bots-image.yml",
+      "iterations": [
+        6
+      ]
+    },
+    {
+      "source": ".github/workflows/bots-runtime.yml",
+      "iterations": [
+        6,
+        7
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-skilled-bots/INSTALL-GUIDE.md",
+      "iterations": [
+        3
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-skilled-bots/USER-GUIDE.md",
+      "iterations": [
+        1,
+        2,
+        4,
+        7
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-skilled-bots/app/src/README.md",
+      "iterations": [
+        5,
+        7
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-skilled-bots/backend/README.md",
+      "iterations": [
+        6
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-skilled-bots/backend/lib/approval-ladder.ts",
+      "iterations": [
+        1
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-skilled-bots/backend/lib/channel-email.ts",
+      "iterations": [
+        1,
+        2
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-skilled-bots/backend/lib/channel-matrix.ts",
+      "iterations": [
+        6
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-skilled-bots/backend/lib/channel-webpush.ts",
+      "iterations": [
+        4,
+        7
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-skilled-bots/backend/lib/channel.ts",
+      "iterations": [
+        5,
+        7
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-skilled-bots/backend/lib/conversation.ts",
+      "iterations": [
+        4
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-skilled-bots/backend/lib/delivery.ts",
+      "iterations": [
+        4
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-skilled-bots/backend/lib/event-intake.ts",
+      "iterations": [
+        6
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-skilled-bots/backend/lib/event-poll-clickup.ts",
+      "iterations": [
+        1,
+        6
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-skilled-bots/backend/lib/first-run-setup.ts",
+      "iterations": [
+        2,
+        3
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-skilled-bots/backend/lib/fixture-candidate.ts",
+      "iterations": [
+        2,
+        5
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-skilled-bots/backend/lib/host-deploy.ts",
+      "iterations": [
+        3
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-skilled-bots/backend/lib/installer.ts",
+      "iterations": [
+        3
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-skilled-bots/backend/lib/memory.ts",
+      "iterations": [
+        1,
+        7
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-skilled-bots/backend/lib/needs-you.ts",
+      "iterations": [
+        1
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-skilled-bots/backend/lib/readiness.ts",
+      "iterations": [
+        3,
+        7
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-skilled-bots/backend/lib/request-drain.ts",
+      "iterations": [
+        6,
+        7
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-skilled-bots/backend/lib/request-record.ts",
+      "iterations": [
+        6,
+        7
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-skilled-bots/backend/lib/sandbox-fake.ts",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-skilled-bots/backend/lib/skill-proposal.ts",
+      "iterations": [
+        1
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-skilled-bots/scripts/README.md",
+      "iterations": [
+        2,
+        3,
+        5,
+        7
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-skilled-bots/scripts/bot-check.cjs",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-skilled-bots/skilled-bot-creation/references/bot-definition.md",
+      "iterations": [
+        1
+      ]
+    },
+    {
+      "source": "deltas iter-001 to iter-006 all citations",
+      "iterations": [
+        7
+      ]
+    },
+    {
+      "source": "plus all citations re-checked by script from deltas iter-001 to iter-006",
+      "iterations": [
+        7
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/015-web-push-pwa/implementation-summary.md",
+      "iterations": [
+        7
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/015-web-push-pwa/spec.md",
+      "iterations": [
+        7
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/005-bots-refinement-research/029-test-suite-slimming-pass-2/implementation-summary.md",
+      "iterations": [
+        6
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/014-bots-server-hosting/003-backup-and-restore/spec.md",
+      "iterations": [
+        3,
+        7
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/014-bots-server-hosting/006-upgrade-and-rollback-test/spec.md",
+      "iterations": [
+        3,
+        7
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/014-bots-server-hosting/022-bots-tool-updates/spec.md",
+      "iterations": [
+        3,
+        7
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/context/Rupert/.github/workflows/whole-swarm.yml",
+      "iterations": [
+        6
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/context/Rupert/agents/home/README.md",
+      "iterations": [
+        5
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/context/Rupert/agents/home/analysis/weekly_needs.py",
+      "iterations": [
+        5
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/context/Rupert/agents/life/hosting/manifest.json",
+      "iterations": [
+        4
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/context/Rupert/agents/life/hosting/modules/chat.js",
+      "iterations": [
+        4
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/context/Rupert/agents/life/hosting/modules/voice.js",
+      "iterations": [
+        4
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/context/Rupert/agents/life/src/brain/dispatcher.ts",
+      "iterations": [
+        4
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/context/Rupert/agents/life/src/brain/queue.ts",
+      "iterations": [
+        4
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/context/Rupert/agents/life/src/comms/deliver.ts",
+      "iterations": [
+        4
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/context/Rupert/agents/life/src/comms/delivery-gate.ts",
+      "iterations": [
+        4
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/context/Rupert/agents/life/src/comms/push.ts",
+      "iterations": [
+        4
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/context/Rupert/agents/life/src/comms/router.ts",
+      "iterations": [
+        4
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/context/Rupert/agents/life/src/self/features/otto.md",
+      "iterations": [
+        4
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/context/Rupert/agents/otto/functions/src/lib/types.ts",
+      "iterations": [
+        4
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/context/Rupert/agents/otto/functions/src/services/ingest.ts",
+      "iterations": [
+        6
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/attention/detectors/followthrough.ts",
+      "iterations": [
+        1
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/attention/prompts.ts",
+      "iterations": [
+        1
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/attention/registry.ts",
+      "iterations": [
+        1
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/calendar/scorer.ts",
+      "iterations": [
+        1
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/clickup/catchup.ts",
+      "iterations": [
+        6
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/clickup/direct-release.ts",
+      "iterations": [
+        1
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/clickup/sync.ts",
+      "iterations": [
+        6
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/clickup/ticket-prompts.ts",
+      "iterations": [
+        1
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/firestore/auto-send-queue.ts",
+      "iterations": [
+        1
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/gmail/draft-outcome.ts",
+      "iterations": [
+        1
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/gmail/response-mode.ts",
+      "iterations": [
+        1
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/hil/retriever.ts",
+      "iterations": [
+        1
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/personas/extractor.ts",
+      "iterations": [
+        1
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/transcript/duplicate-guard.ts",
+      "iterations": [
+        1
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/context/Rupert/docs/deploy.md",
+      "iterations": [
+        3
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/context/Rupert/docs/install.md",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/context/Rupert/docs/integrations.md",
+      "iterations": [
+        4
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/context/Rupert/docs/testing.md",
+      "iterations": [
+        2,
+        6
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/context/Rupert/phone/README.md",
+      "iterations": [
+        4
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/context/Rupert/phone/app/src/main/java/rupert/phone/CarConversation.kt",
+      "iterations": [
+        4
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/context/Rupert/phone/app/src/main/java/rupert/phone/MainActivity.kt",
+      "iterations": [
+        4
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/context/Rupert/phone/app/src/main/java/rupert/phone/RupertFirebaseMessagingService.kt",
+      "iterations": [
+        4
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/context/Rupert/scripts/affected.mjs",
+      "iterations": [
+        6
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/context/Rupert/scripts/check-agent.sh",
+      "iterations": [
+        6
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/context/Rupert/scripts/local/answers.cjs",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/context/Rupert/scripts/local/clock.cjs",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/context/Rupert/scripts/local/control.cjs",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/context/Rupert/scripts/local/demo.cjs",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/context/Rupert/scripts/local/demo.test.cjs",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/context/Rupert/scripts/local/pretend-model.cjs",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/context/Rupert/scripts/local/run.cjs",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/context/Rupert/scripts/local/world.cjs",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/context/Rupert/surfaces/gateway/README.md",
+      "iterations": [
+        5
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/context/Rupert/surfaces/gateway/capabilities/__init__.py",
+      "iterations": [
+        5
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/context/Rupert/surfaces/protocol/schemas/DISAGREEMENTS.md",
+      "iterations": [
+        5
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/context/Rupert/surfaces/protocol/schemas/README.md",
+      "iterations": [
+        5
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/context/Rupert/surfaces/protocol/schemas/known-disagreements.json",
+      "iterations": [
+        5
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/context/Rupert/surfaces/provisioning/README.md",
+      "iterations": [
+        3
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/context/Rupert/surfaces/provisioning/inventory.py",
+      "iterations": [
+        3
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/context/Rupert/surfaces/provisioning/manifest.py",
+      "iterations": [
+        3
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/context/Rupert/surfaces/provisioning/provision.py",
+      "iterations": [
+        3
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/context/Rupert/surfaces/runtime/presenters/RecipesPresenter.qml",
+      "iterations": [
+        5,
+        7
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/context/Rupert/surfaces/runtime/presenters/RoomNames.qml",
+      "iterations": [
+        5
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/context/Rupert/surfaces/tools/codegen/generate.py",
+      "iterations": [
+        5
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/context/Rupert/surfaces/tools/codegen/schemalib.py",
+      "iterations": [
+        5
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/context/Rupert/surfaces/tools/ops/make-stdin-installer.py",
+      "iterations": [
+        3
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/context/Rupert/surfaces/tools/ops/update-all.py",
+      "iterations": [
+        3
+      ]
+    }
+  ],
+  "confirmedClaims": [
+    {
+      "findingId": "f-iter001-005",
+      "iteration": 1,
+      "refs": [
+        ".skilled/skills/system-skilled-bots/skilled-bot-creation/references/bot-definition.md:52-52",
+        "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/calendar/scorer.ts:31-33",
+        "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/calendar/scorer.ts:60-62"
+      ],
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter001-006",
+      "iteration": 1,
+      "refs": [
+        "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/clickup/direct-release.ts:13-18",
+        "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/clickup/direct-release.ts:5-5",
+        "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/firestore/auto-send-queue.ts:35-40"
+      ],
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter003-005",
+      "iteration": 3,
+      "refs": [
+        ".skilled/skills/system-skilled-bots/INSTALL-GUIDE.md:444-444",
+        ".skilled/skills/system-skilled-bots/INSTALL-GUIDE.md:809-809",
+        "specs/system-skilled-bots/014-bots-server-hosting/003-backup-and-restore/spec.md:3-3",
+        "specs/system-skilled-bots/014-bots-server-hosting/006-upgrade-and-rollback-test/spec.md:57-60",
+        "specs/system-skilled-bots/014-bots-server-hosting/022-bots-tool-updates/spec.md:60-63"
+      ],
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter004-005",
+      "iteration": 4,
+      "refs": [
+        "specs/system-skilled-bots/context/Rupert/agents/life/hosting/modules/voice.js:4-4",
+        "specs/system-skilled-bots/context/Rupert/docs/integrations.md:52-53",
+        "specs/system-skilled-bots/context/Rupert/phone/README.md:21-21",
+        "specs/system-skilled-bots/context/Rupert/phone/README.md:8-8"
+      ],
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter005-001",
+      "iteration": 5,
+      "refs": [
+        ".skilled/skills/system-skilled-bots/app/src/README.md:16-16",
+        "specs/system-skilled-bots/context/Rupert/surfaces/protocol/schemas/README.md:3-4",
+        "specs/system-skilled-bots/context/Rupert/surfaces/protocol/schemas/README.md:31-33",
+        "specs/system-skilled-bots/context/Rupert/surfaces/tools/codegen/generate.py:34-34",
+        "specs/system-skilled-bots/context/Rupert/surfaces/tools/codegen/generate.py:5-5",
+        "specs/system-skilled-bots/context/Rupert/surfaces/tools/codegen/generate.py:8-11"
+      ],
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter006-003",
+      "iteration": 6,
+      "refs": [
+        ".github/workflows/bots-runtime.yml:213-215",
+        ".github/workflows/bots-runtime.yml:256-260",
+        ".github/workflows/bots-runtime.yml:265-267",
+        "specs/system-skilled-bots/005-bots-refinement-research/029-test-suite-slimming-pass-2/implementation-summary.md:109-109",
+        "specs/system-skilled-bots/context/Rupert/docs/testing.md:60-60"
+      ],
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter007-001",
+      "iteration": 7,
+      "refs": [
+        "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/015-web-push-pwa/implementation-summary.md:110-110",
+        "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/015-web-push-pwa/implementation-summary.md:29-29",
+        "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/015-web-push-pwa/spec.md:88-88"
+      ],
+      "trustTier": "weak"
+    }
+  ],
+  "rejectedPatterns": [],
+  "rejectedPatternIndex": {
+    "maxEntries": 100,
+    "fuzzyThreshold": 0.85,
+    "entries": []
+  },
+  "rejectedPatternWarnings": [],
+  "suppressedCandidates": [],
+  "minIdeaObservations": 2,
+  "observedIdeas": [],
+  "promotedIdeas": [],
+  "suppressedIdeas": [],
+  "blockedStopHistory": [],
+  "graphConvergenceScore": 0,
+  "graphDecision": null,
+  "graphBlockers": [],
+  "divergence": {
+    "started": [],
+    "completed": [],
+    "failed": [],
+    "overrides": [],
+    "saturatedDirections": [],
+    "remainingFrontier": [],
+    "currentFocus": "",
+    "activePivotId": null,
+    "activeSourceIteration": null
+  },
+  "evidenceIntegrity": {
+    "citations": [
+      {
+        "iteration": 1,
+        "findingId": "f-iter001-001",
+        "ref": ".skilled/skills/system-skilled-bots/backend/lib/channel-email.ts:15-16",
+        "status": "quote_not_found"
+      },
+      {
+        "iteration": 1,
+        "findingId": "f-iter001-002",
+        "ref": ".skilled/skills/system-skilled-bots/backend/lib/event-poll-clickup.ts:5-7",
+        "status": "quote_not_found"
+      },
+      {
+        "iteration": 1,
+        "findingId": "f-iter001-002",
+        "ref": ".skilled/skills/system-skilled-bots/backend/lib/skill-proposal.ts:5-7",
+        "status": "quote_not_found"
+      },
+      {
+        "iteration": 1,
+        "findingId": "f-iter001-003",
+        "ref": ".skilled/skills/system-skilled-bots/backend/lib/memory.ts:37-38",
+        "status": "quote_not_found"
+      },
+      {
+        "iteration": 1,
+        "findingId": "f-iter001-004",
+        "ref": ".skilled/skills/system-skilled-bots/backend/lib/needs-you.ts:5-7",
+        "status": "quote_not_found"
+      },
+      {
+        "iteration": 1,
+        "findingId": "f-iter001-004",
+        "ref": ".skilled/skills/system-skilled-bots/backend/lib/approval-ladder.ts:8-10",
+        "status": "quote_not_found"
+      },
+      {
+        "iteration": 2,
+        "findingId": "f-iter002-001",
+        "ref": ".skilled/skills/system-skilled-bots/backend/lib/first-run-setup.ts:5-11",
+        "status": "quote_not_found"
+      },
+      {
+        "iteration": 2,
+        "findingId": "f-iter002-002",
+        "ref": "specs/system-skilled-bots/context/Rupert/scripts/local/pretend-model.cjs:1-3",
+        "status": "quote_not_found"
+      },
+      {
+        "iteration": 2,
+        "findingId": "f-iter002-002",
+        "ref": "specs/system-skilled-bots/context/Rupert/scripts/local/answers.cjs:1-2",
+        "status": "quote_not_found"
+      },
+      {
+        "iteration": 2,
+        "findingId": "f-iter002-002",
+        "ref": ".skilled/skills/system-skilled-bots/backend/lib/first-run-setup.ts:1503-1504",
+        "status": "quote_not_found"
+      },
+      {
+        "iteration": 2,
+        "findingId": "f-iter002-002",
+        "ref": ".skilled/skills/system-skilled-bots/backend/lib/sandbox-fake.ts:5-10",
+        "status": "quote_not_found"
+      },
+      {
+        "iteration": 2,
+        "findingId": "f-iter002-003",
+        "ref": "specs/system-skilled-bots/context/Rupert/scripts/local/world.cjs:1-3",
+        "status": "quote_not_found"
+      },
+      {
+        "iteration": 2,
+        "findingId": "f-iter002-003",
+        "ref": ".skilled/skills/system-skilled-bots/backend/lib/channel-email.ts:33-35",
+        "status": "quote_not_found"
+      },
+      {
+        "iteration": 2,
+        "findingId": "f-iter002-003",
+        "ref": ".skilled/skills/system-skilled-bots/backend/lib/sandbox-fake.ts:6-9",
+        "status": "quote_not_found"
+      },
+      {
+        "iteration": 2,
+        "findingId": "f-iter002-004",
+        "ref": ".skilled/skills/system-skilled-bots/USER-GUIDE.md:1462-1462",
+        "status": "quote_not_found"
+      },
+      {
+        "iteration": 2,
+        "findingId": "f-iter002-005",
+        "ref": ".skilled/skills/system-skilled-bots/backend/lib/first-run-setup.ts:6-8",
+        "status": "quote_not_found"
+      },
+      {
+        "iteration": 2,
+        "findingId": "f-iter002-005",
+        "ref": ".skilled/skills/system-skilled-bots/scripts/bot-check.cjs:16-16",
+        "status": "quote_not_found"
+      },
+      {
+        "iteration": 3,
+        "findingId": "f-iter003-001",
+        "ref": ".skilled/skills/system-skilled-bots/backend/lib/installer.ts:16-19",
+        "status": "quote_not_found"
+      },
+      {
+        "iteration": 3,
+        "findingId": "f-iter003-002",
+        "ref": ".skilled/skills/system-skilled-bots/backend/lib/host-deploy.ts:145-147",
+        "status": "quote_not_found"
+      },
+      {
+        "iteration": 3,
+        "findingId": "f-iter003-002",
+        "ref": ".skilled/skills/system-skilled-bots/backend/lib/readiness.ts:5-9",
+        "status": "quote_not_found"
+      },
+      {
+        "iteration": 3,
+        "findingId": "f-iter003-003",
+        "ref": "specs/system-skilled-bots/context/Rupert/surfaces/provisioning/manifest.py:31-34",
+        "status": "quote_not_found"
+      },
+      {
+        "iteration": 3,
+        "findingId": "f-iter003-004",
+        "ref": ".skilled/skills/system-skilled-bots/backend/lib/first-run-setup.ts:1572-1577",
+        "status": "quote_not_found"
+      },
+      {
+        "iteration": 4,
+        "findingId": "f-iter004-001",
+        "ref": "specs/system-skilled-bots/context/Rupert/agents/life/src/brain/dispatcher.ts:451-451",
+        "status": "quote_not_found"
+      },
+      {
+        "iteration": 4,
+        "findingId": "f-iter004-002",
+        "ref": ".skilled/skills/system-skilled-bots/backend/lib/delivery.ts:7-10",
+        "status": "quote_not_found"
+      },
+      {
+        "iteration": 4,
+        "findingId": "f-iter004-003",
+        "ref": "specs/system-skilled-bots/context/Rupert/phone/app/src/main/java/rupert/phone/RupertFirebaseMessagingService.kt:126-132",
+        "status": "quote_not_found"
+      },
+      {
+        "iteration": 4,
+        "findingId": "f-iter004-003",
+        "ref": "specs/system-skilled-bots/context/Rupert/phone/app/src/main/java/rupert/phone/RupertFirebaseMessagingService.kt:169-170",
+        "status": "quote_not_found"
+      },
+      {
+        "iteration": 4,
+        "findingId": "f-iter004-003",
+        "ref": ".skilled/skills/system-skilled-bots/backend/lib/channel-webpush.ts:15-18",
+        "status": "quote_not_found"
+      },
+      {
+        "iteration": 4,
+        "findingId": "f-iter004-004",
+        "ref": "specs/system-skilled-bots/context/Rupert/phone/app/src/main/java/rupert/phone/RupertFirebaseMessagingService.kt:45-52",
+        "status": "quote_not_found"
+      },
+      {
+        "iteration": 4,
+        "findingId": "f-iter004-004",
+        "ref": ".skilled/skills/system-skilled-bots/backend/lib/channel-webpush.ts:10-13",
+        "status": "quote_not_found"
+      },
+      {
+        "iteration": 4,
+        "findingId": "f-iter004-006",
+        "ref": ".skilled/skills/system-skilled-bots/backend/lib/conversation.ts:5-7",
+        "status": "quote_not_found"
+      },
+      {
+        "iteration": 5,
+        "findingId": "f-iter005-002",
+        "ref": ".skilled/skills/system-skilled-bots/scripts/README.md:16-16",
+        "status": "quote_not_found"
+      },
+      {
+        "iteration": 5,
+        "findingId": "f-iter005-003",
+        "ref": ".skilled/skills/system-skilled-bots/backend/lib/fixture-candidate.ts:5-9",
+        "status": "quote_not_found"
+      },
+      {
+        "iteration": 5,
+        "findingId": "f-iter005-004",
+        "ref": ".skilled/skills/system-skilled-bots/backend/lib/channel.ts:5-8",
+        "status": "quote_not_found"
+      },
+      {
+        "iteration": 5,
+        "findingId": "f-iter005-005",
+        "ref": "specs/system-skilled-bots/context/Rupert/surfaces/runtime/presenters/RecipesPresenter.qml:6-10",
+        "status": "quote_not_found"
+      },
+      {
+        "iteration": 5,
+        "findingId": "f-iter005-005",
+        "ref": "specs/system-skilled-bots/context/Rupert/surfaces/gateway/README.md:3-5",
+        "status": "quote_not_found"
+      },
+      {
+        "iteration": 6,
+        "findingId": "f-iter006-001",
+        "ref": "specs/system-skilled-bots/context/Rupert/agents/pm/functions/src/clickup/catchup.ts:105-112",
+        "status": "quote_not_found"
+      },
+      {
+        "iteration": 6,
+        "findingId": "f-iter006-001",
+        "ref": ".skilled/skills/system-skilled-bots/backend/lib/event-intake.ts:715-719",
+        "status": "quote_not_found"
+      },
+      {
+        "iteration": 6,
+        "findingId": "f-iter006-001",
+        "ref": ".skilled/skills/system-skilled-bots/backend/lib/request-record.ts:7-11",
+        "status": "quote_not_found"
+      },
+      {
+        "iteration": 6,
+        "findingId": "f-iter006-002",
+        "ref": ".skilled/skills/system-skilled-bots/backend/README.md:79-79",
+        "status": "quote_not_found"
+      },
+      {
+        "iteration": 6,
+        "findingId": "f-iter006-004",
+        "ref": ".github/workflows/bots-runtime.yml:14-15",
+        "status": "quote_not_found"
+      },
+      {
+        "iteration": 6,
+        "findingId": "f-iter006-004",
+        "ref": ".github/workflows/bots-runtime.yml:29-29",
+        "status": "quote_not_found"
+      },
+      {
+        "iteration": 6,
+        "findingId": "f-iter006-005",
+        "ref": ".skilled/skills/system-skilled-bots/backend/lib/request-record.ts:5-11",
+        "status": "quote_not_found"
+      },
+      {
+        "iteration": 6,
+        "findingId": "f-iter006-005",
+        "ref": ".skilled/skills/system-skilled-bots/backend/lib/request-drain.ts:11-17",
+        "status": "quote_not_found"
+      },
+      {
+        "iteration": 7,
+        "findingId": "f-iter007-002",
+        "ref": ".skilled/skills/system-skilled-bots/backend/lib/memory.ts:34-35",
+        "status": "quote_not_found"
+      },
+      {
+        "iteration": 7,
+        "findingId": "f-iter007-003",
+        "ref": ".skilled/skills/system-skilled-bots/backend/lib/channel-webpush.ts:10-13",
+        "status": "quote_not_found"
+      },
+      {
+        "iteration": 7,
+        "findingId": "f-iter007-003",
+        "ref": ".skilled/skills/system-skilled-bots/backend/lib/request-drain.ts:12-14",
+        "status": "quote_not_found"
+      },
+      {
+        "iteration": 7,
+        "findingId": "f-iter007-004",
+        "ref": "specs/system-skilled-bots/context/Rupert/agents/life/src/brain/dispatcher.ts:451-451",
+        "status": "quote_not_found"
+      },
+      {
+        "iteration": 7,
+        "findingId": "f-iter007-005",
+        "ref": ".skilled/skills/system-skilled-bots/backend/lib/readiness.ts:5-9",
+        "status": "quote_not_found"
+      }
+    ],
+    "findings": [
+      {
+        "findingId": "f-iter001-001",
+        "iteration": 1,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter001-002",
+        "iteration": 1,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter001-003",
+        "iteration": 1,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter001-004",
+        "iteration": 1,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter001-005",
+        "iteration": 1,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter001-006",
+        "iteration": 1,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter002-001",
+        "iteration": 2,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter002-002",
+        "iteration": 2,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter002-003",
+        "iteration": 2,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter002-004",
+        "iteration": 2,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter002-005",
+        "iteration": 2,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter003-001",
+        "iteration": 3,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter003-002",
+        "iteration": 3,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter003-003",
+        "iteration": 3,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter003-004",
+        "iteration": 3,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter003-005",
+        "iteration": 3,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter004-001",
+        "iteration": 4,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter004-002",
+        "iteration": 4,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter004-003",
+        "iteration": 4,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter004-004",
+        "iteration": 4,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter004-005",
+        "iteration": 4,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter004-006",
+        "iteration": 4,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter005-001",
+        "iteration": 5,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter005-002",
+        "iteration": 5,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter005-003",
+        "iteration": 5,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter005-004",
+        "iteration": 5,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter005-005",
+        "iteration": 5,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter006-001",
+        "iteration": 6,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter006-002",
+        "iteration": 6,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter006-003",
+        "iteration": 6,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter006-004",
+        "iteration": 6,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter006-005",
+        "iteration": 6,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter007-001",
+        "iteration": 7,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter007-002",
+        "iteration": 7,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter007-003",
+        "iteration": 7,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter007-004",
+        "iteration": 7,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter007-005",
+        "iteration": 7,
+        "oracleKind": "citation",
+        "trustTier": "weak"
+      }
+    ],
+    "contaminatedIterations": []
+  },
+  "metrics": {
+    "iterationsCompleted": 7,
+    "openQuestions": 0,
+    "resolvedQuestions": 7,
+    "carriedForwardOpenQuestions": 0,
+    "keyFindings": 37,
+    "sourceFindings": 37,
+    "rejectedPatterns": 0,
+    "suppressedCandidates": 0,
+    "observedIdeas": 0,
+    "promotedIdeas": 0,
+    "suppressedIdeas": 0,
+    "convergenceScore": 0.5,
+    "coverageBySources": {
+      "code": 108,
+      "other": 98
+    },
+    "completedPivots": 0,
+    "failedPivots": 0,
+    "pivotOverrides": 0
+  },
+  "corruptionWarnings": [],
+  "inboxPath": "/Users/michelkerkmeester/MEGA/Development/Skilled/specs/system-skilled-bots/016-rupert-upgrades-for-skilled/001-research-rupert-upgrades-for-skilled/research/lineages/flash/inbox.jsonl",
+  "inboxWarnings": [],
+  "status": "COMPLETE",
+  "advisoryEvents": [],
+  "strategyWarnings": []
+}

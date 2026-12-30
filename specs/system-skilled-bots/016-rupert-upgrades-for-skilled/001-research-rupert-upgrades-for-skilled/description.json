@@ -1,0 +1,18 @@
+{
+  "specFolder": "system-skilled-bots/016-rupert-upgrades-for-skilled/001-research-rupert-upgrades-for-skilled",
+  "description": "Phase 1: research-rupert-upgrades-for-skilled",
+  "keywords": [
+    "phase",
+    "research-rupert-upgrades-for-skilled"
+  ],
+  "lastUpdated": "2026-12-30T05:58:18.267Z",
+  "specId": "001",
+  "folderSlug": "research-rupert-upgrades-for-skilled",
+  "parentChain": [
+    "system-skilled-bots",
+    "016-rupert-upgrades-for-skilled"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "1"
+}
