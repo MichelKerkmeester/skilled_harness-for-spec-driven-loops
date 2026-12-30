@@ -1,7 +1,7 @@
 ---
 title: BOT-220 -- bots show prints one timeline and --follow prints steps as they happen
 description: This scenario validates status and the inbox for `BOT-220`. It focuses on `bots show <bot>` printing one timeline in text and in JSON with `--answered` and on `--follow` printing the steps of a run as they land.
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # BOT-220 -- bots show prints one timeline and --follow prints steps as they happen
@@ -59,7 +59,7 @@ git -C "$W/checkout" init -q && git -C "$W/skilled" init -q
 printf '.skilled/skills/.state/*/*\n' > "$W/skilled/.gitignore"
 printf '{"identity": "local/bots-playbook", "stateRoot": "%s"}\n' "$W/state" > "$W/checkout/bots/config.json"
 printf -- '---\nid: pb-show\ntrigger: {kind: manual}\nruntime: {kind: cli-codex}\nisolation: shared\ndelivery: local-only\n---\nPrepare the release notes.\nSTUB:decide=Publish the notes today?\nSTUB:option=publish now\nSTUB:option=wait for review\n' > "$W/checkout/bots/pb-show/BOT.md"
-printf -- '---\nid: pb-long\ntrigger: {kind: manual}\nruntime: {kind: cli-codex}\nisolation: shared\ndelivery: local-only\n---\nWork through the backlog.\nSTUB:sleep=30\n' > "$W/checkout/bots/pb-long/BOT.md"
+printf -- '---\nid: pb-long\ntrigger: {kind: manual}\nruntime: {kind: cli-codex}\nisolation: shared\ndelivery: local-only\n---\nWork through the backlog.\nSTUB:sleep=45\n' > "$W/checkout/bots/pb-long/BOT.md"
 git -C "$W/checkout" -c user.email=playbook@example.invalid -c user.name=playbook add -A
 git -C "$W/checkout" -c user.email=playbook@example.invalid -c user.name=playbook commit -q --no-verify -m "bot world"
 pbots() { HOME="$W/acct" PATH="$STUB_DIR:$(dirname "$NODE"):/usr/bin:/bin" "$NODE" "$BOTS_CLI" "$@" --repo "$W/checkout" --skilled-tree "$W/skilled"; }
@@ -81,8 +81,8 @@ RUNPID=$!
 for _ in $(seq 1 60); do ls "$W"/state/*/leases/*.lock.run.json >/dev/null 2>&1 && break; sleep 0.5; done
 pbots show pb-long --follow > "$W/follow.log" 2>&1 &
 FOLLOWPID=$!
-for _ in $(seq 1 40); do grep -q 'of pb-long:' "$W/follow.log" && break; sleep 0.5; done
-grep -q 'Work through the backlog.' "$W/follow.log" && echo "follow saw the task while the run slept: true" || echo "follow saw the task while the run slept: false"
+for _ in $(seq 1 90); do grep -q 'Work through the backlog.' "$W/follow.log" && break; sleep 0.5; done
+if grep -q 'Work through the backlog.' "$W/follow.log" && kill -0 "$RUNPID" 2>/dev/null; then echo "follow saw the task while the run slept: true"; else echo "follow saw the task while the run slept: false"; fi
 wait "$RUNPID"; echo "run exit=$?"
 wait "$FOLLOWPID"; echo "follow exit=$?"
 cat "$W/follow.log"

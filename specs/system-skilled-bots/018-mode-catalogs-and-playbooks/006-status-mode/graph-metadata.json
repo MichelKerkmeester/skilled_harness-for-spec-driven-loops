@@ -34,19 +34,22 @@
       "covered"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
-      "implementation-summary.md"
+      "implementation-summary.md",
+      "scratch/brief.md",
+      "scratch/review.md",
+      "scratch/runs.md"
     ],
     "entities": [],
     "causal_summary": "The reads are covered on their happy path",
     "created_at": "2026-12-30T19:27:25Z",
-    "last_save_at": "2026-12-30T19:55:32.120Z",
+    "last_save_at": "2026-12-30T21:11:55.998Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -57,13 +60,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:731ea0a5046390b6414d921a2798beb1aab13436990275c76af8ba6b59e1e0b2",
+    "source_fingerprint": "sha256:ad7b99bf2421f9d8167010cd2e62e8873ddee64f3a2b18d402fc94a4b0d2e033",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "b01b37ac1e6f0617ffd8fcd9a46bfbd7abcf9a71adb99d60d1fa280de625bf2d",
-      "plan.md": "6eb17e587e6bb9465cfd11cc1b720e835bbe6e2de4a1ff331fa553691c3775c9",
-      "tasks.md": "d6a145cf828a2b6edaa824a1454f9d352945f319d714a4c2f6e83c9bfacec4d4",
-      "implementation-summary.md": "83cb9b335eeb087d48f3ec43a7bbaf957b59951b5fa8b04c9c4b5b1ffdbd32c0"
+      "spec.md": "2f2bde8ade2addea6896226de5955108deafc0c7def866b2910ba2a1c53623f9",
+      "plan.md": "8e0ed68309cb034c4c5ca051930b118c2df6fac838eff974651438eebe0a7f93",
+      "tasks.md": "d5a1aa7d894773783cd359af49cd91ff224b3408699b6f40a2ccdfa26335ee61",
+      "implementation-summary.md": "acd61e16591f32e50d272c07740e053a4607537bd8042e5ce1cf7257a1a69bc7"
     },
     "last_active_child_id": null,
     "last_active_at": null

@@ -5,7 +5,7 @@ trigger_phrases:
   - "skilled-bot-status feature catalog"
   - "bot status features"
   - "bot status inventory"
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # skilled-bot-status: Feature Catalog
@@ -67,6 +67,22 @@ Bots list shows every bot of the checkout once in its most urgent group. Bots sh
 #### Source Files
 
 See [`status/bot-list-and-timeline.md`](status/bot-list-and-timeline.md) for the group precedence and the timeline join and the follow forms, with implementation and test file listings.
+
+---
+
+### Inbox joined read
+
+#### Description
+
+One `bots inbox --json --with` call answers the inbox and several other reads in one process. Each part carries the bytes its own verb prints.
+
+#### Current Reality
+
+`bots inbox --json --with <names>` runs the inbox read and each named read in one process and prints one document with `version` and a `parts` object. `inbox` stands first and the named parts follow. The names are a comma list of `status`, `activity`, `routines`, `list`, `show` and `chat`, each at most once. `show` and `chat` read the bot that `--bot` names, and `--conversation <name>` picks a named conversation for `chat`. Each part carries the `code`, `stdout` and `stderr` that verb's own `--json` call prints, so a part that fails keeps its own code and the whole call still exits 0. The `show` part carries the answered questions too. `--all` adds answered items to the `inbox` part alone. The terminal screen answers one refresh with this call. A mistyped form is refused at exit 2 before any read runs.
+
+#### Source Files
+
+See [`status/inbox-joined-read.md`](status/inbox-joined-read.md) for the parts, the refusals and the bot-run read, with full implementation and test file listings.
 
 ---
 

@@ -38,7 +38,7 @@ _memory:
 
 **Packet:** 018-mode-catalogs-and-playbooks/006-status-mode
 **Level:** 2
-**Status:** Draft
+**Status:** Complete
 **Date:** 2026-12-30
 <!-- /ANCHOR:metadata -->
 
@@ -51,11 +51,11 @@ One row per criterion. `AC-ID` is stable once written: supersede a criterion, ne
 
 | AC-ID | REQ | Given / When / Then | Verification | Status | Waiver | Verified-At |
 |-------|-----|---------------------|--------------|--------|--------|-------------|
-| AC-001 | REQ-001 | Given the last commit of this phase, When the check of REQ-001 runs, Then this holds: `find .skilled/skills/system-skilled-bots/skilled-bot-status/feature-catalog -mindepth 2 -name '*.md' \| wc -l` prints at least 6, and `find .skilled/skills/system-skilled-bots/skilled-bot-status/manual-testing-playbook -mindepth 2 -name '*.md' \| wc -l` prints at least 19. A worker that drops a planned page because the code or an existing page speaks against it records the reason in `goal.md` section 4 | The command or file named in the row | Unmet | - | - |
-| AC-002 | REQ-002 | Given the last commit of this phase, When the check of REQ-002 runs, Then this holds: Each new command block ran on the server with `stub-executor` and printed what its page expects | The command or file named in the row | Unmet | - | - |
-| AC-003 | REQ-003 | Given the last commit of this phase, When the check of REQ-003 runs, Then this holds: Each claim of a new page agrees with the code, checked by a second fresh run and by the lead | The command or file named in the row | Unmet | - | - |
-| AC-004 | REQ-004 | Given the last commit of this phase, When the check of REQ-004 runs, Then this holds: `node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/validate-playbook-package.cjs --strict`, `python3 .skilled/skills/sk-doc/sk-create-feature-catalog/scripts/validate_catalog_package.py` and `node .skilled/skills/system-spec-kit/runtime/cli/check-markdown-links.cjs` exit 0 | The command or file named in the row | Unmet | - | - |
-| AC-005 | REQ-005 | Given the last commit of this phase, When the check of REQ-005 runs, Then this holds: `python3 specs/system-skilled-bots/018-mode-catalogs-and-playbooks/001-homes-and-rules/scratch/count.py` prints 0 lost and 0 double, and every new id lies between BOT-330 and BOT-349 | The command or file named in the row | Unmet | - | - |
+| AC-001 | REQ-001 | Given the last commit of this phase, When the check of REQ-001 runs, Then this holds: `find .skilled/skills/system-skilled-bots/skilled-bot-status/feature-catalog -mindepth 2 -name '*.md' \| wc -l` prints at least 6, and `find .skilled/skills/system-skilled-bots/skilled-bot-status/manual-testing-playbook -mindepth 2 -name '*.md' \| wc -l` prints at least 19. A worker that drops a planned page because the code or an existing page speaks against it records the reason in `goal.md` section 4 | 6 feature pages and 16 scenarios stand. One feature page and three scenarios were dropped, each with its reason in `goal.md` section 4 | Met | - | 7ae7347ec84 |
+| AC-002 | REQ-002 | Given the last commit of this phase, When the check of REQ-002 runs, Then this holds: Each new command block ran on the server with `stub-executor` and printed what its page expects | `scratch/runs.md` and `scratch/review.md`: BOT-330 to BOT-333 PASS. BOT-333 ran once more after its repair | Met | - | 7ae7347ec84 |
+| AC-003 | REQ-003 | Given the last commit of this phase, When the check of REQ-003 runs, Then this holds: Each claim of a new page agrees with the code, checked by a second fresh run and by the lead | `scratch/review.md` named two P1 and four P2 points. All six are repaired and checked against the code by the lead | Met | - | 7ae7347ec84 |
+| AC-004 | REQ-004 | Given the last commit of this phase, When the check of REQ-004 runs, Then this holds: `node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/validate-playbook-package.cjs --strict`, `python3 .skilled/skills/sk-doc/sk-create-feature-catalog/scripts/validate_catalog_package.py` and `node .skilled/skills/system-spec-kit/runtime/cli/check-markdown-links.cjs` exit 0 | The three checks of the row, run on the final tree | Met | - | 7ae7347ec84 |
+| AC-005 | REQ-005 | Given the last commit of this phase, When the check of REQ-005 runs, Then this holds: `python3 specs/system-skilled-bots/018-mode-catalogs-and-playbooks/001-homes-and-rules/scratch/count.py` prints 0 lost and 0 double, and every new id lies between BOT-330 and BOT-349 | The count script, run on the final tree | Met | - | 7ae7347ec84 |
 
 `Verified-At` stays last because `check-completion.sh` reads Status and Waiver by position. When a row turns `Met`, write the commit its evidence was observed at, plus `:<digest12>` when the rule hands one out, so EVIDENCE_STATE_FINGERPRINT can warn once a watched path moves past it.
 
@@ -82,7 +82,7 @@ waiver is treated as an unmet criterion rather than as a pass.
 <!-- ANCHOR:closure -->
 ## 3. CLOSURE STATEMENT
 
-**Closeable:** No
+**Closeable:** Yes
 
-The work of this phase has not started.
+Every row is met.
 <!-- /ANCHOR:closure -->

@@ -1,7 +1,7 @@
 ---
 title: "skilled-bot-status: Manual Testing Playbook"
 description: "Operator index for the skilled-bot-status mode: reading the list, a timeline, status, the inbox and activity, in text and in JSON."
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # skilled-bot-status: Manual Testing Playbook
@@ -50,7 +50,7 @@ Each scenario stands in one file with its prompt, its commands and its expected 
 - Each scenario gives one bash block, run in order in one shell. A block that builds a throwaway world removes it in its last step.
 - `pbots <verb> ...` runs `.skilled/bin/bots.cjs` with HOME inside the world, PATH starting at the stub executor and `--repo` pointing into the world. The block defines it.
 - `records` prints one line per run record under the world's state root: run id, bot id, exit reason, exit class, delivery entries, worktree path and worktree evidence, separated by ` | `.
-- `echo "exit=$?"` after a command shows its exit status: 0 completed, 1 run failure, 2 usage, 3 recursion guard, 4 refused before dispatch, 5 awaiting decision, 6 a chat message that waits for a busy bot or its provider, 70 internal error.
+- `echo "exit=$?"` after a command shows its exit status: 0 completed, 1 run failure, 2 usage, 3 recursion guard, 4 refused before dispatch, 5 awaiting decision, 6 a chat message that waits for a busy bot or its provider, 7 host too busy for a backup, 70 internal error.
 
 ---
 
@@ -69,9 +69,9 @@ Each scenario stands in one file with its prompt, its commands and its expected 
 
 ---
 
-## 7. STATUS AND INBOX (`BOT-022..BOT-023`, `BOT-149..BOT-151`, `BOT-195..BOT-196`, `BOT-219..BOT-220`)
+## 7. STATUS AND INBOX (`BOT-022..BOT-023`, `BOT-149..BOT-151`, `BOT-195..BOT-196`, `BOT-219..BOT-220`, `BOT-330..BOT-333`)
 
-These read what the bots did and what they need: the grouped `bots list`, the `bots show` timeline with `--follow`, `bots activity --explain`, `bots runs show`, the count of questions waiting in other repositories, the open item in status and inbox, a stale index and its rebuild, a failed intake note and the retention of done requests. BOT-149 to BOT-151 each run once with the stub executor and once with `VARIANT=external` on pi DeepSeek V4.1 Flash.
+These read what the bots did and what they need: the grouped `bots list`, the `bots show` timeline with `--follow`, `bots activity --explain`, `bots runs show`, the count of questions waiting in other repositories, the open item in status and inbox, a stale index and its rebuild, a failed intake note and the retention of done requests. BOT-149 to BOT-151 each run once with the stub executor and once with `VARIANT=external` on pi DeepSeek V4.1 Flash. BOT-330 to BOT-333 cover the joined inbox read with its refusals, the run history newest first, the follow refused inside a bot run and a conversation that answers what the bots need without a write.
 
 ### BOT-022 | Status says when its index is stale and a rebuild catches up
 
@@ -192,6 +192,62 @@ Expected signals: A text timeline with the human message and one open item and J
 #### Test Execution
 > **Feature File:** [BOT-220](status-and-inbox/bots-show-timeline.md)
 
+### BOT-330 | bots inbox --json --with joins reads and refuses a bad form
+
+#### Description
+
+Verify the joined read answers the inbox and the named reads in one process, each part byte for byte its own verb's call, and refuses five bad forms at exit 2.
+
+#### Scenario Contract
+Prompt: `Show me my inbox with the status, the activity and the routines in one call.`
+
+Expected signals: the joined call exits 0 with parts `inbox,status,activity,routines`, each matching its own verb's call byte for byte, the unknown-bot call exits 0 with the failing codes inside its parts, and five bad forms exit 2 with their refusal.
+
+#### Test Execution
+> **Feature File:** [BOT-330](status-and-inbox/inbox-with-joins-reads.md)
+
+### BOT-331 | bots runs lists the history, newest first
+
+#### Description
+
+Verify `bots runs` prints the empty read, lists two runs newest first in text and in JSON, names a record that does not read, and stays open inside a bot run.
+
+#### Scenario Contract
+Prompt: `Show me every run my bots have made, newest first.`
+
+Expected signals: `bots: no runs recorded` with exit 0, the second run above the first in both forms, the broken record named on stderr and left out, and the marked read exit 0.
+
+#### Test Execution
+> **Feature File:** [BOT-331](status-and-inbox/runs-lists-history.md)
+
+### BOT-332 | bots show --follow is refused inside a bot run
+
+#### Description
+
+Verify the follow is refused with `child-read-refused` and exit 2 under both bot-run markers, while the unmarked follow reaches run selection and the plain timeline read stays open.
+
+#### Scenario Contract
+Prompt: `Show me what happens when a bot run tries to follow a run's steps.`
+
+Expected signals: `bots: no-runs: pb-calm` with exit 4 unmarked, the `child-read-refused` line with exit 2 under both markers, and `bots: nothing yet for pb-calm` with exit 0 for the marked plain read.
+
+#### Test Execution
+> **Feature File:** [BOT-332](status-and-inbox/follow-refused-in-bot-run.md)
+
+### BOT-333 | A person asks what the bots need and gets an answer without a write
+
+#### Description
+
+Verify a person gets an answer about what the bots need from the read verbs alone, and that the reads leave the state root and the checkout byte for byte unchanged.
+
+#### Scenario Contract
+Prompt: `What do my bots need from me right now?`
+
+Expected signals: the reads print the parked item and its question with exit 0, and the block prints `state unchanged: true` and `checkout changes: 0`.
+
+#### Test Execution
+> **Feature File:** [BOT-333](status-and-inbox/ask-what-bots-need.md)
+
 ---
 
 ## 8. ACTIVITY (`BOT-040..BOT-042`)
@@ -211,15 +267,15 @@ Expected signals: the plain output carries the groups `needs_you`, `done`, `stop
 #### Test Execution
 > **Feature File:** [BOT-040](activity/activity-groups-seven-ids.md)
 
-### BOT-041 | The JSON inbox carries eleven fields and hides an answered item until all is asked
+### BOT-041 | The JSON inbox carries 27 fields and hides an answered item until all is asked
 
 #### Description
-Verify the JSON inbox carries eleven fields and hides an answered item until all is asked.
+Verify the JSON inbox carries 27 fields and hides an answered item until all is asked.
 
 #### Scenario Contract
 Prompt: `Show me my open questions as JSON, then show me the one I answered, then show me one that timed out.`
 
-Expected signals: the first read carries one row with eleven fields, the second carries no row, the third carries the answered row with its answer, and the fourth carries the copied row reading `expired`.
+Expected signals: the first read carries one row with 27 fields, the second carries no row, the third carries the answered row with its answer, and the fourth carries the copied row reading `expired`.
 
 #### Test Execution
 > **Feature File:** [BOT-041](activity/inbox-json-item-fields.md)
@@ -252,7 +308,9 @@ The runtime's automated suites cover the same behavior with stubbed hosts.
 | `.skilled/skills/system-skilled-bots/backend/tests/status-index.vitest.ts` | The done-request retention bound | BOT-196 |
 | `.skilled/skills/system-skilled-bots/backend/tests/board.vitest.ts` | Group precedence and each bot once | BOT-219 |
 | `.skilled/skills/system-skilled-bots/backend/tests/timeline.vitest.ts` | The timeline and answered reads | BOT-220 |
-| `.skilled/skills/system-skilled-bots/backend/tests/cli-follow.vitest.ts` | Following live and finished runs | BOT-220 |
+| `.skilled/skills/system-skilled-bots/backend/tests/cli-follow.vitest.ts` | Following live and finished runs and the refusal inside a bot run | BOT-220, BOT-332 |
+| `.skilled/skills/system-skilled-bots/backend/tests/cli-run.vitest.ts` | The joined inbox read, its parts and its refusals | BOT-330 |
+| `.skilled/skills/system-skilled-bots/backend/tests/run-history.vitest.ts` | The run history listing, newest first, and the skipped record names | BOT-331 |
 
 ---
 
@@ -265,7 +323,7 @@ The feature inventory of this mode lives in [`../feature-catalog/feature-catalog
 | BOT-022 | Status says when its index is stale and a rebuild catches up | Status And Inbox | [BOT-022](status-and-inbox/status-stale-and-rebuild.md) | [status-index](../feature-catalog/status/status-index.md) |
 | BOT-023 | Status and the inbox agree on an open needs-you item | Status And Inbox | [BOT-023](status-and-inbox/status-json-open-item.md) | [status-and-inbox-report](../feature-catalog/status/status-and-inbox-report.md) |
 | BOT-040 | Activity prints its rows under the seven ids in one fixed order | Activity | [BOT-040](activity/activity-groups-seven-ids.md) | [activity-report](../feature-catalog/activity/activity-report.md) |
-| BOT-041 | The JSON inbox carries eleven fields and hides an answered item until all is asked | Activity | [BOT-041](activity/inbox-json-item-fields.md) | [activity-report](../feature-catalog/activity/activity-report.md) |
+| BOT-041 | The JSON inbox carries 27 fields and hides an answered item until all is asked | Activity | [BOT-041](activity/inbox-json-item-fields.md) | [activity-report](../feature-catalog/activity/activity-report.md) |
 | BOT-042 | The actor rides on the run record and the answer names its approver | Activity | [BOT-042](activity/actor-on-answer-and-record.md) | [activity-report](../feature-catalog/activity/activity-report.md) |
 | BOT-149 | bots activity --explain prints why each of a bot's rows is where it is | Status And Inbox | [BOT-149](status-and-inbox/activity-explains-each-row.md) | [run-control-and-recovery](../../skilled-bot-execution/feature-catalog/runs/run-control-and-recovery.md) |
 | BOT-150 | bots runs show prints what one run did, its answer included | Status And Inbox | [BOT-150](status-and-inbox/runs-show-one-run.md) | [run-control-and-recovery](../../skilled-bot-execution/feature-catalog/runs/run-control-and-recovery.md) |
@@ -274,3 +332,7 @@ The feature inventory of this mode lives in [`../feature-catalog/feature-catalog
 | BOT-196 | Rebuild keeps only the newest done requests | Status And Inbox | [BOT-196](status-and-inbox/done-request-retention.md) | [status-index](../feature-catalog/status/status-index.md) |
 | BOT-219 | bots list shows every bot once in its most urgent group | Status And Inbox | [BOT-219](status-and-inbox/bots-list-groups.md) | [bot-list-and-timeline](../feature-catalog/status/bot-list-and-timeline.md) |
 | BOT-220 | bots show prints one timeline and --follow prints steps as they happen | Status And Inbox | [BOT-220](status-and-inbox/bots-show-timeline.md) | [bot-list-and-timeline](../feature-catalog/status/bot-list-and-timeline.md) |
+| BOT-330 | bots inbox --json --with joins reads and refuses a bad form | Status And Inbox | [BOT-330](status-and-inbox/inbox-with-joins-reads.md) | [inbox-joined-read](../feature-catalog/status/inbox-joined-read.md) |
+| BOT-331 | bots runs lists the history, newest first | Status And Inbox | [BOT-331](status-and-inbox/runs-lists-history.md) | [status-and-inbox-report](../feature-catalog/status/status-and-inbox-report.md) |
+| BOT-332 | bots show --follow is refused inside a bot run | Status And Inbox | [BOT-332](status-and-inbox/follow-refused-in-bot-run.md) | [bot-list-and-timeline](../feature-catalog/status/bot-list-and-timeline.md) |
+| BOT-333 | A person asks what the bots need and gets an answer without a write | Status And Inbox | [BOT-333](status-and-inbox/ask-what-bots-need.md) | [status-and-inbox-report](../feature-catalog/status/status-and-inbox-report.md) |

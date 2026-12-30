@@ -7,7 +7,7 @@ trigger_phrases:
   - "which bots are installed"
 importance_tier: normal
 contextType: reference
-version: 1.0.21.0
+version: 1.0.22.0
 ---
 
 # Bot Status and Inbox
@@ -73,7 +73,7 @@ open	20261125T211204Z-7c1e9a40	hello	post	kind	-	created 2026-11-25T21:12:04.000
 
 `bots inbox --json` carries the same object as a `grants` key on each item row, or `null` when the item has no grant. `grants.kind` is the kind of action the question asks about, not the item's review `kind`.
 
-`bots inbox --json --with <names>` answers several reads in one process. The names are a comma list of `status`, `activity`, `routines`, `list`, `show` and `chat`, each at most once. `show` and `chat` read one bot, so they need `--bot <bot>`, and `--conversation <name>` picks a named conversation for `chat`. The `show` part carries the answered questions too. The document holds `version` and a `parts` object with `inbox` first and the others after it, each part carrying the `code`, `stdout` and `stderr` that verb's own `--json` call would give, so a part that fails keeps its own code and its stderr line. `--all` is accepted and adds the answered items to the inbox part alone, so no other part sees it. The terminal screen answers one refresh with this call, and a request that is not `--json`, that names no part, that names another word, that names one part twice or that gives `--bot` or `--conversation` without the part that reads it is refused at exit 2 with nothing on stdout.
+`bots inbox --json --with <names>` answers several reads in one process. The names are a comma list of `status`, `activity`, `routines`, `list`, `show` and `chat`, each at most once. `show` and `chat` read one bot, so they need `--bot <bot>`, and `--conversation <name>` picks a named conversation for `chat`. The `show` part carries the answered questions too. The document holds `version` and a `parts` object with `inbox` first and the others after it, each part carrying the `code`, `stdout` and `stderr` that verb's own `--json` call would give, so a part that fails keeps its own code and its stderr line. `--all` is accepted and adds the answered items to the inbox part alone, so no other part sees it. The terminal screen answers one refresh with this call, and a request that is not `--json`, that names no part, that names another word, that names one part twice or that gives `--bot` or `--conversation` without the part that reads it is refused at exit 2. With `--json` the refusal is one JSON object on stdout. Without it stdout stays empty and the reason stands on stderr.
 
 ### The Routines Row
 

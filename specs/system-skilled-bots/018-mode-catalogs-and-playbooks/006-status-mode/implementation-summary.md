@@ -36,7 +36,7 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 006-status-mode |
-| **Completed** | Not yet |
+| **Completed** | 2026-12-30 |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -45,7 +45,14 @@ _memory:
 <!-- ANCHOR:what-built -->
 ## What Was Built
 
-Nothing yet. The phase is planned and its work has not started.
+Whoever reads the state of the bots can now test the joined read, the run history, the refusal of `--follow` inside a bot run and a conversation that changes nothing.
+
+### Files Changed
+
+| File | Action | Purpose |
+|------|--------|---------|
+| `.skilled/skills/system-skilled-bots/skilled-bot-status/feature-catalog/` | Modified | The page on the joined read and its index text |
+| `.skilled/skills/system-skilled-bots/skilled-bot-status/manual-testing-playbook/` | Modified | BOT-330 to BOT-333, three repaired scenarios and their index rows |
 <!-- /ANCHOR:what-built -->
 
 ---
@@ -53,7 +60,7 @@ Nothing yet. The phase is planned and its work has not started.
 <!-- ANCHOR:how-delivered -->
 ## How It Was Delivered
 
-Not delivered yet.
+One fresh run on the server wrote the pages and a second one reviewed them. Each command block ran in a fresh container without a network, twice. The lead read the whole diff and repaired the points of the review.
 <!-- /ANCHOR:how-delivered -->
 
 ---
@@ -75,7 +82,8 @@ Not delivered yet.
 
 | Check | Result |
 |-------|--------|
-| Checks of `acceptance-criteria.md` | Not run |
+| `validate-playbook-package.cjs --strict`, `validate_catalog_package.py` and `check-markdown-links.cjs` | Exit 0 |
+| BOT-330 to BOT-333, BOT-041, BOT-219 and BOT-220 | PASS |
 <!-- /ANCHOR:verification -->
 
 ---
@@ -83,6 +91,7 @@ Not delivered yet.
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
-1. **Pages still missing.** The gaps of `spec.md` section 2 stand until this phase lands.
+1. **Not run.** The variants of BOT-149 to BOT-151 with a real login, and BOT-195 and BOT-196, which need `pnpm`.
+2. **The talk itself is not tested.** The block of BOT-333 proves that the reads change nothing. What the agent says is read by a person.
 <!-- /ANCHOR:limitations -->
 

@@ -51,10 +51,10 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `find .skilled/skills/system-skilled-bots/skilled-bot-status/feature-catalog -mindepth 2 -name '*.md' | wc -l` prints at least 6, and `find .skilled/skills/system-skilled-bots/skilled-bot-status/manual-testing-playbook -mindepth 2 -name '*.md' | wc -l` prints at least 19. A worker that drops a planned page because the code or an existing page speaks against it records the reason in `goal.md` section 4.
-- [ ] Each new command block ran on the server with `stub-executor` and printed what its page expects.
-- [ ] Each claim of a new page agrees with the code, checked by a second fresh run and by the lead.
-- [ ] `node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/validate-playbook-package.cjs --strict`, `python3 .skilled/skills/sk-doc/sk-create-feature-catalog/scripts/validate_catalog_package.py` and `node .skilled/skills/system-spec-kit/runtime/cli/check-markdown-links.cjs` exit 0.
+- [x] `find .skilled/skills/system-skilled-bots/skilled-bot-status/feature-catalog -mindepth 2 -name '*.md' | wc -l` prints at least 6, and `find .skilled/skills/system-skilled-bots/skilled-bot-status/manual-testing-playbook -mindepth 2 -name '*.md' | wc -l` prints at least 19. A worker that drops a planned page because the code or an existing page speaks against it records the reason in `goal.md` section 4.
+- [x] Each new command block ran on the server with `stub-executor` and printed what its page expects.
+- [x] Each claim of a new page agrees with the code, checked by a second fresh run and by the lead.
+- [x] `node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/validate-playbook-package.cjs --strict`, `python3 .skilled/skills/sk-doc/sk-create-feature-catalog/scripts/validate_catalog_package.py` and `node .skilled/skills/system-spec-kit/runtime/cli/check-markdown-links.cjs` exit 0.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -71,11 +71,20 @@ and findings belong here.
 | Item | State | Evidence |
 |------|-------|----------|
 | Plan | Done | `spec.md`, `plan.md` and `tasks.md` are written |
-| Work | Pending | Not started |
+| Work | Done | One feature page, the scenarios BOT-330 to BOT-333 and the repair of BOT-041, BOT-219 and BOT-220 |
+| Review | Done | `scratch/review.md` ends with P0 0, P1 2, P2 4. The lead repaired all six and ran BOT-333 again |
 
 ### Deviations and findings
 
 | Item | Note |
 |------|------|
-| None | Nothing diverged so far |
+| Page on the run history | Dropped. `status-and-inbox-report.md` has a section on it |
+| `bots list` with a bad `--state` | No new scenario. BOT-219 proves it |
+| `bots show` with an unknown bot | No new scenario. BOT-220 proves it |
+| `bots show --follow` | BOT-220 proves that it ends with its run. BOT-332 proves the refusal inside a bot run |
+| `bots routines` | No new scenario. BOT-035 of the scheduling mode proves it |
+| First P1 of the review | The page said the joined read writes nothing. The `status` and `activity` parts build the index when it is missing |
+| Second P1 of the review | `chat` without a bot has its own message |
+| BOT-333 | It compared with `md5sum`, which a Mac can lack, and then two empty lists would have passed. It uses `cksum` and an empty list fails |
+| `references/status-and-inbox.md` | It said a refusal prints nothing on stdout. With `--json` it prints one JSON object there. Repaired outside the two packages, as the page belongs to this mode |
 <!-- /ANCHOR:log -->
