@@ -31,6 +31,15 @@ The rules of the loop stand in `goal.md`. Each verify runs one check of `check.c
 protected: specs/system-speckit/spec-folder-tooling/008-progress-board/008-loop-board-build/check.cjs, specs/system-speckit/spec-folder-tooling/008-progress-board/008-loop-board-build/checks/lib.cjs, specs/system-speckit/spec-folder-tooling/008-progress-board/008-loop-board-build/checks/page.cjs, specs/system-speckit/spec-folder-tooling/008-progress-board/008-loop-board-build/checks/board.cjs, specs/system-speckit/spec-folder-tooling/008-progress-board/008-loop-board-build/checks/rest.cjs, specs/system-speckit/spec-folder-tooling/008-progress-board/008-loop-board-build/checks/suite-names.json, specs/system-speckit/spec-folder-tooling/008-progress-board/003-generator/scratch/contract.md, specs/system-speckit/spec-folder-tooling/008-progress-board/001-plan-and-page-design/scratch/design/q/template.html, specs/system-speckit/spec-folder-tooling/008-progress-board/001-plan-and-page-design/scratch/design/sample.json, specs/system-speckit/spec-folder-tooling/008-progress-board/001-plan-and-page-design/scratch/design/sample-301.json
 failure cap: 3
 
+## Work without questions
+
+Until 2026-12-31 06:00 the lead goes on without questions, also in a new session after a handover.
+
+- Take the recommended choice and note it in the log of `../goal.md`.
+- A push, a join to main and anything that cannot be undone or reaches outside the worktree waits for the operator in the same log.
+- A changed check needs the approval of the operator. Note what is wrong with it and go on with another item that is ready.
+- A new session runs `loop.cjs status` first and goes on with what is in flight or ready.
+
 ## Which tasks an item covers
 
 - `suite-baseline`: T003

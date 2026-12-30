@@ -8,10 +8,10 @@ contextType: "planning"
 _memory:
   continuity:
     packet_pointer: "system-speckit/spec-folder-tooling/008-progress-board"
-    last_updated_at: "2026-12-30T20:20:00Z"
+    last_updated_at: "2026-12-30T21:00:00Z"
     last_updated_by: "claude-opus-5-6"
-    recent_action: "Page Q approved, packet split into phases with a goal each"
-    next_safe_action: "Run the build loop in phase 008"
+    recent_action: "Loop pinned, one of 14 items verified, page parts under way"
+    next_safe_action: "Go on with loop.cjs status in phase 008, no questions until 2026-12-31 06:00"
     blockers: []
     key_files: []
     session_dedup:
@@ -53,6 +53,7 @@ Frozen choices. Changing one is an amendment.
 | D10 | The mode follows the skill, feature catalog and testing playbook standards of `sk-doc` in full, with its own catalog, playbook and router. The hub catalog, playbook and routing name it too. |
 | D11 | Mistral 5 Flash at max or high through Vibe builds. Astra medium reviews the state reader and the link to the loop runner. |
 | D12 | The build runs as the deep loop in phase 008 with at most 3 rounds. Commits are allowed, a push needs a yes. |
+| D13 | Until 2026-12-31 06:00 the build goes on without questions, also after a session handover. The lead takes the recommended choice and notes it in the log. A push, a join to main and anything that cannot be undone or reaches outside the worktree waits for the operator. |
 <!-- /ANCHOR:directive -->
 
 ---
@@ -110,7 +111,7 @@ and findings belong here.
 | Plan | Done | The operator said yes on 2026-12-30 |
 | Page design | Done | The operator said "Yes, freeze Q" on 2026-12-30 |
 | Structure | Done | The operator asked for a "multi ohased parent with nested goals and deep:loop" on 2026-12-30 |
-| Build | Pending | The loop is not started |
+| Build | Running | `suite-baseline` is verified, `page-parts` and the cases are being built |
 
 ### Deviations and findings
 
@@ -118,5 +119,7 @@ and findings belong here.
 |------|------|
 | `phases.json` | No packet in this repository has one, so the phase folders are the main source |
 | Completion script | It reports gaps on closed packets, so the board reads the closing records itself |
+| Night of 2026-12-30 | The operator: "continue autonomously persisted post in session handover dont wait for me to answer questions, continue as recommended always and push things back to do need human decisions untill i wake up at 06:00" |
+| Waits for the operator | Push the branch and join it to main. Advice: yes, once all 14 loop items are verified |
 <!-- /ANCHOR:log -->
 

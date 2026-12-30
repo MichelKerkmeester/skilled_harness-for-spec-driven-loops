@@ -8,10 +8,10 @@ contextType: "planning"
 _memory:
   continuity:
     packet_pointer: "system-speckit/spec-folder-tooling/008-progress-board/008-loop-board-build"
-    last_updated_at: "2026-12-30T20:20:00Z"
+    last_updated_at: "2026-12-30T21:00:00Z"
     last_updated_by: "claude-opus-5-6"
-    recent_action: "Wrote the goal of this phase"
-    next_safe_action: "Start with the first open task"
+    recent_action: "Loop pinned, one of 14 items verified"
+    next_safe_action: "Run loop.cjs status and go on, no questions until 2026-12-31 06:00"
     blockers: []
     key_files: []
     session_dedup:
@@ -43,6 +43,7 @@ Frozen choices. Changing one is an amendment.
 |----|----------|
 | D1 | At most 3 rounds. A failed item is repaired, and after the third failure the operator hears about it. |
 | D2 | Loop: graph. Round cap: at most 3 rounds. No-progress exit: stop when an item failed 3 times, keep its findings as follow-ups and tell the operator. |
+| D3 | Until 2026-12-31 06:00 the lead asks nothing, also after a session handover, and takes the recommended choice. What needs the operator waits in the log below the parent goal and never blocks an item that is ready. |
 <!-- /ANCHOR:directive -->
 
 ---
