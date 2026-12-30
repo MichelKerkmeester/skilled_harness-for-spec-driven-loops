@@ -4,7 +4,7 @@ description: "The modules of the bots-ui binary: the argument parser, the loop, 
 trigger_phrases:
   - "bots-ui source modules"
   - "bots-tui src architecture"
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # bots-tui src: the modules of the bots-ui binary
@@ -106,7 +106,7 @@ src/
 | `text/` | The pure string functions: the sanitizers, the title cleaner, the cut, the pad, the count and the age forms. | `printable`, `strip_hidden`, `title_line`, `clip`, `pad`, `count`, `tail`, `tail_within`, `words::cut_words`, `age::span`, `age::age_label`, `age::stale_label`, `age::instant`, `age::age`, `age::clock`, `age::short_date`, `age::when` |
 | `style/` | The style sheet, its types and resolver, the theme, the sizes and the ASCII table. | `SHEET`, `Sheet`, `Inks`, `Roles`, `Glyphs`, `Spacing`, `Borders`, `Colour`, `Ink`, `Role`, `Glyph`, `Look`, `Tier`, `BorderKind`, `idx`, `hex`, `tiers`, `role`, `on_top`, `glyph`, `Theme`, `Colors`, `MIN_COLS`, `MIN_ROWS`, `CHROME_ROWS`, `BODY_MARGIN`, `NARROW_BELOW`, `QUESTION_PAGE_BELOW`, `ascii_symbol` |
 | `layout/` | The three bands and the body split, a pane's geometry, the blank rows between groups and the dock and windows every panel takes. | `Bands`, `BodySplit`, `bands`, `split_body`, `split_in`, `body_rect`, `Geometry`, `geometry`, `rhythm`, `rule_rows`, `dock`, `card_view`, `draw_card`, `saw`, `chat_top_rows`, `chat_schedule_row`, `page_answer`, `Menu`, `HelpRow`, `Help`, `menu`, `help`, `pane`, `help_rows`, `palette_window`, `window_start`, `confirm_text`, `palette_confirm_shown` |
-| `components/` | The 35 visual parts of the screen, one part per file. | `clip_spans` and one draw or line builder per part, such as `header::draw_top_bar`, `sidebar::bot_line` and `question_card::open_line` |
+| `components/` | The 34 visual parts of the screen, one part per file. | `clip_spans` and one draw or line builder per part, such as `header::draw_top_bar`, `sidebar::bot_line` and `question_card::open_line` |
 | `screens/` | The band split, the draw order, the ASCII pass, the covered-column mark, the bots, health and settings lists and the bot page. | `draw`, `draw_shell`, `ascii_pass`, `skip_covered_columns`, `bot_panel::list_lines`, `bot_page::chat_pane` |
 
 `style/` holds the sheet the frame draws with. `sheet.rs` holds one line per ink, role, glyph, border and column width, `look.rs` holds the types behind those lines and the resolver, `mod.rs` holds the theme, `metrics.rs` holds the sizes the key logic reads beside the frame and `ascii.rs` maps a drawn symbol to its ASCII stand-in. [`style/README.md`](style/README.md) is the guide to changing a look.

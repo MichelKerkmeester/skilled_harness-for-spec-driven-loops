@@ -5,7 +5,7 @@ trigger_phrases:
   - "bots-tui component library"
   - "terminal visual parts"
   - "component gallery"
-version: 1.0.6.0
+version: 1.0.7.0
 ---
 
 # bots-tui src/components: the visual parts of the screen
@@ -20,7 +20,7 @@ The parts fall into kinds by what they build. A row part builds one line of a li
 
 On a terminal whose look draws surfaces, the parts also give the frame its depth. A part that draws on a plane names it through `Look::on`, one of the raised, selection or ask surfaces, so the roles it asks for resolve against that plane's pair, a pair of six colours: the fill and the five inks chosen against it. The sheet still names a chrome surface and the ask draws through its pair, but no part paints the chrome fill. The header line and the status bar draw on the page with no fill. The ruled sheet lifts no plane but the selection band behind a picked row, and its other fill is the band behind the operator's chat line. The surfaces draw only at 256 colours and truecolor, so a 16-colour, mono or `--ascii` frame keeps the page and every part draws as it did. No part names a fill value of its own.
 
-`mod.rs` declares the 35 part files and holds `clip_spans`, the styled cut that the row parts share.
+`mod.rs` declares the 34 part files and holds `clip_spans`, the styled cut that the row parts share.
 
 ---
 

@@ -5,7 +5,7 @@ trigger_phrases:
   - "bots-ui terminal screen"
   - "bots ui build and run"
   - "terminal screen keys and glyphs"
-version: 1.4.4.0
+version: 1.4.5.0
 ---
 
 # bots-ui: the terminal screen for skilled bots
@@ -398,7 +398,7 @@ The `ui` verb returns 4 when the crate folder is missing, the binary is missing 
 | `src/text/` | The pure string functions: the sanitizers, the cut, the pad, the count and the age forms |
 | `src/style/` | The styling: `sheet.rs` holds the inks, roles, glyphs, border, column widths and the surface pairs, `look.rs` the types, the resolver and `Look::on`, which scopes a part to one surface, `mod.rs` the theme, `metrics.rs` the sizes and `ascii.rs` the fallback table |
 | `src/layout/` | The three bands, a pane's geometry, the question card's answer rows and the palette's fit |
-| `src/components/` | The 35 visual parts of the screen, one part per file |
+| `src/components/` | The 34 visual parts of the screen, one part per file |
 | `src/screens/` | The band split, the draw order, the ASCII pass, the bots panel, the bot page and the live view |
 
 ---
