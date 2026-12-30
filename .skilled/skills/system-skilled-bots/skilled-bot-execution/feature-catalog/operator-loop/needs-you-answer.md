@@ -6,7 +6,7 @@ trigger_phrases:
   - "bots answer"
   - "answer the bot"
   - "resume a parked bot run"
-version: 1.0.17.0
+version: 1.0.18.0
 ---
 
 # Needs-you answer (bots answer)
@@ -47,7 +47,7 @@ The answer's identity is its text and its scope together, so a second answer wit
 
 The terminal screen records its answers through this same verb, with `--hold 10` so a wrong yes can be taken back. See [../../../feature-catalog/terminal-screen/terminal-screen.md](../../../feature-catalog/terminal-screen/terminal-screen.md).
 
-The resumed run's prompt is the prompt of the first run of the chain, then each older question with its answer, which approves nothing any more, then the newest question and answer. Only the newest answer writes an action line: `Approved action` for a yes, `Declined action` for a no and none for a plain answer, whose run is told that it is no approval. It binds the same spec folder and reopens a kept worktree. A resumed run whose posture changed since it parked is refused as `resume-posture-changed`, and one whose answer holds a secret is refused naming the key. A resume is an unattended run, so a `BOT.md` or `bots/config.json` changed since approval refuses it as `definition-drifted`.
+The resumed run's prompt is the prompt of the first run of the chain, then each older question with its answer, which approves nothing any more, then the newest question and answer. Only the newest answer writes an action line: `Approved action` for a yes, `Declined action` for a no and none for a plain answer, whose run is told that it is no approval. A run that starts cold also gets the last answer of the run that parked, before the newest question. It is at most the last 2,000 characters with stored secrets hidden, stands on one line and says that it approves nothing and must be checked. A run that reopens its harness session gets no such block, because the session holds that work. The block is left out whole when the prompt would come within 1,000 characters of its limit or when the old answer does not read. The resumed run binds the same spec folder and reopens a kept worktree. A resumed run whose posture changed since it parked is refused as `resume-posture-changed`, and one whose answer holds a secret is refused naming the key. A resume is an unattended run, so a `BOT.md` or `bots/config.json` changed since approval refuses it as `definition-drifted`.
 
 From the answer until the resume has run, the bot's scheduled and queued runs wait as `awaiting-resume-hold`, and the drain puts such a request back for a later pass. The resume therefore finds the lease free and no newer question in its way.
 
@@ -60,7 +60,8 @@ From the answer until the resume has run, the bot's scheduled and queued runs wa
 | File | Layer | Role |
 |---|---|---|
 | `.skilled/skills/system-skilled-bots/backend/lib/answer.ts` | Shared | Secret check, answer write, resume enqueue and generation stamp |
-| `.skilled/skills/system-skilled-bots/backend/lib/needs-you.ts` | Shared | Builds the resumed prompt from the answered item and finds an answered item still waiting for its resume |
+| `.skilled/skills/system-skilled-bots/backend/lib/needs-you.ts` | Shared | Builds the resumed prompt from the answered item, writes the block with the parked run's last answer and finds an answered item still waiting for its resume |
+| `.skilled/skills/system-skilled-bots/backend/lib/runner.ts` | Shared | Decides whether a resumed run reopens its session or starts cold, and adds the block to a cold one |
 | `.skilled/skills/system-skilled-bots/backend/lib/standing-permission.ts` | Shared | Decides whether a permission may be offered, given or used, and opens a question again when one is taken back |
 | `.skilled/bin/bots.cjs` | Handler | The `answer`, `inbox` and `grants` verbs |
 
@@ -70,7 +71,8 @@ From the answer until the resume has run, the bot's scheduled and queued runs wa
 |---|---|---|
 | `.skilled/skills/system-skilled-bots/backend/tests/answer.vitest.ts` | Vitest | Repeated answers, answer-before-enqueue order, failure notice dismiss, refusals and quarantined resume requeue |
 | `.skilled/skills/system-skilled-bots/backend/tests/standing-permission.vitest.ts` | Vitest | Each rule that keeps a permission from answering, taking one back and the JSON the app reads |
-| `.skilled/skills/system-skilled-bots/backend/tests/resume.vitest.ts` | Vitest | Two resume sends drain into one run, a failing resume retries to the bound and other runs wait for the resume |
+| `.skilled/skills/system-skilled-bots/backend/tests/resume.vitest.ts` | Vitest | Two resume sends drain into one run, a failing resume retries to the bound, other runs wait for the resume and a cold resume carries the parked run's last answer |
+| `.skilled/skills/system-skilled-bots/backend/tests/session-resume.vitest.ts` | Vitest | A resumed run reopens its harness session and then gets no such block |
 | `.skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/manual-run/quarantined-resume-requeued.md` | Manual playbook | A quarantined resume is requeued once with the same request id |
 | `.skilled/skills/system-skilled-bots/manual-testing-playbook/hub-routing/run-answer-question.md` | Manual playbook | Routes an answer request to the run mode |
 

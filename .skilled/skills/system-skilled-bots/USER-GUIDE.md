@@ -6,7 +6,7 @@ trigger_phrases:
   - "how do i use skilled bots"
   - "bots terminal app and messaging clients"
   - "bots loops and workflows"
-version: 1.2.180.0
+version: 1.2.181.0
 ---
 
 # Skilled Bots User Guide
@@ -781,6 +781,8 @@ The answer is recorded on the item and one resume request is queued. A repeat an
 - **A question that asks for an answer** takes any words, `no` among them, and approves nothing. The new run is told that this is an answer and that it must ask again before an action that needs one. When your answer is one of the options the question offered, alone or with words after it, the run is told that it settles that question and nothing else.
 
 A yes is given to the action the bot showed, and the new run is told to use exactly that action. A yes is refused `bots: approval-masked` when part of the action is a hidden secret. An answer over 2,000 characters is refused `bots: answer-too-long`. A bot whose action is too long for the next prompt ends its run as failed with `action-too-long`, and no question is asked.
+
+The new run also reads what the run that asked said last, at most its last 2,000 characters, so it does not do the same work again. That text approves nothing, and the bot is told to check it first. A run of Pi or Claude Code that reopens its old session does not get this text, because the session already holds the work. The text is left out when the prompt would grow too long. Your answer always stays.
 
 To take an answer back before the new run has started:
 

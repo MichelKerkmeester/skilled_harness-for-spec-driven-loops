@@ -79,6 +79,7 @@ import {
   METERED_KEY_IN_RUN,
   parseNoUpdateMarker,
   parseRememberMarker,
+  PROMPT_BUDGET_CHARS,
   READ_ONLY_UNCONFINED,
   readGoalSlice,
   RUN_END_PREFIX,
@@ -102,7 +103,7 @@ import { scanInboundText } from './injection-scan.js';
 import { addGitConfig, checkoutBranch, clearSkipWorktreeForPresentFiles, createBotWorktree, finishBotWorktree, inspectWorktree, reopenBotWorktree } from './isolation.js';
 import { MEMORY_PROPOSALS_BOT_ID } from './label.js';
 import { botMemoryFile, checkMemoryAppend, collapseText, findHiddenCharacter, MEMORY_LIMITS, MEMORY_TYPES, readMemoryFile, renderMemoryBlock, sharedMemoryFile } from './memory.js';
-import { ANSWER_TEXT_MAX, OPTION_LABEL_MAX, QUESTION_TEXT_MAX, QUESTIONS_MAX, answerByGrant, answersOf, approvalKindOf, batchSecretTexts, buildResumedPrompt, earlierOf, holdForBot, isDeclined, isSettledQuestion, itemAction, itemAsks, itemAwaitingResume, listNeedsYouItems, needsYouExpiry, needsYouState, prepareApprovalItem, questionsOf, readNeedsYouItem, recordProposalSighting, releaseApproval, useApproval, withdrawnCause, writeNeedsYouItem } from './needs-you.js';
+import { ANSWER_TEXT_MAX, OPTION_LABEL_MAX, QUESTION_TEXT_MAX, QUESTIONS_MAX, answerByGrant, answersOf, approvalKindOf, batchSecretTexts, buildParkedAnswerBlock, buildResumedPrompt, earlierOf, holdForBot, isDeclined, isSettledQuestion, itemAction, itemAsks, itemAwaitingResume, listNeedsYouItems, needsYouExpiry, needsYouState, prepareApprovalItem, questionsOf, readNeedsYouItem, recordProposalSighting, releaseApproval, useApproval, withdrawnCause, writeNeedsYouItem } from './needs-you.js';
 import { SCHEDULED_FIRE_ENV } from './plist-render.js';
 import { asksOf } from './question-kind.js';
 import { validatePosture } from './posture.js';
@@ -2267,6 +2268,9 @@ export async function runBot(input: RunBotInput): Promise<RunOutcome> {
   return outcome;
 }
 
+/** What the working-place line may add to a resumed prompt when the folder or branch changed. */
+const PLACEMENT_ROOM_CHARS = 1000;
+
 /**
  * The part of a run that follows its seed: the checks before the lease, the
  * lease, and everything the lease guards. The caller closes a throw from here
@@ -3058,6 +3062,39 @@ async function runSeeded(
     const endsAt = new Date(Date.now() + boundSeconds * 1000).toISOString();
     const boundMinutes = Math.round(boundSeconds / 60);
 
+    // A kind that can name its harness session runs in one of its own, and a resumed run reopens the
+    // session its parked run left, in the same folder, while the harness still holds it. The choice
+    // stands before the prompt is settled, because only a cold resume carries the parked answer.
+    let session: { id: string; phase: SessionPhase } | undefined;
+    if (harnessSessionArgs(kind, runId, 'start') !== null) {
+      const recovering = request.kind === 'queued' ? request.recoveryOf ?? null : null;
+      // A recovery reopens the session of the run it recovers, so the child sees what that run had done.
+      const parkedSession = resumeItem !== null
+        ? parkedHarnessSession(context, resumeItem.runId)
+        : recovering !== null ? recoveredHarnessSession(context, recovering, kind, workDir) : null;
+      const reopen = parkedSession !== null
+        && parkedSession.kind === kind
+        && parkedSession.folder === workDir
+        && harnessSessionHeld(kind, parkedSession.id, env);
+      session = reopen ? { id: parkedSession.id, phase: 'resume' } : { id: sessionIdFor(runId), phase: 'start' };
+    }
+
+    // A resumed run that starts cold carries the last answer of the run that parked, so it does not
+    // redo that run's work, and a run that reopens its session sees that work in the session itself.
+    // The block is dropped whole when the prompt with it would come close to the budget, because the
+    // working-place line placed below can grow, and an answered run is never refused for the block.
+    // An answer that does not read gives no block and no failure.
+    if (resumeItem !== null && prompt !== null && (session === undefined || session.phase === 'start')) {
+      const parked = readRunRecord(context.stateRoot, context.identity, resumeItem.runId);
+      const answer = parked.ok ? readRunAnswer(context.stateRoot, parked.value.record, env) : null;
+      const block = answer === null ? null : buildParkedAnswerBlock(answer);
+      if (block !== null) {
+        const rebuilt = buildResumedPrompt(resumeItem, block);
+        // The same item was built once above, so this fails only where that build already refused.
+        if (rebuilt.ok && rebuilt.value.length <= PROMPT_BUDGET_CHARS - PLACEMENT_ROOM_CHARS) prompt = rebuilt.value;
+      }
+    }
+
     if (prompt !== null) {
       // Only a resumed run has a prompt here, and it is the parked one, so it is checked rather than recomposed.
       const placed = placeWorkingLine(prompt, workingPlace);
@@ -3123,23 +3160,8 @@ async function runSeeded(
       treeOriginal = treeCopy.value.treeOriginal;
     }
 
-    // A kind that can name its harness session runs in one of its own, and a resumed run reopens the
-    // session its parked run left, in the same folder, while the harness still holds it. Anything
-    // else starts cold, which is the resumed prompt alone.
-    let session: { id: string; phase: SessionPhase } | undefined;
-    if (harnessSessionArgs(kind, runId, 'start') !== null) {
-      const recovering = request.kind === 'queued' ? request.recoveryOf ?? null : null;
-      // A recovery reopens the session of the run it recovers, so the child sees what that run had done.
-      const parkedSession = resumeItem !== null
-        ? parkedHarnessSession(context, resumeItem.runId)
-        : recovering !== null ? recoveredHarnessSession(context, recovering, kind, workDir) : null;
-      const reopen = parkedSession !== null
-        && parkedSession.kind === kind
-        && parkedSession.folder === workDir
-        && harnessSessionHeld(kind, parkedSession.id, env);
-      session = reopen ? { id: parkedSession.id, phase: 'resume' } : { id: sessionIdFor(runId), phase: 'start' };
-      seed.harnessSession = { kind, id: session.id, resumed: reopen };
-    }
+    // Left after the refusal exits above, so a run refused before this point records no session.
+    if (session !== undefined) seed.harnessSession = { kind, id: session.id, resumed: session.phase === 'resume' };
 
     // The bound folder is fingerprinted before the child starts, so the spec postcheck runs only after a run that changed it.
     const specValidateFolder = definition.specValidate && specFolder !== null ? join(workDir, specFolder) : null;
