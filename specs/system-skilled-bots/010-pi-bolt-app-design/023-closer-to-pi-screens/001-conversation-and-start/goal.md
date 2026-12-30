@@ -55,11 +55,11 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `cargo test --manifest-path .skilled/skills/system-skilled-bots/app/Cargo.toml` exits 0 with no failed test.
-- [ ] `cargo clippy --manifest-path .skilled/skills/system-skilled-bots/app/Cargo.toml --all-targets -- -D warnings` exits 0.
-- [ ] `rg -c '\| Unmet \|' specs/system-skilled-bots/010-pi-bolt-app-design/023-closer-to-pi-screens/001-conversation-and-start/acceptance-criteria.md` prints nothing.
-- [ ] `rg -n 'Turn took' .skilled/skills/system-skilled-bots/app/tests/golden/chat.txt` prints at least one line.
-- [ ] `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system-skilled-bots/010-pi-bolt-app-design/023-closer-to-pi-screens/001-conversation-and-start --strict --quiet` prints `RESULT: PASSED`.
+- [x] `cargo test --manifest-path .skilled/skills/system-skilled-bots/app/Cargo.toml` exits 0 with no failed test.
+- [x] `cargo clippy --manifest-path .skilled/skills/system-skilled-bots/app/Cargo.toml --all-targets -- -D warnings` exits 0.
+- [x] `rg -c '\| Unmet \|' specs/system-skilled-bots/010-pi-bolt-app-design/023-closer-to-pi-screens/001-conversation-and-start/acceptance-criteria.md` prints nothing.
+- [x] `rg -n 'Turn took' .skilled/skills/system-skilled-bots/app/tests/golden/chat.txt` prints at least one line.
+- [x] `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system-skilled-bots/010-pi-bolt-app-design/023-closer-to-pi-screens/001-conversation-and-start --strict --quiet` prints `RESULT: PASSED`.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -76,10 +76,10 @@ and findings belong here.
 | Item | State | Evidence |
 |------|-------|----------|
 | Spec packet authored | Done | The five documents of this folder were written on 2026-12-30 |
-| Implementation | Pending | The ordered tasks in `tasks.md` wait for a builder |
-| App suite | Pending | `cargo test --manifest-path .skilled/skills/system-skilled-bots/app/Cargo.toml` has not run for this phase |
-| Validation | Pending | `validate.sh --strict --quiet` runs after the last edit |
-| Shared conversation look | Built in a copy, not reviewed | cargo test --lib 1042 of 1042, 58 tests under tests/ still hold the old look |
+| Implementation | Done | On main as bcd4eb14382 |
+| App suite | Done | 2083 passed, 0 failed on Linux and on macOS |
+| Validation | Done | `validate.sh --strict` prints `RESULT: PASSED` |
+| Shared conversation look | Done | Reviewed twice, no open P0 or P1 |
 
 ### Deviations and findings
 

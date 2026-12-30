@@ -98,10 +98,10 @@ The operator reads, answers and looks things up in one transcript with one input
 
 | Phase | Folder | Focus | Status |
 |-------|--------|-------|--------|
-| 1 | 001-conversation-and-start/ | The shared look of a turn and the footer, and the screens done, command, queued, failed, group, group-open, run and start | Pending |
-| 2 | 002-questions-and-permissions/ | The screens ask, ask-send, ask-many, ask-many-send, approve and approve-send, with every check of today | Pending |
-| 3 | 003-lists-and-settings/ | The screens bots, health and settings as lists in the place of the input, and settings that change on screen | Pending |
-| 4 | 004-picture-check-and-docs/ | The real app beside all seventeen proposals at two sizes, both suites on macOS and Linux and the docs that change along | Pending |
+| 1 | 001-conversation-and-start/ | The shared look of a turn and the footer, and the screens done, command, queued, failed, group, group-open, run and start | Complete |
+| 2 | 002-questions-and-permissions/ | The screens ask, ask-send, ask-many, ask-many-send, approve and approve-send, with every check of today | Draft |
+| 3 | 003-lists-and-settings/ | The screens bots, health and settings as lists in the place of the input, and settings that change on screen | Draft |
+| 4 | 004-picture-check-and-docs/ | The real app beside all seventeen proposals at two sizes, both suites on macOS and Linux and the docs that change along | Draft |
 
 ### Phase Transition Rules
 

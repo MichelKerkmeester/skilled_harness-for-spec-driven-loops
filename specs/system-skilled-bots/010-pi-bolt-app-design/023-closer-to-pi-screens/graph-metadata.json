@@ -53,7 +53,7 @@
     "entities": [],
     "causal_summary": "The app still reads as another program than Pi-Bolt",
     "created_at": "2026-12-29T23:06:26Z",
-    "last_save_at": "2026-12-30T14:38:55.757Z",
+    "last_save_at": "2026-12-30T14:46:08.236Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -61,10 +61,10 @@
       "goal.md",
       "decision-record.md"
     ],
-    "source_fingerprint": "sha256:6d74c8030d39764ffc2b0e8e4327e7a901a4e6bc189ee5c6371693fc875477d7",
+    "source_fingerprint": "sha256:f7d6672813d947d7bf226ac7e8c888bbad6ad960fb009d4d5be8b5a59371ccb0",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "73b7828263060226b6cbe26120f1d27fc566e231aaded3ba60e51399011c8038",
+      "spec.md": "05808d2c78dfd391d77602ea9f06df8079eed52ecad1be47cf7038abd1092439",
       "decision-record.md": "4b38cde547ecebebdb45dc2b3b237296b100156216db371ea1bfeae042362480"
     },
     "last_active_child_id": "system-skilled-bots/010-pi-bolt-app-design/023-closer-to-pi-screens/002-questions-and-permissions",

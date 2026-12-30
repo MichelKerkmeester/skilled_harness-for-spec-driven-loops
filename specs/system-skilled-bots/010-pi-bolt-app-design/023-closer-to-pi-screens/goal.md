@@ -100,7 +100,7 @@ and findings belong here.
 |------|-------|----------|
 | Split into four phases | Done | `recommend-level.sh --loc 4000 --files 40 --architectural` printed Level 3 and phase score 40/50 |
 | Specs of the four phases | Done | DeepSeek Flash high wrote them, the lead read and amended each |
-| Phase 001, all screens | On main as bcd4eb14382 | The lead read the diff and the last fresh review names no open P0 or P1 |
+| Phase 001, all screens | Closed, on main as bcd4eb14382 | The lead read the diff and the last fresh review names no open P0 or P1 |
 | Phase 001, tests and recordings | Pass on Linux and macOS | The app jobs of run 52766370035 on 96f25aa5dbe are green on both systems. The macOS job failed before in one test that slept 17 ms where it asked for 3, and the copy check failed on a version line. Both are repaired |
 | Phase 001, comparison with the proposals | Done | The footer names tokens, cost and model on every conversation page now |
 | Phase 002, card rules, six screens, ask rows | Built, attacked and reviewed in copies | The attack on the guard of a yes found no P0 or P1. The review of the screens named four P1 and the lead refuted each against the code. It did not cover batch clicks, mono looks and take-back |
@@ -145,5 +145,6 @@ and findings belong here.
 | Captures on the server | The final pictures come from the app running in a Linux container on the server. Only the drawing of the PNG files happens on the Mac, so the key reads `Alt+Up` as the proposals show |
 | Tests on the server | On 2026-12-30 the operator asked for the tests to leave this Mac. Builds, tests and lint run on the Linux server, and the macOS proof comes from GitHub |
 | All work on the server | On 2026-12-30 the operator said "Run all work and tests on cloud" and "Dont do locally". The five Vibe workers on the Mac were stopped, their files and notes are kept, and they go on on the server |
+| Workers on the server | The Vibe runs work in the agents container with its standing sign-in, each in a copy of its own. Cargo runs beside it in a build lane that takes checked arguments only. A trial run proved the way before the three open pieces went on |
 | Order of the bots list | The app lists a failed bot before one that works, the bots picture draws them the other way round. The spec asks for attention order and the health picture agrees with the app, so the app stays |
 <!-- /ANCHOR:log -->
