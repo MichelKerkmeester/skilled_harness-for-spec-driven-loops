@@ -81,7 +81,7 @@
     "entities": [],
     "causal_summary": "The operator reads what a bot does in the bots terminal app",
     "created_at": "2026-12-23T09:18:12Z",
-    "last_save_at": "2026-12-30T13:20:30.781Z",
+    "last_save_at": "2026-12-30T13:29:19.729Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -96,6 +96,6 @@
       "decision-record.md": "2b15fca52be3740edae52ca30e71ad6c89beb3cb77f56fad84895e0f19a51198"
     },
     "last_active_child_id": "system-skilled-bots/010-pi-bolt-app-design/023-closer-to-pi-screens",
-    "last_active_at": "2026-12-30T13:20:30.781Z"
+    "last_active_at": "2026-12-30T13:29:19.729Z"
   }
 }

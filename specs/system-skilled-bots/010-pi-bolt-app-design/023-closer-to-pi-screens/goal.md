@@ -128,6 +128,7 @@ and findings belong here.
 | Delivery states | The runtime writes `delivered`, never `sent`. The run page drew a success as stopped until its repair |
 | Edit in a group | The diff stands open until the operator folds it. The group pictures draw it folded, the done and failed pictures open |
 | Building ahead | 002 is built in copies on the shared look. It lands after 001, as D5 says |
+| 002 and 003 land together | Their commits are interleaved in the copies, so the lead joined both on the finished 001 in one copy. 001 still lands first, as D5 says |
 | 002 and 003 share one file | `app/src/keys/mod.rs`. The key actions of 002 land there first, then the first package of 003 starts |
 | Effort in the footer | Drawn only from the suffix of the model id, as in `deepseek-v4.1-flash#high` |
 | Answered bots | The menu entries that listed only the bots with an answered question went with the filters, as the spec of 003 says. No other list shows them alone |
