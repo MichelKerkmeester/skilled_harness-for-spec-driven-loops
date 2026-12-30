@@ -6,7 +6,7 @@ trigger_phrases:
   - "bot recipes"
   - "bots create --recipe"
   - "recipe-instantiate.cjs"
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # Recipe gallery (/bots:create --recipe)
@@ -50,7 +50,7 @@ The software factory has its own queue bots: `factory-ticket`, `factory-review`,
 
 ### The script
 
-`node scripts/recipe-instantiate.cjs <recipe> <checkout-root> [--param <name>=<value>]... [--samples] [--recipes-dir <path>]` makes the same kind of copy without the command. It refuses an invalid bot id, an existing bot, an unsafe value and a `bots` path that passes through a symbolic link. It leaves out a referenced skill whose whole skill the tree does not ship and prints an `INFO:` line for it. It then runs the definition checker on the new bot. A passing bot gets one `COMMAND:` line per operator command. A failing bot stays on disk with advice on how to fix or remove it and the exit is 1. A refusal exits 2. First-run setup loads the same module.
+`node scripts/recipe-instantiate.cjs <recipe> <checkout-root> [--param <name>=<value>]... [--samples] [--recipes-dir <path>]` makes the same kind of copy without the command. It refuses an invalid bot id, an existing bot, an unsafe value, a recipe folder or recipe file that is a link and a `bots` path that passes through a symbolic link. It leaves out a referenced skill whose whole skill the tree does not ship and prints an `INFO:` line for it. It then runs the definition checker on the new bot. A passing bot gets one `COMMAND:` line per operator command. A failing bot stays on disk with advice on how to fix or remove it and the exit is 1. A refusal exits 2. First-run setup loads the same module.
 
 ### The gate
 
