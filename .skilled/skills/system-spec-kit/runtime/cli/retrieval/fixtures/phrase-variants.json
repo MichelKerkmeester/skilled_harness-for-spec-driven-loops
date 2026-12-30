@@ -1,5 +1,5 @@
 {
-  "manifestHash": "9bb4a192edf259a0d25d66bbede5d00978e783ad403588f164b21093a5483978",
+  "manifestHash": "df76ac5dfcad1cf57418f6d6d955de50feef117def0d7730321837d5a32d91b6",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -626,6 +626,9 @@
     ],
     "002 plan sidecar skill": [
       "002 plan sidecar skill"
+    ],
+    "002 questions and permissions operator decisions": [
+      "002-questions-and-permissions operator decisions"
     ],
     "002 resource map deep loop fix resource map": [
       "002-resource-map-deep-loop-fix resource map"

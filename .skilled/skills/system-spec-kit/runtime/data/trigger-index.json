@@ -1,5 +1,5 @@
 {
-  "manifestHash": "9bb4a192edf259a0d25d66bbede5d00978e783ad403588f164b21093a5483978",
+  "manifestHash": "df76ac5dfcad1cf57418f6d6d955de50feef117def0d7730321837d5a32d91b6",
   "normalization": {
     "case": "lower",
     "maxPhraseLength": 120,
@@ -16814,6 +16814,7 @@
     "ba60e4aa67": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/007-executor-and-cli-hardening/010-fanout-write-containment-hardening/002-iteration-record-dedupe/spec.md",
     "ba61b49543": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/015-gateway-contract-remediation/plan.md",
     "ba62f212c7": ".skilled/skills/system-spec-kit/feature-catalog/tooling-and-scripts/tree-thinning-for-spec-folder-consolidation.md",
+    "ba66f009ab": "specs/system-skilled-bots/010-pi-bolt-app-design/023-closer-to-pi-screens/002-questions-and-permissions/decision-record.md",
     "ba6c035343": "specs/commands/002-doctor-audit-and-fixes/005-advisor-linked-project-workspace/tasks.md",
     "ba6c07cc8e": "specs/system-skilled-bots/003-openbot-parity-build/002-routine-layer/plan.md",
     "ba6e5500bd": "specs/sk-code/hub-architecture/003-sk-code-poinytail-based-refinement/012-post-merge-deep-review/006-remediation-deep-review/tasks.md",
@@ -23724,6 +23725,9 @@
     ],
     "002 plan sidecar skill": [
       "ea79957e58"
+    ],
+    "002 questions and permissions operator decisions": [
+      "ba66f009ab"
     ],
     "002 resource map deep loop fix resource map": [
       "b625fa29ee"
