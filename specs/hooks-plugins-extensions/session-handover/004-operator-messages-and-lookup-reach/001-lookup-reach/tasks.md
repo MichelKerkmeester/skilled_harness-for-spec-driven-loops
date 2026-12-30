@@ -31,7 +31,7 @@ contextType: "general"
 <!-- ANCHOR:phase-1 -->
 ## Phase 1: Setup
 
-- [ ] T001 Record the baseline of the history engine and handover CLI suites (`scratch/baseline.txt`). Verify: `cat scratch/baseline.txt` prints the pass and fail counts.
+- [x] T001 Record the baseline of the history engine and handover CLI suites (`scratch/baseline.txt`). Verify: `cat scratch/baseline.txt` prints the pass and fail counts. Evidence: `scratch/baseline.txt`
 <!-- /ANCHOR:phase-1 -->
 
 ---
@@ -39,8 +39,8 @@ contextType: "general"
 <!-- ANCHOR:phase-2 -->
 ## Phase 2: Implementation
 
-- [ ] T002 Print the quoted absolute folder in the command (`.skilled/hooks/session-handover/history/lib/lookup-offer.ts`). Verify: a new test runs the printed command from a second repository and gets `"ok":true`.
-- [ ] T003 Raise the lifetime to 24 hours (`.skilled/hooks/session-handover/history/lib/cli.ts`). Verify: `history-lookup-cli.vitest.ts` answers at 2 hours and prints `locator_stale` past 24 hours.
+- [x] T002 Print the quoted absolute folder in the command (`.skilled/hooks/session-handover/history/lib/lookup-offer.ts`). Verify: a new test runs the printed command from a second repository and from no repository and gets the sender's turns. Evidence: the test `the command a claim prints answers from another checkout and from no checkout` passed.
+- [x] T003 Raise the lifetime to 24 hours (`.skilled/hooks/session-handover/history/lib/cli.ts`). Verify: `history-lookup-cli.vitest.ts` answers at 2 hours and prints `locator_stale` past 24 hours. Evidence: `history-lookup-cli.vitest.ts` passed with a case at 2 hours and one past 24 hours.
 <!-- /ANCHOR:phase-2 -->
 
 ---
@@ -48,9 +48,9 @@ contextType: "general"
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Verification
 
-- [ ] T004 Update `.skilled/hooks/session-handover/handoff-protocol.md`, `.skilled/hooks/session-handover/history/README.md`, `.skilled/skills/system-spec-kit/feature-catalog/` lookup pages. Verify: `rg` finds the new behavior and no old statement.
-- [ ] T005 Run the history engine and handover CLI suites once. Verify: 0 failures against `scratch/baseline.txt`.
-- [ ] T006 Validate the packet. Verify: `validate.sh <this folder> --strict` prints `RESULT: PASSED`.
+- [x] T004 Update `.skilled/hooks/session-handover/handoff-protocol.md`, `.skilled/hooks/session-handover/history/README.md`, `.skilled/skills/system-spec-kit/feature-catalog/` lookup pages. Verify: `rg` finds the new behavior and no old statement. Evidence: no 30 minute lookup lifetime is left in the listed documents.
+- [x] T005 Run the history engine and handover CLI suites once. Verify: 0 failures against `scratch/baseline.txt`. Evidence: history engine 142 passed, 0 failed, handover suite 1151 passed, 0 failed, 2 skipped.
+- [x] T006 Validate the packet. Verify: `validate.sh <this folder> --strict` prints `RESULT: PASSED`. Evidence: `RESULT: PASSED`.
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -58,9 +58,9 @@ contextType: "general"
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]`
-- [ ] No `[B]` blocked tasks remaining
-- [ ] Manual verification passed
+- [x] All tasks marked `[x]`
+- [x] No `[B]` blocked tasks remaining
+- [x] Manual verification passed Evidence: the printed command was run through a shell from two other folders.
 <!-- /ANCHOR:completion -->
 
 ---

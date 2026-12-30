@@ -3409,7 +3409,7 @@ test('claim prints the history lookup section for the sender after the note body
 
 test('claim keeps the history lookup section inside the offer budget', (t) => {
   const sandbox = createSandbox(t);
-  const { handoffPath } = claimableHandoff(sandbox);
+  const { handoffPath, workspace } = claimableHandoff(sandbox);
   writeClaudeSessionLog(sandbox, SESSION_ID);
   prepareInLoop(sandbox, handoffPath);
 
@@ -3420,14 +3420,17 @@ test('claim keeps the history lookup section inside the offer budget', (t) => {
   const sentenceAt = result.stdout.indexOf(LOOKUP_SENTENCE);
   assert.ok(sectionAt >= 0 && sentenceAt > sectionAt, result.stdout);
   const section = result.stdout.slice(sectionAt, sentenceAt).trimEnd();
-  assert.ok(section.length <= 600, `${section.length}: ${section}`);
+  // The 600-character bound excludes the quoted workspace path the command names.
+  const quotedWorkspace = `'${workspace.replace(/'/g, "'\\''")}'`;
+  const boundedLength = section.length - quotedWorkspace.length;
+  assert.ok(boundedLength <= 600, `${boundedLength}: ${section}`);
 });
 
 // A stored locator older than the lookup window, written the way the hook state writer keeps
 // one, so the claim has a stale locator to replace.
 function writeStaleLocator(sandbox, workspace) {
   const statePath = hookStatePath(sandbox, workspace, SESSION_ID);
-  const staleAt = new Date(Date.now() - 3 * 60 * 60 * 1000).toISOString();
+  const staleAt = new Date(Date.now() - 25 * 60 * 60 * 1000).toISOString();
   fs.mkdirSync(path.dirname(statePath), { recursive: true });
   fs.writeFileSync(statePath, JSON.stringify({
     schemaVersion: 1,
@@ -3495,6 +3498,47 @@ test('the command a claim prints answers with the sender turns from a configured
 
   assert.equal(redeemed.status, 0, redeemed.stdout);
   assert.ok(redeemed.stdout.includes('skilled-relaunch'), redeemed.stdout);
+});
+
+// The printed command names the absolute workspace the locator was minted for, so a shell
+// that stands in another checkout, or in no checkout, still reaches the right one.
+test('the command a claim prints answers from another checkout and from no checkout', (t) => {
+  const sandbox = createSandbox(t);
+  const { handoffPath, workspace } = claimableHandoff(sandbox);
+  const configDirectory = path.join(sandbox.root, 'claude-config');
+  writeClaudeSessionLog(sandbox, SESSION_ID, { configDirectory });
+  sandbox.env.CLAUDE_CONFIG_DIR = configDirectory;
+
+  const claimed = runCli(sandbox, ['claim', handoffPath, '--session', RECEIVER_SESSION_ID]);
+  assert.equal(claimed.status, 0, claimed.stderr);
+  const prefix = 'Latest turns (read-only): ';
+  const line = claimed.stdout.split('\n').find((entry) => entry.startsWith(prefix));
+  assert.ok(line, claimed.stdout);
+  const command = line.slice(prefix.length);
+
+  // claimableHandoff marks the checkout root with empty entry files for the offer gate, so
+  // swap in the real hook directory before the printed command runs the entry by its
+  // relative path inside the workspace it moves to.
+  const hookDirectory = path.join(workspace, '.skilled', 'hooks', 'session-handover');
+  fs.rmSync(hookDirectory, { recursive: true, force: true });
+  fs.symlinkSync(path.resolve(__dirname, '..'), hookDirectory, 'dir');
+
+  const otherCheckout = path.join(sandbox.root, 'other-checkout');
+  fs.mkdirSync(path.join(otherCheckout, '.git'), { recursive: true });
+  const outsideAnyCheckout = path.join(sandbox.root, 'outside-any-checkout');
+  fs.mkdirSync(outsideAnyCheckout, { recursive: true });
+
+  for (const cwd of [otherCheckout, outsideAnyCheckout]) {
+    const redeemed = spawnSync('sh', ['-c', command], {
+      cwd,
+      env: sandbox.env,
+      encoding: 'utf8',
+      timeout: 10000,
+    });
+    assert.equal(redeemed.status, 0, `${cwd}: ${redeemed.stderr}`);
+    // A reply carries the sender's turns, and only a refusal carries an `ok` field.
+    assert.ok(redeemed.stdout.includes('The relaunch record sits under'), `${cwd}: ${redeemed.stdout}`);
+  }
 });
 
 test('a claim from another checkout writes no locator for the sender', (t) => {

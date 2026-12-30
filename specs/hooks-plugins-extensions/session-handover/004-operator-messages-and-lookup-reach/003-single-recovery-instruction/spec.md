@@ -79,6 +79,7 @@ N/A: the counts come from local session logs, read 2026-12-30 by the research pa
 
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|
+| `.skilled/hooks/session-handover/lib/nudge.cjs` | Modify | One shared check whether the pointer gives the resume line |
 | `.skilled/skills/system-spec-kit/runtime/hooks/claude/session-prime.ts` | Modify | Leave out the second resume instruction |
 | `.skilled/skills/system-spec-kit/runtime/hooks/pi/session-compact-context.ts` | Modify | Same for Pi |
 <!-- /ANCHOR:scope -->

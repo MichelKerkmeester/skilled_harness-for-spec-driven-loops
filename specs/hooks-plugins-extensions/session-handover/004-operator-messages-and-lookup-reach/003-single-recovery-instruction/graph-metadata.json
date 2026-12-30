@@ -38,13 +38,15 @@
       "plan.md",
       "tasks.md",
       "implementation-summary.md",
+      ".skilled/hooks/session-handover/lib/nudge.cjs",
       ".skilled/skills/system-spec-kit/runtime/hooks/claude/session-prime.ts",
-      ".skilled/skills/system-spec-kit/runtime/hooks/pi/session-compact-context.ts"
+      ".skilled/skills/system-spec-kit/runtime/hooks/pi/session-compact-context.ts",
+      "scratch/baseline.txt"
     ],
     "entities": [],
     "causal_summary": "After a compaction, a Claude or Pi session with an open handoff note is told how to recover by two separate hooks",
     "created_at": "2026-12-30T07:11:41Z",
-    "last_save_at": "2026-12-30T07:14:23.364Z",
+    "last_save_at": "2026-12-30T11:09:50.518Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -53,10 +55,10 @@
       "tasks.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:2cac384478cb7b4f48757c9b9468e9e157c26868894d9e7e7764b2b9304fc808",
+    "source_fingerprint": "sha256:b4302117d2b5b8a9b28bc886fd42e8a8e57d39c40b0c034aa5d1a0d9fe6660cb",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "67936168aa10df971d0c7542ce2fd06b1e8e2ba3a29656a6709c6631c421c0a7",
+      "spec.md": "32e79cec101308423079dd63012049dd72f0ca1ece82b616ba95340a2e1a34f2",
       "plan.md": "b7e0ae10a1ff4ea795c23c1f11a074b947f74710db42ec3474b4ea164e1af3b8",
       "tasks.md": "af4bcfbfe9229fdcf24dc4eea8419662e5f47d78a9c71131d2b4133a6327fa68",
       "implementation-summary.md": "5ec2eda40c098c48c488bd60d4828d0a6d953fcaeebfadca688b76c0a932bb8f"

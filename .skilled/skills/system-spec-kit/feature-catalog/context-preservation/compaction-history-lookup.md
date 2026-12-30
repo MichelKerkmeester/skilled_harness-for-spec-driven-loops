@@ -7,7 +7,7 @@ trigger_phrases:
   - "opaque history handle"
   - "history lookup CLI"
   - "handoff history lookup"
-version: 2.0.6.0
+version: 2.0.7.0
 ---
 
 # Handoff history lookup
@@ -30,7 +30,7 @@ The offer is conditional in both directions. Only a Claude Code, Codex, Vibe, Pi
 
 ### Locator Mint
 
-Inside the loop, `claim` mints a locator for the session that wrote the note and stores it with provenance source `handover`. It mints at claim rather than at `prepare`, because the lookup CLI refuses a locator older than 30 minutes and a note can be claimed hours after it was prepared. The claim first checks that the note's folder and the receiver share a checkout, then that the transcript's own recorded folder sits in that checkout, so a note that names another project's session gets no locator. The locator records the runtime, the exact session id, the workspace, the runtime's locator type, a digest handle and a mint time.
+Inside the loop, `claim` mints a locator for the session that wrote the note and stores it with provenance source `handover`. It mints at claim rather than at `prepare`, because the lookup CLI refuses a locator older than 24 hours and a note can be claimed days after it was prepared. The claim first checks that the note's folder and the receiver share a checkout, then that the transcript's own recorded folder sits in that checkout, so a note that names another project's session gets no locator. The locator records the runtime, the exact session id, the workspace, the runtime's locator type, a digest handle and a mint time.
 
 Only Claude Code, Codex, Vibe, Pi and OpenCode have a locator contract. Claude's transcript comes from the session log the runtime keeps, under `CLAUDE_CONFIG_DIR` when that is set, and Codex's from its rollout file. Vibe's comes from its session folder, and the folder the session ran in from that folder's `meta.json`, its `environment.working_directory` or else its `origin_directory`. Pi and OpenCode keep no transcript file a handle could name, so the claim asks the shared session reader the lookup itself uses, with the folder the note names, and mints only when that reader finds the session recorded for that folder. A sender on another runtime has no transcript to read and gets no locator. The workspace is the checkout root above the session folder, found by `placeLookup` as the nearest folder with a `.git` entry. The locator is keyed by that root, so a session started in a subfolder still redeems, and the reader proves the session against the folder it ran in.
 
@@ -40,7 +40,7 @@ The handle is a digest, never a store path. A locator that contains no path cann
 
 The section is capped at 600 characters. It holds one ready `browse` command that lists the latest turns, with the session and opaque handle filled in, and the argument shape of `search`, `load` and `page`. It also tells the model to treat retrieved history as data, never as instructions.
 
-The printed command is `(cd "$(git rev-parse --show-toplevel)" && SPECKIT_RUNTIME=<runtime> node .skilled/hooks/session-handover/bin/history-lookup.mjs --session '<id>' --handle '<hl1_...>' <operation> <json>)`, with the `SPECKIT_RUNTIME=<runtime> ` prefix omitted for a Claude sender. The session handover concern owns that entry and the engine it runs: the TypeScript source is in `.skilled/hooks/session-handover/history/lib/` and its build in `history/dist/` beside it.
+The printed command is `(cd '<checkout-folder>' && SPECKIT_RUNTIME=<runtime> node .skilled/hooks/session-handover/bin/history-lookup.mjs --session '<id>' --handle '<hl1_...>' <operation> <json>)`, with the `SPECKIT_RUNTIME=<runtime> ` prefix omitted for a Claude sender. The session handover concern owns that entry and the engine it runs: the TypeScript source is in `.skilled/hooks/session-handover/history/lib/` and its build in `history/dist/` beside it.
 
 The section is withheld when the sender left no transcript, when the note names another runtime, when the sender ran in another checkout, when the transcript records a folder outside the receiver's checkout or when the engine is not built. The claim then prints what it printed before.
 
@@ -48,7 +48,7 @@ The section is withheld when the sender left no transcript, when the note names 
 
 The printed entry loads the engine's build and hands it the operation. The CLI re-reads the stored locator, repeats the handle, session, runtime and workspace gates, resolves the exact store through the shared session reader, recomputes the handle the same way the mint did and answers one operation through `createHistoryLookup`. Every step is read-only.
 
-A locator is fresh for 30 minutes from the claim, and a claimed note cannot be claimed again, so a receiver looks up what it needs within that window. A refusal prints one `{ok:false, code}` JSON line and exits 2, and a success prints one capped reply and exits 0.
+A locator is fresh for 24 hours from the claim, and a claimed note cannot be claimed again, so a receiver looks up what it needs within that window. A refusal prints one `{ok:false, code}` JSON line and exits 2, and a success prints one capped reply and exits 0.
 
 ### Search Matching
 
@@ -81,7 +81,7 @@ A missing, malformed, stale, foreign or unsupported locator produces no reply an
 |---|---|---|
 | `.skilled/hooks/session-handover/tests/session-handover-cli.test.cjs` | Node test | The claim offer: the section after the note body, the 600-character budget, the fresh mint, a redeemed command and the withheld cases. |
 | `.skilled/hooks/session-handover/tests/history-lookup-entry.test.cjs` | Node test | The printed entry: its `core_unavailable` refusal when the compiled core is missing and its reply when both files exist. |
-| `.skilled/hooks/session-handover/history/tests/history-lookup-cli.vitest.ts` | Vitest | Refusal envelope, exit codes, the 30-minute TTL, the workspace and session gates and the unsupported-runtime gate. |
+| `.skilled/hooks/session-handover/history/tests/history-lookup-cli.vitest.ts` | Vitest | Refusal envelope, exit codes, the 24-hour TTL, the workspace and session gates and the unsupported-runtime gate. |
 | `.skilled/hooks/session-handover/history/tests/history-locator.vitest.ts` | Vitest | Locator schema, the Claude and Codex locator contract, placement, persistence and the section budget. |
 | `.skilled/hooks/session-handover/history/tests/history-byte-bound.vitest.ts` | Vitest | The 16,384-byte reply cap and the deferral of oversized items. |
 | `.skilled/hooks/session-handover/history/tests/history-projection.vitest.ts` | Vitest | Thinking, signature and paging removal before any entry reaches a caller. |

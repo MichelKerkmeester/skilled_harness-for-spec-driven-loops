@@ -290,7 +290,7 @@ The argument contract:
 - `--session` and `--handle` are required, and the operation is the first positional argument.
 - `load` takes a JSON array or `{"historyIds":["..."]}`. Every other operation takes one JSON object.
 - Claude runs the command as printed. Every other runtime prefixes it with `SPECKIT_RUNTIME=<runtime>`, such as `SPECKIT_RUNTIME=codex` or `SPECKIT_RUNTIME=vibe`.
-- The locator must be less than 30 minutes old. A future timestamp counts as clock skew and is treated as stale.
+- The locator must be less than 24 hours old. A future timestamp counts as clock skew and is treated as stale.
 - The CLI checks the stored state, the handle, the session id, the runtime and `process.cwd()` against the locator workspace, then checks the locator age, the reader capability and the re-derived digest.
 - Success writes one JSON line and exits 0. Every refusal writes one `{"ok":false,"code":"<code>"}` line and exits 2.
 
@@ -301,7 +301,7 @@ The argument contract:
 | `state_unreadable` | The state file cannot be read or parsed |
 | `locator_missing` | The state file holds no `historyLocator` |
 | `locator_invalid` | The stored locator fails the closed schema |
-| `locator_stale` | The locator is 30 minutes old or older, or its timestamp is in the future |
+| `locator_stale` | The locator is 24 hours old or older, or its timestamp is in the future |
 | `handle_mismatch` | The supplied handle differs from the stored handle, or the re-derived digest differs |
 | `session_mismatch` | The supplied session id differs from the stored locator, or the reader returned another session |
 | `runtime_mismatch` | The current runtime differs from the locator runtime |

@@ -10,15 +10,15 @@ _memory:
     packet_pointer: "hooks-plugins-extensions/session-handover/004-operator-messages-and-lookup-reach/001-lookup-reach"
     last_updated_at: "2026-12-30T07:11:39Z"
     last_updated_by: "template-author"
-    recent_action: "Planned this phase from the research packet"
-    next_safe_action: "Run /speckit:implement on this phase once the operator approves"
+    recent_action: "Built and tested the lookup reach"
+    next_safe_action: "Use the lookup in the next handover"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-001-lookup-reach"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -36,7 +36,7 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 001-lookup-reach |
-| **Completed** | Not started |
+| **Completed** | 2026-12-30 |
 | **Level** | 1 |
 <!-- /ANCHOR:metadata -->
 
@@ -45,7 +45,7 @@ _memory:
 <!-- ANCHOR:what-built -->
 ## What Was Built
 
-Nothing is built yet. The packet is planned.
+The lookup command a claim prints names the absolute checkout folder, so it works from another repository or from no repository. A lookup answers for 24 hours after the claim instead of 30 minutes.
 <!-- /ANCHOR:what-built -->
 
 ---
@@ -53,7 +53,7 @@ Nothing is built yet. The packet is planned.
 <!-- ANCHOR:how-delivered -->
 ## How It Was Delivered
 
-Not started. `/speckit:implement` runs the tasks in `tasks.md`.
+Vibe with Mistral 5 Flash at high wrote it in a copy outside the checkout. The orchestrating session reviewed and corrected it, then tested it in a Linux container on the server.
 <!-- /ANCHOR:how-delivered -->
 
 ---
@@ -73,8 +73,9 @@ Not started. `/speckit:implement` runs the tasks in `tasks.md`.
 
 | Check | Result |
 |-------|--------|
-| Packet documents | `validate.sh <this folder> --strict` |
-| Code and tests | Not started |
+| Handover suite | 1151 passed, 0 failed, 2 skipped |
+| History engine | 142 passed, 0 failed |
+| Packet documents | `validate.sh <this folder> --strict` prints `RESULT: PASSED` |
 <!-- /ANCHOR:verification -->
 
 ---
@@ -82,7 +83,8 @@ Not started. `/speckit:implement` runs the tasks in `tasks.md`.
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
-1. **Measured on Claude sessions only.** Other runtimes share the code path but were not counted.
+1. **Counted on Claude sessions only.** Other runtimes share the code path but were not counted.
+2. **The 600 character bound leaves the folder out.** A deep checkout path makes the section longer by its own length.
 <!-- /ANCHOR:limitations -->
 
 ---

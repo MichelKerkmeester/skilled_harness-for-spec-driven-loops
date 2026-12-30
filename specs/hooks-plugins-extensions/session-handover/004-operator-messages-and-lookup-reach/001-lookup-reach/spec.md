@@ -20,7 +20,7 @@ contextType: "general"
 |-------|-------|
 | **Level** | 1 |
 | **Priority** | P1 |
-| **Status** | Planned |
+| **Status** | Complete |
 | **Created** | 2026-12-30 |
 | **Branch** | `main` |
 | **Parent Spec** | ../spec.md |
@@ -95,7 +95,7 @@ N/A: the counts come from local session logs, read 2026-12-30 by the research pa
 
 | ID | Requirement | Acceptance Criteria |
 |----|-------------|---------------------|
-| REQ-001 | The printed lookup command answers when run from another checkout or from outside any repository | Given a claimed note, When its printed lookup command runs from another checkout, Then it prints `"ok":true` |
+| REQ-001 | The printed lookup command answers when run from another checkout or from outside any repository | Given a claimed note, When its printed lookup command runs from another checkout, Then it prints the earlier session's turns |
 | REQ-002 | A lookup answers up to 24 hours after the claim and is refused with `locator_stale` after that | Given a claim, When a lookup runs 2 hours later and again past 24 hours, Then the first answers and the second prints `locator_stale` |
 <!-- /ANCHOR:requirements -->
 

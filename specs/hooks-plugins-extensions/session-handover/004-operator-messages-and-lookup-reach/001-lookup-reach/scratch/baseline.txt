@@ -1,0 +1,6 @@
+Baseline, 2026-12-30, commit a512cbec13a06abca6d5e2929392ec94a9a66cd0, node:22 container on the server
+handover suite (node --test tests/*.test.cjs): 1131 tests, 1117 pass, 12 fail, 2 skipped or todo
+  all 12 failures: OpenCode adapter cases, "Cannot find package 'zod'", a package missing in the container
+history engine (vitest): 141 passed in 10 files
+Pi handover adapter (vitest): 71 passed in 1 file
+spec-kit compaction and session start hooks (vitest, 5 files): 36 passed, 2 skipped

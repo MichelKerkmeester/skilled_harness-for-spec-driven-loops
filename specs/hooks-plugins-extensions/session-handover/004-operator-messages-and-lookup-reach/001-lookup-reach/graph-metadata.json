@@ -32,7 +32,7 @@
       "read"
     ],
     "importance_tier": "normal",
-    "status": "planned",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -41,12 +41,13 @@
       ".skilled/hooks/session-handover/history/lib/lookup-offer.ts",
       ".skilled/hooks/session-handover/history/lib/cli.ts",
       ".skilled/hooks/session-handover/handoff-protocol.md",
-      ".skilled/hooks/session-handover/history/README.md"
+      ".skilled/hooks/session-handover/history/README.md",
+      "scratch/baseline.txt"
     ],
     "entities": [],
     "causal_summary": "The history lookup lets the next session read what the handoff note left out",
     "created_at": "2026-12-30T07:11:38Z",
-    "last_save_at": "2026-12-30T07:14:23.453Z",
+    "last_save_at": "2026-12-30T11:09:09.460Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -55,13 +56,13 @@
       "tasks.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:49771d1e8a80ad440af7a9445abb47fd06c38fbcc4d45c005780bbfb70833c28",
+    "source_fingerprint": "sha256:2c0d9f4a5fe7538bfd7d72ea3ee1c958c96d20da749fed59a0766334402fb7b7",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "887193c9af232e30277c6e17ffe34bf470a51b538120ea2963c4132f1a28a4c2",
-      "plan.md": "cf8f11c6a1c42be02d61908a6182aae550c52982c89885fa288a0c4c6997af18",
-      "tasks.md": "540235a68429d5f51890741dc06c4ee8098a90384607dd39eaf77896468c0bad",
-      "implementation-summary.md": "3f4227c52d341e07beabaf4367ee9167bede95b4fba7c836a26d35a7395b056e"
+      "spec.md": "87aeccbc0b59514f6445e1e0726107db7af752c71c362e2b138839458589366c",
+      "plan.md": "c535d8e8ebadf91f1bf0112aa4590f60458feac46591de095b78fce285acfd88",
+      "tasks.md": "2e3916af47be4b599aa4e403ba8f8a7dc5f5bfdd5216dbda7f5e7c0ad6bba8aa",
+      "implementation-summary.md": "8282df2848f3704ef07a670bcc822868ca0b7c8f897e043fd260364c71f7fc48"
     },
     "last_active_child_id": null,
     "last_active_at": null

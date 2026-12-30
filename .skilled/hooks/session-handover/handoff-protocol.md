@@ -238,13 +238,13 @@ When any condition fails, the claim prints exactly what it printed before the lo
 
 The locator is saved in the sender's hook state, keyed by the checkout root. Its handle, `hl1_` plus 32 hex characters, is a digest of the locator's fields and the transcript's path, so a model cannot write a handle that works. On every call the engine re-reads the saved locator. It checks the session, the handle, the runtime and the working folder against it. It then finds the transcript and re-derives the digest from it before it answers.
 
-A locator is fresh for 30 minutes from the claim. A note may be claimed hours after it was prepared, so the claim mints a fresh locator every time rather than reusing an old one. A timestamp in the future counts as clock skew and is stale.
+A locator is fresh for 24 hours from the claim. A note may be claimed days after it was prepared, so the claim mints a fresh locator every time rather than reusing an old one. A timestamp in the future counts as clock skew and is stale.
 
 ### When The Command Refuses
 
 Every refusal prints one `{"ok":false,"code":"<code>"}` line and exits 2. The codes a receiver is most likely to meet:
 
-- `locator_stale`: more than 30 minutes passed since the claim.
+- `locator_stale`: more than 24 hours passed since the claim.
 - `workspace_mismatch`: the command ran outside the checkout that minted the locator.
 - `store_unreadable`: the runtime's transcript store is missing or could not be read.
 - `core_unavailable`: the entry could not load the engine's build, so the engine needs a build, as the README's VALIDATION section shows.

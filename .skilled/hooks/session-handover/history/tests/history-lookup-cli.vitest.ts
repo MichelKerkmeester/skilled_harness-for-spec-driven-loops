@@ -447,10 +447,21 @@ describe('history lookup CLI', () => {
     expectRefusal(await invoke(fixture, 'search', { query: 'authenticate' }), 'workspace_mismatch');
   });
 
-  it('refuses a locator at or past the 30-minute TTL', async () => {
+  it('answers a locator minted two hours ago', async () => {
+    const fixture = createFixture({
+      label: 'two-hours-old',
+      mintedAt: new Date(NOW_MS - 2 * 60 * 60 * 1000).toISOString(),
+    });
+    saveLocator(fixture.locator.sessionId, fixture.locator);
+
+    const payload = payloadFrom(await invoke(fixture, 'search', { query: 'authenticate' }));
+    expect((payload.references as unknown[]).length).toBeGreaterThan(0);
+  });
+
+  it('refuses a locator minted 24 hours and one minute ago', async () => {
     const fixture = createFixture({
       label: 'stale',
-      mintedAt: new Date(NOW_MS - 31 * 60 * 1000).toISOString(),
+      mintedAt: new Date(NOW_MS - (24 * 60 * 60 * 1000 + 60 * 1000)).toISOString(),
     });
     saveLocator(fixture.locator.sessionId, fixture.locator);
 

@@ -40,9 +40,9 @@ Make the printed history lookup work from any folder and for 24 hours after the 
 - [x] Dependencies identified
 
 ### Definition of Done
-- [ ] All acceptance criteria met
-- [ ] The history engine and handover CLI suites report 0 failures against a baseline taken before the first edit
-- [ ] Docs updated (spec/plan/tasks)
+- [x] All acceptance criteria met
+- [x] The history engine and handover CLI suites report 0 failures against a baseline taken before the first edit
+- [x] Docs updated (spec/plan/tasks)
 <!-- /ANCHOR:quality-gates -->
 
 ---

@@ -18,6 +18,7 @@ import { dirname, join, resolve } from 'node:path';
 
 export const HISTORY_LOOKUP_TITLE = 'History Lookup';
 export const HISTORY_LOOKUP_COMMAND = 'node .skilled/hooks/session-handover/bin/history-lookup.mjs';
+// Bounds the offer section without the quoted workspace path the command names.
 export const HISTORY_LOOKUP_MAX_CHARS = 600;
 export const HISTORY_LOOKUP_MAX_RESULTS = 10;
 
@@ -26,8 +27,9 @@ export const HISTORY_LOOKUP_MAX_RESULTS = 10;
  *
  * The bound is on the quoted form because quoting is what grows the command:
  * each apostrophe expands to four characters. 66 quoted characters keep every
- * runtime's section under the 600-character bound. A plain id may run to 64
- * characters, which covers UUID-shaped ids with a prefix.
+ * runtime's section under the 600-character bound, which excludes the quoted
+ * workspace path the command names. A plain id may run to 64 characters, which
+ * covers UUID-shaped ids with a prefix.
  */
 export const HISTORY_LOOKUP_MAX_QUOTED_SESSION_ID = 66;
 
@@ -74,14 +76,15 @@ export function isHistoryLookupRuntime(runtime: string): boolean {
  * The offer lines, without the markdown heading a section adds, or null when
  * the runtime label is not a plain lowercase word.
  *
- * The command runs in a subshell that first moves to the checkout root, so a
- * model whose shell has moved into a subfolder still reaches the CLI and passes
- * its workspace check, and the model's own shell is left where it was.
+ * The command runs in a subshell that first moves to the absolute workspace the
+ * locator was minted for, so a shell that stands in another checkout, or in no
+ * checkout, still reaches the right one and passes the workspace check, and the
+ * model's own shell is left where it was.
  */
 export function buildHistoryLookupBody(locator: HistoryLookupTarget): string | null {
   if (!isHistoryLookupRuntime(locator.runtime)) return null;
   const runtimePrefix = locator.runtime === 'claude' ? '' : `SPECKIT_RUNTIME=${locator.runtime} `;
-  const command = `(cd "$(git rev-parse --show-toplevel)" && ${runtimePrefix}${HISTORY_LOOKUP_COMMAND} --session ${shellQuote(locator.sessionId)} --handle ${shellQuote(locator.handle)} browse '{"direction":"backward"}')`;
+  const command = `(cd ${shellQuote(locator.workspace)} && ${runtimePrefix}${HISTORY_LOOKUP_COMMAND} --session ${shellQuote(locator.sessionId)} --handle ${shellQuote(locator.handle)} browse '{"direction":"backward"}')`;
   return [
     `Latest turns (read-only): ${command}`,
     `Also: search '{"query":"<words>"}', load '{"historyIds":["<id>"]}', page '{"historyId":"<id>","part":"<part>"}' (mode "parts" lists parts). browse takes backward, forward or around, count up to ${HISTORY_LOOKUP_MAX_RESULTS}.`,
@@ -125,12 +128,12 @@ export interface LookupPlacement {
 /**
  * Place a locator for a session that ran in `directory`.
  *
- * The printed command always runs from the checkout root that
- * `git rev-parse --show-toplevel` names, which is the nearest folder holding a
- * `.git` entry. Keying the locator by that root lets a session started in a
- * subfolder get a command that redeems, and the session folder stays on the
- * locator so the reader still proves the session against where it ran. When
- * the nearest root cannot run the CLI, there is no placement and no offer.
+ * The printed command names the absolute checkout root the locator was minted
+ * for, which is the nearest folder holding a `.git` entry. Keying the locator
+ * by that root lets a session started in a subfolder get a command that
+ * redeems, and the session folder stays on the locator so the reader still
+ * proves the session against where it ran. When the nearest root cannot run
+ * the CLI, there is no placement and no offer.
  */
 export function placeLookup(directory: string): LookupPlacement | null {
   let current = resolve(directory);

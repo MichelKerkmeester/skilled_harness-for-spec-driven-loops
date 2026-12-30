@@ -34,7 +34,8 @@ import type { HistoryPageInput } from './pages.js';
 // 1. CONSTANTS & TYPES
 // ───────────────────────────────────────────────────────────────────
 
-const LOCATOR_TTL_MS = 30 * 60 * 1000;
+// Session stop removes hook state at the same age, so a longer life would only name state that is gone.
+const LOCATOR_TTL_MS = 24 * 60 * 60 * 1000;
 const OPERATIONS = ['search', 'browse', 'load', 'page'] as const;
 // Claude and Codex name a transcript path; the post-compaction adapters mint
 // from the session identity alone and must be read back the same way. Both
