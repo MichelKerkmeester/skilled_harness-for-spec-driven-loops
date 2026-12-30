@@ -1805,6 +1805,32 @@ function operatorTypedText(text) {
     && !OPERATOR_MESSAGE_TAG_PATTERN.test(text);
 }
 
+// A login code has no shape of its own, so only a code word beside it or a message that is
+// nothing else tells it from a PR number or a port, and hiding a real number now and then is
+// the accepted cost.
+const LOGIN_CODE_PATTERN = '(?:\\d{6,8}|\\d{3}[ -]\\d{3}|\\d{4}[ -]\\d{4})';
+const LOGIN_CODE_WORD_PATTERN = '\\b(?:(?:pass)?codes?|t?otp|[2m]fa)\\b';
+const LOGIN_CODE_STANDALONE_PATTERN =
+  `(?<![\\w.#-])${LOGIN_CODE_PATTERN}(?![\\w-]|\\.\\d)`;
+
+function redactLoginCodes(text) {
+  if (new RegExp(`^${LOGIN_CODE_STANDALONE_PATTERN}[.!?]?$`).test(text.trim())) {
+    return '[REDACTED:login-code]';
+  }
+  const beside = '[^\\d\\n]{0,20}';
+  const wordThenCode = new RegExp(
+    `(${LOGIN_CODE_WORD_PATTERN})(${beside})(${LOGIN_CODE_STANDALONE_PATTERN})`,
+    'gi',
+  );
+  const codeThenWord = new RegExp(
+    `(${LOGIN_CODE_STANDALONE_PATTERN})(${beside}${LOGIN_CODE_WORD_PATTERN})`,
+    'gi',
+  );
+  return text
+    .replace(wordThenCode, '$1$2[REDACTED:login-code]')
+    .replace(codeThenWord, '[REDACTED:login-code]$2');
+}
+
 // Own messages are redacted before they are cut and stored, so a secret the operator typed
 // never reaches the note in a shape the redactor knows. A redactor that cannot be loaded or that
 // fails stores no own message rather than an unredacted one, and the carried messages were
@@ -1820,7 +1846,7 @@ async function redactOperatorMessages(turns) {
     let index = turns.length;
     while (index > 0 && total <= OPERATOR_MESSAGES_MAX_CHARS) {
       index -= 1;
-      const text = cutOperatorMessage(redactText(turns[index].text));
+      const text = cutOperatorMessage(redactLoginCodes(redactText(turns[index].text)));
       items.push({ at: turns[index].at, text });
       total += text.length;
     }

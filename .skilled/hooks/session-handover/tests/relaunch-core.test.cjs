@@ -3947,6 +3947,42 @@ test('a secret the operator typed is stored redacted', async (t) => {
   assert.equal(read.items[0].text.includes(value), false);
 });
 
+test('a login code the operator typed is stored redacted and other numbers are kept', async (t) => {
+  const sandbox = createSandbox(t);
+  const env = writeSessionLog(sandbox, SESSION_ID, 'Carry this instruction.', [
+    { at: '2026-10-16T11:59:00.000Z', text: '482913' },
+    { at: '2026-10-16T11:59:01.000Z', text: '482 913.' },
+    { at: '2026-10-16T11:59:02.000Z', text: 'The 2FA code is 482913, go on' },
+    { at: '2026-10-16T11:59:03.000Z', text: 'use 4829-1357 as OTP' },
+    { at: '2026-10-16T11:59:04.000Z', text: 'Merge PR 482913 first' },
+    { at: '2026-10-16T11:59:05.000Z', text: 'Review the code of #482913' },
+    { at: '2026-10-16T11:59:06.000Z', text: 'Exit code 1 on port 8080' },
+  ]);
+  const handoffPath = writeHandoff(sandbox);
+
+  const { messages } = await relaunchCore.resolveOperatorHistory({
+    hops: 0,
+    runtime: 'claude',
+    sessionId: SESSION_ID,
+    handoffPath,
+    cwd: sandbox.repoRoot,
+    env,
+  });
+
+  assert.deepEqual(
+    messages.items.map((item) => item.text),
+    [
+      '[REDACTED:login-code]',
+      '[REDACTED:login-code]',
+      'The 2FA code is [REDACTED:login-code], go on',
+      'use [REDACTED:login-code] as OTP',
+      'Merge PR 482913 first',
+      'Review the code of #482913',
+      'Exit code 1 on port 8080',
+    ],
+  );
+});
+
 test('a note round-trips the later messages, dropped count included', (t) => {
   const sandbox = createSandbox(t);
   const handoffPath = writeHandoff(sandbox);
