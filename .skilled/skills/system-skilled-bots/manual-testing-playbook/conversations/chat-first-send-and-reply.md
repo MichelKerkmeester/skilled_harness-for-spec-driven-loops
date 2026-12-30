@@ -1,7 +1,7 @@
 ---
 title: "BOT-077 -- The first chat send draws the human turn, the working line and the reply"
 description: "This scenario proves that a first chat send from the composer draws the operator's turn as the row ` ❯ hello there` opening on the prompt mark, the working line ` ✻ Working… (0s)` while the send is out, the reply as the row ` ● stub done` opening on the round reply mark, and that the transcript read after exit holds two messages, `human` then `bot`."
-version: 1.0.17.0
+version: 1.0.18.0
 ---
 
 # BOT-077 -- The first chat send draws the human turn, the working line and the reply
@@ -178,7 +178,7 @@ Copy the first landed frame with the composer row. Copy the frame that catches t
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `conversations/chat-first-send-and-reply.md` | Canonical per-feature execution contract |
-| [../../feature-catalog/conversations/bot-conversations.md](../../feature-catalog/conversations/bot-conversations.md) | Feature-catalog source describing the implementation contract |
+| [../../skilled-bot-execution/feature-catalog/conversations/bot-conversations.md](../../skilled-bot-execution/feature-catalog/conversations/bot-conversations.md) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

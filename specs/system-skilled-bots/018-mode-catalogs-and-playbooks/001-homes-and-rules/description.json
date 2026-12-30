@@ -6,15 +6,16 @@
     "phase",
     "homes-and-rules"
   ],
-  "lastUpdated": "2026-12-30T19:36:40.553Z",
+  "lastUpdated": "2026-12-30T19:48:58.109Z",
   "specId": "001",
   "folderSlug": "homes-and-rules",
   "parentChain": [
     "system-skilled-bots",
     "018-mode-catalogs-and-playbooks"
   ],
-  "memorySequence": 1,
+  "memorySequence": 2,
   "memoryNameHistory": [
-    "30-12-26_20-36__every-catalog-and-playbook-page-has-one-home-now.md"
+    "30-12-26_20-36__every-catalog-and-playbook-page-has-one-home-now.md",
+    "30-12-26_20-48__all-142-pages-that-belong-to-a-mode-stand-in.md"
   ]
 }

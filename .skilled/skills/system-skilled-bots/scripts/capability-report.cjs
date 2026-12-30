@@ -7,8 +7,9 @@
 // The feature catalog names each feature's test files and the playbook names
 // its manual scenarios, but no output said which feature has a passing
 // automated test today and which rests on a manual scenario alone. This script
-// joins the catalog's "Validation And Tests" tables to a vitest JSON report and
-// a cargo test log and prints one row per feature. It runs no test itself.
+// joins the "Validation And Tests" tables of the hub catalog and of every mode's
+// catalog to a vitest JSON report and a cargo test log and prints one row per
+// feature. It runs no test itself. --catalog reads that one catalog instead.
 //
 // A feature passes only when every automated test it lists passed in the
 // results given. A failed test fails it. A feature that lists no automated
@@ -25,14 +26,21 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
-const DEFAULT_CATALOG = path.join(__dirname, '..', 'feature-catalog');
+const HUB = path.join(__dirname, '..');
+const CATALOG = 'feature-catalog';
 const STATUSES = ['pass', 'fail', 'not run'];
 
 // ───────────────────────────────────────────────────────────────────
 // 1. CATALOG
 // ───────────────────────────────────────────────────────────────────
 
-/** Every feature file under the catalog, as `<group>/<name>` beside its path, sorted. */
+/** The hub's own catalog and one per mode folder. A mode without one stays in the list, so it is refused and not skipped. */
+function defaultCatalogs() {
+  const modes = fs.readdirSync(HUB, { withFileTypes: true }).filter((entry) => entry.isDirectory() && entry.name.startsWith('skilled-bot-'));
+  return [HUB, ...modes.map((mode) => path.join(HUB, mode.name)).sort()].map((home) => path.join(home, CATALOG));
+}
+
+/** Every feature file under one catalog, as `<group>/<name>` beside its path. */
 function featureFiles(catalog) {
   const found = [];
   for (const group of fs.readdirSync(catalog, { withFileTypes: true })) {
@@ -41,7 +49,7 @@ function featureFiles(catalog) {
       if (file.endsWith('.md')) found.push({ feature: `${group.name}/${file.slice(0, -3)}`, file: path.join(catalog, group.name, file) });
     }
   }
-  return found.sort((left, right) => left.feature.localeCompare(right.feature));
+  return found;
 }
 
 /** The kind of one listed test: vitest, cargo or script are automated, manual is a playbook scenario, null is neither. */
@@ -112,11 +120,12 @@ function testStatus(test, vitest, cargo) {
 // 3. REPORT
 // ───────────────────────────────────────────────────────────────────
 
-/** One row per feature with its verdict, its tests and its manual scenario count. */
+/** One row per feature of every catalog, sorted, with its verdict, its tests and its manual scenario count. */
 function buildReport(input) {
   const vitest = input.vitest ?? [];
   const cargo = input.cargo ?? new Map();
-  return featureFiles(input.catalog).map(({ feature, file }) => {
+  const features = input.catalogs.flatMap(featureFiles).sort((left, right) => left.feature.localeCompare(right.feature));
+  return features.map(({ feature, file }) => {
     const listed = listedTests(fs.readFileSync(file, 'utf8'));
     const tests = listed.filter((test) => test.kind !== 'manual').map((test) => ({ ...test, status: testStatus(test, vitest, cargo) }));
     const manual = listed.length - tests.length;
@@ -146,9 +155,10 @@ function main(argv) {
       return 2;
     }
   }
-  const catalog = flags.catalog ?? DEFAULT_CATALOG;
-  if (!fs.existsSync(catalog) || !fs.statSync(catalog).isDirectory()) {
-    process.stderr.write(`capability-report: catalog-missing: ${catalog}\n`);
+  const catalogs = flags.catalog === undefined ? defaultCatalogs() : [flags.catalog];
+  const missing = catalogs.find((catalog) => !fs.existsSync(catalog) || !fs.statSync(catalog).isDirectory());
+  if (missing !== undefined) {
+    process.stderr.write(`capability-report: catalog-missing: ${missing}\n`);
     return 2;
   }
   let vitest;
@@ -160,7 +170,7 @@ function main(argv) {
     process.stderr.write(`capability-report: results-unreadable: ${error instanceof Error ? error.message : String(error)}\n`);
     return 2;
   }
-  const rows = buildReport({ catalog, vitest, cargo });
+  const rows = buildReport({ catalogs, vitest, cargo });
   process.stdout.write(flags.json ? `${JSON.stringify({ version: 1, features: rows.map(({ passed, automated, ...row }) => row) }, null, 2)}\n` : textReport(rows));
   return rows.some((row) => row.status === 'fail') ? 1 : 0;
 }

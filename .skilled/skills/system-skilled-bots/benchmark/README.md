@@ -1,12 +1,12 @@
 ---
 title: "system-skilled-bots: Skill Benchmark Runs"
 description: "Index of the benchmark runs for the system-skilled-bots hub. The first-release routing replay lives in its spec folder."
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # system-skilled-bots: Skill Benchmark Runs
 
-> Recorded runs of the `system-skilled-bots` hub playbook, one folder per run under `reports/`.
+> Recorded runs of the `system-skilled-bots` hub playbook and the five mode playbooks, one folder per run under `reports/`.
 
 ## 1. OVERVIEW
 
@@ -16,7 +16,7 @@ This folder holds the benchmark runs for the `system-skilled-bots` hub. Each run
 
 ## 2. STRUCTURE
 
-- `reports/<date>--<label>/`: one folder for each hub-playbook or routing-replay run, holding `results.csv`, `README.md` and `source.md`.
+- `reports/<date>--<label>/`: one folder for each playbook or routing-replay run, holding `results.csv`, `README.md` and `source.md`.
 - `reports/README.md`: the run index, one row per run folder.
 
 ---
@@ -43,6 +43,8 @@ node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/record-pla
   --grader "<who judged the verdicts>" \
   --evidence-class <fake-executor|live-provider>
 ```
+
+A scenario of a mode is recorded with the playbook of that mode, for example `--playbook .skilled/skills/system-skilled-bots/skilled-bot-cloud/manual-testing-playbook`. A replay over several playbooks is recorded as one run per playbook.
 
 Two of those flags decide what the record is worth, and a run that leaves them out records `not recorded` for both:
 

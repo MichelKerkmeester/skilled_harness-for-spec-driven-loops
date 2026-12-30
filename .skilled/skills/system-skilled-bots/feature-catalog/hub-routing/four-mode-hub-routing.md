@@ -6,7 +6,7 @@ trigger_phrases:
   - "system-skilled-bots routing"
   - "bots hub modes"
   - "bot request defer"
-version: 1.0.11.0
+version: 1.0.12.0
 ---
 
 # Five-mode hub routing
@@ -63,6 +63,6 @@ The `/bots` workflow assets are checked against the CLI parser exported by `pars
 - Feature file path: `hub-routing/four-mode-hub-routing.md`
 
 Related references:
-- [../definition/bot-definition-contract.md](../definition/bot-definition-contract.md) - what the create mode writes
-- [../runs/bot-runner.md](../runs/bot-runner.md) - what the run mode starts
-- [../cloud/cloud-agent-work.md](../cloud/cloud-agent-work.md) - what the cloud mode runs on the server
+- [../../skilled-bot-creation/feature-catalog/definition/bot-definition-contract.md](../../skilled-bot-creation/feature-catalog/definition/bot-definition-contract.md) - what the create mode writes
+- [../../skilled-bot-execution/feature-catalog/runs/bot-runner.md](../../skilled-bot-execution/feature-catalog/runs/bot-runner.md) - what the run mode starts
+- [../../skilled-bot-cloud/feature-catalog/cloud/cloud-agent-work.md](../../skilled-bot-cloud/feature-catalog/cloud/cloud-agent-work.md) - what the cloud mode runs on the server

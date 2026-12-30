@@ -20,7 +20,6 @@ import { cleanupTemp, tempDir } from './support.js';
 afterEach(cleanupTemp);
 
 const SCRIPT = resolve(import.meta.dirname, '..', '..', 'scripts', 'capability-report.cjs');
-const REAL_CATALOG = resolve(import.meta.dirname, '..', '..', 'feature-catalog');
 const RT = '.skilled/skills/system-skilled-bots/backend';
 const APP = '.skilled/skills/system-skilled-bots/app';
 
@@ -86,11 +85,16 @@ describe('capability report', () => {
     ]);
   });
 
-  it('reads the shipped catalog: every feature gets a row and none passes without results', () => {
-    const run = report(['--catalog', REAL_CATALOG, '--json']);
+  it('reads the hub catalog and every mode catalog by default, and none passes without results', () => {
+    const run = report(['--json']);
     expect(run.status).toBe(0);
-    const parsed = JSON.parse(run.stdout) as { features: Array<{ status: string }> };
-    expect(parsed.features.length).toBeGreaterThanOrEqual(35);
+    const parsed = JSON.parse(run.stdout) as { features: Array<{ feature: string; status: string }> };
+    expect(parsed.features.length).toBeGreaterThanOrEqual(45);
+    // One feature of the hub catalog and one of each mode's.
+    expect(parsed.features.map((row) => row.feature)).toEqual(expect.arrayContaining([
+      'foundations/capability-report', 'cloud/cloud-agent-work', 'definition/bot-definition-contract',
+      'runs/bot-runner', 'scheduling/launchd-installer', 'status/status-and-inbox-report',
+    ]));
     expect(parsed.features.every((row) => row.status === 'not run')).toBe(true);
   });
 

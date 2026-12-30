@@ -1,7 +1,7 @@
 ---
 title: "BOT-084 -- A copied reply returns through the composer as text or as one chip"
 description: "This scenario proves that a triple click copies the reply's own text and a double click the file path inside it as one word, each leaving `Copied N characters with pbcopy` on the first footer line while `pbpaste` in a second shell prints what was taken, that a short paste lands in the composer as its text and a paste over ten lines lands as one chip that one `Backspace` takes whole, and that the send draws the pasted text as typed on the operator's own row with the stand-in reply under it, and the read after exit holds four messages, human, bot, human, bot."
-version: 1.0.16.0
+version: 1.0.17.0
 ---
 
 # BOT-084 -- A copied reply returns through the composer as text or as one chip
@@ -221,7 +221,7 @@ Copy the frame that catches the working line of the first send, and the frame wi
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `conversations/chat-select-and-copy-reply.md` | Canonical per-feature execution contract |
-| [../../feature-catalog/conversations/bot-conversations.md](../../feature-catalog/conversations/bot-conversations.md) | Feature-catalog source describing the implementation contract |
+| [../../skilled-bot-execution/feature-catalog/conversations/bot-conversations.md](../../skilled-bot-execution/feature-catalog/conversations/bot-conversations.md) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

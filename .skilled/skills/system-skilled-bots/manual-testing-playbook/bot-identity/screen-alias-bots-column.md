@@ -1,7 +1,7 @@
 ---
 title: "BOT-170 -- The bots list names a bot by its alias"
 description: "This scenario proves that the terminal screen's bots list draws each bot by its alias, and that a bot with no alias keeps its id."
-version: 2.0.11.0
+version: 2.0.12.0
 ---
 
 # BOT-170 -- The bots list names a bot by its alias
@@ -133,7 +133,7 @@ Copy the start header and the list. Name the variant, and for the external varia
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `bot-identity/screen-alias-bots-column.md` | Canonical per-feature execution contract |
-| [../../feature-catalog/conversations/bot-identity-and-titles.md](../../feature-catalog/conversations/bot-identity-and-titles.md) | Feature-catalog source describing the implementation contract |
+| [../../skilled-bot-execution/feature-catalog/conversations/bot-identity-and-titles.md](../../skilled-bot-execution/feature-catalog/conversations/bot-identity-and-titles.md) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

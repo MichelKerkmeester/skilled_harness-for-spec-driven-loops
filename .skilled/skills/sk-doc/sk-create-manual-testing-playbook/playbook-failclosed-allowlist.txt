@@ -46,5 +46,11 @@
 .skilled/skills/system-deep-loop/manual-testing-playbook
 .skilled/skills/system-deep-loop/runtime/manual-testing-playbook
 .skilled/skills/system-skilled-advisor/manual-testing-playbook
+.skilled/skills/system-skilled-bots/manual-testing-playbook
+.skilled/skills/system-skilled-bots/skilled-bot-cloud/manual-testing-playbook
+.skilled/skills/system-skilled-bots/skilled-bot-creation/manual-testing-playbook
+.skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook
+.skilled/skills/system-skilled-bots/skilled-bot-scheduling/manual-testing-playbook
+.skilled/skills/system-skilled-bots/skilled-bot-status/manual-testing-playbook
 .skilled/skills/system-skilled-doctor/manual-testing-playbook
 .skilled/skills/system-spec-kit/manual-testing-playbook

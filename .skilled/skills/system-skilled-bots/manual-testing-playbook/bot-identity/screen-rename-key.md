@@ -1,7 +1,7 @@
 ---
 title: "BOT-175 -- The menu's rename entry renames the conversation on screen and Esc cancels"
 description: "This scenario proves that the command menu's `rename` entry opens a title prompt, that `Enter` renames the conversation through the CLI and the fields panel's title row follows, that `Esc` closes the prompt with nothing run, and that the entry stands in the menu with its own words."
-version: 1.0.13.0
+version: 1.0.14.0
 ---
 
 # BOT-175 -- The menu's rename entry renames the conversation on screen and Esc cancels
@@ -159,7 +159,7 @@ Copy the menu row, the prompt row at turns 2, 4 and 5, the toast on the first fo
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `bot-identity/screen-rename-key.md` | Canonical per-feature execution contract |
-| [../../feature-catalog/conversations/bot-identity-and-titles.md](../../feature-catalog/conversations/bot-identity-and-titles.md) | Feature-catalog source describing the implementation contract |
+| [../../skilled-bot-execution/feature-catalog/conversations/bot-identity-and-titles.md](../../skilled-bot-execution/feature-catalog/conversations/bot-identity-and-titles.md) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

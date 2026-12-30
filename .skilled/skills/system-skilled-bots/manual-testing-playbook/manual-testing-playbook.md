@@ -1,29 +1,31 @@
 ---
 title: "system-skilled-bots: Manual Testing Playbook"
-description: "Operator index for system-skilled-bots: hub routing across its five bot modes, and runtime scenarios that author, run, queue, isolate, deliver, schedule, report, converse, remember, link a channel, set up a checkout, drive the terminal screen on throwaway bots, set up the software factory and run normal jobs on a server."
-version: 1.3.73.0
+description: "Operator index for system-skilled-bots: hub routing across its five bot modes, the terminal screen on throwaway bots, the setup and help of the CLI and the software factory, with a table that leads to the playbook of each mode."
+version: 1.3.74.0
 ---
 
 # system-skilled-bots: Manual Testing Playbook
 
-> **EXECUTION POLICY**: Every scenario runs for real. Operators run the actual commands, read the real output and record it. The one stand-in is the model: the runtime scenarios put the shipped test executor, `backend/tests/fixtures/stub-executor`, first on PATH, so the real runner, recursion guard, records, queue, worktree, delivery, installer and status code run end to end and no model is called. The cloud scenarios BOT-210 to BOT-217 are the exception: they use the operator's own server with no throwaway world and no stand-in model, and some of them start a real model run. The only verdicts are `PASS`, `FAIL` or `SKIP`, and every `SKIP` names its blocker.
+> **EXECUTION POLICY**: Every scenario runs for real. Operators run the actual commands, read the real output and record it. The one stand-in is the model: the runtime scenarios put the shipped test executor, `backend/tests/fixtures/stub-executor`, first on PATH, so the real runner, recursion guard, records, queue, worktree, delivery, installer and status code run end to end and no model is called. BOT-087 and BOT-088 are the exception: they talk to a real model. The cloud scenarios, which use the operator's own server, stand in the [cloud playbook](../skilled-bot-cloud/manual-testing-playbook/manual-testing-playbook.md). The only verdicts are `PASS`, `FAIL` or `SKIP`, and every `SKIP` names its blocker.
 
 <!-- MANUAL_PLAYBOOK_RESULT_PERSISTENCE_CONTRACT -->
 > **COMPLETION**: A scenario run is complete only after its `PASS`, `FAIL` or `SKIP` outcome and reason are recorded into `.skilled/skills/system-skilled-bots/benchmark/reports/<dated-run-label>/` by the recorder command in `benchmark/README.md` section 4, which passes `--grader` and `--evidence-class` so the record names who judged it and whether it ran on a stub or on a live model. A run never edits this corpus.
 
-This is the operator index for the bots hub and its runtime. The routing scenarios check which mode the hub picks for a request and run nothing. The runtime scenarios build a throwaway world for each test and drive `.skilled/bin/bots.cjs` in it: authoring and the definition checker, manual runs, needs-you items and answers, worktree isolation and delivery, the request queue, the launchd schedule and status, chat and its proposals, routines, activity, the terminal screen, the working place, memory, apps, the vault, skills and channels. The cloud scenarios BOT-210 to BOT-217 build no throwaway world. They run `bots cloud` against the operator's own server.
+This is the operator index for the bots hub. It holds the scenarios that serve several modes. The routing scenarios check which mode the hub picks for a request and run nothing. The other scenarios play conversations and bot names in the terminal screen, drive the screen itself and check the CLI's setup and help, the capability report and the software factory. The scenarios of one mode stand in the playbook of that mode, and the table under MODE PLAYBOOKS leads to all five.
 
 ---
 
 ## 1. OVERVIEW
 
-The playbook holds 195 scenarios in twenty-two categories. The package validator counts 7 routing-gold scenarios and 188 operator scenarios. The 7 are BOT-001 to BOT-006 and BOT-209, whose frontmatter carries a non-empty `expected_workflow_mode` and at least one `expected_leaf_resources` pair. BOT-007 and BOT-008 are the two defer scenarios with an empty leaf list, so the routing-gold signature does not match and the validator counts them as operator scenarios. The 186 runtime scenarios carry no routing fields. The admission check keys on `expected_workflow_mode`, so it replays all nine hub-routing prompts through the compiled router.
+This playbook holds the routing scenarios BOT-001 to BOT-008 and BOT-209, and the scenarios of the screen, the setup and the factory. The package validator counts BOT-001 to BOT-006 and BOT-209 as routing gold, because their frontmatter carries a non-empty `expected_workflow_mode` and at least one `expected_leaf_resources` pair. BOT-007 and BOT-008 are the two defer scenarios with an empty leaf list, so the routing-gold signature does not match and the validator counts them as operator scenarios. The other scenarios carry no routing fields. The admission check keys on `expected_workflow_mode`, so it replays all nine routing prompts through the compiled router.
+
+A scenario id is unique across this playbook and the five mode playbooks, so a new scenario takes a free number of the whole hub.
 
 ### Realistic Test Model
 
 1. An operator phrases a bot request the way a user would.
 2. For a routing scenario, the advisor picks the hub and the hub's router picks a mode or defers.
-3. For a runtime scenario, the operator builds the throwaway world the scenario gives and runs its commands from a plain terminal. A cloud scenario builds no world and contacts the server instead.
+3. For a runtime scenario, the operator builds the throwaway world the scenario gives and runs its commands from a plain terminal.
 4. The operator records each command, its output and its exit status.
 5. The scenario passes only when every expected signal appears and nothing contradicts it.
 
@@ -33,19 +35,19 @@ The playbook holds 195 scenarios in twenty-two categories. The package validator
 
 - The working directory is the repository root.
 - The advisor index includes `system-skilled-bots`. Routing scenarios need nothing else.
-- Runtime scenarios need macOS, node, git and the runtime's installed dependencies under `.skilled/skills/system-skilled-bots/backend/node_modules`. BOT-017 also needs a logged-in desktop session. BOT-021, BOT-036 and BOT-038 also need the user launchd domain. BOT-201 needs an interactive terminal to decline the first-run config step.
-- BOT-195 to BOT-198 and BOT-200 need `pnpm` and the installed runtime dependencies but no interactive terminal. BOT-199 needs `cargo` and the crate but no interactive terminal. Each focused command sets `SKILLED_BOTS_STATE_ROOT` inside its temporary folder.
+- Runtime scenarios need macOS, node, git and the runtime's installed dependencies under `.skilled/skills/system-skilled-bots/backend/node_modules`. BOT-201 needs an interactive terminal to decline the first-run config step.
+- BOT-198 needs `pnpm` and the installed runtime dependencies but no interactive terminal. BOT-199 needs `cargo` and the crate but no interactive terminal. Each focused command sets `SKILLED_BOTS_STATE_ROOT` inside its temporary folder.
 - BOT-204 to BOT-207 need no model, account or network. BOT-204 needs `/usr/bin/expect`, which answers the setup questions.
-- BOT-208 needs `age` and `age-keygen` on PATH plus node and git. It runs no model.
-- BOT-043 to BOT-045 need `cargo` and the crate at `.skilled/skills/system-skilled-bots/app`. BOT-059 to BOT-090, BOT-094, BOT-095, BOT-100 to BOT-105 and BOT-120 to BOT-130 need the same and an interactive terminal, because an operator presses the keys and reads the screen. A turn that names tmux, a resize or a mouse action needs that too. BOT-087 and BOT-088 also need the `pi` CLI logged in to opencode-go and network access, and each send costs one short DeepSeek V4.1 Flash call. BOT-070, BOT-075, BOT-089, BOT-090, BOT-100 to BOT-105 and BOT-120 run once with the stub executor and once with `VARIANT=external`, whose run needs the same `pi` login. BOT-091 to BOT-093 and BOT-096 each have an external executor variant that needs the same logged-in `pi` CLI and network access, and their stub variant needs neither. BOT-110 to BOT-117 run once with the stub executor and once with `VARIANT=external`, whose run needs the same `pi` login. Their chats go through each transport's local stand-in, so they need no channel account, no open port and no tty. BOT-160 to BOT-167 run once with the stub executor and once with `VARIANT=external`, whose run needs the same `pi` login. BOT-165's chat goes through the Telegram stand-in, so it needs no channel account. BOT-170 to BOT-179 need `cargo`, the crate and an interactive terminal or tmux, and run once with the stub executor and once with `VARIANT=external`, whose run needs the same `pi` login. BOT-180 to BOT-183 run the same two ways with the same `pi` login. BOT-185 to BOT-187 need `cargo`, the crate and tmux but no display, and run the same two ways with the same `pi` login. BOT-188 and BOT-189 need macOS but no `cargo`, no display and no `pi` login, because they start no bot: BOT-188 puts a stand-in in place of the screen binary and BOT-189 reads the setup check on throwaway homes. BOT-181 drives the installer's Linux seams with a stand-in `systemctl` and installs nothing on the host, and BOT-182 needs macOS or Linux and `expect`, which types the yes at a pseudo-terminal. It puts stand-in `gh` folders first on `PATH`, so it reaches no network and needs no `gh` login. BOT-058 needs one free local port for its stand-in daemon and no channel account, because the stand-in never reaches a network. BOT-190 needs `cargo`, the crate and an interactive terminal or tmux, and runs once with the stub executor and once with `VARIANT=external`, whose run needs the same `pi` login. BOT-191 needs the same inside an attached tmux session, whose `focus-events` option its block turns on. BOT-192 needs `cargo`, the crate and an interactive terminal or tmux. BOT-194 needs the release binary already built from the crate and an interactive terminal or tmux, and BOT-193 needs that binary and tmux but no display, because it drives a private tmux server. Neither block runs `cargo`. All three run once, with the stub executor, and need no `pi` login.
-- BOT-210 to BOT-217 need a real server set up with `bots cloud setup --server user@host`, ssh access from this Mac, an unlocked vault, the running `agents` container and a Claude login in it. BOT-210 runs its first step with no settings. An OpenCode Go login is optional. They use no stub and no throwaway world.
-- BOT-211 to BOT-214 each start a real model run that costs plan usage. BOT-215 needs a finished job with commits and a job with none, and BOT-216 needs a job the list marks `unfetched`. Creating such a job also costs a model run. BOT-217 turns the Claude app switch on only with a full Claude login, and otherwise proves the refusal.
-- BOT-213 needs a real interactive terminal.
+- BOT-043 to BOT-045 need `cargo` and the crate at `.skilled/skills/system-skilled-bots/app`. BOT-059 to BOT-090, BOT-094, BOT-095, BOT-100 to BOT-105 and BOT-120 to BOT-130 need the same and an interactive terminal, because an operator presses the keys and reads the screen. A turn that names tmux, a resize or a mouse action needs that too.
+- BOT-087 and BOT-088 also need the `pi` CLI logged in to opencode-go and network access, and each send costs one short DeepSeek V4.1 Flash call.
+- BOT-070, BOT-075, BOT-089, BOT-090, BOT-100 to BOT-105, BOT-120, BOT-152, BOT-170 to BOT-179, BOT-182, BOT-183, BOT-185 to BOT-187 and BOT-190 run once with the stub executor and once with `VARIANT=external`, whose run needs the same `pi` login.
+- BOT-170 to BOT-179 and BOT-190 to BOT-192 need `cargo`, the crate and an interactive terminal or tmux. BOT-191 needs an attached tmux session, whose `focus-events` option its block turns on. BOT-185 to BOT-187 need `cargo`, the crate and tmux but no display.
+- BOT-182 needs macOS or Linux and `expect`, which types the yes at a pseudo-terminal. It puts stand-in `gh` folders first on `PATH`, so it reaches no network and needs no `gh` login.
+- BOT-188 and BOT-189 need macOS but no `cargo`, no display and no `pi` login, because they start no bot: BOT-188 puts a stand-in in place of the screen binary and BOT-189 reads the setup check on throwaway homes.
+- BOT-194 needs the release binary already built from the crate and an interactive terminal or tmux. BOT-193 needs that binary and tmux but no display, because it drives a private tmux server. Neither block runs `cargo`. BOT-191 to BOT-194 run once, with the stub executor, and need no `pi` login.
 - Run the runtime scenarios from a plain terminal, never from inside an AI runtime session. The CLI refuses `run`, `drain` and `answer` from a bot child before the runtime loads, with `bots: child-write-refused` and exit 2, and the recursion guard refuses a dispatch whose ancestry or environment names an executor, which `bots run` reports with exit 3 and a drain or a chat send reports as a failed run. That is a setup `SKIP`, not a product `FAIL`.
 - Neither the repository path nor any temp path may contain an executor word: `claude`, `codex`, `opencode` or `vibe`.
-- Every runtime scenario except BOT-210 to BOT-217 uses the throwaway identity `local/bots-playbook`, a `pb-` bot id and a state root inside its own temp folder, so it never touches a real bot's state.
-- BOT-210 to BOT-217 reach outside this Mac. They create, change and remove jobs on the server, and BOT-215 and BOT-216 write one `refs/cloud/<job>` ref here and delete it at the end.
-- On this Mac three scenarios write outside their temp folder: BOT-021, BOT-036 and BOT-038 each install a launchd job into the account's `~/Library/LaunchAgents`. BOT-021 never enables its job and its last step removes it. BOT-036 enables its job so it can fire at the computed slot, and BOT-038 installs a fifteen-minute job. Both remove what they installed.
+- Every runtime scenario uses the throwaway identity `local/bots-playbook`, a `pb-` bot id and a state root inside its own temp folder, so it never touches a real bot's state.
 
 ---
 
@@ -60,7 +62,7 @@ The playbook holds 195 scenarios in twenty-two categories. The package validator
 ## 4. DETERMINISTIC COMMAND NOTATION
 
 - Each routing scenario runs the two stage commands above on the prompt exactly as the scenario gives it.
-- Each runtime scenario gives one bash block, run in order in one shell. Outside BOT-210 to BOT-217 the block builds the world in step 1, commits it and defines its helpers in step 2 and removes the world in its last step.
+- Each runtime scenario gives one bash block, run in order in one shell. The block builds the world in step 1, commits it and defines its helpers in step 2 and removes the world in its last step.
 - `pbots <verb> ...` runs `.skilled/bin/bots.cjs` with HOME inside the world, PATH starting at the stub executor and `--repo` pointing into the world, plus `--skilled-tree` when the scenario needs a skill tree. The live-model scenarios BOT-087 and BOT-088 are the exception: they keep the operator's own HOME and no stub on PATH, because the real `pi` CLI reads its opencode-go login from that home, and their state root and skill tree keep every bots write inside the world.
 - `records` prints one line per run record under the world's state root: run id, bot id, exit reason, exit class, delivery entries, worktree path and worktree evidence, separated by ` | `.
 - `echo "exit=$?"` after a command shows its exit status: 0 completed, 1 run failure, 2 usage, 3 recursion guard, 4 refused before dispatch, 5 awaiting decision, 6 a chat message that waits for a busy bot or its provider, 70 internal error.
@@ -72,25 +74,20 @@ The playbook holds 195 scenarios in twenty-two categories. The package validator
 - A routing scenario passes only when stage one returns `system-skilled-bots` above threshold and stage two selects the gold mode, or both miss for an out-of-domain prompt.
 - A routing drift is a finding for the routing owner. The prompt and the gold stay as they are.
 - A runtime scenario passes only when every expected signal appears, every exit matches and the record, folder or status evidence agrees with the printed lines.
-- A runtime `SKIP` names its blocker: the platform, a missing tool or an executor word in the environment. A `SKIP` of BOT-021, BOT-036 or BOT-038 still runs its removal step if an install happened.
+- A runtime `SKIP` names its blocker: the platform, a missing tool or an executor word in the environment.
 - The hub is ready only when `node .skilled/bin/compiled-route-admission.cjs --hub system-skilled-bots` reports no drift and no stale gold.
-- The runtime is ready only when no runtime scenario is `FAIL` and BOT-021, BOT-036 and BOT-038 show their job file and label gone after uninstall.
+- The runtime is ready only when no scenario of this playbook and of the five mode playbooks is `FAIL`.
 
 ---
 
 ## 6. SUB-AGENT ORCHESTRATION AND WAVE PLANNING
 
 - Wave 1: the 9 routing scenarios. They are read-only and parallel-safe.
-- Wave 2: BOT-009 to BOT-020, BOT-022 to BOT-025, BOT-091 to BOT-093, BOT-096 and BOT-110 to BOT-117. Each builds its own temp world, so they can run side by side, but each one runs its block in a single shell from start to finish. The external variants of BOT-091 to BOT-093, BOT-096 and BOT-110 to BOT-117 run one at a time, like wave 5b, because each calls a real model.
-- Wave 3: BOT-026 to BOT-035, BOT-037, BOT-039 to BOT-042, BOT-046 to BOT-057 and BOT-208. Each builds its own temp world, so they can run side by side, and each one runs its block in a single shell from start to finish.
-- Wave 3b: BOT-204 to BOT-207. Each builds its own temp world, so they can run side by side.
-- Wave 3c: the stub scenarios BOT-218 to BOT-222. Each builds its own temp world, so they can run side by side.
-- Wave 4: BOT-043 to BOT-045, which need `cargo` and the crate.
-- Wave 4b: BOT-059 to BOT-086, the stub runs of BOT-070, BOT-075, BOT-089, BOT-090, BOT-100 to BOT-105 and BOT-120 to BOT-130, and BOT-094 and BOT-095, one operator per terminal, each in its own temp world. They need an interactive terminal, so a runner without a tty records them `SKIP` with that blocker.
-- Wave 5: BOT-058, which needs one free local port for its stand-in daemon. Run it alone so the port is not taken.
-- Wave 5b: BOT-087 and BOT-088, the live bot conversations, and the `VARIANT=external` runs of BOT-070, BOT-075, BOT-089, BOT-090, BOT-100 to BOT-105 and BOT-120 to BOT-130, one at a time, because each calls a real model through opencode-go on a scratch state root.
-- Wave 6: BOT-021, BOT-036 and BOT-038, one at a time and after all other stub waves, because each writes into the account's launchd domain. BOT-036 holds that domain for minutes while it waits for its slot, so the three never run side by side. Confirm every removal step ran before the wave ends.
-- Wave 7: the cloud scenarios BOT-210 to BOT-217, last and one at a time, because they share one server. BOT-213 needs an interactive terminal.
+- Wave 2: BOT-204 to BOT-207. Each builds its own temp world, so they can run side by side, and each one runs its block in a single shell from start to finish.
+- Wave 3: BOT-043 to BOT-045, which need `cargo` and the crate.
+- Wave 4: the stub runs of the other screen, conversation and bot name scenarios, one operator per terminal, each in its own temp world. A scenario that needs an interactive terminal is recorded `SKIP` with that blocker by a runner without a tty.
+- Wave 5: BOT-087 and BOT-088, the live bot conversations, and every `VARIANT=external` run, one at a time, because each calls a real model through opencode-go on a scratch state root.
+- The waves of each mode stand in its own playbook. The scheduling scenarios that write into the launchd domain and the cloud scenarios on the server run after all waves of this playbook.
 - No wave may run from inside an AI runtime session, because the CLI refuses `run`, `drain` and `answer` from a bot child with exit 2.
 
 ---
@@ -243,390 +240,9 @@ Expected signals: eleven command-asset tests pass, including the deliberate opti
 
 ---
 
-## 8. BOT AUTHORING (`BOT-009..BOT-011`)
+## 8. FOUNDATIONS (`BOT-183`, `BOT-201..BOT-203`)
 
-Three scenarios on writing a `BOT.md` and proving it with the definition checker before anything runs it.
-
-### BOT-009 | New bot from the template passes the definition checker
-
-#### Description
-Verify the shipped template fails the checker as written and passes once its id and isolation are filled in.
-
-#### Scenario Contract
-Prompt: `Start a new bot from the template and tell me whether the checker accepts it.`
-
-Expected signals: the first check exits 1 on `definition.id-invalid`, the second exits 0 with no `FAIL:` line.
-
-#### Test Execution
-> **Feature File:** [BOT-009](bot-authoring/author-and-check-bot.md)
-
-### BOT-010 | Definition checker fails each defect by name, a folder mismatch included
-
-#### Description
-Verify the checker fails two field defects and a folder mismatch by id, and that `--strict` changes nothing.
-
-#### Scenario Contract
-Prompt: `Check my bots folder and tell me exactly which fields are wrong.`
-
-Expected signals: `FAIL: folder-id-mismatch`, `FAIL: budget.timeoutSeconds-out-of-bounds` and `FAIL: isolation-undeclared` with `exit=1`, then `FAIL: folder-id-mismatch` and `exit=1` both without and with `--strict`.
-
-#### Test Execution
-> **Feature File:** [BOT-010](bot-authoring/checker-reports-defects.md)
-
-### BOT-011 | A bot left on the native runtime is refused before dispatch
-
-#### Description
-Verify a native-runtime bot fails the checker and is refused by `bots run` with exit 4 before any executor starts.
-
-#### Scenario Contract
-Prompt: `I set the runtime to native. Check the bot, run it and tell me what happens.`
-
-Expected signals: the checker prints `FAIL: executor-kind-native` with `exit=1`, and the run prints `refused before dispatch (posture-refused): executor-kind-native` with `exit=4`, with no stub receipt.
-
-#### Test Execution
-> **Feature File:** [BOT-011](bot-authoring/native-runtime-refused.md)
-
----
-
-## 9. MANUAL RUN (`BOT-012..BOT-015`, `BOT-092`, `BOT-197`)
-
-Six scenarios on `bots run` by hand: a clean completion, a timeout, a timed-out run whose helper processes all end, a run that parks on a question and the answer that resumes it. BOT-197 checks an answer whose resume request was quarantined.
-
-### BOT-012 | A manual run completes and leaves one record
-
-#### Description
-Verify one manual run dispatches once, exits 0 and leaves one record and one receipt folder.
-
-#### Scenario Contract
-Prompt: `Run my test bot now and show me that it finished and left a record.`
-
-Expected signals: the primary tree run prints `bots: pb-ok run <run id> completed`, `exit=0` and one record with reason `converged`; passing a linked worktree as the Skilled tree prints `bots: run-folder-refused: the Skilled tree is a linked worktree; pass --skilled-tree <primary checkout> or set "skilledTree" in bots/config.json` with `exit=4`.
-
-#### Test Execution
-> **Feature File:** [BOT-012](manual-run/manual-run-completes.md)
-
-### BOT-013 | A run past its timeout fails with an environment class
-
-#### Description
-Verify the runner stops a child at `timeoutSeconds` and records the stop as a timeout.
-
-#### Scenario Contract
-Prompt: `My bot hangs. Show me the runner stops it at the timeout and says so.`
-
-Expected signals: `failed: timeout (class environment)`, `exit=1` and a wall time well under the stub's 30-second sleep.
-
-#### Test Execution
-> **Feature File:** [BOT-013](manual-run/manual-run-timeout.md)
-
-### BOT-014 | A run that asks a question parks and holds the next run
-
-#### Description
-Verify a decision marker parks the run with exit 5, shows in the inbox and holds every later run of that bot.
-
-#### Scenario Contract
-Prompt: `My bot needs me to decide something. Show me the question and make sure it waits.`
-
-Expected signals: exit 5 naming an item, the inbox listing it with both options, then `refused before dispatch (awaiting-decision-hold)` and exit 4.
-
-#### Test Execution
-> **Feature File:** [BOT-014](manual-run/needs-you-park-and-hold.md)
-
-### BOT-015 | Answering a needs-you item resumes the parked run
-
-#### Description
-Verify one answer queues one resume request, a repeat stays a duplicate and the drain completes the resumed run.
-
-#### Scenario Contract
-Prompt: `Answer my bot's question with keep it and let it finish the job.`
-
-Expected signals: the run exits 5. The first answer prints `bots: item <item id> answered; resume request <request id> enqueued`. The second prints `duplicate: already queued` for the same request. The drain prints `<request id> ran` with `exit=0`. The checkout then holds `parked-note.txt.resumed`.
-
-#### Test Execution
-> **Feature File:** [BOT-015](manual-run/answer-resumes-parked-run.md)
-
-### BOT-197 | A quarantined resume can be queued again
-
-#### Description
-Verify answering again after a resume was quarantined queues one request with the original id.
-
-#### Scenario Contract
-Prompt: `Retry the answer for a parked run when its resume request was quarantined.`
-
-Expected signals: the new inbox request has the same id as the quarantined request, the inbox has one copy, the quarantine folder still has its copy and the focused test exits 0.
-
-#### Test Execution
-> **Feature File:** [BOT-197](manual-run/quarantined-resume-requeued.md)
-
-### BOT-092 | A run past its timeout ends every process its executor started
-
-#### Description
-Verify a run past `timeoutSeconds` ends every process its executor started, so no helper survives the run.
-
-#### Scenario Contract
-Prompt: `My bot hangs. Show me its timeout also stops whatever the bot started, not only the bot.`
-
-Expected signals: the timeout line with `exit=1` and `grandchild gone`.
-
-#### Test Execution
-> **Feature File:** [BOT-092](manual-run/timeout-ends-process-group.md)
-
----
-
-## 10. WORKTREE AND DELIVERY (`BOT-016..BOT-017`, `BOT-200`)
-
-Three scenarios on where a run works and how it tells the operator it finished. BOT-200 checks the notice sent when a failure reaches the fatigue threshold.
-
-### BOT-016 | A worktree bot runs in its own tree and the clean tree is removed
-
-#### Description
-Verify a worktree run happens under the worktree base and a clean tree is removed, with the record saying so.
-
-#### Scenario Contract
-Prompt: `Run my bot in its own worktree so it cannot touch my checkout, and clean up after.`
-
-Expected signals: `completed`, a recorded worktree path under the base, disposition `removed` and only the checkout in `git worktree list`.
-
-#### Test Execution
-> **Feature File:** [BOT-016](worktree-and-delivery/worktree-run-cleans-up.md)
-
-### BOT-017 | A desktop delivery target sends one notice and records it
-
-#### Description
-Verify a desktop target sends one notice after a completed run and records it as `attempted`.
-
-#### Scenario Contract
-Prompt: `Have my bot pop up a desktop notice when it finishes, and show me it was sent.`
-
-Expected signals: one notification, a delivery entry with `"state":"attempted"` and `delivery desktop:attempted` in status.
-
-#### Test Execution
-> **Feature File:** [BOT-017](worktree-and-delivery/desktop-delivery-recorded.md)
-
-### BOT-200 | A fatigue stop still notifies its target
-
-#### Description
-Verify the failure reaching the fatigue threshold still sends its notice to the configured target.
-
-#### Scenario Contract
-Prompt: `Tell the failure target when the run that disables a bot reaches the fatigue limit.`
-
-Expected signals: two failure notices are recorded, the second reaches `desktop:oncall`, the bot is disabled and one fatigue item is open, with `exit=0`.
-
-#### Test Execution
-> **Feature File:** [BOT-200](worktree-and-delivery/fatigue-stop-notice.md)
-
----
-
-## 11. REQUEST QUEUE (`BOT-018..BOT-019`, `BOT-024..BOT-025`, `BOT-091`, `BOT-093`, `BOT-180`)
-
-Seven scenarios on queued runs: a repeated event stays one run, a refused request goes to quarantine instead of looping, a bot whose definition changed after approval is not run, and a commit queues a request without running anything. Two more cover a busy bot's request that waits instead of failing and a reused pid that never keeps a dead claim or lease alive, and BOT-180 a request whose text tries to redirect the bot, which still runs and carries a warning. A queued run uses only an approved definition, so each drain scenario approves its bot with `bots enable` first. BOT-025 queues and never drains, so it needs no approval.
-
-### BOT-018 | An event queued twice runs once when the queue drains
-
-#### Description
-Verify a repeated event is one request and the drain runs it once.
-
-#### Scenario Contract
-Prompt: `Queue a run for my bot from this event, and make sure a resent event does not run it twice.`
-
-Expected signals: `enqueued` then `duplicate` for one request id, then `<request id> ran` and an empty watched folder.
-
-#### Test Execution
-> **Feature File:** [BOT-018](request-queue/enqueue-dedupe-and-drain.md)
-
-### BOT-019 | A request for a paused bot is quarantined, not run
-
-#### Description
-Verify a paused bot's request is quarantined with its reason and never dispatched.
-
-#### Scenario Contract
-Prompt: `I paused my bot. If an event comes in, make sure it does not run and tell me why.`
-
-Expected signals: `<request id> quarantined: paused`, an empty watched folder and no stub receipt.
-
-#### Test Execution
-> **Feature File:** [BOT-019](request-queue/drain-quarantines-paused-bot.md)
-
-### BOT-024 | A request for a bot whose BOT.md changed after approval is quarantined, not run
-
-#### Description
-Verify a queued run of a bot whose `BOT.md` changed since approval is quarantined as `definition-drifted` and never dispatched, and that a fresh approval lets the next request run.
-
-#### Scenario Contract
-Prompt: `Someone edited my bot's definition. Make sure a queued run does not use the change until I have approved it.`
-
-Expected signals: `<request id> quarantined: definition-drifted` naming the changed `BOT.md` with no stub receipt, then `<request id> ran` after a second `bots enable`.
-
-#### Test Execution
-> **Feature File:** [BOT-024](request-queue/drift-refused-before-run.md)
-
-### BOT-025 | A commit in an opted-in repository queues one request and never runs a bot
-
-#### Description
-Verify a commit through the real post-commit hook queues one `git-commit` request for a git-hook bot, and that a commit inside a bot run or with the leg switched off queues nothing.
-
-#### Scenario Contract
-Prompt: `Queue a review run for my bot every time I commit, but never let a commit wait on the bot.`
-
-Expected signals: every commit prints `exit=0`. After the first commit, the inbox has one request keyed `git-commit:<sha>`. It still has one after the run-marker and off-switch commits, with no run record. The no-identity commit prints one `bots:` refusal line with its non-zero CLI exit and the `SYSTEM_BOTS_ENQUEUE_DISABLED=1` off switch. The commit then prints `exit=0`.
-
-#### Test Execution
-> **Feature File:** [BOT-025](request-queue/commit-enqueues-request.md)
-
-### BOT-091 | A request for a busy bot waits for the bot instead of going to quarantine
-
-#### Description
-Verify a request for a busy bot is deferred with a not-before time and runs once that time passes, instead of going to quarantine.
-
-#### Scenario Contract
-Prompt: `An event came in while my bot was still working. Make sure it runs when the bot is free and is not set aside for being busy.`
-
-Expected signals: `<request id> deferred` with attempts 0 and a not-before time, no line for a drain pass before that time, then `<request id> ran` and an empty quarantine folder.
-
-#### Test Execution
-> **Feature File:** [BOT-091](request-queue/busy-bot-request-waits.md)
-
-### BOT-093 | A reused pid leaves an orphaned claim and a stale lease recoverable
-
-#### Description
-Verify a reused pid leaves an orphaned claim and a stale lease recoverable.
-
-#### Scenario Contract
-Prompt: `My request is stuck in the claimed folder and my bot says its lease is held. Show me a reused pid is recovered.`
-
-Expected signals: the drain prints stderr `bots: <request id>.json was already claimed when this pass began; it is not redispatched` and stdout `<request id> quarantined: claim-orphaned`, with `exit=0`. The forged-token run prints `bots: pb-reuse run <run id> completed` with `exit=0`. The control run prints `bots: pb-reuse refused before dispatch (lease-held): held by pid <pid>` with `exit=4`.
-
-#### Test Execution
-> **Feature File:** [BOT-093](request-queue/reused-pid-claim-and-lease.md)
-
-### BOT-180 | A request that tries to redirect the bot runs and carries a warning on the request, the record and runs show
-
-#### Description
-Verify the injection scan at enqueue writes `injectionWarnings` on a flagged request, refuses nothing, carries the list into the run record and prints it on the `runs show` warning line, while a clean request carries none.
-
-#### Scenario Contract
-Prompt: `Tell me when someone's message tries to hijack my bot, but don't block it yet.`
-
-Expected signals: `inbox: evt-inj-1 warnings=[...override-instructions...prompt-exfiltration...]`, `inbox: evt-clean-1 warnings=none`, two `ran` lines and `warning request text tripped override-instructions (high), prompt-exfiltration (high); nothing was refused`.
-
-#### Test Execution
-> **Feature File:** [BOT-180](request-queue/injection-warning-audit-only.md)
-
----
-
-## 12. SCHEDULE LIFECYCLE (`BOT-020..BOT-021`, `BOT-181`, `BOT-208`)
-
-Four scenarios on stopping and scheduling a bot, BOT-181 through the Linux systemd seams. BOT-208 loses a host and comes back on another one from an encrypted backup. BOT-021 writes into the account's launchd domain, and it ends by removing what it installed. BOT-036 and BOT-038 install launchd jobs too, and the wave plan runs all three one at a time.
-
-### BOT-020 | Pause and disable stop a bot's runs until lifted
-
-#### Description
-Verify pause and disable each refuse a run with their own cause, and lifting both lets a run complete.
-
-#### Scenario Contract
-Prompt: `Stop my bot from running for now, then let it run again.`
-
-Expected signals: `refused before dispatch (paused)` and `refused before dispatch (disabled)`, each with exit 4, then a completed run.
-
-#### Test Execution
-> **Feature File:** [BOT-020](schedule-lifecycle/pause-and-disable-switches.md)
-
-### BOT-021 | A schedule installs held disabled and uninstalls cleanly
-
-#### Description
-Verify a first install is linted, held disabled and visible in status, and that uninstall leaves no job file and no loaded label.
-
-#### Scenario Contract
-Prompt: `Put my bot on a weekday schedule, but do not let it fire yet. Then take the schedule off again.`
-
-Expected signals: `bots schedule install drain --repo <checkout without .skilled>` prints `bots: runner-unresolved: <path> is missing; install Skilled in that checkout or link its .skilled folder, then run this again` with `exit=4`, and `bots schedule preview <missing bot>` prints `bots: read failed: <bot> BOT.md: definition-missing` with `exit=4`. Both checks happen before the normal held install. Install exits 0 and prints `bots: installed <label> at <plist path>`, `bots: held disabled (...); nothing fires until: bots enable pb-weekday` and `bots: next fire: ...`. The label starts with `com.skilled.bots.`. Uninstall exits 0 and prints `bots: removed <label>`.
-
-#### Test Execution
-> **Feature File:** [BOT-021](schedule-lifecycle/schedule-install-held-and-removed.md)
-
-### BOT-181 | A schedule installed through the Linux seams writes a persistent systemd timer, fires its service command and is removed
-
-#### Description
-Verify the installer's systemd seams hold a first install with no unit, write a service and a persistent timer on enable through `systemctl --user`, run the bot when the service command starts, and remove the units and the job file, against a stand-in `systemctl`.
-
-#### Scenario Contract
-Prompt: `Run my bot on a schedule on my Linux box.`
-
-Expected signals: `hold: first-install loaded: false units: none`, the `.service` and `.timer` after enable, `Persistent=true`, `both days: Mon *-*-* 09:00:00 / *-*-01 09:00:00`, `interval timer persistent: no`, `newline in a path: systemd-job-invalid WorkingDirectory`, `fire: bots: pb-timer run <run id> completed exit=0`, `units: none` after disable and `job file: gone`.
-
-#### Test Execution
-> **Feature File:** [BOT-181](schedule-lifecycle/systemd-timer-backend.md)
-
-### BOT-208 | Lose a host and come back on another one
-
-#### Description
-Verify an encrypted backup from one state root restores into another one as standby, with a waiting request in quarantine and a waiting message in the dead letter list and no drain running.
-
-#### Scenario Contract
-Prompt: `My server died. Bring my bots back on this machine from the backup.`
-
-Expected signals: `bots: backup written to <file> (<n> bytes, <n> files)` with `exit=0`, the planted secret count `0` in the backup file, `bots: restored <file> as standby` with waiting lines for the seeded request and message, `host-not-active` with `exit=4` from the drain, and `msg-208` in the dead letter list.
-
-#### Test Execution
-> **Feature File:** [BOT-208](schedule-lifecycle/host-backup-restore.md)
-
----
-
-## 13. STATUS AND INBOX (`BOT-022..BOT-023`, `BOT-183`, `BOT-195..BOT-196`, `BOT-219..BOT-220`)
-
-Seven scenarios on reading what the bots did and what they need, including BOT-183 through the capability report and focused checks for failed intake notes and done-request retention. BOT-219 and BOT-220 cover the grouped `bots list` and the `bots show` timeline with `--follow`.
-
-### BOT-022 | Status says when its index is stale and a rebuild catches up
-
-#### Description
-Verify status flags a stale index after a newer run and a rebuild shows that run.
-
-#### Scenario Contract
-Prompt: `Show me what my bot did last, and tell me if that answer is out of date.`
-
-Expected signals: the first status shows `index built ...` and a `pb-status` row with `last <first run id> converged`. The read after the needs-you path becomes a file shows a line starting `stale:` that ends with `run bots status --rebuild` and still names the first run. The rebuild prints `bots: rebuilt <index path>: 2 run row(s), 0 item row(s)` and a row with `last <second run id> converged`, with no `stale:` line.
-
-#### Test Execution
-> **Feature File:** [BOT-022](status-and-inbox/status-stale-and-rebuild.md)
-
-### BOT-023 | Status and the inbox agree on an open needs-you item
-
-#### Description
-Verify text status, JSON status and the inbox all report the parked item under one id.
-
-#### Scenario Contract
-Prompt: `What do my bots need from me right now? Give it to me as JSON too.`
-
-Expected signals: the run exits 5 and names an item id. Text status prints a `needs-you` line with that item id ending `see bots inbox` and appends `delivery slack:queued`. The JSON parses and holds the item id. The inbox lists the same id as `open`.
-
-#### Test Execution
-> **Feature File:** [BOT-023](status-and-inbox/status-json-open-item.md)
-
-### BOT-195 | Status names a failed intake's last exit
-
-#### Description
-Verify status names a loaded intake and its last non-zero exit code.
-
-#### Scenario Contract
-Prompt: `Tell me why the loaded ClickUp intake is not running cleanly.`
-
-Expected signals: status prints `note: intake:clickup is loaded and its last run exited with code 4` and the focused test exits 0.
-
-#### Test Execution
-> **Feature File:** [BOT-195](status-and-inbox/intake-failure-note.md)
-
-### BOT-196 | Rebuild keeps only the newest done requests
-
-#### Description
-Verify status index rebuild retains only the newest done requests within its bound.
-
-#### Scenario Contract
-Prompt: `Keep the newest completed requests and preserve anything still in another queue state.`
-
-Expected signals: done requests `rq-b.json` and `rq-c.json` remain. `rq-a.json` is removed. Claimed, seen and quarantine fixtures remain. The focused test exits 0.
-
-#### Test Execution
-> **Feature File:** [BOT-196](status-and-inbox/done-request-retention.md)
+These check the interactive first-run setup contract when the operator declines a step, the CLI's short help, the old verb names that keep working and the capability report that joins the feature catalogs to a test run.
 
 ### BOT-183 | The capability report reads pass only when every listed test passed, fail on a failure and not run otherwise
 
@@ -639,158 +255,52 @@ Prompt: `Which of my bot features actually have passing tests right now?`
 Expected signals: `foundations/capability-report ... pass`, `requests/request-queue ... pass automated 5/5`, `terminal-screen/terminal-screen ... fail`, `features 45: pass 2, fail 1, not run 42` with `report: exit=1`, and `no results: 45 not run of 45`.
 
 #### Test Execution
-> **Feature File:** [BOT-183](status-and-inbox/capability-report-rows.md)
+> **Feature File:** [BOT-183](foundations/capability-report-rows.md)
 
-### BOT-219 | bots list shows every bot once in its most urgent group
-
-#### Description
-
-Verify `bots list` places every bot once in its most urgent group in text and in JSON and under `--state`.
-
-#### Scenario Contract
-Prompt summary: `Show me every bot once in its most urgent group.`
-
-Expected signals: five JSON rows with distinct ids in group order and `unique true` and `--state needs_you` with only the parked bot and `--state urgent` with exit 2.
-
-#### Test Execution
-> **Feature File:** [BOT-219](status-and-inbox/bots-list-groups.md)
-
-### BOT-220 | bots show prints one timeline and --follow prints steps as they happen
+### BOT-201 | A declined first-run setup step returns one waiting result
 
 #### Description
-
-Verify `bots show` joins one bot messages and runs and items into one timeline and `--follow` prints a run steps as they land.
+Verify declining the config write reports the waiting step once, exits 5 and does not print the no-tty `nothing changed` message.
 
 #### Scenario Contract
-Prompt summary: `Show me the whole story of my bot and follow its next run live.`
+Prompt: `Start setting up this checkout, but leave the config unwritten when it asks.`
 
-Expected signals: A text timeline with the human message and one open item and JSON summaries that add the answered item only under `--answered` and a follow log with the run heading and the task before the run ends.
+Expected signals: `bots: setup-waiting: config: setup-waiting` with `exit=5`, no `bots: nothing changed` line and `config absent exit=0`.
 
 #### Test Execution
-> **Feature File:** [BOT-220](status-and-inbox/bots-show-timeline.md)
+> **Feature File:** [BOT-201](foundations/first-run-setup-declined-step-waits.md)
+
+### BOT-202 | The short help names the daily verbs and help all names every verb
+
+#### Description
+Verify `bots --help` fits in 40 lines with the daily verbs, `bots help all` names every verb and an unknown verb exits 2 with the short help.
+
+#### Scenario Contract
+Prompt: `Which bots commands do I need day to day, and where is the full list?`
+
+Expected signals: a short help of 40 lines or fewer naming `list`, `show`, `run`, `stop`, `chat`, `answer`, `schedule` and `setup`; the full help naming `secret`, `intake`, `workflow` and `grants`; `bots: unknown verb: teleport` with `exit=2`.
+
+#### Test Execution
+> **Feature File:** [BOT-202](foundations/short-help-and-help-all.md)
+
+### BOT-203 | An old read name prints one notice and the same rows
+
+#### Description
+Verify `bots status` and `bots activity` print one stderr line naming `bots list`, `--json` prints none and piped bare `bots` prints what `bots list` prints.
+
+#### Scenario Contract
+Prompt: `I still type bots status out of habit. Does that keep working?`
+
+Expected signals: `bots: 'status' is now 'bots list'; the old name keeps working` on stderr with `exit=0`, a notice count of `0` under `--json`, and `same=0` for bare `bots` against `bots list`.
+
+#### Test Execution
+> **Feature File:** [BOT-203](foundations/old-verb-names-notice.md)
 
 ---
 
-## 14. CONVERSATIONS (`BOT-026..BOT-034`, `BOT-077..BOT-089`, `BOT-096`, `BOT-105`, `BOT-110..BOT-117`)
+## 9. CONVERSATIONS (`BOT-077..BOT-089`, `BOT-105`)
 
-32 scenarios on `bots chat`. Eighteen drive the CLI: one message and its transcript, the at-bot address, the parked answer and its scope, the grants on the item, the two proposals, the two channel paths, a fixture conversation sent to a busy bot, a three-turn fixture conversation on each of Telegram, Slack, Signal and WhatsApp through the transport's local stand-in, the reset that keeps memory, the list and search, the delete and prune, and a message queued behind a running one. The rest are conversations an operator holds in the terminal screen: the first send, the working state, a long markdown reply, a reply holding a link, a refused and a failed send, several turns, switching bots, copying a reply, scrolling a long thread, the seeded fixture transcripts and two live bot conversations on a real model.
-
-### BOT-026 | A chat message appends one human and one bot message
-
-#### Description
-Verify a chat message appends one human and one bot message.
-
-#### Scenario Contract
-Prompt: `Send my bot a message and show me it answered, with the conversation saved.`
-
-Expected signals: `pb-chat › stub done` with `exit=0`, a transcript object carrying `"version":1` and two messages whose `role` values are `human` and `bot`, a line count of `2` and one `pb-chat` record.
-
-#### Test Execution
-> **Feature File:** [BOT-026](conversations/chat-appends-one-message.md)
-
-### BOT-027 | An at-bot address routes the message and an unknown bot is refused
-
-#### Description
-Verify an at-bot address routes the message and an unknown bot is refused.
-
-#### Scenario Contract
-Prompt: `Send this to my other bot, and tell me when I name a bot that does not exist.`
-
-Expected signals: the first send prints `pb-other › stub done` with `exit=0`, the second prints `bots: bot-unknown: pb-missing` with `exit=4`, the transcript holds two messages whose `botId` is `pb-other` and the line count is `2`.
-
-#### Test Execution
-> **Feature File:** [BOT-027](conversations/at-bot-routing.md)
-
-### BOT-028 | A parked chat run is answered with scope once and the resume replies
-
-#### Description
-Verify a parked chat run is answered with scope once and the resume replies.
-
-#### Scenario Contract
-Prompt: `My bot asked me something in chat. Answer it and let it finish, then show me the whole exchange.`
-
-Expected signals: the send exits 5 with `pb-ask › needs you: Keep the parked edit? (item <item id>)` and `bots: answer it with: bots answer <item id> <text>`, the item's `answer.scope` is `once`, the answer prints `resume request <request id> enqueued` with `exit=0`, the drain prints `<request id> ran` and the transcript holds three messages.
-
-#### Test Execution
-> **Feature File:** [BOT-028](conversations/park-answer-scope-once.md)
-
-### BOT-029 | A denied scope records a denial and an unsupported scope is refused
-
-#### Description
-Verify a denied scope records a denial and an unsupported scope is refused.
-
-#### Scenario Contract
-Prompt: `I said no to my bot twice. Show me both refusals were recorded as refusals, and that a scope it does not support is rejected instead of stored.`
-
-Expected signals: the first answer exits 0 and its grant reads `deny`, the `--scope conversation` answer exits 2 with `bots: grant-scope-unsupported` and the item stays open, the bare `no` answer exits 0 and its grant reads `deny`, and both run records carry a `request.grant` object whose scope is `deny`.
-
-#### Test Execution
-> **Feature File:** [BOT-029](conversations/scope-deny-and-unsupported.md)
-
-### BOT-030 | The grant rides on the item, on the inbox line and on the resumed run
-
-#### Description
-Verify the grant rides on the item, on the inbox line and on the resumed run.
-
-#### Scenario Contract
-Prompt: `Before I answer my bot, show me what kind of action it is asking about. Then show me the same thing after I answer.`
-
-Expected signals: the plain inbox line carries the action kind, the rung and `-` for the scope, the JSON row carries a `grants` object with six keys, the copied item lists with `grants` reading `null`, and the resumed run's `request.grant` names the same item id and kind.
-
-#### Test Execution
-> **Feature File:** [BOT-030](conversations/grants-on-the-item.md)
-
-### BOT-031 | A remember line becomes a proposal and only confirm appends it
-
-#### Description
-Verify a remember line becomes a proposal and only confirm appends it.
-
-#### Scenario Contract
-Prompt: `My bot wants to remember something. Show me the proposal, refuse a bad answer, then let me confirm one and reject another.`
-
-Expected signals: the run ends `completed` with exit 0, the inbox lists one `memory-proposal` item under `memory-proposals` with both options, the bad answer exits 4 with `review-answer-invalid`, the confirm appends one entry naming the operator and `bot:pb-ask`, and the reject leaves the entry count unchanged.
-
-#### Test Execution
-> **Feature File:** [BOT-031](conversations/memory-proposal-confirm.md)
-
-### BOT-032 | A skill proposal writes a draft and a review item, and a stale target is refused
-
-#### Description
-Verify a skill proposal writes a draft and a review item, and a stale target is refused.
-
-#### Scenario Contract
-Prompt: `My bot wrote something worth keeping as a skill. Draft it, show me the draft, then refuse it because I changed the file in the meantime.`
-
-Expected signals: the propose exits 0 and prints the proposal folder, `proposal.json` holds six keys with `revisionRead` reading `null`, the inbox lists one `skill-proposal` item under `skill-proposals`, the unknown run id exits 4 with `run-record-missing`, and the answer exits 4 with `proposal-stale` while the item stays open.
-
-#### Test Execution
-> **Feature File:** [BOT-032](conversations/skill-proposal-review.md)
-
-### BOT-033 | A link code needs a roster owner, and a terminal chat answers a prompt by number
-
-#### Description
-Verify a link code needs a roster owner, and a terminal chat answers a prompt by number.
-
-#### Scenario Contract
-Prompt: `Link my terminal chat to my bot, then answer its question with a number and let it finish.`
-
-Expected signals: the send exits 4 with `channel-unlinked`, the first link exits 4 with `channel-roster-missing`, the second link prints six digits, the pending code names the operator as its actor, the prompt prints with numbered choices, the `1` answers the item with the scope `once` and the drain prints one `ran` line.
-
-#### Test Execution
-> **Feature File:** [BOT-033](conversations/channel-link-and-reply.md)
-
-### BOT-034 | A chat whose actor left the roster cannot answer an item
-
-#### Description
-Verify a chat whose actor left the roster cannot answer an item.
-
-#### Scenario Contract
-Prompt: `I removed myself from the channel roster. Show me my chat can no longer answer my bot, and that the bot is still waiting.`
-
-Expected signals: the list prints one owner and one member, the last-owner removal exits 4 with `channel-roster-owner`, the answer prints reply M14 for the operator and exits 0, the item is still open with a null answer and the drain prints no `ran` line.
-
-#### Test Execution
-> **Feature File:** [BOT-034](conversations/channel-non-approver.md)
+These are conversations an operator holds in the terminal screen: the first send, the working state, a long markdown reply, a reply holding a link, a refused and a failed send, several turns, switching bots, copying a reply, scrolling a long thread, the seeded fixture transcripts and two live bot conversations on a real model. The `bots chat` scenarios of the CLI stand in the execution mode.
 
 ### BOT-077 | The first chat send draws the human turn, the working line and the reply
 
@@ -963,19 +473,6 @@ Focused test signal: `tx_06_a_failed_send_draws_no_resend_key_on_another_convers
 #### Test Execution
 > **Feature File:** [BOT-089](conversations/chat-failed-line-stays-with-its-conversation.md)
 
-### BOT-096 | A chat message to a busy bot waits and is answered once the bot is free
-
-#### Description
-Verify a fixture conversation's first line, sent while its bot is inside another run, waits with no reply and no quarantine and gets one answer after the run, and that its second line is answered at once.
-
-#### Scenario Contract
-Prompt: `I wrote to my bot while it was still busy with a job. Make sure my message gets one answer when it is free, and nothing is thrown away.`
-
-Expected signals: the first send prints `· pb-chatwait · working…` and `bots: pb-chatwait is busy with another run; your message waits and runs when it is free`, no `pb-chatwait ›` line and `exit=6`. The watched folder holds one request with `"attempts": 0`, `"deferrals": 1` and a `"notBefore"`. The transcript then holds one message, `human`. The drain after the run prints `<request id> ran` with `exit=0`, and the transcript holds `human,bot`. The second send prints `pb-chatwait › <reply>` and `exit=0`, and the transcript holds `human,bot,human,bot`. The quarantine folder lists nothing.
-
-#### Test Execution
-> **Feature File:** [BOT-096](conversations/chat-to-busy-bot-waits.md)
-
 ### BOT-105 | A markdown link in a reply draws its text and then its target, and the target opens
 
 #### Description
@@ -989,237 +486,9 @@ Expected signals: both replies draw a row holding `the handbook (https://example
 #### Test Execution
 > **Feature File:** [BOT-105](conversations/chat-markdown-links.md)
 
-
-### BOT-110 | A Telegram chat follows its own conversation across three turns
-
-#### Description
-Verify a three-line fixture conversation sent through the Telegram transport's local stand-in is stored in one conversation and each later run is handed the earlier lines and their replies.
-
-#### Scenario Contract
-Prompt: `I talk to my bot on Telegram. When I ask a follow-up, it should remember what I said a moment ago in the same chat.`
-
-Expected signals: one conversation id per turn, three drains naming `ran`, roles `human,bot,human,bot,human,bot`; stub prompts holding turn 1 in 3 runs and a reply in 2; live replies naming teal and Ada.
-
-#### Test Execution
-> **Feature File:** [BOT-110](conversations/telegram-chat-follows-its-history.md)
-
-
-### BOT-111 | A Slack chat follows its own conversation across three turns
-
-#### Description
-Verify the same fixture conversation on Slack, and that a line sent inside a thread is a conversation of its own answered in that thread.
-
-#### Scenario Contract
-Prompt: `I talk to my bot on Slack. When I ask a follow-up, it should remember what I said a moment ago in the same chat.`
-
-Expected signals: three answered pairs in the chat, a thread id with `-t`, the thread's delivery `slack:D0STANDIN1#1764104800.000100`, and with the stub a thread prompt holding no chat line.
-
-#### Test Execution
-> **Feature File:** [BOT-111](conversations/slack-chat-follows-its-history.md)
-
-
-### BOT-112 | A Signal chat follows its own conversation across three turns
-
-#### Description
-Verify the same fixture conversation on Signal through the transport's local stand-in.
-
-#### Scenario Contract
-Prompt: `I talk to my bot on Signal. When I ask a follow-up, it should remember what I said a moment ago in the same chat.`
-
-Expected signals: three answered pairs in one conversation, the stub counts 3 and 2, live replies naming teal and Ada.
-
-#### Test Execution
-> **Feature File:** [BOT-112](conversations/signal-chat-follows-its-history.md)
-
-
-### BOT-113 | A WhatsApp chat follows its own conversation across three turns
-
-#### Description
-Verify the same fixture conversation on WhatsApp through the transport's own webhook on a loopback port.
-
-#### Scenario Contract
-Prompt: `I talk to my bot on WhatsApp. When I ask a follow-up, it should remember what I said a moment ago in the same chat.`
-
-Expected signals: three answered pairs in one conversation, the stub counts 3 and 2, live replies naming teal and Ada.
-
-#### Test Execution
-> **Feature File:** [BOT-113](conversations/whatsapp-chat-follows-its-history.md)
-
-
-### BOT-114 | A chat reset clears its conversation and keeps the bot's memory
-
-#### Description
-Verify `/reset` from a chat and `bots chat --reset` remove only the conversation file, the next message starts fresh, a bot run cannot reset, and the memory file keeps its bytes.
-
-#### Scenario Contract
-Prompt: `Clear what I said to my bot in this chat and start over, but keep what it remembers about me.`
-
-Expected signals: `History cleared. Memory kept.`, an empty roles line, `memory unchanged` twice, `child-write-refused` with `exit=2` in a bot run and `removed pb-chat` outside it, and an empty roles line after a reset sent while a run works.
-
-#### Test Execution
-> **Feature File:** [BOT-114](conversations/chat-reset-keeps-memory.md)
-
-
-### BOT-115 | Chat list names each conversation's channel and search finds stored text literally
-
-#### Description
-Verify the list prints a channel column and the search is literal, case-insensitive, newest first, under one second and open inside a bot run.
-
-#### Scenario Contract
-Prompt: `Which of my bot's chats mentioned the deploy? Show me the lines, from Telegram and from the shell.`
-
-Expected signals: list rows with `cli` and `telegram`, `human hits: 2`, `pattern hits: 0`, `search ms:` under 1000 and the in-run search exiting 0.
-
-#### Test Execution
-> **Feature File:** [BOT-115](conversations/chat-list-and-search.md)
-
-
-### BOT-116 | Chat delete removes one conversation and prune removes only the old ones
-
-#### Description
-Verify a prune with a missing or bad day count exits 2 before any remove, a bot run may not prune, the prune removes only old conversations and the delete one named conversation.
-
-#### Scenario Contract
-Prompt: `Delete my standup chat with the bot, and clear out any of its conversations older than a month.`
-
-Expected signals: four refusals with `exit=2` and three files left, `removed old-talk`, `removed standup`, and a final list of one row.
-
-#### Test Execution
-> **Feature File:** [BOT-116](conversations/chat-delete-and-prune.md)
-
-
-### BOT-117 | A chat message queued behind a running one sees that run's reply
-
-#### Description
-Verify a second line sent while the first line's run works is answered with the first reply in view and its own line last.
-
-#### Scenario Contract
-Prompt: `I asked my bot something and sent a follow-up before it answered. The follow-up should be answered knowing the first answer.`
-
-Expected signals: `first run still working`, roles `human,human,bot` then `human,human,bot,bot`, the stub order line `true`, a live second reply naming the first reply's fruit, then two lines sent before any run answered in send order, and a line sent while the bot is busy answered before the later line of its chat.
-
-#### Test Execution
-> **Feature File:** [BOT-117](conversations/queued-message-sees-reply-ahead.md)
-
 ---
 
-## 15. ROUTINES (`BOT-035..BOT-039`)
-
-Five scenarios on the routine block, the cron slot computed from the current clock, the until check, the fifteen-minute floor and fatigue after ten failures.
-
-### BOT-035 | A routine block renders on the routines verb and its conflicts are refused
-
-#### Description
-Verify a routine block renders on the routines verb and its conflicts are refused.
-
-#### Scenario Contract
-Prompt: `Show me every routine in this repo with what it does and when it runs, then tell me why these two bots are rejected.`
-
-Expected signals: the empty list exits 0, the valid bot renders one row with its what, its summary, `act` and its until, the JSON object carries all twelve fields and the two conflicts exit 4 with `definition-malformed` naming `routine-trigger-conflict` and `routine-tell-with-targets`.
-
-#### Test Execution
-> **Feature File:** [BOT-035](routines/routine-block-renders.md)
-
-### BOT-036 | A cron start fires at the slot computed from the current clock
-
-#### Description
-Verify a cron start fires at the slot computed from the current clock.
-
-#### Scenario Contract
-Prompt: `Set my bot to run two minutes from now, wait for it, and show me it actually ran. Then show me why a one-minute schedule is rejected.`
-
-Expected signals: the summary names the computed hour and minute, the install holds the job disabled and prints a next-fire line reading `UNKNOWN`, one run record exists after the slot and the one-minute cron is refused `routine-floor-15-minutes` by the checker with exit 1 and by the install with exit 4.
-
-#### Test Execution
-> **Feature File:** [BOT-036](routines/cron-start-fires-at-computed-slot.md)
-
-### BOT-037 | An until check sets completed only when it exits zero
-
-#### Description
-Verify an until check sets completed only when it exits zero.
-
-#### Scenario Contract
-Prompt: `My bot should stop once its summary exists. Run it until that happens, then show me it refuses to run again.`
-
-Expected signals: the first record carries `until.met` false, the second carries true with `untilMetAt` stamped, the routine row reads `completed`, the next run exits 4 with `routine-completed` and the prose-only bot exits 0 and stays enabled and the two malformed bots exit 4 with `definition-malformed` naming their own reason.
-
-#### Test Execution
-> **Feature File:** [BOT-037](routines/until-outcome-completes.md)
-
-### BOT-038 | A cron under fifteen minutes is refused by the checker and by the install
-
-#### Description
-Verify a cron under fifteen minutes is refused by the checker and by the install.
-
-#### Scenario Contract
-Prompt: `Show me the shortest schedule my bot is allowed to have, and that anything faster is rejected before it is installed.`
-
-Expected signals: the checker prints `FAIL: routine-floor-15-minutes` for the five-minute and fourteen-minute bots and exits 1, the installer exits 4 with `routine-floor-15-minutes` for both, the fifteen-minute bot installs with exit 0 and the list holds one row.
-
-#### Test Execution
-> **Feature File:** [BOT-038](routines/floor-fifteen-minutes.md)
-
-### BOT-039 | Ten consecutive failures fatigue a bot and one enable brings it back
-
-#### Description
-Verify ten consecutive failures fatigue a bot and one enable brings it back.
-
-#### Scenario Contract
-Prompt: `My bot keeps failing. Show me it stops after ten tries, then turn it back on and show me it runs again.`
-
-Expected signals: the tenth run sets `switch` to `fatigued` with `failureStreak` reading `10`, the inbox lists the first failure's notice and the tenth run's fatigue item under `pb-fail`, the next run exits 4 with `routine-fatigued`, the enable exits 0 and answers the fatigue item, and the row returns to `enabled` with a zero streak.
-
-#### Test Execution
-> **Feature File:** [BOT-039](routines/fatigue-after-ten-failures.md)
-
----
-
-## 16. ACTIVITY (`BOT-040..BOT-042`)
-
-Three scenarios on the grouped activity view, the JSON inbox fields and the actor on the answer and the record.
-
-### BOT-040 | Activity prints its rows under the seven ids in one fixed order
-
-#### Description
-Verify activity prints its rows under the seven ids in one fixed order.
-
-#### Scenario Contract
-Prompt: `Show me everything my bots are doing, grouped, and in the same order every time.`
-
-Expected signals: the plain output carries the groups `needs_you`, `done`, `stopped` and `failed` in that order with no `working`, `scheduled` or `recurring` heading, and the JSON output carries the same four groups with `id`, `title` and `rows`, each row carrying `botId`, `identity`, `state`, `at`, `actor`, `runId`, `schedule`, `reason`, `detail` and `progress`.
-
-#### Test Execution
-> **Feature File:** [BOT-040](activity/activity-groups-seven-ids.md)
-
-### BOT-041 | The JSON inbox carries eleven fields and hides an answered item until all is asked
-
-#### Description
-Verify the JSON inbox carries eleven fields and hides an answered item until all is asked.
-
-#### Scenario Contract
-Prompt: `Show me my open questions as JSON, then show me the one I answered, then show me one that timed out.`
-
-Expected signals: the first read carries one row with eleven fields, the second carries no row, the third carries the answered row with its answer, and the fourth carries the copied row reading `expired`.
-
-#### Test Execution
-> **Feature File:** [BOT-041](activity/inbox-json-item-fields.md)
-
-### BOT-042 | The actor rides on the run record and the answer names its approver
-
-#### Description
-Verify the actor rides on the run record and the answer names its approver.
-
-#### Scenario Contract
-Prompt: `Show me who asked for each run and who approved it, and show me a script cannot pretend to be someone else.`
-
-Expected signals: the first record's `actor` is the OS user, the foreign `--as` exits 2 with `bots: --as needs a tty`, the self `--as` exits 0, the resumed record carries `actor` and `answeredBy`, and the activity row prints the actor.
-
-#### Test Execution
-> **Feature File:** [BOT-042](activity/actor-on-answer-and-record.md)
-
----
-
-## 17. TERMINAL SCREEN (`BOT-043..BOT-045`, `BOT-059..BOT-076`, `BOT-090`, `BOT-094..BOT-095`, `BOT-100..BOT-104`, `BOT-120..BOT-130`, `BOT-182`, `BOT-185..BOT-194`, `BOT-199`)
+## 10. TERMINAL SCREEN (`BOT-043..BOT-045`, `BOT-059..BOT-066`, `BOT-068..BOT-076`, `BOT-090`, `BOT-094..BOT-095`, `BOT-100..BOT-104`, `BOT-120..BOT-121`, `BOT-123..BOT-126`, `BOT-128..BOT-130`, `BOT-152`, `BOT-182`, `BOT-185..BOT-194`, `BOT-199`)
 
 49 scenarios. BOT-043 to BOT-045 cover the `ui` refusal, the inbox pane keys and the drawn key set and run without a tty. BOT-059 to BOT-076 have an operator open `bots-ui` and press the keys: start-up, the welcome forms, the composer, the notice row, the open bots order, help and the command menu, the detail view, mono and ASCII, markdown, status signals, the mouse, selection and copy, links, small terminals and the phone sizes. BOT-090 checks that a long link costs one OSC 8 pair per row. BOT-094 and BOT-095 are the two real-window checks the operator runs, each with a headless part an agent runner can run, so a run with no display records the window turns `SKIP` and reports the frames it read. BOT-100 to BOT-104 cover the keys that take the operator to what needs them: the next-waiting key and the answer that leaves its receipt, the bots list in attention order with its click and keys, the unseen-run mark, the notice that names the item and the foot of the conversation page with the list's own key row. BOT-120 checks the frame itself: the transcript opening on a blank row with the day line under it, the input between two rules at the foot when no question holds the keys and the two footer lines under it, with no header line, no bots column, no tab row and no status bar, at two sizes and under mono and ASCII. BOT-121 keeps the picked row in view when the list outgrows the window and counts the rows it hides and BOT-123 lists every defined bot with a never-run bot last. BOT-124 checks the reason a failed row names and the age a new run gives the done row, BOT-125 the no-motion switch and BOT-126 the quotes, task items, tables and rules a chat reply draws. BOT-128 checks the marker under a reply taller than the transcript, BOT-129 that a colour-scheme report the screen never asked for costs no key, BOT-130 the stop verb, the working row's progress and the count of what waits elsewhere, BOT-182 the verified release download of `bots ui --download` and BOT-185 the open-transcript chat look read headless from tmux in Claude Code's dark style: the ruled input, the two footer lines, the band behind your own line, no tab row at all, the icons and the ASCII stand-ins. BOT-186 checks that Esc stops the chat's own send, draws it as stopped by you and leaves another bot's run alone and BOT-187 that the working line names the step the send's run reached beside the seconds. BOT-188 checks that plain `bots ui` draws in the current terminal, that a window opens only for a named terminal at a desktop and that a named terminal runs in place inside tmux, without a TTY, over SSH and inside a window it opened and BOT-189 the setup check's font row and its install after a yes. BOT-190 checks the health page `Alt+E` opens, with its calm line and the block a held bot gets and BOT-191 the focus reports that keep a run new and the bell quiet while the operator looks at the screen. BOT-192 checks the span a working run has worked and the `needs a look` of a dead run's leftover child, BOT-193 the command menu's `answer` entries for waiting questions and its first-letters match, BOT-194 the menu's `ask why` entry that opens Chat on a failed run with an unsent question and sets a typed draft aside and BOT-199 that the quarantine cause line takes priority over an earlier generic chat warning.
 
@@ -1704,6 +973,18 @@ Expected signals: `pb-slow` stands in the list with the reply dot `●`, the sta
 #### Test Execution
 > **Feature File:** [BOT-130](terminal-screen/run-progress-elsewhere-and-stop.md)
 
+### BOT-152 | bots ui --bell-failed and --no-motion pass their switches to the screen binary
+
+#### Description
+Verify `--bell-failed` and `--no-motion` reach the binary when typed and not otherwise.
+
+#### Scenario Contract
+Prompt: `Ring the bell when one of my bots fails.`
+
+Expected signals: `argv:` with `--bell-failed` for the first open, without it for the second, and with `--no-motion` for the third.
+
+#### Test Execution
+> **Feature File:** [BOT-152](terminal-screen/ui-bell-failed-passthrough.md)
 
 ### BOT-182 | bots ui --download installs a verified release binary after a typed yes, and refuses a tampered one with nothing installed
 
@@ -1757,8 +1038,6 @@ Expected signals: every working row read starts on one blank, a star frame and `
 #### Test Execution
 > **Feature File:** [BOT-187](terminal-screen/chat-send-progress.md)
 
----
-
 ### BOT-188 | bots ui draws in the current terminal and opens a window only for a named terminal
 
 #### Description
@@ -1771,8 +1050,6 @@ Expected signals: `default: exit=7` with `--nerd-font` passed, `no tty: exit=7`,
 
 #### Test Execution
 > **Feature File:** [BOT-188](terminal-screen/ui-own-window.md)
-
----
 
 ### BOT-189 | The setup check names JetBrainsMono Nerd Font and offers its install only after a yes
 
@@ -1867,586 +1144,9 @@ Expected signals: the selected line reads `bots: abc123 quarantined: target-mism
 
 ---
 
-## 18. WORKING PLACE (`BOT-046..BOT-047`)
+## 11. BOT IDENTITY (`BOT-170..BOT-179`)
 
-Two scenarios on the working-place line the prompt carries and the branch and tree status prints.
-
-### BOT-046 | The prompt names the working place, its branch and the run folder
-
-#### Description
-Verify the prompt names the working place, its branch and the run folder.
-
-#### Scenario Contract
-Prompt: `Show me what my bot is told about where it works, for a shared run, a worktree run and a detached checkout.`
-
-Expected signals: the shared line names the checkout and its branch, the worktree line names the tree, the detached line carries no branch clause, and each record's `evidence.branch` matches its line.
-
-#### Test Execution
-> **Feature File:** [BOT-046](working-place/working-place-line.md)
-
-### BOT-047 | Status prints the branch and the worktree the last run recorded
-
-#### Description
-Verify status prints the branch and the worktree the last run recorded.
-
-#### Scenario Contract
-Prompt: `Show me which branch and which tree each of my bots last ran on, including the one that never ran.`
-
-Expected signals: the shared row carries `branch <name>`, the worktree row carries `worktree <path>`, every JSON row carries both keys as a string or null, the row whose run was refused carries neither part and the index reports schema version `2`.
-
-#### Test Execution
-> **Feature File:** [BOT-047](working-place/status-branch-and-worktree.md)
-
----
-
-## 19. MEMORY (`BOT-048..BOT-050`)
-
-Three scenarios on `remember`, the injected memory block and the file bounds.
-
-### BOT-048 | Remember appends one line, lists it and forgets it by id
-
-#### Description
-Verify remember appends one line, lists it and forgets it by id.
-
-#### Scenario Contract
-Prompt: `Remember two things for me, show me the list, then forget the first one and show me the list again.`
-
-Expected signals: each append prints its 1-based index, the list prints both entries with their 8-hex ids and the file path with counts, the JSON object carries seven keys and an `id` on each entry, the forget by id prints the removed entry's id, the number and the unknown id each exit 2 and the second list holds no entry.
-
-#### Test Execution
-> **Feature File:** [BOT-048](memory/remember-appends-and-lists.md)
-
-### BOT-049 | The memory block reaches the prompt and a false flag keeps it out
-
-#### Description
-Verify the memory block reaches the prompt and a false flag keeps it out.
-
-#### Scenario Contract
-Prompt: `Show me my notes reaching my bot, then show me a bot that is told to ignore them.`
-
-Expected signals: the first prompt carries two `<memory file="...">` blocks with the shared one first, the second carries none, the third exits 4 with `memory-invalid`, and the fourth carries the shared block alone.
-
-#### Test Execution
-> **Feature File:** [BOT-049](memory/memory-block-injected.md)
-
-### BOT-050 | The memory file refuses a sixty-first entry, a long text and an unsafe bot id
-
-#### Description
-Verify the memory file refuses a sixty-first entry, a long text and an unsafe bot id.
-
-#### Scenario Contract
-Prompt: `Fill my notes to the limit, show me the next one is refused, and show me the file is private.`
-
-Expected signals: the append past the bound exits 4 with `memory-full` naming the path and both counts and the forget command that frees a line, the two checksums match, the long text exits 2 with `memory-entry-too-long`, the folder reads `700` and the file `600`, and the unsafe id is refused `bot-id-invalid` with exit 2.
-
-#### Test Execution
-> **Feature File:** [BOT-050](memory/memory-bound-refuses.md)
-
----
-
-## 20. APPS (`BOT-051..BOT-052`)
-
-Two scenarios on the apps filter and an unknown server name.
-
-### BOT-051 | A bot's apps filter the run's utcp config and reach the child
-
-#### Description
-Verify a bot's apps filter the run's utcp config and reach the child.
-
-#### Scenario Contract
-Prompt: `Show me my bot only gets the two servers it asked for, and show me the file it actually reads.`
-
-Expected signals: the first run's filtered config holds two templates, its record carries the two names and its environment names the filtered path, and the second run's filtered config holds none and its record carries an empty list.
-
-#### Test Execution
-> **Feature File:** [BOT-051](apps/apps-filter-utcp-config.md)
-
-### BOT-052 | An unknown app name is refused by name and the checker fails on it
-
-#### Description
-Verify an unknown app name is refused by name and the checker fails on it.
-
-#### Scenario Contract
-Prompt: `I typed the server names wrong. Show me every name you cannot find, and show me the checker catches it before the bot runs.`
-
-Expected signals: the first run exits 4 with both unknown names in the detail, the checker prints one `FAIL:` line naming `apps-unknown-server` and exits 1, both malformed bots exit 4 with `apps-invalid`, and the shared bot exits 4 with `apps-unenforceable`.
-
-#### Test Execution
-> **Feature File:** [BOT-052](apps/apps-unknown-server.md)
-
----
-
-## 21. VAULT (`BOT-053..BOT-055`)
-
-Three scenarios on `secret set`, the secret reaching the child and the redaction of a printed secret.
-
-### BOT-053 | Secret set reads stdin, list prints no value and forget is idempotent
-
-#### Description
-Verify secret set reads stdin, list prints no value and forget is idempotent.
-
-#### Scenario Contract
-Prompt: `Store a token for me, show me the list without showing the token, then remove it twice.`
-
-Expected signals: the store exits 0, the list names the entry and prints no value, the argument form exits 2, the empty value exits 2 with `secret-empty`, both forgets exit 0 and the closed stdin exits 2 with `secret-no-input`.
-
-#### Test Execution
-> **Feature File:** [BOT-053](vault/secret-set-and-list.md)
-
-### BOT-054 | A named secret reaches the child environment and the record names it
-
-#### Description
-Verify a named secret reaches the child environment and the record names it.
-
-#### Scenario Contract
-Prompt: `Give my bot its token, show me it arrived, and show me the record names the token without holding it.`
-
-Expected signals: the first run exits 0, the receipt carries `SKILLED_BOT_SECRET_PB_TOKEN` with the value, the record's `posture.secretsUsed` reads `["pb-token"]`, the absent name exits 4 with `secret-unknown` and the malformed name is refused `secret-name-invalid`.
-
-#### Test Execution
-> **Feature File:** [BOT-054](vault/secret-reaches-child.md)
-
-### BOT-055 | A secret printed by the child is redacted and the run is not delivered
-
-#### Description
-Verify a secret printed by the child is redacted and the run is not delivered.
-
-#### Scenario Contract
-Prompt: `My bot printed its token by accident. Show me the log is cleaned, the run is held, and a token in the bot file is refused.`
-
-Expected signals: the log line reads the redaction marker rather than the value, the record carries `secret-in-output`, the delivery is withheld, and the second run exits 4 with `body-secret`.
-
-#### Test Execution
-> **Feature File:** [BOT-055](vault/secret-in-output-redacted.md)
-
----
-
-## 22. SKILLS (`BOT-056..BOT-057`)
-
-Two scenarios on the skill block and the two byte caps.
-
-### BOT-056 | A named skill's body reaches the prompt inside its own block
-
-#### Description
-Verify a named skill's body reaches the prompt inside its own block.
-
-#### Scenario Contract
-Prompt: `Give my bot the notes skill, show me the body arrived in its own block, and show me a missing skill is refused.`
-
-Expected signals: the prompt carries one `<skill_content name="pb-notes">` block holding the body, the block sits after the memory block and before the standing body, the missing name exits 4 with `skill-unknown`, and the checker prints one `FAIL:` line naming it.
-
-#### Test Execution
-> **Feature File:** [BOT-056](skills/skills-list-injects-body.md)
-
-### BOT-057 | Both byte caps refuse before the prompt is built
-
-#### Description
-Verify both byte caps refuse before the prompt is built.
-
-#### Scenario Contract
-Prompt: `Show me the skill size caps refusing, tell me which skill crossed the list cap, and show me a duplicate name refused.`
-
-Expected signals: the body at 16,384 bytes runs, the body at 16,385 bytes exits 4 with `skill-too-large`, the list at 20,481 bytes exits 4 with `skills-over-budget` naming `pb-sum-b`, the duplicate exits 4 with `definition-malformed` and the detail `skills-duplicate`, the bad name exits 4 with `definition-malformed` and the detail `skills-name-invalid`, and the checker prints one `FAIL: skills-too-large` line and one `FAIL: skills-over-budget` line.
-
-#### Test Execution
-> **Feature File:** [BOT-057](skills/skills-over-budget.md)
-
----
-
-## 23. CHANNELS (`BOT-058`, `BOT-184`)
-
-Two scenarios: the durable send queue, the `unknown` state and the channel list, with the listener line the list prints, and the step sheet `bots setup channel` prints without inline code marks.
-
-### BOT-058 | A queued send is written before the I/O and an unknown send is never retried
-
-#### Description
-Verify a queued send is written before the I/O and an unknown send is never retried.
-
-#### Scenario Contract
-Prompt: `Show me a send that lands in the queue first, show me an uncertain send is never retried, and show me the queue depth in the channel list.`
-
-Expected signals: one file in `queue/`, the entry holding `unknown`, the stand-in's request log holding one line after two drain passes, the `signal` line of `channel list` holding a `1` and a `listener signal down` line under it, no token value anywhere under `queue/` and `DELIVERY_CHANNELS` holding `desktop` plus every network channel in `CHANNEL_NAMES`.
-
-#### Test Execution
-> **Feature File:** [BOT-058](channels/queue-unknown-not-retried.md)
-
-### BOT-184 | Channel setup prints its step sheet without inline code marks
-
-#### Description
-Verify channel setup prints the sheet's manual steps with the BotFather address bare and no backtick, and writes nothing when the first prompt gets no answer.
-
-#### Scenario Contract
-Prompt: `Set up Telegram for my bots and show me the steps I have to do myself.`
-
-Expected signals: the shipped sheet holding the address in backticks, the printed first step reading `1. Open BotFather at https://t.me/BotFather and send /newbot.`, no backtick in the printed output, the token prompt after the four steps and no channel config under the state root.
-
-#### Test Execution
-> **Feature File:** [BOT-184](channels/setup-sheet-prints-plain.md)
-
----
-## 24. RUN CONTROL (`BOT-140..BOT-155`, `BOT-218`, `BOT-221..BOT-222`)
-
-Nineteen scenarios on controlling and recovering runs: a provider outage that waits, a postcheck that decides the run, a no-update answer that sends nothing, an orphaned claim judged by its dispatch evidence, a resumed run that reopens its harness session, `bots stop`, drain lanes, the stall watchdog and live progress, a routine that continues to its count, `bots activity --explain`, `bots runs show`, the count of items waiting in other repositories, the screen's failed-run bell the notice a chat sender gets when the bot is busy, the opt-in recovery of an interrupted request, and a dead run's child that still works shown in `bots activity` and ended by `bots stop`. BOT-218, BOT-221 and BOT-222 add steering a run in flight, listing and revoking standing grants and approving a workflow file. BOT-140 to BOT-155 each run once with the stub executor and once with `VARIANT=external` on pi DeepSeek V4.1 Flash. BOT-218, BOT-221 and BOT-222 run with the stub only. BOT-140 and BOT-153 carry a scripted test conversation.
-
-### BOT-140 | A run refused by its model provider waits for the provider instead of failing
-
-#### Description
-Verify a provider refusal makes the request wait at least ten minutes with no attempt counted, that the record names the cause, and that a chat sender is told the message waits.
-
-#### Scenario Contract
-Prompt: `My bot hit its usage limit overnight. Do not throw the work away, wait for the provider and tell me.`
-
-Expected signals: stub: `<request id> deferred`, the request with `"waitCause": "provider-unavailable"`, `"attempts": 0` and a not-before time ten minutes on, a record `provider-unavailable | environment | usage limit`, and the chat notice; external: `<request id> ran` and a `converged` record.
-
-#### Test Execution
-> **Feature File:** [BOT-140](run-control/provider-outage-waits.md)
-
-### BOT-141 | A bot's postcheck turns a clean run into a failed one when the check fails
-
-#### Description
-Verify a failing postcheck fails a clean run with `postcheck-failed` and class `author`, and a passing one leaves it completed.
-
-#### Scenario Contract
-Prompt: `Only call my bot's run done when its check passes.`
-
-Expected signals: `failed: postcheck-failed (class author)` with exit 1 for the first, `completed` with exit 0 for the second, and the records to match.
-
-#### Test Execution
-> **Feature File:** [BOT-141](run-control/postcheck-decides-the-run.md)
-
-### BOT-142 | A run that answers with the no-update marker is recorded as no update and delivers nothing
-
-#### Description
-Verify a `[NO-UPDATE]` answer completes the run, records `noUpdate` and shows in the run detail and the explain line.
-
-#### Scenario Contract
-Prompt: `If my bot has nothing new, it should say nothing.`
-
-Expected signals: `completed` with exit 0, a record with `noUpdate=true`, `runs show` with `no update`, and an explain line ending `no-update`.
-
-#### Test Execution
-> **Feature File:** [BOT-142](run-control/no-update-run-sends-nothing.md)
-
-### BOT-143 | A claim whose drain died is retried when it never dispatched and set aside when it may have
-
-#### Description
-Verify an orphan with no dispatch evidence is retried and one with a lease side file naming it is quarantined.
-
-#### Scenario Contract
-Prompt: `My drain crashed mid-pass. Rerun what never started, and set aside what may already have run.`
-
-Expected signals: `<first id> retry` and `<second id> quarantined: claim-orphaned`, the first back in the inbox with `"attempts": 1`, the second in quarantine with a reason file naming the lease side file.
-
-#### Test Execution
-> **Feature File:** [BOT-143](run-control/orphaned-claim-triage.md)
-
-### BOT-144 | An answered run reopens the harness session its question was asked in
-
-#### Description
-Verify the resume of an answered run reopens the session its question was asked in.
-
-#### Scenario Contract
-Prompt: `When I answer my bot's question it should continue where it stopped, not start over.`
-
-Expected signals: exit 5 and a question, then a resume record with `"resumed":true` and the same session id, and with the stub `--resume <id>` in the second call.
-
-#### Test Execution
-> **Feature File:** [BOT-144](run-control/answered-run-reopens-its-session.md)
-
-### BOT-145 | bots stop ends a live run and records it as stopped by the operator
-
-#### Description
-Verify `bots stop` ends a live run, the record names the stop, and a stop with nothing running exits 4.
-
-#### Scenario Contract
-Prompt: `My bot is stuck on a long run. Stop it now.`
-
-Expected signals: `bots: pb-long run <run id> stopped` with exit 0 and the run line `failed: stopped-by-operator (class operator)`. With no live run, `bots stop pb-long` prints `bots: no-live-run: pb-long has no run in flight` with exit 4; `/bots:run stop pb-long` ends `STATUS=OK` and quotes that CLI line.
-
-#### Test Execution
-> **Feature File:** [BOT-145](run-control/stop-ends-a-live-run.md)
-
-### BOT-146 | With drainLanes set, a quick bot runs beside a slow one instead of waiting for it
-
-#### Description
-Verify two bots that cannot collide start within seconds of each other with lanes set, and one after the other without.
-
-#### Scenario Contract
-Prompt: `My quick bot should not wait for the slow one.`
-
-Expected signals: with lanes, the two dispatch times are under 5 seconds apart; without, the second starts after the first ends.
-
-#### Test Execution
-> **Feature File:** [BOT-146](run-control/drain-lanes-run-bots-side-by-side.md)
-
-### BOT-147 | A run that writes nothing for its stall bound is ended as stalled, and a live run shows its progress
-
-#### Description
-Verify a silent run is ended as `stalled` after its bound and that a working row shows its progress.
-
-#### Scenario Contract
-Prompt: `Tell me when my bot is stuck, and stop it when it has been silent too long.`
-
-Expected signals: stub: a working row with `progress` and `no output yet`, then a run ended as `stalled` about 60 seconds in; external: a `cli-pi` bot refused `max_output_mib-unsupported`.
-
-#### Test Execution
-> **Feature File:** [BOT-147](run-control/stall-watchdog-and-progress.md)
-
-### BOT-148 | A routine whose until check is not met continues at once, up to its count
-
-#### Description
-Verify an unmet check queues continuations up to the count and then stops.
-
-#### Scenario Contract
-Prompt: `Keep going until the notes are tidy, but no more than twice.`
-
-Expected signals: a `continue` request after each of the first two runs and none after the third, the first drain exiting 1 with the next continuation waiting, three `converged` records.
-
-#### Test Execution
-> **Feature File:** [BOT-148](run-control/until-continues-to-its-count.md)
-
-### BOT-149 | bots activity --explain prints why each of a bot's rows is where it is
-
-#### Description
-Verify every activity row carries `reason`, `detail` and `progress`, and `--explain` prints the reason as a sentence.
-
-#### Scenario Contract
-Prompt: `Why did my bot fail? Just tell me.`
-
-Expected signals: JSON rows with the three keys, an explain line naming the failure and its class, and the no-activity line for the idle bot.
-
-#### Test Execution
-> **Feature File:** [BOT-149](run-control/activity-explains-each-row.md)
-
-### BOT-150 | bots runs show prints what one run did, its answer included
-
-#### Description
-Verify `runs show` prints a run's exit and answer in text and JSON, and refuses an unknown id.
-
-#### Scenario Contract
-Prompt: `What did my bot answer in its last run?`
-
-Expected signals: `run <run id>`, `exit converged`, an `answer:` block, the same in JSON, and `run-unknown` with exit 4.
-
-#### Test Execution
-> **Feature File:** [BOT-150](run-control/runs-show-one-run.md)
-
-### BOT-151 | bots status --json counts the questions waiting in other repositories without naming them
-
-#### Description
-Verify the status payload counts the other identity's open item and carries none of its text.
-
-#### Scenario Contract
-Prompt: `Does any of my other repositories have a bot waiting on me?`
-
-Expected signals: `waitingElsewhere: [{"identity":"local/bots-other","waiting":1,"checkout":"$W/other"}]` and no question text.
-
-#### Test Execution
-> **Feature File:** [BOT-151](run-control/status-counts-items-elsewhere.md)
-
-### BOT-152 | bots ui --bell-failed and --no-motion pass their switches to the screen binary
-
-#### Description
-Verify `--bell-failed` and `--no-motion` reach the binary when typed and not otherwise.
-
-#### Scenario Contract
-Prompt: `Ring the bell when one of my bots fails.`
-
-Expected signals: `argv:` with `--bell-failed` for the first open, without it for the second, and with `--no-motion` for the third.
-
-#### Test Execution
-> **Feature File:** [BOT-152](run-control/ui-bell-failed-passthrough.md)
-
-### BOT-153 | A chat message to a busy bot says it waits instead of ending with no reply
-
-#### Description
-Verify a chat line to a busy bot prints the waiting notice and is answered by a later drain.
-
-#### Scenario Contract
-Prompt: `I messaged my bot while it was busy. Tell me it will get to it.`
-
-Expected signals: the busy notice with exit 6, then `ran` from the later drain and the roles `human,bot`.
-
-#### Test Execution
-> **Feature File:** [BOT-153](run-control/chat-to-busy-bot-waits.md)
-
-### BOT-154 | A bot that opts in runs an interrupted request again as a recovery that checks what already happened
-
-#### Description
-Verify an opted-in orphan with dispatch evidence is re-queued as a recovery and the recovery run is told what it recovers, while a bot without the key still quarantines.
-
-#### Scenario Contract
-Prompt: `My report bot was interrupted. Run it again, but have it check what it already sent first.`
-
-Expected signals: `<a> retry` and `<b> quarantined: claim-orphaned`, the request naming `r-interrupted`, then a run whose record names `recoveryOf r-interrupted` and whose prompt carries the recovery line.
-
-#### Test Execution
-> **Feature File:** [BOT-154](run-control/opt-in-orphan-recovery.md)
-
-### BOT-155 | A dead run's child that still works shows in bots activity and bots stop ends it
-
-#### Description
-Verify a run killed while its executor child works leaves that child visible as a working `leftover-child` row, holding the bot, and that `bots stop` ends its process group and says so.
-
-#### Scenario Contract
-Prompt: `My bot's runner crashed but something still holds the bot. Show me what and stop it.`
-
-Expected signals: a `working` row with `reason leftover-child`, a second run refused `lease-held`, `bots: pb-held leftover child pid <pid> of run <run id> ended` with exit 0, and a second stop with exit 4.
-
-#### Test Execution
-> **Feature File:** [BOT-155](run-control/leftover-child-shown-and-stopped.md)
-
-### BOT-218 | bots steer sends a message to a run in flight
-
-#### Description
-
-Send one message to a run in flight and refuse a steer when no run is live.
-
-#### Scenario Contract
-Prompt summary: `My bot is going the wrong way. Tell it to use the blue folder instead.`
-
-Expected signals: `bots: pb-long run <run id> steered: <message id>` with exit 0 and `no-live-run` with exit 4 for the idle bot and one queued chat request per accepted steer after the run ends.
-
-#### Test Execution
-> **Feature File:** [BOT-218](run-control/steer-a-running-bot.md)
-
-### BOT-221 | bots grants list and revoke show and end a standing grant
-
-#### Description
-
-Verify `bots grants list` shows a live standing grant and `bots grants revoke` ends it and reopens a question the grant answered.
-
-#### Scenario Contract
-Prompt summary: `Show me the standing grants my bots hold and take the delete grant back.`
-
-Expected signals: `bots: no live grants` before the answer and one grant row after it and an inbox with no open items after a second run and `bots: grant <grant id> revoked; its bot asks again` with `bots: item <second item id> is open again` on revoke and `grant-unknown` with exit 4 on a second revoke.
-
-#### Test Execution
-> **Feature File:** [BOT-221](run-control/grants-list-and-revoke.md)
-
-### BOT-222 | bots workflow approve approves one workflow file by its hash
-
-#### Description
-
-Verify `bots workflow approve` stores and prints the sha256 of one workflow file and refuses a missing file and a bot child.
-
-#### Scenario Contract
-Prompt summary: `Approve this workflow file so the drain can follow its chain.`
-
-Expected signals: `bots: approved workflow pb-pair sha256:<hex>` with exit 0 and the same digest in the JSON form and in the stored approval file and `workflow.file-invalid` with exit 4 for a missing id.
-
-#### Test Execution
-> **Feature File:** [BOT-222](run-control/workflow-approve.md)
-
----
-
-## 25. BOT IDENTITY (`BOT-160..BOT-167`, `BOT-170..BOT-179`)
-
-Eighteen scenarios on who a bot is and what its sessions are called: a conversation named by its first message and renamed by the operator, the title that goes with a reset or a delete, the cut and the secret scan on a title, an alias that addresses a bot and is shown in its replies, the checker's alias uniqueness and the alias in the status payload, an alias addressed from a Telegram chat, the per-bot `AGENTS.md` before the body in every chat, and the approval and size bound that guard it. BOT-170 to BOT-179 carry the same names onto the terminal screen: the bots list and its rows, the detail heads, the first footer line, the command menu's conversation entries, a hostile title, the rename from the menu and its refusals, the at-sign bot names, and two scripted conversations. Each runs once with the stub executor and once with `VARIANT=external` on pi DeepSeek V4.1 Flash, and every chat-facing one carries a scripted test conversation.
-
-### BOT-160 | A conversation is named by its first message and renamed by the operator
-
-#### Description
-Verify a new conversation lists its first message as its title, that `bots chat <id> --rename <title>` replaces it in the list, its JSON and a search, that a title starting with a dash is taken as the title, and that renaming a conversation that does not exist is refused.
-
-#### Scenario Contract
-Prompt: `Name my chat sessions so I can tell them apart, and let me rename one.`
-
-Expected signals: a list line ending `  Plan the release notes for Friday`, `renamed pb-chat: Release notes`, a list line ending `  Release notes`, `json: title=Release notes source=operator`, a search line starting `pb-chat [Release notes]`, `missing: exit=4`, `renamed pb-chat: -draft notes` with `dash: exit=0` and `novalue: exit=2`.
-
-#### Test Execution
-> **Feature File:** [BOT-160](bot-identity/chat-title-and-rename.md)
-
-### BOT-161 | A reset or a delete drops the title with its conversation
-
-#### Description
-Verify `--reset` and `--delete` remove a renamed conversation's title file with it, and the next first message names a reset conversation again.
-
-#### Scenario Contract
-Prompt: `When I clear a chat, drop its old name too.`
-
-Expected signals: `removed pb-chat`, no `pb-chat` file left, a list line ending `  second topic`, `removed standup` and no `standup` file left.
-
-#### Test Execution
-> **Feature File:** [BOT-161](bot-identity/chat-title-goes-with-its-conversation.md)
-
-### BOT-162 | A long first message is cut to a short title and a secret never becomes one
-
-#### Description
-Verify a long first message lists as a title of at most 60 characters ending in an ellipsis, a first message holding a stored value shows no title in the list or the chat loop's opening line, a rename holding it is refused `title-secret`, and a list with an unreadable vault answers with titles withheld.
-
-#### Scenario Contract
-Prompt: `Keep my session names short and never show a secret in one.`
-
-Expected signals: a list line whose title ends with `…` and holds at most 60 characters, a list line for `pb-secret` that ends after its time, `title-secret` with `rename: exit=4` and no copy of the value in the refusal, an opening line naming the long title for `pb-chat` and none for `pb-secret`, and `bots: titles withheld` with `withheld list: exit=0`.
-
-#### Test Execution
-> **Feature File:** [BOT-162](bot-identity/chat-title-cut-and-secret-free.md)
-
-### BOT-163 | An alias addresses a bot like its id and is shown in its replies
-
-#### Description
-Verify `@<alias>` and `bots chat <alias>` reach the bot that carries the alias, the reply and notice show the alias, the records keep the id, and an unknown alias is refused.
-
-#### Scenario Contract
-Prompt: `Let me call my bot by a nickname and address it that way.`
-
-Expected signals: `ada › ` replies with `· ada · working…` notices and exit 0, `bots: bot-unknown: nobody` with exit 4, two records naming `pb-other`, and `list: botId=pb-other alias=ada conversations=pb-other,pb-chat`.
-
-#### Test Execution
-> **Feature File:** [BOT-163](bot-identity/alias-address-and-display.md)
-
-### BOT-164 | The checker refuses a shared alias and an alias that is an id, and status carries the alias
-
-#### Description
-Verify the checker fails `duplicate-alias` and `alias-id-clash`, passes a unique alias, and that `bots status --json` carries the alias on the bot row and in `checkout.aliases`.
-
-#### Scenario Contract
-Prompt: `Stop me from giving two bots the same nickname.`
-
-Expected signals: `FAIL: duplicate-alias` and `FAIL: alias-id-clash` with exit 1, `PASS: alias` with exit 0, and `status: row=ada scope={"pb-two":"ada"}`.
-
-#### Test Execution
-> **Feature File:** [BOT-164](bot-identity/alias-uniqueness-and-status.md)
-
-### BOT-165 | A Telegram chat addresses a bot by its alias
-
-#### Description
-Verify a Telegram line addressed `@<alias>` through the transport's own inbound path is stored and queued under the bot id and answered by the drain.
-
-#### Scenario Contract
-Prompt: `Let me message my bot by its nickname from Telegram.`
-
-Expected signals: `requests=1` on the send, `ran` with exit 0 on the drain, and `stored: human=pb-chat bot=pb-chat count=2`.
-
-#### Test Execution
-> **Feature File:** [BOT-165](bot-identity/telegram-alias-address.md)
-
-### BOT-166 | A bot's AGENTS.md comes before its body in every chat
-
-#### Description
-Verify `bots/<id>/AGENTS.md` reaches every chat run's prompt ahead of the body, the checker reports it, and a real model follows it in each reply.
-
-#### Scenario Contract
-Prompt: `Give my bot a personality file it always follows.`
-
-Expected signals: `PASS: agents-md`, two sends with exit 0, and `prompts with persona before body: 2 of 2` or `replies ending AHOY: 2 of 2`.
-
-#### Test Execution
-> **Feature File:** [BOT-166](bot-identity/agents-md-before-every-chat.md)
-
-### BOT-167 | An edited AGENTS.md waits for approval and an oversized one is refused
-
-#### Description
-Verify an `AGENTS.md` changed after the enable makes the next chat fail `definition-drifted` until `bots enable`, and a file over 8,192 bytes refuses a run and fails the checker.
-
-#### Scenario Contract
-Prompt: `Make sure nothing can change my bot's personality behind my back.`
-
-Expected signals: `pb-chat › failed: definition-drifted` with exit 1, a reply with exit 0 after the enable, `agents-md-too-large` with exit 4 on the run and `check: exit=1`.
-
-#### Test Execution
-> **Feature File:** [BOT-167](bot-identity/agents-md-approval-and-bounds.md)
+These carry a bot's alias and a conversation's title onto the terminal screen: the bots list and its rows, the detail heads, the first footer line, the command menu's conversation entries, a hostile title, the rename from the menu and its refusals, the at-sign bot names and two scripted conversations. Each runs once with the stub executor and once with `VARIANT=external` on pi DeepSeek V4.1 Flash.
 
 ### BOT-170 | The bots list names a bot by its alias
 
@@ -2580,52 +1280,7 @@ Expected signals: the `title` and `messages` rows at each of the three turns and
 
 ---
 
-## 26. FOUNDATIONS (`BOT-201..BOT-203`)
-
-One scenario checks the interactive first-run setup contract when the operator declines a step, and two check the CLI's short help and the old verb names that keep working.
-
-### BOT-201 | A declined first-run setup step returns one waiting result
-
-#### Description
-Verify declining the config write reports the waiting step once, exits 5 and does not print the no-tty `nothing changed` message.
-
-#### Scenario Contract
-Prompt: `Start setting up this checkout, but leave the config unwritten when it asks.`
-
-Expected signals: `bots: setup-waiting: config: setup-waiting` with `exit=5`, no `bots: nothing changed` line and `config absent exit=0`.
-
-#### Test Execution
-> **Feature File:** [BOT-201](foundations/first-run-setup-declined-step-waits.md)
-
-### BOT-202 | The short help names the daily verbs and help all names every verb
-
-#### Description
-Verify `bots --help` fits in 40 lines with the daily verbs, `bots help all` names every verb and an unknown verb exits 2 with the short help.
-
-#### Scenario Contract
-Prompt: `Which bots commands do I need day to day, and where is the full list?`
-
-Expected signals: a short help of 40 lines or fewer naming `list`, `show`, `run`, `stop`, `chat`, `answer`, `schedule` and `setup`; the full help naming `secret`, `intake`, `workflow` and `grants`; `bots: unknown verb: teleport` with `exit=2`.
-
-#### Test Execution
-> **Feature File:** [BOT-202](foundations/short-help-and-help-all.md)
-
-### BOT-203 | An old read name prints one notice and the same rows
-
-#### Description
-Verify `bots status` and `bots activity` print one stderr line naming `bots list`, `--json` prints none and piped bare `bots` prints what `bots list` prints.
-
-#### Scenario Contract
-Prompt: `I still type bots status out of habit. Does that keep working?`
-
-Expected signals: `bots: 'status' is now 'bots list'; the old name keeps working` on stderr with `exit=0`, a notice count of `0` under `--json`, and `same=0` for bare `bots` against `bots list`.
-
-#### Test Execution
-> **Feature File:** [BOT-203](foundations/old-verb-names-notice.md)
-
----
-
-## 27. SOFTWARE FACTORY (`BOT-204..BOT-207`)
+## 12. SOFTWARE FACTORY (`BOT-204..BOT-207`)
 
 Four scenarios on setting the software factory up and on its recipes. None starts a bot. No scenario runs a design check or a check of the coding rules, because those need a Figma account, a ClickUp list or a model run. The approval of a rule issue by label is therefore not covered here either.
 
@@ -2683,146 +1338,13 @@ Expected signals: one `PASS:` line for each of the six and `exit=0`.
 
 ---
 
-## 28. CLOUD WORK (`BOT-210..BOT-217`)
+## 13. AUTOMATED TEST CROSS-REFERENCE
 
-Eight scenarios on running a normal task on the server with `bots cloud`: the setup check, starting and following a job, a follow-up, opening and stopping it, fetching its commits, removing it and the Claude app switch. They use a real server and no stand-in.
-
-### BOT-210 | Setup check names each part
-
-#### Description
-Verify `bots cloud setup --check` names each part with stored settings and refuses with no settings file while writing nothing.
-
-#### Scenario Contract
-Prompt summary: `Is my server ready for cloud jobs?`
-
-Expected signals: `missing settings: no server is stored. Run bots cloud setup --server user@host.` with exit 1 and no file written. Then `ok settings`, `ok connection`, `ok vault`, `ok container` and `ok Claude login` with exit 0.
-
-#### Test Execution
-> **Feature File:** [BOT-210](cloud-work/setup-check-names-each-part.md)
-
-### BOT-211 | Start and follow a job
-
-#### Description
-Verify `bots cloud start` prints the started line and `list` and `show` follow the job to finished.
-
-#### Scenario Contract
-Prompt summary: `Run this small task on my server and show me the job.`
-
-Expected signals: `started pb-follow-job (<session id>). Run bots cloud list to follow it.` with exit 0. List reaches `pb-follow-job finished`. Show prints `session <session id>` and `last answers:` with `ready`.
-
-#### Test Execution
-> **Feature File:** [BOT-211](cloud-work/start-and-follow-a-job.md)
-
-### BOT-212 | Follow-up to a finished job
-
-#### Description
-Verify `bots cloud tell` refuses a working job and names `open`. Verify a finished job continues on the same session id after `tell`.
-
-#### Scenario Contract
-Prompt summary: `Send a follow-up to my server job.`
-
-Expected signals: Working refusal with exit 2 naming `bots cloud open pb-tell-job`. Then `told pb-tell-job (<session id>).` with the same session id as `show` prints before the tell.
-
-#### Test Execution
-> **Feature File:** [BOT-212](cloud-work/follow-up-to-a-finished-job.md)
-
-### BOT-213 | Open and leave a job
-
-#### Description
-Verify `bots cloud open` needs a terminal and attaches the session there. Verify the job still works after the operator leaves the attach view.
-
-#### Scenario Contract
-Prompt summary: `Open my server job in my terminal.`
-
-Expected signals: No-terminal refusal with `needs a terminal` and exit 2. Attach view on the terminal. After leaving, `list` prints `pb-open-job working` with a start time.
-
-#### Test Execution
-> **Feature File:** [BOT-213](cloud-work/open-and-leave-a-job.md)
-
-### BOT-214 | Stop keeps the copy
-
-#### Description
-Verify `bots cloud stop` ends the session and `list` then reads `stopped`. Verify `show` still reads the job after the stop.
-
-#### Scenario Contract
-Prompt summary: `Stop my server job but keep its copy.`
-
-Expected signals: `stopped pb-stop-job.` with exit 0. Then `pb-stop-job stopped` in `list`. A second stop prints `pb-stop-job is not running.` with exit 0.
-
-#### Test Execution
-> **Feature File:** [BOT-214](cloud-work/stop-keeps-the-copy.md)
-
-### BOT-215 | Fetch writes only its ref
-
-#### Description
-Fetch writes only `refs/cloud/<job>` and a job with no commits exits 0.
-
-#### Scenario Contract
-Prompt summary: `Fetch my finished server job to this Mac without landing anything.`
-
-Expected signals: fetch prints `fetched <job> to refs/cloud/<job> (<count> commits).` with exit 0 and head and status and branches unchanged. The empty fetch prints `nothing to fetch for <job>.` with exit 0.
-
-#### Test Execution
-> **Feature File:** [BOT-215](cloud-work/fetch-writes-only-its-ref.md)
-
-### BOT-216 | Remove names unfetched work first
-
-#### Description
-Remove names work this Mac does not have and fails closed with no terminal.
-
-#### Scenario Contract
-Prompt summary: `Remove that server job but stop and tell me first if this Mac is missing any of its work.`
-
-Expected signals: the first remove prints `removing <job> would lose work this Mac does not have:` and `lost <label>` lines and exits 2. After fetch the second remove prints `removed <job>.` and exits 0.
-
-#### Test Execution
-> **Feature File:** [BOT-216](cloud-work/remove-names-unfetched-work.md)
-
-### BOT-217 | Claude app switch status on off and the full login refusal
-
-#### Description
-Status reads the switch and on refuses with no full login and on and off round-trip with a full login.
-
-#### Scenario Contract
-Prompt summary: `Check the Claude app switch on my server and switch it on and then off.`
-
-Expected signals: status prints `app off.` at the start. With no full login on exits 1 with the not a full login line. With a full login on prints the Anthropic note and `app on.` and off restores `app off.`
-
-#### Test Execution
-> **Feature File:** [BOT-217](cloud-work/claude-app-switch.md)
-
----
-
-## 29. AUTOMATED TEST CROSS-REFERENCE
-
-The runtime's vitest suite covers the same behavior with stubbed hosts. These scenarios add the real terminal, the real launchd domain and the real desktop.
+The runtime's automated suites cover the same behavior with stubbed hosts.
 
 | Test Module | Coverage | Playbook Overlap |
 |---|---|---|
-| `.skilled/skills/system-skilled-bots/backend/tests/bot-check.vitest.ts` | Definition checker invariants | BOT-009, BOT-010 |
-| `.skilled/skills/system-skilled-bots/backend/tests/posture.vitest.ts` | Posture refusals | BOT-011 |
-| `.skilled/skills/system-skilled-bots/backend/tests/runner.vitest.ts` | Manual runs and records | BOT-012, BOT-013, BOT-020 |
-| `.skilled/skills/system-skilled-bots/backend/tests/needs-you.vitest.ts` | Parking and holds | BOT-014 |
-| `.skilled/skills/system-skilled-bots/backend/tests/answer.vitest.ts` | Answers and resume requests | BOT-015, BOT-221 |
-| `.skilled/skills/system-skilled-bots/backend/tests/isolation.vitest.ts` | Bot worktrees | BOT-016 |
-| `.skilled/skills/system-skilled-bots/backend/tests/delivery.vitest.ts` | Delivery claims and states | BOT-017 |
-| `.skilled/skills/system-skilled-bots/backend/tests/dedupe.vitest.ts` | Duplicate events and drains | BOT-018 |
-| `.skilled/skills/system-skilled-bots/backend/tests/quarantine.vitest.ts` | Quarantine routing | BOT-019 |
-| `.skilled/skills/system-skilled-bots/backend/tests/approval.vitest.ts` | Unapproved and drifted definitions | BOT-018, BOT-019, BOT-024 |
-| `.skilled/skills/system-skilled-bots/backend/tests/switches.vitest.ts` | Pause and disable switches | BOT-020 |
-| `.skilled/skills/system-skilled-bots/backend/tests/installer.vitest.ts` | Install, hold and uninstall | BOT-021 |
-| `.skilled/skills/system-skilled-bots/backend/tests/status.vitest.ts` | Status rows and staleness | BOT-022, BOT-023 |
-| `.skilled/skills/system-skilled-bots/backend/tests/post-commit-leg.test.sh` | The post-commit enqueue leg through the real hook | BOT-025 |
-| `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/conversation.vitest.ts` | Chat transcripts and the at-bot address | BOT-026, BOT-027 |
-| `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/cli-chat.vitest.ts` | The chat verb and its transcript | BOT-026 |
-| `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/bot-identity.vitest.ts` | Session titles, the rename, the alias and the per-bot AGENTS.md | BOT-160 to BOT-164, BOT-166, BOT-167 |
-| `$REPO_ROOT/.skilled/skills/system-skilled-bots/app/tests/chat/identity.rs` | The terminal screen's alias and title draws, the rename prompt and its refusals, and the at-sign bot names | BOT-170 to BOT-179 |
-| `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/approval-ladder.vitest.ts` | The approval rung and the answer scope | BOT-028, BOT-029 |
-| `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/action-kind.vitest.ts` | The action kind on the item and the inbox line | BOT-030 |
-| `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/routine.vitest.ts` | Routine blocks, cron slots, until and the floor | BOT-035, BOT-036, BOT-037, BOT-038 |
-| `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/routine-state.vitest.ts` | Fatigue and the routine switches | BOT-039 |
-| `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/activity.vitest.ts` | Activity groups and the JSON inbox | BOT-040, BOT-041 |
-| `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/actor.vitest.ts` | The actor on the record and the answer | BOT-042 |
+| `$REPO_ROOT/.skilled/skills/system-skilled-bots/app/tests/chat/identity.rs` | The terminal screen's alias and title draws, the rename prompt and its refusals, and the at-sign bot names | BOT-170, BOT-171, BOT-172, BOT-173, BOT-174, BOT-175, BOT-176, BOT-177, BOT-178, BOT-179 |
 | `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/cli-ui.vitest.ts` | The ui refusal and the build command | BOT-043 |
 | `.skilled/skills/system-skilled-bots/app/tests/cli_client.rs` | The client and the stub binary | BOT-043 |
 | `.skilled/skills/system-skilled-bots/app/tests/answer_flow.rs` | The inbox pane keys | BOT-044 |
@@ -2833,58 +1355,33 @@ The runtime's vitest suite covers the same behavior with stubbed hosts. These sc
 | `.skilled/skills/system-skilled-bots/app/src/components/activity_row.rs` | The working row's age cell | BOT-192 |
 | `.skilled/skills/system-skilled-bots/app/src/update/attention_tests.rs` | The menu's `answer` entries oldest first and the landing `Alt+N` gives. The failed-run question, its bot and the set-aside draft | BOT-193, BOT-194 |
 | `.skilled/skills/system-skilled-bots/app/tests/render_keys.rs` | The first-letters rank and the arrow that arms it. The footer, help and menu rows for `a Ask why` | BOT-193, BOT-194 |
-| `.skilled/skills/system-skilled-bots/backend/tests/run-record.vitest.ts` | The working-place line on the record | BOT-046 |
-| `.skilled/skills/system-skilled-bots/backend/tests/dispatch.vitest.ts` | The working-place line in the prompt | BOT-046 |
-| `.skilled/skills/system-skilled-bots/backend/tests/status.vitest.ts` | The branch and the tree on the status row | BOT-047 |
-| `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/memory.vitest.ts` | Memory append, block and bounds | BOT-048, BOT-049, BOT-050 |
-| `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/apps.vitest.ts` | The apps filter and unknown servers | BOT-051, BOT-052 |
-| `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/secrets.vitest.ts` | Secret set and list | BOT-053 |
-| `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/secret-matcher.vitest.ts` | Redaction and the literal check | BOT-054, BOT-055 |
-| `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/skills.vitest.ts` | Skill loading and the two byte caps | BOT-056, BOT-057 |
-| `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/skill-proposal.vitest.ts` | The skill proposal and its review item | BOT-032 |
-| `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/channel-link.vitest.ts` | The link code and the roster | BOT-033, BOT-034 |
-| `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/channel-approval.vitest.ts` | The approval index and the reply grammar | BOT-033 |
-| `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/channel-queue.vitest.ts` | The durable send queue and the unknown state | BOT-058 |
-| `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/channel-setup.vitest.ts` | The step sheets, the Slack manifest and the sheet lines setup prints without inline code marks | BOT-184 |
-| `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/busy-wait.vitest.ts` | Busy bot waits | BOT-091, BOT-096 |
-| `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/dispatch-group.vitest.ts` | Process group and heartbeat lease | BOT-092 |
-| `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/pid-reuse.vitest.ts` | Reused pid claims | BOT-093 |
-| `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/lease-refresh-window.vitest.ts` | A lease never looks free while its holder refreshes it | BOT-091 |
-| `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/lease-heartbeat.vitest.ts` | Heartbeat during a dispatch and a reused owner pid | BOT-092, BOT-093 |
-| `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/live-run-token.vitest.ts` | Working runs judged by the lease start token | BOT-093 |
-| `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/channel-transports.vitest.ts` | A second message carries the first and its reply on every transport; reset, refusal, redelivery and threads | BOT-110, BOT-111, BOT-112, BOT-113, BOT-114 |
-| `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/conversation.vitest.ts` | Channel conversation id, dispatch render, remove, search, prune and isolation | BOT-114, BOT-115, BOT-116, BOT-117 |
-| `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/cli-chat.vitest.ts` | The chat history verbs and the channel column | BOT-114, BOT-115, BOT-116 |
-| `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/queued-run.vitest.ts` | Render at dispatch and the cleared-message fallback | BOT-117 |
-| `.skilled/skills/system-skilled-bots/backend/tests/injection-scan.vitest.ts` | The injection rules, the warning on the request and the record, and the `runs show` line | BOT-180 |
-| `.skilled/skills/system-skilled-bots/backend/tests/systemd-backend.vitest.ts` | Golden systemd units and the install transaction through the Linux seams | BOT-181 |
 | `.skilled/skills/system-skilled-bots/backend/tests/ui-release.vitest.ts` | The release manifest, its verify refusals and the typed yes of `bots ui --download` | BOT-182 |
 | `.skilled/skills/system-skilled-bots/backend/tests/capability-report.vitest.ts` | Every report verdict, the exit codes and the shipped catalog read | BOT-183 |
-| `.skilled/skills/system-skilled-bots/backend/tests/status.vitest.ts` | The loaded intake note and its last non-zero exit | BOT-195 |
-| `.skilled/skills/system-skilled-bots/backend/tests/status-index.vitest.ts` | The done-request retention bound | BOT-196 |
-| `.skilled/skills/system-skilled-bots/backend/tests/answer.vitest.ts` | Requeueing a quarantined resume under the same id | BOT-197 |
 | `.skilled/skills/system-skilled-bots/backend/tests/command-assets.vitest.ts` | Workflow commands, owned options and deliberate drift | BOT-198 |
 | `.skilled/skills/system-skilled-bots/app/src/cli/mod.rs` | Choosing the quarantine cause over a generic chat warning | BOT-199 |
-| `.skilled/skills/system-skilled-bots/backend/tests/delivery.vitest.ts` | The fatigue-threshold notice to a failure target | BOT-200 |
 | `.skilled/skills/system-skilled-bots/backend/tests/factory-setup.vitest.ts` | The factory setup steps, their questions and refusals | BOT-204, BOT-205 |
 | `.skilled/skills/system-skilled-bots/backend/tests/factory-profile.vitest.ts` | The closed-key parser of the factory settings | BOT-205 |
 | `.skilled/skills/system-skilled-bots/backend/tests/recipe-gate.vitest.ts` | The recipe gate over the shipped gallery | BOT-206, BOT-207 |
-| `.skilled/skills/system-skilled-bots/backend/tests/cloud.vitest.ts` | Every cloud verb with stand-ins for ssh, docker and claude | BOT-210, BOT-211, BOT-212, BOT-213, BOT-214, BOT-215, BOT-216, BOT-217 |
-| `.skilled/skills/system-skilled-bots/backend/tests/cli-steer.vitest.ts` | Accepted and refused steers through the CLI | BOT-218 |
-| `.skilled/skills/system-skilled-bots/backend/tests/steer.vitest.ts` | Live Pi delivery and the fallback queue | BOT-218 |
-| `.skilled/skills/system-skilled-bots/backend/tests/board.vitest.ts` | Group precedence and each bot once | BOT-219 |
-| `.skilled/skills/system-skilled-bots/backend/tests/timeline.vitest.ts` | The timeline and answered reads | BOT-220 |
-| `.skilled/skills/system-skilled-bots/backend/tests/cli-follow.vitest.ts` | Following live and finished runs | BOT-220 |
-| `.skilled/skills/system-skilled-bots/backend/tests/approval-ladder.vitest.ts` | The revoke line and the empty list after it | BOT-221 |
-| `.skilled/skills/system-skilled-bots/backend/tests/standing-permission.vitest.ts` | A revoke that opens the queued question again | BOT-221 |
-| `.skilled/skills/system-skilled-bots/backend/tests/workflow.vitest.ts` | The approve output, its JSON form and its refusals | BOT-222 |
-| `.skilled/skills/system-skilled-bots/backend/tests/chain.vitest.ts` | The drain following an approved chain | BOT-222 |
 
 ---
 
-## 30. FEATURE CATALOG CROSS-REFERENCE INDEX
+## 14. MODE PLAYBOOKS
 
-The hub's feature inventory lives in [`../feature-catalog/feature-catalog.md`](../feature-catalog/feature-catalog.md). Each scenario maps to the catalog entry it exercises most directly, and every row names that entry. Five catalog entries have no dedicated scenario: repository config and identity, state layout, cron translation, missed-slot accounting and the run record and result ledger. The runtime vitest suite covers them in `identity.vitest.ts`, `repo-config.vitest.ts`, `state-root.vitest.ts`, `cron-translator.vitest.ts`, `slot-accounting.vitest.ts`, `run-record.vitest.ts` and `result-ledger.vitest.ts`.
+Each mode holds the scenarios of its own work. A scenario id is unique across this playbook and the five below.
+
+| Mode | What It Tests | Playbook |
+|---|---|---|
+| `skilled-bot-cloud` | Setting the server connection up, starting, following, opening, stopping and removing a job, fetching its commits and switching the Claude app | [skilled-bot-cloud/manual-testing-playbook/manual-testing-playbook.md](../skilled-bot-cloud/manual-testing-playbook/manual-testing-playbook.md) |
+| `skilled-bot-creation` | Writing a `BOT.md` and proving it with the definition checker before anything runs it | [skilled-bot-creation/manual-testing-playbook/manual-testing-playbook.md](../skilled-bot-creation/manual-testing-playbook/manual-testing-playbook.md) |
+| `skilled-bot-execution` | Running, queueing and draining a bot, answering its questions, chatting with it, linking a channel, and what a run can reach | [skilled-bot-execution/manual-testing-playbook/manual-testing-playbook.md](../skilled-bot-execution/manual-testing-playbook/manual-testing-playbook.md) |
+| `skilled-bot-scheduling` | Previewing, installing, holding and removing a schedule, the routine block, and the switches that pause or disable a bot | [skilled-bot-scheduling/manual-testing-playbook/manual-testing-playbook.md](../skilled-bot-scheduling/manual-testing-playbook/manual-testing-playbook.md) |
+| `skilled-bot-status` | Reading the list, a timeline, status, the inbox and activity, in text and in JSON | [skilled-bot-status/manual-testing-playbook/manual-testing-playbook.md](../skilled-bot-status/manual-testing-playbook/manual-testing-playbook.md) |
+
+---
+
+## 15. FEATURE CATALOG CROSS-REFERENCE INDEX
+
+The hub's feature inventory lives in [`../feature-catalog/feature-catalog.md`](../feature-catalog/feature-catalog.md). Each scenario maps to the catalog entry it exercises most directly, and every row names that entry. Repository config and identity and state layout have no dedicated scenario. `identity.vitest.ts`, `repo-config.vitest.ts` and `state-root.vitest.ts` cover them.
 
 | Feature ID | Feature Name | Category | Feature File | Catalog Entry |
 |---|---|---|---|---|
@@ -2896,56 +1393,9 @@ The hub's feature inventory lives in [`../feature-catalog/feature-catalog.md`](.
 | BOT-006 | Answer to an open bot question routes to run | Hub Routing | [BOT-006](hub-routing/run-answer-question.md) | [four-mode-hub-routing](../feature-catalog/hub-routing/four-mode-hub-routing.md) |
 | BOT-007 | Bot request with no mode defers | Hub Routing | [BOT-007](hub-routing/hub-only-defer.md) | [four-mode-hub-routing](../feature-catalog/hub-routing/four-mode-hub-routing.md) |
 | BOT-008 | Out-of-domain inbox request defers | Hub Routing | [BOT-008](hub-routing/out-of-domain-defer.md) | [four-mode-hub-routing](../feature-catalog/hub-routing/four-mode-hub-routing.md) |
-| BOT-009 | New bot from the template passes the definition checker | Bot Authoring | [BOT-009](bot-authoring/author-and-check-bot.md) | [bot-definition-contract](../feature-catalog/definition/bot-definition-contract.md) |
-| BOT-010 | Definition checker fails each defect by name | Bot Authoring | [BOT-010](bot-authoring/checker-reports-defects.md) | [definition-checker](../feature-catalog/definition/definition-checker.md) |
-| BOT-011 | A bot left on the native runtime is refused before dispatch | Bot Authoring | [BOT-011](bot-authoring/native-runtime-refused.md) | [executor-posture-and-secret-guard](../feature-catalog/runs/executor-posture-and-secret-guard.md) |
-| BOT-012 | A manual run completes and leaves one record | Manual Run | [BOT-012](manual-run/manual-run-completes.md) | [bot-runner](../feature-catalog/runs/bot-runner.md) |
-| BOT-013 | A run past its timeout fails with an environment class | Manual Run | [BOT-013](manual-run/manual-run-timeout.md) | [bot-runner](../feature-catalog/runs/bot-runner.md) |
-| BOT-014 | A run that asks a question parks and holds the next run | Manual Run | [BOT-014](manual-run/needs-you-park-and-hold.md) | [needs-you-items](../feature-catalog/operator-loop/needs-you-items.md) |
-| BOT-015 | Answering a needs-you item resumes the parked run | Manual Run | [BOT-015](manual-run/answer-resumes-parked-run.md) | [needs-you-answer](../feature-catalog/operator-loop/needs-you-answer.md) |
-| BOT-016 | A worktree bot runs in its own tree and the clean tree is removed | Worktree And Delivery | [BOT-016](worktree-and-delivery/worktree-run-cleans-up.md) | [worktree-isolation](../feature-catalog/runs/worktree-isolation.md) |
-| BOT-017 | A desktop delivery target sends one notice and records it | Worktree And Delivery | [BOT-017](worktree-and-delivery/desktop-delivery-recorded.md) | [run-delivery](../feature-catalog/operator-loop/run-delivery.md) |
-| BOT-018 | An event queued twice runs once when the queue drains | Request Queue | [BOT-018](request-queue/enqueue-dedupe-and-drain.md) | [request-queue](../feature-catalog/requests/request-queue.md) |
-| BOT-019 | A request for a paused bot is quarantined, not run | Request Queue | [BOT-019](request-queue/drain-quarantines-paused-bot.md) | [queue-drain](../feature-catalog/requests/queue-drain.md) |
-| BOT-020 | Pause and disable stop a bot's runs until lifted | Schedule Lifecycle | [BOT-020](schedule-lifecycle/pause-and-disable-switches.md) | [stop-switches](../feature-catalog/operator-loop/stop-switches.md) |
-| BOT-021 | A schedule installs held disabled and uninstalls cleanly | Schedule Lifecycle | [BOT-021](schedule-lifecycle/schedule-install-held-and-removed.md) | [launchd-installer](../feature-catalog/scheduling/launchd-installer.md) |
-| BOT-022 | Status says when its index is stale and a rebuild catches up | Status And Inbox | [BOT-022](status-and-inbox/status-stale-and-rebuild.md) | [status-index](../feature-catalog/status/status-index.md) |
-| BOT-023 | Status and the inbox agree on an open needs-you item | Status And Inbox | [BOT-023](status-and-inbox/status-json-open-item.md) | [status-and-inbox-report](../feature-catalog/status/status-and-inbox-report.md) |
-| BOT-024 | A request for a bot whose BOT.md changed after approval is quarantined | Request Queue | [BOT-024](request-queue/drift-refused-before-run.md) | [definition-approval](../feature-catalog/runs/definition-approval.md) |
-| BOT-025 | A commit in an opted-in repository queues one request | Request Queue | [BOT-025](request-queue/commit-enqueues-request.md) | [commit-triggered-requests](../feature-catalog/requests/commit-triggered-requests.md) |
-| BOT-026 | A chat message appends one human and one bot message | Conversations | [BOT-026](conversations/chat-appends-one-message.md) | [bot-conversations](../feature-catalog/conversations/bot-conversations.md) |
-| BOT-027 | An at-bot address routes the message and an unknown bot is refused | Conversations | [BOT-027](conversations/at-bot-routing.md) | [bot-conversations](../feature-catalog/conversations/bot-conversations.md) |
-| BOT-028 | A parked chat run is answered with scope once and the resume replies | Conversations | [BOT-028](conversations/park-answer-scope-once.md) | [bot-conversations](../feature-catalog/conversations/bot-conversations.md) |
-| BOT-029 | A denied scope records a denial and an unsupported scope is refused | Conversations | [BOT-029](conversations/scope-deny-and-unsupported.md) | [bot-conversations](../feature-catalog/conversations/bot-conversations.md) |
-| BOT-030 | The grant rides on the item, on the inbox line and on the resumed run | Conversations | [BOT-030](conversations/grants-on-the-item.md) | [bot-conversations](../feature-catalog/conversations/bot-conversations.md) |
-| BOT-031 | A remember line becomes a proposal and only confirm appends it | Conversations | [BOT-031](conversations/memory-proposal-confirm.md) | [bot-conversations](../feature-catalog/conversations/bot-conversations.md) |
-| BOT-032 | A skill proposal writes a draft and a review item, and a stale target is refused | Conversations | [BOT-032](conversations/skill-proposal-review.md) | [bot-conversations](../feature-catalog/conversations/bot-conversations.md) |
-| BOT-033 | A terminal chat links with a one-time code and answers a prompt by number | Conversations | [BOT-033](conversations/channel-link-and-reply.md) | [bot-conversations](../feature-catalog/conversations/bot-conversations.md) |
-| BOT-034 | A chat whose actor left the roster cannot answer an item | Conversations | [BOT-034](conversations/channel-non-approver.md) | [bot-conversations](../feature-catalog/conversations/bot-conversations.md) |
-| BOT-035 | A routine block renders on the routines verb and its conflicts are refused | Routines | [BOT-035](routines/routine-block-renders.md) | [routine-layer](../feature-catalog/routines/routine-layer.md) |
-| BOT-036 | A cron start fires at the slot computed from the current clock | Routines | [BOT-036](routines/cron-start-fires-at-computed-slot.md) | [routine-layer](../feature-catalog/routines/routine-layer.md) |
-| BOT-037 | An until check sets completed only when it exits zero | Routines | [BOT-037](routines/until-outcome-completes.md) | [routine-layer](../feature-catalog/routines/routine-layer.md) |
-| BOT-038 | A cron under fifteen minutes is refused by the checker and by the install | Routines | [BOT-038](routines/floor-fifteen-minutes.md) | [routine-layer](../feature-catalog/routines/routine-layer.md) |
-| BOT-039 | Ten consecutive failures fatigue a bot and one enable brings it back | Routines | [BOT-039](routines/fatigue-after-ten-failures.md) | [routine-layer](../feature-catalog/routines/routine-layer.md) |
-| BOT-040 | Activity prints its rows under the seven ids in one fixed order | Activity | [BOT-040](activity/activity-groups-seven-ids.md) | [activity-report](../feature-catalog/activity/activity-report.md) |
-| BOT-041 | The JSON inbox carries eleven fields and hides an answered item until all is asked | Activity | [BOT-041](activity/inbox-json-item-fields.md) | [activity-report](../feature-catalog/activity/activity-report.md) |
-| BOT-042 | The actor rides on the run record and the answer names its approver | Activity | [BOT-042](activity/actor-on-answer-and-record.md) | [activity-report](../feature-catalog/activity/activity-report.md) |
 | BOT-043 | The ui verb refuses a missing crate and a missing binary, and the crate is MIT and Apache-2.0 | Terminal Screen | [BOT-043](terminal-screen/screen-refuses-without-binary.md) | [terminal-screen](../feature-catalog/terminal-screen/terminal-screen.md) |
 | BOT-044 | The inbox pane answers by number and Enter and a closed input writes nothing | Terminal Screen | [BOT-044](terminal-screen/inbox-pane-answers.md) | [terminal-screen](../feature-catalog/terminal-screen/terminal-screen.md) |
 | BOT-045 | Every bound key is drawn in the frame that binds it | Terminal Screen | [BOT-045](terminal-screen/banner-and-overlay.md) | [terminal-screen](../feature-catalog/terminal-screen/terminal-screen.md) |
-| BOT-046 | The prompt names the working place, its branch and the run folder | Working Place | [BOT-046](working-place/working-place-line.md) | [working-place-line](../feature-catalog/working-place/working-place-line.md) |
-| BOT-047 | Status prints the branch and the worktree the last run recorded | Working Place | [BOT-047](working-place/status-branch-and-worktree.md) | [working-place-line](../feature-catalog/working-place/working-place-line.md) |
-| BOT-048 | Remember appends one line, lists it and forgets it by id | Memory | [BOT-048](memory/remember-appends-and-lists.md) | [bot-memory](../feature-catalog/memory/bot-memory.md) |
-| BOT-049 | The memory block reaches the prompt and a false flag keeps it out | Memory | [BOT-049](memory/memory-block-injected.md) | [bot-memory](../feature-catalog/memory/bot-memory.md) |
-| BOT-050 | The memory file refuses a sixty-first entry, a long text and an unsafe bot id | Memory | [BOT-050](memory/memory-bound-refuses.md) | [bot-memory](../feature-catalog/memory/bot-memory.md) |
-| BOT-051 | A bot's apps filter the run's utcp config and reach the child | Apps | [BOT-051](apps/apps-filter-utcp-config.md) | [per-bot-apps](../feature-catalog/apps/per-bot-apps.md) |
-| BOT-052 | An unknown app name is refused by name and the checker fails on it | Apps | [BOT-052](apps/apps-unknown-server.md) | [per-bot-apps](../feature-catalog/apps/per-bot-apps.md) |
-| BOT-053 | Secret set reads stdin, list prints no value and forget is idempotent | Vault | [BOT-053](vault/secret-set-and-list.md) | [secret-vault](../feature-catalog/vault/secret-vault.md) |
-| BOT-054 | A named secret reaches the child environment and the record names it | Vault | [BOT-054](vault/secret-reaches-child.md) | [secret-vault](../feature-catalog/vault/secret-vault.md) |
-| BOT-055 | A secret printed by the child is redacted and the run is not delivered | Vault | [BOT-055](vault/secret-in-output-redacted.md) | [secret-vault](../feature-catalog/vault/secret-vault.md) |
-| BOT-056 | A named skill's body reaches the prompt inside its own block | Skills | [BOT-056](skills/skills-list-injects-body.md) | [bot-skills](../feature-catalog/skills/bot-skills.md) |
-| BOT-057 | Both byte caps refuse before the prompt is built | Skills | [BOT-057](skills/skills-over-budget.md) | [bot-skills](../feature-catalog/skills/bot-skills.md) |
-| BOT-058 | A queued send is written before the I/O and an unknown send is never retried | Channels | [BOT-058](channels/queue-unknown-not-retried.md) | [messaging-channels](../feature-catalog/operator-loop/messaging-channels.md) |
 | BOT-059 | Start-up opens on the bot page with the composer focused | Terminal Screen | [BOT-059](terminal-screen/startup-chat-first.md) | [terminal-screen](../feature-catalog/terminal-screen/terminal-screen.md) |
 | BOT-060 | The welcome block, the first run page and the bot last chatted with | Terminal Screen | [BOT-060](terminal-screen/startup-welcome-and-last-bot.md) | [terminal-screen](../feature-catalog/terminal-screen/terminal-screen.md) |
 | BOT-061 | The composer edits, stashes and holds a draft without sending it | Terminal Screen | [BOT-061](terminal-screen/composer-editing-and-stash.md) | [terminal-screen](../feature-catalog/terminal-screen/terminal-screen.md) |
@@ -2963,40 +1413,28 @@ The hub's feature inventory lives in [`../feature-catalog/feature-catalog.md`](.
 | BOT-074 | A modified click opens a reply's link and a missing opener says why | Terminal Screen | [BOT-074](terminal-screen/link-cmd-click.md) | [terminal-screen](../feature-catalog/terminal-screen/terminal-screen.md) |
 | BOT-075 | Every size from the floor to a wide desktop draws its own frame | Terminal Screen | [BOT-075](terminal-screen/short-and-narrow-terminals.md) | [terminal-screen](../feature-catalog/terminal-screen/terminal-screen.md) |
 | BOT-076 | At phone sizes one view shows at a time and a waiting question takes a number or a click | Terminal Screen | [BOT-076](terminal-screen/phone-grid.md) | [terminal-screen](../feature-catalog/terminal-screen/terminal-screen.md) |
-| BOT-077 | The first chat send draws the human turn, the working line and the reply | Conversations | [BOT-077](conversations/chat-first-send-and-reply.md) | [bot-conversations](../feature-catalog/conversations/bot-conversations.md) |
-| BOT-078 | A send out draws the working line and the waiting draft sends once the reply lands | Conversations | [BOT-078](conversations/chat-working-then-reply.md) | [bot-conversations](../feature-catalog/conversations/bot-conversations.md) |
-| BOT-079 | A long markdown reply draws its blocks, scrolls and rewraps | Conversations | [BOT-079](conversations/chat-long-markdown-reply.md) | [bot-conversations](../feature-catalog/conversations/bot-conversations.md) |
-| BOT-080 | A send to a disabled bot draws the refused run's row and the send's exit line, and the next send after enable works | Conversations | [BOT-080](conversations/chat-refused-send.md) | [bot-conversations](../feature-catalog/conversations/bot-conversations.md) |
-| BOT-081 | A failed chat send draws the failed run's row and the notice row, and the resend lands the reply | Conversations | [BOT-081](conversations/chat-failed-send.md) | [bot-conversations](../feature-catalog/conversations/bot-conversations.md) |
-| BOT-082 | Several chat turns, the history walk and the clear that keeps its line | Conversations | [BOT-082](conversations/chat-multi-turn-and-history.md) | [bot-conversations](../feature-catalog/conversations/bot-conversations.md) |
-| BOT-083 | Switching bots in the chat gives each bot its own conversation | Conversations | [BOT-083](conversations/chat-switch-bot.md) | [bot-conversations](../feature-catalog/conversations/bot-conversations.md) |
-| BOT-084 | A copied reply returns through the composer as text or as one chip | Conversations | [BOT-084](conversations/chat-select-and-copy-reply.md) | [bot-conversations](../feature-catalog/conversations/bot-conversations.md) |
-| BOT-085 | A scrolled conversation keeps its place and Jump to bottom returns | Conversations | [BOT-085](conversations/chat-scroll-and-jump-to-bottom.md) | [bot-conversations](../feature-catalog/conversations/bot-conversations.md) |
-| BOT-086 | The conversation fixtures render their transcript rows as built | Conversations | [BOT-086](conversations/chat-fixture-transcripts-render.md) | [bot-conversations](../feature-catalog/conversations/bot-conversations.md) |
-| BOT-087 | The first live conversation through the screen | Conversations | [BOT-087](conversations/live-bot-first-conversation.md) | [bot-conversations](../feature-catalog/conversations/bot-conversations.md) |
-| BOT-088 | A live bot draws a markdown reply, the follow-up carries the turn before and the drag copies the code block | Conversations | [BOT-088](conversations/live-bot-multi-turn-markdown.md) | [bot-conversations](../feature-catalog/conversations/bot-conversations.md) |
-| BOT-089 | A failed send's line returns only to the conversation it was sent from | Conversations | [BOT-089](conversations/chat-failed-line-stays-with-its-conversation.md) | [bot-conversations](../feature-catalog/conversations/bot-conversations.md) |
+| BOT-077 | The first chat send draws the human turn, the working line and the reply | Conversations | [BOT-077](conversations/chat-first-send-and-reply.md) | [bot-conversations](../skilled-bot-execution/feature-catalog/conversations/bot-conversations.md) |
+| BOT-078 | A send out draws the working line and the waiting draft sends once the reply lands | Conversations | [BOT-078](conversations/chat-working-then-reply.md) | [bot-conversations](../skilled-bot-execution/feature-catalog/conversations/bot-conversations.md) |
+| BOT-079 | A long markdown reply draws its blocks, scrolls and rewraps | Conversations | [BOT-079](conversations/chat-long-markdown-reply.md) | [bot-conversations](../skilled-bot-execution/feature-catalog/conversations/bot-conversations.md) |
+| BOT-080 | A send to a disabled bot draws the refused run's row and the send's exit line, and the next send after enable works | Conversations | [BOT-080](conversations/chat-refused-send.md) | [bot-conversations](../skilled-bot-execution/feature-catalog/conversations/bot-conversations.md) |
+| BOT-081 | A failed chat send draws the failed run's row and the notice row, and the resend lands the reply | Conversations | [BOT-081](conversations/chat-failed-send.md) | [bot-conversations](../skilled-bot-execution/feature-catalog/conversations/bot-conversations.md) |
+| BOT-082 | Several chat turns, the history walk and the clear that keeps its line | Conversations | [BOT-082](conversations/chat-multi-turn-and-history.md) | [bot-conversations](../skilled-bot-execution/feature-catalog/conversations/bot-conversations.md) |
+| BOT-083 | Switching bots in the chat gives each bot its own conversation | Conversations | [BOT-083](conversations/chat-switch-bot.md) | [bot-conversations](../skilled-bot-execution/feature-catalog/conversations/bot-conversations.md) |
+| BOT-084 | A copied reply returns through the composer as text or as one chip | Conversations | [BOT-084](conversations/chat-select-and-copy-reply.md) | [bot-conversations](../skilled-bot-execution/feature-catalog/conversations/bot-conversations.md) |
+| BOT-085 | A scrolled conversation keeps its place and Jump to bottom returns | Conversations | [BOT-085](conversations/chat-scroll-and-jump-to-bottom.md) | [bot-conversations](../skilled-bot-execution/feature-catalog/conversations/bot-conversations.md) |
+| BOT-086 | The conversation fixtures render their transcript rows as built | Conversations | [BOT-086](conversations/chat-fixture-transcripts-render.md) | [bot-conversations](../skilled-bot-execution/feature-catalog/conversations/bot-conversations.md) |
+| BOT-087 | The first live conversation through the screen | Conversations | [BOT-087](conversations/live-bot-first-conversation.md) | [bot-conversations](../skilled-bot-execution/feature-catalog/conversations/bot-conversations.md) |
+| BOT-088 | A live bot draws a markdown reply, the follow-up carries the turn before and the drag copies the code block | Conversations | [BOT-088](conversations/live-bot-multi-turn-markdown.md) | [bot-conversations](../skilled-bot-execution/feature-catalog/conversations/bot-conversations.md) |
+| BOT-089 | A failed send's line returns only to the conversation it was sent from | Conversations | [BOT-089](conversations/chat-failed-line-stays-with-its-conversation.md) | [bot-conversations](../skilled-bot-execution/feature-catalog/conversations/bot-conversations.md) |
 | BOT-090 | A long link costs one OSC 8 pair per row, not one per cell | Terminal Screen | [BOT-090](terminal-screen/link-bytes-per-row.md) | [terminal-screen](../feature-catalog/terminal-screen/terminal-screen.md) |
-| BOT-091 | A request for a busy bot waits for the bot instead of going to quarantine | Request Queue | [BOT-091](request-queue/busy-bot-request-waits.md) | [queue-drain](../feature-catalog/requests/queue-drain.md) |
-| BOT-092 | A run past its timeout ends every process its executor started | Manual Run | [BOT-092](manual-run/timeout-ends-process-group.md) | [bot-runner](../feature-catalog/runs/bot-runner.md) |
-| BOT-093 | A reused pid leaves an orphaned claim and a stale lease recoverable | Request Queue | [BOT-093](request-queue/reused-pid-claim-and-lease.md) | [queue-drain](../feature-catalog/requests/queue-drain.md) |
 | BOT-094 | The desktop-grade look reads in a real terminal window at the desktop size and both phone grids | Terminal Screen | [BOT-094](terminal-screen/real-window-look.md) | [terminal-screen](../feature-catalog/terminal-screen/terminal-screen.md) |
 | BOT-095 | The seven main screens captured by hand from a real terminal window | Terminal Screen | [BOT-095](terminal-screen/real-window-captures.md) | [terminal-screen](../feature-catalog/terminal-screen/terminal-screen.md) |
-| BOT-096 | A chat message to a busy bot waits and is answered once the bot is free | Conversations | [BOT-096](conversations/chat-to-busy-bot-waits.md) | [bot-conversations](../feature-catalog/conversations/bot-conversations.md) |
 | BOT-100 | One key opens the next question that waits, and an answer moves on to the one after | Terminal Screen | [BOT-100](terminal-screen/next-waiting-and-advance.md) | [terminal-screen](../feature-catalog/terminal-screen/terminal-screen.md) |
 | BOT-101 | The bots list puts the bot that needs you first, and a click or Alt+J and Alt+K switch bots | Terminal Screen | [BOT-101](terminal-screen/bots-column-attention-order.md) | [terminal-screen](../feature-catalog/terminal-screen/terminal-screen.md) |
 | BOT-102 | A run that ends while you look elsewhere is marked new until you look at its bot | Terminal Screen | [BOT-102](terminal-screen/unseen-run-mark.md) | [terminal-screen](../feature-catalog/terminal-screen/terminal-screen.md) |
 | BOT-103 | A notice names the bot and the question that waits, and a failed run posts its own under --bell-failed | Terminal Screen | [BOT-103](terminal-screen/notices-by-item.md) | [terminal-screen](../feature-catalog/terminal-screen/terminal-screen.md) |
 | BOT-104 | The conversation foot draws two quiet lines, and the bots list names its own keys | Terminal Screen | [BOT-104](terminal-screen/footer-row-action.md) | [terminal-screen](../feature-catalog/terminal-screen/terminal-screen.md) |
 | BOT-105 | A markdown link in a reply draws its text and then its target, and the target opens | Conversations | [BOT-105](conversations/chat-markdown-links.md) | [terminal-screen](../feature-catalog/terminal-screen/terminal-screen.md) |
-| BOT-110 | A Telegram chat follows its own conversation across three turns | Conversations | [BOT-110](conversations/telegram-chat-follows-its-history.md) | [bot-conversations](../feature-catalog/conversations/bot-conversations.md) |
-| BOT-111 | A Slack chat follows its own conversation across three turns | Conversations | [BOT-111](conversations/slack-chat-follows-its-history.md) | [bot-conversations](../feature-catalog/conversations/bot-conversations.md) |
-| BOT-112 | A Signal chat follows its own conversation across three turns | Conversations | [BOT-112](conversations/signal-chat-follows-its-history.md) | [bot-conversations](../feature-catalog/conversations/bot-conversations.md) |
-| BOT-113 | A WhatsApp chat follows its own conversation across three turns | Conversations | [BOT-113](conversations/whatsapp-chat-follows-its-history.md) | [bot-conversations](../feature-catalog/conversations/bot-conversations.md) |
-| BOT-114 | A chat reset clears its conversation and keeps the bot's memory | Conversations | [BOT-114](conversations/chat-reset-keeps-memory.md) | [bot-conversations](../feature-catalog/conversations/bot-conversations.md) |
-| BOT-115 | Chat list names each conversation's channel and search finds stored text literally | Conversations | [BOT-115](conversations/chat-list-and-search.md) | [bot-conversations](../feature-catalog/conversations/bot-conversations.md) |
-| BOT-116 | Chat delete removes one conversation and prune removes only the old ones | Conversations | [BOT-116](conversations/chat-delete-and-prune.md) | [bot-conversations](../feature-catalog/conversations/bot-conversations.md) |
-| BOT-117 | A chat message queued behind a running one sees that run's reply | Conversations | [BOT-117](conversations/queued-message-sees-reply-ahead.md) | [bot-conversations](../feature-catalog/conversations/bot-conversations.md) |
 | BOT-120 | The conversation draws the whole terminal with no header line, bots column, tab row or status bar | Terminal Screen | [BOT-120](terminal-screen/crisp-panes.md) | [terminal-screen](../feature-catalog/terminal-screen/terminal-screen.md) |
 | BOT-121 | The bots list keeps the picked row in view and counts the rows a short terminal hides | Terminal Screen | [BOT-121](terminal-screen/activity-fold.md) | [terminal-screen](../feature-catalog/terminal-screen/terminal-screen.md) |
 | BOT-123 | The bots list lists every defined bot and a bot that never ran stands last | Terminal Screen | [BOT-123](terminal-screen/every-defined-bot.md) | [terminal-screen](../feature-catalog/terminal-screen/terminal-screen.md) |
@@ -3006,45 +1444,19 @@ The hub's feature inventory lives in [`../feature-catalog/feature-catalog.md`](.
 | BOT-128 | A reply taller than the transcript shows its end and counts the lines above | Terminal Screen | [BOT-128](terminal-screen/more-below-marker.md) | [terminal-screen](../feature-catalog/terminal-screen/terminal-screen.md) |
 | BOT-129 | A colour-scheme report the screen never asked for costs no key | Terminal Screen | [BOT-129](terminal-screen/theme-follow.md) | [terminal-screen](../feature-catalog/terminal-screen/terminal-screen.md) |
 | BOT-130 | The command menu stops a run, a working row says what it is doing, and waits elsewhere are counted | Terminal Screen | [BOT-130](terminal-screen/run-progress-elsewhere-and-stop.md) | [terminal-screen](../feature-catalog/terminal-screen/terminal-screen.md) |
-| BOT-140 | A run refused by its model provider waits for the provider instead of failing | Run Control | [BOT-140](run-control/provider-outage-waits.md) | [run-control-and-recovery](../feature-catalog/runs/run-control-and-recovery.md) |
-| BOT-141 | A bot's postcheck turns a clean run into a failed one when the check fails | Run Control | [BOT-141](run-control/postcheck-decides-the-run.md) | [run-control-and-recovery](../feature-catalog/runs/run-control-and-recovery.md) |
-| BOT-142 | A run that answers with the no-update marker is recorded as no update and delivers nothing | Run Control | [BOT-142](run-control/no-update-run-sends-nothing.md) | [run-control-and-recovery](../feature-catalog/runs/run-control-and-recovery.md) |
-| BOT-143 | A claim whose drain died is retried when it never dispatched and set aside when it may have | Run Control | [BOT-143](run-control/orphaned-claim-triage.md) | [run-control-and-recovery](../feature-catalog/runs/run-control-and-recovery.md) |
-| BOT-144 | An answered run reopens the harness session its question was asked in | Run Control | [BOT-144](run-control/answered-run-reopens-its-session.md) | [run-control-and-recovery](../feature-catalog/runs/run-control-and-recovery.md) |
-| BOT-145 | bots stop ends a live run and records it as stopped by the operator | Run Control | [BOT-145](run-control/stop-ends-a-live-run.md) | [run-control-and-recovery](../feature-catalog/runs/run-control-and-recovery.md) |
-| BOT-146 | With drainLanes set, a quick bot runs beside a slow one instead of waiting for it | Run Control | [BOT-146](run-control/drain-lanes-run-bots-side-by-side.md) | [run-control-and-recovery](../feature-catalog/runs/run-control-and-recovery.md) |
-| BOT-147 | A run that writes nothing for its stall bound is ended as stalled, and a live run shows its progress | Run Control | [BOT-147](run-control/stall-watchdog-and-progress.md) | [run-control-and-recovery](../feature-catalog/runs/run-control-and-recovery.md) |
-| BOT-148 | A routine whose until check is not met continues at once, up to its count | Run Control | [BOT-148](run-control/until-continues-to-its-count.md) | [run-control-and-recovery](../feature-catalog/runs/run-control-and-recovery.md) |
-| BOT-149 | bots activity --explain prints why each of a bot's rows is where it is | Run Control | [BOT-149](run-control/activity-explains-each-row.md) | [run-control-and-recovery](../feature-catalog/runs/run-control-and-recovery.md) |
-| BOT-150 | bots runs show prints what one run did, its answer included | Run Control | [BOT-150](run-control/runs-show-one-run.md) | [run-control-and-recovery](../feature-catalog/runs/run-control-and-recovery.md) |
-| BOT-151 | bots status --json counts the questions waiting in other repositories without naming them | Run Control | [BOT-151](run-control/status-counts-items-elsewhere.md) | [run-control-and-recovery](../feature-catalog/runs/run-control-and-recovery.md) |
-| BOT-152 | bots ui --bell-failed and --no-motion pass their switches to the screen binary | Run Control | [BOT-152](run-control/ui-bell-failed-passthrough.md) | [run-control-and-recovery](../feature-catalog/runs/run-control-and-recovery.md) |
-| BOT-153 | A chat message to a busy bot says it waits instead of ending with no reply | Run Control | [BOT-153](run-control/chat-to-busy-bot-waits.md) | [run-control-and-recovery](../feature-catalog/runs/run-control-and-recovery.md) |
-| BOT-154 | A bot that opts in runs an interrupted request again as a recovery that checks what already happened | Run Control | [BOT-154](run-control/opt-in-orphan-recovery.md) | [run-control-and-recovery](../feature-catalog/runs/run-control-and-recovery.md) |
-| BOT-155 | A dead run's child that still works shows in bots activity and bots stop ends it | Run Control | [BOT-155](run-control/leftover-child-shown-and-stopped.md) | [run-control-and-recovery](../feature-catalog/runs/run-control-and-recovery.md) |
-| BOT-160 | A conversation is named by its first message and renamed by the operator | Bot Identity | [BOT-160](bot-identity/chat-title-and-rename.md) | [bot-identity-and-titles](../feature-catalog/conversations/bot-identity-and-titles.md) |
-| BOT-161 | A reset or a delete drops the title with its conversation | Bot Identity | [BOT-161](bot-identity/chat-title-goes-with-its-conversation.md) | [bot-identity-and-titles](../feature-catalog/conversations/bot-identity-and-titles.md) |
-| BOT-162 | A long first message is cut to a short title and a secret never becomes one | Bot Identity | [BOT-162](bot-identity/chat-title-cut-and-secret-free.md) | [bot-identity-and-titles](../feature-catalog/conversations/bot-identity-and-titles.md) |
-| BOT-163 | An alias addresses a bot like its id and is shown in its replies | Bot Identity | [BOT-163](bot-identity/alias-address-and-display.md) | [bot-identity-and-titles](../feature-catalog/conversations/bot-identity-and-titles.md) |
-| BOT-164 | The checker refuses a shared alias and an alias that is an id, and status carries the alias | Bot Identity | [BOT-164](bot-identity/alias-uniqueness-and-status.md) | [bot-identity-and-titles](../feature-catalog/conversations/bot-identity-and-titles.md) |
-| BOT-165 | A Telegram chat addresses a bot by its alias | Bot Identity | [BOT-165](bot-identity/telegram-alias-address.md) | [bot-identity-and-titles](../feature-catalog/conversations/bot-identity-and-titles.md) |
-| BOT-166 | A bot's AGENTS.md comes before its body in every chat | Bot Identity | [BOT-166](bot-identity/agents-md-before-every-chat.md) | [bot-identity-and-titles](../feature-catalog/conversations/bot-identity-and-titles.md) |
-| BOT-167 | An edited AGENTS.md waits for approval and an oversized one is refused | Bot Identity | [BOT-167](bot-identity/agents-md-approval-and-bounds.md) | [bot-identity-and-titles](../feature-catalog/conversations/bot-identity-and-titles.md) |
-| BOT-170 | The bots list names a bot by its alias | Bot Identity | [BOT-170](bot-identity/screen-alias-bots-column.md) | [bot-identity-and-titles](../feature-catalog/conversations/bot-identity-and-titles.md) |
-| BOT-171 | The bots list, the open question and the footer lines name a bot by its alias and the Detail panel keeps the id | Bot Identity | [BOT-171](bot-identity/screen-alias-rows-and-notices.md) | [bot-identity-and-titles](../feature-catalog/conversations/bot-identity-and-titles.md) |
-| BOT-172 | The Chat pane names its bot by alias and its conversation by title | Bot Identity | [BOT-172](bot-identity/screen-chat-alias-and-title.md) | [bot-identity-and-titles](../feature-catalog/conversations/bot-identity-and-titles.md) |
-| BOT-173 | The command menu lists a conversation by its name and its title | Bot Identity | [BOT-173](bot-identity/screen-picker-conversation-titles.md) | [bot-identity-and-titles](../feature-catalog/conversations/bot-identity-and-titles.md) |
-| BOT-174 | A hostile, long or wide conversation title draws safely inside the pane | Bot Identity | [BOT-174](bot-identity/screen-untrusted-title.md) | [bot-identity-and-titles](../feature-catalog/conversations/bot-identity-and-titles.md) |
-| BOT-175 | The menu's rename entry renames the conversation on screen and Esc cancels | Bot Identity | [BOT-175](bot-identity/screen-rename-key.md) | [bot-identity-and-titles](../feature-catalog/conversations/bot-identity-and-titles.md) |
-| BOT-176 | A refused rename shows the CLI's reason on the notice row and keeps the title | Bot Identity | [BOT-176](bot-identity/screen-rename-refusals.md) | [bot-identity-and-titles](../feature-catalog/conversations/bot-identity-and-titles.md) |
-| BOT-177 | The at-sign list offers bot aliases and ids before the files | Bot Identity | [BOT-177](bot-identity/screen-at-alias-completion.md) | [bot-identity-and-titles](../feature-catalog/conversations/bot-identity-and-titles.md) |
-| BOT-178 | A scripted conversation addresses bots by alias and id from the screen | Bot Identity | [BOT-178](bot-identity/screen-alias-test-conversation.md) | [bot-identity-and-titles](../feature-catalog/conversations/bot-identity-and-titles.md) |
-| BOT-179 | A scripted conversation names itself, is renamed from the screen and keeps the name | Bot Identity | [BOT-179](bot-identity/screen-title-test-conversation.md) | [bot-identity-and-titles](../feature-catalog/conversations/bot-identity-and-titles.md) |
-| BOT-180 | A request that tries to redirect the bot runs and carries a warning on the request, the record and runs show | Request Queue | [BOT-180](request-queue/injection-warning-audit-only.md) | [request-queue](../feature-catalog/requests/request-queue.md) |
-| BOT-181 | A schedule installed through the Linux seams writes a persistent systemd timer, fires its service command and is removed | Schedule Lifecycle | [BOT-181](schedule-lifecycle/systemd-timer-backend.md) | [launchd-installer](../feature-catalog/scheduling/launchd-installer.md) |
+| BOT-152 | bots ui --bell-failed and --no-motion pass their switches to the screen binary | Terminal Screen | [BOT-152](terminal-screen/ui-bell-failed-passthrough.md) | [run-control-and-recovery](../skilled-bot-execution/feature-catalog/runs/run-control-and-recovery.md) |
+| BOT-170 | The bots list names a bot by its alias | Bot Identity | [BOT-170](bot-identity/screen-alias-bots-column.md) | [bot-identity-and-titles](../skilled-bot-execution/feature-catalog/conversations/bot-identity-and-titles.md) |
+| BOT-171 | The bots list, the open question and the footer lines name a bot by its alias and the Detail panel keeps the id | Bot Identity | [BOT-171](bot-identity/screen-alias-rows-and-notices.md) | [bot-identity-and-titles](../skilled-bot-execution/feature-catalog/conversations/bot-identity-and-titles.md) |
+| BOT-172 | The Chat pane names its bot by alias and its conversation by title | Bot Identity | [BOT-172](bot-identity/screen-chat-alias-and-title.md) | [bot-identity-and-titles](../skilled-bot-execution/feature-catalog/conversations/bot-identity-and-titles.md) |
+| BOT-173 | The command menu lists a conversation by its name and its title | Bot Identity | [BOT-173](bot-identity/screen-picker-conversation-titles.md) | [bot-identity-and-titles](../skilled-bot-execution/feature-catalog/conversations/bot-identity-and-titles.md) |
+| BOT-174 | A hostile, long or wide conversation title draws safely inside the pane | Bot Identity | [BOT-174](bot-identity/screen-untrusted-title.md) | [bot-identity-and-titles](../skilled-bot-execution/feature-catalog/conversations/bot-identity-and-titles.md) |
+| BOT-175 | The menu's rename entry renames the conversation on screen and Esc cancels | Bot Identity | [BOT-175](bot-identity/screen-rename-key.md) | [bot-identity-and-titles](../skilled-bot-execution/feature-catalog/conversations/bot-identity-and-titles.md) |
+| BOT-176 | A refused rename shows the CLI's reason on the notice row and keeps the title | Bot Identity | [BOT-176](bot-identity/screen-rename-refusals.md) | [bot-identity-and-titles](../skilled-bot-execution/feature-catalog/conversations/bot-identity-and-titles.md) |
+| BOT-177 | The at-sign list offers bot aliases and ids before the files | Bot Identity | [BOT-177](bot-identity/screen-at-alias-completion.md) | [bot-identity-and-titles](../skilled-bot-execution/feature-catalog/conversations/bot-identity-and-titles.md) |
+| BOT-178 | A scripted conversation addresses bots by alias and id from the screen | Bot Identity | [BOT-178](bot-identity/screen-alias-test-conversation.md) | [bot-identity-and-titles](../skilled-bot-execution/feature-catalog/conversations/bot-identity-and-titles.md) |
+| BOT-179 | A scripted conversation names itself, is renamed from the screen and keeps the name | Bot Identity | [BOT-179](bot-identity/screen-title-test-conversation.md) | [bot-identity-and-titles](../skilled-bot-execution/feature-catalog/conversations/bot-identity-and-titles.md) |
 | BOT-182 | bots ui --download installs a verified release binary after a typed yes, and refuses a tampered one with nothing installed | Terminal Screen | [BOT-182](terminal-screen/ui-download-verified-release.md) | [terminal-screen](../feature-catalog/terminal-screen/terminal-screen.md) |
-| BOT-183 | The capability report reads pass only when every listed test passed, fail on a failure and not run otherwise | Status And Inbox | [BOT-183](status-and-inbox/capability-report-rows.md) | [capability-report](../feature-catalog/foundations/capability-report.md) |
-| BOT-184 | Channel setup prints its step sheet without inline code marks | Channels | [BOT-184](channels/setup-sheet-prints-plain.md) | [messaging-channels](../feature-catalog/operator-loop/messaging-channels.md) |
+| BOT-183 | The capability report reads pass only when every listed test passed, fail on a failure and not run otherwise | Foundations | [BOT-183](foundations/capability-report-rows.md) | [capability-report](../feature-catalog/foundations/capability-report.md) |
 | BOT-185 | The chat draws as an open transcript with a ruled input and two quiet footer lines, and no tab row | Terminal Screen | [BOT-185](terminal-screen/claude-code-look.md) | [terminal-screen](../feature-catalog/terminal-screen/terminal-screen.md) |
 | BOT-186 | Ctrl+C and Enter stop the chat's own send, draw it as stopped by you and leave another bot's run alone | Terminal Screen | [BOT-186](terminal-screen/chat-stop-send.md) | [terminal-screen](../feature-catalog/terminal-screen/terminal-screen.md) |
 | BOT-187 | The chat's working line counts its run and leaves nothing of the progress behind | Terminal Screen | [BOT-187](terminal-screen/chat-send-progress.md) | [terminal-screen](../feature-catalog/terminal-screen/terminal-screen.md) |
@@ -3055,31 +1467,13 @@ The hub's feature inventory lives in [`../feature-catalog/feature-catalog.md`](.
 | BOT-192 | A working run's age stands on its row in the bots list and a held bot says it needs a look | Terminal Screen | [BOT-192](terminal-screen/working-run-age-and-quiet-reason.md) | [terminal-screen](../feature-catalog/terminal-screen/terminal-screen.md) |
 | BOT-193 | The command menu offers each waiting question as an answer entry and finds a key by its first letters | Terminal Screen | [BOT-193](terminal-screen/menu-answer-entries-and-initials.md) | [terminal-screen](../feature-catalog/terminal-screen/terminal-screen.md) |
 | BOT-194 | A failed run offers `a Ask why` and opens Chat with an unsent question, setting a typed draft aside | Terminal Screen | [BOT-194](terminal-screen/failed-run-ask-draft.md) | [terminal-screen](../feature-catalog/terminal-screen/terminal-screen.md) |
-| BOT-195 | Status names a failed intake's last exit | Status And Inbox | [BOT-195](status-and-inbox/intake-failure-note.md) | [status-and-inbox-report](../feature-catalog/status/status-and-inbox-report.md) |
-| BOT-196 | Rebuild keeps only the newest done requests | Status And Inbox | [BOT-196](status-and-inbox/done-request-retention.md) | [status-index](../feature-catalog/status/status-index.md) |
-| BOT-197 | A quarantined resume can be queued again | Manual Run | [BOT-197](manual-run/quarantined-resume-requeued.md) | [needs-you-answer](../feature-catalog/operator-loop/needs-you-answer.md) |
 | BOT-198 | The bots command assets match the CLI | Hub Routing | [BOT-198](hub-routing/command-assets-match-cli.md) | [four-mode-hub-routing](../feature-catalog/hub-routing/four-mode-hub-routing.md) |
-| BOT-209 | Server task request routes to cloud | Hub Routing | [BOT-209](hub-routing/cloud-request-routes-to-cloud.md) | [cloud-agent-work](../feature-catalog/cloud/cloud-agent-work.md) |
+| BOT-209 | Server task request routes to cloud | Hub Routing | [BOT-209](hub-routing/cloud-request-routes-to-cloud.md) | [cloud-agent-work](../skilled-bot-cloud/feature-catalog/cloud/cloud-agent-work.md) |
 | BOT-199 | The chat notice prefers the quarantine cause | Terminal Screen | [BOT-199](terminal-screen/quarantine-cause-line.md) | [terminal-screen](../feature-catalog/terminal-screen/terminal-screen.md) |
-| BOT-200 | A fatigue stop still notifies its target | Worktree And Delivery | [BOT-200](worktree-and-delivery/fatigue-stop-notice.md) | [run-delivery](../feature-catalog/operator-loop/run-delivery.md) |
 | BOT-201 | A declined first-run setup step returns one waiting result | Foundations | [BOT-201](foundations/first-run-setup-declined-step-waits.md) | [first-run-setup](../feature-catalog/foundations/first-run-setup.md) |
 | BOT-202 | The short help names the daily verbs and help all names every verb | Foundations | [BOT-202](foundations/short-help-and-help-all.md) | [cli-short-help-and-aliases](../feature-catalog/foundations/cli-short-help-and-aliases.md) |
 | BOT-203 | An old read name prints one notice and the same rows | Foundations | [BOT-203](foundations/old-verb-names-notice.md) | [cli-short-help-and-aliases](../feature-catalog/foundations/cli-short-help-and-aliases.md) |
 | BOT-204 | A declined factory proposal in a Python checkout writes nothing | Software Factory | [BOT-204](factory/declined-proposal-python.md) | [software-factory](../feature-catalog/factory/software-factory.md) |
 | BOT-205 | A wrong field in the factory settings is named and left alone | Software Factory | [BOT-205](factory/wrong-settings-field.md) | [software-factory](../feature-catalog/factory/software-factory.md) |
 | BOT-206 | A bot is made from a recipe in a private folder | Software Factory | [BOT-206](factory/private-recipe-folder.md) | [software-factory](../feature-catalog/factory/software-factory.md) |
-| BOT-207 | Every factory recipe passes the recipe gate | Software Factory | [BOT-207](factory/factory-recipes-pass-the-gate.md) | [recipe-gallery](../feature-catalog/definition/recipe-gallery.md) |
-| BOT-208 | Lose a host and come back on another one | Schedule Lifecycle | [BOT-208](schedule-lifecycle/host-backup-restore.md) | [launchd-installer](../feature-catalog/scheduling/launchd-installer.md) |
-| BOT-210 | Setup check names each part | Cloud Work | [BOT-210](cloud-work/setup-check-names-each-part.md) | [connection-setup](../feature-catalog/cloud/connection-setup.md) |
-| BOT-211 | Start and follow a job | Cloud Work | [BOT-211](cloud-work/start-and-follow-a-job.md) | [cloud-agent-work](../feature-catalog/cloud/cloud-agent-work.md) |
-| BOT-212 | Follow-up to a finished job | Cloud Work | [BOT-212](cloud-work/follow-up-to-a-finished-job.md) | [cloud-agent-work](../feature-catalog/cloud/cloud-agent-work.md) |
-| BOT-213 | Open and leave a job | Cloud Work | [BOT-213](cloud-work/open-and-leave-a-job.md) | [cloud-agent-work](../feature-catalog/cloud/cloud-agent-work.md) |
-| BOT-214 | Stop keeps the copy | Cloud Work | [BOT-214](cloud-work/stop-keeps-the-copy.md) | [cloud-agent-work](../feature-catalog/cloud/cloud-agent-work.md) |
-| BOT-215 | Fetch writes only its ref | Cloud Work | [BOT-215](cloud-work/fetch-writes-only-its-ref.md) | [fetch-and-remove](../feature-catalog/cloud/fetch-and-remove.md) |
-| BOT-216 | Remove names unfetched work first | Cloud Work | [BOT-216](cloud-work/remove-names-unfetched-work.md) | [fetch-and-remove](../feature-catalog/cloud/fetch-and-remove.md) |
-| BOT-217 | Claude app switch status on off and the full login refusal | Cloud Work | [BOT-217](cloud-work/claude-app-switch.md) | [claude-app-switch](../feature-catalog/cloud/claude-app-switch.md) |
-| BOT-218 | bots steer sends a message to a run in flight | Run Control | [BOT-218](run-control/steer-a-running-bot.md) | [steer-a-running-bot](../feature-catalog/runs/steer-a-running-bot.md) |
-| BOT-219 | bots list shows every bot once in its most urgent group | Status And Inbox | [BOT-219](status-and-inbox/bots-list-groups.md) | [bot-list-and-timeline](../feature-catalog/status/bot-list-and-timeline.md) |
-| BOT-220 | bots show prints one timeline and --follow prints steps as they happen | Status And Inbox | [BOT-220](status-and-inbox/bots-show-timeline.md) | [bot-list-and-timeline](../feature-catalog/status/bot-list-and-timeline.md) |
-| BOT-221 | bots grants list and revoke show and end a standing grant | Run Control | [BOT-221](run-control/grants-list-and-revoke.md) | [needs-you-answer](../feature-catalog/operator-loop/needs-you-answer.md) |
-| BOT-222 | bots workflow approve approves one workflow file by its hash | Run Control | [BOT-222](run-control/workflow-approve.md) | [queue-drain](../feature-catalog/requests/queue-drain.md) |
+| BOT-207 | Every factory recipe passes the recipe gate | Software Factory | [BOT-207](factory/factory-recipes-pass-the-gate.md) | [recipe-gallery](../skilled-bot-creation/feature-catalog/definition/recipe-gallery.md) |

@@ -6,7 +6,7 @@ trigger_phrases:
   - "bots state root"
   - "user-level state root"
   - "bot run folder"
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # State layout
@@ -56,4 +56,4 @@ A path segment taken from a bot id or an item id is checked before use, and an u
 
 Related references:
 - [repository-config-and-identity.md](repository-config-and-identity.md) - the identity and override this layout is keyed by
-- [../operator-loop/stop-switches.md](../operator-loop/stop-switches.md) - switch files that rely on this layout to stay out of a run's reach
+- [../../skilled-bot-scheduling/feature-catalog/operator-loop/stop-switches.md](../../skilled-bot-scheduling/feature-catalog/operator-loop/stop-switches.md) - switch files that rely on this layout to stay out of a run's reach

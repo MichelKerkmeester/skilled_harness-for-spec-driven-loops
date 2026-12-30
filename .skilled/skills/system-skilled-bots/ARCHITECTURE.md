@@ -8,7 +8,7 @@ trigger_phrases:
   - "child-write bar"
   - "bots request queue and drain"
 importance_tier: "important"
-version: 1.0.150.0
+version: 1.0.151.0
 ---
 
 # Architecture: system-skilled-bots
@@ -30,13 +30,13 @@ The CLI is thin. It parses one verb, refuses what a bot's own child may not do, 
 The package owns six main zones:
 
 - The hub root (`SKILL.md`, `ROUTER.md`, `mode-registry.json`, `hub-router.json`, `graph-metadata.json`) routes a request to one of five modes and holds no bot logic.
-- The five mode folders `skilled-bot-creation/`, `skilled-bot-execution/`, `skilled-bot-scheduling/`, `skilled-bot-status/` and `skilled-bot-cloud/` carry each mode's contract and its references.
+- The five mode folders `skilled-bot-creation/`, `skilled-bot-execution/`, `skilled-bot-scheduling/`, `skilled-bot-status/` and `skilled-bot-cloud/` carry each mode's contract, its references, its feature catalog and its manual testing playbook.
 - `backend/` carries the library of 122 flat TypeScript files, its tests, its own `node_modules` and its host and setup scripts in `backend/scripts/`.
 - `app/` carries the terminal app: the Rust crate named `bots-tui` with the binary `bots-ui`.
 - `scripts/` carries the definition checker `bot-check.cjs`, the recipe filler, the capability report, the factory front door and the checker fixtures.
 - `assets/` carries the bot template and the architecture map.
 
-The remaining folders carry the two guides, the feature catalog, the manual testing playbook, benchmarks and changelogs.
+The remaining folders carry the hub's own feature catalog and manual testing playbook, which lead to those of the modes, the benchmarks and the changelogs.
 
 **Where it sits among agent harnesses.** Skilled bots is an orchestrator, not a harness: it starts an executor CLI that owns its own loop, sandbox and model calls, and keeps only what lies around one run. Placed on the five axes harness comparisons use (session container, memory substrate, work representation, evaluation loop, deployment surface), it reads as one row `[built: other-recommendations]`:
 
@@ -333,7 +333,7 @@ The library is flat: every module sits in `backend/lib/` and imports a sibling b
 | `backend/lib/systemd-render.ts` | Reads a rendered job file without plutil and renders it into systemd user units (`parsePlistXml` in `backend/lib/systemd-render.ts`, `renderSystemdUnits` in `backend/lib/systemd-render.ts`) | `systemd-seams.ts` | `[built: other-recommendations]` |
 | `backend/lib/systemd-seams.ts` | Answers the installer's launchctl and plutil seam through `systemctl --user` on Linux (`systemdSeams` in `backend/lib/systemd-seams.ts`) | `installer.ts` | `[built: other-recommendations]` |
 | `app/scripts/bots-ui-release.cjs` | Writes and checks the prebuilt screen's release manifest, and downloads a verified binary (`buildManifest` in `app/scripts/bots-ui-release.cjs`, `downloadAndVerify` in `app/scripts/bots-ui-release.cjs`) | The `Bots UI Release` workflow, `bots ui --download` | `[built: other-recommendations]` |
-| `scripts/capability-report.cjs` | Joins the feature catalog's test listings to vitest and cargo results, one row per feature (`buildReport` in `scripts/capability-report.cjs`) | An operator or CI, by hand | `[built: other-recommendations]` |
+| `scripts/capability-report.cjs` | Joins the test listings of the hub catalog and the five mode catalogs to vitest and cargo results, one row per feature (`buildReport` in `scripts/capability-report.cjs`) | An operator or CI, by hand | `[built: other-recommendations]` |
 | `backend/scripts/cloud-server.cjs` | The program each ssh call runs inside the `agents` container: `check`, `pack`, `packbase`, `start`, `listdata`, `showdata`, `tell`, `session`, `stop`, `fetchpack`, `fetchinfo`, `remove`, `removeinfo` and `app` (`cloud-server.cjs` in `backend/scripts/cloud-server.cjs`) | The Mac sends its text to `node -e` through `ssh` and `docker exec` (`buildRemoteCommand` in `backend/lib/cloud.ts`) | `[built: cloud-agent-work]` |
 
 **Files the channel setup added.** `assets/channels/` holds one step sheet per channel and the Slack app manifest. A setup run prints the sheet's manual steps before it starts work, and the Slack sheet's manifest becomes a prefilled app link (`manualLines` in `backend/lib/channel-setup.ts`, `slackCreateLink` in `backend/lib/channel-setup.ts`) `[built: channel-setup]`.
@@ -978,7 +978,7 @@ Every write refusal prints `bots: child-write-refused`, with the verb named in m
 
 **Seatbelt.** A gate-only kind, which is cli-claude-code, cli-opencode or cli-pi, honors `workspace-write` only where `bots/config.json` sets `seatbelt` to `required`: the dispatch seam then wraps the built command in `/usr/bin/sandbox-exec` with a write-confining profile built from the run's roots, its git folders and the git files a commit never writes, while an absent key leaves every verdict and command line as it was and a host without the launcher refuses that posture rather than running unconfined (`buildSeatbeltProfile` in `backend/lib/seatbelt.ts`, `dispatchInLineage` in `backend/lib/dispatch.ts`, `RepoConfig` in `backend/lib/repo-config.ts`).
 
-**Capability report.** `scripts/capability-report.cjs` joins each catalog feature's "Validation And Tests" rows to a vitest JSON report and a cargo test log and prints one row per feature: `pass` only when every automated test it lists passed, `fail` when one failed, and `not run` for a feature with no automated test or a test missing from the results, never a pass. It runs no test itself and exits 1 when a feature failed (`buildReport` in `scripts/capability-report.cjs`) `[built: other-recommendations]`. Command: `node .skilled/skills/system-skilled-bots/scripts/capability-report.cjs --vitest <report.json> --cargo <test.log>`.
+**Capability report.** `scripts/capability-report.cjs` joins the "Validation And Tests" rows of each feature in the hub catalog and the five mode catalogs to a vitest JSON report and a cargo test log and prints one row per feature: `pass` only when every automated test it lists passed, `fail` when one failed, and `not run` for a feature with no automated test or a test missing from the results, never a pass. It runs no test itself and exits 1 when a feature failed (`buildReport` in `scripts/capability-report.cjs`) `[built: other-recommendations]`. Command: `node .skilled/skills/system-skilled-bots/scripts/capability-report.cjs --vitest <report.json> --cargo <test.log>`.
 
 **Roster.** An answer from a chat is refused unless `operators.json` names the actor (`isApprover` in `backend/lib/channel-link.ts`).
 
@@ -995,7 +995,7 @@ Every write refusal prints `bots: child-write-refused`, with the verb named in m
 | Commit hook leg | `backend/tests/post-commit-leg.test.sh` | `bash .skilled/skills/system-skilled-bots/backend/tests/post-commit-leg.test.sh` |
 | Terminal app | `.skilled/skills/system-skilled-bots/app/tests/` | `cargo test --locked --manifest-path .skilled/skills/system-skilled-bots/app/Cargo.toml` |
 | Child refusals | `backend/tests/cli-run.vitest.ts`, `backend/tests/secrets.vitest.ts` | Part of the backend suites |
-| Manual scenarios | `manual-testing-playbook/` | Run by hand, one scenario per file |
+| Manual scenarios | `manual-testing-playbook/` and `skilled-bot-*/manual-testing-playbook/` | Run by hand, one scenario per file |
 
 Every change to the backend or the crate runs the first four in CI. The backend suites, the type check and the terminal app run in `.github/workflows/bots-runtime.yml` (`:118`, `:115` and `:234`). The commit hook leg runs in `.github/workflows/bots-git-hooks.yml`, which a change to the hooks themselves starts on its own.
 
@@ -1043,7 +1043,7 @@ The numbers below belong to this document. A row marked Built came with the chan
 - [skilled-bot-execution/references/messaging-channels.md](./skilled-bot-execution/references/messaging-channels.md): Linking a chat and running a listener
 - [skilled-bot-scheduling/references/schedule-lifecycle.md](./skilled-bot-scheduling/references/schedule-lifecycle.md): Install, enable, pause and remove a schedule
 - [skilled-bot-status/references/terminal-screen.md](./skilled-bot-status/references/terminal-screen.md): The terminal app's screens and keys
-- [feature-catalog/feature-catalog.md](./feature-catalog/feature-catalog.md): Every shipped feature with its source
-- [manual-testing-playbook/manual-testing-playbook.md](./manual-testing-playbook/manual-testing-playbook.md): Manual scenarios
+- [feature-catalog/feature-catalog.md](./feature-catalog/feature-catalog.md): The features that serve several modes, and the way to the catalog of each mode
+- [manual-testing-playbook/manual-testing-playbook.md](./manual-testing-playbook/manual-testing-playbook.md): The manual scenarios of the hub, and the way to the playbook of each mode
 - [app/README.md](app/README.md): The terminal app crate
 - [../system-deep-loop/ARCHITECTURE.md](../system-deep-loop/ARCHITECTURE.md): The runtime this one builds on

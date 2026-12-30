@@ -105,8 +105,9 @@ and findings belong here.
 | Request of the operator, 2026-12-30 | Taken up | "each skill mode needs a feature catalog and manual testing playbook with testing scenarios or conversation scenarios" |
 | Research | Done | k1 to k4 ended with exit 0. k1 to k3 were read in the parts the homes rest on, k4 in its conclusion |
 | Homes of the 240 pages | Settled | `001-homes-and-rules/scratch/homes.py`: features root 8, cloud 4, creation 3, execution 21, scheduling 5, status 4. Scenarios root 92, cloud 8, creation 3, execution 71, scheduling 9, status 12 |
-| Mover and count script | Tried on a copy, not on main | `move.py` moved 142 pages, two of them between root groups. `count.py` printed 0 lost and 0 double, all six bots playbooks passed the package check and all six bots catalogs passed theirs |
-| Specs of the seven phases | Pending | Scaffolds stand. 001 moves every page and repairs every reader, 002 to 006 each add the missing pages of one mode, 007 closes the root |
+| Mover and count script | Run on main, 2026-12-30 | `move.py` moved 142 pages, two of them between root groups. `count.py` printed 0 lost and 0 double, all six bots playbooks passed the package check and all six bots catalogs passed theirs |
+| Readers of a moved page | Repaired | The capability report reads the hub catalog and the five mode catalogs and prints 45 features. Both root indexes, the READMEs, `SKILL.md`, `ARCHITECTURE.md`, the benchmark README, the old report and the playbook allowlist name the new homes. Playbook, catalog, admission, link and parent-skill checks exit 0 |
+| Specs of the seven phases | Pending | Scaffolds stand, only this goal and the parent spec are written. 001 moves every page and repairs every reader, 002 to 006 each add the missing pages of one mode, 007 closes the root |
 
 ### Deviations and findings
 
@@ -118,6 +119,7 @@ and findings belong here.
 | The root form | An index with a table that leads to the five modes. No symlink is used, because no reader needs an old path once each is repaired |
 | Routing gold | BOT-001 to BOT-008 and BOT-209 stay at the root. `compiled-route-admission.cjs` reads only the hub playbook |
 | The terminal app | Its pages stay at the root by D1, with the conversations and names an operator checks on the screen |
+| Real gaps, chosen by the lead from the two gap reports | Cloud: free stand-in scenarios with `backend/tests/fixtures/cloud-fake-*.cjs` for the whole job path, the setup script, the throwaway list, an over-size package and the refusals. Creation: private recipe folder, `acceptance.json`, workflow file, `AGENTS.md`, double alias, no checker in this mode. Scheduling: preview, listener and intake jobs, taken port, metered key, tool path, full access. Status: bad `--state`, unknown bot, `--follow`, `inbox --with`, run history, routines. Execution: take back, hold, `--answers`, `--as`, child refusal, cursor, stuck judge, output cap, retry timeout, a grant that always asks, skill proposal. Each mode also gets at least one conversation scenario |
 | New ids | Unique across the hub and the five modes. Blocks: cloud 230 to 259, creation 260 to 289, scheduling 290 to 329, status 330 to 349, execution 350 to 399 |
 | Place in the work order | After the screens packet and before `017-bots-keep-the-thread`, a choice of the lead. 017 adds features, and their pages then go straight to their mode |
 <!-- /ANCHOR:log -->

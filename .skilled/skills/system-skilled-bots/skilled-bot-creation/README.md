@@ -1,7 +1,7 @@
 ---
 title: "skilled-bot-creation"
 description: "Create mode of system-skilled-bots: write or edit a BOT.md from the template or a recipe. /doctor:bots runs the definition check."
-version: 1.0.10.1
+version: 1.0.11.0
 ---
 
 # skilled-bot-creation
@@ -56,6 +56,8 @@ The check is a separate step on purpose. This mode grants no Bash, so the checke
 - `SKILL.md`: the create workflow, its rules and its success criteria.
 - `ROUTER.md`: the packet machine router.
 - `references/bot-definition.md`: the create verbs and their contract.
+- `feature-catalog/`: what this mode does today, one page per feature.
+- `manual-testing-playbook/`: the scenarios a person runs to check it.
 - `changelog/`: release notes for this packet.
 
 ---
@@ -77,5 +79,7 @@ The run passes when it ends with `OK: parent-skill-check`. A routing replay with
 - [`SKILL.md`](./SKILL.md): the create workflow, its rules and its success criteria.
 - [`ROUTER.md`](./ROUTER.md): this packet's machine router.
 - [`references/bot-definition.md`](./references/bot-definition.md): the file layout, the template and the check.
+- [`feature-catalog/feature-catalog.md`](./feature-catalog/feature-catalog.md): the feature inventory of this mode.
+- [`manual-testing-playbook/manual-testing-playbook.md`](./manual-testing-playbook/manual-testing-playbook.md): the manual scenarios of this mode.
 - [`../README.md`](../README.md): the hub overview with all five modes.
 - [`../mode-registry.json`](../mode-registry.json): the packet registration this mode resolves through.

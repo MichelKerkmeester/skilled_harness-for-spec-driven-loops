@@ -5,7 +5,7 @@ trigger_phrases:
   - "capability report"
   - "which features have passing tests"
   - "feature test coverage report"
-version: 1.0.1.0
+version: 1.0.3.0
 ---
 
 # Capability report
@@ -20,9 +20,9 @@ The catalog names each feature's test files and the playbook its manual scenario
 
 ## 2. HOW IT WORKS
 
-`node .skilled/skills/system-skilled-bots/scripts/capability-report.cjs [--catalog <dir>] [--vitest <report.json>] [--cargo <test.log>] [--json]` reads every feature file under the catalog and the rows of its "Validation And Tests" table. A `.vitest.ts` row is matched to the vitest JSON report by its path, a crate `tests/<name>.rs` row to the cargo log's `Running tests/<name>.rs` block and its `test result:` line, and a `Manual playbook` row is counted as a manual scenario. Fixtures, harnesses and references are not tests and are left out.
+`node .skilled/skills/system-skilled-bots/scripts/capability-report.cjs [--catalog <dir>] [--vitest <report.json>] [--cargo <test.log>] [--json]` reads every feature file of the hub catalog and of the five mode catalogs, or only of the one `--catalog` names, and the rows of its "Validation And Tests" table. A `.vitest.ts` row is matched to the vitest JSON report by its path, a crate `tests/<name>.rs` row to the cargo log's `Running tests/<name>.rs` block and its `test result:` line, and a `Manual playbook` row is counted as a manual scenario. Fixtures, harnesses and references are not tests and are left out.
 
-A feature reads `pass` only when every automated test it lists passed in the given results, `fail` when one failed and `not run` otherwise: a feature that lists no automated test, or one whose test is absent from the results, never reads as a pass. Each row prints the feature, its verdict, the automated tests that passed out of those listed and the manual scenario count, and a last line counts the verdicts. `--json` prints the same rows with each test's status. The report exits 1 when a feature failed, 0 otherwise, and 2 when the catalog is missing or a results file does not read. The vitest report comes from `npx vitest run --reporter=json --outputFile=<file>` in the runtime, and the cargo log from `cargo test` piped to a file.
+A feature reads `pass` only when every automated test it lists passed in the given results, `fail` when one failed and `not run` otherwise: a feature that lists no automated test, or one whose test is absent from the results, never reads as a pass. Each row prints the feature, its verdict, the automated tests that passed out of those listed and the manual scenario count, and a last line counts the verdicts. `--json` prints the same rows with each test's status. The report exits 1 when a feature failed, 0 otherwise, and 2 when a catalog is missing or a results file does not read. The vitest report comes from `npx vitest run --reporter=json --outputFile=<file>` in the runtime, and the cargo log from `cargo test` piped to a file.
 
 ---
 
@@ -38,8 +38,8 @@ A feature reads `pass` only when every automated test it lists passed in the giv
 
 | File | Type | Role |
 |---|---|---|
-| `.skilled/skills/system-skilled-bots/backend/tests/capability-report.vitest.ts` | Vitest | Every verdict from a five-feature catalog, no results read as not run, the shipped catalog read and the two input refusals |
-| `.skilled/skills/system-skilled-bots/manual-testing-playbook/status-and-inbox/capability-report-rows.md` | Manual playbook | The report over the shipped catalog with a real vitest report and a cargo log |
+| `.skilled/skills/system-skilled-bots/backend/tests/capability-report.vitest.ts` | Vitest | Every verdict from a five-feature catalog, no results read as not run, the shipped catalogs read by default and the two input refusals |
+| `.skilled/skills/system-skilled-bots/manual-testing-playbook/foundations/capability-report-rows.md` | Manual playbook | The report over the shipped catalogs with a real vitest report and a cargo log |
 
 ---
 

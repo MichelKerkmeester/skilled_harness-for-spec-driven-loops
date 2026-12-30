@@ -6,7 +6,7 @@ trigger_phrases:
   - "bots setup"
   - "setup check"
   - "setup remove"
-version: 1.0.7.0
+version: 1.0.8.0
 ---
 
 # First-run setup
@@ -67,5 +67,5 @@ The record of what setup did lives in `setup.json` under the state root, in the 
 Related references:
 - [state-layout.md](state-layout.md) - the state root setup creates
 - [repository-config-and-identity.md](repository-config-and-identity.md) - the config and identity setup writes
-- [../operator-loop/messaging-channels.md](../operator-loop/messaging-channels.md) - the channel setup each offer hands its yes to
+- [../../skilled-bot-execution/feature-catalog/operator-loop/messaging-channels.md](../../skilled-bot-execution/feature-catalog/operator-loop/messaging-channels.md) - the channel setup each offer hands its yes to
 - [../terminal-screen/terminal-screen.md](../terminal-screen/terminal-screen.md) - the screen the build makes

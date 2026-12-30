@@ -1,7 +1,7 @@
 ---
 title: "BOT-171 -- The bots list, the open question and the footer lines name a bot by its alias and the Detail panel keeps the id"
 description: "This scenario proves that the bots list row, the open question and the first footer line's finished-run note draw a bot's alias, and that the `Detail` panel's `default bot` field reads the alias with the id beside it."
-version: 1.0.18.0
+version: 1.0.19.0
 ---
 
 # BOT-171 -- The bots list, the open question and the footer lines name a bot by its alias and the Detail panel keeps the id
@@ -155,7 +155,7 @@ Copy the first footer line, the bots list, the `Detail` panel, the confirm line,
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `bot-identity/screen-alias-rows-and-notices.md` | Canonical per-feature execution contract |
-| [../../feature-catalog/conversations/bot-identity-and-titles.md](../../feature-catalog/conversations/bot-identity-and-titles.md) | Feature-catalog source describing the implementation contract |
+| [../../skilled-bot-execution/feature-catalog/conversations/bot-identity-and-titles.md](../../skilled-bot-execution/feature-catalog/conversations/bot-identity-and-titles.md) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

@@ -6,7 +6,7 @@ trigger_phrases:
   - "bots ui"
   - "bots ui open-bot tabs"
   - "answer a bot from the terminal screen"
-version: 1.1.17.0
+version: 1.1.18.0
 ---
 
 # Terminal screen
@@ -133,6 +133,6 @@ A normal quit exits 0, a lost thread or a terminal error exits 1, an argv the bi
 - Feature file path: `terminal-screen/terminal-screen.md`
 
 Related references:
-- [../status/status-and-inbox-report.md](../status/status-and-inbox-report.md) - the status and inbox verbs the header, the bots list and the question screen read
-- [../operator-loop/needs-you-items.md](../operator-loop/needs-you-items.md) - the items the screen shows as question cards
-- [../operator-loop/needs-you-answer.md](../operator-loop/needs-you-answer.md) - the answer the screen records
+- [../../skilled-bot-status/feature-catalog/status/status-and-inbox-report.md](../../skilled-bot-status/feature-catalog/status/status-and-inbox-report.md) - the status and inbox verbs the header, the bots list and the question screen read
+- [../../skilled-bot-execution/feature-catalog/operator-loop/needs-you-items.md](../../skilled-bot-execution/feature-catalog/operator-loop/needs-you-items.md) - the items the screen shows as question cards
+- [../../skilled-bot-execution/feature-catalog/operator-loop/needs-you-answer.md](../../skilled-bot-execution/feature-catalog/operator-loop/needs-you-answer.md) - the answer the screen records

@@ -1,7 +1,7 @@
 ---
 title: "skilled-bot-status"
 description: "Status mode of system-skilled-bots: read installed bots, last runs, deliveries, activity, routines and needs-you items. Read-only."
-version: 1.0.14.0
+version: 1.0.15.0
 ---
 
 # skilled-bot-status
@@ -83,6 +83,8 @@ A row can report a missing checkout, a changed runner path that needs a reinstal
 - `ROUTER.md`: the packet machine router.
 - `references/status-and-inbox.md`: the status verbs and their contract.
 - `references/terminal-screen.md`: the bots ui terminal screen, its keys, glyphs, panes, payloads and size floor.
+- `feature-catalog/`: what this mode does today, one page per feature.
+- `manual-testing-playbook/`: the scenarios a person runs to check it.
 - `changelog/`: release notes for this packet.
 
 ---
@@ -105,5 +107,7 @@ The run passes when it ends with `OK: parent-skill-check`. A routing replay with
 - [`ROUTER.md`](./ROUTER.md): this packet's machine router.
 - [`references/status-and-inbox.md`](./references/status-and-inbox.md): the status verbs and their contract.
 - [`references/terminal-screen.md`](./references/terminal-screen.md): the bots ui terminal screen, its keys, glyphs, panes, payloads and size floor.
+- [`feature-catalog/feature-catalog.md`](./feature-catalog/feature-catalog.md): the feature inventory of this mode.
+- [`manual-testing-playbook/manual-testing-playbook.md`](./manual-testing-playbook/manual-testing-playbook.md): the manual scenarios of this mode.
 - [`../README.md`](../README.md): the hub overview with all five modes.
 - [`../mode-registry.json`](../mode-registry.json): the packet registration this mode resolves through.

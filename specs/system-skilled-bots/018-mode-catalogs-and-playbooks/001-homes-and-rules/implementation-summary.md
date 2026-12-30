@@ -8,27 +8,27 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/018-mode-catalogs-and-playbooks/001-homes-and-rules"
-    last_updated_at: "2026-12-30T19:36:40Z"
+    last_updated_at: "2026-12-30T19:48:58Z"
     last_updated_by: "generate-context"
-    recent_action: "Tried the mover on a copy with no page lost"
-    next_safe_action: "Run the mover on main after the code readers are repaired"
+    recent_action: "Moved every mode page and repaired its readers"
+    next_safe_action: "Review the GitHub run and fill the phase documents"
     packet_purpose: "Parent purpose (specs/system-skilled-bots/018-mode-catalogs-and-playbooks): Whoever opens one mode of the bots skill finds what it does and how to test it there, and the hub root still leads to all of it."
     blockers: []
     key_files:
       - "specs/system-skilled-bots/018-mode-catalogs-and-playbooks/001-homes-and-rules/scratch/move.py"
-      - "specs/system-skilled-bots/018-mode-catalogs-and-playbooks/001-homes-and-rules/scratch/homes.py"
+      - ".skilled/skills/system-skilled-bots/scripts/capability-report.cjs"
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-001-homes-and-rules"
       parent_session_id: null
     session_ref:
       runtime: "claude"
-      sessionId: "7a76630e-ab19-4a85-bee1-28472dbad1dd"
+      sessionId: "93c8caef-278f-4b29-a8b2-169df2ebdf80"
       workspace: "/Users/michelkerkmeester/MEGA/Development/Skilled"
-      savedAt: "2026-12-30T19:36:40Z"
+      savedAt: "2026-12-30T19:48:58Z"
       locatorKind: "transcript_path"
       version: 1
-    completion_pct: 30
+    completion_pct: 70
     open_questions: []
     answered_questions: []
 ---

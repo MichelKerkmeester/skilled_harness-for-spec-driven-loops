@@ -7,7 +7,7 @@ trigger_phrases:
   - "bot repository identity"
   - "identity-unknown refusal"
   - "identity-mismatch refusal"
-version: 1.0.7.0
+version: 1.0.8.0
 ---
 
 # Repository config and identity (bots/config.json)
@@ -67,4 +67,4 @@ Every state folder name comes from the identity through one key function, so two
 
 Related references:
 - [state-layout.md](state-layout.md) - where the identity keys the user-level state folders
-- [../definition/bot-definition-contract.md](../definition/bot-definition-contract.md) - the per-bot file the config sets defaults for
+- [../../skilled-bot-creation/feature-catalog/definition/bot-definition-contract.md](../../skilled-bot-creation/feature-catalog/definition/bot-definition-contract.md) - the per-bot file the config sets defaults for

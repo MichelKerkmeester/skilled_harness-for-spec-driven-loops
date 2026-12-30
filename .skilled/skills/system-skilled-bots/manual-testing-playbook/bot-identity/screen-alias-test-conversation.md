@@ -1,7 +1,7 @@
 ---
 title: "BOT-178 -- A scripted conversation addresses bots by alias and id from the screen"
 description: "This scenario proves through a scripted three-line conversation typed into the screen that `@<alias>` and `@<id>` in a message reach the addressed bot and draw on its page rather than on the page they were typed on, and that an unknown address is refused with the line returned to the draft."
-version: 1.0.7.0
+version: 1.0.8.0
 ---
 
 # BOT-178 -- A scripted conversation addresses bots by alias and id from the screen
@@ -162,7 +162,7 @@ Copy the page after each send, the failed turn at turn 3 with the row above the 
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `bot-identity/screen-alias-test-conversation.md` | Canonical per-feature execution contract |
-| [../../feature-catalog/conversations/bot-identity-and-titles.md](../../feature-catalog/conversations/bot-identity-and-titles.md) | Feature-catalog source describing the implementation contract |
+| [../../skilled-bot-execution/feature-catalog/conversations/bot-identity-and-titles.md](../../skilled-bot-execution/feature-catalog/conversations/bot-identity-and-titles.md) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

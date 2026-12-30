@@ -1,5 +1,5 @@
 {
-  "manifestHash": "6d25c2f1cfb7871b361e9692779b231d5055ac570fb8b212abb912bf1140b88b",
+  "manifestHash": "f273b3a8fb697dc1c437a204d1454ecf9310924b3c6df3ad94c37c88002ccc0b",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -18031,6 +18031,12 @@
     "bot conversations": [
       "bot conversations"
     ],
+    "bot creation features": [
+      "bot creation features"
+    ],
+    "bot creation inventory": [
+      "bot creation inventory"
+    ],
     "bot definition": [
       "bot definition"
     ],
@@ -18048,6 +18054,12 @@
     ],
     "bot desktop notice": [
       "bot desktop notice"
+    ],
+    "bot execution features": [
+      "bot execution features"
+    ],
+    "bot execution inventory": [
+      "bot execution inventory"
     ],
     "bot framework webhook": [
       "bot framework webhook"
@@ -18205,6 +18217,12 @@
     "bot schedule line": [
       "bot schedule line"
     ],
+    "bot scheduling features": [
+      "bot scheduling features"
+    ],
+    "bot scheduling inventory": [
+      "bot scheduling inventory"
+    ],
     "bot secret literal check": [
       "bot secret literal check"
     ],
@@ -18216,6 +18234,12 @@
     ],
     "bot status": [
       "bot status"
+    ],
+    "bot status features": [
+      "bot status features"
+    ],
+    "bot status inventory": [
+      "bot status inventory"
     ],
     "bot tabs": [
       "bot tabs"
@@ -28818,11 +28842,17 @@
     "cloud agent work acceptance criteria": [
       "cloud agent work acceptance criteria"
     ],
+    "cloud agent work features": [
+      "cloud agent work features"
+    ],
     "cloud agent work goal": [
       "cloud agent work goal"
     ],
     "cloud agent work implementation summary": [
       "cloud agent work implementation summary"
+    ],
+    "cloud agent work inventory": [
+      "cloud agent work inventory"
     ],
     "cloud agent work plan": [
       "cloud agent work plan"
@@ -127816,6 +127846,9 @@
     "skilled bot cloud 1 1 0 0": [
       "skilled-bot-cloud 1.1.0.0"
     ],
+    "skilled bot cloud feature catalog": [
+      "skilled-bot-cloud feature catalog"
+    ],
     "skilled bot cloud router": [
       "skilled-bot-cloud router"
     ],
@@ -127833,6 +127866,9 @@
     ],
     "skilled bot creation 1 1 0 0": [
       "skilled-bot-creation 1.1.0.0"
+    ],
+    "skilled bot creation feature catalog": [
+      "skilled-bot-creation feature catalog"
     ],
     "skilled bot creation router": [
       "skilled-bot-creation router"
@@ -127852,6 +127888,9 @@
     "skilled bot execution 1 1 0 0": [
       "skilled-bot-execution 1.1.0.0"
     ],
+    "skilled bot execution feature catalog": [
+      "skilled-bot-execution feature catalog"
+    ],
     "skilled bot execution router": [
       "skilled-bot-execution router"
     ],
@@ -127870,6 +127909,9 @@
     "skilled bot scheduling 1 1 0 0": [
       "skilled-bot-scheduling 1.1.0.0"
     ],
+    "skilled bot scheduling feature catalog": [
+      "skilled-bot-scheduling feature catalog"
+    ],
     "skilled bot scheduling router": [
       "skilled-bot-scheduling router"
     ],
@@ -127887,6 +127929,9 @@
     ],
     "skilled bot status 1 1 0 0": [
       "skilled-bot-status 1.1.0.0"
+    ],
+    "skilled bot status feature catalog": [
+      "skilled-bot-status feature catalog"
     ],
     "skilled bot status router": [
       "skilled-bot-status router"

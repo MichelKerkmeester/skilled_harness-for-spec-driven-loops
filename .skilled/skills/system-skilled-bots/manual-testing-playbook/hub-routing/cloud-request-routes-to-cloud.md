@@ -10,7 +10,7 @@ expected_workflow_mode: skilled-bot-cloud
 expected_leaf_resources:
   - workflow_mode: skilled-bot-cloud
     leaf_resource_id: references/cloud-jobs.md
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # BOT-209 -- Server task request routes to cloud
@@ -87,7 +87,7 @@ The exact command, its exit status and the full JSON.
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `hub-routing/cloud-request-routes-to-cloud.md` | Canonical per-feature execution contract |
-| [cloud-agent-work.md](../../feature-catalog/cloud/cloud-agent-work.md) | Feature-catalog entry for cloud agent work |
+| [cloud-agent-work.md](../../skilled-bot-cloud/feature-catalog/cloud/cloud-agent-work.md) | Feature-catalog entry for cloud agent work |
 
 ### Implementation And Test Anchors
 

@@ -7,7 +7,7 @@ trigger_phrases:
   - "factory cycle"
   - "factory publisher"
   - "design parity check"
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # Software factory (factory.cjs)
@@ -89,5 +89,5 @@ The feeder files an issue for a rule that is stale or unclear, at most 3 from on
 - Feature file path: `factory/software-factory.md`
 
 Related references:
-- [worktree-isolation.md](../runs/worktree-isolation.md) - the tree a factory bot gets at the commit the request names
-- [secret-vault.md](../vault/secret-vault.md) - the store the factory's secrets live in
+- [worktree-isolation.md](../../skilled-bot-execution/feature-catalog/runs/worktree-isolation.md) - the tree a factory bot gets at the commit the request names
+- [secret-vault.md](../../skilled-bot-execution/feature-catalog/vault/secret-vault.md) - the store the factory's secrets live in

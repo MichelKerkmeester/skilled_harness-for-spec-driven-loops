@@ -75,7 +75,7 @@
     "sha256": "13567e82a1c02b6301b10eea0e3b742ab38dda193545e4f30de3bb1d42c0651f"
   },
   {
-    "file": ".skilled/skills/system-skilled-bots/manual-testing-playbook/vault/secret-reaches-child.md",
+    "file": ".skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/vault/secret-reaches-child.md",
     "rule": "generic-api-key",
     "sha256": "550c29ced012e6211f501070b6a14ab28c435a6c0b56966407484850fe31bd8b"
   }
