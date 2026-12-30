@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-skilled-bots/018-mode-catalogs-and-playbooks/004-execution-mode",
+  "spec_folder": "system-skilled-bots/018-mode-catalogs-and-playbooks/004-execution-mode",
+  "parent_id": "system-skilled-bots/018-mode-catalogs-and-playbooks",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "execution mode",
+      "phase 4 execution mode",
+      "execution mode plan",
+      "execution mode tasks",
+      "execution mode acceptance criteria",
+      "execution mode goal",
+      "execution mode implementation summary"
+    ],
+    "key_topics": [
+      "execution",
+      "mode",
+      "phase",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "goal",
+      "implementation",
+      "summary",
+      "yourvaluehere",
+      "broken"
+    ],
+    "importance_tier": "normal",
+    "status": "draft",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "entities": [],
+    "causal_summary": "[YOURVALUEHERE: What is broken, missing, or inefficient? 2-3 sentences describing the specific pain point.]",
+    "created_at": "2026-12-30T19:27:23Z",
+    "last_save_at": "2026-12-30T19:27:28.024Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:a065a05f1906ac319a6e2fe5c9551f5d8b036108f02d04c22e1ca33a2935bb96",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "6065e6c9620f5d87dbcaa795a02e5223821739a0572d018383c829a060e9b73e",
+      "plan.md": "9ceed8d1b81bdecf5ee15bc537208a7cafe0342e3d90d4a7acb6e8cd8ff90eae",
+      "tasks.md": "c0de989f1eb045b9b2964221d13d4d06d8aa08fcd9d8c6e57c1394171d76a966",
+      "implementation-summary.md": "6440ce484867531bc8c8365048404564b8dd96b7ff1aa8ed41dbd0314440987b"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

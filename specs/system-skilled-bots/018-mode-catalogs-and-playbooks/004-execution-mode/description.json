@@ -1,0 +1,18 @@
+{
+  "specFolder": "system-skilled-bots/018-mode-catalogs-and-playbooks/004-execution-mode",
+  "description": "Phase 4: execution-mode",
+  "keywords": [
+    "phase",
+    "execution-mode"
+  ],
+  "lastUpdated": "2026-12-30T19:27:24.429Z",
+  "specId": "004",
+  "folderSlug": "execution-mode",
+  "parentChain": [
+    "system-skilled-bots",
+    "018-mode-catalogs-and-playbooks"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

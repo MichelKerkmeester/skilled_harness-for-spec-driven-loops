@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-skilled-bots/018-mode-catalogs-and-playbooks/007-root-index-and-checks",
+  "spec_folder": "system-skilled-bots/018-mode-catalogs-and-playbooks/007-root-index-and-checks",
+  "parent_id": "system-skilled-bots/018-mode-catalogs-and-playbooks",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "root index and checks",
+      "phase 7 root index and checks",
+      "root index and checks plan",
+      "root index and checks tasks",
+      "root index and checks acceptance criteria",
+      "root index and checks goal",
+      "root index and checks implementation summary"
+    ],
+    "key_topics": [
+      "root",
+      "index",
+      "checks",
+      "phase",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "goal",
+      "implementation",
+      "summary",
+      "yourvaluehere"
+    ],
+    "importance_tier": "normal",
+    "status": "draft",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "entities": [],
+    "causal_summary": "[YOURVALUEHERE: What is broken, missing, or inefficient? 2-3 sentences describing the specific pain point.]",
+    "created_at": "2026-12-30T19:27:26Z",
+    "last_save_at": "2026-12-30T19:27:28.408Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:3db9827cab515977cfe655d5b2c1b5d458cecacba22faae3e2cb021370fc7338",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "15b7732c2f60a6de3c1208fd117384c4e1d47e8c8900d591e07c7c9fae4b7d6d",
+      "plan.md": "0d28e57cc4d59d192e2481ab57b0eca918a40c54b63efefdef36c7e3568a5de9",
+      "tasks.md": "2248a7b7d16b40e9b4953397a74cd6be32bed33ef7a930981ad67f9e60e4793b",
+      "implementation-summary.md": "89a3c24a50ab76c87fe0c7aeef753594e249ceba4ec1d176bb53428e589a0cb6"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

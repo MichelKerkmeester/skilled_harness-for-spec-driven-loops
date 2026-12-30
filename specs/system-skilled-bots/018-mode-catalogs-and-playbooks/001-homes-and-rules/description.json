@@ -1,0 +1,18 @@
+{
+  "specFolder": "system-skilled-bots/018-mode-catalogs-and-playbooks/001-homes-and-rules",
+  "description": "Phase 1: homes-and-rules",
+  "keywords": [
+    "phase",
+    "homes-and-rules"
+  ],
+  "lastUpdated": "2026-12-30T19:27:21.410Z",
+  "specId": "001",
+  "folderSlug": "homes-and-rules",
+  "parentChain": [
+    "system-skilled-bots",
+    "018-mode-catalogs-and-playbooks"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

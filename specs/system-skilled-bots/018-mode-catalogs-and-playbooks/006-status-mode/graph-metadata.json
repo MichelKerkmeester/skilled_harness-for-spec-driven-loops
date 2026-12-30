@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-skilled-bots/018-mode-catalogs-and-playbooks/006-status-mode",
+  "spec_folder": "system-skilled-bots/018-mode-catalogs-and-playbooks/006-status-mode",
+  "parent_id": "system-skilled-bots/018-mode-catalogs-and-playbooks",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "status mode",
+      "phase 6 status mode",
+      "status mode plan",
+      "status mode tasks",
+      "status mode acceptance criteria",
+      "status mode goal",
+      "status mode implementation summary"
+    ],
+    "key_topics": [
+      "status",
+      "mode",
+      "phase",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "goal",
+      "implementation",
+      "summary",
+      "yourvaluehere",
+      "broken"
+    ],
+    "importance_tier": "normal",
+    "status": "draft",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "entities": [],
+    "causal_summary": "[YOURVALUEHERE: What is broken, missing, or inefficient? 2-3 sentences describing the specific pain point.]",
+    "created_at": "2026-12-30T19:27:25Z",
+    "last_save_at": "2026-12-30T19:27:28.283Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:0dbe60042b68d559c09783396f12340dc81dc374a04853b7e89ca328b62336b9",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "50948745ee179bb243209eb2449ebfd5a810ec0b611de4317ab07f86581a07f5",
+      "plan.md": "8398ba2445e0f3950f3cb3acf3a4aca8ac6227149040545afa3831c26dda2745",
+      "tasks.md": "bdb57de867b0e2700b21b7ea15f6460bce96826a6b3a99a5b411ea3238fabb7a",
+      "implementation-summary.md": "e3cd2f6f2759efe69e4f23e14541a457ff24e5f42b22665075752c9841d91ddf"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

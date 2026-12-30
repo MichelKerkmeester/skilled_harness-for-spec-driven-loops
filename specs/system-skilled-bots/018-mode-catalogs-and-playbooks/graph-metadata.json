@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-skilled-bots/018-mode-catalogs-and-playbooks",
+  "spec_folder": "system-skilled-bots/018-mode-catalogs-and-playbooks",
+  "parent_id": null,
+  "children_ids": [
+    "system-skilled-bots/018-mode-catalogs-and-playbooks/001-homes-and-rules",
+    "system-skilled-bots/018-mode-catalogs-and-playbooks/002-cloud-mode",
+    "system-skilled-bots/018-mode-catalogs-and-playbooks/003-creation-mode",
+    "system-skilled-bots/018-mode-catalogs-and-playbooks/004-execution-mode",
+    "system-skilled-bots/018-mode-catalogs-and-playbooks/005-scheduling-mode",
+    "system-skilled-bots/018-mode-catalogs-and-playbooks/006-status-mode",
+    "system-skilled-bots/018-mode-catalogs-and-playbooks/007-root-index-and-checks"
+  ],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "mode catalogs and playbooks phase parent spec",
+      "mode catalogs and playbooks goal"
+    ],
+    "key_topics": [
+      "mode",
+      "catalogs",
+      "playbooks",
+      "phase",
+      "parent",
+      "spec",
+      "goal",
+      "bots",
+      "skill",
+      "five",
+      "modes",
+      "cloud"
+    ],
+    "importance_tier": "important",
+    "status": "draft",
+    "key_files": [
+      "spec.md",
+      "goal.md",
+      "001-homes-and-rules/goal.md",
+      "002-cloud-mode/goal.md",
+      "003-creation-mode/goal.md",
+      "004-execution-mode/goal.md",
+      "005-scheduling-mode/goal.md",
+      "006-status-mode/goal.md",
+      "007-root-index-and-checks/goal.md"
+    ],
+    "entities": [],
+    "causal_summary": "The bots skill has five modes: cloud, creation, execution, scheduling and status",
+    "created_at": "2026-12-30T19:27:20Z",
+    "last_save_at": "2026-12-30T19:28:10.183Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "goal.md"
+    ],
+    "source_fingerprint": "sha256:1781dbefd572c472cf2a7226ec87b48b786473955fc3bbf0540e42e5cf1f35cb",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "62647b2a56fd45011c556622b18657dfe7ab31df58e1eaed64c1738ca291c4c6"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

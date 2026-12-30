@@ -1,0 +1,18 @@
+{
+  "specFolder": "system-skilled-bots/018-mode-catalogs-and-playbooks/002-cloud-mode",
+  "description": "Phase 2: cloud-mode",
+  "keywords": [
+    "phase",
+    "cloud-mode"
+  ],
+  "lastUpdated": "2026-12-30T19:27:22.309Z",
+  "specId": "002",
+  "folderSlug": "cloud-mode",
+  "parentChain": [
+    "system-skilled-bots",
+    "018-mode-catalogs-and-playbooks"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

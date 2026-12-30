@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-skilled-bots/018-mode-catalogs-and-playbooks/002-cloud-mode",
+  "spec_folder": "system-skilled-bots/018-mode-catalogs-and-playbooks/002-cloud-mode",
+  "parent_id": "system-skilled-bots/018-mode-catalogs-and-playbooks",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "cloud mode",
+      "phase 2 cloud mode",
+      "cloud mode plan",
+      "cloud mode tasks",
+      "cloud mode acceptance criteria",
+      "cloud mode goal",
+      "cloud mode implementation summary"
+    ],
+    "key_topics": [
+      "cloud",
+      "mode",
+      "phase",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "goal",
+      "implementation",
+      "summary",
+      "yourvaluehere",
+      "broken"
+    ],
+    "importance_tier": "normal",
+    "status": "draft",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "entities": [],
+    "causal_summary": "[YOURVALUEHERE: What is broken, missing, or inefficient? 2-3 sentences describing the specific pain point.]",
+    "created_at": "2026-12-30T19:27:21Z",
+    "last_save_at": "2026-12-30T19:27:27.775Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:39ce286046bb3a5adbb5c2c7bf9e9d297d254803924f95a4edde02bca69a71fd",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "b6043b81b2719eb4623810ea21143aabdbacb2ec38a4d17eb1284968ba284658",
+      "plan.md": "e8f03d33d6f0dd6142f4b33a55fa91f2340fa4b2a9d0048a6b3c43069373cc6e",
+      "tasks.md": "61c13b4dad41cf6ebf893ff27d6740a81623290a2e1356b481ffaedac9ad028e",
+      "implementation-summary.md": "a0d6b2b95c669b13279a5a4dfeb0fa9ddd1baae8d95c1d921da7c8075f4054f0"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}
