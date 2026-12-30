@@ -8,28 +8,28 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/010-pi-bolt-app-design/023-closer-to-pi-screens/002-questions-and-permissions"
-    last_updated_at: "2026-12-30T08:44:33Z"
+    last_updated_at: "2026-12-30T09:42:41Z"
     last_updated_by: "generate-context"
-    recent_action: "Proved the card guard and found the menu yes hole"
-    next_safe_action: "Run the two open repairs, then review the whole diff"
+    recent_action: "Wrote the failing tests for the menu confirm line"
+    next_safe_action: "Run the repair of the menu confirm line, then review the diff"
     packet_purpose: "Purpose: The operator answers one question or several, and approves or refuses a permission, in screens that read like the approved proposals while every safety check of an answer stays."
     blockers: []
     key_files:
-      - ".skilled/skills/system-skilled-bots/app/src/update/shell.rs"
-      - ".skilled/skills/system-skilled-bots/app/src/layout/overlay/card.rs"
+      - ".skilled/skills/system-skilled-bots/app/src/app.rs"
       - ".skilled/skills/system-skilled-bots/app/src/state/card.rs"
+      - ".skilled/skills/system-skilled-bots/app/tests/card_sweep.rs"
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-002-questions-and-permissions"
       parent_session_id: null
     session_ref:
       runtime: "claude"
-      sessionId: "a288a497-9b2c-46c9-8168-0dac78a2dc80"
+      sessionId: "95cc851a-4723-4460-9f7b-789468a6870c"
       workspace: "/Users/michelkerkmeester/MEGA/Development/Skilled"
-      savedAt: "2026-12-30T08:44:33Z"
+      savedAt: "2026-12-30T09:42:41Z"
       locatorKind: "transcript_path"
       version: 1
-    completion_pct: 80
+    completion_pct: 78
     open_questions: []
     answered_questions: []
 ---
