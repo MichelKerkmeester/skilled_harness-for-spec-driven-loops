@@ -53,7 +53,7 @@
     "entities": [],
     "causal_summary": "The app still reads as another program than Pi-Bolt",
     "created_at": "2026-12-29T23:06:26Z",
-    "last_save_at": "2026-12-30T11:04:33.792Z",
+    "last_save_at": "2026-12-30T11:26:48.712Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -67,7 +67,7 @@
       "spec.md": "73b7828263060226b6cbe26120f1d27fc566e231aaded3ba60e51399011c8038",
       "decision-record.md": "4b38cde547ecebebdb45dc2b3b237296b100156216db371ea1bfeae042362480"
     },
-    "last_active_child_id": "system-skilled-bots/010-pi-bolt-app-design/023-closer-to-pi-screens/003-lists-and-settings",
-    "last_active_at": "2026-12-30T11:04:33.792Z"
+    "last_active_child_id": "system-skilled-bots/010-pi-bolt-app-design/023-closer-to-pi-screens/004-picture-check-and-docs",
+    "last_active_at": "2026-12-30T11:26:48.712Z"
   }
 }
