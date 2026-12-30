@@ -60,7 +60,7 @@
     "entities": [],
     "causal_summary": "The bots list opens as a layer over the page with group headings and filters",
     "created_at": "2026-12-29T23:09:18Z",
-    "last_save_at": "2026-12-30T11:04:33.755Z",
+    "last_save_at": "2026-12-30T12:14:24.800Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -71,13 +71,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:97102ea74ea0597aea2604c7189f9a8700dfa01051ddcc92bd4027efa7787eb4",
+    "source_fingerprint": "sha256:73b6948003dd1856113cac953d595875ebc194620c397b4e3c6d6b58a2214e52",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "046495e5a2ae2a2291cebf83616a20b0d2cb7d9797ad8c01bb22bcafff035eb7",
       "plan.md": "517ccb9b142c3965ae3a6ab3d29e645201b96d6744f439968659423a69144e4a",
       "tasks.md": "f90265002c7f42b2bb48f778bc329d5671bae5332ef624b3f098ec37d05c8bfd",
-      "implementation-summary.md": "fd90a3fabe41dc3101d13de10c78379908d012b8b6d64b22cf7bed74344bb501"
+      "implementation-summary.md": "73a7240494085582066008f7e4c0f4c1c69f50756a08bc19ecfc8dbc582a1402"
     },
     "last_active_child_id": null,
     "last_active_at": null
