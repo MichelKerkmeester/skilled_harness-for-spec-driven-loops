@@ -54,6 +54,8 @@ Frozen choices. Changing one is an amendment.
 | D11 | Mistral 5 Flash at max or high through Vibe builds. Astra medium reviews the state reader and the link to the loop runner. |
 | D12 | The build runs as the deep loop in phase 008 with at most 3 rounds. Commits are allowed, a push needs a yes. |
 | D13 | Until 2026-12-31 06:00 the build goes on without questions, also after a session handover. The lead takes the recommended choice and notes it in the log. A push, a join to main and anything that cannot be undone or reaches outside the worktree waits for the operator. |
+| D14 | The build stays small and quick: efficient architecture, no over-engineering, no slow test bloat. A review finding gets code only when normal use can hit it, and findings with one cause share one rule and one case. Pinned checks and the states of real packets stay whole. |
+| D15 | Astra runs only when a pinned check needs it, once for all parts together. Mistral reviews between repairs. |
 <!-- /ANCHOR:directive -->
 
 ---

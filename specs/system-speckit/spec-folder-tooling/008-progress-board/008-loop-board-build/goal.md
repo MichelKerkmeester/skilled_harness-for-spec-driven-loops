@@ -44,6 +44,7 @@ Frozen choices. Changing one is an amendment.
 | D1 | At most 3 rounds. A failed item is repaired, and after the third failure the operator hears about it. |
 | D2 | Loop: graph. Round cap: at most 3 rounds. No-progress exit: stop when an item failed 3 times, keep its findings as follow-ups and tell the operator. |
 | D3 | Until 2026-12-31 06:00 the lead asks nothing, also after a session handover, and takes the recommended choice. What needs the operator waits in the log below the parent goal and never blocks an item that is ready. |
+| D4 | Efficient architecture, no over-engineering and no slow test bloat, as `loop.md` says under "Keep it small". Astra only where a pinned check needs it. A check-in every 15 minutes while workers run. |
 <!-- /ANCHOR:directive -->
 
 ---

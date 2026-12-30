@@ -40,6 +40,18 @@ Until 2026-12-31 06:00 the lead goes on without questions, also in a new session
 - A changed check needs the approval of the operator. Note what is wrong with it and go on with another item that is ready.
 - A new session runs `loop.cjs status` first and goes on with what is in flight or ready.
 
+## Keep it small
+
+The operator asked for this on 2026-12-30. It holds for every item and every session until the loop is done, also after a handover.
+
+- Efficient architecture: one pass over the records, one process where one is enough, one place per rule, no new package, no cache on disk.
+- A review finding gets code only when normal use can hit it. A simulated system failure or a planted attack gets none.
+- Findings with one cause share one rule and one case with a table of inputs. No case waits on a clock.
+- After repair rounds one trimming round follows. Lines, seconds and started processes are measured before and after.
+- The outside checks and the states of real packets never change for the sake of size.
+- Astra reviews once at the end, for `review-generator` and `review-loop-link` together, and again only when that review leaves a P0 or P1 open. Mistral reviews in between.
+- While workers run, the session looks in every 15 minutes. The timer ends with the session, so the next session sets it again.
+
 ## Which tasks an item covers
 
 - `suite-baseline`: T003
