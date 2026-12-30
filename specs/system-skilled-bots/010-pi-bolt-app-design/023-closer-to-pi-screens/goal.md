@@ -125,6 +125,8 @@ and findings belong here.
 | Small differences left | Thoughts stay italic and a path in backticks keeps its code ink. The start footer names no model before a first run, as no record holds one |
 | Send clicks | On the screens of today a click on `←/→ to change the end` sends a standing yes, and a long command hides its folder while the yes can be sent. Both are older than this packet, stand on main and are repaired with 002 |
 | Ask rows left out of the join | The rows `● Ask 1 question` and `✻ Waiting for your answer` stood in one copy only and were missing in the joined one. A capture run on 2026-12-30 showed it. Both commits are in the joined copy now |
+| Work of a run that asks | The backend lists no run for a question, so the steps of that run leave the transcript once it asks, also the sentence the proposals draw above the ask. The id of a question is the id of its run, so the app can read those steps without a new field. To be repaired in the joined copy |
+| List over a folded question | With the bots or health list open, the folded question still stands above it and the health footer names a listener in the place of the folder. The proposals draw neither. To be repaired in the joined copy |
 | Refused starts | A bot that waits refuses each new start and lists it as a run. The waiting line stays through such entries |
 | Delivery states | The runtime writes `delivered`, never `sent`. The run page drew a success as stopped until its repair |
 | Edit in a group | The diff stands open until the operator folds it. The group pictures draw it folded, the done and failed pictures open |
