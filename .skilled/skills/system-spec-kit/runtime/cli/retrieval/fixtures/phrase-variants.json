@@ -1,5 +1,5 @@
 {
-  "manifestHash": "824f988fb8df50911b11bf6fd5020beefd5dacb5a021d544e5771026b33c84e7",
+  "manifestHash": "6d25c2f1cfb7871b361e9692779b231d5055ac570fb8b212abb912bf1140b88b",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -28731,6 +28731,9 @@
     "closeout verification": [
       "closeout verification"
     ],
+    "closer to pi picture review": [
+      "closer to pi picture review"
+    ],
     "closer to pi screens": [
       "closer to pi screens"
     ],
@@ -28862,6 +28865,24 @@
     ],
     "cloud jobs": [
       "cloud jobs"
+    ],
+    "cloud mode": [
+      "cloud mode"
+    ],
+    "cloud mode acceptance criteria": [
+      "cloud mode acceptance criteria"
+    ],
+    "cloud mode goal": [
+      "cloud mode goal"
+    ],
+    "cloud mode implementation summary": [
+      "cloud mode implementation summary"
+    ],
+    "cloud mode plan": [
+      "cloud mode plan"
+    ],
+    "cloud mode tasks": [
+      "cloud mode tasks"
     ],
     "cloud reranker auto routing fix": [
       "cloud reranker auto-routing fix"
@@ -36589,6 +36610,24 @@
     ],
     "createsessionproxy backend only daemon": [
       "createSessionProxy backend-only daemon"
+    ],
+    "creation mode": [
+      "creation mode"
+    ],
+    "creation mode acceptance criteria": [
+      "creation mode acceptance criteria"
+    ],
+    "creation mode goal": [
+      "creation mode goal"
+    ],
+    "creation mode implementation summary": [
+      "creation mode implementation summary"
+    ],
+    "creation mode plan": [
+      "creation mode plan"
+    ],
+    "creation mode tasks": [
+      "creation mode tasks"
     ],
     "creation standards": [
       "creation standards"
@@ -51958,6 +51997,12 @@
     "execution methods reference": [
       "execution methods reference"
     ],
+    "execution mode": [
+      "execution mode"
+    ],
+    "execution mode acceptance criteria": [
+      "execution mode acceptance criteria"
+    ],
     "execution mode and autopilot contract": [
       "execution mode and autopilot contract"
     ],
@@ -51981,6 +52026,18 @@
     ],
     "execution mode branch technical approach": [
       "execution mode branch technical approach"
+    ],
+    "execution mode goal": [
+      "execution mode goal"
+    ],
+    "execution mode implementation summary": [
+      "execution mode implementation summary"
+    ],
+    "execution mode plan": [
+      "execution mode plan"
+    ],
+    "execution mode tasks": [
+      "execution mode tasks"
     ],
     "execution modes": [
       "Execution modes"
@@ -63850,6 +63907,24 @@
     ],
     "home screen web app answers": [
       "home screen web app answers"
+    ],
+    "homes and rules": [
+      "homes and rules"
+    ],
+    "homes and rules acceptance criteria": [
+      "homes and rules acceptance criteria"
+    ],
+    "homes and rules goal": [
+      "homes and rules goal"
+    ],
+    "homes and rules implementation summary": [
+      "homes and rules implementation summary"
+    ],
+    "homes and rules plan": [
+      "homes and rules plan"
+    ],
+    "homes and rules tasks": [
+      "homes and rules tasks"
     ],
     "honest checker": [
       "honest checker"
@@ -79569,6 +79644,12 @@
     "mode authority record": [
       "mode authority record"
     ],
+    "mode catalogs and playbooks goal": [
+      "mode catalogs and playbooks goal"
+    ],
+    "mode catalogs and playbooks phase parent spec": [
+      "mode catalogs and playbooks phase parent spec"
+    ],
     "mode collapse detection plan": [
       "mode collapse detection plan"
     ],
@@ -88826,6 +88907,9 @@
     "phase 1 headless profile test": [
       "phase 1 headless profile test"
     ],
+    "phase 1 homes and rules": [
+      "phase 1 homes and rules"
+    ],
     "phase 1 honest checker": [
       "phase 1 honest checker"
     ],
@@ -90116,6 +90200,9 @@
     "phase 2 closure gate": [
       "phase 2 closure gate"
     ],
+    "phase 2 cloud mode": [
+      "phase 2 cloud mode"
+    ],
     "phase 2 codex hook check merge": [
       "phase 2 codex hook check merge"
     ],
@@ -90917,6 +91004,9 @@
     "phase 3 convert legacy skilled": [
       "phase 3 convert legacy skilled"
     ],
+    "phase 3 creation mode": [
+      "phase 3 creation mode"
+    ],
     "phase 3 deep research": [
       "phase 3 deep research"
     ],
@@ -91436,6 +91526,9 @@
     "phase 4 doctrine tasks": [
       "phase 4 doctrine tasks"
     ],
+    "phase 4 execution mode": [
+      "phase 4 execution mode"
+    ],
     "phase 4 feeder and ticket trackers": [
       "phase 4 feeder and ticket trackers"
     ],
@@ -91943,6 +92036,9 @@
     "phase 5 runtime tests": [
       "phase 5 runtime tests"
     ],
+    "phase 5 scheduling mode": [
+      "phase 5 scheduling mode"
+    ],
     "phase 5 seatbelt nesting spike": [
       "phase 5 seatbelt nesting spike"
     ],
@@ -92342,6 +92438,9 @@
     "phase 6 speckit command and agent alignment": [
       "phase 6 speckit command and agent alignment"
     ],
+    "phase 6 status mode": [
+      "phase 6 status mode"
+    ],
     "phase 6 strip rule boundary edges": [
       "phase 6 strip rule boundary edges"
     ],
@@ -92572,6 +92671,9 @@
     ],
     "phase 7 review remediation": [
       "phase 7 review remediation"
+    ],
+    "phase 7 root index and checks": [
+      "phase 7 root index and checks"
     ],
     "phase 7 routing and release alignment": [
       "phase 7 routing and release alignment"
@@ -110582,6 +110684,24 @@
     "root governance alignment": [
       "root governance alignment"
     ],
+    "root index and checks": [
+      "root index and checks"
+    ],
+    "root index and checks acceptance criteria": [
+      "root index and checks acceptance criteria"
+    ],
+    "root index and checks goal": [
+      "root index and checks goal"
+    ],
+    "root index and checks implementation summary": [
+      "root index and checks implementation summary"
+    ],
+    "root index and checks plan": [
+      "root index and checks plan"
+    ],
+    "root index and checks tasks": [
+      "root index and checks tasks"
+    ],
     "root index mockup": [
       "root index mockup"
     ],
@@ -114200,6 +114320,24 @@
     ],
     "scheduled process cleanup": [
       "scheduled process cleanup"
+    ],
+    "scheduling mode": [
+      "scheduling mode"
+    ],
+    "scheduling mode acceptance criteria": [
+      "scheduling mode acceptance criteria"
+    ],
+    "scheduling mode goal": [
+      "scheduling mode goal"
+    ],
+    "scheduling mode implementation summary": [
+      "scheduling mode implementation summary"
+    ],
+    "scheduling mode plan": [
+      "scheduling mode plan"
+    ],
+    "scheduling mode tasks": [
+      "scheduling mode tasks"
     ],
     "schema audit": [
       "schema audit"
@@ -133263,6 +133401,24 @@
     ],
     "status markers": [
       "status markers"
+    ],
+    "status mode": [
+      "status mode"
+    ],
+    "status mode acceptance criteria": [
+      "status mode acceptance criteria"
+    ],
+    "status mode goal": [
+      "status mode goal"
+    ],
+    "status mode implementation summary": [
+      "status mode implementation summary"
+    ],
+    "status mode plan": [
+      "status mode plan"
+    ],
+    "status mode tasks": [
+      "status mode tasks"
     ],
     "status read sequence": [
       "status read sequence"

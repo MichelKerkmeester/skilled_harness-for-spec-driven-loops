@@ -1,5 +1,5 @@
 {
-  "corpusHash": "9e69f9fbaacaa92741d362eb61de6b1d214ac047bf534f37d898c6c71ed16134",
+  "corpusHash": "edf03a27b03aa63bf3d5d1aed6a6710e7527f3704c661c7b6f0b1a2ec4562baf",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: JSON with sorted keys and a two-space indent of [path, diagnostics row or null, [normalized phrase, raw spelling] pairs in code-unit order] + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 32181,
+  "includedPathCount": 32226,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -22824,6 +22824,7 @@
     "specs/system-skilled-bots/010-pi-bolt-app-design/023-closer-to-pi-screens/004-picture-check-and-docs/goal.md",
     "specs/system-skilled-bots/010-pi-bolt-app-design/023-closer-to-pi-screens/004-picture-check-and-docs/implementation-summary.md",
     "specs/system-skilled-bots/010-pi-bolt-app-design/023-closer-to-pi-screens/004-picture-check-and-docs/plan.md",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/023-closer-to-pi-screens/004-picture-check-and-docs/review.md",
     "specs/system-skilled-bots/010-pi-bolt-app-design/023-closer-to-pi-screens/004-picture-check-and-docs/spec.md",
     "specs/system-skilled-bots/010-pi-bolt-app-design/023-closer-to-pi-screens/004-picture-check-and-docs/tasks.md",
     "specs/system-skilled-bots/010-pi-bolt-app-design/023-closer-to-pi-screens/decision-record.md",
@@ -23129,6 +23130,50 @@
     "specs/system-skilled-bots/017-bots-keep-the-thread/003-resumed-bot-reads-newer-memory/tasks.md",
     "specs/system-skilled-bots/017-bots-keep-the-thread/goal.md",
     "specs/system-skilled-bots/017-bots-keep-the-thread/spec.md",
+    "specs/system-skilled-bots/018-mode-catalogs-and-playbooks/001-homes-and-rules/acceptance-criteria.md",
+    "specs/system-skilled-bots/018-mode-catalogs-and-playbooks/001-homes-and-rules/goal.md",
+    "specs/system-skilled-bots/018-mode-catalogs-and-playbooks/001-homes-and-rules/implementation-summary.md",
+    "specs/system-skilled-bots/018-mode-catalogs-and-playbooks/001-homes-and-rules/plan.md",
+    "specs/system-skilled-bots/018-mode-catalogs-and-playbooks/001-homes-and-rules/spec.md",
+    "specs/system-skilled-bots/018-mode-catalogs-and-playbooks/001-homes-and-rules/tasks.md",
+    "specs/system-skilled-bots/018-mode-catalogs-and-playbooks/002-cloud-mode/acceptance-criteria.md",
+    "specs/system-skilled-bots/018-mode-catalogs-and-playbooks/002-cloud-mode/goal.md",
+    "specs/system-skilled-bots/018-mode-catalogs-and-playbooks/002-cloud-mode/implementation-summary.md",
+    "specs/system-skilled-bots/018-mode-catalogs-and-playbooks/002-cloud-mode/plan.md",
+    "specs/system-skilled-bots/018-mode-catalogs-and-playbooks/002-cloud-mode/spec.md",
+    "specs/system-skilled-bots/018-mode-catalogs-and-playbooks/002-cloud-mode/tasks.md",
+    "specs/system-skilled-bots/018-mode-catalogs-and-playbooks/003-creation-mode/acceptance-criteria.md",
+    "specs/system-skilled-bots/018-mode-catalogs-and-playbooks/003-creation-mode/goal.md",
+    "specs/system-skilled-bots/018-mode-catalogs-and-playbooks/003-creation-mode/implementation-summary.md",
+    "specs/system-skilled-bots/018-mode-catalogs-and-playbooks/003-creation-mode/plan.md",
+    "specs/system-skilled-bots/018-mode-catalogs-and-playbooks/003-creation-mode/spec.md",
+    "specs/system-skilled-bots/018-mode-catalogs-and-playbooks/003-creation-mode/tasks.md",
+    "specs/system-skilled-bots/018-mode-catalogs-and-playbooks/004-execution-mode/acceptance-criteria.md",
+    "specs/system-skilled-bots/018-mode-catalogs-and-playbooks/004-execution-mode/goal.md",
+    "specs/system-skilled-bots/018-mode-catalogs-and-playbooks/004-execution-mode/implementation-summary.md",
+    "specs/system-skilled-bots/018-mode-catalogs-and-playbooks/004-execution-mode/plan.md",
+    "specs/system-skilled-bots/018-mode-catalogs-and-playbooks/004-execution-mode/spec.md",
+    "specs/system-skilled-bots/018-mode-catalogs-and-playbooks/004-execution-mode/tasks.md",
+    "specs/system-skilled-bots/018-mode-catalogs-and-playbooks/005-scheduling-mode/acceptance-criteria.md",
+    "specs/system-skilled-bots/018-mode-catalogs-and-playbooks/005-scheduling-mode/goal.md",
+    "specs/system-skilled-bots/018-mode-catalogs-and-playbooks/005-scheduling-mode/implementation-summary.md",
+    "specs/system-skilled-bots/018-mode-catalogs-and-playbooks/005-scheduling-mode/plan.md",
+    "specs/system-skilled-bots/018-mode-catalogs-and-playbooks/005-scheduling-mode/spec.md",
+    "specs/system-skilled-bots/018-mode-catalogs-and-playbooks/005-scheduling-mode/tasks.md",
+    "specs/system-skilled-bots/018-mode-catalogs-and-playbooks/006-status-mode/acceptance-criteria.md",
+    "specs/system-skilled-bots/018-mode-catalogs-and-playbooks/006-status-mode/goal.md",
+    "specs/system-skilled-bots/018-mode-catalogs-and-playbooks/006-status-mode/implementation-summary.md",
+    "specs/system-skilled-bots/018-mode-catalogs-and-playbooks/006-status-mode/plan.md",
+    "specs/system-skilled-bots/018-mode-catalogs-and-playbooks/006-status-mode/spec.md",
+    "specs/system-skilled-bots/018-mode-catalogs-and-playbooks/006-status-mode/tasks.md",
+    "specs/system-skilled-bots/018-mode-catalogs-and-playbooks/007-root-index-and-checks/acceptance-criteria.md",
+    "specs/system-skilled-bots/018-mode-catalogs-and-playbooks/007-root-index-and-checks/goal.md",
+    "specs/system-skilled-bots/018-mode-catalogs-and-playbooks/007-root-index-and-checks/implementation-summary.md",
+    "specs/system-skilled-bots/018-mode-catalogs-and-playbooks/007-root-index-and-checks/plan.md",
+    "specs/system-skilled-bots/018-mode-catalogs-and-playbooks/007-root-index-and-checks/spec.md",
+    "specs/system-skilled-bots/018-mode-catalogs-and-playbooks/007-root-index-and-checks/tasks.md",
+    "specs/system-skilled-bots/018-mode-catalogs-and-playbooks/goal.md",
+    "specs/system-skilled-bots/018-mode-catalogs-and-playbooks/spec.md",
     "specs/system-skilled-doctor/001-skill-and-overlay-build/001-skill-and-tag-move/acceptance-criteria.md",
     "specs/system-skilled-doctor/001-skill-and-overlay-build/001-skill-and-tag-move/decision-record.md",
     "specs/system-skilled-doctor/001-skill-and-overlay-build/001-skill-and-tag-move/goal.md",
@@ -32205,7 +32250,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 3,
-  "manifestHash": "824f988fb8df50911b11bf6fd5020beefd5dacb5a021d544e5771026b33c84e7",
+  "manifestHash": "6d25c2f1cfb7871b361e9692779b231d5055ac570fb8b212abb912bf1140b88b",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
@@ -43216,6 +43261,10 @@
       "reason": "excluded directory"
     },
     {
+      "path": "specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/research/pictures",
+      "reason": "excluded directory"
+    },
+    {
       "path": "specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/research/prompts",
       "reason": "excluded directory"
     },
@@ -43581,6 +43630,34 @@
     },
     {
       "path": "specs/system-skilled-bots/017-bots-keep-the-thread/003-resumed-bot-reads-newer-memory/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/018-mode-catalogs-and-playbooks/001-homes-and-rules/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/018-mode-catalogs-and-playbooks/002-cloud-mode/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/018-mode-catalogs-and-playbooks/003-creation-mode/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/018-mode-catalogs-and-playbooks/004-execution-mode/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/018-mode-catalogs-and-playbooks/005-scheduling-mode/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/018-mode-catalogs-and-playbooks/006-status-mode/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/018-mode-catalogs-and-playbooks/007-root-index-and-checks/scratch",
       "reason": "excluded directory"
     },
     {

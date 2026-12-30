@@ -2,10 +2,10 @@
   "counts": {
     "duplicate-phrase": 51,
     "missing-frontmatter": 7528,
-    "ok": 23028,
+    "ok": 23073,
     "valid-empty-list": 1574
   },
-  "documentsScanned": 32181,
+  "documentsScanned": 32226,
   "ignoredMalformedDocuments": 0,
   "ignoredPaths": [
     {
@@ -17,7 +17,7 @@
     "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/012-mcp-chrome-devtools-readme/context/seats/iter-002/deepseek.extracted.md"
   ],
   "malformedDocuments": 0,
-  "manifestHash": "824f988fb8df50911b11bf6fd5020beefd5dacb5a021d544e5771026b33c84e7",
+  "manifestHash": "6d25c2f1cfb7871b361e9692779b231d5055ac570fb8b212abb912bf1140b88b",
   "parserVersion": "1.0.0",
   "phraseQuality": {
     "documents": {
@@ -35,7 +35,7 @@
       "folder-token-fallback": 28,
       "generic-workflow-word": 3,
       "numeric-only": 27,
-      "ok": 49659,
+      "ok": 49711,
       "prose-sentence": 24,
       "single-token": 151,
       "stop-word-only": 1,
@@ -67589,6 +67589,10 @@
       "reason": "excluded directory"
     },
     {
+      "path": "specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/research/pictures",
+      "reason": "excluded directory"
+    },
+    {
       "path": "specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/research/prompts",
       "reason": "excluded directory"
     },
@@ -67954,6 +67958,34 @@
     },
     {
       "path": "specs/system-skilled-bots/017-bots-keep-the-thread/003-resumed-bot-reads-newer-memory/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/018-mode-catalogs-and-playbooks/001-homes-and-rules/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/018-mode-catalogs-and-playbooks/002-cloud-mode/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/018-mode-catalogs-and-playbooks/003-creation-mode/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/018-mode-catalogs-and-playbooks/004-execution-mode/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/018-mode-catalogs-and-playbooks/005-scheduling-mode/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/018-mode-catalogs-and-playbooks/006-status-mode/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/018-mode-catalogs-and-playbooks/007-root-index-and-checks/scratch",
       "reason": "excluded directory"
     },
     {
