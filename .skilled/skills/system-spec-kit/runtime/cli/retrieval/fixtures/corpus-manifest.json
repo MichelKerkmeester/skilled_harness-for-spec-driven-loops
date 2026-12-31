@@ -1,5 +1,5 @@
 {
-  "corpusHash": "1487ec3400438f0491ab926b6e4603ccb99e5bfa62f6d8915e5f64b1302ed90c",
+  "corpusHash": "bceee4f36d717e2cd55fa3247b42f260f334d6df4f73edbbc0fe3ac5d524a371",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: JSON with sorted keys and a two-space indent of [path, diagnostics row or null, [normalized phrase, raw spelling] pairs in code-unit order] + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 32414,
+  "includedPathCount": 32416,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -8401,6 +8401,7 @@
     ".skilled/skills/system-skilled-bots/changelog/v1.2.2.0.md",
     ".skilled/skills/system-skilled-bots/changelog/v1.20.0.0.md",
     ".skilled/skills/system-skilled-bots/changelog/v1.21.0.0.md",
+    ".skilled/skills/system-skilled-bots/changelog/v1.22.0.0.md",
     ".skilled/skills/system-skilled-bots/changelog/v1.3.0.0.md",
     ".skilled/skills/system-skilled-bots/changelog/v1.4.0.0.md",
     ".skilled/skills/system-skilled-bots/changelog/v1.5.0.0.md",
@@ -8651,6 +8652,7 @@
     ".skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/request-queue/drift-refused-before-run.md",
     ".skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/request-queue/enqueue-dedupe-and-drain.md",
     ".skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/request-queue/injection-warning-audit-only.md",
+    ".skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/request-queue/priority-with-short-window.md",
     ".skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/request-queue/reused-pid-claim-and-lease.md",
     ".skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/run-control/answer-hold-delays-resume.md",
     ".skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/run-control/answer-several-with-answers-flag.md",
@@ -32438,7 +32440,7 @@
     "specs/system-speckit/spec-folder-tooling/008-progress-board/spec.md"
   ],
   "indexSchemaVersion": 3,
-  "manifestHash": "3c9e4fea50122439264a6030c0892fa467cb564658f31600aeccbe13c088423a",
+  "manifestHash": "ad9fd8c5b6467a3f40621b9dd090e78f1c23b790bf44bfed13112566344eb8f8",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [

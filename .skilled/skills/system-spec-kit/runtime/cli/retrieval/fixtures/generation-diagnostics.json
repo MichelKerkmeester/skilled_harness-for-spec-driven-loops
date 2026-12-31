@@ -1,11 +1,11 @@
 {
   "counts": {
     "duplicate-phrase": 52,
-    "missing-frontmatter": 7609,
-    "ok": 23179,
+    "missing-frontmatter": 7610,
+    "ok": 23180,
     "valid-empty-list": 1574
   },
-  "documentsScanned": 32414,
+  "documentsScanned": 32416,
   "ignoredMalformedDocuments": 0,
   "ignoredPaths": [
     {
@@ -17,7 +17,7 @@
     "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/012-mcp-chrome-devtools-readme/context/seats/iter-002/deepseek.extracted.md"
   ],
   "malformedDocuments": 0,
-  "manifestHash": "3c9e4fea50122439264a6030c0892fa467cb564658f31600aeccbe13c088423a",
+  "manifestHash": "ad9fd8c5b6467a3f40621b9dd090e78f1c23b790bf44bfed13112566344eb8f8",
   "parserVersion": "1.0.0",
   "phraseQuality": {
     "documents": {
@@ -35,7 +35,7 @@
       "folder-token-fallback": 28,
       "generic-workflow-word": 3,
       "numeric-only": 27,
-      "ok": 49940,
+      "ok": 49942,
       "prose-sentence": 24,
       "single-token": 151,
       "stop-word-only": 1,
@@ -33329,6 +33329,12 @@
       "category": "missing-frontmatter",
       "line": 2,
       "path": ".skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/request-queue/injection-warning-audit-only.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
+      "path": ".skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/request-queue/priority-with-short-window.md",
       "reason": "no trigger_phrases key in frontmatter"
     },
     {
