@@ -32,31 +32,33 @@
       "reads"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "implementation-summary.md",
-      ".skilled/skills/system-skilled-bots/scripts/recipe-instantiate.cjs",
       ".skilled/skills/system-skilled-bots/backend/tests/recipe-gate.vitest.ts",
+      ".skilled/skills/system-skilled-bots/scripts/recipe-instantiate.cjs",
+      ".skilled/skills/system-skilled-bots/assets/recipes/forgotten-promises/bot.txt",
+      ".skilled/skills/system-skilled-bots/assets/recipes/forgotten-promises/recipe.json",
+      ".skilled/skills/system-skilled-bots/backend/tests/fixtures/forgotten-promises/thread-1.txt",
+      ".skilled/skills/system-skilled-bots/backend/tests/fixtures/forgotten-promises/thread-2.txt",
+      ".skilled/skills/system-skilled-bots/backend/tests/fixtures/forgotten-promises/thread-3.txt",
       ".skilled/skills/system-skilled-bots/assets/recipes/README.md",
       ".skilled/skills/system-skilled-bots/USER-GUIDE.md",
       ".skilled/skills/system-skilled-bots/README.md",
       ".skilled/skills/system-skilled-bots/assets/public-repo/README.md",
       ".skilled/skills/system-skilled-bots/backend/tests/README.md",
-      ".skilled/skills/system-skilled-bots/feature-catalog/definition/recipe-gallery.md",
+      ".skilled/skills/system-skilled-bots/skilled-bot-creation/feature-catalog/definition/recipe-gallery.md",
+      ".skilled/skills/system-skilled-bots/skilled-bot-creation/manual-testing-playbook/bot-authoring/forgotten-promises-recipe.md",
       ".skilled/skills/system-skilled-bots/manual-testing-playbook/manual-testing-playbook.md",
-      ".skilled/skills/system-skilled-bots/SKILL.md",
-      ".skilled/skills/system-skilled-bots/mode-registry.json",
-      ".skilled/skills/system-skilled-bots/hub-router.json",
-      "manual-testing-playbook/manual-testing-playbook.md",
-      ".github/workflows/bots-runtime.yml"
+      ".skilled/skills/system-skilled-bots/SKILL.md"
     ],
     "entities": [],
     "causal_summary": "Skilled Bots has no ready-made bot that reads exported mail or chat threads for open promises or buried requests",
     "created_at": "2026-12-30T07:02:13Z",
-    "last_save_at": "2026-12-30T07:26:54.408Z",
+    "last_save_at": "2026-12-31T03:15:21.882Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -65,13 +67,13 @@
       "tasks.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:8a52004731cf939a4b5907534ffc3663e0070d56936b1ad1e21171c1637b465a",
+    "source_fingerprint": "sha256:30f5b5406b40d4a850ac263efb912a4182ebad6979208f48b02adfe1f29e8e6d",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "db29885a626cdceb6fc271cec1a192bbc3a370ad759516e409373154a4b0ad79",
-      "plan.md": "76378bdfa15abd265acb246f7e7e8016df6d522da7b063d5cd74856a2ef5a818",
-      "tasks.md": "490c506b569ef9113cb7b9a2853c1a96a828122d93c586a49a0df8d57df407f3",
-      "implementation-summary.md": "1f742d8112500d9ec8ddb8c886e7e27f4aeb77c3dd2d70666ad6223bd6e4bbb0"
+      "spec.md": "97f3024d429b5da3e85669b78b2a03a84a962cae15c3bfd9724952d8c9a76624",
+      "plan.md": "6e49d5e9b979a5a935f4ce7522ebde2b3833337ad7de8b8385f5f614283dd444",
+      "tasks.md": "b03729c49f6d3d42b07fb2ec6ee00f78e29c76f052f47b1f927f9ca26bf55d04",
+      "implementation-summary.md": "c2cc2720053c6bcf16844007f388832a2113abf436ec728cf2c3db5a02ae1593"
     },
     "last_active_child_id": null,
     "last_active_at": null

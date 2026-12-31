@@ -1,0 +1,35 @@
+{
+  "name": "watch-check",
+  "version": "1.0.0.0",
+  "summary": "A cron bot gated by one numeric watch rule that starts in record-only mode.",
+  "parameters": [
+    {
+      "name": "bot_id",
+      "prompt": "Bot id: lowercase letters, digits and hyphens",
+      "required": true
+    },
+    {
+      "name": "watch_command",
+      "prompt": "The shell command that prints one JSON number",
+      "required": true
+    },
+    {
+      "name": "schedule",
+      "prompt": "When it checks, as a five-field cron expression that fires at most every 15 minutes",
+      "required": false
+    }
+  ],
+  "defaults": {
+    "schedule": "*/15 * * * *"
+  },
+  "samples": {
+    "bot_id": "watch-check",
+    "watch_command": "printf 1",
+    "schedule": "*/15 * * * *"
+  },
+  "commands": [
+    "bots schedule install {{bot_id}}",
+    "bots enable {{bot_id}}",
+    "bots status"
+  ]
+}

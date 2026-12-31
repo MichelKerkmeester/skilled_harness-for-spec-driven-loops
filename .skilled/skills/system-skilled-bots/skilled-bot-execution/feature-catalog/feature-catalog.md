@@ -5,7 +5,7 @@ trigger_phrases:
   - "skilled-bot-execution feature catalog"
   - "bot execution features"
   - "bot execution inventory"
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # skilled-bot-execution: Feature Catalog
@@ -131,6 +131,22 @@ Every verb whose every form writes is refused inside a bot run with `bots: child
 #### Source Files
 
 See [`runs/run-guards.md`](runs/run-guards.md) for each guard, with full implementation and test file listings.
+
+---
+
+### Watch check
+
+#### Description
+
+Runs one reading command against one rule file and starts a bot run only when the reading crosses a threshold for long enough.
+
+#### Current Reality
+
+A rule file names one reading command, a direction, a fire and a clear threshold, how long the reading must last and how long the rule cools afterwards. A quiet check prints `[SILENT]` and the run is refused as `precheck-silent`. With `"record": true` the check only stores the newest reading. A failed reading changes nothing, and no output of the command reaches a screen or a file except the number. The verb is refused inside a bot run.
+
+#### Source Files
+
+See [`runs/watch-check.md`](runs/watch-check.md) for the rule file, the states and the runner wiring, with full implementation and test file listings.
 
 ---
 

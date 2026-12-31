@@ -5,7 +5,7 @@ trigger_phrases:
   - "system-skilled-bots"
   - "skilled bots hub"
   - "headless bots"
-version: 1.0.56.0
+version: 1.0.58.0
 ---
 
 # Skilled Bots
@@ -65,6 +65,8 @@ These bots ship as ready-made recipes. `/bots:create` copies one and asks what i
 | `artifact-hand-off` | An earlier step | A short update made from the file that step wrote |
 | `scheduled-deep-review` | Each night | One bounded deep review of a folder, kept in a spec folder |
 | `deep-loop-sweep` | Each night | A fresh deep research or deep review run on one topic |
+| `watch-check` | A number stays past your line | A short report that the watch fired |
+| `forgotten-promises` | Each morning | One row for each open promise or buried request in your exported threads |
 
 ---
 

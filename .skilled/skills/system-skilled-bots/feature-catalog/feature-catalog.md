@@ -12,7 +12,7 @@ trigger_phrases:
   - "software factory"
   - "cloud agent work"
 last_updated: "2026-12-30"
-version: 1.0.52.0
+version: 1.0.53.0
 ---
 
 # system-skilled-bots: Feature Catalog
@@ -169,10 +169,10 @@ See [`factory/software-factory.md`](factory/software-factory.md) for the steps, 
 
 Each mode holds the inventory of its own work.
 
-| Mode | What It Lists | Catalog |
-|---|---|---|
-| `skilled-bot-cloud` | Running a normal task on the server with `bots cloud`: the connection, the job, its commits and the Claude app switch | [skilled-bot-cloud/feature-catalog/feature-catalog.md](../skilled-bot-cloud/feature-catalog/feature-catalog.md) |
-| `skilled-bot-creation` | Writing a bot: the definition contract, the checker that proves it and the recipes that fill it | [skilled-bot-creation/feature-catalog/feature-catalog.md](../skilled-bot-creation/feature-catalog/feature-catalog.md) |
-| `skilled-bot-execution` | Running a bot: the runner, the request queue, questions and answers, chat and channels, memory, skills, apps and the vault | [skilled-bot-execution/feature-catalog/feature-catalog.md](../skilled-bot-execution/feature-catalog/feature-catalog.md) |
-| `skilled-bot-scheduling` | Starting a bot on its own: cron and routines, the launchd and systemd jobs, missed slots and the switches that stop a bot | [skilled-bot-scheduling/feature-catalog/feature-catalog.md](../skilled-bot-scheduling/feature-catalog/feature-catalog.md) |
-| `skilled-bot-status` | Reading what the bots did and need: the list, one bot's timeline, status, inbox, activity and the index behind them | [skilled-bot-status/feature-catalog/feature-catalog.md](../skilled-bot-status/feature-catalog/feature-catalog.md) |
+| Mode | Features | What It Lists | Catalog |
+|---|---|---|---|
+| `skilled-bot-cloud` | 7 | Running a normal task on the server with `bots cloud`: the connection, the job, its commits and the Claude app switch | [skilled-bot-cloud/feature-catalog/feature-catalog.md](../skilled-bot-cloud/feature-catalog/feature-catalog.md) |
+| `skilled-bot-creation` | 5 | Writing a bot: the definition contract, the checker that proves it and the recipes that fill it | [skilled-bot-creation/feature-catalog/feature-catalog.md](../skilled-bot-creation/feature-catalog/feature-catalog.md) |
+| `skilled-bot-execution` | 23 | Running a bot: the runner, the request queue, questions and answers, chat and channels, memory, skills, apps and the vault | [skilled-bot-execution/feature-catalog/feature-catalog.md](../skilled-bot-execution/feature-catalog/feature-catalog.md) |
+| `skilled-bot-scheduling` | 5 | Starting a bot on its own: cron and routines, the launchd and systemd jobs, missed slots and the switches that stop a bot | [skilled-bot-scheduling/feature-catalog/feature-catalog.md](../skilled-bot-scheduling/feature-catalog/feature-catalog.md) |
+| `skilled-bot-status` | 5 | Reading what the bots did and need: the list, one bot's timeline, status, inbox, activity and the index behind them | [skilled-bot-status/feature-catalog/feature-catalog.md](../skilled-bot-status/feature-catalog/feature-catalog.md) |

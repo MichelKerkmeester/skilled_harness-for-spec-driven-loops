@@ -29,7 +29,7 @@ import { writeRunRecord } from '../lib/run-record.js';
 import { EXIT_CODES, newRunId, REFUSAL_CAUSES, runBot } from '../lib/runner.js';
 import { proposalFile } from '../lib/skill-proposal.js';
 import { recordScheduledFire } from '../lib/slot-accounting.js';
-import { drainBackoffFile, identityStatePaths, installFile, PINNED_STATE_ROOT_ENV, slotSnapshotFile, writeStateFile } from '../lib/state-root.js';
+import { drainBackoffFile, identityStatePaths, installFile, PINNED_STATE_ROOT_ENV, slotSnapshotFile, userStateRoot, writeStateFile } from '../lib/state-root.js';
 import { evaluateSpendWindow, readSpendWindowState, windowSpend } from '../lib/spend-window.js';
 import { activityReport } from '../lib/status.js';
 import { readSwitch, setSwitch } from '../lib/switches.js';
@@ -143,7 +143,7 @@ describe('bots run --schedule-index', () => {
 });
 
 describe('the job values inside a run', () => {
-  it('keeps the fire marker and the pinned values away from the child and the precheck', async () => {
+  it('keeps the job values away from the child and gives the precheck the root the run resolved, never the shell value', async () => {
     const jobValues = { [SCHEDULED_FIRE_ENV]: '1', [PINNED_STATE_ROOT_ENV]: '/tmp/pinned-root', [PINNED_IDENTITY_ENV]: IDENTITY };
     const world = botWorld(jobValues);
     const seen = `${world.home}/precheck-vars.txt`;
@@ -160,8 +160,11 @@ describe('the job values inside a run', () => {
     expect(precheckVars).toContain('PATH=');
     for (const key of Object.keys(jobValues)) {
       expect(Object.keys(childVars), key).not.toContain(key);
-      expect(precheckVars, key).not.toContain(`${key}=`);
     }
+    expect(precheckVars).not.toContain(`${SCHEDULED_FIRE_ENV}=`);
+    // A precheck that keeps state must find the root of its run, so it gets the resolved one.
+    expect(precheckVars).toContain(`${PINNED_STATE_ROOT_ENV}=${userStateRoot({ stateRoot: null }, resolveEnv)}\n`);
+    expect(precheckVars).not.toContain('/tmp/pinned-root');
   }, 60_000);
 });
 

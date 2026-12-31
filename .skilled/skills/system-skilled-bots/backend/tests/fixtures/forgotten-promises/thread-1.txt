@@ -1,0 +1,12 @@
+From: Mara Ellison <mara.ellison@example.com>
+To: Dev Team <dev@example.com>
+Date: Mon, 12 Jan 2026 09:14:00 +0000
+Subject: Report format
+
+Hi team
+
+Thanks for the draft. It looks close to what we need.
+
+One thing is still open on my side. I will send the final column list by Friday.
+
+Mara

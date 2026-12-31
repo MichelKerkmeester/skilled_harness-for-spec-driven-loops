@@ -1,5 +1,5 @@
 {
-  "manifestHash": "deb2989533b797aa28c20721a6f5d3a3ea829608cef975aea2b67e283d092d37",
+  "manifestHash": "7302439d96f38d3a2ed87dfb6babf035c98efa93059abe82901efb372533ec1c",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -19467,6 +19467,9 @@
     ],
     "bots vitest suites": [
       "bots vitest suites"
+    ],
+    "bots watch check": [
+      "bots watch check"
     ],
     "bots without skilled": [
       "bots without skilled"
@@ -51794,6 +51797,9 @@
     ],
     "every job kind is named": [
       "every job kind is named"
+    ],
+    "every mode has its own guide": [
+      "every mode has its own guide"
     ],
     "every mode passes the strict package check": [
       "every mode passes the strict package check"
@@ -137778,6 +137784,9 @@
     "system skilled bots 1 2 2 0": [
       "system-skilled-bots 1.2.2.0"
     ],
+    "system skilled bots 1 20 0 0": [
+      "system-skilled-bots 1.20.0.0"
+    ],
     "system skilled bots 1 3 0 0": [
       "system-skilled-bots 1.3.0.0"
     ],
@@ -137921,6 +137930,9 @@
     ],
     "system skilled bots v1 2 2 0": [
       "system-skilled-bots v1.2.2.0"
+    ],
+    "system skilled bots v1 20 0 0": [
+      "system-skilled-bots v1.20.0.0"
     ],
     "system skilled bots v1 3 0 0": [
       "system-skilled-bots v1.3.0.0"
@@ -141606,6 +141618,9 @@
     ],
     "threshold parity": [
       "threshold parity"
+    ],
+    "threshold precheck": [
+      "threshold precheck"
     ],
     "threshold proposal retired": [
       "threshold proposal retired"
@@ -148411,8 +148426,14 @@
     "warp like terminal look": [
       "warp like terminal look"
     ],
+    "watch check": [
+      "watch check"
+    ],
     "watch it fail first": [
       "watch it fail first"
+    ],
+    "watch rule": [
+      "watch rule"
     ],
     "watch rule precheck": [
       "watch rule precheck"

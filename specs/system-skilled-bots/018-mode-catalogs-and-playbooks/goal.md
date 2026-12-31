@@ -81,12 +81,12 @@ string, not these files.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `ls .skilled/skills/system-skilled-bots/skilled-bot-*/feature-catalog/feature-catalog.md | wc -l` prints 5.
-- [ ] `ls .skilled/skills/system-skilled-bots/skilled-bot-*/manual-testing-playbook/manual-testing-playbook.md | wc -l` prints 5.
-- [ ] Every scenario id of commit c28917f6694 stands in exactly one playbook, and the count script of phase 001 prints 0 lost and 0 double.
-- [ ] The playbook, catalog, link, route and manifest checks that phase 001 lists exit 0, and the GitHub job `playbook-operator-contract` is green.
-- [ ] `rg -c '\| Unmet \|' specs/system-skilled-bots/018-mode-catalogs-and-playbooks -g acceptance-criteria.md` prints nothing.
-- [ ] `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system-skilled-bots/018-mode-catalogs-and-playbooks --strict --recursive` prints `RESULT: PASSED`.
+- [x] `ls .skilled/skills/system-skilled-bots/skilled-bot-*/feature-catalog/feature-catalog.md | wc -l` prints 5.
+- [x] `ls .skilled/skills/system-skilled-bots/skilled-bot-*/manual-testing-playbook/manual-testing-playbook.md | wc -l` prints 5.
+- [x] Every scenario id of commit c28917f6694 stands in exactly one playbook, and the count script of phase 001 prints 0 lost and 0 double.
+- [x] The playbook, catalog, link, route and manifest checks that phase 001 lists exit 0, and the GitHub job `playbook-operator-contract` is green.
+- [x] `rg -c '\| Unmet \|' specs/system-skilled-bots/018-mode-catalogs-and-playbooks -g acceptance-criteria.md` prints nothing.
+- [x] `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system-skilled-bots/018-mode-catalogs-and-playbooks --strict --recursive` prints `RESULT: PASSED`.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -110,8 +110,9 @@ and findings belong here.
 | Specs of the seven phases | Done, 2026-12-30 | Each phase names its pages, its id block, its stand-ins and its checks. 001 is complete, GitHub run 52827290395 is green, 002 to 006 each add the missing pages of one mode, 007 closes the root |
 | Scheduling and status modes | Complete, on main as 7ae7347ec84 and... | Each package had a second review and a read by the lead. The playbook, catalog and link checks exit 0 and the count script prints 0 lost and 0 double |
 | Cloud mode | Complete, on main as e411a03ffc3 | A second review named one P1 and one P2, both repaired. All package checks exit 0 |
-| Execution mode | Written, a fresh review runs | BOT-350 to BOT-359 PASS and the older free scenarios ran again on Linux. Nine older pages are repaired in the copy. BOT-050 and BOT-184 are repaired on main. BOT-184 had found a real fault: the hidden secret prompt refused every Linux terminal, repaired in ed2101d07bf |
-| Exit status 7 in the lists of exit codes | Repaired in scheduling, status and cloud | Execution, creation and the hub root still lack it |
+| Execution mode | Complete, on main as 429c9f4d688 | BOT-350 to BOT-359 PASS and the older free scenarios ran again on Linux. Nine older pages are repaired in the copy. BOT-050 and BOT-184 are repaired on main. BOT-184 had found a real fault: the hidden secret prompt refused every Linux terminal, repaired in ed2101d07bf |
+| Exit status 7 in the lists of exit codes | Repaired in every mode and at the hub root | Commit 771c8b5271a brought the last two |
+| Root index and checks | Complete | GitHub run 52888568263 is green on macOS and Linux, and the playbook contract job passed on 1424c0278ad |
 
 ### Deviations and findings
 

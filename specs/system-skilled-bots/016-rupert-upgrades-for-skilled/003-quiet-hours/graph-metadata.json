@@ -35,7 +35,7 @@
       "bot"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -44,18 +44,23 @@
       "implementation-summary.md",
       ".skilled/skills/system-skilled-bots/backend/lib/definition.ts",
       ".skilled/skills/system-skilled-bots/backend/lib/delivery.ts",
+      ".skilled/skills/system-skilled-bots/backend/lib/installer.ts",
+      ".skilled/bin/bots.cjs",
       ".skilled/skills/system-skilled-bots/backend/lib/state-root.ts",
       ".skilled/skills/system-skilled-bots/backend/lib/runner.ts",
-      ".skilled/bin/bots.cjs",
       ".skilled/skills/system-skilled-bots/backend/tests/definition.vitest.ts",
       ".skilled/skills/system-skilled-bots/backend/tests/delivery.vitest.ts",
       ".skilled/skills/system-skilled-bots/USER-GUIDE.md",
-      ".skilled/skills/system-skilled-bots/manual-testing-playbook/manual-testing-playbook.md"
+      ".skilled/skills/system-skilled-bots/skilled-bot-execution/feature-catalog/operator-loop/run-delivery.md",
+      ".skilled/skills/system-skilled-bots/skilled-bot-creation/feature-catalog/definition/bot-definition-contract.md",
+      ".skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/worktree-and-delivery/quiet-hours-and-repeat-window.md",
+      ".skilled/skills/system-skilled-bots/manual-testing-playbook/manual-testing-playbook.md",
+      ".skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/manual-testing-playbook.md"
     ],
     "entities": [],
     "causal_summary": "A bot with delivery targets tells them about every completed run",
     "created_at": "2026-12-30T07:02:07Z",
-    "last_save_at": "2026-12-31T00:30:23.941Z",
+    "last_save_at": "2026-12-31T03:16:31.551Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -65,13 +70,13 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:a3692b5d9bab7918ab78482e6e3030f36c9e2d43cb6a955e135aa66762c2612c",
+    "source_fingerprint": "sha256:d48f433e5b695af192df5ad8833b4e8a84a1219deb4f0262524314f8ff7d5239",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "53a3b588060216587bc7e4c8c43d95cabccc37dab929863acf646ec93a2b4714",
-      "plan.md": "786957ff4a4d23d141ebfd91c4afa67b7e435d8e55379ec9116f9a264f2b5388",
-      "tasks.md": "fa93262dd8d0ac54f437d50e511a3b625a5cbeffd63cd194261c7a1569a29520",
-      "implementation-summary.md": "2ba0939c86f3280abbcf0f70ca8368fc92fac8134c580a032cf2be88fab1ad33"
+      "spec.md": "2c44873c1c66c23b40ac033ff3cc130f440bc1a426aa4921e19cfcb640f639c4",
+      "plan.md": "9b5ff05bee9e7ffbab9eb1b3321a3e04e2709c89b3b24889508bd58094a6d1c2",
+      "tasks.md": "62d2668668944ce047abc101d0bd489806b6fd05b335421b834eb54a18c537a4",
+      "implementation-summary.md": "29da28b601a7f56d5d47f1eca04226aacea737c4c797bbcea226a4364ddb86b1"
     },
     "last_active_child_id": null,
     "last_active_at": null

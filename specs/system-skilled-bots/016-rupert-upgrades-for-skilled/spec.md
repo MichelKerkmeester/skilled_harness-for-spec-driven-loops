@@ -34,7 +34,7 @@ _memory:
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1 |
-| **Status** | Draft |
+| **Status** | In Progress |
 | **Created** | 2026-12-30 |
 | **Branch** | `main` |
 | **Parent Packet** | system-skilled-bots |
@@ -96,10 +96,10 @@ Skilled Bots gets the twelve features the operator picked on 2026-12-30, each as
 | Phase | Folder | Focus | Status |
 |-------|--------|-------|--------|
 | 1 | 001-research-rupert-upgrades-for-skilled/ | Fifteen research rounds over Rupert, ending in ten ranked ideas | Complete |
-| 2 | 002-watches/ | A bot looks at a number and tells the operator once when something stays wrong | Draft |
-| 3 | 003-quiet-hours/ | No notices at night and no repeats, while questions, approvals and failed runs always pass | Draft |
-| 4 | 004-old-secrets-notice/ | Names a stored secret that is older than a limit and never its value | Draft |
-| 5 | 005-forgotten-promises/ | A ready-made bot that finds what was promised in writing and not done | Draft |
+| 2 | 002-watches/ | A bot looks at a number and tells the operator once when something stays wrong | Complete |
+| 3 | 003-quiet-hours/ | No notices at night and no repeats, while questions, approvals and failed runs always pass | Complete |
+| 4 | 004-old-secrets-notice/ | Names a stored secret that is older than a limit and never its value | Complete |
+| 5 | 005-forgotten-promises/ | A ready-made bot that finds what was promised in writing and not done | Complete |
 | 6 | 006-checkable-findings/ | A research bot writes down what would prove it wrong and comes back on that date | Draft |
 | 7 | 007-tickets-from-meeting-notes/ | A ready-made bot that proposes ClickUp tickets from any text notes, each with its own yes | Draft |
 | 8 | 008-one-command-demo/ | One command that shows bots working on invented data and sends nothing out | Draft |

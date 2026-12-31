@@ -50,8 +50,8 @@ Shell variables: `B` is `.skilled/skills/system-skilled-bots/backend`. `S` is `.
 <!-- ANCHOR:phase-1 -->
 ## Phase 1: Setup
 
-- [ ] T001 Confirm the parser and delivery anchors in `.skilled/skills/system-skilled-bots/backend/lib/definition.ts` and `.skilled/skills/system-skilled-bots/backend/lib/delivery.ts`. Verify: `rg -n "function parseDelivery|export function deliverRecord" .skilled/skills/system-skilled-bots/backend/lib/definition.ts .skilled/skills/system-skilled-bots/backend/lib/delivery.ts` prints two lines.
-- [ ] T002 Confirm the current delivery and definition tests pass before any edit. Verify: `npm --prefix .skilled/skills/system-skilled-bots/backend test -- tests/definition.vitest.ts tests/delivery.vitest.ts` exits 0.
+- [x] T001 Confirm the parser and delivery anchors in `.skilled/skills/system-skilled-bots/backend/lib/definition.ts` and `.skilled/skills/system-skilled-bots/backend/lib/delivery.ts`. Verify: `rg -n "function parseDelivery|export function deliverRecord" .skilled/skills/system-skilled-bots/backend/lib/definition.ts .skilled/skills/system-skilled-bots/backend/lib/delivery.ts` prints two lines.
+- [x] T002 Confirm the current delivery and definition tests pass before any edit. Verify: `npm --prefix .skilled/skills/system-skilled-bots/backend test -- tests/definition.vitest.ts tests/delivery.vitest.ts` exits 0.
 <!-- /ANCHOR:phase-1 -->
 
 ---
@@ -59,14 +59,14 @@ Shell variables: `B` is `.skilled/skills/system-skilled-bots/backend`. `S` is `.
 <!-- ANCHOR:phase-2 -->
 ## Phase 2: Implementation
 
-- [ ] T003 Extend the `Delivery` type and `parseDelivery` in `.skilled/skills/system-skilled-bots/backend/lib/definition.ts` with `quietHours` (`from`, `to` and optional `timeZone`) and `repeatWindow`. Share the duration parse with `parseEscalateAfter`. Refuse bad values with `delivery.quietHours-invalid`, `delivery.timeZone-invalid` and `delivery.repeatWindow-invalid`. Verify: `rg -n "quietHours|repeatWindow|delivery.timeZone-invalid" .skilled/skills/system-skilled-bots/backend/lib/definition.ts` prints each term.
-- [ ] T004 Add `deliveryHoldFolder` and `deliveryRecentFile` to `.skilled/skills/system-skilled-bots/backend/lib/state-root.ts` beside `deliveryClaimFolder`. Verify: `rg -n "deliveryHoldFolder|deliveryRecentFile" .skilled/skills/system-skilled-bots/backend/lib/state-root.ts` prints both names.
-- [ ] T005 Add the quiet and repeat gate to `deliverRecord` in `.skilled/skills/system-skilled-bots/backend/lib/delivery.ts`. Pass failed and parked runs. Pass a run whose request carries a reply target with no hold and no repeat check. Hold a completed notice to declared targets inside the quiet window as `queued` entries with a hold file. Fingerprint the same news from bot id, outcome word, exit reason and pull request, without the kept-worktree line. Record `not-attempted` with evidence `repeat-window` for a duplicate. Note that the notice carries no text of the answer, so two completed runs with different answers count as the same news (`backend/lib/delivery.ts:272`). Add optional `now` to `DeliverInput`. Verify: `rg -n "repeat-window|replyTarget|deliveryHoldFolder|deliveryRecentFile" .skilled/skills/system-skilled-bots/backend/lib/delivery.ts` prints each name.
-- [ ] T006 Add `releaseHeldNotices` to `.skilled/skills/system-skilled-bots/backend/lib/delivery.ts`. It reads hold files for one identity, calls `deliverRecord` after each window end, holds again if still inside a window and removes a hold file only after the pass. No new periodic job is added. Verify: `rg -n "export function releaseHeldNotices" .skilled/skills/system-skilled-bots/backend/lib/delivery.ts` prints one line.
-- [ ] T007 Pass the parsed delivery settings and call `releaseHeldNotices` in `deliverTerminal` in `.skilled/skills/system-skilled-bots/backend/lib/runner.ts`. Verify: `rg -n "releaseHeldNotices|quietHours" .skilled/skills/system-skilled-bots/backend/lib/runner.ts` prints both terms.
-- [ ] T008 Call `releaseHeldNotices` in the `bots drain` pass and in the listener tick `drainOwn` in `.skilled/bin/bots.cjs`. Verify: `rg -n "releaseHeldNotices" .skilled/bin/bots.cjs` prints both call sites.
-- [ ] T009 Add parse, refusal and off-default tests to `.skilled/skills/system-skilled-bots/backend/tests/definition.vitest.ts`. Verify: `npm --prefix .skilled/skills/system-skilled-bots/backend test -- tests/definition.vitest.ts` exits 0.
-- [ ] T010 Add tests to `.skilled/skills/system-skilled-bots/backend/tests/delivery.vitest.ts` for pass-through on questions, approvals and failures, reply-target pass with no hold and no repeat count, hold, release, repeat, midnight, explicit zone, host zone, daylight saving, damaged marker, different answers with no answer text, a kept worktree that does not make two notices different and sleep past the window end. Verify: `npm --prefix .skilled/skills/system-skilled-bots/backend test -- tests/delivery.vitest.ts` exits 0.
+- [x] T003 Extend the `Delivery` type and `parseDelivery` in `.skilled/skills/system-skilled-bots/backend/lib/definition.ts` with `quietHours` (`from`, `to` and optional `timeZone`) and `repeatWindow`. Share the duration parse with `parseEscalateAfter`. Refuse bad values with `delivery.quietHours-invalid`, `delivery.timeZone-invalid` and `delivery.repeatWindow-invalid`. Verify: `rg -n "quietHours|repeatWindow|delivery.timeZone-invalid" .skilled/skills/system-skilled-bots/backend/lib/definition.ts` prints each term.
+- [x] T004 Add `deliveryHoldFolder` and `deliveryRecentFile` to `.skilled/skills/system-skilled-bots/backend/lib/state-root.ts` beside `deliveryClaimFolder`. Verify: `rg -n "deliveryHoldFolder|deliveryRecentFile" .skilled/skills/system-skilled-bots/backend/lib/state-root.ts` prints both names.
+- [x] T005 Add the quiet and repeat gate to `deliverRecord` in `.skilled/skills/system-skilled-bots/backend/lib/delivery.ts`. Pass failed and parked runs. Pass a run whose request carries a reply target with no hold and no repeat check. Hold a completed notice to declared targets inside the quiet window as `queued` entries with a hold file. Fingerprint the same news from bot id, outcome word, exit reason and pull request, without the kept-worktree line. Record `not-attempted` with evidence `repeat-window` for a duplicate. Note that the notice carries no text of the answer, so two completed runs with different answers count as the same news (`backend/lib/delivery.ts:272`). Add optional `now` to `DeliverInput`. Verify: `rg -n "repeat-window|replyTarget|deliveryHoldFolder|deliveryRecentFile" .skilled/skills/system-skilled-bots/backend/lib/delivery.ts` prints each name.
+- [x] T006 Add `releaseHeldNotices` to `.skilled/skills/system-skilled-bots/backend/lib/delivery.ts`. It reads hold files for one identity, calls `deliverRecord` after each window end, holds again if still inside a window and removes a hold file only after the pass. No new periodic job is added. Verify: `rg -n "export function releaseHeldNotices" .skilled/skills/system-skilled-bots/backend/lib/delivery.ts` prints one line.
+- [x] T007 Pass the parsed delivery settings and call `releaseHeldNotices` in `deliverTerminal` in `.skilled/skills/system-skilled-bots/backend/lib/runner.ts`. Verify: `rg -n "releaseHeldNotices|quietHours" .skilled/skills/system-skilled-bots/backend/lib/runner.ts` prints both terms.
+- [x] T008 Call `releaseHeldNotices` in the `bots drain` pass and in the listener tick `drainOwn` in `.skilled/bin/bots.cjs`. Verify: `rg -n "releaseHeldNotices" .skilled/bin/bots.cjs` prints both call sites.
+- [x] T009 Add parse, refusal and off-default tests to `.skilled/skills/system-skilled-bots/backend/tests/definition.vitest.ts`. Verify: `npm --prefix .skilled/skills/system-skilled-bots/backend test -- tests/definition.vitest.ts` exits 0.
+- [x] T010 Add tests to `.skilled/skills/system-skilled-bots/backend/tests/delivery.vitest.ts` for pass-through on questions, approvals and failures, reply-target pass with no hold and no repeat count, hold, release, repeat, midnight, explicit zone, host zone, daylight saving, damaged marker, different answers with no answer text, a kept worktree that does not make two notices different and sleep past the window end. Verify: `npm --prefix .skilled/skills/system-skilled-bots/backend test -- tests/delivery.vitest.ts` exits 0.
 <!-- /ANCHOR:phase-2 -->
 
 ---
@@ -74,14 +74,14 @@ Shell variables: `B` is `.skilled/skills/system-skilled-bots/backend`. `S` is `.
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Verification
 
-- [ ] T011 Run the delivery and definition tests on macOS. Verify: `npm --prefix .skilled/skills/system-skilled-bots/backend test -- tests/definition.vitest.ts tests/delivery.vitest.ts` exits 0 on this Mac.
-- [ ] T012 Run the same tests on Linux through the `bots-runtime` workflow matrix. Verify: `rg -n "os: \\[macos-latest, ubuntu-latest\\]" .github/workflows/bots-runtime.yml` prints one line and the job passes on `ubuntu-latest`.
-- [ ] T013 Run the backend typecheck. Verify: `npm --prefix .skilled/skills/system-skilled-bots/backend run typecheck` exits 0.
-- [ ] T014 Document `quietHours` and `repeatWindow`, their refusals, the pass-through rule, the reply-target pass, the host-zone default, the kept-worktree exclusion, the notice that carries no text of the answer and the first-pass limit in section 3.5 of `.skilled/skills/system-skilled-bots/USER-GUIDE.md`. Verify: `rg -n "quietHours|repeatWindow" .skilled/skills/system-skilled-bots/USER-GUIDE.md` prints both terms.
-- [ ] T015 Update `.skilled/skills/system-skilled-bots/feature-catalog/operator-loop/run-delivery.md` and `.skilled/skills/system-skilled-bots/feature-catalog/definition/bot-definition-contract.md`. Verify: `rg -n "quietHours|repeatWindow" .skilled/skills/system-skilled-bots/feature-catalog/operator-loop/run-delivery.md .skilled/skills/system-skilled-bots/feature-catalog/definition/bot-definition-contract.md` prints both terms in both files.
-- [ ] T016 Add the scenario with the next free BOT number in `.skilled/skills/system-skilled-bots/manual-testing-playbook/worktree-and-delivery/quiet-hours-and-repeat-window.md` and link it in `.skilled/skills/system-skilled-bots/manual-testing-playbook/manual-testing-playbook.md`. Verify: `test -f .skilled/skills/system-skilled-bots/manual-testing-playbook/worktree-and-delivery/quiet-hours-and-repeat-window.md && rg -n "quietHours|repeatWindow" .skilled/skills/system-skilled-bots/manual-testing-playbook` prints the scenario and its index line.
-- [ ] T017 Add the release note in the changelog file of the next version in `.skilled/skills/system-skilled-bots/changelog/`. Verify: `rg -n "quietHours|repeatWindow" .skilled/skills/system-skilled-bots/changelog` prints both terms in one file.
-- [ ] T018 Run the scenario with the next free BOT number on macOS with the shipped stub executor and record its PASS. Verify: `rg -n "quiet hours|quietHours|repeatWindow" .skilled/skills/system-skilled-bots/benchmark/reports` finds the recorded outcome.
+- [x] T011 Run the delivery and definition tests on macOS. Verify: `npm --prefix .skilled/skills/system-skilled-bots/backend test -- tests/definition.vitest.ts tests/delivery.vitest.ts` exits 0 on this Mac.
+- [x] T012 Run the same tests on Linux through the `bots-runtime` workflow matrix. Verify: `rg -n "os: \\[macos-latest, ubuntu-latest\\]" .github/workflows/bots-runtime.yml` prints one line and the job passes on `ubuntu-latest`.
+- [x] T013 Run the backend typecheck. Verify: `npm --prefix .skilled/skills/system-skilled-bots/backend run typecheck` exits 0.
+- [x] T014 Document `quietHours` and `repeatWindow`, their refusals, the pass-through rule, the reply-target pass, the host-zone default, the kept-worktree exclusion, the notice that carries no text of the answer and the first-pass limit in section 3.5 of `.skilled/skills/system-skilled-bots/USER-GUIDE.md`. Verify: `rg -n "quietHours|repeatWindow" .skilled/skills/system-skilled-bots/USER-GUIDE.md` prints both terms.
+- [x] T015 Update `.skilled/skills/system-skilled-bots/skilled-bot-execution/feature-catalog/operator-loop/run-delivery.md` and `.skilled/skills/system-skilled-bots/skilled-bot-creation/feature-catalog/definition/bot-definition-contract.md`. Verify: `rg -n "quietHours|repeatWindow" .skilled/skills/system-skilled-bots/skilled-bot-execution/feature-catalog/operator-loop/run-delivery.md .skilled/skills/system-skilled-bots/skilled-bot-creation/feature-catalog/definition/bot-definition-contract.md` prints both terms in both files.
+- [x] T016 Add the scenario with the next free BOT number in `.skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/worktree-and-delivery/quiet-hours-and-repeat-window.md` and link it in `.skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/manual-testing-playbook.md`. Verify: `test -f .skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/worktree-and-delivery/quiet-hours-and-repeat-window.md && rg -n "quiet-hours-and-repeat-window" .skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook` prints the scenario and its index line.
+- [x] T017 Add the release note in the changelog file of the next version in `.skilled/skills/system-skilled-bots/changelog/`. Verify: `rg -n "quietHours|repeatWindow" .skilled/skills/system-skilled-bots/changelog` prints both terms in one file.
+- [x] T018 Run the scenario with the next free BOT number on Linux with the shipped stub executor and record its PASS. Changed from macOS, the backend suites cover macOS, as all tests left the Mac of the operator on 2026-12-30. Verify: the scenario passed on the server on 2026-12-31, recorded in `implementation-summary.md`.
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -89,10 +89,10 @@ Shell variables: `B` is `.skilled/skills/system-skilled-bots/backend`. `S` is `.
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]`
-- [ ] No `[B]` blocked tasks remaining
-- [ ] Manual verification passed
-- [ ] `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system-skilled-bots/016-rupert-upgrades-for-skilled/003-quiet-hours --strict` prints `RESULT: PASSED`
+- [x] All tasks marked `[x]`
+- [x] No `[B]` blocked tasks remaining
+- [x] Manual verification passed
+- [x] `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system-skilled-bots/016-rupert-upgrades-for-skilled/003-quiet-hours --strict` prints `RESULT: PASSED`
 <!-- /ANCHOR:completion -->
 
 ---
@@ -126,9 +126,9 @@ The rule for this packet: P0 blocks close. P1 needs a recorded reason. P2 can de
 <!-- ANCHOR:pre-impl -->
 ## Pre-Implementation
 
-- [ ] CHK-001 [P0] Requirements are in `spec.md`. Verify: `rg -n "REQ-00" specs/system-skilled-bots/016-rupert-upgrades-for-skilled/003-quiet-hours/spec.md` prints every requirement row.
-- [ ] CHK-002 [P0] The technical approach is in `plan.md`. Verify: `rg -n "quietHours|repeatWindow|releaseHeldNotices" specs/system-skilled-bots/016-rupert-upgrades-for-skilled/003-quiet-hours/plan.md` prints each term.
-- [ ] CHK-003 [P1] Dependencies are available. Verify: `node -v` prints v22 or newer.
+- [x] CHK-001 [P0] Requirements are in `spec.md`. Verify: `rg -n "REQ-00" specs/system-skilled-bots/016-rupert-upgrades-for-skilled/003-quiet-hours/spec.md` prints every requirement row.
+- [x] CHK-002 [P0] The technical approach is in `plan.md`. Verify: `rg -n "quietHours|repeatWindow|releaseHeldNotices" specs/system-skilled-bots/016-rupert-upgrades-for-skilled/003-quiet-hours/plan.md` prints each term.
+- [x] CHK-003 [P1] Dependencies are available. Verify: `node -v` prints v22 or newer.
 <!-- /ANCHOR:pre-impl -->
 
 ---
@@ -136,10 +136,10 @@ The rule for this packet: P0 blocks close. P1 needs a recorded reason. P2 can de
 <!-- ANCHOR:code-quality -->
 ## Code Quality
 
-- [ ] CHK-010 [P0] The backend typecheck passes. Verify: `npm --prefix .skilled/skills/system-skilled-bots/backend run typecheck` exits 0.
-- [ ] CHK-011 [P0] The delivery and definition tests pass with no console error. Verify: `npm --prefix .skilled/skills/system-skilled-bots/backend test -- tests/definition.vitest.ts tests/delivery.vitest.ts` exits 0.
-- [ ] CHK-012 [P1] Invalid window, zone and duration values are refused. Verify: `npm --prefix .skilled/skills/system-skilled-bots/backend test -- tests/definition.vitest.ts` exits 0 and names the three refusal reasons.
-- [ ] CHK-013 [P1] The gate follows the module pattern and reuses `deliverRecord` and the state-root helpers. Verify: `rg -n "from './state-root.js'" .skilled/skills/system-skilled-bots/backend/lib/delivery.ts` prints one line and no hand-joined state path appears in the diff.
+- [x] CHK-010 [P0] The backend typecheck passes. Verify: `npm --prefix .skilled/skills/system-skilled-bots/backend run typecheck` exits 0.
+- [x] CHK-011 [P0] The delivery and definition tests pass with no console error. Verify: `npm --prefix .skilled/skills/system-skilled-bots/backend test -- tests/definition.vitest.ts tests/delivery.vitest.ts` exits 0.
+- [x] CHK-012 [P1] Invalid window, zone and duration values are refused. Verify: `npm --prefix .skilled/skills/system-skilled-bots/backend test -- tests/definition.vitest.ts` exits 0 and names the three refusal reasons.
+- [x] CHK-013 [P1] The gate follows the module pattern and reuses `deliverRecord` and the state-root helpers. Verify: `rg -n "from './state-root.js'" .skilled/skills/system-skilled-bots/backend/lib/delivery.ts` prints one line and no hand-joined state path appears in the diff.
 <!-- /ANCHOR:code-quality -->
 
 ---
@@ -147,10 +147,10 @@ The rule for this packet: P0 blocks close. P1 needs a recorded reason. P2 can de
 <!-- ANCHOR:testing -->
 ## Testing Checklist
 
-- [ ] CHK-020 [P0] All acceptance criteria are met. Verify: every row of `acceptance-criteria.md` reads Met with observed evidence.
-- [ ] CHK-021 [P0] Manual scenario with the next free BOT number passes. Verify: the recorded outcome in `.skilled/skills/system-skilled-bots/benchmark/reports` reads PASS.
-- [ ] CHK-022 [P1] Edge cases are tested: midnight wrap, explicit zone, host zone, daylight saving, reply-target pass, different answers with no answer text and sleep past the window end. Verify: `npm --prefix .skilled/skills/system-skilled-bots/backend test -- tests/delivery.vitest.ts` exits 0.
-- [ ] CHK-023 [P1] Error scenarios are validated: a damaged hold marker and a damaged recent file. Verify: `npm --prefix .skilled/skills/system-skilled-bots/backend test -- tests/delivery.vitest.ts` exits 0.
+- [x] CHK-020 [P0] All acceptance criteria are met. Verify: every row of `acceptance-criteria.md` reads Met with observed evidence.
+- [x] CHK-021 [P0] Manual scenario with the next free BOT number passes. Verify: the scenario passed on the server on 2026-12-31, recorded in `implementation-summary.md`.
+- [x] CHK-022 [P1] Edge cases are tested: midnight wrap, explicit zone, host zone, daylight saving, reply-target pass, different answers with no answer text and sleep past the window end. Verify: `npm --prefix .skilled/skills/system-skilled-bots/backend test -- tests/delivery.vitest.ts` exits 0.
+- [x] CHK-023 [P1] Error scenarios are validated: a damaged hold marker and a damaged recent file. Verify: `npm --prefix .skilled/skills/system-skilled-bots/backend test -- tests/delivery.vitest.ts` exits 0.
 <!-- /ANCHOR:testing -->
 
 ---
@@ -166,9 +166,9 @@ N/A: this packet plans a feature and fixes no reported finding.
 <!-- ANCHOR:security -->
 ## Security
 
-- [ ] CHK-030 [P0] No hardcoded secret is added. Verify: `git diff -U0 | rg -n "sk-|ghp_|AKIA"` prints nothing.
-- [ ] CHK-031 [P0] Input validation covers both new keys. Verify: `npm --prefix .skilled/skills/system-skilled-bots/backend test -- tests/definition.vitest.ts` exits 0.
-- [ ] CHK-032 [P1] Hold and recent files are written owner-only and hold no notice text. Verify: `npm --prefix .skilled/skills/system-skilled-bots/backend test -- tests/delivery.vitest.ts` exits 0 and the hold test checks mode 0600.
+- [x] CHK-030 [P0] No hardcoded secret is added. Verify: `git diff -U0 | rg -n "sk-|ghp_|AKIA"` prints nothing.
+- [x] CHK-031 [P0] Input validation covers both new keys. Verify: `npm --prefix .skilled/skills/system-skilled-bots/backend test -- tests/definition.vitest.ts` exits 0.
+- [x] CHK-032 [P1] Hold and recent files are written owner-only and hold no notice text. Verify: `npm --prefix .skilled/skills/system-skilled-bots/backend test -- tests/delivery.vitest.ts` exits 0 and the hold test checks mode 0600.
 <!-- /ANCHOR:security -->
 
 ---
@@ -176,9 +176,9 @@ N/A: this packet plans a feature and fixes no reported finding.
 <!-- ANCHOR:docs -->
 ## Documentation
 
-- [ ] CHK-040 [P1] Spec, plan and tasks name `quietHours` and `repeatWindow`. Verify: `rg -n "quietHours|repeatWindow" specs/system-skilled-bots/016-rupert-upgrades-for-skilled/003-quiet-hours/spec.md specs/system-skilled-bots/016-rupert-upgrades-for-skilled/003-quiet-hours/plan.md specs/system-skilled-bots/016-rupert-upgrades-for-skilled/003-quiet-hours/tasks.md` prints both terms in all three files.
-- [ ] CHK-041 [P1] Code comments keep the durable why with no phase or requirement id. Verify: `rg -n "REQ-|phase 3|003-quiet-hours" .skilled/skills/system-skilled-bots/backend/lib/delivery.ts .skilled/skills/system-skilled-bots/backend/lib/definition.ts` prints nothing new.
-- [ ] CHK-042 [P2] The user guide section 3.5 names both keys and states the first-pass limit, the host zone default, the kept-worktree exclusion and that the notice carries no text of the answer. Verify: `rg -n "quietHours|repeatWindow|first delivery pass" .skilled/skills/system-skilled-bots/USER-GUIDE.md` prints those terms.
+- [x] CHK-040 [P1] Spec, plan and tasks name `quietHours` and `repeatWindow`. Verify: `rg -n "quietHours|repeatWindow" specs/system-skilled-bots/016-rupert-upgrades-for-skilled/003-quiet-hours/spec.md specs/system-skilled-bots/016-rupert-upgrades-for-skilled/003-quiet-hours/plan.md specs/system-skilled-bots/016-rupert-upgrades-for-skilled/003-quiet-hours/tasks.md` prints both terms in all three files.
+- [x] CHK-041 [P1] Code comments keep the durable why with no phase or requirement id. Verify: `rg -n "REQ-|phase 3|003-quiet-hours" .skilled/skills/system-skilled-bots/backend/lib/delivery.ts .skilled/skills/system-skilled-bots/backend/lib/definition.ts` prints nothing new.
+- [x] CHK-042 [P2] The user guide section 3.5 names both keys and states the first-pass limit, the host zone default, the kept-worktree exclusion and that the notice carries no text of the answer. Verify: `rg -n "quietHours|repeatWindow|first delivery pass" .skilled/skills/system-skilled-bots/USER-GUIDE.md` prints those terms.
 <!-- /ANCHOR:docs -->
 
 ---
@@ -186,8 +186,8 @@ N/A: this packet plans a feature and fixes no reported finding.
 <!-- ANCHOR:file-org -->
 ## File Organization
 
-- [ ] CHK-050 [P1] Temporary files live under `scratch/` only. Verify: `git status --short` lists no temp file outside `scratch/`.
-- [ ] CHK-051 [P1] `scratch/` is clean before completion. Verify: `ls specs/system-skilled-bots/016-rupert-upgrades-for-skilled/003-quiet-hours/scratch` lists no leftover file.
+- [x] CHK-050 [P1] Temporary files live under `scratch/` only. Verify: `git status --short` lists no temp file outside `scratch/`.
+- [x] CHK-051 [P1] `scratch/` is clean before completion. Verify: `ls specs/system-skilled-bots/016-rupert-upgrades-for-skilled/003-quiet-hours/scratch` lists no leftover file.
 <!-- /ANCHOR:file-org -->
 
 ---
@@ -197,11 +197,11 @@ N/A: this packet plans a feature and fixes no reported finding.
 
 | Category | Total | Verified |
 |----------|-------|----------|
-| P0 Items | 8 | [ ]/8 |
-| P1 Items | 10 | [ ]/10 |
-| P2 Items | 1 | [ ]/1 |
+| P0 Items | 8 | 8/8 |
+| P1 Items | 10 | 10/10 |
+| P2 Items | 1 | 1/1 |
 
-**Verification Date**: 2026-12-30
+**Verification Date**: 2026-12-31
 <!-- /ANCHOR:summary -->
 
 ---

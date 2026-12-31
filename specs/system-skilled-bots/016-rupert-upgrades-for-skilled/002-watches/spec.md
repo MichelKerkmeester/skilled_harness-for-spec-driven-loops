@@ -36,7 +36,7 @@ _memory:
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1 |
-| **Status** | Draft |
+| **Status** | Complete |
 | **Created** | 2026-12-30 |
 | **Branch** | `main` |
 | **Parent Spec** | ../spec.md |
@@ -134,9 +134,9 @@ $ rg -n "const CHILD_REFUSED_VERBS|function isBotChild|const precheckEnv = commo
 | `.skilled/skills/system-skilled-bots/assets/recipes/README.md` | Modify | List the watch recipe and its record-only start |
 | `.skilled/skills/system-skilled-bots/USER-GUIDE.md` | Modify | Document watch rules, precheck use, the state folder and the child refusal |
 | `.skilled/skills/system-skilled-bots/feature-catalog/feature-catalog.md` | Modify | Add the watch entry to the current inventory |
-| `.skilled/skills/system-skilled-bots/feature-catalog/runs/watch-check.md` | Create | Feature catalogue entry for the watch check |
+| `.skilled/skills/system-skilled-bots/skilled-bot-execution/feature-catalog/runs/watch-check.md` | Create | Feature catalogue entry for the watch check |
 | `.skilled/skills/system-skilled-bots/feature-catalog/foundations/state-layout.md` | Modify | Name the `watches` state folder |
-| `.skilled/skills/system-skilled-bots/manual-testing-playbook/manual-run/watch-check-precheck.md` | Create | Manual scenario under the next free BOT number for a record-only and firing watch precheck |
+| `.skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/manual-run/watch-check-gates-a-run.md` | Create | Manual scenario under the next free BOT number for a record-only and firing watch precheck |
 | `.skilled/skills/system-skilled-bots/manual-testing-playbook/manual-testing-playbook.md` | Modify | Add the next free BOT number and the new count and tables |
 | `.skilled/skills/system-skilled-bots/changelog/` | Create | The changelog file of the next version for this phase |
 | `.skilled/skills/system-skilled-bots/SKILL.md` | Modify | Version authority matches the new changelog entry |

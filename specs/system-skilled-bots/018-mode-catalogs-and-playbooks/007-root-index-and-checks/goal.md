@@ -49,9 +49,9 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/validate-playbook-package.cjs --strict`, `python3 .skilled/skills/sk-doc/sk-create-feature-catalog/scripts/validate_catalog_package.py` and `node .skilled/skills/system-spec-kit/runtime/cli/check-markdown-links.cjs` exit 0.
-- [ ] `python3 specs/system-skilled-bots/018-mode-catalogs-and-playbooks/001-homes-and-rules/scratch/count.py` prints 0 lost and 0 double.
-- [ ] The changelog holds an entry that names what each mode gained.
+- [x] `node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/validate-playbook-package.cjs --strict`, `python3 .skilled/skills/sk-doc/sk-create-feature-catalog/scripts/validate_catalog_package.py` and `node .skilled/skills/system-spec-kit/runtime/cli/check-markdown-links.cjs` exit 0.
+- [x] `python3 specs/system-skilled-bots/018-mode-catalogs-and-playbooks/001-homes-and-rules/scratch/count.py` prints 0 lost and 0 double.
+- [x] The changelog holds an entry that names what each mode gained.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -68,7 +68,7 @@ and findings belong here.
 | Item | State | Evidence |
 |------|-------|----------|
 | Plan | Done | `spec.md`, `plan.md` and `tasks.md` are written |
-| Work | Pending | Not started |
+| Work | Complete, on main as c8dbd90f437 | Counts, version 1.20.0.0 and release note. All document checks exit 0 and GitHub run 52888568263 is green on macOS and Linux |
 
 ### Deviations and findings
 

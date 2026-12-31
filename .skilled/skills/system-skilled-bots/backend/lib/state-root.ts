@@ -72,6 +72,8 @@ export interface IdentityStatePaths {
   receipts: string;
   /** Per-bot routine state files, made by their writer on first write. */
   routines: string;
+  /** One state file per watch rule, made owner-only by its writer on first write. */
+  watches: string;
   /** Per-bot spend-window state files, made owner-only by their writer on first write and never by a read. */
   spendWindows: string;
   /** Per-bot memory files, made owner-only by the first append and never by a read. */
@@ -148,6 +150,7 @@ export function identityStatePaths(stateRoot: string, identity: string): Identit
     installs: join(base, 'installs'),
     receipts: join(base, 'receipts'),
     routines: join(base, 'routines'),
+    watches: join(base, 'watches'),
     spendWindows: join(base, 'spend-windows'),
     memory: join(base, 'memory'),
     secrets: join(base, 'secrets'),

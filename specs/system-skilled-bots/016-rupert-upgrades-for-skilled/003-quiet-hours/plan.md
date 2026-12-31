@@ -52,15 +52,15 @@ Add `quietHours` and `repeatWindow` to the `delivery` object of `BOT.md` and car
 ## 2. QUALITY GATES
 
 ### Definition of Ready
-- [ ] Problem statement clear and scope documented
-- [ ] Success criteria measurable
-- [ ] Dependencies identified
+- [x] Problem statement clear and scope documented
+- [x] Success criteria measurable
+- [x] Dependencies identified
 
 ### Definition of Done
-- [ ] All acceptance criteria met
-- [ ] `npm --prefix .skilled/skills/system-skilled-bots/backend test -- tests/delivery.vitest.ts tests/definition.vitest.ts` exits 0 on macOS and Linux
-- [ ] `npm --prefix .skilled/skills/system-skilled-bots/backend run typecheck` exits 0
-- [ ] Docs updated in the user guide, both feature catalog files, the manual playbook and the changelog
+- [x] All acceptance criteria met
+- [x] `npm --prefix .skilled/skills/system-skilled-bots/backend test -- tests/delivery.vitest.ts tests/definition.vitest.ts` exits 0 on macOS and Linux
+- [x] `npm --prefix .skilled/skills/system-skilled-bots/backend run typecheck` exits 0
+- [x] Docs updated in the user guide, both feature catalog files, the manual playbook and the changelog
 <!-- /ANCHOR:quality-gates -->
 
 ---

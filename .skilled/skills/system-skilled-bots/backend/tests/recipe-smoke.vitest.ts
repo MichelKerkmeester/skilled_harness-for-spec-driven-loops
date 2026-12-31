@@ -24,7 +24,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { readRunRecord } from '../lib/run-record.js';
 import { setSecret } from '../lib/secrets.js';
 import { identityStatePaths } from '../lib/state-root.js';
-import { botWorld, filesUnder, IDENTITY, stubReceipt } from './runner-support.js';
+import { BOTS_CLI, botWorld, filesUnder, IDENTITY, stubReceipt } from './runner-support.js';
 import { cleanupTemp, isolatedEnv, tempDir } from './support.js';
 
 import type { RunRecord } from '../lib/run-record.js';
@@ -59,6 +59,8 @@ const SKILL_REFERENCE = /\{ref:\s*([a-z0-9-]+(?:\/[a-z0-9-]+)?)\}/g;
 const DECLARED_RUNTIME = /^runtime:\s*\{kind:\s*([a-z0-9-]+)\}\s*$/m;
 const DECLARED_SECRET = /^secrets:\s*([a-z0-9][a-z0-9-]*)\s*$/m;
 const PRECHECK_FILE = /^precheck:\s*test -f "([^"]+)"\s*$/m;
+const WATCH_PRECHECK = /^precheck:\s*"node \.skilled\/bin\/bots\.cjs watch check ([^"]+)"\s*$/m;
+const WATCH_RULE = /<!-- WATCH-RULE\n([\s\S]*?)\n-->/;
 // The same definition of a workflow-starting recipe the gate uses, so a recipe
 // that starts a deep-loop workflow is admitted here under the rule it was
 // authored for.
@@ -167,6 +169,7 @@ interface ChildOutcome {
   runId: string | null;
   recordPath: string | null;
   reason?: string;
+  cause?: string;
 }
 
 let measured: Promise<NetworkOff> | null = null;
@@ -295,6 +298,17 @@ function prepareWorld(world: BotWorld, definition: string): void {
     mkdirSync(resolve(path, '..'), { recursive: true });
     writeFileSync(path, '# The artifact the earlier step wrote\n');
   }
+  const watch = WATCH_PRECHECK.exec(definition);
+  if (watch !== null) {
+    const rule = WATCH_RULE.exec(definition);
+    if (rule === null) throw new Error('the watch recipe names no rule block');
+    const path = join(world.checkoutRoot, watch[1] as string);
+    mkdirSync(resolve(path, '..'), { recursive: true });
+    writeFileSync(path, `${rule[1] as string}\n`);
+    const wrapper = join(world.checkoutRoot, '.skilled', 'bin', 'bots.cjs');
+    mkdirSync(resolve(wrapper, '..'), { recursive: true });
+    writeFileSync(wrapper, `const { spawnSync } = require('node:child_process');\nconst run = spawnSync(process.execPath, [${JSON.stringify(BOTS_CLI)}, ...process.argv.slice(2), '--repo', ${JSON.stringify(world.checkoutRoot)}, '--skilled-tree', ${JSON.stringify(world.skilledTree)}], { stdio: 'inherit', env: process.env });\nprocess.exit(run.status ?? 1);\n`);
+  }
   for (const found of definition.matchAll(SKILL_REFERENCE)) {
     const path = join(world.skilledTree, '.skilled', 'skills', ...(found[1] as string).split('/'), 'SKILL.md');
     mkdirSync(resolve(path, '..'), { recursive: true });
@@ -311,6 +325,18 @@ function prepareWorld(world: BotWorld, definition: string): void {
       setBy: 'recipe-smoke',
     });
     if (!stored.ok) throw new Error(`the smoke could not store ${secret[1]}: ${stored.reason}`);
+  }
+}
+
+/** Whether a filled definition is a watch whose shipped rule must stay silent. */
+function recordOnlyWatch(definition: string): boolean {
+  if (WATCH_PRECHECK.exec(definition) === null) return false;
+  const block = WATCH_RULE.exec(definition);
+  if (block === null) return false;
+  try {
+    return (JSON.parse(block[1] as string) as { record?: unknown }).record === true;
+  } catch {
+    return false;
   }
 }
 
@@ -394,7 +420,9 @@ async function smoke(name: string, forced?: NetworkMode): Promise<SmokeRun> {
   });
   if (run.error !== undefined) throw new Error(`${name} could not start under ${mode.label}: ${run.error.message}`);
   const outcome = outcomeOf(run.stdout ?? '');
-  if (outcome.kind !== 'completed') {
+  // A record-only watch passes by refusing the run before the stub starts.
+  const quietWatch = recordOnlyWatch(definition) && outcome.kind === 'refused' && outcome.cause === 'precheck-silent';
+  if (outcome.kind !== 'completed' && !quietWatch) {
     throw new Error(`${name} ended ${outcome.kind} under ${mode.label}: ${run.stderr ?? ''}`);
   }
   const read = readRunRecord(world.stateRoot, IDENTITY, outcome.runId as string);
@@ -548,6 +576,13 @@ describe('every shipped recipe survives one run through the stub', () => {
   it.each(RECIPE_NAMES)('runs every recipe once as a manual run with the network off: %s', async (name) => {
     const run = await smoke(name);
 
+    if (recordOnlyWatch(run.definition)) {
+      expect(run.outcome, name).toMatchObject({ kind: 'refused', cause: 'precheck-silent' });
+      expect(existsSync(run.outcome.recordPath as string), name).toBe(true);
+      expect(run.record.exit.refusal?.cause, name).toBe('precheck-silent');
+      expect(stubReceipt(run.world, run.outcome.runId as string), name).toBeNull();
+      return;
+    }
     expect(run.outcome.kind, name).toBe('completed');
     expect(existsSync(run.outcome.recordPath as string), `${name}: ${run.outcome.recordPath}`).toBe(true);
     expect(run.record.posture.executorKind, name).toBe(declaredRuntime(run.definition));

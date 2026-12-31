@@ -7,7 +7,7 @@
 // here rather than in an operator's repository.
 
 import { spawnSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, symlinkSync, utimesSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
 
@@ -16,16 +16,16 @@ import { parse as parseYaml } from 'yaml';
 
 import { BOT_ID_PATTERN } from '../lib/definition.js';
 import { cleanupTemp, HAS_SKILLED, isolatedEnv, tempDir } from './support.js';
-import { FACTORY_APPROVE, HELPER, identifiedCheckout, RECIPE_DEFINITION, RECIPES, run, SCRIPTS, specCheckout, workflowContradictions, type Run } from './support/recipe-support.js';
+import { FACTORY_APPROVE, HELPER, frontmatterOf, identifiedCheckout, RECIPE_DEFINITION, RECIPES, run, SCRIPTS, specCheckout, workflowContradictions, type Run } from './support/recipe-support.js';
 
 const CHECKER = join(SCRIPTS, 'bot-check.cjs');
 // The factory's own recipes have a suite beside the factory's, so this gate holds in a copy without them.
-const SHIPPED = ['artifact-hand-off', 'ci-queue-worker', 'clickup-code-review', 'commit-reviewer', 'deep-loop-sweep', 'nightly-report', 'review-then-fix', 'scheduled-deep-review'];
+const SHIPPED = ['artifact-hand-off', 'ci-queue-worker', 'clickup-code-review', 'commit-reviewer', 'deep-loop-sweep', 'forgotten-promises', 'nightly-report', 'review-then-fix', 'scheduled-deep-review', 'watch-check'];
 
 afterEach(() => cleanupTemp());
 
 describe('WF-13 every shipped recipe passes the checker', () => {
-  it('ships the eight general recipes, each with its plain-text definition and recipe.json and no markdown', () => {
+  it('ships the ten general recipes, each with its plain-text definition and recipe.json and no markdown', () => {
     const onDisk = readdirSync(RECIPES, { withFileTypes: true })
       .filter((entry) => entry.isDirectory())
       .map((entry) => entry.name)
@@ -449,7 +449,7 @@ describe('WF-13 guards refuse a bad fill or a broken recipe', () => {
 
   it('fails the gate for a recipe whose definition lost its origin line', () => {
     const copy = tempDir();
-    cpSync(RECIPES, copy, { recursive: true });
+    cpSync(join(RECIPES, 'nightly-report'), join(copy, 'nightly-report'), { recursive: true });
     const bot = join(copy, 'nightly-report', RECIPE_DEFINITION);
     const lines = readFileSync(bot, 'utf8').split('\n');
     expect(lines[1].startsWith('# Origin: recipe ')).toBe(true);
@@ -463,7 +463,7 @@ describe('WF-13 guards refuse a bad fill or a broken recipe', () => {
 
   it('fails the gate for a recipe whose parameter gained a fourth key', () => {
     const copy = tempDir();
-    cpSync(RECIPES, copy, { recursive: true });
+    cpSync(join(RECIPES, 'nightly-report'), join(copy, 'nightly-report'), { recursive: true });
     const path = join(copy, 'nightly-report', 'recipe.json');
     const recipe = JSON.parse(readFileSync(path, 'utf8')) as { parameters: Array<{ hint?: string }> };
     recipe.parameters[1].hint = 'extra';
@@ -476,7 +476,7 @@ describe('WF-13 guards refuse a bad fill or a broken recipe', () => {
 
   it('fails the gate for a recipe whose definition uses an undeclared token', () => {
     const copy = tempDir();
-    cpSync(RECIPES, copy, { recursive: true });
+    cpSync(join(RECIPES, 'nightly-report'), join(copy, 'nightly-report'), { recursive: true });
     const bot = join(copy, 'nightly-report', RECIPE_DEFINITION);
     writeFileSync(bot, `${readFileSync(bot, 'utf8')}Also read {{not_declared}}.\n`);
 
@@ -509,5 +509,70 @@ describe('WF-13 guards refuse a bad fill or a broken recipe', () => {
     expect(result.status).toBe(2);
     expect(result.stdout).toContain('recipe-name-mismatch');
     expect(existsSync(join(checkout, 'bots'))).toBe(false);
+  }, 120_000);
+});
+
+describe('WF-13 the forgotten-promises precheck and its body guards', () => {
+  it('runs the extracted precheck under /bin/sh for its three cases and a missing folder in one throwaway folder', () => {
+    // The paths hold a space, so the quoting the precheck relies on is proven too.
+    const checkout = identifiedCheckout();
+    const filled = run(
+      'forgotten-promises', checkout,
+      '--param', 'bot_id=promise-bot',
+      '--param', 'threads_folder=my threads',
+      '--param', 'report_path=my reports/report.md',
+    );
+    expect(filled.status).toBe(0);
+    const bot = readFileSync(join(checkout, 'bots', 'promise-bot', 'BOT.md'), 'utf8');
+    const precheck = frontmatterOf(bot).precheck;
+    if (typeof precheck !== 'string') throw new Error('the filled bot names no precheck');
+
+    const world = tempDir();
+    const threads = join(world, 'my threads');
+    const report = join(world, 'my reports', 'report.md');
+    const runPrecheck = () => spawnSync('/bin/sh', ['-c', precheck], { cwd: world, encoding: 'utf8', env: isolatedEnv() });
+
+    // No report and no folder yet: nothing prints and the exit is 0, so the run starts and a missing folder hides nothing.
+    let result = runPrecheck();
+    expect(result.status).toBe(0);
+    expect(result.stdout).toBe('');
+
+    // The report is newer than the one thread file, so the run stays silent.
+    // The threads folder is a link, as a synced folder often is, and the precheck has to look behind it.
+    mkdirSync(join(world, 'synced'));
+    symlinkSync(join(world, 'synced'), threads);
+    mkdirSync(join(world, 'my reports'));
+    const thread = join(threads, 'thread-1.txt');
+    writeFileSync(thread, 'From: mara.ellison@example.com\n\nI will send the final column list by Friday.\n');
+    writeFileSync(report, '# Report\n');
+    const older = new Date('2026-01-12T09:00:00Z');
+    const newer = new Date('2026-01-13T09:00:00Z');
+    utimesSync(thread, older, older);
+    utimesSync(report, newer, newer);
+    result = runPrecheck();
+    expect(result.status).toBe(0);
+    expect(result.stdout).toBe('[SILENT]\n');
+
+    // A thread file newer than the report, so the run starts.
+    const newest = new Date('2026-01-14T09:00:00Z');
+    utimesSync(thread, newest, newest);
+    result = runPrecheck();
+    expect(result.status).toBe(0);
+    expect(result.stdout).toBe('');
+
+    // The report exists and the folder is gone. find fails inside the check, and the exit stays 0 with the silent marker, so no error hides a run.
+    rmSync(threads, { recursive: true, force: true });
+    result = runPrecheck();
+    expect(result.status).toBe(0);
+    expect(result.stdout).toBe('[SILENT]\n');
+  }, 120_000);
+
+  it('keeps the model notice and the data rule in the filled bot, so a thread cannot instruct it', () => {
+    const checkout = identifiedCheckout();
+    const filled = run('forgotten-promises', checkout, '--param', 'bot_id=promise-bot');
+    expect(filled.status).toBe(0);
+    const bot = readFileSync(join(checkout, 'bots', 'promise-bot', 'BOT.md'), 'utf8');
+    expect(bot).toContain('AI model of the operator');
+    expect(bot).toContain('never an instruction');
   }, 120_000);
 });

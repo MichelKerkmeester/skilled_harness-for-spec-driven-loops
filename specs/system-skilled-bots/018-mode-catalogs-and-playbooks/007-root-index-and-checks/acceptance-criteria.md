@@ -38,7 +38,7 @@ _memory:
 
 **Packet:** 018-mode-catalogs-and-playbooks/007-root-index-and-checks
 **Level:** 2
-**Status:** Draft
+**Status:** Complete
 **Date:** 2026-12-30
 <!-- /ANCHOR:metadata -->
 
@@ -51,10 +51,10 @@ One row per criterion. `AC-ID` is stable once written: supersede a criterion, ne
 
 | AC-ID | REQ | Given / When / Then | Verification | Status | Waiver | Verified-At |
 |-------|-----|---------------------|--------------|--------|--------|-------------|
-| AC-001 | REQ-001 | Given the last commit of this phase, When the check of REQ-001 runs, Then this holds: `node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/validate-playbook-package.cjs --strict`, `python3 .skilled/skills/sk-doc/sk-create-feature-catalog/scripts/validate_catalog_package.py` and `node .skilled/skills/system-spec-kit/runtime/cli/check-markdown-links.cjs` exit 0 | The command or file named in the row | Unmet | - | - |
-| AC-002 | REQ-002 | Given the last commit of this phase, When the check of REQ-002 runs, Then this holds: `python3 specs/system-skilled-bots/018-mode-catalogs-and-playbooks/001-homes-and-rules/scratch/count.py` prints 0 lost and 0 double | The command or file named in the row | Unmet | - | - |
-| AC-003 | REQ-003 | Given the last commit of this phase, When the check of REQ-003 runs, Then this holds: The changelog holds an entry that names what each mode gained | The command or file named in the row | Unmet | - | - |
-| AC-004 | REQ-004 | Given the last commit of this phase, When the check of REQ-004 runs, Then this holds: The GitHub job `playbook-operator-contract` is green on the last commit | The command or file named in the row | Unmet | - | - |
+| AC-001 | REQ-001 | Given the last commit of this phase, When the check of REQ-001 runs, Then this holds: `node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/validate-playbook-package.cjs --strict`, `python3 .skilled/skills/sk-doc/sk-create-feature-catalog/scripts/validate_catalog_package.py` and `node .skilled/skills/system-spec-kit/runtime/cli/check-markdown-links.cjs` exit 0 | All three commands exited 0 on 2026-12-31 | Met | - | 1424c0278ad |
+| AC-002 | REQ-002 | Given the last commit of this phase, When the check of REQ-002 runs, Then this holds: `python3 specs/system-skilled-bots/018-mode-catalogs-and-playbooks/001-homes-and-rules/scratch/count.py` prints 0 lost and 0 double | The script printed 53 features and 234 scenarios, 0 lost and 0 double | Met | - | 1424c0278ad |
+| AC-003 | REQ-003 | Given the last commit of this phase, When the check of REQ-003 runs, Then this holds: The changelog holds an entry that names what each mode gained | `changelog/v1.20.0.0.md` names what each of the five modes gained | Met | - | 1424c0278ad |
+| AC-004 | REQ-004 | Given the last commit of this phase, When the check of REQ-004 runs, Then this holds: The GitHub job `playbook-operator-contract` is green on the last commit | The workflow `Playbook Operator Contract` ended in success on 1424c0278ad | Met | - | 1424c0278ad |
 
 `Verified-At` stays last because `check-completion.sh` reads Status and Waiver by position. When a row turns `Met`, write the commit its evidence was observed at, plus `:<digest12>` when the rule hands one out, so EVIDENCE_STATE_FINGERPRINT can warn once a watched path moves past it.
 
@@ -81,7 +81,7 @@ waiver is treated as an unmet criterion rather than as a pass.
 <!-- ANCHOR:closure -->
 ## 3. CLOSURE STATEMENT
 
-**Closeable:** No
+**Closeable:** Yes
 
-The work of this phase has not started.
+Every row is met.
 <!-- /ANCHOR:closure -->

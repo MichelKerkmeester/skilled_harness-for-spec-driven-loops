@@ -1,7 +1,7 @@
 ---
 title: "skilled-bot-creation: Manual Testing Playbook"
 description: "Operator index for the skilled-bot-creation mode: writing a BOT.md and the files beside it and proving them with the definition checker before anything runs it."
-version: 1.0.1.0
+version: 1.0.3.0
 ---
 
 # skilled-bot-creation: Manual Testing Playbook
@@ -49,7 +49,7 @@ Each scenario stands in one file with its prompt, its commands and its expected 
 - Each scenario gives one bash block, run in order in one shell. A block that builds a throwaway world removes it in its last step.
 - `pbots <verb> ...` runs `.skilled/bin/bots.cjs` with HOME inside the world, PATH starting at the stub executor and `--repo` pointing into the world. The block defines it.
 - `records` prints one line per run record under the world's state root: run id, bot id, exit reason, exit class, delivery entries, worktree path and worktree evidence, separated by ` | `.
-- `echo "exit=$?"` after a command shows its exit status: 0 completed, 1 run failure, 2 usage, 3 recursion guard, 4 refused before dispatch, 5 awaiting decision, 6 a chat message that waits for a busy bot or its provider, 70 internal error.
+- `echo "exit=$?"` after a command shows its exit status: 0 completed, 1 run failure, 2 usage, 3 recursion guard, 4 refused before dispatch, 5 awaiting decision, 6 a chat message that waits for a busy bot or its provider, 7 host too busy for a backup, 70 internal error.
 
 ---
 
@@ -68,9 +68,9 @@ Each scenario stands in one file with its prompt, its commands and its expected 
 
 ---
 
-## 7. BOT AUTHORING (`BOT-009..BOT-011`, `BOT-260..BOT-262`)
+## 7. BOT AUTHORING (`BOT-009..BOT-011`, `BOT-260..BOT-263`)
 
-Six scenarios on writing a `BOT.md` and the files beside it, and proving them with the definition checker before anything runs them.
+Seven scenarios on writing a `BOT.md` and the files beside it, and proving them with the definition checker before anything runs them.
 
 ### BOT-009 | New bot from the template passes the definition checker
 
@@ -150,6 +150,19 @@ Expected signals: the conversation names `/doctor:bots` as the next step and run
 #### Test Execution
 > **Feature File:** [BOT-262](bot-authoring/create-writes-bot-and-names-doctor.md)
 
+### BOT-263 | The forgotten-promises recipe fills clean and its precheck marks what was seen
+
+#### Description
+Verify the recipe fills into a clean bot and that its precheck stays silent only when the report is newer than every thread.
+
+#### Scenario Contract
+Prompt: `Check the forgotten-promises recipe without starting a model run.`
+
+Expected signals: the fill exits 0 with `WROTE:`, `PASS:` and `COMMAND:` lines, both guard sentences stand once in the filled bot, cases 1 and 3 print nothing and cases 2 and 4 print `[SILENT]`, each with exit 0.
+
+#### Test Execution
+> **Feature File:** [BOT-263](bot-authoring/forgotten-promises-recipe.md)
+
 ---
 
 ## 8. AUTOMATED TEST CROSS-REFERENCE
@@ -162,6 +175,7 @@ The runtime's automated suites cover the same behavior with stubbed hosts.
 | `.skilled/skills/system-skilled-bots/backend/tests/posture.vitest.ts` | Posture refusals | BOT-011 |
 | `.skilled/skills/system-skilled-bots/backend/tests/acceptance.vitest.ts` | Acceptance stub reader and judge | BOT-260 |
 | `.skilled/skills/system-skilled-bots/backend/tests/workflow.vitest.ts` | Workflow file shape and refusals | BOT-261 |
+| `.skilled/skills/system-skilled-bots/backend/tests/recipe-gate.vitest.ts` | Recipe fills, their check and the precheck of `forgotten-promises` | BOT-263 |
 
 ---
 
@@ -177,3 +191,4 @@ The feature inventory of this mode lives in [`../feature-catalog/feature-catalog
 | BOT-260 | An acceptance.json with a bad outcome is refused | Bot Authoring | [BOT-260](bot-authoring/acceptance-bad-outcome-refused.md) | [acceptance-stub](../feature-catalog/definition/acceptance-stub.md) |
 | BOT-261 | A workflow file passes the checker and a cycle is refused | Bot Authoring | [BOT-261](bot-authoring/workflow-file-check.md) | [workflow-file](../feature-catalog/definition/workflow-file.md) |
 | BOT-262 | The create mode writes a bot and names /doctor:bots | Bot Authoring | [BOT-262](bot-authoring/create-writes-bot-and-names-doctor.md) | [bot-definition-contract](../feature-catalog/definition/bot-definition-contract.md) |
+| BOT-263 | The forgotten-promises recipe fills clean and its precheck marks what was seen | Bot Authoring | [BOT-263](bot-authoring/forgotten-promises-recipe.md) | [recipe-gallery](../feature-catalog/definition/recipe-gallery.md) |

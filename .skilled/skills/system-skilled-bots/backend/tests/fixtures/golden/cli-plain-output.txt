@@ -335,6 +335,9 @@ verbs:
   routines [--json]
                  every bot with a routine block: its start, what it does, its
                  outcome, the switch it reads as and its failure streak
+  watch check <rule file>
+                 read one JSON number and advance one watch rule; a quiet check
+                 prints [SILENT], and a firing check prints its rule id and number
   runs [--json]
                  every run record newest first: when it was dispatched, the
                  repository, bot, run, exit, duration and cost, read-only

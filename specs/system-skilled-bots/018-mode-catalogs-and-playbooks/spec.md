@@ -35,7 +35,7 @@ _memory:
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1 |
-| **Status** | Draft |
+| **Status** | Complete |
 | **Created** | 2026-12-30 |
 | **Branch** | `main` |
 | **Parent Spec** | `../spec.md` |
@@ -102,7 +102,7 @@ Whoever opens one mode of the bots skill finds what it does and how to test it t
 | 4 | 004-execution-mode/ | Both packages of `skilled-bot-execution` | Complete |
 | 5 | 005-scheduling-mode/ | Both packages of `skilled-bot-scheduling` | Complete |
 | 6 | 006-status-mode/ | Both packages of `skilled-bot-status` | Complete |
-| 7 | 007-root-index-and-checks/ | The root packages, every reader of a moved page, the checks and the release notes | Draft |
+| 7 | 007-root-index-and-checks/ | The root packages, every reader of a moved page, the checks and the release notes | Complete |
 
 ### Phase Transition Rules
 

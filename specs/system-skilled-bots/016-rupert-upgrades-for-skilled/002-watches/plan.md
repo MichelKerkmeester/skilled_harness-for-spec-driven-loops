@@ -51,15 +51,15 @@ Add `bots watch check <rule file>` as one read verb that owns one rule state fil
 ## 2. QUALITY GATES
 
 ### Definition of Ready
-- [ ] Problem statement clear and scope documented. Verify: `rg -n "Problem Statement|In Scope|Out of Scope" specs/system-skilled-bots/016-rupert-upgrades-for-skilled/002-watches/spec.md` prints the headings and rows.
-- [ ] Success criteria measurable. Verify: `rg -n "SC-00" specs/system-skilled-bots/016-rupert-upgrades-for-skilled/002-watches/spec.md` and `rg -n "Unmet" specs/system-skilled-bots/016-rupert-upgrades-for-skilled/002-watches/acceptance-criteria.md` both print rows.
-- [ ] Dependencies identified. Verify: `rg -n "precheckEnv = commonEnv|EXECUTOR_COMMON_ENV_ALLOWLIST" .skilled/skills/system-skilled-bots/backend/lib/runner.ts .skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-audit.ts` prints the two lines.
-- [ ] Lead decisions recorded in `spec.md` section 10. Verify: `rg -n "Settled by the lead on 2026-12-30" specs/system-skilled-bots/016-rupert-upgrades-for-skilled/002-watches/spec.md` prints the settled line and the three decisions.
+- [x] Problem statement clear and scope documented. Verify: `rg -n "Problem Statement|In Scope|Out of Scope" specs/system-skilled-bots/016-rupert-upgrades-for-skilled/002-watches/spec.md` prints the headings and rows.
+- [x] Success criteria measurable. Verify: `rg -n "SC-00" specs/system-skilled-bots/016-rupert-upgrades-for-skilled/002-watches/spec.md` and `rg -n "Unmet" specs/system-skilled-bots/016-rupert-upgrades-for-skilled/002-watches/acceptance-criteria.md` both print rows.
+- [x] Dependencies identified. Verify: `rg -n "precheckEnv = commonEnv|EXECUTOR_COMMON_ENV_ALLOWLIST" .skilled/skills/system-skilled-bots/backend/lib/runner.ts .skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-audit.ts` prints the two lines.
+- [x] Lead decisions recorded in `spec.md` section 10. Verify: `rg -n "Settled by the lead on 2026-12-30" specs/system-skilled-bots/016-rupert-upgrades-for-skilled/002-watches/spec.md` prints the settled line and the three decisions.
 
 ### Definition of Done
-- [ ] All acceptance criteria met. Verify: every row of `acceptance-criteria.md` reads `Met` with evidence.
-- [ ] The new watch suites and the recipe gate pass on macOS and Linux. Verify: `cd .skilled/skills/system-skilled-bots/backend && npm test -- tests/watch.vitest.ts tests/cli-watch.vitest.ts tests/recipe-gate.vitest.ts tests/recipe-smoke.vitest.ts` exits 0 on both systems.
-- [ ] Docs updated (user guide, feature catalog, manual playbook, changelog and packet docs). Verify: `rg -n "watch" .skilled/skills/system-skilled-bots/USER-GUIDE.md .skilled/skills/system-skilled-bots/manual-testing-playbook .skilled/skills/system-skilled-bots/changelog` prints lines from the guide, the playbook folder and the changelog folder.
+- [x] All acceptance criteria met. Verify: every row of `acceptance-criteria.md` reads `Met` with evidence.
+- [x] The new watch suites and the recipe gate pass on macOS and Linux. Verify: `cd .skilled/skills/system-skilled-bots/backend && npm test -- tests/watch.vitest.ts tests/cli-watch.vitest.ts tests/recipe-gate.vitest.ts tests/recipe-smoke.vitest.ts` exits 0 on both systems.
+- [x] Docs updated (user guide, feature catalog, manual playbook, changelog and packet docs). Verify: `rg -n "watch" .skilled/skills/system-skilled-bots/USER-GUIDE.md .skilled/skills/system-skilled-bots/manual-testing-playbook .skilled/skills/system-skilled-bots/changelog` prints lines from the guide, the playbook folder and the changelog folder.
 <!-- /ANCHOR:quality-gates -->
 
 ---
@@ -129,7 +129,7 @@ Follow the ordered tasks in `tasks.md`. It owns the Setup, Implementation and Ve
 |-----------|-------|-------|
 | Unit | Rule validation, threshold comparisons, states, missing readings, record mode and state file mode | Vitest in `backend/tests/watch.vitest.ts` |
 | Integration | `bots watch check` through the CLI, precheck skip and dispatch, pinned state root and bot child refusal | Vitest in `backend/tests/cli-watch.vitest.ts` with `runner-support` bot world and stub executor |
-| Manual | The scenario under the next free BOT number builds a throwaway world, runs a record-only rule and a firing rule through `bots run` | Terminal on macOS and Linux per `manual-testing-playbook/manual-run/watch-check-precheck.md` |
+| Manual | The scenario under the next free BOT number builds a throwaway world, runs a record-only rule and a firing rule through `bots run` | Terminal on macOS and Linux per `skilled-bot-execution/manual-testing-playbook/manual-run/watch-check-gates-a-run.md` |
 
 The proof command is `cd .skilled/skills/system-skilled-bots/backend && npm test -- tests/watch.vitest.ts tests/cli-watch.vitest.ts tests/recipe-gate.vitest.ts tests/recipe-smoke.vitest.ts`. It must exit 0 on macOS and Linux and print no failed test.
 <!-- /ANCHOR:testing -->

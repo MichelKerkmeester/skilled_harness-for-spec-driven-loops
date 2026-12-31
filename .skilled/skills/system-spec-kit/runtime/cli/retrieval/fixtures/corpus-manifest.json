@@ -1,5 +1,5 @@
 {
-  "corpusHash": "b20b144033369feed13bbef853e7386d25149230334bd8b11af99c127f2fdccf",
+  "corpusHash": "dcf5e6386c983cec20d2f4fbae6ccd0260d3a549de5fff818287ec4b30f46101",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: JSON with sorted keys and a two-space indent of [path, diagnostics row or null, [normalized phrase, raw spelling] pairs in code-unit order] + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 32373,
+  "includedPathCount": 32377,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -8390,6 +8390,7 @@
     ".skilled/skills/system-skilled-bots/changelog/v1.2.0.0.md",
     ".skilled/skills/system-skilled-bots/changelog/v1.2.1.0.md",
     ".skilled/skills/system-skilled-bots/changelog/v1.2.2.0.md",
+    ".skilled/skills/system-skilled-bots/changelog/v1.20.0.0.md",
     ".skilled/skills/system-skilled-bots/changelog/v1.3.0.0.md",
     ".skilled/skills/system-skilled-bots/changelog/v1.4.0.0.md",
     ".skilled/skills/system-skilled-bots/changelog/v1.5.0.0.md",
@@ -8552,6 +8553,7 @@
     ".skilled/skills/system-skilled-bots/skilled-bot-creation/manual-testing-playbook/bot-authoring/author-and-check-bot.md",
     ".skilled/skills/system-skilled-bots/skilled-bot-creation/manual-testing-playbook/bot-authoring/checker-reports-defects.md",
     ".skilled/skills/system-skilled-bots/skilled-bot-creation/manual-testing-playbook/bot-authoring/create-writes-bot-and-names-doctor.md",
+    ".skilled/skills/system-skilled-bots/skilled-bot-creation/manual-testing-playbook/bot-authoring/forgotten-promises-recipe.md",
     ".skilled/skills/system-skilled-bots/skilled-bot-creation/manual-testing-playbook/bot-authoring/native-runtime-refused.md",
     ".skilled/skills/system-skilled-bots/skilled-bot-creation/manual-testing-playbook/bot-authoring/workflow-file-check.md",
     ".skilled/skills/system-skilled-bots/skilled-bot-creation/manual-testing-playbook/manual-testing-playbook.md",
@@ -8580,6 +8582,7 @@
     ".skilled/skills/system-skilled-bots/skilled-bot-execution/feature-catalog/runs/run-guards.md",
     ".skilled/skills/system-skilled-bots/skilled-bot-execution/feature-catalog/runs/run-record-and-result-ledger.md",
     ".skilled/skills/system-skilled-bots/skilled-bot-execution/feature-catalog/runs/steer-a-running-bot.md",
+    ".skilled/skills/system-skilled-bots/skilled-bot-execution/feature-catalog/runs/watch-check.md",
     ".skilled/skills/system-skilled-bots/skilled-bot-execution/feature-catalog/runs/worktree-isolation.md",
     ".skilled/skills/system-skilled-bots/skilled-bot-execution/feature-catalog/skills/bot-skills.md",
     ".skilled/skills/system-skilled-bots/skilled-bot-execution/feature-catalog/vault/secret-vault.md",
@@ -8623,6 +8626,7 @@
     ".skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/manual-run/quarantined-resume-requeued.md",
     ".skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/manual-run/resumed-run-knows-what-was-done.md",
     ".skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/manual-run/timeout-ends-process-group.md",
+    ".skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/manual-run/watch-check-gates-a-run.md",
     ".skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/manual-testing-playbook.md",
     ".skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/memory/memory-block-injected.md",
     ".skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/memory/memory-bound-refuses.md",
@@ -32397,7 +32401,7 @@
     "specs/system-speckit/spec-folder-tooling/008-progress-board/spec.md"
   ],
   "indexSchemaVersion": 3,
-  "manifestHash": "deb2989533b797aa28c20721a6f5d3a3ea829608cef975aea2b67e283d092d37",
+  "manifestHash": "7302439d96f38d3a2ed87dfb6babf035c98efa93059abe82901efb372533ec1c",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [

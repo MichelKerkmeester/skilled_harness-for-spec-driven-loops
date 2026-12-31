@@ -1,0 +1,6 @@
+skilled-bot-cloud features 7 scenarios 16
+skilled-bot-creation features 5 scenarios 7
+skilled-bot-execution features 23 scenarios 86
+skilled-bot-scheduling features 5 scenarios 17
+skilled-bot-status features 5 scenarios 16
+root features 8 scenarios 92

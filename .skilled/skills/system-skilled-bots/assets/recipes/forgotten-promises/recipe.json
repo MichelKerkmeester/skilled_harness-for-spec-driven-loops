@@ -1,0 +1,44 @@
+{
+  "name": "forgotten-promises",
+  "version": "1.0.0.0",
+  "summary": "Reads exported mail or chat threads from one folder and lists each open promise or buried request with its exact sentence, who said it and when.",
+  "parameters": [
+    {
+      "name": "bot_id",
+      "prompt": "Bot id: lowercase letters, digits and hyphens",
+      "required": true
+    },
+    {
+      "name": "threads_folder",
+      "prompt": "The folder that holds the exported threads, relative to the repository root",
+      "required": false
+    },
+    {
+      "name": "report_path",
+      "prompt": "Where the report goes, relative to the repository root",
+      "required": false
+    },
+    {
+      "name": "schedule",
+      "prompt": "When it runs, as a five-field cron expression that fires at most every 15 minutes",
+      "required": false
+    }
+  ],
+  "defaults": {
+    "threads_folder": "notes/threads",
+    "report_path": "reports/forgotten-promises.md",
+    "schedule": "0 8 * * *"
+  },
+  "samples": {
+    "bot_id": "forgotten-promises",
+    "threads_folder": "notes/threads",
+    "report_path": "reports/forgotten-promises.md",
+    "schedule": "0 8 * * *"
+  },
+  "commands": [
+    "bots run {{bot_id}} # first add {{report_path}} and {{threads_folder}}/ to .gitignore, so the report and the threads stay out of git",
+    "bots schedule install {{bot_id}}",
+    "bots enable {{bot_id}}",
+    "bots status"
+  ]
+}

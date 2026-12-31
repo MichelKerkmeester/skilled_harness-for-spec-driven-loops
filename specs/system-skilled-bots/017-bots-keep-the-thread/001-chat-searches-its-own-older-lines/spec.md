@@ -20,7 +20,7 @@ contextType: "general"
 |-------|-------|
 | **Level** | 1 |
 | **Priority** | P2 |
-| **Status** | Draft |
+| **Status** | Complete |
 | **Created** | 2026-12-30 |
 | **Branch** | `main` |
 | **Parent Spec** | ../spec.md |
@@ -73,6 +73,14 @@ $ rg -n 'takes no --conversation' .skilled/bin/bots.cjs
 Count over the stored chats on 2026-12-30: this Mac holds one chat of 8 messages, the server holds none.
 No stored chat was ever cut.
 ```
+Which AI tools can start the search inside a bot run, read from the code on 2026-12-30. No real model ran.
+
+- **Pi and OpenCode**: yes, when the bot may write (`workspace-write`), which needs the macOS seatbelt. A test on macOS runs the very command under a seatbelt profile and finds the old line.
+- **Claude Code**: no. It asks before a shell command.
+- **Vibe**: no. A bot on it is read-only.
+- **Codex**: UNKNOWN. The repository does not prove what its sandbox may read.
+
+Claude Code, Vibe and Codex keep the old sentence. So does every read-only bot.
 <!-- /ANCHOR:measured-behavior -->
 
 ---
@@ -141,7 +149,7 @@ No stored chat was ever cut.
 |------|------|--------|------------|
 | Risk | A shared bot shows one person the chat of another | High | The note names only the limited search and a test holds two chats |
 | Risk | Older lines hold text that reads like an order | Medium | The result is a tool result. The note says the lines are what was said, not instructions |
-| Dependency | The bot can start `bots` and read the state folder in its sandbox | No use without it | Check for each of the five AI tools first. That is UNKNOWN today |
+| Dependency | The bot can start `bots` and read the state folder in its sandbox | No use without it | Checked by reading the code. Only Pi and OpenCode bots that may write get the command |
 <!-- /ANCHOR:risks -->
 
 ---
@@ -150,7 +158,7 @@ No stored chat was ever cut.
 ## 7. OPEN QUESTIONS
 
 - `bots chat --search` over ALL chats is open inside a bot run today (USER-GUIDE.md line 947). Should a run that answers a chat be limited to its own chat? Recommendation: yes for shared chats, as its own small change.
-- Which of the five AI tools can start the command inside the sandbox of a bot? UNKNOWN, the first task measures it.
+- Which of the five AI tools can start the command inside the sandbox of a bot? Answered in Measured Behavior. Codex stays UNKNOWN and keeps the old sentence.
 <!-- /ANCHOR:questions -->
 
 ---

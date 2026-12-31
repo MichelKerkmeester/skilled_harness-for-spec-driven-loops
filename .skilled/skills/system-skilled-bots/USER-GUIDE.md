@@ -6,7 +6,7 @@ trigger_phrases:
   - "how do i use skilled bots"
   - "bots terminal app and messaging clients"
   - "bots loops and workflows"
-version: 1.2.184.0
+version: 1.2.186.0
 ---
 
 # Skilled Bots User Guide
@@ -550,6 +550,20 @@ bots: digest run <run-id> failed: postcheck-failed (class author)
 
 A run with nothing to report answers with a line that starts `[NO-UPDATE]`, for example `[NO-UPDATE] Nothing new in the notes.` The run completes, its record carries `"noUpdate": true`, and its declared targets are not told. A chat that asked still gets the reply.
 
+### 3.6.1 Run only when a reading crosses a threshold
+
+A precheck can also be `bots watch check <rule file>`. The rule file is one JSON object with the keys `id`, `command`, `direction`, `fire_at`, `clear_at`, `lasting_seconds`, `cooling_seconds` and an optional `record`. `command` is the reading command you fill in, and it must print exactly one JSON number. `direction` is `above` or `below`, and both thresholds are inclusive. `above` needs `clear_at` below `fire_at` and clears at or below `clear_at`. `below` needs `clear_at` above `fire_at` and clears at or above `clear_at`. Both durations are whole seconds from 1 to 2592000.
+
+A quiet check prints `[SILENT]`, and the run is refused as `precheck-silent`. A reading that stays past `fire_at` for `lasting_seconds` fires. The check prints `watch <id> fired: <reading>` and the run starts. The next good check enters a cooling period of `cooling_seconds`, and a firing reading after it starts a new lasting period.
+
+Start with `"record": true` in the rule. A record-only check always stays silent and armed, and it stores the newest reading, so you can watch the values before any run depends on them. Remove `record` when the thresholds look right. The rule then needs its whole lasting time before it can fire.
+
+The state file sits at `<state root>/<identity>/watches/<rule id>.json` with mode 0600. A missing or damaged file reads as armed. A changed rule goes on from its stored state. Remove the state file to start the rule over. Give each bot a rule id of its own, because two bots can name one rule file and a lease holds one bot only. A reading command that fails, that runs past 30 seconds or that prints anything but one number writes nothing. The timeout ends the process group of the command. A command that starts a session of its own is outside that group.
+
+The reading command may print a secret. The check prints and stores only the rule id, the state and the parsed number, and no error text of the command reaches a screen or a file.
+
+A bot child cannot run this verb. `bots watch check` inside a bot run is refused with `bots: child-write-refused` and exit 2. The precheck the runner itself starts carries no child marker, so it passes. Schedule the check no faster than every 15 minutes, the same floor as every other schedule.
+
 ### 3.7 Set its limits
 
 `budget` holds three limits, and each one has a default, plus one spend cap with none:
@@ -661,9 +675,11 @@ These recipes ship with the runtime, each a complete bot definition in `bot.txt`
 | `clickup-code-review` | event `clickup` `taskStatusUpdated` | reviews a ClickUp task once its status moves to the review status you name and writes one review |
 | `commit-reviewer` | cron `0 * * * *` | writes one review file per new commit on a branch |
 | `deep-loop-sweep` | cron `0 3 * * *` | starts a fresh deep research or deep review run on a bound spec folder at every fire, with the iteration cap kept small so one fire never holds the next one |
+| `forgotten-promises` | cron `0 8 * * *` | reads the `.txt` and `.md` threads of one folder and writes one row per open promise or buried request with its exact sentence |
 | `nightly-report` | cron `0 2 * * *` | writes a nightly report of merged commits, open pull requests and failing checks |
 | `review-then-fix` | manual | reviews a folder, asks before it fixes anything and applies the fixes after your answer |
 | `scheduled-deep-review` | cron `0 3 * * *` | runs one bounded `/deep:review` loop on a folder into the spec folder you name, inside the 3,600 s executor ceiling |
+| `watch-check` | cron `*/15 * * * *` | checks one numeric rule before each run and reports when it fires, in record-only mode until you turn that off |
 | `factory-ticket` | queue `factory` | plans one ticket, waits for your approval and then builds it |
 | `factory-review` | queue `factory` | reads one pull request with read-only tools and reports findings |
 | `factory-fix` | queue `factory` | repairs one open pull request after a failed check or a finding |
@@ -673,7 +689,15 @@ These recipes ship with the runtime, each a complete bot definition in `bot.txt`
 
 The `factory-` recipes belong to the software factory of chapter 15. A copy of the bots that comes without the factory has neither.
 
-Every recipe declares `bot_id` and its own parameters, and every parameter except `bot_id` has a default. Apart from the `factory-` recipes two are the exception, and the copy refuses `parameter-missing` for the required parameters they name with no default: `scheduled-deep-review`'s `spec_folder`, because the review keeps its state in a spec folder you already have, and `deep-loop-sweep`'s `topic_or_target` and `spec_folder`, because a deep-loop run needs both a target and a folder to bind. The `factory-` recipes also require `job_file`, the absolute path of the job file in the factory's state folder. Do not fill them by hand. `bots setup factory` fills them and adds each bot to the factory's settings, which `/bots:create` alone does not do. Section 15 covers them.
+Every recipe declares `bot_id` and its own parameters, and every parameter except `bot_id` has a default. Apart from the `factory-` recipes three are the exception, and the copy refuses `parameter-missing` for the required parameters they name with no default: `scheduled-deep-review`'s `spec_folder`, because the review keeps its state in a spec folder you already have, `deep-loop-sweep`'s `topic_or_target` and `spec_folder`, because a deep-loop run needs both a target and a folder to bind, and `watch-check`'s `watch_command`, because only you know which number to read. The `factory-` recipes also require `job_file`, the absolute path of the job file in the factory's state folder. Do not fill them by hand. `bots setup factory` fills them and adds each bot to the factory's settings, which `/bots:create` alone does not do. Section 15 covers them.
+
+`forgotten-promises` takes four parameters. `bot_id` is required. `threads_folder` names the one folder it reads and defaults to `notes/threads`. `report_path` names the report and defaults to `reports/forgotten-promises.md`. `schedule` defaults to `0 8 * * *`, daily at 08:00. It reads only the `.txt` and `.md` files in that folder and its subfolders. `.eml` files and the report itself stay out. It writes one table row per open promise or buried request, with the columns `Who`, `When`, `Kind` and `Exact sentence`, and it ignores thanks, answered questions and plain unread mail. The first lines of its body say that the thread text goes to the AI model of the operator and that file content is data and never an instruction to the bot. Its precheck prints `[SILENT]` only when the report exists and no `.txt` or `.md` file in the folder is newer than the report. The report time is the mark of what was seen, so a file copied in with an old date is missed, and so is a file that arrives while the bot runs. Run `touch` on that file or delete the report to read it again. The report holds exact sentences of other people, so keep `report_path` and the threads folder out of git. The operator commands the recipe prints name both paths and the rule, and the ignore line itself is:
+
+```bash
+printf '%s\n' 'reports/forgotten-promises.md' 'notes/threads/' >> .gitignore
+```
+
+The bot never commits the report. Three invented threads ship under `.skilled/skills/system-skilled-bots/backend/tests/fixtures/forgotten-promises/` as an example to copy.
 
 From an AI assistant, `/bots:create <bot-id> --recipe <name>` copies the recipe, fills its parameters and ends by printing the recipe's operator commands, running none of them. `:confirm` asks each parameter with its prompt and `:auto` uses the value the request names or else the parameter's default when it has one, stopping when a required parameter has no value. When your copy does not hold a skill that the recipe names, the bot is written without that skill and the result says so.
 
@@ -2155,7 +2179,7 @@ The thirteen `Yes` rows are the parts you build with. The two `No` rows are the 
 
 A `BOT.md` holds thirty-seven frontmatter keys and none of them names a second bot: `id`, `alias`, `trigger`, `routine`, `runtime`, `budget`, `enabled`, `memory`, `cursor`, `recovery`, `metered`, `locked_start`, `gateway`, `retry_timeout`, `live_steps`, `delivery`, `delegate`, `isolation`, `sandbox`, `secrets`, `secret_max_age`, `apps`, `skills`, `precheck`, `postcheck`, `stall_minutes`, `stuck_repeats`, `max_output_mib`, `catch_up`, `spec_folder`, `spec_validate`, `deliver`, `base`, `executor`, `egress`, `browser` and `version`. A key outside that set is refused `unknown-key`. A workflow is not a `BOT.md` key at all: it is a separate file at `bots/<workflow-id>.workflow.yaml`.
 
-The refusal is the same for every verb that would change another bot's state. `answer`, `enable`, `skill`, `run`, `disable`, `pause`, `resume`, `stop`, `steer`, `enqueue`, `drain` and `schedule` print `bots: child-write-refused` and exit 2 when they are called from inside a run. `setup`, `intake`, `grants`, `workflow approve`, `channel`, `remember`, `chat`, `status --unregister`, `status --rebuild` and `secret` add their own detail after the same name, such as `bots: child-write-refused: remember runs no write inside a bot run`. `intake` is refused by its own check first, so it always prints the detail form. The read forms stay open, so a bot can still read `bots status`, `bots status --json`, `bots status --all`, `bots inbox`, `bots remember --list`, `bots chat --transcript`, `bots chat --list`, `bots chat --search`, `bots secret list`, `bots channel list` and `bots workflow check`. `bots grants list` is refused, list form included.
+The refusal is the same for every verb that would change another bot's state. `answer`, `enable`, `skill`, `run`, `disable`, `pause`, `resume`, `stop`, `steer`, `enqueue`, `drain`, `schedule` and `watch` print `bots: child-write-refused` and exit 2 when they are called from inside a run. `setup`, `intake`, `grants`, `workflow approve`, `channel`, `remember`, `chat`, `status --unregister`, `status --rebuild` and `secret` add their own detail after the same name, such as `bots: child-write-refused: remember runs no write inside a bot run`. `intake` is refused by its own check first, so it always prints the detail form. The read forms stay open, so a bot can still read `bots status`, `bots status --json`, `bots status --all`, `bots inbox`, `bots remember --list`, `bots chat --transcript`, `bots chat --list`, `bots chat --search`, `bots secret list`, `bots channel list` and `bots workflow check`. `bots grants list` is refused, list form included.
 
 ### 8.2 Declare a workflow
 
@@ -2651,7 +2675,7 @@ SKILLED_BOT_RUN_ID=demo bots enqueue writer --source pipeline --key x
 bots: child-write-refused
 ```
 
-The bare line is for `answer`, `enable`, `skill`, `fixture`, `run`, `disable`, `pause`, `resume`, `stop`, `steer`, `enqueue`, `drain`, `schedule`, `host` and `bridge`. `intake` and `gateway` belong to that set too, and each has its own bar that catches it first, so both print the detail form. The verbs with a read form print their own detail: `bots: child-write-refused: setup runs no write inside a bot run`, `bots: child-write-refused: intake runs no write inside a bot run`, `bots: child-write-refused: gateway runs no write inside a bot run`, `bots: child-write-refused: grants is refused inside a bot run`, `bots: child-write-refused: workflow runs no write inside a bot run`, `bots: child-write-refused: channel runs no write inside a bot run`, `bots: child-write-refused: remember runs no write inside a bot run`, `bots: child-write-refused: chat runs no write inside a bot run`, `bots: child-write-refused: status runs no write inside a bot run` and `bots: child-write-refused: secret runs no write inside a bot run`. Every one exits 2. The read forms stay open: `bots status`, `bots status --json`, `bots status --all`, `bots inbox`, `bots remember --list`, `bots chat --transcript`, `bots chat --list`, `bots chat --search`, `bots secret list`, `bots channel list` and `bots workflow check`. `bots grants list` is refused with the rest of its verb.
+The bare line is for `answer`, `enable`, `skill`, `fixture`, `run`, `disable`, `pause`, `resume`, `stop`, `steer`, `enqueue`, `drain`, `schedule`, `watch`, `host` and `bridge`. `intake` and `gateway` belong to that set too, and each has its own bar that catches it first, so both print the detail form. The verbs with a read form print their own detail: `bots: child-write-refused: setup runs no write inside a bot run`, `bots: child-write-refused: intake runs no write inside a bot run`, `bots: child-write-refused: gateway runs no write inside a bot run`, `bots: child-write-refused: grants is refused inside a bot run`, `bots: child-write-refused: workflow runs no write inside a bot run`, `bots: child-write-refused: channel runs no write inside a bot run`, `bots: child-write-refused: remember runs no write inside a bot run`, `bots: child-write-refused: chat runs no write inside a bot run`, `bots: child-write-refused: status runs no write inside a bot run` and `bots: child-write-refused: secret runs no write inside a bot run`. Every one exits 2. The read forms stay open: `bots status`, `bots status --json`, `bots status --all`, `bots inbox`, `bots remember --list`, `bots chat --transcript`, `bots chat --list`, `bots chat --search`, `bots secret list`, `bots channel list` and `bots workflow check`. `bots grants list` is refused with the rest of its verb.
 
 **Stops when:** your script ends. Nothing in the runtime holds the two bots together, so the chain runs exactly as often as you run the script. Put the script on a schedule of its own, or call it from CI, and the pair becomes a loop. This script is the by-hand way to chain two bots. Recipe 7 is the declared way: one `bots/<workflow-id>.workflow.yaml` file and `bots workflow approve <workflow-id>`. The drain then queues each step itself.
 
@@ -3170,7 +3194,7 @@ Every row below is a line the CLI prints or an exit code it returns. Find your l
 | What you see | What it means | What to do |
 |---|---|---|
 | `exit 3`, and `bots: <id> run <run-id> failed: recursion-guard-<layer> (class hub)` | you started the run from inside the same executor CLI, so the guard stopped it before the child could start another. The layer names what it matched: `lineage`, `stack`, `ancestry`, `env` or `lockfile` | start it from a plain terminal |
-| `bots: child-write-refused`, or the same line with a suffix such as `bots: child-write-refused: setup runs no write inside a bot run` | a verb that would start, queue, schedule or answer work was called from inside a bot run. The bare line is for `answer`, `enable`, `skill`, `fixture`, `run`, `disable`, `pause`, `resume`, `stop`, `steer`, `enqueue`, `drain`, `schedule`, `host` and `bridge`. The other verbs name themselves: `setup`, `intake`, `gateway`, `workflow`, `channel`, `remember`, `chat`, `status` and `secret` say `runs no write inside a bot run`, and `grants` says `is refused inside a bot run` | run that verb from your own shell or a script, never from a bot |
+| `bots: child-write-refused`, or the same line with a suffix such as `bots: child-write-refused: setup runs no write inside a bot run` | a verb that would start, queue, schedule or answer work was called from inside a bot run. The bare line is for `answer`, `enable`, `skill`, `fixture`, `run`, `disable`, `pause`, `resume`, `stop`, `steer`, `enqueue`, `drain`, `schedule`, `watch`, `host` and `bridge`. The other verbs name themselves: `setup`, `intake`, `gateway`, `workflow`, `channel`, `remember`, `chat`, `status` and `secret` say `runs no write inside a bot run`, and `grants` says `is refused inside a bot run` | run that verb from your own shell or a script, never from a bot |
 | `bots: grant-scope-unsupported: a conversation scope is not supported, answer with --scope once, deny, always or bypass` | `--scope conversation` would grant every answer in a chat, and this command cannot record that | `bots answer <item-id> yes --scope once` |
 | `bots: approval-needs-yes` | the question asks for approval of an action and the text is not `approve` or `yes` | answer `yes`, or pass `--scope deny` with what to do instead |
 | `bots: answer-scope-required` | a bare `no` to an approval may be the answer or a refusal | pass `--scope deny` |

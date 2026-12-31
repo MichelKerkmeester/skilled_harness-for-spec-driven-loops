@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary: A resumed bot knows what was already done"
-description: "Nothing is built yet. The spec waits for a yes."
+description: "A bot that starts cold after an answer reads the last words of the run that asked."
 trigger_phrases:
   - "resumed bot knows what was done implementation summary"
 importance_tier: "normal"
@@ -26,7 +26,7 @@ _memory:
       savedAt: "2026-12-30T23:18:54Z"
       locatorKind: "transcript_path"
       version: 1
-    completion_pct: 80
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -44,7 +44,7 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 002-resumed-bot-knows-what-was-done |
-| **Completed** | Not started |
+| **Completed** | 2026-12-31 |
 | **Level** | 1 |
 <!-- /ANCHOR:metadata -->
 
@@ -53,13 +53,15 @@ _memory:
 <!-- ANCHOR:what-built -->
 ## What Was Built
 
-Nothing yet. The spec waits for the yes of the operator.
+A run that cannot reopen its session gets the last answer of the parked run before the question. It holds at most 2,000 characters, hides stored secrets and says that it approves nothing. A reopened session gets no block.
 
 ### Files Changed
 
 | File | Action | Purpose |
 |------|--------|---------|
-| None | None | Nothing is built |
+| `.skilled/skills/system-skilled-bots/backend/lib/needs-you.ts` | Modified | Writes the block |
+| `.skilled/skills/system-skilled-bots/backend/lib/runner.ts` | Modified | Adds it to a cold start and leaves it out when the prompt grows too long |
+| `.skilled/skills/system-skilled-bots/USER-GUIDE.md` | Modified | Describes what a resumed bot receives |
 <!-- /ANCHOR:what-built -->
 
 ---
@@ -67,7 +69,7 @@ Nothing yet. The spec waits for the yes of the operator.
 <!-- ANCHOR:how-delivered -->
 ## How It Was Delivered
 
-Not delivered. Only the documents of this folder were written.
+A worker on the server built it test first. A second run found that a dropped block left the folder of the old run in the prompt, and that was repaired. The lead landed it as `2287c6dd23d`. Version 1.20.0.0 names it.
 <!-- /ANCHOR:how-delivered -->
 
 ---
@@ -78,6 +80,7 @@ Not delivered. Only the documents of this folder were written.
 | Decision | Why |
 |----------|-----|
 | Priority P2 | No stored chat was ever cut and no real run went on after a question so far |
+| The block is left out whole when the prompt is too long | The question and the answer must stay |
 | One block in one prompt | It reuses what the code has |
 <!-- /ANCHOR:decisions -->
 
@@ -88,8 +91,8 @@ Not delivered. Only the documents of this folder were written.
 
 | Check | Result |
 |-------|--------|
-| Cited lines | Read in the code on 2026-12-30 |
-| Tests | Not run, nothing is built |
+| Backend suites on macOS and Linux | Passed in GitHub run 52876130030 |
+| BOT-361 | Ran on the server, the block stood before the question |
 <!-- /ANCHOR:verification -->
 
 ---
@@ -97,7 +100,8 @@ Not delivered. Only the documents of this folder were written.
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
-1. **Not built.** The behavior of today stands as the spec describes it.
+1. **OpenCode and Vibe.** They share the path that the Codex tests cover and were not run themselves.
+2. **Missing run folder.** The test covers the reader, not a whole resumed run.
 <!-- /ANCHOR:limitations -->
 
 ---

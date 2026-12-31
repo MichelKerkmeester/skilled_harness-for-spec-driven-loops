@@ -39,9 +39,9 @@ The lead updates both root indexes by hand, raises the version, writes the chang
 - [x] Each criterion names a command or an artifact
 
 ### Definition of Done
-- [ ] All acceptance criteria met
-- [ ] The playbook, catalog and link checks exit 0
-- [ ] `spec.md`, `plan.md` and `tasks.md` say the same
+- [x] All acceptance criteria met
+- [x] The playbook, catalog and link checks exit 0
+- [x] `spec.md`, `plan.md` and `tasks.md` say the same
 <!-- /ANCHOR:quality-gates -->
 
 ---
@@ -87,7 +87,7 @@ Follow the ordered tasks in `tasks.md`. Setup: count the pages of each mode. Imp
 
 | Dependency | Type | Status | Impact if Blocked |
 |------------|------|--------|-------------------|
-| Phases 002 to 006 | Internal | Yellow | The counts are not final |
+| Phases 002 to 006 | Internal | Green | The counts are not final |
 <!-- /ANCHOR:dependencies -->
 
 ---
