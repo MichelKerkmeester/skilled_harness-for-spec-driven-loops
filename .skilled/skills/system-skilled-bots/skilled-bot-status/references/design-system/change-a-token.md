@@ -1,16 +1,16 @@
 ---
 title: "Recipe: change a token"
-description: "Change one colour, weight, glyph, spacing or metric of the bots terminal app. Then refresh its tables, its export and its pictures."
+description: Change one colour, weight, glyph, spacing or metric of the bots terminal app. Then refresh its tables, its export and its pictures.
 trigger_phrases:
   - "change a token"
   - "change a colour in the bots tui"
   - "change a glyph or a spacing value"
 importance_tier: important
-contextType: reference
-version: 1.0.1.0
+contextType: general
+version: 1.0.2.0
 ---
 
-# Change a token
+# Recipe: change a token
 
 Use this recipe when one named value of the style sheet must move.
 
@@ -20,14 +20,7 @@ Use this recipe when one named value of the style sheet must move.
 
 ### Purpose
 
-- Change the value in the one place that holds it.
-- Keep the written tables equal to the code.
-- Refresh the token export.
-- Draw each picture the value touches again.
-
-- `APP` means `.skilled/skills/system-skilled-bots/app`.
-- `DS` means `APP/design-system`.
-- `<target>` means the cargo build folder, `APP/target` unless `CARGO_TARGET_DIR` names another.
+Change the value in the one place that holds it and keep the written tables and the token export equal to the code. Then draw each picture the value touches again.
 
 ### When to Use
 
@@ -35,12 +28,20 @@ Use this recipe when one named value of the style sheet must move.
 - A role takes another ink or another weight.
 - A glyph, its ASCII stand-in or its Nerd Font icon changes.
 - A spacing width or a metric constant changes.
-- You change no call site for a value change.
-- Call sites read from the sheet or from a constant.
+
+### Boundaries
+
+- **Out of scope**: call sites. They read from the sheet or from a constant, so a value change edits none of them.
 
 ---
 
 ## 2. THE CHANGE
+
+The steps use three short names:
+
+- `APP` means `.skilled/skills/system-skilled-bots/app`.
+- `DS` means `APP/design-system`.
+- `<target>` means the cargo build folder, `APP/target` unless `CARGO_TARGET_DIR` names another.
 
 ### 1. Find the token
 

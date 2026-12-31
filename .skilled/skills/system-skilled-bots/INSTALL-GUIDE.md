@@ -1,7 +1,7 @@
 ---
 title: "Skilled Bots Install Guide"
 description: "Install the skilled bots backend, prove it with a first bot, then add the terminal screen, schedules and messaging clients, with a check after every step."
-version: 1.1.80.0
+version: 1.1.81.0
 ---
 
 # Skilled Bots Install Guide
@@ -1528,7 +1528,7 @@ An upgrade is a pull, the same dependency install and a rerun of `bots setup`. T
 6. Reinstall a schedule that `bots status` reports as `needs-reinstall`.
 7. On a host you put on standby, run `bots host role active` once the checks read right. Until then no schedule fires.
 
-**A host set up before version 1.7.0.0.** The packages and the built screen still lie in the old folder `runtime/` after the pull, where nothing reads them any more.
+**A host set up before version 0.8.0.0.** The packages and the built screen still lie in the old folder `runtime/` after the pull, where nothing reads them any more.
 
 - Do steps 3 and 4 before the next scheduled run. Until then a run stops with `packages-missing` and names `bots setup`.
 - `bots setup` offers to build the screen at its new place. The build command of section 4.1 does the same.
@@ -1538,7 +1538,7 @@ An upgrade is a pull, the same dependency install and a rerun of `bots setup`. T
 
 **The way back.** Keep the copy until the new version reads everything you hold. When it does not:
 
-1. Put the old code back first, with `git checkout <old tag>` in your checkout and the two `npm ci` commands of section 3.2 as the guide of that tag prints them. Before version 1.7.0.0 the first one names the folder `runtime` instead of `backend`. A tag before v4.2.2.3 has no docker folder, so on a Docker host go back no further than that one. On a Docker host, in the docker folder, run `docker tag skilled-bots:before-upgrade "$(grep -m1 'image: skilled-bots:' compose.yaml | awk '{print $2}')"`, then `docker compose --env-file versions.env up -d --no-build`, because the tools live in the image and the bots code on the checkout volume. With the encrypted vault of section 3.16, run `docker compose --env-file versions.env -f compose.yaml -f compose.vault.yaml up -d --no-build` there instead.
+1. Put the old code back first, with `git checkout <old tag>` in your checkout and the two `npm ci` commands of section 3.2 as the guide of that tag prints them. Before version 0.8.0.0 the first one names the folder `runtime` instead of `backend`. A tag before v4.2.2.3 has no docker folder, so on a Docker host go back no further than that one. On a Docker host, in the docker folder, run `docker tag skilled-bots:before-upgrade "$(grep -m1 'image: skilled-bots:' compose.yaml | awk '{print $2}')"`, then `docker compose --env-file versions.env up -d --no-build`, because the tools live in the image and the bots code on the checkout volume. With the encrypted vault of section 3.16, run `docker compose --env-file versions.env -f compose.yaml -f compose.vault.yaml up -d --no-build` there instead.
 2. Read with the old code before you restore anything: `bots inbox`, `bots runs`, `bots remember --list --bot <id>`, `bots secret list` and one conversation. What reads in full is safe to keep. A kind the old code refuses by name was written in a newer form.
 3. Put the copy back only when one of these reads is wrong. Stand the host down, move the state root aside and copy `~/bots-state-before-upgrade` to its place with `cp -a`. Work done after the copy is then only in the folder you moved aside. A release without `bots host restore` cannot read the encrypted backup, so this step uses the plain copy.
 4. Never repair a single state file by hand. It can disagree with the files beside it.

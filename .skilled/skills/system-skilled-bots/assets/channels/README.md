@@ -1,10 +1,28 @@
+---
+title: Channel setup assets
+description: The step sheets and the Slack app manifest that bots setup channel prints and uses, with what each file holds.
+trigger_phrases:
+  - "channel setup assets"
+  - "channel step sheets"
+  - "slack app manifest file"
+importance_tier: normal
+contextType: general
+version: 1.0.0.0
+---
+
 # Channel setup assets
 
----
+Open this before you edit a step sheet or the Slack manifest.
 
 ## 1. OVERVIEW
 
+### Purpose
+
 These files are what `bots setup channel <channel>` prints and uses. The step sheets are the text it prints for the steps no program can do. The Slack manifest is what its create link carries.
+
+### Usage
+
+Find the file in section 2, then read section 3 before you change it.
 
 ---
 
@@ -29,4 +47,4 @@ These files are what `bots setup channel <channel>` prints and uses. The step sh
 
 ## 3. KEEPING THEM TRUE
 
-A sheet's "## Manual steps" section is printed line by line as written, except that setup takes the backticks off each inline code span, so an address wrapped in backticks for the markdown checks reads bare in the terminal. Edit it as the operator should read it. Setup finds that section by its heading, so the frontmatter block at the top of each sheet is never printed. A test pins the manifest scopes to the Slack methods the transport calls.
+A sheet's "## 2. MANUAL STEPS" section is printed line by line as written, except that setup takes the backticks off each inline code span, so an address wrapped in backticks for the markdown checks reads bare in the terminal. Edit it as the operator should read it. Setup finds that section by its heading and stops at the divider under it, so the frontmatter block at the top of each sheet is never printed. A test pins the manifest scopes to the Slack methods the transport calls.

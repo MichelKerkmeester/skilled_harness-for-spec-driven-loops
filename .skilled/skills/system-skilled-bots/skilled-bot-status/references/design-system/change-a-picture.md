@@ -1,16 +1,16 @@
 ---
 title: "Recipe: change a picture"
-description: "Draw a part picture or a page picture of the bots terminal app again from gallery or golden frames and file it in the design system folder."
+description: Draw a part picture or a page picture of the bots terminal app again from gallery or golden frames and file it in the design system folder.
 trigger_phrases:
   - "change a picture"
   - "redraw a component picture"
   - "update a bots tui screenshot"
 importance_tier: important
-contextType: reference
-version: 1.0.1.0
+contextType: general
+version: 1.0.2.0
 ---
 
-# Change a picture
+# Recipe: change a picture
 
 Use this recipe when a draw changed and its picture must change with it.
 
@@ -20,26 +20,27 @@ Use this recipe when a draw changed and its picture must change with it.
 
 ### Purpose
 
-- Write fresh frames with a test.
-- Draw PNG files from those frames with a script.
-- File each PNG in its design system folder.
-- Look at each PNG before you keep it.
-
-- `APP` means `.skilled/skills/system-skilled-bots/app`.
-- `DS` means `APP/design-system`.
-- `<target>` means the cargo build folder, `APP/target` unless `CARGO_TARGET_DIR` names another.
+Write fresh frames with a test and draw the PNG files from them with a script. File each PNG in its design system folder and look at it before you keep it.
 
 ### When to Use
 
 - A part looks or behaves in a new way.
 - A page looks or works in a new way.
 - A word, a colour or a sign moved on the screen.
-- You never take a picture from a window.
-- You never open a browser for a picture.
+
+### Boundaries
+
+- **Out of scope**: a picture taken from a window or a browser. Never make one that way.
 
 ---
 
 ## 2. THE CHANGE
+
+The steps use three short names:
+
+- `APP` means `.skilled/skills/system-skilled-bots/app`.
+- `DS` means `APP/design-system`.
+- `<target>` means the cargo build folder, `APP/target` unless `CARGO_TARGET_DIR` names another.
 
 ### 1. Find the picture
 

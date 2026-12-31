@@ -1,3 +1,15 @@
+---
+title: Skilled Bots - AI Bots That Work on Your Repository
+description: The front page of the public bots repository. The export takes this block off.
+trigger_phrases:
+  - "public bots front page"
+  - "public bots repository readme"
+  - "skilled bots public readme"
+importance_tier: normal
+contextType: general
+version: 1.0.0.0
+---
+
 <div align="center">
 
 # Skilled Bots - AI Bots That Work on Your Repository
@@ -17,13 +29,19 @@
 
 ## 1. 📝 OVERVIEW
 
+### Purpose
+
 You wake up to a report of last night's commits, a review of each one and a single question that only you can answer. You answer it from your phone and the bot goes on.
 
 Skilled Bots do the recurring work in your repository while you do something else. A bot is one `BOT.md` file that says when to start, which AI tool to use, what it may touch and what to do.
 
 It runs with Codex, Claude Code, OpenCode, Pi and Mistral Vibe, so you keep the tools and subscriptions you already pay for.
 
-**What's inside**
+### Usage
+
+Install the bots and give one its first task with section 2. Sections 3 to 7 show what a bot can do, and section 9 answers common questions.
+
+### What's inside
 
 - **One file per bot** - its start, AI tool, limits and instructions, readable in one minute and reviewed like code
 - **Terminal app** - see every bot, chat with it, answer it and follow each step it takes
@@ -44,7 +62,7 @@ It runs with Codex, Claude Code, OpenCode, Pi and Mistral Vibe, so you keep the 
 
 > **Work in progress.** Commands, file formats and the terminal app can change between releases, and some features are unfinished. Do not rely on it for anything critical yet.
 
-&nbsp;
+---
 
 ## 2. 🚀 QUICK START
 
@@ -165,7 +183,7 @@ The setup skips the packages, because the clone has them already. The bots of a 
 
 To update, run `git pull` in the clone. `bots setup --check` then tells you when the packages need an install.
 
-&nbsp;
+---
 
 ## 3. ✨ FEATURES
 
@@ -319,7 +337,7 @@ The setup offers these recipes and asks what each one needs to know. The [recipe
 
 Two more recipes, `scheduled-deep-review` and `deep-loop-sweep`, need the whole of [Skilled](https://github.com/{{SOURCE_REPO}}).
 
-&nbsp;
+---
 
 ## 4. 🔁 LOOPS AND CHAINS
 
@@ -353,7 +371,7 @@ A loop also ends when it reaches a limit, fails too often, has a question for yo
 
 A workflow file chains up to eight bots, and each step waits for the steps it needs. The `bots` command refuses a bot that tries to start, schedule or answer another bot, so a loop does not grow by accident. The [user guide](.skilled/skills/system-skilled-bots/USER-GUIDE.md#8-loops-and-workflows) builds seven examples step by step.
 
-&nbsp;
+---
 
 ## 5. 🔌 SKILL AND COMMANDS
 
@@ -367,7 +385,7 @@ Your AI tool can make and run bots for you. The `.skilled` folder holds a [skill
 | `/bots:status` | See what every bot is doing, its last runs and its open questions |
 | `/bots:cloud` | Run a normal task on the server, follow the job and fetch its commits |
 
-&nbsp;
+---
 
 ## 6. 🌐 SERVER AND CLOUD
 
@@ -386,7 +404,7 @@ Close your laptop and the bots go on. They run the same on a small Linux server,
 - **Site list** - on Linux, let a bot reach only the sites you name. It needs the network rule of the [install guide](.skilled/skills/system-skilled-bots/INSTALL-GUIDE.md), because a tool can ignore the list alone
 - **Cloud sandboxes** - E2B, Daytona, Claude Code cloud and Codex cloud are early, stay off until you switch them on and can cost money
 
-&nbsp;
+---
 
 ## 7. 🔒 SAFETY AND PRIVACY
 
@@ -398,7 +416,7 @@ Close your laptop and the bots go on. They run the same on a small Linux server,
 
 The [security policy](SECURITY.md) says what can still go wrong and how to report a flaw.
 
-&nbsp;
+---
 
 ## 8. 🧭 HOW IT WORKS
 
@@ -411,7 +429,7 @@ The [security policy](SECURITY.md) says what can still go wrong and how to repor
 
 The [architecture](.skilled/skills/system-skilled-bots/ARCHITECTURE.md) explains the parts in detail.
 
-&nbsp;
+---
 
 ## 9. ❓ FAQ
 
@@ -450,7 +468,7 @@ No. These bots come from [Skilled](https://github.com/{{SOURCE_REPO}}), a larger
 
 Some guides here link to Skilled for more detail. Those links open the exact version this copy was made from.
 
-&nbsp;
+---
 
 ## 10. 🙏 CREDITS
 
@@ -458,7 +476,7 @@ Skilled Bots come from [Skilled](https://github.com/{{SOURCE_REPO}}), a larger s
 
 Some code, rules and looks are adapted from other open-source projects. They include OpenBot by CopilotKit, Rakazo, OpenAI Codex, Orca, Pi, Pi-Bolt, pi-claude-code-ui, rpiv-ask-user-question and the container profiles of Docker. The [third-party notices](.skilled/skills/system-skilled-bots/THIRD-PARTY-NOTICES.md) name each source with its license.
 
-&nbsp;
+---
 
 ## 11. ⚖️ LICENSE
 
@@ -466,9 +484,9 @@ Our own code and documentation are released under the [MIT license](LICENSE). Co
 
 Adapted parts stay under their own MIT or Apache-2.0 license, as the notices above say. The AI tools a bot starts follow their own terms.
 
-&nbsp;
+---
 
-## 12. 📚 RELATED DOCUMENTS
+## 12. 📚 RELATED RESOURCES
 
 **Start here**
 

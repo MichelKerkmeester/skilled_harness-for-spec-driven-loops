@@ -1,18 +1,18 @@
 ---
 title: "Bot Definition: Writing a BOT.md"
-description: "Where a bot's BOT.md lives, which fields the template carries, and which command proves the file with the definition checker."
+description: Where a bot's BOT.md lives, which fields the template carries, and which command proves the file with the definition checker.
 trigger_phrases:
   - "bot definition"
   - "write a bot.md"
   - "bot template fields"
 importance_tier: normal
-contextType: reference
-version: 1.0.44.0
+contextType: general
+version: 1.0.45.0
 ---
 
 # Bot Definition: Writing a BOT.md
 
-A bot is one `BOT.md` file under a repository's `bots/` folder. This reference says where the file goes, where its fields come from and which command proves it before anything runs or installs it.
+A bot is one `BOT.md` file under a repository's `bots/` folder. Open this when you write or change one.
 
 ---
 
@@ -42,6 +42,8 @@ A consumer repository holds only `bots/`:
 | `bots/<id>/acceptance.json` | Optional. What one run of the bot should produce, read only by `bots run <id> --acceptance` |
 | `bots/<workflow-id>.workflow.yaml` | One workflow: what it is for, an optional event start and its steps, each naming a bot and the precheck that bot declares. Once an operator approves the file, the drain queues each next step |
 | `bots/config.json` | Repository-level settings, such as `identity` for a repository with no remote |
+
+A repository that carries its own copy of Skilled may keep these files in `.skilled/.bots/` instead. The root folder wins when both exist. `.skilled/.bots/` counts once it holds a bot or a `config.json`, and never when `.skilled` is a link.
 
 Run folders and control state never live in the consumer checkout. The runtime keeps them under the user-level state root and the Skilled tree's gitignored state folder.
 

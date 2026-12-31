@@ -62,7 +62,9 @@ function closureOf(entry: string): string[] {
     const name = pending.pop() as string;
     if (seen.has(name)) continue;
     seen.add(name);
-    for (const specifier of valueEdgesOf(join(LIB, name))) pending.push(`${specifier.replace(/\.js$/, '')}.ts`);
+    // A CommonJS helper imports no TypeScript module, so it ends its branch.
+    const edges = valueEdgesOf(join(LIB, name)).filter((specifier) => !specifier.endsWith('.cjs'));
+    for (const specifier of edges) pending.push(`${specifier.replace(/\.js$/, '')}.ts`);
   }
   return [...seen].sort();
 }

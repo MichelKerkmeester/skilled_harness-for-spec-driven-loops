@@ -1,6 +1,6 @@
 ---
-title: "Bots Terminal Screen"
-description: "How the bots ui one screen binds its keys, draws its glyphs, fills its conversation page and bots list, reads its payloads, runs its threads and refuses a terminal below its size floor."
+title: Bots Terminal Screen
+description: How the bots ui one screen binds its keys, draws its glyphs, fills its conversation page and bots list, reads its payloads, runs its threads and refuses a terminal below its size floor.
 trigger_phrases:
   - "bots ui screen"
   - "terminal screen keys"
@@ -8,7 +8,7 @@ trigger_phrases:
   - "terminal screen panes"
   - "bots ui payloads"
 importance_tier: normal
-contextType: reference
+contextType: general
 version: 2.1.13.0
 ---
 

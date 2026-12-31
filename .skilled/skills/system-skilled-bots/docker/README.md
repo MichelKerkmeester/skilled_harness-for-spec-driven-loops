@@ -174,7 +174,7 @@ docker compose --env-file versions.env exec bots git -C /srv/bots/checkout pull
 docker compose --env-file versions.env restart bots
 ```
 
-**An update from a version before 1.7.0.0.** The bots code moved to other folders, and the start file of the old image looks in the old ones. A restart on the old image then stops with `no bots host serve process yet` and advises a pull that you already did. Use this order and restart nothing in between:
+**An update from a version before 0.8.0.0.** The bots code moved to other folders, and the start file of the old image looks in the old ones. A restart on the old image then stops with `no bots host serve process yet` and advises a pull that you already did. Use this order and restart nothing in between:
 
 1. Stand the bots down with `bots host role standby`, so no scheduled run starts halfway.
 2. Pull the clone on the host that holds this folder, then run the `build` line above.

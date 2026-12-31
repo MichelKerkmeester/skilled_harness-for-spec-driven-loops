@@ -18,6 +18,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, lstatSync, mkdirSync, readFileSync, readlinkSync, realpathSync, renameSync, rmSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 
+import { isInBotsFolder } from '../lib/bots-folder.cjs';
 import { INSTRUCTION_FILES, releaseBotWorktree } from '../lib/isolation.js';
 import { gitPins, transportArgs } from '../lib/pull-request.js';
 import { liveRunFiles } from '../lib/run-control.js';
@@ -609,7 +610,7 @@ const isLockfile = (path: string): boolean => LOCKFILES.includes(basename(path).
 function isInstructionFile(path: string): boolean {
   // Upper case first, because some letters meet only there on a disk that ignores case.
   const folded = path.normalize('NFC').toUpperCase().toLowerCase();
-  if (!path.startsWith('bots/') && INSTRUCTION_FILES.anyFolder.some((name) => basename(folded) === name.toLowerCase())) return true;
+  if (!isInBotsFolder(path) && INSTRUCTION_FILES.anyFolder.some((name) => basename(folded) === name.toLowerCase())) return true;
   return INSTRUCTION_FILES.fromRoot.some((entry) => folded === entry || (entry.endsWith('/') && folded.startsWith(entry))
     // A link in the place of a parent folder replaces all that lies under it.
     || entry.startsWith(`${folded}/`));

@@ -14,6 +14,7 @@ import { createRequire } from 'node:module';
 import { isIP } from 'node:net';
 import { isAbsolute, join } from 'node:path';
 
+import { botsFolder } from './bots-folder.cjs';
 import { isValidEgressEntry } from './egress.js';
 
 // ───────────────────────────────────────────────────────────────────
@@ -173,7 +174,9 @@ export const repositoryIdentity = requireCjs(
 export const IDENTITY_PATTERN: RegExp = repositoryIdentity.REPOSITORY_PATTERN;
 
 /** The checkout-relative path of the bot policy file. */
-export const CONFIG_RELATIVE_PATH = join('bots', 'config.json');
+export function configRelativePath(checkoutRoot: string): string {
+  return join(botsFolder(checkoutRoot), 'config.json');
+}
 
 /** The retention bounds used when a repository declares none. */
 export const DEFAULT_RETENTION: Readonly<RetentionConfig> = Object.freeze({
@@ -558,7 +561,7 @@ export function parseRepoConfig(raw: unknown): Result<RepoConfig> {
  * @returns The typed config, or a refusal with a named reason.
  */
 export function readRepoConfig(checkoutRoot: string): Result<RepoConfig> {
-  const path = join(checkoutRoot, CONFIG_RELATIVE_PATH);
+  const path = join(checkoutRoot, configRelativePath(checkoutRoot));
   let text: string;
   try {
     text = readFileSync(path, 'utf8');

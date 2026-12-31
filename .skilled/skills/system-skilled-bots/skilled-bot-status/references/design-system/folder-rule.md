@@ -1,20 +1,18 @@
 ---
-title: "Keep the Bots Design System Folder Current"
+title: Keep the Bots Design System Folder Current
 description: "What every change to a part, page, colour, word or sign of the bots terminal app owes its design system folder: README, picture, lists and the checks, in the same commit."
 trigger_phrases:
   - "keep the bots design system current"
   - "update the bots tui design system"
   - "add a page to the bots design system"
 importance_tier: important
-contextType: reference
-version: 1.0.1.0
+contextType: general
+version: 1.0.2.0
 ---
 
 # Keep the Bots Design System Folder Current
 
-Open this with every change a person can see in the terminal app.
-
-Open it also with every new, renamed or removed part or page.
+Open this with every change a person can see in the terminal app. Open it also with every new, renamed or removed part or page.
 
 ---
 
@@ -22,27 +20,16 @@ Open it also with every new, renamed or removed part or page.
 
 ### Purpose
 
-`app/design-system/` shows the app as it is today.
-
-A change to the app is done when this folder shows it too, in the same commit.
-
-The README says it.
-
-The picture shows it.
-
-The lists name it.
-
-- Every folder has a `README.md`.
-- No folder is an exception.
-- READMEs and pictures are real files here.
-- Only Rust code is a link.
-- The picture library `assets/screenshots/components/` links back to this folder.
-- Never write a picture, a list or a link by hand where the script does it. Never edit text between `component-pages` markers.
+Keep `app/design-system/` equal to the app as it is today, in its READMEs, its pictures and its lists.
 
 ### When to Use
 
 - A change moves a cell, a colour, a sign, a key or a word on the screen.
 - A part, a page or a token file appears, gets another name or goes.
+
+### Core Principle
+
+A change to the app is done when this folder shows it too, in the same commit.
 
 ---
 
@@ -63,6 +50,15 @@ The lists name it.
 A README holds what is true now, in short plain sentences.
 
 It never holds history. Its form stands in [`readme-template.md`](./readme-template.md).
+
+### Rules of the Folder
+
+- Every folder has a `README.md`.
+- No folder is an exception.
+- READMEs and pictures are real files here.
+- Only Rust code is a link.
+- The picture library `assets/screenshots/components/` links back to this folder.
+- Never write a picture, a list or a link by hand where the script does it. Never edit text between `component-pages` markers.
 
 ---
 

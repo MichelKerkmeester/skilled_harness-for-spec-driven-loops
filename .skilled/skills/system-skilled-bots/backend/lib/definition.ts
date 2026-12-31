@@ -13,6 +13,7 @@ import { isAbsolute, join, posix, resolve, sep, win32 } from 'node:path';
 
 import { parse as parseYaml } from 'yaml';
 
+import { botsFolder } from './bots-folder.cjs';
 import { EXECUTOR_KINDS, executorConfigSchema } from '../engine/executor-config.js';
 
 import { isValidEgressEntry } from './egress.js';
@@ -1078,9 +1079,9 @@ export function checkSpecFolder(checkoutRoot: string, specFolder: string): Resul
   return { ok: false, reason: 'spec-folder-missing', detail: `${specFolder} holds no spec.md` };
 }
 
-/** Where a bot's definition lives: one `BOT.md` per bot under `bots/<id>/`. */
+/** Where a bot's definition lives: one `BOT.md` per bot in the bots folder of the checkout. */
 export function definitionPath(checkoutRoot: string, botId: string): string {
-  return join(checkoutRoot, 'bots', botId, 'BOT.md');
+  return join(checkoutRoot, botsFolder(checkoutRoot), botId, 'BOT.md');
 }
 
 /**
@@ -1141,8 +1142,8 @@ export interface AgentsFile {
  * @returns The file, null when there is none, or `agents-md-too-large` or `agents-md-unreadable`.
  */
 export function readAgentsFile(checkoutRoot: string, botId: string): Result<AgentsFile | null> {
-  const relative = `bots/${botId}/${AGENTS_FILE}`;
-  const path = join(checkoutRoot, 'bots', botId, AGENTS_FILE);
+  const relative = `${botsFolder(checkoutRoot)}/${botId}/${AGENTS_FILE}`;
+  const path = join(checkoutRoot, relative);
   let bytes: Buffer;
   try {
     if (!lstatSync(path).isFile()) return { ok: false, reason: 'agents-md-unreadable', detail: `${relative} is not a regular file` };

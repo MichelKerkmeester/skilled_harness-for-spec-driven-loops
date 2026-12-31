@@ -39,6 +39,8 @@ const { existsSync, readdirSync, readFileSync, statSync } = require('node:fs');
 const { createRequire } = require('node:module');
 const { join, relative, resolve } = require('node:path');
 
+const { botsFolder } = require('../backend/lib/bots-folder.cjs');
+
 // ───────────────────────────────────────────────────────────────────
 // 1. INVARIANTS
 // ───────────────────────────────────────────────────────────────────
@@ -218,7 +220,9 @@ async function runCheck(checkoutRoot, options = {}) {
 
   const root = resolve(checkoutRoot);
   if (!existsSync(root) || !statSync(root).isDirectory()) return stop('target-missing', `${root} is not a folder`);
-  const botsDir = join(root, 'bots');
+  const folder = botsFolder(root);
+  const configShown = `${folder}/config.json`;
+  const botsDir = join(root, folder);
   if (!existsSync(botsDir) || !statSync(botsDir).isDirectory()) {
     return stop('definitions-missing', `${botsDir} is not a folder`);
   }
@@ -287,17 +291,17 @@ async function runCheck(checkoutRoot, options = {}) {
   // Repository policy and identity come first: every label depends on them.
   const config = runtime.repoConfig.readRepoConfig(root);
   if (!config.ok) {
-    fail(`config.${config.reason}`, describe('bots/config.json', config));
+    fail(`config.${config.reason}`, describe(configShown, config));
   } else {
-    pass('config', 'bots/config.json reads cleanly');
+    pass('config', `${configShown} reads cleanly`);
   }
 
   // A declared shared-path list is policy every worktree run would link, so
   // it must resolve even before any bot asks for a worktree.
   if (config.ok && config.value.worktreeSharedPaths !== undefined) {
     const shared = runtime.isolation.resolveSharedPaths({ checkoutRoot: root, config: config.value, env });
-    if (shared.ok) pass('worktree-shared-paths', `bots/config.json lists ${shared.value.paths.length} shared paths`);
-    else fail(shared.reason, describe('bots/config.json', shared));
+    if (shared.ok) pass('worktree-shared-paths', `${configShown} lists ${shared.value.paths.length} shared paths`);
+    else fail(shared.reason, describe(configShown, shared));
   }
 
   let identity = null;
@@ -307,7 +311,7 @@ async function runCheck(checkoutRoot, options = {}) {
       identity = resolved.value.identity;
       pass('identity', `${identity} (from ${resolved.value.source})`);
     } else {
-      fail('identity-missing', 'the repository has no remote and bots/config.json declares no identity; set "identity": "owner/name"');
+      fail('identity-missing', `the repository has no remote and ${configShown} declares no identity; set "identity": "owner/name"`);
     }
   }
 
@@ -319,16 +323,16 @@ async function runCheck(checkoutRoot, options = {}) {
   }
 
   const definitions = folders
-    .map((folder) => join(botsDir, folder, DEFINITION_FILE))
+    .map((name) => join(botsDir, name, DEFINITION_FILE))
     .filter((path) => existsSync(path));
   if (scopedBot !== null) {
     // The name is matched against the folders read, never joined into a path, so it cannot reach outside bots/.
     const path = folders.includes(scopedBot) ? join(botsDir, scopedBot, DEFINITION_FILE) : null;
-    if (path === null || !definitions.includes(path)) return stop('bot-missing', `no bots/${scopedBot}/${DEFINITION_FILE} under ${botsDir}`);
+    if (path === null || !definitions.includes(path)) return stop('bot-missing', `no ${folder}/${scopedBot}/${DEFINITION_FILE} under ${botsDir}`);
     scopedShown = relative(root, path);
   }
   if (definitions.length === 0) {
-    info('no-definitions', `no bots/<id>/${DEFINITION_FILE} under ${relative(process.cwd(), botsDir) || botsDir}`);
+    info('no-definitions', `no ${folder}/<id>/${DEFINITION_FILE} under ${relative(process.cwd(), botsDir) || botsDir}`);
     auditWorkflows();
     auditQueue();
     return finish();

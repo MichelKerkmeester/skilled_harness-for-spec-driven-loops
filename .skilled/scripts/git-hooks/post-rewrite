@@ -83,9 +83,14 @@ fi
 # source root with the dispatched session's child marker cleared, and the same switch.
 # A refused supersede prints one line on stderr, and the leg never fails the rewrite.
 __pr_kind="${1:-}"
+# The bots folder in the root wins. A linked source tree belongs to another checkout, so its config never counts here.
+__pr_bots_config="$REPO_ROOT/bots/config.json"
+if [ ! -e "$REPO_ROOT/bots" ] && [ ! -L "$SOURCE_ROOT" ] && [ ! -L "$SOURCE_ROOT/.bots" ]; then
+  __pr_bots_config="$SOURCE_ROOT/.bots/config.json"
+fi
 if { [ "$__pr_kind" = "amend" ] || [ "$__pr_kind" = "rebase" ]; } \
-  && [ -f "$REPO_ROOT/bots/config.json" ] \
-  && grep -Eq '"gitHookTrigger"[[:space:]]*:[[:space:]]*true' "$REPO_ROOT/bots/config.json" 2>/dev/null \
+  && [ -f "$__pr_bots_config" ] \
+  && grep -Eq '"gitHookTrigger"[[:space:]]*:[[:space:]]*true' "$__pr_bots_config" 2>/dev/null \
   && [ -z "${SKILLED_BOT_RUN_ID:-}" ] \
   && [ -f "$SOURCE_ROOT/bin/bots.cjs" ] && command -v node >/dev/null 2>&1; then
   {

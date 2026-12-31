@@ -16,6 +16,7 @@ import { createServer } from 'node:http';
 import { existsSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+import { botsFolder } from './bots-folder.cjs';
 import { translateCronStarts } from './cron-translator.js';
 import { definitionPath, readDefinition } from './definition.js';
 import { adapterFor, checkTimestamp, readEventId, readEventName, timestampSignedSources, verifySignature } from './event-adapters.js';
@@ -162,7 +163,7 @@ export interface PollBot {
 function eventBots(checkoutRoot: string, provider: IntakeProvider): PollBot[] {
   let names: string[];
   try {
-    names = readdirSync(join(checkoutRoot, 'bots'));
+    names = readdirSync(join(checkoutRoot, botsFolder(checkoutRoot)));
   } catch {
     return [];
   }

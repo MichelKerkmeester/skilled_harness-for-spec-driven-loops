@@ -17,6 +17,7 @@ import { createHash } from 'node:crypto';
 import { appendFileSync, closeSync, constants as fsConstants, existsSync, fstatSync, lstatSync, mkdirSync, openSync, readdirSync, readFileSync, readSync, unlinkSync, writeSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
+import { botsFolder } from './bots-folder.cjs';
 import { CHANNEL_DESCRIPTORS, channelVerbCheck, narrowTier, NETWORK_CHANNEL_NAMES, verbRefusedReply } from './channel.js';
 import { BOT_ID_PATTERN, readAgentsFile, readDefinition } from './definition.js';
 import { buildBotPrompt, collectAllKnownSecrets, findSecretLiteral } from './dispatch.js';
@@ -514,7 +515,7 @@ export function readLastChat(stateRoot: string, identity: string): string | null
  * routed to a bot that cannot run.
  */
 export function botDefined(checkoutRoot: string, botId: string): boolean {
-  return BOT_ID_PATTERN.test(botId) && existsSync(join(checkoutRoot, 'bots', botId, 'BOT.md'));
+  return BOT_ID_PATTERN.test(botId) && existsSync(join(checkoutRoot, botsFolder(checkoutRoot), botId, 'BOT.md'));
 }
 
 /**
@@ -524,7 +525,7 @@ export function botDefined(checkoutRoot: string, botId: string): boolean {
  */
 export function listBots(checkoutRoot: string): string[] {
   try {
-    return readdirSync(join(checkoutRoot, 'bots'), { withFileTypes: true })
+    return readdirSync(join(checkoutRoot, botsFolder(checkoutRoot)), { withFileTypes: true })
       .filter((entry) => entry.isDirectory() && botDefined(checkoutRoot, entry.name))
       .map((entry) => entry.name)
       .sort();
@@ -541,7 +542,7 @@ export function listBots(checkoutRoot: string): string[] {
 export function botAliases(checkoutRoot: string): Map<string, string> {
   const aliases = new Map<string, string>();
   for (const botId of listBots(checkoutRoot)) {
-    const definition = readDefinition(join(checkoutRoot, 'bots', botId, 'BOT.md'));
+    const definition = readDefinition(join(checkoutRoot, botsFolder(checkoutRoot), botId, 'BOT.md'));
     if (definition.ok && definition.value.alias !== null) aliases.set(botId, definition.value.alias);
   }
   return aliases;
@@ -573,7 +574,7 @@ export function addressedBot(checkoutRoot: string, token: string): string | null
 /** The name a person reads for a bot: its alias when its BOT.md carries one, else its id. */
 export function botDisplayName(checkoutRoot: string, botId: string): string {
   if (!botDefined(checkoutRoot, botId)) return botId;
-  const definition = readDefinition(join(checkoutRoot, 'bots', botId, 'BOT.md'));
+  const definition = readDefinition(join(checkoutRoot, botsFolder(checkoutRoot), botId, 'BOT.md'));
   return definition.ok && definition.value.alias !== null ? definition.value.alias : botId;
 }
 
@@ -799,7 +800,7 @@ export function prepareHumanMessage(input: {
   const read = readConversation(path.value);
   const block = renderConversationBlock(input.conversationId, [...read.messages, message]);
   // A definition that does not parse is not checked here: its run refuses after the append, and the drain appends that refusal as the reply.
-  const definition = readDefinition(join(input.checkoutRoot, 'bots', botId, 'BOT.md'));
+  const definition = readDefinition(join(input.checkoutRoot, botsFolder(input.checkoutRoot), botId, 'BOT.md'));
   if (definition.ok) {
     // The request prompt is always a conversation block, so the budget may cut it from its oldest message rather than refuse the message.
     // The bot's AGENTS.md is in the budget too, so a send that fits here fits at dispatch. A file that does not read is the run's refusal, after the append.

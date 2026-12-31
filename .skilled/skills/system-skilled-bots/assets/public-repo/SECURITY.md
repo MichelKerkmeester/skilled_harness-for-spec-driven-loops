@@ -1,24 +1,26 @@
 ---
-title: "Security policy of Skilled Bots"
-description: "What the bots protect, what can still go wrong and how to report a flaw. The export takes this block off."
+title: Security Policy
+description: What the bots protect, what can still go wrong and how to report a flaw. The export takes this block off.
 trigger_phrases:
   - "public bots security policy"
   - "report a bots security flaw"
   - "bots security limits"
-importance_tier: "normal"
-contextType: "reference"
-version: 1.0.1.0
+importance_tier: normal
+contextType: general
+version: 1.0.2.0
 ---
 
 # Security Policy
 
-> Bots start AI tools on your machine without you beside them, so a flaw here can reach that machine. Report one privately through GitHub, as section 2 describes.
-
----
+Bots start AI tools on your machine without you beside them, so a flaw here can reach that machine. Report one privately through GitHub, as section 2 describes.
 
 ## 1. OVERVIEW
 
+### Purpose
+
 A bot runs an AI tool under your own user account. It can read your files, start commands and reach the network within the limits of that tool and of its `BOT.md`. Schedules and chat apps can start it while you are away.
+
+### Usage
 
 If you found a flaw, sections 2 to 5 say how to report it and what counts. If you run bots, sections 6 and 7 say what can go wrong and what to set.
 
@@ -101,7 +103,7 @@ A bot gets only the secrets its file names, and values of at least 8 characters 
 
 ---
 
-## 8. RELATED DOCUMENTS
+## 8. RELATED RESOURCES
 
 - [Install guide](.skilled/skills/system-skilled-bots/INSTALL-GUIDE.md) - every limit and how to set it
 - [Docker image](.skilled/skills/system-skilled-bots/docker/README.md) - what the container may and may not do

@@ -23,6 +23,7 @@
 import { accessSync, constants, existsSync, lstatSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { isAbsolute, join } from 'node:path';
 
+import { botsFolder } from './bots-folder.cjs';
 import { buildActivity, formatSinceApproval, runKey, sinceApprovalOf, withdrawnKey } from './activity.js';
 import { approvalKeyOf, readApproval } from './approval.js';
 import { listNeedsYouItems, resumeRequestPending } from './needs-you.js';
@@ -453,7 +454,7 @@ function botRow(
   const state = BOT_ROW_STATES.find((candidate) => flags.includes(candidate)) ?? 'ok';
 
   // The alias is display only, so a row whose checkout is gone or whose BOT.md does not parse shows the id.
-  const definition = path !== null && pathState === 'present' && isSafeSegment(botId) ? readDefinition(join(path, 'bots', botId, 'BOT.md')) : null;
+  const definition = path !== null && pathState === 'present' && isSafeSegment(botId) ? readDefinition(join(path, botsFolder(path), botId, 'BOT.md')) : null;
   return {
     kind: 'bot',
     identity: context.identity,

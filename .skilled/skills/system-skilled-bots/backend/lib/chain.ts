@@ -18,6 +18,7 @@
 import { closeSync, lstatSync, mkdirSync, openSync, readFileSync, renameSync, rmSync, statSync, writeSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 
+import { botsFolder } from './bots-folder.cjs';
 import { digestOf } from './approval.js';
 import { processStartToken } from './channel.js';
 import { BOT_ID_PATTERN } from './definition.js';
@@ -101,7 +102,7 @@ function isStringArray(value: unknown): value is string[] {
  * @returns The path, whether or not the file is there.
  */
 export function workflowFilePath(checkoutRoot: string, workflowId: string): string {
-  return join(checkoutRoot, 'bots', `${workflowId}${WORKFLOW_FILE_SUFFIX}`);
+  return join(checkoutRoot, botsFolder(checkoutRoot), `${workflowId}${WORKFLOW_FILE_SUFFIX}`);
 }
 
 /**
@@ -184,7 +185,7 @@ export function chainStartStep(workflow: Workflow): WorkflowStep | null {
  * @returns Each workflow with the digest of the bytes it was parsed from, in the order the lister names their files.
  */
 export function workflowsStartedBy(checkoutRoot: string, botId: string): WorkflowRead[] {
-  const botsDir = join(checkoutRoot, 'bots');
+  const botsDir = join(checkoutRoot, botsFolder(checkoutRoot));
   const started: WorkflowRead[] = [];
   for (const name of listWorkflowFiles(botsDir)) {
     const read = readWorkflowWithDigest(join(botsDir, name));

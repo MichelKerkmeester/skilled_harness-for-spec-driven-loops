@@ -26,6 +26,8 @@ const { pathToFileURL } = require('node:url');
 
 const RUNTIME = path.resolve(__dirname, '..', 'skills', 'system-skilled-bots', 'backend');
 const DEFAULT_SKILLED_TREE = path.resolve(__dirname, '..', '..');
+// Loaded at the first call, because help and setup also answer in a tree with an incomplete runtime.
+const botsFolder = (checkoutRoot) => require(path.join(RUNTIME, 'lib', 'bots-folder.cjs')).botsFolder(checkoutRoot);
 
 // The channel names come from the one list the runtime's channel module exports. These refusals run
 // before the runtime loads, so the list is read from that module's source text instead of imported,
@@ -2031,7 +2033,7 @@ function skillVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv) {
 // sample, so one broken fixture can never stop the check.
 async function runFixtureSample(rt, input, fixture) {
   const acceptance = await runtimeModule('acceptance');
-  const stub = acceptance.readAcceptance(path.join(input.checkoutRoot, 'bots', input.botId));
+  const stub = acceptance.readAcceptance(path.join(input.checkoutRoot, botsFolder(input.checkoutRoot), input.botId));
   let outcome;
   try {
     outcome = await rt.runner.runBot({
@@ -2831,7 +2833,7 @@ async function channelVerb(rt, parsed, checkoutRoot, resolveEnv, transports, io)
       return refused;
     }
     const fs = require('node:fs');
-    const botsDir = path.join(checkoutRoot, 'bots');
+    const botsDir = path.join(checkoutRoot, botsFolder(checkoutRoot));
     let botIds = [];
     try {
       botIds = fs.readdirSync(botsDir, { withFileTypes: true })
@@ -5150,7 +5152,7 @@ async function refreshVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv) {
  */
 function botDefinitionPresence(checkoutRoot, botId) {
   const { readdirSync, statSync } = require('node:fs');
-  const botsDir = path.join(checkoutRoot, 'bots');
+  const botsDir = path.join(checkoutRoot, botsFolder(checkoutRoot));
   let names;
   try {
     names = readdirSync(botsDir);
@@ -5225,8 +5227,8 @@ async function statusVerb(rt, parsed, checkoutRoot, resolveEnv, io = { stdout: p
           host: [{
             kind: 'host',
             reason: 'config-unreadable',
-            detail: `bots/config.json could not be read (${config.detail ?? 'unknown error'})`,
-            fix: 'make bots/config.json readable',
+            detail: `${botsFolder(checkoutRoot)}/config.json could not be read (${config.detail ?? 'unknown error'})`,
+            fix: `make ${botsFolder(checkoutRoot)}/config.json readable`,
           }],
           bots: [],
         };
@@ -5674,7 +5676,7 @@ async function routinesVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv, i
   const { stateRoot, identity } = context.value;
   let names;
   try {
-    names = fs.readdirSync(path.join(checkoutRoot, 'bots'));
+    names = fs.readdirSync(path.join(checkoutRoot, botsFolder(checkoutRoot)));
   } catch {
     names = [];
   }
@@ -5747,7 +5749,7 @@ async function routinesVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv, i
 // because every verb that loads the runtime refuses such a config by name.
 function configuredSkilledTree(checkoutRoot) {
   try {
-    const raw = JSON.parse(require('node:fs').readFileSync(path.join(checkoutRoot, 'bots', 'config.json'), 'utf8'));
+    const raw = JSON.parse(require('node:fs').readFileSync(path.join(checkoutRoot, botsFolder(checkoutRoot), 'config.json'), 'utf8'));
     const tree = raw !== null && typeof raw === 'object' ? raw.skilledTree : undefined;
     return typeof tree === 'string' && tree.trim() !== '' ? path.resolve(checkoutRoot, tree) : undefined;
   } catch {
@@ -6146,7 +6148,7 @@ function runDocument(rt, botId, outcome) {
  */
 async function acceptanceRunVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv) {
   const botId = parsed.id;
-  const botDir = path.join(checkoutRoot, 'bots', botId);
+  const botDir = path.join(checkoutRoot, botsFolder(checkoutRoot), botId);
   const [definition, acceptance, runCost] = await Promise.all([
     runtimeModule('definition'),
     runtimeModule('acceptance'),
@@ -6796,7 +6798,7 @@ async function main(argv) {
     const index = parsed.options['schedule-index'];
     const request = index === undefined ? undefined : { kind: 'scheduled', scheduleIndex: Number(index) };
     // A bot with a run-on.json marker on a shared-state host becomes a ready run instead of running here.
-    const runOnPath = path.join(checkoutRoot, 'bots', parsed.id, 'run-on.json');
+    const runOnPath = path.join(checkoutRoot, botsFolder(checkoutRoot), parsed.id, 'run-on.json');
     if (require('node:fs').existsSync(runOnPath)) {
       const context = runner.resolveBotContext({ checkoutRoot, skilledTree, env: resolveEnv });
       if (context.ok) {

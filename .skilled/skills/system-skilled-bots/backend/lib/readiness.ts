@@ -18,6 +18,7 @@ import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from 'n
 import { userInfo } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 
+import { botsFolder } from './bots-folder.cjs';
 import { validateExecutorDispatchAllowed } from '../engine/executor-audit.js';
 import { checkApproval, digestOf } from './approval.js';
 import { readChannelConfig } from './channel.js';
@@ -588,7 +589,7 @@ interface BotFolderScan {
  * failure is a gap, because a permission error must never hide defined bots.
  */
 function scanBotFolders(checkoutRoot: string): BotFolderScan {
-  const botsDir = join(checkoutRoot, 'bots');
+  const botsDir = join(checkoutRoot, botsFolder(checkoutRoot));
   let names: string[];
   try {
     names = readdirSync(botsDir);
@@ -606,7 +607,7 @@ function scanBotFolders(checkoutRoot: string): BotFolderScan {
       const code = (error as NodeJS.ErrnoException | null)?.code;
       if (code === 'ENOENT' || code === 'ENOTDIR') continue;
       ids.push(name);
-      unreadable.push({ botId: name, detail: `bots/${name} could not be read (${errorCode(error)})` });
+      unreadable.push({ botId: name, detail: `${botsFolder(checkoutRoot)}/${name} could not be read (${errorCode(error)})` });
     }
   }
   return { ids: ids.sort(), unreadable, rootError: null };
@@ -636,7 +637,7 @@ export async function botReadiness(input: ReadinessInput): Promise<ReadinessRepo
     bots.push({
       botId: input.botId ?? 'bots',
       ready: false,
-      gaps: [definitionGap({ reason: 'bots-unreadable', detail: `the bots/ folder could not be read (${scan.rootError})` })],
+      gaps: [definitionGap({ reason: 'bots-unreadable', detail: `the ${botsFolder(input.checkoutRoot)}/ folder could not be read (${scan.rootError})` })],
     });
   }
   for (const botId of botIds) {
@@ -667,7 +668,7 @@ export async function botReadiness(input: ReadinessInput): Promise<ReadinessRepo
       bots.push({
         botId,
         ready: false,
-        gaps: [definitionGap({ reason: 'id-mismatch', detail: `bots/${botId}/BOT.md` })],
+        gaps: [definitionGap({ reason: 'id-mismatch', detail: `${botsFolder(input.checkoutRoot)}/${botId}/BOT.md` })],
       });
       continue;
     }

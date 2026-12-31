@@ -1,18 +1,18 @@
 ---
-title: "Fetched Commits"
-description: "How bots cloud fetch brings commits back under refs/cloud/<job>, why fetched commits are untrusted until read, and how landing and pushing go through sk-git on the Mac."
+title: Fetched Commits
+description: How bots cloud fetch brings commits back under refs/cloud/<job>, why fetched commits are untrusted until read, and how landing and pushing go through sk-git on the Mac.
 trigger_phrases:
   - "fetch the job from the server"
   - "fetched commits"
   - "refs/cloud"
 importance_tier: normal
-contextType: reference
-version: 1.0.0.0
+contextType: general
+version: 1.0.1.0
 ---
 
 # Fetched Commits
 
-`bots cloud fetch <job>` brings a job's commits to the Mac under `refs/cloud/<job>`. The server has no GitHub login. Landing and pushing happen on the Mac through `sk-git`.
+Read this before any commit of a cloud job lands on a branch of the Mac.
 
 ---
 
@@ -31,6 +31,8 @@ Give the cloud mode the review and landing path for fetched commits so no commit
 ---
 
 ## 2. WHAT FETCH WRITES
+
+`bots cloud fetch <job>` brings a job's commits to the Mac under `refs/cloud/<job>`. The server has no GitHub login, so landing and pushing happen on the Mac through `sk-git`.
 
 - `fetch` stores the job's commits under the git ref `refs/cloud/<job>`.
 - `fetch` changes no branch and no file of the Mac checkout.

@@ -23,6 +23,7 @@ import { createHash } from 'node:crypto';
 import { lstatSync, mkdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
+import { botsFolder } from './bots-folder.cjs';
 import { writeStateAtomic } from '../engine/atomic-state.js';
 import { normalizeActor, osActor } from './actor.js';
 import { parseSkillEntries, readSkillReference, skillReferenceFile } from './skills.js';
@@ -69,8 +70,6 @@ export const ABSENT_DIGEST = 'absent';
 /** The digest an AGENTS.md path that is not a readable regular file is approved as. */
 const UNREADABLE_AGENTS_DIGEST = 'unreadable';
 
-const CONFIG_RELATIVE = join('bots', 'config.json');
-
 // ───────────────────────────────────────────────────────────────────
 // 2. DIGESTS
 // ───────────────────────────────────────────────────────────────────
@@ -99,7 +98,7 @@ function fileDigest(path: string): string {
  * is approved with the definition.
  */
 export function agentsDigest(checkoutRoot: string, botId: string): string {
-  const path = join(checkoutRoot, 'bots', botId, 'AGENTS.md');
+  const path = join(checkoutRoot, botsFolder(checkoutRoot), botId, 'AGENTS.md');
   // The run refuses anything but a readable regular file as agents-md-unreadable, so the approval
   // records such a path as a fixed marker instead of throwing: drift still fires when it appears,
   // and the run then names the refusal.
@@ -133,9 +132,9 @@ export function referencePin(skilledTree: string, ref: string): ReferencePin {
   return { path: skillReferenceFile(skilledTree, ref), digest: marker };
 }
 
-/** The digest of a checkout's `bots/config.json`. */
+/** The digest of a checkout's bots `config.json`. */
 export function configDigest(checkoutRoot: string): string {
-  return fileDigest(join(checkoutRoot, CONFIG_RELATIVE));
+  return fileDigest(join(checkoutRoot, botsFolder(checkoutRoot), 'config.json'));
 }
 
 /**
@@ -277,10 +276,11 @@ function referencePinGaps(approval: DefinitionApproval, listed: readonly string[
 
 /** The checkout-relative files whose bytes differ from an approval, in a fixed order, then the references that differ. */
 function changedSince(approval: DefinitionApproval, input: ApprovalInput & { definitionDigest: string }): string[] {
+  const folder = botsFolder(input.checkoutRoot);
   return [
-    ...(approval.definitionDigest !== input.definitionDigest ? [`bots/${input.botId}/BOT.md`] : []),
-    ...(approval.configDigest !== configDigest(input.checkoutRoot) ? [CONFIG_RELATIVE] : []),
-    ...((approval.agentsDigest ?? ABSENT_DIGEST) !== agentsDigest(input.checkoutRoot, input.botId) ? [`bots/${input.botId}/AGENTS.md`] : []),
+    ...(approval.definitionDigest !== input.definitionDigest ? [`${folder}/${input.botId}/BOT.md`] : []),
+    ...(approval.configDigest !== configDigest(input.checkoutRoot) ? [`${folder}/config.json`] : []),
+    ...((approval.agentsDigest ?? ABSENT_DIGEST) !== agentsDigest(input.checkoutRoot, input.botId) ? [`${folder}/${input.botId}/AGENTS.md`] : []),
     ...changedReferences(approval, input),
   ];
 }

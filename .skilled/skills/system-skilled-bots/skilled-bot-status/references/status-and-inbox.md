@@ -1,18 +1,18 @@
 ---
-title: "Bot Status and Inbox"
-description: "How to read installed bots, last runs, deliveries, activity, routines and the needs-you inbox through the bots CLI, and which status flags only the operator runs."
+title: Bot Status and Inbox
+description: How to read installed bots, last runs, deliveries, activity, routines and the needs-you inbox through the bots CLI, and which status flags only the operator runs.
 trigger_phrases:
   - "bot status"
   - "bot inbox"
   - "which bots are installed"
 importance_tier: normal
-contextType: reference
-version: 1.0.22.0
+contextType: general
+version: 1.0.23.0
 ---
 
 # Bot Status and Inbox
 
-`bots list` and `bots show <bot>` are the two main reads. `bots list` shows every bot once in its most urgent group. `bots show <bot>` shows one bot timeline of its schedule, messages, runs and questions. `bots show <bot> --follow` shows one run's steps as they happen. `bots status`, `bots activity`, `bots inbox` and `bots routines` are the older reads. This reference names these verbs and their flags and exit codes.
+Open this to learn what a bot is doing, or what it waits for.
 
 ---
 
@@ -33,6 +33,8 @@ Give the status mode the main read verbs and the flags that change what they sho
 ---
 
 ## 2. VERBS
+
+`bots list` and `bots show <bot>` are the two main reads. `bots status`, `bots activity`, `bots inbox` and `bots routines` are the older reads.
 
 | Command | Shows | Run by the status mode |
 |---------|-------|------------------------|

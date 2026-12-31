@@ -4,7 +4,7 @@ description: "Flat TypeScript module set holding the contracts, schedule transla
 trigger_phrases:
   - "bots backend library"
   - "skilled bots lib modules"
-version: 1.0.11.0
+version: 1.0.12.0
 ---
 
 # system-skilled-bots / backend / lib
@@ -60,6 +60,8 @@ Allowed direction: every other group may import the contracts group, and the arr
 | File | Group | Responsibility |
 |---|---|---|
 | `repo-config.ts` | Contracts and state | The one reader of a repository's bots config. A missing file yields defaults, and a malformed one is a refusal. It holds the routine stop's `fatigueThreshold`, a positive integer that defaults to 10 and is refused `fatigueThreshold-invalid` otherwise. It also holds `retention.seenMarkerDays`, an optional positive whole number that defaults to `null`, which keeps every seen marker. Also loads the shared repository identity resolver. |
+| `bots-folder.cjs` | Contracts and state | Names the folder that holds a checkout's bots: `bots/` in the root, else `.skilled/.bots/` when `.skilled` is no link and the folder holds a bot or a config. CommonJS, so the CLI and the scripts read it without the TypeScript runtime |
+| `bots-folder.d.cts` | Contracts and state | The types of `bots-folder.cjs` |
 | `contract.ts` | Contracts and state | `PAYLOAD_CONTRACT`, the one number the `runs`, `runs show` and `routines` reads print and the `ui` verb checks against the screen binary, so a payload change cannot land in one verb and not another. |
 | `definition.ts` | Contracts and state | Parses one BOT.md into a `BotDefinition`: trigger kind (`cron`, `queue`, `git-hook`, `manual`, `event`, with the event start's `source`, `events` and `field`), runtime block, budget, isolation, sandbox, delivery and the optional `alias`. `readAgentsFile` reads the bot's optional `AGENTS.md`, a regular file of at most 8,192 bytes. `locked_start: false` opts a bot out of the locked start, and an absent key reads as true. |
 | `identity.ts` | Contracts and state | `resolveIdentity` takes the identity an installed job pins in `SKILLED_BOTS_IDENTITY` first, then the declared config identity, then the shared resolver, and refuses when none gives an answer. |

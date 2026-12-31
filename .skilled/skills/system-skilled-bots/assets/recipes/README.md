@@ -1,23 +1,29 @@
 ---
-title: "system-skilled-bots recipe gallery"
-description: "BOT.md recipes, the software factory's included, each copied into a new bot by /bots:create --recipe and kept valid by a gate."
+title: Bot recipe gallery
+description: BOT.md recipes, the software factory's included, each copied into a new bot by /bots:create --recipe and kept valid by a gate.
 trigger_phrases:
   - "recipe gallery"
   - "bot recipes"
   - "bots create --recipe"
   - "scheduled deep review recipe"
-version: 1.0.15.0
+importance_tier: normal
+contextType: general
+version: 1.0.16.0
 ---
 
-# system-skilled-bots / assets / recipes
+# Bot recipe gallery
 
----
+Start here when a ready-made bot may already do the job.
 
 ## 1. OVERVIEW
 
+### Purpose
+
 A recipe is one folder under this one holding exactly two files: `bot.txt`, a complete bot definition, and `recipe.json`, the parameters that fill it. The definition is kept as plain text, not markdown, because its `{{token}}` placeholders are not valid YAML until they are filled. The filled copy is installed as `BOT.md`. Every recipe here is a plain bot definition that starts on the same runner as a hand-written bot. The recipes whose name starts with `factory-` are the bots of the software factory. They take their work from the job file that the factory writes, so they do nothing useful without it. A copy of the bots that comes without the factory does not hold them.
 
-A recipe is copied when a bot is created. The copy replaces every `{{token}}` with its value, so no `BOT.md` in a repository points back at a recipe, and a later change to a recipe never reaches a bot already made from it.
+### Usage
+
+Pick a recipe in section 2 and create the bot with the command in section 4. A recipe is copied when a bot is created. The copy replaces every `{{token}}` with its value, so no `BOT.md` in a repository points back at a recipe, and a later change to a recipe never reaches a bot already made from it.
 
 ---
 
@@ -124,7 +130,7 @@ The gate fills every recipe with its `samples` in a temp checkout and runs the d
 
 ---
 
-## 7. RELATED
+## 7. RELATED RESOURCES
 
 - [Bot template](../bot-template.txt): the blank definition a hand-written bot starts from.
 - [Bot definition reference](../../skilled-bot-creation/references/bot-definition.md): every field a `BOT.md` may carry and what the runtime does with it.

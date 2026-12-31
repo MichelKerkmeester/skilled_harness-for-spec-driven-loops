@@ -12,6 +12,7 @@ import { randomBytes } from 'node:crypto';
 import { chmodSync, closeSync, existsSync, linkSync, openSync, readdirSync, readFileSync, renameSync, statSync, unlinkSync, writeSync } from 'node:fs';
 import { join } from 'node:path';
 
+import { botsFolder } from './bots-folder.cjs';
 import { writeStateAtomic } from '../engine/atomic-state.js';
 import { ACTION_KIND_FALLBACK, ACTION_MAX, ALL_ACTION_KINDS, classifyAction, clipAction, isUngatedActionKind } from './action-kind.js';
 import { ACTOR_PATTERN } from './actor.js';
@@ -1119,7 +1120,7 @@ export function withdrawnCause(
   const { stateRoot, identity, item } = input;
   if (itemKind(item) !== 'decision') return null;
   if (!isSafeSegment(item.botId)) return null;
-  if (typeof input.checkoutRoot === 'string' && input.checkoutRoot !== '' && existsSync(input.checkoutRoot) && !existsSync(join(input.checkoutRoot, 'bots', item.botId, 'BOT.md'))) {
+  if (typeof input.checkoutRoot === 'string' && input.checkoutRoot !== '' && existsSync(input.checkoutRoot) && !existsSync(join(input.checkoutRoot, botsFolder(input.checkoutRoot), item.botId, 'BOT.md'))) {
     return 'bot-removed';
   }
   let disabled = cache.disabled.get(item.botId);

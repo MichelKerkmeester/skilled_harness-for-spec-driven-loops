@@ -75,15 +75,15 @@ function botScopes(): string[] {
 
 /**
  * The lines setup prints from one channel's sheet: every non-empty line under
- * its `## Manual steps` heading, up to the next heading.
+ * its `## 2. MANUAL STEPS` heading, up to the divider below it.
  */
 function manualSteps(channel: ConfiguredChannel): string[] {
   const lines = readFileSync(resolve(ASSETS, `${channel}.md`), 'utf8').split(/\r?\n/);
-  const heading = lines.findIndex((line) => line.startsWith('## Manual steps'));
+  const heading = lines.findIndex((line) => line.startsWith('## 2. MANUAL STEPS'));
   if (heading < 0) return [];
   const section: string[] = [];
   for (const line of lines.slice(heading + 1)) {
-    if (line.startsWith('## ')) break;
+    if (line === '---') break;
     if (line.trim() !== '') section.push(line.replace(/`([^`]+)`/g, '$1'));
   }
   return section;
@@ -365,10 +365,10 @@ describe('CS-04 the shipped Slack manifest and step sheets', () => {
   it('ships a step sheet per channel whose manual steps setup prints', () => {
     for (const channel of ['telegram', 'slack', 'signal', 'whatsapp', 'ntfy', 'discord', 'teams', 'webpush', 'sms', 'email', 'matrix']) {
       const text = readFileSync(resolve(ASSETS, `${channel}.md`), 'utf8');
-      expect(text, channel).toContain('## Manual steps');
+      expect(text, channel).toContain('## 2. MANUAL STEPS');
       expect(text, channel).not.toContain('0.0.0.0');
 
-      const heading = text.indexOf('## Manual steps');
+      const heading = text.indexOf('## 2. MANUAL STEPS');
       expect(text.indexOf('\n1. ', heading), channel).toBeGreaterThan(heading);
     }
   });

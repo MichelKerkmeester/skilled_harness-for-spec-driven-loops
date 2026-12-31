@@ -6,13 +6,13 @@ trigger_phrases:
   - "drain the bot queue"
   - "answer the bot"
 importance_tier: normal
-contextType: reference
-version: 1.0.35.0
+contextType: general
+version: 1.0.36.0
 ---
 
 # Bot Runs: Run, Queue, Drain and Answer
 
-Every way a bot run starts goes through `.skilled/bin/bots.cjs`. This reference names the verbs and what their exit codes mean.
+Every way a bot run starts goes through `.skilled/bin/bots.cjs`. Look here for the verb to type or the exit code you got.
 
 ---
 

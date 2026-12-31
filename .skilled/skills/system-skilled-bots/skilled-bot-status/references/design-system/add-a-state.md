@@ -6,11 +6,11 @@ trigger_phrases:
   - "add a bots tui component state"
   - "new gallery state"
 importance_tier: important
-contextType: reference
-version: 1.0.2.0
+contextType: general
+version: 1.0.3.0
 ---
 
-# Add a state
+# Recipe: add a state
 
 Use this recipe when a part gains one look it can draw.
 
@@ -20,25 +20,26 @@ Use this recipe when a part gains one look it can draw.
 
 ### Purpose
 
-- Draw the new state in the part.
-- Name the state in the gallery test.
-- Name the same state in the manifest and in the README.
-- Draw the picture again from the new frames.
-
-- `APP` means `.skilled/skills/system-skilled-bots/app`.
-- `DS` means `APP/design-system`.
-- `<target>` means the cargo build folder, `APP/target` unless `CARGO_TARGET_DIR` names another.
+Draw the new state in the part and name it in the gallery test, the manifest and the README. Then draw the picture again from the new frames.
 
 ### When to Use
 
 - A part can show a look it could not show before.
 - A reader must tell that look apart from the states beside it.
-- You do not use it for a whole new part.
-- Use [`add-a-part.md`](./add-a-part.md) for that.
+
+### Boundaries
+
+- **Out of scope**: a whole new part. Use [`add-a-part.md`](./add-a-part.md) for that.
 
 ---
 
 ## 2. THE CHANGE
+
+The steps use three short names:
+
+- `APP` means `.skilled/skills/system-skilled-bots/app`.
+- `DS` means `APP/design-system`.
+- `<target>` means the cargo build folder, `APP/target` unless `CARGO_TARGET_DIR` names another.
 
 ### 1. Open the manifest entry
 

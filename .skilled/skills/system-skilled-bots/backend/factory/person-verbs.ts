@@ -15,6 +15,7 @@ import { join } from 'node:path';
 import { createInterface } from 'node:readline';
 import { setTimeout as sleep } from 'node:timers/promises';
 
+import { botsFolder } from '../lib/bots-folder.cjs';
 import { resolveActor } from '../lib/actor.js';
 import { answerItem } from '../lib/answer.js';
 import { agentsDigest, approvalKeyOf, approveDefinition, configDigest, digestOf, driftedFiles, readApproval, referencePin } from '../lib/approval.js';
@@ -25,7 +26,7 @@ import { defaultSeams, jobCheckout } from '../lib/installer.js';
 import { LABEL_PREFIX } from '../lib/label.js';
 import { asksSeveral, isFatigueQuestion, itemKind, listNeedsYouItems, questionsOf, readNeedsYouItem } from '../lib/needs-you.js';
 import { processStopping } from '../lib/process-stop.js';
-import { CONFIG_RELATIVE_PATH, parseRepoConfig } from '../lib/repo-config.js';
+import { configRelativePath, parseRepoConfig } from '../lib/repo-config.js';
 import { gitPins } from '../lib/pull-request.js';
 import { queueFolders, reasonFile } from '../lib/request-queue.js';
 import { liveRunFiles } from '../lib/run-control.js';
@@ -332,7 +333,7 @@ function openQuestions(loaded: LoadedProfile, botId: string, now: Date): Result<
 
 /** The other two files an approval pins, with their text, because a changed name alone shows nothing. */
 function pinnedTexts(clone: string, botId: string): string[] {
-  return [CONFIG_RELATIVE_PATH, join('bots', botId, 'AGENTS.md')].flatMap((path) => {
+  return [configRelativePath(clone), join(botsFolder(clone), botId, 'AGENTS.md')].flatMap((path) => {
     const file = join(clone, path);
     if (!existsSync(file)) return [];
     try {
@@ -665,7 +666,7 @@ export function statusLines(status: FactoryStatus): string[] {
 
 /** Whether the config of the clone would send the app to another state root. */
 function checkStateRoot(clone: string): Result<null> {
-  const file = join(clone, CONFIG_RELATIVE_PATH);
+  const file = join(clone, configRelativePath(clone));
   const read = readFactoryJson(file);
   if (!read.ok && read.reason === 'missing') return { ok: true, value: null };
   const config = read.ok ? parseRepoConfig(read.value) : read;

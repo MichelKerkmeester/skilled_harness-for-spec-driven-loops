@@ -28,6 +28,7 @@ import { createRequire } from 'node:module';
 import { homedir, userInfo } from 'node:os';
 import { basename, delimiter, dirname, join, resolve, sep } from 'node:path';
 
+import { botsFolder } from './bots-folder.cjs';
 import { browserProgramFacts } from './browser.js';
 import { checkChannel, setupChannel } from './channel-setup.js';
 import { CONFIGURED_CHANNELS } from './channel.js';
@@ -40,7 +41,7 @@ import { resolveIdentity } from './identity.js';
 import { accountHome, defaultSeams, detectSkilledTree, DRAIN_ID, INTAKE_ID_PREFIX, launchdJobEnv, pinExecutor, readInstallRecord, SCHEDULER_ENV_UNREADABLE, SERVICE_PORTS } from './installer.js';
 import { gitEnv, mainCheckout, resolveWorktreeBase, WORKTREE_BASE_ENV } from './isolation.js';
 import { kindHonorsSandbox, validatePosture } from './posture.js';
-import { parseRepoConfig, readRepoConfig } from './repo-config.js';
+import { configRelativePath, parseRepoConfig, readRepoConfig } from './repo-config.js';
 import { checkServe } from './serve.js';
 import { serveConfigHome } from './serve-seams.js';
 import {
@@ -84,9 +85,6 @@ import type {
 
 /** The one command a check document names while a step is left. */
 export const FIRST_RUN_NEXT = 'bots setup';
-
-/** The checkout-relative path of the config, with forward slashes, as the record stores it. */
-export const CONFIG_FILE = 'bots/config.json';
 
 /** The recipe a first bot is made from when the operator takes the default. */
 export const DEFAULT_RECIPE = 'nightly-report';
@@ -284,15 +282,13 @@ export function sha256(text: string): string {
  * @returns The absolute path, else a refusal naming the path that is a link.
  */
 export function checkoutFile(checkoutRoot: string, rel: string): Result<string> {
-  const bot = /^bots\/([^/]+)\/BOT\.md$/.exec(rel);
-  const botId = bot === null ? null : bot[1];
-  if (rel !== CONFIG_FILE && (botId === null || !recipes.BOT_ID_PATTERN.test(botId))) {
+  const inFolder = /^(?:bots|\.skilled\/\.bots)\/(?:(config\.json)|([^/]+)\/BOT\.md)$/.exec(rel);
+  if (inFolder === null || (inFolder[1] === undefined && !recipes.BOT_ID_PATTERN.test(inFolder[2] ?? ''))) {
     return { ok: false, reason: 'path-outside', detail: rel };
   }
 
-  const steps = [join(checkoutRoot, 'bots')];
-  if (botId !== null) steps.push(join(checkoutRoot, 'bots', botId));
-  steps.push(join(checkoutRoot, rel));
+  const parts = rel.split('/');
+  const steps = parts.map((_, index) => join(checkoutRoot, ...parts.slice(0, index + 1)));
 
   for (const step of steps) {
     let link = false;
@@ -319,7 +315,7 @@ export function checkoutFile(checkoutRoot: string, rel: string): Result<string> 
  * @returns The parsed object, null when the file is absent, else a refusal.
  */
 export function readConfigObject(checkoutRoot: string): Result<Record<string, unknown> | null> {
-  const path = join(checkoutRoot, 'bots', 'config.json');
+  const path = join(checkoutRoot, botsFolder(checkoutRoot), 'config.json');
   let text: string;
   try {
     text = readFileSync(path, 'utf8');
@@ -483,7 +479,7 @@ export function firstRunSettled(state: StepState): boolean {
  * @returns The folder names that hold a BOT.md file, sorted.
  */
 export function listBotIds(checkoutRoot: string): string[] {
-  const botsDir = join(checkoutRoot, 'bots');
+  const botsDir = join(checkoutRoot, botsFolder(checkoutRoot));
   let names: string[];
   try {
     names = readdirSync(botsDir);
@@ -517,7 +513,7 @@ export function listBotIds(checkoutRoot: string): string[] {
 export function gitHookBots(checkoutRoot: string): string[] {
   const ids: string[] = [];
   for (const id of listBotIds(checkoutRoot)) {
-    const definition = readDefinition(join(checkoutRoot, 'bots', id, 'BOT.md'));
+    const definition = readDefinition(join(checkoutRoot, botsFolder(checkoutRoot), id, 'BOT.md'));
     if (!definition.ok) continue;
     const { trigger, routine } = definition.value;
     const hooked =
@@ -540,7 +536,7 @@ export function gitHookBots(checkoutRoot: string): string[] {
 export function executorKindsInUse(checkoutRoot: string): string[] {
   const kinds = new Set<string>();
   for (const id of listBotIds(checkoutRoot)) {
-    const definition = readDefinition(join(checkoutRoot, 'bots', id, 'BOT.md'));
+    const definition = readDefinition(join(checkoutRoot, botsFolder(checkoutRoot), id, 'BOT.md'));
     if (!definition.ok || definition.value.runtime.kind === 'native') continue;
     kinds.add(definition.value.runtime.kind);
   }
@@ -562,7 +558,7 @@ export function executorKindsInUse(checkoutRoot: string): string[] {
  */
 export function browserReadForCheckout(checkoutRoot: string, env: NodeJS.ProcessEnv, platform: string): BrowserFacts | null {
   const asksForBrowser = listBotIds(checkoutRoot).some((id) => {
-    const definition = readDefinition(join(checkoutRoot, 'bots', id, 'BOT.md'));
+    const definition = readDefinition(join(checkoutRoot, botsFolder(checkoutRoot), id, 'BOT.md'));
     return definition.ok && definition.value.browser === true;
   });
   if (!asksForBrowser) return null;
@@ -663,7 +659,7 @@ function dispatchLoginProbe(options: FirstRunOptions): LoginProber {
     const config = readRepoConfig(options.checkoutRoot);
     if (!config.ok) return { kind, ok: false, detail: config.reason };
     for (const id of listBotIds(options.checkoutRoot)) {
-      const definition = readDefinition(join(options.checkoutRoot, 'bots', id, 'BOT.md'));
+      const definition = readDefinition(join(options.checkoutRoot, botsFolder(options.checkoutRoot), id, 'BOT.md'));
       if (!definition.ok || definition.value.runtime.kind !== kind) continue;
       const posture = validatePosture(definition.value, config.value);
       if (!posture.ok) return { kind, ok: false, detail: posture.reason };
@@ -746,7 +742,7 @@ function defaultHostProbes(options: FirstRunOptions): HostProbes {
     },
     meteredKeys: METERED_KEYS,
     meteredChosen: () => listBotIds(options.checkoutRoot).some((id) => {
-      const definition = readDefinition(join(options.checkoutRoot, 'bots', id, 'BOT.md'));
+      const definition = readDefinition(join(options.checkoutRoot, botsFolder(options.checkoutRoot), id, 'BOT.md'));
       return definition.ok && definition.value.metered;
     }),
     browser: () => browserReadForCheckout(
@@ -840,9 +836,10 @@ function stateStep(options: FirstRunOptions): SetupStep {
  * setup left it.
  */
 function configStep(options: FirstRunOptions): SetupStep {
+  const configFile = configRelativePath(options.checkoutRoot);
   return {
     id: 'config',
-    commands: () => [`write ${CONFIG_FILE}`],
+    commands: () => [`write ${configFile}`],
     check: async () => {
       const proposal = proposeConfig(options);
       if (!proposal.ok) return { state: 'failed', detail: refusalText(proposal) };
@@ -856,7 +853,7 @@ function configStep(options: FirstRunOptions): SetupStep {
       if (!proposal.ok) return { state: 'failed', detail: refusalText(proposal) };
       const { current, next, added, kept } = proposal.value;
 
-      options.io.out(`bots: ${CONFIG_FILE} will read:`);
+      options.io.out(`bots: ${configFile} will read:`);
       for (const line of JSON.stringify(next, null, 2).split('\n')) options.io.out(line);
       const existing = current ?? {};
       for (const key of kept) options.io.out(`bots: kept ${key} as ${JSON.stringify(existing[key])}`);
@@ -864,10 +861,10 @@ function configStep(options: FirstRunOptions): SetupStep {
       const parsed = parseRepoConfig(next);
       if (!parsed.ok) return { state: 'failed', detail: refusalText(parsed) };
 
-      if (!(await options.io.confirm([`write ${CONFIG_FILE}`]))) return { state: 'waiting', detail: 'setup-waiting' };
+      if (!(await options.io.confirm([`write ${configFile}`]))) return { state: 'waiting', detail: 'setup-waiting' };
 
       const text = `${JSON.stringify(next, null, 2)}\n`;
-      const target = checkoutFile(options.checkoutRoot, CONFIG_FILE);
+      const target = checkoutFile(options.checkoutRoot, configFile);
       if (!target.ok) return { state: 'failed', detail: `config-path-outside: ${target.detail ?? target.reason}` };
       mkdirSync(dirname(target.value), { recursive: true });
       writeFileSync(target.value, text);
@@ -877,8 +874,8 @@ function configStep(options: FirstRunOptions): SetupStep {
         undo: null,
         files: [
           current === null
-            ? { path: CONFIG_FILE, sha256: sha256(text) }
-            : { path: CONFIG_FILE, sha256: sha256(text), keys: added },
+            ? { path: configFile, sha256: sha256(text) }
+            : { path: configFile, sha256: sha256(text), keys: added },
         ],
       };
     },
@@ -1040,10 +1037,11 @@ function botStep(options: FirstRunOptions): SetupStep {
         source = 'bot-template.txt';
       }
 
-      const rel = `bots/${botId}/BOT.md`;
-      const target = join(options.checkoutRoot, 'bots', botId, 'BOT.md');
+      const folder = botsFolder(options.checkoutRoot);
+      const rel = `${folder}/${botId}/BOT.md`;
+      const target = join(options.checkoutRoot, rel);
       // A link at any of these steps would carry the write out of the checkout.
-      for (const step of [join(options.checkoutRoot, 'bots'), dirname(target), target]) {
+      for (const step of [join(options.checkoutRoot, folder), dirname(target), target]) {
         let link = false;
         try {
           link = lstatSync(step).isSymbolicLink();
@@ -1189,7 +1187,8 @@ function drainStep(options: FirstRunOptions): SetupStep {
  * step never spawns anything.
  */
 function commitTriggerStep(options: FirstRunOptions): SetupStep {
-  const command = (): string => `set gitHookTrigger to true in ${CONFIG_FILE}`;
+  const configFile = configRelativePath(options.checkoutRoot);
+  const command = (): string => `set gitHookTrigger to true in ${configFile}`;
   return {
     id: 'commit-trigger',
     commands: () => [command()],
@@ -1215,7 +1214,7 @@ function commitTriggerStep(options: FirstRunOptions): SetupStep {
       if (!parsed.ok) return { state: 'failed', detail: refusalText(parsed) };
 
       const text = `${JSON.stringify(next, null, 2)}\n`;
-      const target = checkoutFile(options.checkoutRoot, CONFIG_FILE);
+      const target = checkoutFile(options.checkoutRoot, configFile);
       if (!target.ok) return { state: 'failed', detail: `config-path-outside: ${target.detail ?? target.reason}` };
       mkdirSync(dirname(target.value), { recursive: true });
       writeFileSync(target.value, text);
@@ -1232,8 +1231,8 @@ function commitTriggerStep(options: FirstRunOptions): SetupStep {
         undo: null,
         files: [
           current === null
-            ? { path: CONFIG_FILE, sha256: sha256(text) }
-            : { path: CONFIG_FILE, sha256: sha256(text), keys: ['gitHookTrigger'] },
+            ? { path: configFile, sha256: sha256(text) }
+            : { path: configFile, sha256: sha256(text), keys: ['gitHookTrigger'] },
         ],
       };
     },
@@ -1779,7 +1778,7 @@ export async function removeFirstRun(options: FirstRunOptions): Promise<RunOutco
         } else {
           rmSync(target.value);
           // Only an empty folder goes, so a folder that still holds a bot or a config stays.
-          for (const folder of [dirname(target.value), join(options.checkoutRoot, 'bots')]) {
+          for (const folder of [dirname(target.value), join(options.checkoutRoot, botsFolder(options.checkoutRoot))]) {
             try {
               rmdirSync(folder);
             } catch {
