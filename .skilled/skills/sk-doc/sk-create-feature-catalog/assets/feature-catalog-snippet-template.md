@@ -8,7 +8,7 @@ trigger_phrases:
   - "feature section scaffold"
 importance_tier: normal
 contextType: general
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # Feature Catalog Category File Template
@@ -52,6 +52,8 @@ trigger_phrases:                                        # required - phrases for
   - "{feature one tool or command name}"
   - "{feature two heading}"
   - "{feature two alternate phrase}"
+importance_tier: normal
+contextType: general
 version: 1.0.0.0
 ---
 ```
@@ -78,6 +80,8 @@ trigger_phrases:
   - "{feature 1 tool or command name}"
   - "{FEATURE_2_NAME}"
   - "{feature 2 alternate phrase}"
+importance_tier: normal
+contextType: general
 version: 1.0.0.0
 ---
 

@@ -79,6 +79,9 @@ def _neutralize_span(match: 're.Match') -> str:
         return '<PATH>'
     return match.group(0)
 
+# Every document in references/ needs both fields, and most old feature files had neither.
+DEFAULT_TIER = 'normal'
+DEFAULT_CONTEXT = 'general'
 OLD_SECTION_HEADINGS = frozenset({'overview', 'how it works', 'source files', 'source metadata'})
 # Source-files subheadings the converter renames or re-levels by design; the
 # content under them is compared, the heading words are not.
@@ -179,7 +182,8 @@ def format_frontmatter(fields: Dict[str, str], list_fields: Dict[str, List[str]]
     for key, value in fields.items():
         if not value:
             continue
-        lines.append(f'{key}: {format_yaml_scalar(value)}')
+        # Versions stand unquoted in every other document of the repository.
+        lines.append(f'{key}: {value if key == "version" else format_yaml_scalar(value)}')
     for key, items in list_fields.items():
         if not items:
             continue
@@ -187,7 +191,7 @@ def format_frontmatter(fields: Dict[str, str], list_fields: Dict[str, List[str]]
         for item in items:
             lines.append(f'  - {format_yaml_scalar(item)}')
     lines.append('---')
-    return '\n'.join(lines) + '\n'
+    return '\n'.join(lines) + '\n\n'
 
 
 def fence_regions(lines: Sequence[str]) -> Set[int]:
@@ -420,6 +424,7 @@ class ConversionPlan:
     target_files: Dict[str, str] = field(default_factory=dict)
     feature_targets: Dict[str, FeatureTarget] = field(default_factory=dict)
     link_map: Dict[Path, Tuple[Path, Optional[str]]] = field(default_factory=dict)
+    link_titles: Dict[Path, str] = field(default_factory=dict)
     folded_features: List[str] = field(default_factory=list)
     pinned_features: List[str] = field(default_factory=list)
     split_categories: Dict[str, List[str]] = field(default_factory=dict)
@@ -569,13 +574,16 @@ def parse_root_index(root_path: Path, catalog_dir: Path) -> Tuple[Dict[str, str]
         if strip_section_number(t).lower() not in NON_CATEGORY_H2
     ]
 
-    # Merge non-category H2 content into the preamble, stripping their heading lines
+    # Merge non-category H2 content into the preamble. The overview keeps its
+    # heading, because an index has to open with one.
     preamble_end = h2_list[0][1] if h2_list else len(lines)
     preamble = lines[h1_index + 1:preamble_end]
     non_category_lines = {i for t, i in all_h2 if strip_section_number(t).lower() in NON_CATEGORY_H2}
+    overview_lines = {i for t, i in all_h2 if strip_section_number(t).lower() == 'overview'}
     preamble = [
-        line for idx, line in enumerate(preamble, start=h1_index + 1)
-        if idx not in non_category_lines
+        '## OVERVIEW' if idx in overview_lines else line
+        for idx, line in enumerate(preamble, start=h1_index + 1)
+        if idx in overview_lines or idx not in non_category_lines
     ]
     while preamble and (not preamble[0].strip() or preamble[0].strip() == '---'):
         preamble.pop(0)
@@ -1125,10 +1133,8 @@ def build_category_file(
         'description': description,
         'version': version,
     }
-    if len(importance_tiers) == 1:
-        fields['importance_tier'] = next(iter(importance_tiers))
-    if len(context_types) == 1:
-        fields['contextType'] = next(iter(context_types))
+    fields['importance_tier'] = importance_tiers.pop() if len(importance_tiers) == 1 else DEFAULT_TIER
+    fields['contextType'] = context_types.pop() if len(context_types) == 1 else DEFAULT_CONTEXT
 
     list_fields: Dict[str, List[str]] = {'trigger_phrases': trigger_phrases}
 
@@ -1166,10 +1172,8 @@ def build_pinned_file(plan: ConversionPlan, entry: RootEntry, ff: FeatureFile) -
         'description': ff.description,
         'version': ff.version,
     }
-    if ff.frontmatter.get('importance_tier'):
-        fields['importance_tier'] = ff.frontmatter['importance_tier']
-    if ff.frontmatter.get('contextType'):
-        fields['contextType'] = ff.frontmatter['contextType']
+    fields['importance_tier'] = ff.frontmatter.get('importance_tier') or DEFAULT_TIER
+    fields['contextType'] = ff.frontmatter.get('contextType') or DEFAULT_CONTEXT
 
     list_fields: Dict[str, List[str]] = {'trigger_phrases': ff.trigger_phrases}
 
@@ -1201,9 +1205,11 @@ def build_root_index(plan: ConversionPlan) -> ContentBuilder:
             key = f'{ff.category_dir}/{ff.stem}'
             if key in plan.folded_features:
                 folded_phrases.extend(ff.trigger_phrases)
-    all_phrases = existing_phrases + folded_phrases
-    if all_phrases:
-        list_fields['trigger_phrases'] = all_phrases
+    if not existing_phrases:
+        existing_phrases = [f"{plan.package_id.split('/')[-1]} feature catalog"]
+    list_fields['trigger_phrases'] = existing_phrases + folded_phrases
+    fm['importance_tier'] = fm.get('importance_tier') or DEFAULT_TIER
+    fm['contextType'] = fm.get('contextType') or DEFAULT_CONTEXT
 
     for line in format_frontmatter(fm, list_fields).splitlines():
         b.line(line)
@@ -1212,7 +1218,7 @@ def build_root_index(plan: ConversionPlan) -> ContentBuilder:
 
     root_base = plan.root_index_path.parent
     if plan.root_preamble:
-        b.block(plan.root_preamble, root_base)
+        b.block(without_rules(plan.root_preamble), root_base)
         b.line('')
 
     for category in plan.categories:
@@ -1269,6 +1275,7 @@ def build_root_index(plan: ConversionPlan) -> ContentBuilder:
 class RewriteContext:
     """Everything the link rewrite needs to resolve a target before changing it."""
     link_map: Dict[Path, Tuple[Path, Optional[str]]]
+    link_titles: Dict[Path, str]
     package_dir: Path
     repo_root: Path
     catalog_dir: Path
@@ -1326,6 +1333,20 @@ def remap_link_target(target: str, old_base: Path, ctx: RewriteContext) -> Optio
     return new_target
 
 
+def new_link_text(text: str, target: str, new_target: str, old_base: Path, ctx: RewriteContext) -> str:
+    """Name the new place in a link text that only showed the old file path."""
+    bare = text.strip().strip('`')
+    resolved = (old_base / split_link_target(target)[0]).resolve()
+    if resolved not in ctx.link_map:
+        return text.replace(target, new_target) if bare == target else text
+    if not MD_TOKEN_RE.fullmatch(split_link_target(bare)[0]):
+        return text
+    title = ctx.link_titles.get(resolved)
+    if title is None:
+        return text.replace(bare, new_target)
+    return text if '[' in title or ']' in title else title
+
+
 def resolve_mention(token: str, old_base: Path, ctx: RewriteContext) -> Optional[Tuple[Path, Optional[str], Path]]:
     """Resolve a plain path mention to (new abs, slug, matched base), or None."""
     for base in ctx.mention_bases(old_base):
@@ -1348,15 +1369,12 @@ def rewrite_line_links(line: str, old_base: Path, ctx: RewriteContext, skip_head
         new_target = remap_link_target(target, old_base, ctx)
         if new_target is None or new_target == target:
             continue
-        text = m.group(1)
-        stripped_text = text.strip()
-        if stripped_text == target:
-            new_text = new_target
-        elif stripped_text == f'`{target}`':
-            new_text = f'`{new_target}`'
-        else:
-            new_text = text
-        line = line[:m.start()] + f'[{new_text}]({new_target})' + line[m.end():]
+        new_text = new_link_text(m.group(1), target, new_target, old_base, ctx)
+        rest = line[m.end():]
+        if new_text != m.group(1) and re.sub(r'^\s+[—–-]+\s+', '', rest).strip().casefold() == new_text.casefold():
+            # The old line repeated the title after the file name.
+            rest = ''
+        line = line[:m.start()] + f'[{new_text}]({new_target})' + rest
         changed += 1
 
     # Plain mentions: mask markdown links so their targets and texts are not
@@ -1404,6 +1422,7 @@ def rewrite_builder_links(b: ContentBuilder, plan: ConversionPlan, current_new_a
     """Rewrite the links of one built file, honoring each block's old base directory."""
     ctx = RewriteContext(
         link_map=plan.link_map,
+        link_titles=plan.link_titles,
         package_dir=plan.package_dir,
         repo_root=find_repo_root(plan.package_dir),
         catalog_dir=(plan.package_dir / 'feature-catalog').resolve(),
@@ -1486,6 +1505,7 @@ def compute_external_edits(plan: ConversionPlan, repo_root: Path) -> Tuple[Dict[
     catalog_dir = (plan.package_dir / 'feature-catalog').resolve()
     ctx = RewriteContext(
         link_map=plan.link_map,
+        link_titles=plan.link_titles,
         package_dir=plan.package_dir,
         repo_root=repo_root,
         catalog_dir=catalog_dir,
@@ -1540,6 +1560,7 @@ def build_link_map(plan: ConversionPlan) -> Dict[Path, Tuple[Path, Optional[str]
                 continue
             new_abs = (plan.package_dir / target.relpath).resolve()
             link_map[ff.path.resolve()] = (new_abs, target.slug)
+            plan.link_titles[ff.path.resolve()] = entry.title
     root_new = (plan.package_dir / 'references' / 'feature-catalog.md').resolve()
     link_map[plan.root_index_path.resolve()] = (root_new, None)
     return link_map
@@ -1558,6 +1579,26 @@ def record_file_targets(plan: ConversionPlan, relpath: str, b: ContentBuilder) -
             slug=slug_by_line.get(line_index, ''),
             line_index=line_index,
         )
+
+
+def squeeze_blank_lines(lines: Sequence[str]) -> List[str]:
+    """Keep one blank line where several stand outside a code block, and none at the end."""
+    regions = fence_regions(lines)
+    out: List[str] = []
+    for i, line in enumerate(lines):
+        if i not in regions and not line.strip() and out and not out[-1].strip():
+            continue
+        out.append(line)
+    while out and not out[-1].strip():
+        out.pop()
+    return out
+
+
+def without_rules(lines: Sequence[str]) -> List[str]:
+    """Drop the horizontal rules that separated the numbered sections of the old index."""
+    regions = fence_regions(lines)
+    return [line for i, line in enumerate(lines)
+            if i in regions or line.strip() != '---' or (i > 0 and lines[i - 1].strip())]
 
 
 def build_target_files(plan: ConversionPlan, topics_map: Optional[Dict]) -> None:
@@ -1622,8 +1663,7 @@ def build_target_files(plan: ConversionPlan, topics_map: Optional[Dict]) -> None
     for relpath, b in builders.items():
         current_new_abs = (plan.package_dir / relpath).resolve()
         lines = rewrite_builder_links(b, plan, current_new_abs)
-        while lines and not lines[-1].strip():
-            lines.pop()
+        lines = squeeze_blank_lines(lines)
         plan.target_files[relpath] = '\n'.join(lines) + '\n'
 
 

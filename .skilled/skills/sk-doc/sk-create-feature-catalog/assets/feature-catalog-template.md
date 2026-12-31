@@ -9,7 +9,7 @@ trigger_phrases:
   - "root catalog index"
 importance_tier: normal
 contextType: general
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # Feature Catalog Creation - Templates and Standards
@@ -105,11 +105,15 @@ trigger_phrases:
   - "{system name}"
   - "{primary capability phrase}"
   - "feature catalog"
+importance_tier: normal
+contextType: general
 last_updated: "{YYYY-MM-DD}"
 version: 1.0.0.0
 ---
 
 # {SYSTEM_NAME}: Feature Catalog
+
+## OVERVIEW
 
 This document is the current feature inventory for the `{SYSTEM_SLUG}` system. The root index groups features by category and gives each feature a short summary and one link to its detail section.
 

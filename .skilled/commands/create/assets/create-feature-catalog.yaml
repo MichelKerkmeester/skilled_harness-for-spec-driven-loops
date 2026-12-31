@@ -381,7 +381,7 @@ workflow:
       - Ensure catalog_root exists
       - Create or update feature-catalog.md with H2 category headings and H3 feature entries. Each linked H3 carries a short summary and one link to feature-catalog-<category>.md#<slug> or feature-catalog-<category>-<topic>.md#<slug>
       - Create or update category files at references/feature-catalog-<category>.md. Use feature-catalog-<category>-<topic>.md when a big category splits, and keep each file at or below 40,000 bytes
-      - Write category file frontmatter with title, description, trigger_phrases for all features in the category, and version
+      - Write category file frontmatter with title, description, trigger_phrases for all features in the category, importance_tier, contextType and version
       - Write one H2 per feature in the category file. The H2 text must equal the root H3 text
       - Write each feature section with overview text directly under the heading, then unnumbered How It Works, Implementation, Validation And Tests when tests exist, and optional Related
       - Do not add per-feature frontmatter, numbered sections, or SOURCE METADATA inside a category file

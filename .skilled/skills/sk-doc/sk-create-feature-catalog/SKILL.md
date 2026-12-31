@@ -84,9 +84,9 @@ Canonical shape:
 ### Root Index
 
 - Canonical path is `references/feature-catalog.md`. Compare root names case-insensitively.
-- Frontmatter carries `title`, `description`, `trigger_phrases`, and `version`.
-- One H1 and a short intro.
-- H2 is a category heading.
+- Frontmatter carries `title`, `description`, `trigger_phrases`, `importance_tier`, `contextType`, and `version`.
+- One H1, then a short intro under an `OVERVIEW` H2.
+- Every later H2 is a category heading.
 - H3 is a feature entry with its short summary and one link to `feature-catalog-<category>.md#<feature-slug>` or `feature-catalog-<category>-<topic>.md#<feature-slug>`.
 - A folded entry keeps its detail directly under the same H3 and has no link to a detail file. It is recognised by an `Implementation` heading one level below that H3.
 - The root owns each feature short description. Do not repeat it in the category file.
@@ -111,7 +111,7 @@ Do not use numbered sections. Do not add a `SOURCE METADATA` section. Do not add
 
 ### Category File
 
-- Frontmatter carries `title`, `description`, `trigger_phrases`, and `version`.
+- Frontmatter carries `title`, `description`, `trigger_phrases`, `importance_tier`, `contextType`, and `version`.
 - The `trigger_phrases` list holds the phrases for every feature in that category.
 - One H1 and an optional intro, then one H2 per feature in the file.
 - Each H2 text equals the root H3 text of the same feature.
@@ -311,7 +311,7 @@ The catalog package is complete when:
 - The root index exists at `references/feature-catalog.md` and was built from the packet template.
 - The root uses H2 category headings and H3 feature entries with short summaries and one link, or folded detail with no detail link.
 - Every feature detail lives in exactly one home: a category file by default, folded in the root only when qualified, or a pinned feature file only when a path rule or existing layout requires it.
-- Each category file carries frontmatter with `title`, `description`, `trigger_phrases` for all its features, and a four-part `version`, stays within 40,000 bytes, and has one H2 per feature matching the root H3 text.
+- Each category file carries frontmatter with `title`, `description`, `trigger_phrases` for all its features, `importance_tier`, `contextType`, and a four-part `version`, stays within 40,000 bytes, and has one H2 per feature matching the root H3 text.
 - Category feature sections use overview text directly under the heading, then unnumbered `How It Works`, `Implementation`, `Validation And Tests` when tests exist, and optional `Related`.
 - Source anchors and validation anchors are real and stable. Prose describes shipped behavior from the caller or operator perspective.
 - Shared validation passed on the root and each category file. The link and heading check reports 0 broken. In update mode the existing layout was preserved.

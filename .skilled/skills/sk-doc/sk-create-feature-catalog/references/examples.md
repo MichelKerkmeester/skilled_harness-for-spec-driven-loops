@@ -9,7 +9,7 @@ trigger_phrases:
   - "worked feature catalog"
 importance_tier: normal
 contextType: implementation
-version: 1.0.6.0
+version: 1.0.7.0
 ---
 
 # Feature Catalog Examples - New Layout Walkthrough
@@ -54,17 +54,19 @@ A feature detail lives in exactly one of three homes:
 
 ## 3. ROOT INDEX ANATOMY
 
-The root `references/feature-catalog.md` opens with frontmatter carrying `title`, `description`, `trigger_phrases`, a quoted `last_updated`, and a four-part `version`, then an H1 and a short intro naming what the system does today:
+The root `references/feature-catalog.md` opens with frontmatter carrying `title`, `description`, `trigger_phrases`, `importance_tier`, `contextType`, a quoted `last_updated`, and a four-part `version`, then an H1 and an `OVERVIEW` section naming what the system does today:
 
 ```markdown
 # Skill Advisor: Feature Catalog
+
+## OVERVIEW
 
 This document is the current feature inventory for the skill advisor. The
 package source of truth is `.skilled/skills/system-skilled-advisor/runtime/`.
 The root gives each feature a short summary and one link to its detail section.
 ```
 
-Then it uses one H2 per category and one H3 per feature:
+After that it uses one H2 per category and one H3 per feature:
 
 ```markdown
 ## Command Surface
@@ -100,6 +102,8 @@ trigger_phrases:
   - "advisor_recommend"
   - "advisor_status command"
   - "advisor status and freshness"
+importance_tier: normal
+contextType: general
 version: 1.0.0.0
 ---
 ```
@@ -203,6 +207,8 @@ description: "One line on the feature."
 trigger_phrases:
   - "named route"
   - "route path rule"
+importance_tier: normal
+contextType: general
 version: 1.0.0.0
 ---
 

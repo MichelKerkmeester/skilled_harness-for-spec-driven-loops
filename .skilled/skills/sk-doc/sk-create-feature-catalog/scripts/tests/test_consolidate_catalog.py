@@ -3,6 +3,7 @@
 
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -98,6 +99,8 @@ def _write_root(catalog: Path, title: str, categories: list) -> Path:
         f'# {title}',
         '',
         'Preamble text.',
+        '',
+        '---',
         '',
         '## 1. OVERVIEW',
         '',
@@ -198,6 +201,19 @@ def run() -> int:
         cat_a_content = plan.target_files.get('references/feature-catalog-cat-a.md', '')
         check('merge: both features in cat-a file',
               '## Feature One' in cat_a_content and '## Feature Two' in cat_a_content)
+
+        # Test 2b: spacing after the frontmatter and in the index
+        check('layout: one blank line between frontmatter and H1',
+              all(re.search(r'\n---\n\n# ', c) for c in plan.target_files.values()))
+        spaced = plan.target_files['references/feature-catalog.md']
+        check('layout: no loose rule and no double blank line in the index',
+              '\n\n---\n' not in spaced and '\n\n\n' not in spaced)
+
+        check('frontmatter: every file has the fields a reference document needs',
+              all(parse_frontmatter(c)[0].get(name) for c in plan.target_files.values()
+                  for name in ('title', 'description', 'trigger_phrases', 'importance_tier', 'contextType', 'version')))
+        check('layout: the index opens with its overview',
+              [t for level, t, _ in iter_headings(spaced) if level == 2][0] == 'OVERVIEW')
 
         # Test 3: fold - single-feature category folds into root
         check('fold: cat-b feature is folded',
@@ -514,7 +530,7 @@ def run() -> int:
                   '[router](../ROUTER.md)' in new_cat_a)
             scenario_text = scenario.read_text(encoding='utf-8')
             check('links: playbook path-as-text link rewritten',
-                  scenario_text.count('../../references/feature-catalog-cat-a.md#feature-one') == 2)
+                  '[Feature One](../../references/feature-catalog-cat-a.md#feature-one)' in scenario_text)
             notes_text = notes.read_text(encoding='utf-8')
             check('links: plain mention rewritten',
                   '`references/feature-catalog-cat-a.md#feature-one`' in notes_text)
@@ -813,7 +829,7 @@ def run() -> int:
             '',
             '- Group: cat-a',
             'Related references:',
-            '- [feat-two.md](../../feature-catalog/cat-a/feat-two.md) — Second',
+            '- [feat-two.md](../../feature-catalog/cat-a/feat-two.md) — Feature two',
             '- [feat-three.md](../../feature-catalog/cat-b/feat-three.md) — Third',
         ]) + '\n', encoding='utf-8')
         _write_feature(check_catalog, 'cat-a', 'feat-two', 'Feature Two', phrases=['two'])
@@ -841,12 +857,12 @@ def run() -> int:
             cat_a_file = check_pkg / 'references' / 'feature-catalog-cat-a.md'
             good_cat_a = cat_a_file.read_text(encoding='utf-8')
             check('check-links: same-file related link kept as fragment',
-                  '[feat-two.md](#feature-two)' in good_cat_a)
+                  '- [Feature Two](#feature-two)\n' in good_cat_a)
             check('check-links: cross-file related link rewritten',
-                  '[feat-three.md](feature-catalog-cat-b.md#feature-three)' in good_cat_a)
+                  '[Feature Three](feature-catalog-cat-b.md#feature-three)' in good_cat_a)
 
             # (a) delete the cross-file link: --check must report it
-            lines = [l for l in good_cat_a.splitlines() if 'feat-three' not in l]
+            lines = [l for l in good_cat_a.splitlines() if 'Feature Three](' not in l]
             cat_a_file.write_text('\n'.join(lines) + '\n', encoding='utf-8')
             lost_result = _run(tmp, str(check_pkg), '--check', 'HEAD')
             check('check-links: lost cross-file link reported',
@@ -854,7 +870,7 @@ def run() -> int:
 
             # (b) restore, delete the same-file link: provable same new file, allowed
             cat_a_file.write_text(good_cat_a, encoding='utf-8')
-            lines = [l for l in good_cat_a.splitlines() if 'feat-two.md' not in l]
+            lines = [l for l in good_cat_a.splitlines() if 'Feature Two](' not in l]
             cat_a_file.write_text('\n'.join(lines) + '\n', encoding='utf-8')
             same_result = _run(tmp, str(check_pkg), '--check', 'HEAD')
             check('check-links: proven same-file drop allowed', same_result.returncode == 0)
