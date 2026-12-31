@@ -54,12 +54,12 @@ Frozen choices. Changing one is an amendment.
 | D11 | Replaced by D21. |
 | D12 | A build runs as a deep loop of at most 3 rounds. Commits are allowed, a push needs a yes. |
 | D13 | Ended on 2026-12-31. |
-| D14 | Small and quick: code only for what normal use can hit, one rule and one case per cause. |
+| D14 | Small and quick: code only for what normal use can hit, one case per cause. |
 | D15 | Astra only when a pinned check needs it. |
 | D16 | From phase 010 on the page is the design in `010-board-redesign/scratch/designs/e-final/`: one page with Overview, Board, List, Graph and Decisions. |
-| D17 | The records give the whole board. A written note is optional. |
+| D17 | The records give the whole board. Notes are optional. |
 | D18 | A typed `/design:board` is the yes of D2. A loop or a goal still asks once. |
-| D19 | After the yes a loop item and a save build the board again. Only bringing it online stays with the agent. |
+| D19 | After the yes a loop item and a save build the board again. An agent only brings it online. |
 | D20 | A board costs an agent at most 3,000 tokens at any packet size. A test guards it. |
 | D21 | Mistral 5 Flash high or max through Vibe builds and reviews in the loop of phase 015. |
 <!-- /ANCHOR:directive -->
