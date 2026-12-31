@@ -33,7 +33,7 @@
       "instruction"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -47,7 +47,7 @@
     "entities": [],
     "causal_summary": "An instruction to refresh a page is forgotten, and a detached lead has no chat to be reminded in",
     "created_at": "2026-12-30T19:57:02Z",
-    "last_save_at": "2026-12-30T20:42:00.310Z",
+    "last_save_at": "2026-12-31T00:58:56.292Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -58,13 +58,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:141fa09127eaa563f889446cfa0d714273e8012e1f44969d06a423615fff8834",
+    "source_fingerprint": "sha256:a0ef74e8004be785058f0e44c582a558f081388fc29b14f838c24add8a51a340",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "e9a2600a30fa831fc4d0768cbbab42c8d0898abb478bbaebaf6998eaaac273fe",
+      "spec.md": "b931fe615699de580b2dc80daa44c3118c8aa8eb42dc2a34d718147b7900ee39",
       "plan.md": "bdd63b8c41a0f051c69638a904bd9924399d36022799c16bb7e5e967990541d6",
-      "tasks.md": "a12f991ec891dc5c5afe30ec2c23da965604c6b39326cfb7888a136780478514",
-      "implementation-summary.md": "dfb02341c7a7fa975ddfaf9f6445b65c8ffaec648bece706729acdf4e793aa6c"
+      "tasks.md": "600fe88a99ef21e6dfbcec95c2ec3ca637f3304e785c8d06f4ad11573fc593ed",
+      "implementation-summary.md": "19aaa0d88281010de7c541566f5ee6d104f46fe71a9fd6a94148c624f12c3cc6"
     },
     "last_active_child_id": null,
     "last_active_at": null

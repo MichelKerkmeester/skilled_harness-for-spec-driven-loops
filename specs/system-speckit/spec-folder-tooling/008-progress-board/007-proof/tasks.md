@@ -31,7 +31,7 @@ contextType: "general"
 <!-- ANCHOR:phase-1 -->
 ## Phase 1: Setup
 
-- [ ] T019 Look at the page in light, dark, 390 pixels, by keyboard and with 301 items (`board.cjs check`). Verify: a screenshot of each state shows no cut or overlapping text.
+- [x] T019 Look at the page in light, dark, 390 pixels, by keyboard and with 301 items (`board.cjs check`). Verify: a screenshot of each state shows no cut or overlapping text.
 <!-- /ANCHOR:phase-1 -->
 
 ---
@@ -39,8 +39,8 @@ contextType: "general"
 <!-- ANCHOR:phase-2 -->
 ## Phase 2: Implementation
 
-- [ ] T020 Run a real loop of three items with a live board (`loop-state.jsonl`). Verify: the page shows three items under Done and the address stayed the same.
-- [ ] T021 Run the conversation scenarios (`manual-testing-playbook/`). Verify: each scenario records PASS with its transcript.
+- [x] T020 Run a real loop of three items with a live board (`loop-state.jsonl`). Verify: the page shows three items under Done and the address stayed the same.
+- [x] T021 Run the conversation scenarios (`manual-testing-playbook/`). Verify: each scenario records PASS with its transcript.
 - [ ] T027 Let a fresh session of a small model make and update a board from `SKILL.md` alone (`manual-testing-playbook/`). Verify: the transcript shows no HTML and records the token count.
 <!-- /ANCHOR:phase-2 -->
 
@@ -49,7 +49,7 @@ contextType: "general"
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Verification
 
-- [ ] T022 Run the existing suites once (`implementation-summary.md`). Verify: the counts equal the baseline plus the new cases.
+- [x] T022 Run the existing suites once (`implementation-summary.md`). Verify: the counts equal the baseline plus the new cases.
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -58,8 +58,8 @@ contextType: "general"
 ## Completion Criteria
 
 - [ ] All tasks marked `[x]`
-- [ ] No `[B]` blocked tasks remaining
-- [ ] Manual verification passed
+- [x] No `[B]` blocked tasks remaining
+- [x] Manual verification passed
 <!-- /ANCHOR:completion -->
 
 ---
@@ -98,7 +98,7 @@ contextType: "general"
 <!-- ANCHOR:code-quality -->
 ## Code Quality
 
-- [ ] CHK-011 [P1] No packet number or task id stands in a code comment
+- [x] CHK-011 [P1] No packet number or task id stands in a code comment
 <!-- /ANCHOR:code-quality -->
 
 ---
@@ -114,7 +114,7 @@ contextType: "general"
 <!-- ANCHOR:security -->
 ## Security
 
-- [ ] CHK-031 [P0] No private text stands in this repository
+- [x] CHK-031 [P0] No private text stands in this repository
 <!-- /ANCHOR:security -->
 
 ---
@@ -122,7 +122,7 @@ contextType: "general"
 <!-- ANCHOR:docs -->
 ## Documentation
 
-- [ ] CHK-040 [P1] The documents of this phase say what was built
+- [x] CHK-040 [P1] The documents of this phase say what was built
 <!-- /ANCHOR:docs -->
 
 ---
@@ -130,7 +130,7 @@ contextType: "general"
 <!-- ANCHOR:file-org -->
 ## File Organization
 
-- [ ] CHK-050 [P1] Temporary files stand in `scratch/` only
+- [x] CHK-050 [P1] Temporary files stand in `scratch/` only
 <!-- /ANCHOR:file-org -->
 
 ---

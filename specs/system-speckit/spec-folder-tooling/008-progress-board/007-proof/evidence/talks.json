@@ -1,0 +1,90 @@
+{
+  "auto-with-flag": {
+    "result": "PASS",
+    "model": "mistral-5-flash",
+    "tokens": 1274582,
+    "played": "2026-12-31T00:45:48.684Z",
+    "messages": "raw/talks/auto-with-flag.messages.jsonl",
+    "journal": "raw/talks/auto-with-flag.journal.jsonl"
+  },
+  "auto-without-flag": {
+    "result": "PASS",
+    "model": "mistral-5-flash",
+    "tokens": 1112684,
+    "played": "2026-12-31T00:56:46.936Z",
+    "messages": "raw/talks/auto-without-flag.messages.jsonl",
+    "journal": "raw/talks/auto-without-flag.journal.jsonl"
+  },
+  "handover": {
+    "result": "PASS",
+    "model": "mistral-5-flash",
+    "tokens": 2910591,
+    "played": "2026-12-31T00:14:23.419Z",
+    "messages": "raw/talks/handover.messages.jsonl",
+    "journal": "raw/talks/handover.journal.jsonl"
+  },
+  "new-loop": {
+    "result": "PASS",
+    "model": "mistral-5-flash",
+    "tokens": 880455,
+    "played": "2026-12-30T23:49:54.214Z",
+    "messages": "raw/talks/new-loop.messages.jsonl",
+    "journal": "raw/talks/new-loop.journal.jsonl"
+  },
+  "no-artifact-tool": {
+    "result": "PASS",
+    "model": "mistral-5-flash",
+    "tokens": 801960,
+    "played": "2026-12-30T23:49:54.216Z",
+    "messages": "raw/talks/no-artifact-tool.messages.jsonl",
+    "journal": "raw/talks/no-artifact-tool.journal.jsonl"
+  },
+  "no-board": {
+    "result": "PASS",
+    "model": "mistral-5-flash",
+    "tokens": 580894,
+    "played": "2026-12-30T23:49:10.442Z",
+    "messages": "raw/talks/no-board.messages.jsonl",
+    "journal": "raw/talks/no-board.journal.jsonl"
+  },
+  "normal-words": {
+    "result": "PASS",
+    "model": "mistral-5-flash",
+    "tokens": 845331,
+    "played": "2026-12-30T23:49:23.076Z",
+    "messages": "raw/talks/normal-words.messages.jsonl",
+    "journal": "raw/talks/normal-words.journal.jsonl"
+  },
+  "parent-goal": {
+    "result": "PASS",
+    "model": "mistral-5-flash",
+    "tokens": 1238099,
+    "played": "2026-12-30T23:49:54.214Z",
+    "messages": "raw/talks/parent-goal.messages.jsonl",
+    "journal": "raw/talks/parent-goal.journal.jsonl"
+  },
+  "resume": {
+    "result": "PASS",
+    "model": "mistral-5-flash",
+    "tokens": 1735205,
+    "played": "2026-12-30T23:57:38.548Z",
+    "messages": "raw/talks/resume.messages.jsonl",
+    "journal": "raw/talks/resume.journal.jsonl"
+  },
+  "small-model": {
+    "result": "PASS",
+    "model": "mistral-5-flash",
+    "tokens": 2674054,
+    "played": "2026-12-30T23:52:11.854Z",
+    "messages": "raw/talks/small-model.messages.jsonl",
+    "journal": "raw/talks/small-model.journal.jsonl"
+  },
+  "spec-command": {
+    "result": "PASS",
+    "model": "mistral-5-flash",
+    "tokens": 5248986,
+    "played": "2026-12-31T00:32:08.258Z",
+    "messages": "raw/talks/spec-command.messages.jsonl",
+    "journal": "raw/talks/spec-command.journal.jsonl"
+  }
+}

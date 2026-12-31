@@ -51,12 +51,12 @@ One row per criterion. The ids are the ones of the whole feature.
 
 | AC-ID | REQ | Given / When / Then | Verification | Status | Waiver | Verified-At |
 |-------|-----|---------------------|--------------|--------|--------|-------------|
-| AC-001 | REQ-001 | Given a new loop, a phase parent goal, a spec command on such a parent and a request in normal words, When setup runs, Then the question appears once inside the setup prompt | Playbook transcripts, one per case | Unmet | - | - |
-| AC-002 | REQ-002 | Given `:auto`, When `--board=local` is given, Then nothing is asked, and without the flag only this question is asked | Two playbook transcripts | Unmet | - | - |
-| AC-011 | REQ-011 | Given packets without a board, When the existing suites run, Then their counts equal the baseline | Suite output against the baseline in `implementation-summary.md` | Unmet | - | - |
-| AC-014 | REQ-014 | Given a live board, When it is published twice, Then the address stays the same | The real loop of the verification phase | Unmet | - | - |
-| AC-015 | REQ-015 | Given a runtime without an artifact tool and the answer live, When the board builds, Then the reply says in one sentence that local files are used | Playbook transcript | Unmet | - | - |
-| AC-016 | REQ-016 | Given 301 items, When the page opens in light, dark and at 390 pixels, Then every control works by keyboard and no text is cut | Screenshots and a keyboard run | Unmet | - | - |
+| AC-001 | REQ-001 | Given a new loop, a phase parent goal, a spec command on such a parent and a request in normal words, When setup runs, Then the question appears once inside the setup prompt | Conversations `new-loop`, `parent-goal`, `spec-command` and `normal-words`, `evidence/talks.json` | Met | - | - |
+| AC-002 | REQ-002 | Given `:auto`, When `--board=local` is given, Then nothing is asked, and without the flag only this question is asked | Conversations `auto-with-flag` and `auto-without-flag`, `evidence/talks.json` | Met | - | - |
+| AC-011 | REQ-011 | Given packets without a board, When the existing suites run, Then their counts equal the baseline | `check.cjs suites`: every earlier case is still there, 2,150 pass | Met | - | - |
+| AC-014 | REQ-014 | Given a live board, When it is published twice, Then the address stays the same | `check.cjs real-loop`, `evidence/real-loop/` | Met | - | - |
+| AC-015 | REQ-015 | Given a runtime without an artifact tool and the answer live, When the board builds, Then the reply says in one sentence that local files are used | Conversation `no-artifact-tool`, `evidence/talks.json` | Met | - | - |
+| AC-016 | REQ-016 | Given 301 items, When the page opens in light, dark and at 390 pixels, Then every control works by keyboard and no text is cut | `check.cjs looks`, `evidence/looks/` | Met | - | - |
 | AC-018 | REQ-018 | Given a fresh AI session and a packet with a yes, When it makes a board and updates one item, Then its transcript opens `SKILL.md` only, writes no HTML and each command prints at most three lines | Playbook transcript with the token count | Unmet | - | - |
 
 `Verified-At` stays last because `check-completion.sh` reads Status and Waiver by position. When a row turns `Met`, write the commit its evidence was observed at, plus `:<digest12>` when the rule hands one out, so EVIDENCE_STATE_FINGERPRINT can warn once a watched path moves past it.

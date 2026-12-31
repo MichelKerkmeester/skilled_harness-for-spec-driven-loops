@@ -106,13 +106,13 @@ Any deep loop and any parent goal with child goals can have a board that stays r
 | Phase | Folder | Focus | Status |
 |-------|--------|-------|--------|
 | 1 | 001-plan-and-page-design/ | One approved plan and one frozen page. | Complete |
-| 2 | 002-mode-and-design-system/ | A mode `sk-design-loop-artifact` with a short design system, so an AI makes a board without reading the page. | Pending |
-| 3 | 003-generator/ | One script `board.cjs` that turns the records of any packet into a right and safe board. | Pending |
-| 4 | 004-loop-connection/ | The loop runner refreshes the board itself and can never be harmed by it. | Pending |
-| 5 | 005-commands-and-skills/ | The question comes once in every command and skill that starts a loop or nested goals. | Pending |
-| 6 | 006-catalog-playbook-routing/ | The mode follows the `sk-doc` standards in full, and a plain request leads to it. | Pending |
-| 7 | 007-proof/ | A real loop, real conversations and the existing suites show that the feature works and breaks nothing. | Pending |
-| 8 | 008-loop-board-build/ | One bounded deep loop carries phases 002 to 007 to their proof. | Pending |
+| 2 | 002-mode-and-design-system/ | A mode `sk-design-loop-artifact` with a short design system, so an AI makes a board without reading the page. | Complete |
+| 3 | 003-generator/ | One script `board.cjs` that turns the records of any packet into a right and safe board. | Complete |
+| 4 | 004-loop-connection/ | The loop runner refreshes the board itself and can never be harmed by it. | Complete |
+| 5 | 005-commands-and-skills/ | The question comes once in every command and skill that starts a loop or nested goals. | Complete |
+| 6 | 006-catalog-playbook-routing/ | The mode follows the `sk-doc` standards in full, and a plain request leads to it. | Complete |
+| 7 | 007-proof/ | A real loop, real conversations and the existing suites show that the feature works and breaks nothing. | In Progress |
+| 8 | 008-loop-board-build/ | One bounded deep loop carries phases 002 to 007 to their proof. | Complete |
 
 ### Phase Transition Rules
 

@@ -64,17 +64,17 @@
     "entities": [],
     "causal_summary": "A loop records its state in `loop-state.jsonl` and nested goals record theirs in many child folders",
     "created_at": "2026-12-30T19:56:59Z",
-    "last_save_at": "2026-12-31T00:46:56.885Z",
+    "last_save_at": "2026-12-31T00:59:05.496Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "goal.md"
     ],
-    "source_fingerprint": "sha256:491b446b8d37b2e1073fa2f3cab42636dd42083c21320c1ee70309ef23fae60a",
+    "source_fingerprint": "sha256:4a62d0cef4f857fd26a4a8bb5c39314bedc8f6082282ca6744bf6f6fab87ffea",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "a1e463d10dfc05f4d01df3efbe70b9f8b17637a85c221d514a4102a883a999ef"
+      "spec.md": "d5ea4eff8607ad77f48018975be6b07bb7a9548ee87bd865f79b2e4c0f90fd4f"
     },
     "last_active_child_id": null,
     "last_active_at": null

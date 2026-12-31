@@ -31,7 +31,7 @@ contextType: "general"
 <!-- ANCHOR:phase-1 -->
 ## Phase 1: Setup
 
-- [ ] T029 Write the feature catalog of the mode (`feature-catalog/`). Verify: `validate_catalog_package.py` exits 0 on it.
+- [x] T029 Write the feature catalog of the mode (`feature-catalog/`). Verify: `validate_catalog_package.py` exits 0 on it.
 <!-- /ANCHOR:phase-1 -->
 
 ---
@@ -39,8 +39,8 @@ contextType: "general"
 <!-- ANCHOR:phase-2 -->
 ## Phase 2: Implementation
 
-- [ ] T030 Write the testing playbook of the mode, with the scenarios of T021 and T027 (`manual-testing-playbook/`). Verify: `validate-playbook-package.cjs` exits 0 on it.
-- [ ] T031 Name the mode in the hub playbook and prove the routing for loops, goals and spec work (`sk-design/manual-testing-playbook/`). Verify: the leaf manifest, vocabulary and router reach checks exit 0.
+- [x] T030 Write the testing playbook of the mode, with the scenarios of T021 and T027 (`manual-testing-playbook/`). Verify: `validate-playbook-package.cjs` exits 0 on it.
+- [x] T031 Name the mode in the hub playbook and prove the routing for loops, goals and spec work (`sk-design/manual-testing-playbook/`). Verify: the leaf manifest, vocabulary and router reach checks exit 0.
 <!-- /ANCHOR:phase-2 -->
 
 ---
@@ -48,7 +48,7 @@ contextType: "general"
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Verification
 
-- [ ] T017 Update the catalogs, playbooks and changelogs (`changelog/`). Verify: the changelog shape check exits 0 on each new entry.
+- [x] T017 Update the catalogs, playbooks and changelogs (`changelog/`). Verify: the changelog shape check exits 0 on each new entry.
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -56,9 +56,9 @@ contextType: "general"
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]`
-- [ ] No `[B]` blocked tasks remaining
-- [ ] Manual verification passed
+- [x] All tasks marked `[x]`
+- [x] No `[B]` blocked tasks remaining
+- [x] Manual verification passed
 <!-- /ANCHOR:completion -->
 
 ---
@@ -97,7 +97,7 @@ contextType: "general"
 <!-- ANCHOR:code-quality -->
 ## Code Quality
 
-- [ ] CHK-011 [P1] No packet number or task id stands in a code comment
+- [x] CHK-011 [P1] No packet number or task id stands in a code comment
 <!-- /ANCHOR:code-quality -->
 
 ---
@@ -105,7 +105,7 @@ contextType: "general"
 <!-- ANCHOR:testing -->
 ## Testing Checklist
 
-- [ ] CHK-020 [P0] Every acceptance row is met
+- [x] CHK-020 [P0] Every acceptance row is met
 <!-- /ANCHOR:testing -->
 
 ---
@@ -113,7 +113,7 @@ contextType: "general"
 <!-- ANCHOR:security -->
 ## Security
 
-- [ ] CHK-031 [P0] No private text stands in this repository
+- [x] CHK-031 [P0] No private text stands in this repository
 <!-- /ANCHOR:security -->
 
 ---
@@ -121,7 +121,7 @@ contextType: "general"
 <!-- ANCHOR:docs -->
 ## Documentation
 
-- [ ] CHK-040 [P1] The documents of this phase say what was built
+- [x] CHK-040 [P1] The documents of this phase say what was built
 <!-- /ANCHOR:docs -->
 
 ---
@@ -129,7 +129,7 @@ contextType: "general"
 <!-- ANCHOR:file-org -->
 ## File Organization
 
-- [ ] CHK-050 [P1] Temporary files stand in `scratch/` only
+- [x] CHK-050 [P1] Temporary files stand in `scratch/` only
 <!-- /ANCHOR:file-org -->
 
 ---

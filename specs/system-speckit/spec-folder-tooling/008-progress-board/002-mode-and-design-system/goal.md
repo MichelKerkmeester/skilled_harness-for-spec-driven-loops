@@ -49,9 +49,9 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] Given the shipped mode, When the size case runs, Then `SKILL.md` is at most 6 kB, `DESIGN.md` at most 8 kB and each part at most 7 kB, and every token in `DESIGN.md` equals `tokens.css`.
-- [ ] Given the parts, When the generator joins them with the sample data, Then each picture equals the one of page Q in light, dark, phone and desktop width.
-- [ ] `validate.sh --strict` prints `RESULT: PASSED` for this phase.
+- [x] Given the shipped mode, When the size case runs, Then `SKILL.md` is at most 6 kB, `DESIGN.md` at most 8 kB and each part at most 7 kB, and every token in `DESIGN.md` equals `tokens.css`.
+- [x] Given the parts, When the generator joins them with the sample data, Then each picture equals the one of page Q in light, dark, phone and desktop width.
+- [x] `validate.sh --strict` prints `RESULT: PASSED` for this phase.
 <!-- /ANCHOR:completion -->
 
 ---

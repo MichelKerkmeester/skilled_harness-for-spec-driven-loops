@@ -33,7 +33,7 @@
       "feature"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -41,6 +41,7 @@
       "acceptance-criteria.md",
       "goal.md",
       "implementation-summary.md",
+      ".skilled/skills/sk-design/sk-design-loop-artifact/references/progress-board.md",
       ".skilled/commands/deep/loop.md",
       ".skilled/commands/create/goal.md",
       ".skilled/commands/speckit/plan.md",
@@ -49,7 +50,7 @@
     "entities": [],
     "causal_summary": "A feature that must be asked for by name is not found, and the operator wants to be asked each time",
     "created_at": "2026-12-30T19:57:03Z",
-    "last_save_at": "2026-12-30T20:01:19.850Z",
+    "last_save_at": "2026-12-31T00:58:58.214Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -60,13 +61,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:19c5d82e12becc85160ce39e4de63729890abe8627ecdaa44c61740c14ee9b5e",
+    "source_fingerprint": "sha256:7aa7aba96e2e41d841fe01a8c6c76a0aeb6a0de8614ea4da4ee3e9ecd5e16d4d",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "1264adbd20f535bf76973ae7e3e473d8cfae979e0f36423f583bc5944fe416c6",
+      "spec.md": "c8929b85a6b2269e98c22f89b5d74f3df2944e4d324cc8e59b2ea9ba498d1c1f",
       "plan.md": "c7fcba720afd14b48bd9a448c78632a749640271890696cf23b63cd7f0f99c74",
-      "tasks.md": "963e94eccf2b881e818805ec82de5ee80e435805b41eba6c97b8ad758ca470e3",
-      "implementation-summary.md": "dd55ab13debdc86f4957b6d93b89e6fcfdab8ad9199a9567a826e021aaf8f421"
+      "tasks.md": "953af2c70a9bc5c8d84c97f91ff5f1b5c1016b6c8c50f6e0f7481bdff171c62a",
+      "implementation-summary.md": "c735fe44a6e9126cd0edbaec1326e253f7427ef39574a90afebeb30e9640d89f"
     },
     "last_active_child_id": null,
     "last_active_at": null

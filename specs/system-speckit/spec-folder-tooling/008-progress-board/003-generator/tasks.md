@@ -31,7 +31,7 @@ contextType: "general"
 <!-- ANCHOR:phase-1 -->
 ## Phase 1: Setup
 
-- [ ] T004 Write the failing cases for states, notes, scan, names and ask rules (`board.test.cjs`). Verify: `node --test` on the file prints a failed case for each rule.
+- [x] T004 Write the failing cases for states, notes, scan, names and ask rules (`board.test.cjs`). Verify: `node --test` on the file prints a failed case for each rule.
 <!-- /ANCHOR:phase-1 -->
 
 ---
@@ -39,11 +39,11 @@ contextType: "general"
 <!-- ANCHOR:phase-2 -->
 ## Phase 2: Implementation
 
-- [ ] T005 Build the readers and the state rules (`board.cjs`). Verify: the state cases pass.
-- [ ] T006 Add `ask`, `set`, `note`, `published` and `status` (`board.cjs`, `notes.schema.json`). Verify: the ask and store cases pass.
-- [ ] T028 Fill in the paths and the base of the links (`board.cjs`). Verify: the case with a pushed, an unpushed and a missing remote passes and a hostile base gives no link.
-- [ ] T026 Add `todo` and `check` (`board.cjs`). Verify: `todo` names exactly the items without a note and `check` fails on a page with a planted contrast fault.
-- [ ] T007 Build the page and the local files (`board.cjs`). Verify: the escaping, name and scan cases pass.
+- [x] T005 Build the readers and the state rules (`board.cjs`). Verify: the state cases pass.
+- [x] T006 Add `ask`, `set`, `note`, `published` and `status` (`board.cjs`, `notes.schema.json`). Verify: the ask and store cases pass.
+- [x] T028 Fill in the paths and the base of the links (`board.cjs`). Verify: the case with a pushed, an unpushed and a missing remote passes and a hostile base gives no link.
+- [x] T026 Add `todo` and `check` (`board.cjs`). Verify: `todo` names exactly the items without a note and `check` fails on a page with a planted contrast fault.
+- [x] T007 Build the page and the local files (`board.cjs`). Verify: the escaping, name and scan cases pass.
 <!-- /ANCHOR:phase-2 -->
 
 ---
@@ -51,7 +51,7 @@ contextType: "general"
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Verification
 
-- [ ] T018 Run the board cases (`board.test.cjs`). Verify: `node --test` prints `fail 0`.
+- [x] T018 Run the board cases (`board.test.cjs`). Verify: `node --test` prints `fail 0`.
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -59,9 +59,9 @@ contextType: "general"
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]`
-- [ ] No `[B]` blocked tasks remaining
-- [ ] Manual verification passed
+- [x] All tasks marked `[x]`
+- [x] No `[B]` blocked tasks remaining
+- [x] Manual verification passed
 <!-- /ANCHOR:completion -->
 
 ---
@@ -100,7 +100,7 @@ contextType: "general"
 <!-- ANCHOR:code-quality -->
 ## Code Quality
 
-- [ ] CHK-011 [P1] No packet number or task id stands in a code comment
+- [x] CHK-011 [P1] No packet number or task id stands in a code comment
 <!-- /ANCHOR:code-quality -->
 
 ---
@@ -108,7 +108,7 @@ contextType: "general"
 <!-- ANCHOR:testing -->
 ## Testing Checklist
 
-- [ ] CHK-020 [P0] Every acceptance row is met
+- [x] CHK-020 [P0] Every acceptance row is met
 <!-- /ANCHOR:testing -->
 
 ---
@@ -116,7 +116,7 @@ contextType: "general"
 <!-- ANCHOR:security -->
 ## Security
 
-- [ ] CHK-031 [P0] No private text stands in this repository
+- [x] CHK-031 [P0] No private text stands in this repository
 <!-- /ANCHOR:security -->
 
 ---
@@ -124,7 +124,7 @@ contextType: "general"
 <!-- ANCHOR:docs -->
 ## Documentation
 
-- [ ] CHK-040 [P1] The documents of this phase say what was built
+- [x] CHK-040 [P1] The documents of this phase say what was built
 <!-- /ANCHOR:docs -->
 
 ---
@@ -132,7 +132,7 @@ contextType: "general"
 <!-- ANCHOR:file-org -->
 ## File Organization
 
-- [ ] CHK-050 [P1] Temporary files stand in `scratch/` only
+- [x] CHK-050 [P1] Temporary files stand in `scratch/` only
 <!-- /ANCHOR:file-org -->
 
 ---

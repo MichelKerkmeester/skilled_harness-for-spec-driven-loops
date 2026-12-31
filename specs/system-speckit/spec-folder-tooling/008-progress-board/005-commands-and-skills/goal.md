@@ -49,9 +49,9 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] Given a packet with a board, When the handover note is written, Then it holds a `Board:` line.
-- [ ] Given the five commands, When their files are compared with the rule file, Then each names `--board` and holds the same question.
-- [ ] `validate.sh --strict` prints `RESULT: PASSED` for this phase.
+- [x] Given a packet with a board, When the handover note is written, Then it holds a `Board:` line.
+- [x] Given the five commands, When their files are compared with the rule file, Then each names `--board` and holds the same question.
+- [x] `validate.sh --strict` prints `RESULT: PASSED` for this phase.
 <!-- /ANCHOR:completion -->
 
 ---

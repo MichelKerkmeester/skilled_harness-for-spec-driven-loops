@@ -31,7 +31,7 @@ contextType: "general"
 <!-- ANCHOR:phase-1 -->
 ## Phase 1: Setup
 
-- [ ] T010 Write the rule file (`progress-board.md`). Verify: `rg -c 'Do you want a progress board' progress-board.md` prints 1.
+- [x] T010 Write the rule file (`progress-board.md`). Verify: `rg -c 'Do you want a progress board' progress-board.md` prints 1.
 <!-- /ANCHOR:phase-1 -->
 
 ---
@@ -39,11 +39,11 @@ contextType: "general"
 <!-- ANCHOR:phase-2 -->
 ## Phase 2: Implementation
 
-- [ ] T011 Add the flag and the question to the loop command (`deep-loop-presentation.txt`). Verify: `rg -n -e '--board' .skilled/commands/deep/loop.md` prints a line.
-- [ ] T012 Add the flag and the question to the goal command (`create-goal-presentation.txt`). Verify: `rg -n -e '--board' .skilled/commands/create/goal.md` prints a line.
-- [ ] T013 Add the flag, the question and the shared block to the three spec commands (`speckit-lifecycle-shared.yaml`). Verify: `rg -l -e '--board' .skilled/commands/speckit/*.md | wc -l` prints 3.
-- [ ] T014 Point the three skills at the rule file (`SKILL.md`). Verify: `rg -l 'progress-board.md' .skilled/skills --glob SKILL.md | wc -l` prints 3.
-- [ ] T015 Add the `Board:` line to the handover note (`handoff.md`). Verify: `rg -n 'Board:' .skilled/commands/speckit/handoff.md` prints a line.
+- [x] T011 Add the flag and the question to the loop command (`deep-loop-presentation.txt`). Verify: `rg -n -e '--board' .skilled/commands/deep/loop.md` prints a line.
+- [x] T012 Add the flag and the question to the goal command (`create-goal-presentation.txt`). Verify: `rg -n -e '--board' .skilled/commands/create/goal.md` prints a line.
+- [x] T013 Add the flag, the question and the shared block to the three spec commands (`speckit-lifecycle-shared.yaml`). Verify: `rg -l -e '--board' .skilled/commands/speckit/*.md | wc -l` prints 3.
+- [x] T014 Point the three skills at the rule file (`SKILL.md`). Verify: `rg -l 'progress-board.md' .skilled/skills --glob SKILL.md | wc -l` prints 3.
+- [x] T015 Add the `Board:` line to the handover note (`handoff.md`). Verify: `rg -n 'Board:' .skilled/commands/speckit/handoff.md` prints a line.
 <!-- /ANCHOR:phase-2 -->
 
 ---
@@ -51,7 +51,7 @@ contextType: "general"
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Verification
 
-- [ ] T016 Regenerate the mirrors and the command metadata with their own scripts (`sync-runtime-mirrors.cjs`). Verify: their check mode exits 0.
+- [x] T016 Regenerate the mirrors and the command metadata with their own scripts (`sync-runtime-mirrors.cjs`). Verify: their check mode exits 0.
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -59,9 +59,9 @@ contextType: "general"
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]`
-- [ ] No `[B]` blocked tasks remaining
-- [ ] Manual verification passed
+- [x] All tasks marked `[x]`
+- [x] No `[B]` blocked tasks remaining
+- [x] Manual verification passed
 <!-- /ANCHOR:completion -->
 
 ---
@@ -100,7 +100,7 @@ contextType: "general"
 <!-- ANCHOR:code-quality -->
 ## Code Quality
 
-- [ ] CHK-011 [P1] No packet number or task id stands in a code comment
+- [x] CHK-011 [P1] No packet number or task id stands in a code comment
 <!-- /ANCHOR:code-quality -->
 
 ---
@@ -108,7 +108,7 @@ contextType: "general"
 <!-- ANCHOR:testing -->
 ## Testing Checklist
 
-- [ ] CHK-020 [P0] Every acceptance row is met
+- [x] CHK-020 [P0] Every acceptance row is met
 <!-- /ANCHOR:testing -->
 
 ---
@@ -116,7 +116,7 @@ contextType: "general"
 <!-- ANCHOR:security -->
 ## Security
 
-- [ ] CHK-031 [P0] No private text stands in this repository
+- [x] CHK-031 [P0] No private text stands in this repository
 <!-- /ANCHOR:security -->
 
 ---
@@ -124,7 +124,7 @@ contextType: "general"
 <!-- ANCHOR:docs -->
 ## Documentation
 
-- [ ] CHK-040 [P1] The documents of this phase say what was built
+- [x] CHK-040 [P1] The documents of this phase say what was built
 <!-- /ANCHOR:docs -->
 
 ---
@@ -132,7 +132,7 @@ contextType: "general"
 <!-- ANCHOR:file-org -->
 ## File Organization
 
-- [ ] CHK-050 [P1] Temporary files stand in `scratch/` only
+- [x] CHK-050 [P1] Temporary files stand in `scratch/` only
 <!-- /ANCHOR:file-org -->
 
 ---

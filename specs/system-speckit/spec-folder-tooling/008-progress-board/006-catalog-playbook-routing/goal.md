@@ -49,9 +49,9 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] Given the finished mode, When the package, catalog, playbook, leaf manifest and router checks run on it and on the hub, Then each exits 0, and a request for a progress board of a loop or a goal routes to the mode.
-- [ ] Every task in `tasks.md` is ticked.
-- [ ] `validate.sh --strict` prints `RESULT: PASSED` for this phase.
+- [x] Given the finished mode, When the package, catalog, playbook, leaf manifest and router checks run on it and on the hub, Then each exits 0, and a request for a progress board of a loop or a goal routes to the mode.
+- [x] Every task in `tasks.md` is ticked.
+- [x] `validate.sh --strict` prints `RESULT: PASSED` for this phase.
 <!-- /ANCHOR:completion -->
 
 ---

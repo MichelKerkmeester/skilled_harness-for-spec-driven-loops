@@ -31,7 +31,7 @@ contextType: "general"
 <!-- ANCHOR:phase-1 -->
 ## Phase 1: Setup
 
-- [ ] T003 Note the counts of the loop, goal and command suites (`implementation-summary.md`). Verify: `rg -c 'baseline' implementation-summary.md` prints 1 or more.
+- [x] T003 Note the counts of the loop, goal and command suites (`implementation-summary.md`). Verify: `rg -c 'baseline' implementation-summary.md` prints 1 or more.
 <!-- /ANCHOR:phase-1 -->
 
 ---
@@ -39,8 +39,8 @@ contextType: "general"
 <!-- ANCHOR:phase-2 -->
 ## Phase 2: Implementation
 
-- [ ] T008 Refresh the board from the loop runner (`loop.cjs`). Verify: a loop with a crashing board gives the same exit code, output line and state rows as one without a board.
-- [ ] T009 Give the detached lead the note rule (`detached-driver.cjs`). Verify: the driver tests pass with a case that reads the rule in the prompt.
+- [x] T008 Refresh the board from the loop runner (`loop.cjs`). Verify: a loop with a crashing board gives the same exit code, output line and state rows as one without a board.
+- [x] T009 Give the detached lead the note rule (`detached-driver.cjs`). Verify: the driver tests pass with a case that reads the rule in the prompt.
 <!-- /ANCHOR:phase-2 -->
 
 ---
@@ -56,9 +56,9 @@ contextType: "general"
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]`
-- [ ] No `[B]` blocked tasks remaining
-- [ ] Manual verification passed
+- [x] All tasks marked `[x]`
+- [x] No `[B]` blocked tasks remaining
+- [x] Manual verification passed
 <!-- /ANCHOR:completion -->
 
 ---
@@ -97,7 +97,7 @@ contextType: "general"
 <!-- ANCHOR:code-quality -->
 ## Code Quality
 
-- [ ] CHK-011 [P1] No packet number or task id stands in a code comment
+- [x] CHK-011 [P1] No packet number or task id stands in a code comment
 <!-- /ANCHOR:code-quality -->
 
 ---
@@ -105,7 +105,7 @@ contextType: "general"
 <!-- ANCHOR:testing -->
 ## Testing Checklist
 
-- [ ] CHK-020 [P0] Every acceptance row is met
+- [x] CHK-020 [P0] Every acceptance row is met
 <!-- /ANCHOR:testing -->
 
 ---
@@ -113,7 +113,7 @@ contextType: "general"
 <!-- ANCHOR:security -->
 ## Security
 
-- [ ] CHK-031 [P0] No private text stands in this repository
+- [x] CHK-031 [P0] No private text stands in this repository
 <!-- /ANCHOR:security -->
 
 ---
@@ -121,7 +121,7 @@ contextType: "general"
 <!-- ANCHOR:docs -->
 ## Documentation
 
-- [ ] CHK-040 [P1] The documents of this phase say what was built
+- [x] CHK-040 [P1] The documents of this phase say what was built
 <!-- /ANCHOR:docs -->
 
 ---
@@ -129,7 +129,7 @@ contextType: "general"
 <!-- ANCHOR:file-org -->
 ## File Organization
 
-- [ ] CHK-050 [P1] Temporary files stand in `scratch/` only
+- [x] CHK-050 [P1] Temporary files stand in `scratch/` only
 <!-- /ANCHOR:file-org -->
 
 ---

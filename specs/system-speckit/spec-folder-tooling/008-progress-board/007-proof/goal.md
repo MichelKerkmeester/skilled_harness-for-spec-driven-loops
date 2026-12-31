@@ -49,12 +49,12 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] Given a new loop, a phase parent goal, a spec command on such a parent and a request in normal words, When setup runs, Then the question appears once inside the setup prompt.
-- [ ] Given `:auto`, When `--board=local` is given, Then nothing is asked, and without the flag only this question is asked.
-- [ ] Given packets without a board, When the existing suites run, Then their counts equal the baseline.
-- [ ] Given a live board, When it is published twice, Then the address stays the same.
-- [ ] Given a runtime without an artifact tool and the answer live, When the board builds, Then the reply says in one sentence that local files are used.
-- [ ] Given 301 items, When the page opens in light, dark and at 390 pixels, Then every control works by keyboard and no text is cut.
+- [x] Given a new loop, a phase parent goal, a spec command on such a parent and a request in normal words, When setup runs, Then the question appears once inside the setup prompt.
+- [x] Given `:auto`, When `--board=local` is given, Then nothing is asked, and without the flag only this question is asked.
+- [x] Given packets without a board, When the existing suites run, Then their counts equal the baseline.
+- [x] Given a live board, When it is published twice, Then the address stays the same.
+- [x] Given a runtime without an artifact tool and the answer live, When the board builds, Then the reply says in one sentence that local files are used.
+- [x] Given 301 items, When the page opens in light, dark and at 390 pixels, Then every control works by keyboard and no text is cut.
 - [ ] Given a fresh AI session and a packet with a yes, When it makes a board and updates one item, Then its transcript opens `SKILL.md` only, writes no HTML and each command prints at most three lines.
 <!-- /ANCHOR:completion -->
 

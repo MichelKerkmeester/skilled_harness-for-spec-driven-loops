@@ -33,7 +33,7 @@
       "implementation"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -41,12 +41,14 @@
       "acceptance-criteria.md",
       "goal.md",
       "implementation-summary.md",
+      ".skilled/skills/sk-design/sk-design-loop-artifact/SKILL.md",
+      ".skilled/skills/sk-design/sk-design-loop-artifact/DESIGN.md",
       ".skilled/skills/sk-design/mode-registry.json"
     ],
     "entities": [],
     "causal_summary": "The approved page is one file of 44 kB",
     "created_at": "2026-12-30T19:57:00Z",
-    "last_save_at": "2026-12-30T20:01:19.611Z",
+    "last_save_at": "2026-12-31T00:58:52.070Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -57,13 +59,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:5d598a7af5b631287b0a772e95b911daf2584a1999f034cc9e033923bb80a6de",
+    "source_fingerprint": "sha256:38055c6810907e7bc7439c7c5437d5f0398523d5fcb551683b25c757c4c93d26",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "707eda7c1390589a3370444eb9f66f07b9ad591f22ab90aa0e3002d8ecc082ca",
+      "spec.md": "9f064ce6c7cfe6471f7560b4537f226573f1f035f96375e24e02b7fb56b4e5bc",
       "plan.md": "0d2ed7842e8444e503ebd33be7e892371e6bcc9c2c0a9b406d3f1ec0f50b7a49",
-      "tasks.md": "9cda0014f39be4d8428889a738a7310c63a453615c798486913d02eb3a7420f0",
-      "implementation-summary.md": "f219a4c06d05c554f615d9b1ac0b1942c989ce09fe22dcb2aae594f5b6bf8a12"
+      "tasks.md": "d2e50233eba3cffcf61b978aad447e0fd4127322fa717a7ef5a2e6402f2bb956",
+      "implementation-summary.md": "8cf3826191854d2cb4be4c030822e74304af1aac1b31afcde518758bdae97280"
     },
     "last_active_child_id": null,
     "last_active_at": null

@@ -31,7 +31,7 @@ contextType: "general"
 <!-- ANCHOR:phase-1 -->
 ## Phase 1: Setup
 
-- [ ] T033 Write the loop table and its checks (`loop.md`, `check.cjs`). Verify: `node .skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs check --packet specs/system-speckit/spec-folder-tooling/008-progress-board/008-loop-board-build` prints `ok: true`.
+- [x] T033 Write the loop table and its checks (`loop.md`, `check.cjs`). Verify: `node .skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs check --packet specs/system-speckit/spec-folder-tooling/008-progress-board/008-loop-board-build` prints `ok: true`.
 <!-- /ANCHOR:phase-1 -->
 
 ---
@@ -39,7 +39,7 @@ contextType: "general"
 <!-- ANCHOR:phase-2 -->
 ## Phase 2: Implementation
 
-- [ ] T034 Run each item and record it with the runner (`loop-state.jsonl`). Verify: `node .skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs status --packet specs/system-speckit/spec-folder-tooling/008-progress-board/008-loop-board-build` names no open item.
+- [x] T034 Run each item and record it with the runner (`loop-state.jsonl`). Verify: `node .skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs status --packet specs/system-speckit/spec-folder-tooling/008-progress-board/008-loop-board-build` names no open item.
 <!-- /ANCHOR:phase-2 -->
 
 ---
@@ -47,7 +47,7 @@ contextType: "general"
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Verification
 
-- [ ] T035 Close the loop (`loop-state.jsonl`). Verify: the same status prints `"stop":"done"`.
+- [x] T035 Close the loop (`loop-state.jsonl`). Verify: the same status prints `"stop":"done"`.
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -55,9 +55,9 @@ contextType: "general"
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]`
-- [ ] No `[B]` blocked tasks remaining
-- [ ] Manual verification passed
+- [x] All tasks marked `[x]`
+- [x] No `[B]` blocked tasks remaining
+- [x] Manual verification passed
 <!-- /ANCHOR:completion -->
 
 ---
@@ -96,7 +96,7 @@ contextType: "general"
 <!-- ANCHOR:code-quality -->
 ## Code Quality
 
-- [ ] CHK-011 [P1] No packet number or task id stands in a code comment
+- [x] CHK-011 [P1] No packet number or task id stands in a code comment
 <!-- /ANCHOR:code-quality -->
 
 ---
@@ -104,7 +104,7 @@ contextType: "general"
 <!-- ANCHOR:testing -->
 ## Testing Checklist
 
-- [ ] CHK-020 [P0] Every acceptance row is met
+- [x] CHK-020 [P0] Every acceptance row is met
 <!-- /ANCHOR:testing -->
 
 ---
@@ -112,7 +112,7 @@ contextType: "general"
 <!-- ANCHOR:security -->
 ## Security
 
-- [ ] CHK-031 [P0] No private text stands in this repository
+- [x] CHK-031 [P0] No private text stands in this repository
 <!-- /ANCHOR:security -->
 
 ---
@@ -120,7 +120,7 @@ contextType: "general"
 <!-- ANCHOR:docs -->
 ## Documentation
 
-- [ ] CHK-040 [P1] The documents of this phase say what was built
+- [x] CHK-040 [P1] The documents of this phase say what was built
 <!-- /ANCHOR:docs -->
 
 ---
@@ -128,7 +128,7 @@ contextType: "general"
 <!-- ANCHOR:file-org -->
 ## File Organization
 
-- [ ] CHK-050 [P1] Temporary files stand in `scratch/` only
+- [x] CHK-050 [P1] Temporary files stand in `scratch/` only
 <!-- /ANCHOR:file-org -->
 
 ---

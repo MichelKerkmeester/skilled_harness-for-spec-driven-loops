@@ -49,9 +49,9 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] Given a board that crashes, When `loop.cjs record --run` runs, Then the exit code, the output line and the state row equal a run without a board.
-- [ ] Every task in `tasks.md` is ticked.
-- [ ] `validate.sh --strict` prints `RESULT: PASSED` for this phase.
+- [x] Given a board that crashes, When `loop.cjs record --run` runs, Then the exit code, the output line and the state row equal a run without a board.
+- [x] Every task in `tasks.md` is ticked.
+- [x] `validate.sh --strict` prints `RESULT: PASSED` for this phase.
 <!-- /ANCHOR:completion -->
 
 ---

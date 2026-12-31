@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary: Commands and skills"
-description: "Nothing of this phase is built yet."
+description: "Five commands ask the same question once and take --board."
 trigger_phrases:
   - "progress board commands and skills implementation summary"
 importance_tier: "normal"
@@ -8,17 +8,17 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-speckit/spec-folder-tooling/008-progress-board/005-commands-and-skills"
-    last_updated_at: "2026-12-30T20:20:00Z"
+    last_updated_at: "2026-12-31T00:57:48Z"
     last_updated_by: "claude-opus-5-6"
-    recent_action: "Phase planned, not started"
-    next_safe_action: "Start with the first open task"
+    recent_action: "Phase closed with evidence"
+    next_safe_action: "None"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "board-sum-005"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -36,7 +36,7 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 005-commands-and-skills |
-| **Completed** | Not completed |
+| **Completed** | 2026-12-31 |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -45,7 +45,7 @@ _memory:
 <!-- ANCHOR:what-built -->
 ## What Was Built
 
-Nothing is built yet. The planned files stand in `spec.md`, and this file is filled when the phase closes.
+`/deep:loop`, `/create:goal`, `/speckit:plan`, `/speckit:complete` and `/speckit:implement` take `--board=live|local|none` and ask the fixed question when the flag is missing. The three skills point at the rule file, and the handover note holds a `Board:` line.
 <!-- /ANCHOR:what-built -->
 
 ---
@@ -53,7 +53,7 @@ Nothing is built yet. The planned files stand in `spec.md`, and this file is fil
 <!-- ANCHOR:how-delivered -->
 ## How It Was Delivered
 
-Not delivered yet.
+Workers built it in a staging clone, and the lead moved it into the branch item by item with the loop runner. The code stands in commit `6d280357935`.
 <!-- /ANCHOR:how-delivered -->
 
 ---
@@ -63,7 +63,7 @@ Not delivered yet.
 
 | Decision | Why |
 |----------|-----|
-| None yet | The phase has not started |
+| The question stands in one file | Each run then uses the same words |
 <!-- /ANCHOR:decisions -->
 
 ---
@@ -73,8 +73,8 @@ Not delivered yet.
 
 | Check | Result |
 |-------|--------|
-| `validate.sh --strict` on this folder | RESULT: PASSED, documents only |
-| The rows in `acceptance-criteria.md` | Not run yet |
+| `check.cjs commands` | 48 passed, 0 faults |
+| `sync-runtime-mirrors.cjs --check` | PASS, 124 mirrors in sync |
 <!-- /ANCHOR:verification -->
 
 ---
@@ -82,6 +82,6 @@ Not delivered yet.
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
-1. **Not started.** The open work stands in `tasks.md`.
+1. None known.
 <!-- /ANCHOR:limitations -->
 

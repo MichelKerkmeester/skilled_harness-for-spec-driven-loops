@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary: Catalog, playbook and routing"
-description: "Nothing of this phase is built yet."
+description: "The mode has a feature catalog, a playbook with eleven conversations, changelogs and proven routing."
 trigger_phrases:
   - "progress board catalog, playbook and routing implementation summary"
 importance_tier: "normal"
@@ -8,17 +8,17 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-speckit/spec-folder-tooling/008-progress-board/006-catalog-playbook-routing"
-    last_updated_at: "2026-12-30T20:20:00Z"
+    last_updated_at: "2026-12-31T00:57:48Z"
     last_updated_by: "claude-opus-5-6"
-    recent_action: "Phase planned, not started"
-    next_safe_action: "Start with the first open task"
+    recent_action: "Phase closed with evidence"
+    next_safe_action: "None"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "board-sum-006"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -36,7 +36,7 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 006-catalog-playbook-routing |
-| **Completed** | Not completed |
+| **Completed** | 2026-12-31 |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -45,7 +45,7 @@ _memory:
 <!-- ANCHOR:what-built -->
 ## What Was Built
 
-Nothing is built yet. The planned files stand in `spec.md`, and this file is filled when the phase closes.
+The mode has 14 catalog entries and eleven conversation scenarios. The hub playbook names the mode, and five changelogs record the release in the mode, the hub, the loop, the spec kit and the goal skill.
 <!-- /ANCHOR:what-built -->
 
 ---
@@ -53,7 +53,7 @@ Nothing is built yet. The planned files stand in `spec.md`, and this file is fil
 <!-- ANCHOR:how-delivered -->
 ## How It Was Delivered
 
-Not delivered yet.
+Workers built it in a staging clone, and the lead moved it into the branch item by item with the loop runner. The code stands in commit `6d280357935`.
 <!-- /ANCHOR:how-delivered -->
 
 ---
@@ -63,7 +63,7 @@ Not delivered yet.
 
 | Decision | Why |
 |----------|-----|
-| None yet | The phase has not started |
+| The conversations play on a small model | A small model shows best whether the instructions are clear |
 <!-- /ANCHOR:decisions -->
 
 ---
@@ -73,8 +73,8 @@ Not delivered yet.
 
 | Check | Result |
 |-------|--------|
-| `validate.sh --strict` on this folder | RESULT: PASSED, documents only |
-| The rows in `acceptance-criteria.md` | Not run yet |
+| `check.cjs catalog` | 23 passed, 0 faults |
+| `check.cjs mode` | Exit 0, with the routes for loops and goals |
 <!-- /ANCHOR:verification -->
 
 ---
@@ -82,6 +82,6 @@ Not delivered yet.
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
-1. **Not started.** The open work stands in `tasks.md`.
+1. None known.
 <!-- /ANCHOR:limitations -->
 

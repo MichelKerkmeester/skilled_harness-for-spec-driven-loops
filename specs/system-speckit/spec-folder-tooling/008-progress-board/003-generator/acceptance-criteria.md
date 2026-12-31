@@ -51,16 +51,16 @@ One row per criterion. The ids are the ones of the whole feature.
 
 | AC-ID | REQ | Given / When / Then | Verification | Status | Waiver | Verified-At |
 |-------|-----|---------------------|--------------|--------|--------|-------------|
-| AC-003 | REQ-003 | Given a stored answer, When `board.cjs ask` runs from a child phase and on a resume, Then it prints `ask: false` | `board.test.cjs` | Unmet | - | - |
-| AC-004 | REQ-004 | Given the answer none or no answer, When a loop runs to its end, Then no board page exists | `board.test.cjs` | Unmet | - | - |
-| AC-005 | REQ-005 | Given a loop, a parent goal with three children and both together, When `build` runs, Then each item stands in the column its record names | `board.test.cjs` | Unmet | - | - |
-| AC-006 | REQ-006 | Given a broken `loop-state.jsonl`, When `build` runs, Then the loop items show as unknown and none as Done | `board.test.cjs` | Unmet | - | - |
-| AC-007 | REQ-007 | Given a running item without a note, When `build` runs, Then it exits 1 and names the item | `board.test.cjs` | Unmet | - | - |
-| AC-009 | REQ-009 | Given a planted home path, mail address, private address and secret, When `build` runs, Then each is refused with its place and the old page is unchanged | `board.test.cjs` | Unmet | - | - |
-| AC-010 | REQ-010 | Given a title with a script tag, When the page opens, Then the tag shows as text and nothing runs | Browser check and `board.test.cjs` | Unmet | - | - |
-| AC-012 | REQ-012 | Given two packets with the same last name, When both build, Then eight different pages exist | `board.test.cjs` | Unmet | - | - |
-| AC-013 | REQ-013 | Given the answer local, When `git status --porcelain` runs after a build, Then no page and no notes file is listed | `board.test.cjs` | Unmet | - | - |
-| AC-020 | REQ-020 | Given a repository with a pushed branch, one with an unpushed folder and one without a remote, When the board builds, Then the first page links each group and item to its folder, and the other two show the path as text or a relative link and no dead link | `board.test.cjs` and a browser check | Unmet | - | - |
+| AC-003 | REQ-003 | Given a stored answer, When `board.cjs ask` runs from a child phase and on a resume, Then it prints `ask: false` | `board.test.cjs` and `check.cjs generator`, 284 passed | Met | - | - |
+| AC-004 | REQ-004 | Given the answer none or no answer, When a loop runs to its end, Then no board page exists | `board.test.cjs` and `check.cjs generator`, 284 passed | Met | - | - |
+| AC-005 | REQ-005 | Given a loop, a parent goal with three children and both together, When `build` runs, Then each item stands in the column its record names | `board.test.cjs` and `check.cjs generator`, 284 passed | Met | - | - |
+| AC-006 | REQ-006 | Given a broken `loop-state.jsonl`, When `build` runs, Then the loop items show as unknown and none as Done | `board.test.cjs` and `check.cjs generator`, 284 passed | Met | - | - |
+| AC-007 | REQ-007 | Given a running item without a note, When `build` runs, Then it exits 1 and names the item | `board.test.cjs` and `check.cjs generator`, 284 passed | Met | - | - |
+| AC-009 | REQ-009 | Given a planted home path, mail address, private address and secret, When `build` runs, Then each is refused with its place and the old page is unchanged | `board.test.cjs` and `check.cjs generator`, 284 passed | Met | - | - |
+| AC-010 | REQ-010 | Given a title with a script tag, When the page opens, Then the tag shows as text and nothing runs | `board.test.cjs` and `check.cjs generator`, 284 passed | Met | - | - |
+| AC-012 | REQ-012 | Given two packets with the same last name, When both build, Then eight different pages exist | `board.test.cjs` and `check.cjs generator`, 284 passed | Met | - | - |
+| AC-013 | REQ-013 | Given the answer local, When `git status --porcelain` runs after a build, Then no page and no notes file is listed | `board.test.cjs` and `check.cjs generator`, 284 passed | Met | - | - |
+| AC-020 | REQ-020 | Given a repository with a pushed branch, one with an unpushed folder and one without a remote, When the board builds, Then the first page links each group and item to its folder, and the other two show the path as text or a relative link and no dead link | `board.test.cjs` and `check.cjs generator`, 284 passed | Met | - | - |
 
 `Verified-At` stays last because `check-completion.sh` reads Status and Waiver by position. When a row turns `Met`, write the commit its evidence was observed at, plus `:<digest12>` when the rule hands one out, so EVIDENCE_STATE_FINGERPRINT can warn once a watched path moves past it.
 

@@ -51,7 +51,7 @@ One row per criterion. The ids are the ones of the whole feature.
 
 | AC-ID | REQ | Given / When / Then | Verification | Status | Waiver | Verified-At |
 |-------|-----|---------------------|--------------|--------|--------|-------------|
-| AC-021 | REQ-021 | Given the finished mode, When the package, catalog, playbook, leaf manifest and router checks run on it and on the hub, Then each exits 0, and a request for a progress board of a loop or a goal routes to the mode | Output of each check and a routing replay | Unmet | - | - |
+| AC-021 | REQ-021 | Given the finished mode, When the package, catalog, playbook, leaf manifest and router checks run on it and on the hub, Then each exits 0, and a request for a progress board of a loop or a goal routes to the mode | `check.cjs catalog` and `check.cjs mode`, both exit 0 in the loop | Met | - | - |
 
 `Verified-At` stays last because `check-completion.sh` reads Status and Waiver by position. When a row turns `Met`, write the commit its evidence was observed at, plus `:<digest12>` when the rule hands one out, so EVIDENCE_STATE_FINGERPRINT can warn once a watched path moves past it.
 

@@ -89,12 +89,12 @@ string, not these files.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `node --test .skilled/skills/sk-design/sk-design-loop-artifact/scripts/tests/board.test.cjs` exits 0.
-- [ ] `loop.cjs status` on `008-loop-board-build` prints `"stop":"done"`.
+- [x] `node --test .skilled/skills/sk-design/sk-design-loop-artifact/scripts/tests/board.test.cjs` exits 0.
+- [x] `loop.cjs status` on `008-loop-board-build` prints `"stop":"done"`.
 - [ ] Every acceptance row of every phase is Met with evidence.
-- [ ] A real loop of three items ends with three items under Done on its board, with no build started by hand.
-- [ ] The `sk-doc` validators for skills, catalogs, playbooks and hub routing exit 0 on the mode and its hub.
-- [ ] The existing loop, goal and command suites match their counts from before the build.
+- [x] A real loop of three items ends with three items under Done on its board, with no build started by hand.
+- [x] The `sk-doc` validators for skills, catalogs, playbooks and hub routing exit 0 on the mode and its hub.
+- [x] The existing loop, goal and command suites match their counts from before the build.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -113,7 +113,8 @@ and findings belong here.
 | Plan | Done | The operator said yes on 2026-12-30 |
 | Page design | Done | The operator said "Yes, freeze Q" on 2026-12-30 |
 | Structure | Done | The operator asked for a "multi ohased parent with nested goals and deep:loop" on 2026-12-30 |
-| Build | Running | Ten of 14 items verified. The code is committed on the branch. The four proofs are left: suites, pictures, a real loop and the conversations |
+| Build | Done | 14 of 14 loop items verified, `loop.cjs status` prints `"stop":"done"`. The code stands in `6d280357935` |
+| Proof | One row open | 2,150 tests, 20 pictures, eleven conversations and a real loop pass. AC-018 waits for the operator |
 
 ### Deviations and findings
 
@@ -125,5 +126,7 @@ and findings belong here.
 | Operator, 2026-12-30 evening | "Yes, repair and pin" for the outside checks of the generator. Done in `578188b3466`. The contract now says that `todo` leaves out open items ("Correct the contract") |
 | Operator, 2026-12-30 evening | "Yes, when all 14 pass" for the push of the branch and the join to main. If one item fails, nothing is pushed |
 | Operator, 2026-12-31 | "Yes to both". The loop gets one line that skips the first check of `review-generator`, because the lead wrote the review file before the item started. The kanban shows the date of a card on its own line, in the page and in the approved template, because Mistral judged the hanging dot as a fault |
+| Waits for the operator | AC-018 says that a small model opens `SKILL.md` only. It also read `ROUTER.md` and the rule file with the question, because `SKILL.md` points there. Advice: change the words of the row to "opens no design file and no page part" |
+| Waits for the operator | The three criteria in the goal of phase 008 are met, but that file is pinned, so ticking them needs a yes and a new pin. Advice: yes |
 <!-- /ANCHOR:log -->
 

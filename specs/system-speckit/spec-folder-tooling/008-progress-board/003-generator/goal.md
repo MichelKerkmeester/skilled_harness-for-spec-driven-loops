@@ -49,13 +49,13 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] Given a stored answer, When `board.cjs ask` runs from a child phase and on a resume, Then it prints `ask: false`.
-- [ ] Given the answer none or no answer, When a loop runs to its end, Then no board page exists.
-- [ ] Given a loop, a parent goal with three children and both together, When `build` runs, Then each item stands in the column its record names.
-- [ ] Given a broken `loop-state.jsonl`, When `build` runs, Then the loop items show as unknown and none as Done.
-- [ ] Given a running item without a note, When `build` runs, Then it exits 1 and names the item.
-- [ ] Given a planted home path, mail address, private address and secret, When `build` runs, Then each is refused with its place and the old page is unchanged.
-- [ ] Given a title with a script tag, When the page opens, Then the tag shows as text and nothing runs.
+- [x] Given a stored answer, When `board.cjs ask` runs from a child phase and on a resume, Then it prints `ask: false`.
+- [x] Given the answer none or no answer, When a loop runs to its end, Then no board page exists.
+- [x] Given a loop, a parent goal with three children and both together, When `build` runs, Then each item stands in the column its record names.
+- [x] Given a broken `loop-state.jsonl`, When `build` runs, Then the loop items show as unknown and none as Done.
+- [x] Given a running item without a note, When `build` runs, Then it exits 1 and names the item.
+- [x] Given a planted home path, mail address, private address and secret, When `build` runs, Then each is refused with its place and the old page is unchanged.
+- [x] Given a title with a script tag, When the page opens, Then the tag shows as text and nothing runs.
 <!-- /ANCHOR:completion -->
 
 ---
