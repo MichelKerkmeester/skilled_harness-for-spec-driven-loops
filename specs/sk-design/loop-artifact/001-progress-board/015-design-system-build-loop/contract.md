@@ -66,6 +66,8 @@ next: <one line: what to do with the page>
 - A board that fails, hangs or is missing changes no exit code and no output of the save.
 - Bringing the page online needs the artifact tool of the runtime. The one line `publish: <path> <address>` tells the agent to do it, and no question follows.
 
+A worker run keeps its journal in `scratch/runs/<name>/out/`, outside git. A review names its run in a line `Run: <name>` and the code it read in a line `tree <hash>`, which `check.cjs tree` prints.
+
 ## 6. LIMITS
 
 | What | Limit |
@@ -74,5 +76,6 @@ next: <one line: what to do with the page>
 | Output of `show` | 10 lines |
 | Files read for a plain question about a board | 16,000 bytes |
 | Code and style in `assets/system/` | 90,000 bytes |
+| Raw values outside `assets/system/tokens/` | No colour, and no length of 3 px or more except in a media or container query |
 | Reading 160 phases | 2 seconds |
-| A board made by a fresh agent | 3,000 tokens, counted as bytes divided by four |
+| A board made by a fresh agent | 3,000 tokens, counted as bytes of its journal divided by four: what it read, wrote and got back |

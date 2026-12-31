@@ -49,7 +49,7 @@ contextType: "general"
 ## Phase 3: Verification
 
 - [x] T004 Check every view (`scratch/designs/e-final/shot.cjs`). Verify: `node shot.cjs <folder>` prints only `done`.
-- [ ] T005 Ask the operator for the final yes (`implementation-summary.md`). Verify: the file quotes the answer.
+- [x] T005 Ask the operator for the final yes (`implementation-summary.md`). Verify: the file quotes the answer.
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -57,9 +57,9 @@ contextType: "general"
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]`
-- [ ] No `[B]` blocked tasks remaining
-- [ ] Manual verification passed
+- [x] All tasks marked `[x]`
+- [x] No `[B]` blocked tasks remaining
+- [x] Manual verification passed
 <!-- /ANCHOR:completion -->
 
 ---

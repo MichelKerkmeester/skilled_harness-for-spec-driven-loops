@@ -18,6 +18,7 @@ const FORMS = [
   ['Withdrawn by the operator on 2027-01-03: the part was removed', 'done', 'withdrawn'], ['In progress. Slice 0 stands, not compiled', 'running'],
   ['In Progress: five rounds landed', 'running'], ['Planned', 'open'], ['Draft', 'open'], ['Review round 4 fixes built and verified', 'review'],
   ['Complete the import first', 'unknown'], [null, 'unknown'], ['Done: closed on 2027-01-04', 'review', null, { t: ['x', ' '] }], ['Not done yet', 'unknown'], ['Closed on 2027-01-05', 'done'],
+  ['Completed', 'done'], ['In review', 'review'], ['Pending', 'open'], ['Ready', 'open'],
 ];
 const want = {};
 function big() {
@@ -33,6 +34,14 @@ function big() {
   return L.repo(files);
 }
 const reader = (root, dir) => { const at = Date.now(), r = run('node', ['-e', `const r=require(${JSON.stringify(path.join(MODE, 'scripts/lib/records.cjs'))});process.stdout.write(JSON.stringify(r.readBoard(${JSON.stringify(path.join(root, dir))},{notes:{},repoRoot:${JSON.stringify(root)}})))`], { cwd: root }); try { return { data: JSON.parse(r.out), ms: Date.now() - at }; } catch { ok('the reader answers', false, r.err); return { data: { groups: [] }, ms: 0 }; } };
+// What a worker session really read, ran and answered, from the journal its runtime wrote.
+function session(name) {
+  const d = path.join(HERE, 'scratch/runs', name, 'out'), all = new Map(), out = { ok: false, bytes: 0, calls: '', results: '', said: '', asked: '', tools: [] }; if (!has(path.join(d, 'export.json'))) return out;
+  const e = JSON.parse(read(path.join(d, 'export.json'))), raw = walk(path.join(d, 'session/journal')).map(read).join('\n');
+  for (const l of raw.split('\n').filter(Boolean)) { const j = JSON.parse(l); if (j.type === 'projection_delta') for (const x of j.payload.delta) if (x.entry) all.set(x.entry.id, x.entry); }
+  for (const x of all.values()) { const words = (x.content || []).map((c) => c.text || '').join('\n'); if (x.type === 'message' && x.role === 'user') out.asked += words; if (x.type === 'message' && x.role === 'assistant') { out.said += words + '\n'; out.bytes += Buffer.byteLength(words); } if (x.type === 'reasoning') out.bytes += Buffer.byteLength(x.text || ''); if (x.type === 'effect' && x.detail && x.detail.kind === 'tool') { const i = JSON.stringify(x.detail.input || {}), o = JSON.stringify(x.state || {}); out.tools.push(x.detail.toolName || ''); out.calls += i + '\n'; out.results += o + '\n'; out.bytes += Buffer.byteLength(i + o); } }
+  out.ok = e.outcome === 'finished' && e.exit_code === 0 && e.config.active_model === 'mistral-5-flash' && /"reasoning_effort":\s*"high"/.test(raw) && !/"reasoning_effort":\s*"(low|medium|max)"/.test(raw); return out;
+}
 const byId = (d) => Object.fromEntries(L.itemsOf(d).map((i) => [String(i.id).slice(0, 3), i]));
 
 function states() {
@@ -58,16 +67,19 @@ function details() {
   ok('the history of an item', ev === 'running,done', JSON.stringify(d.events)); const g = L.repo({ [P + '/spec.md']: L.spec('Small', 'In Progress'), ...L.phase(P + '/001-one', 'One', 'Complete') }); L.board(g, P, 'set', '--answer', 'local'); const r = L.board(g, P, 'build'); ok('a packet without notes builds', r.code === 0 && L.pages(g).length > 0, r.out + r.err);
 }
 function measure() {
-  const dir = path.join(FEATURE, '012-board-design-system/scratch/measure'), all = has(dir) ? fs.readdirSync(dir) : [];
-  for (const v of ['overview', 'board', 'list', 'graph', 'decisions']) for (const t of ['dark', 'light']) for (const w of ['desk', 'phone']) { const f = `${w}-${t}-${v}.png`; ok(f, all.includes(f) && size(path.join(dir, f)) > 5000); }
-  ok('the pictures differ', new Set(all.map((f) => fs.readFileSync(path.join(dir, f)).toString('base64').slice(200, 4000))).size >= 20, all.length);
+  const dir = path.join(FEATURE, '012-board-design-system/scratch/measure'), E = path.join(FEATURE, '010-board-redesign/scratch/designs/e-final'), fresh = L.temp(), data = path.join(dir, 'data.json'); ok('the data of the drawing is kept', has(data)); if (!has(data)) return;
+  // The approved drawing is drawn again here. The graph settles with a small difference, so its bytes may differ.
+  run('bash', [path.join(E, 'build.sh')], { env: { ...process.env, DATA: data, OUT: path.join(fresh, 'index.html') } }); const r = run('node', [path.join(E, 'shot.cjs'), fresh]); ok('the drawing has no fault', r.out.trim() === 'done', r.out + r.err);
+  for (const v of ['overview', 'board', 'list', 'graph', 'decisions']) for (const t of ['dark', 'light']) for (const w of ['desk', 'phone']) { const f = `${w}-${t}-${v}.png`, a = path.join(dir, f), b = path.join(fresh, f); ok(f, size(a) > 5000 && has(a) && has(b) && (v === 'graph' ? Math.abs(size(a) - size(b)) < size(b) * 0.05 : read(a) === read(b))); }
 }
 function parts() {
   const code = walk(SYSTEM).filter((f) => /\.(css|js)$/.test(f)), bytes = code.reduce((n, f) => n + size(f), 0); ok('the system stays small', bytes > 20000 && bytes <= 90000, bytes);
-  for (const f of code.filter((x) => x.endsWith('.css') && !x.includes('/tokens/'))) { const css = read(f).replace(/\/\*[\s\S]*?\*\//g, ''); ok('no raw colour in ' + path.basename(f), !/#[0-9a-f]{3,8}\b|\brgba?\(|\bhsla?\(/i.test(css), (css.match(/#[0-9a-f]{3,8}\b|rgba?\([^)]*\)/i) || [])[0]); const raw = css.match(/\b(?:font-size|padding|margin|gap|border-radius)[a-z-]*:[^;}]*\b(?:[3-9]|\d\d+)px/i); ok('no raw size in ' + path.basename(f), !raw, raw && raw[0]); }
+  for (const f of code.filter((x) => x.endsWith('.css') && !x.includes('/tokens/'))) { const css = read(f).replace(/\/\*[\s\S]*?\*\//g, ''); ok('no raw colour in ' + path.basename(f), !/#[0-9a-f]{3,8}\b|\brgba?\(|\bhsla?\(/i.test(css), (css.match(/#[0-9a-f]{3,8}\b|rgba?\([^)]*\)/i) || [])[0]); const flat = css.replace(/@(?:media|container)[^{]*\{/g, '{'), raw = /[^;{}]*(?<![\w.-])(?:[3-9]|\d{2,})(?:\.\d+)?px[^;}]*|[^;{}]*(?<![\w.-])\d*\.?\d+rem[^;}]*/.exec(flat), named = /[\s:,(](?:white|black|red|green|blue|gray|grey|orange|yellow|purple|teal)\b(?=[^{}]*[;}])/i.exec(flat); ok('no named colour in ' + path.basename(f), !named, named && named[0]); ok('no raw size in ' + path.basename(f), !raw, raw && raw[0]); }
   const tokens = walk(path.join(SYSTEM, 'tokens')).filter((f) => f.endsWith('.css')).map(read).join('\n'); ok('the approved dark ground', /#09090b/i.test(tokens)); ok('dark and light', /light-dark\(|data-theme/.test(tokens));
   for (const d of [...new Set(code.filter((f) => /\/(atoms|molecules|organisms|pages)\/[^/]+\//.test(f)).map(path.dirname))]) { const l = fs.readdirSync(d); ok('README and picture of ' + path.basename(d), l.includes('README.md') && l.some((f) => f.endsWith('.png')), l.join()); }
-  ok('the roadmap is gone', run('grep', ['-rli', 'roadmap', SYSTEM, path.join(MODE, 'scripts/lib')]).code === 1); passes('previews are current', 'node', [path.join(MODE, 'scripts/build-previews.cjs'), '--check']); ok('the preview shows the header with five views', ['Overview', 'Board', 'List', 'Graph', 'Decisions'].every((w) => read(path.join(MODE, 'assets/previews/sample-board.html')).includes(w)));
+  for (const old of ['roadmap', 'kanban']) ok(`the ${old} is gone`, run('grep', ['-rli', old, SYSTEM, path.join(MODE, 'scripts/lib')]).code === 1);
+  for (const f of code.filter((x) => x.endsWith('.js'))) { const c = /['"`:\s](#[0-9a-f]{6}|#[0-9a-f]{3}|rgba?\(|hsla?\()(?![\w-])/i.exec(read(f)); ok('no raw colour in ' + path.basename(f), !c, c && c[1]); const len = /['"`:\s](?:[3-9]|\d{2,})px\b/.exec(read(f)); ok('no raw length in ' + path.basename(f), !len, len && len[0]); }
+  for (const f of walk(SYSTEM).filter((x) => x.endsWith('.tmpl'))) ok('no raw value in ' + path.basename(f), !/#[0-9a-f]{6}\b|rgba?\(|(?:[3-9]|\d{2,})px/i.test(read(f))); passes('previews are current', 'node', [path.join(MODE, 'scripts/build-previews.cjs'), '--check']); ok('the preview shows the header with five views', ['Overview', 'Board', 'List', 'Graph', 'Decisions'].every((w) => read(path.join(MODE, 'assets/previews/sample-board.html')).includes(w)));
 }
 const show = (root, dir, ...a) => { const r = L.board(root, dir, 'show', ...a), v = (k) => (new RegExp('^' + k + ': (.*)$', 'm').exec(r.out) || [])[1] || ''; return { ...r, v, lines: r.out.trim().split('\n').length }; };
 async function views() {
@@ -90,22 +102,27 @@ function refresh() {
   const none = fresh(), a = save(none); ok('a save without a board works', a.code === 0, a.err.slice(-200)); ok('and makes no board', !L.pages(none).length);
   const root = fresh(); L.board(root, one, 'set', '--answer', 'local'); L.board(root, one, 'build'); L.write(root, L.phase(one, 'First', 'Complete')); const b = save(root), d = L.pages(root)[0] && L.dataOf(path.join(root, 'specs', L.pages(root)[0])); ok('a save with a board works', b.code === 0, b.err.slice(-200)); ok('the page is new after a save', L.itemsOf(d).some((i) => i.state === 'done'), JSON.stringify(L.itemsOf(d).map((i) => i.state)));
   const broken = fresh(); L.board(broken, one, 'set', '--answer', 'local'); fs.writeFileSync(path.join(broken, one, 'board.json'), '{"answer":"local"'); const c = save(broken); ok('a broken board stops no save', c.code === a.code, c.err.slice(-200));
+  // The words of a save must not tell that a board failed. Paths, times and hashes differ in any two saves.
+  const plain = (x, root) => (x.out + x.err).split(fs.realpathSync(root)).join('R').split(root).join('R').replace(/\d{4}-\d\d-\d\d[T ][\d:.]+Z?/g, 'T').replace(/\b[0-9a-f]{7,64}\b/g, 'H').replace(/\d+(\.\d+)?/g, 'N'), again = fresh(); ok('two saves say the same', plain(save(again), again) === plain(a, none)); ok('a broken board changes no word', plain(c, broken) === plain(a, none), plain(c, broken).split('\n').find((l) => !plain(a, none).includes(l)));
 }
 function docs() {
   const plain = ['SKILL.md', 'ROUTER.md', 'sk-design-loop-artifact/SKILL.md', 'sk-design-loop-artifact/ROUTER.md', 'sk-design-loop-artifact/references/progress-board.md'].map((f) => path.join(HUB, f)), sum = plain.reduce((n, f) => n + size(f), 0); ok('the way to a board is short', sum <= 16000, sum); ok('the skill leads with the one command', /board\.cjs show/.test(read(path.join(MODE, 'SKILL.md')).slice(0, 3000)));
-  const C = path.join(DOC, 'sk-create-skill/scripts'); for (const d of [HUB, MODE]) passes('package check ' + path.basename(d), 'python3', [path.join(C, 'package_skill.py'), d, '--check']); for (const f of ['ci-leaf-manifest-freshness.cjs', 'ci-skill-root-metadata.cjs', 'ci-skill-derived-freshness.cjs']) passes(f, 'node', [path.join(C, f)]); passes('vocabulary', 'node', [path.join(C, 'ci-hub-vocabulary-source.cjs'), '--hub', 'sk-design']); passes('router reach', 'node', [path.join(C, 'ci-router-vocabulary-reach.cjs'), '--hub', 'sk-design']);
+  const C = path.join(DOC, 'sk-create-skill/scripts'); for (const d of [HUB, MODE]) passes('package check ' + path.basename(d), 'python3', [path.join(C, 'package_skill.py'), d, '--check', '--strict']); for (const f of ['ci-leaf-manifest-freshness.cjs', 'ci-skill-root-metadata.cjs', 'ci-skill-derived-freshness.cjs']) passes(f, 'node', [path.join(C, f)]); passes('vocabulary', 'node', [path.join(C, 'ci-hub-vocabulary-source.cjs'), '--hub', 'sk-design']); passes('router reach', 'node', [path.join(C, 'ci-router-vocabulary-reach.cjs'), '--hub', 'sk-design']);
   passes('catalog', 'python3', [path.join(DOC, 'sk-create-feature-catalog/scripts/validate_catalog_package.py'), '--package', 'sk-design/sk-design-loop-artifact']); passes('playbook', 'node', [path.join(DOC, 'sk-create-manual-testing-playbook/scripts/validate-playbook-package.cjs'), '--package', 'sk-design/sk-design-loop-artifact']);
   const v = /^version: ([\d.]+)$/m.exec(read(path.join(MODE, 'SKILL.md'))), log = path.join(MODE, 'changelog', `v${v && v[1]}.md`); ok('a changelog of this version', v && v[1] !== '1.0.4.0' && has(log), log); if (has(log)) passes('its shape', 'python3', [path.join(DOC, 'sk-create-changelog/scripts/check_changelog_shape.py'), log]); ok('the old views are gone from the docs', !/roadmap/i.test(read(path.join(MODE, 'README.md'))));
 }
 function review() {
   const f = path.join(HERE, 'reviews/build.md'); ok('the review is there', has(f)); if (!has(f)) return; const s = read(f), last = (s.match(/^COUNTS.*$/gm) || []).pop(); ok('the reviewer is named', /^Reviewer: .*Mistral 5 Flash.*(high|max)/m.test(s)); ok('no P0 and no P1 is open', last === 'COUNTS p0=0 p1=0', last); ok('it read the present code', s.includes('tree ' + R.codeTree()), R.codeTree());
+  const run = (/^Run: ([\w-]+)$/m.exec(s) || [])[1], j = session(run || 'none'); ok('the run of the reviewer is kept', j.ok, run); ok('the counts are its own words', j.said.includes(last || '-'), last); ok('it was told the present tree', (j.asked + j.results).includes(R.codeTree())); for (const f of ['board.cjs', 'records.cjs', 'page.cjs']) ok('it opened ' + f, j.calls.includes(f)); ok('it only read', j.tools.length > 0 && !j.tools.some((t) => /write|edit|patch|create|delete/i.test(t)), j.tools.join());
 }
 function suites() {
+  const t = path.join(MODE, 'scripts/tests/board.test.cjs'), stub = path.join(L.temp(), 'silent.cjs'); fs.writeFileSync(stub, 'process.exit(0)'); const s = run('node', ['--test', '--test-reporter=tap', t], { env: { ...process.env, BOARD_SCRIPT: stub, NODE_TEST_CONTEXT: undefined } }), all = (s.out.match(/^\s*(?:not )?ok \d+ - \[/gm) || []).length, bad = (s.out.match(/^\s*not ok \d+ - \[/gm) || []).length; ok('the board cases fail without a generator', all >= 30 && bad >= all * 0.7, `${bad} of ${all}`);
   const T = (d) => fs.readdirSync(d).filter((f) => f.endsWith('.test.cjs')).map((f) => path.join(d, f)); for (const [n, d] of [['board', path.join(MODE, 'scripts/tests')], ['loop', path.join(SKILLS, 'system-deep-loop/deep-loop/scripts/tests')], ['goal', path.join(DOC, 'sk-create-goal/scripts/tests')]]) { const r = run('node', ['--test', ...T(d)], { timeout: 1500000 }); ok(n + ' suite', r.code === 0, r.out.split('\n').filter((l) => /✖|not ok/.test(l)).slice(0, 3).join(' | ') || r.out.slice(-200)); }
 }
-// The raw text of everything a fresh agent read, wrote and got back, saved by the lead from the session journal.
+// Everything a fresh agent read, wrote and got back, counted from the journal of its runtime.
 function proof() {
-  const f = path.join(FEATURE, '014-token-proof-and-docs/scratch/proof-run.txt'); ok('the run is kept', has(f)); if (!has(f)) return; const s = read(f), tokens = Math.ceil(Buffer.byteLength(s) / 4); ok('at most 3,000 tokens', tokens <= 3000, tokens); ok('it ran the one command', /board\.cjs show/.test(s) && /^page: /m.test(s)); ok('it wrote no page code', !/<html|<style|<script/i.test(s)); ok('160 items', /^state: 160 items/m.test(s));
+  const j = session('proof'); ok('the run is kept', j.ok); if (!j.ok) return; const tokens = Math.ceil(j.bytes / 4), page = (/page: ([^\s"\\]+)/.exec(j.results) || [])[1] || ''; ok('at most 3,000 tokens', tokens <= 3000, tokens); ok('it got a short order', j.asked.length < 600, j.asked.length); ok('it ran the one command', /board\.cjs show/.test(j.calls)); ok('it wrote no page code', !/<html|<style|<script/i.test(j.calls)); ok('the page is there', has(page), page);
+  big(); const at = L.itemsOf(has(page) ? L.dataOf(page) : null); ok('160 items in the right state', at.length === 160 && at.every((i) => i.state === (want[String(i.id).slice(0, 3)] || {}).state), at.length);
 }
 const CHECKS = { states, details, measure, parts, views, command, refresh, docs, review, suites, proof };
 const name = process.argv[2];

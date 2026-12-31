@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary"
-description: "The operator chose a new look for the board in several rounds. The drawing is done and waits for the last yes."
+description: "The operator chose a new look for the board in several rounds. The drawing is done and approved."
 trigger_phrases:
   - "board redesign implementation summary"
 importance_tier: "normal"
@@ -63,7 +63,7 @@ You see at a glance what runs, what waits for what, who works on it and where th
 <!-- ANCHOR:how-delivered -->
 ## How It Was Delivered
 
-Drafts went to the operator as private pages with pictures. Each round changed the page after their words. Nothing in the mode changed and nothing was pushed.
+Drafts went to the operator as private pages with pictures. Each round changed the page after their words, until they said "Yes, final and start" on 2026-12-31. Nothing in the mode changed and nothing was pushed.
 <!-- /ANCHOR:how-delivered -->
 
 ---
@@ -97,8 +97,7 @@ Drafts went to the operator as private pages with pictures. Each round changed t
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
-1. **The last yes is open.** The operator has not yet said that the page is final.
-2. **Only one browser was used.** Safari and Firefox were not tried.
+1. **Only one browser was used.** Safari and Firefox were not tried.
 <!-- /ANCHOR:limitations -->
 
 ---

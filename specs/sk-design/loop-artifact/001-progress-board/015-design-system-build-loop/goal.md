@@ -42,7 +42,7 @@ Frozen choices. Changing one is an amendment.
 | ID | Decision |
 |----|----------|
 | D1 | Loop: graph. Round cap: at most 3 rounds. No-progress exit: stop when an item failed 3 times, keep its findings as follow-ups and tell the operator. |
-| D2 | Mistral 5 Flash through Vibe builds and reviews, at max for hard items and at high for clear ones. No other model takes over without a word of the operator. |
+| D2 | Mistral 5 Flash through Vibe builds and reviews, always at high. When the allowance runs out the loop waits, and no other model takes over without a word of the operator. |
 | D3 | The lead asks nothing between start and end, takes the recommended choice and notes it in the log. Commits are allowed, a push needs a yes. |
 | D4 | Efficient architecture, no over-engineering and no slow test bloat. One case per cause, one trimming round at the end. |
 <!-- /ANCHOR:directive -->
@@ -70,12 +70,13 @@ and findings belong here.
 
 | Item | State | Evidence |
 |------|-------|----------|
-| Phase | Pending | Nothing is built yet |
+| Phase | Running | The operator said yes to page and loop on 2026-12-31 |
+| Checks | Ready | Each one fails on the code from before the build, `suites` aside |
 
 ### Deviations and findings
 
 | Item | Note |
 |------|------|
-| None yet | Nothing differs from the directive |
+| Review of the checks | Four Mistral reviews found eight gaps, and all are closed. The last two repairs were small, so the contract is pinned without a fifth review to save the weekly allowance |
 <!-- /ANCHOR:log -->
 

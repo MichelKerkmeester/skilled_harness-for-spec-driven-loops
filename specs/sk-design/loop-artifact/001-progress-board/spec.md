@@ -114,7 +114,7 @@ Any deep loop and any parent goal with child goals can have a board that stays r
 | 7 | 007-proof/ | A real loop, real conversations and the existing suites show that the feature works and breaks nothing. | Complete |
 | 8 | 008-loop-board-build/ | One bounded deep loop carries phases 002 to 007 to their proof. | Complete |
 | 9 | 009-review-progress-board-build/ | Two outside models read the whole build and report what a normal user can meet. | Complete |
-| 10 | 010-board-redesign/ | One approved design with five views, two themes and real data. | In Progress |
+| 10 | 010-board-redesign/ | One approved design with five views, two themes and real data. | Complete |
 | 11 | 011-board-data-from-records/ | The records give the whole board, so nobody writes notes to get one. | Planned |
 | 12 | 012-board-design-system/ | The approved design becomes tokens, parts and views the generator joins. | Planned |
 | 13 | 013-one-command-board/ | `/design:board <packet>` brings a page online in three calls. | Planned |

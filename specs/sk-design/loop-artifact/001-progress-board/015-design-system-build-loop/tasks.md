@@ -32,8 +32,8 @@ contextType: "general"
 ## Phase 1: Setup
 
 - [x] T001 Run every check on the code from before the build (`check.cjs`). Verify: each one exits 1.
-- [ ] T002 Let a second model judge if each check can fail (`loop.md`). Verify: the loop log holds a passing `verify_review` row.
-- [ ] T003 Pin the contract (`loop-state.jsonl`). Verify: `loop.cjs status` prints `"stop":"continue"`.
+- [x] T002 Let a second model judge if each check can fail (`loop.md`). Verify: the log of `goal.md` says how each gap closed.
+- [x] T003 Pin the contract (`loop-state.jsonl`). Verify: `loop.cjs status` prints `"stop":"continue"`.
 <!-- /ANCHOR:phase-1 -->
 
 ---

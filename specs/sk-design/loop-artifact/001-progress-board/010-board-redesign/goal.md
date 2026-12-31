@@ -51,8 +51,8 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `node shot.cjs <folder>` prints only `done` on the sample data and on a packet of 159 phases.
-- [ ] The operator said yes to the page.
+- [x] `node shot.cjs <folder>` prints only `done` on the sample data and on a packet of 159 phases.
+- [x] The operator said yes to the page.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -68,7 +68,7 @@ and findings belong here.
 
 | Item | State | Evidence |
 |------|-------|----------|
-| Phase | Pending | Nothing is built yet |
+| Phase | Done | The operator on 2026-12-31: "Yes, final and start" |
 
 ### Deviations and findings
 

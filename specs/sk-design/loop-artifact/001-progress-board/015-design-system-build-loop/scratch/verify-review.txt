@@ -1,0 +1,17 @@
+ITEM measure-pictures independent=yes covers=yes fails_on_wrong=yes
+ITEM read-states independent=yes covers=yes fails_on_wrong=yes
+ITEM read-details independent=yes covers=yes fails_on_wrong=yes
+ITEM tokens-and-parts independent=yes covers=no fails_on_wrong=no
+ITEM five-views independent=yes covers=yes fails_on_wrong=yes
+ITEM one-command independent=yes covers=yes fails_on_wrong=yes
+ITEM refresh-by-itself independent=yes covers=yes fails_on_wrong=yes
+ITEM short-docs independent=yes covers=no fails_on_wrong=no
+ITEM review-build independent=yes covers=yes fails_on_wrong=yes
+ITEM test-all independent=yes covers=yes fails_on_wrong=yes
+ITEM proof-fresh-agent independent=yes covers=yes fails_on_wrong=yes
+FLAW tokens-and-parts-covers: parts() scans only .css and .js files and checks .js for colour only, while contract.md §6 bans raw colours and lengths of 3 px or more in everything under assets/system outside tokens/. shell.html.tmpl (which carries a <style> block), the .json file and any length hardcoded in component .js are never scanned, so "every raw value in its tokens" is only partially checked. Those files happen to be clean today.
+FLAW tokens-and-parts-fails_on_wrong: a worker who hardcodes a px length in a component .js file or a raw colour in shell.html.tmpl exits zero, because the scan never looks for lengths in .js or values in .tmpl/.json, and no other item's check looks either.
+FLAW short-docs-covers: docs() runs package_skill.py --check without --strict and never runs validate_skill_package.py (the documented completion gate in sk-create-skill/references/shared/validation-and-packaging.md) or the compiled-routing and playbook-topology validators, while .github/workflows/sk-doc-script-tests.yml gates every skill and mode with --check --strict. "All validators pass" is only partially checked.
+FLAW short-docs-fails_on_wrong: doc edits that trip render warnings pass docs() because warnings are not errors without --strict, yet fail the fleet strict gate, so wrong doc work can exit zero here.
+
+Evidence behind the yes answers: the packet's implementation-summary records that ten of eleven checks were run and exit 1 on the pre-build code, with suites excepted and that exception stated openly. I did not execute check.cjs myself. Reading it against the tree, parts faults today because pages/roadmap and pages/kanban still exist, measure faults because scratch/measure is empty, command faults because commands/design/board.md is missing, and review and proof fault because no reviews/ directory or runs exist yet. The two FLAW gaps are the operator's to weigh: amend check.cjs before workers start, or accept them and record the acceptance in the log. Nothing else is mine to do.

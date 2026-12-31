@@ -38,7 +38,7 @@ _memory:
 
 **Packet:** sk-design/loop-artifact/001-progress-board/010-board-redesign
 **Level:** 2
-**Status:** In Progress
+**Status:** Complete
 **Date:** 2026-12-31
 <!-- /ANCHOR:metadata -->
 
@@ -52,7 +52,7 @@ One row per criterion. `AC-ID` is stable once written: supersede a criterion, ne
 | AC-ID | REQ | Given / When / Then | Verification | Status | Waiver | Verified-At |
 |-------|-----|---------------------|--------------|--------|--------|-------------|
 | AC-001 | REQ-001 | Given the drawing with sample data and with 159 real phases, When the checks open five views in two themes and two widths, Then they find no script error, no sideways scroll and no pale text | `node shot.cjs <folder>` prints `done`, `node over.cjs` prints `edges done`, both on 2026-12-31 | Met | - | - |
-| AC-002 | REQ-002 | Given the page online, When the operator has seen it, Then they say it is final | Their words in `implementation-summary.md` | Unmet | - | - |
+| AC-002 | REQ-002 | Given the page online, When the operator has seen it, Then they say it is final | `implementation-summary.md` quotes "Yes, final and start" | Met | - | - |
 
 `Verified-At` stays last because `check-completion.sh` reads Status and Waiver by position. When a row turns `Met`, write the commit its evidence was observed at, plus `:<digest12>` when the rule hands one out, so EVIDENCE_STATE_FINGERPRINT can warn once a watched path moves past it.
 
@@ -79,7 +79,7 @@ waiver is treated as an unmet criterion rather than as a pass.
 <!-- ANCHOR:closure -->
 ## 3. CLOSURE STATEMENT
 
-**Closeable:** No, AC-002 waits for the operator
+**Closeable:** Yes
 
 [One sentence: what decides closure now. Name a criterion by id only when it blocks closure.]
 <!-- /ANCHOR:closure -->

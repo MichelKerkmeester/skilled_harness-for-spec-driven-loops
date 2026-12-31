@@ -31,7 +31,7 @@ contextType: "general"
 <!-- ANCHOR:phase-1 -->
 ## Phase 1: Setup
 
-- [ ] T001 Take the pictures of the drawing as the measure (`scratch/measure/`). Verify: five views in two themes and two widths are there.
+- [x] T001 Take the pictures of the drawing as the measure (`scratch/measure/`). Verify: five views in two themes and two widths are there.
 <!-- /ANCHOR:phase-1 -->
 
 ---

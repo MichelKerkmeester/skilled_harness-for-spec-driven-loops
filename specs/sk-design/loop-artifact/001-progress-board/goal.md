@@ -61,7 +61,7 @@ Frozen choices. Changing one is an amendment.
 | D18 | A typed `/design:board` is the yes of D2. A loop or a goal still asks once. |
 | D19 | After the yes a loop item and a save build the board again. An agent only brings it online. |
 | D20 | A board costs an agent at most 3,000 tokens at any packet size. A test guards it. |
-| D21 | Mistral 5 Flash high or max through Vibe builds and reviews in the loop of phase 015. |
+| D21 | Mistral 5 Flash high through Vibe builds and reviews in the loop of phase 015. |
 <!-- /ANCHOR:directive -->
 
 ---
@@ -122,7 +122,7 @@ and findings belong here.
 | Build | Done | 14 of 14 loop items verified, `loop.cjs status` prints `"stop":"done"`. The code stands in `6d280357935` |
 | Proof | Done | 2,150 tests, 20 pictures, eleven conversations and a real loop pass |
 | Review | Done | Four DeepSeek rounds and two Mistral reviews found no P0 and no P1. The report stands in `009-review-progress-board-build/review/review-report.md` |
-| Redesign | In progress | The operator chose the look in several rounds on 2026-12-31. The final yes on the page is open |
+| Redesign | Done | The operator on 2026-12-31: "Yes, final and start" |
 | Design system | Planned | Phases 011 to 015 with goals, a contract and eleven checks that fail on the code of today |
 
 ### Deviations and findings
@@ -143,5 +143,6 @@ and findings belong here.
 | First text of D9 | The page is version Q, approved on 2026-12-30 and frozen in `001-plan-and-page-design/scratch/design/q/template.html`. |
 | First text of D11 | Mistral 5 Flash at max or high through Vibe builds. Astra medium reviews the state reader and the link to the loop runner. |
 | First text of D13 | Until 2026-12-31 06:00 the build runs on without questions. A push, a join and what cannot be undone wait for the operator. |
+| Operator, 2026-12-31 evening | "Yes, final and start" for page and loop, and "mistral cli vibe flash 5 at high level" as the answer to what happens when the Mistral week runs out. Read as: every step on high, and wait when it runs out |
 <!-- /ANCHOR:log -->
 

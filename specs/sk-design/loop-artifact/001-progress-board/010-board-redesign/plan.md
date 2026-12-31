@@ -35,13 +35,13 @@ One script and one style file draw the page from one data object. Pictures and t
 ## 2. QUALITY GATES
 
 ### Definition of Ready
-- [ ] The phase before it met its handoff line in the parent `spec.md`
-- [ ] The operator said yes to the plan
+- [x] The phase before it met its handoff line in the parent `spec.md`
+- [x] The operator said yes to the plan
 
 ### Definition of Done
-- [ ] Every requirement in `spec.md` is met
-- [ ] `node shot.cjs <folder>` prints `done` and `node over.cjs` prints `edges done`.
-- [ ] `validate.sh --strict` on this folder prints `RESULT: PASSED`
+- [x] Every requirement in `spec.md` is met
+- [x] `node shot.cjs <folder>` prints `done` and `node over.cjs` prints `edges done`.
+- [x] `validate.sh --strict` on this folder prints `RESULT: PASSED`
 <!-- /ANCHOR:quality-gates -->
 
 ---
