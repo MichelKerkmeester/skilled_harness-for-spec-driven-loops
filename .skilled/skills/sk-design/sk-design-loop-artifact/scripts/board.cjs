@@ -210,6 +210,7 @@ function buildPageData(place, notes, data, base, pushed) {
     at: localTime(),
     kind: data.kind,
     groups,
+    events: data.events || [],
     other: notes.other || [],
     need: notes.need || [],
     made: notes.made || [],
@@ -229,15 +230,11 @@ function readBoard(place) {
   return { answer, notes, data };
 }
 
-// The items and entries that need a note or evidence but have none. Other work is
-// named by its position, never by its title.
-function missingNotes(data, notes) {
+// The entries that need a note or evidence but have none. An item never owes a
+// written note: its note falls back to the description of its spec. Other work
+// is named by its position, never by its title.
+function missingNotes(notes) {
   const missing = [];
-  for (const g of data.groups) {
-    for (const item of g.items) {
-      if (records.needsNote(item) && !(item.note || '').trim()) missing.push({ kind: 'item', id: item.id, title: item.title });
-    }
-  }
   const other = Array.isArray(notes.other) ? notes.other : [];
   other.forEach((o, i) => {
     if (!o || typeof o !== 'object') return;
@@ -595,14 +592,13 @@ function cmdBuild(args, place) {
   const include = store.checkedInclude(place, answer);
   const data = records.readBoard(place.owner, { notes, include, repoRoot: place.repoRoot });
 
-  // Step 1: a done, running or in review item without a note stops the build, and
-  // so does other work without a note, whatever its state, and done work without evidence.
-  const missing = missingNotes(data, notes);
+  // Step 1: other work without a note stops the build, whatever its state, and
+  // done other work without evidence. An item is never stopped for a missing
+  // note, because its note falls back to the description of its spec.
+  const missing = missingNotes(notes);
   if (missing.length) {
     for (const m of missing) {
-      if (m.kind === 'item') {
-        console.error('item ' + store.showText(m.id, '<id>') + ' has no note; write one with ' + store.repair('note --item ' + store.showText(m.id, '<id>') + ' --text <text>', place.packet));
-      } else if (m.why === 'evidence') {
+      if (m.why === 'evidence') {
         console.error('other work ' + m.pos + ' is done without evidence; add it with ' + store.repair('note --other <title> --state done --text <text> --evidence <text>', place.packet));
       } else {
         console.error('other work ' + m.pos + ' has no note; write one with ' + store.repair('note --other <title> --state <state> --text <text>', place.packet));
@@ -736,8 +732,9 @@ function publishedLocked(args, place, url) {
 }
 
 function cmdTodo(args, place) {
-  const { notes, data } = readBoard(place);
-  const missing = missingNotes(data, notes).filter((m) => m.kind === 'item');
+  const { notes } = readBoard(place);
+  // A missing note never names an item, so todo names nothing for one.
+  const missing = missingNotes(notes).filter((m) => m.kind === 'item');
   if (!missing.length) {
     console.log('nothing to write');
     return;

@@ -211,7 +211,8 @@ function openBuild(owner, options) {
     rel: (dir) => path.relative(base, path.resolve(dir)).split(path.sep).join('/'),
     trees: new Map(),
     texts: new Map(),
-    dirs: new Map()
+    dirs: new Map(),
+    loops: new Map()
   };
 }
 
@@ -317,7 +318,7 @@ function headingTitle(ctx, dir) {
     const heading = /^#{1,6}\s+(.*\S)\s*$/.exec(line.trim());
     if (!heading) continue;
     const colon = heading[1].indexOf(':');
-    const title = (colon < 0 ? heading[1] : heading[1].slice(colon + 1)).trim();
+    const title = (colon < 0 ? heading[1] : heading[1].slice(colon + 1)).replace(/^\s*Phase \d+:/i, '').trim();
     return title || null;
   }
   return null;
@@ -623,7 +624,7 @@ function readLog(dir) {
     if (!stat.isFile()) return null;
     text = fs.readFileSync(file, 'utf8');
   } catch (error) {
-    if (error && error.code === 'ENOENT') return { byLine: new Map(), latest: new Map(), starts: new Map() };
+    if (error && error.code === 'ENOENT') return { byLine: new Map(), latest: new Map(), starts: new Map(), rollbacks: new Map() };
     return null;
   }
   const entries = [];
@@ -650,7 +651,7 @@ function readLog(dir) {
     if (!isWorkRow(row)) continue;
     latest.set(unitKey(row.item, row.area), { row: rollbacks.get(line) || row, line });
   }
-  return { byLine, latest, starts };
+  return { byLine, latest, starts, rollbacks };
 }
 
 function statusContext(status, log) {
@@ -735,13 +736,70 @@ function rawLoopIds(text) {
   return ids;
 }
 
+// The history a loop log tells: every row that moved a unit to a state, in file
+// order. A baseline, a rebind or a final row moves no unit, and a row taken back
+// by a rollback is left to the rollback row that took it.
+function logEvents(log) {
+  const out = [];
+  for (const [line, row] of log.byLine) {
+    if (row.item === undefined || row.item === null) continue;
+    const base = String(row.item);
+    const area = row.area === undefined || row.area === null ? null : String(row.area);
+    const id = area === null ? base : base + '/' + area;
+    if (row.kind === 'started') {
+      const at = text0(row.started_at);
+      if (at) out.push({ id, to: 'running', at });
+      continue;
+    }
+    if (row.kind === 'rollback') {
+      const at = text0(row.ts);
+      if (at) out.push({ id, to: 'review', at });
+      continue;
+    }
+    if (!isWorkRow(row) || log.rollbacks.has(line)) continue;
+    const at = text0(row.ts);
+    if (!at) continue;
+    if (row.status === 'verified') out.push({ id, to: 'done', at });
+    else if (row.status === 'failed' || row.status === 'repaired') out.push({ id, to: 'review', at });
+  }
+  return out;
+}
+
+// The units the log shows in flight: a start that no later work row has closed.
+function flightKeys(log) {
+  const keys = new Set();
+  for (const [key, line] of log.starts) {
+    const last = log.latest.get(key);
+    if (!last || last.line < line) keys.add(key);
+  }
+  return keys;
+}
+
+// The loop of one folder, read once per build: its units, the table cells behind
+// them, the history its log tells and the units the log shows in flight.
 function readLoop(ctx, dir) {
+  if (ctx.loops.has(dir)) return ctx.loops.get(dir);
+  const read = readLoopInner(ctx, dir);
+  ctx.loops.set(dir, read);
+  return read;
+}
+
+function readLoopInner(ctx, dir) {
   const text = record(ctx, path.join(dir, 'loop.md'), dir).text;
-  if (text === null) return { folderUnknown: true, reason: 'the loop table cannot be read' };
-  if (typeof parseLoop !== 'function') return { folderUnknown: true, reason: 'the loop runner is missing' };
+  if (text === null) return { folderUnknown: true, reason: 'the loop table cannot be read', events: [], flight: new Set() };
+  if (typeof parseLoop !== 'function') return { folderUnknown: true, reason: 'the loop runner is missing', events: [], flight: new Set() };
   const parsed = parseLoop(text);
-  if (!parsed || typeof parsed !== 'object') return { folderUnknown: true, reason: 'the loop table cannot be read' };
+  if (!parsed || typeof parsed !== 'object') return { folderUnknown: true, reason: 'the loop table cannot be read', events: [], flight: new Set() };
   const items = arrayOf(parsed.items).filter((item) => item && typeof item.id === 'string' && item.id);
+  // The cells a row gives its item: what it waits for, who runs it, its evidence bar.
+  const table = new Map();
+  for (const item of items) {
+    table.set(item.id, {
+      after: arrayOf(item.after).map((id) => String(id)),
+      executor: typeof item.executor === 'string' ? item.executor : '',
+      evidenceBar: typeof item.evidenceBar === 'string' ? item.evidenceBar : ''
+    });
+  }
   const repeat = parsed.repeat && arrayOf(parsed.repeat.areas).length > 0 ? parsed.repeat : null;
   const repeating = new Set(repeat ? arrayOf(repeat.items) : []);
   const makeUnits = (ids) => {
@@ -755,22 +813,25 @@ function readLoop(ctx, dir) {
     }
     return units;
   };
+  const log = readLog(dir);
+  const events = log ? logEvents(log) : [];
+  const flight = log ? flightKeys(log) : new Set();
   const status = runStatus(dir);
   if (status === null) {
     // The runner refuses. Every row with a readable id gives an unknown item,
-    // including rows the parser dropped, so each still decides its phase.
+    // including rows the parser dropped. A row that works on a phase gives it
+    // no state then: the phase answers to its own record.
     const ids = items.map((item) => item.id);
     for (const id of rawLoopIds(text)) if (!ids.includes(id)) ids.push(id);
-    if (ids.length === 0) return { folderUnknown: true, reason: 'the loop table names no item' };
-    return { units: makeUnits(ids).map((unit) => ({ ...unit, state: 'unknown', reason: 'the loop runner refuses the packet' })) };
+    if (ids.length === 0) return { folderUnknown: true, reason: 'the loop table names no item', events, flight };
+    return { refused: true, table, events, flight, units: makeUnits(ids).map((unit) => ({ ...unit, state: 'unknown', reason: 'the loop runner refuses the packet' })) };
   }
   // A loop whose table cannot be read gives one unknown row for the folder.
-  if (items.length === 0) return { folderUnknown: true, reason: 'the loop table names no item' };
+  if (items.length === 0) return { folderUnknown: true, reason: 'the loop table names no item', events, flight };
   const units = makeUnits(items.map((item) => item.id));
-  const log = readLog(dir);
-  if (log === null) return { units: units.map((unit) => ({ ...unit, state: 'unknown', reason: 'the loop log cannot be read' })) };
+  if (log === null) return { table, events: [], flight: new Set(), units: units.map((unit) => ({ ...unit, state: 'unknown', reason: 'the loop log cannot be read' })) };
   const context = statusContext(status, log);
-  return { units: units.map((unit) => ({ ...unit, ...combineUnit(unit, context) })) };
+  return { table, events, flight, units: units.map((unit) => ({ ...unit, ...combineUnit(unit, context) })) };
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -826,21 +887,121 @@ function noteOf(notes, id) {
   return entry && typeof entry === 'object' ? entry : {};
 }
 
-function makeRow(ctx, id, decided, rowPath, fallbackTitle) {
+// The first sentence of the description in the front matter of a spec, at most
+// 200 characters: the note an item carries when no note was written for it.
+function descriptionNote(ctx, dir) {
+  const text = record(ctx, path.join(dir, 'spec.md'), dir).text;
+  if (text === null) return '';
+  const matter = /^---\r?\n([\s\S]*?)\r?\n---/.exec(text);
+  if (!matter) return '';
+  const match = /^description\s*:\s*(.+?)\s*$/m.exec(matter[1]);
+  if (!match) return '';
+  let value = match[1];
+  if (value.length > 1 && ((value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'")))) {
+    value = value.slice(1, -1);
+  }
+  // A template line nobody filled in says nothing about the work.
+  if (/YOUR_?VALUE_?HERE/.test(value)) return '';
+  const sentence = /^(.*?[.!?])(\s|$)/.exec(value);
+  return (sentence ? sentence[1] : value).slice(0, 200);
+}
+
+// The main documents a folder holds, in the order the contract names them.
+const MAIN_DOCUMENTS = ['spec.md', 'plan.md', 'tasks.md', 'goal.md', 'loop.md', 'decision-record.md', 'implementation-summary.md', 'acceptance-criteria.md'];
+
+function mainFiles(ctx, dir) {
+  return MAIN_DOCUMENTS.filter((name) => !record(ctx, path.join(dir, name), dir).missing);
+}
+
+// An executor cell names an agent by a model of a known family, with its effort
+// behind it and its command line before or after it, as in Mistral 5 Flash max
+// through Vibe or cli-opencode deepseek-v4.1-flash max. A cell can name several.
+const MODEL = /\b(GPT|Opus|Sonnet|Haiku|Fable|Mistral|DeepSeek|Muse|GLM|Gemini)\b((?:[- ](?:v?\d+(?:\.\d+)*|flash|ember|astra|large|pro|mini)\b)*)/gi;
+const FAMILY = { gpt: 'GPT', deepseek: 'DeepSeek', glm: 'GLM' };
+const COMMAND_LINES = { vibe: 'Vibe', 'mistral-vibe': 'Vibe', opencode: 'OpenCode', codex: 'Codex', 'claude-code': 'Claude Code', pi: 'Pi' };
+const EFFORT = /^(?:\s+(?:worker|reviewer)\s+at)?[ #]+((?:low|medium|high|xhigh|max)(?: or (?:low|medium|high|xhigh|max))?)\b/i;
+const ROLES = [['builder', /\b(?:build|implement|write)/i], ['reviewer', /\b(?:review|look|judge)/i], ['designer', /\b(?:design|draw)/i]];
+
+const capital = (word) => word.charAt(0).toUpperCase() + word.slice(1);
+
+function agentsOf(cell) {
+  const text = String(cell == null ? '' : cell);
+  const found = [...text.matchAll(MODEL)].filter((match) => text.slice(match.index - 4, match.index) !== 'cli-');
+  return found.map((match, at) => {
+    const from = at > 0 ? found[at - 1].index + found[at - 1][0].length : 0;
+    const before = text.slice(from, match.index);
+    const tail = text.slice(match.index + match[0].length, at + 1 < found.length ? found[at + 1].index : text.length);
+    const effort = EFFORT.exec(tail);
+    const cli = /\b(?:through|via)\s+(?:cli-)?([a-z-]+)/i.exec(tail) || /\bcli-([a-z-]+)\s+(?:[\w-]+\/)?$/i.exec(before);
+    const words = tail.split(/[,;]/)[0];
+    const role = ROLES.map(([name, verb]) => [name, words.search(verb)]).filter((entry) => entry[1] >= 0).sort((a, b) => a[1] - b[1])[0];
+    const family = match[1].toLowerCase();
+    const version = match[2].replace(/^[- ]/, '').split(/[- ]/).filter(Boolean).map(capital).join(' ');
+    return {
+      model: (FAMILY[family] || capital(family)) + (version ? (family === 'gpt' ? '-' : ' ') + version : ''),
+      effort: effort ? effort[1].toLowerCase() : '',
+      cli: cli ? COMMAND_LINES[cli[1].toLowerCase()] || cli[1] : '',
+      role: role ? role[0] : ''
+    };
+  });
+}
+
+// One agent stands once in a list, and it works now when one of its rows is in flight.
+function addAgents(list, cell, on) {
+  for (const agent of agentsOf(cell)) {
+    const same = list.find((a) => a.model === agent.model && a.effort === agent.effort && a.cli === agent.cli && a.role === agent.role);
+    if (same) same.on = same.on || on;
+    else list.push({ ...agent, on });
+  }
+  return list;
+}
+
+// The ids an item waits for: the id of a row that merged into a phase becomes
+// the id of that phase, an item never waits for itself, and no id stands twice.
+function afterIds(list, ownId, mergeMap) {
+  const out = [];
+  for (const raw of list) {
+    const id = mergeMap.get(raw) || raw;
+    if (id === ownId || out.includes(id)) continue;
+    out.push(id);
+  }
+  return out;
+}
+
+function makeRow(ctx, id, decided, dir, shape) {
   const entry = noteOf(ctx.notes, id);
+  const written = typeof entry.note === 'string' && entry.note.trim() ? entry.note : '';
   const row = {
     id,
-    title: typeof entry.title === 'string' && entry.title.trim() ? entry.title : fallbackTitle,
+    title: shape.title,
+    label: shape.label || '',
     state: decided.state,
-    parts: []
+    note: written || descriptionNote(ctx, dir),
+    after: shape.after || [],
+    agents: shape.agents || [],
+    parts: [],
+    path: ctx.rel(dir),
+    files: mainFiles(ctx, dir)
   };
   if (decided.flag) row.flag = decided.flag;
-  row.note = typeof entry.note === 'string' ? entry.note : '';
   if (decided.state === 'unknown' && decided.reason) row.reason = decided.reason;
   if (decided.proof) row.proof = decided.proof;
   if (decided.at) row.at = decided.at;
-  row.path = rowPath;
   return row;
+}
+
+// A part is a folder below the phase, read from its own records, or a row of a
+// loop below the phase, read from the loop.
+function partOf(ctx, part) {
+  if (part.dir) {
+    return { title: titleOfBuild(ctx, part.dir), state: phaseRecord(ctx, part.dir).state, path: ctx.rel(part.dir) };
+  }
+  const unit = part.unit;
+  return {
+    title: unit.area === null ? unit.baseId : unit.baseId + '/' + unit.area,
+    state: unit.state,
+    path: ctx.rel(part.loop)
+  };
 }
 
 // The items a tie names: the row or item with that id, else every item with that name.
@@ -861,55 +1022,69 @@ function tiedUnits(tieId, entries, loops) {
 }
 
 // A loop item named like a phase folder, with or without its number, decides that phase.
+// An id that holds the folder number after letters works on the phase too, as
+// q075-swift-alignment works on 075-anything and build-110 on 110-anything.
 // The phase stands beside the loop folder or under it, never in a far branch.
 function matchesPhase(baseId, phaseDir, loopDir) {
   const parent = path.dirname(phaseDir);
   if (parent !== loopDir && parent !== path.dirname(loopDir)) return false;
   const name = path.basename(phaseDir);
-  return baseId === name || baseId === name.replace(/^\d+[-_]/, '');
+  if (baseId === name || baseId === name.replace(/^\d+[-_]/, '')) return true;
+  const number = /^\d+/.exec(name);
+  if (!number) return false;
+  return new RegExp('[a-zA-Z][-_]?' + number[0] + '(?![0-9])').test(baseId);
 }
 
 // The walk carries `item`: the phase entry when dir is an item or a part below
-// one, and null at an owner, a loop or a container. A numbered folder below a
-// phase is a part of that phase and never an item; a loop below keeps its rows
-// as items, so it is walked like any loop.
+// one, and null at a folder that is opened or named with include. Only the
+// loop.md of such a folder gives items; a loop below an item gives its rows as
+// parts of that item. A numbered folder below a phase is a part of that phase
+// and never an item.
 function walkFolder(ctx, dir, prefix, walk, chain, item) {
   const kids = childPhases(ctx, dir).map((kid) => ({ dir: kid, loop: namesLoop(kid) }));
-  const loops = kids.filter((kid) => kid.loop);
-  const below = kids.filter((kid) => !kid.loop);
   if (item) {
-    // Parts of a part flatten into the list of the phase above them.
-    for (const kid of below) {
-      item.parts.push(kid.dir);
+    for (const kid of kids) {
+      item.parts.push({ dir: kid.dir });
       walkFolder(ctx, kid.dir, prefix.concat([folderNumber(kid.dir)]), walk, chain.concat([folderNumber(kid.dir)]), item);
     }
-  } else if (below.length > 0) {
+    if (namesLoop(dir)) addLoopParts(ctx, item, dir);
+    return;
+  }
+  if (kids.length > 0) {
     const group = { kind: 'phase', dir, id: folderNumber(dir), title: titleOfBuild(ctx, dir), path: ctx.rel(dir), items: [], chain: chain.slice() };
     walk.groups.push(group);
-    for (const kid of below) {
+    for (const kid of kids) {
       const entry = {
         dir: kid.dir,
         id: prefix.concat([folderNumber(kid.dir)]).join('/'),
         group,
         deciders: [],
         chain: chain.concat([folderNumber(kid.dir)]),
-        parts: []
+        parts: [],
+        agents: [],
+        merges: []
       };
       walk.phases.push(entry);
       walkFolder(ctx, kid.dir, prefix.concat([folderNumber(kid.dir)]), walk, chain.concat([folderNumber(kid.dir)]), entry);
     }
   }
-  // A parent folder with its own loop.md gives both groups. The loop group
-  // takes another id when a phase group stands beside it, so no two groups
-  // share an id and a filter on one never includes the other.
+  // A parent folder with its own loop.md gives both groups when phases stand
+  // beside the loop, so no two groups share an id.
   if (namesLoop(dir)) {
-    const id = below.length > 0 ? folderNumber(dir) + '-loop' : folderNumber(dir);
+    const id = kids.length > 0 ? folderNumber(dir) + '-loop' : folderNumber(dir);
     const group = { kind: 'loop', dir, id, title: titleOfBuild(ctx, dir), path: ctx.rel(dir), items: [], chain: chain.slice() };
     walk.groups.push(group);
     walk.loops.push({ dir, group, chain });
   }
-  for (const kid of loops) {
-    walkFolder(ctx, kid.dir, prefix.concat([folderNumber(kid.dir)]), walk, chain.concat([folderNumber(kid.dir)]), null);
+}
+
+// The rows of a loop below an item are parts of that item, never items of their own.
+function addLoopParts(ctx, item, dir) {
+  const read = readLoop(ctx, dir);
+  for (const unit of read.units || []) {
+    item.parts.push({ loop: dir, unit });
+    const info = read.table ? read.table.get(unit.baseId) : null;
+    if (info) addAgents(item.agents, info.executor, read.flight.has(unitKey(unit.baseId, unit.area)));
   }
 }
 
@@ -987,40 +1162,113 @@ function addTies(ctx, walk, entries) {
 // ─────────────────────────────────────────────────────────────────────────────
 
 function assemble(ctx, walk) {
-  // A loop item named like a phase folder decides that phase and keeps no row of its own.
+  // A row of an opened loop that works on a phase is one item with that phase.
+  // It gives the phase what it waits for and who runs it, and its state while
+  // the runner answers; when the runner refuses, the own record decides.
   const entries = [];
+  const merges = [];
   for (const loop of walk.loops) {
     loop.read = readLoop(ctx, loop.dir);
     for (const [baseId, units] of groupBy(loop.read.units || [], (unit) => unit.baseId)) {
       const target = walk.phases.find((phase) => matchesPhase(baseId, phase.dir, loop.dir));
-      if (target) target.deciders.push(combineDeciders(units));
-      else entries.push({ baseId, units, loop });
+      if (target) {
+        if (!loop.read.refused) target.deciders.push(combineDeciders(units));
+        const merge = { baseId, units, loop, phase: target };
+        merges.push(merge);
+        target.merges.push(merge);
+      } else {
+        entries.push({ baseId, units, loop });
+      }
     }
   }
   giveIds(walk, entries);
   addTies(ctx, walk, entries);
+
+  // The id of a row that merged into a phase becomes the id of that phase.
+  const mergeMap = new Map();
+  for (const merge of merges) mergeMap.set(merge.baseId, merge.phase.id);
+
+  // The history of the board: the loop logs, with the ids the items carry now.
+  const events = [];
+  for (const loop of walk.loops) {
+    const ids = new Map();
+    for (const entry of entries) {
+      if (entry.loop !== loop) continue;
+      for (const unit of entry.units) ids.set(unitKey(unit.baseId, unit.area), unit.id);
+    }
+    for (const merge of merges) {
+      if (merge.loop !== loop) continue;
+      for (const unit of merge.units) {
+        ids.set(unitKey(unit.baseId, unit.area), merge.phase.id + (unit.area === null ? '' : '/' + unit.area));
+      }
+    }
+    for (const event of loop.read.events || []) {
+      const slash = event.id.indexOf('/');
+      const base = slash < 0 ? event.id : event.id.slice(0, slash);
+      const area = slash < 0 ? null : event.id.slice(slash + 1);
+      events.push({ id: ids.get(unitKey(base, area)) || event.id, to: event.to, at: event.at });
+    }
+  }
 
   // Loop items that decide a phase replace its own record. A numbered folder
   // below the phase is a part of it, read from its own records, never an item;
   // the state of a part never moves the state of its phase.
   for (const phase of walk.phases) {
     const deciders = phase.deciders.length > 0 ? phase.deciders : [phaseRecord(ctx, phase.dir)];
-    const row = makeRow(ctx, phase.id, combineDeciders(deciders), ctx.rel(phase.dir), titleOfBuild(ctx, phase.dir));
-    row.parts = phase.parts.map((dir) => ({ title: titleOfBuild(ctx, dir), state: phaseRecord(ctx, dir).state, path: ctx.rel(dir) }));
+    const decided = combineDeciders(deciders);
+    const after = [];
+    const agents = phase.agents;
+    for (const merge of phase.merges) {
+      const info = merge.loop.read.table ? merge.loop.read.table.get(merge.baseId) : null;
+      if (!info) continue;
+      for (const id of afterIds(info.after, phase.id, mergeMap)) if (!after.includes(id)) after.push(id);
+      addAgents(agents, info.executor, merge.units.some((unit) => merge.loop.read.flight.has(unitKey(unit.baseId, unit.area))));
+    }
+    const row = makeRow(ctx, phase.id, decided, phase.dir, {
+      title: path.basename(phase.dir),
+      label: headingTitle(ctx, phase.dir) || '',
+      after,
+      agents
+    });
+    row.parts = phase.parts.map((part) => partOf(ctx, part));
     phase.group.items.push(row);
+    // The dates in the records give the history of a phase its own record decides.
+    if (phase.deciders.length === 0 && typeof decided.at === 'string' && decided.at) {
+      events.push({ id: phase.id, to: decided.state, at: decided.at });
+    }
   }
   for (const { dir, group, read } of walk.loops) {
-    if (read.folderUnknown) group.items.push(makeRow(ctx, path.basename(dir), { state: 'unknown', reason: read.reason }, ctx.rel(dir), titleOfBuild(ctx, dir)));
+    if (read.folderUnknown) {
+      group.items.push(
+        makeRow(ctx, path.basename(dir), { state: 'unknown', reason: read.reason }, dir, {
+          title: path.basename(dir),
+          label: headingTitle(ctx, dir) || '',
+          after: [],
+          agents: []
+        })
+      );
+    }
   }
-  for (const { units, loop } of entries) {
-    for (const unit of units) loop.group.items.push(makeRow(ctx, unit.id, unit, ctx.rel(loop.dir), humanize(unit.baseId)));
+  for (const { baseId, units, loop } of entries) {
+    const info = loop.read.table ? loop.read.table.get(baseId) : null;
+    for (const unit of units) {
+      const row = makeRow(ctx, unit.id, unit, loop.dir, {
+        title: unit.id,
+        label: info ? info.evidenceBar : '',
+        after: info ? afterIds(info.after, unit.id, mergeMap) : [],
+        agents: info ? addAgents([], info.executor, loop.read.flight.has(unitKey(unit.baseId, unit.area))) : []
+      });
+      loop.group.items.push(row);
+    }
   }
+
+  events.sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0));
 
   const filled = walk.groups.filter((group) => group.items.length > 0);
   const has = (kind) => filled.some((group) => group.kind === kind);
   const kind = has('loop') ? (has('phase') ? 'loop and goals' : 'loop') : 'goals';
   const phases = walk.phases.map((phase) => ({ id: phase.id, name: path.basename(phase.dir) }));
-  return { kind, phases, groups: filled.map(({ id, title, path: folder, items }) => ({ id, title, path: folder, items })) };
+  return { kind, phases, groups: filled.map(({ id, title, path: folder, items }) => ({ id, title, path: folder, items })), events };
 }
 
 function includeDirs(include, base) {
@@ -1035,7 +1283,7 @@ function includeDirs(include, base) {
  *
  * @param {string} owner - Folder that owns the board
  * @param {Object} [options] - Notes, include folders and roots of the build
- * @returns {{kind: string, phases: Object[], groups: Object[]}} The board data
+ * @returns {{kind: string, phases: Object[], groups: Object[], events: Object[]}} The board data
  */
 function readBoard(owner, options) {
   const opts = options || {};
@@ -1050,18 +1298,8 @@ function readBoard(owner, options) {
   return assemble(ctx, walk);
 }
 
-/**
- * A build needs a note for every item that is done, running or in review.
- *
- * @param {Object} item - Board item
- * @returns {boolean} True when the item needs a note
- */
-function needsNote(item) {
-  return Boolean(item) && (item.state === 'done' || item.state === 'running' || item.state === 'review');
-}
-
 // ─────────────────────────────────────────────────────────────────────────────
 // 9. EXPORTS
 // ─────────────────────────────────────────────────────────────────────────────
 
-module.exports = { readBoard, needsNote, titleOf };
+module.exports = { readBoard, titleOf };

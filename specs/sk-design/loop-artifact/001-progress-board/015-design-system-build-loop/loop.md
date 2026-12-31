@@ -26,6 +26,7 @@ The rules stand in `goal.md` and what must come out stands in `contract.md`. Eac
 
 protected: specs/sk-design/loop-artifact/001-progress-board/015-design-system-build-loop/check.cjs, specs/sk-design/loop-artifact/001-progress-board/015-design-system-build-loop/contract.md, specs/sk-design/loop-artifact/001-progress-board/008-loop-board-build/checks/lib.cjs, specs/sk-design/loop-artifact/001-progress-board/008-loop-board-build/checks/rest.cjs
 baseline: skip test-all because the suites also pass on the code from before the build
+baseline: skip read-states because the lead started the worker before the runner measured, and the check shows 18 faults on the code of 1594a85f294
 failure cap: 3
 
 ## How the lead works
@@ -34,6 +35,7 @@ failure cap: 3
 - Give a worker its item, `contract.md`, the spec of its phase and its files. Not more.
 - Every worker runs on high. When the Mistral allowance runs out the loop waits, and no other model takes over.
 - Read the effort and the model in the session journal after each run, never in the summary of the worker.
+- Run `loop.cjs next` before each start, because it measures the state from before the work.
 - Commit after each verified item. `review-build` reads committed code.
 - Export `LOOP_VERIFY_TIMEOUT_MS=1700000` before `test-all`.
 - While a worker runs, look in every 15 minutes.

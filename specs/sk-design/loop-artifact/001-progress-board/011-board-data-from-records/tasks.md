@@ -31,7 +31,7 @@ contextType: "general"
 <!-- ANCHOR:phase-1 -->
 ## Phase 1: Setup
 
-- [ ] T001 List the cause of each unknown phase on the test packet (`scratch/unknown-causes.md`). Verify: the counts add up to the unknown count.
+- [x] T001 List the cause of each unknown phase on the test packet (`scratch/unknown-causes.md`). Verify: the counts add up to the unknown count.
 - [x] T002 Make a small invented packet with one folder per cause (`.skilled/skills/sk-design/sk-design-loop-artifact/scripts/tests/records.test.cjs`). Verify: the new cases fail before the change.
 <!-- /ANCHOR:phase-1 -->
 
@@ -41,8 +41,8 @@ contextType: "general"
 ## Phase 2: Implementation
 
 - [x] T003 Read the status forms of T001 (`.skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/records.cjs`). Verify: the cases of T002 pass.
-- [ ] T004 Take the note from the record when none is written (`.skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/records.cjs`). Verify: `board.cjs todo` names no item on a packet without notes.
-- [ ] T005 Add parts, order, events and agents (`.skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/records.cjs`). Verify: one case per field passes.
+- [x] T004 Take the note from the record when none is written (`.skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/records.cjs`). Verify: `board.cjs todo` names no item on a packet without notes.
+- [x] T005 Add parts, order, events and agents (`.skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/records.cjs`). Verify: one case per field passes.
 <!-- /ANCHOR:phase-2 -->
 
 ---
@@ -50,8 +50,8 @@ contextType: "general"
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Verification
 
-- [ ] T006 Read the test packet again. Verify: the count shows at most 5 unknown phases and 0 needed notes.
-- [ ] T007 Run all tests of the mode (`.skilled/skills/sk-design/sk-design-loop-artifact/scripts/tests/`). Verify: the suite prints `fail 0`.
+- [x] T006 Read the test packet again. Verify: the count shows at most 5 unknown phases and 0 needed notes.
+- [x] T007 Run all tests of the mode (`.skilled/skills/sk-design/sk-design-loop-artifact/scripts/tests/`). Verify: the suite prints `fail 0`.
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -59,9 +59,9 @@ contextType: "general"
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]`
-- [ ] No `[B]` blocked tasks remaining
-- [ ] Manual verification passed
+- [x] All tasks marked `[x]`
+- [x] No `[B]` blocked tasks remaining
+- [x] Manual verification passed
 <!-- /ANCHOR:completion -->
 
 ---

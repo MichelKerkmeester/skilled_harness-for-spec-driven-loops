@@ -589,23 +589,21 @@ case_('[loop-state] a loop without a state log is all open', async () => {
   }
 });
 
-case_('[loop-state] a loop item named like a phase folder decides that phase', async () => {
+case_('[loop-state] a row of the opened loop that works on a phase is one item with it', async () => {
   const dir = space();
   try {
-    const loop = P + '/003-loop';
-    const r = await repo(dir, { ...parent(P), ...phase(P + '/002-share', 'Share it', 'Draft'), ...loopPacket(loop, ['share', 'other']) });
+    const r = await repo(dir, { ...loopPacket(P, ['share', 'other']), ...phase(P + '/002-share', 'Share it', 'Draft') });
     const packet = path.join(r, P);
     await board(r, packet, 'set', '--answer', 'local');
-    await loopOk(r, path.join(r, loop), 'rebind', '--no-review');
-    await finish(r, path.join(r, loop), 'share');
-    await board(r, packet, 'note', '--item', '002', '--text', 'decided by the loop');
+    await loopOk(r, packet, 'rebind', '--no-review');
+    await finish(r, packet, 'share');
     const b = await board(r, packet, 'build');
     assert.strictEqual(b.code, 0, b.err);
     const d = dataIn(r, 'overview');
     const ph = item(d, '002');
     assert.ok(ph && ph.state === 'done' && ph.proof === 'verified by the loop', JSON.stringify(ph));
-    assert.ok(!item(d, 'share'), 'the loop item keeps no row of its own');
-    assert.ok(!item(d, '003'), 'the loop folder is no phase row');
+    assert.ok(!item(d, 'share'), 'the row keeps no item of its own');
+    assert.strictEqual(ph.title, '002-share', 'the title is the folder name: ' + ph.title);
     const other = item(d, 'other');
     assert.ok(other && other.state === 'open', JSON.stringify(other));
   } finally {
@@ -616,8 +614,7 @@ case_('[loop-state] a loop item named like a phase folder decides that phase', a
 case_('[loop-state] an item tied to a phase decides it together and keeps its row', async () => {
   const dir = space();
   try {
-    const loop = P + '/003-loop';
-    const r = await repo(dir, { ...parent(P), ...phase(P + '/001-one', 'One', 'Complete'), ...loopPacket(loop, ['last']) });
+    const r = await repo(dir, { ...loopPacket(P, ['last']), ...phase(P + '/001-one', 'One', 'Complete') });
     const packet = path.join(r, P);
     await board(r, packet, 'set', '--answer', 'local');
     const n = await board(r, packet, 'note', '--item', 'last', '--text', 'tied to the phase', '--phase', '001-one');
@@ -696,7 +693,7 @@ case_('[unknown] a loop table that cannot be read gives one unknown row', async 
 });
 
 // ---- Notes
-case_('[notes] a running item without a note stops the build and names the item', async () => {
+case_('[notes] a running item without a note builds, because the note is optional', async () => {
   const dir = space();
   try {
     const r = await repo(dir, loopPacket(L, ['import-files']));
@@ -706,8 +703,9 @@ case_('[notes] a running item without a note stops the build and names the item'
     await loopOk(r, packet, 'next');
     await loopOk(r, packet, 'start', '--item', 'import-files', '--owner', 'case');
     const b = await board(r, packet, 'build');
-    assert.strictEqual(b.code, 1, 'the build stops: ' + b.code + ' ' + b.out);
-    assert.ok(b.err.includes('import-files') && /note/i.test(b.err), 'the refusal names the item: ' + b.err);
+    assert.strictEqual(b.code, 0, 'the build needs no written note: ' + b.code + ' ' + b.err);
+    const it = item(dataIn(r, 'overview'), 'import-files');
+    assert.ok(it && it.state === 'running', JSON.stringify(it));
   } finally {
     gone(dir);
   }
@@ -895,7 +893,7 @@ case_('[text] a dollar amp in a note reaches the page as text', async () => {
   }
 });
 
-case_('[text] a script tag in a title shows as text and never as markup', async () => {
+case_('[text] a script tag in a spec title shows as text and never as markup', async () => {
   const dir = space();
   try {
     const tag = '<' + 'script' + '>' + 'alert' + '(1)' + '<' + '/script' + '>';
@@ -907,7 +905,8 @@ case_('[text] a script tag in a title shows as text and never as markup', async 
     const f = pageFile(r, 'overview');
     assert.ok(f, 'the build writes a page');
     const d = dataOf(f);
-    assert.ok(item(d, '001') && item(d, '001').title === 'One ' + tag, 'the title survives as text: ' + JSON.stringify(item(d, '001')));
+    const it = item(d, '001');
+    assert.ok(it && it.title === '001-one' && it.label === 'One ' + tag, 'the label survives as text: ' + JSON.stringify(it));
     const raw = fs.readFileSync(f, 'utf8');
     assert.ok(raw.includes('\\u003c'), 'every less than sign is escaped in the data');
     assert.ok(!raw.includes('<' + 'script' + '>' + 'alert'), 'no live tag stands in the page');
@@ -1001,7 +1000,7 @@ case_('[names] a folder below a phase is a part of it and no item', async () => 
   }
 });
 
-case_('[names] two loops that share an id take their folder number in front', async () => {
+case_('[names] two loop folders under one owner are two cards with their rows as parts', async () => {
   const dir = space();
   try {
     const A = P + '/001-alpha';
@@ -1011,15 +1010,17 @@ case_('[names] two loops that share an id take their folder number in front', as
     await board(r, packet, 'set', '--answer', 'local');
     const b = await board(r, packet, 'build');
     assert.strictEqual(b.code, 0, b.err);
-    const ids = itemsOf(dataIn(r, 'overview')).map((i) => i.id);
-    assert.ok(ids.includes('001/same') && ids.includes('002/same'), ids.join());
-    assert.strictEqual(new Set(ids).size, ids.length, 'every id stands once: ' + ids.join());
+    const d = dataIn(r, 'overview');
+    const items = itemsOf(d);
+    assert.deepStrictEqual(items.map((i) => i.id), ['001', '002'], JSON.stringify(items.map((i) => i.id)));
+    assert.deepStrictEqual(item(d, '001').parts.map((p) => p.title), ['same', 'x'], JSON.stringify(item(d, '001').parts));
+    assert.deepStrictEqual(item(d, '002').parts.map((p) => p.title), ['same', 'y'], JSON.stringify(item(d, '002').parts));
   } finally {
     gone(dir);
   }
 });
 
-case_('[names] a loop item title comes from its id', async () => {
+case_('[names] a loop item is titled by its id and labelled by its evidence bar', async () => {
   const dir = space();
   try {
     const r = await repo(dir, loopPacket(L, ['import-files']));
@@ -1028,13 +1029,14 @@ case_('[names] a loop item title comes from its id', async () => {
     const b = await board(r, packet, 'build');
     assert.strictEqual(b.code, 0, b.err);
     const it = item(dataIn(r, 'overview'), 'import-files');
-    assert.ok(it && it.title === 'Import files', JSON.stringify(it));
+    assert.ok(it && it.title === 'import-files', JSON.stringify(it));
+    assert.strictEqual(it.label, 'the file import-files exists', JSON.stringify(it));
   } finally {
     gone(dir);
   }
 });
 
-case_('[names] a phase title and path come from its spec', async () => {
+case_('[names] a phase is titled by its folder and labelled by its spec', async () => {
   const dir = space();
   try {
     const r = await repo(dir, { ...parent(P), ...phase(P + '/001-one', 'Photo archive', 'Draft') });
@@ -1043,7 +1045,7 @@ case_('[names] a phase title and path come from its spec', async () => {
     const b = await board(r, packet, 'build');
     assert.strictEqual(b.code, 0, b.err);
     const it = item(dataIn(r, 'overview'), '001');
-    assert.ok(it && it.title === 'Photo archive' && it.path === P + '/001-one', JSON.stringify(it));
+    assert.ok(it && it.title === '001-one' && it.label === 'Photo archive' && it.path === P + '/001-one', JSON.stringify(it));
   } finally {
     gone(dir);
   }
@@ -1334,7 +1336,7 @@ case_('[publish] a live page behind the stored hash shows behind and current aga
 });
 
 // ---- Todo
-case_('[todo] todo names exactly the items without a note', async () => {
+case_('[todo] todo names nothing because of a missing note', async () => {
   const dir = space();
   try {
     const r = await repo(dir, { ...parent(P), ...phase(P + '/001-one', 'One', 'Complete'), ...phase(P + '/002-two', 'Two', 'Draft') });
@@ -1342,8 +1344,8 @@ case_('[todo] todo names exactly the items without a note', async () => {
     await board(r, packet, 'set', '--answer', 'local');
     const x = await board(r, packet, 'todo');
     assert.strictEqual(x.code, 0, x.err);
-    assert.ok(/^001: \S/m.test(x.out), 'the done item without a note is named: ' + JSON.stringify(x.out));
-    assert.ok(!/^002: /m.test(x.out), 'the open item needs no note: ' + JSON.stringify(x.out));
+    assert.ok(/nothing to write/.test(x.out), 'a missing note names nothing: ' + JSON.stringify(x.out));
+    assert.ok(!/^001: /m.test(x.out), 'the done item without a note is not named: ' + JSON.stringify(x.out));
   } finally {
     gone(dir);
   }
@@ -1417,7 +1419,7 @@ case_('[keep-old-page] a refused build keeps the old page bytes', async () => {
   }
 });
 
-case_('[keep-old-page] a build that refuses a missing note keeps the old page', async () => {
+case_('[keep-old-page] a build after new work without notes writes a new page', async () => {
   const dir = space();
   try {
     const r = await repo(dir, loopPacket(L, ['import-files', 'find-faces']));
@@ -1425,7 +1427,6 @@ case_('[keep-old-page] a build that refuses a missing note keeps the old page', 
     await board(r, packet, 'set', '--answer', 'local');
     await loopOk(r, packet, 'rebind', '--no-review');
     await finish(r, packet, 'import-files');
-    await board(r, packet, 'note', '--item', 'import-files', '--text', 'done and noted');
     const b = await board(r, packet, 'build');
     assert.strictEqual(b.code, 0, b.err);
     const f = pageFile(r, 'overview');
@@ -1433,9 +1434,10 @@ case_('[keep-old-page] a build that refuses a missing note keeps the old page', 
     const good = fs.readFileSync(f, 'utf8');
     await finish(r, packet, 'find-faces');
     const x = await board(r, packet, 'build');
-    assert.strictEqual(x.code, 1, 'the second build stops on the missing note: ' + x.code);
-    assert.ok(x.err.includes('find-faces'), 'the refusal names the item: ' + x.err);
-    assert.strictEqual(fs.readFileSync(f, 'utf8'), good, 'the old page stands');
+    assert.strictEqual(x.code, 0, 'the second build needs no note either: ' + x.code + ' ' + x.err);
+    assert.notStrictEqual(fs.readFileSync(f, 'utf8'), good, 'the page is written again');
+    const it = item(dataIn(r, 'overview'), 'find-faces');
+    assert.ok(it && it.state === 'done', 'the new work stands on the page: ' + JSON.stringify(it));
   } finally {
     gone(dir);
   }

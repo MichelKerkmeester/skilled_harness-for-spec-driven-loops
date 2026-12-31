@@ -83,6 +83,7 @@ function loopPacket(dir, ids) {
 }
 const parent = (dir) => ({ [dir + '/spec.md']: spec('Board', 'Draft'), [dir + '/goal.md']: goal(' ') });
 const rotationGoal = goal(' ', '| D2 | Loop: rotation. Round cap: at most 3 rotations. No-progress exit: stop after 3 failures. |\n');
+const listGoal = goal(' ', '| D2 | Loop: list. Round cap: at most 3 rounds. No-progress exit: stop after 3 failures. |\n');
 const rotationLoop = LOOP_HEAD + '| test | | local agent | yes | the file test exists | test -f done/test |\n\nrepeat: test over A, B\n';
 // The no-progress case stops after two failures instead of three, to save rounds
 const cappedLoop = rotationLoop + 'failure cap: 2\n';
@@ -277,22 +278,27 @@ case_('[texts] every fixture text decides its phase', async () => {
   const outside = item(d, '018');
   assert.ok(outside && outside.title !== 'Secret Project: hidden', 'the outside heading does not enter: ' + JSON.stringify(outside));
 });
-// ---- A loop file that cannot be read, and rows the runner drops
-case_('[loop-file] an unreadable loop and dropped rows still decide their phases', async () => {
+// ---- A loop below the owner gives parts, never items
+case_('[loop-file] a loop below the owner gives parts, and every phase answers to its own record', async () => {
   const r = await sharedRepo();
   const d = readBoard(path.join(r, B2), { notes: {}, repoRoot: r });
-  assert.strictEqual(stateOf(d, '001'), 'unknown', 'the truncated ship row still decides its phase: ' + stateOf(d, '001'));
-  assert.strictEqual(stateOf(d, '005'), 'unknown', 'the row after a blank line still decides its phase: ' + stateOf(d, '005'));
-  const dangling = item(d, '003-one');
-  assert.ok(dangling && dangling.state === 'unknown', 'an unreadable loop is one unknown row: ' + JSON.stringify(dangling));
-  assert.ok(!item(d, '003'), 'the folder is not an ordinary phase: ' + JSON.stringify(itemsOf(d).map((i) => i.id)));
+  assert.strictEqual(stateOf(d, '001'), 'done', 'the dropped row decides nothing: ' + stateOf(d, '001'));
+  assert.strictEqual(stateOf(d, '005'), 'done', 'the row after a blank line decides nothing: ' + stateOf(d, '005'));
+  const loop = item(d, '002');
+  assert.ok(loop, 'the loop folder is one item: ' + JSON.stringify(itemsOf(d).map((i) => i.id)));
+  assert.strictEqual(loop.state, 'running', 'its own record decides: ' + loop.state);
+  assert.deepStrictEqual(loop.parts.map((p) => p.title), ['alpha', 'ship', 'ship2'], 'the rows are its parts: ' + JSON.stringify(loop.parts));
+  assert.ok(loop.parts.every((p) => p.state === 'unknown'), 'a refused loop gives unknown parts: ' + JSON.stringify(loop.parts));
+  const dangling = item(d, '003');
+  assert.ok(dangling && dangling.state === 'done', 'an unreadable loop leaves the own record: ' + JSON.stringify(dangling));
+  assert.deepStrictEqual(dangling.parts, [], 'an unreadable loop gives no parts');
+  assert.ok(!item(d, '003-one'), 'the folder is no row of its own: ' + JSON.stringify(itemsOf(d).map((i) => i.id)));
 });
-// ---- Loops that share an id keep unique rows, and ties survive them
-case_('[shared-ids] shared ids keep unique rows and their ties', async () => {
+// ---- Loop folders below the owner are cards of their own, and a tie to a row
+// that is no item counts as unknown, so its phase is never Done
+case_('[shared-ids] two loop folders are two cards, and an unanswered tie holds the phase unknown', async () => {
   const r = await sharedRepo();
   const owner = path.join(r, B3);
-  // A note under the short id ties the phase but copies no text to the new ids,
-  // and a note under a prefixed id still finds its own row
   const notes = {
     items: {
       test: { note: 'the old note', title: 'Old title', phase: '001-one' },
@@ -301,44 +307,45 @@ case_('[shared-ids] shared ids keep unique rows and their ties', async () => {
   };
   const d = readBoard(owner, { notes, repoRoot: r });
   const ids = itemsOf(d).map((i) => i.id);
-  assert.strictEqual(new Set(ids).size, ids.length, 'every id stands once: ' + ids.join());
-  assert.strictEqual(ids.filter((i) => i.endsWith('test')).length, 2, 'both test items have a row: ' + ids.join());
-  assert.strictEqual(stateOf(d, '001'), 'open', 'the tied open items hold the phase open: ' + stateOf(d, '001'));
-  for (const i of itemsOf(d)) {
-    assert.ok(i.note !== 'the old note' && i.title !== 'Old title', 'the short id copies nothing to ' + i.id);
+  assert.deepStrictEqual(ids, ['001', '002', '003'], 'the folders are the items: ' + ids.join());
+  for (const id of ['002', '003']) {
+    const card = item(d, id);
+    assert.ok(card.parts.some((p) => p.title === 'test'), 'the row is a part of ' + id + ': ' + JSON.stringify(card.parts));
   }
-  const prefixed = itemsOf(d).find((i) => i.id.startsWith('002/'));
-  assert.ok(prefixed && prefixed.note === 'tied note', 'the prefixed note reaches its row: ' + JSON.stringify(prefixed));
+  assert.ok(!itemsOf(d).some((i) => i.id.endsWith('test')), 'no row is an item: ' + ids.join());
+  assert.strictEqual(stateOf(d, '001'), 'unknown', 'the unanswered tie prevents Done: ' + stateOf(d, '001'));
 });
-case_('[shared-ids] two nested loops under different parents get different ids', async () => {
+case_('[shared-ids] a loop below a phase flattens into the parts of that phase', async () => {
   const r = await sharedRepo();
   const d = readBoard(path.join(r, B3B), { notes: {}, repoRoot: r });
   const ids = itemsOf(d).map((i) => i.id);
-  assert.strictEqual(new Set(ids).size, ids.length, 'every id stands once: ' + ids.join());
-  assert.strictEqual(ids.filter((i) => i.endsWith('test')).length, 2, 'both test items have a row: ' + ids.join());
-  const groupIds = d.groups.map((g) => g.id);
-  assert.strictEqual(new Set(groupIds).size, groupIds.length, 'no two groups share an id: ' + groupIds.join());
+  assert.deepStrictEqual(ids, ['001', '002'], 'the parents are the items: ' + ids.join());
+  for (const id of ['001', '002']) {
+    const card = item(d, id);
+    assert.ok(card.parts.some((p) => p.title === 'test'), 'the nested row is a part of ' + id + ': ' + JSON.stringify(card.parts));
+    assert.ok(card.parts.some((p) => /001-loop$/.test(p.path)), 'the loop folder is a part too: ' + JSON.stringify(card.parts));
+  }
+  assert.strictEqual(d.groups.length, 1, 'one group holds both cards: ' + JSON.stringify(d.groups.map((g) => g.id)));
 });
-// ---- A tie survives the loss of the prefix, and an unreadable loop keeps its tie unknown
-case_('[tied] a tie survives without the prefix and an unreadable loop keeps it unknown', async () => {
+// ---- A tie to a row that is no item is never answered, so it holds the phase unknown
+case_('[tied] a tie to a row below the owner keeps the phase unknown', async () => {
   const r = await sharedRepo();
   const solo = readBoard(path.join(r, B6), { notes: { items: { '002/test': { note: 'tied note', title: null, phase: '001-one' } } }, repoRoot: r });
-  assert.strictEqual(stateOf(solo, '001'), 'open', 'the tie holds without the second loop: ' + stateOf(solo, '001'));
+  assert.strictEqual(stateOf(solo, '001'), 'unknown', 'the tie names no item on the board: ' + stateOf(solo, '001'));
   const broken = readBoard(path.join(r, B5), { notes: { items: { test: { note: 'tied note', title: null, phase: '001-one' } } }, repoRoot: r });
-  assert.strictEqual(stateOf(broken, '001'), 'unknown', 'the unresolved tie prevents Done: ' + stateOf(broken, '001'));
+  assert.strictEqual(stateOf(broken, '001'), 'unknown', 'an unreadable loop answers no tie: ' + stateOf(broken, '001'));
 });
 // ---- Every row and every group gets its own id
-case_('[ids] a loop item and an included phase that collide get unique ids', async () => {
+case_('[ids] a phase and a loop folder keep their ids, and an included phase collides once', async () => {
   const r = await sharedRepo();
   const owner = path.join(r, B4);
   let d = readBoard(owner, { notes: { items: { '001': { note: 'phase note', title: null, phase: null } } }, repoRoot: r });
   let ids = itemsOf(d).map((i) => i.id);
-  assert.strictEqual(new Set(ids).size, ids.length, 'every row id stands once: ' + ids.join());
+  assert.deepStrictEqual(ids, ['001', '002'], 'the phase and the loop folder are the items: ' + ids.join());
   const phaseRow = item(d, '001');
-  const loopRow = itemsOf(d).find((i) => i.id !== '001' && i.id.endsWith('001'));
-  assert.ok(phaseRow && loopRow, 'both rows stand: ' + ids.join());
   assert.strictEqual(phaseRow.note, 'phase note', 'the note reaches the phase row');
-  assert.ok(loopRow.note !== 'phase note', 'the note does not reach the loop row: ' + loopRow.note);
+  const loopCard = item(d, '002');
+  assert.ok(loopCard.parts.some((p) => p.title === '001'), 'the row named like the phase is a part: ' + JSON.stringify(loopCard.parts));
   const incl = (notes) => readBoard(path.join(r, B7), { notes, repoRoot: r, include: [INC] });
   d = incl({});
   ids = itemsOf(d).map((i) => i.id);
@@ -385,9 +392,8 @@ async function verifyArea(r, packet, area, p0, fixed) {
 case_('[tied] a verified tied item makes a draft phase done', async () => {
   const dir = space();
   try {
-    const D = P + '/002-loop';
-    const r = await repo(dir, { ...parent(P), ...phase(P + '/001-one', 'One', 'Draft'), ...loopPacket(D, ['last']) });
-    const packet = path.join(r, D);
+    const r = await repo(dir, { ...loopPacket(P, ['last']), ...phase(P + '/001-one', 'One', 'Draft') });
+    const packet = path.join(r, P);
     await loopOk(r, packet, 'rebind', '--no-review');
     await finish(r, packet, 'last');
     const d = readBoard(path.join(r, P), { notes: { items: { last: { note: 'tied and verified', title: null, phase: '001-one' } } }, repoRoot: r });
@@ -399,15 +405,13 @@ case_('[tied] a verified tied item makes a draft phase done', async () => {
 case_('[rotation] a new round is open and a tie covers the areas', async () => {
   const dir = space();
   try {
-    const D = P + '/002-loop';
     const r = await repo(dir, {
-      ...parent(P),
-      ...phase(P + '/001-one', 'One', 'Complete'),
-      [D + '/spec.md']: spec('Import loop', 'In Progress'),
-      [D + '/goal.md']: rotationGoal,
-      [D + '/loop.md']: rotationLoop,
+      [P + '/spec.md']: spec('Import loop', 'In Progress'),
+      [P + '/goal.md']: rotationGoal,
+      [P + '/loop.md']: rotationLoop,
+      ...phase(P + '/001-one', 'One', 'Complete')
     });
-    const packet = path.join(r, D);
+    const packet = path.join(r, P);
     await loopOk(r, packet, 'rebind', '--no-review');
     const notes = { items: { test: { note: 'tied note', title: null, phase: '001-one' } } };
     // Round one: both areas verified, so the runner opens them again for round two
@@ -428,14 +432,12 @@ case_('[rotation] a new round is open and a tie covers the areas', async () => {
 case_('[no-progress] a failed unit outside the open list shows failed, not unknown', async () => {
   const dir = space();
   try {
-    const D = P + '/002-loop';
     const r = await repo(dir, {
-      ...parent(P),
-      [D + '/spec.md']: spec('Import loop', 'In Progress'),
-      [D + '/goal.md']: rotationGoal,
-      [D + '/loop.md']: cappedLoop,
+      [P + '/spec.md']: spec('Import loop', 'In Progress'),
+      [P + '/goal.md']: rotationGoal,
+      [P + '/loop.md']: cappedLoop
     });
-    const packet = path.join(r, D);
+    const packet = path.join(r, P);
     await loopOk(r, packet, 'rebind', '--no-review');
     // Round one: both areas verified, with findings and fixes recorded
     for (const [area, p0, fixed] of [['A', '1', '1'], ['B', '0', '0']]) await verifyArea(r, packet, area, p0, fixed);
@@ -516,23 +518,18 @@ test('[phase-state] an unfinished or split record is never done', () => {
   }
 });
 
-test('[ties] a tie to a lost item does not move to its namesake in another loop', () => {
+test('[ties] a tie to an item the opened loop does not hold keeps the phase unknown', () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'board-records-'));
   try {
     const parent = 'specs/001-parent';
-    const files = { ...phase(parent + '/001-ship', 'Ship', 'Complete'), ...loopPacket(parent + '/002-alpha', ['test']), ...loopPacket(parent + '/003-beta', ['test']), [parent + '/spec.md']: spec('Parent', 'Phase Parent') };
-    files[parent + '/002-alpha/loop.md'] = '';
+    const files = { ...loopPacket(parent, ['real']), ...phase(parent + '/001-ship', 'Ship', 'Complete') };
     for (const [file, text] of Object.entries(files)) {
       fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
       fs.writeFileSync(path.join(root, file), text);
     }
     const ship = (tie) => readBoard(path.join(root, parent), { repoRoot: root, notes: { items: { [tie]: { phase: '001-ship' } } } }).groups[0].items[0].state;
-    assert.deepStrictEqual([ship('002/test'), ship('003/test'), ship('test')], ['unknown', 'open', 'open']);
-    // A child loop with the same number as its lost parent loop is a namesake too
-    fs.renameSync(path.join(root, parent, '003-beta'), path.join(root, parent, '002-alpha/002-beta'));
-    assert.strictEqual(ship('002/test'), 'unknown');
-    fs.writeFileSync(path.join(root, parent, '002-alpha/loop.md'), files[parent + '/003-beta/loop.md'].replaceAll('test', 'build'));
-    assert.strictEqual(ship('002/test'), 'unknown');
+    assert.strictEqual(ship('ghost'), 'unknown', 'a tie to no row prevents Done, whatever the own record says');
+    assert.strictEqual(ship('real'), 'open', 'a tie to a real row decides the phase');
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
@@ -636,6 +633,198 @@ test('[parts] a part keeps the guards and never moves the state of its phase', (
     assert.deepStrictEqual(item(d, '001').parts.map((p) => p.state), ['done']);
     assert.strictEqual(stateOf(d, '002'), 'done', 'a part in review does not move the parent: ' + stateOf(d, '002'));
     assert.deepStrictEqual(item(d, '002').parts.map((p) => p.state), ['review'], 'an open box in a part is not done');
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+// ---- An agent is named only by what the cell says
+case_('[agents] the forms real loop tables use, and no agent without a name', async () => {
+  const dir = space();
+  try {
+    const cells = [
+      ['cli-opencode deepseek-v4.1-flash max', [['DeepSeek V4.1 Flash', 'max', 'OpenCode', '']]],
+      ['Sonnet 5.6 medium builds, one at a time, the main session joins', [['Sonnet 5.6', 'medium', '', 'builder']]],
+      ['Muse Ember max through opencode builds, one Sonnet medium reviews', [['Muse Ember', 'max', 'OpenCode', 'builder'], ['Sonnet', 'medium', '', 'reviewer']]],
+      ['cli-mistral-vibe mistral-5-flash lanes', [['Mistral 5 Flash', '', 'Vibe', '']]],
+      ['the main session joins', []]
+    ];
+    const r = await repo(dir, {
+      [P + '/spec.md']: spec('Agents', 'In Progress'),
+      [P + '/goal.md']: listGoal,
+      [P + '/loop.md']: LOOP_HEAD + cells.map(([cell], n) => `| row-${n} | | ${cell} | yes | a file | test -f done/${n} |\n`).join('')
+    });
+    const d = readBoard(path.join(r, P), { notes: {}, repoRoot: r });
+    cells.forEach(([cell, want], n) => {
+      assert.deepStrictEqual(item(d, 'row-' + n).agents.map((a) => [a.model, a.effort, a.cli, a.role]), want, cell);
+    });
+  } finally {
+    gone(dir);
+  }
+});
+
+// ---- A row of the opened loop that works on a phase is one item with that phase
+case_('[merge] a row that works on a phase is one item with it', async () => {
+  const dir = space();
+  try {
+    const r = await repo(dir, {
+      [P + '/spec.md']: spec('Import loop', 'In Progress'),
+      [P + '/goal.md']: listGoal,
+      [P + '/loop.md']:
+        LOOP_HEAD +
+        '| q075-swift-alignment | | Mistral 5 Flash max through Vibe | yes | the file q075 exists | test -f done/q075 |\n' +
+        '| build-110 | q075-swift-alignment | GPT-6.3 Astra medium through Codex | yes | the file build exists | test -f done/build |\n' +
+        '| plain-row | build-110, q075-swift-alignment | the lead of this loop | yes | the file plain exists | test -f done/plain |\n',
+      ...phase(P + '/075-anything', 'Any thing', 'Complete'),
+      ...phase(P + '/110-other', 'Other', 'Complete')
+    });
+    const packet = path.join(r, P);
+    await loopOk(r, packet, 'rebind', '--no-review');
+    const d = readBoard(path.join(r, P), { notes: {}, repoRoot: r });
+    const ids = itemsOf(d).map((i) => i.id).sort();
+    assert.deepStrictEqual(ids, ['075', '110', 'plain-row'], 'one item per phase and one for the plain row: ' + ids.join());
+    const wave = item(d, '075');
+    assert.strictEqual(wave.state, 'open', 'the runner answers, so the row state decides: ' + wave.state);
+    assert.strictEqual(wave.title, '075-anything', 'the title is the folder name: ' + wave.title);
+    assert.deepStrictEqual(
+      wave.agents.map((a) => [a.model, a.effort, a.cli, a.on]),
+      [['Mistral 5 Flash', 'max', 'Vibe', false]],
+      JSON.stringify(wave.agents)
+    );
+    const other = item(d, '110');
+    assert.deepStrictEqual(other.after, ['075'], 'a merged row id becomes the phase id: ' + JSON.stringify(other.after));
+    assert.deepStrictEqual(other.agents.map((a) => a.model), ['GPT-6.3 Astra'], JSON.stringify(other.agents));
+    const plain = item(d, 'plain-row');
+    assert.deepStrictEqual(plain.after, ['110', '075'], 'after holds item ids, without doubles: ' + JSON.stringify(plain.after));
+    assert.deepStrictEqual(plain.agents, [], 'the lead names no agent: ' + JSON.stringify(plain.agents));
+    assert.strictEqual(plain.title, 'plain-row', 'a loop row is titled by its id: ' + plain.title);
+    assert.strictEqual(plain.label, 'the file plain exists', 'its label is the evidence bar: ' + plain.label);
+  } finally {
+    gone(dir);
+  }
+});
+
+case_('[merge] when the runner refuses, the own record of the phase decides', async () => {
+  const dir = space();
+  try {
+    const r = await repo(dir, {
+      [P + '/spec.md']: spec('Import loop', 'In Progress'),
+      [P + '/goal.md']: listGoal,
+      [P + '/loop.md']:
+        LOOP_HEAD +
+        '| alpha | | local agent | yes | the file alpha exists | test -f done/alpha |\n' +
+        '| build-110 | alpha | Mistral 5 Flash max through Vibe | yes | the file build exists | test -f done/build |\n',
+      ...phase(P + '/110-other', 'Other', 'Complete')
+    });
+    const packet = path.join(r, P);
+    await loopOk(r, packet, 'rebind', '--no-review');
+    // The table changes after the approval, so the runner refuses the packet.
+    const md = path.join(r, P, 'loop.md');
+    fs.writeFileSync(md, fs.readFileSync(md, 'utf8').replace('the file build exists', 'the file build is present'));
+    const d = readBoard(path.join(r, P), { notes: {}, repoRoot: r });
+    const other = item(d, '110');
+    assert.ok(other, 'the phase is still one item: ' + JSON.stringify(itemsOf(d).map((i) => i.id)));
+    assert.strictEqual(other.state, 'done', 'the own record decides: ' + other.state);
+    assert.deepStrictEqual(other.after, ['alpha'], 'the row still gives what it waits for: ' + JSON.stringify(other.after));
+    assert.strictEqual(other.agents[0] && other.agents[0].model, 'Mistral 5 Flash', 'the row still gives its agent: ' + JSON.stringify(other.agents));
+    assert.strictEqual(stateOf(d, 'alpha'), 'unknown', 'a plain row reads unknown on a refusal: ' + stateOf(d, 'alpha'));
+    assert.ok(!item(d, 'build-110'), 'the merged row keeps no item of its own');
+  } finally {
+    gone(dir);
+  }
+});
+
+case_('[parts] a phase folder with its own loop is one card and its rows are parts', async () => {
+  const dir = space();
+  try {
+    const wave = P + '/001-wave';
+    const r = await repo(dir, {
+      [P + '/spec.md']: spec('Card', 'Draft'),
+      ...phase(wave, 'Wave', 'In Progress'),
+      [wave + '/goal.md']: listGoal,
+      [wave + '/loop.md']:
+        LOOP_HEAD +
+        '| step-a | | local agent | yes | the file step-a exists | test -f done/step-a |\n' +
+        '| step-b | step-a | local agent | yes | the file step-b exists | test -f done/step-b |\n'
+    });
+    const d = readBoard(path.join(r, P), { notes: {}, repoRoot: r });
+    const ids = itemsOf(d).map((i) => i.id);
+    assert.deepStrictEqual(ids, ['001'], 'the phase is one item: ' + ids.join());
+    const card = item(d, '001');
+    assert.strictEqual(card.state, 'running', 'its own record decides: ' + card.state);
+    assert.deepStrictEqual(card.parts.map((p) => p.title), ['step-a', 'step-b'], 'the rows are its parts: ' + JSON.stringify(card.parts));
+    assert.deepStrictEqual(card.parts.map((p) => p.state), ['open', 'open'], 'the parts carry the loop reading: ' + JSON.stringify(card.parts));
+    assert.deepStrictEqual(card.parts.map((p) => p.path), [wave, wave], 'a row part points at its loop folder');
+    assert.ok(card.files.includes('loop.md'), 'the loop document is named: ' + JSON.stringify(card.files));
+  } finally {
+    gone(dir);
+  }
+});
+
+test('[fields] the title is the folder name, the label the spec title, the note the description', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'board-records-'));
+  try {
+    const parent = 'specs/001-fields';
+    const described = (description) =>
+      '---\ndescription: "' + description + '"\ntitle: "Feature Specification: Real title"\n---\n# Feature Specification: Real title\n\n| Field | Value |\n|-------|-------|\n| **Status** | Draft |\n';
+    const files = {
+      [parent + '/spec.md']: spec('Fields', 'Draft'),
+      [parent + '/001-one/spec.md']: described('First sentence here. Second sentence follows.'),
+      [parent + '/001-one/plan.md']: '# Plan\n',
+      [parent + '/001-one/tasks.md']: '# Tasks\n',
+      [parent + '/002-two/spec.md']: described('A written note wins over this description.'),
+      [parent + '/003-three/spec.md']: described('x'.repeat(250) + '. Tail.')
+    };
+    write(root, files);
+    const d = readBoard(path.join(root, parent), { notes: { items: { '002': { note: 'written note' } } }, repoRoot: root });
+    const one = item(d, '001');
+    assert.strictEqual(one.title, '001-one', 'the title is the folder name: ' + one.title);
+    assert.strictEqual(one.label, 'Real title', 'the label is the title of the spec: ' + one.label);
+    assert.strictEqual(one.note, 'First sentence here.', 'the note is the first sentence: ' + one.note);
+    assert.deepStrictEqual(one.files, ['spec.md', 'plan.md', 'tasks.md'], 'the documents that exist: ' + JSON.stringify(one.files));
+    assert.strictEqual(one.path, parent + '/001-one', 'the path stands from the repository root: ' + one.path);
+    assert.strictEqual(item(d, '002').note, 'written note', 'a written note wins over the description');
+    assert.strictEqual(item(d, '003').note.length, 200, 'the note stops at 200 characters: ' + item(d, '003').note.length);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+case_('[events] the log gives the history of an item in order of time', async () => {
+  const dir = space();
+  try {
+    const D = P + '/002-loop';
+    const r = await repo(dir, loopPacket(D, ['alpha', 'beta']));
+    const packet = path.join(r, D);
+    await loopOk(r, packet, 'rebind', '--no-review');
+    await loopOk(r, packet, 'next');
+    await loopOk(r, packet, 'start', '--item', 'alpha', '--owner', 'case');
+    fs.mkdirSync(path.join(r, 'done'), { recursive: true });
+    fs.writeFileSync(path.join(r, 'done', 'alpha'), 'v1');
+    await loopOk(r, packet, 'record', '--item', 'alpha', '--run');
+    const d = readBoard(path.join(r, D), { notes: {}, repoRoot: r });
+    const pairs = (d.events || []).map((e) => [e.id, e.to]);
+    assert.deepStrictEqual(pairs, [['alpha', 'running'], ['alpha', 'done']], 'the history of alpha: ' + JSON.stringify(d.events));
+    assert.ok((d.events || []).every((e) => typeof e.at === 'string' && e.at.length > 0), 'every event carries its time');
+    const ats = (d.events || []).map((e) => e.at);
+    assert.deepStrictEqual(ats, ats.slice().sort(), 'the events stand in order of time: ' + JSON.stringify(ats));
+  } finally {
+    gone(dir);
+  }
+});
+
+test('[events] the date in a record gives the event of a phase its own record decides', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'board-records-'));
+  try {
+    const parent = 'specs/001-dated';
+    const files = {
+      [parent + '/spec.md']: spec('Dated', 'Draft'),
+      [parent + '/001-one/spec.md']:
+        '---\ntitle: "Feature Specification: One"\nlast_updated_at: "2027-01-02"\n---\n# Feature Specification: One\n\n| Field | Value |\n|-------|-------|\n| **Status** | Draft |\n'
+    };
+    write(root, files);
+    const d = readBoard(path.join(root, parent), { repoRoot: root });
+    assert.deepStrictEqual(d.events, [{ id: '001', to: 'open', at: '2027-01-02' }], 'the record date is the event: ' + JSON.stringify(d.events));
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }

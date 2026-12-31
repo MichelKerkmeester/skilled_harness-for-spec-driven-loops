@@ -924,7 +924,7 @@ case_('[notes] a wrong phase or a short id is refused with what is meant', async
       assert.strictEqual((await board(r, owner, 'note', '--item', '001', '--text', text)).code, 0);
       assert.strictEqual((await board(r, owner, 'build')).code, code, text);
     }
-    assert.match((await note('003')).err, /did you mean 002\/003\?/);
+    assert.strictEqual((await note('003')).code, 1, 'a part of a phase takes no note of its own');
   } finally {
     gone(r);
   }
