@@ -1,108 +1,11 @@
-/* ───────────────────────────────────────────────────────────────────
-   MODULE: Board Base
-   ─────────────────────────────────────────────────────────────────── */
-
-/* What every element starts from: the browser defaults taken away, the page text and the one
-   focus ring. */
-* {
-  box-sizing: border-box;
-}
-
-html {
-  /* A link to a part of the page stops under the bar, not behind it. */
-  --scroll-clear: 112px;
-  scroll-padding-top: var(--scroll-clear);
-  -webkit-text-size-adjust: 100%;
-}
-
-body {
-  margin: 0;
-  background: var(--background-base);
-  color: var(--text-primary);
-  font: var(--body);
-  /* A long folder path breaks instead of pushing the page wider than the screen. */
-  overflow-wrap: anywhere;
-  -webkit-tap-highlight-color: transparent;
-}
-
-h1,
-h2,
-h3,
-p,
-ul,
-dl,
-dd {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-h1 {
-  font: var(--pane-title);
-}
-
-h2,
-h3 {
-  font: var(--body);
-  font-weight: 600;
-}
-
-strong {
-  font-weight: 600;
-}
-
-a {
-  color: var(--accent-text);
-  text-decoration: none;
-}
-
-button,
-select {
-  font: inherit;
-  color: inherit;
-}
-
-button {
-  cursor: pointer;
-  background: none;
-  border: 0;
-  padding: 0;
-  text-align: left;
-}
-
-/* A part that sets its own display would otherwise show again while it is hidden. */
-[hidden] {
-  display: none !important;
-}
-
-/* ───── Focus ───── */
-
-:focus-visible {
-  outline: var(--focus-ring) solid var(--accent-text);
-  outline-offset: var(--focus-gap);
-  border-radius: var(--corner-button);
-}
-
-/* The panel script sets data-pointer after a tap and removes it on a key press. */
-:root[data-pointer] :focus-visible {
-  outline: none;
-}
-
-main:focus {
-  outline: none;
-}
-
-/* The part a link led to. It takes focus from a script, so the ring is asked for by name. */
-:root:not([data-pointer]) .is-target:focus-visible {
-  outline: var(--focus-ring) solid var(--accent-text);
-  outline-offset: var(--focus-gap);
-  border-radius: var(--corner-button);
-}
-
-/* ───── Phone ───── */
-
-@media (max-width: 620px) {
-  html {
-    --scroll-clear: 136px;
-  }
-}
+*{box-sizing:border-box;margin:0}html{-webkit-text-size-adjust:100%}[hidden]{display:none!important}
+body{min-height:100vh;background:var(--canvas);color:var(--ink);font:var(--w) var(--t-m)/1.45 var(--sans);-webkit-font-smoothing:antialiased}
+button,select,input{font:inherit;color:inherit}button{background:none;border:0;padding:0;text-align:left;cursor:pointer}
+a{color:inherit;text-decoration:none}ul,ol{list-style:none;padding:0}b,strong,dt,th{font-weight:var(--w-b)}
+h1,h2,h3{font-size:var(--t-m);font-weight:var(--w-b);line-height:1.3;letter-spacing:-.01em}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}main:focus{outline:0}
+.mono{font:var(--w) var(--t-xs)/1.4 var(--mono);color:var(--muted);font-variant-numeric:tabular-nums}
+.muted{color:var(--ink-2)}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.waiting{--c:var(--waiting);--ct:var(--waiting-text);--soft:var(--waiting-soft)}.ready{--c:var(--ready);--ct:var(--ready-text);--soft:var(--ready-soft)}.running{--c:var(--running);--ct:var(--running-text);--soft:var(--running-soft)}.review{--c:var(--review);--ct:var(--review-text);--soft:var(--review-soft)}.trouble{--c:var(--trouble);--ct:var(--trouble-text);--soft:var(--trouble-soft)}.done{--c:var(--done);--ct:var(--done-text);--soft:var(--done-soft)}
+.t{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.phead h2,.node .title,.link .t{overflow-wrap:anywhere}

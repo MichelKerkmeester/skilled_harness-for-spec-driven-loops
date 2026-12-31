@@ -28,29 +28,24 @@ const MARGIN = 16;
 
 // The page, the view and the element of each picture. Without an element the window is drawn.
 const PICTURES = {
-  'atoms/base': { page: DESIGN, at: '#buttons .inline', focus: '#buttons .button' },
-  'atoms/text': { page: BOARD, at: '.summary-text' },
-  'atoms/icon': { page: DESIGN, at: '#state-icons .inline' },
-  'atoms/button': { page: DESIGN, at: '#buttons .inline' },
-  'atoms/tag': { page: DESIGN, at: '#tags .inline' },
-  'atoms/meter': { page: DESIGN, at: '#progress .meter' },
-  'atoms/select': { page: BOARD, view: 'kanban', at: '.select' },
-  'molecules/item-row': { page: DESIGN, at: '#item-rows .box' },
-  'molecules/fact': { page: BOARD, view: 'decisions', at: '.history section' },
-  'molecules/list-box': { page: DESIGN, at: '#nothing-to-show .box' },
-  'molecules/fold-list': { page: BOARD, view: 'overview', at: '.results .tier-3' },
-  'molecules/question': { page: DESIGN, at: '#question .question' },
-  'molecules/section': { page: BOARD, at: '#trouble' },
-  'molecules/page-head': { page: BOARD, view: 'kanban', at: '.page-head' },
-  'organisms/bar': { page: BOARD, at: '.bar' },
-  'organisms/panel': { page: BOARD, view: 'overview', at: 'dialog', press: '#trouble .row' },
-  'organisms/roadmap-group': { page: DESIGN, at: '#roadmap-group .group' },
-  'organisms/route': { page: BOARD, view: 'roadmap', at: '.route' },
-  'organisms/lane': { page: BOARD, view: 'kanban', at: '.lane.review' },
+  'atoms/base': { page: DESIGN, at: '#specimen-base' },
+  'atoms/icon': { page: DESIGN, at: '#specimen-icons' },
+  'atoms/tag': { page: DESIGN, at: '#specimen-tags' },
+  'atoms/meter': { page: DESIGN, at: '#specimen-meter' },
+  'atoms/button': { page: DESIGN, at: '#specimen-buttons' },
+  'atoms/element': { page: BOARD, view: 'board', at: '.card' },
+  'molecules/card': { page: DESIGN, at: '#specimen-card' },
+  'molecules/line': { page: DESIGN, at: '#specimen-line' },
+  'organisms/lead': { page: BOARD, view: 'overview', at: '.figs' },
+  'organisms/lanes': { page: BOARD, view: 'board', at: '.lanes' },
+  'organisms/panel': { page: BOARD, view: 'board', at: 'dialog', press: '.card' },
+  'organisms/chart': { page: BOARD, view: 'overview', at: '.chart' },
   'pages/overview': { page: BOARD, view: 'overview' },
-  'pages/roadmap': { page: BOARD, view: 'roadmap' },
-  'pages/kanban': { page: BOARD, view: 'kanban' },
+  'pages/board': { page: BOARD, view: 'board' },
+  'pages/list': { page: BOARD, view: 'list' },
+  'pages/graph': { page: BOARD, view: 'graph' },
   'pages/decisions': { page: BOARD, view: 'decisions' },
+  'pages/router': { page: BOARD, view: 'board', at: '.bar' },
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -68,6 +63,7 @@ async function draw(browser, part) {
   });
   try {
     await page.goto(pathToFileURL(path.join(ASSETS, 'previews', file)).href + (view ? '#' + view : ''));
+    await page.waitForTimeout(150);
     if (press) await page.locator(press).first().click();
     if (focus) await page.locator(focus).first().focus();
     // Off the page, so nothing is drawn as if the pointer were on it.

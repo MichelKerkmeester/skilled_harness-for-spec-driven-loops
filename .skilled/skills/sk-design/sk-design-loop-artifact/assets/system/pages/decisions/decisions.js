@@ -1,53 +1,5 @@
-// ───────────────────────────────────────────────────────────────────
-// MODULE: Board Decisions
-// ───────────────────────────────────────────────────────────────────
 'use strict';
-
-const decisionFact = (decision) =>
-  h(
-    'div',
-    { class: 'fact' },
-    h(
-      'p',
-      { class: 'decision-line' },
-      h('span', {}, decision.title || ''),
-      decision.at ? h('span', { class: 'facts' }, formatDate(decision.at)) : null,
-    ),
-    decision.detail ? h('p', { class: 'soft' }, decision.detail) : null,
-  );
-
-function decisionHistory() {
-  if (!made.length) {
-    return h('div', { class: 'plain' }, h('p', { class: 'empty' }, 'No decision has been made yet.'));
-  }
-  const byGroup = new Map();
-  for (const decision of made) {
-    const name = decision.group || 'Other';
-    if (!byGroup.has(name)) byGroup.set(name, []);
-    byGroup.get(name).push(decision);
-  }
-  return h(
-    'div',
-    { class: 'history' },
-    [...byGroup].map(([name, list]) =>
-      h('section', {}, h('h3', { class: 'history-group' }, name), foldList(plainList(), list, decisionFact)),
-    ),
-  );
-}
-
-function decisions() {
-  return [
-    pageHead('Decisions', `${need.length} waiting, ${made.length} made`),
-    h(
-      'div',
-      { class: 'decisions' },
-      questionSection('Waiting for you'),
-      h(
-        'div',
-        { class: 'tier-3' },
-        h('h2', {}, 'Decisions made', made.length ? h('span', { class: 'count' }, made.length) : null),
-        decisionHistory(),
-      ),
-    ),
-  ];
-}
+// The decisions: the questions that wait for the reader, what is decided and what was found.
+V.decisions={name:'Decisions',draw(){const note=(s,t,side,sub)=>h('div',{class:'line'},ic(s),h('span',{class:'title'},t),h('span',{class:'mono'},side),h('span',{class:'sub'},sub));
+ return[h('h1',{class:'page'},'Decisions'),h('div',{class:'bento b'},h('section',{class:'lane ready'},h('header',{},h('h2',{},'Questions for you'),h('span',{class:'count'},D.need.length)),h('p',{},'Each one waits for your answer'),D.need.map((q)=>h('article',{class:'card'},ask(q)))),
+  h('div',{},panel('Decided',D.made.length+' answers','',D.made.map((m)=>note('done',m.title,when(m.at,false),m.detail))),panel('Found on the way',D.found.length+' findings','',D.found.map((m)=>note('ready',m.title,'',m.detail)))))]}};

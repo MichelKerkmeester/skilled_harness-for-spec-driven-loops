@@ -625,11 +625,7 @@ function cmdBuild(args, place) {
   // Join the pages in memory, each with the mark of this board in its head.
   const key = guard.boardKey(place);
   const names = guard.pageNames(place);
-  const views = ['overview', 'roadmap', 'kanban', 'decisions'];
-  const pages = [];
-  for (const view of views) {
-    pages.push({ path: names[view], html: markPage(page.joinPage(localData, view, { theme: answer.theme }), key), name: view, data: localData });
-  }
+  const pages = [{ path: names.overview, html: markPage(page.joinPage(localData, 'overview', { theme: answer.theme }), key), name: 'overview', data: localData }];
   if (liveData) {
     pages.push({ path: names.live, html: markPage(page.joinPage(liveData, 'overview', { theme: answer.theme }), key), name: 'live', data: liveData });
   }
@@ -672,12 +668,11 @@ function cmdBuild(args, place) {
     throw store.refusal(1, 'the pages could not be written; run ' + store.repair('build', place.packet) + ' again');
   }
 
-  // Print the summary. The first line counts the four tab pages; the live page has
-  // its own second line.
+  // Print the summary. The live page has its own second line.
   const allItems = data.groups.flatMap((g) => g.items);
   const done = allItems.filter((i) => i.state === 'done').length;
   const specsRel = place.repoRoot ? path.relative(place.repoRoot, place.specsRoot).split(path.sep).join('/') : place.specsRoot;
-  console.log('board: ' + done + ' of ' + allItems.length + ' done, ' + views.length + ' pages in ' + specsRel);
+  console.log('board: ' + done + ' of ' + allItems.length + ' done, page ' + path.basename(names.overview) + ' in ' + specsRel);
   if (liveData) {
     console.log('publish: ' + names.live + (answer.url ? ' ' + safeAddress(answer.url) : ''));
   }

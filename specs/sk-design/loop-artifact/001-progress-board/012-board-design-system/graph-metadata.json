@@ -45,7 +45,7 @@
     "entities": [],
     "causal_summary": "The mode still draws the old look from 144 kB of parts",
     "created_at": "2026-12-31T16:22:43Z",
-    "last_save_at": "2026-12-31T17:39:31.062Z",
+    "last_save_at": "2026-12-31T18:20:24.002Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -54,12 +54,12 @@
       "tasks.md",
       "goal.md"
     ],
-    "source_fingerprint": "sha256:56aeabfc91ea479178f1e1cb9a94e698b56dca9b574012b14b2db7aa8d424a3f",
+    "source_fingerprint": "sha256:d7532ffaa16f2258f24d0f0450c4a671f8cb0b5b9152a82aa91efab3a5cce3e2",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "680ec7958220e57c9c8ad2edc6de66184e6f200733367674316fa1cd52576589",
       "plan.md": "f1ffbf5f8afc5f498cfd1015a51b18cdb07d9181f5f9ab8bb1c322731275f387",
-      "tasks.md": "5fc6e2fac8d5ca769bcca7c91e194d8f147e446415f036ed81d2d107dd262461"
+      "tasks.md": "009c249ad0154dcceee29247ae2ff497f9db9d502289cbd8b123af8b0c4ca6ed"
     },
     "last_active_child_id": null,
     "last_active_at": null

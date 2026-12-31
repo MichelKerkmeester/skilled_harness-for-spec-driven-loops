@@ -1,124 +1,20 @@
-/* ───────────────────────────────────────────────────────────────────
-   MODULE: Board Sizes
-   ───────────────────────────────────────────────────────────────────
-
-   Section Index:
-   1. SPACE             2. CORNERS           3. TEXT STEPS
-   4. ICONS AND LINES   5. CONTROLS          6. PAGE
-   ─────────────────────────────────────────────────────────────────── */
-
-/* No length in a part is a free number. It is one of these tokens, or a constant that the part
-   names at its own top. Only a line of one pixel is written out. */
-
-/* ═══════════════════════════════════════════════════════════════════
-   1. SPACE - Steps for gaps, padding and margins
-   ═══════════════════════════════════════════════════════════════════ */
-:root {
-  --space-2: 2px;
-  --space-4: 4px;
-  --space-6: 6px;
-  --space-8: 8px;
-  --space-10: 10px;
-  --space-12: 12px;
-  --space-14: 14px;
-  --space-16: 16px;
-  --space-20: 20px;
-  --space-24: 24px;
-  --space-32: 32px;
-  --space-40: 40px;
-  --space-48: 48px;
-  --space-64: 64px;
-}
-
-/* ═══════════════════════════════════════════════════════════════════
-   2. CORNERS - A small part takes a small corner
-   ═══════════════════════════════════════════════════════════════════ */
-:root {
-  /* The line under the open tab. */
-  --corner-hairline: 1px;
-  --corner-badge: 6px;
-  /* Buttons, rows and Kanban cards. */
-  --corner-button: 8px;
-  /* Boxes, questions and lanes. */
-  --corner-card: 12px;
-  /* The panel on a phone, where it rises from the bottom. */
-  --corner-dialog: 16px;
-}
-
-/* ═══════════════════════════════════════════════════════════════════
-   3. TEXT STEPS - The sizes behind the four type roles of theme.css
-   ═══════════════════════════════════════════════════════════════════ */
-:root {
-  /* The steps are those of the Skilled Transcriber app. The board draws them a tenth larger. */
-  --zoom: 1.1;
-  --text-11: calc(11px * var(--zoom));
-  --text-13: calc(13px * var(--zoom));
-  --text-16: calc(16px * var(--zoom));
-  --text-20: calc(20px * var(--zoom));
-}
-
-/* ═══════════════════════════════════════════════════════════════════
-   4. ICONS AND LINES - Drawn sizes and strokes
-   ═══════════════════════════════════════════════════════════════════ */
-:root {
-  --icon-small: 12px;
-  --icon: 16px;
-  --icon-large: 20px;
-  --stroke: 1.5;
-  /* The mark inside a filled icon, such as the tick of done. */
-  --stroke-mark: 1.6;
-  --focus-ring: 2px;
-  --focus-gap: 2px;
-  /* The line under a link stands free of the letters that hang below the text. */
-  --underline-gap: 4px;
-}
-
-/* ═══════════════════════════════════════════════════════════════════
-   5. CONTROLS - Heights a finger or pointer can hit
-   ═══════════════════════════════════════════════════════════════════ */
-:root {
-  --control: 42px;
-  --row: 44px;
-  --badge-height: calc(20px * var(--zoom));
-  /* The room around a count that stands beside a title. */
-  --count-inset: 2px 7px;
-  --meter-height: 6px;
-  /* The line that joins the items of a roadmap group. */
-  --rail-width: 2px;
-}
-
-@media (pointer: coarse) {
-  :root {
-    --control: 44px;
-  }
-}
-
-/* ═══════════════════════════════════════════════════════════════════
-   6. PAGE - Widths, gutters and what the fixed bar covers
-   ═══════════════════════════════════════════════════════════════════ */
-
-/* The breakpoints. A media query cannot read a token, so the parts repeat these numbers:
-   960px  tablet, columns fold together
-   760px  small tablet, tools and tags take their own line
-   620px  phone, one column
-   400px  narrow phone
-   350px  the smallest phone that still has to work */
-:root {
-  --page-width: 1680px;
-  --page-gutter: 24px;
-  --dialog-width: 480px;
-  /* The bar with its line. Whatever sticks to the top stands under it. */
-  --bar-clear: 56px;
-}
-
-@media (max-width: 620px) {
-  :root {
-    --page-gutter: 16px;
-  }
-}
-
-@media (min-width: 961px) {
-  :root {
-    --page-gutter: 44px;
-  }
+/* Lengths. Every length of 3 px or more stands here as a named custom property.
+   A part never writes a length, it reads a token. Only a line under 3 px is written out.
+   Media and container queries keep their own numbers, they cannot read a token. */
+:root{
+/* Text steps and weights */
+--t-xs:11px;--t-s:12.5px;--t-m:14px;--t-l:16px;--t-xl:24px;
+--w:400;--w-b:600;--w-h:800;
+--sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif;
+--mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
+/* Corners */
+--r-s:6px;--r-m:8px;--r-l:12px;--r-xl:16px;--pill:999px;
+/* Space and size steps, by their value in px */
+--s-3:3px;--s-4:4px;--s-5:5px;--s-6:6px;--s-7:7px;--s-8:8px;--s-9:9px;--s-10:10px;
+--s-11:11px;--s-12:12px;--s-13:13px;--s-14:14px;--s-15:15px;--s-16:16px;--s-18:18px;
+--s-20:20px;--s-22:22px;--s-24:24px;--s-26:26px;--s-28:28px;--s-30:30px;--s-32:32px;
+--s-34:34px;--s-36:36px;--s-38:38px;--s-40:40px;--s-42:42px;--s-44:44px;--s-48:48px;
+--s-52:52px;--s-56:56px;--s-64:64px;--s-68:68px;--s-70:70px;--s-90:90px;--s-96:96px;
+--s-100:100px;--s-104:104px;--s-168:168px;--s-180:180px;--s-210:210px;--s-214:214px;
+--s-216:216px;--s-300:300px;--s-400:400px;--s-460:460px;
 }

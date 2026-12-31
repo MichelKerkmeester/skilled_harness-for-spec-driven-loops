@@ -1,27 +1,7 @@
 # Router
 
-Reads the address, draws the view and puts back what the reader had open.
+The header bar with the five views and the theme, the filter row, and the address that names the open view. The page starts dark; a choice is remembered in this browser under `board-theme`.
 
-## Overview
+Functions: `setTheme(t)`, `nav()`, `brand()`, `header()`, `clear()`, `main()`, `refresh()`, `draw()`, `route()`. Runs `route()` at the end to open the first view.
 
-| Fact | Value |
-|---|---|
-| Layer | Helper |
-| Code | [`router.js`](./router.js) |
-| Script | `start()`, `go(e)`, `render(arg)`, `markTabs()` |
-| Used by | The page itself |
-
-## When to use it
-
-### Use it for
-
-- A new view, or a new kind of link inside the page.
-
-### Use something else
-
-- What stands in a view: the folder of that view.
-
-## Notes for engineers
-
-- An address is `#view` or `#view/target`, such as `#roadmap/003`.
-- The state of a view is kept in the browser history and nowhere else.
+Classes: `.bar`, `.brand`, `.mark`, `.views`, `.theme`, `.shell`, `.filters`, `.root`, `.result`, `.tabs`.

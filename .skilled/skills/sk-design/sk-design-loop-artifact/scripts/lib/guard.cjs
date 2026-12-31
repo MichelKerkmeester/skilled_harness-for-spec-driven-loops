@@ -273,7 +273,7 @@ function pageNames(place) {
     name += '--' + crypto.createHash('sha256').update(real).digest('hex').slice(0, 8);
   }
   const file = (tab) => path.join(root, 'board--' + name + '--' + tab + '.html');
-  return { overview: file('overview'), roadmap: file('roadmap'), kanban: file('kanban'), decisions: file('decisions'), live: file('live') };
+  return { overview: file('overview'), live: file('live') };
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

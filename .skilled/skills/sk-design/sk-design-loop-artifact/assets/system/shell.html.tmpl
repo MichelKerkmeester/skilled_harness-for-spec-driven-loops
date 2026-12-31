@@ -1,8 +1,8 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Progress board</title>
 <style>
 /*TOKENS*/
@@ -10,21 +10,16 @@
 </style>
 </head>
 <body>
-<header class="bar">
-  <div>
-    <span class="board-name" id="name"></span>
-    <nav aria-label="Views" id="nav"></nav>
-  </div>
-</header>
-<main id="main" tabindex="-1"></main>
-<dialog id="panel" aria-labelledby="ptitle"></dialog>
+<header class="bar"></header>
+<div class="shell"><div class="top"></div><main tabindex="-1"></main></div>
+<nav class="tabs" aria-label="Views"></nav>
+<dialog aria-labelledby="pt"></dialog>
 <script>
 'use strict';
-// D is the data of this board and START the view it opens with. The generator fills in both.
+// D is the data of this board. The generator fills it in.
 const D=/*DATA*/;
-const START='/*VIEW*/';
+if(!location.hash)location.hash='/*VIEW*/';
 /*SCRIPT*/
-start();
 </script>
 </body>
 </html>

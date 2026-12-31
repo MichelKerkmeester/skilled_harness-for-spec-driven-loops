@@ -1,27 +1,5 @@
-// ───────────────────────────────────────────────────────────────────
-// MODULE: Board Element
-// ───────────────────────────────────────────────────────────────────
 'use strict';
-
-// The two helpers every other script is written with.
-
-const byId = (id) => document.getElementById(id);
-
-/**
- * Makes an element. Text always goes in as text, so a note can never become markup.
- *
- * @param {string} tag - Element name
- * @param {Object} [attrs] - Attributes. An onclick style name adds a listener, false or null is left out
- * @param {...*} kids - Children, lists of children or text. Empty values are left out
- * @returns {HTMLElement} The element
- */
-function h(tag, attrs, ...kids) {
-  const el = document.createElement(tag);
-  for (const [name, value] of Object.entries(attrs || {})) {
-    if (value == null || value === false) continue;
-    if (name.startsWith('on')) el.addEventListener(name.slice(2), value);
-    else el.setAttribute(name, value === true ? '' : value);
-  }
-  el.append(...kids.flat().filter((kid) => kid != null && kid !== false && kid !== ''));
-  return el;
-}
+// The two helpers every other script is written with, and the svg helper for icons.
+const $=(s)=>document.querySelector(s);
+const h=(tag,at,...kids)=>{const e=document.createElement(tag);for(const[k,v]of Object.entries(at||{})){if(v==null||v===false)continue;k.startsWith('on')?e.addEventListener(k.slice(2),v):e.setAttribute(k,v===true?'':v)}e.append(...kids.flat(9).filter((k)=>k!=null&&k!==false&&k!==''));return e};
+const svg=(cls,box,inner)=>{const e=document.createElementNS('http://www.w3.org/2000/svg','svg');e.setAttribute('viewBox',`0 0 ${box} ${box}`);e.setAttribute('class',cls);e.setAttribute('aria-hidden','true');e.innerHTML=inner;return e};

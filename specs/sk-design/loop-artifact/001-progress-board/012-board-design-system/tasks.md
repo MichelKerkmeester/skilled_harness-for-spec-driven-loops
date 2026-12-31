@@ -39,10 +39,10 @@ contextType: "general"
 <!-- ANCHOR:phase-2 -->
 ## Phase 2: Implementation
 
-- [ ] T002 Write the token files (`.skilled/skills/sk-design/sk-design-loop-artifact/assets/system/tokens/`). Verify: `tokenNames()` lists every name the parts use.
-- [ ] T003 [P] Cut the shared parts (`.skilled/skills/sk-design/sk-design-loop-artifact/assets/system/`). Verify: each part has code, README and picture.
+- [x] T002 Write the token files (`.skilled/skills/sk-design/sk-design-loop-artifact/assets/system/tokens/`). Verify: `tokenNames()` lists every name the parts use.
+- [x] T003 [P] Cut the shared parts (`.skilled/skills/sk-design/sk-design-loop-artifact/assets/system/`). Verify: each part has code, README and picture.
 - [ ] T004 [P] Cut the five views (`.skilled/skills/sk-design/sk-design-loop-artifact/assets/system/pages/`). Verify: each view equals its picture of T001.
-- [ ] T005 Remove the old parts and the Roadmap (`.skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/page.cjs`). Verify: `rg -l roadmap assets/system scripts` prints nothing.
+- [x] T005 Remove the old parts and the Roadmap (`.skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/page.cjs`). Verify: `rg -l roadmap assets/system scripts` prints nothing.
 <!-- /ANCHOR:phase-2 -->
 
 ---

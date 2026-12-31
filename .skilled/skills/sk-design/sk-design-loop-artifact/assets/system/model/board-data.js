@@ -1,51 +1,45 @@
-// ───────────────────────────────────────────────────────────────────
-// MODULE: Board Data
-// ───────────────────────────────────────────────────────────────────
 'use strict';
+// Reads the board data D once and gives every view the same lists. A field that is missing
+// gets its plain default here, so no view has to ask again and no view breaks on a gap.
+// The data comes from the reader (groups with items, each with title, label, note, after,
+// parts, agents, files, path, reason, proof, and events beside them) or from the sample,
+// which carries the same fields. Both are normalised here to what the views read.
 
-// Reads the board data D once and gives every view the same lists. A field that is missing gets
-// its plain word here, so no view has to ask again.
+D.title=D.title||'Progress board';
+D.at=D.at||'';
+D.now=D.now||'';
+D.events=Array.isArray(D.events)?D.events:[];
+D.need=Array.isArray(D.need)?D.need:[];
+D.made=Array.isArray(D.made)?D.made:[];
+D.found=Array.isArray(D.found)?D.found:[];
 
-// ─────────────────────────────────────────────────────────────────────────────
-// 1. GROUPS AND ITEMS
-// ─────────────────────────────────────────────────────────────────────────────
+const base=(p)=>String(p||'').split('/').pop();
+const packet=D.root||((D.groups||[])[0]||{}).path?.split('/').slice(0,-1).join('/')||'';
+const near=(p)=>base(packet)+String(p||'').slice(packet.length);
 
-const groups = (D.groups || []).map((group, order) => {
-  const id = group.id || '';
-  const title = group.title || 'Untitled group';
-  const key = String(group.id || group.title || '');
-  const list = (group.items || []).map((item) => ({
-    ...item,
-    title: item.title || 'Untitled',
-    state: isKnownState(item.state) ? item.state : 'unknown',
-    group: title,
-    groupKey: key,
-    order,
-  }));
-  return { id, title, key, path: group.path, nolink: !!group.nolink, list, name: (id + ' ' + title).trim() };
+// First the groups, then the items, so every item can point at its own group object.
+const groups=(D.groups||[]).map((g)=>{
+  const path=g.path||'';
+  return {...g,title:path===packet?(g.title||''):base(path),path,items:(g.items||[]).map((i)=>({...i}))};
 });
-
-const items = groups.flatMap((group) => group.list);
-
-// Work that runs beside the groups, such as a helper job.
-const other = (D.other || []).map((job) => ({ ...job, title: job.title || 'Untitled', isOther: true }));
-
-const doneOf = (group) => `${group.list.filter(isDone).length} of ${group.list.length} done`;
-
-// ─────────────────────────────────────────────────────────────────────────────
-// 2. DECISIONS AND TROUBLE
-// ─────────────────────────────────────────────────────────────────────────────
-
-// A decision names its group by number, by number and title, or by title alone.
-const groupOf = (decision) =>
-  groups.find((g) => g.id && (decision.group === g.id || String(decision.group || '').startsWith(g.id + ' '))) ||
-  groups.find((g) => g.title === decision.group);
-
-const need = (D.need || []).map((decision, n) => ({ ...decision, ref: 'ask-' + n, inGroup: groupOf(decision) }));
-const made = D.made || [];
-const found = D.found || [];
-
-// A failed check comes before a stale one.
-const trouble = [...items, ...other]
-  .filter(isTrouble)
-  .sort((a, b) => (b.flag === 'failed') - (a.flag === 'failed'));
+const items=groups.flatMap((g)=>g.items.map((i)=>{
+  const folder=base(i.path)||i.title||i.id||'';
+  return {
+    ...i,
+    label:i.label||i.title||'',
+    title:folder,
+    state:i.state||'unknown',
+    note:i.note||'',
+    after:Array.isArray(i.after)?i.after:[],
+    agents:Array.isArray(i.agents)?i.agents:[],
+    parts:(Array.isArray(i.parts)?i.parts:[]).map((p)=>({t:p.title||p.t||'',s:p.state||p.s||'open',path:p.path||''})),
+    files:Array.isArray(i.files)?i.files:[],
+    path:i.path||'',
+    g
+  };
+}));
+// Put the normalised items back into their groups, so a group and its items agree.
+for(const g of groups)g.items=g.items.map((i)=>items.find((x)=>x.id===i.id)||i);
+const by=new Map(items.map((i)=>[i.id,i]));
+for(const i of items)i.next=items.filter((o)=>o.after.includes(i.id)).map((o)=>o.id);
+const raw=(i)=>i.flag||i.state==='unknown'?'trouble':i.state;

@@ -1,35 +1,7 @@
 # Tag
 
-A small pill for a count or a short state.
+Small labels: a state tag, a file chip, a count and a kicker above a title.
 
-![Tag](./tag.png)
+Function: `pill(item)` returns the state label a card shows, only in trouble and on the item to do next.
 
-## Overview
-
-| Fact | Value |
-|---|---|
-| Layer | Atom |
-| Code | [`tag.css`](./tag.css) |
-| Classes | `.tag`, `.tags` |
-| Used by | The head of a roadmap group and the count on the Decisions tab |
-
-## When to use it
-
-### Use it for
-
-- What a closed group still has to tell.
-
-### Use something else
-
-- The state of one item: a [state icon](../icon/README.md) with its word.
-
-## States
-
-| State | What changes |
-|---|---|
-| Rest | A neutral fill |
-| `trouble` | Red words on a light red tint |
-
-## Notes for engineers
-
-- Only trouble takes a colour. A second colour here would compete with it.
+Classes: `.tag`, `.chip`, `.count`, `.kicker`.

@@ -17,7 +17,25 @@
      "note": "Every rule has a check that failed first and passes now.",
      "proof": "closed by its own records",
      "at": "2027-03-10T10:20",
-     "path": "specs/archive/001-photo-archive/001-source-audit/001-list-every-photo-source"
+     "path": "specs/archive/001-photo-archive/001-source-audit/001-list-every-photo-source",
+     "after": [],
+     "agents": [],
+     "files": [
+      "spec.md",
+      "tasks.md"
+     ],
+     "parts": [
+      {
+       "title": "001-sources-listed",
+       "state": "done",
+       "path": "specs/archive/001-photo-archive/001-source-audit/001-list-every-photo-source/001-sources-listed"
+      },
+      {
+       "title": "002-sources-counted",
+       "state": "done",
+       "path": "specs/archive/001-photo-archive/001-source-audit/001-list-every-photo-source/002-sources-counted"
+      }
+     ]
     },
     {
      "id": "001/002",
@@ -26,7 +44,13 @@
      "note": "Three wrong dates were found and repaired on the way.",
      "proof": "closed by its own records",
      "at": "2027-03-11T11:20",
-     "path": "specs/archive/001-photo-archive/001-source-audit/002-count-duplicates"
+     "path": "specs/archive/001-photo-archive/001-source-audit/002-count-duplicates",
+     "after": [
+      "001/001"
+     ],
+     "agents": [],
+     "files": [],
+     "parts": []
     },
     {
      "id": "001/003",
@@ -35,7 +59,13 @@
      "note": "Works on all 12 test sources. The slowest one took four minutes.",
      "proof": "closed by its own records",
      "at": "2027-03-11T12:20",
-     "path": "specs/archive/001-photo-archive/001-source-audit/003-record-broken-files"
+     "path": "specs/archive/001-photo-archive/001-source-audit/003-record-broken-files",
+     "after": [
+      "001/001"
+     ],
+     "agents": [],
+     "files": [],
+     "parts": []
     },
     {
      "id": "001/004",
@@ -44,7 +74,14 @@
      "note": "The list is agreed and frozen.",
      "proof": "closed by its own records",
      "at": "2027-03-12T13:20",
-     "path": "specs/archive/001-photo-archive/001-source-audit/004-agree-on-folder-names"
+     "path": "specs/archive/001-photo-archive/001-source-audit/004-agree-on-folder-names",
+     "after": [
+      "001/002",
+      "001/003"
+     ],
+     "agents": [],
+     "files": [],
+     "parts": []
     }
    ],
    "path": "specs/archive/001-photo-archive/001-source-audit"
@@ -60,7 +97,13 @@
      "note": "The list is agreed and frozen.",
      "proof": "verified by the loop",
      "at": "2027-03-12T14:20",
-     "path": "specs/archive/001-photo-archive/002-import-engine/001-read-camera-metadata"
+     "path": "specs/archive/001-photo-archive/002-import-engine/001-read-camera-metadata",
+     "after": [
+      "001/004"
+     ],
+     "agents": [],
+     "files": [],
+     "parts": []
     },
     {
      "id": "002/002",
@@ -69,7 +112,13 @@
      "note": "Every rule has a check that failed first and passes now.",
      "proof": "verified by the loop",
      "at": "2027-03-13T15:20",
-     "path": "specs/archive/001-photo-archive/002-import-engine/002-copy-with-a-checksum"
+     "path": "specs/archive/001-photo-archive/002-import-engine/002-copy-with-a-checksum",
+     "after": [
+      "001/004"
+     ],
+     "agents": [],
+     "files": [],
+     "parts": []
     },
     {
      "id": "002/003",
@@ -78,7 +127,13 @@
      "note": "Works on all 12 test sources. The slowest one took four minutes.",
      "proof": "verified by the loop",
      "at": "2027-03-13T16:20",
-     "path": "specs/archive/001-photo-archive/002-import-engine/003-resume-after-a-broken-connection"
+     "path": "specs/archive/001-photo-archive/002-import-engine/003-resume-after-a-broken-connection",
+     "after": [
+      "002/002"
+     ],
+     "agents": [],
+     "files": [],
+     "parts": []
     },
     {
      "id": "002/004",
@@ -87,7 +142,41 @@
      "note": "Built. A second reader checks the edge cases now.",
      "flag": "stale",
      "at": "2027-03-19T15:05",
-     "path": "specs/archive/001-photo-archive/002-import-engine/004-skip-exact-duplicates"
+     "path": "specs/archive/001-photo-archive/002-import-engine/004-skip-exact-duplicates",
+     "after": [
+      "002/002"
+     ],
+     "agents": [
+      {
+       "model": "DeepSeek Flash 1214",
+       "effort": "high",
+       "cli": "OpenCode",
+       "role": "Builds",
+       "on": true
+      }
+     ],
+     "files": [
+      "spec.md",
+      "spec.md",
+      "tasks.md"
+     ],
+     "parts": [
+      {
+       "title": "001-duplicate-rules",
+       "state": "done",
+       "path": "specs/archive/001-photo-archive/002-import-engine/004-skip-exact-duplicates/001-duplicate-rules"
+      },
+      {
+       "title": "002-edge-cases",
+       "state": "review",
+       "path": "specs/archive/001-photo-archive/002-import-engine/004-skip-exact-duplicates/002-edge-cases"
+      },
+      {
+       "title": "003-performance",
+       "state": "open",
+       "path": "specs/archive/001-photo-archive/002-import-engine/004-skip-exact-duplicates/003-performance"
+      }
+     ]
     },
     {
      "id": "002/005",
@@ -95,14 +184,55 @@
      "state": "running",
      "note": "The first half reads well. Old video files come next.",
      "at": "2027-03-19T16:40",
-     "path": "specs/archive/001-photo-archive/002-import-engine/005-report-what-was-skipped"
+     "path": "specs/archive/001-photo-archive/002-import-engine/005-report-what-was-skipped",
+     "after": [
+      "002/003"
+     ],
+     "agents": [
+      {
+       "model": "Mistral 5 Flash",
+       "effort": "max",
+       "cli": "Vibe",
+       "role": "Builds",
+       "on": true
+      },
+      {
+       "model": "Opus 5.6",
+       "effort": "medium",
+       "cli": "Claude Code",
+       "role": "Reviews",
+       "on": false
+      }
+     ],
+     "files": [
+      "spec.md"
+     ],
+     "parts": [
+      {
+       "title": "001-report-shape",
+       "state": "done",
+       "path": "specs/archive/001-photo-archive/002-import-engine/005-report-what-was-skipped/001-report-shape"
+      },
+      {
+       "title": "002-video-files",
+       "state": "running",
+       "path": "specs/archive/001-photo-archive/002-import-engine/005-report-what-was-skipped/002-video-files"
+      }
+     ]
     },
     {
      "id": "002/006",
      "title": "Keep the original dates when a camera clock was wrong for part of a trip",
      "state": "open",
-     "note": "Waits for the item before it.",
-     "path": "specs/archive/001-photo-archive/002-import-engine/006-keep-the-original-dates-when-a-camera-clock-was-wrong-for-part-of-a-trip"
+     "note": "",
+     "path": "specs/archive/001-photo-archive/002-import-engine/006-keep-the-original-dates-when-a-camera-clock-was-wrong-for-part-of-a-trip",
+     "after": [
+      "002/001",
+      "002/005"
+     ],
+     "agents": [],
+     "files": [],
+     "parts": []
     }
    ],
    "path": "specs/archive/001-photo-archive/002-import-engine"
@@ -118,7 +248,13 @@
      "note": "The list is agreed and frozen.",
      "proof": "verified by the loop",
      "at": "2027-03-15T11:20",
-     "path": "specs/archive/001-photo-archive/003-search/001-index-names-and-dates"
+     "path": "specs/archive/001-photo-archive/003-search/001-index-names-and-dates",
+     "after": [
+      "002/001"
+     ],
+     "agents": [],
+     "files": [],
+     "parts": []
     },
     {
      "id": "003/002",
@@ -127,7 +263,41 @@
      "note": "The check ran and one of its nine cases failed. The repair is under way.",
      "flag": "failed",
      "at": "2027-03-19T15:05",
-     "path": "specs/archive/001-photo-archive/003-search/002-search-by-place"
+     "path": "specs/archive/001-photo-archive/003-search/002-search-by-place",
+     "after": [
+      "003/001"
+     ],
+     "agents": [
+      {
+       "model": "DeepSeek Flash 1214",
+       "effort": "high",
+       "cli": "OpenCode",
+       "role": "Builds",
+       "on": true
+      }
+     ],
+     "files": [
+      "spec.md",
+      "tasks.md",
+      "acceptance-criteria.md"
+     ],
+     "parts": [
+      {
+       "title": "001-place-index",
+       "state": "done",
+       "path": "specs/archive/001-photo-archive/003-search/002-search-by-place/001-place-index"
+      },
+      {
+       "title": "002-place-query",
+       "state": "done",
+       "path": "specs/archive/001-photo-archive/003-search/002-search-by-place/002-place-query"
+      },
+      {
+       "title": "003-failed-cases",
+       "state": "open",
+       "path": "specs/archive/001-photo-archive/003-search/002-search-by-place/003-failed-cases"
+      }
+     ]
     },
     {
      "id": "003/003",
@@ -135,21 +305,60 @@
      "state": "running",
      "note": "The first half reads well. Old video files come next.",
      "at": "2027-03-19T16:40",
-     "path": "specs/archive/001-photo-archive/003-search/003-search-by-person"
+     "path": "specs/archive/001-photo-archive/003-search/003-search-by-person",
+     "after": [
+      "003/001"
+     ],
+     "agents": [
+      {
+       "model": "Mistral 5 Flash",
+       "effort": "high",
+       "cli": "Vibe",
+       "role": "Builds",
+       "on": false
+      }
+     ],
+     "files": [
+      "spec.md"
+     ],
+     "parts": [
+      {
+       "title": "001-person-names",
+       "state": "done",
+       "path": "specs/archive/001-photo-archive/003-search/003-search-by-person/001-person-names"
+      },
+      {
+       "title": "002-person-query",
+       "state": "running",
+       "path": "specs/archive/001-photo-archive/003-search/003-search-by-person/002-person-query"
+      }
+     ]
     },
     {
      "id": "003/004",
      "title": "Filter by camera",
      "state": "open",
-     "note": "Waits for the item before it.",
-     "path": "specs/archive/001-photo-archive/003-search/004-filter-by-camera"
+     "note": "",
+     "path": "specs/archive/001-photo-archive/003-search/004-filter-by-camera",
+     "after": [
+      "003/001"
+     ],
+     "agents": [],
+     "files": [],
+     "parts": []
     },
     {
      "id": "003/005",
      "title": "Show <b>bold</b> text in a title safely",
      "state": "open",
-     "note": "Waits for the item before it.",
-     "path": "specs/archive/001-photo-archive/003-search/005-show-bold-text-in-a-title-safely"
+     "note": "",
+     "path": "specs/archive/001-photo-archive/003-search/005-show-bold-text-in-a-title-safely",
+     "after": [
+      "003/002"
+     ],
+     "agents": [],
+     "files": [],
+     "parts": []
     }
    ],
    "path": "specs/archive/001-photo-archive/003-search"
@@ -162,29 +371,53 @@
      "id": "004/001",
      "title": "Create an album",
      "state": "open",
-     "note": "Waits for the item before it.",
-     "path": "specs/archive/001-photo-archive/004-albums/001-create-an-album"
+     "note": "",
+     "path": "specs/archive/001-photo-archive/004-albums/001-create-an-album",
+     "after": [
+      "002/003"
+     ],
+     "agents": [],
+     "files": [],
+     "parts": []
     },
     {
      "id": "004/002",
      "title": "Share an album",
      "state": "open",
-     "note": "Waits for the item before it.",
-     "path": "specs/archive/001-photo-archive/004-albums/002-share-an-album"
+     "note": "",
+     "path": "specs/archive/001-photo-archive/004-albums/002-share-an-album",
+     "after": [
+      "004/001"
+     ],
+     "agents": [],
+     "files": [],
+     "parts": []
     },
     {
      "id": "004/003",
      "title": "Order photos by hand",
      "state": "open",
-     "note": "Waits for the item before it.",
-     "path": "specs/archive/001-photo-archive/004-albums/003-order-photos-by-hand"
+     "note": "",
+     "path": "specs/archive/001-photo-archive/004-albums/003-order-photos-by-hand",
+     "after": [
+      "004/001"
+     ],
+     "agents": [],
+     "files": [],
+     "parts": []
     },
     {
      "id": "004/004",
      "title": "Album cover",
      "state": "open",
-     "note": "Waits for the item before it.",
-     "path": "specs/archive/001-photo-archive/004-albums/004-album-cover"
+     "note": "",
+     "path": "specs/archive/001-photo-archive/004-albums/004-album-cover",
+     "after": [
+      "004/001"
+     ],
+     "agents": [],
+     "files": [],
+     "parts": []
     }
    ],
    "path": "specs/archive/001-photo-archive/004-albums"
@@ -197,36 +430,67 @@
      "id": "005/001",
      "title": "Sign in",
      "state": "open",
-     "note": "Waits for the item before it.",
-     "path": "specs/archive/001-photo-archive/005-phone-app/001-sign-in"
+     "note": "",
+     "path": "specs/archive/001-photo-archive/005-phone-app/001-sign-in",
+     "after": [
+      "001/004"
+     ],
+     "agents": [],
+     "files": [],
+     "parts": []
     },
     {
      "id": "005/002",
      "title": "Browse the timeline",
      "state": "open",
-     "note": "Waits for the item before it.",
-     "path": "specs/archive/001-photo-archive/005-phone-app/002-browse-the-timeline"
+     "note": "",
+     "path": "specs/archive/001-photo-archive/005-phone-app/002-browse-the-timeline",
+     "after": [
+      "005/001"
+     ],
+     "agents": [],
+     "files": [],
+     "parts": []
     },
     {
      "id": "005/003",
      "title": "Upload in the background",
      "state": "open",
-     "note": "Waits for the item before it.",
-     "path": "specs/archive/001-photo-archive/005-phone-app/003-upload-in-the-background"
+     "note": "",
+     "path": "specs/archive/001-photo-archive/005-phone-app/003-upload-in-the-background",
+     "after": [
+      "005/001",
+      "003/003"
+     ],
+     "agents": [],
+     "files": [],
+     "parts": []
     },
     {
      "id": "005/004",
      "title": "Work without a connection",
      "state": "open",
-     "note": "Waits for the item before it.",
-     "path": "specs/archive/001-photo-archive/005-phone-app/004-work-without-a-connection"
+     "note": "",
+     "path": "specs/archive/001-photo-archive/005-phone-app/004-work-without-a-connection",
+     "after": [
+      "005/003"
+     ],
+     "agents": [],
+     "files": [],
+     "parts": []
     },
     {
      "id": "005/005",
      "title": "Share from the phone",
      "state": "open",
-     "note": "Waits for the item before it.",
-     "path": "specs/archive/001-photo-archive/005-phone-app/005-share-from-the-phone"
+     "note": "",
+     "path": "specs/archive/001-photo-archive/005-phone-app/005-share-from-the-phone",
+     "after": [
+      "005/004"
+     ],
+     "agents": [],
+     "files": [],
+     "parts": []
     }
    ],
    "path": "specs/archive/001-photo-archive/005-phone-app"
@@ -240,21 +504,40 @@
      "title": "Choose paper size",
      "state": "unknown",
      "note": "The state file cannot be read.",
-     "path": "specs/archive/001-photo-archive/006-printing/001-choose-paper-size"
+     "path": "specs/archive/001-photo-archive/006-printing/001-choose-paper-size",
+     "after": [
+      "002/003"
+     ],
+     "agents": [],
+     "files": [],
+     "parts": []
     },
     {
      "id": "006/002",
      "title": "Preview a page",
      "state": "open",
-     "note": "Waits for the item before it.",
-     "path": "specs/archive/001-photo-archive/006-printing/002-preview-a-page"
+     "note": "",
+     "path": "specs/archive/001-photo-archive/006-printing/002-preview-a-page",
+     "after": [
+      "006/001"
+     ],
+     "agents": [],
+     "files": [],
+     "parts": []
     },
     {
      "id": "006/003",
      "title": "Send to the print shop",
      "state": "open",
-     "note": "Waits for the item before it.",
-     "path": "specs/archive/001-photo-archive/006-printing/003-send-to-the-print-shop"
+     "note": "",
+     "path": "specs/archive/001-photo-archive/006-printing/003-send-to-the-print-shop",
+     "after": [
+      "006/002",
+      "004/003"
+     ],
+     "agents": [],
+     "files": [],
+     "parts": []
     }
    ],
    "path": "specs/archive/001-photo-archive/006-printing"
@@ -267,22 +550,41 @@
      "id": "007/001",
      "title": "Write the user guide",
      "state": "open",
-     "note": "Waits for the item before it.",
-     "path": "specs/archive/001-photo-archive/007-release/001-write-the-user-guide"
+     "note": "",
+     "path": "specs/archive/001-photo-archive/007-release/001-write-the-user-guide",
+     "after": [
+      "005/005",
+      "006/003"
+     ],
+     "agents": [],
+     "files": [],
+     "parts": []
     },
     {
      "id": "007/002",
      "title": "Test on old computers",
      "state": "open",
-     "note": "Waits for the item before it.",
-     "path": "specs/archive/001-photo-archive/007-release/002-test-on-old-computers"
+     "note": "",
+     "path": "specs/archive/001-photo-archive/007-release/002-test-on-old-computers",
+     "after": [
+      "007/001"
+     ],
+     "agents": [],
+     "files": [],
+     "parts": []
     },
     {
      "id": "007/003",
      "title": "Publish version one",
      "state": "open",
-     "note": "Waits for the item before it.",
-     "path": "specs/archive/001-photo-archive/007-release/003-publish-version-one"
+     "note": "",
+     "path": "specs/archive/001-photo-archive/007-release/003-publish-version-one",
+     "after": [
+      "007/002"
+     ],
+     "agents": [],
+     "files": [],
+     "parts": []
     }
    ],
    "path": "specs/archive/001-photo-archive/007-release"
@@ -378,5 +680,129 @@
    "detail": "The originals have none either."
   }
  ],
- "base": "https://github.com/example/photo-archive/tree/main/"
+ "base": "https://github.com/example/photo-archive/tree/main/",
+ "events": [
+  {
+   "at": "2027-03-10T09:35",
+   "id": "001/001",
+   "to": "running"
+  },
+  {
+   "at": "2027-03-10T10:20",
+   "id": "001/001",
+   "to": "done"
+  },
+  {
+   "at": "2027-03-11T10:35",
+   "id": "001/002",
+   "to": "running"
+  },
+  {
+   "at": "2027-03-11T11:20",
+   "id": "001/002",
+   "to": "done"
+  },
+  {
+   "at": "2027-03-11T11:35",
+   "id": "001/003",
+   "to": "running"
+  },
+  {
+   "at": "2027-03-11T12:20",
+   "id": "001/003",
+   "to": "done"
+  },
+  {
+   "at": "2027-03-12T12:35",
+   "id": "001/004",
+   "to": "running"
+  },
+  {
+   "at": "2027-03-12T13:20",
+   "id": "001/004",
+   "to": "done"
+  },
+  {
+   "at": "2027-03-12T13:35",
+   "id": "002/001",
+   "to": "running"
+  },
+  {
+   "at": "2027-03-12T14:20",
+   "id": "002/001",
+   "to": "done"
+  },
+  {
+   "at": "2027-03-13T14:35",
+   "id": "002/002",
+   "to": "running"
+  },
+  {
+   "at": "2027-03-13T15:20",
+   "id": "002/002",
+   "to": "done"
+  },
+  {
+   "at": "2027-03-13T15:35",
+   "id": "002/003",
+   "to": "running"
+  },
+  {
+   "at": "2027-03-13T16:20",
+   "id": "002/003",
+   "to": "done"
+  },
+  {
+   "at": "2027-03-15T10:35",
+   "id": "003/001",
+   "to": "running"
+  },
+  {
+   "at": "2027-03-15T11:20",
+   "id": "003/001",
+   "to": "done"
+  },
+  {
+   "at": "2027-03-19T11:55",
+   "id": "002/004",
+   "to": "running"
+  },
+  {
+   "at": "2027-03-19T11:55",
+   "id": "003/002",
+   "to": "running"
+  },
+  {
+   "at": "2027-03-19T14:45",
+   "id": "002/004",
+   "to": "review"
+  },
+  {
+   "at": "2027-03-19T14:45",
+   "id": "003/002",
+   "to": "review"
+  },
+  {
+   "at": "2027-03-19T15:05",
+   "id": "002/004",
+   "to": "trouble",
+   "why": "stale"
+  },
+  {
+   "at": "2027-03-19T15:05",
+   "id": "003/002",
+   "to": "trouble",
+   "why": "failed"
+  },
+  {
+   "at": "2027-03-19T16:40",
+   "id": "002/005",
+   "to": "running"
+  },
+  {
+   "at": "2027-03-19T16:40",
+   "id": "003/003",
+   "to": "running"
+  }
+ ]
 }
