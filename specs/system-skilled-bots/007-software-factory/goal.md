@@ -47,7 +47,7 @@ Frozen choices. Changing one is an amendment.
 | D1 | Code, tests and research only. No bot, loop or paid run starts until the operator says so, the runs approved in Q033 included. |
 | D2 | Live tasks stay open and marked as waiting. They never hold up later code, which is proven with tests, stubs and made-up data. |
 | D3 | The GitHub App, first repository and Figma file wait for live work. |
-| D4 | Local commits only in worktree 792. No push or merge without a new yes from the operator. |
+| D4 | Tested work goes to main through `sk-git`. A release, a tag or a paid run needs a new yes. |
 | D5 | The plan and the pull request are the default stop points. No bot merges, pushes to the base branch or pushes with force. |
 | D6 | Keys and tokens live in the login keychain, never in a file. Bot starts are locked by default and a factory bot never gets web search or extra tools. |
 | D9 | Design and code come before test cycles. A worker runs only its own test file once, a reviewer reads, and the full suites run once before the merge or the last commit. |
@@ -132,6 +132,7 @@ and findings belong here.
 | Item | Note |
 |------|------|
 | Amendment of 2026-12-31 | Phases 010 to 018, D10 and the criterion on eight bots were added on the word of the operator: "Create or update phases with this plan we made". The operator chose this packet for them. |
+| D4 | Changed on 2026-12-31. The operator answered "Yes, update D4 (Recommended)". Before, it kept all commits in worktree 792 and asked before each push. |
 | D7 and D8 left the table | Both held only for the night of 2026-12-22 and ended by their own words on 2026-12-23. The target time of D9 ended too. Git keeps the text. |
 | D9 | Added on 2026-12-22 at 23:15. Operator: "Maybe we should be less reliant on test runs and focus on design implementation, code implementation above test cycles. I need all to be done ideally by 05:00 or 07:00". |
 | Child goals | Each of the nine phase folders now holds a `goal.md`. They were written after this goal. |

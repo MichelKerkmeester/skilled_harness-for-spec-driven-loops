@@ -82,6 +82,8 @@ _memory:
 | Q050 | Every one of the eight bots has its own memory, so the plan of memory for deep-loop alone is dropped. | Not stated. | The lead's line on memory under Q048 | 010-builder-rules-and-gate, 011-design-check-components, 012-design-check-review, 013-code-review-bot, 014-fix-bot, 015-upkeep-bot, 016-deep-loop-and-follow-ups, 017-project-manager-bot, 018-docs-and-upgrade-path |
 | Q051 | The first repository, Figma file and live site for design-check are chosen later, and only the live proof waits for them. | Not stated. | None | spec.md |
 | Q052 | Packet 016 stays paused. | Not stated. | None | spec.md |
+| Q053 | Phase 010 is not built yet. The plan of phases 010 to 018 stays as written. | Not stated. | None | 010-builder-rules-and-gate |
+| Q054 | Tested factory work goes to main through sk-git. A release, a tag or a paid run needs a new yes. | Not stated. | Q041 and the earlier D4 of goal.md | goal.md |
 <!-- /ANCHOR:operator-decisions -->
 
 ---
@@ -1043,6 +1045,45 @@ Lift the pause
 Answer:
 ```text
 Keep it paused (Recommended)
+```
+
+### Q053
+<!-- source: claude:a2d90f15-09ca-4375-8a9e-9159f5c81f81:toolu_01YMK7vKuBAgqAyvdFKoco8Z:0 -->
+
+Question:
+```text
+The nine phases for the eight bots now have full detail. May I build phase 010? It makes every bot that changes code follow its repository's rules, lets the program run the quality check itself and gives each factory bot a memory. It is code and tests only, with no paid run.
+```
+
+Options:
+```text
+Yes, build 010 (Recommended)
+Yes, build 010 to 018
+Not yet
+```
+
+Answer:
+```text
+Not yet
+```
+
+### Q054
+<!-- source: claude:a2d90f15-09ca-4375-8a9e-9159f5c81f81:toolu_01YMK7vKuBAgqAyvdFKoco8Z:1 -->
+
+Question:
+```text
+Decision D4 of the factory goal says: local commits only in worktree 792, and no push or merge without a new yes. You have since allowed pushes of tested work to main. May I change D4 to match?
+```
+
+Options:
+```text
+Yes, update D4 (Recommended)
+Keep D4
+```
+
+Answer:
+```text
+Yes, update D4 (Recommended)
 ```
 
 <!-- /ANCHOR:operator-answers-verbatim -->
