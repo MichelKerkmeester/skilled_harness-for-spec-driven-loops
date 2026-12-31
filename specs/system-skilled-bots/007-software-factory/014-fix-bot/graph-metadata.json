@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-skilled-bots/007-software-factory/014-fix-bot",
+  "spec_folder": "system-skilled-bots/007-software-factory/014-fix-bot",
+  "parent_id": "system-skilled-bots/007-software-factory",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "fix bot",
+      "phase 14 fix bot",
+      "fix bot plan",
+      "fix bot tasks",
+      "fix bot goal",
+      "fix bot implementation summary"
+    ],
+    "key_topics": [
+      "bot",
+      "phase",
+      "plan",
+      "tasks",
+      "goal",
+      "implementation",
+      "summary",
+      "review-then-fix",
+      "changes",
+      "code",
+      "loads",
+      "only"
+    ],
+    "importance_tier": "normal",
+    "status": "draft",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "entities": [],
+    "causal_summary": "`review-then-fix` changes code but loads only the review part of `sk-code`",
+    "created_at": "2026-12-31T16:20:33Z",
+    "last_save_at": "2026-12-31T16:25:31.197Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:88184f68b5fc5d7ae466a14439ab54015ab5ef6593c1c6d9adef506e7d94b19b",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "27739e37a06c94e7b756f150c04f8cb4a58004559c98a08eb7c4a1fb23833ce4",
+      "plan.md": "3ba9233e3082e8b17c587a540cc43daece38ea134c130e208e8f67c6fe46b5ff",
+      "tasks.md": "247e675dc0fddf24842f325be80612ca671948f54f6c543941d4b2d27983f0ec",
+      "implementation-summary.md": "bb30096b25efbf665f02e5a0f7487e6f1f2432d0f26235dcbf1f6c2df8ed01ce"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

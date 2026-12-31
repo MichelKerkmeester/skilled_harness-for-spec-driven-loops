@@ -1,0 +1,18 @@
+{
+  "specFolder": "system-skilled-bots/007-software-factory/015-upkeep-bot",
+  "description": "Phase 15: upkeep-bot",
+  "keywords": [
+    "phase",
+    "upkeep-bot"
+  ],
+  "lastUpdated": "2026-12-31T16:20:35.347Z",
+  "specId": "015",
+  "folderSlug": "upkeep-bot",
+  "parentChain": [
+    "system-skilled-bots",
+    "007-software-factory"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

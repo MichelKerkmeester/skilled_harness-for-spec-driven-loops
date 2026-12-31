@@ -77,6 +77,7 @@ _memory:
 | Q041 | The work so far goes to its own branch as a checkpoint and not to main. | The factory is not finished and its full gate has not run. | None | goal.md |
 | Q042 | Three open points of the publisher review: a guard that runs out of time can be tried again, a refusal GitHub repeats stays open and visible, and a second tracker of the same kind is refused. Decided by the lead under the operator's standing order of 2026-12-22. | The appendix names the reason of each. | None | 003-repo-profile-and-publisher |
 | Q043 | When the newest base of the target repository repairs a refused bot definition or config, the feeder fetches it once and checks again. A question whose work item has ended still holds the clone. Decided by the lead under the operator's standing order of 2026-12-22. | Without the first a bad base locks the factory until a person repairs the clone by hand. The second is today's behavior and an answer frees it. | None | 004-feeder-and-ticket-trackers |
+| Q048 | Eight bots replace 17 recipes, planned as phases 010 to 018. The project manager only proposes, and bots that change code follow the `sk-code` and rules of their repository. | The operator wants fewer bots with a clear job each. | None | spec.md |
 <!-- /ANCHOR:operator-decisions -->
 
 ---
@@ -963,3 +964,26 @@ Decision: the reviews of the night named small points that stay as they are buil
 - Rules: two titles that differ only in marks share one key, a rule sentence with a control character is refused, and drift in protected folders outside `sk-code` gets no issue. The first follows from the approved rule, no rule file holds the second today and the third would need the registry in each call.
 
 <!-- /ANCHOR:operator-answers-verbatim -->
+
+### Q048
+
+Asked and answered in chat on 2026-12-31. The words of the operator:
+```text
+Maybe merge some bots so we dont have Too many
+Also a project manager bot maybe that acts as orchestrator
+Btw all building bots needs to check against its repo's sk code and rules
+Create or update phases with this plan we made
+```
+
+Question on the place of the plan, with four options. Answer:
+```text
+C) New phases under 007
+```
+
+What this settles: the phases 010 to 018 are written here. It covers no build, no live run and no paid run.
+
+Decided by the lead while writing the phases, and open to change by the operator:
+- An unclear component override is a question in the report and no parked question, because an open question holds every other bot of that repository.
+- One bot name can hold two texts, one for a start alone and one for a start by the factory, because a bot has one kind of start.
+- Memory is off for every bot but `deep-loop`, because the others read text that other people wrote.
+- The live proofs of phases 005, 006, 008 and 009 wait for the merged bots.

@@ -1,0 +1,18 @@
+{
+  "specFolder": "system-skilled-bots/007-software-factory/012-design-check-review",
+  "description": "Phase 12: design-check-review",
+  "keywords": [
+    "phase",
+    "design-check-review"
+  ],
+  "lastUpdated": "2026-12-31T16:20:31.215Z",
+  "specId": "012",
+  "folderSlug": "design-check-review",
+  "parentChain": [
+    "system-skilled-bots",
+    "007-software-factory"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

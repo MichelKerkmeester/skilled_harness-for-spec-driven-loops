@@ -12,7 +12,16 @@
     "system-skilled-bots/007-software-factory/006-fixer-and-review-rotation",
     "system-skilled-bots/007-software-factory/007-recipes-and-repository-fit",
     "system-skilled-bots/007-software-factory/008-design-parity-bot",
-    "system-skilled-bots/007-software-factory/009-sk-code-alignment-bot"
+    "system-skilled-bots/007-software-factory/009-sk-code-alignment-bot",
+    "system-skilled-bots/007-software-factory/010-builder-rules-and-gate",
+    "system-skilled-bots/007-software-factory/011-design-check-components",
+    "system-skilled-bots/007-software-factory/012-design-check-review",
+    "system-skilled-bots/007-software-factory/013-code-review-bot",
+    "system-skilled-bots/007-software-factory/014-fix-bot",
+    "system-skilled-bots/007-software-factory/015-upkeep-bot",
+    "system-skilled-bots/007-software-factory/016-deep-loop-and-follow-ups",
+    "system-skilled-bots/007-software-factory/017-project-manager-bot",
+    "system-skilled-bots/007-software-factory/018-docs-and-upgrade-path"
   ],
   "manual": {
     "depends_on": [],
@@ -61,13 +70,17 @@
       "007-recipes-and-repository-fit/goal.md",
       "008-design-parity-bot/goal.md",
       "009-sk-code-alignment-bot/goal.md",
-      "scratch/skill-fit/ranked.md",
-      "scratch/skill-fit/verdicts.md"
+      "010-builder-rules-and-gate/goal.md",
+      "011-design-check-components/goal.md",
+      "012-design-check-review/goal.md",
+      "013-code-review-bot/goal.md",
+      "014-fix-bot/goal.md",
+      "015-upkeep-bot/goal.md"
     ],
     "entities": [],
     "causal_summary": "The bots skill can run a file-defined bot on a schedule, a queue or an event, and Skilled already has workflows for planning, building and reviewing",
     "created_at": "2026-12-22T05:23:57Z",
-    "last_save_at": "2026-12-25T04:59:29.624Z",
+    "last_save_at": "2026-12-31T16:27:55.834Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -75,11 +88,11 @@
       "goal.md",
       "decision-record.md"
     ],
-    "source_fingerprint": "sha256:121196b71a399537fb6154532191ab9805d6f68faa2596292bc240d0c9e3e88e",
+    "source_fingerprint": "sha256:26bf92fc274472e63b2f1fab3bf981708fba51f76ba006967543bcdcea5e7a58",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "30d2626719c420aa061b4e0b625d1d1e3623cc26c1d60699ecf9ffd773af5752",
-      "decision-record.md": "fe50fb0fa79d890ee28203c566a654f09a2400c644573c3f0a701dfccaffda20"
+      "spec.md": "5f7494df8897f666afc2164f72aab21a6bb5be776b89e515bbf9db96e5974080",
+      "decision-record.md": "39080d052524f5edbf1e9f46251efb2962739b6dd8cc8b969f47370d4588f240"
     },
     "last_active_child_id": "system-skilled-bots/007-software-factory/003-repo-profile-and-publisher",
     "last_active_at": "2026-12-22T17:44:25.157Z"

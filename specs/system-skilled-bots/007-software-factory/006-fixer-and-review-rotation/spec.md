@@ -325,6 +325,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 
 ## 12. OPEN QUESTIONS
 
+- The live tasks of this phase wait for phases 013 and 014, where its work goes on under the name `code-review` and `fix`.
 - Do the scratch repository's tests pass in a tree whose `node_modules` is a link to the clone? UNKNOWN. T027 settles it with no model run.
 - Can the App's read token list the required checks of a branch? UNKNOWN. T027 settles it with one API read. Without that list every failed check counts.
 - Does `--ignore-user-config` also stop the hooks in `~/.codex/hooks.json`? UNKNOWN. The help names only `config.toml`.

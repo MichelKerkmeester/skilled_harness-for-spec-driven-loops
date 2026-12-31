@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-skilled-bots/007-software-factory/017-project-manager-bot",
+  "spec_folder": "system-skilled-bots/007-software-factory/017-project-manager-bot",
+  "parent_id": "system-skilled-bots/007-software-factory",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "project manager bot",
+      "phase 17 project manager bot",
+      "project manager bot plan",
+      "project manager bot tasks",
+      "project manager bot acceptance criteria",
+      "project manager bot goal",
+      "project manager bot implementation summary"
+    ],
+    "key_topics": [
+      "project",
+      "manager",
+      "bot",
+      "phase",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "goal",
+      "implementation",
+      "summary",
+      "three"
+    ],
+    "importance_tier": "normal",
+    "status": "draft",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      ".skilled/bin/bots.cjs"
+    ],
+    "entities": [],
+    "causal_summary": "Three recipes each tell one piece: `nightly-report` the commits and pull requests, `ci-queue-worker` the failed builds and `watch-check` one number",
+    "created_at": "2026-12-31T16:20:37Z",
+    "last_save_at": "2026-12-31T16:25:31.403Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:3476000fa6209ff1422a0ead905c54d998af6404f2b1cf31792819d848ae61b0",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "92530c287271d374be7b861851d507647a0a8345addecd19db70efb5a4521712",
+      "plan.md": "447bf2bf4a2cb21847f2deaa3b7a40284f6506e80ff47bca4aa3283dd38a388b",
+      "tasks.md": "07ffc15bbc15aee362ab5acbb65abe67dcdafca69cd75d19f803332aa8286383",
+      "implementation-summary.md": "32da0e815fdff04c4fe2d53de8eb2059ce7001cef5a6a60af185121197d50ccc"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

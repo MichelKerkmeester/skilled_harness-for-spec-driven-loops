@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-skilled-bots/007-software-factory/012-design-check-review",
+  "spec_folder": "system-skilled-bots/007-software-factory/012-design-check-review",
+  "parent_id": "system-skilled-bots/007-software-factory",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "design check review",
+      "phase 12 design check review",
+      "design check review plan",
+      "design check review tasks",
+      "design check review acceptance criteria",
+      "design check review goal",
+      "design check review implementation summary"
+    ],
+    "key_topics": [
+      "design",
+      "check",
+      "review",
+      "phase",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "goal",
+      "implementation",
+      "summary",
+      "measures"
+    ],
+    "importance_tier": "normal",
+    "status": "draft",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "entities": [],
+    "causal_summary": "The design check measures whether a page equals its Figma design",
+    "created_at": "2026-12-31T16:20:30Z",
+    "last_save_at": "2026-12-31T16:25:31.191Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:c710dc242fe3f915b9838df0912bca66cfe9a60635952fcfba46ffc8815040fd",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "e9085a24eb734da3e19dcdd516c10639fbc09cefdcf1547a74bbcd8fc26026e1",
+      "plan.md": "1d943153db8f6c89bb0dc2d156c208703b4f37dbbab4f47f1747cd223ac893f6",
+      "tasks.md": "9fc4f364feb972d6f2b3c49ec19812474e21f100e9ba0f3eb731e14749ba0ae5",
+      "implementation-summary.md": "ea2808b16fa79c752b486cf070908e7a5c4f3faa909a233071c08ebd74fa04d8"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-skilled-bots/007-software-factory/015-upkeep-bot",
+  "spec_folder": "system-skilled-bots/007-software-factory/015-upkeep-bot",
+  "parent_id": "system-skilled-bots/007-software-factory",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "upkeep bot",
+      "phase 15 upkeep bot",
+      "upkeep bot plan",
+      "upkeep bot tasks",
+      "upkeep bot acceptance criteria",
+      "upkeep bot goal",
+      "upkeep bot implementation summary"
+    ],
+    "key_topics": [
+      "upkeep",
+      "bot",
+      "phase",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "goal",
+      "implementation",
+      "summary",
+      "two",
+      "bots"
+    ],
+    "importance_tier": "normal",
+    "status": "draft",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "entities": [],
+    "causal_summary": "Two bots do planned upkeep, each with its own settings and approval",
+    "created_at": "2026-12-31T16:20:34Z",
+    "last_save_at": "2026-12-31T16:25:31.326Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:645c336e5be38ae81bb45701d93d0a1895f956960185788237c38a546ff90f01",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "e307e0d4b153dc3ee85dd11b88425f49849af4a0abe728f1b9b751b0f4026893",
+      "plan.md": "20ef18da47d2d19ff3bfdcc452c6ff1c05ade70864df8d1c4ee12208110a9c96",
+      "tasks.md": "0d1ba6a5d43c25d114359d4ef66021ca3e22e4e13b1d866072dbcc7703200e27",
+      "implementation-summary.md": "82c14dd9473d24194d4e69448f9c6c361ab52f98d11500dd277941d253f4cb6f"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

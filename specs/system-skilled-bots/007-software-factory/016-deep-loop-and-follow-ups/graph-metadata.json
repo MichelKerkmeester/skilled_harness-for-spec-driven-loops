@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-skilled-bots/007-software-factory/016-deep-loop-and-follow-ups",
+  "spec_folder": "system-skilled-bots/007-software-factory/016-deep-loop-and-follow-ups",
+  "parent_id": "system-skilled-bots/007-software-factory",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "deep loop and follow ups",
+      "phase 16 deep loop and follow ups",
+      "deep loop and follow ups plan",
+      "deep loop and follow ups tasks",
+      "deep loop and follow ups goal",
+      "deep loop and follow ups implementation summary"
+    ],
+    "key_topics": [
+      "deep",
+      "loop",
+      "follow",
+      "ups",
+      "phase",
+      "plan",
+      "tasks",
+      "goal",
+      "implementation",
+      "summary",
+      "two",
+      "recipes"
+    ],
+    "importance_tier": "normal",
+    "status": "draft",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "goal.md",
+      "implementation-summary.md",
+      ".skilled/commands/deep/review.md",
+      ".skilled/commands/deep/research.md"
+    ],
+    "entities": [],
+    "causal_summary": "Two recipes start the same deep loop with small differences",
+    "created_at": "2026-12-31T16:20:36Z",
+    "last_save_at": "2026-12-31T16:25:31.157Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:b7a527eff83cb6c5372f7eff204edae28964767d97a270f28e5145a7309ca8f6",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "6b79649ccffd84cdcd36d1aa52aca475e0614a6ba1770fcbbc271f35a216d0ca",
+      "plan.md": "024a87ac685ebc3c1aa3c7bf44b8077cc3e16b1bb1bb1cfa67988d48a3861566",
+      "tasks.md": "b37b5c071e69793dd4b339c8fa1defee20b69ca23991ffd6a02b1e8b94cc8dc4",
+      "implementation-summary.md": "146a5fbf73d155fc53a7507a5eb73d62beee87bba38b7b91f7a926a46a91bbea"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

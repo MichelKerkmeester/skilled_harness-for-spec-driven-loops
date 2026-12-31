@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-skilled-bots/007-software-factory/018-docs-and-upgrade-path",
+  "spec_folder": "system-skilled-bots/007-software-factory/018-docs-and-upgrade-path",
+  "parent_id": "system-skilled-bots/007-software-factory",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "docs and upgrade path",
+      "phase 18 docs and upgrade path",
+      "docs and upgrade path plan",
+      "docs and upgrade path tasks",
+      "docs and upgrade path goal",
+      "docs and upgrade path implementation summary"
+    ],
+    "key_topics": [
+      "docs",
+      "upgrade",
+      "path",
+      "phase",
+      "plan",
+      "tasks",
+      "goal",
+      "implementation",
+      "summary",
+      "thirty",
+      "documents",
+      "test"
+    ],
+    "importance_tier": "normal",
+    "status": "draft",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "entities": [],
+    "causal_summary": "More than thirty documents and test files name the old recipes",
+    "created_at": "2026-12-31T16:20:38Z",
+    "last_save_at": "2026-12-31T16:25:31.104Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:fdf5c3210d8f84b560ee9fe577d5ff63a05e6838c7ecfc687af3443ded8b4773",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "df2af08264285e44f4e864af9a5ce700e9a337522f6e868147633dbb38ed9fcf",
+      "plan.md": "12bb6d19c85cd156e3652dce10952cf9f11af1c0d24b4849066ba4f7bf4a8db9",
+      "tasks.md": "a4e1cde9d01eda2f2dabce26e708cd359715ee37b9b41d9c0ad230a57bccf8ff",
+      "implementation-summary.md": "8a6ea9e9dd6f7f7aeeb4bdb408e1a32f138cdfdbf8d394467b0327d56f9866db"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

@@ -331,6 +331,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 
 ## 12. OPEN QUESTIONS
 
+- The live tasks of this phase wait for phase 011, where its work goes on under the name `design-check`.
 1. Which repository and Figma file go first? The recommendation is one that already has Storybook or fixture preview routes. T003 to T005 wait for the answer.
 2. Which Figma plan and seat own that file? UNKNOWN. T005 reads it from the limit headers.
 3. Does CI run on a pull request into a branch that is not the base? UNKNOWN. T006 settles it.

@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-skilled-bots/007-software-factory/013-code-review-bot",
+  "spec_folder": "system-skilled-bots/007-software-factory/013-code-review-bot",
+  "parent_id": "system-skilled-bots/007-software-factory",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "code review bot",
+      "phase 13 code review bot",
+      "code review bot plan",
+      "code review bot tasks",
+      "code review bot goal",
+      "code review bot implementation summary"
+    ],
+    "key_topics": [
+      "code",
+      "review",
+      "bot",
+      "phase",
+      "plan",
+      "tasks",
+      "goal",
+      "implementation",
+      "summary",
+      "three",
+      "bots",
+      "yardsticks"
+    ],
+    "importance_tier": "normal",
+    "status": "draft",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "entities": [],
+    "causal_summary": "Three bots review code by three yardsticks",
+    "created_at": "2026-12-31T16:20:31Z",
+    "last_save_at": "2026-12-31T16:25:31.176Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:61693768ce17311d3dc5fc81642a1338476690f5d56e7b99459222f48c683b02",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "6fb72660fbdeff08a73b82f0a95310d54aa16722e9d87b77a5b8b900730858a0",
+      "plan.md": "1d216fae2861f3dfe8dd82a440bbf128389ae1253c7e6811cf9bd648ca7b1aad",
+      "tasks.md": "4ff60825b521027f478ed1d410a1b31b9c3580ff328b8d1f4bd35d9a1f2691a8",
+      "implementation-summary.md": "617967493ee124e4394b9556681b87731422f03d88ad0d7c09e3630c35252d14"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}
