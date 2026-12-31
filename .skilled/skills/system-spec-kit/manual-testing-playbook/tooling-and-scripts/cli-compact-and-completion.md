@@ -1,7 +1,7 @@
 ---
 title: "449 -- CLI compact list-tools and completion generation"
 description: "Manual check that the skill-advisor CLI exposes compact and names-only list-tools output without schemas, and generates parseable bash/zsh completion scripts."
-version: 2.0.1.0
+version: 2.0.2.0
 id: tooling-and-scripts-cli-compact-and-completion
 expected_workflow_mode: UNKNOWN
 expected_leaf_resources: []
@@ -105,7 +105,7 @@ If counts drift, rerun the list-tools parity scenario first. If schemas appear i
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| `../../feature-catalog/tooling-and-scripts/skill-advisor-cli-daemon-backed-surface.md` | Feature-catalog source for the daemon-backed CLI surface |
+| `../../references/feature-catalog-tooling-and-scripts-runtime-services.md#daemon-backed-skill-advisor-cli-surface` | Feature-catalog source for the daemon-backed CLI surface |
 
 ### Implementation And Test Anchors
 

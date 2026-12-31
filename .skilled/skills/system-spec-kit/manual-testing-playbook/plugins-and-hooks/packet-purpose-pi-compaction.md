@@ -6,7 +6,7 @@ trigger_phrases:
   - "Pi compaction purpose section"
   - "session_compact packet purpose"
 id: plugins-and-hooks-packet-purpose-pi-compaction
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # Packet purpose after a Pi compaction
@@ -99,7 +99,7 @@ Capture the build command, the suite command, their full output and their exit s
 ## 4. SOURCE FILES
 
 - Root playbook: [manual-testing-playbook.md](../../manual-testing-playbook/manual-testing-playbook.md)
-- Feature catalog: [packet-purpose-carry.md](../../feature-catalog/context-preservation/packet-purpose-carry.md)
+- Feature catalog: [Packet purpose carry](../../references/feature-catalog-context-preservation-compaction-and-purpose.md#packet-purpose-carry)
 - Purpose reader: `runtime/lib/spec/packet-purpose.ts`
 - Pi compaction adapter: `runtime/hooks/pi/session-compact-context.ts`
 - Adapter suite: `runtime/tests/compaction-adapters.vitest.ts`

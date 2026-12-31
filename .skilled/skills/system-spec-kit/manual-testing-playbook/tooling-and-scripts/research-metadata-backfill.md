@@ -1,7 +1,7 @@
 ---
 title: "271 -- Research metadata backfill"
 description: "This scenario validates the research metadata backfill script for `271`. It focuses on proving missing iteration metadata is created without rewriting already-complete folders."
-version: 1.6.0.8
+version: 1.6.1.0
 id: tooling-and-scripts-research-metadata-backfill
 expected_workflow_mode: UNKNOWN
 expected_leaf_resources: []
@@ -103,7 +103,7 @@ Inspect `runtime/cli/continuity/backfill-research-metadata.ts`, the workflow fol
 
 ## 4. SOURCE FILES
 - Root playbook: [manual-testing-playbook.md](../../manual-testing-playbook/manual-testing-playbook.md)
-- Feature catalog: [tooling-and-scripts/research-metadata-backfill.md](../../feature-catalog/tooling-and-scripts/research-metadata-backfill.md)
+- Feature catalog: [Research metadata backfill](../../references/feature-catalog-tooling-and-scripts-repair-and-upgrade.md#research-metadata-backfill)
 
 Provenance: manual only - node --trace-warnings ...
 

@@ -1,7 +1,7 @@
 ---
 title: "478 -- Placeholder gate unchanged for a v2.2 doc"
 description: "This scenario validates that a packet stamped v2.2 keeps the placeholder error it always had, even while its status is Draft."
-version: 1.0.1.0
+version: 1.0.2.0
 id: template-authoring-placeholder-gate-legacy-stamp-unchanged
 ---
 
@@ -105,7 +105,7 @@ A stamp count of `0` means the rewrite did not match, so read the stamp line and
 ## 4. SOURCE FILES
 
 - Root playbook: [manual-testing-playbook.md](../manual-testing-playbook.md)
-- Feature catalog: [versioned-placeholder-gate.md](../../feature-catalog/tooling-and-scripts/versioned-placeholder-gate.md)
+- Feature catalog: [Versioned placeholder gate](../../references/feature-catalog-tooling-and-scripts-templates-and-frontmatter.md#versioned-placeholder-gate)
 - Implementation: [validate.sh](../../runtime/cli/spec/validate.sh)
 
 Provenance: manual only - bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh <spec-folder> --strict --json

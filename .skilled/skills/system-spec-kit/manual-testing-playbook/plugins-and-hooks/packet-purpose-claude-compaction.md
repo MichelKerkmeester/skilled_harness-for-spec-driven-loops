@@ -6,7 +6,7 @@ trigger_phrases:
   - "Claude compaction purpose section"
   - "SessionStart compact packet purpose"
 id: plugins-and-hooks-packet-purpose-claude-compaction
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # Packet purpose after a Claude compaction
@@ -99,7 +99,7 @@ Capture the test command, its full output and its exit status. For each live com
 ## 4. SOURCE FILES
 
 - Root playbook: [manual-testing-playbook.md](../../manual-testing-playbook/manual-testing-playbook.md)
-- Feature catalog: [packet-purpose-carry.md](../../feature-catalog/context-preservation/packet-purpose-carry.md)
+- Feature catalog: [Packet purpose carry](../../references/feature-catalog-context-preservation-compaction-and-purpose.md#packet-purpose-carry)
 - Purpose reader: `runtime/lib/spec/packet-purpose.ts`
 - Claude SessionStart hook: `runtime/hooks/claude/session-prime.ts`
 - Session-start suite: `runtime/tests/hook-session-start.vitest.ts`

@@ -1,7 +1,7 @@
 ---
 title: "429 -- CLI Dist-Freshness Guard Trip"
 description: "Manual check that a CLI shim refuses a stale dist entrypoint with exit 69 and a rebuild instruction, that the per-system dev-override env restores pass-through, and that the trip is fully reversible via content restore."
-version: 2.0.2.0
+version: 2.0.3.0
 id: tooling-and-scripts-cli-dist-freshness-guard
 expected_workflow_mode: UNKNOWN
 expected_leaf_resources: []
@@ -87,7 +87,7 @@ A restored run that still exits 69 means the restore was not byte-exact — conf
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| `../../feature-catalog/tooling-and-scripts/dist-freshness-enforcement.md` | Feature-catalog source describing the shim guards |
+| `../../references/feature-catalog-tooling-and-scripts-code-guards.md#dist-freshness-enforcement` | Feature-catalog source describing the shim guards |
 
 ### Implementation And Test Anchors
 

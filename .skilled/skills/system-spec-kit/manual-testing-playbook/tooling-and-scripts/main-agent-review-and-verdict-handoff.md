@@ -1,7 +1,7 @@
 ---
 title: "M-004 -- Main-Agent Review and Verdict Handoff"
 description: "This snippet preserves the canonical memory/spec-kit operator workflow for `M-004`."
-version: 1.6.0.14
+version: 1.6.1.0
 id: tooling-and-scripts-main-agent-review-and-verdict-handoff
 expected_workflow_mode: UNKNOWN
 expected_leaf_resources: []
@@ -65,7 +65,7 @@ collect missing evidence and rerun review.
 
 ## 4. SOURCE FILES
 - Root playbook: [manual-testing-playbook.md](../../manual-testing-playbook/manual-testing-playbook.md)
-- Feature catalog: [tooling-and-scripts/progressive-validation-for-spec-documents.md](../../feature-catalog/tooling-and-scripts/progressive-validation-for-spec-documents.md)
+- Feature catalog: [Progressive validation for spec documents](../../references/feature-catalog-tooling-and-scripts-validation.md#progressive-validation-for-spec-documents)
 
 Provenance: manual only - follow the TEST EXECUTION sequence by hand
 

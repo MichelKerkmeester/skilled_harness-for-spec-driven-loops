@@ -2,7 +2,7 @@
 title: "sk-code: Feature Catalog"
 description: "Current-state inventory for the sk-code hub, covering its two-axis registry-driven routing, the compiled-routing fast path, the quality gate and its repository config, the rule overrides a repository can set, the sk-code and CI doctors, review reach calibration and the review floor, lens and agent verdict."
 last_updated: "2026-12-16"
-version: 1.0.19.0
+version: 1.0.20.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -123,7 +123,7 @@ A served compiled decision returns one of four actions — `route` (use the retu
 
 ##### Serving Status And Drift
 
-`node .skilled/bin/compiled-route-status.cjs --hub sk-code` reports `sk-code`'s current serving posture as one stable JSON record with a `causeCode`: `compiled-serving` when the flag permits, the manifest authorizes, and the engine actually routes; `flag-off` or `legacy-authority` when the manifest is ready but the flag or manifest authority withholds it (expected drift, not breakage); `missing-manifest` when no promoted manifest exists; `engine-throw` when the flag and manifest both authorize compiled serving but the engine itself fails (a genuine break, distinct from expected drift). See [`feature-flag-governance.md`](../../system-spec-kit/feature-catalog/governance/feature-flag-governance.md) for the `SPECKIT_COMPILED_ROUTING` flag-governance entry.
+`node .skilled/bin/compiled-route-status.cjs --hub sk-code` reports `sk-code`'s current serving posture as one stable JSON record with a `causeCode`: `compiled-serving` when the flag permits, the manifest authorizes, and the engine actually routes; `flag-off` or `legacy-authority` when the manifest is ready but the flag or manifest authority withholds it (expected drift, not breakage); `missing-manifest` when no promoted manifest exists; `engine-throw` when the flag and manifest both authorize compiled serving but the engine itself fails (a genuine break, distinct from expected drift). See [Feature flag governance](../../system-spec-kit/references/feature-catalog-governance.md#feature-flag-governance) for the `SPECKIT_COMPILED_ROUTING` flag-governance entry.
 
 #### Implementation
 
@@ -145,7 +145,7 @@ A served compiled decision returns one of four actions — `route` (use the retu
 #### Related
 
 - [Two-Axis Registry-Driven Routing](#two-axis-registry-driven-routing) — the registry-driven routing this directive resolves ahead of.
-- [feature-flag-governance.md](../../system-spec-kit/feature-catalog/governance/feature-flag-governance.md) — `SPECKIT_COMPILED_ROUTING` flag governance (phased defaults, eligibility, serving status, drift, kill-switch).
+- [Feature flag governance](../../system-spec-kit/references/feature-catalog-governance.md#feature-flag-governance) — `SPECKIT_COMPILED_ROUTING` flag governance (phased defaults, eligibility, serving status, drift, kill-switch).
 - [advisor_recommend Command](../../system-skilled-advisor/references/feature-catalog-cli-surface-advisor-recommend.md#advisor_recommend-command) — how `advisor_recommend` attaches or omits `compiledRoute`.
 
 ## QUALITY GATE

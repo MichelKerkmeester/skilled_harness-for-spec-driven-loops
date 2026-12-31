@@ -1,7 +1,7 @@
 ---
 title: "472 -- Repository era report"
 description: "This scenario validates the repository era report for `472`. It focuses on the v4 and v3 layout readings, the frontmatter, template and generated-metadata counts and the guarantee that the report writes nothing."
-version: 1.0.0.0
+version: 1.0.1.0
 id: tooling-and-scripts-repo-era-report
 expected_workflow_mode: UNKNOWN
 expected_leaf_resources: []
@@ -120,7 +120,7 @@ If the v3 tree reads as v4, check that the fixture has no `specs` folder at its 
 ## 4. SOURCE FILES
 
 - Root playbook: [manual-testing-playbook.md](../manual-testing-playbook.md)
-- Feature catalog: [repo-era-report.md](../../feature-catalog/tooling-and-scripts/repo-era-report.md)
+- Feature catalog: [Repository era report](../../references/feature-catalog-tooling-and-scripts-repair-and-upgrade.md#repository-era-report)
 - Implementation: [repo-era.mjs](../../runtime/cli/spec/repo-era.mjs)
 
 Provenance: manual only - node .skilled/skills/system-spec-kit/runtime/cli/spec/repo-era.mjs <root>

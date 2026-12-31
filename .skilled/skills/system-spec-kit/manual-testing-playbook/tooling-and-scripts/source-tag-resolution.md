@@ -1,7 +1,7 @@
 ---
 title: "465 -- Source tag resolution"
 description: "This scenario validates source tag resolution for `465`. It focuses on the SOURCE_TAGS helper checking every [SOURCE: ...] citation in a research packet with no warning when the cutoff is moved back, and skipping the same packet with one line naming the cutoff when it is not."
-version: 2.7.3.0
+version: 2.7.4.0
 ---
 
 # 465 -- Source tag resolution
@@ -75,7 +75,7 @@ Capture the full stdout and the exit line of both steps.
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| `../../feature-catalog/tooling-and-scripts/source-tag-resolution.md` | Feature-catalog source describing the implementation contract |
+| `../../references/feature-catalog-tooling-and-scripts-session-input.md#source-tag-resolution` | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

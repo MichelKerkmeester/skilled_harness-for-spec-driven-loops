@@ -1,7 +1,7 @@
 ---
 title: "453 -- Speckit autopilot lifecycle"
 description: "Manual validation for the branch-preserved :autopilot/:unattended SpecKit command lifecycle."
-version: 1.6.1.0
+version: 1.6.2.0
 id: lifecycle-speckit-autopilot-lifecycle
 expected_workflow_mode: UNKNOWN
 expected_leaf_resources: []
@@ -67,7 +67,7 @@ Inspect the three Speckit command routers first. If they route correctly, inspec
 ## 4. SOURCE FILES
 
 - Root playbook: [manual-testing-playbook.md](../../manual-testing-playbook/manual-testing-playbook.md)
-- Feature catalog: [lifecycle/speckit-autopilot-lifecycle.md](../../feature-catalog/lifecycle/speckit-autopilot-lifecycle.md)
+- Feature catalog: [Speckit autopilot lifecycle](../../references/feature-catalog-lifecycle.md#speckit-autopilot-lifecycle)
 - Source: `.skilled/commands/speckit/complete.md`
 - Source: `.skilled/commands/speckit/plan.md`
 - Source: `.skilled/commands/speckit/implement.md`

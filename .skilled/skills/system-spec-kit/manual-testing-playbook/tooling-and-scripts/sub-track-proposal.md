@@ -1,7 +1,7 @@
 ---
 title: "493 -- Sub-track proposal"
 description: "This scenario validates the sub-track proposal for `493`. It focuses on suggest-subtracks.mjs printing a whole-track map for a flat track, withholding it below the threshold, writing nothing and printing a map the relocation preflight accepts."
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # 493 -- Sub-track proposal
@@ -219,7 +219,7 @@ Capture the printed `SUBTRACK_DEMO` path, the full output of steps 3 to 7 and ea
 | File | Role |
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario registration |
-| [sub-track-proposal.md](../../feature-catalog/tooling-and-scripts/sub-track-proposal.md) | Matching current-state feature reference |
+| [Sub-track proposal](../../references/feature-catalog-tooling-and-scripts-lifecycle-and-decisions.md#sub-track-proposal) | Matching current-state feature reference |
 
 ### Implementation And Test Anchors
 

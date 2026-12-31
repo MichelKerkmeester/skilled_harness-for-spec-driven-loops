@@ -1,7 +1,7 @@
 ---
 title: "223 -- Runtime Config Contract"
 description: "This scenario validates Runtime Config Contract for `223`. It focuses on confirming the runtime loader consumes only the active Section 1 keys, validates and normalizes configured values, and leaves documentation-only sections non-binding."
-version: 1.6.0.11
+version: 1.6.1.0
 id: feature-flag-reference-runtime-config-contract
 expected_workflow_mode: UNKNOWN
 expected_leaf_resources: []
@@ -65,7 +65,7 @@ Inspect `runtime/cli/core/config.ts` merge and validation flow, confirm the test
 
 ## 4. SOURCE FILES
 - Root playbook: [manual-testing-playbook.md](../../manual-testing-playbook/manual-testing-playbook.md)
-- Feature catalog: [feature-flag-reference/runtime-config-contract.md](../../feature-catalog/feature-flag-reference/runtime-config-contract.md)
+- Feature catalog: [Runtime config contract](../../references/feature-catalog-feature-flag-reference.md#runtime-config-contract)
 
 Provenance: manual only - run the scenario prompt: Validate Runtime Config Contract against config/config.jsonc and verify only active Section 1 keys bind runtime config.
 

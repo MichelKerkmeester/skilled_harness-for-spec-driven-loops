@@ -9,7 +9,7 @@ trigger_phrases:
   - "documentation levels"
   - "memory save"
   - "spec folder workflow"
-version: 2.7.57.0
+version: 2.7.58.0
 ---
 
 # System Spec Kit
@@ -193,7 +193,7 @@ System Spec Kit owns the spec folder and the continuity writer behind it. Valida
 | [`references/retrieval/retrieval-conventions.md`](./references/retrieval/retrieval-conventions.md) | Trigger-index contract and the ripgrep recipes |
 | [`references/memory/save-workflow.md`](./references/memory/save-workflow.md) | Save entrypoints and the surfaces a save refreshes |
 | [`references/templates/template-guide.md`](./references/templates/template-guide.md) | Template usage and composition rules |
-| [`feature-catalog/feature-catalog.md`](./feature-catalog/feature-catalog.md) | Complete catalog of implemented features |
+| [`references/feature-catalog.md`](references/feature-catalog.md) | Complete catalog of implemented features |
 | [`manual-testing-playbook/manual-testing-playbook.md`](./manual-testing-playbook/manual-testing-playbook.md) | Manual scenarios that validate the catalog |
 
 <!-- readme-check

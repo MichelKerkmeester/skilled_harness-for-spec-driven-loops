@@ -7,7 +7,7 @@ trigger_phrases:
   - "opaque history handle"
   - "history lookup CLI"
   - "locator freshness"
-version: 2.0.8.0
+version: 2.0.9.0
 id: plugins-and-hooks-compaction-history-lookup
 expected_workflow_mode: UNKNOWN
 expected_leaf_resources: []
@@ -172,7 +172,7 @@ Capture, for every step in the Commands sequence above:
 ## 4. SOURCE FILES
 
 - Root playbook: [manual-testing-playbook.md](../../manual-testing-playbook/manual-testing-playbook.md)
-- Feature catalog: [compaction-history-lookup.md](../../feature-catalog/context-preservation/compaction-history-lookup.md)
+- Feature catalog: [Handoff history lookup](../../references/feature-catalog-context-preservation-compaction-and-purpose.md#handoff-history-lookup)
 - Session handover CLI: `.skilled/hooks/session-handover/bin/session-handover.cjs`
 - Session handover core: `.skilled/hooks/session-handover/lib/relaunch-core.cjs`
 - Printed lookup entry: `.skilled/hooks/session-handover/bin/history-lookup.mjs`

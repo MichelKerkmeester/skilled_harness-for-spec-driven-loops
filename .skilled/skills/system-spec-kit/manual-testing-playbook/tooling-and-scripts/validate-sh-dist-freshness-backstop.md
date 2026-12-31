@@ -1,7 +1,7 @@
 ---
 title: "455 -- validate.sh Dist-Freshness Backstop"
 description: "Manual check that validate.sh's Node orchestrator path fails closed with exit 3 and a rebuild instruction when the compiled spec-validation orchestrator is stale relative to its TypeScript source, and passes cleanly once the dist entry is rebuilt (or its mtime restored)."
-version: 1.0.0.0
+version: 1.0.1.0
 id: tooling-and-scripts-validate-sh-dist-freshness-backstop
 expected_workflow_mode: UNKNOWN
 expected_leaf_resources: []
@@ -100,7 +100,7 @@ If the stale run does not exit 3, confirm a compiled `orchestrator.js` is presen
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
 | [429](../../manual-testing-playbook/tooling-and-scripts/cli-dist-freshness-guard.md) | Sibling scenario for the CLI-shim side of the same shared freshness module |
-| `../../feature-catalog/tooling-and-scripts/dist-freshness-enforcement.md` | Feature-catalog source describing the shared dist-freshness architecture |
+| `../../references/feature-catalog-tooling-and-scripts-code-guards.md#dist-freshness-enforcement` | Feature-catalog source describing the shared dist-freshness architecture |
 
 ### Implementation And Test Anchors
 

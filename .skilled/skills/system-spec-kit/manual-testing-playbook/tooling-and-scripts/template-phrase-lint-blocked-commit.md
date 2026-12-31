@@ -1,7 +1,7 @@
 ---
 title: "473 -- Template phrase lint blocked commit"
 description: "This scenario validates the template phrase lint gate for `473` in a throwaway git repository. It focuses on the gate refusing a commit that stages an editor-fallback trigger phrase, the message it prints and the guarantee that a refused commit leaves history unchanged."
-version: 1.0.5.0
+version: 1.0.6.0
 id: tooling-and-scripts-template-phrase-lint-blocked-commit
 expected_workflow_mode: UNKNOWN
 expected_leaf_resources: []
@@ -134,7 +134,7 @@ If the commit succeeds, the hook did not run, so check that `.git/hooks/pre-comm
 ## 4. SOURCE FILES
 
 - Root playbook: [manual-testing-playbook.md](../manual-testing-playbook.md)
-- Feature catalog: [template-phrase-lint-commit-gate.md](../../feature-catalog/tooling-and-scripts/template-phrase-lint-commit-gate.md)
+- Feature catalog: [Template phrase lint commit gate](../../references/feature-catalog-tooling-and-scripts-templates-and-frontmatter.md#template-phrase-lint-commit-gate)
 - Implementation: [template-phrase-lint.mjs](../../runtime/cli/spec/template-phrase-lint.mjs)
 
 Provenance: manual only - node .skilled/skills/system-spec-kit/runtime/cli/spec/template-phrase-lint.mjs

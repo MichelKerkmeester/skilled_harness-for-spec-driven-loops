@@ -1,7 +1,7 @@
 ---
 title: "150 -- Source-dist alignment validation"
 description: "This scenario validates the check-source-dist-alignment.ts script detects no orphaned dist files. It focuses on verifying every dist/lib/*.js maps to a source .ts file."
-version: 1.6.0.16
+version: 1.6.1.0
 id: tooling-and-scripts-source-dist-alignment-validation
 expected_workflow_mode: UNKNOWN
 expected_leaf_resources: []
@@ -63,7 +63,7 @@ Identify orphaned dist file -> check if source was deleted/renamed -> either res
 
 ## 4. SOURCE FILES
 - Root playbook: [manual-testing-playbook.md](../../manual-testing-playbook/manual-testing-playbook.md)
-- Feature catalog: [tooling-and-scripts/source-dist-alignment-enforcement.md](../../feature-catalog/tooling-and-scripts/source-dist-alignment-enforcement.md)
+- Feature catalog: [Source-dist alignment enforcement](../../references/feature-catalog-tooling-and-scripts-code-guards.md#source-dist-alignment-enforcement)
 
 Provenance: manual only - npx ts-node --transpile-only runtime/cli/evals/check-source-dist-alignment.ts
 

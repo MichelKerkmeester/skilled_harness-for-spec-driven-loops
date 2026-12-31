@@ -7,7 +7,7 @@ trigger_phrases:
   - "session-handover-pi-opencode"
   - "skilled-loop pi"
   - "skilled-loop opencode"
-version: 1.0.38.0
+version: 1.0.39.0
 id: session-handover-pi-opencode
 expected_workflow_mode: UNKNOWN
 expected_leaf_resources: []
@@ -578,7 +578,7 @@ Pi 1.4.0 with `openai/gpt-6-luna` and OpenCode 2.1.4, live in tmux with a privat
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root index and execution verdict rules. |
-| `../../feature-catalog/context-preservation/session-handover-loop.md` | Shared handoff implementation and runtime coverage. |
+| `../../references/feature-catalog-context-preservation-session-handover.md` | Shared handoff implementation and runtime coverage. |
 | `../../../system-cli-orchestration/cli-opencode/manual-testing-playbook/plugin-utilization/session-handover.md` | OpenCode runner scenario with the withdraw and extra-nudge steps. |
 | `../../../../hooks/session-handover/runtime-behavior.md` | Adapter matrix, launch syntax and known live-TUI limits. |
 | `../../../../../specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/scratch/contracts/interface-contract.md` | Section 11 contract for events and seed syntax. |
@@ -620,5 +620,5 @@ Provenance: .skilled/hooks/session-handover/pi/session-handover.test.ts
 - Feature file path: `plugins-and-hooks/session-handover-pi-opencode.md`
 
 Related references:
-- [Session handover feature entry](../../feature-catalog/context-preservation/session-handover-loop.md)
+- [Session handover feature entry](../../references/feature-catalog-context-preservation-session-handover.md#session-handover-loop)
 - [Claude session handover scenarios](session-handover-claude.md)

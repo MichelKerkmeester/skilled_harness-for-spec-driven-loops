@@ -1,7 +1,7 @@
 ---
 title: "206 -- Architecture boundary enforcement"
 description: "This scenario validates architecture boundary enforcement for `206`. It focuses on confirming shared neutrality and thin-wrapper-only enforcement."
-version: 1.6.0.11
+version: 1.6.1.0
 id: tooling-and-scripts-architecture-boundary-enforcement
 expected_workflow_mode: UNKNOWN
 expected_leaf_resources: []
@@ -99,7 +99,7 @@ Inspect `runtime/cli/evals/check-architecture-boundaries.ts` import parsing, wra
 
 ## 4. SOURCE FILES
 - Root playbook: [manual-testing-playbook.md](../../manual-testing-playbook/manual-testing-playbook.md)
-- Feature catalog: [tooling-and-scripts/architecture-boundary-enforcement.md](../../feature-catalog/tooling-and-scripts/architecture-boundary-enforcement.md)
+- Feature catalog: [Architecture boundary enforcement](../../references/feature-catalog-tooling-and-scripts-code-guards.md#architecture-boundary-enforcement)
 
 Provenance: runtime/cli/tests/architecture-boundary-enforcement.vitest.ts
 

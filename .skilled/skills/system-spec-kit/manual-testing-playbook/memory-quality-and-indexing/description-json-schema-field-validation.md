@@ -2,7 +2,7 @@
 title: "132 -- description.json schema field validation"
 description: "This scenario validates description.json schema field validation for `132`. It focuses on Confirm per-folder description metadata matches schema contract."
 audited_post_018: true
-version: 1.6.0.17
+version: 1.6.1.0
 id: memory-quality-and-indexing-description-json-schema-field-validation
 expected_workflow_mode: UNKNOWN
 expected_leaf_resources: []
@@ -71,7 +71,7 @@ Verify create.sh generates description.json → Check 9-field schema validation,
 
 ## 4. SOURCE FILES
 - Root playbook: [manual-testing-playbook.md](../../manual-testing-playbook/manual-testing-playbook.md)
-- Feature catalog: [memory-quality-and-indexing/spec-folder-description-discovery.md](../../feature-catalog/memory-quality-and-indexing/spec-folder-description-discovery.md)
+- Feature catalog: [Spec folder description discovery](../../references/feature-catalog-memory-quality-and-indexing.md#spec-folder-description-discovery)
 
 Provenance: manual only - run the scenario prompt: Validate description.json schema field validation and repair behavior.
 

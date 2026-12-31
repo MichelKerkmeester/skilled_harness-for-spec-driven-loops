@@ -63,9 +63,7 @@ SK_DOC_NAME = 'sk-doc'
 # Repair work removes an entry when its package is clean, at which point it fails closed;
 # packages absent from this list (including any newly created catalog) fail closed from
 # their first validation.
-WARN_PACKAGE_IDS = frozenset({
-    'system-spec-kit',
-})
+WARN_PACKAGE_IDS = frozenset()
 
 # Explicit rulings here exclude any runtime-data root that gains a same-named directory without a skill contract.
 EXCLUDED_PACKAGE_PREFIXES = {}

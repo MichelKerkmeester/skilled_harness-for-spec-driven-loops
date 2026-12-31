@@ -2,7 +2,7 @@
 title: "system-cli-orchestration: Feature Catalog"
 description: "Current-state inventory for CLI executor routing, compiled dispatch, authorization, session-isolated goal bindings and the experimental Mistral Vibe mode."
 last_updated: "2026-11-19"
-version: 1.7.23.0
+version: 1.7.24.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -124,7 +124,7 @@ A served compiled decision returns one of four actions — `route` (use the retu
 
 ##### Serving Status And Drift
 
-`node .skilled/bin/compiled-route-status.cjs --hub system-cli-orchestration` reports `system-cli-orchestration`'s current serving posture as one stable JSON record with a `causeCode`: `compiled-serving` when the flag permits, the manifest authorizes, and the engine actually routes; `flag-off` or `legacy-authority` when the manifest is ready but the flag or manifest authority withholds it (expected drift, not breakage); `missing-manifest` when the status probe cannot load a valid promoted manifest; `stale-manifest` when the compiled manifest no longer matches current policy; `identity-mismatch` when the engine returns a different policy hash or generation than the manifest selected; `engine-throw` when the engine throws while the flag and manifest authorize compiled serving (a genuine break, distinct from expected drift). See [`feature-flag-governance.md`](../../system-spec-kit/feature-catalog/governance/feature-flag-governance.md) for the `SPECKIT_COMPILED_ROUTING` flag-governance entry.
+`node .skilled/bin/compiled-route-status.cjs --hub system-cli-orchestration` reports `system-cli-orchestration`'s current serving posture as one stable JSON record with a `causeCode`: `compiled-serving` when the flag permits, the manifest authorizes, and the engine actually routes; `flag-off` or `legacy-authority` when the manifest is ready but the flag or manifest authority withholds it (expected drift, not breakage); `missing-manifest` when the status probe cannot load a valid promoted manifest; `stale-manifest` when the compiled manifest no longer matches current policy; `identity-mismatch` when the engine returns a different policy hash or generation than the manifest selected; `engine-throw` when the engine throws while the flag and manifest authorize compiled serving (a genuine break, distinct from expected drift). See [Feature flag governance](../../system-spec-kit/references/feature-catalog-governance.md#feature-flag-governance) for the `SPECKIT_COMPILED_ROUTING` flag-governance entry.
 
 #### Implementation
 
@@ -146,7 +146,7 @@ A served compiled decision returns one of four actions — `route` (use the retu
 #### Related
 
 - [CLI Executor Two-Axis Dispatch Routing](#cli-executor-two-axis-dispatch-routing) — the registry-driven routing this directive resolves ahead of.
-- [feature-flag-governance.md](../../system-spec-kit/feature-catalog/governance/feature-flag-governance.md) — `SPECKIT_COMPILED_ROUTING` flag governance (phased defaults, eligibility, serving status, drift, kill-switch).
+- [Feature flag governance](../../system-spec-kit/references/feature-catalog-governance.md#feature-flag-governance) — `SPECKIT_COMPILED_ROUTING` flag governance (phased defaults, eligibility, serving status, drift, kill-switch).
 - [advisor-recommend.md](../../system-skilled-advisor/references/feature-catalog-cli-surface-advisor-recommend.md#advisor_recommend-command) — how `advisor_recommend` attaches or omits `compiledRoute`.
 
 ## CLI DISPATCH AUTHORIZATION AND INSPECTION

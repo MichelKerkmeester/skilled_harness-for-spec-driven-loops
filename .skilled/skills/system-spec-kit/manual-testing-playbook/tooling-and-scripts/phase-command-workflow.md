@@ -1,7 +1,7 @@
 ---
 title: "PHASE-005 -- Phase command workflow"
 description: "This scenario validates Phase command workflow for `PHASE-005`. It focuses on Execute `/speckit:plan :with-phases` command in auto mode and verify 7-step workflow."
-version: 1.6.0.18
+version: 1.6.1.0
 id: tooling-and-scripts-phase-command-workflow
 expected_workflow_mode: system-spec-kit
 expected_leaf_resources:
@@ -116,7 +116,7 @@ Run individual steps in isolation to identify failing step; verify script permis
 
 ## 4. SOURCE FILES
 - Root playbook: [manual-testing-playbook.md](../../manual-testing-playbook/manual-testing-playbook.md)
-- Feature catalog: [tooling-and-scripts/progressive-validation-for-spec-documents.md](../../feature-catalog/tooling-and-scripts/progressive-validation-for-spec-documents.md)
+- Feature catalog: [Progressive validation for spec documents](../../references/feature-catalog-tooling-and-scripts-validation.md#progressive-validation-for-spec-documents)
 
 Provenance: manual only - /speckit:plan :with-phases
 
