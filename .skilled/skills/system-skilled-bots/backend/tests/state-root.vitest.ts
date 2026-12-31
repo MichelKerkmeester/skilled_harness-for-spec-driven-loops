@@ -84,6 +84,8 @@ describe('user-level layout', () => {
     const stateRoot = userStateRoot(defaultRepoConfig(), { XDG_STATE_HOME: tempDir() });
     const paths = ensureIdentityState(stateRoot, IDENTITY);
     expect(paths.base).toBe(join(stateRoot, 'acme%2Ftool'));
+    expect(paths.watches).toBe(join(paths.base, 'watches'));
+    expect(existsSync(paths.watches)).toBe(false);
     expect(readdirSync(paths.requests.root).sort()).toEqual(['claimed', 'done', 'inbox', 'quarantine', 'seen', 'tmp']);
     expect(readdirSync(paths.base).sort()).toEqual(['conversations', 'installs', 'leases', 'needs-you', 'receipts', 'records', 'requests', 'secrets', 'switches']);
     expect(mode(stateRoot)).toBe(0o700);

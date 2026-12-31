@@ -1,7 +1,7 @@
 ---
 title: "system-skilled-bots: Manual Testing Playbook"
 description: "Operator index for system-skilled-bots: hub routing across its five bot modes, the terminal screen on throwaway bots, the setup and help of the CLI and the software factory, with a table that leads to the playbook of each mode."
-version: 1.3.74.0
+version: 1.3.75.0
 ---
 
 # system-skilled-bots: Manual Testing Playbook
@@ -65,7 +65,7 @@ A scenario id is unique across this playbook and the five mode playbooks, so a n
 - Each runtime scenario gives one bash block, run in order in one shell. The block builds the world in step 1, commits it and defines its helpers in step 2 and removes the world in its last step.
 - `pbots <verb> ...` runs `.skilled/bin/bots.cjs` with HOME inside the world, PATH starting at the stub executor and `--repo` pointing into the world, plus `--skilled-tree` when the scenario needs a skill tree. The live-model scenarios BOT-087 and BOT-088 are the exception: they keep the operator's own HOME and no stub on PATH, because the real `pi` CLI reads its opencode-go login from that home, and their state root and skill tree keep every bots write inside the world.
 - `records` prints one line per run record under the world's state root: run id, bot id, exit reason, exit class, delivery entries, worktree path and worktree evidence, separated by ` | `.
-- `echo "exit=$?"` after a command shows its exit status: 0 completed, 1 run failure, 2 usage, 3 recursion guard, 4 refused before dispatch, 5 awaiting decision, 6 a chat message that waits for a busy bot or its provider, 70 internal error.
+- `echo "exit=$?"` after a command shows its exit status: 0 completed, 1 run failure, 2 usage, 3 recursion guard, 4 refused before dispatch, 5 awaiting decision, 6 a chat message that waits for a busy bot or its provider, 7 host too busy for a backup, 70 internal error.
 
 ---
 

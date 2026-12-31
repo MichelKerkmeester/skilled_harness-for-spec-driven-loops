@@ -357,6 +357,9 @@ const USAGE = [
   '  routines [--json]',
   '                 every bot with a routine block: its start, what it does, its',
   '                 outcome, the switch it reads as and its failure streak',
+  '  watch check <rule file>',
+  '                 read one JSON number and advance one watch rule; a quiet check',
+  '                 prints [SILENT], and a firing check prints its rule id and number',
   '  runs [--json]',
   '                 every run record newest first: when it was dispatched, the',
   '                 repository, bot, run, exit, duration and cost, read-only',
@@ -590,6 +593,7 @@ const VERB_SPECS = {
   stop: { ids: 1, options: ['json'] },
   steer: { ids: 1, options: ['message', 'run-id', 'follow-up', 'conversation', 'json'] },
   routines: { ids: 0, options: ['json'] },
+  watch: { ids: 2, options: [] },
   runs: { ids: 2, options: ['json', 'all'] },
   workflow: { ids: 1, options: ['json'] },
   ui: { ids: 0, options: ['ascii', 'bell', 'bell-failed', 'mouse', 'no-mouse', 'no-motion', 'theme', 'download', 'version', 'nerd-font', 'terminal'] },
@@ -625,7 +629,7 @@ const GIT_CREDENTIAL_ACTIONS = ['get', 'store', 'erase'];
 // Every verb whose every form writes, which a bot child may not run. A verb with a read form gets
 // its own check beside the remember and secret ones, and a new verb joins this list unless it is a
 // pure read.
-const CHILD_REFUSED_VERBS = new Set(['answer', 'enable', 'skill', 'fixture', 'run', 'disable', 'pause', 'resume', 'stop', 'steer', 'enqueue', 'drain', 'schedule', 'intake', 'gateway', 'host', 'bridge', 'cloud']);
+const CHILD_REFUSED_VERBS = new Set(['answer', 'enable', 'skill', 'fixture', 'run', 'disable', 'pause', 'resume', 'stop', 'steer', 'enqueue', 'drain', 'schedule', 'intake', 'gateway', 'host', 'bridge', 'cloud', 'watch']);
 // Free text a person types: a prompt such as "- fix the lint warnings" may start with a dash, and
 // a chat message and a conversation title such as "-draft notes" are free text too. A value that is
 // itself one of this CLI's flags still means the value was left out.
@@ -1235,6 +1239,12 @@ function parseArgs(argv) {
     if (options.tunnel !== undefined && (ids[0] !== 'install' || ids[1] !== 'tunnel:intake')) return { error: 'tunnel-kind-invalid: --tunnel is taken only by schedule install tunnel:intake' };
     if (options.tunnel !== undefined && !['named', 'own'].includes(options.tunnel)) return { error: 'tunnel-kind-invalid: --tunnel takes named or own for tunnel:intake' };
     return { verb, id: ids[1], args: [ids[0]], options };
+  }
+  if (verb === 'watch') {
+    if (ids[0] !== 'check') return { error: 'watch needs check' };
+    if (!ids[1]) return { error: 'watch check needs a rule file' };
+    if (ids.length > 2) return { error: `unexpected argument: ${ids[2]}` };
+    return { verb, id: ids[1], args: ['check'], options };
   }
   if (verb === 'skill') {
     if (ids.length === 0) return { error: `skill needs ${SKILL_ACTIONS.join(' or ')}` };
@@ -6384,6 +6394,24 @@ async function hostVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv) {
   return bots.some((row) => !row.ok) ? rt.runner.EXIT_CODES.runFailure : 0;
 }
 
+async function watchVerb(rt, parsed, checkoutRoot, context) {
+  const watch = await runtimeModule('watch');
+  const result = await watch.checkWatch({
+    rulePath: parsed.id,
+    checkoutRoot,
+    stateRoot: context.stateRoot,
+    identity: context.identity,
+    env: process.env,
+  });
+  if (!result.ok) {
+    process.stderr.write(`bots: ${result.reason}: ${result.detail}\n`);
+    return rt.runner.EXIT_CODES.refused;
+  }
+  if (result.value.fired) process.stdout.write(`watch ${result.value.id} fired: ${result.value.reading}\n`);
+  else process.stdout.write('[SILENT]\n');
+  return rt.runner.EXIT_CODES.completed;
+}
+
 async function main(argv) {
   usageArgv = jsonRequested(argv) ? argv : null;
   // The setup bar runs before the parser, so no form of it is measured against usage first.
@@ -6574,7 +6602,10 @@ async function main(argv) {
   // job, never the shell's, so the switches it writes, the records it reads and the requests it
   // queues are the ones the jobs see. A verb on one bot reads that bot's job first; the rest read
   // the drain job's, which consumes the queue. A run still executes under the shell's environment.
-  const resolveEnv = rt.installer.jobEnv({ checkoutRoot, botId: ON_ONE_BOT.has(parsed.verb) ? parsed.id : rt.installer.DRAIN_ID });
+  const watchPins = parsed.verb === 'watch' && Boolean(process.env[PINNED_IDENTITY_ENV]?.trim() || process.env[PINNED_STATE_ROOT_ENV]?.trim());
+  const resolveEnv = watchPins
+    ? process.env
+    : rt.installer.jobEnv({ checkoutRoot, botId: ON_ONE_BOT.has(parsed.verb) ? parsed.id : rt.installer.DRAIN_ID });
   const env = process.env;
   if (parsed.verb === 'host') return hostVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv);
   if (parsed.verb === 'bridge') return bridgeVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv);
@@ -6659,6 +6690,7 @@ async function main(argv) {
     return runner.EXIT_CODES.refused;
   }
   const { stateRoot, identity } = context.value;
+  if (parsed.verb === 'watch') return watchVerb(rt, parsed, checkoutRoot, context.value);
 
   // The drain job, a channel listener's job and a service job have no bot definition, so enable and disable act on the job alone.
   const isJobOnly = !rt.installer.isBotId(parsed.id);

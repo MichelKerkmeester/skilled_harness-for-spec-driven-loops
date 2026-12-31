@@ -313,6 +313,7 @@ The setup offers these recipes and asks what each one needs to know. The [recipe
 | `clickup-code-review` | A task moves to review | A review of that ClickUp task |
 | `review-then-fix` | When you ask | A review first, then fixes after your yes |
 | `artifact-hand-off` | An earlier step | A short update made from the file that step wrote |
+| `watch-check` | A number stays past your line | A short report that the watch fired |
 
 Two more recipes, `scheduled-deep-review` and `deep-loop-sweep`, need the whole of [Skilled](https://github.com/{{SOURCE_REPO}}).
 

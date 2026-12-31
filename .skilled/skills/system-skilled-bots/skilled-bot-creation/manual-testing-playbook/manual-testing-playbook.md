@@ -1,7 +1,7 @@
 ---
 title: "skilled-bot-creation: Manual Testing Playbook"
 description: "Operator index for the skilled-bot-creation mode: writing a BOT.md and the files beside it and proving them with the definition checker before anything runs it."
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # skilled-bot-creation: Manual Testing Playbook
@@ -49,7 +49,7 @@ Each scenario stands in one file with its prompt, its commands and its expected 
 - Each scenario gives one bash block, run in order in one shell. A block that builds a throwaway world removes it in its last step.
 - `pbots <verb> ...` runs `.skilled/bin/bots.cjs` with HOME inside the world, PATH starting at the stub executor and `--repo` pointing into the world. The block defines it.
 - `records` prints one line per run record under the world's state root: run id, bot id, exit reason, exit class, delivery entries, worktree path and worktree evidence, separated by ` | `.
-- `echo "exit=$?"` after a command shows its exit status: 0 completed, 1 run failure, 2 usage, 3 recursion guard, 4 refused before dispatch, 5 awaiting decision, 6 a chat message that waits for a busy bot or its provider, 70 internal error.
+- `echo "exit=$?"` after a command shows its exit status: 0 completed, 1 run failure, 2 usage, 3 recursion guard, 4 refused before dispatch, 5 awaiting decision, 6 a chat message that waits for a busy bot or its provider, 7 host too busy for a backup, 70 internal error.
 
 ---
 

@@ -1176,6 +1176,19 @@ function deliverTerminal(
 
 type PrecheckSkip = { cause: 'precheck-failed' | 'precheck-silent'; detail: string };
 
+/** The close facts a watch reading needs, without its stderr or any error text. */
+export interface PrecheckObservation {
+  code: number | null;
+  stdout: string;
+  timedOut: boolean;
+}
+
+/** The two resolved state pins and the close observation a caller may add. */
+export interface PrecheckRunOptions {
+  pins?: { stateRoot: string; identity: string };
+  onObservation?: (observation: PrecheckObservation) => void;
+}
+
 /** Signal a whole process group; one already gone is not an error. */
 function signalGroup(pid: number, signal: NodeJS.Signals): void {
   try {
@@ -1223,18 +1236,23 @@ function endRunLeftovers(runId: string, groups: Array<RunChild | null>): void {
  * a short grace, and the check ends only once its output closes. `onGroup` is told
  * the group while the check runs and null once it ends, so a signal to the run ends it too.
  */
-function runPrecheck(
+export function runPrecheck(
   command: string,
   cwd: string,
   env: NodeJS.ProcessEnv,
   timeoutMs: number,
   onGroup: (group: RunChild | null) => void = () => {},
   args: readonly string[] = [],
+  options: PrecheckRunOptions = {},
 ): Promise<PrecheckSkip | null> {
   return new Promise((settle) => {
     // Values reach the script as positional parameters, so a path is never spliced into shell text.
     // A precheck reads the tree with git too, so it sees a changed left-out file.
     const precheckEnv = commonEnv(env);
+    if (options.pins !== undefined) {
+      precheckEnv.SKILLED_BOTS_STATE_ROOT = options.pins.stateRoot;
+      precheckEnv.SKILLED_BOTS_IDENTITY = options.pins.identity;
+    }
     addGitConfig(precheckEnv, 'core.sparseCheckout', 'true');
     const child = spawn('/bin/sh', ['-c', command, 'sh', ...args], { cwd, env: precheckEnv, stdio: ['ignore', 'pipe', 'pipe'], detached: true });
     if (child.pid !== undefined) {
@@ -1266,6 +1284,7 @@ function runPrecheck(
     };
     child.on('error', (error: Error) => finish({ cause: 'precheck-failed', detail: error.message }));
     child.on('close', (code: number | null, signal: NodeJS.Signals | null) => {
+      options.onObservation?.({ code, stdout, timedOut });
       if (timedOut) {
         finish({ cause: 'precheck-failed', detail: `timed out after ${timeoutMs} ms; its process group was ended` });
       } else if (code !== 0) {
@@ -2769,7 +2788,15 @@ async function runSeeded(
     }
 
     if (definition.precheck !== null) {
-      const skipped = await runPrecheck(definition.precheck, context.checkoutRoot, env, input.precheckTimeoutMs ?? PRECHECK_TIMEOUT_MS, watch.child);
+      const skipped = await runPrecheck(
+        definition.precheck,
+        context.checkoutRoot,
+        env,
+        input.precheckTimeoutMs ?? PRECHECK_TIMEOUT_MS,
+        watch.child,
+        [],
+        { pins: { stateRoot: context.stateRoot, identity: context.identity } },
+      );
       // A signal ends the precheck's group, so the check's failure is the signal's, not the bot's.
       const signalled = watch.caught();
       if (signalled !== null) return await closeSignalledRun(context.stateRoot, seed, signalled, nonce);

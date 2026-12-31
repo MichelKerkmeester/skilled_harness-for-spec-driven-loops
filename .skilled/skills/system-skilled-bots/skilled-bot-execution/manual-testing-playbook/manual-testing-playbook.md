@@ -1,7 +1,7 @@
 ---
 title: "skilled-bot-execution: Manual Testing Playbook"
 description: "Operator index for the skilled-bot-execution mode: running, queueing and draining a bot, answering its questions, chatting with it, linking a channel, and what a run can reach."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # skilled-bot-execution: Manual Testing Playbook
@@ -71,9 +71,9 @@ Each scenario stands in one file with its prompt, its commands and its expected 
 
 ---
 
-## 7. MANUAL RUN (`BOT-012..BOT-015`, `BOT-092`, `BOT-197`, `BOT-359`, `BOT-361`)
+## 7. MANUAL RUN (`BOT-012..BOT-015`, `BOT-092`, `BOT-197`, `BOT-359`, `BOT-361`, `BOT-363`)
 
-Eight scenarios on `bots run` by hand: a clean completion, a timeout, a timed-out run whose helper processes all end, a run that parks on a question and the answer that resumes it. BOT-197 checks an answer whose resume request was quarantined. BOT-359 follows one conversation in which a person runs a bot, answers its question and sees the end. BOT-361 checks that a resumed run which starts cold reads the last words of the run that asked.
+Nine scenarios on `bots run` by hand: a clean completion, a timeout, a timed-out run whose helper processes all end, a run that parks on a question and the answer that resumes it. BOT-197 checks an answer whose resume request was quarantined. BOT-359 follows one conversation in which a person runs a bot, answers its question and sees the end. BOT-361 checks that a resumed run which starts cold reads the last words of the run that asked. BOT-363 checks a watch that lets a run start only when a reading stays past its threshold.
 
 ### BOT-012 | A manual run completes and leaves one record
 
@@ -179,6 +179,19 @@ Expected signals: the run exits 5, the drain prints one `ran` line, and the prom
 
 #### Test Execution
 > **Feature File:** [BOT-361](manual-run/resumed-run-knows-what-was-done.md)
+
+### BOT-363 | A watch check gates a run on a reading
+
+#### Description
+Verify a watch check stays silent while it only records, refuses a run while quiet or cooling and lets a firing reading start one.
+
+#### Scenario Contract
+Prompt: `Run my bot only when the reading crosses the threshold.`
+
+Expected signals: the record-only check prints `[SILENT]` with exit 0 and an armed state, the quiet run is refused `precheck-silent` with exit 4 and no receipt, the firing run completes with exit 0 and one receipt, the run in cooling is refused with still one receipt, and the last line is `BOT-363 PASS`.
+
+#### Test Execution
+> **Feature File:** [BOT-363](manual-run/watch-check-gates-a-run.md)
 
 ---
 
@@ -1271,6 +1284,8 @@ The runtime's automated suites cover the same behavior with stubbed hosts.
 | `.skilled/skills/system-skilled-bots/backend/tests/needs-you.vitest.ts` | Parking and holds | BOT-014 |
 | `.skilled/skills/system-skilled-bots/backend/tests/answer.vitest.ts` | Answers and resume requests | BOT-015, BOT-221 |
 | `.skilled/skills/system-skilled-bots/backend/tests/resume.vitest.ts` | The last words of the parked run in a cold resume | BOT-361 |
+| `.skilled/skills/system-skilled-bots/backend/tests/watch.vitest.ts` | The watch rule, its states and its state file | BOT-363 |
+| `.skilled/skills/system-skilled-bots/backend/tests/cli-watch.vitest.ts` | The exit codes of `bots watch check` and its use as a precheck | BOT-363 |
 | `.skilled/skills/system-skilled-bots/backend/tests/isolation.vitest.ts` | Bot worktrees | BOT-016 |
 | `.skilled/skills/system-skilled-bots/backend/tests/delivery.vitest.ts` | Delivery claims and states | BOT-017 |
 | `.skilled/skills/system-skilled-bots/backend/tests/dedupe.vitest.ts` | Duplicate events and drains | BOT-018 |
@@ -1418,4 +1433,5 @@ The feature inventory of this mode lives in [`../feature-catalog/feature-catalog
 | BOT-360 | A chat searches its own older lines | Conversations | [BOT-360](conversations/chat-searches-its-own-older-lines.md) | [bot-conversations](../feature-catalog/conversations/bot-conversations.md) |
 | BOT-361 | A cold resume carries what the parked run said | Manual Run | [BOT-361](manual-run/resumed-run-knows-what-was-done.md) | [needs-you-answer](../feature-catalog/operator-loop/needs-you-answer.md) |
 | BOT-362 | Quiet hours hold a notice and a repeat window tells the same news once | Worktree And Delivery | [BOT-362](worktree-and-delivery/quiet-hours-and-repeat-window.md) | [run-delivery](../feature-catalog/operator-loop/run-delivery.md) |
+| BOT-363 | A watch check gates a run on a reading | Manual Run | [BOT-363](manual-run/watch-check-gates-a-run.md) | [watch-check](../feature-catalog/runs/watch-check.md) |
 | BOT-364 | An old stored secret gets a readiness note and never its value | Vault | [BOT-364](vault/old-secret-notice.md) | [secret-vault](../feature-catalog/vault/secret-vault.md) |

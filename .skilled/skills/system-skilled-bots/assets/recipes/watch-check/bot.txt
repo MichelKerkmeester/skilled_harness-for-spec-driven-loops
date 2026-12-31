@@ -1,0 +1,27 @@
+---
+# Origin: recipe watch-check 1.0.0.0 from the system-skilled-bots recipe gallery. This file is a copy made when the bot was created, so a later change to the recipe never reaches it.
+id: {{bot_id}}
+trigger: {kind: cron, expression: "{{schedule}}"}
+runtime: {kind: cli-codex}
+budget: {maxIterations: 1, timeoutSeconds: 60}
+isolation: shared
+delivery: local-only
+precheck: "node .skilled/bin/bots.cjs watch check bots/{{bot_id}}/watch.json"
+version: 1.0.0.0
+---
+Save the rule block below as bots/{{bot_id}}/watch.json before the first run. The reading command is the watch_command value you filled in. The rule starts with record set to true, so every check stays silent and armed. Read a few recorded samples, then set record to false when the thresholds are right.
+
+<!-- WATCH-RULE
+{
+  "record": true,
+  "id": "{{bot_id}}",
+  "command": "{{watch_command}}",
+  "direction": "above",
+  "fire_at": 10,
+  "clear_at": 5,
+  "lasting_seconds": 900,
+  "cooling_seconds": 900
+}
+-->
+
+When a firing check starts this bot, report that watch {{bot_id}} fired. Change no files.
