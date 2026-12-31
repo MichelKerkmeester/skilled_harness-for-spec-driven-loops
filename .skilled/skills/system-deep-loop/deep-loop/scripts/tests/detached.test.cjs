@@ -2728,7 +2728,7 @@ test('the wake prompt carries the board note rule', async (t) => {
   assert.ok(/build nothing by hand because the runner does it/.test(line), 'the prompt leaves the build to the runner');
   assert.ok(/The id is the one the board shows/.test(line), 'the prompt names the board item id');
   assert.ok(/<id>\/<area>/.test(line), 'the prompt gives the area form for an item that repeats over areas');
-  assert.ok(/when the board refuses an id it names the ones it knows/.test(line), 'the prompt says a refused id names the known ones');
+  assert.ok(/when the board refuses an id it suggests the ones that look alike/.test(line), 'the prompt says a refused id brings the ones that look alike');
 });
 
 // ───────────────────────────────────────────────────────────────────

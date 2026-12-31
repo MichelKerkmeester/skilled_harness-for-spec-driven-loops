@@ -270,6 +270,17 @@ case_('[ask] a packet with a loop in reach is asked', async () => {
   }
 });
 
+case_('[ask] phases numbered with two digits count like any other', async () => {
+  const dir = space();
+  try {
+    const r = await repo(dir, { ...parent(P), ...phase(P + '/01-one', 'One', 'Draft'), ...phase(P + '/02-two', 'Two', 'Draft') });
+    const x = await board(r, path.join(r, P), 'ask');
+    assert.ok(/^ask: true$/m.test(x.out), JSON.stringify(x.out + x.err));
+  } finally {
+    gone(dir);
+  }
+});
+
 case_('[ask] a plain packet without a loop or a goal is not asked', async () => {
   const dir = space();
   try {

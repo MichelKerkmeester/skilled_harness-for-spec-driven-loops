@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "head": "d9eb517849c9ad221331d3f4111207f1900eda31",
+  "dirty": {},
+  "excludes": [
+    "specs/system-speckit/spec-folder-tooling/008-progress-board/009-review-progress-board-build/review",
+    "specs/system-speckit/spec-folder-tooling/008-progress-board/009-review-progress-board-build/review-archive"
+  ]
+}

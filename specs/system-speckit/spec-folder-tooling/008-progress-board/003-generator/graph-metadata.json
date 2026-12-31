@@ -48,7 +48,7 @@
     "entities": [],
     "causal_summary": "A loop keeps its state in JSON lines and nested goals keep theirs in many folders",
     "created_at": "2026-12-30T19:57:01Z",
-    "last_save_at": "2026-12-31T00:58:54.169Z",
+    "last_save_at": "2026-12-31T05:44:08.396Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -59,7 +59,7 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:413873181a7114cb0baec3da3820d95d4553c1f4e5e4aa517e2511b2878b0523",
+    "source_fingerprint": "sha256:c9ab2f6709d3248ed57e4243332da2c72abd0f0a007c534017be4bc4e6341146",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "c8c27688c9b9a109782e1565bb02f1871be71610e3ddb8ba03b2835eb10ba1da",

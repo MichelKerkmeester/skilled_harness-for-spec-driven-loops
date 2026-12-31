@@ -51,8 +51,8 @@ One row per criterion. The ids are the ones of the whole feature.
 
 | AC-ID | REQ | Given / When / Then | Verification | Status | Waiver | Verified-At |
 |-------|-----|---------------------|--------------|--------|--------|-------------|
-| AC-019 | REQ-019 | Given the shipped mode, When the size case runs, Then `SKILL.md` is at most 6 kB, `DESIGN.md` at most 8 kB and each part at most 7 kB, and every token in `DESIGN.md` equals `tokens.css` | `check.cjs parts` and `board.test.cjs`: `SKILL.md` 5,902, `DESIGN.md` 5,939 and the largest part 7,151 bytes | Met | - | - |
-| AC-022 | REQ-022 | Given the parts, When the generator joins them with the sample data, Then each picture equals the one of page Q in light, dark, phone and desktop width | `check.cjs parts`: every picture equals the approved page, 277 passed | Met | - | - |
+| AC-019 | REQ-019 | Given the shipped mode, When the size case runs, Then `SKILL.md` is at most 6 kB, `DESIGN.md` at most 8 kB and each part at most 7 kB, and every token in `DESIGN.md` equals `tokens.css` | `check.cjs parts` and `board.test.cjs`: `SKILL.md` 5,902, `DESIGN.md` 5,939 and the largest part 7,151 bytes | Met | - | 30a62cecdbd |
+| AC-022 | REQ-022 | Given the parts, When the generator joins them with the sample data, Then each picture equals the one of page Q in light, dark, phone and desktop width | `check.cjs parts`: every picture equals the approved page, 277 passed | Met | - | 30a62cecdbd |
 
 `Verified-At` stays last because `check-completion.sh` reads Status and Waiver by position. When a row turns `Met`, write the commit its evidence was observed at, plus `:<digest12>` when the rule hands one out, so EVIDENCE_STATE_FINGERPRINT can warn once a watched path moves past it.
 
@@ -79,8 +79,8 @@ waiver is treated as an unmet criterion rather than as a pass.
 <!-- ANCHOR:closure -->
 ## 3. CLOSURE STATEMENT
 
-**Closeable:** No
+**Closeable:** Yes
 
-Nothing of this phase is built yet.
+Every row is Met. The evidence stands in the rows and in `implementation-summary.md`.
 <!-- /ANCHOR:closure -->
 

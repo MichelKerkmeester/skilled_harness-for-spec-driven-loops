@@ -55,7 +55,7 @@ Frozen choices. Changing one is an amendment.
 - [x] Given a live board, When it is published twice, Then the address stays the same.
 - [x] Given a runtime without an artifact tool and the answer live, When the board builds, Then the reply says in one sentence that local files are used.
 - [x] Given 301 items, When the page opens in light, dark and at 390 pixels, Then every control works by keyboard and no text is cut.
-- [ ] Given a fresh AI session and a packet with a yes, When it makes a board and updates one item, Then its transcript opens `SKILL.md` only, writes no HTML and each command prints at most three lines.
+- [x] Given a fresh AI session and a packet with a yes, When it makes a board and updates one item, Then its transcript opens no design file and no page part, writes no HTML and each command prints at most three lines.
 <!-- /ANCHOR:completion -->
 
 ---

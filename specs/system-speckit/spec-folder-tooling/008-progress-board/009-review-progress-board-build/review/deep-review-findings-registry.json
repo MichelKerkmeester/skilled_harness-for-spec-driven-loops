@@ -1,0 +1,1036 @@
+{
+  "sessionId": "2026-12-31T04:53:54Z",
+  "parentSessionId": null,
+  "generation": 1,
+  "lineageMode": "new",
+  "continuedFromRun": null,
+  "terminalStop": {
+    "stopReason": "manualStop",
+    "totalIterations": 4,
+    "timestamp": "2026-12-31T05:40:21.996Z"
+  },
+  "status": "COMPLETE",
+  "openFindings": [
+    {
+      "findingId": "R1-P2-001",
+      "severity": "P2",
+      "title": "Detached-driver prompt promises refused item ids list known ids, but board only hints substring matches",
+      "file": ".skilled/skills/system-deep-loop/deep-loop/scripts/detached-driver.cjs",
+      "line": 243,
+      "description": "",
+      "findingClass": null,
+      "deltaStatus": null,
+      "scopeProof": null,
+      "affectedSurfaceHints": [],
+      "contentHash": null,
+      "refines": null,
+      "dimension": "correctness",
+      "firstSeen": 1,
+      "lastSeen": 1,
+      "status": "active",
+      "transitions": [
+        {
+          "iteration": 1,
+          "from": null,
+          "to": "P2",
+          "reason": "Initial discovery (delta)"
+        }
+      ],
+      "dimensions": [
+        "correctness"
+      ],
+      "mergedFindingIds": []
+    },
+    {
+      "findingId": "R4-P2-001",
+      "severity": "P2",
+      "title": "notes.schema.json says published holds the live address, but notes store only version and hash",
+      "file": ".skilled/skills/sk-design/sk-design-loop-artifact/assets/notes.schema.json",
+      "line": 103,
+      "description": "",
+      "findingClass": null,
+      "deltaStatus": null,
+      "scopeProof": null,
+      "affectedSurfaceHints": [],
+      "contentHash": null,
+      "refines": null,
+      "dimension": "maintainability",
+      "firstSeen": 4,
+      "lastSeen": 4,
+      "status": "active",
+      "transitions": [
+        {
+          "iteration": 4,
+          "from": null,
+          "to": "P2",
+          "reason": "Initial discovery (delta)"
+        }
+      ],
+      "dimensions": [
+        "maintainability"
+      ],
+      "mergedFindingIds": []
+    }
+  ],
+  "resolvedFindings": [],
+  "blockedStopHistory": [],
+  "terminalGates": {
+    "run": 5,
+    "stopReason": "manualStop",
+    "failedRequiredGateIds": [
+      "coverage"
+    ]
+  },
+  "persistentSameSeverity": [],
+  "severityChanged": [],
+  "repeatedFindings": [],
+  "refutationPass": {
+    "dimension": null,
+    "outcome": "skipped",
+    "findingIds": [],
+    "reason": "refutation-disabled: the operator replaced further DeepSeek rounds with two independent Mistral 5 Flash reviews, which looked for missed P0 and P1 findings."
+  },
+  "dimensionCoverage": {
+    "correctness": true,
+    "security": true,
+    "traceability": true,
+    "maintainability": true
+  },
+  "dimensionYield": {
+    "correctness": {
+      "raised": 0,
+      "confirmed": 0,
+      "refuted": 0,
+      "abstained": 0,
+      "falsePositive": 0,
+      "refutationRaised": 0,
+      "missRate": 0,
+      "sampleSize": 0
+    },
+    "security": {
+      "raised": 0,
+      "confirmed": 0,
+      "refuted": 0,
+      "abstained": 0,
+      "falsePositive": 0,
+      "refutationRaised": 0,
+      "missRate": 0,
+      "sampleSize": 0
+    },
+    "traceability": {
+      "raised": 0,
+      "confirmed": 0,
+      "refuted": 0,
+      "abstained": 0,
+      "falsePositive": 0,
+      "refutationRaised": 0,
+      "missRate": 0,
+      "sampleSize": 0
+    },
+    "maintainability": {
+      "raised": 0,
+      "confirmed": 0,
+      "refuted": 0,
+      "abstained": 0,
+      "falsePositive": 0,
+      "refutationRaised": 0,
+      "missRate": 0,
+      "sampleSize": 0
+    },
+    "refutationFocus": "correctness"
+  },
+  "findingsBySeverity": {
+    "P0": 0,
+    "P1": 0,
+    "P2": 2
+  },
+  "openFindingsCount": 2,
+  "resolvedFindingsCount": 0,
+  "convergenceScore": 0.5,
+  "graphConvergenceScore": 1,
+  "graphDecision": "STOP_ALLOWED",
+  "graphBlockers": [],
+  "graphSignals": {
+    "dimensionCoverage": 1,
+    "evidenceDensity": 1.5,
+    "findingStability": 1,
+    "hotspotSaturation": 1,
+    "p0ResolutionRate": 1,
+    "score": 1
+  },
+  "candidateCoverage": {
+    "covered": [
+      "contract_mismatch",
+      "documentation_contract_drift"
+    ],
+    "ruledOut": [
+      "contract_mismatch",
+      "filesystem_io",
+      "import_coupling",
+      "input_validation",
+      "naming_rule_duplication",
+      "refresh_coverage",
+      "state_transition",
+      "status_hash_drift"
+    ],
+    "deferred": [],
+    "blocked": [],
+    "byBugClass": {
+      "contract_mismatch": {
+        "covered": true,
+        "ruledOut": true,
+        "deferred": false,
+        "blocked": false,
+        "iterations": [
+          1,
+          2,
+          3
+        ]
+      },
+      "state_transition": {
+        "covered": false,
+        "ruledOut": true,
+        "deferred": false,
+        "blocked": false,
+        "iterations": [
+          1
+        ]
+      },
+      "filesystem_io": {
+        "covered": false,
+        "ruledOut": true,
+        "deferred": false,
+        "blocked": false,
+        "iterations": [
+          1,
+          2
+        ]
+      },
+      "input_validation": {
+        "covered": false,
+        "ruledOut": true,
+        "deferred": false,
+        "blocked": false,
+        "iterations": [
+          1,
+          2
+        ]
+      },
+      "documentation_contract_drift": {
+        "covered": true,
+        "ruledOut": false,
+        "deferred": false,
+        "blocked": false,
+        "iterations": [
+          4
+        ]
+      },
+      "naming_rule_duplication": {
+        "covered": false,
+        "ruledOut": true,
+        "deferred": false,
+        "blocked": false,
+        "iterations": [
+          4
+        ]
+      },
+      "import_coupling": {
+        "covered": false,
+        "ruledOut": true,
+        "deferred": false,
+        "blocked": false,
+        "iterations": [
+          4
+        ]
+      },
+      "refresh_coverage": {
+        "covered": false,
+        "ruledOut": true,
+        "deferred": false,
+        "blocked": false,
+        "iterations": [
+          4
+        ]
+      },
+      "status_hash_drift": {
+        "covered": false,
+        "ruledOut": true,
+        "deferred": false,
+        "blocked": false,
+        "iterations": [
+          4
+        ]
+      }
+    }
+  },
+  "searchDebt": [],
+  "ruledOutCandidates": [
+    {
+      "iteration": 1,
+      "id": "SL-002",
+      "dimension": "correctness",
+      "targetRefs": [
+        ".skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs:1331-1368",
+        ".skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs:1594",
+        ".skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs:3142",
+        ".skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs:3248",
+        ".skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs:3305",
+        ".skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs:3492",
+        ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/guard.cjs:254-291"
+      ],
+      "bugClass": "state_transition",
+      "disposition": "ruled_out",
+      "rationale": "Checked refresh coverage, board-file filters and upstream fallback; all behave as intended.",
+      "evidenceRefs": [
+        ".skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs:1331",
+        ".skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs:1594",
+        ".skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs:3142",
+        ".skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs:3248",
+        ".skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs:3305",
+        ".skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs:3492",
+        ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/records.cjs:594-597",
+        ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/guard.cjs:258-273"
+      ],
+      "reason": "Direct read of changed loop.cjs hunks and scratch git test found no reachable state or link-base failure."
+    },
+    {
+      "iteration": 1,
+      "id": "SL-003",
+      "dimension": "correctness",
+      "targetRefs": [
+        ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs:500-680",
+        ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/store.cjs:126-151",
+        ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/guard.cjs:292-319"
+      ],
+      "bugClass": "filesystem_io",
+      "disposition": "ruled_out",
+      "rationale": "Filesystem and git integration paths reviewed; no actionable defect established.",
+      "evidenceRefs": [
+        ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs:560-700",
+        ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/store.cjs:134-151",
+        ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/store.cjs:374-407",
+        ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/guard.cjs:296-319"
+      ],
+      "reason": "Direct read of atomic-write, ownership-check, git-ignore and status-hash paths found no ordinary-use failure."
+    },
+    {
+      "iteration": 1,
+      "id": "SL-004",
+      "dimension": "correctness",
+      "targetRefs": [
+        ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs:1-560",
+        ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/store.cjs:153-253",
+        ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/guard.cjs:117-185"
+      ],
+      "bugClass": "input_validation",
+      "disposition": "ruled_out",
+      "rationale": "Input handling is conservative and names refusals; no finding beyond SL-001.",
+      "evidenceRefs": [
+        ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs:290-560",
+        ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/store.cjs:164-249",
+        ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/guard.cjs:143-185",
+        ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/guard.cjs:333-348"
+      ],
+      "reason": "Direct read of argument, stored-file, scan and theme validation found no reachable crash or validation bypass in normal use."
+    },
+    {
+      "iteration": 2,
+      "id": "SL-005",
+      "dimension": "security",
+      "targetRefs": [
+        ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/guard.cjs:12-192",
+        ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/guard.cjs:330-348",
+        ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs:568-630"
+      ],
+      "bugClass": "input_validation",
+      "disposition": "ruled_out",
+      "rationale": "Scan covers every rendered data field and both data and page HTML before any write; refusals name place only.",
+      "evidenceRefs": [
+        ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/guard.cjs:143-185",
+        ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs:596-629",
+        ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/records.cjs:760-772",
+        "specs/system-speckit/spec-folder-tooling/008-progress-board/003-generator/spec.md:113"
+      ],
+      "reason": "Direct read of scan field lists and build gate found no unscanned rendered field and no write before scan."
+    },
+    {
+      "iteration": 2,
+      "id": "SL-006",
+      "dimension": "security",
+      "targetRefs": [
+        ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/page.cjs:43-57",
+        ".skilled/skills/sk-design/sk-design-loop-artifact/assets/system/parts/frame.html:47-51",
+        ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/tests/board.test.cjs:867-902"
+      ],
+      "bugClass": "input_validation",
+      "disposition": "ruled_out",
+      "rationale": "JSON escaping and DOM construction prevent script or markup breakout from data.",
+      "evidenceRefs": [
+        ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/page.cjs:43-57",
+        ".skilled/skills/sk-design/sk-design-loop-artifact/assets/system/parts/frame.html:47",
+        ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/tests/board.test.cjs:867-881"
+      ],
+      "reason": "Direct read of joinPage escaping, the DOM helper and the script-tag test found no injection path."
+    },
+    {
+      "iteration": 2,
+      "id": "SL-007",
+      "dimension": "security",
+      "targetRefs": [
+        ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/check-page.cjs:239-310",
+        ".skilled/skills/sk-design/sk-design-loop-artifact/assets/system/parts/panel.html:36-44",
+        ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/guard.cjs:194-247"
+      ],
+      "bugClass": "filesystem_io",
+      "disposition": "ruled_out",
+      "rationale": "Browser check isolates page loads and generated links cannot carry an arbitrary scheme.",
+      "evidenceRefs": [
+        ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/check-page.cjs:249-254",
+        ".skilled/skills/sk-design/sk-design-loop-artifact/assets/system/parts/panel.html:36-44",
+        ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/guard.cjs:227-247"
+      ],
+      "reason": "Direct read of the route guard, link builder and URL base validation found no external-load or scheme-injection reach."
+    },
+    {
+      "iteration": 2,
+      "id": "SL-008",
+      "dimension": "security",
+      "targetRefs": [
+        ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs:97-121",
+        ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs:672-716",
+        ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/tests/guard.test.cjs:284-330"
+      ],
+      "bugClass": "contract_mismatch",
+      "disposition": "ruled_out",
+      "rationale": "Address validation and redaction behave as documented.",
+      "evidenceRefs": [
+        ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs:97-121",
+        ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs:672-716",
+        ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/tests/guard.test.cjs:284-326"
+      ],
+      "reason": "Direct read of publishable, safeAddress and their call sites found no non-https acceptance or secret leak."
+    },
+    {
+      "iteration": 3,
+      "id": "SL-009",
+      "dimension": "traceability",
+      "targetRefs": [
+        "specs/system-speckit/spec-folder-tooling/008-progress-board/spec.md",
+        "specs/system-speckit/spec-folder-tooling/008-progress-board/goal.md",
+        ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs"
+      ],
+      "bugClass": "contract_mismatch",
+      "disposition": "ruled_out",
+      "rationale": "Every requirement checked maps to an implemented, reachable code path.",
+      "evidenceRefs": [
+        "specs/system-speckit/spec-folder-tooling/008-progress-board/spec.md:106-116",
+        ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs:235-243",
+        ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/guard.cjs:205-222",
+        ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/guard.cjs:333-348"
+      ],
+      "reason": "Direct read of board.cjs and libs matched the phase requirement set."
+    },
+    {
+      "iteration": 3,
+      "id": "SL-010",
+      "dimension": "traceability",
+      "targetRefs": [
+        ".skilled/skills/sk-design/sk-design-loop-artifact/feature-catalog",
+        ".skilled/skills/sk-design/sk-design-loop-artifact/manual-testing-playbook"
+      ],
+      "bugClass": "contract_mismatch",
+      "disposition": "ruled_out",
+      "rationale": "Catalog and playbook claims checked against board.cjs and guard.cjs matched.",
+      "evidenceRefs": [
+        ".skilled/skills/sk-design/sk-design-loop-artifact/feature-catalog/pages/page-names-and-ignored-files.md:20",
+        ".skilled/skills/sk-design/sk-design-loop-artifact/feature-catalog/board-basics/notes-and-todo.md:20",
+        ".skilled/skills/sk-design/sk-design-loop-artifact/manual-testing-playbook/asking/new-loop.md:24"
+      ],
+      "reason": "No mismatch in documented commands, outputs or page names."
+    },
+    {
+      "iteration": 3,
+      "id": "SL-011",
+      "dimension": "traceability",
+      "targetRefs": [
+        "specs/system-speckit/spec-folder-tooling/008-progress-board/005-commands-and-skills/acceptance-criteria.md",
+        "specs/system-speckit/spec-folder-tooling/008-progress-board/006-catalog-playbook-routing/acceptance-criteria.md",
+        ".skilled/commands"
+      ],
+      "bugClass": "contract_mismatch",
+      "disposition": "ruled_out",
+      "rationale": "Wording, flags and routing registration agree across all checked surfaces.",
+      "evidenceRefs": [
+        ".skilled/skills/sk-design/sk-design-loop-artifact/references/progress-board.md:20",
+        ".skilled/commands/create/assets/create-goal-presentation.txt:65",
+        ".skilled/commands/deep/assets/deep-loop-presentation.txt:38",
+        ".skilled/commands/speckit/assets/speckit-plan-presentation.txt:86",
+        ".skilled/commands/speckit/assets/speckit-implement-presentation.txt:56",
+        ".skilled/commands/speckit/assets/speckit-complete-presentation.txt:84",
+        ".skilled/skills/sk-design/mode-registry.json:167"
+      ],
+      "reason": "Exact wording and routing entries matched."
+    },
+    {
+      "iteration": 3,
+      "id": "SL-012",
+      "dimension": "traceability",
+      "targetRefs": [
+        "specs/system-speckit/spec-folder-tooling/008-progress-board/007-proof/acceptance-criteria.md",
+        "specs/system-speckit/spec-folder-tooling/008-progress-board/008-loop-board-build/acceptance-criteria.md",
+        "specs/system-speckit/spec-folder-tooling/008-progress-board/008-loop-board-build/check.cjs"
+      ],
+      "bugClass": "contract_mismatch",
+      "disposition": "ruled_out",
+      "rationale": "Checklist statuses and cited evidence agree with the repository; the single Unmet row is the known-open AC-018.",
+      "evidenceRefs": [
+        "specs/system-speckit/spec-folder-tooling/008-progress-board/007-proof/acceptance-criteria.md:60",
+        "specs/system-speckit/spec-folder-tooling/008-progress-board/008-loop-board-build/check.cjs:7-19",
+        "specs/system-speckit/spec-folder-tooling/008-progress-board/002-mode-and-design-system/acceptance-criteria.md:54"
+      ],
+      "reason": "All checked Met rows rest on existing artifacts and matching sizes; AC-018 open is known."
+    },
+    {
+      "iteration": 4,
+      "id": "SL-002",
+      "dimension": "maintainability",
+      "targetRefs": [
+        ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/guard.cjs",
+        ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/store.cjs",
+        ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs",
+        ".skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs"
+      ],
+      "bugClass": "naming_rule_duplication",
+      "disposition": "ruled_out",
+      "rationale": "Duplication is a follow-up candidate only; operator focus forbids refactor-only findings without a real failure.",
+      "evidenceRefs": [
+        ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/guard.cjs:205-222",
+        ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/store.cjs:391-399",
+        ".skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs:1040-1053"
+      ],
+      "reason": "Patterns agree today; no reachable drift or failure in normal use, so no active finding is raised."
+    },
+    {
+      "iteration": 4,
+      "id": "SL-003",
+      "dimension": "maintainability",
+      "targetRefs": [
+        ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/records.cjs",
+        ".skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs"
+      ],
+      "bugClass": "import_coupling",
+      "disposition": "ruled_out",
+      "rationale": "Module contract holds; no defect reachable.",
+      "evidenceRefs": [
+        ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/records.cjs:679-690",
+        ".skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs:647-700"
+      ],
+      "reason": "parseLoop does not throw on malformed input; broken records still read as unknown."
+    },
+    {
+      "iteration": 4,
+      "id": "SL-004",
+      "dimension": "maintainability",
+      "targetRefs": [
+        ".skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs"
+      ],
+      "bugClass": "refresh_coverage",
+      "disposition": "ruled_out",
+      "rationale": "Matches iteration 1 ruling; no stale-board path reachable.",
+      "evidenceRefs": [
+        ".skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs:3142",
+        ".skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs:3248",
+        ".skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs:3305",
+        ".skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs:3492",
+        ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/records.cjs:529-531"
+      ],
+      "reason": "Every work-state-changing command refreshes; non-refreshed rows are not work rows."
+    },
+    {
+      "iteration": 4,
+      "id": "SL-005",
+      "dimension": "maintainability",
+      "targetRefs": [
+        ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs"
+      ],
+      "bugClass": "status_hash_drift",
+      "disposition": "ruled_out",
+      "rationale": "No normal-use mismatch found.",
+      "evidenceRefs": [
+        ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs:748-772",
+        ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs:603-616"
+      ],
+      "reason": "For a published board the hash inputs match the live build; local boards with no published hash return early."
+    }
+  ],
+  "cleanSearchProof": [
+    {
+      "iteration": 1,
+      "id": "SL-002",
+      "dimension": "correctness",
+      "targetRefs": [
+        ".skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs:1331-1368",
+        ".skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs:1594",
+        ".skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs:3142",
+        ".skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs:3248",
+        ".skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs:3305",
+        ".skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs:3492",
+        ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/guard.cjs:254-291"
+      ],
+      "bugClass": "state_transition",
+      "disposition": "ruled_out",
+      "rationale": "Checked refresh coverage, board-file filters and upstream fallback; all behave as intended.",
+      "evidenceRefs": [
+        ".skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs:1331",
+        ".skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs:1594",
+        ".skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs:3142",
+        ".skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs:3248",
+        ".skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs:3305",
+        ".skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs:3492",
+        ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/records.cjs:594-597",
+        ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/guard.cjs:258-273"
+      ],
+      "proof": "Direct read of changed loop.cjs hunks and scratch git test found no reachable state or link-base failure."
+    },
+    {
+      "iteration": 1,
+      "id": "SL-003",
+      "dimension": "correctness",
+      "targetRefs": [
+        ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs:500-680",
+        ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/store.cjs:126-151",
+        ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/guard.cjs:292-319"
+      ],
+      "bugClass": "filesystem_io",
+      "disposition": "ruled_out",
+      "rationale": "Filesystem and git integration paths reviewed; no actionable defect established.",
+      "evidenceRefs": [
+        ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs:560-700",
+        ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/store.cjs:134-151",
+        ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/store.cjs:374-407",
+        ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/guard.cjs:296-319"
+      ],
+      "proof": "Direct read of atomic-write, ownership-check, git-ignore and status-hash paths found no ordinary-use failure."
+    },
+    {
+      "iteration": 1,
+      "id": "SL-004",
+      "dimension": "correctness",
+      "targetRefs": [
+        ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs:1-560",
+        ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/store.cjs:153-253",
+        ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/guard.cjs:117-185"
+      ],
+      "bugClass": "input_validation",
+      "disposition": "ruled_out",
+      "rationale": "Input handling is conservative and names refusals; no finding beyond SL-001.",
+      "evidenceRefs": [
+        ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs:290-560",
+        ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/store.cjs:164-249",
+        ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/guard.cjs:143-185",
+        ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/guard.cjs:333-348"
+      ],
+      "proof": "Direct read of argument, stored-file, scan and theme validation found no reachable crash or validation bypass in normal use."
+    },
+    {
+      "iteration": 2,
+      "id": "SL-005",
+      "dimension": "security",
+      "targetRefs": [
+        ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/guard.cjs:12-192",
+        ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/guard.cjs:330-348",
+        ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs:568-630"
+      ],
+      "bugClass": "input_validation",
+      "disposition": "ruled_out",
+      "rationale": "Scan covers every rendered data field and both data and page HTML before any write; refusals name place only.",
+      "evidenceRefs": [
+        ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/guard.cjs:143-185",
+        ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs:596-629",
+        ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/records.cjs:760-772",
+        "specs/system-speckit/spec-folder-tooling/008-progress-board/003-generator/spec.md:113"
+      ],
+      "proof": "Direct read of scan field lists and build gate found no unscanned rendered field and no write before scan."
+    },
+    {
+      "iteration": 2,
+      "id": "SL-006",
+      "dimension": "security",
+      "targetRefs": [
+        ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/page.cjs:43-57",
+        ".skilled/skills/sk-design/sk-design-loop-artifact/assets/system/parts/frame.html:47-51",
+        ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/tests/board.test.cjs:867-902"
+      ],
+      "bugClass": "input_validation",
+      "disposition": "ruled_out",
+      "rationale": "JSON escaping and DOM construction prevent script or markup breakout from data.",
+      "evidenceRefs": [
+        ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/page.cjs:43-57",
+        ".skilled/skills/sk-design/sk-design-loop-artifact/assets/system/parts/frame.html:47",
+        ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/tests/board.test.cjs:867-881"
+      ],
+      "proof": "Direct read of joinPage escaping, the DOM helper and the script-tag test found no injection path."
+    },
+    {
+      "iteration": 2,
+      "id": "SL-007",
+      "dimension": "security",
+      "targetRefs": [
+        ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/check-page.cjs:239-310",
+        ".skilled/skills/sk-design/sk-design-loop-artifact/assets/system/parts/panel.html:36-44",
+        ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/guard.cjs:194-247"
+      ],
+      "bugClass": "filesystem_io",
+      "disposition": "ruled_out",
+      "rationale": "Browser check isolates page loads and generated links cannot carry an arbitrary scheme.",
+      "evidenceRefs": [
+        ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/check-page.cjs:249-254",
+        ".skilled/skills/sk-design/sk-design-loop-artifact/assets/system/parts/panel.html:36-44",
+        ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/guard.cjs:227-247"
+      ],
+      "proof": "Direct read of the route guard, link builder and URL base validation found no external-load or scheme-injection reach."
+    },
+    {
+      "iteration": 2,
+      "id": "SL-008",
+      "dimension": "security",
+      "targetRefs": [
+        ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs:97-121",
+        ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs:672-716",
+        ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/tests/guard.test.cjs:284-330"
+      ],
+      "bugClass": "contract_mismatch",
+      "disposition": "ruled_out",
+      "rationale": "Address validation and redaction behave as documented.",
+      "evidenceRefs": [
+        ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs:97-121",
+        ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs:672-716",
+        ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/tests/guard.test.cjs:284-326"
+      ],
+      "proof": "Direct read of publishable, safeAddress and their call sites found no non-https acceptance or secret leak."
+    },
+    {
+      "iteration": 3,
+      "id": "SL-009",
+      "dimension": "traceability",
+      "targetRefs": [
+        "specs/system-speckit/spec-folder-tooling/008-progress-board/spec.md",
+        "specs/system-speckit/spec-folder-tooling/008-progress-board/goal.md",
+        ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs"
+      ],
+      "bugClass": "contract_mismatch",
+      "disposition": "ruled_out",
+      "rationale": "Every requirement checked maps to an implemented, reachable code path.",
+      "evidenceRefs": [
+        "specs/system-speckit/spec-folder-tooling/008-progress-board/spec.md:106-116",
+        ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs:235-243",
+        ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/guard.cjs:205-222",
+        ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/guard.cjs:333-348"
+      ],
+      "proof": "Direct read of board.cjs and libs matched the phase requirement set."
+    },
+    {
+      "iteration": 3,
+      "id": "SL-010",
+      "dimension": "traceability",
+      "targetRefs": [
+        ".skilled/skills/sk-design/sk-design-loop-artifact/feature-catalog",
+        ".skilled/skills/sk-design/sk-design-loop-artifact/manual-testing-playbook"
+      ],
+      "bugClass": "contract_mismatch",
+      "disposition": "ruled_out",
+      "rationale": "Catalog and playbook claims checked against board.cjs and guard.cjs matched.",
+      "evidenceRefs": [
+        ".skilled/skills/sk-design/sk-design-loop-artifact/feature-catalog/pages/page-names-and-ignored-files.md:20",
+        ".skilled/skills/sk-design/sk-design-loop-artifact/feature-catalog/board-basics/notes-and-todo.md:20",
+        ".skilled/skills/sk-design/sk-design-loop-artifact/manual-testing-playbook/asking/new-loop.md:24"
+      ],
+      "proof": "No mismatch in documented commands, outputs or page names."
+    },
+    {
+      "iteration": 3,
+      "id": "SL-011",
+      "dimension": "traceability",
+      "targetRefs": [
+        "specs/system-speckit/spec-folder-tooling/008-progress-board/005-commands-and-skills/acceptance-criteria.md",
+        "specs/system-speckit/spec-folder-tooling/008-progress-board/006-catalog-playbook-routing/acceptance-criteria.md",
+        ".skilled/commands"
+      ],
+      "bugClass": "contract_mismatch",
+      "disposition": "ruled_out",
+      "rationale": "Wording, flags and routing registration agree across all checked surfaces.",
+      "evidenceRefs": [
+        ".skilled/skills/sk-design/sk-design-loop-artifact/references/progress-board.md:20",
+        ".skilled/commands/create/assets/create-goal-presentation.txt:65",
+        ".skilled/commands/deep/assets/deep-loop-presentation.txt:38",
+        ".skilled/commands/speckit/assets/speckit-plan-presentation.txt:86",
+        ".skilled/commands/speckit/assets/speckit-implement-presentation.txt:56",
+        ".skilled/commands/speckit/assets/speckit-complete-presentation.txt:84",
+        ".skilled/skills/sk-design/mode-registry.json:167"
+      ],
+      "proof": "Exact wording and routing entries matched."
+    },
+    {
+      "iteration": 3,
+      "id": "SL-012",
+      "dimension": "traceability",
+      "targetRefs": [
+        "specs/system-speckit/spec-folder-tooling/008-progress-board/007-proof/acceptance-criteria.md",
+        "specs/system-speckit/spec-folder-tooling/008-progress-board/008-loop-board-build/acceptance-criteria.md",
+        "specs/system-speckit/spec-folder-tooling/008-progress-board/008-loop-board-build/check.cjs"
+      ],
+      "bugClass": "contract_mismatch",
+      "disposition": "ruled_out",
+      "rationale": "Checklist statuses and cited evidence agree with the repository; the single Unmet row is the known-open AC-018.",
+      "evidenceRefs": [
+        "specs/system-speckit/spec-folder-tooling/008-progress-board/007-proof/acceptance-criteria.md:60",
+        "specs/system-speckit/spec-folder-tooling/008-progress-board/008-loop-board-build/check.cjs:7-19",
+        "specs/system-speckit/spec-folder-tooling/008-progress-board/002-mode-and-design-system/acceptance-criteria.md:54"
+      ],
+      "proof": "All checked Met rows rest on existing artifacts and matching sizes; AC-018 open is known."
+    },
+    {
+      "iteration": 4,
+      "id": "SL-002",
+      "dimension": "maintainability",
+      "targetRefs": [
+        ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/guard.cjs",
+        ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/store.cjs",
+        ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs",
+        ".skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs"
+      ],
+      "bugClass": "naming_rule_duplication",
+      "disposition": "ruled_out",
+      "rationale": "Duplication is a follow-up candidate only; operator focus forbids refactor-only findings without a real failure.",
+      "evidenceRefs": [
+        ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/guard.cjs:205-222",
+        ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/store.cjs:391-399",
+        ".skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs:1040-1053"
+      ],
+      "proof": "Patterns agree today; no reachable drift or failure in normal use, so no active finding is raised."
+    },
+    {
+      "iteration": 4,
+      "id": "SL-003",
+      "dimension": "maintainability",
+      "targetRefs": [
+        ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/records.cjs",
+        ".skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs"
+      ],
+      "bugClass": "import_coupling",
+      "disposition": "ruled_out",
+      "rationale": "Module contract holds; no defect reachable.",
+      "evidenceRefs": [
+        ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/records.cjs:679-690",
+        ".skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs:647-700"
+      ],
+      "proof": "parseLoop does not throw on malformed input; broken records still read as unknown."
+    },
+    {
+      "iteration": 4,
+      "id": "SL-004",
+      "dimension": "maintainability",
+      "targetRefs": [
+        ".skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs"
+      ],
+      "bugClass": "refresh_coverage",
+      "disposition": "ruled_out",
+      "rationale": "Matches iteration 1 ruling; no stale-board path reachable.",
+      "evidenceRefs": [
+        ".skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs:3142",
+        ".skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs:3248",
+        ".skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs:3305",
+        ".skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs:3492",
+        ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/records.cjs:529-531"
+      ],
+      "proof": "Every work-state-changing command refreshes; non-refreshed rows are not work rows."
+    },
+    {
+      "iteration": 4,
+      "id": "SL-005",
+      "dimension": "maintainability",
+      "targetRefs": [
+        ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs"
+      ],
+      "bugClass": "status_hash_drift",
+      "disposition": "ruled_out",
+      "rationale": "No normal-use mismatch found.",
+      "evidenceRefs": [
+        ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs:748-772",
+        ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs:603-616"
+      ],
+      "proof": "For a published board the hash inputs match the live build; local boards with no published hash return early."
+    }
+  ],
+  "searchCoverage": {
+    "requiredBugClasses": [
+      "documentation_contract_drift",
+      "naming_rule_duplication"
+    ],
+    "covered": [
+      "documentation_contract_drift"
+    ],
+    "ruledOut": [
+      "naming_rule_duplication"
+    ],
+    "deferred": [],
+    "blocked": [],
+    "graphCoverageMode": "graphless_fallback"
+  },
+  "traceability": {
+    "summary": {
+      "required": 4,
+      "executed": 4,
+      "pass": 4,
+      "partial": 0,
+      "fail": 0,
+      "blocked": 0,
+      "notApplicable": 2,
+      "gatingFailures": 0
+    },
+    "results": [
+      {
+        "applicable": true,
+        "evidence": [
+          "specs/system-speckit/spec-folder-tooling/008-progress-board/spec.md:106-116",
+          "specs/system-speckit/spec-folder-tooling/008-progress-board/goal.md:92-97",
+          ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs:235-243",
+          ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs:255-261",
+          ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs:671-694",
+          ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/guard.cjs:205-222",
+          ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/guard.cjs:333-348",
+          ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/store.cjs:391-392"
+        ],
+        "evidenceRefs": [
+          "specs/system-speckit/spec-folder-tooling/008-progress-board/spec.md:106-116",
+          "specs/system-speckit/spec-folder-tooling/008-progress-board/goal.md:92-97",
+          ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs:235-243",
+          ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/guard.cjs:205-222",
+          ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/guard.cjs:333-348",
+          ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/store.cjs:391-392"
+        ],
+        "gateClass": "hard",
+        "protocolId": "spec_code",
+        "status": "pass",
+        "summary": "REQ-001..025 map to implemented commands, flags, page naming, scan/theme and git-ignore paths; ask accepts optional --starting; published keeps one https address; no spec/code contradiction found."
+      },
+      {
+        "applicable": true,
+        "evidence": [
+          "specs/system-speckit/spec-folder-tooling/008-progress-board/007-proof/acceptance-criteria.md:60",
+          "specs/system-speckit/spec-folder-tooling/008-progress-board/008-loop-board-build/check.cjs:7-19",
+          "specs/system-speckit/spec-folder-tooling/008-progress-board/002-mode-and-design-system/acceptance-criteria.md:54",
+          "specs/system-speckit/spec-folder-tooling/008-progress-board/goal.md:94"
+        ],
+        "evidenceRefs": [
+          "specs/system-speckit/spec-folder-tooling/008-progress-board/007-proof/acceptance-criteria.md:60",
+          "specs/system-speckit/spec-folder-tooling/008-progress-board/008-loop-board-build/check.cjs:7-19",
+          "specs/system-speckit/spec-folder-tooling/008-progress-board/002-mode-and-design-system/acceptance-criteria.md:54",
+          "specs/system-speckit/spec-folder-tooling/008-progress-board/goal.md:94"
+        ],
+        "gateClass": "hard",
+        "protocolId": "checklist_evidence",
+        "status": "pass",
+        "summary": "24 of 25 AC rows Met; AC-018 is the sole Unmet row (known open); every check.cjs subcommand cited by AC evidence exists; AC-019 byte sizes match the tree."
+      },
+      {
+        "applicable": true,
+        "evidence": [
+          ".skilled/skills/sk-design/sk-design-loop-artifact/feature-catalog/pages/page-names-and-ignored-files.md:20",
+          ".skilled/skills/sk-design/sk-design-loop-artifact/feature-catalog/board-basics/notes-and-todo.md:20",
+          ".skilled/skills/sk-design/sk-design-loop-artifact/feature-catalog/pages/theme.md:20",
+          ".skilled/skills/sk-design/sk-design-loop-artifact/feature-catalog/pages/page-checks.md:20",
+          ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/guard.cjs:205-222",
+          ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs:719-746"
+        ],
+        "evidenceRefs": [
+          ".skilled/skills/sk-design/sk-design-loop-artifact/feature-catalog/pages/page-names-and-ignored-files.md:20",
+          ".skilled/skills/sk-design/sk-design-loop-artifact/feature-catalog/board-basics/notes-and-todo.md:20",
+          ".skilled/skills/sk-design/sk-design-loop-artifact/feature-catalog/pages/theme.md:20",
+          ".skilled/skills/sk-design/sk-design-loop-artifact/feature-catalog/pages/page-checks.md:20",
+          ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/guard.cjs:205-222",
+          ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs:719-746"
+        ],
+        "gateClass": "advisory",
+        "protocolId": "feature_catalog_code",
+        "status": "pass",
+        "summary": "Catalog claims for pageNames, tabs, theme, todo, check, handover and live address matched code; no drift found."
+      },
+      {
+        "applicable": true,
+        "evidence": [
+          ".skilled/skills/sk-design/sk-design-loop-artifact/manual-testing-playbook/asking/new-loop.md:23-24",
+          ".skilled/skills/sk-design/sk-design-loop-artifact/manual-testing-playbook/asking/no-artifact-tool.md:12",
+          ".skilled/skills/sk-design/sk-design-loop-artifact/manual-testing-playbook/command-surfaces/auto-with-flag.md:21-23",
+          ".skilled/skills/sk-design/sk-design-loop-artifact/manual-testing-playbook/updates/small-model.md:12"
+        ],
+        "evidenceRefs": [
+          ".skilled/skills/sk-design/sk-design-loop-artifact/manual-testing-playbook/asking/new-loop.md:23-24",
+          ".skilled/skills/sk-design/sk-design-loop-artifact/manual-testing-playbook/asking/no-artifact-tool.md:12",
+          ".skilled/skills/sk-design/sk-design-loop-artifact/manual-testing-playbook/command-surfaces/auto-with-flag.md:21-23",
+          ".skilled/skills/sk-design/sk-design-loop-artifact/manual-testing-playbook/updates/small-model.md:12"
+        ],
+        "gateClass": "advisory",
+        "protocolId": "playbook_capability",
+        "status": "pass",
+        "summary": "Playbook scenarios reference existing board commands, existing --board flags and the generated board--<packet>--<tab>.html page pattern; no capability gap found."
+      },
+      {
+        "applicable": false,
+        "evidence": [
+          "specs/system-speckit/spec-folder-tooling/008-progress-board/spec.md:76-97"
+        ],
+        "evidenceRefs": [
+          "specs/system-speckit/spec-folder-tooling/008-progress-board/spec.md:76-97"
+        ],
+        "gateClass": "advisory",
+        "protocolId": "skill_agent",
+        "status": "notApplicable",
+        "summary": "The build adds a sk-design mode and command wiring, not an agent definition; routing is registered in mode-registry.json:167 and hub-router.json:47."
+      },
+      {
+        "applicable": false,
+        "evidence": [
+          "specs/system-speckit/spec-folder-tooling/008-progress-board/spec.md:76-97"
+        ],
+        "evidenceRefs": [
+          "specs/system-speckit/spec-folder-tooling/008-progress-board/spec.md:76-97"
+        ],
+        "gateClass": "advisory",
+        "protocolId": "agent_cross_runtime",
+        "status": "notApplicable",
+        "summary": "No runtime mirror or agent definition lies in the declared review scope; activation manifests changed only the effectivePolicyHash."
+      }
+    ],
+    "unfinishedCoreProtocols": []
+  },
+  "divergence": {
+    "started": [],
+    "completed": [],
+    "failed": [],
+    "overrides": [],
+    "saturatedDirections": [],
+    "remainingFrontier": [],
+    "currentFocus": ""
+  },
+  "fieldWarnings": [],
+  "corruptionWarnings": [],
+  "evidenceIntegrity": {
+    "citations": [],
+    "findings": [
+      {
+        "findingId": "R1-P2-001",
+        "iteration": 1,
+        "oracleKind": "unspecified",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "R4-P2-001",
+        "iteration": 4,
+        "oracleKind": "unspecified",
+        "trustTier": "weak"
+      }
+    ],
+    "contaminatedIterations": []
+  }
+}

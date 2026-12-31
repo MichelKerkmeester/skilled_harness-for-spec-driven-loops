@@ -47,7 +47,7 @@
     "entities": [],
     "causal_summary": "An instruction to refresh a page is forgotten, and a detached lead has no chat to be reminded in",
     "created_at": "2026-12-30T19:57:02Z",
-    "last_save_at": "2026-12-31T00:58:56.292Z",
+    "last_save_at": "2026-12-31T05:44:09.823Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -58,7 +58,7 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:a0ef74e8004be785058f0e44c582a558f081388fc29b14f838c24add8a51a340",
+    "source_fingerprint": "sha256:602c033b2b5d180db8af3b21ae62818faec49b6a78ad167442bf90f3be84b2da",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "b931fe615699de580b2dc80daa44c3118c8aa8eb42dc2a34d718147b7900ee39",

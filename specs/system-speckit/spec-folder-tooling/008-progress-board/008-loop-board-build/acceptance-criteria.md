@@ -51,7 +51,7 @@ One row per criterion. The ids are the ones of the whole feature.
 
 | AC-ID | REQ | Given / When / Then | Verification | Status | Waiver | Verified-At |
 |-------|-----|---------------------|--------------|--------|--------|-------------|
-| AC-025 | REQ-025 | Given the loop table, When every item is recorded, Then `loop.cjs status` prints `"stop":"done"` | `loop-state.jsonl`, `loop.cjs status` prints `"stop":"done"` | Met | - | - |
+| AC-025 | REQ-025 | Given the loop table, When every item is recorded, Then `loop.cjs status` prints `"stop":"done"` | `loop-state.jsonl`, `loop.cjs status` prints `"stop":"done"` | Met | - | 30a62cecdbd |
 
 `Verified-At` stays last because `check-completion.sh` reads Status and Waiver by position. When a row turns `Met`, write the commit its evidence was observed at, plus `:<digest12>` when the rule hands one out, so EVIDENCE_STATE_FINGERPRINT can warn once a watched path moves past it.
 
@@ -78,8 +78,8 @@ waiver is treated as an unmet criterion rather than as a pass.
 <!-- ANCHOR:closure -->
 ## 3. CLOSURE STATEMENT
 
-**Closeable:** No
+**Closeable:** Yes
 
-Nothing of this phase is built yet.
+Every row is Met. The evidence stands in the rows and in `implementation-summary.md`.
 <!-- /ANCHOR:closure -->
 

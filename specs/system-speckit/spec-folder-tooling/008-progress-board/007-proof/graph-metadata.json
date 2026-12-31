@@ -33,7 +33,7 @@
       "cases"
     ],
     "importance_tier": "normal",
-    "status": "in_progress",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -47,7 +47,7 @@
     "entities": [],
     "causal_summary": "Passing cases do not show that the feature works for an operator in a real session",
     "created_at": "2026-12-30T19:57:06Z",
-    "last_save_at": "2026-12-31T00:59:18.877Z",
+    "last_save_at": "2026-12-31T05:44:14.219Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -58,13 +58,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:e9a1ecb68532369d399940778c710c3fca7bf4a2d97512fe39668995033ddd4e",
+    "source_fingerprint": "sha256:d9959844d82819b8a5d096a85a17db4a16abc88e0cf2e281c8d4dcc3392c85cf",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "66c1a60520eee7a829874cabf213750263c6c734dc0ac87775bfe73c76f4f22d",
+      "spec.md": "94a0f87e240ebf07d0289f20365bbd9191046019438d7e1d1188350e238de990",
       "plan.md": "80b3ee0081b61873ff81ce840063bd4c5a8a0a1245496506d75914223dd7dad1",
-      "tasks.md": "497491328afbd4317dcbf1af05b32d9cba36c23ca5982c56118df4e01f1f83c5",
-      "implementation-summary.md": "d4f5fae952b8cb7d385f904185d68f8a43212583050445c4f09ec4b90b9af81c"
+      "tasks.md": "22e23631f63dc636e32f9b0fd10427d9de58ceac93886cd711e50029f08a5bce",
+      "implementation-summary.md": "0b09e8fe1108c1a7662a388cd01a25d866868907f6cb009465f53d6b6218be46"
     },
     "last_active_child_id": null,
     "last_active_at": null

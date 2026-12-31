@@ -52,9 +52,9 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] Given the loop table, When every item is recorded, Then `loop.cjs status` prints `"stop":"done"`.
-- [ ] Every task in `tasks.md` is ticked.
-- [ ] `validate.sh --strict` prints `RESULT: PASSED` for this phase.
+- [x] Given the loop table, When every item is recorded, Then `loop.cjs status` prints `"stop":"done"`.
+- [x] Every task in `tasks.md` is ticked.
+- [x] `validate.sh --strict` prints `RESULT: PASSED` for this phase.
 <!-- /ANCHOR:completion -->
 
 ---

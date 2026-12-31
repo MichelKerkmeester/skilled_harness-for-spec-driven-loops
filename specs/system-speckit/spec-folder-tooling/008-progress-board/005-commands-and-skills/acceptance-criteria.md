@@ -51,8 +51,8 @@ One row per criterion. The ids are the ones of the whole feature.
 
 | AC-ID | REQ | Given / When / Then | Verification | Status | Waiver | Verified-At |
 |-------|-----|---------------------|--------------|--------|--------|-------------|
-| AC-017 | REQ-017 | Given a packet with a board, When the handover note is written, Then it holds a `Board:` line | Conversation `handover`, PASS, `../007-proof/evidence/talks.json` | Met | - | - |
-| AC-023 | REQ-023 | Given the five commands, When their files are compared with the rule file, Then each names `--board` and holds the same question | `check.cjs commands`, 48 passed | Met | - | - |
+| AC-017 | REQ-017 | Given a packet with a board, When the handover note is written, Then it holds a `Board:` line | Conversation `handover`, PASS, `../007-proof/evidence/talks.json` | Met | - | 30a62cecdbd |
+| AC-023 | REQ-023 | Given the five commands, When their files are compared with the rule file, Then each names `--board` and holds the same question | `check.cjs commands`, 48 passed | Met | - | 30a62cecdbd |
 
 `Verified-At` stays last because `check-completion.sh` reads Status and Waiver by position. When a row turns `Met`, write the commit its evidence was observed at, plus `:<digest12>` when the rule hands one out, so EVIDENCE_STATE_FINGERPRINT can warn once a watched path moves past it.
 
@@ -79,8 +79,8 @@ waiver is treated as an unmet criterion rather than as a pass.
 <!-- ANCHOR:closure -->
 ## 3. CLOSURE STATEMENT
 
-**Closeable:** No
+**Closeable:** Yes
 
-Nothing of this phase is built yet.
+Every row is Met. The evidence stands in the rows and in `implementation-summary.md`.
 <!-- /ANCHOR:closure -->
 

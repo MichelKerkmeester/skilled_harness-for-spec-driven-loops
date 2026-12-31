@@ -20,7 +20,7 @@ contextType: "general"
 |-------|-------|
 | **Level** | 1 |
 | **Priority** | P1 |
-| **Status** | In Progress |
+| **Status** | Complete |
 | **Created** | 2026-12-31 |
 | **Branch** | `worktrees/830-progress-board` |
 | **Parent Spec** | ../spec.md |
@@ -37,7 +37,7 @@ contextType: "general"
 
 This is **Phase 9** of the progress board build specification.
 
-**Scope Boundary**: read and report. No reviewed file changes in this phase.
+**Scope Boundary**: read and report. The four small repairs followed in one commit after the operator said yes.
 
 **Dependencies**:
 - The build of phases 001 to 008, on main at `222cee88245`
@@ -72,12 +72,12 @@ $ git rev-parse --short=11 HEAD
 ## 3. SCOPE
 
 ### In Scope
-- Run five review iterations with DeepSeek Flash 1214 at max through opencode-go.
+- Run up to five review iterations with DeepSeek Flash 1214 at max through opencode-go. The operator replaced the fifth with two Mistral 5 Flash reviews.
 - Cover correctness, security, traceability and maintainability.
 - Check each P0 and P1 against the code before it counts.
 
 ### Out of Scope
-- Repairs - they follow in their own phase after the operator has seen the report
+- Repairs before the operator has seen the findings - they need a yes, which came on 2026-12-31
 - Work of other sessions that came in with main - it has its own packets
 
 ### Files to Change
@@ -106,7 +106,7 @@ $ git rev-parse --short=11 HEAD
 
 | ID | Requirement | Acceptance Criteria |
 |----|-------------|---------------------|
-| REQ-001 | Five iterations finish and are recorded | `ls review/iterations/iteration-00?.md` lists five files |
+| REQ-001 | Four iterations and two independent reviews finish and are recorded | `ls review/iterations/iteration-00?.md review/mistral/run-?.md` lists six files |
 
 ### P1 - Required (complete OR user-approved deferral)
 

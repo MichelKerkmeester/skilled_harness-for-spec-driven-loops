@@ -35,7 +35,7 @@ _memory:
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1 |
-| **Status** | In Progress |
+| **Status** | Complete |
 | **Created** | 2026-12-30 |
 | **Branch** | `worktrees/830-progress-board` |
 | **Parent Spec** | None |
@@ -111,9 +111,9 @@ Any deep loop and any parent goal with child goals can have a board that stays r
 | 4 | 004-loop-connection/ | The loop runner refreshes the board itself and can never be harmed by it. | Complete |
 | 5 | 005-commands-and-skills/ | The question comes once in every command and skill that starts a loop or nested goals. | Complete |
 | 6 | 006-catalog-playbook-routing/ | The mode follows the `sk-doc` standards in full, and a plain request leads to it. | Complete |
-| 7 | 007-proof/ | A real loop, real conversations and the existing suites show that the feature works and breaks nothing. | In Progress |
+| 7 | 007-proof/ | A real loop, real conversations and the existing suites show that the feature works and breaks nothing. | Complete |
 | 8 | 008-loop-board-build/ | One bounded deep loop carries phases 002 to 007 to their proof. | Complete |
-| 9 | 009-review-progress-board-build/ | Five review iterations read the whole build and report what a normal user can meet. | In Progress |
+| 9 | 009-review-progress-board-build/ | Two outside models read the whole build and report what a normal user can meet. | Complete |
 
 ### Phase Transition Rules
 

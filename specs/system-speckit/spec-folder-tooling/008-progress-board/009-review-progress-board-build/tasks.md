@@ -1,6 +1,6 @@
 ---
 title: "Tasks: Phase 9: review-progress-board-build"
-description: "The steps of the five review iterations and their report."
+description: "The steps of the review iterations and their report."
 trigger_phrases:
   - "review progress board build tasks"
 importance_tier: "normal"
@@ -31,7 +31,7 @@ contextType: "general"
 <!-- ANCHOR:phase-1 -->
 ## Phase 1: Setup
 
-- [ ] T001 Record the scope of the review (`review/deep-review-config.json`). Verify: `ls review/deep-review-config.json` lists it.
+- [x] T001 Record the scope of the review (`review/deep-review-config.json`). Verify: `ls review/deep-review-config.json` lists it.
 <!-- /ANCHOR:phase-1 -->
 
 ---
@@ -39,8 +39,8 @@ contextType: "general"
 <!-- ANCHOR:phase-2 -->
 ## Phase 2: Implementation
 
-- [ ] T002 Run five iterations (`review/iterations/`). Verify: `ls review/iterations/iteration-00?.md` lists five files.
-- [ ] T003 Check each P0 and P1 against the code (`review/review-report.md`). Verify: every one has a file and line.
+- [x] T002 Run four iterations and two independent reviews (`review/iterations/`, `review/mistral/`). Verify: `ls review/iterations/iteration-00?.md review/mistral/run-?.md` lists six files.
+- [x] T003 Check each finding against the code (`review/review-report.md`). Verify: every one has a file and an evidence line.
 <!-- /ANCHOR:phase-2 -->
 
 ---
@@ -48,7 +48,7 @@ contextType: "general"
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Verification
 
-- [ ] T004 Write the report (`review/review-report.md`). Verify: `rg -n 'Verdict' review/review-report.md` prints a line.
+- [x] T004 Write the report (`review/review-report.md`). Verify: `rg -n 'Verdict' review/review-report.md` prints a line.
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -56,9 +56,9 @@ contextType: "general"
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]`
-- [ ] No `[B]` blocked tasks remaining
-- [ ] Manual verification passed
+- [x] All tasks marked `[x]`
+- [x] No `[B]` blocked tasks remaining
+- [x] Manual verification passed
 <!-- /ANCHOR:completion -->
 
 ---

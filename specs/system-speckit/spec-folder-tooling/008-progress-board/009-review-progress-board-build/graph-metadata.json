@@ -32,17 +32,19 @@
       "while"
     ],
     "importance_tier": "normal",
-    "status": "in_progress",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
-      "implementation-summary.md"
+      "implementation-summary.md",
+      "review/review-report.md",
+      "review/deep-review-config.json"
     ],
     "entities": [],
     "causal_summary": "Each part of the progress board was reviewed on its own while it was built",
     "created_at": "2026-12-31T04:51:32Z",
-    "last_save_at": "2026-12-31T04:52:33.504Z",
+    "last_save_at": "2026-12-31T05:44:18.364Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -51,13 +53,13 @@
       "tasks.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:26926aaf8935098a60a399dfa2a65f95b53875a21df7d67b0337587b0e5db0aa",
+    "source_fingerprint": "sha256:56d1fa23d3b0370993abf9c999a2f3ca8ed4eb1a355e2f673de68c7b0047e67a",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "3a481c45efb279b7c392e16432d99491cd38c7eae0625ae64b18f3348d07adf3",
-      "plan.md": "cbca207a3a0a950890a8bc654c7f94720b0969459b00b2e189135b20d51813db",
-      "tasks.md": "486740c1b81ef982fbcaf3b4c7522456a52ab32ceab7c0d60edef33c63c3ae1d",
-      "implementation-summary.md": "ac0a5ff33f72f35254c27c645d10481e95caa9347ba96f65cf38c74de86863b7"
+      "spec.md": "2e85cd7e4adfb32038ec280243ce8d020bc627abcb1663e510f89f43b772dcb5",
+      "plan.md": "304cec81af4c345a0972179e25ba9f45160f75315bddf4dd0038f9c9e28a6ce7",
+      "tasks.md": "a677003b2518ecc30736640fa69c8279c2bc4498204bbfa054bdb081aaa9a863",
+      "implementation-summary.md": "f68073d3f45755f0dc2b9cbe415daaf18d51ae37a5bdaaf6a148280b9b3c1c11"
     },
     "last_active_child_id": null,
     "last_active_at": null

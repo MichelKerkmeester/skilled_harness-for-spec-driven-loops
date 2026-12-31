@@ -44,6 +44,7 @@ function isFile(f) {
 }
 
 // Child phase folders of a directory: names like 001-name that hold a spec.md, in order.
+// The pattern is the one of childPhases in records.cjs, so the question and the board see the same phases.
 function childPhaseDirs(dir) {
   let entries;
   try {
@@ -52,7 +53,7 @@ function childPhaseDirs(dir) {
     return [];
   }
   return entries
-    .filter((e) => e.isDirectory() && /^\d{3}-/.test(e.name))
+    .filter((e) => e.isDirectory() && /^\d+-.+/.test(e.name))
     .map((e) => path.join(dir, e.name))
     .filter((d) => isFile(path.join(d, 'spec.md')))
     .sort();

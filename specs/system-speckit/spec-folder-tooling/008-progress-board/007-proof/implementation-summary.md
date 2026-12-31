@@ -11,7 +11,7 @@ _memory:
     last_updated_at: "2026-12-31T00:57:48Z"
     last_updated_by: "claude-opus-5-6"
     recent_action: "All proofs recorded, one criterion waits for the operator"
-    next_safe_action: "Settle the wording of AC-018"
+    next_safe_action: "None, the phase is closed"
     blockers: []
     key_files: []
     session_dedup:
@@ -36,7 +36,7 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 007-proof |
-| **Completed** | Not completed |
+| **Completed** | 2026-12-31 |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -45,7 +45,7 @@ _memory:
 <!-- ANCHOR:what-built -->
 ## What Was Built
 
-A real loop of three items kept its board current without a build by hand, and its live page was renewed at one address. Eleven conversations passed. Twenty pictures were judged good. The results stand in `evidence/talks.json`, `evidence/looks/` and `evidence/real-loop/loop-state.jsonl`. One criterion is open and waits for the operator.
+A real loop of three items kept its board current without a build by hand, and its live page was renewed at one address. Eleven conversations passed. Twenty pictures were judged good. The results stand in `evidence/talks.json`, `evidence/looks/` and `evidence/real-loop/loop-state.jsonl`.
 <!-- /ANCHOR:what-built -->
 
 ---
@@ -84,6 +84,7 @@ Workers built it in a staging clone, and the lead moved it into the branch item 
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
-1. AC-018 is open. The small model wrote no HTML, opened no design file and got at most three lines per command, but it also read `ROUTER.md` and the rule file, because `SKILL.md` points there. The row says `SKILL.md` only. Eight of the eleven conversations played before the last repairs of the record reader, which changed no question and no command.
+1. AC-018 first asked that a small model opens `SKILL.md` only. The model also read `ROUTER.md` and the rule file, because `SKILL.md` points there. The operator changed the words on 2026-12-31 to "opens no design file and no page part", which the conversation meets.
+2. Eight of the eleven conversations played before the last repairs of the record reader, which changed no question and no command.
 <!-- /ANCHOR:limitations -->
 

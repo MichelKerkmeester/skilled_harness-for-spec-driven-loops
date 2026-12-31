@@ -2,7 +2,7 @@
 name: sk-design-loop-artifact
 description: "Progress board for a loop or goal packet: plain notes and roadmap, kanban and decisions pages that stay current while work runs."
 allowed-tools: [Read, Write, Edit, Bash, Grep, Glob]
-version: 1.0.0.0
+version: 1.0.1.0
 metadata:
   packetKind: workflow
 ---

@@ -51,7 +51,7 @@ One row per criterion. The ids are the ones of the whole feature.
 
 | AC-ID | REQ | Given / When / Then | Verification | Status | Waiver | Verified-At |
 |-------|-----|---------------------|--------------|--------|--------|-------------|
-| AC-008 | REQ-008 | Given a board that crashes, When `loop.cjs record --run` runs, Then the exit code, the output line and the state row equal a run without a board | `check.cjs loop-link`: the same exit code, output and state rows with a crashing board | Met | - | - |
+| AC-008 | REQ-008 | Given a board that crashes, When `loop.cjs record --run` runs, Then the exit code, the output line and the state row equal a run without a board | `check.cjs loop-link`: the same exit code, output and state rows with a crashing board | Met | - | 30a62cecdbd |
 
 `Verified-At` stays last because `check-completion.sh` reads Status and Waiver by position. When a row turns `Met`, write the commit its evidence was observed at, plus `:<digest12>` when the rule hands one out, so EVIDENCE_STATE_FINGERPRINT can warn once a watched path moves past it.
 
@@ -78,8 +78,8 @@ waiver is treated as an unmet criterion rather than as a pass.
 <!-- ANCHOR:closure -->
 ## 3. CLOSURE STATEMENT
 
-**Closeable:** No
+**Closeable:** Yes
 
-Nothing of this phase is built yet.
+Every row is Met. The evidence stands in the rows and in `implementation-summary.md`.
 <!-- /ANCHOR:closure -->
 

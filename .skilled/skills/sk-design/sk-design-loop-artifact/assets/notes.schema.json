@@ -100,7 +100,7 @@
     },
     "published": {
       "type": "object",
-      "description": "The address and the content hash of the published live page.",
+      "description": "The version and the content hash of the published live page. The address stands in board.json.",
       "properties": {
         "version": { "type": ["string", "null"] },
         "hash": { "type": ["string", "null"] }

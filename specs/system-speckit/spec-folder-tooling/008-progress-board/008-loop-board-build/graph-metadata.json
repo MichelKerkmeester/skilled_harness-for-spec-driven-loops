@@ -45,7 +45,7 @@
     "entities": [],
     "causal_summary": "Seven phases of work by several models need one list that says what is ready, what failed and what is proven",
     "created_at": "2026-12-30T19:59:27Z",
-    "last_save_at": "2026-12-31T00:59:03.894Z",
+    "last_save_at": "2026-12-31T05:44:15.733Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -56,7 +56,7 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:ff34f0a2bd1f35504029e12a251bff00df6bc87d048409240f5556e0143cba1e",
+    "source_fingerprint": "sha256:9321ec0187d5d25870a404b56f108bb836ab1ea8a2d2a5c80fd0383926cd029a",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "2f9b98e89398476ff55adba4da3e26398cbd444ec0df5f6f828b9ca3d4a4a919",

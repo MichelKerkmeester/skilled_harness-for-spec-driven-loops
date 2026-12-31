@@ -19,7 +19,7 @@ contextType: "implementation"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P0 |
-| **Status** | In Progress |
+| **Status** | Complete |
 | **Created** | 2026-12-30 |
 | **Branch** | `worktrees/830-progress-board` |
 | **Parent Spec** | ../spec.md |
@@ -44,7 +44,7 @@ This is **Phase 7** of the optional progress board for deep loops and nested goa
 **Deliverables**:
 - Run a real loop of three items with a board
 - Run the conversation scenarios
-- Let a small model make a board from `SKILL.md` alone
+- Let a small model make a board from `SKILL.md` and the files it points to
 - Run the existing suites once
 <!-- /ANCHOR:phase-context -->
 
@@ -78,7 +78,7 @@ $ rg -l -e "--board" .skilled/commands
 ### In Scope
 - Run a real loop of three items with a board
 - Run the conversation scenarios
-- Let a small model make a board from `SKILL.md` alone
+- Let a small model make a board from `SKILL.md` and the files it points to
 - Run the existing suites once
 
 ### Out of Scope

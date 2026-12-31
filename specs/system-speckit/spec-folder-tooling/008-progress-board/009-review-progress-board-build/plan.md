@@ -1,6 +1,6 @@
 ---
 title: "Implementation Plan: Phase 9: review-progress-board-build"
-description: "Five bounded review iterations by one outside model on an isolated copy, then a report."
+description: "Bounded review iterations by one outside model on an isolated copy, two independent reviews by a second model, then a report."
 trigger_phrases:
   - "review progress board build plan"
 importance_tier: "normal"
@@ -26,7 +26,7 @@ contextType: "general"
 | **Testing** | `verify-iteration.cjs` after each iteration |
 
 ### Overview
-`/deep:review:auto` runs five iterations on the files this build changed. The reviewer works in an isolated copy and writes only its own state files. The report collects the findings and the main session checks each P0 and P1.
+`/deep:review:auto` ran four of five planned iterations on the files this build changed. The reviewer works in an isolated copy and writes only its own state files. The report collects the findings and the main session checks each P0 and P1.
 <!-- /ANCHOR:summary -->
 
 ---
@@ -40,9 +40,9 @@ contextType: "general"
 - [x] Dependencies identified
 
 ### Definition of Done
-- [ ] All acceptance criteria met
-- [ ] `verify-iteration.cjs` exits 0 for all five iterations
-- [ ] Docs updated (spec/plan/tasks)
+- [x] All acceptance criteria met
+- [x] `verify-iteration.cjs` exits 0 for all four finished iterations
+- [x] Docs updated (spec/plan/tasks)
 <!-- /ANCHOR:quality-gates -->
 
 ---

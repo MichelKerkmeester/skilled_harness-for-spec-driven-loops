@@ -48,7 +48,7 @@
     "entities": [],
     "causal_summary": "The approved page is one file of 44 kB",
     "created_at": "2026-12-30T19:57:00Z",
-    "last_save_at": "2026-12-31T00:58:52.070Z",
+    "last_save_at": "2026-12-31T05:44:06.953Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -59,7 +59,7 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:38055c6810907e7bc7439c7c5437d5f0398523d5fcb551683b25c757c4c93d26",
+    "source_fingerprint": "sha256:cb2d6b79f99b0de49c83f9119a9e73a7a6b587e8b3cc0b486b56397f7471a849",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "9f064ce6c7cfe6471f7560b4537f226573f1f035f96375e24e02b7fb56b4e5bc",

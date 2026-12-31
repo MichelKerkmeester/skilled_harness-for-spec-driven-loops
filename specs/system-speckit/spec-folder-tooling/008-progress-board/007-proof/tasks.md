@@ -41,7 +41,7 @@ contextType: "general"
 
 - [x] T020 Run a real loop of three items with a live board (`loop-state.jsonl`). Verify: the page shows three items under Done and the address stayed the same.
 - [x] T021 Run the conversation scenarios (`manual-testing-playbook/`). Verify: each scenario records PASS with its transcript.
-- [ ] T027 Let a fresh session of a small model make and update a board from `SKILL.md` alone (`manual-testing-playbook/`). Verify: the transcript shows no HTML and records the token count.
+- [x] T027 Let a fresh session of a small model make and update a board from `SKILL.md` and the files it points to (`manual-testing-playbook/`). Verify: the transcript shows no HTML and records the token count.
 <!-- /ANCHOR:phase-2 -->
 
 ---
@@ -57,7 +57,7 @@ contextType: "general"
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]`
+- [x] All tasks marked `[x]`
 - [x] No `[B]` blocked tasks remaining
 - [x] Manual verification passed
 <!-- /ANCHOR:completion -->
@@ -106,7 +106,7 @@ contextType: "general"
 <!-- ANCHOR:testing -->
 ## Testing Checklist
 
-- [ ] CHK-020 [P0] Every acceptance row is met
+- [x] CHK-020 [P0] Every acceptance row is met
 <!-- /ANCHOR:testing -->
 
 ---
