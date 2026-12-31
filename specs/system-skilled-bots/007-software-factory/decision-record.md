@@ -78,6 +78,10 @@ _memory:
 | Q042 | Three open points of the publisher review: a guard that runs out of time can be tried again, a refusal GitHub repeats stays open and visible, and a second tracker of the same kind is refused. Decided by the lead under the operator's standing order of 2026-12-22. | The appendix names the reason of each. | None | 003-repo-profile-and-publisher |
 | Q043 | When the newest base of the target repository repairs a refused bot definition or config, the feeder fetches it once and checks again. A question whose work item has ended still holds the clone. Decided by the lead under the operator's standing order of 2026-12-22. | Without the first a bad base locks the factory until a person repairs the clone by hand. The second is today's behavior and an answer frees it. | None | 004-feeder-and-ticket-trackers |
 | Q048 | Eight bots replace 17 recipes, planned as phases 010 to 018. The project manager only proposes, and bots that change code follow the `sk-code` and rules of their repository. | The operator wants fewer bots with a clear job each. | None | spec.md |
+| Q049 | The specs of phases 010 to 018 are rewritten at Level 3 with more detail before any build starts. | Not stated. | None | spec.md |
+| Q050 | Every one of the eight bots has its own memory, so the plan of memory for deep-loop alone is dropped. | Not stated. | The lead's line on memory under Q048 | spec.md |
+| Q051 | The first repository, Figma file and live site for design-check are chosen later, and only the live proof waits for them. | Not stated. | None | spec.md |
+| Q052 | Packet 016 stays paused. | Not stated. | None | spec.md |
 <!-- /ANCHOR:operator-decisions -->
 
 ---
@@ -962,6 +966,84 @@ Decision: the reviews of the night named small points that stay as they are buil
 - Installer: some rare shell forms are refused by mistake (later `case` branches, shell functions, a redirect as the first word), and a program behind `env`, `exec`, `time` or `xargs` is not looked up. A refusal names the program, and the other case fails at its first run with a word.
 - `installerJobs().installed` in the channel setups still reads only the install record. That code is older than the factory and belongs to its own change.
 - Rules: two titles that differ only in marks share one key, a rule sentence with a control character is refused, and drift in protected folders outside `sk-code` gets no issue. The first follows from the approved rule, no rule file holds the second today and the third would need the registry in each call.
+
+### Q049
+<!-- source: claude:af4f7403-53dc-4032-87e0-62f08802c4e7:toolu_01HgKNUbxNCLeUgPSj2PtT8f:0 -->
+
+Question:
+```text
+The nine phases for the smaller set of bots are written. May I start building phase 010, the rule that every bot that changes code follows its repository's sk-code and that the program runs the quality check itself? This is code and tests only, with no paid run.
+```
+
+Options:
+```text
+Yes, build 010 (Recommended)
+Yes, build 010 to 018
+Not yet
+```
+
+Answer:
+```text
+improve specs more detailed leve l3\
+
+```
+
+### Q050
+<!-- source: claude:af4f7403-53dc-4032-87e0-62f08802c4e7:toolu_01HgKNUbxNCLeUgPSj2PtT8f:1 -->
+
+Question:
+```text
+Bot memory: I planned to keep memory on only for deep-loop. The other seven read text written by other people, such as tickets, and that text could steer later runs. Is that right?
+```
+
+Options:
+```text
+Yes, only deep-loop (Recommended)
+Each bot has its own
+```
+
+Answer:
+```text
+Each bot has its own
+```
+
+### Q051
+<!-- source: claude:af4f7403-53dc-4032-87e0-62f08802c4e7:toolu_01HgKNUbxNCLeUgPSj2PtT8f:2 -->
+
+Question:
+```text
+On which project should design-check be tried first? It needs a repository, a Figma file and, for the UI and UX review, a live site. Choose Other to name them.
+```
+
+Options:
+```text
+Decide later (Recommended)
+I name them in chat
+```
+
+Answer:
+```text
+Decide later (Recommended)
+```
+
+### Q052
+<!-- source: claude:af4f7403-53dc-4032-87e0-62f08802c4e7:toolu_01HgKNUbxNCLeUgPSj2PtT8f:3 -->
+
+Question:
+```text
+The twelve-feature work (packet 016) is still paused, with four features open and two workers frozen on the server. Lift the pause?
+```
+
+Options:
+```text
+Keep it paused (Recommended)
+Lift the pause
+```
+
+Answer:
+```text
+Keep it paused (Recommended)
+```
 
 <!-- /ANCHOR:operator-answers-verbatim -->
 

@@ -8,17 +8,26 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/007-software-factory/010-builder-rules-and-gate"
-    last_updated_at: "2026-12-31T16:20:28Z"
-    last_updated_by: "claude-opus-5-6"
-    recent_action: "Wrote the plan of this phase"
-    next_safe_action: "Wait for the yes of the operator to build"
+    last_updated_at: "2026-12-31T16:31:46Z"
+    last_updated_by: "generate-context"
+    recent_action: "Planned phases 010 to 018 and recorded four answers of the operator"
+    next_safe_action: "Update phases 010 to 018 at Level 3 with memory on for each bot"
+    packet_purpose: "Purpose: Hold every builder and the reviewer to one named copy of `sk-code`, and let no pull request open after a failed quality gate."
     blockers: []
-    key_files: []
+    key_files:
+      - "specs/system-skilled-bots/007-software-factory/010-builder-rules-and-gate/spec.md"
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "af4f7403-53dc-4032-87e0-62f08802c4e7"
       parent_session_id: null
-    completion_pct: 0
+    session_ref:
+      runtime: "claude"
+      sessionId: "af4f7403-53dc-4032-87e0-62f08802c4e7"
+      workspace: "/Users/michelkerkmeester/MEGA/Development/Skilled"
+      savedAt: "2026-12-31T16:31:46Z"
+      locatorKind: "transcript_path"
+      version: 1
+    completion_pct: 10
     open_questions: []
     answered_questions: []
 ---

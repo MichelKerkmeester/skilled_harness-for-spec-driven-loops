@@ -17,14 +17,15 @@
     "planning",
     "reviewing"
   ],
-  "lastUpdated": "2026-12-22T11:25:04.874Z",
+  "lastUpdated": "2026-12-31T16:31:46.359Z",
   "specId": "007",
   "folderSlug": "software-factory",
   "parentChain": [
     "system-skilled-bots"
   ],
-  "memorySequence": 1,
+  "memorySequence": 2,
   "memoryNameHistory": [
-    "22-12-26_07-15__research-closed-and-the-build-phases-scaffolded.md"
+    "22-12-26_07-15__research-closed-and-the-build-phases-scaffolded.md",
+    "31-12-26_17-31__planned-phases-010-to-018-for-eight-merged-bots.md"
   ]
 }

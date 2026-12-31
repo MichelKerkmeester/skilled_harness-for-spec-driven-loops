@@ -46,8 +46,8 @@
     "entities": [],
     "causal_summary": "The quality gate is only a sentence in the bots' own instructions",
     "created_at": "2026-12-31T16:20:27Z",
-    "last_save_at": "2026-12-31T16:25:31.256Z",
-    "save_lineage": "graph_only",
+    "last_save_at": "2026-12-31T16:31:46.359Z",
+    "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
@@ -57,13 +57,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:5e90420bf299c84da6f03fd40381b2f0e9f35f4de40f3f1b586b0a1e72b1abbe",
+    "source_fingerprint": "sha256:2450187eb62e5e92ef09ced667be2c1d253ffb4cc7dc770e81d4b70dfc3676a3",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "b9f92a648f026355f76dba529c05c33f6edad5329b6cfaf70716e30f6c72d134",
       "plan.md": "1372db8d71c13c75d63dd839115203cf9e954495a0cd67b88f0b260b9a40cb97",
       "tasks.md": "5f81117a15842cefb2aa8872ef0287fcbd3d9faac32a8c3e1f84e3f67592ab1b",
-      "implementation-summary.md": "2f3d098c998ac025ce96fddb29dfef6d3c508e822f40f3d507b06a824568f2f1"
+      "implementation-summary.md": "b45c238f921b0c8fb62e7e754b055cb1272cb9182ac11ca04271d6544e04778e"
     },
     "last_active_child_id": null,
     "last_active_at": null
