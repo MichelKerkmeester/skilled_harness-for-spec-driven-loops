@@ -77,6 +77,9 @@ export { MIN_SECRET_LENGTH } from './secret-matcher.js';
 /** The environment key that marks a process as running inside a bot run. */
 export const RUN_MARKER_ENV = 'SKILLED_BOT_RUN_ID';
 
+/** The text a precheck prints to signal a silent refusal. */
+export const PRECHECK_SILENT_MARKER = '[SILENT]';
+
 /** The line a child prints to park the run for a person. */
 export const DECISION_MARKER = '[NEEDS-DECISION] ';
 

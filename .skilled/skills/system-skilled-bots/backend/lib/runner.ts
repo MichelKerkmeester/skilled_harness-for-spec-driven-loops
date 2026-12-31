@@ -74,6 +74,7 @@ import {
   findSecretLiteral,
   MIN_SECRET_LENGTH,
   parseDecisionMarkers,
+  PRECHECK_SILENT_MARKER,
   harnessSessionArgs,
   harnessSessionHeld,
   METERED_KEY_IN_RUN,
@@ -224,9 +225,6 @@ export const REFUSAL_CAUSES = Object.freeze({
   'browser-socket-path-too-long': { reason: 'browser-socket-path-too-long', class: 'environment' as FailureClass },
   'browser-initial-url-invalid': { reason: 'browser-initial-url-invalid', class: 'environment' as FailureClass },
 });
-
-/** The text a precheck prints to signal a silent refusal. */
-export const PRECHECK_SILENT_MARKER = '[SILENT]';
 
 const PRECHECK_TIMEOUT_MS = 60_000;
 /** How long a timed-out precheck's group has to exit on SIGTERM before SIGKILL. */

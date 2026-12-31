@@ -1,3 +1,6 @@
+// MODULE: Ticket Proposals
+// ───────────────────────────────────────────────────────────────────
+//
 // One owner-only state file per bot holds the notes folder, the ClickUp list id, the
 // seen and pending digests, the proposals and the refused titles. A check marks new or
 // changed notes pending and prints the silent marker only when no note waits, so a
@@ -10,11 +13,10 @@ import { lstatSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, t
 import { join, sep } from 'node:path';
 
 import { withStateLock } from './channel.js';
-import { findSecretLiteral, type KnownSecrets } from './dispatch.js';
+import { findSecretLiteral, PRECHECK_SILENT_MARKER, type KnownSecrets } from './dispatch.js';
 import { CLICKUP_API_BASE, POLL_REQUEST_TIMEOUT_MS } from './event-poll-clickup.js';
 import { findHiddenCharacter } from './memory.js';
 import { readNeedsYouItem } from './needs-you.js';
-import { PRECHECK_SILENT_MARKER } from './runner.js';
 import { createSecretRedactor, encodedSecretForms, MIN_SECRET_LENGTH, type SecretForm } from './secret-matcher.js';
 import { resolveSecret, VAULT_KEY_PREFIX } from './secrets.js';
 import { identityStatePaths, isSafeSegment, writeStateFile } from './state-root.js';
