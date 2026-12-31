@@ -506,6 +506,21 @@ def run() -> int:
             'expect': set(),
         },
         {
+            'name': 'overview headings and the tables of a folded feature are no root rows',
+            'root': (
+                '# Catalog\n\n## OVERVIEW\n\n### Capability areas\n\nThree areas.\n\n'
+                '## Widgets\n\n### Feature A\n\nSummary.\n\nSee [Detail](feature-catalog-widgets.md#feature-a)\n\n'
+                '### Folded Feature\n\nSummary.\n\n'
+                '#### Implementation\n\n'
+                '| File | Layer | Role |\n|---|---|---|\n'
+                f'| `{impl_ok}` | Library | Source |\n| `../SKILL.md` | Doc | Contract |\n\n'
+                '#### Related\n\n- [Feature A](feature-catalog-widgets.md#feature-a)\n'
+            ),
+            'files': {'feature-catalog-widgets.md': NEW_LAYOUT_CATEGORY.format(features=feat_a)},
+            'impl': [impl_ok, 'SKILL.md'],
+            'expect': set(),
+        },
+        {
             'name': 'link without fragment does not count as feature link',
             'root': NEW_LAYOUT_ROOT.format(
                 title='Feature A', summary='Summary.',

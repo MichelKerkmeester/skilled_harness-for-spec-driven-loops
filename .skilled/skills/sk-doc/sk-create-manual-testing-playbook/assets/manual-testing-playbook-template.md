@@ -8,7 +8,7 @@ trigger_phrases:
   - "playbook root structure"
 importance_tier: normal
 contextType: general
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # Manual Testing Playbook Creation - Templates and Standards
@@ -330,7 +330,7 @@ Desired user-visible outcome: {DESIRED_USER_OUTCOME}
 
 #### Test Execution
 > **Feature File:** [{CAT1}-001]({CAT1_DIR}/{FEATURE_SLUG}.md)
-> **Catalog:** [{CATALOG_PATH_1}](../feature-catalog/{CATALOG_PATH_1})
+> **Catalog:** [{CATALOG_PATH_1}](../references/{CATALOG_PATH_1})
 
 ---
 
@@ -350,7 +350,7 @@ Desired user-visible outcome: {DESIRED_USER_OUTCOME_2}
 
 #### Test Execution
 > **Feature File:** [{CAT2}-001]({CAT2_DIR}/{FEATURE_SLUG_2}.md)
-> **Catalog:** [{CATALOG_PATH_2}](../feature-catalog/{CATALOG_PATH_2})
+> **Catalog:** [{CATALOG_PATH_2}](../references/{CATALOG_PATH_2})
 
 ---
 
@@ -440,7 +440,7 @@ Use this subsection only when the feature needs a tightly scoped follow-up varia
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| `../../feature-catalog/{CATALOG_PATH}` | Feature-catalog source describing the implementation contract |
+| `../../references/{CATALOG_PATH}` | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

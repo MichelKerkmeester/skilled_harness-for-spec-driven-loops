@@ -1,7 +1,7 @@
 ---
 title: "AGB-006 -- Tabs frames and dialogs"
 description: "This scenario validates tabs frames and dialogs for `AGB-006`. Open and close a second tab, work inside the iframe and pass an alert dialog."
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # AGB-006 -- Tabs frames and dialogs
@@ -98,7 +98,7 @@ The tab lists, the three title reads, the dialog status and each exit status.
 |---|---|
 | `.skilled/skills/mcp-browser-use/mcp-agent-browser/references/cli-reference.md` | Tab, frame and dialog commands |
 | `.skilled/skills/mcp-browser-use/mcp-agent-browser/scripts/agent-browser.sh` | The start script every tab command runs through |
-| `.skilled/skills/mcp-browser-use/mcp-agent-browser/feature-catalog/sessions-and-tabs/tabs-frames-and-dialogs.md` | Feature catalog entry: Tabs frames and dialogs |
+| `.skilled/skills/mcp-browser-use/mcp-agent-browser/references/feature-catalog-sessions-and-tabs.md#tabs-frames-and-dialogs` | Feature catalog entry: Tabs frames and dialogs |
 
 ---
 

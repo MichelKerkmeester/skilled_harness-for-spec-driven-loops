@@ -1,7 +1,7 @@
 ---
 title: "FLOWS-001 -- Numeric-ID Flow Detail"
 description: "This scenario validates flow research for `FLOWS-001`: platform-scoped flow search, numeric-ID detail retrieval, ordered steps, and sparse-flow reconstruction honestly reported as inference."
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # FLOWS-001 -- Numeric-ID Flow Detail
@@ -67,7 +67,7 @@ If a multi-flow batch is used, note the local batch-of-10 observation is a heuri
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| `../../feature-catalog/flows/flows.md` | Feature-catalog source for the flows layer |
+| `../../references/feature-catalog-flows.md#flows` | Feature-catalog source for the flows layer |
 
 ### Implementation And Test Anchors
 

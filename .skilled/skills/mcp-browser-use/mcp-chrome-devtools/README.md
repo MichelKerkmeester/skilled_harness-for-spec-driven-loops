@@ -7,7 +7,7 @@ trigger_phrases:
   - "bdg"
   - "screenshot"
   - "browser automation"
-version: 1.0.28.0
+version: 1.0.29.0
 ---
 
 # mcp-chrome-devtools
@@ -277,7 +277,7 @@ Expected: `✅ VALID` with `Total issues: 0`.
 | [`references/cdp-patterns.md`](./references/cdp-patterns.md) | CDP domain patterns and Unix pipe composition |
 | [`references/session-management.md`](./references/session-management.md) | Session lifecycle, retry and cleanup patterns |
 | [`references/troubleshooting.md`](./references/troubleshooting.md) | Error reference, diagnostic sequence and platform fixes |
-| [`feature-catalog/feature-catalog.md`](./feature-catalog/feature-catalog.md) | Inventory of 31 CLI and MCP features across 7 domains |
+| [`references/feature-catalog.md`](references/feature-catalog.md) | Inventory of 31 CLI and MCP features across 7 domains |
 | [`manual-testing-playbook/manual-testing-playbook.md`](./manual-testing-playbook/manual-testing-playbook.md) | The 23 manual scenarios that validate the skill's surface |
 | [`examples/README.md`](./examples/README.md) | Guide to the three example scripts and their CI use |
 | [`scripts/README.md`](./scripts/README.md) | What the install and diagnostic scripts change and print |

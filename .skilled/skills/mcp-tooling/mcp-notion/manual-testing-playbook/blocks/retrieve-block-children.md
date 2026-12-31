@@ -2,7 +2,7 @@
 title: "BLK-002 -- Retrieve block children"
 description: "This scenario validates a paginated, read-only child-block listing through the confirmed notion_retrieve-block-children tool against a scratch page."
 stage: routing
-version: 0.1.0.0
+version: 0.1.1.0
 ---
 
 # BLK-002 -- Retrieve block children
@@ -83,7 +83,7 @@ Capture discovery, all four schema checks, the created page ID, the appended blo
 | File | Role |
 |---|---|
 | [`../manual-testing-playbook.md`](../manual-testing-playbook.md) | Root MCP policy and scenario index |
-| [`../../feature-catalog/blocks/retrieve-block-children.md`](../../feature-catalog/blocks/retrieve-block-children.md) | Catalog entry for the tool under test |
+| [Retrieve block children](../../references/feature-catalog-blocks.md#retrieve-block-children) | Catalog entry for the tool under test |
 
 ### Implementation And Test Anchors
 

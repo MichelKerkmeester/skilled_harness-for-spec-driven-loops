@@ -1,7 +1,7 @@
 ---
 title: "SD-023 -- Shared frontmatter value warning"
 description: "This scenario validates the shared frontmatter value warning for `SD-023`. It focuses on validate_document.py adding one `frontmatter_value_outside_list` warning to a reference copy whose contextType is outside the shared list, with no new blocking error compared with the unedited copy."
-version: 2.3.0.2
+version: 2.3.1.0
 ---
 
 # SD-023 -- Shared frontmatter value warning
@@ -86,7 +86,7 @@ Set `importance_tier: planning` in a third copy and confirm one `frontmatter_val
 | File | Role |
 |---|---|
 | [`../manual-testing-playbook.md`](../manual-testing-playbook.md) | Root directory page and scenario summary |
-| [`../../feature-catalog/document-validation/shared-frontmatter-value-warning.md`](../../feature-catalog/document-validation/shared-frontmatter-value-warning.md) | Feature-catalog source describing the implementation contract |
+| [Shared Frontmatter Value Warning](../../references/feature-catalog-document-validation.md#shared-frontmatter-value-warning) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

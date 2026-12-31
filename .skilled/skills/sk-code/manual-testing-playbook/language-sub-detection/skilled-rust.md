@@ -1,7 +1,7 @@
 ---
 title: "LS-006: SKILLED Rust Sub-Detection"
 description: "Verify that within SKILLED surface, Rust evidence (.rs, then the Cargo markers and napi-rs or wasm-bindgen vocabulary) loads the rust/* references, and that Rust never displaces the TypeScript trio on a parity task that touches both languages."
-version: 1.5.4.0
+version: 1.5.5.0
 ---
 
 # LS-006: SKILLED Rust Sub-Detection
@@ -100,7 +100,7 @@ Evidence: `/tmp/skc-LS006-advisor.txt` (advisor probe output) and `/tmp/skc-LS00
 - `.skilled/skills/sk-code/sk-code-skilled/references/typescript/` — the TypeScript side of the parity load.
 - `.skilled/skills/sk-code/sk-code-skilled/assets/checklists/rust-checklist/` — the Rust checklist parts.
 
-Catalog: `feature-catalog/two-axis-registry-driven-routing/two-axis-registry-driven-routing.md`, the entry that names `ROUTER.md` as the owner of the stage-two resource maps the language overlay lives in.
+Catalog: `references/feature-catalog.md#two-axis-registry-driven-routing`, the entry that names `ROUTER.md` as the owner of the stage-two resource maps the language overlay lives in.
 
 ---
 

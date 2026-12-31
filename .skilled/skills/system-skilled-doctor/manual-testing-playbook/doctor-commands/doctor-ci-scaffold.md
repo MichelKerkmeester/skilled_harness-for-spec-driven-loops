@@ -1,7 +1,7 @@
 ---
 title: "DOC-393 -- Doctor CI scaffold"
 description: "Manual scenario validating that /doctor:ci scaffold prints its plan and the whole proposed workflow under --dry-run without writing a file, and that answering no to the approval prompt also writes nothing."
-version: 1.0.1.0
+version: 1.0.2.0
 id: doctor-commands-doctor-ci-scaffold
 expected_workflow_mode: UNKNOWN
 expected_leaf_resources: []
@@ -92,7 +92,7 @@ If the dry run writes a file, read `phase_4_plan_and_approval` in the matching Y
 
 Provenance: manual only - /doctor:ci scaffold
 
-Catalog: `.skilled/skills/sk-code/feature-catalog/doctor-commands/ci-workflow-doctor-and-switches.md`, which inventories the scaffold route, its template sources and the profile it renders from.
+Catalog: `.skilled/skills/sk-code/references/feature-catalog-doctor-commands.md#ci-workflow-doctor-and-switches`, which inventories the scaffold route, its template sources and the profile it renders from.
 
 ---
 

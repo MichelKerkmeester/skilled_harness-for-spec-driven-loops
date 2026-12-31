@@ -1,7 +1,7 @@
 ---
 title: "sk-create-skill: Manual Testing Playbook"
 description: "Operator-facing scenarios for scaffolding standalone skills, building parent hubs, validating root metadata and preserving routing boundaries."
-version: 1.2.3.0
+version: 1.2.4.0
 ---
 
 # sk-create-skill: Manual Testing Playbook
@@ -218,7 +218,7 @@ Desired user-visible outcome: a per-row reading of the skill's distance from the
 #### Test Execution
 
 > **Feature File:** [SKL-009](standalone-skill/check-a-skill-against-the-skilled-format.md)
-> **Catalog:** [skill-format-check-and-convert](../../feature-catalog/skill-format-conversion/skill-format-check-and-convert.md) in the sk-doc hub catalog.
+> **Catalog:** [skill-format-check-and-convert](../../references/feature-catalog.md#skill-format-check-and-convert) in the sk-doc hub catalog.
 
 ---
 
@@ -239,7 +239,7 @@ Desired user-visible outcome: a skill on the current Skilled shape with the rout
 #### Test Execution
 
 > **Feature File:** [SKL-010](standalone-skill/convert-an-older-skilled-skill.md)
-> **Catalog:** [skill-format-check-and-convert](../../feature-catalog/skill-format-conversion/skill-format-check-and-convert.md) in the sk-doc hub catalog.
+> **Catalog:** [skill-format-check-and-convert](../../references/feature-catalog.md#skill-format-check-and-convert) in the sk-doc hub catalog.
 
 ---
 
@@ -260,7 +260,7 @@ Desired user-visible outcome: a converted skill that passes both gates, keeps ev
 #### Test Execution
 
 > **Feature File:** [SKL-011](standalone-skill/convert-a-plain-skill.md)
-> **Catalog:** [skill-format-check-and-convert](../../feature-catalog/skill-format-conversion/skill-format-check-and-convert.md) in the sk-doc hub catalog.
+> **Catalog:** [skill-format-check-and-convert](../../references/feature-catalog.md#skill-format-check-and-convert) in the sk-doc hub catalog.
 
 ---
 
@@ -281,7 +281,7 @@ Desired user-visible outcome: a refusal the operator can act on, with the tree u
 #### Test Execution
 
 > **Feature File:** [SKL-012](standalone-skill/refuse-a-hub-candidate.md)
-> **Catalog:** [skill-format-check-and-convert](../../feature-catalog/skill-format-conversion/skill-format-check-and-convert.md) in the sk-doc hub catalog.
+> **Catalog:** [skill-format-check-and-convert](../../references/feature-catalog.md#skill-format-check-and-convert) in the sk-doc hub catalog.
 
 ---
 
@@ -367,7 +367,7 @@ Desired user-visible outcome: the per-hub replay counts and a plain statement th
 #### Test Execution
 
 > **Feature File:** [SKL-008](parent-hub/replay-stage-two-leaf-routes.md)
-> **Catalog:** [leaf-route-replay](../../feature-catalog/packet-authored-registry-routing/leaf-route-replay.md) in the sk-doc hub catalog.
+> **Catalog:** [leaf-route-replay](../../references/feature-catalog-packet-authored-registry-routing.md#leaf-route-replay) in the sk-doc hub catalog.
 
 ---
 

@@ -7,7 +7,7 @@ trigger_phrases:
   - "json conversation placeholder block"
 importance_tier: normal
 contextType: general
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # Manual Testing Playbook Conversation Snippet Template
@@ -174,7 +174,7 @@ Use this subsection only when the feature needs a tightly scoped follow-up varia
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| `../../feature-catalog/{CATALOG_PATH}` | Feature-catalog source describing the implementation contract |
+| `../../references/{CATALOG_PATH}` | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

@@ -6,7 +6,7 @@ trigger_phrases:
   - "sk-design-loop-artifact routing"
 importance_tier: normal
 contextType: general
-version: 1.0.3.0
+version: 1.0.4.0
 router_state: active
 skill_pointer: SKILL.md
 ---
@@ -25,7 +25,7 @@ Requests reach this mode when the work itself is the subject: a progress board f
 - the references under `references/`: `progress-board.md` holds the question in its one wording, and four more files each answer one deeper question
 - the generator `scripts/board.cjs` with its libraries under `scripts/lib/`, which reads the work's records and writes the pages
 - the design system `DESIGN.md` with `assets/system/` and the browser previews under `assets/previews/`, opened only when a view's look changes or somebody wants to see it
-- the feature catalog `feature-catalog/` and the manual testing playbook `manual-testing-playbook/`, read when a reader asks what the mode does today or how its behavior is tested
+- the feature catalog `references/feature-catalog.md` and the manual testing playbook `manual-testing-playbook/`, read when a reader asks what the mode does today or how its behavior is tested
 
 The router answers one question: given a request, which mode-local resources load, in what order, and
 what happens when nothing matches. Every path below stays inside this mode folder, and no resource
@@ -66,7 +66,7 @@ resources only.
 | Design system | `DESIGN.md`, `assets/system/` | Tokens, the parts by layer and the shell, opened only to change how a view looks |
 | Previews | `assets/previews/`, `scripts/build-previews.cjs` | The design system and a sample board, to open in a browser |
 | Notes schema | `assets/notes.schema.json` | The shape of the notes file the generator writes |
-| Catalog and playbook | `feature-catalog/`, `manual-testing-playbook/` | What the mode does today, and the conversation scenarios that test it |
+| Catalog and playbook | `references/feature-catalog.md`, `manual-testing-playbook/` | What the mode does today, and the conversation scenarios that test it |
 
 ```python
 from pathlib import Path

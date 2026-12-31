@@ -9,7 +9,7 @@ expected_resources:
   - assets/comment-syntax.json
   - scripts/check-comment-hygiene.sh
 catalog_applicable: true
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # CQ-024: Swift Comment Hygiene Flags Forbidden Comments And Skips Strings
@@ -180,7 +180,7 @@ Command transcript from steps 1 to 4, the frontmatter block with `expected_inten
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| Catalog: [`codebase-agnostic-quality-gate.md`](../../../feature-catalog/quality-gate/codebase-agnostic-quality-gate.md) | The feature catalog entry for the quality gate and its comment-hygiene call |
+| Catalog: [Codebase-Agnostic Quality Gate](../../../references/feature-catalog-quality-gate.md#codebase-agnostic-quality-gate) | The feature catalog entry for the quality gate and its comment-hygiene call |
 
 ### Implementation And Test Anchors
 

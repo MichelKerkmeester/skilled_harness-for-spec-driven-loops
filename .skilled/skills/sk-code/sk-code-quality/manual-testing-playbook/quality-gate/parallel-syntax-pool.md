@@ -9,7 +9,7 @@ expected_resources:
   - references/runner-contract.md
   - scripts/quality-gate.cjs
 catalog_applicable: true
-version: 1.1.4.0
+version: 1.1.5.0
 ---
 
 # CQ-011: A Multi-File Change Gets One Syntax Finding Per Bad File From The Parallel Pool
@@ -176,7 +176,7 @@ Command transcript from steps 1 to 5, the frontmatter block with `expected_inten
 | File | Role |
 | --- | --- |
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| Catalog: no entry; the nearest is [`codebase-agnostic-quality-gate.md`](../../../feature-catalog/quality-gate/codebase-agnostic-quality-gate.md) | The feature catalog describes the runner and its built-in checks, and names no pool entry |
+| Catalog: no entry; the nearest is [Codebase-Agnostic Quality Gate](../../../references/feature-catalog-quality-gate.md#codebase-agnostic-quality-gate) | The feature catalog describes the runner and its built-in checks, and names no pool entry |
 
 ### Implementation And Test Anchors
 

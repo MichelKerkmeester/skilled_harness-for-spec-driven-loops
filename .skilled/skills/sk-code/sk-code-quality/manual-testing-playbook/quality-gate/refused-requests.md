@@ -9,7 +9,7 @@ expected_resources:
   - references/quality-config.md
   - scripts/quality-gate.cjs
 catalog_applicable: true
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # CQ-019: A Request The Runner Cannot Honour Exits 3 And Names The Reason
@@ -179,8 +179,8 @@ Command transcript from steps 1 to 4, the frontmatter block with `expected_inten
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| Catalog: [`codebase-agnostic-quality-gate.md`](../../../feature-catalog/quality-gate/codebase-agnostic-quality-gate.md) | The feature catalog entry for the runner and its exit codes |
-| Catalog: [`repository-quality-config.md`](../../../feature-catalog/quality-gate/repository-quality-config.md) | The feature catalog entry for config discovery and the legacy location refusal |
+| Catalog: [Codebase-Agnostic Quality Gate](../../../references/feature-catalog-quality-gate.md#codebase-agnostic-quality-gate) | The feature catalog entry for the runner and its exit codes |
+| Catalog: [Repository Quality Config](../../../references/feature-catalog-quality-gate.md#repository-quality-config) | The feature catalog entry for config discovery and the legacy location refusal |
 
 ### Implementation And Test Anchors
 

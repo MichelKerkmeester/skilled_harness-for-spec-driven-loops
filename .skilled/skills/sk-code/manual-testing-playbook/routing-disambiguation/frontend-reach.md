@@ -1,7 +1,7 @@
 ---
 title: "RD-003: Plain Frontend Requests Reach the Frontend Surface"
 description: "Verify that everyday frontend requests written without a file path or specialist jargon compile to a route whose targets include the sk-code-frontend surface."
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # RD-003: Plain Frontend Requests Reach the Frontend Surface
@@ -102,7 +102,7 @@ Evidence: `/tmp/skc-RD003-routes.txt` (thirteen compiled route lines, one per pr
 - `.skilled/skills/sk-code/mode-registry.json`: the `FRONTEND` detection block, whose marker lists are empty of content markers and therefore cannot carry an everyday prompt on their own.
 - `.skilled/bin/compiled-route.cjs`: the compiled router entry point replayed once per prompt.
 
-Catalog: `feature-catalog/two-axis-registry-driven-routing/two-axis-registry-driven-routing.md`, the entry that states how the hub bundles a surface packet beside a workflow mode.
+Catalog: `references/feature-catalog.md#two-axis-registry-driven-routing`, the entry that states how the hub bundles a surface packet beside a workflow mode.
 
 ---
 

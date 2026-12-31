@@ -9,7 +9,7 @@ expected_resources:
   - references/frontend-practice.md
   - references/web-markup-and-css.md
   - references/web-internationalization.md
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # Web internationalization routing
@@ -132,7 +132,7 @@ Command transcript from steps 1 to 7, the resolved frontmatter block, the three 
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| [two-axis-registry-driven-routing.md](../../../feature-catalog/two-axis-registry-driven-routing/two-axis-registry-driven-routing.md) | Feature-catalog entry that records the surface axis and the advisor-invisible `sk-code-frontend` surface this scenario routes |
+| [Two-Axis Registry-Driven Routing](../../../references/feature-catalog.md#two-axis-registry-driven-routing) | Feature-catalog entry that records the surface axis and the advisor-invisible `sk-code-frontend` surface this scenario routes |
 
 ### Implementation And Test Anchors
 

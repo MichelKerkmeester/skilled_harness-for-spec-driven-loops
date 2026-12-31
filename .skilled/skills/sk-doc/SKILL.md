@@ -2,7 +2,7 @@
 name: sk-doc
 description: "Documentation & component authoring hub: skills, agents, commands, READMEs, catalogs, playbooks, changelogs, goals, frontmatter."
 allowed-tools: [Read, Write, Edit, Bash, Grep, Glob]
-version: 4.0.2.0
+version: 4.0.3.0
 metadata:
   family: documentation
 ---
@@ -91,7 +91,7 @@ sk-doc/
   hub-router.json        # router signals + vocabulary classes
   description.json       # hub advisor descriptor
   graph-metadata.json    # the ONE advisor identity for the whole skill
-  changelog/  manual-testing-playbook/  benchmark/  feature-catalog/
+  changelog/  manual-testing-playbook/  benchmark/  references/
   sk-create-skill/  sk-create-readme/  sk-create-agent/  sk-create-command/
   sk-create-feature-catalog/  sk-create-manual-testing-playbook/
   sk-create-benchmark/  sk-create-changelog/

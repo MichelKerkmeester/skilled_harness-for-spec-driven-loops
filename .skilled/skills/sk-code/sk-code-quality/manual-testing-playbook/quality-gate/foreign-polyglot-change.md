@@ -9,7 +9,7 @@ expected_resources:
   - scripts/quality-gate.cjs
   - assets/quality-defaults.json
 catalog_applicable: true
-version: 1.1.5.0
+version: 1.1.6.0
 ---
 
 # CQ-002: Foreign Polyglot Change Blocks On All Seven Seeded Labels
@@ -168,7 +168,7 @@ Command transcript from steps 1 to 4, the frontmatter block with `expected_inten
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| Catalog: [`codebase-agnostic-quality-gate.md`](../../../feature-catalog/quality-gate/codebase-agnostic-quality-gate.md) | The feature catalog entry for the runner, its built-in checks and its exit codes |
+| Catalog: [Codebase-Agnostic Quality Gate](../../../references/feature-catalog-quality-gate.md#codebase-agnostic-quality-gate) | The feature catalog entry for the runner, its built-in checks and its exit codes |
 
 ### Implementation And Test Anchors
 

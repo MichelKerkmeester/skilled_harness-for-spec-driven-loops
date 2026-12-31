@@ -2,7 +2,7 @@
 title: "CMT-001 -- Create a comment"
 description: "This scenario validates a scratch-page create-comment-list-archive cycle through the confirmed notion_create-a-comment tool."
 stage: routing
-version: 0.1.0.0
+version: 0.1.1.0
 ---
 
 # CMT-001 -- Create a comment
@@ -81,7 +81,7 @@ Capture tool discovery, the scratch page `id`, the comment object, the `list-com
 | File | Role |
 |---|---|
 | [`../manual-testing-playbook.md`](../manual-testing-playbook.md) | Root directory page and scenario summary |
-| [`../../feature-catalog/comments/create-a-comment.md`](../../feature-catalog/comments/create-a-comment.md) | Feature-catalog source describing the implementation contract |
+| [Create a comment](../../references/feature-catalog-comments.md#create-a-comment) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

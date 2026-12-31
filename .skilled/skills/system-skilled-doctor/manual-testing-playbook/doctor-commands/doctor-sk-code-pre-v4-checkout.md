@@ -1,7 +1,7 @@
 ---
 title: "DOC-383 -- Doctor sk-code on a pre-v4 checkout"
 description: "Manual scenario validating that /doctor:sk-code setup on a pre-v4 checkout runs no leg, fails provisioning with the v4-layout repair, reports eight SKIP legs, exits 1 and writes nothing."
-version: 1.0.2.0
+version: 1.0.3.0
 id: doctor-commands-doctor-sk-code-pre-v4-checkout
 expected_workflow_mode: UNKNOWN
 expected_leaf_resources: []
@@ -102,7 +102,7 @@ If the battery reaches a leg, confirm the fixture lacks `.skilled/skills/sk-code
 - Setup battery: [.skilled/commands/doctor/scripts/sk-code-setup-check.cjs](../../../../commands/doctor/scripts/sk-code-setup-check.cjs)
 - Environment guide: [doctor-commands README](README.md)
 
-Catalog: `.skilled/skills/sk-code/feature-catalog/doctor-commands/sk-code-setup-and-quality-doctor.md`, which inventories the setup legs and the v4-layout precondition they run behind.
+Catalog: `.skilled/skills/sk-code/references/feature-catalog-doctor-commands.md#sk-code-setup-and-quality-doctor`, which inventories the setup legs and the v4-layout precondition they run behind.
 
 Provenance: manual only - /doctor:sk-code
 

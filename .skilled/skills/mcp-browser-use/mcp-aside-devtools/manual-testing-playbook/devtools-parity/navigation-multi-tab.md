@@ -1,7 +1,7 @@
 ---
 title: "ASD-021 -- Navigation + multi-tab management"
 description: "This scenario validates Chrome-DevTools page-lifecycle parity for `ASD-021`: browser-profile binding, then listBrowserTabs/openTab/attachActiveBrowserTab, page.goto with waitForLoadState and the session tabs count through the aside REPL, with the isolation gap noted and a SKIP-valid path when no bound session exists."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # ASD-021 -- Navigation + multi-tab management
@@ -93,7 +93,7 @@ The full REPL transcript and the parsed JSON. Add the written note that one acco
 
 | File | Role |
 |---|---|
-| `.skilled/skills/mcp-browser-use/mcp-aside-devtools/feature-catalog/devtools-parity/navigation-and-tabs.md` | Capability leaf with the repl code + isolation gap |
+| `.skilled/skills/mcp-browser-use/mcp-aside-devtools/references/feature-catalog-devtools-parity.md#chrome-devtools-capability---aside-repl-pattern` | Capability leaf with the repl code + isolation gap |
 | `.skilled/skills/mcp-browser-use/mcp-aside-devtools/manual-testing-playbook/repl-evidence/repl-open-tab.md` | ASD-006 baseline deterministic tab open |
 | `.skilled/skills/mcp-browser-use/mcp-aside-devtools/references/repl-api.md` | Tab globals, the recorded status of each and the 120-second timeout |
 | `.skilled/skills/mcp-browser-use/mcp-aside-devtools/references/session-management.md` | Concurrency posture and browser-profile selection |

@@ -1,7 +1,7 @@
 ---
 title: "SKL-011 -- Convert a plain skill"
 description: "This scenario validates the plain-skill path for `SKL-011`. It focuses on the plan, the preservation check, the generated metadata, the strict gate and the integration rows."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # SKL-011 -- Convert a plain skill
@@ -85,7 +85,7 @@ Capture the prompt, every command with its exit status, the plan with its approv
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root package policy and scenario index |
-| [`skill-format-check-and-convert.md`](../../../feature-catalog/skill-format-conversion/skill-format-check-and-convert.md) | Catalog entry for the check and convert command |
+| [Skill Format Check And Convert](../../../references/feature-catalog.md#skill-format-check-and-convert) | Catalog entry for the check and convert command |
 
 ### Implementation And Test Anchors
 

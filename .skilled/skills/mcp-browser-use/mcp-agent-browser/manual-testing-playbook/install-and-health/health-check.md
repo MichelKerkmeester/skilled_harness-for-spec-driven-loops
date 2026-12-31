@@ -1,7 +1,7 @@
 ---
 title: "AGB-011 -- Health check"
 description: "This scenario validates health check for `AGB-011`. Run the health check of this mode on a healthy install."
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # AGB-011 -- Health check
@@ -81,7 +81,7 @@ The health check output and exit status, plus the version read.
 |---|---|
 | `.skilled/skills/mcp-browser-use/mcp-agent-browser/scripts/doctor.sh` | The health check of this mode |
 | `.skilled/skills/mcp-browser-use/mcp-agent-browser/references/install-and-verify.md` | The install and verify steps |
-| `.skilled/skills/mcp-browser-use/mcp-agent-browser/feature-catalog/install-and-health/health-check.md` | Feature catalog entry: Health check |
+| `.skilled/skills/mcp-browser-use/mcp-agent-browser/references/feature-catalog-install-and-health.md#health-check` | Feature catalog entry: Health check |
 
 ---
 

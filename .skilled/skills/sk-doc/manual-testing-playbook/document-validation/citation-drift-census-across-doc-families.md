@@ -1,7 +1,7 @@
 ---
 title: "SD-022 -- Citation drift census across doc families"
 description: "This scenario validates the citation drift census across doc families for `SD-022`. It focuses on the skills census printing its family and totals lines ending in the corpus and commit, `--moved` adding only the `cite moved:` lines, and the working tree staying unchanged."
-version: 2.3.0.2
+version: 2.3.1.0
 ---
 
 # SD-022 -- Citation drift census across doc families
@@ -85,7 +85,7 @@ Repeat step 2 with `--corpus specs` and confirm one `family specs:` line and a t
 | File | Role |
 |---|---|
 | [`../manual-testing-playbook.md`](../manual-testing-playbook.md) | Root directory page and scenario summary |
-| [`../../feature-catalog/document-validation/citation-drift-census-across-doc-families.md`](../../feature-catalog/document-validation/citation-drift-census-across-doc-families.md) | Feature-catalog source describing the implementation contract |
+| [Citation Drift Census Across Doc Families](../../references/feature-catalog-document-validation.md#citation-drift-census-across-doc-families) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

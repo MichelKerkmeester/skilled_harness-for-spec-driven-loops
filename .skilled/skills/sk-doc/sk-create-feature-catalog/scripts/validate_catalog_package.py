@@ -78,11 +78,10 @@ RECORD_TREE_NAMES = frozenset({'.git', 'node_modules', 'specs', 'export'})
 RECORD_TREE_PATHS = frozenset({'benchmark/reports'})
 
 WORKFLOW_MODE_INVENTORY_PATHS = {
-    'root catalog': Path(CATALOG_DIRNAME) / ROOT_CATALOG_FILENAME,
+    'root catalog': Path('references') / ROOT_CATALOG_FILENAME,
     'packet-authored registry routing': (
-        Path(CATALOG_DIRNAME)
-        / 'packet-authored-registry-routing'
-        / 'packet-authored-registry-routing.md'
+        Path('references')
+        / 'feature-catalog-packet-authored-registry-routing-packet-authored-registry-routing.md'
     ),
 }
 
@@ -593,9 +592,13 @@ def _iter_root_entries(root_catalog_path: Path) -> List[_RootEntry]:
     lines = text.splitlines()
     headings = list(_iter_headings_with_slugs(text))
     entries: List[_RootEntry] = []
+    section = ''
     for index, heading in enumerate(headings):
         level, raw_title, line_number, line_index, _base_slug, _slug = heading
-        if level != 3:
+        if level == 2:
+            section = _clean_heading_title(raw_title)
+        # Headings below the overview introduce the catalog, they list no feature.
+        if level != 3 or section.casefold() == 'overview':
             continue
         end = len(lines)
         for later in headings[index + 1:]:
@@ -784,6 +787,9 @@ def _match_category_feature_links(
     violations: List[Dict[str, Any]] = []
     documents_by_key = {_path_key(document.path): document for document in documents}
     for entry in root_entries:
+        # The links of a folded feature point to related features.
+        if entry.folded:
+            continue
         for file_part, fragment in entry.link_refs:
             target = (root_catalog_path.parent / file_part).resolve()
             key = _path_key(target)
@@ -943,8 +949,14 @@ def check_category_root_matching(
 def check_phantom_rows(package_name: str, root_catalog_path: Path) -> List[Dict[str, Any]]:
     """Reject root-table rows that mention markdown targets without linking them."""
     violations: List[Dict[str, Any]] = []
+    # A folded feature carries its own tables, whose source paths are plain text.
+    folded_lines = {
+        entry.line + offset
+        for entry in _iter_root_entries(root_catalog_path) if entry.folded
+        for offset in range(len(entry.text.splitlines()))
+    }
     for line_number, line in enumerate(root_catalog_path.read_text(encoding='utf-8').splitlines(), start=1):
-        if '|' not in line or line.lstrip().startswith('|---'):
+        if line_number in folded_lines or '|' not in line or line.lstrip().startswith('|---'):
             continue
         without_links = FULL_MD_LINK_RE.sub('', line)
         for raw_path in MD_PATH_TOKEN_RE.findall(without_links):

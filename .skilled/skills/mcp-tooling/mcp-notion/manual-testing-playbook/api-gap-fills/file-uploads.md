@@ -2,7 +2,7 @@
 title: "GAP-001 -- File Uploads"
 description: "This scenario validates the direct-API file-upload flow (create -> send -> attach) against a scratch Notion page."
 stage: routing
-version: 0.1.0.0
+version: 0.1.1.0
 ---
 
 # GAP-001 -- File Uploads
@@ -84,7 +84,7 @@ Cleanup: archive the scratch page (the uploaded image block is trashed with it).
 | File | Role |
 |---|---|
 | [`../manual-testing-playbook.md`](../manual-testing-playbook.md) | Root MCP policy and wave order |
-| [`../../feature-catalog/api-gap-fills/file-uploads.md`](../../feature-catalog/api-gap-fills/file-uploads.md) | Catalog entry for this gap fill |
+| [File uploads](../../references/feature-catalog-api-gap-fills.md#file-uploads) | Catalog entry for this gap fill |
 
 ### Implementation And Test Anchors
 

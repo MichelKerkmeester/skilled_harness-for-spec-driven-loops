@@ -1,7 +1,7 @@
 ---
 title: "ASD-017 -- Full-page screenshot + PDF capture"
 description: "This scenario validates Chrome-DevTools visual-capture parity for `ASD-017`: page.screenshot({ fullPage }) and page.pdf through the aside REPL, each verified by artifact magic bytes, with a SKIP-valid path when no bound session exists."
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # ASD-017 -- Full-page screenshot + PDF capture
@@ -87,7 +87,7 @@ The step 2 output, which carries the session folder, both sizes and both magic v
 
 | File | Role |
 |---|---|
-| `.skilled/skills/mcp-browser-use/mcp-aside-devtools/feature-catalog/devtools-parity/screenshots-and-pdf.md` | Capability leaf with the repl code patterns |
+| `.skilled/skills/mcp-browser-use/mcp-aside-devtools/references/feature-catalog-devtools-parity.md#screenshots-element-captures-and-pdf` | Capability leaf with the repl code patterns |
 | `.skilled/skills/mcp-browser-use/mcp-aside-devtools/references/repl-api.md` | Capture section: `./artifacts/` under the folder `pwd` prints, and the recorded screenshot and PDF writes |
 | `.skilled/skills/mcp-browser-use/mcp-aside-devtools/references/aside-2-0-research-2026-12-06.md` | Section 3, which lists the probe calls that were run on 2.26.1206.512 |
 

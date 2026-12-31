@@ -4,7 +4,7 @@ category: ci_surface
 stage: negative
 title: 'Prompts that share CI words do not route to the CI surface'
 description: "This scenario validates the routing floor for `ci-surface-routing-floor`. It focuses on prompts that carry CI vocabulary without being CI requests, and confirms the compiled route defers or bundles another surface instead of selecting `sk-code-ci`."
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # Prompts that share CI words do not route to the CI surface
@@ -129,7 +129,7 @@ Command transcript from steps 1 and 2 with the exit status, and the four JSON li
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| [two-axis-registry-driven-routing.md](../../../feature-catalog/two-axis-registry-driven-routing/two-axis-registry-driven-routing.md) | Feature-catalog entry that records how the hub resolves the surface from registry vocabulary |
+| [Two-Axis Registry-Driven Routing](../../../references/feature-catalog.md#two-axis-registry-driven-routing) | Feature-catalog entry that records how the hub resolves the surface from registry vocabulary |
 | [ci-surface.md](ci-surface.md) | The positive routing scenario this one is the control partner of |
 
 ### Implementation And Test Anchors

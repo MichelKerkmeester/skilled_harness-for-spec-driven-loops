@@ -1,7 +1,7 @@
 ---
 title: "EXPORT-001 -- Read-Only Export To An Explicit Path"
 description: "This scenario validates read-only export for `EXPORT-001`. It focuses on writing to an explicit operator-chosen output path and never silently overwriting an existing file."
-version: 1.0.0.1
+version: 1.0.1.0
 ---
 
 # EXPORT-001 -- Read-Only Export To An Explicit Path
@@ -67,7 +67,7 @@ The same explicit-output, no-overwrite rule governs `figma-ds-cli extract` (whic
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| `../../feature-catalog/export/export.md` | Feature-catalog source describing the explicit-output, no-overwrite rule |
+| `../../references/feature-catalog.md#export-1` | Feature-catalog source describing the explicit-output, no-overwrite rule |
 
 ### Implementation And Test Anchors
 

@@ -1,7 +1,7 @@
 ---
 title: "SD-021 -- Citation drift scan"
 description: "This scenario validates the citation drift scan for `SD-021`. It focuses on the census run printing the count lines, the totals line and the dead citations with zero model calls, and writing no file."
-version: 2.3.1.0
+version: 2.3.2.0
 ---
 
 # SD-021 -- Citation drift scan
@@ -86,7 +86,7 @@ Run `node .skilled/skills/sk-doc/shared/scripts/cite-drift-scan.mjs --moved` and
 | File | Role |
 |---|---|
 | [`../manual-testing-playbook.md`](../manual-testing-playbook.md) | Root directory page and scenario summary |
-| [`../../feature-catalog/document-validation/citation-drift-scan.md`](../../feature-catalog/document-validation/citation-drift-scan.md) | Feature-catalog source describing the implementation contract |
+| [Citation Drift Scan](../../references/feature-catalog-document-validation.md#citation-drift-scan) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

@@ -9,7 +9,7 @@ expected_resources:
   - references/quality-config.md
   - scripts/quality-gate.cjs
 catalog_applicable: true
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # CQ-020: A Check That Produced No Evidence Never Reads As Clean
@@ -199,8 +199,8 @@ Command transcript from steps 1 to 4, the frontmatter block with `expected_inten
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| Catalog: [`codebase-agnostic-quality-gate.md`](../../../feature-catalog/quality-gate/codebase-agnostic-quality-gate.md) | The feature catalog entry for the runner's gate values |
-| Catalog: [`repository-quality-config.md`](../../../feature-catalog/quality-gate/repository-quality-config.md) | The feature catalog entry for the configured-check order, the trust boundary and the guard |
+| Catalog: [Codebase-Agnostic Quality Gate](../../../references/feature-catalog-quality-gate.md#codebase-agnostic-quality-gate) | The feature catalog entry for the runner's gate values |
+| Catalog: [Repository Quality Config](../../../references/feature-catalog-quality-gate.md#repository-quality-config) | The feature catalog entry for the configured-check order, the trust boundary and the guard |
 
 ### Implementation And Test Anchors
 

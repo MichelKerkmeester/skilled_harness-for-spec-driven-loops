@@ -6,7 +6,7 @@ trigger_phrases:
   - "mcp-browser-use routing"
 importance_tier: normal
 contextType: general
-version: 1.1.10.0
+version: 1.1.11.0
 router_state: active
 skill_pointer: SKILL.md
 ---
@@ -21,7 +21,7 @@ The stage-two control document for [`SKILL.md`](./SKILL.md). `hub-router.json` s
 
 Routing has two stages. `hub-router.json` scores the request and selects one workflow mode, an ordered bundle, or a defer outcome, and `mode-registry.json` maps that mode to its packet folder. This file then picks the leaves inside the selected packet. It never re-decides the mode.
 
-Every path below is packet-qualified (`<packet>/references|assets|feature-catalog/...`, where `<packet>` is the mode's `mode-registry.json` `packet` field), resolves on disk and is listed in the generated `leaf-manifest.json`.
+Every path below is packet-qualified (`<packet>/references|assets/...`, where `<packet>` is the mode's `mode-registry.json` `packet` field), resolves on disk and is listed in the generated `leaf-manifest.json`.
 
 ---
 
@@ -65,7 +65,7 @@ RESOURCE_MAP = {
         "mcp-chrome-devtools/references/session-management.md"
     ],
     "LIGHTHOUSE_TRACE": [
-        "mcp-chrome-devtools/feature-catalog/mcp-parallel-instances/lighthouse-and-performance-trace.md",
+        "mcp-chrome-devtools/references/feature-catalog-mcp-parallel-instances-lighthouse-and-performance-trace.md",
         "mcp-chrome-devtools/assets/utcp-chrome-devtools-manuals.md"
     ],
     "ASIDE_DEVTOOLS": [

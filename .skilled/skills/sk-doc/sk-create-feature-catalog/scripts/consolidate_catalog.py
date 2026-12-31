@@ -675,7 +675,9 @@ def parse_root_index(root_path: Path, catalog_dir: Path) -> Tuple[Dict[str, str]
 
         categories.append(category)
 
-    # Handle table-based root indexes: rows linking feature files with no H3
+    # Handle table-based root indexes: rows linking feature files with no H3.
+    # A feature with an entry of its own anywhere is only mentioned here.
+    listed = {ff.path for category in categories for _, ff in category.features}
     for cat_idx, (cat_title, cat_line) in enumerate(h2_list):
         # A category ends at the next H2 of any kind, not just the next
         # category: a trailing summary section must not be swallowed into the
@@ -685,7 +687,6 @@ def parse_root_index(root_path: Path, catalog_dir: Path) -> Tuple[Dict[str, str]
         cat_block = '\n'.join(lines[cat_line:cat_end])
         category = categories[cat_idx]
 
-        existing_stems = {ff.stem for _, ff in category.features}
         for link_text, target in extract_md_links(cat_block):
             file_part, _ = split_link_target(target)
             if not file_part.lower().endswith('.md'):
@@ -698,7 +699,7 @@ def parse_root_index(root_path: Path, catalog_dir: Path) -> Tuple[Dict[str, str]
             feature_path = catalog_dir / rel_to_catalog
             if not feature_path.exists():
                 continue
-            if feature_path.stem in existing_stems:
+            if feature_path in listed:
                 continue
             ff = parse_feature_file(feature_path, catalog_dir)
             entry = RootEntry(
@@ -710,7 +711,7 @@ def parse_root_index(root_path: Path, catalog_dir: Path) -> Tuple[Dict[str, str]
                 folded=False,
             )
             category.features.append((entry, ff))
-            existing_stems.add(feature_path.stem)
+            listed.add(feature_path)
             notes.append(
                 f'root links {rel_to_catalog} from a table with no H3, '
                 f'used frontmatter title {ff.title!r}'
@@ -1291,6 +1292,10 @@ class RewriteContext:
     current_new_abs: Path
     external: bool
 
+    @property
+    def index_abs(self) -> Path:
+        return self.references_dir.resolve() / 'feature-catalog.md'
+
     def mention_bases(self, old_base: Path) -> List[Path]:
         """Directories a plain mention may be read from: the file's own
         directory and its ancestors up to the repo root.
@@ -1354,12 +1359,52 @@ def new_link_text(text: str, target: str, new_target: str, old_base: Path, ctx: 
     return text if '[' in title or ']' in title else title
 
 
+def owning_package(directory: Path, repo_root: Path) -> Path:
+    """Return the nearest directory at or above this one that is a skill or holds a catalog."""
+    for candidate in (directory, *directory.parents):
+        if candidate == repo_root:
+            break
+        if any((candidate / name).exists() for name in
+               ('SKILL.md', 'feature-catalog', 'references/feature-catalog.md')):
+            return candidate
+    return repo_root
+
+
+def names_own_catalog(token: str, old_base: Path, ctx: RewriteContext) -> bool:
+    """False when a path that starts at `feature-catalog/` stands in another package.
+
+    `feature-catalog/` alone fits every ancestor of a file. In a nested package
+    or a general guide it means a catalog folder in general, not this one.
+    """
+    if not token.startswith('feature-catalog/'):
+        return True
+    return owning_package(old_base.resolve(), ctx.repo_root) == ctx.package_dir.resolve()
+
+
+def catalog_folder_mentions(text: str, old_base: Path, ctx: RewriteContext) -> List[Tuple[int, int, Path]]:
+    """Return (start, end, matched base) for each mention of the old catalog folder itself."""
+    found: List[Tuple[int, int, Path]] = []
+    for m in DIR_TOKEN_RE.finditer(text):
+        # A glob or a placeholder after the folder describes a layout, not this folder.
+        if text[m.end(1):m.end(1) + 1] in ('*', '<', '{', '['):
+            continue
+        if not names_own_catalog(m.group(1), old_base, ctx):
+            continue
+        for base in ctx.mention_bases(old_base):
+            if (base / m.group(1)).resolve() == ctx.catalog_dir.resolve():
+                found.append((m.start(1), m.end(1), base))
+                break
+    return found
+
+
 def resolve_mention(token: str, old_base: Path, ctx: RewriteContext) -> Optional[Tuple[Path, Optional[str], Path]]:
     """Resolve a plain path mention to (new abs, slug, matched base), or None."""
     for base in ctx.mention_bases(old_base):
         candidate = (base / token).resolve()
         if candidate in ctx.link_map:
             new_abs, slug = ctx.link_map[candidate]
+            if new_abs == ctx.index_abs and not slug and not names_own_catalog(token, old_base, ctx):
+                return None
             return new_abs, slug, base
     return None
 
@@ -1368,8 +1413,15 @@ def rewrite_line_links(line: str, old_base: Path, ctx: RewriteContext, skip_head
     """Rewrite markdown links and plain path mentions in one line."""
     changed = 0
     if skip_headings and HEADING_RE.match(line):
-        # Heading text feeds slug assignment; rewriting it would move slugs.
-        return line, 0
+        # Heading text feeds slug assignment, so only a link target may change.
+        def retarget(m: 're.Match[str]') -> str:
+            nonlocal changed
+            new_target = remap_link_target(m.group(2).strip(), old_base, ctx)
+            if new_target is None or new_target == m.group(2).strip():
+                return m.group(0)
+            changed += 1
+            return f'[{m.group(1)}]({new_target})'
+        return MD_LINK_RE.sub(retarget, line), changed
 
     for m in reversed(list(MD_LINK_RE.finditer(line))):
         target = m.group(2).strip()
@@ -1412,13 +1464,10 @@ def rewrite_line_links(line: str, old_base: Path, ctx: RewriteContext, skip_head
         if slug:
             new_token += f'#{slug}'
         mention_edits.append((m.start(1), m.end(1), new_token))
-    for m in DIR_TOKEN_RE.finditer(masked):
-        token = m.group(1)
-        for base in ctx.mention_bases(old_base):
-            if (base / token).resolve() == ctx.catalog_dir.resolve():
-                rep_base = base if ctx.external else ctx.new_base
-                mention_edits.append((m.start(1), m.end(1), rel_posix(ctx.references_dir.resolve(), rep_base) + '/'))
-                break
+    for start, end, base in catalog_folder_mentions(masked, old_base, ctx):
+        # `references/` also holds other documents, so the index stands for the catalog.
+        rep_base = base if ctx.external else ctx.new_base
+        mention_edits.append((start, end, rel_posix(ctx.index_abs, rep_base)))
     for start, end, new_token in sorted(mention_edits, reverse=True):
         line = line[:start] + new_token + line[end:]
         changed += 1
@@ -1485,12 +1534,7 @@ def line_names_old_catalog(line: str, file_dir: Path, ctx: RewriteContext) -> bo
     for m in MD_TOKEN_RE.finditer(line):
         if resolve_mention(m.group(1), file_dir, ctx) is not None:
             return True
-    for m in DIR_TOKEN_RE.finditer(line):
-        token = m.group(1)
-        for base in ctx.mention_bases(file_dir):
-            if (base / token).resolve() == ctx.catalog_dir.resolve():
-                return True
-    return False
+    return bool(catalog_folder_mentions(line, file_dir, ctx))
 
 
 def read_text_or_none(path: Path) -> Optional[str]:
@@ -1533,7 +1577,7 @@ def compute_external_edits(plan: ConversionPlan, repo_root: Path) -> Tuple[Dict[
         suffix = path.suffix.lower()
         if suffix in CODE_EXTENSIONS:
             text = read_text_or_none(path)
-            if text is None:
+            if text is None or 'feature-catalog' not in text:
                 continue
             for lineno, line in enumerate(text.splitlines(), 1):
                 if line_names_old_catalog(line, path.parent, ctx):
@@ -1542,7 +1586,8 @@ def compute_external_edits(plan: ConversionPlan, repo_root: Path) -> Tuple[Dict[
         if suffix != '.md':
             continue
         text = read_text_or_none(path)
-        if text is None:
+        # Every path into the old folder spells the folder name.
+        if text is None or 'feature-catalog' not in text:
             continue
         new_text, n = rewrite_file_text(text, path.parent, ctx)
         if n:
@@ -1779,6 +1824,7 @@ def prove_link_stands(
     candidates: List[Tuple[Optional[Path], str]],
     link_map: Dict[Path, Tuple[Path, Optional[str]]],
     same_file_abs: Optional[Path],
+    moved_root: Optional[Tuple[Path, Path]] = None,
 ) -> bool:
     """True when every catalog link in an old line still stands in the new files.
 
@@ -1803,7 +1849,10 @@ def prove_link_stands(
                 for abs_b, content in candidates
             ))
         else:
-            # The target did not move; the link must still resolve to it.
+            # The target did not move; the link must still resolve to it. A
+            # check against a git ref reads the old files from a temporary copy.
+            if moved_root is not None:
+                resolved = (moved_root[1] / rel_posix(resolved, moved_root[0])).resolve()
             proofs.append(any(
                 link_to_location(content, abs_b, resolved, None)
                 for abs_b, content in candidates
@@ -2103,9 +2152,11 @@ def cmd_check(package_dir: Path, git_ref: str, topics_map: Optional[Dict] = None
         # Map each old file to the new file and slug that hold its content.
         mapping: Dict[str, Tuple[str, Optional[str]]] = {}
         unmapped: List[Tuple[str, str]] = []
+        titles: Dict[str, str] = {}
         for category in plan.categories:
             for entry, ff in category.features:
                 logical = ff.path.relative_to(temp_catalog).as_posix()
+                titles[logical] = entry.title
                 key = f'{ff.category_dir}/{ff.stem}'
                 target = plan.feature_targets.get(key)
                 if target is not None:
@@ -2114,6 +2165,11 @@ def cmd_check(package_dir: Path, git_ref: str, topics_map: Optional[Dict] = None
                     unmapped.append((logical, entry.title))
         root_logical = plan.root_index_path.relative_to(temp_catalog).as_posix()
         mapping[root_logical] = ('references/feature-catalog.md', None)
+        # The rebuilt plan may fold or split differently than the files on disk.
+        for logical, (rel, slug) in list(mapping.items()):
+            if slug and not any(s == slug for *_rest, s in iter_headings_with_slugs(new_files.get(rel, ''))):
+                del mapping[logical]
+                unmapped.append((logical, titles[logical]))
         for logical, title in unmapped:
             hit = find_feature_heading(new_files, title)
             if hit is not None:
@@ -2127,6 +2183,7 @@ def cmd_check(package_dir: Path, git_ref: str, topics_map: Optional[Dict] = None
             )
             for logical_rel, (new_rel_b, slug_b) in mapping.items()
         }
+        moved_root = (temp_pkg.resolve(), package_dir)
 
         missing_lines: List[str] = []
         missing_links: List[str] = []
@@ -2172,7 +2229,7 @@ def cmd_check(package_dir: Path, git_ref: str, topics_map: Optional[Dict] = None
                 originals_for_line = originals.get(norm, [])
                 if any(MD_LINK_RE.search(o) for o in originals_for_line):
                     if any(
-                        prove_link_stands(o, ff, candidates, link_map, new_abs)
+                        prove_link_stands(o, ff, candidates, link_map, new_abs, moved_root)
                         for o in originals_for_line
                         if MD_LINK_RE.search(o)
                     ):

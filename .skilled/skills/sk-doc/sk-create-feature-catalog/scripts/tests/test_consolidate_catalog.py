@@ -485,6 +485,10 @@ def run() -> int:
             '',
             'How one works.',
             '',
+            '### Limits (from [the router](../../ROUTER.md))',
+            '',
+            'Limits of one.',
+            '',
             '## 3. SOURCE FILES',
             '',
             '### Implementation',
@@ -506,6 +510,9 @@ def run() -> int:
                 ('Feature Four', 'cat-b', 'feat-four', 'Summary four.'),
             ]),
         ])
+        link_root = link_catalog / 'feature-catalog.md'
+        link_root.write_text(link_root.read_text(encoding='utf-8').replace(
+            '. Category B\n', '. Category B\n\nOne more case is in [one](cat-a/feat-one.md).\n'), encoding='utf-8')
         (link_pkg / 'ROUTER.md').write_text('# Router\n', encoding='utf-8')
         scenario_dir = link_pkg / 'manual-testing-playbook' / 'group'
         scenario_dir.mkdir(parents=True)
@@ -519,9 +526,15 @@ def run() -> int:
         references_dir.mkdir(parents=True)
         notes = references_dir / 'notes.md'
         notes.write_text(
-            'See `feature-catalog/cat-a/feat-one.md` for the feature.\n',
+            'See `feature-catalog/cat-a/feat-one.md` for the feature.\n'
+            'The catalog is `feature-catalog/`.\n',
             encoding='utf-8',
         )
+        nested_guide = link_pkg / 'nested' / 'SKILL.md'
+        nested_guide.parent.mkdir(parents=True)
+        nested_text = ('An old catalog keeps `feature-catalog/` and `feature-catalog/feature-catalog.md`.\n'
+                       'Its files are `feature-catalog/<category>/<feature>.md`.\n')
+        nested_guide.write_text(nested_text, encoding='utf-8')
         scripts_dir = link_pkg / 'scripts'
         scripts_dir.mkdir(parents=True)
         tool_py = scripts_dir / 'tool.py'
@@ -548,6 +561,10 @@ def run() -> int:
                   '[two](#feature-two)' in new_cat_a)
             check('links: cross-file link points to new file and slug',
                   '[three](feature-catalog-cat-b.md#feature-three)' in new_cat_a)
+            check('links: a link inside a heading is recomputed too',
+                  '(from [the router](../ROUTER.md))' in new_cat_a)
+            check('links: a feature named in the text of another category is not copied there',
+                  '## Feature One' not in (link_pkg / 'references' / 'feature-catalog-cat-b.md').read_text(encoding='utf-8'))
             check('links: unmoved target recomputed from new location',
                   '[router](../ROUTER.md)' in new_cat_a)
             scenario_text = scenario.read_text(encoding='utf-8')
@@ -556,6 +573,10 @@ def run() -> int:
             notes_text = notes.read_text(encoding='utf-8')
             check('links: plain mention rewritten',
                   '`references/feature-catalog-cat-a.md#feature-one`' in notes_text)
+            check('links: own folder mention names the index',
+                  'The catalog is `references/feature-catalog.md`.' in notes_text)
+            check('links: a nested guide about the layout stays as it is',
+                  nested_guide.read_text(encoding='utf-8') == nested_text)
             check('links: code file untouched',
                   tool_py.read_text(encoding='utf-8') == 'CATALOG = "feature-catalog/cat-a/feat-one.md"\n')
             check('links: code file flagged for hand edit',

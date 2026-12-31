@@ -2,7 +2,7 @@
 title: "BLK-001 -- Retrieve a block"
 description: "This scenario validates a read-only single-block fetch through the confirmed notion_retrieve-a-block tool against a scratch page's own block."
 stage: routing
-version: 0.1.0.0
+version: 0.1.1.0
 ---
 
 # BLK-001 -- Retrieve a block
@@ -83,7 +83,7 @@ Capture discovery, all four schema checks, the created page ID, the appended blo
 | File | Role |
 |---|---|
 | [`../manual-testing-playbook.md`](../manual-testing-playbook.md) | Root MCP policy and scenario index |
-| [`../../feature-catalog/blocks/retrieve-a-block.md`](../../feature-catalog/blocks/retrieve-a-block.md) | Catalog entry for the tool under test |
+| [Retrieve a block](../../references/feature-catalog-blocks.md#retrieve-a-block) | Catalog entry for the tool under test |
 
 ### Implementation And Test Anchors
 

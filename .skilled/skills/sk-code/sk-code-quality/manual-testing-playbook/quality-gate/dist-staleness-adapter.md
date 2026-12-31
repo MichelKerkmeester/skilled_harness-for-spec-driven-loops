@@ -10,7 +10,7 @@ expected_resources:
   - scripts/quality-gate.cjs
   - assets/quality-defaults.json
 catalog_applicable: true
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # CQ-014: A Declared Generated Path Is Read By The Dist Adapter
@@ -180,7 +180,7 @@ Command transcript from steps 1 to 3, the frontmatter block with `expected_inten
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| Catalog: no entry; the nearest is [`codebase-agnostic-quality-gate.md`](../../../feature-catalog/quality-gate/codebase-agnostic-quality-gate.md) | The feature catalog describes the runner's verdict and exit codes, and names no dist-adapter entry |
+| Catalog: no entry; the nearest is [Codebase-Agnostic Quality Gate](../../../references/feature-catalog-quality-gate.md#codebase-agnostic-quality-gate) | The feature catalog describes the runner's verdict and exit codes, and names no dist-adapter entry |
 
 ### Implementation And Test Anchors
 

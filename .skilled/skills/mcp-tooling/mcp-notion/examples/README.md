@@ -8,7 +8,7 @@ trigger_phrases:
   - "notion data source query example"
 importance_tier: "supporting"
 contextType: "reference"
-version: 0.1.0.0
+version: 0.1.1.0
 ---
 
 # mcp-notion - Example Workflows
@@ -150,6 +150,6 @@ await call_tool_chain({
 
 ## 4. RELATED RESOURCES
 
-- [`../feature-catalog/FEATURE-CATALOG.md`](../feature-catalog/FEATURE-CATALOG.md): the full 24-tool + 5-gap capability inventory
+- [`../references/feature-catalog.md`](../references/feature-catalog.md): the full 24-tool + 5-gap capability inventory
 - [`../manual-testing-playbook/manual-testing-playbook.md`](../manual-testing-playbook/manual-testing-playbook.md), scratch-safe test scenarios
 - [`../scripts/README.md`](../scripts/README.md), setup and diagnostic scripts

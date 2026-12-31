@@ -1,7 +1,7 @@
 ---
 title: "mcp-agent-browser: Manual Testing Playbook"
 description: "Operator playbook for the mcp-agent-browser mode: page work by snapshot and by eye, sessions and kept login, the headless start and its refusals, the MCP server, install, health and updates."
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # mcp-agent-browser: Manual Testing Playbook
@@ -289,22 +289,22 @@ Expected signals: Step 2 wraps the snapshot in boundary markers and marks the tr
 
 ## 13. FEATURE CATALOG CROSS-REFERENCE INDEX
 
-Each scenario maps to the feature-catalog entry that describes the behavior it validates. The catalog root is [feature-catalog.md](../feature-catalog/feature-catalog.md) and each scenario file names its catalog entry in its implementation anchors.
+Each scenario maps to the feature-catalog entry that describes the behavior it validates. The catalog root is [../references/feature-catalog.md](../references/feature-catalog.md) and each scenario file names its catalog entry in its implementation anchors.
 
 | Feature ID | Feature Name | Category | Feature File | Catalog Entry |
 |---|---|---|---|---|
-| AGB-001 | Page reading | Page Work | [AGB-001](page-work/page-reading.md) | [Page reading](../feature-catalog/page-work/page-reading.md) |
-| AGB-002 | Page actions | Page Work | [AGB-002](page-work/page-actions.md) | [Page actions](../feature-catalog/page-work/page-actions.md) |
-| AGB-003 | Work by eye and hand | Page Work | [AGB-003](page-work/eye-and-hand.md) | [Work by eye and hand](../feature-catalog/page-work/eye-and-hand.md) |
-| AGB-004 | Waiting | Page Work | [AGB-004](page-work/waiting.md) | [Waiting](../feature-catalog/page-work/waiting.md) |
-| AGB-005 | Sessions and kept login | Sessions And Tabs | [AGB-005](sessions-and-tabs/sessions-and-kept-login.md) | [Sessions and kept login](../feature-catalog/sessions-and-tabs/sessions-and-kept-login.md) |
-| AGB-006 | Tabs frames and dialogs | Sessions And Tabs | [AGB-006](sessions-and-tabs/tabs-frames-and-dialogs.md) | [Tabs frames and dialogs](../feature-catalog/sessions-and-tabs/tabs-frames-and-dialogs.md) |
-| AGB-007 | Start without a window | Start And Guardrails | [AGB-007](start-and-guardrails/start-without-a-window.md) | [Start without a window](../feature-catalog/start-and-guardrails/start-without-a-window.md) |
-| AGB-008 | Refused arguments | Start And Guardrails | [AGB-008](start-and-guardrails/refused-arguments.md) | [Refused arguments](../feature-catalog/start-and-guardrails/refused-arguments.md) |
-| AGB-009 | MCP server | Transport | [AGB-009](transport/mcp-server.md) | [MCP server](../feature-catalog/transport/mcp-server.md) |
-| AGB-010 | Install | Install And Health | [AGB-010](install-and-health/install.md) | [Install](../feature-catalog/install-and-health/install.md) |
-| AGB-011 | Health check | Install And Health | [AGB-011](install-and-health/health-check.md) | [Health check](../feature-catalog/install-and-health/health-check.md) |
-| AGB-012 | Automatic update and way back | Install And Health | [AGB-012](install-and-health/automatic-update-and-way-back.md) | [Automatic update and way back](../feature-catalog/install-and-health/automatic-update-and-way-back.md) |
-| AGB-013 | Limits and hand over | Limits And Safety | [AGB-013](limits-and-safety/limits-and-hand-over.md) | [Limits and hand over](../feature-catalog/limits-and-safety/limits-and-hand-over.md) |
+| AGB-001 | Page reading | Page Work | [AGB-001](page-work/page-reading.md) | [Page reading](../references/feature-catalog-page-work.md#page-reading) |
+| AGB-002 | Page actions | Page Work | [AGB-002](page-work/page-actions.md) | [Page actions](../references/feature-catalog-page-work.md#page-actions) |
+| AGB-003 | Work by eye and hand | Page Work | [AGB-003](page-work/eye-and-hand.md) | [Work by eye and hand](../references/feature-catalog-page-work.md#work-by-eye-and-hand) |
+| AGB-004 | Waiting | Page Work | [AGB-004](page-work/waiting.md) | [Waiting](../references/feature-catalog-page-work.md#waiting) |
+| AGB-005 | Sessions and kept login | Sessions And Tabs | [AGB-005](sessions-and-tabs/sessions-and-kept-login.md) | [Sessions and kept login](../references/feature-catalog-sessions-and-tabs.md#sessions-and-kept-login) |
+| AGB-006 | Tabs frames and dialogs | Sessions And Tabs | [AGB-006](sessions-and-tabs/tabs-frames-and-dialogs.md) | [Tabs frames and dialogs](../references/feature-catalog-sessions-and-tabs.md#tabs-frames-and-dialogs) |
+| AGB-007 | Start without a window | Start And Guardrails | [AGB-007](start-and-guardrails/start-without-a-window.md) | [Start without a window](../references/feature-catalog-start-and-guardrails.md#start-without-a-window) |
+| AGB-008 | Refused arguments | Start And Guardrails | [AGB-008](start-and-guardrails/refused-arguments.md) | [Refused arguments](../references/feature-catalog-start-and-guardrails.md#refused-arguments) |
+| AGB-009 | MCP server | Transport | [AGB-009](transport/mcp-server.md) | [MCP server](../references/feature-catalog.md#mcp-server) |
+| AGB-010 | Install | Install And Health | [AGB-010](install-and-health/install.md) | [Install](../references/feature-catalog-install-and-health.md#install) |
+| AGB-011 | Health check | Install And Health | [AGB-011](install-and-health/health-check.md) | [Health check](../references/feature-catalog-install-and-health.md#health-check) |
+| AGB-012 | Automatic update and way back | Install And Health | [AGB-012](install-and-health/automatic-update-and-way-back.md) | [Automatic update and way back](../references/feature-catalog-install-and-health.md#automatic-update-and-way-back) |
+| AGB-013 | Limits and hand over | Limits And Safety | [AGB-013](limits-and-safety/limits-and-hand-over.md) | [Limits and hand over](../references/feature-catalog.md#limits-and-hand-over) |
 
 Catalog entries with no scenario of their own: none. Each entry has one scenario and AGB-010 to AGB-012 carry the not run state until the install on this Mac exists.
