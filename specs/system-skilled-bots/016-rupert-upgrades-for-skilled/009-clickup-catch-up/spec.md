@@ -36,7 +36,7 @@ _memory:
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1 |
-| **Status** | Draft |
+| **Status** | Complete |
 | **Created** | 2026-12-30 |
 | **Branch** | `main` |
 | **Parent Spec** | ../spec.md |
@@ -136,9 +136,9 @@ The list is asked with `order_by=updated&reverse=true` and the fetcher tracks th
 | `.skilled/skills/system-skilled-bots/backend/lib/README.md` | Modify | Update the module rows for the poll and the intake |
 | `.skilled/skills/system-skilled-bots/USER-GUIDE.md` | Modify | Document the key, preview, list file, summary row, page cap, several-pass catch-up, same-time case, order risk and backlog row |
 | `.skilled/skills/system-skilled-bots/feature-catalog/feature-catalog.md` | Modify | Update the current reality for the poll and the key list |
-| `.skilled/skills/system-skilled-bots/feature-catalog/definition/bot-definition-contract.md` | Modify | Add `poll_catch_up` to the key contract |
-| `.skilled/skills/system-skilled-bots/feature-catalog/status/status-and-inbox-report.md` | Modify | Document the catch-up note |
-| `.skilled/skills/system-skilled-bots/manual-testing-playbook/request-queue/clickup-catch-up.md` | Create | Add the manual scenario with the next free BOT number for preview, limits, summary row and recovery |
+| `.skilled/skills/system-skilled-bots/skilled-bot-creation/feature-catalog/definition/bot-definition-contract.md` | Modify | Add `poll_catch_up` to the key contract |
+| `.skilled/skills/system-skilled-bots/skilled-bot-status/feature-catalog/status/status-and-inbox-report.md` | Modify | Document the catch-up note |
+| `.skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/request-queue/clickup-catch-up.md` | Create | Add the manual scenario with the next free BOT number for preview, limits, summary row and recovery |
 | `.skilled/skills/system-skilled-bots/manual-testing-playbook/manual-testing-playbook.md` | Modify | Add the index row with the next free BOT number |
 | `.skilled/skills/system-skilled-bots/changelog/` | Create | Create the changelog file of the next version and record the phase change |
 | `.skilled/skills/system-skilled-bots/SKILL.md` | Modify | Bump the version to the next version |

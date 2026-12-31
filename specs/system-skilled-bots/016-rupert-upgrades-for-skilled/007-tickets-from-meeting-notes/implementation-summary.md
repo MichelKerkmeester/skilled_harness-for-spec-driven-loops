@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary: Phase 7: Tickets from Meeting Notes"
-description: "Nothing is built yet. This packet holds the corrected spec for the meeting notes ticket recipe and waits for its build turn."
+description: "A ready-made bot reads meeting notes and proposes tickets. ClickUp gets one only after a yes."
 trigger_phrases:
   - "tickets from meeting notes implementation summary"
 importance_tier: "normal"
@@ -8,10 +8,10 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/016-rupert-upgrades-for-skilled/007-tickets-from-meeting-notes"
-    last_updated_at: "2026-12-31T07:15:51Z"
+    last_updated_at: "2026-12-31T07:31:12Z"
     last_updated_by: "generate-context"
-    recent_action: "Committed the tickets change as 839c4ac4c25"
-    next_safe_action: "Review the catch-up diff on main and land it"
+    recent_action: "Landed and pushed the ClickUp catch-up with version 1.21.0.0"
+    next_safe_action: "Review the GitHub run 52923630039 and then close phases 007, 009 and 010"
     packet_purpose: "Purpose: Give the operator one opt-in bot that reads plain text files from one folder, proposes only what the notes support and creates one ClickUp ticket for each proposal the operator approves on its own."
     blockers: []
     key_files:
@@ -26,12 +26,12 @@ _memory:
       parent_session_id: null
     session_ref:
       runtime: "claude"
-      sessionId: "76bcfa90-86ac-4b41-8bd9-bad7a0809ba1"
+      sessionId: "8b40cb4c-d5a0-42f0-9e8c-65d4271cd316"
       workspace: "/Users/michelkerkmeester/MEGA/Development/Skilled"
-      savedAt: "2026-12-31T07:15:51Z"
+      savedAt: "2026-12-31T07:31:12Z"
       locatorKind: "transcript_path"
       version: 1
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -49,9 +49,9 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 007-tickets-from-meeting-notes |
-| **Completed** | Not started |
+| **Completed** | 2026-12-31 |
 | **Level** | 2 |
-| **Status** | Draft |
+| **Status** | Complete |
 <!-- /ANCHOR:metadata -->
 
 ---
@@ -59,17 +59,19 @@ _memory:
 <!-- ANCHOR:what-built -->
 ## What Was Built
 
-Nothing is built yet. This packet holds the spec, plan, tasks and acceptance criteria for Phase 7 and waits for its turn.
-
-### Phase 7: tickets-from-meeting-notes
-
-The planned bot reads plain text meeting notes from one folder the operator names and proposes tickets, each with the exact sentence it comes from. A precheck stays quiet when no new or changed note exists, with the default schedule every 15 minutes. Each proposal becomes one `ticket-proposal` review item in the needs-you inbox, answered in the app, in a linked chat or with `bots answer`. ClickUp is called only in the operator process after a yes answer. Without a list id or the `clickup-api` secret no review item is made and `bots tickets list` prints the Markdown list.
+The recipe `meeting-tickets` reads plain text notes from one folder and proposes one ticket per action, each with its exact sentence. Each proposal is one review item. A yes creates the ClickUp task in the operator process, and a failed create call is never sent twice.
 
 ### Files Changed
 
 | File | Action | Purpose |
 |------|--------|---------|
-| No files yet | Not changed | The build follows the ordered tasks in `tasks.md` |
+| `.skilled/bin/bots.cjs` | Modified | The verb `bots tickets` |
+| `.skilled/skills/system-skilled-bots/backend/lib/ticket-proposals.ts` | Created | Scan, collect, state and the create call |
+| `.skilled/skills/system-skilled-bots/backend/lib/answer.ts` | Modified | Settles the review item |
+| `.skilled/skills/system-skilled-bots/backend/lib/runner.ts` | Modified | Writes the items after a completed run |
+| `.skilled/skills/system-skilled-bots/assets/recipes/meeting-tickets/` | Created | The recipe |
+
+The guide, the feature catalog and the playbook describe it too.
 <!-- /ANCHOR:what-built -->
 
 ---
@@ -77,7 +79,7 @@ The planned bot reads plain text meeting notes from one folder the operator name
 <!-- ANCHOR:how-delivered -->
 ## How It Was Delivered
 
-Not delivered. Only the five spec documents of this phase were written. No code, test, build or server command was run.
+A worker on the server built it, a second run reviewed it and the lead repaired, cut and landed it as `3f281a5fbeb`. Version 1.21.0.0 names it. No release and no tag was made.
 <!-- /ANCHOR:how-delivered -->
 
 ---
@@ -103,9 +105,8 @@ Not delivered. Only the five spec documents of this phase were written. No code,
 
 | Check | Result |
 |-------|--------|
-| Build | Not started. The packet is Draft |
-| Tests | Not run. This phase writes spec documents only |
-| Spec validation | `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system-skilled-bots/016-rupert-upgrades-for-skilled/007-tickets-from-meeting-notes --strict` is the command run for this packet |
+| Backend suites and typecheck on macOS and Linux | Passed in GitHub run 52928444616 |
+| BOT-365 | Passed on the Linux server. It did not run on macOS |
 <!-- /ANCHOR:verification -->
 
 ---
@@ -113,7 +114,8 @@ Not delivered. Only the five spec documents of this phase were written. No code,
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
-1. **No code yet** The recipe, the `bots tickets` verb and the tests are planned in `tasks.md` and are not built.
+1. **No real ClickUp call and no real model run.** The tests and BOT-365 use stand-ins.
+2. **Plain text only.** The bot reads `.md`, `.txt`, `.vtt` and `.srt` and no recording.
 <!-- /ANCHOR:limitations -->
 
 ---

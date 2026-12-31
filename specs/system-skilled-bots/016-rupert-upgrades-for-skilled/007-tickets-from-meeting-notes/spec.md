@@ -41,7 +41,7 @@ _memory:
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P2 |
-| **Status** | Draft |
+| **Status** | Complete |
 | **Created** | 2026-12-30 |
 | **Branch** | `main` |
 | **Parent Spec** | ../spec.md |
@@ -148,10 +148,10 @@ $ rg -n "precheck|\[SILENT\]" .skilled/skills/system-skilled-bots/USER-GUIDE.md 
 | `.skilled/skills/system-skilled-bots/assets/recipes/README.md` | Modify | Add the recipe row and describe the notes folder setup |
 | `.skilled/skills/system-skilled-bots/USER-GUIDE.md` | Modify | Document the recipe, the verb, the state file and the ClickUp yes flow |
 | `.skilled/skills/system-skilled-bots/feature-catalog/feature-catalog.md` | Modify | Add the ticket proposals entry and summary line |
-| `.skilled/skills/system-skilled-bots/feature-catalog/operator-loop/ticket-proposals.md` | Create | Feature page with files and tests |
+| `.skilled/skills/system-skilled-bots/skilled-bot-execution/feature-catalog/operator-loop/ticket-proposals.md` | Create | Feature page with files and tests |
 | `.skilled/skills/system-skilled-bots/feature-catalog/foundations/state-layout.md` | Modify | Add `tickets/` to the identity folders |
 | `.skilled/skills/system-skilled-bots/manual-testing-playbook/manual-testing-playbook.md` | Modify | Add the next free BOT number to the index, category and feature cross-reference |
-| `.skilled/skills/system-skilled-bots/manual-testing-playbook/working-place/ticket-proposals-from-notes.md` | Create | The next free BOT number end-to-end scenario for proposals and the ClickUp confirm |
+| `.skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/manual-run/meeting-notes-become-tickets.md` | Create | The next free BOT number end-to-end scenario for proposals and the ClickUp confirm |
 | `.skilled/skills/system-skilled-bots/backend/tests/ticket-proposals.vitest.ts` | Create | Unit tests for scan, normalize, validate, dedupe, redact and ClickUp state machine |
 | `.skilled/skills/system-skilled-bots/backend/tests/cli-tickets.vitest.ts` | Create | CLI tests for precheck `[SILENT]`, unset folder, list and child refusal |
 | `.skilled/skills/system-skilled-bots/backend/tests/recipe-gate.vitest.ts` | Modify | Add `meeting-tickets` to the shipped recipe list |

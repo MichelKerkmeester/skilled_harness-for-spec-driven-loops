@@ -53,14 +53,14 @@ Read: the poll flow in `event-poll-clickup.ts` and `event-intake.ts`, the CLI pa
 ## 2. QUALITY GATES
 
 ### Definition of Ready
-- [ ] Problem statement clear and scope documented
-- [ ] Success criteria measurable
-- [ ] Dependencies identified
+- [x] Problem statement clear and scope documented
+- [x] Success criteria measurable
+- [x] Dependencies identified
 
 ### Definition of Done
-- [ ] All acceptance criteria met
-- [ ] Focused Vitest files pass on macOS and Linux with exit 0
-- [ ] Docs updated (spec, plan, tasks, user guide, feature catalog, manual testing playbook and changelog)
+- [x] All acceptance criteria met
+- [x] Focused Vitest files pass on macOS and Linux with exit 0
+- [x] Docs updated (spec, plan, tasks, user guide, feature catalog, manual testing playbook and changelog)
 <!-- /ANCHOR:quality-gates -->
 
 ---

@@ -33,7 +33,7 @@
       "pass"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -53,13 +53,13 @@
       ".skilled/skills/system-skilled-bots/backend/lib/README.md",
       ".skilled/skills/system-skilled-bots/USER-GUIDE.md",
       ".skilled/skills/system-skilled-bots/feature-catalog/feature-catalog.md",
-      ".skilled/skills/system-skilled-bots/feature-catalog/definition/bot-definition-contract.md",
-      ".skilled/skills/system-skilled-bots/feature-catalog/status/status-and-inbox-report.md"
+      ".skilled/skills/system-skilled-bots/skilled-bot-creation/feature-catalog/definition/bot-definition-contract.md",
+      ".skilled/skills/system-skilled-bots/skilled-bot-status/feature-catalog/status/status-and-inbox-report.md"
     ],
     "entities": [],
     "causal_summary": "The ClickUp poll refuses a pass when 5,000 or more tasks changed since the last good poll",
     "created_at": "2026-12-30T07:02:24Z",
-    "last_save_at": "2026-12-30T07:35:26.487Z",
+    "last_save_at": "2026-12-31T08:42:35.516Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -69,13 +69,13 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:ca2f96f5e38b40f952f3f4b4a4efa5e7c8e0813588f98a6dc5ff7891b5771deb",
+    "source_fingerprint": "sha256:df3c96872a53fcc669fa9acd13511213e6d63aec19aa6f68f880c44e2b92a3f4",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "aab82a42365b73dfca5ee7c790ddba1138c48e686e29229f60bd48d8695bc29f",
-      "plan.md": "8415dc08b422084a9a92e3e0217468773e263d5484920a7b75a3a6f52a95c328",
-      "tasks.md": "563b859abb9d441b310dd481339fba70006c7d764e7fe82e5b1f3d1e8bc72dc4",
-      "implementation-summary.md": "0bcdecc7590fb4507f285cfaade62eee7659430505c1611d569be6fa1af97079"
+      "spec.md": "0de85aaff79259dc128388d1069199a3f1d57c78f5deaa796cc98eb3f0300ec9",
+      "plan.md": "d2753035d1ae3ddd4f6848a8fe9cdd5f5af475dca0a1bb5a72e5afa48f0ce950",
+      "tasks.md": "1b27c5b0412a2f51ad3d7b4461f8e6313a4581d307fb0fa9f3ce7dade6ac1a1a",
+      "implementation-summary.md": "74d025854aff244bcbe4f0dac6462c61674f06fcfae4530f9d7b9d1f741fdb5e"
     },
     "last_active_child_id": null,
     "last_active_at": null

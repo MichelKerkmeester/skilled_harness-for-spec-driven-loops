@@ -38,11 +38,11 @@ _memory:
 |--------|-------|
 | **Language/Stack** | Bash host script, Node and TypeScript tests, systemd units |
 | **Framework** | Docker Compose and systemd |
-| **Storage** | Owner-only files under the state root |
+| **Storage** | Owner-only files in `/var/lib/server-update` |
 | **Testing** | Vitest with stand-in docker, git and systemctl commands |
 
 ### Overview
-Add one host script that owns the update timer and its state files under the state root. The timer starts only from the new update command. The manual compose steps stay as they are and arm nothing. The script records the old image and checkout commits before the update, then a persistent systemd timer runs its check every 30 seconds over a default window of 600 seconds. The check confirms the update only when the version runs, the host status is healthy and the heartbeat moves. Otherwise it restores the old image and checkout and writes why. A planned stop includes the pause file, a standby role, a locked vault and a `bots` container in state `exited`. The compose file uses `restart: unless-stopped` at `docker/compose.yaml` line 64, so a crashing container shows `restarting` and an exited one was stopped by a person. A container that is absent fails the version proof. When all pauses together pass 24 hours the timer stops, changes nothing and the report says that the update was never proved. State data is never put back by itself and the report names the way by hand. `server-update status --json` is the only place to read the update status and report in this phase. The checks reuse `checkServe` through the existing `bots host serve --check` command, read the existing `updatedAt` field in `serve-state.json`, read `HOST_HOLD_NAME_PATTERN` marks from `backend/lib/state-root.ts` and reuse the restore staging name from `isRestoreStagingName`.
+Add one host script that owns the update timer and its files in `/var/lib/server-update`. The timer starts only from the new update command. The manual compose steps stay as they are and arm nothing. The script records the old image and checkout commits before the update, then a persistent systemd timer runs its check every 30 seconds over a default window of 600 seconds. The check confirms the update only when the version runs, the host status is healthy and the heartbeat moves. Otherwise it restores the old image and checkout and writes why. A planned stop includes the pause file, a standby role, a locked vault and a `bots` container in state `exited`. The compose file uses `restart: unless-stopped` at `docker/compose.yaml` line 64, so a crashing container shows `restarting` and an exited one was stopped by a person. A container that is absent fails the version proof. When all pauses together pass 24 hours the timer stops, changes nothing and the report says that the update was never proved. State data is never put back by itself and the report names the way by hand. `server-update status --json` is the only place to read the update status and report in this phase. The checks reuse `checkServe` through the existing `bots host serve --check` command, read the existing `updatedAt` field in `serve-state.json`, read `HOST_HOLD_NAME_PATTERN` marks from `backend/lib/state-root.ts` and reuse the restore staging name from `isRestoreStagingName`.
 <!-- /ANCHOR:summary -->
 
 ---
@@ -51,14 +51,14 @@ Add one host script that owns the update timer and its state files under the sta
 ## 2. QUALITY GATES
 
 ### Definition of Ready
-- [ ] Problem statement clear and scope documented
-- [ ] Success criteria measurable
-- [ ] Dependencies identified
+- [x] Problem statement clear and scope documented
+- [x] Success criteria measurable
+- [x] Dependencies identified
 
 ### Definition of Done
-- [ ] All acceptance criteria met
-- [ ] `npx vitest run .skilled/skills/system-skilled-bots/backend/tests/server-update.vitest.ts` exits 0 on macOS and on Linux
-- [ ] Docs updated (spec/plan/tasks)
+- [x] All acceptance criteria met
+- [x] `npx vitest run .skilled/skills/system-skilled-bots/backend/tests/server-update.vitest.ts` exits 0 on macOS and on Linux
+- [x] Docs updated (spec/plan/tasks)
 
 <!-- /ANCHOR:quality-gates -->
 
@@ -72,12 +72,10 @@ Host-script timer
 
 ### Key Components
 - **`backend/scripts/server-update.sh`**: Owns the typed yes, the pending update record, the systemd timer units, the proof checks, the pauses, the 24 hour pause cap, the rollback and the report. It is the only writer of the update timer state. The timer starts only from its update command.
-- **`backend/lib/state-root.ts`**: Defines the update record names and keeps them out of backups beside the existing `.lock` rule.
-- **`backend/lib/host-backup.ts`**: Ignores the update records when it checks that a state root is empty for a restore.
 - **Existing health and hold signals**: `serve-state.json` `updatedAt` from `backend/lib/serve.ts`, `bots host serve --check`, the `host-backup.<id>.lock` mark from `backend/lib/host-hold.ts`, the restore staging folder names and `host.json` role from `backend/lib/state-root.ts`, and the `restart: unless-stopped` policy of the `bots` container at `docker/compose.yaml` line 64.
 
 ### Data Flow
-The operator runs `server-update apply` from the host checkout. It prints the exact compose, git and systemd commands, waits for the typed `yes`, tags the current image as `skilled-bots:before-upgrade`, records the old image and checkout commits in `host-update.lock` under the state root, enables the systemd check timer and runs the update. The timer starts only from this command. The manual compose steps stay as they are and arm nothing. The timer runs `server-update check` every 30 seconds over a default window of 600 seconds. The check reads `host-update.lock`, checks pauses, inspects the container and serve state, and either confirms the update, waits, stops without a change after 24 hours of total pause time or rolls back and writes `host-update-report.json`. A planned stop includes the pause file, a standby role, a locked vault and a `bots` container in state `exited`. A crashing container shows `restarting` and is no pause. A container that is absent fails the version proof. A rollback never puts state data back by itself and the report names the way by hand. `server-update status --json` is the only place to read the update status and report in this phase.
+The operator runs `server-update apply` from the host checkout. It prints the exact compose, git and systemd commands, waits for the typed `yes`, tags the current image as `skilled-bots:before-upgrade`, records the old image and checkout commits in `/var/lib/server-update/host-update.lock`, enables the systemd check timer and runs the update. The timer starts only from this command. The manual compose steps stay as they are and arm nothing. The timer runs `server-update check` every 30 seconds over a default window of 600 seconds. The check reads `host-update.lock`, checks pauses, inspects the container and serve state, and either confirms the update, waits, stops without a change after 24 hours of total pause time or rolls back and writes `host-update-report.json`. A planned stop includes the pause file, a standby role, a locked vault and a `bots` container in state `exited`. A crashing container shows `restarting` and is no pause. A container that is absent fails the version proof. A rollback never puts state data back by itself and the report names the way by hand. `server-update status --json` is the only place to read the update status and report in this phase.
 <!-- /ANCHOR:architecture -->
 
 ---
@@ -90,8 +88,8 @@ Use this section when `research_intent=fix_bug`, when planning from a deep-revie
 | Surface | Current Role | Action | Verification |
 |---------|--------------|--------|--------------|
 | `backend/scripts/server-update.sh` | New host script for the update command, timer and report | create | `rg -n "update-not-confirmed|host-update-report.json|OnBootSec" .skilled/skills/system-skilled-bots/backend/scripts/server-update.sh` |
-| `backend/lib/state-root.ts` | Owns state file names and the backup exclusion rule | update | `rg -n "host-update|backupExcludedRelativePath" .skilled/skills/system-skilled-bots/backend/lib/state-root.ts` |
-| `backend/lib/host-backup.ts` | Checks an empty state root before restore | update | `rg -n "host-update|firstBotDataPath" .skilled/skills/system-skilled-bots/backend/lib/host-backup.ts` |
+| `backend/lib/state-root.ts` | Owns the state root rules | unchanged | The update files stand outside the state root |
+| `backend/lib/host-backup.ts` | Owns the state root rules | unchanged | The update files stand outside the state root |
 | `backend/lib/host-hold.ts` | Writes the `host-backup.<id>.lock` hold marks | unchanged | `rg -n "HOST_HOLD_NAME_PATTERN|startHostHold" .skilled/skills/system-skilled-bots/backend/lib/host-hold.ts` |
 | `backend/lib/host-deploy.ts` | Lists and reinstalls drifted bots after a pull | not a consumer | `rg -n "redeploy|listDriftedBots" .skilled/skills/system-skilled-bots/backend/lib/host-deploy.ts` |
 | `backend/lib/serve.ts` | Writes `updatedAt` and serves `bots host serve --check` | unchanged | `rg -n "updatedAt: new Date|DEFAULT_STALE_STATE_MS" .skilled/skills/system-skilled-bots/backend/lib/serve.ts` |
@@ -103,7 +101,7 @@ Required inventories:
 - Same-class producers: `rg -n "host-backup\\.|host-update|backupExcludedRelativePath" .skilled/skills/system-skilled-bots/backend`.
 - Consumers of changed symbols: `rg -n "backupExcludedRelativePath|firstBotDataPath|before-upgrade|host hold" .skilled/skills/system-skilled-bots/backend .skilled/skills/system-skilled-bots/docker`.
 - Matrix axes: pending update present or absent, each of the three proofs present or absent, absent container, each pause present or absent including the `exited` container, the 24 hour pause cap, plain volume and vault form, macOS and Linux test host.
-- Algorithm invariant: the rollback never writes inside an identity folder or a state data file and never puts state data back by itself. It only edits the update record and report beside `host.json`, retags one image and checks out the old commits. Every path taken from a state file stays under the state root, and the script refuses a record path outside it. The report names the way by hand to restore a pre-update state copy.
+- Algorithm invariant: the rollback never writes inside an identity folder or a state data file and never puts state data back by itself. It only edits the update record and report in `/var/lib/server-update`, retags one image and checks out the old commits. No path is taken from a file of the state root. The report names the way by hand to restore a pre-update state copy.
 <!-- /ANCHOR:affected-surfaces -->
 
 ---
@@ -113,7 +111,7 @@ Required inventories:
 
 Follow the ordered tasks in `tasks.md`. It owns the Setup, Implementation and Verification phase checkboxes and task state.
 
-Setup reads the host verbs, health check, heartbeat and hold marks. Implementation adds the script, the state names and the restore exclusion. Verification runs the new tests on macOS and Linux and checks the docs.
+Setup reads the host verbs, health check, heartbeat and hold marks. Implementation adds the script and its tests. Verification runs the new tests on macOS and Linux and checks the docs.
 <!-- /ANCHOR:phases -->
 
 ---
@@ -153,7 +151,7 @@ Commands and output:
 ## 7. ROLLBACK PLAN
 
 - **Trigger**: The new script changes a host outside the named state root, writes a false rollback report or fails its own tests.
-- **Procedure**: Revert the commit that added the script and docs. On a server that installed the timer, run `systemctl disable --now bots-update-check.timer`, remove `/etc/systemd/system/bots-update-check.service` and `/etc/systemd/system/bots-update-check.timer`, and remove `host-update.lock`, `host-update-pause.lock` and `host-update-report.json` from the state root. The old version of the server itself stays restorable by the existing `skilled-bots:before-upgrade` tag and checkout procedure in `INSTALL-GUIDE.md` section 6.
+- **Procedure**: Revert the commit that added the script and docs. On a server that installed the timer, run `systemctl disable --now bots-update-check.timer`, remove `/etc/systemd/system/bots-update-check.service` and `/etc/systemd/system/bots-update-check.timer`, and remove `host-update.lock`, `host-update-pause.lock` and `host-update-report.json` from `/var/lib/server-update`. The old version of the server itself stays restorable by the existing `skilled-bots:before-upgrade` tag and checkout procedure in `INSTALL-GUIDE.md` section 6.
 <!-- /ANCHOR:rollback -->
 
 ---

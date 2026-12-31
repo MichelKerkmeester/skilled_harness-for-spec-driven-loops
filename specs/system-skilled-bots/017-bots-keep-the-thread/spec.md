@@ -35,7 +35,7 @@ _memory:
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P2 |
-| **Status** | In Progress |
+| **Status** | Complete |
 | **Created** | 2026-12-30 |
 | **Branch** | `main` |
 | **Parent Packet** | system-skilled-bots |
@@ -91,7 +91,7 @@ A bot finds what was said, knows what it did and reads the facts of now, without
 |-------|--------|-------|--------|
 | 1 | 001-chat-searches-its-own-older-lines/ | A bot finds older lines of its own chat | Complete |
 | 2 | 002-resumed-bot-knows-what-was-done/ | A bot that starts cold after an answer knows what it had done | Complete |
-| 3 | 003-resumed-bot-reads-newer-memory/ | A bot that goes on after an answer gets the facts of now | Draft |
+| 3 | 003-resumed-bot-reads-newer-memory/ | A bot that goes on after an answer gets the facts of now | Complete |
 
 ### Phase Transition Rules
 

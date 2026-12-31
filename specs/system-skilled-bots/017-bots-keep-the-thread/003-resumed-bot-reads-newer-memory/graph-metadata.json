@@ -33,27 +33,26 @@
       "asks"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "goal.md",
       "implementation-summary.md",
-      ".skilled/skills/system-skilled-bots/backend/lib/runner.ts",
       ".skilled/skills/system-skilled-bots/backend/lib/memory.ts",
-      ".skilled/skills/system-skilled-bots/backend/lib/dispatch.ts",
-      ".skilled/skills/system-skilled-bots/backend/tests/resume.vitest.ts",
+      ".skilled/skills/system-skilled-bots/backend/lib/runner.ts",
+      ".skilled/skills/system-skilled-bots/backend/lib/request-drain.ts",
       ".skilled/skills/system-skilled-bots/backend/tests/memory.vitest.ts",
+      ".skilled/skills/system-skilled-bots/backend/tests/resume.vitest.ts",
+      ".skilled/skills/system-skilled-bots/backend/lib/dispatch.ts",
       ".skilled/skills/system-skilled-bots/USER-GUIDE.md",
-      ".skilled/skills/system-skilled-bots/feature-catalog/memory/bot-memory.md",
-      ".skilled/skills/system-skilled-bots/feature-catalog/operator-loop/needs-you-answer.md",
       ".skilled/skills/system-skilled-bots/skilled-bot-creation/references/bot-definition.md"
     ],
     "entities": [],
     "causal_summary": "A bot that asks a question stops, and its prompt is stored with the facts of that moment",
     "created_at": "2026-12-30T07:19:57Z",
-    "last_save_at": "2026-12-30T07:21:11.573Z",
+    "last_save_at": "2026-12-31T08:41:18.677Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -63,13 +62,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:ca1ac4f3df0d55a16ea82b65b62d70c82c8fa9089fe575b7aedca1c8f4709899",
+    "source_fingerprint": "sha256:2c58f2fe65ee9b4d296e6146ac2eb5d65b4e4a1064a6e2c07190400437c20fac",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "0497093dc7ece7e2175a6106cfa1ab9f7c9e52d5a6f50235b32d169f9dd75e13",
-      "plan.md": "b56fd7db0f3611ba1f3d72040e615b95088352aca3a75e6f36589c069e951225",
-      "tasks.md": "d30039e62738b52f67cb8b14e52fedde84cfd998c2cb81cac90782218b6ab0b2",
-      "implementation-summary.md": "fca79cf27966fe811556d8f1aa07f06f3226a20f6ad3be8905f3c00ddab09ca1"
+      "spec.md": "0b1428c97fe7d38e05228194a5a11cd8088cdd2f8798caef56eb30b202913011",
+      "plan.md": "0b48dc7e9cb60ada6cd074cdbc890687e779abe81645745d0a5a8202f298b9d6",
+      "tasks.md": "d448e9cef929b5b27122e4c5753b6355c6d8de604968eaca69b02a5dbbca5ba5",
+      "implementation-summary.md": "1383d1ebb08ee0bd9f6771e9162844ac95d2d64566986fc99effcd1a3d69c632"
     },
     "last_active_child_id": null,
     "last_active_at": null

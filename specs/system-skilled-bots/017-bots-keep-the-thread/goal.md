@@ -76,10 +76,10 @@ string, not these files.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `npx vitest run` in `.skilled/skills/system-skilled-bots/backend` exits 0 with no failed test, on macOS and on Linux.
-- [ ] `rg -c '^- \[ \]' specs/system-skilled-bots/017-bots-keep-the-thread -g tasks.md` prints nothing.
-- [ ] `rg -il "re-sends (its|the) parked prompt" .skilled/skills/system-skilled-bots/USER-GUIDE.md .skilled/skills/system-skilled-bots/feature-catalog/memory` prints nothing.
-- [ ] `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system-skilled-bots/017-bots-keep-the-thread --strict --recursive` prints `RESULT: PASSED`.
+- [x] `npx vitest run` in `.skilled/skills/system-skilled-bots/backend` exits 0 with no failed test, on macOS and on Linux.
+- [x] `rg -c '^- \[ \]' specs/system-skilled-bots/017-bots-keep-the-thread -g tasks.md` prints nothing.
+- [x] `rg -il "re-sends (its|the) parked prompt" .skilled/skills/system-skilled-bots/USER-GUIDE.md .skilled/skills/system-skilled-bots/skilled-bot-execution/feature-catalog/memory` prints nothing.
+- [x] `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system-skilled-bots/017-bots-keep-the-thread --strict --recursive` prints `RESULT: PASSED`.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -98,7 +98,7 @@ and findings belong here.
 | Specs of the three phases | Done | Each cited line was read in the code on 2026-12-30 |
 | Build of phase 001 | On main since 2026-12-31 as `52641200567` | The search takes one conversation and a Pi or OpenCode bot that may write gets the command. Complete: GitHub run 52876130030 is green on macOS and Linux, and BOT-360 ran |
 | Build of phase 002 | On main since 2026-12-31 as `2287c6dd23d` | The dropped block now keeps the folder and end time of this run. The lead left 1,000 characters of room for the working place line and folded one slow test into an old one. Complete: GitHub run 52876130030 is green on macOS and Linux, and BOT-361 ran |
-| Build of phase 003 | Being built since 2026-12-31 | The operator answered "Go for 1,2,4" to four numbered questions, where 4 was this phase with the written choice it reverses |
+| Build of phase 003 | On main since 2026-12-31 as `fe516c618ed` | The operator answered "Go for 1,2,4" to four numbered questions, where 4 was this phase. Complete: GitHub run 52928444616 is green on macOS and Linux, and BOT-368 ran |
 
 ### Deviations and findings
 
@@ -107,5 +107,5 @@ and findings belong here.
 | Newer AGENTS.md text | Left out of phase 003. `needs-you.ts` line 1137 compares the approval key, which covers AGENTS.md, and `runner.ts` line 2430 checks it for each resumed run, so a changed file always withdraws the question |
 | Night of 2026-12-30 to 31 | The operator: "We must be able to continue autonomously persisted post in session handover dont wait for me to answer questions, continue as recommended always and push things back to do need human decisions untill i wake up at 06:00". So until 06:00 each session takes the recommended path when it can be undone, asks nothing and parks what needs their own yes on their board. It ends at 06:00 |
 | Lean and efficient, 2026-12-30 | The operator: "Prevent over engineering, and slow test bloat along the way", "We want efficient architectures and setups" and "Make sure this persist post in session handover and loop". So each build, repair and review brief asks for the smallest change, few fast tests and no cost for a bot that does not use the feature. The lead cuts before landing. Tests that guard an approval, a secret, a lost notice or an injection stay. Each hand-over note and each check-in job carries this rule |
-| Phase 003 waits | The last decision above names it to the operator once more before the build, so it is parked for 06:00. Phases 001 and 002 need no further yes: the operator said on 2026-12-30 that all work goes on as recommended |
+| Phase 003 waited | It waited for the yes of the operator, which came on 2026-12-31. The memory pages moved to the execution mode, so the third criterion names that folder |
 <!-- /ANCHOR:log -->

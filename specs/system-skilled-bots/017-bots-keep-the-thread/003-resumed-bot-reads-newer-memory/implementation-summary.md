@@ -18,7 +18,7 @@ _memory:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-003-resumed-bot-reads-newer-memory"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -36,7 +36,7 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 003-resumed-bot-reads-newer-memory |
-| **Completed** | Not started |
+| **Completed** | 2026-12-31 |
 | **Level** | 1 |
 <!-- /ANCHOR:metadata -->
 
@@ -45,13 +45,19 @@ _memory:
 <!-- ANCHOR:what-built -->
 ## What Was Built
 
-Nothing yet. The spec waits for the yes of the operator.
+A run that goes on after an answer reads the memory facts of that moment. The runner swaps the memory blocks before the decision marker and leaves the task, the question and the answer word for word. When no safe place is found or the new facts pass the limit, the run keeps the stored facts and its record says so.
 
 ### Files Changed
 
 | File | Action | Purpose |
 |------|--------|---------|
-| None | None | Nothing is built |
+| `.skilled/skills/system-skilled-bots/backend/lib/memory.ts` | Modified | Swaps the blocks by position |
+| `.skilled/skills/system-skilled-bots/backend/lib/runner.ts` | Modified | Reads the files and records a kept prompt |
+| `.skilled/skills/system-skilled-bots/backend/lib/request-drain.ts` | Modified | Hands the resumed run on |
+| `.skilled/skills/system-skilled-bots/backend/tests/memory.vitest.ts` | Modified | Tests of the swap |
+| `.skilled/skills/system-skilled-bots/backend/tests/resume.vitest.ts` | Modified | Tests of the resumed run |
+
+The guide, the feature catalog and the playbook describe it too.
 <!-- /ANCHOR:what-built -->
 
 ---
@@ -59,7 +65,7 @@ Nothing yet. The spec waits for the yes of the operator.
 <!-- ANCHOR:how-delivered -->
 ## How It Was Delivered
 
-Not delivered. Only the documents of this folder were written.
+A worker on the server built it after the yes of the operator, a second run reviewed it and the lead landed it as `fe516c618ed`. Version 1.21.0.0 names it. No release and no tag was made.
 <!-- /ANCHOR:how-delivered -->
 
 ---
@@ -80,8 +86,8 @@ Not delivered. Only the documents of this folder were written.
 
 | Check | Result |
 |-------|--------|
-| Cited lines | Read in the code on 2026-12-30 |
-| Tests | Not run, nothing is built |
+| Backend suites and typecheck on macOS and Linux | Passed in GitHub run 52928444616 |
+| BOT-368 | Passed on the Linux server. It did not run on macOS |
 <!-- /ANCHOR:verification -->
 
 ---
@@ -89,7 +95,8 @@ Not delivered. Only the documents of this folder were written.
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
-1. **Not built.** The behavior of today stands as the spec describes it.
+1. **No real model run.** The tests and BOT-368 use a stand-in.
+2. **AGENTS.md is not swapped.** A changed AGENTS.md still withdraws the question.
 <!-- /ANCHOR:limitations -->
 
 ---

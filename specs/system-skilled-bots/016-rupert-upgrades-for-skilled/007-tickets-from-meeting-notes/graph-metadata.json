@@ -33,33 +33,33 @@
       "skilled"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
       "implementation-summary.md",
+      ".skilled/bin/bots.cjs",
       ".skilled/skills/system-skilled-bots/backend/lib/ticket-proposals.ts",
+      ".skilled/skills/system-skilled-bots/backend/lib/answer.ts",
+      ".skilled/skills/system-skilled-bots/backend/lib/runner.ts",
       ".skilled/skills/system-skilled-bots/backend/lib/state-root.ts",
       ".skilled/skills/system-skilled-bots/backend/lib/needs-you.ts",
-      ".skilled/skills/system-skilled-bots/backend/lib/runner.ts",
-      ".skilled/skills/system-skilled-bots/backend/lib/answer.ts",
-      ".skilled/bin/bots.cjs",
       ".skilled/skills/system-skilled-bots/assets/recipes/meeting-tickets/recipe.json",
       ".skilled/skills/system-skilled-bots/assets/recipes/meeting-tickets/bot.txt",
       ".skilled/skills/system-skilled-bots/assets/recipes/README.md",
       ".skilled/skills/system-skilled-bots/USER-GUIDE.md",
       ".skilled/skills/system-skilled-bots/feature-catalog/feature-catalog.md",
+      ".skilled/skills/system-skilled-bots/skilled-bot-execution/feature-catalog/operator-loop/ticket-proposals.md",
       ".skilled/skills/system-skilled-bots/feature-catalog/foundations/state-layout.md",
       ".skilled/skills/system-skilled-bots/manual-testing-playbook/manual-testing-playbook.md",
-      ".skilled/skills/system-skilled-bots/backend/tests/ticket-proposals.vitest.ts",
-      ".skilled/skills/system-skilled-bots/backend/tests/cli-tickets.vitest.ts"
+      ".skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/manual-run/meeting-notes-become-tickets.md"
     ],
     "entities": [],
     "causal_summary": "Today Skilled Bots can read ClickUp events and write review files but it cannot turn plain meeting notes into proposed tickets",
     "created_at": "2026-12-30T07:02:18Z",
-    "last_save_at": "2026-12-31T07:15:51.857Z",
+    "last_save_at": "2026-12-31T08:41:07.402Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -69,13 +69,13 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:255afc308e382d7cf676c4324e05bfcd0abf3246c86eada0b5ea8714f1e85559",
+    "source_fingerprint": "sha256:9b98737680d42da8a1c116dd00ad08b7cc9fb161495b67094fdde95940b81aa7",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "fb09100ee542a51ce862a2f2b81bf50b969335682b71ad2151fb5243ea5fa67b",
-      "plan.md": "b46be40074a84d9aaf3b59cf6b2efeb44f2069ff1da66774f812778a27c5180a",
-      "tasks.md": "5b9967d7072eaccf18655d3fb6b768921e71deb0c06e52d2986533dc6c6a646b",
-      "implementation-summary.md": "2778c3ba7d89d4c0ee7dd2d0adabad7e1a151a8819b1b0aa7899cddbf6e8deaf"
+      "spec.md": "ad45ab75dd40af9b57ed8053576751d99acef9e6c76cb826cfe16375425c0be3",
+      "plan.md": "f1cc0330818941d296896c6efd45ac3c2954ccdd80ad620985a74ea8e5dc02e4",
+      "tasks.md": "1794e9a4a4c2a36311df27de5d1d1263244480c519c25561ed5ab9fee39432ad",
+      "implementation-summary.md": "76d0633a2e87233456692ecb4e01eaa814637b9f08688d88f1c3af050a26dba4"
     },
     "last_active_child_id": null,
     "last_active_at": null

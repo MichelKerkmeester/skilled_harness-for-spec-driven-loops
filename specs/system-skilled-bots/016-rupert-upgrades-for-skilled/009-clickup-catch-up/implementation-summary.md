@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary: Phase 9: clickup-catch-up"
-description: "Nothing is built yet. This packet holds the drafted spec, plan and tasks for the ClickUp catch-up phase and waits for its build turn."
+description: "A poll bot can opt in to work through more than 5,000 changed ClickUp tasks, one bounded pass at a time."
 trigger_phrases:
   - "clickup catch up implementation summary"
 importance_tier: "normal"
@@ -18,7 +18,7 @@ _memory:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "009-clickup-catch-up-spec"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -36,7 +36,7 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 009-clickup-catch-up |
-| **Completed** | Not started |
+| **Completed** | 2026-12-31 |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -45,17 +45,19 @@ _memory:
 <!-- ANCHOR:what-built -->
 ## What Was Built
 
-Nothing is built yet. This packet holds the drafted spec, plan and tasks for phase 9 and waits for its turn in the build order.
-
-### Phase 9: clickup-catch-up
-
-The packet plans an opt-in catch-up path for the ClickUp status poll. The 50 page cap stays. A capped read holds the oldest changes and moves its cursor only to just before the newest change read (that change minus 1 ms), so the next pass goes on from there and no task is dropped because of the cap. Tasks with the same time are read again and the seen marker keeps them from being queued twice. A capped pass writes one summary row that says the read stopped at the page cap, up to which date it read and that the next pass goes on from there. The status note says the same and the guide says a very large backlog takes several passes. If all tasks of a capped read carry the same change time, or the change times fall from page to page, the pass refuses `intake-poll-backlog` and moves no cursor. `max_age_days` and `max_tasks` count for each pass, newest first sorts the entries of that pass and a backlog of several passes can queue up to `max_tasks` for each pass. Bots of today keep the current behavior until a bot names `poll_catch_up` with bounds of 1 to 365 days and 1 to 5000 tasks. The preview writes nothing and a skip by age or count is final. The build starts only after the spec is reviewed and this phase reaches its turn.
+A poll bot can name `poll_catch_up` with a limit of days and tasks. A pass that reaches the 50 page cap then keeps what it read, moves its cursor to just before the newest change and goes on from there next time. `bots intake preview clickup` shows the same decisions and writes nothing. A bot without the key keeps the refusal of today.
 
 ### Files Changed
 
 | File | Action | Purpose |
 |------|--------|---------|
-| None yet | Not started | No file changed because nothing is built yet |
+| `.skilled/skills/system-skilled-bots/backend/lib/definition.ts` | Modified | Reads and refuses the key |
+| `.skilled/skills/system-skilled-bots/backend/lib/event-poll-clickup.ts` | Modified | Capped pass, report and preview |
+| `.skilled/skills/system-skilled-bots/backend/lib/event-intake.ts` | Modified | Limits and skip reasons |
+| `.skilled/skills/system-skilled-bots/backend/lib/status.ts` | Modified | The catch-up note |
+| `.skilled/bin/bots.cjs` | Modified | The preview command |
+
+The guide, the feature catalog and the playbook describe it too.
 <!-- /ANCHOR:what-built -->
 
 ---
@@ -63,8 +65,7 @@ The packet plans an opt-in catch-up path for the ClickUp status poll. The 50 pag
 <!-- ANCHOR:how-delivered -->
 ## How It Was Delivered
 
-Not delivered. No build command, test suite or server ran for this packet. The spec and its derived checks only validate the documents.
-
+A worker on the server built it, a second run reviewed it and the lead repaired, cut and landed it as `e2ed71c9b55`. Version 1.21.0.0 names it. No release and no tag was made.
 <!-- /ANCHOR:how-delivered -->
 
 ---
@@ -94,9 +95,8 @@ Not delivered. No build command, test suite or server ran for this packet. The s
 
 | Check | Result |
 |-------|--------|
-| Build verification | Not run, because no code is built yet |
-| Spec validation | Draft documents only, checked with validate.sh at the end of authoring |
-
+| Backend suites and typecheck on macOS and Linux | Passed in GitHub run 52928444616 |
+| BOT-366 | Passed on the Linux server. It did not run on macOS |
 <!-- /ANCHOR:verification -->
 
 ---
@@ -104,6 +104,6 @@ Not delivered. No build command, test suite or server ran for this packet. The s
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
-1. **The build has not started.** The requirement rows stay Unmet and the task boxes stay open until this phase gets its build turn. The list order stays inferred from the code until the builder adds the page-by-page check and the focused tests.
-
+1. **No real ClickUp backlog.** The tests and BOT-366 use a stand-in for ClickUp.
+2. **Limits count per pass.** A backlog of several passes can queue up to `max_tasks` in each.
 <!-- /ANCHOR:limitations -->

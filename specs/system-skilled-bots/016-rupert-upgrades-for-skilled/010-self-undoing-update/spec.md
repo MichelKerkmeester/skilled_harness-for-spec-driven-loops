@@ -36,7 +36,7 @@ _memory:
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1 |
-| **Status** | Draft |
+| **Status** | Complete |
 | **Created** | 2026-12-30 |
 | **Branch** | `main` |
 | **Parent Spec** | ../spec.md |
@@ -130,9 +130,9 @@ The read shows no host update verb and no rollback timer in the backend or docke
 
 ### In Scope
 - Add a host update command that shows the exact update commands and asks one typed yes before any change. The timer starts only from this new command. The manual compose steps in `docker/README.md` stay as they are and arm nothing.
-- Record the old image and old checkout commit and start a persistent timer under the state root before the new version starts. The default window is 600 seconds with a check every 30 seconds.
+- Record the old image and old checkout commit and start a persistent timer before the new version starts. The default window is 600 seconds with a check every 30 seconds.
 - Prove the new version with three checks: the version runs, the host status is healthy and the heartbeat moves. A `bots` container that is absent counts as a failed version proof.
-- Pause the countdown while a backup, a restore, a standby role, a locked vault, a planned stop pause file or a `bots` container in state `exited` runs and extend the deadline by the paused time. When all pauses together pass 24 hours the timer stops, changes nothing and the report says the update was never proved.
+- Pause the countdown while a backup, a restore, a standby role, a locked vault, a planned stop pause file or a `bots` container in state `exited` runs and count no paused time toward the window. When all pauses together pass 24 hours the timer stops, changes nothing and the report says the update was never proved.
 - Restore the old image and old checkout when the window ends without proof and write a report that names why. State data is never put back by itself and the report names the way by hand.
 - Leave all state data as the new version wrote it and report that older code may refuse a newer state format by name.
 - Add `server-update status --json` as the only place to read the update status and report in this phase.
@@ -150,16 +150,14 @@ The read shows no host update verb and no rollback timer in the backend or docke
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|
 | `.skilled/skills/system-skilled-bots/backend/scripts/server-update.sh` | Create | Host update command with the typed yes, the persistent timer units, the proof checks, the pauses, the 24 hour pause cap, the rollback and the report. |
-| `.skilled/skills/system-skilled-bots/backend/lib/state-root.ts` | Modify | Define the update timer file names and keep the timer records out of backups beside the existing `.lock` exclusion. |
-| `.skilled/skills/system-skilled-bots/backend/lib/host-backup.ts` | Modify | Ignore the update timer records in the empty state root check so a pending update does not block a restore. |
 | `.skilled/skills/system-skilled-bots/backend/tests/server-update.vitest.ts` | Create | Unit and script tests for the typed yes, the three proofs, the absent container, the pauses including the exited container, the 24 hour pause cap, the reboot case, the rollback report and the untouched state data. |
 | `.skilled/skills/system-skilled-bots/docker/README.md` | Modify | Document the update command and the timer in the Update section and in both volume forms. State that the manual compose steps arm nothing. |
 | `.skilled/skills/system-skilled-bots/INSTALL-GUIDE.md` | Modify | Document the update command and its place beside the backup and way back in section 6. |
 | `.skilled/skills/system-skilled-bots/USER-GUIDE.md` | Modify | Document the host update timer where host status and host redeploy are described. |
 | `.skilled/skills/system-skilled-bots/backend/scripts/README.md` | Modify | List the new host script and its checks. |
-| `.skilled/skills/system-skilled-bots/feature-catalog/scheduling/self-undoing-update.md` | Create | Feature catalog entry for the update timer. |
+| `.skilled/skills/system-skilled-bots/skilled-bot-scheduling/feature-catalog/scheduling/self-undoing-update.md` | Create | Feature catalog entry for the update timer. |
 | `.skilled/skills/system-skilled-bots/feature-catalog/feature-catalog.md` | Modify | Link the new feature catalog entry under scheduling. |
-| `.skilled/skills/system-skilled-bots/manual-testing-playbook/schedule-lifecycle/self-undoing-update.md` | Create | Manual scenario with the next free BOT number, a fake docker host, the proof checks, the pauses, the 24 hour cap and the rollback report. |
+| `.skilled/skills/system-skilled-bots/skilled-bot-scheduling/manual-testing-playbook/schedule-lifecycle/self-undoing-update.md` | Create | Manual scenario with the next free BOT number, a fake docker host, the proof checks, the pauses, the 24 hour cap and the rollback report. |
 | `.skilled/skills/system-skilled-bots/manual-testing-playbook/manual-testing-playbook.md` | Modify | Add the scenario row and index references. |
 | `.skilled/skills/system-skilled-bots/changelog/` | Create | The changelog file of the next version in `changelog/` for the self-undoing update. |
 <!-- /ANCHOR:scope -->
@@ -174,19 +172,19 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 
 | ID | Requirement |
 |----|-------------|
-| REQ-001 | The new host update command prints the exact commands it will run and changes nothing until the operator types `yes`. Without a tty or on any other answer it exits 4 with `update-not-confirmed` and writes no file. On `yes` it records the old image, the old checkout commits and the new version in the pending update record under the state root before it changes any container. The timer starts only from this new command. The manual compose steps in `docker/README.md` stay as they are and arm nothing. |
+| REQ-001 | The new host update command prints the exact commands it will run and changes nothing until the operator types `yes`. Without a tty or on any other answer it exits 4 with `update-not-confirmed` and writes no file. On `yes` it records the old image, the old checkout commits and the new version in the pending update record in `/var/lib/server-update` before it changes any container. The timer starts only from this new command. The manual compose steps in `docker/README.md` stay as they are and arm nothing. |
 | REQ-002 | The timer checks three proofs together. The version runs means the `bots` container exists and runs the new image ID and the checkout reads the new commit. A `bots` container that is absent counts as a failed version proof. The host status is healthy means the container health check `bots host serve --check` reports `healthy` and `bots host status --json` exits 0 with the role held before the update. The heartbeat moves means the serve state `updatedAt` value advances between the reading of the check before and the reading of this check. The record keeps the earlier reading, so no check waits for a second one. |
-| REQ-003 | The pending update record lives under the state root and the check runs from an enabled host systemd timer with `OnBootSec` and `OnUnitActiveSec`. The default window is 600 seconds and the check runs every 30 seconds. The timer keeps checking after the ssh session ends and after a restart of the container host. |
-| REQ-004 | While a live `host-backup.<id>.lock` mark exists, a restore staging folder is present, `host.json` reads `standby`, the vault reads `locked`, the planned stop pause file exists or the `bots` container is in state `exited`, `server-update check` does nothing, does not roll back and adds the paused time to the deadline. The compose file uses `restart: unless-stopped` at `docker/compose.yaml` line 64, so a crashing container shows `restarting` and an exited one was stopped by a person. |
-| REQ-005 | When the deadline passes without all three proofs, `server-update check` restores the old image tag, restores the old checkout commits, runs `docker compose up -d --no-build` and writes `host-update-report.json` under the state root. The report names which proof failed, the old and new versions, the time and the result of each restore command. The same reason goes to standard error and the journal. |
-| REQ-006 | A rollback changes no state data other than the new update record and report files. State data is never put back by itself. The report says that state files written in a newer format stay in place, that older code may refuse them by name and it names the way by hand to restore a pre-update copy. |
+| REQ-003 | The pending update record lives in `/var/lib/server-update` (root, mode 0700), so nothing a bot writes can steer the check, and the check runs from an enabled host systemd timer with `OnBootSec` and `OnUnitActiveSec`. The default window is 600 seconds and the check runs every 30 seconds. The timer keeps checking after the ssh session ends and after a restart of the container host. |
+| REQ-004 | While a live `host-backup.<id>.lock` mark exists, a restore staging folder is present, `host.json` reads `standby`, the vault reads `locked`, the planned stop pause file exists or the `bots` container is in state `exited`, `server-update check` does nothing, does not roll back and does not count that time toward the window. The compose file uses `restart: unless-stopped` at `docker/compose.yaml` line 64, so a crashing container shows `restarting` and an exited one was stopped by a person. |
+| REQ-005 | When the window of 600 seconds under watch passes without all three proofs, `server-update check` restores the old image tag, restores the old checkout commits, runs `docker compose up -d --no-build` and writes `host-update-report.json` beside the record. The report names which proof failed, the old and new versions, the time and the result of each restore command. The same reason goes to standard error and the journal. |
+| REQ-006 | A rollback changes no state data. The record and the report stand outside the state root. State data is never put back by itself. The report says that state files written in a newer format stay in place, that older code may refuse them by name and it names the way by hand to restore a pre-update copy. |
 | REQ-007 | When all pauses together pass 24 hours, the timer stops, changes nothing and writes `host-update-report.json` to say that the update was never proved. |
 
 ### P1 - Required (complete OR user-approved deferral)
 
 | ID | Requirement |
 |----|-------------|
-| REQ-008 | The timer is off for every host until the operator runs the new update command and types `yes`. No bot definition field, bot run or scheduled fire can start, pause, cancel or trigger it. The record and report contain no secret value and are written owner-only with mode 0600 under the state root. `server-update status --json` is the only place to read the update status and report in this phase. |
+| REQ-008 | The timer is off for every host until the operator runs the new update command and types `yes`. No bot definition field, bot run or scheduled fire can start, pause, cancel or trigger it. The record and report contain no secret value and are written owner-only with mode 0600 in `/var/lib/server-update`. `server-update status --json` is the only place to read the update status and report in this phase. |
 | REQ-009 | The tests cover the typed yes, each proof alone and together, the absent container as a failed proof, each pause including the `exited` container, the 24 hour pause cap, the reboot case, the rollback report and the untouched state data on macOS and Linux. The user guide, feature catalog, manual testing playbook and changelog describe the behaviour. |
 
 > Acceptance criteria for these requirements live in `acceptance-criteria.md`,
@@ -198,10 +196,10 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 <!-- ANCHOR:success-criteria -->
 ## 5. SUCCESS CRITERIA
 
-- **SC-001**: With no tty or an answer other than `yes`, the update command exits 4 with `update-not-confirmed` and no pending update file exists under the state root. The timer starts only from the new update command and the manual compose steps arm nothing.
+- **SC-001**: With no tty or an answer other than `yes`, the update command exits 4 with `update-not-confirmed` and no pending update file exists. The timer starts only from the new update command and the manual compose steps arm nothing.
 - **SC-002**: With all three proofs present before the deadline, `server-update status --json` reports `confirmed` and the timer removes the pending record without a rollback.
 - **SC-003**: With any one proof missing at the deadline, the old image tag points at the saved old image and `host-update-report.json` names the missing proof and the restore result.
-- **SC-004**: During a live backup mark, a restore staging folder, a standby role, a locked vault, a planned stop pause file or an `exited` `bots` container, two checks leave the running version alone and move the deadline later by the paused time.
+- **SC-004**: During a live backup mark, a restore staging folder, a standby role, a locked vault, a planned stop pause file or an `exited` `bots` container, two checks leave the running version alone and count no time toward the window.
 - **SC-005**: `npx vitest run .skilled/skills/system-skilled-bots/backend/tests/server-update.vitest.ts` exits 0 on macOS and on Linux.
 - **SC-006**: When all pauses together pass 24 hours, the timer stops with no rollback and `host-update-report.json` says that the update was never proved.
 - **SC-007**: A missing `bots` container fails the version proof and the deadline rollback names it. A `restarting` container does not pause the countdown.
@@ -285,4 +283,8 @@ Settled by the lead on 2026-12-30:
 - A pause ends when all pauses together pass 24 hours. The timer stops, changes nothing and the report says that the update was never proved.
 - State data is never put back by itself. The report names the way by hand.
 - `server-update status --json` is the only place to read the update status and report in this phase.
+
+Amended by the lead on 2026-12-31, as built:
+- The record, the report and the pause file stand in `/var/lib/server-update` and not under the state root. A bot can write in the state root, so a file there could steer the check. No change in `state-root.ts` and `host-backup.ts` was needed.
+- The window counts the seconds under watch and has no fixed deadline. Each check adds at most 60 seconds, so a clock jump or a restart of the host cannot end it early. Where this spec says deadline, it means the end of that window.
 <!-- /ANCHOR:questions -->

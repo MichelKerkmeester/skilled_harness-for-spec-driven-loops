@@ -118,6 +118,7 @@ and findings belong here.
 | Phase 004, review rounds | Closed, P0 0 and P1 0 after round 2 | Round 1 named the grey box behind a path in 16 pictures, repaired in 3e3095ee7e2. The other P1 was refuted. `review.md` holds every finding |
 | Whole goal | Met | Run 52817959416 on 3e3095ee7e2: app 2163 passed on both systems, backend 7021 passed on Linux and 7029 on macOS, 0 failed, lint exits 0 |
 | Checked again on 2026-12-31 | Still met | A later push broke two older backend tests, repaired in 1424c0278ad. Run 52888568263 on that commit: app 2163 passed on both systems, backend 7062 passed on Linux and 7071 on macOS, 0 failed |
+| Checked again on 2026-12-31, second time | Still met | A push of that morning broke 17 backend tests on both systems, repaired in 452b238e010. Run 52928444616 on 1bb2c02e9d0: app 2163 passed on both systems, backend 7131 passed on Linux and 7140 on macOS, 0 failed, lint exits 0 |
 
 ### Deviations and findings
 

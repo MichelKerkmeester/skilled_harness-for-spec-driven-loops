@@ -38,7 +38,7 @@ _memory:
 
 **Packet:** 010-self-undoing-update
 **Level:** 2
-**Status:** Draft
+**Status:** Complete
 **Date:** 2026-12-30
 <!-- /ANCHOR:metadata -->
 
@@ -51,15 +51,15 @@ One row per criterion. `AC-ID` is stable once written: supersede a criterion, ne
 
 | AC-ID | REQ | Given / When / Then | Verification | Status | Waiver | Verified-At |
 |-------|-----|---------------------|--------------|--------|--------|-------------|
-| AC-001 | REQ-001 | Given no tty or an answer other than yes, When `server-update apply` runs, Then it exits 4 with `update-not-confirmed` and writes no `host-update.lock`. Given the manual compose steps, When the timer was not started by `server-update apply`, Then the timer does not start and the manual steps arm nothing | `npm --prefix .skilled/skills/system-skilled-bots/backend test -- tests/server-update.vitest.ts -t "typed yes"` | Unmet | - | - |
-| AC-002 | REQ-002 | Given the new version runs, host status is healthy and the heartbeat moves before the deadline, When `server-update check` runs, Then the record is confirmed and removed with no rollback. Given the `bots` container is absent, Then the version proof fails | `npm --prefix .skilled/skills/system-skilled-bots/backend test -- tests/server-update.vitest.ts -t "proof"` | Unmet | - | - |
-| AC-003 | REQ-003 | Given a pending record and a restart of the container host, When the boot timer runs, Then the check runs and the unit holds `OnBootSec` and `OnUnitActiveSec`. The default window is 600 seconds and the check runs every 30 seconds | `npm --prefix .skilled/skills/system-skilled-bots/backend test -- tests/server-update.vitest.ts -t "reboot"` | Unmet | - | - |
-| AC-004 | REQ-004 | Given a live backup mark, a restore staging folder, standby role, locked vault, pause file or a `bots` container in state `exited`, When `server-update check` runs past the deadline, Then no rollback runs and the deadline is extended. A `restarting` container does not pause | `npm --prefix .skilled/skills/system-skilled-bots/backend test -- tests/server-update.vitest.ts -t "pause"` | Unmet | - | - |
-| AC-005 | REQ-005 | Given a missing proof at the deadline, When `server-update check` runs, Then `host-update-report.json` names the failed proof, the old and new versions and the restore command results | `npm --prefix .skilled/skills/system-skilled-bots/backend test -- tests/server-update.vitest.ts -t "rollback report"` | Unmet | - | - |
-| AC-006 | REQ-006 | Given state data changed in a newer format, When rollback runs, Then state data is unchanged, never put back by itself, and the report names the newer format and the way by hand to restore a pre-update copy | `npm --prefix .skilled/skills/system-skilled-bots/backend test -- tests/server-update.vitest.ts -t "state data untouched"` | Unmet | - | - |
-| AC-007 | REQ-007 | Given all pauses together pass 24 hours, When `server-update check` runs, Then the timer stops, changes nothing and `host-update-report.json` says that the update was never proved | `npm --prefix .skilled/skills/system-skilled-bots/backend test -- tests/server-update.vitest.ts -t "pause cap"` | Unmet | - | - |
-| AC-008 | REQ-008 | Given a host where the update command never ran, When the timer check runs, Then no rollback starts and no record or report exists with mode other than 0600 or with a secret value. `server-update status --json` is the only place to read the update status and report | `npm --prefix .skilled/skills/system-skilled-bots/backend test -- tests/server-update.vitest.ts -t "off by default"` | Unmet | - | - |
-| AC-009 | REQ-009 | Given the phase build, When the new suite runs on macOS and Linux, Then it exits 0 and the user guide, feature catalog, manual testing playbook and changelog describe the feature | `npm --prefix .skilled/skills/system-skilled-bots/backend test -- tests/server-update.vitest.ts` | Unmet | - | - |
+| AC-001 | REQ-001 | Given no tty or an answer other than yes, When `server-update apply` runs, Then it exits 4 with `update-not-confirmed` and writes no `host-update.lock`. Given the manual compose steps, When the timer was not started by `server-update apply`, Then the timer does not start and the manual steps arm nothing | `npm --prefix .skilled/skills/system-skilled-bots/backend test -- tests/server-update.vitest.ts -t "no yes changes nothing"`. Passed on macOS and Linux in GitHub run 52928444616 | Met | - | 1bb2c02e9d0 |
+| AC-002 | REQ-002 | Given the new version runs, host status is healthy and the heartbeat moves inside the window, When `server-update check` runs, Then the record is confirmed and removed with no rollback. Given the `bots` container is absent, Then the version proof fails | `npm --prefix .skilled/skills/system-skilled-bots/backend test -- tests/server-update.vitest.ts -t "proof:"`. Passed on macOS and Linux in GitHub run 52928444616 | Met | - | 1bb2c02e9d0 |
+| AC-003 | REQ-003 | Given a pending record and a restart of the container host, When the boot timer runs, Then the check runs and the unit holds `OnBootSec` and `OnUnitActiveSec`. The default window is 600 seconds and the check runs every 30 seconds | `npm --prefix .skilled/skills/system-skilled-bots/backend test -- tests/server-update.vitest.ts -t "apply: units and timer first"`. Passed on macOS and Linux in GitHub run 52928444616 | Met | - | 1bb2c02e9d0 |
+| AC-004 | REQ-004 | Given a live backup mark, a restore staging folder, standby role, locked vault, pause file or a `bots` container in state `exited`, When `server-update check` runs, Then no rollback runs and no time counts toward the window. A `restarting` container does not pause | `npm --prefix .skilled/skills/system-skilled-bots/backend test -- tests/server-update.vitest.ts -t "holds the countdown\|restarting container"`. Passed on macOS and Linux in GitHub run 52928444616 | Met | - | 1bb2c02e9d0 |
+| AC-005 | REQ-005 | Given a missing proof at the end of the window, When `server-update check` runs, Then `host-update-report.json` names the failed proof, the old and new versions and the restore command results | `npm --prefix .skilled/skills/system-skilled-bots/backend test -- tests/server-update.vitest.ts -t "retags, checks out"`. Passed on macOS and Linux in GitHub run 52928444616 | Met | - | 1bb2c02e9d0 |
+| AC-006 | REQ-006 | Given state data changed in a newer format, When rollback runs, Then state data is unchanged, never put back by itself, and the report names the newer format and the way by hand to restore a pre-update copy | `npm --prefix .skilled/skills/system-skilled-bots/backend test -- tests/server-update.vitest.ts -t "leaves state data alone"`. Passed on macOS and Linux in GitHub run 52928444616 | Met | - | 1bb2c02e9d0 |
+| AC-007 | REQ-007 | Given all pauses together pass 24 hours, When `server-update check` runs, Then the timer stops, changes nothing and `host-update-report.json` says that the update was never proved | `npm --prefix .skilled/skills/system-skilled-bots/backend test -- tests/server-update.vitest.ts -t "past 24 hours"`. Passed on macOS and Linux in GitHub run 52928444616 | Met | - | 1bb2c02e9d0 |
+| AC-008 | REQ-008 | Given a host where the update command never ran, When the timer check runs, Then no rollback starts and no record or report exists with mode other than 0600 or with a secret value. `server-update status --json` is the only place to read the update status and report | `npm --prefix .skilled/skills/system-skilled-bots/backend test -- tests/server-update.vitest.ts -t "stays off by default"`. Passed on macOS and Linux in GitHub run 52928444616 | Met | - | 1bb2c02e9d0 |
+| AC-009 | REQ-009 | Given the phase build, When the new suite runs on macOS and Linux, Then it exits 0 and the user guide, feature catalog, manual testing playbook and changelog describe the feature | `npm --prefix .skilled/skills/system-skilled-bots/backend test -- tests/server-update.vitest.ts`. Passed on macOS and Linux in GitHub run 52928444616 | Met | - | 1bb2c02e9d0 |
 
 `Verified-At` stays last because `check-completion.sh` reads Status and Waiver by position. When a row turns `Met`, write the commit its evidence was observed at, plus `:<digest12>` when the rule hands one out, so EVIDENCE_STATE_FINGERPRINT can warn once a watched path moves past it.
 
@@ -86,8 +86,7 @@ waiver is treated as an unmet criterion rather than as a pass.
 <!-- ANCHOR:closure -->
 ## 3. CLOSURE STATEMENT
 
-**Closeable:** No
+**Closeable:** Yes
 
-AC-001 is unmet.
-
+Every row is met.
 <!-- /ANCHOR:closure -->

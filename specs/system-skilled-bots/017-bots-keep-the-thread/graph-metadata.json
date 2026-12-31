@@ -33,7 +33,7 @@
       "feature"
     ],
     "importance_tier": "important",
-    "status": "in_progress",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "goal.md",
@@ -45,17 +45,17 @@
     "entities": [],
     "causal_summary": "A bot loses the thread in three places",
     "created_at": "2026-12-30T07:11:40Z",
-    "last_save_at": "2026-12-31T07:15:20.853Z",
+    "last_save_at": "2026-12-31T08:41:21.632Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "goal.md"
     ],
-    "source_fingerprint": "sha256:aeaddc0f43d0d49774649d5557a62808e9fd83d6dff18b9fad163e2072a3bb40",
+    "source_fingerprint": "sha256:36187e65e9c9fd449b87de25e9d23dc7305011053078f8fe700f03290dc4887f",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "9e186a9a0426d85f628b9202f610899b2742888fe03e9382d5a5bfbe93a98562"
+      "spec.md": "5fd41e5b40999ba1134e0dbc8ad058ea47cd768429288ecf57283d1894455694"
     },
     "last_active_child_id": "system-skilled-bots/017-bots-keep-the-thread/002-resumed-bot-knows-what-was-done",
     "last_active_at": "2026-12-30T23:18:54.476Z"

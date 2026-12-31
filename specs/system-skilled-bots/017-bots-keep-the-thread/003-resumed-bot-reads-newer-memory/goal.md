@@ -52,11 +52,11 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `npx vitest run tests/resume.vitest.ts tests/memory.vitest.ts tests/needs-you.vitest.ts` in `.skilled/skills/system-skilled-bots/backend` exits 0 on macOS and on Linux.
-- [ ] A test stores one fact and removes another after the question, and the resumed prompt holds the first and not the second.
-- [ ] A test with unchanged memory files finds the resumed prompt equal to the one of today, byte for byte.
-- [ ] A test changes AGENTS.md after the question and reads the cause `approval-changed`.
-- [ ] `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system-skilled-bots/017-bots-keep-the-thread/003-resumed-bot-reads-newer-memory --strict` prints `RESULT: PASSED`.
+- [x] `npx vitest run tests/resume.vitest.ts tests/memory.vitest.ts tests/needs-you.vitest.ts` in `.skilled/skills/system-skilled-bots/backend` exits 0 on macOS and on Linux.
+- [x] A test stores one fact and removes another after the question, and the resumed prompt holds the first and not the second.
+- [x] A test with unchanged memory files finds the resumed prompt equal to the one of today, byte for byte.
+- [x] A test changes AGENTS.md after the question and reads the cause `approval-changed`.
+- [x] `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system-skilled-bots/017-bots-keep-the-thread/003-resumed-bot-reads-newer-memory --strict` prints `RESULT: PASSED`.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -73,7 +73,7 @@ and findings belong here.
 | Item | State | Evidence |
 |------|-------|----------|
 | Spec, plan and tasks | Done | Validated on 2026-12-30 |
-| Build | Pending | After phase 002 and after it was named to the operator once more |
+| Build | Complete, on main as `fe516c618ed` | GitHub run 52928444616 is green on macOS and Linux, and BOT-368 ran |
 
 ### Deviations and findings
 

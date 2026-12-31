@@ -56,16 +56,16 @@ Add `backend/lib/ticket-proposals.ts` as the one owner of the ticket proposal lo
 ## 2. QUALITY GATES
 
 ### Definition of Ready
-- [ ] Problem statement clear and scope documented
-- [ ] Success criteria measurable
-- [ ] Dependencies identified
-- [ ] Open questions reviewed by the operator
+- [x] Problem statement clear and scope documented
+- [x] Success criteria measurable
+- [x] Dependencies identified
+- [x] Open questions reviewed by the operator
 
 ### Definition of Done
-- [ ] All acceptance criteria met
-- [ ] `cd .skilled/skills/system-skilled-bots/backend && npm test -- tests/ticket-proposals.vitest.ts tests/cli-tickets.vitest.ts tests/recipe-gate.vitest.ts tests/recipe-smoke.vitest.ts` exits 0 on macOS and Linux
-- [ ] Docs updated (spec/plan/tasks, user guide, recipe docs, feature catalog, playbook, changelog)
-- [ ] `node .skilled/skills/system-spec-kit/runtime/cli/spec/repair-derived.cjs --folder specs/system-skilled-bots/016-rupert-upgrades-for-skilled/007-tickets-from-meeting-notes --apply` and `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system-skilled-bots/016-rupert-upgrades-for-skilled/007-tickets-from-meeting-notes --strict` print `RESULT: PASSED`
+- [x] All acceptance criteria met
+- [x] `cd .skilled/skills/system-skilled-bots/backend && npm test -- tests/ticket-proposals.vitest.ts tests/cli-tickets.vitest.ts tests/recipe-gate.vitest.ts tests/recipe-smoke.vitest.ts` exits 0 on macOS and Linux
+- [x] Docs updated (spec/plan/tasks, user guide, recipe docs, feature catalog, playbook, changelog)
+- [x] `node .skilled/skills/system-spec-kit/runtime/cli/spec/repair-derived.cjs --folder specs/system-skilled-bots/016-rupert-upgrades-for-skilled/007-tickets-from-meeting-notes --apply` and `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system-skilled-bots/016-rupert-upgrades-for-skilled/007-tickets-from-meeting-notes --strict` print `RESULT: PASSED`
 <!-- /ANCHOR:quality-gates -->
 
 ---
@@ -134,7 +134,7 @@ Follow the ordered tasks in `tasks.md`. It owns the Setup, Implementation and Ve
 |-----------|-------|-------|
 | Unit | Folder scan, extension filter, digest tracking, title normal form, proposal validation, dedupe, bounds, secret redaction, ClickUp post state machine with injected fetch | Vitest in `backend/tests/ticket-proposals.vitest.ts` |
 | Integration | CLI subverbs, precheck `[SILENT]`, unset folder line, child-write refusal, Markdown list, recipe gate and smoke | Vitest in `backend/tests/cli-tickets.vitest.ts`, `recipe-gate.vitest.ts` and `recipe-smoke.vitest.ts` |
-| Manual | The next free BOT number runs a throwaway world with one note, one proposal, one review item, one yes and one blocked retry | `manual-testing-playbook/working-place/ticket-proposals-from-notes.md` |
+| Manual | The next free BOT number runs a throwaway world with one note, one proposal, one review item, one yes and one blocked retry | `skilled-bot-execution/manual-testing-playbook/manual-run/meeting-notes-become-tickets.md` |
 
 Reused existing functions: `writeStateFile` and `identityStatePaths` from `state-root.ts`, `PRECHECK_SILENT_MARKER` from `runner.ts`, `writeNeedsYouItem` from `needs-you.ts`, `collectAllKnownSecrets` and `findSecretLiteral` from `dispatch.ts`, `createSecretRedactor` and `encodedSecretForms` from `secret-matcher.ts`, `findHiddenCharacter` from `memory.ts`, `resolveSecret` from `secrets.ts`, `CLICKUP_API_BASE`, `POLL_REQUEST_TIMEOUT_MS`, `POLL_RETRY_LIMIT` and `POLL_RETRY_AFTER_MAX_SECONDS` from `event-poll-clickup.ts` and `isBotChild` from `.skilled/bin/bots.cjs`. No existing ClickUp create function is present in the general runtime, so the module adds its own list read and create post.
 <!-- /ANCHOR:testing -->

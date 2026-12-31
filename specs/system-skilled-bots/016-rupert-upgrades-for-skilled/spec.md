@@ -101,10 +101,10 @@ Skilled Bots gets the twelve features the operator picked on 2026-12-30, each as
 | 4 | 004-old-secrets-notice/ | Names a stored secret that is older than a limit and never its value | Complete |
 | 5 | 005-forgotten-promises/ | A ready-made bot that finds what was promised in writing and not done | Complete |
 | 6 | 006-checkable-findings/ | A research bot writes down what would prove it wrong and comes back on that date | Draft |
-| 7 | 007-tickets-from-meeting-notes/ | A ready-made bot that proposes ClickUp tickets from any text notes, each with its own yes | Draft |
+| 7 | 007-tickets-from-meeting-notes/ | A ready-made bot that proposes ClickUp tickets from any text notes, each with its own yes | Complete |
 | 8 | 008-one-command-demo/ | One command that shows bots working on invented data and sends nothing out | Draft |
-| 9 | 009-clickup-catch-up/ | The ClickUp poll goes on by itself after a very large backlog | Draft |
-| 10 | 010-self-undoing-update/ | A server update goes back to the old version when the new one is not healthy | Draft |
+| 9 | 009-clickup-catch-up/ | The ClickUp poll goes on by itself after a very large backlog | Complete |
+| 10 | 010-self-undoing-update/ | A server update goes back to the old version when the new one is not healthy | Complete |
 | 11 | 011-important-work-first/ | A bot with little budget left spends it on the most important requests | Draft |
 | 12 | 012-bots-ask-each-other/ | A bot asks another bot one question when a fixed list allows it | Draft |
 | 13 | 013-chats-not-kept/ | A switch for each chat that keeps no text of it, behind a feature flag | Draft |
