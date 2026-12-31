@@ -84,10 +84,11 @@ fi
 # A refused supersede prints one line on stderr, and the leg never fails the rewrite.
 __pr_kind="${1:-}"
 # The bots folder in the root wins. A linked source tree belongs to another checkout, so its config never counts here.
-__pr_bots_config="$REPO_ROOT/bots/config.json"
+__pr_bots_dir="$REPO_ROOT/bots"
 if [ ! -e "$REPO_ROOT/bots" ] && [ ! -L "$SOURCE_ROOT" ] && [ ! -L "$SOURCE_ROOT/.bots" ]; then
-  __pr_bots_config="$SOURCE_ROOT/.bots/config.json"
+  __pr_bots_dir="$SOURCE_ROOT/.bots"
 fi
+__pr_bots_config="$__pr_bots_dir/config.json"
 if { [ "$__pr_kind" = "amend" ] || [ "$__pr_kind" = "rebase" ]; } \
   && [ -f "$__pr_bots_config" ] \
   && grep -Eq '"gitHookTrigger"[[:space:]]*:[[:space:]]*true' "$__pr_bots_config" 2>/dev/null \

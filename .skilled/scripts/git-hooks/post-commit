@@ -132,10 +132,11 @@ fi
 # trusted source root, never through PATH, so an untrusted clone enqueues nothing.
 # A refused enqueue prints one line on stderr, and the leg never fails the commit.
 # The bots folder in the root wins. A linked source tree belongs to another checkout, so its config never counts here.
-__pc_bots_config="$REPO_ROOT/bots/config.json"
+__pc_bots_dir="$REPO_ROOT/bots"
 if [ ! -e "$REPO_ROOT/bots" ] && [ ! -L "$SOURCE_ROOT" ] && [ ! -L "$SOURCE_ROOT/.bots" ]; then
-  __pc_bots_config="$SOURCE_ROOT/.bots/config.json"
+  __pc_bots_dir="$SOURCE_ROOT/.bots"
 fi
+__pc_bots_config="$__pc_bots_dir/config.json"
 if [ -f "$__pc_bots_config" ] \
   && grep -Eq '"gitHookTrigger"[[:space:]]*:[[:space:]]*true' "$__pc_bots_config" 2>/dev/null \
   && [ -z "${SKILLED_BOT_RUN_ID:-}" ] \
