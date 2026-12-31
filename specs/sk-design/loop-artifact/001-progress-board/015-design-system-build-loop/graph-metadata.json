@@ -16,6 +16,7 @@
       "design system build loop plan",
       "design system build loop tasks",
       "design system build loop goal",
+      "015-design-system-build-loop operator decisions",
       "design system build loop implementation summary"
     ],
     "key_topics": [
@@ -26,11 +27,11 @@
       "plan",
       "tasks",
       "goal",
+      "015-design-system-build-loop",
+      "operator",
+      "decisions",
       "implementation",
-      "summary",
-      "four",
-      "phases",
-      "feature"
+      "summary"
     ],
     "importance_tier": "normal",
     "status": "planned",
@@ -39,6 +40,7 @@
       "plan.md",
       "tasks.md",
       "goal.md",
+      "decision-record.md",
       "implementation-summary.md",
       "specs/sk-design/loop-artifact/001-progress-board/015-design-system-build-loop/loop.md",
       "specs/sk-design/loop-artifact/001-progress-board/015-design-system-build-loop/contract.md",
@@ -47,23 +49,25 @@
     "entities": [],
     "causal_summary": "Four phases build on each other",
     "created_at": "2026-12-31T16:27:49Z",
-    "last_save_at": "2026-12-31T18:51:23.637Z",
-    "save_lineage": "graph_only",
+    "last_save_at": "2026-12-31T18:51:46.965Z",
+    "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "goal.md",
+      "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:6feb3aed22046b88b0084f61dd39020195ef8c98527cf9e3f2e2e772c97a2ab6",
+    "source_fingerprint": "sha256:fe5cf9cf316e6b95c4f593b61d271aca31efc933dbfc85d7285f81bd030801f7",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "7c8c4ee574c7d7585d188ac8159c39d70ae0ae2d29929b9d62d1406eccbf6ffb",
       "plan.md": "51b122e89c78803c8e15f7b2b83d3ee7cbbaab9f26ec6dce6f87e900b234472e",
       "tasks.md": "e81efe03861f9397acf4dc014498cf039d93b0fdede2a48db749235f02f1d440",
-      "implementation-summary.md": "ec76ee6e0bd29e5c3fd3d0d6ed16ee2a5a1dc1b06947d7850c87ccc97468026d"
+      "decision-record.md": "e70140765885353066397fe4ff55367763f2c484c098111a256cd988cb3733a7",
+      "implementation-summary.md": "19c9afa0a641348189a1f4db43bad84a466977e8b0711e891b579a954cf2a07c"
     },
     "last_active_child_id": null,
     "last_active_at": null
