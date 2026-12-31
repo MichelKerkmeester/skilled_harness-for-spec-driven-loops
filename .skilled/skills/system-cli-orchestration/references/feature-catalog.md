@@ -2,7 +2,7 @@
 title: "system-cli-orchestration: Feature Catalog"
 description: "Current-state inventory for CLI executor routing, compiled dispatch, authorization, session-isolated goal bindings and the experimental Mistral Vibe mode."
 last_updated: "2026-11-19"
-version: 1.7.22.0
+version: 1.7.23.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -79,7 +79,7 @@ The router resolves to `single` (one dominant executor signal routes to one mode
 
 | File | Layer | Role |
 |---|---|---|
-| `../ROUTER.md` | Shared | §5 states the two-axis model, routing rule, and outcome set. |
+| `.skilled/skills/system-cli-orchestration/ROUTER.md` | Shared | §5 states the two-axis model, routing rule, and outcome set. |
 | `.skilled/skills/system-cli-orchestration/mode-registry.json` | Shared | Declarative registry for the five executor packets. It declares no extension, because every mode in this hub is a workflow that writes into this repository's workspace. |
 | `.skilled/skills/system-cli-orchestration/hub-router.json` | Shared | Router signals, vocabulary classes, and tie-break policy. |
 
@@ -97,14 +97,14 @@ The router resolves to `single` (one dominant executor signal routes to one mode
 
 ### Compiled Routing And Legacy Fallback
 
-A default-on, flag-gated directive in `system-cli-orchestration`'s `../ROUTER.md` asks the compiled per-hub router contract to resolve the mode before falling through to registry-driven dispatch.
+A default-on, flag-gated directive in `system-cli-orchestration`'s `ROUTER.md` asks the compiled per-hub router contract to resolve the mode before falling through to registry-driven dispatch.
 With `SPECKIT_COMPILED_ROUTING` unset, the activated hub follows a fresh compiled-serving manifest. Setting `SPECKIT_COMPILED_ROUTING=0`, encountering a resolver error, or receiving a legacy serving sentinel leaves routing on the registry-driven path.
 
 **Compiled Routing And Legacy Fallback (compiled-route.cjs)**
 
-A default-on, flag-gated directive in `system-cli-orchestration`'s `../ROUTER.md` asks the compiled per-hub router contract to resolve the mode before falling through to registry-driven dispatch.
+A default-on, flag-gated directive in `system-cli-orchestration`'s `ROUTER.md` asks the compiled per-hub router contract to resolve the mode before falling through to registry-driven dispatch.
 
-`system-cli-orchestration`'s `../ROUTER.md` carries a default-on, flag-gated, additive directive that asks the compiled per-hub router contract to resolve the mode before falling through to the mode-registry-driven routing described in [CLI Executor Two-Axis Dispatch Routing](#cli-executor-two-axis-dispatch-routing).
+`system-cli-orchestration`'s `ROUTER.md` carries a default-on, flag-gated, additive directive that asks the compiled per-hub router contract to resolve the mode before falling through to the mode-registry-driven routing described in [CLI Executor Two-Axis Dispatch Routing](#cli-executor-two-axis-dispatch-routing).
 
 The directive is on by default for `system-cli-orchestration` (a member of the per-hub default-on cohort): the compiled front door resolves and `system-cli-orchestration` follows the returned decision directly. Because compiled routing is verified byte-identical to legacy on every recorded scenario (`compiledRouting.subVerdict: 'compiled-serving'`), this is a transparent implementation swap, not a behavior change. Setting `SPECKIT_COMPILED_ROUTING=0` is the explicit kill-switch: it forces `system-cli-orchestration` (and every eligible hub) back to legacy registry-driven routing.
 
@@ -120,7 +120,7 @@ By default (and always when `SPECKIT_COMPILED_ROUTING=1`), the directive shells 
 
 ##### Outcome Handling
 
-A served compiled decision returns one of four actions — `route` (use the returned `targets`), `clarify` or `defer` (disambiguate before proceeding), or `reject` (refuse) — which the `system-cli-orchestration` directive follows directly. A `route` decision may also carry `resources`, the files the `../ROUTER.md` map picks for the prompt. Read those and skip `../ROUTER.md`. Without the key, read `../ROUTER.md`. The same decision, when returned inside `advisor_recommend`, is additionally attached to that recommendation's `compiledRoute` field and threaded into brief rendering as `metadata.compiledRouteSummary`; see [`advisor-recommend.md`](../../system-skilled-advisor/references/feature-catalog-cli-surface-advisor-recommend.md#advisor_recommend-command) for the shared advisor-side consumption path.
+A served compiled decision returns one of four actions — `route` (use the returned `targets`), `clarify` or `defer` (disambiguate before proceeding), or `reject` (refuse) — which the `system-cli-orchestration` directive follows directly. A `route` decision may also carry `resources`, the files the `ROUTER.md` map picks for the prompt. Read those and skip `ROUTER.md`. Without the key, read `ROUTER.md`. The same decision, when returned inside `advisor_recommend`, is additionally attached to that recommendation's `compiledRoute` field and threaded into brief rendering as `metadata.compiledRouteSummary`; see [`advisor-recommend.md`](../../system-skilled-advisor/references/feature-catalog-cli-surface-advisor-recommend.md#advisor_recommend-command) for the shared advisor-side consumption path.
 
 ##### Serving Status And Drift
 
@@ -130,7 +130,7 @@ A served compiled decision returns one of four actions — `route` (use the retu
 
 | File | Layer | Role |
 |---|---|---|
-| `../ROUTER.md` | Shared | Carries the default-on compiled-routing directive `system-cli-orchestration` follows; `../SKILL.md` points at it. |
+| `.skilled/skills/system-cli-orchestration/ROUTER.md` | Shared | Carries the default-on compiled-routing directive `system-cli-orchestration` follows; `SKILL.md` points at it. |
 | `.skilled/bin/compiled-route.cjs` | Script | Promoted CLI front door the directive shells out to. |
 | `.skilled/bin/lib/compiled-routing/014-runtime-engine/lib/resolve.cjs` | Shared | Tri-state flag parsing and the manifest serving-authority gate. |
 | `.skilled/bin/lib/compiled-routing/013-live-activation/activation/system-cli-orchestration/manifest.json` | Shared | `system-cli-orchestration`'s promoted activation manifest (serving authority, shadow status, selected policy). |
@@ -192,7 +192,7 @@ The Claude and Codex dispatch hooks consume the same shared inspector for their 
 
 ##### Version-Aware Rule Checks
 
-A second authorization surface evaluates hard rules against the composed command before it is spawned. `evaluate` in `.skilled/hooks/cli-dispatch/lib/dispatch-rule-checks.mjs` reads the `hard-rules.json` sidecar beside a dispatch skill's `../SKILL.md` through `readHardRules`, which fails open to an empty list on any read, parse, or shape error, and runs each declared check against the command text. The Claude, Codex and Pi preflight lints and the Mistral Vibe preflight adapter call this engine, so an ad-hoc dispatch is judged before the process starts.
+A second authorization surface evaluates hard rules against the composed command before it is spawned. `evaluate` in `.skilled/hooks/cli-dispatch/lib/dispatch-rule-checks.mjs` reads the `hard-rules.json` sidecar beside a dispatch skill's `SKILL.md` through `readHardRules`, which fails open to an empty list on any read, parse, or shape error, and runs each declared check against the command text. The Claude, Codex and Pi preflight lints and the Mistral Vibe preflight adapter call this engine, so an ad-hoc dispatch is judged before the process starts.
 
 Rules are version-scoped. Each rule declares an `appliesTo` list of version families, and when the command invokes an OpenCode binary the engine resolves that binary's family through `.skilled/hooks/cli-dispatch/lib/opencode-version.mjs`. That resolver parses the first supported version token in the binary's `--version` output under a three-second probe timeout, maps major 2 to `v2` and anything else to `unknown`, and caches the answer by canonical path, size, and modification time. A rule whose `appliesTo` list excludes the resolved family is skipped. When the family stays `unknown`, every rule is applied, rules that cover every supported family keep their declared severity and version-specific rules are downgraded to `warn`, so a failed probe or an unrecognized install cannot block a dispatch over advice that may not apply. A check that throws is treated as passing, because a rule bug must never block the dispatch it observes.
 
@@ -331,12 +331,12 @@ ACP (`vibe-acp`) is a stdio JSON-RPC agent that writes no `export.json` and has 
 
 | File | Layer | Role |
 |---|---|---|
-| `../cli-mistral-vibe/SKILL.md` | Shared | The dispatch contract: activation, the dispatch shape, the lifecycle and the ALWAYS, NEVER and ESCALATE rules. |
+| `.skilled/skills/system-cli-orchestration/cli-mistral-vibe/SKILL.md` | Shared | The dispatch contract: activation, the dispatch shape, the lifecycle and the ALWAYS, NEVER and ESCALATE rules. |
 | `.skilled/skills/system-cli-orchestration/cli-mistral-vibe/hard-rules.json` | Shared | The eight blocking Vibe dispatch rules the rule engine evaluates. |
-| `../cli-mistral-vibe/references/cli-reference.md` | Shared | The version pin, the three prompt sources, the flag set, the four budgets, the dispatch shape, the output payloads, the `export.json` fields, the exit taxonomy and the process names. |
-| `../cli-mistral-vibe/references/providers-and-models.md` | Shared | The `mistral` provider row, the roster alias, the `allowed_models` close, the catalog result, the default route and the billing question. |
-| `../cli-mistral-vibe/references/runtime-folder-and-sync.md` | Shared | The `.vibe/` folder, the trust gate, the three generators and `VIBE_HOME` isolation. |
-| `../cli-mistral-vibe/references/guards-and-hooks.md` | Shared | The seven hook types, the plugin port table and the captured wire format. |
+| `.skilled/skills/system-cli-orchestration/cli-mistral-vibe/references/cli-reference.md` | Shared | The version pin, the three prompt sources, the flag set, the four budgets, the dispatch shape, the output payloads, the `export.json` fields, the exit taxonomy and the process names. |
+| `.skilled/skills/system-cli-orchestration/cli-mistral-vibe/references/providers-and-models.md` | Shared | The `mistral` provider row, the roster alias, the `allowed_models` close, the catalog result, the default route and the billing question. |
+| `.skilled/skills/system-cli-orchestration/cli-mistral-vibe/references/runtime-folder-and-sync.md` | Shared | The `.vibe/` folder, the trust gate, the three generators and `VIBE_HOME` isolation. |
+| `.skilled/skills/system-cli-orchestration/cli-mistral-vibe/references/guards-and-hooks.md` | Shared | The seven hook types, the plugin port table and the captured wire format. |
 | `.skilled/hooks/cli-dispatch/lib/dispatch-audit.mjs` | Shared | Classifies the Vibe print forms as `direct cli-mistral-vibe`. |
 | `.skilled/hooks/cli-dispatch/lib/dispatch-rule-checks.mjs` | Shared | Implements one check per Vibe hard rule. |
 

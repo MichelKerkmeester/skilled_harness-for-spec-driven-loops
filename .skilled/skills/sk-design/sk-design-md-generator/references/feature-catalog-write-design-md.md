@@ -1,7 +1,7 @@
 ---
 title: "md-generator: WRITE DESIGN.MD"
 description: "Feature catalog for the WRITE DESIGN.MD category of the sk-design-md-generator skill."
-version: 1.0.1.0
+version: 1.0.2.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -25,9 +25,9 @@ Produces the v3 Style Reference `DESIGN.md` from `tokens.json` — a named, role
 - L1 and L2 colours populate the main token table. L3 colours appear only in the "Current Campaign Colors (Subject to change)" sub-table. L4 tokens absent.
 - Elevation renders FLAT when there are 0 shadow tokens (it states how depth is achieved instead — border contrast, whitespace — never "gradient-as-depth").
 - Voice is named, confident, and restrained: evocative colour names and roles, inferred Similar Brands. No frequency dumps, no "div"/"Variant-N", no extractor-internal var names, and no false systems the data contradicts.
-- The write-phase prompt template (`../assets/design-md-prompt-template.md`) and cardinal rules card (`../assets/cardinal-rules-card.md`) front-load the fidelity contract.
-- The authoring boundary keeps that contract legible by origin: only measured values (present in `tokens.json`) enter the token tables and they enter unlabeled, brief-provided values stay in prose as a stated intent, inferred claims carry `[INFERRED]` and cite a measured token, absent values are stamped or omitted. `authoring-boundary.md` draws the line and `../assets/source-of-truth-router-card.md` sorts each value before writing. The boundary adds no capability and authoring from a brief alone is forward-authoring, out of scope for this mode.
-- The writer loads the v3 section spec from `design-md-format.md` and voice rules from `writing-style-guide.md` before composing.
+- The write-phase prompt template (`assets/design-md-prompt-template.md`) and cardinal rules card (`assets/cardinal-rules-card.md`) front-load the fidelity contract.
+- The authoring boundary keeps that contract legible by origin: only measured values (present in `tokens.json`) enter the token tables and they enter unlabeled, brief-provided values stay in prose as a stated intent, inferred claims carry `[INFERRED]` and cite a measured token, absent values are stamped or omitted. `references/authoring-boundary.md` draws the line and `assets/source-of-truth-router-card.md` sorts each value before writing. The boundary adds no capability and authoring from a brief alone is forward-authoring, out of scope for this mode.
+- The writer loads the v3 section spec from `references/design-md-format.md` and voice rules from `references/writing-style-guide.md` before composing.
 - Doc-as-view: the value-bearing sections Tokens — Colors, Tokens — Spacing & Shapes, Surfaces, and Quick Start are rendered DETERMINISTICALLY from tokens by `backend/scripts/formatters-v3.ts` (a hue+lightness colour namer keeps the Name, token slug, and Quick Start mutually consistent — no AI on the value surface). `backend/scripts/build-write-prompt.ts` pre-renders those sections plus a FACTS block of locked values; the WRITE phase runs it first, pastes the pre-rendered tables unchanged, and writes prose only.
 - Sections are honest about absence: Elevation states the system is flat when there are no shadows, conditional sections with no backing data are stamped ABSENT rather than invented, and every value the prose states comes from a pre-rendered section or the FACTS block — never invented or concretized.
 
@@ -41,7 +41,7 @@ See [Write DESIGN.md](#write-designmd) for the cardinal fidelity rule, the v3 St
 
 Compose the v3 Style Reference DESIGN.md from tokens.json, pasting deterministic value sections (formatters-v3.ts) and writing prose only, under the cardinal fidelity rule.
 
-Produces the v3 **Style Reference** `DESIGN.md` that AI agents consume as a hallucination-proof, ship-ready design-system handoff — named colour tokens, a semantic type scale, named components, Surfaces, Elevation, an Agent Prompt Guide, Similar Brands, and a copy-paste Quick Start (CSS + Tailwind). This is the highest-risk phase: an agent reading `tokens.json` must transcribe every value without estimating, rounding, normalizing, or inventing. The cardinal fidelity rule is the single non-negotiable contract of the skill. The writer loads the v3 section specification from `design-md-format.md` and the voice/tone rules from `writing-style-guide.md` before composing. The write-phase prompt template (`../assets/design-md-prompt-template.md`) and the cardinal rules card (`../assets/cardinal-rules-card.md`) front-load the fidelity contract.
+Produces the v3 **Style Reference** `DESIGN.md` that AI agents consume as a hallucination-proof, ship-ready design-system handoff — named colour tokens, a semantic type scale, named components, Surfaces, Elevation, an Agent Prompt Guide, Similar Brands, and a copy-paste Quick Start (CSS + Tailwind). This is the highest-risk phase: an agent reading `tokens.json` must transcribe every value without estimating, rounding, normalizing, or inventing. The cardinal fidelity rule is the single non-negotiable contract of the skill. The writer loads the v3 section specification from `references/design-md-format.md` and the voice/tone rules from `references/writing-style-guide.md` before composing. The write-phase prompt template (`assets/design-md-prompt-template.md`) and the cardinal rules card (`assets/cardinal-rules-card.md`) front-load the fidelity contract.
 
 To remove the AI from the highest-risk value surface, the phase runs `backend/scripts/build-write-prompt.ts` first: it pre-renders the deterministic value sections (Tokens — Colors, Tokens — Spacing & Shapes, Surfaces, Quick Start) directly from tokens via `backend/scripts/formatters-v3.ts` and assembles a FACTS block of locked values (type scale, shadow/gradient/motion/icon/focus counts) for the prose sections. The WRITE phase runs it first, pastes those pre-rendered tables unchanged, and writes prose only for the remaining sections — every value sourced from a pre-rendered section or the FACTS block.
 
@@ -53,7 +53,7 @@ Every hex code, pixel value, font weight, box shadow, border radius, and spacing
 
 #### Authoring boundary
 
-The cardinal rule stays enforceable by inspection because every value has a legible origin. A value is measured (present in `tokens.json`), brief-provided (supplied by the user, not the page), inferred (a grounded characterization of a measured value) or absent (never captured). Only measured values enter the token tables and they enter unlabeled, so an unlabeled value is a promise it was measured. Brief-provided values stay in prose as a stated intent and never sit in a value table. Inferred claims carry `[INFERRED]` and cite the measured token they rest on. Absent values are stamped or omitted rather than backfilled. The boundary adds no capability and relaxes the contract by not one digit. Authoring a Style Reference from a brief alone with no live site is forward-authoring, which is out of scope for this mode. The full line lives in `authoring-boundary.md` and `../assets/source-of-truth-router-card.md` is the fill-in card that sorts each value before writing.
+The cardinal rule stays enforceable by inspection because every value has a legible origin. A value is measured (present in `tokens.json`), brief-provided (supplied by the user, not the page), inferred (a grounded characterization of a measured value) or absent (never captured). Only measured values enter the token tables and they enter unlabeled, so an unlabeled value is a promise it was measured. Brief-provided values stay in prose as a stated intent and never sit in a value table. Inferred claims carry `[INFERRED]` and cite the measured token they rest on. Absent values are stamped or omitted rather than backfilled. The boundary adds no capability and relaxes the contract by not one digit. Authoring a Style Reference from a brief alone with no live site is forward-authoring, which is out of scope for this mode. The full line lives in `references/authoring-boundary.md` and `assets/source-of-truth-router-card.md` is the fill-in card that sorts each value before writing.
 
 #### Doc-as-view value rendering
 
@@ -85,15 +85,15 @@ The v3 voice is named, confident, and restrained: assign evocative colour names 
 
 #### Header
 
-The file opens with `# <Brand> — Style Reference`, an evocative one-line `> tagline`, and a `**Theme:**` line (light | dark | mixed), followed by an unlabeled 4–6 sentence intro paragraph, per `design-md-format.md`.
+The file opens with `# <Brand> — Style Reference`, an evocative one-line `> tagline`, and a `**Theme:**` line (light | dark | mixed), followed by an unlabeled 4–6 sentence intro paragraph, per `references/design-md-format.md`.
 
 #### Write-phase prompt
 
-The WRITE phase runs `backend/scripts/build-write-prompt.ts` first; it pre-renders the deterministic value sections (Tokens — Colors, Spacing & Shapes, Surfaces, Quick Start) via `formatters-v3.ts`, assembles a FACTS block of locked values, and emits a complete v3 WRITE prompt with the hard rules inline (paste the pre-rendered sections unchanged, source every other value from the FACTS block, named/confident/restrained voice, no false systems). The prompt template in `../assets/design-md-prompt-template.md` then provides a ready-to-fill composition prompt for the prose sections. Load the format spec (`design-md-format.md`) and writing style guide alongside, paste the pre-rendered tables unchanged, and hand to the writing agent.
+The WRITE phase runs `backend/scripts/build-write-prompt.ts` first; it pre-renders the deterministic value sections (Tokens — Colors, Spacing & Shapes, Surfaces, Quick Start) via `formatters-v3.ts`, assembles a FACTS block of locked values, and emits a complete v3 WRITE prompt with the hard rules inline (paste the pre-rendered sections unchanged, source every other value from the FACTS block, named/confident/restrained voice, no false systems). The prompt template in `assets/design-md-prompt-template.md` then provides a ready-to-fill composition prompt for the prose sections. Load the format spec (`design-md-format.md`) and writing style guide alongside, paste the pre-rendered tables unchanged, and hand to the writing agent.
 
 #### Pre-validate self-check
 
-The cardinal rules card (`../assets/cardinal-rules-card.md`) is a one-page checklist for a quick pre-validate self-check against the draft DESIGN.md. Every box must be checkable with evidence in `tokens.json`. Run this before `validate.ts`.
+The cardinal rules card (`assets/cardinal-rules-card.md`) is a one-page checklist for a quick pre-validate self-check against the draft DESIGN.md. Every box must be checkable with evidence in `tokens.json`. Run this before `validate.ts`.
 
 ### Implementation
 
@@ -101,12 +101,12 @@ The cardinal rules card (`../assets/cardinal-rules-card.md`) is a one-page check
 |---|---|---|
 | `backend/scripts/build-write-prompt.ts` | Script | Pre-renders the v3 value sections, assembles the FACTS block, and emits the prose-only WRITE prompt; run first by the WRITE phase |
 | `backend/scripts/formatters-v3.ts` | Script | Deterministic v3 emitters: hue+lightness colour namer, Tokens — Colors, Tokens — Spacing & Shapes, Surfaces, and Quick Start (every value verbatim from tokens, L4 excluded) |
-| `../assets/design-md-prompt-template.md` | Script | Write-phase prompt encoding the cardinal rules and the section contract |
-| `../assets/cardinal-rules-card.md` | Script | One-page fidelity checklist for pre-validate self-check |
-| `authoring-boundary.md` | Shared | The four value origins, the source-of-truth labels and the forward-authoring out-of-scope rule that keep the cardinal rule legible |
-| `../assets/source-of-truth-router-card.md` | Script | Fill-in card that sorts each value into measured, brief-provided, inferred or absent before writing |
-| `design-md-format.md` | Shared | Authoritative v3 Style Reference section specification |
-| `anti-patterns.md` | Shared | Authoring anti-patterns including AP-29 Interpretive Fabrication |
+| `assets/design-md-prompt-template.md` | Script | Write-phase prompt encoding the cardinal rules and the section contract |
+| `assets/cardinal-rules-card.md` | Script | One-page fidelity checklist for pre-validate self-check |
+| `references/authoring-boundary.md` | Shared | The four value origins, the source-of-truth labels and the forward-authoring out-of-scope rule that keep the cardinal rule legible |
+| `assets/source-of-truth-router-card.md` | Script | Fill-in card that sorts each value into measured, brief-provided, inferred or absent before writing |
+| `references/design-md-format.md` | Shared | Authoritative v3 Style Reference section specification |
+| `references/anti-patterns.md` | Shared | Authoring anti-patterns including AP-29 Interpretive Fabrication |
 
 ### Validation And Tests
 

@@ -1,7 +1,7 @@
 ---
 title: "deep-review: STATE MANAGEMENT"
 description: "Feature catalog for the STATE MANAGEMENT category of the deep-review skill."
-version: 1.11.2.0
+version: 1.11.3.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -73,23 +73,23 @@ The same file also persists first-class lifecycle events such as `blocked_stop`,
 
 | File | Layer | Role |
 |---|---|---|
-| `state/state-format.md` | Schema | Defines the config record, iteration fields, event payloads, graph events, and normalization rules. |
-| `protocol/loop-protocol.md` | Protocol | Requires JSONL reads before dispatch and appends state after each loop phase. |
-| `convergence/convergence.md` | Protocol | Defines the shared stop-reason enum and blocked-stop persistence rules that land in JSONL. |
+| `references/state/state-format.md` | Schema | Defines the config record, iteration fields, event payloads, graph events, and normalization rules. |
+| `references/protocol/loop-protocol.md` | Protocol | Requires JSONL reads before dispatch and appends state after each loop phase. |
+| `references/convergence/convergence.md` | Protocol | Defines the shared stop-reason enum and blocked-stop persistence rules that land in JSONL. |
 | `assets/review-mode-contract.yaml` | Contract | Declares required iteration and synthesis-event fields and lifecycle metadata. |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/iteration-execution-and-state-discipline/review-iteration-writes-findings-jsonl-and-strategy-update.md` | Manual playbook | Verifies per-iteration JSONL append behavior. |
-| `../manual-testing-playbook/iteration-execution-and-state-discipline/severity-classification-in-jsonl.md` | Manual playbook | Checks severity-weighted JSONL findings fields. |
-| `../manual-testing-playbook/pause-resume-and-fault-tolerance/malformed-jsonl-lines-are-skipped-with-defaults.md` | Manual playbook | Exercises malformed-line handling and state recovery expectations. |
-| `../manual-testing-playbook/pause-resume-and-fault-tolerance/jsonl-reconstruction-from-review-iteration-files.md` | Manual playbook | Verifies reconstruction from write-once iteration files. |
+| `manual-testing-playbook/iteration-execution-and-state-discipline/review-iteration-writes-findings-jsonl-and-strategy-update.md` | Manual playbook | Verifies per-iteration JSONL append behavior. |
+| `manual-testing-playbook/iteration-execution-and-state-discipline/severity-classification-in-jsonl.md` | Manual playbook | Checks severity-weighted JSONL findings fields. |
+| `manual-testing-playbook/pause-resume-and-fault-tolerance/malformed-jsonl-lines-are-skipped-with-defaults.md` | Manual playbook | Exercises malformed-line handling and state recovery expectations. |
+| `manual-testing-playbook/pause-resume-and-fault-tolerance/jsonl-reconstruction-from-review-iteration-files.md` | Manual playbook | Verifies reconstruction from write-once iteration files. |
 
 ### Related
 
-- Primary sources: `state/state-format.md`, `protocol/loop-protocol.md`, `convergence/convergence.md`, `assets/review-mode-contract.yaml`
+- Primary sources: `references/state/state-format.md`, `references/protocol/loop-protocol.md`, `references/convergence/convergence.md`, `assets/review-mode-contract.yaml`
 - [Strategy tracking](#strategy-tracking)
 
 ## Strategy tracking
@@ -110,22 +110,22 @@ The reducer also depends on machine-owned anchors in this file. Missing anchors 
 
 | File | Layer | Role |
 |---|---|---|
-| `../assets/deep-review-strategy.md` | Template | Defines the full strategy scaffold, machine-owned anchors, and section semantics. |
-| `state/state-format.md` | Schema | Lists the required sections and update protocol for the strategy file. |
-| `protocol/loop-protocol.md` | Protocol | Requires the strategy file to be read before review and updated after every iteration. |
-| `../SKILL.md` | Skill contract | Defines one-dimension focus, exhausted-approach discipline, and next-focus updates. |
+| `assets/deep-review-strategy.md` | Template | Defines the full strategy scaffold, machine-owned anchors, and section semantics. |
+| `references/state/state-format.md` | Schema | Lists the required sections and update protocol for the strategy file. |
+| `references/protocol/loop-protocol.md` | Protocol | Requires the strategy file to be read before review and updated after every iteration. |
+| `SKILL.md` | Skill contract | Defines one-dimension focus, exhausted-approach discipline, and next-focus updates. |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/iteration-execution-and-state-discipline/strategy-next-focus-and-dimension-rotation.md` | Manual playbook | Verifies next-focus selection and dimension rotation. |
-| `../manual-testing-playbook/iteration-execution-and-state-discipline/review-iteration-writes-findings-jsonl-and-strategy-update.md` | Manual playbook | Checks that strategy updates accompany the iteration output. |
-| `../manual-testing-playbook/convergence-and-recovery/blocked-stop-reducer-surfacing.md` | Manual playbook | Verifies blocked-stop state can override next focus in reducer-driven summaries. |
+| `manual-testing-playbook/iteration-execution-and-state-discipline/strategy-next-focus-and-dimension-rotation.md` | Manual playbook | Verifies next-focus selection and dimension rotation. |
+| `manual-testing-playbook/iteration-execution-and-state-discipline/review-iteration-writes-findings-jsonl-and-strategy-update.md` | Manual playbook | Checks that strategy updates accompany the iteration output. |
+| `manual-testing-playbook/convergence-and-recovery/blocked-stop-reducer-surfacing.md` | Manual playbook | Verifies blocked-stop state can override next focus in reducer-driven summaries. |
 
 ### Related
 
-- Primary sources: `../assets/deep-review-strategy.md`, `state/state-format.md`, `protocol/loop-protocol.md`, `../SKILL.md`
+- Primary sources: `assets/deep-review-strategy.md`, `references/state/state-format.md`, `references/protocol/loop-protocol.md`, `SKILL.md`
 - [JSONL state log](#jsonl-state-log)
 - [Config management](#config-management)
 
@@ -147,8 +147,8 @@ The same document also declares reducer IO names and metric names, which makes i
 
 | File | Layer | Role |
 |---|---|---|
-| `state/state-format.md` | Schema | Defines the config shape, default values, field meanings, and file protection levels. |
-| `protocol/loop-protocol.md` | Protocol | Requires config creation at init and agreement checks on resume. |
+| `references/state/state-format.md` | Schema | Defines the config shape, default values, field meanings, and file protection levels. |
+| `references/protocol/loop-protocol.md` | Protocol | Requires config creation at init and agreement checks on resume. |
 | `assets/deep-review-config.json` | Template | Provides the config seed copied into the packet during initialization. |
 | `assets/review-mode-contract.yaml` | Contract | Declares target types, dimensions, lifecycle fields, release-readiness states, and reducer IO reflected into config. |
 
@@ -156,13 +156,13 @@ The same document also declares reducer IO names and metric names, which makes i
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/initialization-and-state-setup/fresh-review-initialization-creates-canonical-state-files.md` | Manual playbook | Verifies config creation on a fresh run. |
-| `../manual-testing-playbook/initialization-and-state-setup/resume-classification-from-valid-prior-review-state.md` | Manual playbook | Checks lineage and resume behavior against an existing config. |
-| `../manual-testing-playbook/initialization-and-state-setup/invalid-or-contradictory-review-state-halts-for-repair.md` | Manual playbook | Confirms config disagreement blocks resume. |
+| `manual-testing-playbook/initialization-and-state-setup/fresh-review-initialization-creates-canonical-state-files.md` | Manual playbook | Verifies config creation on a fresh run. |
+| `manual-testing-playbook/initialization-and-state-setup/resume-classification-from-valid-prior-review-state.md` | Manual playbook | Checks lineage and resume behavior against an existing config. |
+| `manual-testing-playbook/initialization-and-state-setup/invalid-or-contradictory-review-state-halts-for-repair.md` | Manual playbook | Confirms config disagreement blocks resume. |
 
 ### Related
 
-- Primary sources: `state/state-format.md`, `protocol/loop-protocol.md`, `assets/deep-review-config.json`, `assets/review-mode-contract.yaml`
+- Primary sources: `references/state/state-format.md`, `references/protocol/loop-protocol.md`, `assets/deep-review-config.json`, `assets/review-mode-contract.yaml`
 - [Strategy tracking](#strategy-tracking)
 - [Findings registry](#findings-registry)
 
@@ -203,9 +203,9 @@ A URL citation binds to a page copy the leaf leaves under `{artifact_dir}/source
 | `.skilled/skills/system-deep-loop/runtime/scripts/reduce-state.cjs` | Reducer | Builds `evidenceIntegrity`, orders the findings by tier and raises a confirmed cross-executor finding to `strong`. |
 | `.skilled/skills/system-deep-loop/runtime/scripts/record-iteration-evidence.cjs` | Capture step | Writes `evidence/iter-NNN.json`, hashes each citation and rewrites a web snapshot before hashing it. |
 | `.skilled/commands/deep/assets/deep-review.yaml` | Command workflow | Runs the capture step after post-dispatch validation accepts an iteration. |
-| `state/state-format.md` | Schema | Defines the registry schema, blocked-stop history, graph fields, and fail-closed semantics. |
-| `protocol/loop-protocol.md` | Protocol | Defines reducer refresh inputs, outputs, and metrics consumed during the loop. |
-| `../SKILL.md` | Skill contract | Declares canonical reducer inputs, outputs, and metric names. |
+| `references/state/state-format.md` | Schema | Defines the registry schema, blocked-stop history, graph fields, and fail-closed semantics. |
+| `references/protocol/loop-protocol.md` | Protocol | Defines reducer refresh inputs, outputs, and metrics consumed during the loop. |
+| `SKILL.md` | Skill contract | Declares canonical reducer inputs, outputs, and metric names. |
 | `assets/review-mode-contract.yaml` | Contract | Declares reducer IO and output surfaces that stay aligned with the registry. |
 
 ### Validation And Tests
@@ -214,13 +214,13 @@ A URL citation binds to a page copy the leaf leaves under `{artifact_dir}/source
 |---|---|---|
 | `.skilled/skills/system-deep-loop/runtime/tests/unit/deep-review-state-reducer.vitest.ts` | Vitest | The tier order, the cross-executor `strong` raise, the citation re-check and the contamination list. |
 | `.skilled/skills/system-deep-loop/runtime/tests/unit/record-iteration-evidence.vitest.ts` | Vitest | The sidecar fields, the snapshot redaction and hash, and a tier capped at `medium`. |
-| `../manual-testing-playbook/convergence-and-recovery/blocked-stop-reducer-surfacing.md` | Manual playbook | Verifies blocked-stop history reaches reducer-owned state. |
-| `../manual-testing-playbook/convergence-and-recovery/fail-closed-reducer.md` | Manual playbook | Exercises fail-closed reducer behavior. |
-| `../manual-testing-playbook/synthesis-save-and-guardrails/finding-deduplication-and-registry.md` | Manual playbook | Verifies registry alignment with synthesis-time deduplication. |
+| `manual-testing-playbook/convergence-and-recovery/blocked-stop-reducer-surfacing.md` | Manual playbook | Verifies blocked-stop history reaches reducer-owned state. |
+| `manual-testing-playbook/convergence-and-recovery/fail-closed-reducer.md` | Manual playbook | Exercises fail-closed reducer behavior. |
+| `manual-testing-playbook/synthesis-save-and-guardrails/finding-deduplication-and-registry.md` | Manual playbook | Verifies registry alignment with synthesis-time deduplication. |
 
 ### Related
 
-- Primary sources: `state/state-format.md`, `protocol/loop-protocol.md`, `../SKILL.md`, `assets/review-mode-contract.yaml`, `.skilled/skills/system-deep-loop/runtime/scripts/reduce-state.cjs`, `.skilled/skills/system-deep-loop/runtime/scripts/record-iteration-evidence.cjs`
+- Primary sources: `references/state/state-format.md`, `references/protocol/loop-protocol.md`, `SKILL.md`, `assets/review-mode-contract.yaml`, `.skilled/skills/system-deep-loop/runtime/scripts/reduce-state.cjs`, `.skilled/skills/system-deep-loop/runtime/scripts/record-iteration-evidence.cjs`
 - [Config management](#config-management)
 - [Dashboard](#dashboard)
 
@@ -250,8 +250,8 @@ The block is advisory. It picks the refutation dimension and appears as the dash
 |---|---|---|
 | `.skilled/skills/system-deep-loop/runtime/scripts/reduce-state.cjs` | Script | Builds `dimensionYield`, picks the refutation focus and renders the dashboard section. |
 | `.skilled/commands/deep/assets/deep-review.yaml` | Command workflow | Binds `registry.dimensionYield.refutationFocus` as the refutation dimension and writes the report table. |
-| `state/state-format.md` | Schema | Defines the block fields, the two formulas and the advisory scope. |
-| `protocol/loop-protocol.md` | Protocol | States how the refutation pass reads the focus. |
+| `references/state/state-format.md` | Schema | Defines the block fields, the two formulas and the advisory scope. |
+| `references/protocol/loop-protocol.md` | Protocol | States how the refutation pass reads the focus. |
 
 ### Validation And Tests
 
@@ -282,21 +282,21 @@ The dashboard is explicitly auto-generated and read-only. If generation fails, t
 
 | File | Layer | Role |
 |---|---|---|
-| `../assets/deep-review-dashboard.md` | Template | Provides the dashboard scaffold for generated review summaries. |
-| `state/state-format.md` | Schema | Defines the dashboard location, inputs, sections, and overwrite rules. |
-| `protocol/loop-protocol.md` | Protocol | Defines when the dashboard is regenerated and what it must summarize. |
-| `../assets/deep-review-strategy.md` | Template | Supplies the strategy inputs the dashboard reads for coverage and next-focus state. |
+| `assets/deep-review-dashboard.md` | Template | Provides the dashboard scaffold for generated review summaries. |
+| `references/state/state-format.md` | Schema | Defines the dashboard location, inputs, sections, and overwrite rules. |
+| `references/protocol/loop-protocol.md` | Protocol | Defines when the dashboard is regenerated and what it must summarize. |
+| `assets/deep-review-strategy.md` | Template | Supplies the strategy inputs the dashboard reads for coverage and next-focus state. |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/iteration-execution-and-state-discipline/review-dashboard-generation-after-iteration.md` | Manual playbook | Verifies dashboard generation after each iteration. |
-| `../manual-testing-playbook/convergence-and-recovery/blocked-stop-reducer-surfacing.md` | Manual playbook | Confirms blocked-stop and reducer output make it into status summaries. |
+| `manual-testing-playbook/iteration-execution-and-state-discipline/review-dashboard-generation-after-iteration.md` | Manual playbook | Verifies dashboard generation after each iteration. |
+| `manual-testing-playbook/convergence-and-recovery/blocked-stop-reducer-surfacing.md` | Manual playbook | Confirms blocked-stop and reducer output make it into status summaries. |
 
 ### Related
 
-- Primary sources: `../assets/deep-review-dashboard.md`, `state/state-format.md`, `protocol/loop-protocol.md`, `../assets/deep-review-strategy.md`
+- Primary sources: `assets/deep-review-dashboard.md`, `references/state/state-format.md`, `references/protocol/loop-protocol.md`, `assets/deep-review-strategy.md`
 - [Findings registry](#findings-registry)
 - [Graph convergence event](#graph-convergence-event)
 
@@ -318,20 +318,20 @@ The combined-stop rule is strict: final STOP is legal only when the inline revie
 
 | File | Layer | Role |
 |---|---|---|
-| `state/state-format.md` | Schema | Graph Convergence Event schema, decision enum, and combined-stop rule. |
-| `convergence/convergence.md` | Protocol | How the graph decision interacts with the inline vote and the legal-stop bundle. |
+| `references/state/state-format.md` | Schema | Graph Convergence Event schema, decision enum, and combined-stop rule. |
+| `references/convergence/convergence.md` | Protocol | How the graph decision interacts with the inline vote and the legal-stop bundle. |
 | `.skilled/skills/system-deep-loop/runtime/scripts/reduce-state.cjs` | Reducer | `buildGraphConvergenceRollup` and `computeGraphConvergenceScore` roll events into registry history. |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/convergence-and-recovery/graph-convergence-review.md` | Manual playbook | Verifies the graph convergence event gates the STOP decision. |
-| `../manual-testing-playbook/iteration-execution-and-state-discipline/graph-events-review.md` | Manual playbook | Verifies graph events are emitted and consumed for review-aware coverage. |
+| `manual-testing-playbook/convergence-and-recovery/graph-convergence-review.md` | Manual playbook | Verifies the graph convergence event gates the STOP decision. |
+| `manual-testing-playbook/iteration-execution-and-state-discipline/graph-events-review.md` | Manual playbook | Verifies graph events are emitted and consumed for review-aware coverage. |
 
 ### Related
 
-- Primary sources: `state/state-format.md`, `convergence/convergence.md`, `.skilled/skills/system-deep-loop/runtime/scripts/reduce-state.cjs`
+- Primary sources: `references/state/state-format.md`, `references/convergence/convergence.md`, `.skilled/skills/system-deep-loop/runtime/scripts/reduce-state.cjs`
 - [Dashboard](#dashboard)
 - [Pause sentinel](#pause-sentinel)
 
@@ -353,19 +353,19 @@ A normalization rule governs the event name: if the runtime first observes a raw
 
 | File | Layer | Role |
 |---|---|---|
-| `protocol/loop-protocol.md` | Protocol | Step 2a Check Pause Sentinel, the userPaused event, the normalization rule, and the create/resume flow. |
-| `state/state-format.md` | Schema | `userPaused` stop reason and the persisted event shape. |
+| `references/protocol/loop-protocol.md` | Protocol | Step 2a Check Pause Sentinel, the userPaused event, the normalization rule, and the create/resume flow. |
+| `references/state/state-format.md` | Schema | `userPaused` stop reason and the persisted event shape. |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/pause-resume-and-fault-tolerance/pause-sentinel-halts-between-review-iterations.md` | Manual playbook | Verifies the sentinel halts the loop between iterations. |
-| `../manual-testing-playbook/pause-resume-and-fault-tolerance/resume-after-pause-sentinel-removal.md` | Manual playbook | Verifies removing the sentinel resumes from persisted state, not iteration 1. |
+| `manual-testing-playbook/pause-resume-and-fault-tolerance/pause-sentinel-halts-between-review-iterations.md` | Manual playbook | Verifies the sentinel halts the loop between iterations. |
+| `manual-testing-playbook/pause-resume-and-fault-tolerance/resume-after-pause-sentinel-removal.md` | Manual playbook | Verifies removing the sentinel resumes from persisted state, not iteration 1. |
 
 ### Related
 
-- Primary sources: `protocol/loop-protocol.md`, `state/state-format.md`
+- Primary sources: `references/protocol/loop-protocol.md`, `references/state/state-format.md`
 - [Graph convergence event](#graph-convergence-event)
 
 ## Next Focus free-text guard
@@ -391,7 +391,7 @@ Review Next Focus is the next dimension the review audits. The first uncovered d
 | File | Type | Role |
 |---|---|---|
 | `.skilled/skills/system-deep-loop/runtime/tests/unit/deep-review-state-reducer.vitest.ts` | Vitest | Review twin case asserting the strategy and dashboard Next Focus. |
-| `../manual-testing-playbook/iteration-execution-and-state-discipline/review-next-focus-first-uncovered-dimension.md` | Manual playbook | DRV-073: Review Next Focus names the first uncovered dimension. |
+| `.skilled/skills/system-deep-loop/deep-review/manual-testing-playbook/iteration-execution-and-state-discipline/review-next-focus-first-uncovered-dimension.md` | Manual playbook | DRV-073: Review Next Focus names the first uncovered dimension. |
 
 ### Related
 

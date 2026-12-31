@@ -1,7 +1,7 @@
 ---
 title: "sk-design-loop-artifact: INTEGRATIONS"
 description: "Feature catalog for the INTEGRATIONS category of the sk-design-loop-artifact skill."
-version: 1.0.0.0
+version: 1.0.1.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -43,7 +43,7 @@ The runner's refresh walks from the packet up to the folder named `specs`, looki
 | File | Type | Role |
 |---|---|---|
 | `.skilled/skills/system-deep-loop/deep-loop/scripts/tests/loop.test.cjs` | Node test | The runner's board refresh against a fake generator |
-| `progress-board.md` | Reference | The update moments the runner carries out |
+| `.skilled/skills/sk-design/sk-design-loop-artifact/references/progress-board.md` | Reference | The update moments the runner carries out |
 
 ## The question in the commands
 
@@ -59,10 +59,10 @@ The deep-loop, create-goal and speckit plan, complete and implement commands eac
 
 | File | Layer | Role |
 |---|---|---|
-| `progress-board.md` | Rule reference | The one agreed question, the flag rule and the auto rule |
+| `.skilled/skills/sk-design/sk-design-loop-artifact/references/progress-board.md` | Rule reference | The one agreed question, the flag rule and the auto rule |
 | `.skilled/commands/speckit/assets/speckit-plan-presentation.txt` | Command contract | The plan setup questions including the board question |
 | `.skilled/commands/deep/assets/deep-loop-presentation.txt` | Command contract | The loop setup questions including the board question |
-| `../../../../commands/create/goal.md` | Command router | The goal command that starts the parent-goal ask |
+| `.skilled/commands/create/goal.md` | Command router | The goal command that starts the parent-goal ask |
 
 ### Validation And Tests
 
@@ -86,8 +86,8 @@ The rule reference holds the line and its three parts. The packet is the folder 
 
 | File | Layer | Role |
 |---|---|---|
-| `progress-board.md` | Rule reference | The handover line and its three parts |
-| `../../../../commands/speckit/handoff.md` | Command router | The handover note that names the board |
+| `.skilled/skills/sk-design/sk-design-loop-artifact/references/progress-board.md` | Rule reference | The handover line and its three parts |
+| `.skilled/commands/speckit/handoff.md` | Command router | The handover note that names the board |
 
 ### Validation And Tests
 

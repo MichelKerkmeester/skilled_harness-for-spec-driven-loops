@@ -1,7 +1,7 @@
 ---
 title: "Skill Advisor: Feature Catalog"
 description: "Current feature inventory for the native-first skill advisor, covering daemon freshness, auto-indexing, lifecycle routing, scorer lane fusion, command surface, runtime hooks, the OpenCode plugin and Python compatibility."
-version: 0.8.13.0
+version: 0.8.14.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -58,7 +58,7 @@ Baseline numbers (remediation SHA `97a318d83`):
 
 ### Chokidar Narrow-Scope Watcher
 
-Narrow-scope Chokidar watcher that subscribes only to ../SKILL.md, ../ROUTER.md, graph-metadata.json and dynamic derived.key_files paths.
+Narrow-scope Chokidar watcher that subscribes only to SKILL.md, ROUTER.md, graph-metadata.json and dynamic derived.key_files paths.
 
 See [feature-catalog-daemon-and-freshness.md](feature-catalog-daemon-and-freshness.md#chokidar-narrow-scope-watcher)
 

@@ -1,7 +1,7 @@
 ---
 title: "mcp-chrome-devtools: Feature Catalog"
 description: "Unified feature inventory for the mcp-chrome-devtools skill: the bdg CLI (primary, 300+ CDP methods across 53 domains) and the Chrome DevTools MCP via Code Mode (fallback, 29 exposed tools, dual isolated instances plus a live instance in the user's own Chrome)."
-version: 1.0.10.0
+version: 1.0.11.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -21,7 +21,7 @@ The mcp-chrome-devtools skill routes browser debugging between two complementary
 
 > **Verification note.** MCP tool names are a subset of CDP (29 exposed tools from `tools/list` on the pinned chrome-devtools-mcp@0.26.0) and must be confirmed with Code Mode discovery (`list_tools()` / `tool_info()`) before invocation — never guess a tool name. The registered-state snapshot of all four manuals lives in `../assets/utcp-chrome-devtools-manuals.md`.
 
-Routing is **capability-based**: prefer the CLI when it fits (../SKILL.md Rule "Check CLI availability first"), and use MCP when browser work must chain with other Code Mode tools or run in parallel isolated instances.
+Routing is **capability-based**: prefer the CLI when it fits (SKILL.md Rule "Check CLI availability first"), and use MCP when browser work must chain with other Code Mode tools or run in parallel isolated instances.
 
 | Metric | Value |
 |--------|-------|

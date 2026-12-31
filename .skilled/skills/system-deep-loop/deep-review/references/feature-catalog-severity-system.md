@@ -1,7 +1,7 @@
 ---
 title: "deep-review: SEVERITY SYSTEM"
 description: "Feature catalog for the SEVERITY SYSTEM category of the deep-review skill."
-version: 1.11.4.0
+version: 1.11.5.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -72,21 +72,21 @@ The semantic meaning of each level is stable across the skill. P0 covers correct
 
 | File | Layer | Role |
 |---|---|---|
-| `../SKILL.md` | Skill contract | Summarizes P0, P1, and P2 criteria and blocking behavior. |
-| `convergence/convergence.md` | Protocol | Defines severity weights, weighted ratio math, and the P0 override rule. |
-| `state/state-format.md` | Schema | Defines severity weights, iteration finding sections, and finding-registry severity fields. |
+| `SKILL.md` | Skill contract | Summarizes P0, P1, and P2 criteria and blocking behavior. |
+| `references/convergence/convergence.md` | Protocol | Defines severity weights, weighted ratio math, and the P0 override rule. |
+| `references/state/state-format.md` | Schema | Defines severity weights, iteration finding sections, and finding-registry severity fields. |
 | `assets/review-mode-contract.yaml` | Contract | Declares the stable severity taxonomy and per-level weights. |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/iteration-execution-and-state-discipline/severity-classification-in-jsonl.md` | Manual playbook | Verifies severities and counts are recorded correctly in iteration state. |
-| `../manual-testing-playbook/convergence-and-recovery/p0-override-blocks-convergence.md` | Manual playbook | Confirms the blocker override path in convergence logic. |
+| `manual-testing-playbook/iteration-execution-and-state-discipline/severity-classification-in-jsonl.md` | Manual playbook | Verifies severities and counts are recorded correctly in iteration state. |
+| `manual-testing-playbook/convergence-and-recovery/p0-override-blocks-convergence.md` | Manual playbook | Confirms the blocker override path in convergence logic. |
 
 ### Related
 
-- Primary sources: `../SKILL.md`, `convergence/convergence.md`, `state/state-format.md`, `assets/review-mode-contract.yaml`
+- Primary sources: `SKILL.md`, `references/convergence/convergence.md`, `references/state/state-format.md`, `assets/review-mode-contract.yaml`
 - [Adversarial self-check](#adversarial-self-check)
 
 ## Adversarial self-check
@@ -109,20 +109,20 @@ On a run with a distinct verifier executor, the self-check runs through `runtime
 
 | File | Layer | Role |
 |---|---|---|
-| `../SKILL.md` | Skill contract | Requires adversarial self-check on P0 findings in both the loop rules and success criteria. |
-| `protocol/loop-protocol.md` | Protocol | Places blocker re-read and severity confirmation in the post-iteration evaluation flow. |
-| `convergence/convergence.md` | Protocol | Treats unresolved active P0 findings as a legal-stop blocker and verdict driver. |
+| `SKILL.md` | Skill contract | Requires adversarial self-check on P0 findings in both the loop rules and success criteria. |
+| `references/protocol/loop-protocol.md` | Protocol | Places blocker re-read and severity confirmation in the post-iteration evaluation flow. |
+| `references/convergence/convergence.md` | Protocol | Treats unresolved active P0 findings as a legal-stop blocker and verdict driver. |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/iteration-execution-and-state-discipline/adversarial-self-check-runs-on-p0-findings.md` | Manual playbook | Verifies the blocker re-check path is executed. |
-| `../manual-testing-playbook/convergence-and-recovery/p0-override-blocks-convergence.md` | Manual playbook | Confirms confirmed P0 findings still block stop after the self-check path. |
+| `manual-testing-playbook/iteration-execution-and-state-discipline/adversarial-self-check-runs-on-p0-findings.md` | Manual playbook | Verifies the blocker re-check path is executed. |
+| `manual-testing-playbook/convergence-and-recovery/p0-override-blocks-convergence.md` | Manual playbook | Confirms confirmed P0 findings still block stop after the self-check path. |
 
 ### Related
 
-- Primary sources: `../SKILL.md`, `protocol/loop-protocol.md`, `convergence/convergence.md`
+- Primary sources: `SKILL.md`, `references/protocol/loop-protocol.md`, `references/convergence/convergence.md`
 - [Severity classification](#severity-classification)
 - [Claim adjudication](#claim-adjudication)
 
@@ -148,9 +148,9 @@ A correctness or security P0 packet may carry an optional `reproduction` object 
 
 | File | Layer | Role |
 |---|---|---|
-| `protocol/loop-protocol.md` | Protocol | Defines the claim-adjudication step, required packet fields, and stop-veto behavior. |
-| `state/state-format.md` | Schema | Defines the typed packet schema, required fields, validation rules, and severity transitions. |
-| `convergence/convergence.md` | Protocol | Includes `claimAdjudicationGate` in blocked-stop event payloads and legal-stop evaluation. |
+| `references/protocol/loop-protocol.md` | Protocol | Defines the claim-adjudication step, required packet fields, and stop-veto behavior. |
+| `references/state/state-format.md` | Schema | Defines the typed packet schema, required fields, validation rules, and severity transitions. |
+| `references/convergence/convergence.md` | Protocol | Includes `claimAdjudicationGate` in blocked-stop event payloads and legal-stop evaluation. |
 | `assets/review-mode-contract.yaml` | Contract | Declares the claim-adjudication gate as part of the persisted gate-result bundle. |
 | `.skilled/skills/system-deep-loop/runtime/scripts/run-reproduction.cjs` | Runtime script | Runs a packet's `reproduction` in a scratch copy and reports its `reproductionStatus`. |
 
@@ -158,13 +158,13 @@ A correctness or security P0 packet may carry an optional `reproduction` object 
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/iteration-execution-and-state-discipline/adversarial-self-check-runs-on-p0-findings.md` | Manual playbook | Covers the severe-finding validation path that precedes adjudication. |
-| `../manual-testing-playbook/convergence-and-recovery/blocked-stop-reducer-surfacing.md` | Manual playbook | Verifies failed stop attempts surface through blocked-stop state. |
-| `../manual-testing-playbook/synthesis-save-and-guardrails/finding-deduplication-and-registry.md` | Manual playbook | Verifies adjudicated severities survive into synthesis and registry output. |
+| `manual-testing-playbook/iteration-execution-and-state-discipline/adversarial-self-check-runs-on-p0-findings.md` | Manual playbook | Covers the severe-finding validation path that precedes adjudication. |
+| `manual-testing-playbook/convergence-and-recovery/blocked-stop-reducer-surfacing.md` | Manual playbook | Verifies failed stop attempts surface through blocked-stop state. |
+| `manual-testing-playbook/synthesis-save-and-guardrails/finding-deduplication-and-registry.md` | Manual playbook | Verifies adjudicated severities survive into synthesis and registry output. |
 
 ### Related
 
-- Primary sources: `protocol/loop-protocol.md`, `state/state-format.md`, `convergence/convergence.md`, `assets/review-mode-contract.yaml`
+- Primary sources: `references/protocol/loop-protocol.md`, `references/state/state-format.md`, `references/convergence/convergence.md`, `assets/review-mode-contract.yaml`
 - [Adversarial self-check](#adversarial-self-check)
 - [Verdicts](#verdicts)
 
@@ -186,21 +186,21 @@ Verdicts also carry workflow routing. FAIL and CONDITIONAL both point to `/speck
 
 | File | Layer | Role |
 |---|---|---|
-| `../SKILL.md` | Skill contract | Summarizes PASS, CONDITIONAL, and FAIL conditions for review mode. |
-| `convergence/convergence.md` | Protocol | Defines verdict determination and post-verdict routing. |
-| `state/state-format.md` | Schema | Defines verdict rules in JSONL and review-report semantics. |
+| `SKILL.md` | Skill contract | Summarizes PASS, CONDITIONAL, and FAIL conditions for review mode. |
+| `references/convergence/convergence.md` | Protocol | Defines verdict determination and post-verdict routing. |
+| `references/state/state-format.md` | Schema | Defines verdict rules in JSONL and review-report semantics. |
 | `assets/review-mode-contract.yaml` | Contract | Declares the canonical verdict list, conditions, and next commands. |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/synthesis-save-and-guardrails/review-verdict-determines-post-review-workflow.md` | Manual playbook | Verifies verdict routing after synthesis. |
-| `../manual-testing-playbook/synthesis-save-and-guardrails/review-report-synthesis-has-all-9-sections.md` | Manual playbook | Confirms verdict data appears in the report contract. |
+| `manual-testing-playbook/synthesis-save-and-guardrails/review-verdict-determines-post-review-workflow.md` | Manual playbook | Verifies verdict routing after synthesis. |
+| `manual-testing-playbook/synthesis-save-and-guardrails/review-report-synthesis-has-all-9-sections.md` | Manual playbook | Confirms verdict data appears in the report contract. |
 
 ### Related
 
-- Primary sources: `../SKILL.md`, `convergence/convergence.md`, `state/state-format.md`, `assets/review-mode-contract.yaml`
+- Primary sources: `SKILL.md`, `references/convergence/convergence.md`, `references/state/state-format.md`, `assets/review-mode-contract.yaml`
 - [Claim adjudication](#claim-adjudication)
 - [Quality gates](#quality-gates)
 
@@ -230,7 +230,7 @@ The gate model is split across two layers. The contract-level binary gates are E
 | `candidateCoverageGate` | Search debt cleared and required bug classes covered (v2 rollout, passes trivially when inactive) |
 | `graphlessFallbackGate` | Required bug classes carry fallback ledger rows when the graph is unavailable (v2 rollout) |
 
-If any required gate fails, STOP is vetoed and `convergence.cjs` appends a `blocked_stop` event through the append gateway with the failing gates and a recovery hint. See `convergence/convergence.md` §Section-1 for the authoritative event shape.
+If any required gate fails, STOP is vetoed and `convergence.cjs` appends a `blocked_stop` event through the append gateway with the failing gates and a recovery hint. See `references/convergence/convergence.md` §Section-1 for the authoritative event shape.
 
 #### Edge Cases & Caveats
 
@@ -240,23 +240,23 @@ Gate failures also affect verdicts. A quality-gate failure yields FAIL regardles
 
 | File | Layer | Role |
 |---|---|---|
-| `../SKILL.md` | Skill contract | Lists the required quality guards and marks them blocking before convergence. |
-| `convergence/convergence.md` | Protocol | Defines the legal-stop bundle, blocked-stop persistence, recovery strategies, and verdict impact. |
-| `protocol/loop-protocol.md` | Protocol | Applies gate evaluation during the loop and before synthesis. |
-| `state/state-format.md` | Schema | Defines blocked-stop records, traceability checks, and gate-sensitive registry/report fields. |
+| `SKILL.md` | Skill contract | Lists the required quality guards and marks them blocking before convergence. |
+| `references/convergence/convergence.md` | Protocol | Defines the legal-stop bundle, blocked-stop persistence, recovery strategies, and verdict impact. |
+| `references/protocol/loop-protocol.md` | Protocol | Applies gate evaluation during the loop and before synthesis. |
+| `references/state/state-format.md` | Schema | Defines blocked-stop records, traceability checks, and gate-sensitive registry/report fields. |
 | `assets/review-mode-contract.yaml` | Contract | Declares binary quality gates, verdict conditions, and stop thresholds. |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/convergence-and-recovery/review-quality-guards-block-premature-stop.md` | Manual playbook | Verifies that failed gates block early stop. |
-| `../manual-testing-playbook/convergence-and-recovery/blocked-stop-reducer-surfacing.md` | Manual playbook | Confirms gate failures persist as blocked-stop reducer state. |
-| `../manual-testing-playbook/synthesis-save-and-guardrails/review-verdict-determines-post-review-workflow.md` | Manual playbook | Verifies gate outcomes shape the final verdict path. |
+| `manual-testing-playbook/convergence-and-recovery/review-quality-guards-block-premature-stop.md` | Manual playbook | Verifies that failed gates block early stop. |
+| `manual-testing-playbook/convergence-and-recovery/blocked-stop-reducer-surfacing.md` | Manual playbook | Confirms gate failures persist as blocked-stop reducer state. |
+| `manual-testing-playbook/synthesis-save-and-guardrails/review-verdict-determines-post-review-workflow.md` | Manual playbook | Verifies gate outcomes shape the final verdict path. |
 
 ### Related
 
-- Primary sources: `../SKILL.md`, `convergence/convergence.md`, `protocol/loop-protocol.md`, `state/state-format.md`, `assets/review-mode-contract.yaml`
+- Primary sources: `SKILL.md`, `references/convergence/convergence.md`, `references/protocol/loop-protocol.md`, `references/state/state-format.md`, `assets/review-mode-contract.yaml`
 - [Verdicts](#verdicts)
 - [Semantic convergence signals](#semantic-convergence-signals)
 
@@ -287,7 +287,7 @@ The runtime capability matrix declares `stopPolicy: "fail-closed"`. The shared r
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/convergence-and-recovery/cross-mode-anti-convergence-contract.md` | Manual playbook | Verifies the review-facing config, runtime matrix and resolver anchors. |
+| `manual-testing-playbook/convergence-and-recovery/cross-mode-anti-convergence-contract.md` | Manual playbook | Verifies the review-facing config, runtime matrix and resolver anchors. |
 
 ### Related
 
@@ -315,13 +315,13 @@ The workflow admits only the exact reason `all_dimensions_clean`, after all nine
 | `.skilled/skills/system-deep-loop/deep-review/scripts/divergent-review-pivot.ts` | Mode adapter | Builds evidence-grounded read-only candidates and rejects mutation-shaped directions. |
 | `.skilled/skills/system-deep-loop/runtime/lib/deep-loop/divergent-pivot.ts` | Shared runtime | Owns the mechanics-only pivot transaction, event vocabulary, quorum, agreement, and artifact layout. |
 | `.skilled/skills/system-deep-loop/runtime/scripts/convergence.cjs` | Shared runtime | Validates the four-value convergence-mode enum without changing verdicts. |
-| `convergence/convergence.md` | Reference | Defines the operator-facing mode, cost, verdict, and read-only contract. |
+| `.skilled/skills/system-deep-loop/deep-review/references/convergence/convergence.md` | Reference | Defines the operator-facing mode, cost, verdict, and read-only contract. |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/convergence-and-recovery/divergent-convergence-mode.md` | Manual playbook | Verifies pivot eligibility, verdict isolation, security-gate preservation, and read-only behavior. |
+| `.skilled/skills/system-deep-loop/deep-review/manual-testing-playbook/convergence-and-recovery/divergent-convergence-mode.md` | Manual playbook | Verifies pivot eligibility, verdict isolation, security-gate preservation, and read-only behavior. |
 
 ### Related
 
@@ -348,19 +348,19 @@ Two signals supplement the 3-signal composite vote and participate in legal-stop
 
 | File | Layer | Role |
 |---|---|---|
-| `convergence/convergence.md` | Protocol | Semantic Convergence Signals section: definitions, computation, thresholds, and gate integration. |
+| `references/convergence/convergence.md` | Protocol | Semantic Convergence Signals section: definitions, computation, thresholds, and gate integration. |
 | `.skilled/skills/system-deep-loop/runtime/scripts/reduce-state.cjs` | Reducer | `computeConvergenceScore` and the registry stability inputs the signals draw from. |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/convergence-and-recovery/composite-review-convergence-stop-behavior.md` | Manual playbook | Verifies composite convergence stop behavior the semantic signals supplement. |
-| `../manual-testing-playbook/convergence-and-recovery/dimension-coverage-convergence-signal.md` | Manual playbook | Verifies dimension-coverage signal interaction with stop evaluation. |
+| `manual-testing-playbook/convergence-and-recovery/composite-review-convergence-stop-behavior.md` | Manual playbook | Verifies composite convergence stop behavior the semantic signals supplement. |
+| `manual-testing-playbook/convergence-and-recovery/dimension-coverage-convergence-signal.md` | Manual playbook | Verifies dimension-coverage signal interaction with stop evaluation. |
 
 ### Related
 
-- Primary sources: `convergence/convergence.md`, `.skilled/skills/system-deep-loop/runtime/scripts/reduce-state.cjs`
+- Primary sources: `references/convergence/convergence.md`, `.skilled/skills/system-deep-loop/runtime/scripts/reduce-state.cjs`
 - [Quality gates](#quality-gates)
 - [Security-sensitive fix overrides](#security-sensitive-fix-overrides)
 
@@ -382,17 +382,17 @@ The target contract applies to reruns after fixes involving security, path discl
 
 | File | Layer | Role |
 |---|---|---|
-| `convergence/convergence.md` | Protocol | Security-Sensitive Fix Overrides section, marked SPEC ONLY, with the override matrix and replay requirement. |
+| `references/convergence/convergence.md` | Protocol | Security-Sensitive Fix Overrides section, marked SPEC ONLY, with the override matrix and replay requirement. |
 | `feature-catalog-severity-system.md#quality-gates` | Catalog | `fixCompletenessReplayGate` is the legal-stop gate that would enforce this contract once shipped. |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/convergence-and-recovery/review-quality-guards-block-premature-stop.md` | Manual playbook | Covers the quality-guard layer the override contract would tighten. |
+| `manual-testing-playbook/convergence-and-recovery/review-quality-guards-block-premature-stop.md` | Manual playbook | Covers the quality-guard layer the override contract would tighten. |
 
 ### Related
 
-- Primary sources: `convergence/convergence.md`
+- Primary sources: `references/convergence/convergence.md`
 - Status: SPEC ONLY (not yet runtime-enforced)
 - [Semantic convergence signals](#semantic-convergence-signals)

@@ -1,7 +1,7 @@
 ---
 title: "sk-git: WORKFLOW PLAYBOOKS"
 description: "Feature catalog for the WORKFLOW PLAYBOOKS category of the sk-git skill."
-version: 1.1.1.0
+version: 1.1.2.0
 importance_tier: "important"
 contextType: "general"
 trigger_phrases:
@@ -63,17 +63,17 @@ After creation, the AI auto-detects the project's dependency manager (npm/yarn/p
 
 | File | Layer | Role |
 |---|---|---|
-| `worktree-workflows.md` | Shared | Seven-step workflow reference: inputs, directory, safety, creation, setup, baseline, report |
-| `../assets/worktree-checklist.md` | Shared | Pre-flight worktree creation checklist |
+| `.skilled/skills/sk-git/references/worktree-workflows.md` | Shared | Seven-step workflow reference: inputs, directory, safety, creation, setup, baseline, report |
+| `.skilled/skills/sk-git/assets/worktree-checklist.md` | Shared | Pre-flight worktree creation checklist |
 | `.skilled/skills/sk-git/scripts/worktree-naming.sh` | Script | Underlying allocator invoked by the creation step |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/worktree-setup/fresh-feature-isolated-worktree.md` | Manual playbook | Validates the fast-merge worktree-creation path end to end |
-| `../manual-testing-playbook/worktree-setup/current-branch-no-worktree.md` | Manual playbook | Validates the Option-B (current branch) path is honored |
-| `../manual-testing-playbook/worktree-setup/stay-on-main-no-feature-branches.md` | Manual playbook | Validates the AI never autonomously creates a branch |
+| `.skilled/skills/sk-git/manual-testing-playbook/worktree-setup/fresh-feature-isolated-worktree.md` | Manual playbook | Validates the fast-merge worktree-creation path end to end |
+| `.skilled/skills/sk-git/manual-testing-playbook/worktree-setup/current-branch-no-worktree.md` | Manual playbook | Validates the Option-B (current branch) path is honored |
+| `.skilled/skills/sk-git/manual-testing-playbook/worktree-setup/stay-on-main-no-feature-branches.md` | Manual playbook | Validates the AI never autonomously creates a branch |
 
 ### Related
 
@@ -127,8 +127,8 @@ Before staging, the AI snapshots both the unstaged and already-staged state (`gi
 
 | File | Layer | Role |
 |---|---|---|
-| `commit-workflows.md` | Shared | Seven-step commit workflow, decision matrix, scoped-staging procedure |
-| `../assets/commit-message-template.md` | Shared | Repository-specific worked message examples and AI author procedure |
+| `.skilled/skills/sk-git/references/commit-workflows.md` | Shared | Seven-step commit workflow, decision matrix, scoped-staging procedure |
+| `.skilled/skills/sk-git/assets/commit-message-template.md` | Shared | Repository-specific worked message examples and AI author procedure |
 | `.skilled/scripts/git-hooks/commit-msg` | Script | Structural enforcement of the subject/body contract, including the trailer keys and the duplicate-id refusal |
 | `.skilled/scripts/git-hooks/prepare-commit-msg` | Script | Stamps the `Spec:` and `Commit-Id:` trailer paragraph, keeping an id on amend and re-minting on cherry-pick |
 | `.skilled/skills/sk-git/scripts/commit-id-naming.sh` | Script | Allocates the repository-wide ordinal under a lock and rebuilds the high-water mark from history |
@@ -137,12 +137,12 @@ Before staging, the AI snapshots both the unstaged and already-staged state (`gi
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/commit-formation/conventional-commit-from-diff.md` | Manual playbook | Validates message construction from a real staged diff |
-| `../manual-testing-playbook/commit-formation/mixed-concerns-split-or-warn.md` | Manual playbook | Validates split-vs-single-commit decisioning |
-| `../manual-testing-playbook/commit-formation/scope-inference-skill-folder.md` | Manual playbook | Validates scope-selection priority order |
+| `.skilled/skills/sk-git/manual-testing-playbook/commit-formation/conventional-commit-from-diff.md` | Manual playbook | Validates message construction from a real staged diff |
+| `.skilled/skills/sk-git/manual-testing-playbook/commit-formation/mixed-concerns-split-or-warn.md` | Manual playbook | Validates split-vs-single-commit decisioning |
+| `.skilled/skills/sk-git/manual-testing-playbook/commit-formation/scope-inference-skill-folder.md` | Manual playbook | Validates scope-selection priority order |
 | `.skilled/scripts/git-hooks/tests/prepare-commit-msg.test.sh` | Test harness | Validates stamping, amend, cherry-pick and foreign-repository handling |
 | `.skilled/skills/sk-git/scripts/tests/commit-id-naming.test.sh` | Test harness | Validates ordinal allocation, the lock and the high-water rebuild |
-| `../manual-testing-playbook/commit-formation/find-commits-by-packet-and-id.md` | Manual playbook | Validates that the packet query, the identifier query and the values query resolve a stamped commit |
+| `.skilled/skills/sk-git/manual-testing-playbook/commit-formation/find-commits-by-packet-and-id.md` | Manual playbook | Validates that the packet query, the identifier query and the values query resolve a stamped commit |
 
 ### Related
 
@@ -201,9 +201,9 @@ In range mode the validator reads every message with one `git log` call. A `Spec
 | `.skilled/scripts/git-hooks/pre-push` | Git hook | Gate 6 runs the validator over the pushed range and new branch names |
 | `.skilled/scripts/git-hooks/lib/message-contract-gate.sh` | Hook library | Validator lookup and the node-free "is a rules block declared" check |
 | `.github/workflows/message-contract.yml` | CI | Runs the validator on pushes and pull requests |
-| `../assets/commit-message-template.md` | Contract | Commit rules block |
-| `../assets/pr-template.md` | Contract | PR description rules block |
-| `../assets/worktree-checklist.md` | Contract | Branch naming rules block |
+| `.skilled/skills/sk-git/assets/commit-message-template.md` | Contract | Commit rules block |
+| `.skilled/skills/sk-git/assets/pr-template.md` | Contract | PR description rules block |
+| `.skilled/skills/sk-git/assets/worktree-checklist.md` | Contract | Branch naming rules block |
 
 ### Validation And Tests
 
@@ -250,7 +250,7 @@ The check never writes and never runs code from the repository it inspects. It l
 
 | File | Layer | Role |
 |---|---|---|
-| `../../../commands/doctor/git.md` | Router | Binds the target and loads its workflow |
+| `.skilled/commands/doctor/git.md` | Router | Binds the target and loads its workflow |
 | `.skilled/commands/doctor/_routes.yaml` | Manifest | The three routes and their mutation classes |
 | `.skilled/commands/doctor/assets/doctor-git-presentation.txt` | Presentation | Menu, plans, prompts and result templates |
 | `.skilled/commands/doctor/assets/doctor-git-hooks.yaml` | Workflow | The hooks target |
@@ -304,18 +304,18 @@ An optional release step is available only when explicitly requested. It creates
 
 | File | Layer | Role |
 |---|---|---|
-| `finish-workflows.md` | Shared | Five-step completion flow, release step, primary-checkout reconciliation |
-| `../assets/pr-template.md` | Shared | PR description structure and examples |
+| `.skilled/skills/sk-git/references/finish-workflows.md` | Shared | Five-step completion flow, release step, primary-checkout reconciliation |
+| `.skilled/skills/sk-git/assets/pr-template.md` | Shared | PR description structure and examples |
 | `.skilled/bin/git-sync.sh` | Script | Publishes a worktree's commits during continuous-integration finish |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/integration-and-pr/finish-merge-to-main.md` | Manual playbook | Validates the local-merge integration option |
-| `../manual-testing-playbook/integration-and-pr/finish-create-pr-with-template.md` | Manual playbook | Validates the push-and-PR integration option |
-| `../manual-testing-playbook/integration-and-pr/branch-cleanup-after-merge.md` | Manual playbook | Validates post-merge worktree/branch cleanup |
-| `../manual-testing-playbook/integration-and-pr/failing-tests-block-merge.md` | Manual playbook | Validates the test gate blocks integration on failure |
+| `.skilled/skills/sk-git/manual-testing-playbook/integration-and-pr/finish-merge-to-main.md` | Manual playbook | Validates the local-merge integration option |
+| `.skilled/skills/sk-git/manual-testing-playbook/integration-and-pr/finish-create-pr-with-template.md` | Manual playbook | Validates the push-and-PR integration option |
+| `.skilled/skills/sk-git/manual-testing-playbook/integration-and-pr/branch-cleanup-after-merge.md` | Manual playbook | Validates post-merge worktree/branch cleanup |
+| `.skilled/skills/sk-git/manual-testing-playbook/integration-and-pr/failing-tests-block-merge.md` | Manual playbook | Validates the test gate blocks integration on failure |
 
 ### Related
 
@@ -348,14 +348,14 @@ Everything from this point runs on `main`, the merged tree being the source of t
 
 | File | Layer | Role |
 |---|---|---|
-| `large-reorg-playbook.md` | Shared | Step-ordered runbook: snapshot, worktree rename, merge, post-merge toolchain/DB, verify |
-| `worktree-workflows.md` | Shared | §9 large-reorg caveats that motivate this playbook |
+| `.skilled/skills/sk-git/references/large-reorg-playbook.md` | Shared | Step-ordered runbook: snapshot, worktree rename, merge, post-merge toolchain/DB, verify |
+| `.skilled/skills/sk-git/references/worktree-workflows.md` | Shared | §9 large-reorg caveats that motivate this playbook |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `large-reorg-playbook.md` | Reference | No dedicated test or playbook scenario exercises the runbook; verification is its step-by-step checklist |
+| `.skilled/skills/sk-git/references/large-reorg-playbook.md` | Reference | No dedicated test or playbook scenario exercises the runbook; verification is its step-by-step checklist |
 
 ### Related
 

@@ -2,7 +2,7 @@
 title: "mcp-agent-browser: Feature Catalog"
 description: "Unified reference combining the complete feature inventory and current-reality reference for the mcp-agent-browser mode: page work, sessions, the headless start, the MCP server, install and health and limits and handoffs."
 last_updated: "2026-12-26"
-version: 1.0.1.0
+version: 1.0.2.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -88,7 +88,7 @@ See [feature-catalog-start-and-guardrails.md](feature-catalog-start-and-guardrai
 ### Refused arguments
 
 `agent-browser.sh` refuses arguments that lead to a window or skip the updater checks. It exits 2 and runs nothing.
-On 2026-12-26 the wrapper refused `--headed`, `--executable-path`, `--config`, `--engine`, `-p`, `--auto-connect`, `--cdp`, the commands `inspect` and `connect`, the command `upgrade`, a batch holding `inspect` and a batch fed from stdin. Each refusal printed a reason on stderr and exited 2. Plain calls such as `open x` and `fill @e1 inspect` ran and a missing program exited 127 with a pointer to ../INSTALL-GUIDE.md. The trial records the full refused and allowed lists.
+On 2026-12-26 the wrapper refused `--headed`, `--executable-path`, `--config`, `--engine`, `-p`, `--auto-connect`, `--cdp`, the commands `inspect` and `connect`, the command `upgrade`, a batch holding `inspect` and a batch fed from stdin. Each refusal printed a reason on stderr and exited 2. Plain calls such as `open x` and `fill @e1 inspect` ran and a missing program exited 127 with a pointer to INSTALL-GUIDE.md. The trial records the full refused and allowed lists.
 
 See [feature-catalog-start-and-guardrails.md](feature-catalog-start-and-guardrails.md#refused-arguments)
 
@@ -119,15 +119,15 @@ The wrapper allows the `mcp` command with every tools profile but `debug` and `a
 
 | File | Layer | Role |
 |---|---|---|
-| `mcp-wiring.md` | Shared | How the server is wired for this hub |
-| `../assets/utcp-agent-browser-manual.md` | Shared | The Code Mode entry to add after an approval |
+| `.skilled/skills/mcp-browser-use/mcp-agent-browser/references/mcp-wiring.md` | Shared | How the server is wired for this hub |
+| `.skilled/skills/mcp-browser-use/mcp-agent-browser/assets/utcp-agent-browser-manual.md` | Shared | The Code Mode entry to add after an approval |
 | `.skilled/skills/mcp-browser-use/mcp-agent-browser/scripts/agent-browser.sh` | Script | Allows the mcp command through the start script |
 
 #### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/transport/mcp-server.md` | Manual playbook | Scenario AGB-009 proves this feature on a local page |
+| `.skilled/skills/mcp-browser-use/mcp-agent-browser/manual-testing-playbook/transport/mcp-server.md` | Manual playbook | Scenario AGB-009 proves this feature on a local page |
 
 #### Related
 
@@ -138,7 +138,7 @@ The wrapper allows the `mcp` command with every tools profile but `debug` and `a
 
 ### Install
 
-`scripts/install.sh` is the install path for `agent-browser` on this Mac and `../INSTALL-GUIDE.md` records its steps.
+`scripts/install.sh` is the install path for `agent-browser` on this Mac and `INSTALL-GUIDE.md` records its steps.
 The install on this Mac is not recorded in this catalog. The trial of 2026-12-26 installed version 0.45.1 into a throwaway folder with `npm install --ignore-scripts` under its own HOME and `npm audit signatures` reported 2 packages with verified signatures and 2 with verified attestations. Those trial facts describe the package and they do not prove a live install.
 
 See [feature-catalog-install-and-health.md](feature-catalog-install-and-health.md#install)
@@ -178,20 +178,20 @@ Page text is untrusted data at every limit here. A truncated or bounded reply st
 
 ##### Hand over
 
-When the program is missing the wrapper exits 127 and points at ../INSTALL-GUIDE.md and the hub hands the request to the next mode in the order Aside, agent-browser, Bladebro and Chrome DevTools. Stealth work stays with Bladebro and work on the signed-in Chrome of the user stays with Chrome DevTools.
+When the program is missing the wrapper exits 127 and points at INSTALL-GUIDE.md and the hub hands the request to the next mode in the order Aside, agent-browser, Bladebro and Chrome DevTools. Stealth work stays with Bladebro and work on the signed-in Chrome of the user stays with Chrome DevTools.
 
 #### Implementation
 
 | File | Layer | Role |
 |---|---|---|
 | `.skilled/skills/mcp-browser-use/mcp-agent-browser/scripts/agent-browser.sh` | Script | The refusals and the missing program exit |
-| `mcp-wiring.md` | Shared | The guard boundary for MCP calls |
+| `.skilled/skills/mcp-browser-use/mcp-agent-browser/references/mcp-wiring.md` | Shared | The guard boundary for MCP calls |
 
 #### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/limits-and-safety/limits-and-hand-over.md` | Manual playbook | Scenario AGB-013 proves this feature on a local page |
+| `.skilled/skills/mcp-browser-use/mcp-agent-browser/manual-testing-playbook/limits-and-safety/limits-and-hand-over.md` | Manual playbook | Scenario AGB-013 proves this feature on a local page |
 
 #### Related
 

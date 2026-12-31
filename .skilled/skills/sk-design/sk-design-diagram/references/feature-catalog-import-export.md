@@ -1,7 +1,7 @@
 ---
 title: "sk-design-diagram: IMPORT AND EXPORT"
 description: "Feature catalog for the IMPORT AND EXPORT category of the sk-design-diagram skill."
-version: 1.0.0.4
+version: 1.0.1.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -42,7 +42,7 @@ The extractor is always run instead of reading the file directly — most `.draw
 
 #### Redraw pipeline
 
-Before drawing, the agent sets the four dials — format, size, detail level, and audience — from `foundations/output-spec.md`, then picks a target type from the digest's structural signals (which are advisory, not instructions: a "flowchart" whose diamonds all ask which service is really an architecture diagram). The agent builds a semantic model by naming the story in one sentence, applying the degrade ladder until under the node ceiling, picking 1-2 focal nodes from the hub ranking, rewriting labels for the audience, and pruning edges the layout already implies. The redraw discards source coordinates, source colors, and shape quirks, maps shapes to semantic treatments, reroutes every connector with the mandatory connector rules, and sets the `viewBox` from the size preset before laying out.
+Before drawing, the agent sets the four dials — format, size, detail level, and audience — from `references/foundations/output-spec.md`, then picks a target type from the digest's structural signals (which are advisory, not instructions: a "flowchart" whose diamonds all ask which service is really an architecture diagram). The agent builds a semantic model by naming the story in one sentence, applying the degrade ladder until under the node ceiling, picking 1-2 focal nodes from the hub ranking, rewriting labels for the audience, and pruning edges the layout already implies. The redraw discards source coordinates, source colors, and shape quirks, maps shapes to semantic treatments, reroutes every connector with the mandatory connector rules, and sets the `viewBox` from the size preset before laying out.
 
 #### Delivery and fidelity ledger
 
@@ -53,16 +53,16 @@ The deliverable is a single self-contained `.html` written at the requested path
 | File | Layer | Role |
 |---|---|---|
 | `scripts/drawio_extract.py` | Script | Decodes draw.io formats into the IR and Markdown digest, with `--page`, `--json`, `--max-rows`, and `--out` options and exit code 2 for unreadable input |
-| `import-export/import-drawio.md` | Shared | The six-step redraw procedure: extract, set the four dials, pick the type, build the semantic model, redraw, deliver |
-| `foundations/output-spec.md` | Shared | The four dials, size presets, degrade ladder, and fidelity-ledger contract |
+| `references/import-export/import-drawio.md` | Shared | The six-step redraw procedure: extract, set the four dials, pick the type, build the semantic model, redraw, deliver |
+| `references/foundations/output-spec.md` | Shared | The four dials, size presets, degrade ladder, and fidelity-ledger contract |
 | `assets/diagrams/import-drawio.html` | Shared | Shipped worked example of the procedure on a sample architecture source |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/import-export/drawio-import.md` | Manual playbook | Scenario IMP-001 exercises extraction via `drawio_extract.py`, the four dials, redraw, and the fidelity ledger |
-| `import-export/import-drawio.md` | Reference | Anchor for the procedure and edge-case table the scenario checks |
+| `manual-testing-playbook/import-export/drawio-import.md` | Manual playbook | Scenario IMP-001 exercises extraction via `drawio_extract.py`, the four dials, redraw, and the fidelity ledger |
+| `references/import-export/import-drawio.md` | Reference | Anchor for the procedure and edge-case table the scenario checks |
 
 ### Related
 
@@ -87,7 +87,7 @@ Mermaid supplies content and declared direction, not coordinates, so this is a r
 
 #### Redraw pipeline
 
-The agent sets the four dials from `foundations/output-spec.md`, then picks a target type from the grammar and digest signals (advisory: a flowchart with service topology and no decisions is really an architecture diagram). The semantic model preserves source meaning — meaningful edge labels, state guards, sequence order and fragments, ER cardinality and fields, and container membership — while discarding init themes, `style`/`classDef`/`class`/`:::class` attachments, `linkStyle`, and leading frontmatter. Declared direction (`TD`, `LR`, `RL`, `BT`) is a hint that the chosen type's layout conventions may override. The redraw starts from a blank `viewBox`, applies semantic treatments, reroutes all connections with the mandatory connector rules, and never adds a component merely to fill space.
+The agent sets the four dials from `references/foundations/output-spec.md`, then picks a target type from the grammar and digest signals (advisory: a flowchart with service topology and no decisions is really an architecture diagram). The semantic model preserves source meaning — meaningful edge labels, state guards, sequence order and fragments, ER cardinality and fields, and container membership — while discarding init themes, `style`/`classDef`/`class`/`:::class` attachments, `linkStyle`, and leading frontmatter. Declared direction (`TD`, `LR`, `RL`, `BT`) is a hint that the chosen type's layout conventions may override. The redraw starts from a blank `viewBox`, applies semantic treatments, reroutes all connections with the mandatory connector rules, and never adds a component merely to fill space.
 
 #### Delivery and fidelity ledger
 
@@ -98,16 +98,16 @@ The deliverable is a single self-contained `.html` checked against the taste gat
 | File | Layer | Role |
 |---|---|---|
 | `scripts/mermaid_extract.py` | Script | Parses Mermaid text into the IR and digest with a strict trust boundary, supported-kinds reporting, size/node/edge limits, and exit code 2 for unreadable input |
-| `import-export/import-mermaid.md` | Shared | The six-step redraw procedure, supported grammars, edge cases, and anti-patterns |
-| `foundations/output-spec.md` | Shared | The four dials, size presets, degrade ladder, and fidelity-ledger contract |
+| `references/import-export/import-mermaid.md` | Shared | The six-step redraw procedure, supported grammars, edge cases, and anti-patterns |
+| `references/foundations/output-spec.md` | Shared | The four dials, size presets, degrade ladder, and fidelity-ledger contract |
 | `assets/diagrams/import-mermaid.html` | Shared | Shipped worked example of the procedure on a sample flowchart source |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/import-export/mermaid-import.md` | Manual playbook | Scenario IMP-002 exercises extraction via `mermaid_extract.py`, redraw without copying the renderer layout, and the fidelity ledger |
-| `import-export/import-mermaid.md` | Reference | Anchor for the procedure and trust-boundary rules the scenario checks |
+| `manual-testing-playbook/import-export/mermaid-import.md` | Manual playbook | Scenario IMP-002 exercises extraction via `mermaid_extract.py`, redraw without copying the renderer layout, and the fidelity ledger |
+| `references/import-export/import-mermaid.md` | Reference | Anchor for the procedure and trust-boundary rules the scenario checks |
 
 ### Related
 
@@ -118,9 +118,9 @@ The deliverable is a single self-contained `.html` checked against the taste gat
 
 Manual, diagram-only export of a generated diagram HTML file to a portable .svg and/or .png beside it, following import-export/export.md.
 
-Manual, diagram-only export of a generated diagram HTML file to a portable `.svg` and/or `.png` beside it, following `import-export/export.md`.
+Manual, diagram-only export of a generated diagram HTML file to a portable `.svg` and/or `.png` beside it, following `references/import-export/export.md`.
 
-When asked to export, save, rasterize, or convert a generated diagram to `.png` or `.svg`, the agent loads `import-export/export.md` and follows the procedure there. Export is manual — never run unprompted — and it never modifies the source HTML. The caller is an operator who wants a diagram for a slide, social card, print, or further editing, and the main failure modes are missing a Playwright install for PNG and asking for a full-page screenshot rather than the diagram.
+When asked to export, save, rasterize, or convert a generated diagram to `.png` or `.svg`, the agent loads `references/import-export/export.md` and follows the procedure there. Export is manual — never run unprompted — and it never modifies the source HTML. The caller is an operator who wants a diagram for a slide, social card, print, or further editing, and the main failure modes are missing a Playwright install for PNG and asking for a full-page screenshot rather than the diagram.
 
 ### How It Works
 
@@ -144,15 +144,15 @@ The PNG's pixel dimensions are the SVG's `viewBox` × `device_scale_factor`, so 
 
 | File | Layer | Role |
 |---|---|---|
-| `import-export/export.md` | Shared | The manual-only trigger, diagram-only scope, SVG procedure, Playwright-gated PNG procedure, and sizing rules |
-| `foundations/output-spec.md` | Shared | The size presets whose `viewBox` the export multiplies by the device scale factor |
+| `references/import-export/export.md` | Shared | The manual-only trigger, diagram-only scope, SVG procedure, Playwright-gated PNG procedure, and sizing rules |
+| `references/foundations/output-spec.md` | Shared | The size presets whose `viewBox` the export multiplies by the device scale factor |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/import-export/export-guidance.md` | Manual playbook | Scenario IMP-003 verifies manual-only PNG/SVG export, the prefixed accessible title/desc, the transparent PNG, and a byte-unchanged source HTML (PNG step requires a local Playwright install, otherwise a documented SKIP) |
-| `import-export/export.md` | Reference | Anchor for the export procedure and the never-modifies-source invariant |
+| `manual-testing-playbook/import-export/export-guidance.md` | Manual playbook | Scenario IMP-003 verifies manual-only PNG/SVG export, the prefixed accessible title/desc, the transparent PNG, and a byte-unchanged source HTML (PNG step requires a local Playwright install, otherwise a documented SKIP) |
+| `references/import-export/export.md` | Reference | Anchor for the export procedure and the never-modifies-source invariant |
 
 ### Related
 

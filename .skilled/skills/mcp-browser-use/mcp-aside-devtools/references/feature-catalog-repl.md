@@ -1,7 +1,7 @@
 ---
 title: "mcp-aside-devtools: REPL"
 description: "Feature catalog for the REPL category of the mcp-aside-devtools skill."
-version: 1.0.3.0
+version: 1.0.4.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -68,18 +68,18 @@ Constraints: a REPL call can report "not bound to a browser profile". That is a 
 
 | File | Layer | Role |
 |---|---|---|
-| `aside-cli-reference.md` | Shared | `aside repl` options, result contract and the exit codes |
-| `repl-api.md` | Shared | REPL globals, the reading order and the recorded state of each capture call |
-| `session-management.md` | Shared | REPL session lifetime and the one-writer posture |
-| `troubleshooting.md` | Shared | `PROFILE_UNBOUND` recovery row and the capability gaps |
+| `references/aside-cli-reference.md` | Shared | `aside repl` options, result contract and the exit codes |
+| `references/repl-api.md` | Shared | REPL globals, the reading order and the recorded state of each capture call |
+| `references/session-management.md` | Shared | REPL session lifetime and the one-writer posture |
+| `references/troubleshooting.md` | Shared | `PROFILE_UNBOUND` recovery row and the capability gaps |
 | `examples/repl-evidence-capture.sh` | Example | Open, screenshot and PNG-magic check in one `aside repl` evaluation, the ASD-007 form. It ran on 2.26.1206.512 on 2026-12-06 and printed a PASS line for an 84,666-byte PNG. |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/repl-evidence/repl-open-tab.md` | Manual playbook | ASD-006 REPL open tab round trip and the unbound-profile classification |
-| `../manual-testing-playbook/repl-evidence/repl-screenshot-artifact.md` | Manual playbook | ASD-007 screenshot artifact with independent PNG verification |
+| `manual-testing-playbook/repl-evidence/repl-open-tab.md` | Manual playbook | ASD-006 REPL open tab round trip and the unbound-profile classification |
+| `manual-testing-playbook/repl-evidence/repl-screenshot-artifact.md` | Manual playbook | ASD-007 screenshot artifact with independent PNG verification |
 
 ### Related
 
@@ -114,16 +114,16 @@ The `aside skills` group is new in 2.x. The 1.26 line shipped four subcommands a
 
 | File | Layer | Role |
 |---|---|---|
-| `aside-cli-reference.md` | Shared | The `aside skills` group, the operator-invoked install and the boundary rule |
-| `repl-api.md` | Shared | Site skills section: the list names, the REPL global each documents and the precedence rule |
-| `aside-2-0-research-2026-12-06.md` | Shared | Probe record showing `aside skills list` was run and the rest was read from help |
+| `references/aside-cli-reference.md` | Shared | The `aside skills` group, the operator-invoked install and the boundary rule |
+| `references/repl-api.md` | Shared | Site skills section: the list names, the REPL global each documents and the precedence rule |
+| `references/aside-2-0-research-2026-12-06.md` | Shared | Probe record showing `aside skills list` was run and the rest was read from help |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/cli-lifecycle/help-fixture.md` | Manual playbook | ASD-002 captures the help that lists the `aside skills` group |
-| `../manual-testing-playbook/cli-lifecycle/site-skills-browse.md` | Manual playbook | ASD-027 lists the site skills and prints one |
+| `manual-testing-playbook/cli-lifecycle/help-fixture.md` | Manual playbook | ASD-002 captures the help that lists the `aside skills` group |
+| `manual-testing-playbook/cli-lifecycle/site-skills-browse.md` | Manual playbook | ASD-027 lists the site skills and prints one |
 
 No scenario runs `aside skills install`, because it writes into coding agents and is operator-invoked.
 
@@ -177,17 +177,17 @@ A CLI REPL session is always incognito. How a Sub-profile behaves there was not 
 
 | File | Layer | Role |
 |---|---|---|
-| `repl-api.md` | Shared | Globals table and the Sub-profiles section: the call names, the sign-in step, the lifetime and the 403 rule |
-| `session-management.md` | Shared | State layers table for the Sub-profile lifetime and the one-writer concurrency rule |
-| `troubleshooting.md` | Shared | `SUBPROFILE_BLOCKED` recovery row for Access Denied or 403 inside a Sub-profile |
-| `aside-2-0-research-2026-12-06.md` | Shared | Probe record showing `subProfiles` was an object and no method was called |
+| `references/repl-api.md` | Shared | Globals table and the Sub-profiles section: the call names, the sign-in step, the lifetime and the 403 rule |
+| `references/session-management.md` | Shared | State layers table for the Sub-profile lifetime and the one-writer concurrency rule |
+| `references/troubleshooting.md` | Shared | `SUBPROFILE_BLOCKED` recovery row for Access Denied or 403 inside a Sub-profile |
+| `references/aside-2-0-research-2026-12-06.md` | Shared | Probe record showing `subProfiles` was an object and no method was called |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/repl-evidence/sub-profile-second-account.md` | Manual playbook | ASD-028 creates a Sub-profile, opens a tab in it and removes it |
-| `../manual-testing-playbook/repl-evidence/repl-open-tab.md` | Manual playbook | ASD-006 REPL open tab |
+| `manual-testing-playbook/repl-evidence/sub-profile-second-account.md` | Manual playbook | ASD-028 creates a Sub-profile, opens a tab in it and removes it |
+| `manual-testing-playbook/repl-evidence/repl-open-tab.md` | Manual playbook | ASD-006 REPL open tab |
 
 ### Related
 

@@ -1,7 +1,7 @@
 ---
 title: "deep-loop: RUNNER COMMANDS"
 description: "Feature catalog for the RUNNER COMMANDS category of the deep-loop skill."
-version: 1.0.3.0
+version: 1.0.4.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -58,14 +58,14 @@ The command exits 0 for a valid contract, 1 when a contract rule fails and 2 for
 | File | Layer | Role |
 |---|---|---|
 | `.skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs` | Script | Implements contract parsing, error collection and the check exit codes. |
-| `loop-contract.md` | Contract | Documents the check output and the exit code contract. |
+| `.skilled/skills/system-deep-loop/deep-loop/references/loop-contract.md` | Contract | Documents the check output and the exit code contract. |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
 | `.skilled/skills/system-deep-loop/deep-loop/scripts/tests/loop.test.cjs` | Automated test | Covers valid output, every contract refusal and every usage exit code. |
-| `../manual-testing-playbook/contract-validation/check-contract-shapes.md` | Manual playbook | Checks valid and invalid loop contract shapes end to end. |
+| `.skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/contract-validation/check-contract-shapes.md` | Manual playbook | Checks valid and invalid loop contract shapes end to end. |
 
 ### Related
 
@@ -107,8 +107,8 @@ If a hand edit changes a superseded line so it no longer hashes to its recorded 
 | File | Layer | Role |
 |---|---|---|
 | `.skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs` | Script | Implements the rollback target rules, the superseded line set and the written row. |
-| `loop-contract.md` | Contract | Documents the rollback row, the superseded line hash and the reading rules. |
-| `../SKILL.md` | Skill | Names `rollback` at the close as the way to reopen a verified row that turns out wrong, including after a failed final verify. |
+| `.skilled/skills/system-deep-loop/deep-loop/references/loop-contract.md` | Contract | Documents the rollback row, the superseded line hash and the reading rules. |
+| `.skilled/skills/system-deep-loop/deep-loop/SKILL.md` | Skill | Names `rollback` at the close as the way to reopen a verified row that turns out wrong, including after a failed final verify. |
 | `.skilled/commands/deep/assets/deep-loop-presentation.txt` | Presentation | Names `rollback` in the Final Verify Failed repair line. |
 
 ### Validation And Tests
@@ -116,7 +116,7 @@ If a hand edit changes a superseded line so it no longer hashes to its recorded 
 | File | Type | Role |
 |---|---|---|
 | `.skilled/skills/system-deep-loop/deep-loop/scripts/tests/loop.test.cjs` | Automated test | Covers reopening a done list loop, an item with an earlier failure, a passed final row, every refused target and a hand-edited superseded line. |
-| `../manual-testing-playbook/stop-and-status/status-stop-values.md` | Manual playbook | Checks the stop a reopened loop reports after a rollback. |
+| `.skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/stop-and-status/status-stop-values.md` | Manual playbook | Checks the stop a reopened loop reports after a rollback. |
 
 ### Related
 
@@ -162,7 +162,7 @@ A successful rebind exits 0. A contract failure, a state refusal or a review tha
 | File | Layer | Role |
 |---|---|---|
 | `.skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs` | Script | Implements the rebind row, digest capture, the review gate and binding reset. |
-| `loop-contract.md` | Contract | Documents when rebind is required and what it records, including the review gate and the loop-shape digest. |
+| `.skilled/skills/system-deep-loop/deep-loop/references/loop-contract.md` | Contract | Documents when rebind is required and what it records, including the review gate and the loop-shape digest. |
 | `.skilled/commands/deep/assets/deep-loop.yaml` | Workflow | Names rebind as the repair for a refused contract or binding, and runs the review before an `:auto` pin. |
 
 ### Validation And Tests
@@ -224,7 +224,7 @@ The runner reads a file, not a process. An orchestrator that writes the answer f
 | File | Layer | Role |
 |---|---|---|
 | `.skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs` | Script | Implements `review-prompt`, `parseVerifyReview`, the executor refusals and the `verify_review` row. |
-| `loop-contract.md` | Contract | Documents the row kind, the answer format and the refusals. |
+| `.skilled/skills/system-deep-loop/deep-loop/references/loop-contract.md` | Contract | Documents the row kind, the answer format and the refusals. |
 | `.skilled/commands/deep/assets/deep-loop.yaml` | Workflow | Runs the prompt and the review before the `:auto` pin and on every verify swap. |
 
 ### Validation And Tests
@@ -232,7 +232,7 @@ The runner reads a file, not a process. An orchestrator that writes the answer f
 | File | Type | Role |
 |---|---|---|
 | `.skilled/skills/system-deep-loop/deep-loop/scripts/tests/loop.test.cjs` | Automated test | Covers the verdict parser, the native refusal, the prompt round trip and the row shape. |
-| `../manual-testing-playbook/command-flow/auto-verify-review-gate.md` | Manual playbook | Runs a failing and an unavailable review in `:auto`. |
+| `.skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/command-flow/auto-verify-review-gate.md` | Manual playbook | Runs a failing and an unavailable review in `:auto`. |
 
 ### Related
 

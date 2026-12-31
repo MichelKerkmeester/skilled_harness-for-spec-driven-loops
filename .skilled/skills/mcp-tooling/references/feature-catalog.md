@@ -2,7 +2,7 @@
 title: "mcp-tooling: Feature Catalog"
 description: "Current-state inventory for the mcp-tooling hub, covering five workflow-vs-transport modes, metadata routing, generated leaf resources, and the conditional compiled-routing front door."
 last_updated: "2026-09-20"
-version: 1.2.5.0
+version: 1.2.6.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -68,10 +68,10 @@ The router resolves to `single` for one dominant signal, `orderedBundle` for mul
 
 | File | Layer | Role |
 |---|---|---|
-| `../SKILL.md` | Shared | States the packet boundaries and the short routing summary that points at the machine router. |
+| `.skilled/skills/mcp-tooling/SKILL.md` | Shared | States the packet boundaries and the short routing summary that points at the machine router. |
 | `.skilled/skills/mcp-tooling/mode-registry.json` | Shared | Declarative registry for all five packets. |
 | `.skilled/skills/mcp-tooling/hub-router.json` | Shared | Router signals, vocabulary classes, and tie-break policy. |
-| `../ROUTER.md` | Shared | Machine router: intent map, resource map and loading levels, plus the two-axis model, routing rule and outcomes in section 5. |
+| `.skilled/skills/mcp-tooling/ROUTER.md` | Shared | Machine router: intent map, resource map and loading levels, plus the two-axis model, routing rule and outcomes in section 5. |
 
 #### Validation And Tests
 
@@ -117,7 +117,7 @@ node .skilled/bin/compiled-route.cjs --hub mcp-tooling --prompt-file <task-file>
 
 Write the task to `<task-file>` with your file-write tool first. Never pass it through a heredoc, because a task line that matches the delimiter ends it and runs the lines after it as shell.
 
-A `route` result may be followed directly. A `route` decision may also carry `resources`, the files the `../ROUTER.md` map picks for the prompt. Read those and skip `../ROUTER.md`. Without the key, read `../ROUTER.md`. A `clarify` or `defer` result requires disambiguation. A legacy sentinel, stale-manifest cause, or resolver error means that the caller must use the registry-driven route and record compiled serving as unavailable for that run.
+A `route` result may be followed directly. A `route` decision may also carry `resources`, the files the `ROUTER.md` map picks for the prompt. Read those and skip `ROUTER.md`. Without the key, read `ROUTER.md`. A `clarify` or `defer` result requires disambiguation. A legacy sentinel, stale-manifest cause, or resolver error means that the caller must use the registry-driven route and record compiled serving as unavailable for that run.
 
 ##### Tri-State Flag
 
@@ -127,7 +127,7 @@ A `route` result may be followed directly. A `route` decision may also carry `re
 
 | File | Layer | Role |
 |---|---|---|
-| `../SKILL.md` | Shared | Tells callers to use the compiled front door when it is serving. |
+| `.skilled/skills/mcp-tooling/SKILL.md` | Shared | Tells callers to use the compiled front door when it is serving. |
 | `.skilled/bin/compiled-route.cjs` | Script | Conditional compiled-route CLI front door. |
 | `.skilled/bin/compiled-route-status.cjs` | Script | Reports serving authority and cause code. |
 | `.skilled/skills/mcp-tooling/mode-registry.json` | Source | Declares the six source modes. |
@@ -142,7 +142,7 @@ A `route` result may be followed directly. A `route` decision may also carry `re
 
 ## GENERATED RESOURCES AND VALIDATION
 
-The root `../ROUTER.md` maps each selected mode to packet-qualified leaf resources. `leaf-manifest.json` is generated from the registry and packet files; it must never be hand-edited. The single hub `graph-metadata.json` carries the advisor identity and the union of the hub's routing vocabulary.
+The root `ROUTER.md` maps each selected mode to packet-qualified leaf resources. `leaf-manifest.json` is generated from the registry and packet files; it must never be hand-edited. The single hub `graph-metadata.json` carries the advisor identity and the union of the hub's routing vocabulary.
 
 Run the structural and generated-state checks from the repository root:
 

@@ -1,7 +1,7 @@
 ---
 title: "deep-loop: ROUTING"
 description: "Feature catalog for the ROUTING category of the deep-loop skill."
-version: 1.0.2.0
+version: 1.0.3.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -47,7 +47,7 @@ The advisor keeps hardcoded projection maps and does not read the registry at ru
 |---|---|---|
 | `.skilled/skills/system-deep-loop/mode-registry.json` | Registry | Declares the loop mode, aliases and metadata routing class. |
 | `.skilled/skills/system-deep-loop/graph-metadata.json` | Metadata | Publishes the single advisor identity and the loop intent signals. |
-| `../../SKILL.md` | Skill contract | States that the advisor routes every deep-loop query to the single identity. |
+| `.skilled/skills/system-deep-loop/SKILL.md` | Skill contract | States that the advisor routes every deep-loop query to the single identity. |
 
 ### Validation And Tests
 
@@ -80,7 +80,7 @@ The mode registry names the loop entry with `workflowMode` set to `loop`, `runti
 
 #### Stage Two Packet Routing
 
-The packet `../ROUTER.md` is the stage-two router. It has one leaf, `loop-contract.md`, and loads it on every loop invocation. Its `LOOP_MODE` intent has weight 4 and fires on `/deep:loop`, `bounded verified loop`, `dynamic loop mode` or `create a loop in a packet`. When none of those signals match, it returns `UNKNOWN_FALLBACK` with a checklist that asks for the owning goal and the result the loop should deliver. The contract still loads because it is the always-on leaf.
+The packet `ROUTER.md` is the stage-two router. It has one leaf, `references/loop-contract.md`, and loads it on every loop invocation. Its `LOOP_MODE` intent has weight 4 and fires on `/deep:loop`, `bounded verified loop`, `dynamic loop mode` or `create a loop in a packet`. When none of those signals match, it returns `UNKNOWN_FALLBACK` with a checklist that asks for the owning goal and the result the loop should deliver. The contract still loads because it is the always-on leaf.
 
 #### Boundary
 
@@ -92,9 +92,9 @@ The hub owns classification and packet selection only. The loop packet owns the 
 |---|---|---|
 | `.skilled/skills/system-deep-loop/hub-router.json` | Registry | Declares the loop vocabulary class, mode resources and tie-break order. |
 | `.skilled/skills/system-deep-loop/mode-registry.json` | Registry | Declares the loop workflow mode, packet, command and backend kind. |
-| `../../SKILL.md` | Skill contract | Describes stage-one and stage-two routing and the compiled route command. |
-| `../ROUTER.md` | Router | Maps a loop intent to the loop contract leaf. |
-| `../SKILL.md` | Skill contract | Defines the loop mode and its required contract load. |
+| `.skilled/skills/system-deep-loop/SKILL.md` | Skill contract | Describes stage-one and stage-two routing and the compiled route command. |
+| `.skilled/skills/system-deep-loop/deep-loop/ROUTER.md` | Router | Maps a loop intent to the loop contract leaf. |
+| `.skilled/skills/system-deep-loop/deep-loop/SKILL.md` | Skill contract | Defines the loop mode and its required contract load. |
 
 ### Validation And Tests
 

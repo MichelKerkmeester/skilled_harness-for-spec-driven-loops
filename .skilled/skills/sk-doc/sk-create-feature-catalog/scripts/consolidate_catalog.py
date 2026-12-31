@@ -1393,6 +1393,9 @@ def catalog_folder_mentions(text: str, old_base: Path, ctx: RewriteContext) -> L
         # A glob or a placeholder after the folder describes a layout, not this folder.
         if text[m.end(1):m.end(1) + 1] in ('*', '<', '{', '['):
             continue
+        if 'feature-catalog' not in m.group(1).split('/'):
+            # `./` or `../` in prose is text, although it resolves to the folder from inside it.
+            continue
         if not names_own_catalog(m.group(1), old_base, ctx):
             continue
         for base in ctx.mention_bases(old_base):
@@ -1411,6 +1414,15 @@ def resolve_mention(token: str, old_base: Path, ctx: RewriteContext) -> Optional
             if new_abs == ctx.index_abs and not slug and not names_own_catalog(token, old_base, ctx):
                 return None
             return new_abs, slug, base
+    return None
+
+
+def first_mentioned_file(token: str, directory: Path, ctx: RewriteContext) -> Optional[Path]:
+    """Return the first existing file a plain mention names when read from this directory."""
+    for base in ctx.mention_bases(directory):
+        candidate = (base / token).resolve()
+        if candidate.is_file():
+            return candidate
     return None
 
 
@@ -1453,13 +1465,11 @@ def rewrite_line_links(line: str, old_base: Path, ctx: RewriteContext, skip_head
             # The mentioning file moved but the mentioned file did not.
             # Recompute the mention from the new location, or it would
             # point at a different file after the move.
-            resolved = None
-            for base in ctx.mention_bases(old_base):
-                candidate = (base / m.group(1)).resolve()
-                if candidate.is_file():
-                    resolved = candidate
-                    break
-            if resolved is None:
+            if '/' not in m.group(1):
+                # A bare name may mean any file of that name, as in "each hub's `ROUTER.md`".
+                continue
+            resolved = first_mentioned_file(m.group(1), old_base, ctx)
+            if resolved is None or resolved == first_mentioned_file(m.group(1), ctx.new_base, ctx):
                 continue
             mention_edits.append((m.start(1), m.end(1), rel_posix(resolved, ctx.new_base)))
             continue

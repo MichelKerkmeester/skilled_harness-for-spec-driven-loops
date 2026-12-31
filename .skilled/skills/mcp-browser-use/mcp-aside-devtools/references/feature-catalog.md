@@ -2,7 +2,7 @@
 title: "mcp-aside-devtools: Feature Catalog"
 description: "Unified capability inventory for the mcp-aside-devtools orchestrator on Aside 2.x: the task, repl, mcp, memory, install, troubleshoot and headless domains plus the DevTools-parity family, mapped over the agent-task CLI, the deterministic REPL and the registered Aside MCP manual, with the mutation class and the evidence status of each capability."
 last_updated: "2026-12-06"
-version: 1.1.3.0
+version: 1.1.4.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -199,19 +199,19 @@ Guarded probes cover the remaining gaps. `page.on('console')` throws with `page 
 
 | File | Layer | Role |
 |---|---|---|
-| `troubleshooting.md` | Shared | Full error taxonomy and recovery sequences |
-| `session-management.md` | Shared | Binding, daemon, and concurrency model behind the failures |
+| `references/troubleshooting.md` | Shared | Full error taxonomy and recovery sequences |
+| `references/session-management.md` | Shared | Binding, daemon, and concurrency model behind the failures |
 | `scripts/doctor.sh` | Script | One-command read-only triage across all surfaces |
 
 #### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/recovery-and-failure/missing-binary.md` | Manual playbook | ASD-014 CLI_MISSING diagnosis without installing |
-| `../manual-testing-playbook/recovery-and-failure/dead-mcp-process.md` | Manual playbook | ASD-015 dead-child classification and clean respawn |
-| `../manual-testing-playbook/mcp-transport/unbound-profile-error.md` | Manual playbook | ASD-010 PROFILE_UNBOUND classification |
-| `../manual-testing-playbook/probes-and-gaps/console-probe.md` | Manual playbook | ASD-012 console capture probe on 2.x with the older-build fallback |
-| `../manual-testing-playbook/probes-and-gaps/network-probe.md` | Manual playbook | ASD-013 network event capture probe with script-assembled JSON |
+| `manual-testing-playbook/recovery-and-failure/missing-binary.md` | Manual playbook | ASD-014 CLI_MISSING diagnosis without installing |
+| `manual-testing-playbook/recovery-and-failure/dead-mcp-process.md` | Manual playbook | ASD-015 dead-child classification and clean respawn |
+| `manual-testing-playbook/mcp-transport/unbound-profile-error.md` | Manual playbook | ASD-010 PROFILE_UNBOUND classification |
+| `manual-testing-playbook/probes-and-gaps/console-probe.md` | Manual playbook | ASD-012 console capture probe on 2.x with the older-build fallback |
+| `manual-testing-playbook/probes-and-gaps/network-probe.md` | Manual playbook | ASD-013 network event capture probe with script-assembled JSON |
 
 #### Related
 
@@ -333,15 +333,15 @@ Evidence. The `tools/list` inventory of both servers was recorded on 2.26.1206.5
 
 | File | Layer | Role |
 |---|---|---|
-| `aside-cli-reference.md` | Shared | The `aside memory` and `aside history` command groups, their read-only class and the private-data rule |
-| `mcp-wiring.md` | Shared | `memory_search` on the default server, the four `aside mcp --memory` tools and the Code Mode callable name |
+| `references/aside-cli-reference.md` | Shared | The `aside memory` and `aside history` command groups, their read-only class and the private-data rule |
+| `references/mcp-wiring.md` | Shared | `memory_search` on the default server, the four `aside mcp --memory` tools and the Code Mode callable name |
 
 #### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/mcp-transport/memory-mode-discovery.md` | Manual playbook | ASD-025 memory mode tool discovery and read-only memory search |
-| `../manual-testing-playbook/cli-lifecycle/memory-history-search.md` | Manual playbook | ASD-030 CLI memory and history search, counts only |
+| `manual-testing-playbook/mcp-transport/memory-mode-discovery.md` | Manual playbook | ASD-025 memory mode tool discovery and read-only memory search |
+| `manual-testing-playbook/cli-lifecycle/memory-history-search.md` | Manual playbook | ASD-030 CLI memory and history search, counts only |
 
 #### Related
 
@@ -391,7 +391,7 @@ The copy has no Aside memory, history, session control or Vault autofill, so a t
 
 | File | Layer | Role |
 |---|---|---|
-| `../SKILL.md` | Mode | Headless Signed-In Runs section: the start command, the refresh and stop rules and what the copy lacks |
+| `SKILL.md` | Mode | Headless Signed-In Runs section: the start command, the refresh and stop rules and what the copy lacks |
 | `../shared/scripts/headless-profile.sh` | Hub | Copies the profile, starts it headless and reports its state |
 | `../SKILL.md` | Hub | The no-window route, the clone model and the driving rules |
 
@@ -399,7 +399,7 @@ The copy has no Aside memory, history, session control or Vault autofill, so a t
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/mcp-transport/headless-signed-in-run.md` | Manual playbook | ASD-031 starts the copy, reads a signed-in page through `chrome_devtools_headless` and stops it |
+| `manual-testing-playbook/mcp-transport/headless-signed-in-run.md` | Manual playbook | ASD-031 starts the copy, reads a signed-in page through `chrome_devtools_headless` and stops it |
 | `../shared/scripts/tests/headless-profile.test.sh` | Automated test | Covers the script against a fake browser |
 
 #### Related

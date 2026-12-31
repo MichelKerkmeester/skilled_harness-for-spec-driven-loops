@@ -2,7 +2,7 @@
 title: "mcp-figma: Feature Catalog"
 description: "Unified capability inventory for the mcp-figma skill, covering figma-ds-cli connect/daemon, inspect, design-system extract/import, render/create, tokens/variables, export, a11y/analysis, and the optional Figma MCP via Code Mode, with each capability tagged read-only, mutating, or destructive."
 last_updated: "2026-06-14"
-version: 1.1.1.0
+version: 1.1.2.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -125,14 +125,14 @@ Safe connect (`figma-ds-cli connect --safe`) runs the FigCli plugin bridge with 
 
 ##### Daemon model and health
 
-The daemon is a local HTTP server on `127.0.0.1:3456` (not a Unix socket), authed with `X-Daemon-Token` from `~/.figma-ds-cli/.daemon-token`, idle around 60 minutes, and not reboot-persistent. The status and diagnose verbs (`figma-ds-cli status`, `figma-ds-cli diagnose`, `figma-ds-cli daemon status [--debug]`, `figma-ds-cli daemon diagnose`) are read-only: they report health and cause without changing app or daemon state. The start, stop, restart, and reconnect verbs (`figma-ds-cli daemon start [--force] | stop | restart`, `figma-ds-cli daemon reconnect`) change daemon state and are MUTATING at the app level. For an "Unauthorized" result the recovery is diagnose then restart, never token deletion, and the token is never printed into output. `init-agent` (`figma-ds-cli init-agent [--tool <agent>] [--force]`) writes `../../../../../AGENTS.md` and an editor rules file into the repo and is off by default, and it is never run as part of normal connect flow.
+The daemon is a local HTTP server on `127.0.0.1:3456` (not a Unix socket), authed with `X-Daemon-Token` from `~/.figma-ds-cli/.daemon-token`, idle around 60 minutes, and not reboot-persistent. The status and diagnose verbs (`figma-ds-cli status`, `figma-ds-cli diagnose`, `figma-ds-cli daemon status [--debug]`, `figma-ds-cli daemon diagnose`) are read-only: they report health and cause without changing app or daemon state. The start, stop, restart, and reconnect verbs (`figma-ds-cli daemon start [--force] | stop | restart`, `figma-ds-cli daemon reconnect`) change daemon state and are MUTATING at the app level. For an "Unauthorized" result the recovery is diagnose then restart, never token deletion, and the token is never printed into output. `init-agent` (`figma-ds-cli init-agent [--tool <agent>] [--force]`) writes `AGENTS.md` and an editor rules file into the repo and is off by default, and it is never run as part of normal connect flow.
 
 #### Implementation
 
 | File | Layer | Role |
 |---|---|---|
-| `mcp-wiring.md` | Shared | Connect modes, daemon model, and the safe-vs-yolo gate |
-| `figma-cli-reference.md` | Shared | Connect, daemon, and init-agent verb surface |
+| `references/mcp-wiring.md` | Shared | Connect modes, daemon model, and the safe-vs-yolo gate |
+| `references/figma-cli-reference.md` | Shared | Connect, daemon, and init-agent verb surface |
 | `scripts/connect-safe.sh` | Script | Safe plugin-bridge connect helper |
 | `scripts/connect-yolo.sh` | Script | Gated yolo patch helper (consent-only) |
 | `scripts/unpatch.sh` | Script | Rollback that restores the original `app.asar` |
@@ -142,8 +142,8 @@ The daemon is a local HTTP server on `127.0.0.1:3456` (not a Unix socket), authe
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/detection-setup/safe-connect.md` | Manual playbook | Safe connect runs the plugin bridge with no patch |
-| `../manual-testing-playbook/daemon-health/daemon-status-diagnose.md` | Manual playbook | Daemon health is read-only and the token stays private |
+| `manual-testing-playbook/detection-setup/safe-connect.md` | Manual playbook | Safe connect runs the plugin bridge with no patch |
+| `manual-testing-playbook/daemon-health/daemon-status-diagnose.md` | Manual playbook | Daemon health is read-only and the token stays private |
 
 #### Related
 
@@ -189,14 +189,14 @@ The inspect surface locates and reports structure from the open file. `figma-ds-
 
 | File | Layer | Role |
 |---|---|---|
-| `figma-cli-reference.md` | Shared | Inspect verb surface and read-only classification |
-| `tool-surface.md` | Shared | READ-ONLY gating taxonomy for the inspect verbs |
+| `references/figma-cli-reference.md` | Shared | Inspect verb surface and read-only classification |
+| `references/tool-surface.md` | Shared | READ-ONLY gating taxonomy for the inspect verbs |
 
 #### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/read-only/read-only-inspect.md` | Manual playbook | An inspect verb returns structure without changing the document |
+| `manual-testing-playbook/read-only/read-only-inspect.md` | Manual playbook | An inspect verb returns structure without changing the document |
 
 #### Related
 
@@ -240,14 +240,14 @@ Extract is read-only against the Figma document but still writes a file, so it c
 
 | File | Layer | Role |
 |---|---|---|
-| `figma-cli-reference.md` | Shared | Extract and import verb surface and flags |
-| `tool-surface.md` | Shared | Gating taxonomy (extract READ-ONLY with explicit output; import MUTATING) |
+| `references/figma-cli-reference.md` | Shared | Extract and import verb surface and flags |
+| `references/tool-surface.md` | Shared | Gating taxonomy (extract READ-ONLY with explicit output; import MUTATING) |
 
 #### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/read-only/read-only-export.md` | Manual playbook | The explicit-output, no-overwrite rule that also governs extract |
+| `manual-testing-playbook/read-only/read-only-export.md` | Manual playbook | The explicit-output, no-overwrite rule that also governs extract |
 
 #### Related
 
@@ -331,14 +331,14 @@ A typical caller lists variables read-only, then creates or binds tokens behind 
 
 | File | Layer | Role |
 |---|---|---|
-| `figma-cli-reference.md` | Shared | Variable, collection, and token verb surface |
-| `tool-surface.md` | Shared | READ-ONLY / MUTATING / DESTRUCTIVE classification for tokens |
+| `references/figma-cli-reference.md` | Shared | Variable, collection, and token verb surface |
+| `references/tool-surface.md` | Shared | READ-ONLY / MUTATING / DESTRUCTIVE classification for tokens |
 
 #### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/safety-gate/destructive-verb-refused.md` | Manual playbook | Proves an unconfirmed destructive verb (e.g. `var delete-all`) is refused |
+| `manual-testing-playbook/safety-gate/destructive-verb-refused.md` | Manual playbook | Proves an unconfirmed destructive verb (e.g. `var delete-all`) is refused |
 
 #### Related
 
@@ -379,14 +379,14 @@ A typical caller names an output path and runs an export. Everything in this are
 
 | File | Layer | Role |
 |---|---|---|
-| `figma-cli-reference.md` | Shared | Export verb surface and output flags |
-| `tool-surface.md` | Shared | READ-ONLY (explicit output) classification and no-overwrite rule |
+| `references/figma-cli-reference.md` | Shared | Export verb surface and output flags |
+| `references/tool-surface.md` | Shared | READ-ONLY (explicit output) classification and no-overwrite rule |
 
 #### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/read-only/read-only-export.md` | Manual playbook | Export targets an explicit path and never silently overwrites |
+| `manual-testing-playbook/read-only/read-only-export.md` | Manual playbook | Export targets an explicit path and never silently overwrites |
 
 #### Related
 
@@ -427,14 +427,14 @@ A typical caller runs an a11y audit or analysis to learn about the document befo
 
 | File | Layer | Role |
 |---|---|---|
-| `figma-cli-reference.md` | Shared | A11y, analyze, verify, and gradient verb surface |
-| `tool-surface.md` | Shared | READ-ONLY classification and the gradient apply boundary |
+| `references/figma-cli-reference.md` | Shared | A11y, analyze, verify, and gradient verb surface |
+| `references/tool-surface.md` | Shared | READ-ONLY classification and the gradient apply boundary |
 
 #### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/read-only/read-only-inspect.md` | Manual playbook | The read-only verb contract that a11y and analysis share |
+| `manual-testing-playbook/read-only/read-only-inspect.md` | Manual playbook | The read-only verb contract that a11y and analysis share |
 
 #### Related
 
@@ -473,14 +473,14 @@ The `figma` manual needs a Figma personal access token in `.env` as `figma_FIGMA
 
 | File | Layer | Role |
 |---|---|---|
-| `mcp-wiring.md` | Shared | The three routes, the route choice per runtime, the console token, plugin and call syntax |
+| `references/mcp-wiring.md` | Shared | The three routes, the route choice per runtime, the console token, plugin and call syntax |
 | `scripts/print-utcp-snippets.sh` | Script | Prints the Code Mode `.utcp_config.json` snippet for the `figma` manual |
 
 #### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/optional-mcp/framelink-discovery.md` | Manual playbook | Discovers the `figma` manual and tool names live before any invocation |
+| `manual-testing-playbook/optional-mcp/framelink-discovery.md` | Manual playbook | Discovers the `figma` manual and tool names live before any invocation |
 
 #### Related
 

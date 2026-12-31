@@ -1,7 +1,7 @@
 ---
 title: "runtime/: EXECUTOR"
 description: "Feature catalog for the EXECUTOR category of the runtime skill."
-version: 1.4.9.0
+version: 1.4.10.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -250,7 +250,7 @@ The executor audit row for a research iteration carries the configured dir, so a
 | `.skilled/skills/system-deep-loop/runtime/tests/unit/dispatch-iteration.vitest.ts` | Vitest | Flag refusal and acceptance cases for research and review. |
 | `.skilled/skills/system-deep-loop/runtime/tests/executor-audit-cli-branch-receipts.test.ts` | Vitest | Research twin of the claude-code branch receipt; the audit row carries the configured dir. |
 | `.skilled/skills/system-deep-loop/runtime/tests/unit/executor-branch-contract.vitest.ts` | Vitest | Pins the `if_cli_claude_code` branch in both command YAMLs. |
-| `../manual-testing-playbook/executor/research-claude-config-dir.md` | Manual playbook | DLR-064: research on `cli-claude-code` runs under the configured Claude config dir. |
+| `.skilled/skills/system-deep-loop/runtime/manual-testing-playbook/executor/research-claude-config-dir.md` | Manual playbook | DLR-064: research on `cli-claude-code` runs under the configured Claude config dir. |
 
 ### Related
 
@@ -293,7 +293,7 @@ The verify step's `command_note` names the skipped reasons, so the written workf
 | `.skilled/skills/system-deep-loop/runtime/tests/unit/verify-iteration.vitest.ts` | Vitest | Reason-table case and a YAML-reading assertion on both command files. |
 | `.skilled/skills/system-deep-loop/runtime/tests/unit/deep-research-reduce-state.vitest.ts` | Vitest | Landed-plus-error-row fixture for research. |
 | `.skilled/skills/system-deep-loop/runtime/tests/unit/deep-review-state-reducer.vitest.ts` | Vitest | Landed-plus-error-row fixture for review. |
-| `../manual-testing-playbook/executor/landed-iteration-skips-redispatch.md` | Manual playbook | DLR-063: a landed iteration is not dispatched a second time. |
+| `.skilled/skills/system-deep-loop/runtime/manual-testing-playbook/executor/landed-iteration-skips-redispatch.md` | Manual playbook | DLR-063: a landed iteration is not dispatched a second time. |
 
 ### Related
 

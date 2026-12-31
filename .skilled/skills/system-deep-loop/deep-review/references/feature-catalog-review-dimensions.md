@@ -1,7 +1,7 @@
 ---
 title: "deep-review: REVIEW DIMENSIONS"
 description: "Feature catalog for the REVIEW DIMENSIONS category of the deep-review skill."
-version: 1.11.1.0
+version: 1.11.2.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -52,21 +52,21 @@ Correctness also feeds the severity system directly. Findings in this dimension 
 | File | Layer | Role |
 |---|---|---|
 | `assets/review-mode-contract.yaml` | Contract | Declares correctness as dimension `1`, labels its checks, and marks it as required for severity coverage. |
-| `../SKILL.md` | Skill contract | Summarizes correctness as the first review dimension in the live four-dimension model. |
-| `protocol/loop-protocol.md` | Protocol | Orders correctness first during initialization and treats it as part of required dimension coverage. |
-| `../assets/deep-review-strategy.md` | Template | Seeds correctness as the first checkbox in the strategy file. |
+| `SKILL.md` | Skill contract | Summarizes correctness as the first review dimension in the live four-dimension model. |
+| `references/protocol/loop-protocol.md` | Protocol | Orders correctness first during initialization and treats it as part of required dimension coverage. |
+| `assets/deep-review-strategy.md` | Template | Seeds correctness as the first checkbox in the strategy file. |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/initialization-and-state-setup/scope-discovery-and-dimension-ordering.md` | Manual playbook | Verifies dimension ordering starts with correctness. |
-| `../manual-testing-playbook/iteration-execution-and-state-discipline/review-iteration-writes-findings-jsonl-and-strategy-update.md` | Manual playbook | Exercises dimension coverage updates during iterations. |
-| `../manual-testing-playbook/convergence-and-recovery/dimension-coverage-convergence-signal.md` | Manual playbook | Verifies correctness participates in the full-dimension stop signal. |
+| `manual-testing-playbook/initialization-and-state-setup/scope-discovery-and-dimension-ordering.md` | Manual playbook | Verifies dimension ordering starts with correctness. |
+| `manual-testing-playbook/iteration-execution-and-state-discipline/review-iteration-writes-findings-jsonl-and-strategy-update.md` | Manual playbook | Exercises dimension coverage updates during iterations. |
+| `manual-testing-playbook/convergence-and-recovery/dimension-coverage-convergence-signal.md` | Manual playbook | Verifies correctness participates in the full-dimension stop signal. |
 
 ### Related
 
-- Primary sources: `assets/review-mode-contract.yaml`, `../SKILL.md`, `protocol/loop-protocol.md`, `../assets/deep-review-strategy.md`
+- Primary sources: `assets/review-mode-contract.yaml`, `SKILL.md`, `references/protocol/loop-protocol.md`, `assets/deep-review-strategy.md`
 - [Security](#security)
 
 ## Security
@@ -86,21 +86,21 @@ Because security findings can escalate to P0, this dimension sits near the front
 | File | Layer | Role |
 |---|---|---|
 | `assets/review-mode-contract.yaml` | Contract | Declares security as dimension `2`, defines its checks, and marks it as required for severity coverage. |
-| `../SKILL.md` | Skill contract | Lists security in the live four-dimension model and ties it to vulnerability review. |
-| `protocol/loop-protocol.md` | Protocol | Orders security second and includes it in required convergence coverage. |
-| `../assets/deep-review-strategy.md` | Template | Seeds the strategy checklist with the security dimension. |
+| `SKILL.md` | Skill contract | Lists security in the live four-dimension model and ties it to vulnerability review. |
+| `references/protocol/loop-protocol.md` | Protocol | Orders security second and includes it in required convergence coverage. |
+| `assets/deep-review-strategy.md` | Template | Seeds the strategy checklist with the security dimension. |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/initialization-and-state-setup/scope-discovery-and-dimension-ordering.md` | Manual playbook | Verifies security stays in the default second position. |
-| `../manual-testing-playbook/iteration-execution-and-state-discipline/adversarial-self-check-runs-on-p0-findings.md` | Manual playbook | Exercises blocker validation on high-severity findings, including security blockers. |
-| `../manual-testing-playbook/convergence-and-recovery/p0-override-blocks-convergence.md` | Manual playbook | Confirms critical findings, often security-driven, block early stop. |
+| `manual-testing-playbook/initialization-and-state-setup/scope-discovery-and-dimension-ordering.md` | Manual playbook | Verifies security stays in the default second position. |
+| `manual-testing-playbook/iteration-execution-and-state-discipline/adversarial-self-check-runs-on-p0-findings.md` | Manual playbook | Exercises blocker validation on high-severity findings, including security blockers. |
+| `manual-testing-playbook/convergence-and-recovery/p0-override-blocks-convergence.md` | Manual playbook | Confirms critical findings, often security-driven, block early stop. |
 
 ### Related
 
-- Primary sources: `assets/review-mode-contract.yaml`, `../SKILL.md`, `protocol/loop-protocol.md`, `../assets/deep-review-strategy.md`
+- Primary sources: `assets/review-mode-contract.yaml`, `SKILL.md`, `references/protocol/loop-protocol.md`, `assets/deep-review-strategy.md`
 - [Correctness](#correctness)
 - [Traceability](#traceability)
 
@@ -123,21 +123,21 @@ Traceability is not marked `requiredForSeverityCoverage` in the contract, but wh
 | File | Layer | Role |
 |---|---|---|
 | `assets/review-mode-contract.yaml` | Contract | Declares traceability checks and the core and overlay cross-reference protocols. |
-| `protocol/loop-protocol.md` | Protocol | Defines protocol execution during traceability iterations and required protocol coverage in convergence. |
-| `state/state-format.md` | Schema | Defines `traceabilityChecks`, protocol status summaries, and report surfaces for traceability output. |
-| `../assets/deep-review-strategy.md` | Template | Provides the `cross-reference-status` table maintained during traceability work. |
+| `references/protocol/loop-protocol.md` | Protocol | Defines protocol execution during traceability iterations and required protocol coverage in convergence. |
+| `references/state/state-format.md` | Schema | Defines `traceabilityChecks`, protocol status summaries, and report surfaces for traceability output. |
+| `assets/deep-review-strategy.md` | Template | Provides the `cross-reference-status` table maintained during traceability work. |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/iteration-execution-and-state-discipline/cross-reference-verification-detects-misalignment.md` | Manual playbook | Exercises protocol execution and misalignment reporting. |
-| `../manual-testing-playbook/convergence-and-recovery/dimension-coverage-convergence-signal.md` | Manual playbook | Verifies required protocol coverage participates in the stop vote. |
-| `../manual-testing-playbook/synthesis-save-and-guardrails/review-report-synthesis-has-all-9-sections.md` | Manual playbook | Confirms traceability status is preserved in the final report. |
+| `manual-testing-playbook/iteration-execution-and-state-discipline/cross-reference-verification-detects-misalignment.md` | Manual playbook | Exercises protocol execution and misalignment reporting. |
+| `manual-testing-playbook/convergence-and-recovery/dimension-coverage-convergence-signal.md` | Manual playbook | Verifies required protocol coverage participates in the stop vote. |
+| `manual-testing-playbook/synthesis-save-and-guardrails/review-report-synthesis-has-all-9-sections.md` | Manual playbook | Confirms traceability status is preserved in the final report. |
 
 ### Related
 
-- Primary sources: `assets/review-mode-contract.yaml`, `protocol/loop-protocol.md`, `state/state-format.md`, `../assets/deep-review-strategy.md`
+- Primary sources: `assets/review-mode-contract.yaml`, `references/protocol/loop-protocol.md`, `references/state/state-format.md`, `assets/deep-review-strategy.md`
 - [Security](#security)
 - [Maintainability](#maintainability)
 
@@ -158,21 +158,21 @@ This dimension often becomes the least-covered pivot target during stuck recover
 | File | Layer | Role |
 |---|---|---|
 | `assets/review-mode-contract.yaml` | Contract | Declares maintainability as dimension `4` and defines its checks. |
-| `../SKILL.md` | Skill contract | Summarizes maintainability in the four-dimension model. |
-| `protocol/loop-protocol.md` | Protocol | Orders maintainability last by default and uses it as a recovery pivot when coverage lags. |
-| `../assets/deep-review-strategy.md` | Template | Provides the maintainability checkbox and completed-dimension tracking surface. |
+| `SKILL.md` | Skill contract | Summarizes maintainability in the four-dimension model. |
+| `references/protocol/loop-protocol.md` | Protocol | Orders maintainability last by default and uses it as a recovery pivot when coverage lags. |
+| `assets/deep-review-strategy.md` | Template | Provides the maintainability checkbox and completed-dimension tracking surface. |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/initialization-and-state-setup/scope-discovery-and-dimension-ordering.md` | Manual playbook | Verifies maintainability appears in the default dimension ordering. |
-| `../manual-testing-playbook/convergence-and-recovery/stuck-recovery-widens-dimension-focus.md` | Manual playbook | Confirms recovery pivots toward less-covered dimensions such as maintainability. |
-| `../manual-testing-playbook/convergence-and-recovery/dimension-coverage-convergence-signal.md` | Manual playbook | Verifies maintainability is still required for the full stop signal. |
+| `manual-testing-playbook/initialization-and-state-setup/scope-discovery-and-dimension-ordering.md` | Manual playbook | Verifies maintainability appears in the default dimension ordering. |
+| `manual-testing-playbook/convergence-and-recovery/stuck-recovery-widens-dimension-focus.md` | Manual playbook | Confirms recovery pivots toward less-covered dimensions such as maintainability. |
+| `manual-testing-playbook/convergence-and-recovery/dimension-coverage-convergence-signal.md` | Manual playbook | Verifies maintainability is still required for the full stop signal. |
 
 ### Related
 
-- Primary sources: `assets/review-mode-contract.yaml`, `../SKILL.md`, `protocol/loop-protocol.md`, `../assets/deep-review-strategy.md`
+- Primary sources: `assets/review-mode-contract.yaml`, `SKILL.md`, `references/protocol/loop-protocol.md`, `assets/deep-review-strategy.md`
 - [Traceability](#traceability)
 
 ## Custom review dimensions
@@ -206,7 +206,7 @@ A covered custom dimension counts toward the all-dimensions-clean stop, so a rev
 | `.skilled/commands/deep/assets/deep-review.yaml` | Command workflow | Accepts, normalizes and orders custom names, and seeds the registry keys. |
 | `.skilled/skills/system-deep-loop/runtime/scripts/reduce-state.cjs` | Script | Derives each finding's dimension against the configured universe and builds dimension coverage. |
 | `.skilled/skills/system-deep-loop/deep-review/assets/review-mode-contract.yaml` | Contract | The `customDimensionRule` block. |
-| `../../../../agents/deep-review.md` | Agent contract | Allows a configured custom dimension under the custom rubric rule. |
+| `.skilled/agents/deep-review.md` | Agent contract | Allows a configured custom dimension under the custom rubric rule. |
 
 ### Validation And Tests
 
@@ -214,8 +214,8 @@ A covered custom dimension counts toward the all-dimensions-clean stop, so a rev
 |---|---|---|
 | `.skilled/skills/system-deep-loop/runtime/tests/integration/review-depth-convergence.vitest.ts` | Vitest | The custom dimension stop-path case. |
 | `.skilled/skills/system-deep-loop/runtime/tests/unit/deep-review-state-reducer.vitest.ts` | Vitest | Dimension coverage with custom names. |
-| `../manual-testing-playbook/initialization-and-state-setup/custom-dimension-setup-and-universe.md` | Manual playbook | DRV-074: a configured custom dimension joins the review dimension set. |
-| `../manual-testing-playbook/review-depth-v2-rollout/stop-gate-custom-dimension-coverage.md` | Manual playbook | DRV-075: a covered custom dimension reaches the all-dimensions-clean stop. |
+| `.skilled/skills/system-deep-loop/deep-review/manual-testing-playbook/initialization-and-state-setup/custom-dimension-setup-and-universe.md` | Manual playbook | DRV-074: a configured custom dimension joins the review dimension set. |
+| `.skilled/skills/system-deep-loop/deep-review/manual-testing-playbook/review-depth-v2-rollout/stop-gate-custom-dimension-coverage.md` | Manual playbook | DRV-075: a covered custom dimension reaches the all-dimensions-clean stop. |
 
 ### Related
 

@@ -1,7 +1,7 @@
 ---
 title: "mcp-refero: SCREENS"
 description: "Feature catalog for the SCREENS category of the mcp-refero skill."
-version: 1.0.0.0
+version: 1.0.1.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -168,15 +168,15 @@ All four tools are READ-ONLY. Screen IDs are UUID strings, never numbers.
 
 | File | Layer | Role |
 |---|---|---|
-| `tool-surface.md` | Shared | Screen tool arguments, bounds, result shape, and the deprecated-argument negative knowledge |
-| `mcp-wiring.md` | Shared | Doubled-prefix callable rule and the discovery-first contract |
+| `references/tool-surface.md` | Shared | Screen tool arguments, bounds, result shape, and the deprecated-argument negative knowledge |
+| `references/mcp-wiring.md` | Shared | Doubled-prefix callable rule and the discovery-first contract |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/read-only/styles-funnel.md` | Manual playbook | Funnel ordering including the screens shortlist step |
-| `../manual-testing-playbook/pairing/design-pairing.md` | Manual playbook | Screen evidence pairs with sk-design-md-generator for a measured Style Reference before any design verdict |
+| `manual-testing-playbook/read-only/styles-funnel.md` | Manual playbook | Funnel ordering including the screens shortlist step |
+| `manual-testing-playbook/pairing/design-pairing.md` | Manual playbook | Screen evidence pairs with sk-design-md-generator for a measured Style Reference before any design verdict |
 
 ### Related
 

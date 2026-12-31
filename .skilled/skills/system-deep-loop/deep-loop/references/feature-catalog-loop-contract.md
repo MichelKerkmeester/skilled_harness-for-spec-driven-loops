@@ -1,7 +1,7 @@
 ---
 title: "deep-loop: LOOP CONTRACT"
 description: "Feature catalog for the LOOP CONTRACT category of the deep-loop skill."
-version: 1.0.2.0
+version: 1.0.3.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -53,7 +53,7 @@ The row must name a no-progress exit. The accepted wording includes `no-progress
 
 | File | Layer | Role |
 |---|---|---|
-| `loop-contract.md` | Contract | Documents the goal row, cap forms and no-progress exit. |
+| `.skilled/skills/system-deep-loop/deep-loop/references/loop-contract.md` | Contract | Documents the goal row, cap forms and no-progress exit. |
 | `.skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs` | Script | Finds the Decisions row and validates the shape, cap and exit. |
 | `.skilled/skills/system-deep-loop/deep-loop/scripts/loop-patterns.cjs` | Script | Implements the cap grammar and the no-progress exit pattern. |
 
@@ -63,7 +63,7 @@ The row must name a no-progress exit. The accepted wording includes `no-progress
 |---|---|---|
 | `.skilled/skills/system-deep-loop/deep-loop/scripts/tests/loop-patterns.test.cjs` | Automated test | Covers cap units, number forms, bound phrases and unreadable counts. |
 | `.skilled/skills/system-deep-loop/deep-loop/scripts/tests/loop.test.cjs` | Automated test | Covers missing rows, missing caps, missing exits and valid goal rows. |
-| `../../manual-testing-playbook/loop-mode/check-contract-shape.md` | Manual playbook | Exercises a valid goal row against the runner. |
+| `.skilled/skills/system-deep-loop/manual-testing-playbook/loop-mode/check-contract-shape.md` | Manual playbook | Exercises a valid goal row against the runner. |
 
 ### Related
 
@@ -98,7 +98,7 @@ An optional single line can name repeated items and their areas in the form `rep
 
 | File | Layer | Role |
 |---|---|---|
-| `loop-contract.md` | Contract | Documents the frontmatter, columns, item rules and verify requirement. |
+| `.skilled/skills/system-deep-loop/deep-loop/references/loop-contract.md` | Contract | Documents the frontmatter, columns, item rules and verify requirement. |
 | `.skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs` | Script | Parses the table, validates columns, ids, dependencies, cycles and repeat lines. |
 
 ### Validation And Tests
@@ -106,7 +106,7 @@ An optional single line can name repeated items and their areas in the form `rep
 | File | Type | Role |
 |---|---|---|
 | `.skilled/skills/system-deep-loop/deep-loop/scripts/tests/loop.test.cjs` | Automated test | Covers frontmatter, duplicate ids, unknown edges, cycles, empty cells and wrong columns. |
-| `../../manual-testing-playbook/loop-mode/check-contract-shape.md` | Manual playbook | Exercises a valid table with dependencies and a repeat line. |
+| `.skilled/skills/system-deep-loop/manual-testing-playbook/loop-mode/check-contract-shape.md` | Manual playbook | Exercises a valid table with dependencies and a repeat line. |
 
 ### Related
 
@@ -147,7 +147,7 @@ When one item hides its own repeated cycle, such as a review that repeats over s
 
 | File | Layer | Role |
 |---|---|---|
-| `loop-contract.md` | Contract | Documents the list, rotation and graph examples and the repeat line. |
+| `.skilled/skills/system-deep-loop/deep-loop/references/loop-contract.md` | Contract | Documents the list, rotation and graph examples and the repeat line. |
 | `.skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs` | Script | Applies the shape rules and repeat-line validation. |
 
 ### Validation And Tests
@@ -155,7 +155,7 @@ When one item hides its own repeated cycle, such as a review that repeats over s
 | File | Type | Role |
 |---|---|---|
 | `.skilled/skills/system-deep-loop/deep-loop/scripts/tests/loop.test.cjs` | Automated test | Covers list, rotation and graph acceptance, repeat-line refusals and dependency edges. |
-| `../../manual-testing-playbook/loop-mode/check-contract-shape.md` | Manual playbook | Checks a valid rotation and a list contract with a repeat line. |
+| `.skilled/skills/system-deep-loop/manual-testing-playbook/loop-mode/check-contract-shape.md` | Manual playbook | Checks a valid rotation and a list contract with a repeat line. |
 
 ### Related
 

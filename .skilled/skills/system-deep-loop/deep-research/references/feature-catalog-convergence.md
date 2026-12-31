@@ -1,7 +1,7 @@
 ---
 title: "deep-research: CONVERGENCE"
 description: "Feature catalog for the CONVERGENCE category of the deep-research skill."
-version: 1.14.8.0
+version: 1.14.9.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -62,17 +62,17 @@ The model is selective about which iterations count. `thought` iterations are ig
 
 | File | Layer | Role |
 |---|---|---|
-| `convergence/convergence.md` | Reference | Defines hard stops, weighted signals, stop-score threshold, and status handling. |
-| `state/state-format.md` | Reference | Defines the `convergenceSignals` payload written into iteration records. |
-| `protocol/loop-protocol.md` | Reference | Places the statistical vote inside the live loop order before guard evaluation. |
+| `.skilled/skills/system-deep-loop/deep-research/references/convergence/convergence.md` | Reference | Defines hard stops, weighted signals, stop-score threshold, and status handling. |
+| `.skilled/skills/system-deep-loop/deep-research/references/state/state-format.md` | Reference | Defines the `convergenceSignals` payload written into iteration records. |
+| `.skilled/skills/system-deep-loop/deep-research/references/protocol/loop-protocol.md` | Reference | Places the statistical vote inside the live loop order before guard evaluation. |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/convergence-and-recovery/composite-convergence-stop-behavior.md` | Manual playbook | Verifies weighted convergence behavior. |
-| `../manual-testing-playbook/convergence-and-recovery/insight-status-prevents-false-stuck.md` | Manual playbook | Verifies `insight` status prevents false stuck classification. |
-| `../manual-testing-playbook/convergence-and-recovery/thought-status-convergence-handling.md` | Manual playbook | Verifies `thought` iterations are excluded from convergence math. |
+| `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/convergence-and-recovery/composite-convergence-stop-behavior.md` | Manual playbook | Verifies weighted convergence behavior. |
+| `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/convergence-and-recovery/insight-status-prevents-false-stuck.md` | Manual playbook | Verifies `insight` status prevents false stuck classification. |
+| `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/convergence-and-recovery/thought-status-convergence-handling.md` | Manual playbook | Verifies `thought` iterations are excluded from convergence math. |
 
 ### Related
 
@@ -104,7 +104,7 @@ During convergence checking, a STOP candidate is blocked while the completed ite
 | File | Type | Role |
 |---|---|---|
 | `.skilled/skills/system-deep-loop/runtime/tests/unit/deep-research-convergence-floor.vitest.ts` | Vitest | Verifies config shape, floor behavior, and backward-compatible missing-field handling. |
-| `../manual-testing-playbook/convergence-and-recovery/anti-convergence-floor.md` | Manual playbook | Verifies the operator-visible floor and `convergenceMode` contract. |
+| `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/convergence-and-recovery/anti-convergence-floor.md` | Manual playbook | Verifies the operator-visible floor and `convergenceMode` contract. |
 
 ### Related
 
@@ -129,17 +129,17 @@ When the counter reaches the configured threshold, the recovery protocol classif
 
 | File | Layer | Role |
 |---|---|---|
-| `convergence/convergence.md` | Reference | Defines stuck counting, failure-mode classification, and recovery strategy selection. |
-| `protocol/loop-protocol.md` | Reference | Places stuck recovery in the live loop state machine. |
-| `../../../../agents/deep-research.md` | Agent | Defines recovery-mode behavior for the iteration agent when the dispatcher marks a run as recovery. |
+| `.skilled/skills/system-deep-loop/deep-research/references/convergence/convergence.md` | Reference | Defines stuck counting, failure-mode classification, and recovery strategy selection. |
+| `.skilled/skills/system-deep-loop/deep-research/references/protocol/loop-protocol.md` | Reference | Places stuck recovery in the live loop state machine. |
+| `.skilled/agents/deep-research.md` | Agent | Defines recovery-mode behavior for the iteration agent when the dispatcher marks a run as recovery. |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/convergence-and-recovery/stuck-recovery-widens-focus-and-continues.md` | Manual playbook | Verifies stuck recovery changes the approach and continues on renewed progress. |
-| `../manual-testing-playbook/convergence-and-recovery/insight-status-prevents-false-stuck.md` | Manual playbook | Verifies `insight` resets the stuck counter. |
-| `../manual-testing-playbook/convergence-and-recovery/thought-status-convergence-handling.md` | Manual playbook | Verifies `thought` does not increase the stuck counter. |
+| `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/convergence-and-recovery/stuck-recovery-widens-focus-and-continues.md` | Manual playbook | Verifies stuck recovery changes the approach and continues on renewed progress. |
+| `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/convergence-and-recovery/insight-status-prevents-false-stuck.md` | Manual playbook | Verifies `insight` resets the stuck counter. |
+| `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/convergence-and-recovery/thought-status-convergence-handling.md` | Manual playbook | Verifies `thought` does not increase the stuck counter. |
 
 ### Related
 
@@ -164,8 +164,8 @@ Guard failures are visible in the stop decision, not quiet side effects. converg
 
 | File | Layer | Role |
 |---|---|---|
-| `convergence/convergence.md` | Reference | Defines the legal-stop gate bundle and the source-diversity and focus-alignment rules. |
-| `protocol/loop-protocol.md` | Reference | Defines when the guards run and how blocked-stop events are persisted. |
+| `.skilled/skills/system-deep-loop/deep-research/references/convergence/convergence.md` | Reference | Defines the legal-stop gate bundle and the source-diversity and focus-alignment rules. |
+| `.skilled/skills/system-deep-loop/deep-research/references/protocol/loop-protocol.md` | Reference | Defines when the guards run and how blocked-stop events are persisted. |
 | `.skilled/commands/deep/assets/deep-research.yaml` | Workflow | Runs convergence.cjs with `--record-blocked-stop` (live run only; a dry run passes `--read-only` instead, so it appends no blocked-stop row, persists no snapshot and writes no observability event), which persists `blocked_stop` events, and logs failed guard names. Confirm mode adds approval gates. |
 | `.skilled/skills/system-deep-loop/deep-research/scripts/reduce-state.cjs` | Reducer | Surfaces blocked-stop history and recovery hints into strategy and dashboard outputs. |
 
@@ -173,10 +173,10 @@ Guard failures are visible in the stop decision, not quiet side effects. converg
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/convergence-and-recovery/quality-guard-source-diversity.md` | Manual playbook | Verifies the source-diversity guard blocks weakly sourced stops. |
-| `../manual-testing-playbook/convergence-and-recovery/quality-guard-focus-alignment.md` | Manual playbook | Verifies the focus-alignment guard catches drift from the original charter. |
-| `../manual-testing-playbook/convergence-and-recovery/quality-guard-no-single-weak-source.md` | Manual playbook | Verifies tentative single-source answers cannot close the loop. |
-| `../manual-testing-playbook/convergence-and-recovery/convergence-passes-guard-fails-override.md` | Manual playbook | Verifies guard failure turns a stop nomination into BLOCKED and records the blocked_stop row. |
+| `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/convergence-and-recovery/quality-guard-source-diversity.md` | Manual playbook | Verifies the source-diversity guard blocks weakly sourced stops. |
+| `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/convergence-and-recovery/quality-guard-focus-alignment.md` | Manual playbook | Verifies the focus-alignment guard catches drift from the original charter. |
+| `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/convergence-and-recovery/quality-guard-no-single-weak-source.md` | Manual playbook | Verifies tentative single-source answers cannot close the loop. |
+| `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/convergence-and-recovery/convergence-passes-guard-fails-override.md` | Manual playbook | Verifies guard failure turns a stop nomination into BLOCKED and records the blocked_stop row. |
 
 ### Related
 
@@ -201,7 +201,7 @@ The reducer consumes the newest `graph_convergence` event and surfaces its verdi
 
 | File | Layer | Role |
 |---|---|---|
-| `convergence/convergence.md` | Reference | Defines the graph-aware convergence model and graph-specific stop support signals. |
+| `.skilled/skills/system-deep-loop/deep-research/references/convergence/convergence.md` | Reference | Defines the graph-aware convergence model and graph-specific stop support signals. |
 | `.skilled/commands/deep/assets/deep-research.yaml` | Workflow | Runs convergence.cjs and appends `graph_convergence` events. Confirm mode adds approval gates. |
 | `.skilled/skills/system-deep-loop/deep-research/scripts/reduce-state.cjs` | Reducer | Reads the latest graph event and exposes graph score, decision, and blockers. |
 | `.skilled/skills/system-deep-loop/runtime/scripts/convergence.cjs` | CLI script | Produces the graph convergence verdict that the workflow records and the reducer consumes. |
@@ -211,8 +211,8 @@ The reducer consumes the newest `graph_convergence` event and surfaces its verdi
 | File | Type | Role |
 |---|---|---|
 | `.skilled/skills/system-spec-kit/runtime/cli/tests/graph-aware-stop.vitest.ts` | Vitest | Verifies graph convergence events reach the reducer and dashboard correctly. |
-| `../manual-testing-playbook/convergence-and-recovery/graph-convergence-signals.md` | Manual playbook | Verifies graph convergence signals are derived and exposed correctly. |
-| `../manual-testing-playbook/convergence-and-recovery/graph-aware-stop-gate.md` | Manual playbook | Verifies graph-aware stop gates can block or allow synthesis. |
+| `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/convergence-and-recovery/graph-convergence-signals.md` | Manual playbook | Verifies graph convergence signals are derived and exposed correctly. |
+| `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/convergence-and-recovery/graph-aware-stop-gate.md` | Manual playbook | Verifies graph-aware stop gates can block or allow synthesis. |
 
 ### Related
 
@@ -238,13 +238,13 @@ The workflow admits the exact reasons `composite_converged` and `all_questions_a
 | `.skilled/skills/system-deep-loop/deep-research/scripts/divergent-research-pivot.ts` | Mode adapter | Builds bounded research candidates and the three research seat mandates. |
 | `.skilled/skills/system-deep-loop/runtime/lib/deep-loop/divergent-pivot.ts` | Shared runtime | Owns the mechanics-only pivot transaction, event vocabulary, quorum, agreement, and artifact layout. |
 | `.skilled/skills/system-deep-loop/runtime/scripts/convergence.cjs` | Shared runtime | Validates the four-value convergence-mode enum without translating STOP decisions. |
-| `convergence/convergence.md` | Reference | Defines the operator-facing convergence-mode and cost contract. |
+| `.skilled/skills/system-deep-loop/deep-research/references/convergence/convergence.md` | Reference | Defines the operator-facing convergence-mode and cost contract. |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/convergence-and-recovery/divergent-convergence-mode.md` | Manual playbook | Verifies eligibility, hard boundaries, continuation, and existing-mode isolation. |
+| `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/convergence-and-recovery/divergent-convergence-mode.md` | Manual playbook | Verifies eligibility, hard boundaries, continuation, and existing-mode isolation. |
 
 ### Related
 
@@ -291,7 +291,7 @@ Fan-out lineages each receive a share of the seeded nodes. `runtime/scripts/fano
 
 | File | Layer | Role |
 |---|---|---|
-| `../../../../commands/deep/research.md` | Command doc | The `--depth-mode`, `--frontier-max-depth` and `--frontier-max-nodes` flag rows. |
+| `.skilled/commands/deep/research.md` | Command doc | The `--depth-mode`, `--frontier-max-depth` and `--frontier-max-nodes` flag rows. |
 | `.skilled/commands/deep/assets/deep-research.yaml` | Command workflow | The `depth_mode` input, the preflight check, the config keys and the `step_frontier_graph_upsert` frontier graph mirror. |
 | `.skilled/skills/system-deep-loop/deep-research/assets/deep-research-config.json` | Config | `antiConvergence.depthMode` and the `expansiveDepth` block. |
 | `.skilled/skills/system-deep-loop/runtime/scripts/frontier-admit.cjs` | Script | Seeds, admits and closes frontier nodes. Its `graph` command builds the frontier graph events through `buildFrontierGraphEvents`, its `block` command renders the FRONTIER prompt block and its `budget` command writes the derived seed budget into the mode config. |
@@ -312,15 +312,15 @@ Fan-out lineages each receive a share of the seeded nodes. `runtime/scripts/fano
 | `.skilled/skills/system-deep-loop/runtime/tests/unit/research-depth-mode-golden.vitest.ts` | Vitest | A default run keeps its output. |
 | `.skilled/skills/system-deep-loop/runtime/tests/unit/fanout-run.vitest.ts` | Vitest | The round-robin deal, the per-lineage store and the seed-share lineage budget. |
 | `.skilled/skills/system-deep-loop/runtime/tests/unit/fanout-merge.vitest.ts` | Vitest | The merged frontier and the partition guard. |
-| `../manual-testing-playbook/entry-points-and-modes/expansive-depth-flag-and-default-identity.md` | Manual playbook | DR-068: the flag defaults to `default` and a default run matches the baseline. |
-| `../manual-testing-playbook/initialization-and-state-setup/expansive-seed-writes-depth-one-nodes.md` | Manual playbook | DR-069: the seed writes depth-one nodes before iteration 1. |
-| `../manual-testing-playbook/iteration-execution-and-state-discipline/frontier-admission-prunes-with-reasons.md` | Manual playbook | DR-070: admission prunes each proposal with its reason. |
-| `../manual-testing-playbook/iteration-execution-and-state-discipline/frontier-focus-picks-shallowest-open-node.md` | Manual playbook | DR-071: Next Focus picks the shallowest open node. |
-| `../manual-testing-playbook/convergence-and-recovery/frontier-open-veto-holds-soft-stop.md` | Manual playbook | DR-072: an open frontier node turns a composite convergence stop into another iteration. |
-| `../manual-testing-playbook/fanout/fanout-frontier-partition-round-robin.md` | Manual playbook | DR-073: fan-out deals the seeded nodes round-robin. |
-| `../manual-testing-playbook/iteration-execution-and-state-discipline/frontier-graph-mirror-closes-unanswered-nodes.md` | Manual playbook | DR-074: the graph mirror closes unanswered nodes as claims. |
-| `../manual-testing-playbook/iteration-execution-and-state-discipline/frontier-band-budget-rolls-down.md` | Manual playbook | DR-075: a spent band closes its open nodes and an unspent share rolls down, never up. |
-| `../manual-testing-playbook/iteration-execution-and-state-discipline/frontier-dashboard-section.md` | Manual playbook | DR-076: the `6B. FRONTIER` dashboard section appears on an expansive run only. |
+| `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/entry-points-and-modes/expansive-depth-flag-and-default-identity.md` | Manual playbook | DR-068: the flag defaults to `default` and a default run matches the baseline. |
+| `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/initialization-and-state-setup/expansive-seed-writes-depth-one-nodes.md` | Manual playbook | DR-069: the seed writes depth-one nodes before iteration 1. |
+| `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/iteration-execution-and-state-discipline/frontier-admission-prunes-with-reasons.md` | Manual playbook | DR-070: admission prunes each proposal with its reason. |
+| `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/iteration-execution-and-state-discipline/frontier-focus-picks-shallowest-open-node.md` | Manual playbook | DR-071: Next Focus picks the shallowest open node. |
+| `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/convergence-and-recovery/frontier-open-veto-holds-soft-stop.md` | Manual playbook | DR-072: an open frontier node turns a composite convergence stop into another iteration. |
+| `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/fanout/fanout-frontier-partition-round-robin.md` | Manual playbook | DR-073: fan-out deals the seeded nodes round-robin. |
+| `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/iteration-execution-and-state-discipline/frontier-graph-mirror-closes-unanswered-nodes.md` | Manual playbook | DR-074: the graph mirror closes unanswered nodes as claims. |
+| `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/iteration-execution-and-state-discipline/frontier-band-budget-rolls-down.md` | Manual playbook | DR-075: a spent band closes its open nodes and an unspent share rolls down, never up. |
+| `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/iteration-execution-and-state-discipline/frontier-dashboard-section.md` | Manual playbook | DR-076: the `6B. FRONTIER` dashboard section appears on an expansive run only. |
 
 ### Related
 

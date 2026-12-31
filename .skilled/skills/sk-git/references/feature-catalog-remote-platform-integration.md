@@ -1,7 +1,7 @@
 ---
 title: "sk-git: REMOTE PLATFORM INTEGRATION"
 description: "Feature catalog for the REMOTE PLATFORM INTEGRATION category of the sk-git skill."
-version: 1.0.0.0
+version: 1.0.1.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -45,13 +45,13 @@ Cross-provider PR review triage (`gitlens_launchpad`), AI-organized commit compo
 
 | File | Layer | Role |
 |---|---|---|
-| `gitkraken-mcp-integration.md` | Shared | Tool selection guide, safety rules, full tool inventory, usage/error-handling examples |
+| `.skilled/skills/sk-git/references/gitkraken-mcp-integration.md` | Shared | Tool selection guide, safety rules, full tool inventory, usage/error-handling examples |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `gitkraken-mcp-integration.md` | Reference | No automated test or manual playbook scenario covers this integration yet |
+| `.skilled/skills/sk-git/references/gitkraken-mcp-integration.md` | Reference | No automated test or manual playbook scenario covers this integration yet |
 
 ### Related
 
@@ -85,14 +85,14 @@ Calls follow the pattern `github.github_{tool_name}({...})` inside `call_tool_ch
 
 | File | Layer | Role |
 |---|---|---|
-| `github-mcp-integration.md` | Shared | Tool selection guide, full tool inventory, usage/error-handling examples |
-| `finish-workflows.md` | Shared | PR creation as Option 2 of the finish workflow |
+| `.skilled/skills/sk-git/references/github-mcp-integration.md` | Shared | Tool selection guide, full tool inventory, usage/error-handling examples |
+| `.skilled/skills/sk-git/references/finish-workflows.md` | Shared | PR creation as Option 2 of the finish workflow |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/integration-and-pr/finish-create-pr-with-template.md` | Manual playbook | Exercises the push-and-PR flow this integration is invoked from (`gh` CLI path; no dedicated GitHub-MCP-tool scenario yet) |
+| `.skilled/skills/sk-git/manual-testing-playbook/integration-and-pr/finish-create-pr-with-template.md` | Manual playbook | Exercises the push-and-PR flow this integration is invoked from (`gh` CLI path; no dedicated GitHub-MCP-tool scenario yet) |
 
 ### Related
 

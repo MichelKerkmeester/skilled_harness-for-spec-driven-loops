@@ -1,7 +1,7 @@
 ---
 title: "mcp-figma: RENDER AND CREATE"
 description: "Feature catalog for the RENDER AND CREATE category of the mcp-figma skill."
-version: 1.0.1.0
+version: 1.0.2.0
 importance_tier: "important"
 contextType: "general"
 trigger_phrases:
@@ -63,14 +63,14 @@ Every verb in this area changes the Figma document and is MUTATING (with an ARBI
 
 | File | Layer | Role |
 |---|---|---|
-| `figma-cli-reference.md` | Shared | Render, create, layout, and generation verb surface |
-| `tool-surface.md` | Shared | MUTATING, DESTRUCTIVE, and ARBITRARY gating taxonomy |
+| `references/figma-cli-reference.md` | Shared | Render, create, layout, and generation verb surface |
+| `references/tool-surface.md` | Shared | MUTATING, DESTRUCTIVE, and ARBITRARY gating taxonomy |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/safety-gate/destructive-verb-refused.md` | Manual playbook | The gate that authoring and destructive verbs share, proven via negative control |
+| `manual-testing-playbook/safety-gate/destructive-verb-refused.md` | Manual playbook | The gate that authoring and destructive verbs share, proven via negative control |
 
 ### Related
 

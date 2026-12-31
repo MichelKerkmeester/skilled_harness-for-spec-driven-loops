@@ -1,7 +1,7 @@
 ---
 title: "mcp-aside-devtools: MCP"
 description: "Feature catalog for the MCP category of the mcp-aside-devtools skill."
-version: 1.0.4.0
+version: 1.0.5.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -53,22 +53,22 @@ Constraints: on builds before 2.x a fresh `aside mcp` process could answer `This
 
 | File | Layer | Role |
 |---|---|---|
-| `mcp-wiring.md` | Shared | Transport, the three modes, handshake, rediscovery mandate, profile selection, registered-manual shape |
+| `references/mcp-wiring.md` | Shared | Transport, the three modes, handshake, rediscovery mandate, profile selection, registered-manual shape |
 | `references/discovery-fixture-2026-12-06.json` | Evidence fixture | Recorded handshake and tool inventories for the default and memory modes |
-| `../assets/utcp-aside-manual.md` | Asset | Byte-true snapshot of the registered manual plus post-registration checklist |
-| `../mcp-servers/aside-mcp/README.md` | Server package | Registration pointer and remaining discovery steps |
+| `assets/utcp-aside-manual.md` | Asset | Byte-true snapshot of the registered manual plus post-registration checklist |
+| `mcp-servers/aside-mcp/README.md` | Server package | Registration pointer and remaining discovery steps |
 | `examples/mcp-handshake-probe.sh` | Example | Initialize and tools/list probe with clean process shutdown |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/mcp-transport/mcp-handshake.md` | Manual playbook | ASD-008 stdio initialize handshake |
-| `../manual-testing-playbook/mcp-transport/tools-list-discovery.md` | Manual playbook | ASD-009 runtime inventory discovery with drift reporting |
-| `../manual-testing-playbook/mcp-transport/four-tool-inventory.md` | Manual playbook | ASD-024 four-tool default inventory check |
-| `../manual-testing-playbook/mcp-transport/memory-mode-discovery.md` | Manual playbook | ASD-025 memory-mode inventory check |
-| `../manual-testing-playbook/mcp-transport/unbound-profile-error.md` | Manual playbook | ASD-010 binding state and PROFILE_UNBOUND classification |
-| `../manual-testing-playbook/mcp-transport/code-mode-discovery.md` | Manual playbook | ASD-011 Code Mode callable confirmation against the registered manual |
+| `manual-testing-playbook/mcp-transport/mcp-handshake.md` | Manual playbook | ASD-008 stdio initialize handshake |
+| `manual-testing-playbook/mcp-transport/tools-list-discovery.md` | Manual playbook | ASD-009 runtime inventory discovery with drift reporting |
+| `manual-testing-playbook/mcp-transport/four-tool-inventory.md` | Manual playbook | ASD-024 four-tool default inventory check |
+| `manual-testing-playbook/mcp-transport/memory-mode-discovery.md` | Manual playbook | ASD-025 memory-mode inventory check |
+| `manual-testing-playbook/mcp-transport/unbound-profile-error.md` | Manual playbook | ASD-010 binding state and PROFILE_UNBOUND classification |
+| `manual-testing-playbook/mcp-transport/code-mode-discovery.md` | Manual playbook | ASD-011 Code Mode callable confirmation against the registered manual |
 
 ### Related
 

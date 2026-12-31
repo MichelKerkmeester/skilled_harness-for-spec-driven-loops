@@ -1,7 +1,7 @@
 ---
 title: "mcp-refero: FLOWS"
 description: "Feature catalog for the FLOWS category of the mcp-refero skill."
-version: 1.0.0.0
+version: 1.0.1.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -103,14 +103,14 @@ Both tools are READ-ONLY. Flow IDs are **numeric**, the only numeric layer; styl
 
 | File | Layer | Role |
 |---|---|---|
-| `tool-surface.md` | Shared | Flow tool arguments, the numeric-ID rule, and the sparse-flow discipline |
-| `mcp-wiring.md` | Shared | Doubled-prefix callable rule and the discovery-first contract |
+| `references/tool-surface.md` | Shared | Flow tool arguments, the numeric-ID rule, and the sparse-flow discipline |
+| `references/mcp-wiring.md` | Shared | Doubled-prefix callable rule and the discovery-first contract |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/read-only/flow-detail.md` | Manual playbook | A numeric-ID flow detail returns ordered steps read-only |
+| `manual-testing-playbook/read-only/flow-detail.md` | Manual playbook | A numeric-ID flow detail returns ordered steps read-only |
 
 ### Related
 

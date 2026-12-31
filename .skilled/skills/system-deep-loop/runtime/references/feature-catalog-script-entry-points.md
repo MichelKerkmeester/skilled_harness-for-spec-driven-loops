@@ -1,7 +1,7 @@
 ---
 title: "runtime/: SCRIPT ENTRY POINTS"
 description: "Feature catalog for the SCRIPT ENTRY POINTS category of the runtime skill."
-version: 1.4.9.0
+version: 1.4.10.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -326,7 +326,7 @@ A research admission also appends one row to `inbox.jsonl` with `origin` `fronti
 
 `checkProposal` runs seven checks in a fixed order. The first one that fails prunes the proposal, and its name becomes the prune reason.
 
-1. `relevance` fails a proposal with no question, no evidence or no usable scope. It also fails a parent that is not in the store or was pruned, and a question, or any scope entry, longer than 500 characters. Before the checks run, admission replaces every control character (U+0000-U+001F, U+007F) in the question and scope with a space and collapses repeated spaces, so the stored row, the focus line and the inbox text never carry a newline. On review, a file-list target narrows relevance to scopes inside that target: every word of a scope entry must lie inside, so free text after an in-target path fails. A target that holds a revision range (`base..tip` or `base...tip`) anywhere, even with a label around it such as `commit range base..tip (label)`, narrows it to the files the range touches, read from `reviewScopeFiles` as one list or as named lists by kind. An open-ended range such as `main..`, `..HEAD` or `origin/main...` reads as a range. A token with a `feature-catalog.md` or `/..` path segment is never read as a range. A token that names a file or directory on disk, resolved against the working directory, is a path, so an existing `docs/notes..v2.md` is not a range, while slashed refs such as `origin/main..HEAD` or `feature/x...main` still are. A missing path of that shape reads as a range. A `.` or `feature-catalog.md` target names the repo root, which holds every path that does not climb out of it, and a glob entry such as `src/**/*.ts` is bounded by the directory before its first glob segment.
+1. `relevance` fails a proposal with no question, no evidence or no usable scope. It also fails a parent that is not in the store or was pruned, and a question, or any scope entry, longer than 500 characters. Before the checks run, admission replaces every control character (U+0000-U+001F, U+007F) in the question and scope with a space and collapses repeated spaces, so the stored row, the focus line and the inbox text never carry a newline. On review, a file-list target narrows relevance to scopes inside that target: every word of a scope entry must lie inside, so free text after an in-target path fails. A target that holds a revision range (`base..tip` or `base...tip`) anywhere, even with a label around it such as `commit range base..tip (label)`, narrows it to the files the range touches, read from `reviewScopeFiles` as one list or as named lists by kind. An open-ended range such as `main..`, `..HEAD` or `origin/main...` reads as a range. A token with a `../` or `/..` path segment is never read as a range. A token that names a file or directory on disk, resolved against the working directory, is a path, so an existing `docs/notes..v2.md` is not a range, while slashed refs such as `origin/main..HEAD` or `feature/x...main` still are. A missing path of that shape reads as a range. A `.` or `./` target names the repo root, which holds every path that does not climb out of it, and a glob entry such as `src/**/*.ts` is bounded by the directory before its first glob segment.
 2. `dedupe` fails a question whose normalized key matches any stored node, in any status, or any known text. The key is NFKC-normalized and lowercased, keeps the letters, digits and combining marks of every script, and collapses every other run to one space. A leading id such as `Q3:` or `F-1-001:` is dropped before the match.
 3. `depth` fails a proposal past `maxDepth`.
 4. `fanout` fails a parent that already holds its child cap.
@@ -368,7 +368,7 @@ The implementation is source-backed and covered by runtime-owned tests under `.s
 |---|---|---|
 | `tests/unit/frontier-admit.vitest.ts` | Unit | Check order and prune reasons, seeding, close, graph projection, block rendering, focus-file block CLI with shell metacharacters, proposal text limits, torn-row warning, budget CLI, node cap and seed budget. |
 | `tests/unit/frontier-admit-review.vitest.ts` | Unit | Review target relevance including commit range with surrounding text, review seeding and root cap, review block and the dimension-scaled budget. |
-| `../manual-testing-playbook/script-entry-points/frontier-admit-script.md` | Manual playbook | DLR-065: the CLI seeds, admits with a prune reason, closes and refuses to revive a pruned node. |
+| `manual-testing-playbook/script-entry-points/frontier-admit-script.md` | Manual playbook | DLR-065: the CLI seeds, admits with a prune reason, closes and refuses to revive a pruned node. |
 
 ### Related
 

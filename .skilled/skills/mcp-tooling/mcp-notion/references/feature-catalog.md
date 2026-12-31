@@ -2,7 +2,7 @@
 title: "mcp-notion: Feature Catalog"
 description: "Current-state capability inventory for the mcp-notion mode — 24 official Notion MCP tools across 6 domains, 5 direct-API gap fills, and the Notion knowledge layer the mode encodes."
 last_updated: "2026-08-21"
-version: 0.1.2.0
+version: 0.1.3.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -27,7 +27,7 @@ Use this catalog as the canonical inventory for the live `mcp-notion` feature su
 
 The `mcp-notion` mode routes Notion work across two backends (§2) and one direct-API escape hatch (§9): the **official Notion MCP** — `@notionhq/notion-mcp-server` (v2.5.x, **24 tools**), registered as the `notion` manual in `.utcp_config.json` and invoked via Code Mode `call_tool_chain({ code: "..." })` — covers all CRUD across pages, blocks, databases/data sources, comments, users, and search; **direct Notion REST calls** fill the 5 capabilities the MCP does not expose.
 
-> **Verification posture.** The tool counts below reflect a source-confirmed inventory of `@notionhq/notion-mcp-server` v2.5.1 (24 tools, 6 domains) — see `mcp-tools.md` for the full per-tool table and its verification status. Exact registered tool identifiers vary between the local stdio server (`create-a-page`, `retrieve-a-page`, …) and the remote server (`notion-create-pages`, …). **Confirm every tool name live** with `list_tools()` / `tool_info()` before composing a `call_tool_chain` — do not guess names from this catalog. The Notion API 2.0.0 migrated to **data sources** as the primary abstraction (replacing "databases"); markdown round-trip tools require API `2026-03-11`, most other tools pin `2025-09-03`.
+> **Verification posture.** The tool counts below reflect a source-confirmed inventory of `@notionhq/notion-mcp-server` v2.5.1 (24 tools, 6 domains) — see `../references/mcp-tools.md` for the full per-tool table and its verification status. Exact registered tool identifiers vary between the local stdio server (`create-a-page`, `retrieve-a-page`, …) and the remote server (`notion-create-pages`, …). **Confirm every tool name live** with `list_tools()` / `tool_info()` before composing a `call_tool_chain` — do not guess names from this catalog. The Notion API 2.0.0 migrated to **data sources** as the primary abstraction (replacing "databases"); markdown round-trip tools require API `2026-03-11`, most other tools pin `2025-09-03`.
 
 | Metric | Value |
 |--------|-------|

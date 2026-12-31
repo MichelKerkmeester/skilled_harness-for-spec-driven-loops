@@ -1,7 +1,7 @@
 ---
 title: "mcp-aside-devtools: TASK"
 description: "Feature catalog for the TASK category of the mcp-aside-devtools skill."
-version: 1.0.2.0
+version: 1.0.3.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -68,16 +68,16 @@ Evidence. No agent task was started on 2.26.1206.512 in this pass. The lane rest
 
 | File | Layer | Role |
 |---|---|---|
-| `aside-cli-reference.md` | Shared | Verified 2.x command surface, run options and boundary rules |
-| `session-management.md` | Shared | Session layers, the resume/steer/stop controls and the permission modes |
+| `references/aside-cli-reference.md` | Shared | Verified 2.x command surface, run options and boundary rules |
+| `references/session-management.md` | Shared | Session layers, the resume/steer/stop controls and the permission modes |
 | `examples/agent-task-session.sh` | Example | Agent-task workflow with `aside session resume` continuation |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/agent-task/direct-task.md` | Manual playbook | ASD-004 direct natural-language task end-to-end |
-| `../manual-testing-playbook/agent-task/session-continuation.md` | Manual playbook | ASD-005 session continuation with prior context |
+| `manual-testing-playbook/agent-task/direct-task.md` | Manual playbook | ASD-004 direct natural-language task end-to-end |
+| `manual-testing-playbook/agent-task/session-continuation.md` | Manual playbook | ASD-005 session continuation with prior context |
 
 ### Related
 
@@ -120,15 +120,15 @@ A run that may need steering starts with `aside exec --agent other --title "<sho
 
 | File | Layer | Role |
 |---|---|---|
-| `aside-cli-reference.md` | Shared | The `aside session` commands, the result contract and the retry rule after a timeout |
-| `session-management.md` | Shared | Session state layers, the save-sessions setting and the local-host limit on steer, queue and delete |
+| `references/aside-cli-reference.md` | Shared | The `aside session` commands, the result contract and the retry rule after a timeout |
+| `references/session-management.md` | Shared | Session state layers, the save-sessions setting and the local-host limit on steer, queue and delete |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/agent-task/session-inspect-stop.md` | Manual playbook | ASD-022 inspect and stop a session after a timeout |
-| `../manual-testing-playbook/agent-task/session-continuation.md` | Manual playbook | ASD-005 session continuation with prior context |
+| `manual-testing-playbook/agent-task/session-inspect-stop.md` | Manual playbook | ASD-022 inspect and stop a session after a timeout |
+| `manual-testing-playbook/agent-task/session-continuation.md` | Manual playbook | ASD-005 session continuation with prior context |
 
 ### Related
 
@@ -173,16 +173,16 @@ Evidence. `aside host status` was recorded on 2.26.1206.512 on 2026-12-06, read-
 
 | File | Layer | Role |
 |---|---|---|
-| `aside-cli-reference.md` | Shared | The `aside host` and `aside login` commands, the `--host` values and the session commands that accept a remote host |
-| `session-management.md` | Shared | The host state layer and the plan and setting Remote Control needs |
-| `troubleshooting.md` | Shared | `REMOTE_HOST_OFFLINE`, the profile-binding rule and the Linux host with no local Aside app |
+| `references/aside-cli-reference.md` | Shared | The `aside host` and `aside login` commands, the `--host` values and the session commands that accept a remote host |
+| `references/session-management.md` | Shared | The host state layer and the plan and setting Remote Control needs |
+| `references/troubleshooting.md` | Shared | `REMOTE_HOST_OFFLINE`, the profile-binding rule and the Linux host with no local Aside app |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/agent-task/host-list-status.md` | Manual playbook | ASD-029 host status and host list, read-only |
-| `../manual-testing-playbook/cli-lifecycle/account-status.md` | Manual playbook | ASD-003 account status |
+| `manual-testing-playbook/agent-task/host-list-status.md` | Manual playbook | ASD-029 host status and host list, read-only |
+| `manual-testing-playbook/cli-lifecycle/account-status.md` | Manual playbook | ASD-003 account status |
 
 No scenario runs a session on a remote host, because the setup is the operator's.
 

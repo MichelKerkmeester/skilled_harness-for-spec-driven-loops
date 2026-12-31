@@ -1,7 +1,7 @@
 ---
 title: "mcp-chrome-devtools: AUTOMATION AND PERFORMANCE"
 description: "Feature catalog for the AUTOMATION AND PERFORMANCE category of the mcp-chrome-devtools skill."
-version: 1.0.2.0
+version: 1.0.3.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -33,20 +33,20 @@ examples/performance-baseline.sh — metrics, HAR, screenshot, console, and DOM 
 
 Built on `bdg cdp Performance.enable` / `Performance.getMetrics` plus HAR export and screenshot capture. Use before/after an optimization and diff the `TaskDuration` metric with `jq`, or run in CI for pre-deployment validation.
 
-The script writes under the temp folder by default, because the HAR file and screenshot can hold session secrets (../SKILL.md ALWAYS rule 7). Pass an output folder that the repository ignores to keep the results.
+The script writes under the temp folder by default, because the HAR file and screenshot can hold session secrets (SKILL.md ALWAYS rule 7). Pass an output folder that the repository ignores to keep the results.
 
 ### Implementation
 
 | File | Layer | Role |
 |------|-------|------|
 | `examples/performance-baseline.sh` | Script | The production baseline workflow |
-| `cdp-patterns.md` §4, §8 | Reference | Performance domain patterns and monitoring pipeline |
+| `references/cdp-patterns.md` §4, §8 | Reference | Performance domain patterns and monitoring pipeline |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |------|------|------|
-| `../examples/README.md` §3.1 | Manual playbook | Usage, captured outputs, and use cases |
+| `examples/README.md` §3.1 | Manual playbook | Usage, captured outputs, and use cases |
 
 ### Related
 
@@ -68,13 +68,13 @@ Thresholds are configurable in the script (`MAX_LAYOUT_COUNT`, `MAX_RECALC_COUNT
 | File | Layer | Role |
 |------|-------|------|
 | `examples/animation-testing.sh` | Script | The assertion workflow |
-| `cdp-patterns.md` §4 | Reference | Performance metrics collection under the hood |
+| `references/cdp-patterns.md` §4 | Reference | Performance metrics collection under the hood |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |------|------|------|
-| `../examples/README.md` §3.2, §5 | Manual playbook | Usage, thresholds, exit codes, customization |
+| `examples/README.md` §3.2, §5 | Manual playbook | Usage, thresholds, exit codes, customization |
 
 ### Related
 
@@ -85,7 +85,7 @@ Thresholds are configurable in the script (`MAX_LAYOUT_COUNT`, `MAX_RECALC_COUNT
 
 examples/multi-viewport-test.sh — desktop/laptop/tablet/mobile rendering with per-viewport captures.
 
-`./multi-viewport-test.sh [url] [selector] [trigger-class]` tests page rendering across desktop (1920x1080), laptop (1366x768), tablet (768x1024), mobile (375x667), and mobile large (414x896), capturing per-viewport screenshots, metrics and console logs. A missing selector exits `1`. Each viewport is set with `bdg cdp Emulation.setDeviceMetricsOverride --params '<json>'`, and a console error read from `bdg console --list --json` fails that viewport (see `../examples/README.md` §3.3).
+`./multi-viewport-test.sh [url] [selector] [trigger-class]` tests page rendering across desktop (1920x1080), laptop (1366x768), tablet (768x1024), mobile (375x667), and mobile large (414x896), capturing per-viewport screenshots, metrics and console logs. A missing selector exits `1`. Each viewport is set with `bdg cdp Emulation.setDeviceMetricsOverride --params '<json>'`, and a console error read from `bdg console --list --json` fails that viewport (see `examples/README.md` §3.3).
 
 ### How It Works
 
@@ -96,13 +96,13 @@ Viewports are driven by `bdg cdp Emulation.setDeviceMetricsOverride` with `mobil
 | File | Layer | Role |
 |------|-------|------|
 | `examples/multi-viewport-test.sh` | Script | The viewport matrix workflow |
-| `cdp-patterns.md` §4 | Reference | Device metrics override pattern |
+| `references/cdp-patterns.md` §4 | Reference | Device metrics override pattern |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |------|------|------|
-| `../examples/README.md` §3.3, §4 | Manual playbook | Viewport list, outputs, visual-diff workflow |
+| `examples/README.md` §3.3, §4 | Manual playbook | Viewport list, outputs, visual-diff workflow |
 
 ### Related
 
@@ -115,7 +115,7 @@ Exit-code driven chaining of the example scripts with set -e and trap cleanup fo
 
 All three example scripts return semantic exit codes, so a CI job chains them under `set -e`: baseline capture, animation assertions, then the viewport matrix — failing the pipeline on the first assertion miss.
 
-The viewport matrix also fails on a console error, read from `bdg console --list --json` (see `../examples/README.md` §3.3).
+The viewport matrix also fails on a console error, read from `bdg console --list --json` (see `examples/README.md` §3.3).
 
 ### How It Works
 
@@ -125,15 +125,15 @@ The scripts use configurable thresholds for automated validation and timestamped
 
 | File | Layer | Role |
 |------|-------|------|
-| `../examples/README.md` §4 | Guide | ci-visual-tests chaining pattern |
-| `../INSTALL-GUIDE.md` §4 | Guide | CI/CD security flags |
-| `session-management.md` §9 | Reference | Trap-based cleanup the scripts rely on |
+| `examples/README.md` §4 | Guide | ci-visual-tests chaining pattern |
+| `INSTALL-GUIDE.md` §4 | Guide | CI/CD security flags |
+| `references/session-management.md` §9 | Reference | Trap-based cleanup the scripts rely on |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |------|------|------|
-| `../examples/README.md` §3 | Manual playbook | Per-script exit-code contracts |
+| `examples/README.md` §3 | Manual playbook | Per-script exit-code contracts |
 
 ### Related
 

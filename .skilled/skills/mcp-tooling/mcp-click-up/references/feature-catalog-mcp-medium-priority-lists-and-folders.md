@@ -1,7 +1,7 @@
 ---
 title: "mcp-click-up: OFFICIAL CLICKUP MCP: MEDIUM PRIORITY (27 TOOLS)"
 description: "Feature catalog for the OFFICIAL CLICKUP MCP: MEDIUM PRIORITY (27 TOOLS) category of the mcp-click-up skill."
-version: 1.1.0.0
+version: 1.1.1.0
 importance_tier: "normal"
 contextType: "implementation"
 trigger_phrases:
@@ -68,7 +68,7 @@ All four of `name`, `parent`, `visibility` and `create_page` are required. `pare
 
 | File | Type | Role |
 |------|------|------|
-| `../manual-testing-playbook/mcp-documents/create-document.md` | Manual playbook | Scenario that exercises this tool |
+| `manual-testing-playbook/mcp-documents/create-document.md` | Manual playbook | Scenario that exercises this tool |
 
 ### Related
 
@@ -109,7 +109,7 @@ Pass `name` and `space_id` or `space_name`. For a list inside a folder, use `cli
 
 | File | Type | Role |
 |------|------|------|
-| `../manual-testing-playbook/mcp-structure/create-list.md` | Manual playbook | Scenario that exercises this tool |
+| `manual-testing-playbook/mcp-structure/create-list.md` | Manual playbook | Scenario that exercises this tool |
 
 ### Related
 

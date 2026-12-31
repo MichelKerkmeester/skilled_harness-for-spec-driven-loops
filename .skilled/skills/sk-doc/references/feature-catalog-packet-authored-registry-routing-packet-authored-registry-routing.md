@@ -1,7 +1,7 @@
 ---
 title: "sk-doc: PACKET ROUTING"
 description: "Each of the hub's thirteen packets owns a single `Keyword triggers:` line as the source of truth for its routing vocabulary. Modes and packets are separately addressable: the `sk-create-skill` packet backs two modes (`sk-create-skill` and `sk-create-skill-parent`), so the fourteen workflow modes span thirteen packets rather than mapping one-to-one. `mode-registry.json` and `hub-router.json` are synchronized runtime projections, not an independently-maintained second source."
-version: 2.1.2.0
+version: 2.1.3.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -37,7 +37,7 @@ Because each packet's `Keyword triggers:` line is authored at the packet, adding
 
 | File | Layer | Role |
 |---|---|---|
-| `../SKILL.md` | Shared | States the packet-authored/registry-projected contract and the discriminator. |
+| `.skilled/skills/sk-doc/SKILL.md` | Shared | States the packet-authored/registry-projected contract and the discriminator. |
 | `.skilled/skills/sk-doc/mode-registry.json` | Shared | Synchronized runtime projection of all thirteen packets. |
 | `.skilled/skills/sk-doc/hub-router.json` | Shared | Router signal data consumed alongside the registry. |
 

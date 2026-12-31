@@ -1,7 +1,7 @@
 ---
 title: "sk-code: QUALITY GATE"
 description: "Feature catalog for the QUALITY GATE category of the sk-code skill."
-version: 1.0.5.0
+version: 1.0.6.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -61,7 +61,7 @@ The scanner in `scanner.py` carries open constructs across lines while `construc
 | `.skilled/skills/sk-code/sk-code-quality/scripts/lib/comment_hygiene/constructs.py` | Shared | String, raw-string, multi-line and interpolation skippers with nested-string and depth guards |
 | `.skilled/skills/sk-code/sk-code-quality/scripts/lib/comment_hygiene/families.py` | Shared | The comment-family table loader that validates the Swift nested-comment, raw-string and interpolation flags |
 | `.skilled/skills/sk-code/sk-code-quality/scripts/lib/comment_hygiene/scanner.py` | Shared | The line scanner and its multi-line state, including Swift interpolation frames |
-| `../sk-code-quality/references/runner-contract.md` | Shared | The CLI, exit codes, states, verdict schema and envelope grammar |
+| `.skilled/skills/sk-code/sk-code-quality/references/runner-contract.md` | Shared | The CLI, exit codes, states, verdict schema and envelope grammar |
 
 ### Validation And Tests
 
@@ -72,7 +72,7 @@ The scanner in `scanner.py` carries open constructs across lines while `construc
 | `.skilled/skills/sk-code/sk-code-quality/scripts/tests/quality-gate-explain-and-overrides.test.cjs` | Node test | The multi-file explain output |
 | `.skilled/skills/sk-code/sk-code-quality/scripts/tests/parallel-node-check.test.cjs` | Node test | The parse-floor pool |
 | `.skilled/skills/sk-code/sk-code-quality/scripts/tests/check-comment-hygiene.test.sh` | Automated test | The comment-hygiene checker, including the Swift comment, string and interpolation fixtures |
-| `../sk-code-quality/manual-testing-playbook/quality-gate/swift-comment-hygiene.md` | Manual playbook | CQ-024, the Swift comment-hygiene scenario |
+| `.skilled/skills/sk-code/sk-code-quality/manual-testing-playbook/quality-gate/swift-comment-hygiene.md` | Manual playbook | CQ-024, the Swift comment-hygiene scenario |
 
 ### Related
 
@@ -110,7 +110,7 @@ A configured check runs only from a trusted config: the operator named the file 
 | `.skilled/skills/sk-code/sk-code-quality/scripts/lib/quality-config.cjs` | Shared | Discovery, validation and the merge over the base layer |
 | `.skilled/skills/sk-code/sk-code-quality/assets/quality-defaults.json` | Shared | The shipped base layer |
 | `.skilled/skills/sk-code/sk-code-quality/assets/quality-config.template.json` | Shared | The template the doctor fills on init |
-| `../sk-code-quality/references/quality-config.md` | Shared | The schema, discovery order, error codes and trust boundary |
+| `.skilled/skills/sk-code/sk-code-quality/references/quality-config.md` | Shared | The schema, discovery order, error codes and trust boundary |
 
 ### Validation And Tests
 
@@ -165,7 +165,7 @@ A quality run reads the section of every checklist it loads through the same lin
 
 | File | Layer | Role |
 |---|---|---|
-| `../shared/references/universal/rule-overrides.md` | Shared | The contract: section format, ids, hard floor, precedence and how an override is recorded |
+| `.skilled/skills/sk-code/shared/references/universal/rule-overrides.md` | Shared | The contract: section format, ids, hard floor, precedence and how an override is recorded |
 | `.skilled/skills/sk-code/shared/references/universal/rule-overrides.json` | Shared | The hard floor as data, read by the linter and the config check |
 | `.skilled/skills/sk-code/shared/scripts/check-rule-overrides.cjs` | Script | The linter, the only path through which a mode reads a section |
 | `.skilled/skills/sk-code/shared/scripts/lib/rule-registry.cjs` | Script | The rule ids a row may name, read from the documents that declare them |
@@ -181,8 +181,8 @@ A quality run reads the section of every checklist it loads through the same lin
 | `.skilled/skills/sk-code/shared/scripts/tests/rule-registry.test.cjs` | Node test | The registry's derivation and its refusal to shrink unnoticed |
 | `.skilled/skills/sk-code/sk-code-quality/scripts/tests/quality-config-hygiene.test.cjs` | Node test | The `disableRules` cases and the hygiene values a config may not carry |
 | `.skilled/skills/sk-code/sk-code-quality/scripts/tests/quality-gate-explain-and-overrides.test.cjs` | Node test | The explain output and the run's refusal, recording and conflict cases |
-| `../sk-code-quality/manual-testing-playbook/quality-gate/disabled-hygiene-rules.md` | Manual playbook | CQ-012, a repository that switches a hygiene rule off |
-| `../sk-code-quality/manual-testing-playbook/quality-gate/floor-override-refused.md` | Manual playbook | CQ-013, a floor row and a fixed hygiene id refused |
+| `.skilled/skills/sk-code/sk-code-quality/manual-testing-playbook/quality-gate/disabled-hygiene-rules.md` | Manual playbook | CQ-012, a repository that switches a hygiene rule off |
+| `.skilled/skills/sk-code/sk-code-quality/manual-testing-playbook/quality-gate/floor-override-refused.md` | Manual playbook | CQ-013, a floor row and a fixed hygiene id refused |
 
 ### Related
 

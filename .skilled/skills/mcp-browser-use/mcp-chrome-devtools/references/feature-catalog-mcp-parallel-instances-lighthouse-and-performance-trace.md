@@ -1,7 +1,7 @@
 ---
 title: "mcp-chrome-devtools: MCP PARALLEL INSTANCES"
 description: "lighthouse_audit scores accessibility, SEO and best practices but excludes performance; Core Web Vitals and load timing come from the performance trace tools. Both run only in the MCP lane through Code Mode."
-version: 1.0.3.0
+version: 1.0.4.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -34,15 +34,15 @@ Call the tools through `call_tool_chain()` with the manual namespace, for exampl
 
 | File | Layer | Role |
 |------|-------|------|
-| `../SKILL.md` | MCP | Lane choice: the CLI first, the MCP for capabilities the CLI does not ship |
-| `../assets/utcp-chrome-devtools-manuals.md` | Config | Registered `chrome_devtools_1`, `chrome_devtools_2`, `chrome_devtools_live` and `chrome_devtools_headless` manuals |
+| `SKILL.md` | MCP | Lane choice: the CLI first, the MCP for capabilities the CLI does not ship |
+| `assets/utcp-chrome-devtools-manuals.md` | Config | Registered `chrome_devtools_1`, `chrome_devtools_2`, `chrome_devtools_live` and `chrome_devtools_headless` manuals |
 | `../mcp-aside-devtools/references/discovery-fixture-2026-07-16.json` | Evidence | A `list_tools()` snapshot that lists `lighthouse_audit` and the three trace tools |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |------|------|------|
-| `../../manual-testing-playbook/hub-routing/lighthouse-performance-audit.md` | Manual playbook | Routing only: MT-013 proves a Lighthouse request reaches this mode. No scenario runs the audit or a trace yet |
+| `../manual-testing-playbook/hub-routing/lighthouse-performance-audit.md` | Manual playbook | Routing only: MT-013 proves a Lighthouse request reaches this mode. No scenario runs the audit or a trace yet |
 
 ### Related
 

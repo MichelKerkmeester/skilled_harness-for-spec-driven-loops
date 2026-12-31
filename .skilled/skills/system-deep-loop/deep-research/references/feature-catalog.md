@@ -1,7 +1,7 @@
 ---
 title: "deep-research: Feature Catalog"
 description: "Unified reference combining the complete feature inventory and current-reality reference for the deep-research autonomous research loop."
-version: 1.14.18.0
+version: 1.14.19.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -37,7 +37,7 @@ See [feature-catalog-loop-lifecycle.md](feature-catalog-loop-lifecycle.md#initia
 ### Iteration dispatch
 
 Runs one fresh-context research cycle through the LEAF agent and reducer sync path.
-The loop reads config, JSONL state, and strategy state, generates a compact state summary, checks the pause sentinel, and dispatches `../../../../agents/deep-research.md` for one iteration only. After the agent writes the iteration file and appends one JSONL line, the workflow runs the reducer to refresh `findings-registry.json`, the machine-owned strategy sections, and the dashboard.
+The loop reads config, JSONL state, and strategy state, generates a compact state summary, checks the pause sentinel, and dispatches `.skilled/agents/deep-research.md` for one iteration only. After the agent writes the iteration file and appends one JSONL line, the workflow runs the reducer to refresh `findings-registry.json`, the machine-owned strategy sections, and the dashboard.
 
 See [feature-catalog-loop-lifecycle.md](feature-catalog-loop-lifecycle.md#iteration-dispatch)
 

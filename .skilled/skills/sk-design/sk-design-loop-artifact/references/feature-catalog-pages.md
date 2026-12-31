@@ -1,7 +1,7 @@
 ---
 title: "sk-design-loop-artifact: PAGES"
 description: "Feature catalog for the PAGES category of the sk-design-loop-artifact skill."
-version: 1.0.2.0
+version: 1.0.3.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -45,7 +45,7 @@ Builds the four self-contained pages, overview, roadmap, kanban and decisions, f
 
 ### How It Works
 
-The build first reads the records and the notes, then runs its checks, then writes the pages. Without a stored live or local answer it writes nothing, prints `board: none` and exits 0. With an answer it writes the four pages into the `specs` folder and prints the pages it wrote; with a live answer a second line names the live page. A done, running or in-review item without a note stops the build and names each one on stderr. A page that already stands is replaced by the new build, and a page path that holds something that is not a page of this board is refused by name rather than overwritten. The page library joins the shell, the part of each view and the inline data; the design system under `assets/system` supplies the shell, the parts and the tokens, and a normal build never reads `../DESIGN.md`.
+The build first reads the records and the notes, then runs its checks, then writes the pages. Without a stored live or local answer it writes nothing, prints `board: none` and exits 0. With an answer it writes the four pages into the `specs` folder and prints the pages it wrote; with a live answer a second line names the live page. A done, running or in-review item without a note stops the build and names each one on stderr. A page that already stands is replaced by the new build, and a page path that holds something that is not a page of this board is refused by name rather than overwritten. The page library joins the shell, the part of each view and the inline data; the design system under `assets/system` supplies the shell, the parts and the tokens, and a normal build never reads `DESIGN.md`.
 
 ### Implementation
 

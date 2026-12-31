@@ -2,7 +2,7 @@
 title: "sk-code: Feature Catalog"
 description: "Current-state inventory for the sk-code hub, covering its two-axis registry-driven routing, the compiled-routing fast path, the quality gate and its repository config, the rule overrides a repository can set, the sk-code and CI doctors, review reach calibration and the review floor, lens and agent verdict."
 last_updated: "2026-12-16"
-version: 1.0.18.0
+version: 1.0.19.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -34,14 +34,14 @@ Use this catalog as the current-state inventory for the `sk-code` hub. The hub d
 
 ### Two-Axis Registry-Driven Routing
 
-`mode-registry.json` lists the modes and their packets, discriminated by `workflowMode`, `packetKind`, and `backendKind`. The routing authority is named once in the hub's `../SKILL.md` section 2, where `hub-router.json` is the mode vocabulary and `../ROUTER.md` is the leaf-set router. Within SKILLED the route slices by the languages the task names, Rust included.
+`mode-registry.json` lists the modes and their packets, discriminated by `workflowMode`, `packetKind`, and `backendKind`. The routing authority is named once in the hub's `SKILL.md` section 2, where `hub-router.json` is the mode vocabulary and `ROUTER.md` is the leaf-set router. Within SKILLED the route slices by the languages the task names, Rust included.
 `sk-code-quality` and `sk-code-review` are WORKFLOW modes that act. `sk-code-ci`, `sk-code-frontend` and `sk-code-skilled` are advisor-invisible SURFACE packets reached only through the hub, which bundles them alongside a workflow mode via `routerPolicy.outcomes.surfaceBundle`, workflow mode ordered first, when a workflow mode scores, and routes a surface alone as the `single` outcome when none does. The hub carries no root `references/<key>/` resource router. Resource slicing lives inside the nested packets. Stack detection reads its order from declared `surfaceDetection` blocks: every specific surface first, including skills outside the hub that declare `surface_detection`, then the single SKILLED fallback, then UNKNOWN. The registry compiler rejects a hub whose fallback is not ranked last. Within SKILLED the route keeps the reference folder of each language the task names, and Rust is named by `.rs`, the Cargo markers, its binding words or the clap, ratatui and crossterm app-crate words.
 
 **Two-Axis Registry-Driven Routing (sk-code)**
 
-`mode-registry.json` lists the modes and their packets, discriminated by `workflowMode`, `packetKind`, and `backendKind`. The routing authority is named once in the hub's `../SKILL.md` section 2, where `hub-router.json` is the mode vocabulary and `../ROUTER.md` is the leaf-set router. Within SKILLED the route slices by the languages the task names, Rust included.
+`mode-registry.json` lists the modes and their packets, discriminated by `workflowMode`, `packetKind`, and `backendKind`. The routing authority is named once in the hub's `SKILL.md` section 2, where `hub-router.json` is the mode vocabulary and `ROUTER.md` is the leaf-set router. Within SKILLED the route slices by the languages the task names, Rust included.
 
-The skill advisor routes every code-related prompt to the single identity `sk-code`; the hub itself then resolves which packet(s) actually run. Resolution reads `mode-registry.json` for the mode and packet list rather than re-deriving it in prose, and the routing authority is named once in the hub's `../SKILL.md` section 2, where `hub-router.json` is the mode vocabulary and `../ROUTER.md` is the leaf-set router.
+The skill advisor routes every code-related prompt to the single identity `sk-code`; the hub itself then resolves which packet(s) actually run. Resolution reads `mode-registry.json` for the mode and packet list rather than re-deriving it in prose, and the routing authority is named once in the hub's `SKILL.md` section 2, where `hub-router.json` is the mode vocabulary and `ROUTER.md` is the leaf-set router.
 
 Every registry entry carries a discriminator of `workflowMode` (the public mode key), `packetKind` (`workflow` or `surface`), and `backendKind` (which backend runs it). This keeps the hub a declarative router: adding or changing a packet is a registry edit, not a routing-logic rewrite.
 
@@ -59,21 +59,21 @@ The registry compiler rejects a hub that does not declare exactly one fallback o
 
 ##### SKILLED Language Sub-Detection
 
-Once SKILLED is detected, the route slices once more by language. The detector reads the task text and keeps the reference folder of every language it names, so a parity task that names a Rust binding and its TypeScript client keeps both sets. Rust is named by `.rs`, the `Cargo.toml` or `Cargo.lock` markers, the binding words such as `napi-rs`, `#[napi]`, `wasm-bindgen` and `cdylib`, or the app-crate words `clap cli`, `clap crate`, `clap derive`, `clap::`, `ratatui` and `crossterm`. The bare word `clap` is not one of them. The language-agnostic `sk-code-skilled/references/shared/` docs are exempt from the slice and join only when a matched intent maps them, IMPLEMENTATION, VERIFICATION or HOOKS. The table and the never-overrides rule live in section 3 of `../shared/references/stack-detection.md`.
+Once SKILLED is detected, the route slices once more by language. The detector reads the task text and keeps the reference folder of every language it names, so a parity task that names a Rust binding and its TypeScript client keeps both sets. Rust is named by `.rs`, the `Cargo.toml` or `Cargo.lock` markers, the binding words such as `napi-rs`, `#[napi]`, `wasm-bindgen` and `cdylib`, or the app-crate words `clap cli`, `clap crate`, `clap derive`, `clap::`, `ratatui` and `crossterm`. The bare word `clap` is not one of them. The language-agnostic `sk-code-skilled/references/shared/` docs are exempt from the slice and join only when a matched intent maps them, IMPLEMENTATION, VERIFICATION or HOOKS. The table and the never-overrides rule live in section 3 of `shared/references/stack-detection.md`.
 
 ##### Registry-Driven, Not Keyed-Resource
 
-`sk-code` is a simple intent-to-packet router, not a root `references/<key>/` resource router: root `references/` and `assets/` directories are intentionally absent at the hub level, and resource slicing lives inside the nested packets plus root `../ROUTER.md`. Implement/debug/verify phase doctrine is consolidated in `../shared/references/workflow-implement.md`, `workflow-debug.md`, and `workflow-verify.md`, then symlinked into each surface packet rather than duplicated per packet.
+`sk-code` is a simple intent-to-packet router, not a root `references/<key>/` resource router: root `references/` and `assets/` directories are intentionally absent at the hub level, and resource slicing lives inside the nested packets plus root `ROUTER.md`. Implement/debug/verify phase doctrine is consolidated in `shared/references/workflow-implement.md`, `workflow-debug.md`, and `workflow-verify.md`, then symlinked into each surface packet rather than duplicated per packet.
 
 #### Implementation
 
 | File | Layer | Role |
 |---|---|---|
-| `../SKILL.md` | Shared | States the routing contract, the workflow/surface discriminator, and the bundling rule. |
-| `../ROUTER.md` | Shared | Owns stage-two intent/resource maps and the explicit hub-shared control allowlist. |
+| `.skilled/skills/sk-code/SKILL.md` | Shared | States the routing contract, the workflow/surface discriminator, and the bundling rule. |
+| `.skilled/skills/sk-code/ROUTER.md` | Shared | Owns stage-two intent/resource maps and the explicit hub-shared control allowlist. |
 | `.skilled/skills/sk-code/mode-registry.json` | Shared | Declarative two-axis registry; lists each mode and packet with its `workflowMode`/`packetKind`/`backendKind`/`advisorRoutingContract`. |
 | `.skilled/skills/sk-code/hub-router.json` | Shared | Router signal and tie-break data consumed alongside the registry. |
-| `../shared/references/stack-detection.md` | Shared | The surface detection order and the `surfaceDetection` contract. |
+| `.skilled/skills/sk-code/shared/references/stack-detection.md` | Shared | The surface detection order and the `surfaceDetection` contract. |
 | `.skilled/bin/lib/compiled-routing/009-parent-hub-rollout/001-sk-code/lib/registry-compiler.cjs` | Compiler | Validates the declared surfaces and compiles the fallback into the routing model. |
 | `.skilled/bin/lib/compiled-routing/009-parent-hub-rollout/001-sk-code/lib/canary-router.cjs` | Compiled router | Applies a session surface hint, which never moves the fallback forward. |
 | `.skilled/skills/sk-code/sk-code-skilled/assets/scripts/router-replay-lib.cjs` | Replay | Detects surfaces from request text in the declared order, then the SKILLED languages the text names. |
@@ -96,14 +96,14 @@ Once SKILLED is detected, the route slices once more by language. The detector r
 
 ### Compiled Routing And Legacy Fallback
 
-A default-on, flag-gated, additive directive in `sk-code`'s `../ROUTER.md` asks the compiled per-hub router contract to resolve the mode before falling through to the two-axis registry-driven routing above.
+A default-on, flag-gated, additive directive in `sk-code`'s `ROUTER.md` asks the compiled per-hub router contract to resolve the mode before falling through to the two-axis registry-driven routing above.
 The directive is on by default for `sk-code`, one of the seven activated hubs: with `SPECKIT_COMPILED_ROUTING` unset, `node .skilled/bin/compiled-route.cjs --hub sk-code --prompt-file <task-file>` (write the task there with your file tool, never a heredoc) returns the authoritative decision and the hub follows it directly. Setting `SPECKIT_COMPILED_ROUTING=0` is the explicit kill-switch that forces legacy `mode-registry.json` routing; any error or a `{"servingAuthority":"legacy"}` sentinel also leaves routing unchanged.
 
 **Compiled Routing And Legacy Fallback (compiled-route.cjs)**
 
-A default-on, flag-gated, additive directive in `sk-code`'s `../ROUTER.md` asks the compiled per-hub router contract to resolve the mode before falling through to the two-axis registry-driven routing above.
+A default-on, flag-gated, additive directive in `sk-code`'s `ROUTER.md` asks the compiled per-hub router contract to resolve the mode before falling through to the two-axis registry-driven routing above.
 
-`sk-code`'s `../ROUTER.md` carries a default-on, flag-gated, additive directive that asks the compiled per-hub router contract to resolve the mode before falling through to the two-axis registry-driven routing described in [Two-Axis Registry-Driven Routing](#two-axis-registry-driven-routing).
+`sk-code`'s `ROUTER.md` carries a default-on, flag-gated, additive directive that asks the compiled per-hub router contract to resolve the mode before falling through to the two-axis registry-driven routing described in [Two-Axis Registry-Driven Routing](#two-axis-registry-driven-routing).
 
 The directive is on by default for `sk-code` (a member of the per-hub default-on cohort): the compiled front door resolves and `sk-code` follows the returned decision directly. Because compiled routing is verified byte-identical to legacy on every recorded scenario (`compiledRouting.subVerdict: 'compiled-serving'`), this is a transparent implementation swap, not a behavior change. Setting `SPECKIT_COMPILED_ROUTING=0` is the explicit kill-switch: it forces `sk-code` (and every eligible hub) back to legacy registry-driven routing.
 
@@ -119,7 +119,7 @@ By default (and always when `SPECKIT_COMPILED_ROUTING=1`), the directive shells 
 
 ##### Outcome Handling
 
-A served compiled decision returns one of four actions — `route` (use the returned `targets`), `clarify` or `defer` (disambiguate before proceeding), or `reject` (refuse) — which the `sk-code` directive follows directly. A `route` decision may also carry `resources`, the files the `../ROUTER.md` map picks for the prompt. Read those and skip `../ROUTER.md`. Without the key, read `../ROUTER.md`. The same decision, when returned inside `advisor_recommend`, is additionally attached to that recommendation's `compiledRoute` field and threaded into brief rendering as `metadata.compiledRouteSummary`; see [advisor_recommend Command](../../system-skilled-advisor/references/feature-catalog-cli-surface-advisor-recommend.md#advisor_recommend-command) for the shared advisor-side consumption path.
+A served compiled decision returns one of four actions — `route` (use the returned `targets`), `clarify` or `defer` (disambiguate before proceeding), or `reject` (refuse) — which the `sk-code` directive follows directly. A `route` decision may also carry `resources`, the files the `ROUTER.md` map picks for the prompt. Read those and skip `ROUTER.md`. Without the key, read `ROUTER.md`. The same decision, when returned inside `advisor_recommend`, is additionally attached to that recommendation's `compiledRoute` field and threaded into brief rendering as `metadata.compiledRouteSummary`; see [advisor_recommend Command](../../system-skilled-advisor/references/feature-catalog-cli-surface-advisor-recommend.md#advisor_recommend-command) for the shared advisor-side consumption path.
 
 ##### Serving Status And Drift
 
@@ -129,7 +129,7 @@ A served compiled decision returns one of four actions — `route` (use the retu
 
 | File | Layer | Role |
 |---|---|---|
-| `../ROUTER.md` | Shared | Carries the default-on compiled-routing directive `sk-code` follows; `../SKILL.md` points at it. |
+| `.skilled/skills/sk-code/ROUTER.md` | Shared | Carries the default-on compiled-routing directive `sk-code` follows; `SKILL.md` points at it. |
 | `.skilled/bin/compiled-route.cjs` | Script | Promoted CLI front door the directive shells out to. |
 | `.skilled/bin/lib/compiled-routing/014-runtime-engine/lib/resolve.cjs` | Shared | Tri-state flag parsing and the manifest serving-authority gate. |
 | `.skilled/bin/lib/compiled-routing/013-live-activation/activation/sk-code/manifest.json` | Shared | `sk-code`'s promoted activation manifest (serving authority, shadow status, selected policy). |

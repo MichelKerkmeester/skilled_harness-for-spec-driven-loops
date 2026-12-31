@@ -2,7 +2,7 @@
 title: "sk-design-diagram: Feature Catalog"
 description: "Unified reference combining the complete feature inventory and current-reality reference for the sk-design-diagram workflow packet in the sk-design hub."
 last_updated: "2026-08-12"
-version: 1.0.2.0
+version: 1.0.3.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -26,21 +26,21 @@ Use this catalog as the canonical inventory for the live `sk-design-diagram` fea
 ### Type selection and routing
 
 Classifies each request into one of five intents (GENERATE, IMPORT, EXPORT, ASCII_MARKDOWN or STYLE), resolves the output format, then selects one of the 27 supported diagram types and loads the matching `references/types/type-*.md` convention before drawing.
-The router scores request vocabulary (`diagram`, `architecture`, `sequence`, `drawio`, `mermaid`, `export`, `png`, plus the ascii-markdown and customize wording) with an ambiguity delta of 1, guards every resource path, and loads `foundations/style-guide.md` always plus the conditional type/import/export references, the `ascii-format` pattern set and `foundations/onboarding.md`; the 27-type selection guide maps components-and-connections to Architecture, decision logic to Flowchart, time-ordered messages to Sequence, and so on.
+The router scores request vocabulary (`diagram`, `architecture`, `sequence`, `drawio`, `mermaid`, `export`, `png`, plus the ascii-markdown and customize wording) with an ambiguity delta of 1, guards every resource path, and loads `references/foundations/style-guide.md` always plus the conditional type/import/export references, the `ascii-format` pattern set and `references/foundations/onboarding.md`; the 27-type selection guide maps components-and-connections to Architecture, decision logic to Flowchart, time-ordered messages to Sequence, and so on.
 
 See [feature-catalog-diagram-generation.md](feature-catalog-diagram-generation.md#type-selection-and-routing)
 
 ### Editorial style and connectors
 
 The shared editorial design system every diagram draws against: semantic color and typography tokens, the 4px grid, the complexity budget, and the five non-negotiable connector rules.
-Tokens live in `foundations/style-guide.md` (paper, ink, muted, accent, link) with a light-dark inversion rule and a separate terminal skin; every coordinate, size, and gap must be divisible by 4; the per-diagram budget is 9 nodes, 12 arrows, 2 focal elements, and 2 callouts; connectors must use rounded orthogonal elbows, masked arrow labels with a 6-10px gap, fanned attach points, and no overlapping strokes.
+Tokens live in `references/foundations/style-guide.md` (paper, ink, muted, accent, link) with a light-dark inversion rule and a separate terminal skin; every coordinate, size, and gap must be divisible by 4; the per-diagram budget is 9 nodes, 12 arrows, 2 focal elements, and 2 callouts; connectors must use rounded orthogonal elbows, masked arrow labels with a 6-10px gap, fanned attach points, and no overlapping strokes.
 
 See [feature-catalog-diagram-generation.md](feature-catalog-diagram-generation.md#editorial-style-and-connectors)
 
 ### Onboarding flow
 
 The style-guide gate before the first diagram in a project, plus agent-mediated skin extraction from a website URL, an installed skill, or a local folder that rewrites `style-guide.md`.
-The gate fires only when the `accent` token is still the shipped default and offers five options (URL, skill, folder, manual tokens, default); onboarding reads the source, extracts colors and fonts, maps them to semantic roles, runs contrast checks, proposes a diff, and writes only after approval; `foundations/onboarding.md` documents the full flow.
+The gate fires only when the `accent` token is still the shipped default and offers five options (URL, skill, folder, manual tokens, default); onboarding reads the source, extracts colors and fonts, maps them to semantic roles, runs contrast checks, proposes a diff, and writes only after approval; `references/foundations/onboarding.md` documents the full flow.
 
 See [feature-catalog-diagram-generation.md](feature-catalog-diagram-generation.md#onboarding-flow)
 
@@ -69,7 +69,7 @@ See [feature-catalog-import-export.md](feature-catalog-import-export.md#mermaid-
 
 ### Export guidance
 
-Manual, diagram-only export of a generated diagram HTML file to a portable `.svg` and/or `.png` beside it, following `import-export/export.md`.
+Manual, diagram-only export of a generated diagram HTML file to a portable `.svg` and/or `.png` beside it, following `references/import-export/export.md`.
 Both formats deliver only the `<svg>` node; SVG preserves the prefixed accessible title/desc and merges the font `@import`; PNG renders the original HTML and screenshots the svg element's bounding box at `viewBox × device_scale_factor` with a transparent background, requiring a local Playwright install; export never runs unprompted and never modifies the source HTML.
 
 See [feature-catalog-import-export.md](feature-catalog-import-export.md#export-guidance)
@@ -86,6 +86,6 @@ See [feature-catalog-command-and-hub-integration.md](feature-catalog-command-and
 ### Hub registration
 
 The packet's registration in the `sk-design` hub: `workflowMode`, command, and aliases in `mode-registry.json`, router signals in `hub-router.json`, leaves in `leaf-manifest.json`, command metadata, and the no-packet-local-`graph-metadata.json` invariant.
-`sk-design-diagram` is registered with command `/design:diagram` and 27 aliases including `drawio`, `mermaid diagram`, `redraw diagram`, `export diagram`, and the merged `sk-create-flowchart` ASCII/markdown vocabulary (`flowchart`, `decision tree`, `swimlane`, etc.); `hub-router.json` routes the `create-diagram-aliases` class at weight 3 to this packet's ../SKILL.md; the packet root carries no packet-local advisor metadata (advisor identity lives at the `sk-design` hub root); `validate_skill_package.py` is the packaging gate.
+`sk-design-diagram` is registered with command `/design:diagram` and 27 aliases including `drawio`, `mermaid diagram`, `redraw diagram`, `export diagram`, and the merged `sk-create-flowchart` ASCII/markdown vocabulary (`flowchart`, `decision tree`, `swimlane`, etc.); `hub-router.json` routes the `create-diagram-aliases` class at weight 3 to this packet's SKILL.md; the packet root carries no packet-local advisor metadata (advisor identity lives at the `sk-design` hub root); `validate_skill_package.py` is the packaging gate.
 
 See [feature-catalog-command-and-hub-integration.md](feature-catalog-command-and-hub-integration.md#hub-registration)

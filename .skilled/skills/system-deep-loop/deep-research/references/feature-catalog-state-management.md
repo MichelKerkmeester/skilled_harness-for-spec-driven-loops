@@ -1,7 +1,7 @@
 ---
 title: "deep-research: STATE MANAGEMENT"
 description: "Feature catalog for the STATE MANAGEMENT category of the deep-research skill."
-version: 1.14.3.0
+version: 1.14.4.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -77,9 +77,9 @@ The log is append-only by contract. The agent may add one iteration line, the wo
 
 | File | Layer | Role |
 |---|---|---|
-| `state/state-format.md` | Reference | Defines the JSONL schema for config, iteration, and event lines. |
-| `convergence/convergence.md` | Reference | Defines how convergence readers parse JSONL safely and interpret stuck, insight, and thought statuses. |
-| `../../../../agents/deep-research.md` | Agent | Defines the one-line iteration append contract and required JSONL fields. |
+| `.skilled/skills/system-deep-loop/deep-research/references/state/state-format.md` | Reference | Defines the JSONL schema for config, iteration, and event lines. |
+| `.skilled/skills/system-deep-loop/deep-research/references/convergence/convergence.md` | Reference | Defines how convergence readers parse JSONL safely and interpret stuck, insight, and thought statuses. |
+| `.skilled/agents/deep-research.md` | Agent | Defines the one-line iteration append contract and required JSONL fields. |
 | `.skilled/commands/deep/assets/deep-research.yaml` | Workflow | Appends workflow-owned events such as `graph_convergence`. Confirm mode adds approval gates. |
 | `.skilled/skills/system-deep-loop/runtime/scripts/convergence.cjs` | Script | Computes the stop decision and, under `--record-blocked-stop`, appends the `blocked_stop` row through the append gateway once per run and blocker set. |
 
@@ -87,9 +87,9 @@ The log is append-only by contract. The agent may add one iteration line, the wo
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/iteration-execution-and-state-discipline/novelty-justification-in-jsonl.md` | Manual playbook | Verifies `noveltyJustification` is present and aligned with the iteration record. |
-| `../manual-testing-playbook/pause-resume-and-fault-tolerance/malformed-jsonl-lines-are-skipped-with-defaults.md` | Manual playbook | Verifies tolerant parsing of malformed JSONL lines. |
-| `../manual-testing-playbook/pause-resume-and-fault-tolerance/jsonl-reconstruction-from-iteration-files.md` | Manual playbook | Verifies state reconstruction when JSONL is damaged. |
+| `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/iteration-execution-and-state-discipline/novelty-justification-in-jsonl.md` | Manual playbook | Verifies `noveltyJustification` is present and aligned with the iteration record. |
+| `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/pause-resume-and-fault-tolerance/malformed-jsonl-lines-are-skipped-with-defaults.md` | Manual playbook | Verifies tolerant parsing of malformed JSONL lines. |
+| `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/pause-resume-and-fault-tolerance/jsonl-reconstruction-from-iteration-files.md` | Manual playbook | Verifies state reconstruction when JSONL is damaged. |
 
 ### Related
 
@@ -113,18 +113,18 @@ This same reducer pass also refreshes `findings-registry.json` and `deep-researc
 
 | File | Layer | Role |
 |---|---|---|
-| `../assets/deep-research-strategy.md` | Asset | Defines the strategy anchors and machine-owned section boundaries. |
-| `state/state-format.md` | Reference | Defines the update protocol for strategy, dashboard, and reducer-owned state. |
+| `.skilled/skills/system-deep-loop/deep-research/assets/deep-research-strategy.md` | Asset | Defines the strategy anchors and machine-owned section boundaries. |
+| `.skilled/skills/system-deep-loop/deep-research/references/state/state-format.md` | Reference | Defines the update protocol for strategy, dashboard, and reducer-owned state. |
 | `.skilled/skills/system-deep-loop/deep-research/scripts/reduce-state.cjs` | Reducer | Rebuilds the findings registry, updates strategy anchors, and regenerates the dashboard. |
-| `../../../../agents/deep-research.md` | Agent | Defines how iteration files feed next-focus guidance and reducer-owned state refresh. |
-| `../assets/deep-research-dashboard.md` | Asset | Defines the dashboard sections the reducer fills from strategy and registry data. |
+| `.skilled/agents/deep-research.md` | Agent | Defines how iteration files feed next-focus guidance and reducer-owned state refresh. |
+| `.skilled/skills/system-deep-loop/deep-research/assets/deep-research-dashboard.md` | Asset | Defines the dashboard sections the reducer fills from strategy and registry data. |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/iteration-execution-and-state-discipline/strategy-next-focus-and-exhausted-approach-discipline.md` | Manual playbook | Verifies next-focus selection and exhausted-approach handling. |
-| `../manual-testing-playbook/convergence-and-recovery/blocked-stop-reducer-surfacing.md` | Manual playbook | Verifies blocked-stop history and recovery guidance appear in reducer-owned outputs. |
+| `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/iteration-execution-and-state-discipline/strategy-next-focus-and-exhausted-approach-discipline.md` | Manual playbook | Verifies next-focus selection and exhausted-approach handling. |
+| `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/convergence-and-recovery/blocked-stop-reducer-surfacing.md` | Manual playbook | Verifies blocked-stop history and recovery guidance appear in reducer-owned outputs. |
 | `.skilled/skills/system-spec-kit/runtime/cli/tests/deep-research-reducer.vitest.ts` | Vitest | Verifies reducer output is idempotent and keeps strategy, registry, and dashboard aligned. |
 
 ### Related
@@ -151,16 +151,16 @@ The config also points at the runtime capability matrix and resolver script. `ru
 | File | Layer | Role |
 |---|---|---|
 | `.skilled/skills/system-deep-loop/deep-research/assets/deep-research-config.json` | Asset | Defines the default config fields, reducer paths and file protections. |
-| `state/state-format.md` | Reference | Defines the config schema, field meanings, and file-protection map. |
+| `.skilled/skills/system-deep-loop/deep-research/references/state/state-format.md` | Reference | Defines the config schema, field meanings, and file-protection map. |
 | `.skilled/skills/system-deep-loop/deep-research/assets/runtime-capabilities.json` | Asset | Defines the machine-readable runtime capability matrix for supported mirrors. |
 | `.skilled/skills/system-deep-loop/deep-research/scripts/runtime-capabilities.cjs` | Script | Loads and validates the capability matrix and resolves runtime records by ID. |
-| `../SKILL.md` | Skill | Publishes the live lifecycle modes and capability-path references. |
+| `.skilled/skills/system-deep-loop/deep-research/SKILL.md` | Skill | Publishes the live lifecycle modes and capability-path references. |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/entry-points-and-modes/parameterized-invocation-max-iterations-convergence.md` | Manual playbook | Verifies runtime flags reach the live config surface. |
+| `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/entry-points-and-modes/parameterized-invocation-max-iterations-convergence.md` | Manual playbook | Verifies runtime flags reach the live config surface. |
 | `.skilled/skills/system-spec-kit/runtime/cli/tests/deep-research-contract-parity.vitest.ts` | Vitest | Verifies canonical artifacts, command assets, and runtime capability matrix references stay aligned. |
 
 ### Related
@@ -186,14 +186,14 @@ Direct edits to the strategy key-question block still work as compatibility inpu
 | File | Layer | Role |
 |---|---|---|
 | `.skilled/skills/system-deep-loop/deep-research/scripts/reduce-state.cjs` | Reducer | Reads `inbox.jsonl`, normalizes provenance, and carries origins into registry-derived question state. |
-| `../assets/deep-research-strategy.md` | Asset | Documents the inbox schema and legacy-import compatibility behavior. |
+| `.skilled/skills/system-deep-loop/deep-research/assets/deep-research-strategy.md` | Asset | Documents the inbox schema and legacy-import compatibility behavior. |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
 | `.skilled/skills/system-deep-loop/runtime/tests/unit/deep-research-reduce-state.vitest.ts` | Vitest | Verifies inbox questions appear with provenance in registry, strategy, and dashboard output. |
-| `../manual-testing-playbook/iteration-execution-and-state-discipline/injection-inbox-provenance.md` | Manual playbook | Verifies late-question provenance and legacy-import behavior. |
+| `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/iteration-execution-and-state-discipline/injection-inbox-provenance.md` | Manual playbook | Verifies late-question provenance and legacy-import behavior. |
 
 ### Related
 
@@ -219,8 +219,8 @@ The workflow surfaces those disagreements through `question_conflict` JSONL even
 | File | Layer | Role |
 |---|---|---|
 | `.skilled/skills/system-deep-loop/deep-research/scripts/reduce-state.cjs` | Reducer | Resolves inbox and registry conflicts and emits conflict records. |
-| `../assets/deep-research-strategy.md` | Asset | Marks key questions as a generated reducer projection and documents conflict handling. |
-| `state/state-reducer-registry.md` | Reference | Documents inbox, registry, and reducer ownership boundaries. |
+| `.skilled/skills/system-deep-loop/deep-research/assets/deep-research-strategy.md` | Asset | Marks key questions as a generated reducer projection and documents conflict handling. |
+| `.skilled/skills/system-deep-loop/deep-research/references/state/state-reducer-registry.md` | Reference | Documents inbox, registry, and reducer ownership boundaries. |
 | `.skilled/commands/deep/assets/deep-research.yaml` | Workflow | Records reducer-discovered `question_conflict` events in the loop state. |
 
 ### Validation And Tests
@@ -228,7 +228,7 @@ The workflow surfaces those disagreements through `question_conflict` JSONL even
 | File | Type | Role |
 |---|---|---|
 | `.skilled/skills/system-deep-loop/runtime/tests/unit/deep-research-reduce-state.vitest.ts` | Vitest | Verifies conflict records, operator decisions, and event payload fields. |
-| `../manual-testing-playbook/iteration-execution-and-state-discipline/question-conflict-ownership.md` | Manual playbook | Verifies conflict ownership and generated key-question behavior. |
+| `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/iteration-execution-and-state-discipline/question-conflict-ownership.md` | Manual playbook | Verifies conflict ownership and generated key-question behavior. |
 
 ### Related
 
@@ -254,8 +254,8 @@ Candidate filtering checks exact normalized text first, then applies category-co
 | File | Layer | Role |
 |---|---|---|
 | `.skilled/skills/system-deep-loop/deep-research/scripts/reduce-state.cjs` | Reducer | Derives the bounded rejected-pattern index and filters rejected candidates. |
-| `state/state-jsonl.md` | Reference | Defines rejected-pattern lifecycle event records. |
-| `protocol/loop-protocol.md` | Reference | Documents suppression ordering, fuzzy matching, and overflow policy. |
+| `.skilled/skills/system-deep-loop/deep-research/references/state/state-jsonl.md` | Reference | Defines rejected-pattern lifecycle event records. |
+| `.skilled/skills/system-deep-loop/deep-research/references/protocol/loop-protocol.md` | Reference | Documents suppression ordering, fuzzy matching, and overflow policy. |
 | `.skilled/commands/deep/assets/deep-research.yaml` | Workflow | Runs the rejected-pattern check before candidate selection. |
 
 ### Validation And Tests
@@ -263,7 +263,7 @@ Candidate filtering checks exact normalized text first, then applies category-co
 | File | Type | Role |
 |---|---|---|
 | `.skilled/skills/system-deep-loop/runtime/tests/unit/deep-research-reduce-state.vitest.ts` | Vitest | Verifies exact suppression, removal, reset, bounded derivation, and fuzzy category matching. |
-| `../manual-testing-playbook/iteration-execution-and-state-discipline/rejected-pattern-cache.md` | Manual playbook | Verifies rejected candidates stay out until removed or reset. |
+| `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/iteration-execution-and-state-discipline/rejected-pattern-cache.md` | Manual playbook | Verifies rejected candidates stay out until removed or reset. |
 
 ### Related
 
@@ -289,17 +289,17 @@ Leaf agents may append `idea_observed` rows only when the dispatch explicitly al
 | File | Layer | Role |
 |---|---|---|
 | `.skilled/skills/system-deep-loop/deep-research/scripts/reduce-state.cjs` | Reducer | Accumulates observations, emits idempotent promotions, ranks ideas, and suppresses rejected ideas. |
-| `protocol/loop-protocol.md` | Reference | Documents observed, promoted, and rejected lifecycle semantics. |
-| `state/state-jsonl.md` | Reference | Defines idea lifecycle event payloads. |
+| `.skilled/skills/system-deep-loop/deep-research/references/protocol/loop-protocol.md` | Reference | Documents observed, promoted, and rejected lifecycle semantics. |
+| `.skilled/skills/system-deep-loop/deep-research/references/state/state-jsonl.md` | Reference | Defines idea lifecycle event payloads. |
 | `.skilled/commands/deep/assets/deep-research.yaml` | Workflow | Reads idea thresholds and checks promoted or suppressed idea counts before dispatch. |
-| `../../../../agents/deep-research.md` | Agent | Allows leaf agents to emit `idea_observed` only under explicit dispatch permission. |
+| `.skilled/agents/deep-research.md` | Agent | Allows leaf agents to emit `idea_observed` only under explicit dispatch permission. |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
 | `.skilled/skills/system-deep-loop/runtime/tests/unit/deep-research-reduce-state.vitest.ts` | Vitest | Verifies threshold promotion, idempotence, ranking, and rejection suppression. |
-| `../manual-testing-playbook/iteration-execution-and-state-discipline/ideas-backlog-lifecycle.md` | Manual playbook | Verifies observed-only leaf behavior and reducer-owned promotion. |
+| `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/iteration-execution-and-state-discipline/ideas-backlog-lifecycle.md` | Manual playbook | Verifies observed-only leaf behavior and reducer-owned promotion. |
 
 ### Related
 
@@ -325,14 +325,14 @@ When the recent trend is flat for the configured window, the reducer can emit a 
 | File | Layer | Role |
 |---|---|---|
 | `.skilled/skills/system-deep-loop/deep-research/scripts/reduce-state.cjs` | Reducer | Defines `renderSparkline()`, renders the dashboard trend section, and emits flatline advisory events. |
-| `../assets/deep-research-dashboard.md` | Asset | Documents the dashboard trend section shape. |
+| `.skilled/skills/system-deep-loop/deep-research/assets/deep-research-dashboard.md` | Asset | Documents the dashboard trend section shape. |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
 | `.skilled/skills/system-deep-loop/deep-research/scripts/reduce-state-sparkline.test.cjs` | Node test | Verifies growth, decay, and flat sparkline rendering. |
-| `../manual-testing-playbook/iteration-execution-and-state-discipline/dashboard-sparkline-trend.md` | Manual playbook | Verifies dashboard trend rendering and advisory flatline evidence. |
+| `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/iteration-execution-and-state-discipline/dashboard-sparkline-trend.md` | Manual playbook | Verifies dashboard trend rendering and advisory flatline evidence. |
 
 ### Related
 
@@ -368,7 +368,7 @@ The research next focus comes from the carried-forward open questions and the la
 |---|---|---|
 | `.skilled/skills/system-deep-loop/runtime/tests/unit/continuity-thread.vitest.ts` | Vitest | Order, question-shape and answered-filter cases. |
 | `.skilled/skills/system-deep-loop/runtime/tests/unit/deep-research-reduce-state.vitest.ts` | Vitest | Answered-filter, stale-status-sentence and leaf-reader cases. |
-| `../manual-testing-playbook/iteration-execution-and-state-discipline/next-focus-ignores-answered-free-text.md` | Manual playbook | DR-066: Next Focus skips answered free text and status sentences. |
+| `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/iteration-execution-and-state-discipline/next-focus-ignores-answered-free-text.md` | Manual playbook | DR-066: Next Focus skips answered free text and status sentences. |
 
 ### Related
 
@@ -415,7 +415,7 @@ The `focusAlignment` guard in `runtime/scripts/convergence.cjs` judges only the 
 | `.skilled/skills/system-deep-loop/runtime/tests/unit/deep-research-projections-contract.vitest.ts` | Vitest | The leaf keys on a projected research iteration row. |
 | `.skilled/skills/system-deep-loop/runtime/tests/unit/deep-research-ledger-schema.vitest.ts` | Vitest | Accepts an `iteration_completed` event carrying the leaf fields. |
 | `.skilled/skills/system-deep-loop/runtime/tests/unit/append-mode-event-legacy-seam.vitest.ts` | Vitest | Carries the leaf dispatch, gate and telemetry fields of a legacy iteration row through the gateway. |
-| `../manual-testing-playbook/iteration-execution-and-state-discipline/focus-alignment-and-findings-gate-read-leaf-fields.md` | Manual playbook | DR-067: both checks read the leaf fields. |
+| `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/iteration-execution-and-state-discipline/focus-alignment-and-findings-gate-read-leaf-fields.md` | Manual playbook | DR-067: both checks read the leaf fields. |
 
 ### Related
 

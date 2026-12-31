@@ -1,7 +1,7 @@
 ---
 title: "deep-loop: SAFETY GUARDS"
 description: "Feature catalog for the SAFETY GUARDS category of the deep-loop skill."
-version: 1.1.0.0
+version: 1.1.1.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -67,7 +67,7 @@ The mode skill states the rule three ways. Keep one mutating writer active per w
 
 | File | Layer | Role |
 |---|---|---|
-| `../SKILL.md` | Skill contract | States the one-writer rule and the concurrent-dispatch prohibition. |
+| `.skilled/skills/system-deep-loop/deep-loop/SKILL.md` | Skill contract | States the one-writer rule and the concurrent-dispatch prohibition. |
 | `.skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs` | Script | Filters the ready list to the first mutating item and refuses a second open writer at record time. |
 | `.skilled/commands/deep/assets/deep-loop.yaml` | Workflow | Enforces one mutating dispatch at a time and a record before the next writer. |
 
@@ -76,7 +76,7 @@ The mode skill states the rule three ways. Keep one mutating writer active per w
 | File | Type | Role |
 |---|---|---|
 | `.skilled/skills/system-deep-loop/deep-loop/scripts/tests/loop.test.cjs` | Automated test | Covers the first-writer filter, the ready list order and the record refusal for a second open writer. |
-| `../manual-testing-playbook/dispatch-and-recording/next-single-writer.md` | Manual playbook | Checks that two independent writers produce one ready item. |
+| `.skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/dispatch-and-recording/next-single-writer.md` | Manual playbook | Checks that two independent writers produce one ready item. |
 
 ### Related
 
@@ -124,7 +124,7 @@ The dispatch step runs the item's executor, reads the resulting diff, then recor
 | File | Layer | Role |
 |---|---|---|
 | `.skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs` | Script | Implements verify validation, baseline capture, repair checks, observed exits and the per-unit failure cap. |
-| `loop-contract.md` | Contract | Documents the run requirement, the observed exit and the finding counts. |
+| `.skilled/skills/system-deep-loop/deep-loop/references/loop-contract.md` | Contract | Documents the run requirement, the observed exit and the finding counts. |
 | `.skilled/commands/deep/assets/deep-loop.yaml` | Workflow | Defines the record --run command and the Contract refused and Item failed displays. |
 
 ### Validation And Tests
@@ -132,7 +132,7 @@ The dispatch step runs the item's executor, reads the resulting diff, then recor
 | File | Type | Role |
 |---|---|---|
 | `.skilled/skills/system-deep-loop/deep-loop/scripts/tests/loop.test.cjs` | Automated test | Covers empty and always-true verify refusals, baseline pass and skip behavior, verify swaps, failure caps, caller-supplied exit refusal and unchanged state after a refusal. |
-| `../manual-testing-playbook/dispatch-and-recording/record-verified-guard.md` | Manual playbook | Checks refusal behavior and the unchanged state file. |
+| `.skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/dispatch-and-recording/record-verified-guard.md` | Manual playbook | Checks refusal behavior and the unchanged state file. |
 
 ### Related
 
@@ -175,7 +175,7 @@ The runner launches no reviewer. It reads the answer file the workflow passes an
 | File | Layer | Role |
 |---|---|---|
 | `.skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs` | Script | Implements `parseVerifyReview`, `rebind --require-review`, `loop_shape_sha256` and the `review_opt_out` pin field. |
-| `loop-contract.md` | Contract | Documents the gate, its refusals and the forged-answer limit. |
+| `.skilled/skills/system-deep-loop/deep-loop/references/loop-contract.md` | Contract | Documents the gate, its refusals and the forged-answer limit. |
 | `.skilled/commands/deep/assets/deep-loop.yaml` | Workflow | Defines `step_verify_review`, the `:auto` pin rule and the verify-change branch of `gate_rebind_approval`. |
 
 ### Validation And Tests
@@ -183,7 +183,7 @@ The runner launches no reviewer. It reads the answer file the workflow passes an
 | File | Type | Role |
 |---|---|---|
 | `.skilled/skills/system-deep-loop/deep-loop/scripts/tests/loop.test.cjs` | Automated test | Covers verdict parsing, the native refusal, the rebind gate with no review, a stale review, a changed protected file, the loop-shape refusal and the opt-out. |
-| `../manual-testing-playbook/command-flow/auto-verify-review-gate.md` | Manual playbook | Checks a failing and an unavailable review stopping an `:auto` run before round one. |
+| `.skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/command-flow/auto-verify-review-gate.md` | Manual playbook | Checks a failing and an unavailable review stopping an `:auto` run before round one. |
 
 ### Related
 
@@ -218,7 +218,7 @@ The verify runs with `LOOP_PINNED_DIR` set to the store, and the row carries `ve
 | File | Layer | Role |
 |---|---|---|
 | `.skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs` | Script | Parses `protected`, checks the listed files, adds `protected_sha256`, refuses changed digests and fills and rehashes the pinned store. |
-| `loop-contract.md` | Contract | Documents protected paths, the approval and rebind behavior and pinned mode. |
+| `.skilled/skills/system-deep-loop/deep-loop/references/loop-contract.md` | Contract | Documents protected paths, the approval and rebind behavior and pinned mode. |
 
 ### Validation And Tests
 
@@ -257,7 +257,7 @@ For an item on the line, `next` runs the verify n times before the writer is off
 |---|---|---|
 | `.skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs` | Script | Parses the `trials:` line, runs the baseline and record trials and stores `verify.trials`. |
 | `.skilled/skills/system-deep-loop/deep-loop/scripts/trial-stats.cjs` | Module | Exports `wilsonInterval` and `compareTrials` with no module imports. |
-| `loop-contract.md` | Contract | Documents the line, its refusals, the row fields and the cost. |
+| `.skilled/skills/system-deep-loop/deep-loop/references/loop-contract.md` | Contract | Documents the line, its refusals, the row fields and the cost. |
 
 ### Validation And Tests
 
@@ -301,7 +301,7 @@ On a failure the live tree is untouched, the row stores `workspace` with `applie
 | File | Layer | Role |
 |---|---|---|
 | `.skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs` | Script | Parses the `isolate:` line, creates and fingerprints the copy at `start`, and verifies, applies or discards it at `record --run`. |
-| `loop-contract.md` | Contract | Documents the line, the copy rules, the row fields and the refusals. |
+| `.skilled/skills/system-deep-loop/deep-loop/references/loop-contract.md` | Contract | Documents the line, the copy rules, the row fields and the refusals. |
 | `.skilled/commands/deep/assets/deep-loop.yaml` | Workflow | Passes the workspace path to the executor as its working directory. |
 
 ### Validation And Tests
@@ -349,7 +349,7 @@ The runner refuses a state file whose line is not valid JSON and names the line.
 | File | Layer | Role |
 |---|---|---|
 | `.skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs` | Script | Implements binding resolution, digest checks, the regular-file guard and refusal exits. |
-| `loop-contract.md` | Contract | Documents the state fields, binding rule and rebind requirement. |
+| `.skilled/skills/system-deep-loop/deep-loop/references/loop-contract.md` | Contract | Documents the state fields, binding rule and rebind requirement. |
 
 ### Validation And Tests
 
@@ -395,14 +395,14 @@ The driver ends its own child group on TERM or STOP. A worker that the lead star
 | `.skilled/skills/system-deep-loop/deep-loop/scripts/detached.cjs` | Script | Implements `stop`: the STOP file, the grace wait and the TERM that follows only a matching start time. |
 | `.skilled/skills/system-deep-loop/deep-loop/scripts/detached-state.cjs` | Script | Implements `processStartToken`, `classifyRecordedProcess`, `classifyRecordedGroup` and the status computation that name `alive`, `dead`, `reused` and `unverified`. |
 | `.skilled/skills/system-deep-loop/runtime/lib/deep-loop/loop-lock.ts` | Script | Owns the `processStartToken` rule the start time comparison follows. |
-| `detached-runs.md` | Contract | Documents the stop guard, the end phases and the stop file watch. |
+| `.skilled/skills/system-deep-loop/deep-loop/references/detached-runs.md` | Contract | Documents the stop guard, the end phases and the stop file watch. |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/detached-runs/stop-detached-run.md` | Manual playbook | Stops a detached run by file and by signal and reads how each ended. |
-| `../manual-testing-playbook/detached-runs/reused-pid-reads-reused.md` | Manual playbook | Shows that a reused pid reads `reused` and is never signalled. |
+| `.skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/detached-runs/stop-detached-run.md` | Manual playbook | Stops a detached run by file and by signal and reads how each ended. |
+| `.skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/detached-runs/reused-pid-reads-reused.md` | Manual playbook | Shows that a reused pid reads `reused` and is never signalled. |
 
 ### Related
 

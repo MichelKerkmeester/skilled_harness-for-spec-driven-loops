@@ -1,7 +1,7 @@
 ---
 title: "mcp-bladebro: AGENT BROWSER"
 description: "Feature catalog for the AGENT BROWSER category of the mcp-bladebro skill."
-version: 1.0.0.0
+version: 1.0.1.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -61,16 +61,16 @@ These settings are read when the process starts. For the CLI they are set before
 
 | File | Layer | Role |
 |---|---|---|
-| `browser-lanes.md` | Shared | The agent-browser default and its isolation settings |
-| `cli-reference.md` | Shared | The environment settings table and the data root |
+| `.skilled/skills/mcp-browser-use/mcp-bladebro/references/browser-lanes.md` | Shared | The agent-browser default and its isolation settings |
+| `.skilled/skills/mcp-browser-use/mcp-bladebro/references/cli-reference.md` | Shared | The environment settings table and the data root |
 | `.skilled/skills/mcp-browser-use/mcp-bladebro/examples/agent-browser-read.sh` | Script | Runs reads under a scratch `BLADE_HOME` and stops that daemon |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/agent-browser/see-content.md` | Manual playbook | First read on the isolated agent browser |
-| `../scripts/README.md` | Reference | Records the empty-`BLADE_HOME` diagnostics run |
+| `.skilled/skills/mcp-browser-use/mcp-bladebro/manual-testing-playbook/agent-browser/see-content.md` | Manual playbook | First read on the isolated agent browser |
+| `.skilled/skills/mcp-browser-use/mcp-bladebro/scripts/README.md` | Reference | Records the empty-`BLADE_HOME` diagnostics run |
 
 ### Related
 
@@ -105,16 +105,16 @@ A ref is valid for the page it came from. After a navigation or a tab switch the
 
 | File | Layer | Role |
 |---|---|---|
-| `cli-reference.md` | Shared | The `see` modes, targeting and large-read paging |
+| `.skilled/skills/mcp-browser-use/mcp-bladebro/references/cli-reference.md` | Shared | The `see` modes, targeting and large-read paging |
 | `.skilled/skills/mcp-browser-use/mcp-bladebro/examples/agent-browser-read.sh` | Script | Reads content and the model on an isolated agent browser |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/agent-browser/see-content.md` | Manual playbook | Reads example.com as text |
-| `../manual-testing-playbook/agent-browser/see-model-and-click.md` | Manual playbook | Reads the page model before a click |
-| `../benchmark/reports/2026-11-21--manual-testing-playbook--macos-live/README.md` | Benchmark | Recorded content and model output |
+| `.skilled/skills/mcp-browser-use/mcp-bladebro/manual-testing-playbook/agent-browser/see-content.md` | Manual playbook | Reads example.com as text |
+| `.skilled/skills/mcp-browser-use/mcp-bladebro/manual-testing-playbook/agent-browser/see-model-and-click.md` | Manual playbook | Reads the page model before a click |
+| `.skilled/skills/mcp-browser-use/mcp-bladebro/benchmark/reports/2026-11-21--manual-testing-playbook--macos-live/README.md` | Benchmark | Recorded content and model output |
 
 ### Related
 
@@ -149,15 +149,15 @@ An accepted click or submit dispatches once. If a disconnect leaves a mutation's
 
 | File | Layer | Role |
 |---|---|---|
-| `cli-reference.md` | Shared | The `act` actions, targeting and dispatch rule |
-| `../SKILL.md` | Shared | The rule to inspect before resending after a disconnect |
+| `.skilled/skills/mcp-browser-use/mcp-bladebro/references/cli-reference.md` | Shared | The `act` actions, targeting and dispatch rule |
+| `.skilled/skills/mcp-browser-use/mcp-bladebro/SKILL.md` | Shared | The rule to inspect before resending after a disconnect |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/agent-browser/see-model-and-click.md` | Manual playbook | One click by text on example.com |
-| `../benchmark/reports/2026-11-21--manual-testing-playbook--macos-live/README.md` | Benchmark | Recorded click by positional text and by `--text` |
+| `.skilled/skills/mcp-browser-use/mcp-bladebro/manual-testing-playbook/agent-browser/see-model-and-click.md` | Manual playbook | One click by text on example.com |
+| `.skilled/skills/mcp-browser-use/mcp-bladebro/benchmark/reports/2026-11-21--manual-testing-playbook--macos-live/README.md` | Benchmark | Recorded click by positional text and by `--text` |
 
 ### Related
 
@@ -192,15 +192,15 @@ A plan stops on the first error and returns the step number plus the page state.
 
 | File | Layer | Role |
 |---|---|---|
-| `cli-reference.md` | Shared | Plan validation, limits and the `steps` field for MCP |
+| `.skilled/skills/mcp-browser-use/mcp-bladebro/references/cli-reference.md` | Shared | Plan validation, limits and the `steps` field for MCP |
 | `.skilled/skills/mcp-browser-use/mcp-bladebro/examples/run-step-plan.sh` | Script | Runs a two-step navigate and read plan and checks its status |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/agent-browser/tabs-and-run-plan.md` | Manual playbook | A two-step plan after a tab list |
-| `../benchmark/reports/2026-11-21--manual-testing-playbook--macos-live/README.md` | Benchmark | Recorded malformed and corrected plan runs |
+| `.skilled/skills/mcp-browser-use/mcp-bladebro/manual-testing-playbook/agent-browser/tabs-and-run-plan.md` | Manual playbook | A two-step plan after a tab list |
+| `.skilled/skills/mcp-browser-use/mcp-bladebro/benchmark/reports/2026-11-21--manual-testing-playbook--macos-live/README.md` | Benchmark | Recorded malformed and corrected plan runs |
 
 ### Related
 
@@ -225,15 +225,15 @@ The badges match the structural model's refs, so an agent can look at the image 
 
 | File | Layer | Role |
 |---|---|---|
-| `cli-reference.md` | Shared | The `vision` tool and the `image_path` field |
+| `.skilled/skills/mcp-browser-use/mcp-bladebro/references/cli-reference.md` | Shared | The `vision` tool and the `image_path` field |
 | `.skilled/skills/mcp-browser-use/mcp-bladebro/examples/agent-browser-read.sh` | Script | Captures a marked PNG and checks its magic bytes |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/agent-browser/vision-marks.md` | Manual playbook | One marked screenshot of the current page |
-| `../benchmark/reports/2026-11-21--manual-testing-playbook--macos-live/README.md` | Benchmark | Recorded `image_path` and mark count |
+| `.skilled/skills/mcp-browser-use/mcp-bladebro/manual-testing-playbook/agent-browser/vision-marks.md` | Manual playbook | One marked screenshot of the current page |
+| `.skilled/skills/mcp-browser-use/mcp-bladebro/benchmark/reports/2026-11-21--manual-testing-playbook--macos-live/README.md` | Benchmark | Recorded `image_path` and mark count |
 
 ### Related
 
@@ -268,15 +268,15 @@ The badges match the structural model's refs, so an agent can look at the image 
 
 | File | Layer | Role |
 |---|---|---|
-| `cli-reference.md` | Shared | The `state` tool and its operations |
-| `../SKILL.md` | Shared | The rule to keep cookies, storage and sessions out of replies |
+| `.skilled/skills/mcp-browser-use/mcp-bladebro/references/cli-reference.md` | Shared | The `state` tool and its operations |
+| `.skilled/skills/mcp-browser-use/mcp-bladebro/SKILL.md` | Shared | The rule to keep cookies, storage and sessions out of replies |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/agent-browser/tabs-and-run-plan.md` | Manual playbook | Lists tabs before a step plan |
-| `../benchmark/reports/2026-11-21--manual-testing-playbook--macos-live/README.md` | Benchmark | Recorded tab list with the current tab marked |
+| `.skilled/skills/mcp-browser-use/mcp-bladebro/manual-testing-playbook/agent-browser/tabs-and-run-plan.md` | Manual playbook | Lists tabs before a step plan |
+| `.skilled/skills/mcp-browser-use/mcp-bladebro/benchmark/reports/2026-11-21--manual-testing-playbook--macos-live/README.md` | Benchmark | Recorded tab list with the current tab marked |
 
 ### Related
 

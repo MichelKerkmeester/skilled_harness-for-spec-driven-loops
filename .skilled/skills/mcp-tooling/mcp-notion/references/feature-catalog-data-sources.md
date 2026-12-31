@@ -1,7 +1,7 @@
 ---
 title: "mcp-notion: DATABASES AND DATA SOURCES (6 TOOLS)"
 description: "Feature catalog for the DATABASES AND DATA SOURCES (6 TOOLS) category of the mcp-notion skill."
-version: 0.1.1.0
+version: 0.1.2.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -43,7 +43,7 @@ The Code Mode callable form is `notion["notion_create-a-data-source"]` — brack
 
 The operator needs the `notion` manual registered in `.utcp_config.json`, `NOTION_TOKEN` set in the Code Mode runtime, and the parent page or database shared with the integration in the Notion UI with insert-content capability granted.
 
-`notion_create-a-data-source` calls `POST /v1/data_sources` under API version `2025-09-03`. Inputs are `parent` (a `page_id` or a `database_id`), `title`, and `properties` (the schema config, keyed by column name). The minimum viable schema is a single `title` property; other columns use the type configs documented in `property-types.md` and `database-model.md` (select options, relation targets, rollup functions, formula expressions).
+`notion_create-a-data-source` calls `POST /v1/data_sources` under API version `2025-09-03`. Inputs are `parent` (a `page_id` or a `database_id`), `title`, and `properties` (the schema config, keyed by column name). The minimum viable schema is a single `title` property; other columns use the type configs documented in `references/property-types.md` and `references/database-model.md` (select options, relation targets, rollup functions, formula expressions).
 
 There is no `create-a-database` tool in the official 24-tool catalog — this is the only creation path in the domain, and it always produces a data source, never a bare database container. When the parent is a `page_id`, Notion implicitly creates the database container to hold it; when the parent is an existing `database_id`, the new data source joins that container alongside any siblings it already has. Expressions and relation targets are validated on save; an invalid expression or a relation pointing at an unshared data source is rejected, not silently stored.
 
@@ -235,7 +235,7 @@ The operator needs the `notion` manual registered in `.utcp_config.json`, `NOTIO
 
 `notion_retrieve-a-database` calls `GET /v1/databases/{database_id}` under API version `2025-09-03`. The only required input is `database_id`; the response carries container-level metadata plus the `data_source_id` list the database currently holds. This is the entry point of the API 2.0 hierarchy — **database (container) → data source (schema + rows) → page (row)** — and the first call whenever an agent has only a `database_id` and needs a `data_source_id` to query, read a schema, or write rows.
 
-There is no MCP tool to *create* a database container — only its data sources (`create-a-data-source`, §5 of `mcp-tools.md`); a scratch database container must already exist and be shared with the integration before this tool can be exercised. A `restricted_resource` or 404-style error usually means the database was never shared with the integration, not that it does not exist; re-share it in the Notion UI and retry rather than assuming it was deleted.
+There is no MCP tool to *create* a database container — only its data sources (`create-a-data-source`, §5 of `references/mcp-tools.md`); a scratch database container must already exist and be shared with the integration before this tool can be exercised. A `restricted_resource` or 404-style error usually means the database was never shared with the integration, not that it does not exist; re-share it in the Notion UI and retry rather than assuming it was deleted.
 
 ### Implementation
 

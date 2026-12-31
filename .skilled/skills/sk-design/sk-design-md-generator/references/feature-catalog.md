@@ -2,7 +2,7 @@
 title: "md-generator: Feature Catalog"
 description: "Unified capability inventory for the md-generator skill, covering extraction, clustering, v3 Style Reference DESIGN.md writing, validation, reporting, and per-feature detection across a three-phase pipeline."
 last_updated: "2026-06-26"
-version: 1.0.0.9
+version: 1.0.1.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -160,7 +160,7 @@ Transforms raw color data from `tokens.json` into stability-classified tokens vi
 
 #### Current Reality
 
-- OKLCH color space clustering groups visually similar colors into named roles following the taxonomy in `color-role-taxonomy.md`.
+- OKLCH color space clustering groups visually similar colors into named roles following the taxonomy in `references/color-role-taxonomy.md`.
 - L1 (permanent, brand-level) and L2 (system, component-level) tokens populate the main DESIGN.md sections.
 - L3 (campaign, temporary) tokens enter with a "Subject to change" annotation.
 - L4 (content, one-off, image-derived) tokens are excluded entirely.
@@ -187,7 +187,7 @@ Transforms the raw color data from `tokens.json` into a stability-gated token se
 
 ##### OKLCH color clustering
 
-`cluster.ts` reads the extracted color tokens and converts each hex value to OKLCH coordinates (lightness, chroma, hue). Colors within a defined perceptual-distance threshold are grouped into a shared role. The algorithm avoids splitting visually identical colors across roles and keeps the role count manageable for DESIGN.md authoring. Roles follow the taxonomy in `color-role-taxonomy.md`: brand colors, semantic role colors (success, error, warning, info), surface colors, border colors, text ladder colors, and interactive-state colors.
+`cluster.ts` reads the extracted color tokens and converts each hex value to OKLCH coordinates (lightness, chroma, hue). Colors within a defined perceptual-distance threshold are grouped into a shared role. The algorithm avoids splitting visually identical colors across roles and keeps the role count manageable for DESIGN.md authoring. Roles follow the taxonomy in `references/color-role-taxonomy.md`: brand colors, semantic role colors (success, error, warning, info), surface colors, border colors, text ladder colors, and interactive-state colors.
 
 ##### Stability classification (L1-L4)
 
@@ -250,9 +250,9 @@ Produces the v3 Style Reference `DESIGN.md` from `tokens.json` — a named, role
 - L1 and L2 colours populate the main token table. L3 colours appear only in the "Current Campaign Colors (Subject to change)" sub-table. L4 tokens absent.
 - Elevation renders FLAT when there are 0 shadow tokens (it states how depth is achieved instead — border contrast, whitespace — never "gradient-as-depth").
 - Voice is named, confident, and restrained: evocative colour names and roles, inferred Similar Brands. No frequency dumps, no "div"/"Variant-N", no extractor-internal var names, and no false systems the data contradicts.
-- The write-phase prompt template (`../assets/design-md-prompt-template.md`) and cardinal rules card (`../assets/cardinal-rules-card.md`) front-load the fidelity contract.
-- The authoring boundary keeps that contract legible by origin: only measured values (present in `tokens.json`) enter the token tables and they enter unlabeled, brief-provided values stay in prose as a stated intent, inferred claims carry `[INFERRED]` and cite a measured token, absent values are stamped or omitted. `authoring-boundary.md` draws the line and `../assets/source-of-truth-router-card.md` sorts each value before writing. The boundary adds no capability and authoring from a brief alone is forward-authoring, out of scope for this mode.
-- The writer loads the v3 section spec from `design-md-format.md` and voice rules from `writing-style-guide.md` before composing.
+- The write-phase prompt template (`assets/design-md-prompt-template.md`) and cardinal rules card (`assets/cardinal-rules-card.md`) front-load the fidelity contract.
+- The authoring boundary keeps that contract legible by origin: only measured values (present in `tokens.json`) enter the token tables and they enter unlabeled, brief-provided values stay in prose as a stated intent, inferred claims carry `[INFERRED]` and cite a measured token, absent values are stamped or omitted. `references/authoring-boundary.md` draws the line and `assets/source-of-truth-router-card.md` sorts each value before writing. The boundary adds no capability and authoring from a brief alone is forward-authoring, out of scope for this mode.
+- The writer loads the v3 section spec from `references/design-md-format.md` and voice rules from `references/writing-style-guide.md` before composing.
 - Doc-as-view: the value-bearing sections Tokens — Colors, Tokens — Spacing & Shapes, Surfaces, and Quick Start are rendered DETERMINISTICALLY from tokens by `backend/scripts/formatters-v3.ts` (a hue+lightness colour namer keeps the Name, token slug, and Quick Start mutually consistent — no AI on the value surface). `backend/scripts/build-write-prompt.ts` pre-renders those sections plus a FACTS block of locked values; the WRITE phase runs it first, pastes the pre-rendered tables unchanged, and writes prose only.
 - Sections are honest about absence: Elevation states the system is flat when there are no shadows, conditional sections with no backing data are stamped ABSENT rather than invented, and every value the prose states comes from a pre-rendered section or the FACTS block — never invented or concretized.
 
@@ -464,13 +464,13 @@ The card grants no additional permission beyond the mode's existing extraction p
 
 | File | Layer | Role |
 |---|---|---|
-| `../procedures/design-system-extraction.md` | Shared | Design-system-extraction card: purpose, tool boundary, procedure, and conflict rule. |
+| `.skilled/skills/sk-design/sk-design-md-generator/procedures/design-system-extraction.md` | Shared | Design-system-extraction card: purpose, tool boundary, procedure, and conflict rule. |
 
 #### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/manual-testing-playbook.md` | Manual playbook | Exercises measured extraction scenarios against the live mode. |
+| `.skilled/skills/sk-design/sk-design-md-generator/manual-testing-playbook/manual-testing-playbook.md` | Manual playbook | Exercises measured extraction scenarios against the live mode. |
 
 #### Related
 

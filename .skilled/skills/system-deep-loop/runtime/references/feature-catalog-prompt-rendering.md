@@ -1,7 +1,7 @@
 ---
 title: "runtime/: PROMPT RENDERING"
 description: "Feature catalog for the PROMPT RENDERING category of the runtime skill."
-version: 1.4.1.0
+version: 1.4.2.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -95,14 +95,14 @@ Two more CONSTRAINTS lines bound what an iteration reads. The read and log rules
 | `.skilled/skills/system-deep-loop/deep-research/assets/prompt-pack-iteration.md.tmpl` | Template | Carries the conditional allowed-write entry for `research.md`, the sources-and-claims constraint line, and the read-and-log and reducer-summary constraint lines. |
 | `.skilled/skills/system-deep-loop/runtime/lib/deep-loop/prompt-pack.ts` | Shared | Renders the pack by token substitution and trims the budgeted `## STATE` section. |
 | `.skilled/commands/deep/assets/deep-research.yaml` | Command workflow | The `render_prompt_pack` step's `budget` block, passed to the renderer as `options.budget`. |
-| `../../../../agents/deep-research.md` | Agent contract | The rule the rendered pack must match. |
+| `.skilled/agents/deep-research.md` | Agent contract | The rule the rendered pack must match. |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
 | `.skilled/skills/system-deep-loop/runtime/tests/unit/prompt-pack.vitest.ts` | Vitest | Rendered-pack case for the research write entry, the agent and pack lockstep case, and the prompt budget cases. |
-| `../manual-testing-playbook/prompt-rendering/research-prompt-pack-contract.md` | Manual playbook | DLR-060: the conditional research.md write path and the Recommended Next Focus heading. |
+| `.skilled/skills/system-deep-loop/runtime/manual-testing-playbook/prompt-rendering/research-prompt-pack-contract.md` | Manual playbook | DLR-060: the conditional research.md write path and the Recommended Next Focus heading. |
 
 ### Related
 

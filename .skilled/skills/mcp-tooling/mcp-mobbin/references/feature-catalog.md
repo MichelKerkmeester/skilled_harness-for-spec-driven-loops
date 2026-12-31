@@ -2,7 +2,7 @@
 title: "mcp-mobbin: Feature Catalog"
 description: "Unified capability inventory for the mcp-mobbin transport: the single documented read tool search_screens and the four query-intent research domains (apps, screens, flows, elements) it serves, each with the confirmed Code Mode callable, documented inputs, and read-only classification."
 last_updated: "2026-07-16"
-version: 1.0.1.0
+version: 1.0.2.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -102,15 +102,15 @@ Compose the query from the app/company/category and the comparison goal — for 
 
 | File | Layer | Role |
 |---|---|---|
-| `tool-surface.md` | Shared | The single-tool contract, app-intent query design, and the completeness boundary |
-| `mcp-wiring.md` | Shared | Callable naming and the discovery-first contract |
+| `references/tool-surface.md` | Shared | The single-tool contract, app-intent query design, and the completeness boundary |
+| `references/mcp-wiring.md` | Shared | Callable naming and the discovery-first contract |
 
 #### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/read-only/screens-search.md` | Manual playbook | The search contract app-intent queries run on |
-| `../manual-testing-playbook/pairing/design-pairing.md` | Manual playbook | App evidence pairs with sk-design-md-generator for a measured Style Reference |
+| `manual-testing-playbook/read-only/screens-search.md` | Manual playbook | The search contract app-intent queries run on |
+| `manual-testing-playbook/pairing/design-pairing.md` | Manual playbook | App evidence pairs with sk-design-md-generator for a measured Style Reference |
 
 #### Related
 
@@ -162,15 +162,15 @@ The confirmed callable `mobbin.mobbin_search_screens({ query, platform, limit? }
 
 | File | Layer | Role |
 |---|---|---|
-| `tool-surface.md` | Shared | Inputs, response shape, inline-image ordering, and the resolved `deep` mode |
-| `mcp-wiring.md` | Shared | Callable naming and the discovery-first contract |
+| `references/tool-surface.md` | Shared | Inputs, response shape, inline-image ordering, and the resolved `deep` mode |
+| `references/mcp-wiring.md` | Shared | Callable naming and the discovery-first contract |
 
 #### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/read-only/screens-search.md` | Manual playbook | The screen-search contract and citation discipline |
-| `../manual-testing-playbook/pairing/design-pairing.md` | Manual playbook | Screen evidence pairs with sk-design-md-generator for a measured Style Reference |
+| `manual-testing-playbook/read-only/screens-search.md` | Manual playbook | The screen-search contract and citation discipline |
+| `manual-testing-playbook/pairing/design-pairing.md` | Manual playbook | Screen evidence pairs with sk-design-md-generator for a measured Style Reference |
 
 #### Related
 
@@ -223,15 +223,15 @@ Compose the query as one user journey — for example `"onboarding with personal
 
 | File | Layer | Role |
 |---|---|---|
-| `tool-surface.md` | Shared | The flow-intent workflow and the reconstruction-as-inference rule |
-| `mcp-wiring.md` | Shared | Callable naming and the discovery-first contract |
+| `references/tool-surface.md` | Shared | The flow-intent workflow and the reconstruction-as-inference rule |
+| `references/mcp-wiring.md` | Shared | Callable naming and the discovery-first contract |
 
 #### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/read-only/flow-intent.md` | Manual playbook | Flow-intent search with labeled reconstruction |
-| `../manual-testing-playbook/pairing/design-pairing.md` | Manual playbook | Flow evidence pairs with sk-design-md-generator for a measured Style Reference |
+| `manual-testing-playbook/read-only/flow-intent.md` | Manual playbook | Flow-intent search with labeled reconstruction |
+| `manual-testing-playbook/pairing/design-pairing.md` | Manual playbook | Flow evidence pairs with sk-design-md-generator for a measured Style Reference |
 
 #### Related
 
@@ -283,15 +283,15 @@ Compose the query from the component plus its context and state — for example 
 
 | File | Layer | Role |
 |---|---|---|
-| `tool-surface.md` | Shared | The element-intent workflow and the no-fabricated-tools boundary |
-| `mcp-wiring.md` | Shared | Callable naming and the discovery-first contract |
+| `references/tool-surface.md` | Shared | The element-intent workflow and the no-fabricated-tools boundary |
+| `references/mcp-wiring.md` | Shared | Callable naming and the discovery-first contract |
 
 #### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/read-only/screens-search.md` | Manual playbook | The search contract element-intent queries run on |
-| `../manual-testing-playbook/pairing/design-pairing.md` | Manual playbook | Element evidence pairs with sk-design-md-generator for a measured Style Reference |
+| `manual-testing-playbook/read-only/screens-search.md` | Manual playbook | The search contract element-intent queries run on |
+| `manual-testing-playbook/pairing/design-pairing.md` | Manual playbook | Element evidence pairs with sk-design-md-generator for a measured Style Reference |
 
 #### Related
 

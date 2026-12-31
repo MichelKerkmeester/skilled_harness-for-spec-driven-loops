@@ -1,7 +1,7 @@
 ---
 title: "mcp-bladebro: TRANSPORT"
 description: "Feature catalog for the TRANSPORT category of the mcp-bladebro skill."
-version: 1.0.2.0
+version: 1.0.3.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -45,15 +45,15 @@ With `--json`, stdout holds one object with `ok`, `is_error` and `text`, plus `i
 
 | File | Layer | Role |
 |---|---|---|
-| `../SKILL.md` | Shared | Lane rule, detection order and the exit-code rule |
-| `cli-reference.md` | Shared | CLI results, daemon lifetime and configuration |
+| `.skilled/skills/mcp-browser-use/mcp-bladebro/SKILL.md` | Shared | Lane rule, detection order and the exit-code rule |
+| `.skilled/skills/mcp-browser-use/mcp-bladebro/references/cli-reference.md` | Shared | CLI results, daemon lifetime and configuration |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/agent-browser/see-content.md` | Manual playbook | Checks the JSON envelope and exit code on a live read |
-| `../benchmark/reports/2026-11-21--manual-testing-playbook--macos-live/README.md` | Benchmark | Recorded envelopes and exit codes from the macOS run |
+| `.skilled/skills/mcp-browser-use/mcp-bladebro/manual-testing-playbook/agent-browser/see-content.md` | Manual playbook | Checks the JSON envelope and exit code on a live read |
+| `.skilled/skills/mcp-browser-use/mcp-bladebro/benchmark/reports/2026-11-21--manual-testing-playbook--macos-live/README.md` | Benchmark | Recorded envelopes and exit codes from the macOS run |
 
 ### Related
 
@@ -73,7 +73,7 @@ The MCP lane changes the transport, not the capability. It is the route when the
 
 #### The Manual
 
-`.utcp_config.json` carries one manual named `bladebro`: a stdio server that runs `bladebro mcp` with an empty `env`, because the server needs no credential. The packet states the exact JSON once, in `../assets/utcp-bladebro-manual.md`, and checks it with `jq` instead of adding it again. Launching through `npx -y bladebro@4.8.2 mcp` pulls the package at launch, which counts as an install and needs an operator yes.
+`.utcp_config.json` carries one manual named `bladebro`: a stdio server that runs `bladebro mcp` with an empty `env`, because the server needs no credential. The packet states the exact JSON once, in `assets/utcp-bladebro-manual.md`, and checks it with `jq` instead of adding it again. Launching through `npx -y bladebro@4.8.2 mcp` pulls the package at launch, which counts as an install and needs an operator yes.
 
 #### Discovery Before Invocation
 
@@ -91,16 +91,16 @@ Each MCP server process owns one Bladebro data root. Parallel isolated sessions 
 
 | File | Layer | Role |
 |---|---|---|
-| `mcp-wiring.md` | Shared | The manual, discovery steps and parallel sessions |
-| `../assets/utcp-bladebro-manual.md` | Shared | The registered manual JSON, stated once |
+| `.skilled/skills/mcp-browser-use/mcp-bladebro/references/mcp-wiring.md` | Shared | The manual, discovery steps and parallel sessions |
+| `.skilled/skills/mcp-browser-use/mcp-bladebro/assets/utcp-bladebro-manual.md` | Shared | The registered manual JSON, stated once |
 | `.skilled/skills/mcp-browser-use/mcp-bladebro/scripts/doctor.sh` | Script | Read-only stdio handshake and manual check |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/mcp-lane/mcp-tools-and-code-mode.md` | Manual playbook | Stdio tool list, Code Mode discovery and one live call |
-| `../benchmark/reports/2026-11-21--manual-testing-playbook--macos-live/README.md` | Benchmark | Recorded discovery output and the synchronous-call finding |
+| `.skilled/skills/mcp-browser-use/mcp-bladebro/manual-testing-playbook/mcp-lane/mcp-tools-and-code-mode.md` | Manual playbook | Stdio tool list, Code Mode discovery and one live call |
+| `.skilled/skills/mcp-browser-use/mcp-bladebro/benchmark/reports/2026-11-21--manual-testing-playbook--macos-live/README.md` | Benchmark | Recorded discovery output and the synchronous-call finding |
 
 ### Related
 

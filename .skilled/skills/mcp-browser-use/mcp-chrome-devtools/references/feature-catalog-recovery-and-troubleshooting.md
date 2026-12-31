@@ -1,7 +1,7 @@
 ---
 title: "mcp-chrome-devtools: RECOVERY AND TROUBLESHOOTING"
 description: "Feature catalog for the RECOVERY AND TROUBLESHOOTING category of the mcp-chrome-devtools skill."
-version: 1.0.2.0
+version: 1.0.3.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -34,21 +34,21 @@ When no Chrome/Chromium/Edge is resolvable, `bdg <url>` fails with a clear `Erro
 
 ### How It Works
 
-Escalation rule: if Chrome/Chromium cannot be found after the env fix, stop and report (../SKILL.md ESCALATE IF 1). The playbook verifies the negative branch by pointing `CHROME_PATH` at a non-existent binary and asserting a non-zero exit with a named-binary error.
+Escalation rule: if Chrome/Chromium cannot be found after the env fix, stop and report (SKILL.md ESCALATE IF 1). The playbook verifies the negative branch by pointing `CHROME_PATH` at a non-existent binary and asserting a non-zero exit with a named-binary error.
 
 ### Implementation
 
 | File | Layer | Role |
 |------|-------|------|
-| `troubleshooting.md` | Reference | Error/cause/fix for Chrome not found |
-| `../INSTALL-GUIDE.md` §2, §9 | Guide | Platform paths and PATH persistence |
-| `../SKILL.md` §6 | CLI | `CHROME_PATH` runtime note |
+| `references/troubleshooting.md` | Reference | Error/cause/fix for Chrome not found |
+| `INSTALL-GUIDE.md` §2, §9 | Guide | Platform paths and PATH persistence |
+| `SKILL.md` §6 | CLI | `CHROME_PATH` runtime note |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |------|------|------|
-| `../manual-testing-playbook/recovery-and-failure/missing-browser.md` | Manual playbook | BDG-019 scenario contract |
+| `manual-testing-playbook/recovery-and-failure/missing-browser.md` | Manual playbook | BDG-019 scenario contract |
 
 ### Related
 
@@ -63,21 +63,21 @@ When the browser process dies, subsequent commands fail with a clear session err
 
 ### How It Works
 
-Zombie debugging processes can block restart; find them with `ps aux | grep -i chrome | grep -i debug` and clear with `pkill -f "chrome.*remote-debugging"`. Escalate when sessions still fail after 3 retries (../SKILL.md ESCALATE IF 2).
+Zombie debugging processes can block restart; find them with `ps aux | grep -i chrome | grep -i debug` and clear with `pkill -f "chrome.*remote-debugging"`. Escalate when sessions still fail after 3 retries (SKILL.md ESCALATE IF 2).
 
 ### Implementation
 
 | File | Layer | Role |
 |------|-------|------|
-| `session-management.md` §8 | Reference | Session error recovery function |
-| `troubleshooting.md` | Reference | Session won't start diagnostics |
-| `../INSTALL-GUIDE.md` §9 | Guide | Error/cause/fix row for no-active-session |
+| `references/session-management.md` §8 | Reference | Session error recovery function |
+| `references/troubleshooting.md` | Reference | Session won't start diagnostics |
+| `INSTALL-GUIDE.md` §9 | Guide | Error/cause/fix row for no-active-session |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |------|------|------|
-| `../manual-testing-playbook/recovery-and-failure/dead-session.md` | Manual playbook | BDG-021 scenario contract (destructive, throwaway sessions only) |
+| `manual-testing-playbook/recovery-and-failure/dead-session.md` | Manual playbook | BDG-021 scenario contract (destructive, throwaway sessions only) |
 
 ### Related
 
@@ -98,14 +98,14 @@ Port 9222 grants full browser control, so it must stay localhost-bound (`--remot
 
 | File | Layer | Role |
 |------|-------|------|
-| `../INSTALL-GUIDE.md` §4, §9 | Guide | Security considerations and port-conflict fixes |
-| `troubleshooting.md` | Reference | Diagnostic sequence for startup failures |
+| `INSTALL-GUIDE.md` §4, §9 | Guide | Security considerations and port-conflict fixes |
+| `references/troubleshooting.md` | Reference | Diagnostic sequence for startup failures |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |------|------|------|
-| `../manual-testing-playbook/recovery-and-failure/dead-session.md` | Manual playbook | Restart path exercised in BDG-021 |
+| `manual-testing-playbook/recovery-and-failure/dead-session.md` | Manual playbook | Restart path exercised in BDG-021 |
 
 ### Related
 
@@ -126,14 +126,14 @@ The sandbox provides process isolation, so avoid disabling it unless necessary: 
 
 | File | Layer | Role |
 |------|-------|------|
-| `../INSTALL-GUIDE.md` §4, §9 | Guide | Sandbox security table and ordered fixes |
-| `troubleshooting.md` | Reference | Platform-aware diagnostics |
+| `INSTALL-GUIDE.md` §4, §9 | Guide | Sandbox security table and ordered fixes |
+| `references/troubleshooting.md` | Reference | Platform-aware diagnostics |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |------|------|------|
-| `../manual-testing-playbook/manual-testing-playbook.md` §2 | Manual playbook | Platform preconditions for all scenarios |
+| `manual-testing-playbook/manual-testing-playbook.md` §2 | Manual playbook | Platform preconditions for all scenarios |
 
 ### Related
 
@@ -154,14 +154,14 @@ Prevention is trap-based cleanup (`trap cleanup EXIT INT TERM` around `bdg stop`
 
 | File | Layer | Role |
 |------|-------|------|
-| `session-management.md` §9 | Reference | Trap-based cleanup before/after pattern |
-| `../SKILL.md` §4 | CLI | NEVER leave sessions running |
+| `references/session-management.md` §9 | Reference | Trap-based cleanup before/after pattern |
+| `SKILL.md` §4 | CLI | NEVER leave sessions running |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |------|------|------|
-| `../manual-testing-playbook/recovery-and-failure/cleanup-leak.md` | Manual playbook | BDG-022 scenario contract (destructive) |
+| `manual-testing-playbook/recovery-and-failure/cleanup-leak.md` | Manual playbook | BDG-022 scenario contract (destructive) |
 
 ### Related
 

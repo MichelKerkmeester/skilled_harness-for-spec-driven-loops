@@ -2,7 +2,7 @@
 title: "deep-loop: Feature Catalog"
 description: "Unified reference combining the complete feature inventory and current-reality reference for the deep-loop system."
 last_updated: "2026-12-24"
-version: 1.0.9.0
+version: 1.0.10.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -224,7 +224,7 @@ See [feature-catalog-routing.md](feature-catalog-routing.md#advisor-routing)
 ### Hub and mode routing
 
 Routes a loop request through the system-deep-loop hub to the deep-loop packet and its contract.
-The hub scores the `loop` workflow mode from its loop aliases, with tie-break order research, review and loop. The mode registry names `deep-loop` as the packet, `/deep:loop` as the command and `custom` as the backend with a null runtime loop type. The packet router then loads `loop-contract.md` on every loop invocation.
+The hub scores the `loop` workflow mode from its loop aliases, with tie-break order research, review and loop. The mode registry names `deep-loop` as the packet, `/deep:loop` as the command and `custom` as the backend with a null runtime loop type. The packet router then loads `references/loop-contract.md` on every loop invocation.
 
 See [feature-catalog-routing.md](feature-catalog-routing.md#hub-and-mode-routing)
 
@@ -270,16 +270,16 @@ A start spawns the driver with its own session and group, passes only `HOME USER
 | `.skilled/skills/system-deep-loop/deep-loop/scripts/detached.cjs` | Script | Implements `start`, `status`, `stop` and `note-line` with their refusals and exit codes. |
 | `.skilled/skills/system-deep-loop/deep-loop/scripts/detached-state.cjs` | Script | Holds the shared reads: the run file paths, the start token rule and the status computation. |
 | `.skilled/skills/system-deep-loop/deep-loop/scripts/detached-driver.cjs` | Script | The driver that wakes the lead, writes the run files and takes the end phases. |
-| `detached-runs.md` | Contract | Documents the command line, the run files, the end phases and the handover. |
+| `.skilled/skills/system-deep-loop/deep-loop/references/detached-runs.md` | Contract | Documents the command line, the run files, the end phases and the handover. |
 | `.skilled/skills/system-deep-loop/runtime/lib/deep-loop/loop-lock.ts` | Script | Owns the `processStartToken` rule the start time comparison follows. |
 
 #### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/detached-runs/start-detached-and-hand-over.md` | Manual playbook | Starts a detached run on a fixture packet and hands the parent over. |
-| `../manual-testing-playbook/detached-runs/find-detached-run-again.md` | Manual playbook | Finds a running detached run again from its note line. |
-| `../manual-testing-playbook/detached-runs/stop-detached-run.md` | Manual playbook | Stops a detached run and reads how it ended. |
+| `.skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/detached-runs/start-detached-and-hand-over.md` | Manual playbook | Starts a detached run on a fixture packet and hands the parent over. |
+| `.skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/detached-runs/find-detached-run-again.md` | Manual playbook | Finds a running detached run again from its note line. |
+| `.skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/detached-runs/stop-detached-run.md` | Manual playbook | Stops a detached run and reads how it ended. |
 
 #### Related
 

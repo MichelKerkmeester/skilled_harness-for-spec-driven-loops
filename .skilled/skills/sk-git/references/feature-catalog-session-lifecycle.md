@@ -1,7 +1,7 @@
 ---
 title: "sk-git: SESSION LIFECYCLE"
 description: "Feature catalog for the SESSION LIFECYCLE category of the sk-git skill."
-version: 1.1.4.0
+version: 1.1.5.0
 importance_tier: "important"
 contextType: "general"
 trigger_phrases:
@@ -195,7 +195,7 @@ Before it ends the daemon of a named worktree, the reaper looks for any live pro
 
 #### Callers
 
-Each top-level `worktree-session.sh` launch starts a detached `--apply --idle-hours 12` sweep, so a slow sweep never delays the launch. `worktree-reaper.sh` calls `--apply --worktree` before it removes a wrapper worktree. The finish workflow in `finish-workflows.md` Step 5 moves to the main checkout, calls `--apply --worktree` before `git worktree remove` and then checks for a leftover daemon. The `/doctor:git setup` worktrees row runs the dry run and reports the counts as one informational line. Both launch-time callers read the script path from `SPECKIT_FSMON_REAPER` when it is set.
+Each top-level `worktree-session.sh` launch starts a detached `--apply --idle-hours 12` sweep, so a slow sweep never delays the launch. `worktree-reaper.sh` calls `--apply --worktree` before it removes a wrapper worktree. The finish workflow in `references/finish-workflows.md` Step 5 moves to the main checkout, calls `--apply --worktree` before `git worktree remove` and then checks for a leftover daemon. The `/doctor:git setup` worktrees row runs the dry run and reports the counts as one informational line. Both launch-time callers read the script path from `SPECKIT_FSMON_REAPER` when it is set.
 
 ### Implementation
 
@@ -205,7 +205,7 @@ Each top-level `worktree-session.sh` launch starts a detached `--apply --idle-ho
 | `.skilled/bin/worktree-session.sh` | Script | Starts the detached idle sweep on each top-level launch |
 | `.skilled/bin/worktree-reaper.sh` | Script | Ends a wrapper worktree's daemon before removing the worktree |
 | `.skilled/commands/doctor/scripts/git-setup-check.cjs` | Script | Reports the daemon counts on the worktrees row |
-| `finish-workflows.md` | Reference | Step 5 cleanup that ends the daemon before removal |
+| `.skilled/skills/sk-git/references/finish-workflows.md` | Reference | Step 5 cleanup that ends the daemon before removal |
 
 ### Validation And Tests
 
@@ -214,7 +214,7 @@ Each top-level `worktree-session.sh` launch starts a detached `--apply --idle-ho
 | `.skilled/bin/tests/fsmonitor-daemon-reaper.test.sh` | Automated test | Attribution, classification, the apply contract, refusal, probe, idle selection, orphans, the start-time recheck, the single-owner stop and the mid-run registration recheck against throwaway repositories |
 | `.skilled/bin/tests/worktree-session.test.sh` | Automated test | The launch sweep and its `SPECKIT_FSMON_REAPER` override |
 | `.skilled/bin/tests/worktree-reaper.test.sh` | Automated test | The daemon end that runs before a worktree removal |
-| `../manual-testing-playbook/owner-first-worktree-tooling/fsmonitor-daemon-reaper-scope-and-refusal.md` | Manual playbook | Dry run, occupied-worktree refusal and another repository's daemon in scratch repositories |
+| `.skilled/skills/sk-git/manual-testing-playbook/owner-first-worktree-tooling/fsmonitor-daemon-reaper-scope-and-refusal.md` | Manual playbook | Dry run, occupied-worktree refusal and another repository's daemon in scratch repositories |
 
 ### Related
 

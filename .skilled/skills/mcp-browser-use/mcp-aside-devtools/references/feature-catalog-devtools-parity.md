@@ -1,7 +1,7 @@
 ---
 title: "mcp-aside-devtools: DEVTOOLS PARITY"
 description: "Feature catalog for the DEVTOOLS PARITY category of the mcp-aside-devtools skill."
-version: 1.0.7.0
+version: 1.0.8.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -107,17 +107,17 @@ Working beside the user was measured on the 1.26 line on 2026-11-06 and not repe
 
 | File | Layer | Role |
 |---|---|---|
-| `repl-api.md` | Shared | REPL globals, reading order and the recorded, present or documented status of each tab helper |
-| `session-management.md` | Shared | Browser-profile and sub-profile state, single-writer posture and the working-beside-the-user measurement |
-| `troubleshooting.md` | Shared | PROFILE_UNBOUND classification (binding, not auth) |
+| `references/repl-api.md` | Shared | REPL globals, reading order and the recorded, present or documented status of each tab helper |
+| `references/session-management.md` | Shared | Browser-profile and sub-profile state, single-writer posture and the working-beside-the-user measurement |
+| `references/troubleshooting.md` | Shared | PROFILE_UNBOUND classification (binding, not auth) |
 | `references/discovery-fixture-2026-12-06.json` | Fixture | MCP tool inventory and server version recorded on 2.26.1206.512 |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/devtools-parity/navigation-multi-tab.md` | Manual playbook | ASD-021 attach or open, `page.goto`, `page.waitForLoadState` and multi-tab enumeration, with a SKIP-valid path when no session is bound |
-| `../manual-testing-playbook/repl-evidence/repl-open-tab.md` | Manual playbook | ASD-006 baseline deterministic tab open |
+| `manual-testing-playbook/devtools-parity/navigation-multi-tab.md` | Manual playbook | ASD-021 attach or open, `page.goto`, `page.waitForLoadState` and multi-tab enumeration, with a SKIP-valid path when no session is bound |
+| `manual-testing-playbook/repl-evidence/repl-open-tab.md` | Manual playbook | ASD-006 baseline deterministic tab open |
 
 ### Related
 
@@ -182,16 +182,16 @@ Ref ids such as `e12` are virtual locator ids. Pass one to `page.locator('e12')`
 
 | File | Layer | Role |
 |---|---|---|
-| `repl-api.md` | Reference | The REPL globals with their status, the reading order and the recorded snapshot, evaluate and screenshot behavior (§3, §4, §5) |
-| `aside-cli-reference.md` | Shared | `aside repl` options, the exit codes and the rule that no typed `aside dom` subcommand exists (§2, §3) |
-| `aside-2-0-research-2026-12-06.md` | Research | The probe list behind every recorded claim on this page (§3) |
+| `references/repl-api.md` | Reference | The REPL globals with their status, the reading order and the recorded snapshot, evaluate and screenshot behavior (§3, §4, §5) |
+| `references/aside-cli-reference.md` | Shared | `aside repl` options, the exit codes and the rule that no typed `aside dom` subcommand exists (§2, §3) |
+| `references/aside-2-0-research-2026-12-06.md` | Research | The probe list behind every recorded claim on this page (§3) |
 | `references/discovery-fixture-2026-12-06.json` | Fixture | MCP tool inventory on `2.26.1206.512`. The `repl` tool requires only `code`, so the same sandbox runs over MCP |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/devtools-parity/dom-query-inspection.md` | Manual playbook | ASD-016 DOM query + evaluate + snapshot round trip |
+| `manual-testing-playbook/devtools-parity/dom-query-inspection.md` | Manual playbook | ASD-016 DOM query + evaluate + snapshot round trip |
 
 ### Related
 
@@ -253,15 +253,15 @@ On the 1.26 line the REPL confined file writes to its session folder, which `pwd
 |---|---|---|
 | `references/discovery-fixture-2026-07-16.json` | Fixture | Capture option lists from the 1.26 line, kept as history and not as a 2.x contract |
 | `examples/repl-evidence-capture.sh` | Example | Open, screenshot and PNG-magic check in one `aside repl` evaluation, with the CLI form and `--agent`/`--title`. It ran on 2.26.1206.512 on 2026-12-06 and printed a PASS line for an 84,666-byte PNG |
-| `repl-api.md` | Reference | Section 5 holds the recorded screenshot and PDF writes. Section 3 marks each capture call as recorded, present or documented |
-| `aside-2-0-research-2026-12-06.md` | Research record | Section 3 lists the capture probes that were run on 2.26.1206.512 |
+| `references/repl-api.md` | Reference | Section 5 holds the recorded screenshot and PDF writes. Section 3 marks each capture call as recorded, present or documented |
+| `references/aside-2-0-research-2026-12-06.md` | Research record | Section 3 lists the capture probes that were run on 2.26.1206.512 |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/devtools-parity/screenshot-pdf-capture.md` | Manual playbook | A page-level PNG and a PDF in one evaluation, each checked by its own bytes |
-| `../manual-testing-playbook/repl-evidence/repl-screenshot-artifact.md` | Manual playbook | Baseline screenshot artifact verification in the REPL evidence lane |
+| `manual-testing-playbook/devtools-parity/screenshot-pdf-capture.md` | Manual playbook | A page-level PNG and a PDF in one evaluation, each checked by its own bytes |
+| `manual-testing-playbook/repl-evidence/repl-screenshot-artifact.md` | Manual playbook | Baseline screenshot artifact verification in the REPL evidence lane |
 
 ### Related
 
@@ -330,19 +330,19 @@ Constraints: needs a bound tab. Redact cookies and credentials from saved eviden
 |---|---|---|
 | `references/discovery-fixture-2026-07-16.json` | Fixture | Shows `page` is a Playwright `Page`, with `aside.aside.repl` as the only Aside browser tool on the 1.26 line |
 | `references/discovery-fixture-2026-12-06.json` | Fixture | Records the default and memory MCP tool inventories on 2.26.1206.512 |
-| `repl-api.md` | Reference | §5 records the console, network and HAR behavior on 2.26.1206.512 |
-| `aside-2-0-research-2026-12-06.md` | Research record | §3 lists the REPL capture probe that was run on 2026-12-06 |
-| `aside-online-research-2026-07-17.md` | Reference | Earlier build record. §8 moves console and network capture from UNKNOWN to pattern-documented for the 1.26 line |
-| `troubleshooting.md` | Shared | §4 fail-closed policy for the console gap and the HAR gap |
+| `references/repl-api.md` | Reference | §5 records the console, network and HAR behavior on 2.26.1206.512 |
+| `references/aside-2-0-research-2026-12-06.md` | Research record | §3 lists the REPL capture probe that was run on 2026-12-06 |
+| `references/aside-online-research-2026-07-17.md` | Reference | Earlier build record. §8 moves console and network capture from UNKNOWN to pattern-documented for the 1.26 line |
+| `references/troubleshooting.md` | Shared | §4 fail-closed policy for the console gap and the HAR gap |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/devtools-parity/console-log-capture.md` | Manual playbook | ASD-026 console read through `page.console.logs()` (SKIP-valid without a bound session) |
-| `../manual-testing-playbook/devtools-parity/console-network-capture.md` | Manual playbook | ASD-018 console and network event capture on 2.26.1206.512 (SKIP-valid without a bound session) |
-| `../manual-testing-playbook/probes-and-gaps/console-probe.md` | Manual playbook | ASD-012 guarded console probe on 2.26.1206.512, with the 1.26 line kept as history |
-| `../manual-testing-playbook/probes-and-gaps/network-probe.md` | Manual playbook | ASD-013 guarded network probe, with the HAR gap |
+| `manual-testing-playbook/devtools-parity/console-log-capture.md` | Manual playbook | ASD-026 console read through `page.console.logs()` (SKIP-valid without a bound session) |
+| `manual-testing-playbook/devtools-parity/console-network-capture.md` | Manual playbook | ASD-018 console and network event capture on 2.26.1206.512 (SKIP-valid without a bound session) |
+| `manual-testing-playbook/probes-and-gaps/console-probe.md` | Manual playbook | ASD-012 guarded console probe on 2.26.1206.512, with the 1.26 line kept as history |
+| `manual-testing-playbook/probes-and-gaps/network-probe.md` | Manual playbook | ASD-013 guarded network probe, with the HAR gap |
 
 ### Related
 
@@ -359,7 +359,7 @@ Chrome DevTools' Application panel (Cookies, Local Storage, Session Storage) map
 
 **Recorded result on Aside 2.26.1206.512 (2026-12-06).** The probe read `typeof page.context` against `https://example.com` and it came back undefined. The probe did not call `page.context()`. Context cookies, including HttpOnly ones and their domains, cannot be read this way. `addCookies()` is unavailable for the same reason. The `page.evaluate` read of page-visible cookie names and storage keys is not among the probes the research record lists. Not yet run on 2.26.1206.512. A run on the 1.26 line, on 2026-11-22, read those names and keys without error. Retry `page.context().cookies()` only when a later build reports `typeof page.context` as `"function"`.
 
-Capability class: READ-ONLY for reads of cookie names and storage keys, MUTATING for writes such as `localStorage.setItem`. Cookies and storage are sensitive. Redact values from every log, transcript, saved capture, report and reply. Record names and keys only (../SKILL.md ALWAYS rule 8). Saved password values stay hidden from the agent, per `session-management.md` section 4.
+Capability class: READ-ONLY for reads of cookie names and storage keys, MUTATING for writes such as `localStorage.setItem`. Cookies and storage are sensitive. Redact values from every log, transcript, saved capture, report and reply. Record names and keys only (SKILL.md ALWAYS rule 8). Saved password values stay hidden from the agent, per `references/session-management.md` section 4.
 
 ### How It Works
 
@@ -398,15 +398,15 @@ Constraints: needs a bound tab. Choose a browser profile with `aside host profil
 |---|---|---|
 | `references/discovery-fixture-2026-07-16.json` | Fixture | Proves `page` is a Playwright `Page` |
 | `references/discovery-fixture-2026-12-06.json` | Fixture | Records the MCP tool inventory on 2.26.1206.512, where `repl` requires only `code`, so the same sandbox runs over MCP |
-| `repl-api.md` | Shared | §5 records the `page.context` gap and the `page.evaluate` read. §7 records the Sub-profile cookie jar |
-| `session-management.md` | Shared | §2 records the profile binding and §6 the one-writer-per-profile posture. §4 records that saved password values stay hidden |
-| `aside-2-0-research-2026-12-06.md` | Research | §3 lists every probe that ran. The `page.context` check is among them, the name and key reads are not |
+| `references/repl-api.md` | Shared | §5 records the `page.context` gap and the `page.evaluate` read. §7 records the Sub-profile cookie jar |
+| `references/session-management.md` | Shared | §2 records the profile binding and §6 the one-writer-per-profile posture. §4 records that saved password values stay hidden |
+| `references/aside-2-0-research-2026-12-06.md` | Research | §3 lists every probe that ran. The `page.context` check is among them, the name and key reads are not |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/devtools-parity/cookies-storage.md` | Manual playbook | ASD-019 context-cookie check plus the cookie-name and storage-key read, with values redacted (SKIP-valid without a bound session) |
+| `manual-testing-playbook/devtools-parity/cookies-storage.md` | Manual playbook | ASD-019 context-cookie check plus the cookie-name and storage-key read, with values redacted (SKIP-valid without a bound session) |
 
 ### Related
 
@@ -469,15 +469,15 @@ Not yet run on 2.26.1206.512.
 | File | Layer | Role |
 |---|---|---|
 | `references/discovery-fixture-2026-12-06.json` | Fixture | Records the default inventory of four tools on 2.26.1206.512, none for a Lighthouse audit or a trace |
-| `repl-api.md` | Shared | §5 records `page.evaluate` and lists the supported page events |
-| `troubleshooting.md` | Shared | §4 keeps the Lighthouse, raw CDP and isolated-instance gaps fail-closed |
-| `aside-2-0-research-2026-12-06.md` | Research | §3 lists every probe that ran. No performance probe is among them |
+| `references/repl-api.md` | Shared | §5 records `page.evaluate` and lists the supported page events |
+| `references/troubleshooting.md` | Shared | §4 keeps the Lighthouse, raw CDP and isolated-instance gaps fail-closed |
+| `references/aside-2-0-research-2026-12-06.md` | Research | §3 lists every probe that ran. No performance probe is among them |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/devtools-parity/performance-timing.md` | Manual playbook | ASD-020 Performance-API timing capture plus the Lighthouse-gap assertion. Not yet run on 2.26.1206.512. SKIP-valid without a bound session |
+| `manual-testing-playbook/devtools-parity/performance-timing.md` | Manual playbook | ASD-020 Performance-API timing capture plus the Lighthouse-gap assertion. Not yet run on 2.26.1206.512. SKIP-valid without a bound session |
 
 ### Related
 

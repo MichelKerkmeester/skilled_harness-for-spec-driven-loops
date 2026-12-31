@@ -1,7 +1,7 @@
 ---
 title: "mcp-bladebro: LIMITS AND SAFETY"
 description: "Feature catalog for the LIMITS AND SAFETY category of the mcp-bladebro skill."
-version: 1.0.1.0
+version: 1.0.2.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -44,14 +44,14 @@ Extensions and session video recording are outside the upstream tool surface. In
 
 | File | Layer | Role |
 |---|---|---|
-| `../SKILL.md` | Shared | The limits table and the never-claim rule |
-| `../README.md` | Shared | The hand-off summary for the mode |
+| `.skilled/skills/mcp-browser-use/mcp-bladebro/SKILL.md` | Shared | The limits table and the never-claim rule |
+| `.skilled/skills/mcp-browser-use/mcp-bladebro/README.md` | Shared | The hand-off summary for the mode |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `../SKILL.md` | Reference | Rule set that forbids claiming these capabilities |
+| `.skilled/skills/mcp-browser-use/mcp-bladebro/SKILL.md` | Reference | Rule set that forbids claiming these capabilities |
 | `../../mcp-chrome-devtools/references/feature-catalog.md` | Reference | The covering mode's capability inventory |
 
 ### Related
@@ -90,15 +90,15 @@ The playbook's global preconditions put these gates in front of every real-brows
 
 | File | Layer | Role |
 |---|---|---|
-| `../SKILL.md` | Shared | The verbatim safety rules and the escalation list |
-| `browser-lanes.md` | Shared | The consent checklist before an `rb` lane |
+| `.skilled/skills/mcp-browser-use/mcp-bladebro/SKILL.md` | Shared | The verbatim safety rules and the escalation list |
+| `.skilled/skills/mcp-browser-use/mcp-bladebro/references/browser-lanes.md` | Shared | The consent checklist before an `rb` lane |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/manual-testing-playbook.md` | Manual playbook | Global preconditions that gate the real-browser scenarios |
-| `../benchmark/reports/2026-11-21--manual-testing-playbook--macos-live/README.md` | Benchmark | Records the operator approvals behind the run |
+| `.skilled/skills/mcp-browser-use/mcp-bladebro/manual-testing-playbook/manual-testing-playbook.md` | Manual playbook | Global preconditions that gate the real-browser scenarios |
+| `.skilled/skills/mcp-browser-use/mcp-bladebro/benchmark/reports/2026-11-21--manual-testing-playbook--macos-live/README.md` | Benchmark | Records the operator approvals behind the run |
 
 ### Related
 

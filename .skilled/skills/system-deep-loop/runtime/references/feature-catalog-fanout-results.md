@@ -1,7 +1,7 @@
 ---
 title: "runtime/: FAN-OUT"
 description: "Feature catalog for the FAN-OUT category of the runtime skill."
-version: 1.9.1.0
+version: 1.9.2.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -171,7 +171,7 @@ without parsing markdown. The merged verdict rule is unchanged.
 no untrust reason, and mark a finding whose cluster holds one lineage `_uncorroborated: true`.
 Two findings join a cluster when the Jaccard overlap of their token sets is at least 0.15 and
 they share at least one anchor. The anchors are the `sources` entries plus, for a review row,
-`file` joined with `line` when both are present, normalized by removing a leading `feature-catalog.md` and
+`file` joined with `line` when both are present, normalized by removing a leading `./` and
 turning backslashes into slashes; an entry that does not end in `:<line>` is not an anchor,
 and one ending in `:1` is dropped. The tokens are the first of `title`, `summary`, `text`,
 `finding` and `description` present, with `[SOURCE: ...]` tags removed, lowercased and split
@@ -394,7 +394,7 @@ The surfaces are combined across lineages rather than read from one lineage alon
 |---|---|---|
 | `.skilled/skills/system-deep-loop/runtime/tests/unit/fanout-merge.vitest.ts` | Vitest | Per-surface merge cases. |
 | `.skilled/skills/system-deep-loop/runtime/tests/fanout-review-focus.vitest.ts` | Vitest | End-to-end merged-coverage case for a review fan-out. |
-| `../../deep-review/manual-testing-playbook/fanout/fan-out-merged-coverage-surfaces.md` | Manual playbook | DRV-071: a merged two-lineage review keeps its coverage surfaces. |
+| `.skilled/skills/system-deep-loop/deep-review/manual-testing-playbook/fanout/fan-out-merged-coverage-surfaces.md` | Manual playbook | DRV-071: a merged two-lineage review keeps its coverage surfaces. |
 
 ### Related
 

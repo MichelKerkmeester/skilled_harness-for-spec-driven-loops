@@ -1,7 +1,7 @@
 ---
 title: "mcp-aside-devtools: INSTALL"
 description: "Feature catalog for the INSTALL category of the mcp-aside-devtools skill."
-version: 1.0.3.0
+version: 1.0.4.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -52,18 +52,18 @@ The preflight discipline applies before every use. Run `command -v aside`, then 
 
 | File | Layer | Role |
 |---|---|---|
-| `../INSTALL-GUIDE.md` | Guide | Full install, sign-in, permission tiers, registered MCP wiring |
+| `INSTALL-GUIDE.md` | Guide | Full install, sign-in, permission tiers, registered MCP wiring |
 | `scripts/install.sh` | Script | Operator-invoked installer wrapper with a macOS and Linux platform gate |
 | `scripts/doctor.sh` | Script | Read-only diagnostics with handshake probe, default tool inventory and manual check |
-| `../mcp-servers/aside-cli/README.md` | Server package | Install pointer for the binary |
+| `mcp-servers/aside-cli/README.md` | Server package | Install pointer for the binary |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/cli-lifecycle/install-version.md` | Manual playbook | ASD-001 install + version check |
-| `../manual-testing-playbook/cli-lifecycle/help-fixture.md` | Manual playbook | ASD-002 version-pinned help fixture capture |
-| `../manual-testing-playbook/cli-lifecycle/account-status.md` | Manual playbook | ASD-003 read-only account state |
+| `manual-testing-playbook/cli-lifecycle/install-version.md` | Manual playbook | ASD-001 install + version check |
+| `manual-testing-playbook/cli-lifecycle/help-fixture.md` | Manual playbook | ASD-002 version-pinned help fixture capture |
+| `manual-testing-playbook/cli-lifecycle/account-status.md` | Manual playbook | ASD-003 read-only account state |
 
 ### Related
 
@@ -82,7 +82,7 @@ Every command on this page was read from `aside settings --help` and `aside upda
 
 ### How It Works
 
-`aside settings get` prints the effective settings as JSON. Run it to see what a run will do before it starts. Its output can name an account, so it follows the capture rules in `../SKILL.md` and stays out of the repository.
+`aside settings get` prints the effective settings as JSON. Run it to see what a run will do before it starts. Its output can name an account, so it follows the capture rules in `SKILL.md` and stays out of the repository.
 
 The three switches each take `enable` or `disable`:
 
@@ -90,7 +90,7 @@ The three switches each take `enable` or `disable`:
 - `aside settings computer-use <value>` lets Aside control native apps on this computer, as the app's Agents settings do. `aside mcp --computer-use` depends on it.
 - `aside settings analytics <value>` turns usage analytics on or off for an account.
 
-`aside settings computer-use enable` is the precondition behind the Computer Use MCP mode. `../SKILL.md` forbids this skill from enabling Computer Use, so the operator runs the switch and this skill reports that it is needed.
+`aside settings computer-use enable` is the precondition behind the Computer Use MCP mode. `SKILL.md` forbids this skill from enabling Computer Use, so the operator runs the switch and this skill reports that it is needed.
 
 `aside update` checks for a newer release and installs it. `-y` skips the confirmation. `aside --update` is a shortcut for the same command. An update changes the build that every reference here was recorded on, so the doctor and the help fixture run again after one.
 
@@ -102,15 +102,15 @@ The `aside settings` group and `aside update` are new in 2.x.
 
 | File | Layer | Role |
 |---|---|---|
-| `aside-cli-reference.md` | Shared | The Setup rows for `aside settings` and `aside update`, and the rule that keeps them operator-invoked |
-| `mcp-wiring.md` | Shared | The Computer Use MCP mode that the `computer-use` switch gates |
+| `references/aside-cli-reference.md` | Shared | The Setup rows for `aside settings` and `aside update`, and the rule that keeps them operator-invoked |
+| `references/mcp-wiring.md` | Shared | The Computer Use MCP mode that the `computer-use` switch gates |
 | `scripts/doctor.sh` | Script | The read-only check to rerun after an update |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/cli-lifecycle/help-fixture.md` | Manual playbook | ASD-002 captures the help that lists `aside settings` and `aside update` |
+| `manual-testing-playbook/cli-lifecycle/help-fixture.md` | Manual playbook | ASD-002 captures the help that lists `aside settings` and `aside update` |
 
 No scenario runs a settings switch or the updater, because each one changes the operator's machine or account.
 

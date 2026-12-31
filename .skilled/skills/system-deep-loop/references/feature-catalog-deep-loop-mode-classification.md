@@ -1,7 +1,7 @@
 ---
 title: "system-deep-loop: DEEP-LOOP MODE ROUTING"
 description: "Feature catalog for the DEEP-LOOP MODE ROUTING category of the system-deep-loop skill."
-version: 1.0.3.0
+version: 1.0.4.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -43,15 +43,15 @@ Every packet carries `workflowMode` (the public mode key: `research`, `review` o
 
 #### Intent Classification, Not Keyed Resource Discovery
 
-The advisor routes any deep-loop query to the single identity `system-deep-loop`; the hub then classifies intent to a `workflowMode` (a mode hint like `"research: ..."` overrides), guards `mode-registry.json`, and loads the resolved packet. It omits `discover_markdown_resources` and never selects hub-level `references/<key>/` or `assets/<key>/` resources by runtime key. A second-layer surface router at the root `../ROUTER.md` (mirroring the equivalent surfaces in `sk-prompt` and `sk-code`) maps a resolved mode's intent to packet-qualified child leaves for router-replay benchmarking; it never re-decides the mode and is not itself a runtime discovery surface.
+The advisor routes any deep-loop query to the single identity `system-deep-loop`; the hub then classifies intent to a `workflowMode` (a mode hint like `"research: ..."` overrides), guards `mode-registry.json`, and loads the resolved packet. It omits `discover_markdown_resources` and never selects hub-level `references/<key>/` or `assets/<key>/` resources by runtime key. A second-layer surface router at the root `ROUTER.md` (mirroring the equivalent surfaces in `sk-prompt` and `sk-code`) maps a resolved mode's intent to packet-qualified child leaves for router-replay benchmarking; it never re-decides the mode and is not itself a runtime discovery surface.
 
 ### Implementation
 
 | File | Layer | Role |
 |---|---|---|
-| `../SKILL.md` | Shared | States the registry-driven classification contract and names the three discriminator keys as terms. |
+| `.skilled/skills/system-deep-loop/SKILL.md` | Shared | States the registry-driven classification contract and names the three discriminator keys as terms. |
 | `.skilled/skills/system-deep-loop/mode-registry.json` | Shared | Declarative registry for all three `workflowMode` packets. |
-| `../ROUTER.md` | Shared | Second-layer intent-to-leaf mapping consumed by router-replay benchmarking, and the three-tier discriminator section with its never-infer rule. |
+| `.skilled/skills/system-deep-loop/ROUTER.md` | Shared | Second-layer intent-to-leaf mapping consumed by router-replay benchmarking, and the three-tier discriminator section with its never-infer rule. |
 
 ### Validation And Tests
 
@@ -79,11 +79,11 @@ The `loop.cjs` runner provides `check`, `next`, `record`, `status` and `rebind`.
 
 | File | Layer | Role |
 |---|---|---|
-| `../../../commands/deep/loop.md` | Command | Routes `/deep:loop` to the bounded loop workflow. |
+| `.skilled/commands/deep/loop.md` | Command | Routes `/deep:loop` to the bounded loop workflow. |
 | `.skilled/commands/deep/assets/deep-loop.yaml` | Workflow | Owns the dispatch, verification and stop steps the command runs. |
-| `../deep-loop/SKILL.md` | Packet | Defines how the assistant builds and runs the loop. |
-| `../deep-loop/ROUTER.md` | Packet | Resolves which packet references load for a loop request. |
-| `../deep-loop/references/loop-contract.md` | Contract | Defines the goal row, item table, state records, runner commands and stop conditions. |
+| `.skilled/skills/system-deep-loop/deep-loop/SKILL.md` | Packet | Defines how the assistant builds and runs the loop. |
+| `.skilled/skills/system-deep-loop/deep-loop/ROUTER.md` | Packet | Resolves which packet references load for a loop request. |
+| `.skilled/skills/system-deep-loop/deep-loop/references/loop-contract.md` | Contract | Defines the goal row, item table, state records, runner commands and stop conditions. |
 | `.skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs` | Script | Checks contracts and implements ready-item, record and status behavior. |
 
 ### Validation And Tests
@@ -128,8 +128,8 @@ The expansive behavior is documented in the packet catalogs: [expansive depth mo
 | File | Layer | Role |
 |---|---|---|
 | `.skilled/skills/system-deep-loop/mode-registry.json` | Registry | Holds the discriminator for `research` and `review`, with no depth field. |
-| `../../../commands/deep/research.md` | Command doc | The `--depth-mode`, `--frontier-max-depth` and `--frontier-max-nodes` flag rows for research. |
-| `../../../commands/deep/review.md` | Command doc | The `--depth-mode`, `--frontier-max-depth` and `--frontier-max-nodes` flag rows for review. |
+| `.skilled/commands/deep/research.md` | Command doc | The `--depth-mode`, `--frontier-max-depth` and `--frontier-max-nodes` flag rows for research. |
+| `.skilled/commands/deep/review.md` | Command doc | The `--depth-mode`, `--frontier-max-depth` and `--frontier-max-nodes` flag rows for review. |
 | `.skilled/skills/system-deep-loop/runtime/scripts/convergence.cjs` | Script | Adds `depthMode` to the stop-decision config only when expansive. |
 | `.skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs` | Script | Under expansive depth, passes `depthMode` to lineages, deals the seeded nodes round-robin and records the partition. |
 | `.skilled/skills/system-deep-loop/runtime/scripts/fanout-merge.cjs` | Script | Merges the lineage frontiers and runs the partition guard over the recorded deal. |
@@ -143,19 +143,19 @@ The expansive behavior is documented in the packet catalogs: [expansive depth mo
 
 | File | Type | Role |
 |---|---|---|
-| `../deep-research/manual-testing-playbook/entry-points-and-modes/expansive-depth-flag-and-default-identity.md` | Manual playbook | DR-068: the flag defaults to `default`, and a default run matches the baseline once the golden test strips the expansive-only persona paragraph from a fan-out CLI lineage prompt. |
-| `../deep-research/manual-testing-playbook/initialization-and-state-setup/expansive-seed-writes-depth-one-nodes.md` | Manual playbook | DR-069: the seed writes depth-1 nodes before iteration 1. |
-| `../deep-research/manual-testing-playbook/iteration-execution-and-state-discipline/frontier-admission-prunes-with-reasons.md` | Manual playbook | DR-070: admission prunes with a named reason. |
-| `../deep-research/manual-testing-playbook/iteration-execution-and-state-discipline/frontier-focus-picks-shallowest-open-node.md` | Manual playbook | DR-071: Next Focus picks the shallowest open node. |
-| `../deep-research/manual-testing-playbook/convergence-and-recovery/frontier-open-veto-holds-soft-stop.md` | Manual playbook | DR-072: the `frontierOpen` veto holds a soft stop. |
-| `../deep-research/manual-testing-playbook/fanout/fanout-frontier-partition-round-robin.md` | Manual playbook | DR-073: fan-out deals the seeded nodes round-robin. |
-| `../deep-review/manual-testing-playbook/entry-points-and-modes/expansive-depth-flag-and-default-identity.md` | Manual playbook | DRV-076: the review flag defaults to `default`, and a default run matches the baseline once the golden test strips the expansive-only persona paragraph from a fan-out CLI lineage prompt. |
-| `../deep-review/manual-testing-playbook/initialization-and-state-setup/expansive-seed-writes-depth-one-nodes.md` | Manual playbook | DRV-077: the review seed writes depth-1 sub-target nodes. |
-| `../deep-review/manual-testing-playbook/iteration-execution-and-state-discipline/frontier-admission-prunes-with-reasons.md` | Manual playbook | DRV-078: review admission prunes with a named reason. |
-| `../deep-review/manual-testing-playbook/iteration-execution-and-state-discipline/frontier-focus-and-node-dimension-coverage.md` | Manual playbook | DRV-079: focus and per-node dimension coverage. |
-| `../deep-review/manual-testing-playbook/convergence-and-recovery/frontier-open-veto-holds-review-stop.md` | Manual playbook | DRV-080: the veto holds a review stop. |
-| `../deep-review/manual-testing-playbook/convergence-and-recovery/review-pivot-gates-on-terminal-frontier.md` | Manual playbook | DRV-081: the review pivot waits for a terminal frontier. |
-| `../deep-review/manual-testing-playbook/fanout/fanout-frontier-partition-round-robin.md` | Manual playbook | DRV-082: review fan-out deals the seeded nodes round-robin. |
+| `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/entry-points-and-modes/expansive-depth-flag-and-default-identity.md` | Manual playbook | DR-068: the flag defaults to `default`, and a default run matches the baseline once the golden test strips the expansive-only persona paragraph from a fan-out CLI lineage prompt. |
+| `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/initialization-and-state-setup/expansive-seed-writes-depth-one-nodes.md` | Manual playbook | DR-069: the seed writes depth-1 nodes before iteration 1. |
+| `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/iteration-execution-and-state-discipline/frontier-admission-prunes-with-reasons.md` | Manual playbook | DR-070: admission prunes with a named reason. |
+| `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/iteration-execution-and-state-discipline/frontier-focus-picks-shallowest-open-node.md` | Manual playbook | DR-071: Next Focus picks the shallowest open node. |
+| `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/convergence-and-recovery/frontier-open-veto-holds-soft-stop.md` | Manual playbook | DR-072: the `frontierOpen` veto holds a soft stop. |
+| `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/fanout/fanout-frontier-partition-round-robin.md` | Manual playbook | DR-073: fan-out deals the seeded nodes round-robin. |
+| `.skilled/skills/system-deep-loop/deep-review/manual-testing-playbook/entry-points-and-modes/expansive-depth-flag-and-default-identity.md` | Manual playbook | DRV-076: the review flag defaults to `default`, and a default run matches the baseline once the golden test strips the expansive-only persona paragraph from a fan-out CLI lineage prompt. |
+| `.skilled/skills/system-deep-loop/deep-review/manual-testing-playbook/initialization-and-state-setup/expansive-seed-writes-depth-one-nodes.md` | Manual playbook | DRV-077: the review seed writes depth-1 sub-target nodes. |
+| `.skilled/skills/system-deep-loop/deep-review/manual-testing-playbook/iteration-execution-and-state-discipline/frontier-admission-prunes-with-reasons.md` | Manual playbook | DRV-078: review admission prunes with a named reason. |
+| `.skilled/skills/system-deep-loop/deep-review/manual-testing-playbook/iteration-execution-and-state-discipline/frontier-focus-and-node-dimension-coverage.md` | Manual playbook | DRV-079: focus and per-node dimension coverage. |
+| `.skilled/skills/system-deep-loop/deep-review/manual-testing-playbook/convergence-and-recovery/frontier-open-veto-holds-review-stop.md` | Manual playbook | DRV-080: the veto holds a review stop. |
+| `.skilled/skills/system-deep-loop/deep-review/manual-testing-playbook/convergence-and-recovery/review-pivot-gates-on-terminal-frontier.md` | Manual playbook | DRV-081: the review pivot waits for a terminal frontier. |
+| `.skilled/skills/system-deep-loop/deep-review/manual-testing-playbook/fanout/fanout-frontier-partition-round-robin.md` | Manual playbook | DRV-082: review fan-out deals the seeded nodes round-robin. |
 
 ### Related
 
@@ -186,8 +186,8 @@ The extension behavior is documented in the packet catalogs: [completed-run exte
 | File | Layer | Role |
 |---|---|---|
 | `.skilled/skills/system-deep-loop/mode-registry.json` | Registry | Holds the discriminator for `research` and `review`, with no extension field. |
-| `../../../commands/deep/research.md` | Command doc | The `--extend` and `--extend-minutes` flag rows for research. |
-| `../../../commands/deep/review.md` | Command doc | The `--extend` and `--extend-minutes` flag rows for review. |
+| `.skilled/commands/deep/research.md` | Command doc | The `--extend` and `--extend-minutes` flag rows for research. |
+| `.skilled/commands/deep/review.md` | Command doc | The `--extend` and `--extend-minutes` flag rows for review. |
 | `.skilled/commands/deep/assets/deep-research.yaml` | Workflow | `step_reject_extend_with_fanout` and `step_extend_completed_run` for research. |
 | `.skilled/commands/deep/assets/deep-review.yaml` | Workflow | `step_reject_extend_with_fanout` and `step_extend_completed_run` for review. |
 
@@ -195,8 +195,8 @@ The extension behavior is documented in the packet catalogs: [completed-run exte
 
 | File | Type | Role |
 |---|---|---|
-| `../deep-research/manual-testing-playbook/entry-points-and-modes/extend-completed-research-run.md` | Manual playbook | DR-065: `--extend=N` on a completed research run. |
-| `../deep-review/manual-testing-playbook/entry-points-and-modes/extend-completed-review-run.md` | Manual playbook | DRV-070: `--extend=N` on a completed review run. |
+| `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/entry-points-and-modes/extend-completed-research-run.md` | Manual playbook | DR-065: `--extend=N` on a completed research run. |
+| `.skilled/skills/system-deep-loop/deep-review/manual-testing-playbook/entry-points-and-modes/extend-completed-review-run.md` | Manual playbook | DRV-070: `--extend=N` on a completed review run. |
 
 ### Related
 

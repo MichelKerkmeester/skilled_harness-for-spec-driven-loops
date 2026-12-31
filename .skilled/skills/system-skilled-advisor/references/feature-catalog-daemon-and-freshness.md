@@ -1,7 +1,7 @@
 ---
 title: "Skill Advisor: DAEMON AND FRESHNESS"
 description: "Feature catalog for the DAEMON AND FRESHNESS category of the system-skilled-advisor skill."
-version: 0.8.5.0
+version: 0.8.6.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -49,13 +49,13 @@ trigger_phrases:
 
 ## Chokidar Narrow-Scope Watcher
 
-Narrow-scope Chokidar watcher that subscribes only to ../SKILL.md, ../ROUTER.md, graph-metadata.json and dynamic derived.key_files paths.
+Narrow-scope Chokidar watcher that subscribes only to SKILL.md, ROUTER.md, graph-metadata.json and dynamic derived.key_files paths.
 
-Keep the advisor graph fresh without incurring the cost of watching the whole workspace. The narrow-scope watcher subscribes only to files that can affect routing: each skill's `../SKILL.md`, its `../ROUTER.md` when it carries one, its `graph-metadata.json` and any path declared under `derived.key_files`.
+Keep the advisor graph fresh without incurring the cost of watching the whole workspace. The narrow-scope watcher subscribes only to files that can affect routing: each skill's `SKILL.md`, its `ROUTER.md` when it carries one, its `graph-metadata.json` and any path declared under `derived.key_files`.
 
 ### How It Works
 
-`lib/daemon/watcher.ts` boots a Chokidar watcher at daemon startup (through `lib/daemon/lifecycle.ts`) scoped to per-skill `../SKILL.md`, `../ROUTER.md` and `graph-metadata.json` paths. When a skill declares additional tracked files via `derived.key_files` in its graph metadata, those paths are added dynamically. Unrelated writes under `.opencode/plugins/`, repo source code or other skill subfolders do not trigger a reindex. Daemon hardening added reindex-storm back-pressure so rapid bursts of writes debounce into a single reindex event.
+`lib/daemon/watcher.ts` boots a Chokidar watcher at daemon startup (through `lib/daemon/lifecycle.ts`) scoped to per-skill `SKILL.md`, `ROUTER.md` and `graph-metadata.json` paths. When a skill declares additional tracked files via `derived.key_files` in its graph metadata, those paths are added dynamically. Unrelated writes under `.opencode/plugins/`, repo source code or other skill subfolders do not trigger a reindex. Daemon hardening added reindex-storm back-pressure so rapid bursts of writes debounce into a single reindex event.
 
 ### Implementation
 

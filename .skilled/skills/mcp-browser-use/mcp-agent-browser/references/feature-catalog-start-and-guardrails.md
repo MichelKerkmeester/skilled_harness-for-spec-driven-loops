@@ -1,7 +1,7 @@
 ---
 title: "mcp-agent-browser: START AND GUARDRAILS"
 description: "Feature catalog for the START AND GUARDRAILS category of the mcp-agent-browser skill."
-version: 1.0.0.0
+version: 1.0.1.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -45,7 +45,7 @@ A project file named agent-browser.json in the working folder can switch windows
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/start-and-guardrails/start-without-a-window.md` | Manual playbook | Scenario AGB-007 proves this feature on a local page |
+| `.skilled/skills/mcp-browser-use/mcp-agent-browser/manual-testing-playbook/start-and-guardrails/start-without-a-window.md` | Manual playbook | Scenario AGB-007 proves this feature on a local page |
 
 ### Related
 
@@ -79,7 +79,7 @@ The check guards against a slip by a caller of the wrapper. It does not guard a 
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/start-and-guardrails/refused-arguments.md` | Manual playbook | Scenario AGB-008 proves this feature on a local page |
+| `.skilled/skills/mcp-browser-use/mcp-agent-browser/manual-testing-playbook/start-and-guardrails/refused-arguments.md` | Manual playbook | Scenario AGB-008 proves this feature on a local page |
 
 ### Related
 

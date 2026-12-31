@@ -1,7 +1,7 @@
 ---
 title: "mcp-bladebro: INSTALL AND HEALTH"
 description: "Feature catalog for the INSTALL AND HEALTH category of the mcp-bladebro skill."
-version: 1.0.1.0
+version: 1.0.2.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -47,25 +47,25 @@ Installing Bladebro changes the host, so it is an operator stop-for-yes every ti
 
 #### Wrapper Script
 
-`scripts/install.sh` refuses a platform with no recorded digest, does nothing when `bladebro` is already on PATH, installs the pinned release with lifecycle scripts off, checks the launcher and native binary digests before the version, and removes the install again on a mismatch. It never runs `npm update` or `bladebro -u`. The native binary and launcher digests live in that script, in `scripts/doctor.sh` and in `install-and-verify.md`, so a new pin changes all three.
+`scripts/install.sh` refuses a platform with no recorded digest, does nothing when `bladebro` is already on PATH, installs the pinned release with lifecycle scripts off, checks the launcher and native binary digests before the version, and removes the install again on a mismatch. It never runs `npm update` or `bladebro -u`. The native binary and launcher digests live in that script, in `scripts/doctor.sh` and in `references/install-and-verify.md`, so a new pin changes all three.
 
 ### Implementation
 
 | File | Layer | Role |
 |---|---|---|
-| `install-and-verify.md` | Shared | Preflight, install steps, digests and rollback |
+| `.skilled/skills/mcp-browser-use/mcp-bladebro/references/install-and-verify.md` | Shared | Preflight, install steps, digests and rollback |
 | `.skilled/skills/mcp-browser-use/mcp-bladebro/scripts/install.sh` | Script | Pinned install with the digest and version checks |
-| `../INSTALL-GUIDE.md` | Shared | Operator install walk-through |
-| `../mcp-servers/bladebro-cli/README.md` | Shared | Install pointer for the binary |
+| `.skilled/skills/mcp-browser-use/mcp-bladebro/INSTALL-GUIDE.md` | Shared | Operator install walk-through |
+| `.skilled/skills/mcp-browser-use/mcp-bladebro/mcp-servers/bladebro-cli/README.md` | Shared | Install pointer for the binary |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/preflight-and-install/host-preflight.md` | Manual playbook | Host readiness before the install |
-| `../manual-testing-playbook/preflight-and-install/npm-install.md` | Manual playbook | The pinned npm install |
-| `../manual-testing-playbook/preflight-and-install/native-binary-digest.md` | Manual playbook | The digest against the release sidecar |
-| `../benchmark/reports/2026-11-21--manual-testing-playbook--macos-live/README.md` | Benchmark | Recorded install output and matching digests |
+| `.skilled/skills/mcp-browser-use/mcp-bladebro/manual-testing-playbook/preflight-and-install/host-preflight.md` | Manual playbook | Host readiness before the install |
+| `.skilled/skills/mcp-browser-use/mcp-bladebro/manual-testing-playbook/preflight-and-install/npm-install.md` | Manual playbook | The pinned npm install |
+| `.skilled/skills/mcp-browser-use/mcp-bladebro/manual-testing-playbook/preflight-and-install/native-binary-digest.md` | Manual playbook | The digest against the release sidecar |
+| `.skilled/skills/mcp-browser-use/mcp-bladebro/benchmark/reports/2026-11-21--manual-testing-playbook--macos-live/README.md` | Benchmark | Recorded install output and matching digests |
 
 ### Related
 
@@ -101,15 +101,15 @@ The doctor is the second step of the detection order, so it runs before the firs
 | File | Layer | Role |
 |---|---|---|
 | `.skilled/skills/mcp-browser-use/mcp-bladebro/scripts/doctor.sh` | Script | Read-only pin, digest, doctor, handshake and manual checks |
-| `../scripts/README.md` | Shared | Doctor entrypoint, mutation posture and exit codes |
-| `install-and-verify.md` | Shared | Version and doctor steps with expected output |
+| `.skilled/skills/mcp-browser-use/mcp-bladebro/scripts/README.md` | Shared | Doctor entrypoint, mutation posture and exit codes |
+| `.skilled/skills/mcp-browser-use/mcp-bladebro/references/install-and-verify.md` | Shared | Version and doctor steps with expected output |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/preflight-and-install/version-and-doctor.md` | Manual playbook | Version and doctor health check |
-| `../benchmark/reports/2026-11-21--manual-testing-playbook--macos-live/README.md` | Benchmark | Recorded version and doctor dossier |
+| `.skilled/skills/mcp-browser-use/mcp-bladebro/manual-testing-playbook/preflight-and-install/version-and-doctor.md` | Manual playbook | Version and doctor health check |
+| `.skilled/skills/mcp-browser-use/mcp-bladebro/benchmark/reports/2026-11-21--manual-testing-playbook--macos-live/README.md` | Benchmark | Recorded version and doctor dossier |
 
 ### Related
 
@@ -160,7 +160,7 @@ The digest file, the signatures and the program come from the same publisher, so
 |---|---|---|
 | `.skilled/skills/mcp-browser-use/mcp-bladebro/scripts/auto-update.sh` | Script | The update, the way back, the status and the job |
 | `.skilled/skills/mcp-browser-use/mcp-bladebro/scripts/doctor.sh` | Script | Compares an updated install with the record of the update |
-| `install-and-verify.md` | Shared | The steps of a run and what the checks do not prove |
+| `.skilled/skills/mcp-browser-use/mcp-bladebro/references/install-and-verify.md` | Shared | The steps of a run and what the checks do not prove |
 
 ### Validation And Tests
 
@@ -202,16 +202,16 @@ An update by hand is also an operator decision: `npm update -g bladebro` for npm
 
 | File | Layer | Role |
 |---|---|---|
-| `install-and-verify.md` | Shared | Teardown, rollback and update steps |
-| `browser-lanes.md` | Shared | `rb off` and `rb forget` |
+| `.skilled/skills/mcp-browser-use/mcp-bladebro/references/install-and-verify.md` | Shared | Teardown, rollback and update steps |
+| `.skilled/skills/mcp-browser-use/mcp-bladebro/references/browser-lanes.md` | Shared | `rb off` and `rb forget` |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/teardown/lane-off-and-stop.md` | Manual playbook | Lane off, clone wiped, overrides reset and daemon stopped |
-| `../manual-testing-playbook/teardown/uninstall-and-data-root.md` | Manual playbook | Package and data root removal after approval |
-| `../benchmark/reports/2026-11-21--manual-testing-playbook--macos-live/README.md` | Benchmark | Recorded teardown output and the uninstall skip |
+| `.skilled/skills/mcp-browser-use/mcp-bladebro/manual-testing-playbook/teardown/lane-off-and-stop.md` | Manual playbook | Lane off, clone wiped, overrides reset and daemon stopped |
+| `.skilled/skills/mcp-browser-use/mcp-bladebro/manual-testing-playbook/teardown/uninstall-and-data-root.md` | Manual playbook | Package and data root removal after approval |
+| `.skilled/skills/mcp-browser-use/mcp-bladebro/benchmark/reports/2026-11-21--manual-testing-playbook--macos-live/README.md` | Benchmark | Recorded teardown output and the uninstall skip |
 
 ### Related
 

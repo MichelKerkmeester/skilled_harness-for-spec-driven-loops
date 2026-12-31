@@ -1,7 +1,7 @@
 ---
 title: "sk-design-diagram: DIAGRAM GENERATION"
 description: "Feature catalog for the DIAGRAM GENERATION category of the sk-design-diagram skill."
-version: 1.0.3.0
+version: 1.0.4.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -43,7 +43,7 @@ Every diagram request starts in the router: it decides what kind of work is bein
 
 #### Request shape routing
 
-The router detects the request shape from source extensions and intent vocabulary. Generate requests match type vocabulary plus "diagram" with no file source; import requests match a `.drawio`, `.mmd`, or `.mermaid` path or extension; export requests match `export`, `png`, `svg`, `rasterize`, or "save as". ASCII_MARKDOWN requests match plain-text or box-drawing flowchart wording and resolve the `ascii-markdown` format to `ascii-format/pattern-selection.md` and one `assets/ascii-patterns/*.md` asset; STYLE requests match the customize, onboard or brand vocabulary and load `foundations/onboarding.md` with the always-loaded style guide; DESIGN_MD_THEME requests name a DESIGN.md, a style reference, a diagram theme or a repaint and load `design-md-theming.md`. Each intent scores keyword hits, the top-scoring intent wins, and when the top two scores sit within an ambiguity delta of 1 both are returned so the caller can resolve the near-tie. A request with no recognized signal falls back to a disambiguation checklist asking for the request shape, target path, style-guide status, and verification expectations.
+The router detects the request shape from source extensions and intent vocabulary. Generate requests match type vocabulary plus "diagram" with no file source; import requests match a `.drawio`, `.mmd`, or `.mermaid` path or extension; export requests match `export`, `png`, `svg`, `rasterize`, or "save as". ASCII_MARKDOWN requests match plain-text or box-drawing flowchart wording and resolve the `ascii-markdown` format to `references/ascii-format/pattern-selection.md` and one `assets/ascii-patterns/*.md` asset; STYLE requests match the customize, onboard or brand vocabulary and load `references/foundations/onboarding.md` with the always-loaded style guide; DESIGN_MD_THEME requests name a DESIGN.md, a style reference, a diagram theme or a repaint and load `references/design-md-theming.md`. Each intent scores keyword hits, the top-scoring intent wins, and when the top two scores sit within an ambiguity delta of 1 both are returned so the caller can resolve the near-tie. A request with no recognized signal falls back to a disambiguation checklist asking for the request shape, target path, style-guide status, and verification expectations.
 
 #### Type selection
 
@@ -51,13 +51,13 @@ For generate requests the selection guide maps what is being shown to a diagram 
 
 #### Resource loading
 
-The router loads `foundations/style-guide.md` on every diagram and loads the matching `references/types/type-*.md` conditionally for generate requests, the import or export reference for those shapes, and primitives and assets only on demand. Every path is guarded and loaded only if it exists, so a missing reference simply does not load and the route falls back to the nearest guidance already loaded.
+The router loads `references/foundations/style-guide.md` on every diagram and loads the matching `references/types/type-*.md` conditionally for generate requests, the import or export reference for those shapes, and primitives and assets only on demand. Every path is guarded and loaded only if it exists, so a missing reference simply does not load and the route falls back to the nearest guidance already loaded.
 
 ### Implementation
 
 | File | Layer | Role |
 |---|---|---|
-| `../SKILL.md` (Smart Routing + selection guide); `../ROUTER.md` (`## 3. MACHINE ROUTER`) | Handler | Request-shape classification and the 27-type selection guide in `../SKILL.md`; the intent map, resource map and loading levels in `../ROUTER.md` §3 |
+| `SKILL.md` (Smart Routing + selection guide); `ROUTER.md` (`## 3. MACHINE ROUTER`) | Handler | Request-shape classification and the 27-type selection guide in `SKILL.md`; the intent map, resource map and loading levels in `ROUTER.md` §3 |
 | `references/types/type-*.md` (27 files) | Shared | Per-type layout conventions, per-type ceilings, and anti-patterns loaded conditionally for generate requests |
 | `.skilled/commands/design/assets/diagram-auto.yaml`, `diagram-confirm.yaml` | Shared | Workflow YAML that carries the generate/import/export detection steps executed by the `/design:diagram` router |
 
@@ -65,8 +65,8 @@ The router loads `foundations/style-guide.md` on every diagram and loads the mat
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/diagram-generation/type-selection-and-routing.md` | Manual playbook | Scenario DIA-001 verifies request classification, selection-guide mapping, and that the matching type reference is loaded before drawing |
-| `foundations/style-guide.md` | Reference | Anchor for the always-loaded design-system tokens that accompany the type reference |
+| `manual-testing-playbook/diagram-generation/type-selection-and-routing.md` | Manual playbook | Scenario DIA-001 verifies request classification, selection-guide mapping, and that the matching type reference is loaded before drawing |
+| `references/foundations/style-guide.md` | Reference | Anchor for the always-loaded design-system tokens that accompany the type reference |
 
 ### Related
 
@@ -77,13 +77,13 @@ The router loads `foundations/style-guide.md` on every diagram and loads the mat
 
 The shared editorial design system every diagram draws against: semantic color and typography tokens, the 4px grid, the complexity budget, and the five non-negotiable connector rules.
 
-This is the visual contract behind every diagram the packet produces. Colors and typography are referred to by semantic role and resolved in `foundations/style-guide.md`, the single source of truth for tokens, so changing that file re-skins every future diagram without touching type-specific logic. The caller is the agent drawing the diagram, and the failure modes are the ones the taste gate catches: off-grid coordinates, over-accented focal signals, and connectors that a reader cannot trace.
+This is the visual contract behind every diagram the packet produces. Colors and typography are referred to by semantic role and resolved in `references/foundations/style-guide.md`, the single source of truth for tokens, so changing that file re-skins every future diagram without touching type-specific logic. The caller is the agent drawing the diagram, and the failure modes are the ones the taste gate catches: off-grid coordinates, over-accented focal signals, and connectors that a reader cannot trace.
 
 ### How It Works
 
 #### Design tokens and skins
 
-All colors, typography, and tokens live in `foundations/style-guide.md` as semantic roles — `paper`, `ink`, `muted`, `accent`, `link`, and derived roles — and the hex values are looked up there rather than inlined. The default skin is a cool editorial palette (white-smoke paper, jet-black ink, atomic-tangerine accent, blue-slate muted). A light-to-dark inversion rule flips the RGB of ink-toned alpha colors, a small series palette is opt-in for the radar type only, and a separate fixed terminal skin provides the terminal-window register without being affected by onboarding. Typography is load-bearing: the page title uses Instrument Serif, human-readable names use Geist sans, technical sublabels use Geist Mono, and JetBrains Mono is never used as a blanket dev font.
+All colors, typography, and tokens live in `references/foundations/style-guide.md` as semantic roles — `paper`, `ink`, `muted`, `accent`, `link`, and derived roles — and the hex values are looked up there rather than inlined. The default skin is a cool editorial palette (white-smoke paper, jet-black ink, atomic-tangerine accent, blue-slate muted). A light-to-dark inversion rule flips the RGB of ink-toned alpha colors, a small series palette is opt-in for the radar type only, and a separate fixed terminal skin provides the terminal-window register without being affected by onboarding. Typography is load-bearing: the page title uses Instrument Serif, human-readable names use Geist sans, technical sublabels use Geist Mono, and JetBrains Mono is never used as a blanket dev font.
 
 #### Layout, grid, and budget
 
@@ -101,16 +101,16 @@ Every diagram ships from a copied template in `assets/` — `starter-light.html`
 
 | File | Layer | Role |
 |---|---|---|
-| `foundations/style-guide.md` | Shared | Semantic token roles, typography font stack, stroke/radius/spacing tokens, node type-to-treatment mapping, and the terminal skin |
-| `../SKILL.md` (Design system, Core SVG primitives, Layout and spacing, RULES) | Handler | The 4px grid, complexity budget, five mandatory connector rules, and the taste-gate checklist |
+| `references/foundations/style-guide.md` | Shared | Semantic token roles, typography font stack, stroke/radius/spacing tokens, node type-to-treatment mapping, and the terminal skin |
+| `SKILL.md` (Design system, Core SVG primitives, Layout and spacing, RULES) | Handler | The 4px grid, complexity budget, five mandatory connector rules, and the taste-gate checklist |
 | `assets/diagrams/template*.html` (template, template-dark, template-full, template-terminal) | Shared | The four output variants every diagram is copied from |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/diagram-generation/editorial-style-and-connectors.md` | Manual playbook | Scenario DIA-002 verifies the 4px grid, accent limit, five connector rules, typography roles, and the bottom legend strip |
-| `foundations/style-guide.md` | Reference | Anchor for the design-system rules the taste gate checks against |
+| `manual-testing-playbook/diagram-generation/editorial-style-and-connectors.md` | Manual playbook | Scenario DIA-002 verifies the 4px grid, accent limit, five connector rules, typography roles, and the bottom legend strip |
+| `references/foundations/style-guide.md` | Reference | Anchor for the design-system rules the taste gate checks against |
 
 ### Related
 
@@ -129,7 +129,7 @@ Before generating the first diagram in a project, the packet verifies the style 
 
 #### Style-guide gate
 
-Before the first diagram in a project, the agent opens `foundations/style-guide.md` and checks the default tokens. If the `accent` value is still the shipped default, the gate pauses and asks the user how to proceed: (a) pull from a website URL, (b) extract from an installed skill, (c) extract from a local folder or design-system directory, (d) paste tokens manually, or (e) proceed with the default for now. Once customized — or when the user explicitly opts for the default — the gate is skipped on subsequent runs; a simple detection treats an `accent` value that differs from the shipped default as custom.
+Before the first diagram in a project, the agent opens `references/foundations/style-guide.md` and checks the default tokens. If the `accent` value is still the shipped default, the gate pauses and asks the user how to proceed: (a) pull from a website URL, (b) extract from an installed skill, (c) extract from a local folder or design-system directory, (d) paste tokens manually, or (e) proceed with the default for now. Once customized — or when the user explicitly opts for the default — the gate is skipped on subsequent runs; a simple detection treats an `accent` value that differs from the shipped default as custom.
 
 #### Extraction pipeline
 
@@ -143,16 +143,16 @@ URL onboarding asks the user for the site and lets the calling AI session's own 
 
 | File | Layer | Role |
 |---|---|---|
-| `foundations/onboarding.md` | Shared | The URL, skill, and folder extraction methods, role mapping heuristics, contrast checks, and diff-approval workflow |
-| `foundations/style-guide.md` | Shared | The semantic role tables and constraints that onboarding rewrites after approval |
-| `../SKILL.md` (Style-guide gate) | Handler | The before-first-diagram gate, the five customization options, and the accent-based skip detection |
+| `references/foundations/onboarding.md` | Shared | The URL, skill, and folder extraction methods, role mapping heuristics, contrast checks, and diff-approval workflow |
+| `references/foundations/style-guide.md` | Shared | The semantic role tables and constraints that onboarding rewrites after approval |
+| `SKILL.md` (Style-guide gate) | Handler | The before-first-diagram gate, the five customization options, and the accent-based skip detection |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/diagram-generation/onboarding-flow.md` | Manual playbook | Scenario DIA-003 verifies the gate fires on the shipped default accent, extraction maps roles with confidence, and `style-guide.md` is written only after approval |
-| `foundations/onboarding.md` | Reference | Anchor for the extraction flow the scenario exercises |
+| `manual-testing-playbook/diagram-generation/onboarding-flow.md` | Manual playbook | Scenario DIA-003 verifies the gate fires on the shipped default accent, extraction maps roles with confidence, and `style-guide.md` is written only after approval |
+| `references/foundations/onboarding.md` | Reference | Anchor for the extraction flow the scenario exercises |
 
 ### Related
 
@@ -187,18 +187,18 @@ The icon library is a monochrome 24×24 set used in IT/cloud diagrams, with each
 
 | File | Layer | Role |
 |---|---|---|
-| `primitives/primitive-annotation.md` | Shared | The callout grammar (italic serif text, dashed Bézier leader, landing dot), margin rule, and 2-per-diagram cap |
-| `primitives/primitive-sketchy.md` | Shared | The displacement-filter grammar, tuning parameters, and the filter-shapes-not-text rule |
-| `primitives/primitive-terminal.md` | Shared | The fixed terminal skin tokens, titlebar chrome, monospace typography, and one-accent rule |
-| `primitives/primitive-icons.md` | Shared | The monochrome icon library with per-icon SVG snippets, categories, and license attribution |
+| `references/primitives/primitive-annotation.md` | Shared | The callout grammar (italic serif text, dashed Bézier leader, landing dot), margin rule, and 2-per-diagram cap |
+| `references/primitives/primitive-sketchy.md` | Shared | The displacement-filter grammar, tuning parameters, and the filter-shapes-not-text rule |
+| `references/primitives/primitive-terminal.md` | Shared | The fixed terminal skin tokens, titlebar chrome, monospace typography, and one-accent rule |
+| `references/primitives/primitive-icons.md` | Shared | The monochrome icon library with per-icon SVG snippets, categories, and license attribution |
 | `assets/style-reference/harness-diagram/icons.html`, `assets/diagrams/starter-terminal.html` | Shared | The icon gallery and the terminal template variant the primitive is applied to |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/diagram-generation/primitive-variants.md` | Manual playbook | Scenario DIA-004 verifies callout limits, the sketchy filter on shapes only, the terminal skin, and the icon library |
-| `primitives/primitive-annotation.md` | Reference | Anchor for the callout grammar exercised in the scenario |
+| `manual-testing-playbook/diagram-generation/primitive-variants.md` | Manual playbook | Scenario DIA-004 verifies callout limits, the sketchy filter on shapes only, the terminal skin, and the icon library |
+| `references/primitives/primitive-annotation.md` | Reference | Anchor for the callout grammar exercised in the scenario |
 
 ### Related
 

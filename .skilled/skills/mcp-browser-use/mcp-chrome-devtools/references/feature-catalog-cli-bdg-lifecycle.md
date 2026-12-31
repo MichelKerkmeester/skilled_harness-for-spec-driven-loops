@@ -1,7 +1,7 @@
 ---
 title: "mcp-chrome-devtools: CLI BDG LIFECYCLE"
 description: "Feature catalog for the CLI BDG LIFECYCLE category of the mcp-chrome-devtools skill."
-version: 1.0.2.0
+version: 1.0.3.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -32,21 +32,21 @@ Verify the `bdg` binary before any browser work: `command -v bdg` confirms prese
 
 ### How It Works
 
-The ../SKILL.md ALWAYS rule "Check CLI availability first" makes this the entry gate for the whole skill: CLI present means the CLI path is preferred, absent means either install it or fall back to the MCP path. If `bdg` is installed but not found, fix PATH via `npm config get prefix`.
+The SKILL.md ALWAYS rule "Check CLI availability first" makes this the entry gate for the whole skill: CLI present means the CLI path is preferred, absent means either install it or fall back to the MCP path. If `bdg` is installed but not found, fix PATH via `npm config get prefix`.
 
 ### Implementation
 
 | File | Layer | Role |
 |------|-------|------|
-| `../SKILL.md` §3 | CLI | Installation and verification contract |
-| `../INSTALL-GUIDE.md` §3 | Guide | Step-by-step install with validation checkpoints |
+| `SKILL.md` §3 | CLI | Installation and verification contract |
+| `INSTALL-GUIDE.md` §3 | Guide | Step-by-step install with validation checkpoints |
 | `scripts/install.sh` | Script | Embedded installer |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |------|------|------|
-| `../manual-testing-playbook/cli-bdg-lifecycle/install-version.md` | Manual playbook | BDG-001 scenario contract |
+| `manual-testing-playbook/cli-bdg-lifecycle/install-version.md` | Manual playbook | BDG-001 scenario contract |
 
 ### Related
 
@@ -61,21 +61,21 @@ bdg <url> — open a URL and start the CDP browser session.
 
 ### How It Works
 
-The canonical lifecycle is Start, Verify, Execute, Stop. Always capture stderr with `2>&1`, verify with `bdg status` before CDP commands, and never execute CDP commands without an active session (../SKILL.md NEVER rule 1). Production scripts add retry logic and timeouts around the start.
+The canonical lifecycle is Start, Verify, Execute, Stop. Always capture stderr with `2>&1`, verify with `bdg status` before CDP commands, and never execute CDP commands without an active session (SKILL.md NEVER rule 1). Production scripts add retry logic and timeouts around the start.
 
 ### Implementation
 
 | File | Layer | Role |
 |------|-------|------|
-| `../SKILL.md` §7 | CLI | Essential command list (`bdg <url>`) |
-| `session-management.md` §4 | Reference | Start patterns, retry logic, timeout |
-| `../INSTALL-GUIDE.md` §6 | Guide | Session command reference |
+| `SKILL.md` §7 | CLI | Essential command list (`bdg <url>`) |
+| `references/session-management.md` §4 | Reference | Start patterns, retry logic, timeout |
+| `INSTALL-GUIDE.md` §6 | Guide | Session command reference |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |------|------|------|
-| `../manual-testing-playbook/cli-bdg-lifecycle/session-start.md` | Manual playbook | BDG-002 scenario contract |
+| `manual-testing-playbook/cli-bdg-lifecycle/session-start.md` | Manual playbook | BDG-002 scenario contract |
 
 ### Related
 
@@ -90,20 +90,20 @@ bdg status --json: session JSON with an active flag, plus session detail when a 
 
 ### How It Works
 
-Verify session status before every CDP command (../SKILL.md ALWAYS rule 3). The standard gate is `bdg status --json 2>/dev/null | jq -e '.active'`; `bdg status --json` reports `active` as true or false, and `stale` when the recorded bdg process is gone. Plain `bdg status` prints text, not JSON. The session_management reference builds a health-check function on top of it with distinct exit codes.
+Verify session status before every CDP command (SKILL.md ALWAYS rule 3). The standard gate is `bdg status --json 2>/dev/null | jq -e '.active'`; `bdg status --json` reports `active` as true or false, and `stale` when the recorded bdg process is gone. Plain `bdg status` prints text, not JSON. The session_management reference builds a health-check function on top of it with distinct exit codes.
 
 ### Implementation
 
 | File | Layer | Role |
 |------|-------|------|
-| `../SKILL.md` §7 | CLI | Essential command list (`bdg status`) |
-| `session-management.md` §5 | Reference | Status check patterns and health-check function |
+| `SKILL.md` §7 | CLI | Essential command list (`bdg status`) |
+| `references/session-management.md` §5 | Reference | Status check patterns and health-check function |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |------|------|------|
-| `../manual-testing-playbook/cli-bdg-lifecycle/status-json.md` | Manual playbook | BDG-003 scenario contract |
+| `manual-testing-playbook/cli-bdg-lifecycle/status-json.md` | Manual playbook | BDG-003 scenario contract |
 
 ### Related
 
@@ -124,14 +124,14 @@ In shell scripts, register cleanup with `trap "bdg stop 2>&1" EXIT INT TERM` so 
 
 | File | Layer | Role |
 |------|-------|------|
-| `../SKILL.md` §4, §7 | CLI | Stop rule and trap pattern |
-| `session-management.md` §9 | Reference | Trap-based cleanup and stop verification |
+| `SKILL.md` §4, §7 | CLI | Stop rule and trap pattern |
+| `references/session-management.md` §9 | Reference | Trap-based cleanup and stop verification |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |------|------|------|
-| `../manual-testing-playbook/cli-bdg-lifecycle/session-stop.md` | Manual playbook | BDG-004 scenario contract |
+| `manual-testing-playbook/cli-bdg-lifecycle/session-stop.md` | Manual playbook | BDG-004 scenario contract |
 
 ### Related
 

@@ -2,7 +2,7 @@
 title: "sk-git: Feature Catalog"
 description: "Current-state inventory of sk-git's numbered worktree/branch naming, session isolation and reaping, commit/finish workflow guidance, and remote-platform integrations."
 last_updated: "2026-10-28"
-version: 1.2.9.0
+version: 1.2.10.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -71,7 +71,7 @@ See [feature-catalog-workflow-playbooks.md](feature-catalog-workflow-playbooks.m
 ### Conventional commit workflows
 
 A deterministic commit-message contract (`type(scope)[!]: imperative summary`) plus artifact-filtering and scoped-staging guidance so an AI-authored commit is atomic, self-contained, and never sweeps in another session's in-flight work.
-Type and scope selection both follow a fixed first-match priority order. The commit-msg and pre-push hooks, an agent gate and CI enforce the structural contract from the "Enforced rules" block in the commit template, with no bypass. On a dirty shared tree, the AI stages only its own explicit pathspecs and asserts the staged set against a deny-pattern before committing, rather than using a broad `git add -A`/`git add .`. The trailer paragraph ends every commit and carries `Spec: <track>/<packet>[/<phase>...]` for packet work plus a stamped seven-digit `Commit-Id: NNNNNNN`. The identifier queries live in `quick-reference.md`, where one greps the `Spec:` line for a packet and the other greps the `Commit-Id:` line for an ordinal.
+Type and scope selection both follow a fixed first-match priority order. The commit-msg and pre-push hooks, an agent gate and CI enforce the structural contract from the "Enforced rules" block in the commit template, with no bypass. On a dirty shared tree, the AI stages only its own explicit pathspecs and asserts the staged set against a deny-pattern before committing, rather than using a broad `git add -A`/`git add .`. The trailer paragraph ends every commit and carries `Spec: <track>/<packet>[/<phase>...]` for packet work plus a stamped seven-digit `Commit-Id: NNNNNNN`. The identifier queries live in `references/quick-reference.md`, where one greps the `Spec:` line for a packet and the other greps the `Commit-Id:` line for an ordinal.
 
 See [feature-catalog-workflow-playbooks.md](feature-catalog-workflow-playbooks.md#conventional-commit-workflows)
 

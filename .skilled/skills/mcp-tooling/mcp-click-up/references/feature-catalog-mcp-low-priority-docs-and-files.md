@@ -1,7 +1,7 @@
 ---
 title: "mcp-click-up: OFFICIAL CLICKUP MCP: LOW PRIORITY (30 TOOLS)"
 description: "Feature catalog for the OFFICIAL CLICKUP MCP: LOW PRIORITY (30 TOOLS) category of the mcp-click-up skill."
-version: 1.1.2.0
+version: 1.1.3.0
 importance_tier: "normal"
 contextType: "implementation"
 trigger_phrases:
@@ -80,7 +80,7 @@ Use it to find page IDs before `clickup_get_document_pages`. In a ClickUp doc UR
 
 | File | Type | Role |
 |------|------|------|
-| `../manual-testing-playbook/mcp-documents/read-document-pages.md` | Manual playbook | Scenario that exercises this tool |
+| `manual-testing-playbook/mcp-documents/read-document-pages.md` | Manual playbook | Scenario that exercises this tool |
 
 ### Related
 
@@ -115,7 +115,7 @@ Pass `document_id` and `page_ids`, and set `content_format: "text/md"` for markd
 
 | File | Type | Role |
 |------|------|------|
-| `../manual-testing-playbook/mcp-documents/read-document-pages.md` | Manual playbook | Scenario that exercises this tool |
+| `manual-testing-playbook/mcp-documents/read-document-pages.md` | Manual playbook | Scenario that exercises this tool |
 
 ### Related
 
@@ -156,7 +156,7 @@ Before the first MCP write of a session, run the first-use readiness check in `m
 
 | File | Type | Role |
 |------|------|------|
-| `../manual-testing-playbook/mcp-documents/document-pages.md` | Manual playbook | Scenario that exercises this tool |
+| `manual-testing-playbook/mcp-documents/document-pages.md` | Manual playbook | Scenario that exercises this tool |
 
 ### Related
 
@@ -197,7 +197,7 @@ The first-use readiness check in `mcp-tools.md` section 3 runs before the first 
 
 | File | Type | Role |
 |------|------|------|
-| `../manual-testing-playbook/mcp-documents/update-document-page.md` | Manual playbook | Scenario that exercises this tool |
+| `manual-testing-playbook/mcp-documents/update-document-page.md` | Manual playbook | Scenario that exercises this tool |
 
 ### Related
 
@@ -233,7 +233,7 @@ Use it to find field IDs and dropdown options. Then set values with `custom_fiel
 
 | File | Type | Role |
 |------|------|------|
-| `../manual-testing-playbook/mcp-structure/custom-field.md` | Manual playbook | Scenario that exercises this tool |
+| `manual-testing-playbook/mcp-structure/custom-field.md` | Manual playbook | Scenario that exercises this tool |
 
 ### Related
 

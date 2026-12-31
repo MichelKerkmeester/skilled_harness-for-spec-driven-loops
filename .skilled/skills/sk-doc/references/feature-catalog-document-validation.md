@@ -1,7 +1,7 @@
 ---
 title: "sk-doc: DOCUMENT VALIDATION"
 description: "Feature catalog for the DOCUMENT VALIDATION category of the sk-doc skill."
-version: 2.9.3.0
+version: 2.9.4.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -55,14 +55,14 @@ The five keys come from `template-rules.json`, which lists them as the changelog
 |---|---|---|
 | `.skilled/skills/sk-doc/shared/scripts/validate_document.py` | Script | Types the document and runs the entry check |
 | `.skilled/skills/sk-doc/shared/assets/template-rules.json` | Shared | Lists the five required fields for the changelog type |
-| `../sk-create-changelog/SKILL.md` | Shared | Defines the Frontmatter Contract the check enforces |
+| `.skilled/skills/sk-doc/sk-create-changelog/SKILL.md` | Shared | Defines the Frontmatter Contract the check enforces |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
 | `.skilled/skills/sk-doc/scripts/tests/test_changelog_validator.py` | Unit | Entry detection, each blocked case, the README exemption and the install-guide and fixture-folder names |
-| `../sk-create-changelog/manual-testing-playbook/search-metadata/write-global-entry-metadata.md` | Manual playbook | Checks a written entry against the contract and the validator |
+| `.skilled/skills/sk-doc/sk-create-changelog/manual-testing-playbook/search-metadata/write-global-entry-metadata.md` | Manual playbook | Checks a written entry against the contract and the validator |
 
 ### Related
 
@@ -91,7 +91,7 @@ The scan reads each tracked skill doc at `HEAD` and takes citations from prose o
 | File | Type | Role |
 |---|---|---|
 | `.skilled/skills/sk-doc/scripts/tests/test-cite-drift-scan.mjs` | Node test | The extraction and resolution cases on a fixture repository |
-| `../manual-testing-playbook/document-validation/citation-drift-scan.md` | Manual playbook | Runs the zero-call census against the real tree |
+| `.skilled/skills/sk-doc/manual-testing-playbook/document-validation/citation-drift-scan.md` | Manual playbook | Runs the zero-call census against the real tree |
 
 ### Related
 
@@ -135,7 +135,7 @@ A citation whose path no longer exists is tried again through the redirect table
 | File | Type | Role |
 |---|---|---|
 | `.skilled/skills/sk-doc/scripts/tests/test-cite-drift-scan.mjs` | Node test | Forty-five tests on a fixture repository, including the redirect-rule move and the corpus filter |
-| `../manual-testing-playbook/document-validation/citation-drift-census-across-doc-families.md` | Manual playbook | Runs the skills census with and without `--moved` and confirms the working tree is unchanged |
+| `.skilled/skills/sk-doc/manual-testing-playbook/document-validation/citation-drift-census-across-doc-families.md` | Manual playbook | Runs the skills census with and without `--moved` and confirms the working tree is unchanged |
 
 ### Related
 
@@ -170,7 +170,7 @@ A document with no frontmatter block gets no warning from this check. A checkout
 | File | Type | Role |
 |---|---|---|
 | `.skilled/skills/sk-doc/scripts/tests/test_frontmatter_values.py` | Unit | Seven cases: canonical values and aliases pass, a value outside the list warns and never blocks, and a missing block or a missing list stays silent |
-| `../manual-testing-playbook/document-validation/shared-frontmatter-value-warning.md` | Manual playbook | Validates a reference copy with a value outside the list against the unedited copy |
+| `.skilled/skills/sk-doc/manual-testing-playbook/document-validation/shared-frontmatter-value-warning.md` | Manual playbook | Validates a reference copy with a value outside the list against the unedited copy |
 
 ### Related
 
@@ -191,7 +191,7 @@ Sixteen checks read the rendered shape of a doc: `render_bold_label_join`, `rend
 
 The shape checks run for the document types whose rule in `template-rules.json` sets `renderChecks`: readme, skill, reference, asset and skill_router. `render_section_reference` runs for every type, because a cited section number that does not exist misleads the reader of a playbook or a catalog too. It resolves a citation whose file is written plainly, as a code span or as a link. A type that records past state sets `sectionReferenceChecks` to false, which changelog and spec do, so their citations stay as written.
 
-The packager scans `references/`, `assets/`, `../SKILL.md`, `../ROUTER.md`, `../README.md`, `shared/references` and `runtime/references`. A doc in the render ledger's `exempt` map is skipped there and reported by the validator as a warning labelled with its consumer.
+The packager scans `references/`, `assets/`, `SKILL.md`, `ROUTER.md`, `README.md`, `shared/references` and `runtime/references`. A doc in the render ledger's `exempt` map is skipped there and reported by the validator as a warning labelled with its consumer.
 
 ### Implementation
 

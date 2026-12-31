@@ -1,7 +1,7 @@
 ---
 title: "mcp-refero: STYLES"
 description: "Feature catalog for the STYLES category of the mcp-refero skill."
-version: 1.0.0.0
+version: 1.0.1.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -104,14 +104,14 @@ Both tools are READ-ONLY. Coverage is **web marketing/product pages ONLY** (land
 
 | File | Layer | Role |
 |---|---|---|
-| `tool-surface.md` | Shared | Style tool arguments, bounds, result shape, and the funnel role |
-| `mcp-wiring.md` | Shared | Doubled-prefix callable rule and the discovery-first contract |
+| `references/tool-surface.md` | Shared | Style tool arguments, bounds, result shape, and the funnel role |
+| `references/mcp-wiring.md` | Shared | Doubled-prefix callable rule and the discovery-first contract |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/read-only/styles-funnel.md` | Manual playbook | The metadata-first styles funnel returns cited evidence read-only |
+| `manual-testing-playbook/read-only/styles-funnel.md` | Manual playbook | The metadata-first styles funnel returns cited evidence read-only |
 
 ### Related
 

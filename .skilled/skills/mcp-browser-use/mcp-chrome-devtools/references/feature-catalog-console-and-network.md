@@ -1,7 +1,7 @@
 ---
 title: "mcp-chrome-devtools: CONSOLE AND NETWORK"
 description: "Feature catalog for the CONSOLE AND NETWORK category of the mcp-chrome-devtools skill."
-version: 1.0.2.0
+version: 1.0.3.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -34,15 +34,15 @@ Enable the Runtime domain first (`bdg cdp Runtime.enable`) for full coverage, th
 
 | File | Layer | Role |
 |------|-------|------|
-| `../SKILL.md` §7 | CLI | Helper command list (`bdg console --list`) |
-| `cdp-patterns.md` §5 | Reference | Console log analysis workflow |
-| `../INSTALL-GUIDE.md` §6 | Guide | Console pattern and MCP equivalent |
+| `SKILL.md` §7 | CLI | Helper command list (`bdg console --list`) |
+| `references/cdp-patterns.md` §5 | Reference | Console log analysis workflow |
+| `INSTALL-GUIDE.md` §6 | Guide | Console pattern and MCP equivalent |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |------|------|------|
-| `../manual-testing-playbook/console-and-network/console-list.md` | Manual playbook | BDG-011 scenario contract |
+| `manual-testing-playbook/console-and-network/console-list.md` | Manual playbook | BDG-011 scenario contract |
 
 ### Related
 
@@ -55,7 +55,7 @@ bdg network getCookies and bdg cdp Network.setCookie — read and inject browser
 
 `bdg network getCookies --json 2>&1` returns the cookie array (empty is valid); `bdg cdp Network.setCookie --params '{"name":"auth_token","value":"...","domain":"example.com","secure":true,"httpOnly":true}' 2>&1` injects one. Delete via `Network.deleteCookies`, clear all via `Network.clearBrowserCookies`.
 
-Cookie values are live session secrets (../SKILL.md ALWAYS rule 7). Print names and domains, not values, with `jq 'map({name, domain})'`. Inject a throwaway value, never a real session token. Redact cookie values before quoting any output in a reply, report or file.
+Cookie values are live session secrets (SKILL.md ALWAYS rule 7). Print names and domains, not values, with `jq 'map({name, domain})'`. Inject a throwaway value, never a real session token. Redact cookie values before quoting any output in a reply, report or file.
 
 ### How It Works
 
@@ -65,14 +65,14 @@ Enable the Network domain first (`bdg cdp Network.enable`). The cookie-session w
 
 | File | Layer | Role |
 |------|-------|------|
-| `cdp-patterns.md` §4-5 | Reference | Network domain patterns and cookie workflow |
-| `../INSTALL-GUIDE.md` §6, §8 | Guide | Cookie manipulation and session management examples |
+| `references/cdp-patterns.md` §4-5 | Reference | Network domain patterns and cookie workflow |
+| `INSTALL-GUIDE.md` §6, §8 | Guide | Cookie manipulation and session management examples |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |------|------|------|
-| `../manual-testing-playbook/console-and-network/cookies-retrieval.md` | Manual playbook | BDG-012 scenario contract |
+| `manual-testing-playbook/console-and-network/cookies-retrieval.md` | Manual playbook | BDG-012 scenario contract |
 
 ### Related
 
@@ -85,7 +85,7 @@ bdg network har <path> — export network activity as a HAR file.
 
 `bdg network har /tmp/trace.har 2>&1` writes the session's network activity as a HAR file (validate with `jq '.log.version'`). Export target is under 3 seconds.
 
-A HAR file carries `Cookie` and `Authorization` headers verbatim, so it can hold live session cookies and bearer tokens. Write it to a scratch folder outside the repository or to a path the repository ignores. Never commit it. Redact those values before quoting any entry (../SKILL.md ALWAYS rule 7).
+A HAR file carries `Cookie` and `Authorization` headers verbatim, so it can hold live session cookies and bearer tokens. Write it to a scratch folder outside the repository or to a path the repository ignores. Never commit it. Redact those values before quoting any entry (SKILL.md ALWAYS rule 7).
 
 ### How It Works
 
@@ -95,15 +95,15 @@ Enable network tracking first (`bdg cdp Network.enable`), let the page load (`sl
 
 | File | Layer | Role |
 |------|-------|------|
-| `../SKILL.md` §7 | CLI | Helper command list (`bdg network har`) |
-| `cdp-patterns.md` §5 | Reference | Network monitoring workflow with jq analysis |
+| `SKILL.md` §7 | CLI | Helper command list (`bdg network har`) |
+| `references/cdp-patterns.md` §5 | Reference | Network monitoring workflow with jq analysis |
 | `examples/performance-baseline.sh` | Script | HAR capture in the baseline bundle |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |------|------|------|
-| `../manual-testing-playbook/console-and-network/har-export.md` | Manual playbook | BDG-013 scenario contract |
+| `manual-testing-playbook/console-and-network/har-export.md` | Manual playbook | BDG-013 scenario contract |
 
 ### Related
 

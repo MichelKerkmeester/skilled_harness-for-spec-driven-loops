@@ -1,7 +1,7 @@
 ---
 title: "mcp-chrome-devtools: MCP PARALLEL INSTANCES"
 description: "Feature catalog for the MCP PARALLEL INSTANCES category of the mcp-chrome-devtools skill."
-version: 1.0.4.0
+version: 1.0.5.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -46,15 +46,15 @@ The AI client sees only the 4 Code Mode tools rather than the 29 Chrome DevTools
 
 | File | Layer | Role |
 |------|-------|------|
-| `../SKILL.md` §3 | MCP | Invocation pattern and available tools |
-| `../INSTALL-GUIDE.md` §4, §10 | Guide | Code Mode provider model and tools reference |
-| `../assets/utcp-chrome-devtools-manuals.md` | Asset | Registered-state snapshot of all four manuals |
+| `SKILL.md` §3 | MCP | Invocation pattern and available tools |
+| `INSTALL-GUIDE.md` §4, §10 | Guide | Code Mode provider model and tools reference |
+| `assets/utcp-chrome-devtools-manuals.md` | Asset | Registered-state snapshot of all four manuals |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |------|------|------|
-| `../manual-testing-playbook/mcp-parallel-instances/chrome-devtools-1-navigate.md` | Manual playbook | BDG-014 scenario contract |
+| `manual-testing-playbook/mcp-parallel-instances/chrome-devtools-1-navigate.md` | Manual playbook | BDG-014 scenario contract |
 
 ### Related
 
@@ -69,21 +69,21 @@ Two isolated manuals (`chrome_devtools_1`, `chrome_devtools_2`) each run their o
 
 ### How It Works
 
-Each instance is launched with `--isolated=true` so there are no session conflicts. `bdg` exposes one global `status`/`stop` lifecycle with no session selector, so work that needs two separate browsers routes through the MCP instances (cdp-patterns.md §8 makes this explicit).
+Each instance is launched with `--isolated=true` so there are no session conflicts. `bdg` exposes one global `status`/`stop` lifecycle with no session selector, so work that needs two separate browsers routes through the MCP instances (references/cdp-patterns.md §8 makes this explicit).
 
 ### Implementation
 
 | File | Layer | Role |
 |------|-------|------|
-| `../SKILL.md` §3 | MCP | Isolated instances and parallel benefit |
-| `../INSTALL-GUIDE.md` §6, §8 | Guide | Parallel instance patterns (Pattern 6, Example 5) |
-| `cdp-patterns.md` §8 | Reference | Sequential-only CLI boundary, MCP for parallelism |
+| `SKILL.md` §3 | MCP | Isolated instances and parallel benefit |
+| `INSTALL-GUIDE.md` §6, §8 | Guide | Parallel instance patterns (Pattern 6, Example 5) |
+| `references/cdp-patterns.md` §8 | Reference | Sequential-only CLI boundary, MCP for parallelism |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |------|------|------|
-| `../manual-testing-playbook/mcp-parallel-instances/dual-instance-parallel.md` | Manual playbook | BDG-015 scenario contract |
+| `manual-testing-playbook/mcp-parallel-instances/dual-instance-parallel.md` | Manual playbook | BDG-015 scenario contract |
 
 ### Related
 
@@ -104,15 +104,15 @@ Open two pages, close the first, select the second, and verify a subsequent `tak
 
 | File | Layer | Role |
 |------|-------|------|
-| `../SKILL.md` §3 | MCP | Page creation/selection/close in the tool list |
-| `../INSTALL-GUIDE.md` §10 | Guide | MCP tools reference |
+| `SKILL.md` §3 | MCP | Page creation/selection/close in the tool list |
+| `INSTALL-GUIDE.md` §10 | Guide | MCP tools reference |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |------|------|------|
-| `../manual-testing-playbook/mcp-parallel-instances/close-and-select-page.md` | Manual playbook | BDG-016 scenario contract |
-| `../manual-testing-playbook/mcp-parallel-instances/multi-tab-same-instance.md` | Manual playbook | BDG-017 scenario contract |
+| `manual-testing-playbook/mcp-parallel-instances/close-and-select-page.md` | Manual playbook | BDG-016 scenario contract |
+| `manual-testing-playbook/mcp-parallel-instances/multi-tab-same-instance.md` | Manual playbook | BDG-017 scenario contract |
 
 ### Related
 
@@ -133,15 +133,15 @@ Isolation is what makes parallel testing safe: no session conflicts between inst
 
 | File | Layer | Role |
 |------|-------|------|
-| `../SKILL.md` §3 | MCP | `--isolated=true` key feature and benefits |
-| `../INSTALL-GUIDE.md` §4 | Guide | UTCP config with isolation flag |
-| `../assets/utcp-chrome-devtools-manuals.md` | Asset | Registered-state snapshot showing both flags |
+| `SKILL.md` §3 | MCP | `--isolated=true` key feature and benefits |
+| `INSTALL-GUIDE.md` §4 | Guide | UTCP config with isolation flag |
+| `assets/utcp-chrome-devtools-manuals.md` | Asset | Registered-state snapshot showing both flags |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |------|------|------|
-| `../manual-testing-playbook/mcp-parallel-instances/page-context-isolation.md` | Manual playbook | BDG-018 scenario contract |
+| `manual-testing-playbook/mcp-parallel-instances/page-context-isolation.md` | Manual playbook | BDG-018 scenario contract |
 
 ### Related
 
@@ -158,20 +158,20 @@ Always close browser instances when done: wrap Code Mode browser operations in `
 
 ### How It Works
 
-../SKILL.md §3 "MCP Session Cleanup" makes the finally-block mandatory; §3 "Invocation Pattern" repeats it as part of the invocation contract. Unclosed pages hold browser processes open, the same leak class the CLI playbook detects with `pgrep -f chrome`.
+SKILL.md §3 "MCP Session Cleanup" makes the finally-block mandatory; §3 "Invocation Pattern" repeats it as part of the invocation contract. Unclosed pages hold browser processes open, the same leak class the CLI playbook detects with `pgrep -f chrome`.
 
 ### Implementation
 
 | File | Layer | Role |
 |------|-------|------|
-| `../SKILL.md` §3 | MCP | Session cleanup rule and finally-block contract |
+| `SKILL.md` §3 | MCP | Session cleanup rule and finally-block contract |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |------|------|------|
-| `../manual-testing-playbook/mcp-parallel-instances/close-and-select-page.md` | Manual playbook | close_page behavior (BDG-016) |
-| `../manual-testing-playbook/recovery-and-failure/cleanup-leak.md` | Manual playbook | Leak detection counterpart (BDG-022) |
+| `manual-testing-playbook/mcp-parallel-instances/close-and-select-page.md` | Manual playbook | close_page behavior (BDG-016) |
+| `manual-testing-playbook/recovery-and-failure/cleanup-leak.md` | Manual playbook | Leak detection counterpart (BDG-022) |
 
 ### Related
 
@@ -194,15 +194,15 @@ The user turns on remote debugging once at `chrome://inspect/#remote-debugging`,
 
 | File | Layer | Role |
 |------|-------|------|
-| `../SKILL.md` §3 "Live Instance (Your Own Chrome)" | MCP | Setup, background-tab and own-tab rules |
-| `../assets/utcp-chrome-devtools-manuals.md` | Config | Registered `chrome_devtools_live` entry |
-| `../../../mcp-tooling/mcp-click-up/references/mcp-tools.md` §3 and §8 | Consumer | Readiness check and Chrome gap-pass programs that use it |
+| `SKILL.md` §3 "Live Instance (Your Own Chrome)" | MCP | Setup, background-tab and own-tab rules |
+| `assets/utcp-chrome-devtools-manuals.md` | Config | Registered `chrome_devtools_live` entry |
+| `../../mcp-tooling/mcp-click-up/references/mcp-tools.md` §3 and §8 | Consumer | Readiness check and Chrome gap-pass programs that use it |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |------|------|------|
-| `../../../mcp-tooling/mcp-click-up/manual-testing-playbook/mcp-documents/divider-gap-pass.md` | Manual playbook | Chrome live run of the divider gap pass (MCP-M020) |
+| `../../mcp-tooling/mcp-click-up/manual-testing-playbook/mcp-documents/divider-gap-pass.md` | Manual playbook | Chrome live run of the divider gap pass (MCP-M020) |
 
 ### Related
 
@@ -227,8 +227,8 @@ Start the browser before the first call, because the manual fails to connect whi
 
 | File | Layer | Role |
 |------|-------|------|
-| `../SKILL.md` §3 "Headless Instance (Signed In, No Window)" | MCP | Start order, profile models and the one-at-a-time rule |
-| `../assets/utcp-chrome-devtools-manuals.md` | Config | Registered `chrome_devtools_headless` entry |
+| `SKILL.md` §3 "Headless Instance (Signed In, No Window)" | MCP | Start order, profile models and the one-at-a-time rule |
+| `assets/utcp-chrome-devtools-manuals.md` | Config | Registered `chrome_devtools_headless` entry |
 | `../shared/scripts/headless-profile.sh` | Script | Starts, checks, stops and wipes the headless signed-in browser |
 
 ### Validation And Tests
@@ -236,7 +236,7 @@ Start the browser before the first call, because the manual fails to connect whi
 | File | Type | Role |
 |------|------|------|
 | `../shared/scripts/tests/headless-profile.test.sh` | Automated test | Exercises the script against a fake browser |
-| `../manual-testing-playbook/mcp-parallel-instances/headless-instance.md` | Manual playbook | Headless signed-in run through Code Mode (BDG-023) |
+| `manual-testing-playbook/mcp-parallel-instances/headless-instance.md` | Manual playbook | Headless signed-in run through Code Mode (BDG-023) |
 
 ### Related
 

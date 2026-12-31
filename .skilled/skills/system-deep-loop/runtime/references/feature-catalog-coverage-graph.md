@@ -1,7 +1,7 @@
 ---
 title: "runtime/: COVERAGE GRAPH"
 description: "Feature catalog for the COVERAGE GRAPH category of the runtime skill."
-version: 1.4.1.0
+version: 1.4.2.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -265,7 +265,7 @@ The source-diversity signal counts the distinct derived classes a question's cit
 | `.skilled/skills/system-deep-loop/runtime/tests/unit/deep-research-graph-upsert.vitest.ts` | Vitest | A leaf-supplied value does not survive the research upsert path. |
 | `.skilled/skills/system-deep-loop/runtime/tests/unit/coverage-graph-signals.vitest.ts` | Vitest | Fixtures seeded through `upsert` whose source names derive distinct classes. |
 | `.skilled/skills/system-deep-loop/runtime/tests/integration/convergence-script.vitest.ts` | Vitest | An unclassified source is not counted as a distinct source kind. |
-| `../manual-testing-playbook/coverage-graph/source-quality-class-derivation.md` | Manual playbook | DLR-061: derived `quality_class` on research SOURCE nodes. |
+| `.skilled/skills/system-deep-loop/runtime/manual-testing-playbook/coverage-graph/source-quality-class-derivation.md` | Manual playbook | DLR-061: derived `quality_class` on research SOURCE nodes. |
 
 ### Related
 

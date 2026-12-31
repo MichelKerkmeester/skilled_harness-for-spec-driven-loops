@@ -1,7 +1,7 @@
 ---
 title: "sk-design-diagram: COMMAND AND HUB INTEGRATION"
 description: "Feature catalog for the COMMAND AND HUB INTEGRATION category of the sk-design-diagram skill."
-version: 1.0.0.4
+version: 1.0.1.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -47,7 +47,7 @@ User-facing wording — startup questions, Phase 0 verification, the setup dashb
 
 | File | Layer | Role |
 |---|---|---|
-| `../../../../commands/design/diagram.md` | Handler | The `/design:diagram` router contract: owned assets, mode routing, execution targets, and the presentation boundary |
+| `.skilled/commands/design/diagram.md` | Handler | The `/design:diagram` router contract: owned assets, mode routing, execution targets, and the presentation boundary |
 | `.skilled/commands/design/assets/diagram-auto.yaml` | Shared | The bound workflow executed in `:auto` mode |
 | `.skilled/commands/design/assets/diagram-confirm.yaml` | Shared | The bound workflow executed in `:confirm` mode (also the default when mode is omitted) |
 | `.skilled/commands/design/assets/diagram-presentation.txt` | Shared | The presentation contract that owns all user-facing wording |
@@ -56,7 +56,7 @@ User-facing wording — startup questions, Phase 0 verification, the setup dashb
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/command-and-hub-integration/design-diagram-command.md` | Manual playbook | Scenario CMD-001 verifies the router loads the presentation contract, binds the correct workflow YAML, and produces the diagram without inventing prompts |
+| `manual-testing-playbook/command-and-hub-integration/design-diagram-command.md` | Manual playbook | Scenario CMD-001 verifies the router loads the presentation contract, binds the correct workflow YAML, and produces the diagram without inventing prompts |
 | `.skilled/skills/sk-design/command-metadata.json` | Reference | Anchor for the `/design:diagram` command metadata and choreography |
 
 ### Related
@@ -79,7 +79,7 @@ The packet registers as `workflowMode: "sk-design-diagram"`, `packetKind: "workf
 
 #### hub-router.json signals
 
-The router's `tieBreak` list includes `sk-design-diagram` alongside the hub's other modes. Its own entry under `routerSignals` (`"sk-design-diagram": { "weight": 3, "classes": ["create-diagram-aliases"], "resources": ["../SKILL.md"] }`) binds the packet to a dedicated `create-diagram-aliases` keyword class carrying the full alias set plus additional signal phrases (`entity relationship diagram`, `radar chart`, `high-level diagram`, `medallion diagram`, `data flow diagram`, `self-contained HTML diagram`, `editorial diagram`) beyond the mode-registry alias list, so natural-language requests route correctly even when they don't match an alias verbatim.
+The router's `tieBreak` list includes `sk-design-diagram` alongside the hub's other modes. Its own entry under `routerSignals` (`"sk-design-diagram": { "weight": 3, "classes": ["create-diagram-aliases"], "resources": ["sk-design-diagram/SKILL.md"] }`) binds the packet to a dedicated `create-diagram-aliases` keyword class carrying the full alias set plus additional signal phrases (`entity relationship diagram`, `radar chart`, `high-level diagram`, `medallion diagram`, `data flow diagram`, `self-contained HTML diagram`, `editorial diagram`) beyond the mode-registry alias list, so natural-language requests route correctly even when they don't match an alias verbatim.
 
 #### No packet-local advisor identity
 
@@ -97,7 +97,7 @@ The packet root carries no `graph-metadata.json`, `description.json`, `mode-regi
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/command-and-hub-integration/hub-registration.md` | Manual playbook | Scenario CMD-002 verifies the packet resolves through hub routing without a packet-local advisor identity |
+| `manual-testing-playbook/command-and-hub-integration/hub-registration.md` | Manual playbook | Scenario CMD-002 verifies the packet resolves through hub routing without a packet-local advisor identity |
 | `.skilled/skills/sk-doc/sk-create-skill/scripts/validate_skill_package.py` | Test harness | Packaging gate that enforces the no-packet-local-metadata invariant |
 | `.skilled/skills/sk-doc/sk-create-skill/scripts/ci-skill-root-metadata.cjs` | Test harness | Fleet-wide audit confirming the `sk-design` hub stays class H clean |
 

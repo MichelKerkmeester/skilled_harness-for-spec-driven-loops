@@ -1,7 +1,7 @@
 ---
 title: "deep-research: LOOP LIFECYCLE"
 description: "Feature catalog for the LOOP LIFECYCLE category of the deep-research skill."
-version: 1.14.4.0
+version: 1.14.5.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -86,20 +86,20 @@ Lineage handling is narrower than some older drafts. The runtime supports `new`,
 
 | File | Layer | Role |
 |---|---|---|
-| `../../../../commands/deep/research.md` | Command | Defines the init phase inputs, packet outputs, and setup contract before the YAML workflow loads. |
+| `.skilled/commands/deep/research.md` | Command | Defines the init phase inputs, packet outputs, and setup contract before the YAML workflow loads. |
 | `.skilled/commands/deep/assets/deep-research.yaml` | Workflow | Creates canonical state files on the initialization path. Confirm mode adds charter review and state checks. |
-| `protocol/loop-protocol.md` | Reference | Documents session classification, canonical names, and the resumed or restarted lifecycle event contract. |
+| `.skilled/skills/system-deep-loop/deep-research/references/protocol/loop-protocol.md` | Reference | Documents session classification, canonical names, and the resumed or restarted lifecycle event contract. |
 | `.skilled/skills/system-deep-loop/deep-research/assets/deep-research-config.json` | Asset | Supplies the default config shape written during initialization. |
-| `../assets/deep-research-strategy.md` | Asset | Supplies the initial strategy structure and anchor layout. |
+| `.skilled/skills/system-deep-loop/deep-research/assets/deep-research-strategy.md` | Asset | Supplies the initial strategy structure and anchor layout. |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/initialization-and-state-setup/fresh-initialization-creates-canonical-state-files.md` | Manual playbook | Verifies fresh initialization creates the canonical packet files. |
-| `../manual-testing-playbook/initialization-and-state-setup/resume-classification-from-valid-prior-state.md` | Manual playbook | Verifies resume classification and restart-safe continuation from valid state. |
-| `../manual-testing-playbook/initialization-and-state-setup/invalid-or-contradictory-state-halts-for-repair.md` | Manual playbook | Verifies contradictory packet state halts instead of guessing. |
-| `../manual-testing-playbook/initialization-and-state-setup/research-charter-validation.md` | Manual playbook | Verifies the research charter sections exist before the loop proceeds. |
+| `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/initialization-and-state-setup/fresh-initialization-creates-canonical-state-files.md` | Manual playbook | Verifies fresh initialization creates the canonical packet files. |
+| `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/initialization-and-state-setup/resume-classification-from-valid-prior-state.md` | Manual playbook | Verifies resume classification and restart-safe continuation from valid state. |
+| `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/initialization-and-state-setup/invalid-or-contradictory-state-halts-for-repair.md` | Manual playbook | Verifies contradictory packet state halts instead of guessing. |
+| `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/initialization-and-state-setup/research-charter-validation.md` | Manual playbook | Verifies the research charter sections exist before the loop proceeds. |
 
 ### Related
 
@@ -115,7 +115,7 @@ Iteration dispatch is the main loop body. It gives the LEAF agent a clean contex
 
 ### How It Works
 
-Before each dispatch, the workflow reads `deep-research-config.json`, `deep-research-state.jsonl`, and `deep-research-strategy.md`, checks the optional pause sentinel, and builds a short state summary for the agent prompt. The agent contract is strict. `../../../../agents/deep-research.md` reads the packet files first, chooses one focus, performs 3 to 5 research actions, writes a new `iteration-NNN.md` file, appends one JSONL record, and only updates `research/research.md` when `progressiveSynthesis` is enabled.
+Before each dispatch, the workflow reads `deep-research-config.json`, `deep-research-state.jsonl`, and `deep-research-strategy.md`, checks the optional pause sentinel, and builds a short state summary for the agent prompt. The agent contract is strict. `.skilled/agents/deep-research.md` reads the packet files first, chooses one focus, performs 3 to 5 research actions, writes a new `iteration-NNN.md` file, appends one JSONL record, and only updates `research/research.md` when `progressiveSynthesis` is enabled.
 
 Once `post_dispatch_validate` exits 0, the workflow runs `record-iteration-evidence.cjs` for the accepted iteration. The capture step masks the narrative with `redactSecrets` when that library resolves, hashes each file citation's cited lines and binds its quote, redacts and hashes any leaf snapshot under `source-snapshots/iter-NNN/`, and records read coverage from the executor log: citations are compared only for a claude or opencode log, a fan-out lineage records `deferred`, and every other format records `unsupported`. It then records each finding's declared `oracleKind` and the runner-derived `trustTier` from the delta, copies the `evidenceUse` declaration, and derives a seal over the narrative and the delta. It writes one `evidence/iter-NNN.json` sidecar and keeps snapshot text and log text out of it.
 
@@ -125,9 +125,9 @@ After the agent finishes, the loop does not treat the strategy, dashboard, or fi
 
 | File | Layer | Role |
 |---|---|---|
-| `../../../../commands/deep/research.md` | Command | Describes the iterate phase, state-summary injection, capture and reducer sync boundary. |
+| `.skilled/commands/deep/research.md` | Command | Describes the iterate phase, state-summary injection, capture and reducer sync boundary. |
 | `.skilled/commands/deep/assets/deep-research.yaml` | Workflow | Dispatches the LEAF agent, checks the pause sentinel, runs the capture step after validation and runs the reducer after each iteration. Confirm mode adds pause and review gates. |
-| `../../../../agents/deep-research.md` | Agent | Defines the single-iteration read, research, write, and progressive-synthesis rules. |
+| `.skilled/agents/deep-research.md` | Agent | Defines the single-iteration read, research, write, and progressive-synthesis rules. |
 | `.skilled/skills/system-deep-loop/runtime/scripts/record-iteration-evidence.cjs` | Capture | Writes the `evidence/iter-NNN.json` sidecar with citation hashes and quote statuses, snapshot hashes, read coverage, oracle kinds and trust tiers, evidence use and the seal. |
 | `.skilled/skills/system-deep-loop/deep-research/scripts/reduce-state.cjs` | Reducer | Synchronizes strategy, findings registry, and dashboard from iteration artifacts, evidence sidecars and events. |
 
@@ -135,9 +135,9 @@ After the agent finishes, the loop does not treat the strategy, dashboard, or fi
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/iteration-execution-and-state-discipline/iteration-reads-state-before-research.md` | Manual playbook | Verifies every iteration reads state before researching. |
-| `../manual-testing-playbook/iteration-execution-and-state-discipline/iteration-writes-iteration-jsonl-and-strategy-update.md` | Manual playbook | Verifies the iteration file and JSONL append contract. |
-| `../manual-testing-playbook/iteration-execution-and-state-discipline/strategy-next-focus-and-exhausted-approach-discipline.md` | Manual playbook | Verifies next-focus selection and exhausted-approach discipline. |
+| `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/iteration-execution-and-state-discipline/iteration-reads-state-before-research.md` | Manual playbook | Verifies every iteration reads state before researching. |
+| `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/iteration-execution-and-state-discipline/iteration-writes-iteration-jsonl-and-strategy-update.md` | Manual playbook | Verifies the iteration file and JSONL append contract. |
+| `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/iteration-execution-and-state-discipline/strategy-next-focus-and-exhausted-approach-discipline.md` | Manual playbook | Verifies next-focus selection and exhausted-approach discipline. |
 | `.skilled/skills/system-spec-kit/runtime/cli/tests/deep-research-reducer.vitest.ts` | Vitest | Verifies reducer sync writes stable registry, strategy, and dashboard outputs from iteration state. |
 | `.skilled/skills/system-deep-loop/runtime/tests/unit/record-iteration-evidence.vitest.ts` | Vitest | Verifies citation binding, snapshot redaction, seal derivation, read coverage, trust tiers and evidence use. |
 
@@ -166,8 +166,8 @@ The script writes one row per run and blocker set: a decision recomputed for a r
 
 | File | Layer | Role |
 |---|---|---|
-| `convergence/convergence.md` | Reference | Defines the hard stops, weighted signals, legal-stop bundle, and stop labels. |
-| `protocol/loop-protocol.md` | Reference | Defines the loop ordering, guard step, and blocked-stop persistence contract. |
+| `.skilled/skills/system-deep-loop/deep-research/references/convergence/convergence.md` | Reference | Defines the hard stops, weighted signals, legal-stop bundle, and stop labels. |
+| `.skilled/skills/system-deep-loop/deep-research/references/protocol/loop-protocol.md` | Reference | Defines the loop ordering, guard step, and blocked-stop persistence contract. |
 | `.skilled/commands/deep/assets/deep-research.yaml` | Workflow | Runs convergence.cjs for the stop decision with `--record-blocked-stop` (live run only; a dry run passes `--read-only` instead, so it appends no blocked-stop row, persists no snapshot and writes no observability event) and logs the recorded block. Confirm mode adds approval gates. |
 | `.skilled/skills/system-deep-loop/runtime/scripts/convergence.cjs` | Script | Computes the stop decision and, under `--record-blocked-stop`, appends the `blocked_stop` row through the append gateway once per run and blocker set. |
 
@@ -175,9 +175,9 @@ The script writes one row per run and blocker set: a decision recomputed for a r
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/convergence-and-recovery/composite-convergence-stop-behavior.md` | Manual playbook | Verifies the composite convergence stop behavior. |
-| `../manual-testing-playbook/convergence-and-recovery/convergence-passes-guard-fails-override.md` | Manual playbook | Verifies that a nominated stop is overridden when the legal-stop guards fail. |
-| `../manual-testing-playbook/convergence-and-recovery/blocked-stop-reducer-surfacing.md` | Manual playbook | Verifies blocked-stop events surface through reducer-owned packet outputs. |
+| `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/convergence-and-recovery/composite-convergence-stop-behavior.md` | Manual playbook | Verifies the composite convergence stop behavior. |
+| `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/convergence-and-recovery/convergence-passes-guard-fails-override.md` | Manual playbook | Verifies that a nominated stop is overridden when the legal-stop guards fail. |
+| `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/convergence-and-recovery/blocked-stop-reducer-surfacing.md` | Manual playbook | Verifies blocked-stop events surface through reducer-owned packet outputs. |
 
 ### Related
 
@@ -206,17 +206,17 @@ When the registry `evidenceIntegrity.contaminatedIterations` list is not empty, 
 
 | File | Layer | Role |
 |---|---|---|
-| `protocol/loop-protocol.md` | Reference | Defines the synthesis phase steps, required output shape, and terminal event contract. |
-| `state/state-format.md` | Reference | Defines the `research/research.md` lifecycle and progressive update rules. |
-| `../../../../commands/deep/research.md` | Command | Publishes the synth phase as a canonical command output. |
+| `.skilled/skills/system-deep-loop/deep-research/references/protocol/loop-protocol.md` | Reference | Defines the synthesis phase steps, required output shape, and terminal event contract. |
+| `.skilled/skills/system-deep-loop/deep-research/references/state/state-format.md` | Reference | Defines the `research/research.md` lifecycle and progressive update rules. |
+| `.skilled/commands/deep/research.md` | Command | Publishes the synth phase as a canonical command output. |
 | `.skilled/commands/deep/assets/deep-research.yaml` | Workflow | Drives the synthesis phase and config-status update. Confirm mode adds review gates. |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/synthesis-save-and-guardrails/final-synthesis-memory-save-and-guardrail-behavior.md` | Manual playbook | Verifies final synthesis and the handoff into save behavior. |
-| `../manual-testing-playbook/synthesis-save-and-guardrails/ruled-out-directions-in-synthesis.md` | Manual playbook | Verifies negative knowledge is consolidated into the final research output. |
+| `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/synthesis-save-and-guardrails/final-synthesis-memory-save-and-guardrail-behavior.md` | Manual playbook | Verifies final synthesis and the handoff into save behavior. |
+| `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/synthesis-save-and-guardrails/ruled-out-directions-in-synthesis.md` | Manual playbook | Verifies negative knowledge is consolidated into the final research output. |
 
 ### Related
 
@@ -241,15 +241,15 @@ The save rules also reject manual writes under `memory/`. The command entrypoint
 
 | File | Layer | Role |
 |---|---|---|
-| `../../../../commands/deep/research.md` | Command | Defines the save phase and memory integration notes for the command entrypoint. |
-| `protocol/loop-protocol.md` | Reference | Defines the save phase and its verification step. |
+| `.skilled/commands/deep/research.md` | Command | Defines the save phase and memory integration notes for the command entrypoint. |
+| `.skilled/skills/system-deep-loop/deep-research/references/protocol/loop-protocol.md` | Reference | Defines the save phase and its verification step. |
 | `.skilled/commands/deep/assets/deep-research.yaml` | Workflow | Runs `generate-context.js` and marks manual memory authoring as invalid. Confirm mode adds review gates. |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/synthesis-save-and-guardrails/final-synthesis-memory-save-and-guardrail-behavior.md` | Manual playbook | Verifies the save phase uses the supported continuity path after synthesis. |
+| `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/synthesis-save-and-guardrails/final-synthesis-memory-save-and-guardrail-behavior.md` | Manual playbook | Verifies the save phase uses the supported continuity path after synthesis. |
 | `.skilled/skills/system-spec-kit/runtime/cli/tests/deep-research-contract-parity.vitest.ts` | Vitest | Verifies the command assets stay aligned on reducer execution and canonical deep-research packet references. |
 
 ### Related
@@ -320,7 +320,7 @@ working directory. A failed lineage whose config is `complete` gets a null `reru
 | File | Role |
 |---|---|
 | `.skilled/commands/deep/assets/deep-research.yaml` | `step_resolve_artifact_root` (if_present/if_absent branches), `step_fanout_spawn`, `step_fanout_merge` |
-| `../../../../commands/deep/research.md` | `--executor`/`--executors`/`--concurrency` flag docs, default policy, fan-out examples |
+| `.skilled/commands/deep/research.md` | `--executor`/`--executors`/`--concurrency` flag docs, default policy, fan-out examples |
 | `.skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs` | CLI lineage pool driver called by `step_fanout_spawn_cli` |
 | `.skilled/skills/system-deep-loop/runtime/scripts/fanout-merge.cjs` | Cross-lineage merger called by `step_fanout_merge` |
 
@@ -362,7 +362,7 @@ If the loop is paused, the workflow emits `run_now_rejected` with reason `loop_p
 | File | Type | Role |
 |---|---|---|
 | `.skilled/skills/system-deep-loop/runtime/tests/unit/run-now-yaml-control.vitest.ts` | Vitest | Verifies accepted, rejected, and restored run-now event behavior. |
-| `../manual-testing-playbook/pause-resume-and-fault-tolerance/run-now-control.md` | Manual playbook | Verifies operator-visible forced-run sentinel behavior. |
+| `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/pause-resume-and-fault-tolerance/run-now-control.md` | Manual playbook | Verifies operator-visible forced-run sentinel behavior. |
 
 ### Related
 
@@ -396,7 +396,7 @@ An earlier version of this step indexed each iteration through an MCP memory ups
 | File | Type | Role |
 |---|---|---|
 | `.skilled/skills/system-deep-loop/runtime/tests/unit/deep-research-memory-upsert-yaml.vitest.ts` | Vitest | Verifies step ordering, non-fatal behavior, and prompt context injection. |
-| `../manual-testing-playbook/synthesis-save-and-guardrails/per-iteration-memory-upsert.md` | Manual playbook | Verifies lineage-local evidence persistence and context refresh behavior. |
+| `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/synthesis-save-and-guardrails/per-iteration-memory-upsert.md` | Manual playbook | Verifies lineage-local evidence persistence and context refresh behavior. |
 
 ### Related
 
@@ -421,14 +421,14 @@ The dry-run control layer defines halt hooks for dispatch, state mutation, reduc
 
 | File | Layer | Role |
 |---|---|---|
-| `../../../../commands/deep/research.md` | Command | Documents `--dry-run` as a first-class flag and describes preflight semantics. |
+| `.skilled/commands/deep/research.md` | Command | Documents `--dry-run` as a first-class flag and describes preflight semantics. |
 | `.skilled/commands/deep/assets/deep-research.yaml` | Workflow | Defines dry-run halt hooks and terminal preview event policies. |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/entry-points-and-modes/loop-wide-dry-run.md` | Manual playbook | Verifies dry-run reads, previews, and mutation-boundary halts. |
+| `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/entry-points-and-modes/loop-wide-dry-run.md` | Manual playbook | Verifies dry-run reads, previews, and mutation-boundary halts. |
 
 ### Related
 
@@ -456,14 +456,14 @@ The emitter is enabled by default through `config.resource_map.emit = true`. Ope
 | `.skilled/skills/system-spec-kit/runtime/cli/resource-map/extract-from-evidence.cjs` | Shared script | Normalizes research evidence and renders the ten-category resource map. |
 | `.skilled/skills/system-deep-loop/deep-research/scripts/reduce-state.cjs` | Reducer | Adds the `--emit-resource-map` path and honors `config.resource_map.emit`. |
 | `.skilled/commands/deep/assets/deep-research.yaml` | Workflow | Triggers emission during synthesis before final `research.md` compilation. Confirm mode adds approval gates. |
-| `convergence/convergence.md` | Reference | Documents the convergence-to-synthesis emission step and operator opt-out. |
+| `.skilled/skills/system-deep-loop/deep-research/references/convergence/convergence.md` | Reference | Documents the convergence-to-synthesis emission step and operator opt-out. |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
 | `.skilled/skills/system-spec-kit/runtime/tests/resource-map-extractor.vitest.ts` | Vitest | Covers research-shape normalization, category classification, and deterministic output. |
-| `../manual-testing-playbook/synthesis-save-and-guardrails/resource-map-emission.md` | Manual playbook | Verifies synthesis emits the research resource map and that opt-out skips cleanly. |
+| `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/synthesis-save-and-guardrails/resource-map-emission.md` | Manual playbook | Verifies synthesis emits the research resource map and that opt-out skips cleanly. |
 
 ### Related
 
@@ -499,7 +499,7 @@ The `run_extended` stem is part of the deep-research ledger schema, and the deep
 
 | File | Layer | Role |
 |---|---|---|
-| `../../../../commands/deep/research.md` | Command doc | Flag rows for `--extend` and `--extend-minutes`. |
+| `.skilled/commands/deep/research.md` | Command doc | Flag rows for `--extend` and `--extend-minutes`. |
 | `.skilled/commands/deep/assets/deep-research.yaml` | Command workflow | Lineage handling and the snapshot of the prior synthesis. |
 | `.skilled/skills/system-deep-loop/runtime/lib/deep-research-ledger-schema/deep-research-ledger-schema.ts` | Shared | Defines the `run_extended` stem and its payload. |
 | `.skilled/skills/system-deep-loop/runtime/lib/deep-research-reducers/deep-research-reducer.ts` | Shared | Routes the `run_extended` stem. |
@@ -513,7 +513,7 @@ The `run_extended` stem is part of the deep-research ledger schema, and the deep
 | `.skilled/skills/system-deep-loop/runtime/tests/unit/deep-research-ledger-schema.vitest.ts` | Vitest | `run_extended` payload: the new ceiling must equal `continuedFromRun` plus `addedIterations`; the legacy extended row upcast refuses one without a full budget. |
 | `.skilled/skills/system-deep-loop/runtime/tests/unit/deep-research-reducers.vitest.ts` | Vitest | Reducer routing for the run lifecycle event stems. |
 | `.skilled/skills/system-deep-loop/runtime/tests/unit/workflow-restart-lifecycle.vitest.ts` | Vitest | `completed-run extension` group: fan-out refusal, not-complete refusal, positive-integer flags and the `--extend-minutes` budget. |
-| `../manual-testing-playbook/entry-points-and-modes/extend-completed-research-run.md` | Manual playbook | DR-065: same-session continuation, the `run_extended` event and the synthesis snapshot. |
+| `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/entry-points-and-modes/extend-completed-research-run.md` | Manual playbook | DR-065: same-session continuation, the `run_extended` event and the synthesis snapshot. |
 
 ### Related
 

@@ -1,7 +1,7 @@
 ---
 title: "sk-code: REVIEW CALIBRATION"
 description: "Feature catalog for the REVIEW CALIBRATION category of the sk-code skill."
-version: 1.0.0.0
+version: 1.0.1.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -47,16 +47,16 @@ The low-confidence escalation rule classifies toward the higher severity and sta
 
 | File | Layer | Role |
 |---|---|---|
-| `../sk-code-review/references/review-core.md` | Shared | The full reach rule and the escalation rule |
-| `../sk-code-review/SKILL.md` | Shared | The short form of the rule the review mode applies |
-| `../../../agents/review.md` | Handler | The review agent that applies the rule |
+| `.skilled/skills/sk-code/sk-code-review/references/review-core.md` | Shared | The full reach rule and the escalation rule |
+| `.skilled/skills/sk-code/sk-code-review/SKILL.md` | Shared | The short form of the rule the review mode applies |
+| `.skilled/agents/review.md` | Handler | The review agent that applies the rule |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `../sk-code-review/manual-testing-playbook/finding-accuracy/seeded-sql-injection.md` | Manual playbook | A seeded defect the review must report at a blocking severity |
-| `../sk-code-review/manual-testing-playbook/finding-accuracy/clean-control.md` | Manual playbook | A clean control where an out-of-contract `NaN` note is allowed only at P2 |
+| `.skilled/skills/sk-code/sk-code-review/manual-testing-playbook/finding-accuracy/seeded-sql-injection.md` | Manual playbook | A seeded defect the review must report at a blocking severity |
+| `.skilled/skills/sk-code/sk-code-review/manual-testing-playbook/finding-accuracy/clean-control.md` | Manual playbook | A clean control where an out-of-contract `NaN` note is allowed only at P2 |
 
 ### Related
 
@@ -94,11 +94,11 @@ Every full review states its rules in one line directly under `Quality gate evid
 
 | File | Layer | Role |
 |---|---|---|
-| `../sk-code-review/references/review-core.md` | Shared | Section 8: the floor and lens tables, precedence, outcomes and the line format |
-| `../sk-code-review/SKILL.md` | Handler | The resolver step, the candidate rule and the output contract |
-| `../sk-code-review/assets/code-quality-checklist.md` | Shared | Rule ids on the correctness, performance, maintainability and design sections |
-| `../sk-code-review/assets/security-checklist.md` | Shared | Rule ids, with the HTTP-only items labelled |
-| `../shared/references/universal/rule-overrides.md` | Shared | The override format and precedence the review adopts |
+| `.skilled/skills/sk-code/sk-code-review/references/review-core.md` | Shared | Section 8: the floor and lens tables, precedence, outcomes and the line format |
+| `.skilled/skills/sk-code/sk-code-review/SKILL.md` | Handler | The resolver step, the candidate rule and the output contract |
+| `.skilled/skills/sk-code/sk-code-review/assets/code-quality-checklist.md` | Shared | Rule ids on the correctness, performance, maintainability and design sections |
+| `.skilled/skills/sk-code/sk-code-review/assets/security-checklist.md` | Shared | Rule ids, with the HTTP-only items labelled |
+| `.skilled/skills/sk-code/shared/references/universal/rule-overrides.md` | Shared | The override format and precedence the review adopts |
 
 ### Validation And Tests
 
@@ -106,9 +106,9 @@ Every full review states its rules in one line directly under `Quality gate evid
 |---|---|---|
 | `.skilled/skills/sk-code/shared/scripts/tests/review-lens-overrides.test.cjs` | Node test | Every review floor and lens id against the shared contract |
 | `.skilled/skills/sk-code/sk-code-review/scripts/tests/check-rule-copies.test.sh` | Automated test | The canary pins on the resolver step and the four floor ids, and the `Rule sources:` line cases |
-| `../sk-code-review/manual-testing-playbook/foreign-repository-rules/almost-no-inline-comments.md` | Manual playbook | CR-029, a repository that drops the documentation rule |
-| `../sk-code-review/manual-testing-playbook/foreign-repository-rules/comment-every-function.md` | Manual playbook | CR-030, a repository that replaces it with the opposite |
-| `../sk-code-review/manual-testing-playbook/foreign-repository-rules/floor-override-refused.md` | Manual playbook | CR-031, a floor row refused at every layer |
+| `.skilled/skills/sk-code/sk-code-review/manual-testing-playbook/foreign-repository-rules/almost-no-inline-comments.md` | Manual playbook | CR-029, a repository that drops the documentation rule |
+| `.skilled/skills/sk-code/sk-code-review/manual-testing-playbook/foreign-repository-rules/comment-every-function.md` | Manual playbook | CR-030, a repository that replaces it with the opposite |
+| `.skilled/skills/sk-code/sk-code-review/manual-testing-playbook/foreign-repository-rules/floor-override-refused.md` | Manual playbook | CR-031, a floor row refused at every layer |
 
 ### Related
 
@@ -137,14 +137,14 @@ The agent's section on rules points at the mode's floor, default lens, checklist
 
 #### Dispatch And Checks
 
-`@orchestrate` starts the prompt of a code review with the `CODE-REVIEW` marker and never adds it to a deep-loop dispatch. It also reads `@code`'s `Quality Gate` field with one action per runner verdict. The `/speckit:implement` and `/speckit:complete` review entries state the same marker. `check-review-final-line.js` compares a `Recommendation:` line with the status line, `check-review-findings.js` fails an approval over a P0 or P1 finding and a request for changes over P2 findings alone, and `check-rule-copies.js --mode-only` checks the skill's own pins in a repository that lacks this repository's `../../../../AGENTS.md`.
+`@orchestrate` starts the prompt of a code review with the `CODE-REVIEW` marker and never adds it to a deep-loop dispatch. It also reads `@code`'s `Quality Gate` field with one action per runner verdict. The `/speckit:implement` and `/speckit:complete` review entries state the same marker. `check-review-final-line.js` compares a `Recommendation:` line with the status line, `check-review-findings.js` fails an approval over a P0 or P1 finding and a request for changes over P2 findings alone, and `check-rule-copies.js --mode-only` checks the skill's own pins in a repository that lacks this repository's `AGENTS.md`.
 
 ### Implementation
 
 | File | Layer | Role |
 |---|---|---|
-| `../../../agents/review.md` | Handler | The verdict table, advisory score and rules-applied section |
-| `../../../agents/orchestrate.md` | Handler | The `CODE-REVIEW` marker and the `Quality Gate` reading |
+| `.skilled/agents/review.md` | Handler | The verdict table, advisory score and rules-applied section |
+| `.skilled/agents/orchestrate.md` | Handler | The `CODE-REVIEW` marker and the `Quality Gate` reading |
 | `.skilled/skills/sk-code/sk-code-review/scripts/check-review-final-line.js` | Script | Final status line, `Recommendation:` and `Rule sources:` checks |
 | `.skilled/skills/sk-code/sk-code-review/scripts/check-review-findings.js` | Script | Finding numbering and the severity comparison |
 | `.skilled/skills/sk-code/sk-code-review/scripts/check-rule-copies.js` | Script | The canary and its `--mode-only` form |
@@ -155,7 +155,7 @@ The agent's section on rules points at the mode's floor, default lens, checklist
 |---|---|---|
 | `.skilled/skills/sk-code/sk-code-review/scripts/tests/check-rule-copies.test.sh` | Automated test | The checker and canary cases, including the contradicting-report fixtures |
 | `.opencode/plugins/tests/speckit-review-dispatch-contract.test.cjs` | Node test | The marker and `Quality Gate` text in the agent, the orchestrator and the speckit entries |
-| `../sk-code-review/manual-testing-playbook/cross-cli-orchestration/native-claude-code-invocation.md` | Manual playbook | CR-016, a native `@review` invocation |
+| `.skilled/skills/sk-code/sk-code-review/manual-testing-playbook/cross-cli-orchestration/native-claude-code-invocation.md` | Manual playbook | CR-016, a native `@review` invocation |
 
 ### Related
 

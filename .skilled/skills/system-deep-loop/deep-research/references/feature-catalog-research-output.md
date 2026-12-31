@@ -1,7 +1,7 @@
 ---
 title: "deep-research: RESEARCH OUTPUT"
 description: "Feature catalog for the RESEARCH OUTPUT category of the deep-research skill."
-version: 1.14.0.11
+version: 1.14.1.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -40,17 +40,17 @@ The final workflow still owns synthesis. After convergence, the synth phase read
 | File | Layer | Role |
 |---|---|---|
 | `.skilled/skills/system-deep-loop/deep-research/assets/deep-research-config.json` | Asset | Sets `progressiveSynthesis` to `true` by default in the live config template. |
-| `../../../../agents/deep-research.md` | Agent | Defines when the iteration agent may create or update `research/research.md`. |
-| `state/state-format.md` | Reference | Defines progressive update rules for `research/research.md`. |
-| `protocol/loop-protocol.md` | Reference | Defines the final synthesis cleanup pass that consolidates the document. |
-| `../../../../commands/deep/research.md` | Command | Publishes `research/research.md` as a canonical loop output. |
+| `.skilled/agents/deep-research.md` | Agent | Defines when the iteration agent may create or update `research/research.md`. |
+| `.skilled/skills/system-deep-loop/deep-research/references/state/state-format.md` | Reference | Defines progressive update rules for `research/research.md`. |
+| `.skilled/skills/system-deep-loop/deep-research/references/protocol/loop-protocol.md` | Reference | Defines the final synthesis cleanup pass that consolidates the document. |
+| `.skilled/commands/deep/research.md` | Command | Publishes `research/research.md` as a canonical loop output. |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/iteration-execution-and-state-discipline/progressive-synthesis-behavior-for-research-md.md` | Manual playbook | Verifies iteration-time updates respect the progressive-synthesis contract. |
-| `../manual-testing-playbook/synthesis-save-and-guardrails/final-synthesis-memory-save-and-guardrail-behavior.md` | Manual playbook | Verifies final synthesis still owns the terminal research document. |
+| `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/iteration-execution-and-state-discipline/progressive-synthesis-behavior-for-research-md.md` | Manual playbook | Verifies iteration-time updates respect the progressive-synthesis contract. |
+| `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/synthesis-save-and-guardrails/final-synthesis-memory-save-and-guardrail-behavior.md` | Manual playbook | Verifies final synthesis still owns the terminal research document. |
 
 ### Related
 
@@ -74,16 +74,16 @@ The reducer and synthesis phases keep that information alive. `reduce-state.cjs`
 
 | File | Layer | Role |
 |---|---|---|
-| `../../../../agents/deep-research.md` | Agent | Requires `Ruled Out` and `Dead Ends` sections in iteration files and records ruled-out paths in JSONL. |
-| `state/state-format.md` | Reference | Defines the `ruledOut` JSONL payload and iteration-file requirements. |
-| `protocol/loop-protocol.md` | Reference | Defines the `Eliminated Alternatives` synthesis contract. |
+| `.skilled/agents/deep-research.md` | Agent | Requires `Ruled Out` and `Dead Ends` sections in iteration files and records ruled-out paths in JSONL. |
+| `.skilled/skills/system-deep-loop/deep-research/references/state/state-format.md` | Reference | Defines the `ruledOut` JSONL payload and iteration-file requirements. |
+| `.skilled/skills/system-deep-loop/deep-research/references/protocol/loop-protocol.md` | Reference | Defines the `Eliminated Alternatives` synthesis contract. |
 | `.skilled/skills/system-deep-loop/deep-research/scripts/reduce-state.cjs` | Reducer | Promotes ruled-out directions into synchronized strategy and registry state. |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/synthesis-save-and-guardrails/ruled-out-directions-in-synthesis.md` | Manual playbook | Verifies ruled-out directions survive into final synthesis. |
+| `.skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/synthesis-save-and-guardrails/ruled-out-directions-in-synthesis.md` | Manual playbook | Verifies ruled-out directions survive into final synthesis. |
 | `.skilled/skills/system-spec-kit/runtime/cli/tests/deep-research-reducer.vitest.ts` | Vitest | Verifies reducer output retains ruled-out directions in the synchronized packet surfaces. |
 
 ### Related

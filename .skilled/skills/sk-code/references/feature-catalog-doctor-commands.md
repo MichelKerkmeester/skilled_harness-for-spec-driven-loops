@@ -1,7 +1,7 @@
 ---
 title: "sk-code: DOCTOR COMMANDS"
 description: "Feature catalog for the DOCTOR COMMANDS category of the sk-code skill."
-version: 1.0.3.0
+version: 1.0.4.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -39,7 +39,7 @@ The command is a thin router over two workflows. `setup` is the default target a
 
 | File | Layer | Role |
 |---|---|---|
-| `../../../commands/doctor/sk-code.md` | Handler | The command router and its targets |
+| `.skilled/commands/doctor/sk-code.md` | Handler | The command router and its targets |
 | `.skilled/commands/doctor/scripts/sk-code-setup-check.cjs` | Script | The nine-leg setup battery |
 | `.skilled/commands/doctor/scripts/sk-code-quality-config.cjs` | Script | The `status`, `check` and `init` modes of the quality target |
 | `.skilled/commands/doctor/assets/doctor-sk-code-setup.yaml` | Shared | The setup workflow |
@@ -87,7 +87,7 @@ The switches are the repository variables a job's `if:` compares against `off`. 
 
 | File | Layer | Role |
 |---|---|---|
-| `../../../commands/doctor/ci.md` | Handler | The command router, its targets and flags |
+| `.skilled/commands/doctor/ci.md` | Handler | The command router, its targets and flags |
 | `.skilled/commands/doctor/scripts/ci-report.cjs` | Script | The read-only report and the switch detection |
 | `.skilled/commands/doctor/scripts/lib/ci-profile.cjs` | Script | Profile discovery, validation and the generic default |
 | `.skilled/commands/doctor/scripts/ci-toggle.cjs` | Script | The toggle planner and its refusals |
@@ -104,7 +104,7 @@ The switches are the repository variables a job's `if:` compares against `off`. 
 | `.skilled/commands/doctor/scripts/tests/ci-report.test.cjs` | Node test | The report rows, switch states and flags |
 | `.skilled/commands/doctor/scripts/tests/doctor-ci-contract.test.cjs` | Node test | The router, route and workflow contract |
 | `.skilled/commands/doctor/scripts/tests/ci-profile.test.cjs`, `ci-toggle.test.cjs`, `ci-scaffold.test.cjs` | Node test | The profile loader, the toggle refusals and the render, each with a foreign repository |
-| `../sk-code-ci/manual-testing-playbook/foreign-repository/foreign-repository-profile.md` | Manual playbook | A repository with `ACME_CI` switches reads clean, and the toggle refuses the required-check variable |
+| `.skilled/skills/sk-code/sk-code-ci/manual-testing-playbook/foreign-repository/foreign-repository-profile.md` | Manual playbook | A repository with `ACME_CI` switches reads clean, and the toggle refuses the required-check variable |
 
 ### Related
 

@@ -1,7 +1,7 @@
 ---
 title: "deep-loop: COMMAND SURFACE"
 description: "Feature catalog for the COMMAND SURFACE category of the deep-loop skill."
-version: 1.0.2.0
+version: 1.0.3.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -51,25 +51,25 @@ The AI dispatches ready items. The router never uses `loop.cjs` as the executor 
 
 #### Asset Loading
 
-The command loads `../../SKILL.md`, then `../SKILL.md`. It follows the packet `../ROUTER.md` and loads `loop-contract.md` on every invocation. It then loads the deep-loop workflow YAML and follows its steps with the resolved inputs. A missing resource or an unresolved owner folder stops the run and is reported instead of being replaced with another workflow.
+The command loads `.skilled/skills/system-deep-loop/SKILL.md`, then `.skilled/skills/system-deep-loop/deep-loop/SKILL.md`. It follows the packet `ROUTER.md` and loads `references/loop-contract.md` on every invocation. It then loads the deep-loop workflow YAML and follows its steps with the resolved inputs. A missing resource or an unresolved owner folder stops the run and is reported instead of being replaced with another workflow.
 
 ### Implementation
 
 | File | Layer | Role |
 |---|---|---|
-| `../../../../commands/deep/loop.md` | Command | Defines the mandatory input gate, mode routing and owned assets for `/deep:loop`. |
+| `.skilled/commands/deep/loop.md` | Command | Defines the mandatory input gate, mode routing and owned assets for `/deep:loop`. |
 | `.skilled/commands/deep/assets/deep-loop.yaml` | Workflow | Owns the resume check, the draft, check, pin, dispatch, record and close steps the command runs. |
 | `.skilled/commands/deep/assets/deep-loop-presentation.txt` | Presentation | Owns the setup prompt, approval display and result lines the operator sees. |
-| `../SKILL.md` | Skill contract | Defines how the assistant builds and runs the loop. |
-| `../ROUTER.md` | Router | Maps a loop intent to the loop contract leaf. |
-| `loop-contract.md` | Contract | Defines the goal row, work table, state log, runner commands and stop conditions. |
+| `.skilled/skills/system-deep-loop/deep-loop/SKILL.md` | Skill contract | Defines how the assistant builds and runs the loop. |
+| `.skilled/skills/system-deep-loop/deep-loop/ROUTER.md` | Router | Maps a loop intent to the loop contract leaf. |
+| `.skilled/skills/system-deep-loop/deep-loop/references/loop-contract.md` | Contract | Defines the goal row, work table, state log, runner commands and stop conditions. |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
 | `.skilled/skills/system-deep-loop/deep-loop/scripts/tests/loop.test.cjs` | Automated test | Exercises the workflow record --run command and the runner error exits the command relies on. |
-| `../manual-testing-playbook/contract-validation/check-contract-shapes.md` | Manual playbook | Checks that the command reaches a valid contract before work starts. |
+| `.skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/contract-validation/check-contract-shapes.md` | Manual playbook | Checks that the command reaches a valid contract before work starts. |
 
 ### Related
 
@@ -104,7 +104,7 @@ The command routes both modes to `.skilled/commands/deep/assets/deep-loop.yaml`.
 
 | File | Layer | Role |
 |---|---|---|
-| `../../../../commands/deep/loop.md` | Command | Parses the mode suffix and selects the workflow execution mode. |
+| `.skilled/commands/deep/loop.md` | Command | Parses the mode suffix and selects the workflow execution mode. |
 | `.skilled/commands/deep/assets/deep-loop.yaml` | Workflow | Defines the confirm approval gate, the verify review step, the auto ready step and the contract pin that follows both. |
 | `.skilled/commands/deep/assets/deep-loop-presentation.txt` | Presentation | Defines the auto resolution table, the consolidated prompt and the approval display, including the review verdict. |
 
@@ -113,7 +113,7 @@ The command routes both modes to `.skilled/commands/deep/assets/deep-loop.yaml`.
 | File | Type | Role |
 |---|---|---|
 | `.skilled/skills/system-deep-loop/deep-loop/scripts/tests/loop.test.cjs` | Automated test | Exercises the workflow path both modes run after setup, including the review gate. |
-| `../manual-testing-playbook/contract-validation/check-contract-shapes.md` | Manual playbook | Confirms a valid contract passes before either mode enters its first round. |
+| `.skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/contract-validation/check-contract-shapes.md` | Manual playbook | Confirms a valid contract passes before either mode enters its first round. |
 
 ### Related
 
@@ -153,14 +153,14 @@ The next-step table suggests `/speckit:save` after a `done` stop, a new `:confir
 |---|---|---|
 | `.skilled/commands/deep/assets/deep-loop-presentation.txt` | Presentation | Owns the setup prompt, approval display, result displays and next-step suggestions. |
 | `.skilled/commands/deep/assets/deep-loop.yaml` | Workflow | Supplies the values the result displays print. |
-| `../../../../commands/deep/loop.md` | Command | Routes visible output to the presentation contract. |
+| `.skilled/commands/deep/loop.md` | Command | Routes visible output to the presentation contract. |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
 | `.skilled/skills/system-deep-loop/deep-loop/scripts/tests/loop.test.cjs` | Automated test | Exercises the runner output values the presentation displays. |
-| `../manual-testing-playbook/stop-and-status/status-stop-values.md` | Manual playbook | Produces the done and no-progress status values the result displays render. |
+| `.skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/stop-and-status/status-stop-values.md` | Manual playbook | Produces the done and no-progress status values the result displays render. |
 
 ### Related
 

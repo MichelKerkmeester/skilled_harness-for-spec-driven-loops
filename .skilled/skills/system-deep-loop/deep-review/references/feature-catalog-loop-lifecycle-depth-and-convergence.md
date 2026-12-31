@@ -1,7 +1,7 @@
 ---
 title: "deep-review: LOOP LIFECYCLE"
 description: "Feature catalog for the LOOP LIFECYCLE category of the deep-review skill."
-version: 1.11.2.0
+version: 1.11.3.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -57,24 +57,24 @@ Even when the weighted vote requests STOP, the loop still has to pass the review
 
 | File | Layer | Role |
 |---|---|---|
-| `convergence/convergence.md` | Protocol | Defines hard stops, stuck detection, composite vote, legal-stop gates, recovery strategies, and convergence reporting. |
-| `protocol/loop-protocol.md` | Protocol | Wires convergence, pause sentinel checks, blocked-stop persistence, and loop-decision behavior into the lifecycle. |
-| `state/state-format.md` | Schema | Defines blocked-stop, graph-convergence, pause, recovery, and synthesis event shapes in JSONL. |
+| `references/convergence/convergence.md` | Protocol | Defines hard stops, stuck detection, composite vote, legal-stop gates, recovery strategies, and convergence reporting. |
+| `references/protocol/loop-protocol.md` | Protocol | Wires convergence, pause sentinel checks, blocked-stop persistence, and loop-decision behavior into the lifecycle. |
+| `references/state/state-format.md` | Schema | Defines blocked-stop, graph-convergence, pause, recovery, and synthesis event shapes in JSONL. |
 | `assets/review-mode-contract.yaml` | Contract | Declares convergence defaults, severity math, quality gates, verdicts, and release-readiness states. |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/convergence-and-recovery/stop-on-max-iterations.md` | Manual playbook | Verifies the hard iteration ceiling. |
-| `../manual-testing-playbook/convergence-and-recovery/composite-review-convergence-stop-behavior.md` | Manual playbook | Exercises the weighted stop vote. |
-| `../manual-testing-playbook/convergence-and-recovery/stuck-recovery-widens-dimension-focus.md` | Manual playbook | Verifies least-covered-dimension recovery behavior. |
-| `../manual-testing-playbook/convergence-and-recovery/graph-convergence-review.md` | Manual playbook | Verifies graph-assisted convergence and blockers. |
-| `../manual-testing-playbook/convergence-and-recovery/blocked-stop-reducer-surfacing.md` | Manual playbook | Confirms blocked-stop events surface into reducer-owned state. |
+| `manual-testing-playbook/convergence-and-recovery/stop-on-max-iterations.md` | Manual playbook | Verifies the hard iteration ceiling. |
+| `manual-testing-playbook/convergence-and-recovery/composite-review-convergence-stop-behavior.md` | Manual playbook | Exercises the weighted stop vote. |
+| `manual-testing-playbook/convergence-and-recovery/stuck-recovery-widens-dimension-focus.md` | Manual playbook | Verifies least-covered-dimension recovery behavior. |
+| `manual-testing-playbook/convergence-and-recovery/graph-convergence-review.md` | Manual playbook | Verifies graph-assisted convergence and blockers. |
+| `manual-testing-playbook/convergence-and-recovery/blocked-stop-reducer-surfacing.md` | Manual playbook | Confirms blocked-stop events surface into reducer-owned state. |
 
 ### Related
 
-- Primary sources: `convergence/convergence.md`, `protocol/loop-protocol.md`, `state/state-format.md`, `assets/review-mode-contract.yaml`
+- Primary sources: `references/convergence/convergence.md`, `references/protocol/loop-protocol.md`, `references/state/state-format.md`, `assets/review-mode-contract.yaml`
 - [Iteration dispatch](feature-catalog-loop-lifecycle-run-flow.md#iteration-dispatch)
 - [Synthesis](feature-catalog-loop-lifecycle-run-flow.md#synthesis)
 
@@ -110,8 +110,8 @@ A provisional FAIL, a zero-iteration run and `--no-refutation` each append a `sk
 | `.skilled/skills/system-deep-loop/runtime/lib/deep-review-ledger-schema/deep-review-ledger-schema.ts` | Schema | Declares the `deep_review.refutation_pass` payload and its outcome enum. |
 | `.skilled/skills/system-deep-loop/runtime/lib/deep-review-reducers/deep-review-reducer.ts` | Shared | Routes the stem and folds the event without changing the projected state. |
 | `.skilled/skills/system-deep-loop/deep-review/assets/prompt-pack-iteration.md.tmpl` | Asset | Carries the REFUTATION PASS instruction the dispatched iteration runs. |
-| `protocol/loop-protocol.md` | Protocol | Defines the step, its skips and the event fields. |
-| `state/state-format.md` | Schema | Defines the event payload and the `kind: refutation` iteration marker. |
+| `references/protocol/loop-protocol.md` | Protocol | Defines the step, its skips and the event fields. |
+| `references/state/state-format.md` | Schema | Defines the event payload and the `kind: refutation` iteration marker. |
 
 ### Validation And Tests
 
@@ -149,14 +149,14 @@ The emitter is enabled by default through `config.resource_map.emit = true`. Ope
 | `.skilled/skills/system-spec-kit/runtime/cli/resource-map/extract-from-evidence.cjs` | Shared script | Normalizes review evidence and renders the ten-category resource map. |
 | `.skilled/skills/system-deep-loop/runtime/scripts/reduce-state.cjs` | Reducer | Adds the `--emit-resource-map` path and honors `config.resource_map.emit`. |
 | `.skilled/commands/deep/assets/deep-review.yaml` | Workflow | Triggers emission during synthesis after the final adjudication pass, in both execution modes. |
-| `convergence/convergence.md` | Reference | Documents the convergence-to-synthesis emission step and operator opt-out. |
+| `.skilled/skills/system-deep-loop/deep-review/references/convergence/convergence.md` | Reference | Documents the convergence-to-synthesis emission step and operator opt-out. |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
 | `.skilled/skills/system-spec-kit/runtime/tests/resource-map-extractor.vitest.ts` | Vitest | Covers review-shape normalization, category classification, and deterministic output. |
-| `../manual-testing-playbook/synthesis-save-and-guardrails/resource-map-emission.md` | Manual playbook | Verifies synthesis emits the review resource map and that opt-out skips cleanly. |
+| `manual-testing-playbook/synthesis-save-and-guardrails/resource-map-emission.md` | Manual playbook | Verifies synthesis emits the review resource map and that opt-out skips cleanly. |
 
 ### Related
 
@@ -182,8 +182,8 @@ When no resource map was present at init, the section is omitted entirely and th
 
 | File | Layer | Role |
 |---|---|---|
-| `protocol/loop-protocol.md` | Protocol | Defines the conditional insert of section 8 during synthesis and the three-part content rule. |
-| `state/state-format.md` | Schema | Documents the review-report section list and the `resource_map_present` condition. |
+| `references/protocol/loop-protocol.md` | Protocol | Defines the conditional insert of section 8 during synthesis and the three-part content rule. |
+| `references/state/state-format.md` | Schema | Documents the review-report section list and the `resource_map_present` condition. |
 | `assets/review-mode-contract.yaml` | Contract | Declares the `outputs.reviewReport` section set the synthesis step renders. |
 | `feature-catalog-loop-lifecycle-depth-and-convergence.md#resource-map-emission` | Catalog | Companion feature that emits the resource-map coverage data this gate reports on. |
 
@@ -191,12 +191,12 @@ When no resource map was present at init, the section is omitted entirely and th
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/command-flow-stress-tests/resource-map-coverage-gate.md` | Manual playbook | Verifies the coverage gate section appears only when a resource map is present. |
-| `../manual-testing-playbook/synthesis-save-and-guardrails/resource-map-emission.md` | Manual playbook | Verifies resource-map coverage data is emitted during synthesis. |
+| `manual-testing-playbook/command-flow-stress-tests/resource-map-coverage-gate.md` | Manual playbook | Verifies the coverage gate section appears only when a resource map is present. |
+| `manual-testing-playbook/synthesis-save-and-guardrails/resource-map-emission.md` | Manual playbook | Verifies resource-map coverage data is emitted during synthesis. |
 
 ### Related
 
-- Primary sources: `protocol/loop-protocol.md`, `state/state-format.md`, `assets/review-mode-contract.yaml`
+- Primary sources: `references/protocol/loop-protocol.md`, `references/state/state-format.md`, `assets/review-mode-contract.yaml`
 - [Resource map emission](#resource-map-emission)
 - [Executor selection contract](feature-catalog-loop-lifecycle-run-flow.md#executor-selection-contract)
 
@@ -231,7 +231,7 @@ The review command's `step_check_convergence` places the floor in the fixed stop
 | `.skilled/skills/system-deep-loop/runtime/tests/unit/stop-decision.vitest.ts` | Vitest | The review floor case: `CONTINUE` with `minIterationsNotReached`. |
 | `.skilled/skills/system-deep-loop/runtime/tests/integration/review-depth-convergence.vitest.ts` | Vitest | A configured floor above 2. |
 | `.skilled/skills/system-deep-loop/runtime/tests/integration/review-stop-path-replay.vitest.ts` | Vitest | The shipped floor replays unchanged. |
-| `../manual-testing-playbook/convergence-and-recovery/review-min-iterations-floor.md` | Manual playbook | DRV-072: a review run holds below its minIterations floor. |
+| `.skilled/skills/system-deep-loop/deep-review/manual-testing-playbook/convergence-and-recovery/review-min-iterations-floor.md` | Manual playbook | DRV-072: a review run holds below its minIterations floor. |
 
 ### Related
 
@@ -276,7 +276,7 @@ Fan-out lineages receive a share of the seeded nodes. `runtime/scripts/fanout-me
 
 | File | Layer | Role |
 |---|---|---|
-| `../../../../commands/deep/review.md` | Command doc | The `--depth-mode`, `--frontier-max-depth` and `--frontier-max-nodes` flag rows. |
+| `.skilled/commands/deep/review.md` | Command doc | The `--depth-mode`, `--frontier-max-depth` and `--frontier-max-nodes` flag rows. |
 | `.skilled/commands/deep/assets/deep-review.yaml` | Command workflow | The `depth_mode` input, the frontier seed step and the config keys. |
 | `.skilled/skills/system-deep-loop/deep-review/assets/deep-review-config.json` | Config | `antiConvergence.depthMode`, the `expansiveDepth` block and the locked `depthMode` field. |
 | `.skilled/skills/system-deep-loop/runtime/scripts/frontier-admit.cjs` | Script | Admits review proposals as node-store rows; the reducer files the nodes it leaves open as `searchDebt`. |
@@ -292,14 +292,14 @@ Fan-out lineages receive a share of the seeded nodes. `runtime/scripts/fanout-me
 |---|---|---|
 | `.skilled/skills/system-deep-loop/runtime/tests/unit/frontier-admit-review.vitest.ts` | Vitest | Review admission into the node store. |
 | `.skilled/skills/system-deep-loop/runtime/tests/unit/deep-review-state-reducer.vitest.ts` | Vitest | The review frontier projection, the dashboard frontier section, the band budget close and its roll-down, and the torn-row warning. |
-| `../manual-testing-playbook/entry-points-and-modes/expansive-depth-flag-and-default-identity.md` | Manual playbook | DRV-076: the flag defaults to `default` and a default run matches the baseline. |
-| `../manual-testing-playbook/initialization-and-state-setup/expansive-seed-writes-depth-one-nodes.md` | Manual playbook | DRV-077: the seed writes depth-1 sub-target nodes. |
-| `../manual-testing-playbook/iteration-execution-and-state-discipline/frontier-admission-prunes-with-reasons.md` | Manual playbook | DRV-078: admission prunes a proposal with its reason. |
-| `../manual-testing-playbook/iteration-execution-and-state-discipline/frontier-focus-and-node-dimension-coverage.md` | Manual playbook | DRV-079: the frontier focus and per-node dimension coverage. |
-| `../manual-testing-playbook/convergence-and-recovery/frontier-open-veto-holds-review-stop.md` | Manual playbook | DRV-080: an open frontier node holds a review stop. |
-| `../manual-testing-playbook/convergence-and-recovery/review-pivot-gates-on-terminal-frontier.md` | Manual playbook | DRV-081: the review pivot waits for a terminal frontier. |
-| `../manual-testing-playbook/fanout/fanout-frontier-partition-round-robin.md` | Manual playbook | DRV-082: a review fan-out deals seeded nodes round-robin. |
-| `../manual-testing-playbook/convergence-and-recovery/frontier-drained-stops-review.md` | Manual playbook | DRV-083: a drained frontier forms the `frontier_drained` stop. |
+| `.skilled/skills/system-deep-loop/deep-review/manual-testing-playbook/entry-points-and-modes/expansive-depth-flag-and-default-identity.md` | Manual playbook | DRV-076: the flag defaults to `default` and a default run matches the baseline. |
+| `.skilled/skills/system-deep-loop/deep-review/manual-testing-playbook/initialization-and-state-setup/expansive-seed-writes-depth-one-nodes.md` | Manual playbook | DRV-077: the seed writes depth-1 sub-target nodes. |
+| `.skilled/skills/system-deep-loop/deep-review/manual-testing-playbook/iteration-execution-and-state-discipline/frontier-admission-prunes-with-reasons.md` | Manual playbook | DRV-078: admission prunes a proposal with its reason. |
+| `.skilled/skills/system-deep-loop/deep-review/manual-testing-playbook/iteration-execution-and-state-discipline/frontier-focus-and-node-dimension-coverage.md` | Manual playbook | DRV-079: the frontier focus and per-node dimension coverage. |
+| `.skilled/skills/system-deep-loop/deep-review/manual-testing-playbook/convergence-and-recovery/frontier-open-veto-holds-review-stop.md` | Manual playbook | DRV-080: an open frontier node holds a review stop. |
+| `.skilled/skills/system-deep-loop/deep-review/manual-testing-playbook/convergence-and-recovery/review-pivot-gates-on-terminal-frontier.md` | Manual playbook | DRV-081: the review pivot waits for a terminal frontier. |
+| `.skilled/skills/system-deep-loop/deep-review/manual-testing-playbook/fanout/fanout-frontier-partition-round-robin.md` | Manual playbook | DRV-082: a review fan-out deals seeded nodes round-robin. |
+| `.skilled/skills/system-deep-loop/deep-review/manual-testing-playbook/convergence-and-recovery/frontier-drained-stops-review.md` | Manual playbook | DRV-083: a drained frontier forms the `frontier_drained` stop. |
 
 ### Related
 

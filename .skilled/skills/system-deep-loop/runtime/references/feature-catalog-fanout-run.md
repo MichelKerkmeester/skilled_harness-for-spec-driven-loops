@@ -1,7 +1,7 @@
 ---
 title: "runtime/: FAN-OUT"
 description: "Feature catalog for the FAN-OUT category of the runtime skill."
-version: 1.4.43.0
+version: 1.4.44.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -353,8 +353,8 @@ Those two carriers also hold `concurrency`, the width block `{configured, observ
 | `tests/unit/fanout-lineage-config.vitest.ts` | The lineage block written from the root config for research and review, after a non-zero exit too, and left alone without a root config |
 | `tests/unit/fanout-claude-stream-json.vitest.ts` | The claude stream-json argv and the pending-question and quota checks reading the final answer |
 | `tests/unit/fanout-pool.vitest.ts` | A `stopped` row closes a lineage rather than leaving it to be requeued as an orphan |
-| `../manual-testing-playbook/fanout/fanout-run-cli-lineage-spawn.md` | DLR-025: lineage spawn and isolation, plus the `--status` table and the `--stop` control |
-| `../manual-testing-playbook/fanout/fanout-expansive-lineage-budget.md` | DLR-066: the seed-share lineage budget, the loop-default floor and the stderr budget notes |
+| `manual-testing-playbook/fanout/fanout-run-cli-lineage-spawn.md` | DLR-025: lineage spawn and isolation, plus the `--status` table and the `--stop` control |
+| `manual-testing-playbook/fanout/fanout-expansive-lineage-budget.md` | DLR-066: the seed-share lineage budget, the loop-default floor and the stderr budget notes |
 
 ### Related
 

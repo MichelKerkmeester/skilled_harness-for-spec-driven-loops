@@ -1,7 +1,7 @@
 ---
 title: "mcp-agent-browser: INSTALL AND HEALTH"
 description: "Feature catalog for the INSTALL AND HEALTH category of the mcp-agent-browser skill."
-version: 1.0.0.0
+version: 1.0.1.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -22,9 +22,9 @@ trigger_phrases:
 
 **Install (install.sh)**
 
-`scripts/install.sh` is the install path for `agent-browser` on this Mac and `../INSTALL-GUIDE.md` records its steps.
+`scripts/install.sh` is the install path for `agent-browser` on this Mac and `INSTALL-GUIDE.md` records its steps.
 
-`scripts/install.sh` is the install path for `agent-browser` on this Mac and `../INSTALL-GUIDE.md` records its steps.
+`scripts/install.sh` is the install path for `agent-browser` on this Mac and `INSTALL-GUIDE.md` records its steps.
 
 ### How It Works
 
@@ -34,20 +34,20 @@ The npm package ships one native program per platform. On the first run of the n
 
 #### Standing of this entry
 
-Read `../INSTALL-GUIDE.md` before running the install. The live install run and its recorded output belong to the install scenario in the manual testing playbook.
+Read `INSTALL-GUIDE.md` before running the install. The live install run and its recorded output belong to the install scenario in the manual testing playbook.
 
 ### Implementation
 
 | File | Layer | Role |
 |---|---|---|
 | `.skilled/skills/mcp-browser-use/mcp-agent-browser/scripts/install.sh` | Script | Installs agent-browser on this Mac |
-| `../INSTALL-GUIDE.md` | Shared | The install steps and their checks |
+| `.skilled/skills/mcp-browser-use/mcp-agent-browser/INSTALL-GUIDE.md` | Shared | The install steps and their checks |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/install-and-health/install.md` | Manual playbook | Scenario AGB-010 proves this feature on a local page |
+| `.skilled/skills/mcp-browser-use/mcp-agent-browser/manual-testing-playbook/install-and-health/install.md` | Manual playbook | Scenario AGB-010 proves this feature on a local page |
 
 ### Related
 
@@ -70,20 +70,20 @@ The health check looks for the installed program and compares installed files wi
 
 #### Standing of this entry
 
-Read `install-and-verify.md` for the check list. The recorded run of the check belongs to the health scenario in the manual testing playbook.
+Read `references/install-and-verify.md` for the check list. The recorded run of the check belongs to the health scenario in the manual testing playbook.
 
 ### Implementation
 
 | File | Layer | Role |
 |---|---|---|
 | `.skilled/skills/mcp-browser-use/mcp-agent-browser/scripts/doctor.sh` | Script | The health check of this mode |
-| `install-and-verify.md` | Shared | The install and verify steps |
+| `.skilled/skills/mcp-browser-use/mcp-agent-browser/references/install-and-verify.md` | Shared | The install and verify steps |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/install-and-health/health-check.md` | Manual playbook | Scenario AGB-011 proves this feature on a local page |
+| `.skilled/skills/mcp-browser-use/mcp-agent-browser/manual-testing-playbook/install-and-health/health-check.md` | Manual playbook | Scenario AGB-011 proves this feature on a local page |
 
 ### Related
 
@@ -114,13 +114,13 @@ The signatures and the attestation prove that a download came unchanged from its
 |---|---|---|
 | `.skilled/skills/mcp-browser-use/mcp-agent-browser/scripts/auto-update.sh` | Script | Calls the shared updater for this browser |
 | `.skilled/skills/mcp-browser-use/shared/scripts/browser-auto-update.sh` | Script | Stages, checks, swaps, records and schedules updates |
-| `install-and-verify.md` | Shared | The update steps and what the checks do not prove |
+| `.skilled/skills/mcp-browser-use/mcp-agent-browser/references/install-and-verify.md` | Shared | The update steps and what the checks do not prove |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/install-and-health/automatic-update-and-way-back.md` | Manual playbook | Scenario AGB-012 proves this feature on a local page |
+| `.skilled/skills/mcp-browser-use/mcp-agent-browser/manual-testing-playbook/install-and-health/automatic-update-and-way-back.md` | Manual playbook | Scenario AGB-012 proves this feature on a local page |
 
 ### Related
 

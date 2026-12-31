@@ -1,7 +1,7 @@
 ---
 title: "mcp-click-up: OFFICIAL CLICKUP MCP: HIGH PRIORITY (10 TOOLS)"
 description: "Feature catalog for the OFFICIAL CLICKUP MCP: HIGH PRIORITY (10 TOOLS) category of the mcp-click-up skill."
-version: 1.1.1.0
+version: 1.1.2.0
 importance_tier: "normal"
 contextType: "implementation"
 trigger_phrases:
@@ -92,7 +92,7 @@ Create a task in a ClickUp list. Requires name and list_id, always ask the user 
 
 | File | Type | Role |
 |------|------|------|
-| `../manual-testing-playbook/mcp-task-crud/create-task.md` | Manual playbook | Scenario that exercises this tool |
+| `manual-testing-playbook/mcp-task-crud/create-task.md` | Manual playbook | Scenario that exercises this tool |
 
 ### Related
 
@@ -130,7 +130,7 @@ The default response is a compact summary, and large sections appear only as cou
 
 | File | Type | Role |
 |------|------|------|
-| `../manual-testing-playbook/mcp-task-crud/get-task.md` | Manual playbook | Scenario that exercises this tool |
+| `manual-testing-playbook/mcp-task-crud/get-task.md` | Manual playbook | Scenario that exercises this tool |
 
 ### Related
 
@@ -174,7 +174,7 @@ Pass `task_id` and at least one field. Use `markdown_description` for markdown, 
 
 | File | Type | Role |
 |------|------|------|
-| `../manual-testing-playbook/mcp-task-crud/update-task.md` | Manual playbook | Scenario that exercises this tool |
+| `manual-testing-playbook/mcp-task-crud/update-task.md` | Manual playbook | Scenario that exercises this tool |
 
 ### Related
 
@@ -208,7 +208,7 @@ This cannot be undone from the MCP. Confirm the task ID with the user before the
 
 | File | Type | Role |
 |------|------|------|
-| `../manual-testing-playbook/mcp-task-crud/delete-task.md` | Manual playbook | Scenario that exercises this tool |
+| `manual-testing-playbook/mcp-task-crud/delete-task.md` | Manual playbook | Scenario that exercises this tool |
 
 ### Related
 
@@ -256,7 +256,7 @@ Values inside one filter combine with OR, and different filters combine with AND
 
 | File | Type | Role |
 |------|------|------|
-| `../manual-testing-playbook/mcp-task-crud/filter-tasks.md` | Manual playbook | Scenario that exercises this tool |
+| `manual-testing-playbook/mcp-task-crud/filter-tasks.md` | Manual playbook | Scenario that exercises this tool |
 
 ### Related
 
@@ -294,7 +294,7 @@ Use this for text matching across content types. It is also the quickest way to 
 
 | File | Type | Role |
 |------|------|------|
-| `../manual-testing-playbook/mcp-task-crud/search.md` | Manual playbook | Scenario that exercises this tool |
+| `manual-testing-playbook/mcp-task-crud/search.md` | Manual playbook | Scenario that exercises this tool |
 
 ### Related
 
@@ -331,7 +331,7 @@ This is the connection smoke test for the MCP route, because it needs no IDs. Mo
 
 | File | Type | Role |
 |------|------|------|
-| `../manual-testing-playbook/mcp-task-crud/get-workspace-hierarchy.md` | Manual playbook | Scenario that exercises this tool |
+| `manual-testing-playbook/mcp-task-crud/get-workspace-hierarchy.md` | Manual playbook | Scenario that exercises this tool |
 
 ### Related
 
@@ -370,7 +370,7 @@ Set `entity_type` (`task`, `list` or `view`) and `entity_id`. Pass `reply_to_id`
 
 | File | Type | Role |
 |------|------|------|
-| `../manual-testing-playbook/mcp-task-crud/task-comments.md` | Manual playbook | Scenario that exercises this tool |
+| `manual-testing-playbook/mcp-task-crud/task-comments.md` | Manual playbook | Scenario that exercises this tool |
 
 ### Related
 
@@ -406,7 +406,7 @@ Fetch replies with `clickup_get_threaded_comments` when `reply_count` is above z
 
 | File | Type | Role |
 |------|------|------|
-| `../manual-testing-playbook/mcp-task-crud/task-comments.md` | Manual playbook | Scenario that exercises this tool |
+| `manual-testing-playbook/mcp-task-crud/task-comments.md` | Manual playbook | Scenario that exercises this tool |
 
 ### Related
 

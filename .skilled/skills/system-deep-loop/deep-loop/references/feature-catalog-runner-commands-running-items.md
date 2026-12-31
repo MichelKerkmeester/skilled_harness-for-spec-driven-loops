@@ -1,7 +1,7 @@
 ---
 title: "deep-loop: RUNNER COMMANDS"
 description: "Feature catalog for the RUNNER COMMANDS category of the deep-loop skill."
-version: 1.0.6.0
+version: 1.0.7.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -69,14 +69,14 @@ When the stop is not `continue`, the ready array is empty. When every unit is fi
 |---|---|---|
 | `.skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs` | Script | Implements completion tracking, dependency resolution, area order and the single-writer filter. |
 | `.skilled/commands/deep/assets/deep-loop.yaml` | Workflow | Defines how the ready items are dispatched and recorded. |
-| `loop-contract.md` | Contract | Documents the next output and selection rules. |
+| `.skilled/skills/system-deep-loop/deep-loop/references/loop-contract.md` | Contract | Documents the next output and selection rules. |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
 | `.skilled/skills/system-deep-loop/deep-loop/scripts/tests/loop.test.cjs` | Automated test | Covers area order, dependencies, the first-writer rule, empty ready lists after a stop, the final verify run and its failure cap, and the in-flight list. |
-| `../../manual-testing-playbook/loop-mode/single-writer-next.md` | Manual playbook | Checks that two ready writers produce one ready item. |
+| `.skilled/skills/system-deep-loop/manual-testing-playbook/loop-mode/single-writer-next.md` | Manual playbook | Checks that two ready writers produce one ready item. |
 
 ### Related
 
@@ -116,7 +116,7 @@ A successful start exits 0 and appends exactly one row. A refusal exits 1 with a
 | File | Layer | Role |
 |---|---|---|
 | `.skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs` | Script | Implements the start guards, the started row and the in-flight reader. |
-| `loop-contract.md` | Contract | Documents the started row, its fields and the in-flight list. |
+| `.skilled/skills/system-deep-loop/deep-loop/references/loop-contract.md` | Contract | Documents the started row, its fields and the in-flight list. |
 | `.skilled/commands/deep/assets/deep-loop.yaml` | Workflow | Calls `start` in the dispatch step and reads `in_flight` on resume. |
 
 ### Validation And Tests
@@ -124,7 +124,7 @@ A successful start exits 0 and appends exactly one row. A refusal exits 1 with a
 | File | Type | Role |
 |---|---|---|
 | `.skilled/skills/system-deep-loop/deep-loop/scripts/tests/loop.test.cjs` | Automated test | Covers the started row, its refusals, a takeover start and the in-flight list before and after a record. |
-| `../manual-testing-playbook/command-flow/resume-after-restart-conversation.md` | Manual playbook | Checks that a started unit is reported as started, not recorded, on resume. |
+| `.skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/command-flow/resume-after-restart-conversation.md` | Manual playbook | Checks that a started unit is reported as started, not recorded, on resume. |
 
 ### Related
 
@@ -197,7 +197,7 @@ The workflow reports a refusal as Contract refused, and reports Item failed only
 | File | Layer | Role |
 |---|---|---|
 | `.skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs` | Script | Implements the run, the record guards, the state row shape and append behavior. |
-| `loop-contract.md` | Contract | Documents the run behavior, the record flags, the status rules and the state fields. |
+| `.skilled/skills/system-deep-loop/deep-loop/references/loop-contract.md` | Contract | Documents the run behavior, the record flags, the status rules and the state fields. |
 | `.skilled/commands/deep/assets/deep-loop.yaml` | Workflow | Defines the record --run command and the recovery path after a failed row. |
 
 ### Validation And Tests
@@ -205,8 +205,8 @@ The workflow reports a refusal as Contract refused, and reports Item failed only
 | File | Type | Role |
 |---|---|---|
 | `.skilled/skills/system-deep-loop/deep-loop/scripts/tests/loop.test.cjs` | Automated test | Covers baseline capture and refusal, verify swaps, empty and always-true commands, failure-cap stops, observed exits, run provenance and scope staleness, failure signatures, stopping a verify after a timeout or a killed loop, writer guards and unchanged state after refusals. |
-| `../manual-testing-playbook/dispatch-and-recording/record-verified-guard.md` | Manual playbook | Checks the verified guard and the unchanged state after a refusal. |
-| `../manual-testing-playbook/dispatch-and-recording/stopped-verify-leaves-nothing.md` | Manual playbook | Checks that a timeout and a killed loop both stop what the verify started. |
+| `.skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/dispatch-and-recording/record-verified-guard.md` | Manual playbook | Checks the verified guard and the unchanged state after a refusal. |
+| `.skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/dispatch-and-recording/stopped-verify-leaves-nothing.md` | Manual playbook | Checks that a timeout and a killed loop both stop what the verify started. |
 
 ### Related
 
@@ -252,7 +252,7 @@ A contract failure, an invalid state row or a state binding mismatch prints an `
 | File | Layer | Role |
 |---|---|---|
 | `.skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs` | Script | Implements progress counting, findings rollup and the stop order. |
-| `loop-contract.md` | Contract | Documents the status fields and the stop order. |
+| `.skilled/skills/system-deep-loop/deep-loop/references/loop-contract.md` | Contract | Documents the status fields and the stop order. |
 | `.skilled/commands/deep/assets/deep-loop.yaml` | Workflow | Defines the close status call and the reporting rule. |
 
 ### Validation And Tests
@@ -260,7 +260,7 @@ A contract failure, an invalid state row or a state binding mismatch prints an `
 | File | Type | Role |
 |---|---|---|
 | `.skilled/skills/system-deep-loop/deep-loop/scripts/tests/loop.test.cjs` | Automated test | Covers every stop value, the default and configured failure caps, per-area counting, record refusal at the cap, round math, open items, finding rollups, the final-verify gate, and the stalls, in-flight and stale lists. |
-| `../manual-testing-playbook/stop-and-status/status-stop-values.md` | Manual playbook | Checks the done and no_progress stops for completed rotations. |
+| `.skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/stop-and-status/status-stop-values.md` | Manual playbook | Checks the done and no_progress stops for completed rotations. |
 
 ### Related
 
@@ -331,7 +331,7 @@ At the close, the workflow reports the values `status` printed and never derives
 | File | Layer | Role |
 |---|---|---|
 | `.skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs` | Script | Implements the failure-cap count, stop order, reasons and the empty ready rule. |
-| `loop-contract.md` | Contract | Documents the five stop values and their order. |
+| `.skilled/skills/system-deep-loop/deep-loop/references/loop-contract.md` | Contract | Documents the five stop values and their order. |
 | `.skilled/commands/deep/assets/deep-loop.yaml` | Workflow | Defines the close report and the no-progress exit rule. |
 
 ### Validation And Tests
@@ -339,7 +339,7 @@ At the close, the workflow reports the values `status` printed and never derives
 | File | Type | Role |
 |---|---|---|
 | `.skilled/skills/system-deep-loop/deep-loop/scripts/tests/loop.test.cjs` | Automated test | Covers default and configured failure caps, list, graph and rotation stops, the final-verify gate and its cap, the empty ready list after a stop and record refusals at terminal stops. |
-| `../manual-testing-playbook/stop-and-status/status-stop-values.md` | Manual playbook | Checks the done and no_progress stops for completed rotations. |
+| `.skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/stop-and-status/status-stop-values.md` | Manual playbook | Checks the done and no_progress stops for completed rotations. |
 
 ### Related
 

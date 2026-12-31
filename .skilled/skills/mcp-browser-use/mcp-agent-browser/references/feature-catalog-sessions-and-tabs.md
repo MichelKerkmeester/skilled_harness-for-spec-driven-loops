@@ -1,7 +1,7 @@
 ---
 title: "mcp-agent-browser: SESSIONS AND TABS"
 description: "Feature catalog for the SESSIONS AND TABS category of the mcp-agent-browser skill."
-version: 1.0.0.0
+version: 1.0.1.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -35,14 +35,14 @@ A `--profile` folder path persists cookies and web storage between a close and a
 
 | File | Layer | Role |
 |---|---|---|
-| `cli-reference.md` | Shared | Session, profile and restore options |
+| `.skilled/skills/mcp-browser-use/mcp-agent-browser/references/cli-reference.md` | Shared | Session, profile and restore options |
 | `.skilled/skills/mcp-browser-use/mcp-agent-browser/scripts/agent-browser.sh` | Script | Sets the namespace and blocks variables that change the browser |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/sessions-and-tabs/sessions-and-kept-login.md` | Manual playbook | Scenario AGB-005 proves this feature on a local page |
+| `.skilled/skills/mcp-browser-use/mcp-agent-browser/manual-testing-playbook/sessions-and-tabs/sessions-and-kept-login.md` | Manual playbook | Scenario AGB-005 proves this feature on a local page |
 
 ### Related
 
@@ -70,14 +70,14 @@ Tab ids look like t1 and t2 and stay stable inside a session. A label passed to 
 
 | File | Layer | Role |
 |---|---|---|
-| `cli-reference.md` | Shared | Tab, frame and dialog commands |
+| `.skilled/skills/mcp-browser-use/mcp-agent-browser/references/cli-reference.md` | Shared | Tab, frame and dialog commands |
 | `.skilled/skills/mcp-browser-use/mcp-agent-browser/scripts/agent-browser.sh` | Script | The start script every tab command runs through |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/sessions-and-tabs/tabs-frames-and-dialogs.md` | Manual playbook | Scenario AGB-006 proves this feature on a local page |
+| `.skilled/skills/mcp-browser-use/mcp-agent-browser/manual-testing-playbook/sessions-and-tabs/tabs-frames-and-dialogs.md` | Manual playbook | Scenario AGB-006 proves this feature on a local page |
 
 ### Related
 

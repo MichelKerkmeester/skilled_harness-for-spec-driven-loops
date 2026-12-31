@@ -1,7 +1,7 @@
 ---
 title: "mcp-bladebro: REAL BROWSER"
 description: "Feature catalog for the REAL BROWSER category of the mcp-bladebro skill."
-version: 1.0.1.0
+version: 1.0.2.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -54,16 +54,16 @@ The real-browser lane drives the operator's own Chromium-family browser and prof
 
 | File | Layer | Role |
 |---|---|---|
-| `browser-lanes.md` | Shared | The `rb` commands, mechanisms and macOS guidance |
-| `../SKILL.md` | Shared | The lane table and the explicit-request rule |
+| `.skilled/skills/mcp-browser-use/mcp-bladebro/references/browser-lanes.md` | Shared | The `rb` commands, mechanisms and macOS guidance |
+| `.skilled/skills/mcp-browser-use/mcp-bladebro/SKILL.md` | Shared | The lane table and the explicit-request rule |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/real-browser/lane-status-and-selection.md` | Manual playbook | Selects binary, profile and `clone`, then reads the status |
-| `../benchmark/reports/2026-11-21--manual-testing-playbook--macos-live/README.md` | Benchmark | Recorded selection commands and status output |
-| `../benchmark/reports/2026-11-22--manual-testing-playbook--clickup-real-browser/README.md` | Benchmark | Second recorded selection on a signed-in target |
+| `.skilled/skills/mcp-browser-use/mcp-bladebro/manual-testing-playbook/real-browser/lane-status-and-selection.md` | Manual playbook | Selects binary, profile and `clone`, then reads the status |
+| `.skilled/skills/mcp-browser-use/mcp-bladebro/benchmark/reports/2026-11-21--manual-testing-playbook--macos-live/README.md` | Benchmark | Recorded selection commands and status output |
+| `.skilled/skills/mcp-browser-use/mcp-bladebro/benchmark/reports/2026-11-22--manual-testing-playbook--clickup-real-browser/README.md` | Benchmark | Second recorded selection on a signed-in target |
 
 ### Related
 
@@ -102,18 +102,18 @@ The 2026-12-16 Chrome-profile run launched the clone with no window and kept its
 
 | File | Layer | Role |
 |---|---|---|
-| `browser-lanes.md` | Shared | The `clone` mechanism, `rb refresh` and `rb forget` |
-| `../SKILL.md` | Shared | The macOS lane guidance |
+| `.skilled/skills/mcp-browser-use/mcp-bladebro/references/browser-lanes.md` | Shared | The `clone` mechanism, `rb refresh` and `rb forget` |
+| `.skilled/skills/mcp-browser-use/mcp-bladebro/SKILL.md` | Shared | The macOS lane guidance |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/real-browser/lane-on-clone.md` | Manual playbook | Turns the lane on in clone mode |
-| `../manual-testing-playbook/real-browser/real-mode-reads.md` | Manual playbook | Reads and an eval on the cloned lane |
-| `../manual-testing-playbook/real-browser/no-window-clone-run.md` | Manual playbook | A signed-in read on the clone lane with `rb visible off` |
-| `../benchmark/reports/2026-11-21--manual-testing-playbook--macos-live/README.md` | Benchmark | Recorded import, failed reads and the launch log |
-| `../benchmark/reports/2026-11-22--manual-testing-playbook--clickup-real-browser/README.md` | Benchmark | The same failure on a signed-in target |
+| `.skilled/skills/mcp-browser-use/mcp-bladebro/manual-testing-playbook/real-browser/lane-on-clone.md` | Manual playbook | Turns the lane on in clone mode |
+| `.skilled/skills/mcp-browser-use/mcp-bladebro/manual-testing-playbook/real-browser/real-mode-reads.md` | Manual playbook | Reads and an eval on the cloned lane |
+| `.skilled/skills/mcp-browser-use/mcp-bladebro/manual-testing-playbook/real-browser/no-window-clone-run.md` | Manual playbook | A signed-in read on the clone lane with `rb visible off` |
+| `.skilled/skills/mcp-browser-use/mcp-bladebro/benchmark/reports/2026-11-21--manual-testing-playbook--macos-live/README.md` | Benchmark | Recorded import, failed reads and the launch log |
+| `.skilled/skills/mcp-browser-use/mcp-bladebro/benchmark/reports/2026-11-22--manual-testing-playbook--clickup-real-browser/README.md` | Benchmark | The same failure on a signed-in target |
 
 ### Related
 
@@ -148,16 +148,16 @@ A fixed port reported `navigator.webdriver` as `false`, while an ephemeral `--re
 
 | File | Layer | Role |
 |---|---|---|
-| `browser-lanes.md` | Shared | The `attach` mechanism and its guidance |
+| `.skilled/skills/mcp-browser-use/mcp-bladebro/references/browser-lanes.md` | Shared | The `attach` mechanism and its guidance |
 | `.skilled/skills/mcp-browser-use/mcp-bladebro/examples/attach-read.sh` | Script | Read-only probe and reads against a running browser's port |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/real-browser/attach-mode-reads.md` | Manual playbook | Attach, read the confirmed site and evaluate its title |
-| `../benchmark/reports/2026-11-21--attach-probe--aside-browser/README.md` | Benchmark | Attach reads on example.com and the `webdriver` check |
-| `../benchmark/reports/2026-11-22--manual-testing-playbook--clickup-real-browser/README.md` | Benchmark | Attach reads on a signed-in target |
+| `.skilled/skills/mcp-browser-use/mcp-bladebro/manual-testing-playbook/real-browser/attach-mode-reads.md` | Manual playbook | Attach, read the confirmed site and evaluate its title |
+| `.skilled/skills/mcp-browser-use/mcp-bladebro/benchmark/reports/2026-11-21--attach-probe--aside-browser/README.md` | Benchmark | Attach reads on example.com and the `webdriver` check |
+| `.skilled/skills/mcp-browser-use/mcp-bladebro/benchmark/reports/2026-11-22--manual-testing-playbook--clickup-real-browser/README.md` | Benchmark | Attach reads on a signed-in target |
 
 ### Related
 
@@ -182,15 +182,15 @@ While paused, input, navigation, history, downloads, collecting and tab operatio
 
 | File | Layer | Role |
 |---|---|---|
-| `browser-lanes.md` | Shared | Pause, resume and switch-back behavior |
-| `../SKILL.md` | Shared | The rule to gate mutations behind pause and resume |
+| `.skilled/skills/mcp-browser-use/mcp-bladebro/references/browser-lanes.md` | Shared | Pause, resume and switch-back behavior |
+| `.skilled/skills/mcp-browser-use/mcp-bladebro/SKILL.md` | Shared | The rule to gate mutations behind pause and resume |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/teardown/lane-off-and-stop.md` | Manual playbook | Turns the lane off during teardown |
-| `browser-lanes.md` | Reference | Documents the pause and resume semantics no run has exercised |
+| `.skilled/skills/mcp-browser-use/mcp-bladebro/manual-testing-playbook/teardown/lane-off-and-stop.md` | Manual playbook | Turns the lane off during teardown |
+| `.skilled/skills/mcp-browser-use/mcp-bladebro/references/browser-lanes.md` | Reference | Documents the pause and resume semantics no run has exercised |
 
 ### Related
 

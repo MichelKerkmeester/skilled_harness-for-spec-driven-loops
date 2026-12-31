@@ -1,7 +1,7 @@
 ---
 title: "mcp-notion: API-GAP FILLS (5 DIRECT-API CAPABILITIES)"
 description: "Feature catalog for the API-GAP FILLS (5 DIRECT-API CAPABILITIES) category of the mcp-notion skill."
-version: 0.1.1.0
+version: 0.1.2.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -34,7 +34,7 @@ Direct Notion REST recipe (GAP-001) for uploading a file and attaching it to a p
 
 The official Notion MCP has no file-upload tool. The REST API exposes 5 endpoints that cover the full lifecycle: create an upload, send its bytes, complete a multi-part transfer, retrieve one upload's status, and list uploads. Uploading is a create-then-send flow; the resulting `file_upload` id is then attached to a block, a page cover/icon, or a `files` property through the normal MCP write tools.
 
-Invocation is a direct HTTPS call, either `fetch()` inside `call_tool_chain({ code: "..." })` (when outbound HTTPS is permitted in the Code Mode sandbox) or a `curl` shell call through Bash as the fallback. Confirm the exact request/response shape against `api-gap-tools.md` §3 before hardcoding a call -- the create, send, and complete endpoints are confirmed on their dedicated reference pages, retrieve and list are confirmed only via the API index.
+Invocation is a direct HTTPS call, either `fetch()` inside `call_tool_chain({ code: "..." })` (when outbound HTTPS is permitted in the Code Mode sandbox) or a `curl` shell call through Bash as the fallback. Confirm the exact request/response shape against `references/api-gap-tools.md` §3 before hardcoding a call -- the create, send, and complete endpoints are confirmed on their dedicated reference pages, retrieve and list are confirmed only via the API index.
 
 ### How It Works
 
@@ -81,7 +81,7 @@ Direct Notion REST recipe (GAP-002) for creating, querying, and managing saved d
 
 The official Notion MCP has no view tool. Views are Notion's saved table/board/list/calendar/timeline/gallery/form/chart/map/dashboard layouts over a database, each with its own filters and sorts. The REST API exposes a full CRUD-plus-query surface: 8 endpoints covering create, list, retrieve, update, delete, run-query, paginate-cached-results, and delete-cached-query.
 
-Invocation is a direct HTTPS call (`fetch()` inside `call_tool_chain` when the sandbox permits outbound HTTPS, else `curl` via Bash). `POST /v1/views` is confirmed general-availability (not beta) on its dedicated reference page; the remaining paths are confirmed via the API index. The full `parent` and filter/sort/config request-body schema for create and update is marked `VERIFY` in `api-gap-tools.md` §4 -- confirm the live schema before hardcoding a non-trivial body.
+Invocation is a direct HTTPS call (`fetch()` inside `call_tool_chain` when the sandbox permits outbound HTTPS, else `curl` via Bash). `POST /v1/views` is confirmed general-availability (not beta) on its dedicated reference page; the remaining paths are confirmed via the API index. The full `parent` and filter/sort/config request-body schema for create and update is marked `VERIFY` in `references/api-gap-tools.md` §4 -- confirm the live schema before hardcoding a non-trivial body.
 
 ### How It Works
 
@@ -131,7 +131,7 @@ Direct Notion REST recipe (GAP-003) for reading the full, non-truncated value of
 
 The MCP's `retrieve-a-page` returns page properties, but paginated property types -- `title`, `rich_text`, `relation`, and `people` -- truncate at 25 references. The dedicated property-item endpoint returns the complete, non-truncated value by paginating with `start_cursor` and `page_size`.
 
-Invocation is a single direct HTTPS GET call (`fetch()` inside `call_tool_chain`, or `curl` via Bash), confirmed on its own reference page. Confirm the exact response shape (a single `property_item` or a paginated list with `next_url`) against `api-gap-tools.md` §5 before parsing programmatically.
+Invocation is a single direct HTTPS GET call (`fetch()` inside `call_tool_chain`, or `curl` via Bash), confirmed on its own reference page. Confirm the exact response shape (a single `property_item` or a paginated list with `next_url`) against `references/api-gap-tools.md` §5 before parsing programmatically.
 
 ### How It Works
 
@@ -174,7 +174,7 @@ Direct Notion REST recipe (GAP-004) for polling the status of a long-running ope
 
 Some Notion operations -- notably page or database duplication -- complete asynchronously and return a task id rather than a finished result. The **local** MCP server (`@notionhq/notion-mcp-server`) has no tool to poll that id; the **remote** Notion MCP backend (`https://mcp.notion.com/mcp`) exposes async-task tools natively, so this gap only exists on the headless local stdio backend.
 
-Invocation is a single direct HTTPS GET call (`fetch()` inside `call_tool_chain`, or `curl` via Bash). The dedicated reference page for this endpoint returned 404 on the confirmation date, so both the exact `Notion-Version` and the full status/result field set are `VERIFY` -- see `api-gap-tools.md` §6.
+Invocation is a single direct HTTPS GET call (`fetch()` inside `call_tool_chain`, or `curl` via Bash). The dedicated reference page for this endpoint returned 404 on the confirmation date, so both the exact `Notion-Version` and the full status/result field set are `VERIFY` -- see `references/api-gap-tools.md` §6.
 
 ### How It Works
 

@@ -1,7 +1,7 @@
 ---
 title: "Skill Advisor: HOOKS AND PLUGIN"
 description: "Feature catalog for the HOOKS AND PLUGIN category of the system-skilled-advisor skill."
-version: 1.0.4.0
+version: 1.0.5.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -183,7 +183,7 @@ This entry lives with the Skill Advisor hook/plugin documentation because it use
 
 #### State Store And Command Router
 
-`.opencode/plugins/opencode-goal.js` stores one JSON goal record per OpenCode session under `.skilled/skills/.state/goal/` by default, keyed by a sanitized session id. Writes go through an in-process mutation queue and atomic temp-file rename. `../../../../.opencode/commands/goal-opencode.md` is a thin router: empty arguments and `show` call `opencode_goal_status`, while `bind <packet-path>`, `unbind`, `resent`, `log <item> | <state> | <evidence>`, `packet <packet-path>`, `set`, `set --budget N`, bare text, `history`, `doctor`, `health`, `clear`, `complete`, `pause` and `resume` call `opencode_goal`. The packet projections come from `.skilled/hooks/goal/lib/goal-slice.cjs`, shared with the runtime-neutral goal core.
+`.opencode/plugins/opencode-goal.js` stores one JSON goal record per OpenCode session under `.skilled/skills/.state/goal/` by default, keyed by a sanitized session id. Writes go through an in-process mutation queue and atomic temp-file rename. `.opencode/commands/goal-opencode.md` is a thin router: empty arguments and `show` call `opencode_goal_status`, while `bind <packet-path>`, `unbind`, `resent`, `log <item> | <state> | <evidence>`, `packet <packet-path>`, `set`, `set --budget N`, bare text, `history`, `doctor`, `health`, `clear`, `complete`, `pause` and `resume` call `opencode_goal`. The packet projections come from `.skilled/hooks/goal/lib/goal-slice.cjs`, shared with the runtime-neutral goal core.
 
 #### Passive Injection
 
@@ -208,7 +208,7 @@ Live verification: the plugin is registered and driven end-to-end in a real Open
 | File | Layer | Role |
 |---|---|---|
 | `.opencode/plugins/opencode-goal.js` | OpenCode plugin | State store, passive injection, tools, supervisor verification and guarded continuation |
-| `../../../../.opencode/commands/goal-opencode.md` | Slash command | Thin command router for `opencode_goal` and `opencode_goal_status` |
+| `.opencode/commands/goal-opencode.md` | Slash command | Thin command router for `opencode_goal` and `opencode_goal_status` |
 | `.skilled/hooks/goal/lib/goal-slice.cjs` | Shared module | Packet `goal.md` projections the plugin renders from |
 | `.skilled/skills/.state/goal/` | State directory | Default per-session JSON state location |
 
@@ -225,7 +225,7 @@ Live verification: the plugin is registered and driven end-to-end in a real Open
 | `.opencode/plugins/tests/opencode-goal-supervisor.test.cjs` | Automated test | Supervisor verdict mapping, injected precedence, default verifier safety matrix, LLM verifier mode and provenance |
 | `.opencode/plugins/tests/opencode-goal-continuation.test.cjs` | Automated test | Default-off autonomy gates, smoke mode, active promptAsync dispatch and caps |
 | `.opencode/plugins/tests/opencode-goal-lifecycle.test.cjs` | Automated test | Usage accounting, lifecycle suppression and goals that keep running past the token budget |
-| `../manual-testing-playbook/cli-hooks-and-plugin/goal-opencode-plugin.md` | Manual playbook | Operator scenario for `/goal` command and plugin behavior |
+| `manual-testing-playbook/cli-hooks-and-plugin/goal-opencode-plugin.md` | Manual playbook | Operator scenario for `/goal` command and plugin behavior |
 
 ### Related
 

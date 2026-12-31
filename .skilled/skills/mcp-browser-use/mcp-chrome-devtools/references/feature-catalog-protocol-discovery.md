@@ -1,7 +1,7 @@
 ---
 title: "mcp-chrome-devtools: PROTOCOL DISCOVERY"
 description: "Feature catalog for the PROTOCOL DISCOVERY category of the mcp-chrome-devtools skill."
-version: 1.0.1.0
+version: 1.0.2.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -37,15 +37,15 @@ Because the list comes from the live protocol catalog, it is always current — 
 
 | File | Layer | Role |
 |------|-------|------|
-| `../SKILL.md` §7 | CLI | Discovery command list |
-| `cdp-patterns.md` §7 | Reference | Progressive-disclosure before/after pattern |
-| `../INSTALL-GUIDE.md` §6 | Guide | Discovery command reference |
+| `SKILL.md` §7 | CLI | Discovery command list |
+| `references/cdp-patterns.md` §7 | Reference | Progressive-disclosure before/after pattern |
+| `INSTALL-GUIDE.md` §6 | Guide | Discovery command reference |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |------|------|------|
-| `../manual-testing-playbook/protocol-discovery/list-cdp-domains.md` | Manual playbook | BDG-005 scenario contract |
+| `manual-testing-playbook/protocol-discovery/list-cdp-domains.md` | Manual playbook | BDG-005 scenario contract |
 
 ### Related
 
@@ -66,15 +66,15 @@ Step two and three of progressive disclosure: after `--list` finds the domain, `
 
 | File | Layer | Role |
 |------|-------|------|
-| `../SKILL.md` §7 | CLI | Discovery command list |
-| `cdp-patterns.md` §7 | Reference | Discovery pattern with validation checkpoints |
-| `../INSTALL-GUIDE.md` §6 | Guide | Discovery command reference |
+| `SKILL.md` §7 | CLI | Discovery command list |
+| `references/cdp-patterns.md` §7 | Reference | Discovery pattern with validation checkpoints |
+| `INSTALL-GUIDE.md` §6 | Guide | Discovery command reference |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |------|------|------|
-| `../manual-testing-playbook/protocol-discovery/describe-page-domain.md` | Manual playbook | BDG-006 scenario contract |
+| `manual-testing-playbook/protocol-discovery/describe-page-domain.md` | Manual playbook | BDG-006 scenario contract |
 
 ### Related
 
@@ -95,14 +95,14 @@ Search is the shortcut when you know the capability but not the domain. Combine 
 
 | File | Layer | Role |
 |------|-------|------|
-| `../SKILL.md` §7 | CLI | Discovery command list |
-| `cdp-patterns.md` §7 | Reference | Finding methods by use case |
+| `SKILL.md` §7 | CLI | Discovery command list |
+| `references/cdp-patterns.md` §7 | Reference | Finding methods by use case |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |------|------|------|
-| `../manual-testing-playbook/protocol-discovery/search-cdp-method.md` | Manual playbook | BDG-007 scenario contract |
+| `manual-testing-playbook/protocol-discovery/search-cdp-method.md` | Manual playbook | BDG-007 scenario contract |
 
 ### Related
 
@@ -117,21 +117,21 @@ bdg cdp <Method> ['<json>'] — execute any discovered CDP method with optional 
 
 ### How It Works
 
-Requires an active session and a discovered method name (never assume names without discovery — ../SKILL.md NEVER rule 5). Domain patterns for Page, DOM, Network, Runtime, Memory, and Performance live in the CDP patterns reference; prefer helper commands (`bdg dom query`, `bdg console --list`) when one exists.
+Requires an active session and a discovered method name (never assume names without discovery — SKILL.md NEVER rule 5). Domain patterns for Page, DOM, Network, Runtime, Memory, and Performance live in the CDP patterns reference; prefer helper commands (`bdg dom query`, `bdg console --list`) when one exists.
 
 ### Implementation
 
 | File | Layer | Role |
 |------|-------|------|
-| `../SKILL.md` §7 | CLI | Raw CDP command reference |
-| `cdp-patterns.md` §4 | Reference | Per-domain CDP command patterns |
-| `../INSTALL-GUIDE.md` §6 | Guide | Raw CDP examples |
+| `SKILL.md` §7 | CLI | Raw CDP command reference |
+| `references/cdp-patterns.md` §4 | Reference | Per-domain CDP command patterns |
+| `INSTALL-GUIDE.md` §6 | Guide | Raw CDP examples |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |------|------|------|
-| `../manual-testing-playbook/protocol-discovery/describe-page-domain.md` | Manual playbook | Discovery precondition (BDG-006) |
+| `manual-testing-playbook/protocol-discovery/describe-page-domain.md` | Manual playbook | Discovery precondition (BDG-006) |
 
 ### Related
 

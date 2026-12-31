@@ -1,7 +1,7 @@
 ---
 title: "deep-review: LOOP LIFECYCLE"
 description: "Feature catalog for the LOOP LIFECYCLE category of the deep-review skill."
-version: 1.11.19.0
+version: 1.11.20.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -64,24 +64,24 @@ The initializer also applies the live four-dimension priority order: correctness
 
 | File | Layer | Role |
 |---|---|---|
-| `../SKILL.md` | Skill contract | Describes the 3-layer architecture, packet location, lifecycle modes, and required packet files. |
-| `protocol/loop-protocol.md` | Protocol | Defines Phase 1 initialization, target resolution, dimension ordering, protocol planning, and init outputs. |
-| `state/state-format.md` | Schema | Defines the config file fields, initial JSONL config record, registry shape, and file protection rules. |
-| `../assets/deep-review-strategy.md` | Template | Supplies the strategy sections populated during initialization. |
+| `SKILL.md` | Skill contract | Describes the 3-layer architecture, packet location, lifecycle modes, and required packet files. |
+| `references/protocol/loop-protocol.md` | Protocol | Defines Phase 1 initialization, target resolution, dimension ordering, protocol planning, and init outputs. |
+| `references/state/state-format.md` | Schema | Defines the config file fields, initial JSONL config record, registry shape, and file protection rules. |
+| `assets/deep-review-strategy.md` | Template | Supplies the strategy sections populated during initialization. |
 | `assets/review-mode-contract.yaml` | Contract | Declares target types, dimensions, lineage fields, outputs, and reducer IO. |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/initialization-and-state-setup/fresh-review-initialization-creates-canonical-state-files.md` | Manual playbook | Exercises the happy-path initialization flow and packet creation. |
-| `../manual-testing-playbook/initialization-and-state-setup/resume-classification-from-valid-prior-review-state.md` | Manual playbook | Verifies resume classification from a valid prior packet. |
-| `../manual-testing-playbook/initialization-and-state-setup/invalid-or-contradictory-review-state-halts-for-repair.md` | Manual playbook | Confirms contradictory state halts instead of being guessed into shape. |
-| `../manual-testing-playbook/initialization-and-state-setup/scope-discovery-and-dimension-ordering.md` | Manual playbook | Checks target resolution, dimension ordering, and initial strategy content. |
+| `manual-testing-playbook/initialization-and-state-setup/fresh-review-initialization-creates-canonical-state-files.md` | Manual playbook | Exercises the happy-path initialization flow and packet creation. |
+| `manual-testing-playbook/initialization-and-state-setup/resume-classification-from-valid-prior-review-state.md` | Manual playbook | Verifies resume classification from a valid prior packet. |
+| `manual-testing-playbook/initialization-and-state-setup/invalid-or-contradictory-review-state-halts-for-repair.md` | Manual playbook | Confirms contradictory state halts instead of being guessed into shape. |
+| `manual-testing-playbook/initialization-and-state-setup/scope-discovery-and-dimension-ordering.md` | Manual playbook | Checks target resolution, dimension ordering, and initial strategy content. |
 
 ### Related
 
-- Primary sources: `../SKILL.md`, `protocol/loop-protocol.md`, `state/state-format.md`, `../assets/deep-review-strategy.md`, `assets/review-mode-contract.yaml`
+- Primary sources: `SKILL.md`, `references/protocol/loop-protocol.md`, `references/state/state-format.md`, `assets/deep-review-strategy.md`, `assets/review-mode-contract.yaml`
 - [Iteration dispatch](#iteration-dispatch)
 
 ## Iteration dispatch
@@ -102,24 +102,24 @@ Before each dispatch, the loop reads `deep-review-state.jsonl`, `deep-review-fin
 
 | File | Layer | Role |
 |---|---|---|
-| `protocol/loop-protocol.md` | Protocol | Defines the read-state, state-summary, dispatch, cross-reference execution, evaluation, claim-adjudication, dashboard, and loop-decision steps. |
-| `state/state-format.md` | Schema | Defines the required JSONL fields, iteration file structure, graph-event payloads, and traceability-check schema. |
-| `../SKILL.md` | Skill contract | Declares the fresh-context model, leaf-only constraint, iteration rules, and tool-call envelope. |
+| `references/protocol/loop-protocol.md` | Protocol | Defines the read-state, state-summary, dispatch, cross-reference execution, evaluation, claim-adjudication, dashboard, and loop-decision steps. |
+| `references/state/state-format.md` | Schema | Defines the required JSONL fields, iteration file structure, graph-event payloads, and traceability-check schema. |
+| `SKILL.md` | Skill contract | Declares the fresh-context model, leaf-only constraint, iteration rules, and tool-call envelope. |
 | `.skilled/commands/deep/assets/deep-review.yaml` | Workflow | Runtime workflow surface for dispatch and evaluation, with approval gates in confirm mode. |
-| `../../../../agents/deep-review.md` | Agent | Runtime leaf-agent contract for one review cycle. |
+| `.skilled/agents/deep-review.md` | Agent | Runtime leaf-agent contract for one review cycle. |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/iteration-execution-and-state-discipline/review-iteration-reads-state-before-review.md` | Manual playbook | Verifies that each iteration reads state before auditing. |
-| `../manual-testing-playbook/iteration-execution-and-state-discipline/review-iteration-writes-findings-jsonl-and-strategy-update.md` | Manual playbook | Confirms iteration output, JSONL append, and strategy mutation happen together. |
-| `../manual-testing-playbook/iteration-execution-and-state-discipline/cross-reference-verification-detects-misalignment.md` | Manual playbook | Exercises the traceability-protocol execution path during review. |
-| `../manual-testing-playbook/iteration-execution-and-state-discipline/graph-events-review.md` | Manual playbook | Verifies graph event emission from review iterations. |
+| `manual-testing-playbook/iteration-execution-and-state-discipline/review-iteration-reads-state-before-review.md` | Manual playbook | Verifies that each iteration reads state before auditing. |
+| `manual-testing-playbook/iteration-execution-and-state-discipline/review-iteration-writes-findings-jsonl-and-strategy-update.md` | Manual playbook | Confirms iteration output, JSONL append, and strategy mutation happen together. |
+| `manual-testing-playbook/iteration-execution-and-state-discipline/cross-reference-verification-detects-misalignment.md` | Manual playbook | Exercises the traceability-protocol execution path during review. |
+| `manual-testing-playbook/iteration-execution-and-state-discipline/graph-events-review.md` | Manual playbook | Verifies graph event emission from review iterations. |
 
 ### Related
 
-- Primary sources: `protocol/loop-protocol.md`, `state/state-format.md`, `../SKILL.md`, `.skilled/commands/deep/assets/deep-review.yaml`
+- Primary sources: `references/protocol/loop-protocol.md`, `references/state/state-format.md`, `SKILL.md`, `.skilled/commands/deep/assets/deep-review.yaml`
 - [Initialization](#initialization)
 - [Convergence check](feature-catalog-loop-lifecycle-depth-and-convergence.md#convergence-check)
 
@@ -141,22 +141,22 @@ The final report follows a fixed nine-section contract covering the executive su
 
 | File | Layer | Role |
 |---|---|---|
-| `protocol/loop-protocol.md` | Protocol | Defines synthesis deduplication, replay validation, review-report generation, verdict determination, and final JSONL emission. |
-| `state/state-format.md` | Schema | Defines the nine report sections, synthesis event payload, and active-finding registry expectations. |
-| `convergence/convergence.md` | Protocol | Defines the provisional verdict contract and convergence report content reused at synthesis time. |
+| `references/protocol/loop-protocol.md` | Protocol | Defines synthesis deduplication, replay validation, review-report generation, verdict determination, and final JSONL emission. |
+| `references/state/state-format.md` | Schema | Defines the nine report sections, synthesis event payload, and active-finding registry expectations. |
+| `references/convergence/convergence.md` | Protocol | Defines the provisional verdict contract and convergence report content reused at synthesis time. |
 | `assets/review-mode-contract.yaml` | Contract | Declares the report sections, verdict conditions, and next-command routing. |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/synthesis-save-and-guardrails/review-report-synthesis-has-all-9-sections.md` | Manual playbook | Verifies the report structure and synthesis output. |
-| `../manual-testing-playbook/synthesis-save-and-guardrails/review-verdict-determines-post-review-workflow.md` | Manual playbook | Confirms verdict routing after synthesis. |
-| `../manual-testing-playbook/synthesis-save-and-guardrails/finding-deduplication-and-registry.md` | Manual playbook | Exercises synthesis-time deduplication and registry alignment. |
+| `manual-testing-playbook/synthesis-save-and-guardrails/review-report-synthesis-has-all-9-sections.md` | Manual playbook | Verifies the report structure and synthesis output. |
+| `manual-testing-playbook/synthesis-save-and-guardrails/review-verdict-determines-post-review-workflow.md` | Manual playbook | Confirms verdict routing after synthesis. |
+| `manual-testing-playbook/synthesis-save-and-guardrails/finding-deduplication-and-registry.md` | Manual playbook | Exercises synthesis-time deduplication and registry alignment. |
 
 ### Related
 
-- Primary sources: `protocol/loop-protocol.md`, `state/state-format.md`, `convergence/convergence.md`, `assets/review-mode-contract.yaml`
+- Primary sources: `references/protocol/loop-protocol.md`, `references/state/state-format.md`, `references/convergence/convergence.md`, `assets/review-mode-contract.yaml`
 - [Convergence check](feature-catalog-loop-lifecycle-depth-and-convergence.md#convergence-check)
 - [Memory save](#memory-save)
 
@@ -178,20 +178,20 @@ If the save step fails, the current `review/` packet remains the ground truth. T
 
 | File | Layer | Role |
 |---|---|---|
-| `protocol/loop-protocol.md` | Protocol | Defines the save phase, supported script boundary, and failure behavior. |
-| `../SKILL.md` | Skill contract | Requires `generate-context.js` for continuity saves and marks save as a post-loop phase. |
+| `references/protocol/loop-protocol.md` | Protocol | Defines the save phase, supported script boundary, and failure behavior. |
+| `SKILL.md` | Skill contract | Requires `generate-context.js` for continuity saves and marks save as a post-loop phase. |
 | `assets/review-mode-contract.yaml` | Contract | Supplies the canonical packet outputs that must remain intact regardless of save result. |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/synthesis-save-and-guardrails/final-synthesis-memory-save-and-guardrail-behavior.md` | Manual playbook | Verifies post-synthesis continuity save behavior and guardrails. |
-| `../manual-testing-playbook/manual-testing-playbook.md` | Manual playbook | Acts as the top-level validation package for the save-and-guardrails category. |
+| `manual-testing-playbook/synthesis-save-and-guardrails/final-synthesis-memory-save-and-guardrail-behavior.md` | Manual playbook | Verifies post-synthesis continuity save behavior and guardrails. |
+| `manual-testing-playbook/manual-testing-playbook.md` | Manual playbook | Acts as the top-level validation package for the save-and-guardrails category. |
 
 ### Related
 
-- Primary sources: `protocol/loop-protocol.md`, `../SKILL.md`, `assets/review-mode-contract.yaml`
+- Primary sources: `references/protocol/loop-protocol.md`, `SKILL.md`, `assets/review-mode-contract.yaml`
 - [Synthesis](#synthesis)
 - [Resource map emission](feature-catalog-loop-lifecycle-depth-and-convergence.md#resource-map-emission)
 
@@ -231,19 +231,19 @@ Per-kind flag compatibility is enforced at config parse time by `EXECUTOR_KIND_F
 |---|---|---|
 | `.skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts` | Runtime | `parseExecutorConfig`, `EXECUTOR_KIND_FLAG_SUPPORT`, `ExecutorConfigError`. |
 | `.skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-audit.ts` | Runtime | `validateExecutorDispatchAllowed`, the five-layer recursion guard and the host-session switch. |
-| `protocol/loop-protocol.md` | Protocol | Executor Resolution section: per-kind dispatch branches and shared steps. |
-| `../SKILL.md` | Skill contract | Executor Selection Contract and Cross-CLI Delegation subsections. |
+| `references/protocol/loop-protocol.md` | Protocol | Executor Resolution section: per-kind dispatch branches and shared steps. |
+| `SKILL.md` | Skill contract | Executor Selection Contract and Cross-CLI Delegation subsections. |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `../manual-testing-playbook/entry-points-and-modes/parameterized-invocation-max-iterations-convergence.md` | Manual playbook | Exercises parameterized invocation paths that feed executor config. |
-| `../manual-testing-playbook/command-flow-stress-tests/write-boundary-reducer-owned-files.md` | Manual playbook | Confirms executor write boundaries against reducer-owned files. |
+| `manual-testing-playbook/entry-points-and-modes/parameterized-invocation-max-iterations-convergence.md` | Manual playbook | Exercises parameterized invocation paths that feed executor config. |
+| `manual-testing-playbook/command-flow-stress-tests/write-boundary-reducer-owned-files.md` | Manual playbook | Confirms executor write boundaries against reducer-owned files. |
 
 ### Related
 
-- Primary sources: `protocol/loop-protocol.md`, `../SKILL.md`, `runtime//lib/deep-loop/executor-config.ts`
+- Primary sources: `references/protocol/loop-protocol.md`, `SKILL.md`, `runtime//lib/deep-loop/executor-config.ts`
 - [Resource Map Coverage Gate](feature-catalog-loop-lifecycle-depth-and-convergence.md#resource-map-coverage-gate)
 - [Fan-out loop dispatch](#fan-out-loop-dispatch)
 
@@ -339,7 +339,7 @@ under the dimensions.
 | File | Role |
 |---|---|
 | `.skilled/commands/deep/assets/deep-review.yaml` | `step_resolve_artifact_root` (if_present/if_absent), `step_fanout_spawn`, `step_fanout_merge` (with `bind_from_output` for p0/p1/p2 counts), in both execution modes |
-| `../../../../commands/deep/review.md` | `--executor`/`--executors`/`--concurrency` flag docs, strongest-restriction note, fan-out examples |
+| `.skilled/commands/deep/review.md` | `--executor`/`--executors`/`--concurrency` flag docs, strongest-restriction note, fan-out examples |
 | `.skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs` | CLI lineage pool driver called by `step_fanout_spawn_cli` |
 | `.skilled/skills/system-deep-loop/runtime/scripts/fanout-merge.cjs` | Strongest-restriction merger called by `step_fanout_merge` |
 
@@ -385,7 +385,7 @@ The `run_extended` stem is part of the deep-review ledger schema, and the deep-r
 
 | File | Layer | Role |
 |---|---|---|
-| `../../../../commands/deep/review.md` | Command doc | Flag rows for `--extend` and `--extend-minutes`. |
+| `.skilled/commands/deep/review.md` | Command doc | Flag rows for `--extend` and `--extend-minutes`. |
 | `.skilled/commands/deep/assets/deep-review.yaml` | Command workflow | Lineage handling and the snapshot of the prior review report. |
 | `.skilled/skills/system-deep-loop/runtime/lib/deep-review-ledger-schema/deep-review-ledger-schema.ts` | Shared | Defines the `run_extended` stem and its payload. |
 | `.skilled/skills/system-deep-loop/runtime/lib/deep-review-reducers/deep-review-reducer.ts` | Shared | Routes the `run_extended` stem. |
@@ -399,7 +399,7 @@ The `run_extended` stem is part of the deep-review ledger schema, and the deep-r
 | `.skilled/skills/system-deep-loop/runtime/tests/unit/deep-review-ledger-schema.vitest.ts` | Vitest | Ledger schema coverage for the review lifecycle event stems. |
 | `.skilled/skills/system-deep-loop/runtime/tests/unit/deep-review-reducers.vitest.ts` | Vitest | `run_extended` group: the projected iteration ceiling rises and the run stays live. |
 | `.skilled/skills/system-deep-loop/runtime/tests/unit/workflow-restart-lifecycle.vitest.ts` | Vitest | The `review:` extension case plus the shared fan-out and lock cases. |
-| `../manual-testing-playbook/entry-points-and-modes/extend-completed-review-run.md` | Manual playbook | DRV-070: same-session continuation, one `run_extended` event and the report snapshot. |
+| `.skilled/skills/system-deep-loop/deep-review/manual-testing-playbook/entry-points-and-modes/extend-completed-review-run.md` | Manual playbook | DRV-070: same-session continuation, one `run_extended` event and the report snapshot. |
 
 ### Related
 

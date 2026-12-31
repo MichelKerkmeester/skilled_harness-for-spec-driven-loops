@@ -887,6 +887,9 @@ def run() -> int:
             '|------|-------|------|',
             '| `a.py` | CLI | Does one |',
             '',
+            'It strips a leading `./` and a `../` from each hub `GUIDE.md`.',
+            'Read `docs/deep.md` and `../../docs/deep.md`.',
+            '',
             '## 4. SOURCE METADATA',
             '',
             '- Group: cat-a',
@@ -894,6 +897,9 @@ def run() -> int:
             '- [feat-two.md](../../feature-catalog/cat-a/feat-two.md) — Feature two',
             '- [feat-three.md](../../feature-catalog/cat-b/feat-three.md) — Third',
         ]) + '\n', encoding='utf-8')
+        (check_pkg / 'docs').mkdir()
+        (check_pkg / 'docs' / 'deep.md').write_text('# Deep\n', encoding='utf-8')
+        (check_pkg / 'GUIDE.md').write_text('# Guide\n', encoding='utf-8')
         _write_feature(check_catalog, 'cat-a', 'feat-two', 'Feature Two', phrases=['two'])
         _write_feature(check_catalog, 'cat-b', 'feat-three', 'Feature Three', phrases=['three'])
         _write_feature(check_catalog, 'cat-b', 'feat-four', 'Feature Four', phrases=['four'])
@@ -918,6 +924,10 @@ def run() -> int:
 
             cat_a_file = check_pkg / 'references' / 'feature-catalog-cat-a.md'
             good_cat_a = cat_a_file.read_text(encoding='utf-8')
+            check('mentions: a dot folder and a bare name stay text',
+                  'It strips a leading `./` and a `../` from each hub `GUIDE.md`.\n' in good_cat_a)
+            check('mentions: only a path that would break is recomputed',
+                  'Read `docs/deep.md` and `../docs/deep.md`.\n' in good_cat_a)
             check('check-links: same-file related link kept as fragment',
                   '- [Feature Two](#feature-two)\n' in good_cat_a)
             check('check-links: cross-file related link rewritten',
