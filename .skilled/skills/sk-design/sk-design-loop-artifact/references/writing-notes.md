@@ -8,7 +8,7 @@ trigger_phrases:
   - "item needs a note"
 importance_tier: normal
 contextType: reference
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # Writing Board Notes
@@ -21,11 +21,11 @@ Open this before the first notes of a board, or when a note reads like a log ent
 
 ### Purpose
 
-The states come from the records, but the notes carry the meaning. A board with good notes answers the owner's questions without a chat.
+The states come from the records, but the notes carry the meaning. A board with good notes answers the owner's questions without a chat. A plain board needs no notes: an item never owes one, and its note falls back to the first sentence of the description in its spec.
 
 ### When to Use
 
-- `todo` or `build` names items without a note.
+- `build` names other work without a note.
 - A question for the owner has to stand on the board.
 - An existing note no longer says what is true.
 
@@ -69,7 +69,7 @@ A question on the board must be answerable from the board alone.
 - **Title**: the question itself, such as "Keep blurred photos?".
 - **Text**: the facts that matter, with sizes or counts.
 - **Advice**: what you would do and why. Leave it out only when you have no preference.
-- **Group**: the group the question belongs to, so the roadmap can point to it.
+- **Group**: the group the question belongs to, so the views can point to it.
 
 When the answer comes, run `note --answered <title>` with the same title, and then `note --decision <title> --text <text>` with what was decided. The same title again replaces the earlier entry.
 

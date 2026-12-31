@@ -1,42 +1,42 @@
 {
   "schemaVersion": 1,
   "capturedAt": "2026-10-11",
-  "capturedAtSha": "9b104e5aa36",
-  "corpusSha256": "sha256:aa606cf334e76b21484783264d197f9b5d3c78030c505be67e602f5b8bbb4b0b",
+  "capturedAtSha": "cfaa0b89d96",
+  "corpusSha256": "sha256:02b23e06ca94eb5bbc014fdec36558825ab480bcdd3c50fa34b429a6f4c5878d",
   "bridgeCounts": {
-    "commandMetadata": 32,
+    "commandMetadata": 33,
     "doctorRoutes": 36,
-    "generated": 68,
+    "generated": 69,
     "typescriptActive": 52,
     "pythonActive": 58
   },
   "metrics": {
     "typed_recall_at_1": {
       "correct": 30,
-      "total": 50
+      "total": 51
     },
     "typed_reach_top3": {
       "correct": 34,
-      "total": 50
+      "total": 51
     },
     "plain_recall_at_1": {
       "tune": {
         "correct": 16,
-        "total": 53
+        "total": 54
       },
       "holdout": {
         "correct": 3,
-        "total": 50
+        "total": 51
       }
     },
     "plain_reach_top3": {
       "tune": {
         "correct": 21,
-        "total": 53
+        "total": 54
       },
       "holdout": {
         "correct": 4,
-        "total": 50
+        "total": 51
       }
     },
     "false_offer": {
@@ -78,6 +78,7 @@
     "/deep:loop",
     "/deep:research",
     "/deep:review",
+    "/design:board",
     "/design:chart",
     "/design:diagram",
     "/design:extract"
@@ -445,6 +446,25 @@
       }
     },
     "/deep:review": {
+      "typed": {
+        "rows": 1,
+        "top1": 0,
+        "top3": 0
+      },
+      "plain": {
+        "tune": {
+          "rows": 1,
+          "top1": 0,
+          "top3": 0
+        },
+        "holdout": {
+          "rows": 1,
+          "top1": 0,
+          "top3": 0
+        }
+      }
+    },
+    "/design:board": {
       "typed": {
         "rows": 1,
         "top1": 0,
@@ -1581,6 +1601,20 @@
       "top3": false,
       "offered": false
     },
+    "cmd-design-board-typed-01": {
+      "expected_command": "/design:board",
+      "top": null,
+      "top1": false,
+      "top3": false,
+      "offered": false
+    },
+    "cmd-design-board-plain-tune-01": {
+      "expected_command": "/design:board",
+      "top": "sk-design",
+      "top1": false,
+      "top3": false,
+      "offered": false
+    },
     "cmd-design-chart-typed-01": {
       "expected_command": "/design:chart",
       "top": "sk-design",
@@ -2216,35 +2250,35 @@
     "plain": {
       "tune": {
         "own": 16,
-        "attached": 17,
-        "combined": 33,
-        "total": 53
+        "attached": 18,
+        "combined": 34,
+        "total": 54
       },
       "holdout": {
         "own": 3,
         "attached": 2,
         "combined": 5,
-        "total": 50
+        "total": 51
       }
     },
     "plain_stages": {
       "tune": {
-        "total": 53,
+        "total": 54,
         "own": 16,
-        "ownerLed": 22,
-        "routed": 22,
-        "withCommand": 17,
-        "attached": 17,
+        "ownerLed": 23,
+        "routed": 23,
+        "withCommand": 18,
+        "attached": 18,
         "neither": 15
       },
       "holdout": {
-        "total": 50,
+        "total": 51,
         "own": 3,
         "ownerLed": 7,
         "routed": 4,
         "withCommand": 2,
         "attached": 2,
-        "neither": 40
+        "neither": 41
       }
     },
     "plain_by_family": {
@@ -2293,15 +2327,15 @@
       "design": {
         "tune": {
           "own": 0,
-          "attached": 3,
-          "combined": 3,
-          "total": 3
+          "attached": 4,
+          "combined": 4,
+          "total": 4
         },
         "holdout": {
           "own": 0,
           "attached": 0,
           "combined": 0,
-          "total": 3
+          "total": 4
         }
       },
       "doctor": {
@@ -2383,7 +2417,7 @@
       "own": 30,
       "attached": 19,
       "combined": 49,
-      "total": 50
+      "total": 51
     },
     "typedRows": {
       "cmd-bots-cloud-typed-01": {
@@ -2525,6 +2559,13 @@
         "carried": "attached",
         "command": "/deep:review",
         "policy": "ask"
+      },
+      "cmd-design-board-typed-01": {
+        "expected_command": "/design:board",
+        "top": null,
+        "carried": null,
+        "command": null,
+        "policy": null
       },
       "cmd-design-chart-typed-01": {
         "expected_command": "/design:chart",
@@ -2763,6 +2804,7 @@
       "cmd-deep-review-plain-tune-01": "/deep:review",
       "cmd-deep-loop-typed-01": "/deep:loop",
       "cmd-deep-loop-plain-tune-01": "/deep:loop",
+      "cmd-design-board-plain-tune-01": "/design:board",
       "cmd-design-chart-typed-01": "/design:chart",
       "cmd-design-chart-plain-tune-01": "/design:chart",
       "cmd-design-diagram-typed-01": "/design:diagram",

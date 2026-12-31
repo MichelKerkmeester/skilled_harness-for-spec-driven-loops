@@ -1,7 +1,7 @@
 ---
 title: "sk-design-loop-artifact: BOARD BASICS"
 description: "Feature catalog for the BOARD BASICS category of the sk-design-loop-artifact skill."
-version: 1.0.0.0
+version: 1.0.1.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -10,13 +10,13 @@ trigger_phrases:
   - "board.json answer"
   - "ask before making a board"
   - "board loop states"
-  - "kanban states from the loop"
+  - "board states from the loop"
   - "loop-state.jsonl board"
   - "item states on the board"
   - "board phase states"
   - "goal phases on the board"
   - "phase status words board"
-  - "child phases kanban"
+  - "child phases on the board"
   - "board notes"
   - "note a loop item"
   - "board todo list"
@@ -61,7 +61,7 @@ A loop packet's board shows the loop's own items in their own states. The record
 
 ### How It Works
 
-The item list comes from the loop contract table in `loop.md`, parsed with the same parser the deep-loop runner uses when it is present. The recorded rows decide the state: an item with no row is open, a started row marks it running, a row in review marks it in review, a verified row marks it done, and a row the reader cannot place marks it unknown. `status` prints the counts as one line, `board: <answer>, N done, N in review, N running, N open, N unknown`, and the kanban page groups the items by these states. An item that repeats over areas carries its area in the id the board shows.
+The item list comes from the loop contract table in `loop.md`, parsed with the same parser the deep-loop runner uses when it is present. The recorded rows decide the state: an item with no row is open, a started row marks it running, a row in review marks it in review, a verified row marks it done, and a row the reader cannot place marks it unknown. `status` prints the counts as one line, `board: <answer>, N done, N in review, N running, N open, N unknown`, and the board view groups the items by these states. An item that repeats over areas carries its area in the id the board shows.
 
 ### Implementation
 
@@ -85,7 +85,7 @@ A goal packet's board shows its child phases in the states their own records car
 
 ### How It Works
 
-The status words are matched longest first, so a long phrase wins over its first word: complete, completed, done, implemented, shipped and closed read done; review and in review read in review; in progress and active read running; draft, planned, pending, not started, scaffolded and approved read open. A phase whose records hold no deciding row reads unknown. The owner rule puts the board of a goal packet on the parent folder, so the phases appear as the board's items and a running or done phase without a note stops the build by name.
+The status words are matched longest first, so a long phrase wins over its first word: complete, completed, done, implemented, landed, shipped, closed, superseded and withdrawn read done; review and in review read in review; in progress and active read running; draft, planned, pending, ready, not started, scaffolded and approved read open. A phase whose records hold no deciding row reads unknown. A done word makes the phase done, and the board counts the boxes and criteria its records still leave open: the item shows "N boxes still open". A record that exists but cannot be read keeps the phase unknown. The owner rule puts the board of a goal packet on the parent folder, so the phases appear as the board's items.
 
 ### Implementation
 
@@ -99,17 +99,17 @@ The status words are matched longest first, so a long phrase wins over its first
 | File | Type | Role |
 |---|---|---|
 | `.skilled/skills/sk-design/sk-design-loop-artifact/scripts/tests/board.test.cjs` | Node test | The phase-state cases of the generator |
-| [parent-goal.md](../manual-testing-playbook/asking/parent-goal.md) | Manual playbook | A goal packet's board states its phases and notes the running one |
+| [parent-goal.md](../manual-testing-playbook/asking/parent-goal.md) | Manual playbook | A goal packet's board states its phases |
 
 ## Notes and todo
 
-Writes the plain notes a board needs, lists the items still without one, and stops the build when a done, running or in-review item has no note.
+Writes optional notes. An item never owes one, and only other work without a note stops the build.
 
-The notes are the board's memory: one or two plain sentences per item, written for a reader who was not there. `note` writes them, `todo` lists the items still without one, and the build refuses while a done, running or in-review item has no note.
+The notes are the board's memory: one or two plain sentences, written for a reader who was not there. A plain board needs none of them. `note` writes them, `todo` prints `nothing to write`, and the build refuses only while other work has no note or done other work has no evidence.
 
 ### How It Works
 
-`note --item <id> --text <text>` notes a loop item or a phase, with an optional title and phase folder. `note --now <text>` and `--purpose <text>` set the header lines. `note --decision <title> --text <text>` records a decision, `--ask <title> --text <text>` records a question that waits, and `--answered <title>` removes it. The command refuses an unknown item id and an empty text. `todo` prints one line per done, running or in-review item without a note as `<id>: <title>`, or `nothing to write`. The notes live in `board-notes.json` in the owning folder, in the shape the notes schema declares, and the build names each item that still needs one on stderr before it writes anything.
+`note --item <id> --text <text>` notes a loop item or a phase, with an optional title and phase folder. An item without a written note carries the first sentence of the description in its spec, cut at 200 characters. `note --now <text>` and `--purpose <text>` set the header lines. `note --decision <title> --text <text>` records a decision, `--ask <title> --text <text>` records a question that waits, and `--answered <title>` removes it. The command refuses an unknown item id and an empty text. The notes live in `board-notes.json` in the owning folder, in the shape the notes schema declares. The build names other work without a note, and done other work without evidence, on stderr before it writes anything. An item is never named.
 
 ### Implementation
 
@@ -126,4 +126,3 @@ The notes are the board's memory: one or two plain sentences per item, written f
 | `.skilled/skills/sk-design/sk-design-loop-artifact/scripts/tests/board.test.cjs` | Node test | The notes and todo cases of the generator |
 | `.skilled/skills/sk-design/sk-design-loop-artifact/assets/notes.schema.json` | Schema | The notes shape the store validates against |
 | [small-model.md](../manual-testing-playbook/updates/small-model.md) | Manual playbook | A session notes one item and rebuilds |
-| [parent-goal.md](../manual-testing-playbook/asking/parent-goal.md) | Manual playbook | The build names the running phase without a note |

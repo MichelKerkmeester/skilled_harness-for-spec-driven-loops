@@ -1,7 +1,7 @@
 ---
 title: "sk-design-loop-artifact: Manual Testing Playbook"
 description: "Operator-facing index for the progress board mode: the conversation scenarios that prove how a session asks the board question, stores the answer, writes notes, builds the pages and leaves the handover line."
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # sk-design-loop-artifact: Manual Testing Playbook
@@ -31,8 +31,8 @@ The runtime is Mistral Vibe. Setup copies the repository skills into a scratch p
 
 ### Asking
 
-- [new-loop](asking/new-loop.md) -- a plain request for a board of a loop asks the one agreed question exactly once, stores the local answer and leaves four pages on disk.
-- [parent-goal](asking/parent-goal.md) -- a plain request for a board of a goal packet asks once, stores the answer on the owning parent and notes the running phase the build names.
+- [new-loop](asking/new-loop.md) -- a plain request for a board of a loop asks the one agreed question exactly once, stores the local answer and leaves the page on disk.
+- [parent-goal](asking/parent-goal.md) -- a plain request for a board of a goal packet asks once, stores the answer on the owning parent and builds the page.
 - [normal-words](asking/normal-words.md) -- a request in everyday words still reaches the mode and the question is asked in the one agreed wording, never reworded to match the request.
 - [no-board](asking/no-board.md) -- the answer No board stores `none`, removes the built pages and keeps the notes.
 - [no-artifact-tool](asking/no-artifact-tool.md) -- a runtime without an artifact tool keeps the local pages and says so in one sentence.
@@ -48,6 +48,11 @@ The runtime is Mistral Vibe. Setup copies the repository skills into a scratch p
 
 - [small-model](updates/small-model.md) -- a fresh session on the pinned small model makes a board and updates one item from `SKILL.md` alone, writes no HTML itself and never opens the design parts.
 - [handover](updates/handover.md) -- a run that leaves a board behind ends its handover note with the one board line.
+
+### Building
+
+- [one-command](building/one-command.md) -- the `show` command builds the board and prints where it stands, and `--out` puts the one page in another folder without changing the packet.
+- [save-refresh](building/save-refresh.md) -- a full-auto save rebuilds the board when it ends, silently, and leaves the stored answer unchanged.
 
 ---
 

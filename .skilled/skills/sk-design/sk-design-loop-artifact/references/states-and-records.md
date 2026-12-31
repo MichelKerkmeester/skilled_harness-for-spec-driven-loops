@@ -8,7 +8,7 @@ trigger_phrases:
   - "board records"
 importance_tier: normal
 contextType: reference
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # States and Records
@@ -37,24 +37,17 @@ Doubt never reads as done. When a record is missing, cut off or contradicts itse
 
 ## 2. STATES OF A PHASE
 
-A phase is a numbered child folder, such as `001-name`, that holds a `spec.md`. The status row in `spec.md` decides first:
+A phase is a numbered child folder, such as `001-name`, that holds a `spec.md`. The status row in `spec.md` decides:
 
 | Status word | State |
 |---|---|
-| draft, planned, pending, not started, scaffolded, approved | Open |
+| draft, planned, pending, ready, not started, scaffolded, approved | Open |
 | in progress, active | Running |
 | review, in review | In review |
-| complete, completed, done, implemented, shipped, closed | Done, when the closing records agree |
+| complete, completed, done, implemented, landed, shipped, closed, superseded, withdrawn | Done |
 | No status row, two rows that disagree, or another word | Unknown |
 
-A done word alone is not enough. The board then reads `goal.md`, `tasks.md` and `acceptance-criteria.md`:
-
-| What the records hold | State |
-|---|---|
-| Every box ticked, no unmet criterion, and at least one tick or verdict | Done |
-| An open box or an unmet criterion | In review |
-| None of the three files, or one that is empty or cut off | In review |
-| A file that exists but cannot be read | Unknown |
+A done word makes the item done. The board then counts the boxes and the criteria its records still leave open, and the item shows the count: "N boxes still open". A record that exists but cannot be read keeps the item unknown, because an unreadable record cannot be counted.
 
 ---
 

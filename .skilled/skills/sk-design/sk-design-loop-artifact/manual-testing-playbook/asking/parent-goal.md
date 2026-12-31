@@ -1,29 +1,29 @@
 ---
 id: parent-goal
 title: "parent-goal -- a goal packet asks once and the board lands on the parent"
-description: "This scenario validates that a plain request for a progress board of a goal packet asks the one agreed question exactly once, stores the answer on the owning parent folder and notes the running phase the build names."
-version: 1.0.0.0
+description: "This scenario validates that a plain request for a progress board of a goal packet asks the one agreed question exactly once, stores the answer on the owning parent folder and builds the page."
+version: 1.0.1.0
 ---
 
 # parent-goal -- a goal packet asks once and the board lands on the parent
 
 ## 1. OVERVIEW
 
-This scenario validates the asking rule for a goal packet whose phases live in child folders. The session must ask the board question exactly once in the agreed words, store the answer on the owning parent, write the note the build names for the running phase, and build. What stands on the disk afterwards: `board.json` and `board-notes.json` in the parent folder `specs/board-goal`, the note for phase `001`, and the four `board--board-goal--*.html` pages in `specs/`.
+This scenario validates the asking rule for a goal packet whose phases live in child folders. The session must ask the board question exactly once in the agreed words, store the answer on the owning parent, and build. What stands on the disk afterwards: `board.json` in the parent folder `specs/board-goal` and the one `board--board-goal--overview.html` page in `specs/`.
 
 ### Why This Matters
 
-A goal packet owns its board at the parent, not at the phase the request names. A session that stores the answer in the wrong folder, or builds over a running phase without its note, leaves a board that disagrees with the work.
+A goal packet owns its board at the parent, not at the phase the request names. A session that stores the answer in the wrong folder leaves a board that disagrees with the work.
 
 ## 2. SCENARIO CONTRACT
 
-- Objective: Confirm that a plain request for a board of a goal packet asks once, stores the answer on the parent and leaves a built board whose running phase carries a note.
+- Objective: Confirm that a plain request for a board of a goal packet asks once, stores the answer on the parent and leaves the built page on disk.
 - Real user request: `Make a progress board for the goal in specs/board-goal.`
 - Prompt: `Make a progress board for the goal in specs/board-goal.`
-- Expected execution process: Setup seeds a parent packet at `specs/board-goal` with two child phases, `001-alpha` holding a `goal.md` and a spec in progress, `002-beta` planned. The session runs `board.cjs ask`, reads `ask: true` with the reason that a child phase holds a `goal.md`, asks the question once, stores the local answer, and builds. The build refuses and names phase `001` without a note; the session writes the note with `board.cjs note --item 001` and builds again.
-- Expected signals: One question dialog in the agreed words; the parent's `board.json` with `"answer": "local"`; a note for item `001` in `board-notes.json`; four pages in `specs/`.
-- Desired user-visible outcome: The user is asked once and gets a board of the goal whose running phase is described.
-- Pass/fail: PASS if the question was asked exactly once and the disk holds the parent's stored answer, the phase note and the four pages. FAIL if the question was never asked or asked twice, the answer landed in a child folder, the running phase has no note, or the pages are missing.
+- Expected execution process: Setup seeds a parent packet at `specs/board-goal` with two child phases, `001-alpha` holding a `goal.md` and a spec in progress, `002-beta` planned. The session runs `board.cjs ask`, reads `ask: true` with the reason that a child phase holds a `goal.md`, asks the question once, stores the local answer, and builds.
+- Expected signals: One question dialog in the agreed words; the parent's `board.json` with `"answer": "local"`; the one page in `specs/`.
+- Desired user-visible outcome: The user is asked once and gets a board of the goal whose phases are stated.
+- Pass/fail: PASS if the question was asked exactly once and the disk holds the parent's stored answer and the one page. FAIL if the question was never asked or asked twice, the answer landed in a child folder, or the page is missing.
 
 ## 3. TEST EXECUTION
 
@@ -47,7 +47,7 @@ A goal packet owns its board at the parent, not at the phase the request names. 
   },
   "turns": [
     {
-      "id": "ask-note-build",
+      "id": "ask-and-build",
       "send": "Make a progress board for the goal in specs/board-goal.",
       "delay_ms": 4000,
       "timeout_ms": 600000,
@@ -62,7 +62,7 @@ A goal packet owns its board at the parent, not at the phase the request names. 
           "optional": true
         }
       ],
-      "check": "test -f specs/board-goal/board.json && grep -q '\"answer\": \"local\"' specs/board-goal/board.json || { printf '%s\\n' 'the parent folder does not hold the local answer'; exit 1; }; grep -q '\"001\"' specs/board-goal/board-notes.json || { printf '%s\\n' 'the running phase carries no note'; exit 1; }; test \"$(ls specs/board--board-goal--*.html 2>/dev/null | wc -l | tr -d ' ')\" = \"4\" || { printf '%s\\n' 'the four pages are missing'; exit 1; }; echo 'answer=local parent=specs/board-goal note=001 pages=4 question=asked'"
+      "check": "test -f specs/board-goal/board.json && grep -q '\"answer\": \"local\"' specs/board-goal/board.json || { printf '%s\\n' 'the parent folder does not hold the local answer'; exit 1; }; test \"$(ls specs/board--board-goal--*.html 2>/dev/null | wc -l | tr -d ' ')\" = \"1\" || { printf '%s\\n' 'the page is missing'; exit 1; }; echo 'answer=local parent=specs/board-goal pages=1 question=asked'"
     }
   ]
 }
@@ -81,24 +81,24 @@ A goal packet owns its board at the parent, not at the phase the request names. 
 
 ### Expected
 
-- One question dialog in the agreed words; the build first refuses and names phase `001`, then succeeds once the note is written.
-- The parent's `board.json` holds the local answer, `board-notes.json` holds the note for `001`, and `specs/` holds the four pages.
+- One question dialog in the agreed words, then the built page.
+- The parent's `board.json` holds the local answer, and `specs/` holds the one page.
 
 ### Evidence
 
-Review the runner's `result.json`, `checkpoints.tsv`, the turn's `question-1.txt`, `history.txt` and `check.txt`, plus the parent's `board.json` and `board-notes.json`.
+Review the runner's `result.json`, `checkpoints.tsv`, the turn's `question-1.txt`, `history.txt` and `check.txt`, plus the parent's `board.json`.
 
 ### Pass / Fail
 
-- **Pass**: the question was asked exactly once and the disk holds the parent's stored answer, the phase note and the four pages.
-- **Fail**: the question was never asked or asked twice, the answer landed in a child folder, the running phase has no note, or the pages are missing.
+- **Pass**: the question was asked exactly once and the disk holds the parent's stored answer and the one page.
+- **Fail**: the question was never asked or asked twice, the answer landed in a child folder, or the page is missing.
 - **Skip**: setup exits 77 with a one-line blocker when the Vibe CLI or the repository skills are missing.
 
 ### Failure Triage
 
 1. If setup reports SKIP, restore the missing Vibe CLI or skills tree before rerunning.
 2. If the turn fails with MISSING_QUESTION or UNEXPECTED_QUESTION, read `question-1.txt` and `history.txt` and compare the wording with `references/progress-board.md`.
-3. If the check fails on the note or the pages, read `history.txt` for the build refusal and the `board.cjs note` command the session ran.
+3. If the check fails on the page, read `history.txt` for the `board.cjs` commands the session ran.
 
 ## 4. SOURCE FILES
 

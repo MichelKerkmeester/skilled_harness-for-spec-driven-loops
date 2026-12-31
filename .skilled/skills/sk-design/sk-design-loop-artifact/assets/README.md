@@ -7,7 +7,7 @@ trigger_phrases:
   - "board assets"
 importance_tier: normal
 contextType: reference
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # sk-design-loop-artifact Assets
@@ -27,14 +27,14 @@ The folder holds the look of the board. Two pages are made to be opened. The oth
 | Path | What it is | Open in a browser |
 |---|---|---|
 | `previews/design-system.html` | Every colour, type size, state and part | Yes |
-| `previews/sample-board.html` | A whole board with sample data and its four views | Yes |
-| [`system/tokens/`](./system/tokens/README.md) | Colours, type, sizes and motion, light and dark | No, source |
-| [`system/atoms/`](./system/atoms/README.md) | The smallest parts: icons, buttons, tags | No, source |
-| [`system/molecules/`](./system/molecules/README.md) | Rows, questions, lists and sections | No, source |
-| [`system/organisms/`](./system/organisms/README.md) | The bar, the panel, a roadmap group, a lane | No, source |
-| [`system/pages/`](./system/pages/README.md) | The four views and the way between them | No, source |
-| [`system/model/`](./system/model/README.md) | The board data as words and lists | No, source |
-| [`system/preview/`](./system/preview/README.md) | What only the two previews use | No, source |
+| `previews/sample-board.html` | A whole board with sample data and its five views | Yes |
+| `system/tokens/` | The colours and the lengths, light and dark | No, source |
+| `system/atoms/` | The smallest parts: base, button, element, icon, meter, tag | No, source |
+| `system/molecules/` | The card of an item and the rows of a list | No, source |
+| `system/organisms/` | The charts, the lanes, the lead and the panel | No, source |
+| `system/pages/` | The five views and the router between them | No, source |
+| `system/model/` | The board data as words and lists | No, source |
+| `system/preview/` | What only the two previews use | No, source |
 | `system/shell.html.tmpl` | The frame the generator fills | No, source |
 | `notes.schema.json` | The shape of `board-notes.json` | No, data |
 

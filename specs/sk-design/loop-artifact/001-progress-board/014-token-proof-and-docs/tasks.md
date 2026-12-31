@@ -31,7 +31,7 @@ contextType: "general"
 <!-- ANCHOR:phase-1 -->
 ## Phase 1: Setup
 
-- [ ] T001 Count the bytes per file on the way to a board (`scratch/token-count.md`). Verify: the total equals 39,649.
+- [x] T001 Count the bytes per file on the way to a board (`scratch/token-count.md`). Verify: the total equals 39,649.
 <!-- /ANCHOR:phase-1 -->
 
 ---
@@ -39,10 +39,10 @@ contextType: "general"
 <!-- ANCHOR:phase-2 -->
 ## Phase 2: Implementation
 
-- [ ] T002 Shorten the skill, the routers and the references (`.skilled/skills/sk-design/sk-design-loop-artifact/SKILL.md`). Verify: the files for a plain question stay under 16,000 bytes.
-- [ ] T003 Update catalog, playbook, READMEs and pictures (`.skilled/skills/sk-design/sk-design-loop-artifact/feature-catalog/`). Verify: every `sk-doc` validator exits 0.
-- [ ] T004 Add the size test (`.skilled/skills/sk-design/sk-design-loop-artifact/scripts/tests/board.test.cjs`). Verify: it fails with a command file of 2,100 bytes.
-- [ ] T005 Write the changelog and raise the version (`.skilled/skills/sk-design/sk-design-loop-artifact/changelog/`). Verify: the changelog check passes.
+- [x] T002 Shorten the skill, the routers and the references (`.skilled/skills/sk-design/sk-design-loop-artifact/SKILL.md`). Verify: the files for a plain question stay under 16,000 bytes.
+- [x] T003 Update catalog, playbook, READMEs and pictures (`.skilled/skills/sk-design/sk-design-loop-artifact/feature-catalog/`). Verify: every `sk-doc` validator exits 0.
+- [x] T004 Add the size test (`.skilled/skills/sk-design/sk-design-loop-artifact/scripts/tests/board.test.cjs`). Verify: it fails with a command file of 2,100 bytes.
+- [x] T005 Write the changelog and raise the version (`.skilled/skills/sk-design/sk-design-loop-artifact/changelog/`). Verify: the changelog check passes.
 <!-- /ANCHOR:phase-2 -->
 
 ---

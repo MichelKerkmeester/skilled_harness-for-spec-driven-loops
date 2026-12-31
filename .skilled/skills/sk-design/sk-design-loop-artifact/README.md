@@ -1,6 +1,6 @@
 ---
 title: "sk-design-loop-artifact"
-description: "Builds a progress board for a loop or goal packet from the work's own records: roadmap, kanban, highlights and decisions pages, with plain notes and one live address."
+description: "Builds a progress board for a loop or goal packet from the work's own records: one page with five views and one live address."
 trigger_phrases:
   - "progress board mode"
   - "what does sk-design-loop-artifact do"
@@ -8,7 +8,7 @@ trigger_phrases:
   - "progress board pages"
 importance_tier: normal
 contextType: general
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # sk-design-loop-artifact
@@ -23,15 +23,15 @@ version: 1.0.1.0
 
 | Aspect | What you get |
 |---|---|
-| **Use it for** | A progress board for a loop, a goal or a packet: roadmap, kanban, highlights and decisions |
-| **Invoke with** | A plain-language request routed from the `sk-design` hub, then `scripts/board.cjs` |
+| **Use it for** | A progress board for a loop, a goal or a packet: one page with the views Overview, Board, List, Graph and Decisions |
+| **Invoke with** | A plain-language request routed from the `sk-design` hub, `/design:board`, or `scripts/board.cjs show` |
 | **Works on** | A packet folder inside a folder named `specs`, with its own records |
-| **Produces** | Four local pages, and with a live answer a fifth page published to one https address |
+| **Produces** | One local page with five views, and with a live answer a second page published to one https address |
 | **See it first** | Open [`assets/previews/sample-board.html`](./assets/previews/sample-board.html) in a browser |
 
 ### What It Does
 
-The mode reads the work's own records: the phases of a packet, the items of a loop and their states, and the notes a run writes as the work moves. It joins them into quiet pages: an overview, a roadmap, a kanban and a decisions view. A done, running or in-review item without a note stops the build, so the board never claims more than the notes say.
+The mode reads the work's own records: the phases of a packet, the items of a loop and their states, and the notes a run writes as the work moves. It joins them into one quiet page with five views: Overview, Board, List, Graph and Decisions. A done item with open boxes shows how many are still open, and the panel of an item names the agents of its phase. An item never owes a note, so a plain board needs no notes at all.
 
 The board answers one question once, in one wording, held in `references/progress-board.md`. A stored answer is never asked again.
 
@@ -44,17 +44,22 @@ Charts and diagrams belong to their own modes. Deciding what a value should be b
 ## 2. QUICK START
 
 ```bash
-# Decide whether the board question should be asked
-node .skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs ask --packet <dir>
+# Build the board of a packet and read where it stands
+node .skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs show --packet <dir>
 
-# Store the answer
+# Put the one page in another folder, and change nothing in the packet
+node .skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs show --packet <dir> --out <dir>
+```
+
+`show` prints the page, its title, the live address, the state counts and one next step. A plain board needs only this command. The commands below cover the optional paths.
+
+```bash
+# Decide whether the board question should be asked, and store the answer
+node .skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs ask --packet <dir>
 node .skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs set --packet <dir> --answer local
 
-# See which items still need a note, then write them
-node .skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs todo --packet <dir>
+# Write a note, or rebuild and read the counts
 node .skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs note --packet <dir> --item <id> --text <text>
-
-# Build the pages and read where things stand
 node .skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs build --packet <dir>
 node .skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs status --packet <dir>
 ```

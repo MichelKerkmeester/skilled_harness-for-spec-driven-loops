@@ -6,7 +6,7 @@ Open this only when a view of the board has to look different.
 
 ## 1. OVERVIEW
 
-A progress board shows a body of work as groups of items, each open, running, in review, done or unknown, across four views. The page is quiet and neutral, warm greys for reading and a colour only to mark a state. Whoever changes how one view looks reads this file and the files of that part, nothing else.
+A progress board shows a body of work as groups of items, each open, running, in review, done or unknown, in five views on one page: Overview, Board, List, Graph and Decisions. The page is quiet and neutral, with a colour only to mark a state. Whoever changes how one view looks reads this file and the files of that part, nothing else.
 
 To see it all, open [`assets/previews/design-system.html`](./assets/previews/design-system.html) in a browser.
 
@@ -14,119 +14,75 @@ To see it all, open [`assets/previews/design-system.html`](./assets/previews/des
 
 ## 2. TOKENS
 
-The tokens stand in `assets/system/tokens/` in three tiers, the way the Skilled Transcriber app keeps them. The dark surfaces are one step lighter than in the app:
+The tokens stand in `assets/system/tokens/` in two files. A part never writes a colour or a length, it reads a token:
 
-1. `palette.css` holds raw colours with no meaning attached. Only `theme.css` reads them.
-2. `theme.css` names what each colour and type style means, light and dark in one `light-dark()` value. Parts read these roles.
-3. A part names a length that fits no token as a constant at its own top, or explains it in a comment.
+1. `palette.css` holds the colours, light and dark in one `light-dark()` value. Text shades pass 4.5 to 1.
+2. `sizes.css` holds the lengths: text steps, weights, fonts, corners and space steps. A length that fits no token stands as a constant at the top of its part, with a comment that says why.
 
-`sizes.css` holds spaces, corners, icons, heights and page widths. `motion.css` holds the durations.
-
-The table shows what each role resolves to.
+A chosen theme sets `data-theme`, and `light-dark()` follows it. Auto follows the system.
 
 | Token | Value | Use |
 |---|---|---|
-| `--background-base` | `light-dark(#faf8f6,#161311)` | Page background |
-| `--background-raised` | `light-dark(#fff,#1f1b19)` | Cards, panel, group rows |
-| `--background-hover` | `light-dark(#f1edea,#24201d)` | Hover fill |
-| `--surface-primary` | `light-dark(#ece7e3,#2a2522)` | Count badges |
-| `--surface-selected` | `light-dark(#e6e0db,#312c28)` | Pressed fill |
-| `--surface-border` | `light-dark(#0000002b,#ffffff30)` | Card borders, high contrast takes `--border-strong` |
-| `--border-strong` | `light-dark(#00000080,#ffffff5c)` | Strong borders |
-| `--list-hairline` | `light-dark(#e6e0db,#2c2725)` | Row separators, high contrast takes `--surface-border` |
-| `--text-primary` | `light-dark(#0f0d0b,#fff)` | Main text |
-| `--text-row` | `light-dark(#2f3031,#e6e6e6)` | Row and note text |
-| `--text-label` | `light-dark(#595b5d,#9c9c9d)` | Secondary labels |
-| `--text-tertiary` | `light-dark(#595b5d,#98999a)` | Facts and metadata |
-| `--accent-text` | `light-dark(#201c19,#e6e6e6)` | Links and focus ring |
-| `--info` | `light-dark(#116594,#56c2ff)` | Review colour |
-| `--success` | `light-dark(#1b6e3c,#59d499)` | Done colour, progress bars |
-| `--transcribing` | `light-dark(#855600,#ffc531)` | Running colour |
-| `--destructive-text` | `light-dark(#a61b12,#ff6363)` | Trouble colour |
-| `--on-destructive` | `light-dark(#fff,#000)` | Text on trouble fill |
-| `--chart-track` | `light-dark(#d2ccc7,#454647)` | Bar track, route line |
-| `--scrim` | `#0000004d` | Panel backdrop |
-| `--status-fill` | `12%` | State tint strength |
-| `--floating` | `0 10px 18px light-dark(#0003,#0009)` | Panel shadow |
-| `--title` | `600 var(--text-20) / 1.3 var(--font)` | Page title |
-| `--pane-title` | `600 var(--text-16) / 1.4 var(--font)` | Section titles |
-| `--body` | `400 var(--text-13) / 1.5 var(--font)` | Body text |
-| `--metadata` | `400 var(--text-11) / 1.5 var(--font)` | Small facts |
-| `--font` | `Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif` | The only font |
-| `--control` | `42px` | Control height, 44px on coarse pointers |
-| `--row` | `44px` | Minimum row height |
-| `--corner-badge` | `6px` | Badge corners |
-| `--corner-button` | `8px` | Button and row corners |
-| `--corner-card` | `12px` | Card and lane corners |
-| `--corner-dialog` | `16px` | Panel corners on a phone |
-| `--feedback` | `.12s` | Colour transition |
-| `--reveal` | `.2s` | Reveal transition |
-| `--face` | `var(--background-base)` | Icon fill behind the stroke |
-| `--space-2` to `--space-64` | `2px` to `64px` | Every gap, padding and margin |
-| `--zoom` | `1.1` | Factor behind `--text-11` to `--text-20` |
-| `--page-gutter` | `24px`, `44px` on a desktop, `16px` on a phone | Side space of the page |
-| `--corner-hairline` | `1px` | Hairline corners |
-| `--meter-height` | `6px` | Progress bar height |
-| `--bar-clear` | `56px` | Sticky bar height |
-| `--rail-width` | `2px` | Route line width |
-| `--page-width` | `1680px` | Maximum page width |
-| `--dialog-width` | `480px` | Panel width on desktop |
+| `--canvas` | `light-dark(#fafafa,#09090b)` | Page background |
+| `--surface` | `light-dark(#fff,#111114)` | Cards and panel |
+| `--lane` | `light-dark(#f4f4f5,#0c0c0f)` | A lane of the board |
+| `--line` | `light-dark(#e4e4e7,#ffffff14)` | Borders and row separators |
+| `--ink` | `light-dark(#09090b,#f4f4f5)` | Main text |
+| `--ink-2` | `light-dark(#52525b,#a1a1aa)` | Secondary text |
+| `--muted` | `light-dark(#67676f,#85858d)` | Facts and metadata |
+| `--waiting`, `--ready`, `--running`, `--review`, `--trouble`, `--done` | Each with a `-text` and a `-soft` partner | The state colours |
+| `--t-xs` to `--t-xl` | `11px` to `24px` | Text steps |
+| `--w`, `--w-b`, `--w-h` | `400`, `600`, `800` | Weights |
+| `--sans`, `--mono` | The two font stacks | Text and figures |
+| `--r-s` to `--pill` | `6px` to `999px` | Corners |
+| `--s-3` to `--s-460` | `3px` to `460px` | Every gap, padding and margin |
 
 ---
 
 ## 3. PARTS
 
-A part has a folder with its `.css` file, its `.js` file when it draws something, its README and its picture. The folder and the files share one name, such as `atoms/icon/icon.css`. A layer uses the layers above it in this list and never one below it. The one exception is a press on a row, which opens the panel.
+A part has a folder with its `.css` file, its `.js` file when it draws something, its README and its picture. The folder and the files share one name, such as `atoms/icon/icon.css`. A layer uses the layers above it in this list and never one below it.
 
 | Layer | Folder | Holds |
 |---|---|---|
-| Atoms | `atoms/` | `base`, `text`, `icon`, `button`, `tag`, `meter`, `select` and the `element` helper |
-| Molecules | `molecules/` | `item-row`, `fact`, `list-box`, `fold-list`, `question`, `section`, `page-head` |
-| Organisms | `organisms/` | `bar`, `panel`, `roadmap-group`, `route`, `lane` |
-| Pages | `pages/` | `overview`, `roadmap`, `kanban`, `decisions` and the `router` |
+| Atoms | `atoms/` | `base`, `button`, `element`, `icon`, `meter`, `tag` |
+| Molecules | `molecules/` | `card`, `line` |
+| Organisms | `organisms/` | `chart`, `lanes`, `lead`, `panel` |
+| Pages | `pages/` | `overview`, `board`, `list`, `graph`, `decisions` and the `router` |
 
 Beside the layers, `model/` turns the board data into words, lists and what the reader has chosen. `scripts/lib/page.cjs` lists every file in the order the page reads it, and joins them into `shell.html.tmpl`.
 
 To change a view, open these folders:
 
-| View | Folder | Parts it is made of |
+| View | Folder | What it shows |
 |---|---|---|
-| Overview | `pages/overview` | `item-row`, `question`, `fact`, `meter` |
-| Roadmap | `pages/roadmap` | `organisms/route`, `organisms/roadmap-group` |
-| Kanban | `pages/kanban` | `organisms/lane`, `button`, `select` |
-| Decisions | `pages/decisions` | `question`, `fact` |
-| Panel | `organisms/panel` | `button`, `icon` |
+| Overview | `pages/overview` | The lead lines, the charts, what runs now, the questions and what is done last |
+| Board | `pages/board` | The lead lines and the lanes of cards, one lane per state |
+| List | `pages/list` | Every item as a row, grouped by group or by state, with a filter |
+| Graph | `pages/graph` | Items as nodes, what they wait for as wires, and a replay of the history |
+| Decisions | `pages/decisions` | The questions that wait, what is decided and what was found |
+| Router | `pages/router` | The header bar with the five views and the theme, and the filter row |
 
 ---
 
 ## 4. RULES
 
-- Group rows take a fill and no border, with a gap between groups.
-- The whole group row can be pressed.
-- The route line is unbroken.
-- Lanes are tinted and never wrap on a desktop, the board scrolls sideways when they do not fit.
-- No search on Kanban and Decisions.
-- No focus ring after a tap, always one for the keyboard.
-- Text of running, review, trouble and decision items is readable without a press.
-- Progress bars are green.
-- What runs comes first on a phone.
-- At most five text sizes and two weights in a view, contrast 4.5 to 1, targets at least 40 pixels high.
+- A part never writes a colour or a length. It reads a token.
+- A lane and a card wear the colour of their state, and no other colour.
+- A done item with open boxes says how many, in words.
+- The card of an item names its agents, and the agent in flight stands out.
 - Text from records only as text.
 - Nothing is loaded from elsewhere.
-- No raw colour in a part.
+- The page starts dark. A choice is remembered in this browser under `board-theme`.
+- Text shades pass 4.5 to 1, and a focus ring shows for the keyboard.
 
 ---
 
 ## 5. HOW THE FILES ARE WRITTEN
 
-The rules follow the code skill of the Skilled Transcriber app, turned to CSS and browser JavaScript.
-
-- A file opens with the MODULE head. A token file adds a Section Index and boxed, numbered sections. A script of several parts takes numbered dividers.
-- One declaration stands on one line. Place and size come before the look.
-- A class or function says what it is in whole words, such as `.group-head` or `roadmapGroup`. A yes or no name starts with `is` or `has`.
-- A colour is a role. A length is a token or a constant with a name. Only a line of one pixel is written out.
+- A script opens with `'use strict'` and a comment that says what the file is.
 - A comment stands above the code and says why, in the present tense. It never repeats the code, and never names a task, a ticket or a spec folder.
-- A sentence about the whole part stands at the top of its file.
+- A class or function says what it is in whole words. A yes or no name starts with `is` or `has`.
 
 ---
 

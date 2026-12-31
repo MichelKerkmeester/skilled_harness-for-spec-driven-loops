@@ -8,7 +8,7 @@ trigger_phrases:
   - "board build refused"
 importance_tier: normal
 contextType: reference
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # Board Command Reference
@@ -42,10 +42,11 @@ node .skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs <comman
 
 | Command | Options | What it does |
 |---|---|---|
+| `show` | `--out <dir>` | Reads, checks and builds, then prints the page, its title, the live address, the state counts and one next step. Without `--out` the typed command is the yes: a packet without an answer, or with a stored `none`, becomes `live`, and a stored `local` stays local. With `--out` the one page stands in that folder and the packet does not change |
 | `ask` | `--starting loop\|parent-goal` | Says whether to ask the board question. Writes nothing |
 | `set` | `--answer live\|local\|none`, `--include <dir>` (may repeat), `--track yes\|no` | Stores the answer. `--include` adds another packet to the board |
-| `note` | One form from the table below | Writes one note |
-| `todo` | | Lists items that need a note, or `nothing to write` |
+| `note` | One form from the table below | Writes one note. No item owes one |
+| `todo` | | Prints `nothing to write`: an item never owes a note |
 | `build` | | Checks everything, then writes the pages |
 | `published` | `--url <https address>`, `--replace` | Stores the address and what was published |
 | `status` | | The answer, the counts, the address, and current or behind |
@@ -85,7 +86,7 @@ One call takes one form. Options of another form are refused.
 
 | Message says | Do this |
 |---|---|
-| An item has no note | Write it with the command in the message, then build again |
+| Other work has no note | Write it with the command in the message, then build again |
 | Other work is done without evidence | Add `--evidence` to the same title |
 | An item does not exist on this board | Use one of the ids the message suggests, or read `todo` |
 | A fault such as `item 004: mail address` | Correct that text. See [`publishing-and-privacy.md`](./publishing-and-privacy.md) |
@@ -102,10 +103,10 @@ One call takes one form. Options of another form are refused.
 `board.json` may hold a `theme` object with token names and colours, for a board in the colours of a project:
 
 ```json
-{ "answer": "local", "theme": { "--success": "light-dark(#1b6e3c, #59d499)" } }
+{ "answer": "local", "theme": { "--done": "light-dark(#047857, #10b981)" } }
 ```
 
-A key must be a role of `assets/system/tokens/theme.css`. A value must be a hex colour, or `light-dark()` with two of them. A later `set` keeps the theme.
+A key must be a token of `assets/system/tokens/palette.css` or `assets/system/tokens/sizes.css`. A value must be a hex colour, or `light-dark()` with two of them. A later `set` keeps the theme.
 
 ---
 

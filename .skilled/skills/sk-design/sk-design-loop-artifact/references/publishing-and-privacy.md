@@ -8,7 +8,7 @@ trigger_phrases:
   - "board page behind"
 importance_tier: normal
 contextType: reference
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # Publishing and Privacy
@@ -43,6 +43,8 @@ The owner keeps one address that always shows the newest board, and nothing priv
 3. With a stored address, publish to that same address as a new version.
 4. Run `node .skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs published --packet <dir> --url <https address>`.
 5. Run `status`. It must say `live page: current`.
+
+One page without a stored answer: `show --packet <dir> --out <dir>` writes `board.html` in the folder you name and changes nothing in the packet. Hand that file to the artifact tool the same way.
 
 `published` compares the stored content with the page on disk. When the notes or states change later, `status` says `behind` until the next publish.
 
@@ -84,7 +86,7 @@ Local pages link to the folders beside them. The live page links to the pushed b
 |---|---|---|
 | `board.json`, the answer, address and theme | The owner folder | Yes, when you commit it |
 | `board-notes.json`, the notes | The owner folder | Ignored |
-| `board--<packet>--<tab>.html`, the pages | The `specs` folder | Ignored |
+| `board--<key>--overview.html` and `board--<key>--live.html`, the pages | The `specs` folder | Ignored |
 
 `set` writes the ignore lines into the exclude file of the repository, which also works in a linked worktree. `set --track yes` turns off the check that the pages are ignored, for a project that wants to commit them.
 

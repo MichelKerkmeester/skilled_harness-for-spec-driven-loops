@@ -1,6 +1,6 @@
 ---
 title: "Progress Board Rule"
-description: "The one question a run asks before it makes a progress board, the answers it accepts, the moments an update happens, and the handover line a run leaves behind."
+description: "The one command that makes a board, the question a run may ask, the moments of an update and the handover line."
 trigger_phrases:
   - "progress board question"
   - "board ask rule"
@@ -8,12 +8,12 @@ trigger_phrases:
   - "board handover line"
 importance_tier: normal
 contextType: reference
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # Progress Board Rule
 
-Open this when a run may start a board, and again when a session that has one ends.
+How a board starts and how a session hands it over.
 
 ---
 
@@ -21,79 +21,53 @@ Open this when a run may start a board, and again when a session that has one en
 
 ### Purpose
 
-Every command asks for a board in the same words, never twice, and every session that ends tells the next one where the board stands.
+One command makes a board of any packet, and every session that ends tells the next one where the board stands.
 
 ### When to Use
 
-- A command starts a loop or a parent goal and may offer a board.
-- Somebody asks for a progress board in their own words.
-- A session with a board ends.
-
-### Core Principle
-
-The owner answers once. After that the stored answer decides, not the session.
+A run may start a board, or a session with one ends.
 
 ---
 
-## 2. THE QUESTION
+## 2. THE ONE COMMAND
 
-Ask it in these words and with these choices, and never reword it.
+`board.cjs show --packet <dir>` reads, checks and builds, then prints the page, its title, the live address, the state counts and one next step. It asks nothing. A plain board needs no notes. Without `--out` the typed command is the yes: a packet without an answer, or with a stored `none`, becomes `live`, and a stored `local` stays local. With `--out <dir>` the page stands in that folder and the packet does not change. A problem is one line `problem: <what>; <repair>`.
 
-Do you want a progress board for this work? It shows a roadmap, a kanban, highlights and decisions, and stays up to date while the work runs.
-A) Live page and local files  B) Local files only  C) No board
-
----
-
-## 3. WHO DECIDES WHETHER TO ASK
-
-`node .skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs ask --packet <dir>` decides. It prints `ask: true` or `ask: false` with a reason, and writes nothing.
-
-| Situation | What happens |
-|---|---|
-| An answer is stored | Never ask again |
-| The calling command got `--board=live\|local\|none` | The flag is the answer, so the run never asks |
-| `:auto` without the flag | Asks this question when `ask` prints true, and nothing else |
-| The run cannot ask | It makes no board, stores nothing and says so in one sentence |
-| A plain packet with no loop and no goal phases | `ask` prints false. A person can still ask for a board in words |
+`/design:board` runs this command and puts the page online with the artifact tool of the runtime.
 
 ---
 
-## 4. THE ANSWERS
+## 3. THE QUESTION AND THE ANSWERS
 
-- **Live page and local files**: `set --answer live` keeps the local pages and one live page, published to a single https address.
-- **Local files only**: `set --answer local` keeps the pages in the specs folder and publishes nothing.
-- **No board**: `set --answer none` removes the built pages and keeps the notes, so a later answer can start again.
+A calling command may still ask, never reworded: "Do you want a progress board for this work?", with the choices A) Live page and local files, B) Local files only, C) No board. `board.cjs ask --packet <dir>` prints `ask: true` or `ask: false` with a reason. A stored answer is never asked again. A `--board` flag answers in advance.
 
----
-
-## 5. THE MOMENTS OF AN UPDATE
-
-| Moment | What to do |
-|---|---|
-| Before an item starts | Note what the item will do |
-| An item ends | Note what came out |
-| A decision waits | Add the question with your advice |
-| The owner answers | Remove the question and record the decision |
-| The notes changed | Build again, unless the loop runner does it |
-
-The loop runner refreshes the board after each recorded item. Outside a loop, build by hand after the notes change, so the pages never drift behind the work.
+- **Live page and local files**: `set --answer live` keeps the local page and one live page at a single https address.
+- **Local files only**: `set --answer local` keeps the page in the specs folder and publishes nothing.
+- **No board**: `set --answer none` removes the built pages and keeps the notes.
 
 ---
 
-## 6. THE HANDOVER LINE
+## 4. THE MOMENTS OF AN UPDATE
+
+- An item is recorded in a loop: the loop runner rebuilds the board.
+- The packet is saved with `--full-auto`: the save rebuilds the board once it is done, silently.
+- The notes changed outside a loop: run `show` again.
+
+A board that fails or is missing changes no exit code and no word of a save.
+
+---
+
+## 5. THE HANDOVER LINE
 
 A run that leaves a board behind ends its handover note with one line:
 
 `Board: <packet>, <address or local>, <current or behind>`
 
-- **Packet**: the folder the board belongs to.
-- **Address**: the live page address, or the word local when the board keeps local pages only.
-- **Current or behind**: whether the live page matches the work now, as `board.cjs status --packet <dir>` reports.
+The address is the live page address, or the word local. Current or behind tells whether the live page matches the work now, as `board.cjs status --packet <dir>` reports.
 
 ---
 
-## 7. RELATED RESOURCES
+## 6. RELATED RESOURCES
 
-- [`writing-notes.md`](./writing-notes.md) - what a good note says.
+- [`command-reference.md`](./command-reference.md) - the options of `show`, `ask` and `set`.
 - [`publishing-and-privacy.md`](./publishing-and-privacy.md) - how the live page gets its address.
-- [`command-reference.md`](./command-reference.md) - the options of `ask` and `set`.

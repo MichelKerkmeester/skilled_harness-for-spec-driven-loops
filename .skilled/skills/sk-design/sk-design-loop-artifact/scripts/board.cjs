@@ -347,12 +347,12 @@ function setLocked(args, place, answer) {
   console.log('board: ' + answer);
 }
 
-// Show without --out is the yes for the packet: the answer becomes live, also when
-// none was stored, and a stored none becomes live with it. What was stored beside
-// the answer stays, and the notes file and the ignore lines are written the way
-// set writes them for a live answer.
+// Show without --out is the yes for the packet: without an answer, or with a stored
+// none, the answer becomes live. A stored local stays, because its owner chose that
+// nothing goes online. What was stored beside the answer stays, and the notes file
+// and the ignore lines are written the way set writes them for a live answer.
 function storeLive(place, existing) {
-  if (existing && existing.answer === 'live') return existing;
+  if (existing && (existing.answer === 'live' || existing.answer === 'local')) return existing;
   const board = {
     answer: 'live',
     at: new Date().toISOString(),
@@ -760,8 +760,8 @@ function cmdBuild(args, place) {
 
 // Show reads, checks and builds, and prints the few lines an agent needs to put
 // the page online. With --out the one page stands in that folder and nothing in
-// the packet changes; without it the answer becomes live and the build runs as
-// today. It asks nothing.
+// the packet changes; without it a packet that has no yes yet gets the answer live
+// and the build runs as today. It asks nothing.
 function cmdShow(args, place) {
   const out = args.out ? path.resolve(args.out) : null;
   if (!out) {
@@ -800,16 +800,18 @@ function cmdShow(args, place) {
 
   // The answer: the page to put online, its title, the known address, the counts
   // and one plain sentence about what to do with the page.
-  const shown = out ? pages[0] : pages.find((p) => p.name === 'live');
+  const shown = out ? pages[0] : pages.find((p) => p.name === 'live') || pages[0];
+  const staysLocal = !out && answer.answer === 'local';
   const counts = stateCounts(data);
-  const url = answer && answer.url ? safeAddress(answer.url) : 'none';
+  const url = answer && answer.url && !staysLocal ? safeAddress(answer.url) : 'none';
   console.log('page: ' + shown.path);
   console.log('title: ' + boardTitle(place, notes));
   console.log('live: ' + url);
   console.log('state: ' + counts.total + ' items, ' + counts.done + ' done, ' + counts.running + ' running, ' + counts.review + ' review, ' + counts.open + ' open, ' + counts.unknown + ' unknown');
-  console.log(
-    'next: ' + (url === 'none' ? 'Put the page online with the artifact tool under this title, then run published with the address it gives.' : 'Update the artifact at ' + url + ' with the page.')
-  );
+  let next = 'Update the artifact at ' + url + ' with the page.';
+  if (staysLocal) next = 'This board stays local, so give the path of the page. Only when its owner wants it online, run ' + store.repair('set --answer live', place.packet) + ' and show again.';
+  else if (url === 'none') next = 'Put the page online with the artifact tool under this title, then run published with the address it gives.';
+  console.log('next: ' + next);
 }
 
 function cmdPublished(args, place) {

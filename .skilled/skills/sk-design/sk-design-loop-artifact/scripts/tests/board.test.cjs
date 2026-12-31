@@ -1550,6 +1550,23 @@ case_('[show] a stored none becomes live', async () => {
   }
 });
 
+case_('[show] a stored local stays local', async () => {
+  const dir = space();
+  try {
+    const r = await repo(dir, { ...parent(P), ...phase(P + '/001-one', 'One', 'Complete') });
+    const packet = path.join(r, P);
+    await board(r, packet, 'set', '--answer', 'local');
+    const x = await board(r, packet, 'show');
+    assert.strictEqual(x.code, 0, x.err);
+    const lines = showLines(x.out);
+    assert.strictEqual(JSON.parse(fs.readFileSync(path.join(r, P, 'board.json'), 'utf8')).answer, 'local', 'the owner chose local files');
+    assert.ok(fs.existsSync(lines.page), 'the local page is named: ' + lines.page);
+    assert.ok(/stays local/.test(lines.next), 'nobody is told to put it online: ' + lines.next);
+  } finally {
+    gone(dir);
+  }
+});
+
 case_('[show] a secret stops the page with exit 1 and nothing is written', async () => {
   const dir = space();
   try {
@@ -1579,6 +1596,24 @@ case_('[show] --out links only where the live page would', async () => {
     assert.ok(d && d.base === BASE_URL, 'the out page carries the https base: ' + JSON.stringify(d && d.base));
     assert.ok(item(d, '001') && !item(d, '001').nolink, 'the pushed folder links');
     assert.strictEqual(item(d, '002') && item(d, '002').nolink, true, 'the unpushed folder shows its path as text');
+  } finally {
+    gone(dir);
+  }
+});
+
+// ---- Docs. The command file and the show answer stay short, so a reader pays little.
+case_('[docs] the command file stays short and show prints four to ten lines', async () => {
+  const dir = space();
+  try {
+    // Six folders up from this file is the repository root that holds the command
+    const root = path.join(__dirname, '..', '..', '..', '..', '..', '..');
+    const bytes = fs.statSync(path.join(root, '.skilled', 'commands', 'design', 'board.md')).size;
+    assert.ok(bytes <= 2000, 'the command file stays at most 2000 bytes: ' + bytes);
+    const r = await repo(dir, { ...parent(P), ...phase(P + '/001-one', 'One', 'Complete') });
+    const x = await board(r, path.join(r, P), 'show', '--out', path.join(dir, 'out'));
+    assert.strictEqual(x.code, 0, x.err);
+    const lines = x.out.trim().split('\n').length;
+    assert.ok(lines >= 4 && lines <= 10, 'show prints four to ten lines: ' + lines);
   } finally {
     gone(dir);
   }

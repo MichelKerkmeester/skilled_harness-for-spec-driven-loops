@@ -7,7 +7,7 @@ trigger_phrases:
   - "progress board index"
 importance_tier: normal
 contextType: reference
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # sk-design-loop-artifact References
@@ -26,7 +26,7 @@ Point to the one file that answers the question in front of you, so a normal boa
 
 | Load | When |
 | --- | --- |
-| [`progress-board.md`](./progress-board.md) | **First, when a board starts or a session hands over.** The question, the answers, the update moments and the handover line |
+| [`progress-board.md`](./progress-board.md) | **First, when a board starts or a session hands over.** The one command, the question, the answers, the update moments and the handover line |
 | [`writing-notes.md`](./writing-notes.md) | Before the first notes, or when a note reads like a log |
 | [`states-and-records.md`](./states-and-records.md) | When an item shows a state you did not expect, or shows unknown |
 | [`publishing-and-privacy.md`](./publishing-and-privacy.md) | Before the first publish, or when the scan refuses a text |

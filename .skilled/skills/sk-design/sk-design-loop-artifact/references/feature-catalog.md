@@ -1,7 +1,7 @@
 ---
 title: "sk-design-loop-artifact: Feature Catalog"
-description: "Current-reality feature catalog of the progress board mode: the question and its stored answer, the states the board reads, the notes, the built pages, the live address, and the places the mode meets the loop runner, the commands and a handover."
-version: 1.0.1.0
+description: "Current-reality feature catalog of the progress board mode: the question and its stored answer, the states the board reads, the notes, the built page, the live address, and the places the mode meets the loop runner, a save, the commands and a handover."
+version: 1.0.2.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -13,11 +13,11 @@ trigger_phrases:
 
 # sk-design-loop-artifact: Feature Catalog
 
-This catalog is the current-reality inventory of the `sk-design-loop-artifact` mode. Each entry describes one capability a user or a session meets, names the files that carry it today, and links to the leaf page with the full source and validation anchors. The mode turns a loop or a goal packet into a board of plain notes and self-contained pages that stay current while the work runs.
+This catalog is the current-reality inventory of the `sk-design-loop-artifact` mode. Each entry describes one capability a user or a session meets, names the files that carry it today, and links to the leaf page with the full source and validation anchors. The mode turns a loop or a goal packet into one self-contained page with five views that stays current while the work runs.
 
 ## OVERVIEW
 
-The board has one question, one stored answer and one generator, `scripts/board.cjs`. The generator reads the work's own records, writes the notes file beside them, and builds the pages into the `specs` folder. Three groups follow below: the basics of asking and reading state, the pages and their guards, and the integrations with the loop runner, the calling commands and a handover.
+The board has one question, one stored answer and one generator, `scripts/board.cjs`. The generator reads the work's own records, writes the notes file beside them, and builds the page into the `specs` folder. Three groups follow below: the basics of asking and reading state, the page and its guards, and the integrations with the loop runner, a save, the calling commands and a handover.
 
 ## BOARD BASICS
 
@@ -35,23 +35,23 @@ See [feature-catalog-board-basics.md](feature-catalog-board-basics.md#states-fro
 
 ### States from phase records
 
-Reads the child phase folders of a goal packet and states each phase from the status words in its own records.
+Reads the child phase folders of a goal packet and states each phase from the status words in its own records. A done phase with open boxes shows how many are still open.
 
 See [feature-catalog-board-basics.md](feature-catalog-board-basics.md#states-from-phase-records)
 
 ### Notes and todo
 
-Writes the plain notes a board needs, lists the items still without one, and stops the build when a done, running or in-review item has no note.
+Writes optional notes. An item never owes one, and only other work without a note stops the build.
 
 See [feature-catalog-board-basics.md](feature-catalog-board-basics.md#notes-and-todo)
 
 ## PAGES
 
-### Build and the four tabs
+### Show and the five views
 
-Builds the four self-contained pages, overview, roadmap, kanban and decisions, from the packet's own records and notes.
+One command reads, checks and builds one self-contained page with the five views Overview, Board, List, Graph and Decisions. `--out` puts the page in another folder and changes nothing in the packet.
 
-See [feature-catalog-pages.md](feature-catalog-pages.md#build-and-the-four-tabs)
+See [feature-catalog-pages.md](feature-catalog-pages.md#show-and-the-five-views)
 
 ### Privacy scan
 
@@ -61,7 +61,7 @@ See [feature-catalog-pages.md](feature-catalog-pages.md#privacy-scan)
 
 ### Page names and ignored files
 
-Names the built pages board--packet--tab.html in the specs folder and adds the ignore lines that keep the board's files out of git.
+Names the built pages board--key--overview.html and board--key--live.html in the specs folder and adds the ignore lines that keep the board's files out of git.
 
 See [feature-catalog-pages.md](feature-catalog-pages.md#page-names-and-ignored-files)
 
@@ -83,6 +83,12 @@ Runs the headless browser checks over the built pages with check and reports eac
 
 See [feature-catalog-pages.md](feature-catalog-pages.md#page-checks)
 
+### The card and the panel of an item
+
+Shows one item with its state, path, parts, order, agents and history. The agent in flight stands out.
+
+See [feature-catalog-pages.md](feature-catalog-pages.md#the-card-and-the-panel-of-an-item)
+
 ### Theme
 
 Applies the theme tokens stored in board.json to the built pages and refuses tokens the pages do not define.
@@ -96,6 +102,12 @@ See [feature-catalog-pages.md](feature-catalog-pages.md#theme)
 The deep-loop runner rebuilds the board after each recorded item, so a run never builds by hand.
 
 See [feature-catalog-integrations.md](feature-catalog-integrations.md#refresh-by-the-loop-runner)
+
+### Refresh after a save
+
+A full-auto save rebuilds the board when it ends, silently, and never changes the save.
+
+See [feature-catalog-integrations.md](feature-catalog-integrations.md#refresh-after-a-save)
 
 ### The question in the commands
 

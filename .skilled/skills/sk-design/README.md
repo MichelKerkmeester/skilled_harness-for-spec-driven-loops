@@ -8,7 +8,7 @@ trigger_phrases:
   - "chart catalog"
   - "flowchart"
   - "progress board"
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # sk-design
@@ -26,7 +26,7 @@ version: 1.0.4.0
 | **Use it for** | Measuring a live surface, plotting values you supply, drawing a process, or boarding a loop or goal packet |
 | **Invoke with** | A plain-language request or a `/design:` command |
 | **Works on** | A live URL for extraction, material you supply for a canvas, or a packet's own records |
-| **Produces** | A `DESIGN.md` with captured tokens, one self-contained artifact file per canvas request, or a board of pages |
+| **Produces** | A `DESIGN.md` with captured tokens, one self-contained artifact file per canvas request, or one board page with five views |
 
 ### What It Does
 
@@ -45,7 +45,7 @@ Each mode owns one artifact. No mode lives at the hub root. This hub has no root
 | `sk-design-md-generator` | `/design:extract <live-url> --output <dir>` | A measured Style Reference `DESIGN.md` plus the captured `tokens.json` |
 | `sk-design-chart` | `/design:chart <target-chart.html> <what the reader compares>` | A standalone HTML chart copied from one of 29 corpus forms |
 | `sk-design-diagram` | `/design:diagram <target>` | An HTML/SVG diagram from a 27-type library or an ASCII flowchart in markdown |
-| `sk-design-loop-artifact` | none, driven by `scripts/board.cjs` | A progress board: roadmap, kanban, highlights and decisions pages for a loop or goal packet |
+| `sk-design-loop-artifact` | `/design:board` | A progress board: one page with five views for a loop or goal packet |
 
 ### What Stays Out of This Hub
 
@@ -68,7 +68,7 @@ It prints one JSON line. For that prompt the line reports the `route` action wit
 - `/design:chart` takes a target `.html` path and the comparison a reader needs. It stops for the literal values rather than inferring them from a screenshot or the conversation.
 - `/design:diagram` takes a target path and defaults to `html-svg`. Add `--output-format ascii-markdown` for a flowchart that lives inside a markdown file.
 - `/design:extract` takes a live URL and `--output <dir>`. It stops until both are bound, because there is nothing to measure without a source.
-- The board mode has no slash command. A board request routes to `sk-design-loop-artifact`, whose `SKILL.md` names the `board.cjs` commands.
+- The board mode answers to `/design:board` and to one command, `board.cjs show --packet <dir>`, which its `SKILL.md` names first.
 
 The compiled front door is the default. Set `SPECKIT_COMPILED_ROUTING=0` to force the legacy routing path.
 
@@ -164,7 +164,7 @@ The run ends with `Summary: errors: 0` and `RESULT: PASSED` over 38 forms.
 | [`sk-design-md-generator/SKILL.md`](./sk-design-md-generator/SKILL.md) | Extraction contract and the DESIGN.md pipeline |
 | [`sk-design-chart/SKILL.md`](./sk-design-chart/SKILL.md) | Chart contract and the corpus rules |
 | [`sk-design-diagram/SKILL.md`](./sk-design-diagram/SKILL.md) | Diagram contract, types and output formats |
-| [`sk-design-loop-artifact/SKILL.md`](./sk-design-loop-artifact/SKILL.md) | Board contract, commands and the note rule |
+| [`sk-design-loop-artifact/SKILL.md`](./sk-design-loop-artifact/SKILL.md) | Board contract and the one command |
 | [`sk-design-loop-artifact/references/progress-board.md`](./sk-design-loop-artifact/references/progress-board.md) | The board question, the answers and the handover line |
 | [`sk-design-loop-artifact/assets/README.md`](./sk-design-loop-artifact/assets/README.md) | The board design system and its browser previews |
 | [`sk-design-chart/references/catalog.md`](./sk-design-chart/references/catalog.md) | The question-to-form index the chart mode reads first |

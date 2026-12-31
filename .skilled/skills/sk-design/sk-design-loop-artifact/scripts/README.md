@@ -8,7 +8,7 @@ trigger_phrases:
   - "build-previews"
 importance_tier: normal
 contextType: reference
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # sk-design-loop-artifact Scripts
@@ -20,6 +20,9 @@ Three commands live here. `board.cjs` keeps the board of a packet, `build-previe
 ## 1. OVERVIEW
 
 ```bash
+# build the board of a packet and read where it stands, the one command a plain board needs
+node .skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs show --packet <dir>
+
 # keep a board
 node .skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs <command> --packet <dir>
 

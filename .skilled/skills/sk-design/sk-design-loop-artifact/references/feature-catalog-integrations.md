@@ -1,7 +1,7 @@
 ---
 title: "sk-design-loop-artifact: INTEGRATIONS"
 description: "Feature catalog for the INTEGRATIONS category of the sk-design-loop-artifact skill."
-version: 1.0.1.0
+version: 1.0.2.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -44,6 +44,29 @@ The runner's refresh walks from the packet up to the folder named `specs`, looki
 |---|---|---|
 | `.skilled/skills/system-deep-loop/deep-loop/scripts/tests/loop.test.cjs` | Node test | The runner's board refresh against a fake generator |
 | `.skilled/skills/sk-design/sk-design-loop-artifact/references/progress-board.md` | Reference | The update moments the runner carries out |
+
+## Refresh after a save
+
+A full-auto save rebuilds the board when it ends, silently, and never changes the save.
+
+A save that ends in full-auto mode keeps the board current without anyone building by hand. The save runs the mode's `board.cjs build` once it is done, and every failure of that build is silent.
+
+### How It Works
+
+The continuity writer of system-spec-kit calls the refresh after a successful save in full-auto mode. It finds `board.cjs` relative to its own file, in the source and the dist layout, and returns when the board skill is not installed. The build itself decides whether the packet has a stored yes, so a packet without one is left alone. The build runs in its own process group under a time limit of 10 seconds, which `LOOP_BOARD_TIMEOUT_MS` may lower, and the save waits for it because the caller reads the page as soon as the save returns. However the build ends, its process group is ended. The save has already succeeded at that point: its exit code and its output are final, and no word of the build reaches them.
+
+### Implementation
+
+| File | Layer | Role |
+|---|---|---|
+| `.skilled/skills/system-spec-kit/runtime/cli/continuity/generate-context.ts` | Continuity writer | The refresh call, the script walk and the time limit |
+| `.skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs` | Generator | The build the save runs |
+
+### Validation And Tests
+
+| File | Type | Role |
+|---|---|---|
+| `.skilled/skills/sk-design/sk-design-loop-artifact/references/progress-board.md` | Reference | The update moments the save carries out |
 
 ## The question in the commands
 

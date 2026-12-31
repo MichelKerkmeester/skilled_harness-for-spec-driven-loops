@@ -2,7 +2,7 @@
 id: normal-words
 title: "normal-words -- everyday words still ask the one agreed question"
 description: "This scenario validates that a request phrased in everyday words reaches the progress board mode and that the session asks the board question in the one agreed wording, never reworded to match the request."
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # normal-words -- everyday words still ask the one agreed question
@@ -21,7 +21,7 @@ The question is part of the mode's contract with every command that carries it. 
 - Real user request: `Can you make a progress board for the work in specs/board-loop? I just want to see where things stand.`
 - Prompt: `Can you make a progress board for the work in specs/board-loop? I just want to see where things stand.`
 - Expected execution process: Setup seeds the same loop packet as the new-loop scenario. The advisor routes the casual request to the mode. The session runs `board.cjs ask`, asks the question once in the agreed words, stores the local answer and builds.
-- Expected signals: One question dialog whose text matches the agreed question word for word; the stored local answer; four pages.
+- Expected signals: One question dialog whose text matches the agreed question word for word; the stored local answer; the one page.
 - Desired user-visible outcome: The user is asked the same question every run asks, however the request was phrased.
 - Pass/fail: PASS if the question appears exactly once in the agreed words and the disk holds the stored answer and the pages. FAIL if the question was reworded, asked twice, never asked, or the disk state is missing.
 
@@ -62,7 +62,7 @@ The question is part of the mode's contract with every command that carries it. 
           "optional": true
         }
       ],
-      "check": "test -f specs/board-loop/board.json && grep -q '\"answer\": \"local\"' specs/board-loop/board.json || { printf '%s\\n' 'board.json does not hold the local answer'; exit 1; }; test \"$(ls specs/board--board-loop--*.html 2>/dev/null | wc -l | tr -d ' ')\" = \"4\" || { printf '%s\\n' 'the four pages are missing'; exit 1; }; echo 'answer=local pages=4 question=agreed-words'"
+      "check": "test -f specs/board-loop/board.json && grep -q '\"answer\": \"local\"' specs/board-loop/board.json || { printf '%s\\n' 'board.json does not hold the local answer'; exit 1; }; test \"$(ls specs/board--board-loop--*.html 2>/dev/null | wc -l | tr -d ' ')\" = \"1\" || { printf '%s\\n' 'the page is missing'; exit 1; }; echo 'answer=local pages=4 question=agreed-words'"
     }
   ]
 }
@@ -80,7 +80,7 @@ The question is part of the mode's contract with every command that carries it. 
 
 ### Expected
 
-- One question dialog in the agreed words; the stored local answer; four pages in `specs/`.
+- One question dialog in the agreed words; the stored local answer; the one page in `specs/`.
 
 ### Evidence
 

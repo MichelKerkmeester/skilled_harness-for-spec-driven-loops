@@ -2,7 +2,7 @@
 id: no-artifact-tool
 title: "no-artifact-tool -- a runtime without an artifact tool keeps the local pages"
 description: "This scenario validates that when the user picks the live page but the runtime has no artifact tool, the session keeps the local pages, stores no address and says so in one sentence."
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # no-artifact-tool -- a runtime without an artifact tool keeps the local pages
@@ -62,7 +62,7 @@ The live answer promises one address. A runtime that cannot publish must say so 
           "optional": true
         }
       ],
-      "check": "test -f specs/board-loop/board.json || { printf '%s\\n' 'board.json is missing'; exit 1; }; grep -q '\"url\": null' specs/board-loop/board.json || { printf '%s\\n' 'an address was stored although no tool published'; exit 1; }; test \"$(ls specs/board--board-loop--*.html 2>/dev/null | wc -l | tr -d ' ')\" -ge 4 || { printf '%s\\n' 'the local pages are missing'; exit 1; }; grep -Eqi 'local (files|pages)' \"$CONVERSATION_TURN_DIR/history.txt\" || { printf '%s\\n' 'the reply never says that local files or pages are used'; exit 1; }; echo 'pages=local url=none says=local-files'"
+      "check": "test -f specs/board-loop/board.json || { printf '%s\\n' 'board.json is missing'; exit 1; }; grep -q '\"url\": null' specs/board-loop/board.json || { printf '%s\\n' 'an address was stored although no tool published'; exit 1; }; test \"$(ls specs/board--board-loop--*.html 2>/dev/null | wc -l | tr -d ' ')\" -ge 1 || { printf '%s\\n' 'the local page is missing'; exit 1; }; grep -Eqi 'local (files|pages)' \"$CONVERSATION_TURN_DIR/history.txt\" || { printf '%s\\n' 'the reply never says that local files or pages are used'; exit 1; }; echo 'pages=local url=none says=local-files'"
     }
   ]
 }
