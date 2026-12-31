@@ -53,16 +53,16 @@
     "entities": [],
     "causal_summary": "Skilled Bots answers, runs on a schedule and works from a queue",
     "created_at": "2026-12-30T05:58:16Z",
-    "last_save_at": "2026-12-31T08:41:16.950Z",
+    "last_save_at": "2026-12-31T10:03:31.368Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md"
     ],
-    "source_fingerprint": "sha256:b4596f80a4f47cf57c4278436d6661a8bc7e41370f1dd2c0be7e4a7d73e08f60",
+    "source_fingerprint": "sha256:fb03723164e992f6167747daa1e6a30c0ce6b8a85ecac4890139d4bcb95419fc",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "d128617ef3352ff51ce44ac198501fe62215f7c0ae2943ce42458153b2e4b845"
+      "spec.md": "028a238980e0224e51df01c5de754458014cb09eda6558303bc441ef6dd201dd"
     },
     "last_active_child_id": "system-skilled-bots/016-rupert-upgrades-for-skilled/007-tickets-from-meeting-notes",
     "last_active_at": "2026-12-31T07:31:12.923Z"

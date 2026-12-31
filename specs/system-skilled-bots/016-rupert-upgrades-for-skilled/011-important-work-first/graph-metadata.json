@@ -32,20 +32,19 @@
       "requests"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "implementation-summary.md",
-      ".skilled/skills/system-skilled-bots/backend/lib/request-queue.ts",
-      ".skilled/skills/system-skilled-bots/backend/lib/request-drain.ts",
-      ".skilled/skills/system-skilled-bots/backend/lib/spend-window.ts",
-      ".skilled/skills/system-skilled-bots/backend/lib/request-record.ts",
       ".skilled/bin/bots.cjs",
+      ".skilled/skills/system-skilled-bots/backend/lib/request-record.ts",
+      ".skilled/skills/system-skilled-bots/backend/lib/request-queue.ts",
+      ".skilled/skills/system-skilled-bots/backend/lib/spend-window.ts",
+      ".skilled/skills/system-skilled-bots/backend/lib/request-drain.ts",
+      ".skilled/skills/system-skilled-bots/backend/tests/queue-priority.vitest.ts",
       ".skilled/skills/system-skilled-bots/USER-GUIDE.md",
-      ".skilled/skills/system-skilled-bots/feature-catalog/requests/request-queue.md",
-      ".skilled/skills/system-skilled-bots/feature-catalog/requests/queue-drain.md",
       ".skilled/skills/system-skilled-bots/manual-testing-playbook/manual-testing-playbook.md",
       "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/011-important-work-first/spec.md",
       "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/011-important-work-first/implementation-summary.md"
@@ -53,7 +52,7 @@
     "entities": [],
     "causal_summary": "The drain runs queued requests in the order they arrived, by `enqueuedAt` then file name",
     "created_at": "2026-12-30T07:02:29Z",
-    "last_save_at": "2026-12-30T07:18:03.583Z",
+    "last_save_at": "2026-12-31T10:03:24.676Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -62,13 +61,13 @@
       "tasks.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:dfb7355118c951a2045c7824c8bf1c6eaf1d595813e33c29824e8cd780144963",
+    "source_fingerprint": "sha256:d1ec703ce2d901f3066b38cf46b11e4dc9d01657fd28fd6076bc43f3db27aa69",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "3bd946604cb50cb390011270fb5fd88b7e71357720f01489ac5250a74286719e",
-      "plan.md": "b964e1e7b79d7778324aeec874f86878edd9c84a914b9485419b54df82f135f3",
-      "tasks.md": "12d783b024c25e43b8f5068cd0fe6b4df3a5507b5008d22de3f7634fba572150",
-      "implementation-summary.md": "53ddfda413d5a90c2dcddf5223db2b49ce52bc18e16a9c717465e861d33c664b"
+      "spec.md": "646279a4892f3cc3f6f729bf5a39a2fdd08f833f94c3babfab341338578033c1",
+      "plan.md": "a4d163512f58371240fd2e8e90d5a81aaa63368864b2af5059b6972a82a653d0",
+      "tasks.md": "3c7db69c990654efef92473dd4686e209dc84c0de29c08c371b75e0e7c364802",
+      "implementation-summary.md": "5a7179beeaea3a81fa3425ed6889187be55ffba3274e5fc59f8baa13166e8c86"
     },
     "last_active_child_id": null,
     "last_active_at": null

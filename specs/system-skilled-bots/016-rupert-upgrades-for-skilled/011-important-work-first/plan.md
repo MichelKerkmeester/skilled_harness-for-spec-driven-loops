@@ -18,7 +18,7 @@ _memory:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-011-important-work-first"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -51,15 +51,15 @@ Add the optional priority field to `request-record.ts` and the CLI option in `bo
 ## 2. QUALITY GATES
 
 ### Definition of Ready
-- [ ] Problem statement clear and scope documented
-- [ ] Success criteria measurable
-- [ ] Dependencies identified
+- [x] Problem statement clear and scope documented
+- [x] Success criteria measurable
+- [x] Dependencies identified
 
 ### Definition of Done
-- [ ] All acceptance criteria met
-- [ ] `cd .skilled/skills/system-skilled-bots/backend && npx vitest run --no-coverage tests/queue-priority.vitest.ts` prints all tests passed and exits 0
-- [ ] `cd .skilled/skills/system-skilled-bots/backend && npx vitest run --no-coverage tests/request-record.vitest.ts tests/request-queue.vitest.ts tests/queued-run.vitest.ts tests/definition.vitest.ts tests/spend-window.vitest.ts` prints all tests passed and exits 0
-- [ ] Docs updated (spec/plan/tasks)
+- [x] All acceptance criteria met
+- [x] `cd .skilled/skills/system-skilled-bots/backend && npx vitest run --no-coverage tests/queue-priority.vitest.ts` prints all tests passed and exits 0
+- [x] `cd .skilled/skills/system-skilled-bots/backend && npx vitest run --no-coverage tests/request-record.vitest.ts tests/request-queue.vitest.ts tests/queued-run.vitest.ts tests/definition.vitest.ts tests/spend-window.vitest.ts` prints all tests passed and exits 0
+- [x] Docs updated (spec/plan/tasks)
 <!-- /ANCHOR:quality-gates -->
 
 ---

@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary"
-description: "Nothing is built yet. The phase 11 spec defines priority ordering for a bot with a short spend window when a request carries a priority other than normal and waits for its turn in the build order."
+description: "A bot whose spend window is too short runs its important requests first."
 trigger_phrases:
   - "important work first implementation summary"
 importance_tier: "normal"
@@ -18,7 +18,7 @@ _memory:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-011-important-work-first"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -36,8 +36,9 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 011-important-work-first |
-| **Completed** | Not started |
+| **Completed** | 2026-12-31 |
 | **Level** | 1 |
+| **Status** | Complete |
 <!-- /ANCHOR:metadata -->
 
 ---
@@ -45,17 +46,20 @@ _memory:
 <!-- ANCHOR:what-built -->
 ## What Was Built
 
-Nothing is built yet. This spec is written and waits for its turn in the phase build order.
-
-### Phase 11: important-work-first
-
-The phase will add an optional `high`, `normal` or `low` priority to a queued request and an order rule for the drain when a bot with `maxWindowCostUsd` has a waiting request with a priority other than `normal` and its spend window is too short for all its waiting requests.
+`bots enqueue` takes `--priority high`, `normal` or `low`. When the spend window of a bot cannot pay for all that waits, the drain runs its high requests first, inside the places that bot already holds. The messages of one conversation keep their order. A low request older than six hours counts as normal.
 
 ### Files Changed
 
 | File | Action | Purpose |
 |------|--------|---------|
-| None yet | None | Nothing has been built |
+| `.skilled/bin/bots.cjs` | Modified | The option and its check |
+| `.skilled/skills/system-skilled-bots/backend/lib/request-record.ts` | Modified | The field and its check |
+| `.skilled/skills/system-skilled-bots/backend/lib/request-queue.ts` | Modified | The order rule |
+| `.skilled/skills/system-skilled-bots/backend/lib/spend-window.ts` | Modified | The sum and the cost guess from one walk |
+| `.skilled/skills/system-skilled-bots/backend/lib/request-drain.ts` | Modified | Which bots are ordered |
+| `.skilled/skills/system-skilled-bots/backend/tests/queue-priority.vitest.ts` | Created | Ten cases |
+
+The guide, the feature catalog and the playbook describe it too.
 <!-- /ANCHOR:what-built -->
 
 ---
@@ -63,7 +67,7 @@ The phase will add an optional `high`, `normal` or `low` priority to a queued re
 <!-- ANCHOR:how-delivered -->
 ## How It Was Delivered
 
-Not started. The build follows `tasks.md` after the earlier phases in the build order.
+A worker on the server built it, a second run reviewed it, a third repaired it and the lead cut and landed it as `23dd12ee9e7`. Version 1.22.0.0 names it. No release and no tag was made.
 <!-- /ANCHOR:how-delivered -->
 
 ---
@@ -86,8 +90,8 @@ Not started. The build follows `tasks.md` after the earlier phases in the build 
 
 | Check | Result |
 |-------|--------|
-| Spec validation (`bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system-skilled-bots/016-rupert-upgrades-for-skilled/011-important-work-first --strict`) | RESULT: PASSED, nothing is built yet |
-| Tests | Not started |
+| Backend suites and typecheck on macOS and Linux | Passed in GitHub run 52941133336 |
+| BOT-370 | Passed on the Linux server. It did not run on macOS |
 <!-- /ANCHOR:verification -->
 
 ---
@@ -95,7 +99,8 @@ Not started. The build follows `tasks.md` after the earlier phases in the build 
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
-1. **Nothing is built.** The order rule and the cost guess are described in `spec.md` and wait for the build. The cost guess uses a past run cost rather than a declared estimate.
+1. **The cost is a guess.** It is the highest cost of one finished run in the window. Without such a run the cost is unknown and the order applies.
+2. **Only a person sets it.** A chat, an event, a commit and a chain keep the normal priority.
 <!-- /ANCHOR:limitations -->
 
 ---
