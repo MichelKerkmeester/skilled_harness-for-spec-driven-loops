@@ -48,12 +48,17 @@
     "key_files": [
       "spec.md",
       "goal.md",
-      "handover.md"
+      "handover.md",
+      "001-surgical-fixes/spec.md",
+      "002-evidence-envelopes/spec.md",
+      "003-authored-cards/spec.md",
+      "004-brand-first-lane/spec.md",
+      "005-measured-composition-and-retrieval-facets/spec.md"
     ],
     "entities": [],
     "causal_summary": "The hallmark design system needed adopting into sk-design in a controlled way — surgical fixes first, then evidence envelopes, authored cards, brand-first authoring, and measured composition retrieval — rather than a single large change",
     "created_at": "2026-07-22T16:38:23.466Z",
-    "last_save_at": "2026-12-31T12:42:33.132Z",
+    "last_save_at": "2026-12-31T13:50:39.456Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -61,7 +66,7 @@
       "goal.md",
       "handover.md"
     ],
-    "source_fingerprint": "sha256:4fc0b8a96b9190ec678835835c489378d48aadcea23c1ebbada53ad668e94f7a",
+    "source_fingerprint": "sha256:78b8e449cf04fde04d511e1a49a4ff81762132caf7ba24bb9a69acf7e748820c",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "23c77ad7d2c3e3055d4d7048f871df53263522d2f5d825050cf811cd3c879506",

@@ -29,6 +29,7 @@ _memory:
 
 # Goal: sk-design hallmark design-system adoption
 
+<!-- ANCHOR:directive -->
 ## 1. Objective & origin
 
 **Objective:** adopt the useful patterns of the external (MIT-licensed) Hallmark design skill into `sk-design`, clean-room (adapt/learn, never verbatim copy), as five themed lanes under `012-sk-design-program/004-hallmark-design-system/`.
@@ -55,6 +56,35 @@ _memory:
 - Alignment record: `004-hallmark-design-system/006-deep-alignment-and-review/alignment/`.
 - Correct alignment lane-config: `scratchpad/hallmark-align-lanes-v2.json`.
 - Handover: `handover.md` (this folder). Claude-native goal memory: `goal_hallmark-design-system-adoption.md`, `goal_deep-alignment-fix-and-hallmark-deep-loops.md`.
+<!-- /ANCHOR:directive -->
+
+---
+
+<!-- ANCHOR:binding -->
+## BINDING
+
+The phase folders hold the detail of each lane. The log below names what each one delivered.
+
+| Phase | Document |
+|-------|----------|
+| 001-surgical-fixes | `001-surgical-fixes/spec.md` |
+| 002-evidence-envelopes | `002-evidence-envelopes/spec.md` |
+| 003-authored-cards | `003-authored-cards/spec.md` |
+| 004-brand-first-lane | `004-brand-first-lane/spec.md` |
+| 005-measured-composition-and-retrieval-facets | `005-measured-composition-and-retrieval-facets/spec.md` |
+<!-- /ANCHOR:binding -->
+
+---
+
+<!-- ANCHOR:completion -->
+## COMPLETION CRITERIA
+
+These restate the status recorded in the log. The packet was archived with the last one open.
+
+- [x] All five lanes are built and carry a PASS verdict in the build status table.
+- [x] All 14 findings of the deep review are fixed.
+- [ ] The deep-alignment run covers the sk-code lane as well as the sk-doc lane.
+<!-- /ANCHOR:completion -->
 
 ---
 
