@@ -1,1 +1,13 @@
-.pbar{display:block;height:var(--s-3);border-radius:var(--pill);background:var(--line);overflow:hidden}.pbar i{display:block;height:100%;background:var(--done)}
+/* Meter. A thin bar with the share of done items. */
+.pbar {
+  display: block;
+  height: var(--s-3);
+  border-radius: var(--pill);
+  background: var(--line);
+  overflow: hidden;
+}
+.pbar i {
+  display: block;
+  height: 100%;
+  background: var(--done);
+}

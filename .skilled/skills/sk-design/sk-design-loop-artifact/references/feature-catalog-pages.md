@@ -1,7 +1,7 @@
 ---
 title: "sk-design-loop-artifact: PAGES"
 description: "Feature catalog for the PAGES category of the sk-design-loop-artifact skill."
-version: 1.0.4.0
+version: 1.0.5.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -215,7 +215,7 @@ A board may carry a theme: the tokens stored in `board.json` recolor the built p
 
 ### How It Works
 
-The answer file may hold a `theme` object beside the answer. The build checks it against the token names the page library declares and refuses unknown tokens and values that are not plain colours, naming the repair in `board.json`. A second `set` keeps the theme unless a new one is given. The page library applies the theme when it joins the page, so every view carries the same tokens. Changing how a view looks otherwise belongs to the design system, which a normal board never reads. The preview pages under `assets/previews` show that system in a browser, and a test fails when they no longer match their parts.
+The answer file may hold a `theme` object beside the answer. The build checks it against the token names the page library declares and refuses unknown tokens and values that are not plain colours, naming the repair in `board.json`. A second `set` keeps the theme unless a new one is given. The page library applies the theme when it joins the page, so every view carries the same tokens. Changing how a view looks otherwise belongs to the design system, which a normal board never reads. The preview pages under `assets/previews` show that system in a browser, and a test fails when they no longer match their parts. Every folder of the design system has a README with its pictures, and a test fails when one is missing.
 
 ### Implementation
 

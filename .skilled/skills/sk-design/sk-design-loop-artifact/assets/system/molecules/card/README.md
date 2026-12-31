@@ -1,7 +1,87 @@
 # Card
 
-One item on the board: its state, folder name, path, parts, order and agents.
+One item on the board with its state, path, parts, order and agents.
 
-Function: `card(item)` returns the card element. Helpers: `deps`, `waits`, `agents`, `names`, `spec`, `crew` tell the order and the workers in words.
+![Card](./card.png)
 
-Classes: `.card`, `.ctop`, `.idline`, `.blocker`, `.cnote`, `.subs`, `.deps`, `.agents`, `.crew`, `.more`, `.none`.
+## Overview
+
+| Fact | Value |
+|---|---|
+| Layer | Molecule |
+| Code | [`card.css`](./card.css), [`card.js`](./card.js) |
+| State bar | 2 px with round ends, as high as the top line |
+
+## When to use it
+
+### Use it for
+
+- An item in a lane.
+
+### Use something else
+
+- An item in a box: [Line](../line/README.md).
+- All details of an item: [Detail panel](../../organisms/panel/README.md).
+
+## Anatomy
+
+| Slot | Holds | Class |
+|---|---|---|
+| Top | The group and, when needed, a state tag | `.ctop` |
+| Title | The folder name | `.title` |
+| Path | The folder from the opened packet on | `.idline` |
+| Reason | Why the item is in trouble | `.blocker` |
+| Note | What happens now | `.cnote` |
+| Parts | Done and all parts, with a bar | `.subs` |
+| Order | What it waits for and what waits for it | `.deps` |
+| Agents | Three at most, with effort and command line | `.agents` |
+
+## States
+
+| State | What changes |
+|---|---|
+| Waiting, ready | The bar in the state colour and the order in words |
+| Running, in review | The note shows |
+| Trouble | The tag and the reason show |
+| Done | A quieter title, the date and the boxes still open |
+| Next item | A stronger edge and `Do this next` |
+| Hover | A stronger edge and a shadow |
+
+## Behaviour
+
+- A slot without data is left out.
+- An agent in flight reads `running now`.
+- No agent shows on a done item.
+
+## Keyboard and screen reader
+
+- `Return`: opens the detail panel.
+- The whole card is one button.
+
+## Functions
+
+| Function | Gives |
+|---|---|
+| `card` | The card of an item |
+| `waitingCount` | How many open items wait for it |
+| `waitingWords` | The same in words |
+| `orderLines` | The order lines of the card |
+| `agentNames` | The models in one line |
+| `agentSpec` | Effort and command line of one agent |
+| `agentLines` | The agents on the card |
+| `agentList` | The agents in the detail panel |
+
+## More classes
+
+| Class | Use it for |
+|---|---|
+| `.crew` | The agents in the detail panel |
+| `.waits`, `.state` | Quiet words in a list row |
+
+## Where it is used
+
+- [Lanes](../../organisms/lanes/README.md)
+- [Detail panel](../../organisms/panel/README.md)
+- [Overview](../../pages/overview/README.md)
+- [List](../../pages/list/README.md)
+- [Decisions](../../pages/decisions/README.md)

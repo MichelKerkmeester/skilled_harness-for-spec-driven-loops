@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/loop-artifact/001-progress-board/016-readable-design-system",
+  "spec_folder": "sk-design/loop-artifact/001-progress-board/016-readable-design-system",
+  "parent_id": "sk-design/loop-artifact/001-progress-board",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "readable design system",
+      "phase 16 readable design system",
+      "readable design system plan",
+      "readable design system tasks",
+      "readable design system goal",
+      "readable design system implementation summary"
+    ],
+    "key_topics": [
+      "readable",
+      "design",
+      "system",
+      "phase",
+      "plan",
+      "tasks",
+      "goal",
+      "implementation",
+      "summary",
+      "nine",
+      "folders",
+      "readme"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "goal.md",
+      "implementation-summary.md",
+      ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/build-pictures.cjs",
+      ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/page.cjs",
+      ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/tests/guard.test.cjs"
+    ],
+    "entities": [],
+    "causal_summary": "Nine folders have no README and the other eighteen have a few lines that do not show their picture",
+    "created_at": "2026-12-31T16:22:45Z",
+    "last_save_at": "2026-12-31T21:50:42.068Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:550db9b9cfa49f818e24fe9bbb4473c077e4fc8ce27c8283a9b204d33b3219d3",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "77b54b031d69020d74114b847d9158a1b8d897c944925e53d7308cd8355bd405",
+      "plan.md": "50e2e791e64a0eb3116dc6c0da4de564983ed189d6f7824b12ecd4fb504321e9",
+      "tasks.md": "d9cbbf93384b96d8387efbfdf4daaf1aa6687874390497749ffa580cc0a82c36",
+      "implementation-summary.md": "09b077edb12d4ef43ef992b6880308a3e5c35e90bdd8f6d0b6992b0802df5e3d"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

@@ -26,7 +26,7 @@ contextType: "general"
 | **Parent Spec** | ../spec.md |
 | **Phase** | 15 of 15 |
 | **Predecessor** | 014-token-proof-and-docs |
-| **Successor** | None |
+| **Successor** | 016-readable-design-system |
 | **Handoff Criteria** | `loop.cjs status` prints `"stop":"done"` |
 <!-- /ANCHOR:metadata -->
 

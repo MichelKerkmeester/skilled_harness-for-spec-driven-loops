@@ -1,7 +1,92 @@
-.hint{margin:var(--s-18) 0 var(--s-10);font-size:var(--t-s);color:var(--muted)}
-.track-top{height:var(--s-14);margin-bottom:var(--s-8);overflow:auto hidden;border:1px solid var(--line);border-radius:var(--pill);scrollbar-width:thin}.track-top i{display:block;height:1px}
-.lanes{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(var(--s-214),1fr);gap:var(--s-12);overflow-x:auto;padding:var(--s-3);margin:-3px;scrollbar-width:none;align-items:stretch}
-.lane{display:flex;flex-direction:column;gap:var(--s-8);min-width:0;padding:var(--s-10);border:1px solid color-mix(in srgb,var(--c) 30%,transparent);border-radius:var(--r-l);background:var(--lane)}
-.lane>header{display:flex;align-items:center;justify-content:space-between;gap:var(--s-8);padding:0 2px 2px}.lane>header h2{padding:var(--s-3) var(--s-9);border-radius:var(--r-s);background:color-mix(in srgb,var(--c) 22%,transparent);color:color-mix(in srgb,var(--ct) 78%,var(--ink));font-size:var(--t-s);font-weight:var(--w-b)}.lane .count{background:none;color:color-mix(in srgb,var(--ct) 78%,var(--ink))}
-.lane ul{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s-8)}.card .tag{flex:0 1 auto;white-space:normal}.ctop .kicker{flex:1 1 0}.none{padding:var(--s-20) var(--s-12);text-align:center;color:var(--muted);font-size:var(--t-s)}.lane .none{border:1px dashed var(--line-2);border-radius:var(--r-m)}
-.more{width:100%;min-height:var(--s-36);border:1px dashed var(--line-2);border-radius:var(--r-s);text-align:center;font-size:var(--t-s);color:var(--ink-2)}
+/* Lanes. One column per state, with the colour in its label and its edge only. */
+.hint {
+  margin: var(--s-18) 0 var(--s-10);
+  font-size: var(--t-s);
+  color: var(--muted);
+}
+
+/* The second scroll bar, above the lanes. */
+.track-top {
+  height: var(--s-14);
+  margin-bottom: var(--s-8);
+  overflow: auto hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--pill);
+  scrollbar-width: thin;
+}
+.track-top i {
+  display: block;
+  height: 1px;
+}
+.lanes {
+  position: relative;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(var(--s-214), 1fr);
+  gap: var(--s-12);
+  overflow-x: auto;
+  padding: var(--s-3);
+  margin: -3px;
+  scrollbar-width: none;
+  align-items: stretch;
+}
+.lane {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-8);
+  min-width: 0;
+  padding: var(--s-10);
+  border: 1px solid color-mix(in srgb, var(--c) 30%, transparent);
+  border-radius: var(--r-l);
+  background: var(--lane);
+}
+.lane > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-8);
+  padding: 0 2px 2px;
+}
+.lane > header h2 {
+  padding: var(--s-3) var(--s-9);
+  border-radius: var(--r-s);
+  background: color-mix(in srgb, var(--c) 22%, transparent);
+  color: color-mix(in srgb, var(--ct) 78%, var(--ink));
+  font-size: var(--t-s);
+  font-weight: var(--w-b);
+}
+.lane .count {
+  background: none;
+  color: color-mix(in srgb, var(--ct) 78%, var(--ink));
+}
+.lane ul {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-8);
+}
+.card .tag {
+  flex: 0 1 auto;
+  white-space: normal;
+}
+.ctop .kicker {
+  flex: 1 1 0;
+}
+.none {
+  padding: var(--s-20) var(--s-12);
+  text-align: center;
+  color: var(--muted);
+  font-size: var(--t-s);
+}
+.lane .none {
+  border: 1px dashed var(--line-2);
+  border-radius: var(--r-m);
+}
+.more {
+  width: 100%;
+  min-height: var(--s-36);
+  border: 1px dashed var(--line-2);
+  border-radius: var(--r-s);
+  text-align: center;
+  font-size: var(--t-s);
+  color: var(--ink-2);
+}

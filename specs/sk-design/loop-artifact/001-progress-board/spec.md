@@ -120,6 +120,7 @@ Any deep loop and any parent goal with child goals can have a board that stays r
 | 13 | 013-one-command-board/ | `/design:board <packet>` brings a page online in three calls. | Complete |
 | 14 | 014-token-proof-and-docs/ | Short instructions, current docs and a measured limit of 3,000 tokens per board. | Complete |
 | 15 | 015-design-system-build-loop/ | One bounded loop builds phases 011 to 014 and proves them. | Complete |
+| 16 | 016-readable-design-system/ | Every folder of the design system shows itself by picture, in the Skilled code style. | Complete |
 
 ### Phase Transition Rules
 
@@ -146,6 +147,7 @@ Any deep loop and any parent goal with child goals can have a board that stays r
 | 012-board-design-system | 013-one-command-board | The built page equals the drawing and `build-previews.cjs --check` prints `previews: current` | The requirements of 012-board-design-system |
 | 013-one-command-board | 014-token-proof-and-docs | `/design:board <packet>` gives a page online in three calls | The requirements of 013-one-command-board |
 | 014-token-proof-and-docs | 015-design-system-build-loop | A fresh agent makes a right board within the limit and every validator passes | The checks `docs` and `proof` of 015-design-system-build-loop |
+| 015-design-system-build-loop | 016-readable-design-system | The build is on main | `git log` of the mode |
 <!-- /ANCHOR:phase-map -->
 
 ---

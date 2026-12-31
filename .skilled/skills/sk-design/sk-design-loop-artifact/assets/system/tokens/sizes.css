@@ -1,24 +1,78 @@
 /* Lengths. Every length of 3 px or more stands here as a named custom property.
    A part never writes a length, it reads a token. Only a line under 3 px is written out.
    Media and container queries keep their own numbers, they cannot read a token. */
-:root{
-color-scheme:light dark;
-/* Text steps and weights */
---t-xs:11px;--t-s:12.5px;--t-m:14px;--t-l:16px;--t-xl:24px;
---w:400;--w-b:600;--w-h:800;
---sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif;
---mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
-/* Corners */
---r-s:6px;--r-m:8px;--r-l:12px;--r-xl:16px;--pill:999px;
-/* Space and size steps, by their value in px */
---s-3:3px;--s-4:4px;--s-5:5px;--s-6:6px;--s-7:7px;--s-8:8px;--s-9:9px;--s-10:10px;
---s-11:11px;--s-12:12px;--s-13:13px;--s-14:14px;--s-15:15px;--s-16:16px;--s-18:18px;
---s-20:20px;--s-22:22px;--s-24:24px;--s-26:26px;--s-28:28px;--s-30:30px;--s-32:32px;
---s-34:34px;--s-36:36px;--s-38:38px;--s-40:40px;--s-42:42px;--s-44:44px;--s-48:48px;
---s-52:52px;--s-56:56px;--s-64:64px;--s-68:68px;--s-70:70px;--s-90:90px;--s-96:96px;
---s-100:100px;--s-104:104px;--s-168:168px;--s-180:180px;--s-210:210px;--s-214:214px;
---s-216:216px;--s-300:300px;--s-400:400px;--s-460:460px;
+:root {
+  color-scheme: light dark;
+  /* Text steps and weights */
+  --t-xs: 11px;
+  --t-s: 12.5px;
+  --t-m: 14px;
+  --t-l: 16px;
+  --t-xl: 24px;
+  --w: 400;
+  --w-b: 600;
+  --w-h: 800;
+  --sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', system-ui, sans-serif;
+  --mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
+  /* Corners */
+  --r-s: 6px;
+  --r-m: 8px;
+  --r-l: 12px;
+  --r-xl: 16px;
+  --pill: 999px;
+  /* Space and size steps, by their value in px */
+  --s-3: 3px;
+  --s-4: 4px;
+  --s-5: 5px;
+  --s-6: 6px;
+  --s-7: 7px;
+  --s-8: 8px;
+  --s-9: 9px;
+  --s-10: 10px;
+  --s-11: 11px;
+  --s-12: 12px;
+  --s-13: 13px;
+  --s-14: 14px;
+  --s-15: 15px;
+  --s-16: 16px;
+  --s-18: 18px;
+  --s-20: 20px;
+  --s-22: 22px;
+  --s-24: 24px;
+  --s-26: 26px;
+  --s-28: 28px;
+  --s-30: 30px;
+  --s-32: 32px;
+  --s-34: 34px;
+  --s-36: 36px;
+  --s-38: 38px;
+  --s-40: 40px;
+  --s-42: 42px;
+  --s-44: 44px;
+  --s-48: 48px;
+  --s-52: 52px;
+  --s-56: 56px;
+  --s-64: 64px;
+  --s-68: 68px;
+  --s-70: 70px;
+  --s-90: 90px;
+  --s-96: 96px;
+  --s-100: 100px;
+  --s-104: 104px;
+  --s-168: 168px;
+  --s-180: 180px;
+  --s-210: 210px;
+  --s-214: 214px;
+  --s-216: 216px;
+  --s-300: 300px;
+  --s-400: 400px;
+  --s-460: 460px;
 }
 
 /* A chosen theme sets the scheme, so light-dark() follows it; auto follows the system. */
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}

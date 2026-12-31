@@ -1,5 +1,5 @@
 {
-  "manifestHash": "66300eec3947528e7af01b5d2ad3fc958c730e3cf53fe5c8e670ef6a7e99de2f",
+  "manifestHash": "41b350c18f68ebcd5b2569ac22a04dbc2ad40575da536b48457a271cf239809b",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -90732,6 +90732,9 @@
     "phase 16 plan": [
       "phase 16 plan"
     ],
+    "phase 16 readable design system": [
+      "phase 16 readable design system"
+    ],
     "phase 16 receiver claim under goal": [
       "phase 16 receiver claim under goal"
     ],
@@ -98690,6 +98693,9 @@
     "progress board design system files": [
       "progress board design system files"
     ],
+    "progress board design system readme": [
+      "progress board design system readme"
+    ],
     "progress board feature catalog": [
       "progress board feature catalog"
     ],
@@ -101521,6 +101527,21 @@
     ],
     "readability refinement": [
       "readability refinement"
+    ],
+    "readable design system": [
+      "readable design system"
+    ],
+    "readable design system goal": [
+      "readable design system goal"
+    ],
+    "readable design system implementation summary": [
+      "readable design system implementation summary"
+    ],
+    "readable design system plan": [
+      "readable design system plan"
+    ],
+    "readable design system tasks": [
+      "readable design system tasks"
     ],
     "readactiveollamaembedderfromdb follow on": [
       "readActiveOllamaEmbedderFromDb follow-on"
@@ -124916,6 +124937,9 @@
     "sk design loop artifact 1 0 6 0": [
       "sk-design-loop-artifact 1.0.6.0"
     ],
+    "sk design loop artifact 1 0 7 0": [
+      "sk-design-loop-artifact 1.0.7.0"
+    ],
     "sk design loop artifact feature catalog references": [
       "sk-design-loop-artifact feature catalog references"
     ],
@@ -124945,6 +124969,9 @@
     ],
     "sk design loop artifact v1 0 6 0": [
       "sk-design-loop-artifact v1.0.6.0"
+    ],
+    "sk design loop artifact v1 0 7 0": [
+      "sk-design-loop-artifact v1.0.7.0"
     ],
     "sk design md generator": [
       "sk design md generator"

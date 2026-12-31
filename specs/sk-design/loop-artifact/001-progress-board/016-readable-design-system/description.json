@@ -1,0 +1,24 @@
+{
+  "level": "1",
+  "specFolder": "sk-design/loop-artifact/001-progress-board/016-readable-design-system",
+  "description": "Nine folders have no README and the other eighteen have a few lines that do not show their picture",
+  "keywords": [
+    "nine",
+    "folders",
+    "readme",
+    "eighteen",
+    "lines",
+    "show",
+    "picture"
+  ],
+  "lastUpdated": "2026-12-31T21:50:41.917Z",
+  "specId": "016",
+  "folderSlug": "readable-design-system",
+  "parentChain": [
+    "sk-design",
+    "loop-artifact",
+    "001-progress-board"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

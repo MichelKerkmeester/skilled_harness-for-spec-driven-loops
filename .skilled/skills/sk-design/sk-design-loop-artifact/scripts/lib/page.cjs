@@ -73,7 +73,17 @@ function read(file) {
   return fs.readFileSync(path.join(SYSTEM, file), 'utf8');
 }
 
-const joinFiles = (files) => files.map((file) => read(file).trimEnd()).join('\n\n');
+// The sources are written for a reader, the page is sent to a browser. Only what stands alone
+// on its lines goes: indentation, empty lines and comments. The code itself is never touched.
+const slim = (text) =>
+  text
+    .replace(/^[ \t]*\/\*[\s\S]*?\*\/[ \t]*$/gm, '')
+    .replace(/^[ \t]*\/\/.*$/gm, '')
+    .replace(/^[ \t]+/gm, '')
+    .replace(/\n{2,}/g, '\n')
+    .trim();
+
+const joinFiles = (files) => files.map((file) => slim(read(file))).join('\n');
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 4. CORE LOGIC
@@ -113,10 +123,10 @@ function joinPage(data, view, options) {
     for (const [key, value] of Object.entries(opts.theme)) {
       if (known.has(key) && typeof value === 'string' && value.trim()) rows.push(key + ':' + value.trim());
     }
-    if (rows.length) tokens = tokens + '\n\n:root{' + rows.join(';') + '}';
+    if (rows.length) tokens = tokens + '\n:root{' + rows.join(';') + '}';
   }
-  const style = [joinFiles(STYLES), opts.css || ''].join('\n\n').trimEnd();
-  const script = [joinFiles(SCRIPTS), opts.js || ''].join('\n\n').trimEnd();
+  const style = [joinFiles(STYLES), slim(opts.css || '')].join('\n').trimEnd();
+  const script = [joinFiles(SCRIPTS), slim(opts.js || '')].join('\n').trimEnd();
   // Data goes in as JSON. Every < is escaped so a note cannot close the script element,
   // and the two line separators are escaped because they break a JS string literal.
   const json = JSON.stringify(data)

@@ -8,12 +8,12 @@ trigger_phrases:
   - "build-previews"
 importance_tier: normal
 contextType: reference
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # sk-design-loop-artifact Scripts
 
-Three commands live here. `board.cjs` keeps the board of a packet, `build-previews.cjs` writes the pages that show the design system and `build-pictures.cjs` draws a picture of each part.
+Three commands live here. `board.cjs` keeps the board of a packet, `build-previews.cjs` writes the pages that show the design system and `build-pictures.cjs` draws the pictures of the design system.
 
 ---
 
@@ -30,7 +30,7 @@ node .skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs <comman
 node .skilled/skills/sk-design/sk-design-loop-artifact/scripts/build-previews.cjs
 node .skilled/skills/sk-design/sk-design-loop-artifact/scripts/build-previews.cjs --check
 
-# draw the picture beside every design part, or beside the parts you name
+# draw every picture of the design system, or those of the folders you name
 node .skilled/skills/sk-design/sk-design-loop-artifact/scripts/build-pictures.cjs [atoms/icon ...]
 ```
 
@@ -49,7 +49,7 @@ The first two need Node and no package. `build-pictures.cjs` and `board.cjs chec
 | [`lib/page.cjs`](./lib/page.cjs) | Joins tokens, parts and data into one page |
 | [`lib/check-page.cjs`](./lib/check-page.cjs) | Checks a finished page in a headless browser |
 | [`build-previews.cjs`](./build-previews.cjs) | Writes the two preview pages |
-| [`build-pictures.cjs`](./build-pictures.cjs) | Draws the picture beside each design part |
+| [`build-pictures.cjs`](./build-pictures.cjs) | Draws the pictures: each part, the tokens, and each view in dark, in light and on a phone |
 
 ---
 
@@ -70,5 +70,5 @@ node --test .skilled/skills/sk-design/sk-design-loop-artifact/scripts/tests/boar
 | Suite | Covers |
 |---|---|
 | `board.test.cjs` | The commands, one case per rule |
-| `guard.test.cjs` | The scan, refused input, broken files, the lock and the previews |
+| `guard.test.cjs` | The scan, refused input, broken files, the lock, the previews and the design READMEs |
 | `records.test.cjs` | How records become states |

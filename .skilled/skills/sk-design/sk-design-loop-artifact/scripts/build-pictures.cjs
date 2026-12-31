@@ -4,8 +4,8 @@
 // ───────────────────────────────────────────────────────────────────
 'use strict';
 
-// Draws the picture beside each part from the two preview pages, in dark, so a picture shows the
-// part as a board draws it. Run build-previews.cjs first. Give part names to draw only those.
+// Draws the pictures of the design system from the two preview pages, so a picture shows a part as
+// a board draws it. Run build-previews.cjs first. Give folder names to draw only those.
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 1. IMPORTS
@@ -26,65 +26,91 @@ const BOARD = 'sample-board.html';
 // The space around a part, so its edge and its focus ring stay in the picture.
 const MARGIN = 16;
 
-// The page, the view and the element of each picture. Without an element the window is drawn.
+// A narrow window as a phone has it. The page then moves its views to the bottom.
+const DESK = { width: 1300, height: 860 };
+const PHONE = { width: 390, height: 844 };
+
+// Three pictures of a whole view: as it opens, in light and on a phone.
+const viewPictures = (view) => ({
+  [`system/pages/${view}/${view}`]: { page: BOARD, view },
+  [`system/pages/${view}/${view}-light`]: { page: BOARD, view, theme: 'light' },
+  [`system/pages/${view}/${view}-phone`]: { page: BOARD, view, size: PHONE },
+});
+
+// The page, the view and the element of each picture, by its path without the ending. Without an
+// element the window is drawn, with a list of elements all of them, and with `whole` the full page. Dark is what a board opens with.
 const PICTURES = {
-  'atoms/base': { page: DESIGN, at: '#specimen-base' },
-  'atoms/icon': { page: DESIGN, at: '#specimen-icons' },
-  'atoms/tag': { page: DESIGN, at: '#specimen-tags' },
-  'atoms/meter': { page: DESIGN, at: '#specimen-meter' },
-  'atoms/button': { page: DESIGN, at: '#specimen-buttons' },
-  'atoms/element': { page: BOARD, view: 'board', at: '.card' },
-  'molecules/card': { page: DESIGN, at: '#specimen-card' },
-  'molecules/line': { page: DESIGN, at: '#specimen-line' },
-  'organisms/lead': { page: BOARD, view: 'overview', at: '.figs' },
-  'organisms/lanes': { page: BOARD, view: 'board', at: '.lanes' },
-  'organisms/panel': { page: BOARD, view: 'board', at: 'dialog', press: '.card' },
-  'organisms/chart': { page: BOARD, view: 'overview', at: '.chart' },
-  'pages/overview': { page: BOARD, view: 'overview' },
-  'pages/board': { page: BOARD, view: 'board' },
-  'pages/list': { page: BOARD, view: 'list' },
-  'pages/graph': { page: BOARD, view: 'graph' },
-  'pages/decisions': { page: BOARD, view: 'decisions' },
-  'pages/router': { page: BOARD, view: 'board', at: '.bar' },
+  'previews/design-system': { page: DESIGN, whole: true },
+  'previews/sample-board': { page: BOARD, view: 'overview', whole: true },
+  'system/tokens/palette': { page: DESIGN, at: '#specimen-colours' },
+  'system/tokens/palette-light': { page: DESIGN, at: '#specimen-colours', theme: 'light' },
+  'system/tokens/sizes': { page: DESIGN, at: '#specimen-sizes' },
+  'system/atoms/base/base': { page: DESIGN, at: '#specimen-base' },
+  'system/atoms/icon/icon': { page: DESIGN, at: '#specimen-icons' },
+  'system/atoms/tag/tag': { page: DESIGN, at: '#specimen-tags' },
+  'system/atoms/meter/meter': { page: DESIGN, at: '#specimen-meter' },
+  'system/atoms/button/button': { page: DESIGN, at: '#specimen-buttons' },
+  'system/atoms/element/element': { page: BOARD, view: 'board', at: '.card' },
+  'system/molecules/card/card': { page: DESIGN, at: '#specimen-card' },
+  'system/molecules/line/line': { page: DESIGN, at: '#specimen-line' },
+  'system/organisms/lead/lead': { page: BOARD, view: 'overview', at: '.figs, .next, .crit, .warn' },
+  'system/organisms/lanes/lanes': { page: BOARD, view: 'board', at: '.lanes' },
+  'system/organisms/panel/panel': { page: BOARD, view: 'board', at: 'dialog', press: '.card' },
+  'system/organisms/chart/chart': { page: BOARD, view: 'overview', at: '.chart' },
+  'system/pages/router/router': { page: BOARD, view: 'board', at: '.bar' },
+  'system/pages/router/router-light': { page: BOARD, view: 'board', at: '.bar', theme: 'light' },
+  ...viewPictures('overview'),
+  ...viewPictures('board'),
+  ...viewPictures('list'),
+  ...viewPictures('graph'),
+  ...viewPictures('decisions'),
 };
+
+// Pages drawn beside each other. More of them gain nothing on a normal laptop.
+const AT_ONCE = 4;
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 3. CORE LOGIC
 // ─────────────────────────────────────────────────────────────────────────────
 
-async function draw(browser, part) {
-  const { page: file, view, at, press, focus } = PICTURES[part];
+async function draw(browser, picture) {
+  const { page: file, view, at, press, whole, theme = 'dark', size = DESK } = PICTURES[picture];
   const page = await browser.newPage({
-    viewport: { width: 1300, height: 860 },
+    viewport: size,
     // A whole view is large enough at one pixel per point. A small part is not.
-    deviceScaleFactor: at ? 2 : 1,
-    colorScheme: 'dark',
+    deviceScaleFactor: at || size === PHONE ? 2 : 1,
+    colorScheme: theme,
     reducedMotion: 'reduce',
   });
   try {
+    await page.addInitScript((t) => localStorage.setItem('board-theme', t), theme);
     await page.goto(pathToFileURL(path.join(ASSETS, 'previews', file)).href + (view ? '#' + view : ''));
     await page.waitForTimeout(150);
     if (press) await page.locator(press).first().click();
-    if (focus) await page.locator(focus).first().focus();
     // Off the page, so nothing is drawn as if the pointer were on it.
     await page.mouse.move(0, 0);
-    const target = path.join(ASSETS, 'system', part, path.basename(part) + '.png');
+    const target = path.join(ASSETS, picture + '.png');
     if (!at) {
-      await page.screenshot({ path: target });
+      await page.screenshot({ path: target, fullPage: Boolean(whole) });
       return;
     }
-    const box = await page.locator(at).first().evaluate((el) => {
+    const box = await page.locator(at).evaluateAll((all, isList) => {
+      const drawn = isList ? all : all.slice(0, 1);
       // Neighbours would show in the margin, so everything but the part is hidden in place.
       document.body.style.visibility = 'hidden';
-      el.style.visibility = 'visible';
-      // A row of examples is as wide as the page. The picture ends with the last example.
-      if (el.matches('.inline')) el.style.width = 'fit-content';
-      const r = el.getBoundingClientRect();
-      return { x: r.x + scrollX, y: r.y + scrollY, width: r.width, height: r.height };
-    });
+      const edges = drawn.map((el) => {
+        el.style.visibility = 'visible';
+        return el.getBoundingClientRect();
+      });
+      const x = Math.min(...edges.map((r) => r.left));
+      const y = Math.min(...edges.map((r) => r.top));
+      const width = Math.max(...edges.map((r) => r.right)) - x;
+      const height = Math.max(...edges.map((r) => r.bottom)) - y;
+      return { x: x + scrollX, y: y + scrollY, width, height };
+    }, at.includes(','));
     const x = Math.max(0, box.x - MARGIN);
     const y = Math.max(0, box.y - MARGIN);
-    const width = Math.min(1300, box.x + box.width + MARGIN) - x;
+    const width = Math.min(size.width, box.x + box.width + MARGIN) - x;
     const height = box.y + box.height + MARGIN - y;
     // The panel is as high as the window and has no page below it.
     if (at === 'dialog') await page.locator(at).screenshot({ path: target });
@@ -96,17 +122,25 @@ async function draw(browser, part) {
 
 async function main() {
   const asked = process.argv.slice(2);
-  const unknown = asked.filter((part) => !Object.hasOwn(PICTURES, part));
-  if (unknown.length) throw new Error('no such part: ' + unknown.join(', ') + '. Known: ' + Object.keys(PICTURES).join(', '));
+  const known = Object.keys(PICTURES);
+  // A name is a picture or a folder with pictures, such as pages/board, with or without system/.
+  const inFolder = (name) => known.filter((k) => ('/' + k + '/').includes('/' + name.replace(/\/+$/, '') + '/'));
+  const unknown = asked.filter((name) => !inFolder(name).length);
+  if (unknown.length) throw new Error('no such picture: ' + unknown.join(', ') + '. Known: ' + known.join(', '));
+  const queue = asked.length ? [...new Set(asked.flatMap(inFolder))] : known;
   const playwright = loadPlaywright();
   const executablePath = playwright && findBrowser(playwright);
   if (!executablePath) throw new Error('no browser is found, so no picture is drawn');
   const browser = await playwright.chromium.launch({ executablePath });
   try {
-    for (const part of asked.length ? asked : Object.keys(PICTURES)) {
-      await draw(browser, part);
-      console.log('drew: ' + part);
-    }
+    const drawNext = async () => {
+      while (queue.length) {
+        const picture = queue.shift();
+        await draw(browser, picture);
+        console.log('drew: ' + picture);
+      }
+    };
+    await Promise.all(Array.from({ length: AT_ONCE }, drawNext));
   } finally {
     await browser.close();
   }

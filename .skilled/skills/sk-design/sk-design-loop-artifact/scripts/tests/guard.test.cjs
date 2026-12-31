@@ -917,6 +917,34 @@ case_('[previews] the stored previews match their parts', () => {
   }
 });
 
+// ---- Every folder of the design system shows itself: a README, its pictures and its functions
+case_('[docs] every design folder has a README with its pictures and functions', () => {
+  const assets = path.join(__dirname, '../../assets');
+  const faults = [];
+  const visit = (dir) => {
+    const names = fs.readdirSync(dir, { withFileTypes: true });
+    for (const d of names) if (d.isDirectory()) visit(path.join(dir, d.name));
+    const at = path.relative(assets, dir);
+    const file = path.join(dir, 'README.md');
+    if (!fs.existsSync(file)) return faults.push(at + ' has no README');
+    const readme = fs.readFileSync(file, 'utf8');
+    const shown = [...readme.matchAll(/!\[[^\]]+\]\(([^)]+)\)/g)].map((m) => path.resolve(dir, m[1]));
+    if (!shown.length) faults.push(at + ' shows no picture');
+    for (const picture of shown) if (!fs.existsSync(picture)) faults.push(at + ' shows a missing picture: ' + path.basename(picture));
+    for (const { name } of names) {
+      if (name.endsWith('.png') && !shown.includes(path.join(dir, name))) faults.push(at + ' does not show ' + name);
+      if (!name.endsWith('.js')) continue;
+      const code = fs.readFileSync(path.join(dir, name), 'utf8');
+      for (const [, fn, arrow] of code.matchAll(/^(?:function (\w+)|const ([\w$]+) = \((?:[^()]|\([^()]*\))*\) =>)/gm)) {
+        if (!readme.includes('`' + (fn || arrow) + '`')) faults.push(at + ' does not name ' + (fn || arrow));
+      }
+    }
+  };
+  visit(path.join(assets, 'system'));
+  visit(path.join(assets, 'previews'));
+  assert.deepStrictEqual(faults, []);
+});
+
 case_('[notes] a wrong phase or a short id is refused with what is meant', async () => {
   const r = space();
   try {

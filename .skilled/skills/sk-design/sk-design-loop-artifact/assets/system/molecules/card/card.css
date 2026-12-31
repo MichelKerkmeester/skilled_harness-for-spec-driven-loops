@@ -1,19 +1,163 @@
-.card{display:flex;flex-direction:column;align-items:stretch;gap:var(--s-5);position:relative;width:100%;padding:var(--s-11) var(--s-12) var(--s-11) var(--s-18);border:1px solid var(--line);border-radius:var(--s-10);background:var(--surface)}
-/* the state is one bar at the left */
-.card::before,.fig[class*=" "]:not(.asks)::before{content:"";position:absolute;left:var(--s-6);top:var(--s-9);bottom:var(--s-9);width:2px;border-radius:var(--pill);background:var(--c)}.fig{position:relative}
-/* the bar of a card stands beside its caption line only */
-.card::before{top:var(--s-11);bottom:auto;height:var(--s-20)}
-.agents{display:grid;gap:var(--s-3);margin-top:var(--s-3);padding-top:var(--s-6);border-top:1px solid var(--line);font-size:var(--t-xs);color:var(--muted)}.agents .a{display:flex;flex-wrap:wrap;gap:0 var(--s-6)}.agents b{color:var(--ink-2)}.agents .on{color:var(--running-text)}
-.crew{display:grid;gap:var(--s-8)}.crew li{display:grid;gap:2px;padding:var(--s-9) var(--s-12);border:1px solid var(--line);border-radius:var(--r-m)}.crew span{font-size:var(--t-s);color:var(--ink-2)}.crew .on{color:var(--running-text)}
-.ctop{display:flex;align-items:center;justify-content:space-between;gap:var(--s-6);min-height:var(--s-20)}
-.card .title{font-size:var(--t-s);font-weight:var(--w-h);line-height:1.4;overflow-wrap:anywhere}
-.idline{display:flex;align-items:center;gap:var(--s-5)}.idline .sr{color:var(--ink)}
-.blocker{margin-top:2px;padding:var(--s-6) var(--s-8);border:1px solid var(--line);border-radius:var(--r-s);background:var(--surface-2);color:var(--ink-2);font-size:var(--t-xs)}
-.cnote{font-size:var(--t-xs);color:var(--ink-2)}
-.chips{display:flex;flex-wrap:wrap;gap:var(--s-5);margin-top:var(--s-3)}
-.subs{display:grid;gap:var(--s-4);margin-top:2px;font-size:var(--t-xs);color:var(--ink-2)}.subs>span:first-child{display:flex;justify-content:space-between}
-.deps{display:flex;flex-wrap:wrap;gap:var(--s-3) var(--s-10);margin-top:2px}.deps:empty{display:none}
-.deps{font-size:var(--t-xs);color:var(--ink-2);flex-direction:column}.waits,.state{font-size:var(--t-xs);color:var(--muted)}.state.running{color:var(--ct)}.state.review,.state.ready{color:var(--ink-2)}
-.card.is-next{border-color:var(--gold-line);box-shadow:0 0 0 1px var(--gold)}.card.is-next .tag{background:var(--gold-soft);color:var(--gold-text)}
-.done .card .title,.card.done .title{color:var(--ink-2)}
-.idline{align-items:flex-start}
+/* Card. One item on the board. */
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--s-5);
+  position: relative;
+  width: 100%;
+  padding: var(--s-11) var(--s-12) var(--s-11) var(--s-18);
+  border: 1px solid var(--line);
+  border-radius: var(--s-10);
+  background: var(--surface);
+}
+/* The state is one bar at the left. */
+.card::before,
+.fig[class*=' ']:not(.asks)::before {
+  content: '';
+  position: absolute;
+  left: var(--s-6);
+  top: var(--s-9);
+  bottom: var(--s-9);
+  width: 2px;
+  border-radius: var(--pill);
+  background: var(--c);
+}
+.fig {
+  position: relative;
+}
+/* The bar of a card stands beside its caption line only. */
+.card::before {
+  top: var(--s-11);
+  bottom: auto;
+  height: var(--s-20);
+}
+
+/* Who works on it. */
+.agents {
+  display: grid;
+  gap: var(--s-3);
+  margin-top: var(--s-3);
+  padding-top: var(--s-6);
+  border-top: 1px solid var(--line);
+  font-size: var(--t-xs);
+  color: var(--muted);
+}
+.agents .a {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s-6);
+}
+.agents b {
+  color: var(--ink-2);
+}
+.agents .on {
+  color: var(--running-text);
+}
+.crew {
+  display: grid;
+  gap: var(--s-8);
+}
+.crew li {
+  display: grid;
+  gap: 2px;
+  padding: var(--s-9) var(--s-12);
+  border: 1px solid var(--line);
+  border-radius: var(--r-m);
+}
+.crew span {
+  font-size: var(--t-s);
+  color: var(--ink-2);
+}
+.crew .on {
+  color: var(--running-text);
+}
+.ctop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-6);
+  min-height: var(--s-20);
+}
+.card .title {
+  font-size: var(--t-s);
+  font-weight: var(--w-h);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.idline {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-5);
+}
+.idline .sr {
+  color: var(--ink);
+}
+.blocker {
+  margin-top: 2px;
+  padding: var(--s-6) var(--s-8);
+  border: 1px solid var(--line);
+  border-radius: var(--r-s);
+  background: var(--surface-2);
+  color: var(--ink-2);
+  font-size: var(--t-xs);
+}
+.cnote {
+  font-size: var(--t-xs);
+  color: var(--ink-2);
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-5);
+  margin-top: var(--s-3);
+}
+.subs {
+  display: grid;
+  gap: var(--s-4);
+  margin-top: 2px;
+  font-size: var(--t-xs);
+  color: var(--ink-2);
+}
+.subs > span:first-child {
+  display: flex;
+  justify-content: space-between;
+}
+.deps {
+  display: flex;
+  flex-direction: column;
+  flex-wrap: wrap;
+  gap: var(--s-3) var(--s-10);
+  margin-top: 2px;
+  color: var(--ink-2);
+  font-size: var(--t-xs);
+}
+.deps:empty {
+  display: none;
+}
+.waits,
+.state {
+  font-size: var(--t-xs);
+  color: var(--muted);
+}
+.state.running {
+  color: var(--ct);
+}
+.state.review,
+.state.ready {
+  color: var(--ink-2);
+}
+
+/* The item to do next is the one card with a stronger edge. */
+.card.is-next {
+  border-color: var(--gold-line);
+  box-shadow: 0 0 0 1px var(--gold);
+}
+.card.is-next .tag {
+  background: var(--gold-soft);
+  color: var(--gold-text);
+}
+.done .card .title,
+.card.done .title {
+  color: var(--ink-2);
+}

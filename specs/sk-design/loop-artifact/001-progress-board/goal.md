@@ -69,16 +69,16 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:binding -->
 ## 2. BINDING
 
-**Read the child goal before working a phase.** Each binds as if written here. The closed phases 001 to 008 keep theirs in their folder.
+**Read the child goal before working a phase.** Each binds as if written here. Phases 001 to 010 are closed.
 
 | Phase | Goal document |
 |-------|---------------|
-| 010-board-redesign | `010-board-redesign/goal.md` |
 | 011-board-data-from-records | `011-board-data-from-records/goal.md` |
 | 012-board-design-system | `012-board-design-system/goal.md` |
 | 013-one-command-board | `013-one-command-board/goal.md` |
 | 014-token-proof-and-docs | `014-token-proof-and-docs/goal.md` |
 | 015-design-system-build-loop | `015-design-system-build-loop/goal.md` |
+| 016-readable-design-system | `016-readable-design-system/goal.md` |
 
 **Precedence.** Decisions above outrank child detail. Child detail outranks any
 summary of it. Name a conflict rather than resolving it silently.

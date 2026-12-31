@@ -1,13 +1,126 @@
-*{box-sizing:border-box;margin:0}html{-webkit-text-size-adjust:100%}[hidden]{display:none!important}
-body{min-height:100vh;background:var(--canvas);color:var(--ink);font:var(--w) var(--t-m)/1.45 var(--sans);-webkit-font-smoothing:antialiased}
-button,select,input{font:inherit;color:inherit}button{background:none;border:0;padding:0;text-align:left;cursor:pointer}
-a{color:inherit;text-decoration:none}ul,ol{list-style:none;padding:0}b,strong,dt,th{font-weight:var(--w-b)}
-h1,h2,h3{font-size:var(--t-m);font-weight:var(--w-b);line-height:1.3;letter-spacing:-.01em}
-:focus-visible{outline:2px solid var(--accent);outline-offset:2px}main:focus{outline:0}
-.mono{font:var(--w) var(--t-xs)/1.4 var(--mono);color:var(--muted);font-variant-numeric:tabular-nums}
-.muted{color:var(--ink-2)}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-/* the boxes a done item still has open: a warning in the muted waiting tone, words only */
-.opencount{font-size:var(--t-xs);color:var(--waiting-text)}
-.waiting{--c:var(--waiting);--ct:var(--waiting-text);--soft:var(--waiting-soft)}.ready{--c:var(--ready);--ct:var(--ready-text);--soft:var(--ready-soft)}.running{--c:var(--running);--ct:var(--running-text);--soft:var(--running-soft)}.review{--c:var(--review);--ct:var(--review-text);--soft:var(--review-soft)}.trouble{--c:var(--trouble);--ct:var(--trouble-text);--soft:var(--trouble-soft)}.done{--c:var(--done);--ct:var(--done-text);--soft:var(--done-soft)}
-.t{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.phead h2,.node .title,.link .t{overflow-wrap:anywhere}
+/* Base. The reset, the page font and the classes that hand a part its state colour. */
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+}
+[hidden] {
+  display: none !important;
+}
+body {
+  min-height: 100vh;
+  background: var(--canvas);
+  color: var(--ink);
+  font: var(--w) var(--t-m)/1.45 var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+button,
+select,
+input {
+  font: inherit;
+  color: inherit;
+}
+button {
+  background: none;
+  border: 0;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+ul,
+ol {
+  list-style: none;
+  padding: 0;
+}
+b,
+strong,
+dt,
+th {
+  font-weight: var(--w-b);
+}
+h1,
+h2,
+h3 {
+  font-size: var(--t-m);
+  font-weight: var(--w-b);
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+main:focus {
+  outline: 0;
+}
+.mono {
+  font: var(--w) var(--t-xs)/1.4 var(--mono);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.muted {
+  color: var(--ink-2);
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+/* The boxes a done item still has open: a warning in the muted waiting tone, words only. */
+.opencount {
+  font-size: var(--t-xs);
+  color: var(--waiting-text);
+}
+
+/* A part reads --c, --ct and --soft and never asks which state it shows. */
+.waiting {
+  --c: var(--waiting);
+  --ct: var(--waiting-text);
+  --soft: var(--waiting-soft);
+}
+.ready {
+  --c: var(--ready);
+  --ct: var(--ready-text);
+  --soft: var(--ready-soft);
+}
+.running {
+  --c: var(--running);
+  --ct: var(--running-text);
+  --soft: var(--running-soft);
+}
+.review {
+  --c: var(--review);
+  --ct: var(--review-text);
+  --soft: var(--review-soft);
+}
+.trouble {
+  --c: var(--trouble);
+  --ct: var(--trouble-text);
+  --soft: var(--trouble-soft);
+}
+.done {
+  --c: var(--done);
+  --ct: var(--done-text);
+  --soft: var(--done-soft);
+}
+
+/* One line that ends in dots. */
+.t {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.phead h2,
+.node .title,
+.link .t {
+  overflow-wrap: anywhere;
+}

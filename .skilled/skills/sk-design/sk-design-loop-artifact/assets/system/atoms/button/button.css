@@ -1,4 +1,51 @@
-.btn,.sel,.search{display:inline-flex;align-items:center;justify-content:center;gap:var(--s-6);min-height:var(--s-32);padding:0 var(--s-11);border:1px solid var(--line);border-radius:var(--r-s);background:var(--surface);font-size:var(--t-s);white-space:nowrap}
-.btn.ghost{background:none;border-color:transparent;color:var(--ink-2)}.sq{min-width:var(--s-32);padding:0}
-.sel{padding:0 var(--s-8);max-width:var(--s-180)}
-.search{justify-content:flex-start;flex:1;max-width:var(--s-300);padding:0 0 0 var(--s-10);color:var(--muted)}.search input{flex:1;min-width:0;height:var(--s-30);border:0;background:none;outline:0;color:var(--ink)}.search input::placeholder{color:var(--muted)}.search:focus-within{outline:2px solid var(--accent)}
+/* Buttons, selects and the search field share one height and one border. */
+.btn,
+.sel,
+.search {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-6);
+  min-height: var(--s-32);
+  padding: 0 var(--s-11);
+  border: 1px solid var(--line);
+  border-radius: var(--r-s);
+  background: var(--surface);
+  font-size: var(--t-s);
+  white-space: nowrap;
+}
+.btn.ghost {
+  background: none;
+  border-color: transparent;
+  color: var(--ink-2);
+}
+.sq {
+  min-width: var(--s-32);
+  padding: 0;
+}
+.sel {
+  padding: 0 var(--s-8);
+  max-width: var(--s-180);
+}
+.search {
+  justify-content: flex-start;
+  flex: 1;
+  max-width: var(--s-300);
+  padding: 0 0 0 var(--s-10);
+  color: var(--muted);
+}
+.search input {
+  flex: 1;
+  min-width: 0;
+  height: var(--s-30);
+  border: 0;
+  background: none;
+  outline: 0;
+  color: var(--ink);
+}
+.search input::placeholder {
+  color: var(--muted);
+}
+.search:focus-within {
+  outline: 2px solid var(--accent);
+}

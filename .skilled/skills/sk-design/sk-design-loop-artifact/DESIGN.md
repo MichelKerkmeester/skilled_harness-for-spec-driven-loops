@@ -41,7 +41,7 @@ A chosen theme sets `data-theme`, and `light-dark()` follows it. Auto follows th
 
 ## 3. PARTS
 
-A part has a folder with its `.css` file, its `.js` file when it draws something, its README and its picture. The folder and the files share one name, such as `atoms/icon/icon.css`. A layer uses the layers above it in this list and never one below it.
+A part has a folder with its `.css` file, its `.js` file when it draws something, its README and its pictures. The folder and the files share one name, such as `atoms/icon/icon.css`. A layer uses the layers above it in this list and never one below it.
 
 | Layer | Folder | Holds |
 |---|---|---|
@@ -80,7 +80,9 @@ To change a view, open these folders:
 
 ## 5. HOW THE FILES ARE WRITTEN
 
-- A script opens with `'use strict'` and a comment that says what the file is.
+- The code follows the JavaScript style guide of `sk-code-skilled`: the module header, `'use strict'`, numbered sections in a long file and JSDoc on a function that others call.
+- A style file opens with one comment that says what the part is.
+- The joined page drops comments and indentation, so write them for the reader of the source.
 - A comment stands above the code and says why, in the present tense. It never repeats the code, and never names a task, a ticket or a spec folder.
 - A class or function says what it is in whole words. A yes or no name starts with `is` or `has`.
 
@@ -91,6 +93,6 @@ To change a view, open these folders:
 1. Read this file and open the files of the part you change.
 2. Make the change there, by the rules above. A new part also needs its name in `scripts/lib/page.cjs`, a README and a line in `scripts/build-pictures.cjs`.
 3. Run `node .skilled/skills/sk-design/sk-design-loop-artifact/scripts/build-previews.cjs` and open the two previews, in light and dark and on a narrow window.
-4. Run `node .skilled/skills/sk-design/sk-design-loop-artifact/scripts/build-pictures.cjs` to draw the pictures again, or name the changed parts, such as `atoms/icon`. Look at each new picture.
-5. Bring the README of the part up to date when it looks or works in another way.
+4. Run `node .skilled/skills/sk-design/sk-design-loop-artifact/scripts/build-pictures.cjs` to draw the pictures again, or name the changed folders, such as `atoms/icon`. Look at each new picture.
+5. Bring the README of the part up to date when it looks or works in another way. A new part copies the headings of `assets/system/molecules/card/README.md`.
 6. Run `node .skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs check --packet <dir>` on a real board.

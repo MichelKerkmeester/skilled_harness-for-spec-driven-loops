@@ -1,11 +1,11 @@
 {
   "counts": {
     "duplicate-phrase": 37,
-    "missing-frontmatter": 7625,
-    "ok": 22867,
+    "missing-frontmatter": 7634,
+    "ok": 22873,
     "valid-empty-list": 1574
   },
-  "documentsScanned": 32103,
+  "documentsScanned": 32118,
   "ignoredMalformedDocuments": 0,
   "ignoredPaths": [
     {
@@ -17,7 +17,7 @@
     "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/012-mcp-chrome-devtools-readme/context/seats/iter-002/deepseek.extracted.md"
   ],
   "malformedDocuments": 0,
-  "manifestHash": "66300eec3947528e7af01b5d2ad3fc958c730e3cf53fe5c8e670ef6a7e99de2f",
+  "manifestHash": "41b350c18f68ebcd5b2569ac22a04dbc2ad40575da536b48457a271cf239809b",
   "parserVersion": "1.0.0",
   "phraseQuality": {
     "documents": {
@@ -35,7 +35,7 @@
       "folder-token-fallback": 26,
       "generic-workflow-word": 3,
       "numeric-only": 27,
-      "ok": 50229,
+      "ok": 50238,
       "prose-sentence": 24,
       "single-token": 153,
       "stop-word-only": 1,
@@ -4762,6 +4762,24 @@
     {
       "category": "missing-frontmatter",
       "line": 1,
+      "path": ".skilled/skills/sk-design/sk-design-loop-artifact/assets/previews/README.md",
+      "reason": "no opening frontmatter delimiter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 1,
+      "path": ".skilled/skills/sk-design/sk-design-loop-artifact/assets/system/README.md",
+      "reason": "no opening frontmatter delimiter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 1,
+      "path": ".skilled/skills/sk-design/sk-design-loop-artifact/assets/system/atoms/README.md",
+      "reason": "no opening frontmatter delimiter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 1,
       "path": ".skilled/skills/sk-design/sk-design-loop-artifact/assets/system/atoms/base/README.md",
       "reason": "no opening frontmatter delimiter"
     },
@@ -4798,6 +4816,18 @@
     {
       "category": "missing-frontmatter",
       "line": 1,
+      "path": ".skilled/skills/sk-design/sk-design-loop-artifact/assets/system/model/README.md",
+      "reason": "no opening frontmatter delimiter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 1,
+      "path": ".skilled/skills/sk-design/sk-design-loop-artifact/assets/system/molecules/README.md",
+      "reason": "no opening frontmatter delimiter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 1,
       "path": ".skilled/skills/sk-design/sk-design-loop-artifact/assets/system/molecules/card/README.md",
       "reason": "no opening frontmatter delimiter"
     },
@@ -4805,6 +4835,12 @@
       "category": "missing-frontmatter",
       "line": 1,
       "path": ".skilled/skills/sk-design/sk-design-loop-artifact/assets/system/molecules/line/README.md",
+      "reason": "no opening frontmatter delimiter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 1,
+      "path": ".skilled/skills/sk-design/sk-design-loop-artifact/assets/system/organisms/README.md",
       "reason": "no opening frontmatter delimiter"
     },
     {
@@ -4829,6 +4865,12 @@
       "category": "missing-frontmatter",
       "line": 1,
       "path": ".skilled/skills/sk-design/sk-design-loop-artifact/assets/system/organisms/panel/README.md",
+      "reason": "no opening frontmatter delimiter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 1,
+      "path": ".skilled/skills/sk-design/sk-design-loop-artifact/assets/system/pages/README.md",
       "reason": "no opening frontmatter delimiter"
     },
     {
@@ -4865,6 +4907,18 @@
       "category": "missing-frontmatter",
       "line": 1,
       "path": ".skilled/skills/sk-design/sk-design-loop-artifact/assets/system/pages/router/README.md",
+      "reason": "no opening frontmatter delimiter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 1,
+      "path": ".skilled/skills/sk-design/sk-design-loop-artifact/assets/system/preview/README.md",
+      "reason": "no opening frontmatter delimiter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 1,
+      "path": ".skilled/skills/sk-design/sk-design-loop-artifact/assets/system/tokens/README.md",
       "reason": "no opening frontmatter delimiter"
     },
     {

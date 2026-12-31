@@ -1,2 +1,32 @@
-.ic{width:var(--s-15);height:var(--s-15);flex:none;fill:none;stroke:var(--c);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.ic .f{fill:var(--c);stroke:none}.ic .k{stroke:var(--surface)}
-.nav-ic{width:var(--s-15);height:var(--s-15);flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.nav-ic .f{fill:currentColor;stroke:none}
+/* Icons. A state icon reads the state colour, a navigation icon the colour of its text. */
+.ic {
+  width: var(--s-15);
+  height: var(--s-15);
+  flex: none;
+  fill: none;
+  stroke: var(--c);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ic .f {
+  fill: var(--c);
+  stroke: none;
+}
+.ic .k {
+  stroke: var(--surface);
+}
+.nav-ic {
+  width: var(--s-15);
+  height: var(--s-15);
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.nav-ic .f {
+  fill: currentColor;
+  stroke: none;
+}

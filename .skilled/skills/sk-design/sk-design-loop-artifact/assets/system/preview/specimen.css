@@ -1,11 +1,95 @@
 /* The specimen page: one section per part, with a label above each example.
    Added after the parts, so it can rely on every token and class they define. */
-.specimen{display:grid;gap:var(--s-24);padding:var(--s-24)}
-.specimen section{display:grid;gap:var(--s-8)}
-.specimen h2{font-size:var(--t-s);font-weight:var(--w-h);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-.specimen .row{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-12)}
-.specimen .state-demo{display:flex;flex-wrap:wrap;gap:var(--s-8)}
-.specimen .state-demo span{display:inline-flex;align-items:center;gap:var(--s-5);padding:var(--s-4) var(--s-8);border:1px solid var(--line);border-radius:var(--r-s);font-size:var(--t-s)}
-.specimen-meter{width:var(--s-210)}
-.specimen-card{width:var(--s-300)}
-.specimen-line{width:var(--s-460)}
+.specimen {
+  display: grid;
+  gap: var(--s-24);
+  padding: var(--s-24);
+}
+.specimen section {
+  display: grid;
+  gap: var(--s-8);
+}
+.specimen h2 {
+  font-size: var(--t-s);
+  font-weight: var(--w-h);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.specimen .row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-12);
+}
+.specimen .state-demo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-8);
+}
+.specimen .state-demo > span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-5);
+  padding: var(--s-4) var(--s-8);
+  border: 1px solid var(--line);
+  border-radius: var(--r-s);
+  font-size: var(--t-s);
+}
+.specimen-meter {
+  width: var(--s-210);
+}
+/* Cards of unequal height start at one line. */
+.specimen .row:has(.specimen-card) {
+  align-items: flex-start;
+}
+.specimen-card {
+  width: var(--s-300);
+}
+.specimen-line {
+  width: var(--s-460);
+}
+
+/* Tokens, each drawn beside its name. */
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--s-180), 1fr));
+  gap: var(--s-10);
+  width: 100%;
+}
+.swatch {
+  display: flex;
+  align-items: center;
+  gap: var(--s-8);
+}
+.swatch i {
+  flex: none;
+  width: var(--s-40);
+  height: var(--s-28);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-s);
+}
+.specimen code {
+  font: var(--w) var(--t-xs) / 1.4 var(--mono);
+}
+.token-list {
+  flex: 1;
+  align-self: flex-start;
+  display: grid;
+  gap: var(--s-6);
+}
+.token-list > div {
+  display: grid;
+  grid-template-columns: var(--s-56) var(--s-56) auto;
+  align-items: center;
+  justify-content: start;
+}
+.corner {
+  width: var(--s-64);
+  height: var(--s-40);
+  border: 2px solid var(--ink-2);
+}
+.length {
+  height: var(--s-8);
+  background: var(--ready);
+}

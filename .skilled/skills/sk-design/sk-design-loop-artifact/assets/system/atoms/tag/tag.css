@@ -1,5 +1,46 @@
-.tag{display:inline-flex;align-items:center;flex:none;padding:2px var(--s-7);border-radius:var(--r-s);background:var(--soft);color:var(--ct);font-size:var(--t-xs);font-weight:var(--w-b);white-space:nowrap}
-.chip{display:inline-flex;align-items:center;gap:var(--s-5);padding:1px var(--s-7);border:1px solid var(--line);border-radius:var(--r-s);background:var(--surface-2);color:var(--ink-2);font-size:var(--t-xs);white-space:nowrap}
-.chip.outline{background:var(--surface)}
-.count{display:inline-grid;place-items:center;min-width:var(--s-22);padding:1px var(--s-6);border-radius:var(--r-s);background:var(--hover);font:var(--w) var(--t-xs)/1.5 var(--mono);color:var(--ink-2)}
-.kicker{display:flex;align-items:center;gap:var(--s-5);min-width:0;color:var(--muted);font-size:var(--t-xs)}
+/* Tags, chips, counts and kickers. */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  padding: 2px var(--s-7);
+  border-radius: var(--r-s);
+  background: var(--soft);
+  color: var(--ct);
+  font-size: var(--t-xs);
+  font-weight: var(--w-b);
+  white-space: nowrap;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-5);
+  padding: 1px var(--s-7);
+  border: 1px solid var(--line);
+  border-radius: var(--r-s);
+  background: var(--surface-2);
+  color: var(--ink-2);
+  font-size: var(--t-xs);
+  white-space: nowrap;
+}
+.chip.outline {
+  background: var(--surface);
+}
+.count {
+  display: inline-grid;
+  place-items: center;
+  min-width: var(--s-22);
+  padding: 1px var(--s-6);
+  border-radius: var(--r-s);
+  background: var(--hover);
+  font: var(--w) var(--t-xs)/1.5 var(--mono);
+  color: var(--ink-2);
+}
+.kicker {
+  display: flex;
+  align-items: center;
+  gap: var(--s-5);
+  min-width: 0;
+  color: var(--muted);
+  font-size: var(--t-xs);
+}

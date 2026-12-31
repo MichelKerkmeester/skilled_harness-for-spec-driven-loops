@@ -1,12 +1,12 @@
 {
   "level": "1",
   "specFolder": "sk-design/loop-artifact/001-progress-board/015-design-system-build-loop",
-  "description": "Phase 15: design-system-build-loop",
+  "description": "Four phases build on each other",
   "keywords": [
-    "phase",
-    "design-system-build-loop"
+    "four",
+    "phases"
   ],
-  "lastUpdated": "2026-12-31T18:51:46.965Z",
+  "lastUpdated": "2026-12-31T21:48:00.707Z",
   "specId": "015",
   "folderSlug": "design-system-build-loop",
   "parentChain": [

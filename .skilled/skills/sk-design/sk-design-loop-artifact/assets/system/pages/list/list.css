@@ -1,8 +1,112 @@
-.listbox{border:1px solid var(--line);border-radius:var(--r-l);background:var(--surface);overflow:clip}
-.listbox>header{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-10);padding:var(--s-14) var(--s-16)}.listbox h1{width:100%;font-size:var(--t-xl);font-weight:var(--w-h)}.listbox h1 .mono{margin-left:var(--s-10);font-size:var(--t-s)}
-.seg{display:inline-flex;gap:2px;padding:var(--s-3);border-radius:var(--r-m);background:var(--hover)}.seg button,.toggle{display:inline-flex;align-items:center;justify-content:center;gap:var(--s-6);min-height:var(--s-30);padding:0 var(--s-12);border:1px solid transparent;border-radius:var(--r-s);font-weight:var(--w-b);font-size:var(--t-s);color:var(--ink-2)}
-.seg [aria-pressed=true]{background:var(--surface);border-color:var(--line-2);color:var(--ink)}.toggle{min-height:var(--s-36);border-color:var(--line)}.toggle[aria-pressed=true]{background:var(--ready-soft);border-color:var(--ready);color:var(--ready-text)}
-.lgroup h2{border-top:1px solid var(--line);background:var(--surface-2)}.lgroup h2 button{display:flex;align-items:center;gap:var(--s-9);width:100%;min-height:var(--s-38);padding:0 var(--s-16);font-weight:var(--w-h)}.lgroup h2 button:focus-visible{outline-offset:-2px}.lgroup h2 [aria-expanded=false]>.nav-ic{transform:rotate(-90deg)}.lgroup h2 .ic .k{stroke:var(--surface-2)}
-.lrow{display:grid;grid-template-columns:var(--s-15) minmax(0,1fr) auto var(--s-52);gap:var(--s-10);align-items:center;width:100%;min-height:var(--s-40);padding:var(--s-4) var(--s-16);border-top:1px solid var(--line)}.lrow:focus-visible{outline-offset:-2px}
-.lrow .title{overflow-wrap:anywhere}.lrow .tags{display:flex;align-items:center;gap:var(--s-14);justify-content:flex-end}.lrow .date{text-align:right;white-space:nowrap}
-.lrow .title .mono{display:block;font-weight:var(--w)}
+/* List. Rows in groups that fold. */
+.listbox {
+  border: 1px solid var(--line);
+  border-radius: var(--r-l);
+  background: var(--surface);
+  overflow: clip;
+}
+.listbox > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-10);
+  padding: var(--s-14) var(--s-16);
+}
+.listbox h1 {
+  width: 100%;
+  font-size: var(--t-xl);
+  font-weight: var(--w-h);
+}
+.listbox h1 .mono {
+  margin-left: var(--s-10);
+  font-size: var(--t-s);
+}
+
+/* A switch between two choices, also used by the graph. */
+.seg {
+  display: inline-flex;
+  gap: 2px;
+  padding: var(--s-3);
+  border-radius: var(--r-m);
+  background: var(--hover);
+}
+.seg button,
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-6);
+  min-height: var(--s-30);
+  padding: 0 var(--s-12);
+  border: 1px solid transparent;
+  border-radius: var(--r-s);
+  font-weight: var(--w-b);
+  font-size: var(--t-s);
+  color: var(--ink-2);
+}
+.seg [aria-pressed='true'] {
+  background: var(--surface);
+  border-color: var(--line-2);
+  color: var(--ink);
+}
+.toggle {
+  min-height: var(--s-36);
+  border-color: var(--line);
+}
+.toggle[aria-pressed='true'] {
+  background: var(--ready-soft);
+  border-color: var(--ready);
+  color: var(--ready-text);
+}
+.lgroup h2 {
+  border-top: 1px solid var(--line);
+  background: var(--surface-2);
+}
+.lgroup h2 button {
+  display: flex;
+  align-items: center;
+  gap: var(--s-9);
+  width: 100%;
+  min-height: var(--s-38);
+  padding: 0 var(--s-16);
+  font-weight: var(--w-h);
+}
+.lgroup h2 button:focus-visible {
+  outline-offset: -2px;
+}
+.lgroup h2 [aria-expanded='false'] > .nav-ic {
+  transform: rotate(-90deg);
+}
+.lgroup h2 .ic .k {
+  stroke: var(--surface-2);
+}
+.lrow {
+  display: grid;
+  grid-template-columns: var(--s-15) minmax(0, 1fr) auto var(--s-52);
+  gap: var(--s-10);
+  align-items: center;
+  width: 100%;
+  min-height: var(--s-40);
+  padding: var(--s-4) var(--s-16);
+  border-top: 1px solid var(--line);
+}
+.lrow:focus-visible {
+  outline-offset: -2px;
+}
+.lrow .title {
+  overflow-wrap: anywhere;
+}
+.lrow .tags {
+  display: flex;
+  align-items: center;
+  gap: var(--s-14);
+  justify-content: flex-end;
+}
+.lrow .date {
+  text-align: right;
+  white-space: nowrap;
+}
+.lrow .title .mono {
+  display: block;
+  font-weight: var(--w);
+}

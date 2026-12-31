@@ -1,1 +1,12 @@
-.decisions .card{display:block;padding:0}.decisions .card .ask{border:0;padding:var(--s-12)}.decisions .lane>p{margin-bottom:0}
+/* Decisions. A question stands in a card, so the card gives up its own space. */
+.decisions .card {
+  display: block;
+  padding: 0;
+}
+.decisions .card .ask {
+  border: 0;
+  padding: var(--s-12);
+}
+.decisions .lane > p {
+  margin-bottom: 0;
+}
