@@ -518,6 +518,10 @@ describe('chat history verbs', () => {
     const found = chat(world, ['chat', 'manual-ok', '--search', 'DEPLOY']);
     expect(found.status).toBe(0);
     expect(found.stdout).toBe(`standup [the deploy went fine]  2026-12-05T11:00:00Z  human  the deploy went fine\n${telegram.value} [Deploy the docs at noon]  2026-12-05T10:00:00Z  human  @manual-ok Deploy the docs at noon\n`);
+    // A named conversation leaves out the hit in the other chat of the same bot.
+    const limited = chat(world, ['chat', 'manual-ok', '--search', 'DEPLOY', '--conversation', 'standup']);
+    expect(limited.status).toBe(0);
+    expect(limited.stdout).toBe('standup [the deploy went fine]  2026-12-05T11:00:00Z  human  the deploy went fine\n');
     const literal = chat(world, ['chat', 'manual-ok', '--search', '.*', '--json']);
     expect(literal.status).toBe(0);
     const document = JSON.parse(literal.stdout) as { version: number; query: string; hits: Array<{ conversationId: string; message: { id: string } }> };

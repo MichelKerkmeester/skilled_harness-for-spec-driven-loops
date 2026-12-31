@@ -16,6 +16,9 @@ import { performance } from 'node:perf_hooks';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { SEATBELT_NESTED, SEATBELT_ROOT_MISSING, SEATBELT_UNAVAILABLE, buildSeatbeltProfile, gitConfinement, isNestedSandboxFailure, wrapCommand } from '../lib/seatbelt.js';
+import { appendMessage, conversationFile, humanMessage } from '../lib/conversation.js';
+import { searchCommandFor } from '../lib/request-drain.js';
+import { approveBots, botWorld, IDENTITY } from './runner-support.js';
 import { stressIt } from './stress-support.js';
 import { cleanupTemp, isolatedEnv, tempDir, TEST_MARKER_ENV } from './support.js';
 
@@ -234,6 +237,31 @@ describe('wrapper', () => {
     expect(readFileSync(join(cwd, 'inside.txt'), 'utf8')).toBe('in\n');
     expect(existsSync(join(outside, 'planted.txt'))).toBe(false);
     expect(existsSync(join(stateRoot, 'planted.txt'))).toBe(false);
+  });
+
+  darwinIt('the cut note command prints an old line under a profile whose roots exclude the state root', () => {
+    const world = botWorld();
+    approveBots(world);
+    const file = conversationFile(world.stateRoot, IDENTITY, 'old-chat');
+    if (!file.ok) throw new Error(file.reason);
+    for (const message of [
+      humanMessage({ id: 'h1', conversationId: 'old-chat', botId: 'manual-ok', text: 'the old line holds the words to find', by: 'ada', at: new Date('2026-12-05T10:00:00Z') }),
+      humanMessage({ id: 'h2', conversationId: 'old-chat', botId: 'manual-ok', text: 'a newer line', by: 'ada', at: new Date('2026-12-05T10:01:00Z') }),
+    ]) {
+      const appended = appendMessage(file.value, message);
+      if (!appended.ok) throw new Error(appended.reason);
+    }
+    // The command the note names, verbatim, with the placeholder words it carries.
+    const command = searchCommandFor('manual-ok', 'old-chat', world.stateRoot, world.checkoutRoot);
+    // The only writable root is the checkout, so the state root stays readable and unwritable.
+    const built = buildSeatbeltProfile({ roots: [world.checkoutRoot] });
+    if (!built.ok) throw new Error(`${built.reason}: ${built.detail ?? ''}`);
+    const wrapped = wrapCommand({ command: '/bin/sh', args: ['-c', command] }, built.value);
+    const run = spawnSync(wrapped.command, wrapped.args, { cwd: world.checkoutRoot, env: world.env, encoding: 'utf8' });
+
+    expect(run.status, run.stderr).toBe(0);
+    expect(run.stdout).toContain('the old line holds the words to find');
+    expect(run.stdout).not.toContain('a newer line');
   });
 
   darwinIt('resolves symlinked roots: a root named through /tmp still admits a write inside it', () => {

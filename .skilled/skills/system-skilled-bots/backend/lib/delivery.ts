@@ -32,7 +32,7 @@
 
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { isAbsolute, join, relative } from 'node:path';
 
@@ -42,17 +42,17 @@ import { approvalQuestionOf, BATCH_CHAT_REPLY, chatAsk, chatMayHoldPrompt, chatO
 import { readLinks } from './channel-link.js';
 import { enqueueChannel, noticeKey, promptForm, splitChatThread } from './channel-queue.js';
 import { NETWORK_CHANNEL_NAMES, NUMBERED_ANSWERS_ONLY, offersYesNo } from './channel.js';
-import { LOCAL_ONLY } from './definition.js';
+import { definitionPath, LOCAL_ONLY, readDefinition } from './definition.js';
 import { collectAllKnownSecrets, findSecretLiteral, NO_UPDATE_EVIDENCE } from './dispatch.js';
 import { answersOf, batchSecretTexts, itemAction, questionsOf, readNeedsYouItem } from './needs-you.js';
 import { runChange } from './run-changes.js';
 import { AWAITING_DECISION, HANDED_OFF, postRunCausesOf, PROVIDER_UNAVAILABLE, pullRequestLine, readRunRecord, writeRunRecord } from './run-record.js';
-import { deliveryClaimFolder, recordFile, STATE_DIR_MODE, writeGenerationStamp } from './state-root.js';
+import { deliveryClaimFolder, deliveryHoldFolder, deliveryRecentFile, isSafeSegment, recordFile, STATE_DIR_MODE, writeGenerationStamp, writeStateFile } from './state-root.js';
 
 import type { ApprovalChange } from './approval-text.js';
 import type { EscalationTarget } from './channel-approval.js';
 import type { ChannelName, NetworkChannelName } from './channel.js';
-import type { Delivery } from './definition.js';
+import type { Delivery, QuietHours } from './definition.js';
 import type { NeedsYouItem, ParkedQuestion } from './needs-you.js';
 import type { Result } from './repo-config.js';
 import type { DeliveryEntry, DeliveryState, RunExit, RunRecord } from './run-record.js';
@@ -161,6 +161,12 @@ export interface DeliverInput {
   checkoutRoot?: string | null;
   /** The bot's escalation time, when it opts in. A parked question then reaches its later chat targets one at a time. */
   escalateAfterMs?: number | null;
+  /** The delivery settings in force for this pass. Absent leaves both windows off. */
+  delivery?: Delivery | null;
+  /** The request's reply target. A run that has one passes both windows. */
+  replyTarget?: string | null;
+  /** The clock this pass reads. Tests set it to prove window edges without waiting. */
+  now?: Date;
   /** The host platform, which decides whether a desktop target can be shown; tests pass a stub. Defaults to this process's own. */
   platform?: NodeJS.Platform;
 }
@@ -170,6 +176,13 @@ export interface DeliverOutcome {
   record: RunRecord;
   /** How many senders this pass called. */
   sends: number;
+  /** True when a quiet window kept every queued entry and wrote its hold file. */
+  held?: boolean;
+}
+
+/** What a release pass needs beside the delivery inputs, with the current checkout required. */
+export interface ReleaseHeldInput extends Omit<DeliverInput, 'runId' | 'delivery' | 'replyTarget' | 'checkoutRoot' | 'escalateAfterMs'> {
+  checkoutRoot: string;
 }
 
 interface ClaimFile {
@@ -180,6 +193,11 @@ interface ClaimFile {
   state: DeliveryState;
   evidence: string | null;
   at: string;
+}
+
+interface RecentNotice {
+  fingerprint: string;
+  sentAt: string;
 }
 
 // ───────────────────────────────────────────────────────────────────
@@ -522,6 +540,74 @@ function claim(path: string, body: ClaimFile): ClaimFile | null {
   }
 }
 
+const REPEAT_WINDOW_EVIDENCE = 'repeat-window';
+
+function clockMinutes(value: string): number {
+  const [hour, minute] = value.split(':').map(Number);
+  return (hour ?? 0) * 60 + (minute ?? 0);
+}
+
+/** Read the wall-clock minute in the declared zone, or in the host zone when none is declared. */
+function wallClockMinutes(now: Date, timeZone: string | undefined): number {
+  const parts = new Intl.DateTimeFormat('en-US', { timeZone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(now);
+  const hour = Number(parts.find((part) => part.type === 'hour')?.value);
+  const minute = Number(parts.find((part) => part.type === 'minute')?.value);
+  return hour * 60 + minute;
+}
+
+/** The end minute is outside the window, and a window whose start is later wraps midnight. */
+export function insideQuietHours(quiet: QuietHours, now: Date): boolean {
+  const minute = wallClockMinutes(now, quiet.timeZone);
+  const from = clockMinutes(quiet.from);
+  const to = clockMinutes(quiet.to);
+  return from < to ? minute >= from && minute < to : minute >= from || minute < to;
+}
+
+/** Hash only the fields that make two completed notices the same news. Answer text and worktree lines stay out. */
+function sameNewsFingerprint(record: RunRecord): string {
+  const news = JSON.stringify({
+    botId: record.identity.botId,
+    outcome: outcomeWord(record),
+    reason: record.exit.reason,
+    pullRequest: record.evidence.pullRequest?.url ?? null,
+  });
+  return createHash('sha256').update(news).digest('hex');
+}
+
+/** The marker of one held run, named by its run id alone and holding no settings. */
+function holdPath(stateRoot: string, identity: string, runId: string): string {
+  return join(deliveryHoldFolder(stateRoot, identity), runId);
+}
+
+/** A damaged recent file reads as no history, so it can never suppress a notice. */
+function readRecentNotices(path: string): RecentNotice[] {
+  try {
+    const value = JSON.parse(readFileSync(path, 'utf8')) as { notices?: unknown };
+    if (!Array.isArray(value.notices)) return [];
+    return value.notices.filter((entry): entry is RecentNotice => {
+      if (typeof entry !== 'object' || entry === null) return false;
+      const row = entry as Record<string, unknown>;
+      return typeof row.fingerprint === 'string' && /^[0-9a-f]{64}$/.test(row.fingerprint) && typeof row.sentAt === 'string' && Number.isFinite(Date.parse(row.sentAt));
+    });
+  } catch {
+    return [];
+  }
+}
+
+function recentIsFresh(notice: RecentNotice, now: Date, repeatWindowMs: number): boolean {
+  const age = now.getTime() - Date.parse(notice.sentAt);
+  return age >= 0 && age < repeatWindowMs;
+}
+
+/** Record confirmed news after its send, and prune what the window has aged out. */
+function recordRecent(stateRoot: string, identity: string, botId: string, fingerprint: string, now: Date, repeatWindowMs: number): void {
+  const path = deliveryRecentFile(stateRoot, identity, botId);
+  const earlier = readRecentNotices(path);
+  const notices = earlier.filter((notice) => notice.fingerprint !== fingerprint && recentIsFresh(notice, now, repeatWindowMs));
+  notices.push({ fingerprint, sentAt: now.toISOString() });
+  writeStateFile(path, { notices });
+}
+
 /**
  * Send every `queued` entry of a run's record once. Each send is claimed
  * and recorded as `claimed` before the sender runs, then recorded with its
@@ -537,7 +623,45 @@ export function deliverRecord(input: DeliverInput): Result<DeliverOutcome> {
   const record = read.value.record;
   const senders = input.senders ?? DEFAULT_SENDERS;
   const env = input.env ?? process.env;
+  const now = input.now ?? new Date();
+  const delivery = input.delivery ?? null;
+  const windows = delivery?.mode === 'targets' ? delivery : null;
+  const completed = outcomeWord(record) === 'completed' && (input.replyTarget ?? null) === null;
+  const fingerprint = completed && windows?.repeatWindowMs !== undefined ? sameNewsFingerprint(record) : null;
+
+  // A rewrite the record refuses or that throws is noted in the claim file, which
+  // stays the authority on what was sent, rather than dropped unseen.
+  const persist = (): string | null => {
+    try {
+      const written = writeRunRecord(input.stateRoot, record);
+      return written.ok ? null : `${written.reason}${written.detail !== undefined ? ` (${written.detail})` : ''}`;
+    } catch (error: unknown) {
+      return error instanceof Error ? error.message : String(error);
+    }
+  };
+
   if (!record.delivery.some((entry) => entry.state === 'queued')) return { ok: true, value: { record, sends: 0 } };
+  if (completed && windows !== null) {
+    if (windows.quietHours !== undefined && insideQuietHours(windows.quietHours, now)) {
+      // The marker is named by the run id and holds no settings. A name that is no safe segment is skipped.
+      if (isSafeSegment(input.runId)) writeStateFile(holdPath(input.stateRoot, input.identity, input.runId), {});
+      return { ok: true, value: { record, sends: 0, held: true } };
+    }
+    if (windows.repeatWindowMs !== undefined && fingerprint !== null) {
+      const recent = readRecentNotices(deliveryRecentFile(input.stateRoot, input.identity, record.identity.botId));
+      if (recent.some((notice) => notice.fingerprint === fingerprint && recentIsFresh(notice, now, windows.repeatWindowMs as number))) {
+        for (const entry of record.delivery) {
+          if (entry.state !== 'queued') continue;
+          entry.state = 'not-attempted';
+          entry.evidence = REPEAT_WINDOW_EVIDENCE;
+        }
+        const failed = persist();
+        if (failed !== null) return { ok: false, reason: 'record-write-failed', detail: failed };
+        writeGenerationStamp(input.stateRoot, input.identity);
+        return { ok: true, value: { record, sends: 0 } };
+      }
+    }
+  }
 
   let item: NeedsYouItem | null = null;
   const itemId = record.delivery.find((entry) => entry.itemId !== undefined)?.itemId;
@@ -561,16 +685,6 @@ export function deliverRecord(input: DeliverInput): Result<DeliverOutcome> {
   const secret = allKnown.ok ? findSecretLiteral(checked, allKnown.value) : null;
   mkdirSync(deliveryClaimFolder(input.stateRoot, input.identity), { recursive: true, mode: STATE_DIR_MODE });
 
-  // A rewrite the record refuses or that throws is noted in the claim file, which
-  // stays the authority on what was sent, rather than dropped unseen.
-  const persist = (): string | null => {
-    try {
-      const written = writeRunRecord(input.stateRoot, record);
-      return written.ok ? null : `${written.reason}${written.detail !== undefined ? ` (${written.detail})` : ''}`;
-    } catch (error: unknown) {
-      return error instanceof Error ? error.message : String(error);
-    }
-  };
   const withWriteFailure = (evidence: string | null, failures: string[]): string | null =>
     failures.length === 0 ? evidence : [evidence, `record write failed: ${failures.join('; ')}`].filter((part) => part !== null).join('; ');
 
@@ -579,6 +693,7 @@ export function deliverRecord(input: DeliverInput): Result<DeliverOutcome> {
   const change = (): ApprovalChange | null => (measured ??= { change: runChange(input.stateRoot, record, { env }) }).change;
 
   let sends = 0;
+  let confirmed = false;
   // The record names where a desktop target went before anything is sent, so a pass that stops early still says so.
   let changed = resolveDesktopEntries(record.delivery, input.stateRoot, input.identity, input.platform ?? process.platform);
   if (changed) persist();
@@ -654,6 +769,7 @@ export function deliverRecord(input: DeliverInput): Result<DeliverOutcome> {
             // The entry reads queued until the drain writes its final state, so no reader sees a prompt as delivered before the platform took it.
             entry.state = state === 'delivered' || state === 'failed' || state === 'unknown' ? state : 'queued';
             entry.evidence = key;
+            if (entry.state === 'queued' || entry.state === 'delivered') confirmed = true;
             if (!holdsNothing && !holderQueued && chatMayHoldPrompt(input.stateRoot, input.identity, { channel: entry.channel, conversation })) {
               holderQueued = true;
               firstHolder = { channel: entry.channel, conversation };
@@ -719,6 +835,7 @@ export function deliverRecord(input: DeliverInput): Result<DeliverOutcome> {
         entry.evidence = `sender threw: ${error instanceof Error ? error.message : String(error)}`;
       }
     }
+    if (entry.state === 'attempted' || entry.state === 'delivered') confirmed = true;
     const finalWrite = persist();
     if (finalWrite !== null) failures.push(`as ${entry.state}: ${finalWrite}`);
     writeStateAtomic(path, { ...claimBody, state: entry.state, evidence: withWriteFailure(entry.evidence, failures), at: new Date().toISOString() } satisfies ClaimFile);
@@ -741,5 +858,53 @@ export function deliverRecord(input: DeliverInput): Result<DeliverOutcome> {
   }
   // One stamp per pass, so a status index sees the delivery transitions.
   if (changed) writeGenerationStamp(input.stateRoot, input.identity);
+  if (fingerprint !== null && confirmed && windows?.repeatWindowMs !== undefined) {
+    recordRecent(input.stateRoot, input.identity, record.identity.botId, fingerprint, now, windows.repeatWindowMs);
+  }
   return { ok: true, value: { record, sends } };
+}
+
+/**
+ * Release each due hold through the normal delivery path. A marker is named by its run id and holds
+ * no settings, so the run record names the bot and the current definition decides the windows.
+ * Run ids sort by their start second, so name order releases the oldest hold first.
+ * A marker is removed only after its delivery finishes, so a later pass can finish an interrupted
+ * release. A run record that is gone loses its marker, a bot whose BOT.md is gone has no window in
+ * force and sends, and any other refusal keeps its marker. One bad hold never stops the others.
+ * This pass never throws to its caller.
+ */
+export function releaseHeldNotices(input: ReleaseHeldInput): void {
+  const folder = deliveryHoldFolder(input.stateRoot, input.identity);
+  let names: string[];
+  try {
+    names = readdirSync(folder);
+  } catch {
+    return;
+  }
+  for (const name of names.sort()) {
+    // A name that is no safe segment is not a hold of this folder.
+    if (!isSafeSegment(name)) continue;
+    const path = join(folder, name);
+    try {
+      const read = readRunRecord(input.stateRoot, input.identity, name);
+      if (!read.ok) {
+        // A run record that is gone has nothing left to send. Any other refusal keeps the marker.
+        if (read.reason === 'record-missing') rmSync(path, { force: true });
+        continue;
+      }
+      const botId = read.value.record.identity.botId;
+      if (!isSafeSegment(botId)) continue;
+      const definition = readDefinition(definitionPath(input.checkoutRoot, botId));
+      // A bot whose BOT.md is gone has no window in force, so its notice sends. A BOT.md that does
+      // not parse or that fails to read for another reason keeps its marker.
+      if (!definition.ok && definition.reason !== 'definition-missing') continue;
+      const delivered = deliverRecord({ ...input, runId: name, delivery: definition.ok ? definition.value.delivery : null, replyTarget: null });
+      if (!delivered.ok || delivered.value.held === true) continue;
+      // A claim still in flight belongs to a pass inside its sender, whose own write finishes the release.
+      if (delivered.value.record.delivery.some((entry) => entry.state === 'claimed')) continue;
+      rmSync(path, { force: true });
+    } catch {
+      // The hold stays for the next pass, and one failure does not fail the run, drain or listener that called here.
+    }
+  }
 }

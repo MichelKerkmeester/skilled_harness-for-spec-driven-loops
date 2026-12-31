@@ -1,7 +1,7 @@
 ---
 title: BOT-219 -- bots list shows every bot once in its most urgent group
 description: This scenario validates status and the inbox for `BOT-219`. It focuses on `bots list` placing every bot once in its most urgent group and on its `--json` and `--state` reads.
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # BOT-219 -- bots list shows every bot once in its most urgent group
@@ -27,7 +27,7 @@ Operators run the exact prompt and command sequence for `BOT-219` and confirm th
 - Objective: Prove `bots list` shows five bots once each in the urgent group for their state.
 - Real user request: `Show me every bot once in its most urgent group.`
 - Prompt: `Show me every bot once in its most urgent group.`
-- Expected execution process: Build five bots. Park one question and fail one run and complete one run and start one long run. Read the board in text and in JSON. Filter the board by state. Stop the long run.
+- Expected execution process: Build five bots. Park one question, fail one run, dismiss the failure notice the failed run parks, complete one run and start one long run. Read the board in text and in JSON. Filter the board by state. Stop the long run.
 - Expected signals: JSON rows in group order with each bot id once and `unique true` and `--state needs_you` with only the parked bot and `--state urgent` with exit 2.
 - Desired user-visible outcome: The operator sees every bot once in the group that needs attention first.
 - Pass/fail: PASS if the five rows land in the five expected groups with no id repeated. FAIL if a bot is missing or doubled or lands in a weaker group. SKIP only when node or git or the SQLite binding is unavailable, naming that blocker.
@@ -68,6 +68,8 @@ git -C "$W/checkout" -c user.email=playbook@example.invalid -c user.name=playboo
 pbots() { HOME="$W/acct" PATH="$STUB_DIR:$(dirname "$NODE"):/usr/bin:/bin" "$NODE" "$BOTS_CLI" "$@" --repo "$W/checkout" --skilled-tree "$W/skilled"; }
 pbots run pb-done; echo "exit=$?"
 pbots run pb-fail; echo "exit=$?"
+NOTICE="$(ls -tr "$W"/state/*/needs-you | tail -1 | sed 's/\.json$//')"; echo "notice: $NOTICE"
+pbots answer "$NOTICE" dismiss; echo "exit=$?"
 pbots run pb-ask; echo "exit=$?"
 pbots run pb-long > "$W/run.log" 2>&1 &
 RUNPID=$!
@@ -85,7 +87,7 @@ rm -rf "$W" && unset -f pbots
 
 ### Expected
 
-- The done run prints `completed` with `exit=0`. The fail run exits 1. The parked run exits 5 and names an item id.
+- The done run prints `completed` with `exit=0`. The fail run exits 1. The fail run parks a failure notice, because a local-only bot has no channel to tell, and the block prints `notice: <item id>` and dismisses it with `exit=0`. The parked run exits 5 and names an item id.
 - The text list prints five lines in group order. They read `needs_you<TAB>pb-ask<TAB>open 1` and `failed<TAB>pb-fail<TAB>open 0<TAB>last failed <at>` and `working<TAB>pb-long<TAB>open 0` and `done<TAB>pb-done<TAB>open 0<TAB>last done <at>` and `idle<TAB>pb-idle<TAB>open 0` with `exit=0`.
 - The JSON summary prints the same five groups in the same order with the same open counts and last states. Its last line reads `rows 5 unique true`.
 - `--state needs_you` prints only the `needs_you` line for pb-ask with `exit=0`. `--state working` prints only the `working` line for pb-long with `exit=0`.

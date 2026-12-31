@@ -55,7 +55,7 @@ function answered(item: NeedsYouItem, text: string): NeedsYouItem {
 }
 
 async function parkAndAnswer(world: BotWorld, botId: string, argsFile: string) {
-  const parked = await runBot(world.input(botId, { buildCommand: recording(argsFile, '[NEEDS-DECISION] Delete the stale notes?\n') }));
+  const parked = await runBot(world.input(botId, { buildCommand: recording(argsFile, 'step 1 done\n[NEEDS-DECISION] Delete the stale notes?\n') }));
   if (parked.kind !== 'awaiting-decision') throw new Error(`expected a parked run, got ${parked.kind}`);
   const item = readNeedsYouItem(world.stateRoot, IDENTITY, parked.itemId);
   if (!item.ok) throw new Error(item.reason);
@@ -90,9 +90,17 @@ describe('resume the harness session for a resumed run', () => {
     const id = sessionIdFor(parked.runId);
     expect(sessionOf(world, parked.runId)).toEqual({ kind: 'cli-pi', id, resumed: false });
 
-    const resumed = await runBot(world.input('pi-park', { buildCommand: recording(argsFile, 'Kept the notes.'), request: { kind: 'resume', requestId: 'rq-resume-pi', itemId: parked.itemId } }));
+    let prompt = '';
+    const buildCommand: CommandBuilder = (input) => {
+      prompt = input.prompt;
+      return recording(argsFile, 'Kept the notes.')(input);
+    };
+    const resumed = await runBot(world.input('pi-park', { buildCommand, request: { kind: 'resume', requestId: 'rq-resume-pi', itemId: parked.itemId } }));
     expect(resumed.kind).toBe('completed');
     expect(sessionOf(world, resumed.runId)).toEqual({ kind: 'cli-pi', id, resumed: true });
+    // The reopened session holds the parked work itself, so the prompt does not repeat it.
+    expect(prompt).toContain('Answer: keep them');
+    expect(prompt).not.toContain('step 1 done');
     const [first, second] = argLists(argsFile);
     // The session flag goes before the prompt, which stays the last argument.
     expect(first).toEqual(['--session-id', id, 'PROMPT']);

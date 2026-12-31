@@ -59,8 +59,8 @@
     "entities": [],
     "causal_summary": "A bot on a schedule runs every slot even when the number it checks is fine",
     "created_at": "2026-12-30T07:02:05Z",
-    "last_save_at": "2026-12-30T07:27:39.487Z",
-    "save_lineage": "graph_only",
+    "last_save_at": "2026-12-31T00:30:37.350Z",
+    "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
@@ -69,13 +69,13 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:f5376ebb9b5ee08af949de9d1a6356766ccf9d3fbc90db96616064c2893e322f",
+    "source_fingerprint": "sha256:c6e49a2fe925704d4c2a4decaaa289248b57bf4257b57954e500f98060a175d1",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "35e693f0daf9f4157721ae15748bb52c1de0411ef36a2232b3c3b44ea8ff597c",
       "plan.md": "3d795b1971e4b95abe62c81109645d741f7f690a20920ec97c91b55ac469daa4",
       "tasks.md": "583befd9cb2d56ea469ac5337ee56b69476ac5e24062dae34a1d1aca1e3b47a5",
-      "implementation-summary.md": "fba25f333ad143f3f7b582d153a6b3e4efef5122669c0354dbdcd830fbbad54c"
+      "implementation-summary.md": "b63a64026c6eec2879bc10fafab95c018dcae6b207d801ca214ae3fe540b2c74"
     },
     "last_active_child_id": null,
     "last_active_at": null

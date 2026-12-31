@@ -30,24 +30,28 @@
       "goal",
       "implementation",
       "summary",
-      "yourvaluehere",
-      "broken"
+      "eight",
+      "scenarios"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
-      "implementation-summary.md"
+      "implementation-summary.md",
+      "scratch/brief.md",
+      "scratch/review.md",
+      "scratch/runs.md",
+      ".skilled/bin/bots.cjs"
     ],
     "entities": [],
-    "causal_summary": "[YOURVALUEHERE: What is broken, missing, or inefficient? 2-3 sentences describing the specific pain point.]",
+    "causal_summary": "The eight scenarios all need the server of the operator, and four of them start a paid model run",
     "created_at": "2026-12-30T19:27:21Z",
-    "last_save_at": "2026-12-30T19:27:27.775Z",
-    "save_lineage": "graph_only",
+    "last_save_at": "2026-12-30T21:20:15.139Z",
+    "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
@@ -57,13 +61,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:39ce286046bb3a5adbb5c2c7bf9e9d297d254803924f95a4edde02bca69a71fd",
+    "source_fingerprint": "sha256:b94c4f275c23d005aba378527fc117af064169e0b1275ceabbe9682fedf52734",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "b6043b81b2719eb4623810ea21143aabdbacb2ec38a4d17eb1284968ba284658",
-      "plan.md": "e8f03d33d6f0dd6142f4b33a55fa91f2340fa4b2a9d0048a6b3c43069373cc6e",
-      "tasks.md": "61c13b4dad41cf6ebf893ff27d6740a81623290a2e1356b481ffaedac9ad028e",
-      "implementation-summary.md": "a0d6b2b95c669b13279a5a4dfeb0fa9ddd1baae8d95c1d921da7c8075f4054f0"
+      "spec.md": "658dedcc76f79e6692a20ae4dd4f5bf85f889bbe420f8e389c90c73297d65b3d",
+      "plan.md": "65fa1a09ddbb670d53d7b3b287cdf11138f6c110f05a45932e1d37d433c79c87",
+      "tasks.md": "a6ef19b3d89db89031097b21437c296488979e867eac4178b36f35474c35c3b5",
+      "implementation-summary.md": "5d564368a2e7c69a87544eb47a852ec96c835fbac8c24a71e5eaa81af0858e71"
     },
     "last_active_child_id": null,
     "last_active_at": null

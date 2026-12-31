@@ -1,7 +1,7 @@
 ---
 title: "BOT-091 -- A request for a busy bot waits for the bot instead of going to quarantine"
 description: "This scenario validates the request queue for `BOT-091`. It focuses on a request queued while the bot is inside another run being deferred with no attempt counted until the bot is free, then run by a later drain."
-version: 1.0.8.0
+version: 1.0.9.0
 ---
 
 # BOT-091 -- A request for a busy bot waits for the bot instead of going to quarantine
@@ -80,6 +80,7 @@ cat "$W"/state/*/requests/inbox/*.json
 pbots drain; echo "exit=$?"
 # 6. Wait for the first run, let the wait pass, then drain a third time.
 wait "$RUN"
+cat "$W/run.log"
 sleep 35
 pbots drain; echo "exit=$?"
 ls "$W"/state/*/requests/inbox "$W"/state/*/requests/done "$W"/state/*/requests/quarantine

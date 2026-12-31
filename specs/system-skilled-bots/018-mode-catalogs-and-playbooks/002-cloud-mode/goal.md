@@ -1,13 +1,13 @@
 ---
 title: "Goal: Phase 2: cloud-mode"
-description: "The durable directive this packet executes against and the criteria that decide when it is done."
+description: "The cloud mode of the bots skill gets the feature pages and the free test scenarios it lacks today."
 trigger_phrases:
   - "cloud mode goal"
 importance_tier: "important"
 contextType: "planning"
 _memory:
   continuity:
-    packet_pointer: "scaffold/002-cloud-mode"
+    packet_pointer: "system-skilled-bots/018-mode-catalogs-and-playbooks/002-cloud-mode"
     last_updated_at: "2026-12-30T19:27:22Z"
     last_updated_by: "scaffold"
     recent_action: "Authored the durable directive"
@@ -16,7 +16,7 @@ _memory:
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
-      session_id: "[SESSION-ID]"
+      session_id: "scaffold-002-cloud-mode"
       parent_session_id: null
     completion_pct: 0
     open_questions: []
@@ -32,9 +32,8 @@ _memory:
 
 <!-- ANCHOR:directive -->
 ## 1. DURABLE DIRECTIVE
-<!-- FILL: Write one sentence: what the packet is for, not how. GOOD: Keep only the newest n archives on request. WEAK: Improve the script. -->
 
-**Objective:** [One sentence. What this packet is for. Not how, not progress.]
+**Objective:** The cloud mode shows what it does and how to test it, without a paid run.
 
 ### Decisions
 
@@ -42,27 +41,26 @@ Frozen choices. Changing one is an amendment.
 
 | ID | Decision |
 |----|----------|
-| D1 | [The decision, stated so a reader can tell whether work honors it] |
-
+| D1 | New ids come from BOT-230 to BOT-259 and are never used again. |
+| D2 | Every new scenario is free. It uses `cloud-fake-ssh.cjs`, `cloud-fake-docker.cjs` and `cloud-fake-claude.cjs`. |
+| D3 | A page says only what the code does today. A planned page that the code speaks against is dropped with its reason in the log. |
 <!-- /ANCHOR:directive -->
 
 ---
 
-
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
-<!-- FILL: Write one command-checkable criterion per line. GOOD: `--keep 3` leaves 3 archives in `logs/archive` and exits 0. WEAK: The work is done. -->
 
-- [ ] [A check whose answer is an exit code, a count, or a named artifact]
-- [ ] [Another]
-- [ ] [Another]
+- [x] `find .skilled/skills/system-skilled-bots/skilled-bot-cloud/feature-catalog -mindepth 2 -name '*.md' | wc -l` prints at least 7, and `find .skilled/skills/system-skilled-bots/skilled-bot-cloud/manual-testing-playbook -mindepth 2 -name '*.md' | wc -l` prints at least 16. A worker that drops a planned page because the code or an existing page speaks against it records the reason in `goal.md` section 4.
+- [x] Each new command block ran on the server with `cloud-fake-ssh.cjs`, `cloud-fake-docker.cjs` and `cloud-fake-claude.cjs` and printed what its page expects.
+- [x] Each claim of a new page agrees with the code, checked by a second fresh run and by the lead.
+- [x] `node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/validate-playbook-package.cjs --strict`, `python3 .skilled/skills/sk-doc/sk-create-feature-catalog/scripts/validate_catalog_package.py` and `node .skilled/skills/system-spec-kit/runtime/cli/check-markdown-links.cjs` exit 0.
 <!-- /ANCHOR:completion -->
 
 ---
 
 <!-- ANCHOR:log -->
 ## 4. LOG
-<!-- FILL: Record each step with its command output. Keep this table current. GOOD: T001 Done. `ls logs/archive | wc -l` printed 3. WEAK: Progress is good. -->
 
 Everything below is VOLATILE. It is not part of the directive, it is not copied
 into the objective, and it is expected to grow. Progress, evidence, deviations
@@ -72,11 +70,18 @@ and findings belong here.
 
 | Item | State | Evidence |
 |------|-------|----------|
-| [Item] | [Pending/In Progress/Done] | [Command output, file:line, or artifact] |
+| Plan | Done | `spec.md`, `plan.md` and `tasks.md` are written |
+| Work | Done | Three feature pages and the scenarios BOT-230 to BOT-237 |
+| Review | Done | `scratch/review.md` ends with P0 0, P1 1, P2 1. The lead repaired both |
 
 ### Deviations and findings
 
 | Item | Note |
 |------|------|
-| [What diverged from the directive] | [Why, and what was done instead] |
+| P1 of the review | The catalog index said every word that starts with `cloud` is refused in a bot run. Only the exact first word is |
+| P2 of the review | The block of BOT-237 proves the end state and not the talk. The page says so now |
+| Read of the lead, BOT-237 | The answer of the agent read `then a red line`, and `show` prints `second red line` |
+| Read of the lead, BOT-233 | The page names the free disk it needs. It also said nothing is written before the refusal, and the package does stream into a temp file first |
+| Exit status 7 | Added to the list of the playbook index |
+| Fault in the code, not repaired here | `bots cloud` accepts `--repo` and ignores it, so `bots cloud list --repo <path>` reads the repository of the current folder. `runCloudVerb` in `.skilled/bin/bots.cjs` never passes it on. It is new behaviour and gets its own change |
 <!-- /ANCHOR:log -->

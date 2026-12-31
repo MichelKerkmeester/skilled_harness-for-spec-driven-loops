@@ -31,7 +31,7 @@
       "goal",
       "implementation",
       "summary",
-      "yourvaluehere"
+      "new"
     ],
     "importance_tier": "normal",
     "status": "draft",
@@ -41,13 +41,16 @@
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
-      "implementation-summary.md"
+      "implementation-summary.md",
+      ".skilled/skills/system-skilled-bots/feature-catalog/feature-catalog.md",
+      ".skilled/skills/system-skilled-bots/manual-testing-playbook/manual-testing-playbook.md",
+      ".skilled/skills/system-skilled-bots/SKILL.md"
     ],
     "entities": [],
-    "causal_summary": "[YOURVALUEHERE: What is broken, missing, or inefficient? 2-3 sentences describing the specific pain point.]",
+    "causal_summary": "The new pages of phases 002 to 006 change what the hub offers",
     "created_at": "2026-12-30T19:27:26Z",
-    "last_save_at": "2026-12-30T19:27:28.408Z",
-    "save_lineage": "graph_only",
+    "last_save_at": "2026-12-31T00:30:42.066Z",
+    "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
@@ -57,13 +60,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:3db9827cab515977cfe655d5b2c1b5d458cecacba22faae3e2cb021370fc7338",
+    "source_fingerprint": "sha256:a9c935003b7a103be2ab003524189e2e596bf9915c85b8151a2ede071000b93f",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "15b7732c2f60a6de3c1208fd117384c4e1d47e8c8900d591e07c7c9fae4b7d6d",
-      "plan.md": "0d28e57cc4d59d192e2481ab57b0eca918a40c54b63efefdef36c7e3568a5de9",
-      "tasks.md": "2248a7b7d16b40e9b4953397a74cd6be32bed33ef7a930981ad67f9e60e4793b",
-      "implementation-summary.md": "89a3c24a50ab76c87fe0c7aeef753594e249ceba4ec1d176bb53428e589a0cb6"
+      "spec.md": "03f3d4204eefa704401bce90fa4ecd708dc9271e12eb39459e72efa858f063b4",
+      "plan.md": "b66f9c3712e454a26c83e044cbdb166c292cd290e48557168e6990f66931e68e",
+      "tasks.md": "af0df8db2274a65cf4933867b6dffe55c07905ed15367bced57c426db3858414",
+      "implementation-summary.md": "be84ed7361a714fa427e467f7c90659c806144bf5a5b4a01fba2a251841cd308"
     },
     "last_active_child_id": null,
     "last_active_at": null

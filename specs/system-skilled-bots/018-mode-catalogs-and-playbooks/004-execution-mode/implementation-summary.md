@@ -1,24 +1,32 @@
 ---
 title: "Implementation Summary"
-description: "Open with a hook: what changed and why it matters. One paragraph, impact first."
+description: "The execution mode of the bots skill gets the feature pages and the free test scenarios it lacks today."
 trigger_phrases:
   - "execution mode implementation summary"
 importance_tier: "normal"
 contextType: "general"
 _memory:
   continuity:
-    packet_pointer: "scaffold/004-execution-mode"
-    last_updated_at: "2026-12-30T19:27:24Z"
-    last_updated_by: "template-author"
-    recent_action: "Initialized Level 2 template"
-    next_safe_action: "Replace continuity placeholders"
+    packet_pointer: "system-skilled-bots/018-mode-catalogs-and-playbooks/004-execution-mode"
+    last_updated_at: "2026-12-31T00:03:13Z"
+    last_updated_by: "generate-context"
+    recent_action: "Landed the execution pages after their review"
+    next_safe_action: "Review the root indexes in phase 007"
+    packet_purpose: "Purpose: Every feature area of the execution mode has a page and a free scenario for its happy path, an edge case and a refusal or failure."
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-004-execution-mode"
       parent_session_id: null
-    completion_pct: 0
+    session_ref:
+      runtime: "claude"
+      sessionId: "964bcc55-15d5-4e9d-9010-1882f00e329a"
+      workspace: "/Users/michelkerkmeester/MEGA/Development/Skilled"
+      savedAt: "2026-12-31T00:03:13Z"
+      locatorKind: "transcript_path"
+      version: 1
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -32,7 +40,6 @@ _memory:
 
 <!-- ANCHOR:metadata -->
 ## Metadata
-<!-- FILL: Fill the folder name, the completion date and the level. Use the real date. GOOD: `004-rotate-logs-keep`. Completed 2026-10-24. Level 1. WEAK: Folder: TBD. -->
 
 | Field | Value |
 |-------|-------|
@@ -45,62 +52,55 @@ _memory:
 
 <!-- ANCHOR:what-built -->
 ## What Was Built
-<!-- FILL: Open with the user-visible change in two sentences, then list each changed file. GOOD: `--keep 3` leaves three archives in `logs/archive`. A plain run leaves all ten. WEAK: Implemented the feature. -->
 
-[YOUR_VALUE_HERE: Opening hook: 2-3 sentences on what changed and why it matters. Lead with impact.]
-
-### Phase 4: execution-mode
-
-[What this feature does and why it exists. 1-2 paragraphs. Use direct address.
-Explain what the user gains, not what files you touched.]
+Whoever works on the execution mode can now test what guards a run and what happens to an answer. That covers taking an answer back, holding it, answering several questions, the bar on a run inside a run, the cursor, the stuck judge, the output cap, the retry timeout and a grant that is refused.
 
 ### Files Changed
 
 | File | Action | Purpose |
 |------|--------|---------|
-| [YOUR_VALUE_HERE: path] | [YOUR_VALUE_HERE: Created/Modified/Deleted] | [YOUR_VALUE_HERE: What this change accomplishes] |
+| `.skilled/skills/system-skilled-bots/skilled-bot-execution/feature-catalog/` | Modified | One new page, one new section and their index text |
+| `.skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/` | Modified | BOT-350 to BOT-359, their index rows and nine repaired older pages |
 <!-- /ANCHOR:what-built -->
 
 ---
 
 <!-- ANCHOR:how-delivered -->
 ## How It Was Delivered
-<!-- FILL: Name the commands that proved it and the order they ran. GOOD: Ran `--keep 3` and a plain run, then the suite. All three passed. WEAK: Tested and shipped. -->
 
-[YOUR_VALUE_HERE: How was this tested, verified and shipped? What was the rollout approach?]
+One fresh run on the server wrote the pages and ran the older ones. A second one reviewed them and ran nineteen scenarios again. The lead read the whole diff and repaired the points of the review. The one command block that changed after its last run was run again.
 <!-- /ANCHOR:how-delivered -->
 
 ---
 
 <!-- ANCHOR:decisions -->
 ## Key Decisions
-<!-- FILL: Write one decision per row. Give the reason, not the label. GOOD: Option over environment variable: one run can pick a different count without editing config. WEAK: Used the best approach. -->
 
 | Decision | Why |
 |----------|-----|
-| [YOUR_VALUE_HERE: What was decided] | [YOUR_VALUE_HERE: Active-voice rationale with specific reasoning] |
+| New ids come from BOT-350 to BOT-399 and are never used again. | Set in `goal.md` D1 |
+| Every new scenario is free. It uses `stub-executor`. | Set in `goal.md` D2 |
+| A page says only what the code does today. A planned page that the code speaks against is dropped with its reason in the log. | Set in `goal.md` D3 |
 <!-- /ANCHOR:decisions -->
 
 ---
 
 <!-- ANCHOR:verification -->
 ## Verification
-<!-- FILL: Write one check per row with the exact output. GOOD: `ls logs/archive | wc -l` after `--keep 3`: 3. After a plain run: 10. Suite: PASSED. WEAK: All tests pass. -->
 
 | Check | Result |
 |-------|--------|
-| [YOUR_VALUE_HERE: Validation, lint, tests, manual check] | [YOUR_VALUE_HERE: PASS/FAIL with specifics] |
+| `validate-playbook-package.cjs --strict`, `validate_catalog_package.py` and `check-markdown-links.cjs` | Exit 0 |
+| BOT-350 to BOT-359 | PASS on Linux |
 <!-- /ANCHOR:verification -->
 
 ---
 
 <!-- ANCHOR:limitations -->
 ## Known Limitations
-<!-- FILL: Name one real limit and the workaround. GOOD: `--keep` deletes the older archives for good. Copy `logs/archive/` aside first when a run may cut too deep. WEAK: No limitations. -->
 
-1. **[YOUR_VALUE_HERE: Limitation]** [YOUR_VALUE_HERE: Specific detail with workaround if one exists.]
+1. **No model runs.** The second pass of the pages with `VARIANT=external` needs a signed-in tool and a network. It was not run.
+2. **Linux only.** The new blocks ran in a Linux container. They were not run on a Mac.
+3. **Not run in the lane.** BOT-017 needs a Mac desktop. BOT-197 and BOT-200 need `pnpm`. Their tests passed when started with node.
 <!-- /ANCHOR:limitations -->
-
----
-
 

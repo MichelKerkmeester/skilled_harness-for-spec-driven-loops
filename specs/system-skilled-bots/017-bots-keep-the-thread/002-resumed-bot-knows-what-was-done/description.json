@@ -1,18 +1,22 @@
 {
+  "level": "1",
   "specFolder": "system-skilled-bots/017-bots-keep-the-thread/002-resumed-bot-knows-what-was-done",
   "description": "Phase 2: resumed-bot-knows-what-was-done",
   "keywords": [
     "phase",
     "resumed-bot-knows-what-was-done"
   ],
-  "lastUpdated": "2026-12-30T07:11:42.927Z",
+  "lastUpdated": "2026-12-30T23:18:54.426Z",
   "specId": "002",
   "folderSlug": "resumed-bot-knows-what-was-done",
   "parentChain": [
     "system-skilled-bots",
     "017-bots-keep-the-thread"
   ],
-  "memorySequence": 0,
-  "memoryNameHistory": [],
-  "level": "1"
+  "memorySequence": 3,
+  "memoryNameHistory": [
+    "30-12-26_22-59__started-the-build-in-a-copy-on-the-server.md",
+    "30-12-26_23-32__the-build-and-its-review-are-done-one-p0-stands-a.md",
+    "31-12-26_00-18__the-last-answer-of-a-parked-run-in-a-cold-resumed.md"
+  ]
 }

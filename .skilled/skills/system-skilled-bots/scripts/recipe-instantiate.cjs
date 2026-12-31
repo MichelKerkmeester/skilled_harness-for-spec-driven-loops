@@ -108,6 +108,10 @@ function loadRecipe(recipesDir, name) {
   const folder = join(recipesDir, name);
   const missing = [RECIPE_DEFINITION_FILE, RECIPE_FILE].filter((file) => !existsSync(join(folder, file)));
   if (missing.length > 0) return refuse('recipe-files-missing', missing.join(', '));
+  // A link would let a recipe reach text outside the folder the operator named.
+  for (const step of [folder, join(folder, RECIPE_DEFINITION_FILE), join(folder, RECIPE_FILE)]) {
+    if (lstatSync(step).isSymbolicLink()) return refuse('recipe-is-link', step);
+  }
 
   let text;
   try {

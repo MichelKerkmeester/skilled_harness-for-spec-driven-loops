@@ -247,9 +247,10 @@ const USAGE = [
   '                 give one conversation the title its list shows; without one a',
   '                 conversation is called by its first message. A reset, a delete or',
   '                 a prune drops the title with the conversation',
-  '  chat <id> --search <text> [--json]',
+  '  chat <id> --search <text> [--conversation <name>] [--json]',
   '                 print every stored message of the bot\'s conversations that holds',
-  '                 the text, literal and ignoring case, newest first',
+  '                 the text, literal and ignoring case, newest first. With --conversation',
+  '                 the search covers that one conversation only',
   '  chat <id> (--reset | --delete) [--conversation <name>]',
   '                 remove one conversation\'s file; memory is never touched',
   '  chat <id> --prune --older-than <days>',
@@ -909,7 +910,6 @@ function checkChat(ids, options) {
   if (options.rename !== undefined && options.rename.trim() === '') return 'chat --rename needs a title';
   if (options.search !== undefined) {
     if (options.search.trim() === '') return 'chat --search needs some text';
-    if (options.conversation !== undefined) return 'chat --search takes no --conversation';
   }
   // A list names no conversation and sends nothing, so the options that would do either are refused
   // rather than quietly ignored.
@@ -1694,6 +1694,11 @@ async function drainVerb(rt, checkoutRoot, skilledTree, scheduled, resolveEnv) {
   } else {
     // An empty pass would load the runner and the job environment only to report nothing.
     const context = rt.runner.resolveBotContext({ checkoutRoot, skilledTree, env: resolveEnv });
+    if (context.ok) {
+      // The release rides on the context this pass resolved anyway, before the empty queue returns early.
+      const delivery = await runtimeModule('delivery');
+      delivery.releaseHeldNotices({ stateRoot: context.value.stateRoot, identity: context.value.identity, checkoutRoot, env: resolveEnv });
+    }
     const stateRootModule = context.ok ? await runtimeModule('state-root') : null;
     const host = context.ok && stateRootModule !== null ? stateRootModule.readHostResult(context.value.stateRoot) : null;
     if (host !== null && !host.ok) {
@@ -2066,7 +2071,7 @@ async function chatVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv, io = 
   const conversationId = parsed.options.conversation ?? botId;
   // The list names no conversation, so it runs before one is resolved and reads the folder itself.
   if (parsed.options.list === true) return listVerb(rt, context.value, checkoutRoot, botId, parsed.options.json === true);
-  if (parsed.options.search !== undefined) return searchVerb(rt, context.value, checkoutRoot, botId, parsed.options.search, parsed.options.json === true);
+  if (parsed.options.search !== undefined) return searchVerb(rt, context.value, checkoutRoot, botId, parsed.options.search, parsed.options.json === true, parsed.options.conversation);
   if (parsed.options.prune === true) return pruneVerb(rt, context.value, botId, Number(parsed.options['older-than']));
   const { stateRoot, identity } = context.value;
   const file = rt.conversation.conversationFile(stateRoot, identity, conversationId);
@@ -2139,11 +2144,12 @@ function listVerb(rt, contextValue, checkoutRoot, botId, json) {
 }
 
 // The search is a read over the stored text of every conversation that holds one of the bot's
-// messages: literal, ignoring case, newest first. A long message prints its first 160 characters on
-// one line, so a hit is one line however the message was typed.
-function searchVerb(rt, contextValue, checkoutRoot, botId, text, json) {
+// messages: literal, ignoring case, newest first. A conversation name narrows it to that one
+// conversation. A long message prints its first 160 characters on one line, so a hit is one
+// line however the message was typed.
+function searchVerb(rt, contextValue, checkoutRoot, botId, text, json, conversationId) {
   const secrets = titleSecretsFor(rt, checkoutRoot, contextValue);
-  const hits = rt.conversation.searchConversations(contextValue.stateRoot, contextValue.identity, botId, text, secrets.known);
+  const hits = rt.conversation.searchConversations(contextValue.stateRoot, contextValue.identity, botId, text, secrets.known, conversationId);
   if (json) {
     process.stdout.write(`${JSON.stringify({ version: 1, botId, query: text, hits }, null, 2)}\n`);
     return 0;
@@ -3379,6 +3385,8 @@ async function listenVerb(rt, ctx, io) {
     let draining = Promise.resolve();
     const drainOwn = () => {
       draining = draining.then(async () => {
+        const delivery = await runtimeModule('delivery');
+        delivery.releaseHeldNotices({ stateRoot, identity, checkoutRoot, env: io.env });
         const report = await queue.drainQueue({
           stateRoot,
           identity,
@@ -3646,29 +3654,29 @@ function confirmChange(commands, io) {
   return answer === 'yes';
 }
 
+// One byte typed at the terminal, or null at the end of the input.
+// Reading process.stdin.isTTY opens a tty stream, which turns fd 0 non-blocking, so a read before
+// the operator types throws EAGAIN; the read then waits 50 ms and tries again.
+function readTerminalByte() {
+  const fs = require('node:fs');
+  const one = Buffer.alloc(1);
+  for (;;) {
+    try {
+      return fs.readSync(0, one, 0, 1, null) === 0 ? null : one[0];
+    } catch (error) {
+      if (!error || error.code !== 'EAGAIN') throw error;
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 50);
+    }
+  }
+}
+
 // One typed line, read a byte at a time so the read stops at the answer instead of swallowing the
 // bytes of whatever the operator types next. Echo stays on, because this line is an answer the
 // operator should see and never a stored value.
-// Reading process.stdin.isTTY opens a tty stream, which turns fd 0 non-blocking, so a read before
-// the operator types throws EAGAIN; the read then waits 50 ms and tries again.
 function readTerminalLine() {
-  const fs = require('node:fs');
   const bytes = [];
-  const one = Buffer.alloc(1);
-  const pause = new Int32Array(new SharedArrayBuffer(4));
-  for (;;) {
-    let read;
-    try {
-      read = fs.readSync(0, one, 0, 1, null);
-    } catch (error) {
-      if (error && error.code === 'EAGAIN') {
-        Atomics.wait(pause, 0, 0, 50);
-        continue;
-      }
-      throw error;
-    }
-    if (read === 0 || one[0] === 0x0a) break;
-    bytes.push(one[0]);
+  for (let byte = readTerminalByte(); byte !== null && byte !== 0x0a; byte = readTerminalByte()) {
+    bytes.push(byte);
   }
   return Buffer.from(bytes).toString('utf8');
 }
@@ -4120,6 +4128,7 @@ async function runCloudVerb(parsed, io = {}) {
       ...(io.transport !== undefined ? { transport: io.transport } : {}),
       ...(io.homeDir !== undefined ? { homeDir: io.homeDir } : {}),
       ...(io.checkoutRoot !== undefined ? { checkoutRoot: io.checkoutRoot } : {}),
+      ...(parsed.options.repo !== undefined ? { startFolder: parsed.options.repo } : {}),
     },
   );
 }
@@ -4409,18 +4418,12 @@ function secretPromptBytes(nextByte) {
 // A prompt with echo off, read one byte at a time so a backspace can drop a character the terminal
 // never shows. The mode is restored in a finally, so a failed read never leaves the terminal raw.
 function readSecretFromPrompt(name) {
-  const fs = require('node:fs');
   process.stderr.write(`secret value for ${name}: `);
   let bytes = [];
   let stopped = false;
   process.stdin.setRawMode(true);
   try {
-    const one = Buffer.alloc(1);
-    const nextByte = () => {
-      const read = fs.readSync(0, one, 0, 1, null);
-      return read === 0 ? null : one[0];
-    };
-    const result = secretPromptBytes(nextByte);
+    const result = secretPromptBytes(readTerminalByte);
     bytes = result.bytes;
     stopped = result.stopped;
   } finally {

@@ -1,5 +1,5 @@
 {
-  "manifestHash": "f273b3a8fb697dc1c437a204d1454ecf9310924b3c6df3ad94c37c88002ccc0b",
+  "manifestHash": "b0496c2016231e7b12bcde31f7bf6cbdd1cbe2b339ed82230d94594bb1d956f6",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -8654,11 +8654,20 @@
     "acceptance criteria template default": [
       "acceptance criteria template default"
     ],
+    "acceptance invalid": [
+      "acceptance-invalid"
+    ],
+    "acceptance json": [
+      "acceptance.json"
+    ],
     "acceptance packet correction": [
       "acceptance packet correction"
     ],
     "acceptance receipt binding evidence": [
       "acceptance receipt binding evidence"
+    ],
+    "acceptance stub": [
+      "acceptance stub"
     ],
     "accepted design handoff": [
       "accepted design handoff"
@@ -18037,6 +18046,9 @@
     "bot creation inventory": [
       "bot creation inventory"
     ],
+    "bot cursor": [
+      "bot cursor"
+    ],
     "bot definition": [
       "bot definition"
     ],
@@ -18475,6 +18487,9 @@
     "bots cloud hosting": [
       "bots cloud hosting"
     ],
+    "bots cloud inside a bot run": [
+      "bots cloud inside a bot run"
+    ],
     "bots cloud remove": [
       "bots cloud remove"
     ],
@@ -18484,7 +18499,14 @@
     "bots cloud setup check": [
       "bots cloud setup --check"
     ],
+    "bots cloud setup script": [
+      "bots cloud setup script"
+    ],
+    "bots cloud setup sh": [
+      ".bots-cloud-setup.sh"
+    ],
     "bots cloud throwaway": [
+      "bots cloud throwaway",
       "bots-cloud-throwaway"
     ],
     "bots column attention acceptance": [
@@ -18648,6 +18670,9 @@
     ],
     "bots inbox": [
       "bots inbox"
+    ],
+    "bots inbox json with": [
+      "bots inbox --json --with"
     ],
     "bots install record": [
       "bots install record"
@@ -18903,6 +18928,9 @@
     ],
     "bots run": [
       "bots run"
+    ],
+    "bots run acceptance": [
+      "bots run --acceptance"
     ],
     "bots run assets drift": [
       "bots run assets drift"
@@ -19382,6 +19410,9 @@
     ],
     "bots without skilled tasks": [
       "bots without skilled tasks"
+    ],
+    "bots workflow approve": [
+      "bots workflow approve"
     ],
     "bots worktree run": [
       "bots worktree run"
@@ -24027,6 +24058,12 @@
     ],
     "child write bar": [
       "child-write bar"
+    ],
+    "child write refused": [
+      "child-write-refused"
+    ],
+    "child write refused cloud": [
+      "child-write-refused cloud"
     ],
     "childpid lease field": [
       "childPid lease field"
@@ -28931,6 +28968,12 @@
     ],
     "cloud run and poll repairs tasks": [
       "cloud run and poll repairs tasks"
+    ],
+    "cloud verb refused in a bot run": [
+      "cloud verb refused in a bot run"
+    ],
+    "cloud verbs refused in a bot run": [
+      "Cloud verbs refused in a bot run"
     ],
     "cluster a to e code graph": [
       "cluster a to e code graph"
@@ -66248,6 +66291,9 @@
     "inbox grant column": [
       "inbox grant column"
     ],
+    "inbox joined read": [
+      "Inbox joined read"
+    ],
     "inbox json row": [
       "inbox json row"
     ],
@@ -66256,6 +66302,9 @@
     ],
     "inbox registry conflict": [
       "inbox registry conflict"
+    ],
+    "inbox with status activity routines list show chat": [
+      "inbox with status activity routines list show chat"
     ],
     "incident timeline": [
       "incident timeline"
@@ -83291,6 +83340,9 @@
     "one bot timeline page": [
       "one bot timeline page"
     ],
+    "one call answers several reads": [
+      "one call answers several reads"
+    ],
     "one call refresh": [
       "one call refresh"
     ],
@@ -85738,6 +85790,9 @@
     ],
     "outlier identification": [
       "outlier identification"
+    ],
+    "output cap": [
+      "output cap"
     ],
     "output contract layer": [
       "output contract layer"
@@ -97894,6 +97949,9 @@
     "project scoped state tasks": [
       "project scoped state tasks"
     ],
+    "project setup script": [
+      "Project setup script"
+    ],
     "projected iteration row": [
       "projected iteration row"
     ],
@@ -104937,6 +104995,9 @@
     "remove llmgateway luna route tasks": [
       "remove llmgateway luna route tasks"
     ],
+    "remove loss naming throwaway": [
+      "remove loss naming throwaway"
+    ],
     "remove markdown from cocoindex": [
       "remove markdown from cocoindex"
     ],
@@ -108846,6 +108907,9 @@
     "retry throughput env knob": [
       "retry-throughput env knob"
     ],
+    "retry timeout": [
+      "retry timeout"
+    ],
     "reunification with deep loop runtime": [
       "Reunification with deep-loop-runtime"
     ],
@@ -112316,6 +112380,9 @@
     ],
     "run folder schema": [
       "run folder schema"
+    ],
+    "run guards": [
+      "Run guards"
     ],
     "run history shows resume lineage": [
       "run history shows resume lineage"
@@ -116850,6 +116917,9 @@
     ],
     "setup of a job copy": [
       "setup of a job copy"
+    ],
+    "setup of the copy failed": [
+      "setup of the copy failed"
     ],
     "setup remove": [
       "setup remove"
@@ -134310,6 +134380,9 @@
     "stuck escalation format": [
       "stuck escalation format"
     ],
+    "stuck judge": [
+      "stuck judge"
+    ],
     "stuck loop judge": [
       "stuck loop judge"
     ],
@@ -141134,6 +141207,9 @@
     ],
     "threshold proposal retired": [
       "threshold proposal retired"
+    ],
+    "throwaway list": [
+      "Throwaway list"
     ],
     "throwaway loop workspace": [
       "throwaway loop workspace"
@@ -148923,6 +148999,9 @@
     "workflow correctness audit": [
       "workflow correctness audit"
     ],
+    "workflow file": [
+      "workflow file"
+    ],
     "workflow file and event start": [
       "workflow file and event start"
     ],
@@ -148979,6 +149058,9 @@
     ],
     "workflow measure soundness tasks": [
       "workflow measure soundness tasks"
+    ],
+    "workflow needs cycle": [
+      "workflow.needs-cycle"
     ],
     "workflow outcome measure": [
       "workflow outcome measure"
@@ -149106,6 +149188,9 @@
     ],
     "workflow vs transport two axis routing": [
       "workflow vs transport two-axis routing"
+    ],
+    "workflow yaml": [
+      "workflow.yaml"
     ],
     "workflow yaml alignment": [
       "workflow yaml alignment"

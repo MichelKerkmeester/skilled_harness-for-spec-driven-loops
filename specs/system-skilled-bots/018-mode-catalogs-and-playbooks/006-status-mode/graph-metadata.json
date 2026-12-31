@@ -30,23 +30,26 @@
       "goal",
       "implementation",
       "summary",
-      "yourvaluehere",
-      "broken"
+      "reads",
+      "covered"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
-      "implementation-summary.md"
+      "implementation-summary.md",
+      "scratch/brief.md",
+      "scratch/review.md",
+      "scratch/runs.md"
     ],
     "entities": [],
-    "causal_summary": "[YOURVALUEHERE: What is broken, missing, or inefficient? 2-3 sentences describing the specific pain point.]",
+    "causal_summary": "The reads are covered on their happy path",
     "created_at": "2026-12-30T19:27:25Z",
-    "last_save_at": "2026-12-30T19:27:28.283Z",
+    "last_save_at": "2026-12-30T21:11:55.998Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -57,13 +60,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:0dbe60042b68d559c09783396f12340dc81dc374a04853b7e89ca328b62336b9",
+    "source_fingerprint": "sha256:ad7b99bf2421f9d8167010cd2e62e8873ddee64f3a2b18d402fc94a4b0d2e033",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "50948745ee179bb243209eb2449ebfd5a810ec0b611de4317ab07f86581a07f5",
-      "plan.md": "8398ba2445e0f3950f3cb3acf3a4aca8ac6227149040545afa3831c26dda2745",
-      "tasks.md": "bdb57de867b0e2700b21b7ea15f6460bce96826a6b3a99a5b411ea3238fabb7a",
-      "implementation-summary.md": "e3cd2f6f2759efe69e4f23e14541a457ff24e5f42b22665075752c9841d91ddf"
+      "spec.md": "2f2bde8ade2addea6896226de5955108deafc0c7def866b2910ba2a1c53623f9",
+      "plan.md": "8e0ed68309cb034c4c5ca051930b118c2df6fac838eff974651438eebe0a7f93",
+      "tasks.md": "d5a1aa7d894773783cd359af49cd91ff224b3408699b6f40a2ccdfa26335ee61",
+      "implementation-summary.md": "acd61e16591f32e50d272c07740e053a4607537bd8042e5ce1cf7257a1a69bc7"
     },
     "last_active_child_id": null,
     "last_active_at": null

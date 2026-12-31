@@ -5,7 +5,7 @@ trigger_phrases:
   - "skilled-bot-execution feature catalog"
   - "bot execution features"
   - "bot execution inventory"
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # skilled-bot-execution: Feature Catalog
@@ -115,6 +115,22 @@ A provider outage is recorded as `provider-unavailable` and its request waits at
 #### Source Files
 
 See [`runs/run-control-and-recovery.md`](runs/run-control-and-recovery.md) for each piece, with full implementation and test file listings.
+
+---
+
+### Run guards
+
+#### Description
+
+Keeps a run inside its bounds: the child bar that refuses a write from inside a bot run, the stuck judge that ends a run looping on one error, the output cap, the retry timeout and the cursor handoff.
+
+#### Current Reality
+
+Every verb whose every form writes is refused inside a bot run with `bots: child-write-refused` and exit 2, while the reads stay open. A bot that declares `stuck_repeats` has its child's output judged line by line, and the same error as many times in a row as the key allows ends the run as `stuck-repeating-error` with class `author` and a detail that names the count only. A bot that declares `max_output_mib` gets a byte ceiling, and a log past it ends the run as `output-capped` with class `budget` and a detail that names the bytes and the ceiling. A request whose run timed out is quarantined unless the bot declares `retry_timeout: true`, which puts it back in the inbox with a raised attempt count and a not-before time one retry delay out. A bot that declares `cursor: true` on a cron trigger is handed `SKILLED_BOT_CURSOR` from its cursor file, only a completed run moves that cursor, and an unreadable file refuses the run before dispatch as `cursor-unreadable`.
+
+#### Source Files
+
+See [`runs/run-guards.md`](runs/run-guards.md) for each guard, with full implementation and test file listings.
 
 ---
 

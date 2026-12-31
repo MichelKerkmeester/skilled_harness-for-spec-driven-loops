@@ -8,16 +8,24 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/016-rupert-upgrades-for-skilled/002-watches"
-    last_updated_at: "2026-12-30T09:00:00Z"
-    last_updated_by: "spec-author"
-    recent_action: "Wrote the spec of this phase"
-    next_safe_action: "Review the spec before the build"
+    last_updated_at: "2026-12-31T00:30:37Z"
+    last_updated_by: "generate-context"
+    recent_action: "Started the review of the watch check"
+    next_safe_action: "Review the findings and repair the watch check"
+    packet_purpose: "Purpose: The operator writes one watch rule and names it in a bot precheck."
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-002-watches"
       parent_session_id: null
+    session_ref:
+      runtime: "claude"
+      sessionId: "e2b5a53a-3ef8-45c2-b409-c2234183d10e"
+      workspace: "/Users/michelkerkmeester/MEGA/Development/Skilled"
+      savedAt: "2026-12-31T00:30:37Z"
+      locatorKind: "transcript_path"
+      version: 1
     completion_pct: 0
     open_questions: []
     answered_questions: []

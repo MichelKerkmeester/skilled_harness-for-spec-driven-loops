@@ -2412,6 +2412,9 @@ export async function scheduledDrain(input: DrainInput & { now?: Date; drain?: (
   const resolveEnv = jobEnv({ checkoutRoot: input.checkoutRoot, botId: DRAIN_ID, env: input.env });
   const context = installContext(input.checkoutRoot, resolveEnv);
   if (context.ok) {
+    // The release rides on the context this pass resolved anyway, before any early return.
+    const { releaseHeldNotices } = await import('./delivery.js');
+    releaseHeldNotices({ stateRoot: context.value.stateRoot, identity: context.value.identity, checkoutRoot: input.checkoutRoot, env: resolveEnv });
     const host = readHostResult(context.value.stateRoot);
     if (!host.ok) {
       return { kind: 'refused', reason: host.reason, detail: host.detail ?? null, backoffUntil: null };

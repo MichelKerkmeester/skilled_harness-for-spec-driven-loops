@@ -96,11 +96,16 @@ and findings belong here.
 | Item | State | Evidence |
 |------|-------|----------|
 | Specs of the three phases | Done | Each cited line was read in the code on 2026-12-30 |
-| Build | Pending | Waits for the app screens, see the last decision |
+| Build of phase 001 | On main since 2026-12-31 as `52641200567` | The search takes one conversation and a Pi or OpenCode bot that may write gets the command. Linux passed except two tests that need a fixture under `specs/`, which that lane leaves out. The macOS proof, BOT-360 and the phase documents are open |
+| Build of phase 002 | On main since 2026-12-31 as `2287c6dd23d` | The dropped block now keeps the folder and end time of this run. The lead left 1,000 characters of room for the working place line and folded one slow test into an old one. The macOS proof, BOT-361 and the phase documents are open |
+| Build of phase 003 | Pending | Waits for the operator |
 
 ### Deviations and findings
 
 | Item | Note |
 |------|------|
 | Newer AGENTS.md text | Left out of phase 003. `needs-you.ts` line 1137 compares the approval key, which covers AGENTS.md, and `runner.ts` line 2430 checks it for each resumed run, so a changed file always withdraws the question |
+| Night of 2026-12-30 to 31 | The operator: "We must be able to continue autonomously persisted post in session handover dont wait for me to answer questions, continue as recommended always and push things back to do need human decisions untill i wake up at 06:00". So until 06:00 each session takes the recommended path when it can be undone, asks nothing and parks what needs their own yes on their board. It ends at 06:00 |
+| Lean and efficient, 2026-12-30 | The operator: "Prevent over engineering, and slow test bloat along the way", "We want efficient architectures and setups" and "Make sure this persist post in session handover and loop". So each build, repair and review brief asks for the smallest change, few fast tests and no cost for a bot that does not use the feature. The lead cuts before landing. Tests that guard an approval, a secret, a lost notice or an injection stay. Each hand-over note and each check-in job carries this rule |
+| Phase 003 waits | The last decision above names it to the operator once more before the build, so it is parked for 06:00. Phases 001 and 002 need no further yes: the operator said on 2026-12-30 that all work goes on as recommended |
 <!-- /ANCHOR:log -->

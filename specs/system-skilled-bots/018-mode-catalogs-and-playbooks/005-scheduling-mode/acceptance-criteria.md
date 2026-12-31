@@ -1,13 +1,13 @@
 ---
 title: "Acceptance Criteria: Phase 5: scheduling-mode"
-description: "The criteria this packet must satisfy before it may be closed, each one met, waived by a decision record, or superseded by one."
+description: "The scheduling mode of the bots skill gets the feature pages and the free test scenarios it lacks today."
 trigger_phrases:
   - "scheduling mode acceptance criteria"
 importance_tier: "important"
 contextType: "implementation"
 _memory:
   continuity:
-    packet_pointer: "scaffold/005-scheduling-mode"
+    packet_pointer: "system-skilled-bots/018-mode-catalogs-and-playbooks/005-scheduling-mode"
     last_updated_at: "2026-12-30T19:27:25Z"
     last_updated_by: "scaffold"
     recent_action: "Authored the acceptance criteria for this packet"
@@ -35,11 +35,10 @@ _memory:
 
 <!-- ANCHOR:metadata -->
 ## 1. METADATA
-<!-- FILL: Fill the packet id, the level, the status and the date. GOOD: `004-rotate-logs-keep`. Level 1. Draft. 2026-10-24. WEAK: Packet TBD. -->
 
-**Packet:** [YOUR_VALUE_HERE: PACKET-ID]
-**Level:** [2/3]
-**Status:** [YOUR_VALUE_HERE: Draft/In Progress/Complete]
+**Packet:** 018-mode-catalogs-and-playbooks/005-scheduling-mode
+**Level:** 2
+**Status:** Complete
 **Date:** 2026-12-30
 <!-- /ANCHOR:metadata -->
 
@@ -47,13 +46,16 @@ _memory:
 
 <!-- ANCHOR:criteria -->
 ## 2. CRITERIA
-<!-- FILL: Write one row per requirement. The Then clause names a command. GOOD: AC-001: When `--keep 3` runs, Then `ls logs/archive | wc -l` prints 3. WEAK: The feature works. When a row repeats a review until no P0 or P1 is left, name a round cap and the exit for a round that makes no progress in the same row. GOOD: review again after each fix, at most 3 rounds, and a round whose P1 count does not fall stops with its findings kept as follow-ups. WEAK: review again until a round reports 0 active P1. -->
 
 One row per criterion. `AC-ID` is stable once written: supersede a criterion, never renumber it. A new row takes the highest AC-ID plus one.
 
 | AC-ID | REQ | Given / When / Then | Verification | Status | Waiver | Verified-At |
 |-------|-----|---------------------|--------------|--------|--------|-------------|
-| AC-001 | REQ-001 | Given [YOUR_VALUE_HERE: context], When [YOUR_VALUE_HERE: action], Then [YOUR_VALUE_HERE: observable outcome] | [YOUR_VALUE_HERE: command, file:line, or artifact that proves it] | Unmet | - | - |
+| AC-001 | REQ-001 | Given the last commit of this phase, When the check of REQ-001 runs, Then this holds: `find .skilled/skills/system-skilled-bots/skilled-bot-scheduling/feature-catalog -mindepth 2 -name '*.md' \| wc -l` prints at least 7, and `find .skilled/skills/system-skilled-bots/skilled-bot-scheduling/manual-testing-playbook -mindepth 2 -name '*.md' \| wc -l` prints at least 17. A worker that drops a planned page because the code or an existing page speaks against it records the reason in `goal.md` section 4 | 5 feature pages and 17 scenarios stand. The two planned feature pages were dropped, each with its reason in `goal.md` section 4 | Met | - | c1fa0d0be6f |
+| AC-002 | REQ-002 | Given the last commit of this phase, When the check of REQ-002 runs, Then this holds: Each new command block ran on the server with `launchctl-intercept.cjs` and the `systemd` fixtures and printed what its page expects | `scratch/runs.md` and `scratch/review.md`: BOT-290 to BOT-297 and BOT-181 PASS | Met | - | c1fa0d0be6f |
+| AC-003 | REQ-003 | Given the last commit of this phase, When the check of REQ-003 runs, Then this holds: Each claim of a new page agrees with the code, checked by a second fresh run and by the lead | `scratch/review.md`: Open: P0 0, P1 0. The lead read the whole diff | Met | - | c1fa0d0be6f |
+| AC-004 | REQ-004 | Given the last commit of this phase, When the check of REQ-004 runs, Then this holds: `node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/validate-playbook-package.cjs --strict`, `python3 .skilled/skills/sk-doc/sk-create-feature-catalog/scripts/validate_catalog_package.py` and `node .skilled/skills/system-spec-kit/runtime/cli/check-markdown-links.cjs` exit 0 | The three checks of the row, run on the final tree | Met | - | c1fa0d0be6f |
+| AC-005 | REQ-005 | Given the last commit of this phase, When the check of REQ-005 runs, Then this holds: `python3 specs/system-skilled-bots/018-mode-catalogs-and-playbooks/001-homes-and-rules/scratch/count.py` prints 0 lost and 0 double, and every new id lies between BOT-290 and BOT-329 | The count script, run on the final tree | Met | - | c1fa0d0be6f |
 
 `Verified-At` stays last because `check-completion.sh` reads Status and Waiver by position. When a row turns `Met`, write the commit its evidence was observed at, plus `:<digest12>` when the rule hands one out, so EVIDENCE_STATE_FINGERPRINT can warn once a watched path moves past it.
 
@@ -79,9 +81,8 @@ waiver is treated as an unmet criterion rather than as a pass.
 
 <!-- ANCHOR:closure -->
 ## 3. CLOSURE STATEMENT
-<!-- FILL: Write Yes or No and one sentence. Name a criterion by its id only when it blocks closure. Never write a count of criteria or an id range, because every added row makes it wrong. GOOD: No. AC-002 is unmet. WEAK: All eight criteria AC-001 to AC-008 are met. -->
 
-**Closeable:** [YOUR_VALUE_HERE: Yes/No]
+**Closeable:** Yes
 
-[One sentence: what decides closure now. Name a criterion by id only when it blocks closure.]
+Every row is met.
 <!-- /ANCHOR:closure -->

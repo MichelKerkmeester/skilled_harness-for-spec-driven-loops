@@ -72,6 +72,7 @@ Skilled Bots gets the twelve features the operator picked on 2026-12-30, each as
 - Bots may ask each other, only where a fixed list allows it.
 - The twelve features are built after the app phases 001 to 004 of `010-pi-bolt-app-design/023-closer-to-pi-screens` are on `main`. On 2026-12-30 the operator answered "Yes, after the app", which replaces the "Not yet" of that morning.
 - Chats that are not kept sit behind a feature flag and are switched for each single chat of a bot.
+- Each feature is the smallest and most efficient build that works, with few fast tests. On 2026-12-30 the operator said "Prevent over engineering, and slow test bloat along the way" and "We want efficient architectures and setups". This holds in every session and after every hand-over.
 
 ### Out of Scope
 - The server parts of Rupert, which need a database service or an open port

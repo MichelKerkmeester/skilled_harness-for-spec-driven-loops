@@ -6,7 +6,7 @@ trigger_phrases:
   - "bot delivery targets"
   - "bot desktop notice"
   - "delivery at most once"
-version: 1.0.6.0
+version: 1.0.7.0
 ---
 
 # Run delivery
@@ -26,6 +26,10 @@ A bot with `delivery: local-only` sends nothing to a channel and its first failu
 The shipped channels are `desktop` plus every network channel in `CHANNEL_NAMES` (every entry except `terminal`). `local-only` is a delivery mode that sends nothing, not a channel. Only the desktop channel sends from here, and nothing acknowledges its notice, so it can claim `attempted` and never `delivered`. A chat channel queues its notice on the send queue that `bots channel drain` sends, so a bot can reach a linked chat. A message carries the bot id, run id, outcome, evidence pointers, a kept worktree's path and branch and a parked run's question. It never carries a command line or an environment value, and a body that holds a known secret literal is withheld rather than sent.
 
 A desktop send is claimed before it is made, by creating a claim file exclusively and recording the entry as claimed, so no pass sends the same notice twice. A chat notice is keyed by its run and channel, so one run queues at most one notice per chat channel. An uncertain result is recorded `unknown`. Delivery starts only after the run's terminal record exists and only ever changes the record's delivery entries, so a failed send never changes the run's outcome.
+
+`quietHours` holds a completed-run notice to the declared targets. Its entries stay `queued` and its marker file sits under the identity state root, named by the run id and holding no settings. The first delivery pass at or after the window end sends the notice through the normal claimed path. A pass inside the window holds it again. No periodic job is added. An absent `timeZone` uses the host time zone. A release pass runs at a run end, on a drain pass and on a listener tick. It reads the run record for the bot id and the current `BOT.md` for the windows. A run record that is gone loses its marker. A bot whose `BOT.md` is gone has no window in force, so its notice sends. A `BOT.md` that does not parse keeps its marker.
+
+`repeatWindow` sends the same news once inside its duration. The check uses the bot id, outcome word, exit reason and pull request URL. It excludes the kept-worktree line and the answer text. The notice carries no answer text. A later copy reads `not-attempted` with evidence `repeat-window`. Questions, approvals, failed runs and replies to a person pass both windows. A reply never starts or checks the repeat window.
 
 ---
 

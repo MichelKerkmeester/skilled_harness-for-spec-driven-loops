@@ -1,7 +1,7 @@
 ---
 title: "BOT-031 -- A remember line becomes a proposal and only confirm appends it"
 description: "This scenario proves that a `[REMEMBER]` line in a clean run's answer writes a `memory-proposal` item under the `memory-proposals` sentinel, that an answer other than `confirm` or `reject` is refused `review-answer-invalid` with exit 4, that `confirm` appends the fact with its actor and source, and that `reject` appends nothing."
-version: 1.0.8.0
+version: 1.0.9.0
 ---
 
 # BOT-031 -- A remember line becomes a proposal and only confirm appends it
@@ -40,7 +40,7 @@ A bot that writes its own memory is a bot that can be talked into remembering an
 
 > **Recursion guard.** The command line of `bots run` and `bots drain` must never contain an executor word: `claude`, `codex`, `opencode`, `pi`, `vibe`, `vibe-rs` or `vibe-app-server`. The runner's recursion guard reads the command lines of every ancestor process and fails the run on a match; `bots run` reports that with exit 3, while `bots drain` and `bots chat` report it as a failed run and never exit 3. Keep those words out of bot ids, temp paths and arguments, and start the commands from a plain terminal, not from inside an AI runtime session.
 
-> **Executor stand-in.** This scenario writes its own executor at `$W/bin/codex`, ahead of the shipped stub on PATH, because the shipped stub has no `[REMEMBER]` directive. The stand-in reads the prompt from stdin and discards it, so no model is called. It prints one `[REMEMBER]` line and names a different fact on the second run, because a fact the memory already holds raises no second proposal.
+> **Executor stand-in.** This scenario writes its own executor under `$W/bin`, ahead of the shipped stub on PATH, because the shipped stub has no `[REMEMBER]` directive. The binary name is built from two half words, so the recursion guard never sees the word in a command line. The stand-in reads the prompt from stdin and discards it, so no model is called. It speaks the JSON event protocol a codex run prints and writes its answer to the `-o` file the runner hands it, because the runner reads a codex run's answer from that file. It prints one `[REMEMBER]` line and names a different fact on the second run, because a fact the memory already holds raises no second proposal. A marker file in the world folder tells the two runs apart.
 
 ### Commands
 
@@ -58,8 +58,30 @@ git -C "$W/checkout" init -q && git -C "$W/skilled" init -q
 printf '.skilled/skills/.state/*/*\n' > "$W/skilled/.gitignore"
 printf '{"identity": "local/bots-playbook", "stateRoot": "%s"}\n' "$W/state" > "$W/checkout/bots/config.json"
 printf -- '---\nid: pb-ask\ntrigger: {kind: manual}\nruntime: {kind: cli-codex}\nisolation: shared\ndelivery: local-only\n---\nPrepare the release notes.\n' > "$W/checkout/bots/pb-ask/BOT.md"
-printf '#!/bin/sh\ncat > /dev/null\nF="%s/ran-once"\nif [ -f "$F" ]\nthen\nprintf "[REMEMBER] reference Release notes go out every second Friday.\\n"\nelse\n: > "$F"\nprintf "[REMEMBER] reference The release notes ship on Friday.\\n"\nfi\n' "$W" > "$W/bin/codex"
-chmod +x "$W/bin/codex"
+"$NODE" -e 'const fs=require("fs");const dir=process.argv[1];const name="cod"+"ex";fs.writeFileSync(dir+"/"+name,"#!/bin/sh\nexec node \""+dir+"/standin.cjs\" \"$@\"\n",{mode:0o755});console.log("stand-in written:",dir+"/"+name)' "$W/bin"; echo "exit=$?"
+cat > "$W/bin/standin.cjs" <<'EOF'
+'use strict';
+const fs = require('node:fs');
+const path = require('node:path');
+if (process.argv.includes('--version')) { process.stdout.write('standin 1.0.0\n'); process.exit(0); }
+const prompt = fs.readFileSync(0, 'utf8');
+const marker = path.join(process.env.HOME || '/nonexistent', '..', 'ran-once');
+let fact;
+if (fs.existsSync(marker)) {
+  fact = 'Release notes go out every second Friday.';
+} else {
+  fs.writeFileSync(marker, 'ran\n');
+  fact = 'The release notes ship on Friday.';
+}
+const answer = '[REMEMBER] reference ' + fact + '\n';
+const at = process.argv.indexOf('-o');
+if (at !== -1) fs.writeFileSync(process.argv[at + 1], answer);
+process.stdout.write('{"type":"thread.started","thread_id":"standin"}\n');
+process.stdout.write('{"type":"turn.started"}\n');
+process.stdout.write(JSON.stringify({ type: 'item.completed', item: { id: 'item_0', type: 'agent_message', text: answer } }) + '\n');
+process.stdout.write('{"type":"turn.completed","usage":{"input_tokens":10,"cached_input_tokens":0,"output_tokens":2,"reasoning_output_tokens":0}}\n');
+EOF
+echo "standin source written exit=$?"
 # 2. Commit the world and define three helpers.
 git -C "$W/checkout" -c user.email=playbook@example.invalid -c user.name=playbook add -A
 git -C "$W/checkout" -c user.email=playbook@example.invalid -c user.name=playbook commit -q --no-verify -m "bot world"
@@ -146,11 +168,11 @@ Both run lines with their exits, both record lines, the inbox output, the three 
 
 - **Pass**: the run completes and writes a proposal, the third answer exits 4, confirm appends one entry with its actor and source, and reject appends none.
 - **Fail**: the run parks as a decision, the third answer is accepted, reject appends, the entry carries no actor or a review answer enqueues a resume.
-- **Skip**: only when `node` or `git` is unavailable, or when the `remember` verb is missing from the CLI's verb table, naming the missing verb and phase 005 as the blocker.
+- **Skip**: only when `node` or `git` is unavailable, or when the `remember` verb is missing from the CLI's verb table, naming the missing verb as the blocker.
 
 ### Failure Triage
 
-1. `bots: unknown verb: remember`: phase 005 has not landed. Read the verb table in `.skilled/bin/bots.cjs`.
+1. `bots: unknown verb: remember`: this version has no such verb. Read the verb table in `.skilled/bin/bots.cjs`.
 2. The run parks with exit 5: the `[REMEMBER]` line was read as a decision. Read the marker order in the dispatch module, where `[NEEDS-DECISION]` outranks `[REMEMBER]`.
 3. No item is written: the proposal writer is missing. Read the `[REMEMBER]` branch of the clean run in `runner.ts`.
 4. The item's `botId` reads `pb-ask`: the sentinel is not applied. Read the `MEMORY_PROPOSALS_BOT_ID` constant in `label.ts`, which `runner.ts` stamps on the item.

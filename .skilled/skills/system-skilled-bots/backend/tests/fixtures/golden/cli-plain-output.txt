@@ -224,9 +224,10 @@ verbs:
                  give one conversation the title its list shows; without one a
                  conversation is called by its first message. A reset, a delete or
                  a prune drops the title with the conversation
-  chat <id> --search <text> [--json]
+  chat <id> --search <text> [--conversation <name>] [--json]
                  print every stored message of the bot's conversations that holds
-                 the text, literal and ignoring case, newest first
+                 the text, literal and ignoring case, newest first. With --conversation
+                 the search covers that one conversation only
   chat <id> (--reset | --delete) [--conversation <name>]
                  remove one conversation's file; memory is never touched
   chat <id> --prune --older-than <days>

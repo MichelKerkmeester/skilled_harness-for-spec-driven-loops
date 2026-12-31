@@ -1,7 +1,7 @@
 ---
 title: "BOT-041 -- The JSON inbox carries 27 fields and hides an answered item until all is asked"
 description: "This scenario proves that `bots inbox --json` prints each open and expired item with its 27 fields, that an answered item is absent until `--all` is passed, and that an item whose expiry has passed reads `expired`."
-version: 1.0.8.0
+version: 1.0.9.0
 ---
 
 # BOT-041 -- The JSON inbox carries 27 fields and hides an answered item until all is asked
@@ -76,7 +76,7 @@ pbots inbox --json; echo "exit=$?"
 pbots inbox --json --all; echo "exit=$?"
 pbots inbox --json --all | "$NODE" -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const o=JSON.parse(s);for(const i of o.items)console.log([i.id,i.state,JSON.stringify(i.answer)].join(" | "))})'
 # 7. Turn 5: copy the item with an expiry that has passed.
-"$NODE" -e 'const fs=require("fs");const [src,dst]=process.argv.slice(1);const i=JSON.parse(fs.readFileSync(src,"utf8"));i.id=i.id+"-old";i.runId=i.id;i.expiresAt="1970-01-01T00:00:00.000Z";i.answer=null;i.grants={...i.grants,scope:null,grantedBy:null,grantedAt:null};fs.writeFileSync(dst,JSON.stringify(i,null,2)+"\n")' "$W/state/local%2Fbots-playbook/needs-you/$ITEM.json" "$W/state/local%2Fbots-playbook/needs-you/old-item.json"
+"$NODE" -e 'const fs=require("fs");const [src,dst]=process.argv.slice(1);const i=JSON.parse(fs.readFileSync(src,"utf8"));i.id=i.id+"-old";i.runId=i.id;i.expiresAt="1970-01-01T00:00:00.000Z";i.answer=null;i.grants=null;fs.writeFileSync(dst,JSON.stringify(i,null,2)+"\n")' "$W/state/local%2Fbots-playbook/needs-you/$ITEM.json" "$W/state/local%2Fbots-playbook/needs-you/old-item.json"
 pbots inbox --json; echo "exit=$?"
 pbots inbox --json | "$NODE" -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const o=JSON.parse(s);for(const i of o.items)console.log([i.id,i.state,String(i.expiresAt)].join(" | "))})'
 # 8. Turn 6: the plain inbox agrees.
@@ -127,11 +127,11 @@ The park line with its exit, both JSON reads with their exits, the printed key l
 
 - **Pass**: the 27 fields are present, the answered item is hidden until `--all`, and the past-expiry item reads `expired`.
 - **Fail**: a field is missing, an answered item shows by default, `--all` omits it or the past-expiry item reads `open`.
-- **Skip**: only when `node` or `git` is unavailable, or when the `--json` flag is missing from the inbox verb, naming the missing flag and phase 001 as the blocker.
+- **Skip**: only when `node` or `git` is unavailable, or when the `--json` flag is missing from the inbox verb, naming the missing flag as the blocker.
 
 ### Failure Triage
 
-1. `bots: inbox takes no --json`: phase 001 has not landed. Read the inbox verb's option table in `.skilled/bin/bots.cjs`.
+1. `bots: inbox takes no --json`: the inbox verb refuses the flag. Read the inbox verb's option table in `.skilled/bin/bots.cjs`.
 2. Twenty-six keys rather than 27: `kind` is absent rather than null. Read the row builder and write the key with a null value.
 3. The answered row shows without `--all`: the default filter is missing. Read the state filter.
 4. `--all` shows no answered row: the flag is parsed but not passed to the reader. Read the option plumbing.

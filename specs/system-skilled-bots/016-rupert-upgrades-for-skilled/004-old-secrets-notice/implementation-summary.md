@@ -8,16 +8,24 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/016-rupert-upgrades-for-skilled/004-old-secrets-notice"
-    last_updated_at: "2026-12-30T08:20:00Z"
-    last_updated_by: "spec-author"
-    recent_action: "Wrote the spec of this phase"
-    next_safe_action: "Review the spec before the build"
+    last_updated_at: "2026-12-31T00:30:31Z"
+    last_updated_by: "generate-context"
+    recent_action: "Applied and repaired the old secrets notice in the working tree"
+    next_safe_action: "Review the Linux test log and commit the old secrets notice"
+    packet_purpose: "Purpose: The readiness report names a stored secret that is older than the bot's limit, with the name and age and never the value."
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "spec-004-old-secrets-notice"
       parent_session_id: null
+    session_ref:
+      runtime: "claude"
+      sessionId: "e2b5a53a-3ef8-45c2-b409-c2234183d10e"
+      workspace: "/Users/michelkerkmeester/MEGA/Development/Skilled"
+      savedAt: "2026-12-31T00:30:31Z"
+      locatorKind: "transcript_path"
+      version: 1
     completion_pct: 0
     open_questions: []
     answered_questions: []

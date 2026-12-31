@@ -30,23 +30,26 @@
       "goal",
       "implementation",
       "summary",
-      "yourvaluehere",
-      "broken"
+      "three",
+      "scenarios"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
-      "implementation-summary.md"
+      "implementation-summary.md",
+      "scratch/brief.md",
+      "scratch/review.md",
+      "scratch/runs.md"
     ],
     "entities": [],
-    "causal_summary": "[YOURVALUEHERE: What is broken, missing, or inefficient? 2-3 sentences describing the specific pain point.]",
+    "causal_summary": "Three scenarios cover the template, the defects and the native runtime",
     "created_at": "2026-12-30T19:27:22Z",
-    "last_save_at": "2026-12-30T19:27:27.889Z",
+    "last_save_at": "2026-12-30T20:40:08.686Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -57,13 +60,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:20180862524daefceace2460d6ae02046d47c2e6ff3faad26214080989a7a3f9",
+    "source_fingerprint": "sha256:3b693fb08a59a5173d60a1b68adb62a2a1dcf2a3f47351a04ac0f34b73596fe5",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "8138616cbde2efef832266dbc86090cc0b14f909463d1f5e3aa1cfbbaf17e4b1",
-      "plan.md": "44ffce7cdecc0acf4167aa371f5259cddf28386f4fd593a751615431ede75a2d",
-      "tasks.md": "470c1c47a9bbab89ccd612bb7263d0a84889895c4328344eff36f99bc86fa15e",
-      "implementation-summary.md": "46f94d9ccfa0792369656b6a519116a9fa0e5de6ab500e950c2ab7ac44cf9c73"
+      "spec.md": "420015a50e2eaf58b4b1ec69a27138964d90f050bf6ff6c920e632e6c64a38c7",
+      "plan.md": "83d2df69ff16cb32784fd6f8d993af5afbfc8e3b7c6f333c5617c2ea80088dfb",
+      "tasks.md": "83ad88c083d9a99e3ce3ca993e73f210e59a00c60d950607849c6dc67d333545",
+      "implementation-summary.md": "ae101d34ab16d91ab869acdd9639b55b1a36242fdec80a8372be9382f417fb4e"
     },
     "last_active_child_id": null,
     "last_active_at": null

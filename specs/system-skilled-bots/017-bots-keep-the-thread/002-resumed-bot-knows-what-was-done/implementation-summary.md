@@ -8,17 +8,25 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/017-bots-keep-the-thread/002-resumed-bot-knows-what-was-done"
-    last_updated_at: "2026-12-30T07:20:00Z"
-    last_updated_by: "claude"
-    recent_action: "Wrote the spec of this phase"
-    next_safe_action: "Review the spec before the build"
+    last_updated_at: "2026-12-30T23:18:54Z"
+    last_updated_by: "generate-context"
+    recent_action: "Landed the resumed prompt block on main"
+    next_safe_action: "Review the macOS run on GitHub, then add BOT-361 and close the phase"
+    packet_purpose: "Purpose: A bot that starts cold after an answer reads what the earlier run said it had done."
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-002-resumed-bot-knows-what-was-done"
       parent_session_id: null
-    completion_pct: 0
+    session_ref:
+      runtime: "claude"
+      sessionId: "6eaf74fc-705d-4b68-9319-16235c343c03"
+      workspace: "/Users/michelkerkmeester/MEGA/Development/Skilled"
+      savedAt: "2026-12-30T23:18:54Z"
+      locatorKind: "transcript_path"
+      version: 1
+    completion_pct: 80
     open_questions: []
     answered_questions: []
 ---

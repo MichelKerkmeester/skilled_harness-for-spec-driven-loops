@@ -78,6 +78,13 @@ export interface Budget {
   windowHours?: number;
 }
 
+/** One daily quiet window, read on the wall clock of its optional IANA zone. */
+export interface QuietHours {
+  from: string;
+  to: string;
+  timeZone?: string;
+}
+
 /**
  * Where a run's outcome is announced. escalateAfterMs is present only when the
  * bot opts into escalation: a parked question then goes to its first chat that
@@ -86,7 +93,14 @@ export interface Budget {
  */
 export type Delivery =
   | { mode: 'local-only' }
-  | { mode: 'targets'; targets: string[]; onFailure: string[] | null; escalateAfterMs?: number };
+  | {
+      mode: 'targets';
+      targets: string[];
+      onFailure: string[] | null;
+      escalateAfterMs?: number;
+      quietHours?: QuietHours;
+      repeatWindowMs?: number;
+    };
 
 /** The shortest and the longest escalation time a bot may declare, in minutes. A listener checks once a minute, and a day outlasts any prompt worth escalating. */
 export const ESCALATE_AFTER_MINUTES_MIN = 1;
@@ -144,6 +158,8 @@ export interface BotDefinition {
   skillReferences: string[];
   delivery: Delivery;
   posture: Posture;
+  /** The age limit in days for the bot's stored secret, null when the check is off. Absent, null and false read as off, true as 365 days. */
+  secretMaxAgeDays: number | null;
   /** Command whose non-zero exit or `[SILENT]` output skips the run. */
   precheck: string | null;
   /** Command run in the working folder after a completed run, whose non-zero exit turns the run into a failure. */
@@ -185,6 +201,11 @@ export const CATCH_UP_MINUTES_MAX = 7 * 24 * 60;
 /** The fewest and the most repeats `stuck_repeats` takes. Fewer would end a run on a tool that failed twice and then worked. */
 export const STUCK_REPEATS_MIN = 3;
 export const STUCK_REPEATS_MAX = 50;
+
+/** The fewest and the most days `secret_max_age` takes, and the limit `true` means: one year. */
+export const SECRET_MAX_AGE_MIN = 1;
+export const SECRET_MAX_AGE_MAX = 3650;
+export const SECRET_MAX_AGE_DEFAULT_DAYS = 365;
 
 /**
  * The range `max_output_mib` takes, in MiB. A floor of one keeps a mistyped key from ending every
@@ -305,6 +326,7 @@ const FRONTMATTER_KEYS = new Set([
   'isolation',
   'sandbox',
   'secrets',
+  'secret_max_age',
   'apps',
   'skills',
   'precheck',
@@ -502,43 +524,74 @@ function parseDelivery(raw: unknown): Result<Delivery> {
   if (!isPlainObject(raw)) {
     return { ok: false, reason: 'delivery-invalid', detail: `expected ${LOCAL_ONLY} or an object` };
   }
-  const unknown = Object.keys(raw).find((key) => key !== 'targets' && key !== 'onFailure' && key !== 'escalateAfter');
+  const unknown = Object.keys(raw).find(
+    (key) => key !== 'targets' && key !== 'onFailure' && key !== 'escalateAfter' && key !== 'quietHours' && key !== 'repeatWindow',
+  );
   if (unknown !== undefined) return { ok: false, reason: 'unknown-key', detail: `delivery.${unknown}` };
   const targets = raw.targets ?? [];
   if (!isTargetList(targets)) return { ok: false, reason: 'delivery.targets-invalid' };
   const onFailure = raw.onFailure ?? null;
   if (onFailure !== null && !isTargetList(onFailure)) return { ok: false, reason: 'delivery.onFailure-invalid' };
-  const escalate = parseEscalateAfter(raw.escalateAfter);
+  const escalate = parseDeliveryDuration(raw.escalateAfter, 'delivery.escalateAfter-invalid');
   if (!escalate.ok) return escalate;
+  const quiet = parseQuietHours(raw.quietHours);
+  if (!quiet.ok) return quiet;
+  if (raw.repeatWindow === null) return { ok: false, reason: 'delivery.repeatWindow-invalid' };
+  const repeat = parseDeliveryDuration(raw.repeatWindow, 'delivery.repeatWindow-invalid');
+  if (!repeat.ok) return repeat;
   return {
     ok: true,
     value: {
       mode: 'targets',
       targets: [...targets],
       onFailure: onFailure === null ? null : [...onFailure],
-      // The key is left out when the bot declares none, so a bot that never escalates parses as it always did.
+      // The keys are left out when the bot declares none, so an unchanged delivery parses as it always did.
       ...(escalate.value === null ? {} : { escalateAfterMs: escalate.value }),
+      ...(quiet.value === null ? {} : { quietHours: quiet.value }),
+      ...(repeat.value === null ? {} : { repeatWindowMs: repeat.value }),
     },
   };
 }
 
-/**
- * Parse the optional escalation time into milliseconds. Absent or null means
- * the bot never escalates, which is the default: nothing reaches a second chat
- * unless the author asks for it.
- */
-function parseEscalateAfter(raw: unknown): Result<number | null> {
+/** Parse a delivery duration into milliseconds, with absent and null meaning off. */
+function parseDeliveryDuration(raw: unknown, reason: string): Result<number | null> {
   if (raw === undefined || raw === null) return { ok: true, value: null };
   const match = typeof raw === 'string' ? ESCALATE_AFTER_PATTERN.exec(raw.trim()) : null;
   const minutes = match === null ? null : Number(match[1]) * (match[2] === 'h' ? 60 : 1);
   if (minutes === null || minutes < ESCALATE_AFTER_MINUTES_MIN || minutes > ESCALATE_AFTER_MINUTES_MAX) {
     return {
       ok: false,
-      reason: 'delivery.escalateAfter-invalid',
+      reason,
       detail: `expected minutes or hours such as 10m or 2h, from ${ESCALATE_AFTER_MINUTES_MIN}m to ${ESCALATE_AFTER_MINUTES_MAX / 60}h`,
     };
   }
   return { ok: true, value: minutes * 60_000 };
+}
+
+const CLOCK_MINUTES_PATTERN = /^([01][0-9]|2[0-3]):([0-5][0-9])$/;
+
+/** Parse one daily quiet window and refuse a zone the host cannot resolve. */
+function parseQuietHours(raw: unknown): Result<QuietHours | null> {
+  if (raw === undefined) return { ok: true, value: null };
+  if (!isPlainObject(raw)) return { ok: false, reason: 'delivery.quietHours-invalid', detail: 'expected an object with from and to' };
+  const unknown = Object.keys(raw).find((key) => key !== 'from' && key !== 'to' && key !== 'timeZone');
+  if (unknown !== undefined) return { ok: false, reason: 'delivery.quietHours-invalid', detail: `delivery.quietHours.${unknown}` };
+  const from = typeof raw.from === 'string' ? raw.from.trim() : '';
+  const to = typeof raw.to === 'string' ? raw.to.trim() : '';
+  if (!CLOCK_MINUTES_PATTERN.test(from) || !CLOCK_MINUTES_PATTERN.test(to) || from === to) {
+    return { ok: false, reason: 'delivery.quietHours-invalid', detail: 'expected different HH:MM values for from and to' };
+  }
+  let timeZone: string | undefined;
+  if (raw.timeZone !== undefined) {
+    if (!nonEmptyString(raw.timeZone)) return { ok: false, reason: 'delivery.timeZone-invalid', detail: 'expected an IANA time zone' };
+    timeZone = raw.timeZone.trim();
+    try {
+      new Intl.DateTimeFormat('en-US', { timeZone }).format(new Date(0));
+    } catch {
+      return { ok: false, reason: 'delivery.timeZone-invalid', detail: `unknown IANA time zone ${timeZone}` };
+    }
+  }
+  return { ok: true, value: { from, to, ...(timeZone === undefined ? {} : { timeZone }) } };
 }
 
 function optionalString(raw: Record<string, unknown>, key: string): Result<string | null> {
@@ -833,6 +886,8 @@ export function collectDefinition(text: string): DefinitionCheck {
     refuse('max_output_mib-unsupported', `${runtime.kind} writes nothing to stdout until it ends, so its output cannot be capped while it runs`);
   }
 
+  const secretMaxAge = take(parseSecretMaxAge(raw.secret_max_age));
+
   // The list is shape only here: whether a name resolves is the runner's and the checker's to say.
   const skills = take(parseSkillEntries(raw.skills));
 
@@ -873,6 +928,7 @@ export function collectDefinition(text: string): DefinitionCheck {
       catchUp: catchUp ?? 'run',
       stuckRepeats: typeof stuck === 'number' ? stuck : null,
       maxOutputMib: typeof ceiling === 'number' ? ceiling : null,
+      secretMaxAgeDays: secretMaxAge,
       specFolder: strings.spec_folder ?? null,
       specValidate: raw.spec_validate === true,
       ...(pullRequest !== null ? { pullRequest } : {}),
@@ -883,6 +939,20 @@ export function collectDefinition(text: string): DefinitionCheck {
       ...(raw.runtime === undefined && delegate === null ? { runtimeUndeclared: true as const } : {}),
       body,
     },
+  };
+}
+
+// The age check is opt-in, so the key is off unless it is set: absent, null and false all mean no note.
+function parseSecretMaxAge(value: unknown): Result<number | null> {
+  if (value === undefined || value === null || value === false) return { ok: true, value: null };
+  if (value === true) return { ok: true, value: SECRET_MAX_AGE_DEFAULT_DAYS };
+  if (typeof value === 'number' && Number.isInteger(value) && value >= SECRET_MAX_AGE_MIN && value <= SECRET_MAX_AGE_MAX) {
+    return { ok: true, value };
+  }
+  return {
+    ok: false,
+    reason: 'secret_max_age-invalid',
+    detail: `expected true, false or a whole number of days from ${SECRET_MAX_AGE_MIN} to ${SECRET_MAX_AGE_MAX}`,
   };
 }
 

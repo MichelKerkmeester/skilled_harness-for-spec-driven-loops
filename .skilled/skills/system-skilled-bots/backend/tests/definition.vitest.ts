@@ -73,6 +73,7 @@ describe('worked shapes', () => {
       catchUp: 'run',
       stuckRepeats: null,
       maxOutputMib: null,
+      secretMaxAgeDays: null,
       specFolder: null,
       specValidate: false,
       lockedStart: true,
@@ -358,6 +359,68 @@ describe('delivery escalateAfter', () => {
   });
 });
 
+describe('delivery quiet hours and repeat window', () => {
+  const bot = (delivery: string) => `---\nid: b\ntrigger: {kind: manual}\ndelivery: ${delivery}\n---\nbody\n`;
+
+  it('reads both windows and leaves their keys out when they are absent', () => {
+    const parsed = parseDefinition(bot('{targets: [desktop], quietHours: {from: "22:00", to: "07:00", timeZone: Europe/Amsterdam}, repeatWindow: 2h}'));
+    if (!parsed.ok) throw new Error(parsed.reason);
+    expect(parsed.value.delivery).toEqual({
+      mode: 'targets',
+      targets: ['desktop'],
+      onFailure: null,
+      quietHours: { from: '22:00', to: '07:00', timeZone: 'Europe/Amsterdam' },
+      repeatWindowMs: 7_200_000,
+    });
+
+    const hostZone = parseDefinition(bot('{targets: [desktop], quietHours: {from: "01:05", to: "02:10"}}'));
+    if (!hostZone.ok) throw new Error(hostZone.reason);
+    expect(hostZone.value.delivery).toEqual({
+      mode: 'targets',
+      targets: ['desktop'],
+      onFailure: null,
+      quietHours: { from: '01:05', to: '02:10' },
+    });
+    const plain = parseDefinition(bot('{targets: [desktop]}'));
+    if (!plain.ok) throw new Error(plain.reason);
+    expect(plain.value.delivery).toEqual({ mode: 'targets', targets: ['desktop'], onFailure: null });
+  });
+
+  it('refuses a quiet window that is not a pair of different clock minutes', () => {
+    const values = [
+      'null',
+      '[]',
+      '"22:00"',
+      '{from: "22:00"}',
+      '{to: "07:00"}',
+      '{from: "22:00", to: "22:00"}',
+      '{from: "24:00", to: "07:00"}',
+      '{from: "22:60", to: "07:00"}',
+      '{from: "2:00", to: "07:00"}',
+      '{from: "22:00:00", to: "07:00"}',
+      '{from: 22, to: "07:00"}',
+      '{from: "22:00", to: "07:00", zone: UTC}',
+    ];
+    for (const value of values) {
+      expect(parseDefinition(bot(`{targets: [desktop], quietHours: ${value}}`)), value).toMatchObject({ ok: false, reason: 'delivery.quietHours-invalid' });
+    }
+  });
+
+  it('refuses a zone the host cannot resolve', () => {
+    for (const zone of ['Mars/Olympus', '""', 'null', '7']) {
+      expect(parseDefinition(bot(`{targets: [desktop], quietHours: {from: "22:00", to: "07:00", timeZone: ${zone}}}`)), zone).toMatchObject({ ok: false, reason: 'delivery.timeZone-invalid' });
+    }
+  });
+
+  it('refuses a bad repeat window and accepts the same one-minute to one-day range as escalation', () => {
+    for (const value of ['null', '10', '0m', '30s', '25h', '1441m', '"ten minutes"', '[2h]', '{}']) {
+      expect(parseDefinition(bot(`{targets: [desktop], repeatWindow: ${value}}`)), value).toMatchObject({ ok: false, reason: 'delivery.repeatWindow-invalid' });
+    }
+    expect(parseDefinition(bot('{targets: [desktop], repeatWindow: 1m}'))).toMatchObject({ ok: true, value: { delivery: { repeatWindowMs: 60_000 } } });
+    expect(parseDefinition(bot('{targets: [desktop], repeatWindow: 24h}'))).toMatchObject({ ok: true, value: { delivery: { repeatWindowMs: 86_400_000 } } });
+  });
+});
+
 describe('runtime keys and spec_folder', () => {
   const bot = (lines: string[]) => ['---', 'id: b', 'trigger: {kind: manual}', ...lines, '---', 'body', ''].join('\n');
 
@@ -507,6 +570,35 @@ describe('locked_start key', () => {
     expect(text).toContain('# locked_start: false');
     expect(parseDefinition(text)).toMatchObject({ ok: true, value: { lockedStart: true } });
     expect(parseDefinition(text.replace('# locked_start: false', 'locked_start: false'))).toMatchObject({ ok: true, value: { lockedStart: false } });
+  });
+});
+
+describe('secret_max_age key', () => {
+  const bot = (line: string) => `---\nid: b\ntrigger: {kind: manual}\n${line}\n---\nbody\n`;
+
+  it('reads off, the year default, a day count and both bounds, and refuses every other value', () => {
+    const cases: Array<[string, number | null | 'refused']> = [
+      ['', null],
+      ['secret_max_age: null', null],
+      ['secret_max_age: false', null],
+      ['secret_max_age: true', 365],
+      ['secret_max_age: 30', 30],
+      ['secret_max_age: 1', 1],
+      ['secret_max_age: 3650', 3650],
+      ['secret_max_age: 0', 'refused'],
+      ['secret_max_age: -1', 'refused'],
+      ['secret_max_age: 1.5', 'refused'],
+      ['secret_max_age: "30d"', 'refused'],
+    ];
+    for (const [line, expected] of cases) {
+      const parsed = parseDefinition(bot(line));
+      if (expected === 'refused') {
+        expect(parsed, line).toMatchObject({ ok: false, reason: 'secret_max_age-invalid' });
+      } else {
+        if (!parsed.ok) throw new Error(`${line}: ${parsed.reason}`);
+        expect(parsed.value.secretMaxAgeDays, line).toBe(expected);
+      }
+    }
   });
 });
 

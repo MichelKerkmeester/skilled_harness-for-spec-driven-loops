@@ -547,6 +547,24 @@ function sessionNotes(context: ReportContext, definition: BotDefinition): string
   return notes;
 }
 
+/**
+ * The note an opted-in bot gets when its stored secret is older than its
+ * limit. It is built from the vault index row the report already read, so it
+ * names the secret and its age and never reads the value, and like every
+ * note it never changes readiness.
+ */
+function secretAgeNotes(context: ReportContext, definition: BotDefinition): string[] {
+  const limit = definition.secretMaxAgeDays;
+  const name = definition.posture.secrets;
+  if (limit === null || name === null || !context.secrets.ok) return [];
+  const row = context.secrets.value.find((listing) => listing.name === name);
+  if (row === undefined) return [];
+  // A date in the future reads as a negative age, which no limit reaches, so it earns no note.
+  const ageDays = Math.floor((Date.now() - Date.parse(row.updatedAt)) / 86_400_000);
+  if (ageDays <= limit) return [];
+  return [`secret-old: ${name} is ${ageDays} days old, over the limit of ${limit} days, run bots secret set ${name}`];
+}
+
 // ───────────────────────────────────────────────────────────────────
 // 4. REPORT AND LINES
 // ───────────────────────────────────────────────────────────────────
@@ -660,7 +678,7 @@ export async function botReadiness(input: ReadinessInput): Promise<ReadinessRepo
       ...channelGaps(context, botId, definition),
       ...scheduleGaps(context, botId, definition),
     ];
-    const notes = sessionNotes(context, definition);
+    const notes = [...sessionNotes(context, definition), ...secretAgeNotes(context, definition)];
     bots.push({ botId, ready: gaps.length === 0 && host.length === 0, gaps, ...(notes.length === 0 ? {} : { notes }) });
   }
   return { version: 1, host, bots };

@@ -5,7 +5,7 @@
 // Every send goes to a stub sender that counts its calls. No test reaches
 // the real desktop channel, so no notice is ever shown.
 
-import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -16,21 +16,22 @@ import { noticeKey, queueEntryFile, readQueueEntry } from '../lib/channel-queue.
 import { webpushTitle } from '../lib/channel-webpush.js';
 import { linkKey, linksFile } from '../lib/channel-link.js';
 import { appendMessage, CHAT_SOURCE, conversationFile, humanMessage, removeConversation } from '../lib/conversation.js';
-import { chatMessage, createDesktopSender, deliverRecord, deliveryMessage, ESCALATION_WAITING, NO_SEND_ENTRY, QUIET_FAILURE_EVIDENCE, resolveDeliveryEntries } from '../lib/delivery.js';
+import { chatMessage, createDesktopSender, deliverRecord, deliveryMessage, ESCALATION_WAITING, insideQuietHours, NO_SEND_ENTRY, QUIET_FAILURE_EVIDENCE, releaseHeldNotices, resolveDeliveryEntries } from '../lib/delivery.js';
 import { holdForBot, listNeedsYouItems, readNeedsYouItem, writeNeedsYouItem } from '../lib/needs-you.js';
 import { readRunRecord, writeRunRecord } from '../lib/run-record.js';
 import { failureNoticeQuestion, readRoutineState } from '../lib/routine-state.js';
 import { enqueueFromCheckout, queuePaths } from '../lib/request-queue.js';
 import { runBot } from '../lib/runner.js';
-import { deliveryClaimFolder, generationStampFile, identityStatePaths, recordFile, writeStateFile } from '../lib/state-root.js';
+import { deliveryClaimFolder, deliveryHoldFolder, deliveryRecentFile, generationStampFile, identityStatePaths, recordFile, writeStateFile } from '../lib/state-root.js';
 import { readSwitch, setSwitch } from '../lib/switches.js';
 import { cleanupTemp, tempDir, writeConfig } from './support.js';
 import { approveBots, botWorld, IDENTITY, writeBot } from './runner-support.js';
 import { drain, writeItem } from './queue-support.js';
 
+import type { Delivery, QuietHours } from '../lib/definition.js';
 import type { DeliveryMessage, DeliverySenders, SendResult } from '../lib/delivery.js';
 import type { NeedsYouItem, ParkedOption, ParkedQuestion } from '../lib/needs-you.js';
-import type { RunExit, RunRecord } from '../lib/run-record.js';
+import type { DeliveryEntry, RunExit, RunRecord } from '../lib/run-record.js';
 import type { BotWorld } from './runner-support.js';
 
 // A pass-through wrapper: the real readdirSync still runs, and the spy only
@@ -921,5 +922,335 @@ describe('a resumed chat run', () => {
     expect(existsSync(file.value)).toBe(false);
     const runId = resumed.value.lines[0]?.runId ?? null;
     expect(recordOf(world, runId).delivery.map((entry) => entry.target)).toEqual(['telegram:42']);
+  }, 120_000);
+});
+describe('quiet hours and a repeat window', () => {
+  const INSIDE = new Date('2026-12-30T23:30:00.000Z');
+  const END = new Date('2026-12-31T07:00:00.000Z');
+  const QUIET: QuietHours = { from: '22:00', to: '07:00', timeZone: 'UTC' };
+
+  const settings = (quietHours?: QuietHours, repeatWindowMs?: number): Delivery => ({
+    mode: 'targets',
+    targets: ['desktop'],
+    onFailure: null,
+    quietHours,
+    repeatWindowMs,
+  });
+
+  /** A hand-written record with one queued desktop entry. No real run is the thing to prove here. */
+  function queuedRecord(world: BotWorld, botId: string, runId: string, exit: RunExit = completed, entry: Partial<DeliveryEntry> = {}): RunRecord {
+    const record: RunRecord = {
+      schemaVersion: 1,
+      identity: { repository: IDENTITY, repositoryPath: world.checkoutRoot, botId, runId, definitionDigest: 'digest' },
+      request: { requestId: null, leaseNonce: null, resultEventId: null, firedSlot: null, resumedItemId: null },
+      dispatch: { source: 'manual', scheduledAt: null, dispatchedAt: '2026-12-30T23:00:00.000Z', latenessSeconds: null, latenessClass: null, skippedSlots: null },
+      budget: { declared: { maxIterations: 1, maxDurationMinutes: 5, timeoutSeconds: 60 }, measured: { iterations: 1, elapsedMinutes: 0.1, costUsd: null, costSource: null } },
+      posture: { isolation: 'shared', sandbox: 'read-only', executorKind: 'cli-codex', model: null, apps: [] },
+      exit,
+      evidence: { runFolder: join(world.skilledTree, '.skilled', 'skills', '.state', runId), ledgerDir: null, receiptDir: null, observabilityStream: null, worktreePath: null, branch: null },
+      delivery: [{ channel: 'desktop', target: 'desktop', state: 'queued', evidence: null, ...entry }],
+    };
+    const written = writeRunRecord(world.stateRoot, record);
+    if (!written.ok) throw new Error(`${written.reason}${written.detail === undefined ? '' : ` (${written.detail})`}`);
+    return record;
+  }
+
+  function pass(world: BotWorld, runId: string, delivery: Delivery, now: Date, senders: DeliverySenders, replyTarget: string | null = null) {
+    const outcome = deliverRecord({
+      stateRoot: world.stateRoot,
+      identity: IDENTITY,
+      runId,
+      senders,
+      env: world.env,
+      checkoutRoot: world.checkoutRoot,
+      platform: 'darwin',
+      delivery,
+      replyTarget,
+      now,
+    });
+    if (!outcome.ok) throw new Error(outcome.reason);
+    return outcome.value;
+  }
+
+  function release(world: BotWorld, now: Date, senders: DeliverySenders): void {
+    releaseHeldNotices({
+      stateRoot: world.stateRoot,
+      identity: IDENTITY,
+      checkoutRoot: world.checkoutRoot,
+      senders,
+      env: world.env,
+      platform: 'darwin',
+      now,
+    });
+  }
+
+  function holdFiles(world: BotWorld): string[] {
+    const folder = deliveryHoldFolder(world.stateRoot, IDENTITY);
+    return existsSync(folder) ? readdirSync(folder).sort() : [];
+  }
+
+  function recentPath(world: BotWorld, botId: string): string {
+    return deliveryRecentFile(world.stateRoot, IDENTITY, botId);
+  }
+
+  it('holds a completed notice inside the window and releases it once after a sleep past the window', () => {
+    const world = botWorld();
+    const stub = stubSender(() => ({ outcome: 'attempted', evidence: 'stub' }));
+    writeBot(world, 'quiet-bot', bot('quiet-bot', '{targets: [desktop], quietHours: {from: "22:00", to: "07:00", timeZone: UTC}, repeatWindow: 2h}'));
+    queuedRecord(world, 'quiet-bot', 'run-quiet-1');
+
+    const held = pass(world, 'run-quiet-1', settings(QUIET, 7_200_000), INSIDE, stub.senders);
+    expect(held.held).toBe(true);
+    expect(held.sends).toBe(0);
+    expect(stub.messages).toHaveLength(0);
+    expect(recordOf(world, 'run-quiet-1').delivery).toEqual([{ channel: 'desktop', target: 'desktop', state: 'queued', evidence: null }]);
+    expect(readdirSync(deliveryClaimFolder(world.stateRoot, IDENTITY)).filter((name) => name.endsWith('.json'))).toEqual([]);
+    expect(existsSync(recentPath(world, 'quiet-bot'))).toBe(false);
+    // The marker is named by the run id, holds no settings and is owner-only.
+    expect(holdFiles(world)).toEqual(['run-quiet-1']);
+    const marker = join(deliveryHoldFolder(world.stateRoot, IDENTITY), 'run-quiet-1');
+    expect(statSync(marker).mode & 0o777).toBe(0o600);
+    expect(JSON.parse(readFileSync(marker, 'utf8'))).toEqual({});
+
+    // A pass still inside the window holds it again.
+    release(world, INSIDE, stub.senders);
+    expect(stub.messages).toHaveLength(0);
+    expect(holdFiles(world)).toEqual(['run-quiet-1']);
+
+    // A sleep past the whole window: the first pass after it sends once and removes the marker.
+    release(world, new Date('2027-01-02T12:00:00.000Z'), stub.senders);
+    expect(stub.messages).toHaveLength(1);
+    expect(holdFiles(world)).toEqual([]);
+    expect(recordOf(world, 'run-quiet-1').delivery[0]?.state).toBe('attempted');
+    release(world, new Date('2027-01-02T13:00:00.000Z'), stub.senders);
+    expect(stub.messages).toHaveLength(1);
+  });
+
+  it('reads the window on the wall clock: midnight, a named zone, the host zone, daylight saving and the end minute', () => {
+    const at = (quiet: QuietHours, iso: string) => insideQuietHours(quiet, new Date(iso));
+    const night: QuietHours = { from: '22:00', to: '07:00', timeZone: 'UTC' };
+    expect(at(night, '2026-12-30T21:59:00.000Z')).toBe(false);
+    expect(at(night, '2026-12-30T22:00:00.000Z')).toBe(true);
+    expect(at(night, '2026-12-31T06:59:00.000Z')).toBe(true);
+    expect(at(night, '2026-12-31T07:00:00.000Z')).toBe(false);
+    expect(at(night, '2026-12-31T12:00:00.000Z')).toBe(false);
+    // A named zone reads its own wall clock, here UTC+1 in winter.
+    const amsterdam: QuietHours = { from: '22:00', to: '07:00', timeZone: 'Europe/Amsterdam' };
+    expect(at(amsterdam, '2026-12-31T05:59:00.000Z')).toBe(true);
+    expect(at(amsterdam, '2026-12-31T06:00:00.000Z')).toBe(false);
+    // No named zone reads the host zone.
+    const previous = process.env.TZ;
+    process.env.TZ = 'America/New_York';
+    try {
+      const host: QuietHours = { from: '22:00', to: '07:00' };
+      expect(at(host, '2026-12-31T02:59:00.000Z')).toBe(false);
+      expect(at(host, '2026-12-31T03:00:00.000Z')).toBe(true);
+      expect(at(host, '2026-12-31T11:59:00.000Z')).toBe(true);
+      expect(at(host, '2026-12-31T12:00:00.000Z')).toBe(false);
+    } finally {
+      if (previous === undefined) delete process.env.TZ;
+      else process.env.TZ = previous;
+    }
+    // A daylight-saving jump follows the zone clock, here 02:00 to 03:00 on 2026-03-08 in New York.
+    const dst: QuietHours = { from: '01:00', to: '03:00', timeZone: 'America/New_York' };
+    expect(at(dst, '2026-03-08T06:30:00.000Z')).toBe(true);
+    expect(at(dst, '2026-03-08T06:59:00.000Z')).toBe(true);
+    expect(at(dst, '2026-03-08T07:00:00.000Z')).toBe(false);
+    expect(at(dst, '2026-03-08T07:30:00.000Z')).toBe(false);
+  });
+
+  it('lets a failure, a question, an approval and a reply pass both windows', () => {
+    const world = botWorld();
+    const stub = stubSender(() => ({ outcome: 'attempted', evidence: 'stub' }));
+    const delivery = settings(QUIET, 7_200_000);
+    writeBot(world, 'pass-bot', bot('pass-bot', '{targets: [desktop], quietHours: {from: "22:00", to: "07:00", timeZone: UTC}, repeatWindow: 2h}'));
+
+    queuedRecord(world, 'pass-bot', 'run-failed', failed);
+    const question = writeItem(world, 'pass-bot', { question: 'Choose the next step?' });
+    queuedRecord(world, 'pass-bot', 'run-question', { reason: 'awaiting-decision', class: 'operator', needsYouItemId: question.id, refusal: null }, { itemId: question.id });
+    const approval = writeItem(world, 'pass-bot', { question: 'Publish the build?' });
+    approval.options = ['YES', 'NO'];
+    approval.asks = 'approval';
+    const saved = writeNeedsYouItem(world.stateRoot, approval);
+    expect(saved.ok).toBe(true);
+    queuedRecord(world, 'pass-bot', 'run-approval', { reason: 'awaiting-decision', class: 'operator', needsYouItemId: approval.id, refusal: null }, { itemId: approval.id });
+    queuedRecord(world, 'pass-bot', 'run-reply', completed, { target: 'desktop:asked' });
+
+    pass(world, 'run-failed', delivery, INSIDE, stub.senders);
+    pass(world, 'run-question', delivery, INSIDE, stub.senders);
+    pass(world, 'run-approval', delivery, INSIDE, stub.senders);
+    const replied = pass(world, 'run-reply', delivery, INSIDE, stub.senders, 'desktop:asked');
+
+    expect(replied.held).toBeUndefined();
+    expect(stub.messages).toHaveLength(4);
+    expect(stub.messages[1]?.body).toContain('Choose the next step?');
+    expect(stub.messages[2]?.body).toContain('Publish the build?');
+    expect(holdFiles(world)).toEqual([]);
+    expect(existsSync(recentPath(world, 'pass-bot'))).toBe(false);
+    for (const runId of ['run-failed', 'run-question', 'run-approval', 'run-reply']) {
+      expect(recordOf(world, runId).delivery[0]?.state).toBe('attempted');
+    }
+  });
+
+  it('sends same news once when the kept-worktree line differs', () => {
+    const world = botWorld();
+    const stub = stubSender(() => ({ outcome: 'attempted', evidence: 'stub' }));
+    const delivery = settings(undefined, 7_200_000);
+    queuedRecord(world, 'same-bot', 'run-same-1');
+    const later = queuedRecord(world, 'same-bot', 'run-same-2');
+    later.dispatch.dispatchedAt = '2026-12-30T23:05:00.000Z';
+    later.evidence = {
+      ...later.evidence,
+      worktreePath: '/tmp/kept-worktree',
+      branch: 'feature',
+      worktree: { postureSource: 'repository-default', baseCommit: null, links: [], createdDirs: [], setupMs: null, disposition: 'kept', keptReason: 'dirty', detail: null },
+    };
+    const written = writeRunRecord(world.stateRoot, later);
+    expect(written.ok).toBe(true);
+
+    pass(world, 'run-same-1', delivery, INSIDE, stub.senders);
+    const duplicate = pass(world, 'run-same-2', delivery, new Date('2026-12-30T23:45:00.000Z'), stub.senders);
+    expect(stub.messages).toHaveLength(1);
+    expect(duplicate.record.delivery).toEqual([{ channel: 'desktop', target: 'desktop', state: 'not-attempted', evidence: 'repeat-window' }]);
+    const recent = JSON.parse(readFileSync(recentPath(world, 'same-bot'), 'utf8')) as { notices: unknown[] };
+    expect(recent.notices).toHaveLength(1);
+    expect(statSync(recentPath(world, 'same-bot')).mode & 0o777).toBe(0o600);
+  });
+
+  it('sends different news twice inside the repeat window', () => {
+    const world = botWorld();
+    const stub = stubSender(() => ({ outcome: 'attempted', evidence: 'stub' }));
+    const delivery = settings(undefined, 7_200_000);
+    queuedRecord(world, 'news-bot', 'run-news-1');
+    queuedRecord(world, 'news-bot', 'run-news-2', { reason: 'step-limit', class: null, needsYouItemId: null, refusal: null });
+
+    pass(world, 'run-news-1', delivery, INSIDE, stub.senders);
+    const second = pass(world, 'run-news-2', delivery, new Date('2026-12-30T23:45:00.000Z'), stub.senders);
+    expect(stub.messages).toHaveLength(2);
+    expect(second.record.delivery[0]?.state).toBe('attempted');
+  });
+
+  it('writes the recent file only after the sender returns', () => {
+    const world = botWorld();
+    const delivery = settings(undefined, 7_200_000);
+    for (const runId of ['run-order-1', 'run-order-2', 'run-order-3']) queuedRecord(world, 'order-bot', runId);
+    let calls = 0;
+    const recentExistedAtSend: boolean[] = [];
+    const senders: DeliverySenders = {
+      desktop: () => {
+        calls += 1;
+        recentExistedAtSend.push(existsSync(recentPath(world, 'order-bot')));
+        if (calls === 1) throw new Error('stop before send');
+        return { outcome: 'attempted', evidence: 'stub' };
+      },
+    };
+    const stopped = pass(world, 'run-order-1', delivery, INSIDE, senders);
+    expect(stopped.record.delivery[0]?.state).toBe('unknown');
+    expect(existsSync(recentPath(world, 'order-bot'))).toBe(false);
+    pass(world, 'run-order-2', delivery, new Date('2026-12-30T23:31:00.000Z'), senders);
+    expect(recentExistedAtSend).toEqual([false, false]);
+    const duplicate = pass(world, 'run-order-3', delivery, new Date('2026-12-30T23:32:00.000Z'), senders);
+    expect(duplicate.record.delivery[0]?.evidence).toBe('repeat-window');
+    expect(calls).toBe(2);
+  });
+
+  it('releases a good hold beside bad ones and clears the orphans', () => {
+    const world = botWorld();
+    const stub = stubSender(() => ({ outcome: 'attempted', evidence: 'stub' }));
+    const windowed = '{targets: [desktop], quietHours: {from: "22:00", to: "07:00", timeZone: UTC}}';
+    // A good hold whose window has ended by the release pass.
+    writeBot(world, 'good-bot', bot('good-bot', windowed));
+    queuedRecord(world, 'good-bot', 'run-good');
+    pass(world, 'run-good', settings(QUIET), INSIDE, stub.senders);
+    // A hold whose run record is gone by the release pass.
+    writeBot(world, 'gone-bot', bot('gone-bot', windowed));
+    queuedRecord(world, 'gone-bot', 'run-gone');
+    pass(world, 'run-gone', settings(QUIET), INSIDE, stub.senders);
+    rmSync(recordFile(world.stateRoot, IDENTITY, 'run-gone'));
+    // A hold whose bot's BOT.md is gone by the release pass.
+    writeBot(world, 'ghost-bot', bot('ghost-bot', windowed));
+    queuedRecord(world, 'ghost-bot', 'run-ghost');
+    pass(world, 'run-ghost', settings(QUIET), INSIDE, stub.senders);
+    rmSync(join(world.checkoutRoot, 'bots', 'ghost-bot', 'BOT.md'));
+    // A hold whose BOT.md no longer parses by the release pass.
+    writeBot(world, 'broken-bot', bot('broken-bot', windowed));
+    queuedRecord(world, 'broken-bot', 'run-broken');
+    pass(world, 'run-broken', settings(QUIET), INSIDE, stub.senders);
+    writeBot(world, 'broken-bot', 'this is not a definition\n');
+    // A file whose name is no safe segment.
+    writeFileSync(join(deliveryHoldFolder(world.stateRoot, IDENTITY), '.peek'), '{}\n');
+    expect(holdFiles(world)).toEqual(['.peek', 'run-broken', 'run-ghost', 'run-gone', 'run-good']);
+
+    expect(() => release(world, END, stub.senders)).not.toThrow();
+    // The good hold sends and loses its marker.
+    expect(recordOf(world, 'run-good').delivery[0]?.state).toBe('attempted');
+    // The gone record loses its marker and sends nothing.
+    // The gone BOT.md has no window in force, so its notice sends and loses its marker.
+    expect(recordOf(world, 'run-ghost').delivery[0]?.state).toBe('attempted');
+    // The BOT.md that does not parse keeps its marker and its notice waits.
+    expect(recordOf(world, 'run-broken').delivery[0]?.state).toBe('queued');
+    // The unsafe name is skipped and stays.
+    expect(holdFiles(world)).toEqual(['.peek', 'run-broken']);
+    expect(stub.messages).toHaveLength(2);
+  });
+
+  it('releases a claimed notice once when another pass starts inside the sender', () => {
+    const world = botWorld();
+    writeBot(world, 'race-bot', bot('race-bot', '{targets: [desktop], quietHours: {from: "22:00", to: "07:00", timeZone: UTC}, repeatWindow: 2h}'));
+    queuedRecord(world, 'race-bot', 'run-race');
+    const outer = stubSender(() => ({ outcome: 'attempted', evidence: 'outer' }));
+    pass(world, 'run-race', settings(QUIET, 7_200_000), INSIDE, outer.senders);
+    expect(holdFiles(world)).toEqual(['run-race']);
+
+    let innerCalls = 0;
+    const senders: DeliverySenders = {
+      desktop: (message) => {
+        outer.messages.push(message);
+        release(world, END, {
+          desktop: () => {
+            innerCalls += 1;
+            return { outcome: 'attempted', evidence: 'inner' };
+          },
+        });
+        expect(holdFiles(world)).toEqual(['run-race']);
+        expect(recordOf(world, 'run-race').delivery[0]?.state).toBe('claimed');
+        return { outcome: 'attempted', evidence: 'outer' };
+      },
+    };
+    release(world, END, senders);
+    expect(innerCalls).toBe(0);
+    expect(outer.messages).toHaveLength(1);
+    expect(holdFiles(world)).toEqual([]);
+    expect(recordOf(world, 'run-race').delivery[0]?.state).toBe('attempted');
+  });
+
+  it('runs a bot with both keys through runBot: held, released by the next run, and a different answer reads repeat-window', async () => {
+    const world = botWorld();
+    const stub = stubSender(() => ({ outcome: 'attempted', evidence: 'stub' }));
+    const hm = (d: Date) => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    const now = Date.now();
+    const from = hm(new Date(now - 5 * 60_000));
+    const to = hm(new Date(now + 5 * 60_000));
+    writeBot(world, 'wired-bot', bot('wired-bot', `{targets: [desktop], quietHours: {from: "${from}", to: "${to}"}, repeatWindow: 24h}`, 'STUB:say=first answer\n'));
+
+    const first = await runBot(world.input('wired-bot', { senders: stub.senders }));
+    if (first.kind !== 'completed' || first.runId === null) throw new Error('the first stub run did not complete');
+    expect(stub.messages).toHaveLength(0);
+    expect(recordOf(world, first.runId).delivery[0]).toEqual({ channel: 'desktop', target: 'desktop', state: 'queued', evidence: null });
+    expect(holdFiles(world)).toEqual([first.runId]);
+
+    // The window is gone from the definition, so this run's release pass sends the held notice first.
+    writeBot(world, 'wired-bot', bot('wired-bot', '{targets: [desktop], repeatWindow: 24h}', 'STUB:say=second answer\n'));
+    const second = await runBot(world.input('wired-bot', { senders: stub.senders }));
+    if (second.kind !== 'completed' || second.runId === null) throw new Error('the second stub run did not complete');
+
+    expect(stub.messages).toHaveLength(1);
+    expect(stub.messages[0]?.body).not.toContain('first answer');
+    expect(stub.messages[0]?.body).not.toContain('second answer');
+    expect(recordOf(world, first.runId).delivery[0]?.state).toBe('attempted');
+    expect(holdFiles(world)).toEqual([]);
+    expect(recordOf(world, second.runId).delivery[0]).toEqual({ channel: 'desktop', target: 'desktop', state: 'not-attempted', evidence: 'repeat-window' });
+    const recent = JSON.parse(readFileSync(recentPath(world, 'wired-bot'), 'utf8')) as { notices: unknown[] };
+    expect(recent.notices).toHaveLength(1);
   }, 120_000);
 });

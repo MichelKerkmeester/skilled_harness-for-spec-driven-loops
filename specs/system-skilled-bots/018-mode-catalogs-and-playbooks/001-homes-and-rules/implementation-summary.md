@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary"
-description: "Open with a hook: what changed and why it matters. One paragraph, impact first."
+description: "Every feature page and test scenario of the bots skill stands in the mode it belongs to, and every reader of a moved page follows."
 trigger_phrases:
   - "homes and rules implementation summary"
 importance_tier: "normal"
@@ -42,7 +42,6 @@ _memory:
 
 <!-- ANCHOR:metadata -->
 ## Metadata
-<!-- FILL: Fill the folder name, the completion date and the level. Use the real date. GOOD: `004-rotate-logs-keep`. Completed 2026-10-24. Level 1. WEAK: Folder: TBD. -->
 
 | Field | Value |
 |-------|-------|
@@ -55,62 +54,56 @@ _memory:
 
 <!-- ANCHOR:what-built -->
 ## What Was Built
-<!-- FILL: Open with the user-visible change in two sentences, then list each changed file. GOOD: `--keep 3` leaves three archives in `logs/archive`. A plain run leaves all ten. WEAK: Implemented the feature. -->
 
-[YOUR_VALUE_HERE: Opening hook: 2-3 sentences on what changed and why it matters. Lead with impact.]
-
-### Phase 1: homes-and-rules
-
-[What this feature does and why it exists. 1-2 paragraphs. Use direct address.
-Explain what the user gains, not what files you touched.]
+Whoever opens a mode of the bots skill now finds its features and its test scenarios there. The hub root keeps what serves several modes and leads to all five.
 
 ### Files Changed
 
 | File | Action | Purpose |
 |------|--------|---------|
-| [YOUR_VALUE_HERE: path] | [YOUR_VALUE_HERE: Created/Modified/Deleted] | [YOUR_VALUE_HERE: What this change accomplishes] |
+| `.skilled/skills/system-skilled-bots/skilled-bot-*/feature-catalog/` | Created | One catalog for each mode |
+| `.skilled/skills/system-skilled-bots/skilled-bot-*/manual-testing-playbook/` | Created | One playbook for each mode |
+| `.skilled/skills/system-skilled-bots/feature-catalog/` | Modified | Index that leads to the modes |
+| `.skilled/skills/system-skilled-bots/manual-testing-playbook/` | Modified | Index that leads to the modes |
+| `.skilled/skills/system-skilled-bots/backend/` | Modified | The capability report and two tests follow the new homes |
 <!-- /ANCHOR:what-built -->
 
 ---
 
 <!-- ANCHOR:how-delivered -->
 ## How It Was Delivered
-<!-- FILL: Name the commands that proved it and the order they ran. GOOD: Ran `--keep 3` and a plain run, then the suite. All three passed. WEAK: Tested and shipped. -->
 
-[YOUR_VALUE_HERE: How was this tested, verified and shipped? What was the rollout approach?]
+The mover ran on a copy first and then on `main`, in commit 7f4160f510b. It moved 142 pages. Four test files ran on the server before the push: 53 tests passed and 2 were skipped. The whole suite then passed on GitHub on macOS and Linux.
 <!-- /ANCHOR:how-delivered -->
 
 ---
 
 <!-- ANCHOR:decisions -->
 ## Key Decisions
-<!-- FILL: Write one decision per row. Give the reason, not the label. GOOD: Option over environment variable: one run can pick a different count without editing config. WEAK: Used the best approach. -->
 
 | Decision | Why |
 |----------|-----|
-| [YOUR_VALUE_HERE: What was decided] | [YOUR_VALUE_HERE: Active-voice rationale with specific reasoning] |
+| Move the pages and set no symlink | A page with two paths drifts, and each reader of an old path could be repaired |
+| The terminal app stays at the root | It shows all modes, so no single mode owns it |
 <!-- /ANCHOR:decisions -->
 
 ---
 
 <!-- ANCHOR:verification -->
 ## Verification
-<!-- FILL: Write one check per row with the exact output. GOOD: `ls logs/archive | wc -l` after `--keep 3`: 3. After a plain run: 10. Suite: PASSED. WEAK: All tests pass. -->
 
 | Check | Result |
 |-------|--------|
-| [YOUR_VALUE_HERE: Validation, lint, tests, manual check] | [YOUR_VALUE_HERE: PASS/FAIL with specifics] |
+| Count script | 0 lost, 0 double |
+| Playbook, catalog, admission, link and parent-skill checks | Exit 0 |
+| Whole suite on GitHub, run 52827290395 | Success on macOS and Linux |
 <!-- /ANCHOR:verification -->
 
 ---
 
 <!-- ANCHOR:limitations -->
 ## Known Limitations
-<!-- FILL: Name one real limit and the workaround. GOOD: `--keep` deletes the older archives for good. Copy `logs/archive/` aside first when a run may cut too deep. WEAK: No limitations. -->
 
-1. **[YOUR_VALUE_HERE: Limitation]** [YOUR_VALUE_HERE: Specific detail with workaround if one exists.]
+1. **Pages still missing.** Phases 002 to 006 write them.
 <!-- /ANCHOR:limitations -->
-
----
-
 

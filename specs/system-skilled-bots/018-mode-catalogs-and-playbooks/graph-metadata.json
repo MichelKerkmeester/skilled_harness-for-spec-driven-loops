@@ -37,7 +37,7 @@
       "cloud"
     ],
     "importance_tier": "important",
-    "status": "draft",
+    "status": "in_progress",
     "key_files": [
       "spec.md",
       "goal.md",
@@ -53,19 +53,19 @@
     "entities": [],
     "causal_summary": "The bots skill has five modes: cloud, creation, execution, scheduling and status",
     "created_at": "2026-12-30T19:27:20Z",
-    "last_save_at": "2026-12-30T19:49:04.614Z",
-    "save_lineage": "graph_only",
+    "last_save_at": "2026-12-31T00:30:42.090Z",
+    "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "goal.md"
     ],
-    "source_fingerprint": "sha256:701eaaccd24243b067d3f9fa2a5c83923981a6103c42223ac23c2ee6b59bb560",
+    "source_fingerprint": "sha256:d1f4eb0d0e0850e86b0841f9243fe41c5bd833b6acf47cf22aa30e742210f05e",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "34a59d034c2460ae9ea91681a041962952d230625f3fdae76d7e8c86931ec6f0"
+      "spec.md": "49f7153e99d9bdda5f7d14d388464b52b717577d0c10d0891124fac91bd4d1b1"
     },
-    "last_active_child_id": "system-skilled-bots/018-mode-catalogs-and-playbooks/001-homes-and-rules",
-    "last_active_at": "2026-12-30T19:48:58.128Z"
+    "last_active_child_id": "system-skilled-bots/018-mode-catalogs-and-playbooks/007-root-index-and-checks",
+    "last_active_at": "2026-12-31T00:30:42.090Z"
   }
 }

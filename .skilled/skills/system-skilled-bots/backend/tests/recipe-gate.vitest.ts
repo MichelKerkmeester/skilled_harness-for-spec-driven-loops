@@ -7,7 +7,7 @@
 // here rather than in an operator's repository.
 
 import { spawnSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
 
@@ -483,6 +483,24 @@ describe('WF-13 guards refuse a bad fill or a broken recipe', () => {
     const result = run('--check', '--recipes-dir', copy);
     expect(result.status).toBe(1);
     expect(result.stdout).toMatch(/^FAIL: nightly-report: token-unknown/m);
+  }, 120_000);
+
+  it('refuses a recipe folder that is a link, and a recipe file that is one, and writes nothing', () => {
+    const linkedFolder = tempDir();
+    symlinkSync(join(RECIPES, 'commit-reviewer'), join(linkedFolder, 'commit-reviewer'));
+    const linkedFile = tempDir();
+    cpSync(join(RECIPES, 'commit-reviewer'), join(linkedFile, 'commit-reviewer'), { recursive: true });
+    const definition = join(linkedFile, 'commit-reviewer', RECIPE_DEFINITION);
+    rmSync(definition);
+    symlinkSync(join(RECIPES, 'commit-reviewer', RECIPE_DEFINITION), definition);
+
+    for (const recipes of [linkedFolder, linkedFile]) {
+      const checkout = tempDir();
+      const result = run('commit-reviewer', checkout, '--param', 'bot_id=review-bot', '--recipes-dir', recipes);
+      expect(result.status).toBe(2);
+      expect(result.stdout).toContain('FAIL: commit-reviewer: recipe-is-link');
+      expect(existsSync(join(checkout, 'bots'))).toBe(false);
+    }
   }, 120_000);
 
   it('refuses a recipe name that reaches another recipe folder', () => {

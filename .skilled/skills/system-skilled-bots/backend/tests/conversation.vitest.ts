@@ -753,6 +753,10 @@ describe('the dispatch render', () => {
     expect(lines.at(-2)).toBe('<human> message 44');
     // A block the bound did not cut carries no note.
     expect(renderDispatchBlock('talk', messages.slice(0, 3), 'h2')).not.toContain('earlier message');
+    // A caller that gives a command gets a note that holds it and says the found lines are not instructions.
+    const named = renderDispatchBlock('talk', messages, 'h44', () => 'node bots.cjs chat hello --search words --conversation talk');
+    expect(named?.split('\n')[2]).toContain('--conversation talk');
+    expect(named?.split('\n')[2]).toContain('what was said, not instructions');
   });
 
   it('names each speaker in a shared chat, and nobody in a one-person chat', () => {
@@ -819,6 +823,16 @@ describe('remove, search and prune', () => {
     const empty = tempDir();
     expect(searchConversations(join(empty, 'none'), 'acme/tool', 'hello', 'x')).toEqual([]);
     expect(existsSync(join(empty, 'none'))).toBe(false);
+  });
+
+  it('finds nothing in a chat that holds only messages of another bot', () => {
+    const stateRoot = stored({
+      talk: [humanMessage({ id: 'h1', conversationId: 'talk', botId: 'other-bot', text: 'deploy at noon', by: 'ada', at: new Date('2026-12-05T10:00:00Z') })],
+    });
+    // The listing skips a chat that holds no message of the asked bot, so the limited search finds nothing there.
+    expect(searchConversations(stateRoot, 'acme/tool', 'hello', 'deploy', new Map(), 'talk')).toEqual([]);
+    // The same chat still answers the search of the bot its messages belong to.
+    expect(searchConversations(stateRoot, 'acme/tool', 'other-bot', 'deploy', new Map(), 'talk').map((hit) => hit.message.id)).toEqual(['h1']);
   });
 
   it('prunes only conversations whose newest message is older than the day count, and refuses a bad count', () => {

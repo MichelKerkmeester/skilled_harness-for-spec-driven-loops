@@ -4,7 +4,7 @@ description: "Flat TypeScript module set holding the contracts, schedule transla
 trigger_phrases:
   - "bots backend library"
   - "skilled bots lib modules"
-version: 1.0.6.0
+version: 1.0.7.0
 ---
 
 # system-skilled-bots / backend / lib
@@ -181,7 +181,7 @@ Allowed direction: every other group may import the contracts group, and the arr
 | `activity.ts` | Status index | The seven activity groups and their order, and the pure grouping of index runs and items, live leases, queued requests and schedule fires into the bots activity payload and its text lines. A delegated run's row carries its vendor facts as one line. It reads no file and imports `run-record.ts` and status-index types only. |
 | `board.ts` | Status index | `bots board`. `buildBoard` folds the activity rows, the open inbox items and the routine rows into one row per bot, in the group of its most urgent state, `needs_you`, `failed`, `working`, `scheduled`, `done` or `idle`. A stopped run reads as done and a recurring fire reads as scheduled. `formatBoard` prints the rows. Pure, so it reads no file and asks no clock. |
 | `timeline.ts` | Status index | One bot's whole story as one ordered list, oldest first: its schedule, then its conversation messages, its runs and its questions. `buildTimeline` draws a parked question once, as its item keyed on the item id, and keeps a message whose item is not shown. A source that did not read is marked rather than failing the whole read, so a broken transcript still leaves the runs and the questions. `formatTimeline` prints it. Pure, so it reads no file and asks no clock. A batch item passes its questions list and its answer set through unchanged on the timeline item and its answer. |
-| `readiness.ts` | Status index | The `--ready` report of `bots status`. `botReadiness` joins the checks each bot already has elsewhere, adds no readiness rule of its own and names the command that closes each gap. `formatReadiness` prints the rows and `readinessExit` answers 0 or 1. A bot whose executor the recursion guard would refuse from the calling session gets a `notes` line, which `formatReadiness` prints under the bot and which changes neither `ready`, the gaps nor the exit code. It reads no secret value and writes nothing. A recorded login counts only while the tool still prints the version it was proven at, so each kind with a proof is asked for its version once per report. A host row that is unsettled stops every bot at once, because a host problem breaks every scheduled run on it. |
+| `readiness.ts` | Status index | The `--ready` report of `bots status`. `botReadiness` joins the checks each bot already has elsewhere, adds no readiness rule of its own and names the command that closes each gap. `formatReadiness` prints the rows and `readinessExit` answers 0 or 1. A bot whose executor the recursion guard would refuse from the calling session gets a `notes` line, which `formatReadiness` prints under the bot and which changes neither `ready`, the gaps nor the exit code. So does a bot whose stored secret is older than its `secret_max_age`. It reads no secret value and writes nothing. A recorded login counts only while the tool still prints the version it was proven at, so each kind with a proof is asked for its version once per report. A host row that is unsettled stops every bot at once, because a host problem breaks every scheduled run on it. |
 | `better-sqlite3.d.ts` | Status index | Ambient types for the slice of `better-sqlite3` the status index calls, since the package ships none. |
 
 ---

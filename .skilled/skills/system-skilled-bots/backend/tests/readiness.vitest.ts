@@ -115,7 +115,7 @@ function approve(world: World, id: string): void {
   });
 }
 
-function storeSecret(world: World, name: string, value: string): void {
+function storeSecret(world: World, name: string, value: string, now?: Date): void {
   const stored = setSecret({
     stateRoot: world.stateRoot,
     identity: world.identity,
@@ -124,6 +124,7 @@ function storeSecret(world: World, name: string, value: string): void {
     store: 'file',
     setBy: null,
     env: { PATH: '' },
+    ...(now === undefined ? {} : { now }),
   });
   if (!stored.ok) throw new Error(stored.reason);
 }
@@ -328,6 +329,75 @@ describe('botReadiness', () => {
     expect(broken?.gaps).toContainEqual(expect.objectContaining({ kind: 'secret', reason: 'secret-store-unreadable' }));
     expect(plain?.gaps.filter((gap) => gap.kind === 'secret')).toEqual([]);
     expect(readinessExit(unreadableReport)).toBe(1);
+  });
+
+  it('old secret note: no key and false give no note, true and a day count note an old row, and ready stays true', async () => {
+    const now = Date.parse('2027-06-01T00:00:00.000Z');
+    const daysAgo = (days: number) => new Date(now - days * 86_400_000);
+    const world = makeWorld();
+    putBot(world, 'nokey', { secrets: 'alpha-key' });
+    putBot(world, 'falsekey', { secrets: 'beta-key', extra: 'secret_max_age: false' });
+    putBot(world, 'truekey', { secrets: 'gamma-key', extra: 'secret_max_age: true' });
+    putBot(world, 'daykey', { secrets: 'delta-key', extra: 'secret_max_age: 30' });
+    putBot(world, 'within', { secrets: 'epsilon-key', extra: 'secret_max_age: 365' });
+    putBot(world, 'future', { secrets: 'zeta-key', extra: 'secret_max_age: 365' });
+    for (const id of ['nokey', 'falsekey', 'truekey', 'daykey', 'within', 'future']) approve(world, id);
+    storeSecret(world, 'alpha-key', SECRET_VALUE, daysAgo(400));
+    storeSecret(world, 'beta-key', SECRET_VALUE, daysAgo(400));
+    storeSecret(world, 'gamma-key', SECRET_VALUE, daysAgo(400));
+    storeSecret(world, 'delta-key', SECRET_VALUE, daysAgo(400));
+    storeSecret(world, 'epsilon-key', SECRET_VALUE, daysAgo(365));
+    storeSecret(world, 'zeta-key', SECRET_VALUE, new Date(now + 10 * 86_400_000));
+
+    // The clock is set, never waited on, so the ages below are exact.
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      vi.setSystemTime(now);
+      const report = await readiness(world);
+      const bot = (id: string) => report.bots.find((candidate) => candidate.botId === id);
+      for (const id of ['nokey', 'falsekey', 'within', 'future']) {
+        expect(bot(id), id).toMatchObject({ ready: true, gaps: [] });
+        expect(bot(id)?.notes, id).toBeUndefined();
+      }
+      expect(bot('truekey')).toMatchObject({ ready: true, gaps: [] });
+      expect(bot('truekey')?.notes).toEqual([
+        'secret-old: gamma-key is 400 days old, over the limit of 365 days, run bots secret set gamma-key',
+      ]);
+      expect(bot('daykey')).toMatchObject({ ready: true, gaps: [] });
+      expect(bot('daykey')?.notes).toEqual([
+        'secret-old: delta-key is 400 days old, over the limit of 30 days, run bots secret set delta-key',
+      ]);
+      expect(readinessExit(report)).toBe(0);
+      const lines = formatReadiness(report);
+      expect(lines).toContain('truekey\tready');
+      expect(lines).toContain(`truekey\tnote\t${bot('truekey')?.notes?.[0]}`);
+      expect(lines.some((line) => line.startsWith('nokey\tnote'))).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('old secret note: the note and the json carry no value and the state root is unchanged', async () => {
+    const now = Date.parse('2027-06-01T00:00:00.000Z');
+    const world = makeWorld();
+    putBot(world, 'vaulted', { secrets: 'deploy-key', extra: 'secret_max_age: true' });
+    approve(world, 'vaulted');
+    storeSecret(world, 'deploy-key', SECRET_VALUE, new Date(now - 400 * 86_400_000));
+    const before = snapshotFolder(world.stateRoot);
+
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      vi.setSystemTime(now);
+      const report = await readiness(world);
+      expect(report.bots[0]?.notes?.[0]).toContain('secret-old');
+      const lines = formatReadiness(report).join('\n');
+      const json = JSON.stringify(report);
+      expect(lines).not.toContain(SECRET_VALUE);
+      expect(json).not.toContain(SECRET_VALUE);
+      expect(snapshotFolder(world.stateRoot)).toEqual(before);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('approval gap: reports unapproved then drifted against BOT.md, including manual bots', async () => {

@@ -1,7 +1,7 @@
 ---
 title: BOT-221 -- bots grants list and revoke show and end a standing grant
 description: This scenario validates run control and recovery for `BOT-221`. It focuses on `bots grants list` showing a live standing grant and on `bots grants revoke` ending it and reopening a question the grant answered.
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # BOT-221 -- bots grants list and revoke show and end a standing grant
@@ -44,6 +44,8 @@ Operators run the exact prompt and command sequence for `BOT-221` and confirm th
 
 > **Executor stand-in.** `pbots` puts the shipped test executor first on PATH. A bot with `runtime: {kind: cli-codex}` runs the stub and never calls a model. `STUB:decide=` parks the question and `STUB:args=` shows the exact command. No step in this block needs a login or spends model credit. The grant lives only in the throwaway world state root.
 
+> **The world sits under `$HOME`, not in the temp folder.** A state root inside the temp folder or the checkout is writable by a confined run, so no standing grant is given or read from it and the answer is refused `grant-item-unsupported: unsafe-state-folder`. The block therefore builds its world with `mktemp -d "$HOME/.bots-playbook.XXXXXX"` and removes it in its last step.
+
 ### Commands
 
 Run from the repository root in a POSIX shell. One block. The answer step writes one grant in the world and the revoke step ends it there.
@@ -53,7 +55,7 @@ REPO_ROOT="$(git rev-parse --show-toplevel)"
 NODE="$(command -v node)"
 BOTS_CLI="$REPO_ROOT/.skilled/bin/bots.cjs"
 STUB_DIR="$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/fixtures/stub-executor"
-W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
+W="$(d="$(mktemp -d "$HOME/.bots-playbook.XXXXXX")" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W" || { echo "mktemp failed, no world made" >&2; exit 1; }
 mkdir -p "$W/checkout/bots/pb-ask" "$W/acct" "$W/state" "$W/skilled/.skilled/skills/.state"
 git -C "$W/checkout" init -q && git -C "$W/skilled" init -q
 printf '.skilled/skills/.state/*/*\n' > "$W/skilled/.gitignore"

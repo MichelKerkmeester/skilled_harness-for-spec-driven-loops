@@ -30,24 +30,27 @@
       "goal",
       "implementation",
       "summary",
-      "yourvaluehere",
-      "broken"
+      "pages",
+      "held"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
-      "implementation-summary.md"
+      "implementation-summary.md",
+      "scratch/brief.md",
+      "scratch/review.md",
+      "scratch/runs.md"
     ],
     "entities": [],
-    "causal_summary": "[YOURVALUEHERE: What is broken, missing, or inefficient? 2-3 sentences describing the specific pain point.]",
+    "causal_summary": "The mode has the most pages, but a held answer, a batch answer and several run guards have none",
     "created_at": "2026-12-30T19:27:23Z",
-    "last_save_at": "2026-12-30T19:27:28.024Z",
-    "save_lineage": "graph_only",
+    "last_save_at": "2026-12-31T00:20:41.375Z",
+    "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
@@ -57,13 +60,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:a065a05f1906ac319a6e2fe5c9551f5d8b036108f02d04c22e1ca33a2935bb96",
+    "source_fingerprint": "sha256:7ea498c880892bccc47ad6fffaad31476650dc40c86e6768d553e1ca61fe4128",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "6065e6c9620f5d87dbcaa795a02e5223821739a0572d018383c829a060e9b73e",
-      "plan.md": "9ceed8d1b81bdecf5ee15bc537208a7cafe0342e3d90d4a7acb6e8cd8ff90eae",
-      "tasks.md": "c0de989f1eb045b9b2964221d13d4d06d8aa08fcd9d8c6e57c1394171d76a966",
-      "implementation-summary.md": "6440ce484867531bc8c8365048404564b8dd96b7ff1aa8ed41dbd0314440987b"
+      "spec.md": "fe7504304a88ea519fd755caed532c9ac0b896b3008adc8ad823a4b837edfa91",
+      "plan.md": "b4af28fbecde565510cfa215499d7f10cdfd0c7f9c3a9aafe9e35bf982a3b803",
+      "tasks.md": "2a11c171de7d861c84f90429a81ea3d24cac0de206ab332e04cc16141a0eaeab",
+      "implementation-summary.md": "b52e652f6cb6720d1265697978263a1a92d305f73eb524f09719022b6eed7668"
     },
     "last_active_child_id": null,
     "last_active_at": null
