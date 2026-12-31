@@ -566,7 +566,7 @@ def parse_root_index(root_path: Path, catalog_dir: Path) -> Tuple[Dict[str, str]
         return frontmatter, '', [], [], ['root index has no H1'], []
 
     # H2 sections that are not categories: overview preamble and summary tables
-    NON_CATEGORY_H2 = frozenset({'overview', 'feature count summary', 'summary'})
+    NON_CATEGORY_H2 = frozenset({'overview', 'feature count summary', 'capability count summary', 'summary'})
 
     all_h2 = [(t, i) for l, t, i in headings if l == 2 and i > h1_index]
     h2_list = [
@@ -820,8 +820,15 @@ def build_plan(package_dir: Path, topics_map: Optional[Dict] = None) -> Conversi
             elif len(category.features) == 1 and not no_fold and not entry.folded:
                 plan.folded_features.append(f'{ff.category_dir}/{ff.stem}')
 
-    build_target_files(plan, topics_map)
-    return plan
+    # An index that would grow past the size limit hands its largest folded
+    # feature back to a category file until it fits or nothing is folded.
+    sizes = {f'{ff.category_dir}/{ff.stem}': len(ff.raw_text) for c in categories for _, ff in c.features}
+    root_relpath = 'references/feature-catalog.md'
+    while True:
+        build_target_files(plan, topics_map)
+        if not plan.folded_features or len(plan.target_files[root_relpath].encode('utf-8')) <= CATEGORY_FILE_MAX_BYTES:
+            return plan
+        plan.folded_features.remove(max(plan.folded_features, key=sizes.__getitem__))
 
 
 # ───────────────────────────────────────────────────────────────
@@ -1608,6 +1615,9 @@ def build_target_files(plan: ConversionPlan, topics_map: Optional[Dict]) -> None
     slugs exist before the root index writes its links; the link rewrite runs
     last, once every slug is known.
     """
+    plan.target_files, plan.feature_targets = {}, {}
+    plan.split_categories, plan.needs_topics = {}, []
+    plan.rewritten_in_text = 0
     package_topics = (topics_map or {}).get(plan.package_id, {})
     builders: Dict[str, ContentBuilder] = {}
 
@@ -1639,7 +1649,9 @@ def build_target_files(plan: ConversionPlan, topics_map: Optional[Dict]) -> None
                         topic_map = package_topics[key]
                         break
 
-                if topic_map is None:
+                # A feature the map forgets would be deleted with the old folder.
+                mapped = {stem for stems in (topic_map or {}).values() for stem in stems}
+                if any(f.stem not in mapped for _, f in regular):
                     plan.needs_topics.append(category.heading)
                 else:
                     for topic_slug, feature_stems in topic_map.items():

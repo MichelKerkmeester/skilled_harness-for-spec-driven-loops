@@ -303,6 +303,28 @@ def run() -> int:
         check('split: no needs_topics with map',
               len(plan4.needs_topics) == 0)
 
+        topics['big-pkg']['big-cat']['topic-two'].remove('feat-19')
+        check('split: a feature the map forgets stops the write',
+              build_plan(big_pkg, topics).needs_topics == ['Big Category'])
+
+        # Test 6b: folding stops before the index passes the size limit
+        heavy_pkg = _make_package(tmp, 'heavy-pkg')
+        heavy_catalog = heavy_pkg / 'feature-catalog'
+        heavy_catalog.mkdir(parents=True)
+        for stem, size in (('small', 10), ('large', 700)):
+            _write_feature(heavy_catalog, f'cat-{stem}', stem, f'Feature {stem}',
+                           body_text='This text fills the space of one feature. ' * size)
+        _write_feature(heavy_catalog, 'cat-middle', 'middle', 'Feature middle',
+                       body_text='This text fills the space of one feature. ' * 400)
+        _write_root(heavy_catalog, 'Heavy Pkg: Feature Catalog', [
+            (f'Category {s}', [(f'Feature {s}', f'cat-{s}', s, f'Summary {s}.')])
+            for s in ('small', 'large', 'middle')
+        ])
+        plan_heavy = build_plan(heavy_pkg)
+        check('fold: the largest feature leaves an index that would be too big',
+              sorted(plan_heavy.folded_features) == ['cat-middle/middle', 'cat-small/small']
+              and set(plan_heavy.target_files) == {'references/feature-catalog.md', 'references/feature-catalog-cat-large.md'})
+
         # Test 7: code fence containing "## 1. OVERVIEW"
         fence_pkg = _make_package(tmp, 'fence-pkg')
         fence_catalog = fence_pkg / 'feature-catalog'
