@@ -64,7 +64,7 @@ EXCLUDED_PACKAGE_PREFIXES = {}
 # under specs/ repeats whole packages, so a walk that starts at a repository root must not
 # enter one or it reports each stale copy as a package.
 RECORD_TREE_NAMES = frozenset({'.git', 'node_modules', 'specs', 'export'})
-RECORD_TREE_PATHS = frozenset({'benchmark/reports'})
+RECORD_TREE_PATHS = frozenset({'benchmark/reports', 'z_benchmark/reports'})
 
 WORKFLOW_MODE_INVENTORY_PATHS = {
     'root catalog': Path('references') / ROOT_CATALOG_FILENAME,

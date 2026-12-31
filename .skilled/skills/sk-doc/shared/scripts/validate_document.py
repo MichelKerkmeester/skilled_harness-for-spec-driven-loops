@@ -281,8 +281,9 @@ def _detect_document_type_with_source(file_path: str, content: str, rules: Dict[
         # (manual-testing-playbook/<category>/<feature>.md). Classify by that structural
         # position rather than an ordinal folder-name prefix, so category folders can be
         # named by meaning alone. The root index file (whose parent IS the
-        # manual_testing_playbook dir) is intentionally excluded.
-        if portable_path.parent.parent.name in PLAYBOOK_DIR_NAMES:
+        # manual_testing_playbook dir) is intentionally excluded. A file under z_benchmark
+        # holds run results, not scenarios, so it never takes a playbook type.
+        if 'z_benchmark' not in portable_path.parts and portable_path.parent.parent.name in PLAYBOOK_DIR_NAMES:
             return 'playbook_feature', 'rule'
     # Per-feature catalog leaves sit one level below the catalog root
     # (feature-catalog/<category>/<feature>.md). These carry the Validation And Tests
@@ -331,17 +332,19 @@ def _detect_document_type_with_source(file_path: str, content: str, rules: Dict[
     # exact name marks it. Without this rule a router fell back to README rules.
     if Path(str(file_path)).name == 'ROUTER.md':
         return 'skill_router', 'rule'
-    # A companion file sits in a run folder below benchmark/reports/, either directly
-    # (reports/<run>/) or under a grouping folder (reports/<group>/<run>/).
+    # A companion file sits in a run folder below benchmark/reports/ or z_benchmark/reports/,
+    # either directly (reports/<run>/) or under a grouping folder (reports/<group>/<run>/).
     if (portable_path.name in BENCHMARK_COMPANION_NAMES
-            and '/benchmark/reports/' in f'/{portable_path.parent.parent.as_posix()}/'):
+            and ('/benchmark/reports/' in f'/{portable_path.parent.parent.as_posix()}/'
+                 or '/z_benchmark/reports/' in f'/{portable_path.parent.parent.as_posix()}/')):
         return 'benchmark_companion', 'rule'
     # The compiled-routing renderer also writes one report per hub into a hub-reports/
-    # folder inside the run folder. The benchmark/reports/ ancestor keeps the playbook
-    # run recorder's own hub-reports/ folders out of this rule.
+    # folder inside the run folder. The benchmark/reports/ or z_benchmark/reports/ ancestor
+    # keeps the playbook run recorder's own hub-reports/ folders out of this rule.
     if (portable_path.suffix == '.md'
             and portable_path.parent.name == 'hub-reports'
-            and '/benchmark/reports/' in f'/{portable_path.parent.parent.parent.as_posix()}/'):
+            and ('/benchmark/reports/' in f'/{portable_path.parent.parent.parent.as_posix()}/'
+                 or '/z_benchmark/reports/' in f'/{portable_path.parent.parent.parent.as_posix()}/')):
         return 'benchmark_companion', 'rule'
     if path_lower.endswith('readme.md'):
         return 'readme', 'rule'

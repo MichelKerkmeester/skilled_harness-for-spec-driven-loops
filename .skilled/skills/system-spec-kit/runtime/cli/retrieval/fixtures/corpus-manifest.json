@@ -1,8 +1,9 @@
 {
-  "corpusHash": "1da08495d94d0462da740ef668c3080c35995247789bbbe8197b44d70b12de04",
+  "corpusHash": "8e6d328b676f844f1ecb97f8e59230d4a4b2d5a2a7f20b8a935095abff50e8d6",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: JSON with sorted keys and a two-space indent of [path, diagnostics row or null, [normalized phrase, raw spelling] pairs in code-unit order] + 0x0a",
   "exclusions": [
     "**/z_archive/**",
+    "**/z_benchmark/**",
     "**/node_modules/**",
     "**/scratch/**",
     "**/dist/**",
@@ -20,7 +21,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 32118,
+  "includedPathCount": 32126,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -1567,6 +1568,7 @@
     ".skilled/skills/sk-code/sk-code-skilled/changelog/v2.2.3.0.md",
     ".skilled/skills/sk-code/sk-code-skilled/changelog/v2.3.0.0.md",
     ".skilled/skills/sk-code/sk-code-skilled/changelog/v2.3.1.0.md",
+    ".skilled/skills/sk-code/sk-code-skilled/changelog/v2.3.2.0.md",
     ".skilled/skills/sk-code/sk-code-skilled/manual-testing-playbook/authoring-verification/code-quality-gate.md",
     ".skilled/skills/sk-code/sk-code-skilled/manual-testing-playbook/authoring-verification/implementation-authoring.md",
     ".skilled/skills/sk-code/sk-code-skilled/manual-testing-playbook/authoring-verification/verification-alignment.md",
@@ -4839,6 +4841,7 @@
     ".skilled/skills/sk-doc/changelog/v4.0.1.0.md",
     ".skilled/skills/sk-doc/changelog/v4.0.2.0.md",
     ".skilled/skills/sk-doc/changelog/v4.0.3.0.md",
+    ".skilled/skills/sk-doc/changelog/v4.0.4.0.md",
     ".skilled/skills/sk-doc/manual-testing-playbook/agent-dispatch/markdown-agent-cli-claude-code.md",
     ".skilled/skills/sk-doc/manual-testing-playbook/agent-dispatch/markdown-agent-cli-opencode.md",
     ".skilled/skills/sk-doc/manual-testing-playbook/cross-cli-dispatch/large-prompt-stress.md",
@@ -5020,6 +5023,7 @@
     ".skilled/skills/sk-doc/sk-create-benchmark/changelog/v1.6.5.0.md",
     ".skilled/skills/sk-doc/sk-create-benchmark/changelog/v1.6.6.0.md",
     ".skilled/skills/sk-doc/sk-create-benchmark/changelog/v1.6.7.0.md",
+    ".skilled/skills/sk-doc/sk-create-benchmark/changelog/v1.6.8.0.md",
     ".skilled/skills/sk-doc/sk-create-benchmark/manual-testing-playbook/benchmark-families/author-behavior-package.md",
     ".skilled/skills/sk-doc/sk-create-benchmark/manual-testing-playbook/family-routing/leave-in-flight-benchmark.md",
     ".skilled/skills/sk-doc/sk-create-benchmark/manual-testing-playbook/family-routing/promote-mcp-result.md",
@@ -5160,6 +5164,7 @@
     ".skilled/skills/sk-doc/sk-create-frontmatter/changelog/v1.0.0.0.md",
     ".skilled/skills/sk-doc/sk-create-frontmatter/changelog/v1.0.1.0.md",
     ".skilled/skills/sk-doc/sk-create-frontmatter/changelog/v1.0.10.0.md",
+    ".skilled/skills/sk-doc/sk-create-frontmatter/changelog/v1.0.11.0.md",
     ".skilled/skills/sk-doc/sk-create-frontmatter/changelog/v1.0.2.0.md",
     ".skilled/skills/sk-doc/sk-create-frontmatter/changelog/v1.0.3.0.md",
     ".skilled/skills/sk-doc/sk-create-frontmatter/changelog/v1.0.4.0.md",
@@ -5246,6 +5251,7 @@
     ".skilled/skills/sk-doc/sk-create-manual-testing-playbook/changelog/v1.3.1.0.md",
     ".skilled/skills/sk-doc/sk-create-manual-testing-playbook/changelog/v1.3.2.0.md",
     ".skilled/skills/sk-doc/sk-create-manual-testing-playbook/changelog/v1.3.3.0.md",
+    ".skilled/skills/sk-doc/sk-create-manual-testing-playbook/changelog/v1.3.4.0.md",
     ".skilled/skills/sk-doc/sk-create-manual-testing-playbook/manual-testing-playbook/conversation-runner/drive-a-scripted-conversation.md",
     ".skilled/skills/sk-doc/sk-create-manual-testing-playbook/manual-testing-playbook/manual-testing-playbook.md",
     ".skilled/skills/sk-doc/sk-create-manual-testing-playbook/manual-testing-playbook/operator-contract/keep-operator-scenarios-in-scope.md",
@@ -5410,6 +5416,7 @@
     ".skilled/skills/sk-doc/sk-create-skill/changelog/v1.16.4.0.md",
     ".skilled/skills/sk-doc/sk-create-skill/changelog/v1.16.5.0.md",
     ".skilled/skills/sk-doc/sk-create-skill/changelog/v1.16.6.0.md",
+    ".skilled/skills/sk-doc/sk-create-skill/changelog/v1.16.7.0.md",
     ".skilled/skills/sk-doc/sk-create-skill/changelog/v1.2.0.0.md",
     ".skilled/skills/sk-doc/sk-create-skill/changelog/v1.3.0.0.md",
     ".skilled/skills/sk-doc/sk-create-skill/changelog/v1.4.0.0.md",
@@ -8418,6 +8425,7 @@
     ".skilled/skills/system-skilled-doctor/changelog/v2.0.5.0.md",
     ".skilled/skills/system-skilled-doctor/changelog/v2.0.6.0.md",
     ".skilled/skills/system-skilled-doctor/changelog/v2.0.7.0.md",
+    ".skilled/skills/system-skilled-doctor/changelog/v2.0.8.0.md",
     ".skilled/skills/system-skilled-doctor/manual-testing-playbook/doctor-commands/README.md",
     ".skilled/skills/system-skilled-doctor/manual-testing-playbook/doctor-commands/doctor-agents-md-check.md",
     ".skilled/skills/system-skilled-doctor/manual-testing-playbook/doctor-commands/doctor-agents-md-embed-restore.md",
@@ -8788,6 +8796,7 @@
     ".skilled/skills/system-spec-kit/changelog/v2.19.12.0.md",
     ".skilled/skills/system-spec-kit/changelog/v2.19.13.0.md",
     ".skilled/skills/system-spec-kit/changelog/v2.19.14.0.md",
+    ".skilled/skills/system-spec-kit/changelog/v2.19.15.0.md",
     ".skilled/skills/system-spec-kit/changelog/v2.19.2.0.md",
     ".skilled/skills/system-spec-kit/changelog/v2.19.3.0.md",
     ".skilled/skills/system-spec-kit/changelog/v2.19.4.0.md",
@@ -32142,7 +32151,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 3,
-  "manifestHash": "41b350c18f68ebcd5b2569ac22a04dbc2ad40575da536b48457a271cf239809b",
+  "manifestHash": "7b1735ab04fbdf1d01cdbf2889c8849a56cd257cc38b5b728713eb279bb330ee",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [

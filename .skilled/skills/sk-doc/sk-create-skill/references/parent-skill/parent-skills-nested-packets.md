@@ -9,7 +9,7 @@ trigger_phrases:
   - "surface packet workflow packet"
 importance_tier: normal
 contextType: implementation
-version: 1.2.17.0
+version: 1.2.18.0
 ---
 
 # Parent Skills with Nested Mode Packets
@@ -46,7 +46,7 @@ The method has one physical shape:
 | `parent-hub/leaf-manifest.json` | Generated leaf inventory |
 | `parent-hub/changelog/` | Hub changelogs |
 | `parent-hub/manual-testing-playbook/` | Manual test cases |
-| `parent-hub/benchmark/` | Benchmark baseline (parent-skill-check 9b warns if absent) |
+| `parent-hub/manual-testing-playbook/z_benchmark/` | Benchmark baseline (parent-skill-check 9b warns if absent) |
 | `<workflow-packet>/SKILL.md` | Workflow instructions |
 | `<workflow-packet>/ROUTER.md` | Workflow router |
 | `<workflow-packet>/README.md` | Workflow overview |

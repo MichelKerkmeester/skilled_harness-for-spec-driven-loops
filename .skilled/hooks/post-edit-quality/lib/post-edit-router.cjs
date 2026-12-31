@@ -220,6 +220,8 @@ function isVersionedSkillDoc(basename, segments) {
   if (dirs.some((d) => VERSION_SKIPPED_DIRS.has(d))) return false;
   if (basename === 'SKILL.md') return true;
   if (dirs.some((d) => VERSION_TEST_DIRS.has(d))) return false;
+  // Run results under z_benchmark carry no version; they are outputs, not authored docs.
+  if (dirs.includes('z_benchmark')) return false;
   if (dirs.some((d) => VERSION_DOC_SUBTREES.has(d))) return true;
   if (dirs.some((d) => VERSION_CORPUS_DIRS.has(d))) return false;
   return !`/${dirs.join('/')}/`.includes('/templates/examples/');

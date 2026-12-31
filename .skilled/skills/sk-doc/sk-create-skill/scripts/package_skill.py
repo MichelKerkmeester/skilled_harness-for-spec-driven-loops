@@ -168,6 +168,7 @@ EXEMPT_SUBTREES = {
     'reports',
     'scenarios',
     'z_archive',
+    'z_benchmark',
 }
 KEBAB_CASE_SLUG_RE = re.compile(r'^[a-z0-9]+(?:-[a-z0-9]+)*\+?$')
 # A name may carry uppercase identifier segments among its kebab segments, as
@@ -851,6 +852,9 @@ def _is_versioned_doc(dirs: Tuple[str, ...], name: str) -> bool:
         # The skill's own changelog entries carry their release; the engine skips every changelog folder.
         return dirs[0] == 'changelog'
     if name == 'SKILL.md' or any(d in VERSION_TEST_DIRS for d in dirs):
+        return False
+    # Run results under z_benchmark carry no version; they are outputs, not authored docs.
+    if 'z_benchmark' in dirs:
         return False
     if any(d in VERSION_DOC_SUBTREES for d in dirs):
         return True

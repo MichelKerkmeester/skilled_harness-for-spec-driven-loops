@@ -2,7 +2,7 @@
 name: sk-create-benchmark
 description: Author MCP-promotion and behavior artifacts.
 allowed-tools: [Read, Write, Edit, Bash, Grep, Glob]
-version: 1.6.7.0
+version: 1.6.8.0
 ---
 
 # create-benchmark
@@ -243,6 +243,9 @@ that reason. Dating it would make it look like one run among many.
 Authored scenario contracts are not run folders. Behavior families keep their
 `<PREFIX>-NNN-<slug>.md` scenario identifiers, which name a scenario rather than a directory. Any run
 those families produce follows the grammar above.
+
+Run folders live in `<skill>/manual-testing-playbook/z_benchmark/reports/`. The `z_benchmark` folder
+holds results and is never read as a scenario category.
 
 ### In-Document Dates
 

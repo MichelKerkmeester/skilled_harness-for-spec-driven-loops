@@ -122,24 +122,24 @@ def title_case_skill_name(skill_name: str) -> str:
 # ───────────────────────────────────────────────────────────────
 
 def scaffold_benchmark_tree(skill_dir: Path, skill_name: str) -> None:
-    """Create the benchmark tree a skill needs before its first measured run.
+    """Create the results tree a skill needs before its first measured run.
 
-    A skill scaffolded without this gets `benchmark/` as a bare empty directory,
-    so the first run has nowhere obvious to land and its results end up wherever
-    the operator happened to point them. Creating the reports directory and its
+    A skill scaffolded without this gets `manual-testing-playbook/z_benchmark/` as a bare
+    empty directory, so the first run has nowhere obvious to land and its results end up
+    wherever the operator happened to point them. Creating the reports directory and its
     index up front means the first run has a home and a row waiting for it.
 
     The reports index is written in the same shape as the indexes already on
     disk, so a scaffolded index reads like every other one.
     """
-    benchmark_dir = skill_dir / 'benchmark'
-    reports_dir = benchmark_dir / 'reports'
+    z_benchmark_dir = skill_dir / 'manual-testing-playbook' / 'z_benchmark'
+    reports_dir = z_benchmark_dir / 'reports'
     reports_dir.mkdir(parents=True, exist_ok=True)
 
     tree_index = (
         '---\n'
         f'title: "{skill_name} Benchmark Artifacts"\n'
-        f'description: "Benchmark inputs and run reports for {skill_name}, kept beside the skill they measure."\n'
+        f'description: "Benchmark inputs and run reports for {skill_name}, kept inside the playbook they measure."\n'
         'trigger_phrases:\n'
         f'  - "{skill_name} benchmark"\n'
         f'  - "{skill_name} benchmark artifacts"\n'
@@ -149,7 +149,7 @@ def scaffold_benchmark_tree(skill_dir: Path, skill_name: str) -> None:
         '\n'
         f'# {skill_name} Benchmark Artifacts\n'
         '\n'
-        f'> Inputs and reports for benchmarking `{skill_name}`, kept beside the skill they measure.\n'
+        f'> Inputs and reports for benchmarking `{skill_name}`, kept inside the playbook they measure.\n'
         '\n'
         '---\n'
         '\n'
@@ -165,7 +165,7 @@ def scaffold_benchmark_tree(skill_dir: Path, skill_name: str) -> None:
         '|---|---|\n'
         '| [`reports/`](./reports/) | One folder per run, indexed by `reports/README.md` |\n'
     )
-    _write_if_absent(benchmark_dir / 'README.md', tree_index)
+    _write_if_absent(z_benchmark_dir / 'README.md', tree_index)
     _write_if_absent(reports_dir / 'README.md', empty_reports_index(skill_name))
 
 
@@ -260,7 +260,7 @@ def scaffold_playbook_tree(skill_dir: Path, skill_name: str) -> None:
         '',
         '## 3. RESULTS',
         '',
-        'Runs land in [`../benchmark/reports/`](../benchmark/reports/), one dated folder each.',
+        'Runs land in [`./z_benchmark/reports/`](./z_benchmark/reports/), one dated folder each.',
         '`create-manual-testing-playbook` owns the scenario contract and the results-storage rules.',
         '',
     ])
@@ -433,7 +433,7 @@ def init_skill(skill_name: str, path: str) -> Optional[Path]:
 
     scaffold_playbook_tree(skill_dir, skill_name)
     scaffold_benchmark_tree(skill_dir, skill_name)
-    print("✅ Created manual-testing-playbook/ and benchmark/reports/ with their indexes")
+    print("✅ Created manual-testing-playbook/ and manual-testing-playbook/z_benchmark/reports/ with their indexes")
 
     skill_md_path = skill_dir / 'SKILL.md'
     try:

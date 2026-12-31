@@ -8,7 +8,7 @@ trigger_phrases:
   - "snake_case exemption boundary"
 importance_tier: important
 contextType: general
-version: 2.1.4.0
+version: 2.1.5.0
 ---
 
 # Filesystem Naming Convention - Kebab-Case Canon
@@ -55,7 +55,7 @@ Each class below keeps its existing name. A rename here would break an interpret
 | Generated / lockfile output | `package-lock.json`, `dist/`, `*.tsbuildinfo`, the `research_archive/` folder a deep-research restart creates | Rewritten by tools; not authored names |
 | Tool-mandated filenames | `SKILL.md`, `README.md`, `.utcp_config.json`, `action.yml`, `conftest.py`, GitHub's `PULL_REQUEST_TEMPLATE.md` and `ISSUE_TEMPLATE/` | The name is a contract a tool matches on exactly |
 | Test-runner magic | `__snapshots__/`, `__mocks__/`, `test_*.py`, `*_test.py` | Discovery frameworks match these patterns literally |
-| Frozen surfaces | `z_archive/`, changelogs, completed spec-folder history | Append-only; they record prior names as history (see §5) |
+| Frozen surfaces | `z_archive/`, `z_benchmark/`, changelogs, completed spec-folder history | Append-only; they record prior names as history (see §5). `z_benchmark/` sorts last and marks results, never scenarios |
 
 ---
 
@@ -70,6 +70,7 @@ A Python import-package directory name is not a free-form filesystem label. It i
 Frozen surfaces are append-only and record prior names as part of their history:
 
 - `z_archive/` trees
+- `z_benchmark/` trees, which sort last and mark results rather than scenarios
 - Changelogs
 - Completed spec-folder history
 

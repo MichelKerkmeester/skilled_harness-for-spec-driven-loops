@@ -1560,17 +1560,19 @@ function checkDescription(ctx) {
   }
 }
 
-// 9a/9b: manual-testing-playbook/ and benchmark baseline.
+// 9a/9b: manual-testing-playbook/ and its z_benchmark results baseline.
 function checkPlaybookAndBenchmark(ctx) {
   if (fs.existsSync(path.join(ctx.target, 'manual-testing-playbook'))) {
     pass('9a: manual-testing-playbook/ present');
   } else {
     softFail('9a: manual-testing-playbook/ is missing');
   }
-  if (fs.existsSync(path.join(ctx.target, 'benchmark'))) {
-    pass('9b: benchmark/ baseline present');
+  const hasNew = fs.existsSync(path.join(ctx.target, 'manual-testing-playbook', 'z_benchmark'));
+  const hasOld = fs.existsSync(path.join(ctx.target, 'benchmark'));
+  if (hasNew || hasOld) {
+    pass('9b: manual-testing-playbook/z_benchmark/ baseline present');
   } else {
-    softFail('9b: benchmark/ baseline is missing');
+    softFail('9b: manual-testing-playbook/z_benchmark/ baseline is missing');
   }
 }
 

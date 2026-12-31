@@ -9,7 +9,7 @@ trigger_phrases:
   - "4-part version format"
 importance_tier: important
 contextType: general
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # Frontmatter Versioning Standard
@@ -45,7 +45,7 @@ Every Markdown doc under `.skilled/skills/**` that has a frontmatter block:
 |-------|-----|
 | Changelog entries (`changelog/**`) | They keep the version of the release they record, which `package_skill.py` checks |
 | Test input: anything under a `tests/` or `fixtures/` folder | A fixture is shaped like a doc but is input to a test, and a test may compare its bytes |
-| Generated output and runtime internals: anything under `runtime/`, `benchmark/` or `behavior-benchmark/`, unless a `references/`, `assets/`, `feature-catalog/` or `manual-testing-playbook/` folder sits above the file | Reports, corpora and code-folder notes are produced or owned by their tooling. A catalog or playbook inside a runtime folder is still authored, so it stays in |
+| Generated output and runtime internals: anything under `z_benchmark/`, and anything under `runtime/`, `benchmark/` or `behavior-benchmark/` unless a `references/`, `assets/`, `feature-catalog/` or `manual-testing-playbook/` folder sits above the file | Reports, corpora and code-folder notes are produced or owned by their tooling. A catalog or playbook inside a runtime folder is still authored, so it stays in. The `z_benchmark/` folder of a playbook holds results, so it stays out |
 | Filled spec-folder examples under `templates/examples/` | They carry system-spec-kit's spec-doc frontmatter, not a skill doc's |
 | A doc with no frontmatter block, such as the style corpus | Every check skips it, and a versioning pass never synthesizes a block |
 | `.skilled/scratch/`, `node_modules/`, `dist/` | Not docs |

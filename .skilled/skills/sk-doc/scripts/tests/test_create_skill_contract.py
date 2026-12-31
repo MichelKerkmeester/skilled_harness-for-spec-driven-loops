@@ -143,7 +143,7 @@ def test_parent_scaffold_emits_kebab_storage_and_exact_tool_names(tmp_path):
         "description.json",
         "graph-metadata.json",
         "manual-testing-playbook",
-        "benchmark",
+        "manual-testing-playbook/z_benchmark",
         "changelog",
         "demo-hub-primary/SKILL.md",
         "demo-hub-primary/README.md",
@@ -154,6 +154,7 @@ def test_parent_scaffold_emits_kebab_storage_and_exact_tool_names(tmp_path):
     }
     assert expected_paths <= emitted_paths
     assert "manual_testing_playbook" not in emitted_paths
+    assert "benchmark" not in emitted_paths
 
 
 def test_parent_scaffold_passes_strict_packaging_once_described(tmp_path):

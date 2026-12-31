@@ -61,6 +61,7 @@ function buildHub(t) {
   write(path.join(hub, 'sk-code-quality', 'SKILL.md'), 'schema_version: code-quality/v1, formerly code-webflow\n');
   write(path.join(hub, 'sk-code-demo', 'changelog', 'v1.0.0.0.md'), 'Renamed code-webflow, which had two surfaces.\n');
   write(path.join(hub, 'sk-code-demo', 'benchmark', 'reports', 'run.md'), 'Routed to code-skilled.\n');
+  write(path.join(hub, 'sk-code-demo', 'manual-testing-playbook', 'z_benchmark', 'reports', 'run.md'), 'Routed to code-skilled.\n');
   return hub;
 }
 

@@ -181,6 +181,8 @@ function walkFixtureFiles(playbookDir) {
     try { entries = fs.readdirSync(cur, { withFileTypes: true }); } catch { continue; }
     for (const entry of entries) {
       const full = path.join(cur, entry.name);
+      // z_benchmark holds run results, never scenarios, so no scenario reader enters it.
+      if (entry.isDirectory() && cur === playbookDir && entry.name === 'z_benchmark') continue;
       if (entry.isDirectory()) { stack.push(full); continue; }
       if (!entry.isFile() || !entry.name.endsWith('.md')) continue;
       if (entry.name === 'manual-testing-playbook.md' || entry.name === 'feature-catalog.md') continue;

@@ -8,7 +8,7 @@ trigger_phrases:
   - "surface packet scaffold"
 importance_tier: normal
 contextType: general
-version: 1.2.8.0
+version: 1.2.9.0
 ---
 
 # Parent Skill Hub Template - Canonical Two-Axis Hub
@@ -106,7 +106,7 @@ Packet-specific sections follow those four.
 | Hub | `leaf-aliases.json` | No (optional) | Authored compatibility aliases for genuine cross-packet resource relocation |
 | Hub | `changelog/` | Yes | Real changelog files for the hub |
 | Hub | `manual-testing-playbook/` | Yes | Baseline manual validation package |
-| Hub | `benchmark/` | Yes | Baseline benchmark or evidence package |
+| Hub | `manual-testing-playbook/z_benchmark/` | Yes | Baseline benchmark or evidence package, results only, never scenarios |
 | Workflow packet | `SKILL.md` | Yes | Self-contained workflow contract |
 | Workflow packet | `ROUTER.md` | Yes | The packet's own machine router, linked from its `SKILL.md` |
 | Workflow packet | `README.md` | Yes | Human orientation for the packet |
@@ -219,7 +219,7 @@ You run the compiled-routing directive in [`ROUTER.md`](./ROUTER.md) first.
 | `[parent-skill-name]/leaf-manifest.json` | Generated leaf inventory |
 | `[parent-skill-name]/changelog/` | Hub changelogs |
 | `[parent-skill-name]/manual-testing-playbook/` | Manual test cases |
-| `[parent-skill-name]/benchmark/` | Benchmark baseline (parent-skill-check 9b fails if absent; it only warns with `PARENT_HUB_CHECK_STRICT=0`) |
+| `[parent-skill-name]/manual-testing-playbook/z_benchmark/` | Benchmark baseline (parent-skill-check 9b fails if absent; it only warns with `PARENT_HUB_CHECK_STRICT=0`) |
 | `[parent-skill-name]/[workflow-packet-a]/SKILL.md` | Workflow instructions |
 | `[parent-skill-name]/[workflow-packet-a]/ROUTER.md` | Workflow packet router |
 | `[parent-skill-name]/[workflow-packet-a]/README.md` | Workflow overview |

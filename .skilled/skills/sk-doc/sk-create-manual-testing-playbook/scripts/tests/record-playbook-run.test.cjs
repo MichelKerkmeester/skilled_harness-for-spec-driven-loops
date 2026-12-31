@@ -24,7 +24,7 @@ function makeSkill(label, underHub = false) {
   const skillRoot = underHub ? path.join(base, 'hub', 'skill') : path.join(base, 'skill');
   const playbookRoot = path.join(skillRoot, 'manual-testing-playbook');
   fs.cpSync(fixtureSource, playbookRoot, { recursive: true });
-  return { skillRoot, playbookRoot, reportsDir: path.join(skillRoot, 'benchmark', 'reports') };
+  return { skillRoot, playbookRoot, reportsDir: path.join(playbookRoot, 'z_benchmark', 'reports') };
 }
 
 function writeCsv(dir, body, name = 'verdicts.csv') {
@@ -183,11 +183,11 @@ function runRunnerHandOff() {
 }
 
 function runHubReports() {
-  // A mode packet has no benchmark folder, so --reports names its hub's reports folder instead.
+  // A mode packet has no results folder, so --reports names its hub's reports folder instead.
   // The hub sits one level inside the temp folder so a refused ancestor can never be the system temp dir.
   const { skillRoot, playbookRoot, reportsDir: modeReports } = makeSkill('hub', true);
   const hubRoot = path.dirname(skillRoot);
-  const hubReports = path.join(hubRoot, 'benchmark', 'reports');
+  const hubReports = path.join(hubRoot, 'manual-testing-playbook', 'z_benchmark', 'reports');
   const csv = writeCsv(skillRoot, 'scenario_id,verdict,reason,evidence\nFX-001,PASS,,\n');
   const unmarked = record(['--playbook', playbookRoot, '--results', csv, '--reports', hubReports, '--label', 'manual-testing-playbook--unmarked']);
   assert.strictEqual(unmarked.status, 1, 'a parent folder without mode-registry.json is not a hub and is refused');
@@ -195,31 +195,31 @@ function runHubReports() {
   const saved = record(['--playbook', playbookRoot, '--results', csv, '--reports', hubReports, '--label', 'manual-testing-playbook--hub']);
   assert.strictEqual(saved.status, 0, `a hub destination that contains the playbook is accepted\n${saved.stderr}`);
   assert(fs.existsSync(path.join(hubReports, '2026-11-22--manual-testing-playbook--hub', 'results.csv')), 'the run lands in the hub');
-  assert(!fs.existsSync(modeReports), 'the mode gets no benchmark folder of its own');
+  assert(!fs.existsSync(modeReports), 'the mode gets no results folder of its own');
   const index = fs.readFileSync(path.join(hubReports, 'README.md'), 'utf8');
   assert(index.includes(`# ${path.basename(hubRoot)} Benchmark Reports`), 'a new hub index carries the hub name, not the mode name');
 
   const notReports = record(['--playbook', playbookRoot, '--results', csv, '--reports', path.join(hubRoot, 'reports'), '--label', 'manual-testing-playbook--typo']);
-  assert.strictEqual(notReports.status, 1, 'a destination that is not a benchmark/reports folder is refused');
-  assert(notReports.stderr.includes('must end in benchmark/reports'), `the refusal says why; got ${notReports.stderr}`);
+  assert.strictEqual(notReports.status, 1, 'a destination that is not a z_benchmark/reports folder is refused');
+  assert(notReports.stderr.includes('must end in manual-testing-playbook/z_benchmark/reports'), `the refusal says why; got ${notReports.stderr}`);
 
-  const elsewhere = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'recorder-elsewhere-')), 'benchmark', 'reports');
+  const elsewhere = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'recorder-elsewhere-')), 'manual-testing-playbook', 'z_benchmark', 'reports');
   const outside = record(['--playbook', playbookRoot, '--results', csv, '--reports', elsewhere, '--label', 'manual-testing-playbook--outside']);
   assert.strictEqual(outside.status, 1, 'a reports folder whose skill does not contain the playbook is refused');
   assert(!fs.existsSync(elsewhere), 'the refused destination is not created');
 
-  const tooHigh = path.join(path.dirname(hubRoot), 'benchmark', 'reports');
+  const tooHigh = path.join(path.dirname(hubRoot), 'manual-testing-playbook', 'z_benchmark', 'reports');
   const ancestor = record(['--playbook', playbookRoot, '--results', csv, '--reports', tooHigh, '--label', 'manual-testing-playbook--ancestor']);
   assert.strictEqual(ancestor.status, 1, 'a folder above the hub is refused even though it contains the playbook');
   assert(!fs.existsSync(tooHigh), 'the refused ancestor destination is not created');
 
-  const inPlaybook = path.join(playbookRoot, 'benchmark', 'reports');
-  const nested = record(['--playbook', playbookRoot, '--results', csv, '--reports', inPlaybook, '--label', 'manual-testing-playbook--nested']);
-  assert.strictEqual(nested.status, 1, 'a reports folder inside the playbook is refused');
+  const wrongDepth = path.join(skillRoot, 'z_benchmark', 'reports');
+  const nested = record(['--playbook', playbookRoot, '--results', csv, '--reports', wrongDepth, '--label', 'manual-testing-playbook--nested']);
+  assert.strictEqual(nested.status, 1, 'a reports folder outside manual-testing-playbook is refused');
 
   const alias = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'recorder-alias-')), 'hub-link');
   fs.symlinkSync(hubRoot, alias);
-  const viaLink = record(['--playbook', playbookRoot, '--results', csv, '--reports', path.join(alias, 'benchmark', 'reports'), '--label', 'manual-testing-playbook--alias']);
+  const viaLink = record(['--playbook', playbookRoot, '--results', csv, '--reports', path.join(alias, 'manual-testing-playbook', 'z_benchmark', 'reports'), '--label', 'manual-testing-playbook--alias']);
   assert.strictEqual(viaLink.status, 0, `the hub reached through a symlink is still the hub\n${viaLink.stderr}`);
   console.log('recorder hub reports: PASS (14 assertions)');
 }

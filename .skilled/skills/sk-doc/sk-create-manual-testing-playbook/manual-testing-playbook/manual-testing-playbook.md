@@ -1,7 +1,7 @@
 ---
 title: "sk-create-manual-testing-playbook: Manual Testing Playbook"
 description: "Operator-facing scenarios for authoring deterministic playbook packages, keeping operator checks in scope and storing run evidence."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # sk-create-manual-testing-playbook: Manual Testing Playbook
@@ -19,7 +19,7 @@ Canonical package artifacts:
 - `conversation-runner/`
 
 <!-- MANUAL_PLAYBOOK_RESULT_PERSISTENCE_CONTRACT -->
-A scenario run is complete only after its `PASS`, `FAIL` or `SKIP` outcome and reason are recorded into the owning skill's benchmark report folder. Use `SKIP` only with a specific sandbox or runtime blocker.
+A scenario run is complete only after its `PASS`, `FAIL` or `SKIP` outcome and reason are recorded into the owning skill's `manual-testing-playbook/z_benchmark/reports/` folder. Use `SKIP` only with a specific sandbox or runtime blocker.
 
 ---
 
@@ -229,7 +229,7 @@ Desired user-visible outcome: the scenario is checked as an operator scenario in
 
 #### Description
 
-Verify that a manual run saves its verdict and reason through `record-playbook-run.cjs` into the owning skill's benchmark report folder.
+Verify that a manual run saves its verdict and reason through `record-playbook-run.cjs` into the owning skill's `manual-testing-playbook/z_benchmark/reports/` folder.
 
 #### Scenario Contract
 

@@ -96,6 +96,8 @@ function listMarkdownFiles(dir) {
     }
     for (const entry of entries) {
       const full = path.join(current, entry.name);
+      // z_benchmark holds run results, never scenarios, so no scenario reader enters it.
+      if (entry.isDirectory() && current === dir && entry.name === 'z_benchmark') continue;
       if (entry.isDirectory()) stack.push(full);
       else if (entry.isFile() && entry.name.endsWith('.md') && !INDEX_FILE_NAMES.has(entry.name)) out.push(full);
     }

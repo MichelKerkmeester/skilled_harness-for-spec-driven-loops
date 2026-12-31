@@ -40,7 +40,12 @@ def find_numbered_category_dirs(root: Path):
             if not parent.is_dir():
                 continue
             for child in parent.iterdir():
-                if child.is_dir() and NUMBERED_DIR.match(child.name):
+                if not child.is_dir():
+                    continue
+                # z_benchmark holds run results, not category folders.
+                if child.name == 'z_benchmark':
+                    continue
+                if NUMBERED_DIR.match(child.name):
                     offenders.append(child)
     return sorted(set(offenders))
 

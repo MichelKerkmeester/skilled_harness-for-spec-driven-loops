@@ -5,12 +5,13 @@
 'use strict';
 
 /**
- * Save one playbook run into the owning skill's benchmark folder.
+ * Save one playbook run into the owning skill's playbook results folder.
  *
- * A scenario run is incomplete until its verdict sits in `<skill>/benchmark/reports/`. This
- * recorder is the one writer for that record: it checks every verdict against the playbook,
- * writes a new dated run folder and adds the run's row to the folder index. It refuses rather
- * than guesses, so a record it writes is always one the playbook can account for.
+ * A scenario run is incomplete until its verdict sits in
+ * `<skill>/manual-testing-playbook/z_benchmark/reports/`. This recorder is the one writer
+ * for that record: it checks every verdict against the playbook, writes a new dated run
+ * folder and adds the run's row to the folder index. It refuses rather than guesses, so a
+ * record it writes is always one the playbook can account for.
  */
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -63,8 +64,8 @@ function usage() {
     'Usage: node record-playbook-run.cjs --playbook PATH --results FILE --label SUBJECT--VARIANT [options]',
     '       node record-playbook-run.cjs --runner-out PATH --label SUBJECT--VARIANT [options]',
     '',
-    'Writes <skill>/benchmark/reports/<date>--<label>/ with results.csv, README.md and',
-    'source.md, then adds the run to <skill>/benchmark/reports/README.md.',
+    'Writes <skill>/manual-testing-playbook/z_benchmark/reports/<date>--<label>/ with results.csv, README.md and',
+    'source.md, then adds the run to <skill>/manual-testing-playbook/z_benchmark/reports/README.md.',
     '',
     'Options:',
     '  --playbook PATH     The manual-testing-playbook root the scenarios came from',
@@ -78,7 +79,7 @@ function usage() {
     '  --grader TEXT       The grader that judged the scenarios',
     '  --evidence-class TEXT  The evidence class the run stands for',
     '  --base TEXT         The git state the run used (default: the short HEAD sha)',
-    '  --reports DIR       Save into this <skill>/benchmark/reports instead of the playbook\'s own.',
+    '  --reports DIR       Save into this manual-testing-playbook/z_benchmark/reports instead of the playbook\'s own.',
     '                      The skill must contain the playbook, so a mode can save into its hub',
     '  --dry-run           Check everything and print the plan without writing',
     '  --help              Show this message',
@@ -468,7 +469,7 @@ function headSha(dir) {
 /**
  * Work out which skill owns the run folders.
  *
- * A mode packet with no benchmark folder of its own saves into its hub, so --reports may name
+ * A mode packet with no results folder of its own saves into its hub, so --reports may name
  * the hub's reports folder one level up. Only the skill itself or its direct parent hub, a folder
  * holding mode-registry.json, may own the runs, or a typo would scatter run folders anywhere on disk. Paths are compared after
  * resolving symlinks, so one folder reached two ways is still one folder.
@@ -479,11 +480,13 @@ function headSha(dir) {
  */
 function resolveReports(playbookRoot, reports) {
   const skillRoot = path.dirname(playbookRoot);
-  if (!reports) return { ownerRoot: skillRoot, reportsDir: path.join(skillRoot, 'benchmark', 'reports'), problem: null };
+  if (!reports) return { ownerRoot: skillRoot, reportsDir: path.join(playbookRoot, 'z_benchmark', 'reports'), problem: null };
   const reportsDir = path.resolve(reports);
-  const ownerRoot = path.dirname(path.dirname(reportsDir));
-  if (path.basename(reportsDir) !== 'reports' || path.basename(path.dirname(reportsDir)) !== 'benchmark') {
-    return { ownerRoot, reportsDir, problem: `--reports must end in benchmark/reports: ${reportsDir}` };
+  const ownerRoot = path.dirname(path.dirname(path.dirname(reportsDir)));
+  if (path.basename(reportsDir) !== 'reports'
+      || path.basename(path.dirname(reportsDir)) !== 'z_benchmark'
+      || path.basename(path.dirname(path.dirname(reportsDir))) !== PLAYBOOK_DIRNAME) {
+    return { ownerRoot, reportsDir, problem: `--reports must end in ${PLAYBOOK_DIRNAME}/z_benchmark/reports: ${reportsDir}` };
   }
   const real = (p) => (fs.existsSync(p) ? fs.realpathSync(p) : path.resolve(p));
   const owner = real(ownerRoot);

@@ -310,6 +310,8 @@ function walkScenarioFiles(dir) {
     try { entries = fs.readdirSync(cur, { withFileTypes: true }); } catch { continue; }
     for (const e of entries) {
       const full = path.join(cur, e.name);
+      // z_benchmark holds run results, never scenarios, so no scenario reader enters it.
+      if (e.isDirectory() && cur === dir && e.name === 'z_benchmark') continue;
       if (e.isDirectory()) { stack.push(full); continue; }
       if (!e.isFile() || !e.name.endsWith('.md')) continue;
       if (e.name === 'manual-testing-playbook.md' || e.name === 'feature-catalog.md' || e.name === 'README.md') continue;

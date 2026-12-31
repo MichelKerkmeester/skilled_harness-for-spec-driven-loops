@@ -219,6 +219,11 @@ sweep-reports/
 !.opencode/skills/**/benchmark/reports/**/hub-reports/compiled-route-status-all.json
 !.skilled/skills/**/benchmark/reports/**/hub-reports/compiled-route-status-all.json
 .pi/extensions/**/benchmark/reports/**/skill-benchmark-report.json
+# The same raw records under the playbook's z_benchmark, where new runs land.
+.skilled/skills/**/manual-testing-playbook/z_benchmark/reports/**/skill-benchmark-report.json
+.skilled/skills/**/manual-testing-playbook/z_benchmark/reports/**/report.json
+.skilled/skills/**/manual-testing-playbook/z_benchmark/reports/**/hub-reports/*.json
+!.skilled/skills/**/manual-testing-playbook/z_benchmark/reports/**/hub-reports/compiled-route-status-all.json
 
 # ───────────────────────────────────────────
 # Runtime: system-skilled-advisor

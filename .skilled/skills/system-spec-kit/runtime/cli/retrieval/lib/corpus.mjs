@@ -60,6 +60,7 @@ export function corpusRootsFor(repoRoot) {
  */
 export const EXCLUSIONS = Object.freeze([
   '**/z_archive/**',
+  '**/z_benchmark/**',
   '**/node_modules/**',
   '**/scratch/**',
   '**/dist/**',
@@ -95,7 +96,7 @@ export const IGNORED_PATHS = Object.freeze([
  * an exclusion added here without a matching divergence-table entry is
  * exactly what that test exists to catch.
  */
-export const EXCLUDED_DIR_NAMES = Object.freeze(new Set(['z_archive', 'node_modules', 'scratch', '.git', 'dist']));
+export const EXCLUDED_DIR_NAMES = Object.freeze(new Set(['z_archive', 'z_benchmark', 'node_modules', 'scratch', '.git', 'dist']));
 
 /**
  * Excluded directories that an install or a build creates. They are pruned like

@@ -94,7 +94,8 @@ function usage() {
     '  --format text|json  Report format (default: text)',
     '  --json              Alias for --format json',
     '  --coverage          Also report which scenario ids have a recorded verdict in the',
-    '                      skill\'s benchmark/reports/**/results.csv files. Report only',
+    '                      playbook\'s z_benchmark/reports/**/results.csv or the old',
+    '                      benchmark/reports/**/results.csv files. Report only',
     '  --strict            Fail closed (default)',
     '  --no-strict         Report violations without failing the process',
     '  --help              Show this message',
@@ -143,6 +144,8 @@ function walkMarkdown(root) {
     const entries = fs.readdirSync(current, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name));
     for (const entry of entries) {
       const full = path.join(current, entry.name);
+      // z_benchmark holds run results, never scenarios, so no scenario reader enters it.
+      if (entry.isDirectory() && current === root && entry.name === 'z_benchmark') continue;
       if (entry.isDirectory()) visit(full);
       else if (entry.isFile() && entry.name.toLowerCase().endsWith(SCENARIO_EXT)) files.push(full);
     }
@@ -1388,7 +1391,12 @@ function parseCsv(text) {
 }
 
 function recordedCoverage(playbookRoot, idMap) {
-  const reportsDir = path.join(path.dirname(playbookRoot), 'benchmark', 'reports');
+  // Run reports live under the playbook's own z_benchmark/reports since the move. Skills in
+  // other repositories still keep the old benchmark/reports beside the playbook, so both are read.
+  const reportsDirs = [
+    path.join(playbookRoot, 'z_benchmark', 'reports'),
+    path.join(path.dirname(playbookRoot), 'benchmark', 'reports'),
+  ].filter((dir) => fs.existsSync(dir));
   const recorded = new Set();
   const unknown = new Map();
   const runsWithoutCsv = [];
@@ -1400,7 +1408,7 @@ function recordedCoverage(playbookRoot, idMap) {
       else if (entry.name === 'results.csv') csvFiles.push(full);
     }
   };
-  if (fs.existsSync(reportsDir)) {
+  for (const reportsDir of reportsDirs) {
     visit(reportsDir);
     for (const entry of fs.readdirSync(reportsDir, { withFileTypes: true })) {
       const runDir = path.join(reportsDir, entry.name);
@@ -1440,7 +1448,9 @@ function validatePackage({ playbookRoot, repoRoot, skillsRoot, manifest, coverag
   const scenarioFiles = allFiles.filter((file) => file !== rootPath);
   const routingFiles = scenarioFiles.filter((file) => isRoutingGoldScenario(file, manifest.routingGoldRoots));
   const operatorFiles = scenarioFiles.filter((file) => !isRoutingGoldScenario(file, manifest.routingGoldRoots));
-  const categoryDirs = fs.readdirSync(playbookRoot, { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name).sort();
+  const categoryDirs = fs.readdirSync(playbookRoot, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory() && entry.name !== 'z_benchmark')
+    .map((entry) => entry.name).sort();
   const rootText = readText(rootPath);
   const derivedCensus = {
     scenarioFiles: scenarioFiles.length,

@@ -3096,8 +3096,8 @@ async function runTurnWithRetry(ctx, turn) {
  * Name the scenario beside its results and print the command that saves them.
  *
  * The runner may not write into the repository, so the verdicts stay in --out until the
- * recorder copies them into the skill's benchmark folder. The scenario id lets the recorder
- * find the playbook and check every verdict against it.
+ * recorder copies them into the skill's manual-testing-playbook/z_benchmark/reports folder.
+ * The scenario id lets the recorder find the playbook and check every verdict against it.
  *
  * @param {string} out - Run output folder.
  * @param {string} scenarioPath - The scenario file this run played.

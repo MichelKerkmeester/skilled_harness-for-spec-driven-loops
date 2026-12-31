@@ -193,6 +193,8 @@ function inScope(absFile, skillsRoot) {
   if (dirs.some((d) => EXCLUDED_DIRS.has(d)) || dirs.includes(RUNTIME_STATE_DIR)) return false;
   if (isSkillMd(absFile)) return true;
   if (dirs.some((d) => TEST_DIRS.has(d))) return false;
+  // Run results under z_benchmark carry no version; they are outputs, not authored docs.
+  if (dirs.includes('z_benchmark')) return false;
   if (dirs.some((d) => SCOPE_SUBTREES.includes(d))) return true;
   if (dirs.some((d) => CORPUS_DIRS.has(d))) return false;
   return !`/${dirs.join('/')}/`.includes(SPEC_EXAMPLES_DIR);

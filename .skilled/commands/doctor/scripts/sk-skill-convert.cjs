@@ -1273,7 +1273,7 @@ function runScaffoldStep(plan, context) {
         fileSystem.copyFileSync(source, destination, fileSystem.constants.COPYFILE_EXCL);
       }
     }
-    for (const relative of ['manual-testing-playbook', 'benchmark']) {
+    for (const relative of ['manual-testing-playbook']) {
       const source = path.join(scaffoldRoot, relative);
       if (fileSystem.existsSync(source)) {
         copyAbsentTree(source, path.join(plan.targetRoot, relative), fileSystem);

@@ -26,7 +26,7 @@ const DEFAULT_HUB = path.resolve(__dirname, '..', '..', '..');
 const HUB_PREFIX = '.skilled/skills/sk-code/';
 // Changelogs record history and benchmark reports record past runs, so old names stay true there.
 const SKIP_DIR_NAMES = new Set(['changelog', 'node_modules']);
-const SKIP_DIR_SUFFIX = 'benchmark/reports';
+const SKIP_DIR_SUFFIXES = ['benchmark/reports', 'z_benchmark/reports'];
 const PATH_EXTENSION = /\.(?:md|json|jsonc|js|cjs|mjs|ts|py|sh|yaml|yml)$/;
 const PLACEHOLDER = /[*<>{}[\]$|]/;
 const PACKET_RELATIVE = /^(?:references|assets|manual-testing-playbook|feature-catalog)\//;
@@ -118,7 +118,7 @@ function collectDocs(hub) {
       const full = path.join(dir, entry.name);
       const rel = toPosix(path.relative(hub, full));
       if (entry.isDirectory()) {
-        if (!SKIP_DIR_NAMES.has(entry.name) && !rel.endsWith(SKIP_DIR_SUFFIX)) stack.push(full);
+        if (!SKIP_DIR_NAMES.has(entry.name) && !SKIP_DIR_SUFFIXES.some((suffix) => rel.endsWith(suffix))) stack.push(full);
       } else if (entry.isFile() && /\.(?:md|json)$/.test(entry.name)) {
         out.push({ full, rel });
       }

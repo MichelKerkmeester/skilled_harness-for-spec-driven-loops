@@ -60,7 +60,7 @@ GENERATED_ROOT_NAMES = frozenset(
     }
 )
 TEST_RUNNER_ROOT_NAMES = frozenset({"__mocks__", "__snapshots__"})
-FROZEN_ROOT_NAMES = frozenset({"changelog", "changelogs", "z_archive"})
+FROZEN_ROOT_NAMES = frozenset({"changelog", "changelogs", "z_archive", "z_benchmark"})
 REPOSITORY_METADATA_ROOT_NAMES = frozenset({".git"})
 
 TOOL_MANDATED_NAMES = frozenset(

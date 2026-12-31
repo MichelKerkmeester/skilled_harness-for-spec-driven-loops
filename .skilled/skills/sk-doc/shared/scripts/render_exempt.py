@@ -45,7 +45,7 @@ PINNED_KEYS = frozenset({'consumer', 'doc', 'reason'})
 SOURCE_SUFFIXES = frozenset({'.js', '.cjs', '.mjs', '.ts', '.py'})
 # A read in one of these trees says nothing about what shipped code depends on.
 SKIPPED_PARTS = frozenset(
-    {'node_modules', 'dist', '__pycache__', 'tests', 'test', 'fixtures', 'benchmark'}
+    {'node_modules', 'dist', '__pycache__', 'tests', 'test', 'fixtures', 'benchmark', 'z_benchmark'}
 )
 READ_CALL_MARKERS = ('readFileSync(', 'readFile(', 'open(', 'read_text(')
 QUOTED_MARKDOWN = re.compile(r"""['"`]([^'"`\n]*\.md)['"`]""")

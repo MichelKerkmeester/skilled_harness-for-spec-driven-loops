@@ -44,7 +44,7 @@ PINNED_FEATURES = frozenset({
 
 # Record trees and dependency directories are never rewritten: they hold copies,
 # run output or third-party code, not the repository's own prose.
-SKIP_DIRS = frozenset({'changelog', 'specs', 'node_modules', 'benchmark'})
+SKIP_DIRS = frozenset({'changelog', 'specs', 'node_modules', 'benchmark', 'z_benchmark'})
 GENERATED_FILES = frozenset({
     'leaf-manifest.json', 'leaf-aliases.json', 'trigger-index.json',
     'corpus-manifest.json', 'generation-diagnostics.json', 'phrase-variants.json',

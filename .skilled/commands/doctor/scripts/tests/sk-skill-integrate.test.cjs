@@ -629,14 +629,14 @@ test('I4 keeps an adopter skill out of the framework corpus', (t) => {
   const result = apply(repo);
 
   assert.deepEqual(fs.readFileSync(corpus), corpusBytes, 'the framework corpus was written');
-  const local = path.join(repo.skillRoot, 'benchmark', 'advisor-cases.jsonl');
+  const local = path.join(repo.skillRoot, 'manual-testing-playbook', 'z_benchmark', 'advisor-cases.jsonl');
   assert.ok(fs.existsSync(local), 'the skill-local case file was not written');
   const rows = fs.readFileSync(local, 'utf8').split('\n').filter(Boolean).map((line) => JSON.parse(line));
   assert.equal(rows.length, 3);
   assert.deepEqual(rows.map((row) => row.prompt), PHRASES);
   assert.deepEqual(rows.map((row) => row.priority), ['P0', 'P1', 'P1']);
   assert.deepEqual(rows[0].expected_top_any, [SKILL]);
-  assert.match(bodyLines(outcomeOf(result, 'I4').lines), /--dataset .*benchmark\/advisor-cases\.jsonl/);
+  assert.match(bodyLines(outcomeOf(result, 'I4').lines), /--dataset .*z_benchmark\/advisor-cases\.jsonl/);
   // The file did not exist before the row ran, so the undo removes it rather than
   // asking version control to restore a path it never tracked.
   const write = outcomeOf(result, 'I4').writes[0];
@@ -654,7 +654,7 @@ test('I4 appends a framework skill to the tracked corpus and appends once', (t) 
   assert.equal(outcomeOf(first, 'I4').status, 'DONE');
   const afterFirst = fs.readFileSync(corpus, 'utf8').split('\n').filter(Boolean);
   assert.equal(afterFirst.length, 4);
-  assert.ok(!fs.existsSync(path.join(repo.skillRoot, 'benchmark', 'advisor-cases.jsonl')));
+  assert.ok(!fs.existsSync(path.join(repo.skillRoot, 'manual-testing-playbook', 'z_benchmark', 'advisor-cases.jsonl')));
   // The corpus existed before the row ran, so the run keeps the operator's bytes
   // in a backup instead of trusting version control to hold them.
   const write = outcomeOf(first, 'I4').writes[0];
@@ -673,7 +673,7 @@ test('the package check accepts the skill-local case file', (t) => {
   const repo = makeRepo(t, { skillOutside: true });
   apply(repo);
 
-  const local = path.join(repo.skillRoot, 'benchmark', 'advisor-cases.jsonl');
+  const local = path.join(repo.skillRoot, 'manual-testing-playbook', 'z_benchmark', 'advisor-cases.jsonl');
   assert.ok(fs.existsSync(local));
   const checked = spawnSync(PYTHON, [PACKAGE_SKILL, repo.skillRoot, '--check', '--strict'], {
     cwd: repo.repoRoot,

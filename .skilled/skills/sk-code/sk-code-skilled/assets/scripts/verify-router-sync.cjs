@@ -451,6 +451,8 @@ function playbookScenarios() {
       const dir = pending.pop();
       for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
         const full = path.join(dir, entry.name);
+        // z_benchmark holds run results, never scenarios, so no scenario reader enters it.
+        if (entry.isDirectory() && dir === pb && entry.name === 'z_benchmark') continue;
         if (entry.isDirectory()) { pending.push(full); continue; }
         if (!entry.isFile() || !entry.name.endsWith('.md')) continue;
         if (entry.name === 'manual-testing-playbook.md' || entry.name.toLowerCase() === 'readme.md') continue;

@@ -2,7 +2,7 @@
 name: sk-create-manual-testing-playbook
 description: Author manual testing playbook packages with deterministic scenarios, evidence collection, and multi-agent execution planning.
 allowed-tools: [Read, Write, Edit, Bash, Grep, Glob]
-version: 1.3.3.0
+version: 1.3.4.0
 ---
 
 # Manual Testing Playbook Creation
@@ -181,26 +181,29 @@ Each per-feature file must include:
 
 ## 4. RESULTS STORAGE CONTRACT
 
-A playbook is a corpus. Running it produces evidence, and that evidence has a home: the same
-`benchmark/` tree that holds every other measurement of the skill. Without this rule a run leaves
+A playbook is a corpus. Running it produces evidence, and that evidence has a home: the
+`manual-testing-playbook/z_benchmark/` tree inside the same skill. The `z_benchmark` folder holds
+results and is never read as a scenario category. Without this rule a run leaves
 nothing behind, and the next person has no way to know the playbook was ever executed.
 
 ### Where A Run Lands
 
 ```text
 <skill>/
-|-- manual-testing-playbook/          # the corpus, an input, never rewritten by a run
-`-- benchmark/
-    `-- reports/
-        |-- README.md                 # the run index, one row per folder
-        `-- 2026-07-29--manual-testing-playbook--goal-hook/
-            |-- README.md
-            |-- skill-benchmark-report.json   # raw record, ignored by git
-            |-- skill-benchmark-report.md
-            |-- results.csv
-            |-- failed-runs.md
-            |-- findings-and-recommendations.md
-            `-- source.md
+`-- manual-testing-playbook/          # the corpus, an input, never rewritten by a run
+    |-- manual-testing-playbook.md
+    |-- <category>/
+    `-- z_benchmark/                  # results, never scenarios
+        `-- reports/
+            |-- README.md             # the run index, one row per folder
+            `-- 2026-07-29--manual-testing-playbook--goal-hook/
+                |-- README.md
+                |-- skill-benchmark-report.json   # raw record, ignored by git
+                |-- skill-benchmark-report.md
+                |-- results.csv
+                |-- failed-runs.md
+                |-- findings-and-recommendations.md
+                `-- source.md
 ```
 
 Run folders are named `<YYYY-MM-DD>--<subject>--<variant>`, dated by execution. When a run is
@@ -213,7 +216,7 @@ see its naming convention section for the field vocabulary and the one carve-out
 
 <!-- MANUAL_PLAYBOOK_RESULT_PERSISTENCE_CONTRACT -->
 A manual scenario is incomplete until its `PASS`, `FAIL` or `SKIP` outcome, its reason and its evidence paths are
-saved in the skill's `benchmark/reports/<dated-run-label>/` folder. `scripts/record-playbook-run.cjs` is the one
+saved in the skill's `manual-testing-playbook/z_benchmark/reports/<dated-run-label>/` folder. `scripts/record-playbook-run.cjs` is the one
 writer for that folder, so never write a run folder by hand. Every root playbook carries this marker and its
 Result persistence block. The validator reports a root without it as a violation, which fails the package unless
 it is a SKIP or warn-tier package.
@@ -242,14 +245,14 @@ Both commands fill the run's `Grader` and `Evidence class` rows in `source.md` f
 `--evidence-class`. `Scenario hash` is a sha256 over the contents of the recorded scenarios' files, read in
 sorted path order, so an edit to any of them changes it, and a flag the run leaves out renders `not recorded`.
 
-A mode packet with no `benchmark/` of its own saves into its hub's report tree. Add
-`--reports .skilled/skills/<hub-id>/benchmark/reports` to either command, and pass the same `--reports` to
+A mode packet with no `z_benchmark/` of its own saves into its hub's report tree. Add
+`--reports .skilled/skills/<hub-id>/manual-testing-playbook/z_benchmark/reports` to either command, and pass the same `--reports` to
 `run-conversation-scenario.cjs` so the command it prints names the hub. The recorder refuses a `--reports`
-path that does not end in `benchmark/reports`, and one that belongs to anything other than the playbook's own
+path that does not end in `z_benchmark/reports`, and one that belongs to anything other than the playbook's own
 skill or its direct parent hub, a folder holding `mode-registry.json`, symlinks resolved. A new index there carries the hub's name.
 
 The recorder writes `results.csv`, `README.md` and `source.md` into a new dated folder and puts the run's row
-first in `benchmark/reports/README.md`, creating that index when the skill has none. The other files in the
+first in `z_benchmark/reports/README.md`, creating that index when the skill has none. The other files in the
 tree above come from harness runs. It refuses, and writes nothing, when a scenario id is not in the playbook,
 a verdict is not `PASS`, `FAIL` or `SKIP`, a `FAIL` or `SKIP` has no reason, a scenario and runtime pair repeats,
 there are no records, the run folder already exists, the index has no run table headed `| Executed | Folder |`,
@@ -336,7 +339,7 @@ node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/run-conver
   --scenario <scenario.md> --runtime <id[,id...]> --scratch <dir outside the repository> --out <evidence dir>
 ```
 
-It writes one PASS, FAIL or SKIP row per runtime to `<evidence dir>/matrix.md`, with the evidence for each beside it. It then writes `scenario.json` and prints the `record-playbook-run.cjs` command that saves those verdicts into the skill's benchmark folder.
+It writes one PASS, FAIL or SKIP row per runtime to `<evidence dir>/matrix.md`, with the evidence for each beside it. It then writes `scenario.json` and prints the `record-playbook-run.cjs` command that saves those verdicts into the skill's `manual-testing-playbook/z_benchmark/reports/` folder.
 
 ### Determinism
 
@@ -561,7 +564,7 @@ The core executable workflow lives in this `SKILL.md`. Use these only for overfl
 - `references/prompt-voice.md` - natural-human vs RCAF decision table and voice guidelines.
 - `references/conversation-scenarios.md` - multi-turn conversation script schema, outcomes and evidence.
 - `scripts/run-conversation-scenario.cjs` - the shared conversation runner that plays a `json conversation` script into a live runtime.
-- `scripts/record-playbook-run.cjs` - the one writer for run folders under `<skill>/benchmark/reports/`.
+- `scripts/record-playbook-run.cjs` - the one writer for run folders under `<skill>/manual-testing-playbook/z_benchmark/reports/`.
 - `references/common-pitfalls.md` - recurring package defects and correct fixes.
 - `references/examples.md` - shipped reference playbooks and scaffold templates.
 - `assets/manual-testing-playbook-template.md` - root playbook scaffold.

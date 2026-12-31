@@ -2,7 +2,7 @@
 name: sk-create-skill
 description: Scaffold OpenCode skills and two-axis sk-doc parent hubs, including standalone, nested workflow, and surface packets.
 allowed-tools: [Read, Write, Edit, Bash, Grep, Glob]
-version: 1.16.6.0
+version: 1.16.7.0
 ---
 
 # Create Skill
@@ -111,13 +111,12 @@ skill-name/
 ├── references/
 ├── assets/
 ├── scripts/
-├── manual-testing-playbook/          # the scenario corpus — an input
-│   └── manual-testing-playbook.md    # the index; per-feature files in category folders
-└── benchmark/                        # what running that corpus produced — output
-    ├── README.md                     # layout and how to run
-    └── reports/
-        ├── README.md                 # run index, appended by the harness
-        └── <YYYY-MM-DD>--<subject>--<variant>/
+└── manual-testing-playbook/          # the scenario corpus — an input
+    ├── manual-testing-playbook.md    # the index; per-feature files in category folders
+    └── z_benchmark/                  # what running that corpus produced — output, never scenarios
+        └── reports/
+            ├── README.md             # run index, appended by the harness
+            └── <YYYY-MM-DD>--<subject>--<variant>/
 ```
 
 `SKILL.md` is the root marker. Root JSON requirements are class-specific; the complete authored/generated matrix is [skill-root-metadata-contract.md](references/shared/skill-root-metadata-contract.md). `README.md`, `references/`, `assets/`, and `scripts/` are optional only when they are genuinely unnecessary.
@@ -130,8 +129,9 @@ A scope must stay under one of the root's declared leaf roots, and the mode it n
 Required, forbidden, and generated-versus-authored rules for every root JSON live in [`references/shared/skill-root-metadata-contract.md`](references/shared/skill-root-metadata-contract.md).
 Do not infer them from a sibling skill.
 
-The last two directories are a pair: `manual-testing-playbook/` holds the corpus a run reads, and
-`benchmark/` holds what the run wrote. Keeping them apart is what lets a run be re-executed against
+The corpus and its results are a pair: `manual-testing-playbook/` holds the corpus a run reads, and
+`manual-testing-playbook/z_benchmark/` holds what the run wrote. The `z_benchmark` folder holds results
+and is never read as a scenario category. Keeping them apart is what lets a run be re-executed against
 the same scenarios later and compared, so neither one is optional once a skill is benchmarked.
 
 The scaffolder creates both. Their interiors are owned elsewhere and are not restated here:
@@ -158,7 +158,7 @@ Use the parent-hub path when one public skill identity must dispatch to multiple
 2. Keep the hub routing-only; nested packets own detailed workflows, evidence, examples, tool boundaries, and validation.
 3. Ask whether the generated state must be `legacy` or `ready`; do not silently choose in the authoring workflow. Existing CLI calls remain backward-compatible and default to `legacy`.
 4. Scaffold the selected state with `scripts/init_skill.py <hub-name> --path <parent-directory> --kind parent --compiled-routing legacy|ready`.
-5. Create the hub root with `SKILL.md`, `mode-registry.json`, `hub-router.json`, root `ROUTER.md`, `description.json`, `graph-metadata.json`, and generated `leaf-manifest.json`, plus `changelog/`, `manual-testing-playbook/`, and `benchmark/`. Add `command-metadata.json` only when the hub owns slash commands; when present, it has one entry per owned command.
+5. Create the hub root with `SKILL.md`, `mode-registry.json`, `hub-router.json`, root `ROUTER.md`, `description.json`, `graph-metadata.json`, and generated `leaf-manifest.json`, plus `changelog/` and `manual-testing-playbook/` with its `z_benchmark/` results folder. Add `command-metadata.json` only when the hub owns slash commands; when present, it has one entry per owned command.
 6. `init_skill.py --kind parent` always emits the root `ROUTER.md` with `router_state: stage1-only`: empty stage-two maps and a root `SKILL.md` pointer.
    Keep it `stage1-only` until a concrete leaf map is authored.
    Only then replace `router_state` with `active` and add non-empty equal-key `INTENT_SIGNALS`/`RESOURCE_MAP` whose paths resolve and map to typed `leaf-manifest.json` pairs.
@@ -212,12 +212,11 @@ parent-hub/
 ├── leaf-manifest.json              # generated
 ├── changelog/
 ├── manual-testing-playbook/          # the scenario corpus — an input
-│   └── manual-testing-playbook.md    # the index; per-feature files in category folders
-├── benchmark/                        # what running that corpus produced — output
-│   ├── README.md                     # layout and how to run
-│   └── reports/
-│       ├── README.md                 # run index, appended by the harness
-│       └── <YYYY-MM-DD>--<subject>--<variant>/
+│   ├── manual-testing-playbook.md    # the index; per-feature files in category folders
+│   └── z_benchmark/                  # what running that corpus produced — output, never scenarios
+│       └── reports/
+│           ├── README.md             # run index, appended by the harness
+│           └── <YYYY-MM-DD>--<subject>--<variant>/
 ├── workflow-packet/
 │   ├── SKILL.md
 │   ├── ROUTER.md
@@ -235,9 +234,9 @@ parent-hub/
 
 Class-H root metadata follows the [skill-root-metadata-contract.md](references/shared/skill-root-metadata-contract.md) matrix, including authored versus generated files.
 
-A packet may carry its own `benchmark/` in the same shape when it is measured separately from its
-hub. The corpus/output pairing and the owning-skill references described under the standalone shape
-apply identically here.
+A packet may carry its own `manual-testing-playbook/z_benchmark/` in the same shape when it is measured
+separately from its hub. The corpus/output pairing and the owning-skill references described under the
+standalone shape apply identically here.
 
 ### Validation And Packaging Gate
 

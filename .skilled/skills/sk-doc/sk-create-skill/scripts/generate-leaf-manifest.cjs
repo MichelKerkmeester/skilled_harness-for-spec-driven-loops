@@ -215,6 +215,8 @@ function walkLeafFiles(skillDir, packetRoot, rootName) {
     for (const entry of fs.readdirSync(cur, { withFileTypes: true })) {
       const full = path.join(cur, entry.name);
       if (entry.isDirectory()) {
+        // z_benchmark holds run results, never routable leaves, so the walk never enters it.
+        if (cur === start && entry.name === 'z_benchmark') continue;
         // Local tool caches such as .pytest_cache are ignored by git, so they must not become leaves.
         if (!entry.name.startsWith('.')) stack.push(full);
         continue;

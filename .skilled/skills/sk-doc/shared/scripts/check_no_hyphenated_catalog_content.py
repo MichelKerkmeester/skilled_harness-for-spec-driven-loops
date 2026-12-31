@@ -45,6 +45,9 @@ def find_underscored_content(root: Path):
             for category in parent.iterdir():
                 if not category.is_dir():
                     continue
+                # z_benchmark holds run results, not catalog or playbook content.
+                if category.name == 'z_benchmark':
+                    continue
                 for candidate in [category, *category.rglob('*')]:
                     if candidate.is_dir() and '_' in candidate.name:
                         offenders.append(candidate)

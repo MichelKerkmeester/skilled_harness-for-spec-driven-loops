@@ -760,8 +760,9 @@ function runResultContractRegressions() {
     fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace('<!-- MANUAL_PLAYBOOK_RESULT_PERSISTENCE_CONTRACT -->', ''));
   }, 'RESULT_PERSISTENCE_MARKER_MISSING');
 
+  // Coverage reads the new z_benchmark/reports inside the playbook and the old benchmark/reports beside it.
   const packageRoot = copyFixture('coverage');
-  const reportsDir = path.join(path.dirname(packageRoot), 'benchmark', 'reports');
+  const reportsDir = path.join(packageRoot, 'z_benchmark', 'reports');
   const runDir = path.join(reportsDir, '2026-11-22--manual-testing-playbook--fixture');
   fs.mkdirSync(runDir, { recursive: true });
   fs.writeFileSync(
@@ -769,6 +770,14 @@ function runResultContractRegressions() {
     '# fixture\nscenario_id,runtime,verdict,reason,evidence\nFX-001,,PASS,,\nFX-999,,FAIL,gone,"two\nlines, not-an-id"\n',
   );
   fs.mkdirSync(path.join(reportsDir, '2026-11-21--manual-testing-playbook--hand-written'));
+  // The old location still counts too.
+  const oldReportsDir = path.join(path.dirname(packageRoot), 'benchmark', 'reports');
+  const oldRunDir = path.join(oldReportsDir, '2026-11-20--manual-testing-playbook--old');
+  fs.mkdirSync(oldRunDir, { recursive: true });
+  fs.writeFileSync(
+    path.join(oldRunDir, 'results.csv'),
+    '# fixture\nscenario_id,runtime,verdict,reason,evidence\nFX-001,,PASS,,\n',
+  );
   const result = runCli(packageRoot, ['--format', 'json', '--coverage']);
   assert.strictEqual(result.status, 0, `coverage must not fail the run\n${result.stdout}\n${result.stderr}`);
   const pkg = JSON.parse(result.stdout).packages[0];
@@ -776,13 +785,37 @@ function runResultContractRegressions() {
     defined: 1,
     recorded: 1,
     unrecorded: [],
-    resultFiles: 1,
+    resultFiles: 2,
     runsWithoutCsv: ['2026-11-21--manual-testing-playbook--hand-written'],
   });
   assert(pkg.warnings.some((item) => item.code === 'COVERAGE_UNKNOWN_ID' && item.message.includes('FX-999')), 'an unknown recorded id is named');
   assert(!pkg.warnings.some((item) => item.message.includes('not-an-id')), 'a quoted field that spans lines is not read as an id');
   assert.strictEqual(JSON.parse(runCli(packageRoot, ['--format', 'json']).stdout).packages[0].coverage, undefined, 'coverage is opt-in');
-  console.log('result contract regressions: PASS (7 assertions)');
+
+  // A markdown file under z_benchmark that looks like a scenario is not counted as one.
+  const probeRoot = copyFixture('z-benchmark-probe', (root) => {
+    const probeDir = path.join(root, 'z_benchmark', '2026-01-01--probe');
+    fs.mkdirSync(probeDir, { recursive: true });
+    fs.writeFileSync(path.join(probeDir, 'probe-999.md'), [
+      '---',
+      'title: "Probe Scenario"',
+      'description: "A file named like a scenario under z_benchmark."',
+      'trigger_phrases:',
+      '  - "probe scenario trigger"',
+      '---',
+      '',
+      '# PROBE-999',
+      '',
+      'This file must not be counted as a scenario.',
+      '',
+    ].join('\n'));
+  });
+  const probeResult = runCli(probeRoot, ['--format', 'json']);
+  assert.strictEqual(probeResult.status, 0, `a z_benchmark probe must not fail validation\n${probeResult.stdout}\n${probeResult.stderr}`);
+  const probePkg = JSON.parse(probeResult.stdout).packages[0];
+  assert.strictEqual(probePkg.derivedCensus.scenarioFiles, 1, 'the probe file under z_benchmark is not counted as a scenario');
+  assert.strictEqual(probePkg.derivedCensus.categoryDirs, 1, 'z_benchmark is not counted as a category folder');
+  console.log('result contract regressions: PASS (10 assertions)');
 }
 
 run();

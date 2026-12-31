@@ -1,7 +1,7 @@
 ---
 title: "MTP-005 -- Persist the scenario result"
-description: "Validates that a finished manual run saves its verdict, reason and evidence path into the owning skill's benchmark folder through record-playbook-run.cjs."
-version: 1.2.1.0
+description: "Validates that a finished manual run saves its verdict, reason and evidence path into the owning skill's manual-testing-playbook/z_benchmark/reports/ folder through record-playbook-run.cjs."
+version: 1.2.2.0
 ---
 
 # MTP-005 -- Persist the scenario result
@@ -12,7 +12,7 @@ This document captures the operator contract for `MTP-005`.
 
 ## 1. OVERVIEW
 
-This scenario validates the result-storage contract for a completed manual scenario. It checks that the verdict, reason and evidence path reach the owning skill's `benchmark/reports/` through `scripts/record-playbook-run.cjs`, the one writer for run folders, instead of a report written by hand.
+This scenario validates the result-storage contract for a completed manual scenario. It checks that the verdict, reason and evidence path reach the owning skill's `manual-testing-playbook/z_benchmark/reports/` through `scripts/record-playbook-run.cjs`, the one writer for run folders, instead of a report written by hand.
 
 ### Why This Matters
 

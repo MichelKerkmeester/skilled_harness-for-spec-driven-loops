@@ -21,6 +21,7 @@ sys.path.insert(0, str(SCRIPTS_DIR))
 from validate_document import detect_document_type, load_rules, should_exclude_path, validate_document  # type: ignore
 
 RUN = ".skilled/skills/example-skill/benchmark/reports/2026-07-29--manual-testing-playbook--goal-hook"
+Z_RUN = ".skilled/skills/example-skill/manual-testing-playbook/z_benchmark/reports/2026-07-29--manual-testing-playbook--goal-hook"
 COMPANIONS = (
     "failed-runs.md",
     "source.md",
@@ -34,18 +35,37 @@ COMPANIONS = (
 def test_companion_files_in_a_run_folder_get_the_companion_type() -> None:
     rules = load_rules()
     grouped = ".skilled/skills/example-skill/benchmark/reports/compiled-routing/2026-07-21--verify--luna-high"
+    z_grouped = ".skilled/skills/example-skill/manual-testing-playbook/z_benchmark/reports/compiled-routing/2026-07-21--verify--luna-high"
     for name in COMPANIONS:
         assert detect_document_type(f"{RUN}/{name}", "", rules) == "benchmark_companion", name
         assert detect_document_type(f"{grouped}/{name}", "", rules) == "benchmark_companion", name
+        assert detect_document_type(f"{Z_RUN}/{name}", "", rules) == "benchmark_companion", name
+        assert detect_document_type(f"{z_grouped}/{name}", "", rules) == "benchmark_companion", name
 
 
 def test_run_readme_and_same_names_elsewhere_keep_their_type() -> None:
     rules = load_rules()
     assert detect_document_type(f"{RUN}/README.md", "", rules) == "readme"
+    assert detect_document_type(f"{Z_RUN}/README.md", "", rules) == "readme"
     assert detect_document_type(".skilled/skills/example-skill/benchmark/reports/source.md", "", rules) != "benchmark_companion"
     assert detect_document_type(".skilled/skills/example-skill/benchmark/source.md", "", rules) != "benchmark_companion"
     assert detect_document_type(".skilled/skills/example-skill/references/report.md", "", rules) != "benchmark_companion"
     assert detect_document_type(".skilled/skills/example-skill/references/source.md", "", rules) == "reference"
+
+
+def test_z_benchmark_files_do_not_take_a_playbook_type() -> None:
+    rules = load_rules()
+    # A file directly under z_benchmark would match the playbook_feature structural
+    # rule without the z_benchmark guard, because its grandparent is the playbook root.
+    assert detect_document_type(
+        ".skilled/skills/example-skill/manual-testing-playbook/z_benchmark/README.md", "", rules,
+    ) == "readme"
+    assert detect_document_type(
+        ".skilled/skills/example-skill/manual-testing-playbook/z_benchmark/reports/README.md", "", rules,
+    ) == "readme"
+    # A scenario-shaped file under z_benchmark is not a playbook feature.
+    probe = ".skilled/skills/example-skill/manual-testing-playbook/z_benchmark/2026-01-01--probe/probe-999.md"
+    assert detect_document_type(probe, "", rules) != "playbook_feature"
 
 
 def test_generated_companion_shape_has_no_blocking_errors(tmp_path: Path) -> None:
@@ -67,8 +87,11 @@ def test_generated_companion_shape_has_no_blocking_errors(tmp_path: Path) -> Non
 def test_hub_reports_in_a_run_folder_get_the_companion_type() -> None:
     rules = load_rules()
     grouped = ".skilled/skills/example-skill/benchmark/reports/compiled-routing/2026-07-21--benchmark-sweep--r3"
+    z_grouped = ".skilled/skills/example-skill/manual-testing-playbook/z_benchmark/reports/compiled-routing/2026-07-21--benchmark-sweep--r3"
     assert detect_document_type(f"{grouped}/hub-reports/sk-code.md", "", rules) == "benchmark_companion"
     assert detect_document_type(f"{RUN}/hub-reports/sk-code.md", "", rules) == "benchmark_companion"
+    assert detect_document_type(f"{z_grouped}/hub-reports/sk-code.md", "", rules) == "benchmark_companion"
+    assert detect_document_type(f"{Z_RUN}/hub-reports/sk-code.md", "", rules) == "benchmark_companion"
     # A hub-reports folder outside a benchmark run, such as a playbook run record, keeps its type.
     playbook = ".skilled/skills/example-skill/manual-testing-playbook/hub-reports/2026-07-29-run.md"
     assert detect_document_type(playbook, "", rules) != "benchmark_companion"

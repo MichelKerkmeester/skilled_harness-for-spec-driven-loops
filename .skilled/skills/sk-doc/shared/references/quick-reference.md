@@ -8,7 +8,7 @@ trigger_phrases:
   - "quality gates at a glance"
 importance_tier: normal
 contextType: general
-version: 2.1.5.0
+version: 2.1.6.0
 ---
 
 # Markdown Optimizer - Quick Reference
@@ -187,7 +187,7 @@ python scripts/package_skill.py skill-path out-dir # Package skill
 ├── changelog/
 ├── references/          # the feature catalog
 ├── manual-testing-playbook/
-├── benchmark/
+│   └── z_benchmark/       # run results, never scenarios
 ├── sk-create-*/           # one nested workflow packet per registered mode
 ├── scripts/               # facade paths into shared and packet tooling
 └── shared/                # shared quality-control backbone
