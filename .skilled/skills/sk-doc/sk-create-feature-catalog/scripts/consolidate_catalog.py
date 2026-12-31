@@ -1296,6 +1296,9 @@ class RewriteContext:
     def index_abs(self) -> Path:
         return self.references_dir.resolve() / 'feature-catalog.md'
 
+    def holds_one_feature(self, new_abs: Path) -> bool:
+        return sum(1 for target, _slug in self.link_map.values() if target == new_abs) == 1
+
     def mention_bases(self, old_base: Path) -> List[Path]:
         """Directories a plain mention may be read from: the file's own
         directory and its ancestors up to the repo root.
@@ -1463,7 +1466,8 @@ def rewrite_line_links(line: str, old_base: Path, ctx: RewriteContext, skip_head
         new_abs, slug, base = hit
         rep_base = base if ctx.external else ctx.new_base
         new_token = rel_posix(new_abs, rep_base)
-        if slug:
+        # A router compares whole paths, so a file with one feature needs no heading.
+        if slug and not ctx.holds_one_feature(new_abs):
             new_token += f'#{slug}'
         mention_edits.append((m.start(1), m.end(1), new_token))
     for start, end, base in catalog_folder_mentions(masked, old_base, ctx):
@@ -1591,6 +1595,11 @@ def compute_external_edits(plan: ConversionPlan, repo_root: Path) -> Tuple[Dict[
         # Every path into the old folder spells the folder name.
         if text is None or 'feature-catalog' not in text:
             continue
+        # Code blocks stay as written, so an old path in one needs a person.
+        text_lines = text.splitlines()
+        for index in sorted(fence_regions(text_lines)):
+            if index < len(text_lines) and line_names_old_catalog(text_lines[index], path.parent, ctx):
+                hand_edits.append((rel, index + 1))
         new_text, n = rewrite_file_text(text, path.parent, ctx)
         if n:
             edits[path] = new_text
@@ -1949,8 +1958,9 @@ def git_show_file(repo_root: Path, ref: str, path: str) -> Optional[str]:
 
 
 def git_ls_files(repo_root: Path) -> List[str]:
+    """List tracked files and new files, so a catalog converted a moment ago is rewritten too."""
     result = subprocess.run(
-        ['git', '-C', str(repo_root), 'ls-files'],
+        ['git', '-C', str(repo_root), 'ls-files', '--cached', '--others', '--exclude-standard'],
         capture_output=True, text=True, check=False,
     )
     if result.returncode != 0:
@@ -1993,13 +2003,13 @@ def cmd_dry_run(package_dir: Path, topics_map: Optional[Dict]) -> int:
     return 0
 
 
-def cmd_write(package_dir: Path, topics_map: Optional[Dict]) -> int:
+def cmd_write(package_dir: Path, topics_map: Optional[Dict], allow_uncommitted: bool = False) -> int:
     repo_root = find_repo_root(package_dir)
     package_dir = package_dir.resolve()
     catalog_dir = package_dir / 'feature-catalog'
 
     status = git_status_porcelain(repo_root, catalog_dir)
-    if status.strip():
+    if status.strip() and not allow_uncommitted:
         print(f'ERROR: uncommitted changes under {catalog_dir}', file=sys.stderr)
         print(status, file=sys.stderr)
         return 1
@@ -2033,7 +2043,7 @@ def cmd_write(package_dir: Path, topics_map: Optional[Dict]) -> int:
     edits, hand_edits, link_count = compute_external_edits(plan, repo_root)
 
     dirty = [p for p in edits if git_status_porcelain(repo_root, p).strip()]
-    if dirty:
+    if dirty and not allow_uncommitted:
         print('ERROR: uncommitted changes in files the link rewrite would touch:', file=sys.stderr)
         for p in dirty:
             print(f'  {p}', file=sys.stderr)
@@ -2271,6 +2281,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     parser.add_argument('package_dir', help='Path to the package directory')
     parser.add_argument('--write', action='store_true', help='Write the conversion')
     parser.add_argument('--check', metavar='REF', help='Compare disk against a git ref')
+    parser.add_argument('--allow-uncommitted', action='store_true',
+                        help='Convert several linked packages before one commit')
     parser.add_argument('--topics', metavar='FILE', help='JSON topics map for splitting oversize categories')
     args = parser.parse_args(argv)
 
@@ -2287,7 +2299,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     if args.check:
         return cmd_check(package_dir, args.check, topics_map)
     if args.write:
-        return cmd_write(package_dir, topics_map)
+        return cmd_write(package_dir, topics_map, args.allow_uncommitted)
     return cmd_dry_run(package_dir, topics_map)
 
 

@@ -2,7 +2,7 @@
 title: "CL-008 -- Goal OpenCode Later-Turn Injection"
 description: "This scenario validates later-turn active-goal context in the OpenCode goal plugin for CL-008. It focuses on carrying the active goal prompt into a later request."
 stage: routing
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # CL-008 -- Goal OpenCode Later-Turn Injection
@@ -117,7 +117,7 @@ If a required fixture, credential, network access or the OpenCode CLI is missing
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | [goal-opencode-plugin.md](goal-opencode-plugin.md) | Existing CL-007 goal plugin scenario |
-| [goal-opencode-plugin.md](../../feature-catalog/hooks-and-plugin/goal-opencode-plugin.md) | Feature-catalog source describing the goal plugin contract |
+| [Goal OpenCode Plugin](../../references/feature-catalog-hooks-and-plugin.md#goal-opencode-plugin) | Feature-catalog source describing the goal plugin contract |
 
 ### Implementation And Test Anchors
 

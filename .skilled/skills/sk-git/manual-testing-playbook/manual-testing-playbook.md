@@ -1,7 +1,7 @@
 ---
 title: "sk-git: Manual Testing Playbook"
 description: "Operator-facing reference combining the manual testing directory, integrated review and orchestration guidance, execution expectations, and per-feature validation files for the sk-git skill."
-version: 1.5.10.0
+version: 1.5.11.0
 ---
 
 # sk-git: Manual Testing Playbook
@@ -877,7 +877,7 @@ The `sk-doc` package validator (`validate-playbook-package.cjs`) is the structur
 
 ## 17. FEATURE CATALOG CROSS-REFERENCE INDEX
 
-`sk-git` ships a dedicated `feature-catalog/` package (see [`../feature-catalog/feature-catalog.md`](../feature-catalog/feature-catalog.md)). These scenarios validate the behaviors it catalogs. Each scenario anchors to `SKILL.md`, `README.md`, `references/`, and `assets/` as the executable source of truth.
+`sk-git` ships a feature catalog (see [`../references/feature-catalog.md`](../references/feature-catalog.md)). These scenarios validate the behaviors it catalogs. Each scenario anchors to `SKILL.md`, `README.md`, `references/`, and `assets/` as the executable source of truth.
 
 | Category | Feature ID | Per-Feature File | Critical Path |
 |---|---|---|---|

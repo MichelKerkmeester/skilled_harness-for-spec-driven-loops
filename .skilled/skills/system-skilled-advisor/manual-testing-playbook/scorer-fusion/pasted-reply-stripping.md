@@ -6,7 +6,7 @@ trigger_phrases:
   - "pasted reply stripping"
   - "pasted assistant reply"
   - "task marker stripping"
-version: 1.0.1.0
+version: 1.0.2.0
 id: SC-006
 category: scorer_fusion
 stage: routing
@@ -112,7 +112,7 @@ Keep both JSON outputs and the printed top-route comparison under `/tmp/skill-ad
 
 ## 4. SOURCE FILES
 
-- Feature [`pasted-reply-stripping.md`](../../feature-catalog/scorer-fusion/pasted-reply-stripping.md).
+- Feature [Pasted Reply Stripping](../../references/feature-catalog-scorer-fusion.md#pasted-reply-stripping).
 - `.skilled/skills/system-skilled-advisor/runtime/lib/prompt-policy.ts`
 - `.skilled/skills/system-skilled-advisor/runtime/lib/scorer/fusion.ts`
 - `.skilled/skills/system-skilled-advisor/runtime/tests/legacy/advisor-prompt-policy.vitest.ts`

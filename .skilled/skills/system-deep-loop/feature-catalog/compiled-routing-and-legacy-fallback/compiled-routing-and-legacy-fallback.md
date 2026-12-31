@@ -6,7 +6,7 @@ trigger_phrases:
   - "SPECKIT_COMPILED_ROUTING"
   - "compiled route front door"
   - "system-deep-loop compiled routing"
-version: 1.0.6.0
+version: 1.0.7.0
 ---
 
 # Compiled Routing And Legacy Fallback (compiled-route.cjs)
@@ -31,7 +31,7 @@ By default (and always when `SPECKIT_COMPILED_ROUTING=1`), the directive shells 
 
 ### Outcome Handling
 
-A served compiled decision returns one of four actions — `route` (use the returned `targets`), `clarify` or `defer` (disambiguate before proceeding), or `reject` (refuse) — which the `system-deep-loop` directive follows directly. A `route` decision may also carry `resources`, the files the `ROUTER.md` map picks for the prompt. Read those and skip `ROUTER.md`. Without the key, read `ROUTER.md`. The same decision, when returned inside `advisor_recommend`, is additionally attached to that recommendation's `compiledRoute` field and threaded into brief rendering as `metadata.compiledRouteSummary`; see [`advisor-recommend.md`](../../../system-skilled-advisor/feature-catalog/cli-surface/advisor-recommend.md) for the shared advisor-side consumption path.
+A served compiled decision returns one of four actions — `route` (use the returned `targets`), `clarify` or `defer` (disambiguate before proceeding), or `reject` (refuse) — which the `system-deep-loop` directive follows directly. A `route` decision may also carry `resources`, the files the `ROUTER.md` map picks for the prompt. Read those and skip `ROUTER.md`. Without the key, read `ROUTER.md`. The same decision, when returned inside `advisor_recommend`, is additionally attached to that recommendation's `compiledRoute` field and threaded into brief rendering as `metadata.compiledRouteSummary`; see [advisor_recommend Command](../../../system-skilled-advisor/references/feature-catalog-cli-surface-advisor-recommend.md#advisor_recommend-command) for the shared advisor-side consumption path.
 
 ### Serving Status And Drift
 
@@ -69,4 +69,4 @@ A served compiled decision returns one of four actions — `route` (use the retu
 Related references:
 - [deep-loop-mode-classification.md](../deep-loop-mode-classification/deep-loop-mode-classification.md) — the registry-driven routing this directive resolves ahead of.
 - [feature-flag-governance.md](../../../system-spec-kit/feature-catalog/governance/feature-flag-governance.md) — `SPECKIT_COMPILED_ROUTING` flag governance (phased defaults, eligibility, serving status, drift, kill-switch).
-- [advisor-recommend.md](../../../system-skilled-advisor/feature-catalog/cli-surface/advisor-recommend.md) — how `advisor_recommend` attaches or omits `compiledRoute`.
+- [advisor_recommend Command](../../../system-skilled-advisor/references/feature-catalog-cli-surface-advisor-recommend.md#advisor_recommend-command) — how `advisor_recommend` attaches or omits `compiledRoute`.

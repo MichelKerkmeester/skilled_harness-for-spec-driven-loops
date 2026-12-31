@@ -8,7 +8,7 @@ trigger_phrases:
   - "daemon contract"
 importance_tier: "important"
 contextType: "implementation"
-version: 0.8.8.0
+version: 0.8.9.0
 ---
 
 # Freshness Contract
@@ -169,7 +169,7 @@ The daemon is NOT responsible for:
 - [`tool-ids-reference.md`](./tool-ids-reference.md), `advisor_status` returns trustState, `advisor_rebuild` transitions stale → live.
 - [`advisor-scorer.md`](../scoring/advisor-scorer.md), confidence calibration depends on trust state for some routes.
 - [`db-path-policy.md`](../config/db-path-policy.md), where the SQLite file lives.
-- [`feature-catalog/daemon-and-freshness/`](../../feature-catalog/daemon-and-freshness), feature inventory for daemon + freshness components.
+- [`references/feature-catalog-daemon-and-freshness.md`](../feature-catalog-daemon-and-freshness.md), feature inventory for daemon + freshness components.
 - [`manual-testing-playbook/auto-update-daemon/`](../../manual-testing-playbook/auto-update-daemon), operator scenarios for daemon validation.
 - `runtime/lib/freshness/`, trust-state source-of-truth.
 - `runtime/lib/daemon/`, daemon implementation.

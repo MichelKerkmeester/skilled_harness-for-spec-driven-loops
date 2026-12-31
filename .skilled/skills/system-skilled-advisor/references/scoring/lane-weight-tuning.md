@@ -7,7 +7,7 @@ trigger_phrases:
   - "advisor weight calibration"
 importance_tier: "normal"
 contextType: "implementation"
-version: 0.8.9.0
+version: 0.8.10.0
 ---
 
 # Lane Weight Tuning Guide
@@ -117,7 +117,7 @@ Lane weight changes are governed work. The checklist:
 4. Update synchronized docs in one commit:
    - `runtime/lib/scorer/lane-registry.ts`
    - [`advisor-scorer.md`](./advisor-scorer.md) lane table
-   - [`feature-catalog/scorer-fusion/weights-config.md`](../../feature-catalog/scorer-fusion/weights-config.md)
+   - [Lane Weights Configuration](../feature-catalog-scorer-fusion.md#lane-weights-configuration)
    - [README.md](../../README.md) §3.3 lane weights table
    - [ARCHITECTURE.md](../../ARCHITECTURE.md) lane weights section
 5. Run `advisor_validate` post-change to confirm the comparison numbers reproduce in the deployed config.
@@ -149,6 +149,6 @@ Confirm the baseline numbers return. Document the rollback rationale in the orig
 ## 7. RELATED
 
 - [`advisor-scorer.md`](./advisor-scorer.md), lane attribution model + fusion + 16 confidence calibration constants.
-- [`feature-catalog/scorer-fusion/weights-config.md`](../../feature-catalog/scorer-fusion/weights-config.md), canonical current weights.
+- [Lane Weights Configuration](../feature-catalog-scorer-fusion.md#lane-weights-configuration), canonical current weights.
 - `LANE_DEFINITIONS` in `runtime/lib/scorer/lane-registry.ts`, live + shadow weight source-of-truth.
 - `runtime/lib/scorer/scoring-constants.ts:141-170`, confidence calibration constants.

@@ -16,6 +16,7 @@ sys.path.insert(0, str(SCRIPT_ROOT))
 
 from consolidate_catalog import (  # noqa: E402
     build_plan,
+    compute_external_edits,
     check_loss,
     slug_base,
     assign_slugs,
@@ -246,7 +247,13 @@ def run() -> int:
                 ('advisor_recommend Command', 'cli-surface', 'advisor-recommend', 'Summary.'),
             ]),
         ])
+        pinned_route = pinned_pkg / 'ROUTER.md'
+        pinned_route.write_text('Loads `feature-catalog/cli-surface/advisor-recommend.md`.\n', encoding='utf-8')
+        _git(tmp, 'add', '-A')
         plan3 = build_plan(pinned_pkg)
+        route_edits, _hand, _count = compute_external_edits(plan3, tmp.resolve())
+        check('pinned: a route names the file without a heading',
+              'Loads `references/feature-catalog-cli-surface-advisor-recommend.md`.\n' in route_edits.values())
         check('pinned: advisor-recommend is pinned',
               'cli-surface/advisor-recommend' in plan3.pinned_features)
         check('pinned: gets own file',
@@ -534,6 +541,8 @@ def run() -> int:
         nested_guide.parent.mkdir(parents=True)
         nested_text = ('An old catalog keeps `feature-catalog/` and `feature-catalog/feature-catalog.md`.\n'
                        'Its files are `feature-catalog/<category>/<feature>.md`.\n')
+        fenced = link_pkg / 'TREE.md'
+        fenced.write_text('# Tree\n\n```text\nfeature-catalog/\n```\n', encoding='utf-8')
         nested_guide.write_text(nested_text, encoding='utf-8')
         scripts_dir = link_pkg / 'scripts'
         scripts_dir.mkdir(parents=True)
@@ -553,7 +562,11 @@ def run() -> int:
         _git(tmp, 'add', '-A')
         _git(tmp, 'commit', '-m', 'add link pkg')
 
-        link_write = _run(tmp, str(link_pkg), '--write')
+        fresh = other2_pkg / 'fresh.md'
+        fresh.write_text('See [two](../link-pkg/feature-catalog/cat-a/feat-two.md).\n', encoding='utf-8')
+        refused = _run(tmp, str(link_pkg), '--write')
+        check('links: a file with uncommitted work stops the write', refused.returncode == 1 and 'fresh.md' in refused.stderr)
+        link_write = _run(tmp, str(link_pkg), '--write', '--allow-uncommitted')
         check('links: write exits zero', link_write.returncode == 0)
         if link_write.returncode == 0:
             new_cat_a = (link_pkg / 'references' / 'feature-catalog-cat-a.md').read_text(encoding='utf-8')
@@ -575,6 +588,10 @@ def run() -> int:
             notes_text = notes.read_text(encoding='utf-8')
             check('links: plain mention rewritten',
                   '`references/feature-catalog-cat-a.md#feature-one`' in notes_text)
+            check('links: a file git does not track yet is rewritten',
+                  'feature-catalog-cat-a.md#feature-two' in fresh.read_text(encoding='utf-8'))
+            check('links: an old path in a code block is named for a hand edit',
+                  'TREE.md:4' in link_write.stdout)
             check('links: own folder mention names the index',
                   'The catalog is `references/feature-catalog.md`.' in notes_text)
             check('links: a nested guide about the layout stays as it is',

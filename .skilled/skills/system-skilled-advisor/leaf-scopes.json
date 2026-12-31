@@ -2,7 +2,6 @@
   {
     "workflowMode": "system-skilled-advisor",
     "leafScopes": [
-      "feature-catalog",
       "hooks/claude/README.md",
       "hooks/lib/README.md",
       "hooks/pi/README.md",

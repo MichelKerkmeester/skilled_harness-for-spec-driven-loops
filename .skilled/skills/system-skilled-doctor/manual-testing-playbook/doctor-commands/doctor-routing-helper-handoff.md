@@ -1,7 +1,7 @@
 ---
 title: "DOC-406 -- Doctor routing hands a reworded problem to /doctor:helper"
 description: "Manual scenario validating that a doctor problem worded unlike any bridge phrase reaches /doctor:helper, and that an ordinary request sharing doctor words gets no doctor line."
-version: 1.1.1.0
+version: 1.1.2.0
 id: doctor-commands-doctor-routing-helper-handoff
 expected_workflow_mode: UNKNOWN
 expected_leaf_resources: []
@@ -92,7 +92,7 @@ If the first brief has no `/doctor:helper`, the ranker is not the cause, because
 ## 4. SOURCE FILES
 
 - Root playbook: [manual-testing-playbook.md](../manual-testing-playbook.md)
-- Feature catalog: [scorer-fusion/doctor-command-routing.md](../../../system-skilled-advisor/feature-catalog/scorer-fusion/doctor-command-routing.md)
+- Feature catalog: [Doctor Command Routing](../../../system-skilled-advisor/references/feature-catalog-scorer-fusion.md#doctor-command-routing)
 - Hand-off module: [.skilled/skills/system-skilled-advisor/runtime/lib/scorer/doctor-helper-handoff.ts](../../../system-skilled-advisor/runtime/lib/scorer/doctor-helper-handoff.ts)
 - Helper ranker: [.skilled/commands/doctor/scripts/doctor-helper-match.cjs](../../../../commands/doctor/scripts/doctor-helper-match.cjs)
 

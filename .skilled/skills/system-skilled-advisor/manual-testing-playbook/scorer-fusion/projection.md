@@ -6,7 +6,7 @@ trigger_phrases:
   - "scorer projection"
   - "skill_nodes skill_edges"
   - "graph projection"
-version: 0.8.2.0
+version: 0.8.3.0
 id: SC-002
 category: scorer_fusion
 stage: routing
@@ -89,7 +89,7 @@ node .skilled/bin/skill-advisor.cjs advisor_recommend --prompt "run a deep revie
 
 - Scenario [SC-001](../../manual-testing-playbook/scorer-fusion/lane-fusion.md), fusion weights.
 - Scenario [NC-003](../../manual-testing-playbook/native-cli-tools/native-validate-slices.md), validate slices.
-- Feature [`scorer-fusion/projection.md`](../../feature-catalog/scorer-fusion/projection.md).
+- Feature [Registry Projection Drift Guard and workflowMode Publication](../../references/feature-catalog-scorer-fusion.md#registry-projection-drift-guard-and-workflowmode-publication).
 - Source: `.skilled/skills/system-skilled-advisor/runtime/lib/scorer/projection.ts`.
 - Source: `.skilled/skills/system-skilled-advisor/runtime/lib/scorer/aliases.ts`.
 - Source: `.skilled/skills/system-skilled-advisor/runtime/handlers/advisor-recommend.ts`.

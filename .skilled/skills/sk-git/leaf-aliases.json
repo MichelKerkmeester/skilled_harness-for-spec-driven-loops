@@ -16,71 +16,6 @@
   },
   {
     "workflowMode": "sk-git",
-    "leafResourceId": "feature-catalog/remote-platform-integration/github-mcp-integration.md",
-    "diskPath": "feature-catalog/remote-platform-integration/github-mcp-integration.md"
-  },
-  {
-    "workflowMode": "sk-git",
-    "leafResourceId": "feature-catalog/remote-platform-integration/gitkraken-mcp-integration.md",
-    "diskPath": "feature-catalog/remote-platform-integration/gitkraken-mcp-integration.md"
-  },
-  {
-    "workflowMode": "sk-git",
-    "leafResourceId": "feature-catalog/session-lifecycle/continuous-integration-autosync.md",
-    "diskPath": "feature-catalog/session-lifecycle/continuous-integration-autosync.md"
-  },
-  {
-    "workflowMode": "sk-git",
-    "leafResourceId": "feature-catalog/session-lifecycle/fsmonitor-daemon-reaper.md",
-    "diskPath": "feature-catalog/session-lifecycle/fsmonitor-daemon-reaper.md"
-  },
-  {
-    "workflowMode": "sk-git",
-    "leafResourceId": "feature-catalog/session-lifecycle/launch-wrapper-session-isolation.md",
-    "diskPath": "feature-catalog/session-lifecycle/launch-wrapper-session-isolation.md"
-  },
-  {
-    "workflowMode": "sk-git",
-    "leafResourceId": "feature-catalog/session-lifecycle/worktree-reaper.md",
-    "diskPath": "feature-catalog/session-lifecycle/worktree-reaper.md"
-  },
-  {
-    "workflowMode": "sk-git",
-    "leafResourceId": "feature-catalog/workflow-playbooks/conventional-commit-workflows.md",
-    "diskPath": "feature-catalog/workflow-playbooks/conventional-commit-workflows.md"
-  },
-  {
-    "workflowMode": "sk-git",
-    "leafResourceId": "feature-catalog/workflow-playbooks/doctor-git-settings.md",
-    "diskPath": "feature-catalog/workflow-playbooks/doctor-git-settings.md"
-  },
-  {
-    "workflowMode": "sk-git",
-    "leafResourceId": "feature-catalog/workflow-playbooks/finish-and-integration-workflows.md",
-    "diskPath": "feature-catalog/workflow-playbooks/finish-and-integration-workflows.md"
-  },
-  {
-    "workflowMode": "sk-git",
-    "leafResourceId": "feature-catalog/workflow-playbooks/large-reorg-playbook.md",
-    "diskPath": "feature-catalog/workflow-playbooks/large-reorg-playbook.md"
-  },
-  {
-    "workflowMode": "sk-git",
-    "leafResourceId": "feature-catalog/workflow-playbooks/message-contract-enforcement.md",
-    "diskPath": "feature-catalog/workflow-playbooks/message-contract-enforcement.md"
-  },
-  {
-    "workflowMode": "sk-git",
-    "leafResourceId": "feature-catalog/workflow-playbooks/numbered-worktree-workflows.md",
-    "diskPath": "feature-catalog/workflow-playbooks/numbered-worktree-workflows.md"
-  },
-  {
-    "workflowMode": "sk-git",
-    "leafResourceId": "feature-catalog/worktree-naming/owner-first-worktree-naming.md",
-    "diskPath": "feature-catalog/worktree-naming/owner-first-worktree-naming.md"
-  },
-  {
-    "workflowMode": "sk-git",
     "leafResourceId": "manual-testing-playbook/commit-formation/co-authored-by-footer.md",
     "diskPath": "manual-testing-playbook/commit-formation/co-authored-by-footer.md"
   },
@@ -293,6 +228,26 @@
     "workflowMode": "sk-git",
     "leafResourceId": "references/continuous-integration.md",
     "diskPath": "references/continuous-integration.md"
+  },
+  {
+    "workflowMode": "sk-git",
+    "leafResourceId": "references/feature-catalog-remote-platform-integration.md",
+    "diskPath": "references/feature-catalog-remote-platform-integration.md"
+  },
+  {
+    "workflowMode": "sk-git",
+    "leafResourceId": "references/feature-catalog-session-lifecycle.md",
+    "diskPath": "references/feature-catalog-session-lifecycle.md"
+  },
+  {
+    "workflowMode": "sk-git",
+    "leafResourceId": "references/feature-catalog-workflow-playbooks.md",
+    "diskPath": "references/feature-catalog-workflow-playbooks.md"
+  },
+  {
+    "workflowMode": "sk-git",
+    "leafResourceId": "references/feature-catalog-worktree-naming.md",
+    "diskPath": "references/feature-catalog-worktree-naming.md"
   },
   {
     "workflowMode": "sk-git",

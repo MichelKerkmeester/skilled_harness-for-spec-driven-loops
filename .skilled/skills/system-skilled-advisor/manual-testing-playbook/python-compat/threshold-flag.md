@@ -6,7 +6,7 @@ trigger_phrases:
   - "threshold flag"
   - "confidence cutoff shim"
   - "dual threshold shim"
-version: 0.8.3.0
+version: 0.8.4.0
 id: PC-003
 category: python_compat
 stage: routing
@@ -91,7 +91,7 @@ python3 .skilled/skills/system-skilled-advisor/runtime/scripts/skill_advisor.py 
 - Root playbook: [manual-testing-playbook.md](../manual-testing-playbook.md)
 - Scenario [PC-002](../../manual-testing-playbook/python-compat/force-native-force-local.md), force toggles.
 - Scenario [PC-004](../../manual-testing-playbook/python-compat/regression-suite.md), regression suite coverage of threshold behavior.
-- Feature [`feature-catalog/python-compat/cli-shim.md`](../../feature-catalog/python-compat/cli-shim.md).
+- Feature [Python CLI Shim (skill_advisor.py)](../../references/feature-catalog-python-compat.md#python-cli-shim-skill_advisorpy).
 - Source: `.skilled/skills/system-skilled-advisor/runtime/scripts/skill_advisor.py`.
 
 ---

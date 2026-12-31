@@ -2,7 +2,7 @@
 title: "sk-code: Feature Catalog"
 description: "Current-state inventory for the sk-code hub, covering its two-axis registry-driven routing, the compiled-routing fast path, the quality gate and its repository config, the rule overrides a repository can set, the sk-code and CI doctors, review reach calibration and the review floor, lens and agent verdict."
 last_updated: "2026-12-16"
-version: 1.0.17.0
+version: 1.0.18.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -119,7 +119,7 @@ By default (and always when `SPECKIT_COMPILED_ROUTING=1`), the directive shells 
 
 ##### Outcome Handling
 
-A served compiled decision returns one of four actions — `route` (use the returned `targets`), `clarify` or `defer` (disambiguate before proceeding), or `reject` (refuse) — which the `sk-code` directive follows directly. A `route` decision may also carry `resources`, the files the `../ROUTER.md` map picks for the prompt. Read those and skip `../ROUTER.md`. Without the key, read `../ROUTER.md`. The same decision, when returned inside `advisor_recommend`, is additionally attached to that recommendation's `compiledRoute` field and threaded into brief rendering as `metadata.compiledRouteSummary`; see [`advisor-recommend.md`](../../system-skilled-advisor/feature-catalog/cli-surface/advisor-recommend.md) for the shared advisor-side consumption path.
+A served compiled decision returns one of four actions — `route` (use the returned `targets`), `clarify` or `defer` (disambiguate before proceeding), or `reject` (refuse) — which the `sk-code` directive follows directly. A `route` decision may also carry `resources`, the files the `../ROUTER.md` map picks for the prompt. Read those and skip `../ROUTER.md`. Without the key, read `../ROUTER.md`. The same decision, when returned inside `advisor_recommend`, is additionally attached to that recommendation's `compiledRoute` field and threaded into brief rendering as `metadata.compiledRouteSummary`; see [advisor_recommend Command](../../system-skilled-advisor/references/feature-catalog-cli-surface-advisor-recommend.md#advisor_recommend-command) for the shared advisor-side consumption path.
 
 ##### Serving Status And Drift
 
@@ -146,7 +146,7 @@ A served compiled decision returns one of four actions — `route` (use the retu
 
 - [Two-Axis Registry-Driven Routing](#two-axis-registry-driven-routing) — the registry-driven routing this directive resolves ahead of.
 - [feature-flag-governance.md](../../system-spec-kit/feature-catalog/governance/feature-flag-governance.md) — `SPECKIT_COMPILED_ROUTING` flag governance (phased defaults, eligibility, serving status, drift, kill-switch).
-- [advisor-recommend.md](../../system-skilled-advisor/feature-catalog/cli-surface/advisor-recommend.md) — how `advisor_recommend` attaches or omits `compiledRoute`.
+- [advisor_recommend Command](../../system-skilled-advisor/references/feature-catalog-cli-surface-advisor-recommend.md#advisor_recommend-command) — how `advisor_recommend` attaches or omits `compiledRoute`.
 
 ## QUALITY GATE
 

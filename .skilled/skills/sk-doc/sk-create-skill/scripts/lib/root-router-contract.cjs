@@ -138,11 +138,12 @@ const SHARED_CONTROL_PREFIX = 'shared/';
 // The package-index docs the leaf-manifest generator leaves out of a standalone
 // manifest: each one is the navigation page of its own root directory, so a
 // standalone skill may route to it while no manifest ever lists it as a leaf.
-// The folder name must equal the file stem, because that pairing is what makes
-// the page the index of its own directory; the same stem under any other folder
-// is an ordinary document that still needs a typed leaf pair.
+// A page is an index when its folder carries its name, or when it is the feature
+// catalog in references/, whose category files stand beside it. The same stem
+// under any other folder is an ordinary document that needs a typed leaf pair.
 const PACKAGE_INDEX_DOCS = new Set([
   'feature-catalog/feature-catalog.md',
+  'references/feature-catalog.md',
   'manual-testing-playbook/manual-testing-playbook.md',
 ]);
 

@@ -7,7 +7,7 @@ trigger_phrases:
   - "flag sunset and audit"
   - "compiled routing kill switch"
   - "SPECKIT_COMPILED_ROUTING"
-version: 2.0.6.0
+version: 2.0.7.0
 ---
 
 # Feature flag governance
@@ -82,4 +82,4 @@ A governance target is not a runtime guardrail. Nothing in the runtime enforces 
 - Canonical catalog source: `feature-catalog.md`
 - Feature file path: `governance/feature-flag-governance.md`
 Related references:
-- [advisor-recommend.md](../../../system-skilled-advisor/feature-catalog/cli-surface/advisor-recommend.md) — the `advisor_recommend` consumption path that reads this same `SPECKIT_COMPILED_ROUTING` flag to attach or omit `compiledRoute`
+- [advisor_recommend Command](../../../system-skilled-advisor/references/feature-catalog-cli-surface-advisor-recommend.md#advisor_recommend-command) — the `advisor_recommend` consumption path that reads this same `SPECKIT_COMPILED_ROUTING` flag to attach or omit `compiledRoute`

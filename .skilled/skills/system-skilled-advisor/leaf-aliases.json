@@ -1,206 +1,6 @@
 [
   {
     "workflowMode": "system-skilled-advisor",
-    "leafResourceId": "feature-catalog/auto-indexing/doc-frontmatter-harvest.md",
-    "diskPath": "feature-catalog/auto-indexing/doc-frontmatter-harvest.md"
-  },
-  {
-    "workflowMode": "system-skilled-advisor",
-    "leafResourceId": "feature-catalog/auto-indexing/private-skill-containment.md",
-    "diskPath": "feature-catalog/auto-indexing/private-skill-containment.md"
-  },
-  {
-    "workflowMode": "system-skilled-advisor",
-    "leafResourceId": "feature-catalog/auto-indexing/provenance-and-trust-lanes.md",
-    "diskPath": "feature-catalog/auto-indexing/provenance-and-trust-lanes.md"
-  },
-  {
-    "workflowMode": "system-skilled-advisor",
-    "leafResourceId": "feature-catalog/auto-indexing/sanitizer.md",
-    "diskPath": "feature-catalog/auto-indexing/sanitizer.md"
-  },
-  {
-    "workflowMode": "system-skilled-advisor",
-    "leafResourceId": "feature-catalog/cli-surface/advisor-rebuild.md",
-    "diskPath": "feature-catalog/cli-surface/advisor-rebuild.md"
-  },
-  {
-    "workflowMode": "system-skilled-advisor",
-    "leafResourceId": "feature-catalog/cli-surface/advisor-recommend.md",
-    "diskPath": "feature-catalog/cli-surface/advisor-recommend.md"
-  },
-  {
-    "workflowMode": "system-skilled-advisor",
-    "leafResourceId": "feature-catalog/cli-surface/advisor-status.md",
-    "diskPath": "feature-catalog/cli-surface/advisor-status.md"
-  },
-  {
-    "workflowMode": "system-skilled-advisor",
-    "leafResourceId": "feature-catalog/cli-surface/advisor-validate.md",
-    "diskPath": "feature-catalog/cli-surface/advisor-validate.md"
-  },
-  {
-    "workflowMode": "system-skilled-advisor",
-    "leafResourceId": "feature-catalog/cli-surface/compat-entrypoint.md",
-    "diskPath": "feature-catalog/cli-surface/compat-entrypoint.md"
-  },
-  {
-    "workflowMode": "system-skilled-advisor",
-    "leafResourceId": "feature-catalog/cli-surface/legacy-name-compat.md",
-    "diskPath": "feature-catalog/cli-surface/legacy-name-compat.md"
-  },
-  {
-    "workflowMode": "system-skilled-advisor",
-    "leafResourceId": "feature-catalog/cli-surface/skill-advisor-cli.md",
-    "diskPath": "feature-catalog/cli-surface/skill-advisor-cli.md"
-  },
-  {
-    "workflowMode": "system-skilled-advisor",
-    "leafResourceId": "feature-catalog/cli-surface/skill-graph-query.md",
-    "diskPath": "feature-catalog/cli-surface/skill-graph-query.md"
-  },
-  {
-    "workflowMode": "system-skilled-advisor",
-    "leafResourceId": "feature-catalog/cli-surface/skill-graph-scan.md",
-    "diskPath": "feature-catalog/cli-surface/skill-graph-scan.md"
-  },
-  {
-    "workflowMode": "system-skilled-advisor",
-    "leafResourceId": "feature-catalog/cli-surface/skill-graph-status.md",
-    "diskPath": "feature-catalog/cli-surface/skill-graph-status.md"
-  },
-  {
-    "workflowMode": "system-skilled-advisor",
-    "leafResourceId": "feature-catalog/cli-surface/skill-graph-validate.md",
-    "diskPath": "feature-catalog/cli-surface/skill-graph-validate.md"
-  },
-  {
-    "workflowMode": "system-skilled-advisor",
-    "leafResourceId": "feature-catalog/daemon-and-freshness/cache-invalidation.md",
-    "diskPath": "feature-catalog/daemon-and-freshness/cache-invalidation.md"
-  },
-  {
-    "workflowMode": "system-skilled-advisor",
-    "leafResourceId": "feature-catalog/daemon-and-freshness/generation.md",
-    "diskPath": "feature-catalog/daemon-and-freshness/generation.md"
-  },
-  {
-    "workflowMode": "system-skilled-advisor",
-    "leafResourceId": "feature-catalog/daemon-and-freshness/lease.md",
-    "diskPath": "feature-catalog/daemon-and-freshness/lease.md"
-  },
-  {
-    "workflowMode": "system-skilled-advisor",
-    "leafResourceId": "feature-catalog/daemon-and-freshness/lifecycle.md",
-    "diskPath": "feature-catalog/daemon-and-freshness/lifecycle.md"
-  },
-  {
-    "workflowMode": "system-skilled-advisor",
-    "leafResourceId": "feature-catalog/daemon-and-freshness/rebuild-from-source.md",
-    "diskPath": "feature-catalog/daemon-and-freshness/rebuild-from-source.md"
-  },
-  {
-    "workflowMode": "system-skilled-advisor",
-    "leafResourceId": "feature-catalog/daemon-and-freshness/trust-state.md",
-    "diskPath": "feature-catalog/daemon-and-freshness/trust-state.md"
-  },
-  {
-    "workflowMode": "system-skilled-advisor",
-    "leafResourceId": "feature-catalog/daemon-and-freshness/watcher.md",
-    "diskPath": "feature-catalog/daemon-and-freshness/watcher.md"
-  },
-  {
-    "workflowMode": "system-skilled-advisor",
-    "leafResourceId": "feature-catalog/hooks-and-plugin/claude-hook.md",
-    "diskPath": "feature-catalog/hooks-and-plugin/claude-hook.md"
-  },
-  {
-    "workflowMode": "system-skilled-advisor",
-    "leafResourceId": "feature-catalog/hooks-and-plugin/goal-opencode-plugin.md",
-    "diskPath": "feature-catalog/hooks-and-plugin/goal-opencode-plugin.md"
-  },
-  {
-    "workflowMode": "system-skilled-advisor",
-    "leafResourceId": "feature-catalog/hooks-and-plugin/opencode-plugin-bridge.md",
-    "diskPath": "feature-catalog/hooks-and-plugin/opencode-plugin-bridge.md"
-  },
-  {
-    "workflowMode": "system-skilled-advisor",
-    "leafResourceId": "feature-catalog/hooks-and-plugin/pi-prompt-advisor.md",
-    "diskPath": "feature-catalog/hooks-and-plugin/pi-prompt-advisor.md"
-  },
-  {
-    "workflowMode": "system-skilled-advisor",
-    "leafResourceId": "feature-catalog/hooks-and-plugin/weak-follow-up-route-receipt-guard.md",
-    "diskPath": "feature-catalog/hooks-and-plugin/weak-follow-up-route-receipt-guard.md"
-  },
-  {
-    "workflowMode": "system-skilled-advisor",
-    "leafResourceId": "feature-catalog/lifecycle-routing/age-haircut.md",
-    "diskPath": "feature-catalog/lifecycle-routing/age-haircut.md"
-  },
-  {
-    "workflowMode": "system-skilled-advisor",
-    "leafResourceId": "feature-catalog/lifecycle-routing/archive-handling.md",
-    "diskPath": "feature-catalog/lifecycle-routing/archive-handling.md"
-  },
-  {
-    "workflowMode": "system-skilled-advisor",
-    "leafResourceId": "feature-catalog/python-compat/bench-runner.md",
-    "diskPath": "feature-catalog/python-compat/bench-runner.md"
-  },
-  {
-    "workflowMode": "system-skilled-advisor",
-    "leafResourceId": "feature-catalog/python-compat/cli-shim.md",
-    "diskPath": "feature-catalog/python-compat/cli-shim.md"
-  },
-  {
-    "workflowMode": "system-skilled-advisor",
-    "leafResourceId": "feature-catalog/python-compat/regression-suite.md",
-    "diskPath": "feature-catalog/python-compat/regression-suite.md"
-  },
-  {
-    "workflowMode": "system-skilled-advisor",
-    "leafResourceId": "feature-catalog/scorer-fusion/ambiguity.md",
-    "diskPath": "feature-catalog/scorer-fusion/ambiguity.md"
-  },
-  {
-    "workflowMode": "system-skilled-advisor",
-    "leafResourceId": "feature-catalog/scorer-fusion/attribution.md",
-    "diskPath": "feature-catalog/scorer-fusion/attribution.md"
-  },
-  {
-    "workflowMode": "system-skilled-advisor",
-    "leafResourceId": "feature-catalog/scorer-fusion/doctor-command-routing.md",
-    "diskPath": "feature-catalog/scorer-fusion/doctor-command-routing.md"
-  },
-  {
-    "workflowMode": "system-skilled-advisor",
-    "leafResourceId": "feature-catalog/scorer-fusion/executor-delegation.md",
-    "diskPath": "feature-catalog/scorer-fusion/executor-delegation.md"
-  },
-  {
-    "workflowMode": "system-skilled-advisor",
-    "leafResourceId": "feature-catalog/scorer-fusion/lane-fusion.md",
-    "diskPath": "feature-catalog/scorer-fusion/lane-fusion.md"
-  },
-  {
-    "workflowMode": "system-skilled-advisor",
-    "leafResourceId": "feature-catalog/scorer-fusion/pasted-reply-stripping.md",
-    "diskPath": "feature-catalog/scorer-fusion/pasted-reply-stripping.md"
-  },
-  {
-    "workflowMode": "system-skilled-advisor",
-    "leafResourceId": "feature-catalog/scorer-fusion/projection.md",
-    "diskPath": "feature-catalog/scorer-fusion/projection.md"
-  },
-  {
-    "workflowMode": "system-skilled-advisor",
-    "leafResourceId": "feature-catalog/scorer-fusion/weights-config.md",
-    "diskPath": "feature-catalog/scorer-fusion/weights-config.md"
-  },
-  {
-    "workflowMode": "system-skilled-advisor",
     "leafResourceId": "hooks/claude/README.md",
     "diskPath": "hooks/claude/README.md"
   },
@@ -478,6 +278,66 @@
     "workflowMode": "system-skilled-advisor",
     "leafResourceId": "references/decisions/deferred-decisions.md",
     "diskPath": "references/decisions/deferred-decisions.md"
+  },
+  {
+    "workflowMode": "system-skilled-advisor",
+    "leafResourceId": "references/feature-catalog-auto-indexing.md",
+    "diskPath": "references/feature-catalog-auto-indexing.md"
+  },
+  {
+    "workflowMode": "system-skilled-advisor",
+    "leafResourceId": "references/feature-catalog-cli-surface-advisor-rebuild.md",
+    "diskPath": "references/feature-catalog-cli-surface-advisor-rebuild.md"
+  },
+  {
+    "workflowMode": "system-skilled-advisor",
+    "leafResourceId": "references/feature-catalog-cli-surface-advisor-recommend.md",
+    "diskPath": "references/feature-catalog-cli-surface-advisor-recommend.md"
+  },
+  {
+    "workflowMode": "system-skilled-advisor",
+    "leafResourceId": "references/feature-catalog-cli-surface-advisor-status.md",
+    "diskPath": "references/feature-catalog-cli-surface-advisor-status.md"
+  },
+  {
+    "workflowMode": "system-skilled-advisor",
+    "leafResourceId": "references/feature-catalog-cli-surface-advisor-validate.md",
+    "diskPath": "references/feature-catalog-cli-surface-advisor-validate.md"
+  },
+  {
+    "workflowMode": "system-skilled-advisor",
+    "leafResourceId": "references/feature-catalog-cli-surface-skill-advisor-cli.md",
+    "diskPath": "references/feature-catalog-cli-surface-skill-advisor-cli.md"
+  },
+  {
+    "workflowMode": "system-skilled-advisor",
+    "leafResourceId": "references/feature-catalog-cli-surface.md",
+    "diskPath": "references/feature-catalog-cli-surface.md"
+  },
+  {
+    "workflowMode": "system-skilled-advisor",
+    "leafResourceId": "references/feature-catalog-daemon-and-freshness.md",
+    "diskPath": "references/feature-catalog-daemon-and-freshness.md"
+  },
+  {
+    "workflowMode": "system-skilled-advisor",
+    "leafResourceId": "references/feature-catalog-hooks-and-plugin.md",
+    "diskPath": "references/feature-catalog-hooks-and-plugin.md"
+  },
+  {
+    "workflowMode": "system-skilled-advisor",
+    "leafResourceId": "references/feature-catalog-lifecycle-routing.md",
+    "diskPath": "references/feature-catalog-lifecycle-routing.md"
+  },
+  {
+    "workflowMode": "system-skilled-advisor",
+    "leafResourceId": "references/feature-catalog-python-compat.md",
+    "diskPath": "references/feature-catalog-python-compat.md"
+  },
+  {
+    "workflowMode": "system-skilled-advisor",
+    "leafResourceId": "references/feature-catalog-scorer-fusion.md",
+    "diskPath": "references/feature-catalog-scorer-fusion.md"
   },
   {
     "workflowMode": "system-skilled-advisor",

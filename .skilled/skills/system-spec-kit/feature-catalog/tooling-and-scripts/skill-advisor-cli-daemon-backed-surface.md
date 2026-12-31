@@ -6,7 +6,7 @@ trigger_phrases:
   - "skill-advisor cli"
   - "advisor_recommend warm-only cli"
   - "trusted mutation gate"
-version: 1.6.2.0
+version: 1.6.3.0
 ---
 
 # Daemon-backed skill-advisor CLI surface
@@ -45,7 +45,7 @@ Hook and plugin integrations use `--warm-only` so no prompt-time cold spawn occu
 | `.skilled/skills/system-skilled-advisor/runtime/tests/skill-advisor-cli-parity.vitest.ts` | Automated test | CLI/MCP parity coverage |
 | `.skilled/skills/system-skilled-advisor/runtime/tests/skill-advisor-cli-job-semantics.vitest.ts` | Automated test | Job and trusted mutation semantics |
 | `.skilled/skills/system-skilled-advisor/runtime/tests/skill-advisor-cli-dual-client.vitest.ts` | Automated test | MCP and CLI concurrent client coverage |
-| `.skilled/skills/system-skilled-advisor/feature-catalog/cli-surface/skill-advisor-cli.md` | Reference | Owning system-skilled-advisor feature entry |
+| `.skilled/skills/system-skilled-advisor/references/feature-catalog-cli-surface-skill-advisor-cli.md` | Reference | Owning system-skilled-advisor feature entry |
 
 ---
 

@@ -6,7 +6,7 @@ trigger_phrases:
   - "python bench"
   - "skill_advisor_bench.py"
   - "latency bench runner"
-version: 0.8.2.0
+version: 0.8.3.0
 id: PC-005
 category: python_compat
 stage: routing
@@ -89,7 +89,7 @@ python3 .skilled/skills/system-skilled-advisor/runtime/scripts/skill_advisor_ben
 - Root playbook: [manual-testing-playbook.md](../manual-testing-playbook.md)
 - Scenario [PC-004](../../manual-testing-playbook/python-compat/regression-suite.md), regression suite.
 - Scenario [NC-003](../../manual-testing-playbook/native-cli-tools/native-validate-slices.md), native validate latency slice.
-- Feature [`python-compat/bench-runner.md`](../../feature-catalog/python-compat/bench-runner.md).
+- Feature [Python Bench Runner (skill_advisor_bench.py)](../../references/feature-catalog-python-compat.md#python-bench-runner-skill_advisor_benchpy).
 - Source: `.skilled/skills/system-skilled-advisor/runtime/scripts/skill_advisor_bench.py`.
 
 ---

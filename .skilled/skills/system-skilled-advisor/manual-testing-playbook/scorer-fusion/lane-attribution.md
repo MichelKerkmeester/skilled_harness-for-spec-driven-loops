@@ -7,7 +7,7 @@ trigger_phrases:
   - "includeAttribution"
   - "laneBreakdown"
   - "why_recommended"
-version: 0.8.7.0
+version: 0.8.8.0
 id: SC-004
 category: scorer_fusion
 stage: routing
@@ -196,7 +196,7 @@ BLOCKED - The required precondition "Any prompt that routes to a known skill" is
 ## 4. SOURCE FILES
 
 - Scenario [SC-001](../../manual-testing-playbook/scorer-fusion/lane-fusion.md), fusion weights sanity.
-- Feature [`scorer-fusion/attribution.md`](../../feature-catalog/scorer-fusion/attribution.md).
+- Feature [Lane Contribution Attribution](../../references/feature-catalog-scorer-fusion.md#lane-contribution-attribution).
 - Source: `.skilled/skills/system-skilled-advisor/runtime/lib/scorer/attribution.ts`.
 - Source: `.skilled/skills/system-skilled-advisor/runtime/handlers/advisor-recommend.ts`.
 
