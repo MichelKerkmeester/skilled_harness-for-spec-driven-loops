@@ -23,9 +23,7 @@ needs cross-file or cross-directory state:
   (d) Both live sk-doc workflowMode inventories equal the key set projected by
       sk-doc/mode-registry.json.
 
-The default invocation is fail-closed for promoted packages. Packages carrying the
-known catalog-repair backlog are explicitly staged at WARN until their repair removes
-them from the map. Pass --report-only for advisory output; --strict remains an alias
+The default invocation is fail-closed for every package. Pass --report-only for advisory output; --strict remains an alias
 for the default fail-closed behavior.
 
 Usage:
@@ -57,13 +55,6 @@ from validation_switch import exit_if_validation_off  # type: ignore  # noqa: E4
 CATALOG_DIRNAME = CATALOG_ROOT_NAMES[0]  # 'feature-catalog'
 ROOT_CATALOG_FILENAME = 'feature-catalog.md'
 SK_DOC_NAME = 'sk-doc'
-
-# Staged rollout: every package measured with an existing backlog at enforcement start
-# enters at warn, because a package may only fail closed once it has been verified clean.
-# Repair work removes an entry when its package is clean, at which point it fails closed;
-# packages absent from this list (including any newly created catalog) fail closed from
-# their first validation.
-WARN_PACKAGE_IDS = frozenset()
 
 # Explicit rulings here exclude any runtime-data root that gains a same-named directory without a skill contract.
 EXCLUDED_PACKAGE_PREFIXES = {}
@@ -1461,9 +1452,8 @@ def _apply_severity(violations: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     for violation in violations:
         if violation.get('type') in NOTE_VIOLATION_TYPES:
             violation['severity'] = 'note'
-            continue
-        package_id = violation.get('package', '')
-        violation['severity'] = 'warn' if package_id in WARN_PACKAGE_IDS else 'fail'
+        else:
+            violation['severity'] = 'fail'
     return violations
 
 
@@ -1521,11 +1511,10 @@ def package_verdicts(
                 'violations': 0,
             })
             continue
-        has_fail = any(v.get('severity') == 'fail' for v in package_violations)
         verdicts.append({
             'package': package['name'],
-            'tier': 'fail' if has_fail else 'warn',
-            'verdict': 'FAIL' if has_fail else 'WARN',
+            'tier': 'fail',
+            'verdict': 'FAIL',
             'violations': len(package_violations),
         })
     return verdicts
@@ -1544,10 +1533,9 @@ def format_report(
         lines.append('PASS: 0 violations (all enforced catalog checks).')
         return '\n'.join(lines)
     fail_count = sum(1 for v in violations if v.get('severity') == 'fail')
-    warn_count = sum(1 for v in violations if v.get('severity') == 'warn')
-    note_count = len(violations) - fail_count - warn_count
-    final_label = 'FAIL' if fail_count else ('WARN' if warn_count else 'NOTE')
-    lines.append(f'{final_label}: {len(violations)} violation(s) ({fail_count} fail, {warn_count} warn, {note_count} note):')
+    note_count = len(violations) - fail_count
+    final_label = 'FAIL' if fail_count else 'NOTE'
+    lines.append(f'{final_label}: {len(violations)} violation(s) ({fail_count} fail, {note_count} note):')
     for v in violations:
         lines.append(f"  - [{v['severity']}] [{v['type']}] {v['message']}")
     return '\n'.join(lines)
@@ -1566,7 +1554,7 @@ def main(argv: List[str]) -> int:
     parser.add_argument('--repo-root', default=None, help='Defaults to the repo root containing .skilled/skills.')
     parser.add_argument('--package', dest='packages', action='append', help='Validate one package ID; repeatable.')
     parser.add_argument('--strict', action='store_true', help='Alias for the default fail-closed behavior.')
-    parser.add_argument('--report-only', action='store_true', help='Print findings without failing on promoted violations.')
+    parser.add_argument('--report-only', action='store_true', help='Print findings without failing on violations.')
     parser.add_argument('--json', action='store_true', help='Emit machine-readable JSON instead of text.')
     args = parser.parse_args(argv)
     exit_if_validation_off('validate_catalog_package.py', argv)
@@ -1592,8 +1580,7 @@ def main(argv: List[str]) -> int:
         if not args.packages or pkg['name'] in set(args.packages)
     ]
     fail_count = sum(1 for v in violations if v.get('severity') == 'fail')
-    warn_count = sum(1 for v in violations if v.get('severity') == 'warn')
-    note_count = len(violations) - fail_count - warn_count
+    note_count = len(violations) - fail_count
 
     if args.json:
         print(json.dumps({
@@ -1601,7 +1588,6 @@ def main(argv: List[str]) -> int:
             'failed': fail_count > 0,
             'violationCount': len(violations),
             'failureCount': fail_count,
-            'warningCount': warn_count,
             'noteCount': note_count,
             'packagesSeen': len(selected_packages),
             'packageVerdicts': package_verdicts(selected_packages, violations),
