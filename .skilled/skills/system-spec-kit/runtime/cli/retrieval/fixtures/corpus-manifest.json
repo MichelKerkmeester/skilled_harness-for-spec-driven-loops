@@ -1,5 +1,5 @@
 {
-  "corpusHash": "01a3620717f5ecb0feda7ec1086cfd8dc847dc03e93b9573ed3941f609b01197",
+  "corpusHash": "3f3b7164a810a6d361e107dbc5ab76129893a0f90f340f552aa34b3d23adf83b",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: JSON with sorted keys and a two-space indent of [path, diagnostics row or null, [normalized phrase, raw spelling] pairs in code-unit order] + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 32397,
+  "includedPathCount": 32398,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -32398,6 +32398,7 @@
     "specs/system-speckit/spec-folder-tooling/008-progress-board/008-loop-board-build/reviews/loop-link.md",
     "specs/system-speckit/spec-folder-tooling/008-progress-board/008-loop-board-build/spec.md",
     "specs/system-speckit/spec-folder-tooling/008-progress-board/008-loop-board-build/tasks.md",
+    "specs/system-speckit/spec-folder-tooling/008-progress-board/009-review-progress-board-build/decision-record.md",
     "specs/system-speckit/spec-folder-tooling/008-progress-board/009-review-progress-board-build/implementation-summary.md",
     "specs/system-speckit/spec-folder-tooling/008-progress-board/009-review-progress-board-build/plan.md",
     "specs/system-speckit/spec-folder-tooling/008-progress-board/009-review-progress-board-build/review/deep-review-dashboard.md",
@@ -32421,7 +32422,7 @@
     "specs/system-speckit/spec-folder-tooling/008-progress-board/spec.md"
   ],
   "indexSchemaVersion": 3,
-  "manifestHash": "9391b37995c88f073854b70425a187d6c7db06da6df4ec7e0367a14adf0f6b4f",
+  "manifestHash": "b409b2e1049515d3901045b2069a65b21d0b7bf8cb32bb8a1b2c695a64da36f7",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [

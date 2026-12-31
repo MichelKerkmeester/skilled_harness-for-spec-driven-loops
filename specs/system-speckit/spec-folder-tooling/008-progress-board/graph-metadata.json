@@ -65,7 +65,7 @@
     "entities": [],
     "causal_summary": "A loop records its state in `loop-state.jsonl` and nested goals record theirs in many child folders",
     "created_at": "2026-12-30T19:56:59Z",
-    "last_save_at": "2026-12-31T05:44:04.173Z",
+    "last_save_at": "2026-12-31T06:51:55.841Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -77,7 +77,7 @@
     "source_doc_hashes": {
       "spec.md": "2f175d954a68a00648c748c82e7be00c209d212ead679fff6260d19f9f7257ca"
     },
-    "last_active_child_id": null,
-    "last_active_at": null
+    "last_active_child_id": "system-speckit/spec-folder-tooling/008-progress-board/009-review-progress-board-build",
+    "last_active_at": "2026-12-31T06:51:55.841Z"
   }
 }

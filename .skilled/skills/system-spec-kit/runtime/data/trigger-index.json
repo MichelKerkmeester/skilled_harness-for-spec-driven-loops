@@ -1,5 +1,5 @@
 {
-  "manifestHash": "9391b37995c88f073854b70425a187d6c7db06da6df4ec7e0367a14adf0f6b4f",
+  "manifestHash": "b409b2e1049515d3901045b2069a65b21d0b7bf8cb32bb8a1b2c695a64da36f7",
   "normalization": {
     "case": "lower",
     "maxPhraseLength": 120,
@@ -3362,6 +3362,7 @@
     "25a191b90a": "specs/sk-doc/hub-routing-and-surfaces/001-hub-routing-quality/001-routing-completeness/005-hub-surface-truth/implementation-summary.md",
     "25a23a1ba5": "specs/system-skilled-bots/008-live-run-view/001-multi-line-secret-scan/tasks.md",
     "25a338797e": ".skilled/skills/sk-doc/sk-create-benchmark/changelog/v1.6.1.0.md",
+    "25a3409d3b": "specs/system-speckit/spec-folder-tooling/008-progress-board/009-review-progress-board-build/decision-record.md",
     "25a34717af": "specs/system-cli-orchestration/opencode-platform/002-opencode-v1-v2-dual-compat/005-version-aware-guards/acceptance-criteria.md",
     "25a4bf0bbc": "specs/sk-prompt/008-sk-prompt-standalone-conversion/003-routing-baseline-recapture/spec.md",
     "25a5db505c": "specs/hooks-plugins-extensions/directive-lifecycle/002-fable-governor-pi-hook/008-phase-state-reconciliation/implementation-summary.md",
@@ -26214,6 +26215,9 @@
     ],
     "009 retention reducer tasks": [
       "7e7086cc33"
+    ],
+    "009 review progress board build operator decisions": [
+      "25a3409d3b"
     ],
     "009 review remediation operator decisions": [
       "648f30f2e7"

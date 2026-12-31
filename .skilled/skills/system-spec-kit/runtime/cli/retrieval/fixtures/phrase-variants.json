@@ -1,5 +1,5 @@
 {
-  "manifestHash": "9391b37995c88f073854b70425a187d6c7db06da6df4ec7e0367a14adf0f6b4f",
+  "manifestHash": "b409b2e1049515d3901045b2069a65b21d0b7bf8cb32bb8a1b2c695a64da36f7",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -2890,6 +2890,9 @@
     ],
     "009 retention reducer tasks": [
       "009 retention reducer tasks"
+    ],
+    "009 review progress board build operator decisions": [
+      "009-review-progress-board-build operator decisions"
     ],
     "009 review remediation operator decisions": [
       "009-review-remediation operator decisions"

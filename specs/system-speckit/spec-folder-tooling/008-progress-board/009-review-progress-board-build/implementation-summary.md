@@ -8,16 +8,26 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-speckit/spec-folder-tooling/008-progress-board/009-review-progress-board-build"
-    last_updated_at: "2026-12-31T04:51:32Z"
-    last_updated_by: "template-author"
-    recent_action: "Reviewed the whole build and repaired four small points"
+    last_updated_at: "2026-12-31T06:51:55Z"
+    last_updated_by: "generate-context"
+    recent_action: "Brought the nine board scripts in line with the sk-code rules"
     next_safe_action: "None, the phase is closed"
+    packet_purpose: "Purpose: Know which defects in the finished progress board a normal user can meet, each with a file and line."
     blockers: []
-    key_files: []
+    key_files:
+      - ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs"
+      - ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/store.cjs"
     session_dedup:
-      fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      fingerprint: "sha256:4b767a4435ad99c39d60583b04a09cf9f42c1114a7c4d03ccc1f3fc9777c2113"
       session_id: "scaffold-009-review-progress-board-build"
       parent_session_id: null
+    session_ref:
+      runtime: "claude"
+      sessionId: "9f068a41-c929-43e5-abb4-5edc9afc4f94"
+      workspace: "/Volumes/ExternalSSD/worktrees/skilled/830-progress-board"
+      savedAt: "2026-12-31T06:51:55Z"
+      locatorKind: "transcript_path"
+      version: 1
     completion_pct: 100
     open_questions: []
     answered_questions: []
