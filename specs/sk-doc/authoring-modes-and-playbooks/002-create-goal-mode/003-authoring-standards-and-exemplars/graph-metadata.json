@@ -52,9 +52,9 @@
       ".skilled/skills/sk-doc/sk-create-goal/SKILL.md"
     ],
     "entities": [],
-    "causal_summary": "Goal files can retain a template objective, include criteria that require checking other files or state a child count that conflicts with the binding table (specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/030-mutation-suite/goal.md:43; specs/system-speckit/runtime-and-release/001-system-speckit-v4/010-goal-file-addon/goal.md:84-90; specs/sk-git/commit-standards/001-crawlable-commit-history/goal.md:81-90,111)",
+    "causal_summary": "Goal files can retain a template objective, include criteria that require checking other files or state a child count that conflicts with the binding table (specs/sk-design/chart/001-sk-create-chart/030-mutation-suite/goal.md:43; specs/system-speckit/runtime-and-release/001-system-speckit-v4/010-goal-file-addon/goal.md:84-90; specs/sk-git/commit-standards/001-crawlable-commit-history/goal.md:81-90,111)",
     "created_at": "2026-09-25T18:48:47Z",
-    "last_save_at": "2026-12-31T12:21:08.809Z",
+    "last_save_at": "2026-12-31T12:29:33.047Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -65,10 +65,10 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:8e96a811e601a4d80cd112757fcf5d4db14badceed0eee990e5f37f7775c1134",
+    "source_fingerprint": "sha256:2636807c44c00f5c6b1de4b44fadd4b078b4e1da871fa124341dff7549e9dfad",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "b13f342a4c9ac195b17219341708a2a765d47eaa6b2b28d34e8a93a92ded488e",
+      "spec.md": "9766ca082150becf9dc0184885ed12d63081005c8d1c1d161b1febc3c1545083",
       "plan.md": "85734dc1932c035c300d78168ddf9df0c4af0916b676b2238a99536300fb1cf0",
       "tasks.md": "78f7c1e455910280b54cb5238517eb2cf756ebd07cf6efee3e382a5ef342dd17",
       "implementation-summary.md": "71b27d9d401de87ec93e5c4dbee5af32ec7165c1e679f67aeb5e3732257c62ee"

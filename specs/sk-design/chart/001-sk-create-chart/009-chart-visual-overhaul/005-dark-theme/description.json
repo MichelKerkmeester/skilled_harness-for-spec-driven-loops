@@ -1,0 +1,32 @@
+{
+  "level": "3",
+  "specFolder": "sk-design/chart/001-sk-create-chart/009-chart-visual-overhaul/005-dark-theme",
+  "description": "Twenty chart forms, six family deliveries and three palette proof sheets all paint on a warm paper surface",
+  "keywords": [
+    "twenty",
+    "chart",
+    "forms",
+    "six",
+    "family",
+    "deliveries",
+    "three",
+    "palette",
+    "proof",
+    "sheets",
+    "paint",
+    "warm",
+    "paper",
+    "surface"
+  ],
+  "lastUpdated": "2026-12-31T12:29:11.640Z",
+  "specId": "005",
+  "folderSlug": "dark-theme",
+  "parentChain": [
+    "sk-design",
+    "chart",
+    "001-sk-create-chart",
+    "009-chart-visual-overhaul"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

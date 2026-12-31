@@ -98,8 +98,8 @@ Establish a verdict for each of the chart and diagram modes through a four-itera
 
 | Phase | Folder | Focus | Status |
 |-------|--------|-------|--------|
-| 1 | 001-chart-review/ | Four-iteration deep review of sk-design-chart; verdict CONDITIONAL in `synthesis.md` | Complete |
-| 2 | 002-diagram-review/ | Four-iteration deep review of sk-design-diagram; verdict CONDITIONAL with one write-path defect in `synthesis.md` | Complete |
+
+Both phases are complete and stand in the track of their own mode: `specs/sk-design/chart/002-chart-review/` and `specs/sk-design/diagram/002-diagram-review/`. This folder keeps the synthesis of the two.
 
 ### Phase Transition Rules
 
@@ -112,7 +112,6 @@ Establish a verdict for each of the chart and diagram modes through a four-itera
 
 | From | To | Criteria | Verification |
 |------|-----|----------|--------------|
-| 001-chart-review | 002-diagram-review | None: the two reviews ran side by side and neither reads the other's output | `synthesis.md` gives a verdict for each packet |
 <!-- /ANCHOR:phase-map -->
 
 ---

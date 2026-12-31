@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/chart/001-sk-create-chart/007-fidelity-and-library-research",
+  "spec_folder": "sk-design/chart/001-sk-create-chart/007-fidelity-and-library-research",
+  "parent_id": "sk-design/chart/001-sk-create-chart",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "sk-create-chart fidelity",
+      "chart library research",
+      "chart template improvement",
+      "overview renumbering",
+      "chart fidelity plan",
+      "chart research loop",
+      "renumber overview sections",
+      "chart fidelity tasks",
+      "chart research tasks",
+      "renumber tasks",
+      "fidelity and library research acceptance criteria",
+      "packet goal"
+    ],
+    "key_topics": [
+      "sk-create-chart",
+      "fidelity",
+      "chart",
+      "library",
+      "research",
+      "template",
+      "improvement",
+      "overview",
+      "renumbering",
+      "plan",
+      "loop",
+      "renumber"
+    ],
+    "importance_tier": "important",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "decision-record.md",
+      "implementation-summary.md",
+      "research/verification-2026-09-03/lineages/codex-luna-max/research.md",
+      "research/lineages/deepseek-flash-max/research.md",
+      "scripts/README.md"
+    ],
+    "entities": [],
+    "causal_summary": "Three reference overviews start at `## 0",
+    "created_at": "2026-09-02T18:50:53Z",
+    "last_save_at": "2026-12-31T12:29:12.071Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "decision-record.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:be5de3d1ae97171dd6947c3c65d192b1d3af479e1114c4f676a3d4f24dacfc2c",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "64bd858d95ec130f2ed9708490583c34c31050950c5067aac7d4d0101884e960",
+      "plan.md": "29f146c7b340171381e6f1788f8df207aae9867641c7c4ec81ffc0887e7b3fce",
+      "tasks.md": "33a1572c9bb6ee1ac3c9b402db79ffd3cb7484e0ead429aa60d7ccd7460c2420",
+      "decision-record.md": "134741bd1b34373afe58f914cc0865905ddd7e8f56539caf1e4f98aa56c8de39",
+      "implementation-summary.md": "75a9e7201cac69433c3feba4af264aaef88c7e312ed1d104b03e57b4239d53bc"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

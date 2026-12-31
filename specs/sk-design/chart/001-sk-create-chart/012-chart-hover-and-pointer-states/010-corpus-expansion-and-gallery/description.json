@@ -1,0 +1,28 @@
+{
+  "level": "3",
+  "specFolder": "sk-design/chart/001-sk-create-chart/012-chart-hover-and-pointer-states/010-corpus-expansion-and-gallery",
+  "description": "The pointer targets are far smaller than the operator's \"sometimes way too small\" suggests",
+  "keywords": [
+    "pointer",
+    "targets",
+    "far",
+    "smaller",
+    "operator",
+    "sometimes",
+    "way",
+    "too",
+    "small",
+    "suggests"
+  ],
+  "lastUpdated": "2026-12-31T12:29:11.668Z",
+  "specId": "010",
+  "folderSlug": "corpus-expansion-and-gallery",
+  "parentChain": [
+    "sk-design",
+    "chart",
+    "001-sk-create-chart",
+    "012-chart-hover-and-pointer-states"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

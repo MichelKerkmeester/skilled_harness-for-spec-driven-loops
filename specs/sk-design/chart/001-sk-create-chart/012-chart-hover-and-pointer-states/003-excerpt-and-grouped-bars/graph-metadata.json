@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/chart/001-sk-create-chart/012-chart-hover-and-pointer-states/003-excerpt-and-grouped-bars",
+  "spec_folder": "sk-design/chart/001-sk-create-chart/012-chart-hover-and-pointer-states/003-excerpt-and-grouped-bars",
+  "parent_id": "sk-design/chart/001-sk-create-chart/012-chart-hover-and-pointer-states",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "excerpt and grouped bars",
+      "box plot html carries a working hover",
+      "excerpt and grouped bars plan",
+      "excerpt and grouped bars tasks",
+      "excerpt and grouped bars acceptance criteria",
+      "excerpt and grouped bars implementation summary"
+    ],
+    "key_topics": [
+      "excerpt",
+      "grouped",
+      "bars",
+      "box",
+      "plot",
+      "html",
+      "carries",
+      "working",
+      "hover",
+      "plan",
+      "tasks",
+      "acceptance"
+    ],
+    "importance_tier": "normal",
+    "status": "draft",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md",
+      "scripts/README.md"
+    ],
+    "entities": [],
+    "causal_summary": "`box-plot.html` carries a complete, working hover card, a click-to-pin path, a reduced-motion guard and a no-script fallback, all self-contained, because `REQ-008` forbids any file in this corpus from depending on a shared runtime",
+    "created_at": "2026-09-05T16:03:56Z",
+    "last_save_at": "2026-12-31T12:29:12.224Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:1dc1009bf2d6bbd657efff12e01a2fa318801714c0660e710366968eeae1d62b",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "1b1243a92d796b05ecbb9d8f3725d1b0c2e0e5221add8364dc834f01040ed8c7",
+      "plan.md": "91b56b9ebc76bc3bfe0293ed23df2d52f17da0836653b283530bcbf67e177df7",
+      "tasks.md": "54e7912b139293e9d96173e5b4ffd4ac0a9ed240758cabc1484946f9260fdf61",
+      "implementation-summary.md": "a55e342c975499ddce1642aa58dc249f027945f18ca19215c91acd348b84ab3d"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

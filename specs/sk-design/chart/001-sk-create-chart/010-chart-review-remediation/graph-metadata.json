@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/chart/001-sk-create-chart/010-chart-review-remediation",
+  "spec_folder": "sk-design/chart/001-sk-create-chart/010-chart-review-remediation",
+  "parent_id": "sk-design/chart/001-sk-create-chart",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "chart review remediation",
+      "heat matrix band defect",
+      "chart series capacity",
+      "chart headline audit",
+      "series mapping check",
+      "chart remediation plan",
+      "chart review fixes",
+      "black cell fix plan",
+      "chart remediation tasks",
+      "chart review task list",
+      "black cell tasks",
+      "chart remediation criteria"
+    ],
+    "key_topics": [
+      "chart",
+      "review",
+      "remediation",
+      "heat",
+      "matrix",
+      "band",
+      "defect",
+      "series",
+      "capacity",
+      "headline",
+      "audit",
+      "mapping"
+    ],
+    "importance_tier": "important",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md",
+      "scratch/checker-holes-closed.txt",
+      "scripts/README.md",
+      "scratch/baseline-render.txt",
+      "scratch/band-zero-and-negative.txt",
+      "scratch/capacity-before-after.txt",
+      "scratch/headline-audit.txt",
+      "scratch/narrow-500-before.txt",
+      "scratch/narrow-500-after.txt",
+      "scratch/parallel-axes-bbox-after.txt",
+      "scratch/negative-controls.txt",
+      "scratch/final-render.txt",
+      "scratch/final-render-rerun.txt"
+    ],
+    "entities": [],
+    "causal_summary": "The corpus check passed on every one of these",
+    "created_at": "2026-09-04T07:19:37.295Z",
+    "last_save_at": "2026-12-31T12:29:12.178Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:c0ebc99eb9327d7ccb8c8d67a7d47d3f2569e21fb9885767f6b5018750b5f8fc",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "b999e21ca6a4b0b535b26012397a1a46ccc9abe9135d264f584f47a79f96aa50",
+      "plan.md": "672bcd45f37be8efedd04d458204afa5add0ff2fff22241d9a381a63abc5ac95",
+      "tasks.md": "563ced0ee7a70dec3f65823d794d666e2447893b120c7335e016c8f809c78be2",
+      "implementation-summary.md": "67a58cb7875df9bc396e4d1697cb33f4b505e7d16c6c857425e27a11e5195e3b"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

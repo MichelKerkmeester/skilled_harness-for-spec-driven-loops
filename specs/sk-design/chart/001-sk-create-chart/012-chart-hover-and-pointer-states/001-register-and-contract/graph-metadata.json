@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/chart/001-sk-create-chart/012-chart-hover-and-pointer-states/001-register-and-contract",
+  "spec_folder": "sk-design/chart/001-sk-create-chart/012-chart-hover-and-pointer-states/001-register-and-contract",
+  "parent_id": "sk-design/chart/001-sk-create-chart/012-chart-hover-and-pointer-states",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "register and contract",
+      "check corpus cjs has no way",
+      "register and contract plan",
+      "register and contract tasks",
+      "register and contract acceptance criteria",
+      "register and contract implementation summary"
+    ],
+    "key_topics": [
+      "register",
+      "contract",
+      "check",
+      "corpus",
+      "cjs",
+      "way",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "implementation",
+      "summary"
+    ],
+    "importance_tier": "normal",
+    "status": "draft",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md",
+      "scripts/README.md"
+    ],
+    "entities": [],
+    "causal_summary": "`check-corpus.cjs` recognizes three interaction registers, `data-chart-tooltip`, `data-chart-legend` and `data-chart-dim`, and enforces hygiene, state and formatting rules against them",
+    "created_at": "2026-09-05T16:03:54Z",
+    "last_save_at": "2026-12-31T12:29:12.209Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:4c52b235ca562e2f687e8da1859ee7953b433c42162ff845b7f392c223f2061d",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "9145514652e45b854fbed9f02c203f8ef03c5ae7eb7a496207ee395b235b1c17",
+      "plan.md": "8941363aa2e3a4bb7a3fdf91fc2483014b5c4e5dc2ab84da2c7b905a7a0363cc",
+      "tasks.md": "d9aaaaed337bb739e090972eb5108141be14ba967e3d9b8be47eed7d19044c45",
+      "implementation-summary.md": "be310e84c624057d1825c85d9357e0334543fdbd8ddd6868bde565c7ee52a5b9"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

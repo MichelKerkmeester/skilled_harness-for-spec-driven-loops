@@ -1,0 +1,27 @@
+{
+  "level": "2",
+  "specFolder": "sk-design/chart/001-sk-create-chart/029-holding-the-boundaries",
+  "description": "The previous phase closed everything it could and recorded five things as boundaries a check cannot",
+  "keywords": [
+    "previous",
+    "phase",
+    "closed",
+    "everything",
+    "recorded",
+    "five",
+    "things",
+    "boundaries",
+    "check",
+    "cannot"
+  ],
+  "lastUpdated": "2026-12-31T12:29:11.713Z",
+  "specId": "029",
+  "folderSlug": "holding-the-boundaries",
+  "parentChain": [
+    "sk-design",
+    "chart",
+    "001-sk-create-chart"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

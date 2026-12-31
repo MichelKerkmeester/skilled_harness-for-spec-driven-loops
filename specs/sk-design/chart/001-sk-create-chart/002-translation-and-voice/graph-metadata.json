@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/chart/001-sk-create-chart/002-translation-and-voice",
+  "spec_folder": "sk-design/chart/001-sk-create-chart/002-translation-and-voice",
+  "parent_id": "sk-design/chart/001-sk-create-chart",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "translate lieflat charts",
+      "chinese to english skill docs",
+      "literal translation log",
+      "human voice pass",
+      "implementation",
+      "plan",
+      "name",
+      "template",
+      "plan core",
+      "tasks",
+      "tasks core",
+      "translation and voice acceptance criteria"
+    ],
+    "key_topics": [
+      "translate",
+      "lieflat",
+      "charts",
+      "chinese",
+      "english",
+      "skill",
+      "docs",
+      "literal",
+      "translation",
+      "log",
+      "human",
+      "voice"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md",
+      "research/translation-log.md"
+    ],
+    "entities": [],
+    "causal_summary": "Roughly 15,000 Chinese characters sit across six authored documents, the largest being the source `SKILL.md` at 8,304",
+    "created_at": "2026-09-02T07:56:49Z",
+    "last_save_at": "2026-12-31T12:29:12.024Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:423318de0474ff0be3990cab2f8d36001c9ddcb1523e4b0ce3f0f3eacf9905b1",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "d7adab3af78a54b1669d1f191a5bb8da785de26c533c967cd6aab8c79ba5d308",
+      "plan.md": "834cb257981a30d8739491a9c1425bf6edc62ebcf934e7796f00c7c59dd93e47",
+      "tasks.md": "0e7262064ca36e4b91510d72300a4706f518e39189c8e6f335aac04ac2a434e6",
+      "implementation-summary.md": "0bca77d9af8bce311f1a4b3b2056665597ca4f5ae6536fb13a309aaf4608224d"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

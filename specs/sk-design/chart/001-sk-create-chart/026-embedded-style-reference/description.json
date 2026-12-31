@@ -1,0 +1,28 @@
+{
+  "level": "2",
+  "specFolder": "sk-design/chart/001-sk-create-chart/026-embedded-style-reference",
+  "description": "Every colour, corner and type size in the corpus is a gated derivation of one Style Reference, and",
+  "keywords": [
+    "every",
+    "colour",
+    "corner",
+    "type",
+    "size",
+    "corpus",
+    "gated",
+    "derivation",
+    "one",
+    "style",
+    "reference"
+  ],
+  "lastUpdated": "2026-12-31T12:29:11.711Z",
+  "specId": "026",
+  "folderSlug": "embedded-style-reference",
+  "parentChain": [
+    "sk-design",
+    "chart",
+    "001-sk-create-chart"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

@@ -61,7 +61,7 @@
     "entities": [],
     "causal_summary": "The mode exists so that one place is accountable for what a frontmatter block must carry",
     "created_at": "2026-09-05T13:26:46Z",
-    "last_save_at": "2026-12-31T12:21:09.413Z",
+    "last_save_at": "2026-12-31T12:29:33.371Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -73,14 +73,14 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:0bd1f45323e7925b5b8c53f6917da8fef931ce8b300ce8b897c1cfad30c26598",
+    "source_fingerprint": "sha256:c8a928ee91d05a861b8abae35435ddab5a06dbf81fd27822fb45b390b01d6c49",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "938b93d715fa83385aa4881c223f3f22266a4c7b539e8cdef5d29603daf030bc",
       "plan.md": "78c53b0b8deb93088f0fa8a4cc3d6d2df3d518f0b1ab090fa5e33caf55d24b7d",
       "tasks.md": "531b382758c02faff4300ad6079c2fd560ce9b28ae1272dc69e4113b2ab7b615",
       "decision-record.md": "d4c8e4b7bbdb00cc9689739e3896652ae059d34fddf58f5e6c36e6e9f31fb128",
-      "implementation-summary.md": "66c0d99279c500ebc5e1bd6db8bcbb08b7f66f479291b91218eef95393152b01"
+      "implementation-summary.md": "1af7e8194a82858e1523e8d27f5a63245511df97c9ae06a756e51d45d50106b6"
     },
     "last_active_child_id": null,
     "last_active_at": null

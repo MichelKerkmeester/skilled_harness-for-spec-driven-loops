@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/chart/001-sk-create-chart/033-visual-verification",
+  "spec_folder": "sk-design/chart/001-sk-create-chart/033-visual-verification",
+  "parent_id": "sk-design/chart/001-sk-create-chart",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "visual verification",
+      "the palette was replaced wholesale and the checks",
+      "visual verification plan",
+      "visual verification tasks",
+      "visual verification acceptance criteria",
+      "packet goal",
+      "durable directive",
+      "completion criteria",
+      "goal binding",
+      "visual verification implementation summary"
+    ],
+    "key_topics": [
+      "visual",
+      "verification",
+      "palette",
+      "replaced",
+      "wholesale",
+      "checks",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "packet",
+      "goal"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      ".opencode/skills/sk-design/sk-design-chart/scripts/check-corpus.cjs",
+      ".opencode/skills/sk-design/shared/scripts/render-screenshots.cjs",
+      "changelog/v2.1.0.0.md"
+    ],
+    "entities": [],
+    "causal_summary": "The palette was replaced wholesale and the checks stayed green throughout, which proves that colour",
+    "created_at": "2026-09-10T06:10:51Z",
+    "last_save_at": "2026-12-31T12:29:12.510Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:fb6cd2ce9564c1222ebd80e7546c9a0dbab99246e75a4edd7be4591a0c1fe3f8",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "269fd6cf29f5157596929e87b533da761893ce8350149e62fda220ac2eb5dbe3",
+      "plan.md": "49130d1ce86effbce64040855bfa1ea92ab1d473bf4caad42fee4657563e5863",
+      "tasks.md": "766962aa0670c72597296efab73158a896031eba68f7e5ebc721c19eab6fb945",
+      "implementation-summary.md": "06918da4629bd58f8ad6a1138a23a093e8ad0e55335b671fe0e5aa6783f3f60b"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/chart/001-sk-create-chart/012-chart-hover-and-pointer-states/010-corpus-expansion-and-gallery",
+  "spec_folder": "sk-design/chart/001-sk-create-chart/012-chart-hover-and-pointer-states/010-corpus-expansion-and-gallery",
+  "parent_id": "sk-design/chart/001-sk-create-chart/012-chart-hover-and-pointer-states",
+  "children_ids": [
+    "sk-design/chart/001-sk-create-chart/012-chart-hover-and-pointer-states/010-corpus-expansion-and-gallery/001-pointer-target-size",
+    "sk-design/chart/001-sk-create-chart/012-chart-hover-and-pointer-states/010-corpus-expansion-and-gallery/002-restyle-and-richer-data",
+    "sk-design/chart/001-sk-create-chart/012-chart-hover-and-pointer-states/010-corpus-expansion-and-gallery/003-new-chart-forms",
+    "sk-design/chart/001-sk-create-chart/012-chart-hover-and-pointer-states/010-corpus-expansion-and-gallery/004-light-dark-gallery",
+    "sk-design/chart/001-sk-create-chart/012-chart-hover-and-pointer-states/010-corpus-expansion-and-gallery/005-closure-and-proof"
+  ],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "chart hit target size",
+      "chart corpus expansion",
+      "chart restyle",
+      "light dark chart gallery",
+      "new chart forms",
+      "corpus expansion and gallery plan",
+      "corpus expansion and gallery tasks",
+      "corpus expansion and gallery acceptance criteria",
+      "corpus expansion and gallery implementation summary"
+    ],
+    "key_topics": [
+      "chart",
+      "hit",
+      "target",
+      "size",
+      "corpus",
+      "expansion",
+      "restyle",
+      "light",
+      "dark",
+      "gallery",
+      "new",
+      "forms"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md",
+      "scratch/hit-target-baseline.md"
+    ],
+    "entities": [],
+    "causal_summary": "The pointer targets are far smaller than the operator's \"sometimes way too small\" suggests",
+    "created_at": "2026-09-06T06:24:10Z",
+    "last_save_at": "2026-12-31T12:29:12.303Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:08e5e64fc46dba6e7802f86a0642239c59cc3b6e426030da3751b1a53cb81fbd",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "a9def6e08310a7c61538d3e1a4895702397459535acd058dc81db4821a9635c9",
+      "plan.md": "6967bce6979596b6a16cc5ed7f3153892d42fa3f4fb5036cda4d1e3eaa910666",
+      "tasks.md": "a574f71b1e5d84e3e1ee912d652e2ea3ae0a913b5a04e9d1ea77a250a95cc767",
+      "implementation-summary.md": "d9a772fed6f95afa316512712589aa3e46300a3cdd39248d1ab9f3c7b979c8a0"
+    },
+    "last_active_child_id": "sk-design/chart/001-sk-create-chart/012-chart-hover-and-pointer-states/010-corpus-expansion-and-gallery/002-restyle-and-richer-data",
+    "last_active_at": "2026-09-06T09:51:58.308Z"
+  }
+}

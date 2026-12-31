@@ -1,0 +1,25 @@
+{
+  "level": "2",
+  "specFolder": "sk-design/chart/001-sk-create-chart/022-visual-polish",
+  "description": "Six things make a rendered chart read as a template rather than a product",
+  "keywords": [
+    "six",
+    "things",
+    "rendered",
+    "chart",
+    "read",
+    "template",
+    "rather",
+    "product"
+  ],
+  "lastUpdated": "2026-12-31T12:29:11.702Z",
+  "specId": "022",
+  "folderSlug": "visual-polish",
+  "parentChain": [
+    "sk-design",
+    "chart",
+    "001-sk-create-chart"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

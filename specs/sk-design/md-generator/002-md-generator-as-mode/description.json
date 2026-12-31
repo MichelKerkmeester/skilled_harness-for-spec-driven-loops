@@ -1,0 +1,22 @@
+{
+  "level": "3",
+  "specFolder": "sk-design/md-generator/002-md-generator-as-mode",
+  "description": "`sk-design-md-generator` is a standalone skill with its own advisor identity",
+  "keywords": [
+    "sk-design-md-generator",
+    "standalone",
+    "skill",
+    "own",
+    "advisor",
+    "identity"
+  ],
+  "lastUpdated": "2026-12-31T12:29:11.728Z",
+  "specId": "002",
+  "folderSlug": "md-generator-as-mode",
+  "parentChain": [
+    "sk-design",
+    "md-generator"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

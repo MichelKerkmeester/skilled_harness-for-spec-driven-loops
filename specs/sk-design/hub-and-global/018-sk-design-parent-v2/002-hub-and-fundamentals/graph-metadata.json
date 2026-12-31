@@ -50,7 +50,7 @@
     "entities": [],
     "causal_summary": "`sk-design` is a standalone skill: a 501-line `SKILL.md` at the root doing both the routing and the",
     "created_at": "2026-09-06T13:52:15Z",
-    "last_save_at": "2026-12-31T12:20:14.007Z",
+    "last_save_at": "2026-12-31T12:29:33.168Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -60,10 +60,10 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:23ebc15646277d165fdc6d067eb1e070b1fe4aa997f2f5cf88276bfb581caf3d",
+    "source_fingerprint": "sha256:fd8d830e3b943bc2506de951fce919e5036da79ae39ef1d8709a490378b5f4d2",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "8bbe661d4642dcf9efd19b0cd2e40d19007b53d8fede96c1edbb302b11f1ed93",
+      "spec.md": "9774e6961c43c4c03bcc3beda9b6e6b49fa3fd9db49fc183f5313a287d64ce97",
       "plan.md": "c2276f8e61e48399fa911371e801943ba2a4c730f68daee14ae2d0155ed26c1d",
       "tasks.md": "6e5fe42aad15ef22408a891cc242bd34aa2d9e7b61cc01304559e897486aaf85",
       "implementation-summary.md": "e67aeae1beaa9d5a61e583f24684be5819dac187f4b513d4ee0965a5639b057f"

@@ -1,0 +1,16 @@
+{
+  "level": "sub-track",
+  "specFolder": "sk-design/chart",
+  "description": "Container folder for sk-design/chart.",
+  "keywords": [
+    "chart"
+  ],
+  "lastUpdated": "2026-12-31T12:29:11.059Z",
+  "specId": "sk-design/chart",
+  "folderSlug": "chart",
+  "parentChain": [
+    "sk-design"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

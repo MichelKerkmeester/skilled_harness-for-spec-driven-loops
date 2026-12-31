@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/chart/001-sk-create-chart/038-chart-command-alignment",
+  "spec_folder": "sk-design/chart/001-sk-create-chart/038-chart-command-alignment",
+  "parent_id": "sk-design/chart/001-sk-create-chart",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "chart command alignment",
+      "the design chart command named a directory",
+      "chart command alignment plan",
+      "chart command alignment tasks",
+      "chart command alignment acceptance criteria",
+      "packet goal",
+      "durable directive",
+      "completion criteria",
+      "goal binding",
+      "chart command alignment implementation summary"
+    ],
+    "key_topics": [
+      "chart",
+      "command",
+      "alignment",
+      "design",
+      "named",
+      "directory",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "packet",
+      "goal"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      ".opencode/commands/design/chart.md",
+      ".opencode/commands/design/assets/chart-auto.yaml",
+      ".opencode/commands/design/assets/chart-confirm.yaml",
+      ".claude/commands/design/chart.md"
+    ],
+    "entities": [],
+    "causal_summary": "The command that routes to the chart corpus had drifted from it",
+    "created_at": "2026-09-10T11:10:19Z",
+    "last_save_at": "2026-12-31T12:29:12.543Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:7379b7823d4b81e1e58d2d2c4fe0e930d4af85b2a5dfcefe168b56ea6dc14cf2",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "7a3d3b9070307d9eac78957666d0e112e9f1f0f85944bf30c9f018f54767872a",
+      "plan.md": "80d1f5056c1417142f59eac7047f2c9e8a3e1c110bf133f2f7f7e123afb3d697",
+      "tasks.md": "a8a72445b9799b479abb29cecbea53aaa7dd6d1c43dc00d95aa8811ce3a2ee11",
+      "implementation-summary.md": "ed152f299621377720e0be9a3786ca3674519b6804e9a0f3136d71b2b0d3cf5f"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

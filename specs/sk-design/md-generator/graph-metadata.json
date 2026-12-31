@@ -4,6 +4,7 @@
   "spec_folder": "sk-design/md-generator",
   "parent_id": "sk-design",
   "children_ids": [
+    "sk-design/md-generator/002-md-generator-as-mode",
     "sk-design/md-generator/003-remove-style-database"
   ],
   "manual": {

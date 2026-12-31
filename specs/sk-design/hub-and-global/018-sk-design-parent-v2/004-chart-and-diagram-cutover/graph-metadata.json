@@ -50,7 +50,7 @@
     "entities": [],
     "causal_summary": "`sk-create-chart` and `sk-create-diagram` live in a documentation hub whose other thirteen modes",
     "created_at": "2026-09-06T13:52:16Z",
-    "last_save_at": "2026-12-31T12:20:14.025Z",
+    "last_save_at": "2026-12-31T12:35:27.874Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -61,10 +61,10 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:2244dceab1788fa45b1847b443fe5b19649dfe541a19f4f411fd365798fd4f14",
+    "source_fingerprint": "sha256:4d93fbb05ec043fef806ce5bbc9a2a0ff537984c8d02a569fd34e6d1a489afea",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "b3df87d9e8daefe955bba53b619a70eea193e4011da2396ebbc16e56f1f33252",
+      "spec.md": "8a240d15663e409b82b2b776739badb0b1fa0685486e7cf85cb119ac82d1ebd9",
       "plan.md": "931df8286b5450de2a3b4ed1ef8c2f6f49ecda244a23bf7a37fa408c1339ee25",
       "tasks.md": "d89e5236b90fae1ff8bce5793b28f2761a730c49a6a237e1657f1442e5b5d0df",
       "implementation-summary.md": "879037857f59f1db817f9752c016f72d0c008b93d533bedf7a98a46de7d4997e"

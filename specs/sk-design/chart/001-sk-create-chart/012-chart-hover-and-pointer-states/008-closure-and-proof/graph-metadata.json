@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/chart/001-sk-create-chart/012-chart-hover-and-pointer-states/008-closure-and-proof",
+  "spec_folder": "sk-design/chart/001-sk-create-chart/012-chart-hover-and-pointer-states/008-closure-and-proof",
+  "parent_id": "sk-design/chart/001-sk-create-chart/012-chart-hover-and-pointer-states",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "closure and proof",
+      "the corpus has never been proven to fail",
+      "closure and proof plan",
+      "closure and proof tasks",
+      "phase acceptance criteria",
+      "closure phase acceptance",
+      "ac discharge map",
+      "ac-005 restatement",
+      "pointer contract closure rulings",
+      "no-script interpretation ruling",
+      "o3 silence-passes decision",
+      "heaviest form correction"
+    ],
+    "key_topics": [
+      "closure",
+      "proof",
+      "corpus",
+      "never",
+      "proven",
+      "fail",
+      "plan",
+      "tasks",
+      "phase",
+      "acceptance",
+      "criteria",
+      "discharge"
+    ],
+    "importance_tier": "important",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "decision-record.md",
+      "implementation-summary.md",
+      "scripts/README.md",
+      "specs/sk-design/chart/001-sk-create-chart/012-chart-hover-and-pointer-states/acceptance-criteria.md",
+      "specs/sk-design/chart/001-sk-create-chart/012-chart-hover-and-pointer-states/spec.md"
+    ],
+    "entities": [],
+    "causal_summary": "Phases 001 through 007 land the register, the annotations and the delivery transfers, but nothing yet proves the corpus checker actually fails a form whose rendered output contradicts its declared contract",
+    "created_at": "2026-09-05T16:03:59Z",
+    "last_save_at": "2026-12-31T12:29:12.288Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "decision-record.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:c42f821992e0162e661143a512a7064c61560b2cf0b349c2bd928c4fb69327a2",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "8386e91fcabd293d198cadc3d4bf324c49e5c0b68a5ea771ab9004a34d858b0e",
+      "plan.md": "efd9c2c0df2b1223ea7065f8089d245fb4eb2306d5bb32185d5a96d841063e97",
+      "tasks.md": "c47c79c7d100ad41aa301220152bc3b10000573dee15772d5b954893c7677eee",
+      "decision-record.md": "5d89b6f869bcdc99561b0547524cfd3968a19e43b969ac5b3484e255cea266ae",
+      "implementation-summary.md": "bef09e374256c4e49cca5dd9d2a06c7d6a542b0af4c5817b057a92596375e6f0"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/chart/001-sk-create-chart/028-closeout",
+  "spec_folder": "sk-design/chart/001-sk-create-chart/028-closeout",
+  "parent_id": "sk-design/chart/001-sk-create-chart",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "closeout",
+      "four phases closed with items recorded rather",
+      "closeout plan",
+      "closeout tasks",
+      "closeout acceptance criteria",
+      "packet goal",
+      "durable directive",
+      "completion criteria",
+      "goal binding",
+      "closeout implementation summary"
+    ],
+    "key_topics": [
+      "closeout",
+      "four",
+      "phases",
+      "closed",
+      "items",
+      "recorded",
+      "rather",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "packet"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      ".opencode/skills/sk-design/sk-design-chart/scripts/check-corpus.cjs",
+      ".opencode/skills/sk-design/sk-design-chart/scripts/apply-design-md.cjs",
+      ".opencode/skills/sk-design/sk-design-chart/references/color-system.md"
+    ],
+    "entities": [],
+    "causal_summary": "Four phases closed with items recorded rather than done",
+    "created_at": "2026-09-09T17:46:09Z",
+    "last_save_at": "2026-12-31T12:29:12.480Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:f6f7c2f456f143f62d99c52aaa6f5dec572cec7de31c469ea6e276a693346a74",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "093f51750c39ad66b750455e4818d44eb8715d1f2873fd5140725113e0c1eedb",
+      "plan.md": "2d29660a91ecb7801ce308ceb75457fe2ba64476ac28d8db5ac32f40b855edc9",
+      "tasks.md": "01ae606692280b333f1e1fa23361f3cda50420c88b868c3439b13cf0db468226",
+      "implementation-summary.md": "f510c4582a534e96cb0a78983f80df2ab130b700861b3e369c9b2c79a92033f5"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

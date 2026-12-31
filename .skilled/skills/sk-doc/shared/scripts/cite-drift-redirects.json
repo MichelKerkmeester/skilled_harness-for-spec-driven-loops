@@ -1,8 +1,8 @@
 {
   "source": {
     "command": "git log -M --diff-filter=R --name-status --format= HEAD",
-    "commit": "2c6074704f9ccb224260498c94867be871072845",
-    "renameRecords": 631636,
+    "commit": "6ef12b1847780b0c12c3b39c5b42b9ec18a38925",
+    "renameRecords": 633818,
     "minRecords": 50,
     "minAgreement": 0.95,
     "derivedBy": "deriveRedirects in cite-drift-scan.mjs"
@@ -4503,6 +4503,30 @@
       "agreement": 1
     },
     {
+      "from": "specs/sk-design/018-sk-design-parent-v2/",
+      "to": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/",
+      "records": 1335,
+      "agreement": 1
+    },
+    {
+      "from": "specs/sk-design/019-sk-design-diagram-upgrade/",
+      "to": "specs/sk-design/diagram/001-sk-design-diagram-upgrade/",
+      "records": 312,
+      "agreement": 1
+    },
+    {
+      "from": "specs/sk-design/020-chart-and-diagram-review/",
+      "to": "specs/sk-design/hub-and-global/020-chart-and-diagram-review/",
+      "records": 113,
+      "agreement": 1
+    },
+    {
+      "from": "specs/sk-design/021-deprecate-fundamentals/",
+      "to": "specs/sk-design/hub-and-global/021-deprecate-fundamentals/",
+      "records": 105,
+      "agreement": 1
+    },
+    {
       "from": "specs/sk-doc/",
       "to": "specs/sk-doc/z_archive/",
       "records": 6863,
@@ -5346,6 +5370,12 @@
       "from": "specs/system-speckit/spec-authoring-and-continuity/004-decision-capture/",
       "to": "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/",
       "records": 1597,
+      "agreement": 1
+    },
+    {
+      "from": "specs/system-speckit/spec-folder-tooling/008-progress-board/",
+      "to": "specs/sk-design/loop-artifact/001-progress-board/",
+      "records": 214,
       "agreement": 1
     }
   ]

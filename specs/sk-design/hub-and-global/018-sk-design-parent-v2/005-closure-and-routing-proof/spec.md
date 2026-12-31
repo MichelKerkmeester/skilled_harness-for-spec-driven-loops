@@ -42,7 +42,7 @@ explicitly rather than assumed fresh.
 | **Branch** | `skilled/v4.0.0.0` |
 | **Parent Spec** | ../spec.md |
 | **Phase** | 4 of 4 |
-| **Predecessor** | 001-sk-create-chart |
+| **Predecessor** | 004-chart-and-diagram-cutover |
 | **Successor** | None |
 | **Handoff Criteria** | Nothing follows; this phase closes the packet |
 <!-- /ANCHOR:metadata -->

@@ -54,7 +54,7 @@
     "entities": [],
     "causal_summary": "The goal contract has durable, chat, and objective slices; phase-parent goals also carry a binding table, while children carry their own phase objectives (`.skilled/hooks/goal/lib/goal-slice.cjs:52-79,87-118`; `.skilled/skills/system-spec-kit/templates/addons/goal.md.tmpl:46-105`)",
     "created_at": "2026-09-25T18:48:45Z",
-    "last_save_at": "2026-12-31T12:21:09.537Z",
+    "last_save_at": "2026-12-31T12:29:33.380Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -65,11 +65,11 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:b2e19544842f567934a892bd214aa7daa4d1d8058e875b1a36dfb5afdfce827e",
+    "source_fingerprint": "sha256:9d53d41a7997d2c66ae7a6a218e18e9bfcd60e3ab8dae6212e95252880bc8353",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "6d2c084a1e921c602514fea9e063525253be9d80302ee84d26d64616963fe951",
-      "plan.md": "7d60bd491673029002dbb7238835673d60c27d61c8bf9c784ae0906999d77674",
+      "plan.md": "ec783171335cc35ffe389258eabbd0203cfae35fc1c8839baee95e4dedf27c8c",
       "tasks.md": "849293712544eba794259ae475d9e3a4073d0c1760a51afb26ed58c7817861fa",
       "implementation-summary.md": "5fcda0dc2a1d3f22a8d33eaaa157d2650ffe9657979aeb0570da863be4477a16"
     },

@@ -51,7 +51,7 @@ phase parent.
 fleet sweep.
 
 Chart fidelity and library research sits at
-`specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/007-fidelity-and-library-research/goal.md`. Its packet
+`specs/sk-design/chart/001-sk-create-chart/007-fidelity-and-library-research/goal.md`. Its packet
 last moved in `4e0968b4d8`. Exit signal: the research question is answered against a named
 library rather than an impression.
 

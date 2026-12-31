@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/chart/001-sk-create-chart/008-evilcharts-reference-research",
+  "spec_folder": "sk-design/chart/001-sk-create-chart/008-evilcharts-reference-research",
+  "parent_id": "sk-design/chart/001-sk-create-chart",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "evilcharts research",
+      "chart aesthetics research",
+      "sk-create-chart redesign",
+      "vendored reference charting library",
+      "evilcharts research plan",
+      "two lineage fan-out",
+      "vendored source research",
+      "evilcharts tasks",
+      "fan-out task list",
+      "chart research tasks",
+      "evilcharts reference research acceptance criteria",
+      "packet goal"
+    ],
+    "key_topics": [
+      "evilcharts",
+      "research",
+      "chart",
+      "aesthetics",
+      "sk-create-chart",
+      "redesign",
+      "vendored",
+      "reference",
+      "charting",
+      "library",
+      "plan",
+      "two"
+    ],
+    "importance_tier": "important",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      "research/research.md"
+    ],
+    "entities": [],
+    "causal_summary": "The mode ships twenty templates, three colour systems and a corpus validator",
+    "created_at": "2026-09-03T07:26:12.232Z",
+    "last_save_at": "2026-12-31T12:29:12.081Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      "research/research.md"
+    ],
+    "source_fingerprint": "sha256:67130c58ef7f1d1f8dce7c21c71dfb399bcf356444e8254b8b59e8a63534a6e5",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "1b71c59c24854f019b83caba5cea28f63ebf9eec1688e4c8b98472f8837d62c1",
+      "plan.md": "365d6ec4a85eacb3847bc7907ea833a1f2d335b24da7522d073c4f7f15e1267f",
+      "tasks.md": "caef3fbf0d546b731ae66b0d3db2ed3d763c1cf28528af7a31d233796ae030ad",
+      "implementation-summary.md": "8c74f6f205c7b0da8ce1e6424999d6324562173ea1628589797844cf58f8c36b",
+      "research/research.md": "5b0c65edeb3262aea668a0a7781b20935a773292475fa32b5915052f7f5ddc2b"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

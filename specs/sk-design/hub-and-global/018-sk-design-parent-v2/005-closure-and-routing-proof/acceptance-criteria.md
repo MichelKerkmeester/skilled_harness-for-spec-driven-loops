@@ -7,7 +7,7 @@ importance_tier: "important"
 contextType: "implementation"
 _memory:
   continuity:
-    packet_pointer: "scaffold/004-phase-4-provide-descriptive-slug"
+    packet_pointer: "sk-design/hub-and-global/018-sk-design-parent-v2/005-closure-and-routing-proof"
     last_updated_at: "2026-09-06T13:52:18Z"
     last_updated_by: "scaffold"
     recent_action: "Authored the acceptance criteria for this packet"

@@ -1,0 +1,21 @@
+{
+  "level": "3",
+  "specFolder": "sk-design/chart/001-sk-create-chart/003-packet-scaffold",
+  "description": "The source has its own document conventions",
+  "keywords": [
+    "source",
+    "own",
+    "document",
+    "conventions"
+  ],
+  "lastUpdated": "2026-12-31T12:29:11.613Z",
+  "specId": "003",
+  "folderSlug": "packet-scaffold",
+  "parentChain": [
+    "sk-design",
+    "chart",
+    "001-sk-create-chart"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

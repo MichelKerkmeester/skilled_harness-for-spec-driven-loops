@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/chart/001-sk-create-chart/003-packet-scaffold",
+  "spec_folder": "sk-design/chart/001-sk-create-chart/003-packet-scaffold",
+  "parent_id": "sk-design/chart/001-sk-create-chart",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "scaffold chart skill package",
+      "create-skill template conformance",
+      "skill root metadata",
+      "package skill check",
+      "implementation",
+      "plan",
+      "name",
+      "template",
+      "plan core",
+      "tasks",
+      "tasks core",
+      "packet scaffold acceptance criteria"
+    ],
+    "key_topics": [
+      "scaffold",
+      "chart",
+      "skill",
+      "package",
+      "create-skill",
+      "template",
+      "conformance",
+      "root",
+      "metadata",
+      "check",
+      "implementation",
+      "plan"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md",
+      "scripts/README.md"
+    ],
+    "entities": [],
+    "causal_summary": "The source has its own document conventions",
+    "created_at": "2026-09-02T07:56:50Z",
+    "last_save_at": "2026-12-31T12:29:12.034Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:b508271d0e4e4afca3c9705c5ba05f2f978295fc624ea71426b4164e5eb427b6",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "4426f4b37daedd7e4f856e2edd5b60d871e06ae36ca02b5c96524e1b5712c272",
+      "plan.md": "0d418089e2603b4e1c6f118e87c6d1b91f9c6daa79a5511a0a79041b111468b1",
+      "tasks.md": "4f367383cc409a16b8cc4bb9101f6166304055ab466826946d5c3bc90fc74ef6",
+      "implementation-summary.md": "cc37a6cc3991fb0f7a1ace13be6ec5ad3d6742b71c4b5cd789bb6c37a4ef7f22"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

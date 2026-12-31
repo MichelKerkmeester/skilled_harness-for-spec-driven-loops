@@ -1,0 +1,23 @@
+{
+  "level": "2",
+  "specFolder": "sk-design/chart/001-sk-create-chart/032-evilcharts-stock",
+  "description": "The operator asked for a custom evilcharts Style Reference",
+  "keywords": [
+    "operator",
+    "asked",
+    "custom",
+    "evilcharts",
+    "style",
+    "reference"
+  ],
+  "lastUpdated": "2026-12-31T12:29:11.716Z",
+  "specId": "032",
+  "folderSlug": "evilcharts-stock",
+  "parentChain": [
+    "sk-design",
+    "chart",
+    "001-sk-create-chart"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

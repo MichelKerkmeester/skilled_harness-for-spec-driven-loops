@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/chart/001-sk-create-chart/012-chart-hover-and-pointer-states/004-transfer-three-forms",
+  "spec_folder": "sk-design/chart/001-sk-create-chart/012-chart-hover-and-pointer-states/004-transfer-three-forms",
+  "parent_id": "sk-design/chart/001-sk-create-chart/012-chart-hover-and-pointer-states",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "transfer three forms",
+      "three of the seven partial forms already carry",
+      "stacked-bars tooltip transfer",
+      "bar-line-composed tooltip transfer",
+      "transfer three forms plan",
+      "transfer three forms tasks",
+      "transfer three forms acceptance criteria",
+      "transfer three forms implementation summary"
+    ],
+    "key_topics": [
+      "transfer",
+      "three",
+      "forms",
+      "seven",
+      "partial",
+      "already",
+      "carry",
+      "stacked-bars",
+      "tooltip",
+      "bar-line-composed",
+      "plan",
+      "tasks"
+    ],
+    "importance_tier": "normal",
+    "status": "draft",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md",
+      "specs/sk-design/chart/001-sk-create-chart/012-chart-hover-and-pointer-states/004-transfer-three-forms/tasks.md",
+      "scripts/README.md"
+    ],
+    "entities": [],
+    "causal_summary": "`stacked-bars`, `daily-line` and `bar-line-composed` each carry a legend, a dim or both, but none of the three opens a hover card",
+    "created_at": "2026-09-05T16:03:56Z",
+    "last_save_at": "2026-12-31T12:29:12.241Z",
+    "save_lineage": "same_pass",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:c9873d8eb82e661442f38204dca79a2aa293c33a5f94709dff414b79d5c2e1b2",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "da8501a8b421eb4c6e8db55d8d7081fd367ce92e6a912f93b75c2497c1fdc7a1",
+      "plan.md": "ed98a6b2b839fd33bf6a34969a8aad98764e00be8403b0ad7dc4727d755ba8c3",
+      "tasks.md": "2d9c553edc03a11bed36233c12a737d823580499fdfb6ac11591ba319a72e396",
+      "implementation-summary.md": "242e7a326aa1e822f89d25d3b259cfa16aa3131b469a83a60952e24b7f10cad1"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

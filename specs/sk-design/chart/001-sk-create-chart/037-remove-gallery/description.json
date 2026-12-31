@@ -1,0 +1,27 @@
+{
+  "level": "2",
+  "specFolder": "sk-design/chart/001-sk-create-chart/037-remove-gallery",
+  "description": "The gallery framed the corpus twice over and needed a height handshake in every template to show",
+  "keywords": [
+    "gallery",
+    "framed",
+    "corpus",
+    "twice",
+    "needed",
+    "height",
+    "handshake",
+    "every",
+    "template",
+    "show"
+  ],
+  "lastUpdated": "2026-12-31T12:29:11.722Z",
+  "specId": "037",
+  "folderSlug": "remove-gallery",
+  "parentChain": [
+    "sk-design",
+    "chart",
+    "001-sk-create-chart"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

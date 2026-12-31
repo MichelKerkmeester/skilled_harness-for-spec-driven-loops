@@ -4,7 +4,8 @@
   "spec_folder": "sk-design/diagram",
   "parent_id": "sk-design",
   "children_ids": [
-    "sk-design/diagram/001-sk-design-diagram-upgrade"
+    "sk-design/diagram/001-sk-design-diagram-upgrade",
+    "sk-design/diagram/002-diagram-review"
   ],
   "manual": {
     "depends_on": [],

@@ -1,0 +1,20 @@
+{
+  "level": "3",
+  "specFolder": "sk-design/chart/001-sk-create-chart/005-routing-integration",
+  "description": "A registry entry is not a route",
+  "keywords": [
+    "registry",
+    "entry",
+    "route"
+  ],
+  "lastUpdated": "2026-12-31T12:29:11.616Z",
+  "specId": "005",
+  "folderSlug": "routing-integration",
+  "parentChain": [
+    "sk-design",
+    "chart",
+    "001-sk-create-chart"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

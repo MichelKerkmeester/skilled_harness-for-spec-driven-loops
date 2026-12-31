@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/chart/001-sk-create-chart/009-chart-visual-overhaul/004-interaction-layer",
+  "spec_folder": "sk-design/chart/001-sk-create-chart/009-chart-visual-overhaul/004-interaction-layer",
+  "parent_id": "sk-design/chart/001-sk-create-chart/009-chart-visual-overhaul",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "chart hover tooltip",
+      "chart in-figure legend",
+      "chart hover dim",
+      "chart interaction layer",
+      "chart interaction plan",
+      "chart tooltip recipe",
+      "per form interaction table",
+      "chart interaction tasks",
+      "chart tooltip tasks",
+      "chart legend tasks",
+      "chart interaction acceptance",
+      "packet goal"
+    ],
+    "key_topics": [
+      "chart",
+      "hover",
+      "tooltip",
+      "in-figure",
+      "legend",
+      "dim",
+      "interaction",
+      "layer",
+      "plan",
+      "recipe",
+      "per",
+      "form"
+    ],
+    "importance_tier": "important",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "decision-record.md",
+      "implementation-summary.md",
+      "scratch/first-paint.txt",
+      "scratch/pointer-touch-keyboard.txt",
+      "scratch/check-after.txt",
+      "scratch/hvr.txt",
+      "scratch/formatter-inventory.txt"
+    ],
+    "entities": [],
+    "causal_summary": "Twenty chart forms draw values and none of them respond to a pointer",
+    "created_at": "2026-09-03T07:46:51.907Z",
+    "last_save_at": "2026-12-31T12:29:12.129Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "decision-record.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:0969dc465a9129ab6b347bcd804440bd5ac4f4ae5f6c664251fb56e39a593535",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "bf2157698f8738c854c2d85e44c96be6a5d631eac7528a9c49eea7da0b200105",
+      "plan.md": "c8830039cbb2fd6126d8a0f893ea0d375268b2fb44668d7448e58934eea2b076",
+      "tasks.md": "ce4880cd819477f2b294cff1622fcfcc32c8775718761b1f208fa82f2359230c",
+      "decision-record.md": "412a1d45f54ca25429b65669d8696064117752d6c968b0886908e18f70b36349",
+      "implementation-summary.md": "7762196ab1673b30d114aa755afda183383a82df72955ee2bf5cabdcdf696afc"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

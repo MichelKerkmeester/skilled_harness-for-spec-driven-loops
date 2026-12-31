@@ -1,0 +1,22 @@
+{
+  "level": "2",
+  "specFolder": "sk-design/chart/001-sk-create-chart/038-chart-command-alignment",
+  "description": "The command that routes to the chart corpus had drifted from it",
+  "keywords": [
+    "command",
+    "routes",
+    "chart",
+    "corpus",
+    "drifted"
+  ],
+  "lastUpdated": "2026-12-31T12:29:11.723Z",
+  "specId": "038",
+  "folderSlug": "chart-command-alignment",
+  "parentChain": [
+    "sk-design",
+    "chart",
+    "001-sk-create-chart"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

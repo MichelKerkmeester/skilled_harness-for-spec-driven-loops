@@ -4816,434 +4816,434 @@
     ]
   },
   {
-    "folder": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart",
+    "folder": "specs/sk-design/chart/001-sk-create-chart",
     "status": "pass",
     "messages": [
       "Phase parent lean document set accepted"
     ]
   },
   {
-    "folder": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/001-source-inventory-and-placement",
+    "folder": "specs/sk-design/chart/001-sk-create-chart/001-source-inventory-and-placement",
     "status": "pass",
     "messages": [
       "Anchors well formed in 6 file(s)"
     ]
   },
   {
-    "folder": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/002-translation-and-voice",
+    "folder": "specs/sk-design/chart/001-sk-create-chart/002-translation-and-voice",
     "status": "pass",
     "messages": [
       "Anchors well formed in 5 file(s)"
     ]
   },
   {
-    "folder": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/003-packet-scaffold",
+    "folder": "specs/sk-design/chart/001-sk-create-chart/003-packet-scaffold",
     "status": "pass",
     "messages": [
       "Anchors well formed in 5 file(s)"
     ]
   },
   {
-    "folder": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/004-native-chart-build",
+    "folder": "specs/sk-design/chart/001-sk-create-chart/004-native-chart-build",
     "status": "pass",
     "messages": [
       "Anchors well formed in 6 file(s)"
     ]
   },
   {
-    "folder": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/005-routing-integration",
+    "folder": "specs/sk-design/chart/001-sk-create-chart/005-routing-integration",
     "status": "pass",
     "messages": [
       "Anchors well formed in 5 file(s)"
     ]
   },
   {
-    "folder": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/006-playbook-and-closeout",
+    "folder": "specs/sk-design/chart/001-sk-create-chart/006-playbook-and-closeout",
     "status": "pass",
     "messages": [
       "Anchors well formed in 6 file(s)"
     ]
   },
   {
-    "folder": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/007-fidelity-and-library-research",
+    "folder": "specs/sk-design/chart/001-sk-create-chart/007-fidelity-and-library-research",
     "status": "pass",
     "messages": [
       "Anchors well formed in 7 file(s)"
     ]
   },
   {
-    "folder": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/008-evilcharts-reference-research",
+    "folder": "specs/sk-design/chart/001-sk-create-chart/008-evilcharts-reference-research",
     "status": "pass",
     "messages": [
       "Anchors well formed in 6 file(s)"
     ]
   },
   {
-    "folder": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/009-chart-visual-overhaul",
+    "folder": "specs/sk-design/chart/001-sk-create-chart/009-chart-visual-overhaul",
     "status": "pass",
     "messages": [
       "Phase parent lean document set accepted"
     ]
   },
   {
-    "folder": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/009-chart-visual-overhaul/001-visual-proof-and-forks",
+    "folder": "specs/sk-design/chart/001-sk-create-chart/009-chart-visual-overhaul/001-visual-proof-and-forks",
     "status": "pass",
     "messages": [
       "Anchors well formed in 7 file(s)"
     ]
   },
   {
-    "folder": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/009-chart-visual-overhaul/002-chrome-rollout",
+    "folder": "specs/sk-design/chart/001-sk-create-chart/009-chart-visual-overhaul/002-chrome-rollout",
     "status": "pass",
     "messages": [
       "Anchors well formed in 7 file(s)"
     ]
   },
   {
-    "folder": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/009-chart-visual-overhaul/003-motion-layer",
+    "folder": "specs/sk-design/chart/001-sk-create-chart/009-chart-visual-overhaul/003-motion-layer",
     "status": "pass",
     "messages": [
       "Anchors well formed in 6 file(s)"
     ]
   },
   {
-    "folder": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/009-chart-visual-overhaul/004-interaction-layer",
+    "folder": "specs/sk-design/chart/001-sk-create-chart/009-chart-visual-overhaul/004-interaction-layer",
     "status": "pass",
     "messages": [
       "Anchors well formed in 7 file(s)"
     ]
   },
   {
-    "folder": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/009-chart-visual-overhaul/005-dark-theme",
+    "folder": "specs/sk-design/chart/001-sk-create-chart/009-chart-visual-overhaul/005-dark-theme",
     "status": "pass",
     "messages": [
       "Anchors well formed in 7 file(s)"
     ]
   },
   {
-    "folder": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/009-chart-visual-overhaul/006-catalog-and-contract",
+    "folder": "specs/sk-design/chart/001-sk-create-chart/009-chart-visual-overhaul/006-catalog-and-contract",
     "status": "pass",
     "messages": [
       "Anchors well formed in 7 file(s)"
     ]
   },
   {
-    "folder": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/009-chart-visual-overhaul/007-composed-form-and-closeout",
+    "folder": "specs/sk-design/chart/001-sk-create-chart/009-chart-visual-overhaul/007-composed-form-and-closeout",
     "status": "pass",
     "messages": [
       "Anchors well formed in 7 file(s)"
     ]
   },
   {
-    "folder": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/010-chart-review-remediation",
+    "folder": "specs/sk-design/chart/001-sk-create-chart/010-chart-review-remediation",
     "status": "pass",
     "messages": [
       "Anchors well formed in 5 file(s)"
     ]
   },
   {
-    "folder": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/011-chart-command-surface",
+    "folder": "specs/sk-design/chart/001-sk-create-chart/011-chart-command-surface",
     "status": "pass",
     "messages": [
       "Anchors well formed in 5 file(s)"
     ]
   },
   {
-    "folder": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/012-chart-hover-and-pointer-states",
+    "folder": "specs/sk-design/chart/001-sk-create-chart/012-chart-hover-and-pointer-states",
     "status": "pass",
     "messages": [
       "Phase parent lean document set accepted"
     ]
   },
   {
-    "folder": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/012-chart-hover-and-pointer-states/001-register-and-contract",
+    "folder": "specs/sk-design/chart/001-sk-create-chart/012-chart-hover-and-pointer-states/001-register-and-contract",
     "status": "pass",
     "messages": [
       "Anchors well formed in 5 file(s)"
     ]
   },
   {
-    "folder": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/012-chart-hover-and-pointer-states/002-annotate-inert-forms",
+    "folder": "specs/sk-design/chart/001-sk-create-chart/012-chart-hover-and-pointer-states/002-annotate-inert-forms",
     "status": "pass",
     "messages": [
       "Anchors well formed in 5 file(s)"
     ]
   },
   {
-    "folder": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/012-chart-hover-and-pointer-states/003-excerpt-and-grouped-bars",
+    "folder": "specs/sk-design/chart/001-sk-create-chart/012-chart-hover-and-pointer-states/003-excerpt-and-grouped-bars",
     "status": "pass",
     "messages": [
       "Anchors well formed in 5 file(s)"
     ]
   },
   {
-    "folder": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/012-chart-hover-and-pointer-states/004-transfer-three-forms",
+    "folder": "specs/sk-design/chart/001-sk-create-chart/012-chart-hover-and-pointer-states/004-transfer-three-forms",
     "status": "pass",
     "messages": [
       "Anchors well formed in 5 file(s)"
     ]
   },
   {
-    "folder": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/012-chart-hover-and-pointer-states/005-stacked-area-pointed-band",
+    "folder": "specs/sk-design/chart/001-sk-create-chart/012-chart-hover-and-pointer-states/005-stacked-area-pointed-band",
     "status": "pass",
     "messages": [
       "Anchors well formed in 5 file(s)"
     ]
   },
   {
-    "folder": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/012-chart-hover-and-pointer-states/006-daily-range-endpoints",
+    "folder": "specs/sk-design/chart/001-sk-create-chart/012-chart-hover-and-pointer-states/006-daily-range-endpoints",
     "status": "pass",
     "messages": [
       "Anchors well formed in 5 file(s)"
     ]
   },
   {
-    "folder": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/012-chart-hover-and-pointer-states/007-deliveries-to-parity",
+    "folder": "specs/sk-design/chart/001-sk-create-chart/012-chart-hover-and-pointer-states/007-deliveries-to-parity",
     "status": "pass",
     "messages": [
       "Anchors well formed in 5 file(s)"
     ]
   },
   {
-    "folder": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/012-chart-hover-and-pointer-states/008-closure-and-proof",
+    "folder": "specs/sk-design/chart/001-sk-create-chart/012-chart-hover-and-pointer-states/008-closure-and-proof",
     "status": "pass",
     "messages": [
       "Anchors well formed in 6 file(s)"
     ]
   },
   {
-    "folder": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/012-chart-hover-and-pointer-states/009-close-the-deferrals",
+    "folder": "specs/sk-design/chart/001-sk-create-chart/012-chart-hover-and-pointer-states/009-close-the-deferrals",
     "status": "pass",
     "messages": [
       "Anchors well formed in 5 file(s)"
     ]
   },
   {
-    "folder": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/012-chart-hover-and-pointer-states/010-corpus-expansion-and-gallery",
+    "folder": "specs/sk-design/chart/001-sk-create-chart/012-chart-hover-and-pointer-states/010-corpus-expansion-and-gallery",
     "status": "pass",
     "messages": [
       "Phase parent lean document set accepted"
     ]
   },
   {
-    "folder": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/012-chart-hover-and-pointer-states/010-corpus-expansion-and-gallery/001-pointer-target-size",
+    "folder": "specs/sk-design/chart/001-sk-create-chart/012-chart-hover-and-pointer-states/010-corpus-expansion-and-gallery/001-pointer-target-size",
     "status": "pass",
     "messages": [
       "Anchors well formed in 5 file(s)"
     ]
   },
   {
-    "folder": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/012-chart-hover-and-pointer-states/010-corpus-expansion-and-gallery/002-restyle-and-richer-data",
+    "folder": "specs/sk-design/chart/001-sk-create-chart/012-chart-hover-and-pointer-states/010-corpus-expansion-and-gallery/002-restyle-and-richer-data",
     "status": "pass",
     "messages": [
       "Anchors well formed in 5 file(s)"
     ]
   },
   {
-    "folder": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/012-chart-hover-and-pointer-states/010-corpus-expansion-and-gallery/003-new-chart-forms",
+    "folder": "specs/sk-design/chart/001-sk-create-chart/012-chart-hover-and-pointer-states/010-corpus-expansion-and-gallery/003-new-chart-forms",
     "status": "pass",
     "messages": [
       "Anchors well formed in 5 file(s)"
     ]
   },
   {
-    "folder": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/012-chart-hover-and-pointer-states/010-corpus-expansion-and-gallery/004-light-dark-gallery",
+    "folder": "specs/sk-design/chart/001-sk-create-chart/012-chart-hover-and-pointer-states/010-corpus-expansion-and-gallery/004-light-dark-gallery",
     "status": "pass",
     "messages": [
       "Anchors well formed in 5 file(s)"
     ]
   },
   {
-    "folder": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/012-chart-hover-and-pointer-states/010-corpus-expansion-and-gallery/005-closure-and-proof",
+    "folder": "specs/sk-design/chart/001-sk-create-chart/012-chart-hover-and-pointer-states/010-corpus-expansion-and-gallery/005-closure-and-proof",
     "status": "pass",
     "messages": [
       "Anchors well formed in 5 file(s)"
     ]
   },
   {
-    "folder": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/013-shadcn-reference-research",
+    "folder": "specs/sk-design/chart/001-sk-create-chart/013-shadcn-reference-research",
     "status": "pass",
     "messages": [
       "Anchors well formed in 5 file(s)"
     ]
   },
   {
-    "folder": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/014-shadcn-adoptions",
+    "folder": "specs/sk-design/chart/001-sk-create-chart/014-shadcn-adoptions",
     "status": "pass",
     "messages": [
       "Anchors well formed in 6 file(s)"
     ]
   },
   {
-    "folder": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/015-shadcn-visual-upgrade",
+    "folder": "specs/sk-design/chart/001-sk-create-chart/015-shadcn-visual-upgrade",
     "status": "pass",
     "messages": [
       "Anchors well formed in 6 file(s)"
     ]
   },
   {
-    "folder": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/016-design-md-theming",
+    "folder": "specs/sk-design/chart/001-sk-create-chart/016-design-md-theming",
     "status": "pass",
     "messages": [
       "Anchors well formed in 6 file(s)"
     ]
   },
   {
-    "folder": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/017-visual-review-fixes",
+    "folder": "specs/sk-design/chart/001-sk-create-chart/017-visual-review-fixes",
     "status": "pass",
     "messages": [
       "Anchors well formed in 4 file(s)"
     ]
   },
   {
-    "folder": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/018-opus-review-fixes",
+    "folder": "specs/sk-design/chart/001-sk-create-chart/018-opus-review-fixes",
     "status": "pass",
     "messages": [
       "Anchors well formed in 4 file(s)"
     ]
   },
   {
-    "folder": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/019-cursor-stock-register",
+    "folder": "specs/sk-design/chart/001-sk-create-chart/019-cursor-stock-register",
     "status": "pass",
     "messages": [
       "Anchors well formed in 6 file(s)"
     ]
   },
   {
-    "folder": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library",
+    "folder": "specs/sk-design/chart/001-sk-create-chart/020-external-reference-library",
     "status": "pass",
     "messages": [
       "Anchors well formed in 4 file(s)"
     ]
   },
   {
-    "folder": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/021-visual-upgrade-research",
+    "folder": "specs/sk-design/chart/001-sk-create-chart/021-visual-upgrade-research",
     "status": "pass",
     "messages": [
       "Anchors well formed in 5 file(s)"
     ]
   },
   {
-    "folder": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/022-visual-polish",
+    "folder": "specs/sk-design/chart/001-sk-create-chart/022-visual-polish",
     "status": "pass",
     "messages": [
       "Anchors well formed in 6 file(s)"
     ]
   },
   {
-    "folder": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/023-metric-delta-header",
+    "folder": "specs/sk-design/chart/001-sk-create-chart/023-metric-delta-header",
     "status": "pass",
     "messages": [
       "Anchors well formed in 6 file(s)"
     ]
   },
   {
-    "folder": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/024-micro-forms",
+    "folder": "specs/sk-design/chart/001-sk-create-chart/024-micro-forms",
     "status": "pass",
     "messages": [
       "Anchors well formed in 6 file(s)"
     ]
   },
   {
-    "folder": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/025-mark-and-indicator-policies",
+    "folder": "specs/sk-design/chart/001-sk-create-chart/025-mark-and-indicator-policies",
     "status": "pass",
     "messages": [
       "Anchors well formed in 6 file(s)"
     ]
   },
   {
-    "folder": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/026-embedded-style-reference",
+    "folder": "specs/sk-design/chart/001-sk-create-chart/026-embedded-style-reference",
     "status": "pass",
     "messages": [
       "Anchors well formed in 6 file(s)"
     ]
   },
   {
-    "folder": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/027-evilcharts-style-reference",
+    "folder": "specs/sk-design/chart/001-sk-create-chart/027-evilcharts-style-reference",
     "status": "pass",
     "messages": [
       "Anchors well formed in 6 file(s)"
     ]
   },
   {
-    "folder": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/028-closeout",
+    "folder": "specs/sk-design/chart/001-sk-create-chart/028-closeout",
     "status": "pass",
     "messages": [
       "Anchors well formed in 6 file(s)"
     ]
   },
   {
-    "folder": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/029-holding-the-boundaries",
+    "folder": "specs/sk-design/chart/001-sk-create-chart/029-holding-the-boundaries",
     "status": "pass",
     "messages": [
       "Anchors well formed in 6 file(s)"
     ]
   },
   {
-    "folder": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/030-mutation-suite",
+    "folder": "specs/sk-design/chart/001-sk-create-chart/030-mutation-suite",
     "status": "pass",
     "messages": [
       "Anchors well formed in 6 file(s)"
     ]
   },
   {
-    "folder": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/031-full-family-coverage",
+    "folder": "specs/sk-design/chart/001-sk-create-chart/031-full-family-coverage",
     "status": "pass",
     "messages": [
       "Anchors well formed in 6 file(s)"
     ]
   },
   {
-    "folder": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/032-evilcharts-stock",
+    "folder": "specs/sk-design/chart/001-sk-create-chart/032-evilcharts-stock",
     "status": "pass",
     "messages": [
       "Anchors well formed in 6 file(s)"
     ]
   },
   {
-    "folder": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/033-visual-verification",
+    "folder": "specs/sk-design/chart/001-sk-create-chart/033-visual-verification",
     "status": "pass",
     "messages": [
       "Anchors well formed in 6 file(s)"
     ]
   },
   {
-    "folder": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/034-emphasis-budget",
+    "folder": "specs/sk-design/chart/001-sk-create-chart/034-emphasis-budget",
     "status": "pass",
     "messages": [
       "Anchors well formed in 6 file(s)"
     ]
   },
   {
-    "folder": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/035-median-and-ladder-correction",
+    "folder": "specs/sk-design/chart/001-sk-create-chart/035-median-and-ladder-correction",
     "status": "pass",
     "messages": [
       "Anchors well formed in 6 file(s)"
     ]
   },
   {
-    "folder": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/036-evilcharts-only-and-open-tables",
+    "folder": "specs/sk-design/chart/001-sk-create-chart/036-evilcharts-only-and-open-tables",
     "status": "pass",
     "messages": [
       "Anchors well formed in 6 file(s)"
     ]
   },
   {
-    "folder": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/037-remove-gallery",
+    "folder": "specs/sk-design/chart/001-sk-create-chart/037-remove-gallery",
     "status": "pass",
     "messages": [
       "Anchors well formed in 6 file(s)"
     ]
   },
   {
-    "folder": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/038-chart-command-alignment",
+    "folder": "specs/sk-design/chart/001-sk-create-chart/038-chart-command-alignment",
     "status": "pass",
     "messages": [
       "Anchors well formed in 6 file(s)"
     ]
   },
   {
-    "folder": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/039-prerelease-versioning-and-residue",
+    "folder": "specs/sk-design/chart/001-sk-create-chart/039-prerelease-versioning-and-residue",
     "status": "pass",
     "messages": [
       "Anchors well formed in 6 file(s)"
@@ -5257,7 +5257,7 @@
     ]
   },
   {
-    "folder": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/003-md-generator-as-mode",
+    "folder": "specs/sk-design/md-generator/002-md-generator-as-mode",
     "status": "pass",
     "messages": [
       "Anchors well formed in 6 file(s)"
@@ -5425,14 +5425,14 @@
     ]
   },
   {
-    "folder": "specs/sk-design/hub-and-global/020-chart-and-diagram-review/001-chart-review",
+    "folder": "specs/sk-design/chart/002-chart-review",
     "status": "pass",
     "messages": [
       "Anchors well formed in 5 file(s)"
     ]
   },
   {
-    "folder": "specs/sk-design/hub-and-global/020-chart-and-diagram-review/002-diagram-review",
+    "folder": "specs/sk-design/diagram/002-diagram-review",
     "status": "pass",
     "messages": [
       "Anchors well formed in 5 file(s)"

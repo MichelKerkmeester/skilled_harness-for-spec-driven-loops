@@ -4,9 +4,7 @@
   "spec_folder": "sk-design/hub-and-global/018-sk-design-parent-v2",
   "parent_id": "sk-design/hub-and-global",
   "children_ids": [
-    "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart",
     "sk-design/hub-and-global/018-sk-design-parent-v2/002-hub-and-fundamentals",
-    "sk-design/hub-and-global/018-sk-design-parent-v2/003-md-generator-as-mode",
     "sk-design/hub-and-global/018-sk-design-parent-v2/004-chart-and-diagram-cutover",
     "sk-design/hub-and-global/018-sk-design-parent-v2/005-closure-and-routing-proof",
     "sk-design/hub-and-global/018-sk-design-parent-v2/006-design-mode-and-command-rename",
@@ -54,17 +52,17 @@
     "entities": [],
     "causal_summary": "`sk-design` is a hub of four coherent modes, every request that reached a mode before still reaches",
     "created_at": "2026-09-06T13:52:15Z",
-    "last_save_at": "2026-12-31T12:20:12.869Z",
+    "last_save_at": "2026-12-31T12:40:09.196Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "goal.md"
     ],
-    "source_fingerprint": "sha256:734f6d979d87e080ab1beba2527da1ac9878e4b986719839df075c8b3b7a5380",
+    "source_fingerprint": "sha256:910e4b2b295f75cd3b76c5775aad0a630de41300242d526fe8c54b04194c0c63",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "55d513fdc66912c25ba896e81d7746e8c146f21c9503c1295cfd9e8dd43ebdc8"
+      "spec.md": "d394c33eb76e22286ab995d806c5e7ffb3020329df77019181b3729af8061ac8"
     },
     "last_active_child_id": null,
     "last_active_at": "2026-09-07T16:02:27.763Z"

@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/chart/001-sk-create-chart/013-shadcn-reference-research",
+  "spec_folder": "sk-design/chart/001-sk-create-chart/013-shadcn-reference-research",
+  "parent_id": "sk-design/chart/001-sk-create-chart",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "shadcn reference research",
+      "six research angles against a frozen local copy",
+      "shadcn reference research plan",
+      "shadcn reference research tasks",
+      "shadcn reference research acceptance criteria",
+      "shadcn reference research implementation summary"
+    ],
+    "key_topics": [
+      "shadcn",
+      "reference",
+      "research",
+      "six",
+      "angles",
+      "against",
+      "frozen",
+      "local",
+      "copy",
+      "plan",
+      "tasks",
+      "acceptance"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md",
+      "research/research.md",
+      "research/lineages/luna/research.md"
+    ],
+    "entities": [],
+    "causal_summary": "Our 26 chart forms were authored without reference to how the most-used open chart library in the same design tradition solves the same problems",
+    "created_at": "2026-09-07T12:45:39Z",
+    "last_save_at": "2026-12-31T12:29:12.387Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md",
+      "research/research.md"
+    ],
+    "source_fingerprint": "sha256:ebbe604849ca6af23d19f4c2bd51a11202a9b3d3ad07f901ad02cc2b56bdd057",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "e8314dd7487935dbf431c2675774e755c68581c66deeb388c8afdc8df4fa6476",
+      "plan.md": "c91db83e5680f223859cfa481d6116d8aacef1796d510c3459a8de42cd856225",
+      "tasks.md": "49f277f67983dba1da02f97fb484a0bca088300ca7698d29bcb1e4b1673d114e",
+      "implementation-summary.md": "192519053660cb659962ea6ceea8d283b368a607a894a6606b4d98ffd72daddb",
+      "research/research.md": "12dfc31416087301855ecb3a7ee155398879856c265fde7855f11fbfa98d41c9"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

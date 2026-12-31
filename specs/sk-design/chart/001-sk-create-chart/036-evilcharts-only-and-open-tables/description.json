@@ -1,0 +1,24 @@
+{
+  "level": "2",
+  "specFolder": "sk-design/chart/001-sk-create-chart/036-evilcharts-only-and-open-tables",
+  "description": "The stock palette has been derived from evilcharts since v2.1.0.0 and `--default` has themed from",
+  "keywords": [
+    "stock",
+    "palette",
+    "derived",
+    "evilcharts",
+    "since",
+    "default",
+    "themed"
+  ],
+  "lastUpdated": "2026-12-31T12:29:11.721Z",
+  "specId": "036",
+  "folderSlug": "evilcharts-only-and-open-tables",
+  "parentChain": [
+    "sk-design",
+    "chart",
+    "001-sk-create-chart"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

@@ -211,7 +211,7 @@ All paths are under `W=/Users/michelkerkmeester/worktrees/public/792-software-fa
 ## 7. Other capture and screenshot code
 - **Terminal screen harness:** `W/specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/008-screen-captures/scratch/capture/{capture.sh,render.py,sheet.py,window.sh}`. It renders tmux text frames to PNG with inventory and contact sheets, and the `--no-window` path is headless. It is terminal only, but the before-set and after-set pattern transfers.
 - **Before/after image page:** `S/system-skilled-bots/assets/screenshots/terminal-screen/before-after.html` has two columns of base64 images. I did not find its generator.
-- **Chart scratch scripts:** `specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library/scratch/capture-{playwright,details}.cjs` (not read).
+- **Chart scratch scripts:** `specs/sk-design/chart/001-sk-create-chart/020-external-reference-library/scratch/capture-{playwright,details}.cjs` (not read).
 - **mcp-figma routes** (`mcp-tooling/mcp-figma/references/mcp-wiring.md`):
   - `figma-console-mcp` has `figma_take_screenshot` and `figma_check_design_parity` (`:176`). I did not read what the latter compares.
   - The `figma` manual is in `W/.utcp_config.json:135-148` and needs `figma_FIGMA_ACCESS_TOKEN`.

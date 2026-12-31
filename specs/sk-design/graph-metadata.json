@@ -4,6 +4,7 @@
   "spec_folder": "sk-design",
   "parent_id": null,
   "children_ids": [
+    "sk-design/chart",
     "sk-design/diagram",
     "sk-design/hub-and-global",
     "sk-design/loop-artifact",

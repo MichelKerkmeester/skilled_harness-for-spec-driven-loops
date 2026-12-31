@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/chart/001-sk-create-chart/012-chart-hover-and-pointer-states/007-deliveries-to-parity",
+  "spec_folder": "sk-design/chart/001-sk-create-chart/012-chart-hover-and-pointer-states/007-deliveries-to-parity",
+  "parent_id": "sk-design/chart/001-sk-create-chart/012-chart-hover-and-pointer-states",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "deliveries to parity",
+      "six delivered charts under assets examples carry none",
+      "deliveries to parity plan",
+      "deliveries to parity tasks",
+      "deliveries to parity acceptance criteria",
+      "deliveries to parity implementation summary"
+    ],
+    "key_topics": [
+      "deliveries",
+      "parity",
+      "six",
+      "delivered",
+      "charts",
+      "assets",
+      "examples",
+      "carry",
+      "none",
+      "plan",
+      "tasks",
+      "acceptance"
+    ],
+    "importance_tier": "normal",
+    "status": "draft",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md"
+    ],
+    "entities": [],
+    "causal_summary": "Six delivered charts live under `assets/examples/`, and measured across all six, none carries `data-chart-tooltip`, `data-chart-legend`, `data-chart-dim` or the `:focus:not(:focus-visible)` hygiene line",
+    "created_at": "2026-09-05T16:03:58Z",
+    "last_save_at": "2026-12-31T12:29:12.280Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:bdb3d5a0f1e6baedc982503a3cb8271775bcbafaae95ff41fe52952a43fe3d33",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "823b112788c4d377c0b43b748211db7592ba88afe1c8e7f8398d7d598a062b30",
+      "plan.md": "47c35d46056012d23b678b2df0b84342fd43d57a9c4cad88646d38ba3b070f68",
+      "tasks.md": "bcbc5e5d351264bd650202624e270ebe14feccab1b8a0982974e83c1e53dc9ea",
+      "implementation-summary.md": "1bb886e48461cdd9793b672800aae6f5dd00cd5225b53ebe91f264fd46c11405"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

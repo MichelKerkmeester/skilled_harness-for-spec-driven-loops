@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/chart/001-sk-create-chart/009-chart-visual-overhaul/003-motion-layer",
+  "spec_folder": "sk-design/chart/001-sk-create-chart/009-chart-visual-overhaul/003-motion-layer",
+  "parent_id": "sk-design/chart/001-sk-create-chart/009-chart-visual-overhaul",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "chart reveal wipe",
+      "chart bar growth",
+      "chart reduce motion",
+      "chart determinism proof",
+      "chart motion plan",
+      "reveal wipe plan",
+      "bar growth plan",
+      "chart motion tasks",
+      "reveal wipe tasks",
+      "determinism proof tasks",
+      "motion layer acceptance criteria",
+      "packet goal"
+    ],
+    "key_topics": [
+      "chart",
+      "reveal",
+      "wipe",
+      "bar",
+      "growth",
+      "reduce",
+      "motion",
+      "determinism",
+      "proof",
+      "plan",
+      "tasks",
+      "layer"
+    ],
+    "importance_tier": "important",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      "scratch/route-test/p-transform-mid.png",
+      "scratch/route-test/p-clip-mid.png",
+      "scratch/route-test/p-line-mid.png",
+      "scratch/validator-before.txt",
+      "scratch/validator-after.txt",
+      "scratch/determinism.txt",
+      "scratch/motion-negative.txt",
+      "scratch/mid-frames/stacked-area.png",
+      "scratch/mid-frames/waterfall.png",
+      "scratch/phase-002-gate.txt"
+    ],
+    "entities": [],
+    "causal_summary": "`grep -rn 'prefers-reduced-motion' assets/` over the corpus returns nothing, and so does a search",
+    "created_at": "2026-09-03T08:02:25.308Z",
+    "last_save_at": "2026-12-31T12:29:12.119Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:a2eb5a59709328fb14fe674327d8ca9f2ef8784cebeed0f66be3d1ad484dc0f0",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "dd1cb1ebd8075bac02f8ac52a7459a63b412e6a2855abd8017c8e8bf243ee511",
+      "plan.md": "f60664427b851e0ce37c67e60e651fcf2c9c1d7716c46e112081dfc750ce15b0",
+      "tasks.md": "07fecc28062abe6c540fc7550c42b924a7d937abd9a062daee79df1564a01bfe",
+      "implementation-summary.md": "55eef158eae7c9ba986553305b3cde7945d8d189c87618600657b10669d52333"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

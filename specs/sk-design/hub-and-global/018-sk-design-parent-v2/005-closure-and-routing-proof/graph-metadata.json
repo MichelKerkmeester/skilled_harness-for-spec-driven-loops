@@ -56,7 +56,7 @@
     "entities": [],
     "causal_summary": "Every phase in this packet closed against evidence it gathered itself, at the moment it ran",
     "created_at": "2026-09-06T13:52:17Z",
-    "last_save_at": "2026-12-31T12:20:14.035Z",
+    "last_save_at": "2026-12-31T12:35:27.899Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -68,10 +68,10 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:3ea5177a4305bba0668ca45080646e689d8338e8658699747b40bfe3cadf3ee0",
+    "source_fingerprint": "sha256:a4d0c7dacad406af5c411bed41bc1bc7714dafe8715e0c6c241421369e1addd7",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "d6472c52f94be17a567954a591c495775bb00b86d69be3384630454dd263945f",
+      "spec.md": "161f3948698a30ff0aeb4fb7f4bcf2acdc68dd767bd0290e05c306039c94d164",
       "plan.md": "1c6c409834663f931d5659879e3f51cc5a309a417246f40561ea5110000f42e1",
       "tasks.md": "f3aa14bae26082d19bc7a44b04a922c55f3a2a13bd29d8cc24159ef8510d6831",
       "decision-record.md": "21e4dc9ccd43b449af40f96a4ebb3817017753023c4bb0b9215cc9b45bec9606",

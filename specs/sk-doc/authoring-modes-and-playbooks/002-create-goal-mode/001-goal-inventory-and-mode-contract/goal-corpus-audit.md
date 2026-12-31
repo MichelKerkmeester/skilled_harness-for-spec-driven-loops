@@ -38,14 +38,14 @@ The `goal.cjs packet` reproductions returned those same character counts and `pa
 
 The scan flagged placeholder objectives in 15 goals. Its objective test matches an objective enclosed in square brackets or the template phrase `[One sentence`; this is a text-pattern count. (`scratch/goal-corpus-scan.json:13,23-5510`; `scratch/goal-corpus-scan.cjs:45,57-60,89`.)
 
-- `specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/026-embedded-style-reference`
-- `specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/027-evilcharts-style-reference`
-- `specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/028-closeout`
-- `specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/029-holding-the-boundaries`
-- `specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/030-mutation-suite`
-- `specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/031-full-family-coverage`
-- `specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/032-evilcharts-stock`
-- `specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/033-visual-verification`
+- `specs/sk-design/chart/001-sk-create-chart/026-embedded-style-reference`
+- `specs/sk-design/chart/001-sk-create-chart/027-evilcharts-style-reference`
+- `specs/sk-design/chart/001-sk-create-chart/028-closeout`
+- `specs/sk-design/chart/001-sk-create-chart/029-holding-the-boundaries`
+- `specs/sk-design/chart/001-sk-create-chart/030-mutation-suite`
+- `specs/sk-design/chart/001-sk-create-chart/031-full-family-coverage`
+- `specs/sk-design/chart/001-sk-create-chart/032-evilcharts-stock`
+- `specs/sk-design/chart/001-sk-create-chart/033-visual-verification`
 - `specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/006-runtime-docs-and-integrity-hardening/013-deep-loop-alignment-review/013-recorded-adjacent-defects`
 - `specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/006-runtime-docs-and-integrity-hardening/013-deep-loop-alignment-review/014-post-work-review`
 - `specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/006-runtime-docs-and-integrity-hardening/013-deep-loop-alignment-review/015-review-confirmed-findings`
@@ -60,14 +60,14 @@ The scan flagged placeholder objectives in 15 goals. Its objective test matches 
 
 The scan flagged placeholder decision text in 15 goals and placeholder criterion text in 15 goals. These are the same 15 packet paths. Its checks look for the literal decision marker `| D1 | [The decision` and bracketed completion bullets. (`scratch/goal-corpus-scan.json:12,23-5510`; `scratch/goal-corpus-scan.cjs:46-47,57-60,88`.)
 
-- `specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/026-embedded-style-reference`
-- `specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/027-evilcharts-style-reference`
-- `specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/028-closeout`
-- `specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/029-holding-the-boundaries`
-- `specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/030-mutation-suite`
-- `specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/031-full-family-coverage`
-- `specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/032-evilcharts-stock`
-- `specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/033-visual-verification`
+- `specs/sk-design/chart/001-sk-create-chart/026-embedded-style-reference`
+- `specs/sk-design/chart/001-sk-create-chart/027-evilcharts-style-reference`
+- `specs/sk-design/chart/001-sk-create-chart/028-closeout`
+- `specs/sk-design/chart/001-sk-create-chart/029-holding-the-boundaries`
+- `specs/sk-design/chart/001-sk-create-chart/030-mutation-suite`
+- `specs/sk-design/chart/001-sk-create-chart/031-full-family-coverage`
+- `specs/sk-design/chart/001-sk-create-chart/032-evilcharts-stock`
+- `specs/sk-design/chart/001-sk-create-chart/033-visual-verification`
 - `specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/006-runtime-docs-and-integrity-hardening/013-deep-loop-alignment-review/013-recorded-adjacent-defects`
 - `specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/006-runtime-docs-and-integrity-hardening/013-deep-loop-alignment-review/014-post-work-review`
 - `specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/006-runtime-docs-and-integrity-hardening/013-deep-loop-alignment-review/015-review-confirmed-findings`
@@ -88,8 +88,8 @@ The scan counted 35 goals with fewer than three or more than seven checked compl
 - `specs/hooks/011-pi-fast-mode-w-subagent-support` — 0.
 - `specs/sk-code/code-surfaces/003-sk-code-obsidian-surface` — 0.
 - `specs/sk-communication/006-sk-communication-clarity` — 9.
-- `specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/038-chart-command-alignment` — 2.
-- `specs/sk-design/hub-and-global/018-sk-design-parent-v2/003-md-generator-as-mode` — 0.
+- `specs/sk-design/chart/001-sk-create-chart/038-chart-command-alignment` — 2.
+- `specs/sk-design/md-generator/002-md-generator-as-mode` — 0.
 - `specs/sk-design/hub-and-global/018-sk-design-parent-v2/004-chart-and-diagram-cutover` — 0.
 - `specs/sk-design/hub-and-global/018-sk-design-parent-v2/005-closure-and-routing-proof` — 0.
 - `specs/sk-design/hub-and-global/018-sk-design-parent-v2/006-design-mode-and-command-rename` — 0.
@@ -131,7 +131,7 @@ The scan found 53 goals with a binding anchor: 16 whose rows all match its exact
 The 16 exact per-child-row packets are:
 
 - `specs/mcp/mcp-tooling/mcp-obsidian/001-official-obsidian-cli`
-- `specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/009-chart-visual-overhaul`
+- `specs/sk-design/chart/001-sk-create-chart/009-chart-visual-overhaul`
 - `specs/sk-design/diagram/001-sk-design-diagram-upgrade`
 - `specs/sk-doc/document-standards/001-frontmatter-and-description-budget/001-sk-create-frontmatter`
 - `specs/sk-doc/hub-routing-and-surfaces/001-hub-routing-quality/001-routing-completeness`
@@ -167,8 +167,8 @@ The 37 range, glob or prose-style packets are:
 - `specs/hooks/016-cache-optimizer-absorbs-deep-pi/006-reconcile-extension-documentation`
 - `specs/hooks/016-cache-optimizer-absorbs-deep-pi`
 - `specs/sk-communication/006-sk-communication-clarity`
-- `specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart`
-- `specs/sk-design/hub-and-global/018-sk-design-parent-v2/003-md-generator-as-mode`
+- `specs/sk-design/chart/001-sk-create-chart`
+- `specs/sk-design/md-generator/002-md-generator-as-mode`
 - `specs/sk-design/hub-and-global/018-sk-design-parent-v2/004-chart-and-diagram-cutover`
 - `specs/sk-design/hub-and-global/018-sk-design-parent-v2/005-closure-and-routing-proof`
 - `specs/sk-design/hub-and-global/018-sk-design-parent-v2/006-design-mode-and-command-rename`
@@ -197,7 +197,7 @@ Twelve packets have one or more detected phase children without a `goal.md`. The
 - `specs/hooks/011-pi-fast-mode-w-subagent-support` — 3 lack a goal; this packet also has no binding section.
 - `specs/sk-code/code-surfaces/003-sk-code-obsidian-surface` — 13 lack a goal; this packet also has no binding section.
 - `specs/sk-communication/006-sk-communication-clarity` — 16 lack a goal.
-- `specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart` — 14 deeper child folders lack a goal; this row is itself a phase-child goal.
+- `specs/sk-design/chart/001-sk-create-chart` — 14 deeper child folders lack a goal; this row is itself a phase-child goal.
 - `specs/sk-design/hub-and-global/018-sk-design-parent-v2` — 2 lack a goal.
 - `specs/sk-design/diagram/001-sk-design-diagram-upgrade` — 1 lacks a goal.
 - `specs/sk-doc/document-standards/001-frontmatter-and-description-budget/001-sk-create-frontmatter` — 7 lack a goal.
@@ -240,9 +240,9 @@ Forty goals classified as phase children also carry a binding section. This coun
 - `specs/hooks/016-cache-optimizer-absorbs-deep-pi/004-port-hash-verified-edits`
 - `specs/hooks/016-cache-optimizer-absorbs-deep-pi/005-remove-deep-pi`
 - `specs/hooks/016-cache-optimizer-absorbs-deep-pi/006-reconcile-extension-documentation`
-- `specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/009-chart-visual-overhaul`
-- `specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart`
-- `specs/sk-design/hub-and-global/018-sk-design-parent-v2/003-md-generator-as-mode`
+- `specs/sk-design/chart/001-sk-create-chart/009-chart-visual-overhaul`
+- `specs/sk-design/chart/001-sk-create-chart`
+- `specs/sk-design/md-generator/002-md-generator-as-mode`
 - `specs/sk-design/hub-and-global/018-sk-design-parent-v2/004-chart-and-diagram-cutover`
 - `specs/sk-design/hub-and-global/018-sk-design-parent-v2/005-closure-and-routing-proof`
 - `specs/sk-design/hub-and-global/018-sk-design-parent-v2/006-design-mode-and-command-rename`
@@ -282,7 +282,7 @@ Those limits explain why the scan can report 37 range, glob or prose tables and 
 
 Section 4 of `wave1-goal-system-audit.md` cites four defect examples: a child placeholder, a criterion that depends on another file, a stale child count and a missing phase binding. Each was reproduced below with read-only commands. The audit's additional observation that three sample child objectives describe distinct phase work is a positive example, not a defect. (`scratch/wave1-goal-system-audit.md:39-45`.)
 
-**Placeholder objective and criteria.** Command: `node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/030-mutation-suite --workspace "$PWD"`. Relevant output: `packet_durable_chars=1718`, `packet_budget=unknown`, and the `chat_slice` contains `**Objective:** [One sentence. What this packet is for. Not how, not progress.]`, `| D1 | [The decision, stated so a reader can tell whether work honors it] |` and `[A check whose answer is an exit code, a count, or a named artifact]`. Exit status: 0. (`scratch/wave1-goal-system-audit.md:41`; goal file: `specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/030-mutation-suite/goal.md:43`; observed CLI output.)
+**Placeholder objective and criteria.** Command: `node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/chart/001-sk-create-chart/030-mutation-suite --workspace "$PWD"`. Relevant output: `packet_durable_chars=1718`, `packet_budget=unknown`, and the `chat_slice` contains `**Objective:** [One sentence. What this packet is for. Not how, not progress.]`, `| D1 | [The decision, stated so a reader can tell whether work honors it] |` and `[A check whose answer is an exit code, a count, or a named artifact]`. Exit status: 0. (`scratch/wave1-goal-system-audit.md:41`; goal file: `specs/sk-design/chart/001-sk-create-chart/030-mutation-suite/goal.md:43`; observed CLI output.)
 
 **Criterion requiring another file to judge.** Command: `node .skilled/hooks/goal/bin/goal.cjs packet specs/system-speckit/runtime-and-release/001-system-speckit-v4/010-goal-file-addon --workspace "$PWD"`. Relevant output: the `objective_slice` includes `- Every phase reports its acceptance criteria closeable`, while the goal's completion anchor says criteria should be checkable without opening another file. Exit status: 0. Calling that criterion dependent on other files is a human judgment, not a scan count. (`scratch/wave1-goal-system-audit.md:42`; `specs/system-speckit/runtime-and-release/001-system-speckit-v4/010-goal-file-addon/goal.md:84-90`; observed CLI output.)
 

@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/chart/001-sk-create-chart/009-chart-visual-overhaul/002-chrome-rollout",
+  "spec_folder": "sk-design/chart/001-sk-create-chart/009-chart-visual-overhaul/002-chrome-rollout",
+  "parent_id": "sk-design/chart/001-sk-create-chart/009-chart-visual-overhaul",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "chart chrome rollout",
+      "chart radius ladder",
+      "chart mono tabular figures",
+      "corpus wide restyle",
+      "chart chrome rollout plan",
+      "chart radius token plan",
+      "corpus wide restyle plan",
+      "chart chrome rollout tasks",
+      "chart radius token tasks",
+      "corpus restyle tasks",
+      "chrome rollout acceptance criteria",
+      "packet goal"
+    ],
+    "key_topics": [
+      "chart",
+      "chrome",
+      "rollout",
+      "radius",
+      "ladder",
+      "mono",
+      "tabular",
+      "figures",
+      "corpus",
+      "wide",
+      "restyle",
+      "plan"
+    ],
+    "importance_tier": "important",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "decision-record.md",
+      "implementation-summary.md",
+      "scratch/validator-before.txt",
+      "scratch/validator-after.txt",
+      "scratch/radius-negative.txt",
+      "scratch/acceptance-evidence.txt",
+      "scratch/counts-before.txt",
+      "scratch/route-a-test.txt",
+      "scripts/README.md"
+    ],
+    "entities": [],
+    "causal_summary": "Twenty templates were authored one at a time, and every one of them re-types the same chrome by",
+    "created_at": "2026-09-03T08:02:24.988Z",
+    "last_save_at": "2026-12-31T12:29:12.108Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "decision-record.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:d9bbfe02b15651979a0e4612258a55da00fb7ab2db50227bae45d72bec3399f4",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "3df1ed7fc8dce1bdf7ad5b16fd4817cb766c358127bad33e62b45154295f2c09",
+      "plan.md": "cc815191696b4a09d862201aa34d725a8c809ae189fb650b3793f5e2884ff67e",
+      "tasks.md": "a4be58c0bd24bcd233e296d0b80ef633516277f985cc3a217b0d2e2eb552fdb6",
+      "decision-record.md": "58307e6575679bccba1f60474b525e5c739d8371a71d38168e0c2af9205b0d2a",
+      "implementation-summary.md": "4dbf5f4598d7951744e5de82d9211faa1240df4301360830f7c50a702c182f81"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

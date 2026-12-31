@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/chart/001-sk-create-chart/009-chart-visual-overhaul",
+  "spec_folder": "sk-design/chart/001-sk-create-chart/009-chart-visual-overhaul",
+  "parent_id": "sk-design/chart/001-sk-create-chart",
+  "children_ids": [
+    "sk-design/chart/001-sk-create-chart/009-chart-visual-overhaul/001-visual-proof-and-forks",
+    "sk-design/chart/001-sk-create-chart/009-chart-visual-overhaul/002-chrome-rollout",
+    "sk-design/chart/001-sk-create-chart/009-chart-visual-overhaul/003-motion-layer",
+    "sk-design/chart/001-sk-create-chart/009-chart-visual-overhaul/004-interaction-layer",
+    "sk-design/chart/001-sk-create-chart/009-chart-visual-overhaul/005-dark-theme",
+    "sk-design/chart/001-sk-create-chart/009-chart-visual-overhaul/006-catalog-and-contract",
+    "sk-design/chart/001-sk-create-chart/009-chart-visual-overhaul/007-composed-form-and-closeout"
+  ],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "chart visual overhaul",
+      "chart corpus chrome",
+      "sk-create-chart appearance",
+      "evilcharts adoption build",
+      "packet goal",
+      "durable directive",
+      "completion criteria",
+      "goal binding"
+    ],
+    "key_topics": [
+      "chart",
+      "visual",
+      "overhaul",
+      "corpus",
+      "chrome",
+      "sk-create-chart",
+      "appearance",
+      "evilcharts",
+      "adoption",
+      "packet",
+      "goal",
+      "durable"
+    ],
+    "importance_tier": "important",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "goal.md",
+      "001-visual-proof-and-forks/goal.md",
+      "002-chrome-rollout/goal.md",
+      "003-motion-layer/goal.md",
+      "004-interaction-layer/goal.md",
+      "005-dark-theme/goal.md",
+      "006-catalog-and-contract/goal.md",
+      "007-composed-form-and-closeout/goal.md"
+    ],
+    "entities": [],
+    "causal_summary": "The operator does not like how `sk-create-chart` looks",
+    "created_at": "2026-09-03T08:03:14.282Z",
+    "last_save_at": "2026-12-31T12:29:12.090Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "goal.md"
+    ],
+    "source_fingerprint": "sha256:5bdb0ddfe53982cf4dac1cde5e8ea2253ce32970ab6636cadc706fc45dc7d407",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "10513013553293887d7cbde0cb7a6904c1a971d1735c58b985b505e9151a31f0"
+    },
+    "last_active_child_id": "sk-design/chart/001-sk-create-chart/009-chart-visual-overhaul/003-motion-layer",
+    "last_active_at": null
+  }
+}

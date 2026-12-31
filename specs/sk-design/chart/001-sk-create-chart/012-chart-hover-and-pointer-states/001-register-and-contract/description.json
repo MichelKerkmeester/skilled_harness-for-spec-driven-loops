@@ -1,0 +1,30 @@
+{
+  "level": "2",
+  "specFolder": "sk-design/chart/001-sk-create-chart/012-chart-hover-and-pointer-states/001-register-and-contract",
+  "description": "`check-corpus.cjs` recognizes three interaction registers, `data-chart-tooltip`, `data-chart-legend` and `data-chart-dim`, and enforces hygiene, state",
+  "keywords": [
+    "check-corpus",
+    "cjs",
+    "recognizes",
+    "three",
+    "interaction",
+    "registers",
+    "data-chart-tooltip",
+    "data-chart-legend",
+    "data-chart-dim",
+    "enforces",
+    "hygiene",
+    "state"
+  ],
+  "lastUpdated": "2026-12-31T12:29:11.651Z",
+  "specId": "001",
+  "folderSlug": "register-and-contract",
+  "parentChain": [
+    "sk-design",
+    "chart",
+    "001-sk-create-chart",
+    "012-chart-hover-and-pointer-states"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

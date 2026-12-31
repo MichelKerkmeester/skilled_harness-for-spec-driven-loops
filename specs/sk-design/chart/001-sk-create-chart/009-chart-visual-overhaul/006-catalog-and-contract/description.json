@@ -1,0 +1,23 @@
+{
+  "level": "2",
+  "specFolder": "sk-design/chart/001-sk-create-chart/009-chart-visual-overhaul/006-catalog-and-contract",
+  "description": "Five separate defects, one theme",
+  "keywords": [
+    "five",
+    "separate",
+    "defects",
+    "one",
+    "theme"
+  ],
+  "lastUpdated": "2026-12-31T12:29:11.642Z",
+  "specId": "006",
+  "folderSlug": "catalog-and-contract",
+  "parentChain": [
+    "sk-design",
+    "chart",
+    "001-sk-create-chart",
+    "009-chart-visual-overhaul"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

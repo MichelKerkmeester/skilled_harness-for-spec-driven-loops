@@ -7,7 +7,7 @@ importance_tier: "important"
 contextType: "implementation"
 _memory:
   continuity:
-    packet_pointer: "scaffold/003-phase-3-provide-descriptive-slug"
+    packet_pointer: "sk-design/hub-and-global/018-sk-design-parent-v2/004-chart-and-diagram-cutover"
     last_updated_at: "2026-09-06T13:52:17Z"
     last_updated_by: "scaffold"
     recent_action: "Authored the acceptance criteria for this packet"

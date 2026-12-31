@@ -6,7 +6,7 @@ For each row, replace `?` after **Answer:** with `intended`, `not_intended` or `
 
 **Answer:** ?
 
-- Doc: `specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/008-evilcharts-reference-research/research/evilcharts-2026-09-03/lineages/deepseek-flash-max/iterations/iteration-003.md:15`
+- Doc: `specs/sk-design/chart/001-sk-create-chart/008-evilcharts-reference-research/research/evilcharts-2026-09-03/lineages/deepseek-flash-max/iterations/iteration-003.md:15`
 - Citation: `../../../../../../.opencode/skills/sk-doc/sk-create-chart/assets/color/palettes.json:1`
 - Luna: intended .skilled/skills/sk-design/sk-design-chart/assets/style-reference/evilcharts/palettes.json
 - DeepSeek: not_intended 
@@ -76,7 +76,7 @@ The Node and Python readers distinguish key presence from value, so this is isol
 
 **Answer:** ?
 
-- Doc: `specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/013-shadcn-reference-research/research/lineages/luna/research.md:64`
+- Doc: `specs/sk-design/chart/001-sk-create-chart/013-shadcn-reference-research/research/lineages/luna/research.md:64`
 - Citation: `.opencode/skills/sk-design/sk-design-chart/assets/color/palettes.json:58`
 - Luna: intended .skilled/skills/sk-design/sk-design-chart/assets/style-reference/evilcharts/palettes.json
 - DeepSeek: not_intended 

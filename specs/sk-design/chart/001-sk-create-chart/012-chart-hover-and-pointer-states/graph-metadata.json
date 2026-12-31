@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/chart/001-sk-create-chart/012-chart-hover-and-pointer-states",
+  "spec_folder": "sk-design/chart/001-sk-create-chart/012-chart-hover-and-pointer-states",
+  "parent_id": "sk-design/chart/001-sk-create-chart",
+  "children_ids": [
+    "sk-design/chart/001-sk-create-chart/012-chart-hover-and-pointer-states/001-register-and-contract",
+    "sk-design/chart/001-sk-create-chart/012-chart-hover-and-pointer-states/002-annotate-inert-forms",
+    "sk-design/chart/001-sk-create-chart/012-chart-hover-and-pointer-states/003-excerpt-and-grouped-bars",
+    "sk-design/chart/001-sk-create-chart/012-chart-hover-and-pointer-states/004-transfer-three-forms",
+    "sk-design/chart/001-sk-create-chart/012-chart-hover-and-pointer-states/005-stacked-area-pointed-band",
+    "sk-design/chart/001-sk-create-chart/012-chart-hover-and-pointer-states/006-daily-range-endpoints",
+    "sk-design/chart/001-sk-create-chart/012-chart-hover-and-pointer-states/007-deliveries-to-parity",
+    "sk-design/chart/001-sk-create-chart/012-chart-hover-and-pointer-states/008-closure-and-proof",
+    "sk-design/chart/001-sk-create-chart/012-chart-hover-and-pointer-states/009-close-the-deferrals",
+    "sk-design/chart/001-sk-create-chart/012-chart-hover-and-pointer-states/010-corpus-expansion-and-gallery"
+  ],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "chart hover state",
+      "chart pointer interaction",
+      "chart tooltip corpus",
+      "sk-create-chart interaction layer",
+      "hover template enforcement",
+      "chart hover plan",
+      "pointer contract phases",
+      "chart interaction rollout",
+      "chart hover tasks",
+      "pointer contract task order",
+      "chart interaction phase tasks",
+      "chart hover and pointer states acceptance criteria"
+    ],
+    "key_topics": [
+      "chart",
+      "hover",
+      "state",
+      "pointer",
+      "interaction",
+      "tooltip",
+      "corpus",
+      "sk-create-chart",
+      "layer",
+      "template",
+      "enforcement",
+      "plan"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "research/research.md",
+      "scripts/README.md"
+    ],
+    "entities": [],
+    "causal_summary": "The corpus answers a pointer inconsistently, and the inconsistency is not a design decision",
+    "created_at": "2026-09-05T11:11:08Z",
+    "last_save_at": "2026-12-31T12:29:12.199Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "research/research.md"
+    ],
+    "source_fingerprint": "sha256:822c69855752104385e8edea5a956e752977e1b374eae9c88e56a82b54d53706",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "3a13b7e38e4e3c25b7a41ba1335c499c73e0d6a90d18c5f3cb72ddcff2832a1a",
+      "plan.md": "883c71274c110e774e33b05d910247d0a2f91b2f996e77dfc715e348c534846e",
+      "tasks.md": "95a0154d2b3a5dbf3639f31b72c09157a1970238a09eea6c6ae41c5a4f61f565",
+      "research/research.md": "7a633af5fae46b0c2a0aad4080424ae85657b8bbd31d5cadda200d51eb70a108"
+    },
+    "last_active_child_id": "sk-design/chart/001-sk-create-chart/012-chart-hover-and-pointer-states/004-transfer-three-forms",
+    "last_active_at": "2026-09-05T23:20:20.621Z"
+  }
+}

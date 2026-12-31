@@ -1,0 +1,27 @@
+{
+  "level": "2",
+  "specFolder": "sk-design/chart/001-sk-create-chart/019-cursor-stock-register",
+  "description": "The operator asked for the best Style Reference in the library to be the initial default styling of charts",
+  "keywords": [
+    "operator",
+    "asked",
+    "best",
+    "style",
+    "reference",
+    "library",
+    "initial",
+    "default",
+    "styling",
+    "charts"
+  ],
+  "lastUpdated": "2026-12-31T12:29:11.692Z",
+  "specId": "019",
+  "folderSlug": "cursor-stock-register",
+  "parentChain": [
+    "sk-design",
+    "chart",
+    "001-sk-create-chart"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

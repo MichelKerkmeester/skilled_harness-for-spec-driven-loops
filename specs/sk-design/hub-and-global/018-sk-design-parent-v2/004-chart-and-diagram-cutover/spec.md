@@ -36,8 +36,8 @@ contextType: "general"
 | **Branch** | `skilled/v4.0.0.0` |
 | **Parent Spec** | ../spec.md |
 | **Phase** | 3 of 4 |
-| **Predecessor** | 003-md-generator-as-mode |
-| **Successor** | 001-sk-create-chart |
+| **Predecessor** | 002-hub-and-fundamentals |
+| **Successor** | 005-closure-and-routing-proof |
 | **Handoff Criteria** | The chart skill lives under `sk-design`, so its spec packet can be filed there |
 <!-- /ANCHOR:metadata -->
 

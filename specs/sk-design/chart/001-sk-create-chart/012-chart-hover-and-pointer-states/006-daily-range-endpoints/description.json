@@ -1,0 +1,23 @@
+{
+  "level": "2",
+  "specFolder": "sk-design/chart/001-sk-create-chart/012-chart-hover-and-pointer-states/006-daily-range-endpoints",
+  "description": "`daily-range` carries no interaction register at all today",
+  "keywords": [
+    "daily-range",
+    "carries",
+    "interaction",
+    "register",
+    "today"
+  ],
+  "lastUpdated": "2026-12-31T12:29:11.656Z",
+  "specId": "006",
+  "folderSlug": "daily-range-endpoints",
+  "parentChain": [
+    "sk-design",
+    "chart",
+    "001-sk-create-chart",
+    "012-chart-hover-and-pointer-states"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

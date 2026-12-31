@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/chart",
+  "spec_folder": "sk-design/chart",
+  "parent_id": "sk-design",
+  "children_ids": [
+    "sk-design/chart/001-sk-create-chart",
+    "sk-design/chart/002-chart-review"
+  ],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [],
+    "key_topics": [
+      "sk-design/chart"
+    ],
+    "causal_summary": "Container folder for sk-design/chart."
+  }
+}

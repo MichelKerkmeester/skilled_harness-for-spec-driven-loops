@@ -17,7 +17,7 @@
     "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/012-mcp-chrome-devtools-readme/context/seats/iter-002/deepseek.extracted.md"
   ],
   "malformedDocuments": 0,
-  "manifestHash": "737ad837e552a23084e095f2e238810266bc0aa3e1bccc17d8f8a0001aa03d97",
+  "manifestHash": "9f796d68645e1f976749e0e2849852a91d260772f5dc120cf66c799f45bef1ef",
   "parserVersion": "1.0.0",
   "phraseQuality": {
     "documents": {
@@ -39640,44 +39640,38 @@
     {
       "category": "missing-frontmatter",
       "line": 1,
+      "path": "specs/sk-design/chart/001-sk-create-chart/013-shadcn-reference-research/research/research.md",
+      "reason": "no opening frontmatter delimiter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 1,
+      "path": "specs/sk-design/chart/001-sk-create-chart/020-external-reference-library/library/details/index.md",
+      "reason": "no opening frontmatter delimiter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 1,
+      "path": "specs/sk-design/chart/001-sk-create-chart/020-external-reference-library/library/index.md",
+      "reason": "no opening frontmatter delimiter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 1,
+      "path": "specs/sk-design/chart/001-sk-create-chart/021-visual-upgrade-research/research/research.md",
+      "reason": "no opening frontmatter delimiter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
+      "path": "specs/sk-design/chart/001-sk-create-chart/relocation-goal.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 1,
       "path": "specs/sk-design/diagram/001-sk-design-diagram-upgrade/001-upgrade-research/research/research.md",
       "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/013-shadcn-reference-research/research/research.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library/library/details/index.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library/library/index.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/021-visual-upgrade-research/research/research.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/relocation-goal.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/003-md-generator-as-mode/goal.md",
-      "reason": "no trigger_phrases key in frontmatter"
     },
     {
       "category": "missing-frontmatter",
@@ -39798,6 +39792,12 @@
       "line": 1,
       "path": "specs/sk-design/loop-artifact/001-progress-board/009-review-progress-board-build/review/review-report.md",
       "reason": "no opening frontmatter delimiter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
+      "path": "specs/sk-design/md-generator/002-md-generator-as-mode/goal.md",
+      "reason": "no trigger_phrases key in frontmatter"
     },
     {
       "category": "missing-frontmatter",
@@ -62074,6 +62074,306 @@
       "reason": "excluded directory"
     },
     {
+      "path": "specs/sk-design/chart/001-sk-create-chart/001-source-inventory-and-placement/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/sk-design/chart/001-sk-create-chart/002-translation-and-voice/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/sk-design/chart/001-sk-create-chart/003-packet-scaffold/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/sk-design/chart/001-sk-create-chart/004-native-chart-build/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/sk-design/chart/001-sk-create-chart/005-routing-integration/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/sk-design/chart/001-sk-create-chart/006-playbook-and-closeout/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/sk-design/chart/001-sk-create-chart/007-fidelity-and-library-research/research/lineages",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/sk-design/chart/001-sk-create-chart/007-fidelity-and-library-research/research/verification-2026-09-03",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/sk-design/chart/001-sk-create-chart/007-fidelity-and-library-research/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/sk-design/chart/001-sk-create-chart/008-evilcharts-reference-research/research/evilcharts-2026-09-03",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/sk-design/chart/001-sk-create-chart/008-evilcharts-reference-research/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/sk-design/chart/001-sk-create-chart/009-chart-visual-overhaul/001-visual-proof-and-forks/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/sk-design/chart/001-sk-create-chart/009-chart-visual-overhaul/002-chrome-rollout/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/sk-design/chart/001-sk-create-chart/009-chart-visual-overhaul/003-motion-layer/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/sk-design/chart/001-sk-create-chart/009-chart-visual-overhaul/004-interaction-layer/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/sk-design/chart/001-sk-create-chart/009-chart-visual-overhaul/007-composed-form-and-closeout/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/sk-design/chart/001-sk-create-chart/010-chart-review-remediation/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/sk-design/chart/001-sk-create-chart/011-chart-command-surface/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/sk-design/chart/001-sk-create-chart/012-chart-hover-and-pointer-states/001-register-and-contract/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/sk-design/chart/001-sk-create-chart/012-chart-hover-and-pointer-states/002-annotate-inert-forms/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/sk-design/chart/001-sk-create-chart/012-chart-hover-and-pointer-states/003-excerpt-and-grouped-bars/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/sk-design/chart/001-sk-create-chart/012-chart-hover-and-pointer-states/004-transfer-three-forms/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/sk-design/chart/001-sk-create-chart/012-chart-hover-and-pointer-states/005-stacked-area-pointed-band/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/sk-design/chart/001-sk-create-chart/012-chart-hover-and-pointer-states/006-daily-range-endpoints/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/sk-design/chart/001-sk-create-chart/012-chart-hover-and-pointer-states/007-deliveries-to-parity/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/sk-design/chart/001-sk-create-chart/012-chart-hover-and-pointer-states/008-closure-and-proof/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/sk-design/chart/001-sk-create-chart/012-chart-hover-and-pointer-states/009-close-the-deferrals/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/sk-design/chart/001-sk-create-chart/012-chart-hover-and-pointer-states/010-corpus-expansion-and-gallery/001-pointer-target-size/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/sk-design/chart/001-sk-create-chart/012-chart-hover-and-pointer-states/010-corpus-expansion-and-gallery/002-restyle-and-richer-data/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/sk-design/chart/001-sk-create-chart/012-chart-hover-and-pointer-states/010-corpus-expansion-and-gallery/003-new-chart-forms/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/sk-design/chart/001-sk-create-chart/012-chart-hover-and-pointer-states/010-corpus-expansion-and-gallery/004-light-dark-gallery/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/sk-design/chart/001-sk-create-chart/012-chart-hover-and-pointer-states/010-corpus-expansion-and-gallery/005-closure-and-proof/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/sk-design/chart/001-sk-create-chart/012-chart-hover-and-pointer-states/010-corpus-expansion-and-gallery/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/sk-design/chart/001-sk-create-chart/012-chart-hover-and-pointer-states/research/containment-reverted",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/sk-design/chart/001-sk-create-chart/012-chart-hover-and-pointer-states/research/deep-research-audit-ledger",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/sk-design/chart/001-sk-create-chart/012-chart-hover-and-pointer-states/research/deep-research-ledger",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/sk-design/chart/001-sk-create-chart/012-chart-hover-and-pointer-states/research/deltas",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/sk-design/chart/001-sk-create-chart/012-chart-hover-and-pointer-states/research/dispatch-receipts",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/sk-design/chart/001-sk-create-chart/012-chart-hover-and-pointer-states/research/iterations",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/sk-design/chart/001-sk-create-chart/012-chart-hover-and-pointer-states/research/locks-and-fencing-v1",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/sk-design/chart/001-sk-create-chart/012-chart-hover-and-pointer-states/research/prompts",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/sk-design/chart/001-sk-create-chart/012-chart-hover-and-pointer-states/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/sk-design/chart/001-sk-create-chart/013-shadcn-reference-research/research/lineages",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/sk-design/chart/001-sk-create-chart/013-shadcn-reference-research/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/sk-design/chart/001-sk-create-chart/014-shadcn-adoptions/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/sk-design/chart/001-sk-create-chart/015-shadcn-visual-upgrade/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/sk-design/chart/001-sk-create-chart/016-design-md-theming/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/sk-design/chart/001-sk-create-chart/017-visual-review-fixes/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/sk-design/chart/001-sk-create-chart/018-opus-review-fixes/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/sk-design/chart/001-sk-create-chart/019-cursor-stock-register/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/sk-design/chart/001-sk-create-chart/020-external-reference-library/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/sk-design/chart/001-sk-create-chart/021-visual-upgrade-research/research/lineages",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/sk-design/chart/001-sk-create-chart/021-visual-upgrade-research/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/sk-design/chart/001-sk-create-chart/022-visual-polish/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/sk-design/chart/001-sk-create-chart/023-metric-delta-header/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/sk-design/chart/001-sk-create-chart/024-micro-forms/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/sk-design/chart/001-sk-create-chart/025-mark-and-indicator-policies/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/sk-design/chart/001-sk-create-chart/026-embedded-style-reference/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/sk-design/chart/001-sk-create-chart/027-evilcharts-style-reference/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/sk-design/chart/001-sk-create-chart/028-closeout/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/sk-design/chart/001-sk-create-chart/029-holding-the-boundaries/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/sk-design/chart/001-sk-create-chart/030-mutation-suite/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/sk-design/chart/001-sk-create-chart/031-full-family-coverage/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/sk-design/chart/001-sk-create-chart/032-evilcharts-stock/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/sk-design/chart/001-sk-create-chart/033-visual-verification/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/sk-design/chart/001-sk-create-chart/034-emphasis-budget/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/sk-design/chart/001-sk-create-chart/035-median-and-ladder-correction/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/sk-design/chart/001-sk-create-chart/036-evilcharts-only-and-open-tables/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/sk-design/chart/001-sk-create-chart/037-remove-gallery/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/sk-design/chart/001-sk-create-chart/038-chart-command-alignment/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/sk-design/chart/001-sk-create-chart/039-prerelease-versioning-and-residue/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/sk-design/chart/001-sk-create-chart/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/sk-design/chart/002-chart-review/review/lineages",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/sk-design/chart/002-chart-review/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/sk-design/chart/z_archive",
+      "reason": "excluded directory"
+    },
+    {
       "path": "specs/sk-design/diagram/001-sk-design-diagram-upgrade/001-upgrade-research/research/lineages",
       "reason": "excluded directory"
     },
@@ -62126,303 +62426,19 @@
       "reason": "excluded directory"
     },
     {
+      "path": "specs/sk-design/diagram/002-diagram-review/review/lineages",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/sk-design/diagram/002-diagram-review/scratch",
+      "reason": "excluded directory"
+    },
+    {
       "path": "specs/sk-design/diagram/z_archive",
       "reason": "excluded directory"
     },
     {
-      "path": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/001-source-inventory-and-placement/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/002-translation-and-voice/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/003-packet-scaffold/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/004-native-chart-build/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/005-routing-integration/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/006-playbook-and-closeout/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/007-fidelity-and-library-research/research/lineages",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/007-fidelity-and-library-research/research/verification-2026-09-03",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/007-fidelity-and-library-research/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/008-evilcharts-reference-research/research/evilcharts-2026-09-03",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/008-evilcharts-reference-research/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/009-chart-visual-overhaul/001-visual-proof-and-forks/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/009-chart-visual-overhaul/002-chrome-rollout/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/009-chart-visual-overhaul/003-motion-layer/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/009-chart-visual-overhaul/004-interaction-layer/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/009-chart-visual-overhaul/007-composed-form-and-closeout/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/010-chart-review-remediation/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/011-chart-command-surface/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/012-chart-hover-and-pointer-states/001-register-and-contract/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/012-chart-hover-and-pointer-states/002-annotate-inert-forms/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/012-chart-hover-and-pointer-states/003-excerpt-and-grouped-bars/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/012-chart-hover-and-pointer-states/004-transfer-three-forms/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/012-chart-hover-and-pointer-states/005-stacked-area-pointed-band/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/012-chart-hover-and-pointer-states/006-daily-range-endpoints/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/012-chart-hover-and-pointer-states/007-deliveries-to-parity/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/012-chart-hover-and-pointer-states/008-closure-and-proof/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/012-chart-hover-and-pointer-states/009-close-the-deferrals/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/012-chart-hover-and-pointer-states/010-corpus-expansion-and-gallery/001-pointer-target-size/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/012-chart-hover-and-pointer-states/010-corpus-expansion-and-gallery/002-restyle-and-richer-data/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/012-chart-hover-and-pointer-states/010-corpus-expansion-and-gallery/003-new-chart-forms/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/012-chart-hover-and-pointer-states/010-corpus-expansion-and-gallery/004-light-dark-gallery/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/012-chart-hover-and-pointer-states/010-corpus-expansion-and-gallery/005-closure-and-proof/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/012-chart-hover-and-pointer-states/010-corpus-expansion-and-gallery/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/012-chart-hover-and-pointer-states/research/containment-reverted",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/012-chart-hover-and-pointer-states/research/deep-research-audit-ledger",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/012-chart-hover-and-pointer-states/research/deep-research-ledger",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/012-chart-hover-and-pointer-states/research/deltas",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/012-chart-hover-and-pointer-states/research/dispatch-receipts",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/012-chart-hover-and-pointer-states/research/iterations",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/012-chart-hover-and-pointer-states/research/locks-and-fencing-v1",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/012-chart-hover-and-pointer-states/research/prompts",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/012-chart-hover-and-pointer-states/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/013-shadcn-reference-research/research/lineages",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/013-shadcn-reference-research/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/014-shadcn-adoptions/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/015-shadcn-visual-upgrade/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/016-design-md-theming/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/017-visual-review-fixes/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/018-opus-review-fixes/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/019-cursor-stock-register/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/021-visual-upgrade-research/research/lineages",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/021-visual-upgrade-research/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/022-visual-polish/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/023-metric-delta-header/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/024-micro-forms/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/025-mark-and-indicator-policies/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/026-embedded-style-reference/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/027-evilcharts-style-reference/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/028-closeout/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/029-holding-the-boundaries/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/030-mutation-suite/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/031-full-family-coverage/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/032-evilcharts-stock/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/033-visual-verification/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/034-emphasis-budget/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/035-median-and-ladder-correction/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/036-evilcharts-only-and-open-tables/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/037-remove-gallery/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/038-chart-command-alignment/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/039-prerelease-versioning-and-residue/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/scratch",
-      "reason": "excluded directory"
-    },
-    {
       "path": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/002-hub-and-fundamentals/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/003-md-generator-as-mode/scratch",
       "reason": "excluded directory"
     },
     {
@@ -62471,22 +62487,6 @@
     },
     {
       "path": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/sk-design/hub-and-global/020-chart-and-diagram-review/001-chart-review/review/lineages",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/sk-design/hub-and-global/020-chart-and-diagram-review/001-chart-review/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/sk-design/hub-and-global/020-chart-and-diagram-review/002-diagram-review/review/lineages",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/sk-design/hub-and-global/020-chart-and-diagram-review/002-diagram-review/scratch",
       "reason": "excluded directory"
     },
     {
@@ -62559,6 +62559,10 @@
     },
     {
       "path": "specs/sk-design/loop-artifact/z_archive",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/sk-design/md-generator/002-md-generator-as-mode/scratch",
       "reason": "excluded directory"
     },
     {

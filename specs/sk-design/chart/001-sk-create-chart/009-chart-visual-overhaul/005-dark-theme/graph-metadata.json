@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/chart/001-sk-create-chart/009-chart-visual-overhaul/005-dark-theme",
+  "spec_folder": "sk-design/chart/001-sk-create-chart/009-chart-visual-overhaul/005-dark-theme",
+  "parent_id": "sk-design/chart/001-sk-create-chart/009-chart-visual-overhaul",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "chart dark theme",
+      "prefers color scheme chart",
+      "dark palette twin",
+      "chart contrast gates per theme",
+      "chart dark theme plan",
+      "dark palette derivation",
+      "palette block amendment",
+      "chart dark theme tasks",
+      "dark palette tasks",
+      "palette block amendment tasks",
+      "chart dark theme acceptance",
+      "packet goal"
+    ],
+    "key_topics": [
+      "chart",
+      "dark",
+      "theme",
+      "prefers",
+      "color",
+      "scheme",
+      "palette",
+      "twin",
+      "contrast",
+      "gates",
+      "per",
+      "plan"
+    ],
+    "importance_tier": "important",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "decision-record.md",
+      "implementation-summary.md",
+      "scripts/README.md"
+    ],
+    "entities": [],
+    "causal_summary": "Twenty chart forms, six family deliveries and three palette proof sheets all paint on a warm paper surface",
+    "created_at": "2026-09-03T07:52:32.972Z",
+    "last_save_at": "2026-12-31T12:29:12.142Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "decision-record.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:a80517c2e269a8d9010efcdd2dfbe21d93c9f8845cb561f49703b94f21c57219",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "e796168f0e8e4c4fdeb7bc8d3b16838e85670f9b3ecc4260ae59bc687f4b52cf",
+      "plan.md": "af7f1b0ec48556ae1f7fcce32591e66632e39e073a36e09ea8abea2338227167",
+      "tasks.md": "b42da6dc0924b7f8ce49b192b1ec26196d3b0c40eadc4c76f35b022b74cb12b1",
+      "decision-record.md": "295673a2ba368620c82f5a30f742a74c4990a9ef11e1432afbc0e6424bb01e93",
+      "implementation-summary.md": "4ecdd408f35cfdd1d2e7053850d3b9eee71ad40910229f5179c19659c6b286ad"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

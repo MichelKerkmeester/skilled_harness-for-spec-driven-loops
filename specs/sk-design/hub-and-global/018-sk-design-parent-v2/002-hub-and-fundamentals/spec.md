@@ -37,7 +37,7 @@ contextType: "general"
 | **Parent Spec** | ../spec.md |
 | **Phase** | 1 of 4 |
 | **Predecessor** | None |
-| **Successor** | 003-md-generator-as-mode |
+| **Successor** | 004-chart-and-diagram-cutover |
 | **Handoff Criteria** | The hub passes the class H gate and `sk-design-fundamentals` resolves with a non-empty leaf set, so a second mode can be added |
 <!-- /ANCHOR:metadata -->
 

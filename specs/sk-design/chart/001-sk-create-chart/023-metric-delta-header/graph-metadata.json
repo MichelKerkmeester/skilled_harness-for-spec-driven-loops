@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/chart/001-sk-create-chart/023-metric-delta-header",
+  "spec_folder": "sk-design/chart/001-sk-create-chart/023-metric-delta-header",
+  "parent_id": "sk-design/chart/001-sk-create-chart",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "metric delta header",
+      "an optional metric and delta block",
+      "metric delta header plan",
+      "metric delta header tasks",
+      "metric delta header acceptance criteria",
+      "packet goal",
+      "durable directive",
+      "completion criteria",
+      "goal binding",
+      "metric delta header implementation summary"
+    ],
+    "key_topics": [
+      "metric",
+      "delta",
+      "header",
+      "optional",
+      "block",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "packet",
+      "goal",
+      "durable"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      "scratch/mutations.md",
+      ".opencode/skills/sk-design/sk-design-chart/scripts/check-corpus.cjs",
+      ".opencode/skills/sk-design/sk-design-chart/references/template-contract.md"
+    ],
+    "entities": [],
+    "causal_summary": "Both research lanes found the same anatomy gap: our scalar and time-series forms carry their reading only as 14px prose while Apple, Vercel and Tremor lead with a value and a signed delta",
+    "created_at": "2026-09-08T18:22:03Z",
+    "last_save_at": "2026-12-31T12:29:12.451Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:491e576a1c9e64337c9cc5b6429b0c69c5fe39f8cc954daf2ffd731173c4c6a3",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "04825ce6eef83fba8f9e218a7a27f65b7d55161f49ee236a08cd3f25d3490f62",
+      "plan.md": "d185d5a13ceb44d551f043f3f2bab749fb519f2515dcc32ffcdc048d2e4e1b58",
+      "tasks.md": "c7e5d3e9758063d2510ba960049b4f325d8ff6c92f55e9b0a7c2bb44490852b3",
+      "implementation-summary.md": "3fc9e71775c688654877c5065bd6a4c141854dcd5b264cc44de452e019c30874"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

@@ -397,7 +397,7 @@ cite dead: specs/sk-communication/006-sk-communication-clarity/001-research-comm
 cite dead: specs/sk-communication/006-sk-communication-clarity/001-research-communication-context/tasks.md:130 -> AGENTS.md:397
 cite dead: specs/sk-communication/006-sk-communication-clarity/003-root-doc-and-repo-rules/baselines/seam-assignment.md:85 -> AGENTS.md:399
 cite dead: specs/sk-communication/006-sk-communication-clarity/003-root-doc-and-repo-rules/baselines/seam-assignment.md:86 -> AGENTS.md:487
-cite dead: specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/021-visual-upgrade-research/research/lineages/luna/deep-research-strategy.md:65 -> specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library/library/details/index.md:5
+cite dead: specs/sk-design/chart/001-sk-create-chart/021-visual-upgrade-research/research/lineages/luna/deep-research-strategy.md:65 -> specs/sk-design/chart/001-sk-create-chart/020-external-reference-library/library/details/index.md:5
 cite dead: specs/sk-doc/055-governance-doc-alignment/research/root-doc-staleness/lineages/1789357391666-zngraa-staleness/iterations/iteration-001.md:14 -> AGENTS.md:372
 cite dead: specs/sk-doc/055-governance-doc-alignment/research/root-doc-staleness/lineages/1789357391666-zngraa-staleness/iterations/iteration-001.md:22 -> AGENTS.md:303
 cite dead: specs/sk-doc/055-governance-doc-alignment/research/root-doc-staleness/lineages/1789357391666-zngraa-staleness/iterations/iteration-001.md:22 -> AGENTS.md:463

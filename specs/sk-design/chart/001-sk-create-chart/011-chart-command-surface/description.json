@@ -1,0 +1,27 @@
+{
+  "level": "2",
+  "specFolder": "sk-design/chart/001-sk-create-chart/011-chart-command-surface",
+  "description": "`sk-doc` routes fifteen workflow packets, and fourteen of them have their own slash command",
+  "keywords": [
+    "sk-doc",
+    "routes",
+    "fifteen",
+    "workflow",
+    "packets",
+    "fourteen",
+    "them",
+    "own",
+    "slash",
+    "command"
+  ],
+  "lastUpdated": "2026-12-31T12:29:11.649Z",
+  "specId": "011",
+  "folderSlug": "chart-command-surface",
+  "parentChain": [
+    "sk-design",
+    "chart",
+    "001-sk-create-chart"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

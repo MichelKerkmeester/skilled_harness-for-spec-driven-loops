@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/chart/001-sk-create-chart/012-chart-hover-and-pointer-states/010-corpus-expansion-and-gallery/002-restyle-and-richer-data",
+  "spec_folder": "sk-design/chart/001-sk-create-chart/012-chart-hover-and-pointer-states/010-corpus-expansion-and-gallery/002-restyle-and-richer-data",
+  "parent_id": "sk-design/chart/001-sk-create-chart/012-chart-hover-and-pointer-states/010-corpus-expansion-and-gallery",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "restyle and richer data",
+      "twenty one templates carry figures labelled demo",
+      "restyle and richer data plan",
+      "restyle and richer data tasks",
+      "restyle and richer data acceptance criteria",
+      "restyle and richer data implementation summary"
+    ],
+    "key_topics": [
+      "restyle",
+      "richer",
+      "data",
+      "twenty",
+      "one",
+      "templates",
+      "carry",
+      "figures",
+      "labelled",
+      "demo",
+      "plan",
+      "tasks"
+    ],
+    "importance_tier": "normal",
+    "status": "draft",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md"
+    ],
+    "entities": [],
+    "causal_summary": "All 21 templates print `Source: demo figures`, and the numbers behind them are placeholder-grade",
+    "created_at": "2026-09-06T06:26:44Z",
+    "last_save_at": "2026-12-31T12:29:12.317Z",
+    "save_lineage": "same_pass",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:b83ccb2049c079f8672f0a1d4e819d4afcbd2268c73202ee9784c4ee0d27b553",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "a077f3508767eff3966550d28cce518b5329e42aaf20cfbf134574c0e0107c47",
+      "plan.md": "a9d3f4621b6629ae21234147d02a49d8de6b91d8ea257c69aad10c165e77ef0d",
+      "tasks.md": "4d1fb57335d1a3e34389d10cc2cb8935381a0f66c2f03892d32aa9de03b91607",
+      "implementation-summary.md": "2bb75f5a8071d2df8684a7ab6c0a75df71ac1e91e9c8110a4f835a94d30a69b2"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

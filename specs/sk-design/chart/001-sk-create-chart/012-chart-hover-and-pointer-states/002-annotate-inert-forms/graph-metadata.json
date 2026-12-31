@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/chart/001-sk-create-chart/012-chart-hover-and-pointer-states/002-annotate-inert-forms",
+  "spec_folder": "sk-design/chart/001-sk-create-chart/012-chart-hover-and-pointer-states/002-annotate-inert-forms",
+  "parent_id": "sk-design/chart/001-sk-create-chart/012-chart-hover-and-pointer-states",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "annotate inert forms",
+      "six chart forms already print every value they",
+      "annotate inert forms plan",
+      "annotate inert forms tasks",
+      "annotate inert forms acceptance criteria",
+      "annotate inert forms implementation summary"
+    ],
+    "key_topics": [
+      "annotate",
+      "inert",
+      "forms",
+      "six",
+      "chart",
+      "already",
+      "print",
+      "every",
+      "value",
+      "plan",
+      "tasks",
+      "acceptance"
+    ],
+    "importance_tier": "normal",
+    "status": "draft",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md",
+      "scripts/README.md"
+    ],
+    "entities": [],
+    "causal_summary": "`progress-single`, `unit-ring`, `unit-grid`, `independent-percentages`, `bar-columns` and `bar-rows` each print every value they encode beside the mark that carries it, so none of them needs a hover card",
+    "created_at": "2026-09-05T16:03:55Z",
+    "last_save_at": "2026-12-31T12:29:12.217Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:95f3859e91ef685c38fbd84fa681d0c1e25d9d44230e408d62f473d1d4d20009",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "0dad25395580ebf9553590d4873d549a30d178cfa9bf990895741bc24a495000",
+      "plan.md": "ec57213a8ec6c3221a91f41495c11ca4ba1437091255bd71024cae138a7639f1",
+      "tasks.md": "e25d6f5cd4c902378ad1878579c3c265831c21df72cfd2e10659f7fbfc312754",
+      "implementation-summary.md": "148cfc57716479ec6162c3f8a1af3c1fcbdad0675a8b59f92ed3690255ce3308"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

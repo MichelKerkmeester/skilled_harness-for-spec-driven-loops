@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/chart/001-sk-create-chart/030-mutation-suite",
+  "spec_folder": "sk-design/chart/001-sk-create-chart/030-mutation-suite",
+  "parent_id": "sk-design/chart/001-sk-create-chart",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "mutation suite",
+      "the corpus check is 3 435 lines forty",
+      "mutation suite plan",
+      "mutation suite tasks",
+      "mutation suite acceptance criteria",
+      "packet goal",
+      "durable directive",
+      "completion criteria",
+      "goal binding",
+      "mutation suite implementation summary"
+    ],
+    "key_topics": [
+      "mutation",
+      "suite",
+      "corpus",
+      "check",
+      "lines",
+      "forty",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "packet",
+      "goal"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      ".github/workflows/chart-corpus.yml",
+      ".opencode/skills/sk-design/sk-design-chart/scripts/tests/corpus-mutations.test.cjs",
+      ".opencode/skills/sk-design/sk-design-chart/scripts/check-corpus.cjs",
+      ".opencode/skills/sk-design/sk-design-chart/scripts/tests/apply-design-md.test.cjs"
+    ],
+    "entities": [],
+    "causal_summary": "The corpus check is 3,435 lines, forty-two families and about 7,300 assertions, and it is the",
+    "created_at": "2026-09-09T20:01:11Z",
+    "last_save_at": "2026-12-31T12:29:12.491Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:e52a06f7a10aa0bb6b698b072a28fb19396e90d411fa7866a59a2f52bc01ad41",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "d13936ef73a54730ba70c23354077b7a9a3e5043ac6751454ffd473c7750116f",
+      "plan.md": "18a1f44e8f789cc3e469d761b0ca779fb9a4562b0ff344f651aa5d713754e57e",
+      "tasks.md": "1cbfe935969198aa7b09147b930374e25afe13b43bc7006811f9439d6d3896d9",
+      "implementation-summary.md": "e88f496e11f3b9a6f63629826c0f1f064f990bff3095523892da1156d487d941"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

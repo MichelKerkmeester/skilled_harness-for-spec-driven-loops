@@ -1,0 +1,26 @@
+{
+  "level": "2",
+  "specFolder": "sk-design/chart/001-sk-create-chart/035-median-and-ladder-correction",
+  "description": "Two geometry fixes shipped on the strength of my own reading of the captures, because the packet",
+  "keywords": [
+    "two",
+    "geometry",
+    "shipped",
+    "strength",
+    "own",
+    "reading",
+    "captures",
+    "because",
+    "packet"
+  ],
+  "lastUpdated": "2026-12-31T12:29:11.719Z",
+  "specId": "035",
+  "folderSlug": "median-and-ladder-correction",
+  "parentChain": [
+    "sk-design",
+    "chart",
+    "001-sk-create-chart"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

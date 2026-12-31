@@ -147,7 +147,7 @@ one, and the proof is a replayed request rather than a configuration row.
 | `.opencode/skills/sk-design-md-generator/` | Move | Becomes a mode under the hub |
 | `.opencode/skills/sk-doc/sk-create-chart/`, `sk-create-diagram/` | Move | Become modes under the hub |
 | Both hubs' routing surfaces | Modify | Registry, router, ROUTER.md, graph metadata, description, SKILL.md, command metadata, leaf manifests |
-| `specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/` | Move | Becomes `001-sk-create-chart` under this parent |
+| `specs/sk-design/chart/001-sk-create-chart/` | Move | Became phase 1 of this parent, now in the chart track |
 
 ### The constraint the operator chose
 
@@ -167,9 +167,7 @@ path and matches by exact blob hash.
 
 | Phase | Folder | Focus | Status |
 |-------|--------|-------|--------|
-| 1 | `001-sk-create-chart/` | The chart corpus packet, filed under the hub that owns its skill. Not authored here: moved | Complete |
 | 2 | `002-hub-and-fundamentals/` | `sk-design` becomes a hub with one mode, built from content the root already owns | Complete |
-| 3 | `003-md-generator-as-mode/` | The md generator returns as a mode, 7,942 files moved as renames | Complete |
 | 4 | `004-chart-and-diagram-cutover/` | Chart and diagram leave `sk-doc` for `sk-design`, both hubs edited together | Complete |
 | 5 | `005-closure-and-routing-proof/` | The baseline replayed from the closing state, the daemon rebuilt, the packet measured | Complete |
 | 6 | `006-design-mode-and-command-rename/` | The two moved modes take the hub's name and their commands move to the `/design:` surface, bound to the design agent | Complete |
@@ -181,6 +179,8 @@ path and matches by exact blob hash.
 | 12 | `012-template-screenshots/` | A rendered picture of every form the two canvas modes ship | Complete |
 | 13 | `013-fix-sk-design-for-compiled-routing/` | sk-design becomes the seventh compiled-routing hub, compiled from the live four-mode registry | Complete |
 | 14 | `014-typed-handoff-shadow-pilot/` | Two live routing defects fixed, then a shadow-only typed-handoff pilot measured against a frozen baseline | Draft |
+
+Phases 1 and 3 stand in the track of their own mode: `specs/sk-design/chart/001-sk-create-chart/` and `specs/sk-design/md-generator/002-md-generator-as-mode/`.
 
 ### Two constraints this packet reversed on operator instruction
 

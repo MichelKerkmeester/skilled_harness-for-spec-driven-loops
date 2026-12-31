@@ -1,0 +1,30 @@
+{
+  "level": "3",
+  "specFolder": "sk-design/chart/001-sk-create-chart/006-playbook-and-closeout",
+  "description": "Nothing yet states what this skill doing its job looks like, so nothing can tell a later reader whether a change broke it",
+  "keywords": [
+    "nothing",
+    "states",
+    "skill",
+    "doing",
+    "job",
+    "looks",
+    "like",
+    "tell",
+    "later",
+    "reader",
+    "whether",
+    "change",
+    "broke"
+  ],
+  "lastUpdated": "2026-12-31T12:29:11.617Z",
+  "specId": "006",
+  "folderSlug": "playbook-and-closeout",
+  "parentChain": [
+    "sk-design",
+    "chart",
+    "001-sk-create-chart"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

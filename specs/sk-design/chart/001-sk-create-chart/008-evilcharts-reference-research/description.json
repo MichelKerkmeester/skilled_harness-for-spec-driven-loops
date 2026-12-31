@@ -1,0 +1,26 @@
+{
+  "level": "3",
+  "specFolder": "sk-design/chart/001-sk-create-chart/008-evilcharts-reference-research",
+  "description": "The mode ships twenty templates, three colour systems and a corpus validator",
+  "keywords": [
+    "mode",
+    "ships",
+    "twenty",
+    "templates",
+    "three",
+    "colour",
+    "systems",
+    "corpus",
+    "validator"
+  ],
+  "lastUpdated": "2026-12-31T12:29:11.630Z",
+  "specId": "008",
+  "folderSlug": "evilcharts-reference-research",
+  "parentChain": [
+    "sk-design",
+    "chart",
+    "001-sk-create-chart"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

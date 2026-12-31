@@ -1,0 +1,28 @@
+{
+  "level": "2",
+  "specFolder": "sk-design/chart/001-sk-create-chart/012-chart-hover-and-pointer-states/010-corpus-expansion-and-gallery/005-closure-and-proof",
+  "description": "Four children changed the corpus from twenty-one forms with placeholder figures to twenty-six with",
+  "keywords": [
+    "four",
+    "children",
+    "changed",
+    "corpus",
+    "twenty-one",
+    "forms",
+    "placeholder",
+    "figures",
+    "twenty-six"
+  ],
+  "lastUpdated": "2026-12-31T12:29:11.667Z",
+  "specId": "005",
+  "folderSlug": "closure-and-proof",
+  "parentChain": [
+    "sk-design",
+    "chart",
+    "001-sk-create-chart",
+    "012-chart-hover-and-pointer-states",
+    "010-corpus-expansion-and-gallery"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

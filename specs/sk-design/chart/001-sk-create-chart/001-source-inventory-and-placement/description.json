@@ -1,0 +1,23 @@
+{
+  "level": "3",
+  "specFolder": "sk-design/chart/001-sk-create-chart/001-source-inventory-and-placement",
+  "description": "The source repository is already shaped like a skill",
+  "keywords": [
+    "source",
+    "repository",
+    "already",
+    "shaped",
+    "like",
+    "skill"
+  ],
+  "lastUpdated": "2026-12-31T12:29:11.610Z",
+  "specId": "001",
+  "folderSlug": "source-inventory-and-placement",
+  "parentChain": [
+    "sk-design",
+    "chart",
+    "001-sk-create-chart"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

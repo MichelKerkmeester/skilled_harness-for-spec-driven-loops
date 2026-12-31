@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/chart/001-sk-create-chart/027-evilcharts-style-reference",
+  "spec_folder": "sk-design/chart/001-sk-create-chart/027-evilcharts-style-reference",
+  "parent_id": "sk-design/chart/001-sk-create-chart",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "evilcharts style reference",
+      "the packet carries one style reference the stock",
+      "evilcharts style reference plan",
+      "evilcharts style reference tasks",
+      "evilcharts style reference acceptance criteria",
+      "packet goal",
+      "durable directive",
+      "completion criteria",
+      "goal binding",
+      "evilcharts style reference implementation summary"
+    ],
+    "key_topics": [
+      "evilcharts",
+      "style",
+      "reference",
+      "packet",
+      "carries",
+      "one",
+      "stock",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "goal"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      ".opencode/skills/sk-design/sk-design-chart/SKILL.md"
+    ],
+    "entities": [],
+    "causal_summary": "The packet carries one Style Reference, the stock it was derived from",
+    "created_at": "2026-09-09T16:24:27Z",
+    "last_save_at": "2026-12-31T12:29:12.474Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:55c32f08bfdd1e661d0dd5632205bd8dbd29dfe5024f0d16550226c44c66efa5",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "1e637d94a58e39faacbaf93846b512dfe12c7a2252d5db03611dccb1e805fc33",
+      "plan.md": "34b5e223983444134d63b8608dc237668aea5270c261aa8c23aa2ca255f1550e",
+      "tasks.md": "a7dc51c2023efdb4f8d623461b969c41f946537983f00b255f38100126d75670",
+      "implementation-summary.md": "e6ca682a3fa75b372468c87d3636d2fadac453c9f86f6000cf53d6d0a9f33a0f"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

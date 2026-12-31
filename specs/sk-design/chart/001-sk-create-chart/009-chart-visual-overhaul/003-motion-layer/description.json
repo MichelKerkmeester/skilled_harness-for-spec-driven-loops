@@ -1,0 +1,25 @@
+{
+  "level": "2",
+  "specFolder": "sk-design/chart/001-sk-create-chart/009-chart-visual-overhaul/003-motion-layer",
+  "description": "`grep -rn 'prefers-reduced-motion' assets/` over the corpus returns nothing, and so does a search",
+  "keywords": [
+    "grep",
+    "prefers-reduced-motion",
+    "assets",
+    "corpus",
+    "returns",
+    "nothing",
+    "search"
+  ],
+  "lastUpdated": "2026-12-31T12:29:11.636Z",
+  "specId": "003",
+  "folderSlug": "motion-layer",
+  "parentChain": [
+    "sk-design",
+    "chart",
+    "001-sk-create-chart",
+    "009-chart-visual-overhaul"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

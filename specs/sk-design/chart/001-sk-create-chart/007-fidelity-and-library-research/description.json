@@ -1,0 +1,21 @@
+{
+  "level": "3",
+  "specFolder": "sk-design/chart/001-sk-create-chart/007-fidelity-and-library-research",
+  "description": "Three reference overviews start at `## 0",
+  "keywords": [
+    "three",
+    "reference",
+    "overviews",
+    "start"
+  ],
+  "lastUpdated": "2026-12-31T12:29:11.626Z",
+  "specId": "007",
+  "folderSlug": "fidelity-and-library-research",
+  "parentChain": [
+    "sk-design",
+    "chart",
+    "001-sk-create-chart"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

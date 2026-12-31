@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/chart/001-sk-create-chart/009-chart-visual-overhaul/001-visual-proof-and-forks",
+  "spec_folder": "sk-design/chart/001-sk-create-chart/009-chart-visual-overhaul/001-visual-proof-and-forks",
+  "parent_id": "sk-design/chart/001-sk-create-chart/009-chart-visual-overhaul",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "chart chrome proof",
+      "stroke weight fork",
+      "chart glow fork",
+      "chart visual decision record",
+      "chart chrome proof plan",
+      "stroke weight comparison",
+      "glow layer comparison",
+      "chart chrome proof tasks",
+      "fork comparison tasks",
+      "chart decision tasks",
+      "visual proof and forks acceptance criteria",
+      "packet goal"
+    ],
+    "key_topics": [
+      "chart",
+      "chrome",
+      "proof",
+      "stroke",
+      "weight",
+      "fork",
+      "glow",
+      "visual",
+      "decision",
+      "record",
+      "plan",
+      "comparison"
+    ],
+    "importance_tier": "important",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "decision-record.md",
+      "implementation-summary.md",
+      "scratch/forks/stroke-weight.html",
+      "scratch/chrome-before.txt",
+      "scratch/validator-after.txt",
+      "scratch/validator-before.txt",
+      "scratch/shots/daily-line-before.png",
+      "scratch/shots/bar-columns-before.png",
+      "scratch/shots/stroke-weight-sheet.png",
+      "scratch/shots/daily-line-after.png"
+    ],
+    "entities": [],
+    "causal_summary": "Twenty templates share one visual register, so any chrome change is a twenty-file change",
+    "created_at": "2026-09-03T08:02:24.685Z",
+    "last_save_at": "2026-12-31T12:29:12.099Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "decision-record.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:e43aa8585359e86f08265b403765edd4f0faa16e1baf0c1a3338cfb82b14438f",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "e6fa23961ab7d279e4516842a96372a2d8707d509acbba387f4ec846a187f046",
+      "plan.md": "4a500ea40c8aa0f23180f14bdf58cabd3322295aacaeecd677325593d633d558",
+      "tasks.md": "a39dec368e47c152d8c21b307c115eedffcb2624b1a6c628dd00a1bd199bcbed",
+      "decision-record.md": "a39939ee8d6e17553163d054c56a87978606b47ccd14d5113c342170022a0db6",
+      "implementation-summary.md": "c01309379eac02f2636e2c9998f3514a3484dc3f7f146236031fa445845c4a0c"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

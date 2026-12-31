@@ -46,7 +46,7 @@ Read: specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelli
 
 ## specs/sk-design/hub-and-global/020-chart-and-diagram-review
 Sentence: Establish a verdict for each of the chart and diagram modes through a four-iteration deep review run on two models.
-Read: specs/sk-design/hub-and-global/020-chart-and-diagram-review/spec.md, specs/sk-design/hub-and-global/020-chart-and-diagram-review/001-chart-review/spec.md, specs/sk-design/hub-and-global/020-chart-and-diagram-review/002-diagram-review/spec.md
+Read: specs/sk-design/hub-and-global/020-chart-and-diagram-review/spec.md, specs/sk-design/chart/002-chart-review/spec.md, specs/sk-design/diagram/002-diagram-review/spec.md
 
 ## specs/sk-doc/authoring-modes-and-playbooks/005-skill-readability-refinement/002-system-cli-orchestration
 Sentence: Read every in-scope system-cli-orchestration doc file by file and refine it for readability, layout and structure with no claim changed, so the skill meets its sk-doc template and the parent rubric.
