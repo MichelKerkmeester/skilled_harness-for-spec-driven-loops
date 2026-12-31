@@ -1,0 +1,20 @@
+/* ───────────────────────────────────────────────────────────────────
+   MODULE: Board Progress Bar
+   ─────────────────────────────────────────────────────────────────── */
+
+/* The share that is done. The words beside it carry the number, so the bar is hidden from a
+   screen reader. */
+.meter {
+  display: block;
+  height: var(--meter-height);
+  border-radius: var(--corner-badge);
+  overflow: hidden;
+  background: var(--chart-track);
+}
+
+.meter i {
+  display: block;
+  height: 100%;
+  border-radius: var(--corner-badge);
+  background: var(--success);
+}

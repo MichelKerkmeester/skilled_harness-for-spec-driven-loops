@@ -1,0 +1,156 @@
+/* ───────────────────────────────────────────────────────────────────
+   MODULE: Board Bar
+   ─────────────────────────────────────────────────────────────────── */
+
+/* The bar at the top: the name of the board and the four views. It stays in place while the
+   page scrolls. */
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  border-bottom: 1px solid var(--list-hairline);
+  background: var(--background-base);
+}
+
+.bar > div,
+main {
+  max-width: var(--page-width);
+  margin: 0 auto;
+  padding: 0 var(--page-gutter);
+}
+
+main {
+  padding-top: var(--space-20);
+  padding-bottom: var(--space-64);
+}
+
+.bar > div {
+  display: flex;
+  align-items: center;
+  gap: var(--space-24);
+  /* One pixel is left for the line under the bar. */
+  height: calc(var(--bar-clear) - 1px);
+}
+
+.board-name {
+  min-width: 0;
+  overflow: hidden;
+  font: var(--pane-title);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ───── Views ───── */
+
+nav {
+  --tab-line: 2px;
+  /* The space beside each word, which is also the part of the tab a finger hits. */
+  --tab-inset: var(--space-16);
+  display: flex;
+  height: 100%;
+  margin: 0 calc(-1 * var(--space-16)) 0 auto;
+}
+
+nav a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-6);
+  padding: 0 var(--tab-inset);
+  color: var(--text-label);
+  white-space: nowrap;
+}
+
+nav a:focus-visible {
+  outline-offset: calc(-1 * var(--focus-gap));
+}
+
+/* The line under the open view. It is always there and only takes a colour, so nothing moves. */
+nav a::after {
+  content: "";
+  position: absolute;
+  inset: auto var(--tab-inset) 0;
+  height: var(--tab-line);
+  border-radius: var(--corner-hairline);
+}
+
+nav a[aria-current] {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+nav a[aria-current]::after {
+  background: var(--accent-text);
+}
+
+@media (hover: hover) {
+  nav a:hover {
+    color: var(--text-primary);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  nav a {
+    transition:
+      background-color var(--feedback),
+      color var(--feedback);
+  }
+}
+
+/* ───── Narrower windows ───── */
+
+/* The bar follows the window on a desktop, because the Kanban board does too. */
+@media (min-width: 961px) {
+  .bar > div {
+    max-width: none;
+  }
+}
+
+@media (max-width: 960px) {
+  .board-name {
+    display: none;
+  }
+
+  nav {
+    margin: 0 auto;
+  }
+}
+
+@media (max-width: 620px) {
+  main {
+    padding-top: var(--space-12);
+  }
+
+  nav {
+    --tab-inset: var(--space-4);
+    width: 100%;
+    margin: 0;
+  }
+
+  nav a {
+    flex: 1 1 auto;
+  }
+}
+
+@media (max-width: 400px) {
+  nav a {
+    gap: var(--space-2);
+    padding: 0 var(--space-2);
+    font: var(--metadata);
+  }
+
+  nav .count {
+    padding: 0 var(--space-4);
+  }
+}
+
+@media (max-width: 350px) {
+  .bar > div {
+    padding: 0 var(--space-6);
+  }
+
+  nav a {
+    white-space: normal;
+  }
+}

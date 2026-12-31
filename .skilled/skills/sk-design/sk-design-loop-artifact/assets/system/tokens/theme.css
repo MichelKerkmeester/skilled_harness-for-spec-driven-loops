@@ -1,0 +1,119 @@
+/* ───────────────────────────────────────────────────────────────────
+   MODULE: Board Theme
+   ───────────────────────────────────────────────────────────────────
+
+   Section Index:
+   1. APPEARANCE        2. SURFACES          3. EDGES
+   4. TEXT              5. STATES            6. TYPOGRAPHY
+   7. MORE CONTRAST
+   ─────────────────────────────────────────────────────────────────── */
+
+/* The second tier: what each value means. Every part reads these roles. Light and dark stand
+   together in one light-dark() value, so a role can never exist in one of the two only.
+   A theme stored with a board overrides these names. */
+
+/* ═══════════════════════════════════════════════════════════════════
+   1. APPEARANCE - The system decides, unless the page names one
+   ═══════════════════════════════════════════════════════════════════ */
+:root {
+  color-scheme: light dark;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   2. SURFACES - What stands behind the words
+   ═══════════════════════════════════════════════════════════════════ */
+:root {
+  /* The page itself. */
+  --background-base: light-dark(var(--palette-paper-page), var(--palette-warm-ink));
+  /* Cards, the panel and the rows of a roadmap group. */
+  --background-raised: light-dark(var(--palette-white), var(--palette-warm-obsidian));
+  --background-hover: light-dark(var(--palette-paper-hover), var(--palette-warm-hover));
+  /* Counts and tags. */
+  --surface-primary: light-dark(var(--palette-paper-badge), var(--palette-warm-graphite));
+  /* A row or button while it is pressed, and a switch that is on. */
+  --surface-selected: light-dark(var(--palette-paper-selected), var(--palette-warm-selected));
+  /* The unfilled rest of a progress bar and the line of a roadmap group. */
+  --chart-track: light-dark(var(--palette-paper-track), var(--palette-iron));
+  /* The shade over the page while the panel is open. */
+  --scrim: var(--palette-black-30);
+  /* The surface an icon stands on. A part that paints its own surface sets it again, so the
+     inside of an icon always has the colour behind it. */
+  --face: var(--background-base);
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   3. EDGES - Hairlines first, one shadow for what floats
+   ═══════════════════════════════════════════════════════════════════ */
+:root {
+  --surface-border: light-dark(var(--palette-black-17), var(--palette-white-19));
+  --border-strong: light-dark(var(--palette-black-50), var(--palette-white-36));
+  /* The line between two rows of one list. */
+  --list-hairline: light-dark(var(--palette-paper-selected), var(--palette-warm-hairline));
+  /* The panel is the only part that floats above the page. */
+  --floating: 0 10px 18px light-dark(var(--palette-black-20), var(--palette-black-60));
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   4. TEXT - Four inks, from what must be read to what may be skipped
+   ═══════════════════════════════════════════════════════════════════ */
+:root {
+  /* Names, titles and button words. */
+  --text-primary: light-dark(var(--palette-warm-ink), var(--palette-white));
+  /* Notes and other text that is read as a sentence. */
+  --text-row: light-dark(var(--palette-slate), var(--palette-mist));
+  --text-label: light-dark(var(--palette-paper-grey), var(--palette-ash));
+  /* Numbers, dates and folders, which a reader may skip. */
+  --text-tertiary: light-dark(var(--palette-paper-grey), var(--palette-smoke));
+  /* Links and the focus ring. Neutral, because a hue is kept for states. */
+  --accent-text: light-dark(var(--palette-warm-graphite), var(--palette-mist));
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   5. STATES - The only hues on the board
+   ═══════════════════════════════════════════════════════════════════ */
+:root {
+  /* In review. */
+  --info: light-dark(var(--palette-paper-blue), var(--palette-blue));
+  /* Done, and every progress bar. */
+  --success: light-dark(var(--palette-paper-green), var(--palette-green));
+  /* Running. The name comes from the Transcriber app, which shares this colour. */
+  --transcribing: light-dark(var(--palette-paper-amber), var(--palette-amber));
+  /* In trouble: a failed check, a stale check or a state that cannot be read. */
+  --destructive-text: light-dark(var(--palette-paper-coral), var(--palette-coral));
+  --on-destructive: light-dark(var(--palette-white), var(--palette-black));
+  /* How much of a state colour goes into the fill behind its word. */
+  --status-fill: 12%;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   6. TYPOGRAPHY - One font, four sizes, two weights
+   ═══════════════════════════════════════════════════════════════════ */
+:root {
+  --font: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  /* The name of a view and the progress count. */
+  --title: 600 var(--text-20) / 1.3 var(--font);
+  /* The title of a section, a question and the panel. */
+  --pane-title: 600 var(--text-16) / 1.4 var(--font);
+  /* Everything a person reads or presses. */
+  --body: 400 var(--text-13) / 1.5 var(--font);
+  /* Counts, dates and folders. */
+  --metadata: 400 var(--text-11) / 1.5 var(--font);
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   7. MORE CONTRAST - Stronger lines for a reader who asks for them
+   ═══════════════════════════════════════════════════════════════════ */
+@media (prefers-contrast: more) {
+  :root {
+    --surface-border: var(--border-strong);
+    --list-hairline: var(--surface-border);
+  }
+}

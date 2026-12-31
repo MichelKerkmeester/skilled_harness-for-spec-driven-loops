@@ -7,7 +7,7 @@ trigger_phrases:
   - "board assets"
 importance_tier: normal
 contextType: reference
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # sk-design-loop-artifact Assets
@@ -28,11 +28,14 @@ The folder holds the look of the board. Two pages are made to be opened. The oth
 |---|---|---|
 | `previews/design-system.html` | Every colour, type size, state and part | Yes |
 | `previews/sample-board.html` | A whole board with sample data and its four views | Yes |
-| `system/tokens.css` | All design values, light and dark | No, source |
-| `system/parts/<name>.css` and `.js` | The style and the script of one part | No, source |
+| [`system/tokens/`](./system/tokens/README.md) | Colours, type, sizes and motion, light and dark | No, source |
+| [`system/atoms/`](./system/atoms/README.md) | The smallest parts: icons, buttons, tags | No, source |
+| [`system/molecules/`](./system/molecules/README.md) | Rows, questions, lists and sections | No, source |
+| [`system/organisms/`](./system/organisms/README.md) | The bar, the panel, a roadmap group, a lane | No, source |
+| [`system/pages/`](./system/pages/README.md) | The four views and the way between them | No, source |
+| [`system/model/`](./system/model/README.md) | The board data as words and lists | No, source |
+| [`system/preview/`](./system/preview/README.md) | What only the two previews use | No, source |
 | `system/shell.html.tmpl` | The frame the generator fills | No, source |
-| `system/specimen.css` and `.js` | What only the design system preview adds | No, source |
-| `system/sample.json` | The made-up work both previews show | No, data |
 | `notes.schema.json` | The shape of `board-notes.json` | No, data |
 
 ---

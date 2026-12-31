@@ -8,7 +8,7 @@ trigger_phrases:
   - "board build refused"
 importance_tier: normal
 contextType: reference
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # Board Command Reference
@@ -105,7 +105,7 @@ One call takes one form. Options of another form are refused.
 { "answer": "local", "theme": { "--success": "light-dark(#1b6e3c, #59d499)" } }
 ```
 
-A key must be a token of `assets/system/tokens.css`. A value must be a hex colour, or `light-dark()` with two of them. A later `set` keeps the theme.
+A key must be a role of `assets/system/tokens/theme.css`. A value must be a hex colour, or `light-dark()` with two of them. A later `set` keeps the theme.
 
 ---
 

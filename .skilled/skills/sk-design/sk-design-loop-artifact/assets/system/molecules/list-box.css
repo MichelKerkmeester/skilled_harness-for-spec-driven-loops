@@ -1,0 +1,40 @@
+/* ───────────────────────────────────────────────────────────────────
+   MODULE: Board List Box
+   ─────────────────────────────────────────────────────────────────── */
+
+/* The two frames a list stands in, and what they say when they hold nothing. */
+
+/* One sentence in place of an empty list. */
+.empty {
+  padding: var(--space-12) var(--space-16);
+  color: var(--text-label);
+}
+
+/* The same for a whole view. */
+.empty-page {
+  padding: var(--space-48) var(--space-16);
+  text-align: center;
+}
+
+.empty-page .button {
+  margin-top: var(--space-16);
+}
+
+.box {
+  --face: var(--background-raised);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--corner-card);
+  background: var(--background-raised);
+  overflow: hidden;
+}
+
+/* A list without a box. Its text lines up with the title above it. */
+.plain > * {
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.box > * + *,
+.plain > * {
+  border-top: 1px solid var(--list-hairline);
+}

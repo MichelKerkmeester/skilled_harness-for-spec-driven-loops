@@ -5,470 +5,3872 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Progress board</title>
 <style>
-:root{color-scheme:light dark;--zoom:1.1;
---background-base:light-dark(#faf8f6,#0f0d0b);--background-raised:light-dark(#fff,#181513);--background-hover:light-dark(#f1edea,#1c1916);
---surface-primary:light-dark(#ece7e3,#201c19);--surface-selected:light-dark(#e6e0db,#26221f);--surface-border:light-dark(#0000002b,#ffffff30);--border-strong:light-dark(#00000080,#ffffff5c);--list-hairline:light-dark(#e6e0db,#24201e);
---text-primary:light-dark(#0f0d0b,#fff);--text-row:light-dark(#2f3031,#e6e6e6);--text-label:light-dark(#595b5d,#9c9c9d);--text-tertiary:light-dark(#595b5d,#98999a);--accent-text:light-dark(#201c19,#e6e6e6);
---info:light-dark(#116594,#56c2ff);--success:light-dark(#1b6e3c,#59d499);--transcribing:light-dark(#855600,#ffc531);--destructive-text:light-dark(#a61b12,#ff6363);--on-destructive:light-dark(#fff,#000);--chart-track:light-dark(#d2ccc7,#454647);--scrim:#0000004d;
---status-fill:12%;--floating:0 10px 18px light-dark(#0003,#0009);
---title:600 calc(20px*var(--zoom))/1.3 var(--font);--pane-title:600 calc(16px*var(--zoom))/1.4 var(--font);--body:400 calc(13px*var(--zoom))/1.5 var(--font);--metadata:400 calc(11px*var(--zoom))/1.5 var(--font);--font:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
---control:42px;--row:44px;--corner-badge:6px;--corner-button:8px;--corner-card:12px;--corner-dialog:16px;--feedback:.12s;--reveal:.2s;--face:var(--background-base);
---corner-hairline:1px;--meter-height:6px;--bar-clear:56px;--rail-width:2px;--page-width:1680px;--dialog-width:480px}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-@media(pointer:coarse){:root{--control:44px}}
-@media(prefers-contrast:more){:root{--surface-border:var(--border-strong);--list-hairline:var(--surface-border)}}
+/* ───────────────────────────────────────────────────────────────────
+   MODULE: Board Palette
+   ───────────────────────────────────────────────────────────────────
 
-*{box-sizing:border-box}
-html{scroll-padding-top:112px;-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--background-base);color:var(--text-primary);font:var(--body);overflow-wrap:anywhere;-webkit-tap-highlight-color:transparent}
-button,select{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0;padding:0;text-align:left}
-a{color:var(--accent-text);text-decoration:none}[hidden]{display:none!important}
-:focus-visible{outline:2px solid var(--accent-text);outline-offset:2px;border-radius:var(--corner-button)}
-:root[data-pointer] :focus-visible{outline:none}
-nav a:focus-visible,.row:focus-visible,.tg:focus-visible,.more:focus-visible{outline-offset:-2px}main:focus{outline:none}
-:root:not([data-pointer]) .here:focus-visible{outline:2px solid var(--accent-text);outline-offset:2px;border-radius:var(--corner-button)}
-h1,h2,h3,p,ul,dl,dd{margin:0;padding:0;list-style:none}strong{font-weight:600}
-h1{font:var(--pane-title)}h2,h3{font:var(--body);font-weight:600}
-.soft{color:var(--text-label)}.facts,.n{font:var(--metadata);color:var(--text-tertiary);font-variant-numeric:tabular-nums}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.bar{position:sticky;top:0;z-index:5;background:var(--background-base);border-bottom:1px solid var(--list-hairline)}
-.bar>div,main{max-width:var(--page-width);margin:0 auto;padding:0 24px}
-.bar>div{display:flex;align-items:center;gap:24px;height:55px}
-.name{font:var(--pane-title);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-nav{display:flex;margin:0 -16px 0 auto;height:100%}
-nav a{position:relative;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 16px;color:var(--text-label);white-space:nowrap}
-nav a::after{content:"";position:absolute;inset:auto 16px 0;height:2px;border-radius:var(--corner-hairline)}
-nav a[aria-current]{color:var(--text-primary);font-weight:600}nav a[aria-current]::after{background:var(--accent-text)}
-nav .n,.tag{font:var(--metadata);display:inline-flex;align-items:center;min-height:calc(20px*var(--zoom));padding:0 8px;border-radius:var(--corner-badge);background:var(--surface-primary);color:var(--text-primary);white-space:nowrap}
-.tag.bad{color:var(--destructive-text);background:color-mix(in srgb,var(--destructive-text) var(--status-fill),transparent)}
-main{padding-top:20px;padding-bottom:64px}
-.sym{width:16px;height:16px;flex:none;margin-top:3px;fill:var(--face);stroke:var(--text-tertiary);stroke-width:1.5}
-.sym .f{stroke:none}.sym .k{fill:none;stroke-width:1.6;stroke-linecap:round}
-.sym.running{stroke:var(--transcribing)}.sym.running .f{fill:var(--transcribing)}.sym.review{stroke:var(--info)}.sym.ask-mark{stroke:var(--accent-text)}.sym.review .f{fill:var(--info)}
-.sym.done{stroke:var(--success)}.sym.done .d{stroke:none;fill:color-mix(in srgb,var(--success) 22%,var(--face))}
-.sym.bad .f{fill:var(--destructive-text)}.sym.bad .k{stroke:var(--on-destructive)}
-.caret{width:12px;height:12px;flex:none;fill:none;stroke:var(--text-label);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}.name-of[data-open]>.caret,.less .caret{transform:rotate(180deg)}
-.btn{display:inline-flex;text-align:center;align-items:center;justify-content:center;gap:8px;font-weight:600;color:var(--text-primary);min-height:var(--control);border:1px solid var(--surface-border);border-radius:var(--corner-button);background:var(--background-raised);padding:0 14px}
-.btn[aria-pressed=true]{background:var(--surface-selected);border-color:var(--border-strong)}
-.btn[aria-pressed=true]::before{content:"✓"}
-.btn.text{background:none;border-color:transparent;color:var(--text-label)}
-@media(hover:hover){nav a:hover,.btn:hover{color:var(--text-primary)}.btn:hover{background:var(--background-hover)}}
-@media(prefers-reduced-motion:no-preference){.btn,nav a{transition:background-color var(--feedback),color var(--feedback)}.caret{transition:transform var(--reveal)}}
-@media(max-width:960px){.name{display:none}nav{margin:0 auto}}
-@media(max-width:620px){html{scroll-padding-top:136px}.bar>div,main{padding-left:16px;padding-right:16px}main{padding-top:12px}
-nav{width:100%;margin:0}nav a{flex:1 1 auto;padding:0 4px}nav a::after{inset:auto 4px 0}}
-@media(max-width:400px){nav a{font:var(--metadata);gap:2px;padding:0 2px}nav .n{padding:0 4px}}
-@media(max-width:350px){.bar>div{padding:0 6px}nav a{white-space:normal}}
-@media(min-width:961px){.bar>div,main{padding-inline:44px}.bar>div{max-width:none}}
-section{margin-bottom:32px}
-h2{display:flex;gap:8px;align-items:baseline;margin-bottom:8px}.t1>h2{font:var(--pane-title)}.t3>h2{color:var(--text-row)}.sub-h{margin:0 0 8px;color:var(--text-label)}
-.t3:not(section)>h2{font:var(--pane-title)}
-.fact>p:first-child{font-weight:600}
-.made{display:flex;align-items:baseline;justify-content:space-between;gap:2px 12px}.made .facts{flex:none;white-space:nowrap}
-.ask p:not(.facts),.row .soft,.kcard .soft,.fact .soft,.stop .note{color:var(--text-row)}
-.ask a,.links{gap:8px;font:var(--metadata)}
-.ask a .caret,.kids a.more .caret,dialog .btn .caret{transform:rotate(-90deg)}
-.ask:focus,.ask.here{outline-offset:-2px}
-.t3 .fact{display:grid;gap:2px}
-.under{margin:-4px 0 8px}
-.box{background:var(--background-raised);border:1px solid var(--surface-border);border-radius:var(--corner-card);--face:var(--background-raised);overflow:hidden}
-.box>*+*,.plain>*{border-top:1px solid var(--list-hairline)}
-.row,.ask,.fact,.empty{padding:12px 16px}.plain>*{padding-left:0;padding-right:0}
-.ask{display:flex;flex-direction:column;background:var(--background-raised);border:1px solid var(--surface-border);border-radius:var(--corner-card);gap:8px;padding:16px}
-.ask h3{font:var(--pane-title)}
-.ask p{margin:0}
-.ask a{display:inline-flex;align-items:center;min-height:var(--control);margin:auto 0 -8px;color:var(--text-label);padding-top:4px;border-top:1px solid var(--list-hairline);justify-content:space-between;gap:8px;font:var(--metadata)}
-.empty{color:var(--text-label)}
-.row{position:relative;isolation:isolate;display:grid;grid-template-columns:16px minmax(0,1fr) fit-content(45%);gap:2px 10px;width:100%;min-height:var(--row)}
-.row::before{content:"";position:absolute;inset:0;z-index:-1}.plain .row::before{inset:0 -10px;border-radius:var(--corner-button)}
-.sub{grid-column:2/-1}.end{font:var(--metadata);align-self:baseline;text-align:right;color:var(--text-label)}.end.bad{color:var(--destructive-text)}
-.t{font-weight:600}
-.more{display:flex;align-items:center;gap:8px;width:100%;min-height:var(--row);padding:0 16px;color:var(--text-label)}.plain>.more{padding:0}
-.questions{display:grid;gap:12px}
-.questions>.more,.questions>.empty{grid-column:1/-1;padding-inline:0}
-.row:active::before,.more:active{background:var(--surface-selected)}
-@media(hover:hover){.row:hover::before,.more:hover{background:var(--background-hover)}.row:hover,.more:hover{--face:var(--background-hover)}
-.more:hover,.ask a:hover{color:var(--text-primary)}.ask a:hover{text-decoration:underline;text-underline-offset:4px}.more:hover .caret{stroke:var(--text-primary)}}
-@media(prefers-reduced-motion:no-preference){.more{transition:background-color var(--feedback),color var(--feedback)}}
-@media(max-width:620px){
-.row{grid-template-columns:16px minmax(0,1fr)}.row>.end{grid-column:2;text-align:left}.row>span:empty{display:none}
-}
-.tags{display:flex;flex-wrap:wrap;gap:4px 6px;justify-content:flex-end}
-.tools{display:flex;flex-wrap:wrap;gap:8px;min-height:var(--control);margin-bottom:12px;align-items:center}
-.tools h1{margin-right:auto;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;min-width:0;font:var(--title)}
-.pop{position:relative;display:flex;align-items:center;min-width:0}
-select{min-height:var(--control);border:1px solid var(--surface-border);border-radius:var(--corner-button);background:var(--background-raised);padding:0 14px;appearance:none;width:100%;max-width:280px;padding-right:34px;font-weight:600;text-overflow:ellipsis}
-.pop .caret{position:absolute;right:12px;pointer-events:none}
-dialog{position:fixed;margin:0;inset:0 0 0 auto;width:min(var(--dialog-width),100%);height:100%;max-height:100%;max-width:100%;border:0;border-left:1px solid var(--surface-border);padding:0;background:var(--background-raised);--face:var(--background-raised);color:var(--text-primary);box-shadow:var(--floating);overscroll-behavior:contain}
-dialog::backdrop{background:var(--scrim)}
-dialog .top{position:sticky;top:0;z-index:2;background:var(--background-raised);display:flex;justify-content:space-between;align-items:center;gap:16px;padding:7px 16px 7px 24px;border-bottom:1px solid var(--list-hairline)}
-.mk{display:inline-flex;gap:8px}
-dialog .top .mk.bad{color:var(--destructive-text)}
-dialog .body{padding:24px 24px 32px}dialog h2{font:var(--pane-title);display:block}
-.links{position:relative;display:flex;align-items:center;flex-wrap:wrap;gap:0 20px;padding-inline:var(--indent) var(--inset)}
-.links a,.folder{display:inline-flex;align-items:center;min-height:var(--row);max-width:100%}
-.folder{text-decoration:underline;text-underline-offset:3px}
-.path,.folder,dd .facts{white-space:pre-wrap;user-select:text}
-/* the press area reaches past the text, so the row keeps its normal height */
-dd .folder{display:inline-block;min-height:0;padding-block:10px;margin-block:-10px}
-dl{display:grid;grid-template-columns:104px minmax(0,1fr);gap:8px 12px;margin:24px 0}dt{color:var(--text-label)}
-@media(pointer:coarse){select{font-size:16px}}
-@media(prefers-reduced-motion:no-preference){dialog[open]{animation:in var(--reveal) ease-out}@keyframes in{from{opacity:0;transform:translateX(24px)}}}
-@media(max-width:760px){.tools h1{width:100%}}
-@media(max-width:620px){
-dialog{inset:auto 0 0;width:100%;height:auto;max-height:85dvh;border:0;border-radius:var(--corner-dialog) var(--corner-dialog) 0 0}@keyframes in{from{opacity:0;transform:translateY(24px)}}
-.pop{flex:1}select{max-width:none}}
-@media(max-width:400px){.tools .btn{padding:0 10px}}
+   Section Index:
+   1. SURFACES          2. INKS              3. STATE HUES
+   4. VEILS
+   ─────────────────────────────────────────────────────────────────── */
 
-.meter{display:block;height:var(--meter-height);border-radius:6px;overflow:hidden;background:var(--chart-track)}.meter i{display:block;height:100%;border-radius:6px;background:var(--success)}
-.head,.two{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:16px 32px;align-items:start}
-.head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 40px;align-items:center;padding:8px 0 20px;border-bottom:1px solid var(--list-hairline)}
-.lead{font:var(--title);display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:10px}
-.lead span{font:var(--title)}
-.breakdown{display:flex;align-items:center;flex-wrap:wrap;gap:0 12px;min-height:var(--control);color:var(--text-label);font:var(--metadata)}
-.breakdown:empty{display:none}
-.breakdown a{display:inline-flex;align-items:center;gap:6px;min-height:var(--control)}
-.breakdown a[href$="/trouble"]{color:var(--destructive-text)}
-.breakdown a:hover{text-decoration:underline;text-underline-offset:4px}
-.breakdown>span{margin-left:auto}
-.context{display:grid;gap:6px}.now{color:var(--text-row);font:var(--pane-title)}.now strong{margin-right:4px;color:var(--text-primary);display:none}
-.two{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:0 32px;align-items:start;border-top:1px solid var(--surface-border);padding-top:20px}
-.two:has(>div:empty){display:block}.two:not(:has(section)),.urgent:empty{display:none}
-.two .row .t{font-weight:400}
-.two .end{font-variant-numeric:tabular-nums}
-.progress .meter{height:8px}
-.urgent{display:grid;align-items:start;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 24px;margin-top:24px}
-.urgent>section:only-child{grid-column:1/-1}
-.urgent h2{font:var(--pane-title);margin-bottom:12px}
-.urgent h2 .n{background:var(--surface-primary);padding:2px 7px;border-radius:var(--corner-badge);color:var(--text-row)}
-#trouble:has(.row) h2{color:var(--destructive-text)}
-.urgent .row{grid-template-columns:16px minmax(0,1fr);gap:4px 8px;padding-block:14px}
-.urgent .row .end{grid-column:2;text-align:left}
-.urgent .row .facts{margin-top:2px}
-#decide h2{display:inline-flex;margin-right:12px}
-#decide .under{display:inline-block}
-@media(min-width:961px){.title{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.two>div:first-child .row{padding-block:8px}.two>div:first-child .sub{grid-column:2}}
-@media(max-width:960px){
-.two,.head{grid-template-columns:minmax(0,1fr)}
-.head{gap:12px}.two{gap:0}.head .context{gap:4px}
-.urgent{grid-template-columns:repeat(2,minmax(0,1fr))}
-.urgent #decide{grid-column:1/-1}
-.urgent .questions{grid-template-columns:repeat(2,minmax(0,1fr))}
+/* The first tier: raw values with no meaning attached. theme.css names what each one is for.
+   A part never reads a --palette value, so a colour can change its role in one place. The dark
+   steps are those of the Skilled Transcriber app, the paper steps are their light counterparts. */
+
+/* ═══════════════════════════════════════════════════════════════════
+   1. SURFACES - Warm greys, from the page up to a selected row
+   ═══════════════════════════════════════════════════════════════════ */
+:root {
+  /* WARM SURFACES  ────────────────────────────────────────────────── */
+  --palette-warm-ink: #0f0d0b;
+  --palette-warm-obsidian: #181513;
+  --palette-warm-hover: #1c1916;
+  --palette-warm-graphite: #201c19;
+  --palette-warm-hairline: #24201e;
+  --palette-warm-selected: #26221f;
+
+  /* PAPER SURFACES  ───────────────────────────────────────────────── */
+  --palette-paper-page: #faf8f6;
+  --palette-paper-hover: #f1edea;
+  --palette-paper-badge: #ece7e3;
+  --palette-paper-selected: #e6e0db;
+  --palette-paper-track: #d2ccc7;
 }
-@media(max-width:620px){
-.urgent{grid-template-columns:minmax(0,1fr);margin-top:16px}
-.urgent .questions{grid-template-columns:minmax(0,1fr)}
-.head{padding:0 0 12px;gap:4px}
-.now{font:var(--body)}.now strong{display:inline}
-.breakdown{column-gap:12px;font:var(--metadata)}
-.breakdown>span{margin-left:0}
+
+/* ═══════════════════════════════════════════════════════════════════
+   2. INKS - Neutral greys for words and lines
+   ═══════════════════════════════════════════════════════════════════ */
+:root {
+  --palette-white: #fff;
+  --palette-mist: #e6e6e6;
+  --palette-ash: #9c9c9d;
+  /* The lowest grey that keeps 4.5 to 1 on every dark surface. */
+  --palette-smoke: #98999a;
+  /* The same limit on paper. */
+  --palette-paper-grey: #595b5d;
+  --palette-iron: #454647;
+  --palette-slate: #2f3031;
+  --palette-black: #000;
 }
-.group{--inset:20px;--rail:calc(var(--inset) + 9px);--indent:calc(var(--inset) + 32px);--gap:12px;position:relative}
-.group:not(:last-child){padding-bottom:var(--gap)}
-.tg{position:relative;display:grid;grid-template-columns:20px minmax(0,1fr) fit-content(42%) 120px 100px;gap:4px 12px;align-items:center;width:100%;min-height:56px;padding:8px var(--inset);background:var(--background-raised);--face:var(--background-raised)}
-.name-of .facts{display:inline-block;min-width:36px}
-.stop:focus-visible,.kids .more:focus-visible{outline-offset:-2px}
-.stop .note:empty{display:none}
-.stop .end{grid-column:-2;grid-row:1}
-.kids .empty,.kids .more{position:relative;padding-inline:var(--indent) var(--inset)}
-.stop{position:relative;display:grid;grid-template-columns:20px 72px minmax(0,4fr) minmax(0,6fr) minmax(156px,20%);gap:0 12px;align-items:baseline;width:100%;min-height:var(--row);padding:11px var(--inset)}
-.stop>.sym,.tg>.sym{position:relative;z-index:1;justify-self:center;align-self:start}
-.group:not(:last-child)::after,.stop::after,.tg::after,.kids>.more::after,.links::after,.kids .empty::after{content:"";position:absolute;left:var(--rail);top:0;bottom:0;width:var(--rail-width);background:var(--chart-track);pointer-events:none}
-.group:not(:last-child)::after{top:auto;height:var(--gap)}
-.stop.done::after,.tg.done::after,.group.full::after,.group.full :is(.more,.links)::after{background:var(--success)}
-.group:first-child>.tg::after{top:50%}.group:last-child>.tg[aria-expanded=false]::after,.group:last-child:has(.kids>.empty:first-child)>.tg::after{bottom:50%}.group:last-child .stop.last::after{bottom:calc(100% - 22px)}
-.tg>.sym{align-self:center;margin:0;width:20px;height:20px}
-.name-of{display:flex;align-items:center;gap:8px;min-width:0}.tg>.facts{text-align:right}
-.stop,.tg,.kids .more{border-radius:var(--corner-button)}
-.group:last-child .links::after,.group:last-child .kids .empty::after{display:none}.group:last-child .asked:has(+.empty)::after{bottom:50%}
-.stop .t{font-weight:400}.stop.live .t{font-weight:600}.asked{color:var(--text-primary)!important}
-.kids .more .sym{position:absolute;left:calc(var(--inset) + 2px);z-index:1;margin:0}
-.kids .links .more{width:auto;padding:0}
-.route{position:sticky;top:var(--bar-clear);z-index:3;display:flex;overflow:auto;background:var(--background-base);padding:4px 0 12px;margin-bottom:16px;border-bottom:1px solid var(--list-hairline)}
-.route a{flex:1 0 108px;display:grid;grid-template-columns:minmax(0,1fr);gap:6px;padding:8px;border-radius:var(--corner-button);outline-offset:-2px;min-width:0;min-height:44px}
-.route a:hover{background:var(--background-hover)}
-.route .facts{display:flex;align-items:center;gap:6px}.fraction{margin-left:auto}.route .sym{margin:0}
-.route .label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
-html:has(.route){scroll-padding-top:184px}
-.stop:active,.tg:active{background:var(--surface-selected)}
-@media(hover:hover){.stop:hover,.tg:hover{background:var(--background-hover)}.stop:hover,.tg:hover{--face:var(--background-hover)}.tg:hover .caret{stroke:var(--text-primary)}}
-@media(prefers-reduced-motion:no-preference){.tg,.stop{transition:background-color var(--feedback),color var(--feedback)}}
-@media(min-width:621px){.name-of .facts{min-width:84px}}
-@media(min-width:961px){.stop:has(.note:empty) .t{grid-column:3/5}}
-@media(max-width:960px){
-.tg{grid-template-columns:20px minmax(0,1fr) fit-content(42%) 100px}.tg .meter{display:none}
-.stop{grid-template-columns:20px 72px minmax(0,1fr) auto}.stop .note{grid-column:3/-1;grid-row:2}.stop .end{grid-column:4;grid-row:1}
+
+/* ═══════════════════════════════════════════════════════════════════
+   3. STATE HUES - Rationed colours, each one marks a state
+   ═══════════════════════════════════════════════════════════════════ */
+:root {
+  /* ON DARK  ──────────────────────────────────────────────────────── */
+  --palette-blue: #56c2ff;
+  --palette-green: #59d499;
+  --palette-amber: #ffc531;
+  --palette-coral: #ff6363;
+
+  /* ON PAPER  ─────────────────────────────────────────────────────── */
+  /* Darker steps of the same hues, because the bright ones cannot be read on white. */
+  --palette-paper-blue: #116594;
+  --palette-paper-green: #1b6e3c;
+  --palette-paper-amber: #855600;
+  --palette-paper-coral: #a61b12;
 }
-@media(max-width:760px){
-.tg{grid-template-columns:20px minmax(0,1fr) auto;padding:10px var(--inset)}.tg .tags{grid-column:2/-1;grid-row:2;justify-content:flex-start}.tg .tags:empty{display:none}
+
+/* ═══════════════════════════════════════════════════════════════════
+   4. VEILS - Black and white at an opacity, for edges and shade
+   ═══════════════════════════════════════════════════════════════════ */
+:root {
+  /* An edge in a veil keeps its contrast on every surface it crosses. */
+  --palette-black-17: #0000002b;
+  --palette-black-20: #0003;
+  --palette-black-30: #0000004d;
+  --palette-black-50: #00000080;
+  --palette-black-60: #0009;
+  --palette-white-19: #ffffff30;
+  --palette-white-36: #ffffff5c;
 }
-@media(max-width:620px){
-.group{--inset:16px}
-.stop{grid-template-columns:20px auto minmax(0,1fr)}.stop>.t{grid-column:2/-1}.stop .note{grid-column:2/-1}.stop .num{grid-column:2;grid-row:3}.stop .end{grid-column:3;grid-row:3;text-align:left}
-.route a{flex-basis:40px;padding:4px;gap:4px}
-.route .facts{justify-content:center;gap:2px;flex-wrap:wrap}
-.route .label,.route .fraction{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
-.route .sym{width:12px;height:12px}
-html:has(.route){scroll-padding-top:150px}
-.route{padding-bottom:6px;margin-bottom:12px}
+
+/* ───────────────────────────────────────────────────────────────────
+   MODULE: Board Theme
+   ───────────────────────────────────────────────────────────────────
+
+   Section Index:
+   1. APPEARANCE        2. SURFACES          3. EDGES
+   4. TEXT              5. STATES            6. TYPOGRAPHY
+   7. MORE CONTRAST
+   ─────────────────────────────────────────────────────────────────── */
+
+/* The second tier: what each value means. Every part reads these roles. Light and dark stand
+   together in one light-dark() value, so a role can never exist in one of the two only.
+   A theme stored with a board overrides these names. */
+
+/* ═══════════════════════════════════════════════════════════════════
+   1. APPEARANCE - The system decides, unless the page names one
+   ═══════════════════════════════════════════════════════════════════ */
+:root {
+  color-scheme: light dark;
 }
-@media(max-width:400px){
-.tg{column-gap:8px}.tg>.facts{max-width:82px}
+
+:root[data-theme="light"] {
+  color-scheme: light;
 }
-.board{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px;align-items:start}
-.col{grid-column:span 3;min-width:0;--tone:var(--text-label);--lane:color-mix(in srgb,var(--tone) 8%,var(--background-base));--face:var(--lane);background:var(--lane);border-radius:var(--corner-card);padding:0 8px 8px}
-.col.running{--tone:var(--transcribing)}.col.unknown{--tone:var(--destructive-text)}
-.col.review{--tone:var(--info)}.col.done{--tone:var(--success)}
-.lane-head{position:sticky;top:var(--bar-clear);z-index:2;background:var(--lane);border-radius:var(--corner-card) var(--corner-card) 0 0;margin:0 -8px;padding:10px 10px 8px}
-.col h2{align-items:center;gap:8px;margin:0;color:var(--tone);font:var(--metadata);font-weight:600}
-.lane-note{margin-top:4px;color:var(--text-label);font:var(--metadata)}
-.lane-label{display:flex;align-items:center;gap:6px;border-radius:var(--corner-badge);padding:3px 8px;background:color-mix(in srgb,var(--tone) var(--status-fill),var(--lane));color:var(--text-primary)}
-.lane-label .sym{margin:0;fill:none}.lane-label .review{stroke:var(--tone)}.lane-label .review .f{fill:var(--tone)}
-.col ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,244px),1fr));gap:8px}
-.col .more{grid-column:1/-1;border-radius:var(--corner-button);padding:0 8px}
-.kcard{background:var(--background-raised);border:1px solid var(--surface-border);border-radius:var(--corner-button);--face:var(--background-raised);height:100%;display:flex;flex-direction:column;gap:4px;width:100%;padding:12px}
-.col:focus{outline:none}
-.kcard:hover{border-color:var(--border-strong)}.kcard .facts{margin-top:auto;padding-top:2px}.kcard .facts+.facts{margin-top:-4px;padding:0}
-.col.open .kcard{padding:8px 10px;gap:2px;min-height:44px}
-.col.open .kcard .facts{padding-top:0}
-.flag{display:flex;gap:6px;color:var(--destructive-text)}.col .empty{padding:8px}
-.pick{display:none}.none{padding:48px 16px;text-align:center}.none .btn{margin-top:16px}
-.kcard:active{background:var(--surface-selected)}
-@media(hover:hover){.kcard:hover{background:var(--background-hover)}.kcard:hover{--face:var(--background-hover)}}
-@media(prefers-reduced-motion:no-preference){.kcard{transition:background-color var(--feedback),color var(--feedback)}}
-@media(max-width:960px){
-.board{gap:12px}.board:has(.unknown) .col:is(.running,.review){grid-column:span 3}.col.unknown{grid-column:1/-1!important}}
-@media(max-width:620px){
-.board{display:flex;flex-direction:column;gap:12px;align-items:stretch}.lane-head{position:static}
-.pick{display:flex;gap:4px;position:sticky;top:var(--bar-clear);z-index:3;background:var(--background-base);padding:8px 0}.pick .btn{flex:1 0 auto;padding:4px 2px;gap:0;flex-direction:column;font:var(--metadata);font-weight:600}.pick .n{line-height:1.2}
-.col ul{grid-template-columns:minmax(0,1fr)}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
 }
-@media(max-width:350px){.pick{margin-inline:-12px}}
-/* kanban on a desktop: one row of lanes that work passes through from left to right, as wide as the page. Lanes never wrap, the board scrolls sideways when they do not fit. */
-@media(min-width:961px){
-main:has(.board){max-width:none}
-.board{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(280px,1fr);gap:12px}
-.board>.col{grid-column:auto}.board>.open{order:1}.board>.running{order:2}.board>.review{order:3}.board>.unknown{order:4}.board>.done{order:5}
-.col ul{grid-template-columns:minmax(0,1fr)}
+
+/* ═══════════════════════════════════════════════════════════════════
+   2. SURFACES - What stands behind the words
+   ═══════════════════════════════════════════════════════════════════ */
+:root {
+  /* The page itself. */
+  --background-base: light-dark(var(--palette-paper-page), var(--palette-warm-ink));
+  /* Cards, the panel and the rows of a roadmap group. */
+  --background-raised: light-dark(var(--palette-white), var(--palette-warm-obsidian));
+  --background-hover: light-dark(var(--palette-paper-hover), var(--palette-warm-hover));
+  /* Counts and tags. */
+  --surface-primary: light-dark(var(--palette-paper-badge), var(--palette-warm-graphite));
+  /* A row or button while it is pressed, and a switch that is on. */
+  --surface-selected: light-dark(var(--palette-paper-selected), var(--palette-warm-selected));
+  /* The unfilled rest of a progress bar and the line of a roadmap group. */
+  --chart-track: light-dark(var(--palette-paper-track), var(--palette-iron));
+  /* The shade over the page while the panel is open. */
+  --scrim: var(--palette-black-30);
+  /* The surface an icon stands on. A part that paints its own surface sets it again, so the
+     inside of an icon always has the colour behind it. */
+  --face: var(--background-base);
 }
-/* only where the lanes do not fit, because a scrolling board cannot keep its lane headers in view */
-@media(min-width:961px) and (max-width:1243px){.board{overflow-x:auto;margin-inline:-44px;padding:0 44px 16px;scroll-padding-inline:44px}.board .lane-head{position:static}}
-@media(min-width:961px) and (max-width:1535px){.board:has(.unknown){overflow-x:auto;margin-inline:-44px;padding:0 44px 16px;scroll-padding-inline:44px}.board:has(.unknown) .lane-head{position:static}}
-.log h2{font:var(--pane-title);margin-bottom:12px}
-.log h2 .n{background:var(--surface-primary);padding:2px 7px;border-radius:var(--corner-badge);color:var(--text-row)}
-.log .questions{grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr))}
-.log .ask{padding:20px;gap:12px}
-.log .t3{border-top:1px solid var(--surface-border);padding-top:20px}
-.history{columns:3;column-gap:32px}
-.history section{break-inside:avoid;margin-bottom:24px}
-@media(max-width:960px){
-.history{columns:2}
+
+/* ═══════════════════════════════════════════════════════════════════
+   3. EDGES - Hairlines first, one shadow for what floats
+   ═══════════════════════════════════════════════════════════════════ */
+:root {
+  --surface-border: light-dark(var(--palette-black-17), var(--palette-white-19));
+  --border-strong: light-dark(var(--palette-black-50), var(--palette-white-36));
+  /* The line between two rows of one list. */
+  --list-hairline: light-dark(var(--palette-paper-selected), var(--palette-warm-hairline));
+  /* The panel is the only part that floats above the page. */
+  --floating: 0 10px 18px light-dark(var(--palette-black-20), var(--palette-black-60));
 }
-@media(max-width:620px){
-.history{columns:1}
+
+/* ═══════════════════════════════════════════════════════════════════
+   4. TEXT - Four inks, from what must be read to what may be skipped
+   ═══════════════════════════════════════════════════════════════════ */
+:root {
+  /* Names, titles and button words. */
+  --text-primary: light-dark(var(--palette-warm-ink), var(--palette-white));
+  /* Notes and other text that is read as a sentence. */
+  --text-row: light-dark(var(--palette-slate), var(--palette-mist));
+  --text-label: light-dark(var(--palette-paper-grey), var(--palette-ash));
+  /* Numbers, dates and folders, which a reader may skip. */
+  --text-tertiary: light-dark(var(--palette-paper-grey), var(--palette-smoke));
+  /* Links and the focus ring. Neutral, because a hue is kept for states. */
+  --accent-text: light-dark(var(--palette-warm-graphite), var(--palette-mist));
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   5. STATES - The only hues on the board
+   ═══════════════════════════════════════════════════════════════════ */
+:root {
+  /* In review. */
+  --info: light-dark(var(--palette-paper-blue), var(--palette-blue));
+  /* Done, and every progress bar. */
+  --success: light-dark(var(--palette-paper-green), var(--palette-green));
+  /* Running. The name comes from the Transcriber app, which shares this colour. */
+  --transcribing: light-dark(var(--palette-paper-amber), var(--palette-amber));
+  /* In trouble: a failed check, a stale check or a state that cannot be read. */
+  --destructive-text: light-dark(var(--palette-paper-coral), var(--palette-coral));
+  --on-destructive: light-dark(var(--palette-white), var(--palette-black));
+  /* How much of a state colour goes into the fill behind its word. */
+  --status-fill: 12%;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   6. TYPOGRAPHY - One font, four sizes, two weights
+   ═══════════════════════════════════════════════════════════════════ */
+:root {
+  --font: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  /* The name of a view and the progress count. */
+  --title: 600 var(--text-20) / 1.3 var(--font);
+  /* The title of a section, a question and the panel. */
+  --pane-title: 600 var(--text-16) / 1.4 var(--font);
+  /* Everything a person reads or presses. */
+  --body: 400 var(--text-13) / 1.5 var(--font);
+  /* Counts, dates and folders. */
+  --metadata: 400 var(--text-11) / 1.5 var(--font);
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   7. MORE CONTRAST - Stronger lines for a reader who asks for them
+   ═══════════════════════════════════════════════════════════════════ */
+@media (prefers-contrast: more) {
+  :root {
+    --surface-border: var(--border-strong);
+    --list-hairline: var(--surface-border);
+  }
+}
+
+/* ───────────────────────────────────────────────────────────────────
+   MODULE: Board Sizes
+   ───────────────────────────────────────────────────────────────────
+
+   Section Index:
+   1. SPACE             2. CORNERS           3. TEXT STEPS
+   4. ICONS AND LINES   5. CONTROLS          6. PAGE
+   ─────────────────────────────────────────────────────────────────── */
+
+/* No length in a part is a free number. It is one of these tokens, or a constant that the part
+   names at its own top. Only a line of one pixel is written out. */
+
+/* ═══════════════════════════════════════════════════════════════════
+   1. SPACE - Steps for gaps, padding and margins
+   ═══════════════════════════════════════════════════════════════════ */
+:root {
+  --space-2: 2px;
+  --space-4: 4px;
+  --space-6: 6px;
+  --space-8: 8px;
+  --space-10: 10px;
+  --space-12: 12px;
+  --space-14: 14px;
+  --space-16: 16px;
+  --space-20: 20px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --space-40: 40px;
+  --space-48: 48px;
+  --space-64: 64px;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   2. CORNERS - A small part takes a small corner
+   ═══════════════════════════════════════════════════════════════════ */
+:root {
+  /* The line under the open tab. */
+  --corner-hairline: 1px;
+  --corner-badge: 6px;
+  /* Buttons, rows and Kanban cards. */
+  --corner-button: 8px;
+  /* Boxes, questions and lanes. */
+  --corner-card: 12px;
+  /* The panel on a phone, where it rises from the bottom. */
+  --corner-dialog: 16px;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   3. TEXT STEPS - The sizes behind the four type roles of theme.css
+   ═══════════════════════════════════════════════════════════════════ */
+:root {
+  /* The steps are those of the Skilled Transcriber app. The board draws them a tenth larger. */
+  --zoom: 1.1;
+  --text-11: calc(11px * var(--zoom));
+  --text-13: calc(13px * var(--zoom));
+  --text-16: calc(16px * var(--zoom));
+  --text-20: calc(20px * var(--zoom));
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   4. ICONS AND LINES - Drawn sizes and strokes
+   ═══════════════════════════════════════════════════════════════════ */
+:root {
+  --icon-small: 12px;
+  --icon: 16px;
+  --icon-large: 20px;
+  --stroke: 1.5;
+  /* The mark inside a filled icon, such as the tick of done. */
+  --stroke-mark: 1.6;
+  --focus-ring: 2px;
+  --focus-gap: 2px;
+  /* The line under a link stands free of the letters that hang below the text. */
+  --underline-gap: 4px;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   5. CONTROLS - Heights a finger or pointer can hit
+   ═══════════════════════════════════════════════════════════════════ */
+:root {
+  --control: 42px;
+  --row: 44px;
+  --badge-height: calc(20px * var(--zoom));
+  /* The room around a count that stands beside a title. */
+  --count-inset: 2px 7px;
+  --meter-height: 6px;
+  /* The line that joins the items of a roadmap group. */
+  --rail-width: 2px;
+}
+
+@media (pointer: coarse) {
+  :root {
+    --control: 44px;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   6. PAGE - Widths, gutters and what the fixed bar covers
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* The breakpoints. A media query cannot read a token, so the parts repeat these numbers:
+   960px  tablet, columns fold together
+   760px  small tablet, tools and tags take their own line
+   620px  phone, one column
+   400px  narrow phone
+   350px  the smallest phone that still has to work */
+:root {
+  --page-width: 1680px;
+  --page-gutter: 24px;
+  --dialog-width: 480px;
+  /* The bar with its line. Whatever sticks to the top stands under it. */
+  --bar-clear: 56px;
+}
+
+@media (max-width: 620px) {
+  :root {
+    --page-gutter: 16px;
+  }
+}
+
+@media (min-width: 961px) {
+  :root {
+    --page-gutter: 44px;
+  }
+}
+
+/* ───────────────────────────────────────────────────────────────────
+   MODULE: Board Motion
+   ───────────────────────────────────────────────────────────────────
+
+   Section Index:
+   1. DURATIONS
+   ─────────────────────────────────────────────────────────────────── */
+
+/* ═══════════════════════════════════════════════════════════════════
+   1. DURATIONS - Short feedback, and none under reduced motion
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* A part writes its transition inside prefers-reduced-motion: no-preference. A reader who asks
+   for less motion then gets the change at once. */
+:root {
+  /* A colour that answers the pointer. */
+  --feedback: 0.12s;
+  /* A part that appears, and an arrow that turns with it. */
+  --reveal: 0.2s;
+}
+/* ───────────────────────────────────────────────────────────────────
+   MODULE: Board Base
+   ─────────────────────────────────────────────────────────────────── */
+
+/* What every element starts from: the browser defaults taken away, the page text and the one
+   focus ring. */
+* {
+  box-sizing: border-box;
+}
+
+html {
+  /* A link to a part of the page stops under the bar, not behind it. */
+  --scroll-clear: 112px;
+  scroll-padding-top: var(--scroll-clear);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--background-base);
+  color: var(--text-primary);
+  font: var(--body);
+  /* A long folder path breaks instead of pushing the page wider than the screen. */
+  overflow-wrap: anywhere;
+  -webkit-tap-highlight-color: transparent;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+dl,
+dd {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+h1 {
+  font: var(--pane-title);
+}
+
+h2,
+h3 {
+  font: var(--body);
+  font-weight: 600;
+}
+
+strong {
+  font-weight: 600;
+}
+
+a {
+  color: var(--accent-text);
+  text-decoration: none;
+}
+
+button,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  background: none;
+  border: 0;
+  padding: 0;
+  text-align: left;
+}
+
+/* A part that sets its own display would otherwise show again while it is hidden. */
+[hidden] {
+  display: none !important;
+}
+
+/* ───── Focus ───── */
+
+:focus-visible {
+  outline: var(--focus-ring) solid var(--accent-text);
+  outline-offset: var(--focus-gap);
+  border-radius: var(--corner-button);
+}
+
+/* The panel script sets data-pointer after a tap and removes it on a key press. */
+:root[data-pointer] :focus-visible {
+  outline: none;
+}
+
+main:focus {
+  outline: none;
+}
+
+/* The part a link led to. It takes focus from a script, so the ring is asked for by name. */
+:root:not([data-pointer]) .is-target:focus-visible {
+  outline: var(--focus-ring) solid var(--accent-text);
+  outline-offset: var(--focus-gap);
+  border-radius: var(--corner-button);
+}
+
+/* ───── Phone ───── */
+
+@media (max-width: 620px) {
+  html {
+    --scroll-clear: 136px;
+  }
+}
+
+/* ───────────────────────────────────────────────────────────────────
+   MODULE: Board Text
+   ─────────────────────────────────────────────────────────────────── */
+
+/* Small text roles that stand inside every other part. */
+.soft {
+  color: var(--text-label);
+}
+
+.facts,
+.count {
+  font: var(--metadata);
+  color: var(--text-tertiary);
+  /* Digits of one width, so a column of numbers and dates lines up. */
+  font-variant-numeric: tabular-nums;
+}
+
+/* Words for a screen reader only. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* ───────────────────────────────────────────────────────────────────
+   MODULE: Board Icons
+   ─────────────────────────────────────────────────────────────────── */
+
+/* A state icon. The ring takes the colour of the state and the inside takes the surface it
+   stands on. It always stands beside its word, so colour is never the only sign. */
+.state-icon {
+  width: var(--icon);
+  height: var(--icon);
+  flex: none;
+  /* Brings the icon level with the first line of the text beside it. */
+  margin-top: 3px;
+  fill: var(--face);
+  stroke: var(--text-tertiary);
+  stroke-width: var(--stroke);
+}
+
+.state-icon .icon-fill {
+  stroke: none;
+}
+
+.state-icon .icon-line {
+  fill: none;
+  stroke-width: var(--stroke-mark);
+  stroke-linecap: round;
+}
+
+/* ───── States ───── */
+
+.state-icon.running {
+  stroke: var(--transcribing);
+}
+
+.state-icon.running .icon-fill {
+  fill: var(--transcribing);
+}
+
+.state-icon.review {
+  stroke: var(--info);
+}
+
+.state-icon.review .icon-fill {
+  fill: var(--info);
+}
+
+.state-icon.done {
+  stroke: var(--success);
+}
+
+/* Done is the most common state, so it is a soft disc and leaves the eye to the others. */
+.state-icon.done .icon-soft {
+  stroke: none;
+  fill: color-mix(in srgb, var(--success) 22%, var(--face));
+}
+
+.state-icon.trouble .icon-fill {
+  fill: var(--destructive-text);
+}
+
+.state-icon.trouble .icon-line {
+  stroke: var(--on-destructive);
+}
+
+.state-icon.question-mark {
+  stroke: var(--accent-text);
+}
+
+/* ───── Arrow ───── */
+
+/* One arrow for everything. It points down on a fold, up when the fold is open and to the
+   right on a link. */
+.caret {
+  width: var(--icon-small);
+  height: var(--icon-small);
+  flex: none;
+  fill: none;
+  stroke: var(--text-label);
+  stroke-width: var(--stroke);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .caret {
+    transition: transform var(--reveal);
+  }
+}
+
+/* ───────────────────────────────────────────────────────────────────
+   MODULE: Board Button
+   ─────────────────────────────────────────────────────────────────── */
+
+/* The one button face, also worn by a link that acts like a button. */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8);
+  min-height: var(--control);
+  padding: 0 var(--space-14);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--corner-button);
+  background: var(--background-raised);
+  color: var(--text-primary);
+  font-weight: 600;
+  text-align: center;
+}
+
+/* A switch that is on says so with a mark as well as a fill. */
+.button[aria-pressed="true"] {
+  background: var(--surface-selected);
+  border-color: var(--border-strong);
+}
+
+.button[aria-pressed="true"]::before {
+  content: "✓";
+}
+
+/* For the lesser of two actions that stand together. */
+.button.quiet {
+  background: none;
+  border-color: transparent;
+  color: var(--text-label);
+}
+
+@media (hover: hover) {
+  .button:hover {
+    color: var(--text-primary);
+    background: var(--background-hover);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .button {
+    transition:
+      background-color var(--feedback),
+      color var(--feedback);
+  }
+}
+
+/* ───────────────────────────────────────────────────────────────────
+   MODULE: Board Tag
+   ─────────────────────────────────────────────────────────────────── */
+
+/* A small pill for a count or a short state, such as "2 in trouble". */
+.tag,
+nav .count {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--badge-height);
+  padding: 0 var(--space-8);
+  border-radius: var(--corner-badge);
+  background: var(--surface-primary);
+  color: var(--text-primary);
+  font: var(--metadata);
+  white-space: nowrap;
+}
+
+/* Only trouble takes a colour. Running and review already have their icon. */
+.tag.trouble {
+  color: var(--destructive-text);
+  background: color-mix(in srgb, var(--destructive-text) var(--status-fill), transparent);
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4) var(--space-6);
+  justify-content: flex-end;
+}
+
+/* ───────────────────────────────────────────────────────────────────
+   MODULE: Board Progress Bar
+   ─────────────────────────────────────────────────────────────────── */
+
+/* The share that is done. The words beside it carry the number, so the bar is hidden from a
+   screen reader. */
+.meter {
+  display: block;
+  height: var(--meter-height);
+  border-radius: var(--corner-badge);
+  overflow: hidden;
+  background: var(--chart-track);
+}
+
+.meter i {
+  display: block;
+  height: 100%;
+  border-radius: var(--corner-badge);
+  background: var(--success);
+}
+
+/* ───────────────────────────────────────────────────────────────────
+   MODULE: Board Select
+   ─────────────────────────────────────────────────────────────────── */
+
+/* The native list of the browser with the face of a button. It keeps the keyboard and phone
+   behaviour people know. */
+.select {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+select {
+  /* Room for the arrow that is drawn over the right end. */
+  --arrow-room: 34px;
+  --widest: 280px;
+  width: 100%;
+  max-width: var(--widest);
+  min-height: var(--control);
+  padding: 0 var(--arrow-room) 0 var(--space-14);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--corner-button);
+  background: var(--background-raised);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  appearance: none;
+}
+
+.select .caret {
+  position: absolute;
+  right: var(--space-12);
+  /* A press on the arrow has to reach the list under it. */
+  pointer-events: none;
+}
+
+/* Safari on a phone zooms the page in when a control has text under 16 pixels. */
+@media (pointer: coarse) {
+  select {
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 620px) {
+  .select {
+    flex: 1;
+  }
+
+  select {
+    max-width: none;
+  }
+}
+
+/* ───────────────────────────────────────────────────────────────────
+   MODULE: Board Item Row
+   ─────────────────────────────────────────────────────────────────── */
+
+/* One item in a list: icon, title, state at the right and two quiet lines below. The whole row
+   is a button that opens the panel. */
+.row {
+  position: relative;
+  /* Keeps the fill below inside this row, behind its text. */
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: var(--icon) minmax(0, 1fr) fit-content(45%);
+  gap: var(--space-2) var(--space-10);
+  width: 100%;
+  min-height: var(--row);
+  padding: var(--space-12) var(--space-16);
+}
+
+.row:focus-visible {
+  outline-offset: calc(-1 * var(--focus-gap));
+}
+
+/* The hover and press fill. It is a layer of its own, so it can reach past the text in a list
+   that has no box. */
+.row::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+
+.plain .row::before {
+  inset: 0 calc(-1 * var(--space-10));
+  border-radius: var(--corner-button);
+}
+
+.item-title {
+  font-weight: 600;
+}
+
+.row-sub {
+  grid-column: 2 / -1;
+}
+
+.row .soft {
+  color: var(--text-row);
+}
+
+.row-end {
+  align-self: baseline;
+  color: var(--text-label);
+  font: var(--metadata);
+  text-align: right;
+}
+
+.row-end.trouble {
+  color: var(--destructive-text);
+}
+
+.row:active::before {
+  background: var(--surface-selected);
+}
+
+@media (hover: hover) {
+  .row:hover {
+    --face: var(--background-hover);
+  }
+
+  .row:hover::before {
+    background: var(--background-hover);
+  }
+}
+
+/* The state moves under the title, so a long title keeps the full width of a phone. */
+@media (max-width: 620px) {
+  .row {
+    grid-template-columns: var(--icon) minmax(0, 1fr);
+  }
+
+  .row > .row-end {
+    grid-column: 2;
+    text-align: left;
+  }
+
+  .row > span:empty {
+    display: none;
+  }
+}
+
+/* ───────────────────────────────────────────────────────────────────
+   MODULE: Board Fact
+   ─────────────────────────────────────────────────────────────────── */
+
+/* A title with a sentence: a decision that was made or a thing that was found. It cannot be
+   pressed, because there is nothing more to show. */
+.fact {
+  padding: var(--space-12) var(--space-16);
+}
+
+.fact > p:first-child {
+  font-weight: 600;
+}
+
+.fact .soft {
+  color: var(--text-row);
+}
+
+.tier-3 .fact {
+  display: grid;
+  gap: var(--space-2);
+}
+
+/* The title of a decision with its date at the right. */
+.decision-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-12);
+}
+
+.decision-line .facts {
+  flex: none;
+  white-space: nowrap;
+}
+
+/* ───────────────────────────────────────────────────────────────────
+   MODULE: Board Fold Button
+   ─────────────────────────────────────────────────────────────────── */
+
+/* "Show 24 more" at the end of a long list. It is as high as a row, so it is as easy to hit. */
+.more {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  width: 100%;
+  min-height: var(--row);
+  padding: 0 var(--space-16);
+  color: var(--text-label);
+}
+
+.more:focus-visible {
+  outline-offset: calc(-1 * var(--focus-gap));
+}
+
+.plain > .more {
+  padding: 0;
+}
+
+.less .caret {
+  transform: rotate(180deg);
+}
+
+.more:active {
+  background: var(--surface-selected);
+}
+
+@media (hover: hover) {
+  .more:hover {
+    --face: var(--background-hover);
+    background: var(--background-hover);
+    color: var(--text-primary);
+  }
+
+  .more:hover .caret {
+    stroke: var(--text-primary);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .more {
+    transition:
+      background-color var(--feedback),
+      color var(--feedback);
+  }
+}
+
+/* ───────────────────────────────────────────────────────────────────
+   MODULE: Board List Box
+   ─────────────────────────────────────────────────────────────────── */
+
+/* The two frames a list stands in, and what they say when they hold nothing. */
+
+/* One sentence in place of an empty list. */
+.empty {
+  padding: var(--space-12) var(--space-16);
+  color: var(--text-label);
+}
+
+/* The same for a whole view. */
+.empty-page {
+  padding: var(--space-48) var(--space-16);
+  text-align: center;
+}
+
+.empty-page .button {
+  margin-top: var(--space-16);
+}
+
+.box {
+  --face: var(--background-raised);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--corner-card);
+  background: var(--background-raised);
+  overflow: hidden;
+}
+
+/* A list without a box. Its text lines up with the title above it. */
+.plain > * {
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.box > * + *,
+.plain > * {
+  border-top: 1px solid var(--list-hairline);
+}
+
+/* ───────────────────────────────────────────────────────────────────
+   MODULE: Board Question
+   ─────────────────────────────────────────────────────────────────── */
+
+/* A decision that waits for the reader: the question, the advice and a link to the group that
+   waits for it. The answer is given in the chat, so the card has no buttons. */
+.questions {
+  display: grid;
+  gap: var(--space-12);
+}
+
+.questions > .more,
+.questions > .empty {
+  grid-column: 1 / -1;
+  padding-inline: 0;
+}
+
+.question {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: var(--space-16);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--corner-card);
+  background: var(--background-raised);
+}
+
+.question:focus,
+.question.is-target {
+  outline-offset: calc(-1 * var(--focus-gap));
+}
+
+.question h3 {
+  font: var(--pane-title);
+}
+
+.question p {
+  margin: 0;
+}
+
+.question p:not(.facts) {
+  color: var(--text-row);
+}
+
+/* Cards in one row are equally high. The link stands at the bottom of each. */
+.question a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+  min-height: var(--control);
+  margin: auto 0 calc(-1 * var(--space-8));
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--list-hairline);
+  color: var(--text-label);
+  font: var(--metadata);
+}
+
+.question a .caret {
+  transform: rotate(-90deg);
+}
+
+@media (hover: hover) {
+  .question a:hover {
+    color: var(--text-primary);
+    text-decoration: underline;
+    text-underline-offset: var(--underline-gap);
+  }
+}
+
+/* ───────────────────────────────────────────────────────────────────
+   MODULE: Board Section
+   ─────────────────────────────────────────────────────────────────── */
+
+/* A titled part of a view. The tier says how loud the title is: 1 for what the reader has to
+   act on, 2 for what is going on now and 3 for the record. */
+section {
+  margin-bottom: var(--space-32);
+}
+
+h2 {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-8);
+  margin-bottom: var(--space-8);
+}
+
+.tier-1 > h2 {
+  font: var(--pane-title);
+}
+
+.tier-3 > h2 {
+  color: var(--text-row);
+}
+
+.tier-3:not(section) > h2 {
+  font: var(--pane-title);
+}
+
+/* A line under the title belongs to the title, so it closes up to it. */
+.under {
+  margin: calc(-1 * var(--space-4)) 0 var(--space-8);
+}
+
+/* ───────────────────────────────────────────────────────────────────
+   MODULE: Board Page Head
+   ─────────────────────────────────────────────────────────────────── */
+
+/* The name of a view with its count, and the controls of that view at the right. */
+.page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+  min-height: var(--control);
+  margin-bottom: var(--space-12);
+}
+
+.page-head h1 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-8);
+  min-width: 0;
+  margin-right: auto;
+  font: var(--title);
+}
+
+@media (max-width: 760px) {
+  .page-head h1 {
+    width: 100%;
+  }
+}
+
+@media (max-width: 400px) {
+  .page-head .button {
+    padding: 0 var(--space-10);
+  }
+}
+
+/* ───────────────────────────────────────────────────────────────────
+   MODULE: Board Bar
+   ─────────────────────────────────────────────────────────────────── */
+
+/* The bar at the top: the name of the board and the four views. It stays in place while the
+   page scrolls. */
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  border-bottom: 1px solid var(--list-hairline);
+  background: var(--background-base);
+}
+
+.bar > div,
+main {
+  max-width: var(--page-width);
+  margin: 0 auto;
+  padding: 0 var(--page-gutter);
+}
+
+main {
+  padding-top: var(--space-20);
+  padding-bottom: var(--space-64);
+}
+
+.bar > div {
+  display: flex;
+  align-items: center;
+  gap: var(--space-24);
+  /* One pixel is left for the line under the bar. */
+  height: calc(var(--bar-clear) - 1px);
+}
+
+.board-name {
+  min-width: 0;
+  overflow: hidden;
+  font: var(--pane-title);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ───── Views ───── */
+
+nav {
+  --tab-line: 2px;
+  /* The space beside each word, which is also the part of the tab a finger hits. */
+  --tab-inset: var(--space-16);
+  display: flex;
+  height: 100%;
+  margin: 0 calc(-1 * var(--space-16)) 0 auto;
+}
+
+nav a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-6);
+  padding: 0 var(--tab-inset);
+  color: var(--text-label);
+  white-space: nowrap;
+}
+
+nav a:focus-visible {
+  outline-offset: calc(-1 * var(--focus-gap));
+}
+
+/* The line under the open view. It is always there and only takes a colour, so nothing moves. */
+nav a::after {
+  content: "";
+  position: absolute;
+  inset: auto var(--tab-inset) 0;
+  height: var(--tab-line);
+  border-radius: var(--corner-hairline);
+}
+
+nav a[aria-current] {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+nav a[aria-current]::after {
+  background: var(--accent-text);
+}
+
+@media (hover: hover) {
+  nav a:hover {
+    color: var(--text-primary);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  nav a {
+    transition:
+      background-color var(--feedback),
+      color var(--feedback);
+  }
+}
+
+/* ───── Narrower windows ───── */
+
+/* The bar follows the window on a desktop, because the Kanban board does too. */
+@media (min-width: 961px) {
+  .bar > div {
+    max-width: none;
+  }
+}
+
+@media (max-width: 960px) {
+  .board-name {
+    display: none;
+  }
+
+  nav {
+    margin: 0 auto;
+  }
+}
+
+@media (max-width: 620px) {
+  main {
+    padding-top: var(--space-12);
+  }
+
+  nav {
+    --tab-inset: var(--space-4);
+    width: 100%;
+    margin: 0;
+  }
+
+  nav a {
+    flex: 1 1 auto;
+  }
+}
+
+@media (max-width: 400px) {
+  nav a {
+    gap: var(--space-2);
+    padding: 0 var(--space-2);
+    font: var(--metadata);
+  }
+
+  nav .count {
+    padding: 0 var(--space-4);
+  }
+}
+
+@media (max-width: 350px) {
+  .bar > div {
+    padding: 0 var(--space-6);
+  }
+
+  nav a {
+    white-space: normal;
+  }
+}
+
+/* ───────────────────────────────────────────────────────────────────
+   MODULE: Board Panel
+   ─────────────────────────────────────────────────────────────────── */
+
+/* The panel with everything about one item. It slides in from the right on a desktop and rises
+   from the bottom on a phone. */
+dialog {
+  --face: var(--background-raised);
+  /* Where the panel comes from. The phone rule below turns it. */
+  --panel-from: translateX(24px);
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: min(var(--dialog-width), 100%);
+  max-width: 100%;
+  height: 100%;
+  max-height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-left: 1px solid var(--surface-border);
+  background: var(--background-raised);
+  color: var(--text-primary);
+  box-shadow: var(--floating);
+  /* The page behind stays still when the panel reaches its end. */
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  background: var(--scrim);
+}
+
+dialog h2 {
+  display: block;
+  font: var(--pane-title);
+}
+
+dialog .button .caret {
+  transform: rotate(-90deg);
+}
+
+/* ───── Head ───── */
+
+.panel-head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-16);
+  /* Seven pixels around the button bring the head almost level with the bar of the page. */
+  padding: 7px var(--space-16) 7px var(--space-24);
+  border-bottom: 1px solid var(--list-hairline);
+  background: var(--background-raised);
+}
+
+.panel-status {
+  display: inline-flex;
+  gap: var(--space-8);
+}
+
+.panel-head .panel-status.trouble {
+  color: var(--destructive-text);
+}
+
+/* ───── Body ───── */
+
+.panel-body {
+  padding: var(--space-24) var(--space-24) var(--space-32);
+}
+
+dl {
+  --name-column: 104px;
+  display: grid;
+  grid-template-columns: var(--name-column) minmax(0, 1fr);
+  gap: var(--space-8) var(--space-12);
+  margin: var(--space-24) 0;
+}
+
+dt {
+  color: var(--text-label);
+}
+
+/* ───── Folder links ───── */
+
+.folder {
+  /* Closer than under other links, because a folder is underlined all the time. */
+  --underline-gap: 3px;
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  min-height: var(--row);
+  text-decoration: underline;
+  text-underline-offset: var(--underline-gap);
+}
+
+/* A path is copied by hand, so it keeps its own spaces and can be selected. */
+.path,
+.folder,
+dd .facts {
+  white-space: pre-wrap;
+  user-select: text;
+}
+
+/* The press area reaches past the text, so the row keeps its normal height. */
+dd .folder {
+  display: inline-block;
+  min-height: 0;
+  margin-block: calc(-1 * var(--space-10));
+  padding-block: var(--space-10);
+}
+
+/* ───── Motion and phone ───── */
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog[open] {
+    animation: panel-in var(--reveal) ease-out;
+  }
+
+  @keyframes panel-in {
+    from {
+      opacity: 0;
+      transform: var(--panel-from);
+    }
+  }
+}
+
+@media (max-width: 620px) {
+  dialog {
+    --panel-from: translateY(24px);
+    inset: auto 0 0;
+    width: 100%;
+    height: auto;
+    max-height: 85dvh;
+    border: 0;
+    border-radius: var(--corner-dialog) var(--corner-dialog) 0 0;
+  }
+}
+
+/* ───────────────────────────────────────────────────────────────────
+   MODULE: Board Roadmap Group
+   ─────────────────────────────────────────────────────────────────── */
+
+/* One group of the roadmap: a head that folds and the items below it, joined by a line that
+   runs through every group without a gap. */
+.group {
+  /* The side space of the head and of every line below it. */
+  --inset: var(--space-20);
+  --mark-column: var(--icon-large);
+  --number-column: 72px;
+  --meter-column: 120px;
+  --count-column: 100px;
+  /* Wide enough for "Check failed, in review" on one line. */
+  --state-column: 156px;
+  /* The line runs through the middle of the icons. */
+  --rail: calc(var(--inset) + (var(--mark-column) - var(--rail-width)) / 2);
+  /* Where the text starts, behind the icon and one gap. */
+  --indent: calc(var(--inset) + var(--mark-column) + var(--space-12));
+  --group-gap: var(--space-12);
+  position: relative;
+}
+
+.group:not(:last-child) {
+  padding-bottom: var(--group-gap);
+}
+
+/* ───── Head ───── */
+
+.group-head {
+  --face: var(--background-raised);
+  position: relative;
+  display: grid;
+  /* Icon, name, tags, progress bar and count. */
+  grid-template-columns: var(--mark-column) minmax(0, 1fr) fit-content(42%) var(--meter-column) var(--count-column);
+  align-items: center;
+  gap: var(--space-4) var(--space-12);
+  width: 100%;
+  /* Higher than an item, so the groups stand out in a long outline. */
+  min-height: 56px;
+  padding: var(--space-8) var(--inset);
+  background: var(--background-raised);
+}
+
+.group-head:focus-visible {
+  outline-offset: calc(-1 * var(--focus-gap));
+}
+
+.group-head > .state-icon {
+  align-self: center;
+  width: var(--icon-large);
+  height: var(--icon-large);
+  margin: 0;
+}
+
+.group-head > .facts {
+  text-align: right;
+}
+
+.group-name {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-width: 0;
+}
+
+/* The numbers take one width, so the names of all groups start on one line. */
+.group-name .facts {
+  --number-room: 36px;
+  display: inline-block;
+  min-width: var(--number-room);
+}
+
+.group-name[data-open] > .caret {
+  transform: rotate(180deg);
+}
+
+/* ───── Items ───── */
+
+.stop {
+  position: relative;
+  display: grid;
+  /* Icon, number, title, note and state. */
+  grid-template-columns:
+    var(--mark-column) var(--number-column) minmax(0, 4fr) minmax(0, 6fr)
+    minmax(var(--state-column), 20%);
+  align-items: baseline;
+  gap: 0 var(--space-12);
+  width: 100%;
+  min-height: var(--row);
+  /* With one line of text this comes to about the height of a row. */
+  padding: 11px var(--inset);
+}
+
+.stop:focus-visible,
+.group-body .more:focus-visible {
+  outline-offset: calc(-1 * var(--focus-gap));
+}
+
+.stop,
+.group-head,
+.group-body .more {
+  border-radius: var(--corner-button);
+}
+
+/* Only an item that runs or is in trouble has a heavy title. */
+.stop .item-title {
+  font-weight: 400;
+}
+
+.stop.is-live .item-title {
+  font-weight: 600;
+}
+
+.stop .note {
+  color: var(--text-row);
+}
+
+.stop .note:empty {
+  display: none;
+}
+
+.stop .row-end {
+  grid-column: -2;
+  grid-row: 1;
+}
+
+/* ───── What else a group holds ───── */
+
+.group-body .empty,
+.group-body .more {
+  position: relative;
+  padding-inline: var(--indent) var(--inset);
+}
+
+.group-body .more .state-icon {
+  position: absolute;
+  left: calc(var(--inset) + (var(--mark-column) - var(--icon)) / 2);
+  z-index: 1;
+  margin: 0;
+}
+
+.group-body a.more .caret {
+  transform: rotate(-90deg);
+}
+
+/* A decision that holds up this group. It has to win from the quiet ink of a fold button. */
+.waiting {
+  color: var(--text-primary) !important;
+}
+
+.links {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-20);
+  padding-inline: var(--indent) var(--inset);
+  font: var(--metadata);
+}
+
+.links a {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  min-height: var(--row);
+}
+
+.group-body .links .more {
+  width: auto;
+  padding: 0;
+}
+
+/* ───── The line ───── */
+
+/* Every row draws its own piece from its top to its bottom. The pieces meet, so the line stays
+   whole at any row height. Icons stand above it. */
+.stop > .state-icon,
+.group-head > .state-icon {
+  position: relative;
+  z-index: 1;
+  justify-self: center;
+}
+
+.stop > .state-icon {
+  align-self: start;
+}
+
+.group:not(:last-child)::after,
+.stop::after,
+.group-head::after,
+.group-body > .more::after,
+.links::after,
+.group-body .empty::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--rail);
+  width: var(--rail-width);
+  background: var(--chart-track);
+  pointer-events: none;
+}
+
+/* The piece in the gap below a group. */
+.group:not(:last-child)::after {
+  top: auto;
+  height: var(--group-gap);
+}
+
+/* What is done is green, so the line shows how far the work has come. */
+.stop.done::after,
+.group-head.done::after,
+.group.is-full::after,
+.group.is-full :is(.more, .links)::after {
+  background: var(--success);
+}
+
+/* The line starts at the first icon and ends at the last one, not at the edge of a row. */
+.group:first-child > .group-head::after {
+  top: 50%;
+}
+
+.group:last-child > .group-head[aria-expanded="false"]::after,
+.group:last-child:has(.group-body > .empty:first-child) > .group-head::after {
+  bottom: 50%;
+}
+
+.group:last-child .stop.is-last::after {
+  bottom: calc(100% - var(--row) / 2);
+}
+
+.group:last-child .links::after,
+.group:last-child .group-body .empty::after {
+  display: none;
+}
+
+.group:last-child .waiting:has(+ .empty)::after {
+  bottom: 50%;
+}
+
+/* ───── Pointer ───── */
+
+.stop:active,
+.group-head:active {
+  background: var(--surface-selected);
+}
+
+@media (hover: hover) {
+  .stop:hover,
+  .group-head:hover {
+    --face: var(--background-hover);
+    background: var(--background-hover);
+  }
+
+  .group-head:hover .caret {
+    stroke: var(--text-primary);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .group-head,
+  .stop {
+    transition:
+      background-color var(--feedback),
+      color var(--feedback);
+  }
+}
+
+/* ───── Narrower windows ───── */
+
+@media (min-width: 621px) {
+  .group-name .facts {
+    --number-room: 84px;
+  }
+}
+
+/* Without a note the title takes the space of the note. */
+@media (min-width: 961px) {
+  .stop:has(.note:empty) .item-title {
+    grid-column: 3 / 5;
+  }
+}
+
+@media (max-width: 960px) {
+  .group-head {
+    grid-template-columns: var(--mark-column) minmax(0, 1fr) fit-content(42%) var(--count-column);
+  }
+
+  /* The count says the same as the bar. */
+  .group-head .meter {
+    display: none;
+  }
+
+  .stop {
+    grid-template-columns: var(--mark-column) var(--number-column) minmax(0, 1fr) auto;
+  }
+
+  .stop .note {
+    grid-column: 3 / -1;
+    grid-row: 2;
+  }
+
+  .stop .row-end {
+    grid-column: 4;
+    grid-row: 1;
+  }
+}
+
+@media (max-width: 760px) {
+  .group-head {
+    grid-template-columns: var(--mark-column) minmax(0, 1fr) auto;
+    padding: var(--space-10) var(--inset);
+  }
+
+  .group-head .tags {
+    grid-column: 2 / -1;
+    grid-row: 2;
+    justify-content: flex-start;
+  }
+
+  .group-head .tags:empty {
+    display: none;
+  }
+}
+
+/* The title comes first on a phone, with the number and the state below it. */
+@media (max-width: 620px) {
+  .group {
+    --inset: var(--space-16);
+  }
+
+  .stop {
+    grid-template-columns: var(--mark-column) auto minmax(0, 1fr);
+  }
+
+  .stop > .item-title,
+  .stop .note {
+    grid-column: 2 / -1;
+  }
+
+  .stop .stop-number {
+    grid-column: 2;
+    grid-row: 3;
+  }
+
+  .stop .row-end {
+    grid-column: 3;
+    grid-row: 3;
+    text-align: left;
+  }
+}
+
+@media (max-width: 400px) {
+  .group-head {
+    column-gap: var(--space-8);
+  }
+
+  .group-head > .facts {
+    /* A long count takes a second line here, which leaves the name more room. */
+    max-width: 82px;
+  }
+}
+
+/* ───────────────────────────────────────────────────────────────────
+   MODULE: Board Route
+   ─────────────────────────────────────────────────────────────────── */
+
+/* The line of groups above the roadmap. It shows the progress of each group and jumps to it. */
+.route {
+  position: sticky;
+  top: var(--bar-clear);
+  z-index: 3;
+  display: flex;
+  margin-bottom: var(--space-16);
+  padding: var(--space-4) 0 var(--space-12);
+  border-bottom: 1px solid var(--list-hairline);
+  background: var(--background-base);
+  overflow: auto;
+}
+
+/* Two fixed bars cover the top of the roadmap, so a jump has to stop lower. */
+html:has(.route) {
+  --scroll-clear: 184px;
+}
+
+.route a {
+  --stop-width: 108px;
+  flex: 1 0 var(--stop-width);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+  min-width: 0;
+  min-height: var(--row);
+  padding: var(--space-8);
+  border-radius: var(--corner-button);
+  outline-offset: calc(-1 * var(--focus-gap));
+}
+
+.route a:hover {
+  background: var(--background-hover);
+}
+
+.route .facts {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+}
+
+.route .state-icon {
+  margin: 0;
+}
+
+.route-count {
+  margin-left: auto;
+}
+
+.route .route-name {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A phone has room for the number and the bar. A screen reader still gets the name. */
+@media (max-width: 620px) {
+  html:has(.route) {
+    --scroll-clear: 150px;
+  }
+
+  .route {
+    margin-bottom: var(--space-12);
+    padding-bottom: var(--space-6);
+  }
+
+  .route a {
+    --stop-width: 40px;
+    gap: var(--space-4);
+    padding: var(--space-4);
+  }
+
+  .route .facts {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-2);
+  }
+
+  .route .route-name,
+  .route .route-count {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .route .state-icon {
+    width: var(--icon-small);
+    height: var(--icon-small);
+  }
+}
+
+/* ───────────────────────────────────────────────────────────────────
+   MODULE: Board Kanban Lane
+   ─────────────────────────────────────────────────────────────────── */
+
+/* One lane of the Kanban board with its cards. The state gives the lane one tone, and the tint,
+   the title and the icon are all made from it. */
+.lane {
+  /* The least width of a card before the lane drops a column. */
+  --card-least: 244px;
+  --tone: var(--text-label);
+  --lane-fill: color-mix(in srgb, var(--tone) 8%, var(--background-base));
+  --face: var(--lane-fill);
+  grid-column: span 3;
+  min-width: 0;
+  padding: 0 var(--space-8) var(--space-8);
+  border-radius: var(--corner-card);
+  background: var(--lane-fill);
+}
+
+.lane.running {
+  --tone: var(--transcribing);
+}
+
+.lane.review {
+  --tone: var(--info);
+}
+
+.lane.unknown {
+  --tone: var(--destructive-text);
+}
+
+.lane.done {
+  --tone: var(--success);
+}
+
+/* The lane picker on a phone moves focus here. The lane is no control, so it has no ring. */
+.lane:focus {
+  outline: none;
+}
+
+/* ───── Head ───── */
+
+/* Stays in view while the cards of a long lane scroll under it. */
+.lane-head {
+  position: sticky;
+  top: var(--bar-clear);
+  z-index: 2;
+  margin: 0 calc(-1 * var(--space-8));
+  padding: var(--space-10) var(--space-10) var(--space-8);
+  border-radius: var(--corner-card) var(--corner-card) 0 0;
+  background: var(--lane-fill);
+}
+
+.lane h2 {
+  align-items: center;
+  gap: var(--space-8);
+  margin: 0;
+  color: var(--tone);
+  font: var(--metadata);
+  font-weight: 600;
+}
+
+.lane-label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  /* The label is a filled pill, so its word needs some room above and below. */
+  padding: 3px var(--space-8);
+  border-radius: var(--corner-badge);
+  background: color-mix(in srgb, var(--tone) var(--status-fill), var(--lane-fill));
+  color: var(--text-primary);
+}
+
+.lane-label .state-icon {
+  margin: 0;
+  fill: none;
+}
+
+.lane-label .review {
+  stroke: var(--tone);
+}
+
+.lane-label .review .icon-fill {
+  fill: var(--tone);
+}
+
+/* What most cards of the lane have in common, said once instead of on every card. */
+.lane-note {
+  margin-top: var(--space-4);
+  color: var(--text-label);
+  font: var(--metadata);
+}
+
+/* ───── Cards ───── */
+
+.lane ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--card-least)), 1fr));
+  gap: var(--space-8);
+}
+
+.lane .empty {
+  padding: var(--space-8);
+}
+
+.lane .more {
+  grid-column: 1 / -1;
+  padding: 0 var(--space-8);
+  border-radius: var(--corner-button);
+}
+
+.card {
+  --face: var(--background-raised);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  width: 100%;
+  height: 100%;
+  padding: var(--space-12);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--corner-button);
+  background: var(--background-raised);
+}
+
+.card .soft {
+  color: var(--text-row);
+}
+
+/* Cards in one row are equally high. The facts stand at the bottom of each. */
+.card .facts {
+  margin-top: auto;
+  padding-top: var(--space-2);
+}
+
+.card .facts + .facts {
+  margin-top: calc(-1 * var(--space-4));
+  padding: 0;
+}
+
+/* Why the card is in trouble. */
+.flag {
+  display: flex;
+  gap: var(--space-6);
+  color: var(--destructive-text);
+}
+
+/* Open work is often the longest lane, so its cards are lower. */
+.lane.open .card {
+  gap: var(--space-2);
+  min-height: var(--row);
+  padding: var(--space-8) var(--space-10);
+}
+
+.lane.open .card .facts {
+  padding-top: 0;
+}
+
+/* ───── Pointer ───── */
+
+.card:hover {
+  border-color: var(--border-strong);
+}
+
+.card:active {
+  background: var(--surface-selected);
+}
+
+@media (hover: hover) {
+  .card:hover {
+    --face: var(--background-hover);
+    background: var(--background-hover);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .card {
+    transition:
+      background-color var(--feedback),
+      color var(--feedback);
+  }
+}
+
+/* ───────────────────────────────────────────────────────────────────
+   MODULE: Board Overview
+   ─────────────────────────────────────────────────────────────────── */
+
+/* The first view. It answers in this order: how far the work is, what needs the reader, what
+   runs now and what has been finished. */
+
+/* ───── How far the work is ───── */
+
+.summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-12) var(--space-40);
+  padding: var(--space-8) 0 var(--space-20);
+  border-bottom: 1px solid var(--list-hairline);
+}
+
+.summary-count {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-12);
+  margin-bottom: var(--space-10);
+  font: var(--title);
+}
+
+.summary-count span {
+  font: var(--title);
+}
+
+/* The bar of the whole board is a little heavier than that of one group. */
+.progress .meter {
+  --meter-height: 8px;
+}
+
+.breakdown {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-12);
+  min-height: var(--control);
+  color: var(--text-label);
+  font: var(--metadata);
+}
+
+.breakdown:empty {
+  display: none;
+}
+
+.breakdown a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6);
+  min-height: var(--control);
+}
+
+.breakdown a[href$="/trouble"] {
+  color: var(--destructive-text);
+}
+
+.breakdown a:hover {
+  text-decoration: underline;
+  text-underline-offset: var(--underline-gap);
+}
+
+.breakdown > span {
+  margin-left: auto;
+}
+
+.summary-text {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.now {
+  color: var(--text-row);
+  font: var(--pane-title);
+}
+
+/* The words "Right now" are only needed on a phone, where this line loses its size. */
+.now strong {
+  display: none;
+  margin-right: var(--space-4);
+  color: var(--text-primary);
+}
+
+/* ───── What needs the reader and what runs ───── */
+
+.urgent {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  gap: 0 var(--space-24);
+  margin-top: var(--space-24);
+}
+
+.urgent > section:only-child {
+  grid-column: 1 / -1;
+}
+
+.urgent h2 {
+  margin-bottom: var(--space-12);
+  font: var(--pane-title);
+}
+
+.urgent h2 .count {
+  padding: var(--count-inset);
+  border-radius: var(--corner-badge);
+  background: var(--surface-primary);
+  color: var(--text-row);
+}
+
+/* The title turns red only when there is trouble. */
+#trouble:has(.row) h2 {
+  color: var(--destructive-text);
+}
+
+/* Three narrow columns, so the state stands under the title as it does on a phone. */
+.urgent .row {
+  grid-template-columns: var(--icon) minmax(0, 1fr);
+  gap: var(--space-4) var(--space-8);
+  padding-block: var(--space-14);
+}
+
+.urgent .row .row-end {
+  grid-column: 2;
+  text-align: left;
+}
+
+.urgent .row .facts {
+  margin-top: var(--space-2);
+}
+
+#decide h2 {
+  display: inline-flex;
+  margin-right: var(--space-12);
+}
+
+#decide .under {
+  display: inline-block;
+}
+
+/* ───── What has been finished ───── */
+
+.results {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 0 var(--space-32);
+  padding-top: var(--space-20);
+  border-top: 1px solid var(--surface-border);
+}
+
+/* With one column empty the other takes the full width. */
+.results:has(> div:empty) {
+  display: block;
+}
+
+.results:not(:has(section)),
+.urgent:empty {
+  display: none;
+}
+
+.results .row .item-title {
+  font-weight: 400;
+}
+
+.results .row-end {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ───── Narrower windows ───── */
+
+/* The bar already shows the name on a desktop, so the heading is there for a screen reader. */
+@media (min-width: 961px) {
+  .board-title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .results > div:first-child .row {
+    padding-block: var(--space-8);
+  }
+
+  .results > div:first-child .row-sub {
+    grid-column: 2;
+  }
+}
+
+@media (max-width: 960px) {
+  .results,
+  .summary {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .summary {
+    gap: var(--space-12);
+  }
+
+  .results {
+    gap: 0;
+  }
+
+  .summary .summary-text {
+    gap: var(--space-4);
+  }
+
+  .urgent {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .urgent #decide {
+    grid-column: 1 / -1;
+  }
+
+  .urgent .questions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 620px) {
+  .urgent {
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: var(--space-16);
+  }
+
+  .urgent .questions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .summary {
+    gap: var(--space-4);
+    padding: 0 0 var(--space-12);
+  }
+
+  .now {
+    font: var(--body);
+  }
+
+  .now strong {
+    display: inline;
+  }
+
+  .breakdown > span {
+    margin-left: 0;
+  }
+}
+
+/* ───────────────────────────────────────────────────────────────────
+   MODULE: Board Kanban
+   ─────────────────────────────────────────────────────────────────── */
+
+/* The lanes side by side. The script puts them in the order that matters on a phone, where
+   running work comes first. A desktop puts them in the order work passes through. */
+.board {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--space-16);
+}
+
+/* Buttons that jump to a lane. Only a phone needs them, because the lanes stand below each
+   other there. */
+.lane-picker {
+  display: none;
+}
+
+@media (max-width: 960px) {
+  .board {
+    gap: var(--space-12);
+  }
+
+  .board:has(.unknown) .lane:is(.running, .review) {
+    grid-column: span 3;
+  }
+
+  .lane.unknown {
+    grid-column: 1 / -1 !important;
+  }
+}
+
+/* ───── Phone ───── */
+
+@media (max-width: 620px) {
+  .board {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-12);
+  }
+
+  .lane-head {
+    position: static;
+  }
+
+  .lane ul {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lane-picker {
+    position: sticky;
+    top: var(--bar-clear);
+    z-index: 3;
+    display: flex;
+    gap: var(--space-4);
+    padding: var(--space-8) 0;
+    background: var(--background-base);
+  }
+
+  .lane-picker .button {
+    flex: 1 0 auto;
+    flex-direction: column;
+    gap: 0;
+    padding: var(--space-4) var(--space-2);
+    font: var(--metadata);
+    font-weight: 600;
+  }
+
+  .lane-picker .count {
+    line-height: 1.2;
+  }
+}
+
+@media (max-width: 350px) {
+  .lane-picker {
+    margin-inline: calc(-1 * var(--space-12));
+  }
+}
+
+/* ───── Desktop ───── */
+
+/* One row of lanes that work passes through from left to right, as wide as the window. Lanes
+   never wrap, the board scrolls sideways when they do not fit. */
+@media (min-width: 961px) {
+  main:has(.board) {
+    max-width: none;
+  }
+
+  .board {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(280px, 1fr);
+    gap: var(--space-12);
+  }
+
+  .board > .lane {
+    grid-column: auto;
+  }
+
+  .board > .open {
+    order: 1;
+  }
+
+  .board > .running {
+    order: 2;
+  }
+
+  .board > .review {
+    order: 3;
+  }
+
+  .board > .unknown {
+    order: 4;
+  }
+
+  .board > .done {
+    order: 5;
+  }
+
+  .lane ul {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Only where the lanes do not fit, because a board that scrolls sideways cannot keep its lane
+   heads in view. Four lanes fit from 1244 pixels and five from 1536. */
+@media (min-width: 961px) and (max-width: 1243px) {
+  .board {
+    margin-inline: calc(-1 * var(--page-gutter));
+    padding: 0 var(--page-gutter) var(--space-16);
+    overflow-x: auto;
+    scroll-padding-inline: var(--page-gutter);
+  }
+
+  .board .lane-head {
+    position: static;
+  }
+}
+
+@media (min-width: 961px) and (max-width: 1535px) {
+  .board:has(.unknown) {
+    margin-inline: calc(-1 * var(--page-gutter));
+    padding: 0 var(--page-gutter) var(--space-16);
+    overflow-x: auto;
+    scroll-padding-inline: var(--page-gutter);
+  }
+
+  .board:has(.unknown) .lane-head {
+    position: static;
+  }
+}
+
+/* ───────────────────────────────────────────────────────────────────
+   MODULE: Board Decisions
+   ─────────────────────────────────────────────────────────────────── */
+
+/* What waits for the reader first, then every decision that was made, by group. */
+.decisions h2 {
+  margin-bottom: var(--space-12);
+  font: var(--pane-title);
+}
+
+.decisions h2 .count {
+  padding: var(--count-inset);
+  border-radius: var(--corner-badge);
+  background: var(--surface-primary);
+  color: var(--text-row);
+}
+
+.decisions .questions {
+  --question-least: 360px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--question-least)), 1fr));
+}
+
+/* The questions have this view to themselves, so they get more room than on the overview. */
+.decisions .question {
+  gap: var(--space-12);
+  padding: var(--space-20);
+}
+
+.decisions .tier-3 {
+  padding-top: var(--space-20);
+  border-top: 1px solid var(--surface-border);
+}
+
+/* ───── Decisions made ───── */
+
+/* Text columns instead of a grid, so short and long groups fill the page evenly. */
+.history {
+  columns: 3;
+  column-gap: var(--space-32);
+}
+
+.history section {
+  break-inside: avoid;
+  margin-bottom: var(--space-24);
+}
+
+.history-group {
+  margin: 0 0 var(--space-8);
+  color: var(--text-label);
+}
+
+@media (max-width: 960px) {
+  .history {
+    columns: 2;
+  }
+}
+
+@media (max-width: 620px) {
+  .history {
+    columns: 1;
+  }
 }
 </style>
 </head>
 <body>
-<header class="bar"><div><span class="name" id="name"></span><nav aria-label="Views" id="nav"></nav></div></header>
+<header class="bar">
+  <div>
+    <span class="board-name" id="name"></span>
+    <nav aria-label="Views" id="nav"></nav>
+  </div>
+</header>
 <main id="main" tabindex="-1"></main>
 <dialog id="panel" aria-labelledby="ptitle"></dialog>
 <script>
+'use strict';
+// D is the data of this board and START the view it opens with. The generator fills in both.
 const D={"sample":true,"title":"Photo archive","purpose":"Bring twenty years of family photos into one place that everybody can search.","now":"The import engine is almost ready. Search is half way.","at":"2027-03-19T17:10","kind":"loop and goals","groups":[{"id":"001","title":"Source audit","items":[{"id":"001/001","title":"List every photo source","state":"done","note":"Every rule has a check that failed first and passes now.","proof":"closed by its own records","at":"2027-03-10T10:20","path":"specs/archive/001-photo-archive/001-source-audit/001-list-every-photo-source"},{"id":"001/002","title":"Count duplicates","state":"done","note":"Three wrong dates were found and repaired on the way.","proof":"closed by its own records","at":"2027-03-11T11:20","path":"specs/archive/001-photo-archive/001-source-audit/002-count-duplicates"},{"id":"001/003","title":"Record broken files","state":"done","note":"Works on all 12 test sources. The slowest one took four minutes.","proof":"closed by its own records","at":"2027-03-11T12:20","path":"specs/archive/001-photo-archive/001-source-audit/003-record-broken-files"},{"id":"001/004","title":"Agree on folder names","state":"done","note":"The list is agreed and frozen.","proof":"closed by its own records","at":"2027-03-12T13:20","path":"specs/archive/001-photo-archive/001-source-audit/004-agree-on-folder-names"}],"path":"specs/archive/001-photo-archive/001-source-audit"},{"id":"002","title":"Import engine","items":[{"id":"002/001","title":"Read camera metadata","state":"done","note":"The list is agreed and frozen.","proof":"verified by the loop","at":"2027-03-12T14:20","path":"specs/archive/001-photo-archive/002-import-engine/001-read-camera-metadata"},{"id":"002/002","title":"Copy with a checksum","state":"done","note":"Every rule has a check that failed first and passes now.","proof":"verified by the loop","at":"2027-03-13T15:20","path":"specs/archive/001-photo-archive/002-import-engine/002-copy-with-a-checksum"},{"id":"002/003","title":"Resume after a broken connection","state":"done","note":"Works on all 12 test sources. The slowest one took four minutes.","proof":"verified by the loop","at":"2027-03-13T16:20","path":"specs/archive/001-photo-archive/002-import-engine/003-resume-after-a-broken-connection"},{"id":"002/004","title":"Skip exact duplicates","state":"review","note":"Built. A second reader checks the edge cases now.","flag":"stale","at":"2027-03-19T15:05","path":"specs/archive/001-photo-archive/002-import-engine/004-skip-exact-duplicates"},{"id":"002/005","title":"Report what was skipped","state":"running","note":"The first half reads well. Old video files come next.","at":"2027-03-19T16:40","path":"specs/archive/001-photo-archive/002-import-engine/005-report-what-was-skipped"},{"id":"002/006","title":"Keep the original dates when a camera clock was wrong for part of a trip","state":"open","note":"Waits for the item before it.","path":"specs/archive/001-photo-archive/002-import-engine/006-keep-the-original-dates-when-a-camera-clock-was-wrong-for-part-of-a-trip"}],"path":"specs/archive/001-photo-archive/002-import-engine"},{"id":"003","title":"Search","items":[{"id":"003/001","title":"Index names and dates","state":"done","note":"The list is agreed and frozen.","proof":"verified by the loop","at":"2027-03-15T11:20","path":"specs/archive/001-photo-archive/003-search/001-index-names-and-dates"},{"id":"003/002","title":"Search by place","state":"review","note":"The check ran and one of its nine cases failed. The repair is under way.","flag":"failed","at":"2027-03-19T15:05","path":"specs/archive/001-photo-archive/003-search/002-search-by-place"},{"id":"003/003","title":"Search by person","state":"running","note":"The first half reads well. Old video files come next.","at":"2027-03-19T16:40","path":"specs/archive/001-photo-archive/003-search/003-search-by-person"},{"id":"003/004","title":"Filter by camera","state":"open","note":"Waits for the item before it.","path":"specs/archive/001-photo-archive/003-search/004-filter-by-camera"},{"id":"003/005","title":"Show \u003cb>bold\u003c/b> text in a title safely","state":"open","note":"Waits for the item before it.","path":"specs/archive/001-photo-archive/003-search/005-show-bold-text-in-a-title-safely"}],"path":"specs/archive/001-photo-archive/003-search"},{"id":"004","title":"Albums","items":[{"id":"004/001","title":"Create an album","state":"open","note":"Waits for the item before it.","path":"specs/archive/001-photo-archive/004-albums/001-create-an-album"},{"id":"004/002","title":"Share an album","state":"open","note":"Waits for the item before it.","path":"specs/archive/001-photo-archive/004-albums/002-share-an-album"},{"id":"004/003","title":"Order photos by hand","state":"open","note":"Waits for the item before it.","path":"specs/archive/001-photo-archive/004-albums/003-order-photos-by-hand"},{"id":"004/004","title":"Album cover","state":"open","note":"Waits for the item before it.","path":"specs/archive/001-photo-archive/004-albums/004-album-cover"}],"path":"specs/archive/001-photo-archive/004-albums"},{"id":"005","title":"Phone app","items":[{"id":"005/001","title":"Sign in","state":"open","note":"Waits for the item before it.","path":"specs/archive/001-photo-archive/005-phone-app/001-sign-in"},{"id":"005/002","title":"Browse the timeline","state":"open","note":"Waits for the item before it.","path":"specs/archive/001-photo-archive/005-phone-app/002-browse-the-timeline"},{"id":"005/003","title":"Upload in the background","state":"open","note":"Waits for the item before it.","path":"specs/archive/001-photo-archive/005-phone-app/003-upload-in-the-background"},{"id":"005/004","title":"Work without a connection","state":"open","note":"Waits for the item before it.","path":"specs/archive/001-photo-archive/005-phone-app/004-work-without-a-connection"},{"id":"005/005","title":"Share from the phone","state":"open","note":"Waits for the item before it.","path":"specs/archive/001-photo-archive/005-phone-app/005-share-from-the-phone"}],"path":"specs/archive/001-photo-archive/005-phone-app"},{"id":"006","title":"Printing","items":[{"id":"006/001","title":"Choose paper size","state":"unknown","note":"The state file cannot be read.","path":"specs/archive/001-photo-archive/006-printing/001-choose-paper-size"},{"id":"006/002","title":"Preview a page","state":"open","note":"Waits for the item before it.","path":"specs/archive/001-photo-archive/006-printing/002-preview-a-page"},{"id":"006/003","title":"Send to the print shop","state":"open","note":"Waits for the item before it.","path":"specs/archive/001-photo-archive/006-printing/003-send-to-the-print-shop"}],"path":"specs/archive/001-photo-archive/006-printing"},{"id":"007","title":"Release","items":[{"id":"007/001","title":"Write the user guide","state":"open","note":"Waits for the item before it.","path":"specs/archive/001-photo-archive/007-release/001-write-the-user-guide"},{"id":"007/002","title":"Test on old computers","state":"open","note":"Waits for the item before it.","path":"specs/archive/001-photo-archive/007-release/002-test-on-old-computers"},{"id":"007/003","title":"Publish version one","state":"open","note":"Waits for the item before it.","path":"specs/archive/001-photo-archive/007-release/003-publish-version-one"}],"path":"specs/archive/001-photo-archive/007-release"}],"other":[{"title":"Compare three storage services","kind":"Research","state":"done","note":"The cheapest one loses the original dates, so the second was chosen.","evidence":"storage-report.md"},{"title":"Buy a second disk","kind":"Set-up","state":"done","note":"Installed and tested with a full copy.","evidence":"receipt"},{"title":"Scan the paper albums","kind":"Side job","state":"running","note":"Two of nine albums are scanned."},{"title":"Tell the family how to join","kind":"Release","state":"open","note":"After version one."}],"need":[{"title":"Keep blurred photos?","group":"002 Import engine","detail":"About 1,900 photos are too blurred to use. They take 6 GB.","advice":"Keep them in a separate folder. Deleting cannot be undone."},{"title":"Who may see the albums?","group":"004 Albums","detail":"An album can be open to the whole family or by invitation.","advice":"By invitation, because opening up later is easy."}],"made":[{"group":"Storage","title":"One main copy at home","detail":"The second copy is on a disk in another house.","at":"2027-03-02"},{"group":"Storage","title":"Original files never change","detail":"Edits are stored beside the original.","at":"2027-03-03"},{"group":"Search","title":"No face recognition","detail":"People are named by hand.","at":"2027-03-05"},{"group":"Search","title":"Places come from the camera","detail":"Photos without a place stay without one.","at":"2027-03-08"},{"group":"Phone app","title":"iPhone first","detail":"Android follows after version one.","at":"2027-03-11"},{"group":"Way of working","title":"One item at a time","detail":"The next starts when the check of the last one passes.","at":"2027-03-01"}],"found":[{"title":"Two cameras used the same file names","detail":"The import now adds the date to the name."},{"title":"Some old videos have no sound","detail":"The originals have none either."}],"base":"https://github.com/example/photo-archive/tree/main/"};
 const START='overview';
-const $=id=>document.getElementById(id);
-function h(tag,attrs,...kids){const e=document.createElement(tag);for(const [k,v] of Object.entries(attrs||{})){if(v==null||v===false)continue;if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else e.setAttribute(k,v===true?'':v)}e.append(...kids.flat().filter(x=>x!=null&&x!==false&&x!==''));return e}
-const button=(cls,onclick,...kids)=>h('button',{class:cls,type:'button',onclick},...kids);
-const RING='<circle cx="8" cy="8" r="6"/>',DISC='<circle class="f" cx="8" cy="8" r="7"/>',SOFT='<circle class="d" cx="8" cy="8" r="7"/>';
-const SHAPES={open:RING,running:RING+'<path class="f" d="M8 2a6 6 0 0 1 0 12z"/>',review:RING+'<circle class="f" cx="8" cy="8" r="2.6"/>',done:SOFT+'<path class="k" d="M4.8 8.2l2.2 2.2 4.2-4.4"/>',bad:DISC+'<path class="k" d="M8 4.4v4.4M8 10.4v1.6"/>','ask-mark':'<circle cx="8" cy="8" r="7"/><path class="k" d="M6.2 6.4a1.8 1.8 0 1 1 2.6 1.7c-.5.3-.8.6-.8 1.1M8 10.8v1.2"/>'};
-function svg(cls,box,inner){const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox',`0 0 ${box} ${box}`);s.setAttribute('class',cls);s.setAttribute('aria-hidden','true');s.innerHTML=inner;return s}
-const sym=kind=>svg('sym '+kind,16,SHAPES[kind]||SHAPES.open),caret=()=>svg('caret',12,'<path d="M2 4l4 4 4-4"/>');
-const WORD={open:'Open',running:'Running',review:'In review',done:'Done',unknown:'State unknown'};
-const FLAG={failed:'Check failed',stale:'Changed since its check'};
-const groups=(D.groups||[]).map(g=>({path:g.path,id:g.id||'',title:g.title||'Untitled group',key:String(g.id||g.title||''),nolink:!!g.nolink}));
-groups.forEach((g,n)=>{g.list=(D.groups[n].items||[]).map(i=>({...i,title:i.title||'Untitled',state:Object.hasOwn(WORD,i.state)?i.state:'unknown',group:g.title,gid:g.key,order:n}));g.name=(g.id+' '+g.title).trim()});
-const items=groups.flatMap(g=>g.list);
-const other=(D.other||[]).map(o=>({...o,title:o.title||'Untitled',other:true}));
-const groupOf=d=>groups.find(g=>g.id&&(d.group===g.id||String(d.group||'').startsWith(g.id+' ')))||groups.find(g=>g.title===d.group);
-const need=(D.need||[]).map((d,n)=>({...d,ref:'ask-'+n,g:groupOf(d)})),made=D.made||[],found=D.found||[];
-let view;
-const keep=(state,url)=>{try{history.replaceState(state,'',url)}catch{}};
-const tabs=()=>[...$('nav').children].forEach(a=>{const id=a.dataset.v;a.setAttribute('href','#'+id+(id==='kanban'&&F.g?'/'+encodeURIComponent(F.g):''));if(id===view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
-const cap=s=>s?String(s).charAt(0).toUpperCase()+String(s).slice(1).replace(/_/g,' '):'';
-const plural=(n,one,many)=>n+' '+(n===1?one:many||one+'s');
-const word=i=>Object.hasOwn(WORD,i.state)?WORD[i.state]:WORD.unknown;
-const isBad=i=>!!i.flag||!Object.hasOwn(WORD,i.state)||i.state==='unknown';
-const kind=i=>isBad(i)?'bad':i.state,icon=i=>sym(kind(i));
-const flagged=i=>i.flag?Object.hasOwn(FLAG,i.flag)?FLAG[i.flag]:cap(i.flag):isBad(i)?WORD.unknown:'';
-const status=i=>i.flag?flagged(i)+', '+word(i).toLowerCase():word(i);
-const MONTHS='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
-const YEAR=String(D.at||'').slice(0,4)||String(new Date().getFullYear());
-function when(s,time){const m=/^(\d+)-(\d+)-(\d+)(?:T(\d+:\d+))?/.exec(s||'');return m?`${+m[3]} ${MONTHS[m[2]-1]}${m[1]!==YEAR?' '+m[1]:''}${time&&m[4]?', '+m[4]:''}`:s||''}
-const lately=i=>i.at?i.state==='done'?when(i.at):'Updated\u00a0'+when(i.at,true).replace(/ /g,'\u00a0'):'';
-const isLive=i=>(i.state==='running'||i.state==='review')&&!isBad(i);
-const isDone=i=>i.state==='done'&&!isBad(i);
-const byNew=(a,b)=>String(b.at||'').localeCompare(String(a.at||''));
-let unfolded={};
-let expandAll=false;
-function list(box,all,render,{none='',tag,first=8}={}){if(!all.length){box.append(h(tag||'p',{class:'empty'},none));return box}
-// Folding scrolls back by the button's own shift, so the button stays where the reader left it.
-const nodes=[],step=first*3,key=[view,none,all[0].id||all[0].title].join(),more=button('more',()=>{const y=more.getBoundingClientRect().top;if(nodes.length===all.length){nodes.splice(first).forEach(x=>x.remove());label();more.focus({preventScroll:true});scrollBy(0,more.getBoundingClientRect().top-y)}else{const x=add(step),target=x.matches('button')?x:x.querySelector('button')||x;if(target===x&&!x.matches('button'))x.tabIndex=-1;target.focus()}unfolded[key]=nodes.length});
-const label=()=>{const rest=all.length-nodes.length;more.classList.toggle('less',!rest);more.replaceChildren(caret(),rest?`Show ${Math.min(rest,step)} more`+(rest>step?` of ${rest}`:''):'Show fewer');if(all.length>first)box.insertBefore(more,box.querySelector(':scope > .links'))};
-const add=k=>{const made=all.slice(nodes.length,nodes.length+k).map(render).map(x=>tag?h(tag,{},x):x);nodes.push(...made);more.remove();const tail=box.querySelector(':scope > .links');if(tail)tail.before(...made);else box.append(...made);label();return made[0]};
-add(expandAll?all.length:Math.max(first,unfolded[key]||0));if(expandAll)unfolded[key]=nodes.length;return box}
-const factsOf=parts=>{const t=parts.filter(Boolean).join(' · ');return t?h('span',{class:'sub facts'},t):null};
-const row=(i,end,facts)=>h('button',{class:'row',type:'button',onclick:e=>show(i,e.currentTarget)},icon(i),h('span',{class:'t'},i.title),end?h('span',{class:'end'+(isBad(i)?' bad':'')},isDone(i)&&end!==status(i)?h('span',{class:'sr'},'Done '):null,end):h('span',{class:'sr'},status(i)),i.note?h('span',{class:'sub soft'},i.note):null,factsOf(facts));
-const itemRow=i=>row(i,status(i),[i.id,i.group||i.kind,lately(i)]);
-const otherRow=o=>row(o,status(o),[o.kind,o.evidence&&'Evidence: '+o.evidence,lately(o)]);
-const section=(tier,title,n,body,under,id)=>h('section',{class:'t'+tier,id,tabindex:id?'-1':null},h('h2',{},title,n?h('span',{class:'n'},n):null),under?h('p',{class:'under facts'},under):null,body);
-const plain=()=>h('div',{class:'plain'});
-const askCard=d=>h('div',{class:'ask',id:d.ref,tabindex:'-1'},h('h3',{},d.title||'Untitled'),d.detail?h('p',{},d.detail):null,d.advice?h('p',{},h('strong',{},'Advice: '),d.advice):null,
-d.g?h('a',{href:'#roadmap/'+encodeURIComponent(d.g.key)},`${d.group} · ${doneOf(d.g)}`,caret()):d.group?h('p',{class:'facts'},'Waits in '+d.group):null);
-const asks=(all,title,none)=>section(1,title,all.length,list(h('div',{class:'questions'}),all,askCard,{none}),all.length?'Reply in the chat.':'','decide');
-const doneOf=g=>`${g.list.filter(isDone).length} of ${g.list.length} done`;
-const openGroups=new Set(groups.filter(g=>g.list.some(i=>isLive(i)||isBad(i))).slice(0,groups.length>8?2:8).map(g=>g.key));
-const base=(()=>{
- const b=D.base;
- // Local pages link to the folder above them; live pages link to the pushed branch.
- if(b==='../')return '../';
- if(typeof b!=='string'||!/^https:\/\/[^/?#\\]/.test(b)||/[\s\\?#]/.test(b))return;
- try{const u=new URL(b);if(!u.username&&!u.password)return u.href.replace(/\/?$/,'/')}catch{}
-})();
-function folder(path,action=false,nolink=false){
- if(typeof path!=='string'||!path.trim())return null;
- const parts=path.split('/'),name=parts.filter(Boolean).pop()||path;
- if(base&&!nolink&&!parts.some(p=>p==='.'||p==='..')){
-  try{
-   const href=base+parts.map(encodeURIComponent).join('/');
-   const link=h('a',{class:'folder',href,target:'_blank',rel:'noopener'},action?'Open spec folder':name);
-   return action?link:[link,h('div',{class:'facts'},path)]
-  }catch{}
- }
- return action?h('span',{class:'path'},path):[h('span',{class:'path'},name),h('div',{class:'facts'},path)]
-}
-const panel=$('panel');let opener=null,place=0;
-function show(i,from){opener=from;place=scrollY;const close=button('btn',()=>panel.close(),'Close'),g=groups.find(x=>x.key===i.gid);
-const facts=[['Number',i.id],['Group',i.group],['Phase folder',folder(i.path,false,i.nolink)],['Spec folder',folder(g?.path,false,g?.nolink)],['Kind',i.kind],['Proof',i.proof||(i.state==='done'&&!i.other?'None recorded':'')],['Evidence',i.evidence],['Updated',when(i.at,true)]].filter(f=>f[1]);
-panel.replaceChildren(h('div',{class:'top'},h('span',{class:'mk'+(isBad(i)?' bad':'')},icon(i),status(i)),close),h('div',{class:'body'},h('h2',{id:'ptitle'},i.title),h('p',{},i.note||'No note yet.'),facts.length?h('dl',{},facts.flatMap(f=>[h('dt',{},f[0]),h('dd',{},f[1])])):null,g&&!(view==='kanban'&&F.g===g.key)?cardsLink(g,'btn'):null));
-panel.showModal();panel.scrollTop=0;close.focus()}
-// Safari draws a focus ring when a script moves focus after a tap. The ring is for keyboard use only.
-addEventListener('pointerdown',()=>document.documentElement.toggleAttribute('data-pointer',true),true);
-addEventListener('keydown',()=>document.documentElement.toggleAttribute('data-pointer',false),true);
-panel.addEventListener('close',()=>{if(!opener||!opener.isConnected)return;scrollTo(0,place);opener.focus({preventScroll:true})});
-panel.addEventListener('click',e=>{if(e.target===panel)panel.close()});
-const cardsLink=(g,cls)=>h('a',{class:cls,href:'#kanban/'+encodeURIComponent(g.key),onclick:()=>{F.bad=false}},`View ${plural(g.list.length,'card')} on Kanban`,caret());
-function tags(g){const c=f=>g.list.filter(f).length,bad=c(isBad),run=c(i=>i.state==='running'&&!isBad(i)),rev=c(i=>i.state==='review'&&!isBad(i)),ask=need.filter(d=>d.g===g).length;
-return[bad&&bad+' in trouble',run&&run+' running',rev&&rev+' in review',ask&&plural(ask,'decision waits','decisions wait')].map((x,n)=>x?h('span',{class:'tag'+(n?'':' bad')},x):null)}
-const tools=(title,count,...controls)=>h('div',{class:'tools'},h('h1',{},title,h('span',{class:'n'},count)),controls.flat());
-const trouble=[...items,...other].filter(isBad).sort((a,b)=>(b.flag==='failed')-(a.flag==='failed'));
-function shared(all,key,none){const n=new Map();all.forEach(i=>i[key]&&n.set(i[key],(n.get(i[key])||0)+1));
-const [text,c]=[...n].sort((a,b)=>b[1]-a[1])[0]||[],on=c>1&&c*2>=all.length;
-return{line:on?text:'',rest:c===all.length?'':', unless noted',of:i=>on&&i[key]===text?'':i[key]||none}}
-const say=(name,s)=>{if(!s.line)return'';const {rest,line:text}=s;return(name?name+': ':'')+cap(text).replace(/\.$/,'')+rest+'.'};
-const meter=(done,all)=>h('span',{class:'meter','aria-hidden':'true'},h('i',{style:`width:${done/(all||1)*100}%`}));
-function snapshot(){const total=items.length,done=items.filter(isDone).length,c=s=>items.filter(i=>i.state===s&&!isBad(i)).length;
-const live=[...items,...other].filter(isLive),side=live.filter(i=>i.other).length,percent=Math.round(done/(total||1)*100);
-const jump=(id,count,label)=>count?h('a',{href:'#overview/'+id},label,caret()):null;
-return h('div',{class:'progress'},
-h('div',{class:'lead'},total?`${done} of ${plural(total,'item')} done`:'No items yet',total?h('span',{},percent+'%'):null),
-total?meter(done,total):null,
-h('div',{class:'breakdown'},
-jump('live',live.length,[c('running')&&c('running')+' running',c('review')&&c('review')+' in review',side&&plural(side,'other job')+' active'].filter(Boolean).join(' · ')),
-jump('trouble',trouble.length,trouble.length+' in trouble'),jump('decide',need.length,plural(need.length,'decision')),c('open')?h('span',{},c('open')+' open'):null))}
-function overview(){const total=items.length;
-const live=[...items,...other].filter(isLive).sort(byNew),side=live.filter(i=>i.other).length,review=live.some(i=>i.state==='review');
-const results=items.filter(isDone).sort(byNew),proof=shared(results,'proof','No proof recorded'),rest=other.filter(o=>!isBad(o)&&!live.includes(o)),away=other.length-rest.length;
-const liveEnd=i=>(i.flag||isBad(i)||(review&&i.state==='review'))?status(i):'';
-const summary=snapshot();
-return[h('div',{class:'head'},h('h1',{class:'title'},D.title||'Progress board'),summary,
-h('div',{class:'context'},
-D.now?h('p',{class:'now'},h('strong',{},'Right now'), ' ',D.now):total?null:h('p',{class:'soft'},'The first items show here as soon as the work is laid out.'),
-D.purpose?h('p',{class:'soft'},D.purpose):null,h('p',{class:'facts'},[D.at?'Updated '+when(D.at,true):'',D.kind?'Way of working: '+D.kind:'',D.sample?'Sample data':''].filter(Boolean).join(' · ')))),
-h('div',{class:'urgent'},...[
-total||need.length?asks(need,'Decisions for you','No decision waits for you.'):null,
-total||trouble.length?section(2,'In trouble',trouble.length,list(plain(),trouble,itemRow,{none:'Nothing is in trouble.'}),'','trouble'):null,
-total||live.length?section(2,review?'Running and in review':'Running',side&&live.length>side?`${plural(live.length-side,'item')} and ${plural(side,'other job')}`:live.length,list(plain(),live,i=>row(i,liveEnd(i),[i.id,i.group||i.kind,lately(i)]),{none:'Nothing is running.'}),'','live'):null,
-]),h('div',{class:'two'},h('div',{},
-total?section(3,'Latest results',results.length,list(plain(),results,i=>row(i,when(i.at),[i.id,i.group,proof.of(i)]),{first:4,none:'Nothing is finished yet.'}),cap(say('',proof))):null),
-h('div',{},
-found.length?section(3,'Things found',found.length,list(plain(),found,f=>h('div',{class:'fact'},h('p',{},f.title||''),h('p',{class:'soft'},f.detail||'')))):null,
-rest.length?section(3,'Other work',away?`${rest.length} of ${other.length}`:rest.length,list(plain(),rest,otherRow),away?`${away} more ${away===1?'is':'are'} listed under Running or In trouble.`:''):null))]}
+// ───────────────────────────────────────────────────────────────────
+// MODULE: Board Element
+// ───────────────────────────────────────────────────────────────────
+'use strict';
 
-function stop(i,last){return h('button',{class:'stop '+kind(i)+(isBad(i)||isLive(i)?' live':'')+(last?' last':''),type:'button',onclick:e=>show(i,e.currentTarget)},icon(i),h('span',{class:'num facts'},i.id||''),h('span',{class:'t'},i.title),h('span',{class:'note soft'},i.note||''),h('span',{class:'end'+(isBad(i)?' bad':'')},status(i)))}
-function outline(g){const kids=h('div',{class:'kids'}),done=g.list.filter(isDone).length,full=done>0&&done===g.list.length;
-const fill=()=>{kids.append(...need.filter(d=>d.g===g).map(d=>h('a',{class:'more asked',href:'#decisions/'+d.ref},sym('ask-mark'),'Decision for you: '+(d.title||'Untitled'))));
-list(kids,g.list,i=>stop(i,i===g.list[g.list.length-1]),{none:'This group has no items yet.',first:20});
-const spec=folder(g.path,true,g.nolink);
-if(g.list.length||spec)kids.append(h('div',{class:'links'},g.list.length?cardsLink(g,'more'):null,spec))};
-const name=h('span',{class:'name-of'},h('span',{},h('span',{class:'facts'},g.id?g.id+' ':''),h('span',{class:'t'},g.title)),caret());
-const set=on=>{tg.setAttribute('aria-expanded',on);name.toggleAttribute('data-open',on);kids.hidden=!on;if(on&&!kids.firstChild)fill();openGroups[on?'add':'delete'](g.key)};
-const tg=button('tg'+(full?' done':''),()=>set(kids.hidden),sym(full?'done':'open'),name,h('span',{class:'tags'},tags(g)),meter(done,g.list.length),h('span',{class:'facts'},doneOf(g)));
-const el=h('div',{class:'group'+(full?' full':''),id:'group-'+g.key},tg,kids);el.set=set;set(openGroups.has(g.key));return el}
-function roadmap(arg){if(arg)openGroups.add(arg);const rows=groups.map(outline),all=on=>button('btn',()=>rows.forEach(r=>r.set(on)),on?'Open all':'Close all');
-return[tools('Roadmap',`${plural(groups.length,'group')}, ${plural(items.length,'item')}`,rows.length?[all(true),all(false)]:null),
-rows.length?h('div',{class:'route',role:'navigation','aria-label':'Jump to group'},groups.map((g,index)=>{
-const n=g.list.filter(isDone).length,mark=g.list.some(isBad)?'bad':g.list.find(isLive)?.state;
-return h('a',{href:'#roadmap/'+encodeURIComponent(g.key)},h('span',{class:'facts'},g.id||String(index+1),mark?[sym(mark),h('span',{class:'sr'},mark==='bad'?'In trouble':WORD[mark])]:null,h('span',{class:'fraction'},n+'/'+g.list.length)),meter(n,g.list.length),h('span',{class:'label'},g.title))
-})):null,
-h('section',{},rows.length?rows:h('p',{class:'none box soft'},'No groups yet. They show here as soon as the work is laid out.')),
-other.length?section(3,'Other work',other.length,list(plain(),other,otherRow)):null]}
-const F={g:'',bad:false};
-const COLS=[['open','Open'],['running','Running'],['review','In review'],['unknown','State unknown'],['done','Done']];
-const card=(i,note,proof)=>h('button',{class:'kcard',type:'button',onclick:e=>show(i,e.currentTarget)},h('span',{class:'t'},i.title),i.flag?h('span',{class:'flag'},sym('bad'),flagged(i)):null,note?h('span',{class:'soft'},note):null,factsOf([i.id,F.g?'':i.group]),factsOf([lately(i),proof]));
-function kanban(arg){F.g=groups.some(g=>g.key===arg)?arg:'';if(!items.length)return[tools('Kanban','0 items'),h('p',{class:'none box soft'},'No cards yet. They show here as soon as the work is laid out.')];
-const out=h('div'),note=h('span',{role:'status'});
-const clear=()=>{F.bad=false;expandAll=true;setGroup('');render('');expandAll=false;$('main').focus()};
-const reset=button('btn text',clear,'Show all');
-const setGroup=g=>{F.g=g;keep(null,'#kanban'+(g?'/'+encodeURIComponent(g):''));tabs()};
-const draw=()=>{const hit=items.filter(i=>(!F.g||i.gid===F.g)&&(!F.bad||isBad(i)));
-const some=F.g||F.bad;note.textContent=some?`${hit.length} of ${plural(items.length,'item')}`:plural(items.length,'item');reset.hidden=!some||!hit.length;
-if(!hit.length)return out.replaceChildren(h('div',{class:'none box'},h('p',{},'No item '+(F.bad?'in trouble ':'')+(F.g?'in '+groups.find(g=>g.key===F.g).name+' ':'')+'was found.'),button('btn',clear,'Show all items')));
-const by=Object.fromEntries(COLS.map(([s])=>[s,hit.filter(i=>i.state===s).sort(s==='done'?byNew:(a,b)=>!!b.flag-!!a.flag||a.order-b.order)]));
-const same={open:shared(by.open,'note','No note yet.'),done:shared(by.done,'proof','No proof recorded')};
-const cols=COLS.map(([s,name])=>{if(s==='unknown'&&!by[s].length)return null;
-const note=(s==='open'||s==='done')&&same[s].line?say('',same[s]):'';
-return h('div',{class:'col '+s,id:'lane-'+s,tabindex:'-1','aria-label':name,'data-s':s},
-h('div',{class:'lane-head'},h('h2',{},h('span',{class:'lane-label'},sym(s==='unknown'?'bad':s),name),h('span',{class:'n'},by[s].length)),note?h('p',{class:'lane-note'},note):null),
-list(h('ul'),by[s],i=>card(i,s==='open'&&!isBad(i)?same.open.of(i):i.note,s==='done'?same.done.of(i):i.proof),{none:some?'No match here.':'Nothing here.',tag:'li',first:s==='open'?8:s==='done'?6:12}))}).filter(Boolean);
-const lane=s=>cols.find(col=>col.dataset.s===s);
-const pick=h('div',{class:'pick'},['running','review','unknown','open','done'].map(lane).filter(Boolean).map(col=>{
-const s=col.dataset.s;
-return button('btn',()=>{col.scrollIntoView();col.focus({preventScroll:true})},h('span',{},s==='unknown'?'Unknown':s==='review'?'Review':WORD[s]),h('span',{class:'n'},by[s].length))}));
-out.replaceChildren(pick,h('div',{class:'board'},lane('running'),lane('review'),lane('unknown'),lane('open'),lane('done')))};
-const only=h('button',{class:'btn',type:'button','aria-pressed':String(F.bad),onclick:()=>{F.bad=!F.bad;only.setAttribute('aria-pressed',F.bad);draw()}},'Only trouble');
-const pop=h('span',{class:'pop'},h('select',{'aria-label':'Group',onchange:e=>{setGroup(e.target.value);draw()}},h('option',{value:''},'All groups'),groups.map(g=>h('option',{value:g.key,selected:F.g===g.key},g.name))),caret());
-draw();return[tools('Kanban',note,reset,pop,only),out]}
-function decisions(){const by=new Map();
-for(const d of made){const key=d.group||'Other';if(!by.has(key))by.set(key,[]);by.get(key).push(d)}
-const historyByGroup=[...by].map(([g,ds])=>h('section',{},h('h3',{class:'sub-h'},g),
-list(plain(),ds,d=>h('div',{class:'fact'},h('p',{class:'made'},h('span',{},d.title||''),d.at?h('span',{class:'facts'},when(d.at)):null),d.detail?h('p',{class:'soft'},d.detail):null))));
-return[tools('Decisions',`${need.length} waiting, ${made.length} made`),
-h('div',{class:'log'},asks(need,'Waiting for you','No decision waits for you.'),
-h('div',{class:'t3'},h('h2',{},'Decisions made',made.length?h('span',{class:'n'},made.length):null),
-made.length?h('div',{class:'history'},historyByGroup):h('div',{class:'plain'},h('p',{class:'empty'},'No decision has been made yet.'))))]}
-const VIEWS={overview:['Overview',overview],roadmap:['Roadmap',roadmap],kanban:['Kanban',kanban],decisions:['Decisions',decisions]};
-function render(arg){$('main').replaceChildren(...VIEWS[view][1](arg).filter(Boolean));tabs();document.title=(view==='overview'?'':VIEWS[view][0]+' · ')+(D.title||'Progress board')}
-function go(e){const [v,raw='']=location.hash.slice(1).split('/'),was=view;let arg=raw;try{arg=decodeURIComponent(raw)}catch{}
-view=Object.hasOwn(VIEWS,v)?v:Object.hasOwn(VIEWS,START)?START:'overview';opener=null;if(panel.open)panel.close();
-const saved=e?.state;
-if(!saved?.filters&&view==='decisions'&&/^ask-\d+$/.test(arg)&&need[+arg.slice(4)])unfolded[['decisions','No decision waits for you.',need[0].id||need[0].title].join()]=Math.max(8,+arg.slice(4)+1);
-if(saved?.filters){
- Object.assign(F,saved.filters);unfolded=saved.folds||{};
- openGroups.clear();saved.expanded.forEach(key=>openGroups.add(key));
+// The two helpers every other script is written with.
+
+const byId = (id) => document.getElementById(id);
+
+/**
+ * Makes an element. Text always goes in as text, so a note can never become markup.
+ *
+ * @param {string} tag - Element name
+ * @param {Object} [attrs] - Attributes. An onclick style name adds a listener, false or null is left out
+ * @param {...*} kids - Children, lists of children or text. Empty values are left out
+ * @returns {HTMLElement} The element
+ */
+function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag);
+  for (const [name, value] of Object.entries(attrs || {})) {
+    if (value == null || value === false) continue;
+    if (name.startsWith('on')) el.addEventListener(name.slice(2), value);
+    else el.setAttribute(name, value === true ? '' : value);
+  }
+  el.append(...kids.flat().filter((kid) => kid != null && kid !== false && kid !== ''));
+  return el;
 }
-render(saved?.filters&&view==='roadmap'?'':arg);if(!e&&!arg)return;
-const spot=arg&&$(view==='roadmap'?'group-'+arg:arg),back=saved?.y;
-const route=document.querySelector('.route,.board');
-if(route)route.scrollLeft=saved?.rail??(arg&&view==='roadmap'?route.children[groups.findIndex(g=>g.key===arg)]?.offsetLeft-route.clientWidth/2+56:0);
-if(back!=null)scrollTo(0,back);else if(spot&&$('main').contains(spot)){spot.classList.add('here');spot.scrollIntoView();(spot.querySelector('.tg')||spot).focus({preventScroll:true})}else{scrollTo(0,0);if(was!==view&&!$('nav').contains(document.activeElement))$('main').focus({preventScroll:true})}}
-function start(){
-$('name').textContent=D.title||'Progress board';
-$('nav').append(...Object.entries(VIEWS).map(([id,v])=>h('a',{'data-v':id},v[0],id==='decisions'&&need.length?h('span',{class:'n'},need.length,h('span',{class:'sr'},' waiting')):null)));
-// The page restores scroll itself on navigation; the browser must not also do it on reload.
-if('scrollRestoration' in history)history.scrollRestoration='manual';
-addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="#"]');if(a&&!e.metaKey&&!e.ctrlKey&&a.hash===location.hash&&a.hash.includes('/')){e.preventDefault();go();return}if(a)keep({y:scrollY,filters:{...F},expanded:[...openGroups],folds:{...unfolded},rail:document.querySelector('.route,.board')?.scrollLeft},location.href)},true);
-addEventListener('popstate',go);
-go();
+
+// ───────────────────────────────────────────────────────────────────
+// MODULE: Board Icons
+// ───────────────────────────────────────────────────────────────────
+'use strict';
+
+// The state icons and the one arrow. The shapes are fixed text of this file, which is why they
+// may go in as markup.
+
+const RING = '<circle cx="8" cy="8" r="6"/>';
+
+const ICON_SHAPES = {
+  open: RING,
+  running: RING + '<path class="icon-fill" d="M8 2a6 6 0 0 1 0 12z"/>',
+  review: RING + '<circle class="icon-fill" cx="8" cy="8" r="2.6"/>',
+  done: '<circle class="icon-soft" cx="8" cy="8" r="7"/><path class="icon-line" d="M4.8 8.2l2.2 2.2 4.2-4.4"/>',
+  trouble: '<circle class="icon-fill" cx="8" cy="8" r="7"/><path class="icon-line" d="M8 4.4v4.4M8 10.4v1.6"/>',
+  'question-mark':
+    '<circle cx="8" cy="8" r="7"/>' +
+    '<path class="icon-line" d="M6.2 6.4a1.8 1.8 0 1 1 2.6 1.7c-.5.3-.8.6-.8 1.1M8 10.8v1.2"/>',
+};
+
+// Hidden from a screen reader, because the word always stands beside it.
+function svg(cls, box, shapes) {
+  const el = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  el.setAttribute('viewBox', `0 0 ${box} ${box}`);
+  el.setAttribute('class', cls);
+  el.setAttribute('aria-hidden', 'true');
+  el.innerHTML = shapes;
+  return el;
+}
+
+const stateIcon = (kind) => svg('state-icon ' + kind, 16, ICON_SHAPES[kind] || ICON_SHAPES.open);
+const caret = () => svg('caret', 12, '<path d="M2 4l4 4 4-4"/>');
+
+// ───────────────────────────────────────────────────────────────────
+// MODULE: Board Button
+// ───────────────────────────────────────────────────────────────────
+'use strict';
+
+// Every press target that is not a link. The type keeps a browser from reading it as a submit.
+const button = (cls, onclick, ...kids) => h('button', { class: cls, type: 'button', onclick }, ...kids);
+
+// ───────────────────────────────────────────────────────────────────
+// MODULE: Board Progress Bar
+// ───────────────────────────────────────────────────────────────────
+'use strict';
+
+// An empty board has nothing to divide by, so it counts as zero of one.
+const meter = (done, all) =>
+  h('span', { class: 'meter', 'aria-hidden': 'true' }, h('i', { style: `width:${(done / (all || 1)) * 100}%` }));
+
+// ───────────────────────────────────────────────────────────────────
+// MODULE: Board Words
+// ───────────────────────────────────────────────────────────────────
+'use strict';
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 1. STATES
+// ─────────────────────────────────────────────────────────────────────────────
+
+const STATE_WORDS = {
+  open: 'Open',
+  running: 'Running',
+  review: 'In review',
+  done: 'Done',
+  unknown: 'State unknown',
+};
+const FLAG_WORDS = { failed: 'Check failed', stale: 'Changed since its check' };
+
+// Object.hasOwn, because a record may hold a word such as "constructor" as its state.
+const isKnownState = (state) => Object.hasOwn(STATE_WORDS, state);
+
+// A state nobody can read counts as trouble. Hiding it would make the board look better than
+// the records are.
+const isTrouble = (item) => !!item.flag || !isKnownState(item.state) || item.state === 'unknown';
+const isLive = (item) => (item.state === 'running' || item.state === 'review') && !isTrouble(item);
+const isDone = (item) => item.state === 'done' && !isTrouble(item);
+
+const stateKind = (item) => (isTrouble(item) ? 'trouble' : item.state);
+const stateWord = (item) => (isKnownState(item.state) ? STATE_WORDS[item.state] : STATE_WORDS.unknown);
+
+// Why an item is in trouble, in words. Empty when it is not.
+function troubleText(item) {
+  if (item.flag) return Object.hasOwn(FLAG_WORDS, item.flag) ? FLAG_WORDS[item.flag] : capitalise(item.flag);
+  return isTrouble(item) ? STATE_WORDS.unknown : '';
+}
+
+const statusText = (item) =>
+  item.flag ? troubleText(item) + ', ' + stateWord(item).toLowerCase() : stateWord(item);
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 2. TEXT
+// ─────────────────────────────────────────────────────────────────────────────
+
+function capitalise(text) {
+  if (!text) return '';
+  return String(text).charAt(0).toUpperCase() + String(text).slice(1).replace(/_/g, ' ');
+}
+
+const plural = (count, one, many) => count + ' ' + (count === 1 ? one : many || one + 's');
+
+/**
+ * Finds the text that at least half of the items share, so a view can say it once above the list
+ * and leave it out of each row.
+ *
+ * @param {Object[]} all - Items of one list
+ * @param {string} key - Field to compare
+ * @param {string} none - What an item says when the field is empty
+ * @returns {{line: string, rest: string, of: Function}} The shared text, its ending, and the text left for one item
+ */
+function sharedText(all, key, none) {
+  const counts = new Map();
+  for (const item of all) if (item[key]) counts.set(item[key], (counts.get(item[key]) || 0) + 1);
+  const [text, count] = [...counts].sort((a, b) => b[1] - a[1])[0] || [];
+  const isShared = count > 1 && count * 2 >= all.length;
+  return {
+    line: isShared ? text : '',
+    rest: count === all.length ? '' : ', unless noted',
+    of: (item) => (isShared && item[key] === text ? '' : item[key] || none),
+  };
+}
+
+const sharedLine = (shared) =>
+  shared.line ? capitalise(shared.line).replace(/\.$/, '') + shared.rest + '.' : '';
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 3. DATES
+// ─────────────────────────────────────────────────────────────────────────────
+
+const MONTHS = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
+const BOARD_YEAR = String(D.at || '').slice(0, 4) || String(new Date().getFullYear());
+
+// Reads the digits instead of making a Date, which would move a day in another time zone.
+// The year is only written when it is not that of the board.
+function formatDate(stamp, hasTime) {
+  const match = /^(\d+)-(\d+)-(\d+)(?:T(\d+:\d+))?/.exec(stamp || '');
+  if (!match) return stamp || '';
+  const [, year, month, day, time] = match;
+  return `${+day} ${MONTHS[month - 1]}` + (year === BOARD_YEAR ? '' : ' ' + year) + (hasTime && time ? ', ' + time : '');
+}
+
+// Hard spaces keep the words of one change together at the end of a line.
+function lastChange(item) {
+  if (!item.at) return '';
+  if (item.state === 'done') return formatDate(item.at);
+  return 'Updated\u00a0' + formatDate(item.at, true).replace(/ /g, '\u00a0');
+}
+
+const byNewest = (a, b) => String(b.at || '').localeCompare(String(a.at || ''));
+
+// ───────────────────────────────────────────────────────────────────
+// MODULE: Board Data
+// ───────────────────────────────────────────────────────────────────
+'use strict';
+
+// Reads the board data D once and gives every view the same lists. A field that is missing gets
+// its plain word here, so no view has to ask again.
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 1. GROUPS AND ITEMS
+// ─────────────────────────────────────────────────────────────────────────────
+
+const groups = (D.groups || []).map((group, order) => {
+  const id = group.id || '';
+  const title = group.title || 'Untitled group';
+  const key = String(group.id || group.title || '');
+  const list = (group.items || []).map((item) => ({
+    ...item,
+    title: item.title || 'Untitled',
+    state: isKnownState(item.state) ? item.state : 'unknown',
+    group: title,
+    groupKey: key,
+    order,
+  }));
+  return { id, title, key, path: group.path, nolink: !!group.nolink, list, name: (id + ' ' + title).trim() };
+});
+
+const items = groups.flatMap((group) => group.list);
+
+// Work that runs beside the groups, such as a helper job.
+const other = (D.other || []).map((job) => ({ ...job, title: job.title || 'Untitled', isOther: true }));
+
+const doneOf = (group) => `${group.list.filter(isDone).length} of ${group.list.length} done`;
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 2. DECISIONS AND TROUBLE
+// ─────────────────────────────────────────────────────────────────────────────
+
+// A decision names its group by number, by number and title, or by title alone.
+const groupOf = (decision) =>
+  groups.find((g) => g.id && (decision.group === g.id || String(decision.group || '').startsWith(g.id + ' '))) ||
+  groups.find((g) => g.title === decision.group);
+
+const need = (D.need || []).map((decision, n) => ({ ...decision, ref: 'ask-' + n, inGroup: groupOf(decision) }));
+const made = D.made || [];
+const found = D.found || [];
+
+// A failed check comes before a stale one.
+const trouble = [...items, ...other]
+  .filter(isTrouble)
+  .sort((a, b) => (b.flag === 'failed') - (a.flag === 'failed'));
+
+// ───────────────────────────────────────────────────────────────────
+// MODULE: Board View State
+// ───────────────────────────────────────────────────────────────────
+'use strict';
+
+// What the reader has chosen on the page. It is kept in the browser history, so going back shows
+// a view the way it was left. Nothing is sent or stored anywhere else.
+
+let view;
+
+const filter = { group: '', isTroubleOnly: false };
+
+// How many rows of each long list are shown, by the key of the list.
+let unfolded = {};
+
+// Set for one drawing after "Show all", so every list opens in full.
+let isExpandingAll = false;
+
+// Groups with live work or trouble start open. With many groups only the first two do, because
+// the roadmap would otherwise start as one long page.
+const openGroups = new Set(
+  groups
+    .filter((group) => group.list.some((item) => isLive(item) || isTrouble(item)))
+    .slice(0, groups.length > 8 ? 2 : 8)
+    .map((group) => group.key),
+);
+
+// A page opened from a file or inside a frame may refuse this. The board works without it.
+function keepState(state, url) {
+  try {
+    history.replaceState(state, '', url);
+  } catch {
+    // The address stays as it is.
+  }
+}
+
+// ───────────────────────────────────────────────────────────────────
+// MODULE: Board Fold List
+// ───────────────────────────────────────────────────────────────────
+'use strict';
+
+// The key is made of what the reader sees, so the same list is found again after a redraw.
+const foldKey = (none, first) => [view, none, first.id || first.title].join();
+
+/**
+ * Puts the first rows of a list in a box, with a button that shows the rest in steps.
+ *
+ * @param {HTMLElement} box - Element that takes the rows
+ * @param {Object[]} all - Every entry of the list
+ * @param {Function} render - Makes the row of one entry
+ * @param {Object} [options] - List options
+ * @param {string} [options.none] - Sentence for an empty list
+ * @param {string} [options.tag] - Element to wrap each row in
+ * @param {number} [options.first] - Rows shown before the reader asks for more
+ * @returns {HTMLElement} The box
+ */
+function foldList(box, all, render, { none = '', tag, first = 8 } = {}) {
+  if (!all.length) {
+    box.append(h(tag || 'p', { class: 'empty' }, none));
+    return box;
+  }
+  const rows = [];
+  const step = first * 3;
+  const key = foldKey(none, all[0]);
+  const more = button('more', () => (rows.length === all.length ? close() : open()));
+  // A roadmap group ends with its links, and the rows go above them.
+  const links = () => box.querySelector(':scope > .links');
+
+  function label() {
+    const rest = all.length - rows.length;
+    const words = rest ? `Show ${Math.min(rest, step)} more` + (rest > step ? ` of ${rest}` : '') : 'Show fewer';
+    more.classList.toggle('less', !rest);
+    more.replaceChildren(caret(), words);
+    if (all.length > first) box.insertBefore(more, links());
+  }
+
+  function add(count) {
+    const added = all
+      .slice(rows.length, rows.length + count)
+      .map(render)
+      .map((row) => (tag ? h(tag, {}, row) : row));
+    rows.push(...added);
+    more.remove();
+    if (links()) links().before(...added);
+    else box.append(...added);
+    label();
+    return added[0];
+  }
+
+  // Focus goes to the first new row, so a keyboard reader continues where the list was cut.
+  function open() {
+    const row = add(step);
+    const target = row.matches('button') ? row : row.querySelector('button') || row;
+    if (!target.matches('button')) target.tabIndex = -1;
+    target.focus();
+    unfolded[key] = rows.length;
+  }
+
+  // Scrolls back by the button's own shift, so the button stays where the reader pressed it.
+  function close() {
+    const top = more.getBoundingClientRect().top;
+    rows.splice(first).forEach((row) => row.remove());
+    label();
+    more.focus({ preventScroll: true });
+    scrollBy(0, more.getBoundingClientRect().top - top);
+    unfolded[key] = rows.length;
+  }
+
+  add(isExpandingAll ? all.length : Math.max(first, unfolded[key] || 0));
+  if (isExpandingAll) unfolded[key] = rows.length;
+  return box;
+}
+
+// ───────────────────────────────────────────────────────────────────
+// MODULE: Board Item Row
+// ───────────────────────────────────────────────────────────────────
+'use strict';
+
+// Number, folder and date in one quiet line. Nothing is drawn when all of them are empty.
+function factsLine(parts) {
+  const text = parts.filter(Boolean).join(' · ');
+  return text ? h('span', { class: 'row-sub facts' }, text) : null;
+}
+
+/**
+ * One item as a row that opens the panel.
+ *
+ * @param {Object} item - Item or other job
+ * @param {string} end - Words at the right. Without them the state is only read aloud
+ * @param {string[]} facts - Parts of the quiet line
+ * @returns {HTMLElement} The row
+ */
+function itemRow(item, end, facts) {
+  const status = statusText(item);
+  // A finished row shows its date at the right, so the word "Done" is only read aloud.
+  const isDateOnly = isDone(item) && end !== status;
+  const endCell = end
+    ? h(
+        'span',
+        { class: 'row-end' + (isTrouble(item) ? ' trouble' : '') },
+        isDateOnly ? h('span', { class: 'visually-hidden' }, 'Done ') : null,
+        end,
+      )
+    : h('span', { class: 'visually-hidden' }, status);
+  return h(
+    'button',
+    { class: 'row', type: 'button', onclick: (e) => showPanel(item, e.currentTarget) },
+    stateIcon(stateKind(item)),
+    h('span', { class: 'item-title' }, item.title),
+    endCell,
+    item.note ? h('span', { class: 'row-sub soft' }, item.note) : null,
+    factsLine(facts),
+  );
+}
+
+const statusRow = (item) => itemRow(item, statusText(item), [item.id, item.group || item.kind, lastChange(item)]);
+
+const otherRow = (job) =>
+  itemRow(job, statusText(job), [job.kind, job.evidence && 'Evidence: ' + job.evidence, lastChange(job)]);
+
+// ───────────────────────────────────────────────────────────────────
+// MODULE: Board Section
+// ───────────────────────────────────────────────────────────────────
+'use strict';
+
+/**
+ * A titled part of a view.
+ *
+ * @param {number} tier - 1 to act on, 2 for what is going on, 3 for the record
+ * @param {string} title - Title
+ * @param {number|string} count - Count beside the title, left out when zero
+ * @param {HTMLElement} body - What stands in it
+ * @param {string} [under] - Quiet line below the title
+ * @param {string} [id] - Name a link can jump to
+ * @returns {HTMLElement} The section
+ */
+function section(tier, title, count, body, under, id) {
+  return h(
+    'section',
+    // A jump moves focus here, which only works on a part that can hold it.
+    { class: 'tier-' + tier, id, tabindex: id ? '-1' : null },
+    h('h2', {}, title, count ? h('span', { class: 'count' }, count) : null),
+    under ? h('p', { class: 'under facts' }, under) : null,
+    body,
+  );
+}
+
+const plainList = () => h('div', { class: 'plain' });
+
+// The name of a view with its count and controls. The overview has its own head.
+const pageHead = (title, count, ...controls) =>
+  h('div', { class: 'page-head' }, h('h1', {}, title, h('span', { class: 'count' }, count)), controls.flat());
+
+// ───────────────────────────────────────────────────────────────────
+// MODULE: Board Question
+// ───────────────────────────────────────────────────────────────────
+'use strict';
+
+const NO_QUESTION = 'No decision waits for you.';
+
+// Where the answer has an effect: a link to the group, or its name when the board has no such
+// group.
+function questionPlace(decision) {
+  const group = decision.inGroup;
+  if (group) {
+    const href = '#roadmap/' + encodeURIComponent(group.key);
+    return h('a', { href }, `${decision.group} · ${doneOf(group)}`, caret());
+  }
+  return decision.group ? h('p', { class: 'facts' }, 'Waits in ' + decision.group) : null;
+}
+
+const questionCard = (decision) =>
+  h(
+    'div',
+    { class: 'question', id: decision.ref, tabindex: '-1' },
+    h('h3', {}, decision.title || 'Untitled'),
+    decision.detail ? h('p', {}, decision.detail) : null,
+    decision.advice ? h('p', {}, h('strong', {}, 'Advice: '), decision.advice) : null,
+    questionPlace(decision),
+  );
+
+function questionSection(title) {
+  const cards = foldList(h('div', { class: 'questions' }), need, questionCard, { none: NO_QUESTION });
+  return section(1, title, need.length, cards, need.length ? 'Reply in the chat.' : '', 'decide');
+}
+
+// ───────────────────────────────────────────────────────────────────
+// MODULE: Board Panel
+// ───────────────────────────────────────────────────────────────────
+'use strict';
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 1. FOLDER LINKS
+// ─────────────────────────────────────────────────────────────────────────────
+
+// Where folder links start. A page on this computer links to the folder above it, a live page to
+// the pushed branch. Any other address gives no links at all.
+function readLinkBase() {
+  const base = D.base;
+  if (base === '../') return base;
+  // SEC: only a plain https address may become a link. A name or password in it is refused (CWE-601).
+  if (typeof base !== 'string' || !/^https:\/\/[^/?#\\]/.test(base) || /[\s\\?#]/.test(base)) return undefined;
+  try {
+    const url = new URL(base);
+    if (!url.username && !url.password) return url.href.replace(/\/?$/, '/');
+  } catch {
+    // Not an address, so the folders are shown as text.
+  }
+  return undefined;
+}
+
+const LINK_BASE = readLinkBase();
+
+// The address of a folder, or nothing when it may not be linked. A path with .. in it could
+// leave the folder the links start from.
+function folderHref(folder, nolink) {
+  const steps = folder.split('/');
+  if (!LINK_BASE || nolink || steps.some((step) => step === '.' || step === '..')) return '';
+  try {
+    return LINK_BASE + steps.map(encodeURIComponent).join('/');
+  } catch {
+    // Half of a surrogate pair cannot be encoded.
+    return '';
+  }
+}
+
+const folderLink = (href, words) => h('a', { class: 'folder', href, target: '_blank', rel: 'noopener' }, words);
+
+const hasPath = (folder) => typeof folder === 'string' && !!folder.trim();
+
+// The folder in the panel: its name, with the whole path below it.
+function folderFact(folder, nolink) {
+  if (!hasPath(folder)) return null;
+  const name = folder.split('/').filter(Boolean).pop() || folder;
+  const href = folderHref(folder, nolink);
+  return [
+    href ? folderLink(href, name) : h('span', { class: 'path' }, name),
+    h('div', { class: 'facts' }, folder),
+  ];
+}
+
+// The folder below a roadmap group: one link, or the path when it cannot be linked.
+function folderAction(folder, nolink) {
+  if (!hasPath(folder)) return null;
+  const href = folderHref(folder, nolink);
+  return href ? folderLink(href, 'Open spec folder') : h('span', { class: 'path' }, folder);
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 2. PANEL
+// ─────────────────────────────────────────────────────────────────────────────
+
+const panel = byId('panel');
+
+// The row that opened the panel and how far the page was scrolled, to return to both.
+let opener = null;
+let openedAt = 0;
+
+const cardsLink = (group, cls) =>
+  h(
+    'a',
+    {
+      class: cls,
+      href: '#kanban/' + encodeURIComponent(group.key),
+      onclick: () => {
+        filter.isTroubleOnly = false;
+      },
+    },
+    `View ${plural(group.list.length, 'card')} on Kanban`,
+    caret(),
+  );
+
+// Name and value of everything the records say about an item. Empty ones are left out.
+function panelFacts(item, group) {
+  const isMissingProof = item.state === 'done' && !item.isOther;
+  return [
+    ['Number', item.id],
+    ['Group', item.group],
+    ['Phase folder', folderFact(item.path, item.nolink)],
+    ['Spec folder', folderFact(group?.path, group?.nolink)],
+    ['Kind', item.kind],
+    ['Proof', item.proof || (isMissingProof ? 'None recorded' : '')],
+    ['Evidence', item.evidence],
+    ['Updated', formatDate(item.at, true)],
+  ].filter(([, value]) => value);
+}
+
+function showPanel(item, from) {
+  opener = from;
+  openedAt = scrollY;
+  const group = groups.find((g) => g.key === item.groupKey);
+  const facts = panelFacts(item, group);
+  // The reader is already looking at the cards of this group.
+  const isOnItsCards = view === 'kanban' && filter.group === group?.key;
+  const close = button('button', () => panel.close(), 'Close');
+  panel.replaceChildren(
+    h(
+      'div',
+      { class: 'panel-head' },
+      h(
+        'span',
+        { class: 'panel-status' + (isTrouble(item) ? ' trouble' : '') },
+        stateIcon(stateKind(item)),
+        statusText(item),
+      ),
+      close,
+    ),
+    h(
+      'div',
+      { class: 'panel-body' },
+      h('h2', { id: 'ptitle' }, item.title),
+      h('p', {}, item.note || 'No note yet.'),
+      facts.length ? h('dl', {}, facts.flatMap(([name, value]) => [h('dt', {}, name), h('dd', {}, value)])) : null,
+      group && !isOnItsCards ? cardsLink(group, 'button') : null,
+    ),
+  );
+  panel.showModal();
+  panel.scrollTop = 0;
+  close.focus();
+}
+
+panel.addEventListener('close', () => {
+  if (!opener || !opener.isConnected) return;
+  scrollTo(0, openedAt);
+  opener.focus({ preventScroll: true });
+});
+
+// A press beside the panel lands on the dialog element itself.
+panel.addEventListener('click', (e) => {
+  if (e.target === panel) panel.close();
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 3. FOCUS RING
+// ─────────────────────────────────────────────────────────────────────────────
+
+// Safari draws a focus ring when a script moves focus after a tap. The ring is for keyboard use
+// only, so the page remembers which of the two came last.
+const setPointer = (isPointer) => () => document.documentElement.toggleAttribute('data-pointer', isPointer);
+addEventListener('pointerdown', setPointer(true), true);
+addEventListener('keydown', setPointer(false), true);
+
+// ───────────────────────────────────────────────────────────────────
+// MODULE: Board Roadmap Group
+// ───────────────────────────────────────────────────────────────────
+'use strict';
+
+// One item in a group. The heavier title marks what runs or is in trouble.
+function stopRow(item, isLast) {
+  const isLoud = isTrouble(item) || isLive(item);
+  const cls = 'stop ' + stateKind(item) + (isLoud ? ' is-live' : '') + (isLast ? ' is-last' : '');
+  return h(
+    'button',
+    { class: cls, type: 'button', onclick: (e) => showPanel(item, e.currentTarget) },
+    stateIcon(stateKind(item)),
+    h('span', { class: 'stop-number facts' }, item.id || ''),
+    h('span', { class: 'item-title' }, item.title),
+    h('span', { class: 'note soft' }, item.note || ''),
+    h('span', { class: 'row-end' + (isTrouble(item) ? ' trouble' : '') }, statusText(item)),
+  );
+}
+
+// What a closed group still has to tell. Only the count of trouble takes a colour.
+function groupTags(group) {
+  const count = (test) => group.list.filter(test).length;
+  const inTrouble = count(isTrouble);
+  const running = count((item) => item.state === 'running' && !isTrouble(item));
+  const inReview = count((item) => item.state === 'review' && !isTrouble(item));
+  const waiting = need.filter((decision) => decision.inGroup === group).length;
+  return [
+    inTrouble ? h('span', { class: 'tag trouble' }, inTrouble + ' in trouble') : null,
+    running ? h('span', { class: 'tag' }, running + ' running') : null,
+    inReview ? h('span', { class: 'tag' }, inReview + ' in review') : null,
+    waiting ? h('span', { class: 'tag' }, plural(waiting, 'decision waits', 'decisions wait')) : null,
+  ];
+}
+
+// The decisions that wait, the items and the links of one group.
+function fillGroup(body, group) {
+  const waiting = need.filter((decision) => decision.inGroup === group);
+  body.append(
+    ...waiting.map((decision) =>
+      h(
+        'a',
+        { class: 'more waiting', href: '#decisions/' + decision.ref },
+        stateIcon('question-mark'),
+        'Decision for you: ' + (decision.title || 'Untitled'),
+      ),
+    ),
+  );
+  const last = group.list[group.list.length - 1];
+  foldList(body, group.list, (item) => stopRow(item, item === last), {
+    none: 'This group has no items yet.',
+    first: 20,
+  });
+  const folder = folderAction(group.path, group.nolink);
+  if (!group.list.length && !folder) return;
+  body.append(h('div', { class: 'links' }, group.list.length ? cardsLink(group, 'more') : null, folder));
+}
+
+/**
+ * One group of the roadmap with a head that folds.
+ *
+ * @param {Object} group - Group of the board
+ * @returns {HTMLElement} The group, with setOpen(isOpen) on the element for "Open all"
+ */
+function roadmapGroup(group) {
+  const done = group.list.filter(isDone).length;
+  const isFull = done > 0 && done === group.list.length;
+  const body = h('div', { class: 'group-body' });
+  const name = h(
+    'span',
+    { class: 'group-name' },
+    h(
+      'span',
+      {},
+      h('span', { class: 'facts' }, group.id ? group.id + ' ' : ''),
+      h('span', { class: 'item-title' }, group.title),
+    ),
+    caret(),
+  );
+  const head = button(
+    'group-head' + (isFull ? ' done' : ''),
+    () => setOpen(body.hidden),
+    stateIcon(isFull ? 'done' : 'open'),
+    name,
+    h('span', { class: 'tags' }, groupTags(group)),
+    meter(done, group.list.length),
+    h('span', { class: 'facts' }, doneOf(group)),
+  );
+
+  function setOpen(isOpen) {
+    head.setAttribute('aria-expanded', isOpen);
+    name.toggleAttribute('data-open', isOpen);
+    body.hidden = !isOpen;
+    // Filled on the first opening, so a long roadmap draws at once.
+    if (isOpen && !body.firstChild) fillGroup(body, group);
+    if (isOpen) openGroups.add(group.key);
+    else openGroups.delete(group.key);
+  }
+
+  const el = h('div', { class: 'group' + (isFull ? ' is-full' : ''), id: 'group-' + group.key }, head, body);
+  el.setOpen = setOpen;
+  setOpen(openGroups.has(group.key));
+  return el;
+}
+
+// ───────────────────────────────────────────────────────────────────
+// MODULE: Board Route
+// ───────────────────────────────────────────────────────────────────
+'use strict';
+
+// One icon for the state of a whole group. Trouble comes before what runs.
+function routeMark(group) {
+  const state = group.list.some(isTrouble) ? 'trouble' : group.list.find(isLive)?.state;
+  if (!state) return null;
+  const word = state === 'trouble' ? 'In trouble' : STATE_WORDS[state];
+  return [stateIcon(state), h('span', { class: 'visually-hidden' }, word)];
+}
+
+function routeStop(group, index) {
+  const done = group.list.filter(isDone).length;
+  return h(
+    'a',
+    { href: '#roadmap/' + encodeURIComponent(group.key) },
+    h(
+      'span',
+      { class: 'facts' },
+      group.id || String(index + 1),
+      routeMark(group),
+      h('span', { class: 'route-count' }, done + '/' + group.list.length),
+    ),
+    meter(done, group.list.length),
+    h('span', { class: 'route-name' }, group.title),
+  );
+}
+
+const route = () =>
+  h('div', { class: 'route', role: 'navigation', 'aria-label': 'Jump to group' }, groups.map(routeStop));
+
+// ───────────────────────────────────────────────────────────────────
+// MODULE: Board Kanban Lane
+// ───────────────────────────────────────────────────────────────────
+'use strict';
+
+// Cards shown before the reader asks for more. Open and done lanes grow long, the lanes with
+// live work and trouble show more of it.
+const LANE_LENGTHS = { open: 8, done: 6 };
+const LANE_LENGTH = 12;
+
+function kanbanCard(item, note, proof) {
+  return h(
+    'button',
+    { class: 'card', type: 'button', onclick: (e) => showPanel(item, e.currentTarget) },
+    h('span', { class: 'item-title' }, item.title),
+    item.flag ? h('span', { class: 'flag' }, stateIcon('trouble'), troubleText(item)) : null,
+    note ? h('span', { class: 'soft' }, note) : null,
+    // With one group chosen, every card would say the same group.
+    factsLine([item.id, filter.group ? '' : item.group]),
+    factsLine([lastChange(item), proof]),
+  );
+}
+
+/**
+ * One lane with its cards.
+ *
+ * @param {string} state - State of the lane
+ * @param {Object[]} inLane - Items of that state, in order
+ * @param {string} none - Sentence for an empty lane
+ * @returns {HTMLElement} The lane
+ */
+function kanbanLane(state, inLane, none) {
+  const notes = state === 'open' ? sharedText(inLane, 'note', 'No note yet.') : null;
+  const proofs = state === 'done' ? sharedText(inLane, 'proof', 'No proof recorded') : null;
+  const line = sharedLine(notes || proofs || { line: '' });
+  const card = (item) =>
+    kanbanCard(
+      item,
+      // An open item in trouble keeps its own note, even when others share it.
+      notes && !isTrouble(item) ? notes.of(item) : item.note,
+      proofs ? proofs.of(item) : item.proof,
+    );
+  return h(
+    'div',
+    { class: 'lane ' + state, id: 'lane-' + state, tabindex: '-1', 'aria-label': STATE_WORDS[state], 'data-s': state },
+    h(
+      'div',
+      { class: 'lane-head' },
+      h(
+        'h2',
+        {},
+        h(
+          'span',
+          { class: 'lane-label' },
+          stateIcon(state === 'unknown' ? 'trouble' : state),
+          STATE_WORDS[state],
+        ),
+        h('span', { class: 'count' }, inLane.length),
+      ),
+      line ? h('p', { class: 'lane-note' }, line) : null,
+    ),
+    foldList(h('ul'), inLane, card, { none, tag: 'li', first: LANE_LENGTHS[state] || LANE_LENGTH }),
+  );
+}
+
+// ───────────────────────────────────────────────────────────────────
+// MODULE: Board Overview
+// ───────────────────────────────────────────────────────────────────
+'use strict';
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 1. HOW FAR THE WORK IS
+// ─────────────────────────────────────────────────────────────────────────────
+
+const joinFacts = (parts) => parts.filter(Boolean).join(' · ');
+
+function progress(live) {
+  const total = items.length;
+  const done = items.filter(isDone).length;
+  const count = (state) => items.filter((item) => item.state === state && !isTrouble(item)).length;
+  const otherLive = live.filter((item) => item.isOther).length;
+  const activeWords = joinFacts([
+    count('running') && count('running') + ' running',
+    count('review') && count('review') + ' in review',
+    otherLive && plural(otherLive, 'other job') + ' active',
+  ]);
+  const jump = (id, isShown, words) => (isShown ? h('a', { href: '#overview/' + id }, words, caret()) : null);
+  return h(
+    'div',
+    { class: 'progress' },
+    h(
+      'div',
+      { class: 'summary-count' },
+      total ? `${done} of ${plural(total, 'item')} done` : 'No items yet',
+      total ? h('span', {}, Math.round((done / total) * 100) + '%') : null,
+    ),
+    total ? meter(done, total) : null,
+    h(
+      'div',
+      { class: 'breakdown' },
+      jump('live', live.length, activeWords),
+      jump('trouble', trouble.length, trouble.length + ' in trouble'),
+      jump('decide', need.length, plural(need.length, 'decision')),
+      count('open') ? h('span', {}, count('open') + ' open') : null,
+    ),
+  );
+}
+
+function summaryText() {
+  const isEmpty = !items.length;
+  return h(
+    'div',
+    { class: 'summary-text' },
+    D.now ? h('p', { class: 'now' }, h('strong', {}, 'Right now'), ' ', D.now) : null,
+    !D.now && isEmpty
+      ? h('p', { class: 'soft' }, 'The first items show here as soon as the work is laid out.')
+      : null,
+    D.purpose ? h('p', { class: 'soft' }, D.purpose) : null,
+    h(
+      'p',
+      { class: 'facts' },
+      joinFacts([
+        D.at ? 'Updated ' + formatDate(D.at, true) : '',
+        D.kind ? 'Way of working: ' + D.kind : '',
+        D.sample ? 'Sample data' : '',
+      ]),
+    ),
+  );
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 2. WHAT NEEDS THE READER AND WHAT RUNS
+// ─────────────────────────────────────────────────────────────────────────────
+
+function liveSection(live) {
+  const hasReview = live.some((item) => item.state === 'review');
+  const otherLive = live.filter((item) => item.isOther).length;
+  const isMixed = otherLive > 0 && live.length > otherLive;
+  const count = isMixed
+    ? `${plural(live.length - otherLive, 'item')} and ${plural(otherLive, 'other job')}`
+    : live.length;
+  // The title already says "Running", so only a row that differs says its state.
+  const end = (item) => (item.flag || (hasReview && item.state === 'review') ? statusText(item) : '');
+  const rows = foldList(
+    plainList(),
+    live,
+    (item) => itemRow(item, end(item), [item.id, item.group || item.kind, lastChange(item)]),
+    { none: 'Nothing is running.' },
+  );
+  return section(2, hasReview ? 'Running and in review' : 'Running', count, rows, '', 'live');
+}
+
+function troubleSection() {
+  const rows = foldList(plainList(), trouble, statusRow, { none: 'Nothing is in trouble.' });
+  return section(2, 'In trouble', trouble.length, rows, '', 'trouble');
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 3. WHAT HAS BEEN FINISHED
+// ─────────────────────────────────────────────────────────────────────────────
+
+function resultsSection() {
+  const results = items.filter(isDone).sort(byNewest);
+  const proofs = sharedText(results, 'proof', 'No proof recorded');
+  const rows = foldList(
+    plainList(),
+    results,
+    (item) => itemRow(item, formatDate(item.at), [item.id, item.group, proofs.of(item)]),
+    { first: 4, none: 'Nothing is finished yet.' },
+  );
+  return section(3, 'Latest results', results.length, rows, sharedLine(proofs));
+}
+
+function foundSection() {
+  const rows = foldList(plainList(), found, (finding) =>
+    h('div', { class: 'fact' }, h('p', {}, finding.title || ''), h('p', { class: 'soft' }, finding.detail || '')),
+  );
+  return section(3, 'Things found', found.length, rows);
+}
+
+// A job that runs or is in trouble already stands above, so it is counted here and not repeated.
+function otherSection(live) {
+  const rest = other.filter((job) => !isTrouble(job) && !live.includes(job));
+  if (!rest.length) return null;
+  const above = other.length - rest.length;
+  return section(
+    3,
+    'Other work',
+    above ? `${rest.length} of ${other.length}` : rest.length,
+    foldList(plainList(), rest, otherRow),
+    above ? `${above} more ${above === 1 ? 'is' : 'are'} listed under Running or In trouble.` : '',
+  );
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 4. VIEW
+// ─────────────────────────────────────────────────────────────────────────────
+
+// An empty board shows only the parts that hold something.
+function overview() {
+  const hasItems = items.length > 0;
+  const live = [...items, ...other].filter(isLive).sort(byNewest);
+  return [
+    h(
+      'div',
+      { class: 'summary' },
+      h('h1', { class: 'board-title' }, D.title || 'Progress board'),
+      progress(live),
+      summaryText(),
+    ),
+    h(
+      'div',
+      { class: 'urgent' },
+      hasItems || need.length ? questionSection('Decisions for you') : null,
+      hasItems || trouble.length ? troubleSection() : null,
+      hasItems || live.length ? liveSection(live) : null,
+    ),
+    h(
+      'div',
+      { class: 'results' },
+      h('div', {}, hasItems ? resultsSection() : null),
+      h('div', {}, found.length ? foundSection() : null, otherSection(live)),
+    ),
+  ];
+}
+
+// ───────────────────────────────────────────────────────────────────
+// MODULE: Board Roadmap
+// ───────────────────────────────────────────────────────────────────
+'use strict';
+
+function roadmap(groupKey) {
+  if (groupKey) openGroups.add(groupKey);
+  const rows = groups.map(roadmapGroup);
+  const setAll = (isOpen) => () => rows.forEach((row) => row.setOpen(isOpen));
+  const controls = rows.length
+    ? [button('button', setAll(true), 'Open all'), button('button', setAll(false), 'Close all')]
+    : null;
+  const empty = h(
+    'p',
+    { class: 'empty-page box soft' },
+    'No groups yet. They show here as soon as the work is laid out.',
+  );
+  return [
+    pageHead('Roadmap', `${plural(groups.length, 'group')}, ${plural(items.length, 'item')}`, controls),
+    rows.length ? route() : null,
+    h('section', {}, rows.length ? rows : empty),
+    other.length ? section(3, 'Other work', other.length, foldList(plainList(), other, otherRow)) : null,
+  ];
+}
+
+// ───────────────────────────────────────────────────────────────────
+// MODULE: Board Kanban
+// ───────────────────────────────────────────────────────────────────
+'use strict';
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 1. LANES
+// ─────────────────────────────────────────────────────────────────────────────
+
+// The order of a phone, where the first lane is the one a reader sees. The stylesheet puts the
+// lanes in the order of the work on a desktop.
+const LANE_ORDER = ['running', 'review', 'unknown', 'open', 'done'];
+const PICKER_WORDS = { ...STATE_WORDS, review: 'Review', unknown: 'Unknown' };
+
+// Trouble first, then the order of the groups.
+const byTrouble = (a, b) => !!b.flag - !!a.flag || a.order - b.order;
+
+function kanbanLanes(shown, isFiltered) {
+  const none = isFiltered ? 'No match here.' : 'Nothing here.';
+  return LANE_ORDER.map((state) => {
+    const inLane = shown.filter((item) => item.state === state).sort(state === 'done' ? byNewest : byTrouble);
+    // A lane for unknown states would only raise a question when there are none.
+    if (state === 'unknown' && !inLane.length) return null;
+    return { state, count: inLane.length, el: kanbanLane(state, inLane, none) };
+  }).filter(Boolean);
+}
+
+const lanePicker = (lanes) =>
+  h(
+    'div',
+    { class: 'lane-picker' },
+    lanes.map(({ state, count, el }) =>
+      button(
+        'button',
+        () => {
+          el.scrollIntoView();
+          el.focus({ preventScroll: true });
+        },
+        h('span', {}, PICKER_WORDS[state]),
+        h('span', { class: 'count' }, count),
+      ),
+    ),
+  );
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 2. FILTERS
+// ─────────────────────────────────────────────────────────────────────────────
+
+const isShown = (item) =>
+  (!filter.group || item.groupKey === filter.group) && (!filter.isTroubleOnly || isTrouble(item));
+
+// The group stands in the address, so a link to the cards of one group can be shared.
+function setGroup(key) {
+  filter.group = key;
+  keepState(null, '#kanban' + (key ? '/' + encodeURIComponent(key) : ''));
+  markTabs();
+}
+
+function clearFilters() {
+  filter.isTroubleOnly = false;
+  isExpandingAll = true;
+  setGroup('');
+  render('');
+  isExpandingAll = false;
+  byId('main').focus();
+}
+
+function noMatch() {
+  const group = groups.find((g) => g.key === filter.group);
+  const words = 'No item ' + (filter.isTroubleOnly ? 'in trouble ' : '') + (group ? `in ${group.name} ` : '');
+  return h(
+    'div',
+    { class: 'empty-page box' },
+    h('p', {}, words + 'was found.'),
+    button('button', clearFilters, 'Show all items'),
+  );
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 3. VIEW
+// ─────────────────────────────────────────────────────────────────────────────
+
+function kanban(groupKey) {
+  filter.group = groups.some((group) => group.key === groupKey) ? groupKey : '';
+  if (!items.length) {
+    const words = 'No cards yet. They show here as soon as the work is laid out.';
+    return [pageHead('Kanban', '0 items'), h('p', { class: 'empty-page box soft' }, words)];
+  }
+
+  const body = h('div');
+  // A status, so a screen reader hears the new count after a filter changes.
+  const count = h('span', { role: 'status' });
+  const reset = button('button quiet', clearFilters, 'Show all');
+
+  // Only the lanes are drawn again, so the control that was used keeps its focus.
+  function draw() {
+    const shown = items.filter(isShown);
+    const isFiltered = !!filter.group || filter.isTroubleOnly;
+    const total = plural(items.length, 'item');
+    count.textContent = isFiltered ? `${shown.length} of ${total}` : total;
+    // An empty result has its own button with the same effect.
+    reset.hidden = !isFiltered || !shown.length;
+    if (!shown.length) {
+      body.replaceChildren(noMatch());
+      return;
+    }
+    const lanes = kanbanLanes(shown, isFiltered);
+    body.replaceChildren(lanePicker(lanes), h('div', { class: 'board' }, lanes.map((lane) => lane.el)));
+  }
+
+  const onlyTrouble = button(
+    'button',
+    () => {
+      filter.isTroubleOnly = !filter.isTroubleOnly;
+      onlyTrouble.setAttribute('aria-pressed', filter.isTroubleOnly);
+      draw();
+    },
+    'Only trouble',
+  );
+  onlyTrouble.setAttribute('aria-pressed', filter.isTroubleOnly);
+
+  const chooseGroup = (e) => {
+    setGroup(e.target.value);
+    draw();
+  };
+  const groupSelect = h(
+    'span',
+    { class: 'select' },
+    h(
+      'select',
+      { 'aria-label': 'Group', onchange: chooseGroup },
+      h('option', { value: '' }, 'All groups'),
+      groups.map((group) => h('option', { value: group.key, selected: filter.group === group.key }, group.name)),
+    ),
+    caret(),
+  );
+
+  draw();
+  return [pageHead('Kanban', count, reset, groupSelect, onlyTrouble), body];
+}
+
+// ───────────────────────────────────────────────────────────────────
+// MODULE: Board Decisions
+// ───────────────────────────────────────────────────────────────────
+'use strict';
+
+const decisionFact = (decision) =>
+  h(
+    'div',
+    { class: 'fact' },
+    h(
+      'p',
+      { class: 'decision-line' },
+      h('span', {}, decision.title || ''),
+      decision.at ? h('span', { class: 'facts' }, formatDate(decision.at)) : null,
+    ),
+    decision.detail ? h('p', { class: 'soft' }, decision.detail) : null,
+  );
+
+function decisionHistory() {
+  if (!made.length) {
+    return h('div', { class: 'plain' }, h('p', { class: 'empty' }, 'No decision has been made yet.'));
+  }
+  const byGroup = new Map();
+  for (const decision of made) {
+    const name = decision.group || 'Other';
+    if (!byGroup.has(name)) byGroup.set(name, []);
+    byGroup.get(name).push(decision);
+  }
+  return h(
+    'div',
+    { class: 'history' },
+    [...byGroup].map(([name, list]) =>
+      h('section', {}, h('h3', { class: 'history-group' }, name), foldList(plainList(), list, decisionFact)),
+    ),
+  );
+}
+
+function decisions() {
+  return [
+    pageHead('Decisions', `${need.length} waiting, ${made.length} made`),
+    h(
+      'div',
+      { class: 'decisions' },
+      questionSection('Waiting for you'),
+      h(
+        'div',
+        { class: 'tier-3' },
+        h('h2', {}, 'Decisions made', made.length ? h('span', { class: 'count' }, made.length) : null),
+        decisionHistory(),
+      ),
+    ),
+  ];
+}
+
+// ───────────────────────────────────────────────────────────────────
+// MODULE: Board Router
+// ───────────────────────────────────────────────────────────────────
+'use strict';
+
+// The address names the view and what to jump to, such as #roadmap/003. Every link on the page
+// is therefore a plain link, and the back button of the browser works.
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 1. VIEWS
+// ─────────────────────────────────────────────────────────────────────────────
+
+const VIEWS = {
+  overview: { name: 'Overview', draw: overview },
+  roadmap: { name: 'Roadmap', draw: roadmap },
+  kanban: { name: 'Kanban', draw: kanban },
+  decisions: { name: 'Decisions', draw: decisions },
+};
+
+// Marks the open view. The Kanban tab also carries the chosen group, so it leads back to it.
+function markTabs() {
+  for (const tab of byId('nav').children) {
+    const id = tab.dataset.v;
+    const group = id === 'kanban' && filter.group ? '/' + encodeURIComponent(filter.group) : '';
+    tab.setAttribute('href', '#' + id + group);
+    if (id === view) tab.setAttribute('aria-current', 'page');
+    else tab.removeAttribute('aria-current');
+  }
+}
+
+function render(arg) {
+  const { name, draw } = VIEWS[view];
+  byId('main').replaceChildren(...draw(arg).filter(Boolean));
+  markTabs();
+  document.title = (view === 'overview' ? '' : name + ' · ') + (D.title || 'Progress board');
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 2. NAVIGATION
+// ─────────────────────────────────────────────────────────────────────────────
+
+function readAddress() {
+  const [id, raw = ''] = location.hash.slice(1).split('/');
+  let arg = raw;
+  try {
+    arg = decodeURIComponent(raw);
+  } catch {
+    // A half typed address is used as it stands.
+  }
+  const fallback = Object.hasOwn(VIEWS, START) ? START : 'overview';
+  return { id: Object.hasOwn(VIEWS, id) ? id : fallback, arg };
+}
+
+// Puts back the filters, folds and open groups a view had when the reader left it.
+function restore(saved) {
+  Object.assign(filter, saved.filter);
+  unfolded = saved.folds || {};
+  openGroups.clear();
+  saved.expanded.forEach((key) => openGroups.add(key));
+}
+
+// A link to a question below the fold has to unfold the list first, or there is nothing to show.
+function unfoldQuestion(arg) {
+  const number = /^ask-\d+$/.test(arg) ? Number(arg.slice(4)) : -1;
+  if (need[number]) unfolded[foldKey(NO_QUESTION, need[0])] = Math.max(8, number + 1);
+}
+
+// The route and the Kanban board scroll sideways on their own.
+const sideScroller = () => document.querySelector('.route, .board');
+
+function sideOffset(el, arg, saved) {
+  if (saved?.side != null) return saved.side;
+  const stop = arg && view === 'roadmap' ? el.children[groups.findIndex((group) => group.key === arg)] : null;
+  // 56 is about half of a route stop, so the chosen one stands near the middle.
+  return stop ? stop.offsetLeft - el.clientWidth / 2 + 56 : 0;
+}
+
+/**
+ * Shows the view the address names.
+ *
+ * @param {PopStateEvent} [e] - Set when the browser moved through its history
+ */
+function go(e) {
+  const before = view;
+  const { id, arg } = readAddress();
+  const saved = e?.state;
+  const isRestored = !!saved?.filter;
+  view = id;
+  // Without an opener the closing panel leaves scroll and focus to this function.
+  opener = null;
+  if (panel.open) panel.close();
+
+  if (isRestored) restore(saved);
+  else if (view === 'decisions') unfoldQuestion(arg);
+  // A restored roadmap must not open the linked group again after the reader closed it.
+  render(isRestored && view === 'roadmap' ? '' : arg);
+  // The first view of a new page starts at the top by itself.
+  if (!e && !arg) return;
+
+  const side = sideScroller();
+  if (side) side.scrollLeft = sideOffset(side, arg, saved);
+
+  const target = arg && byId(view === 'roadmap' ? 'group-' + arg : arg);
+  if (saved?.y != null) {
+    scrollTo(0, saved.y);
+  } else if (target && byId('main').contains(target)) {
+    target.classList.add('is-target');
+    target.scrollIntoView();
+    (target.querySelector('.group-head') || target).focus({ preventScroll: true });
+  } else {
+    scrollTo(0, 0);
+    // A press on a tab keeps its focus there. Any other change of view moves it to the page.
+    if (before !== view && !byId('nav').contains(document.activeElement)) {
+      byId('main').focus({ preventScroll: true });
+    }
+  }
+}
+
+// Before a link is followed, the view is stored with the address it is left at.
+function followLink(e) {
+  const link = e.target.closest?.('a[href^="#"]');
+  if (!link) return;
+  // The browser does nothing when the address stays the same, so the jump is made here.
+  const isSameTarget = link.hash === location.hash && link.hash.includes('/');
+  if (isSameTarget && !e.metaKey && !e.ctrlKey) {
+    e.preventDefault();
+    go();
+    return;
+  }
+  keepState(
+    {
+      y: scrollY,
+      side: sideScroller()?.scrollLeft,
+      filter: { ...filter },
+      expanded: [...openGroups],
+      folds: { ...unfolded },
+    },
+    location.href,
+  );
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 3. START
+// ─────────────────────────────────────────────────────────────────────────────
+
+function viewTab([id, { name }]) {
+  const waiting =
+    id === 'decisions' && need.length
+      ? h('span', { class: 'count' }, need.length, h('span', { class: 'visually-hidden' }, ' waiting'))
+      : null;
+  return h('a', { 'data-v': id }, name, waiting);
+}
+
+// The shell calls this after every part has been read.
+function start() {
+  byId('name').textContent = D.title || 'Progress board';
+  byId('nav').append(...Object.entries(VIEWS).map(viewTab));
+  // The page restores scroll itself on navigation. The browser must not also do it on reload.
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  // Listens before the link itself, because the state has to be stored first.
+  addEventListener('click', followLink, true);
+  addEventListener('popstate', go);
+  go();
 }
 start();
 </script>

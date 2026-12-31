@@ -418,7 +418,7 @@ function checkTheme(theme, tokenNames) {
     position += 1;
     const name = showPlace(key, 'key ' + position);
     if (!known.has(key)) {
-      faults.push('theme ' + name + ': no such token in tokens.css');
+      faults.push('theme ' + name + ': no such token in assets/system/tokens');
       continue;
     }
     if (typeof value !== 'string' || !plainColour(value.trim())) faults.push('theme ' + name + ': not a plain colour');

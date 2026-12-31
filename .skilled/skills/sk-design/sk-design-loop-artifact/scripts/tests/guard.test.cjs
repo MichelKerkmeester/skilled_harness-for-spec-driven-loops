@@ -882,7 +882,7 @@ case_('[scan] a row whose id fails the scan is named by its position', () => {
 // ---- The scan allows every text of the sample data
 case_('[sample] the scan allows every text of the sample data', () => {
   const guard = require(GUARD);
-  const files = [path.join(__dirname, '../../assets/system/sample.json')];
+  const files = [path.join(__dirname, '../../assets/system/preview/sample.json')];
   const stringsOf = (v, out = []) => {
     if (typeof v === 'string') out.push(v);
     else if (v && typeof v === 'object') Object.entries(v).forEach(([k, x]) => { stringsOf(k, out); stringsOf(x, out); });

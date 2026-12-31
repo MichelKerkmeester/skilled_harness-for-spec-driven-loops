@@ -1,0 +1,50 @@
+/* ───────────────────────────────────────────────────────────────────
+   MODULE: Board Fold Button
+   ─────────────────────────────────────────────────────────────────── */
+
+/* "Show 24 more" at the end of a long list. It is as high as a row, so it is as easy to hit. */
+.more {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  width: 100%;
+  min-height: var(--row);
+  padding: 0 var(--space-16);
+  color: var(--text-label);
+}
+
+.more:focus-visible {
+  outline-offset: calc(-1 * var(--focus-gap));
+}
+
+.plain > .more {
+  padding: 0;
+}
+
+.less .caret {
+  transform: rotate(180deg);
+}
+
+.more:active {
+  background: var(--surface-selected);
+}
+
+@media (hover: hover) {
+  .more:hover {
+    --face: var(--background-hover);
+    background: var(--background-hover);
+    color: var(--text-primary);
+  }
+
+  .more:hover .caret {
+    stroke: var(--text-primary);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .more {
+    transition:
+      background-color var(--feedback),
+      color var(--feedback);
+  }
+}

@@ -1,0 +1,80 @@
+/* ───────────────────────────────────────────────────────────────────
+   MODULE: Board Palette
+   ───────────────────────────────────────────────────────────────────
+
+   Section Index:
+   1. SURFACES          2. INKS              3. STATE HUES
+   4. VEILS
+   ─────────────────────────────────────────────────────────────────── */
+
+/* The first tier: raw values with no meaning attached. theme.css names what each one is for.
+   A part never reads a --palette value, so a colour can change its role in one place. The dark
+   steps are those of the Skilled Transcriber app, the paper steps are their light counterparts. */
+
+/* ═══════════════════════════════════════════════════════════════════
+   1. SURFACES - Warm greys, from the page up to a selected row
+   ═══════════════════════════════════════════════════════════════════ */
+:root {
+  /* WARM SURFACES  ────────────────────────────────────────────────── */
+  --palette-warm-ink: #0f0d0b;
+  --palette-warm-obsidian: #181513;
+  --palette-warm-hover: #1c1916;
+  --palette-warm-graphite: #201c19;
+  --palette-warm-hairline: #24201e;
+  --palette-warm-selected: #26221f;
+
+  /* PAPER SURFACES  ───────────────────────────────────────────────── */
+  --palette-paper-page: #faf8f6;
+  --palette-paper-hover: #f1edea;
+  --palette-paper-badge: #ece7e3;
+  --palette-paper-selected: #e6e0db;
+  --palette-paper-track: #d2ccc7;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   2. INKS - Neutral greys for words and lines
+   ═══════════════════════════════════════════════════════════════════ */
+:root {
+  --palette-white: #fff;
+  --palette-mist: #e6e6e6;
+  --palette-ash: #9c9c9d;
+  /* The lowest grey that keeps 4.5 to 1 on every dark surface. */
+  --palette-smoke: #98999a;
+  /* The same limit on paper. */
+  --palette-paper-grey: #595b5d;
+  --palette-iron: #454647;
+  --palette-slate: #2f3031;
+  --palette-black: #000;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   3. STATE HUES - Rationed colours, each one marks a state
+   ═══════════════════════════════════════════════════════════════════ */
+:root {
+  /* ON DARK  ──────────────────────────────────────────────────────── */
+  --palette-blue: #56c2ff;
+  --palette-green: #59d499;
+  --palette-amber: #ffc531;
+  --palette-coral: #ff6363;
+
+  /* ON PAPER  ─────────────────────────────────────────────────────── */
+  /* Darker steps of the same hues, because the bright ones cannot be read on white. */
+  --palette-paper-blue: #116594;
+  --palette-paper-green: #1b6e3c;
+  --palette-paper-amber: #855600;
+  --palette-paper-coral: #a61b12;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   4. VEILS - Black and white at an opacity, for edges and shade
+   ═══════════════════════════════════════════════════════════════════ */
+:root {
+  /* An edge in a veil keeps its contrast on every surface it crosses. */
+  --palette-black-17: #0000002b;
+  --palette-black-20: #0003;
+  --palette-black-30: #0000004d;
+  --palette-black-50: #00000080;
+  --palette-black-60: #0009;
+  --palette-white-19: #ffffff30;
+  --palette-white-36: #ffffff5c;
+}

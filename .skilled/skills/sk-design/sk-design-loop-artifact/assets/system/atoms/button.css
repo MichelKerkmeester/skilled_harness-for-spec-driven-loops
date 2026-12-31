@@ -1,0 +1,51 @@
+/* ───────────────────────────────────────────────────────────────────
+   MODULE: Board Button
+   ─────────────────────────────────────────────────────────────────── */
+
+/* The one button face, also worn by a link that acts like a button. */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8);
+  min-height: var(--control);
+  padding: 0 var(--space-14);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--corner-button);
+  background: var(--background-raised);
+  color: var(--text-primary);
+  font-weight: 600;
+  text-align: center;
+}
+
+/* A switch that is on says so with a mark as well as a fill. */
+.button[aria-pressed="true"] {
+  background: var(--surface-selected);
+  border-color: var(--border-strong);
+}
+
+.button[aria-pressed="true"]::before {
+  content: "✓";
+}
+
+/* For the lesser of two actions that stand together. */
+.button.quiet {
+  background: none;
+  border-color: transparent;
+  color: var(--text-label);
+}
+
+@media (hover: hover) {
+  .button:hover {
+    color: var(--text-primary);
+    background: var(--background-hover);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .button {
+    transition:
+      background-color var(--feedback),
+      color var(--feedback);
+  }
+}

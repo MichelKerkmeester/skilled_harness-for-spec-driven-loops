@@ -1,0 +1,30 @@
+/* ───────────────────────────────────────────────────────────────────
+   MODULE: Board Tag
+   ─────────────────────────────────────────────────────────────────── */
+
+/* A small pill for a count or a short state, such as "2 in trouble". */
+.tag,
+nav .count {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--badge-height);
+  padding: 0 var(--space-8);
+  border-radius: var(--corner-badge);
+  background: var(--surface-primary);
+  color: var(--text-primary);
+  font: var(--metadata);
+  white-space: nowrap;
+}
+
+/* Only trouble takes a colour. Running and review already have their icon. */
+.tag.trouble {
+  color: var(--destructive-text);
+  background: color-mix(in srgb, var(--destructive-text) var(--status-fill), transparent);
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4) var(--space-6);
+  justify-content: flex-end;
+}

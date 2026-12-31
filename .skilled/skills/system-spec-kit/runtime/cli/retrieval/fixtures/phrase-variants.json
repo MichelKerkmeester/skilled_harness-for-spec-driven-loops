@@ -1,5 +1,5 @@
 {
-  "manifestHash": "ad9fd8c5b6467a3f40621b9dd090e78f1c23b790bf44bfed13112566344eb8f8",
+  "manifestHash": "13466223ff467881b2d11c5ce591b9f1e1a336711884a68facf2371ca6618452",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -17925,6 +17925,27 @@
     ],
     "board cjs options": [
       "board.cjs options"
+    ],
+    "board design atoms": [
+      "board design atoms"
+    ],
+    "board design model": [
+      "board design model"
+    ],
+    "board design molecules": [
+      "board design molecules"
+    ],
+    "board design organisms": [
+      "board design organisms"
+    ],
+    "board design pages": [
+      "board design pages"
+    ],
+    "board design preview": [
+      "board design preview"
+    ],
+    "board design tokens": [
+      "board design tokens"
     ],
     "board exit codes": [
       "board exit codes"
@@ -98081,6 +98102,9 @@
     "progress board answers": [
       "progress board answers"
     ],
+    "progress board atoms": [
+      "progress board atoms"
+    ],
     "progress board build loop": [
       "progress board build loop"
     ],
@@ -98213,6 +98237,15 @@
     "progress board mode and mini design system tasks": [
       "progress board mode and mini design system tasks"
     ],
+    "progress board model": [
+      "progress board model"
+    ],
+    "progress board molecules": [
+      "progress board molecules"
+    ],
+    "progress board organisms": [
+      "progress board organisms"
+    ],
     "progress board pages": [
       "progress board pages"
     ],
@@ -98240,6 +98273,9 @@
     "progress board plan and page design tasks": [
       "progress board plan and page design tasks"
     ],
+    "progress board preview": [
+      "progress board preview"
+    ],
     "progress board proof": [
       "progress board proof"
     ],
@@ -98263,6 +98299,9 @@
     ],
     "progress board references": [
       "progress board references"
+    ],
+    "progress board tokens": [
+      "progress board tokens"
     ],
     "progress step bots list": [
       "progress step bots list"
@@ -124274,6 +124313,9 @@
     "sk design loop artifact 1 0 2 0": [
       "sk-design-loop-artifact 1.0.2.0"
     ],
+    "sk design loop artifact 1 0 3 0": [
+      "sk-design-loop-artifact 1.0.3.0"
+    ],
     "sk design loop artifact router": [
       "sk-design-loop-artifact router"
     ],
@@ -124288,6 +124330,9 @@
     ],
     "sk design loop artifact v1 0 2 0": [
       "sk-design-loop-artifact v1.0.2.0"
+    ],
+    "sk design loop artifact v1 0 3 0": [
+      "sk-design-loop-artifact v1.0.3.0"
     ],
     "sk design md generator": [
       "sk design md generator"

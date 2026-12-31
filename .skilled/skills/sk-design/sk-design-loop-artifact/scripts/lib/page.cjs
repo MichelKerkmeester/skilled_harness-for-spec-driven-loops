@@ -5,29 +5,63 @@
 
 // Joins the shell, the tokens and the parts into one finished page.
 
+// ─────────────────────────────────────────────────────────────────────────────
+// 1. IMPORTS
+// ─────────────────────────────────────────────────────────────────────────────
+
 const fs = require('node:fs');
 const path = require('node:path');
 
+// ─────────────────────────────────────────────────────────────────────────────
+// 2. CONSTANTS
+// ─────────────────────────────────────────────────────────────────────────────
+
 const SYSTEM = path.join(__dirname, '..', '..', 'assets', 'system');
-const PARTS = ['frame', 'lists', 'panel', 'overview', 'roadmap', 'kanban', 'decisions'];
+
+const TOKENS = ['palette', 'theme', 'sizes', 'motion'];
+
+// A later file wins from an earlier one, so the order runs from small parts to whole views.
+const STYLES = [
+  'atoms/base', 'atoms/text', 'atoms/icon', 'atoms/button', 'atoms/tag', 'atoms/meter', 'atoms/select',
+  'molecules/item-row', 'molecules/fact', 'molecules/fold-list', 'molecules/list-box', 'molecules/question',
+  'molecules/section', 'molecules/page-head',
+  'organisms/bar', 'organisms/panel', 'organisms/roadmap-group', 'organisms/route', 'organisms/lane',
+  'pages/overview', 'pages/kanban', 'pages/decisions',
+];
+
+// The scripts share one scope. A file that computes something while it is read comes after the
+// files it reads from: the words, then the board data, then the state of the view.
+const SCRIPTS = [
+  'atoms/element', 'atoms/icon', 'atoms/button', 'atoms/meter',
+  'model/words', 'model/board-data', 'model/view-state',
+  'molecules/fold-list', 'molecules/item-row', 'molecules/section', 'molecules/question',
+  'organisms/panel', 'organisms/roadmap-group', 'organisms/route', 'organisms/lane',
+  'pages/overview', 'pages/roadmap', 'pages/kanban', 'pages/decisions', 'pages/router',
+];
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 3. HELPERS
+// ─────────────────────────────────────────────────────────────────────────────
 
 function read(file) {
   return fs.readFileSync(path.join(SYSTEM, file), 'utf8');
 }
 
-// The source of one part. A part is a pair of files, <name>.css and <name>.js.
-function partText(name, kind) {
-  return read(path.join('parts', name + '.' + kind)).replace(/\n$/, '');
-}
+const joinFiles = (names, ending) => names.map((name) => read(name + ending).trimEnd()).join('\n\n');
+const readTokens = () => joinFiles(TOKENS.map((name) => 'tokens/' + name), '.css');
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 4. CORE LOGIC
+// ─────────────────────────────────────────────────────────────────────────────
 
 /**
- * The custom property names that tokens.css declares.
+ * The custom property names that the token files declare.
  *
  * @returns {string[]} Token names, each once
  */
 function tokenNames() {
   const names = [];
-  for (const m of read('tokens.css').matchAll(/(--[a-z0-9-]+)\s*:/g)) {
+  for (const m of readTokens().matchAll(/(--[a-z0-9-]+)\s*:/g)) {
     if (!names.includes(m[1])) names.push(m[1]);
   }
   return names;
@@ -46,7 +80,7 @@ function tokenNames() {
  */
 function joinPage(data, view, options) {
   const opts = options || {};
-  let tokens = read('tokens.css');
+  let tokens = readTokens();
   // A stored theme overrides single tokens, written as one more :root rule after the tokens.
   if (opts.theme && typeof opts.theme === 'object') {
     const known = new Set(tokenNames());
@@ -54,10 +88,10 @@ function joinPage(data, view, options) {
     for (const [key, value] of Object.entries(opts.theme)) {
       if (known.has(key) && typeof value === 'string' && value.trim()) rows.push(key + ':' + value.trim());
     }
-    if (rows.length) tokens = tokens.replace(/\s*$/, '') + '\n:root{' + rows.join(';') + '}\n';
+    if (rows.length) tokens = tokens + '\n\n:root{' + rows.join(';') + '}';
   }
-  const style = PARTS.map((p) => partText(p, 'css')).concat(opts.css || []).join('\n');
-  const script = PARTS.map((p) => partText(p, 'js')).concat(opts.js || []).join('\n');
+  const style = [joinFiles(STYLES, '.css'), opts.css || ''].join('\n\n').trimEnd();
+  const script = [joinFiles(SCRIPTS, '.js'), opts.js || ''].join('\n\n').trimEnd();
   // Data goes in as JSON. Every < is escaped so a note cannot close the script element,
   // and the two line separators are escaped because they break a JS string literal.
   const json = JSON.stringify(data)
@@ -74,5 +108,9 @@ function joinPage(data, view, options) {
     // Last, so that a marker written in a note is never taken for one of the page.
     .replace('/*DATA*/', () => json);
 }
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 5. EXPORTS
+// ─────────────────────────────────────────────────────────────────────────────
 
 module.exports = { joinPage, tokenNames };

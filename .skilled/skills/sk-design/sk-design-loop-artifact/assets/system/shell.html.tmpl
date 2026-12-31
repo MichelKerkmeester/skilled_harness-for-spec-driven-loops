@@ -10,10 +10,17 @@
 </style>
 </head>
 <body>
-<header class="bar"><div><span class="name" id="name"></span><nav aria-label="Views" id="nav"></nav></div></header>
+<header class="bar">
+  <div>
+    <span class="board-name" id="name"></span>
+    <nav aria-label="Views" id="nav"></nav>
+  </div>
+</header>
 <main id="main" tabindex="-1"></main>
 <dialog id="panel" aria-labelledby="ptitle"></dialog>
 <script>
+'use strict';
+// D is the data of this board and START the view it opens with. The generator fills in both.
 const D=/*DATA*/;
 const START='/*VIEW*/';
 /*SCRIPT*/

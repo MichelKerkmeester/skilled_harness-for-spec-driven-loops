@@ -6,7 +6,7 @@ trigger_phrases:
   - "sk-design-loop-artifact routing"
 importance_tier: normal
 contextType: general
-version: 1.0.1.0
+version: 1.0.2.0
 router_state: active
 skill_pointer: SKILL.md
 ---
@@ -39,7 +39,7 @@ loads before an intent selects it.
 - **`BOARD_WRITE`** fires on a request to note the work or rebuild the pages: "note", "todo", "build", "status" against a board. It runs `scripts/board.cjs note`, `todo`, `build` or `status`, and loads `references/writing-notes.md` before the first notes of a board.
 - **`BOARD_PUBLISH`** fires on a request to put the live page up: "publish", "live page", "published". It hands the file `build` named to the runtime's artifact tool by path and runs `scripts/board.cjs published`, always to the one address the board keeps. It loads `references/publishing-and-privacy.md`.
 - **`BOARD_REPAIR`** fires when a state looks wrong or a command refuses: "unknown", "stays in review", "build refused". It loads `references/states-and-records.md` for a state and `references/command-reference.md` for a refusal.
-- **`BOARD_DESIGN`** fires on a request to change or show how a view looks. To show it, open `assets/previews/design-system.html` in a browser. To change it, load `DESIGN.md` and the style and script file of that view under `assets/system/parts/`, and nothing else.
+- **`BOARD_DESIGN`** fires on a request to change or show how a view looks. To show it, open `assets/previews/design-system.html` in a browser. To change it, load `DESIGN.md`, whose parts table names the files of each part under `assets/system/`, and open only those.
 
 ---
 
@@ -63,7 +63,7 @@ resources only.
 | Commands | `references/command-reference.md` | Options, exit codes and common refusals |
 | Generator | `scripts/board.cjs`, `scripts/lib/` | Reads the work's records, writes notes and builds the pages |
 | Page checks | `scripts/lib/check-page.cjs` | The checks a built page passes in a headless browser |
-| Design system | `DESIGN.md`, `assets/system/` | Tokens, shell and parts, opened only to change how a view looks |
+| Design system | `DESIGN.md`, `assets/system/` | Tokens, the parts by layer and the shell, opened only to change how a view looks |
 | Previews | `assets/previews/`, `scripts/build-previews.cjs` | The design system and a sample board, to open in a browser |
 | Notes schema | `assets/notes.schema.json` | The shape of the notes file the generator writes |
 | Catalog and playbook | `feature-catalog/`, `manual-testing-playbook/` | What the mode does today, and the conversation scenarios that test it |

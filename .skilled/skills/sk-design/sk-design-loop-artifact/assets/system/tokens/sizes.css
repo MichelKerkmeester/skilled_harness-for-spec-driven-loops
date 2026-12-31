@@ -1,0 +1,124 @@
+/* ───────────────────────────────────────────────────────────────────
+   MODULE: Board Sizes
+   ───────────────────────────────────────────────────────────────────
+
+   Section Index:
+   1. SPACE             2. CORNERS           3. TEXT STEPS
+   4. ICONS AND LINES   5. CONTROLS          6. PAGE
+   ─────────────────────────────────────────────────────────────────── */
+
+/* No length in a part is a free number. It is one of these tokens, or a constant that the part
+   names at its own top. Only a line of one pixel is written out. */
+
+/* ═══════════════════════════════════════════════════════════════════
+   1. SPACE - Steps for gaps, padding and margins
+   ═══════════════════════════════════════════════════════════════════ */
+:root {
+  --space-2: 2px;
+  --space-4: 4px;
+  --space-6: 6px;
+  --space-8: 8px;
+  --space-10: 10px;
+  --space-12: 12px;
+  --space-14: 14px;
+  --space-16: 16px;
+  --space-20: 20px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --space-40: 40px;
+  --space-48: 48px;
+  --space-64: 64px;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   2. CORNERS - A small part takes a small corner
+   ═══════════════════════════════════════════════════════════════════ */
+:root {
+  /* The line under the open tab. */
+  --corner-hairline: 1px;
+  --corner-badge: 6px;
+  /* Buttons, rows and Kanban cards. */
+  --corner-button: 8px;
+  /* Boxes, questions and lanes. */
+  --corner-card: 12px;
+  /* The panel on a phone, where it rises from the bottom. */
+  --corner-dialog: 16px;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   3. TEXT STEPS - The sizes behind the four type roles of theme.css
+   ═══════════════════════════════════════════════════════════════════ */
+:root {
+  /* The steps are those of the Skilled Transcriber app. The board draws them a tenth larger. */
+  --zoom: 1.1;
+  --text-11: calc(11px * var(--zoom));
+  --text-13: calc(13px * var(--zoom));
+  --text-16: calc(16px * var(--zoom));
+  --text-20: calc(20px * var(--zoom));
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   4. ICONS AND LINES - Drawn sizes and strokes
+   ═══════════════════════════════════════════════════════════════════ */
+:root {
+  --icon-small: 12px;
+  --icon: 16px;
+  --icon-large: 20px;
+  --stroke: 1.5;
+  /* The mark inside a filled icon, such as the tick of done. */
+  --stroke-mark: 1.6;
+  --focus-ring: 2px;
+  --focus-gap: 2px;
+  /* The line under a link stands free of the letters that hang below the text. */
+  --underline-gap: 4px;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   5. CONTROLS - Heights a finger or pointer can hit
+   ═══════════════════════════════════════════════════════════════════ */
+:root {
+  --control: 42px;
+  --row: 44px;
+  --badge-height: calc(20px * var(--zoom));
+  /* The room around a count that stands beside a title. */
+  --count-inset: 2px 7px;
+  --meter-height: 6px;
+  /* The line that joins the items of a roadmap group. */
+  --rail-width: 2px;
+}
+
+@media (pointer: coarse) {
+  :root {
+    --control: 44px;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   6. PAGE - Widths, gutters and what the fixed bar covers
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* The breakpoints. A media query cannot read a token, so the parts repeat these numbers:
+   960px  tablet, columns fold together
+   760px  small tablet, tools and tags take their own line
+   620px  phone, one column
+   400px  narrow phone
+   350px  the smallest phone that still has to work */
+:root {
+  --page-width: 1680px;
+  --page-gutter: 24px;
+  --dialog-width: 480px;
+  /* The bar with its line. Whatever sticks to the top stands under it. */
+  --bar-clear: 56px;
+}
+
+@media (max-width: 620px) {
+  :root {
+    --page-gutter: 16px;
+  }
+}
+
+@media (min-width: 961px) {
+  :root {
+    --page-gutter: 44px;
+  }
+}

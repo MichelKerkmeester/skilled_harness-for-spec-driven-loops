@@ -22,9 +22,9 @@ const PREVIEWS = path.join(ASSETS, 'previews');
  */
 function previewPages() {
   const read = (name) => fs.readFileSync(path.join(SYSTEM, name), 'utf8').trimEnd();
-  const data = JSON.parse(read('sample.json'));
+  const data = JSON.parse(read('preview/sample.json'));
   return {
-    'design-system.html': page.joinPage(data, 'overview', { css: read('specimen.css'), js: read('specimen.js') }),
+    'design-system.html': page.joinPage(data, 'overview', { css: read('preview/specimen.css'), js: read('preview/specimen.js') }),
     'sample-board.html': page.joinPage(data, 'overview'),
   };
 }

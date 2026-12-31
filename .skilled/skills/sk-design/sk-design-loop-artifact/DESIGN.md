@@ -6,7 +6,7 @@ Open this only when a view of the board has to look different.
 
 ## 1. OVERVIEW
 
-A progress board shows a body of work as groups of items, each open, running, in review, done or unknown, across four views. The page is quiet and neutral, warm greys for reading and a colour only to mark a state. Whoever changes how one view looks reads this file and the two files of that part, nothing else.
+A progress board shows a body of work as groups of items, each open, running, in review, done or unknown, across four views. The page is quiet and neutral, warm greys for reading and a colour only to mark a state. Whoever changes how one view looks reads this file and the files of that part, nothing else.
 
 To see it all, open [`assets/previews/design-system.html`](./assets/previews/design-system.html) in a browser.
 
@@ -14,11 +14,18 @@ To see it all, open [`assets/previews/design-system.html`](./assets/previews/des
 
 ## 2. TOKENS
 
-Every colour, size, font and corner is a custom property in `assets/system/tokens.css`, light and dark in one value through `light-dark()`. No part writes a raw colour.
+The tokens stand in `assets/system/tokens/` in three tiers, the way the Skilled Transcriber app keeps them:
+
+1. `palette.css` holds raw colours with no meaning attached. Only `theme.css` reads them.
+2. `theme.css` names what each colour and type style means, light and dark in one `light-dark()` value. Parts read these roles.
+3. A part names a length that fits no token as a constant at its own top, or explains it in a comment.
+
+`sizes.css` holds spaces, corners, icons, heights and page widths. `motion.css` holds the durations.
+
+The table shows what each role resolves to.
 
 | Token | Value | Use |
 |---|---|---|
-| `--zoom` | `1.1` | Text scale factor |
 | `--background-base` | `light-dark(#faf8f6,#0f0d0b)` | Page background |
 | `--background-raised` | `light-dark(#fff,#181513)` | Cards, panel, group rows |
 | `--background-hover` | `light-dark(#f1edea,#1c1916)` | Hover fill |
@@ -41,10 +48,10 @@ Every colour, size, font and corner is a custom property in `assets/system/token
 | `--scrim` | `#0000004d` | Panel backdrop |
 | `--status-fill` | `12%` | State tint strength |
 | `--floating` | `0 10px 18px light-dark(#0003,#0009)` | Panel shadow |
-| `--title` | `600 calc(20px*var(--zoom))/1.3 var(--font)` | Page title |
-| `--pane-title` | `600 calc(16px*var(--zoom))/1.4 var(--font)` | Section titles |
-| `--body` | `400 calc(13px*var(--zoom))/1.5 var(--font)` | Body text |
-| `--metadata` | `400 calc(11px*var(--zoom))/1.5 var(--font)` | Small facts |
+| `--title` | `600 var(--text-20) / 1.3 var(--font)` | Page title |
+| `--pane-title` | `600 var(--text-16) / 1.4 var(--font)` | Section titles |
+| `--body` | `400 var(--text-13) / 1.5 var(--font)` | Body text |
+| `--metadata` | `400 var(--text-11) / 1.5 var(--font)` | Small facts |
 | `--font` | `Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif` | The only font |
 | `--control` | `42px` | Control height, 44px on coarse pointers |
 | `--row` | `44px` | Minimum row height |
@@ -55,6 +62,9 @@ Every colour, size, font and corner is a custom property in `assets/system/token
 | `--feedback` | `.12s` | Colour transition |
 | `--reveal` | `.2s` | Reveal transition |
 | `--face` | `var(--background-base)` | Icon fill behind the stroke |
+| `--space-2` to `--space-64` | `2px` to `64px` | Every gap, padding and margin |
+| `--zoom` | `1.1` | Factor behind `--text-11` to `--text-20` |
+| `--page-gutter` | `24px`, `44px` on a desktop, `16px` on a phone | Side space of the page |
 | `--corner-hairline` | `1px` | Hairline corners |
 | `--meter-height` | `6px` | Progress bar height |
 | `--bar-clear` | `56px` | Sticky bar height |
@@ -66,17 +76,26 @@ Every colour, size, font and corner is a custom property in `assets/system/token
 
 ## 3. PARTS
 
-A part is a pair of files in `assets/system/parts/`: `<part>.css` holds its style and `<part>.js` its script. The generator joins all seven into the frame `shell.html.tmpl`.
+A part is a `.css` file, with a `.js` file beside it when it draws something. A layer uses the layers above it in this list and never one below it. The one exception is a press on a row, which opens the panel.
 
-| Part | For | Classes | Reads | Rule |
-|---|---|---|---|---|
-| `frame` | The header with the board name and the view tabs, and what every part shares: icons, small text, buttons, focus rules, the reading of the data | `.bar`, `.name`, `nav`, `.sym`, `.btn`, `.tag`, `.facts`, `.soft` | `title`, `groups`, `other`, `need` | A state icon always stands beside its word |
-| `lists` | The shared rows and boxes, the folding of long lists, dates and state words | `.row`, `.stop`, `.kids`, `.box`, `.plain`, `.ask`, `.questions`, `.links` | `groups[].items[]`, `need[]` | Every row is a button that opens the panel |
-| `panel` | The detail dialog that opens when a row is pressed | `dialog`, `.top`, `.body`, `dl` | item `id`, `title`, `note`, `state`, `proof`, `at`, `path` | One panel for every view |
-| `overview` | The first view: progress, what runs, what is in trouble, what waits | `.head`, `.lead`, `.breakdown`, `.urgent`, `.two` | `title`, `now`, `purpose`, `groups`, `other`, `need`, `found` | What runs and what is in trouble come first |
-| `roadmap` | The groups as an outline, with a line of links to jump between them | `.route`, `.group`, `.tg`, `.name-of` | `groups[].id`, `title`, `path`, `items[]` | The route line is unbroken |
-| `kanban` | The items as cards in lanes by state | `.board`, `.col`, `.lane-head`, `.kcard`, `.pick` | `items[].state`, `flag`, `title`, `note` | Lanes never wrap on a desktop |
-| `decisions` | The questions that wait for an answer and the decisions made | `.log`, `.questions`, `.ask`, `.history` | `need[]`, `made[]` | No search here |
+| Layer | Folder | Holds |
+|---|---|---|
+| Atoms | `atoms/` | `base`, `text`, `icon`, `button`, `tag`, `meter`, `select` and the `element` helper |
+| Molecules | `molecules/` | `item-row`, `fact`, `list-box`, `fold-list`, `question`, `section`, `page-head` |
+| Organisms | `organisms/` | `bar`, `panel`, `roadmap-group`, `route`, `lane` |
+| Pages | `pages/` | `overview`, `roadmap`, `kanban`, `decisions` and the `router` |
+
+Beside the layers, `model/` turns the board data into words, lists and what the reader has chosen. `scripts/lib/page.cjs` lists every file in the order the page reads it, and joins them into `shell.html.tmpl`.
+
+To change a view, open these files:
+
+| View | Style and script | Parts it is made of |
+|---|---|---|
+| Overview | `pages/overview` | `item-row`, `question`, `fact`, `meter` |
+| Roadmap | `pages/roadmap.js` | `organisms/route`, `organisms/roadmap-group` |
+| Kanban | `pages/kanban` | `organisms/lane`, `button`, `select` |
+| Decisions | `pages/decisions` | `question`, `fact` |
+| Panel | `organisms/panel` | `button`, `icon` |
 
 ---
 
@@ -98,9 +117,22 @@ A part is a pair of files in `assets/system/parts/`: `<part>.css` holds its styl
 
 ---
 
-## 5. CHANGE A VIEW
+## 5. HOW THE FILES ARE WRITTEN
 
-1. Read this file and the `.css` and `.js` file of the part you change.
-2. Make the change there, with the tokens above and no raw colour.
+The rules follow the code skill of the Skilled Transcriber app, turned to CSS and browser JavaScript.
+
+- A file opens with the MODULE head. A token file adds a Section Index and boxed, numbered sections. A script of several parts takes numbered dividers.
+- One declaration stands on one line. Place and size come before the look.
+- A class or function says what it is in whole words, such as `.group-head` or `roadmapGroup`. A yes or no name starts with `is` or `has`.
+- A colour is a role. A length is a token or a constant with a name. Only a line of one pixel is written out.
+- A comment stands above the code and says why, in the present tense. It never repeats the code, and never names a task, a ticket or a spec folder.
+- A sentence about the whole part stands at the top of its file.
+
+---
+
+## 6. CHANGE A VIEW
+
+1. Read this file and open the files of the part you change.
+2. Make the change there, by the rules above. A new file also needs its name in `scripts/lib/page.cjs`.
 3. Run `node .skilled/skills/sk-design/sk-design-loop-artifact/scripts/build-previews.cjs` and open the two previews, in light and dark and on a narrow window.
 4. Run `node .skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs check --packet <dir>` on a real board.

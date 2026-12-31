@@ -1,0 +1,52 @@
+/* ───────────────────────────────────────────────────────────────────
+   MODULE: Board Select
+   ─────────────────────────────────────────────────────────────────── */
+
+/* The native list of the browser with the face of a button. It keeps the keyboard and phone
+   behaviour people know. */
+.select {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+select {
+  /* Room for the arrow that is drawn over the right end. */
+  --arrow-room: 34px;
+  --widest: 280px;
+  width: 100%;
+  max-width: var(--widest);
+  min-height: var(--control);
+  padding: 0 var(--arrow-room) 0 var(--space-14);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--corner-button);
+  background: var(--background-raised);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  appearance: none;
+}
+
+.select .caret {
+  position: absolute;
+  right: var(--space-12);
+  /* A press on the arrow has to reach the list under it. */
+  pointer-events: none;
+}
+
+/* Safari on a phone zooms the page in when a control has text under 16 pixels. */
+@media (pointer: coarse) {
+  select {
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 620px) {
+  .select {
+    flex: 1;
+  }
+
+  select {
+    max-width: none;
+  }
+}

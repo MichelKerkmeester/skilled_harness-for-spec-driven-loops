@@ -1,0 +1,87 @@
+/* ───────────────────────────────────────────────────────────────────
+   MODULE: Board Icons
+   ─────────────────────────────────────────────────────────────────── */
+
+/* A state icon. The ring takes the colour of the state and the inside takes the surface it
+   stands on. It always stands beside its word, so colour is never the only sign. */
+.state-icon {
+  width: var(--icon);
+  height: var(--icon);
+  flex: none;
+  /* Brings the icon level with the first line of the text beside it. */
+  margin-top: 3px;
+  fill: var(--face);
+  stroke: var(--text-tertiary);
+  stroke-width: var(--stroke);
+}
+
+.state-icon .icon-fill {
+  stroke: none;
+}
+
+.state-icon .icon-line {
+  fill: none;
+  stroke-width: var(--stroke-mark);
+  stroke-linecap: round;
+}
+
+/* ───── States ───── */
+
+.state-icon.running {
+  stroke: var(--transcribing);
+}
+
+.state-icon.running .icon-fill {
+  fill: var(--transcribing);
+}
+
+.state-icon.review {
+  stroke: var(--info);
+}
+
+.state-icon.review .icon-fill {
+  fill: var(--info);
+}
+
+.state-icon.done {
+  stroke: var(--success);
+}
+
+/* Done is the most common state, so it is a soft disc and leaves the eye to the others. */
+.state-icon.done .icon-soft {
+  stroke: none;
+  fill: color-mix(in srgb, var(--success) 22%, var(--face));
+}
+
+.state-icon.trouble .icon-fill {
+  fill: var(--destructive-text);
+}
+
+.state-icon.trouble .icon-line {
+  stroke: var(--on-destructive);
+}
+
+.state-icon.question-mark {
+  stroke: var(--accent-text);
+}
+
+/* ───── Arrow ───── */
+
+/* One arrow for everything. It points down on a fold, up when the fold is open and to the
+   right on a link. */
+.caret {
+  width: var(--icon-small);
+  height: var(--icon-small);
+  flex: none;
+  fill: none;
+  stroke: var(--text-label);
+  stroke-width: var(--stroke);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .caret {
+    transition: transform var(--reveal);
+  }
+}

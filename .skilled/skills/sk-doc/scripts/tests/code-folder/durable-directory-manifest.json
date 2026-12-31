@@ -1,6 +1,6 @@
 {
   "baseline_prose_count": 501,
-  "derived_count": 855,
+  "derived_count": 861,
   "directories": [
     ".",
     ".claude",
@@ -281,7 +281,13 @@
     ".skilled/skills/sk-design/sk-design-diagram/scripts/families",
     ".skilled/skills/sk-design/sk-design-loop-artifact",
     ".skilled/skills/sk-design/sk-design-loop-artifact/assets",
-    ".skilled/skills/sk-design/sk-design-loop-artifact/assets/system/parts",
+    ".skilled/skills/sk-design/sk-design-loop-artifact/assets/system/atoms",
+    ".skilled/skills/sk-design/sk-design-loop-artifact/assets/system/model",
+    ".skilled/skills/sk-design/sk-design-loop-artifact/assets/system/molecules",
+    ".skilled/skills/sk-design/sk-design-loop-artifact/assets/system/organisms",
+    ".skilled/skills/sk-design/sk-design-loop-artifact/assets/system/pages",
+    ".skilled/skills/sk-design/sk-design-loop-artifact/assets/system/preview",
+    ".skilled/skills/sk-design/sk-design-loop-artifact/assets/system/tokens",
     ".skilled/skills/sk-design/sk-design-loop-artifact/references",
     ".skilled/skills/sk-design/sk-design-loop-artifact/scripts",
     ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib",

@@ -1,0 +1,20 @@
+/* ───────────────────────────────────────────────────────────────────
+   MODULE: Board Motion
+   ───────────────────────────────────────────────────────────────────
+
+   Section Index:
+   1. DURATIONS
+   ─────────────────────────────────────────────────────────────────── */
+
+/* ═══════════════════════════════════════════════════════════════════
+   1. DURATIONS - Short feedback, and none under reduced motion
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* A part writes its transition inside prefers-reduced-motion: no-preference. A reader who asks
+   for less motion then gets the change at once. */
+:root {
+  /* A colour that answers the pointer. */
+  --feedback: 0.12s;
+  /* A part that appears, and an arrow that turns with it. */
+  --reveal: 0.2s;
+}

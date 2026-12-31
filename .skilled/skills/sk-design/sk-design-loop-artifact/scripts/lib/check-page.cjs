@@ -219,7 +219,7 @@ async function foldCheck(page, where) {
   const count = () =>
     page.evaluate(() => {
       let n = 0;
-      for (const el of document.querySelectorAll('main .row, main .stop, main .kcard, main .fact, main .ask')) {
+      for (const el of document.querySelectorAll('main .row, main .stop, main .card, main .fact, main .question')) {
         const r = el.getBoundingClientRect();
         if (r.width && r.height) n++;
       }

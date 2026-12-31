@@ -6,7 +6,7 @@ trigger_phrases:
   - "theme in board.json"
   - "change the board colors"
   - "page theme build"
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # Theme
@@ -27,7 +27,7 @@ The answer file may hold a `theme` object beside the answer. The build checks it
 |---|---|---|
 | `.skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs` | Generator | The theme check at build time |
 | `.skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/page.cjs` | Page library | The token names and the theme applied to each view |
-| `.skilled/skills/sk-design/sk-design-loop-artifact/assets/system/tokens.css` | Design system | The tokens a theme may set |
+| `.skilled/skills/sk-design/sk-design-loop-artifact/assets/system/tokens/theme.css` | Design system | The tokens a theme may set |
 | `.skilled/skills/sk-design/sk-design-loop-artifact/scripts/build-previews.cjs` | Preview builder | Writes the design system page and the sample board |
 
 ### Validation And Tests

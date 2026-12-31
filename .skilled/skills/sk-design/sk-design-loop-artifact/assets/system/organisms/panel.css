@@ -1,0 +1,138 @@
+/* ───────────────────────────────────────────────────────────────────
+   MODULE: Board Panel
+   ─────────────────────────────────────────────────────────────────── */
+
+/* The panel with everything about one item. It slides in from the right on a desktop and rises
+   from the bottom on a phone. */
+dialog {
+  --face: var(--background-raised);
+  /* Where the panel comes from. The phone rule below turns it. */
+  --panel-from: translateX(24px);
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: min(var(--dialog-width), 100%);
+  max-width: 100%;
+  height: 100%;
+  max-height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-left: 1px solid var(--surface-border);
+  background: var(--background-raised);
+  color: var(--text-primary);
+  box-shadow: var(--floating);
+  /* The page behind stays still when the panel reaches its end. */
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  background: var(--scrim);
+}
+
+dialog h2 {
+  display: block;
+  font: var(--pane-title);
+}
+
+dialog .button .caret {
+  transform: rotate(-90deg);
+}
+
+/* ───── Head ───── */
+
+.panel-head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-16);
+  /* Seven pixels around the button bring the head almost level with the bar of the page. */
+  padding: 7px var(--space-16) 7px var(--space-24);
+  border-bottom: 1px solid var(--list-hairline);
+  background: var(--background-raised);
+}
+
+.panel-status {
+  display: inline-flex;
+  gap: var(--space-8);
+}
+
+.panel-head .panel-status.trouble {
+  color: var(--destructive-text);
+}
+
+/* ───── Body ───── */
+
+.panel-body {
+  padding: var(--space-24) var(--space-24) var(--space-32);
+}
+
+dl {
+  --name-column: 104px;
+  display: grid;
+  grid-template-columns: var(--name-column) minmax(0, 1fr);
+  gap: var(--space-8) var(--space-12);
+  margin: var(--space-24) 0;
+}
+
+dt {
+  color: var(--text-label);
+}
+
+/* ───── Folder links ───── */
+
+.folder {
+  /* Closer than under other links, because a folder is underlined all the time. */
+  --underline-gap: 3px;
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  min-height: var(--row);
+  text-decoration: underline;
+  text-underline-offset: var(--underline-gap);
+}
+
+/* A path is copied by hand, so it keeps its own spaces and can be selected. */
+.path,
+.folder,
+dd .facts {
+  white-space: pre-wrap;
+  user-select: text;
+}
+
+/* The press area reaches past the text, so the row keeps its normal height. */
+dd .folder {
+  display: inline-block;
+  min-height: 0;
+  margin-block: calc(-1 * var(--space-10));
+  padding-block: var(--space-10);
+}
+
+/* ───── Motion and phone ───── */
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog[open] {
+    animation: panel-in var(--reveal) ease-out;
+  }
+
+  @keyframes panel-in {
+    from {
+      opacity: 0;
+      transform: var(--panel-from);
+    }
+  }
+}
+
+@media (max-width: 620px) {
+  dialog {
+    --panel-from: translateY(24px);
+    inset: auto 0 0;
+    width: 100%;
+    height: auto;
+    max-height: 85dvh;
+    border: 0;
+    border-radius: var(--corner-dialog) var(--corner-dialog) 0 0;
+  }
+}
