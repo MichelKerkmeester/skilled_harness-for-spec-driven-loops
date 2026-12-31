@@ -173,7 +173,8 @@ const MAX_DOCS_PER_SKILL = 200;
 
 function isHarvestableMarkdown(name: string): boolean {
   const lower = name.toLowerCase();
-  return lower.endsWith('.md') && lower !== 'readme.md';
+  // A feature catalog lists phrases for every feature, so it answers lookups and must not steer routing.
+  return lower.endsWith('.md') && lower !== 'readme.md' && !/^feature-catalog(-.*)?\.md$/.test(lower);
 }
 
 function walkDocsDir(dir: string, depth: number, collected: string[]): void {
@@ -202,7 +203,7 @@ function walkDocsDir(dir: string, depth: number, collected: string[]): void {
 
 /**
  * List harvestable doc files (references/assets markdown, READMEs
- * excluded) for one skill directory. Paths are absolute and sorted for
+ * and feature catalogs excluded) for one skill directory. Paths are absolute and sorted for
  * deterministic indexing.
  */
 export function listSkillDocFiles(skillDir: string): string[] {

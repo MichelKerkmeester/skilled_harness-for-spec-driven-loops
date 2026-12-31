@@ -1,6 +1,6 @@
 ---
 name: sk-create-feature-catalog
-description: Create sk-doc feature-catalog packages with a root index, category files, folded entries, pinned feature files and auditable source anchors.
+description: Create sk-doc feature-catalog packages with a root index, category files, pinned files and auditable source anchors.
 allowed-tools: [Read, Write, Edit, Bash, Grep, Glob]
 version: 1.0.13.0
 ---
@@ -33,7 +33,7 @@ Use this workflow when the request involves:
 - Folding a one-feature category into the root index when it qualifies.
 - Linking manual testing playbooks, README summaries, or operator docs back to a stable feature reference.
 
-Keyword triggers: `feature catalog`, `feature inventory`, `catalog package`, `category file`, `per-feature files`, `source anchors`, `root catalog`, `capability inventory`, `capabilities`, `/create:feature-catalog`.
+Keyword triggers: `feature catalog`, `feature inventory`, `catalog package`, `per-feature files`, `source anchors`, `root catalog`, `capability inventory`, `capabilities`, `/create:feature-catalog`.
 
 ### When NOT to Use
 

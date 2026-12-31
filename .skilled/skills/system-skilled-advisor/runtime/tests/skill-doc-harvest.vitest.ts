@@ -105,7 +105,7 @@ describe('doc frontmatter parsing', () => {
 });
 
 describe('doc file discovery', () => {
-  it('lists nested references/assets markdown and excludes READMEs', () => {
+  it('lists nested references/assets markdown and excludes READMEs and feature catalogs', () => {
     const root = mkdtempSync(join(tmpdir(), 'skill-doc-list-'));
     try {
       const skillDir = join(root, 'alpha');
@@ -113,6 +113,8 @@ describe('doc file discovery', () => {
       writeDoc(root, 'alpha', 'references/nested/deep.md', '# deep');
       writeDoc(root, 'alpha', 'assets/asset.md', '# asset');
       writeDoc(root, 'alpha', 'references/README.md', '# readme');
+      writeDoc(root, 'alpha', 'references/feature-catalog.md', '# catalog');
+      writeDoc(root, 'alpha', 'references/feature-catalog-runs.md', '# catalog');
       writeDoc(root, 'alpha', 'references/notes.txt', 'not markdown');
       writeDoc(root, 'alpha', 'constitutional/rule.md', '# out of scope');
 

@@ -1,5 +1,5 @@
 {
-  "manifestHash": "ca86d77583d4605f20e90af9d9352142de19d857395cc5b45281586afd956270",
+  "manifestHash": "052ff312a430dfeb92c9bc7988ac175327cbc14fcdc05d799aef29ea36bc5a01",
   "normalization": {
     "case": "lower",
     "maxPhraseLength": 120,
@@ -11198,6 +11198,7 @@
     "7cf98f32dd": "specs/system-skilled-bots/014-bots-server-hosting/016-engine-package/spec.md",
     "7cf99e7c0e": ".skilled/skills/sk-design/sk-design-diagram/references/types/type-layers.md",
     "7cfb2684de": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/007-mcp-daemon-reliability/014-infra-memory-db-and-graph-churn/001-infra-investigation-findings/implementation-summary.md",
+    "7cfbaa0931": ".skilled/skills/system-skilled-advisor/changelog/v2.1.14.0.md",
     "7cfc6898d5": "specs/commands/002-doctor-audit-and-fixes/001-doctor-command-audit/006-fable-mode/goal.md",
     "7cfda5fdf8": ".skilled/skills/sk-doc/changelog/v2.4.0.0.md",
     "7cff519426": "specs/sk-code/code-surfaces/006-frontend-upstream-proposals/001-frontend-surface-mode/spec.md",
@@ -72023,6 +72024,9 @@
     ],
     "doc frontmatter routing": [
       "f3ff4733cb"
+    ],
+    "doc harvest skips feature catalogs": [
+      "7cfbaa0931"
     ],
     "doc harvest smoke": [
       "5013c1f1fc"
@@ -169908,6 +169912,9 @@
     "system skilled advisor 2 1 13 0": [
       "fd9b6a822f"
     ],
+    "system skilled advisor 2 1 14 0": [
+      "7cfbaa0931"
+    ],
     "system skilled advisor 2 1 2 0": [
       "eb96fb762c"
     ],
@@ -169985,6 +169992,9 @@
     ],
     "system skilled advisor v2 1 13 0": [
       "fd9b6a822f"
+    ],
+    "system skilled advisor v2 1 14 0": [
+      "7cfbaa0931"
     ],
     "system skilled advisor v2 1 2 0": [
       "eb96fb762c"

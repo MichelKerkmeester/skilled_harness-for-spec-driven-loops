@@ -1,5 +1,5 @@
 {
-  "manifestHash": "ca86d77583d4605f20e90af9d9352142de19d857395cc5b45281586afd956270",
+  "manifestHash": "052ff312a430dfeb92c9bc7988ac175327cbc14fcdc05d799aef29ea36bc5a01",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -46653,6 +46653,9 @@
     ],
     "doc frontmatter routing": [
       "doc frontmatter routing"
+    ],
+    "doc harvest skips feature catalogs": [
+      "doc harvest skips feature catalogs"
     ],
     "doc harvest smoke": [
       "doc harvest smoke"
@@ -138399,6 +138402,9 @@
     "system skilled advisor 2 1 13 0": [
       "system-skilled-advisor 2.1.13.0"
     ],
+    "system skilled advisor 2 1 14 0": [
+      "system-skilled-advisor 2.1.14.0"
+    ],
     "system skilled advisor 2 1 2 0": [
       "system-skilled-advisor 2.1.2.0"
     ],
@@ -138476,6 +138482,9 @@
     ],
     "system skilled advisor v2 1 13 0": [
       "system-skilled-advisor v2.1.13.0"
+    ],
+    "system skilled advisor v2 1 14 0": [
+      "system-skilled-advisor v2.1.14.0"
     ],
     "system skilled advisor v2 1 2 0": [
       "system-skilled-advisor v2.1.2.0"
