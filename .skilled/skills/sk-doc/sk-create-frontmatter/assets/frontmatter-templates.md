@@ -9,7 +9,7 @@ trigger_phrases:
   - "five field frontmatter block"
 importance_tier: important
 contextType: general
-version: 1.0.8.0
+version: 1.0.9.0
 ---
 
 # YAML Frontmatter Templates - Document Type Reference
@@ -531,15 +531,18 @@ version: 1.0.0.0
 
 **Required Fields**: `title`, `description`, `trigger_phrases`, `version`
 
-A catalog has two document shapes and they differ by one field. Per-feature leaf card:
+A catalog root, a category file, and a pinned feature file each carry one block at the top of the file. A new catalog lives in the package `references/` folder: the root index at `references/feature-catalog.md`, a category file at `references/feature-catalog-<category>.md`, and a pinned feature file at `references/feature-catalog-<category>-<feature>.md`. A catalog still in the old `feature-catalog/` folder keeps its layout until it is converted.
+
+Category file, the default detail home. It carries one block for the whole file and lists trigger phrases for every feature in the category:
 
 ```yaml
 ---
-title: "Feature name"
-description: "One line, shown in the root catalog table."
+title: "Category name"
+description: "One line on the category scope."
 trigger_phrases:
-  - "the H3 feature heading from the root catalog"
-  - "a natural-language alternate"
+  - "the first H3 feature heading from the root catalog"
+  - "a natural-language alternate for the first feature"
+  - "the second H3 feature heading from the root catalog"
   - "the tool or command name"
 version: 1.0.0.0
 ---
@@ -559,10 +562,25 @@ version: 1.0.0.0
 ---
 ```
 
-- The four leaf fields are the settled shape. 809 of the 878 leaf cards in the tree use exactly those and no others.
-- `last_updated` is a root habit rather than a leaf one. It appears on 19 of 27 roots against 6 of 878 leaves, always as a quoted ISO date.
-- `importance_tier` is optional and `contextType` is not part of this class. Each appears on well under a tenth of leaves.
-- Catalog `trigger_phrases` route nothing today, because the advisor doc-trigger harvest scans `references/` and `assets/` only. The field is still required. It is what a reader searches on, so match it to the root catalog H3 heading.
+Pinned feature file, a category file that holds one feature, used only when a router or export rule names the path. An update preserves a catalog still in the old `feature-catalog/` folder:
+
+```yaml
+---
+title: "Feature name"
+description: "One line, the feature short summary."
+trigger_phrases:
+  - "the H3 feature heading from the root catalog"
+  - "a natural-language alternate"
+  - "the tool or command name"
+version: 1.0.0.0
+---
+```
+
+- A category file has no per-feature frontmatter inside it. Its single block carries the trigger phrases for all features of the category.
+- The root owns each feature short description. Do not repeat it in the category file.
+- `last_updated` is a root habit rather than a category file field. It is always a quoted ISO date.
+- `importance_tier` is optional and `contextType` is not part of this class.
+- Catalog `trigger_phrases` are what a reader searches on, so match them to the catalog feature headings. The advisor doc-trigger harvest scans `references/` and `assets/` only, so a catalog still in the old `feature-catalog/` folder sits outside that scan, while a converted catalog in `references/` falls inside it.
 - The field-by-field contract lives in `sk-create-feature-catalog/assets/feature-catalog-snippet-template.md` Section 2.
 
 ### Testing Playbook Frontmatter Template

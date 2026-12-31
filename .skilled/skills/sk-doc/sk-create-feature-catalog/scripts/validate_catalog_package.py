@@ -40,8 +40,9 @@ import posixpath
 import re
 import subprocess
 import sys
+from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Dict, Iterator, List, Optional, Sequence, Tuple
+from typing import Any, Dict, Iterator, List, Optional, Sequence, Set, Tuple
 
 _SHARED_SCRIPTS = Path(__file__).resolve().parents[2] / 'shared' / 'scripts'
 sys.path.insert(0, str(_SHARED_SCRIPTS))
@@ -86,6 +87,7 @@ WORKFLOW_MODE_INVENTORY_PATHS = {
 }
 
 DASH_VALUES = {'—', '-', '–', ''}
+CATEGORY_FILE_MAX_BYTES = 40000
 
 MD_LINK_RE = re.compile(r'\]\(([^)]+)\)')
 FULL_MD_LINK_RE = re.compile(r'\[[^\]]*\]\([^)]+\)')
@@ -142,6 +144,32 @@ def discover_catalog_directories(skills_root: Path) -> List[Path]:
     return sorted(found, key=lambda path: path.as_posix())
 
 
+def discover_reference_catalog_dirs(skills_root: Path) -> List[Path]:
+    """Discover references/ directories holding a feature-catalog.md root (new layout).
+
+    A converted package keeps its catalog in references/ with no folder of its own.
+    Only a references/ directory whose feature-catalog.md root exists marks a package;
+    a plain references/ folder of ordinary docs is not a catalog.
+    """
+    if not skills_root.exists():
+        return []
+    found: List[Path] = []
+    root_name = ROOT_CATALOG_FILENAME.casefold()
+    for current, dirnames, filenames in os.walk(skills_root):
+        base = Path(current)
+        dirnames[:] = [name for name in dirnames if not _is_record_tree((base / name).relative_to(skills_root).parts)]
+        if base.name != 'references':
+            continue
+        if any(name.casefold() == root_name for name in filenames):
+            found.append(base)
+    return sorted(found, key=lambda path: path.as_posix())
+
+
+def _is_reference_layout(catalog_dir: Path) -> bool:
+    """True when catalog_dir is a references/ folder holding a converted catalog."""
+    return catalog_dir.name == 'references'
+
+
 def _package_id(catalog_dir: Path, skills_root: Path) -> str:
     return catalog_dir.parent.relative_to(skills_root).as_posix()
 
@@ -154,12 +182,14 @@ def _is_excluded_package(package_id: str) -> bool:
 
 
 def expected_root_packages(skills_root: Path) -> List[Dict[str, str]]:
-    """Return packages whose presence is proved by a feature-catalog directory."""
+    """Return packages whose presence is proved by a catalog root, old or new layout."""
     packages = []
-    for catalog_dir in discover_catalog_directories(skills_root):
+    seen_ids: Set[str] = set()
+    for catalog_dir in discover_catalog_directories(skills_root) + discover_reference_catalog_dirs(skills_root):
         package_id = _package_id(catalog_dir, skills_root)
-        if _is_excluded_package(package_id):
+        if _is_excluded_package(package_id) or package_id in seen_ids:
             continue
+        seen_ids.add(package_id)
         packages.append({
             'name': package_id,
             'role': 'catalog-package',
@@ -176,7 +206,8 @@ def check_discovery_coverage(
     packages = list(ruled_packages) if ruled_packages is not None else expected_root_packages(skills_root)
     ruled_ids = {pkg['name'] for pkg in packages}
     violations = []
-    for catalog_dir in discover_catalog_directories(skills_root):
+    all_dirs = discover_catalog_directories(skills_root) + discover_reference_catalog_dirs(skills_root)
+    for catalog_dir in all_dirs:
         package_id = _package_id(catalog_dir, skills_root)
         if _is_excluded_package(package_id) or package_id in ruled_ids:
             continue
@@ -230,8 +261,7 @@ def check_root_leaf_bijection(package_name: str, catalog_dir: Path, root_catalog
     linked_by_key = {_path_key(path): path for path in linked_targets}
 
     leaf_files = {
-        p.resolve() for p in catalog_dir.rglob('*.md')
-        if p.name.casefold() != ROOT_CATALOG_FILENAME.casefold()
+        p.resolve() for p in _iter_leaf_files(catalog_dir)
     }
     leaf_by_key = {_path_key(path): path for path in leaf_files}
 
@@ -299,8 +329,10 @@ def check_root_catalog_bijection(
 # ───────────────────────────────────────────────────────────────
 
 
-def _iter_file_column_rows(text: str, min_cells: int = 3) -> Iterator[Tuple[str, str, str]]:
-    """Yield (file_cell, col2, col3) for every row of a '| File | ... |' table.
+def _iter_file_column_rows_with_lines(
+    text: str, min_cells: int = 3,
+) -> Iterator[Tuple[str, str, str, int]]:
+    """Yield (file_cell, col2, col3, line_number) for every '| File | ... |' table row.
 
     Mirrors validate_document.py's validate_feature_catalog_table row walker so both
     scripts agree on table boundaries (header detection, separator-row skip, cell split).
@@ -309,7 +341,7 @@ def _iter_file_column_rows(text: str, min_cells: int = 3) -> Iterator[Tuple[str,
     table still has its paths checked. A missing third cell is yielded as ''.
     """
     in_table = False
-    for line in text.split('\n'):
+    for line_number, line in enumerate(text.splitlines(), start=1):
         stripped = line.strip()
         if re.match(r'^\|\s*File\s*\|', stripped):
             in_table = True
@@ -324,10 +356,32 @@ def _iter_file_column_rows(text: str, min_cells: int = 3) -> Iterator[Tuple[str,
         cells = [c.strip() for c in stripped.strip('|').split('|')]
         if len(cells) < min_cells:
             continue
-        yield cells[0], cells[1], cells[2] if len(cells) > 2 else ''
+        yield cells[0], cells[1], cells[2] if len(cells) > 2 else '', line_number
+
+
+def _iter_file_column_rows(text: str, min_cells: int = 3) -> Iterator[Tuple[str, str, str]]:
+    for file_cell, col2, col3, _line_number in _iter_file_column_rows_with_lines(text, min_cells):
+        yield file_cell, col2, col3
 
 
 def _iter_leaf_files(catalog_dir: Path) -> Iterator[Path]:
+    """Yield every catalog leaf .md file, for either the old or the new layout.
+
+    Old layout (feature-catalog/ directory): every .md file below the directory.
+    New layout (references/ directory): only feature-catalog*.md files sitting
+    directly in references/; other references files are not catalog files.
+    """
+    if _is_reference_layout(catalog_dir):
+        root_name = ROOT_CATALOG_FILENAME.casefold()
+        for path in sorted(catalog_dir.iterdir()):
+            if not path.is_file() or path.suffix != '.md':
+                continue
+            if path.name.casefold() == root_name:
+                continue
+            if not path.name.casefold().startswith('feature-catalog-'):
+                continue
+            yield path
+        return
     for leaf in sorted(catalog_dir.rglob('*.md')):
         if leaf.name.casefold() != ROOT_CATALOG_FILENAME.casefold():
             yield leaf
@@ -409,6 +463,481 @@ def _root_h3_entries(root_catalog_path: Path, catalog_dir: Path) -> List[Tuple[s
                 continue
             entries.append((root_title, target, description))
     return entries
+
+
+@dataclass
+class Feature:
+    """One feature detail section, whichever catalog home holds it."""
+    title: str
+    description: Optional[str]
+    text: str
+    file: Path
+    line: int
+    home: str
+    level: int
+    slug: Optional[str] = None
+
+
+@dataclass
+class _RootEntry:
+    title: str
+    line: int
+    text: str
+    description: Optional[str]
+    has_description_heading: bool
+    folded: bool
+    link_refs: List[Tuple[str, str]]
+
+
+@dataclass
+class _CategoryDocument:
+    path: Path
+    features: List[Feature] = field(default_factory=list)
+    heading_slugs: Set[str] = field(default_factory=set)
+    duplicate_slugs: List[Tuple[int, str, str]] = field(default_factory=list)
+    byte_size: int = 0
+
+
+def _iter_headings(text: str) -> Iterator[Tuple[int, str, int, int]]:
+    """Yield (level, title, line_number, line_index) for ATX headings outside fences."""
+    fence_char: Optional[str] = None
+    fence_len = 0
+    for line_index, raw_line in enumerate(text.splitlines()):
+        stripped = raw_line.lstrip()
+        fence_match = re.match(r'^(`{3,}|~{3,})', stripped)
+        if fence_match is not None:
+            marker = fence_match.group(1)
+            if fence_char is None:
+                fence_char = marker[0]
+                fence_len = len(marker)
+                continue
+            if marker[0] == fence_char and len(marker) >= fence_len and not stripped[len(marker):].strip():
+                fence_char = None
+                fence_len = 0
+                continue
+        if fence_char is not None:
+            continue
+        heading_match = re.match(r'^(#{1,6})\s+(.+?)\s*$', raw_line)
+        if heading_match is None:
+            continue
+        level = len(heading_match.group(1))
+        title = re.sub(r'\s+#+\s*$', '', heading_match.group(2)).strip()
+        yield level, title, line_index + 1, line_index
+
+
+def _clean_heading_title(title: str) -> str:
+    return re.sub(r'[`*_]', '', title).strip()
+
+
+def _slug_base(title: str) -> str:
+    value = title.strip().lower()
+    value = re.sub(r'[^\w\s-]', '', value, flags=re.UNICODE)
+    return re.sub(r'\s', '-', value)
+
+
+def _iter_headings_with_slugs(text: str) -> Iterator[Tuple[int, str, int, int, str, str]]:
+    """Yield heading fields plus GitHub base slug and unique assigned slug."""
+    occurrences: Dict[str, int] = {}
+    for level, title, line_number, line_index in _iter_headings(text):
+        base_slug = _slug_base(title)
+        slug = base_slug
+        while slug in occurrences:
+            occurrences[base_slug] = occurrences.get(base_slug, 0) + 1
+            slug = f'{base_slug}-{occurrences[base_slug]}'
+        occurrences[slug] = 0
+        yield level, title, line_number, line_index, base_slug, slug
+
+
+def _extract_root_description(block: str, has_description_heading: bool) -> Optional[str]:
+    if has_description_heading:
+        match = DESCRIPTION_HEADING_RE.search(block)
+        if match is not None:
+            description_start = match.end()
+            description_end_match = re.search(r'^(?:####|###|##)\s+', block[description_start:], re.MULTILINE)
+            description_end = description_start + description_end_match.start() if description_end_match else len(block)
+            paragraphs = [line.strip() for line in block[description_start:description_end].splitlines()]
+            paragraphs = [line for line in paragraphs if line and line != '---']
+            if paragraphs:
+                return ' '.join(paragraphs)
+        return None
+    summary_lines: List[str] = []
+    for line in block.splitlines():
+        stripped = line.strip()
+        if not stripped:
+            if summary_lines:
+                break
+            continue
+        if stripped.startswith(('#', '|')) or stripped == '---':
+            break
+        summary_lines.append(stripped)
+    return ' '.join(summary_lines) if summary_lines else None
+
+
+def _extract_md_link_refs(text: str) -> List[Tuple[str, str]]:
+    """Return (file_part, fragment) pairs for every non-URL markdown link to a .md file."""
+    refs: List[Tuple[str, str]] = []
+    for raw_target in MD_LINK_RE.findall(text):
+        raw = raw_target.strip()
+        if raw.startswith(('http://', 'https://')):
+            continue
+        file_part, separator, fragment = raw.partition('#')
+        file_part = file_part.strip()
+        if not file_part.lower().endswith('.md'):
+            continue
+        refs.append((file_part, fragment.strip() if separator else ''))
+    return refs
+
+
+def _iter_root_entries(root_catalog_path: Path) -> List[_RootEntry]:
+    text = root_catalog_path.read_text(encoding='utf-8')
+    lines = text.splitlines()
+    headings = list(_iter_headings_with_slugs(text))
+    entries: List[_RootEntry] = []
+    for index, heading in enumerate(headings):
+        level, raw_title, line_number, line_index, _base_slug, _slug = heading
+        if level != 3:
+            continue
+        end = len(lines)
+        for later in headings[index + 1:]:
+            if later[0] <= 3:
+                end = later[3]
+                break
+        block_headings = [item for item in headings if line_index < item[3] < end]
+        has_description_heading = any(
+            item[0] == 4 and item[1].strip() == 'Description' for item in block_headings
+        )
+        folded = any(
+            item[0] == 4 and item[1].strip() == 'Implementation' for item in block_headings
+        )
+        block = '\n'.join(lines[line_index + 1:end])
+        entries.append(_RootEntry(
+            title=_clean_heading_title(raw_title),
+            line=line_number,
+            text='\n'.join(lines[line_index:end]),
+            description=_extract_root_description(block, has_description_heading),
+            has_description_heading=has_description_heading,
+            folded=folded,
+            link_refs=_extract_md_link_refs(block),
+        ))
+    return entries
+
+
+def _default_root_catalog(catalog_dir: Path) -> Optional[Path]:
+    if not catalog_dir.exists():
+        return None
+    roots = _root_catalog_candidates(catalog_dir)
+    return roots[0].resolve() if roots else None
+
+
+def _direct_category_file_paths(catalog_dir: Path) -> List[Path]:
+    """Category files sitting directly under the catalog root, either layout.
+
+    Old layout: any .md directly in feature-catalog/ except the root index.
+    New layout: feature-catalog-*.md directly in references/ except the root index.
+    """
+    if not catalog_dir.exists():
+        return []
+    root_name = ROOT_CATALOG_FILENAME.casefold()
+    if _is_reference_layout(catalog_dir):
+        return sorted(
+            (path.resolve() for path in catalog_dir.iterdir()
+             if path.is_file() and path.suffix == '.md'
+             and path.name.casefold() != root_name
+             and path.name.casefold().startswith('feature-catalog-')),
+            key=lambda path: path.as_posix(),
+        )
+    return sorted(
+        (path.resolve() for path in catalog_dir.iterdir()
+         if path.is_file() and path.suffix == '.md' and path.name.casefold() != root_name),
+        key=lambda path: path.as_posix(),
+    )
+
+
+def _pinned_feature_paths(catalog_dir: Path) -> List[Path]:
+    """Pinned feature files in subdirectories (old layout only).
+
+    The new layout keeps every detail file directly in references/, so a converted
+    package has no pinned files in subdirectories.
+    """
+    if not catalog_dir.exists() or _is_reference_layout(catalog_dir):
+        return []
+    resolved_catalog = catalog_dir.resolve()
+    root_name = ROOT_CATALOG_FILENAME.casefold()
+    paths = []
+    for path in sorted(catalog_dir.rglob('*.md')):
+        resolved = path.resolve()
+        if resolved.name.casefold() == root_name:
+            continue
+        if resolved.parent == resolved_catalog:
+            continue
+        paths.append(resolved)
+    return paths
+
+
+def _parse_category_document(path: Path) -> _CategoryDocument:
+    resolved = path.resolve()
+    text = resolved.read_text(encoding='utf-8')
+    lines = text.splitlines()
+    headings = list(_iter_headings_with_slugs(text))
+    document = _CategoryDocument(
+        path=resolved,
+        heading_slugs={item[5] for item in headings},
+        byte_size=len(text.encode('utf-8')),
+    )
+    seen_bases: Set[str] = set()
+    for index, heading in enumerate(headings):
+        level, raw_title, line_number, line_index, base_slug, slug = heading
+        if level != 2:
+            continue
+        if base_slug in seen_bases:
+            document.duplicate_slugs.append((line_number, _clean_heading_title(raw_title), base_slug))
+        else:
+            seen_bases.add(base_slug)
+        end = len(lines)
+        for later in headings[index + 1:]:
+            if later[0] <= 2:
+                end = later[3]
+                break
+        document.features.append(Feature(
+            title=_clean_heading_title(raw_title),
+            description=None,
+            text='\n'.join(lines[line_index:end]),
+            file=resolved,
+            line=line_number,
+            home='category',
+            level=2,
+            slug=slug,
+        ))
+    return document
+
+
+def _category_documents(catalog_dir: Path) -> List[_CategoryDocument]:
+    return [_parse_category_document(path) for path in _direct_category_file_paths(catalog_dir)]
+
+
+def iter_features(
+    catalog_dir: Path,
+    root_catalog_path: Optional[Path] = None,
+) -> Iterator[Feature]:
+    """Yield every feature detail section across all three catalog homes."""
+    catalog_dir = Path(catalog_dir)
+    if not catalog_dir.exists():
+        return
+    resolved_root = root_catalog_path.resolve() if root_catalog_path is not None else _default_root_catalog(catalog_dir)
+    for document in _category_documents(catalog_dir):
+        if document.features:
+            yield from document.features
+        elif resolved_root is None:
+            text = document.path.read_text(encoding='utf-8')
+            fields = _frontmatter_fields(text)
+            yield Feature(
+                title=fields.get('title', ''),
+                description=fields.get('description'),
+                text=text,
+                file=document.path,
+                line=1,
+                home='pinned',
+                level=2,
+            )
+    for pinned in _pinned_feature_paths(catalog_dir):
+        text = pinned.read_text(encoding='utf-8')
+        fields = _frontmatter_fields(text)
+        yield Feature(
+            title=fields.get('title', ''),
+            description=fields.get('description'),
+            text=text,
+            file=pinned,
+            line=1,
+            home='pinned',
+            level=2,
+        )
+    if resolved_root is not None and resolved_root.exists():
+        for entry in _iter_root_entries(resolved_root):
+            if entry.folded:
+                yield Feature(
+                    title=entry.title,
+                    description=entry.description,
+                    text=entry.text,
+                    file=resolved_root,
+                    line=entry.line,
+                    home='folded',
+                    level=3,
+                )
+
+
+def _is_category_feature_file(path: Path, catalog_dir: Path) -> bool:
+    resolved = path.resolve()
+    if resolved.parent != catalog_dir.resolve():
+        return False
+    if resolved.name.casefold() == ROOT_CATALOG_FILENAME.casefold() or not resolved.exists():
+        return False
+    return any(level == 2 for level, _title, _line, _index in _iter_headings(resolved.read_text(encoding='utf-8')))
+
+
+def _match_category_feature_links(
+    package_name: str,
+    root_catalog_path: Path,
+    root_entries: Sequence[_RootEntry],
+    documents: Sequence[_CategoryDocument],
+) -> Tuple[Dict[Tuple[str, str], List[_RootEntry]], List[Dict[str, Any]]]:
+    links_by_feature: Dict[Tuple[str, str], List[_RootEntry]] = {}
+    violations: List[Dict[str, Any]] = []
+    documents_by_key = {_path_key(document.path): document for document in documents}
+    for entry in root_entries:
+        for file_part, fragment in entry.link_refs:
+            target = (root_catalog_path.parent / file_part).resolve()
+            key = _path_key(target)
+            document = documents_by_key.get(key)
+            if document is None:
+                continue
+            if not fragment:
+                continue
+            if fragment not in document.heading_slugs:
+                violations.append({
+                    'type': 'missing_feature_anchor',
+                    'package': package_name,
+                    'leaf': str(document.path),
+                    'line': entry.line,
+                    'slug': fragment,
+                    'message': (
+                        f'{package_name}/{document.path.name}:{entry.line}: root entry '
+                        f'{entry.title!r} links to missing heading anchor #{fragment}'
+                    ),
+                })
+                continue
+            links_by_feature.setdefault((key, fragment), []).append(entry)
+    return links_by_feature, violations
+
+
+def check_category_file_structure(
+    package_name: str,
+    documents: Sequence[_CategoryDocument],
+) -> List[Dict[str, Any]]:
+    """Reject a category file with no H2 feature, duplicate slugs, or excessive size."""
+    violations: List[Dict[str, Any]] = []
+    for document in documents:
+        if not document.features:
+            violations.append({
+                'type': 'empty_category_file',
+                'package': package_name,
+                'leaf': str(document.path),
+                'message': f'{package_name}/{document.path.name}: category file has no H2 feature section',
+            })
+        for line_number, title, base_slug in document.duplicate_slugs:
+            violations.append({
+                'type': 'duplicate_feature_slug',
+                'package': package_name,
+                'leaf': str(document.path),
+                'line': line_number,
+                'message': (
+                    f'{package_name}/{document.path.name}:{line_number}: '
+                    f'feature {title!r} repeats slug {base_slug!r} in the same file'
+                ),
+            })
+        if document.byte_size > CATEGORY_FILE_MAX_BYTES:
+            violations.append({
+                'type': 'category_file_too_large',
+                'package': package_name,
+                'leaf': str(document.path),
+                'message': (
+                    f'{package_name}/{document.path.name}: category file is '
+                    f'{document.byte_size} bytes, over the {CATEGORY_FILE_MAX_BYTES} byte limit'
+                ),
+            })
+    return violations
+
+
+def check_category_root_matching(
+    package_name: str,
+    root_catalog_path: Path,
+    documents: Sequence[_CategoryDocument],
+) -> List[Dict[str, Any]]:
+    """Require every category-file H2 to be linked by exactly one root H3 entry.
+
+    Every root link with a fragment must hit a real heading slug in the target
+    category file. Every H2 feature must be linked by exactly one root entry.
+    A root entry without a link is fine only when it is folded.
+    """
+    violations: List[Dict[str, Any]] = []
+    root_entries = _iter_root_entries(root_catalog_path)
+    links_by_feature, link_violations = _match_category_feature_links(
+        package_name, root_catalog_path, root_entries, documents,
+    )
+    violations.extend(link_violations)
+
+    for document in documents:
+        for feature in document.features:
+            key = (_path_key(document.path), feature.slug or '')
+            matching_entries = links_by_feature.get(key, [])
+            if len(matching_entries) == 0:
+                violations.append({
+                    'type': 'unlinked_category_feature',
+                    'package': package_name,
+                    'leaf': str(document.path),
+                    'line': feature.line,
+                    'message': (
+                        f'{package_name}/{document.path.name}:{feature.line}: '
+                        f'feature {feature.title!r} is not linked from any root entry'
+                    ),
+                })
+            elif len(matching_entries) > 1:
+                lines = ', '.join(str(entry.line) for entry in matching_entries)
+                violations.append({
+                    'type': 'multiply_linked_category_feature',
+                    'package': package_name,
+                    'leaf': str(document.path),
+                    'line': feature.line,
+                    'message': (
+                        f'{package_name}/{document.path.name}:{feature.line}: '
+                        f'feature {feature.title!r} is linked by {len(matching_entries)} '
+                        f'root entries (lines {lines})'
+                    ),
+                })
+            else:
+                entry = matching_entries[0]
+                if entry.title != feature.title:
+                    violations.append({
+                        'type': 'category_title_mismatch',
+                        'package': package_name,
+                        'leaf': str(document.path),
+                        'line': feature.line,
+                        'expected': entry.title,
+                        'actual': feature.title,
+                        'message': (
+                            f'{package_name}/{document.path.name}:{feature.line}: '
+                            f'H2 title {feature.title!r} does not match root H3 {entry.title!r}'
+                        ),
+                    })
+
+    # A root entry that links a category file without a fragment does not count as
+    # a feature link. A root entry with no link at all must be folded.
+    linked_files = {
+        _path_key((root_catalog_path.parent / file_part).resolve())
+        for entry in root_entries
+        for file_part, _fragment in entry.link_refs
+    }
+    document_keys = {_path_key(document.path) for document in documents}
+    for entry in root_entries:
+        if entry.folded:
+            continue
+        entry_links = [
+            (file_part, fragment) for file_part, fragment in entry.link_refs
+            if _path_key((root_catalog_path.parent / file_part).resolve()) in document_keys
+        ]
+        has_feature_link = any(fragment for _file_part, fragment in entry_links)
+        if not has_feature_link and not entry.link_refs:
+            violations.append({
+                'type': 'unlinked_root_entry',
+                'package': package_name,
+                'leaf': str(root_catalog_path),
+                'line': entry.line,
+                'message': (
+                    f'{package_name}/{root_catalog_path.name}:{entry.line}: '
+                    f'root entry {entry.title!r} has no link and is not folded'
+                ),
+            })
+
+    return violations
 
 
 def check_phantom_rows(package_name: str, root_catalog_path: Path) -> List[Dict[str, Any]]:
@@ -600,20 +1129,21 @@ def _extract_checkable_path(file_cell: str) -> Optional[Tuple[str, str]]:
 
 
 def check_source_file_paths(package_name: str, catalog_dir: Path, repo_root: Path) -> List[Dict[str, Any]]:
+    """Check every feature section's File-table paths exist on disk."""
     violations: List[Dict[str, Any]] = []
     repo_root = repo_root.resolve()
-    for leaf in _iter_leaf_files(catalog_dir):
-        text = leaf.read_text(encoding='utf-8')
-        for file_cell, _col2, _col3 in _iter_file_column_rows(text, min_cells=2):
+    for feature in iter_features(catalog_dir):
+        for file_cell, _col2, _col3, section_line in _iter_file_column_rows_with_lines(feature.text, min_cells=2):
             checkable = _extract_checkable_path(file_cell)
             if checkable is None:
                 continue
             kind, raw_path = checkable
             check_path = LINE_RANGE_SUFFIX_RE.sub('', raw_path)
-            base = repo_root if kind == 'repo-relative' else leaf.parent
+            base = repo_root if kind == 'repo-relative' else feature.file.parent
             status = _classify_cited_path(repo_root, base / check_path)
             if status != _PATH_PRESENT:
-                leaf_resolved = leaf.resolve()
+                line_number = feature.line + section_line - 1
+                leaf_resolved = feature.file.resolve()
                 leaf_label = (
                     str(leaf_resolved.relative_to(repo_root))
                     if _is_relative_to(leaf_resolved, repo_root)
@@ -624,16 +1154,18 @@ def check_source_file_paths(package_name: str, catalog_dir: Path, repo_root: Pat
                         'type': 'ignored_path_absent',
                         'package': package_name,
                         'leaf': leaf_label,
+                        'line': line_number,
                         'path': raw_path,
-                        'message': f"{package_name}/{leaf.name}: SOURCE FILES path is absent and ignored by a repository .gitignore: {raw_path}",
+                        'message': f"{package_name}/{feature.file.name}:{line_number}: SOURCE FILES path is absent and ignored by a repository .gitignore: {raw_path}",
                     })
                 else:
                     violations.append({
                         'type': 'missing_source_path',
                         'package': package_name,
                         'leaf': leaf_label,
+                        'line': line_number,
                         'path': raw_path,
-                        'message': f"{package_name}/{leaf.name}: SOURCE FILES path does not exist on disk: {raw_path}",
+                        'message': f"{package_name}/{feature.file.name}:{line_number}: SOURCE FILES path does not exist on disk: {raw_path}",
                     })
     return violations
 
@@ -652,19 +1184,20 @@ def _is_relative_to(path: Path, base: Path) -> bool:
 
 
 def check_taxonomy(package_name: str, catalog_dir: Path, rules: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """Check every feature section's Validation And Tests Type values against the taxonomy."""
     violations: List[Dict[str, Any]] = []
     doc_type_rules = rules.get('documentTypes', {}).get('feature_catalog', {})
-    for leaf in _iter_leaf_files(catalog_dir):
-        text = leaf.read_text(encoding='utf-8')
-        for err in validate_feature_catalog_table(text, doc_type_rules):
+    for feature in iter_features(catalog_dir):
+        for err in validate_feature_catalog_table(feature.text, doc_type_rules):
             if err.get('type') != 'off_taxonomy_validation_type':
                 continue  # placeholder_validation_row is validate_document.py's own single-file gate
+            line_number = feature.line + (err.get('line') or 1) - 1
             violations.append({
                 'type': 'off_taxonomy_validation_type',
                 'package': package_name,
-                'leaf': leaf.name,
-                'line': err.get('line'),
-                'message': f"{package_name}/{leaf.name}:{err.get('line')}: {err.get('message')}",
+                'leaf': feature.file.name,
+                'line': line_number,
+                'message': f"{package_name}/{feature.file.name}:{line_number}: {err.get('message')}",
             })
     return violations
 
@@ -731,34 +1264,44 @@ def check_root_leaf_parity(
 
 
 def check_packet_history(package_name: str, catalog_dir: Path) -> List[Dict[str, Any]]:
+    """Reject packet-history metadata in every feature section."""
     violations: List[Dict[str, Any]] = []
-    for leaf in _iter_leaf_files(catalog_dir):
-        for line_number, line in enumerate(leaf.read_text(encoding='utf-8').splitlines(), start=1):
+    for feature in iter_features(catalog_dir):
+        for section_line, line in enumerate(feature.text.splitlines(), start=1):
             if not PACKET_HISTORY_RE.search(line):
                 continue
+            line_number = feature.line + section_line - 1
             violations.append({
                 'type': 'packet_history_metadata',
                 'package': package_name,
-                'leaf': str(leaf),
+                'leaf': str(feature.file),
                 'line': line_number,
-                'message': f'{package_name}/{leaf.name}:{line_number}: packet-history metadata is not allowed in a feature catalog',
+                'message': f'{package_name}/{feature.file.name}:{line_number}: packet-history metadata is not allowed in a feature catalog',
             })
     return violations
 
 
-def _implementation_rows(text: str) -> List[Tuple[str, str, str]]:
-    match = re.search(r'^###\s+Implementation\s*$', text, re.MULTILINE)
+def _feature_implementation_rows(feature: Feature) -> List[Tuple[str, str, str]]:
+    """Return the File-table rows of one feature section's Implementation subsection.
+
+    The Implementation heading sits one level below the feature's own heading, so a
+    category file holding several features yields one Implementation table per feature
+    rather than only the first one in the file.
+    """
+    expected_level = feature.level + 1
+    prefix = '#' * expected_level
+    match = re.search(rf'^{re.escape(prefix)}\s+Implementation\s*$', feature.text, re.MULTILINE)
     if match is None:
         return []
-    section = text[match.end():]
-    next_heading = re.search(r'^(?:###|##)\s+', section, re.MULTILINE)
+    section = feature.text[match.end():]
+    next_heading = re.search(rf'^#{{1,{expected_level}}}\s+', section, re.MULTILINE)
     if next_heading:
         section = section[:next_heading.start()]
     return list(_iter_file_column_rows(section))
 
 
-def _has_populated_implementation_table(text: str) -> bool:
-    for file_cell, _layer, _role in _implementation_rows(text):
+def _has_populated_implementation_table(feature: Feature) -> bool:
+    for file_cell, _layer, _role in _feature_implementation_rows(feature):
         value = file_cell.strip().strip('`')
         if value and value not in DASH_VALUES and '{' not in value:
             return True
@@ -766,25 +1309,27 @@ def _has_populated_implementation_table(text: str) -> bool:
 
 
 def check_shipped_labels(package_name: str, catalog_dir: Path) -> List[Dict[str, Any]]:
+    """Judge each feature section's shipped label against its own Implementation table."""
     violations: List[Dict[str, Any]] = []
-    for leaf in _iter_leaf_files(catalog_dir):
-        text = leaf.read_text(encoding='utf-8')
-        populated = _has_populated_implementation_table(text)
-        unshipped = bool(UNSHIPPED_LABEL_RE.search(text))
-        shipped = bool(SHIPPED_LABEL_RE.search(text))
+    for feature in iter_features(catalog_dir):
+        populated = _has_populated_implementation_table(feature)
+        unshipped = bool(UNSHIPPED_LABEL_RE.search(feature.text))
+        shipped = bool(SHIPPED_LABEL_RE.search(feature.text))
         if populated and unshipped:
             violations.append({
                 'type': 'unshipped_with_source_files',
                 'package': package_name,
-                'leaf': str(leaf),
-                'message': f'{package_name}/{leaf.name}: feature is labeled unshipped but has populated implementation source files',
+                'leaf': str(feature.file),
+                'line': feature.line,
+                'message': f'{package_name}/{feature.file.name}: feature {feature.title!r} is labeled unshipped but has populated implementation source files',
             })
         if shipped and not populated:
             violations.append({
                 'type': 'shipped_without_source_files',
                 'package': package_name,
-                'leaf': str(leaf),
-                'message': f'{package_name}/{leaf.name}: feature is labeled shipped but its implementation source table is empty or stub-only',
+                'leaf': str(feature.file),
+                'line': feature.line,
+                'message': f'{package_name}/{feature.file.name}: feature {feature.title!r} is labeled shipped but its implementation source table is empty or stub-only',
             })
     return violations
 
@@ -936,6 +1481,10 @@ def run_all_checks(
             violations.extend(check_phantom_rows(pkg['name'], root_catalog))
             violations.extend(check_prose_paths(pkg['name'], catalog_dir, repo_root, root_catalog))
             violations.extend(check_root_leaf_parity(pkg['name'], catalog_dir, root_catalog))
+            documents = _category_documents(catalog_dir)
+            if documents:
+                violations.extend(check_category_file_structure(pkg['name'], documents))
+                violations.extend(check_category_root_matching(pkg['name'], root_catalog, documents))
         if not catalog_dir.exists():
             continue
         violations.extend(check_source_file_paths(pkg['name'], catalog_dir, repo_root))

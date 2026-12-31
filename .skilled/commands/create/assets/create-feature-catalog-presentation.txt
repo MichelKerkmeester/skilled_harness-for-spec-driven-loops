@@ -51,6 +51,8 @@ PRE-BOUND SETUP ANSWERS:
   memory_choice: skip
 ```
 
+That pre-bound example targets a catalog still in the old folder. A new catalog derives `catalog_root` as `[skill_path]/[skill_name]/references`, and a package is found by `references/feature-catalog.md`.
+
 Default resolution table:
 
 | Field | Required | Resolves Via | Default | Tier-2 Candidate |
@@ -122,7 +124,7 @@ Hard stops:
 
 Proceed only when every required field validates.
 
-Generated catalog trees use `feature-catalog/feature-catalog.md`, kebab-case category directories, and kebab-case per-feature filenames.
+Generated catalog trees use `references/feature-catalog.md` as the root index and kebab-case category files such as `references/feature-catalog-category-name.md` as the default detail home. A one-feature category may fold into the root when it qualifies. A pinned feature file at `references/feature-catalog-category-name-feature-name.md` is created only when a router or export rule names its path. A catalog still in the old `feature-catalog/` folder keeps its one-file-per-feature layout until it is converted, and one package never has both. In update mode the existing catalog layout is followed, including one file per feature when that is what the catalog uses.
 
 ## 5. Completion Result Template
 
@@ -136,9 +138,10 @@ Mode: [:auto|:confirm]
 Target: [catalog_root]
 
 Validation:
-- Root validation: [PASSED|FAILED]
-- Root/per-feature link checks: [PASSED|FAILED]
-- Category/per-feature count check: [PASSED|FAILED]
+- Root and category file validation: [PASSED|FAILED]
+- Link and catalog heading checks: [PASSED|FAILED]
+- Layout and 40,000 byte checks: [PASSED|FAILED]
+- Detail home and count check: [PASSED|FAILED]
 
 Context:
 - Spec path: [spec_path or none]

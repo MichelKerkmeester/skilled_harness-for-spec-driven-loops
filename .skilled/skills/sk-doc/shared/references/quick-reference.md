@@ -8,7 +8,7 @@ trigger_phrases:
   - "quality gates at a glance"
 importance_tier: normal
 contextType: general
-version: 2.1.3.0
+version: 2.1.4.0
 ---
 
 # Markdown Optimizer - Quick Reference
@@ -255,15 +255,15 @@ active resource map.
 `sk-create-feature-catalog/references/README.md`
 
 **Template**
-`sk-create-feature-catalog/assets/feature-catalog-template.md`
+`sk-create-feature-catalog/assets/feature-catalog-template.md` for the root index and `sk-create-feature-catalog/assets/feature-catalog-snippet-template.md` for a category file
 
 **Quick Steps**
-1. **Plan categories** -> Define the numbered capability sections and stable slugs
-2. **Create directory** -> `{SKILL_PATH}/feature-catalog/`
-3. **Copy scaffolds** -> Fill the root catalog and per-feature file scaffolds
-4. **Write root summaries** -> Add concise Description and Current Reality blocks per feature
-5. **Fill source anchors** -> Add implementation and validation files in each per-feature entry
-6. **Validate** -> Run root-doc validation and manually verify feature-file links
+1. **Plan categories** -> Define the capability categories and stable slugs
+2. **Create the root index** -> `{SKILL_PATH}/references/feature-catalog.md`
+3. **Copy scaffolds** -> Fill the root index and one category file scaffold per category
+4. **Write root summaries** -> Add one short summary and one category file link per feature
+5. **Fill category files** -> Add one H2 per feature with implementation and validation tables in `references/feature-catalog-<category>.md`
+6. **Validate** -> Run validation on the root index and each category file and verify the category file links
 
 ---
 
@@ -314,7 +314,7 @@ Validation note: the current validator checks the root playbook and does not rec
 - [frontmatter-templates.md](../../sk-create-frontmatter/assets/frontmatter-templates.md) - Frontmatter by document type
 - [command-template.md](../../sk-create-command/assets/command-template.md) - Command file templates
 - [feature-catalog-template.md](../../sk-create-feature-catalog/assets/feature-catalog-template.md) - Feature catalog template
-- [feature-catalog-snippet-template.md](../../sk-create-feature-catalog/assets/feature-catalog-snippet-template.md) - Per-feature catalog template
+- [feature-catalog-snippet-template.md](../../sk-create-feature-catalog/assets/feature-catalog-snippet-template.md) - Category file template
 - [manual-testing-playbook-template.md](../../sk-create-manual-testing-playbook/assets/manual-testing-playbook-template.md) - Playbook creation template
 - [manual-testing-playbook-snippet-template.md](../../sk-create-manual-testing-playbook/assets/manual-testing-playbook-snippet-template.md) - Per-feature single-prompt snippet template
 - [manual-testing-playbook-conversation-snippet-template.md](../../sk-create-manual-testing-playbook/assets/manual-testing-playbook-conversation-snippet-template.md) - Per-feature conversation scenario template
