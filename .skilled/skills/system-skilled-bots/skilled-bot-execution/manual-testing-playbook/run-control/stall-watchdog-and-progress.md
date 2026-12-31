@@ -1,7 +1,7 @@
 ---
 title: "BOT-147 -- A run that writes nothing for its stall bound is ended as stalled, and a live run shows its progress"
 description: "This scenario validates run control and recovery for `BOT-147`. It focuses on `stall_minutes` ending a run whose child wrote nothing, the `progress` field on live activity rows and `max_output_mib` being refused for a kind whose log stays empty until it ends."
-version: 1.0.11.0
+version: 1.0.12.0
 ---
 
 # BOT-147 -- A run that writes nothing for its stall bound is ended as stalled, and a live run shows its progress
@@ -30,7 +30,7 @@ Operators run the exact prompt and command sequence for `BOT-147` and confirm th
 - Real user request: `Tell me when my bot is stuck, and stop it when it has been silent too long.`
 - Prompt: `Tell me when my bot is stuck, and stop it when it has been silent too long.`
 - Expected execution process: build one bot with `stall_minutes: 1`, start it in the background, read activity while it works, wait for it to end, then read the record. The external variant runs the same block against a `cli-pi` bot that also sets `max_output_mib: 8`.
-- Expected signals: stub: a working row with `progress` and `no output yet`, then a run ended as `stalled` about 60 seconds in; external: a run refused `max_output_mib-unsupported`.
+- Expected signals: stub: a working row whose progress names the last event and its byte count, then a run ended as `stalled` about 60 seconds in; external: a run refused `max_output_mib-unsupported`.
 - Desired user-visible outcome: the operator sees a stuck run named stuck and ended.
 - Pass/fail: PASS if the stub run ends as `stalled` between 60 and 90 seconds with the working row carrying progress, and the external `cli-pi` bot is refused `max_output_mib-unsupported`. FAIL if the stub run runs to its sleep's end, records another reason, or the external bot runs.
 
@@ -89,7 +89,8 @@ pbots enable pb-silent >/dev/null 2>&1
 START=$(date +%s)
 pbots run pb-silent > "$W/run.log" 2>&1 &
 RUN=$!
-sleep 8
+# Wait for the working row to name a last event, so the read lands in the silent stretch and not on a startup instant.
+for _ in $(seq 1 40); do pbots activity 2>/dev/null | grep "pb-silent" | grep -q "last event" && break; sleep 1; done
 pbots activity --json | "$NODE" -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const j=JSON.parse(s);for(const g of j.groups)for(const r of g.rows)if(r.botId==="pb-silent")console.log(g.id+" progress: "+JSON.stringify(r.progress))})'
 pbots activity | grep pb-silent
 wait "$RUN"; echo "run exit=$?"; echo "seconds: $(( $(date +%s) - START ))"
@@ -101,7 +102,7 @@ rm -rf "$W" && unset -f pbots records mkbot commit
 
 ### Expected
 
-- Stub: the JSON read prints `working progress: {"outputBytes":0,"lastOutputAt":null,"lastEvent":null}` and the text line for pb-silent names `no output yet`.
+- Stub: the JSON read prints `working progress: {"outputBytes":69,"lastOutputAt":<time>,"lastEvent":"turn.started"}`, where the 69 bytes are the two opening event lines of the stub, and the text line for pb-silent names `last event turn.started <n> s ago, 69 bytes`.
 - Stub: the run exits 1 between 60 and 90 seconds after the start, and `$W/run.log` holds `failed: stalled (class environment)`.
 - Stub: `records` prints `pb-silent | <time> | stalled | environment | no output for <n> s | ...` with `<n>` at least 60.
 - External: the `cli-pi` bot is refused before any child starts: `$W/run.log` holds `bots: pb-silent refused before dispatch (definition-malformed): max_output_mib-unsupported`, the run exits 4 within seconds, the JSON read prints no working row (a `failed progress: null` row is the refusal), and `records` prints one `definition-malformed | author` row and no `stalled` row.

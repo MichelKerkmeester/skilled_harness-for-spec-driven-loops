@@ -99,7 +99,7 @@ Whoever opens one mode of the bots skill finds what it does and how to test it t
 | 1 | 001-homes-and-rules/ | The home of every page, the move of all of them, the id rules and the repair of every reader | Complete |
 | 2 | 002-cloud-mode/ | Both packages of `skilled-bot-cloud` | Complete |
 | 3 | 003-creation-mode/ | Both packages of `skilled-bot-creation` | Complete |
-| 4 | 004-execution-mode/ | Both packages of `skilled-bot-execution` | Draft |
+| 4 | 004-execution-mode/ | Both packages of `skilled-bot-execution` | Complete |
 | 5 | 005-scheduling-mode/ | Both packages of `skilled-bot-scheduling` | Complete |
 | 6 | 006-status-mode/ | Both packages of `skilled-bot-status` | Complete |
 | 7 | 007-root-index-and-checks/ | The root packages, every reader of a moved page, the checks and the release notes | Draft |

@@ -1,7 +1,7 @@
 ---
 title: "BOT-093 -- A reused pid leaves an orphaned claim and a stale lease recoverable"
 description: "This scenario validates the request queue for `BOT-093`. It focuses on a claim and a lease whose pid now belongs to a later process reading as orphaned and reclaimable instead of live."
-version: 1.0.10.0
+version: 1.0.11.0
 ---
 
 # BOT-093 -- A reused pid leaves an orphaned claim and a stale lease recoverable
@@ -84,11 +84,13 @@ printf '{"acquireNonce": "pb-reuse", "seed": {"requestId": "%s", "botId": "pb-re
 pbots drain; echo "exit=$?"
 ls "$Q/quarantine"
 cat "$Q/quarantine/$N.reason.json"
-# 6. Run once and copy the lease while the run holds it.
+# 6. Run once and copy the lease while the run holds it. The poll waits for the lease file, because a slow start must not miss the window the run holds it in.
 pbots run pb-reuse > "$W/run1.log" 2>&1 & RUN=$!
-sleep 2
-L=$(ls "$W"/state/*/leases/*.lock); cp "$L" "$W/lease.json"
+L=""
+for _ in $(seq 1 60); do L=$(ls "$W"/state/*/leases/*.lock 2>/dev/null | head -1); if [ -n "$L" ] && cp "$L" "$W/lease.json" 2>/dev/null; then break; fi; sleep 0.5; done
 wait "$RUN"
+cat "$W/run1.log"
+"$NODE" -e 'const l=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"));console.log("lease copy owner_pid:",l.owner_pid,"owner_start_token:",l.owner_start_token)' "$W/lease.json"
 # 7. Forge the lease from that copy: a live pid, a token from another start and a fresh heartbeat. The next run reclaims it.
 "$NODE" -e 'const fs=require("fs");const l=JSON.parse(fs.readFileSync(process.argv[1],"utf8"));l.owner_pid=Number(process.argv[3]);l.owner_start_token="Thu Jan 1 00:00:00 1970";l.last_heartbeat_iso=new Date().toISOString();delete l.acquire_nonce;fs.writeFileSync(process.argv[2],JSON.stringify(l))' "$W/lease.json" "$L" "$LIVE"
 pbots run pb-reuse; echo "exit=$?"
@@ -156,7 +158,7 @@ kill "$LIVE"; rm -rf "$W" && unset -f pbots
 - Enqueue: `bots: enqueued <request id>` with `exit=0`. The request is moved into the claimed folder by hand, which is what a drain that died after claiming would leave behind.
 - The drain prints stderr `bots: <request id>.json was already claimed when this pass began; it is not redispatched`, then stdout `<request id> quarantined: claim-orphaned`, with `exit=0`. The inbox is empty, so no request is left for the next pass.
 - `ls "$Q/quarantine"` lists `<request id>.json` and `<request id>.json.reason.json`. The reason record holds `"reason": "claim-orphaned"` and `"detail": "pid <live pid>; lease side file pb-reuse.lock.run.json"`. The owner sidecar left with the quarantine step.
-- `run1.log` holds a completed line, and the copy at `$W/lease.json` holds an `owner_start_token` from the run that made it.
+- `run1.log` prints a completed line, and the lease copy print reads `lease copy owner_pid: <pid> owner_start_token: <token>` with a token from the run that made it.
 - The forged-token run prints `bots: pb-reuse run <run id> completed` with `exit=0`, because the lease reads as stale and the run reclaims it.
 - The no-token control prints `bots: pb-reuse refused before dispatch (lease-held): held by pid <live pid>` with `exit=4`, because a record with no token keeps the pid rule and that pid is alive.
 - External executor variant: the same drain, quarantine and lease signals, with each completed run answering `lease check done`. A run parked on a `[NEEDS-DECISION]` line means the model did not take the fixed answer: record SKIP naming it. Grade the run by its line and its answer text, never by an exit code alone, because an unauthenticated cli-pi dispatch has exited `0` on one run and `1` on another.

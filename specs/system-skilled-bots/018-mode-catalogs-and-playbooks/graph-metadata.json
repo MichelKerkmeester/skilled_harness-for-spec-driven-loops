@@ -53,17 +53,17 @@
     "entities": [],
     "causal_summary": "The bots skill has five modes: cloud, creation, execution, scheduling and status",
     "created_at": "2026-12-30T19:27:20Z",
-    "last_save_at": "2026-12-31T00:03:44.933Z",
+    "last_save_at": "2026-12-31T00:19:36.908Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "goal.md"
     ],
-    "source_fingerprint": "sha256:5b9b7cb71e14fb9a019c087aa9984acadb42242e0afe2babe1b510e5bd4b3c9a",
+    "source_fingerprint": "sha256:d1f4eb0d0e0850e86b0841f9243fe41c5bd833b6acf47cf22aa30e742210f05e",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "6569ae1ed46e578b2457c2c31e4521a13e9e237f30134501080b8a445e25ec2e"
+      "spec.md": "49f7153e99d9bdda5f7d14d388464b52b717577d0c10d0891124fac91bd4d1b1"
     },
     "last_active_child_id": "system-skilled-bots/018-mode-catalogs-and-playbooks/004-execution-mode",
     "last_active_at": "2026-12-31T00:03:13.449Z"

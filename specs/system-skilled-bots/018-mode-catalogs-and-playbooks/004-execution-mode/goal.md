@@ -51,10 +51,10 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `find .skilled/skills/system-skilled-bots/skilled-bot-execution/feature-catalog -mindepth 2 -name '*.md' | wc -l` prints at least 24, and `find .skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook -mindepth 2 -name '*.md' | wc -l` prints at least 83. A worker that drops a planned page because the code or an existing page speaks against it records the reason in `goal.md` section 4.
-- [ ] Each new command block ran on the server with `stub-executor` and printed what its page expects.
-- [ ] Each claim of a new page agrees with the code, checked by a second fresh run and by the lead.
-- [ ] `node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/validate-playbook-package.cjs --strict`, `python3 .skilled/skills/sk-doc/sk-create-feature-catalog/scripts/validate_catalog_package.py` and `node .skilled/skills/system-spec-kit/runtime/cli/check-markdown-links.cjs` exit 0.
+- [x] `find .skilled/skills/system-skilled-bots/skilled-bot-execution/feature-catalog -mindepth 2 -name '*.md' | wc -l` prints at least 24, and `find .skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook -mindepth 2 -name '*.md' | wc -l` prints at least 83. A worker that drops a planned page because the code or an existing page speaks against it records the reason in `goal.md` section 4.
+- [x] Each new command block ran on the server with `stub-executor` and printed what its page expects.
+- [x] Each claim of a new page agrees with the code, checked by a second fresh run and by the lead.
+- [x] `node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/validate-playbook-package.cjs --strict`, `python3 .skilled/skills/sk-doc/sk-create-feature-catalog/scripts/validate_catalog_package.py` and `node .skilled/skills/system-spec-kit/runtime/cli/check-markdown-links.cjs` exit 0.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -71,11 +71,19 @@ and findings belong here.
 | Item | State | Evidence |
 |------|-------|----------|
 | Plan | Done | `spec.md`, `plan.md` and `tasks.md` are written |
-| Work | Pending | Not started |
+| Work | Done | The page on the guards of a run, a section on taking back and holding an answer, and the scenarios BOT-350 to BOT-359 |
+| Review | Done | `scratch/review.md` ends with P0 0, P1 1, P2 5. The lead repaired all six |
 
 ### Deviations and findings
 
 | Item | Note |
 |------|------|
-| None | Nothing diverged so far |
+| Page on taking back and holding an answer | Not a page of its own. `needs-you-answer.md` owns the answers and got a section |
+| Page on standing grants | Dropped. The same page already covers them, with the kinds that always ask |
+| Scenario on `--as` | Dropped. BOT-042 of the status mode proves it |
+| Scenario on a skill proposal | Dropped. BOT-032 proves it |
+| P1 of the review | BOT-115 still asked for a search under a second after its proof changed to a receipt count. A right run would have failed by its own rule |
+| Older pages | Every older page of the mode that the lane could run was run. Nine were stale or raced a clock and are repaired |
+| Read of the lead | BOT-352 took a time with a flag only GNU `date` knows, BOT-351 expected the exit status of a Linux `ls`, the frontmatter of the new page was no valid YAML, and the exit list lacked status 7 |
+| Fault in the code | The hidden secret prompt refused on Linux before the first key. Repaired on its own in ed2101d07bf |
 <!-- /ANCHOR:log -->

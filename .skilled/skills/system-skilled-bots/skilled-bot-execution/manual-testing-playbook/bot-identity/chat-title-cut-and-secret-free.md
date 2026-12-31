@@ -1,7 +1,7 @@
 ---
 title: "BOT-162 -- A long first message is cut to a short title and a secret never becomes one"
 description: "This scenario proves that a long first message lists as a title of at most 60 characters ending in an ellipsis, that a conversation whose first message holds a value later stored in the vault lists no title, and that a rename holding that value is refused `title-secret`. It also proves the chat loop's opening line shows no such title, and that a list with an unreadable vault answers with every title withheld."
-version: 1.1.6.0
+version: 1.1.7.0
 ---
 
 # BOT-162 -- A long first message is cut to a short title and a secret never becomes one
@@ -94,11 +94,16 @@ pbots chat pb-chat --list > "$W/list.txt"; echo "list: exit=$?"; cat "$W/list.tx
 pbots chat pb-chat --rename "login zq-planted-7781abc" --conversation pb-secret; echo "rename: exit=$?"
 grep -rc 'zq-planted-7781abc' "$W"/state/*/conversations/*.title.json 2>/dev/null; echo "title files holding it: done"
 # The chat loop at a terminal opens with one line naming the conversation and its title. `script` gives it a terminal,
-# and the piped end of input closes the loop at once.
+# and the piped end of input closes the loop at once. `script` takes the command as arguments on BSD and as one -c string on util-linux, so the helper probes once which form this machine has.
+if script -q -c true /dev/null >/dev/null 2>&1; then SCRIPT_C=1; else SCRIPT_C=0; fi
 ptty() {
   if [ "$VARIANT" = external ]; then set -- env PATH="$(dirname "$NODE"):$(dirname "$(command -v pi)"):/usr/bin:/bin" "$NODE" "$BOTS_CLI" "$@"
   else set -- env HOME="$W/acct" PATH="$STUB_DIR:$(dirname "$NODE"):/usr/bin:/bin" "$NODE" "$BOTS_CLI" "$@"; fi
-  printf '/exit\n' | script -q /dev/null "$@" --repo "$W/checkout" --skilled-tree "$W/skilled" | tr -d '\r' | grep -a '^bots: chat '
+  if [ "$SCRIPT_C" = 1 ]; then
+    printf '/exit\n' | script -q -c "$* --repo \"$W/checkout\" --skilled-tree \"$W/skilled\"" /dev/null | tr -d '\r' | grep -a '^bots: chat '
+  else
+    printf '/exit\n' | script -q /dev/null "$@" --repo "$W/checkout" --skilled-tree "$W/skilled" | tr -d '\r' | grep -a '^bots: chat '
+  fi
 }
 ptty chat pb-chat; echo "opening: done"
 ptty chat pb-chat --conversation pb-secret; echo "opening secret: done"

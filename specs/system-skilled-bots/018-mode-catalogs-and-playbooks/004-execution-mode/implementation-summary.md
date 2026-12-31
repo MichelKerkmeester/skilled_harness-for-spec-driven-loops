@@ -10,8 +10,8 @@ _memory:
     packet_pointer: "system-skilled-bots/018-mode-catalogs-and-playbooks/004-execution-mode"
     last_updated_at: "2026-12-31T00:03:13Z"
     last_updated_by: "generate-context"
-    recent_action: "Collected the execution pages and started the second review"
-    next_safe_action: "Review the findings in review.md of the execution copy, then land the pages on main"
+    recent_action: "Landed the execution pages after their review"
+    next_safe_action: "Review the root indexes in phase 007"
     packet_purpose: "Purpose: Every feature area of the execution mode has a page and a free scenario for its happy path, an edge case and a refusal or failure."
     blockers: []
     key_files: []
@@ -26,7 +26,7 @@ _memory:
       savedAt: "2026-12-31T00:03:13Z"
       locatorKind: "transcript_path"
       version: 1
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -44,7 +44,7 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 004-execution-mode |
-| **Completed** | Not yet |
+| **Completed** | 2026-12-30 |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -53,7 +53,14 @@ _memory:
 <!-- ANCHOR:what-built -->
 ## What Was Built
 
-Nothing yet. The phase is planned and its work has not started.
+Whoever works on the execution mode can now test what guards a run and what happens to an answer. That covers taking an answer back, holding it, answering several questions, the bar on a run inside a run, the cursor, the stuck judge, the output cap, the retry timeout and a grant that is refused.
+
+### Files Changed
+
+| File | Action | Purpose |
+|------|--------|---------|
+| `.skilled/skills/system-skilled-bots/skilled-bot-execution/feature-catalog/` | Modified | One new page, one new section and their index text |
+| `.skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/` | Modified | BOT-350 to BOT-359, their index rows and nine repaired older pages |
 <!-- /ANCHOR:what-built -->
 
 ---
@@ -61,7 +68,7 @@ Nothing yet. The phase is planned and its work has not started.
 <!-- ANCHOR:how-delivered -->
 ## How It Was Delivered
 
-Not delivered yet.
+One fresh run on the server wrote the pages and ran the older ones. A second one reviewed them and ran nineteen scenarios again. The lead read the whole diff and repaired the points of the review. The one command block that changed after its last run was run again.
 <!-- /ANCHOR:how-delivered -->
 
 ---
@@ -83,7 +90,8 @@ Not delivered yet.
 
 | Check | Result |
 |-------|--------|
-| Checks of `acceptance-criteria.md` | Not run |
+| `validate-playbook-package.cjs --strict`, `validate_catalog_package.py` and `check-markdown-links.cjs` | Exit 0 |
+| BOT-350 to BOT-359 | PASS on Linux |
 <!-- /ANCHOR:verification -->
 
 ---
@@ -91,6 +99,8 @@ Not delivered yet.
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
-1. **Pages still missing.** The gaps of `spec.md` section 2 stand until this phase lands.
+1. **No model runs.** The second pass of the pages with `VARIANT=external` needs a signed-in tool and a network. It was not run.
+2. **Linux only.** The new blocks ran in a Linux container. They were not run on a Mac.
+3. **Not run in the lane.** BOT-017 needs a Mac desktop. BOT-197 and BOT-200 need `pnpm`. Their tests passed when started with node.
 <!-- /ANCHOR:limitations -->
 

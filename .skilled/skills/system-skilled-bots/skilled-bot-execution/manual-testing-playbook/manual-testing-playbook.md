@@ -1,7 +1,7 @@
 ---
 title: "skilled-bot-execution: Manual Testing Playbook"
 description: "Operator index for the skilled-bot-execution mode: running, queueing and draining a bot, answering its questions, chatting with it, linking a channel, and what a run can reach."
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # skilled-bot-execution: Manual Testing Playbook
@@ -31,7 +31,7 @@ Each scenario stands in one file with its prompt, its commands and its expected 
 
 - The working directory is the repository root.
 - Runtime scenarios need macOS, node, git and the installed dependencies under `.skilled/skills/system-skilled-bots/backend/node_modules`. BOT-017 also needs a logged-in desktop session. BOT-197 and BOT-200 need `pnpm` but no interactive terminal, and each of their commands sets `SKILLED_BOTS_STATE_ROOT` inside its temporary folder.
-- BOT-091 to BOT-093, BOT-096, BOT-110 to BOT-117 and every scenario from BOT-140 to BOT-167 that stands here run once with the stub executor and once with `VARIANT=external`. The external run needs the `pi` CLI logged in to opencode-go and network access, and each send costs one short DeepSeek V4.1 Flash call.
+- BOT-110 to BOT-117, BOT-180, BOT-184 and every scenario from BOT-140 to BOT-167 that stands here run once with the stub executor and once with `VARIANT=external`. BOT-091 to BOT-093 and BOT-096 run their second pass as a separate live block or section in the same page instead of the `VARIANT` switch. The external run needs the `pi` CLI logged in to opencode-go and network access, and each send costs one short DeepSeek V4.1 Flash call.
 - Run the runtime scenarios from a plain terminal, never from inside an AI runtime session. The CLI refuses `run`, `drain` and `answer` from a bot child with `bots: child-write-refused` and exit 2, and the recursion guard refuses a dispatch whose ancestry names an executor. That is a setup `SKIP`, not a product `FAIL`.
 - Neither the repository path nor any temp path may contain an executor word: `claude`, `codex`, `opencode` or `vibe`.
 - Every scenario with a throwaway world uses the identity `local/bots-playbook`, a `pb-` bot id and a state root inside its own temp folder, so it never touches a real bot's state.
@@ -50,7 +50,7 @@ Each scenario stands in one file with its prompt, its commands and its expected 
 - Each scenario gives one bash block, run in order in one shell. A block that builds a throwaway world removes it in its last step.
 - `pbots <verb> ...` runs `.skilled/bin/bots.cjs` with HOME inside the world, PATH starting at the stub executor and `--repo` pointing into the world. The block defines it.
 - `records` prints one line per run record under the world's state root: run id, bot id, exit reason, exit class, delivery entries, worktree path and worktree evidence, separated by ` | `.
-- `echo "exit=$?"` after a command shows its exit status: 0 completed, 1 run failure, 2 usage, 3 recursion guard, 4 refused before dispatch, 5 awaiting decision, 6 a chat message that waits for a busy bot or its provider, 70 internal error.
+- `echo "exit=$?"` after a command shows its exit status: 0 completed, 1 run failure, 2 usage, 3 recursion guard, 4 refused before dispatch, 5 awaiting decision, 6 a chat message that waits for a busy bot or its provider, 7 host too busy for a backup, 70 internal error.
 
 ---
 
@@ -71,9 +71,9 @@ Each scenario stands in one file with its prompt, its commands and its expected 
 
 ---
 
-## 7. MANUAL RUN (`BOT-012..BOT-015`, `BOT-092`, `BOT-197`)
+## 7. MANUAL RUN (`BOT-012..BOT-015`, `BOT-092`, `BOT-197`, `BOT-359`, `BOT-361`)
 
-Six scenarios on `bots run` by hand: a clean completion, a timeout, a timed-out run whose helper processes all end, a run that parks on a question and the answer that resumes it. BOT-197 checks an answer whose resume request was quarantined.
+Eight scenarios on `bots run` by hand: a clean completion, a timeout, a timed-out run whose helper processes all end, a run that parks on a question and the answer that resumes it. BOT-197 checks an answer whose resume request was quarantined. BOT-359 follows one conversation in which a person runs a bot, answers its question and sees the end. BOT-361 checks that a resumed run which starts cold reads the last words of the run that asked.
 
 ### BOT-012 | A manual run completes and leaves one record
 
@@ -152,6 +152,33 @@ Expected signals: the new inbox request has the same id as the quarantined reque
 
 #### Test Execution
 > **Feature File:** [BOT-197](manual-run/quarantined-resume-requeued.md)
+
+### BOT-359 | A person runs a bot, answers its question and sees the end
+
+#### Description
+
+Verify one conversation carries a person from asking for a run to seeing its end, through the parked question and the answer that resumes it.
+
+#### Scenario Contract
+Prompt: `Run my loop bot, answer its question when it asks, and show me the end.`
+
+Expected signals: the run exits 5 naming an item, the inbox lists it open with `Keep the parked edit?`, the answer prints `bots: item <item id> answered; resume request <request id> enqueued` with `exit=0`, the drain prints `<request id> ran` with `exit=0`, the records read `awaiting-decision` then `converged`, `loop-note.txt.resumed` exists, and the last inbox prints `bots: no open or expired needs-you items` with `exit=0`.
+
+#### Test Execution
+> **Feature File:** [BOT-359](manual-run/person-runs-bot-answers-sees-end.md)
+
+### BOT-361 | A cold resume carries what the parked run said
+
+#### Description
+Verify a resumed run that starts cold gets the last words of the run that asked, before the question.
+
+#### Scenario Contract
+Prompt: `Answer my bot and let it continue without redoing what it already did.`
+
+Expected signals: the run exits 5, the drain prints one `ran` line, and the prompt of the resumed run holds `step 1 done` in a block that stands before the question, with `order exit=0`.
+
+#### Test Execution
+> **Feature File:** [BOT-361](manual-run/resumed-run-knows-what-was-done.md)
 
 ---
 
@@ -310,9 +337,9 @@ Expected signals: `inbox: evt-inj-1 warnings=[...override-instructions...prompt-
 
 ---
 
-## 10. CONVERSATIONS (`BOT-026..BOT-034`, `BOT-096`, `BOT-110..BOT-117`)
+## 10. CONVERSATIONS (`BOT-026..BOT-034`, `BOT-096`, `BOT-110..BOT-117`, `BOT-360`)
 
-These drive `bots chat` in the CLI: one message and its transcript, the at-bot address, the parked answer and its scope, the grants on the item, the two proposals, the two channel paths, a fixture conversation sent to a busy bot, a three-turn fixture conversation on each of Telegram, Slack, Signal and WhatsApp through the transport's local stand-in, the reset that keeps memory, the list and search, the delete and prune, and a message queued behind a running one. The conversations held in the terminal screen stand at the hub root.
+These drive `bots chat` in the CLI: one message and its transcript, the at-bot address, the parked answer and its scope, the grants on the item, the two proposals, the two channel paths, a fixture conversation sent to a busy bot, a three-turn fixture conversation on each of Telegram, Slack, Signal and WhatsApp through the transport's local stand-in, the reset that keeps memory, the list and search, the search of one chat, the delete and prune, and a message queued behind a running one. The conversations held in the terminal screen stand at the hub root.
 
 ### BOT-026 | A chat message appends one human and one bot message
 
@@ -548,6 +575,19 @@ Expected signals: `first run still working`, roles `human,human,bot` then `human
 #### Test Execution
 > **Feature File:** [BOT-117](conversations/queued-message-sees-reply-ahead.md)
 
+### BOT-360 | A chat searches its own older lines
+
+#### Description
+Verify a search with `--conversation` reads one chat only and a cut chat says how many older lines are left out.
+
+#### Scenario Contract
+Prompt: `Search only this chat for the deploy word, and show me the note the bot got when older lines fell off.`
+
+Expected signals: one line and one JSON hit that name `standup`, no hit with `exit=0` for an unknown chat, `exit=2` for a hostile name, and a note in the prompt that counts 6 earlier messages.
+
+#### Test Execution
+> **Feature File:** [BOT-360](conversations/chat-searches-its-own-older-lines.md)
+
 ---
 
 ## 11. WORKING PLACE (`BOT-046..BOT-047`)
@@ -768,9 +808,9 @@ Expected signals: the shipped sheet holding the address in backticks, the printe
 
 ---
 
-## 17. RUN CONTROL (`BOT-140..BOT-148`, `BOT-153..BOT-155`, `BOT-218`, `BOT-221..BOT-222`)
+## 17. RUN CONTROL (`BOT-140..BOT-148`, `BOT-153..BOT-155`, `BOT-218`, `BOT-221..BOT-222`, `BOT-350..BOT-358`)
 
-These control and recover runs: a provider outage that waits, a postcheck that decides the run, a no-update answer that sends nothing, an orphaned claim judged by its dispatch evidence, a resumed run that reopens its harness session, `bots stop`, drain lanes, the stall watchdog and live progress, a routine that continues to its count, the notice a chat sender gets when the bot is busy, the opt-in recovery of an interrupted request and a dead run's child that still works. The later ones add steering a run in flight, listing and revoking standing grants and approving a workflow file. BOT-140 to BOT-155 each run once with the stub executor and once with `VARIANT=external` on pi DeepSeek V4.1 Flash.
+These control and recover runs: a provider outage that waits, a postcheck that decides the run, a no-update answer that sends nothing, an orphaned claim judged by its dispatch evidence, a resumed run that reopens its harness session, `bots stop`, drain lanes, the stall watchdog and live progress, a routine that continues to its count, the notice a chat sender gets when the bot is busy, the opt-in recovery of an interrupted request and a dead run's child that still works. The later ones add steering a run in flight, listing and revoking standing grants and approving a workflow file. BOT-350 to BOT-358 add taking an answer back, holding an answer, the batch answer list, the child bar, the cursor, the stuck judge, the output cap, the retry timeout and the grant kind that always asks. BOT-140 to BOT-155 each run once with the stub executor and once with `VARIANT=external` on pi DeepSeek V4.1 Flash.
 
 ### BOT-140 | A run refused by its model provider waits for the provider instead of failing
 
@@ -970,6 +1010,132 @@ Expected signals: `bots: approved workflow pb-pair sha256:<hex>` with exit 0 and
 #### Test Execution
 > **Feature File:** [BOT-222](run-control/workflow-approve.md)
 
+### BOT-350 | Taking back an answer reopens the item and drops its resume
+
+#### Description
+
+Verify `--take-back` removes the answer and drops the waiting resume request, and that a take-back after the resumed run started changes nothing.
+
+#### Scenario Contract
+Prompt: `I answered my bot too fast. Take the answer back before it runs.`
+
+Expected signals: the take-back prints `{"version":1,"id":"<item id>","result":"reopened"}` with `exit=0`, the item reads open with no answer and no resume request, a second take-back prints `reopened` again, a re-answer reuses the same request id, the drain prints `<request id> ran` with `exit=0`, a take-back after the run prints `already-started` with `exit=0`, and one inside a bot run prints `bots: child-write-refused` with `exit=2`.
+
+#### Test Execution
+> **Feature File:** [BOT-350](run-control/answer-take-back.md)
+
+### BOT-351 | Holding an answer delays its resume and an over-long hold is refused
+
+#### Description
+
+Verify `--hold` sets the resume request's not-before time, a drain leaves a held request for the next pass, and a hold over 60 seconds is refused.
+
+#### Scenario Contract
+Prompt: `Answer my bot but hold it for a bit so I can change my mind.`
+
+Expected signals: `--hold 61` prints `bots: hold-invalid: --hold takes a whole number of seconds from 0 to 60` with `exit=4` and the item stays open, `--hold 45` enqueues a request with `attempts=0` and a not-before time about 45 seconds out, a drain at once prints `bots: 1 request(s) remain in the watched folder for the next pass` with `exit=1` and leaves the request unchanged, a second bot answered with `--hold 5` runs in the next drain's pass, and `quick-note.txt.resumed` exists while `parked-note.txt.resumed` is missing.
+
+#### Test Execution
+> **Feature File:** [BOT-351](run-control/answer-hold-delays-resume.md)
+
+### BOT-352 | Answering several questions with --answers takes one entry per question
+
+#### Description
+
+Verify a batch item takes the `--answers` list form with one entry per question, and that the text form, a short list and the list on a single item are each refused.
+
+#### Scenario Contract
+Prompt: `My bot asked me two things at once. Answer both and let it continue.`
+
+Expected signals: the text alone prints `bots: batch-needs-answers: the item asks several questions. Send one answer entry for each question` with `exit=4`, the one-entry list prints `bots: answers-invalid: answers-count. Fix the answers and try again` with `exit=4`, the full list prints `bots: item r-batch0001 answered; resume request <request id> enqueued` with `exit=0`, the repeat stays a duplicate for the same request id, both forms together exit 2, and the list on the single item prints `bots: answers-need-batch: the item asks one question. Send a single text answer instead` with `exit=4`.
+
+#### Test Execution
+> **Feature File:** [BOT-352](run-control/answer-several-with-answers-flag.md)
+
+### BOT-353 | A run started inside a bot run is refused and reads stay open
+
+#### Description
+
+Verify every writing verb is refused `bots: child-write-refused` with exit 2 inside a bot run, while the reads stay open and a normal run completes.
+
+#### Scenario Contract
+Prompt: `Show me that my bot cannot start another run from inside its own run.`
+
+Expected signals: the run under the run marker, the run under the session flag, the enable, the drain and the answer each print `bots: child-write-refused` with `exit=2`, `pbots list` under the marker prints one `idle` row with `exit=0`, `pbots show` prints `bots: nothing yet for pb-child` with `exit=0`, and the normal run prints `bots: pb-child run <run id> completed` with `exit=0`.
+
+#### Test Execution
+> **Feature File:** [BOT-353](run-control/run-inside-bot-run-refused.md)
+
+### BOT-354 | The cursor of a bot moves on only when a completed run prints one
+
+#### Description
+
+Verify a cron bot with `cursor: true` is handed `SKILLED_BOT_CURSOR`, only a completed run moves the cursor file, and an unreadable cursor file refuses the run before dispatch.
+
+#### Scenario Contract
+Prompt: `My paging bot should pick up where it stopped, and only when the last run really finished.`
+
+Expected signals: the first run completes and the cursor file holds `page-1` with the first run id, the second run's receipt grep prints `"SKILLED_BOT_CURSOR":"page-1"` with `grep exit=0`, a plain bot's receipt grep prints `0` with `grep exit=1`, a failed run leaves the cursor file unchanged, and a damaged cursor file prints `bots: pb-cursor refused before dispatch (cursor-unreadable): not json` with `exit=4`.
+
+#### Test Execution
+> **Feature File:** [BOT-354](run-control/cursor-moves-on-completed-runs.md)
+
+### BOT-355 | The stuck judge ends a run whose tool error repeats
+
+#### Description
+
+Verify `stuck_repeats` ends a run whose child prints the same tool error as many times in a row as the bot allows, recorded as `stuck-repeating-error` with class `author`, while a clean twin run completes.
+
+#### Scenario Contract
+Prompt: `My bot keeps hitting the same failing tool. End that run instead of letting it burn the whole budget.`
+
+Expected signals: the clean run prints `bots: pb-ok run <run id> completed` with `exit=0` and its record reads `converged`, the stuck run prints `bots: pb-stuck run <run id> failed: stuck-repeating-error (class author)` with `exit=1`, and its record carries the detail `the same tool error came 3 times in a row`.
+
+#### Test Execution
+> **Feature File:** [BOT-355](run-control/stuck-judge-ends-run.md)
+
+### BOT-356 | The output cap cuts a long output
+
+#### Description
+
+Verify `max_output_mib` ends a run whose child writes past the byte ceiling, recorded as `output-capped` with class `budget`, while a clean twin run completes.
+
+#### Scenario Contract
+Prompt: `My bot printed endless output and filled the log. Cut that run at the cap I set.`
+
+Expected signals: the clean run prints `bots: pb-fits run <run id> completed` with `exit=0` and its record reads `converged`, the capped run prints `bots: pb-cap run <run id> failed: output-capped (class budget)` with `exit=1`, and its record carries a detail of the form `<n> bytes written of a 1048576 byte ceiling`.
+
+#### Test Execution
+> **Feature File:** [BOT-356](run-control/output-cap-cuts-long-output.md)
+
+### BOT-357 | The retry timeout gives a timed-out request another pass
+
+#### Description
+
+Verify a request whose run hit its time budget is quarantined without `retry_timeout` and put back in the inbox with a raised attempt count and a not-before time with it.
+
+#### Scenario Contract
+Prompt: `My bot's payload timed out once. Give it another pass, but only for the bot that asks for retries.`
+
+Expected signals: the first drain prints `<request id> quarantined: timeout` for the plain bot and `<request id> retry` for the retrying bot, then `bots: 1 request(s) remain in the watched folder for the next pass` with `exit=1`, both records read `timeout | environment`, the retried request sits in the inbox with `attempts=1` and a not-before time about thirty seconds out, and a second drain at once dispatches nothing.
+
+#### Test Execution
+> **Feature File:** [BOT-357](run-control/retry-timeout-opt-in.md)
+
+### BOT-358 | A grant for a kind that always asks is refused
+
+#### Description
+
+Verify an answer that tries to stand a grant for the kind `pay` is refused `grant-kind-always-asks`, no grant is stored, and the same answer with `--scope once` is accepted.
+
+#### Scenario Contract
+Prompt: `My bot asked to pay an invoice. I answered yes for always, but it must keep asking me for payments.`
+
+Expected signals: the always answer prints `bots: grant-kind-always-asks: pay` with `exit=4` and the item stays open, `bots grants list` prints `bots: no live grants` with `exit=0`, and the once answer prints `bots: item <item id> answered; resume request <request id> enqueued` with `exit=0`.
+
+#### Test Execution
+> **Feature File:** [BOT-358](run-control/grant-kind-always-asks-refused.md)
+
 ---
 
 ## 18. BOT IDENTITY (`BOT-160..BOT-167`)
@@ -1091,6 +1257,7 @@ The runtime's automated suites cover the same behavior with stubbed hosts.
 | `.skilled/skills/system-skilled-bots/backend/tests/runner.vitest.ts` | Manual runs and records | BOT-012, BOT-013 |
 | `.skilled/skills/system-skilled-bots/backend/tests/needs-you.vitest.ts` | Parking and holds | BOT-014 |
 | `.skilled/skills/system-skilled-bots/backend/tests/answer.vitest.ts` | Answers and resume requests | BOT-015, BOT-221 |
+| `.skilled/skills/system-skilled-bots/backend/tests/resume.vitest.ts` | The last words of the parked run in a cold resume | BOT-361 |
 | `.skilled/skills/system-skilled-bots/backend/tests/isolation.vitest.ts` | Bot worktrees | BOT-016 |
 | `.skilled/skills/system-skilled-bots/backend/tests/delivery.vitest.ts` | Delivery claims and states | BOT-017 |
 | `.skilled/skills/system-skilled-bots/backend/tests/dedupe.vitest.ts` | Duplicate events and drains | BOT-018 |
@@ -1122,7 +1289,7 @@ The runtime's automated suites cover the same behavior with stubbed hosts.
 | `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/lease-heartbeat.vitest.ts` | Heartbeat during a dispatch and a reused owner pid | BOT-092, BOT-093 |
 | `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/live-run-token.vitest.ts` | Working runs judged by the lease start token | BOT-093 |
 | `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/channel-transports.vitest.ts` | A second message carries the first and its reply on every transport; reset, refusal, redelivery and threads | BOT-110, BOT-111, BOT-112, BOT-113, BOT-114 |
-| `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/conversation.vitest.ts` | Channel conversation id, dispatch render, remove, search, prune and isolation | BOT-114, BOT-115, BOT-116, BOT-117 |
+| `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/conversation.vitest.ts` | Channel conversation id, dispatch render, remove, search, prune and isolation | BOT-114, BOT-115, BOT-116, BOT-117, BOT-360 |
 | `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/cli-chat.vitest.ts` | The chat history verbs and the channel column | BOT-114, BOT-115, BOT-116 |
 | `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/queued-run.vitest.ts` | Render at dispatch and the cleared-message fallback | BOT-117 |
 | `.skilled/skills/system-skilled-bots/backend/tests/injection-scan.vitest.ts` | The injection rules, the warning on the request and the record, and the `runs show` line | BOT-180 |
@@ -1134,6 +1301,16 @@ The runtime's automated suites cover the same behavior with stubbed hosts.
 | `.skilled/skills/system-skilled-bots/backend/tests/standing-permission.vitest.ts` | A revoke that opens the queued question again | BOT-221 |
 | `.skilled/skills/system-skilled-bots/backend/tests/workflow.vitest.ts` | The approve output, its JSON form and its refusals | BOT-222 |
 | `.skilled/skills/system-skilled-bots/backend/tests/chain.vitest.ts` | The drain following an approved chain | BOT-222 |
+| `.skilled/skills/system-skilled-bots/backend/tests/take-back.vitest.ts` | Taking an answer back, the hold bound and the child refusal on the answer | BOT-350, BOT-351 |
+| `.skilled/skills/system-skilled-bots/backend/tests/drain-hold.vitest.ts` | The drain's wait for a held request and its not-before time | BOT-351 |
+| `.skilled/skills/system-skilled-bots/backend/tests/cli-questions.vitest.ts` | The `--answers` list form through the CLI | BOT-352 |
+| `.skilled/skills/system-skilled-bots/backend/tests/cli-run.vitest.ts` | The child refusal through the run verb | BOT-353 |
+| `.skilled/skills/system-skilled-bots/backend/tests/state-root.vitest.ts` | The cursor line and the cursor file | BOT-354 |
+| `.skilled/skills/system-skilled-bots/backend/tests/runner-hardening.vitest.ts` | The stuck judge verdict | BOT-355 |
+| `.skilled/skills/system-skilled-bots/backend/tests/run-control.vitest.ts` | The output ceiling | BOT-356 |
+| `.skilled/skills/system-skilled-bots/backend/tests/request-queue.vitest.ts` | The retry, the quarantine and the capped record | BOT-356, BOT-357 |
+| `.skilled/skills/system-skilled-bots/backend/tests/definition.vitest.ts` | The run keys' bounds and refusals | BOT-355, BOT-356, BOT-357 |
+| `.skilled/skills/system-skilled-bots/backend/tests/standing-permission.vitest.ts` | The grant refusals and the kinds that always ask | BOT-358 |
 
 ---
 
@@ -1214,4 +1391,16 @@ The feature inventory of this mode lives in [`../feature-catalog/feature-catalog
 | BOT-218 | bots steer sends a message to a run in flight | Run Control | [BOT-218](run-control/steer-a-running-bot.md) | [steer-a-running-bot](../feature-catalog/runs/steer-a-running-bot.md) |
 | BOT-221 | bots grants list and revoke show and end a standing grant | Run Control | [BOT-221](run-control/grants-list-and-revoke.md) | [needs-you-answer](../feature-catalog/operator-loop/needs-you-answer.md) |
 | BOT-222 | bots workflow approve approves one workflow file by its hash | Run Control | [BOT-222](run-control/workflow-approve.md) | [queue-drain](../feature-catalog/requests/queue-drain.md) |
+| BOT-350 | Taking back an answer reopens the item and drops its resume | Run Control | [BOT-350](run-control/answer-take-back.md) | [needs-you-answer](../feature-catalog/operator-loop/needs-you-answer.md) |
+| BOT-351 | Holding an answer delays its resume and an over-long hold is refused | Run Control | [BOT-351](run-control/answer-hold-delays-resume.md) | [needs-you-answer](../feature-catalog/operator-loop/needs-you-answer.md) |
+| BOT-352 | Answering several questions with --answers takes one entry per question | Run Control | [BOT-352](run-control/answer-several-with-answers-flag.md) | [needs-you-answer](../feature-catalog/operator-loop/needs-you-answer.md) |
+| BOT-353 | A run started inside a bot run is refused and reads stay open | Run Control | [BOT-353](run-control/run-inside-bot-run-refused.md) | [run-guards](../feature-catalog/runs/run-guards.md) |
+| BOT-354 | The cursor of a bot moves on only when a completed run prints one | Run Control | [BOT-354](run-control/cursor-moves-on-completed-runs.md) | [run-guards](../feature-catalog/runs/run-guards.md) |
+| BOT-355 | The stuck judge ends a run whose tool error repeats | Run Control | [BOT-355](run-control/stuck-judge-ends-run.md) | [run-guards](../feature-catalog/runs/run-guards.md) |
+| BOT-356 | The output cap cuts a long output | Run Control | [BOT-356](run-control/output-cap-cuts-long-output.md) | [run-guards](../feature-catalog/runs/run-guards.md) |
+| BOT-357 | The retry timeout gives a timed-out request another pass | Run Control | [BOT-357](run-control/retry-timeout-opt-in.md) | [run-guards](../feature-catalog/runs/run-guards.md) |
+| BOT-358 | A grant for a kind that always asks is refused | Run Control | [BOT-358](run-control/grant-kind-always-asks-refused.md) | [needs-you-answer](../feature-catalog/operator-loop/needs-you-answer.md) |
+| BOT-359 | A person runs a bot, answers its question and sees the end | Manual Run | [BOT-359](manual-run/person-runs-bot-answers-sees-end.md) | [needs-you-answer](../feature-catalog/operator-loop/needs-you-answer.md) |
+| BOT-360 | A chat searches its own older lines | Conversations | [BOT-360](conversations/chat-searches-its-own-older-lines.md) | [bot-conversations](../feature-catalog/conversations/bot-conversations.md) |
+| BOT-361 | A cold resume carries what the parked run said | Manual Run | [BOT-361](manual-run/resumed-run-knows-what-was-done.md) | [needs-you-answer](../feature-catalog/operator-loop/needs-you-answer.md) |
 | BOT-362 | Quiet hours hold a notice and a repeat window tells the same news once | Worktree And Delivery | [BOT-362](worktree-and-delivery/quiet-hours-and-repeat-window.md) | [run-delivery](../feature-catalog/operator-loop/run-delivery.md) |

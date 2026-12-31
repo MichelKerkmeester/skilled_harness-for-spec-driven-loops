@@ -1,7 +1,7 @@
 ---
 title: "BOT-115 -- Chat list names each conversation's channel and search finds stored text literally"
 description: "This scenario validates the conversations for `BOT-115`. It holds one Telegram exchange through the local stand-in and one shell exchange, then proves `bots chat --list` names each conversation with its channel and `bots chat --search` finds stored messages literally, ignoring case, newest first, within a second, on the stub executor and on pi DeepSeek V4.1 Flash."
-version: 1.0.9.0
+version: 1.0.10.0
 ---
 
 # BOT-115 -- Chat list names each conversation's channel and search finds stored text literally
@@ -28,9 +28,9 @@ Operators run the exact prompt and command sequence for `BOT-115` and confirm th
 - Real user request: `Which of my bot's chats mentioned the deploy? Show me the lines, from Telegram and from the shell.`
 - Prompt: `Which of my bot's chats mentioned the deploy? Show me the lines, from Telegram and from the shell.`
 - Expected execution process: build the world, hold a Telegram exchange through the stand-in and a shell exchange, list, search in text and JSON, search for `.*`, time a search, then search inside a bot run.
-- Expected signals: the list rows `pb-chat  cli` and `telegram-81234567-<10 hex>  telegram`, the search rows naming both conversations, `human hits: 2`, `pattern hits: 0`, `search ms:` under 1000 and `exit=0` for the in-run search.
+- Expected signals: the list rows `pb-chat  cli` and `telegram-81234567-<10 hex>  telegram`, the search rows naming both conversations, `human hits: 2`, `pattern hits: 0`, `search ms:` printing with the stub receipt count unchanged across the searches, and `exit=0` for the in-run search.
 - Desired user-visible outcome: the operator finds a phrase across every chat of a bot in one command.
-- Pass/fail: PASS if the list carries the channel column, the search finds both human lines and no pattern hit, the search runs under a second and the in-run search exits 0. FAIL if a channel is missing or wrong, a hit is missing, `.*` matches, or the in-run search is refused.
+- Pass/fail: PASS if the list carries the channel column, the search finds both human lines and no pattern hit, the receipt count stays the same and the in-run search exits 0. FAIL if a channel is missing or wrong, a hit is missing, `.*` matches, or the in-run search is refused.
 
 ---
 
@@ -87,10 +87,12 @@ pbots chat pb-chat --message "Note that the DEPLOY checklist lives in the wiki."
 # 3. Turn 2: the list names each conversation with its channel, newest first.
 pbots chat pb-chat --list; echo "exit=$?"
 # 4. Turn 3: search is literal, ignores case and runs newest first.
+if [ "$VARIANT" = stub ]; then echo "receipts before the searches: $(ls "$W"/acct/stub-receipts | wc -l | tr -d ' ')"; fi
 pbots chat pb-chat --search deploy; echo "exit=$?"
 pbots chat pb-chat --search deploy --json | "$NODE" -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const t=JSON.parse(s);console.log("human hits: "+t.hits.filter(h=>h.message.role==="human").length)})'
 echo "pattern hits: $(pbots chat pb-chat --search '.*' | wc -l | tr -d ' ')"
 START="$("$NODE" -e 'console.log(Date.now())')"; pbots chat pb-chat --search deploy >/dev/null; END="$("$NODE" -e 'console.log(Date.now())')"; echo "search ms: $((END - START))"
+if [ "$VARIANT" = stub ]; then echo "receipts after the searches: $(ls "$W"/acct/stub-receipts | wc -l | tr -d ' ')"; fi
 # 5. Turn 4: a search is a read, so it stays open inside a bot run; a list never creates a file.
 SKILLED_BOT_RUN_ID=pb-child pbots chat pb-chat --search deploy >/dev/null; echo "exit=$?"
 # Last. Remove the throwaway world.
@@ -110,7 +112,7 @@ rm -rf "$W" && unset -f pbots standin roles
 - Expected: at least two lines of the form `<conversation id>  <time>  <role>  <text>` (` [<title>]` follows the id when the conversation has a title, and a text longer than 160 characters is cut to 160 characters ending in `…`), one holding `The deploy window is Thursday at noon.` in the Telegram conversation and one holding `DEPLOY checklist` in `pb-chat`, the shell line first, then `exit=0`.
 - Expected: `human hits: 2`, because the match ignores case; with the external executor a reply may add bot hits.
 - Expected: `pattern hits: 0`, because `.*` is matched as text, not as a pattern.
-- Expected: `search ms:` under `1000`, the whole CLI call over this fixture.
+- Expected: `search ms:` prints the whole CLI call over this fixture, and with the stub the receipt count reads the same before and after the searches, because a search is a read and starts no run.
 
 ### Turn 4 -- a read inside a bot run
 
@@ -121,7 +123,7 @@ rm -rf "$W" && unset -f pbots standin roles
 
 - The list with the `cli` and `telegram` channel columns.
 - Search rows from both conversations, `human hits: 2` and `pattern hits: 0`.
-- `search ms:` under 1000.
+- `search ms:` prints, and with the stub the receipt count is unchanged across the searches.
 - The in-run search with `exit=0`.
 
 ### Evidence
@@ -130,7 +132,7 @@ The setup, send, drain and shell send lines, the list, the search rows, the two 
 
 ### Pass / Fail
 
-- **Pass**: the list names both channels, the search finds both human lines literally, the timing is under a second and the in-run search is open.
+- **Pass**: the list names both channels, the search finds both human lines literally, the receipt count stays the same and the in-run search is open.
 - **Fail**: a missing or wrong channel, a missing hit, any pattern hit, a search over a second, or a refused in-run search.
 - **Skip**: only when node, git or the runtime dependencies are missing, when the recursion guard failed a run, which a drain or a chat send reports as a failed run and never as exit 3, or, for the external variant, when `pi` or its opencode-go login is missing, naming that blocker.
 

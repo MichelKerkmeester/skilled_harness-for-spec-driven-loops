@@ -1,7 +1,7 @@
 ---
 title: "BOT-030 -- The grant rides on the item, on the inbox line and on the resumed run"
 description: "This scenario proves that a parked item carries a `grants` object with its action kind, its rung and a null scope, that `bots inbox` prints that grant on the item's own line, that `bots inbox --json` carries the same object, and that an item written before the grant existed reads with `grants: null`."
-version: 1.0.6.0
+version: 1.0.7.0
 ---
 
 # BOT-030 -- The grant rides on the item, on the inbox line and on the resumed run
@@ -12,7 +12,7 @@ This document is the execution contract for `BOT-030`. It names the verbs, the r
 
 ## 1. OVERVIEW
 
-The operator parks one question and reads it three ways: the plain inbox line, the JSON inbox and the item file. The grant is present in all three and its scope is null while the item is open. The operator then copies the item without its `grants` key, and past its expiry so it holds no bot, to stand in for an item written before this phase, and the inbox still lists it. The answer closes the loop, and the resumed run's record carries the same grant.
+The operator parks one question and reads it three ways: the plain inbox line, the JSON inbox and the item file. The grant is present in all three and its scope is null while the item is open. The operator then copies the item without its `grants` key, and past its expiry so it holds no bot, to stand in for an item written before items carried grants, and the inbox still lists it. The answer closes the loop, and the resumed run's record carries the same grant.
 
 ### Why This Matters
 
@@ -22,13 +22,13 @@ A grant that lives only in the run record cannot be read before the run happens,
 
 ## 2. SCENARIO CONTRACT
 
-- Objective: Prove the item, the inbox line, the JSON inbox and the resumed run all carry one grant, and a pre-phase item reads with `grants: null`.
+- Objective: Prove the item, the inbox line, the JSON inbox and the resumed run all carry one grant, and an item from before grants reads with `grants: null`.
 - Real user request: `Before I answer my bot, show me what kind of action it is asking about. Then show me the same thing after I answer.`
 - Prompt: `Before I answer my bot, show me what kind of action it is asking about. Then show me the same thing after I answer.`
 - Expected execution process: build the world with a bot that asks, park a question, read the plain inbox, read the JSON inbox, copy the item without its `grants` key and read the inbox again, answer the item, drain, then read the run record.
 - Expected signals: the plain inbox line carries the action kind, the rung and `-` for the scope, the JSON row carries a `grants` object with six keys, the copied item lists with `grants` reading `null`, and the resumed run's `request.grant` names the same item id and kind.
 - Desired user-visible outcome: the operator sees the same grant before and after the answer, and an older item still lists.
-- Pass/fail: PASS if all four surfaces carry one consistent grant and the pre-phase item reads `null`. FAIL if the inbox line omits the grant, the JSON row omits it, the older item fails to list or the run record disagrees with the item.
+- Pass/fail: PASS if all four surfaces carry one consistent grant and the item from before grants reads `null`. FAIL if the inbox line omits the grant, the JSON row omits it, the older item fails to list or the run record disagrees with the item.
 
 ---
 
@@ -40,7 +40,7 @@ A grant that lives only in the run record cannot be read before the run happens,
 
 > **Recursion guard.** The command line of `bots run` and `bots drain` must never contain an executor word: `claude`, `codex`, `opencode`, `pi`, `vibe`, `vibe-rs` or `vibe-app-server`. The runner's recursion guard reads the command lines of every ancestor process and fails the run on a match; `bots run` reports that with exit 3, while `bots drain` and `bots chat` report it as a failed run and never exit 3. Keep those words out of bot ids, temp paths and arguments, and start the commands from a plain terminal, not from inside an AI runtime session.
 
-> **Executor stand-in.** `pbots` puts the shipped test executor first on PATH, so `runtime: {kind: cli-codex}` resolves to a stub that never calls a model. `STUB:decide=` makes it print the decision marker, and each `STUB:option=` adds one choice.
+> **Executor stand-in.** `pbots` puts the shipped test executor first on PATH, so `runtime: {kind: cli-codex}` resolves to a stub that never calls a model. `STUB:decide=` makes it print the decision marker, and `STUB:args=` adds the command the question asks about. The shown command makes the parked item an approval item, which is the item that carries a `grants` object. A decision block that holds options together with an ARGS line is refused `args-invalid`, so this world carries no `STUB:option=` lines.
 
 ### Commands
 
@@ -57,7 +57,7 @@ mkdir -p "$W/checkout/bots/pb-ask" "$W/acct" "$W/state" "$W/skilled/.skilled/ski
 git -C "$W/checkout" init -q && git -C "$W/skilled" init -q
 printf '.skilled/skills/.state/*/*\n' > "$W/skilled/.gitignore"
 printf '{"identity": "local/bots-playbook", "stateRoot": "%s"}\n' "$W/state" > "$W/checkout/bots/config.json"
-printf -- '---\nid: pb-ask\ntrigger: {kind: manual}\nruntime: {kind: cli-codex}\nisolation: shared\ndelivery: local-only\n---\nPrepare the release notes.\nSTUB:decide=Ship the release notes now or wait for review?\nSTUB:option=ship now\nSTUB:option=wait for review\n' > "$W/checkout/bots/pb-ask/BOT.md"
+printf -- '---\nid: pb-ask\ntrigger: {kind: manual}\nruntime: {kind: cli-codex}\nisolation: shared\ndelivery: local-only\n---\nPrepare the release notes.\nSTUB:decide=Ship the release notes now?\nSTUB:args={\"command\":\"ship the release notes\"}\n' > "$W/checkout/bots/pb-ask/BOT.md"
 # 2. Commit the world and define three helpers.
 git -C "$W/checkout" -c user.email=playbook@example.invalid -c user.name=playbook add -A
 git -C "$W/checkout" -c user.email=playbook@example.invalid -c user.name=playbook commit -q --no-verify -m "bot world"
@@ -76,8 +76,8 @@ pbots inbox --json; echo "exit=$?"
 "$NODE" -e 'const fs=require("fs"),p=require("path");const [src,dir]=process.argv.slice(1);const i=JSON.parse(fs.readFileSync(src,"utf8"));delete i.grants;i.id=i.id+"-legacy";i.runId=i.id;i.expiresAt=new Date(Date.now()-60000).toISOString();fs.writeFileSync(p.join(dir,i.id+".json"),JSON.stringify(i,null,2)+"\n")' "$W"/state/*/needs-you/"$ITEM.json" "$W"/state/*/needs-you
 pbots inbox --json; echo "exit=$?"
 grants
-# 7. Turn 5: answer the open item.
-pbots answer "$ITEM" "ship now" --scope once; echo "exit=$?"
+# 7. Turn 5: answer the open item. An approval item takes the text yes or approve.
+pbots answer "$ITEM" "yes" --scope once; echo "exit=$?"
 grants
 # 8. Turn 6: drain the resume.
 pbots drain; echo "exit=$?"
@@ -89,11 +89,11 @@ rm -rf "$W" && unset -f pbots records grants
 
 ### Turn 1 -- the question parks
 
-- Expected: `pb-ask › needs you: <question> (item <item id>)` and then `bots: answer it with: bots answer <item id> <text>`, with `exit=5`.
+- Expected: a `pb-ask › needs you:` line that names the question, shows the command under a `Command` heading, warns that the command does not show a post, and names the item id, then `bots: answer it with: bots answer <item id> <text>`, with `exit=5`.
 
 ### Turn 2 -- the plain line carries the grant
 
-- Expected: one `open` line whose fields are the state, the item id, `pb-ask`, the action kind, the rung and `-` where the scope would sit, with the question and both options on the tab-indented lines below it.
+- Expected: one `open` line whose fields are the state, the item id, `pb-ask`, the action kind, the rung and `-` where the scope would sit, with the question on the tab-indented line below it.
 - Expected: `exit=0`.
 
 ### Turn 3 -- the JSON row carries the same grant
@@ -108,7 +108,7 @@ rm -rf "$W" && unset -f pbots records grants
 
 ### Turn 5 -- the answer fills the grant
 
-- Expected: `bots: item <item id> answered; resume request <request id> enqueued` and `exit=0`.
+- Expected: `bots: item <item id> answered; resume request <request id> enqueued` and `exit=0`, for the answer text `yes`, which is one of the two words an approval item takes.
 - Expected: the `grants` helper now prints `"scope":"once"` with a `grantedBy` naming the operator and a `grantedAt` timestamp for the answered item, and `null` for the legacy item.
 
 ### Turn 6 -- the resume runs
@@ -135,13 +135,13 @@ The park line with its exit, the plain inbox output, both JSON inbox outputs, bo
 
 - **Pass**: the item, the plain line, the JSON row and the run record carry one consistent grant, and the item without the key reads `null` and still lists.
 - **Fail**: the plain line omits the grant, the JSON row omits it, the older item fails to list or the run record disagrees with the item.
-- **Skip**: only when `node` or `git` is unavailable, or when the `grants` key is missing from the item writer, naming the missing key and phase 006 as the blocker.
+- **Skip**: only when `node` or `git` is unavailable, or when the `grants` key is missing from the item writer, naming the missing key as the blocker.
 
 ### Failure Triage
 
 1. The plain line carries no kind: the row renderer was not extended. Read the inbox row format in `.skilled/skills/system-skilled-bots/backend/lib/needs-you.ts`.
 2. The JSON row has no `grants`: the item writer does not fill it. Read the needs-you gate in `needs-you.ts`.
-3. The legacy item fails to list: the reader treats `grants` as required. Read the nullability column for `grants` in `.skilled/skills/system-skilled-bots/backend/lib/needs-you.ts` and make the key optional, because an item written before 006 carries no `grants`.
+3. The legacy item fails to list: the reader treats `grants` as required. Read the nullability column for `grants` in `.skilled/skills/system-skilled-bots/backend/lib/needs-you.ts` and make the key optional, because an item written before items carried grants has no `grants`.
 4. The item reads `once` but the record reads `null`: the resume stamp runs before the answer writes the grant. Read the order in `.skilled/skills/system-skilled-bots/backend/lib/answer.ts`.
 5. `grants.kind` reads `decision`: the reader took the item's review kind. Read the two-vocabulary note in `.skilled/skills/system-skilled-bots/backend/lib/needs-you.ts`.
 

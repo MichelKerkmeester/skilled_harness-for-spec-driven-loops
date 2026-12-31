@@ -1,7 +1,7 @@
 ---
 title: "BOT-112 -- A Signal chat follows its own conversation across three turns"
 description: "This scenario validates the conversations for `BOT-112`. It sends a three-line fixture conversation through the Signal transport's local stand-in, runs each line with the real drain on the stub executor and on pi DeepSeek V4.1 Flash, and proves each later run was handed the earlier lines and their replies."
-version: 1.0.7.0
+version: 1.0.8.0
 ---
 
 # BOT-112 -- A Signal chat follows its own conversation across three turns
@@ -28,7 +28,7 @@ Operators run the exact prompt and command sequence for `BOT-112` and confirm th
 - Real user request: `I talk to my bot on Signal. When I ask a follow-up, it should remember what I said a moment ago in the same chat.`
 - Prompt: `I talk to my bot on Signal. When I ask a follow-up, it should remember what I said a moment ago in the same chat.`
 - Expected execution process: build the world and the fixture conversation, link the chat through the stand-in, then send each line and drain it, read the roles and the transcript, read the stub prompts or the live replies, read the quarantine folder, then remove the world.
-- Expected signals: one conversation id `signal-<chat>-<10 hex>` for every turn, three drains naming `ran` with `exit=0`, roles `human,bot,human,bot,human,bot`, with the stub `prompts holding turn 1: 3` and `prompts holding a reply: 2`, with the external executor a second reply naming `teal` and a third naming `Ada`, and an empty quarantine folder.
+- Expected signals: one conversation id `signal-_15550111-<10 hex>` for every turn, because the plus in the chat id is written as an underscore, three drains naming `ran` with `exit=0`, roles `human,bot,human,bot,human,bot`, with the stub `prompts holding turn 1: 3` and `prompts holding a reply: 2`, with the external executor a second reply naming `teal` and a third naming `Ada`, and an empty quarantine folder.
 - Desired user-visible outcome: the operator sees the bot answer a follow-up with the earlier turn in view, in the same chat.
 - Pass/fail: PASS if every drain names `ran`, the roles read three answered pairs, the stub counts read 3 and 2 or the live replies name teal and Ada, and nothing is quarantined. FAIL if a line is not stored, a later run lacks an earlier line, a reply is missing or doubled, or a request is quarantined.
 
@@ -106,7 +106,7 @@ rm -rf "$W" && unset -f pbots standin roles
 
 ### Turn 1 -- the first line is stored and answered
 
-- Expected: the enable step prints `exit=0`; `standin setup signal` prints `linked=signal:+15550111`, `conversation=signal-<chat>-<10 hex>` and `exit=0`.
+- Expected: the enable step prints `exit=0`; `standin setup signal` prints `linked=signal:+15550111`, `conversation=signal-_15550111-<10 hex>` and `exit=0`.
 - Expected: the send prints the same `conversation=` id, `requests=1` and `chat-hears=Received, run started.`, the receipt line the chat hears at once.
 - Expected: the drain prints `<request id> ran` with `exit=0`, and `roles: human,bot`.
 
@@ -126,7 +126,7 @@ rm -rf "$W" && unset -f pbots standin roles
 
 ### Expected
 
-- `linked=signal:+15550111` and one conversation id of the form `signal-<chat>-<10 hex>` for every turn.
+- `linked=signal:+15550111` and one conversation id of the form `signal-_15550111-<10 hex>` for every turn.
 - Three drains, each naming one request `ran` with `exit=0`, and the roles `human,bot,human,bot,human,bot`.
 - Stub: `prompts holding turn 1: 3` and `prompts holding a reply: 2`.
 - External: the second reply names `teal` and the third names `Ada`.
