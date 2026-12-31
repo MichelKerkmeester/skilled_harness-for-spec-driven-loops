@@ -1,11 +1,11 @@
 {
   "counts": {
     "duplicate-phrase": 52,
-    "missing-frontmatter": 7570,
-    "ok": 23084,
+    "missing-frontmatter": 7589,
+    "ok": 23158,
     "valid-empty-list": 1574
   },
-  "documentsScanned": 32280,
+  "documentsScanned": 32373,
   "ignoredMalformedDocuments": 0,
   "ignoredPaths": [
     {
@@ -17,7 +17,7 @@
     "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/012-mcp-chrome-devtools-readme/context/seats/iter-002/deepseek.extracted.md"
   ],
   "malformedDocuments": 0,
-  "manifestHash": "b0496c2016231e7b12bcde31f7bf6cbdd1cbe2b339ed82230d94594bb1d956f6",
+  "manifestHash": "deb2989533b797aa28c20721a6f5d3a3ea829608cef975aea2b67e283d092d37",
   "parserVersion": "1.0.0",
   "phraseQuality": {
     "documents": {
@@ -35,7 +35,7 @@
       "folder-token-fallback": 28,
       "generic-workflow-word": 3,
       "numeric-only": 27,
-      "ok": 49754,
+      "ok": 49889,
       "prose-sentence": 24,
       "single-token": 151,
       "stop-word-only": 1,
@@ -4190,6 +4190,24 @@
     {
       "category": "missing-frontmatter",
       "line": 2,
+      "path": ".skilled/skills/sk-design/manual-testing-playbook/progress-board/gantt-goes-to-diagram.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
+      "path": ".skilled/skills/sk-design/manual-testing-playbook/progress-board/goal-and-packet-requests.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
+      "path": ".skilled/skills/sk-design/manual-testing-playbook/progress-board/loop-request.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
       "path": ".skilled/skills/sk-design/manual-testing-playbook/resource-loading/assets-only.md",
       "reason": "no trigger_phrases key in frontmatter"
     },
@@ -4725,6 +4743,90 @@
       "category": "missing-frontmatter",
       "line": 2,
       "path": ".skilled/skills/sk-design/sk-design-diagram/manual-testing-playbook/manual-testing-playbook.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 1,
+      "path": ".skilled/skills/sk-design/sk-design-loop-artifact/DESIGN.md",
+      "reason": "no opening frontmatter delimiter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
+      "path": ".skilled/skills/sk-design/sk-design-loop-artifact/SKILL.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
+      "path": ".skilled/skills/sk-design/sk-design-loop-artifact/manual-testing-playbook/asking/new-loop.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
+      "path": ".skilled/skills/sk-design/sk-design-loop-artifact/manual-testing-playbook/asking/no-artifact-tool.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
+      "path": ".skilled/skills/sk-design/sk-design-loop-artifact/manual-testing-playbook/asking/no-board.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
+      "path": ".skilled/skills/sk-design/sk-design-loop-artifact/manual-testing-playbook/asking/normal-words.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
+      "path": ".skilled/skills/sk-design/sk-design-loop-artifact/manual-testing-playbook/asking/parent-goal.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
+      "path": ".skilled/skills/sk-design/sk-design-loop-artifact/manual-testing-playbook/command-surfaces/auto-with-flag.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
+      "path": ".skilled/skills/sk-design/sk-design-loop-artifact/manual-testing-playbook/command-surfaces/auto-without-flag.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
+      "path": ".skilled/skills/sk-design/sk-design-loop-artifact/manual-testing-playbook/command-surfaces/resume.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
+      "path": ".skilled/skills/sk-design/sk-design-loop-artifact/manual-testing-playbook/command-surfaces/spec-command.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
+      "path": ".skilled/skills/sk-design/sk-design-loop-artifact/manual-testing-playbook/manual-testing-playbook.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
+      "path": ".skilled/skills/sk-design/sk-design-loop-artifact/manual-testing-playbook/updates/handover.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
+      "path": ".skilled/skills/sk-design/sk-design-loop-artifact/manual-testing-playbook/updates/small-model.md",
       "reason": "no trigger_phrases key in frontmatter"
     },
     {
@@ -56844,6 +56946,18 @@
       "line": 1,
       "path": "specs/system-speckit/spec-folder-tooling/005-subtrack-proposal-and-archive-reach/review/review-report.md",
       "reason": "no opening frontmatter delimiter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 1,
+      "path": "specs/system-speckit/spec-folder-tooling/008-progress-board/008-loop-board-build/reviews/generator.md",
+      "reason": "no opening frontmatter delimiter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 1,
+      "path": "specs/system-speckit/spec-folder-tooling/008-progress-board/008-loop-board-build/reviews/loop-link.md",
+      "reason": "no opening frontmatter delimiter"
     }
   ],
   "skippedPaths": [
@@ -72745,6 +72859,38 @@
     },
     {
       "path": "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-speckit/spec-folder-tooling/008-progress-board/001-plan-and-page-design/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-speckit/spec-folder-tooling/008-progress-board/002-mode-and-design-system/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-speckit/spec-folder-tooling/008-progress-board/003-generator/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-speckit/spec-folder-tooling/008-progress-board/004-loop-connection/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-speckit/spec-folder-tooling/008-progress-board/005-commands-and-skills/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-speckit/spec-folder-tooling/008-progress-board/006-catalog-playbook-routing/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-speckit/spec-folder-tooling/008-progress-board/007-proof/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-speckit/spec-folder-tooling/008-progress-board/008-loop-board-build/scratch",
       "reason": "excluded directory"
     },
     {

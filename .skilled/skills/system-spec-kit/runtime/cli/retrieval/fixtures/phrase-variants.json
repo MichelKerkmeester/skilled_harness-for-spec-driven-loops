@@ -1,5 +1,5 @@
 {
-  "manifestHash": "b0496c2016231e7b12bcde31f7bf6cbdd1cbe2b339ed82230d94594bb1d956f6",
+  "manifestHash": "deb2989533b797aa28c20721a6f5d3a3ea829608cef975aea2b67e283d092d37",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -14860,6 +14860,9 @@
     "aside workflow scripts": [
       "aside workflow scripts"
     ],
+    "ask before making a board": [
+      "ask before making a board"
+    ],
     "ask before pushing to origin": [
       "ask before pushing to origin"
     ],
@@ -17890,6 +17893,78 @@
     "bm25f field weights": [
       "bm25f field weights"
     ],
+    "board ask command": [
+      "board ask command"
+    ],
+    "board ask rule": [
+      "board ask rule"
+    ],
+    "board cjs build": [
+      "board.cjs build"
+    ],
+    "board cjs check": [
+      "board.cjs check"
+    ],
+    "board flag": [
+      "--board flag"
+    ],
+    "board for this loop": [
+      "board for this loop"
+    ],
+    "board four tabs": [
+      "board four tabs"
+    ],
+    "board handover line": [
+      "board handover line"
+    ],
+    "board json answer": [
+      "board.json answer"
+    ],
+    "board line of a handover": [
+      "board line of a handover"
+    ],
+    "board links to folders": [
+      "board links to folders"
+    ],
+    "board loop states": [
+      "board loop states"
+    ],
+    "board mode features": [
+      "board mode features"
+    ],
+    "board notes": [
+      "board notes"
+    ],
+    "board packet local current": [
+      "Board: packet local current"
+    ],
+    "board page names": [
+      "board page names"
+    ],
+    "board pages": [
+      "board-- pages"
+    ],
+    "board phase states": [
+      "board phase states"
+    ],
+    "board privacy scan": [
+      "board privacy scan"
+    ],
+    "board published address": [
+      "board published address"
+    ],
+    "board question in the commands": [
+      "board question in the commands"
+    ],
+    "board stays current while the loop runs": [
+      "board stays current while the loop runs"
+    ],
+    "board theme tokens": [
+      "board theme tokens"
+    ],
+    "board todo list": [
+      "board todo list"
+    ],
     "body preservation invariant": [
       "body preservation invariant"
     ],
@@ -20008,6 +20083,9 @@
     "build the advisor skill graph database when provisioning": [
       "build the advisor skill graph database when provisioning"
     ],
+    "build the board pages": [
+      "build the board pages"
+    ],
     "build the colour system": [
       "build the colour system"
     ],
@@ -20061,6 +20139,9 @@
     ],
     "buildskilladvisorbrief": [
       "buildSkillAdvisorBrief"
+    ],
+    "built page faults": [
+      "built page faults"
     ],
     "builtin runner": [
       "builtin runner"
@@ -21788,6 +21869,9 @@
     ],
     "change task status mcp": [
       "change task status mcp"
+    ],
+    "change the board colors": [
+      "change the board colors"
     ],
     "change the text the app shows": [
       "change the text the app shows"
@@ -23732,6 +23816,9 @@
     "check that never looked": [
       "check that never looked"
     ],
+    "check the board pages": [
+      "check the board pages"
+    ],
     "check the notion integration identity": [
       "check the Notion integration identity"
     ],
@@ -24043,6 +24130,9 @@
     ],
     "child phase research subfolder": [
       "child-phase research subfolder"
+    ],
+    "child phases kanban": [
+      "child phases kanban"
     ],
     "child preamble rule": [
       "child preamble rule"
@@ -31790,6 +31880,9 @@
     ],
     "command arg resolution": [
       "command arg resolution"
+    ],
+    "command asks the board question": [
+      "command asks the board question"
     ],
     "command asset format": [
       "command asset format"
@@ -59522,6 +59615,9 @@
     "git credential helper bots": [
       "git credential helper bots"
     ],
+    "git exclude board pages": [
+      "git exclude board pages"
+    ],
     "git finish decision matrix": [
       "git-finish decision matrix"
     ],
@@ -60830,6 +60926,9 @@
     "goal phase continuation": [
       "goal phase continuation"
     ],
+    "goal phases on the board": [
+      "goal phases on the board"
+    ],
     "goal pi command": [
       "goal-pi command"
     ],
@@ -60865,6 +60964,9 @@
     ],
     "goal pointer": [
       "goal pointer"
+    ],
+    "goal progress board question": [
+      "goal progress board question"
     ],
     "goal prompt choice": [
       "goal_prompt_choice"
@@ -62290,6 +62392,9 @@
     "guard retirement notes tasks": [
       "guard retirement notes tasks"
     ],
+    "guard scan board": [
+      "guard scan board"
+    ],
     "guard stale manifest repair line": [
       "guard stale manifest repair line"
     ],
@@ -62439,6 +62544,9 @@
     ],
     "hand drawn diagram variant": [
       "hand drawn diagram variant"
+    ],
+    "hand over a board": [
+      "hand over a board"
     ],
     "hand over doc alignment 050": [
       "hand-over doc alignment 050"
@@ -62751,6 +62859,9 @@
     ],
     "handover max tokens tasks": [
       "handover max tokens tasks"
+    ],
+    "handover note board": [
+      "handover note board"
     ],
     "handover nudge after final answer": [
       "handover nudge after final answer"
@@ -65868,6 +65979,9 @@
     "ignore harness git daemon tasks": [
       "ignore harness git daemon tasks"
     ],
+    "ignore lines board files": [
+      "ignore lines board files"
+    ],
     "ignored folder consistency": [
       "ignored folder consistency"
     ],
@@ -67398,6 +67512,9 @@
     "item lock file": [
       "item lock file"
     ],
+    "item states on the board": [
+      "item states on the board"
+    ],
     "iteration 001 remediation": [
       "iteration-001 remediation"
     ],
@@ -67796,6 +67913,9 @@
     ],
     "judge module tasks": [
       "judge module tasks"
+    ],
+    "kanban states from the loop": [
+      "kanban states from the loop"
     ],
     "kebab case naming rule": [
       "kebab-case naming rule"
@@ -70297,6 +70417,9 @@
     "linear task marker tasks": [
       "linear task marker tasks"
     ],
+    "link base of the live page": [
+      "link base of the live page"
+    ],
     "link based population count": [
       "link-based population count"
     ],
@@ -70817,6 +70940,12 @@
     ],
     "live mcp scenario dispatch": [
       "live mcp scenario dispatch"
+    ],
+    "live page folder links": [
+      "live page folder links"
+    ],
+    "live page of the board": [
+      "live page of the board"
     ],
     "live plugin matrix 17 of 17": [
       "live plugin matrix 17 of 17"
@@ -71796,6 +71925,9 @@
     "loop progress": [
       "loop progress"
     ],
+    "loop progress board question": [
+      "loop progress board question"
+    ],
     "loop repeat state": [
       "loop repeat state"
     ],
@@ -71853,6 +71985,9 @@
     "loop runner record rows tasks": [
       "loop runner record rows tasks"
     ],
+    "loop runner refreshes the board": [
+      "loop runner refreshes the board"
+    ],
     "loop scorer isolation": [
       "loop scorer isolation"
     ],
@@ -71903,6 +72038,9 @@
     ],
     "loop state jsonl": [
       "loop state JSONL"
+    ],
+    "loop state jsonl board": [
+      "loop-state.jsonl board"
     ],
     "loop state jsonl guard": [
       "loop-state.jsonl guard"
@@ -81998,6 +82136,12 @@
     "not yet filed marker": [
       "not-yet-filed marker"
     ],
+    "note a loop item": [
+      "note a loop item"
+    ],
+    "notes file board notes json": [
+      "notes file board-notes.json"
+    ],
     "nothing draws the eye": [
       "nothing draws the eye"
     ],
@@ -83327,6 +83471,9 @@
     ],
     "one active host per bot": [
       "one active host per bot"
+    ],
+    "one address per board": [
+      "one address per board"
     ],
     "one advisor identity": [
       "one advisor identity"
@@ -86904,6 +87051,9 @@
     "page actions click": [
       "Page actions click"
     ],
+    "page checks headless browser": [
+      "page checks headless browser"
+    ],
     "page reading": [
       "page reading"
     ],
@@ -86915,6 +87065,9 @@
     ],
     "page speed claim baseline number": [
       "page speed claim baseline number"
+    ],
+    "page theme build": [
+      "page theme build"
     ],
     "pain point diagram": [
       "pain point diagram"
@@ -93737,6 +93890,9 @@
     "phase state reconciliation tasks": [
       "phase state reconciliation tasks"
     ],
+    "phase status words board": [
+      "phase status words board"
+    ],
     "phase system knowledge node": [
       "phase system knowledge node"
     ],
@@ -97502,6 +97658,9 @@
     "private command provisioning": [
       "private command provisioning"
     ],
+    "private data in board notes": [
+      "private data in board notes"
+    ],
     "private local command": [
       "private local command"
     ],
@@ -97843,6 +98002,180 @@
     ],
     "program graph metadata stale": [
       "program graph metadata stale"
+    ],
+    "progress board": [
+      "progress board"
+    ],
+    "progress board answers": [
+      "progress board answers"
+    ],
+    "progress board build loop": [
+      "progress board build loop"
+    ],
+    "progress board build loop acceptance criteria": [
+      "progress board build loop acceptance criteria"
+    ],
+    "progress board build loop goal": [
+      "progress board build loop goal"
+    ],
+    "progress board build loop implementation summary": [
+      "progress board build loop implementation summary"
+    ],
+    "progress board build loop plan": [
+      "progress board build loop plan"
+    ],
+    "progress board build loop tasks": [
+      "progress board build loop tasks"
+    ],
+    "progress board catalog playbook and routing": [
+      "progress board catalog, playbook and routing"
+    ],
+    "progress board catalog playbook and routing acceptance criteria": [
+      "progress board catalog, playbook and routing acceptance criteria"
+    ],
+    "progress board catalog playbook and routing goal": [
+      "progress board catalog, playbook and routing goal"
+    ],
+    "progress board catalog playbook and routing implementation summary": [
+      "progress board catalog, playbook and routing implementation summary"
+    ],
+    "progress board catalog playbook and routing plan": [
+      "progress board catalog, playbook and routing plan"
+    ],
+    "progress board catalog playbook and routing tasks": [
+      "progress board catalog, playbook and routing tasks"
+    ],
+    "progress board commands and skills": [
+      "progress board commands and skills"
+    ],
+    "progress board commands and skills acceptance criteria": [
+      "progress board commands and skills acceptance criteria"
+    ],
+    "progress board commands and skills goal": [
+      "progress board commands and skills goal"
+    ],
+    "progress board commands and skills implementation summary": [
+      "progress board commands and skills implementation summary"
+    ],
+    "progress board commands and skills plan": [
+      "progress board commands and skills plan"
+    ],
+    "progress board commands and skills tasks": [
+      "progress board commands and skills tasks"
+    ],
+    "progress board feature catalog": [
+      "progress board feature catalog"
+    ],
+    "progress board generator": [
+      "progress board generator"
+    ],
+    "progress board generator acceptance criteria": [
+      "progress board generator acceptance criteria"
+    ],
+    "progress board generator goal": [
+      "progress board generator goal"
+    ],
+    "progress board generator implementation summary": [
+      "progress board generator implementation summary"
+    ],
+    "progress board generator plan": [
+      "progress board generator plan"
+    ],
+    "progress board generator tasks": [
+      "progress board generator tasks"
+    ],
+    "progress board goal": [
+      "progress board goal"
+    ],
+    "progress board loop connection": [
+      "progress board loop connection"
+    ],
+    "progress board loop connection acceptance criteria": [
+      "progress board loop connection acceptance criteria"
+    ],
+    "progress board loop connection goal": [
+      "progress board loop connection goal"
+    ],
+    "progress board loop connection implementation summary": [
+      "progress board loop connection implementation summary"
+    ],
+    "progress board loop connection plan": [
+      "progress board loop connection plan"
+    ],
+    "progress board loop connection tasks": [
+      "progress board loop connection tasks"
+    ],
+    "progress board loop table": [
+      "progress board loop table"
+    ],
+    "progress board mode": [
+      "progress board mode"
+    ],
+    "progress board mode and mini design system": [
+      "progress board mode and mini design system"
+    ],
+    "progress board mode and mini design system acceptance criteria": [
+      "progress board mode and mini design system acceptance criteria"
+    ],
+    "progress board mode and mini design system goal": [
+      "progress board mode and mini design system goal"
+    ],
+    "progress board mode and mini design system implementation summary": [
+      "progress board mode and mini design system implementation summary"
+    ],
+    "progress board mode and mini design system plan": [
+      "progress board mode and mini design system plan"
+    ],
+    "progress board mode and mini design system tasks": [
+      "progress board mode and mini design system tasks"
+    ],
+    "progress board pages": [
+      "progress board pages"
+    ],
+    "progress board pages notes": [
+      "progress board pages notes"
+    ],
+    "progress board phase parent spec": [
+      "progress board phase parent spec"
+    ],
+    "progress board plan": [
+      "progress board plan"
+    ],
+    "progress board plan and page design": [
+      "progress board plan and page design"
+    ],
+    "progress board plan and page design acceptance criteria": [
+      "progress board plan and page design acceptance criteria"
+    ],
+    "progress board plan and page design goal": [
+      "progress board plan and page design goal"
+    ],
+    "progress board plan and page design implementation summary": [
+      "progress board plan and page design implementation summary"
+    ],
+    "progress board plan and page design tasks": [
+      "progress board plan and page design tasks"
+    ],
+    "progress board proof": [
+      "progress board proof"
+    ],
+    "progress board proof acceptance criteria": [
+      "progress board proof acceptance criteria"
+    ],
+    "progress board proof goal": [
+      "progress board proof goal"
+    ],
+    "progress board proof implementation summary": [
+      "progress board proof implementation summary"
+    ],
+    "progress board proof plan": [
+      "progress board proof plan"
+    ],
+    "progress board proof tasks": [
+      "progress board proof tasks"
+    ],
+    "progress board question": [
+      "progress board question"
     ],
     "progress step bots list": [
       "progress step bots list"
@@ -99097,6 +99430,9 @@
     ],
     "push tickets to clickup": [
       "push tickets to clickup"
+    ],
+    "pushed branch board links": [
+      "pushed branch board links"
     ],
     "pushed work not visible in main checkout": [
       "pushed work not visible in main checkout"
@@ -102742,6 +103078,9 @@
     ],
     "refresh track roots write guard plan": [
       "refresh track roots write guard plan"
+    ],
+    "refreshboard loop cjs": [
+      "refreshBoard loop.cjs"
     ],
     "refreshgraphmetadata reindexspecdocs runenrichmentbackfill": [
       "refreshgraphmetadata reindexspecdocs runenrichmentbackfill"
@@ -110544,6 +110883,9 @@
     "roadmap document": [
       "roadmap document"
     ],
+    "roadmap kanban decisions pages": [
+      "roadmap kanban decisions pages"
+    ],
     "roadmap style update": [
       "roadmap style update"
     ],
@@ -112558,6 +112900,9 @@
     "runnable series parent recipe": [
       "runnable series parent recipe"
     ],
+    "runner builds the board": [
+      "runner builds the board"
+    ],
     "runner contract overview": [
       "runner contract overview"
     ],
@@ -114195,6 +114540,9 @@
     ],
     "scaffold without fetch": [
       "scaffold without fetch"
+    ],
+    "scan before the pages are written": [
+      "scan before the pages are written"
     ],
     "scan classifies regular file": [
       "scan classifies regular file"
@@ -122287,6 +122635,9 @@
     "sk create goal 1 4 8 0": [
       "sk-create-goal 1.4.8.0"
     ],
+    "sk create goal 1 4 9 0": [
+      "sk-create-goal 1.4.9.0"
+    ],
     "sk create goal acceptance criteria": [
       "sk-create-goal acceptance criteria"
     ],
@@ -122406,6 +122757,9 @@
     ],
     "sk create goal v1 4 8 0": [
       "sk-create-goal v1.4.8.0"
+    ],
+    "sk create goal v1 4 9 0": [
+      "sk-create-goal v1.4.9.0"
     ],
     "sk create manual testing playbook": [
       "sk create manual testing playbook"
@@ -123349,6 +123703,9 @@
     "sk design 3 0 6 0": [
       "sk-design 3.0.6.0"
     ],
+    "sk design 3 0 7 0": [
+      "sk-design 3.0.7.0"
+    ],
     "sk design advisor identity": [
       "sk-design advisor identity"
     ],
@@ -123800,6 +124157,21 @@
     "sk design lane c baseline": [
       "sk-design Lane-C baseline"
     ],
+    "sk design loop artifact": [
+      "sk-design-loop-artifact"
+    ],
+    "sk design loop artifact 1 0 0 0": [
+      "sk-design-loop-artifact 1.0.0.0"
+    ],
+    "sk design loop artifact router": [
+      "sk-design-loop-artifact router"
+    ],
+    "sk design loop artifact routing": [
+      "sk-design-loop-artifact routing"
+    ],
+    "sk design loop artifact v1 0 0 0": [
+      "sk-design-loop-artifact v1.0.0.0"
+    ],
     "sk design md generator": [
       "sk design md generator"
     ],
@@ -124045,6 +124417,9 @@
     ],
     "sk design v3 0 6 0": [
       "sk-design v3.0.6.0"
+    ],
+    "sk design v3 0 7 0": [
+      "sk-design v3.0.7.0"
     ],
     "sk doc": [
       "sk doc"
@@ -131934,6 +132309,9 @@
     "speckit pi directive dedup": [
       "SPECKIT_PI_DIRECTIVE_DEDUP"
     ],
+    "speckit plan board question": [
+      "speckit plan board question"
+    ],
     "speckit plan goal integration": [
       "speckit plan goal integration"
     ],
@@ -131957,6 +132335,9 @@
     ],
     "speckit private skill roots": [
       "SPECKIT_PRIVATE_SKILL_ROOTS"
+    ],
+    "speckit progress board question": [
+      "speckit progress board question"
     ],
     "speckit quick reference": [
       "speckit quick reference"
@@ -133481,6 +133862,9 @@
     "status cross doc enforce flip tasks": [
       "status cross-doc enforce flip tasks"
     ],
+    "status current or behind": [
+      "status current or behind"
+    ],
     "status discovery by list id": [
       "status discovery by list id"
     ],
@@ -133919,6 +134303,9 @@
     ],
     "store coverage graph records": [
       "store coverage graph records"
+    ],
+    "store the board answer": [
+      "store the board answer"
     ],
     "store unreadable inherited database name": [
       "store_unreadable inherited database name"
@@ -136170,6 +136557,9 @@
     "system deep loop 2 3 21 0": [
       "system-deep-loop 2.3.21.0"
     ],
+    "system deep loop 2 3 22 0": [
+      "system-deep-loop 2.3.22.0"
+    ],
     "system deep loop 2 3 3 0": [
       "system-deep-loop 2.3.3.0"
     ],
@@ -136526,6 +136916,9 @@
     ],
     "system deep loop v2 3 21 0": [
       "system-deep-loop v2.3.21.0"
+    ],
+    "system deep loop v2 3 22 0": [
+      "system-deep-loop v2.3.22.0"
     ],
     "system deep loop v2 3 3 0": [
       "system-deep-loop v2.3.3.0"
@@ -138198,6 +138591,9 @@
     "system spec kit 2 19 10 0": [
       "system-spec-kit 2.19.10.0"
     ],
+    "system spec kit 2 19 11 0": [
+      "system-spec-kit 2.19.11.0"
+    ],
     "system spec kit 2 19 2 0": [
       "system-spec-kit 2.19.2.0"
     ],
@@ -138920,6 +139316,9 @@
     ],
     "system spec kit v2 19 10 0": [
       "system-spec-kit v2.19.10.0"
+    ],
+    "system spec kit v2 19 11 0": [
+      "system-spec-kit v2.19.11.0"
     ],
     "system spec kit v2 19 2 0": [
       "system-spec-kit v2.19.2.0"
@@ -141021,6 +141420,9 @@
     ],
     "theme diagram from design md": [
       "theme diagram from DESIGN.md"
+    ],
+    "theme in board json": [
+      "theme in board.json"
     ],
     "themed delivery ships unmeasured contrast": [
       "themed delivery ships unmeasured contrast"
@@ -148455,6 +148857,9 @@
     ],
     "what does sk design chart do": [
       "what does sk-design-chart do"
+    ],
+    "what does sk design loop artifact do": [
+      "what does sk-design-loop-artifact do"
     ],
     "what does spec kit do": [
       "what does spec kit do"
