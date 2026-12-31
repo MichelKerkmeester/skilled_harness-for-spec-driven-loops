@@ -3285,12 +3285,13 @@ async function listenVerb(rt, ctx, io) {
 
   try {
     const mod = await runtimeModule(row.module);
+    // Loaded before the probe: a wait between the ready record and the stop handler could lose a stop.
+    const delivery = await runtimeModule('delivery');
     let context;
     if (name === 'terminal') {
-      const [needsYou, runRecord, delivery, runChanges] = await Promise.all([
+      const [needsYou, runRecord, runChanges] = await Promise.all([
         runtimeModule('needs-you'),
         runtimeModule('run-record'),
-        runtimeModule('delivery'),
         runtimeModule('run-changes'),
       ]);
       const measured = new Map();
@@ -3385,7 +3386,6 @@ async function listenVerb(rt, ctx, io) {
     let draining = Promise.resolve();
     const drainOwn = () => {
       draining = draining.then(async () => {
-        const delivery = await runtimeModule('delivery');
         delivery.releaseHeldNotices({ stateRoot, identity, checkoutRoot, env: io.env });
         const report = await queue.drainQueue({
           stateRoot,
