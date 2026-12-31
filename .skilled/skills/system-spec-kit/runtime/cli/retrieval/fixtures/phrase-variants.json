@@ -1,5 +1,5 @@
 {
-  "manifestHash": "b409b2e1049515d3901045b2069a65b21d0b7bf8cb32bb8a1b2c695a64da36f7",
+  "manifestHash": "8ca47ab1f1ab0ab800f294befa31b8420b58da85b4acddb7c8a7eb2e6beb7455",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -15796,6 +15796,9 @@
     "automatic update and way back auto update sh": [
       "Automatic update and way back auto-update.sh"
     ],
+    "automatic way back after update": [
+      "automatic way back after update"
+    ],
     "automation deep research": [
       "automation deep research"
     ],
@@ -18878,6 +18881,9 @@
     "bots per bot tabs": [
       "bots per-bot tabs"
     ],
+    "bots pick up what you missed": [
+      "bots pick up what you missed"
+    ],
     "bots public export": [
       "bots public export"
     ],
@@ -19159,6 +19165,9 @@
     ],
     "bots terminal review redesign": [
       "bots terminal review redesign"
+    ],
+    "bots tickets": [
+      "bots tickets"
     ],
     "bots timing tests": [
       "bots timing tests"
@@ -75967,6 +75976,9 @@
     "median and ladder correction tasks": [
       "median and ladder correction tasks"
     ],
+    "meeting notes to clickup": [
+      "meeting notes to ClickUp"
+    ],
     "mem0 ranking tweaks 028": [
       "mem0 ranking tweaks 028"
     ],
@@ -116599,6 +116611,9 @@
     "server unlock key": [
       "server unlock key"
     ],
+    "server update rollback": [
+      "server update rollback"
+    ],
     "server vault sh": [
       "server-vault.sh"
     ],
@@ -137811,6 +137826,9 @@
     "system skilled bots 1 20 0 0": [
       "system-skilled-bots 1.20.0.0"
     ],
+    "system skilled bots 1 21 0 0": [
+      "system-skilled-bots 1.21.0.0"
+    ],
     "system skilled bots 1 3 0 0": [
       "system-skilled-bots 1.3.0.0"
     ],
@@ -137957,6 +137975,9 @@
     ],
     "system skilled bots v1 20 0 0": [
       "system-skilled-bots v1.20.0.0"
+    ],
+    "system skilled bots v1 21 0 0": [
+      "system-skilled-bots v1.21.0.0"
     ],
     "system skilled bots v1 3 0 0": [
       "system-skilled-bots v1.3.0.0"
@@ -141658,6 +141679,9 @@
     "throwaway world fixture": [
       "throwaway world fixture"
     ],
+    "ticket proposals": [
+      "ticket proposals"
+    ],
     "ticket review upkeep bots": [
       "ticket review upkeep bots"
     ],
@@ -144493,6 +144517,9 @@
     ],
     "update plan": [
       "update plan"
+    ],
+    "update proves itself": [
+      "update proves itself"
     ],
     "update recommended changelog": [
       "update_recommended changelog"

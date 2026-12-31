@@ -1,11 +1,11 @@
 {
   "counts": {
     "duplicate-phrase": 52,
-    "missing-frontmatter": 7605,
-    "ok": 23167,
+    "missing-frontmatter": 7609,
+    "ok": 23170,
     "valid-empty-list": 1574
   },
-  "documentsScanned": 32398,
+  "documentsScanned": 32405,
   "ignoredMalformedDocuments": 0,
   "ignoredPaths": [
     {
@@ -17,7 +17,7 @@
     "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/012-mcp-chrome-devtools-readme/context/seats/iter-002/deepseek.extracted.md"
   ],
   "malformedDocuments": 0,
-  "manifestHash": "b409b2e1049515d3901045b2069a65b21d0b7bf8cb32bb8a1b2c695a64da36f7",
+  "manifestHash": "8ca47ab1f1ab0ab800f294befa31b8420b58da85b4acddb7c8a7eb2e6beb7455",
   "parserVersion": "1.0.0",
   "phraseQuality": {
     "documents": {
@@ -35,7 +35,7 @@
       "folder-token-fallback": 28,
       "generic-workflow-word": 3,
       "numeric-only": 27,
-      "ok": 49904,
+      "ok": 49913,
       "prose-sentence": 24,
       "single-token": 151,
       "stop-word-only": 1,
@@ -33220,6 +33220,12 @@
     {
       "category": "missing-frontmatter",
       "line": 2,
+      "path": ".skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/manual-run/meeting-notes-become-tickets.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
       "path": ".skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/manual-run/needs-you-park-and-hold.md",
       "reason": "no trigger_phrases key in frontmatter"
     },
@@ -33280,7 +33286,19 @@
     {
       "category": "missing-frontmatter",
       "line": 2,
+      "path": ".skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/memory/resumed-run-reads-newer-memory.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
       "path": ".skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/request-queue/busy-bot-request-waits.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
+      "path": ".skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/request-queue/clickup-catch-up.md",
       "reason": "no trigger_phrases key in frontmatter"
     },
     {
@@ -33635,6 +33653,12 @@
       "category": "missing-frontmatter",
       "line": 2,
       "path": ".skilled/skills/system-skilled-bots/skilled-bot-scheduling/manual-testing-playbook/schedule-lifecycle/schedule-preview-and-not-cron-refusal.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
+      "path": ".skilled/skills/system-skilled-bots/skilled-bot-scheduling/manual-testing-playbook/schedule-lifecycle/self-undoing-update.md",
       "reason": "no trigger_phrases key in frontmatter"
     },
     {

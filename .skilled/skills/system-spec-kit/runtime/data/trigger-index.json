@@ -1,5 +1,5 @@
 {
-  "manifestHash": "b409b2e1049515d3901045b2069a65b21d0b7bf8cb32bb8a1b2c695a64da36f7",
+  "manifestHash": "8ca47ab1f1ab0ab800f294befa31b8420b58da85b4acddb7c8a7eb2e6beb7455",
   "normalization": {
     "case": "lower",
     "maxPhraseLength": 120,
@@ -8295,6 +8295,7 @@
     "5c0ce7cbfb": "specs/system-skilled-bots/003-openbot-parity-build/019-performance-audit/002-synthesis/spec.md",
     "5c10064249": "specs/agents-md/instruction-file-architecture/005-agents-md-restructure/003-behaviour-comparison/goal.md",
     "5c13a3b398": "specs/system-cli-orchestration/runtime-lifecycle/001-cli-hermes-creation/008-hermes-playbook-and-catalog/plan.md",
+    "5c158877fe": ".skilled/skills/system-skilled-bots/changelog/v1.21.0.0.md",
     "5c16ad910d": "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/018-channel-list-alignment/acceptance-criteria.md",
     "5c1a4970db": "specs/system-skilled-bots/014-bots-server-hosting/025-pi-bolt-for-bots/plan.md",
     "5c1c570e9f": "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/039-hop-dialog-goal-title/007-killer-test-margin/acceptance-criteria.md",
@@ -16209,6 +16210,7 @@
     "b288d61efa": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/012-runtime-enablement/011-delete-overengineering/004-rollout-flip-tooling/plan.md",
     "b28e2acc77": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/016-pi-context-decisions-based-research-refinement/002-pasted-context-stripping/goal.md",
     "b28ff53687": "specs/system-speckit/memory-search-and-knowledge/002-xce-research-based-refinement/002-memory-store-and-search/007-openltm-continuity-resilience/plan.md",
+    "b2906bd75f": ".skilled/skills/system-skilled-bots/skilled-bot-execution/feature-catalog/operator-loop/ticket-proposals.md",
     "b29414bb17": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/002-spec-kit-internals/004-validate-recursive-orchestrator-fix/tasks.md",
     "b2a18d204e": "specs/system-speckit/runtime-and-release/001-system-speckit-v4/032-recorded-findings-closure/013-gate1-instruction-parity/goal.md",
     "b2a5bae612": "specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelligence/003-spec-data-quality/004-novel-research/002-novel-embedding-drift-monitor/tasks.md",
@@ -20833,6 +20835,7 @@
     "e59908c747": "specs/sk-doc/authoring-modes-and-playbooks/005-skill-readability-refinement/007-sk-design/002-sk-design-chart/plan.md",
     "e59b468972": "specs/system-skilled-bots/003-openbot-parity-build/003-terminal-screen/006-hardening-and-proof/acceptance-criteria.md",
     "e5a1cebc27": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/changelog/003-memory-and-causal-runtime/changelog-003-002-jina-swap-and-reindex.md",
+    "e5a2b97074": ".skilled/skills/system-skilled-bots/skilled-bot-scheduling/feature-catalog/scheduling/self-undoing-update.md",
     "e5a948f400": "specs/system-skilled-bots/001-headless-bots-first-build/004-worktree-isolation-and-delivery/acceptance-criteria.md",
     "e5ac303ad8": ".skilled/skills/system-skilled-advisor/changelog/v0.14.3.0.md",
     "e5ad429455": "specs/system-skilled-advisor/runtime-lifecycle/003-model-server-lifecycle/002-advisor-daemon-memory/003-reap-orphaned-model-server/spec.md",
@@ -39696,6 +39699,9 @@
     "automatic update and way back auto update sh": [
       "d7507971c9"
     ],
+    "automatic way back after update": [
+      "e5a2b97074"
+    ],
     "automation deep research": [
       "b879637022"
     ],
@@ -42856,6 +42862,9 @@
     "bots per bot tabs": [
       "8b449f9a1f"
     ],
+    "bots pick up what you missed": [
+      "5c158877fe"
+    ],
     "bots public export": [
       "0d41b9b2f9"
     ],
@@ -43145,6 +43154,9 @@
     ],
     "bots terminal review redesign": [
       "d351960d8a"
+    ],
+    "bots tickets": [
+      "b2906bd75f"
     ],
     "bots timing tests": [
       "eb30a4ce1c"
@@ -104525,6 +104537,9 @@
     "median and ladder correction tasks": [
       "e35f3f690f"
     ],
+    "meeting notes to clickup": [
+      "b2906bd75f"
+    ],
     "mem0 ranking tweaks 028": [
       "6052567840"
     ],
@@ -147357,7 +147372,8 @@
       "bfc412d4f2"
     ],
     "self undoing update": [
-      "64a85e6af9"
+      "64a85e6af9",
+      "e5a2b97074"
     ],
     "self undoing update acceptance criteria": [
       "cac850eca4"
@@ -147749,6 +147765,9 @@
     ],
     "server unlock key": [
       "ce2fdf28b8"
+    ],
+    "server update rollback": [
+      "e5a2b97074"
     ],
     "server vault sh": [
       "54d6d37370"
@@ -169664,6 +169683,9 @@
     "system skilled bots 1 20 0 0": [
       "6f600241e0"
     ],
+    "system skilled bots 1 21 0 0": [
+      "5c158877fe"
+    ],
     "system skilled bots 1 3 0 0": [
       "42426cd595"
     ],
@@ -169811,6 +169833,9 @@
     ],
     "system skilled bots v1 20 0 0": [
       "6f600241e0"
+    ],
+    "system skilled bots v1 21 0 0": [
+      "5c158877fe"
     ],
     "system skilled bots v1 3 0 0": [
       "42426cd595"
@@ -173921,6 +173946,9 @@
     "throwaway world fixture": [
       "dd44ccf8a6"
     ],
+    "ticket proposals": [
+      "b2906bd75f"
+    ],
     "ticket review upkeep bots": [
       "28bf61e8cc"
     ],
@@ -176880,6 +176908,9 @@
     ],
     "update plan": [
       "0ff3f95663"
+    ],
+    "update proves itself": [
+      "e5a2b97074"
     ],
     "update recommended changelog": [
       "3fbe65b67d"
