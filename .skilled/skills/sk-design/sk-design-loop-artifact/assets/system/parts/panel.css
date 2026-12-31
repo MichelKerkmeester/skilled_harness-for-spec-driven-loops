@@ -1,0 +1,27 @@
+.tags{display:flex;flex-wrap:wrap;gap:4px 6px;justify-content:flex-end}
+.tools{display:flex;flex-wrap:wrap;gap:8px;min-height:var(--control);margin-bottom:12px;align-items:center}
+.tools h1{margin-right:auto;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;min-width:0;font:var(--title)}
+.pop{position:relative;display:flex;align-items:center;min-width:0}
+select{min-height:var(--control);border:1px solid var(--surface-border);border-radius:var(--corner-button);background:var(--background-raised);padding:0 14px;appearance:none;width:100%;max-width:280px;padding-right:34px;font-weight:600;text-overflow:ellipsis}
+.pop .caret{position:absolute;right:12px;pointer-events:none}
+dialog{position:fixed;margin:0;inset:0 0 0 auto;width:min(var(--dialog-width),100%);height:100%;max-height:100%;max-width:100%;border:0;border-left:1px solid var(--surface-border);padding:0;background:var(--background-raised);--face:var(--background-raised);color:var(--text-primary);box-shadow:var(--floating);overscroll-behavior:contain}
+dialog::backdrop{background:var(--scrim)}
+dialog .top{position:sticky;top:0;z-index:2;background:var(--background-raised);display:flex;justify-content:space-between;align-items:center;gap:16px;padding:7px 16px 7px 24px;border-bottom:1px solid var(--list-hairline)}
+.mk{display:inline-flex;gap:8px}
+dialog .top .mk.bad{color:var(--destructive-text)}
+dialog .body{padding:24px 24px 32px}dialog h2{font:var(--pane-title);display:block}
+.links{position:relative;display:flex;align-items:center;flex-wrap:wrap;gap:0 20px;padding-inline:var(--indent) var(--inset)}
+.links a,.folder{display:inline-flex;align-items:center;min-height:var(--row);max-width:100%}
+.folder{text-decoration:underline;text-underline-offset:3px}
+.path,.folder,dd .facts{white-space:pre-wrap;user-select:text}
+/* the press area reaches past the text, so the row keeps its normal height */
+dd .folder{display:inline-block;min-height:0;padding-block:10px;margin-block:-10px}
+dl{display:grid;grid-template-columns:104px minmax(0,1fr);gap:8px 12px;margin:24px 0}dt{color:var(--text-label)}
+@media(pointer:coarse){select{font-size:16px}}
+@media(prefers-reduced-motion:no-preference){dialog[open]{animation:in var(--reveal) ease-out}@keyframes in{from{opacity:0;transform:translateX(24px)}}}
+@media(max-width:760px){.tools h1{width:100%}}
+@media(max-width:620px){
+dialog{inset:auto 0 0;width:100%;height:auto;max-height:85dvh;border:0;border-radius:var(--corner-dialog) var(--corner-dialog) 0 0}@keyframes in{from{opacity:0;transform:translateY(24px)}}
+.pop{flex:1}select{max-width:none}}
+@media(max-width:400px){.tools .btn{padding:0 10px}}
+

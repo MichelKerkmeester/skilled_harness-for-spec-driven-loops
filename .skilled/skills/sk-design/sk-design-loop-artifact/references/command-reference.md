@@ -1,0 +1,116 @@
+---
+title: "Board Command Reference"
+description: "Every progress board command with its options, output, exit codes and the usual repairs."
+trigger_phrases:
+  - "board.cjs options"
+  - "progress board commands"
+  - "board exit codes"
+  - "board build refused"
+importance_tier: normal
+contextType: reference
+version: 1.0.0.0
+---
+
+# Board Command Reference
+
+Look here for an option, an exit code or the meaning of a refusal.
+
+---
+
+## 1. OVERVIEW
+
+### Purpose
+
+Give the exact call for each step, so nobody has to read the generator.
+
+### When to Use
+
+- A command needs an option that `SKILL.md` does not show.
+- A command refused and its message is not enough.
+
+### The Call
+
+```bash
+node .skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs <command> --packet <dir> [options]
+```
+
+`--packet` names the folder of the loop or the goal. The board may belong to a folder above it: the first folder with a `board.json` owns the board. Without one, a packet with child phases owns it, and otherwise its parent when that is a packet.
+
+---
+
+## 2. COMMANDS
+
+| Command | Options | What it does |
+|---|---|---|
+| `ask` | `--starting loop\|parent-goal` | Says whether to ask the board question. Writes nothing |
+| `set` | `--answer live\|local\|none`, `--include <dir>` (may repeat), `--track yes\|no` | Stores the answer. `--include` adds another packet to the board |
+| `note` | One form from the table below | Writes one note |
+| `todo` | | Lists items that need a note, or `nothing to write` |
+| `build` | | Checks everything, then writes the pages |
+| `published` | `--url <https address>`, `--replace` | Stores the address and what was published |
+| `status` | | The answer, the counts, the address, and current or behind |
+| `check` | | Opens the built pages in a headless browser and reports faults |
+
+---
+
+## 3. FORMS OF A NOTE
+
+One call takes one form. Options of another form are refused.
+
+| Form | Required | Optional |
+|---|---|---|
+| `--item <id>` | `--text` | `--title`, `--phase <folder>` |
+| `--now <text>` | | |
+| `--purpose <text>` | | |
+| `--title <text>`, the board title | | |
+| `--other <title>` | `--state`, `--text`, and `--evidence` when done | `--kind` |
+| `--ask <title>` | `--text` | `--advice`, `--group` |
+| `--answered <title>` | | |
+| `--decision <title>` | `--text` | `--group` |
+| `--found <title>` | `--text` | |
+
+---
+
+## 4. EXIT CODES
+
+| Code | Meaning |
+|---|---|
+| 0 | It worked. `build` without a stored answer also ends with 0 and prints `board: none` |
+| 1 | A refusal, or `check` found a fault. The message holds the command that repairs it |
+| 2 | Wrong use. For `check` it means not checked: no pages or no browser |
+
+---
+
+## 5. COMMON REFUSALS
+
+| Message says | Do this |
+|---|---|
+| An item has no note | Write it with the command in the message, then build again |
+| Other work is done without evidence | Add `--evidence` to the same title |
+| An item does not exist on this board | Use one of the ids the message suggests, or read `todo` |
+| A fault such as `item 004: mail address` | Correct that text. See [`publishing-and-privacy.md`](./publishing-and-privacy.md) |
+| Git would track a page | Run `set` again with the same answer, which adds the ignore lines |
+| The path is not a page of this board | Somebody else owns that file. Move it away yourself, the build never overwrites it |
+| The board keeps one address | Publish to the stored address |
+| The board is locked | Another command runs. Wait and try again |
+| A stored file is not valid JSON | Repair it by hand. It is never overwritten |
+
+---
+
+## 6. THEME
+
+`board.json` may hold a `theme` object with token names and colours, for a board in the colours of a project:
+
+```json
+{ "answer": "local", "theme": { "--success": "light-dark(#1b6e3c, #59d499)" } }
+```
+
+A key must be a token of `assets/system/tokens.css`. A value must be a hex colour, or `light-dark()` with two of them. A later `set` keeps the theme.
+
+---
+
+## 7. RELATED RESOURCES
+
+- [`progress-board.md`](./progress-board.md) - when to ask and when to update.
+- [`states-and-records.md`](./states-and-records.md) - where the states come from.
+- [`../scripts/README.md`](../scripts/README.md) - how the generator is built and tested.

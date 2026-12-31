@@ -8,7 +8,7 @@ trigger_phrases:
   - "chart catalog"
   - "flowchart"
   - "progress board"
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # sk-design
@@ -166,5 +166,6 @@ The run ends with `Summary: errors: 0` and `RESULT: PASSED` over 38 forms.
 | [`sk-design-diagram/SKILL.md`](./sk-design-diagram/SKILL.md) | Diagram contract, types and output formats |
 | [`sk-design-loop-artifact/SKILL.md`](./sk-design-loop-artifact/SKILL.md) | Board contract, commands and the note rule |
 | [`sk-design-loop-artifact/references/progress-board.md`](./sk-design-loop-artifact/references/progress-board.md) | The board question, the answers and the handover line |
+| [`sk-design-loop-artifact/assets/README.md`](./sk-design-loop-artifact/assets/README.md) | The board design system and its browser previews |
 | [`sk-design-chart/references/catalog.md`](./sk-design-chart/references/catalog.md) | The question-to-form index the chart mode reads first |
 | [`manual-testing-playbook/manual-testing-playbook.md`](./manual-testing-playbook/manual-testing-playbook.md) | Live routing scenarios and holdouts |

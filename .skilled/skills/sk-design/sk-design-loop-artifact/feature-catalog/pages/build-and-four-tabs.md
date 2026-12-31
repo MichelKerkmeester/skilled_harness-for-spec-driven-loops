@@ -6,7 +6,7 @@ trigger_phrases:
   - "board four tabs"
   - "roadmap kanban decisions pages"
   - "board.cjs build"
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # Build and the four tabs
@@ -28,7 +28,7 @@ The build first reads the records and the notes, then runs its checks, then writ
 | `.skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs` | Generator | The build command, its checks and its output lines |
 | `.skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/page.cjs` | Page library | Joins the shell, the view part and the inline data |
 | `.skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/guard.cjs` | Guard | The page names and the pre-write checks |
-| `.skilled/skills/sk-design/sk-design-loop-artifact/assets/system/shell.html` | Design system | The shell every page is joined from |
+| `.skilled/skills/sk-design/sk-design-loop-artifact/assets/system/shell.html.tmpl` | Design system | The shell every page is joined from |
 
 ### Validation And Tests
 

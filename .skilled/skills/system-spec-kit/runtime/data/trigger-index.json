@@ -1,5 +1,5 @@
 {
-  "manifestHash": "1c62f4f75fb1ccec0033e1c4c24a8b9372cf64774f48299165a5f5b78a7f3e7f",
+  "manifestHash": "3c9e4fea50122439264a6030c0892fa467cb564658f31600aeccbe13c088423a",
   "normalization": {
     "case": "lower",
     "maxPhraseLength": 120,
@@ -1163,6 +1163,7 @@
     "0d3580bc8b": "specs/sk-code/hub-architecture/003-sk-code-poinytail-based-refinement/001-ponytail-deep-research/spec.md",
     "0d3896a35b": "specs/system-skilled-bots/003-openbot-parity-build/003-terminal-screen/002-architecture-and-contracts/tasks.md",
     "0d3e8a2e86": "specs/system-speckit/memory-search-and-knowledge/002-xce-research-based-refinement/changelog/004-shared-infrastructure/changelog-004-002-003-create-commands.md",
+    "0d40bdc435": ".skilled/skills/sk-design/sk-design-loop-artifact/assets/README.md",
     "0d41b9b2f9": "specs/system-skilled-bots/014-bots-server-hosting/018-public-export/spec.md",
     "0d43a4e94c": "specs/system-deep-loop/loop-architecture/002-graph-engineering/007-expansive-depth-mode/001-completed-run-extension/goal.md",
     "0d46b1697c": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/009-memory-leak-remediation/016-fix-sidecar-investigation-findings-for-resource-bounds-and-lifecycle/004-fix-investigation-p1s-for-ts-cjs-rerank-twin-parity/decision-record.md",
@@ -5211,6 +5212,7 @@
     "39d986c199": "specs/system-cli-orchestration/runtime-lifecycle/001-cli-hermes-creation/001-deep-research/implementation-summary.md",
     "39d9b0b2f2": "specs/system-skilled-bots/004-continuous-improvement/004-chat-ux-redesign/005-tellurion-picks/003-focus-and-health-page/implementation-summary.md",
     "39db732b23": "specs/sk-doc/authoring-modes-and-playbooks/003-feature-catalog-template-anchor-deprecation/004-leftover-template-comments/acceptance-criteria.md",
+    "39dc88af0c": ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/README.md",
     "39dee84823": "specs/sk-doc/authoring-modes-and-playbooks/005-skill-readability-refinement/014-sk-create-skill-refinements/003-templates-and-fleet/implementation-summary.md",
     "39e06bb7f5": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/000-release-and-program-cleanup/003-cross-cutting-cleanup-pass/014-resource-map-memory-finalization/tasks.md",
     "39e0e3ec83": "specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/spec.md",
@@ -6458,6 +6460,7 @@
     "4774a99146": "specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelligence/changelog/005-dark-flag-graduation/changelog-005-002-retrieval-class-weights.md",
     "4775545fae": "specs/mcp/mcp-browser-use/001-mcp-browser-use-hub/005-routing-and-surfaces/plan.md",
     "4777198983": "specs/system-skilled-bots/010-pi-bolt-app-design/021-state-pictures/spec.md",
+    "47789a328e": ".skilled/skills/sk-design/sk-design-loop-artifact/references/writing-notes.md",
     "477936959d": "specs/sk-doc/authoring-modes-and-playbooks/004-conversation-playbook-scenarios/004-conversation-adoption-build/006-sk-prompt/plan.md",
     "477dd19d96": ".skilled/skills/system-deep-loop/deep-review/references/convergence/convergence-signals.md",
     "477f54f5ce": "specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelligence/changelog/003-spec-data-quality/changelog-003-011-b1-scheduled-dq-sweep.md",
@@ -6646,6 +6649,7 @@
     "49a1137779": "specs/sk-doc/authoring-modes-and-playbooks/005-skill-readability-refinement/014-sk-create-skill-refinements/003-templates-and-fleet/decision-record.md",
     "49a80a60dc": "specs/system-skilled-advisor/codebase-conformance/003-align-runtime-code-with-sk-code-skilled/acceptance-criteria.md",
     "49a8edb0ca": "specs/sk-code/quality-and-review-modes/001-code-modes-research/001-quality-mode-research/implementation-summary.md",
+    "49aa8e5d12": ".skilled/skills/sk-design/sk-design-loop-artifact/references/README.md",
     "49aab03794": ".skilled/skills/sk-code/changelog/v3.12.12.0.md",
     "49aad59c20": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/changelog/004-code-graph/changelog-004-code-graph-hook-improvements.md",
     "49ab389e4d": "specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/004-native-chart-build/acceptance-criteria.md",
@@ -6913,6 +6917,7 @@
     "4c6477d31d": ".skilled/skills/sk-doc/changelog/v2.3.13.0.md",
     "4c687aec00": ".skilled/skills/sk-doc/sk-create-goal/changelog/v1.4.1.0.md",
     "4c6a5e8de4": "specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/009-visual-redesign/acceptance-criteria.md",
+    "4c6ca643a2": ".skilled/skills/sk-design/sk-design-loop-artifact/references/command-reference.md",
     "4c6de1f9ce": ".skilled/skills/sk-doc/sk-create-skill/changelog/v1.8.0.0.md",
     "4c7303d0aa": "specs/sk-code/hub-architecture/006-sk-code-audit-remediation/007-review-packet-fixes/acceptance-criteria.md",
     "4c76d3342f": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/003-mode-contracts-migration-and-cutover/001-shared-mode-contracts-and-fixtures/002-cross-mode-closures/implementation-summary.md",
@@ -16105,6 +16110,7 @@
     "b177ceb471": "specs/sk-doc/hub-routing-and-surfaces/001-hub-routing-quality/002-skill-routing-and-clarity/014-skill-router-files/014-align-mcp-tooling/implementation-summary.md",
     "b179dd9048": "specs/system-skilled-advisor/host-integrations/001-mcp-decommission-cli-front-door/002-daemon-transport-decision/goal.md",
     "b17a8073b6": "specs/system-speckit/runtime-and-release/001-system-speckit-v4/045-v4-changelog-voice-rewrite/implementation-summary.md",
+    "b17e8ca629": ".skilled/skills/sk-design/sk-design-loop-artifact/references/states-and-records.md",
     "b1826e636f": "specs/system-deep-loop/loop-architecture/002-graph-engineering/008-dynamic-loop-mode/001-research/implementation-summary.md",
     "b1854a3fef": "specs/hooks-plugins-extensions/session-handover/001-history-lookup-handover-integration/009-deep-review-p2-remediation/implementation-summary.md",
     "b188f60736": "specs/system-skilled-bots/004-continuous-improvement/003-open-items-closeout/006-terminal-ux-recommendations/implementation-summary.md",
@@ -18502,6 +18508,7 @@
     "cb7ae2ef50": "specs/system-speckit/spec-folder-tooling/001-spec-folder-lifecycle/003-spec-folder-tooling/016-research-recommendations/006-evidence-gated-provenance/plan.md",
     "cb81e21a7c": "specs/mcp/mcp-browser-use/003-signed-in-headless-browser/002-hub-and-mode-rules/spec.md",
     "cb82d48fc6": "specs/sk-doc/hub-routing-and-surfaces/001-hub-routing-quality/001-routing-completeness/007-spec-kit-residue/spec.md",
+    "cb836cd0aa": ".skilled/skills/sk-design/sk-design-loop-artifact/changelog/v1.0.2.0.md",
     "cb83f8da6a": "specs/system-skilled-advisor/codebase-conformance/005-rename-to-system-skilled-advisor/tasks.md",
     "cb845e9841": ".skilled/skills/sk-doc/sk-create-quality-control/changelog/v1.0.8.0.md",
     "cb874147b5": "specs/sk-doc/document-standards/003-changelog-system/010-changelog-layout-retrofit/009-system-skill-advisor-changelogs/tasks.md",
@@ -19488,6 +19495,7 @@
     "d69c5ebfca": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/changelog/003-memory-and-causal-runtime/changelog-013-002-checkpoint-v2-file-snapshot.md",
     "d69c8e576e": "specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelligence/003-spec-data-quality/005-shared-engine-and-research/005-vague-query-improvement-research/research/research.md",
     "d69de591f2": "specs/system-speckit/spec-folder-tooling/001-spec-folder-lifecycle/003-spec-folder-tooling/012-template-phrase-cleanup-round-two/plan.md",
+    "d69ed6b5be": ".skilled/skills/sk-design/sk-design-loop-artifact/references/publishing-and-privacy.md",
     "d6a11ee9d6": "specs/system-skilled-advisor/routing-and-scoring/008-command-surfacing-build/019-workflow-outcome-measure/spec.md",
     "d6a1dd56aa": "specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/002-translation-and-voice/tasks.md",
     "d6a30d2dae": ".skilled/skills/sk-code/sk-code-skilled/assets/scripts/README.md",
@@ -41874,11 +41882,26 @@
     "board ask rule": [
       "b42e00eae5"
     ],
+    "board assets": [
+      "0d40bdc435"
+    ],
+    "board build refused": [
+      "4c6ca643a2"
+    ],
     "board cjs build": [
       "f79fb9e6f8"
     ],
     "board cjs check": [
       "fbd057a688"
+    ],
+    "board cjs libraries": [
+      "39dc88af0c"
+    ],
+    "board cjs options": [
+      "4c6ca643a2"
+    ],
+    "board exit codes": [
+      "4c6ca643a2"
     ],
     "board flag": [
       "494e66e864"
@@ -41907,11 +41930,20 @@
     "board mode features": [
       "37aea178da"
     ],
+    "board note examples": [
+      "47789a328e"
+    ],
+    "board note wording": [
+      "47789a328e"
+    ],
     "board notes": [
       "912278f13e"
     ],
     "board packet local current": [
       "4a4741552c"
+    ],
+    "board page behind": [
+      "d69ed6b5be"
     ],
     "board page names": [
       "20b0c4c759"
@@ -41922,8 +41954,12 @@
     "board phase states": [
       "a79d889a0d"
     ],
+    "board preview page": [
+      "0d40bdc435"
+    ],
     "board privacy scan": [
-      "6a7e377897"
+      "6a7e377897",
+      "d69ed6b5be"
     ],
     "board published address": [
       "9ea336f77e"
@@ -41931,8 +41967,17 @@
     "board question in the commands": [
       "494e66e864"
     ],
+    "board records": [
+      "b17e8ca629"
+    ],
+    "board state unknown": [
+      "b17e8ca629"
+    ],
     "board stays current while the loop runs": [
       "7001ec05cf"
+    ],
+    "board tests": [
+      "39dc88af0c"
     ],
     "board theme tokens": [
       "e6adc1bfd9"
@@ -44095,6 +44140,9 @@
     ],
     "build message to running bot tasks": [
       "0b9a49d2e5"
+    ],
+    "build previews": [
+      "39dc88af0c"
     ],
     "build readiness review": [
       "bbe3246d79"
@@ -95807,6 +95855,9 @@
     "item lock file": [
       "d38888fd8b"
     ],
+    "item needs a note": [
+      "47789a328e"
+    ],
     "item states on the board": [
       "6d435618b9"
     ],
@@ -99356,6 +99407,9 @@
     ],
     "live mcp scenario dispatch": [
       "45243d6240"
+    ],
+    "live page address": [
+      "d69ed6b5be"
     ],
     "live page folder links": [
       "b472e81a74"
@@ -128263,6 +128317,9 @@
     "progress board catalog playbook and routing tasks": [
       "92578df17e"
     ],
+    "progress board commands": [
+      "4c6ca643a2"
+    ],
     "progress board commands and skills": [
       "f93698e131"
     ],
@@ -128281,10 +128338,14 @@
     "progress board commands and skills tasks": [
       "0f157244b6"
     ],
+    "progress board design system files": [
+      "0d40bdc435"
+    ],
     "progress board feature catalog": [
       "37aea178da"
     ],
     "progress board generator": [
+      "39dc88af0c",
       "fef39cff34"
     ],
     "progress board generator acceptance criteria": [
@@ -128304,6 +128365,12 @@
     ],
     "progress board goal": [
       "87e0ad79f9"
+    ],
+    "progress board index": [
+      "49aa8e5d12"
+    ],
+    "progress board item state": [
+      "b17e8ca629"
     ],
     "progress board loop connection": [
       "630f5367a6"
@@ -128396,6 +128463,9 @@
     ],
     "progress board question": [
       "b42e00eae5"
+    ],
+    "progress board references": [
+      "49aa8e5d12"
     ],
     "progress step bots list": [
       "ef7379d7fa"
@@ -129479,6 +129549,9 @@
     ],
     "publish manifest provenance tasks": [
       "f4febccf5f"
+    ],
+    "publish progress board": [
+      "d69ed6b5be"
     ],
     "publish readiness": [
       "345b956fb0"
@@ -155516,6 +155589,9 @@
     "sk design loop artifact 1 0 1 0": [
       "d60cdc2e19"
     ],
+    "sk design loop artifact 1 0 2 0": [
+      "cb836cd0aa"
+    ],
     "sk design loop artifact router": [
       "3d4f14c65d"
     ],
@@ -155527,6 +155603,9 @@
     ],
     "sk design loop artifact v1 0 1 0": [
       "d60cdc2e19"
+    ],
+    "sk design loop artifact v1 0 2 0": [
+      "cb836cd0aa"
     ],
     "sk design md generator": [
       "2495b01902"
@@ -181653,6 +181732,9 @@
     "which 028 phase shipped when": [
       "cb1eeaea51"
     ],
+    "which board reference": [
+      "49aa8e5d12"
+    ],
     "which bots are installed": [
       "7748561cca",
       "b9420e40c4"
@@ -181839,6 +181921,9 @@
     ],
     "why flowchart passes validation": [
       "9c49ed8d6d"
+    ],
+    "why is the item in review": [
+      "b17e8ca629"
     ],
     "why ranked actual ranker": [
       "da63a9396b"
@@ -182955,6 +183040,9 @@
     ],
     "write phase prompt template": [
       "f9cd873cdb"
+    ],
+    "write progress board notes": [
+      "47789a328e"
     ],
     "write provenance tagging": [
       "7650d04ae4"

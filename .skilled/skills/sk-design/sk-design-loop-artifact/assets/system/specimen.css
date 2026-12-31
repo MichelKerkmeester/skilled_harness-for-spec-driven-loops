@@ -1,0 +1,18 @@
+/* The design system preview only. A board page never loads this file. */
+.spec{display:grid;gap:40px;padding-top:8px}
+.spec>section{margin:0}
+.spec .intro{max-width:72ch;color:var(--text-row);margin-bottom:12px}
+.spec .grounds{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px}
+.spec .ground{background:var(--background-base);color:var(--text-primary);border:1px solid var(--surface-border);border-radius:var(--corner-card);padding:16px}
+.spec .ground.light{color-scheme:light}.spec .ground.dark{color-scheme:dark}
+.spec .swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:12px;margin-top:12px}
+.spec .swatch{display:grid;grid-template-columns:32px minmax(0,1fr);gap:8px;align-items:center;font:var(--metadata)}
+.spec .chip{width:32px;height:32px;border-radius:var(--corner-button);border:1px solid var(--surface-border)}
+.spec .lines{display:grid;gap:12px}.spec .lines>div:not(.inline){display:grid;gap:2px}
+.spec .inline{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center}
+.spec .inline>span{display:inline-flex;gap:8px;align-items:flex-start}
+.spec .corner{display:grid;gap:6px;justify-items:center;font:var(--metadata);color:var(--text-label)}
+.spec .corner i{display:block;width:72px;height:48px;background:var(--background-raised);border:1px solid var(--border-strong)}
+.spec .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:12px}
+.spec .narrow{max-width:560px}
+.modes{display:flex;gap:8px}

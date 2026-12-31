@@ -882,10 +882,7 @@ case_('[scan] a row whose id fails the scan is named by its position', () => {
 // ---- The scan allows every text of the sample data
 case_('[sample] the scan allows every text of the sample data', () => {
   const guard = require(GUARD);
-  const root = path.resolve(__dirname, '../../../../../..');
-  const design = path.join(root, 'specs', 'system-speckit', 'spec-folder-tooling', '008-progress-board', '001-plan-and-page-design', 'scratch', 'design');
-  const files = ['sample.json', 'sample-301.json'].map((n) => path.join(design, n)).filter((f) => fs.existsSync(f));
-  if (!files.length) return { skip: 'the sample data is not present' };
+  const files = [path.join(__dirname, '../../assets/system/sample.json')];
   const stringsOf = (v, out = []) => {
     if (typeof v === 'string') out.push(v);
     else if (v && typeof v === 'object') Object.entries(v).forEach(([k, x]) => { stringsOf(k, out); stringsOf(x, out); });
@@ -900,6 +897,14 @@ case_('[sample] the scan allows every text of the sample data', () => {
     }
     assert.deepStrictEqual(bad, [], 'no text of ' + path.basename(f) + ' is refused: ' + bad.join(' | '));
     assert.deepStrictEqual(guard.scan(data, null), [], 'the scan of ' + path.basename(f) + ' has no fault');
+  }
+});
+// ---- The preview pages are built from the parts as they are now
+case_('[previews] the stored previews match their parts', () => {
+  const { previewPages } = require('../build-previews.cjs');
+  for (const [name, html] of Object.entries(previewPages())) {
+    const stored = fs.readFileSync(path.join(__dirname, '../../assets/previews', name), 'utf8');
+    assert.ok(stored === html, name + ' is behind; run node build-previews.cjs');
   }
 });
 

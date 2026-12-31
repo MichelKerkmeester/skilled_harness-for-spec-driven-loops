@@ -1,8 +1,18 @@
-# Progress board
+# Progress Board Design System
 
-A progress board shows a body of work as groups of items, each open, running, in review, done or unknown, across four views. The page is quiet and neutral, warm greys for reading and a colour only to mark a state. Whoever changes how one view looks reads this file and the part file of that view, nothing else.
+Open this only when a view of the board has to look different.
 
-## Tokens
+---
+
+## 1. OVERVIEW
+
+A progress board shows a body of work as groups of items, each open, running, in review, done or unknown, across four views. The page is quiet and neutral, warm greys for reading and a colour only to mark a state. Whoever changes how one view looks reads this file and the two files of that part, nothing else.
+
+To see it all, open [`assets/previews/design-system.html`](./assets/previews/design-system.html) in a browser.
+
+---
+
+## 2. TOKENS
 
 Every colour, size, font and corner is a custom property in `assets/system/tokens.css`, light and dark in one value through `light-dark()`. No part writes a raw colour.
 
@@ -52,7 +62,11 @@ Every colour, size, font and corner is a custom property in `assets/system/token
 | `--page-width` | `1680px` | Maximum page width |
 | `--dialog-width` | `480px` | Panel width on desktop |
 
-## Parts
+---
+
+## 3. PARTS
+
+A part is a pair of files in `assets/system/parts/`: `<part>.css` holds its style and `<part>.js` its script. The generator joins all seven into the frame `shell.html.tmpl`.
 
 | Part | For | Classes | Reads | Rule |
 |---|---|---|---|---|
@@ -64,7 +78,9 @@ Every colour, size, font and corner is a custom property in `assets/system/token
 | `kanban` | The items as cards in lanes by state | `.board`, `.col`, `.lane-head`, `.kcard`, `.pick` | `items[].state`, `flag`, `title`, `note` | Lanes never wrap on a desktop |
 | `decisions` | The questions that wait for an answer and the decisions made | `.log`, `.questions`, `.ask`, `.history` | `need[]`, `made[]` | No search here |
 
-## Rules
+---
+
+## 4. RULES
 
 - Group rows take a fill and no border, with a gap between groups.
 - The whole group row can be pressed.
@@ -80,8 +96,11 @@ Every colour, size, font and corner is a custom property in `assets/system/token
 - Nothing is loaded from elsewhere.
 - No raw colour in a part.
 
-## Change a view
+---
 
-1. Read this file and the part file of the view you change.
-2. Make the change in that part file, with the tokens above and no raw colour.
-3. Run `node .skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs check --packet <dir>`.
+## 5. CHANGE A VIEW
+
+1. Read this file and the `.css` and `.js` file of the part you change.
+2. Make the change there, with the tokens above and no raw colour.
+3. Run `node .skilled/skills/sk-design/sk-design-loop-artifact/scripts/build-previews.cjs` and open the two previews, in light and dark and on a narrow window.
+4. Run `node .skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs check --packet <dir>` on a real board.

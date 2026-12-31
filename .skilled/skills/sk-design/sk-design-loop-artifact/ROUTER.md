@@ -6,7 +6,7 @@ trigger_phrases:
   - "sk-design-loop-artifact routing"
 importance_tier: normal
 contextType: general
-version: 1.0.0.0
+version: 1.0.1.0
 router_state: active
 skill_pointer: SKILL.md
 ---
@@ -20,11 +20,11 @@ link that points here; this file holds the declaration a reader parses to decide
 
 ## 1. OVERVIEW
 
-Requests reach this mode when the work itself is the subject: a progress board for a loop, a goal or a packet, the notes that feed it, its built pages, or its live page. The router selects from three resource families:
+Requests reach this mode when the work itself is the subject: a progress board for a loop, a goal or a packet, the notes that feed it, its built pages, or its live page. The router selects from these resource families:
 
-- the rule reference `references/progress-board.md`, which holds the question, the answers, the update moments and the handover line
+- the references under `references/`: `progress-board.md` holds the question in its one wording, and four more files each answer one deeper question
 - the generator `scripts/board.cjs` with its libraries under `scripts/lib/`, which reads the work's records and writes the pages
-- the design system `DESIGN.md` with `assets/system/`, opened only when a view's look changes
+- the design system `DESIGN.md` with `assets/system/` and the browser previews under `assets/previews/`, opened only when a view's look changes or somebody wants to see it
 - the feature catalog `feature-catalog/` and the manual testing playbook `manual-testing-playbook/`, read when a reader asks what the mode does today or how its behavior is tested
 
 The router answers one question: given a request, which mode-local resources load, in what order, and
@@ -36,9 +36,10 @@ loads before an intent selects it.
 ## 2. INTENT MODEL
 
 - **`BOARD_ASK`** fires on a request that starts or answers the board question: "progress board for this loop", "make a progress board", "update the progress board", "goal phases". It loads `references/progress-board.md` first, because that file holds the question in its one agreed wording, then runs `scripts/board.cjs ask` to learn whether a stored answer already exists.
-- **`BOARD_WRITE`** fires on a request to note the work or rebuild the pages: "note", "todo", "build", "status" against a board. It runs `scripts/board.cjs note`, `todo`, `build` or `status`, and loads no reference unless a refusal names one.
-- **`BOARD_PUBLISH`** fires on a request to put the live page up: "publish", "live page", "published". It hands the file `build` named to the runtime's artifact tool by path and runs `scripts/board.cjs published`, always to the one address the board keeps.
-- **`BOARD_DESIGN`** fires on a request to change how a view looks. It loads `DESIGN.md` and the part file of that view under `assets/system/parts/`, and nothing else.
+- **`BOARD_WRITE`** fires on a request to note the work or rebuild the pages: "note", "todo", "build", "status" against a board. It runs `scripts/board.cjs note`, `todo`, `build` or `status`, and loads `references/writing-notes.md` before the first notes of a board.
+- **`BOARD_PUBLISH`** fires on a request to put the live page up: "publish", "live page", "published". It hands the file `build` named to the runtime's artifact tool by path and runs `scripts/board.cjs published`, always to the one address the board keeps. It loads `references/publishing-and-privacy.md`.
+- **`BOARD_REPAIR`** fires when a state looks wrong or a command refuses: "unknown", "stays in review", "build refused". It loads `references/states-and-records.md` for a state and `references/command-reference.md` for a refusal.
+- **`BOARD_DESIGN`** fires on a request to change or show how a view looks. To show it, open `assets/previews/design-system.html` in a browser. To change it, load `DESIGN.md` and the style and script file of that view under `assets/system/parts/`, and nothing else.
 
 ---
 
@@ -56,9 +57,14 @@ resources only.
 | Domain | Where it lives | Use |
 | --- | --- | --- |
 | Board rule | `references/progress-board.md` | The question, the answers, the update moments and the handover line, in one wording |
+| Notes | `references/writing-notes.md` | What a good note says, with weak and better examples |
+| States | `references/states-and-records.md` | Which record decides a state, and how to repair an unknown one |
+| Publishing | `references/publishing-and-privacy.md` | The live page, its one address and what the scan refuses |
+| Commands | `references/command-reference.md` | Options, exit codes and common refusals |
 | Generator | `scripts/board.cjs`, `scripts/lib/` | Reads the work's records, writes notes and builds the pages |
 | Page checks | `scripts/lib/check-page.cjs` | The checks a built page passes in a headless browser |
 | Design system | `DESIGN.md`, `assets/system/` | Tokens, shell and parts, opened only to change how a view looks |
+| Previews | `assets/previews/`, `scripts/build-previews.cjs` | The design system and a sample board, to open in a browser |
 | Notes schema | `assets/notes.schema.json` | The shape of the notes file the generator writes |
 | Catalog and playbook | `feature-catalog/`, `manual-testing-playbook/` | What the mode does today, and the conversation scenarios that test it |
 

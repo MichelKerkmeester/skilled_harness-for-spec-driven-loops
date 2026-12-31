@@ -15,11 +15,9 @@ function read(file) {
   return fs.readFileSync(path.join(SYSTEM, file), 'utf8');
 }
 
-// The text inside the one <style> or <script> block of a part.
-function partText(name, tag) {
-  const text = read(path.join('parts', name + '.html'));
-  const m = new RegExp('<' + tag + '>([\\s\\S]*?)</' + tag + '>').exec(text);
-  return m ? m[1].replace(/^\n/, '').replace(/\n$/, '') : '';
+// The source of one part. A part is a pair of files, <name>.css and <name>.js.
+function partText(name, kind) {
+  return read(path.join('parts', name + '.' + kind)).replace(/\n$/, '');
 }
 
 /**
@@ -42,6 +40,8 @@ function tokenNames() {
  * @param {string} view - View the page opens with
  * @param {Object} [options] - Page options
  * @param {Object} [options.theme] - Colours that override single tokens
+ * @param {string} [options.css] - Styles added after the parts, used by the previews only
+ * @param {string} [options.js] - Script added after the parts, used by the previews only
  * @returns {string} The finished HTML page
  */
 function joinPage(data, view, options) {
@@ -56,15 +56,15 @@ function joinPage(data, view, options) {
     }
     if (rows.length) tokens = tokens.replace(/\s*$/, '') + '\n:root{' + rows.join(';') + '}\n';
   }
-  const style = PARTS.map((p) => partText(p, 'style')).join('\n');
-  const script = PARTS.map((p) => partText(p, 'script')).join('\n');
+  const style = PARTS.map((p) => partText(p, 'css')).concat(opts.css || []).join('\n');
+  const script = PARTS.map((p) => partText(p, 'js')).concat(opts.js || []).join('\n');
   // Data goes in as JSON. Every < is escaped so a note cannot close the script element,
   // and the two line separators are escaped because they break a JS string literal.
   const json = JSON.stringify(data)
     .replace(/</g, '\\u003c')
     .replace(/\u2028/g, '\\u2028')
     .replace(/\u2029/g, '\\u2029');
-  const shell = read('shell.html');
+  const shell = read('shell.html.tmpl');
   // Replace with functions, never with a replacement string: $& in data would be read as a pattern.
   return shell
     .replace('/*TOKENS*/', () => tokens)

@@ -1,5 +1,5 @@
 {
-  "corpusHash": "72ee0d2bb2250dc7aca71dccb9557994b3ce7d42139d877fa6ada19773f3824b",
+  "corpusHash": "1487ec3400438f0491ab926b6e4603ccb99e5bfa62f6d8915e5f64b1302ed90c",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: JSON with sorted keys and a two-space indent of [path, diagnostics row or null, [normalized phrase, raw spelling] pairs in code-unit order] + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 32406,
+  "includedPathCount": 32414,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -2084,8 +2084,10 @@
     ".skilled/skills/sk-design/sk-design-loop-artifact/README.md",
     ".skilled/skills/sk-design/sk-design-loop-artifact/ROUTER.md",
     ".skilled/skills/sk-design/sk-design-loop-artifact/SKILL.md",
+    ".skilled/skills/sk-design/sk-design-loop-artifact/assets/README.md",
     ".skilled/skills/sk-design/sk-design-loop-artifact/changelog/v1.0.0.0.md",
     ".skilled/skills/sk-design/sk-design-loop-artifact/changelog/v1.0.1.0.md",
+    ".skilled/skills/sk-design/sk-design-loop-artifact/changelog/v1.0.2.0.md",
     ".skilled/skills/sk-design/sk-design-loop-artifact/feature-catalog/board-basics/ask-and-store-the-answer.md",
     ".skilled/skills/sk-design/sk-design-loop-artifact/feature-catalog/board-basics/loop-states.md",
     ".skilled/skills/sk-design/sk-design-loop-artifact/feature-catalog/board-basics/notes-and-todo.md",
@@ -2113,7 +2115,13 @@
     ".skilled/skills/sk-design/sk-design-loop-artifact/manual-testing-playbook/manual-testing-playbook.md",
     ".skilled/skills/sk-design/sk-design-loop-artifact/manual-testing-playbook/updates/handover.md",
     ".skilled/skills/sk-design/sk-design-loop-artifact/manual-testing-playbook/updates/small-model.md",
+    ".skilled/skills/sk-design/sk-design-loop-artifact/references/README.md",
+    ".skilled/skills/sk-design/sk-design-loop-artifact/references/command-reference.md",
     ".skilled/skills/sk-design/sk-design-loop-artifact/references/progress-board.md",
+    ".skilled/skills/sk-design/sk-design-loop-artifact/references/publishing-and-privacy.md",
+    ".skilled/skills/sk-design/sk-design-loop-artifact/references/states-and-records.md",
+    ".skilled/skills/sk-design/sk-design-loop-artifact/references/writing-notes.md",
+    ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/README.md",
     ".skilled/skills/sk-design/sk-design-md-generator/INSTALL-GUIDE.md",
     ".skilled/skills/sk-design/sk-design-md-generator/README.md",
     ".skilled/skills/sk-design/sk-design-md-generator/ROUTER.md",
@@ -32430,7 +32438,7 @@
     "specs/system-speckit/spec-folder-tooling/008-progress-board/spec.md"
   ],
   "indexSchemaVersion": 3,
-  "manifestHash": "1c62f4f75fb1ccec0033e1c4c24a8b9372cf64774f48299165a5f5b78a7f3e7f",
+  "manifestHash": "3c9e4fea50122439264a6030c0892fa467cb564658f31600aeccbe13c088423a",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [

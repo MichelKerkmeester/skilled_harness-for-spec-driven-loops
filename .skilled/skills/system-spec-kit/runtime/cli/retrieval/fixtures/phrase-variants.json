@@ -1,5 +1,5 @@
 {
-  "manifestHash": "1c62f4f75fb1ccec0033e1c4c24a8b9372cf64774f48299165a5f5b78a7f3e7f",
+  "manifestHash": "3c9e4fea50122439264a6030c0892fa467cb564658f31600aeccbe13c088423a",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -17908,11 +17908,26 @@
     "board ask rule": [
       "board ask rule"
     ],
+    "board assets": [
+      "board assets"
+    ],
+    "board build refused": [
+      "board build refused"
+    ],
     "board cjs build": [
       "board.cjs build"
     ],
     "board cjs check": [
       "board.cjs check"
+    ],
+    "board cjs libraries": [
+      "board.cjs libraries"
+    ],
+    "board cjs options": [
+      "board.cjs options"
+    ],
+    "board exit codes": [
+      "board exit codes"
     ],
     "board flag": [
       "--board flag"
@@ -17941,11 +17956,20 @@
     "board mode features": [
       "board mode features"
     ],
+    "board note examples": [
+      "board note examples"
+    ],
+    "board note wording": [
+      "board note wording"
+    ],
     "board notes": [
       "board notes"
     ],
     "board packet local current": [
       "Board: packet local current"
+    ],
+    "board page behind": [
+      "board page behind"
     ],
     "board page names": [
       "board page names"
@@ -17956,6 +17980,9 @@
     "board phase states": [
       "board phase states"
     ],
+    "board preview page": [
+      "board preview page"
+    ],
     "board privacy scan": [
       "board privacy scan"
     ],
@@ -17965,8 +17992,17 @@
     "board question in the commands": [
       "board question in the commands"
     ],
+    "board records": [
+      "board records"
+    ],
+    "board state unknown": [
+      "board state unknown"
+    ],
     "board stays current while the loop runs": [
       "board stays current while the loop runs"
+    ],
+    "board tests": [
+      "board tests"
     ],
     "board theme tokens": [
       "board theme tokens"
@@ -20079,6 +20115,9 @@
     ],
     "build message to running bot tasks": [
       "build message to running bot tasks"
+    ],
+    "build previews": [
+      "build-previews"
     ],
     "build readiness review": [
       "build readiness review"
@@ -67533,6 +67572,9 @@
     "item lock file": [
       "item lock file"
     ],
+    "item needs a note": [
+      "item needs a note"
+    ],
     "item states on the board": [
       "item states on the board"
     ],
@@ -70961,6 +71003,9 @@
     ],
     "live mcp scenario dispatch": [
       "live mcp scenario dispatch"
+    ],
+    "live page address": [
+      "live page address"
     ],
     "live page folder links": [
       "live page folder links"
@@ -98072,6 +98117,9 @@
     "progress board catalog playbook and routing tasks": [
       "progress board catalog, playbook and routing tasks"
     ],
+    "progress board commands": [
+      "progress board commands"
+    ],
     "progress board commands and skills": [
       "progress board commands and skills"
     ],
@@ -98089,6 +98137,9 @@
     ],
     "progress board commands and skills tasks": [
       "progress board commands and skills tasks"
+    ],
+    "progress board design system files": [
+      "progress board design system files"
     ],
     "progress board feature catalog": [
       "progress board feature catalog"
@@ -98113,6 +98164,12 @@
     ],
     "progress board goal": [
       "progress board goal"
+    ],
+    "progress board index": [
+      "progress board index"
+    ],
+    "progress board item state": [
+      "progress board item state"
     ],
     "progress board loop connection": [
       "progress board loop connection"
@@ -98203,6 +98260,9 @@
     ],
     "progress board question": [
       "progress board question"
+    ],
+    "progress board references": [
+      "progress board references"
     ],
     "progress step bots list": [
       "progress step bots list"
@@ -99241,6 +99301,9 @@
     ],
     "publish manifest provenance tasks": [
       "publish manifest provenance tasks"
+    ],
+    "publish progress board": [
+      "publish progress board"
     ],
     "publish readiness": [
       "publish readiness"
@@ -124208,6 +124271,9 @@
     "sk design loop artifact 1 0 1 0": [
       "sk-design-loop-artifact 1.0.1.0"
     ],
+    "sk design loop artifact 1 0 2 0": [
+      "sk-design-loop-artifact 1.0.2.0"
+    ],
     "sk design loop artifact router": [
       "sk-design-loop-artifact router"
     ],
@@ -124219,6 +124285,9 @@
     ],
     "sk design loop artifact v1 0 1 0": [
       "sk-design-loop-artifact v1.0.1.0"
+    ],
+    "sk design loop artifact v1 0 2 0": [
+      "sk-design-loop-artifact v1.0.2.0"
     ],
     "sk design md generator": [
       "sk design md generator"
@@ -149092,6 +149161,9 @@
     "which 028 phase shipped when": [
       "which 028 phase shipped when"
     ],
+    "which board reference": [
+      "which board reference"
+    ],
     "which bots are installed": [
       "which bots are installed"
     ],
@@ -149274,6 +149346,9 @@
     ],
     "why flowchart passes validation": [
       "why flowchart passes validation"
+    ],
+    "why is the item in review": [
+      "why is the item in review"
     ],
     "why ranked actual ranker": [
       "why_ranked actual ranker"
@@ -150346,6 +150421,9 @@
     ],
     "write phase prompt template": [
       "write phase prompt template"
+    ],
+    "write progress board notes": [
+      "write progress board notes"
     ],
     "write provenance tagging": [
       "write provenance tagging"

@@ -1,0 +1,97 @@
+---
+title: "Publishing and Privacy"
+description: "How the live page of a progress board gets and keeps its one address, what the scan refuses, and which files stay out of git."
+trigger_phrases:
+  - "publish progress board"
+  - "live page address"
+  - "board privacy scan"
+  - "board page behind"
+importance_tier: normal
+contextType: reference
+version: 1.0.0.0
+---
+
+# Publishing and Privacy
+
+Open this before the first publish, or when a build refuses a text.
+
+---
+
+## 1. OVERVIEW
+
+### Purpose
+
+The owner keeps one address that always shows the newest board, and nothing private reaches it.
+
+### When to Use
+
+- The stored answer is `live` and no address is stored yet.
+- `status` says the live page is behind.
+- The scan names a fault.
+
+### Prerequisites
+
+- A stored answer `live`, set by the owner.
+- An artifact tool in the runtime. Without one, keep the local pages and say so in one sentence.
+
+---
+
+## 2. PUBLISH THE LIVE PAGE
+
+1. Run `build`. The line that starts with `publish:` names the live file, and the address when one is stored.
+2. Hand that file to the artifact tool by its path. Do not read it, because it only fills the context.
+3. With a stored address, publish to that same address as a new version.
+4. Run `node .skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs published --packet <dir> --url <https address>`.
+5. Run `status`. It must say `live page: current`.
+
+`published` compares the stored content with the page on disk. When the notes or states change later, `status` says `behind` until the next publish.
+
+---
+
+## 3. ONE ADDRESS
+
+A board keeps one address, so a link that somebody saved keeps working. A different address is refused. Use `--replace` only when the owner agreed to it, for example because the old page is gone.
+
+The address must be https, with a host and without credentials. A query is never shown in a message.
+
+---
+
+## 4. WHAT THE SCAN REFUSES
+
+The build scans every text and every finished page before it writes anything. It refuses:
+
+- private keys, tokens and passwords
+- a mail address
+- a path in somebody's home folder
+- private and local network addresses, also inside an IPv6 address
+- an address that carries credentials
+
+A refusal names the place and the kind, and never repeats the text. Correct the note or the title it names and build again. While a fault stands, the old pages stay as they are.
+
+The scan knows patterns, not meaning. A name, a salary or an unreleased plan passes it, so keep those out of the notes.
+
+---
+
+## 5. LINKS TO FOLDERS
+
+Local pages link to the folders beside them. The live page links to the pushed branch on the remote, and only for folders that stand there. A folder that is not pushed shows as plain text. The generator reads the local git records for this and never the network.
+
+---
+
+## 6. FILES AND GIT
+
+| File | Where | In git |
+|---|---|---|
+| `board.json`, the answer, address and theme | The owner folder | Yes, when you commit it |
+| `board-notes.json`, the notes | The owner folder | Ignored |
+| `board--<packet>--<tab>.html`, the pages | The `specs` folder | Ignored |
+
+`set` writes the ignore lines into the exclude file of the repository, which also works in a linked worktree. `set --track yes` turns off the check that the pages are ignored, for a project that wants to commit them.
+
+---
+
+## 7. RELATED RESOURCES
+
+- [`progress-board.md`](./progress-board.md) - the answers and the handover line.
+- [`command-reference.md`](./command-reference.md) - the options of `published` and `set`.
+- [`writing-notes.md`](./writing-notes.md) - what does not belong in a note.
