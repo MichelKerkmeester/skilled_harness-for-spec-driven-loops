@@ -31,7 +31,7 @@ contextType: "general"
 <!-- ANCHOR:phase-1 -->
 ## Phase 1: Setup
 
-- [ ] T001 Write the failing test for a cold Codex resume (`.skilled/skills/system-skilled-bots/backend/tests/resume.vitest.ts`). Verify: the new test fails because `step 1 done` is missing.
+- [x] T001 Write the failing test for a cold Codex resume (`.skilled/skills/system-skilled-bots/backend/tests/resume.vitest.ts`). Verify: the new test fails because `step 1 done` is missing.
 <!-- /ANCHOR:phase-1 -->
 
 ---
@@ -39,9 +39,9 @@ contextType: "general"
 <!-- ANCHOR:phase-2 -->
 ## Phase 2: Implementation
 
-- [ ] T002 Write the block function (`.skilled/skills/system-skilled-bots/backend/lib/needs-you.ts`). Verify: `npx vitest run tests/resume.vitest.ts` exits 0.
-- [ ] T003 Add the block to a cold start only (`.skilled/skills/system-skilled-bots/backend/lib/runner.ts`). Verify: `npx vitest run tests/session-resume.vitest.ts` exits 0.
-- [ ] T004 Drop the block first when the prompt is too long (`.skilled/skills/system-skilled-bots/backend/lib/runner.ts`). Verify: the limit test exits 0.
+- [x] T002 Write the block function (`.skilled/skills/system-skilled-bots/backend/lib/needs-you.ts`). Verify: `npx vitest run tests/resume.vitest.ts` exits 0.
+- [x] T003 Add the block to a cold start only (`.skilled/skills/system-skilled-bots/backend/lib/runner.ts`). Verify: `npx vitest run tests/session-resume.vitest.ts` exits 0.
+- [x] T004 Drop the block first when the prompt is too long (`.skilled/skills/system-skilled-bots/backend/lib/runner.ts`). Verify: the limit test exits 0.
 <!-- /ANCHOR:phase-2 -->
 
 ---
@@ -49,9 +49,9 @@ contextType: "general"
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Verification
 
-- [ ] T005 Run the whole backend suite on macOS and on Linux (`.skilled/skills/system-skilled-bots/backend`). Verify: `npx vitest run` exits 0 on both.
-- [ ] T006 Update the user guide, the feature catalog and the playbook (`.skilled/skills/system-skilled-bots/USER-GUIDE.md`). Verify: each names the new behavior.
-- [ ] T007 Write the changelog entry (`.skilled/skills/system-skilled-bots/changelog/`). Verify: the commit hook accepts it.
+- [x] T005 Run the whole backend suite on macOS and on Linux (`.skilled/skills/system-skilled-bots/backend`). Verify: `npx vitest run` exits 0 on both.
+- [x] T006 Update the user guide, the feature catalog and the playbook (`.skilled/skills/system-skilled-bots/USER-GUIDE.md`). Verify: each names the new behavior.
+- [x] T007 Write the changelog entry (`.skilled/skills/system-skilled-bots/changelog/`). Verify: the commit hook accepts it.
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -59,9 +59,9 @@ contextType: "general"
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]`
-- [ ] No `[B]` blocked tasks remaining
-- [ ] Manual verification passed
+- [x] All tasks marked `[x]`
+- [x] No `[B]` blocked tasks remaining
+- [x] Manual verification passed
 <!-- /ANCHOR:completion -->
 
 ---

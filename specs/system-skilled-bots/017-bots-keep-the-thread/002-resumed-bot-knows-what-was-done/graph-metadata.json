@@ -33,23 +33,23 @@
       "question"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "goal.md",
       "implementation-summary.md",
-      ".skilled/skills/system-skilled-bots/backend/lib/runner.ts",
       ".skilled/skills/system-skilled-bots/backend/lib/needs-you.ts",
+      ".skilled/skills/system-skilled-bots/backend/lib/runner.ts",
+      ".skilled/skills/system-skilled-bots/USER-GUIDE.md",
       ".skilled/skills/system-skilled-bots/backend/tests/resume.vitest.ts",
-      ".skilled/skills/system-skilled-bots/backend/tests/session-resume.vitest.ts",
-      ".skilled/skills/system-skilled-bots/USER-GUIDE.md"
+      ".skilled/skills/system-skilled-bots/backend/tests/session-resume.vitest.ts"
     ],
     "entities": [],
     "causal_summary": "A bot that asks a question stops and goes on in a new run after the answer",
     "created_at": "2026-12-30T07:11:41Z",
-    "last_save_at": "2026-12-30T23:18:54.426Z",
+    "last_save_at": "2026-12-31T01:57:20.711Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -59,13 +59,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:a1b5ec66e31c3367fb85ef0cd4e6e088304eb0f107e66f473dab48624a906e05",
+    "source_fingerprint": "sha256:6950ff628fdc5999c4b40a327eeef2ffa7b8edbcfcc378e32a221c371d8559c6",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "f094079a678724331ce89fdb161cbb047f93654f3578ed17142a1b09f36fefec",
-      "plan.md": "006a112cf44c3b81bd845a5e3dffab844b9b81f638ba26025cc09fa3acb51f5a",
-      "tasks.md": "105f81121dd915b690a27f66c0eeea3a216e656d7a62c6dfda3dc4196843d73c",
-      "implementation-summary.md": "bac08fe70c2ff04aca994a01773b6342b1db2424005a890bb235396ce27de0ef"
+      "spec.md": "252a4f07bde35eeac8ae1430097f6210c3b954080864939c2804f800fe587a2c",
+      "plan.md": "3123b36d13d932a7393cbd647170b7381e093c75aba465d9f33995f478f71267",
+      "tasks.md": "0c68b6d1faae721419a8cfe5c4cc96a0e104ebc2d64736425f537bc0e4d2c634",
+      "implementation-summary.md": "be36b2dc253e5c9528ff10c4d4860854b5d36a7c96351959f8cac2e9f1da6c5d"
     },
     "last_active_child_id": null,
     "last_active_at": null

@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary: A cut chat can search its own older lines"
-description: "Nothing is built yet. The spec waits for a yes."
+description: "A bot can search the older lines of its own long chat and never those of another chat."
 trigger_phrases:
   - "chat searches its own older lines implementation summary"
 importance_tier: "normal"
@@ -26,7 +26,7 @@ _memory:
       savedAt: "2026-12-30T23:18:50Z"
       locatorKind: "transcript_path"
       version: 1
-    completion_pct: 80
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -44,7 +44,7 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 001-chat-searches-its-own-older-lines |
-| **Completed** | Not started |
+| **Completed** | 2026-12-31 |
 | **Level** | 1 |
 <!-- /ANCHOR:metadata -->
 
@@ -53,13 +53,16 @@ _memory:
 <!-- ANCHOR:what-built -->
 ## What Was Built
 
-Nothing yet. The spec waits for the yes of the operator.
+The chat search takes the name of one conversation. A Pi or OpenCode bot that may write finds the ready command in the note of a cut chat. Every other bot keeps the old sentence.
 
 ### Files Changed
 
 | File | Action | Purpose |
 |------|--------|---------|
-| None | None | Nothing is built |
+| `.skilled/bin/bots.cjs` | Modified | Allows `--search` with `--conversation` |
+| `.skilled/skills/system-skilled-bots/backend/lib/conversation.ts` | Modified | Limits the search and words the note |
+| `.skilled/skills/system-skilled-bots/backend/lib/request-drain.ts` | Modified | Decides which bot gets the command |
+| `.skilled/skills/system-skilled-bots/USER-GUIDE.md` | Modified | Describes the pair |
 <!-- /ANCHOR:what-built -->
 
 ---
@@ -67,7 +70,7 @@ Nothing yet. The spec waits for the yes of the operator.
 <!-- ANCHOR:how-delivered -->
 ## How It Was Delivered
 
-Not delivered. Only the documents of this folder were written.
+A worker on the server built it, a second run reviewed it and the lead landed it as `52641200567`. Version 1.20.0.0 names it.
 <!-- /ANCHOR:how-delivered -->
 
 ---
@@ -78,6 +81,7 @@ Not delivered. Only the documents of this folder were written.
 | Decision | Why |
 |----------|-----|
 | Priority P2 | No stored chat was ever cut and no real run went on after a question so far |
+| The posture of the bot decides who gets the command | A command that the tool refuses would only waste a turn |
 | One optional argument on the reader that exists | It reuses what the code has |
 <!-- /ANCHOR:decisions -->
 
@@ -88,8 +92,9 @@ Not delivered. Only the documents of this folder were written.
 
 | Check | Result |
 |-------|--------|
-| Cited lines | Read in the code on 2026-12-30 |
-| Tests | Not run, nothing is built |
+| Backend suites on macOS and Linux | Passed in GitHub run 52876130030 |
+| The command under a macOS seatbelt | Passed in the same run |
+| BOT-360 | Ran on the server, every turn matched |
 <!-- /ANCHOR:verification -->
 
 ---
@@ -97,7 +102,8 @@ Not delivered. Only the documents of this folder were written.
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
-1. **Not built.** The behavior of today stands as the spec describes it.
+1. **No real model run.** Which tools can start the command was read from the code.
+2. **Codex.** What its sandbox may read is UNKNOWN, so it keeps the old sentence.
 <!-- /ANCHOR:limitations -->
 
 ---

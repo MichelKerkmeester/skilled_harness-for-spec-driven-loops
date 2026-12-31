@@ -31,7 +31,7 @@ contextType: "general"
 <!-- ANCHOR:phase-1 -->
 ## Phase 1: Setup
 
-- [ ] T001 Measure for each AI tool whether a sandboxed bot can run `bots chat --transcript` in a run (`spec.md`). Verify: the five results stand in Measured Behavior.
+- [x] T001 Measure for each AI tool whether a sandboxed bot can run `bots chat --transcript` in a run (`spec.md`). Verify: the five results stand in Measured Behavior.
 <!-- /ANCHOR:phase-1 -->
 
 ---
@@ -39,9 +39,9 @@ contextType: "general"
 <!-- ANCHOR:phase-2 -->
 ## Phase 2: Implementation
 
-- [ ] T002 Add the optional conversation id to `searchConversations` (`.skilled/skills/system-skilled-bots/backend/lib/conversation.ts`). Verify: `npx vitest run tests/conversation.vitest.ts` exits 0.
-- [ ] T003 Allow `--search` with `--conversation` (`.skilled/bin/bots.cjs`). Verify: `npx vitest run tests/cli-chat.vitest.ts` exits 0.
-- [ ] T004 Name the command in the cut note where the bot can run it (`.skilled/skills/system-skilled-bots/backend/lib/conversation.ts`). Verify: the note test prints the id of its own chat.
+- [x] T002 Add the optional conversation id to `searchConversations` (`.skilled/skills/system-skilled-bots/backend/lib/conversation.ts`). Verify: `npx vitest run tests/conversation.vitest.ts` exits 0.
+- [x] T003 Allow `--search` with `--conversation` (`.skilled/bin/bots.cjs`). Verify: `npx vitest run tests/cli-chat.vitest.ts` exits 0.
+- [x] T004 Name the command in the cut note where the bot can run it (`.skilled/skills/system-skilled-bots/backend/lib/conversation.ts`). Verify: the note test prints the id of its own chat.
 <!-- /ANCHOR:phase-2 -->
 
 ---
@@ -49,9 +49,9 @@ contextType: "general"
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Verification
 
-- [ ] T005 Run the whole backend suite on macOS and on Linux (`.skilled/skills/system-skilled-bots/backend`). Verify: `npx vitest run` exits 0 on both.
-- [ ] T006 Update the user guide, the feature catalog and the playbook (`.skilled/skills/system-skilled-bots/USER-GUIDE.md`). Verify: each names the new behavior.
-- [ ] T007 Write the changelog entry (`.skilled/skills/system-skilled-bots/changelog/`). Verify: the commit hook accepts it.
+- [x] T005 Run the whole backend suite on macOS and on Linux (`.skilled/skills/system-skilled-bots/backend`). Verify: `npx vitest run` exits 0 on both.
+- [x] T006 Update the user guide, the feature catalog and the playbook (`.skilled/skills/system-skilled-bots/USER-GUIDE.md`). Verify: each names the new behavior.
+- [x] T007 Write the changelog entry (`.skilled/skills/system-skilled-bots/changelog/`). Verify: the commit hook accepts it.
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -59,9 +59,9 @@ contextType: "general"
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]`
-- [ ] No `[B]` blocked tasks remaining
-- [ ] Manual verification passed
+- [x] All tasks marked `[x]`
+- [x] No `[B]` blocked tasks remaining
+- [x] Manual verification passed
 <!-- /ANCHOR:completion -->
 
 ---

@@ -52,11 +52,11 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `npx vitest run tests/resume.vitest.ts tests/session-resume.vitest.ts` in `.skilled/skills/system-skilled-bots/backend` exits 0 on macOS and on Linux.
-- [ ] A test parks a Codex run whose answer says `step 1 done` and finds those words in the prompt of the resumed run.
-- [ ] A test puts `Approved action` into the old answer and finds it only inside the escaped block, with the real approved action line unchanged.
-- [ ] A test with a missing run folder gets the prompt of today and no failure.
-- [ ] `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system-skilled-bots/017-bots-keep-the-thread/002-resumed-bot-knows-what-was-done --strict` prints `RESULT: PASSED`.
+- [x] `npx vitest run tests/resume.vitest.ts tests/session-resume.vitest.ts` in `.skilled/skills/system-skilled-bots/backend` exits 0 on macOS and on Linux.
+- [x] A test parks a Codex run whose answer says `step 1 done` and finds those words in the prompt of the resumed run.
+- [x] A test puts `Approved action` into the old answer and finds it only inside the escaped block, with the real approved action line unchanged.
+- [x] A test with a missing run folder gets the prompt of today and no failure.
+- [x] `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system-skilled-bots/017-bots-keep-the-thread/002-resumed-bot-knows-what-was-done --strict` prints `RESULT: PASSED`.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -73,11 +73,13 @@ and findings belong here.
 | Item | State | Evidence |
 |------|-------|----------|
 | Spec, plan and tasks | Done | Validated on 2026-12-30 |
-| Build | Pending | After phase 001 |
+| Build | On main as `2287c6dd23d` | GitHub run 52876130030 passed every backend suite on macOS and Linux |
+| Manual page | Done | BOT-361 ran on the server and the block stood before the question |
 
 ### Deviations and findings
 
 | Item | Note |
 |------|------|
 | Page path | The spec named the catalog page of the answers in the wrong folder. Corrected to `feature-catalog/operator-loop/` |
+| Missing run folder | A first test ran a whole resume without the folder and passed on 2026-12-30. To save a slow test it became a direct call of `readRunAnswer`, which returns nothing for a missing folder. The runner then adds no block |
 <!-- /ANCHOR:log -->

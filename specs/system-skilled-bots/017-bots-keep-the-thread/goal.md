@@ -96,8 +96,8 @@ and findings belong here.
 | Item | State | Evidence |
 |------|-------|----------|
 | Specs of the three phases | Done | Each cited line was read in the code on 2026-12-30 |
-| Build of phase 001 | On main since 2026-12-31 as `52641200567` | The search takes one conversation and a Pi or OpenCode bot that may write gets the command. Linux passed except two tests that need a fixture under `specs/`, which that lane leaves out. The macOS proof, BOT-360 and the phase documents are open |
-| Build of phase 002 | On main since 2026-12-31 as `2287c6dd23d` | The dropped block now keeps the folder and end time of this run. The lead left 1,000 characters of room for the working place line and folded one slow test into an old one. The macOS proof, BOT-361 and the phase documents are open |
+| Build of phase 001 | On main since 2026-12-31 as `52641200567` | The search takes one conversation and a Pi or OpenCode bot that may write gets the command. Complete: GitHub run 52876130030 is green on macOS and Linux, and BOT-360 ran |
+| Build of phase 002 | On main since 2026-12-31 as `2287c6dd23d` | The dropped block now keeps the folder and end time of this run. The lead left 1,000 characters of room for the working place line and folded one slow test into an old one. Complete: GitHub run 52876130030 is green on macOS and Linux, and BOT-361 ran |
 | Build of phase 003 | Pending | Waits for the operator |
 
 ### Deviations and findings

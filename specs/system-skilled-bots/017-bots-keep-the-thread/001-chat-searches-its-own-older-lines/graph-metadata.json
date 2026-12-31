@@ -33,7 +33,7 @@
       "run"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -42,14 +42,15 @@
       "implementation-summary.md",
       ".skilled/bin/bots.cjs",
       ".skilled/skills/system-skilled-bots/backend/lib/conversation.ts",
+      ".skilled/skills/system-skilled-bots/backend/lib/request-drain.ts",
+      ".skilled/skills/system-skilled-bots/USER-GUIDE.md",
       ".skilled/skills/system-skilled-bots/backend/tests/conversation.vitest.ts",
-      ".skilled/skills/system-skilled-bots/backend/tests/cli-chat.vitest.ts",
-      ".skilled/skills/system-skilled-bots/USER-GUIDE.md"
+      ".skilled/skills/system-skilled-bots/backend/tests/cli-chat.vitest.ts"
     ],
     "entities": [],
     "causal_summary": "A chat run gets the newest 40 messages within 8,000 characters",
     "created_at": "2026-12-30T07:11:40Z",
-    "last_save_at": "2026-12-30T23:18:50.294Z",
+    "last_save_at": "2026-12-31T01:57:18.511Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -59,13 +60,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:5f93f6c4f9908b4bb81bb6237f394795b052386c9325851d3e5ec3f2215ad47b",
+    "source_fingerprint": "sha256:081a60854df41fc5098e56022453c6f560cfec1f1a8ac0e6c9bae726d55a958a",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "aae2bcf067f2356b1583139822dd0121a365604ebccf8a2a94fa07d40465c7c4",
-      "plan.md": "a72c05ffe60362cde03caa45a225dc0c7db93ada2812ad36277c916f7ecbef74",
-      "tasks.md": "e1269f3491c0e63539dbd2a1d6371b5cb1c0af192b05db4c270c764f1257404b",
-      "implementation-summary.md": "95d5e9a3699d3577b9bace812bee197bf7a6f98c32defd5fcd85808baf6ac5de"
+      "spec.md": "8c8569ca1f268ddbcb01e63679fe3822e94584b4a34cc1c74f7390f24a2ab8ba",
+      "plan.md": "5f4d5f7967591790667883db780c4eb43e000fbda9df67579f2700cef7f2acc5",
+      "tasks.md": "814b1522fd3c7870892b632405d365b1f5901df7e58e77047ac383c7cb439176",
+      "implementation-summary.md": "2772140427faf472e2b403c68eeea215da43d052a83bfbdbcfef5f66e73b9a39"
     },
     "last_active_child_id": null,
     "last_active_at": null

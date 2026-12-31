@@ -35,13 +35,13 @@ The search function gets one optional argument and the command stops refusing th
 ## 2. QUALITY GATES
 
 ### Definition of Ready
-- [ ] The operator said yes to the build
-- [ ] The first task gave its result
+- [x] The operator said yes to the build
+- [x] The first task gave its result
 
 ### Definition of Done
-- [ ] `npx vitest run tests/conversation.vitest.ts tests/cli-chat.vitest.ts` in `backend` exits 0 on macOS and on Linux.
-- [ ] The user guide, the feature catalog, the playbook and the changelog say the same
-- [ ] `validate.sh --strict` prints `RESULT: PASSED` for this folder
+- [x] `npx vitest run tests/conversation.vitest.ts tests/cli-chat.vitest.ts` in `backend` exits 0 on macOS and on Linux.
+- [x] The user guide, the feature catalog, the playbook and the changelog say the same
+- [x] `validate.sh --strict` prints `RESULT: PASSED` for this folder
 <!-- /ANCHOR:quality-gates -->
 
 ---
