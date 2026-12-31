@@ -1,11 +1,11 @@
 {
   "counts": {
     "duplicate-phrase": 52,
-    "missing-frontmatter": 7569,
+    "missing-frontmatter": 7570,
     "ok": 23084,
     "valid-empty-list": 1574
   },
-  "documentsScanned": 32279,
+  "documentsScanned": 32280,
   "ignoredMalformedDocuments": 0,
   "ignoredPaths": [
     {
@@ -17,7 +17,7 @@
     "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/012-mcp-chrome-devtools-readme/context/seats/iter-002/deepseek.extracted.md"
   ],
   "malformedDocuments": 0,
-  "manifestHash": "7aa463d391442ef068dbb06d94786c89dbde612ada92b832f56e0145f7b73ec6",
+  "manifestHash": "b0496c2016231e7b12bcde31f7bf6cbdd1cbe2b339ed82230d94594bb1d956f6",
   "parserVersion": "1.0.0",
   "phraseQuality": {
     "documents": {
@@ -33359,6 +33359,12 @@
       "category": "missing-frontmatter",
       "line": 2,
       "path": ".skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/skills/skills-over-budget.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
+      "path": ".skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/vault/old-secret-notice.md",
       "reason": "no trigger_phrases key in frontmatter"
     },
     {

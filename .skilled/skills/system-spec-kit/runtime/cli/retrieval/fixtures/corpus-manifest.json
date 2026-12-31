@@ -1,5 +1,5 @@
 {
-  "corpusHash": "0427a4ecf438aa293586fe5b778f66fd45bd7aa52650950f35364363f40c0cdc",
+  "corpusHash": "d7b7eedb941fd40d318c50fe4cc8c7f64e5fedb79990d990bd24652785a91bdb",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: JSON with sorted keys and a two-space indent of [path, diagnostics row or null, [normalized phrase, raw spelling] pairs in code-unit order] + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 32279,
+  "includedPathCount": 32280,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -8621,6 +8621,7 @@
     ".skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/run-control/workflow-approve.md",
     ".skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/skills/skills-list-injects-body.md",
     ".skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/skills/skills-over-budget.md",
+    ".skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/vault/old-secret-notice.md",
     ".skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/vault/secret-in-output-redacted.md",
     ".skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/vault/secret-reaches-child.md",
     ".skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/vault/secret-set-and-list.md",
@@ -32303,7 +32304,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 3,
-  "manifestHash": "7aa463d391442ef068dbb06d94786c89dbde612ada92b832f56e0145f7b73ec6",
+  "manifestHash": "b0496c2016231e7b12bcde31f7bf6cbdd1cbe2b339ed82230d94594bb1d956f6",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
