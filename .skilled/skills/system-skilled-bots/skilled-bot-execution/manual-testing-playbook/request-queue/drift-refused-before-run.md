@@ -1,7 +1,7 @@
 ---
 title: "BOT-024 -- A request for a bot whose BOT.md changed after approval is quarantined, not run"
 description: "This scenario validates the request queue for `BOT-024`. It focuses on the drain refusing a queued run whose definition changed since the operator approved it, and on a fresh approval letting the next request run."
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # BOT-024 -- A request for a bot whose BOT.md changed after approval is quarantined, not run
@@ -133,7 +133,7 @@ Every command's output with its exit, both folder listings, the reason line, the
 | `.skilled/skills/system-skilled-bots/backend/lib/installer.ts` | `bots enable` writes the approval, with or without a schedule |
 | `.skilled/skills/system-skilled-bots/backend/lib/request-drain.ts` | Routes the refusal to quarantine |
 | `.skilled/skills/system-skilled-bots/backend/tests/approval.vitest.ts` | Automated approval and drift coverage |
-| [definition-approval.md](../../feature-catalog/runs/definition-approval.md) | Feature catalog entry |
+| [Definition approval](../../references/feature-catalog-runs-running-a-bot.md#definition-approval) | Feature catalog entry |
 
 ---
 

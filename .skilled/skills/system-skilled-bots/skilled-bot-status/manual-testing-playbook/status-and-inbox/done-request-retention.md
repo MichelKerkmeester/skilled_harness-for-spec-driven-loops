@@ -1,7 +1,7 @@
 ---
 title: "BOT-196 -- Rebuild keeps only the newest done requests"
 description: "This scenario runs the focused retention test for done requests and confirms claimed, seen and quarantined requests remain untouched."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # BOT-196 -- Rebuild keeps only the newest done requests
@@ -93,7 +93,7 @@ Keep the focused test result and the block's exit line.
 |---|---|
 | `.skilled/skills/system-skilled-bots/backend/lib/status-index.ts` | Plans and applies request retention during rebuild |
 | `.skilled/skills/system-skilled-bots/backend/tests/status-index.vitest.ts` | Asserts the done bound and untouched folders |
-| [status-index.md](../../feature-catalog/status/status-index.md) | Status index catalog entry |
+| [Status index](../../references/feature-catalog-status.md#status-index) | Status index catalog entry |
 
 ---
 

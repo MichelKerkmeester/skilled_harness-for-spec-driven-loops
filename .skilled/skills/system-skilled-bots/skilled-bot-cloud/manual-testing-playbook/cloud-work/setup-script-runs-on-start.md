@@ -1,7 +1,7 @@
 ---
 title: "BOT-231 -- Setup script runs on start and a failed one is named"
 description: "This scenario validates the project setup script for `BOT-231`. It focuses on a passing setup that runs on start and a failed setup that is named without stopping the job."
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # BOT-231 -- Setup script runs on start and a failed one is named
@@ -148,7 +148,7 @@ The full block output with every `exit=` line. The marker and record lines. Both
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `cloud-work/setup-script-runs-on-start.md` | Canonical per-feature execution contract |
-| [project-setup-script.md](../../feature-catalog/cloud/project-setup-script.md) | Project setup script catalog entry |
+| [Project setup script](../../references/feature-catalog-cloud.md#project-setup-script) | Project setup script catalog entry |
 
 ### Implementation And Test Anchors
 

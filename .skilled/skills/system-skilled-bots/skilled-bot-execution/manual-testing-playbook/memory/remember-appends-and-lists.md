@@ -1,7 +1,7 @@
 ---
 title: "BOT-048 -- Remember appends one line, lists it and forgets it by id"
 description: "This scenario proves that `bots remember` appends one five-field line to the shared file and prints its 1-based index, that `--bot` appends to that bot's file, that `--list` prints every entry with its counts and `--json` prints the seven-key object, that `--forget <entry-id>` removes the one entry with that 8-hex id while the later indices shift down, and that an id naming no entry is refused `memory-entry-unknown` with exit 2."
-version: 1.0.9.0
+version: 1.0.10.0
 ---
 
 # BOT-048 -- Remember appends one line, lists it and forgets it by id
@@ -156,7 +156,7 @@ Both append lines with their exits, both list outputs, the JSON object with its 
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `memory/remember-appends-and-lists.md` | Canonical per-feature execution contract |
-| [../../feature-catalog/memory/bot-memory.md](../../feature-catalog/memory/bot-memory.md) | Feature-catalog source describing the implementation contract |
+| [Bot memory](../../references/feature-catalog-memory.md#bot-memory) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

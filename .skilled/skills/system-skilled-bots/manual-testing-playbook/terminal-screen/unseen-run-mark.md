@@ -1,7 +1,7 @@
 ---
 title: "BOT-102 -- A run that ends while you look elsewhere is marked new until you look at its bot"
 description: "This scenario proves that a run which ends while the screen shows another bot moves its bot up the bots list with the word `new` before its age and its result, and that the page stays on the bot you read until you open the other one."
-version: 1.0.10.0
+version: 1.0.11.0
 ---
 
 # BOT-102 -- A run that ends while you look elsewhere is marked new until you look at its bot
@@ -144,7 +144,7 @@ Copy the frame of each turn with the bots list open. Copy the second shell outpu
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `terminal-screen/unseen-run-mark.md` | Canonical per-feature execution contract |
-| [../../feature-catalog/terminal-screen/terminal-screen.md](../../feature-catalog/terminal-screen/terminal-screen.md) | Feature-catalog source describing the implementation contract |
+| [Terminal screen](../../references/feature-catalog-terminal-screen.md#terminal-screen) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

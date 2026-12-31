@@ -1,7 +1,7 @@
 ---
 title: "BOT-010 -- Definition checker fails each defect by name, a folder mismatch included"
 description: "This scenario validates bot authoring for `BOT-010`. It focuses on the checker failing two field defects and a folder mismatch by name, with `--strict` changing nothing."
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # BOT-010 -- Definition checker fails each defect by name, a folder mismatch included
@@ -105,7 +105,7 @@ The full output of the three checker runs with their `exit=` lines.
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `bot-authoring/checker-reports-defects.md` | Canonical per-feature execution contract |
-| [../../feature-catalog/definition/definition-checker.md](../../feature-catalog/definition/definition-checker.md) | Feature-catalog source describing the implementation contract |
+| [Definition checker](../../references/feature-catalog-definition.md#definition-checker) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

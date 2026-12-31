@@ -1,7 +1,7 @@
 ---
 title: "BOT-364 -- An old stored secret gets a readiness note and never its value"
 description: "This scenario stores a fake secret in a throwaway world, ages its vault row, and proves that bots status --ready prints no note without the secret_max_age key, prints one secret-old note with the key, answers ready the same in both runs, and never prints the value."
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # BOT-364 -- An old stored secret gets a readiness note and never its value
@@ -142,7 +142,7 @@ Both readiness outputs with their exits, the four comparison lines, the note lin
 | `.skilled/skills/system-skilled-bots/backend/lib/secrets.ts` | Owns the index row and its `updatedAt` date |
 | `.skilled/skills/system-skilled-bots/backend/tests/definition.vitest.ts` | The key table: off, default, bounds and refusals |
 | `.skilled/skills/system-skilled-bots/backend/tests/readiness.vitest.ts` | The note, the unchanged ready, no value and no write |
-| `.skilled/skills/system-skilled-bots/skilled-bot-execution/feature-catalog/vault/secret-vault.md` | Feature catalog entry for the vault and the note |
+| `.skilled/skills/system-skilled-bots/skilled-bot-execution/references/feature-catalog-vault.md` | Feature catalog entry for the vault and the note |
 
 ---
 

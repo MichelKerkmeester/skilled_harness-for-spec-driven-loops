@@ -1,7 +1,7 @@
 ---
 title: "BOT-143 -- A claim whose drain died is retried when it never dispatched and set aside when it may have"
 description: "This scenario validates run control and recovery for `BOT-143`. It focuses on an orphaned claim with no dispatch evidence going back to the inbox, and one whose run left a lease side file going to quarantine."
-version: 1.0.8.0
+version: 1.0.9.0
 ---
 
 # BOT-143 -- A claim whose drain died is retried when it never dispatched and set aside when it may have
@@ -134,7 +134,7 @@ The two ids, the drain lines with the exit, the three folder listings and both r
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `run-control/orphaned-claim-triage.md` | Canonical per-feature execution contract |
-| [../../feature-catalog/runs/run-control-and-recovery.md](../../feature-catalog/runs/run-control-and-recovery.md) | Feature-catalog source describing the implementation contract |
+| [Run control and recovery](../../references/feature-catalog-runs-control-and-results.md#run-control-and-recovery) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

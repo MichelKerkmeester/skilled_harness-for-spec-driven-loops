@@ -1,7 +1,7 @@
 ---
 title: BOT-350 -- Taking back an answer reopens the item and drops its resume
 description: This scenario validates run control for `BOT-350`. It focuses on `bots answer <item-id> --take-back` reopening an answered item, dropping the waiting resume request, and refusing once the resumed run has started or inside a bot run.
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # BOT-350 -- Taking back an answer reopens the item and drops its resume
@@ -126,7 +126,7 @@ The run line with its exit, both answer lines with the request id, both take-bac
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `run-control/answer-take-back.md` | Canonical per-feature execution contract |
-| [../../feature-catalog/operator-loop/needs-you-answer.md](../../feature-catalog/operator-loop/needs-you-answer.md) | Feature-catalog source describing the answer verb |
+| [Needs-you answer](../../references/feature-catalog-operator-loop-needs-you.md#needs-you-answer) | Feature-catalog source describing the answer verb |
 
 ### Implementation And Test Anchors
 

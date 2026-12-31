@@ -1,7 +1,7 @@
 ---
 title: "BOT-194 -- A failed run offers `ask why` in the command menu and opens Chat with an unsent question, setting a typed draft aside"
 description: "This scenario proves that on a failed run of a chat bot the command menu's `ask why` entry asks why, that it opens Chat on that bot with the line `Run <run id> failed: crash (environment). What went wrong?` in typing mode, and that a typed draft is set aside by the same rule `Ctrl+S` uses rather than overwritten, with a second press leaving the composer as it stands."
-version: 1.0.11.0
+version: 1.0.12.0
 ---
 
 # BOT-194 -- A failed run offers `ask why` in the command menu and opens Chat with an unsent question, setting a typed draft aside
@@ -153,7 +153,7 @@ Copy the menu frame with the `ask why` entry before its `Enter`. Copy the Chat f
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `terminal-screen/failed-run-ask-draft.md` | Canonical per-feature execution contract |
-| [../../feature-catalog/terminal-screen/terminal-screen.md](../../feature-catalog/terminal-screen/terminal-screen.md) | Feature-catalog source describing the implementation contract |
+| [Terminal screen](../../references/feature-catalog-terminal-screen.md#terminal-screen) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

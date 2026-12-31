@@ -8,7 +8,7 @@ trigger_phrases:
   - "child-write bar"
   - "bots request queue and drain"
 importance_tier: "important"
-version: 1.0.155.0
+version: 1.0.156.0
 ---
 
 # Architecture: system-skilled-bots
@@ -1044,7 +1044,7 @@ The numbers below belong to this document. A row marked Built came with the chan
 - [skilled-bot-execution/references/messaging-channels.md](./skilled-bot-execution/references/messaging-channels.md): Linking a chat and running a listener
 - [skilled-bot-scheduling/references/schedule-lifecycle.md](./skilled-bot-scheduling/references/schedule-lifecycle.md): Install, enable, pause and remove a schedule
 - [skilled-bot-status/references/terminal-screen.md](./skilled-bot-status/references/terminal-screen.md): The terminal app's screens and keys
-- [feature-catalog/feature-catalog.md](./feature-catalog/feature-catalog.md): The features that serve several modes, and the way to the catalog of each mode
+- [references/feature-catalog.md](references/feature-catalog.md): The features that serve several modes, and the way to the catalog of each mode
 - [manual-testing-playbook/manual-testing-playbook.md](./manual-testing-playbook/manual-testing-playbook.md): The manual scenarios of the hub, and the way to the playbook of each mode
 - [app/README.md](app/README.md): The terminal app crate
 - [../system-deep-loop/ARCHITECTURE.md](../system-deep-loop/ARCHITECTURE.md): The runtime this one builds on

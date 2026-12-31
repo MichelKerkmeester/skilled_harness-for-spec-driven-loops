@@ -1,7 +1,7 @@
 ---
 title: "skilled-bot-cloud"
 description: "Cloud mode of system-skilled-bots: run a normal task on the operator's server, follow the job and fetch its commits."
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # skilled-bot-cloud
@@ -84,7 +84,7 @@ When the project tracks `.bots-cloud-setup.sh`, `start` runs it in the new copy 
 - `ROUTER.md`: the packet machine router.
 - `references/cloud-jobs.md`: the verbs, flags, states and the Claude app switch.
 - `references/fetched-commits.md`: `refs/cloud/<job>`, the untrusted review and landing through `sk-git`.
-- `feature-catalog/`: what this mode does today, one page per feature.
+- `references/feature-catalog.md`: what this mode does today, one page per feature.
 - `manual-testing-playbook/`: the scenarios a person runs to check it.
 - `changelog/`: release notes for this packet.
 
@@ -108,6 +108,6 @@ The run passes when it ends with `OK: parent-skill-check`. A routing replay with
 - [`ROUTER.md`](./ROUTER.md): this packet's machine router.
 - [`references/cloud-jobs.md`](./references/cloud-jobs.md): the verbs, flags, states and the Claude app switch.
 - [`references/fetched-commits.md`](./references/fetched-commits.md): `refs/cloud/<job>`, the untrusted review and landing through `sk-git`.
-- [`feature-catalog/feature-catalog.md`](./feature-catalog/feature-catalog.md): the feature inventory of this mode.
+- [`references/feature-catalog.md`](references/feature-catalog.md): the feature inventory of this mode.
 - [`manual-testing-playbook/manual-testing-playbook.md`](./manual-testing-playbook/manual-testing-playbook.md): the manual scenarios of this mode.
 - `../mode-registry.json`: the packet registration this mode resolves through.

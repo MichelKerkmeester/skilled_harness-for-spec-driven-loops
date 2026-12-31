@@ -1,7 +1,7 @@
 ---
 title: "BOT-206 -- A bot is made from a recipe in a private folder"
 description: "This scenario proves that a recipe folder of your own, outside the gallery, makes a bot that passes the definition checker and keeps your own text."
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # BOT-206 -- A bot is made from a recipe in a private folder
@@ -93,7 +93,7 @@ Record the whole output and the last line of the new file.
 | File | Role |
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
-| [software-factory.md](../../feature-catalog/factory/software-factory.md) | Catalog behavior for the software factory |
+| [Software factory](../../references/feature-catalog-factory-software-factory.md#software-factory) | Catalog behavior for the software factory |
 
 ### Implementation And Test Anchors
 

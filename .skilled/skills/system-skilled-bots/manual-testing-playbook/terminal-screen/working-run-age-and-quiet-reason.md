@@ -1,7 +1,7 @@
 ---
 title: "BOT-192 -- A working run's age stands on its list row and a held bot says it needs a look"
 description: "This scenario proves that the bots list dates a working bot on its row with the age at the right edge, that a run that died while its executor child still holds the bot reads `needs a look` beside its status word, and that the working bot wears the reply dot `●` in the list while the run's own line in the talk opens on the star `✻`."
-version: 1.0.11.0
+version: 1.0.12.0
 ---
 
 # BOT-192 -- A working run's age stands on its list row and a held bot says it needs a look
@@ -213,7 +213,7 @@ Copy the list at Turn 1, the whole frame at Turn 2 with the detail line and the 
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `terminal-screen/working-run-age-and-quiet-reason.md` | Canonical per-feature execution contract |
-| [../../feature-catalog/terminal-screen/terminal-screen.md](../../feature-catalog/terminal-screen/terminal-screen.md) | Feature-catalog source describing the implementation contract |
+| [Terminal screen](../../references/feature-catalog-terminal-screen.md#terminal-screen) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

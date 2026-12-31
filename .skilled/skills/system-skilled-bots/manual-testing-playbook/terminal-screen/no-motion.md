@@ -1,7 +1,7 @@
 ---
 title: "BOT-125 -- The no-motion switch holds the working mark still"
 description: "This scenario proves that a chat send under --no-motion or BOTS_NO_MOTION=1 holds the working line's star still instead of stepping it, and that without the switch the star steps."
-version: 1.0.7.0
+version: 1.0.8.0
 ---
 
 # BOT-125 -- The no-motion switch holds the working mark still
@@ -144,7 +144,7 @@ Copy both reads of the working line for each turn. Name the variant, and for the
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `terminal-screen/no-motion.md` | Canonical per-feature execution contract |
-| [../../feature-catalog/terminal-screen/terminal-screen.md](../../feature-catalog/terminal-screen/terminal-screen.md) | Feature-catalog source describing the implementation contract |
+| [Terminal screen](../../references/feature-catalog-terminal-screen.md#terminal-screen) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

@@ -208,7 +208,7 @@ describe('capability report', () => {
     expect(parsed.features.length).toBeGreaterThanOrEqual(45);
     // One feature of the hub catalog and one of each mode's.
     expect(parsed.features.map((row) => row.feature)).toEqual(expect.arrayContaining([
-      'foundations/capability-report', 'cloud/cloud-agent-work', 'definition/bot-definition-contract',
+      'foundations/capability-report', 'cloud-agent-work/cloud-agent-work', 'definition/botmd-definition-contract',
       'runs/bot-runner', 'scheduling/launchd-installer', 'status/status-and-inbox-report',
     ]));
     expect(parsed.features.every((row) => row.status === 'not run')).toBe(true);

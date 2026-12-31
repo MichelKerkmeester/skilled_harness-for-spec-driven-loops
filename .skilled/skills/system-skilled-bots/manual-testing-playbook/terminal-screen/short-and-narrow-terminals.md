@@ -1,7 +1,7 @@
 ---
 title: "BOT-075 -- Every size from the floor to a wide desktop draws its own frame"
 description: "This scenario proves that 23x8 and 24x7 draw the one line `Too small · Ctrl+D Exit` with `Ctrl+D` the only bound key, that 24x8 draws the conversation over the whole terminal with the transcript on its first rows and the input between two rules at the foot, that every width from 60 to 140 columns draws the same whole-terminal conversation with no bots panel beside the page and no open-bot tab row above it, that the bots list opens in the place of the input with the page above it, that the input grows to 30 percent of the rows and at least five, and that a typed draft survives every resize."
-version: 1.1.21.0
+version: 1.1.22.0
 ---
 
 # BOT-075 -- Every size from the floor to a wide desktop draws its own frame
@@ -225,7 +225,7 @@ Copy the frame at each breakpoint: the one line at 23x8, the whole-terminal conv
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `terminal-screen/short-and-narrow-terminals.md` | Canonical per-feature execution contract |
-| [../../feature-catalog/terminal-screen/terminal-screen.md](../../feature-catalog/terminal-screen/terminal-screen.md) | Feature-catalog source describing the implementation contract |
+| [Terminal screen](../../references/feature-catalog-terminal-screen.md#terminal-screen) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

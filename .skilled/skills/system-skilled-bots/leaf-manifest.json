@@ -3,6 +3,8 @@
     {
       "leaves": [
         "references/cloud-jobs.md",
+        "references/feature-catalog-cloud.md",
+        "references/feature-catalog.md",
         "references/fetched-commits.md"
       ],
       "packet": "skilled-bot-cloud",
@@ -10,7 +12,9 @@
     },
     {
       "leaves": [
-        "references/bot-definition.md"
+        "references/bot-definition.md",
+        "references/feature-catalog-definition.md",
+        "references/feature-catalog.md"
       ],
       "packet": "skilled-bot-creation",
       "workflowMode": "skilled-bot-creation"
@@ -18,6 +22,16 @@
     {
       "leaves": [
         "references/approval-ladder.md",
+        "references/feature-catalog-conversations.md",
+        "references/feature-catalog-memory.md",
+        "references/feature-catalog-operator-loop-messages-and-tickets.md",
+        "references/feature-catalog-operator-loop-needs-you.md",
+        "references/feature-catalog-requests.md",
+        "references/feature-catalog-runs-control-and-results.md",
+        "references/feature-catalog-runs-running-a-bot.md",
+        "references/feature-catalog-skills.md",
+        "references/feature-catalog-vault.md",
+        "references/feature-catalog.md",
         "references/messaging-channels.md",
         "references/run-queue-and-answer.md"
       ],
@@ -26,6 +40,8 @@
     },
     {
       "leaves": [
+        "references/feature-catalog-scheduling.md",
+        "references/feature-catalog.md",
         "references/schedule-lifecycle.md"
       ],
       "packet": "skilled-bot-scheduling",
@@ -40,6 +56,8 @@
         "references/design-system/change-words.md",
         "references/design-system/folder-rule.md",
         "references/design-system/readme-template.md",
+        "references/feature-catalog-status.md",
+        "references/feature-catalog.md",
         "references/status-and-inbox.md",
         "references/terminal-screen.md"
       ],

@@ -1,7 +1,7 @@
 ---
 title: "BOT-362 -- Quiet hours and a repeat window"
 description: "This scenario holds a completed notice inside its quiet window, releases it with a drain after the window leaves the definition, and records a second run of the same news as a repeat."
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # BOT-362 -- Quiet hours and a repeat window
@@ -143,7 +143,7 @@ Every command's output with its exit, the two run ids, the three entry lines and
 | `.skilled/skills/system-skilled-bots/backend/lib/runner.ts` | Carries the delivery settings into the terminal delivery |
 | `.skilled/bin/bots.cjs` | Runs the release pass on a drain |
 | `.skilled/skills/system-skilled-bots/backend/tests/delivery.vitest.ts` | Automated coverage of the windows |
-| `.skilled/skills/system-skilled-bots/skilled-bot-execution/feature-catalog/operator-loop/run-delivery.md` | Describes the delivery contract |
+| `.skilled/skills/system-skilled-bots/skilled-bot-execution/references/feature-catalog-operator-loop-messages-and-tickets.md#run-delivery` | Describes the delivery contract |
 
 ---
 

@@ -1,7 +1,7 @@
 ---
 title: "BOT-120 -- The conversation draws over the whole terminal and the bots list opens in the place of the input"
 description: "This scenario proves that the conversation draws over the whole terminal with no header line, no bots panel, no open-bot tab row and no status bar, that the open question stands as a screen in the place of the input at 132x30 and 80x24, that the bots list opens in the place of the input with its own title row and key line, and that the frame keeps its edges under mono and ASCII."
-version: 1.0.18.0
+version: 1.0.19.0
 ---
 
 # BOT-120 -- The conversation draws over the whole terminal and the bots list opens in the place of the input
@@ -167,7 +167,7 @@ Copy the first rows and the last row at 132x30 and at 80x24, the question at lau
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `terminal-screen/crisp-panes.md` | Canonical per-feature execution contract |
-| [../../feature-catalog/terminal-screen/terminal-screen.md](../../feature-catalog/terminal-screen/terminal-screen.md) | Feature-catalog source describing the implementation contract |
+| [Terminal screen](../../references/feature-catalog-terminal-screen.md#terminal-screen) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

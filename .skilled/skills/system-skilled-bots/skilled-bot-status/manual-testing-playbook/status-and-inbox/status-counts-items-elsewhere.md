@@ -1,7 +1,7 @@
 ---
 title: "BOT-151 -- bots status --json counts the questions waiting in other repositories without naming them"
 description: "This scenario validates run control and recovery for `BOT-151`. It focuses on `checkout.waitingElsewhere` in the status payload counting open items per other identity of the same state root."
-version: 1.0.6.0
+version: 1.0.7.0
 ---
 
 # BOT-151 -- bots status --json counts the questions waiting in other repositories without naming them
@@ -131,7 +131,7 @@ The other run line with exit, the status exit and the three check lines.
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `status-and-inbox/status-counts-items-elsewhere.md` | Canonical per-feature execution contract |
-| [../../../skilled-bot-execution/feature-catalog/runs/run-control-and-recovery.md](../../../skilled-bot-execution/feature-catalog/runs/run-control-and-recovery.md) | Feature-catalog source describing the implementation contract |
+| [Run control and recovery](../../../skilled-bot-execution/references/feature-catalog-runs-control-and-results.md#run-control-and-recovery) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

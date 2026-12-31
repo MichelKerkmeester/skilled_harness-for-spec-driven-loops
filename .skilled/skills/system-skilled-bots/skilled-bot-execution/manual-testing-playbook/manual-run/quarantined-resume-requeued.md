@@ -1,7 +1,7 @@
 ---
 title: "BOT-197 -- A quarantined resume can be queued again"
 description: "This scenario runs the focused answer test and confirms a quarantined resume is requeued once with the same request id."
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # BOT-197 -- A quarantined resume can be queued again
@@ -94,7 +94,7 @@ Keep the focused test result and the block's exit line.
 |---|---|
 | `.skilled/skills/system-skilled-bots/backend/lib/answer.ts` | Checks for a live resume before deciding an answer is a duplicate |
 | `.skilled/skills/system-skilled-bots/backend/tests/answer.vitest.ts` | Simulates quarantine and asserts a same-id requeue |
-| [needs-you-answer.md](../../feature-catalog/operator-loop/needs-you-answer.md) | Needs-you answer catalog entry |
+| [Needs-you answer](../../references/feature-catalog-operator-loop-needs-you.md#needs-you-answer) | Needs-you answer catalog entry |
 
 ---
 

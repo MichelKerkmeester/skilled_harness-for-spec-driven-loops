@@ -1,7 +1,7 @@
 ---
 title: "BOT-237 -- Conversation hands a task to the server and asks how it went"
 description: "This scenario validates the cloud conversation path for `BOT-237`. It focuses on a person handing a task to the server and asking how it went, answered from the job state."
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # BOT-237 -- Conversation hands a task to the server and asks how it went
@@ -138,7 +138,7 @@ The full block output with every `exit=` line. The started line. The finished li
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `cloud-work/conversation-hands-task-to-server.md` | Canonical per-feature execution contract |
-| [cloud-agent-work.md](../../feature-catalog/cloud/cloud-agent-work.md) | Cloud agent work catalog entry |
+| [Cloud agent work](../../references/feature-catalog-cloud.md#cloud-agent-work) | Cloud agent work catalog entry |
 
 ### Implementation And Test Anchors
 

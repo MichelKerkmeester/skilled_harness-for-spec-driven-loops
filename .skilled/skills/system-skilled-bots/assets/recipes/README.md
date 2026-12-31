@@ -8,7 +8,7 @@ trigger_phrases:
   - "scheduled deep review recipe"
 importance_tier: normal
 contextType: general
-version: 1.0.16.0
+version: 1.0.17.0
 ---
 
 # Bot recipe gallery
@@ -135,4 +135,4 @@ The gate fills every recipe with its `samples` in a temp checkout and runs the d
 - [Bot template](../bot-template.txt): the blank definition a hand-written bot starts from.
 - [Bot definition reference](../../skilled-bot-creation/references/bot-definition.md): every field a `BOT.md` may carry and what the runtime does with it.
 - [Scripts README](../../scripts/README.md): the definition checker the gate runs on each filled recipe.
-- [Feature catalog](../../feature-catalog/feature-catalog.md): where the recipe gallery sits among the skill's features.
+- [Feature catalog](../../references/feature-catalog.md): where the recipe gallery sits among the skill's features.

@@ -1,7 +1,7 @@
 ---
 title: "BOT-212 -- Follow-up to a finished job"
 description: "This scenario validates `bots cloud tell` for `BOT-212`. It focuses on a refusal while the job works. It then focuses on a follow-up to the finished job on the same session."
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # BOT-212 -- Follow-up to a finished job
@@ -146,7 +146,7 @@ The started line. The refused tell with exit 2. The poll rows. Both `show` block
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `cloud-work/follow-up-to-a-finished-job.md` | Canonical per-feature execution contract |
-| [cloud-agent-work.md](../../feature-catalog/cloud/cloud-agent-work.md) | Cloud agent work catalog entry |
+| [Cloud agent work](../../references/feature-catalog-cloud.md#cloud-agent-work) | Cloud agent work catalog entry |
 
 ### Implementation And Test Anchors
 
