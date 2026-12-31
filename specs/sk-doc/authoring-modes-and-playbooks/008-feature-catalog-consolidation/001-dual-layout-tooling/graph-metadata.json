@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/001-dual-layout-tooling",
+  "spec_folder": "sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/001-dual-layout-tooling",
+  "parent_id": "sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "dual layout tooling",
+      "phase 1 dual layout tooling",
+      "dual layout tooling plan",
+      "dual layout tooling tasks",
+      "dual layout tooling acceptance criteria"
+    ],
+    "key_topics": [
+      "dual",
+      "layout",
+      "tooling",
+      "phase",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "catalog",
+      "contract",
+      "demands",
+      "one"
+    ],
+    "importance_tier": "normal",
+    "status": "draft",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      ".skilled/skills/sk-doc/sk-create-feature-catalog/scripts/validate_catalog_package.py",
+      ".skilled/skills/sk-doc/sk-create-feature-catalog/scripts/tests/test_validator_fixtures.py",
+      ".skilled/skills/sk-doc/shared/scripts/validate_document.py",
+      ".skilled/skills/system-spec-kit/runtime/cli/check-markdown-links.cjs",
+      ".skilled/skills/system-skilled-bots/scripts/capability-report.cjs",
+      ".skilled/skills/sk-doc/sk-create-feature-catalog/assets/feature-catalog-snippet-template.md",
+      ".skilled/skills/sk-doc/sk-create-feature-catalog/assets/feature-catalog-template.md",
+      ".skilled/skills/sk-doc/sk-create-feature-catalog/SKILL.md",
+      ".skilled/commands/create/assets/create-feature-catalog.yaml",
+      ".skilled/commands/create/assets/create-feature-catalog-presentation.txt",
+      ".skilled/commands/create/assets/tests/fixtures/emitted-name-contract.json",
+      ".skilled/skills/sk-doc/shared/scripts/check_no_hyphenated_catalog_content.py",
+      ".skilled/skills/system-cli-orchestration/cli-opencode/references/providers-and-models.md",
+      ".github/workflows/sk-doc-script-tests.yml"
+    ],
+    "entities": [],
+    "causal_summary": "The catalog contract demands one file per feature, and the validator, templates and create command all enforce it",
+    "created_at": "2026-12-31T12:20:47Z",
+    "last_save_at": "2026-12-31T14:59:48.858Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md"
+    ],
+    "source_fingerprint": "sha256:f3b05a13ea9eb65542f57a5ed072fc95843727da5f42fb7d320c388e53dff6be",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "ce6380490a3e1ecf64f28d6a382a0c2e3eff8873dd8efe2cf00c9033ac64aa63",
+      "plan.md": "a96d9d6ffa5f23359fba37ff5639edde848100bc06615bee5dd33a5f1a3a0fa2",
+      "tasks.md": "9c150f620fea6594b535a337d679c186b12328fb84f46710b7a9a421e702ed5e"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "specFolder": "sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/004-barter-copies-and-legacy-removal",
+  "description": "Phase 4: barter-copies-and-legacy-removal",
+  "keywords": [
+    "phase",
+    "barter-copies-and-legacy-removal"
+  ],
+  "lastUpdated": "2026-12-31T12:20:53.685Z",
+  "specId": "004",
+  "folderSlug": "barter-copies-and-legacy-removal",
+  "parentChain": [
+    "sk-doc",
+    "authoring-modes-and-playbooks",
+    "008-feature-catalog-consolidation"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

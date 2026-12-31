@@ -1,0 +1,19 @@
+{
+  "specFolder": "sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/005-benchmark-into-playbook",
+  "description": "Phase 5: benchmark-into-playbook",
+  "keywords": [
+    "phase",
+    "benchmark-into-playbook"
+  ],
+  "lastUpdated": "2026-12-31T14:19:49.616Z",
+  "specId": "005",
+  "folderSlug": "benchmark-into-playbook",
+  "parentChain": [
+    "sk-doc",
+    "authoring-modes-and-playbooks",
+    "008-feature-catalog-consolidation"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

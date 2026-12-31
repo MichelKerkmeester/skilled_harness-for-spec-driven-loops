@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/004-barter-copies-and-legacy-removal",
+  "spec_folder": "sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/004-barter-copies-and-legacy-removal",
+  "parent_id": "sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "barter copies and legacy removal",
+      "phase 4 barter copies and legacy removal",
+      "barter copies and legacy removal plan",
+      "barter copies and legacy removal tasks",
+      "barter copies and legacy removal acceptance criteria"
+    ],
+    "key_topics": [
+      "barter",
+      "copies",
+      "legacy",
+      "removal",
+      "phase",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "product",
+      "owner",
+      "document"
+    ],
+    "importance_tier": "normal",
+    "status": "draft",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      ".skilled/skills/sk-doc/sk-create-feature-catalog/references/common-pitfalls.md"
+    ],
+    "entities": [],
+    "causal_summary": "Product Owner and Document Writer track 414 catalog files, nearly all copied from Skilled",
+    "created_at": "2026-12-31T12:20:52Z",
+    "last_save_at": "2026-12-31T14:24:16.106Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md"
+    ],
+    "source_fingerprint": "sha256:f26e913404c70e1a33cb3d40d9af9e03fd2ec5bf14ab8c87fca065651e31b633",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "f57beea881affd6b903caed3e4cbcb155159dc63aad0c0373b61e049710386c8",
+      "plan.md": "33411491227a5afbec9357853d0ce6e08f8a36c11ed941941c586af1258af7e6",
+      "tasks.md": "bee0f0885ac579ba9d6920b750cfd91d7eeaef755fc22208f6f97f5c337d0cde"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

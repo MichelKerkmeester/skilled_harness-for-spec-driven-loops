@@ -1,0 +1,149 @@
+---
+title: "Feature Specification: Store each feature catalog category as one file instead of one file per feature"
+description: "Skilled feature catalogs take one file per category instead of one file per feature, and the Barter copies follow."
+trigger_phrases:
+  - "feature catalog consolidation phase parent spec"
+importance_tier: "important"
+contextType: "implementation"
+_memory:
+  continuity:
+    packet_pointer: "sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation"
+    last_updated_at: "2026-04-11T00:00:00Z"
+    last_updated_by: "template-author"
+    recent_action: "Phase parent created, child phases own continuity"
+    next_safe_action: "Plan or resume a child phase folder"
+    blockers: []
+    key_files: []
+    session_dedup:
+      fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      session_id: "template-session"
+      parent_session_id: null
+    completion_pct: 0
+    open_questions: []
+    answered_questions: []
+---
+<!-- SPECKIT_TEMPLATE_SOURCE: phase-parent-spec | v2.3 -->
+
+<!-- SPECKIT_LEVEL: 2 -->
+<!-- CONTENT DISCIPLINE: PHASE PARENT
+  FORBIDDEN content (do NOT author at phase-parent level):
+    - merge/migration/consolidation narratives (consolidate*, merged from, renamed from, collapsed, X→Y, reorganization history)
+    - migrated from, ported from, originally in
+    - heavy docs: plan.md, tasks.md, decision-record.md, implementation-summary.md — these belong in child phase folders only
+  REQUIRED content (MUST author at phase-parent level):
+    - Root purpose: what problem does this entire phased decomposition solve?
+    - Sub-phase list: which child phase folders exist and what each one does
+    - What needs done: the high-level outcome the phases work toward
+-->
+
+# Feature Specification: Store each feature catalog category as one file instead of one file per feature
+
+<!-- ANCHOR:metadata -->
+## 1. METADATA
+
+| Field | Value |
+|-------|-------|
+| **Level** | 2 |
+| **Priority** | P1 |
+| **Status** | Draft |
+| **Created** | 2026-12-31 |
+| **Branch** | `main` |
+| **Parent Spec** | `../spec.md` |
+| **Parent Packet** | scaffold/008-feature-catalog-consolidation |
+| **Predecessor** | 007-playbook-run-recording |
+| **Successor** | None |
+| **Handoff Criteria** | All four phases close and Michel approved the pilot |
+<!-- /ANCHOR:metadata -->
+
+---
+
+<!-- ANCHOR:problem -->
+## 2. PROBLEM & PURPOSE
+
+### Problem Statement
+Skilled holds 681 catalog files for 651 features. About four in five catalog sessions maintain them and few only read them, each title and description lives in two places, and two Barter systems copy the same files.
+
+### Purpose
+Keep every documented feature while Skilled carries 169 catalog files instead of 681.
+
+> **Phase-parent note:** This spec.md is the ONLY authored document at the parent level. All detailed planning, task breakdowns, checklists, and decisions live in the child phase folders listed in the Phase Documentation Map below. This keeps the parent from drifting stale as phases execute and pivot.
+<!-- /ANCHOR:problem -->
+
+---
+
+<!-- ANCHOR:scope -->
+## 3. SCOPE
+
+### In Scope
+- The catalog contract, its validator, templates and create command
+- All 30 catalogs under `.skilled/skills`
+- Links, tests, routers and generated files that name catalog paths
+- The vendored copies in Product Owner and Document Writer
+- The catalog moves from its own `feature-catalog/` folder into the skill's `references/` folder, on the operator's word of 2026-12-31
+- Each `benchmark/` folder moves into its playbook as `z_benchmark/`
+- The `sk-create-feature-catalog` mode becomes part of `sk-create-skill` after the rollout, as proposed by the operator on 2026-12-31. `/create:feature-catalog` stays as the entry point, and it still serves catalogs of apps that are not skills
+
+### Out of Scope
+- Changing what a catalog says about a feature
+- What a playbook scenario says, apart from its catalog links
+- Catalogs owned by the Transcriber, Media Editor, Sync Loop, Proton and HolyArrs
+
+### Files to Change
+| File Path | Change Type | Phase | Description |
+|-----------|-------------|-------|-------------|
+| `.skilled/skills/sk-doc/sk-create-feature-catalog/` | Modify | 1, 2, 3 | Contract, validator, converter |
+| `.skilled/skills/*/feature-catalog/` | Modify | 2, 3 | One file per category |
+| `AI Systems/Barter - */mcp-*/` | Modify | 4 | Vendor sync output |
+<!-- /ANCHOR:scope -->
+
+---
+
+<!-- ANCHOR:phase-map -->
+## PHASE DOCUMENTATION MAP
+
+> This spec uses phased decomposition. Each phase is an independently executable child spec folder. All implementation details (plan, tasks, checklist, decisions, continuity) live inside the phase children.
+
+| Phase | Folder | Focus | Status |
+|-------|--------|-------|--------|
+| 1 | 001-dual-layout-tooling/ | Gate, templates and readers accept both layouts | Pending |
+| 2 | 002-converter-and-clickup-pilot/ | Converter with a loss check, ClickUp from 118 to 16 files, approval | Pending |
+| 3 | 003-skilled-rollout/ | The other 29 catalogs in five batches | Pending |
+| 4 | 004-barter-copies-and-legacy-removal/ | Two Barter systems sync, old layout text goes | Pending |
+| 5 | 005-benchmark-into-playbook/ | Benchmark output moves into z_benchmark of each playbook | Pending |
+| 6 | 006-merge-into-create-skill/ | The catalog mode becomes part of sk-create-skill, the command stays | Pending |
+| 7 | 007-loop-finish-the-feature-catalog/ | The loop that builds, checks and lands phases 1 to 6 | Pending |
+
+### Phase Transition Rules
+
+- Each phase MUST pass `validate.sh` independently before the next phase begins
+- Parent spec tracks aggregate progress via this map
+- Use `/speckit:resume [parent-folder]/[NNN-phase]/` to resume a specific phase
+- Run `validate.sh --recursive` on parent to validate all phases as integrated unit
+
+### Phase Handoff Criteria
+
+| From | To | Criteria | Verification |
+|------|-----|----------|--------------|
+| 001-dual-layout-tooling | 002-converter-and-clickup-pilot | The validator passes every package in both layouts and the link checker fails on a missing heading | Phase 3 tasks in `001-dual-layout-tooling/tasks.md` |
+| 002-converter-and-clickup-pilot | 003-skilled-rollout | The ClickUp catalog is converted, the loss check prints 0 missing, and Michel approves the result | Phase 3 tasks in `002-converter-and-clickup-pilot/tasks.md` |
+| 003-skilled-rollout | 004-barter-copies-and-legacy-removal | All 30 packages pass, the catalog count is 169, and the public export still withholds the factory | Phase 3 tasks in `003-skilled-rollout/tasks.md` |
+| 004-barter-copies-and-legacy-removal | 005-benchmark-into-playbook | The previous phase has landed and its closing checks passed | Phase 3 tasks of the previous phase |
+| 005-benchmark-into-playbook | 006-merge-into-create-skill | The previous phase has landed and its closing checks passed | Phase 3 tasks of the previous phase |
+| 006-merge-into-create-skill | 007-loop-finish-the-feature-catalog | The previous phase has landed and its closing checks passed | Phase 3 tasks of the previous phase |
+<!-- /ANCHOR:phase-map -->
+
+---
+
+<!-- ANCHOR:questions -->
+## 4. OPEN QUESTIONS
+
+None. The pilot approval is a gate in phase 2, not an open question.
+<!-- /ANCHOR:questions -->
+
+---
+
+## RELATED DOCUMENTS
+
+- **Phase children**: See sub-folders `[0-9][0-9][0-9]-*/` for per-phase spec.md, plan.md, tasks.md
+- **Parent Spec**: See `../spec.md`
+- **Graph Metadata**: See `graph-metadata.json` for `derived.last_active_child_id` pointer
