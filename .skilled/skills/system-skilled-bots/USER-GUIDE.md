@@ -6,7 +6,7 @@ trigger_phrases:
   - "how do i use skilled bots"
   - "bots terminal app and messaging clients"
   - "bots loops and workflows"
-version: 1.2.190.0
+version: 1.2.191.0
 ---
 
 # Skilled Bots User Guide
@@ -1125,13 +1125,13 @@ The job starts from the repository of the current folder. Name another one with 
 
 `start` takes no task as an argument, because your shell would read signs in it. It prints `started <job> (<session>). Run bots cloud list to follow it.` When the Mac checkout has uncommitted changes, `start` also prints a note that they do not go along. An agent on the server sees one commit and no older history. The server has no GitHub login.
 
-**Give a job your packages and extensions.** A job copy holds only what git tracks. Track a file `.bots-cloud-setup.sh` at the root of the repository and `start` runs it with `bash` in each new copy, before the agent begins. Let it install packages, git hooks, plugins and extensions, and let it exit with 1 when a part fails. The one of Skilled is an example.
+**Give a job your packages and extensions.** A job copy holds only what git tracks. Track a file `.bots-cloud-setup.sh` at the root of the repository and `start` runs it with `bash` in each new copy, before the agent begins. Let it install packages, git hooks, plugins and extensions, and let it exit with 1 when a part fails. The one of Skilled is an example: `.skilled/.bots/cloud-setup.sh`. `start` also finds it there, when your root has none and `.skilled` is no link.
 
 - A setup that passes also gives the agent the MCP servers of `.mcp.json`. Without the file the agent gets none.
 - A setup that fails or runs past ten minutes does not stop the job. `start` prints a note, `list` shows `(setup failed)`, `show` prints the last lines and the agent is told.
 - `start` waits for the setup, so it takes that much longer. `list` shows `starting` until then.
 - `remove` does not name the ignored files the setup made as lost work, also when their content changed later. It names each new file in such a folder, except under `node_modules`.
-- Hooks and tools can write their own state files while the agent works. List those in a tracked file `.bots-cloud-throwaway`, in the form of a `.gitignore`, and `remove` does not name them. It takes the list from the commit the job started at and only leaves out files that git ignores. Never list a folder that can hold work. As in any `.gitignore`, a `!` line cannot bring back a file inside a listed folder.
+- Hooks and tools can write their own state files while the agent works. List those in a tracked file `.bots-cloud-throwaway`, in the form of a `.gitignore`, and `remove` does not name them. The list can stand in `.skilled/.bots/cloud-throwaway` too. `remove` takes it from the commit the job started at and only leaves out files that git ignores. Never list a folder that can hold work. As in any `.gitignore`, a `!` line cannot bring back a file inside a listed folder.
 - With its hooks in place a project can ask the agent a question before it writes, and the job then waits as `asks`. Put the answer in the task when you know it. In Skilled that is the spec folder.
 - Whatever the setup leaves running in the background ends with it.
 - Codex keeps the hooks of the project off, because a person approves them for each folder.

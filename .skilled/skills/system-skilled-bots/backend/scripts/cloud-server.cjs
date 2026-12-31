@@ -49,10 +49,11 @@ const SESSION_POLL_MS = 200;
 const CLAUDE_TIMEOUT_MS = 30_000;
 const AUTH_TIMEOUT_MS = 15_000;
 const OUTPUT_CAP_BYTES = 1024 * 1024;
-// A project that tracks this file gets it run in each new copy, before the session.
-const SETUP_FILE = '.bots-cloud-setup.sh';
+// A project that tracks one of these files gets it run in each new copy, before the session.
+// The first one found counts, so a file in the root wins over one in a copied Skilled tree.
+const SETUP_FILES = ['.bots-cloud-setup.sh', '.skilled/.bots/cloud-setup.sh'];
 // Names the ignored files of a project that a removal need not mention, in the form of a .gitignore.
-const THROWAWAY_FILE = '.bots-cloud-throwaway';
+const THROWAWAY_FILES = ['.bots-cloud-throwaway', '.skilled/.bots/cloud-throwaway'];
 const SETUP_LIMIT_MS = 600_000;
 const askedSetupMs = Number(process.env.SKILLED_BOTS_CLOUD_SETUP_TIMEOUT_MS);
 const SETUP_TIMEOUT_MS = askedSetupMs > 0 ? Math.min(askedSetupMs, SETUP_LIMIT_MS) : SETUP_LIMIT_MS;
@@ -1377,18 +1378,19 @@ function parseStartHeader(stdin, announced) {
  * that exist afterwards are written down for the removal.
  */
 async function runSetup(job, folder) {
-  let info;
-  try { info = fs.lstatSync(path.join(folder, SETUP_FILE)); } catch { return null; }
+  // git does not follow a linked folder, so the setup of a linked Skilled tree never runs here.
+  const setupFile = SETUP_FILES.find((name) => git(folder, ['ls-files', '--error-unmatch', '--', name]).status === 0);
+  if (!setupFile) return null;
   let log;
   try { log = fs.openSync(jobSetupLogPath(job), 'w', 0o600); } catch { return 'failed'; }
   const say = (line) => { try { fs.writeSync(log, `${line}\n`); } catch { /* A full disk must not stop the job. */ } };
   try {
-    if (!info.isFile()) {
-      say(`${SETUP_FILE} is not a regular file, so it was not run.`);
+    if (!fs.lstatSync(path.join(folder, setupFile)).isFile()) {
+      say(`${setupFile} is not a regular file, so it was not run.`);
       return 'failed';
     }
     const passed = await new Promise((resolve) => {
-      const child = spawn('bash', [SETUP_FILE], { cwd: folder, detached: true, stdio: ['ignore', log, log] });
+      const child = spawn('bash', [setupFile], { cwd: folder, detached: true, stdio: ['ignore', log, log] });
       const endGroup = () => { try { process.kill(-child.pid, 'SIGKILL'); } catch { /* Nothing of it runs. */ } };
       const timer = setTimeout(() => {
         endGroup();
@@ -1420,8 +1422,8 @@ async function runSetup(job, folder) {
  */
 function withoutThrowaway(folder, baseCommit, entries) {
   if (!entries.some((entry) => entry.status === '!!')) return entries;
-  const list = git(folder, ['show', `${baseCommit}:${THROWAWAY_FILE}`]);
-  if (list.status !== 0) return entries;
+  const list = THROWAWAY_FILES.map((name) => git(folder, ['show', `${baseCommit}:${name}`])).find((shown) => shown.status === 0);
+  if (!list) return entries;
   const patterns = list.stdout.split(/\r?\n/).filter((line) => line.trim() !== '' && !line.startsWith('#'));
   if (patterns.length === 0) return entries;
   const found = git(folder, ['ls-files', '-z', '--others', '--ignored', ...patterns.map((pattern) => `--exclude=${pattern}`)]);

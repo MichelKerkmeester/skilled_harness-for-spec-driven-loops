@@ -41,7 +41,7 @@ Frozen choices. Changing one is an amendment.
 
 | ID | Decision |
 |----|----------|
-| D1 | The project says what a copy needs, in its tracked file `.bots-cloud-setup.sh`. The bots skill names no package of a project. |
+| D1 | The project says what a copy needs, in its tracked file `.bots-cloud-setup.sh` or `.skilled/.bots/cloud-setup.sh`. The bots skill names no package of a project. |
 | D2 | A failed setup never stops a job. It is named to the operator and to the agent. |
 | D3 | Project servers start only after a setup that passed. |
 | D4 | What the setup made is no lost work, and neither is an installed package. Neither is an ignored file the project lists in its tracked `.bots-cloud-throwaway`, read from the commit the job started at. Every other ignored file that came later is. |
@@ -78,6 +78,7 @@ and findings belong here.
 | Trials by hand | Done | `scratch/setup-trial.txt` |
 | Code and cases | On main | Commit e60703352c9 |
 | D4 amended | Decided | Operator, 2026-12-29, to "May a project list files that `bots cloud remove` ignores?": "Yes, add the list (Recommended)" |
+| D1 amended | Decided | Operator, 2026-12-31: "they shouldnt be in repo root", then "Inside skilled subfolder" and "Where all skilled stuff reside". The two files of Skilled moved to `.skilled/.bots/`. A file in the root still wins, and a linked Skilled tree is never read |
 | Live jobs | Passed | `scratch/live-setup.txt`. Two faults were repaired in 9b9f34316ef and the last job shows both repairs |
 | Whole suites | Passed | Commit a24b05d234a: 6846 tests on d357c77769a, then the 48 connection cases on a24b27e17e3 on the Mac and 6901 tests on d357c77769a in four parts, then the 48 connection cases on a24b27e17e3 and the capture case eight times on a24b05d234a on Linux, 0 failed |
 

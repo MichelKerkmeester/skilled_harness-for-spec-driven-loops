@@ -15,7 +15,7 @@ _memory:
     packet_purpose: "Purpose: An agent in a job copy on the server works with the same packages, hooks, plugins and extensions as an agent in the checkout on the Mac."
     blockers: []
     key_files:
-      - ".bots-cloud-throwaway"
+      - ".skilled/.bots/cloud-throwaway"
       - ".skilled/skills/system-skilled-bots/backend/scripts/cloud-server.cjs"
       - "specs/system-skilled-bots/014-bots-server-hosting/021-same-extensions/scratch/live-setup.txt"
     session_dedup:
@@ -66,7 +66,7 @@ A project says what a copy needs in its tracked file `.bots-cloud-setup.sh`. `bo
 
 | File | Action | Purpose |
 |------|--------|---------|
-| `.bots-cloud-setup.sh` | Created | Installs what a copy of this repository needs |
+| `.skilled/.bots/cloud-setup.sh` | Created | Installs what a copy of this repository needs. It stood in the root as `.bots-cloud-setup.sh` until 2026-12-31 |
 | `backend/scripts/cloud-server.cjs` of the bots skill | Modified | Runs the setup, notes its result and what it made |
 | `backend/lib/cloud.ts` of the bots skill | Modified | Shows a failed setup and waits up to 45 minutes for a start |
 | `backend/tests/cloud.vitest.ts` of the bots skill | Modified | Five cases for the setup |

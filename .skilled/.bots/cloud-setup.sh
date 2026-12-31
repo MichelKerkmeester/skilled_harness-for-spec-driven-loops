@@ -9,10 +9,10 @@
 # before the session begins. A part that fails is named, the other parts
 # still run, and the exit code is 1.
 #
-# Usage: bash .bots-cloud-setup.sh
+# Usage: bash .skilled/.bots/cloud-setup.sh
 
 set -euo pipefail
-cd "$(dirname "${BASH_SOURCE[0]}")"
+cd "$(dirname "${BASH_SOURCE[0]}")/../.."
 
 BUN_VERSION=1.3.9
 CODE_MODE=.skilled/skills/mcp-code-mode/mcp-server

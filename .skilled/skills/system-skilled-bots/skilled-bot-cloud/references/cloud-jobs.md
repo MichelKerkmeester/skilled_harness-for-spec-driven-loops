@@ -7,7 +7,7 @@ trigger_phrases:
   - "what is running on the server"
 importance_tier: normal
 contextType: reference
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # Cloud Jobs
@@ -51,7 +51,7 @@ Every form of `bots cloud` is refused inside a bot run.
 
 A job id is lowercase letters, digits and hyphens. The ssh target lives in one owner-only settings file on the Mac, never in a tracked file. While the encrypted folder on the server is locked, every command says so and names the unlock step. Report that line and leave the unlock to the operator.
 
-A project that tracks `.bots-cloud-setup.sh` at its root gets it run in each new copy, before the session and for ten minutes at most. It installs packages, git hooks, plugins and extensions. A setup that passed also lets the MCP servers of `.mcp.json` in. Without the file or after a failed setup the job has none, because nobody on the server could approve them. A failed setup does not stop the job: `start` prints a note, `list` shows `(setup failed)` and `show` prints its last lines. Report that to the operator, because packages or extensions can be missing.
+A project that tracks `.bots-cloud-setup.sh` at its root gets it run in each new copy, before the session and for ten minutes at most. It installs packages, git hooks, plugins and extensions. A setup that passed also lets the MCP servers of `.mcp.json` in. Without the file or after a failed setup the job has none, because nobody on the server could approve them. Skilled keeps its own two files in `.skilled/.bots/`, as `cloud-setup.sh` and `cloud-throwaway`. They count when the root has none. A failed setup does not stop the job: `start` prints a note, `list` shows `(setup failed)` and `show` prints its last lines. Report that to the operator, because packages or extensions can be missing.
 
 With its hooks in place a project can ask a question before the first write, and the job then reads `asks`. When the operator gave the answer already, such as the spec folder, write it in the task.
 

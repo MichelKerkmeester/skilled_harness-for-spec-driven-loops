@@ -13,7 +13,7 @@ import { randomBytes } from 'node:crypto';
 import { chmodSync, closeSync, existsSync, lstatSync, mkdirSync, openSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, statSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { DatabaseSync } from 'node:sqlite';
-import { join, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { gunzipSync } from 'node:zlib';
 
 import { afterEach, describe, expect, it } from 'vitest';
@@ -1093,8 +1093,9 @@ esac
 
 describe('the setup of a job copy', () => {
   /** Commits a setup script, so a start sends it along. */
-  function commitSetup(world: CloudWorld, body: string, files: Record<string, string> = {}): void {
-    for (const [name, text] of Object.entries({ '.bots-cloud-setup.sh': body, '.gitignore': 'made/\ncache.db\nlater.log\n', ...files })) {
+  function commitSetup(world: CloudWorld, body: string, files: Record<string, string> = {}, setupFile = '.bots-cloud-setup.sh'): void {
+    for (const [name, text] of Object.entries({ [setupFile]: body, '.gitignore': 'made/\ncache.db\nlater.log\n', ...files })) {
+      mkdirSync(dirname(join(world.macRepo, name)), { recursive: true });
       writeFileSync(join(world.macRepo, name), text);
     }
     gitIn(world.macRepo, ['add', '.'], world.gitEnv);
@@ -1136,20 +1137,20 @@ describe('the setup of a job copy', () => {
 
   it('leaves the throwaway files of the project out of a removal and still names all other work', async () => {
     const { world } = await storedWorld();
-    commitSetup(world, 'true\n', { '.gitignore': 'state/\nmixed/\n*.log\n', '.bots-cloud-throwaway': '# hooks write these\nstate/\nmixed/*.tmp\nhook.log\ntwin.log\nfree.txt\n' });
+    commitSetup(world, 'true\n', { '.gitignore': 'state/\nmixed/\n*.log\n', '.skilled/.bots/cloud-throwaway': '# hooks write these\nstate/\nmixed/*.tmp\nhook.log\ntwin.log\nfree.txt\n' });
     const result = await run(world, { action: 'start', options: { name: 'demo-1' } }, { runOptions: { input: 'work' } });
     expect(result.code, result.stdout + result.stderr).toBe(0);
     const folder = jobFolderOf(world, 'demo-1');
     for (const dir of ['state', 'mixed']) mkdirSync(join(folder, dir));
     for (const name of ['state/a.json', 'mixed/a.tmp', 'mixed/notes.md', 'hook.log', 'twin.log', 'tw\u0001in.log', 'free.txt', 'other.log']) writeFileSync(join(folder, name), 'x\n');
     // A session cannot widen the list, because the commit it started at decides.
-    writeFileSync(join(folder, '.bots-cloud-throwaway'), '*\n');
+    writeFileSync(join(folder, '.skilled/.bots/cloud-throwaway'), '*\n');
     const refused = await run(world, { action: 'remove', target: 'demo-1' });
     expect(refused.code).toBe(2);
     expect(refused.stderr).not.toContain('state/');
     expect(refused.stderr).not.toContain('hook.log');
-    for (const kept of ['ignored folder mixed/', 'ignored file twin.log', 'uncommitted file free.txt', 'ignored file other.log', 'uncommitted file .bots-cloud-throwaway']) expect(refused.stderr).toContain(kept);
-    gitIn(folder, ['checkout', '-q', '--', '.bots-cloud-throwaway'], world.gitEnv);
+    for (const kept of ['ignored folder mixed/', 'ignored file twin.log', 'uncommitted file free.txt', 'ignored file other.log', 'uncommitted file .skilled/.bots/cloud-throwaway']) expect(refused.stderr).toContain(kept);
+    gitIn(folder, ['checkout', '-q', '--', '.skilled/.bots/cloud-throwaway'], world.gitEnv);
     for (const name of ['mixed/notes.md', 'tw\u0001in.log', 'free.txt', 'other.log']) unlinkSync(join(folder, name));
     const removed = await run(world, { action: 'remove', target: 'demo-1' });
     expect(removed.code, removed.stderr).toBe(0);
@@ -1180,9 +1181,9 @@ describe('the setup of a job copy', () => {
     expect(shown.stdout).toContain('reason setup failed\nlast lines of the setup:\nfirst\nnpm broke');
   });
 
-  it('ends what a passed setup left running before the session starts', async () => {
+  it('runs a setup from the Skilled folder and ends what it left running before the session starts', async () => {
     const { world } = await storedWorld();
-    commitSetup(world, 'mkdir made; (sleep 2; echo late > made/late) &\n');
+    commitSetup(world, 'mkdir made; (sleep 2; echo late > made/late) &\n', {}, '.skilled/.bots/cloud-setup.sh');
     const result = await run(world, { action: 'start', options: { name: 'demo-1' } }, { runOptions: { input: 'work' } });
     expect(result.code, result.stdout + result.stderr).toBe(0);
     expect(recordOf(world, 'demo-1').setup).toBe('ok');
