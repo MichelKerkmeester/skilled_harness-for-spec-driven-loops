@@ -967,6 +967,27 @@ function afterIds(list, ownId, mergeMap) {
   return out;
 }
 
+// The page follows the order from item to item, so it gets only ids that stand on
+// the board and no circle: the wait that would close a circle is left out. The
+// runner already refuses such a loop table, and its items say so.
+function cleanOrder(items) {
+  const byId = new Map(items.map((item) => [item.id, item]));
+  const done = new Set();
+  const open = new Set();
+  const visit = (item) => {
+    open.add(item.id);
+    item.after = item.after.filter((id) => {
+      if (!byId.has(id) || open.has(id)) return false;
+      if (!done.has(id)) visit(byId.get(id));
+      return true;
+    });
+    open.delete(item.id);
+    done.add(item.id);
+  };
+  for (const item of items) if (!done.has(item.id)) visit(item);
+  return byId;
+}
+
 function makeRow(ctx, id, decided, dir, shape) {
   const entry = noteOf(ctx.notes, id);
   const written = typeof entry.note === 'string' && entry.note.trim() ? entry.note : '';
@@ -1210,12 +1231,17 @@ function assemble(ctx, walk) {
     }
   }
 
-  // Loop items that decide a phase replace its own record. A numbered folder
-  // below the phase is a part of it, read from its own records, never an item;
-  // the state of a part never moves the state of its phase.
+  // Loop items that decide a phase replace the state of its own record. The boxes
+  // that record leaves open still count on a done phase. A numbered folder
+  // below the phase is a part of it, read from its own records, never an item; the
+  // state of a part never moves the state of its phase.
   for (const phase of walk.phases) {
     const deciders = phase.deciders.length > 0 ? phase.deciders : [phaseRecord(ctx, phase.dir)];
-    const decided = combineDeciders(deciders);
+    const decided = { ...combineDeciders(deciders) };
+    if (phase.deciders.length > 0 && decided.state === 'done') {
+      const left = (decided.open || 0) + (phaseRecord(ctx, phase.dir).open || 0);
+      if (left > 0) decided.open = left;
+    }
     const after = [];
     const agents = phase.agents;
     for (const merge of phase.merges) {
@@ -1262,13 +1288,15 @@ function assemble(ctx, walk) {
     }
   }
 
-  events.sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0));
+  const byId = cleanOrder(walk.groups.flatMap((group) => group.items));
+  const history = events.filter((event) => byId.has(event.id));
+  history.sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0));
 
   const filled = walk.groups.filter((group) => group.items.length > 0);
   const has = (kind) => filled.some((group) => group.kind === kind);
   const kind = has('loop') ? (has('phase') ? 'loop and goals' : 'loop') : 'goals';
   const phases = walk.phases.map((phase) => ({ id: phase.id, name: path.basename(phase.dir) }));
-  return { kind, phases, groups: filled.map(({ id, title, path: folder, items }) => ({ id, title, path: folder, items })), events };
+  return { kind, phases, groups: filled.map(({ id, title, path: folder, items }) => ({ id, title, path: folder, items })), events: history };
 }
 
 function includeDirs(include, base) {

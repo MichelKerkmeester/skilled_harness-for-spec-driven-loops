@@ -730,6 +730,39 @@ case_('[merge] a row that works on a phase is one item with it', async () => {
   }
 });
 
+case_('[merge] the page gets no circle, no missing id, and the open boxes of a merged phase', async () => {
+  const dir = space();
+  try {
+    const row = (id, after) => '| ' + id + ' | ' + after + ' | local agent | yes | the file stands | test -f done/x |\n';
+    const r = await repo(dir, {
+      [P + '/spec.md']: spec('Import loop', 'In Progress'),
+      [P + '/goal.md']: listGoal,
+      [P + '/loop.md']: LOOP_HEAD + row('alpha', 'beta') + row('beta', 'alpha') + row('gamma', 'no-such-row')
+    });
+    const d = readBoard(path.join(r, P), { notes: {}, repoRoot: r });
+    const waits = itemsOf(d).map((i) => i.id + '<' + i.after.join());
+    assert.deepStrictEqual(waits, ['alpha<beta', 'beta<', 'gamma<'], 'the wait that closes a circle and the missing id are left out');
+
+    const done = await repo(path.join(dir, 'two'), {
+      [P + '/spec.md']: spec('Import loop', 'In Progress'),
+      [P + '/goal.md']: listGoal,
+      [P + '/loop.md']: LOOP_HEAD + row('build-110', ''),
+      ...phase(P + '/110-other', 'Other', 'Complete'),
+      [P + '/110-other/tasks.md']: '# Tasks: x\n\n- [x] T001 Do it\n- [ ] T002 Do it\n'
+    });
+    const packet = path.join(done, P);
+    await loopOk(done, packet, 'rebind', '--no-review');
+    await loopOk(done, packet, 'next');
+    fs.mkdirSync(path.join(done, 'done'));
+    fs.writeFileSync(path.join(done, 'done', 'x'), '');
+    await loopOk(done, packet, 'record', '--item', 'build-110', '--run');
+    const other = item(readBoard(packet, { notes: {}, repoRoot: done }), '110');
+    assert.deepStrictEqual([other.state, other.open], ['done', 1], JSON.stringify(other));
+  } finally {
+    gone(dir);
+  }
+});
+
 case_('[merge] when the runner refuses, the own record of the phase decides', async () => {
   const dir = space();
   try {
