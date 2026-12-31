@@ -1,7 +1,7 @@
 ---
 title: "DLM-023 -- A changed contract is refused without a new approval"
 description: "This negative scenario validates that an edited loop.md after the approval pin is refused as Contract refused, with no new rebind row, no dispatch and no state change."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # DLM-023 -- A changed contract is refused without a new approval
@@ -106,7 +106,7 @@ Operators run the exact prompt and command sequence for `DLM-023` and confirm th
 
 The scratch and evidence directories are outside the repository.
 
-2. Run the `save results:` command the runner prints last. Add `--reports .skilled/skills/system-deep-loop/benchmark/reports` so the run lands in the hub report tree.
+2. Run the `save results:` command the runner prints last. Add `--reports .skilled/skills/system-deep-loop/manual-testing-playbook/z_benchmark/reports` so the run lands in the hub report tree.
 
 ### Expected
 

@@ -2,7 +2,7 @@
 title: "mcp-bladebro: Feature Catalog"
 description: "Unified reference combining the complete feature inventory and current-reality reference for the mcp-bladebro mode: the CLI and MCP transports, the agent browser, the real-browser lanes, install and health, and the limits and safety gates."
 last_updated: "2026-12-26"
-version: 1.0.6.0
+version: 1.0.7.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -20,7 +20,7 @@ This document combines the current feature inventory for the `mcp-bladebro` mode
 
 Use this catalog as the canonical inventory for the live `mcp-bladebro` surface. The numbered sections below group the mode by capability area, so a reader can move from a top-level summary into a category file without losing the lane and safety context.
 
-Every entry is pinned to Bladebro v4.8.2. The behavior comes from the packet's `SKILL.md` and `references/`, which follow the upstream documentation, and the current reality comes from the recorded runs in `benchmark/reports/`. Execution detail, such as exact commands, expected signals and pass or fail criteria, lives in the [manual testing playbook](../manual-testing-playbook/manual-testing-playbook.md).
+Every entry is pinned to Bladebro v4.8.2. The behavior comes from the packet's `SKILL.md` and `references/`, which follow the upstream documentation, and the current reality comes from the recorded runs in `manual-testing-playbook/z_benchmark/reports/`. Execution detail, such as exact commands, expected signals and pass or fail criteria, lives in the [manual testing playbook](../manual-testing-playbook/manual-testing-playbook.md).
 
 Bladebro exposes five tools, `act`, `see`, `state`, `run` and `vision`, through two transports that share the same handlers. The CLI is the default. `bladebro mcp` through Code Mode is the fallback. The owned agent browser is the default lane, and the real-browser `rb` lanes run only on an explicit operator request. The installed `bladebro help` also lists commands this packet does not document, such as `nav`, `audit`, `audio`, `hermes` and `update`. They stay out of this catalog until the packet covers them.
 

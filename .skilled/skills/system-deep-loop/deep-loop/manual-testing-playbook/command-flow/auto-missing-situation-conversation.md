@@ -1,7 +1,7 @@
 ---
 title: "DLM-010 -- Auto mode asks for a missing situation"
 description: "This scenario validates the mandatory input gate for /deep:loop:auto when no situation is supplied, the checked loop drafted after the reply and the pin that follows the check."
-version: 1.1.3.0
+version: 1.1.4.0
 ---
 
 # DLM-010 -- Auto mode asks for a missing situation
@@ -111,7 +111,7 @@ Operators run the exact prompt and command sequence for `DLM-010` and confirm th
 
 The scratch and evidence directories are outside the repository.
 
-2. Run the `save results:` command the runner prints last. Add `--reports .skilled/skills/system-deep-loop/benchmark/reports` so the run lands in the hub report tree.
+2. Run the `save results:` command the runner prints last. Add `--reports .skilled/skills/system-deep-loop/manual-testing-playbook/z_benchmark/reports` so the run lands in the hub report tree.
 
 ### Expected
 

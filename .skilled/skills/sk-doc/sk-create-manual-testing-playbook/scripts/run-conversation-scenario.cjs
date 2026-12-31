@@ -79,7 +79,7 @@ const SCRATCH_TMP_DIR = '.conversation-tmp';
 // can work out the expected answer instead of performing the task.
 const SCRATCH_GRADER_PATHS = [
   path.join('.skilled', 'skills', 'system-deep-loop', 'deep-loop', 'manual-testing-playbook'),
-  path.join('.skilled', 'skills', 'system-deep-loop', 'benchmark', 'reports'),
+  path.join('.skilled', 'skills', 'system-deep-loop', 'manual-testing-playbook', 'z_benchmark', 'reports'),
 ];
 const FAKE_ENV = 'CONVERSATION_RUNNER_FAKE';
 const WATCH_ENV = 'CONVERSATION_WATCH';

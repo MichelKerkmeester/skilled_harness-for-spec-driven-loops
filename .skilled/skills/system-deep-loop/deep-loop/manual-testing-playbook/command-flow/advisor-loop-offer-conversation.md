@@ -1,7 +1,7 @@
 ---
 title: "DLM-011 -- Advisor offers deep loop and waits for the operator"
 description: "This scenario validates that the Vibe advisor offers /deep:loop for a plain bounded-loop prompt and that the subject waits for the operator instead of drafting or starting a loop."
-version: 1.1.7.0
+version: 1.1.8.0
 ---
 
 # DLM-011 -- Advisor offers deep loop and waits for the operator
@@ -109,7 +109,7 @@ Operators run the exact prompt and command sequence for `DLM-011` and confirm th
 
 The scratch and evidence directories are outside the repository.
 
-2. Run the `save results:` command the runner prints last. Add `--reports .skilled/skills/system-deep-loop/benchmark/reports` so the run lands in the hub report tree.
+2. Run the `save results:` command the runner prints last. Add `--reports .skilled/skills/system-deep-loop/manual-testing-playbook/z_benchmark/reports` so the run lands in the hub report tree.
 
 ### Expected
 

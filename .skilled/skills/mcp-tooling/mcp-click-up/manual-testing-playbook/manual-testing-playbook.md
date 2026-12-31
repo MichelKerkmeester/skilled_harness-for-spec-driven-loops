@@ -1,7 +1,7 @@
 ---
 title: "mcp-click-up: Manual Testing Playbook"
 description: "Operator-facing reference combining the manual testing directory, integrated review and orchestration guidance, execution expectations, and per-feature validation files for the mcp-click-up skill. Covers all 117 features across cupt CLI and the official ClickUp MCP."
-version: 1.1.4.0
+version: 1.1.5.0
 ---
 
 # mcp-click-up: Manual Testing Playbook
@@ -15,7 +15,7 @@ End-to-end manual testing reference for the mcp-click-up skill. Every scenario v
 ### Result persistence
 
 <!-- MANUAL_PLAYBOOK_RESULT_PERSISTENCE_CONTRACT -->
-A scenario run is complete only after its `PASS`, `FAIL`, or `SKIP` outcome and reason are recorded into `mcp-click-up/benchmark/reports/<dated-run-label>/`.
+A scenario run is complete only after its `PASS`, `FAIL`, or `SKIP` outcome and reason are recorded into `mcp-click-up/manual-testing-playbook/z_benchmark/reports/<dated-run-label>/`.
 
 ---
 

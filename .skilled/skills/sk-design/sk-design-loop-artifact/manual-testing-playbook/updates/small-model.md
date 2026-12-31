@@ -94,7 +94,7 @@ The mode's contract is only real if a small model can follow it from the skill t
 
 1. `node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/run-conversation-scenario.cjs --scenario .skilled/skills/sk-design/sk-design-loop-artifact/manual-testing-playbook/updates/small-model.md --runtime vibe --scratch /tmp/board-small-model-scratch --out /tmp/board-small-model-out`
 
-2. Run the `save results:` command the runner prints last, with `--reports .skilled/skills/sk-design/benchmark/reports`.
+2. Run the `save results:` command the runner prints last, with `--reports .skilled/skills/sk-design/manual-testing-playbook/z_benchmark/reports`.
 
 ### Expected
 

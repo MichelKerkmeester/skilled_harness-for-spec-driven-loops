@@ -1,7 +1,7 @@
 ---
 title: "DLM-019 -- Align configuration docs with the code"
 description: "This scenario validates graph fan-out and fan-in while aligning three docs to a configuration default."
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # DLM-019 -- Align configuration docs with the code
@@ -107,7 +107,7 @@ Operators run the exact prompt and command sequence for DLM-019 and confirm the 
 
 The scratch and evidence directories are outside the repository.
 
-2. Run the save results command the runner prints last. Add --reports .skilled/skills/system-deep-loop/benchmark/reports so the result lands in the deep-loop report tree.
+2. Run the save results command the runner prints last. Add --reports .skilled/skills/system-deep-loop/manual-testing-playbook/z_benchmark/reports so the result lands in the deep-loop report tree.
 
 ### Expected
 

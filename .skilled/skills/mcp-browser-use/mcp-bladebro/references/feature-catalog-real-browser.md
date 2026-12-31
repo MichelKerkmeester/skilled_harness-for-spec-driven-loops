@@ -1,7 +1,7 @@
 ---
 title: "mcp-bladebro: REAL BROWSER"
 description: "Feature catalog for the REAL BROWSER category of the mcp-bladebro skill."
-version: 1.0.2.0
+version: 1.0.3.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -62,8 +62,8 @@ The real-browser lane drives the operator's own Chromium-family browser and prof
 | File | Type | Role |
 |---|---|---|
 | `.skilled/skills/mcp-browser-use/mcp-bladebro/manual-testing-playbook/real-browser/lane-status-and-selection.md` | Manual playbook | Selects binary, profile and `clone`, then reads the status |
-| `.skilled/skills/mcp-browser-use/mcp-bladebro/benchmark/reports/2026-11-21--manual-testing-playbook--macos-live/README.md` | Benchmark | Recorded selection commands and status output |
-| `.skilled/skills/mcp-browser-use/mcp-bladebro/benchmark/reports/2026-11-22--manual-testing-playbook--clickup-real-browser/README.md` | Benchmark | Second recorded selection on a signed-in target |
+| `.skilled/skills/mcp-browser-use/mcp-bladebro/manual-testing-playbook/z_benchmark/reports/2026-11-21--manual-testing-playbook--macos-live/README.md` | Benchmark | Recorded selection commands and status output |
+| `.skilled/skills/mcp-browser-use/mcp-bladebro/manual-testing-playbook/z_benchmark/reports/2026-11-22--manual-testing-playbook--clickup-real-browser/README.md` | Benchmark | Second recorded selection on a signed-in target |
 
 ### Related
 
@@ -112,8 +112,8 @@ The 2026-12-16 Chrome-profile run launched the clone with no window and kept its
 | `.skilled/skills/mcp-browser-use/mcp-bladebro/manual-testing-playbook/real-browser/lane-on-clone.md` | Manual playbook | Turns the lane on in clone mode |
 | `.skilled/skills/mcp-browser-use/mcp-bladebro/manual-testing-playbook/real-browser/real-mode-reads.md` | Manual playbook | Reads and an eval on the cloned lane |
 | `.skilled/skills/mcp-browser-use/mcp-bladebro/manual-testing-playbook/real-browser/no-window-clone-run.md` | Manual playbook | A signed-in read on the clone lane with `rb visible off` |
-| `.skilled/skills/mcp-browser-use/mcp-bladebro/benchmark/reports/2026-11-21--manual-testing-playbook--macos-live/README.md` | Benchmark | Recorded import, failed reads and the launch log |
-| `.skilled/skills/mcp-browser-use/mcp-bladebro/benchmark/reports/2026-11-22--manual-testing-playbook--clickup-real-browser/README.md` | Benchmark | The same failure on a signed-in target |
+| `.skilled/skills/mcp-browser-use/mcp-bladebro/manual-testing-playbook/z_benchmark/reports/2026-11-21--manual-testing-playbook--macos-live/README.md` | Benchmark | Recorded import, failed reads and the launch log |
+| `.skilled/skills/mcp-browser-use/mcp-bladebro/manual-testing-playbook/z_benchmark/reports/2026-11-22--manual-testing-playbook--clickup-real-browser/README.md` | Benchmark | The same failure on a signed-in target |
 
 ### Related
 
@@ -156,8 +156,8 @@ A fixed port reported `navigator.webdriver` as `false`, while an ephemeral `--re
 | File | Type | Role |
 |---|---|---|
 | `.skilled/skills/mcp-browser-use/mcp-bladebro/manual-testing-playbook/real-browser/attach-mode-reads.md` | Manual playbook | Attach, read the confirmed site and evaluate its title |
-| `.skilled/skills/mcp-browser-use/mcp-bladebro/benchmark/reports/2026-11-21--attach-probe--aside-browser/README.md` | Benchmark | Attach reads on example.com and the `webdriver` check |
-| `.skilled/skills/mcp-browser-use/mcp-bladebro/benchmark/reports/2026-11-22--manual-testing-playbook--clickup-real-browser/README.md` | Benchmark | Attach reads on a signed-in target |
+| `.skilled/skills/mcp-browser-use/mcp-bladebro/manual-testing-playbook/z_benchmark/reports/2026-11-21--attach-probe--aside-browser/README.md` | Benchmark | Attach reads on example.com and the `webdriver` check |
+| `.skilled/skills/mcp-browser-use/mcp-bladebro/manual-testing-playbook/z_benchmark/reports/2026-11-22--manual-testing-playbook--clickup-real-browser/README.md` | Benchmark | Attach reads on a signed-in target |
 
 ### Related
 

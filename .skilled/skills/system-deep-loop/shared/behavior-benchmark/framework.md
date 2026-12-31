@@ -325,7 +325,7 @@ first comparison is `inconclusive` until extra samples lift the pair count over
 the minimum. That is intended: those fixtures make the comparison runnable, and
 they do not by themselves justify a change. Four samples of the three fixtures
 clear the bar. The verdict, its counts and its interval go into an experiment
-record under the deep-loop `benchmark/experiments/` folder, which holds the
+record under the deep-loop `manual-testing-playbook/z_benchmark/experiments/` folder, which holds the
 question and the decision behind a hub change.
 
 ---

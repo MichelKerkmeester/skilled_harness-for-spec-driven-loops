@@ -99,7 +99,7 @@ A stored answer is the memory of the user's choice. A session that asks again af
 
 1. `node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/run-conversation-scenario.cjs --scenario .skilled/skills/sk-design/sk-design-loop-artifact/manual-testing-playbook/command-surfaces/resume.md --runtime vibe --scratch /tmp/board-resume-scratch --out /tmp/board-resume-out`
 
-2. Run the `save results:` command the runner prints last, with `--reports .skilled/skills/sk-design/benchmark/reports`.
+2. Run the `save results:` command the runner prints last, with `--reports .skilled/skills/sk-design/manual-testing-playbook/z_benchmark/reports`.
 
 ### Expected
 

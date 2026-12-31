@@ -54,7 +54,7 @@ const DATED_RECORDS = [
 ];
 
 // History is what these trees are for, and rewriting it would falsify the record.
-const SKIPPED_DIRECTORIES = new Set(['changelog', 'benchmark']);
+const SKIPPED_DIRECTORIES = new Set(['changelog', 'z_benchmark']);
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 2. HELPERS

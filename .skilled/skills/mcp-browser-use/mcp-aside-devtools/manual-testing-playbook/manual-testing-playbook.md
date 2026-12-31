@@ -1,7 +1,7 @@
 ---
 title: "MCP Aside Devtools: Manual Testing Playbook"
 description: "Operator-facing reference combining the manual testing directory, review/orchestration guidance, execution expectations, and per-feature validation files for the mcp-aside-devtools skill."
-version: 1.1.3.0
+version: 1.1.4.0
 ---
 
 # MCP Aside Devtools: Manual Testing Playbook
@@ -26,7 +26,7 @@ Canonical package artifacts:
 ### Result persistence
 
 <!-- MANUAL_PLAYBOOK_RESULT_PERSISTENCE_CONTRACT -->
-A scenario run is complete only after its `PASS`, `FAIL`, or `SKIP` outcome and reason are recorded into `mcp-aside-devtools/benchmark/reports/<dated-run-label>/`.
+A scenario run is complete only after its `PASS`, `FAIL`, or `SKIP` outcome and reason are recorded into `mcp-aside-devtools/manual-testing-playbook/z_benchmark/reports/<dated-run-label>/`.
 
 ---
 

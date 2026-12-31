@@ -69,7 +69,7 @@ info "Mobbin MCP auth is browser OAuth only (DCR, PKCE S256, openid); NO API key
 info "MCP access requires a paid plan (Pro, Team, or Enterprise); the Free plan has no MCP access"
 info "First use triggers browser OAuth (operator-only); auth state lives under ~/.mcp-auth and is never touched here"
 info "Unauthenticated requests return HTTP 401"
-info "An authenticated call through the bridge passed on 2026-12-16 (.skilled/skills/mcp-code-mode/benchmark/reports/2026-12-16--manual-testing-playbook--manual-inventory-final/README.md); this script does not check whether an account is signed in now"
+info "An authenticated call through the bridge passed on 2026-12-16 (.skilled/skills/mcp-code-mode/manual-testing-playbook/z_benchmark/reports/2026-12-16--manual-testing-playbook--manual-inventory-final/README.md); this script does not check whether an account is signed in now"
 info "Rate limit: 60 requests per 60 seconds per user; on 429 honor Retry-After, then backoff with jitter"
 
 # Optional live endpoint probe, gated behind an env flag

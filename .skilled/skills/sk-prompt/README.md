@@ -7,7 +7,7 @@ trigger_phrases:
   - "framework"
   - "CLEAR scoring"
   - "/prompt:improve"
-version: 4.0.6.0
+version: 4.0.7.0
 ---
 
 # sk-prompt
@@ -76,7 +76,7 @@ The report shows `Effort: quick`. The pass then checks the four core rows: task,
 **Step 4: Verify the router before you rely on it.**
 
 ```bash
-bash .skilled/skills/sk-prompt/benchmark/router/run-fixtures.sh
+bash .skilled/skills/sk-prompt/manual-testing-playbook/z_benchmark/router/run-fixtures.sh
 ```
 
 It prints `PASSED 19/19 fixtures` and exits 0.
@@ -225,7 +225,7 @@ The best version ships with a note naming the weakest dimension. The open items 
 | Check | How to run it |
 |---|---|
 | README structure | `python3 .skilled/skills/sk-doc/scripts/validate_document.py .skilled/skills/sk-prompt/README.md --type readme` prints `✅ VALID` and `Total issues: 0` |
-| Router fixtures | `bash .skilled/skills/sk-prompt/benchmark/router/run-fixtures.sh` prints `PASSED 19/19 fixtures` |
+| Router fixtures | `bash .skilled/skills/sk-prompt/manual-testing-playbook/z_benchmark/router/run-fixtures.sh` prints `PASSED 19/19 fixtures` |
 | Manual testing playbook | 28 scenarios across 7 categories under `manual-testing-playbook/` cover mode detection, routing, the checklist pass, CLEAR scoring, framework selection, escalation and format modes |
 | Agent contract | The `@prompt-improver` output block is defined in [the runtime instructions](SKILL.md) Section 7 and exercised by the escalation scenarios |
 

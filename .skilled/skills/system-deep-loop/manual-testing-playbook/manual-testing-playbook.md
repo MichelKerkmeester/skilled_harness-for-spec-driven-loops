@@ -1,7 +1,7 @@
 ---
 title: "system-deep-loop: Manual Testing Playbook"
 description: "Operator-facing reference for manually validating system-deep-loop routing, advisor integration, backend discrimination, state discipline, the packet-owned loop runner and the shared behavior benchmark."
-version: "1.2.13.0"
+version: "1.2.14.0"
 ---
 
 # system-deep-loop: Manual Testing Playbook
@@ -9,7 +9,7 @@ version: "1.2.13.0"
 <!-- MANUAL_PLAYBOOK_RESULT_PERSISTENCE_CONTRACT -->
 > **Result persistence**: a scenario run is complete only after its `PASS`, `FAIL`, or `SKIP`
 > outcome and reason are persisted into
-> `.skilled/skills/system-deep-loop/benchmark/reports/<dated-run-label>/`.
+> `.skilled/skills/system-deep-loop/manual-testing-playbook/z_benchmark/reports/<dated-run-label>/`.
 
 > **EXECUTION POLICY**: Every scenario MUST use the live `system-deep-loop` source it covers. Routing scenarios compare against the real `mode-registry.json`. Runner scenarios invoke the actual packet script. No mocks, no stubs, and no invented behavior. Acceptable verdicts are PASS, FAIL, or SKIP with a documented sandbox blocker.
 

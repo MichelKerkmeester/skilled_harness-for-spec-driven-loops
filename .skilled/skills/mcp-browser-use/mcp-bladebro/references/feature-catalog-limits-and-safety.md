@@ -1,7 +1,7 @@
 ---
 title: "mcp-bladebro: LIMITS AND SAFETY"
 description: "Feature catalog for the LIMITS AND SAFETY category of the mcp-bladebro skill."
-version: 1.0.2.0
+version: 1.0.3.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -98,7 +98,7 @@ The playbook's global preconditions put these gates in front of every real-brows
 | File | Type | Role |
 |---|---|---|
 | `.skilled/skills/mcp-browser-use/mcp-bladebro/manual-testing-playbook/manual-testing-playbook.md` | Manual playbook | Global preconditions that gate the real-browser scenarios |
-| `.skilled/skills/mcp-browser-use/mcp-bladebro/benchmark/reports/2026-11-21--manual-testing-playbook--macos-live/README.md` | Benchmark | Records the operator approvals behind the run |
+| `.skilled/skills/mcp-browser-use/mcp-bladebro/manual-testing-playbook/z_benchmark/reports/2026-11-21--manual-testing-playbook--macos-live/README.md` | Benchmark | Records the operator approvals behind the run |
 
 ### Related
 

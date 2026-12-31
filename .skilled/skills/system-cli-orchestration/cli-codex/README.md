@@ -9,7 +9,7 @@ trigger_phrases:
   - "code review"
   - "second opinion"
   - "cross-validate"
-version: 1.9.11.0
+version: 1.9.12.0
 ---
 
 # cli-codex
@@ -153,7 +153,7 @@ Then one of two paths runs the work. A single build or doc task goes out through
 | `assets/prompt-templates.md` | Copy-paste prompt templates |
 | `hard-rules.json` | The two preflight rules: stdin redirect and binary availability |
 | `manual-testing-playbook/` | 43 scenarios across 11 categories |
-| `benchmark/reports/` | Dated runs of the playbook |
+| `manual-testing-playbook/z_benchmark/reports/` | Dated runs of the playbook |
 | `changelog/` | One entry per release |
 
 ### Profiles And Reasoning Effort
@@ -246,7 +246,7 @@ The packet ships a manual testing playbook of 43 scenarios across 11 categories.
 | README structure | `python3 .skilled/skills/sk-doc/scripts/validate_document.py .skilled/skills/system-cli-orchestration/cli-codex/README.md --type readme` reports zero issues |
 | Playbook structure | `python3 .skilled/skills/sk-doc/scripts/validate_document.py .skilled/skills/system-cli-orchestration/cli-codex/manual-testing-playbook/manual-testing-playbook.md --type playbook` reports zero issues |
 | Binary and login | `command -v codex` prints a path and `codex login status` reports a ChatGPT login |
-| Behavior | run the scenarios under `manual-testing-playbook/<category>/` from a runtime that is not Codex. Record each result under `benchmark/reports/` |
+| Behavior | run the scenarios under `manual-testing-playbook/<category>/` from a runtime that is not Codex. Record each result under `manual-testing-playbook/z_benchmark/reports/` |
 
 ---
 

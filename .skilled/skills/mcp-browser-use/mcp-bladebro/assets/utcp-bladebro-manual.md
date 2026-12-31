@@ -7,7 +7,7 @@ trigger_phrases:
   - "registered bladebro manual"
 importance_tier: normal
 contextType: implementation
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # Bladebro Code Mode Manual - registered snapshot
@@ -66,7 +66,7 @@ Snapshot, byte-true to the jq command above:
 ## 3. CHECKS
 
 - [x] The manual is registered. The jq command returns the object above.
-- [x] Discovery ran in a Code Mode session on 2026-11-21. It found `bladebro.bladebro_{act,see,state,run,vision}`, and the call had to be synchronous. Evidence: `../benchmark/reports/2026-11-21--manual-testing-playbook--macos-live/`.
+- [x] Discovery ran in a Code Mode session on 2026-11-21. It found `bladebro.bladebro_{act,see,state,run,vision}`, and the call had to be synchronous. Evidence: `../manual-testing-playbook/z_benchmark/reports/2026-11-21--manual-testing-playbook--macos-live/`.
 - [x] `scripts/doctor.sh` checks the registration and runs a stdio handshake that lists the five tools.
 - [ ] Callable names can change with the installed version. Confirm them with `search_tools("bladebro")` and `tool_info()` in each session before calling one.
 

@@ -5,7 +5,7 @@ trigger_phrases:
   - "mobbin mcp server"
   - "mobbin mcp-remote"
   - "mobbin code mode"
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # mobbin-mcp
@@ -18,7 +18,7 @@ version: 1.0.3.0
 
 The Mobbin MCP is a **remote, paid, hosted** design-research service at `https://api.mobbin.com/mcp` (provider transport: **Streamable HTTP**), exposing one publicly documented tool, `search_screens`. The official repository (`mobbin/mobbin-mcp-server`, manifest identity `com.mobbin/mobbin` v1.0.1) contains registration and metadata artifacts only, README, `mcp.json`, `server.json` and `rules/`, so there is no server to clone, build, or install, and this folder holds only this pointer.
 
-The local wiring is **registered**: a `mobbin` manual launching `npx -y mcp-remote https://api.mobbin.com/mcp` over stdio with an empty `env`, applied to `.utcp_config.json` on 2026-07-16 (operator-owned; reference shape kept in [`../../assets/utcp-mobbin-manual.md`](../../assets/utcp-mobbin-manual.md)). Code Mode loads the manual when it starts. An authenticated call passed on 2026-12-16 ([run report](../../../../mcp-code-mode/benchmark/reports/2026-12-16--manual-testing-playbook--manual-inventory-final/README.md)). Access is plan-gated (Pro, Team, or Enterprise; Free has no MCP access) and authenticated by **browser OAuth only**: no API key exists for MCP; unauthenticated requests return HTTP 401. Auth state persists under `~/.mcp-auth` and is never touched by the skill. The service enforces 60 requests per 60 seconds per user.
+The local wiring is **registered**: a `mobbin` manual launching `npx -y mcp-remote https://api.mobbin.com/mcp` over stdio with an empty `env`, applied to `.utcp_config.json` on 2026-07-16 (operator-owned; reference shape kept in [`../../assets/utcp-mobbin-manual.md`](../../assets/utcp-mobbin-manual.md)). Code Mode loads the manual when it starts. An authenticated call passed on 2026-12-16 ([run report](../../../../mcp-code-mode/manual-testing-playbook/z_benchmark/reports/2026-12-16--manual-testing-playbook--manual-inventory-final/README.md)). Access is plan-gated (Pro, Team, or Enterprise; Free has no MCP access) and authenticated by **browser OAuth only**: no API key exists for MCP; unauthenticated requests return HTTP 401. Auth state persists under `~/.mcp-auth` and is never touched by the skill. The service enforces 60 requests per 60 seconds per user.
 
 ---
 

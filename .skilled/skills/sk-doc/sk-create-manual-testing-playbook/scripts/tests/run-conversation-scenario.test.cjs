@@ -617,7 +617,7 @@ function fakeSubjectRun() {
     '--out', out,
     '--repo-root', repo,
     '--seed', '7',
-    '--reports', path.join(scratch, 'hub', 'benchmark', 'reports'),
+    '--reports', path.join(scratch, 'hub', 'manual-testing-playbook', 'z_benchmark', 'reports'),
   ]);
   assert.strictEqual(run.code, 0, `run should pass: ${run.stdout}\n${run.stderr}`);
 
@@ -631,7 +631,7 @@ function fakeSubjectRun() {
   const scenarioRecord = JSON.parse(fs.readFileSync(path.join(out, 'scenario.json'), 'utf8'));
   assert.strictEqual(scenarioRecord.scenario_path, path.resolve(scenario));
   assert.ok(
-    run.stdout.includes(`save results: node ${path.resolve(__dirname, '..', 'record-playbook-run.cjs')} --runner-out ${out} --reports ${path.join(scratch, 'hub', 'benchmark', 'reports')} `),
+    run.stdout.includes(`save results: node ${path.resolve(__dirname, '..', 'record-playbook-run.cjs')} --runner-out ${out} --reports ${path.join(scratch, 'hub', 'manual-testing-playbook', 'z_benchmark', 'reports')} `),
     `the runner prints the recorder command with the hub destination; got ${run.stdout}`,
   );
   assert.strictEqual(result.seed, 7);

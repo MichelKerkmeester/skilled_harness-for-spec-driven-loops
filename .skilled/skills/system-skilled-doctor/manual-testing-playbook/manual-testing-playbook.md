@@ -7,7 +7,7 @@ trigger_phrases:
   - "doctor commands manual testing playbook"
 importance_tier: "important"
 contextType: "general"
-version: 1.1.10.0
+version: 1.1.11.0
 ---
 
 # system-skilled-doctor Manual Testing Playbook
@@ -16,7 +16,7 @@ version: 1.1.10.0
 > never rewrites it, so a later run can be compared against an earlier one.
 
 <!-- MANUAL_PLAYBOOK_RESULT_PERSISTENCE_CONTRACT -->
-A scenario run is complete only after its `PASS`, `FAIL` or `SKIP` outcome, its reason and its evidence paths are recorded under the skill's `benchmark/reports/` directory by `record-playbook-run.cjs`, never by hand.
+A scenario run is complete only after its `PASS`, `FAIL` or `SKIP` outcome, its reason and its evidence paths are recorded under the skill's `manual-testing-playbook/z_benchmark/reports/` directory by `record-playbook-run.cjs`, never by hand.
 
 ---
 
@@ -32,7 +32,7 @@ The doctor contract tests remain authoritative for each command's full behavior.
 2. Run the listed command sequence without substituting a broader or weaker check.
 3. Compare the output with the expected signals.
 4. Capture the transcript, exit status and a short signal summary.
-5. Assign only `PASS`, `FAIL` or `SKIP`, then record the result under `benchmark/reports/`.
+5. Assign only `PASS`, `FAIL` or `SKIP`, then record the result under `manual-testing-playbook/z_benchmark/reports/`.
 
 ### Package Boundaries
 
@@ -107,7 +107,7 @@ Keep verdict logic here. Put the command-specific caveat, such as a fixture unit
 
 ### Result Persistence
 
-Save each verdict into the skill's `benchmark/reports/` with `record-playbook-run.cjs`: one row holds the verdict, a one-sentence reason and the evidence path, and the transcript and exit status are the evidence that path names.
+Save each verdict into the skill's `manual-testing-playbook/z_benchmark/reports/` with `record-playbook-run.cjs`: one row holds the verdict, a one-sentence reason and the evidence path, and the transcript and exit status are the evidence that path names.
 
 ---
 

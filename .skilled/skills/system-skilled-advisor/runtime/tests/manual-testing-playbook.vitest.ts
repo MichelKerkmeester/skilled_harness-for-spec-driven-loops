@@ -72,7 +72,7 @@ describe('skill advisor manual testing playbook inventory', () => {
     expect(markdown).toContain('<!-- MANUAL_PLAYBOOK_RESULT_PERSISTENCE_CONTRACT -->');
     expect(markdown).toContain('record-playbook-run.cjs');
     expect(markdown).not.toContain('recorded by hand in');
-    expect(markdown).toContain('system-skilled-advisor/benchmark/reports/<dated-run-label>/');
+    expect(markdown).toContain('system-skilled-advisor/manual-testing-playbook/z_benchmark/reports/<dated-run-label>/');
     expect(markdown).not.toContain('renderer-owned');
   });
 });

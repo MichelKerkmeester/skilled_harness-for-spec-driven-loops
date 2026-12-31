@@ -5,7 +5,7 @@ trigger_phrases:
   - "skilled system code"
   - "skilled surface authoring"
   - "system code standards"
-version: 1.0.12.0
+version: 1.0.13.0
 ---
 
 # sk-code-skilled
@@ -171,7 +171,7 @@ Every check below runs from the repository root.
 |---|---|
 | README structure | `python3 .skilled/skills/sk-doc/scripts/validate_document.py .skilled/skills/sk-code/sk-code-skilled/README.md --type readme` reports zero issues |
 | Drift guards | `bash .skilled/skills/sk-code/sk-code-skilled/scripts/run-all-drift-guards.sh` exits 0 and prints a `PASS:` line for each guard |
-| Manual playbook | The scenarios under `manual-testing-playbook/` pass, and each outcome and reason lands in `benchmark/reports/<dated-run-label>/` |
+| Manual playbook | The scenarios under `manual-testing-playbook/` pass, and each outcome and reason lands in `manual-testing-playbook/z_benchmark/reports/<dated-run-label>/` |
 
 ---
 

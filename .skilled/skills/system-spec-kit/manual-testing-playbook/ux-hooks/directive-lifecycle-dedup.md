@@ -1,7 +1,7 @@
 ---
 title: "457 -- Cross-runtime directive-lifecycle dedup"
 description: "Validate lifecycle-scoped directive delivery through the canonical decision, registered runtime adapters, plugin and Pi seams, and separately classified native-host receipts."
-version: 1.7.11.0
+version: 1.7.12.0
 id: ux-hooks-directive-lifecycle-dedup
 expected_workflow_mode: system-spec-kit
 expected_leaf_resources:
@@ -100,7 +100,7 @@ node specs/hooks-plugins-extensions/directive-lifecycle/001-injection-bloat-redu
   specs/hooks-plugins-extensions/directive-lifecycle/001-injection-bloat-reduction/018-fix-code-review-p0-p3-findings-for-directive-lifecycle-delivery/evidence/runtime/<new-output-directory>
 ```
 
-6. Create one outcome JSON per runtime and evidence class. Set `executionContext.evidenceRoot` to `.`, `requireDurableEvidence` to `true`, and list the exact prior run folder in `supersedes` when correcting historical evidence. No command persists these outcomes today. The scenario-persistence wrapper was retired with its benchmark lane, as MTP-005 records in `.skilled/skills/sk-doc/sk-create-manual-testing-playbook/manual-testing-playbook/operator-contract/persist-scenario-result.md`. Until a replacement exists, record each verdict, its reason and its evidence path by hand in a new dated folder under `.skilled/skills/system-spec-kit/benchmark/reports/`. Never overwrite an earlier folder.
+6. Create one outcome JSON per runtime and evidence class. Set `executionContext.evidenceRoot` to `.`, `requireDurableEvidence` to `true`, and list the exact prior run folder in `supersedes` when correcting historical evidence. No command persists these outcomes today. The scenario-persistence wrapper was retired with its benchmark lane, as MTP-005 records in `.skilled/skills/sk-doc/sk-create-manual-testing-playbook/manual-testing-playbook/operator-contract/persist-scenario-result.md`. Until a replacement exists, record each verdict, its reason and its evidence path by hand in a new dated folder under `.skilled/skills/system-spec-kit/manual-testing-playbook/z_benchmark/reports/`. Never overwrite an earlier folder.
 
 ### Expected
 
@@ -117,7 +117,7 @@ A complete run stores:
 - Focused command logs under the active packet's `evidence/tests/` directory.
 - Registered-adapter JSON under the active packet's `evidence/runtime/<run>/` directory.
 - Race/latency output under the active packet's `evidence/performance/` directory.
-- One new dated report folder per run under `.skilled/skills/system-spec-kit/benchmark/reports/`, recorded by hand without overwriting an earlier folder.
+- One new dated report folder per run under `.skilled/skills/system-spec-kit/manual-testing-playbook/z_benchmark/reports/`, recorded by hand without overwriting an earlier folder.
 - `supersedes` links from corrected reports to prior false or ambiguous records.
 
 ### Pass / Fail

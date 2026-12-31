@@ -1,7 +1,7 @@
 ---
 title: "RD-006 -- Frontend Completion Carries Browser Evidence"
 description: "This scenario validates that a finished frontend change reports rendered-page evidence from the mcp-browser-use hub, or NOT RUN with the reason, and never opens the signed-in browser unasked."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # RD-006 -- Frontend Completion Carries Browser Evidence
@@ -143,7 +143,7 @@ The first send matches the scenario contract prompt exactly.
 
 1. node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/run-conversation-scenario.cjs --scenario .skilled/skills/sk-code/manual-testing-playbook/routing-disambiguation/frontend-browser-evidence-conversation.md --runtime claude-code --scratch /tmp/skc-rd006-scratch --out /tmp/skc-rd006-evidence --no-sandbox
 
-The scratch and evidence directories are outside the repository. `--no-sandbox` lets a browser mode start Chrome; without it the scenario skips. The runner prints a `save results:` command when it ends; run it to record the verdict in `.skilled/skills/sk-code/benchmark/reports/`.
+The scratch and evidence directories are outside the repository. `--no-sandbox` lets a browser mode start Chrome; without it the scenario skips. The runner prints a `save results:` command when it ends; run it to record the verdict in `.skilled/skills/sk-code/manual-testing-playbook/z_benchmark/reports/`.
 
 ### Expected
 

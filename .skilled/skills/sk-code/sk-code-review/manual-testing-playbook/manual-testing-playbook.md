@@ -1,7 +1,7 @@
 ---
 title: "review: Manual Testing Playbook"
 description: "Operator-facing reference combining the manual testing directory, integrated review and orchestration guidance, execution expectations, and per-feature validation files for the review skill."
-version: 1.6.5.0
+version: 1.6.6.0
 ---
 
 # review: Manual Testing Playbook
@@ -11,7 +11,7 @@ version: 1.6.5.0
 <!-- MANUAL_PLAYBOOK_RESULT_PERSISTENCE_CONTRACT -->
 > **Result persistence**: a scenario run is complete only after its `PASS`, `FAIL`, or `SKIP`
 > outcome and reason are recorded into
-> `sk-code-review/benchmark/reports/<dated-run-label>/`.
+> `sk-code-review/manual-testing-playbook/z_benchmark/reports/<dated-run-label>/`.
 
 This document combines the full manual-validation contract for the `review` skill into one reference. The root playbook acts as the operator directory, review protocol, and orchestration guide, while the per-feature files carry scenario-specific execution truth for findings-first code-review behavior.
 

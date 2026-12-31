@@ -1,7 +1,7 @@
 ---
 title: "system-cli-orchestration: Manual Testing Playbook"
 description: "Operator-facing index for system-cli-orchestration hub-routing validation: does the advisor resolve cli-opencode vs cli-claude-code correctly through mode-registry.json and hub-router.json."
-version: 1.4.9.0
+version: 1.4.10.0
 ---
 
 # system-cli-orchestration: Manual Testing Playbook
@@ -15,7 +15,7 @@ Source of truth for routing behavior: `.skilled/skills/system-cli-orchestration/
 <!-- MANUAL_PLAYBOOK_RESULT_PERSISTENCE_CONTRACT -->
 > **Manual scenario completion**: a scenario is incomplete until its `PASS`, `FAIL`, or `SKIP` outcome, the
 > reason and the evidence paths are recorded under
-> `system-cli-orchestration/benchmark/reports/<dated-run-label>/`.
+> `system-cli-orchestration/manual-testing-playbook/z_benchmark/reports/<dated-run-label>/`.
 
 ---
 
@@ -107,5 +107,5 @@ Hermetic operator scenarios for the shared fan-out runner live under `fanout-str
 ## 7. RELATED
 
 - Packet-level playbooks: `cli-opencode/manual-testing-playbook/manual-testing-playbook.md`, `cli-claude-code/manual-testing-playbook/manual-testing-playbook.md` (unchanged by the fold-in).
-- Benchmark tree: `benchmark/` (the retired Lane C harness left no run here; the tree now carries the compiled-routing archive convention).
+- Benchmark tree: `manual-testing-playbook/z_benchmark/` (the retired Lane C harness left no run here; the tree now carries the compiled-routing archive convention).
 - Plugins-and-hooks scenarios (§5): each carries its own PASS/FAIL verdict independent of the hub-routing success criteria in §6, which scopes to `workflowMode` resolution only.

@@ -134,7 +134,7 @@ export const RULES = [
   stay(`${BOT_SKILL}/assets/public-repo`, 'these files are copied to the root of the new tree with new names'),
   stay(`${BOT_SKILL}/assets/recipes/factory-`, 'factory recipes stay with the factory'),
   stay(`${BOT_SKILL}/backend/factory`, 'the software factory stays in the source repository'),
-  stay(`${BOT_SKILL}/benchmark`, 'benchmarks stay in the source repository'),
+  stay(`${BOT_SKILL}/manual-testing-playbook/z_benchmark`, 'benchmarks stay in the source repository'),
   stay(`${BOT_SKILL}/references/feature-catalog-factory-`, 'factory feature entries stay with the factory'),
   stay(`${BOT_SKILL}/manual-testing-playbook/factory`, 'factory playbook cases stay with the factory'),
   stay(`${BOT_SKILL}/scripts/factory.cjs`, 'the factory front door stays with the factory folder'),

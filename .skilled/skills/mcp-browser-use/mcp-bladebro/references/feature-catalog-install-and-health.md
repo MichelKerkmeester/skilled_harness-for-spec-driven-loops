@@ -1,7 +1,7 @@
 ---
 title: "mcp-bladebro: INSTALL AND HEALTH"
 description: "Feature catalog for the INSTALL AND HEALTH category of the mcp-bladebro skill."
-version: 1.0.2.0
+version: 1.0.3.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -65,7 +65,7 @@ Installing Bladebro changes the host, so it is an operator stop-for-yes every ti
 | `.skilled/skills/mcp-browser-use/mcp-bladebro/manual-testing-playbook/preflight-and-install/host-preflight.md` | Manual playbook | Host readiness before the install |
 | `.skilled/skills/mcp-browser-use/mcp-bladebro/manual-testing-playbook/preflight-and-install/npm-install.md` | Manual playbook | The pinned npm install |
 | `.skilled/skills/mcp-browser-use/mcp-bladebro/manual-testing-playbook/preflight-and-install/native-binary-digest.md` | Manual playbook | The digest against the release sidecar |
-| `.skilled/skills/mcp-browser-use/mcp-bladebro/benchmark/reports/2026-11-21--manual-testing-playbook--macos-live/README.md` | Benchmark | Recorded install output and matching digests |
+| `.skilled/skills/mcp-browser-use/mcp-bladebro/manual-testing-playbook/z_benchmark/reports/2026-11-21--manual-testing-playbook--macos-live/README.md` | Benchmark | Recorded install output and matching digests |
 
 ### Related
 
@@ -109,7 +109,7 @@ The doctor is the second step of the detection order, so it runs before the firs
 | File | Type | Role |
 |---|---|---|
 | `.skilled/skills/mcp-browser-use/mcp-bladebro/manual-testing-playbook/preflight-and-install/version-and-doctor.md` | Manual playbook | Version and doctor health check |
-| `.skilled/skills/mcp-browser-use/mcp-bladebro/benchmark/reports/2026-11-21--manual-testing-playbook--macos-live/README.md` | Benchmark | Recorded version and doctor dossier |
+| `.skilled/skills/mcp-browser-use/mcp-bladebro/manual-testing-playbook/z_benchmark/reports/2026-11-21--manual-testing-playbook--macos-live/README.md` | Benchmark | Recorded version and doctor dossier |
 
 ### Related
 
@@ -211,7 +211,7 @@ An update by hand is also an operator decision: `npm update -g bladebro` for npm
 |---|---|---|
 | `.skilled/skills/mcp-browser-use/mcp-bladebro/manual-testing-playbook/teardown/lane-off-and-stop.md` | Manual playbook | Lane off, clone wiped, overrides reset and daemon stopped |
 | `.skilled/skills/mcp-browser-use/mcp-bladebro/manual-testing-playbook/teardown/uninstall-and-data-root.md` | Manual playbook | Package and data root removal after approval |
-| `.skilled/skills/mcp-browser-use/mcp-bladebro/benchmark/reports/2026-11-21--manual-testing-playbook--macos-live/README.md` | Benchmark | Recorded teardown output and the uninstall skip |
+| `.skilled/skills/mcp-browser-use/mcp-bladebro/manual-testing-playbook/z_benchmark/reports/2026-11-21--manual-testing-playbook--macos-live/README.md` | Benchmark | Recorded teardown output and the uninstall skip |
 
 ### Related
 

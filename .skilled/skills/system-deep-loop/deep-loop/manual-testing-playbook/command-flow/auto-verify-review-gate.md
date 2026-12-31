@@ -1,7 +1,7 @@
 ---
 title: "DLM-029 -- A failing or unavailable review stops :auto before round one"
 description: "This scenario validates the verify review gate for DLM-029. It focuses on a failing review and an unavailable review that each stop an :auto run before round one."
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # DLM-029 -- A failing or unavailable review stops :auto before round one
@@ -121,7 +121,7 @@ Operators run the exact prompt and command sequence for `DLM-029` and confirm th
 
 The scratch and evidence directories are outside the repository.
 
-2. Run the `save results:` command the runner prints last. Add `--reports .skilled/skills/system-deep-loop/benchmark/reports` so the run lands in the hub report tree.
+2. Run the `save results:` command the runner prints last. Add `--reports .skilled/skills/system-deep-loop/manual-testing-playbook/z_benchmark/reports` so the run lands in the hub report tree.
 
 ### Expected
 

@@ -417,7 +417,7 @@ function expectNoFactoryPaths(root: string): void {
   const stayed = [
     `${BOT_SKILL}/backend/factory/`,
     `${BOT_SKILL}/scripts/factory.cjs`,
-    `${BOT_SKILL}/benchmark/`,
+    `${BOT_SKILL}/manual-testing-playbook/z_benchmark/`,
     `${BOT_SKILL}/references/feature-catalog-factory-`,
     `${BOT_SKILL}/manual-testing-playbook/factory/`,
     `${BOT_SKILL}/scripts/public-export.mjs`,
@@ -683,7 +683,7 @@ exec '${realPath('tar')}' -xf '${archive}' "$3" "$4"`,
     ['a link target', { '.skilled/commands/bots/alias.md': { symlinkTo: './zorblax person/../create.md' } }, 'symlink .skilled/commands/bots/alias.md holds'],
     [
       'the web address of a rewritten link',
-      { [`${BOT_SKILL}/README.md`]: 'first\n[stay](benchmark/Zorblax%20Person.md)\n', [`${BOT_SKILL}/benchmark/Zorblax Person.md`]: 'stays\n' },
+      { [`${BOT_SKILL}/README.md`]: 'first\n[stay](manual-testing-playbook/z_benchmark/Zorblax%20Person.md)\n', [`${BOT_SKILL}/manual-testing-playbook/z_benchmark/Zorblax Person.md`]: 'stays\n' },
       `${BOT_SKILL}/README.md:2 holds`,
     ],
     ['two lines', { [`${BOT_SKILL}/README.md`]: 'first\nhello Zorblax\nPerson here\n' }, `${BOT_SKILL}/README.md:3 holds`],
@@ -772,14 +772,14 @@ exec '${realPath('tar')}' -xf '${archive}' "$3" "$4"`,
 
   it('rewrites a link to a file that stays', () => {
     const built = buildFake({
-      replace: { [`${BOT_SKILL}/README.md`]: '[staying](benchmark/) and [kept](INSTALL-GUIDE.md)\n' },
-      extra: { [`${BOT_SKILL}/benchmark/README.md`]: 'bench\n' },
+      replace: { [`${BOT_SKILL}/README.md`]: '[staying](manual-testing-playbook/z_benchmark/) and [kept](INSTALL-GUIDE.md)\n' },
+      extra: { [`${BOT_SKILL}/manual-testing-playbook/z_benchmark/README.md`]: 'bench\n' },
     });
     const out = join(built.base, 'out');
     const run = runExport(built.repo, { out, names: built.names, bin: built.bin });
     expect(run.status, run.stderr).toBe(0);
     const readme = readFileSync(join(out, BOT_SKILL, 'README.md'), 'utf8');
-    expect(readme).toContain(`https://github.com/${OLD_REPO}/tree/${built.hash}/${BOT_SKILL}/benchmark`);
+    expect(readme).toContain(`https://github.com/${OLD_REPO}/tree/${built.hash}/${BOT_SKILL}/manual-testing-playbook/z_benchmark`);
     expect(readme).toContain('[kept](INSTALL-GUIDE.md)');
   });
 

@@ -7,7 +7,7 @@ trigger_phrases:
   - "mode append gateway flow"
   - "deep-loop package topology"
 importance_tier: "important"
-version: 1.0.10.0
+version: 1.0.11.0
 ---
 
 # Architecture: system-deep-loop
@@ -76,9 +76,9 @@ system-deep-loop/
 │   ├── database/                # deep-loop-graph.sqlite, council-graph.sqlite
 │   ├── references/              # Graph schema, state format, script contract
 │   └── tests/                   # unit, integration, stress, lifecycle, fixtures
-├── benchmark/                   # Benchmark reports
 ├── references/                  # Feature inventory: feature-catalog.md and its category files
 ├── manual-testing-playbook/     # Operator scenarios
+│   └── z_benchmark/             # Benchmark reports, never scenarios
 └── changelog/                   # Versioned changelogs
 ```
 

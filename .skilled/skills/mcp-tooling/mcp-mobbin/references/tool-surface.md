@@ -9,7 +9,7 @@ trigger_phrases:
   - "mobbin rate limit"
 importance_tier: normal
 contextType: implementation
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # Mobbin Tool Surface
@@ -130,7 +130,7 @@ This transport allows breadth while researching (multiple apps, screens, intents
 
 Open items stay UNKNOWN until a recorded run in an authenticated session answers them; none can be resolved by authoring, and none blocked this packet's authorship. Note: **auth env-var naming is NOT among them** — no MCP auth env var exists; that question is answered in the negative.
 
-1. **RESOLVED for pre-auth discovery, 2026-07-16** ([`discovery-fixture-2026-07-16.json`](./discovery-fixture-2026-07-16.json)): `list_tools()` and `tool_info()` work WITHOUT OAuth and return three tools with full declared schemas (Section 2). A Code Mode inventory of 2026-12-16 counted eight Mobbin tools ([run report](../../../mcp-code-mode/benchmark/reports/2026-12-16--manual-testing-playbook--manual-inventory-final/README.md)). The fixture has not been renewed since, so the five extra tools have no recorded schema here.
+1. **RESOLVED for pre-auth discovery, 2026-07-16** ([`discovery-fixture-2026-07-16.json`](./discovery-fixture-2026-07-16.json)): `list_tools()` and `tool_info()` work WITHOUT OAuth and return three tools with full declared schemas (Section 2). A Code Mode inventory of 2026-12-16 counted eight Mobbin tools ([run report](../../../mcp-code-mode/manual-testing-playbook/z_benchmark/reports/2026-12-16--manual-testing-playbook--manual-inventory-final/README.md)). The fixture has not been renewed since, so the five extra tools have no recorded schema here.
 2. **Adapter round trip** — an authenticated call passed on 2026-12-16 (same run report). Do token refresh and reconnect work reliably (any extra flags needed)?
 3. **RESOLVED 2026-07-16**: the registry/discovery name is `mobbin.mobbin.search_screens` (dot-separated) and the TS callable is `mobbin.mobbin_search_screens(args)` (fixture `Access as:` line) — exactly the convention-predicted pair, now observed.
 4. **RESOLVED 2026-07-16**: `deep` is a client-settable input — `mode?: "deep" | "standard" | "fast"` on `search_screens` (see Section 2).

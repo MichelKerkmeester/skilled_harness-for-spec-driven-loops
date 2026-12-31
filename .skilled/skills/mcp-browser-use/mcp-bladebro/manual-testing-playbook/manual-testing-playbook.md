@@ -1,7 +1,7 @@
 ---
 title: "mcp-bladebro: Manual Testing Playbook"
 description: "Operator playbook for the mcp-bladebro mode: install and pin checks, the MCP and Code Mode lane, the agent-browser probe, the real-browser probe and teardown, following the 14-step macOS plan."
-version: 1.1.2.0
+version: 1.1.3.0
 ---
 
 # mcp-bladebro: Manual Testing Playbook
@@ -9,7 +9,7 @@ version: 1.1.2.0
 > **EXECUTION POLICY**: Every scenario runs for real, never mocked or stubbed. Operators run the actual commands, read the real output and record it. The only verdicts are `PASS`, `FAIL` or `SKIP`, and every `SKIP` names its blocker.
 
 <!-- MANUAL_PLAYBOOK_RESULT_PERSISTENCE_CONTRACT -->
-> **COMPLETION**: A scenario run is complete only after its `PASS`, `FAIL` or `SKIP` outcome and reason are recorded into `.skilled/skills/mcp-browser-use/mcp-bladebro/benchmark/reports/<dated-run-label>/`. A run never edits this corpus.
+> **COMPLETION**: A scenario run is complete only after its `PASS`, `FAIL` or `SKIP` outcome and reason are recorded into `.skilled/skills/mcp-browser-use/mcp-bladebro/manual-testing-playbook/z_benchmark/reports/<dated-run-label>/`. A run never edits this corpus.
 
 This playbook holds the manual validation contract for the `mcp-bladebro` mode of the `mcp-browser-use` hub. The root file is the operator directory and review guide. Each scenario file carries its own execution truth. The scenarios follow the 14-step macOS plan for Bladebro v4.8.2, from preflight to teardown.
 
@@ -64,7 +64,7 @@ The playbook holds 16 scenarios across 5 categories. Plan steps 1 to 5 cover pre
 
 ### Result persistence
 
-A scenario run is complete only after its `PASS`, `FAIL` or `SKIP` outcome and reason are recorded into `.skilled/skills/mcp-browser-use/mcp-bladebro/benchmark/reports/<dated-run-label>/`. The latest recorded run is `2026-11-22--manual-testing-playbook--clickup-real-browser`, the real-browser scenarios and BB-015 against a signed-in site. The latest full run is `2026-11-21--manual-testing-playbook--macos-live`.
+A scenario run is complete only after its `PASS`, `FAIL` or `SKIP` outcome and reason are recorded into `.skilled/skills/mcp-browser-use/mcp-bladebro/manual-testing-playbook/z_benchmark/reports/<dated-run-label>/`. The latest recorded run is `2026-11-22--manual-testing-playbook--clickup-real-browser`, the real-browser scenarios and BB-015 against a signed-in site. The latest full run is `2026-11-21--manual-testing-playbook--macos-live`.
 
 ---
 

@@ -1,7 +1,7 @@
 ---
 title: "skilled-bot-scheduling: Manual Testing Playbook"
 description: "Operator index for the skilled-bot-scheduling mode: previewing, installing, holding and removing a schedule, the routine block, and the switches that pause or disable a bot."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # skilled-bot-scheduling: Manual Testing Playbook
@@ -9,7 +9,7 @@ version: 1.0.3.0
 > **EXECUTION POLICY**: Every scenario runs for real. The one stand-in is the model: the shipped test executor, `backend/tests/fixtures/stub-executor`, stands first on PATH, so the real installer, runner and switches run and no model is called. The only verdicts are `PASS`, `FAIL` or `SKIP`, and every `SKIP` names its blocker.
 
 <!-- MANUAL_PLAYBOOK_RESULT_PERSISTENCE_CONTRACT -->
-> **COMPLETION**: A scenario run is complete only after its `PASS`, `FAIL` or `SKIP` outcome and reason are recorded into `.skilled/skills/system-skilled-bots/benchmark/reports/<dated-run-label>/` by the recorder command in `.skilled/skills/system-skilled-bots/benchmark/README.md` section 4, with `--playbook .skilled/skills/system-skilled-bots/skilled-bot-scheduling/manual-testing-playbook`. The command passes `--grader` and `--evidence-class` so the record names who judged it and whether it ran on a stub or on a live model. A run never edits this corpus.
+> **COMPLETION**: A scenario run is complete only after its `PASS`, `FAIL` or `SKIP` outcome and reason are recorded into `.skilled/skills/system-skilled-bots/manual-testing-playbook/z_benchmark/reports/<dated-run-label>/` by the recorder command in `.skilled/skills/system-skilled-bots/manual-testing-playbook/z_benchmark/README.md` section 4, with `--playbook .skilled/skills/system-skilled-bots/skilled-bot-scheduling/manual-testing-playbook`. The command passes `--grader` and `--evidence-class` so the record names who judged it and whether it ran on a stub or on a live model. A run never edits this corpus.
 
 This is the operator index for previewing, installing, holding and removing a schedule, the routine block, and the switches that pause or disable a bot. The routing scenarios of this mode and the scenarios of the terminal screen stand in the [hub playbook](../../manual-testing-playbook/manual-testing-playbook.md).
 

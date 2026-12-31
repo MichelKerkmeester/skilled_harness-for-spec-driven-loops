@@ -1,7 +1,7 @@
 ---
 title: "sk-design-diagram: Manual Testing Playbook"
 description: "Operator-facing reference combining the manual testing directory, integrated review/orchestration guidance, execution expectations, and per-feature validation files for the sk-design-diagram workflow packet in the sk-design hub."
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # sk-design-diagram: Manual Testing Playbook
@@ -24,7 +24,7 @@ The feature-catalog package ships as a sibling deliverable at `references/featur
 ### Result persistence
 
 <!-- MANUAL_PLAYBOOK_RESULT_PERSISTENCE_CONTRACT -->
-A scenario run is complete only after its `PASS`, `FAIL`, or `SKIP` outcome and reason are recorded into `<skill>/benchmark/reports/<dated-run-label>/`. The run folder is written by `record-playbook-run.cjs`, never by hand.
+A scenario run is complete only after its `PASS`, `FAIL`, or `SKIP` outcome and reason are recorded into `<skill>/manual-testing-playbook/z_benchmark/reports/<dated-run-label>/`. The run folder is written by `record-playbook-run.cjs`, never by hand.
 The capture-review scenario (`CAP-001`) persists through the same runner.
 Every `SKIP` carries its reason in the reason column, and a `SKIP` with an empty reason is a failed run.
 
@@ -341,7 +341,7 @@ Prompt: `Capture assets/diagrams/swimlane.html at scale 1 and review the settled
 
 - Objective: verify a rendered capture of a corpus illustration against the six judged reads, on a capture pair that proves the skin reached the paint and a settle pair that proves the drawing had stopped moving
 - Real user request: `Here's the render of the diagram that's going into our docs — tell me what a person actually sees wrong with it before we publish.`
-- Expected signals: three captures of the one file (stock, skin-pinned, settled); the skin pair differs by eye in paper, ink, or accent; the settle pair matches; all six reads answered with the reason that decided them; two taste notes recorded but not scored; no arrow-label mask shows ink outside its own bounds in the no-fonts render; the outcome persisted under `benchmark/reports/<dated-run-label>/` with a reason on any `SKIP`.
+- Expected signals: three captures of the one file (stock, skin-pinned, settled); the skin pair differs by eye in paper, ink, or accent; the settle pair matches; all six reads answered with the reason that decided them; two taste notes recorded but not scored; no arrow-label mask shows ink outside its own bounds in the no-fonts render; the outcome persisted under `manual-testing-playbook/z_benchmark/reports/<dated-run-label>/` with a reason on any `SKIP`.
 - Pass/fail: PASS if all six reads hold on the settled capture, the skin pair differs and the settle pair matches, and no mask overflows; FAIL if any read fails, the skin pair reads the same, the settle pair differs, a mask overflows, or a `SKIP` is recorded with an empty reason; `SKIP` only when a named blocker stops the render.
 - Desired user-visible outcome: an operator-readable verdict on whether the diagram is clean to the eye, backed by the captures that show why.
 - Evidence: the capture paths for the stock, skin-pinned, and both settled captures; the with-fonts and no-fonts renders with every mask rect's bounds and crop; the six answers with their reasons; the label of the run folder the outcome was persisted to.

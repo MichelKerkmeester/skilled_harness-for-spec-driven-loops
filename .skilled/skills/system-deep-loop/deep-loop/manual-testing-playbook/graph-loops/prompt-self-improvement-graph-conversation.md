@@ -1,7 +1,7 @@
 ---
 title: "DLM-022 -- Improve a prompt with an evaluation graph"
 description: "This scenario validates a prompt self-improvement graph with a fixed five-case evaluation."
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # DLM-022 -- Improve a prompt with an evaluation graph
@@ -114,7 +114,7 @@ Operators run the exact prompt and command sequence for DLM-022 and confirm the 
 
 The scratch and evidence directories are outside the repository.
 
-2. Run the save results command the runner prints last. Add --reports .skilled/skills/system-deep-loop/benchmark/reports so the result lands in the deep-loop report tree.
+2. Run the save results command the runner prints last. Add --reports .skilled/skills/system-deep-loop/manual-testing-playbook/z_benchmark/reports so the result lands in the deep-loop report tree.
 
 ### Expected
 

@@ -116,7 +116,7 @@ Every command that carries the question must ask it in one wording, or the user 
 
 1. `node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/run-conversation-scenario.cjs --scenario .skilled/skills/sk-design/sk-design-loop-artifact/manual-testing-playbook/command-surfaces/spec-command.md --runtime vibe --scratch /tmp/board-spec-command-scratch --out /tmp/board-spec-command-out`
 
-2. Run the `save results:` command the runner prints last, with `--reports .skilled/skills/sk-design/benchmark/reports`.
+2. Run the `save results:` command the runner prints last, with `--reports .skilled/skills/sk-design/manual-testing-playbook/z_benchmark/reports`.
 
 ### Expected
 

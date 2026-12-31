@@ -1,7 +1,7 @@
 ---
 title: "Claude Code CLI Orchestrator: Manual Testing Playbook"
 description: "Operator-facing reference combining the manual testing directory, integrated review/orchestration guidance, execution expectations, and per-feature validation files for the cli-claude-code cross-AI delegation skill."
-version: 1.5.5.0
+version: 1.5.6.0
 ---
 
 # Claude Code CLI Orchestrator: Manual Testing Playbook
@@ -11,7 +11,7 @@ version: 1.5.5.0
 <!-- MANUAL_PLAYBOOK_RESULT_PERSISTENCE_CONTRACT -->
 > **Result persistence**: a scenario run is complete only after its `PASS`, `FAIL`, or `SKIP`
 > outcome and reason are recorded into
-> `cli-claude-code/benchmark/reports/<dated-run-label>/`.
+> `cli-claude-code/manual-testing-playbook/z_benchmark/reports/<dated-run-label>/`.
 
 This document combines the full manual-validation contract for the `cli-claude-code` skill into a single reference. The root playbook acts as the operator directory, review protocol and orchestration guide while the per-feature files carry the scenario-specific execution truth for cross-AI delegation to Anthropic's Claude Code CLI.
 

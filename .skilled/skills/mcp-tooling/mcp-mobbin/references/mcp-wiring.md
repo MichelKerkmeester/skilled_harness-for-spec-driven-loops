@@ -9,12 +9,12 @@ trigger_phrases:
   - "mobbin code mode"
 importance_tier: normal
 contextType: implementation
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # Mobbin MCP Wiring (via Code Mode)
 
-> **IMPORTANT:** The `mobbin` manual **IS REGISTERED** in `.utcp_config.json` (registered 2026-07-16 by an operator; this packet never edits the config itself), and the registered entry matches the reference shape in [`../assets/utcp-mobbin-manual.md`](../assets/utcp-mobbin-manual.md) in `transport`, `command`, `args` and `env`. The live entry also carries `"disabled": false`, which the shape leaves out. Live pre-auth discovery **RAN on 2026-07-16** ([fixture](./discovery-fixture-2026-07-16.json)) and confirmed three registry callables — `mobbin.mobbin.search_screens`, `mobbin.mobbin.search_flows`, `mobbin.mobbin.search_sections` — with TypeScript callables `mobbin.mobbin_search_screens(...)`, `mobbin.mobbin_search_flows(...)`, and `mobbin.mobbin_search_sections(...)`. Continue to discover first (`list_tools` / `tool_info`) per session and fail closed on drift. An authenticated `mobbin.mobbin_list_collections` call passed on 2026-12-16 ([run report](../../../mcp-code-mode/benchmark/reports/2026-12-16--manual-testing-playbook--manual-inventory-final/README.md)). Never claim that the current session is signed in before an authenticated call passes in it.
+> **IMPORTANT:** The `mobbin` manual **IS REGISTERED** in `.utcp_config.json` (registered 2026-07-16 by an operator; this packet never edits the config itself), and the registered entry matches the reference shape in [`../assets/utcp-mobbin-manual.md`](../assets/utcp-mobbin-manual.md) in `transport`, `command`, `args` and `env`. The live entry also carries `"disabled": false`, which the shape leaves out. Live pre-auth discovery **RAN on 2026-07-16** ([fixture](./discovery-fixture-2026-07-16.json)) and confirmed three registry callables — `mobbin.mobbin.search_screens`, `mobbin.mobbin.search_flows`, `mobbin.mobbin.search_sections` — with TypeScript callables `mobbin.mobbin_search_screens(...)`, `mobbin.mobbin_search_flows(...)`, and `mobbin.mobbin_search_sections(...)`. Continue to discover first (`list_tools` / `tool_info`) per session and fail closed on drift. An authenticated `mobbin.mobbin_list_collections` call passed on 2026-12-16 ([run report](../../../mcp-code-mode/manual-testing-playbook/z_benchmark/reports/2026-12-16--manual-testing-playbook--manual-inventory-final/README.md)). Never claim that the current session is signed in before an authenticated call passes in it.
 
 ---
 
@@ -96,7 +96,7 @@ WWW-Authenticate: Bearer resource_metadata="https://api.mobbin.com/.well-known/o
 
 The protected-resource document names resource `https://api.mobbin.com/mcp`, the Supabase authorization server, and `openid`; the authorization-server metadata publishes authorization/token/registration endpoints plus PKCE S256 (it also advertises `plain` — use S256 regardless). **[CONFIRMED: live well-known probes]**
 
-**An authenticated call through the local Code Mode + `mcp-remote` bridge is [CONFIRMED]** by the [run report of 2026-12-16](../../../mcp-code-mode/benchmark/reports/2026-12-16--manual-testing-playbook--manual-inventory-final/README.md): `mobbin.mobbin_list_collections` returned the collections of the signed-in account. **Token refresh and reconnect are [INFERRED]**, because no recorded run covers them.
+**An authenticated call through the local Code Mode + `mcp-remote` bridge is [CONFIRMED]** by the [run report of 2026-12-16](../../../mcp-code-mode/manual-testing-playbook/z_benchmark/reports/2026-12-16--manual-testing-playbook--manual-inventory-final/README.md): `mobbin.mobbin_list_collections` returned the collections of the signed-in account. **Token refresh and reconnect are [INFERRED]**, because no recorded run covers them.
 
 ### Security rules
 

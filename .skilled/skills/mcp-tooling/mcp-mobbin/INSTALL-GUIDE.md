@@ -1,7 +1,7 @@
 ---
 title: "mcp-mobbin Installation Guide"
 description: "Verify-only setup for the read-only Mobbin design-research transport: plan access, browser OAuth and the registered Code Mode manual."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # mcp-mobbin Installation Guide
@@ -146,7 +146,7 @@ The `mobbin` manual is already registered in `manual_call_templates[]` of `.utcp
 2. Complete the authorization in your browser with your paid Mobbin account. Access is revocable later from Mobbin Account Settings -> MCP.
 3. Auth state persists under `~/.mcp-auth` (or `MCP_REMOTE_CONFIG_DIR`). It is yours; the skill never touches it. Ephemeral runtimes without a persistent home may need to re-authenticate. When a token is already cached there, registration connects silently with no tab.
 
-> **Honesty note:** an authenticated `mobbin_list_collections` call through this bridge passed on 2026-12-16 ([run report](../../mcp-code-mode/benchmark/reports/2026-12-16--manual-testing-playbook--manual-inventory-final/README.md)), so the sign-in has worked end to end. A live unauthenticated probe also confirmed the OAuth shape (401 + protected-resource metadata; the authorization server publishes DCR and PKCE S256). Token refresh and reconnect have no recorded run. If the sign-in fails, that is a finding to report, not to work around silently — and never by inventing an API key, because none exists.
+> **Honesty note:** an authenticated `mobbin_list_collections` call through this bridge passed on 2026-12-16 ([run report](../../mcp-code-mode/manual-testing-playbook/z_benchmark/reports/2026-12-16--manual-testing-playbook--manual-inventory-final/README.md)), so the sign-in has worked end to end. A live unauthenticated probe also confirmed the OAuth shape (401 + protected-resource metadata; the authorization server publishes DCR and PKCE S256). Token refresh and reconnect have no recorded run. If the sign-in fails, that is a finding to report, not to work around silently — and never by inventing an API key, because none exists.
 
 ### Validation: `phase_3_complete`
 

@@ -7,7 +7,7 @@ trigger_phrases:
   - "app design research"
   - "screen examples"
   - "ux flow references"
-version: 1.1.13.0
+version: 1.1.14.0
 ---
 
 # mcp-mobbin
@@ -138,7 +138,7 @@ The bridge is HTTP-first with SSE fallback only after an HTTP 404. `mcp-remote` 
 
 Mobbin MCP accepts browser OAuth only: protected-resource discovery, Dynamic Client Registration (RFC 7591), the authorization-code flow with PKCE S256 and the `openid` scope. Access is revocable from Mobbin Account Settings. An unauthenticated request returns HTTP 401 with a `WWW-Authenticate` pointer to the protected-resource metadata. That challenge is expected, not a missing key.
 
-No static API key exists for MCP. The API-key Bearer model belongs to the separate Team and Enterprise REST API, so the manual `env` stays empty. Auth state under `~/.mcp-auth` is operator-owned. An authenticated call through the local bridge passed on 2026-12-16 ([run report](../../mcp-code-mode/benchmark/reports/2026-12-16--manual-testing-playbook--manual-inventory-final/README.md)). Token refresh and reconnect have no recorded run.
+No static API key exists for MCP. The API-key Bearer model belongs to the separate Team and Enterprise REST API, so the manual `env` stays empty. Auth state under `~/.mcp-auth` is operator-owned. An authenticated call through the local bridge passed on 2026-12-16 ([run report](../../mcp-code-mode/manual-testing-playbook/z_benchmark/reports/2026-12-16--manual-testing-playbook--manual-inventory-final/README.md)). Token refresh and reconnect have no recorded run.
 
 ### Plans And Limits
 

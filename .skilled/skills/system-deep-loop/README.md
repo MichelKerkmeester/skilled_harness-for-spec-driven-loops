@@ -8,7 +8,7 @@ trigger_phrases:
   - "loop mode"
   - "/deep:loop"
   - "deep-loop hub routing"
-version: 1.6.20.0
+version: 1.6.21.0
 ---
 
 # system-deep-loop
@@ -205,7 +205,7 @@ Expected output: `✅ VALID` and `Total issues: 0`.
 | [`runtime/README.md`](./runtime/README.md) | The shared runtime surface and its validation commands |
 | [`shared/synthesis/README.md`](./shared/synthesis/README.md) | The shared resource-map render seam |
 | [`manual-testing-playbook/`](./manual-testing-playbook/) | Operator scenarios for hub routing, state discipline and per-mode artifact ownership |
-| [`benchmark/`](./benchmark/) | Baseline and compiled-routing benchmark reports |
+| [`manual-testing-playbook/z_benchmark/`](./manual-testing-playbook/z_benchmark/) | Baseline and compiled-routing benchmark reports |
 | [`changelog/`](./changelog/) | Versioned release notes |
 
 <!-- readme-check

@@ -222,7 +222,7 @@ test('resolveDispatch: frontmatter-versions fires for every in-scope skill doc, 
   for (const out of [
     '.skilled/skills/sk-doc/changelog/v1.0.0.0.md',
     '.skilled/skills/sk-doc/scripts/tests/fixtures/references/a.md',
-    '.skilled/skills/sk-doc/benchmark/README.md',
+    '.skilled/skills/sk-doc/manual-testing-playbook/z_benchmark/README.md',
     '.skilled/skills/system-deep-loop/runtime/lib/README.md',
     '.skilled/skills/system-spec-kit/templates/examples/level-1/plan.md',
   ]) {

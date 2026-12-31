@@ -6,12 +6,12 @@ trigger_phrases:
   - "bladebro doctor"
 importance_tier: normal
 contextType: reference
-version: 1.1.4.0
+version: 1.1.5.0
 ---
 
 # Bladebro Install and Verify
 
-What to run, in order, once the operator says yes to an install. Every step is upstream documentation pinned to v4.8.2 and read 2026-11-21. The steps ran live on macOS arm64 on 2026-11-21; the results are in `benchmark/reports/2026-11-21--manual-testing-playbook--macos-live/`.
+What to run, in order, once the operator says yes to an install. Every step is upstream documentation pinned to v4.8.2 and read 2026-11-21. The steps ran live on macOS arm64 on 2026-11-21; the results are in `manual-testing-playbook/z_benchmark/reports/2026-11-21--manual-testing-playbook--macos-live/`.
 
 ---
 

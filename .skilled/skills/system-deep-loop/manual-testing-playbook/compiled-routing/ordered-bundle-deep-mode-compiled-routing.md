@@ -26,7 +26,7 @@ evidence_manifest_digest: 82d7f3af886d3e154da2b0f4ec01302c9266fd24ef89f30244a032
 evidence_model: router-replay
 evidence_reasoning_effort: n/a
 created: 2026-07-21
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # system-deep-loop research mode serves compiled and matches legacy
@@ -56,7 +56,7 @@ Use deep research to investigate why our advisor sometimes routes iterative inve
 
 The cutover executor runs this hub's compiled-routing parity check scoped to this directory and gates on the captured evidence contract. The run is scoped to this directory and to scenario `DL-CR-001` alone, pins trace mode `router`, turns compiled-routing parity on, and turns route-gold scoring off, so the captured evidence is a pure compiled-versus-legacy comparison.
 
-> The runner that produced the archived evidence for this scenario was retired together with its improvement lane. The archived pair under `benchmark/compiled-routing/` is the frozen record of that parity result.
+> The runner that produced the archived evidence for this scenario was retired together with its improvement lane. The archived pair under `manual-testing-playbook/z_benchmark/reports/compiled-routing/` is the frozen record of that parity result.
 
 ### Pass/Fail Criteria
 

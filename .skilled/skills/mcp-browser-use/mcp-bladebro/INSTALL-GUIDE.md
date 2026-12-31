@@ -1,7 +1,7 @@
 ---
 title: "Bladebro CLI Installation Guide"
 description: "Install the Bladebro CLI on macOS at the pinned v4.8.2, check its native binary digest, verify the CLI and the registered Code Mode manual, and remove it again."
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # Bladebro CLI Installation Guide
@@ -54,9 +54,9 @@ Bladebro ships as the npm package `bladebro`. The package is a small Node launch
 
 ### Status On This Host
 
-The install ran live on macOS arm64 on 2026-11-21. The run recorded 12 PASS, 1 FAIL and 1 SKIP in [`benchmark/reports/2026-11-21--manual-testing-playbook--macos-live/`](benchmark/reports/2026-11-21--manual-testing-playbook--macos-live/README.md).
+The install ran live on macOS arm64 on 2026-11-21. The run recorded 12 PASS, 1 FAIL and 1 SKIP in [`manual-testing-playbook/z_benchmark/reports/2026-11-21--manual-testing-playbook--macos-live/`](manual-testing-playbook/z_benchmark/reports/2026-11-21--manual-testing-playbook--macos-live/README.md).
 
-- **BB-012 failed.** The real-browser reads in `clone` mode, using the Aside browser binary and a copied profile, each exited 1 with `Chrome launch failed: no page target available`. The agent-browser lane is not affected. Attaching to a running Aside instead passed 3 of 3 in [`benchmark/reports/2026-11-21--attach-probe--aside-browser/`](benchmark/reports/2026-11-21--attach-probe--aside-browser/README.md).
+- **BB-012 failed.** The real-browser reads in `clone` mode, using the Aside browser binary and a copied profile, each exited 1 with `Chrome launch failed: no page target available`. The agent-browser lane is not affected. Attaching to a running Aside instead passed 3 of 3 in [`manual-testing-playbook/z_benchmark/reports/2026-11-21--attach-probe--aside-browser/`](manual-testing-playbook/z_benchmark/reports/2026-11-21--attach-probe--aside-browser/README.md).
 - **BB-014 was skipped.** The operator chose to keep Bladebro installed, so it is still on this host.
 
 ---

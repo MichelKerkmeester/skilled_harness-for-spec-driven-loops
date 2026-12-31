@@ -80,7 +80,7 @@ The question is part of the mode's contract with every command that carries it. 
 
 1. `node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/run-conversation-scenario.cjs --scenario .skilled/skills/sk-design/sk-design-loop-artifact/manual-testing-playbook/asking/normal-words.md --runtime vibe --scratch /tmp/board-normal-words-scratch --out /tmp/board-normal-words-out`
 
-2. Run the `save results:` command the runner prints last, with `--reports .skilled/skills/sk-design/benchmark/reports`.
+2. Run the `save results:` command the runner prints last, with `--reports .skilled/skills/sk-design/manual-testing-playbook/z_benchmark/reports`.
 
 ### Expected
 

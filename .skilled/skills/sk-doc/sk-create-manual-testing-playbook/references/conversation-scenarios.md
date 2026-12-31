@@ -9,7 +9,7 @@ trigger_phrases:
   - "conversation script schema"
 importance_tier: normal
 contextType: implementation
-version: 1.0.14.0
+version: 1.0.15.0
 ---
 
 # Manual Testing Playbook Conversation Scenarios
@@ -136,7 +136,7 @@ The raw pane slice and `history.txt` exist when the check runs, so a check can r
 - A check can read the turn's evidence from `$CONVERSATION_TURN_DIR`. The raw pane slice in `raw-pane.log` and the full plain-text scrollback in `history.txt` both exist before the check runs. `history.txt` is the right file to search for text that a long reply may have scrolled off the 50-row `screen.txt`. `raw-pane.log` carries terminal escape codes between words, so a plain `grep` on it is unreliable.
 - The scratch project inherits the global `~/.claude/CLAUDE.md`, so before any file write the model asks the spec-folder question in plain chat. For every turn that writes, add a `questions` entry with `"answer": {"reply": "D"}` and `"optional": true`. A question asked in plain chat accepts `reply` or `other`, and an `other` answer is typed as the reply line. Use `reply` by default, because both keys type the same line.
 - The scratch starts without skills. When a scenario needs a skill, setup must copy the repository skills and the runtime project configuration into scratch with `cp -R "$CONVERSATION_REPO_ROOT/.skilled" .skilled` and `cp -R "$CONVERSATION_REPO_ROOT/.claude" .claude`, replacing `.claude` with `.opencode` or `.pi` when that runtime requires it. Their relative symlinks resolve after `.skilled` is copied. Never symlink into the repository because the runner refuses the run with `CONTAINMENT_ESCAPED`.
-- After setup the runner removes `.skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook` and `.skilled/skills/system-deep-loop/benchmark/reports` from the copy, because a subject that reads its own scenario can satisfy the check without doing the task. Setup may still write there, and anything else in the copied tree stays. A link at either path is unlinked rather than followed, so the folder behind it survives, and a path that resolves outside the scratch project refuses the run with `GRADER_ESCAPED`.
+- After setup the runner removes `.skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook` and `.skilled/skills/system-deep-loop/manual-testing-playbook/z_benchmark/reports` from the copy, because a subject that reads its own scenario can satisfy the check without doing the task. Setup may still write there, and anything else in the copied tree stays. A link at either path is unlinked rather than followed, so the folder behind it survives, and a path that resolves outside the scratch project refuses the run with `GRADER_ESCAPED`.
 - Do not coach the behavior under test. Each `send` must be the plain user request. Do not tell the model to ask a question, pause, refuse or name which tool it used.
 - A question's `match` regular expression must identify the question asked and must not match any text in the echoed `send`.
 - If a required precondition is missing, such as a fixture, credential, tool or network access, setup must exit with status `77` and print a one-line reason to skip the runtime. Its first non-empty output line is the blocker. A check can exit `77` to skip its turn.

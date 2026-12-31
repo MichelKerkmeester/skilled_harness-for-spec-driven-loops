@@ -49,7 +49,7 @@ const SHARED_UNIVERSAL_EXCLUSIONS = Object.freeze(['.git', 'node_modules', 'scra
  * literal hit there is evidence like any other. The conventions document
  * records this row under its exclusion coverage table.
  */
-const TRIGGER_INDEX_ONLY_EXCLUSIONS = Object.freeze(['dist']);
+const TRIGGER_INDEX_ONLY_EXCLUSIONS = Object.freeze(['dist', 'z_benchmark']);
 
 /**
  * Every directory-name exclusion the trigger index applies unconditionally.

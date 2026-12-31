@@ -1,7 +1,7 @@
 ---
 title: "sk-code-ci: Manual Testing Playbook"
 description: "Corpus for the sk-code-ci surface: the routing-recall scenario for its CI_WORKFLOW intent signal and resource map, the negative floor that keeps CI words out of unrelated turns, one scenario per shipped rule reference, and the two /doctor:ci scenarios for a repository with its own switch names."
-version: 1.1.8.0
+version: 1.1.9.0
 ---
 
 # sk-code-ci: Manual Testing Playbook
@@ -10,11 +10,11 @@ Routing-recall, rule-reference and foreign-repository corpus for the `sk-code-ci
 
 <!-- MANUAL_PLAYBOOK_RESULT_PERSISTENCE_CONTRACT -->
 > **Result persistence**: a scenario run is complete only after its `PASS`, `FAIL` or `SKIP` outcome and
-> reason are saved into `sk-code/benchmark/reports/<YYYY-MM-DD>--<subject>--<variant>/` by
-> `record-playbook-run.cjs`, the one writer for run folders. The packet carries no `benchmark/` of its
+> reason are saved into `sk-code/manual-testing-playbook/z_benchmark/reports/<YYYY-MM-DD>--<subject>--<variant>/` by
+> `record-playbook-run.cjs`, the one writer for run folders. The packet carries no `manual-testing-playbook/z_benchmark/` of its
 > own, so its runs land in the hub's report tree through `--reports`. Save a run from the repository root
 > with `node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/record-playbook-run.cjs
-> --playbook .skilled/skills/sk-code/sk-code-ci/manual-testing-playbook --reports .skilled/skills/sk-code/benchmark/reports
+> --playbook .skilled/skills/sk-code/sk-code-ci/manual-testing-playbook --reports .skilled/skills/sk-code/manual-testing-playbook/z_benchmark/reports
 > --results <verdicts.csv> --label manual-testing-playbook--<variant> --executor "<runtime and model>"`.
 
 ---
@@ -129,7 +129,7 @@ Global verdict logic lives here. The prompt, the expected signals, the commands 
 | Feature file | Yes | The scenario's path relative to this root |
 | Runtime | Yes | Native, or the skipped surface with its blocker |
 | Exact prompt | Yes | The pasted prompt that proved canonical prompt equality |
-| Evidence path | Yes | The dated folder under `sk-code/benchmark/reports/` that holds the record |
+| Evidence path | Yes | The dated folder under `sk-code/manual-testing-playbook/z_benchmark/reports/` that holds the record |
 | Verdict | Yes | `PASS`, `FAIL` or `SKIP` |
 | Blocking reason | Conditional | Required for `FAIL` and `SKIP` |
 

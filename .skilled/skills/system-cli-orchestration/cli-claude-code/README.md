@@ -8,7 +8,7 @@ trigger_phrases:
   - "extended thinking"
   - "deep reasoning"
   - "anthropic"
-version: 1.5.11.0
+version: 1.5.12.0
 ---
 
 # cli-claude-code
@@ -180,7 +180,7 @@ cli-claude-code/
 |   +-- integration-patterns.md    # Cross-AI orchestration patterns
 |   `-- claude-tools.md            # Unique capabilities and a comparison with OpenCode
 +-- manual-testing-playbook/       # Playbook index plus 12 scenario categories
-+-- benchmark/                     # Dated run reports under reports/
+|   `-- z_benchmark/               # Dated run reports under reports/
 `-- changelog/                     # One entry per release
 ```
 
@@ -266,7 +266,7 @@ It extracts the session's `MEMORY_HANDBACK` section into structured JSON, scrubs
 
 ## 7. VERIFICATION
 
-The packet ships 54 manual scenarios in 12 categories. A scenario run is complete only after its outcome is recorded under `benchmark/reports/<dated-run-label>/`.
+The packet ships 54 manual scenarios in 12 categories. A scenario run is complete only after its outcome is recorded under `manual-testing-playbook/z_benchmark/reports/<dated-run-label>/`.
 
 | Check | Result |
 |---|---|
@@ -274,7 +274,7 @@ The packet ships 54 manual scenarios in 12 categories. A scenario run is complet
 | Playbook structure | `python3 .skilled/skills/sk-doc/scripts/validate_document.py .skilled/skills/system-cli-orchestration/cli-claude-code/manual-testing-playbook/manual-testing-playbook.md --type playbook` reports `✅ VALID` with zero issues |
 | Availability | `command -v claude` prints a binary path before any dispatch |
 | Auth | `claude auth status` reports an authenticated session, as the playbook's global preconditions require |
-| Behavior | The scenarios in [manual-testing-playbook.md](./manual-testing-playbook/manual-testing-playbook.md) pass with a valid OAuth session. Each result is recorded under `benchmark/reports/` |
+| Behavior | The scenarios in [manual-testing-playbook.md](./manual-testing-playbook/manual-testing-playbook.md) pass with a valid OAuth session. Each result is recorded under `manual-testing-playbook/z_benchmark/reports/` |
 
 ---
 
@@ -292,7 +292,7 @@ The packet ships 54 manual scenarios in 12 categories. A scenario run is complet
 | [`assets/prompt-quality-card.md`](./assets/prompt-quality-card.md) | Fast-path prompt discipline, ALWAYS loaded |
 | [`assets/prompt-templates.md`](./assets/prompt-templates.md) | Copy-paste prompt templates per task |
 | [`manual-testing-playbook/manual-testing-playbook.md`](./manual-testing-playbook/manual-testing-playbook.md) | The 54-scenario validation contract |
-| [`benchmark/README.md`](./benchmark/README.md) | The dated run reports and their index |
+| [`manual-testing-playbook/z_benchmark/README.md`](./manual-testing-playbook/z_benchmark/README.md) | The dated run reports and their index |
 | [`hard-rules.json`](./hard-rules.json) | The dispatch preflight rules |
 
 <!-- readme-check

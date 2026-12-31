@@ -8,7 +8,7 @@ trigger_phrases:
   - "mobbin registered manual"
 importance_tier: normal
 contextType: implementation
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # Mobbin Code Mode Manual - registered reference shape
@@ -25,7 +25,7 @@ The `mobbin` manual entry for this repo's `.utcp_config.json`, exactly as produc
 
 Use this reference shape to verify the live manual without editing or re-adding it, then complete the remaining operator-owned checks.
 
-> **REGISTERED AND DISCOVERED — 2026-07-16.** The manual **is present** in `.utcp_config.json` (`manual_call_templates[]`), registered by an operator with the exact shape below (stdio `npx -y mcp-remote https://api.mobbin.com/mcp`, empty `env`). A direct stdio MCP probe of the Code Mode server confirmed three live registry callables: `mobbin.mobbin.search_screens`, `mobbin.mobbin.search_flows`, and `mobbin.mobbin.search_sections`; their TypeScript call surface is `mobbin.mobbin_search_screens(...)`, `mobbin.mobbin_search_flows(...)`, and `mobbin.mobbin_search_sections(...)`. An authenticated `mobbin.mobbin_list_collections` call passed on 2026-12-16 ([run report](../../../mcp-code-mode/benchmark/reports/2026-12-16--manual-testing-playbook--manual-inventory-final/README.md)), so the browser OAuth path has worked. A search call has no recorded run. Manual **absence** is now a failure symptom (a broken or reverted registration), not an expected state.
+> **REGISTERED AND DISCOVERED — 2026-07-16.** The manual **is present** in `.utcp_config.json` (`manual_call_templates[]`), registered by an operator with the exact shape below (stdio `npx -y mcp-remote https://api.mobbin.com/mcp`, empty `env`). A direct stdio MCP probe of the Code Mode server confirmed three live registry callables: `mobbin.mobbin.search_screens`, `mobbin.mobbin.search_flows`, and `mobbin.mobbin.search_sections`; their TypeScript call surface is `mobbin.mobbin_search_screens(...)`, `mobbin.mobbin_search_flows(...)`, and `mobbin.mobbin_search_sections(...)`. An authenticated `mobbin.mobbin_list_collections` call passed on 2026-12-16 ([run report](../../../mcp-code-mode/manual-testing-playbook/z_benchmark/reports/2026-12-16--manual-testing-playbook--manual-inventory-final/README.md)), so the browser OAuth path has worked. A search call has no recorded run. Manual **absence** is now a failure symptom (a broken or reverted registration), not an expected state.
 
 ---
 

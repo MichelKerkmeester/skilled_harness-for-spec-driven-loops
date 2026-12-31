@@ -98,7 +98,7 @@
       "reason": "One historical sentence explaining why the runtime scripts exist."
     },
     {
-      "pathPrefixOrGlob": "**/benchmark/reports/",
+      "pathPrefixOrGlob": "**/manual-testing-playbook/z_benchmark/reports/",
       "reason": "Dated benchmark run evidence; rewriting it falsifies the record."
     },
     {

@@ -1,7 +1,7 @@
 ---
 title: "mcp-agent-browser: Manual Testing Playbook"
 description: "Operator playbook for the mcp-agent-browser mode: page work by snapshot and by eye, sessions and kept login, the headless start and its refusals, the MCP server, install, health and updates."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # mcp-agent-browser: Manual Testing Playbook
@@ -9,7 +9,7 @@ version: 1.0.2.0
 > **EXECUTION POLICY**: Every scenario runs for real, never mocked or stubbed beyond the stand-in browser named in AGB-007. Operators run the actual commands, read the real output and record it. The only verdicts are `PASS`, `FAIL` or `SKIP` and every `SKIP` names its blocker.
 
 <!-- MANUAL_PLAYBOOK_RESULT_PERSISTENCE_CONTRACT -->
-> **COMPLETION**: A scenario run is complete only after its `PASS`, `FAIL` or `SKIP` outcome and reason are recorded into `.skilled/skills/mcp-browser-use/mcp-agent-browser/benchmark/reports/<dated-run-label>/`. A run never edits this corpus.
+> **COMPLETION**: A scenario run is complete only after its `PASS`, `FAIL` or `SKIP` outcome and reason are recorded into `.skilled/skills/mcp-browser-use/mcp-agent-browser/manual-testing-playbook/z_benchmark/reports/<dated-run-label>/`. A run never edits this corpus.
 
 This playbook holds the manual validation contract for the `mcp-agent-browser` mode of the `mcp-browser-use` hub. The root file is the operator directory and review guide. Each scenario file carries its own execution truth. The scenarios run on a local trial page through the start script of this mode, so no browser window opens on any screen.
 
@@ -67,7 +67,7 @@ AGB-001 to AGB-009 and AGB-013 also pass with a throwaway copy of agent-browser 
 
 ### Result persistence
 
-A scenario run is complete only after its `PASS`, `FAIL` or `SKIP` outcome and reason are recorded into `.skilled/skills/mcp-browser-use/mcp-agent-browser/benchmark/reports/<dated-run-label>/`.
+A scenario run is complete only after its `PASS`, `FAIL` or `SKIP` outcome and reason are recorded into `.skilled/skills/mcp-browser-use/mcp-agent-browser/manual-testing-playbook/z_benchmark/reports/<dated-run-label>/`.
 
 ---
 

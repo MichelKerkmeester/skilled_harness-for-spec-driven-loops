@@ -84,7 +84,6 @@ const WIRING_COLUMN_GAP = `facts: ${LIB_README_REL} has no Wired column`;
 // The stale trees the documentation cleanup rewrites are still named on the live
 // tree, so the live case names each recording it allows and fails on anything else.
 const NAMED_PATH_DRIFT_PREFIXES = [
-  'benchmark/compiled-routing/',
   '.opencode/specs/deep-loops/033-deep-loop-behavior-benchmarks/',
   '.opencode/specs/system-deep-loop/z_archive/006-deep-skill-evolution/',
   '.skilled/skills/system-spec-kit/runtime/lib/deep-loop/README.md',

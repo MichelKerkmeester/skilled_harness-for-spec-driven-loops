@@ -1,7 +1,7 @@
 ---
 title: "mcp-tooling: Manual Testing Playbook"
 description: "Operator-facing index for mcp-tooling hub-routing validation across five modes: two workflow bridges, three read-only design transports, four blind holdouts, and the generic-tool ownership boundaries."
-version: 1.2.6.0
+version: 1.2.7.0
 ---
 
 # mcp-tooling: Manual Testing Playbook
@@ -15,7 +15,7 @@ The source of truth for routing is `.skilled/skills/mcp-tooling/hub-router.json`
 ### Result persistence
 
 <!-- MANUAL_PLAYBOOK_RESULT_PERSISTENCE_CONTRACT -->
-A scenario run is complete only after its `PASS`, `FAIL` or `SKIP` outcome and reason are saved into `<skill>/benchmark/reports/<YYYY-MM-DD>--<subject>--<variant>/` by `record-playbook-run.cjs`, the one writer for run folders. Save a run from the repository root with `node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/record-playbook-run.cjs --playbook .skilled/skills/mcp-tooling/manual-testing-playbook --results <verdicts.csv> --label manual-testing-playbook--<variant> --executor "<runtime and model>"`.
+A scenario run is complete only after its `PASS`, `FAIL` or `SKIP` outcome and reason are saved into `<skill>/manual-testing-playbook/z_benchmark/reports/<YYYY-MM-DD>--<subject>--<variant>/` by `record-playbook-run.cjs`, the one writer for run folders. Save a run from the repository root with `node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/record-playbook-run.cjs --playbook .skilled/skills/mcp-tooling/manual-testing-playbook --results <verdicts.csv> --label manual-testing-playbook--<variant> --executor "<runtime and model>"`.
 
 `<verdicts.csv>` has the header `scenario_id,verdict,reason,evidence`. A conversation run is saved with `--runner-out <evidence-dir>` instead, the command the runner prints when it ends. The recorder refuses a scenario id this playbook does not define, a `FAIL` or `SKIP` without a reason and a run folder that already exists.
 
@@ -72,6 +72,6 @@ Scored scenarios live as per-file YAML-frontmatter gold under `hub-routing/`.
 
 ## 4. EVIDENCE AND REPORTING
 
-For each executed scenario, record the prompt, router command, selected `workflowMode`, expected and observed leaf pairs, command output, exit status, verdict, and any redaction or blocker check. Store current runs under a dated `benchmark/reports/<run-label>/` directory. The existing `benchmark/` Lane C reports are frozen historical evidence for an older hub and cannot serve as current hub validation.
+For each executed scenario, record the prompt, router command, selected `workflowMode`, expected and observed leaf pairs, command output, exit status, verdict, and any redaction or blocker check. Store current runs under a dated `manual-testing-playbook/z_benchmark/reports/<run-label>/` directory. The existing `manual-testing-playbook/z_benchmark/` Lane C reports are frozen historical evidence for an older hub and cannot serve as current hub validation.
 
 Packet-level playbooks remain authoritative for provider behavior, credentials, mutation gates, browser state, and recovery.

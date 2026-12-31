@@ -12,7 +12,7 @@ const SKILL_ROOT = path.resolve(__dirname, '..', '..');
 const REPO_ROOT = path.resolve(SKILL_ROOT, '..', '..', '..');
 const REGISTRY_PATH = path.join(SKILL_ROOT, 'mode-registry.json');
 const HUB_README = path.join(SKILL_ROOT, 'README.md');
-const REPORT_ROOT = path.join(SKILL_ROOT, 'benchmark', 'reports');
+const REPORT_ROOT = path.join(SKILL_ROOT, 'manual-testing-playbook', 'z_benchmark', 'reports');
 const REPORT_INDEX = path.join(REPORT_ROOT, 'README.md');
 const LINK_DOCS = [
   HUB_README,
@@ -32,7 +32,7 @@ const FACTS_EXAMPLE_PREFIXES = ['src/', 'path/to/', '__tests__/'];
 const FACTS_ASSETS_ROOT = '.skilled/commands/deep/assets';
 const FACTS_GATE_STATUS_MAP = '.skilled/skills/system-deep-loop/runtime/scripts/doc-gate-status.json';
 const FACTS_CONVERGENCE_SCRIPT = '.skilled/skills/system-deep-loop/runtime/scripts/convergence.cjs';
-const FACTS_SKIP_SEGMENTS = new Set(['changelog', 'benchmark', 'behavior-benchmark', 'tests', 'node_modules']);
+const FACTS_SKIP_SEGMENTS = new Set(['changelog', 'z_benchmark', 'behavior-benchmark', 'tests', 'node_modules']);
 const FACTS_FIXED_DOCS = [
   '.skilled/commands/deep/research.md',
   '.skilled/commands/deep/review.md',
@@ -69,7 +69,7 @@ const MARKER_KINDS = new Set(['verified-by', 'include', 'n']);
 // An include anchor is an exported TypeScript symbol or a 1-based line span, which
 // is the form a JSON or YAML source needs because it has no named declaration.
 const FACTS_INCLUDE_SPAN = /^L(\d+)-L(\d+)$/u;
-const FACTS_BENCHMARK_README = `${FACTS_SKILL_ROOT}/benchmark/README.md`;
+const FACTS_BENCHMARK_README = `${FACTS_SKILL_ROOT}/manual-testing-playbook/z_benchmark/README.md`;
 const FACTS_SCENARIO_ROOT = 'behavior-benchmark/scenarios';
 const OUTCOME_KEYS_ROOT = `${FACTS_SKILL_ROOT}/shared/behavior-benchmark/outcome-keys`;
 const OUTCOME_KEY_PATH_RULE = 'OUTCOME_KEY_PATH_LITERAL';
@@ -106,7 +106,7 @@ const OUTCOME_KEY_EVIDENCE_ARTIFACT_FOLDER = 'artifacts';
 // A doc names a repository path, except in the benchmark README, which names its own
 // archive folders from the hub root.
 const FACTS_NAMED_PATH_PREFIXES = ['.skilled/', '.opencode/', '.github/', 'specs/'];
-const FACTS_NAMED_PATH_HUB_PREFIX = 'benchmark/';
+const FACTS_NAMED_PATH_HUB_PREFIX = 'manual-testing-playbook/z_benchmark/';
 // A placeholder or a template segment stands for a name the doc cannot pin down, so a
 // token is cut there and the tree before it is what must exist.
 const FACTS_NAMED_PATH_PLACEHOLDERS = ['<', '{', '[', '*', '$', '...'];

@@ -1,7 +1,7 @@
 ---
 title: "mcp-browser-use: Manual Testing Playbook"
 description: "Operator index for mcp-browser-use hub routing across its four browser modes, two blind holdouts and the defer contract."
-version: 1.2.2.0
+version: 1.2.3.0
 ---
 
 # mcp-browser-use: Manual Testing Playbook
@@ -9,7 +9,7 @@ version: 1.2.2.0
 > **EXECUTION POLICY**: Every scenario runs for real, never mocked or stubbed. Operators run the actual commands, read the real output and record it. The only verdicts are `PASS`, `FAIL` or `SKIP`, and every `SKIP` names its blocker.
 
 <!-- MANUAL_PLAYBOOK_RESULT_PERSISTENCE_CONTRACT -->
-> **COMPLETION**: A scenario run is complete only after its `PASS`, `FAIL` or `SKIP` outcome and reason are recorded into `.skilled/skills/mcp-browser-use/benchmark/reports/<dated-run-label>/`. A run never edits this corpus.
+> **COMPLETION**: A scenario run is complete only after its `PASS`, `FAIL` or `SKIP` outcome and reason are recorded into `.skilled/skills/mcp-browser-use/manual-testing-playbook/z_benchmark/reports/<dated-run-label>/`. A run never edits this corpus.
 
 This is the hub-level operator index for four modes: `mcp-aside-devtools`, `mcp-agent-browser`, `mcp-bladebro` and `mcp-chrome-devtools`. It checks which mode the hub picks for a request. Each mode packet owns its own behavior checks in its own playbook.
 
@@ -60,7 +60,7 @@ The playbook holds 9 routing scenarios in one category. Five came over from the 
 
 ### Result persistence
 
-A scenario run is complete only after its `PASS`, `FAIL` or `SKIP` outcome and reason are recorded into `.skilled/skills/mcp-browser-use/benchmark/reports/<dated-run-label>/`. The latest recorded playbook run is `2026-11-21--manual-testing-playbook--hub-routing--post-review`. Routing replays, which run the advisor and the front door together, live under `compiled-routing/`; the newest is `2026-11-24--two-stage-replay--compiled--p2-triage`. The reports `README.md` lists every run.
+A scenario run is complete only after its `PASS`, `FAIL` or `SKIP` outcome and reason are recorded into `.skilled/skills/mcp-browser-use/manual-testing-playbook/z_benchmark/reports/<dated-run-label>/`. The latest recorded playbook run is `2026-11-21--manual-testing-playbook--hub-routing--post-review`. Routing replays, which run the advisor and the front door together, live under `compiled-routing/`; the newest is `2026-11-24--two-stage-replay--compiled--p2-triage`. The reports `README.md` lists every run.
 
 ---
 

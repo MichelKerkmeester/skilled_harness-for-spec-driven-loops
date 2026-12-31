@@ -1,7 +1,7 @@
 ---
 title: "DLM-009 -- Confirm mode drafts the loop and waits"
 description: "This scenario validates the confirm-mode setup, the approval display and the approval pin for /deep:loop and the checked packet it leaves behind."
-version: 1.1.3.0
+version: 1.1.4.0
 ---
 
 # DLM-009 -- Confirm mode drafts the loop and waits
@@ -98,7 +98,7 @@ Operators run the exact prompt and command sequence for `DLM-009` and confirm th
 
 The scratch and evidence directories are outside the repository.
 
-2. Run the `save results:` command the runner prints last. Add `--reports .skilled/skills/system-deep-loop/benchmark/reports` so the run lands in the hub report tree.
+2. Run the `save results:` command the runner prints last. Add `--reports .skilled/skills/system-deep-loop/manual-testing-playbook/z_benchmark/reports` so the run lands in the hub report tree.
 
 ### Expected
 

@@ -12,7 +12,7 @@ trigger_phrases:
   - "coverage and exclusion policy"
 importance_tier: important
 contextType: implementation
-version: 1.0.12.0
+version: 1.0.13.0
 ---
 
 # Ripgrep Retrieval Conventions
@@ -318,6 +318,7 @@ The lookup applies its own two limits to the prompt, not to declared phrases: a 
 | `.git` | Yes (never walked) | Yes (`--glob '!**/.git/**'`) | Shared |
 | `scratch` | Yes | Yes | Converged in the retrieval-coverage-alignment phase. Unconditional in both: this repository's convention treats every `scratch/` tree as temporary output cleaned before completion, and the sibling `sweep-memory-residue.mjs` tool already excluded it for the same reason |
 | `dist` | Yes | No | Deliberate divergence. The trigger index prunes compiled output so a stale copy of a source document cannot own a phrase; the ripgrep lane scans it, and a hit there is evidence like any other. |
+| `z_benchmark` | Yes | No | Deliberate divergence. The folder holds the reports of past playbook runs, and a report must not own a phrase that belongs to a guide. The ripgrep lane still finds the reports. |
 | `tests/fixtures` | Yes | No | The trigger index's flat spelling of the fixture rule below, kept because it matches a `tests/fixtures` tree under `specs/` too, which the scoped pattern deliberately leaves alone |
 | `lineages` (under `specs/` whatever the parent, or directly under a `research` parent) | Yes | No | Deliberate divergence. The fan-out runner writes lineages into whatever artifact directory it is given (`research/`, `review/`, or a named run directory), and each lineage can hold containment snapshots that copy real documents, so the trigger index prunes every `lineages` directory under `specs/`. The trigger index excludes lineage transcripts to protect the curated phrase index from unauthored, transcript-derived noise (Section 8). Ripgrep is a raw evidence lane with no ranking to protect, and the corpus holds thousands of lineage documents a researcher may legitimately need to grep for a specific fact; converging would be a real coverage loss for a noise concern that does not apply to a scan |
 | `specs/**/research/**` (except a numbered packet's or phase's `research/research.md`) | Yes | No | Deliberate divergence. The trigger index indexes only the synthesis document and prunes the rest of that `research/` tree — iteration narratives, deltas, prompts, dispatch receipts and lineage copies — because it is run output rather than authored content. Ripgrep is a raw evidence lane with no ranking to protect, and a researcher may legitimately need to grep an iteration log or a prompt render for an exact fact; converging would be a real coverage loss. The narrower `lineages` row above still applies inside this tree |

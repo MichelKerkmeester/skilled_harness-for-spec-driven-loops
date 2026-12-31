@@ -2,14 +2,14 @@
 name: mcp-bladebro
 description: "Bladebro browser driver: CLI first, MCP via Code Mode as fallback; owned agent-browser default, gated real-browser lanes."
 allowed-tools: [Read, Write, Edit, Bash, Glob, Grep, mcp__code_mode__call_tool_chain]
-version: 1.3.2.0
+version: 1.3.3.0
 ---
 
 # Bladebro Browser Driver - CLI + MCP Integration
 
 Agentic browser work through Bladebro: five tools (`act`, `see`, `state`, `run`, `vision`) behind one Rust binary. The CLI and the `bladebro mcp` stdio server share the same handlers, so this packet picks a transport, then a browser lane, then checks the safety rules before any action.
 
-Every Bladebro fact here is upstream documentation pinned to v4.8.2 and read 2026-11-21. The install and the agent-browser lane ran live on macOS arm64 on 2026-11-21. The real-browser `clone` reads failed there, and the results are in `benchmark/reports/`. The installed version can be newer than that pin, because `scripts/auto-update.sh` moves an existing install to each new release that passes its checks. The pin names what these documents describe.
+Every Bladebro fact here is upstream documentation pinned to v4.8.2 and read 2026-11-21. The install and the agent-browser lane ran live on macOS arm64 on 2026-11-21. The real-browser `clone` reads failed there, and the results are in `manual-testing-playbook/z_benchmark/reports/`. The installed version can be newer than that pin, because `scripts/auto-update.sh` moves an existing install to each new release that passes its checks. The pin names what these documents describe.
 
 ---
 

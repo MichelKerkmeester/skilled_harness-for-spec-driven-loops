@@ -2,7 +2,7 @@
 name: mcp-browser-use
 description: "Parent hub for four browser modes: Aside, agent-browser, Bladebro and Chrome DevTools. Routes by workflowMode through mode-registry.json."
 allowed-tools: [Read, Write, Edit, Bash, Glob, Grep, mcp__code_mode__call_tool_chain]
-version: 1.3.1.0
+version: 1.3.2.0
 metadata:
   family: mcp
 ---
@@ -94,7 +94,7 @@ mcp-browser-use/
   leaf-scopes.json
   changelog/
   manual-testing-playbook/
-  benchmark/
+    z_benchmark/
   shared/
   mcp-chrome-devtools/
   mcp-aside-devtools/

@@ -1,7 +1,7 @@
 ---
 title: "cli-pi: Manual Testing Playbook"
 description: "Operator-facing reference combining the manual testing directory, evidence rules, orchestration guidance, and per-scenario validation files for the cli-pi skill."
-version: 1.5.5.0
+version: 1.5.6.0
 ---
 
 # cli-pi: Manual Testing Playbook
@@ -15,7 +15,7 @@ This document is the operator directory and package-level validation contract fo
 <!-- MANUAL_PLAYBOOK_RESULT_PERSISTENCE_CONTRACT -->
 > **Result persistence**: a scenario run is complete only after its `PASS`, `FAIL`, or `SKIP`
 > outcome and reason are recorded into
-> `cli-pi/benchmark/reports/<dated-run-label>/`.
+> `cli-pi/manual-testing-playbook/z_benchmark/reports/<dated-run-label>/`.
 
 ---
 

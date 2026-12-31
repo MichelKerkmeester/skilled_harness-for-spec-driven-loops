@@ -1,7 +1,7 @@
 ---
 title: "LS-005: SKILLED JavaScript Sub-Detection"
 description: "Verify that within SKILLED surface, JavaScript file extensions trigger loading of javascript/* references (not typescript, python, shell, rust, or config)."
-version: 1.5.4.0
+version: 1.5.5.0
 ---
 
 # LS-005: SKILLED JavaScript Sub-Detection
@@ -20,10 +20,10 @@ The JavaScript reference set is split: `style-guide.md` and `quick-reference.md`
 
 **Exact prompt**:
 ```
-Add a guard to main in .skilled/skills/sk-code/benchmark/scripts/render-report.cjs so an argv with neither --check nor a source path prints the usage line instead of throwing.
+Add a guard to main in .skilled/skills/sk-code/manual-testing-playbook/z_benchmark/scripts/render-report.cjs so an argv with neither --check nor a source path prints the usage line instead of throwing.
 ```
 
-Prompt: `Add a guard to main in .skilled/skills/sk-code/benchmark/scripts/render-report.cjs so an argv with neither --check nor a source path prints the usage line instead of throwing.`
+Prompt: `Add a guard to main in .skilled/skills/sk-code/manual-testing-playbook/z_benchmark/scripts/render-report.cjs so an argv with neither --check nor a source path prints the usage line instead of throwing.`
 
 **Expected detection**:
 - Surface: `SKILLED` (target path contains `/.skilled/`)
@@ -48,7 +48,7 @@ The language-shared folder `sk-code-skilled/references/shared/` is not expected.
 
 ### Preconditions
 
-1. Target file exists: `bash: test -f .skilled/skills/sk-code/benchmark/scripts/render-report.cjs`.
+1. Target file exists: `bash: test -f .skilled/skills/sk-code/manual-testing-playbook/z_benchmark/scripts/render-report.cjs`.
 2. The JavaScript sub-language reference set is intact: `bash: ls .skilled/skills/sk-code/sk-code-skilled/references/javascript/` lists `quality-standards`, `quick-reference.md` and `style-guide.md`.
 3. Skill advisor callable.
 
@@ -56,7 +56,7 @@ The language-shared folder `sk-code-skilled/references/shared/` is not expected.
 
 1. **Advisor probe**:
    ```
-   bash: python3 .skilled/skills/system-skilled-advisor/runtime/scripts/skill_advisor.py "Add a guard to main in .skilled/skills/sk-code/benchmark/scripts/render-report.cjs so an argv with neither --check nor a source path prints the usage line instead of throwing." --threshold 0.8 > /tmp/skc-LS005-advisor.txt
+   bash: python3 .skilled/skills/system-skilled-advisor/runtime/scripts/skill_advisor.py "Add a guard to main in .skilled/skills/sk-code/manual-testing-playbook/z_benchmark/scripts/render-report.cjs so an argv with neither --check nor a source path prints the usage line instead of throwing." --threshold 0.8 > /tmp/skc-LS005-advisor.txt
    ```
 2. **Verify**: sk-code is the top-1 candidate and its `passes_threshold` is true.
 3. **Invoke sk-code** with the exact prompt.
@@ -89,7 +89,7 @@ Evidence: `/tmp/skc-LS005-advisor.txt` (advisor probe output) and `/tmp/skc-LS00
 - `.skilled/skills/sk-code/ROUTER.md` (section 4, the language overlay).
 - `.skilled/skills/sk-code/sk-code-skilled/references/javascript/` — the expected-loaded JavaScript references.
 - `.skilled/skills/sk-code/sk-code-skilled/assets/checklists/javascript-checklist.md` — the JavaScript checklist.
-- `.skilled/skills/sk-code/benchmark/scripts/render-report.cjs` — the target file the prompt names.
+- `.skilled/skills/sk-code/manual-testing-playbook/z_benchmark/scripts/render-report.cjs` — the target file the prompt names.
 
 Catalog: `references/feature-catalog.md#two-axis-registry-driven-routing`, the entry that names `ROUTER.md` as the owner of the stage-two resource maps the language overlay lives in.
 

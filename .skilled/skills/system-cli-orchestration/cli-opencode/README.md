@@ -8,7 +8,7 @@ trigger_phrases:
   - "parallel detached"
   - "cross-ai handback"
   - "share url"
-version: 1.4.40.0
+version: 1.4.41.0
 ---
 
 # cli-opencode
@@ -211,7 +211,7 @@ On a bare run that names no agent, inline the persona block in the prompt. The c
 | [`scripts/opencode-setup.sh`](./scripts/opencode-setup.sh) | Installs OpenCode 2 and reports what each name resolves to |
 | [`scripts/probe-worktree-confinement.cjs`](./scripts/probe-worktree-confinement.cjs) | Probes whether a dispatch shape keeps tool paths inside the worktree |
 | [`manual-testing-playbook/manual-testing-playbook.md`](./manual-testing-playbook/manual-testing-playbook.md) | Per-feature scenarios grouped by category |
-| [`benchmark/README.md`](./benchmark/README.md) | Index of the archived validation reports |
+| [`manual-testing-playbook/z_benchmark/README.md`](./manual-testing-playbook/z_benchmark/README.md) | Index of the archived validation reports |
 | [`changelog/`](./changelog/) | One release note per version |
 
 ---

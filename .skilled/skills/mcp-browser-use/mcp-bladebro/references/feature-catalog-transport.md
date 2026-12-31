@@ -1,7 +1,7 @@
 ---
 title: "mcp-bladebro: TRANSPORT"
 description: "Feature catalog for the TRANSPORT category of the mcp-bladebro skill."
-version: 1.0.3.0
+version: 1.0.4.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -53,7 +53,7 @@ With `--json`, stdout holds one object with `ok`, `is_error` and `text`, plus `i
 | File | Type | Role |
 |---|---|---|
 | `.skilled/skills/mcp-browser-use/mcp-bladebro/manual-testing-playbook/agent-browser/see-content.md` | Manual playbook | Checks the JSON envelope and exit code on a live read |
-| `.skilled/skills/mcp-browser-use/mcp-bladebro/benchmark/reports/2026-11-21--manual-testing-playbook--macos-live/README.md` | Benchmark | Recorded envelopes and exit codes from the macOS run |
+| `.skilled/skills/mcp-browser-use/mcp-bladebro/manual-testing-playbook/z_benchmark/reports/2026-11-21--manual-testing-playbook--macos-live/README.md` | Benchmark | Recorded envelopes and exit codes from the macOS run |
 
 ### Related
 
@@ -100,7 +100,7 @@ Each MCP server process owns one Bladebro data root. Parallel isolated sessions 
 | File | Type | Role |
 |---|---|---|
 | `.skilled/skills/mcp-browser-use/mcp-bladebro/manual-testing-playbook/mcp-lane/mcp-tools-and-code-mode.md` | Manual playbook | Stdio tool list, Code Mode discovery and one live call |
-| `.skilled/skills/mcp-browser-use/mcp-bladebro/benchmark/reports/2026-11-21--manual-testing-playbook--macos-live/README.md` | Benchmark | Recorded discovery output and the synchronous-call finding |
+| `.skilled/skills/mcp-browser-use/mcp-bladebro/manual-testing-playbook/z_benchmark/reports/2026-11-21--manual-testing-playbook--macos-live/README.md` | Benchmark | Recorded discovery output and the synchronous-call finding |
 
 ### Related
 

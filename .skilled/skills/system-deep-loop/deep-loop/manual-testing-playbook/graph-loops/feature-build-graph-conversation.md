@@ -1,7 +1,7 @@
 ---
 title: "DLM-018 -- Build a small CLI with a graph loop"
 description: "This scenario validates graph dependencies for a small CLI feature and test build."
-version: 1.0.6.0
+version: 1.0.7.0
 ---
 
 # DLM-018 -- Build a small CLI with a graph loop
@@ -107,7 +107,7 @@ Operators run the exact prompt and command sequence for DLM-018 and confirm the 
 
 The scratch and evidence directories are outside the repository.
 
-2. Run the save results command the runner prints last. Add --reports .skilled/skills/system-deep-loop/benchmark/reports so the result lands in the deep-loop report tree.
+2. Run the save results command the runner prints last. Add --reports .skilled/skills/system-deep-loop/manual-testing-playbook/z_benchmark/reports so the result lands in the deep-loop report tree.
 
 ### Expected
 

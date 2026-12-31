@@ -1,7 +1,7 @@
 ---
 title: "sk-code-skilled: Manual Testing Playbook"
 description: "Routing-recall corpus for the sk-code-skilled surface: one scenario per declared intent, plus the always-load shared tier, the guard exit statuses and the SKILLED surface detection the packet rests on."
-version: 1.2.6.0
+version: 1.2.7.0
 ---
 
 # sk-code-skilled: Manual Testing Playbook
@@ -14,7 +14,7 @@ each scenario.
 <!-- MANUAL_PLAYBOOK_RESULT_PERSISTENCE_CONTRACT -->
 > **Result persistence**: a scenario run is complete only after its `PASS`, `FAIL`, or `SKIP` outcome and
 > reason are recorded into
-> `sk-code-skilled/benchmark/reports/<dated-run-label>/`.
+> `sk-code-skilled/manual-testing-playbook/z_benchmark/reports/<dated-run-label>/`.
 
 ---
 

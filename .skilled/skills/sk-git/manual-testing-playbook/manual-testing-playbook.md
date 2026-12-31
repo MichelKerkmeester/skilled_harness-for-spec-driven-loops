@@ -1,7 +1,7 @@
 ---
 title: "sk-git: Manual Testing Playbook"
 description: "Operator-facing reference combining the manual testing directory, integrated review and orchestration guidance, execution expectations, and per-feature validation files for the sk-git skill."
-version: 1.5.11.0
+version: 1.5.12.0
 ---
 
 # sk-git: Manual Testing Playbook
@@ -10,7 +10,7 @@ version: 1.5.11.0
 
 <!-- MANUAL_PLAYBOOK_RESULT_PERSISTENCE_CONTRACT -->
 > **Result persistence**: a scenario run is complete only after its `PASS`, `FAIL`, or `SKIP`
-> outcome and reason are persisted into a new `sk-git/benchmark/reports/<dated-run-label>/`
+> outcome and reason are persisted into a new `sk-git/manual-testing-playbook/z_benchmark/reports/<dated-run-label>/`
 > folder. Run labels are additive and immutable. Never overwrite or repurpose an existing one.
 
 This document combines the full manual-validation contract for the `sk-git` skill into a single reference. The root playbook acts as the operator directory, review protocol, and orchestration guide while the per-feature files carry the scenario-specific execution truth for worktree setup, commit formation, safety refusals, finish workflows, recovery, and cross-CLI handbacks.

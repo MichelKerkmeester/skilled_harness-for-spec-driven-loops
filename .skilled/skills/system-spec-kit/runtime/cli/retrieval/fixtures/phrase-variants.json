@@ -1,5 +1,5 @@
 {
-  "manifestHash": "7b1735ab04fbdf1d01cdbf2889c8849a56cd257cc38b5b728713eb279bb330ee",
+  "manifestHash": "23b2e4fd520a58ecd4ec8da7cbedcab7785970ceb28c71b2fe833d5f2bcf9902",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -8212,9 +8212,6 @@
     ],
     "2026 05 14 substrate wave closeout": [
       "2026-05-14 substrate wave closeout"
-    ],
-    "2026 09 27 sk design validation": [
-      "2026-09-27 sk-design validation"
     ],
     "22 scenario release readiness": [
       "22 scenario release readiness"
@@ -16951,9 +16948,6 @@
     "benchmark evidence for skills": [
       "Benchmark Evidence for Skills"
     ],
-    "benchmark experiment record": [
-      "benchmark experiment record"
-    ],
     "benchmark first procedural pending": [
       "benchmark first procedural pending"
     ],
@@ -25433,9 +25427,6 @@
     "claude code effort thinking lever": [
       "claude code effort thinking lever"
     ],
-    "claude code goal hook benchmark": [
-      "claude code goal hook benchmark"
-    ],
     "claude code goal nesting": [
       "claude code goal nesting"
     ],
@@ -26228,6 +26219,9 @@
     "cli claude code 1 5 10 0": [
       "cli-claude-code 1.5.10.0"
     ],
+    "cli claude code 1 5 11 0": [
+      "cli-claude-code 1.5.11.0"
+    ],
     "cli claude code 1 5 2 0": [
       "cli-claude-code 1.5.2.0"
     ],
@@ -26251,15 +26245,6 @@
     ],
     "cli claude code 1 5 9 0": [
       "cli-claude-code 1.5.9.0"
-    ],
-    "cli claude code benchmark": [
-      "cli-claude-code benchmark"
-    ],
-    "cli claude code benchmark index": [
-      "cli-claude-code benchmark index"
-    ],
-    "cli claude code benchmark reports": [
-      "cli-claude-code benchmark reports"
     ],
     "cli claude code conversation plan": [
       "cli claude code conversation plan"
@@ -26297,6 +26282,9 @@
     "cli claude code reference frontmatter": [
       "cli-claude-code reference frontmatter"
     ],
+    "cli claude code reports in z benchmark": [
+      "cli-claude-code reports in z_benchmark"
+    ],
     "cli claude code research executor": [
       "cli-claude-code research executor"
     ],
@@ -26308,9 +26296,6 @@
     ],
     "cli claude code routing": [
       "cli-claude-code routing"
-    ],
-    "cli claude code skill benchmark artifacts": [
-      "cli-claude-code skill-benchmark artifacts"
     ],
     "cli claude code tasks": [
       "cli claude code tasks"
@@ -26374,6 +26359,9 @@
     ],
     "cli claude code v1 5 10 0": [
       "cli-claude-code v1.5.10.0"
+    ],
+    "cli claude code v1 5 11 0": [
+      "cli-claude-code v1.5.11.0"
     ],
     "cli claude code v1 5 2 0": [
       "cli-claude-code v1.5.2.0"
@@ -26507,6 +26495,9 @@
     "cli codex 1 9 18 0": [
       "cli-codex 1.9.18.0"
     ],
+    "cli codex 1 9 19 0": [
+      "cli-codex 1.9.19.0"
+    ],
     "cli codex 1 9 2 0": [
       "cli-codex 1.9.2.0"
     ],
@@ -26536,12 +26527,6 @@
     ],
     "cli codex auth preflight": [
       "cli-codex auth preflight"
-    ],
-    "cli codex benchmark index": [
-      "cli-codex benchmark index"
-    ],
-    "cli codex benchmark reports": [
-      "cli-codex benchmark reports"
     ],
     "cli codex child session marker": [
       "cli-codex child session marker"
@@ -26617,6 +26602,9 @@
     ],
     "cli codex reference frontmatter": [
       "cli-codex reference frontmatter"
+    ],
+    "cli codex reports in z benchmark": [
+      "cli-codex reports in z_benchmark"
     ],
     "cli codex research executor": [
       "cli-codex research executor"
@@ -26740,6 +26728,9 @@
     ],
     "cli codex v1 9 18 0": [
       "cli-codex v1.9.18.0"
+    ],
+    "cli codex v1 9 19 0": [
+      "cli-codex v1.9.19.0"
     ],
     "cli codex v1 9 2 0": [
       "cli-codex v1.9.2.0"
@@ -27518,6 +27509,9 @@
     "cli opencode 2 0 11 0": [
       "cli-opencode 2.0.11.0"
     ],
+    "cli opencode 2 0 12 0": [
+      "cli-opencode 2.0.12.0"
+    ],
     "cli opencode 2 0 2 0": [
       "cli-opencode 2.0.2.0"
     ],
@@ -27544,15 +27538,6 @@
     ],
     "cli opencode authoring complete": [
       "cli-opencode authoring complete"
-    ],
-    "cli opencode benchmark": [
-      "cli-opencode benchmark"
-    ],
-    "cli opencode benchmark index": [
-      "cli-opencode benchmark index"
-    ],
-    "cli opencode benchmark reports": [
-      "cli-opencode benchmark reports"
     ],
     "cli opencode budget mirror": [
       "cli-opencode budget mirror"
@@ -27635,9 +27620,6 @@
     "cli opencode frontmatter tasks": [
       "cli-opencode frontmatter tasks"
     ],
-    "cli opencode goal hook validation report": [
-      "cli-opencode goal hook validation report"
-    ],
     "cli opencode implementation summary": [
       "cli opencode implementation summary"
     ],
@@ -27646,6 +27628,9 @@
     ],
     "cli opencode reference frontmatter": [
       "cli-opencode reference frontmatter"
+    ],
+    "cli opencode reports in z benchmark": [
+      "cli-opencode reports in z_benchmark"
     ],
     "cli opencode router": [
       "cli-opencode router"
@@ -27821,6 +27806,9 @@
     "cli opencode v2 0 11 0": [
       "cli-opencode v2.0.11.0"
     ],
+    "cli opencode v2 0 12 0": [
+      "cli-opencode v2.0.12.0"
+    ],
     "cli opencode v2 0 2 0": [
       "cli-opencode v2.0.2.0"
     ],
@@ -27865,9 +27853,6 @@
     ],
     "cli orchestration repoint tasks": [
       "cli-orchestration-repoint tasks"
-    ],
-    "cli orchestration routing benchmark": [
-      "cli orchestration routing benchmark"
     ],
     "cli orchestrator drift": [
       "cli orchestrator drift"
@@ -27980,6 +27965,9 @@
     "cli pi 1 5 27 0": [
       "cli-pi 1.5.27.0"
     ],
+    "cli pi 1 5 28 0": [
+      "cli-pi 1.5.28.0"
+    ],
     "cli pi 1 5 3 0": [
       "cli-pi 1.5.3.0"
     ],
@@ -28000,15 +27988,6 @@
     ],
     "cli pi 1 5 9 0": [
       "cli-pi 1.5.9.0"
-    ],
-    "cli pi benchmark": [
-      "cli-pi benchmark"
-    ],
-    "cli pi benchmark index": [
-      "cli-pi benchmark index"
-    ],
-    "cli pi benchmark reports": [
-      "cli-pi benchmark reports"
     ],
     "cli pi build brief plan": [
       "cli-pi build brief plan"
@@ -28085,14 +28064,8 @@
     "cli pi gateway lineage": [
       "cli-pi gateway lineage"
     ],
-    "cli pi goal hook validation report": [
-      "cli-pi goal hook validation report"
-    ],
     "cli pi implementation summary": [
       "cli pi implementation summary"
-    ],
-    "cli pi manual testing playbook benchmark": [
-      "cli-pi manual testing playbook benchmark"
     ],
     "cli pi one change per brief": [
       "cli-pi one change per brief"
@@ -28114,6 +28087,9 @@
     ],
     "cli pi plan": [
       "cli pi plan"
+    ],
+    "cli pi reports in z benchmark": [
+      "cli-pi reports in z_benchmark"
     ],
     "cli pi router": [
       "cli-pi router"
@@ -28214,6 +28190,9 @@
     ],
     "cli pi v1 5 27 0": [
       "cli-pi v1.5.27.0"
+    ],
+    "cli pi v1 5 28 0": [
+      "cli-pi v1.5.28.0"
     ],
     "cli pi v1 5 3 0": [
       "cli-pi v1.5.3.0"
@@ -30891,12 +30870,6 @@
     "code quality": [
       "code quality"
     ],
-    "code quality benchmark index": [
-      "code-quality benchmark index"
-    ],
-    "code quality benchmark reports": [
-      "code-quality benchmark reports"
-    ],
     "code quality checklist hygiene": [
       "code_quality_checklist hygiene"
     ],
@@ -31048,12 +31021,6 @@
     "code review and dispatch policy tasks": [
       "code review and dispatch policy tasks"
     ],
-    "code review benchmark index": [
-      "code-review benchmark index"
-    ],
-    "code review benchmark reports": [
-      "code-review benchmark reports"
-    ],
     "code review bot": [
       "code review bot"
     ],
@@ -31120,12 +31087,6 @@
     ],
     "code skill family": [
       "code skill family"
-    ],
-    "code skilled benchmark index": [
-      "code-skilled benchmark index"
-    ],
-    "code skilled benchmark reports": [
-      "code-skilled benchmark reports"
     ],
     "code skilled code bug hand offs": [
       "code-skilled code-bug hand-offs"
@@ -40346,14 +40307,8 @@
     "deep loop behavior benchmark": [
       "deep-loop behavior benchmark"
     ],
-    "deep loop benchmark": [
-      "deep-loop benchmark"
-    ],
     "deep loop benchmark baseline": [
       "deep-loop benchmark baseline"
-    ],
-    "deep loop benchmark experiments": [
-      "deep-loop benchmark experiments"
     ],
     "deep loop blast radius synthesis": [
       "deep-loop blast radius synthesis"
@@ -40684,9 +40639,6 @@
     ],
     "deep loop health signal tasks": [
       "deep-loop health signal tasks"
-    ],
-    "deep loop hub benchmark baseline": [
-      "deep-loop hub benchmark baseline"
     ],
     "deep loop hub routing": [
       "deep-loop hub routing"
@@ -53021,9 +52973,6 @@
     "experiment decision record": [
       "experiment decision record"
     ],
-    "experiment decision template": [
-      "experiment decision template"
-    ],
     "experiment executor roster": [
       "experiment executor roster"
     ],
@@ -54350,9 +54299,6 @@
     ],
     "fan out overhead benchmark": [
       "fan-out overhead benchmark"
-    ],
-    "fan out overhead evidence": [
-      "fan-out overhead evidence"
     ],
     "fan out overhead plan": [
       "fan-out overhead plan"
@@ -65814,9 +65760,6 @@
     "hub routing aside first tasks": [
       "hub routing aside first tasks"
     ],
-    "hub routing benchmark": [
-      "hub routing benchmark"
-    ],
     "hub routing canon": [
       "hub routing canon"
     ],
@@ -73636,14 +73579,17 @@
     "mcp agent browser 1 1 1 0": [
       "mcp-agent-browser 1.1.1.0"
     ],
-    "mcp agent browser benchmark reports": [
-      "mcp-agent-browser benchmark reports"
+    "mcp agent browser 1 1 2 0": [
+      "mcp-agent-browser 1.1.2.0"
     ],
     "mcp agent browser feature catalog references": [
       "mcp-agent-browser feature catalog references"
     ],
     "mcp agent browser mode": [
       "mcp-agent-browser mode"
+    ],
+    "mcp agent browser reports in z benchmark": [
+      "mcp-agent-browser reports in z_benchmark"
     ],
     "mcp agent browser router": [
       "mcp-agent-browser router"
@@ -73659,6 +73605,9 @@
     ],
     "mcp agent browser v1 1 1 0": [
       "mcp-agent-browser v1.1.1.0"
+    ],
+    "mcp agent browser v1 1 2 0": [
+      "mcp-agent-browser v1.1.2.0"
     ],
     "mcp argument validation tightening": [
       "MCP argument validation tightening"
@@ -73732,8 +73681,8 @@
     "mcp aside devtools 2 0 5 0": [
       "mcp-aside-devtools 2.0.5.0"
     ],
-    "mcp aside devtools benchmark reports": [
-      "mcp-aside-devtools benchmark reports"
+    "mcp aside devtools 2 0 6 0": [
+      "mcp-aside-devtools 2.0.6.0"
     ],
     "mcp aside devtools feature catalog references": [
       "mcp-aside-devtools feature catalog references"
@@ -73743,6 +73692,9 @@
     ],
     "mcp aside devtools plan": [
       "mcp aside devtools plan"
+    ],
+    "mcp aside devtools reports in z benchmark": [
+      "mcp-aside-devtools reports in z_benchmark"
     ],
     "mcp aside devtools router": [
       "mcp-aside-devtools router"
@@ -73819,6 +73771,9 @@
     "mcp aside devtools v2 0 5 0": [
       "mcp-aside-devtools v2.0.5.0"
     ],
+    "mcp aside devtools v2 0 6 0": [
+      "mcp-aside-devtools v2.0.6.0"
+    ],
     "mcp aside devtools workflow mode": [
       "mcp-aside-devtools workflow mode"
     ],
@@ -73864,11 +73819,14 @@
     "mcp bladebro 1 3 2 0": [
       "mcp-bladebro 1.3.2.0"
     ],
-    "mcp bladebro benchmark reports": [
-      "mcp-bladebro benchmark reports"
+    "mcp bladebro 1 3 3 0": [
+      "mcp-bladebro 1.3.3.0"
     ],
     "mcp bladebro feature catalog references": [
       "mcp-bladebro feature catalog references"
+    ],
+    "mcp bladebro reports in z benchmark": [
+      "mcp-bladebro reports in z_benchmark"
     ],
     "mcp bladebro router": [
       "mcp-bladebro router"
@@ -73905,6 +73863,9 @@
     ],
     "mcp bladebro v1 3 2 0": [
       "mcp-bladebro v1.3.2.0"
+    ],
+    "mcp bladebro v1 3 3 0": [
+      "mcp-bladebro v1.3.3.0"
     ],
     "mcp browser use": [
       "mcp-browser-use"
@@ -73951,11 +73912,11 @@
     "mcp browser use 1 3 1 0": [
       "mcp-browser-use 1.3.1.0"
     ],
+    "mcp browser use 1 3 2 0": [
+      "mcp-browser-use 1.3.2.0"
+    ],
     "mcp browser use advisor routing": [
       "mcp-browser-use advisor routing"
-    ],
-    "mcp browser use benchmark reports": [
-      "mcp-browser-use benchmark reports"
     ],
     "mcp browser use browser hub": [
       "mcp-browser-use browser hub"
@@ -73977,6 +73938,9 @@
     ],
     "mcp browser use relocation closure": [
       "mcp-browser-use relocation closure"
+    ],
+    "mcp browser use reports in z benchmark": [
+      "mcp-browser-use reports in z_benchmark"
     ],
     "mcp browser use router": [
       "mcp-browser-use router"
@@ -74028,6 +73992,9 @@
     ],
     "mcp browser use v1 3 1 0": [
       "mcp-browser-use v1.3.1.0"
+    ],
+    "mcp browser use v1 3 2 0": [
+      "mcp-browser-use v1.3.2.0"
     ],
     "mcp child restart needed": [
       "mcp child restart needed"
@@ -74122,14 +74089,14 @@
     "mcp chrome devtools 1 0 32 0": [
       "mcp-chrome-devtools 1.0.32.0"
     ],
+    "mcp chrome devtools 1 0 33 0": [
+      "mcp-chrome-devtools 1.0.33.0"
+    ],
     "mcp chrome devtools 1 0 7 0": [
       "mcp-chrome-devtools 1.0.7.0"
     ],
     "mcp chrome devtools 1 0 8 0": [
       "mcp-chrome-devtools 1.0.8.0"
-    ],
-    "mcp chrome devtools benchmark reports": [
-      "mcp-chrome-devtools benchmark reports"
     ],
     "mcp chrome devtools feature catalog": [
       "mcp-chrome-devtools feature catalog"
@@ -74157,6 +74124,9 @@
     ],
     "mcp chrome devtools reference frontmatter": [
       "mcp-chrome-devtools reference frontmatter"
+    ],
+    "mcp chrome devtools reports in z benchmark": [
+      "mcp-chrome-devtools reports in z_benchmark"
     ],
     "mcp chrome devtools router": [
       "mcp-chrome-devtools router"
@@ -74247,6 +74217,9 @@
     ],
     "mcp chrome devtools v1 0 32 0": [
       "mcp-chrome-devtools v1.0.32.0"
+    ],
+    "mcp chrome devtools v1 0 33 0": [
+      "mcp-chrome-devtools v1.0.33.0"
     ],
     "mcp chrome devtools v1 0 7 0": [
       "mcp-chrome-devtools v1.0.7.0"
@@ -74629,6 +74602,9 @@
     "mcp code mode 1 0 27 0": [
       "mcp-code-mode 1.0.27.0"
     ],
+    "mcp code mode 1 0 28 0": [
+      "mcp-code-mode 1.0.28.0"
+    ],
     "mcp code mode 1 0 3 0": [
       "mcp-code-mode 1.0.3.0"
     ],
@@ -74646,9 +74622,6 @@
     ],
     "mcp code mode 1 0 9 0": [
       "mcp-code-mode 1.0.9.0"
-    ],
-    "mcp code mode benchmark reports": [
-      "mcp-code-mode benchmark reports"
     ],
     "mcp code mode changelog retrofit": [
       "mcp-code-mode changelog retrofit"
@@ -74697,6 +74670,9 @@
     ],
     "mcp code mode reference frontmatter": [
       "mcp-code-mode reference frontmatter"
+    ],
+    "mcp code mode reports in z benchmark": [
+      "mcp-code-mode reports in z_benchmark"
     ],
     "mcp code mode router": [
       "mcp-code-mode router"
@@ -74775,6 +74751,9 @@
     ],
     "mcp code mode v1 0 27 0": [
       "mcp-code-mode v1.0.27.0"
+    ],
+    "mcp code mode v1 0 28 0": [
+      "mcp-code-mode v1.0.28.0"
     ],
     "mcp code mode v1 0 3 0": [
       "mcp-code-mode v1.0.3.0"
@@ -75901,6 +75880,9 @@
     "mcp tooling 1 10 6 0": [
       "mcp-tooling 1.10.6.0"
     ],
+    "mcp tooling 1 10 7 0": [
+      "mcp-tooling 1.10.7.0"
+    ],
     "mcp tooling 1 2 0 0": [
       "mcp-tooling 1.2.0.0"
     ],
@@ -76015,17 +75997,8 @@
     "mcp tooling bare health keyword": [
       "mcp-tooling bare health keyword"
     ],
-    "mcp tooling benchmark": [
-      "mcp-tooling benchmark"
-    ],
-    "mcp tooling benchmark index": [
-      "mcp-tooling benchmark index"
-    ],
     "mcp tooling benchmark readme paths": [
       "mcp-tooling benchmark readme paths"
-    ],
-    "mcp tooling benchmark reports": [
-      "mcp-tooling benchmark reports"
     ],
     "mcp tooling browser pointers": [
       "mcp tooling browser pointers"
@@ -76102,6 +76075,9 @@
     "mcp tooling readme moves to the purpose first narrative voice": [
       "mcp-tooling README moves to the purpose-first narrative voice"
     ],
+    "mcp tooling reports in z benchmark": [
+      "mcp-tooling reports in z_benchmark"
+    ],
     "mcp tooling routing canon": [
       "mcp tooling routing canon"
     ],
@@ -76149,6 +76125,9 @@
     ],
     "mcp tooling v1 10 6 0": [
       "mcp-tooling v1.10.6.0"
+    ],
+    "mcp tooling v1 10 7 0": [
+      "mcp-tooling v1.10.7.0"
     ],
     "mcp tooling v1 2 0 0": [
       "mcp-tooling v1.2.0.0"
@@ -84847,9 +84826,6 @@
     "opencode goal autonomy": [
       "OPENCODE_GOAL_AUTONOMY"
     ],
-    "opencode goal headless validation report": [
-      "opencode-goal headless validation report"
-    ],
     "opencode goal plugin": [
       "opencode goal plugin"
     ],
@@ -87650,9 +87626,6 @@
     ],
     "paired variant comparison": [
       "paired variant comparison"
-    ],
-    "paired variant comparison policy": [
-      "paired variant comparison policy"
     ],
     "palette block amendment": [
       "palette block amendment"
@@ -116113,9 +116086,6 @@
     "scrubber promotion disposition": [
       "scrubber promotion disposition"
     ],
-    "sd 007 drift diagnosis": [
-      "SD-007 drift diagnosis"
-    ],
     "sdk dependency task list": [
       "sdk dependency task list"
     ],
@@ -119984,6 +119954,9 @@
     "sk code 3 12 17 0": [
       "sk-code 3.12.17.0"
     ],
+    "sk code 3 12 18 0": [
+      "sk-code 3.12.18.0"
+    ],
     "sk code 3 12 2 0": [
       "sk-code 3.12.2.0"
     ],
@@ -120221,17 +120194,8 @@
     "sk code audit remediation phase parent spec": [
       "sk code audit remediation phase parent spec"
     ],
-    "sk code benchmark": [
-      "sk-code benchmark"
-    ],
-    "sk code benchmark index": [
-      "sk-code benchmark index"
-    ],
     "sk code benchmark readme validator path": [
       "sk-code benchmark readme validator path"
-    ],
-    "sk code benchmark reports": [
-      "sk-code benchmark reports"
     ],
     "sk code blast radius context": [
       "sk-code blast-radius context"
@@ -121151,6 +121115,9 @@
     "sk code quality 1 13 23 0": [
       "sk-code-quality 1.13.23.0"
     ],
+    "sk code quality 1 13 24 0": [
+      "sk-code-quality 1.13.24.0"
+    ],
     "sk code quality 1 13 3 0": [
       "sk-code-quality 1.13.3.0"
     ],
@@ -121219,6 +121186,9 @@
     ],
     "sk code quality plan": [
       "sk code quality plan"
+    ],
+    "sk code quality reports in z benchmark": [
+      "sk-code-quality reports in z_benchmark"
     ],
     "sk code quality research": [
       "sk-code-quality research"
@@ -121315,6 +121285,9 @@
     ],
     "sk code quality v1 13 23 0": [
       "sk-code-quality v1.13.23.0"
+    ],
+    "sk code quality v1 13 24 0": [
+      "sk-code-quality v1.13.24.0"
     ],
     "sk code quality v1 13 3 0": [
       "sk-code-quality v1.13.3.0"
@@ -121421,6 +121394,9 @@
     "sk code rename tasks": [
       "sk-code rename tasks"
     ],
+    "sk code reports in z benchmark": [
+      "sk-code reports in z_benchmark"
+    ],
     "sk code repository identity": [
       "sk-code repository identity"
     ],
@@ -121511,6 +121487,9 @@
     "sk code review 1 9 20 0": [
       "sk-code-review 1.9.20.0"
     ],
+    "sk code review 1 9 21 0": [
+      "sk-code-review 1.9.21.0"
+    ],
     "sk code review 1 9 3 0": [
       "sk-code-review 1.9.3.0"
     ],
@@ -121579,6 +121558,9 @@
     ],
     "sk code review reference frontmatter": [
       "sk-code-review reference frontmatter"
+    ],
+    "sk code review reports in z benchmark": [
+      "sk-code-review reports in z_benchmark"
     ],
     "sk code review research": [
       "sk-code-review research"
@@ -121669,6 +121651,9 @@
     ],
     "sk code review v1 9 20 0": [
       "sk-code-review v1.9.20.0"
+    ],
+    "sk code review v1 9 21 0": [
+      "sk-code-review v1.9.21.0"
     ],
     "sk code review v1 9 3 0": [
       "sk-code-review v1.9.3.0"
@@ -122359,6 +122344,9 @@
     ],
     "sk code v3 12 17 0": [
       "sk-code v3.12.17.0"
+    ],
+    "sk code v3 12 18 0": [
+      "sk-code v3.12.18.0"
     ],
     "sk code v3 12 2 0": [
       "sk-code v3.12.2.0"
@@ -123119,12 +123107,6 @@
     ],
     "sk create command v1 0 9 0": [
       "sk-create-command v1.0.9.0"
-    ],
-    "sk create diagram benchmark index": [
-      "sk-create-diagram benchmark index"
-    ],
-    "sk create diagram benchmark reports": [
-      "sk-create-diagram benchmark reports"
     ],
     "sk create diff": [
       "sk create diff"
@@ -124498,6 +124480,9 @@
     "sk design 3 0 8 0": [
       "sk-design 3.0.8.0"
     ],
+    "sk design 3 0 9 0": [
+      "sk-design 3.0.9.0"
+    ],
     "sk design advisor identity": [
       "sk-design advisor identity"
     ],
@@ -124515,9 +124500,6 @@
     ],
     "sk design and system deep loop hubs tasks": [
       "sk-design and system-deep-loop hubs tasks"
-    ],
-    "sk design benchmark": [
-      "sk-design benchmark"
     ],
     "sk design benchmark tasks": [
       "sk-design benchmark tasks"
@@ -124817,6 +124799,9 @@
     "sk design diagram 1 2 11 0": [
       "sk-design-diagram 1.2.11.0"
     ],
+    "sk design diagram 1 2 12 0": [
+      "sk-design-diagram 1.2.12.0"
+    ],
     "sk design diagram 1 2 2 0": [
       "sk-design-diagram 1.2.2.0"
     ],
@@ -124859,6 +124844,9 @@
     "sk design diagram plan": [
       "sk design diagram plan"
     ],
+    "sk design diagram reports in z benchmark": [
+      "sk-design-diagram reports in z_benchmark"
+    ],
     "sk design diagram review verdict": [
       "sk-design-diagram review verdict"
     ],
@@ -124891,6 +124879,9 @@
     ],
     "sk design diagram v1 2 11 0": [
       "sk-design-diagram v1.2.11.0"
+    ],
+    "sk design diagram v1 2 12 0": [
+      "sk-design-diagram v1.2.12.0"
     ],
     "sk design diagram v1 2 2 0": [
       "sk-design-diagram v1.2.2.0"
@@ -124948,9 +124939,6 @@
     ],
     "sk design hub rebuild tasks": [
       "sk-design hub rebuild tasks"
-    ],
-    "sk design hub routing replay": [
-      "sk-design hub routing replay"
     ],
     "sk design hub rules": [
       "sk-design hub rules"
@@ -125156,11 +125144,11 @@
     "sk design parent hub benchmark": [
       "sk-design parent hub benchmark"
     ],
-    "sk design playbook run": [
-      "sk-design playbook run"
-    ],
     "sk design readme paths": [
       "sk-design readme paths"
+    ],
+    "sk design reports in z benchmark": [
+      "sk-design reports in z_benchmark"
     ],
     "sk design rollout": [
       "sk-design rollout"
@@ -125174,20 +125162,11 @@
     "sk design rollout tasks": [
       "sk-design rollout tasks"
     ],
-    "sk design routing accuracy": [
-      "sk-design routing accuracy"
-    ],
-    "sk design routing benchmark": [
-      "sk-design routing benchmark"
-    ],
     "sk design rule 6 compiled routing": [
       "sk-design rule 6 compiled routing"
     ],
     "sk design screenshot renderer": [
       "sk-design screenshot renderer"
-    ],
-    "sk design skill benchmark artifacts": [
-      "sk-design skill-benchmark artifacts"
     ],
     "sk design strict zero failures": [
       "sk-design strict zero failures"
@@ -125278,6 +125257,9 @@
     ],
     "sk design v3 0 8 0": [
       "sk-design v3.0.8.0"
+    ],
+    "sk design v3 0 9 0": [
+      "sk-design v3.0.9.0"
     ],
     "sk doc": [
       "sk doc"
@@ -125561,9 +125543,6 @@
     "sk doc behavior benchmark authoring": [
       "sk-doc behavior benchmark authoring"
     ],
-    "sk doc benchmark": [
-      "sk-doc benchmark"
-    ],
     "sk doc benchmark creation": [
       "sk-doc benchmark creation"
     ],
@@ -125753,9 +125732,6 @@
     "sk doc root router adoption": [
       "sk-doc root router adoption"
     ],
-    "sk doc routing benchmark": [
-      "sk-doc routing benchmark"
-    ],
     "sk doc scripts": [
       "sk-doc scripts"
     ],
@@ -125773,9 +125749,6 @@
     ],
     "sk doc sk code drift findings": [
       "sk-doc sk-code drift findings"
-    ],
-    "sk doc skill benchmark artifacts": [
-      "sk-doc skill-benchmark artifacts"
     ],
     "sk doc skill root manifest": [
       "sk-doc skill root manifest"
@@ -126201,6 +126174,9 @@
     "sk git 1 11 22 0": [
       "sk-git 1.11.22.0"
     ],
+    "sk git 1 11 23 0": [
+      "sk-git 1.11.23.0"
+    ],
     "sk git 1 11 3 0": [
       "sk-git 1.11.3.0"
     ],
@@ -126312,15 +126288,6 @@
     "sk git advisory plugin": [
       "sk-git advisory plugin"
     ],
-    "sk git benchmark": [
-      "sk-git benchmark"
-    ],
-    "sk git benchmark index": [
-      "sk-git benchmark index"
-    ],
-    "sk git benchmark reports": [
-      "sk-git benchmark reports"
-    ],
     "sk git capability inventory": [
       "sk-git capability inventory"
     ],
@@ -126393,9 +126360,6 @@
     "sk git implementation summary": [
       "sk git implementation summary"
     ],
-    "sk git live benchmark": [
-      "sk-git live benchmark"
-    ],
     "sk git message contract": [
       "sk-git message contract"
     ],
@@ -126435,6 +126399,9 @@
     "sk git reference frontmatter": [
       "sk-git reference frontmatter"
     ],
+    "sk git reports in z benchmark": [
+      "sk-git reports in z_benchmark"
+    ],
     "sk git required a commit body only": [
       "sk git required a commit body only"
     ],
@@ -126458,9 +126425,6 @@
     ],
     "sk git setup check": [
       "sk-git setup check"
-    ],
-    "sk git skill benchmark artifacts": [
-      "sk-git skill-benchmark artifacts"
     ],
     "sk git skill word limit": [
       "sk-git skill word limit"
@@ -126560,6 +126524,9 @@
     ],
     "sk git v1 11 22 0": [
       "sk-git v1.11.22.0"
+    ],
+    "sk git v1 11 23 0": [
+      "sk-git v1.11.23.0"
     ],
     "sk git v1 11 3 0": [
       "sk-git v1.11.3.0"
@@ -126774,6 +126741,9 @@
     "sk prompt 4 0 7 0": [
       "sk-prompt 4.0.7.0"
     ],
+    "sk prompt 4 0 8 0": [
+      "sk-prompt 4.0.8.0"
+    ],
     "sk prompt architecture decision summary": [
       "sk-prompt architecture decision summary"
     ],
@@ -126786,20 +126756,11 @@
     "sk prompt baseline results": [
       "sk-prompt baseline results"
     ],
-    "sk prompt benchmark": [
-      "sk-prompt benchmark"
-    ],
-    "sk prompt benchmark index": [
-      "sk-prompt benchmark index"
-    ],
     "sk prompt benchmark plan": [
       "sk-prompt benchmark plan"
     ],
     "sk prompt benchmark readme tree": [
       "sk-prompt benchmark readme tree"
-    ],
-    "sk prompt benchmark reports": [
-      "sk-prompt benchmark reports"
     ],
     "sk prompt benchmark result": [
       "sk-prompt benchmark result"
@@ -126984,6 +126945,9 @@
     "sk prompt reference frontmatter": [
       "sk-prompt reference frontmatter"
     ],
+    "sk prompt reports in z benchmark": [
+      "sk-prompt reports in z_benchmark"
+    ],
     "sk prompt rollout plan": [
       "sk-prompt rollout plan"
     ],
@@ -126996,9 +126960,6 @@
     "sk prompt routing baseline recapture": [
       "sk-prompt routing-baseline-recapture"
     ],
-    "sk prompt routing benchmark": [
-      "sk-prompt routing benchmark"
-    ],
     "sk prompt scaffold hub": [
       "sk-prompt scaffold hub"
     ],
@@ -127007,9 +126968,6 @@
     ],
     "sk prompt scaffold hub tasks": [
       "sk-prompt scaffold hub tasks"
-    ],
-    "sk prompt skill benchmark artifacts": [
-      "sk-prompt skill-benchmark artifacts"
     ],
     "sk prompt standalone": [
       "sk-prompt standalone"
@@ -127118,6 +127076,9 @@
     ],
     "sk prompt v4 0 7 0": [
       "sk-prompt v4.0.7.0"
+    ],
+    "sk prompt v4 0 8 0": [
+      "sk-prompt v4.0.8.0"
     ],
     "sk skill command name": [
       "sk-skill command name"
@@ -127896,9 +127857,6 @@
     "skill benchmark artifact sealing": [
       "skill benchmark artifact sealing"
     ],
-    "skill benchmark artifacts": [
-      "skill-benchmark artifacts"
-    ],
     "skill benchmark authority cutover implementation plan": [
       "skill-benchmark authority cutover implementation plan"
     ],
@@ -127907,9 +127865,6 @@
     ],
     "skill benchmark authority cutover tasks": [
       "skill-benchmark authority cutover tasks"
-    ],
-    "skill benchmark baseline": [
-      "skill benchmark baseline"
     ],
     "skill benchmark canary freshness": [
       "skill benchmark canary freshness"
@@ -137007,6 +136962,9 @@
     "system cli orchestration 2 1 14 0": [
       "system-cli-orchestration 2.1.14.0"
     ],
+    "system cli orchestration 2 1 15 0": [
+      "system-cli-orchestration 2.1.15.0"
+    ],
     "system cli orchestration 2 1 2 0": [
       "system-cli-orchestration 2.1.2.0"
     ],
@@ -137030,12 +136988,6 @@
     ],
     "system cli orchestration 2 1 9 0": [
       "system-cli-orchestration 2.1.9.0"
-    ],
-    "system cli orchestration benchmark": [
-      "system-cli-orchestration benchmark"
-    ],
-    "system cli orchestration benchmark reports": [
-      "system-cli-orchestration benchmark reports"
     ],
     "system cli orchestration changelog retrofit": [
       "system-cli-orchestration changelog retrofit"
@@ -137097,8 +137049,8 @@
     "system cli orchestration implementation summary": [
       "system cli orchestration implementation summary"
     ],
-    "system cli orchestration skill benchmark artifacts": [
-      "system-cli-orchestration skill-benchmark artifacts"
+    "system cli orchestration reports in z benchmark": [
+      "system-cli-orchestration reports in z_benchmark"
     ],
     "system cli orchestration smart routing": [
       "system-cli-orchestration smart routing"
@@ -137210,6 +137162,9 @@
     ],
     "system cli orchestration v2 1 14 0": [
       "system-cli-orchestration v2.1.14.0"
+    ],
+    "system cli orchestration v2 1 15 0": [
+      "system-cli-orchestration v2.1.15.0"
     ],
     "system cli orchestration v2 1 2 0": [
       "system-cli-orchestration v2.1.2.0"
@@ -137523,6 +137478,9 @@
     "system deep loop 2 3 23 0": [
       "system-deep-loop 2.3.23.0"
     ],
+    "system deep loop 2 3 24 0": [
+      "system-deep-loop 2.3.24.0"
+    ],
     "system deep loop 2 3 3 0": [
       "system-deep-loop 2.3.3.0"
     ],
@@ -137552,12 +137510,6 @@
     ],
     "system deep loop archive renumber": [
       "system-deep-loop archive renumber"
-    ],
-    "system deep loop benchmark index": [
-      "system-deep-loop benchmark index"
-    ],
-    "system deep loop benchmark reports": [
-      "system-deep-loop benchmark reports"
     ],
     "system deep loop broad review": [
       "system-deep-loop broad review"
@@ -137622,6 +137574,9 @@
     "system deep loop module header alignment": [
       "system-deep-loop module header alignment"
     ],
+    "system deep loop reports in z benchmark": [
+      "system-deep-loop reports in z_benchmark"
+    ],
     "system deep loop review implementation summary": [
       "system deep loop review implementation summary"
     ],
@@ -137630,9 +137585,6 @@
     ],
     "system deep loop root router": [
       "system deep loop root router"
-    ],
-    "system deep loop routing benchmark": [
-      "system-deep-loop routing benchmark"
     ],
     "system deep loop runtime": [
       "system-deep-loop runtime"
@@ -137888,6 +137840,9 @@
     ],
     "system deep loop v2 3 23 0": [
       "system-deep-loop v2.3.23.0"
+    ],
+    "system deep loop v2 3 24 0": [
+      "system-deep-loop v2.3.24.0"
     ],
     "system deep loop v2 3 3 0": [
       "system-deep-loop v2.3.3.0"
@@ -138774,6 +138729,9 @@
     "system skilled bots 0 24 2 0": [
       "system-skilled-bots 0.24.2.0"
     ],
+    "system skilled bots 0 24 3 0": [
+      "system-skilled-bots 0.24.3.0"
+    ],
     "system skilled bots 0 3 0 0": [
       "system-skilled-bots 0.3.0.0"
     ],
@@ -138816,9 +138774,6 @@
     "system skilled bots backend": [
       "system-skilled-bots backend"
     ],
-    "system skilled bots benchmark reports": [
-      "system-skilled-bots benchmark reports"
-    ],
     "system skilled bots feature catalog": [
       "system-skilled-bots feature catalog"
     ],
@@ -138836,6 +138791,9 @@
     ],
     "system skilled bots operator decisions": [
       "system-skilled-bots operator decisions"
+    ],
+    "system skilled bots reports in z benchmark": [
+      "system-skilled-bots reports in z_benchmark"
     ],
     "system skilled bots router": [
       "system-skilled-bots router"
@@ -138935,6 +138893,9 @@
     ],
     "system skilled bots v0 24 2 0": [
       "system-skilled-bots v0.24.2.0"
+    ],
+    "system skilled bots v0 24 3 0": [
+      "system-skilled-bots v0.24.3.0"
     ],
     "system skilled bots v0 3 0 0": [
       "system-skilled-bots v0.3.0.0"
@@ -139046,18 +139007,6 @@
     ],
     "system skilled doctor 2 0 8 0": [
       "system-skilled-doctor 2.0.8.0"
-    ],
-    "system skilled doctor benchmark": [
-      "system-skilled-doctor benchmark"
-    ],
-    "system skilled doctor benchmark artifacts": [
-      "system-skilled-doctor benchmark artifacts"
-    ],
-    "system skilled doctor benchmark index": [
-      "system-skilled-doctor benchmark index"
-    ],
-    "system skilled doctor benchmark reports": [
-      "system-skilled-doctor benchmark reports"
     ],
     "system skilled doctor build": [
       "system skilled doctor build"
@@ -139757,12 +139706,6 @@
     ],
     "system spec kit automation": [
       "system-spec-kit automation"
-    ],
-    "system spec kit benchmark index": [
-      "system-spec-kit benchmark index"
-    ],
-    "system spec kit benchmark reports": [
-      "system-spec-kit benchmark reports"
     ],
     "system spec kit catalog": [
       "system-spec-kit catalog"

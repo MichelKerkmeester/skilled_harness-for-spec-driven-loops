@@ -27,7 +27,7 @@ const REPO = resolve(SKILL, '..', '..', '..');
 const CHECKER = join(REPO, '.skilled', 'skills', 'system-deep-loop', 'runtime', 'scripts', 'check-documentation-drift.cjs');
 const RECORDER = join(REPO, '.skilled', 'skills', 'sk-doc', 'sk-create-manual-testing-playbook', 'scripts', 'record-playbook-run.cjs');
 const PARENT_SKILL_CHECK = join(REPO, '.skilled', 'commands', 'doctor', 'scripts', 'parent-skill-check.cjs');
-const BENCHMARK_README = join(SKILL, 'benchmark', 'README.md');
+const BENCHMARK_README = join(SKILL, 'manual-testing-playbook', 'z_benchmark', 'README.md');
 const PLAYBOOK = join(SKILL, 'manual-testing-playbook', 'manual-testing-playbook.md');
 const TESTS_README = join(SKILL, 'backend', 'tests', 'README.md');
 const requireScript = createRequire(import.meta.url);
@@ -126,7 +126,7 @@ function recorderFixture(prefix: string): RecorderFixture {
   const root = tempDir(prefix);
   const skillRoot = join(root, 'system-skilled-bots');
   const playbookRoot = join(skillRoot, 'manual-testing-playbook');
-  const reportsDir = join(skillRoot, 'benchmark', 'reports');
+  const reportsDir = join(skillRoot, 'manual-testing-playbook', 'z_benchmark', 'reports');
   const scenarios = join(playbookRoot, 'scenarios');
   mkdirSync(scenarios, { recursive: true });
   mkdirSync(reportsDir, { recursive: true });

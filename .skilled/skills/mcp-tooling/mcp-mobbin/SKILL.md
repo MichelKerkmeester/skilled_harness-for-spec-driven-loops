@@ -19,7 +19,7 @@ Deep operational detail lives in [`references/tool-surface.md`](references/tool-
 > `list_tools` returned **THREE** read tools. Registry names are `mobbin.mobbin.{search_screens,search_flows,search_sections}` (dot-separated).
 > The fixture's `Access as:` lines show TypeScript callables such as `mobbin.mobbin_search_screens(...)`. This supersedes the research's one-public-tool baseline.
 >
-> An authenticated call through the bridge passed on 2026-12-16 ([run report](../../mcp-code-mode/benchmark/reports/2026-12-16--manual-testing-playbook--manual-inventory-final/README.md)). The account in use still needs its own browser sign-in before a call. Per-session `tool_info` re-confirmation is MANDATORY before relying on any name. Confirm, then call. Fail closed on drift.
+> An authenticated call through the bridge passed on 2026-12-16 ([run report](../../mcp-code-mode/manual-testing-playbook/z_benchmark/reports/2026-12-16--manual-testing-playbook--manual-inventory-final/README.md)). The account in use still needs its own browser sign-in before a call. Per-session `tool_info` re-confirmation is MANDATORY before relying on any name. Confirm, then call. Fail closed on drift.
 >
 > **Access trap.** Mobbin MCP access is documented for **Pro, Team, and Enterprise — not Free**. Authentication is **browser OAuth only** (DCR + PKCE S256, `openid` scope): **no static API key or auth env var exists for MCP** — that question is answered in the negative, not open. Unauthenticated calls return HTTP 401. The service is rate-limited to **60 requests per 60 seconds per user**.
 
@@ -160,7 +160,7 @@ Context discipline: start `limit: 5`; ask before widening materially (do not exc
   - Client access is revocable from Mobbin Account Settings -> MCP.
   - Adapter auth state persists under `~/.mcp-auth` (or `MCP_REMOTE_CONFIG_DIR`) and is **operator-owned**. Never inspect, clear or repair it.
   - A live unauthenticated probe returned HTTP 401 with a `WWW-Authenticate` pointer to the protected-resource metadata. A pre-authorization 401 is the **expected** challenge, not a missing-key error.
-  - An authenticated call through the local Code Mode + `mcp-remote` bridge passed on 2026-12-16 ([run report](../../mcp-code-mode/benchmark/reports/2026-12-16--manual-testing-playbook--manual-inventory-final/README.md)). Token refresh and reconnect have no recorded run.
+  - An authenticated call through the local Code Mode + `mcp-remote` bridge passed on 2026-12-16 ([run report](../../mcp-code-mode/manual-testing-playbook/z_benchmark/reports/2026-12-16--manual-testing-playbook--manual-inventory-final/README.md)). Token refresh and reconnect have no recorded run.
 - **Plans**: MCP is available on **Pro, Team and Enterprise**; Free is excluded. State "MCP starts at Pro".
   - The exact Free denial status/payload/UX is UNVERIFIED. Do not guess failure semantics.
   - No reviewed source documents different MCP tool sets per paid tier. Do not invent per-tool tier gates.

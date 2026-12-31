@@ -1,7 +1,7 @@
 ---
 title: "mcp-bladebro: AGENT BROWSER"
 description: "Feature catalog for the AGENT BROWSER category of the mcp-bladebro skill."
-version: 1.0.1.0
+version: 1.0.2.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -114,7 +114,7 @@ A ref is valid for the page it came from. After a navigation or a tab switch the
 |---|---|---|
 | `.skilled/skills/mcp-browser-use/mcp-bladebro/manual-testing-playbook/agent-browser/see-content.md` | Manual playbook | Reads example.com as text |
 | `.skilled/skills/mcp-browser-use/mcp-bladebro/manual-testing-playbook/agent-browser/see-model-and-click.md` | Manual playbook | Reads the page model before a click |
-| `.skilled/skills/mcp-browser-use/mcp-bladebro/benchmark/reports/2026-11-21--manual-testing-playbook--macos-live/README.md` | Benchmark | Recorded content and model output |
+| `.skilled/skills/mcp-browser-use/mcp-bladebro/manual-testing-playbook/z_benchmark/reports/2026-11-21--manual-testing-playbook--macos-live/README.md` | Benchmark | Recorded content and model output |
 
 ### Related
 
@@ -157,7 +157,7 @@ An accepted click or submit dispatches once. If a disconnect leaves a mutation's
 | File | Type | Role |
 |---|---|---|
 | `.skilled/skills/mcp-browser-use/mcp-bladebro/manual-testing-playbook/agent-browser/see-model-and-click.md` | Manual playbook | One click by text on example.com |
-| `.skilled/skills/mcp-browser-use/mcp-bladebro/benchmark/reports/2026-11-21--manual-testing-playbook--macos-live/README.md` | Benchmark | Recorded click by positional text and by `--text` |
+| `.skilled/skills/mcp-browser-use/mcp-bladebro/manual-testing-playbook/z_benchmark/reports/2026-11-21--manual-testing-playbook--macos-live/README.md` | Benchmark | Recorded click by positional text and by `--text` |
 
 ### Related
 
@@ -200,7 +200,7 @@ A plan stops on the first error and returns the step number plus the page state.
 | File | Type | Role |
 |---|---|---|
 | `.skilled/skills/mcp-browser-use/mcp-bladebro/manual-testing-playbook/agent-browser/tabs-and-run-plan.md` | Manual playbook | A two-step plan after a tab list |
-| `.skilled/skills/mcp-browser-use/mcp-bladebro/benchmark/reports/2026-11-21--manual-testing-playbook--macos-live/README.md` | Benchmark | Recorded malformed and corrected plan runs |
+| `.skilled/skills/mcp-browser-use/mcp-bladebro/manual-testing-playbook/z_benchmark/reports/2026-11-21--manual-testing-playbook--macos-live/README.md` | Benchmark | Recorded malformed and corrected plan runs |
 
 ### Related
 
@@ -233,7 +233,7 @@ The badges match the structural model's refs, so an agent can look at the image 
 | File | Type | Role |
 |---|---|---|
 | `.skilled/skills/mcp-browser-use/mcp-bladebro/manual-testing-playbook/agent-browser/vision-marks.md` | Manual playbook | One marked screenshot of the current page |
-| `.skilled/skills/mcp-browser-use/mcp-bladebro/benchmark/reports/2026-11-21--manual-testing-playbook--macos-live/README.md` | Benchmark | Recorded `image_path` and mark count |
+| `.skilled/skills/mcp-browser-use/mcp-bladebro/manual-testing-playbook/z_benchmark/reports/2026-11-21--manual-testing-playbook--macos-live/README.md` | Benchmark | Recorded `image_path` and mark count |
 
 ### Related
 
@@ -276,7 +276,7 @@ The badges match the structural model's refs, so an agent can look at the image 
 | File | Type | Role |
 |---|---|---|
 | `.skilled/skills/mcp-browser-use/mcp-bladebro/manual-testing-playbook/agent-browser/tabs-and-run-plan.md` | Manual playbook | Lists tabs before a step plan |
-| `.skilled/skills/mcp-browser-use/mcp-bladebro/benchmark/reports/2026-11-21--manual-testing-playbook--macos-live/README.md` | Benchmark | Recorded tab list with the current tab marked |
+| `.skilled/skills/mcp-browser-use/mcp-bladebro/manual-testing-playbook/z_benchmark/reports/2026-11-21--manual-testing-playbook--macos-live/README.md` | Benchmark | Recorded tab list with the current tab marked |
 
 ### Related
 

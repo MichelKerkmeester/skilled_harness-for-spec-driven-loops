@@ -20,6 +20,12 @@ BASE = '2c6074704f9ccb224260498c94867be871072845'
 SK = '.skilled/skills/'
 FC = SK + 'sk-doc/sk-create-feature-catalog/scripts/'
 LINKS = SK + 'system-spec-kit/runtime/cli/check-markdown-links.cjs'
+# Two files in the old folders are code that finds other files by counting folders upward.
+# Each may change the one line that holds that count, and nothing else.
+CODE_PATH_LINE = {
+    SK + 'sk-prompt/benchmark/router/route_contract.py': 'ROUTER = ',
+    SK + 'sk-code/benchmark/scripts/tests/render-report.test.cjs': 'const QUALITY_REPORTS = ',
+}
 BATCHES = {
     'batch-tools': ['mcp-browser-use/mcp-agent-browser', 'mcp-browser-use/mcp-aside-devtools', 'mcp-browser-use/mcp-bladebro',
                     'mcp-browser-use/mcp-chrome-devtools', 'mcp-tooling', 'mcp-tooling/mcp-figma', 'mcp-tooling/mcp-mobbin',
@@ -358,6 +364,11 @@ def signatures(reports):
         if name.endswith('.md'):
             text = re.sub(r'\]\([^)]*\)', ']', body.decode('utf-8', 'replace'))
             body = re.sub(r'\S*/\S*', '', text).encode()
+        for path, start in CODE_PATH_LINE.items():
+            if name in (path, path.replace('/benchmark/', '/manual-testing-playbook/z_benchmark/')):
+                kept = [line for line in body.split(b'\n') if not line.startswith(start.encode())]
+                need(len(kept) == body.count(b'\n'), f'{name}: expected one line that starts with {start}')
+                body = b'\n'.join(kept)
         found[name] = body
     return found
 
@@ -425,6 +436,8 @@ def benchmark_move():
         else:
             lost.append(name)
     need(was and not lost, f'{len(lost)} reports lost or changed, for example {lost[:2]}')
+    passes('bash', SK + 'sk-prompt/manual-testing-playbook/z_benchmark/router/run-fixtures.sh')
+    passes('node', '--test', SK + 'sk-code/manual-testing-playbook/z_benchmark/scripts/tests/render-report.test.cjs')
     named = run(['git', 'grep', '-l', 'z_benchmark/', 'HEAD', '--', '*leaf-manifest.json', '*trigger-index.json', '*corpus-manifest.json'])[1]
     need(not named.strip(), f'a generated index names a report: {named.strip()[:200]}')
     passes('node', LINKS)

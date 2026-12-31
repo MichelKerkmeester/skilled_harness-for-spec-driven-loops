@@ -7,7 +7,7 @@ trigger_phrases:
   - "pi.dev cli"
   - "delegate to pi"
   - "pi coding agent"
-version: 1.5.12.0
+version: 1.5.13.0
 ---
 
 # cli-pi
@@ -186,7 +186,7 @@ A dispatched child inherits the operator's Pi packages. One of them, pi-blackhol
 | [`assets/prompt-quality-card.md`](./assets/prompt-quality-card.md) | The prompt-quality delegator and its two-tier rule |
 | [`assets/prompt-templates.md`](./assets/prompt-templates.md) | Copy-ready templates for each dispatch shape |
 | [`manual-testing-playbook/manual-testing-playbook.md`](./manual-testing-playbook/manual-testing-playbook.md) | The operator scenarios, indexed by category |
-| [`benchmark/README.md`](./benchmark/README.md) | The index of archived validation reports |
+| [`manual-testing-playbook/z_benchmark/README.md`](./manual-testing-playbook/z_benchmark/README.md) | The index of archived validation reports |
 | [`changelog/`](./changelog/) | One release note per version |
 
 ---
@@ -305,7 +305,7 @@ Expected output: `Document type: readme` followed by `Total issues: 0`. The comm
 | [`assets/prompt-quality-card.md`](./assets/prompt-quality-card.md) | The prompt-quality delegator and the two-tier rule |
 | [`assets/prompt-templates.md`](./assets/prompt-templates.md) | Copy-ready dispatch templates |
 | [`manual-testing-playbook/manual-testing-playbook.md`](./manual-testing-playbook/manual-testing-playbook.md) | Operator scenarios by category |
-| [`benchmark/README.md`](./benchmark/README.md) | The index of archived validation reports |
+| [`manual-testing-playbook/z_benchmark/README.md`](./manual-testing-playbook/z_benchmark/README.md) | The index of archived validation reports |
 | [`changelog/`](./changelog/) | One release note per version |
 
 <!-- readme-check

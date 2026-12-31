@@ -1,7 +1,7 @@
 ---
 title: "system-skilled-bots: Manual Testing Playbook"
 description: "Operator index for system-skilled-bots: hub routing across its five bot modes, the terminal screen on throwaway bots, the setup and help of the CLI and the software factory, with a table that leads to the playbook of each mode."
-version: 1.3.77.0
+version: 1.3.78.0
 ---
 
 # system-skilled-bots: Manual Testing Playbook
@@ -9,7 +9,7 @@ version: 1.3.77.0
 > **EXECUTION POLICY**: Every scenario runs for real. Operators run the actual commands, read the real output and record it. The one stand-in is the model: the runtime scenarios put the shipped test executor, `backend/tests/fixtures/stub-executor`, first on PATH, so the real runner, recursion guard, records, queue, worktree, delivery, installer and status code run end to end and no model is called. BOT-087 and BOT-088 are the exception: they talk to a real model. The cloud scenarios, which use the operator's own server, stand in the [cloud playbook](../skilled-bot-cloud/manual-testing-playbook/manual-testing-playbook.md). The only verdicts are `PASS`, `FAIL` or `SKIP`, and every `SKIP` names its blocker.
 
 <!-- MANUAL_PLAYBOOK_RESULT_PERSISTENCE_CONTRACT -->
-> **COMPLETION**: A scenario run is complete only after its `PASS`, `FAIL` or `SKIP` outcome and reason are recorded into `.skilled/skills/system-skilled-bots/benchmark/reports/<dated-run-label>/` by the recorder command in `benchmark/README.md` section 4, which passes `--grader` and `--evidence-class` so the record names who judged it and whether it ran on a stub or on a live model. A run never edits this corpus.
+> **COMPLETION**: A scenario run is complete only after its `PASS`, `FAIL` or `SKIP` outcome and reason are recorded into `.skilled/skills/system-skilled-bots/manual-testing-playbook/z_benchmark/reports/<dated-run-label>/` by the recorder command in `manual-testing-playbook/z_benchmark/README.md` section 4, which passes `--grader` and `--evidence-class` so the record names who judged it and whether it ran on a stub or on a live model. A run never edits this corpus.
 
 This is the operator index for the bots hub. It holds the scenarios that serve several modes. The routing scenarios check which mode the hub picks for a request and run nothing. The other scenarios play conversations and bot names in the terminal screen, drive the screen itself and check the CLI's setup and help, the capability report and the software factory. The scenarios of one mode stand in the playbook of that mode, and the table under MODE PLAYBOOKS leads to all five.
 

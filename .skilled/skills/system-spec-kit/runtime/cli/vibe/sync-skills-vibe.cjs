@@ -32,6 +32,7 @@ const EXCLUDED_DIRECTORIES = new Set([
   'benchmark',
   'fixtures',
   'z_archive',
+  'z_benchmark',
 ]);
 const LOCAL_PREFIX = 'local-';
 const VIBE_DESCRIPTION_LIMIT = 1024;

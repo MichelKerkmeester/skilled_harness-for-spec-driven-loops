@@ -2,7 +2,7 @@
 title: "mcp-tooling: Feature Catalog"
 description: "Current-state inventory for the mcp-tooling hub, covering five workflow-vs-transport modes, metadata routing, generated leaf resources, and the conditional compiled-routing front door."
 last_updated: "2026-09-20"
-version: 1.2.6.0
+version: 1.2.7.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -162,4 +162,4 @@ node .skilled/skills/sk-doc/sk-create-skill/scripts/ci-skill-derived-freshness.c
 | `graph-metadata.json` | Single advisor identity and graph/routing context |
 | `leaf-manifest.json` | Generated mode-to-leaf inventory |
 | `manual-testing-playbook/` | Hub routing scenarios and coverage claims |
-| `benchmark/` | Historical Lane C archive plus dated current-run reports |
+| `manual-testing-playbook/z_benchmark/` | Historical Lane C archive plus dated current-run reports |

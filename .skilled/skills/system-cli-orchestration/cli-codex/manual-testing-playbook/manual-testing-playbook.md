@@ -1,7 +1,7 @@
 ---
 title: "cli-codex: Manual Testing Playbook"
 description: "Operator-facing reference combining the manual testing directory, integrated review/orchestration guidance, execution expectations, and per-feature validation files for the cli-codex skill."
-version: 1.9.10.0
+version: 1.9.11.0
 ---
 
 # cli-codex: Manual Testing Playbook
@@ -13,7 +13,7 @@ version: 1.9.10.0
 <!-- MANUAL_PLAYBOOK_RESULT_PERSISTENCE_CONTRACT -->
 > **Result persistence**: a scenario run is complete only after its `PASS`, `FAIL`, or `SKIP`
 > outcome and reason are recorded into
-> `cli-codex/benchmark/reports/<dated-run-label>/`.
+> `cli-codex/manual-testing-playbook/z_benchmark/reports/<dated-run-label>/`.
 
 This document combines the full manual-validation contract for the `cli-codex` skill into a single reference. The root playbook acts as the operator directory, review protocol and orchestration guide. It explains how realistic user-driven tests should be run, how evidence should be captured, how results should be graded and where each per-feature validation file lives. The per-feature files provide the deeper execution contract for each scenario, including the user request, orchestrator prompt, execution process, source anchors and validation criteria.
 

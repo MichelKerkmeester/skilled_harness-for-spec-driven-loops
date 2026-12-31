@@ -35,7 +35,7 @@ const REPO_ROOT = path.resolve(SKILL_ROOT, '..', '..', '..', '..');
 const CLI_REFERENCE = path.join(SKILL_ROOT, 'references', 'cli-reference.md');
 
 // History is what these trees are for, and rewriting it would falsify the record.
-const SKIPPED_DIRECTORIES = new Set(['changelog', 'benchmark', 'node_modules']);
+const SKIPPED_DIRECTORIES = new Set(['changelog', 'z_benchmark', 'node_modules']);
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 2. HELPERS
