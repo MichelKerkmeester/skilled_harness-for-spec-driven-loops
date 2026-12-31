@@ -1350,7 +1350,9 @@ def new_link_text(text: str, target: str, new_target: str, old_base: Path, ctx: 
     bare = text.strip().strip('`')
     resolved = (old_base / split_link_target(target)[0]).resolve()
     if resolved not in ctx.link_map:
-        return text.replace(target, new_target) if bare == target else text
+        # Only Markdown paths are neutral in the loss comparison, any other label is text.
+        shows_path = bare == target and split_link_target(bare)[0].endswith('.md')
+        return text.replace(target, new_target) if shows_path else text
     if not MD_TOKEN_RE.fullmatch(split_link_target(bare)[0]):
         return text
     title = ctx.link_titles.get(resolved)

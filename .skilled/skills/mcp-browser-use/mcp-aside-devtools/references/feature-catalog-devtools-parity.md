@@ -1,7 +1,7 @@
 ---
 title: "mcp-aside-devtools: DEVTOOLS PARITY"
 description: "Feature catalog for the DEVTOOLS PARITY category of the mcp-aside-devtools skill."
-version: 1.0.6.0
+version: 1.0.7.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -275,7 +275,7 @@ On the 1.26 line the REPL confined file writes to its session folder, which `pwd
 
 Chrome-DevTools Console and Network panel parity in the aside repl on Aside 2.26.1206.512. page.console.logs() returns console lines and page.on('console') throws. page.on('request') and page.on('response') deliver network events. There is no native HAR export, so a script assembles its own JSON.
 
-Chrome DevTools' Console list and Network panel map onto Playwright calls in the `aside repl`. Earlier research flagged console and network capture as UNKNOWN, because Aside exposes no dedicated console or network tool. The discovery fixture ([`discovery-fixture-2026-07-16.json`](discovery-fixture-2026-07-16.json)) suggested the `page.on` listeners for console, request and response. The 1.26 line rejected all three.
+Chrome DevTools' Console list and Network panel map onto Playwright calls in the `aside repl`. Earlier research flagged console and network capture as UNKNOWN, because Aside exposes no dedicated console or network tool. The discovery fixture ([`../../references/discovery-fixture-2026-07-16.json`](discovery-fixture-2026-07-16.json)) suggested the `page.on` listeners for console, request and response. The 1.26 line rejected all three.
 
 **Recorded result on Aside 2.26.1206.512 (2026-12-06).** `page.on('console')` throws with: page event "console" is not supported. Read page.console.logs() instead. `page.console.logs()` returned one entry with `level`, `message` and `timestamp` after a `console.log` in the page. `page.on('request')` and `page.on('response')` registered. One `page.goto` after them produced two requests and two responses with status 200. Both captures work on this build, each through a different call.
 
@@ -355,7 +355,7 @@ Constraints: needs a bound tab. Redact cookies and credentials from saved eviden
 
 Chrome-DevTools Application-panel parity through the aside repl on Aside 2.26.1206.512. Page-visible cookie names and localStorage/sessionStorage keys through page.evaluate, values redacted. page.context is undefined on 2.26.1206.512, so context cookies stay a gap.
 
-Chrome DevTools' Application panel (Cookies, Local Storage, Session Storage) maps onto `page.evaluate` in the repl. The discovery fixture ([`discovery-fixture-2026-07-16.json`](discovery-fixture-2026-07-16.json)) confirms `page` is a real Playwright `Page`. That suggested `page.context().cookies()` and `page.context().addCookies()` as the `bdg network getCookies` and `Network.setCookie` analogs. `page.context` is undefined on 2.26.1206.512, so neither call is available.
+Chrome DevTools' Application panel (Cookies, Local Storage, Session Storage) maps onto `page.evaluate` in the repl. The discovery fixture ([`../../references/discovery-fixture-2026-07-16.json`](discovery-fixture-2026-07-16.json)) confirms `page` is a real Playwright `Page`. That suggested `page.context().cookies()` and `page.context().addCookies()` as the `bdg network getCookies` and `Network.setCookie` analogs. `page.context` is undefined on 2.26.1206.512, so neither call is available.
 
 **Recorded result on Aside 2.26.1206.512 (2026-12-06).** The probe read `typeof page.context` against `https://example.com` and it came back undefined. The probe did not call `page.context()`. Context cookies, including HttpOnly ones and their domains, cannot be read this way. `addCookies()` is unavailable for the same reason. The `page.evaluate` read of page-visible cookie names and storage keys is not among the probes the research record lists. Not yet run on 2.26.1206.512. A run on the 1.26 line, on 2026-11-22, read those names and keys without error. Retry `page.context().cookies()` only when a later build reports `typeof page.context` as `"function"`.
 

@@ -2,7 +2,7 @@
 title: "mcp-aside-devtools: Feature Catalog"
 description: "Unified capability inventory for the mcp-aside-devtools orchestrator on Aside 2.x: the task, repl, mcp, memory, install, troubleshoot and headless domains plus the DevTools-parity family, mapped over the agent-task CLI, the deterministic REPL and the registered Aside MCP manual, with the mutation class and the evidence status of each capability."
 last_updated: "2026-12-06"
-version: 1.1.2.0
+version: 1.1.3.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -29,7 +29,7 @@ trigger_phrases:
 
 This document is the canonical capability inventory for the `mcp-aside-devtools` skill. The root catalog is the directory. It maps the Smart Router intent domains from `../ROUTER.md` onto the lanes the skill routes between: the natural-language agent task, the deterministic Playwright-style REPL, read-only memory and history, and the Aside MCP server through Code Mode. Every capability below traces to the packet's references, examples or playbook scenarios.
 
-> **Registration status (read first).** The `aside` UTCP manual **is registered** in `.utcp_config.json`. The snapshot is [`../assets/utcp-aside-manual.md`](../assets/utcp-aside-manual.md). Code Mode `list_tools()` listed four registry names on 2026-12-06: `aside.aside.exec`, `aside.aside.repl`, `aside.aside.browser_profiles` and `aside.aside.memory_search`. The fixture is [`discovery-fixture-2026-12-06.json`](discovery-fixture-2026-12-06.json). Inside `call_tool_chain` the TypeScript form is `aside.aside_repl(args)`. Only that callable was confirmed with `tool_info()`, so confirm the other three before their first use. Rediscover in each session, because `tools.listChanged` is true.
+> **Registration status (read first).** The `aside` UTCP manual **is registered** in `.utcp_config.json`. The snapshot is [`../assets/utcp-aside-manual.md`](../assets/utcp-aside-manual.md). Code Mode `list_tools()` listed four registry names on 2026-12-06: `aside.aside.exec`, `aside.aside.repl`, `aside.aside.browser_profiles` and `aside.aside.memory_search`. The fixture is [`../../references/discovery-fixture-2026-12-06.json`](discovery-fixture-2026-12-06.json). Inside `call_tool_chain` the TypeScript form is `aside.aside_repl(args)`. Only that callable was confirmed with `tool_info()`, so confirm the other three before their first use. Rediscover in each session, because `tools.listChanged` is true.
 
 > **Verification note.** The command surface and the MCP inventory are evidence for build `2.26.1206.512`, recorded on 2026-12-06. [`aside-2-0-research-2026-12-06.md`](aside-2-0-research-2026-12-06.md) says which claims were run, which were read from the installed help and which come from Aside's docs alone. Capture `aside --help` and run `tools/list` again before relying on a flag or a tool name.
 

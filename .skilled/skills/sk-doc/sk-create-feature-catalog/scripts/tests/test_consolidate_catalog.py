@@ -487,7 +487,7 @@ def run() -> int:
             '',
             '### Limits (from [the router](../../ROUTER.md))',
             '',
-            'Limits of one.',
+            'Limits of one, measured in [`../../data/run.json`](../../data/run.json).',
             '',
             '## 3. SOURCE FILES',
             '',
@@ -563,6 +563,8 @@ def run() -> int:
                   '[three](feature-catalog-cat-b.md#feature-three)' in new_cat_a)
             check('links: a link inside a heading is recomputed too',
                   '(from [the router](../ROUTER.md))' in new_cat_a)
+            check('links: a data file keeps its label and gets the new path',
+                  '[`../../data/run.json`](../data/run.json)' in new_cat_a)
             check('links: a feature named in the text of another category is not copied there',
                   '## Feature One' not in (link_pkg / 'references' / 'feature-catalog-cat-b.md').read_text(encoding='utf-8'))
             check('links: unmoved target recomputed from new location',

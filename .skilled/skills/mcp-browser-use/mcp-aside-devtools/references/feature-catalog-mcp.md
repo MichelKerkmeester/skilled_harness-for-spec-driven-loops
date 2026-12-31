@@ -1,7 +1,7 @@
 ---
 title: "mcp-aside-devtools: MCP"
 description: "Feature catalog for the MCP category of the mcp-aside-devtools skill."
-version: 1.0.3.0
+version: 1.0.4.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -31,7 +31,7 @@ The Aside MCP transport: aside mcp over local stdio, four default tools across t
 
 Carries the composition lane: browser work chained with other Code Mode tools through the Aside MCP server. `aside mcp` is a client-spawned local **stdio** process with no URL, port, token or credential field. It inherits the signed-in CLI account and provider context. On `2.26.1206.512` (protocol `2024-11-05`) the default inventory holds four tools: `exec`, `repl`, `browser_profiles` and `memory_search`. The `repl` tool requires only `code`, and its other inputs are optional. That inventory is evidence for one build, never a permanent contract.
 
-The `aside` UTCP manual **is registered** in `.utcp_config.json` (registered 2026-07-16). The byte-true snapshot is [`../assets/utcp-aside-manual.md`](../assets/utcp-aside-manual.md). **Recorded on 2026-12-06** with Code Mode `list_tools()`: the registry names are `aside.aside.exec`, `aside.aside.repl`, `aside.aside.browser_profiles` and `aside.aside.memory_search`. The registry form is dotted, `{manual}.{server}.{tool}`. The fixture is [`discovery-fixture-2026-12-06.json`](discovery-fixture-2026-12-06.json). Inside `call_tool_chain` the TypeScript callable takes the underscore form, `aside.aside_repl(args)`. Only `aside.aside_repl` was confirmed with `tool_info()`. Confirm the other three the same way before their first use. Per-session rediscovery still precedes first invocation.
+The `aside` UTCP manual **is registered** in `.utcp_config.json` (registered 2026-07-16). The byte-true snapshot is [`../assets/utcp-aside-manual.md`](../assets/utcp-aside-manual.md). **Recorded on 2026-12-06** with Code Mode `list_tools()`: the registry names are `aside.aside.exec`, `aside.aside.repl`, `aside.aside.browser_profiles` and `aside.aside.memory_search`. The registry form is dotted, `{manual}.{server}.{tool}`. The fixture is [`../../references/discovery-fixture-2026-12-06.json`](discovery-fixture-2026-12-06.json). Inside `call_tool_chain` the TypeScript callable takes the underscore form, `aside.aside_repl(args)`. Only `aside.aside_repl` was confirmed with `tool_info()`. Confirm the other three the same way before their first use. Per-session rediscovery still precedes first invocation.
 
 ### How It Works
 
