@@ -347,7 +347,8 @@ describe('scheduled task API trigger', () => {
   it('reports started-unknown when the trigger received the fire and never answered', async () => {
     let received = '';
     const url = fireUrl(await fakeTrigger((_request, body) => { received = body; }));
-    const run = await harness(['--vendor', 'routine', '--task', 'noop', '--call-seconds', '0.5', ...FAST], {
+    // A busy machine can need more than half a second before the request arrives.
+    const run = await harness(['--vendor', 'routine', '--task', 'noop', '--call-seconds', '2', ...FAST], {
       PATH: SYSTEM_PATH.join(delimiter), BOTS_SPIKE_ROUTINE_URL: url, BOTS_SPIKE_ROUTINE_TOKEN: TOKEN,
     });
     expect(run.code, run.stdout).toBe(5);
