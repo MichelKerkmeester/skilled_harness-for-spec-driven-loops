@@ -2,7 +2,7 @@
 id: auto-with-flag
 title: "auto-with-flag -- the --board flag answers in advance and no question is asked"
 description: "This scenario validates that a command run in auto mode with --board bound asks no board question at all, in the agreed words or any other words, and stores the flag's answer."
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # auto-with-flag -- the --board flag answers in advance and no question is asked
@@ -66,11 +66,6 @@ An unattended run cannot wait for an answer. The flag exists so the run never as
         {
           "match": "[Ss]pec [Ff]older",
           "answer": { "select": ["Use existing"] },
-          "optional": true
-        },
-        {
-          "match": "[Ww]hat feature should be planned|[Ff]eature [Dd]escription",
-          "answer": { "reply": "Write the plan for the board probe" },
           "optional": true
         }
       ],

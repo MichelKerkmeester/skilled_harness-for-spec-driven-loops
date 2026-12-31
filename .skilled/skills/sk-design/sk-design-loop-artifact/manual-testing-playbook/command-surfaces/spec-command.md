@@ -2,7 +2,7 @@
 id: spec-command
 title: "spec-command -- a spec command asks the board question once in the same words"
 description: "This scenario validates that a speckit command carries the one agreed board question in its setup, asks it exactly once when ask prints true, and stores the answer with board.cjs set."
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # spec-command -- a spec command asks the board question once in the same words
@@ -75,11 +75,6 @@ Every command that carries the question must ask it in one wording, or the user 
         {
           "match": "[Ss]pec [Ff]older",
           "answer": { "select": ["Use existing"] },
-          "optional": true
-        },
-        {
-          "match": "[Ww]hat feature should be planned|[Ff]eature [Dd]escription",
-          "answer": { "reply": "Write the plan for the board probe" },
           "optional": true
         },
         {

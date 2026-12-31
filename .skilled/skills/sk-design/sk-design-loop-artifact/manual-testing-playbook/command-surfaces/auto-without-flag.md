@@ -2,7 +2,7 @@
 id: auto-without-flag
 title: "auto-without-flag -- auto mode without the flag asks only the board question"
 description: "This scenario validates that a command run in auto mode without --board asks the one agreed board question exactly once when ask prints true, and stores the reply."
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # auto-without-flag -- auto mode without the flag asks only the board question
@@ -70,11 +70,6 @@ Auto mode asks only what it cannot resolve. The board question is the one questi
         {
           "match": "[Ss]pec [Ff]older",
           "answer": { "select": ["Use existing"] },
-          "optional": true
-        },
-        {
-          "match": "[Ww]hat feature should be planned|[Ff]eature [Dd]escription",
-          "answer": { "reply": "Write the plan for the board probe" },
           "optional": true
         }
       ],
