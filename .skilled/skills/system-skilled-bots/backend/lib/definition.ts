@@ -158,6 +158,8 @@ export interface BotDefinition {
   skillReferences: string[];
   delivery: Delivery;
   posture: Posture;
+  /** The age limit in days for the bot's stored secret, null when the check is off. Absent, null and false read as off, true as 365 days. */
+  secretMaxAgeDays: number | null;
   /** Command whose non-zero exit or `[SILENT]` output skips the run. */
   precheck: string | null;
   /** Command run in the working folder after a completed run, whose non-zero exit turns the run into a failure. */
@@ -199,6 +201,11 @@ export const CATCH_UP_MINUTES_MAX = 7 * 24 * 60;
 /** The fewest and the most repeats `stuck_repeats` takes. Fewer would end a run on a tool that failed twice and then worked. */
 export const STUCK_REPEATS_MIN = 3;
 export const STUCK_REPEATS_MAX = 50;
+
+/** The fewest and the most days `secret_max_age` takes, and the limit `true` means: one year. */
+export const SECRET_MAX_AGE_MIN = 1;
+export const SECRET_MAX_AGE_MAX = 3650;
+export const SECRET_MAX_AGE_DEFAULT_DAYS = 365;
 
 /**
  * The range `max_output_mib` takes, in MiB. A floor of one keeps a mistyped key from ending every
@@ -319,6 +326,7 @@ const FRONTMATTER_KEYS = new Set([
   'isolation',
   'sandbox',
   'secrets',
+  'secret_max_age',
   'apps',
   'skills',
   'precheck',
@@ -878,6 +886,8 @@ export function collectDefinition(text: string): DefinitionCheck {
     refuse('max_output_mib-unsupported', `${runtime.kind} writes nothing to stdout until it ends, so its output cannot be capped while it runs`);
   }
 
+  const secretMaxAge = take(parseSecretMaxAge(raw.secret_max_age));
+
   // The list is shape only here: whether a name resolves is the runner's and the checker's to say.
   const skills = take(parseSkillEntries(raw.skills));
 
@@ -918,6 +928,7 @@ export function collectDefinition(text: string): DefinitionCheck {
       catchUp: catchUp ?? 'run',
       stuckRepeats: typeof stuck === 'number' ? stuck : null,
       maxOutputMib: typeof ceiling === 'number' ? ceiling : null,
+      secretMaxAgeDays: secretMaxAge,
       specFolder: strings.spec_folder ?? null,
       specValidate: raw.spec_validate === true,
       ...(pullRequest !== null ? { pullRequest } : {}),
@@ -928,6 +939,20 @@ export function collectDefinition(text: string): DefinitionCheck {
       ...(raw.runtime === undefined && delegate === null ? { runtimeUndeclared: true as const } : {}),
       body,
     },
+  };
+}
+
+// The age check is opt-in, so the key is off unless it is set: absent, null and false all mean no note.
+function parseSecretMaxAge(value: unknown): Result<number | null> {
+  if (value === undefined || value === null || value === false) return { ok: true, value: null };
+  if (value === true) return { ok: true, value: SECRET_MAX_AGE_DEFAULT_DAYS };
+  if (typeof value === 'number' && Number.isInteger(value) && value >= SECRET_MAX_AGE_MIN && value <= SECRET_MAX_AGE_MAX) {
+    return { ok: true, value };
+  }
+  return {
+    ok: false,
+    reason: 'secret_max_age-invalid',
+    detail: `expected true, false or a whole number of days from ${SECRET_MAX_AGE_MIN} to ${SECRET_MAX_AGE_MAX}`,
   };
 }
 

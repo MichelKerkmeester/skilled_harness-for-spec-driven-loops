@@ -1,7 +1,7 @@
 ---
 title: "skilled-bot-execution: Manual Testing Playbook"
 description: "Operator index for the skilled-bot-execution mode: running, queueing and draining a bot, answering its questions, chatting with it, linking a channel, and what a run can reach."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # skilled-bot-execution: Manual Testing Playbook
@@ -699,9 +699,9 @@ Expected signals: the first run exits 4 with both unknown names in the detail, t
 
 ---
 
-## 14. VAULT (`BOT-053..BOT-055`)
+## 14. VAULT (`BOT-053..BOT-055`, `BOT-364`)
 
-Three scenarios on `secret set`, the secret reaching the child and the redaction of a printed secret.
+Four scenarios on `secret set`, the secret reaching the child, the redaction of a printed secret and the note on an old one.
 
 ### BOT-053 | Secret set reads stdin, list prints no value and forget is idempotent
 
@@ -741,6 +741,19 @@ Expected signals: the log line reads the redaction marker rather than the value,
 
 #### Test Execution
 > **Feature File:** [BOT-055](vault/secret-in-output-redacted.md)
+
+### BOT-364 | An old stored secret gets a readiness note and never its value
+
+#### Description
+Verify a bot with `secret_max_age` gets one note on an old secret, that its ready answer stays the same and that the value is never printed.
+
+#### Scenario Contract
+Prompt: `Tell me in the readiness report when my bot's stored secret is getting old, without showing me the secret.`
+
+Expected signals: no note without the key, one `secret-old` note with it that names `pb-key`, 400 days and the limit of 365 days, the same status line and exit code in both runs, and a value count of 0.
+
+#### Test Execution
+> **Feature File:** [BOT-364](vault/old-secret-notice.md)
 
 ---
 
@@ -1276,6 +1289,7 @@ The runtime's automated suites cover the same behavior with stubbed hosts.
 | `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/apps.vitest.ts` | The apps filter and unknown servers | BOT-051, BOT-052 |
 | `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/secrets.vitest.ts` | Secret set and list | BOT-053 |
 | `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/secret-matcher.vitest.ts` | Redaction and the literal check | BOT-054, BOT-055 |
+| `.skilled/skills/system-skilled-bots/backend/tests/readiness.vitest.ts` | The note on an old stored secret | BOT-364 |
 | `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/skills.vitest.ts` | Skill loading and the two byte caps | BOT-056, BOT-057 |
 | `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/skill-proposal.vitest.ts` | The skill proposal and its review item | BOT-032 |
 | `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/channel-link.vitest.ts` | The link code and the roster | BOT-033, BOT-034 |
@@ -1404,3 +1418,4 @@ The feature inventory of this mode lives in [`../feature-catalog/feature-catalog
 | BOT-360 | A chat searches its own older lines | Conversations | [BOT-360](conversations/chat-searches-its-own-older-lines.md) | [bot-conversations](../feature-catalog/conversations/bot-conversations.md) |
 | BOT-361 | A cold resume carries what the parked run said | Manual Run | [BOT-361](manual-run/resumed-run-knows-what-was-done.md) | [needs-you-answer](../feature-catalog/operator-loop/needs-you-answer.md) |
 | BOT-362 | Quiet hours hold a notice and a repeat window tells the same news once | Worktree And Delivery | [BOT-362](worktree-and-delivery/quiet-hours-and-repeat-window.md) | [run-delivery](../feature-catalog/operator-loop/run-delivery.md) |
+| BOT-364 | An old stored secret gets a readiness note and never its value | Vault | [BOT-364](vault/old-secret-notice.md) | [secret-vault](../feature-catalog/vault/secret-vault.md) |

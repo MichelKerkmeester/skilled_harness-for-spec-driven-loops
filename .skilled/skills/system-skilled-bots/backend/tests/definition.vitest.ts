@@ -73,6 +73,7 @@ describe('worked shapes', () => {
       catchUp: 'run',
       stuckRepeats: null,
       maxOutputMib: null,
+      secretMaxAgeDays: null,
       specFolder: null,
       specValidate: false,
       lockedStart: true,
@@ -569,6 +570,35 @@ describe('locked_start key', () => {
     expect(text).toContain('# locked_start: false');
     expect(parseDefinition(text)).toMatchObject({ ok: true, value: { lockedStart: true } });
     expect(parseDefinition(text.replace('# locked_start: false', 'locked_start: false'))).toMatchObject({ ok: true, value: { lockedStart: false } });
+  });
+});
+
+describe('secret_max_age key', () => {
+  const bot = (line: string) => `---\nid: b\ntrigger: {kind: manual}\n${line}\n---\nbody\n`;
+
+  it('reads off, the year default, a day count and both bounds, and refuses every other value', () => {
+    const cases: Array<[string, number | null | 'refused']> = [
+      ['', null],
+      ['secret_max_age: null', null],
+      ['secret_max_age: false', null],
+      ['secret_max_age: true', 365],
+      ['secret_max_age: 30', 30],
+      ['secret_max_age: 1', 1],
+      ['secret_max_age: 3650', 3650],
+      ['secret_max_age: 0', 'refused'],
+      ['secret_max_age: -1', 'refused'],
+      ['secret_max_age: 1.5', 'refused'],
+      ['secret_max_age: "30d"', 'refused'],
+    ];
+    for (const [line, expected] of cases) {
+      const parsed = parseDefinition(bot(line));
+      if (expected === 'refused') {
+        expect(parsed, line).toMatchObject({ ok: false, reason: 'secret_max_age-invalid' });
+      } else {
+        if (!parsed.ok) throw new Error(`${line}: ${parsed.reason}`);
+        expect(parsed.value.secretMaxAgeDays, line).toBe(expected);
+      }
+    }
   });
 });
 

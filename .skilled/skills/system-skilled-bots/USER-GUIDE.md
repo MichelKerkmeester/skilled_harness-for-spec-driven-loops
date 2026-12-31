@@ -6,7 +6,7 @@ trigger_phrases:
   - "how do i use skilled bots"
   - "bots terminal app and messaging clients"
   - "bots loops and workflows"
-version: 1.2.183.0
+version: 1.2.184.0
 ---
 
 # Skilled Bots User Guide
@@ -186,7 +186,7 @@ A bot that parks a question adds a second row, `needs-you`, with the item id, th
 
 ## 3. WRITE A BOT
 
-A `BOT.md` carries one frontmatter key per decision. The key set is closed at 36 names: `id`, `alias`, `trigger`, `routine`, `runtime`, `budget`, `enabled`, `memory`, `cursor`, `recovery`, `metered`, `locked_start`, `gateway`, `retry_timeout`, `live_steps`, `delivery`, `delegate`, `isolation`, `sandbox`, `secrets`, `apps`, `skills`, `precheck`, `postcheck`, `stall_minutes`, `stuck_repeats`, `max_output_mib`, `catch_up`, `spec_folder`, `spec_validate`, `deliver`, `base`, `executor`, `egress`, `browser` and `version`. A name outside the list is refused with the bare name as the detail:
+A `BOT.md` carries one frontmatter key per decision. The key set is closed at 37 names: `id`, `alias`, `trigger`, `routine`, `runtime`, `budget`, `enabled`, `memory`, `cursor`, `recovery`, `metered`, `locked_start`, `gateway`, `retry_timeout`, `live_steps`, `delivery`, `delegate`, `isolation`, `sandbox`, `secrets`, `secret_max_age`, `apps`, `skills`, `precheck`, `postcheck`, `stall_minutes`, `stuck_repeats`, `max_output_mib`, `catch_up`, `spec_folder`, `spec_validate`, `deliver`, `base`, `executor`, `egress`, `browser` and `version`. A name outside the list is refused with the bare name as the detail:
 
 ```text
 FAIL: definition.unknown-key: bots/digest/BOT.md: unknown-key (maxTokens)
@@ -2153,7 +2153,7 @@ One limit shapes every recipe below, so read it first. A bot cannot start, queue
 
 The thirteen `Yes` rows are the parts you build with. The two `No` rows are the shapes people ask for first. A standing permission covers one command or one place for a while, and a workflow file chains bots from the drain.
 
-A `BOT.md` holds thirty-six frontmatter keys and none of them names a second bot: `id`, `alias`, `trigger`, `routine`, `runtime`, `budget`, `enabled`, `memory`, `cursor`, `recovery`, `metered`, `locked_start`, `gateway`, `retry_timeout`, `live_steps`, `delivery`, `delegate`, `isolation`, `sandbox`, `secrets`, `apps`, `skills`, `precheck`, `postcheck`, `stall_minutes`, `stuck_repeats`, `max_output_mib`, `catch_up`, `spec_folder`, `spec_validate`, `deliver`, `base`, `executor`, `egress`, `browser` and `version`. A key outside that set is refused `unknown-key`. A workflow is not a `BOT.md` key at all: it is a separate file at `bots/<workflow-id>.workflow.yaml`.
+A `BOT.md` holds thirty-seven frontmatter keys and none of them names a second bot: `id`, `alias`, `trigger`, `routine`, `runtime`, `budget`, `enabled`, `memory`, `cursor`, `recovery`, `metered`, `locked_start`, `gateway`, `retry_timeout`, `live_steps`, `delivery`, `delegate`, `isolation`, `sandbox`, `secrets`, `secret_max_age`, `apps`, `skills`, `precheck`, `postcheck`, `stall_minutes`, `stuck_repeats`, `max_output_mib`, `catch_up`, `spec_folder`, `spec_validate`, `deliver`, `base`, `executor`, `egress`, `browser` and `version`. A key outside that set is refused `unknown-key`. A workflow is not a `BOT.md` key at all: it is a separate file at `bots/<workflow-id>.workflow.yaml`.
 
 The refusal is the same for every verb that would change another bot's state. `answer`, `enable`, `skill`, `run`, `disable`, `pause`, `resume`, `stop`, `steer`, `enqueue`, `drain` and `schedule` print `bots: child-write-refused` and exit 2 when they are called from inside a run. `setup`, `intake`, `grants`, `workflow approve`, `channel`, `remember`, `chat`, `status --unregister`, `status --rebuild` and `secret` add their own detail after the same name, such as `bots: child-write-refused: remember runs no write inside a bot run`. `intake` is refused by its own check first, so it always prints the detail form. The read forms stay open, so a bot can still read `bots status`, `bots status --json`, `bots status --all`, `bots inbox`, `bots remember --list`, `bots chat --transcript`, `bots chat --list`, `bots chat --search`, `bots secret list`, `bots channel list` and `bots workflow check`. `bots grants list` is refused, list form included.
 
@@ -3365,6 +3365,15 @@ nightly	schedule	schedule-not-installed	no install record for nightly	fix bots s
 host	host:linger	Linger=no; fix: sudo loginctl enable-linger 'ada'	fix sudo loginctl enable-linger 'ada'
 broken	definition	definition-unreadable	missing-frontmatter; run /doctor:bots (scripts/bot-check.cjs)	fix /doctor:bots
 ```
+
+A bot that sets `secret_max_age` in its `BOT.md` can get a second kind of note. The key is off when it is absent, `null` or `false`. `true` sets the limit to 365 days and a whole number from 1 to 3650 sets it to that many days. Any other value is refused `secret_max_age-invalid`. When the vault row of the bot's `secrets` name is older than the limit, the report adds a note that starts with `secret-old` and names the secret, its age in whole days and the limit. The note ends with `bots secret set <name>`:
+
+```text
+deploy	ready
+deploy	note	secret-old: deploy-key is 400 days old, over the limit of 365 days, run bots secret set deploy-key
+```
+
+The note is built from the name and the dates of the vault index alone. It never reads or prints the value, and like every note it never changes ready, the gaps or the exit code.
 
 The gap kinds are `secret` (missing from the vault index or keychain-unreadable), `approval` (the definition has no approval or drifted, or the approval check cannot read `bots/config.json` as `approval-check-unreadable` with fix `make bots/config.json readable, then run bots enable <id>`; a manual bot needs approval too because a queued request can target it), `executor-login` (the recorded `bots setup` proof does not name the bot's executor), `channel` (a delivery target has no channel setup, an SMS number is unlinked, an empty address has no conversation, an unreadable links file is invalid, or an ntfy reply path is not ready; the reply path checks only whether its secret names are in the vault index and never reads a value), `schedule` (an enabled cron bot has no install, needs a reinstall, holds its job or its install check cannot read), `host` (a host check item is unsettled, which makes every bot unready) and `definition` (BOT.md does not parse, its id disagrees with its folder, or the `bots/` folder or its folder cannot be read, so the report names `/doctor:bots` and stops there for that bot).
 
