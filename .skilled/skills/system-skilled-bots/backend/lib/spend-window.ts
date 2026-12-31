@@ -239,30 +239,38 @@ function recordFieldsOf(raw: unknown): RecordFields | null {
   return { runId, botId, at, requestId, cost, source };
 }
 
-interface RecordScan {
+/** What one walk over the run records gives: the metered sum, the highest cost of one run, and the owners the gateway ledger resolves against. */
+interface RecordWalk {
   total: number;
+  highest: number | null;
   byRun: Map<string, GatewaySpendOwner>;
   byRequest: Map<string, GatewaySpendOwner>;
 }
 
-function scanRecords(
+/**
+ * Read every run record of one identity once: the metered spend of the bot inside the window, the
+ * highest metered or gateway cost of one of its finished runs inside the window, and the run and
+ * request owners the gateway ledger resolves against. Each record file is read and parsed once.
+ */
+function walkRunRecords(
   stateRoot: string,
   identity: string,
   botId: string,
   inWindow: (iso: string) => boolean,
-): Result<RecordScan> {
+): Result<RecordWalk> {
   const folder = identityStatePaths(stateRoot, identity).records;
   let names: string[];
   try {
     names = readdirSync(folder);
   } catch (error: unknown) {
     const code = (error as NodeJS.ErrnoException | null)?.code;
-    if (code === 'ENOENT') return { ok: true, value: { total: 0, byRun: new Map(), byRequest: new Map() } };
+    if (code === 'ENOENT') return { ok: true, value: { total: 0, highest: null, byRun: new Map(), byRequest: new Map() } };
     return { ok: false, reason: 'spend-records-unreadable', detail: code ?? 'unknown error' };
   }
   const byRun = new Map<string, GatewaySpendOwner>();
   const byRequest = new Map<string, GatewaySpendOwner>();
   let total = 0;
+  let highest: number | null = null;
   for (const name of names) {
     if (!name.endsWith('.json')) continue;
     let raw: string;
@@ -286,25 +294,39 @@ function scanRecords(
       if (previous === undefined || Date.parse(field.at) >= Date.parse(previous.at)) byRequest.set(field.requestId, owner);
     }
     if (field.botId !== botId || field.cost === null) continue;
-    if (costSourceBasis(field.source) !== 'metered') continue;
+    const basis = costSourceBasis(field.source);
+    if (basis !== 'metered' && basis !== 'gateway') continue;
     if (!inWindow(field.at)) continue;
-    total += field.cost;
+    if (basis === 'metered') total += field.cost;
+    if (highest === null || field.cost > highest) highest = field.cost;
   }
-  return { ok: true, value: { total, byRun, byRequest } };
+  return { ok: true, value: { total, highest, byRun, byRequest } };
+}
+
+/** What one window read gives: the spend sum and the cost guess, from the same walk over the run records. */
+export interface WindowSpendAndGuess {
+  /** The rounded sum in US dollars, the value `windowSpend` returns. */
+  spentUsd: number;
+  /** The highest metered or gateway cost of one finished run of the bot inside the window, null when no run qualifies. */
+  highestRunCostUsd: number | null;
 }
 
 /**
- * Sum one bot's spend inside its rolling window and after its resume floor.
+ * Read one bot's window once and give both figures a drain needs: the spend sum and the guessed
+ * cost of one waiting request.
  *
- * Metered run records count by their dispatch instant; gateway run records are skipped and each
- * gateway ledger request counts once by its request id. Subscription and unknown bases and null
- * costs never count. Other hosts' entries count by their dispatch instant. An unreadable gateway
- * ledger, an unreadable shared spend list or a damaged state record returns a refusal so the
- * caller can fail closed.
+ * Metered run records count by their dispatch instant; gateway run records are skipped in the sum
+ * and each gateway ledger request counts once by its request id. The guess is the highest metered
+ * or gateway cost of one finished run of the bot inside the window, read in the same walk over
+ * the run records, so each record file is read and parsed once. Subscription and unknown bases
+ * and null costs never count. When the window holds no such run the guess is null, so the caller
+ * counts the request as not covered. Other hosts' entries count by their dispatch instant. An
+ * unreadable gateway ledger, an unreadable records folder, an unreadable shared spend list or a
+ * damaged state record returns a refusal so the caller can fail closed.
  *
- * @returns The rounded sum in US dollars, or `spend-window-state-damaged`, the gateway refusal or `spend-window-shared-unreadable`.
+ * @returns The rounded sum and the rounded guess, or the refusal.
  */
-export function windowSpend(input: WindowSpendInput): Result<number> {
+export function windowSpendAndGuess(input: WindowSpendInput): Result<WindowSpendAndGuess> {
   const stateRead = readSpendWindowState(input.stateRoot, input.identity, input.botId);
   if (stateRead.damaged) return { ok: false, reason: 'spend-window-state-damaged', detail: spendWindowFile(input.stateRoot, input.identity, input.botId) };
   const now = input.now ?? new Date();
@@ -323,7 +345,7 @@ export function windowSpend(input: WindowSpendInput): Result<number> {
     return true;
   };
 
-  const records = scanRecords(input.stateRoot, input.identity, input.botId, inWindow);
+  const records = walkRunRecords(input.stateRoot, input.identity, input.botId, inWindow);
   if (!records.ok) return records;
   let total = records.value.total;
 
@@ -359,7 +381,24 @@ export function windowSpend(input: WindowSpendInput): Result<number> {
       total += entry.usd;
     }
   }
-  return { ok: true, value: roundUsd(total) };
+  return {
+    ok: true,
+    value: {
+      spentUsd: roundUsd(total),
+      highestRunCostUsd: records.value.highest === null ? null : roundUsd(records.value.highest),
+    },
+  };
+}
+
+/**
+ * Sum one bot's spend inside its rolling window and after its resume floor, the value
+ * `windowSpendAndGuess` gives as `spentUsd`. Kept for the callers that read the sum alone.
+ *
+ * @returns The rounded sum in US dollars, or the refusal `windowSpendAndGuess` gives.
+ */
+export function windowSpend(input: WindowSpendInput): Result<number> {
+  const read = windowSpendAndGuess(input);
+  return read.ok ? { ok: true, value: read.value.spentUsd } : read;
 }
 
 // ───────────────────────────────────────────────────────────────────

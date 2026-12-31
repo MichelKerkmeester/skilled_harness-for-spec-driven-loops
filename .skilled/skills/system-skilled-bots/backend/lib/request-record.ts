@@ -18,7 +18,9 @@
 // from one that does not. A request that must wait carries a not-before time,
 // the earliest instant a pass may run it. The request text is scanned here
 // for an attempt to redirect the bot, and the rules it trips ride on the
-// record as warnings that refuse nothing.
+// record as warnings that refuse nothing. A request may carry a priority, one
+// of high, normal or low, that only `bots enqueue` sets and that orders a bot's
+// waiting requests when its spend window is too short for all of them.
 
 import { createHash } from 'node:crypto';
 import { isAbsolute } from 'node:path';
@@ -39,6 +41,12 @@ export const REQUEST_KINDS = ['run', 'resume'] as const;
 
 /** The kind of a request, one of `REQUEST_KINDS`. */
 export type RequestKind = (typeof REQUEST_KINDS)[number];
+
+/** The priority of a queued request, one of `REQUEST_PRIORITIES`. An absent field means `normal`. */
+export const REQUEST_PRIORITIES = ['high', 'normal', 'low'] as const;
+
+/** The priority of a request, one of `REQUEST_PRIORITIES`. */
+export type RequestPriority = (typeof REQUEST_PRIORITIES)[number];
 
 /** The source of every request `bots answer` writes. */
 export const ANSWER_SOURCE = 'answer';
@@ -89,6 +97,8 @@ export interface QueuedRequest {
   recovery?: { runId: string | null; at: string[] } | null;
   /** The injection rules the request text tripped at enqueue, audit only. Absent when it tripped none. */
   injectionWarnings?: InjectionWarning[];
+  /** How important the request is beside the bot's other waiting requests. Absent means `normal`. */
+  priority?: RequestPriority;
 }
 
 /** The fields a caller gives to build one request. */
@@ -109,6 +119,8 @@ export interface RequestInput {
   conversationId?: string | null;
   /** The full lower-case id of the commit the bot's tree starts at. Absent or null for the checkout's HEAD. */
   workCommit?: string | null;
+  /** How important the request is. Absent means `normal`. Only `bots enqueue` sets it. */
+  priority?: RequestPriority;
   now?: Date;
 }
 
@@ -133,6 +145,7 @@ const RECORD_KEYS = [
   'workCommit',
   'recovery',
   'injectionWarnings',
+  'priority',
 ] as const;
 
 /** A full commit id. A short id or a name could point at another commit by the time the run starts. */
@@ -249,6 +262,9 @@ function isNullableString(value: unknown): value is string | null {
 export function buildRequest(input: RequestInput): Result<QueuedRequest> {
   const kind = input.kind ?? 'run';
   if (!(REQUEST_KINDS as readonly string[]).includes(kind)) return { ok: false, reason: 'request-kind-invalid' };
+  if (input.priority !== undefined && !(REQUEST_PRIORITIES as readonly string[]).includes(input.priority)) {
+    return { ok: false, reason: 'request-field-invalid', detail: 'priority' };
+  }
   if (kind === 'resume') {
     if (input.source !== ANSWER_SOURCE) return { ok: false, reason: 'resume-source-invalid', detail: `expected ${ANSWER_SOURCE}` };
     if (typeof input.eventId !== 'string' || !isSafeSegment(input.eventId)) {
@@ -280,6 +296,7 @@ export function buildRequest(input: RequestInput): Result<QueuedRequest> {
     attempts: 0,
     ...(input.conversationId !== undefined && input.conversationId !== null ? { conversationId: input.conversationId } : {}),
     ...(input.workCommit !== undefined && input.workCommit !== null ? { workCommit: input.workCommit } : {}),
+    ...(input.priority !== undefined ? { priority: input.priority } : {}),
     ...(warnings.length > 0 ? { injectionWarnings: warnings } : {}),
   };
   return validateRequest(record);
@@ -350,6 +367,9 @@ export function validateRequest(raw: unknown): Result<QueuedRequest> {
     return { ok: false, reason: 'request-field-invalid', detail: 'waitCause' };
   }
   if (!isInjectionWarningList(raw.injectionWarnings)) return { ok: false, reason: 'request-field-invalid', detail: 'injectionWarnings' };
+  if (raw.priority !== undefined && !(REQUEST_PRIORITIES as readonly string[]).includes(raw.priority as string)) {
+    return { ok: false, reason: 'request-field-invalid', detail: 'priority' };
+  }
   if (raw.id !== requestIdFor(raw.workflowId, raw.idempotencyKey)) return { ok: false, reason: 'request-id-mismatch' };
   return { ok: true, value: raw as unknown as QueuedRequest };
 }

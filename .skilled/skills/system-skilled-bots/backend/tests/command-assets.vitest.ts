@@ -149,6 +149,7 @@ const WAIVERS: Waiver[] = [
   { verb: 'enqueue', option: 'prompt', reason: 'the prompt belongs to the event that queued the request, not to a hand-typed one' },
   { verb: 'enqueue', option: 'origin', reason: 'the route records the operator as the origin' },
   { verb: 'enqueue', option: 'fired-slot', reason: 'only the scheduler fires a slot' },
+  { verb: 'enqueue', option: 'priority', reason: 'only an operator typing at the CLI marks a request important, so no route step passes it' },
   { verb: 'enqueue', option: 'git-commit', reason: 'the hook producer writes the git-commit fan-out, never a hand-typed route' },
   { verb: 'enqueue', option: 'git-rewrite', reason: 'the post-rewrite hook pipes git\'s commit pairs to it, never a hand-typed route' },
   { verb: 'drain', option: 'scheduled', reason: 'only the installed drain job passes it' },

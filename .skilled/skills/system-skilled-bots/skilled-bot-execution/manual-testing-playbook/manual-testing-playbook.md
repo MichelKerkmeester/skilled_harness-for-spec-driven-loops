@@ -1,7 +1,7 @@
 ---
 title: "skilled-bot-execution: Manual Testing Playbook"
 description: "Operator index for the skilled-bot-execution mode: running, queueing and draining a bot, answering its questions, chatting with it, linking a channel, and what a run can reach."
-version: 1.0.7.0
+version: 1.0.8.0
 ---
 
 # skilled-bot-execution: Manual Testing Playbook
@@ -266,9 +266,9 @@ Expected signals: the first entry stays `queued` beside one marker named by the 
 
 ---
 
-## 9. REQUEST QUEUE (`BOT-018..BOT-019`, `BOT-024..BOT-025`, `BOT-091`, `BOT-093`, `BOT-180`, `BOT-366`)
+## 9. REQUEST QUEUE (`BOT-018..BOT-019`, `BOT-024..BOT-025`, `BOT-091`, `BOT-093`, `BOT-180`, `BOT-366`, `BOT-370`)
 
-Eight scenarios on queued runs: a repeated event stays one run, a refused request goes to quarantine instead of looping, a bot whose definition changed after approval is not run, and a commit queues a request without running anything. Two more cover a busy bot's request that waits instead of failing and a reused pid that never keeps a dead claim or lease alive, and BOT-180 a request whose text tries to redirect the bot, which still runs and carries a warning. A queued run uses only an approved definition, so each drain scenario approves its bot with `bots enable` first. BOT-025 queues and never drains, so it needs no approval. BOT-366 checks the limits a bot sets to catch up on a long ClickUp backlog and calls no provider.
+Nine scenarios on queued runs: a repeated event stays one run, a refused request goes to quarantine instead of looping, a bot whose definition changed after approval is not run, and a commit queues a request without running anything. Two more cover a busy bot's request that waits instead of failing and a reused pid that never keeps a dead claim or lease alive, and BOT-180 a request whose text tries to redirect the bot, which still runs and carries a warning. A queued run uses only an approved definition, so each drain scenario approves its bot with `bots enable` first. BOT-025 queues and never drains, so it needs no approval. BOT-366 checks the limits a bot sets to catch up on a long ClickUp backlog and calls no provider. BOT-370 gives a bot more waiting requests than its spend window can pay for and checks that the important one runs first.
 
 ### BOT-018 | An event queued twice runs once when the queue drains
 
@@ -373,6 +373,19 @@ Expected signals: the checker exits 0 on the poll bot and 1 on each bad bot with
 
 #### Test Execution
 > **Feature File:** [BOT-366](request-queue/clickup-catch-up.md)
+
+### BOT-370 | A bot with a short spend window runs its high priority requests first
+
+#### Description
+Verify a later `high` request runs before an earlier `low` one when the spend window cannot pay for both, and a bot without a window keeps its send order.
+
+#### Scenario Contract
+Prompt: `Queue two runs for my capped bot, mark the second one high, and make sure it runs first when the budget is short.`
+
+Expected signals: the three enqueues print `exit=0`, the past run record is listed, the drain prints the `high` request before the `low` one and exits 0.
+
+#### Test Execution
+> **Feature File:** [BOT-370](request-queue/priority-with-short-window.md)
 
 ---
 
@@ -1380,6 +1393,7 @@ The runtime's automated suites cover the same behavior with stubbed hosts.
 | `.skilled/skills/system-skilled-bots/backend/tests/runner-hardening.vitest.ts` | The stuck judge verdict | BOT-355 |
 | `.skilled/skills/system-skilled-bots/backend/tests/run-control.vitest.ts` | The output ceiling | BOT-356 |
 | `.skilled/skills/system-skilled-bots/backend/tests/request-queue.vitest.ts` | The retry, the quarantine and the capped record | BOT-356, BOT-357 |
+| `.skilled/skills/system-skilled-bots/backend/tests/queue-priority.vitest.ts` | The priority field, the cost guess and the order of a drain | BOT-370 |
 | `.skilled/skills/system-skilled-bots/backend/tests/definition.vitest.ts` | The run keys' bounds and refusals | BOT-355, BOT-356, BOT-357 |
 | `.skilled/skills/system-skilled-bots/backend/tests/standing-permission.vitest.ts` | The grant refusals and the kinds that always ask | BOT-358 |
 
@@ -1480,3 +1494,4 @@ The feature inventory of this mode lives in [`../feature-catalog/feature-catalog
 | BOT-365 | Meeting notes become proposed tickets only after a confirm | Manual Run | [BOT-365](manual-run/meeting-notes-become-tickets.md) | [ticket-proposals](../feature-catalog/operator-loop/ticket-proposals.md) |
 | BOT-366 | The catch-up key checks and the status note reads without ClickUp | Request Queue | [BOT-366](request-queue/clickup-catch-up.md) | [routine-layer](../../skilled-bot-scheduling/feature-catalog/routines/routine-layer.md) |
 | BOT-368 | A resumed run reads the facts of now | Memory | [BOT-368](memory/resumed-run-reads-newer-memory.md) | [bot-memory](../feature-catalog/memory/bot-memory.md) |
+| BOT-370 | A bot with a short spend window runs its high priority requests first | Request Queue | [BOT-370](request-queue/priority-with-short-window.md) | [queue-drain](../feature-catalog/requests/queue-drain.md) |

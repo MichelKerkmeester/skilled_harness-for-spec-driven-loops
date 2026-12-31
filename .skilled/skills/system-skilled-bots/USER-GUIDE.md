@@ -6,7 +6,7 @@ trigger_phrases:
   - "how do i use skilled bots"
   - "bots terminal app and messaging clients"
   - "bots loops and workflows"
-version: 1.2.191.0
+version: 1.2.192.0
 ---
 
 # Skilled Bots User Guide
@@ -2464,6 +2464,8 @@ bots: duplicate <request-id>
 ```
 
 The first run approves the definition, because a queued run uses only an approved definition. The second `enqueue` is the same event id, so it queues nothing and prints `duplicate` with the id of the request already waiting. `bots drain` claims each request once, runs it and prints one line per request.
+
+`bots enqueue` also takes `--priority high`, `--priority normal` or `--priority low` and writes the level on the request. A bot with a spend window runs its `high` requests first when the window cannot pay for all that waits. A `low` request older than 6 hours counts as `normal`. A bot without a window keeps its send order. Any other value is refused with exit 2.
 
 A request that arrives while the bot is held by an open question is quarantined rather than replayed, and the drain line reads `<request-id> quarantined: held-needs-you`. `bots status` adds one line per quarantine reason: `quarantined`, the identity, the reason, the count and the request ids, tab-separated. The run record keeps the event key as `eventKey`, and no verb prints it, so keep the event id in your own log beside the request id the enqueue printed.
 

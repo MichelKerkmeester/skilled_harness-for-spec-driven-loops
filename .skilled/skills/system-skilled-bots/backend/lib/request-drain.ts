@@ -40,6 +40,11 @@
 // A run that handed its task to a vendor moves no chain on, because the next
 // step would work on a checkout without that task's result. The same line names
 // each step that waits for it, with the reason `handed-off`.
+// A bot with a spend window whose waiting requests carry a priority other than
+// normal runs its high requests first when the window cannot cover them all.
+// The reorder fills only the slots that bot already holds, keeps one
+// conversation's requests in send order and reads no spend or run record when
+// no waiting request carries a priority.
 //
 // The queue's identity and state root are resolved under `resolveEnv` when it
 // is given, and passed on to every run, while the runs execute under `env`. A
@@ -60,9 +65,10 @@ import {
   finishRequest,
   listClaimed,
   listInbox,
-  listInboxInSendOrder,
+  listInboxEntriesInSendOrder,
   MALFORMED_REQUEST_REASON,
   notDueYet,
+  orderInboxByPriority,
   requestConversation,
   orphanedClaimDetail,
   PROVIDER_RESET_MAX_MS,
@@ -88,6 +94,7 @@ import { buildRequest } from './request-record.js';
 import { ANSWER_UNREADABLE, COST_CAPPED, GATEWAY_UNAVAILABLE, HANDED_OFF, OUTPUT_CAPPED, POSTCHECK_FAILED, RESULT_EVENT_UNRECORDED, RUNNER_KILLED, setRunWorkflow, STARTED_UNKNOWN, STOPPED_BY_OPERATOR, STUCK_REPEATING_ERROR } from './run-record.js';
 import { settleRunChild, sideFilesNaming } from './run-control.js';
 import { resolveBotContext, runBot as defaultRunBot } from './runner.js';
+import { DEFAULT_WINDOW_HOURS, windowSpendAndGuess } from './spend-window.js';
 import { SEATBELT_NESTED, SEATBELT_UNAVAILABLE } from './seatbelt.js';
 import { definitionPath, delegateOf, readDefinition, resolveIsolation } from './definition.js';
 import { identityStatePaths, isSafeSegment, PINNED_STATE_ROOT_ENV, readHostResult, readWorkflowApproval } from './state-root.js';
@@ -101,6 +108,7 @@ import type { BotDefinition } from './definition.js';
 import type { NeedsYouItem } from './needs-you.js';
 import type { RepoConfig, Result } from './repo-config.js';
 import type { QueuedRequest } from './request-record.js';
+import type { InboxEntry } from './request-queue.js';
 import type { RunBotInput, RunOutcome } from './runner.js';
 import type { SandboxMode } from '../engine/executor-config.js';
 
@@ -789,6 +797,49 @@ export function stepsAfterHandOff(context: ChainContext, request: QueuedRequest)
 // ───────────────────────────────────────────────────────────────────
 
 /**
+ * The bots whose waiting requests may run out of send order: each one holds a spend window, at
+ * least one waiting request marked `high` or `low`, and a window too short for the guessed cost
+ * of all that waits. A pass with no request marked `high` or `low` reads no definition, no spend
+ * state and no run record. A spend read that refuses refuses the whole scan, so the drain keeps
+ * the send order rather than guessing from a broken read.
+ *
+ * @param entries - The inbox entries in send order, from `listInboxEntriesInSendOrder`.
+ * @param roots - The checkout, state root and identity the definitions and the window are read from.
+ * @param clock - The single instant the window and the count are read against.
+ * @returns The eligible bot ids, or the refusal of the spend read that stopped the scan.
+ */
+export function priorityOrderBotIds(
+  entries: readonly InboxEntry[],
+  roots: { checkoutRoot: string; stateRoot: string; identity: string },
+  clock: Date,
+): Result<Set<string>> {
+  const marked = new Set<string>();
+  for (const entry of entries) {
+    if (entry.workflowId !== null && (entry.priority === 'high' || entry.priority === 'low')) marked.add(entry.workflowId);
+  }
+  const eligible = new Set<string>();
+  if (marked.size === 0) return { ok: true, value: eligible };
+  const waiting = new Map<string, number>();
+  for (const entry of entries) {
+    if (entry.workflowId !== null && marked.has(entry.workflowId)) waiting.set(entry.workflowId, (waiting.get(entry.workflowId) ?? 0) + 1);
+  }
+  for (const botId of marked) {
+    if (!isSafeSegment(botId)) continue;
+    const definition = readDefinition(definitionPath(roots.checkoutRoot, botId));
+    if (!definition.ok) continue;
+    const cap = definition.value.budget.maxWindowCostUsd;
+    if (cap === undefined) continue;
+    const windowHours = definition.value.budget.windowHours ?? DEFAULT_WINDOW_HOURS;
+    const spend = windowSpendAndGuess({ stateRoot: roots.stateRoot, identity: roots.identity, botId, windowHours, now: clock });
+    if (!spend.ok) return spend;
+    const remaining = cap - spend.value.spentUsd;
+    const guessed = spend.value.highestRunCostUsd === null ? Number.POSITIVE_INFINITY : spend.value.highestRunCostUsd * (waiting.get(botId) ?? 0);
+    if (remaining < guessed) eligible.add(botId);
+  }
+  return { ok: true, value: eligible };
+}
+
+/**
  * Drain the watched folder of one checkout once.
  *
  * @returns The per-request lines, or a refusal when the checkout has no
@@ -892,7 +943,12 @@ export async function drainQueue(input: DrainInput): Promise<Result<DrainReport>
   }
   // Requests run in the order they were queued, so a chat's lines are answered in the order they were sent. Each entry's
   // conversation is read with the listing, so an entry another drain claims mid-pass still names the conversation it holds.
-  const listed = listInboxInSendOrder(folders, messagePosition(stateRoot, identity));
+  const entries = listInboxEntriesInSendOrder(folders, messagePosition(stateRoot, identity));
+  // A bot with a spend window runs its important waiting requests first when the window cannot cover them all.
+  let listed = entries.map((entry) => entry.name);
+  const clock = now();
+  const scan = priorityOrderBotIds(entries, { checkoutRoot: input.checkoutRoot, stateRoot, identity }, clock);
+  if (scan.ok && scan.value.size > 0) listed = orderInboxByPriority(entries, scan.value, clock);
   const conversations = new Map(listed.map((name) => [name, requestConversation(folders.inbox, name)]));
   // The entries this pass found too early, with the later ones of their conversations, in the order of the listing.
   let early: string[] = [];

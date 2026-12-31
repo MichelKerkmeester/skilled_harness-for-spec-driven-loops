@@ -518,36 +518,42 @@ export function listInbox(folders: QueueFolders): string[] {
   return listFolder(folders.inbox);
 }
 
-/** The few fields of a queued request the drain orders and holds by, read without validating the whole request. */
-interface RequestPeek {
+/** One inbox entry as the send-order listing reads it: its name and the few fields the drain orders and holds by, read without validating the whole request. */
+export interface InboxEntry {
+  name: string;
   at: string;
   conversationId: string | null;
   idempotencyKey: string | null;
+  workflowId: string | null;
+  priority: string | null;
 }
 
-function peekRequest(path: string): RequestPeek {
-  const peek: RequestPeek = { at: '', conversationId: null, idempotencyKey: null };
+function peekRequest(folder: string, name: string): InboxEntry {
+  const entry: InboxEntry = { name, at: '', conversationId: null, idempotencyKey: null, workflowId: null, priority: null };
   try {
-    const parsed: unknown = JSON.parse(readFileSync(path, 'utf8'));
-    if (typeof parsed !== 'object' || parsed === null) return peek;
-    const raw = parsed as { enqueuedAt?: unknown; conversationId?: unknown; idempotencyKey?: unknown };
-    if (typeof raw.enqueuedAt === 'string' && !Number.isNaN(Date.parse(raw.enqueuedAt))) peek.at = new Date(raw.enqueuedAt).toISOString();
-    if (typeof raw.conversationId === 'string' && raw.conversationId !== '') peek.conversationId = raw.conversationId;
-    if (typeof raw.idempotencyKey === 'string') peek.idempotencyKey = raw.idempotencyKey;
+    const parsed: unknown = JSON.parse(readFileSync(join(folder, name), 'utf8'));
+    if (typeof parsed !== 'object' || parsed === null) return entry;
+    const raw = parsed as { enqueuedAt?: unknown; conversationId?: unknown; idempotencyKey?: unknown; workflowId?: unknown; priority?: unknown };
+    if (typeof raw.enqueuedAt === 'string' && !Number.isNaN(Date.parse(raw.enqueuedAt))) entry.at = new Date(raw.enqueuedAt).toISOString();
+    if (typeof raw.conversationId === 'string' && raw.conversationId !== '') entry.conversationId = raw.conversationId;
+    if (typeof raw.idempotencyKey === 'string') entry.idempotencyKey = raw.idempotencyKey;
+    if (typeof raw.workflowId === 'string' && raw.workflowId !== '') entry.workflowId = raw.workflowId;
+    if (typeof raw.priority === 'string' && raw.priority !== '') entry.priority = raw.priority;
   } catch {
     // A request that cannot be read sorts by its name alone and belongs to no conversation.
   }
-  return peek;
+  return entry;
 }
 
 /** The conversation a queued request in one queue folder belongs to, or null for none or for a file that cannot be read. */
 export function requestConversation(folder: string, name: string): string | null {
-  return peekRequest(join(folder, name)).conversationId;
+  return peekRequest(folder, name).conversationId;
 }
 
 /**
- * Every entry in the watched folder in the order its requests were queued:
- * by `enqueuedAt`, then by name. A request id is a hash, so name order alone
+ * Every entry in the watched folder in the order its requests were queued,
+ * with the fields the drain orders by read from the same file read. The order
+ * is by `enqueuedAt`, then by name. A request id is a hash, so name order alone
  * would run two quick lines of one chat in either order, and the earlier line
  * could then be answered after the later one. Requests of one conversation
  * that share a millisecond are put in the order `positionOf` gives, the place
@@ -555,8 +561,8 @@ export function requestConversation(folder: string, name: string): string | null
  * loop still runs in send order. An entry that does not parse keeps its place
  * by name, so the drain still meets it and quarantines it.
  */
-export function listInboxInSendOrder(folders: QueueFolders, positionOf?: (conversationId: string, idempotencyKey: string) => number): string[] {
-  const stamped = listInbox(folders).map((name) => ({ name, ...peekRequest(join(folders.inbox, name)) }));
+export function listInboxEntriesInSendOrder(folders: QueueFolders, positionOf?: (conversationId: string, idempotencyKey: string) => number): InboxEntry[] {
+  const stamped = listInbox(folders).map((name) => peekRequest(folders.inbox, name));
   stamped.sort((left, right) => (left.at === right.at ? (left.name < right.name ? -1 : left.name > right.name ? 1 : 0) : left.at < right.at ? -1 : 1));
   if (positionOf !== undefined) {
     // Within one millisecond, each conversation's entries keep the slots they hold and are dealt into them in file order.
@@ -582,7 +588,54 @@ export function listInboxInSendOrder(folders: QueueFolders, positionOf?: (conver
       start = end;
     }
   }
-  return stamped.map((entry) => entry.name);
+  return stamped;
+}
+
+/** The rank of a priority for ordering: high first, then normal, then low. */
+const PRIORITY_RANK: Record<string, number> = { high: 0, normal: 1, low: 2 };
+
+/**
+ * Reorder the inbox entries so each eligible bot's own requests fill its own
+ * slots in priority order: high, then normal, then low, with ties in send
+ * order. A bot changes only which of its own requests fill the slots it already
+ * holds; every other bot keeps its places. The waiting requests of one
+ * conversation form a block that keeps its mutual send order, ranked by the
+ * highest priority in the block. A `low` request older than `WAIT_AGE_BOUND_MS`
+ * counts as `normal`, so it does not wait for ever. An entry whose priority is
+ * absent or not one of the three values reads as `normal`.
+ *
+ * @param entries - The inbox entries in send order, from `listInboxEntriesInSendOrder`.
+ * @param eligibleBotIds - The bots whose slots may be reordered.
+ * @param clock - The instant the age bound is read against.
+ * @returns The entry names in the new order.
+ */
+export function orderInboxByPriority(entries: readonly InboxEntry[], eligibleBotIds: ReadonlySet<string>, clock: Date): string[] {
+  const ranked = entries.map((entry, index) => {
+    let rank = PRIORITY_RANK[entry.priority ?? 'normal'] ?? PRIORITY_RANK.normal;
+    if (rank === PRIORITY_RANK.low && entry.at !== '' && clock.getTime() - Date.parse(entry.at) > WAIT_AGE_BOUND_MS) {
+      rank = PRIORITY_RANK.normal;
+    }
+    return { entry, index, rank };
+  });
+  const result = [...ranked];
+  for (const botId of eligibleBotIds) {
+    const indices = ranked.map((item, index) => ({ item, index })).filter(({ item }) => item.entry.workflowId === botId).map(({ index }) => index);
+    if (indices.length < 2) continue;
+    // Group the bot's slots by conversation, so one conversation's requests move as a block in send order.
+    const blocks = new Map<string, number[]>();
+    for (const index of indices) {
+      const key = ranked[index].entry.conversationId ?? `\0${index}`;
+      blocks.set(key, [...(blocks.get(key) ?? []), index]);
+    }
+    const orderedIndices = [...blocks.values()]
+      .map((block) => ({ block, rank: Math.min(...block.map((index) => ranked[index].rank)), first: block[0] }))
+      .sort((left, right) => (left.rank === right.rank ? left.first - right.first : left.rank - right.rank))
+      .flatMap(({ block }) => block);
+    indices.forEach((slotIndex, position) => {
+      result[slotIndex] = ranked[orderedIndices[position]];
+    });
+  }
+  return result.map((item) => item.entry.name);
 }
 
 /** Every entry in the claimed folder: requests a drain took and has not finished. */

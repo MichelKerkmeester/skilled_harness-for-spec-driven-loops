@@ -116,7 +116,7 @@ const USAGE = [
   '                 --with adds other reads to it from the same process, where show and chat',
   '                 need the bot that --bot names',
   '  enqueue <id> --source <name> (--event-id <id> | --key <key>)',
-  '                 [--prompt <text>] [--origin <text>] [--fired-slot <slot>] [--json]',
+  '                 [--prompt <text>] [--origin <text>] [--fired-slot <slot>] [--priority <level>] [--json]',
   '                 queue one run request; an event sent twice is a duplicate',
   '  enqueue --git-commit <sha> [--json]',
   '                 queue one request per bot with a git-hook trigger, when',
@@ -535,7 +535,7 @@ const BRIDGE_ACTIONS = ['register', 'run'];
 const CLOUD_SPEC = { ids: 2, options: ['server', 'key', 'check', 'name', 'file', 'json', 'yes'] };
 const CLOUD_ACTIONS = ['setup', 'start', 'list', 'show', 'tell', 'open', 'stop', 'fetch', 'remove', 'app'];
 const CLOUD_APP_ACTIONS = ['on', 'off', 'status'];
-const ENQUEUE_OPTIONS = ['source', 'event-id', 'key', 'prompt', 'origin', 'fired-slot', 'git-commit', 'git-rewrite'];
+const ENQUEUE_OPTIONS = ['source', 'event-id', 'key', 'prompt', 'origin', 'fired-slot', 'git-commit', 'git-rewrite', 'priority'];
 // The rewrite kinds git passes its post-rewrite hook.
 const GIT_REWRITE_KINDS = ['amend', 'rebase'];
 // One line of the pairs git writes to post-rewrite: the old SHA, the new SHA and, after a rebase, extra data.
@@ -906,6 +906,7 @@ function checkEnqueue(options, ids) {
   if (options['event-id'] === undefined && options.key === undefined) return 'enqueue needs --event-id or --key';
   // The key would win silently, so the event id the operator named would not be the dedupe id.
   if (options['event-id'] !== undefined && options.key !== undefined) return 'enqueue takes --event-id or --key, not both';
+  if (options.priority !== undefined && !['high', 'normal', 'low'].includes(options.priority)) return '--priority takes high, normal or low';
   return null;
 }
 
@@ -1721,6 +1722,7 @@ function enqueueVerb(rt, parsed, checkoutRoot, resolveEnv) {
     prompt: options.prompt ?? '',
     origin: options.origin ?? null,
     firedSlot: options['fired-slot'] ?? null,
+    ...(options.priority !== undefined ? { priority: options.priority } : {}),
   }, resolveEnv);
   if (!result.ok) {
     writeRefusal(process.stderr, rt, result, json);

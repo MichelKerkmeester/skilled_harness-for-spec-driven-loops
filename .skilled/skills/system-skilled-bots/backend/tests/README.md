@@ -121,6 +121,7 @@ tests/
 |---|---|
 | `request-record.vitest.ts` | The idempotency key comes from the event, never the body, and a resume keys on its item. The `workCommit` of a request. |
 | `request-queue.vitest.ts` | Every queue move is one rename between sibling folders. Quarantined requests grouped by reason. |
+| `queue-priority.vitest.ts` | The request priority field and its validation, the cost guess from past run records, the slot-preserving order helper and the drain reorder for a bot with a short spend window. |
 | `pid-reuse.vitest.ts` | A claim whose owner pid now belongs to a later process reads as orphaned. An owner sidecar with no `startToken` keeps the pid rule, and a claim records the `startToken` of the process that took it. |
 | `lease-refresh-window.vitest.ts` | A holder refreshing its lease in a tight loop in its own process is never displaced by a second acquirer, because the refresh renames a fresh record over the lease. |
 | `lease-heartbeat.vitest.ts` | The lease heartbeat moves forward while the executor works, and a reclaimed lease whose pid is alive under another start time closes the killed run's record. |

@@ -93,7 +93,7 @@ verbs:
                  --with adds other reads to it from the same process, where show and chat
                  need the bot that --bot names
   enqueue <id> --source <name> (--event-id <id> | --key <key>)
-                 [--prompt <text>] [--origin <text>] [--fired-slot <slot>] [--json]
+                 [--prompt <text>] [--origin <text>] [--fired-slot <slot>] [--priority <level>] [--json]
                  queue one run request; an event sent twice is a duplicate
   enqueue --git-commit <sha> [--json]
                  queue one request per bot with a git-hook trigger, when

@@ -6,7 +6,7 @@ trigger_phrases:
   - "bots enqueue"
   - "enqueue a bot run"
   - "bot request dedupe"
-version: 1.0.7.0
+version: 1.0.8.0
 ---
 
 # Request queue (bots enqueue)
@@ -28,6 +28,8 @@ The queue lives under the identity's request folder in sibling folders: `inbox`,
 Every request's text is scanned as the record is built for an attempt to redirect the bot. Each rule it trips is written on the request as `injectionWarnings`, a list of `{rule, severity}`: `override-instructions`, `prompt-exfiltration`, `fake-role-tag` and `remote-exec` at high, `role-hijack` and `conceal-from-operator` at medium. The scan is audit only and refuses nothing, because the roster and the signature check decide who may send and its false alarm rate on real traffic is not known. The drain carries the list into the run record as `request.injectionWarnings`, and `bots runs show` prints it on one `warning` line. A request with no warning carries no key, and a malformed list read back from a folder is refused `request-field-invalid`.
 
 A seen-key marker, created exclusively, makes a re-sent event a duplicate instead of a second run. The marker holds one JSON object with the request id, the request's source and when it was enqueued, and a marker in the older one-line form still reads, with no source and no instant. A crash after the marker and before the rename loses the event rather than running it twice. Enqueue refuses while the repository identity is unknown, before it writes anything. A prune removes the markers of a source that signs a timestamp once they are older than `retention.seenMarkerDays`, and it keeps every marker of a source that signs none, because that marker is its only replay defence.
+
+A request may carry an optional `priority` of `high`, `normal` or `low`, written only by `bots enqueue --priority <level>`. An absent field means `normal`. The priority does not change the request id or the dedupe key, so the same event sent twice with another priority is still one request and the first send wins. Chat, event, commit and chain producers write no priority in this phase. A value outside the three is refused `request-field-invalid` with detail `priority`, and the CLI refuses it with exit 2 and `--priority takes high, normal or low`.
 
 ---
 
@@ -51,6 +53,7 @@ A seen-key marker, created exclusively, makes a re-sent event a duplicate instea
 | `.skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/request-queue/injection-warning-audit-only.md` | Manual playbook | A request that tries to redirect the bot runs and carries its warning on the request, the record and `runs show` |
 | `.skilled/skills/system-skilled-bots/backend/tests/request-queue.vitest.ts` | Vitest | Folder layout and rename transitions |
 | `.skilled/skills/system-skilled-bots/backend/tests/dedupe.vitest.ts` | Vitest | A re-sent event is stored once |
+| `.skilled/skills/system-skilled-bots/backend/tests/queue-priority.vitest.ts` | Vitest | The priority field, the cost guess, the order helper and the drain reorder |
 | `.skilled/skills/system-skilled-bots/backend/tests/identity-refusal.vitest.ts` | Vitest | Enqueue refuses an unknown identity |
 
 ---

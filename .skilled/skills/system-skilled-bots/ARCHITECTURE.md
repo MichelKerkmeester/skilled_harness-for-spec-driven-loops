@@ -8,7 +8,7 @@ trigger_phrases:
   - "child-write bar"
   - "bots request queue and drain"
 importance_tier: "important"
-version: 1.0.153.0
+version: 1.0.154.0
 ---
 
 # Architecture: system-skilled-bots
@@ -261,7 +261,7 @@ The library is flat: every module sits in `backend/lib/` and imports a sibling b
 | `request-record.ts` | Builds and validates a run or resume request and its idempotency key | `injection-scan`, `repo-config`, `state-root` | `answer`, `definition`, `dispatch`, `event-intake`, `needs-you`, `request-drain`, `request-queue`, `status` | `imports` in `backend/lib/request-record.ts` |
 | `tool-result-scan.ts` | Reads the redacted `claude-stream-json` child stream after the run, pairs each `tool_result` with its earlier `tool_use` and scans the text of `WebFetch`, `WebSearch` and `mcp__` fetch tools only | `injection-scan`. Types only: `run-record` | `runner` | `scanToolResults` in `backend/lib/tool-result-scan.ts` |
 | `request-queue.ts` | The file queue. Every state change is one rename between sibling folders | `definition`, `identity`, `repo-config`, `request-record`, `run-record`, `state-root` | `answer`, `channel-signal`, `channel-slack`, `channel-telegram`, `channel-terminal`, `channel-whatsapp`, `event-intake`, `event-poll-clickup`, `installer`, `request-drain`, `runner`, `status`, `status-index` | `imports` in `backend/lib/request-queue.ts` |
-| `request-drain.ts` | Claims each queued request, hands it to the runner and routes the outcome | `chain`, `conversation`, `identity`, `needs-you`, `request-queue`, `request-record`, `run-record`, `runner`, `state-root`. Types only: `repo-config` | `installer` | `imports` in `backend/lib/request-drain.ts` |
+| `request-drain.ts` | Claims each queued request, hands it to the runner and routes the outcome | `chain`, `conversation`, `identity`, `needs-you`, `request-queue`, `request-record`, `run-record`, `runner`, `spend-window`, `state-root`. Types only: `repo-config` | `installer` | `imports` in `backend/lib/request-drain.ts` |
 | `answer.ts` | Records an answer on an item and queues the one resume request | `action-kind`, `actor`, `approval-ladder`, `channel-link`, `dispatch`, `memory`, `needs-you`, `request-queue`, `request-record`, `routine-state`, `run-record`, `skill-proposal`, `state-root`. Types only: `repo-config` | `channel-signal`, `channel-slack`, `channel-telegram`, `channel-terminal`, `channel-whatsapp` | `imports` in `backend/lib/answer.ts` |
 | `conversation.ts` | The append-only conversation file and the chat prompt block | `definition`, `dispatch`, `memory`, `state-root`. Types only: `repo-config` | `channel-signal`, `channel-slack`, `channel-telegram`, `channel-terminal`, `channel-whatsapp`, `request-drain` | `imports` in `backend/lib/conversation.ts` |
 

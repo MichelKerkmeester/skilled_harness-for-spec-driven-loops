@@ -6,7 +6,7 @@ trigger_phrases:
   - "bots drain"
   - "drain the bot queue"
   - "bot request quarantine"
-version: 1.0.13.0
+version: 1.0.14.0
 ---
 
 # Queue drain (bots drain)
@@ -32,6 +32,10 @@ A run failure counts an attempt and goes back to the inbox until the retry bound
 ### Declared Chain
 
 After a run it dispatched completes, the drain follows a declared workflow. A plain queued run of a workflow's first step starts a chain run named by that run's id, and the drain queues each step whose needs are all complete as a request with source `chain`, while the workflow file still hashes to the digest an operator approved with `bots workflow approve <workflow-id>`. One chain run starts at most 8 steps, the first step included, each step once. A failed or parked run moves nothing on, an edit to the file stops the chain until the operator approves it again, and the drain sets the run record's `workflow` group on every run it queued for a chain. The bot child never queues a step.
+
+### Priority Order
+
+A bot with `maxWindowCostUsd` runs its waiting requests in priority order when at least one of them carries a priority of `high` or `low` and the spend left in its window is less than the guessed total cost of all its waiting requests. The guess is the highest metered or gateway cost of one finished run of that bot inside the current window, read from run records. When the window holds no such run the cost is unknown and counts as not covered. The requests are ordered `high`, then `normal`, then `low` inside the same inbox slots the bot already holds, with ties in send order. A `low` request older than 6 hours counts as `normal`. The waiting requests of one conversation keep their mutual send order and rank as one block by the highest priority in the block. Another bot keeps its places. When the window spend cannot be read or the spend-window state record is damaged, the drain keeps the order of before and does not fail the pass. A pass over requests that all carry `normal` or no priority reads no spend, no run record and no definition it did not read before.
 
 ### Setup Failures And Backoff
 
@@ -69,6 +73,7 @@ The pass prints one line per request with its id and outcome (`ran`, `retry`, `d
 | `.skilled/skills/system-skilled-bots/backend/tests/pid-reuse.vitest.ts` | Vitest | A claim whose owner pid belongs to a later process reads as orphaned, a sidecar with no start token keeps the pid rule and a fresh claim reads as live |
 | `.skilled/skills/system-skilled-bots/backend/tests/chain.vitest.ts` | Vitest | A chain follows an approved workflow step by step, stops on drift, a failed or parked step and the step cap, and survives two drains racing |
 | `.skilled/skills/system-skilled-bots/backend/tests/queue-property.vitest.ts` | Vitest | The queue laws hold over random sequences of enqueue, claim, crash, retry and drain |
+| `.skilled/skills/system-skilled-bots/backend/tests/queue-priority.vitest.ts` | Vitest | The priority order rule, the cost guess and the damaged-state fallback |
 | `.skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/request-queue/drain-quarantines-paused-bot.md` | Manual playbook | BOT-019 A request for a paused bot is quarantined, not run |
 | `.skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/request-queue/busy-bot-request-waits.md` | Manual playbook | BOT-091 A request for a busy bot waits for the bot instead of going to quarantine |
 | `.skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/request-queue/reused-pid-claim-and-lease.md` | Manual playbook | BOT-093 A reused pid leaves an orphaned claim and a stale lease recoverable |
