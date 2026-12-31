@@ -126,6 +126,22 @@ When `apparmor-profile` changed with an update, load it again with the two `sudo
 
 The volumes stay untouched, so logins, schedules, agent jobs and open questions survive. The five tools of the image cannot update themselves, because their files belong to root and their own update settings are off. The daily updates below land beside them.
 
+### The self-undoing update
+
+The manual steps above arm nothing. Only the update command starts the timer that can put an update back by itself. Run it from the host checkout as root:
+
+```bash
+sudo .skilled/skills/system-skilled-bots/backend/scripts/server-update.sh apply
+```
+
+It prints the exact commands and waits for one typed yes. Nothing changes before the yes. After the yes it tags the old image as `skilled-bots:before-upgrade`, arms the `bots-update-check` systemd timer with its units and writes the pending record `host-update.lock` in `/var/lib/server-update` at mode 0600 with the old image and the old checkout commits. That folder is root owned at mode 0700 and nothing the script writes stands in the state root, so nothing a bot writes there can steer the check. Only then does it change a container. It reads no commit from the host checkout. In the container it fetches, takes the commit of the upstream branch, writes it into the record and merges `--ff-only` to exactly that commit. It refuses before the yes when the checkout holds uncommitted work, is detached, holds commits that are not pushed or cannot go forward, because the way back could not keep them. It also refuses on a standby host.
+
+The timer runs `server-update check` every 30 seconds over a window of 600 seconds of watch by default. Each check adds the time since the last one, never less than 0 and never more than two check intervals, and adds nothing while a pause holds. Three proofs must all hold before the window ends: the new version runs (the `bots` container runs the new image and its checkout reads the new commit), the host status is healthy and the heartbeat moves. When all three hold, the record is confirmed and removed and the timer and its units are gone. When the window ends without them, the check puts the old version back in this order: it retags the recorded old image id to the name the compose file reads, checks out the old commit, runs the two `npm ci` only when a package-lock.json differs between the two commits, then runs `up -d --no-build` and restarts. The git and npm steps run in a one-shot container of the old image, because the new container may be crashing and takes no exec. A failed step stays current, is tried at most five times and then ends as rollback-failed with the way by hand. When the docker daemon does not answer, a check does nothing, counts no try and says so in one line. The check writes `host-update-report.json` in `/var/lib/server-update`. The report names the failed proofs, the old and new versions and the result of each restore command. State data is never put back by itself.
+
+A pause holds the countdown and never rolls back: a live backup mark, a restore staging folder, a standby role, a locked vault, the pause file `host-update-pause.lock` in `/var/lib/server-update` or a `bots` container in state `exited`. A `restarting` container is no pause. All pauses together past 24 hours stop the timer with a report that the update was never proved.
+
+Read the outcome with `sudo /usr/local/sbin/server-update status --json`. The command installs itself there on the first apply. On a host with the encrypted vault form it reads the vault settings itself and uses both compose files. Pass `--compose-dir` and `--state-root` when they stand somewhere else, and `--window <seconds>` for a longer window.
+
 ### Daily tool updates
 
 Claude Code, Codex, OpenCode and Pi-Bolt move to their newest release by themselves, for the bots and for the agent work. The first look comes at the start, then one each day, and one after an hour when an update failed. Only Vibe keeps the version of the image.

@@ -6,7 +6,7 @@ trigger_phrases:
   - "how do i use skilled bots"
   - "bots terminal app and messaging clients"
   - "bots loops and workflows"
-version: 1.2.187.0
+version: 1.2.188.0
 ---
 
 # Skilled Bots User Guide
@@ -1491,6 +1491,8 @@ A bot's schedule and queue drain are local to one machine, and enabling the same
 A standby host refuses a scheduled fire or a drain with `host-not-active` and starts no executor, so keep the laptop `standby` for every bot the VM runs. A manual `bots run <bot>` still runs on a standby host.
 
 After a pull or `/doctor:update`, the bots it touched refuse their next unattended fire `definition-drifted` or `skill-changed`. Run `bots host redeploy --dry-run` to list each drifted bot and its reason, then `bots host redeploy` to reinstall exactly those bots, re-approving and re-pinning them. Unchanged bots are left alone, and a bot run cannot call the `host` verbs.
+
+On a Docker host, `server-update.sh apply` from the checkout runs an update to a proof and puts the old version back by itself when the window of watch ends without the proofs. `sudo /usr/local/sbin/server-update status --json` reads the outcome. The [Docker README](./docker/README.md) and section 6 of [INSTALL-GUIDE.md](./INSTALL-GUIDE.md) name the whole flow.
 
 ### 5.9 Disk space and kept copies
 

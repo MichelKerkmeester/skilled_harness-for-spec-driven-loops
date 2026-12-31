@@ -1,7 +1,7 @@
 ---
 title: "skilled-bot-scheduling: Manual Testing Playbook"
 description: "Operator index for the skilled-bot-scheduling mode: previewing, installing, holding and removing a schedule, the routine block, and the switches that pause or disable a bot."
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # skilled-bot-scheduling: Manual Testing Playbook
@@ -71,9 +71,9 @@ Each scenario stands in one file with its prompt, its commands and its expected 
 
 ---
 
-## 7. SCHEDULE LIFECYCLE (`BOT-020..BOT-021`, `BOT-181`, `BOT-208`, `BOT-290..BOT-297`)
+## 7. SCHEDULE LIFECYCLE (`BOT-020..BOT-021`, `BOT-181`, `BOT-208`, `BOT-290..BOT-297`, `BOT-367`)
 
-Twelve scenarios on stopping and scheduling a bot, BOT-181 through the Linux systemd seams. BOT-208 loses a host and comes back on another one from an encrypted backup. BOT-021 writes into the account's launchd domain, and it ends by removing what it installed. BOT-036 and BOT-038 install launchd jobs too, and the wave plan runs all three one at a time. BOT-290 through BOT-297 preview a schedule, install the reserved-id jobs held, refuse a bad channel, a bad provider, a taken port, a metered key and a missing host tool, install with and without `--full-access`, and pause a weekday schedule in a conversation. They load the stand-in scheduler intercept, so they touch no real scheduler.
+Thirteen scenarios on stopping and scheduling a bot, BOT-181 through the Linux systemd seams. BOT-367 runs a server update that proves itself or puts the old version back, with stand-ins for docker and systemctl. BOT-208 loses a host and comes back on another one from an encrypted backup. BOT-021 writes into the account's launchd domain, and it ends by removing what it installed. BOT-036 and BOT-038 install launchd jobs too, and the wave plan runs all three one at a time. BOT-290 through BOT-297 preview a schedule, install the reserved-id jobs held, refuse a bad channel, a bad provider, a taken port, a metered key and a missing host tool, install with and without `--full-access`, and pause a weekday schedule in a conversation. They load the stand-in scheduler intercept, so they touch no real scheduler.
 
 ### BOT-020 | Pause and disable stop a bot's runs until lifted
 
@@ -231,6 +231,19 @@ Expected signals: the preview printing `bots: pb-weekday fires weekdays 09:00 (0
 #### Test Execution
 > **Feature File:** [BOT-297](schedule-lifecycle/weekday-schedule-conversation-pause.md)
 
+### BOT-367 | A server update proves itself or puts the old version back
+
+#### Description
+Verify a server update is confirmed when its three proofs hold, and that a window that ends without them puts the old version back in order.
+
+#### Scenario Contract
+Prompt: `Update the server and put the old version back by itself if the new one does not prove itself.`
+
+Expected signals: the record stands before the first container change, the first update is confirmed, the second one runs its way back in order, the report names the missing proof and the state data stays byte for byte.
+
+#### Test Execution
+> **Feature File:** [BOT-367](schedule-lifecycle/self-undoing-update.md)
+
 ---
 
 ## 8. ROUTINES (`BOT-035..BOT-039`)
@@ -319,6 +332,7 @@ The runtime's automated suites cover the same behavior with stubbed hosts.
 | `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/routine.vitest.ts` | Routine blocks, cron slots, until and the floor | BOT-035, BOT-036, BOT-037, BOT-038 |
 | `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/routine-state.vitest.ts` | Fatigue and the routine switches | BOT-039 |
 | `.skilled/skills/system-skilled-bots/backend/tests/systemd-backend.vitest.ts` | Golden systemd units and the install transaction through the Linux seams | BOT-181, BOT-294 |
+| `.skilled/skills/system-skilled-bots/backend/tests/server-update.vitest.ts` | The proofs, the pauses and the way back of a server update | BOT-367 |
 
 ---
 
@@ -345,3 +359,4 @@ The feature inventory of this mode lives in [`../feature-catalog/feature-catalog
 | BOT-295 | A host tool that is not on the path is refused | Schedule Lifecycle | [BOT-295](schedule-lifecycle/tool-path-refusal.md) | [launchd-installer](../feature-catalog/scheduling/launchd-installer.md) |
 | BOT-296 | An install with and without --full-access | Schedule Lifecycle | [BOT-296](schedule-lifecycle/full-access-grant.md) | [launchd-installer](../feature-catalog/scheduling/launchd-installer.md) |
 | BOT-297 | A person asks for a weekday schedule and pauses it | Schedule Lifecycle | [BOT-297](schedule-lifecycle/weekday-schedule-conversation-pause.md) | [stop-switches](../feature-catalog/operator-loop/stop-switches.md) |
+| BOT-367 | A server update proves itself or puts the old version back | Schedule Lifecycle | [BOT-367](schedule-lifecycle/self-undoing-update.md) | [self-undoing-update](../feature-catalog/scheduling/self-undoing-update.md) |

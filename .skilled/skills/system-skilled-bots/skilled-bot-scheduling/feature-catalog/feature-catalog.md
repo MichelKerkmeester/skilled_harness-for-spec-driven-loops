@@ -5,7 +5,7 @@ trigger_phrases:
   - "skilled-bot-scheduling feature catalog"
   - "bot scheduling features"
   - "bot scheduling inventory"
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # skilled-bot-scheduling: Feature Catalog
@@ -67,6 +67,22 @@ A scheduled fire records the slot it stands for and classes itself `on-time`, `l
 #### Source Files
 
 See [`scheduling/missed-slot-accounting.md`](scheduling/missed-slot-accounting.md) for slot listing, lateness classes and the fire record, with full implementation and test file listings.
+
+---
+
+### Self-undoing update
+
+#### Description
+
+Runs an update of a Docker host to a proof and puts the old version back when the proof does not come.
+
+#### Current Reality
+
+`server-update.sh apply` prints its commands, waits for one typed yes and arms a systemd timer before it changes a container. The timer checks that the new version runs, the host is healthy and the heartbeat moves. When 600 seconds of watch end without all three, it puts the old image and the old checkout back and writes a report. State data is never put back by itself.
+
+#### Source Files
+
+See [`scheduling/self-undoing-update.md`](scheduling/self-undoing-update.md) for the proofs, the pauses and the order of the way back.
 
 ---
 

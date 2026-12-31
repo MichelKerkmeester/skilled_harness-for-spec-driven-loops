@@ -1,7 +1,7 @@
 ---
 title: "Skilled Bots Install Guide"
 description: "Install the skilled bots backend, prove it with a first bot, then add the terminal screen, schedules and messaging clients, with a check after every step."
-version: 1.1.79.0
+version: 1.1.80.0
 ---
 
 # Skilled Bots Install Guide
@@ -1512,6 +1512,8 @@ docker tag "$(grep -m1 'image: skilled-bots:' compose.yaml | awk '{print $2}')" 
 When Docker refuses that with an invalid name, the compose file names no image of the bots. Read the name with `docker ps` then and put it in the place of the part in quotes.
 
 An upgrade is a pull, the same dependency install and a rerun of `bots setup`. The state root sits outside your checkout, so run records, memory and stored secrets survive it.
+
+**On a Docker host, the update can prove itself.** Run `sudo .skilled/skills/system-skilled-bots/backend/scripts/server-update.sh apply` from the checkout instead of the manual rebuild below. It prints the exact commands, waits for one typed yes, arms a timer with its units and records the old image and the old checkout commits in `/var/lib/server-update` before it changes any container. The timer checks over a window of 600 seconds of watch by default that the new version runs, the host status is healthy and the heartbeat moves. When the window ends without them, it puts the old image and the old checkout back in the order named in the script comment above its rollback and writes `host-update-report.json` in `/var/lib/server-update`. Read the outcome with `sudo /usr/local/sbin/server-update status --json`. The [Docker README](./docker/README.md) names the pauses that hold the countdown and never roll back. The manual steps below arm no timer.
 
 1. Pull the new code into your checkout with `git pull`.
 2. On a server with the encrypted vault of section 3.16, replace the installed vault script right after the pull in the checkout on the server itself, not inside the container. An unlock with the old script does not understand the new compose files. From the root of that checkout:
