@@ -15,6 +15,7 @@ sys.path.insert(0, str(SCRIPT_ROOT))
 
 from consolidate_catalog import (  # noqa: E402
     build_plan,
+    check_loss,
     slug_base,
     assign_slugs,
     parse_frontmatter,
@@ -237,6 +238,18 @@ def run() -> int:
         check('pinned: not folded',
               'cli-surface/advisor-recommend' not in plan3.folded_features)
 
+        # Test 5b: pinned file shape - H1, then the feature as H2, sections one level deeper
+        pinned_content = plan3.target_files.get(
+            'references/feature-catalog-cli-surface-advisor-recommend.md', '')
+        pinned_headings = iter_headings(pinned_content)
+        check('pinned: H1 then H2 feature heading',
+              len(pinned_headings) >= 2
+              and pinned_headings[0][0] == 1
+              and pinned_headings[1][0] == 2
+              and pinned_headings[1][1] == 'advisor_recommend Command')
+        check('pinned: sections one level below the H2',
+              '### How It Works' in pinned_content)
+
         # Test 6: split by topic (oversize category)
         big_pkg = _make_package(tmp, 'big-pkg')
         big_catalog = big_pkg / 'feature-catalog'
@@ -379,6 +392,15 @@ def run() -> int:
         _git(tmp, 'add', '-A')
         _git(tmp, 'commit', '-m', 'add playbook pkg')
 
+        playbook_write = _run(tmp, str(playbook_pkg), '--write')
+        check('playbook write: exits zero', playbook_write.returncode == 0)
+        if playbook_write.returncode == 0:
+            scenario_text = playbook.read_text(encoding='utf-8')
+            check('playbook write: scenario link rewritten',
+                  '[feature one](../references/feature-catalog-cat-a.md#feature-one)' in scenario_text)
+            check('playbook write: old path gone',
+                  '../feature-catalog/cat-a/feat-one.md' not in scenario_text)
+
         # Test 11: same-named category in another package untouched
         other_pkg = _make_package(tmp, 'other-pkg')
         other_catalog = other_pkg / 'feature-catalog'
@@ -399,6 +421,443 @@ def run() -> int:
         other_content = plan_other.target_files.get('references/feature-catalog-cat-a.md', '')
         check('same-named category: other package has own feature',
               'Other Feature' in other_content and 'Feature One' not in other_content)
+
+        # Test 12: link rewriting across the repository
+        link_pkg = _make_package(tmp, 'link-pkg')
+        link_catalog = link_pkg / 'feature-catalog'
+        link_catalog.mkdir(parents=True)
+        feat_one = link_catalog / 'cat-a' / 'feat-one.md'
+        feat_one.parent.mkdir(parents=True)
+        feat_one.write_text('\n'.join([
+            '---',
+            'title: "Feature One"',
+            'trigger_phrases:',
+            '  - "feature one"',
+            'version: 1.0.0.0',
+            '---',
+            '',
+            '# Feature One',
+            '',
+            '## 1. OVERVIEW',
+            '',
+            'Overview one. See [two](../../feature-catalog/cat-a/feat-two.md), '
+            '[three](../../feature-catalog/cat-b/feat-three.md) and [router](../../ROUTER.md).',
+            '',
+            '## 2. HOW IT WORKS',
+            '',
+            'How one works.',
+            '',
+            '## 3. SOURCE FILES',
+            '',
+            '### Implementation',
+            '',
+            '| File | Layer | Role |',
+            '|------|-------|------|',
+            '| `a.py` | CLI | Does one |',
+        ]) + '\n', encoding='utf-8')
+        _write_feature(link_catalog, 'cat-a', 'feat-two', 'Feature Two', phrases=['two'])
+        _write_feature(link_catalog, 'cat-b', 'feat-three', 'Feature Three', phrases=['three'])
+        _write_feature(link_catalog, 'cat-b', 'feat-four', 'Feature Four', phrases=['four'])
+        _write_root(link_catalog, 'Link: Feature Catalog', [
+            ('Category A', [
+                ('Feature One', 'cat-a', 'feat-one', 'Summary one.'),
+                ('Feature Two', 'cat-a', 'feat-two', 'Summary two.'),
+            ]),
+            ('Category B', [
+                ('Feature Three', 'cat-b', 'feat-three', 'Summary three.'),
+                ('Feature Four', 'cat-b', 'feat-four', 'Summary four.'),
+            ]),
+        ])
+        (link_pkg / 'ROUTER.md').write_text('# Router\n', encoding='utf-8')
+        scenario_dir = link_pkg / 'manual-testing-playbook' / 'group'
+        scenario_dir.mkdir(parents=True)
+        scenario = scenario_dir / 'scenario.md'
+        scenario.write_text(
+            '# Scenario\n\nSee [`../../feature-catalog/cat-a/feat-one.md`]'
+            '(../../feature-catalog/cat-a/feat-one.md) for details.\n',
+            encoding='utf-8',
+        )
+        references_dir = link_pkg / 'references'
+        references_dir.mkdir(parents=True)
+        notes = references_dir / 'notes.md'
+        notes.write_text(
+            'See `feature-catalog/cat-a/feat-one.md` for the feature.\n',
+            encoding='utf-8',
+        )
+        scripts_dir = link_pkg / 'scripts'
+        scripts_dir.mkdir(parents=True)
+        tool_py = scripts_dir / 'tool.py'
+        tool_py.write_text('CATALOG = "feature-catalog/cat-a/feat-one.md"\n', encoding='utf-8')
+
+        other2_pkg = _make_package(tmp, 'other2-pkg')
+        other2_catalog = other2_pkg / 'feature-catalog' / 'cat-x'
+        other2_catalog.mkdir(parents=True)
+        (other2_catalog / 'feat-x.md').write_text('# Other X\n', encoding='utf-8')
+        other2_docs = other2_pkg / 'docs.md'
+        other2_docs.write_text(
+            'See [one](../link-pkg/feature-catalog/cat-a/feat-one.md) and '
+            '[own](../other2-pkg/feature-catalog/cat-x/feat-x.md).\n',
+            encoding='utf-8',
+        )
+        _git(tmp, 'add', '-A')
+        _git(tmp, 'commit', '-m', 'add link pkg')
+
+        link_write = _run(tmp, str(link_pkg), '--write')
+        check('links: write exits zero', link_write.returncode == 0)
+        if link_write.returncode == 0:
+            new_cat_a = (link_pkg / 'references' / 'feature-catalog-cat-a.md').read_text(encoding='utf-8')
+            check('links: same-file link becomes fragment',
+                  '[two](#feature-two)' in new_cat_a)
+            check('links: cross-file link points to new file and slug',
+                  '[three](feature-catalog-cat-b.md#feature-three)' in new_cat_a)
+            check('links: unmoved target recomputed from new location',
+                  '[router](../ROUTER.md)' in new_cat_a)
+            scenario_text = scenario.read_text(encoding='utf-8')
+            check('links: playbook path-as-text link rewritten',
+                  scenario_text.count('../../references/feature-catalog-cat-a.md#feature-one') == 2)
+            notes_text = notes.read_text(encoding='utf-8')
+            check('links: plain mention rewritten',
+                  '`references/feature-catalog-cat-a.md#feature-one`' in notes_text)
+            check('links: code file untouched',
+                  tool_py.read_text(encoding='utf-8') == 'CATALOG = "feature-catalog/cat-a/feat-one.md"\n')
+            check('links: code file flagged for hand edit',
+                  'needs a hand edit:' in link_write.stdout and 'tool.py:1' in link_write.stdout)
+            docs_text = other2_docs.read_text(encoding='utf-8')
+            check('links: cross-package link rewritten',
+                  '[one](../link-pkg/references/feature-catalog-cat-a.md#feature-one)' in docs_text)
+            check('links: unconverted package link untouched',
+                  '[own](../other2-pkg/feature-catalog/cat-x/feat-x.md)' in docs_text)
+            check('links: summary printed',
+                  'links in' in link_write.stdout)
+            check('links: old catalog removed',
+                  not (link_pkg / 'feature-catalog').exists())
+
+        # Test 13: feature target record - exact file and slug per feature
+        rec_pkg = _make_package(tmp, 'rec-pkg')
+        rec_catalog = rec_pkg / 'feature-catalog'
+        rec_catalog.mkdir(parents=True)
+        _write_feature(rec_catalog, 'cat-1', 'auth-advanced', 'Auth Advanced', phrases=['aa'])
+        _write_feature(rec_catalog, 'cat-1', 'other-one', 'Other One', phrases=['oo'])
+        _write_feature(rec_catalog, 'cat-2', 'auth', 'Auth', phrases=['au'])
+        _write_feature(rec_catalog, 'cat-2', 'other-two', 'Other Two', phrases=['ot'])
+        _write_feature(rec_catalog, 'cat-3', 'repeat-a', 'Repeat Feature', phrases=['ra'])
+        _write_feature(rec_catalog, 'cat-3', 'repeat-b', 'Repeat Feature', phrases=['rb'])
+        _write_root(rec_catalog, 'Rec: Feature Catalog', [
+            ('Category One', [
+                ('Auth Advanced', 'cat-1', 'auth-advanced', 'S1.'),
+                ('Other One', 'cat-1', 'other-one', 'S2.'),
+            ]),
+            ('Category Two', [
+                ('Auth', 'cat-2', 'auth', 'S3.'),
+                ('Other Two', 'cat-2', 'other-two', 'S4.'),
+            ]),
+            ('Category Three', [
+                ('Repeat Feature', 'cat-3', 'repeat-a', 'S5.'),
+                ('Repeat Feature', 'cat-3', 'repeat-b', 'S6.'),
+            ]),
+        ])
+        plan_rec = build_plan(rec_pkg)
+        rec_root = plan_rec.target_files.get('references/feature-catalog.md', '')
+        check('record: prefix title links to its own file',
+              '](feature-catalog-cat-2.md#auth)' in rec_root)
+        check('record: repeated title gets -1 slug',
+              '](feature-catalog-cat-3.md#repeat-feature)' in rec_root
+              and '](feature-catalog-cat-3.md#repeat-feature-1)' in rec_root)
+        rec_ml, rec_mp, rec_mk, _rec_details = check_loss(plan_rec)
+        check('record: loss check passes with exact targets',
+              rec_ml == 0 and rec_mp == 0 and rec_mk == 0)
+
+        # Test 14: frontmatter values stay valid YAML
+        yaml_pkg = _make_package(tmp, 'system-skilled-bots')
+        yaml_catalog = yaml_pkg / 'feature-catalog'
+        yaml_catalog.mkdir(parents=True)
+        desc = 'He said "hi" and left C:\\temp'
+        yaml_feat = yaml_catalog / 'factory' / 'software-factory.md'
+        yaml_feat.parent.mkdir(parents=True)
+        yaml_feat.write_text('\n'.join([
+            '---',
+            'title: "Software Factory"',
+            'description: "He said \\"hi\\" and left C:\\\\temp"',
+            'trigger_phrases:',
+            '  - "say \\"hi\\""',
+            'version: 1.0.0.0',
+            '---',
+            '',
+            '# Software Factory',
+            '',
+            '## 1. OVERVIEW',
+            '',
+            'Overview text.',
+            '',
+            '## 2. HOW IT WORKS',
+            '',
+            'How it works.',
+        ]) + '\n', encoding='utf-8')
+        _write_root(yaml_catalog, 'Bots: Feature Catalog', [
+            ('Factory', [
+                ('Software Factory', 'factory', 'software-factory', 'Summary.'),
+            ]),
+        ])
+        plan_yaml = build_plan(yaml_pkg)
+        yaml_rel = 'references/feature-catalog-factory-software-factory.md'
+        yaml_content = plan_yaml.target_files.get(yaml_rel, '')
+        yaml_fm, _yaml_body = parse_frontmatter(yaml_content)
+        check('yaml: description round-trips quotes and backslashes',
+              yaml_fm.get('description') == desc)
+        check('yaml: description line is escaped',
+              'description: "He said \\"hi\\" and left C:\\\\temp"' in yaml_content)
+        check('yaml: trigger phrase round-trips quotes',
+              yaml_fm.get('trigger_phrases') == 'say "hi"')
+
+        # Test 15: code fences stay verbatim in every section
+        fence2_pkg = _make_package(tmp, 'fence2-pkg')
+        fence2_catalog = fence2_pkg / 'feature-catalog'
+        fence2_catalog.mkdir(parents=True)
+        fence2_feat = fence2_catalog / 'cat-f' / 'feat-f.md'
+        fence2_feat.parent.mkdir(parents=True)
+        fence2_feat.write_text('\n'.join([
+            '---',
+            'title: "Fence Feature"',
+            'version: 1.0.0.0',
+            '---',
+            '',
+            '# Fence Feature',
+            '',
+            '## 1. OVERVIEW',
+            '',
+            'Text before.',
+            '',
+            '```bash',
+            '# note',
+            'echo hi',
+            'echo hi',
+            '```',
+            '',
+            '```',
+            'x',
+            '```',
+            '',
+            '## 2. HOW IT WORKS',
+            '',
+            '```',
+            '# comment',
+            '```',
+            '',
+            'How it works.',
+            '',
+            '## 3. SOURCE FILES',
+            '',
+            '```',
+            '### Implementation',
+            '```',
+            '',
+            '### Implementation',
+            '',
+            '| File | Layer | Role |',
+            '|------|-------|------|',
+            '| `a.py` | CLI | Same |',
+            '| `a.py` | CLI | Same |',
+        ]) + '\n', encoding='utf-8')
+        _write_feature(fence2_catalog, 'cat-f', 'feat-g', 'Feature G', phrases=['g'])
+        _write_root(fence2_catalog, 'Fence2: Feature Catalog', [
+            ('Category F', [
+                ('Fence Feature', 'cat-f', 'feat-f', ' Sf.'),
+                ('Feature G', 'cat-f', 'feat-g', ' Sg.'),
+            ]),
+        ])
+        plan_f15 = build_plan(fence2_pkg)
+        f15_rel = 'references/feature-catalog-cat-f.md'
+        f15_content = plan_f15.target_files.get(f15_rel, '')
+        check('fence: repeated line inside fence kept',
+              f15_content.count('echo hi') == 2)
+        check('fence: bash block verbatim',
+              '```bash\n# note\necho hi\necho hi\n```' in f15_content)
+        check('fence: second block keeps its closing fence',
+              '```\nx\n```' in f15_content)
+        check('fence: heading inside fence not re-leveled',
+              '# comment' in f15_content and '#### comment' not in f15_content)
+        check('fence: source-files fence verbatim',
+              '```\n### Implementation\n```' in f15_content)
+        check('fence: repeated table row kept',
+              f15_content.count('| `a.py` | CLI | Same |') == 2)
+
+        # Test 16: loss check catches fence damage and repeated-line drops
+        plan_f16 = build_plan(fence2_pkg)
+        good_content = plan_f16.target_files[f15_rel]
+        clean_ml, clean_mp, clean_mk, _clean = check_loss(plan_f16)
+        check('loss: clean plan passes', clean_ml == 0 and clean_mp == 0 and clean_mk == 0)
+
+        plan_f16.target_files[f15_rel] = good_content.replace('echo hi\necho hi', 'echo hi', 1)
+        dml, dmp, dmk, _dd = check_loss(plan_f16)
+        check('loss: dropped repeated fence line is caught', dml + dmk > 0)
+
+        plan_f16b = build_plan(fence2_pkg)
+        plan_f16b.target_files[f15_rel] = good_content.replace('\n# comment\n', '\n#### comment\n', 1)
+        dml2, dmp2, dmk2, _dd2 = check_loss(plan_f16b)
+        check('loss: re-leveled fence heading is caught', dml2 + dmk2 > 0)
+
+        # Test 17: --write refuses unlinked and non-Markdown files
+        orphan_pkg = _make_package(tmp, 'orphan-pkg')
+        orphan_catalog = orphan_pkg / 'feature-catalog'
+        orphan_catalog.mkdir(parents=True)
+        _write_feature(orphan_catalog, 'cat-o', 'feat-o', 'Feature O', phrases=['o'])
+        _write_feature(orphan_catalog, 'cat-o', 'feat-p', 'Feature P', phrases=['p'])
+        _write_root(orphan_catalog, 'Orphan: Feature Catalog', [
+            ('Category O', [
+                ('Feature O', 'cat-o', 'feat-o', 'So.'),
+                ('Feature P', 'cat-o', 'feat-p', 'Sp.'),
+            ]),
+        ])
+        (orphan_catalog / 'cat-o' / 'orphan.md').write_text('# Orphan\n', encoding='utf-8')
+        (orphan_catalog / 'cat-o' / 'notes.txt').write_text('notes\n', encoding='utf-8')
+        _git(tmp, 'add', '-A')
+        _git(tmp, 'commit', '-m', 'add orphan pkg')
+        orphan_result = _run(tmp, str(orphan_pkg), '--write')
+        check('unlinked: write exits 1', orphan_result.returncode == 1)
+        check('unlinked: names the markdown file', 'orphan.md' in orphan_result.stderr)
+        check('unlinked: names the non-markdown file', 'notes.txt' in orphan_result.stderr)
+
+        # Test 18: a failure before the first write leaves the tree untouched
+        atomic_pkg = _make_package(tmp, 'atomic-pkg')
+        atomic_catalog = atomic_pkg / 'feature-catalog'
+        atomic_catalog.mkdir(parents=True)
+        _write_feature(atomic_catalog, 'cat-t', 'feat-t1', 'Feature T1', phrases=['t1'])
+        _write_feature(atomic_catalog, 'cat-t', 'feat-t2', 'Feature T2', phrases=['t2'])
+        _write_root(atomic_catalog, 'Atomic: Feature Catalog', [
+            ('Category T', [
+                ('Feature T1', 'cat-t', 'feat-t1', 'St1.'),
+                ('Feature T2', 'cat-t', 'feat-t2', 'St2.'),
+            ]),
+        ])
+        (atomic_catalog / 'cat-t' / 'orphan.md').write_text('# Orphan\n', encoding='utf-8')
+        atomic_play_dir = atomic_pkg / 'manual-testing-playbook'
+        atomic_play_dir.mkdir(parents=True)
+        atomic_play = atomic_play_dir / 's.md'
+        atomic_play.write_text(
+            'See [t1](../feature-catalog/cat-t/feat-t1.md).\n', encoding='utf-8')
+        _git(tmp, 'add', '-A')
+        _git(tmp, 'commit', '-m', 'add atomic pkg')
+        atomic_before = atomic_play.read_text(encoding='utf-8')
+        atomic_result = _run(tmp, str(atomic_pkg), '--write')
+        check('atomic: write exits 1', atomic_result.returncode == 1)
+        check('atomic: old folder intact',
+              (atomic_catalog / 'cat-t' / 'orphan.md').exists()
+              and (atomic_catalog / 'cat-t' / 'feat-t1.md').exists())
+        check('atomic: no references dir created', not (atomic_pkg / 'references').exists())
+        check('atomic: external file untouched',
+              atomic_play.read_text(encoding='utf-8') == atomic_before)
+
+        # Test 18b: uncommitted changes in a link target stop the write
+        dirty_pkg = _make_package(tmp, 'dirty-pkg')
+        dirty_catalog = dirty_pkg / 'feature-catalog'
+        dirty_catalog.mkdir(parents=True)
+        _write_feature(dirty_catalog, 'cat-d', 'feat-d1', 'Feature D1', phrases=['d1'])
+        _write_feature(dirty_catalog, 'cat-d', 'feat-d2', 'Feature D2', phrases=['d2'])
+        _write_root(dirty_catalog, 'Dirty: Feature Catalog', [
+            ('Category D', [
+                ('Feature D1', 'cat-d', 'feat-d1', 'Sd1.'),
+                ('Feature D2', 'cat-d', 'feat-d2', 'Sd2.'),
+            ]),
+        ])
+        dirty_play_dir = dirty_pkg / 'manual-testing-playbook'
+        dirty_play_dir.mkdir(parents=True)
+        dirty_play = dirty_play_dir / 's.md'
+        dirty_play.write_text(
+            'See [d1](../feature-catalog/cat-d/feat-d1.md).\n', encoding='utf-8')
+        _git(tmp, 'add', '-A')
+        _git(tmp, 'commit', '-m', 'add dirty pkg')
+        dirty_play.write_text(
+            'See [d1](../feature-catalog/cat-d/feat-d1.md). Uncommitted edit.\n',
+            encoding='utf-8')
+        dirty_result = _run(tmp, str(dirty_pkg), '--write')
+        check('atomic: dirty link target stops the write', dirty_result.returncode == 1)
+        check('atomic: dirty write leaves old catalog intact',
+              (dirty_catalog / 'cat-d' / 'feat-d1.md').exists())
+        check('atomic: dirty write creates no references dir',
+              not (dirty_pkg / 'references').exists())
+        _git(tmp, 'checkout', '--', '.skilled/skills/dirty-pkg/manual-testing-playbook/s.md')
+
+        # Test 19: --check reports a link lost across files, allows proven same-file drops
+        check_pkg = _make_package(tmp, 'check-pkg')
+        check_catalog = check_pkg / 'feature-catalog'
+        check_catalog.mkdir(parents=True)
+        check_feat_one = check_catalog / 'cat-a' / 'feat-one.md'
+        check_feat_one.parent.mkdir(parents=True)
+        check_feat_one.write_text('\n'.join([
+            '---',
+            'title: "Feature One"',
+            'trigger_phrases:',
+            '  - "feature one"',
+            'version: 1.0.0.0',
+            '---',
+            '',
+            '# Feature One',
+            '',
+            '## 1. OVERVIEW',
+            '',
+            'Overview one.',
+            '',
+            '## 2. HOW IT WORKS',
+            '',
+            'How one works.',
+            '',
+            '## 3. SOURCE FILES',
+            '',
+            '### Implementation',
+            '',
+            '| File | Layer | Role |',
+            '|------|-------|------|',
+            '| `a.py` | CLI | Does one |',
+            '',
+            '## 4. SOURCE METADATA',
+            '',
+            '- Group: cat-a',
+            'Related references:',
+            '- [feat-two.md](../../feature-catalog/cat-a/feat-two.md) — Second',
+            '- [feat-three.md](../../feature-catalog/cat-b/feat-three.md) — Third',
+        ]) + '\n', encoding='utf-8')
+        _write_feature(check_catalog, 'cat-a', 'feat-two', 'Feature Two', phrases=['two'])
+        _write_feature(check_catalog, 'cat-b', 'feat-three', 'Feature Three', phrases=['three'])
+        _write_feature(check_catalog, 'cat-b', 'feat-four', 'Feature Four', phrases=['four'])
+        _write_root(check_catalog, 'Check: Feature Catalog', [
+            ('Category A', [
+                ('Feature One', 'cat-a', 'feat-one', 'Summary one.'),
+                ('Feature Two', 'cat-a', 'feat-two', 'Summary two.'),
+            ]),
+            ('Category B', [
+                ('Feature Three', 'cat-b', 'feat-three', 'Summary three.'),
+                ('Feature Four', 'cat-b', 'feat-four', 'Summary four.'),
+            ]),
+        ])
+        _git(tmp, 'add', '-A')
+        _git(tmp, 'commit', '-m', 'add check pkg')
+
+        check_write = _run(tmp, str(check_pkg), '--write')
+        check('check-links: write exits zero', check_write.returncode == 0)
+        if check_write.returncode == 0:
+            clean_check = _run(tmp, str(check_pkg), '--check', 'HEAD')
+            check('check-links: clean write passes check', clean_check.returncode == 0)
+
+            cat_a_file = check_pkg / 'references' / 'feature-catalog-cat-a.md'
+            good_cat_a = cat_a_file.read_text(encoding='utf-8')
+            check('check-links: same-file related link kept as fragment',
+                  '[feat-two.md](#feature-two)' in good_cat_a)
+            check('check-links: cross-file related link rewritten',
+                  '[feat-three.md](feature-catalog-cat-b.md#feature-three)' in good_cat_a)
+
+            # (a) delete the cross-file link: --check must report it
+            lines = [l for l in good_cat_a.splitlines() if 'feat-three' not in l]
+            cat_a_file.write_text('\n'.join(lines) + '\n', encoding='utf-8')
+            lost_result = _run(tmp, str(check_pkg), '--check', 'HEAD')
+            check('check-links: lost cross-file link reported',
+                  lost_result.returncode == 1 and 'missing link' in lost_result.stdout)
+
+            # (b) restore, delete the same-file link: provable same new file, allowed
+            cat_a_file.write_text(good_cat_a, encoding='utf-8')
+            lines = [l for l in good_cat_a.splitlines() if 'feat-two.md' not in l]
+            cat_a_file.write_text('\n'.join(lines) + '\n', encoding='utf-8')
+            same_result = _run(tmp, str(check_pkg), '--check', 'HEAD')
+            check('check-links: proven same-file drop allowed', same_result.returncode == 0)
 
     print(f"\n{'ALL PASS' if not failures else f'{len(failures)} FAILED'}")
     return 1 if failures else 0
