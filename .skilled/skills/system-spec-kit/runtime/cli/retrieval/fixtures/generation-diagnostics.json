@@ -1,11 +1,11 @@
 {
   "counts": {
     "duplicate-phrase": 52,
-    "missing-frontmatter": 7591,
-    "ok": 23160,
+    "missing-frontmatter": 7605,
+    "ok": 23166,
     "valid-empty-list": 1574
   },
-  "documentsScanned": 32377,
+  "documentsScanned": 32397,
   "ignoredMalformedDocuments": 0,
   "ignoredPaths": [
     {
@@ -17,7 +17,7 @@
     "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/012-mcp-chrome-devtools-readme/context/seats/iter-002/deepseek.extracted.md"
   ],
   "malformedDocuments": 0,
-  "manifestHash": "7302439d96f38d3a2ed87dfb6babf035c98efa93059abe82901efb372533ec1c",
+  "manifestHash": "9391b37995c88f073854b70425a187d6c7db06da6df4ec7e0367a14adf0f6b4f",
   "parserVersion": "1.0.0",
   "phraseQuality": {
     "documents": {
@@ -35,7 +35,7 @@
       "folder-token-fallback": 28,
       "generic-workflow-word": 3,
       "numeric-only": 27,
-      "ok": 49896,
+      "ok": 49903,
       "prose-sentence": 24,
       "single-token": 151,
       "stop-word-only": 1,
@@ -56970,6 +56970,90 @@
       "line": 1,
       "path": "specs/system-speckit/spec-folder-tooling/008-progress-board/008-loop-board-build/reviews/loop-link.md",
       "reason": "no opening frontmatter delimiter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
+      "path": "specs/system-speckit/spec-folder-tooling/008-progress-board/009-review-progress-board-build/review/deep-review-dashboard.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 1,
+      "path": "specs/system-speckit/spec-folder-tooling/008-progress-board/009-review-progress-board-build/review/iterations/iteration-001.md",
+      "reason": "no opening frontmatter delimiter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 1,
+      "path": "specs/system-speckit/spec-folder-tooling/008-progress-board/009-review-progress-board-build/review/iterations/iteration-002.md",
+      "reason": "no opening frontmatter delimiter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 1,
+      "path": "specs/system-speckit/spec-folder-tooling/008-progress-board/009-review-progress-board-build/review/iterations/iteration-003.md",
+      "reason": "no opening frontmatter delimiter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 1,
+      "path": "specs/system-speckit/spec-folder-tooling/008-progress-board/009-review-progress-board-build/review/iterations/iteration-004.md",
+      "reason": "no opening frontmatter delimiter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 1,
+      "path": "specs/system-speckit/spec-folder-tooling/008-progress-board/009-review-progress-board-build/review/mistral/run-1.md",
+      "reason": "no opening frontmatter delimiter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 1,
+      "path": "specs/system-speckit/spec-folder-tooling/008-progress-board/009-review-progress-board-build/review/mistral/run-2.md",
+      "reason": "no opening frontmatter delimiter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 1,
+      "path": "specs/system-speckit/spec-folder-tooling/008-progress-board/009-review-progress-board-build/review/prompts/iteration-1.md",
+      "reason": "no opening frontmatter delimiter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 1,
+      "path": "specs/system-speckit/spec-folder-tooling/008-progress-board/009-review-progress-board-build/review/prompts/iteration-2.md",
+      "reason": "no opening frontmatter delimiter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 1,
+      "path": "specs/system-speckit/spec-folder-tooling/008-progress-board/009-review-progress-board-build/review/prompts/iteration-3.md",
+      "reason": "no opening frontmatter delimiter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 1,
+      "path": "specs/system-speckit/spec-folder-tooling/008-progress-board/009-review-progress-board-build/review/prompts/iteration-4.md",
+      "reason": "no opening frontmatter delimiter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 1,
+      "path": "specs/system-speckit/spec-folder-tooling/008-progress-board/009-review-progress-board-build/review/prompts/iteration-5.md",
+      "reason": "no opening frontmatter delimiter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
+      "path": "specs/system-speckit/spec-folder-tooling/008-progress-board/009-review-progress-board-build/review/resource-map.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 1,
+      "path": "specs/system-speckit/spec-folder-tooling/008-progress-board/009-review-progress-board-build/review/review-report.md",
+      "reason": "no opening frontmatter delimiter"
     }
   ],
   "skippedPaths": [
@@ -72903,6 +72987,10 @@
     },
     {
       "path": "specs/system-speckit/spec-folder-tooling/008-progress-board/008-loop-board-build/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-speckit/spec-folder-tooling/008-progress-board/009-review-progress-board-build/scratch",
       "reason": "excluded directory"
     },
     {

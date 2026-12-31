@@ -1,5 +1,5 @@
 {
-  "manifestHash": "7302439d96f38d3a2ed87dfb6babf035c98efa93059abe82901efb372533ec1c",
+  "manifestHash": "9391b37995c88f073854b70425a187d6c7db06da6df4ec7e0367a14adf0f6b4f",
   "normalization": {
     "case": "lower",
     "maxPhraseLength": 120,
@@ -2266,6 +2266,7 @@
     "19a4516ee4": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/002-spec-kit-internals/002-template-levels/006-command-markdown-yaml-workflow-alignment/tasks.md",
     "19a49be85e": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/000-release-and-program-cleanup/018-program-research-and-remediation/implementation-summary.md",
     "19a6663fab": "specs/system-cli-orchestration/opencode-platform/002-opencode-v1-v2-dual-compat/022-worktree-provision-completeness/tasks.md",
+    "19a81cca2c": "specs/system-speckit/spec-folder-tooling/008-progress-board/009-review-progress-board-build/review/deep-review-strategy.md",
     "19ad573773": "specs/system-skilled-doctor/007-overlay-framework-root-layout/017-overlay-alignment-follow-ups/spec.md",
     "19afc2c142": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/006-runtime-docs-and-integrity-hardening/013-deep-loop-alignment-review/002-roster-completeness/plan.md",
     "19b3a0bd38": "specs/system-skilled-doctor/005-barter-upstream-fixes/acceptance-criteria.md",
@@ -6113,6 +6114,7 @@
     "43c97d1e3d": "specs/sk-git/worktree-lifecycle/004-fsmonitor-daemon-and-worktree-relocation-regression/006-numbered-worktree-cleanup/tasks.md",
     "43ca38e449": ".skilled/skills/system-spec-kit/changelog/v2.12.41.0.md",
     "43cbfaee0e": "specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/024-micro-forms/plan.md",
+    "43ce14d69e": "specs/system-speckit/spec-folder-tooling/008-progress-board/009-review-progress-board-build/plan.md",
     "43ceeac841": "specs/system-speckit/runtime-and-release/001-system-speckit-v4/009-validation-rule-reduction/006-delete-taste-rules/implementation-summary.md",
     "43cefcfedc": "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/039-hop-dialog-goal-title/018-sk-git-rebase-sentence/tasks.md",
     "43d0f04a4c": "specs/system-speckit/memory-search-and-knowledge/002-xce-research-based-refinement/002-memory-store-and-search/015-retrieval-gating-and-recall-recovery/tasks.md",
@@ -7136,6 +7138,7 @@
     "4ede3cd14b": "specs/sk-doc/document-standards/006-readme-template-conformance/006-runtime-folder-readmes/spec.md",
     "4edf69795f": "specs/commands/002-doctor-audit-and-fixes/001-doctor-command-audit/013-speckit-retrieval/tasks.md",
     "4ee481fe89": "specs/system-skilled-doctor/009-flat-consumer-layout/spec.md",
+    "4ee56819ba": "specs/system-speckit/spec-folder-tooling/008-progress-board/009-review-progress-board-build/implementation-summary.md",
     "4ee74df3cc": "specs/system-speckit/spec-folder-tooling/001-spec-folder-lifecycle/003-spec-folder-tooling/016-research-recommendations/011-anchor-repair-mode/acceptance-criteria.md",
     "4ee9d25e44": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/changelog/002-spec-kit-internals/changelog-006-020-spec-kit-codegraph-decoupling.md",
     "4eecba9d4a": ".skilled/skills/mcp-tooling/mcp-click-up/feature-catalog/cupt-workspace/task-summary.md",
@@ -7877,6 +7880,7 @@
     "5726c2f4c8": ".skilled/skills/system-deep-loop/runtime/feature-catalog/script-entry-points/upsert-script.md",
     "5728bc497a": "specs/mcp/mcp-code-mode/004-native-mcp-migration-advisory/acceptance-criteria.md",
     "573133647f": ".skilled/skills/sk-doc/sk-create-feature-catalog/changelog/v1.0.6.0.md",
+    "57334c6d70": "specs/system-speckit/spec-folder-tooling/008-progress-board/009-review-progress-board-build/spec.md",
     "57352ffaa3": "specs/system-speckit/runtime-and-release/006-test-cycle-speed/020-test-speed-followups/implementation-summary.md",
     "573a36a872": "specs/system-speckit/memory-search-and-knowledge/002-xce-research-based-refinement/002-memory-store-and-search/005-memclaw-derived-memory-hardening/003-feedback-log-and-005-reframe/implementation-summary.md",
     "573b8c22c9": "specs/system-speckit/memory-search-and-knowledge/002-xce-research-based-refinement/004-shared-infrastructure/002-command-presentation-workflow-separation/002-speckit-commands/003-router-rewire/spec.md",
@@ -10365,6 +10369,7 @@
     "7266c89b4d": ".skilled/skills/system-spec-kit/changelog/v2.3.0.0.md",
     "7266e5a74f": "specs/system-speckit/memory-search-and-knowledge/006-open-knowledge-format-adoption/010-source-tag-hardening/plan.md",
     "7268a985ff": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/002-spec-memory-stack/016-reindex-populates-vec-memories-knn-table/plan.md",
+    "7269bf5652": "specs/system-speckit/spec-folder-tooling/008-progress-board/009-review-progress-board-build/tasks.md",
     "726b466938": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/010-domain-tuned-reranker-finetune/plan.md",
     "726c82df5e": "specs/sk-code/quality-and-review-modes/002-quality-agnostic-gate/002-builtin-runner/goal.md",
     "72704dc88a": "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/060-opencode-handover-parity/002-idle-continuation/implementation-summary.md",
@@ -19430,6 +19435,7 @@
     "d60648c121": "specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelligence/002-speckit-memory/040-opencode-temp-worker-reaping/plan.md",
     "d608b71abf": "specs/system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/003-chat-search-wrapped-rows/goal.md",
     "d609b7d768": "specs/system-skilled-bots/003-openbot-parity-build/018-improvements-build/016-guide-refresh/spec.md",
+    "d60cdc2e19": ".skilled/skills/sk-design/sk-design-loop-artifact/changelog/v1.0.1.0.md",
     "d60f38fcbe": ".skilled/skills/system-skilled-advisor/manual-testing-playbook/python-compat/threshold-flag.md",
     "d610f01f64": "specs/system-skilled-advisor/runtime-lifecycle/004-defect-and-hardening-fixes/005-stale-build-daemon-recycle/implementation-summary.md",
     "d613087de9": "specs/sk-doc/document-standards/003-changelog-system/010-changelog-layout-retrofit/005-sk-code-changelogs/plan.md",
@@ -68658,6 +68664,7 @@
       "0b3433bea4",
       "11248e4ca4",
       "189ebacecb",
+      "19a81cca2c",
       "1d4ce003e6",
       "2d75a5858d",
       "3a170dee10",
@@ -79166,6 +79173,7 @@
       "0b3433bea4",
       "11248e4ca4",
       "189ebacecb",
+      "19a81cca2c",
       "1d4ce003e6",
       "2d75a5858d",
       "3a170dee10",
@@ -123253,6 +123261,9 @@
     "phase 9 review closeout": [
       "e4f0a46713"
     ],
+    "phase 9 review progress board build": [
+      "57334c6d70"
+    ],
     "phase 9 review remediation": [
       "17578d63d4",
       "967658f919"
@@ -140371,6 +140382,7 @@
       "0b3433bea4",
       "11248e4ca4",
       "189ebacecb",
+      "19a81cca2c",
       "1d4ce003e6",
       "2d75a5858d",
       "3a170dee10",
@@ -140947,6 +140959,18 @@
     "review plus write disambiguation": [
       "1b39e27459"
     ],
+    "review progress board build": [
+      "57334c6d70"
+    ],
+    "review progress board build implementation summary": [
+      "4ee56819ba"
+    ],
+    "review progress board build plan": [
+      "43ce14d69e"
+    ],
+    "review progress board build tasks": [
+      "7269bf5652"
+    ],
     "review quality gates": [
       "20ca0d4438"
     ],
@@ -141287,6 +141311,7 @@
       "0b3433bea4",
       "11248e4ca4",
       "189ebacecb",
+      "19a81cca2c",
       "1d4ce003e6",
       "2d75a5858d",
       "3a170dee10",
@@ -155461,6 +155486,9 @@
     "sk design loop artifact 1 0 0 0": [
       "f2f9dc3871"
     ],
+    "sk design loop artifact 1 0 1 0": [
+      "d60cdc2e19"
+    ],
     "sk design loop artifact router": [
       "3d4f14c65d"
     ],
@@ -155469,6 +155497,9 @@
     ],
     "sk design loop artifact v1 0 0 0": [
       "f2f9dc3871"
+    ],
+    "sk design loop artifact v1 0 1 0": [
+      "d60cdc2e19"
     ],
     "sk design md generator": [
       "2495b01902"
