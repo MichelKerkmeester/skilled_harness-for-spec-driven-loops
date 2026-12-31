@@ -53,7 +53,7 @@
     "entities": [],
     "causal_summary": "The app still reads as another program than Pi-Bolt",
     "created_at": "2026-12-29T23:06:26Z",
-    "last_save_at": "2026-12-31T08:41:23.376Z",
+    "last_save_at": "2026-12-31T09:37:11.004Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -61,7 +61,7 @@
       "goal.md",
       "decision-record.md"
     ],
-    "source_fingerprint": "sha256:a4a89dca79bcdb218b0147d9f07383df916ff655a8f09794af5d6ac0eaed560e",
+    "source_fingerprint": "sha256:6e2e5470abebe6a6b308d38c00edaf59b644ea9feade0031d59e4be61e157f9d",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "5ae767f5305aef6c41a24ae57b31eed8ee87a8731e4ab9d89d6bac9a460085c8",
