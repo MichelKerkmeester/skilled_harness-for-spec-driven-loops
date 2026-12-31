@@ -50,8 +50,8 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `node specs/sk-design/loop-artifact/001-progress-board/015-design-system-build-loop/check.cjs states` exits 0.
-- [ ] `node specs/sk-design/loop-artifact/001-progress-board/015-design-system-build-loop/check.cjs details` exits 0.
+- [x] `node specs/sk-design/loop-artifact/001-progress-board/015-design-system-build-loop/check.cjs states` exits 0.
+- [x] `node specs/sk-design/loop-artifact/001-progress-board/015-design-system-build-loop/check.cjs details` exits 0.
 <!-- /ANCHOR:completion -->
 
 ---

@@ -115,11 +115,11 @@ Any deep loop and any parent goal with child goals can have a board that stays r
 | 8 | 008-loop-board-build/ | One bounded deep loop carries phases 002 to 007 to their proof. | Complete |
 | 9 | 009-review-progress-board-build/ | Two outside models read the whole build and report what a normal user can meet. | Complete |
 | 10 | 010-board-redesign/ | One approved design with five views, two themes and real data. | Complete |
-| 11 | 011-board-data-from-records/ | The records give the whole board, so nobody writes notes to get one. | Planned |
-| 12 | 012-board-design-system/ | The approved design becomes tokens, parts and views the generator joins. | Planned |
-| 13 | 013-one-command-board/ | `/design:board <packet>` brings a page online in three calls. | Planned |
-| 14 | 014-token-proof-and-docs/ | Short instructions, current docs and a measured limit of 3,000 tokens per board. | Planned |
-| 15 | 015-design-system-build-loop/ | One bounded loop builds phases 011 to 014 and proves them. | Planned |
+| 11 | 011-board-data-from-records/ | The records give the whole board, so nobody writes notes to get one. | Complete |
+| 12 | 012-board-design-system/ | The approved design becomes tokens, parts and views the generator joins. | Complete |
+| 13 | 013-one-command-board/ | `/design:board <packet>` brings a page online in three calls. | Complete |
+| 14 | 014-token-proof-and-docs/ | Short instructions, current docs and a measured limit of 3,000 tokens per board. | Complete |
+| 15 | 015-design-system-build-loop/ | One bounded loop builds phases 011 to 014 and proves them. | In Progress |
 
 ### Phase Transition Rules
 

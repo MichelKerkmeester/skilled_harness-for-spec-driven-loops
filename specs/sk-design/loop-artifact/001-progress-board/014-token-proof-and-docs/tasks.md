@@ -50,8 +50,8 @@ contextType: "general"
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Verification
 
-- [ ] T006 Let a fresh agent make a board of the test packet. Verify: at most 3,000 tokens and the state counts of phase 011.
-- [ ] T007 Run all tests and the repository gates. Verify: every one passes.
+- [x] T006 Let a fresh agent make a board of the test packet. Verify: at most 3,000 tokens and the state counts of phase 011.
+- [x] T007 Run all tests and the repository gates. Verify: every one passes.
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -59,9 +59,9 @@ contextType: "general"
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]`
-- [ ] No `[B]` blocked tasks remaining
-- [ ] Manual verification passed
+- [x] All tasks marked `[x]`
+- [x] No `[B]` blocked tasks remaining
+- [x] Manual verification passed
 <!-- /ANCHOR:completion -->
 
 ---

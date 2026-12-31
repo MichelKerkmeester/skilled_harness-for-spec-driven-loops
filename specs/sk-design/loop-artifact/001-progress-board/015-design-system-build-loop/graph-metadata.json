@@ -34,7 +34,7 @@
       "summary"
     ],
     "importance_tier": "normal",
-    "status": "planned",
+    "status": "in_progress",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -42,6 +42,7 @@
       "goal.md",
       "decision-record.md",
       "implementation-summary.md",
+      "reviews/build.md",
       "specs/sk-design/loop-artifact/001-progress-board/015-design-system-build-loop/loop.md",
       "specs/sk-design/loop-artifact/001-progress-board/015-design-system-build-loop/contract.md",
       "specs/sk-design/loop-artifact/001-progress-board/015-design-system-build-loop/check.cjs"
@@ -49,7 +50,7 @@
     "entities": [],
     "causal_summary": "Four phases build on each other",
     "created_at": "2026-12-31T16:27:49Z",
-    "last_save_at": "2026-12-31T18:51:46.965Z",
+    "last_save_at": "2026-12-31T19:44:33.833Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -60,14 +61,14 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:fe5cf9cf316e6b95c4f593b61d271aca31efc933dbfc85d7285f81bd030801f7",
+    "source_fingerprint": "sha256:410182860fa99cb105a53896d115652d20736bf2474a76643b86d1cfb85b1f90",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "7c8c4ee574c7d7585d188ac8159c39d70ae0ae2d29929b9d62d1406eccbf6ffb",
+      "spec.md": "09b12513234eac254f2ebbc6a056f20898ffd1e25c76dd988d363ecfee4d5791",
       "plan.md": "51b122e89c78803c8e15f7b2b83d3ee7cbbaab9f26ec6dce6f87e900b234472e",
-      "tasks.md": "e81efe03861f9397acf4dc014498cf039d93b0fdede2a48db749235f02f1d440",
+      "tasks.md": "3f1dbad8401e49931101cf39b944587d334aeedc6d390eff546217eb94032c03",
       "decision-record.md": "e70140765885353066397fe4ff55367763f2c484c098111a256cd988cb3733a7",
-      "implementation-summary.md": "19c9afa0a641348189a1f4db43bad84a466977e8b0711e891b579a954cf2a07c"
+      "implementation-summary.md": "481cd574a22d652c23cb68a153ef7f6d78b1d7ed26ba26c028fd92a34d2ce58f"
     },
     "last_active_child_id": null,
     "last_active_at": null

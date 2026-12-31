@@ -98,9 +98,9 @@ string, not these files.
 - [x] A real loop of three items ends with three items under Done on its board, with no build started by hand.
 - [x] The `sk-doc` validators for skills, catalogs, playbooks and hub routing exit 0 on the mode and its hub.
 - [x] The existing loop, goal and command suites match their counts from before the build.
-- [ ] `loop.cjs status` on `015-design-system-build-loop` prints `"stop":"done"`.
-- [ ] A fresh agent makes a right board of a packet of 160 phases within 3,000 tokens.
-- [ ] A packet with a yes keeps its board current without a build by hand.
+- [x] `loop.cjs status` on `015-design-system-build-loop` prints `"stop":"done"`.
+- [x] A fresh agent makes a right board of a packet of 160 phases within 3,000 tokens.
+- [x] A packet with a yes keeps its board current without a build by hand.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -123,7 +123,7 @@ and findings belong here.
 | Proof | Done | 2,150 tests, 20 pictures, eleven conversations and a real loop pass |
 | Review | Done | Four DeepSeek rounds and two Mistral reviews found no P0 and no P1. The report stands in `009-review-progress-board-build/review/review-report.md` |
 | Redesign | Done | The operator on 2026-12-31: "Yes, final and start" |
-| Design system | Planned | Phases 011 to 015 with goals, a contract and eleven checks that fail on the code of today |
+| Design system | Done, not pushed | All eleven loop items of phase 015 are verified. A fresh agent made a right board of 160 phases for 1,710 tokens |
 
 ### Deviations and findings
 

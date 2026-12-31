@@ -15,7 +15,8 @@
       "phase 11 board data from records",
       "board data from records plan",
       "board data from records tasks",
-      "board data from records goal"
+      "board data from records goal",
+      "board data from records implementation summary"
     ],
     "key_topics": [
       "board",
@@ -25,42 +26,45 @@
       "plan",
       "tasks",
       "goal",
+      "implementation",
+      "summary",
       "packet",
       "phases",
-      "reader",
-      "finds",
-      "items"
+      "reader"
     ],
     "importance_tier": "normal",
-    "status": "planned",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "goal.md",
+      "implementation-summary.md",
       ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/records.cjs",
-      ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs",
       ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/tests/records.test.cjs",
+      ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs",
       "scratch/unknown-causes.md"
     ],
     "entities": [],
     "causal_summary": "On a packet of 159 phases the reader finds 495 items, calls 248 of them unknown and stops the build until 123 notes are written by hand",
     "created_at": "2026-12-31T16:22:41Z",
-    "last_save_at": "2026-12-31T18:04:45.218Z",
+    "last_save_at": "2026-12-31T19:44:13.234Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "plan.md",
       "tasks.md",
-      "goal.md"
+      "goal.md",
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:0b75903711a5222455514520d21160ad54893e5413a2a8c314fa564a009d9a3b",
+    "source_fingerprint": "sha256:5483c78ade1a99d89c28cacc2e04a7c1fa0efd51003fd5fa9d568d2e3ab71abd",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "f6d4505471f9d1db3a2641d5171237b810fb462bde543dd89e3954148ba3b4cb",
+      "spec.md": "b542aa050be88adf04023933ca7327230a3f25d76a26ec88f04846460ce1d473",
       "plan.md": "df8a20ddb6bda35528f3ab477f74d0ef05d2a87596e8f111583ced97e6645fed",
-      "tasks.md": "0a77d74d6f26b5ee49e1431b9b589ee7034efc9e09321b82fb9cf29388a736ff"
+      "tasks.md": "0a77d74d6f26b5ee49e1431b9b589ee7034efc9e09321b82fb9cf29388a736ff",
+      "implementation-summary.md": "07b9fb3d98bbafae3329395848815224b8ad138ac7bb0a87eacef66546539f3b"
     },
     "last_active_child_id": null,
     "last_active_at": null

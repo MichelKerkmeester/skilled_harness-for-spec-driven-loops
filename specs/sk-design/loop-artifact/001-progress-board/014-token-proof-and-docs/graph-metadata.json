@@ -15,7 +15,8 @@
       "phase 14 token proof and docs",
       "token proof and docs plan",
       "token proof and docs tasks",
-      "token proof and docs goal"
+      "token proof and docs goal",
+      "token proof and docs implementation summary"
     ],
     "key_topics": [
       "token",
@@ -25,19 +26,21 @@
       "plan",
       "tasks",
       "goal",
+      "implementation",
+      "summary",
       "still",
       "describe",
-      "old",
-      "views",
-      "note"
+      "old"
     ],
     "importance_tier": "normal",
-    "status": "planned",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "goal.md",
+      "implementation-summary.md",
+      ".skilled/skills/sk-design/SKILL.md",
       ".skilled/skills/sk-design/sk-design-loop-artifact/SKILL.md",
       ".skilled/skills/sk-design/ROUTER.md",
       "scratch/token-count.md",
@@ -46,21 +49,23 @@
     "entities": [],
     "causal_summary": "The docs still describe the old views and the note rule, and nothing measures what a board costs",
     "created_at": "2026-12-31T16:22:45Z",
-    "last_save_at": "2026-12-31T19:28:12.329Z",
+    "last_save_at": "2026-12-31T19:44:17.584Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "plan.md",
       "tasks.md",
-      "goal.md"
+      "goal.md",
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:0688da8867f4b315381d295df4d69a5f8e824e7e296233101e3b6737ca09a679",
+    "source_fingerprint": "sha256:1f5b4d0acb28a28a1d4566d710ca7d1908ea175bbc2a26cb159db405e4503399",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "e83ded22ef0087d3f81306c6ad76a42185bc42d6d41bfde6d488635aed71658b",
+      "spec.md": "c57cd1d4be0db32c783531b98e0468f70942f401d479fc0ed3a236c3d1c7cd31",
       "plan.md": "970639aae32c897fcd128682e654e3057f26ac0ccc392a182d80d46a5aa91e4a",
-      "tasks.md": "77efec6cebe8575541aacc6fd0524cf43112065dc02ae4baf5c43cc5fc7423ed"
+      "tasks.md": "6385a3c1809f1dda9141eecb2de331650fab05d75387c57744e36ec58e7fee6c",
+      "implementation-summary.md": "f6cbfa48638eaef546814dbce563822f2ef872b0baaebb13647ad368f100c0d7"
     },
     "last_active_child_id": null,
     "last_active_at": null

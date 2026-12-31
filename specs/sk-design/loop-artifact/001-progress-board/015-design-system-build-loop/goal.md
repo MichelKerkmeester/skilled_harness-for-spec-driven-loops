@@ -52,9 +52,9 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `loop.cjs status` prints `"stop":"done"`.
+- [x] `loop.cjs status` prints `"stop":"done"`.
 - [ ] Every task in `tasks.md` is ticked.
-- [ ] `validate.sh --strict` prints `RESULT: PASSED` for this phase.
+- [x] `validate.sh --strict` prints `RESULT: PASSED` for this phase.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -70,8 +70,8 @@ and findings belong here.
 
 | Item | State | Evidence |
 |------|-------|----------|
-| Phase | Running | The operator said yes to page and loop on 2026-12-31 |
-| Checks | Ready | Each one fails on the code from before the build, `suites` aside |
+| Phase | Waits for the push | Eleven of eleven items verified on 2026-12-31 |
+| Checks | Passed | Each one failed on the code from before the build, `suites` aside |
 
 ### Deviations and findings
 

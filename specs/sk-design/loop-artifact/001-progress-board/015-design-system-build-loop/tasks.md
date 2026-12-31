@@ -41,7 +41,7 @@ contextType: "general"
 <!-- ANCHOR:phase-2 -->
 ## Phase 2: Implementation
 
-- [ ] T004 Run the items in order (`loop.md`). Verify: `loop.cjs status` names no open item.
+- [x] T004 Run the items in order (`loop.md`). Verify: `loop.cjs status` names no open item.
 <!-- /ANCHOR:phase-2 -->
 
 ---
