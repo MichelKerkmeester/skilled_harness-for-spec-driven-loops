@@ -73,7 +73,7 @@ The repository's documented flow pushes release lines directly, so a gate that r
 | `advisory-checks.yml`, `playbook-operator-contract.yml` | yes | yes | Guards over the whole tree |
 | `dispatch-enforcement-guard.yml`, `hook-vitest-suites.yml`, `rule-canary-sync.yml` | yes, except pushes that change only `specs/` | yes, no path filter | Guards over the whole tree that read nothing under `specs/` |
 | `sk-doc-script-tests.yml` | yes, except pushes that change only `specs/` files other than a `README.md` | yes, no path filter | Of the packets, its jobs read only the README files |
-| `codeql.yml` | yes, except pushes that change only `specs/` | yes, no path filter | The ruleset on `main` waits for its results on a pull request, so a filter there would leave the pull request waiting. Also runs every Monday at 03:41 UTC and by hand |
+| `codeql.yml` | yes, except pushes that change only `specs/` | yes, no path filter | The ruleset on `main` waits for its results on a pull request, so a filter there would leave the pull request waiting. A push that changes no Rust file skips the Rust scan. Also runs every Monday at 03:41 UTC and by hand |
 | `naming-standard-guard.yml` | `main` and release lines | yes | Runs on `main` and `skilled/v*` pushes and every pull request |
 | `gate-inputs.yml` | yes, except pushes that change only `specs/` | yes, no path filter | Guards a move of the source tree. A move also changes files outside `specs/`, so the filter cannot hide one |
 | `bots-git-hooks.yml`, `bots-image.yml`, `bots-runtime.yml`, `broken-move-drill.yml`, `chart-corpus.yml`, `command-tree-parity.yml`, `deep-loop-runtime.yml`, `diagram-corpus.yml`, `markdown-link-integrity.yml`, `opencode-v2-battery.yml`, `opencode-plugin-tests.yml`, `pi-entry-checks.yml`, `pi-extension-tests.yml`, `repo-rules-corpus.yml`, `routing-registry-drift.yml`, `runtime-no-spec-import.yml`, `sk-code-script-tests.yml`, `sk-doc-script-tests-filtered.yml`, `sk-git-script-tests.yml`, `skill-advisor-stress.yml`, `skill-doc-frontmatter.yml`, `spec-kit-check.yml` | yes, path-filtered | yes, path-filtered | Run only when their inputs change |
@@ -119,8 +119,11 @@ Run `/doctor:ci report` to see each switch state. Run `/doctor:ci toggle` to cha
 
 About two thirds of the tracked files are loop state under `specs/`: the `research/`, `review/`, `scratch/` and `z_archive/` folders. A full checkout fetches all of it and takes about a minute. Nine workflows whose suites read none of it skip those four folder kinds with a non-cone sparse checkout: `bots-git-hooks.yml`, `bots-runtime.yml`, `command-tree-parity.yml`, `hook-vitest-suites.yml`, `opencode-v2-battery.yml`, `opencode-plugin-tests.yml`, `playbook-operator-contract.yml`, `sk-git-script-tests.yml` and `skill-advisor-stress.yml`. `opencode-plugin-tests.yml` names two archived packets again after the exclusions, because a plugin test and a routing test read them.
 
+Five workflows skip all of `specs/`, because their jobs read nothing in it: `advisory-checks.yml`, `dispatch-enforcement-guard.yml`, `message-contract.yml`, `naming-standard-guard.yml` and `sk-doc-script-tests.yml`. In the last one, the repository walk keeps the README files of the packets. A job that needs the history fetches it without old file contents. `gate-inputs.yml` and `markdown-link-integrity.yml` keep the full checkout, because they check that paths under `specs/` exist.
+
 <!-- readme-check
 allow-count Nine workflows | the sentence names all nine workflow files
+allow-count Five workflows | the sentence names all five workflow files
 -->
 
 Three larger jobs do the same with the few paths their suites read: the CLI and runtime vitest jobs of `spec-kit-check.yml` and `deep-loop-runtime.yml`. The CLI job names two archived packets again, and the deep-loop job names the folders of five recorded loop logs. A test added to one of these jobs that reads another loop-state path must add that path to the job's pattern list. A workflow that validates packets, checks links or walks every README keeps the full checkout, as do the other four jobs of `spec-kit-check.yml`.

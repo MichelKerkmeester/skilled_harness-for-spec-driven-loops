@@ -41,11 +41,38 @@ jobs:
       matrix:
         language: [actions, javascript-typescript, python, rust]
     steps:
+      # The Rust scan is the slowest and few pushes touch Rust, so a push without a Rust change
+      # skips it. Every other event scans Rust, and so does a push whose file list is unknown
+      # or cut off, because the compare endpoint returns 300 files at most.
+      - name: Decide whether this push needs the scan
+        id: scope
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT_NAME: ${{ github.event_name }}
+          LANGUAGE: ${{ matrix.language }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          SCAN=true
+          if [[ "$LANGUAGE" == "rust" && "$EVENT_NAME" == "push" ]]; then
+            if FILES="$(gh api "repos/$GITHUB_REPOSITORY/compare/$BEFORE...$AFTER" --jq '.files[] | .filename, (.previous_filename // empty)')"; then
+              COUNT="$(wc -l <<<"$FILES")"
+              if (( COUNT < 300 )) && ! grep -Eq '\.rs$|(^|/)Cargo\.(toml|lock)$|^\.github/workflows/codeql\.yml$' <<<"$FILES"; then
+                SCAN=false
+                echo "No Rust file changed in this push, so the Rust scan is skipped."
+              fi
+            fi
+          fi
+          echo "scan=$SCAN" >>"$GITHUB_OUTPUT"
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.scope.outputs.scan == 'true'
         with:
           persist-credentials: false
 
       - name: Initialize CodeQL
+        if: steps.scope.outputs.scan == 'true'
         uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
           languages: ${{ matrix.language }}
@@ -53,6 +80,7 @@ jobs:
 
       # The category matches the one default setup used, so an open alert keeps its history.
       - name: Analyze and upload the results
+        if: steps.scope.outputs.scan == 'true'
         uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
           category: /language:${{ matrix.language }}

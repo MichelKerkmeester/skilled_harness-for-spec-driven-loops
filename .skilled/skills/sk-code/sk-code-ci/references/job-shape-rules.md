@@ -9,7 +9,7 @@ trigger_phrases:
   - "ci switch condition"
 importance_tier: normal
 contextType: general
-version: 1.1.18.0
+version: 1.1.19.0
 ---
 
 # Job Shape Rules
@@ -45,7 +45,7 @@ A job with no `timeout-minutes` runs until GitHub stops it at 360 minutes, so a 
 
 | Workflow | Job | Line | Value |
 |---|---|---|---|
-| `advisory-checks.yml` | `gate-critical` | `:64` | 15 |
+| `advisory-checks.yml` | `gate-critical` | `:72` | 15 |
 | `bots-ui-release.yml` | `publish` | `:108` | 15 |
 | `skill-doc-frontmatter.yml` | `doc-version-raise` | `:69` | 15 |
 | `bots-runtime.yml` | `bots-runtime` | `:74` | 20 |
