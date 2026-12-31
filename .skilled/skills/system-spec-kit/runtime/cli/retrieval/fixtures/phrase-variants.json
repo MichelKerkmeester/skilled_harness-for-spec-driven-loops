@@ -1,5 +1,5 @@
 {
-  "manifestHash": "491bac742e2c83f0d98aa1c1767f5abf5f2b5bff52c080d7da7b6e64356ad986",
+  "manifestHash": "17bd88d60fa0fc59708cee4a278474c46eb52761a744cdac4094e1ba1ccad629",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -2807,6 +2807,9 @@
     "009 implementation summary": [
       "009 implementation summary"
     ],
+    "009 loop build and landing operator decisions": [
+      "009-loop-build-and-landing operator decisions"
+    ],
     "009 loop round cap operator decisions": [
       "009-loop-round-cap operator decisions"
     ],
@@ -5350,6 +5353,9 @@
     ],
     "021 reopen set": [
       "021 reopen set"
+    ],
+    "021 same extensions operator decisions": [
+      "021-same-extensions operator decisions"
     ],
     "021 sk doc conformance template sweep": [
       "021-sk-doc-conformance-template-sweep"

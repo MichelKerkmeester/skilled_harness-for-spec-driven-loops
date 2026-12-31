@@ -1,5 +1,5 @@
 {
-  "manifestHash": "491bac742e2c83f0d98aa1c1767f5abf5f2b5bff52c080d7da7b6e64356ad986",
+  "manifestHash": "17bd88d60fa0fc59708cee4a278474c46eb52761a744cdac4094e1ba1ccad629",
   "normalization": {
     "case": "lower",
     "maxPhraseLength": 120,
@@ -13239,6 +13239,7 @@
     "920f9f8032": "specs/system-skilled-bots/003-openbot-parity-build/018-improvements-build/003-screen-fixes/plan.md",
     "9211c31d3f": "specs/system-speckit/memory-search-and-knowledge/002-xce-research-based-refinement/004-shared-infrastructure/001-mcp-to-cli-tool-transition/002-code-index-cli/001-cli-core/plan.md",
     "92129d1283": "specs/sk-code/code-surfaces/007-sk-code-rust/plan.md",
+    "9212b98a9a": "specs/system-skilled-bots/014-bots-server-hosting/021-same-extensions/decision-record.md",
     "9213f6040d": "specs/system-skilled-advisor/host-integrations/001-mcp-decommission-cli-front-door/012-deep-research-glm-5-3/plan.md",
     "92149c397f": "specs/sk-code/hub-architecture/003-sk-code-poinytail-based-refinement/009-round-two-follow-ups/004-agents-md-pointers/spec.md",
     "921638ca6d": "specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/017-bot-wide-bypass/goal.md",
@@ -22179,6 +22180,7 @@
     "f442a823c8": "specs/system-skilled-advisor/codebase-conformance/004-advisor-status-truthfulness/002-router-reach-misroutes/spec.md",
     "f4445d41ab": "specs/sk-code/hub-architecture/005-private-surface-skills/006-review-remediation/tasks.md",
     "f444600291": "specs/system-skilled-bots/007-software-factory/shared-contract.md",
+    "f44b84b3c2": "specs/system-skilled-bots/014-bots-server-hosting/009-loop-build-and-landing/decision-record.md",
     "f44ce8cdad": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/016-pi-context-decisions-based-research-refinement/025-review-p2-fixes/tasks.md",
     "f4523d3485": "specs/sk-code/hub-architecture/003-sk-code-poinytail-based-refinement/010-round-three-remediation/001-shared-and-hub-docs/plan.md",
     "f452c92c5c": "specs/sk-doc/hub-routing-and-surfaces/001-hub-routing-quality/002-skill-routing-and-clarity/014-skill-router-files/015-align-sk-code/spec.md",
@@ -26148,6 +26150,9 @@
     "009 implementation summary": [
       "aed0fbe8b8"
     ],
+    "009 loop build and landing operator decisions": [
+      "f44b84b3c2"
+    ],
     "009 loop round cap operator decisions": [
       "040fb1c4df"
     ],
@@ -28798,6 +28803,9 @@
     ],
     "021 reopen set": [
       "85678aa2c5"
+    ],
+    "021 same extensions operator decisions": [
+      "9212b98a9a"
     ],
     "021 sk doc conformance template sweep": [
       "6a3de4315f"

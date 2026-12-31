@@ -1,5 +1,5 @@
 {
-  "corpusHash": "a5988a97219dbb3df523fe51b5da490e10bf5d90ffdee4e37463476bace51371",
+  "corpusHash": "ffd3c10f53a4452fc7c01bcf876bd30737de79e7ed9ee88a1041a1b54e20f032",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: JSON with sorted keys and a two-space indent of [path, diagnostics row or null, [normalized phrase, raw spelling] pairs in code-unit order] + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 32450,
+  "includedPathCount": 32452,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -23041,6 +23041,7 @@
     "specs/system-skilled-bots/014-bots-server-hosting/008-ovh-server-test/plan.md",
     "specs/system-skilled-bots/014-bots-server-hosting/008-ovh-server-test/spec.md",
     "specs/system-skilled-bots/014-bots-server-hosting/008-ovh-server-test/tasks.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/009-loop-build-and-landing/decision-record.md",
     "specs/system-skilled-bots/014-bots-server-hosting/009-loop-build-and-landing/goal.md",
     "specs/system-skilled-bots/014-bots-server-hosting/009-loop-build-and-landing/implementation-summary.md",
     "specs/system-skilled-bots/014-bots-server-hosting/009-loop-build-and-landing/loop.md",
@@ -23112,6 +23113,7 @@
     "specs/system-skilled-bots/014-bots-server-hosting/020-cloud-agent-work/spec.md",
     "specs/system-skilled-bots/014-bots-server-hosting/020-cloud-agent-work/tasks.md",
     "specs/system-skilled-bots/014-bots-server-hosting/021-same-extensions/acceptance-criteria.md",
+    "specs/system-skilled-bots/014-bots-server-hosting/021-same-extensions/decision-record.md",
     "specs/system-skilled-bots/014-bots-server-hosting/021-same-extensions/goal.md",
     "specs/system-skilled-bots/014-bots-server-hosting/021-same-extensions/implementation-summary.md",
     "specs/system-skilled-bots/014-bots-server-hosting/021-same-extensions/plan.md",
@@ -32474,7 +32476,7 @@
     "specs/system-speckit/spec-folder-tooling/008-progress-board/spec.md"
   ],
   "indexSchemaVersion": 3,
-  "manifestHash": "491bac742e2c83f0d98aa1c1767f5abf5f2b5bff52c080d7da7b6e64356ad986",
+  "manifestHash": "17bd88d60fa0fc59708cee4a278474c46eb52761a744cdac4094e1ba1ccad629",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
