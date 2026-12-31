@@ -13,7 +13,7 @@ import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { answerItem } from '../lib/answer.js';
-import { appendMessage, botMessage, CHAT_SOURCE, conversationFile, CONVERSATION_LABEL, humanMessage, readConversation, removeConversation } from '../lib/conversation.js';
+import { appendMessage, botMessage, CHAT_SOURCE, conversationFile, CONVERSATION_LABEL, humanMessage, readConversation, removeConversation, searchConversations } from '../lib/conversation.js';
 import { validateNeedsYouItem, writeNeedsYouItem } from '../lib/needs-you.js';
 import { enqueueFromCheckout } from '../lib/request-queue.js';
 import { buildRequest, requestIdFor, validateRequest } from '../lib/request-record.js';
@@ -388,6 +388,9 @@ describe('a queued chat run is rendered at dispatch', () => {
     expect(prompts['oc-bot']).toContain('--conversation oc-chat');
     expect(prompts['oc-bot']).toContain('chat oc-bot');
     expect(prompts['oc-bot']).not.toContain('say you can no longer see it');
+    // The search that note names finds the second message, which the block left out.
+    expect(prompts['oc-bot']).not.toContain('<human> message 1\n');
+    expect(searchConversations(world.stateRoot, IDENTITY, 'oc-bot', 'message 1', new Map(), 'oc-chat').map((hit) => hit.message.id)).toContain('h1');
     // A cli-codex bot keeps the sentence that says it can no longer see the lines.
     expect(prompts['manual-ok']).toContain('[5 earlier messages not shown. If asked about one, say you can no longer see it.]');
     expect(prompts['manual-ok']).not.toContain('--conversation cx-chat');

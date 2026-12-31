@@ -449,7 +449,7 @@ describe('WF-13 guards refuse a bad fill or a broken recipe', () => {
 
   it('fails the gate for a recipe whose definition lost its origin line', () => {
     const copy = tempDir();
-    cpSync(RECIPES, copy, { recursive: true });
+    cpSync(join(RECIPES, 'nightly-report'), join(copy, 'nightly-report'), { recursive: true });
     const bot = join(copy, 'nightly-report', RECIPE_DEFINITION);
     const lines = readFileSync(bot, 'utf8').split('\n');
     expect(lines[1].startsWith('# Origin: recipe ')).toBe(true);
@@ -463,7 +463,7 @@ describe('WF-13 guards refuse a bad fill or a broken recipe', () => {
 
   it('fails the gate for a recipe whose parameter gained a fourth key', () => {
     const copy = tempDir();
-    cpSync(RECIPES, copy, { recursive: true });
+    cpSync(join(RECIPES, 'nightly-report'), join(copy, 'nightly-report'), { recursive: true });
     const path = join(copy, 'nightly-report', 'recipe.json');
     const recipe = JSON.parse(readFileSync(path, 'utf8')) as { parameters: Array<{ hint?: string }> };
     recipe.parameters[1].hint = 'extra';
@@ -476,7 +476,7 @@ describe('WF-13 guards refuse a bad fill or a broken recipe', () => {
 
   it('fails the gate for a recipe whose definition uses an undeclared token', () => {
     const copy = tempDir();
-    cpSync(RECIPES, copy, { recursive: true });
+    cpSync(join(RECIPES, 'nightly-report'), join(copy, 'nightly-report'), { recursive: true });
     const bot = join(copy, 'nightly-report', RECIPE_DEFINITION);
     writeFileSync(bot, `${readFileSync(bot, 'utf8')}Also read {{not_declared}}.\n`);
 

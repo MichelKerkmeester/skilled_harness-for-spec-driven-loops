@@ -167,6 +167,9 @@ async function loadRuntime() {
   }
 }
 
+// Kept between checks, so a caller that audits many checkouts in one process pays for one load.
+let loadedRuntime = null;
+
 // ───────────────────────────────────────────────────────────────────
 // 3. AUDIT
 // ───────────────────────────────────────────────────────────────────
@@ -220,7 +223,8 @@ async function runCheck(checkoutRoot, options = {}) {
     return stop('definitions-missing', `${botsDir} is not a folder`);
   }
 
-  const runtime = await loadRuntime();
+  loadedRuntime ??= loadRuntime();
+  const runtime = await loadedRuntime;
 
   // Every bot that parses, by id, so a workflow step is checked against the BOT.md it names.
   const knownBots = new Map();
