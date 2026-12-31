@@ -10,6 +10,7 @@
 // Node stdlib
 import * as path from 'path';
 import * as fsSync from 'fs';
+import * as childProcess from 'child_process';
 
 // Internal modules
 import { validateFilePath } from '@spec-kit/shared/utils/path-security';
@@ -30,7 +31,7 @@ import { assertSpecWriteAllowed } from '../core/spec-root-write-guard.js';
 import { runWorkflow, releaseFilesystemLock } from '../core/workflow.js';
 import { loadCollectedData } from '../loaders/index.js';
 import { collectSessionData } from '../extractors/collect-session-data.js';
-import { isMainModule } from '../lib/esm-entry.js';
+import { isMainModule, dirnameFromImportMeta } from '../lib/esm-entry.js';
 import { isPhaseParent } from '../spec/is-phase-parent.js';
 import type { GraphMetadata } from '@spec-kit/runtime/api';
 
@@ -1208,6 +1209,77 @@ function resolveProjectRootOption(value: string): string {
   }
   return resolved;
 }
+
+// ───────────────────────────────────────────────────────────────────
+// 6b. BOARD REFRESH AFTER SAVE
+// ───────────────────────────────────────────────────────────────────
+
+// The board is a courtesy and never a gate. A full-auto save rebuilds it once
+// the save lock is released, and its own output is dropped. A board that fails,
+// hangs, is missing or kills itself changes no exit code and no word of the
+// save. The environment can lower the time limit so a test proves the timeout
+// path quickly, the way LOOP_VERIFY_TIMEOUT_MS does for a verify.
+const BOARD_BUILD_TIMEOUT_MS = 10_000;
+
+/**
+ * Find the board script relative to this file, in both source and dist layouts.
+ * Returns null when the board skill is not installed.
+ */
+function findBoardScript(): string | null {
+  const here = dirnameFromImportMeta(import.meta.url);
+  // Source:  cli/continuity/ -> up 4 to skills/.  Dist: cli/dist/continuity/ -> up 5.
+  for (const up of ['../../../..', '../../../../..']) {
+    const candidate = path.resolve(here, up, 'sk-design', 'sk-design-loop-artifact', 'scripts', 'board.cjs');
+    if (fsSync.existsSync(candidate)) return candidate;
+  }
+  return null;
+}
+
+/**
+ * Rebuild the packet's board after a successful full-auto save. The board
+ * script itself decides whether the packet has a stored yes; a packet without
+ * one is left alone by the build, so no second walk is written here. Every
+ * failure is silent: the save has already succeeded and its output is final.
+ */
+function refreshBoardAfterSave(packetDir: string | null): void {
+  if (!packetDir) return;
+  try {
+    const script = findBoardScript();
+    if (!script) return;
+    const override = Number(process.env.LOOP_BOARD_TIMEOUT_MS);
+    const limit = Number.isSafeInteger(override) && override > 0
+      ? Math.min(override, BOARD_BUILD_TIMEOUT_MS)
+      : BOARD_BUILD_TIMEOUT_MS;
+    // Its own process group, so the time limit also ends what the build started.
+    // SpawnSync waits for the build, because the caller reads the page as soon
+    // as the save returns. The options are cast: the Node types omit detached
+    // from SpawnSyncOptions, but the runtime has honored it since Node 15 and
+    // the loop runner relies on it the same way.
+    const options = {
+      detached: true,
+      encoding: 'utf8',
+      timeout: limit,
+      killSignal: 'SIGKILL',
+      maxBuffer: 1024 * 1024,
+      stdio: ['ignore', 'pipe', 'pipe'],
+    } as unknown as childProcess.SpawnSyncOptionsWithStringEncoding;
+    const result = childProcess.spawnSync(process.execPath, [script, 'build', '--packet', packetDir], options);
+    // However the build ended, its whole process group is ended when it still
+    // lives, with no grace period: a board that kills itself can leave a child
+    // behind, and the time limit and an output overflow end only the build itself.
+    if (Number.isInteger(result.pid) && result.pid > 1) {
+      try {
+        process.kill(-result.pid, 'SIGKILL');
+      } catch {
+        // The group is already gone.
+      }
+    }
+  } catch {
+    // A refresh that fails inside the save itself stays silent rather than
+    // taking the save down with it.
+  }
+}
+
 async function main(
   argv: string[] = process.argv.slice(2),
   stdinReader: (stdin?: NodeJS.ReadStream) => Promise<string> = readAllStdin,
@@ -1266,6 +1338,9 @@ async function main(
     } finally {
       releaseCanonicalSaveLock(canonicalSaveLock);
     }
+    if (parsed.plannerMode === 'full-auto') {
+      refreshBoardAfterSave(lockedSpecFolder);
+    }
   } catch (error: unknown) {
     const errMsg = error instanceof Error ? error.message : String(error);
     const isExpected = /Spec folder not found|No spec folders|specs\/ directory|retry attempts|Expected|Invalid JSON provided|requires a target spec folder|requires an inline JSON string|requires? a non-empty JSON object|JSON object payload|no longer supported|session-id requires|runtime requires|project-root|Continuity rejected/.test(errMsg);
@@ -1307,6 +1382,7 @@ export {
   extractPayloadSpecFolder,
   acquireCanonicalSaveLock,
   releaseCanonicalSaveLock,
+  refreshBoardAfterSave,
   CANONICAL_SAVE_HEARTBEAT_MS,
   CANONICAL_SAVE_STALE_MS,
 };

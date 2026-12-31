@@ -1291,6 +1291,16 @@ function readBoard(owner, options) {
   const walk = { groups: [], phases: [], loops: [] };
   const ownerDir = path.resolve(owner);
   walkFolder(ctx, ownerDir, [], walk, [folderNumber(ownerDir)], null);
+  // A packet with no phase folders and no loop rows shows itself as its one
+  // item, read with the same phaseRecord as a phase. Its id is the folder
+  // number, its title the folder name. Packets with phases or a loop do not
+  // change.
+  if (walk.groups.length === 0 && walk.phases.length === 0 && walk.loops.length === 0) {
+    const id = folderNumber(ownerDir);
+    const group = { kind: 'phase', dir: ownerDir, id, title: titleOfBuild(ctx, ownerDir), path: ctx.rel(ownerDir), items: [], chain: [id] };
+    walk.groups.push(group);
+    walk.phases.push({ dir: ownerDir, id, group, deciders: [], chain: [id], parts: [], agents: [], merges: [] });
+  }
   for (const dir of includeDirs(opts.include, ctx.base)) {
     const includeDir = path.resolve(dir);
     walkFolder(ctx, includeDir, [], walk, [folderNumber(includeDir)], null);

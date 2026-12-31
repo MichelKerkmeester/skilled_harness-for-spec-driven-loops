@@ -441,6 +441,25 @@ case_('[phase-state] a done phase shows its proof on the page', async () => {
   }
 });
 
+case_('[phase-state] a packet with no phases and no loop shows itself as its one item', async () => {
+  const dir = space();
+  try {
+    const r = await repo(dir, { ...parent(P) });
+    const packet = path.join(r, P);
+    await board(r, packet, 'set', '--answer', 'local');
+    const b = await board(r, packet, 'build');
+    assert.strictEqual(b.code, 0, b.err);
+    const items = itemsOf(dataIn(r, 'overview'));
+    assert.strictEqual(items.length, 1, 'the lone packet is one item: ' + JSON.stringify(items));
+    const it = items[0];
+    assert.strictEqual(it.id, '001', 'the id is the folder number: ' + it.id);
+    assert.strictEqual(it.title, '001-board', 'the title is the folder name: ' + it.title);
+    assert.strictEqual(it.state, 'open', 'the state comes from its own spec: ' + it.state);
+  } finally {
+    gone(dir);
+  }
+});
+
 // ---- Loop states
 case_('[loop-state] a verified item is done', async () => {
   const dir = space();

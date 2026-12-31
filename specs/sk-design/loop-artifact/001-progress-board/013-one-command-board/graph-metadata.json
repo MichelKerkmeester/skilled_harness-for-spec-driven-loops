@@ -46,7 +46,7 @@
     "entities": [],
     "causal_summary": "Before the first command an agent reads 39,649 bytes, about 10,000 tokens: the hub, its router, the mode, its router and one reference",
     "created_at": "2026-12-31T16:22:44Z",
-    "last_save_at": "2026-12-31T18:51:23.637Z",
+    "last_save_at": "2026-12-31T18:58:13.425Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -55,12 +55,12 @@
       "tasks.md",
       "goal.md"
     ],
-    "source_fingerprint": "sha256:f0f94806e6f389ed882777211b16dafd182174c32d9671ad31a8eb4e33cd6467",
+    "source_fingerprint": "sha256:4b272d74810b9c5530ebeb5b988a96fdfad8287193f854aba7e2022564cd6d0d",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "60409a947a95d65bcd4d3c53edd1d8f3143c5292e3825aafe9dd6921979f6f96",
       "plan.md": "6f9128ae01d37ace94b9627307a566a6d9355dc61f3f664c24d84c43c7887b29",
-      "tasks.md": "d8f2dedaf9834b8de87b0fdc9da898bda169140ad38e1ed2dce66d92d6e078e0"
+      "tasks.md": "1c4bdfe8aa145a58162822d4fbc301a54cd2643e9fc52f0662a7dc305a3f9390"
     },
     "last_active_child_id": null,
     "last_active_at": null
