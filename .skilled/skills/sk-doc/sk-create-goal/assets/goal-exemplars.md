@@ -7,7 +7,7 @@ trigger_phrases:
   - "goal objective failures"
 importance_tier: normal
 contextType: general
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # Goal Exemplars
@@ -30,7 +30,7 @@ The rubric labels the named check as FAIL or PASS. The positive example passes t
 
 ## 2. TEMPLATE OBJECTIVE PLACEHOLDER
 
-Excerpt: "**Objective:** [One sentence. What this packet is for. Not how, not progress.]" (`specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/030-mutation-suite/goal.md:43`)
+Excerpt: "**Objective:** [One sentence. What this packet is for. Not how, not progress.]" (`specs/sk-design/chart/001-sk-create-chart/030-mutation-suite/goal.md:43`)
 
 Standard: Objective.
 
