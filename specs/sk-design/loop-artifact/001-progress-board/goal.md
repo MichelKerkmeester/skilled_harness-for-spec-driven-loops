@@ -123,7 +123,7 @@ and findings belong here.
 | Proof | Done | 2,150 tests, 20 pictures, eleven conversations and a real loop pass |
 | Review | Done | Four DeepSeek rounds and two Mistral reviews found no P0 and no P1. The report stands in `009-review-progress-board-build/review/review-report.md` |
 | Redesign | Done | The operator on 2026-12-31: "Yes, final and start" |
-| Design system | Done, not pushed | All eleven loop items of phase 015 are verified. A fresh agent made a right board of 160 phases for 1,710 tokens |
+| Design system | Done | All eleven loop items of phase 015 are verified. A fresh agent made a right board of 160 phases for 1,710 tokens |
 
 ### Deviations and findings
 
@@ -144,5 +144,6 @@ and findings belong here.
 | First text of D11 | Mistral 5 Flash at max or high through Vibe builds. Astra medium reviews the state reader and the link to the loop runner. |
 | First text of D13 | Until 2026-12-31 06:00 the build runs on without questions. A push, a join and what cannot be undone wait for the operator. |
 | Operator, 2026-12-31 evening | "Yes, final and start" for page and loop, and "mistral cli vibe flash 5 at high level" as the answer to what happens when the Mistral week runs out. Read as: every step on high, and wait when it runs out |
+| Operator, 2026-12-31 evening | "Yes, push to main (Recommended)" for the push of phases 010 to 015 to main |
 <!-- /ANCHOR:log -->
 

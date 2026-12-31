@@ -119,7 +119,7 @@ Any deep loop and any parent goal with child goals can have a board that stays r
 | 12 | 012-board-design-system/ | The approved design becomes tokens, parts and views the generator joins. | Complete |
 | 13 | 013-one-command-board/ | `/design:board <packet>` brings a page online in three calls. | Complete |
 | 14 | 014-token-proof-and-docs/ | Short instructions, current docs and a measured limit of 3,000 tokens per board. | Complete |
-| 15 | 015-design-system-build-loop/ | One bounded loop builds phases 011 to 014 and proves them. | In Progress |
+| 15 | 015-design-system-build-loop/ | One bounded loop builds phases 011 to 014 and proves them. | Complete |
 
 ### Phase Transition Rules
 

@@ -53,7 +53,7 @@ Frozen choices. Changing one is an amendment.
 ## 3. COMPLETION CRITERIA
 
 - [x] `loop.cjs status` prints `"stop":"done"`.
-- [ ] Every task in `tasks.md` is ticked.
+- [x] Every task in `tasks.md` is ticked.
 - [x] `validate.sh --strict` prints `RESULT: PASSED` for this phase.
 <!-- /ANCHOR:completion -->
 
@@ -70,7 +70,7 @@ and findings belong here.
 
 | Item | State | Evidence |
 |------|-------|----------|
-| Phase | Waits for the push | Eleven of eleven items verified on 2026-12-31 |
+| Phase | Complete | Eleven of eleven items verified on 2026-12-31 |
 | Checks | Passed | Each one failed on the code from before the build, `suites` aside |
 
 ### Deviations and findings
