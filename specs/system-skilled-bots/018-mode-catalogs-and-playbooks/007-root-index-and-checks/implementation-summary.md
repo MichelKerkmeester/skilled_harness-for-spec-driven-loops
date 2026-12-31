@@ -8,10 +8,10 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/018-mode-catalogs-and-playbooks/007-root-index-and-checks"
-    last_updated_at: "2026-12-31T01:38:30Z"
+    last_updated_at: "2026-12-31T01:50:29Z"
     last_updated_by: "generate-context"
-    recent_action: "Merged the watches change into the tree, not committed"
-    next_safe_action: "Review the two slow recipe tests alone, then commit the watches"
+    recent_action: "Committed both recipes locally"
+    next_safe_action: "Review the server test logs, push, then raise the version"
     packet_purpose: "Purpose: The root leads to every mode, and one release note says what each mode gained."
     blockers: []
     key_files: []
@@ -21,9 +21,9 @@ _memory:
       parent_session_id: null
     session_ref:
       runtime: "claude"
-      sessionId: "8d1a581a-8f63-48c4-b43f-294c456f5424"
+      sessionId: "172791bc-e6f2-43e8-92b3-05d881424ca7"
       workspace: "/Users/michelkerkmeester/MEGA/Development/Skilled"
-      savedAt: "2026-12-31T01:38:30Z"
+      savedAt: "2026-12-31T01:50:29Z"
       locatorKind: "transcript_path"
       version: 1
     completion_pct: 0

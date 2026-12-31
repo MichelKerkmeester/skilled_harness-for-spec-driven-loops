@@ -1,7 +1,7 @@
 ---
 title: "system-skilled-bots: Manual Testing Playbook"
 description: "Operator index for system-skilled-bots: hub routing across its five bot modes, the terminal screen on throwaway bots, the setup and help of the CLI and the software factory, with a table that leads to the playbook of each mode."
-version: 1.3.75.0
+version: 1.3.76.0
 ---
 
 # system-skilled-bots: Manual Testing Playbook
@@ -1369,13 +1369,13 @@ The runtime's automated suites cover the same behavior with stubbed hosts.
 
 Each mode holds the scenarios of its own work. A scenario id is unique across this playbook and the five below.
 
-| Mode | What It Tests | Playbook |
-|---|---|---|
-| `skilled-bot-cloud` | Setting the server connection up, starting, following, opening, stopping and removing a job, fetching its commits and switching the Claude app | [skilled-bot-cloud/manual-testing-playbook/manual-testing-playbook.md](../skilled-bot-cloud/manual-testing-playbook/manual-testing-playbook.md) |
-| `skilled-bot-creation` | Writing a `BOT.md` and proving it with the definition checker before anything runs it | [skilled-bot-creation/manual-testing-playbook/manual-testing-playbook.md](../skilled-bot-creation/manual-testing-playbook/manual-testing-playbook.md) |
-| `skilled-bot-execution` | Running, queueing and draining a bot, answering its questions, chatting with it, linking a channel, and what a run can reach | [skilled-bot-execution/manual-testing-playbook/manual-testing-playbook.md](../skilled-bot-execution/manual-testing-playbook/manual-testing-playbook.md) |
-| `skilled-bot-scheduling` | Previewing, installing, holding and removing a schedule, the routine block, and the switches that pause or disable a bot | [skilled-bot-scheduling/manual-testing-playbook/manual-testing-playbook.md](../skilled-bot-scheduling/manual-testing-playbook/manual-testing-playbook.md) |
-| `skilled-bot-status` | Reading the list, a timeline, status, the inbox and activity, in text and in JSON | [skilled-bot-status/manual-testing-playbook/manual-testing-playbook.md](../skilled-bot-status/manual-testing-playbook/manual-testing-playbook.md) |
+| Mode | Scenarios | What It Tests | Playbook |
+|---|---|---|---|
+| `skilled-bot-cloud` | 16 | Setting the server connection up, starting, following, opening, stopping and removing a job, fetching its commits and switching the Claude app | [skilled-bot-cloud/manual-testing-playbook/manual-testing-playbook.md](../skilled-bot-cloud/manual-testing-playbook/manual-testing-playbook.md) |
+| `skilled-bot-creation` | 7 | Writing a `BOT.md` and proving it with the definition checker before anything runs it | [skilled-bot-creation/manual-testing-playbook/manual-testing-playbook.md](../skilled-bot-creation/manual-testing-playbook/manual-testing-playbook.md) |
+| `skilled-bot-execution` | 86 | Running, queueing and draining a bot, answering its questions, chatting with it, linking a channel, and what a run can reach | [skilled-bot-execution/manual-testing-playbook/manual-testing-playbook.md](../skilled-bot-execution/manual-testing-playbook/manual-testing-playbook.md) |
+| `skilled-bot-scheduling` | 17 | Previewing, installing, holding and removing a schedule, the routine block, and the switches that pause or disable a bot | [skilled-bot-scheduling/manual-testing-playbook/manual-testing-playbook.md](../skilled-bot-scheduling/manual-testing-playbook/manual-testing-playbook.md) |
+| `skilled-bot-status` | 16 | Reading the list, a timeline, status, the inbox and activity, in text and in JSON | [skilled-bot-status/manual-testing-playbook/manual-testing-playbook.md](../skilled-bot-status/manual-testing-playbook/manual-testing-playbook.md) |
 
 ---
 
