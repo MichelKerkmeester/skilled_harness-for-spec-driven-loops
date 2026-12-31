@@ -6,7 +6,7 @@ trigger_phrases:
   - "refero feature catalog"
   - "refero capabilities"
 last_updated: "2026-07-16"
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # mcp-refero: Feature Catalog
@@ -47,8 +47,8 @@ Search and retrieve visual-direction references: typography, palette, layout, sp
 
 | Feature | One-line description | Class | Canonical callable |
 |---|---|---|---|
-| Search styles | Semantic search over style references; paginated UUID records with title, source URL, preview | READ-ONLY | `refero.refero_refero_search_styles({ query, page?, response_format? })` |
-| Get style detail | Full style reference(s) for shortlisted UUIDs (exactly one of `style_id` \| `style_ids[]`) | READ-ONLY | `refero.refero_refero_get_style({ style_id \| style_ids, response_format? })` |
+| [Search styles](styles/search-styles.md) | Semantic search over style references; paginated UUID records with title, source URL, preview | READ-ONLY | `refero.refero_refero_search_styles({ query, page?, response_format? })` |
+| [Get style detail](styles/get-style.md) | Full style reference(s) for shortlisted UUIDs (exactly one of `style_id` \| `style_ids[]`) | READ-ONLY | `refero.refero_refero_get_style({ style_id \| style_ids, response_format? })` |
 
 See [`styles/styles.md`](styles/styles.md) for the coverage boundary, batching bound, and the funnel role.
 
@@ -60,10 +60,10 @@ Search and retrieve concrete UI patterns from real shipped apps: screen metadata
 
 | Feature | One-line description | Class | Canonical callable |
 |---|---|---|---|
-| Search screens | Literal semantic search with required platform; paginated UUID records with rich metadata | READ-ONLY | `refero.refero_refero_search_screens({ query, platform, page?, response_format? })` |
-| Get screen detail | Full metadata for screen UUID(s) (exactly one of `screen_id` \| `screen_ids[]`); never takes `image_size`/`include_similar` | READ-ONLY | `refero.refero_refero_get_screen({ screen_id \| screen_ids, response_format? })` |
-| Similar screens | Comparable screens for one materially relevant hit; `limit` 1-20, default 10 | READ-ONLY | `refero.refero_refero_get_similar_screens({ screen_id, limit?, response_format? })` |
-| Screen image | Raw screenshot; `image_size: "thumbnail"\|"full"` (default thumbnail); **never** takes `response_format` | READ-ONLY | `refero.refero_refero_get_screen_image({ screen_id, image_size? })` |
+| [Search screens](screens/search-screens.md) | Literal semantic search with required platform; paginated UUID records with rich metadata | READ-ONLY | `refero.refero_refero_search_screens({ query, platform, page?, response_format? })` |
+| [Get screen detail](screens/get-screen.md) | Full metadata for screen UUID(s) (exactly one of `screen_id` \| `screen_ids[]`); never takes `image_size`/`include_similar` | READ-ONLY | `refero.refero_refero_get_screen({ screen_id \| screen_ids, response_format? })` |
+| [Similar screens](screens/get-similar-screens.md) | Comparable screens for one materially relevant hit; `limit` 1-20, default 10 | READ-ONLY | `refero.refero_refero_get_similar_screens({ screen_id, limit?, response_format? })` |
+| [Screen image](screens/get-screen-image.md) | Raw screenshot; `image_size: "thumbnail"\|"full"` (default thumbnail); **never** takes `response_format` | READ-ONLY | `refero.refero_refero_get_screen_image({ screen_id, image_size? })` |
 
 See [`screens/screens.md`](screens/screens.md) for the metadata-first ordering and the image-last rule.
 
@@ -75,8 +75,8 @@ Search and retrieve multi-step journeys: ordered steps with per-step screen UUID
 
 | Feature | One-line description | Class | Canonical callable |
 |---|---|---|---|
-| Search flows | Task/journey search with required platform; paginated summaries with **numeric** flow IDs | READ-ONLY | `refero.refero_refero_search_flows({ query, platform, page?, response_format? })` |
-| Get flow detail | Ordered steps for numeric flow ID(s) (exactly one of `flow_id` \| `flow_ids[]`) | READ-ONLY | `refero.refero_refero_get_flow({ flow_id \| flow_ids, response_format? })` |
+| [Search flows](flows/search-flows.md) | Task/journey search with required platform; paginated summaries with **numeric** flow IDs | READ-ONLY | `refero.refero_refero_search_flows({ query, platform, page?, response_format? })` |
+| [Get flow detail](flows/get-flow.md) | Ordered steps for numeric flow ID(s) (exactly one of `flow_id` \| `flow_ids[]`) | READ-ONLY | `refero.refero_refero_get_flow({ flow_id \| flow_ids, response_format? })` |
 
 See [`flows/flows.md`](flows/flows.md) for the numeric-ID rule and the sparse-flow reconstruction discipline.
 
