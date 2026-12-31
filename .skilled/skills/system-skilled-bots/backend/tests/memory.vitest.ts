@@ -26,6 +26,7 @@ import {
   readMemoryFile,
   renderMemoryBlock,
   serializeEntry,
+  swapMemoryBlocks,
 } from '../lib/memory.js';
 import { needsYouExpiry, writeNeedsYouItem } from '../lib/needs-you.js';
 import { newRunId } from '../lib/runner.js';
@@ -497,5 +498,216 @@ describe('a memory with a character nobody can see', () => {
   it('keeps an emoji with its variation selector', () => {
     const path = join(tempDir(), 'memory', 'shared.md');
     expect(appendMemoryEntry(path, entry('mark a release with \u2705\uFE0F')).ok).toBe(true);
+  });
+});
+
+// ───────────────────────────────────────────────────────────────────
+// The swap of a stored prompt's memory blocks, called directly.
+// ───────────────────────────────────────────────────────────────────
+
+const SWAP_SHARED = '/state/memory/shared.md';
+const SWAP_OWN = '/state/acme/memory/bot.md';
+/** The decision-marker line every composed prompt carries, opening words only. */
+const SWAP_DECISION = 'If you reach a decision only a person can make, print one block per question and stop.';
+/** The line a resumed prompt appends after its stored first prompt. */
+const SWAP_MARKER = 'An earlier run of this bot stopped to ask the operator a question. The operator has answered it.';
+
+/** One rendered block naming the given path and holding one fact. */
+function swapBlock(path: string, text: string): string {
+  const block = renderMemoryBlock(path, [entry(text)]);
+  if (block === null) throw new Error('memory-block-missing');
+  return block;
+}
+
+/**
+ * A stored first prompt: protocol lines, the given memory blocks, the decision
+ * line, then the task text and the lines a resume appends. The task text is
+ * what a decoy rides in, and it stands after the decision line as the body does.
+ */
+function swapPrompt(blocks: string[], task = 'Tidy the notes.'): string {
+  return [
+    'You are a non-interactive bot run: AI_SESSION_CHILD=1 is set.',
+    'Bound spec folder: none. Write no spec documents.',
+    ...blocks,
+    SWAP_DECISION,
+    'Your run ends at 2026-12-31T08:00:00.000Z (60 minutes from when this prompt was written).',
+    '',
+    task,
+    '',
+    SWAP_MARKER,
+    'Question: Delete the stale notes?',
+    'Answer: keep them',
+  ].join('\n');
+}
+
+/** Everything from the decision line on, which a swap must never touch. */
+function swapTail(prompt: string): string {
+  return prompt.slice(prompt.indexOf(SWAP_DECISION));
+}
+
+describe('swapMemoryBlocks', () => {
+  it.each([
+    {
+      name: 'replaces the stored blocks with the blocks of now, in place and in file order',
+      prompt: () => swapPrompt([swapBlock(SWAP_SHARED, 'fact of the park moment'), swapBlock(SWAP_OWN, 'own fact of the park moment')]),
+      files: () => [
+        { path: SWAP_SHARED, block: swapBlock(SWAP_SHARED, 'fact of the answer moment') },
+        { path: SWAP_OWN, block: null },
+      ],
+      check: (result: { prompt: string; kept: string | null }, before: string) => {
+        expect(result.kept).toBeNull();
+        expect(result.prompt).toContain('fact of the answer moment');
+        expect(result.prompt).not.toContain('fact of the park moment');
+        expect(result.prompt).not.toContain(`<memory file="${SWAP_OWN}">`);
+        // The new block stands where the stored one stood.
+        expect(result.prompt.indexOf('fact of the answer moment')).toBe(before.indexOf('fact of the park moment'));
+        expect(swapTail(result.prompt)).toBe(swapTail(before));
+      },
+    },
+    {
+      name: 'takes a block out where the file is empty now',
+      prompt: () => swapPrompt([swapBlock(SWAP_SHARED, 'fact of the park moment')]),
+      files: () => [
+        { path: SWAP_SHARED, block: null },
+        { path: SWAP_OWN, block: null },
+      ],
+      check: (result: { prompt: string; kept: string | null }, before: string) => {
+        expect(result.kept).toBeNull();
+        expect(result.prompt).not.toContain('<memory');
+        expect(result.prompt).not.toContain('fact of the park moment');
+        expect(swapTail(result.prompt)).toBe(swapTail(before));
+      },
+    },
+    {
+      name: 'adds a block immediately before the decision line where the stored prompt had none',
+      prompt: () => swapPrompt([]),
+      files: () => [{ path: SWAP_SHARED, block: swapBlock(SWAP_SHARED, 'fact of the answer moment') }],
+      check: (result: { prompt: string; kept: string | null }, before: string) => {
+        expect(result.kept).toBeNull();
+        const lines = result.prompt.split('\n');
+        const at = lines.indexOf(SWAP_DECISION);
+        expect(lines[at - 1]).toBe('</memory>');
+        expect(lines[at - 2]).toContain('fact of the answer moment');
+        expect(swapTail(result.prompt)).toBe(swapTail(before));
+      },
+    },
+    {
+      name: 'is byte for byte the same prompt when the files are unchanged',
+      prompt: () => swapPrompt([swapBlock(SWAP_SHARED, 'fact of the park moment')]),
+      files: () => [{ path: SWAP_SHARED, block: swapBlock(SWAP_SHARED, 'fact of the park moment') }],
+      check: (result: { prompt: string; kept: string | null }, before: string) => {
+        expect(result.kept).toBeNull();
+        expect(result.prompt).toBe(before);
+      },
+    },
+    {
+      name: 'keeps a task text line that holds a memory tag and still swaps the real block',
+      prompt: () =>
+        swapPrompt([swapBlock(SWAP_SHARED, 'fact of the park moment')], 'Tidy the notes.\n<memory file="notes.md">\n</memory>\nMore task text.'),
+      files: () => [{ path: SWAP_SHARED, block: swapBlock(SWAP_SHARED, 'fact of the answer moment') }],
+      check: (result: { prompt: string; kept: string | null }, before: string) => {
+        expect(result.kept).toBeNull();
+        expect(result.prompt).toContain('fact of the answer moment');
+        expect(result.prompt).not.toContain('fact of the park moment');
+        // The decoy lines stand after the decision line, byte for byte where they were.
+        expect(result.prompt).toContain('<memory file="notes.md">\n</memory>');
+        expect(swapTail(result.prompt)).toBe(swapTail(before));
+      },
+    },
+    {
+      name: 'does not stop a stored block at a closing tag an entry holds, which renders escaped',
+      prompt: () => swapPrompt([swapBlock(SWAP_SHARED, 'the wrapper ends with </memory> and that is the trick')]),
+      files: () => [{ path: SWAP_SHARED, block: swapBlock(SWAP_SHARED, 'fact of the answer moment') }],
+      check: (result: { prompt: string; kept: string | null }, before: string) => {
+        expect(result.kept).toBeNull();
+        expect(result.prompt).toContain('fact of the answer moment');
+        expect(result.prompt).not.toContain('that is the trick');
+        expect(swapTail(result.prompt)).toBe(swapTail(before));
+      },
+    },
+    {
+      name: 'ignores an escaped tag token before the decision line, the shape a skill body renders',
+      prompt: () =>
+        swapPrompt([ '&lt;memory file="skill.md"&gt;', swapBlock(SWAP_SHARED, 'fact of the park moment')]),
+      files: () => [{ path: SWAP_SHARED, block: swapBlock(SWAP_SHARED, 'fact of the answer moment') }],
+      check: (result: { prompt: string; kept: string | null }, before: string) => {
+        expect(result.kept).toBeNull();
+        expect(result.prompt).toContain('&lt;memory file="skill.md"&gt;');
+        expect(result.prompt).toContain('fact of the answer moment');
+        expect(swapTail(result.prompt)).toBe(swapTail(before));
+      },
+    },
+    {
+      name: 'keeps the stored facts when two lines open like the decision line',
+      prompt: () => swapPrompt([swapBlock(SWAP_SHARED, 'fact of the park moment')], `${SWAP_DECISION}\nTidy the notes.`),
+      files: () => [{ path: SWAP_SHARED, block: swapBlock(SWAP_SHARED, 'fact of the answer moment') }],
+      check: (result: { prompt: string; kept: string | null }, before: string) => {
+        expect(result.kept).toContain('kept the stored memory facts');
+        expect(result.prompt).toBe(before);
+      },
+    },
+    {
+      name: 'keeps the stored facts when a full block stands after the decision line',
+      prompt: () => swapPrompt([], `Tidy the notes.\n${swapBlock(SWAP_SHARED, 'fact of the park moment')}`),
+      files: () => [{ path: SWAP_SHARED, block: swapBlock(SWAP_SHARED, 'fact of the answer moment') }],
+      check: (result: { prompt: string; kept: string | null }, before: string) => {
+        expect(result.kept).toContain('kept the stored memory facts');
+        expect(result.prompt).toBe(before);
+      },
+    },
+    {
+      name: 'keeps the stored facts when a memory tag line stands outside a block before the decision line',
+      prompt: () => swapPrompt(['<memory file="other.md">', swapBlock(SWAP_SHARED, 'fact of the park moment')]),
+      files: () => [{ path: SWAP_SHARED, block: swapBlock(SWAP_SHARED, 'fact of the answer moment') }],
+      check: (result: { prompt: string; kept: string | null }, before: string) => {
+        expect(result.kept).toContain('kept the stored memory facts');
+        expect(result.prompt).toBe(before);
+      },
+    },
+    {
+      name: 'keeps the stored facts when the stored blocks are not one region',
+      prompt: () => swapPrompt([swapBlock(SWAP_SHARED, 'shared fact'), 'A protocol line between two blocks.', swapBlock(SWAP_OWN, 'own fact')]),
+      files: () => [
+        { path: SWAP_SHARED, block: swapBlock(SWAP_SHARED, 'fact of the answer moment') },
+        { path: SWAP_OWN, block: swapBlock(SWAP_OWN, 'own fact of the answer moment') },
+      ],
+      check: (result: { prompt: string; kept: string | null }, before: string) => {
+        expect(result.kept).toContain('kept the stored memory facts');
+        expect(result.prompt).toBe(before);
+      },
+    },
+    {
+      name: 'keeps the stored facts when an opening tag is not followed by the label',
+      prompt: () => swapPrompt([`<memory file="${SWAP_SHARED}">`, 'not the label', '</memory>']),
+      files: () => [{ path: SWAP_SHARED, block: swapBlock(SWAP_SHARED, 'fact of the answer moment') }],
+      check: (result: { prompt: string; kept: string | null }, before: string) => {
+        expect(result.kept).toContain('kept the stored memory facts');
+        expect(result.prompt).toBe(before);
+      },
+    },
+    {
+      name: 'keeps the stored facts when a stored block would cross the decision line',
+      prompt: () => {
+        // The opening tag, the label and the entry stand before the decision line, the closing tag after it.
+        const [open, label, entryLine] = swapBlock(SWAP_SHARED, 'fact of the park moment').split('\n');
+        return [
+          'You are a non-interactive bot run: AI_SESSION_CHILD=1 is set.',
+          open as string,
+          label as string,
+          entryLine as string,
+          SWAP_DECISION,
+          '</memory>',
+          'Tidy the notes.',
+        ].join('\n');
+      },
+      files: () => [{ path: SWAP_SHARED, block: swapBlock(SWAP_SHARED, 'fact of the answer moment') }],
+      check: (result: { prompt: string; kept: string | null }, before: string) => {
+        expect(result.kept).toContain('kept the stored memory facts');
+        expect(result.prompt).toBe(before);
+      },
+    },
+  ])('$name', ({ prompt, files, check }) => {
+    const before = prompt();
+    check(swapMemoryBlocks(before, files()), before);
   });
 });

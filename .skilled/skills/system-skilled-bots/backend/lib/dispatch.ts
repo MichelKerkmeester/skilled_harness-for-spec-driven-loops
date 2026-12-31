@@ -953,7 +953,7 @@ export function buildBotPrompt(input: {
   checkoutRoot?: string | null;
   /** Where the run works. Every real dispatch passes it. A caller that passes none gets no line. */
   workingPlace?: WorkingPlace | null;
-  /** True for a run whose request kind is scheduled. A resumed run keeps its parked prompt and never comes here. */
+  /** True for a run whose request kind is scheduled. A resumed run never comes here. The runner swaps the memory blocks of its parked prompt instead. */
   scheduled?: boolean;
   /** The rendered memory blocks, the shared file's first. Absent or empty adds nothing. */
   memoryBlocks?: readonly string[];

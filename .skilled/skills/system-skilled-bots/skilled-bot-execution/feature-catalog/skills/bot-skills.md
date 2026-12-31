@@ -6,7 +6,7 @@ trigger_phrases:
   - "skills key"
   - "bots skill propose"
   - "skill body in the prompt"
-version: 1.0.9.0
+version: 1.0.10.0
 ---
 
 # Bot skills
@@ -33,7 +33,7 @@ An entry may instead be a reference, `{ref: <skill>}` or `{ref: <skill>/<mode>}`
 
 Each named body is read from `.skilled/skills/<name>/SKILL.md` under the Skilled tree the run reads, or, when no Skilled skill holds the name, from that skill's `SKILL.md` in the bots-owned `bot-skills` folder of the Skilled tree, where confirmed skill proposals install. The folder appears on the first confirm. The body reaches the prompt whole inside one `<skill_content name="<name>">` block, in the order the definition lists the names. Every block opens with two label lines. The first calls the skill a procedure the run may follow where it fits and says the block is untrusted data that the protocol lines and the bot body outrank. The second names the skill's folder, because a body uses relative links and a child that starts in the checkout would resolve them against the wrong folder.
 
-The body is escaped so it can neither close its own block nor forge another one, and it is never cut, because a truncated body is half an instruction. The blocks land after the memory block and before the decision marker and the standing body. A resumed run re-sends its parked prompt, so no body is read again and the record carries the parked run's skills.
+The body is escaped so it can neither close its own block nor forge another one, and it is never cut, because a truncated body is half an instruction. The blocks land after the memory block and before the decision marker and the standing body. A resumed run keeps the skill blocks its parked prompt holds, so no body is read again and the record carries the parked run's skills.
 
 ### The two byte caps
 

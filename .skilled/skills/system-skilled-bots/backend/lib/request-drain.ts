@@ -476,9 +476,10 @@ export function searchCommandFor(botId: string, conversationId: string, stateRoo
  * field is added. When the file no longer holds the message, because a reset
  * or a delete removed it, the run keeps the block stored at send time and
  * appends no reply, so a cleared conversation never regains a line. A
- * resumed run keeps its parked prompt, and appends its reply only while the
- * chat message its parked run answered is still in the conversation, read
- * from the item. A request from no conversation runs on its own prompt.
+ * resumed run keeps its parked prompt here, and the runner later swaps only
+ * the memory blocks in it. It appends its reply only while the chat message
+ * its parked run answered is still in the conversation, read from the item.
+ * A request from no conversation runs on its own prompt.
  */
 function promptAtDispatch(stateRoot: string, identity: string, request: QueuedRequest, checkoutRoot: string): DispatchPrompt {
   const conversationId = request.conversationId ?? null;

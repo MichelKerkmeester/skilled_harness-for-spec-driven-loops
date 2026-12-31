@@ -6,7 +6,7 @@ trigger_phrases:
   - "how do i use skilled bots"
   - "bots terminal app and messaging clients"
   - "bots loops and workflows"
-version: 1.2.186.0
+version: 1.2.187.0
 ---
 
 # Skilled Bots User Guide
@@ -2607,7 +2607,7 @@ A later run that proposes a fact an open proposal already holds is a sighting, n
 
 `bots remember --list` prints the file, its counts and one tab-separated row per entry: the entry id, its type, the date, who wrote it, the source and the text. `--type` takes `user`, `general`, `feedback` or `reference`, and `--forget <entry-id>` removes one. Leave `--bot` off to write the shared file every bot reads.
 
-**Stops when:** you stop chatting. Each message is one run, so the loop lasts as long as you keep sending. The memory file outlives the conversation, and the next run of the bot reads it. `memory` gates that read: the shared file and the bot's own file reach a freshly composed prompt, and a resumed run re-sends its parked prompt as it was.
+**Stops when:** you stop chatting. Each message is one run, so the loop lasts as long as you keep sending. The memory file outlives the conversation, and the next run of the bot reads it. `memory` gates that read: the shared file and the bot's own file reach a freshly composed prompt, and a resumed run swaps the blocks its parked prompt holds for the blocks the files hold when the answer arrives.
 
 ### Recipe 5: Two bots in a row, chained by your script
 
@@ -3308,7 +3308,7 @@ A review item takes only its own words. A skill proposal and a memory proposal t
 
 ### 11.5 Why is a fact I stored not in the prompt?
 
-Two reasons. A `BOT.md` with `memory: false` keeps both memory files out of that bot's prompt, so the fact stays on disk and never reaches a run. A resumed run re-sends the parked prompt exactly as it was, so a fact you store while a run waits on an answer reaches the next fresh run and not the resumed one. `bots remember --list` shows what the file holds either way.
+The usual reasons. A `BOT.md` with `memory: false` keeps both memory files out of that bot's prompt, so the fact stays on disk and never reaches a run. A run reads the files when its prompt is composed, so a fact you store while a run works reaches the next run and not the one already running. A resumed run reads them when the answer arrives, so a fact you store while the bot waits does reach the resumed run, unless the newer facts would push the prompt past its limit, and then it keeps the facts it parked with and its record says so. `bots remember --list` shows what the file holds either way.
 
 ### 11.6 How do I stop a bot for good?
 

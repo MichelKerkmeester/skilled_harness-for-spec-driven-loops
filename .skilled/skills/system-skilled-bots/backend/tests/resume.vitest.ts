@@ -13,6 +13,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { answerItem } from '../lib/answer.js';
 import { DEFAULT_BUDGET } from '../lib/definition.js';
 import { PROMPT_BUDGET_CHARS, RUN_END_PREFIX, WORKING_PLACE_PREFIX } from '../lib/dispatch.js';
+import { appendMemoryEntry, botMemoryFile, forgetMemoryEntry, readMemoryFile, renderMemoryBlock, sharedMemoryFile, swapMemoryBlocks } from '../lib/memory.js';
 import { enqueueFromCheckout, RETRY_BOUND, readQuarantineReasons } from '../lib/request-queue.js';
 import { AWAITING_DECISION } from '../lib/run-record.js';
 import { readRunAnswer, runBot } from '../lib/runner.js';
@@ -24,6 +25,7 @@ import { drain, entries, queueOf, records, writeItem } from './queue-support.js'
 import { cleanupTemp, tempDir } from './support.js';
 
 import type { CommandBuilder } from '../lib/dispatch.js';
+import type { MemoryEntryInput } from '../lib/memory.js';
 import type { NeedsYouItem, ParkedAnswer, ParkedQuestion } from '../lib/needs-you.js';
 import type { RunRecord } from '../lib/run-record.js';
 import type { BotWorld } from './runner-support.js';
@@ -305,6 +307,32 @@ describe('a withdrawn resume is refused', () => {
       identity: { runId: expect.any(String) },
       exit: { refusal: { cause: 'item-withdrawn', itemId: parked.itemId, detail: 'approval-changed' }, class: null },
     });
+  }, 120_000);
+
+  it('refuses the resume of an item whose AGENTS.md changed', async () => {
+    const world = botWorld();
+    const agentsPath = join(world.checkoutRoot, 'bots', 'needs-decision', 'AGENTS.md');
+    writeFileSync(agentsPath, 'Be terse.\n');
+    const parked = await runBot(world.input('needs-decision'));
+    if (parked.kind !== 'awaiting-decision') throw new Error(`expected a parked run, got ${parked.kind}`);
+    const item = readNeedsYouItem(world.stateRoot, IDENTITY, parked.itemId);
+    if (!item.ok) throw new Error(item.reason);
+    const answered = writeNeedsYouItem(world.stateRoot, answeredAs(item.value, 'merge'));
+    if (!answered.ok) throw new Error(answered.reason);
+    // The operator edits the standing rules and approves the bot again, as bots enable does.
+    writeFileSync(agentsPath, 'Be loud.\n');
+    approveBots(world);
+    const before = stubRunCount(world);
+
+    const resumed = await runBot(world.input('needs-decision', {
+      request: { kind: 'resume', requestId: 'rq-agents-withdrawn', itemId: parked.itemId },
+    }));
+    expect(resumed).toMatchObject({ kind: 'refused', cause: 'item-withdrawn', detail: 'approval-changed' });
+    // No model started for the refused resume, and the item keeps its answer.
+    expect(stubRunCount(world)).toBe(before);
+    const still = readNeedsYouItem(world.stateRoot, IDENTITY, parked.itemId);
+    if (!still.ok) throw new Error(still.reason);
+    expect(still.value.answer?.text).toBe('merge');
   }, 120_000);
 });
 
@@ -602,4 +630,173 @@ describe('a cold resume carries the last answer of the parked run', () => {
     } as unknown as RunRecord;
     expect(readRunAnswer(world.stateRoot, record, world.env)).toBeNull();
   });
+});
+
+// ───────────────────────────────────────────────────────────────────
+// A resumed run reads the memory facts of now.
+// ───────────────────────────────────────────────────────────────────
+
+/** One memory entry as the operator's `bots remember` writes it. */
+function memoryEntry(text: string): MemoryEntryInput {
+  return { type: 'general', date: '2026-12-31', actor: 'ada', source: 'bots remember', text };
+}
+
+/** A codex bot that parks once and then completes on its answer, with the stand-in model. */
+function memoryBot(world: BotWorld, botId: string): void {
+  writeBot(world, botId, [
+    '---',
+    `id: ${botId}`,
+    'trigger: {kind: manual}',
+    'runtime: {kind: cli-codex}',
+    'isolation: shared',
+    '---',
+    'Tidy the notes and ask before deleting any.',
+    'STUB:decide=Delete the stale notes?',
+    'STUB:option=keep them',
+    'STUB:option=delete them',
+    'STUB:last=notes kept',
+    '',
+  ].join('\n'));
+  approveBots(world);
+}
+
+/** The bot's two memory files, shared first. */
+function memoryPaths(world: BotWorld, botId: string): [string, string] {
+  const own = botMemoryFile(world.stateRoot, IDENTITY, botId);
+  if (!own.ok) throw new Error(own.reason);
+  return [sharedMemoryFile(world.stateRoot), own.value];
+}
+
+describe('a resumed run reads the memory facts of now', () => {
+  it('swaps the blocks of the parked prompt for the facts of the answer moment and keeps the rest word for word', async () => {
+    const world = botWorld();
+    const botId = 'mem-resume';
+    memoryBot(world, botId);
+    const [shared, own] = memoryPaths(world, botId);
+    // The fact of the park moment stands in the shared file.
+    expect(appendMemoryEntry(shared, memoryEntry('the sales sheet is Q3')).ok).toBe(true);
+
+    const parked = await runBot(world.input(botId));
+    if (parked.kind !== 'awaiting-decision') throw new Error(`expected a parked run, got ${parked.kind}`);
+    const item = readNeedsYouItem(world.stateRoot, IDENTITY, parked.itemId);
+    if (!item.ok) throw new Error(item.reason);
+    const parkedPrompt = item.value.basePrompt ?? item.value.prompt;
+    expect(parkedPrompt).toContain('the sales sheet is Q3');
+    expect(parkedPrompt).not.toContain(`<memory file="${own}">`);
+
+    // The operator changes the facts while the bot waits: one forgotten, two stored.
+    const stored = readMemoryFile(shared);
+    expect(forgetMemoryEntry(shared, stored.entries[0]?.id ?? '').ok).toBe(true);
+    expect(appendMemoryEntry(shared, memoryEntry('the sales sheet is Q4')).ok).toBe(true);
+    expect(appendMemoryEntry(own, memoryEntry('keep replies short')).ok).toBe(true);
+    const answered = answeredAs(item.value, 'keep them');
+    const written = writeNeedsYouItem(world.stateRoot, answered);
+    if (!written.ok) throw new Error(written.reason);
+    const reference = buildResumedPrompt(answered);
+    if (!reference.ok) throw new Error(reference.reason);
+
+    const resumed = await runBot(world.input(botId, {
+      request: { kind: 'resume', requestId: 'rq-mem-resume', itemId: parked.itemId },
+    }));
+    expect(resumed.kind).toBe('completed');
+    const seen = stubReceipt(world, resumed.runId as string)?.prompt ?? '';
+    // The facts of the answer moment stand in the prompt, and the fact of the park moment is gone.
+    expect(seen).toContain('the sales sheet is Q4');
+    expect(seen).toContain('keep replies short');
+    expect(seen).not.toContain('the sales sheet is Q3');
+    // The new own block stands beside the shared one, where the stored block stood.
+    const lines = seen.split('\n');
+    const sharedAt = lines.findIndex((line) => line === `<memory file="${shared}">`);
+    const ownAt = lines.findIndex((line) => line === `<memory file="${own}">`);
+    expect(sharedAt).toBeGreaterThanOrEqual(0);
+    expect(ownAt).toBeGreaterThan(sharedAt);
+    expect(lines[ownAt - 1]).toBe('</memory>');
+    // From the marker line on, the question and the answer included, the prompt is word for word.
+    const marker = 'An earlier run of this bot stopped to ask the operator a question. The operator has answered it.';
+    expect(seen.slice(seen.indexOf(marker))).toBe(reference.value.slice(reference.value.indexOf(marker)));
+    // The stored first prompt is untouched, so a later resume swaps again from it.
+    const after = readNeedsYouItem(world.stateRoot, IDENTITY, parked.itemId);
+    if (!after.ok) throw new Error(after.reason);
+    expect(after.value.prompt).toBe(item.value.prompt);
+    expect(after.value.basePrompt).toBe(item.value.basePrompt);
+  }, 120_000);
+
+  it('refuses a secret in the new facts before any model starts, and goes on with the stored facts over the budget with a note on the record', async () => {
+    const world = botWorld();
+    const botId = 'mem-guard';
+    memoryBot(world, botId);
+    const [shared, own] = memoryPaths(world, botId);
+    expect(appendMemoryEntry(shared, memoryEntry('the sales sheet is Q3')).ok).toBe(true);
+
+    const parked = await runBot(world.input(botId));
+    if (parked.kind !== 'awaiting-decision') throw new Error(`expected a parked run, got ${parked.kind}`);
+    const item = readNeedsYouItem(world.stateRoot, IDENTITY, parked.itemId);
+    if (!item.ok) throw new Error(item.reason);
+
+    // A fact stored while the bot waits holds a stored secret literal.
+    const secret = 'sk-live-9f8e7d6c5b4a3210';
+    const stored = setSecret({ stateRoot: world.stateRoot, identity: IDENTITY, name: 'demo', value: secret, store: 'file', setBy: 'test' });
+    if (!stored.ok) throw new Error(stored.reason);
+    expect(appendMemoryEntry(shared, memoryEntry(`the key is ${secret}`)).ok).toBe(true);
+    const answered = writeNeedsYouItem(world.stateRoot, answeredAs(item.value, 'keep them'));
+    if (!answered.ok) throw new Error(answered.reason);
+
+    const before = stubRunCount(world);
+    const refused = await runBot(world.input(botId, {
+      request: { kind: 'resume', requestId: 'rq-guard-secret', itemId: parked.itemId },
+    }));
+    expect(refused).toMatchObject({ kind: 'refused', cause: 'body-secret' });
+    if (refused.kind !== 'refused') throw new Error('expected a refusal');
+    expect(refused.detail?.startsWith(`memory ${shared} holds a literal of`)).toBe(true);
+    // No model started, and the item and its answer are not lost.
+    expect(stubRunCount(world)).toBe(before);
+    const still = readNeedsYouItem(world.stateRoot, IDENTITY, parked.itemId);
+    if (!still.ok) throw new Error(still.reason);
+    expect(still.value.answer?.text).toBe('keep them');
+    expect(still.value.nonceSpentAt ?? null).toBeNull();
+
+    // Without the secret, facts too big for the budget keep the stored ones.
+    const secretEntry = readMemoryFile(shared).entries.find((each) => each.text.includes(secret));
+    expect(forgetMemoryEntry(shared, secretEntry?.id ?? '').ok).toBe(true);
+    for (const path of [shared, own]) {
+      for (let index = 0; index < 40; index += 1) {
+        if (!appendMemoryEntry(path, memoryEntry(`padding fact number ${index} ${'x'.repeat(40)}`)).ok) break;
+      }
+    }
+    // Pad the stored prompt near the budget, the answer preserved, so only the new facts tip it over.
+    const base = buildResumedPrompt(still.value);
+    if (!base.ok) throw new Error(base.reason);
+    const pad = 26_000 - base.value.length;
+    expect(pad).toBeGreaterThan(0);
+    const padFirstLine = (prompt: string): string => {
+      const lines = prompt.split('\n');
+      lines[0] = `${lines[0] as string}${'x'.repeat(pad)}`;
+      return lines.join('\n');
+    };
+    const padded = writeNeedsYouItem(world.stateRoot, {
+      ...still.value,
+      prompt: padFirstLine(still.value.prompt),
+      basePrompt: padFirstLine(still.value.basePrompt ?? still.value.prompt),
+    });
+    if (!padded.ok) throw new Error(padded.reason);
+    // The swap candidate is over the budget and the stored prompt is not.
+    const filesNow = [shared, own].map((path) => ({ path, block: renderMemoryBlock(path, readMemoryFile(path).entries) }));
+    const unswapped = buildResumedPrompt({ ...still.value, prompt: padFirstLine(still.value.prompt), basePrompt: padFirstLine(still.value.basePrompt ?? still.value.prompt) });
+    if (!unswapped.ok) throw new Error(unswapped.reason);
+    const candidate = swapMemoryBlocks(unswapped.value, filesNow);
+    expect(candidate.kept).toBeNull();
+    expect(unswapped.value.length).toBeLessThan(PROMPT_BUDGET_CHARS);
+    expect(candidate.prompt.length).toBeGreaterThan(PROMPT_BUDGET_CHARS);
+
+    const resumed = await runBot(world.input(botId, {
+      request: { kind: 'resume', requestId: 'rq-guard-budget', itemId: parked.itemId },
+    }));
+    expect(resumed.kind).toBe('completed');
+    const seen = stubReceipt(world, resumed.runId as string)?.prompt ?? '';
+    // The run goes on with the stored facts, and its record says so.
+    expect(seen).toContain('the sales sheet is Q3');
+    expect(seen).not.toContain('padding fact number 0');
+    const record = records(world).find((each) => each.identity.runId === resumed.runId);
+    expect(record?.exit.detail).toContain('kept the stored memory facts');
+  }, 120_000);
 });

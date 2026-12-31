@@ -233,6 +233,111 @@ export function renderMemoryBlock(path: string, entries: readonly MemoryEntryInp
   return lines.join('\n');
 }
 
+/**
+ * The opening words of the decision-marker line every composed prompt carries.
+ * Copied here because this module may not import the module that writes the
+ * line, and the swap bounds its search by that line.
+ */
+const DECISION_LINE_OPENING = 'If you reach a decision only a person can make';
+
+/** One memory file as a swap sees it: its path and the block it renders now, null when the file holds no entry. */
+export interface MemoryFileBlock {
+  path: string;
+  block: string | null;
+}
+
+/** The outcome of a swap: the prompt to dispatch, and why the stored blocks were kept when they were. */
+export interface MemorySwap {
+  prompt: string;
+  /** Null when the blocks were swapped or there was nothing to swap. */
+  kept: string | null;
+}
+
+/**
+ * Replace the memory blocks of a stored prompt with the blocks the files hold
+ * now, so a run that goes on after an answer reads the facts of that moment.
+ *
+ * The blocks are found by position, never by replacing body text. The search
+ * is bounded by the decision-marker line, which a composed prompt carries
+ * once: the task text, the AGENTS.md text, a chat line, a question and an
+ * answer all stand after it, so a `<memory file=` line any of them holds is
+ * never taken for a block and never moves the place of the real one. A block
+ * is taken only when it reads exactly as `renderMemoryBlock` writes one: its
+ * opening tag names one of the given paths, the label line follows, every
+ * line inside starts an entry and one `</memory>` line closes it. Skill bodies
+ * and entry texts escape their tag tokens, so neither can forge that shape.
+ *
+ * The stored blocks must form one region and no memory tag line may stand
+ * outside one. When the stored prompt gives no safe place to find the blocks,
+ * the prompt comes back unchanged and `kept` says why, so the run goes on with
+ * the facts it parked with. When no block stands in the prompt, the new blocks
+ * are inserted immediately before the decision-marker line. Everything from
+ * the decision-marker line on stays byte for byte.
+ */
+export function swapMemoryBlocks(prompt: string, files: readonly MemoryFileBlock[]): MemorySwap {
+  const lines = prompt.split('\n');
+  const bounds: number[] = [];
+  lines.forEach((line, index) => {
+    if (line.startsWith(DECISION_LINE_OPENING)) bounds.push(index);
+  });
+  if (bounds.length !== 1) {
+    return { prompt, kept: 'kept the stored memory facts: the parked prompt holds no single decision line to bound the swap' };
+  }
+  const bound = bounds[0] as number;
+
+  // Each file's stored block, found by its exact opening tag and its full shape.
+  const spans: Array<{ open: number; close: number }> = [];
+  for (const file of files) {
+    const open = lines.findIndex((line) => line === `<memory file="${file.path}">`);
+    if (open === -1) continue;
+    let close = -1;
+    for (let index = open + 2; index < lines.length; index += 1) {
+      if (lines[index] === '</memory>') {
+        close = index;
+        break;
+      }
+    }
+    const shape =
+      close !== -1 &&
+      lines[open + 1] === MEMORY_LABEL &&
+      lines.slice(open + 2, close).every((line) => line.startsWith('- '));
+    if (!shape) {
+      return { prompt, kept: 'kept the stored memory facts: a memory block in the parked prompt does not read as one' };
+    }
+    // A block that opens after the decision line stands in the task text, not in the prompt's own blocks.
+    if (open > bound) {
+      return { prompt, kept: 'kept the stored memory facts: a memory block stands after the decision line' };
+    }
+    spans.push({ open, close });
+  }
+
+  // No memory tag line may stand outside a stored block, and the blocks must form one region.
+  const inside = (index: number): boolean => spans.some((span) => index >= span.open && index <= span.close);
+  for (let index = 0; index < bound; index += 1) {
+    const line = lines[index] as string;
+    if ((line.startsWith('<memory file="') || line === '</memory>') && !inside(index)) {
+      return { prompt, kept: 'kept the stored memory facts: a memory tag line stands outside a block in the parked prompt' };
+    }
+  }
+  spans.sort((a, b) => a.open - b.open);
+  for (let index = 1; index < spans.length; index += 1) {
+    if ((spans[index] as { open: number }).open !== (spans[index - 1] as { close: number }).close + 1) {
+      return { prompt, kept: 'kept the stored memory facts: the memory blocks of the parked prompt are not one region' };
+    }
+  }
+
+  const added = files.flatMap((file) => (file.block === null ? [] : file.block.split('\n')));
+  if (spans.length === 0) {
+    if (added.length === 0) return { prompt, kept: null };
+    lines.splice(bound, 0, ...added);
+  } else {
+    const first = spans[0] as { open: number };
+    const last = spans[spans.length - 1] as { close: number };
+    lines.splice(first.open, last.close - first.open + 1, ...added);
+  }
+  return { prompt: lines.join('\n'), kept: null };
+}
+
 // ───────────────────────────────────────────────────────────────────
 // 5. APPEND
 // ───────────────────────────────────────────────────────────────────

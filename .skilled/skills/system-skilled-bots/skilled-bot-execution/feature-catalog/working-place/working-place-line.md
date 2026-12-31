@@ -6,7 +6,7 @@ trigger_phrases:
   - "which branch a bot runs on"
   - "bot branch and worktree"
   - "where a bot run works"
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # Working place line
@@ -25,7 +25,7 @@ An operator reading a run's prompt sees one line naming the directory the child 
 
 The runner resolves the directory and the branch once, then hands the same pair to the record and to the prompt. A shared run works in the checkout and reads its branch with `git rev-parse --abbrev-ref HEAD`. A worktree run works in the tree it made and takes the branch the tree was created on. A detached HEAD, an empty answer and a git that cannot answer all read as no branch, so the line drops the clause rather than naming the literal `HEAD`, and a git that cannot answer never refuses the run.
 
-A resumed run keeps its parked prompt, so the runner places the current line into it rather than rebuilding the prompt. A parked prompt with no line gains one after its spec-folder line, a parked line naming the same directory is replaced because a resume always has a new run folder, and a parked line naming another directory is refused as `resume-item-invalid`. The record carries `evidence.branch` and `evidence.worktreePath`: a shared run records the checkout's branch and a null tree, a worktree run records the tree and its branch, and a run refused before dispatch records neither. `bots status` appends `branch <name>` and `worktree <path>` to a row whose last run recorded them, and `bots status --json` carries `lastRun.branch` and `lastRun.worktreePath` on every row as a string or null.
+A resumed run never rebuilds its prompt, so the runner places the current line into the parked one. A parked prompt with no line gains one after its spec-folder line, a parked line naming the same directory is replaced because a resume always has a new run folder, and a parked line naming another directory is refused as `resume-item-invalid`. The record carries `evidence.branch` and `evidence.worktreePath`: a shared run records the checkout's branch and a null tree, a worktree run records the tree and its branch, and a run refused before dispatch records neither. `bots status` appends `branch <name>` and `worktree <path>` to a row whose last run recorded them, and `bots status --json` carries `lastRun.branch` and `lastRun.worktreePath` on every row as a string or null.
 
 ---
 

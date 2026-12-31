@@ -6,7 +6,7 @@ trigger_phrases:
   - "bots answer"
   - "answer the bot"
   - "resume a parked bot run"
-version: 1.0.19.0
+version: 1.0.20.0
 ---
 
 # Needs-you answer (bots answer)
@@ -51,7 +51,7 @@ The answer's identity is its text and its scope together, so a second answer wit
 
 The terminal screen records its answers through this same verb, with `--hold 10` so a wrong yes can be taken back. See [../../../feature-catalog/terminal-screen/terminal-screen.md](../../../feature-catalog/terminal-screen/terminal-screen.md).
 
-The resumed run's prompt is the prompt of the first run of the chain, then each older question with its answer, which approves nothing any more, then the newest question and answer. Only the newest answer writes an action line: `Approved action` for a yes, `Declined action` for a no and none for a plain answer, whose run is told that it is no approval. A run that starts cold also gets the last answer of the run that parked, before the newest question. It is at most the last 2,000 characters with stored secrets hidden, stands on one line and says that it approves nothing and must be checked. A run that reopens its harness session gets no such block, because the session holds that work. The block is left out whole when the prompt would come within 1,000 characters of its limit or when the old answer does not read. The resumed run binds the same spec folder and reopens a kept worktree. A resumed run whose posture changed since it parked is refused as `resume-posture-changed`, and one whose answer holds a secret is refused naming the key. A resume is an unattended run, so a `BOT.md` or `bots/config.json` changed since approval refuses it as `definition-drifted`.
+The resumed run's prompt is the prompt of the first run of the chain, then each older question with its answer, which approves nothing any more, then the newest question and answer. The memory blocks inside that first prompt are swapped for the blocks the two memory files hold when the answer arrives, found by position before the decision line, and everything from the decision line on stays word for word. When the newer facts would push the prompt past its limit the run goes on with the facts it parked with, and its record says so in the exit detail. Only the newest answer writes an action line: `Approved action` for a yes, `Declined action` for a no and none for a plain answer, whose run is told that it is no approval. A run that starts cold also gets the last answer of the run that parked, before the newest question. It is at most the last 2,000 characters with stored secrets hidden, stands on one line and says that it approves nothing and must be checked. A run that reopens its harness session gets no such block, because the session holds that work. The block is left out whole when the prompt would come within 1,000 characters of its limit or when the old answer does not read. The resumed run binds the same spec folder and reopens a kept worktree. A resumed run whose posture changed since it parked is refused as `resume-posture-changed`, and one whose answer holds a secret is refused naming the key. A resume is an unattended run, so a `BOT.md` or `bots/config.json` changed since approval refuses it as `definition-drifted`.
 
 From the answer until the resume has run, the bot's scheduled and queued runs wait as `awaiting-resume-hold`, and the drain puts such a request back for a later pass. The resume therefore finds the lease free and no newer question in its way.
 

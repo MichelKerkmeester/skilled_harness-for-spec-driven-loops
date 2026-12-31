@@ -5,7 +5,7 @@ trigger_phrases:
   - "skilled-bot-execution feature catalog"
   - "bot execution features"
   - "bot execution inventory"
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # skilled-bot-execution: Feature Catalog
@@ -242,7 +242,7 @@ Records the operator's answer on a needs-you item and queues one resume request 
 
 #### Current Reality
 
-`bots answer` checks the answer for secrets, records it on the item, then enqueues one `resume` request keyed by the item id. A batch item takes the `--answers` list form instead and one send stores the whole set with that one request. A repeated answer stores one request. A `failure-notice` takes only `dismiss`, which closes it and queues no run. The resumed run's prompt carries the parked prompt, the question and the answer, with the same spec folder and any kept worktree.
+`bots answer` checks the answer for secrets, records it on the item, then enqueues one `resume` request keyed by the item id. A batch item takes the `--answers` list form instead and one send stores the whole set with that one request. A repeated answer stores one request. A `failure-notice` takes only `dismiss`, which closes it and queues no run. The resumed run's prompt carries the parked prompt with the memory facts of the answer moment, the question and the answer, with the same spec folder and any kept worktree.
 
 #### Source Files
 

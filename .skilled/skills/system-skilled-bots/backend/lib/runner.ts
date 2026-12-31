@@ -102,7 +102,7 @@ import { resolveIdentity } from './identity.js';
 import { scanInboundText } from './injection-scan.js';
 import { addGitConfig, checkoutBranch, clearSkipWorktreeForPresentFiles, createBotWorktree, finishBotWorktree, inspectWorktree, reopenBotWorktree } from './isolation.js';
 import { MEMORY_PROPOSALS_BOT_ID } from './label.js';
-import { botMemoryFile, checkMemoryAppend, collapseText, findHiddenCharacter, MEMORY_LIMITS, MEMORY_TYPES, readMemoryFile, renderMemoryBlock, sharedMemoryFile } from './memory.js';
+import { botMemoryFile, checkMemoryAppend, collapseText, findHiddenCharacter, MEMORY_LIMITS, MEMORY_TYPES, readMemoryFile, renderMemoryBlock, sharedMemoryFile, swapMemoryBlocks } from './memory.js';
 import { ANSWER_TEXT_MAX, OPTION_LABEL_MAX, QUESTION_TEXT_MAX, QUESTIONS_MAX, answerByGrant, answersOf, approvalKindOf, batchSecretTexts, buildParkedAnswerBlock, buildResumedPrompt, earlierOf, holdForBot, isDeclined, isSettledQuestion, itemAction, itemAsks, itemAwaitingResume, listNeedsYouItems, needsYouExpiry, needsYouState, prepareApprovalItem, questionsOf, readNeedsYouItem, recordProposalSighting, releaseApproval, useApproval, withdrawnCause, writeNeedsYouItem } from './needs-you.js';
 import { SCHEDULED_FIRE_ENV } from './plist-render.js';
 import { asksOf } from './question-kind.js';
@@ -2880,8 +2880,8 @@ async function runSeeded(
       if (stored.value !== null) cursorEnv[CURSOR_ENV] = stored.value;
     }
 
-    // A resumed run re-sends its parked prompt, which already holds the skill blocks its first
-    // attempt loaded, so no body is read again and the record carries the parked run's skills.
+    // A resumed run keeps the skill blocks its parked prompt holds, so no body is read again
+    // and the record carries the parked run's skills.
     let loadedSkills: LoadedSkill[] = [];
     if (resumeItem === null && definition.skills.length > 0) {
       const pins = resolveSkillPins({ stateRoot: context.stateRoot, identity: context.identity, botId: input.botId, manual: request.kind === 'manual' });
@@ -2925,24 +2925,26 @@ async function runSeeded(
     }
 
     // A bound packet goal reaches a fresh prompt only through its hook, so a goal file with no hook
-    // refuses here instead of silently dropping the goal. A resumed run re-sends its parked prompt
-    // and reads no goal, so it needs no hook.
+    // refuses here instead of silently dropping the goal. A resumed run reads no goal, so it needs no hook.
     if (resumeItem === null && specFolder !== null) {
       const goalHook = checkGoalHook({ skilledTree: context.skilledTree, checkoutRoot: context.checkoutRoot, specFolder });
       if (!goalHook.ok) return await refusalRecord(context.stateRoot, seed, 'goal-hook-missing', goalHook.detail ?? null, null, nonce);
     }
 
-    // Memory reaches only a freshly composed prompt: a resumed run re-sends its parked prompt as it was.
+    // Memory reaches a freshly composed prompt and a resumed one: a resumed run swaps the
+    // blocks its parked prompt holds for the blocks the two files give now.
     const memory: Array<{ path: string; block: string }> = [];
-    if (resumeItem === null && definition.memory) {
+    const memoryFiles: Array<{ path: string; block: string | null }> = [];
+    if (definition.memory) {
       const own = botMemoryFile(context.stateRoot, context.identity, input.botId);
       if (!own.ok) throw new Error(own.reason);
       for (const path of [sharedMemoryFile(context.stateRoot), own.value]) {
         const block = renderMemoryBlock(path, readMemoryFile(path).entries);
+        memoryFiles.push({ path, block });
         if (block !== null) memory.push({ path, block });
       }
     }
-    // The bot's AGENTS.md reaches only a freshly composed prompt, as memory does: a resumed run re-sends its parked prompt.
+    // The bot's AGENTS.md reaches only a freshly composed prompt: a resumed run keeps the text its parked prompt holds.
     let agents: AgentsFile | null = null;
     if (resumeItem === null) {
       const read = readAgentsFile(context.checkoutRoot, input.botId);
@@ -3164,6 +3166,22 @@ async function runSeeded(
 
     // A request that carries a conversation id is the only one whose prompt holds a conversation block, so only it may be cut.
     const conversationRequest = (request.kind === 'queued' || request.kind === 'resume') && (request.conversationId ?? '') !== '';
+
+    // A resumed run swaps the memory blocks of its parked prompt for the blocks the files give
+    // now, after the working-place and run-end lines are placed, which the swap never touches.
+    // When the newer blocks would push the prompt past its budget, the run goes on with the
+    // stored facts and its record says so.
+    let memoryNote: string | null = null;
+    if (prompt !== null && memoryFiles.length > 0) {
+      const swapped = swapMemoryBlocks(prompt, memoryFiles);
+      if (swapped.kept !== null) {
+        memoryNote = swapped.kept;
+      } else if (swapped.prompt !== prompt) {
+        const fitted = checkPromptBudget(swapped.prompt, 'resume', conversationRequest);
+        if (fitted.ok) prompt = fitted.value;
+        else memoryNote = `kept the stored memory facts: the newer facts would push the prompt past ${PROMPT_BUDGET_CHARS} characters`;
+      }
+    }
 
     if (prompt === null) {
       // The goal hook is the one reader of a packet goal, and a folder without one adds nothing.
@@ -4260,6 +4278,8 @@ async function runSeeded(
       const told = failureCount > 1 && failureCount < context.config.fatigueThreshold && streakWasTold(context.stateRoot, context.identity, input.botId, context.config.fatigueThreshold);
       seed.failureStreak = told ? failureCount : 1;
     }
+    // A run that kept its stored memory facts says so on its record, in the exit detail no other reason fills.
+    if (memoryNote !== null && (exit.detail === undefined || exit.detail === null)) exit = { ...exit, detail: memoryNote };
     observe(seed, 'terminal', 'stopped', {
       reason: exit.reason,
       duration_ms: outcome.elapsedMs,

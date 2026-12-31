@@ -1,7 +1,7 @@
 ---
 title: "skilled-bot-execution: Manual Testing Playbook"
 description: "Operator index for the skilled-bot-execution mode: running, queueing and draining a bot, answering its questions, chatting with it, linking a channel, and what a run can reach."
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # skilled-bot-execution: Manual Testing Playbook
@@ -635,9 +635,9 @@ Expected signals: the shared row carries `branch <name>`, the worktree row carri
 
 ---
 
-## 12. MEMORY (`BOT-048..BOT-050`)
+## 12. MEMORY (`BOT-048..BOT-050`, `BOT-368`)
 
-Three scenarios on `remember`, the injected memory block and the file bounds.
+Four scenarios on `remember`, the injected memory block, the file bounds and the facts a resumed run reads.
 
 ### BOT-048 | Remember appends one line, lists it and forgets it by id
 
@@ -677,6 +677,19 @@ Expected signals: the append past the bound exits 4 with `memory-full` naming th
 
 #### Test Execution
 > **Feature File:** [BOT-050](memory/memory-bound-refuses.md)
+
+### BOT-368 | A resumed run reads the facts of now
+
+#### Description
+Verify a run that goes on after an answer reads the facts the memory files hold at that moment.
+
+#### Scenario Contract
+Prompt: `Correct my notes while my bot waits, then let it go on with the corrected notes.`
+
+Expected signals: the run parks with exit 5, the answer enqueues one resume request and the drain runs it, the resumed prompt holds the new fact once, the old fact zero times and the question and answer word for word, and both checks print exit 0.
+
+#### Test Execution
+> **Feature File:** [BOT-368](memory/resumed-run-reads-newer-memory.md)
 
 ---
 
@@ -1283,7 +1296,7 @@ The runtime's automated suites cover the same behavior with stubbed hosts.
 | `.skilled/skills/system-skilled-bots/backend/tests/runner.vitest.ts` | Manual runs and records | BOT-012, BOT-013 |
 | `.skilled/skills/system-skilled-bots/backend/tests/needs-you.vitest.ts` | Parking and holds | BOT-014 |
 | `.skilled/skills/system-skilled-bots/backend/tests/answer.vitest.ts` | Answers and resume requests | BOT-015, BOT-221 |
-| `.skilled/skills/system-skilled-bots/backend/tests/resume.vitest.ts` | The last words of the parked run in a cold resume | BOT-361 |
+| `.skilled/skills/system-skilled-bots/backend/tests/resume.vitest.ts` | The last words of the parked run in a cold resume and the memory facts of the answer moment | BOT-361, BOT-368 |
 | `.skilled/skills/system-skilled-bots/backend/tests/watch.vitest.ts` | The watch rule, its states and its state file | BOT-363 |
 | `.skilled/skills/system-skilled-bots/backend/tests/cli-watch.vitest.ts` | The exit codes of `bots watch check` and its use as a precheck | BOT-363 |
 | `.skilled/skills/system-skilled-bots/backend/tests/isolation.vitest.ts` | Bot worktrees | BOT-016 |
@@ -1300,7 +1313,7 @@ The runtime's automated suites cover the same behavior with stubbed hosts.
 | `.skilled/skills/system-skilled-bots/backend/tests/run-record.vitest.ts` | The working-place line on the record | BOT-046 |
 | `.skilled/skills/system-skilled-bots/backend/tests/dispatch.vitest.ts` | The working-place line in the prompt | BOT-046 |
 | `.skilled/skills/system-skilled-bots/backend/tests/status.vitest.ts` | The branch and the tree on the status row | BOT-047 |
-| `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/memory.vitest.ts` | Memory append, block and bounds | BOT-048, BOT-049, BOT-050 |
+| `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/memory.vitest.ts` | Memory append, block, bounds and the swap in a parked prompt | BOT-048, BOT-049, BOT-050, BOT-368 |
 | `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/apps.vitest.ts` | The apps filter and unknown servers | BOT-051, BOT-052 |
 | `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/secrets.vitest.ts` | Secret set and list | BOT-053 |
 | `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/secret-matcher.vitest.ts` | Redaction and the literal check | BOT-054, BOT-055 |
@@ -1435,3 +1448,4 @@ The feature inventory of this mode lives in [`../feature-catalog/feature-catalog
 | BOT-362 | Quiet hours hold a notice and a repeat window tells the same news once | Worktree And Delivery | [BOT-362](worktree-and-delivery/quiet-hours-and-repeat-window.md) | [run-delivery](../feature-catalog/operator-loop/run-delivery.md) |
 | BOT-363 | A watch check gates a run on a reading | Manual Run | [BOT-363](manual-run/watch-check-gates-a-run.md) | [watch-check](../feature-catalog/runs/watch-check.md) |
 | BOT-364 | An old stored secret gets a readiness note and never its value | Vault | [BOT-364](vault/old-secret-notice.md) | [secret-vault](../feature-catalog/vault/secret-vault.md) |
+| BOT-368 | A resumed run reads the facts of now | Memory | [BOT-368](memory/resumed-run-reads-newer-memory.md) | [bot-memory](../feature-catalog/memory/bot-memory.md) |
