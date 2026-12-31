@@ -1,6 +1,6 @@
 ---
 title: BOT-353 -- A run started inside a bot run is refused and reads stay open
-description: This scenario validates run control for `BOT-353`. It focuses on the child bar that refuses the writing verbs inside a bot run with `bots: child-write-refused` and exit 2, while the reading verbs keep working.
+description: "This scenario validates run control for `BOT-353`. It focuses on the child bar that refuses the writing verbs inside a bot run with `bots: child-write-refused` and exit 2, while the reading verbs keep working."
 version: 1.0.0.0
 ---
 

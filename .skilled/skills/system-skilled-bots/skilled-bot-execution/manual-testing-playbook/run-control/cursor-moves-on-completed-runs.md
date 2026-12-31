@@ -1,6 +1,6 @@
 ---
 title: BOT-354 -- The cursor of a bot moves on only when a completed run prints one
-description: This scenario validates run control for `BOT-354`. It focuses on the `cursor: true` key handing `SKILLED_BOT_CURSOR` to the next run, only a completed run moving the stored cursor, a failed run leaving it, and an unreadable cursor file refusing the run.
+description: "This scenario validates run control for `BOT-354`. It focuses on the `cursor: true` key handing `SKILLED_BOT_CURSOR` to the next run, only a completed run moving the stored cursor, a failed run leaving it, and an unreadable cursor file refusing the run."
 version: 1.0.0.0
 ---
 
