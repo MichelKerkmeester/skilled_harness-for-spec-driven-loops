@@ -5,7 +5,7 @@ trigger_phrases:
   - "system-skilled-bots"
   - "skilled bots hub"
   - "headless bots"
-version: 1.0.58.0
+version: 1.0.59.0
 ---
 
 # Skilled Bots
@@ -67,6 +67,7 @@ These bots ship as ready-made recipes. `/bots:create` copies one and asks what i
 | `deep-loop-sweep` | Each night | A fresh deep research or deep review run on one topic |
 | `watch-check` | A number stays past your line | A short report that the watch fired |
 | `forgotten-promises` | Each morning | One row for each open promise or buried request in your exported threads |
+| `meeting-tickets` | Every 15 minutes | One proposed ClickUp ticket for each action your meeting notes assign, posted only after your confirm |
 
 ---
 

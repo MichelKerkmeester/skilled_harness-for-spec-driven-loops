@@ -6,7 +6,7 @@ trigger_phrases:
   - "bot needs a decision"
   - "parked bot run"
   - "NEEDS-DECISION marker"
-version: 1.0.6.0
+version: 1.0.7.0
 ---
 
 # Needs-you items
@@ -37,7 +37,7 @@ An open decision item holds every later run of its bot, which is refused before 
 
 An item written before the field existed reads `grants: null` and still lists. Every writer of an item fills it: the needs-you gate, the memory-proposal branch, the fatigue item, the failure notice and the answer.
 
-The item's own `kind` is a different vocabulary, one of `decision`, `memory-proposal`, `skill-proposal`, `failure-notice` or `fixture-candidate`, so a reader that means the action says `grants.kind`. A `failure-notice` tells the operator a local-only bot's run failed, holds no bot and is answered only by `dismiss`.
+The item's own `kind` is a different vocabulary, one of `decision`, `memory-proposal`, `skill-proposal`, `ticket-proposal`, `failure-notice` or `fixture-candidate`, so a reader that means the action says `grants.kind`. A `failure-notice` tells the operator a local-only bot's run failed, holds no bot and is answered only by `dismiss`.
 
 ---
 

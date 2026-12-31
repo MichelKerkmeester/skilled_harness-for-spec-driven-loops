@@ -45,14 +45,14 @@
     "entities": [],
     "causal_summary": "A bot loses the thread in three places",
     "created_at": "2026-12-30T07:11:40Z",
-    "last_save_at": "2026-12-31T01:57:26.059Z",
+    "last_save_at": "2026-12-31T07:15:20.853Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "goal.md"
     ],
-    "source_fingerprint": "sha256:2475c9e1d5e7a6e2a1328c0da7dedf9e2824c1cfa91747104687969731cc558a",
+    "source_fingerprint": "sha256:aeaddc0f43d0d49774649d5557a62808e9fd83d6dff18b9fad163e2072a3bb40",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "9e186a9a0426d85f628b9202f610899b2742888fe03e9382d5a5bfbe93a98562"

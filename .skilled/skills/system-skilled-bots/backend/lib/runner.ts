@@ -149,6 +149,7 @@ import {
   writeGenerationStamp,
 } from './state-root.js';
 import { readSwitch, setSwitch } from './switches.js';
+import { CLICKUP_SECRET_NAME, namesTicketsCommands, ticketProposalQuestion, withTicketState, type TicketState } from './ticket-proposals.js';
 import { contentScanSkipReason, scanToolResults } from './tool-result-scan.js';
 
 import type { ExecutorKind } from '../engine/executor-config.js';
@@ -3937,10 +3938,13 @@ async function runSeeded(
       if (definition.postcheck !== null && handedOff) {
         observe(seed, 'postcheck', 'skipped', { reason: HANDED_OFF });
       } else if (definition.postcheck !== null) {
+        // A postcheck that runs a bots verb of its own resolves the state root through the same
+        // pins the precheck gets, so the collect reads the state file this run is bound to.
+        const ticketsPostcheck = namesTicketsCommands(null, definition.postcheck);
         const checked = await runPrecheck(definition.postcheck, workDir, env, input.precheckTimeoutMs ?? PRECHECK_TIMEOUT_MS, (group) => {
           watch.child(group);
           if (group !== null) postcheckChild = { ...group, startToken: processStartToken(group.pid) };
-        });
+        }, [], ticketsPostcheck ? { pins: { stateRoot: context.stateRoot, identity: context.identity } } : {});
         const passed = checked === null || checked.cause === 'precheck-silent';
         if (!passed) {
           exit = { reason: POSTCHECK_FAILED, class: 'author', needsYouItemId: null, refusal: null, detail: checked.detail };
@@ -4121,6 +4125,75 @@ async function runSeeded(
       }
       if (skippedProposal !== null) observe(seed, 'remember', 'skipped', { reason: skippedProposal });
       else observe(seed, 'remember', postRunCauses.length > 0 ? 'refused' : 'proposed', postRunCauses.length > 0 ? { cause: postRunCauses[0]?.cause } : {});
+    }
+    // A completed run of a bot that collects ticket proposals raises one review item per new
+    // proposal, through the same write path the memory proposal uses, and only when the list id
+    // and the clickup-api secret both exist. Without either the proposals wait in the state file
+    // and the Markdown list carries them. The item writes and the proposal item ids take the
+    // state lock together, so a confirm that lands meanwhile is never overwritten. Each item
+    // gets an id of its own beside the run id, so a proposal raised again after a resolve never
+    // collides with the item that already holds an answer.
+    if (result.kind === 'completed' && !stoppingAfterEvent && namesTicketsCommands(definition.precheck, definition.postcheck)) {
+      const raised = withTicketState(context.stateRoot, context.identity, input.botId, (state): Result<{ next: TicketState | null; value: number }> => {
+        if (state === null || state.listId === null || !known.has(`${VAULT_KEY_PREFIX}${CLICKUP_SECRET_NAME}`)) {
+          return { ok: true, value: { next: null, value: 0 } };
+        }
+        const listId = state.listId;
+        let count = 0;
+        for (const proposal of state.proposals) {
+          if (proposal.status !== 'pending' || proposal.itemId !== null) continue;
+          const question = ticketProposalQuestion(proposal, listId, input.botId);
+          if (question.length > QUESTION_TEXT_MAX) {
+            observe(seed, 'ticket-proposal', 'refused', { reason: 'question-too-long', detail: proposal.id });
+            continue;
+          }
+          const classified = classifyAction(question);
+          if (!classified.ok) {
+            observe(seed, 'ticket-proposal', 'refused', { reason: classified.reason, detail: proposal.id });
+            continue;
+          }
+          const created = new Date();
+          // An item's id is its run id, so a second item of one run needs an id of its own. The
+          // suffix makes every raise distinct, so a proposal raised again after a resolve never
+          // overwrites the item that already holds an answer.
+          const itemId = `${proposal.id}-${randomBytes(3).toString('hex')}`;
+          const item: NeedsYouItem = {
+            id: itemId,
+            runId: itemId,
+            botId: input.botId,
+            identity: context.identity,
+            question,
+            options: ['confirm', 'reject'],
+            createdAt: created.toISOString(),
+            expiresAt: needsYouExpiry(created, context.config.needsYou.expiryDays),
+            evidence: [evidence.runFolder].filter((entry): entry is string => entry !== null),
+            prompt,
+            specFolder,
+            answer: null,
+            resumeRequestId: null,
+            grants: {
+              kind: classified.value,
+              action: clipAction(question),
+              rung: decideApproval({ kind: classified.value }).rung,
+              scope: null,
+              grantedBy: null,
+              grantedAt: null,
+            },
+            kind: 'ticket-proposal',
+            ticketProposalId: proposal.id,
+          };
+          const written = writeNeedsYouItem(context.stateRoot, item);
+          if (written.ok) {
+            proposal.itemId = itemId;
+            count += 1;
+          } else {
+            observe(seed, 'ticket-proposal', 'refused', { reason: written.reason, detail: proposal.id });
+          }
+        }
+        return { ok: true, value: { next: count > 0 ? state : null, value: count } };
+      });
+      if (!raised.ok) observe(seed, 'ticket-proposal', 'refused', { reason: raised.reason });
+      else if (raised.value > 0) writeGenerationStamp(context.stateRoot, context.identity);
     }
     // The operator's own repository config is shared with the tree, so a key the run changed there
     // is told to the operator, never reverted. The upstream keys of the run's own branch steer

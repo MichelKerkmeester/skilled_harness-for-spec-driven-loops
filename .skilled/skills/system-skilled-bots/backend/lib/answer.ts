@@ -76,6 +76,7 @@ import { runChange } from './run-changes.js';
 import { insideBotRun } from './run-control.js';
 import { readRunRecord, writeRunRecord } from './run-record.js';
 import { checkProposalDraft, claimProposalAnswer, DEFAULT_SKILLED_TREE, installProposalDraft, settleProposalAnswer } from './skill-proposal.js';
+import { readTicketState, refuseTicketProposal } from './ticket-proposals.js';
 import { checkPermissionAsk, clearAnsweredBy, endPermissionsOf, reopenAnswered, standingPlace } from './standing-permission.js';
 import { BYPASS_MAX_HOURS, GRANT_MAX_HOURS, identityStatePaths, isSafeSegment, parseGrantTarget, revokeStandingGrant, writeBypassGrant, writeGenerationStamp, writeStandingGrant } from './state-root.js';
 
@@ -188,6 +189,8 @@ export interface AnswerResult {
   kind: string | null;
   /** The skill a confirmed proposal installed, absent for every other answer. */
   installedSkill?: InstalledSkill;
+  /** The ticket proposal a confirmed ticket-proposal answer still has to post, absent for every other answer. */
+  ticketConfirm?: { botId: string; proposalId: string };
   /** The standing grant an answer with the scope always wrote, or the bypass one with the scope bypass wrote, absent for every other answer. */
   grant?: StandingGrant | BypassGrant;
 }
@@ -361,6 +364,50 @@ const FIXTURE_CANDIDATE_REVIEW: ReviewKind = {
 };
 
 /**
+ * A ticket proposal: the answer records the decision beside the proposal and queues no run. A
+ * confirm is checked against the proposal's state before the answer is written, so a proposal
+ * already attempted refuses with the item still open. The ClickUp call itself runs after the
+ * answer, in the operator process, through the ticketConfirm the result carries. A reject
+ * stores the refused title, and a proposal that no longer reads settles nothing.
+ */
+const TICKET_PROPOSAL_REVIEW: ReviewKind = {
+  kind: 'ticket-proposal',
+  isTextUnseenInChat: true,
+  claim(item, text) {
+    const t = text.trim().toLowerCase();
+    if (t === 'confirm') return { ok: true, value: { verdict: 'confirm', scope: 'once' } };
+    if (REVIEW_NO.has(t)) return { ok: true, value: { verdict: 'reject', scope: 'deny' } };
+    return { ok: false, reason: 'review-answer-invalid', detail: `${shownInput(text, 'no answer given')}. Answer confirm or reject and try again` };
+  },
+  precheck(context, item, verdict) {
+    if (verdict === 'reject') return { ok: true, value: null };
+    const proposalId = item.ticketProposalId;
+    if (typeof proposalId !== 'string') return { ok: false, reason: 'ticket-proposal-unknown', detail: 'the item names no proposal' };
+    const read = readTicketState(context.stateRoot, context.identity, item.botId);
+    if (!read.ok) return read;
+    const proposal = read.value === null ? undefined : read.value.proposals.find((entry) => entry.id === proposalId);
+    if (proposal === undefined) return { ok: false, reason: 'ticket-proposal-unknown', detail: proposalId };
+    if (proposal.status === 'sending' || proposal.status === 'unconfirmed') {
+      return {
+        ok: false,
+        reason: 'ticket-already-attempted',
+        detail: `${proposalId} is ${proposal.status}. Run bots tickets resolve ${item.botId} ${proposalId} --created <task-id> or --not-created`,
+      };
+    }
+    if (proposal.status === 'refused') return { ok: false, reason: 'ticket-proposal-refused', detail: `${proposalId} was refused` };
+    return { ok: true, value: null };
+  },
+  settle(context, item, verdict) {
+    if (verdict === 'confirm') return { ok: true, value: null };
+    const proposalId = item.ticketProposalId;
+    if (typeof proposalId !== 'string') return { ok: true, value: null };
+    const refused = refuseTicketProposal(context.stateRoot, context.identity, item.botId, proposalId);
+    if (!refused.ok) return refused;
+    return { ok: true, value: null };
+  },
+};
+
+/**
  * A failure notice: dismiss records that the operator has seen it, and settles nothing. It names a
  * failed run that is already closed, so no answer resumes anything.
  */
@@ -375,7 +422,7 @@ const FAILURE_NOTICE_REVIEW: ReviewKind = {
   settle() { return { ok: true, value: null }; },
 };
 
-const REVIEW_KINDS: readonly ReviewKind[] = [MEMORY_PROPOSAL_REVIEW, SKILL_PROPOSAL_REVIEW, FIXTURE_CANDIDATE_REVIEW, FAILURE_NOTICE_REVIEW];
+const REVIEW_KINDS: readonly ReviewKind[] = [MEMORY_PROPOSAL_REVIEW, SKILL_PROPOSAL_REVIEW, FIXTURE_CANDIDATE_REVIEW, TICKET_PROPOSAL_REVIEW, FAILURE_NOTICE_REVIEW];
 
 /** The review kind that claims an item by its kind, asked in order, or null for a plain decision. */
 function reviewFor(item: NeedsYouItem): ReviewKind | null {
@@ -915,7 +962,16 @@ function answerLocked(input: AnswerInput, ctx: LockedContext): Result<AnswerResu
     if (changed) writeGenerationStamp(stateRoot, identity, now);
     return {
       ok: true,
-      value: { status: 'reviewed', requestId, itemId: item.id, kind: review.kind, ...(settled.value !== null ? { installedSkill: settled.value } : {}) },
+      value: {
+        status: 'reviewed',
+        requestId,
+        itemId: item.id,
+        kind: review.kind,
+        ...(settled.value !== null ? { installedSkill: settled.value } : {}),
+        ...(review.kind === 'ticket-proposal' && claimed.value.verdict === 'confirm' && typeof item.ticketProposalId === 'string'
+          ? { ticketConfirm: { botId: item.botId, proposalId: item.ticketProposalId } }
+          : {}),
+      },
     };
   }
 

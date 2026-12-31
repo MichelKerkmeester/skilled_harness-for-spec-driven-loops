@@ -20,12 +20,12 @@ import { FACTORY_APPROVE, HELPER, frontmatterOf, identifiedCheckout, RECIPE_DEFI
 
 const CHECKER = join(SCRIPTS, 'bot-check.cjs');
 // The factory's own recipes have a suite beside the factory's, so this gate holds in a copy without them.
-const SHIPPED = ['artifact-hand-off', 'ci-queue-worker', 'clickup-code-review', 'commit-reviewer', 'deep-loop-sweep', 'forgotten-promises', 'nightly-report', 'review-then-fix', 'scheduled-deep-review', 'watch-check'];
+const SHIPPED = ['artifact-hand-off', 'ci-queue-worker', 'clickup-code-review', 'commit-reviewer', 'deep-loop-sweep', 'forgotten-promises', 'meeting-tickets', 'nightly-report', 'review-then-fix', 'scheduled-deep-review', 'watch-check'];
 
 afterEach(() => cleanupTemp());
 
 describe('WF-13 every shipped recipe passes the checker', () => {
-  it('ships the ten general recipes, each with its plain-text definition and recipe.json and no markdown', () => {
+  it('ships the eleven general recipes, each with its plain-text definition and recipe.json and no markdown', () => {
     const onDisk = readdirSync(RECIPES, { withFileTypes: true })
       .filter((entry) => entry.isDirectory())
       .map((entry) => entry.name)

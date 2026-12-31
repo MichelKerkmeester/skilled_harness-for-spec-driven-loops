@@ -315,6 +315,7 @@ The setup offers these recipes and asks what each one needs to know. The [recipe
 | `artifact-hand-off` | An earlier step | A short update made from the file that step wrote |
 | `watch-check` | A number stays past your line | A short report that the watch fired |
 | `forgotten-promises` | Each morning | One row for each open promise or buried request in your exported threads |
+| `meeting-tickets` | Every 15 minutes | One proposed ClickUp ticket for each action your meeting notes assign, posted only after your confirm |
 
 Two more recipes, `scheduled-deep-review` and `deep-loop-sweep`, need the whole of [Skilled](https://github.com/{{SOURCE_REPO}}).
 

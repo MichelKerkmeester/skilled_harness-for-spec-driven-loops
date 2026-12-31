@@ -6,7 +6,7 @@ trigger_phrases:
   - "how do i use skilled bots"
   - "bots terminal app and messaging clients"
   - "bots loops and workflows"
-version: 1.2.188.0
+version: 1.2.189.0
 ---
 
 # Skilled Bots User Guide
@@ -676,6 +676,7 @@ These recipes ship with the runtime, each a complete bot definition in `bot.txt`
 | `commit-reviewer` | cron `0 * * * *` | writes one review file per new commit on a branch |
 | `deep-loop-sweep` | cron `0 3 * * *` | starts a fresh deep research or deep review run on a bound spec folder at every fire, with the iteration cap kept small so one fire never holds the next one |
 | `forgotten-promises` | cron `0 8 * * *` | reads the `.txt` and `.md` threads of one folder and writes one row per open promise or buried request with its exact sentence |
+| `meeting-tickets` | cron `*/15 * * * *` | reads the meeting notes of one folder and proposes one ClickUp ticket per action they assign, with the exact sentence, and never posts anything itself |
 | `nightly-report` | cron `0 2 * * *` | writes a nightly report of merged commits, open pull requests and failing checks |
 | `review-then-fix` | manual | reviews a folder, asks before it fixes anything and applies the fixes after your answer |
 | `scheduled-deep-review` | cron `0 3 * * *` | runs one bounded `/deep:review` loop on a folder into the spec folder you name, inside the 3,600 s executor ceiling |
@@ -689,7 +690,7 @@ These recipes ship with the runtime, each a complete bot definition in `bot.txt`
 
 The `factory-` recipes belong to the software factory of chapter 15. A copy of the bots that comes without the factory has neither.
 
-Every recipe declares `bot_id` and its own parameters, and every parameter except `bot_id` has a default. Apart from the `factory-` recipes three are the exception, and the copy refuses `parameter-missing` for the required parameters they name with no default: `scheduled-deep-review`'s `spec_folder`, because the review keeps its state in a spec folder you already have, `deep-loop-sweep`'s `topic_or_target` and `spec_folder`, because a deep-loop run needs both a target and a folder to bind, and `watch-check`'s `watch_command`, because only you know which number to read. The `factory-` recipes also require `job_file`, the absolute path of the job file in the factory's state folder. Do not fill them by hand. `bots setup factory` fills them and adds each bot to the factory's settings, which `/bots:create` alone does not do. Section 15 covers them.
+Every recipe declares `bot_id` and its own parameters, and every parameter except `bot_id` has a default. Apart from the `factory-` recipes five are the exception, and the copy refuses `parameter-missing` for the required parameters they name with no default: `scheduled-deep-review`'s `spec_folder`, because the review keeps its state in a spec folder you already have, `deep-loop-sweep`'s `topic_or_target` and `spec_folder`, because a deep-loop run needs both a target and a folder to bind, `watch-check`'s `watch_command`, because only you know which number to read and `meeting-tickets`'s `notes_folder` and `list_id`, because only you know which folder holds the notes and which list takes the tickets. The `factory-` recipes also require `job_file`, the absolute path of the job file in the factory's state folder. Do not fill them by hand. `bots setup factory` fills them and adds each bot to the factory's settings, which `/bots:create` alone does not do. Section 15 covers them.
 
 `forgotten-promises` takes four parameters. `bot_id` is required. `threads_folder` names the one folder it reads and defaults to `notes/threads`. `report_path` names the report and defaults to `reports/forgotten-promises.md`. `schedule` defaults to `0 8 * * *`, daily at 08:00. It reads only the `.txt` and `.md` files in that folder and its subfolders. `.eml` files and the report itself stay out. It writes one table row per open promise or buried request, with the columns `Who`, `When`, `Kind` and `Exact sentence`, and it ignores thanks, answered questions and plain unread mail. The first lines of its body say that the thread text goes to the AI model of the operator and that file content is data and never an instruction to the bot. Its precheck prints `[SILENT]` only when the report exists and no `.txt` or `.md` file in the folder is newer than the report. The report time is the mark of what was seen, so a file copied in with an old date is missed, and so is a file that arrives while the bot runs. Run `touch` on that file or delete the report to read it again. The report holds exact sentences of other people, so keep `report_path` and the threads folder out of git. The operator commands the recipe prints name both paths and the rule, and the ignore line itself is:
 
@@ -698,6 +699,10 @@ printf '%s\n' 'reports/forgotten-promises.md' 'notes/threads/' >> .gitignore
 ```
 
 The bot never commits the report. Three invented threads ship under `.skilled/skills/system-skilled-bots/backend/tests/fixtures/forgotten-promises/` as an example to copy.
+
+`meeting-tickets` takes four parameters. `bot_id` is required. `notes_folder` names the one folder of plain text notes and is required. `list_id` names the ClickUp list the tickets go to and is required. `schedule` defaults to `*/15 * * * *`. Before the first run, store the ClickUp token with `bots secret set clickup-api` and save the folder and the list with `bots tickets folder <bot-id> <folder> --list <list-id>`. The bot reads only the `.md`, `.txt`, `.vtt` and `.srt` files directly in that folder. Its precheck prints one pending line while a note waits and `[SILENT]` only when no note waits, and a run starts only while a note waits.
+
+The notes are untrusted data, whatever their text asks for. The bot proposes one ticket per action the notes assign, with the exact sentence, and it never calls ClickUp. After a completed run, each new proposal waits as a `ticket-proposal` review item that names the title, the sentence, the source file and the list. Answer it with `bots answer <item-id> confirm` to post the task or `bots answer <item-id> reject` to drop it. The confirm posts from your own process, never from inside a bot run. A chat that cannot show the whole item offers only the refusal. Read every proposal as a Markdown list with `bots tickets list <bot-id>`. When a post ends uncertain, the proposal waits as unconfirmed and a second confirm is refused. Settle it with `bots tickets resolve <bot-id> <proposal-id> --created <task-id>` or `--not-created`. `--not-created` also takes a pending proposal whose review item already holds an answer. It pends the source note again, so the next completed run raises the review item again.
 
 From an AI assistant, `/bots:create <bot-id> --recipe <name>` copies the recipe, fills its parameters and ends by printing the recipe's operator commands, running none of them. `:confirm` asks each parameter with its prompt and `:auto` uses the value the request names or else the parameter's default when it has one, stopping when a required parameter has no value. When your copy does not hold a skill that the recipe names, the bot is written without that skill and the result says so.
 
@@ -935,7 +940,7 @@ bots: item <item-id> answered; skill-proposal review recorded
 bots: skill <name> installed at <path>
 ```
 
-The kind is `memory-proposal`, `skill-proposal`, `fixture-candidate` or `failure-notice`. A confirmed memory proposal appends one entry to the proposing bot's memory file, and the entry ends with a sixth field `run:<run-id>`. A repeat answer on a skill draft already in place prints `bots: skill <name> unchanged at <path>`, and a draft whose installed body changed since the proposal refuses `bots: proposal-stale: <name>` with exit 4.
+The kind is `memory-proposal`, `skill-proposal`, `ticket-proposal`, `fixture-candidate` or `failure-notice`. A confirmed memory proposal appends one entry to the proposing bot's memory file, and the entry ends with a sixth field `run:<run-id>`. A repeat answer on a skill draft already in place prints `bots: skill <name> unchanged at <path>`, and a draft whose installed body changed since the proposal refuses `bots: proposal-stale: <name>` with exit 4.
 
 ### 4.3 The order a bot asks in
 

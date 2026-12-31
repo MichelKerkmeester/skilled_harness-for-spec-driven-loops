@@ -87,7 +87,7 @@ const OWNERS: Record<string, readonly string[]> = {
 };
 
 /** The verbs no route runs: the CLI or the screen owns them, so no asset may claim one. */
-const CLI_ONLY = ['secret', 'ui', 'intake', 'git-credential', 'gateway', 'host', 'steer', 'watch'];
+const CLI_ONLY = ['secret', 'ui', 'intake', 'git-credential', 'gateway', 'host', 'steer', 'watch', 'tickets'];
 
 /**
  * Whether the cloud verb is built in this checkout. The verb keeps its spec

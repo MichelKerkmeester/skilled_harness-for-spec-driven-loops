@@ -53,7 +53,7 @@
     "entities": [],
     "causal_summary": "Skilled Bots answers, runs on a schedule and works from a queue",
     "created_at": "2026-12-30T05:58:16Z",
-    "last_save_at": "2026-12-31T03:13:11.596Z",
+    "last_save_at": "2026-12-31T06:55:14.664Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -64,7 +64,7 @@
     "source_doc_hashes": {
       "spec.md": "ed6d7d7d7974a5666d7e2d2cea27a5744645a66710972a0eebcc1288f3e973f8"
     },
-    "last_active_child_id": "system-skilled-bots/016-rupert-upgrades-for-skilled/002-watches",
-    "last_active_at": "2026-12-31T00:30:37.381Z"
+    "last_active_child_id": "system-skilled-bots/016-rupert-upgrades-for-skilled/007-tickets-from-meeting-notes",
+    "last_active_at": "2026-12-31T06:55:14.664Z"
   }
 }

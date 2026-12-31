@@ -338,6 +338,18 @@ verbs:
   watch check <rule file>
                  read one JSON number and advance one watch rule; a quiet check
                  prints [SILENT], and a firing check prints its rule id and number
+  tickets folder <bot> <folder> [--list <list-id>]
+                 save the notes folder and the ClickUp list id of a bot in its state file
+  tickets check <bot>
+                 mark new or changed notes pending; a quiet check prints [SILENT]
+  tickets read <bot>
+                 print the pending notes as untrusted blocks with secrets redacted, read-only
+  tickets collect <bot> <file>
+                 judge a proposal list against the pending notes and move them to seen
+  tickets list <bot>
+                 print every proposal as a Markdown list, read-only
+  tickets resolve <bot> <proposal-id> (--created <task-id> | --not-created)
+                 settle one uncertain ClickUp call after the operator checked it
   runs [--json]
                  every run record newest first: when it was dispatched, the
                  repository, bot, run, exit, duration and cost, read-only

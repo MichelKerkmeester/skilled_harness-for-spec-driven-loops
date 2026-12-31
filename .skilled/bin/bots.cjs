@@ -360,6 +360,18 @@ const USAGE = [
   '  watch check <rule file>',
   '                 read one JSON number and advance one watch rule; a quiet check',
   '                 prints [SILENT], and a firing check prints its rule id and number',
+  '  tickets folder <bot> <folder> [--list <list-id>]',
+  '                 save the notes folder and the ClickUp list id of a bot in its state file',
+  '  tickets check <bot>',
+  '                 mark new or changed notes pending; a quiet check prints [SILENT]',
+  '  tickets read <bot>',
+  '                 print the pending notes as untrusted blocks with secrets redacted, read-only',
+  '  tickets collect <bot> <file>',
+  '                 judge a proposal list against the pending notes and move them to seen',
+  '  tickets list <bot>',
+  '                 print every proposal as a Markdown list, read-only',
+  '  tickets resolve <bot> <proposal-id> (--created <task-id> | --not-created)',
+  '                 settle one uncertain ClickUp call after the operator checked it',
   '  runs [--json]',
   '                 every run record newest first: when it was dispatched, the',
   '                 repository, bot, run, exit, duration and cost, read-only',
@@ -484,7 +496,7 @@ const VERB_ALIASES = Object.freeze([
 
 const COMMON_OPTIONS = ['repo', 'skilled-tree'];
 // Options that are switches and take no value.
-const FLAG_OPTIONS = new Set(['scheduled', 'rebuild', 'json', 'all', 'ready', 'full-access', 'ascii', 'bell', 'bell-failed', 'mouse', 'no-mouse', 'no-motion', 'download', 'version', 'follow', 'jsonl', 'list', 'transcript', 'check', 'remove', 'reset', 'delete', 'prune', 'nerd-font', 'answered', 'metered', 'history', 'acceptance', 'yes', 'dry-run', 'once', 'take-back', 'follow-up', 'give-role-back']);
+const FLAG_OPTIONS = new Set(['scheduled', 'rebuild', 'json', 'all', 'ready', 'full-access', 'ascii', 'bell', 'bell-failed', 'mouse', 'no-mouse', 'no-motion', 'download', 'version', 'follow', 'jsonl', 'list', 'transcript', 'check', 'remove', 'reset', 'delete', 'prune', 'nerd-font', 'answered', 'metered', 'history', 'acceptance', 'yes', 'dry-run', 'once', 'take-back', 'follow-up', 'give-role-back', 'not-created']);
 const SCHEDULE_ACTIONS = ['install', 'uninstall', 'preview'];
 // The form of a run id on the command line, the safe segment the runtime's state-root module accepts.
 const RUN_ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
@@ -594,6 +606,7 @@ const VERB_SPECS = {
   steer: { ids: 1, options: ['message', 'run-id', 'follow-up', 'conversation', 'json'] },
   routines: { ids: 0, options: ['json'] },
   watch: { ids: 2, options: [] },
+  tickets: { ids: 3, options: ['list', 'created', 'not-created'] },
   runs: { ids: 2, options: ['json', 'all'] },
   workflow: { ids: 1, options: ['json'] },
   ui: { ids: 0, options: ['ascii', 'bell', 'bell-failed', 'mouse', 'no-mouse', 'no-motion', 'theme', 'download', 'version', 'nerd-font', 'terminal'] },
@@ -603,7 +616,7 @@ const VERB_SPECS = {
 };
 // Verbs whose id is a bot, so identity and the state root come from that bot's installed job first.
 const ON_ONE_BOT = new Set(['run', 'enable', 'disable', 'pause', 'resume', 'stop', 'steer']);
-const KNOWN_OPTIONS = new Set([...COMMON_OPTIONS, ...ENQUEUE_OPTIONS, ...STATUS_OPTIONS, 'schedule-index', 'as', 'scope', 'expires', 'target', 'hold', 'shown', 'answers', 'bot', 'type', 'forget', 'role', 'secret', 'port', 'team', 'store', 'name', 'message', 'conversation', 'search', 'rename', 'older-than', 'tunnel', 'hostname', 'with', 'theme', 'terminal', 'explain', 'state', 'run-id', 'repeats', 'run', 'after', 'recipient', 'public-key', 'private-key', 'identity', 'server', 'file', ...FLAG_OPTIONS]);
+const KNOWN_OPTIONS = new Set([...COMMON_OPTIONS, ...ENQUEUE_OPTIONS, ...STATUS_OPTIONS, 'schedule-index', 'as', 'scope', 'expires', 'target', 'hold', 'shown', 'answers', 'bot', 'type', 'forget', 'role', 'secret', 'port', 'team', 'store', 'name', 'message', 'conversation', 'search', 'rename', 'older-than', 'tunnel', 'hostname', 'with', 'theme', 'terminal', 'explain', 'state', 'run-id', 'repeats', 'run', 'after', 'recipient', 'public-key', 'private-key', 'identity', 'server', 'file', 'created', 'not-created', ...FLAG_OPTIONS]);
 // The marker a bot schedule's job file sets, the renderer's SCHEDULED_FIRE_ENV. A schedule index
 // moves the schedule's slot accounting, so only the installed job may pass one.
 const SCHEDULED_FIRE_ENV = 'SKILLED_BOTS_SCHEDULED_FIRE';
@@ -1182,7 +1195,8 @@ function parseArgs(argv) {
     if (!optionsDone && token.startsWith('-') && !isStdoutName) {
       const name = token.startsWith('--') ? token.slice(2) : '';
       if (!KNOWN_OPTIONS.has(name)) return { error: `unknown option: ${token}` };
-      if (FLAG_OPTIONS.has(name)) {
+      // --list is a flag for chat, but tickets folder takes it as the ClickUp list id value.
+      if (FLAG_OPTIONS.has(name) && !(name === 'list' && positional[0] === 'tickets')) {
         options[name] = true;
         continue;
       }
@@ -1245,6 +1259,27 @@ function parseArgs(argv) {
     if (!ids[1]) return { error: 'watch check needs a rule file' };
     if (ids.length > 2) return { error: `unexpected argument: ${ids[2]}` };
     return { verb, id: ids[1], args: ['check'], options };
+  }
+  if (verb === 'tickets') {
+    const TICKET_ACTIONS = ['folder', 'check', 'read', 'collect', 'list', 'resolve'];
+    if (ids.length === 0 || !TICKET_ACTIONS.includes(ids[0])) return { error: `tickets needs ${TICKET_ACTIONS.join(' or ')}` };
+    const action = ids[0];
+    if (!ids[1]) return { error: `tickets ${action} needs a bot id` };
+    const misplaced = ['list', 'created', 'not-created'].find((name) => options[name] !== undefined
+      && !(action === 'folder' && name === 'list')
+      && !(action === 'resolve' && (name === 'created' || name === 'not-created')));
+    if (misplaced !== undefined) return { error: `tickets ${action} takes no --${misplaced}` };
+    if (action === 'folder' || action === 'collect' || action === 'resolve') {
+      if (!ids[2]) return { error: `tickets ${action} needs ${action === 'folder' ? 'a folder path' : action === 'collect' ? 'a proposal file' : 'a proposal id'}` };
+      if (ids.length > 3) return { error: `unexpected argument: ${ids[3]}` };
+      if (action === 'resolve') {
+        if (options.created === undefined && options['not-created'] !== true) return { error: 'tickets resolve needs --created <task-id> or --not-created' };
+        if (options.created !== undefined && options['not-created'] === true) return { error: 'tickets resolve takes --created or --not-created, not both' };
+      }
+      return { verb, id: ids[1], args: [action, ids[2]], options };
+    }
+    if (ids.length > 2) return { error: `unexpected argument: ${ids[2]}` };
+    return { verb, id: ids[1], args: [action], options };
   }
   if (verb === 'skill') {
     if (ids.length === 0) return { error: `skill needs ${SKILL_ACTIONS.join(' or ')}` };
@@ -1767,7 +1802,7 @@ function wholeNumber(value) {
   return /^[0-9]+$/.test(value) ? Number(value) : Number.NaN;
 }
 
-function answerVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv) {
+async function answerVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv) {
   if (parsed.options['take-back'] === true) return takeBackVerb(rt, parsed, checkoutRoot, resolveEnv);
   // A target that does not read is a mistyped call, so it is a usage refusal before anything is read or written.
   if (parsed.options.target !== undefined) {
@@ -1806,6 +1841,25 @@ function answerVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv) {
   }
   const { status, requestId, itemId } = result.value;
   const grant = result.value.grant;
+  // A confirmed ticket proposal posts to ClickUp here, in the operator process, after the yes and
+  // never in a bot run. The answer itself has already landed, so a failed post is reported next to it.
+  let ticketOutcome = null;
+  if (result.value.ticketConfirm !== undefined) {
+    const confirmContext = rt.runner.resolveBotContext({ checkoutRoot, skilledTree, env: resolveEnv });
+    if (!confirmContext.ok) {
+      writeRefusal(process.stderr, rt, confirmContext, parsed.options.json === true);
+      return rt.runner.EXIT_CODES.refused;
+    }
+    const tickets = await runtimeModule('ticket-proposals');
+    ticketOutcome = await tickets.confirmTicketProposal({
+      stateRoot: confirmContext.value.stateRoot,
+      identity: confirmContext.value.identity,
+      botId: result.value.ticketConfirm.botId,
+      proposalId: result.value.ticketConfirm.proposalId,
+      env: process.env,
+      fetch: globalThis.fetch,
+    });
+  }
   if (parsed.options.json === true) {
     // The grant row has the shape grants list --json prints, and the skill names where it landed.
     const skill = result.value.installedSkill;
@@ -1818,8 +1872,11 @@ function answerVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv) {
       // A grant names the one action or the one place it covers. A bypass covers neither.
       grant: grant === undefined ? null : { grantId: grant.grantId, botId: grant.botId, kind: grant.kind, grantedBy: grant.grantedBy, grantedAt: grant.grantedAt, expiresAt: grant.expiresAt, covers: grant.covers ?? null, action: grant.action ?? null, ...(grant.target === undefined ? {} : { target: grant.target }) },
       installedSkill: skill === undefined ? null : { name: skill.name, status: skill.status, path: skill.path },
+      ticket: ticketOutcome === null ? null : ticketOutcome.ok
+        ? { status: ticketOutcome.value.status, taskId: ticketOutcome.value.taskId }
+        : { reason: ticketOutcome.reason, detail: ticketOutcome.detail ?? null },
     })}\n`);
-    return 0;
+    return ticketOutcome !== null && !ticketOutcome.ok ? rt.runner.EXIT_CODES.refused : 0;
   }
   // A bypass names the kinds it leaves asking, a grant for a place names where it reaches, and one for an action
   // says under its line which action that is.
@@ -1832,6 +1889,16 @@ function answerVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv) {
     // A confirmed skill proposal lands as a skill, so the line names the file the loader now reads.
     const skill = result.value.installedSkill;
     if (skill !== undefined) process.stdout.write(`bots: skill ${skill.name} ${skill.status} at ${skill.path}\n`);
+    if (ticketOutcome !== null) {
+      if (ticketOutcome.ok) {
+        process.stdout.write(ticketOutcome.value.status === 'created'
+          ? `bots: ticket ${result.value.ticketConfirm.proposalId} created as ClickUp task ${ticketOutcome.value.taskId}\n`
+          : `bots: ticket ${result.value.ticketConfirm.proposalId} already open as ClickUp task ${ticketOutcome.value.taskId}; no task was posted\n`);
+      } else {
+        process.stderr.write(`bots: tickets: ${ticketOutcome.reason}${ticketOutcome.detail === undefined ? '' : `: ${ticketOutcome.detail}`}\n`);
+        return rt.runner.EXIT_CODES.refused;
+      }
+    }
     return 0;
   }
   const sent = status === 'duplicate' ? 'duplicate: already queued' : 'enqueued';
@@ -6412,6 +6479,62 @@ async function watchVerb(rt, parsed, checkoutRoot, context) {
   return rt.runner.EXIT_CODES.completed;
 }
 
+async function ticketsVerb(rt, parsed, checkoutRoot, context) {
+  const tickets = await runtimeModule('ticket-proposals');
+  const { stateRoot, identity } = context;
+  const botId = parsed.id;
+  const action = parsed.args[0];
+  const refuse = (result) => {
+    const line = result.reason === 'tickets-folder-unset'
+      ? `bots: tickets: ${result.detail}`
+      : `bots: tickets: ${result.reason}${result.detail === undefined ? '' : `: ${result.detail}`}`;
+    process.stderr.write(`${line}\n`);
+    return rt.runner.EXIT_CODES.refused;
+  };
+  if (action === 'folder') {
+    const folder = path.resolve(process.cwd(), parsed.args[1]);
+    const listId = parsed.options.list === undefined ? null : parsed.options.list;
+    const result = tickets.setTicketFolder(stateRoot, identity, botId, folder, listId);
+    if (!result.ok) return refuse(result);
+    process.stdout.write(`bots: tickets: folder ${folder} saved for ${botId}${listId === null ? '' : ` with list ${listId}`}\n`);
+    return rt.runner.EXIT_CODES.completed;
+  }
+  if (action === 'check') {
+    const result = tickets.checkTickets(stateRoot, identity, botId);
+    if (!result.ok) return refuse(result);
+    process.stdout.write(`${result.value.line}\n`);
+    return rt.runner.EXIT_CODES.completed;
+  }
+  if (action === 'read' || action === 'collect') {
+    const dispatch = await runtimeModule('dispatch');
+    const known = dispatch.collectAllKnownSecrets(process.env, checkoutRoot, stateRoot, identity);
+    if (!known.ok) return refuse(known);
+    if (action === 'read') {
+      const result = tickets.readTicketNotes(stateRoot, identity, botId, known.value);
+      if (!result.ok) return refuse(result);
+      process.stdout.write(result.value.text === '' ? `bots: tickets: no pending notes for ${botId}\n` : `${result.value.text}\n`);
+      return rt.runner.EXIT_CODES.completed;
+    }
+    const filePath = path.resolve(process.cwd(), parsed.args[1]);
+    const result = tickets.collectTicketProposals({ stateRoot, identity, botId, filePath, known: known.value });
+    if (!result.ok) return refuse(result);
+    process.stdout.write(`bots: tickets: ${result.value.proposed} proposals collected for ${botId}${result.value.dropped === 0 ? '' : `, ${result.value.dropped} duplicates dropped`}\n`);
+    return rt.runner.EXIT_CODES.completed;
+  }
+  if (action === 'list') {
+    const read = tickets.readTicketState(stateRoot, identity, botId);
+    if (!read.ok) return refuse(read);
+    const text = read.value === null ? '' : tickets.listTicketProposalsAsMarkdown(read.value);
+    process.stdout.write(text === '' ? `bots: tickets: no proposals for ${botId}\n` : `${text}\n`);
+    return rt.runner.EXIT_CODES.completed;
+  }
+  const decision = parsed.options['not-created'] === true ? { notCreated: true } : { created: parsed.options.created };
+  const result = tickets.resolveTicketProposal(stateRoot, identity, botId, parsed.args[1], decision);
+  if (!result.ok) return refuse(result);
+  process.stdout.write(`bots: tickets: proposal ${parsed.args[1]} ${result.value.status === 'created' ? `marked created as task ${result.value.taskId}` : 'back to pending; its note waits again, so the next run raises the review item'}\n`);
+  return rt.runner.EXIT_CODES.completed;
+}
+
 async function main(argv) {
   usageArgv = jsonRequested(argv) ? argv : null;
   // The setup bar runs before the parser, so no form of it is measured against usage first.
@@ -6551,6 +6674,13 @@ async function main(argv) {
     process.stderr.write('bots: child-write-refused: secret runs no write inside a bot run\n');
     return 2;
   }
+  // The tickets write forms save a folder, mark notes pending, collect proposals or resolve a
+  // call, so none runs inside a bot run. read and list are reads and stay open. The precheck and
+  // the postcheck of a run start check and collect in a child that carries no run marker.
+  if (parsed.verb === 'tickets' && ['folder', 'check', 'collect', 'resolve'].includes(parsed.args[0]) && isBotChild(process.env)) {
+    process.stderr.write('bots: child-write-refused: tickets runs no write inside a bot run\n');
+    return 2;
+  }
   if (parsed.verb === 'run' && parsed.options['schedule-index'] !== undefined && process.env[SCHEDULED_FIRE_ENV] !== '1') {
     return usageExit('--schedule-index is passed only by the installed schedule; run the bot without it');
   }
@@ -6602,8 +6732,8 @@ async function main(argv) {
   // job, never the shell's, so the switches it writes, the records it reads and the requests it
   // queues are the ones the jobs see. A verb on one bot reads that bot's job first; the rest read
   // the drain job's, which consumes the queue. A run still executes under the shell's environment.
-  const watchPins = parsed.verb === 'watch' && Boolean(process.env[PINNED_IDENTITY_ENV]?.trim() || process.env[PINNED_STATE_ROOT_ENV]?.trim());
-  const resolveEnv = watchPins
+  const ownPins = (parsed.verb === 'watch' || parsed.verb === 'tickets') && Boolean(process.env[PINNED_IDENTITY_ENV]?.trim() || process.env[PINNED_STATE_ROOT_ENV]?.trim());
+  const resolveEnv = ownPins
     ? process.env
     : rt.installer.jobEnv({ checkoutRoot, botId: ON_ONE_BOT.has(parsed.verb) ? parsed.id : rt.installer.DRAIN_ID });
   const env = process.env;
@@ -6691,6 +6821,7 @@ async function main(argv) {
   }
   const { stateRoot, identity } = context.value;
   if (parsed.verb === 'watch') return watchVerb(rt, parsed, checkoutRoot, context.value);
+  if (parsed.verb === 'tickets') return ticketsVerb(rt, parsed, checkoutRoot, context.value);
 
   // The drain job, a channel listener's job and a service job have no bot definition, so enable and disable act on the job alone.
   const isJobOnly = !rt.installer.isBotId(parsed.id);

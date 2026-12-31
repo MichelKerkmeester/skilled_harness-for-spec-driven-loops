@@ -1,18 +1,21 @@
 {
+  "level": "2",
   "specFolder": "system-skilled-bots/016-rupert-upgrades-for-skilled/007-tickets-from-meeting-notes",
   "description": "Phase 7: tickets-from-meeting-notes",
   "keywords": [
     "phase",
     "tickets-from-meeting-notes"
   ],
-  "lastUpdated": "2026-12-30T07:02:19.649Z",
+  "lastUpdated": "2026-12-31T04:30:21.330Z",
   "specId": "007",
   "folderSlug": "tickets-from-meeting-notes",
   "parentChain": [
     "system-skilled-bots",
     "016-rupert-upgrades-for-skilled"
   ],
-  "memorySequence": 0,
-  "memoryNameHistory": [],
-  "level": "2"
+  "memorySequence": 2,
+  "memoryNameHistory": [
+    "31-12-26_04-17__the-backend-suite-is-green-again-on-main-github.md",
+    "31-12-26_05-30__the-first-build-of-the-meeting-tickets-passes-its.md"
+  ]
 }

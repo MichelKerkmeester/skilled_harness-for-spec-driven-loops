@@ -6,7 +6,7 @@ trigger_phrases:
   - "bot recipes"
   - "bots create --recipe"
   - "scheduled deep review recipe"
-version: 1.0.14.0
+version: 1.0.15.0
 ---
 
 # system-skilled-bots / assets / recipes
@@ -31,6 +31,7 @@ A recipe is copied when a bot is created. The copy replaces every `{{token}}` wi
 | `commit-reviewer` | cron `0 * * * *` | Writes one review file per new commit on a branch. | `bots secret set github-token`, `bots schedule install <bot-id>`, `bots enable <bot-id>` |
 | `deep-loop-sweep` | cron `0 3 * * *` | Starts a fresh deep research or deep review run on a bound spec folder at every fire, with the iteration cap kept small so one fire never holds the next one. | `bots schedule install <bot-id>`, `bots enable <bot-id>`, `bots run <bot-id>` |
 | `forgotten-promises` | cron `0 8 * * *` | Reads the `.txt` and `.md` threads of one folder and writes one row per open promise or buried request, with its exact sentence. | `bots run <bot-id>`, `bots schedule install <bot-id>`, `bots enable <bot-id>`, `bots status` |
+| `meeting-tickets` | cron `*/15 * * * *` | Reads the meeting notes of one folder and proposes one ClickUp ticket per action they assign, with the exact sentence. It never posts anything itself. | `bots secret set clickup-api`, `bots tickets folder <bot-id> <folder> --list <list-id>`, `bots schedule install <bot-id>`, `bots enable <bot-id>`, `bots status` |
 | `nightly-report` | cron `0 2 * * *` | Writes a nightly report of merged commits, open pull requests and failing checks. | `bots schedule install <bot-id>`, `bots enable <bot-id>`, `bots status` |
 | `review-then-fix` | manual | Reviews a folder, asks before it fixes anything and applies the fixes after your answer. | `bots run <bot-id>`, `bots inbox`, `bots answer <item-id> yes --scope once`, `bots drain` |
 | `scheduled-deep-review` | cron `0 3 * * *` | Runs one `/deep:review` loop on a folder into the spec folder you name, capped at a few iterations so it ends inside the 3,600 s executor ceiling. | `bots schedule install <bot-id>`, `bots enable <bot-id>`, `bots status` |
@@ -51,6 +52,8 @@ A design check starts when a ClickUp task with the tag of `parity` arrives in it
 Each cron expression is that recipe's default. A create run that supplies its own `schedule` value replaces it.
 
 `watch-check` starts with `record: true`. Save the rule block from the filled `BOT.md` as `bots/<bot-id>/watch.json` before the first run. Every check stays silent while `record` is true. Read a few recorded samples, then set `record` to false when the thresholds are right. Its default schedule is 15 minutes, which is the shortest schedule the runner allows.
+
+`meeting-tickets` needs two setup steps before its first run. Store the ClickUp token with `bots secret set clickup-api`. Save the notes folder and the list id with `bots tickets folder <bot-id> <folder> --list <list-id>`. The notes are plain text files in one folder. The bot only proposes a ticket. It never calls ClickUp. After a completed run, answer each proposal with `bots answer <item-id> confirm` or `bots answer <item-id> reject`. A confirm posts the task from your own process. Read the proposals any time with `bots tickets list <bot-id>`. When a post ends uncertain, settle it with `bots tickets resolve <bot-id> <proposal-id> --created <task-id>` or `--not-created`.
 
 `clickup-code-review`, `review-then-fix`, `scheduled-deep-review`, `factory-fix`, `factory-parity` and `factory-review` declare `isolation: worktree`, and the others declare `isolation: shared`. `clickup-code-review` acts on ClickUp text it does not control, `review-then-fix` edits code and `scheduled-deep-review` writes a whole review packet, so each runs in a numbered worktree of its own instead of your checkout. `factory-fix`, `factory-parity` and `factory-review` run in a tree made at the commit the factory names in the request. What such a run writes stays in that tree, and the run record names the tree's path and branch when the run keeps it.
 

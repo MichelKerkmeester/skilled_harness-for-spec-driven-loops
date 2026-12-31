@@ -78,6 +78,8 @@ export interface IdentityStatePaths {
   spendWindows: string;
   /** Per-bot memory files, made owner-only by the first append and never by a read. */
   memory: string;
+  /** One ticket state file per bot, made owner-only by its writer on first write and never by a read. */
+  tickets: string;
   /** The vault's index, lock and value files, owner-only so no other OS user reads a stored value. */
   secrets: string;
   /** Skill drafts awaiting review, one folder per run id, made owner-only by their writer and never by a read. */
@@ -153,6 +155,7 @@ export function identityStatePaths(stateRoot: string, identity: string): Identit
     watches: join(base, 'watches'),
     spendWindows: join(base, 'spend-windows'),
     memory: join(base, 'memory'),
+    tickets: join(base, 'tickets'),
     secrets: join(base, 'secrets'),
     proposals: join(base, 'proposals'),
     conversations: join(base, 'conversations'),

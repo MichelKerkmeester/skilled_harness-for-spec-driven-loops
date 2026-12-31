@@ -16,15 +16,17 @@
 // its own checkout, state root and HOME, so the cases are order independent.
 
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, appendFileSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { listNeedsYouItems } from '../lib/needs-you.js';
 import { readRunRecord } from '../lib/run-record.js';
 import { setSecret } from '../lib/secrets.js';
 import { identityStatePaths } from '../lib/state-root.js';
-import { BOTS_CLI, botWorld, filesUnder, IDENTITY, stubReceipt } from './runner-support.js';
+import { readTicketState } from '../lib/ticket-proposals.js';
+import { BOTS_CLI, botWorld, filesUnder, IDENTITY, runCli, stubReceipt } from './runner-support.js';
 import { cleanupTemp, isolatedEnv, tempDir } from './support.js';
 
 import type { RunRecord } from '../lib/run-record.js';
@@ -61,6 +63,11 @@ const DECLARED_SECRET = /^secrets:\s*([a-z0-9][a-z0-9-]*)\s*$/m;
 const PRECHECK_FILE = /^precheck:\s*test -f "([^"]+)"\s*$/m;
 const WATCH_PRECHECK = /^precheck:\s*"node \.skilled\/bin\/bots\.cjs watch check ([^"]+)"\s*$/m;
 const WATCH_RULE = /<!-- WATCH-RULE\n([\s\S]*?)\n-->/;
+// meeting-tickets runs `bots tickets check` as its precheck and `bots tickets collect` as its
+// postcheck, so its world needs the same wrapper, a notes folder with one pending note, the
+// ticket state the operator commands write and the one proposal the run itself writes.
+const TICKETS_PRECHECK = /^precheck:\s*"node \.skilled\/bin\/bots\.cjs tickets check ([^" ]+)[^"]*"\s*$/m;
+const TICKETS_POSTCHECK = /^postcheck:\s*"node \.skilled\/bin\/bots\.cjs tickets collect ([^"]+) (\S+)"\s*$/m;
 // The same definition of a workflow-starting recipe the gate uses, so a recipe
 // that starts a deep-loop workflow is admitted here under the rule it was
 // authored for.
@@ -291,7 +298,7 @@ function samplesOf(name: string): Record<string, string> {
  * references, and the secret it declares. Each is read from the filled
  * definition, so a recipe that grows one needs no edit here.
  */
-function prepareWorld(world: BotWorld, definition: string): void {
+function prepareWorld(world: BotWorld, definition: string, samples: Record<string, string>): void {
   const precheck = PRECHECK_FILE.exec(definition);
   if (precheck !== null) {
     const path = join(world.checkoutRoot, precheck[1] as string);
@@ -308,6 +315,24 @@ function prepareWorld(world: BotWorld, definition: string): void {
     const wrapper = join(world.checkoutRoot, '.skilled', 'bin', 'bots.cjs');
     mkdirSync(resolve(wrapper, '..'), { recursive: true });
     writeFileSync(wrapper, `const { spawnSync } = require('node:child_process');\nconst run = spawnSync(process.execPath, [${JSON.stringify(BOTS_CLI)}, ...process.argv.slice(2), '--repo', ${JSON.stringify(world.checkoutRoot)}, '--skilled-tree', ${JSON.stringify(world.skilledTree)}], { stdio: 'inherit', env: process.env });\nprocess.exit(run.status ?? 1);\n`);
+  }
+  const tickets = TICKETS_PRECHECK.exec(definition);
+  if (tickets !== null) {
+    const postcheck = TICKETS_POSTCHECK.exec(definition);
+    if (postcheck === null) throw new Error('the tickets recipe names no collect postcheck');
+    const botId = tickets[1] as string;
+    const wrapper = join(world.checkoutRoot, '.skilled', 'bin', 'bots.cjs');
+    mkdirSync(resolve(wrapper, '..'), { recursive: true });
+    writeFileSync(wrapper, `const { spawnSync } = require('node:child_process');\nconst run = spawnSync(process.execPath, [${JSON.stringify(BOTS_CLI)}, ...process.argv.slice(2), '--repo', ${JSON.stringify(world.checkoutRoot)}, '--skilled-tree', ${JSON.stringify(world.skilledTree)}], { stdio: 'inherit', env: process.env });\nprocess.exit(run.status ?? 1);\n`);
+    const notesFolder = join(world.checkoutRoot, samples.notes_folder as string);
+    mkdirSync(notesFolder, { recursive: true });
+    writeFileSync(join(notesFolder, 'standup.md'), '# Standup\n\nMara will send the final column list by Friday.\n');
+    // The setup step the recipe prints, run once here so the state file is the one an operator wrote.
+    const folder = runCli(world, ['tickets', 'folder', botId, notesFolder, '--list', samples.list_id as string]);
+    if (folder.status !== 0) throw new Error(`the tickets folder setup failed: ${folder.stderr}`);
+    // The precheck removes a proposal file an earlier run left behind, so the one proposal the
+    // postcheck collects is written by the run itself, through a stub directive in the filled body.
+    appendFileSync(join(world.checkoutRoot, 'bots', botId, FILLED_DEFINITION), `STUB:write=${postcheck[2] as string}|[{"title":"Send the column list","sentence":"Mara will send the final column list by Friday.","source":"standup.md"}]\n`);
   }
   for (const found of definition.matchAll(SKILL_REFERENCE)) {
     const path = join(world.skilledTree, '.skilled', 'skills', ...(found[1] as string).split('/'), 'SKILL.md');
@@ -408,7 +433,7 @@ async function smoke(name: string, forced?: NetworkMode): Promise<SmokeRun> {
   const path = join(world.checkoutRoot, 'bots', botId, FILLED_DEFINITION);
   if (!existsSync(path)) throw new Error(`the fill of ${name} wrote no ${path}`);
   const definition = readFileSync(path, 'utf8');
-  prepareWorld(world, definition);
+  prepareWorld(world, definition, samples);
 
   const input = { checkoutRoot: world.checkoutRoot, skilledTree: world.skilledTree, botId, env: world.env };
   const argv = wrapped(mode, ['--import', 'tsx', CHILD, JSON.stringify(input)]);
@@ -587,6 +612,16 @@ describe('every shipped recipe survives one run through the stub', () => {
     expect(existsSync(run.outcome.recordPath as string), `${name}: ${run.outcome.recordPath}`).toBe(true);
     expect(run.record.posture.executorKind, name).toBe(declaredRuntime(run.definition));
     expect(stubReceipt(run.world, run.outcome.runId as string), name).not.toBeNull();
+
+    // A recipe without the tickets commands keeps no ticket state file, so an old bot pays nothing for the verb.
+    if (TICKETS_PRECHECK.exec(run.definition) === null) {
+      expect(existsSync(join(identityStatePaths(run.world.stateRoot, IDENTITY).tickets, `${run.botId}.json`)), name).toBe(false);
+    } else {
+      // This world stores no ClickUp secret, so the proposal waits in the state file and raises no review item.
+      const state = readTicketState(run.world.stateRoot, IDENTITY, run.botId);
+      expect(state.ok && state.value?.proposals.map((proposal) => [proposal.status, proposal.itemId]), name).toEqual([['pending', null]]);
+      expect(listNeedsYouItems(run.world.stateRoot, IDENTITY).items, name).toEqual([]);
+    }
 
     // A recipe is held to every condition its own body carries, in the one run
     // it was given, so a recipe matching two conditions still runs once.

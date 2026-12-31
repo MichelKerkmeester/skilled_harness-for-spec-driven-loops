@@ -5,7 +5,7 @@ trigger_phrases:
   - "skilled-bot-execution feature catalog"
   - "bot execution features"
   - "bot execution inventory"
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # skilled-bot-execution: Feature Catalog
@@ -226,7 +226,7 @@ Parks a run that needs a human decision as an item under the user-level state ro
 
 #### Current Reality
 
-A child that prints `[NEEDS-DECISION] ` parks: the runner writes one item with the question and options and ends the run at exit 5. Up to eight blocks park as one batch item and a batch that holds an approval block or a fixed factory question parks nothing. Item state is derived on read, and items expire after seven days by default. An open decision item, a damaged item that may be the bot's or an unlistable folder holds the bot's later runs, while a review item and a failure notice hold no bot. The kinds are `decision`, `memory-proposal`, `skill-proposal`, `failure-notice` and `fixture-candidate`.
+A child that prints `[NEEDS-DECISION] ` parks: the runner writes one item with the question and options and ends the run at exit 5. Up to eight blocks park as one batch item and a batch that holds an approval block or a fixed factory question parks nothing. Item state is derived on read, and items expire after seven days by default. An open decision item, a damaged item that may be the bot's or an unlistable folder holds the bot's later runs, while a review item and a failure notice hold no bot. The kinds are `decision`, `memory-proposal`, `skill-proposal`, `ticket-proposal`, `failure-notice` and `fixture-candidate`.
 
 #### Source Files
 
@@ -247,6 +247,22 @@ Records the operator's answer on a needs-you item and queues one resume request 
 #### Source Files
 
 See [`operator-loop/needs-you-answer.md`](operator-loop/needs-you-answer.md) for the write order and the resumed run, with full implementation and test file listings.
+
+---
+
+### Ticket proposals
+
+#### Description
+
+Turns the plain text meeting notes of one folder into proposed ClickUp tickets that the operator confirms one by one.
+
+#### Current Reality
+
+The `meeting-tickets` recipe builds the bot and `bots tickets` holds its six subverbs. The check starts a run only while a note waits, the bot reads the notes as untrusted data and the collect refuses a proposal whose sentence does not stand word for word in its note. Each new proposal waits as a `ticket-proposal` item when the list id and the `clickup-api` secret exist, and otherwise `bots tickets list` prints it. Only the operator's confirm posts the task, from the operator's own process, and an uncertain post is never sent twice.
+
+#### Source Files
+
+See [`operator-loop/ticket-proposals.md`](operator-loop/ticket-proposals.md) for the scan, the judgment and the post, with full implementation and test file listings.
 
 ---
 

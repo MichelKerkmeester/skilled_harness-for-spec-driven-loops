@@ -1,7 +1,7 @@
 ---
 title: "skilled-bot-execution: Manual Testing Playbook"
 description: "Operator index for the skilled-bot-execution mode: running, queueing and draining a bot, answering its questions, chatting with it, linking a channel, and what a run can reach."
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # skilled-bot-execution: Manual Testing Playbook
@@ -71,9 +71,9 @@ Each scenario stands in one file with its prompt, its commands and its expected 
 
 ---
 
-## 7. MANUAL RUN (`BOT-012..BOT-015`, `BOT-092`, `BOT-197`, `BOT-359`, `BOT-361`, `BOT-363`)
+## 7. MANUAL RUN (`BOT-012..BOT-015`, `BOT-092`, `BOT-197`, `BOT-359`, `BOT-361`, `BOT-363`, `BOT-365`)
 
-Nine scenarios on `bots run` by hand: a clean completion, a timeout, a timed-out run whose helper processes all end, a run that parks on a question and the answer that resumes it. BOT-197 checks an answer whose resume request was quarantined. BOT-359 follows one conversation in which a person runs a bot, answers its question and sees the end. BOT-361 checks that a resumed run which starts cold reads the last words of the run that asked. BOT-363 checks a watch that lets a run start only when a reading stays past its threshold.
+Ten scenarios on `bots run` by hand: a clean completion, a timeout, a timed-out run whose helper processes all end, a run that parks on a question and the answer that resumes it. BOT-197 checks an answer whose resume request was quarantined. BOT-359 follows one conversation in which a person runs a bot, answers its question and sees the end. BOT-361 checks that a resumed run which starts cold reads the last words of the run that asked. BOT-363 checks a watch that lets a run start only when a reading stays past its threshold. BOT-365 checks that meeting notes become proposed tickets and that nothing is posted.
 
 ### BOT-012 | A manual run completes and leaves one record
 
@@ -192,6 +192,19 @@ Expected signals: the record-only check prints `[SILENT]` with exit 0 and an arm
 
 #### Test Execution
 > **Feature File:** [BOT-363](manual-run/watch-check-gates-a-run.md)
+
+### BOT-365 | Meeting notes become proposed tickets only after a confirm
+
+#### Description
+Verify the notes of one folder become proposed tickets word for word, nothing is posted and the write subverbs refuse inside a bot run.
+
+#### Scenario Contract
+Prompt: `Turn the actions in my meeting notes into ClickUp tickets I confirm one by one.`
+
+Expected signals: the empty check prints `[SILENT]`, the check after a new note prints one pending note, the bad collect exits 4 with `tickets-sentence-mismatch` and the note stays pending, the good collect exits 0, the list prints one checkbox line, and the four write subverbs exit 2 inside a bot run while the read exits 0.
+
+#### Test Execution
+> **Feature File:** [BOT-365](manual-run/meeting-notes-become-tickets.md)
 
 ---
 
@@ -1299,6 +1312,8 @@ The runtime's automated suites cover the same behavior with stubbed hosts.
 | `.skilled/skills/system-skilled-bots/backend/tests/resume.vitest.ts` | The last words of the parked run in a cold resume and the memory facts of the answer moment | BOT-361, BOT-368 |
 | `.skilled/skills/system-skilled-bots/backend/tests/watch.vitest.ts` | The watch rule, its states and its state file | BOT-363 |
 | `.skilled/skills/system-skilled-bots/backend/tests/cli-watch.vitest.ts` | The exit codes of `bots watch check` and its use as a precheck | BOT-363 |
+| `.skilled/skills/system-skilled-bots/backend/tests/ticket-proposals.vitest.ts` | The scan, the collect refusals, the read and the ClickUp states of `bots tickets` | BOT-365 |
+| `.skilled/skills/system-skilled-bots/backend/tests/cli-tickets.vitest.ts` | The child refusal of `bots tickets` and one whole run | BOT-365 |
 | `.skilled/skills/system-skilled-bots/backend/tests/isolation.vitest.ts` | Bot worktrees | BOT-016 |
 | `.skilled/skills/system-skilled-bots/backend/tests/delivery.vitest.ts` | Delivery claims and states | BOT-017 |
 | `.skilled/skills/system-skilled-bots/backend/tests/dedupe.vitest.ts` | Duplicate events and drains | BOT-018 |
@@ -1448,4 +1463,5 @@ The feature inventory of this mode lives in [`../feature-catalog/feature-catalog
 | BOT-362 | Quiet hours hold a notice and a repeat window tells the same news once | Worktree And Delivery | [BOT-362](worktree-and-delivery/quiet-hours-and-repeat-window.md) | [run-delivery](../feature-catalog/operator-loop/run-delivery.md) |
 | BOT-363 | A watch check gates a run on a reading | Manual Run | [BOT-363](manual-run/watch-check-gates-a-run.md) | [watch-check](../feature-catalog/runs/watch-check.md) |
 | BOT-364 | An old stored secret gets a readiness note and never its value | Vault | [BOT-364](vault/old-secret-notice.md) | [secret-vault](../feature-catalog/vault/secret-vault.md) |
+| BOT-365 | Meeting notes become proposed tickets only after a confirm | Manual Run | [BOT-365](manual-run/meeting-notes-become-tickets.md) | [ticket-proposals](../feature-catalog/operator-loop/ticket-proposals.md) |
 | BOT-368 | A resumed run reads the facts of now | Memory | [BOT-368](memory/resumed-run-reads-newer-memory.md) | [bot-memory](../feature-catalog/memory/bot-memory.md) |

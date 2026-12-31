@@ -5,7 +5,7 @@ trigger_phrases:
   - "skilled-bot-scheduling feature catalog"
   - "bot scheduling features"
   - "bot scheduling inventory"
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # skilled-bot-scheduling: Feature Catalog
@@ -74,7 +74,7 @@ See [`scheduling/missed-slot-accounting.md`](scheduling/missed-slot-accounting.m
 
 #### Description
 
-Runs an update of a Docker host to a proof and puts the old version back when the proof does not come.
+Runs a server update to a proof and puts the old image and the old checkout back by itself when the window of watch ends without the proofs.
 
 #### Current Reality
 

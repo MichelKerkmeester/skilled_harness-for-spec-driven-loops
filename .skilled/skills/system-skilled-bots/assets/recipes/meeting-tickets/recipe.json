@@ -1,0 +1,43 @@
+{
+  "name": "meeting-tickets",
+  "version": "1.0.0.0",
+  "summary": "Reads plain text meeting notes from one folder and proposes one ClickUp ticket per action, each with its source sentence, for the operator to confirm.",
+  "parameters": [
+    {
+      "name": "bot_id",
+      "prompt": "Bot id: lowercase letters, digits and hyphens",
+      "required": true
+    },
+    {
+      "name": "notes_folder",
+      "prompt": "The folder that holds the meeting notes, relative to the repository root",
+      "required": true
+    },
+    {
+      "name": "list_id",
+      "prompt": "The ClickUp list id the confirmed tickets go to",
+      "required": true
+    },
+    {
+      "name": "schedule",
+      "prompt": "When it checks, as a five-field cron expression that fires at most every 15 minutes",
+      "required": false
+    }
+  ],
+  "defaults": {
+    "schedule": "*/15 * * * *"
+  },
+  "samples": {
+    "bot_id": "meeting-tickets",
+    "notes_folder": "notes/meeting",
+    "list_id": "12345678",
+    "schedule": "*/15 * * * *"
+  },
+  "commands": [
+    "bots secret set clickup-api # paste the ClickUp API token when it asks; it stays in the vault and is never printed",
+    "bots tickets folder {{bot_id}} {{notes_folder}} --list {{list_id}}",
+    "bots schedule install {{bot_id}}",
+    "bots enable {{bot_id}}",
+    "bots status"
+  ]
+}

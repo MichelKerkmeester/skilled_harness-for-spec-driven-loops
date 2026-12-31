@@ -76,7 +76,7 @@ export function isAnswerOrigin(value: unknown): value is AnswerOrigin {
  * The review kinds an item may carry. An absent or null kind reads as decision.
  * A failure notice tells the operator a bot's run failed, holds no bot and is answered only by dismissing it.
  */
-export const ITEM_KINDS = ['decision', 'memory-proposal', 'skill-proposal', 'failure-notice', 'fixture-candidate'] as const;
+export const ITEM_KINDS = ['decision', 'memory-proposal', 'skill-proposal', 'failure-notice', 'fixture-candidate', 'ticket-proposal'] as const;
 /** One of the review kinds an item may carry. */
 export type ItemKind = (typeof ITEM_KINDS)[number];
 /** The four types a memory proposal may name, the same four a memory entry carries. */
@@ -216,6 +216,8 @@ export interface NeedsYouItem {
   proposalFact?: string | null;
   /** The bot whose memory file a confirmed proposal appends to. Null or absent on every other kind. */
   proposalBotId?: string | null;
+  /** The ticket proposal a ticket-proposal item reviews. Null or absent on every other kind. */
+  ticketProposalId?: string | null;
   /** How many runs have named this fact, the run that raised the item included. Absent until the first repeat, then 2 or more, so an absent count reads as one. */
   sightings?: number | null;
   /** The last run whose repeat raised the count. Null or absent while no repeat has counted. */
@@ -289,6 +291,7 @@ const ITEM_KEYS = [
   'proposalType',
   'proposalFact',
   'proposalBotId',
+  'ticketProposalId',
   'sightings',
   'lastSightingRunId',
   'lastSightingSource',
@@ -577,12 +580,20 @@ export function validateNeedsYouItem(raw: unknown): Result<NeedsYouItem> {
       return { ok: false, reason: 'item-field-invalid', detail: 'proposalBotId' };
     }
   }
+  if (raw.ticketProposalId !== undefined && raw.ticketProposalId !== null) {
+    if (typeof raw.ticketProposalId !== 'string' || !isSafeSegment(raw.ticketProposalId)) {
+      return { ok: false, reason: 'item-field-invalid', detail: 'ticketProposalId' };
+    }
+  }
   if (raw.kind === 'memory-proposal') {
     for (const key of ['proposalType', 'proposalFact', 'proposalBotId'] as const) {
       if (raw[key] === undefined || raw[key] === null) {
         return { ok: false, reason: 'item-field-invalid', detail: key };
       }
     }
+  }
+  if (raw.kind === 'ticket-proposal' && (raw.ticketProposalId === undefined || raw.ticketProposalId === null)) {
+    return { ok: false, reason: 'item-field-invalid', detail: 'ticketProposalId' };
   }
   const sightings = raw.sightings ?? null;
   const lastSightingRunId = raw.lastSightingRunId ?? null;
