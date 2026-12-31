@@ -14,7 +14,7 @@ To see it all, open [`assets/previews/design-system.html`](./assets/previews/des
 
 ## 2. TOKENS
 
-The tokens stand in `assets/system/tokens/` in three tiers, the way the Skilled Transcriber app keeps them:
+The tokens stand in `assets/system/tokens/` in three tiers, the way the Skilled Transcriber app keeps them. The dark surfaces are one step lighter than in the app:
 
 1. `palette.css` holds raw colours with no meaning attached. Only `theme.css` reads them.
 2. `theme.css` names what each colour and type style means, light and dark in one `light-dark()` value. Parts read these roles.
@@ -26,14 +26,14 @@ The table shows what each role resolves to.
 
 | Token | Value | Use |
 |---|---|---|
-| `--background-base` | `light-dark(#faf8f6,#0f0d0b)` | Page background |
-| `--background-raised` | `light-dark(#fff,#181513)` | Cards, panel, group rows |
-| `--background-hover` | `light-dark(#f1edea,#1c1916)` | Hover fill |
-| `--surface-primary` | `light-dark(#ece7e3,#201c19)` | Count badges |
-| `--surface-selected` | `light-dark(#e6e0db,#26221f)` | Pressed fill |
+| `--background-base` | `light-dark(#faf8f6,#161311)` | Page background |
+| `--background-raised` | `light-dark(#fff,#1f1b19)` | Cards, panel, group rows |
+| `--background-hover` | `light-dark(#f1edea,#24201d)` | Hover fill |
+| `--surface-primary` | `light-dark(#ece7e3,#2a2522)` | Count badges |
+| `--surface-selected` | `light-dark(#e6e0db,#312c28)` | Pressed fill |
 | `--surface-border` | `light-dark(#0000002b,#ffffff30)` | Card borders, high contrast takes `--border-strong` |
 | `--border-strong` | `light-dark(#00000080,#ffffff5c)` | Strong borders |
-| `--list-hairline` | `light-dark(#e6e0db,#24201e)` | Row separators, high contrast takes `--surface-border` |
+| `--list-hairline` | `light-dark(#e6e0db,#2c2725)` | Row separators, high contrast takes `--surface-border` |
 | `--text-primary` | `light-dark(#0f0d0b,#fff)` | Main text |
 | `--text-row` | `light-dark(#2f3031,#e6e6e6)` | Row and note text |
 | `--text-label` | `light-dark(#595b5d,#9c9c9d)` | Secondary labels |
@@ -76,7 +76,7 @@ The table shows what each role resolves to.
 
 ## 3. PARTS
 
-A part is a `.css` file, with a `.js` file beside it when it draws something. A layer uses the layers above it in this list and never one below it. The one exception is a press on a row, which opens the panel.
+A part has a folder with its `.css` file, its `.js` file when it draws something, its README and its picture. The folder and the files share one name, such as `atoms/icon/icon.css`. A layer uses the layers above it in this list and never one below it. The one exception is a press on a row, which opens the panel.
 
 | Layer | Folder | Holds |
 |---|---|---|
@@ -87,12 +87,12 @@ A part is a `.css` file, with a `.js` file beside it when it draws something. A 
 
 Beside the layers, `model/` turns the board data into words, lists and what the reader has chosen. `scripts/lib/page.cjs` lists every file in the order the page reads it, and joins them into `shell.html.tmpl`.
 
-To change a view, open these files:
+To change a view, open these folders:
 
-| View | Style and script | Parts it is made of |
+| View | Folder | Parts it is made of |
 |---|---|---|
 | Overview | `pages/overview` | `item-row`, `question`, `fact`, `meter` |
-| Roadmap | `pages/roadmap.js` | `organisms/route`, `organisms/roadmap-group` |
+| Roadmap | `pages/roadmap` | `organisms/route`, `organisms/roadmap-group` |
 | Kanban | `pages/kanban` | `organisms/lane`, `button`, `select` |
 | Decisions | `pages/decisions` | `question`, `fact` |
 | Panel | `organisms/panel` | `button`, `icon` |
@@ -133,6 +133,8 @@ The rules follow the code skill of the Skilled Transcriber app, turned to CSS an
 ## 6. CHANGE A VIEW
 
 1. Read this file and open the files of the part you change.
-2. Make the change there, by the rules above. A new file also needs its name in `scripts/lib/page.cjs`.
+2. Make the change there, by the rules above. A new part also needs its name in `scripts/lib/page.cjs`, a README and a line in `scripts/build-pictures.cjs`.
 3. Run `node .skilled/skills/sk-design/sk-design-loop-artifact/scripts/build-previews.cjs` and open the two previews, in light and dark and on a narrow window.
-4. Run `node .skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs check --packet <dir>` on a real board.
+4. Run `node .skilled/skills/sk-design/sk-design-loop-artifact/scripts/build-pictures.cjs` to draw the pictures again, or name the changed parts, such as `atoms/icon`. Look at each new picture.
+5. Bring the README of the part up to date when it looks or works in another way.
+6. Run `node .skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs check --packet <dir>` on a real board.

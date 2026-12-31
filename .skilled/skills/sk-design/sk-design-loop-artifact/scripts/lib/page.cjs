@@ -47,8 +47,11 @@ function read(file) {
   return fs.readFileSync(path.join(SYSTEM, file), 'utf8');
 }
 
-const joinFiles = (names, ending) => names.map((name) => read(name + ending).trimEnd()).join('\n\n');
-const readTokens = () => joinFiles(TOKENS.map((name) => 'tokens/' + name), '.css');
+const joinFiles = (files) => files.map((file) => read(file).trimEnd()).join('\n\n');
+const readTokens = () => joinFiles(TOKENS.map((name) => `tokens/${name}.css`));
+
+// A part has a folder of its own: atoms/icon holds icon.css, icon.js, its README and its picture.
+const partFile = (part, ending) => path.join(part, path.basename(part) + ending);
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 4. CORE LOGIC
@@ -90,8 +93,9 @@ function joinPage(data, view, options) {
     }
     if (rows.length) tokens = tokens + '\n\n:root{' + rows.join(';') + '}';
   }
-  const style = [joinFiles(STYLES, '.css'), opts.css || ''].join('\n\n').trimEnd();
-  const script = [joinFiles(SCRIPTS, '.js'), opts.js || ''].join('\n\n').trimEnd();
+  const style = [joinFiles(STYLES.map((part) => partFile(part, '.css'))), opts.css || ''].join('\n\n').trimEnd();
+  const scripts = SCRIPTS.map((part) => (part.startsWith('model/') ? part + '.js' : partFile(part, '.js')));
+  const script = [joinFiles(scripts), opts.js || ''].join('\n\n').trimEnd();
   // Data goes in as JSON. Every < is escaped so a note cannot close the script element,
   // and the two line separators are escaped because they break a JS string literal.
   const json = JSON.stringify(data)

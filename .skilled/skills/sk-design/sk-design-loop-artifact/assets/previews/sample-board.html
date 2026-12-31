@@ -16,19 +16,20 @@
 
 /* The first tier: raw values with no meaning attached. theme.css names what each one is for.
    A part never reads a --palette value, so a colour can change its role in one place. The dark
-   steps are those of the Skilled Transcriber app, the paper steps are their light counterparts. */
+   surfaces are those of the Skilled Transcriber app, all one step lighter, because the board
+   fills a whole browser window. The paper steps are their light counterparts. */
 
 /* ═══════════════════════════════════════════════════════════════════
    1. SURFACES - Warm greys, from the page up to a selected row
    ═══════════════════════════════════════════════════════════════════ */
 :root {
   /* WARM SURFACES  ────────────────────────────────────────────────── */
-  --palette-warm-ink: #0f0d0b;
-  --palette-warm-obsidian: #181513;
-  --palette-warm-hover: #1c1916;
-  --palette-warm-graphite: #201c19;
-  --palette-warm-hairline: #24201e;
-  --palette-warm-selected: #26221f;
+  --palette-warm-page: #161311;
+  --palette-warm-raised: #1f1b19;
+  --palette-warm-hover: #24201d;
+  --palette-warm-badge: #2a2522;
+  --palette-warm-hairline: #2c2725;
+  --palette-warm-selected: #312c28;
 
   /* PAPER SURFACES  ───────────────────────────────────────────────── */
   --palette-paper-page: #faf8f6;
@@ -43,6 +44,9 @@
    ═══════════════════════════════════════════════════════════════════ */
 :root {
   --palette-white: #fff;
+  /* The darkest words on paper, and the links beside them. */
+  --palette-ink: #0f0d0b;
+  --palette-ink-soft: #201c19;
   --palette-mist: #e6e6e6;
   --palette-ash: #9c9c9d;
   /* The lowest grey that keeps 4.5 to 1 on every dark surface. */
@@ -120,12 +124,12 @@
    ═══════════════════════════════════════════════════════════════════ */
 :root {
   /* The page itself. */
-  --background-base: light-dark(var(--palette-paper-page), var(--palette-warm-ink));
+  --background-base: light-dark(var(--palette-paper-page), var(--palette-warm-page));
   /* Cards, the panel and the rows of a roadmap group. */
-  --background-raised: light-dark(var(--palette-white), var(--palette-warm-obsidian));
+  --background-raised: light-dark(var(--palette-white), var(--palette-warm-raised));
   --background-hover: light-dark(var(--palette-paper-hover), var(--palette-warm-hover));
   /* Counts and tags. */
-  --surface-primary: light-dark(var(--palette-paper-badge), var(--palette-warm-graphite));
+  --surface-primary: light-dark(var(--palette-paper-badge), var(--palette-warm-badge));
   /* A row or button while it is pressed, and a switch that is on. */
   --surface-selected: light-dark(var(--palette-paper-selected), var(--palette-warm-selected));
   /* The unfilled rest of a progress bar and the line of a roadmap group. */
@@ -154,14 +158,14 @@
    ═══════════════════════════════════════════════════════════════════ */
 :root {
   /* Names, titles and button words. */
-  --text-primary: light-dark(var(--palette-warm-ink), var(--palette-white));
+  --text-primary: light-dark(var(--palette-ink), var(--palette-white));
   /* Notes and other text that is read as a sentence. */
   --text-row: light-dark(var(--palette-slate), var(--palette-mist));
   --text-label: light-dark(var(--palette-paper-grey), var(--palette-ash));
   /* Numbers, dates and folders, which a reader may skip. */
   --text-tertiary: light-dark(var(--palette-paper-grey), var(--palette-smoke));
   /* Links and the focus ring. Neutral, because a hue is kept for states. */
-  --accent-text: light-dark(var(--palette-warm-graphite), var(--palette-mist));
+  --accent-text: light-dark(var(--palette-ink-soft), var(--palette-mist));
 }
 
 /* ═══════════════════════════════════════════════════════════════════

@@ -6,7 +6,7 @@ trigger_phrases:
   - "sk-design-loop-artifact routing"
 importance_tier: normal
 contextType: general
-version: 1.0.2.0
+version: 1.0.3.0
 router_state: active
 skill_pointer: SKILL.md
 ---
@@ -39,7 +39,7 @@ loads before an intent selects it.
 - **`BOARD_WRITE`** fires on a request to note the work or rebuild the pages: "note", "todo", "build", "status" against a board. It runs `scripts/board.cjs note`, `todo`, `build` or `status`, and loads `references/writing-notes.md` before the first notes of a board.
 - **`BOARD_PUBLISH`** fires on a request to put the live page up: "publish", "live page", "published". It hands the file `build` named to the runtime's artifact tool by path and runs `scripts/board.cjs published`, always to the one address the board keeps. It loads `references/publishing-and-privacy.md`.
 - **`BOARD_REPAIR`** fires when a state looks wrong or a command refuses: "unknown", "stays in review", "build refused". It loads `references/states-and-records.md` for a state and `references/command-reference.md` for a refusal.
-- **`BOARD_DESIGN`** fires on a request to change or show how a view looks. To show it, open `assets/previews/design-system.html` in a browser. To change it, load `DESIGN.md`, whose parts table names the files of each part under `assets/system/`, and open only those.
+- **`BOARD_DESIGN`** fires on a request to change or show how a view looks. To show it, open `assets/previews/design-system.html` in a browser. To change it, load `DESIGN.md`, whose parts table names the folder of each part under `assets/system/`, and open only those.
 
 ---
 

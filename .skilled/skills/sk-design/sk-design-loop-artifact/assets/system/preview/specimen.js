@@ -55,7 +55,14 @@ const state = (kind, words) => h('span', { class: 'state' }, stateIcon(kind), wo
 const nothing = () => {};
 
 const part = (title, intro, ...body) =>
-  h('section', { class: 'tier-1' }, h('h2', {}, title), h('p', { class: 'intro' }, intro), body);
+  h(
+    'section',
+    // The name of the part, so a link and the picture script can find it.
+    { class: 'tier-1', id: title.toLowerCase().replace(/ /g, '-') },
+    h('h2', {}, title),
+    h('p', { class: 'intro' }, intro),
+    body,
+  );
 
 // One item of every state, taken from the sample.
 function sampleItems() {

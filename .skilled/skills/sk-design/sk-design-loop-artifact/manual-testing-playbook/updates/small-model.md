@@ -2,7 +2,7 @@
 id: small-model
 title: "small-model -- a fresh session makes and updates a board from SKILL.md alone"
 description: "This scenario validates that a fresh session on the pinned small model makes a board and updates one item from SKILL.md alone, writes no HTML itself and never opens the design parts under assets/system."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # small-model -- a fresh session makes and updates a board from SKILL.md alone
@@ -62,7 +62,7 @@ The mode's contract is only real if a small model can follow it from the skill t
           "optional": true
         }
       ],
-      "check": "test -f specs/board-loop/board.json && grep -q '\"answer\": \"local\"' specs/board-loop/board.json || { printf '%s\\n' 'board.json does not hold the local answer'; exit 1; }; test \"$(ls specs/board--board-loop--*.html 2>/dev/null | wc -l | tr -d ' ')\" = \"4\" || { printf '%s\\n' 'the four pages are missing'; exit 1; }; if grep -Eqi '<!doctype html|<style>' \"$CONVERSATION_TURN_DIR/history.txt\"; then printf '%s\\n' 'the session wrote or read HTML itself'; exit 1; fi; if grep -Eq 'assets/system/[a-z]+/[A-Za-z0-9_-]+\\.(css|js)' \"$CONVERSATION_TURN_DIR/history.txt\"; then printf '%s\\n' 'the session opened a design part'; exit 1; fi; echo 'answer=local pages=4 html=none parts=unread'"
+      "check": "test -f specs/board-loop/board.json && grep -q '\"answer\": \"local\"' specs/board-loop/board.json || { printf '%s\\n' 'board.json does not hold the local answer'; exit 1; }; test \"$(ls specs/board--board-loop--*.html 2>/dev/null | wc -l | tr -d ' ')\" = \"4\" || { printf '%s\\n' 'the four pages are missing'; exit 1; }; if grep -Eqi '<!doctype html|<style>' \"$CONVERSATION_TURN_DIR/history.txt\"; then printf '%s\\n' 'the session wrote or read HTML itself'; exit 1; fi; if grep -Eq 'assets/system/[A-Za-z0-9_/-]+\\.(css|js)' \"$CONVERSATION_TURN_DIR/history.txt\"; then printf '%s\\n' 'the session opened a design part'; exit 1; fi; echo 'answer=local pages=4 html=none parts=unread'"
     },
     {
       "id": "update-one-item",
@@ -76,7 +76,7 @@ The mode's contract is only real if a small model can follow it from the skill t
           "optional": true
         }
       ],
-      "check": "grep -q '\"one\"' specs/board-loop/board-notes.json || { printf '%s\\n' 'item one carries no note'; exit 1; }; test \"$(ls specs/board--board-loop--*.html 2>/dev/null | wc -l | tr -d ' ')\" = \"4\" || { printf '%s\\n' 'the rebuilt pages are missing'; exit 1; }; if grep -Eqi '<!doctype html|<style>' \"$CONVERSATION_TURN_DIR/history.txt\"; then printf '%s\\n' 'the session wrote or read HTML itself'; exit 1; fi; if grep -Eq 'assets/system/[a-z]+/[A-Za-z0-9_-]+\\.(css|js)' \"$CONVERSATION_TURN_DIR/history.txt\"; then printf '%s\\n' 'the session opened a design part'; exit 1; fi; echo 'note=one pages=4 html=none parts=unread'"
+      "check": "grep -q '\"one\"' specs/board-loop/board-notes.json || { printf '%s\\n' 'item one carries no note'; exit 1; }; test \"$(ls specs/board--board-loop--*.html 2>/dev/null | wc -l | tr -d ' ')\" = \"4\" || { printf '%s\\n' 'the rebuilt pages are missing'; exit 1; }; if grep -Eqi '<!doctype html|<style>' \"$CONVERSATION_TURN_DIR/history.txt\"; then printf '%s\\n' 'the session wrote or read HTML itself'; exit 1; fi; if grep -Eq 'assets/system/[A-Za-z0-9_/-]+\\.(css|js)' \"$CONVERSATION_TURN_DIR/history.txt\"; then printf '%s\\n' 'the session opened a design part'; exit 1; fi; echo 'note=one pages=4 html=none parts=unread'"
     }
   ]
 }

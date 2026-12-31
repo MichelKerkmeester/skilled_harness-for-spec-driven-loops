@@ -32,12 +32,12 @@
    ═══════════════════════════════════════════════════════════════════ */
 :root {
   /* The page itself. */
-  --background-base: light-dark(var(--palette-paper-page), var(--palette-warm-ink));
+  --background-base: light-dark(var(--palette-paper-page), var(--palette-warm-page));
   /* Cards, the panel and the rows of a roadmap group. */
-  --background-raised: light-dark(var(--palette-white), var(--palette-warm-obsidian));
+  --background-raised: light-dark(var(--palette-white), var(--palette-warm-raised));
   --background-hover: light-dark(var(--palette-paper-hover), var(--palette-warm-hover));
   /* Counts and tags. */
-  --surface-primary: light-dark(var(--palette-paper-badge), var(--palette-warm-graphite));
+  --surface-primary: light-dark(var(--palette-paper-badge), var(--palette-warm-badge));
   /* A row or button while it is pressed, and a switch that is on. */
   --surface-selected: light-dark(var(--palette-paper-selected), var(--palette-warm-selected));
   /* The unfilled rest of a progress bar and the line of a roadmap group. */
@@ -66,14 +66,14 @@
    ═══════════════════════════════════════════════════════════════════ */
 :root {
   /* Names, titles and button words. */
-  --text-primary: light-dark(var(--palette-warm-ink), var(--palette-white));
+  --text-primary: light-dark(var(--palette-ink), var(--palette-white));
   /* Notes and other text that is read as a sentence. */
   --text-row: light-dark(var(--palette-slate), var(--palette-mist));
   --text-label: light-dark(var(--palette-paper-grey), var(--palette-ash));
   /* Numbers, dates and folders, which a reader may skip. */
   --text-tertiary: light-dark(var(--palette-paper-grey), var(--palette-smoke));
   /* Links and the focus ring. Neutral, because a hue is kept for states. */
-  --accent-text: light-dark(var(--palette-warm-graphite), var(--palette-mist));
+  --accent-text: light-dark(var(--palette-ink-soft), var(--palette-mist));
 }
 
 /* ═══════════════════════════════════════════════════════════════════

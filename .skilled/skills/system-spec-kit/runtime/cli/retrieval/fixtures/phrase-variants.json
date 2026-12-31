@@ -1,5 +1,5 @@
 {
-  "manifestHash": "13466223ff467881b2d11c5ce591b9f1e1a336711884a68facf2371ca6618452",
+  "manifestHash": "491bac742e2c83f0d98aa1c1767f5abf5f2b5bff52c080d7da7b6e64356ad986",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -124316,6 +124316,9 @@
     "sk design loop artifact 1 0 3 0": [
       "sk-design-loop-artifact 1.0.3.0"
     ],
+    "sk design loop artifact 1 0 4 0": [
+      "sk-design-loop-artifact 1.0.4.0"
+    ],
     "sk design loop artifact router": [
       "sk-design-loop-artifact router"
     ],
@@ -124333,6 +124336,9 @@
     ],
     "sk design loop artifact v1 0 3 0": [
       "sk-design-loop-artifact v1.0.3.0"
+    ],
+    "sk design loop artifact v1 0 4 0": [
+      "sk-design-loop-artifact v1.0.4.0"
     ],
     "sk design md generator": [
       "sk design md generator"

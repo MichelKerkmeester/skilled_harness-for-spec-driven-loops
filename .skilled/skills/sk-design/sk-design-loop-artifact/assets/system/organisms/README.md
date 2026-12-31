@@ -6,7 +6,7 @@ trigger_phrases:
   - "board design organisms"
 importance_tier: normal
 contextType: reference
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # Progress Board Organisms
@@ -22,15 +22,17 @@ The large parts that give a view its shape.
 - An organism is made of molecules and atoms.
 - It may be used by one view only, as the lane is by Kanban.
 
-### Files
+### Parts
 
-| File | What it holds |
+Each part has a folder with its code, its README and its picture. A helper that draws nothing has no picture.
+
+| Part | What it is |
 |---|---|
-| [`bar.css`](./bar.css) | The board name and the four tabs |
-| [`panel.css`](./panel.css), [`panel.js`](./panel.js) | Everything about one item, and the folder links |
-| [`roadmap-group.css`](./roadmap-group.css), [`roadmap-group.js`](./roadmap-group.js) | One group with its items and the line through them |
-| [`route.css`](./route.css), [`route.js`](./route.js) | The line of groups above the roadmap |
-| [`lane.css`](./lane.css), [`lane.js`](./lane.js) | One Kanban lane with its cards |
+| [Bar](./bar/README.md) | The name of the board and the four views. |
+| [Panel](./panel/README.md) | Everything the records say about one item. |
+| [Roadmap group](./roadmap-group/README.md) | One group of the work that folds open to its items. |
+| [Route](./route/README.md) | The line of groups above the roadmap. |
+| [Kanban lane](./lane/README.md) | One state with its cards. |
 
 ---
 

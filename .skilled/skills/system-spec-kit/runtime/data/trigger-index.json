@@ -1,5 +1,5 @@
 {
-  "manifestHash": "13466223ff467881b2d11c5ce591b9f1e1a336711884a68facf2371ca6618452",
+  "manifestHash": "491bac742e2c83f0d98aa1c1767f5abf5f2b5bff52c080d7da7b6e64356ad986",
   "normalization": {
     "case": "lower",
     "maxPhraseLength": 120,
@@ -12191,6 +12191,7 @@
     "864adada08": ".skilled/skills/sk-code/sk-code-skilled/changelog/v2.1.1.0.md",
     "864c3c6301": "specs/sk-doc/document-standards/003-changelog-system/timeline.md",
     "864ca897fd": ".skilled/skills/mcp-tooling/mcp-click-up/mcp-servers/clickup-mcp/README.md",
+    "864deca030": ".skilled/skills/sk-design/sk-design-loop-artifact/changelog/v1.0.4.0.md",
     "865208b6b1": "specs/system-speckit/memory-search-and-knowledge/002-xce-research-based-refinement/changelog/000-release-cleanup/changelog-000-009-020-system-code-graph.md",
     "86543d9f2f": "specs/sk-doc/doc-validation-tooling/001-doc-validation-off-switches/acceptance-criteria.md",
     "8656264aea": "specs/system-skilled-advisor/runtime-lifecycle/004-defect-and-hardening-fixes/003-fix-remaining-advisor-defects/tasks.md",
@@ -155645,6 +155646,9 @@
     "sk design loop artifact 1 0 3 0": [
       "f9eaa2f516"
     ],
+    "sk design loop artifact 1 0 4 0": [
+      "864deca030"
+    ],
     "sk design loop artifact router": [
       "3d4f14c65d"
     ],
@@ -155662,6 +155666,9 @@
     ],
     "sk design loop artifact v1 0 3 0": [
       "f9eaa2f516"
+    ],
+    "sk design loop artifact v1 0 4 0": [
+      "864deca030"
     ],
     "sk design md generator": [
       "2495b01902"

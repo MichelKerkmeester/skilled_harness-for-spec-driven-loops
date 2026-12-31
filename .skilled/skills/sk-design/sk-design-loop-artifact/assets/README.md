@@ -7,7 +7,7 @@ trigger_phrases:
   - "board assets"
 importance_tier: normal
 contextType: reference
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # sk-design-loop-artifact Assets
@@ -42,10 +42,11 @@ The folder holds the look of the board. Two pages are made to be opened. The oth
 
 ## 2. AFTER A CHANGE
 
-The previews are built from the same parts as a real board, so never edit them by hand. Run this after a change in `system/`:
+The previews are built from the same parts as a real board, so never edit them by hand. Run these after a change in `system/`. The second one draws the picture beside each part:
 
 ```bash
 node .skilled/skills/sk-design/sk-design-loop-artifact/scripts/build-previews.cjs
+node .skilled/skills/sk-design/sk-design-loop-artifact/scripts/build-pictures.cjs
 ```
 
 A test fails when a stored preview no longer matches its parts.

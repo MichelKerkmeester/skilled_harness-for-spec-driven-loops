@@ -343,4 +343,4 @@ async function checkPages(files) {
 // 5. EXPORTS
 // ─────────────────────────────────────────────────────────────────────────────
 
-module.exports = { checkPages };
+module.exports = { checkPages, findBrowser, loadPlaywright };

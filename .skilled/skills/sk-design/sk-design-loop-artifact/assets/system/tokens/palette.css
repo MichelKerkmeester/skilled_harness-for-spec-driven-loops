@@ -9,19 +9,20 @@
 
 /* The first tier: raw values with no meaning attached. theme.css names what each one is for.
    A part never reads a --palette value, so a colour can change its role in one place. The dark
-   steps are those of the Skilled Transcriber app, the paper steps are their light counterparts. */
+   surfaces are those of the Skilled Transcriber app, all one step lighter, because the board
+   fills a whole browser window. The paper steps are their light counterparts. */
 
 /* ═══════════════════════════════════════════════════════════════════
    1. SURFACES - Warm greys, from the page up to a selected row
    ═══════════════════════════════════════════════════════════════════ */
 :root {
   /* WARM SURFACES  ────────────────────────────────────────────────── */
-  --palette-warm-ink: #0f0d0b;
-  --palette-warm-obsidian: #181513;
-  --palette-warm-hover: #1c1916;
-  --palette-warm-graphite: #201c19;
-  --palette-warm-hairline: #24201e;
-  --palette-warm-selected: #26221f;
+  --palette-warm-page: #161311;
+  --palette-warm-raised: #1f1b19;
+  --palette-warm-hover: #24201d;
+  --palette-warm-badge: #2a2522;
+  --palette-warm-hairline: #2c2725;
+  --palette-warm-selected: #312c28;
 
   /* PAPER SURFACES  ───────────────────────────────────────────────── */
   --palette-paper-page: #faf8f6;
@@ -36,6 +37,9 @@
    ═══════════════════════════════════════════════════════════════════ */
 :root {
   --palette-white: #fff;
+  /* The darkest words on paper, and the links beside them. */
+  --palette-ink: #0f0d0b;
+  --palette-ink-soft: #201c19;
   --palette-mist: #e6e6e6;
   --palette-ash: #9c9c9d;
   /* The lowest grey that keeps 4.5 to 1 on every dark surface. */

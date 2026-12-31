@@ -8,12 +8,12 @@ trigger_phrases:
   - "build-previews"
 importance_tier: normal
 contextType: reference
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # sk-design-loop-artifact Scripts
 
-Two commands live here. `board.cjs` keeps the board of a packet, and `build-previews.cjs` writes the pages that show the design system.
+Three commands live here. `board.cjs` keeps the board of a packet, `build-previews.cjs` writes the pages that show the design system and `build-pictures.cjs` draws a picture of each part.
 
 ---
 
@@ -26,9 +26,12 @@ node .skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs <comman
 # write the design system previews, or only compare them with their parts
 node .skilled/skills/sk-design/sk-design-loop-artifact/scripts/build-previews.cjs
 node .skilled/skills/sk-design/sk-design-loop-artifact/scripts/build-previews.cjs --check
+
+# draw the picture beside every design part, or beside the parts you name
+node .skilled/skills/sk-design/sk-design-loop-artifact/scripts/build-pictures.cjs [atoms/icon ...]
 ```
 
-Both need Node and no package. `board.cjs check` also needs `playwright-core` from the `sk-design-md-generator` mode and an installed browser. Without them it reports that nothing was checked.
+The first two need Node and no package. `build-pictures.cjs` and `board.cjs check` also need `playwright-core` from the `sk-design-md-generator` mode and an installed browser. Without them the check reports that nothing was checked, and no picture is drawn.
 
 ---
 
@@ -43,6 +46,7 @@ Both need Node and no package. `board.cjs check` also needs `playwright-core` fr
 | [`lib/page.cjs`](./lib/page.cjs) | Joins tokens, parts and data into one page |
 | [`lib/check-page.cjs`](./lib/check-page.cjs) | Checks a finished page in a headless browser |
 | [`build-previews.cjs`](./build-previews.cjs) | Writes the two preview pages |
+| [`build-pictures.cjs`](./build-pictures.cjs) | Draws the picture beside each design part |
 
 ---
 
