@@ -11,7 +11,8 @@
     "system-speckit/spec-folder-tooling/008-progress-board/005-commands-and-skills",
     "system-speckit/spec-folder-tooling/008-progress-board/006-catalog-playbook-routing",
     "system-speckit/spec-folder-tooling/008-progress-board/007-proof",
-    "system-speckit/spec-folder-tooling/008-progress-board/008-loop-board-build"
+    "system-speckit/spec-folder-tooling/008-progress-board/008-loop-board-build",
+    "system-speckit/spec-folder-tooling/008-progress-board/009-review-progress-board-build"
   ],
   "manual": {
     "depends_on": [],
@@ -64,17 +65,17 @@
     "entities": [],
     "causal_summary": "A loop records its state in `loop-state.jsonl` and nested goals record theirs in many child folders",
     "created_at": "2026-12-30T19:56:59Z",
-    "last_save_at": "2026-12-31T01:27:51.264Z",
+    "last_save_at": "2026-12-31T04:52:15.254Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "goal.md"
     ],
-    "source_fingerprint": "sha256:0f22e724a01fa430c64adcd169262ae416c21d229a170939a518e9b8f8fd7996",
+    "source_fingerprint": "sha256:178ebd34479a9691195e4d35369943c5660ad91926ada991bd912d0f109096a6",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "d5ea4eff8607ad77f48018975be6b07bb7a9548ee87bd865f79b2e4c0f90fd4f"
+      "spec.md": "68f0212e204f6aa8b1b6336060bfd28549e10b06edb8f6011cde9d93d1251226"
     },
     "last_active_child_id": null,
     "last_active_at": null

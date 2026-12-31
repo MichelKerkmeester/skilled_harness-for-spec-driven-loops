@@ -1,0 +1,19 @@
+{
+  "specFolder": "system-speckit/spec-folder-tooling/008-progress-board/009-review-progress-board-build",
+  "description": "Phase 9: review-progress-board-build",
+  "keywords": [
+    "phase",
+    "review-progress-board-build"
+  ],
+  "lastUpdated": "2026-12-31T04:51:32.868Z",
+  "specId": "009",
+  "folderSlug": "review-progress-board-build",
+  "parentChain": [
+    "system-speckit",
+    "spec-folder-tooling",
+    "008-progress-board"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "1"
+}

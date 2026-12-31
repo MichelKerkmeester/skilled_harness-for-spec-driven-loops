@@ -113,6 +113,7 @@ Any deep loop and any parent goal with child goals can have a board that stays r
 | 6 | 006-catalog-playbook-routing/ | The mode follows the `sk-doc` standards in full, and a plain request leads to it. | Complete |
 | 7 | 007-proof/ | A real loop, real conversations and the existing suites show that the feature works and breaks nothing. | In Progress |
 | 8 | 008-loop-board-build/ | One bounded deep loop carries phases 002 to 007 to their proof. | Complete |
+| 9 | 009-review-progress-board-build/ | Five review iterations read the whole build and report what a normal user can meet. | In Progress |
 
 ### Phase Transition Rules
 
@@ -131,6 +132,7 @@ Any deep loop and any parent goal with child goals can have a board that stays r
 | 005-commands-and-skills | 006-catalog-playbook-routing | Every command holds the same question and the mirrors are fresh | The acceptance rows of 005-commands-and-skills |
 | 006-catalog-playbook-routing | 007-proof | Every validator of `sk-doc` exits 0 on the mode and the hub | The acceptance rows of 006-catalog-playbook-routing |
 | 007-proof | 008-loop-board-build | Every acceptance row in every phase is Met | The acceptance rows of 007-proof |
+| 008-loop-board-build | 009-review-progress-board-build | The build is on main and its checks are green | The loop log of 008-loop-board-build and the GitHub checks on `222cee88245` |
 <!-- /ANCHOR:phase-map -->
 
 ---
