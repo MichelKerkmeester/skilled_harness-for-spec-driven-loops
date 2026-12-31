@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/loop-artifact/001-progress-board/008-loop-board-build",
+  "spec_folder": "sk-design/loop-artifact/001-progress-board/008-loop-board-build",
+  "parent_id": "sk-design/loop-artifact/001-progress-board",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "progress board build loop",
+      "progress board build loop plan",
+      "progress board build loop tasks",
+      "progress board build loop acceptance criteria",
+      "progress board build loop goal",
+      "progress board build loop implementation summary"
+    ],
+    "key_topics": [
+      "progress",
+      "board",
+      "loop",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "goal",
+      "implementation",
+      "summary",
+      "seven",
+      "phases"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "entities": [],
+    "causal_summary": "Seven phases of work by several models need one list that says what is ready, what failed and what is proven",
+    "created_at": "2026-12-30T19:59:27Z",
+    "last_save_at": "2026-12-31T12:20:14.795Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:4f4015fa56ea74676c9908e985dec9ef8acd8142a1396cf1e2334f6c59db284f",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "2f9b98e89398476ff55adba4da3e26398cbd444ec0df5f6f828b9ca3d4a4a919",
+      "plan.md": "99fd318845a5482f9533dec6658e7081534ea38acec2ad0ddf9b663fe2f95193",
+      "tasks.md": "7611ab866babc66fa3b82632552d5e27d0099295d883746e389fa98091931e66",
+      "implementation-summary.md": "1ed7dccfcc54e2e28fb5a90d5bf466e814a29cdb0c987694eb9e74573328313a"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

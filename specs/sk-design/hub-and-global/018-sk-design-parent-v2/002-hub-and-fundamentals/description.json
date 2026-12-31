@@ -1,0 +1,24 @@
+{
+  "level": "3",
+  "specFolder": "sk-design/hub-and-global/018-sk-design-parent-v2/002-hub-and-fundamentals",
+  "description": "`sk-design` is a standalone skill: a 501-line `SKILL.md` at the root doing both the routing and the",
+  "keywords": [
+    "sk-design",
+    "standalone",
+    "skill",
+    "501-line",
+    "root",
+    "doing",
+    "routing"
+  ],
+  "lastUpdated": "2026-12-31T12:20:12.105Z",
+  "specId": "002",
+  "folderSlug": "hub-and-fundamentals",
+  "parentChain": [
+    "sk-design",
+    "hub-and-global",
+    "018-sk-design-parent-v2"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/018-sk-design-parent-v2/011-router-vocabulary-repair",
+  "spec_folder": "sk-design/hub-and-global/018-sk-design-parent-v2/011-router-vocabulary-repair",
+  "parent_id": "sk-design/hub-and-global/018-sk-design-parent-v2",
+  "status_review_required": true,
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "router vocabulary repair",
+      "the sk design router declares 55 keywords",
+      "router vocabulary repair plan",
+      "router vocabulary repair tasks",
+      "router vocabulary repair acceptance criteria",
+      "packet goal",
+      "durable directive",
+      "completion criteria",
+      "goal binding",
+      "router vocabulary repair implementation summary"
+    ],
+    "key_topics": [
+      "router",
+      "vocabulary",
+      "repair",
+      "design",
+      "declares",
+      "keywords",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "packet",
+      "goal"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      ".opencode/skills/sk-design/graph-metadata.json",
+      ".opencode/skills/sk-doc/graph-metadata.json",
+      ".opencode/skills/sk-doc/description.json",
+      "scratch/fleet-reach-scan.md",
+      "scratch/compiled-routing-gap.md"
+    ],
+    "entities": [],
+    "causal_summary": "The sk-design router declares 55 keywords its own scoring vocabulary never sees",
+    "created_at": "2026-09-06T20:37:14Z",
+    "last_save_at": "2026-12-31T12:20:14.102Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:8bd3d1f01ea6db9ede441222e41703f70193854fc086e878f568d1a6a606f796",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "6998438e9b055740ec114c85246948d22de978832951e917805fd7b0daac0305",
+      "plan.md": "bcad95911e9ce87eb52e24ae69d628a9d14c5761506c3eaa92055e6006147ed5",
+      "tasks.md": "71ac4de53022db8d161af0ff15bfba8c5b406a8e4eae648576350f1414a276d0",
+      "implementation-summary.md": "440247b0c65c5959ba9d5a02b746b0ca4ac5867f7c72a0b9f87d4cb61f717ed2"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

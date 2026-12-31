@@ -1,0 +1,22 @@
+{
+  "level": "3",
+  "specFolder": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/009-chart-visual-overhaul",
+  "description": "The operator does not like how `sk-create-chart` looks",
+  "keywords": [
+    "operator",
+    "like",
+    "sk-create-chart",
+    "looks"
+  ],
+  "lastUpdated": "2026-12-31T12:20:11.938Z",
+  "specId": "009",
+  "folderSlug": "chart-visual-overhaul",
+  "parentChain": [
+    "sk-design",
+    "hub-and-global",
+    "018-sk-design-parent-v2",
+    "001-sk-create-chart"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

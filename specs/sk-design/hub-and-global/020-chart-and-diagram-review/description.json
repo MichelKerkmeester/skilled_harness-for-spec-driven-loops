@@ -1,0 +1,21 @@
+{
+  "level": "2",
+  "specFolder": "sk-design/hub-and-global/020-chart-and-diagram-review",
+  "description": "[One-paragraph problem statement — what needs solving and why]",
+  "keywords": [
+    "one-paragraph",
+    "problem",
+    "statement",
+    "needs",
+    "solving"
+  ],
+  "lastUpdated": "2026-12-31T12:20:12.235Z",
+  "specId": "020",
+  "folderSlug": "chart-and-diagram-review",
+  "parentChain": [
+    "sk-design",
+    "hub-and-global"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

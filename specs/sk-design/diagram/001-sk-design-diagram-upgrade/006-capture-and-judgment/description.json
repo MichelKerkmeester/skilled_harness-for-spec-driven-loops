@@ -1,0 +1,30 @@
+{
+  "level": "3",
+  "specFolder": "sk-design/diagram/001-sk-design-diagram-upgrade/006-capture-and-judgment",
+  "description": "The playbook scenario formalized: a skin-pinned third capture that must differ from the first, the settled double-capture, and the judged checklist —",
+  "keywords": [
+    "playbook",
+    "scenario",
+    "formalized",
+    "skin-pinned",
+    "third",
+    "capture",
+    "must",
+    "differ",
+    "first",
+    "settled",
+    "double-capture",
+    "judged",
+    "checklist"
+  ],
+  "lastUpdated": "2026-12-31T12:20:12.186Z",
+  "specId": "006",
+  "folderSlug": "capture-and-judgment",
+  "parentChain": [
+    "sk-design",
+    "diagram",
+    "001-sk-design-diagram-upgrade"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

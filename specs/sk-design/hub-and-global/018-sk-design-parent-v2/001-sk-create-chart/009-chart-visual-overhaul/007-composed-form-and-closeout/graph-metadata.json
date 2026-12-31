@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/009-chart-visual-overhaul/007-composed-form-and-closeout",
+  "spec_folder": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/009-chart-visual-overhaul/007-composed-form-and-closeout",
+  "parent_id": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/009-chart-visual-overhaul",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "chart composed form",
+      "bar line composed chart",
+      "chart corpus checker extension",
+      "chart packet closeout",
+      "composed form plan",
+      "chart checker extension plan",
+      "chart packet closeout plan",
+      "composed form tasks",
+      "chart checker extension tasks",
+      "chart closeout tasks",
+      "composed form acceptance",
+      "packet goal"
+    ],
+    "key_topics": [
+      "chart",
+      "composed",
+      "form",
+      "bar",
+      "line",
+      "corpus",
+      "checker",
+      "extension",
+      "packet",
+      "closeout",
+      "plan",
+      "tasks"
+    ],
+    "importance_tier": "important",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "decision-record.md",
+      "implementation-summary.md",
+      "scratch/final-render-rerun.txt",
+      "scripts/README.md",
+      "scratch/negative-controls.txt",
+      "scratch/fixtures/shipped-light.png",
+      "scratch/fixtures/within-an-order.png",
+      "scratch/fixtures/zero-period-and-a-gap.png",
+      "scratch/fixtures/rate-above-one-hundred.png",
+      "scratch/fixtures/nothing-readable.png",
+      "scratch/fixtures/shipped-dark.png",
+      "scratch/baseline-render.txt",
+      "manual-testing-playbook/manual-testing-playbook.md"
+    ],
+    "entities": [],
+    "causal_summary": "Three problems, and they close the packet together",
+    "created_at": "2026-09-03T08:01:46.788Z",
+    "last_save_at": "2026-12-31T12:20:13.287Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "decision-record.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:9b9fb284af0e4928709af50101abedc8feff62e59aa6067c119f9ef37d7b73e3",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "9d12f3c799409fa7499a9eabaaf557e04404efc6d88d23316ec407c0afeb0a73",
+      "plan.md": "d9f1bbcdc126e1722805f886b2f031d5c4aee9ae3751cec59ee94e155b3b3df0",
+      "tasks.md": "1d50bdcd0fb2c8d73fcbc60cc3c6b2aed98432f540fc13ec25f0f7902777324d",
+      "decision-record.md": "f1d754b7542f34245c1be8a59536d71eeb8d8caa21a05bc0c0928b7a6098485e",
+      "implementation-summary.md": "3c018d3840d9a976f680f51cbbd30d7dcb36996cbafc92f064d1a78f40a113b2"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

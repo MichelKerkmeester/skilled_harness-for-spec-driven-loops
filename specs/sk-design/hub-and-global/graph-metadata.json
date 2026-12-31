@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global",
+  "spec_folder": "sk-design/hub-and-global",
+  "parent_id": "sk-design",
+  "children_ids": [
+    "sk-design/hub-and-global/018-sk-design-parent-v2",
+    "sk-design/hub-and-global/020-chart-and-diagram-review",
+    "sk-design/hub-and-global/021-deprecate-fundamentals"
+  ],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [],
+    "key_topics": [
+      "sk-design/hub-and-global"
+    ],
+    "causal_summary": "Container folder for sk-design/hub-and-global."
+  }
+}

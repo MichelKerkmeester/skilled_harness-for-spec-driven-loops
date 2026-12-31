@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/009-chart-visual-overhaul/006-catalog-and-contract",
+  "spec_folder": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/009-chart-visual-overhaul/006-catalog-and-contract",
+  "parent_id": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/009-chart-visual-overhaul",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "chart catalog correction",
+      "chart contract correction",
+      "chart empty data notice",
+      "chart type scale",
+      "chart gradient stroke rule",
+      "chart catalog plan",
+      "chart contract corrections",
+      "chart shared geometry defaults",
+      "chart catalog tasks",
+      "chart contract correction tasks",
+      "empty data notice tasks",
+      "chart catalog acceptance"
+    ],
+    "key_topics": [
+      "chart",
+      "catalog",
+      "correction",
+      "contract",
+      "empty",
+      "data",
+      "notice",
+      "type",
+      "scale",
+      "gradient",
+      "stroke",
+      "rule"
+    ],
+    "importance_tier": "important",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "decision-record.md",
+      "implementation-summary.md"
+    ],
+    "entities": [],
+    "causal_summary": "Five separate defects, one theme",
+    "created_at": "2026-09-03T08:01:46.458Z",
+    "last_save_at": "2026-12-31T12:20:13.273Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "decision-record.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:24426510feac59fede566a53754ed72dfc48fc70fdd4b6b1d1d2f1fdedfe45bc",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "49e84a58b155df39da8384d46eec78705244ff3902171c935fa5b1a9691874f9",
+      "plan.md": "540491bdfece32892626340e80e657f5eca9be5709ad06cb015feaaa8ac04aa6",
+      "tasks.md": "b36070a8b3f1b7188ab00d91b48ec7089a77d9f8669cb2b0ed1c0bf298023681",
+      "decision-record.md": "25c05bdb1ea9c38959c8909b531569105e1738826be92041eb0cab683c9afbca",
+      "implementation-summary.md": "4ba3b2fdfe35445c3e1fc5d5ffd9748c5c6cfbfe52604feaa88fac212552c433"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

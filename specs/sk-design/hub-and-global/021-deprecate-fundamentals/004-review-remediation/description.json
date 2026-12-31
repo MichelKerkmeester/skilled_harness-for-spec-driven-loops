@@ -1,0 +1,31 @@
+{
+  "level": "2",
+  "specFolder": "sk-design/hub-and-global/021-deprecate-fundamentals/004-review-remediation",
+  "description": "A visual-review request still compiles to `sk-code-review` alone, so `web-visual-hierarchy.md` never loads for the reader who asked for a design",
+  "keywords": [
+    "visual-review",
+    "request",
+    "still",
+    "compiles",
+    "sk-code-review",
+    "alone",
+    "web-visual-hierarchy",
+    "never",
+    "loads",
+    "reader",
+    "asked",
+    "design"
+  ],
+  "lastUpdated": "2026-12-31T12:20:12.261Z",
+  "specId": "004",
+  "folderSlug": "review-remediation",
+  "parentChain": [
+    "sk-design",
+    "hub-and-global",
+    "021-deprecate-fundamentals"
+  ],
+  "memorySequence": 1,
+  "memoryNameHistory": [
+    "05-11-26_17-11__recorded-the-decision-to-fix-all-nine-review.md"
+  ]
+}

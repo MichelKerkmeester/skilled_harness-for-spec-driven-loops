@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/loop-artifact",
+  "spec_folder": "sk-design/loop-artifact",
+  "parent_id": "sk-design",
+  "children_ids": [
+    "sk-design/loop-artifact/001-progress-board"
+  ],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [],
+    "key_topics": [
+      "sk-design/loop-artifact"
+    ],
+    "causal_summary": "Container folder for sk-design/loop-artifact."
+  }
+}

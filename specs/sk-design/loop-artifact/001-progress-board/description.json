@@ -1,0 +1,28 @@
+{
+  "level": "2",
+  "specFolder": "sk-design/loop-artifact/001-progress-board",
+  "description": "A loop records its state in `loop-state.jsonl` and nested goals record theirs in many child folders",
+  "keywords": [
+    "loop",
+    "records",
+    "state",
+    "loop-state",
+    "jsonl",
+    "nested",
+    "goals",
+    "record",
+    "theirs",
+    "many",
+    "child",
+    "folders"
+  ],
+  "lastUpdated": "2026-12-31T12:20:12.526Z",
+  "specId": "001",
+  "folderSlug": "progress-board",
+  "parentChain": [
+    "sk-design",
+    "loop-artifact"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

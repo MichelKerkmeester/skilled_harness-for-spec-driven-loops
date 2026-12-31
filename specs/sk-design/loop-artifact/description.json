@@ -1,0 +1,17 @@
+{
+  "level": "sub-track",
+  "specFolder": "sk-design/loop-artifact",
+  "description": "Container folder for sk-design/loop-artifact.",
+  "keywords": [
+    "loop",
+    "artifact"
+  ],
+  "lastUpdated": "2026-12-31T12:20:10.474Z",
+  "specId": "sk-design/loop-artifact",
+  "folderSlug": "loop-artifact",
+  "parentChain": [
+    "sk-design"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

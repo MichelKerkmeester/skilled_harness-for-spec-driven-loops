@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/012-chart-hover-and-pointer-states/006-daily-range-endpoints",
+  "spec_folder": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/012-chart-hover-and-pointer-states/006-daily-range-endpoints",
+  "parent_id": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/012-chart-hover-and-pointer-states",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "daily range endpoints",
+      "daily range carries no interaction register at all",
+      "daily-range tooltip",
+      "daily-range hygiene line",
+      "daily range endpoints plan",
+      "daily range endpoints tasks",
+      "daily range endpoints acceptance criteria",
+      "daily range endpoints implementation summary"
+    ],
+    "key_topics": [
+      "daily",
+      "range",
+      "endpoints",
+      "carries",
+      "interaction",
+      "register",
+      "daily-range",
+      "tooltip",
+      "hygiene",
+      "line",
+      "plan",
+      "tasks"
+    ],
+    "importance_tier": "normal",
+    "status": "draft",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md",
+      "scripts/README.md"
+    ],
+    "entities": [],
+    "causal_summary": "`daily-range` carries no interaction register at all today",
+    "created_at": "2026-09-05T16:03:58Z",
+    "last_save_at": "2026-12-31T12:20:13.450Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:aaa934c9e48647a661492542f6d6342bcc230e2b5f6055854806293ce647b15b",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "c673a3b41e8f28b8f8743d5ed6854bd2ee1573e42928a23499d0c6a43343c021",
+      "plan.md": "4e2db4b3de6824edcb57a167ff423a0d116ba1168c1bd0b499cf5b3d778a4142",
+      "tasks.md": "5297b333294a075dd59c962dedb27448b5e44b79486b3ce8972c122c0f128dd4",
+      "implementation-summary.md": "ba2b3d604c3fae04e6d59dca3e581c82ea81fb2346d9c6333413a35b8bf3adac"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

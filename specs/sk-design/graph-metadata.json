@@ -4,11 +4,10 @@
   "spec_folder": "sk-design",
   "parent_id": null,
   "children_ids": [
-    "sk-design/018-sk-design-parent-v2",
-    "sk-design/019-sk-design-diagram-upgrade",
-    "sk-design/020-chart-and-diagram-review",
-    "sk-design/021-deprecate-fundamentals",
-    "sk-design/022-remove-style-database"
+    "sk-design/diagram",
+    "sk-design/hub-and-global",
+    "sk-design/loop-artifact",
+    "sk-design/md-generator"
   ],
   "manual": {
     "depends_on": [],

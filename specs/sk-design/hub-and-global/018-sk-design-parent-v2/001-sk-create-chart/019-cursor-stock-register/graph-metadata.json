@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/019-cursor-stock-register",
+  "spec_folder": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/019-cursor-stock-register",
+  "parent_id": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "cursor stock register",
+      "make the cursor style reference the stock chart",
+      "cursor stock register plan",
+      "cursor stock register tasks",
+      "cursor stock register acceptance criteria",
+      "packet goal",
+      "durable directive",
+      "completion criteria",
+      "goal binding",
+      "cursor stock register implementation summary"
+    ],
+    "key_topics": [
+      "cursor",
+      "stock",
+      "register",
+      "style",
+      "reference",
+      "chart",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "packet",
+      "goal"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      "scratch/derive-cursor.cjs",
+      "scratch/rebase-cursor.cjs"
+    ],
+    "entities": [],
+    "causal_summary": "The operator asked for the best Style Reference in the library to be the initial default styling of charts",
+    "created_at": "2026-09-08T10:05:17Z",
+    "last_save_at": "2026-12-31T12:20:13.807Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:dc7c17552313f15b7badbafd889e5fea943a3e1037cfa86c1d98e15baa00a686",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "985253a265ef1383a13e80f4d2133453d88e4eee74a43d78bec508e9770965e2",
+      "plan.md": "28e242ec05fdf18f17f6ca6bda31936faacc56ae4422e0d208fe46ebde9c919c",
+      "tasks.md": "209c8a3ad15ca920c06dd238f3bf9c972dd20bec8643e6279bef9c56369d8544",
+      "implementation-summary.md": "f2c8de92a3c6fb7773ba413878220a40f1eabebad51c8382bd1b9ea15ac38099"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

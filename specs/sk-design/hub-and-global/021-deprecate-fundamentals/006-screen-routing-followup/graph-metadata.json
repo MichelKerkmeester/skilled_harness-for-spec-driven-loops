@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/021-deprecate-fundamentals/006-screen-routing-followup",
+  "spec_folder": "sk-design/hub-and-global/021-deprecate-fundamentals/006-screen-routing-followup",
+  "parent_id": "sk-design/hub-and-global/021-deprecate-fundamentals",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "screen routing followup",
+      "phase 6 screen routing followup",
+      "screen design routing",
+      "screen routing followup plan",
+      "screen routing followup tasks",
+      "screen routing followup acceptance criteria",
+      "screen routing followup implementation summary"
+    ],
+    "key_topics": [
+      "screen",
+      "routing",
+      "followup",
+      "phase",
+      "design",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "implementation",
+      "summary",
+      "prompts"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md",
+      ".skilled/skills/sk-design/SKILL.md",
+      ".skilled/skills/sk-design/graph-metadata.json",
+      ".skilled/skills/sk-code/hub-router.json",
+      ".skilled/skills/sk-code/graph-metadata.json",
+      ".skilled/skills/sk-code/ROUTER.md",
+      ".skilled/skills/sk-code/sk-code-frontend/ROUTER.md",
+      ".skilled/skills/sk-code/sk-code-frontend/references/web-visual-hierarchy.md",
+      ".skilled/skills/system-skilled-advisor/runtime/scripts/fixtures/gate2-golden-prompts.jsonl",
+      ".skilled/skills/sk-design/changelog/v3.0.4.0.md"
+    ],
+    "entities": [],
+    "causal_summary": "Prompts such as \"Design the title page screen for a media app\" reached sk-design, which only does style extraction, charts and diagrams",
+    "created_at": "2026-12-22T05:52:11Z",
+    "last_save_at": "2026-12-31T12:20:14.285Z",
+    "save_lineage": "same_pass",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:5fa2e203ae9a677067ee00f7cca73199734ab561fbcef38e3dc46857c15ea70c",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "4006e579f9143d32b1d2e3d5f99918373c1cb3e14f646f682cf5fc7d40068a9a",
+      "plan.md": "3c0b188ac54f4f59b63a9df1bf315aaa85b01578e20da6ef974eb0cb72f74612",
+      "tasks.md": "3761453efa49429393e212ca6737f305a53e57074835260f47dc09c9e64244ea",
+      "implementation-summary.md": "e98d985ff8f5b288f4f60c638b2144b9643172068bb61c20a668d09d21d9d518"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

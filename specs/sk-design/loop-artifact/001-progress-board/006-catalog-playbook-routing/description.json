@@ -1,0 +1,27 @@
+{
+  "level": "2",
+  "specFolder": "sk-design/loop-artifact/001-progress-board/006-catalog-playbook-routing",
+  "description": "A mode without a catalog, a playbook and routing words is not found and cannot be tested by hand",
+  "keywords": [
+    "mode",
+    "without",
+    "catalog",
+    "playbook",
+    "routing",
+    "words",
+    "found",
+    "cannot",
+    "tested",
+    "hand"
+  ],
+  "lastUpdated": "2026-12-31T12:20:12.490Z",
+  "specId": "006",
+  "folderSlug": "catalog-playbook-routing",
+  "parentChain": [
+    "sk-design",
+    "loop-artifact",
+    "001-progress-board"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

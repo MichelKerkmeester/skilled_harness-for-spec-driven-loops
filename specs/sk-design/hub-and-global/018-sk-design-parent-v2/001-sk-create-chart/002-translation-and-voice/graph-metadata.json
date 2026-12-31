@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/002-translation-and-voice",
+  "spec_folder": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/002-translation-and-voice",
+  "parent_id": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "translate lieflat charts",
+      "chinese to english skill docs",
+      "literal translation log",
+      "human voice pass",
+      "implementation",
+      "plan",
+      "name",
+      "template",
+      "plan core",
+      "tasks",
+      "tasks core",
+      "translation and voice acceptance criteria"
+    ],
+    "key_topics": [
+      "translate",
+      "lieflat",
+      "charts",
+      "chinese",
+      "english",
+      "skill",
+      "docs",
+      "literal",
+      "translation",
+      "log",
+      "human",
+      "voice"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md",
+      "research/translation-log.md"
+    ],
+    "entities": [],
+    "causal_summary": "Roughly 15,000 Chinese characters sit across six authored documents, the largest being the source `SKILL.md` at 8,304",
+    "created_at": "2026-09-02T07:56:49Z",
+    "last_save_at": "2026-12-31T12:20:12.937Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:fe03057e215cc9f7d395f3a9d197172553eedf72113afc3f5eee3a9161b182dc",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "9fb875f79b9f063d8853ea5adb8e828186e820af4125b84e1312396c93026873",
+      "plan.md": "834cb257981a30d8739491a9c1425bf6edc62ebcf934e7796f00c7c59dd93e47",
+      "tasks.md": "0e7262064ca36e4b91510d72300a4706f518e39189c8e6f335aac04ac2a434e6",
+      "implementation-summary.md": "54bfb05f7c07a68f1435b8e9f2eb658eec87a76b32076af9b37e41c28e2eee6c"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

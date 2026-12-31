@@ -440,6 +440,41 @@
           "to": "system-skilled-bots/003-openbot-parity-build/012-folder-architecture"
         }
       ]
+    },
+    {
+      "applied_at": "2026-12-31T12:21:17.794Z",
+      "base_commit": "2c6074704f9ccb224260498c94867be871072845",
+      "steps": {
+        "redirects": true,
+        "triggerIndex": true,
+        "sweep": true
+      },
+      "moves": [
+        {
+          "from": "sk-design/018-sk-design-parent-v2",
+          "to": "sk-design/hub-and-global/018-sk-design-parent-v2"
+        },
+        {
+          "from": "sk-design/020-chart-and-diagram-review",
+          "to": "sk-design/hub-and-global/020-chart-and-diagram-review"
+        },
+        {
+          "from": "sk-design/021-deprecate-fundamentals",
+          "to": "sk-design/hub-and-global/021-deprecate-fundamentals"
+        },
+        {
+          "from": "sk-design/019-sk-design-diagram-upgrade",
+          "to": "sk-design/diagram/001-sk-design-diagram-upgrade"
+        },
+        {
+          "from": "sk-design/022-remove-style-database",
+          "to": "sk-design/md-generator/003-remove-style-database"
+        },
+        {
+          "from": "system-speckit/spec-folder-tooling/008-progress-board",
+          "to": "sk-design/loop-artifact/001-progress-board"
+        }
+      ]
     }
   ]
 }

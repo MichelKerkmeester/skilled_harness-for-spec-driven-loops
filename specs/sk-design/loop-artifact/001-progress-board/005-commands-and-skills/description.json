@@ -1,0 +1,25 @@
+{
+  "level": "2",
+  "specFolder": "sk-design/loop-artifact/001-progress-board/005-commands-and-skills",
+  "description": "A feature that must be asked for by name is not found, and the operator wants to be asked each time",
+  "keywords": [
+    "feature",
+    "must",
+    "asked",
+    "name",
+    "found",
+    "operator",
+    "wants",
+    "time"
+  ],
+  "lastUpdated": "2026-12-31T12:20:12.487Z",
+  "specId": "005",
+  "folderSlug": "commands-and-skills",
+  "parentChain": [
+    "sk-design",
+    "loop-artifact",
+    "001-progress-board"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

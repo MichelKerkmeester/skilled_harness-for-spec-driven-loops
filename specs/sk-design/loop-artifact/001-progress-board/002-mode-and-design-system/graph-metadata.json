@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/loop-artifact/001-progress-board/002-mode-and-design-system",
+  "spec_folder": "sk-design/loop-artifact/001-progress-board/002-mode-and-design-system",
+  "parent_id": "sk-design/loop-artifact/001-progress-board",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "progress board mode and mini design system",
+      "progress board mode and mini design system plan",
+      "progress board mode and mini design system tasks",
+      "progress board mode and mini design system acceptance criteria",
+      "progress board mode and mini design system goal",
+      "progress board mode and mini design system implementation summary"
+    ],
+    "key_topics": [
+      "progress",
+      "board",
+      "mode",
+      "mini",
+      "design",
+      "system",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "goal",
+      "implementation"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      ".skilled/skills/sk-design/sk-design-loop-artifact/SKILL.md",
+      ".skilled/skills/sk-design/sk-design-loop-artifact/DESIGN.md",
+      ".skilled/skills/sk-design/mode-registry.json"
+    ],
+    "entities": [],
+    "causal_summary": "The approved page is one file of 44 kB",
+    "created_at": "2026-12-30T19:57:00Z",
+    "last_save_at": "2026-12-31T12:20:14.735Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:84e03f4d1b77599e1639690b32165b8a98f731d1c35108423c3abfb3ed620415",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "9f064ce6c7cfe6471f7560b4537f226573f1f035f96375e24e02b7fb56b4e5bc",
+      "plan.md": "0d2ed7842e8444e503ebd33be7e892371e6bcc9c2c0a9b406d3f1ec0f50b7a49",
+      "tasks.md": "d2e50233eba3cffcf61b978aad447e0fd4127322fa717a7ef5a2e6402f2bb956",
+      "implementation-summary.md": "aae1abf4f19eedc715fc0808796148f03dcb9a8a59843a4e5d09d80715556bce"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

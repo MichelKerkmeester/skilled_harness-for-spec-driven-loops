@@ -1,0 +1,33 @@
+{
+  "level": "2",
+  "specFolder": "sk-design/hub-and-global/021-deprecate-fundamentals/006-screen-routing-followup",
+  "description": "Prompts such as \"Design the title page screen for a media app\" reached sk-design, which only does style extraction, charts and diagrams",
+  "keywords": [
+    "prompts",
+    "design",
+    "title",
+    "page",
+    "screen",
+    "media",
+    "app",
+    "reached",
+    "sk-design",
+    "only",
+    "style",
+    "extraction",
+    "charts",
+    "diagrams"
+  ],
+  "lastUpdated": "2026-12-31T12:20:12.269Z",
+  "specId": "006",
+  "folderSlug": "screen-routing-followup",
+  "parentChain": [
+    "sk-design",
+    "hub-and-global",
+    "021-deprecate-fundamentals"
+  ],
+  "memorySequence": 1,
+  "memoryNameHistory": [
+    "22-12-26_06-55__routing-for-screen-design-prompts-was-moved-from.md"
+  ]
+}

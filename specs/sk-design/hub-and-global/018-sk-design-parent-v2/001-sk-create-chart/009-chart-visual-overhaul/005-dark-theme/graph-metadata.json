@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/009-chart-visual-overhaul/005-dark-theme",
+  "spec_folder": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/009-chart-visual-overhaul/005-dark-theme",
+  "parent_id": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/009-chart-visual-overhaul",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "chart dark theme",
+      "prefers color scheme chart",
+      "dark palette twin",
+      "chart contrast gates per theme",
+      "chart dark theme plan",
+      "dark palette derivation",
+      "palette block amendment",
+      "chart dark theme tasks",
+      "dark palette tasks",
+      "palette block amendment tasks",
+      "chart dark theme acceptance",
+      "packet goal"
+    ],
+    "key_topics": [
+      "chart",
+      "dark",
+      "theme",
+      "prefers",
+      "color",
+      "scheme",
+      "palette",
+      "twin",
+      "contrast",
+      "gates",
+      "per",
+      "plan"
+    ],
+    "importance_tier": "important",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "decision-record.md",
+      "implementation-summary.md",
+      "scripts/README.md"
+    ],
+    "entities": [],
+    "causal_summary": "Twenty chart forms, six family deliveries and three palette proof sheets all paint on a warm paper surface",
+    "created_at": "2026-09-03T07:52:32.972Z",
+    "last_save_at": "2026-12-31T12:20:13.263Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "decision-record.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:ff81d74ea965a925593de923d6a1646b2e391c74e4236e5cac72aa0fe653acfb",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "e796168f0e8e4c4fdeb7bc8d3b16838e85670f9b3ecc4260ae59bc687f4b52cf",
+      "plan.md": "af7f1b0ec48556ae1f7fcce32591e66632e39e073a36e09ea8abea2338227167",
+      "tasks.md": "b42da6dc0924b7f8ce49b192b1ec26196d3b0c40eadc4c76f35b022b74cb12b1",
+      "decision-record.md": "225723530d47ef21774e3fd5cc0fca1f0509df6d736912af704b8e90ac7144fc",
+      "implementation-summary.md": "60ae734bc6c68a17eeb5eaf615c39041f778442d30e3e3779d8c86c13741f0e4"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

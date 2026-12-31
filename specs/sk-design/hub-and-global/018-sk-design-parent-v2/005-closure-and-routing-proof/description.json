@@ -1,0 +1,27 @@
+{
+  "level": "3",
+  "specFolder": "sk-design/hub-and-global/018-sk-design-parent-v2/005-closure-and-routing-proof",
+  "description": "Every phase in this packet closed against evidence it gathered itself, at the moment it ran",
+  "keywords": [
+    "every",
+    "phase",
+    "packet",
+    "closed",
+    "against",
+    "evidence",
+    "gathered",
+    "itself",
+    "moment",
+    "ran"
+  ],
+  "lastUpdated": "2026-12-31T12:20:12.114Z",
+  "specId": "005",
+  "folderSlug": "closure-and-routing-proof",
+  "parentChain": [
+    "sk-design",
+    "hub-and-global",
+    "018-sk-design-parent-v2"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

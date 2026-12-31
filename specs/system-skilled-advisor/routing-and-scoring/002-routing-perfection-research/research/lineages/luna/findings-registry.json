@@ -55,7 +55,7 @@
       "iteration": 5,
       "sources": [
         ".opencode/skills/sk-doc/sk-create-skill/scripts/ci-router-vocabulary-reach.cjs:37-51,54-65,68-118",
-        "specs/sk-design/018-sk-design-parent-v2/011-router-vocabulary-repair/scratch/fleet-reach-scan.md:57-65"
+        "specs/sk-design/hub-and-global/018-sk-design-parent-v2/011-router-vocabulary-repair/scratch/fleet-reach-scan.md:57-65"
       ]
     }
   ],

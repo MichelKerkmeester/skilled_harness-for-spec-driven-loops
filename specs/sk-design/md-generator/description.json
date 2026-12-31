@@ -1,0 +1,17 @@
+{
+  "level": "sub-track",
+  "specFolder": "sk-design/md-generator",
+  "description": "Container folder for sk-design/md-generator.",
+  "keywords": [
+    "md",
+    "generator"
+  ],
+  "lastUpdated": "2026-12-31T12:20:10.474Z",
+  "specId": "sk-design/md-generator",
+  "folderSlug": "md-generator",
+  "parentChain": [
+    "sk-design"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

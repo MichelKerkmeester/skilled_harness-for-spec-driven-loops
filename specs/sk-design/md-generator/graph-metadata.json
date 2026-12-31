@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/md-generator",
+  "spec_folder": "sk-design/md-generator",
+  "parent_id": "sk-design",
+  "children_ids": [
+    "sk-design/md-generator/003-remove-style-database"
+  ],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [],
+    "key_topics": [
+      "sk-design/md-generator"
+    ],
+    "causal_summary": "Container folder for sk-design/md-generator."
+  }
+}

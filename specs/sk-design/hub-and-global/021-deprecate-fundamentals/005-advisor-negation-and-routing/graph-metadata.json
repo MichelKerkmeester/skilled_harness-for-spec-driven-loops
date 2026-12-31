@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/021-deprecate-fundamentals/005-advisor-negation-and-routing",
+  "spec_folder": "sk-design/hub-and-global/021-deprecate-fundamentals/005-advisor-negation-and-routing",
+  "parent_id": "sk-design/hub-and-global/021-deprecate-fundamentals",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "advisor negation and routing",
+      "phase 5 advisor negation and routing",
+      "advisor negated write",
+      "design document route",
+      "chart colour route",
+      "v4.0.1.0 release notes",
+      "advisor negation and routing plan",
+      "negated write scorer plan",
+      "borderline route plan",
+      "advisor negation and routing tasks",
+      "negated write scorer tasks",
+      "borderline route tasks"
+    ],
+    "key_topics": [
+      "advisor",
+      "negation",
+      "routing",
+      "phase",
+      "negated",
+      "write",
+      "design",
+      "document",
+      "route",
+      "chart",
+      "colour",
+      "release"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "decision-record.md",
+      "implementation-summary.md",
+      ".skilled/skills/sk-doc/graph-metadata.json",
+      ".skilled/skills/sk-doc/hub-router.json",
+      ".skilled/skills/sk-doc/ROUTER.md",
+      ".skilled/skills/sk-design/graph-metadata.json",
+      ".skilled/skills/sk-doc/changelog/v2.4.2.0.md",
+      ".skilled/skills/sk-design/changelog/v3.0.0.0.md",
+      ".skilled/changelog/skilled/v4.0.1.0.md",
+      "scratch/facts.md"
+    ],
+    "entities": [],
+    "causal_summary": "The explicit lane gives sk-doc a 0.7 write-doc-surface boost whenever a write verb and a doc word co-occur, even when the write is negated",
+    "created_at": "2026-11-05T14:07:18Z",
+    "last_save_at": "2026-12-31T12:20:14.263Z",
+    "save_lineage": "same_pass",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "decision-record.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:f233ddf5caba3ec0c1505ea5aea83968b91d45e2f41dd8696f8de9e3ee139ce1",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "e37d70a81fd30dfcea13c1fb66aee9f59cc501fac65276549b14f9c7951d9656",
+      "plan.md": "2474550a451d10c23ccb614780896fc5cb24c12d5fa971a85e0fe60a492fe69f",
+      "tasks.md": "50c0ed7930f00ee0841e2944a51b6cdd7aa38c2ca8e6ad9c7d17956f7253f813",
+      "decision-record.md": "25774c532bb73ec982c1539c620dca40eec52541ab246a5408ad4f896166e84e",
+      "implementation-summary.md": "fe4c7b37da38282b73fa5b972eee72838230b8e356e85acba04d69ddf6a1afeb"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

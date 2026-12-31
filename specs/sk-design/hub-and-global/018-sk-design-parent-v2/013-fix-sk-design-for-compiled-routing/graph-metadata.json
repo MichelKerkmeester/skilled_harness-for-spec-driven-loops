@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/018-sk-design-parent-v2/013-fix-sk-design-for-compiled-routing",
+  "spec_folder": "sk-design/hub-and-global/018-sk-design-parent-v2/013-fix-sk-design-for-compiled-routing",
+  "parent_id": "sk-design/hub-and-global/018-sk-design-parent-v2",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "sk-design compiled routing",
+      "design hub compiled router",
+      "compiled design routing",
+      "sk-design rollout",
+      "compiled routing implementation plan",
+      "sk-design rollout architecture",
+      "compiled routing testing strategy",
+      "sk-design compiled task breakdown",
+      "compiled routing verification checklist",
+      "sk-design rollout tasks",
+      "sk-design compiled acceptance",
+      "compiled routing closure"
+    ],
+    "key_topics": [
+      "sk-design",
+      "compiled",
+      "routing",
+      "design",
+      "hub",
+      "router",
+      "rollout",
+      "implementation",
+      "plan",
+      "architecture",
+      "testing",
+      "strategy"
+    ],
+    "importance_tier": "important",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "decision-record.md",
+      "implementation-summary.md",
+      ".skilled/bin/lib/compiled-routing/014-runtime-engine/lib/compiled-route.cjs",
+      ".skilled/bin/lib/compiled-routing/014-runtime-engine/lib/resolve.cjs",
+      ".skilled/bin/compiled-route-guard.cjs",
+      ".skilled/bin/compiled-routing-foundation.vitest.ts",
+      ".skilled/bin/tests/compiled-route-manifest.test.cjs",
+      ".skilled/skills/sk-design/SKILL.md",
+      ".skilled/bin/lib/compiled-routing/serving-closure.manifest.json"
+    ],
+    "entities": [],
+    "causal_summary": "`sk-design` is a live parent hub with four registered workflows, five root-router intents, and a populated leaf manifest",
+    "created_at": "2026-09-21T20:42:12Z",
+    "last_save_at": "2026-12-31T12:20:14.123Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "decision-record.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:b6078faa11f2a83ec5dff0dd6d4fa925a23f42256e24fd7be65cb92fa4584c7a",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "f4e4045d31182df20a14b506176100c884b8d2c553c72fc0c125aa415c57a168",
+      "plan.md": "0d792c59dccb74ff0cd54e2d1e8ddd3b1d763c44b46a9d47f855bbf3769107cf",
+      "tasks.md": "608344edc5eccf831a1f01279cefc38b282508fc2138a4d31f7fb2c0f517d328",
+      "decision-record.md": "ea854697b3e26b7fab1bf777afc1326f0bb52ee83e53b52b4500ea8ef35edc50",
+      "implementation-summary.md": "321f6ec8209c28777e753cddb18bcb0a173dc2f3887cba07b9292a6221f05f39"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

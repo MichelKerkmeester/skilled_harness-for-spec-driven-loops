@@ -10,8 +10,7 @@
     "system-speckit/spec-folder-tooling/004-create-path-track-refresh",
     "system-speckit/spec-folder-tooling/005-subtrack-proposal-and-archive-reach",
     "system-speckit/spec-folder-tooling/006-remove-nested-changelog",
-    "system-speckit/spec-folder-tooling/007-nested-subtracks",
-    "system-speckit/spec-folder-tooling/008-progress-board"
+    "system-speckit/spec-folder-tooling/007-nested-subtracks"
   ],
   "manual": {
     "depends_on": [],

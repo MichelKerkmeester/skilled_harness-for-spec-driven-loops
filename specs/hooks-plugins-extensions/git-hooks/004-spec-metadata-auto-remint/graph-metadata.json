@@ -48,155 +48,10 @@
       "runtime/cli/spec/repair-derived.cjs",
       ".opencode/scripts/git-hooks/tests/pre-commit.test.sh"
     ],
-    "entities": [
-      {
-        "name": "spec.md",
-        "kind": "doc",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "plan.md",
-        "kind": "doc",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "tasks.md",
-        "kind": "doc",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "acceptance-criteria.md",
-        "kind": "doc",
-        "path": "acceptance-criteria.md",
-        "source": "derived"
-      },
-      {
-        "name": "implementation-summary.md",
-        "kind": "doc",
-        "path": "implementation-summary.md",
-        "source": "derived"
-      },
-      {
-        "name": "backfill-graph-metadata.ts",
-        "kind": "code",
-        "path": "runtime/cli/graph/backfill-graph-metadata.ts",
-        "source": "derived"
-      },
-      {
-        "name": "repair-derived.cjs",
-        "kind": "file",
-        "path": "runtime/cli/spec/repair-derived.cjs",
-        "source": "derived"
-      },
-      {
-        "name": "pre-commit.test.sh",
-        "kind": "script",
-        "path": ".opencode/scripts/git-hooks/tests/pre-commit.test.sh",
-        "source": "derived"
-      },
-      {
-        "name": "Feature Specification",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Problem Statement Every",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Purpose The",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "In Scope",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "File Path",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Change Type",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Implementation Plan",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Technical Context",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Overview Two",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Pattern Auto",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Key Components",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Data Flow",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Format",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Notation",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Completion Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Verification Checklist",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      }
-    ],
+    "entities": [],
     "causal_summary": "Every spec packet carries a `graph-metadata.json` holding a fingerprint of the documents it was derived from, plus fields summarised out of them",
     "created_at": "2026-09-10T20:45:38Z",
-    "last_save_at": "2026-12-11T15:08:49.993Z",
+    "last_save_at": "2026-12-31T12:21:08.299Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -206,14 +61,15 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:64fe6cbdb0488efc0409824fc3d0069f9dc7098d919e6efc2dcf9cdd0fda942b",
+    "source_fingerprint": "sha256:4663aedf4378971e927d233c2b2ff26e677babef9c9002b8262cd2f47fe008f3",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "7db587441d0285b8b21afef5c8d2c1da123fc0fc138e27ef3218d61088e8138a",
+      "spec.md": "c6b9823b2da51d174da76153744a1de4d1948f8a77306eba98b89d0176c17043",
       "plan.md": "65a176ac6d61a430785aac2939412343f50e50a7bddfc2fb4503215fd9c14781",
       "tasks.md": "80ece0c056783041d3a142ae96a4dcacbb84a45d24cdaef8d1d0b8db83085000",
-      "implementation-summary.md": "cf2c5c10084751db3c3be333ef953613dae01fd200d01062ad3d8356f096ab1f"
+      "implementation-summary.md": "317378c6504e02c70ab211a1fa3a342490c5af630d576778844fce117d7a9034"
     },
+    "last_active_child_id": null,
     "last_active_at": null
   }
 }

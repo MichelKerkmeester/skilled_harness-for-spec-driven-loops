@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/021-deprecate-fundamentals",
+  "spec_folder": "sk-design/hub-and-global/021-deprecate-fundamentals",
+  "parent_id": "sk-design/hub-and-global",
+  "children_ids": [
+    "sk-design/hub-and-global/021-deprecate-fundamentals/001-frontend-upgrade",
+    "sk-design/hub-and-global/021-deprecate-fundamentals/002-retire-fundamentals",
+    "sk-design/hub-and-global/021-deprecate-fundamentals/003-chart-research-cleanup",
+    "sk-design/hub-and-global/021-deprecate-fundamentals/004-review-remediation",
+    "sk-design/hub-and-global/021-deprecate-fundamentals/005-advisor-negation-and-routing",
+    "sk-design/hub-and-global/021-deprecate-fundamentals/006-screen-routing-followup"
+  ],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "deprecate fundamentals phase parent spec",
+      "sk-design three modes",
+      "sk-code frontend visual values",
+      "chart reference research cleanup",
+      "021-deprecate-fundamentals operator decisions"
+    ],
+    "key_topics": [
+      "deprecate",
+      "fundamentals",
+      "phase",
+      "parent",
+      "spec",
+      "sk-design",
+      "three",
+      "modes",
+      "sk-code",
+      "frontend",
+      "visual",
+      "values"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "decision-record.md",
+      ".skilled/skills/sk-code/sk-code-frontend/references/web-visual-values.md",
+      ".skilled/skills/sk-code/sk-code-frontend/references/web-visual-hierarchy.md",
+      ".skilled/skills/sk-code/sk-code-frontend/references/web-motion-and-interaction.md",
+      ".skilled/skills/sk-code/sk-code-frontend/assets/tokens.css",
+      ".skilled/skills/sk-design/mode-registry.json",
+      ".skilled/agents/design.md",
+      ".skilled/skills/sk-design/sk-design-chart/references/color-system.md",
+      ".skilled/skills/sk-design/sk-design-chart/assets/style-reference/evilcharts/origin.md",
+      ".skilled/skills/sk-design/sk-design-chart/SKILL.md"
+    ],
+    "entities": [],
+    "causal_summary": "Two design surfaces owned the same rules",
+    "created_at": "2026-11-05T08:27:36Z",
+    "last_save_at": "2026-12-31T12:20:14.173Z",
+    "save_lineage": "same_pass",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "decision-record.md"
+    ],
+    "source_fingerprint": "sha256:5adac5304a34493206a8ef080f805d4a6dc972ed2d12c50b51f5962abf566582",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "2757d73246c514f3313b4d6477cf1700b09ee79152f898d7c944747e519d55cd",
+      "decision-record.md": "ea60773f406608e2863297d1d60221b529e401c7d7b92be7ec754ed2a5215748"
+    },
+    "last_active_child_id": "sk-design/hub-and-global/021-deprecate-fundamentals/006-screen-routing-followup",
+    "last_active_at": "2026-12-22T05:55:39.371Z"
+  }
+}

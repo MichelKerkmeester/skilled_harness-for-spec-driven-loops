@@ -111,8 +111,8 @@ description: "Auto-generated research resource map from convergence evidence."
 
 | Path | Action | Status | Note |
 |------|--------|--------|------|
-| specs/sk-design/019-sk-design-diagram-upgrade/spec.md | Cited | OK | Citations=1; Iterations=1 |
-| specs/sk-design/020-chart-and-diagram-review/spec.md | Cited | OK | Citations=1; Iterations=1 |
+| specs/sk-design/diagram/001-sk-design-diagram-upgrade/spec.md | Cited | OK | Citations=1; Iterations=1 |
+| specs/sk-design/hub-and-global/020-chart-and-diagram-review/spec.md | Cited | OK | Citations=1; Iterations=1 |
 | specs/system-speckit/034-spec-folder-tooling/006-series-parent-rule-and-sibling-listing/implementation-summary.md | Cited | OK | Citations=2; Iterations=2 |
 | specs/system-speckit/034-spec-folder-tooling/006-series-parent-rule-and-sibling-listing/spec.md | Cited | OK | Citations=2; Iterations=2 |
 | specs/system-speckit/034-spec-folder-tooling/007-series-parent-review-and-hardening-research/research/deep-research-strategy.md | Cited | OK | Citations=1; Iterations=1 |

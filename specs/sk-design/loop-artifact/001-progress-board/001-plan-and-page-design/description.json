@@ -1,0 +1,28 @@
+{
+  "level": "2",
+  "specFolder": "sk-design/loop-artifact/001-progress-board/001-plan-and-page-design",
+  "description": "The feature needed an agreed plan and an agreed look before any code, because a page nobody likes is not opened",
+  "keywords": [
+    "feature",
+    "needed",
+    "agreed",
+    "plan",
+    "look",
+    "code",
+    "because",
+    "page",
+    "nobody",
+    "likes",
+    "opened"
+  ],
+  "lastUpdated": "2026-12-31T12:20:12.472Z",
+  "specId": "001",
+  "folderSlug": "plan-and-page-design",
+  "parentChain": [
+    "sk-design",
+    "loop-artifact",
+    "001-progress-board"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

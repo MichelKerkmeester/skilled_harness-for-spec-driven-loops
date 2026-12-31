@@ -1,0 +1,21 @@
+{
+  "level": "2",
+  "specFolder": "sk-design/loop-artifact/001-progress-board/002-mode-and-design-system",
+  "description": "The approved page is one file of 44 kB",
+  "keywords": [
+    "approved",
+    "page",
+    "one",
+    "file"
+  ],
+  "lastUpdated": "2026-12-31T12:20:12.477Z",
+  "specId": "002",
+  "folderSlug": "mode-and-design-system",
+  "parentChain": [
+    "sk-design",
+    "loop-artifact",
+    "001-progress-board"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

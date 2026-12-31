@@ -1,0 +1,30 @@
+{
+  "level": "3",
+  "specFolder": "sk-design/diagram/001-sk-design-diagram-upgrade/003-applicator-and-sentinels",
+  "description": "`DIAGRAMPALETTE:BEGIN skin=light|dark|terminal … :END` blocks, one per file, in the four templates",
+  "keywords": [
+    "diagrampalette",
+    "begin",
+    "skin",
+    "light",
+    "dark",
+    "terminal",
+    "end",
+    "blocks",
+    "one",
+    "per",
+    "file",
+    "four",
+    "templates"
+  ],
+  "lastUpdated": "2026-12-31T12:20:12.168Z",
+  "specId": "003",
+  "folderSlug": "applicator-and-sentinels",
+  "parentChain": [
+    "sk-design",
+    "diagram",
+    "001-sk-design-diagram-upgrade"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

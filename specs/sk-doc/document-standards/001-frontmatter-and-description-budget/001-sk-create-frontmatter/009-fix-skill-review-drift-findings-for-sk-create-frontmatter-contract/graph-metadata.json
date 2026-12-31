@@ -58,155 +58,10 @@
       ".opencode/skills/sk-doc/graph-metadata.json",
       ".opencode/skills/sk-doc/SKILL.md"
     ],
-    "entities": [
-      {
-        "name": "spec.md",
-        "kind": "doc",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "plan.md",
-        "kind": "doc",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "tasks.md",
-        "kind": "doc",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "acceptance-criteria.md",
-        "kind": "doc",
-        "path": "acceptance-criteria.md",
-        "source": "derived"
-      },
-      {
-        "name": "goal.md",
-        "kind": "doc",
-        "path": "goal.md",
-        "source": "derived"
-      },
-      {
-        "name": "decision-record.md",
-        "kind": "doc",
-        "path": "decision-record.md",
-        "source": "derived"
-      },
-      {
-        "name": "implementation-summary.md",
-        "kind": "doc",
-        "path": "implementation-summary.md",
-        "source": "derived"
-      },
-      {
-        "name": "migrate-generated-json.js",
-        "kind": "code",
-        "path": "dist/graph/migrate-generated-json.js",
-        "source": "derived"
-      },
-      {
-        "name": "skill-advisor.cjs",
-        "kind": "file",
-        "path": ".opencode/bin/skill-advisor.cjs",
-        "source": "derived"
-      },
-      {
-        "name": "frontmatter-templates.md",
-        "kind": "doc",
-        "path": ".opencode/skills/sk-doc/sk-create-frontmatter/assets/frontmatter-templates.md",
-        "source": "derived"
-      },
-      {
-        "name": "SKILL.md",
-        "kind": "doc",
-        "path": ".opencode/skills/sk-doc/sk-create-frontmatter/SKILL.md",
-        "source": "derived"
-      },
-      {
-        "name": "README.md",
-        "kind": "doc",
-        "path": ".opencode/skills/sk-doc/sk-create-frontmatter/references/README.md",
-        "source": "derived"
-      },
-      {
-        "name": "frontmatter-version.mjs",
-        "kind": "file",
-        "path": ".opencode/skills/sk-doc/shared/scripts/frontmatter-version.mjs",
-        "source": "derived"
-      },
-      {
-        "name": "mode-registry.json",
-        "kind": "config",
-        "path": ".opencode/skills/sk-doc/mode-registry.json",
-        "source": "derived"
-      },
-      {
-        "name": "graph-metadata.json",
-        "kind": "config",
-        "path": ".opencode/skills/sk-doc/graph-metadata.json",
-        "source": "derived"
-      },
-      {
-        "name": "Feature Specification",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Key Decisions",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Critical Dependencies",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Parent Spec",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Handoff Criteria",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Phase Context This",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Implementation Plan",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Technical Context",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Overview Four",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      }
-    ],
+    "entities": [],
     "causal_summary": "The mode exists so that one place is accountable for what a frontmatter block must carry",
     "created_at": "2026-09-05T13:26:46Z",
-    "last_save_at": "2026-12-11T15:08:56.570Z",
+    "last_save_at": "2026-12-31T12:21:09.413Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -218,14 +73,14 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:af0cfb65ceaa6ed4973c0eee471f2ee072ccb5d480f3f6c359521945114c3f94",
+    "source_fingerprint": "sha256:0bd1f45323e7925b5b8c53f6917da8fef931ce8b300ce8b897c1cfad30c26598",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "938b93d715fa83385aa4881c223f3f22266a4c7b539e8cdef5d29603daf030bc",
       "plan.md": "78c53b0b8deb93088f0fa8a4cc3d6d2df3d518f0b1ab090fa5e33caf55d24b7d",
       "tasks.md": "531b382758c02faff4300ad6079c2fd560ce9b28ae1272dc69e4113b2ab7b615",
       "decision-record.md": "d4c8e4b7bbdb00cc9689739e3896652ae059d34fddf58f5e6c36e6e9f31fb128",
-      "implementation-summary.md": "e563f778fc7a879f628c14d7c7b2ea763b5f0a7137f63699046c23982c136922"
+      "implementation-summary.md": "66c0d99279c500ebc5e1bd6db8bcbb08b7f66f479291b91218eef95393152b01"
     },
     "last_active_child_id": null,
     "last_active_at": null

@@ -1,0 +1,32 @@
+{
+  "level": "2",
+  "specFolder": "sk-design/md-generator/003-remove-style-database",
+  "description": "The style library in sk-design-md-generator ships a persistent SQLite style database with its own indexer, vector store, operator commands",
+  "keywords": [
+    "style",
+    "library",
+    "sk-design-md-generator",
+    "ships",
+    "persistent",
+    "sqlite",
+    "database",
+    "own",
+    "indexer",
+    "vector",
+    "store",
+    "operator",
+    "commands"
+  ],
+  "lastUpdated": "2026-12-31T12:20:12.281Z",
+  "specId": "003",
+  "folderSlug": "remove-style-database",
+  "parentChain": [
+    "sk-design",
+    "md-generator"
+  ],
+  "memorySequence": 2,
+  "memoryNameHistory": [
+    "11-12-26_16-25__scan-byte-cap-sank-the-last-styles.md",
+    "11-12-26_18-25__changelog-and-commit-decisions.md"
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/diagram/001-sk-design-diagram-upgrade/007-manual-review-remediation",
+  "spec_folder": "sk-design/diagram/001-sk-design-diagram-upgrade/007-manual-review-remediation",
+  "parent_id": "sk-design/diagram/001-sk-design-diagram-upgrade",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "manual review remediation",
+      "every one of the 34 per file findings",
+      "manual review remediation plan",
+      "manual review remediation tasks",
+      "manual review remediation acceptance criteria",
+      "packet goal",
+      "durable directive",
+      "completion criteria",
+      "manual review remediation implementation summary"
+    ],
+    "key_topics": [
+      "manual",
+      "review",
+      "remediation",
+      "every",
+      "one",
+      "per",
+      "file",
+      "findings",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      "scratch/fix-verification.md",
+      ".github/workflows/diagram-corpus.yml",
+      ".opencode/skills/sk-design/sk-design-diagram/assets/diagrams/swimlane.html"
+    ],
+    "entities": [],
+    "causal_summary": "The manual review read all 38 corpus files and rendered each fresh, finding 34 numbered defects",
+    "created_at": "2026-09-11T03:52:45Z",
+    "last_save_at": "2026-12-31T12:20:14.459Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:d9041de4840a06303ec13b907be4868af5dead34b9546017bae20e91884fd445",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "8c40fa971d30e967d93492ebfc9d38170151b7c30b4ed105e66092d107041eb3",
+      "plan.md": "800940157c4d2af9005ae8c45a75512c7160d03ee93ef11c09fd05ddaf3ef47c",
+      "tasks.md": "165343ea9c162d977dccc7ac5531d2cc71219e7465e1d45ba868efe1bddb98b0",
+      "implementation-summary.md": "9a22277d4cdbd1bdb7c3a828b4c0ee2af8811d925f95082182432b6ad676b723"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/016-design-md-theming",
+  "spec_folder": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/016-design-md-theming",
+  "parent_id": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "chart from design md",
+      "theme charts from style reference",
+      "design md theming plan",
+      "design md theming tasks",
+      "design md theming acceptance criteria",
+      "packet goal",
+      "durable directive",
+      "completion criteria",
+      "goal binding",
+      "design md theming implementation summary"
+    ],
+    "key_topics": [
+      "chart",
+      "design",
+      "theme",
+      "charts",
+      "style",
+      "reference",
+      "theming",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "packet"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      "scripts/README.md",
+      "scratch/parse-contract.md",
+      "scratch/checker-notes.md",
+      "scratch/mutations.md",
+      ".opencode/skills/sk-design/sk-design-chart/scripts/apply-design-md.cjs",
+      ".opencode/skills/sk-design/sk-design-chart/scripts/check-corpus.cjs",
+      ".opencode/skills/sk-design/sk-design-chart/scripts/README.md",
+      ".opencode/skills/sk-design/sk-design-chart/references/design-md-theming.md",
+      ".opencode/skills/sk-design/sk-design-chart/scripts/tests/apply-design-md.test.cjs",
+      "scratch/captures/grouped-bars-light.png"
+    ],
+    "entities": [],
+    "causal_summary": "`sk-design-md-generator` measures a live site into a v3 Style Reference, a `DESIGN.md` whose colour table, typography section and radius table hold every value verbatim",
+    "created_at": "2026-09-08T06:21:09Z",
+    "last_save_at": "2026-12-31T12:20:13.772Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:8bade26d37bedee86e4d62ca0ee86c5ef58d075a9bd964c69f767fdc5f2433e8",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "8c22b825d09586a28f5eab5f5b052abdd421e3a66229ed96b4c21ec67825173d",
+      "plan.md": "f049c3a2cf9ccf4e6c85c18485288e736dc8f7bd7a0083f960be4e93093c7643",
+      "tasks.md": "f2eb6c37f9953aa59fb85c57113910f7d4e7225ba040e141d28444e7828cc4c9",
+      "implementation-summary.md": "21b560ff75e2290fd44d4cd29868cb6d09d9a9e1c44ed24404f2633a07f334e4"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

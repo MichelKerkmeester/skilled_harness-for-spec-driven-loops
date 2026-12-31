@@ -1,0 +1,116 @@
+---
+title: "Goal: give the shared renderer an opt-in full-page flag and close CAP-001's crop finding"
+description: "The durable directive this phase executes against and the criteria that decide when it is done."
+trigger_phrases:
+  - "packet goal"
+  - "durable directive"
+  - "completion criteria"
+  - "full page capture"
+importance_tier: "important"
+contextType: "planning"
+_memory:
+  continuity:
+    packet_pointer: "sk-design/diagram/001-sk-design-diagram-upgrade/011-full-page-capture"
+    last_updated_at: "2026-09-11T00:00:00Z"
+    last_updated_by: "markdown-agent"
+    recent_action: "Closed out the phase: 15/16 tasks, 8/10 AC Met"
+    next_safe_action: "Write the S10 playbook note (T012), then re-validate"
+    blockers:
+      - "AC-008/REQ-008 unmet: no note citing S10 exists in the playbook, so AC-010 (the phase gate) cannot be Met"
+    key_files:
+      - "specs/sk-design/diagram/001-sk-design-diagram-upgrade/011-full-page-capture/acceptance-criteria.md"
+      - "specs/sk-design/diagram/001-sk-design-diagram-upgrade/011-full-page-capture/tasks.md"
+      - ".opencode/skills/sk-design/shared/scripts/render-screenshots.cjs"
+      - ".opencode/skills/sk-design/sk-design-diagram/manual-testing-playbook/capture-review/capture-review.md"
+      - ".opencode/skills/sk-design/sk-design-diagram/benchmark/reports/2026-09-11--manual-testing-playbook--capture-review-2/skill-benchmark-report.json"
+    session_dedup:
+      fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      session_id: "markdown-011-full-page-capture"
+      parent_session_id: null
+    completion_pct: 90
+    open_questions: []
+    answered_questions: []
+---
+# Goal: give the shared renderer an opt-in full-page flag and close CAP-001's crop finding
+
+<!-- SPECKIT_TEMPLATE_SOURCE: goal | v2.2 -->
+<!-- HVR_REFERENCE: .opencode/skills/sk-doc/sk-create-with-human-voice/references/hvr-rules.md -->
+
+> Everything above the log is DURABLE. Keep it short: the runtime goal surfaces cap what they hold.
+
+---
+
+<!-- ANCHOR:directive -->
+## 1. DURABLE DIRECTIVE
+
+**Objective:** Captures stop cutting pages off — the shared renderer gains an opt-in full-page flag, every diagram screenshot is re-shot from the merged library with none cropped, and CAP-001 runs a second time with the first report's five findings each closed or carried forward with a reason.
+
+### Decisions
+
+Frozen choices. Changing one is an amendment. Each row refines a named parent decision
+(`../goal.md`); none contradicts one.
+
+| ID | Decision |
+|----|----------|
+| D17 | The flag is opt-in on the shared renderer (`--full-page`), applied corpus-wide to every form under `assets/diagrams/` in one reshoot, not deferred to only the previously-cropped forms; a form shorter than the legacy fixed height also shrinks to its true content height, since "none cropped" is a corpus-wide bar, not a per-file exception list. |
+| D12 | `sk-design-chart`'s own capture invocation and README stay unflagged; the byte-identity proof (a fresh unflagged render diffed against the committed chart screenshots) is this phase's standing evidence that the shared script's default path is untouched. |
+
+**Parent:** `../goal.md`
+
+The parent's decisions outrank anything in this file; a conflict between the two is named here
+rather than resolved silently.
+
+D1, D3, D5, D10 and D11 are inherited without re-opening: none of them bears on a capture-mechanics
+phase. D13 (the merge into `assets/diagrams/`) is 009's signed shape this phase only reads, at
+whatever state it is actually in on disk at execution time (spec.md Edge Cases). D16 (every review
+finding ends as a fix with evidence or a recorded reason) is what REQ-007 applies specifically to
+the five findings in the first CAP-001 report.
+
+### Operator copy
+
+The operator holds this directive as the session objective. Whenever anything above the log changes, resend this file in chat.
+<!-- /ANCHOR:directive -->
+
+---
+
+<!-- ANCHOR:completion -->
+## 3. COMPLETION CRITERIA
+
+- [x] `render-screenshots.cjs --full-page` is opt-in; a fresh unflagged render of `sk-design-chart/assets` diffs empty against its committed `screenshots/` — reproduced this closeout session
+- [x] Every HTML form under `assets/diagrams/` (and `assets/icons.html`) is re-captured with `--full-page` into `screenshots/diagrams/` (and `screenshots/icons.png`), with zero PNGs shorter than their source's measured content height — `assets/icons.html` had already relocated to `assets/style-reference/harness-diagram/icons.html` by execution time (an earlier phase's move); it is captured to `screenshots/style-reference/harness-diagram/icons.png`, confirmed present and byte-identical on a fresh render
+- [x] The pre-merge `screenshots/examples/` and `screenshots/templates/` directories no longer exist — confirmed absent; removed by phase 009's merge (`59d5aef373`), ahead of this phase's own commits
+- [x] A second, distinct CAP-001 report exists under `benchmark/reports/`, generated by `run-manual-playbook-scenario.cjs`, addressing all five findings from the first report as closed-with-evidence or carried-forward-with-a-reason — `2026-09-11--manual-testing-playbook--capture-review-2/`
+- [ ] `manual-testing-playbook.md` (or `capture-review/capture-review.md`) carries a note that a review reads full-page images, citing S10 — NOT DONE; neither file was touched by this phase's three commits
+- [ ] `bash .opencode/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/sk-design/diagram/001-sk-design-diagram-upgrade/011-full-page-capture --strict` reports `RESULT: PASSED` — to be run at the end of this closeout pass; see the Log
+<!-- /ANCHOR:completion -->
+
+---
+
+<!-- ANCHOR:log -->
+## 4. LOG
+
+### Progress
+
+| Item | State | Evidence |
+|------|-------|----------|
+| Phase docs authored (spec, plan, tasks, acceptance-criteria, goal) | Done | Drafted in this pass; `validate.sh --strict` and execution still pending |
+| Full-page measurement technique validated | Done | `template-full.html` measured 1364px via a temp-copy `--dump-dom` pass at a 900px viewport; a follow-up capture at `--window-size=1280,1364` produced an exact, uncropped 1364px PNG |
+| True tall-form count re-verified against the live corpus | Done | Six forms exceed 900px today — `template-full` 1364, `example-sequence-oauth` 1004, `example-sequence-oauth-full` 1411, `example-sequence-oauth-dark` 1004, `example-loop-terminal` 1039, `example-quadrant-consultant` 1342 — one more than S10's five-file list (which omitted `sequence-oauth-dark`) and two more than the first CAP-001 report's "three sequence captures" phrasing |
+| Chart byte-identity technique proven reproducible | Done | Two fresh unflagged renders of `example-bar.html` were byte-identical to each other and to the committed PNG |
+| T001-onward execution | Done, 15/16 | `a69ce8b77c` (flag + reshoot), `7bf1c3af7d` (fixes the second CAP-001 rerun's own findings), `5334c913d6` (the second report). T012, the S10 playbook note, was never written |
+| Closeout verification | Done | This session re-derived REQ-003 (chart byte-diff), REQ-005 (full corpus reproducibility) and REQ-006/007 (report read) independently rather than trusting the commits' own claims; `check-diagram-corpus.cjs` and `node --test scripts/tests/` both re-run clean |
+
+### Deviations and findings
+
+| Item | Note |
+|------|------|
+| S10's five-file list undercounts | S10 named `template-full`, `sequence-oauth`, `sequence-oauth-full`, `quadrant-consultant` and `loop-terminal` as cropped; direct measurement in this authoring pass shows `sequence-oauth-dark` (1004px) is cropped too. The first CAP-001 report's own finding, "three sequence captures are cropped," undercounts further. `spec.md` and `tasks.md` carry the corrected six-file baseline; REQ-004's corpus-wide scope makes the exact count immaterial to closure, since every form is reshot regardless |
+| 011.md's "Five forms are taller" phrasing names six items | The brief's own sentence ("the full starter, the three OAuth sequences and the terminal loop, plus the consultant quadrant") lists four groups totaling six files under a "five forms" header. Resolved in favor of the measured ground truth (six files) rather than silently picking one reading; named here per the Logic-Sync Protocol rather than corrected without comment |
+| Scope boundary with 007 | This phase does not fix dp-integration, venn, template-full or the swimlane mask itself — 007 does. The second CAP-001 report legitimately carries any of those four forward with a reason if 007 has not landed yet; only the renderer-crop finding is this phase's own to close |
+| 011 absorbed 007's remaining fixes | Spec.md's own Out of Scope assigned dp-integration, venn and template-full's focal-balance fixes to 007. In execution, the CAP-001 rerun found those three still open plus a new defect of its own — three swimlane arrow-label masks sitting on their own connectors, one overpainting a fourth — and `7bf1c3af7d` fixed all of them inside this phase rather than waiting on 007, releasing the skill at 1.2.0.0. Real deviation from the written scope boundary, landed as a net improvement: findings closed, not deferred |
+| The S10 playbook note (REQ-008) was never written | None of this phase's three commits touch `manual-testing-playbook.md` or `capture-review/capture-review.md`; `grep -rln "S10\|full-page"` over the whole playbook directory finds nothing. A future reviewer of `CAP-001` has no written pointer to the crop that hid F1 from the first review |
+| No third CAP-001 run confirms the swimlane fix | `7bf1c3af7d` fixed the labels the second report's own run found failing, and a visual spot-check this closeout session confirms the fix on disk, but the corrected render has not itself been through the judged six-reads process — `benchmark/reports/` still holds only the pre-fix `-2` report |
+| `--dump-dom` subtracts browser chrome, `--screenshot` does not | Recorded by the CAP-001-2 run: measuring and capturing at the same window size can place an element about 30px apart on a centred page, because the two Chrome code paths disagree about whether chrome counts toward the layout viewport. Worth keeping in the record for whoever next edits `measureContentHeight` |
+| CAP-001's playwright precondition failed, non-fatally | Step 2 of the scenario (`python3 -c 'import playwright'`) raised `ModuleNotFoundError`; the run recorded a `SKIP` naming the missing module and its install command (`pip install playwright` / `playwright install chromium`) and continued on local headless Chrome, which the scenario brief names as the substitute renderer |
+| Two requirement texts weren't fully honored | T011's README update and T013's `executionContext.supersedes` field: the README change is on disk but landed via `c2b442f827f` (phase 010), not this phase's own commits; `supersedes` is present in the report JSON but empty (`[]`) rather than naming the first report's folder. Neither blocks AC-009/AC-006, whose own Given/When/Then does not require either specific detail, but both are worth a reader knowing |
+<!-- /ANCHOR:log -->

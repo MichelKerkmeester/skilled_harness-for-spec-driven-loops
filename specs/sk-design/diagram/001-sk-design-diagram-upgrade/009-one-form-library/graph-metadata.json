@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/diagram/001-sk-design-diagram-upgrade/009-one-form-library",
+  "spec_folder": "sk-design/diagram/001-sk-design-diagram-upgrade/009-one-form-library",
+  "parent_id": "sk-design/diagram/001-sk-design-diagram-upgrade",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "one form library",
+      "merge assets templates and assets examples into one",
+      "one form library plan",
+      "one form library tasks",
+      "one form library acceptance criteria",
+      "packet goal",
+      "durable directive",
+      "completion criteria",
+      "goal binding",
+      "one form library implementation summary"
+    ],
+    "key_topics": [
+      "one",
+      "form",
+      "library",
+      "merge",
+      "assets",
+      "templates",
+      "examples",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "packet"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      ".github/workflows/diagram-corpus.yml",
+      "manual-testing-playbook/manual-testing-playbook.md"
+    ],
+    "entities": [],
+    "causal_summary": "The diagram skill splits its 38 worked diagrams into two directories by a distinction nobody uses: `assets/templates/` (4 skin skeletons) and `assets/examples/` (34 finished diagrams, each named with a redundant `example-` prefix)",
+    "created_at": "2026-09-11T03:52:47Z",
+    "last_save_at": "2026-12-31T12:20:14.507Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:5ad0bc818622ee69d7e28a5f0864d6a7ffcbde731b82f020914d82f0b0b3903b",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "93a972965250d6abf4ad298e3a0e9ba9f40b7297e1c8be14152a74337d68ec1b",
+      "plan.md": "d2a052009c28a181331fca25e8883cb136bdc68400148dd07b1c7655c781c250",
+      "tasks.md": "2cf737e36de79a9b69055e263df5aa19156a41af40f6f808c6e9b6e147ac4e3d",
+      "implementation-summary.md": "3e34e21e95b50c2bc0b9d636f5b015b9665d81cae17b6a36ccc2c3e64489adb1"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

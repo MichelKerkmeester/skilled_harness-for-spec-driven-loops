@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/diagram/001-sk-design-diagram-upgrade/005-checker-mutations-and-ci",
+  "spec_folder": "sk-design/diagram/001-sk-design-diagram-upgrade/005-checker-mutations-and-ci",
+  "parent_id": "sk-design/diagram/001-sk-design-diagram-upgrade",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "checker mutations and ci",
+      "the diagram corpus checker its mutation suite",
+      "checker mutations and ci plan",
+      "checker mutations and ci tasks",
+      "checker mutations and ci acceptance criteria",
+      "packet goal",
+      "durable directive",
+      "completion criteria",
+      "checker mutation ci",
+      "checker mutations and ci implementation summary"
+    ],
+    "key_topics": [
+      "checker",
+      "mutations",
+      "diagram",
+      "corpus",
+      "mutation",
+      "suite",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "packet",
+      "goal"
+    ],
+    "importance_tier": "normal",
+    "status": "draft",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      ".opencode/skills/sk-design/sk-design-diagram/scripts/check-diagram-corpus.cjs",
+      ".opencode/skills/sk-design/sk-design-diagram/scripts/tests/corpus-mutations.test.cjs",
+      ".github/workflows/diagram-corpus.yml",
+      ".github/workflows/chart-corpus.yml",
+      "scripts/README.md"
+    ],
+    "entities": [],
+    "causal_summary": "`check-diagram-corpus.cjs` with the families phase 002 contracted: accessibility and metadata, no-external with a one-entry allowlist as net-new work (no documented exception precedent exists to port), the 4px grid per the signed exemption list, orthogonal connectors with the type allowlist, marker trio and unique ids at the decided scope, gates against sentinel blocks across three grounds, the derivation re-derivation, the catalog in both directions",
+    "created_at": "2026-09-10T18:45:28Z",
+    "last_save_at": "2026-12-31T12:20:14.413Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:4648bc8b7fc8134b371cbce6565109c1c4e2e045e91d6d04fbe70f83961fe646",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "a3f559ad748c915894b1646c3b40076a16b7bedea8c01529c4f7781b45151631",
+      "plan.md": "5b90cab856868431d9e225c921c084dc8e4b4a6c95a6f33574a76657a4c15206",
+      "tasks.md": "54b19b20de3e5b560caeceeb3bf511ad0576ca4eee7734e5b9bd3f247e6c2532",
+      "implementation-summary.md": "dded32020159170789db4a5188d2d0ea9b21bd7c051eb423426aa73ce7d24e35"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

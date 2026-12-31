@@ -1,0 +1,26 @@
+{
+  "level": "3",
+  "specFolder": "sk-design/hub-and-global/018-sk-design-parent-v2/009-router-conformance",
+  "description": "The `sk-design` root router passes its contract validator and still does not read like any other",
+  "keywords": [
+    "sk-design",
+    "root",
+    "router",
+    "passes",
+    "contract",
+    "validator",
+    "still",
+    "read",
+    "like"
+  ],
+  "lastUpdated": "2026-12-31T12:20:12.125Z",
+  "specId": "009",
+  "folderSlug": "router-conformance",
+  "parentChain": [
+    "sk-design",
+    "hub-and-global",
+    "018-sk-design-parent-v2"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

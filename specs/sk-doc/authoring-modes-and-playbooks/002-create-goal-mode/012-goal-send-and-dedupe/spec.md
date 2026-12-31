@@ -229,7 +229,7 @@ A parent goal sent in chat carries only its directive and fits the 4,000 limit b
 | Risk | 060's parent goal sits at 3,995 of 4,000 once its 012 row is added | High: any second edit fails the budget | Cut to 2,944 by removing the old fixed text, measured with `goal.cjs packet` |
 | Risk | `AGENTS.md` loads on every runtime, and `~/.claude/CLAUDE.md` links to it | High | Edit sentences only. Keep "never send its frontmatter anywhere" and the override clause, and read the diff line by line |
 | Risk | Older parents keep the old instructions in their chat slices until amended | Medium | The `AGENTS.md` override already outranks their resend wording, and section 4 schedules the cut. Open question 1 |
-| Risk | A heading-based strip would delete authored text at `specs/sk-design/018-sk-design-parent-v2/goal.md:57-61` | Medium | No renderer strip in this scope. The legacy cut moves packet-specific sentences into the directive first |
+| Risk | A heading-based strip would delete authored text at `specs/sk-design/hub-and-global/018-sk-design-parent-v2/goal.md:57-61` | Medium | No renderer strip in this scope. The legacy cut moves packet-specific sentences into the directive first |
 | Risk | The template changes without the snapshot, or an asset drifts from `goal.md.tmpl` | Medium | Order: template, the three assets, the parity tests, then the snapshot with its diff read |
 | Risk | Removing "goal.md" from the HOOKS keywords changes routing | Low | Confirmed: the advisor parses only `SKILL.md` frontmatter, and a nested-goal prompt routes to sk-doc at 0.847 after the change |
 | Risk | `--level phase-parent --with-goal` scaffolds a placeholder binding row that fails `SPECDOC_SUFFICIENCY_006` | Low | Confirmed in a scratch repo. The help and next steps now send parent goals to `/create:goal`, which fills the row |
@@ -288,7 +288,7 @@ A parent goal sent in chat carries only its directive and fits the 4,000 limit b
 <!-- ANCHOR:questions -->
 ## 10. OPEN QUESTIONS
 
-- **Older parents, answered by default.** Should their chat slices drop the old instructions now, through a `renderChatSlice()` change, or when each parent is next amended? The recommended default holds: at the next amendment, as section 3 step 3 of `budget-and-handoff.md` says. The operator can still ask for the renderer change. A renderer change cannot help the 4,000 limit, which is measured before the projection. It would have to match at least eight wordings, and it would delete the authored lines at `specs/sk-design/018-sk-design-parent-v2/goal.md:57-61`.
+- **Older parents, answered by default.** Should their chat slices drop the old instructions now, through a `renderChatSlice()` change, or when each parent is next amended? The recommended default holds: at the next amendment, as section 3 step 3 of `budget-and-handoff.md` says. The operator can still ask for the renderer change. A renderer change cannot help the 4,000 limit, which is measured before the projection. It would have to match at least eight wordings, and it would delete the authored lines at `specs/sk-design/hub-and-global/018-sk-design-parent-v2/goal.md:57-61`.
 <!-- /ANCHOR:questions -->
 
 ---

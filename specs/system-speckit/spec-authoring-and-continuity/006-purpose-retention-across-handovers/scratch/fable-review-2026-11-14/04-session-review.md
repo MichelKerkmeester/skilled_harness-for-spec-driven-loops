@@ -43,7 +43,7 @@ Three smaller P2 items are held back: seven packets reduce to fragments such as 
 All 21 are live, match `scratch/sentences.md` and resolve as `packet`. Against each child's first purpose sentence they read true, with three reservations:
 - `005-smart-rule-injection` describes two of its four children. `003-shallow-evidence-claims` and `004-agents-md-concision` fall outside it.
 - `001-on-write-quality` says "navigable as one track", which describes layout more than outcome.
-- `sk-design/020-chart-and-diagram-review` claims four iterations on two models. Its children state no purpose, so I could not confirm that.
+- `sk-design/hub-and-global/020-chart-and-diagram-review` claims four iterations on two models. Its children state no purpose, so I could not confirm that.
 
 ## Part B: phase 017 plan
 

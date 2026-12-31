@@ -51,155 +51,10 @@
       ".skilled/skills/sk-doc/sk-create-goal/assets/goal-exemplars.md",
       ".skilled/skills/sk-doc/sk-create-goal/SKILL.md"
     ],
-    "entities": [
-      {
-        "name": "spec.md",
-        "kind": "doc",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "plan.md",
-        "kind": "doc",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "tasks.md",
-        "kind": "doc",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "acceptance-criteria.md",
-        "kind": "doc",
-        "path": "acceptance-criteria.md",
-        "source": "derived"
-      },
-      {
-        "name": "goal.md",
-        "kind": "doc",
-        "path": "goal.md",
-        "source": "derived"
-      },
-      {
-        "name": "implementation-summary.md",
-        "kind": "doc",
-        "path": "implementation-summary.md",
-        "source": "derived"
-      },
-      {
-        "name": "authoring-standards.md",
-        "kind": "doc",
-        "path": ".skilled/skills/sk-doc/sk-create-goal/references/authoring-standards.md",
-        "source": "derived"
-      },
-      {
-        "name": "goal-exemplars.md",
-        "kind": "doc",
-        "path": ".skilled/skills/sk-doc/sk-create-goal/assets/goal-exemplars.md",
-        "source": "derived"
-      },
-      {
-        "name": "SKILL.md",
-        "kind": "doc",
-        "path": ".skilled/skills/sk-doc/sk-create-goal/SKILL.md",
-        "source": "derived"
-      },
-      {
-        "name": "Feature Specification",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Goal Authoring Standards",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Parent Spec",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Handoff Criteria",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Phase Context This",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Scope Boundary",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Implementation Plan",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Human Voice Rules",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Technical Context",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Overview The",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Pattern Corpus",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Notation",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Format",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Completion Criteria The",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Closure Gate",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      }
-    ],
-    "causal_summary": "Goal files can retain a template objective, include criteria that require checking other files or state a child count that conflicts with the binding table (specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/030-mutation-suite/goal.md:43; specs/system-speckit/runtime-and-release/001-system-speckit-v4/010-goal-file-addon/goal.md:84-90; specs/sk-git/commit-standards/001-crawlable-commit-history/goal.md:81-90,111)",
+    "entities": [],
+    "causal_summary": "Goal files can retain a template objective, include criteria that require checking other files or state a child count that conflicts with the binding table (specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/030-mutation-suite/goal.md:43; specs/system-speckit/runtime-and-release/001-system-speckit-v4/010-goal-file-addon/goal.md:84-90; specs/sk-git/commit-standards/001-crawlable-commit-history/goal.md:81-90,111)",
     "created_at": "2026-09-25T18:48:47Z",
-    "last_save_at": "2026-11-10T06:05:57.482Z",
+    "last_save_at": "2026-12-31T12:21:08.809Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -210,14 +65,15 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:e93860656f5747d1bf9750dee62e22408cba46eaf950a594a766194767b679ad",
+    "source_fingerprint": "sha256:8e96a811e601a4d80cd112757fcf5d4db14badceed0eee990e5f37f7775c1134",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "b719d514cc2c3bc6be29ad15244cb0dfa37668a040bf27bc26dc8140af22b517",
+      "spec.md": "b13f342a4c9ac195b17219341708a2a765d47eaa6b2b28d34e8a93a92ded488e",
       "plan.md": "85734dc1932c035c300d78168ddf9df0c4af0916b676b2238a99536300fb1cf0",
       "tasks.md": "78f7c1e455910280b54cb5238517eb2cf756ebd07cf6efee3e382a5ef342dd17",
       "implementation-summary.md": "71b27d9d401de87ec93e5c4dbee5af32ec7165c1e679f67aeb5e3732257c62ee"
     },
+    "last_active_child_id": null,
     "last_active_at": null
   }
 }

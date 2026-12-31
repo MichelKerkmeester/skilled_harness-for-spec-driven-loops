@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/021-deprecate-fundamentals/004-review-remediation",
+  "spec_folder": "sk-design/hub-and-global/021-deprecate-fundamentals/004-review-remediation",
+  "parent_id": "sk-design/hub-and-global/021-deprecate-fundamentals",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "review remediation",
+      "deep review findings remediation",
+      "sk-code visual review routing",
+      "sk-design metadata cleanup",
+      "review remediation plan",
+      "deep review findings fix plan",
+      "sk-code routing vocabulary plan",
+      "review remediation tasks",
+      "deep review findings task list",
+      "sk-code routing fix checklist",
+      "review remediation acceptance criteria",
+      "deep review findings criteria"
+    ],
+    "key_topics": [
+      "review",
+      "remediation",
+      "deep",
+      "findings",
+      "sk-code",
+      "visual",
+      "routing",
+      "sk-design",
+      "metadata",
+      "cleanup",
+      "plan",
+      "vocabulary"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "decision-record.md",
+      "implementation-summary.md",
+      ".skilled/skills/sk-code/hub-router.json",
+      ".skilled/skills/sk-code/sk-code-frontend/ROUTER.md",
+      ".skilled/skills/sk-code/ROUTER.md",
+      ".skilled/bin/lib/compiled-routing/009-parent-hub-rollout/001-sk-code/fixtures/canary-cases.v1.json",
+      "specs/sk-doc/z_archive/019-skill-routing-refactor/015-router-unification-program/009-parent-hub-rollout/001-sk-code/fixtures/canary-cases.v1.json",
+      ".skilled/skills/sk-design/graph-metadata.json",
+      ".skilled/skills/sk-code/SKILL.md",
+      ".skilled/skills/sk-code/description.json",
+      ".skilled/skills/sk-code/graph-metadata.json",
+      ".skilled/bin/lib/compiled-routing/013-live-activation/activation/sk-code/manifest.json",
+      "specs/sk-doc/z_archive/019-skill-routing-refactor/015-router-unification-program/013-live-activation/activation/sk-code/manifest.json",
+      ".skilled/skills/sk-code/sk-code-frontend/references/web-visual-values.md",
+      ".skilled/skills/sk-code/sk-code-frontend/references/web-motion-and-interaction.md",
+      "specs/sk-design/hub-and-global/021-deprecate-fundamentals/002-retire-fundamentals/implementation-summary.md"
+    ],
+    "entities": [],
+    "causal_summary": "A visual-review request still compiles to `sk-code-review` alone, so `web-visual-hierarchy.md` never loads for the reader who asked for a design review",
+    "created_at": "2026-11-05T10:33:15Z",
+    "last_save_at": "2026-12-31T12:20:14.236Z",
+    "save_lineage": "same_pass",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "decision-record.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:f1d96f8c4f1f46912fe9cce4beffa69836b2a3f2f874c38c88793f27c7393858",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "e14548c2e5c11525c3384f184dbda88478a7b304d9b55237d8ac37a4b246b602",
+      "plan.md": "9f049471357df79e42f08fcf1af31739b212e4f8f1ed3e48daa12cd4aa773dd4",
+      "tasks.md": "e491606f9345ebcc010956cbfdea301cf684df2d281f1e18d43d591714b0a0da",
+      "decision-record.md": "951c91af37bd11265df6164b44c49aef8bb7c9a244e3e18998a2260e2e2bf66b",
+      "implementation-summary.md": "0fba1c5e0dfbe6f4817c67194489ded41b0bfb88dd36a77989ad4649f001aab7"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

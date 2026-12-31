@@ -1,0 +1,29 @@
+{
+  "level": "2",
+  "specFolder": "sk-design/diagram/001-sk-design-diagram-upgrade/010-design-md-style-reference",
+  "description": "The diagram skill has one colour system: `assets/color/diagram-palette.json`, applied by `apply-diagram-tokens.cjs`",
+  "keywords": [
+    "diagram",
+    "skill",
+    "one",
+    "colour",
+    "system",
+    "assets",
+    "color",
+    "diagram-palette",
+    "json",
+    "applied",
+    "apply-diagram-tokens",
+    "cjs"
+  ],
+  "lastUpdated": "2026-12-31T12:20:12.204Z",
+  "specId": "010",
+  "folderSlug": "design-md-style-reference",
+  "parentChain": [
+    "sk-design",
+    "diagram",
+    "001-sk-design-diagram-upgrade"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

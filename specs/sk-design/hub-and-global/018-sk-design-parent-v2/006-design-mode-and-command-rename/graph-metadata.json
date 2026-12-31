@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/018-sk-design-parent-v2/006-design-mode-and-command-rename",
+  "spec_folder": "sk-design/hub-and-global/018-sk-design-parent-v2/006-design-mode-and-command-rename",
+  "parent_id": "sk-design/hub-and-global/018-sk-design-parent-v2",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "design mode and command rename",
+      "chart and diagram live under sk design",
+      "design mode and command rename plan",
+      "design mode and command rename tasks",
+      "design mode and command rename acceptance criteria",
+      "packet goal",
+      "durable directive",
+      "completion criteria",
+      "goal binding",
+      "design mode and command rename implementation summary"
+    ],
+    "key_topics": [
+      "design",
+      "mode",
+      "command",
+      "rename",
+      "chart",
+      "diagram",
+      "live",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "packet"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      ".opencode/commands/design/chart.md",
+      ".opencode/skills/sk-design/command-metadata.json",
+      ".opencode/skills/sk-design/mode-registry.json",
+      ".opencode/agents/design.md",
+      ".opencode/agents/markdown.md",
+      ".opencode/hooks/post-edit-quality/lib/post-edit-router.cjs",
+      "scratch/deferred-form-count.md",
+      ".opencode/skills/sk-design/graph-metadata.json",
+      "scratch/baseline-before-rename.txt"
+    ],
+    "entities": [],
+    "causal_summary": "Chart and diagram live under `sk-design` but still carry `sk-create-` in their mode names and",
+    "created_at": "2026-09-06T16:22:19Z",
+    "last_save_at": "2026-12-31T12:20:14.044Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:74f4a87837b20b900bdbe19bc41b1ea320ffbe508582ca08ea627c37cc6fa799",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "01b3a63836ce259a460c5e80aed9c9aa3dee8ce4278503de6df186142bf2dbab",
+      "plan.md": "79b8477901521e268cb4879fc8139e9fe6c871029c7702d413a4c3975b3a6183",
+      "tasks.md": "5e5207fb4cac3606d733542aa2d9bacc1f57ae4ebe753236eefbf51845df0209",
+      "implementation-summary.md": "94126960627dfd2333eec8897ef5152f2a44dd713ed3479d05220267005df9c0"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

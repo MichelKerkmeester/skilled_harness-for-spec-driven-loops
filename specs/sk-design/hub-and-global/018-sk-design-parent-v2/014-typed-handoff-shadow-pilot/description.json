@@ -1,0 +1,27 @@
+{
+  "level": "2",
+  "specFolder": "sk-design/hub-and-global/018-sk-design-parent-v2/014-typed-handoff-shadow-pilot",
+  "description": "Two live defects sit under the compiled sk-design hub, and the first one is not docs-only",
+  "keywords": [
+    "two",
+    "live",
+    "defects",
+    "sit",
+    "compiled",
+    "sk-design",
+    "hub",
+    "first",
+    "one",
+    "docs-only"
+  ],
+  "lastUpdated": "2026-12-31T12:20:12.139Z",
+  "specId": "014",
+  "folderSlug": "typed-handoff-shadow-pilot",
+  "parentChain": [
+    "sk-design",
+    "hub-and-global",
+    "018-sk-design-parent-v2"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

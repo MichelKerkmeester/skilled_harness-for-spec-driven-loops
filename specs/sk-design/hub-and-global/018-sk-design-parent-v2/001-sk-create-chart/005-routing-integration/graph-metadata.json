@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/005-routing-integration",
+  "spec_folder": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/005-routing-integration",
+  "parent_id": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "chart skill routing",
+      "advisor vocabulary chart",
+      "two stage routing",
+      "compiled route manifest refresh",
+      "implementation",
+      "plan",
+      "name",
+      "template",
+      "plan core",
+      "tasks",
+      "tasks core",
+      "routing integration acceptance criteria"
+    ],
+    "key_topics": [
+      "chart",
+      "skill",
+      "routing",
+      "advisor",
+      "vocabulary",
+      "two",
+      "stage",
+      "compiled",
+      "route",
+      "manifest",
+      "refresh",
+      "implementation"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md",
+      ".opencode/skills/sk-doc/mode-registry.json",
+      ".opencode/skills/sk-doc/hub-router.json",
+      ".opencode/skills/sk-doc/ROUTER.md",
+      ".opencode/skills/sk-doc/graph-metadata.json",
+      ".opencode/skills/sk-doc/description.json",
+      ".opencode/skills/sk-doc/SKILL.md",
+      ".opencode/skills/sk-doc/leaf-manifest.json"
+    ],
+    "entities": [],
+    "causal_summary": "A registry entry is not a route",
+    "created_at": "2026-09-02T07:56:51Z",
+    "last_save_at": "2026-12-31T12:20:13.014Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:9d14473b45d80c89d7d0a027f1448ef5bba73482b0957f155a37d2c164ec4fe8",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "846b7afec0ae772dcd54045dc17d5cc0124caede11696fa1852d295fd40c75bf",
+      "plan.md": "2bef2b67ea779e1ba2869c81a45e9767d9875f784240b36d1a153b83d675a156",
+      "tasks.md": "e4f0db4435551bc9e4691344b0cb8dd9d80cb85c1b500145786a7b97d2e5f13e",
+      "implementation-summary.md": "46798274493922e1d4e849eb462e7d3f7859a38389206e497563055dadf3fe05"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

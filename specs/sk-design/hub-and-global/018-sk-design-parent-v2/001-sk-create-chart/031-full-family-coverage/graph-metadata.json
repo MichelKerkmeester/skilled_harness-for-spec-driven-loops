@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/031-full-family-coverage",
+  "spec_folder": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/031-full-family-coverage",
+  "parent_id": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "full family coverage",
+      "the mutation suite covered twelve of the forty",
+      "full family coverage plan",
+      "full family coverage tasks",
+      "full family coverage acceptance criteria",
+      "packet goal",
+      "durable directive",
+      "completion criteria",
+      "goal binding",
+      "full family coverage implementation summary"
+    ],
+    "key_topics": [
+      "full",
+      "family",
+      "coverage",
+      "mutation",
+      "suite",
+      "covered",
+      "twelve",
+      "forty",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      ".opencode/skills/sk-design/sk-design-chart/scripts/tests/corpus-mutations.test.cjs",
+      ".opencode/skills/sk-design/sk-design-chart/SKILL.md"
+    ],
+    "entities": [],
+    "causal_summary": "The mutation suite covered twelve of the forty-seven families the corpus check registers: the ones",
+    "created_at": "2026-09-09T20:32:05Z",
+    "last_save_at": "2026-12-31T12:20:13.923Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:1d9b49752668be0c6b1f60e28b8177a5808a8c2f3a877a8dfcddb43f537c2c7e",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "cf2e35c66c0ea94e7e5048d88965bc1344e855f4bc67576998f70be8c91ea6cb",
+      "plan.md": "3b35ecbe519c37106bf15ed7254e292210e8341d4ac29af26cf13072ba683eb0",
+      "tasks.md": "1c98223a6dcdd1dd19c9838009753786636be6833d77d2d2c84a9c2fae91483e",
+      "implementation-summary.md": "787a4f6a885718f45d7ef6ee74ec28e0e3f69b37586c0b9449812db9f546aa8e"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

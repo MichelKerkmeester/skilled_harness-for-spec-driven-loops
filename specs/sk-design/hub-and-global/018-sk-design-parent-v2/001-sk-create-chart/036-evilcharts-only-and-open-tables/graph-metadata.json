@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/036-evilcharts-only-and-open-tables",
+  "spec_folder": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/036-evilcharts-only-and-open-tables",
+  "parent_id": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "evilcharts only and open tables",
+      "the packet carried two style references and one",
+      "evilcharts only and open tables plan",
+      "evilcharts only and open tables tasks",
+      "evilcharts only and open tables acceptance criteria",
+      "packet goal",
+      "durable directive",
+      "completion criteria",
+      "goal binding",
+      "evilcharts only and open tables implementation summary"
+    ],
+    "key_topics": [
+      "evilcharts",
+      "only",
+      "open",
+      "tables",
+      "packet",
+      "carried",
+      "two",
+      "style",
+      "references",
+      "one",
+      "plan",
+      "tasks"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      "changelog/v2.4.0.0.md"
+    ],
+    "entities": [],
+    "causal_summary": "The stock palette has been derived from evilcharts since v2.1.0.0 and `--default` has themed from",
+    "created_at": "2026-09-10T07:41:56Z",
+    "last_save_at": "2026-12-31T12:20:13.969Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:9f784380fae663f87fd5d028eec5af7d77cc15e28c672a2a5998a8a03e2c2c5d",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "ebc944f92a116728006e33082f11ec87e17945a2653534c554265d78e6ae312d",
+      "plan.md": "e74e9e4de4d8dfcea8f00a36adcf7072fc0c90b898a958d4d0784fb4a49ab755",
+      "tasks.md": "b40caa26f0d55767bd9415ee4b4fe7e2f0abc699679dfb5e1b20ea87404c5f39",
+      "implementation-summary.md": "97104571baeeb74449a55cb32a4d13618b49ca0c6ff409d07d4fb5ea653f43ad"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

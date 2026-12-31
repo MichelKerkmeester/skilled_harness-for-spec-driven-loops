@@ -146,7 +146,7 @@ The diagnosis came from a DeepSeek dispatch through cli-opencode. It found the f
 
 1. **Seven working directories inside two packets still get no derived metadata.** They are named `research`, `packet-docs`, `sandbox-test` and `scopes/A` through `C`, and they hold a `spec.md` without following the numbered-folder convention. That is now the correct outcome rather than a failure, and renaming them would change paths inside two completed packets. It is an operator decision, not a repair.
 
-2. **`specs/sk-design/019-sk-design-diagram-upgrade` was not swept.** Another session held uncommitted work there for the whole of this one. It is a single command against a clean tree whenever that lands.
+2. **`specs/sk-design/diagram/001-sk-design-diagram-upgrade` was not swept.** Another session held uncommitted work there for the whole of this one. It is a single command against a clean tree whenever that lands.
 
 3. **The system-speckit track carries authored validation debt no tool clears**, led by 135 packets failing the grep convention and 78 missing a frontmatter memory block. It is hand-written content, it predates this work, and a future sweep that only runs the repair tool will not move those numbers. Whether any of it is mechanically fixable has not been measured.
 

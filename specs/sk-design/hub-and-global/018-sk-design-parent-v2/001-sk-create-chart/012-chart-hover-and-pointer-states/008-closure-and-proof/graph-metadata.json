@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/012-chart-hover-and-pointer-states/008-closure-and-proof",
+  "spec_folder": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/012-chart-hover-and-pointer-states/008-closure-and-proof",
+  "parent_id": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/012-chart-hover-and-pointer-states",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "closure and proof",
+      "the corpus has never been proven to fail",
+      "closure and proof plan",
+      "closure and proof tasks",
+      "phase acceptance criteria",
+      "closure phase acceptance",
+      "ac discharge map",
+      "ac-005 restatement",
+      "pointer contract closure rulings",
+      "no-script interpretation ruling",
+      "o3 silence-passes decision",
+      "heaviest form correction"
+    ],
+    "key_topics": [
+      "closure",
+      "proof",
+      "corpus",
+      "never",
+      "proven",
+      "fail",
+      "plan",
+      "tasks",
+      "phase",
+      "acceptance",
+      "criteria",
+      "discharge"
+    ],
+    "importance_tier": "important",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "decision-record.md",
+      "implementation-summary.md",
+      "scripts/README.md",
+      "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/012-chart-hover-and-pointer-states/acceptance-criteria.md",
+      "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/012-chart-hover-and-pointer-states/spec.md"
+    ],
+    "entities": [],
+    "causal_summary": "Phases 001 through 007 land the register, the annotations and the delivery transfers, but nothing yet proves the corpus checker actually fails a form whose rendered output contradicts its declared contract",
+    "created_at": "2026-09-05T16:03:59Z",
+    "last_save_at": "2026-12-31T12:20:13.473Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "decision-record.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:e080e07bb2317eb75a6456415139aa196d2dc30753b18c6c9d33735ab8c3e322",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "6d2ae255a3b65255e78da6e725c545b19426c0c8d8faceb80a0fa0635d918b46",
+      "plan.md": "efd9c2c0df2b1223ea7065f8089d245fb4eb2306d5bb32185d5a96d841063e97",
+      "tasks.md": "e6e84f1ac07233eefb209006e32578ac6ad92692ce86a053c13be9b5784f61dd",
+      "decision-record.md": "d02ba7466f77ba3ddac7c4bea24b0e4abfa60afc9ccad00011ea99ef3e947092",
+      "implementation-summary.md": "373491ac09346f52e1b8d9ae617a603e2c5979febf8991e49689be1b61edfb33"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

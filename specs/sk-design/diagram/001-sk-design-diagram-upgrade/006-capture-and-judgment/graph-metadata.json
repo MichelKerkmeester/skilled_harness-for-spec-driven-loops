@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/diagram/001-sk-design-diagram-upgrade/006-capture-and-judgment",
+  "spec_folder": "sk-design/diagram/001-sk-design-diagram-upgrade/006-capture-and-judgment",
+  "parent_id": "sk-design/diagram/001-sk-design-diagram-upgrade",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "capture and judgment",
+      "the permanent human half a formalized capture review",
+      "capture and judgment plan",
+      "capture and judgment tasks",
+      "capture and judgment acceptance criteria",
+      "packet goal",
+      "durable directive",
+      "completion criteria",
+      "capture judgment discipline",
+      "capture and judgment implementation summary"
+    ],
+    "key_topics": [
+      "capture",
+      "judgment",
+      "permanent",
+      "human",
+      "half",
+      "formalized",
+      "review",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "packet"
+    ],
+    "importance_tier": "normal",
+    "status": "draft",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      ".opencode/skills/sk-design/sk-design-diagram/manual-testing-playbook/manual-testing-playbook.md",
+      ".opencode/skills/sk-design/sk-design-diagram/scripts/check-diagram-corpus.cjs",
+      "benchmark/reports/README.md"
+    ],
+    "entities": [],
+    "causal_summary": "The playbook scenario formalized: a skin-pinned third capture that must differ from the first, the settled double-capture, and the judged checklist — type fit, the remove test, taste, the visible 6–10px label gap, the deserved focal element, the unavoidable-box exception",
+    "created_at": "2026-09-10T18:45:29Z",
+    "last_save_at": "2026-12-31T12:20:14.433Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:891f7ce92efb3f54766c19aa986e360c5192dbba7ef81e7d94b10a7acc7b88ab",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "d8334a2caa038d6fc20fae8769a893ccc0cc36b89a84440074b964d10b45a5b5",
+      "plan.md": "3165ce7a8ff3ce903b93b5c75b5a66b201423bc9f7210671e38fe72797ba1a13",
+      "tasks.md": "4d5d7703af4288a14030d63d6bf33b367094a9899213c645f5a0b83995706782",
+      "implementation-summary.md": "1aa7bf7ec5cc0f36c6015590225fdba9d51d70b1657f94b564a35db77008cf56"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

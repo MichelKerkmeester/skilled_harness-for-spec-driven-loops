@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/021-deprecate-fundamentals/003-chart-research-cleanup",
+  "spec_folder": "sk-design/hub-and-global/021-deprecate-fundamentals/003-chart-research-cleanup",
+  "parent_id": "sk-design/hub-and-global/021-deprecate-fundamentals",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "chart research cleanup",
+      "sk-design-chart reference citations",
+      "remove research citations from chart",
+      "chart references state their own rules",
+      "chart research cleanup plan",
+      "chart citation removal plan",
+      "sk-design-chart cleanup steps",
+      "chart research cleanup tasks",
+      "chart citation removal tasks",
+      "sk-design-chart cleanup checklist",
+      "chart research cleanup acceptance criteria",
+      "chart citation removal criteria"
+    ],
+    "key_topics": [
+      "chart",
+      "research",
+      "cleanup",
+      "sk-design-chart",
+      "reference",
+      "citations",
+      "remove",
+      "references",
+      "state",
+      "own",
+      "rules",
+      "plan"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md",
+      ".skilled/skills/sk-design/sk-design-chart/references/color-system.md",
+      ".skilled/skills/sk-design/sk-design-chart/references/catalog.md",
+      ".skilled/skills/sk-design/sk-design-chart/references/template-contract.md",
+      ".skilled/skills/sk-design/sk-design-chart/assets/style-reference/evilcharts/origin.md",
+      ".skilled/skills/sk-design/sk-design-chart/SKILL.md",
+      ".skilled/skills/sk-design/sk-design-chart/changelog/v0.23.7.0.md"
+    ],
+    "entities": [],
+    "causal_summary": "The chart references cite a research packet a reader cannot open and name a phase that no longer explains the rule",
+    "created_at": "2026-11-05T08:27:37Z",
+    "last_save_at": "2026-12-31T12:20:14.212Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:87ec9b92d14ab5e04acac203f9070a11aa5bc58b61375a878bb61149409f33fb",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "bdbce4897788d0613a6a2f31f8da85f0d996284521f55a68766fe010e0b7862e",
+      "plan.md": "859c0e8bf34935b57b55a211b520dee6b2969594a0b87d81b5d955bd6f30c2f9",
+      "tasks.md": "16e0047cd4381171f21eaba82c39f055480b41a90eb53bf59d809ec35f54f267",
+      "implementation-summary.md": "307b605562a5afd189a56c7883fd1fa81bed08f42c8a2cc83b0048c8cbaaff7a"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

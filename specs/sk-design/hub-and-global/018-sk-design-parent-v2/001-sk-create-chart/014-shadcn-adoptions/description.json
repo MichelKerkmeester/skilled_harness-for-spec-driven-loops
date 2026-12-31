@@ -1,0 +1,35 @@
+{
+  "level": "2",
+  "specFolder": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/014-shadcn-adoptions",
+  "description": "Phase 13 judged shadcn's chart decisions against the 26-form standalone corpus and found three worth carrying: semantic token indirection with per-key",
+  "keywords": [
+    "phase",
+    "judged",
+    "shadcn",
+    "chart",
+    "decisions",
+    "against",
+    "26-form",
+    "standalone",
+    "corpus",
+    "found",
+    "three",
+    "worth",
+    "carrying",
+    "semantic",
+    "token",
+    "indirection",
+    "per-key"
+  ],
+  "lastUpdated": "2026-12-31T12:20:12.029Z",
+  "specId": "014",
+  "folderSlug": "shadcn-adoptions",
+  "parentChain": [
+    "sk-design",
+    "hub-and-global",
+    "018-sk-design-parent-v2",
+    "001-sk-create-chart"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

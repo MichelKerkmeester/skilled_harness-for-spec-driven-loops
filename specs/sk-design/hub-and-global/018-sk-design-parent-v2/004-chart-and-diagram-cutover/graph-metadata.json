@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/018-sk-design-parent-v2/004-chart-and-diagram-cutover",
+  "spec_folder": "sk-design/hub-and-global/018-sk-design-parent-v2/004-chart-and-diagram-cutover",
+  "parent_id": "sk-design/hub-and-global/018-sk-design-parent-v2",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "chart and diagram cutover",
+      "two packets leave a documentation hub",
+      "chart and diagram cutover plan",
+      "chart and diagram cutover tasks",
+      "chart and diagram cutover acceptance criteria",
+      "chart and diagram cutover implementation summary"
+    ],
+    "key_topics": [
+      "chart",
+      "diagram",
+      "cutover",
+      "two",
+      "packets",
+      "leave",
+      "documentation",
+      "hub",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      ".opencode/skills/sk-design/graph-metadata.json",
+      ".opencode/skills/sk-doc/graph-metadata.json",
+      ".opencode/skills/sk-design/mode-registry.json",
+      ".opencode/skills/sk-doc/mode-registry.json",
+      ".opencode/hooks/post-edit-quality/lib/post-edit-router.cjs"
+    ],
+    "entities": [],
+    "causal_summary": "`sk-create-chart` and `sk-create-diagram` live in a documentation hub whose other thirteen modes",
+    "created_at": "2026-09-06T13:52:16Z",
+    "last_save_at": "2026-12-31T12:20:14.025Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:2244dceab1788fa45b1847b443fe5b19649dfe541a19f4f411fd365798fd4f14",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "b3df87d9e8daefe955bba53b619a70eea193e4011da2396ebbc16e56f1f33252",
+      "plan.md": "931df8286b5450de2a3b4ed1ef8c2f6f49ecda244a23bf7a37fa408c1339ee25",
+      "tasks.md": "d89e5236b90fae1ff8bce5793b28f2761a730c49a6a237e1657f1442e5b5d0df",
+      "implementation-summary.md": "879037857f59f1db817f9752c016f72d0c008b93d533bedf7a98a46de7d4997e"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

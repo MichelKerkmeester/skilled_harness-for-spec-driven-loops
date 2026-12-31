@@ -79,7 +79,7 @@ With no `node_modules`, `create.sh` wrote no `spec.md`, `plan.md` or `tasks.md` 
 
 ### The rest
 
-`create.sh --json` printed the description generator's status line ahead of its payload. That output now goes to stderr, and the phase test parses stdout strictly. `specs/sk-design/020-chart-and-diagram-review`, the one parent the marker defect left empty, now lists its two phases and their handoff, and its `synthesis.md` has the frontmatter it lacked, so the packet validates clean. A scaffold with no build still cannot write `description.json` or derive its graph metadata, but `create.sh` now says so on stderr, naming the missing generator and how to get it.
+`create.sh --json` printed the description generator's status line ahead of its payload. That output now goes to stderr, and the phase test parses stdout strictly. `specs/sk-design/hub-and-global/020-chart-and-diagram-review`, the one parent the marker defect left empty, now lists its two phases and their handoff, and its `synthesis.md` has the frontmatter it lacked, so the packet validates clean. A scaffold with no build still cannot write `description.json` or derive its graph metadata, but `create.sh` now says so on stderr, naming the missing generator and how to get it.
 
 ### Files Changed
 
@@ -102,7 +102,7 @@ With no `node_modules`, `create.sh` wrote no `spec.md`, `plan.md` or `tasks.md` 
 | `runtime/cli/tests/inline-gate-renderer-fallback.vitest.ts`, `level-contract-fallback.vitest.ts` | Created | Parity tests for the two fallbacks |
 | `runtime/cli/tests/inline-gate-renderer.vitest.ts` | Modified | Template path before `--level` |
 | `runtime/cli/tests/create-without-build.vitest.ts` | Created | Skipped generators must be reported |
-| `specs/sk-design/020-chart-and-diagram-review/spec.md`, `synthesis.md` | Modified | Phase map filled, synthesis frontmatter added |
+| `specs/sk-design/hub-and-global/020-chart-and-diagram-review/spec.md`, `synthesis.md` | Modified | Phase map filled, synthesis frontmatter added |
 
 Paths are under `.skilled/skills/system-spec-kit/` except `CONTRIBUTING.md` at the repo root, `sk-doc/` under `.skilled/skills/`, and `specs/`.
 <!-- /ANCHOR:what-built -->

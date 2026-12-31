@@ -106,7 +106,7 @@ Each item names its source: Fable for the independent Fable 5.2 review, deep rev
 | B4 | P1 | Fable A-P1-3 | Name the `## Packet Purpose` section in the injection contract's Session Start Context and Post-Compaction Recovery entries |
 | B5 | P1 | Fable A-P1-3, deep review R2-P2-002 | Add one sentence to each of the six root README passages Fable names, lines 45, 522, 548, 1052, 1175 and 1199 |
 | B6 | P2 | deep review R4-P2-001 | Name both readers of `packet-purpose.ts` in `runtime/lib/README.md:118` |
-| B7 | P2 | Fable, three reservations | Replace the phase 011 sentences in `005-smart-rule-injection`, `001-on-write-quality` and `sk-design/020-chart-and-diagram-review` |
+| B7 | P2 | Fable, three reservations | Replace the phase 011 sentences in `005-smart-rule-injection`, `001-on-write-quality` and `sk-design/hub-and-global/020-chart-and-diagram-review` |
 
 The draft sentences for B1 and B7 are in `scratch/sentences.md`. B7's `sk-design/020` reservation is now checked: its `synthesis.md` names one model that produced reports, so the draft drops "on two models".
 
@@ -123,7 +123,7 @@ The draft sentences for B1 and B7 are in `scratch/sentences.md`. B7's `sk-design
 | `specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/00{1..8}-*/spec.md` | Modify | B1, line 37 of each of the eight |
 | `specs/hooks-plugins-extensions/hook-platform/005-smart-rule-injection/spec.md` | Modify | B7 |
 | `specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelligence/003-spec-data-quality/001-on-write-quality/spec.md` | Modify | B7 |
-| `specs/sk-design/020-chart-and-diagram-review/spec.md` | Modify | B7 |
+| `specs/sk-design/hub-and-global/020-chart-and-diagram-review/spec.md` | Modify | B7 |
 | `.skilled/skills/system-spec-kit/feature-catalog/context-preservation/packet-purpose-carry.md` | Create | B2 per-feature entry |
 | `.skilled/skills/system-spec-kit/feature-catalog/feature-catalog.md` | Modify | B2 root section |
 | `.skilled/skills/system-spec-kit/feature-catalog/context-preservation/session-relaunch-loop.md` | Modify | B2 one sentence and a link |

@@ -1,0 +1,18 @@
+{
+  "level": "sub-track",
+  "specFolder": "sk-design/hub-and-global",
+  "description": "Container folder for sk-design/hub-and-global.",
+  "keywords": [
+    "hub",
+    "and",
+    "global"
+  ],
+  "lastUpdated": "2026-12-31T12:20:10.474Z",
+  "specId": "sk-design/hub-and-global",
+  "folderSlug": "hub-and-global",
+  "parentChain": [
+    "sk-design"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

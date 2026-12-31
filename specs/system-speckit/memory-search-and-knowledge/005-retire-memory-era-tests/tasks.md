@@ -62,9 +62,9 @@ contextType: "implementation"
 - [x] T021 Replace the renderer's regex fallback with a plain-JavaScript copy of the renderer (`runtime/cli/templates/inline-gate-renderer.sh`)
 - [x] T022 Read a template path given before `--level` in both renderers (`runtime/cli/templates/inline-gate-renderer.{ts,sh}`)
 - [x] T023 Replace the level contract fallback with a plain-JavaScript copy of the resolver (`runtime/cli/lib/template-utils.sh`)
-- [x] T024 Fill the phase map of `specs/sk-design/020-chart-and-diagram-review`
+- [x] T024 Fill the phase map of `specs/sk-design/hub-and-global/020-chart-and-diagram-review`
 - [x] T028 Warn on stderr for each generated file skipped for want of a build (`runtime/cli/spec/create.sh`)
-- [x] T029 Give `specs/sk-design/020-chart-and-diagram-review/synthesis.md` a title, description and trigger phrases
+- [x] T029 Give `specs/sk-design/hub-and-global/020-chart-and-diagram-review/synthesis.md` a title, description and trigger phrases
 - [x] T032 Stop `--level phase-parent` without the description generator, as `--phase` does (`runtime/cli/spec/create.sh`)
 <!-- /ANCHOR:phase-2 -->
 

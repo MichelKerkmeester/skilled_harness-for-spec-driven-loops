@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/012-chart-hover-and-pointer-states/010-corpus-expansion-and-gallery/005-closure-and-proof",
+  "spec_folder": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/012-chart-hover-and-pointer-states/010-corpus-expansion-and-gallery/005-closure-and-proof",
+  "parent_id": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/012-chart-hover-and-pointer-states/010-corpus-expansion-and-gallery",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "closure and proof",
+      "prove the whole packet from its final state",
+      "closure and proof plan",
+      "closure and proof tasks",
+      "closure and proof acceptance criteria",
+      "closure and proof implementation summary"
+    ],
+    "key_topics": [
+      "closure",
+      "proof",
+      "prove",
+      "whole",
+      "packet",
+      "final",
+      "state",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "implementation"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md"
+    ],
+    "entities": [],
+    "causal_summary": "Four children changed the corpus from twenty-one forms with placeholder figures to twenty-six with",
+    "created_at": "2026-09-06T06:26:46Z",
+    "last_save_at": "2026-12-31T12:20:13.721Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:435d42e2bda4b787dd6a2b70a9b13fc1356dd9ee1eaeb141ca49f9b2f651c8d5",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "2ba987545e5a3f137bf81201a5daa798faf06da494e70c0f64434a74ef3ff6c4",
+      "plan.md": "b1475ac8cac9a65fddefe73fb6de0fe76f82c6c2ea370e22ce63ecfdcc18c98d",
+      "tasks.md": "0c05334fe7af85c8713bf95c01c3ed12a7b25eb1f0761c6af7b221b9ad4fe381",
+      "implementation-summary.md": "9b0418aa43e24f1f8de4f5c80839d0d8003148ec10e05f57493d58cfd758cdf3"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

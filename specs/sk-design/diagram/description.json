@@ -1,0 +1,16 @@
+{
+  "level": "sub-track",
+  "specFolder": "sk-design/diagram",
+  "description": "Container folder for sk-design/diagram.",
+  "keywords": [
+    "diagram"
+  ],
+  "lastUpdated": "2026-12-31T12:20:10.471Z",
+  "specId": "sk-design/diagram",
+  "folderSlug": "diagram",
+  "parentChain": [
+    "sk-design"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

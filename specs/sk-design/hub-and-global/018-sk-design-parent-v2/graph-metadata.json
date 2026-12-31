@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/018-sk-design-parent-v2",
+  "spec_folder": "sk-design/hub-and-global/018-sk-design-parent-v2",
+  "parent_id": "sk-design/hub-and-global",
+  "children_ids": [
+    "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart",
+    "sk-design/hub-and-global/018-sk-design-parent-v2/002-hub-and-fundamentals",
+    "sk-design/hub-and-global/018-sk-design-parent-v2/003-md-generator-as-mode",
+    "sk-design/hub-and-global/018-sk-design-parent-v2/004-chart-and-diagram-cutover",
+    "sk-design/hub-and-global/018-sk-design-parent-v2/005-closure-and-routing-proof",
+    "sk-design/hub-and-global/018-sk-design-parent-v2/006-design-mode-and-command-rename",
+    "sk-design/hub-and-global/018-sk-design-parent-v2/007-close-inherited-failures",
+    "sk-design/hub-and-global/018-sk-design-parent-v2/008-fundamentals-beyond-ui",
+    "sk-design/hub-and-global/018-sk-design-parent-v2/009-router-conformance",
+    "sk-design/hub-and-global/018-sk-design-parent-v2/010-readme-human-voice",
+    "sk-design/hub-and-global/018-sk-design-parent-v2/011-router-vocabulary-repair",
+    "sk-design/hub-and-global/018-sk-design-parent-v2/012-template-screenshots",
+    "sk-design/hub-and-global/018-sk-design-parent-v2/013-fix-sk-design-for-compiled-routing",
+    "sk-design/hub-and-global/018-sk-design-parent-v2/014-typed-handoff-shadow-pilot"
+  ],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "001-reinstate-design-parent",
+      "phase parent"
+    ],
+    "key_topics": [
+      "001-reinstate-design-parent",
+      "phase",
+      "parent",
+      "sk-design",
+      "hub",
+      "four",
+      "coherent",
+      "modes",
+      "every",
+      "request",
+      "reached",
+      "mode"
+    ],
+    "importance_tier": "important",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "goal.md",
+      "scratch/routing-baseline.txt",
+      "scratch/routing-regressions.md"
+    ],
+    "entities": [],
+    "causal_summary": "`sk-design` is a hub of four coherent modes, every request that reached a mode before still reaches",
+    "created_at": "2026-09-06T13:52:15Z",
+    "last_save_at": "2026-12-31T12:20:12.869Z",
+    "save_lineage": "same_pass",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "goal.md"
+    ],
+    "source_fingerprint": "sha256:734f6d979d87e080ab1beba2527da1ac9878e4b986719839df075c8b3b7a5380",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "55d513fdc66912c25ba896e81d7746e8c146f21c9503c1295cfd9e8dd43ebdc8"
+    },
+    "last_active_child_id": null,
+    "last_active_at": "2026-09-07T16:02:27.763Z"
+  }
+}

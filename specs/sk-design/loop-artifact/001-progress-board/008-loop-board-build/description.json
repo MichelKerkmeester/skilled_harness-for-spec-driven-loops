@@ -1,0 +1,29 @@
+{
+  "level": "2",
+  "specFolder": "sk-design/loop-artifact/001-progress-board/008-loop-board-build",
+  "description": "Seven phases of work by several models need one list that says what is ready, what failed and what is proven",
+  "keywords": [
+    "seven",
+    "phases",
+    "work",
+    "several",
+    "models",
+    "need",
+    "one",
+    "list",
+    "says",
+    "ready",
+    "failed",
+    "proven"
+  ],
+  "lastUpdated": "2026-12-31T12:20:12.503Z",
+  "specId": "008",
+  "folderSlug": "loop-board-build",
+  "parentChain": [
+    "sk-design",
+    "loop-artifact",
+    "001-progress-board"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

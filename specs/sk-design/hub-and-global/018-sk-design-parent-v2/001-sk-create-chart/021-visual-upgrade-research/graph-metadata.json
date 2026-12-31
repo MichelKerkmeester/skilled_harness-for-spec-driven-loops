@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/021-visual-upgrade-research",
+  "spec_folder": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/021-visual-upgrade-research",
+  "parent_id": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "visual upgrade research",
+      "two parallel five iteration deep research lineages gpt",
+      "visual upgrade research plan",
+      "visual upgrade research tasks",
+      "visual upgrade research acceptance criteria",
+      "visual upgrade research implementation summary"
+    ],
+    "key_topics": [
+      "visual",
+      "upgrade",
+      "research",
+      "two",
+      "parallel",
+      "five",
+      "iteration",
+      "deep",
+      "lineages",
+      "gpt",
+      "plan",
+      "tasks"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md",
+      "research/research.md",
+      "research/dispatch-prompt.md",
+      "research/orchestration-status.log",
+      "research/lineages/luna/research.md",
+      "research/lineages/glm/research.md"
+    ],
+    "entities": [],
+    "causal_summary": "The corpus has been upgraded against one reference, shadcn, and re-based on the cursor register",
+    "created_at": "2026-09-08T15:38:35Z",
+    "last_save_at": "2026-12-31T12:20:13.827Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md",
+      "research/research.md"
+    ],
+    "source_fingerprint": "sha256:918079f0490f2ec048e9dfc9a76ca207a569f39ecf1d453ab218a21496c2f6d0",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "d9491e7a01581101f189c57a8c7f82b27ac65819b162dcd108ef5d51db8e5bce",
+      "plan.md": "885bb2fdf6f0c1c547827777560075a4e760791a9a9487a7cc07d52ee5276449",
+      "tasks.md": "524a289d3c9ffccef441c24205d057a5d6740e5036052e9a025abfb43f077432",
+      "implementation-summary.md": "29165a291a6d9134141f9349ede7cd26c7211da61d984b47b05ceb40685b1e47",
+      "research/research.md": "040362620f40cfb21adbcf6e197808d7ea39f2f038765d7e36e8f4653b1c076d"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

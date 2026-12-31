@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/018-sk-design-parent-v2/012-template-screenshots",
+  "spec_folder": "sk-design/hub-and-global/018-sk-design-parent-v2/012-template-screenshots",
+  "parent_id": "sk-design/hub-and-global/018-sk-design-parent-v2",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "template screenshots",
+      "both canvas modes ship html that has",
+      "template screenshots plan",
+      "template screenshots tasks",
+      "template screenshots acceptance criteria",
+      "packet goal",
+      "durable directive",
+      "completion criteria",
+      "goal binding",
+      "screenshot decisions",
+      "leaf surface boundary",
+      "headless colour scheme"
+    ],
+    "key_topics": [
+      "template",
+      "screenshots",
+      "canvas",
+      "modes",
+      "ship",
+      "html",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "packet",
+      "goal"
+    ],
+    "importance_tier": "important",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "decision-record.md",
+      "implementation-summary.md",
+      ".opencode/skills/sk-design/shared/scripts/render-screenshots.cjs"
+    ],
+    "entities": [],
+    "causal_summary": "Both canvas modes ship HTML that has to be opened in a browser to be judged",
+    "created_at": "2026-09-06T20:37:15Z",
+    "last_save_at": "2026-12-31T12:20:14.112Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "decision-record.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:f7616bf6a9e5b1ec383ee8c621fb7c6aeb78a0318466a51f3f2ed32c76249978",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "9df7150a766d131a080d8e6ca614841680d6127cc0f637cda3cb99971cb5f6e7",
+      "plan.md": "825123b0779b3825fc5e8c120a3903cbee2b4b527456589c7600ffbeecbcf887",
+      "tasks.md": "a03e8e5c2f019afc4262453d471a3192bbd900be4e7057bc2919a6eb6f9dd6f8",
+      "decision-record.md": "6bf95f464f6b833c9637bc3182ecb40be1d5322e6e33255f469d60fd8004cf17",
+      "implementation-summary.md": "173e25c0ada74fd4840bf613dc94ca895d3e82808cbaa4e3aa34d59ea46dca07"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/014-shadcn-adoptions",
+  "spec_folder": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/014-shadcn-adoptions",
+  "parent_id": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "shadcn adoptions",
+      "make the three shadcn chart decisions worth keeping",
+      "shadcn adoptions plan",
+      "shadcn adoptions tasks",
+      "shadcn adoptions acceptance criteria",
+      "packet goal",
+      "durable directive",
+      "completion criteria",
+      "goal binding",
+      "shadcn adoptions implementation summary"
+    ],
+    "key_topics": [
+      "shadcn",
+      "adoptions",
+      "three",
+      "chart",
+      "decisions",
+      "worth",
+      "keeping",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "packet"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      ".opencode/skills/sk-design/sk-design-chart/scripts/check-corpus.cjs",
+      ".opencode/skills/sk-design/sk-design-chart/references/template-contract.md",
+      ".opencode/skills/sk-design/sk-design-chart/references/catalog.md",
+      ".opencode/skills/sk-design/sk-design-chart/references/color-system.md",
+      "scratch/mutations.md",
+      "scratch/inventory.md"
+    ],
+    "entities": [],
+    "causal_summary": "Phase 13 judged shadcn's chart decisions against the 26-form standalone corpus and found three worth carrying: semantic token indirection with per-key colours, local tooltip formatter and key-alias knobs, and explicit curve intent (linear, step, monotone) where a time form draws a path",
+    "created_at": "2026-09-07T19:55:17Z",
+    "last_save_at": "2026-12-31T12:20:13.745Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:eccfe5347c42bbef99d05ad952ab298497a37113c32f50a61acef9f37d8fb1b1",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "07802ce680de37be21bfddbc0a593023e15f722bd17a258a239189d44e06dfe1",
+      "plan.md": "5a3193a3abdaccf58395aee18b0922b45cd43be379705318a0688820a98eafbe",
+      "tasks.md": "e5ce739c380f6505c689c32d4718a0459a446d07e1fa2b3d482f587c2823b38a",
+      "implementation-summary.md": "ba9bef3e2cbc36ebef8233fa8c2c306a6d8c4b34517d035b669513884fd0cd98"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

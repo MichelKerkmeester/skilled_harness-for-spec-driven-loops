@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/015-shadcn-visual-upgrade",
+  "spec_folder": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/015-shadcn-visual-upgrade",
+  "parent_id": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "chart visual upgrade",
+      "shadcn chart look",
+      "tooltip card",
+      "legend chips",
+      "gallery light column",
+      "shadcn visual upgrade plan",
+      "shadcn visual upgrade tasks",
+      "shadcn visual upgrade acceptance criteria",
+      "packet goal",
+      "durable directive",
+      "completion criteria",
+      "goal binding"
+    ],
+    "key_topics": [
+      "chart",
+      "visual",
+      "upgrade",
+      "shadcn",
+      "look",
+      "tooltip",
+      "card",
+      "legend",
+      "chips",
+      "gallery",
+      "light",
+      "column"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      "scratch/measurements.md",
+      "scripts/README.md",
+      "scratch/mutations.md",
+      "scratch/baseline.md",
+      ".opencode/skills/sk-design/sk-design-chart/scripts/check-corpus.cjs",
+      ".opencode/skills/sk-design/sk-design-chart/references/template-contract.md",
+      "scratch/inventory.md",
+      "scratch/codex-luna-last-message.md"
+    ],
+    "entities": [],
+    "causal_summary": "Phase 13 compared shadcn's chart examples with the standalone corpus and phase 14 adopted the three structural ideas worth keeping: keyed series tokens, local readout knobs and declared curves",
+    "created_at": "2026-09-08T05:12:18Z",
+    "last_save_at": "2026-12-31T12:20:13.758Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:25fdc43d589dac2da3f5ee9da56757a46731c3bd5fdab4a51895615cf2c8a2a6",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "a7192857149d4f0b2080dc2d470c625f9dce47022f78d9044a37a11da4fff510",
+      "plan.md": "2bd4a6ce792ae96e08f614080ff04230f02b8869b2fcacef915814c1e4a9d09f",
+      "tasks.md": "5fa73913f3bd4bd510314fe969481404a88796b505c3dda51d31676d2bf73195",
+      "implementation-summary.md": "9a94dd3cff1fdada504e31546c3c5e28ed809d8c818e94d3ad2f479f2137411e"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/018-sk-design-parent-v2/008-fundamentals-beyond-ui",
+  "spec_folder": "sk-design/hub-and-global/018-sk-design-parent-v2/008-fundamentals-beyond-ui",
+  "parent_id": "sk-design/hub-and-global/018-sk-design-parent-v2",
+  "status_review_required": true,
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "fundamentals beyond ui",
+      "sk design fundamentals reads as a ui skill",
+      "fundamentals beyond ui plan",
+      "fundamentals beyond ui tasks",
+      "fundamentals beyond ui acceptance criteria",
+      "packet goal",
+      "durable directive",
+      "completion criteria",
+      "goal binding",
+      "surface decisions",
+      "broaden not fork",
+      "per-surface differences"
+    ],
+    "key_topics": [
+      "fundamentals",
+      "beyond",
+      "design",
+      "reads",
+      "skill",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "packet",
+      "goal",
+      "durable"
+    ],
+    "importance_tier": "important",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "decision-record.md",
+      "implementation-summary.md",
+      ".opencode/skills/sk-design/graph-metadata.json",
+      ".opencode/skills/sk-design/ROUTER.md"
+    ],
+    "entities": [],
+    "causal_summary": "`sk-design-fundamentals` reads as a UI skill",
+    "created_at": "2026-09-06T16:22:20Z",
+    "last_save_at": "2026-12-31T12:20:14.068Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "decision-record.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:69a170070b9c7b2428a5a3861b1d99dfa3745e387bd7f6ba0138e52fbd34f662",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "43217328e8ad7aeb0c413e2f4f53b12465b534e390f165a54cbf526457257459",
+      "plan.md": "750f1e00223cbf7e07d5ec02cada32340a753d1a426a750dc131a0e029a4c532",
+      "tasks.md": "8947764cb7c441a12d61cf1edd7d048245e9daa21bbdffcee9fd10228e277a7b",
+      "decision-record.md": "e4c744e2e0aa6c775be1c7e7b314f8feb278519751bcc7628ca2f1082056f336",
+      "implementation-summary.md": "70d5e68da2a2dc7a48ecab8dd45ac7305a50e0b1ddb0a7858dc40f02a385d6b6"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

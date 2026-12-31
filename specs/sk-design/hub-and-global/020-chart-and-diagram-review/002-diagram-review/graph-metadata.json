@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/020-chart-and-diagram-review/002-diagram-review",
+  "spec_folder": "sk-design/hub-and-global/020-chart-and-diagram-review/002-diagram-review",
+  "parent_id": "sk-design/hub-and-global/020-chart-and-diagram-review",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "diagram review",
+      "diagram review plan",
+      "diagram review tasks",
+      "diagram review acceptance criteria",
+      "diagram review implementation summary"
+    ],
+    "key_topics": [
+      "diagram",
+      "review",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "implementation",
+      "summary",
+      "broken",
+      "missing",
+      "inefficient",
+      "sentences"
+    ],
+    "importance_tier": "normal",
+    "status": "draft",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md",
+      "review/lineages/deepseek/iterations/iteration-001.md",
+      "review/orchestration-summary.json"
+    ],
+    "entities": [],
+    "causal_summary": "[What is broken, missing, or inefficient? 2-3 sentences describing the specific pain point.]",
+    "created_at": "2026-09-11T17:13:03Z",
+    "last_save_at": "2026-12-31T12:20:14.161Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:c47fa8763b7906c8bccbdc795066f47e8257662c83802c62ef9cf5057b906090",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "01982bac692d2496fccb8964a4159b3e0921a86225a7062da749e3a58adbc37d",
+      "plan.md": "3ba170869afe88894645911626454888979056665544fa868d40bd2865e84dcc",
+      "tasks.md": "e4eb3c6e5e4a2cafabd1925a53c6892defd4699d87c77b802a3198c6feb2ecfc",
+      "implementation-summary.md": "8d82f0e59ea686ee1074d364af8c9aa67b127524514222003f4ded0dae03544c"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/loop-artifact/001-progress-board",
+  "spec_folder": "sk-design/loop-artifact/001-progress-board",
+  "parent_id": "sk-design/loop-artifact",
+  "children_ids": [
+    "sk-design/loop-artifact/001-progress-board/001-plan-and-page-design",
+    "sk-design/loop-artifact/001-progress-board/002-mode-and-design-system",
+    "sk-design/loop-artifact/001-progress-board/003-generator",
+    "sk-design/loop-artifact/001-progress-board/004-loop-connection",
+    "sk-design/loop-artifact/001-progress-board/005-commands-and-skills",
+    "sk-design/loop-artifact/001-progress-board/006-catalog-playbook-routing",
+    "sk-design/loop-artifact/001-progress-board/007-proof",
+    "sk-design/loop-artifact/001-progress-board/008-loop-board-build",
+    "sk-design/loop-artifact/001-progress-board/009-review-progress-board-build"
+  ],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "progress board phase parent spec",
+      "progress board goal"
+    ],
+    "key_topics": [
+      "progress",
+      "board",
+      "phase",
+      "parent",
+      "spec",
+      "goal",
+      "loop",
+      "records",
+      "state",
+      "loop-state",
+      "jsonl",
+      "nested"
+    ],
+    "importance_tier": "important",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "goal.md",
+      ".skilled/skills/sk-design/sk-design-loop-artifact/SKILL.md",
+      ".skilled/skills/sk-design/sk-design-loop-artifact/DESIGN.md",
+      ".skilled/skills/sk-design/mode-registry.json",
+      ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs",
+      ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/tests/board.test.cjs",
+      ".skilled/skills/sk-design/sk-design-loop-artifact/assets/notes.schema.json",
+      ".skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs",
+      ".skilled/skills/system-deep-loop/deep-loop/scripts/detached-driver.cjs",
+      ".skilled/skills/sk-design/sk-design-loop-artifact/references/progress-board.md",
+      ".skilled/commands/deep/loop.md",
+      ".skilled/commands/create/goal.md",
+      ".skilled/commands/speckit/plan.md",
+      ".skilled/commands/speckit/handoff.md",
+      "001-plan-and-page-design/plan.md",
+      "001-plan-and-page-design/scratch/design/q/template.html",
+      "001-plan-and-page-design/goal.md",
+      "002-mode-and-design-system/goal.md",
+      "003-generator/goal.md"
+    ],
+    "entities": [],
+    "causal_summary": "A loop records its state in `loop-state.jsonl` and nested goals record theirs in many child folders",
+    "created_at": "2026-12-30T19:56:59Z",
+    "last_save_at": "2026-12-31T12:20:14.713Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "goal.md"
+    ],
+    "source_fingerprint": "sha256:d52500f6026140196b68deef52a2199d493c5c8f0b903b3cf6e4e6e010af2a34",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "d8067720c4cf9670835cdf66638d90fa434f2c3dce2a30fa12c74f73d161bb76"
+    },
+    "last_active_child_id": "sk-design/loop-artifact/001-progress-board/009-review-progress-board-build",
+    "last_active_at": "2026-12-31T06:51:55.841Z"
+  }
+}

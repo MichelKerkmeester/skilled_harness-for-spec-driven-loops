@@ -478,9 +478,9 @@
       "parentWithoutBinding": false
     },
     {
-      "packet": "specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/007-fidelity-and-library-research",
+      "packet": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/007-fidelity-and-library-research",
       "role": "phase-child",
-      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/007-fidelity-and-library-research --workspace <repo-root>",
+      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/007-fidelity-and-library-research --workspace <repo-root>",
       "exit": 0,
       "status": "OK ACTION=packet",
       "durableChars": 2568,
@@ -496,9 +496,9 @@
       "parentWithoutBinding": false
     },
     {
-      "packet": "specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/008-evilcharts-reference-research",
+      "packet": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/008-evilcharts-reference-research",
       "role": "phase-child",
-      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/008-evilcharts-reference-research --workspace <repo-root>",
+      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/008-evilcharts-reference-research --workspace <repo-root>",
       "exit": 0,
       "status": "OK ACTION=packet",
       "durableChars": 2353,
@@ -514,9 +514,9 @@
       "parentWithoutBinding": false
     },
     {
-      "packet": "specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/009-chart-visual-overhaul/001-visual-proof-and-forks",
+      "packet": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/009-chart-visual-overhaul/001-visual-proof-and-forks",
       "role": "phase-child",
-      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/009-chart-visual-overhaul/001-visual-proof-and-forks --workspace <repo-root>",
+      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/009-chart-visual-overhaul/001-visual-proof-and-forks --workspace <repo-root>",
       "exit": 0,
       "status": "OK ACTION=packet",
       "durableChars": 3180,
@@ -532,9 +532,9 @@
       "parentWithoutBinding": false
     },
     {
-      "packet": "specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/009-chart-visual-overhaul/002-chrome-rollout",
+      "packet": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/009-chart-visual-overhaul/002-chrome-rollout",
       "role": "phase-child",
-      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/009-chart-visual-overhaul/002-chrome-rollout --workspace <repo-root>",
+      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/009-chart-visual-overhaul/002-chrome-rollout --workspace <repo-root>",
       "exit": 0,
       "status": "OK ACTION=packet",
       "durableChars": 3025,
@@ -550,9 +550,9 @@
       "parentWithoutBinding": false
     },
     {
-      "packet": "specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/009-chart-visual-overhaul/003-motion-layer",
+      "packet": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/009-chart-visual-overhaul/003-motion-layer",
       "role": "phase-child",
-      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/009-chart-visual-overhaul/003-motion-layer --workspace <repo-root>",
+      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/009-chart-visual-overhaul/003-motion-layer --workspace <repo-root>",
       "exit": 0,
       "status": "OK ACTION=packet",
       "durableChars": 3030,
@@ -568,9 +568,9 @@
       "parentWithoutBinding": false
     },
     {
-      "packet": "specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/009-chart-visual-overhaul/004-interaction-layer",
+      "packet": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/009-chart-visual-overhaul/004-interaction-layer",
       "role": "phase-child",
-      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/009-chart-visual-overhaul/004-interaction-layer --workspace <repo-root>",
+      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/009-chart-visual-overhaul/004-interaction-layer --workspace <repo-root>",
       "exit": 0,
       "status": "OK ACTION=packet",
       "durableChars": 3384,
@@ -586,9 +586,9 @@
       "parentWithoutBinding": false
     },
     {
-      "packet": "specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/009-chart-visual-overhaul/005-dark-theme",
+      "packet": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/009-chart-visual-overhaul/005-dark-theme",
       "role": "phase-child",
-      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/009-chart-visual-overhaul/005-dark-theme --workspace <repo-root>",
+      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/009-chart-visual-overhaul/005-dark-theme --workspace <repo-root>",
       "exit": 0,
       "status": "OK ACTION=packet",
       "durableChars": 3278,
@@ -604,9 +604,9 @@
       "parentWithoutBinding": false
     },
     {
-      "packet": "specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/009-chart-visual-overhaul/006-catalog-and-contract",
+      "packet": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/009-chart-visual-overhaul/006-catalog-and-contract",
       "role": "phase-child",
-      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/009-chart-visual-overhaul/006-catalog-and-contract --workspace <repo-root>",
+      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/009-chart-visual-overhaul/006-catalog-and-contract --workspace <repo-root>",
       "exit": 0,
       "status": "OK ACTION=packet",
       "durableChars": 3764,
@@ -622,9 +622,9 @@
       "parentWithoutBinding": false
     },
     {
-      "packet": "specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/009-chart-visual-overhaul/007-composed-form-and-closeout",
+      "packet": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/009-chart-visual-overhaul/007-composed-form-and-closeout",
       "role": "phase-child",
-      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/009-chart-visual-overhaul/007-composed-form-and-closeout --workspace <repo-root>",
+      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/009-chart-visual-overhaul/007-composed-form-and-closeout --workspace <repo-root>",
       "exit": 0,
       "status": "OK ACTION=packet",
       "durableChars": 3657,
@@ -640,9 +640,9 @@
       "parentWithoutBinding": false
     },
     {
-      "packet": "specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/009-chart-visual-overhaul",
+      "packet": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/009-chart-visual-overhaul",
       "role": "phase-child",
-      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/009-chart-visual-overhaul --workspace <repo-root>",
+      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/009-chart-visual-overhaul --workspace <repo-root>",
       "exit": 0,
       "status": "OK ACTION=packet",
       "durableChars": 3924,
@@ -658,9 +658,9 @@
       "parentWithoutBinding": false
     },
     {
-      "packet": "specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/014-shadcn-adoptions",
+      "packet": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/014-shadcn-adoptions",
       "role": "phase-child",
-      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/014-shadcn-adoptions --workspace <repo-root>",
+      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/014-shadcn-adoptions --workspace <repo-root>",
       "exit": 0,
       "status": "OK ACTION=packet",
       "durableChars": 2769,
@@ -676,9 +676,9 @@
       "parentWithoutBinding": false
     },
     {
-      "packet": "specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/015-shadcn-visual-upgrade",
+      "packet": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/015-shadcn-visual-upgrade",
       "role": "phase-child",
-      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/015-shadcn-visual-upgrade --workspace <repo-root>",
+      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/015-shadcn-visual-upgrade --workspace <repo-root>",
       "exit": 0,
       "status": "OK ACTION=packet",
       "durableChars": 3289,
@@ -694,9 +694,9 @@
       "parentWithoutBinding": false
     },
     {
-      "packet": "specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/016-design-md-theming",
+      "packet": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/016-design-md-theming",
       "role": "phase-child",
-      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/016-design-md-theming --workspace <repo-root>",
+      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/016-design-md-theming --workspace <repo-root>",
       "exit": 0,
       "status": "OK ACTION=packet",
       "durableChars": 3162,
@@ -712,9 +712,9 @@
       "parentWithoutBinding": false
     },
     {
-      "packet": "specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/019-cursor-stock-register",
+      "packet": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/019-cursor-stock-register",
       "role": "phase-child",
-      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/019-cursor-stock-register --workspace <repo-root>",
+      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/019-cursor-stock-register --workspace <repo-root>",
       "exit": 0,
       "status": "OK ACTION=packet",
       "durableChars": 2626,
@@ -730,9 +730,9 @@
       "parentWithoutBinding": false
     },
     {
-      "packet": "specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/022-visual-polish",
+      "packet": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/022-visual-polish",
       "role": "phase-child",
-      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/022-visual-polish --workspace <repo-root>",
+      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/022-visual-polish --workspace <repo-root>",
       "exit": 0,
       "status": "OK ACTION=packet",
       "durableChars": 2996,
@@ -748,9 +748,9 @@
       "parentWithoutBinding": false
     },
     {
-      "packet": "specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/023-metric-delta-header",
+      "packet": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/023-metric-delta-header",
       "role": "phase-child",
-      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/023-metric-delta-header --workspace <repo-root>",
+      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/023-metric-delta-header --workspace <repo-root>",
       "exit": 0,
       "status": "OK ACTION=packet",
       "durableChars": 2431,
@@ -766,9 +766,9 @@
       "parentWithoutBinding": false
     },
     {
-      "packet": "specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/024-micro-forms",
+      "packet": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/024-micro-forms",
       "role": "phase-child",
-      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/024-micro-forms --workspace <repo-root>",
+      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/024-micro-forms --workspace <repo-root>",
       "exit": 0,
       "status": "OK ACTION=packet",
       "durableChars": 2280,
@@ -784,9 +784,9 @@
       "parentWithoutBinding": false
     },
     {
-      "packet": "specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/025-mark-and-indicator-policies",
+      "packet": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/025-mark-and-indicator-policies",
       "role": "phase-child",
-      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/025-mark-and-indicator-policies --workspace <repo-root>",
+      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/025-mark-and-indicator-policies --workspace <repo-root>",
       "exit": 0,
       "status": "OK ACTION=packet",
       "durableChars": 2223,
@@ -802,9 +802,9 @@
       "parentWithoutBinding": false
     },
     {
-      "packet": "specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/026-embedded-style-reference",
+      "packet": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/026-embedded-style-reference",
       "role": "phase-child",
-      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/026-embedded-style-reference --workspace <repo-root>",
+      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/026-embedded-style-reference --workspace <repo-root>",
       "exit": 0,
       "status": "OK ACTION=packet",
       "durableChars": 1744,
@@ -824,9 +824,9 @@
       "parentWithoutBinding": false
     },
     {
-      "packet": "specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/027-evilcharts-style-reference",
+      "packet": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/027-evilcharts-style-reference",
       "role": "phase-child",
-      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/027-evilcharts-style-reference --workspace <repo-root>",
+      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/027-evilcharts-style-reference --workspace <repo-root>",
       "exit": 0,
       "status": "OK ACTION=packet",
       "durableChars": 1727,
@@ -846,9 +846,9 @@
       "parentWithoutBinding": false
     },
     {
-      "packet": "specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/028-closeout",
+      "packet": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/028-closeout",
       "role": "phase-child",
-      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/028-closeout --workspace <repo-root>",
+      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/028-closeout --workspace <repo-root>",
       "exit": 0,
       "status": "OK ACTION=packet",
       "durableChars": 1711,
@@ -868,9 +868,9 @@
       "parentWithoutBinding": false
     },
     {
-      "packet": "specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/029-holding-the-boundaries",
+      "packet": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/029-holding-the-boundaries",
       "role": "phase-child",
-      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/029-holding-the-boundaries --workspace <repo-root>",
+      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/029-holding-the-boundaries --workspace <repo-root>",
       "exit": 0,
       "status": "OK ACTION=packet",
       "durableChars": 1713,
@@ -890,9 +890,9 @@
       "parentWithoutBinding": false
     },
     {
-      "packet": "specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/030-mutation-suite",
+      "packet": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/030-mutation-suite",
       "role": "phase-child",
-      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/030-mutation-suite --workspace <repo-root>",
+      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/030-mutation-suite --workspace <repo-root>",
       "exit": 0,
       "status": "OK ACTION=packet",
       "durableChars": 1718,
@@ -912,9 +912,9 @@
       "parentWithoutBinding": false
     },
     {
-      "packet": "specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/031-full-family-coverage",
+      "packet": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/031-full-family-coverage",
       "role": "phase-child",
-      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/031-full-family-coverage --workspace <repo-root>",
+      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/031-full-family-coverage --workspace <repo-root>",
       "exit": 0,
       "status": "OK ACTION=packet",
       "durableChars": 1721,
@@ -934,9 +934,9 @@
       "parentWithoutBinding": false
     },
     {
-      "packet": "specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/032-evilcharts-stock",
+      "packet": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/032-evilcharts-stock",
       "role": "phase-child",
-      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/032-evilcharts-stock --workspace <repo-root>",
+      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/032-evilcharts-stock --workspace <repo-root>",
       "exit": 0,
       "status": "OK ACTION=packet",
       "durableChars": 1722,
@@ -956,9 +956,9 @@
       "parentWithoutBinding": false
     },
     {
-      "packet": "specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/033-visual-verification",
+      "packet": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/033-visual-verification",
       "role": "phase-child",
-      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/033-visual-verification --workspace <repo-root>",
+      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/033-visual-verification --workspace <repo-root>",
       "exit": 0,
       "status": "OK ACTION=packet",
       "durableChars": 1721,
@@ -978,9 +978,9 @@
       "parentWithoutBinding": false
     },
     {
-      "packet": "specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/034-emphasis-budget",
+      "packet": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/034-emphasis-budget",
       "role": "phase-child",
-      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/034-emphasis-budget --workspace <repo-root>",
+      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/034-emphasis-budget --workspace <repo-root>",
       "exit": 0,
       "status": "OK ACTION=packet",
       "durableChars": 2304,
@@ -996,9 +996,9 @@
       "parentWithoutBinding": false
     },
     {
-      "packet": "specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/035-median-and-ladder-correction",
+      "packet": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/035-median-and-ladder-correction",
       "role": "phase-child",
-      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/035-median-and-ladder-correction --workspace <repo-root>",
+      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/035-median-and-ladder-correction --workspace <repo-root>",
       "exit": 0,
       "status": "OK ACTION=packet",
       "durableChars": 2082,
@@ -1014,9 +1014,9 @@
       "parentWithoutBinding": false
     },
     {
-      "packet": "specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/036-evilcharts-only-and-open-tables",
+      "packet": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/036-evilcharts-only-and-open-tables",
       "role": "phase-child",
-      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/036-evilcharts-only-and-open-tables --workspace <repo-root>",
+      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/036-evilcharts-only-and-open-tables --workspace <repo-root>",
       "exit": 0,
       "status": "OK ACTION=packet",
       "durableChars": 2151,
@@ -1032,9 +1032,9 @@
       "parentWithoutBinding": false
     },
     {
-      "packet": "specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/037-remove-gallery",
+      "packet": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/037-remove-gallery",
       "role": "phase-child",
-      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/037-remove-gallery --workspace <repo-root>",
+      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/037-remove-gallery --workspace <repo-root>",
       "exit": 0,
       "status": "OK ACTION=packet",
       "durableChars": 1907,
@@ -1050,9 +1050,9 @@
       "parentWithoutBinding": false
     },
     {
-      "packet": "specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/038-chart-command-alignment",
+      "packet": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/038-chart-command-alignment",
       "role": "phase-child",
-      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/038-chart-command-alignment --workspace <repo-root>",
+      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/038-chart-command-alignment --workspace <repo-root>",
       "exit": 0,
       "status": "OK ACTION=packet",
       "durableChars": 1711,
@@ -1068,9 +1068,9 @@
       "parentWithoutBinding": false
     },
     {
-      "packet": "specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/039-prerelease-versioning-and-residue",
+      "packet": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/039-prerelease-versioning-and-residue",
       "role": "phase-child",
-      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/039-prerelease-versioning-and-residue --workspace <repo-root>",
+      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/039-prerelease-versioning-and-residue --workspace <repo-root>",
       "exit": 0,
       "status": "OK ACTION=packet",
       "durableChars": 2766,
@@ -1086,9 +1086,9 @@
       "parentWithoutBinding": false
     },
     {
-      "packet": "specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart",
+      "packet": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart",
       "role": "phase-child",
-      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart --workspace <repo-root>",
+      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart --workspace <repo-root>",
       "exit": 0,
       "status": "OK ACTION=packet",
       "durableChars": 3163,
@@ -1119,9 +1119,9 @@
       "parentWithoutBinding": false
     },
     {
-      "packet": "specs/sk-design/018-sk-design-parent-v2/003-md-generator-as-mode",
+      "packet": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/003-md-generator-as-mode",
       "role": "phase-child",
-      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/018-sk-design-parent-v2/003-md-generator-as-mode --workspace <repo-root>",
+      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/hub-and-global/018-sk-design-parent-v2/003-md-generator-as-mode --workspace <repo-root>",
       "exit": 0,
       "status": "OK ACTION=packet",
       "durableChars": 3697,
@@ -1137,9 +1137,9 @@
       "parentWithoutBinding": false
     },
     {
-      "packet": "specs/sk-design/018-sk-design-parent-v2/004-chart-and-diagram-cutover",
+      "packet": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/004-chart-and-diagram-cutover",
       "role": "phase-child",
-      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/018-sk-design-parent-v2/004-chart-and-diagram-cutover --workspace <repo-root>",
+      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/hub-and-global/018-sk-design-parent-v2/004-chart-and-diagram-cutover --workspace <repo-root>",
       "exit": 0,
       "status": "OK ACTION=packet",
       "durableChars": 2546,
@@ -1155,9 +1155,9 @@
       "parentWithoutBinding": false
     },
     {
-      "packet": "specs/sk-design/018-sk-design-parent-v2/005-closure-and-routing-proof",
+      "packet": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/005-closure-and-routing-proof",
       "role": "phase-child",
-      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/018-sk-design-parent-v2/005-closure-and-routing-proof --workspace <repo-root>",
+      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/hub-and-global/018-sk-design-parent-v2/005-closure-and-routing-proof --workspace <repo-root>",
       "exit": 0,
       "status": "OK ACTION=packet",
       "durableChars": 2365,
@@ -1173,9 +1173,9 @@
       "parentWithoutBinding": false
     },
     {
-      "packet": "specs/sk-design/018-sk-design-parent-v2/006-design-mode-and-command-rename",
+      "packet": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/006-design-mode-and-command-rename",
       "role": "phase-child",
-      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/018-sk-design-parent-v2/006-design-mode-and-command-rename --workspace <repo-root>",
+      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/hub-and-global/018-sk-design-parent-v2/006-design-mode-and-command-rename --workspace <repo-root>",
       "exit": 0,
       "status": "OK ACTION=packet",
       "durableChars": 3104,
@@ -1191,9 +1191,9 @@
       "parentWithoutBinding": false
     },
     {
-      "packet": "specs/sk-design/018-sk-design-parent-v2/007-close-inherited-failures",
+      "packet": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/007-close-inherited-failures",
       "role": "phase-child",
-      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/018-sk-design-parent-v2/007-close-inherited-failures --workspace <repo-root>",
+      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/hub-and-global/018-sk-design-parent-v2/007-close-inherited-failures --workspace <repo-root>",
       "exit": 0,
       "status": "OK ACTION=packet",
       "durableChars": 2373,
@@ -1209,9 +1209,9 @@
       "parentWithoutBinding": false
     },
     {
-      "packet": "specs/sk-design/018-sk-design-parent-v2/008-fundamentals-beyond-ui",
+      "packet": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/008-fundamentals-beyond-ui",
       "role": "phase-child",
-      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/018-sk-design-parent-v2/008-fundamentals-beyond-ui --workspace <repo-root>",
+      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/hub-and-global/018-sk-design-parent-v2/008-fundamentals-beyond-ui --workspace <repo-root>",
       "exit": 0,
       "status": "OK ACTION=packet",
       "durableChars": 2223,
@@ -1227,9 +1227,9 @@
       "parentWithoutBinding": false
     },
     {
-      "packet": "specs/sk-design/018-sk-design-parent-v2/009-router-conformance",
+      "packet": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/009-router-conformance",
       "role": "phase-child",
-      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/018-sk-design-parent-v2/009-router-conformance --workspace <repo-root>",
+      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/hub-and-global/018-sk-design-parent-v2/009-router-conformance --workspace <repo-root>",
       "exit": 0,
       "status": "OK ACTION=packet",
       "durableChars": 1733,
@@ -1245,9 +1245,9 @@
       "parentWithoutBinding": false
     },
     {
-      "packet": "specs/sk-design/018-sk-design-parent-v2/010-readme-human-voice",
+      "packet": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/010-readme-human-voice",
       "role": "phase-child",
-      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/018-sk-design-parent-v2/010-readme-human-voice --workspace <repo-root>",
+      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/hub-and-global/018-sk-design-parent-v2/010-readme-human-voice --workspace <repo-root>",
       "exit": 0,
       "status": "OK ACTION=packet",
       "durableChars": 1936,
@@ -1263,9 +1263,9 @@
       "parentWithoutBinding": false
     },
     {
-      "packet": "specs/sk-design/018-sk-design-parent-v2/011-router-vocabulary-repair",
+      "packet": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/011-router-vocabulary-repair",
       "role": "phase-child",
-      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/018-sk-design-parent-v2/011-router-vocabulary-repair --workspace <repo-root>",
+      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/hub-and-global/018-sk-design-parent-v2/011-router-vocabulary-repair --workspace <repo-root>",
       "exit": 0,
       "status": "OK ACTION=packet",
       "durableChars": 1804,
@@ -1281,9 +1281,9 @@
       "parentWithoutBinding": false
     },
     {
-      "packet": "specs/sk-design/018-sk-design-parent-v2/012-template-screenshots",
+      "packet": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/012-template-screenshots",
       "role": "phase-child",
-      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/018-sk-design-parent-v2/012-template-screenshots --workspace <repo-root>",
+      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/hub-and-global/018-sk-design-parent-v2/012-template-screenshots --workspace <repo-root>",
       "exit": 0,
       "status": "OK ACTION=packet",
       "durableChars": 1940,
@@ -1299,9 +1299,9 @@
       "parentWithoutBinding": false
     },
     {
-      "packet": "specs/sk-design/018-sk-design-parent-v2",
+      "packet": "specs/sk-design/hub-and-global/018-sk-design-parent-v2",
       "role": "phase-parent",
-      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/018-sk-design-parent-v2 --workspace <repo-root>",
+      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/hub-and-global/018-sk-design-parent-v2 --workspace <repo-root>",
       "exit": 0,
       "status": "OK ACTION=packet",
       "durableChars": 5013,
@@ -1320,9 +1320,9 @@
       "parentWithoutBinding": false
     },
     {
-      "packet": "specs/sk-design/019-sk-design-diagram-upgrade/002-skin-contract",
+      "packet": "specs/sk-design/diagram/001-sk-design-diagram-upgrade/002-skin-contract",
       "role": "phase-child",
-      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/019-sk-design-diagram-upgrade/002-skin-contract --workspace <repo-root>",
+      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/diagram/001-sk-design-diagram-upgrade/002-skin-contract --workspace <repo-root>",
       "exit": 0,
       "status": "OK ACTION=packet",
       "durableChars": 5893,
@@ -1338,9 +1338,9 @@
       "parentWithoutBinding": false
     },
     {
-      "packet": "specs/sk-design/019-sk-design-diagram-upgrade/003-applicator-and-sentinels",
+      "packet": "specs/sk-design/diagram/001-sk-design-diagram-upgrade/003-applicator-and-sentinels",
       "role": "phase-child",
-      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/019-sk-design-diagram-upgrade/003-applicator-and-sentinels --workspace <repo-root>",
+      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/diagram/001-sk-design-diagram-upgrade/003-applicator-and-sentinels --workspace <repo-root>",
       "exit": 0,
       "status": "OK ACTION=packet",
       "durableChars": 4156,
@@ -1356,9 +1356,9 @@
       "parentWithoutBinding": false
     },
     {
-      "packet": "specs/sk-design/019-sk-design-diagram-upgrade/004-corpus-and-catalog",
+      "packet": "specs/sk-design/diagram/001-sk-design-diagram-upgrade/004-corpus-and-catalog",
       "role": "phase-child",
-      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/019-sk-design-diagram-upgrade/004-corpus-and-catalog --workspace <repo-root>",
+      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/diagram/001-sk-design-diagram-upgrade/004-corpus-and-catalog --workspace <repo-root>",
       "exit": 0,
       "status": "OK ACTION=packet",
       "durableChars": 4824,
@@ -1374,9 +1374,9 @@
       "parentWithoutBinding": false
     },
     {
-      "packet": "specs/sk-design/019-sk-design-diagram-upgrade/005-checker-mutations-and-ci",
+      "packet": "specs/sk-design/diagram/001-sk-design-diagram-upgrade/005-checker-mutations-and-ci",
       "role": "phase-child",
-      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/019-sk-design-diagram-upgrade/005-checker-mutations-and-ci --workspace <repo-root>",
+      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/diagram/001-sk-design-diagram-upgrade/005-checker-mutations-and-ci --workspace <repo-root>",
       "exit": 0,
       "status": "OK ACTION=packet",
       "durableChars": 4438,
@@ -1392,9 +1392,9 @@
       "parentWithoutBinding": false
     },
     {
-      "packet": "specs/sk-design/019-sk-design-diagram-upgrade/006-capture-and-judgment",
+      "packet": "specs/sk-design/diagram/001-sk-design-diagram-upgrade/006-capture-and-judgment",
       "role": "phase-child",
-      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/019-sk-design-diagram-upgrade/006-capture-and-judgment --workspace <repo-root>",
+      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/diagram/001-sk-design-diagram-upgrade/006-capture-and-judgment --workspace <repo-root>",
       "exit": 0,
       "status": "OK ACTION=packet",
       "durableChars": 4229,
@@ -1410,9 +1410,9 @@
       "parentWithoutBinding": false
     },
     {
-      "packet": "specs/sk-design/019-sk-design-diagram-upgrade/007-manual-review-remediation",
+      "packet": "specs/sk-design/diagram/001-sk-design-diagram-upgrade/007-manual-review-remediation",
       "role": "phase-child",
-      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/019-sk-design-diagram-upgrade/007-manual-review-remediation --workspace <repo-root>",
+      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/diagram/001-sk-design-diagram-upgrade/007-manual-review-remediation --workspace <repo-root>",
       "exit": 0,
       "status": "OK ACTION=packet",
       "durableChars": 4366,
@@ -1428,9 +1428,9 @@
       "parentWithoutBinding": false
     },
     {
-      "packet": "specs/sk-design/019-sk-design-diagram-upgrade/008-doctrine-reconciliation",
+      "packet": "specs/sk-design/diagram/001-sk-design-diagram-upgrade/008-doctrine-reconciliation",
       "role": "phase-child",
-      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/019-sk-design-diagram-upgrade/008-doctrine-reconciliation --workspace <repo-root>",
+      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/diagram/001-sk-design-diagram-upgrade/008-doctrine-reconciliation --workspace <repo-root>",
       "exit": 0,
       "status": "OK ACTION=packet",
       "durableChars": 4368,
@@ -1446,9 +1446,9 @@
       "parentWithoutBinding": false
     },
     {
-      "packet": "specs/sk-design/019-sk-design-diagram-upgrade/009-one-form-library",
+      "packet": "specs/sk-design/diagram/001-sk-design-diagram-upgrade/009-one-form-library",
       "role": "phase-child",
-      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/019-sk-design-diagram-upgrade/009-one-form-library --workspace <repo-root>",
+      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/diagram/001-sk-design-diagram-upgrade/009-one-form-library --workspace <repo-root>",
       "exit": 0,
       "status": "OK ACTION=packet",
       "durableChars": 4547,
@@ -1464,9 +1464,9 @@
       "parentWithoutBinding": false
     },
     {
-      "packet": "specs/sk-design/019-sk-design-diagram-upgrade/010-design-md-style-reference",
+      "packet": "specs/sk-design/diagram/001-sk-design-diagram-upgrade/010-design-md-style-reference",
       "role": "phase-child",
-      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/019-sk-design-diagram-upgrade/010-design-md-style-reference --workspace <repo-root>",
+      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/diagram/001-sk-design-diagram-upgrade/010-design-md-style-reference --workspace <repo-root>",
       "exit": 0,
       "status": "OK ACTION=packet",
       "durableChars": 7936,
@@ -1482,9 +1482,9 @@
       "parentWithoutBinding": false
     },
     {
-      "packet": "specs/sk-design/019-sk-design-diagram-upgrade/011-full-page-capture",
+      "packet": "specs/sk-design/diagram/001-sk-design-diagram-upgrade/011-full-page-capture",
       "role": "phase-child",
-      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/019-sk-design-diagram-upgrade/011-full-page-capture --workspace <repo-root>",
+      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/diagram/001-sk-design-diagram-upgrade/011-full-page-capture --workspace <repo-root>",
       "exit": 0,
       "status": "OK ACTION=packet",
       "durableChars": 3978,
@@ -1500,9 +1500,9 @@
       "parentWithoutBinding": false
     },
     {
-      "packet": "specs/sk-design/019-sk-design-diagram-upgrade",
+      "packet": "specs/sk-design/diagram/001-sk-design-diagram-upgrade",
       "role": "phase-parent",
-      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/019-sk-design-diagram-upgrade --workspace <repo-root>",
+      "command": "node .skilled/hooks/goal/bin/goal.cjs packet specs/sk-design/diagram/001-sk-design-diagram-upgrade --workspace <repo-root>",
       "exit": 0,
       "status": "OK ACTION=packet",
       "durableChars": 5513,

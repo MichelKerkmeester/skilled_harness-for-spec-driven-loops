@@ -1,0 +1,27 @@
+{
+  "level": "3",
+  "specFolder": "sk-design/diagram/001-sk-design-diagram-upgrade/001-upgrade-research",
+  "description": "The diagram skill's rules live in prose with nothing holding them, and the chart skill solved",
+  "keywords": [
+    "diagram",
+    "skill",
+    "rules",
+    "live",
+    "prose",
+    "nothing",
+    "holding",
+    "them",
+    "chart",
+    "solved"
+  ],
+  "lastUpdated": "2026-12-31T12:20:12.150Z",
+  "specId": "001",
+  "folderSlug": "upgrade-research",
+  "parentChain": [
+    "sk-design",
+    "diagram",
+    "001-sk-design-diagram-upgrade"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

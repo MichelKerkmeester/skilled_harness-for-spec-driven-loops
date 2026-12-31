@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/loop-artifact/001-progress-board/006-catalog-playbook-routing",
+  "spec_folder": "sk-design/loop-artifact/001-progress-board/006-catalog-playbook-routing",
+  "parent_id": "sk-design/loop-artifact/001-progress-board",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "progress board catalog, playbook and routing",
+      "progress board catalog, playbook and routing plan",
+      "progress board catalog, playbook and routing tasks",
+      "progress board catalog, playbook and routing acceptance criteria",
+      "progress board catalog, playbook and routing goal",
+      "progress board catalog, playbook and routing implementation summary"
+    ],
+    "key_topics": [
+      "progress",
+      "board",
+      "catalog",
+      "playbook",
+      "routing",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "goal",
+      "implementation",
+      "summary"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "entities": [],
+    "causal_summary": "A mode without a catalog, a playbook and routing words is not found and cannot be tested by hand",
+    "created_at": "2026-12-30T19:57:05Z",
+    "last_save_at": "2026-12-31T12:20:14.773Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:e559e0e3830fe665eb665a62146d60d5cf9bb4ed06135c269c29a5a74c77ce76",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "b0482b65829644715faef9d6a1b06f65d2db18e6d7d8a4cb469d176f502edaa8",
+      "plan.md": "14f0a86458129726f281b1292c053e7bcec2e48026b19151fd80601dd30c37c3",
+      "tasks.md": "52aac3f415157427b4cc060dde00a82a6b75d5da3e06a7cf63e281449194b6b8",
+      "implementation-summary.md": "5bff81e9383e96355e010b9095c10ba0e1c27b9cddbd6e0cfcfc35acfab17e05"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

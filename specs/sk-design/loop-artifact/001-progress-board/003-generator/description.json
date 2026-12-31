@@ -1,0 +1,28 @@
+{
+  "level": "2",
+  "specFolder": "sk-design/loop-artifact/001-progress-board/003-generator",
+  "description": "A loop keeps its state in JSON lines and nested goals keep theirs in many folders",
+  "keywords": [
+    "loop",
+    "keeps",
+    "state",
+    "json",
+    "lines",
+    "nested",
+    "goals",
+    "keep",
+    "theirs",
+    "many",
+    "folders"
+  ],
+  "lastUpdated": "2026-12-31T12:20:12.480Z",
+  "specId": "003",
+  "folderSlug": "generator",
+  "parentChain": [
+    "sk-design",
+    "loop-artifact",
+    "001-progress-board"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

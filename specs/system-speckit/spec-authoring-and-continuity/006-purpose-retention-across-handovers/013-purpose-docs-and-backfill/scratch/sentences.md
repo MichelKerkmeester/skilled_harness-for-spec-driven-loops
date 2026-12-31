@@ -52,7 +52,7 @@ Today: Make the on-write quality gates for authored specs navigable as one track
 Reservation: "navigable as one track" describes the layout, not the outcome. It also carries a serial comma.
 Sentence: Catch quality faults in authored specs and their metadata at write time, from trigger propagation and schema enforcement through provenance, integrity and per-surface validation.
 
-### specs/sk-design/020-chart-and-diagram-review
+### specs/sk-design/hub-and-global/020-chart-and-diagram-review
 Today: Establish a verdict for each of the chart and diagram modes through a four-iteration deep review run on two models.
 Reservation: the children state no purpose, so the claim could not be checked. It is now checked: the packet's `synthesis.md` line 26 names one model, DeepSeek V4.1 Flash through `cli-pi`, and lines 28 to 33 say the GPT-5.6-LUNA and second DeepSeek lineages produced no reports. Each child holds four iterations in `review/lineages/deepseek/iterations/` only.
 Sentence: Establish a verdict for each of the chart and diagram modes through a four-iteration deep review of each mode, run on DeepSeek V4.1 Flash.

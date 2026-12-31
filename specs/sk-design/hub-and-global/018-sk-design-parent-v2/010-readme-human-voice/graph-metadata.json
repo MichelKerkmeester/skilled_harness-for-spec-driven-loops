@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/018-sk-design-parent-v2/010-readme-human-voice",
+  "spec_folder": "sk-design/hub-and-global/018-sk-design-parent-v2/010-readme-human-voice",
+  "parent_id": "sk-design/hub-and-global/018-sk-design-parent-v2",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "readme human voice",
+      "the human voice rules carry an explicit em",
+      "readme human voice plan",
+      "readme human voice tasks",
+      "readme human voice acceptance criteria",
+      "packet goal",
+      "durable directive",
+      "completion criteria",
+      "goal binding",
+      "readme human voice implementation summary"
+    ],
+    "key_topics": [
+      "readme",
+      "human",
+      "voice",
+      "rules",
+      "carry",
+      "explicit",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "packet",
+      "goal"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "entities": [],
+    "causal_summary": "The Human Voice Rules carry an explicit Em Dash Ban: never use one, prefer a comma, full stop or",
+    "created_at": "2026-09-06T17:43:46Z",
+    "last_save_at": "2026-12-31T12:20:14.089Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:192fa90618f8a026b4533773312e407c5a08e9b2e03ce0ce29990b1e4b82c600",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "3dd17cedc20846a9a102ae20e940dfce6a6f43bd39a7e371a9592f597a6dc9a8",
+      "plan.md": "53e8dedf125ad6aae28894cb3fa488033381f0c09389662183edde8258146650",
+      "tasks.md": "318e87db2d62adbc234a417a2faef8a8533665286597ef2d76e693b7df059327",
+      "implementation-summary.md": "32ae89530f9d66484e8ada631d0688447a5e9c90f01b9ced1e358c819ec0a5d2"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

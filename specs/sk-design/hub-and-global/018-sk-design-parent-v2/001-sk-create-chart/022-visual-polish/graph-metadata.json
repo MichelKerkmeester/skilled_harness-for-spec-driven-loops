@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/022-visual-polish",
+  "spec_folder": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/022-visual-polish",
+  "parent_id": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart",
+  "status_review_required": true,
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "visual polish",
+      "a visual polish pass on the chart corpus",
+      "visual polish plan",
+      "visual polish tasks",
+      "visual polish acceptance criteria",
+      "packet goal",
+      "durable directive",
+      "completion criteria",
+      "goal binding",
+      "visual polish implementation summary"
+    ],
+    "key_topics": [
+      "visual",
+      "polish",
+      "pass",
+      "chart",
+      "corpus",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "packet",
+      "goal",
+      "durable"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      "scratch/mutations.md",
+      ".opencode/skills/sk-design/sk-design-chart/scripts/check-corpus.cjs",
+      ".opencode/skills/sk-design/sk-design-chart/references/template-contract.md",
+      "scratch/proportions.md",
+      "scratch/dispatch-a.md"
+    ],
+    "entities": [],
+    "causal_summary": "Six things make a rendered chart read as a template rather than a product",
+    "created_at": "2026-09-08T18:22:02Z",
+    "last_save_at": "2026-12-31T12:20:13.840Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:e47d7177f1f399dd222c32daee2612c0245cb940b09ee462ec24e14cfd878f42",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "af80a5542b95f00964232636da004c0dafd741985b6e334a13cd8fbb6968386a",
+      "plan.md": "59ca3807919984ad306ac6512b54a2a32e8ad98bfd3b6cdabf05aa1a4e0e95e8",
+      "tasks.md": "7c92c77ce48ef128268e50896f1e3e42ca5f41839f894eb3c00464511904ce3b",
+      "implementation-summary.md": "8a1f5956eae56c812af1d94842a45b46d9e9b3e1d88fcbaa4f7e4b9bf3396afb"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

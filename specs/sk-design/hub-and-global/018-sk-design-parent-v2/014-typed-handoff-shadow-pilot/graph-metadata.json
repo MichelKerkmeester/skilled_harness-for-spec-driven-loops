@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/018-sk-design-parent-v2/014-typed-handoff-shadow-pilot",
+  "spec_folder": "sk-design/hub-and-global/018-sk-design-parent-v2/014-typed-handoff-shadow-pilot",
+  "parent_id": "sk-design/hub-and-global/018-sk-design-parent-v2",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "sk-design typed handoff",
+      "compareText crash fix",
+      "sk-design rule 6 compiled routing",
+      "typed-handoff shadow pilot",
+      "typed handoff shadow pilot plan",
+      "typed handoff shadow pilot tasks",
+      "typed handoff shadow pilot acceptance criteria",
+      "typed handoff shadow pilot implementation summary"
+    ],
+    "key_topics": [
+      "sk-design",
+      "typed",
+      "handoff",
+      "comparetext",
+      "crash",
+      "rule",
+      "compiled",
+      "routing",
+      "typed-handoff",
+      "shadow",
+      "pilot",
+      "plan"
+    ],
+    "importance_tier": "normal",
+    "status": "draft",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md",
+      ".skilled/skills/sk-design/SKILL.md",
+      "templates/addons/handover.md.tmpl",
+      ".skilled/bin/tests/compiled-route-sk-design-tie.test.cjs"
+    ],
+    "entities": [],
+    "causal_summary": "Two live defects sit under the compiled sk-design hub, and the first one is not docs-only",
+    "created_at": "2026-09-23T05:54:17Z",
+    "last_save_at": "2026-12-31T12:20:14.134Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:b8976367ecd381f77214e403ca01e21daa3f332fab476fe5aa068b2c7e7c1cc8",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "dcd8aa1a6f26fdc256455d61b9f1f4752f3dbf4ee6d417033999dae4400bbda9",
+      "plan.md": "d48b6a32bf43111c85889b82834d8c3f24679501a9930a07300c642b088a6945",
+      "tasks.md": "9e87afae24f32f49726daf7f6c321afc6f67990e54079fa0ce1a94afa093e85a",
+      "implementation-summary.md": "c6e4d8be3cddba0aa8748fd9cdbcdb28ccb1cc385d8789835d0abe4665412c9f"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

@@ -26,7 +26,7 @@ specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelligence/
 specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelligence/003-spec-data-quality/006-generated-metadata-build/spec.md
 
 ## Bracket placeholder under ### Purpose (10)
-specs/sk-design/020-chart-and-diagram-review/spec.md
+specs/sk-design/hub-and-global/020-chart-and-diagram-review/spec.md
 specs/sk-doc/authoring-modes-and-playbooks/005-skill-readability-refinement/002-system-cli-orchestration/spec.md
 specs/sk-doc/authoring-modes-and-playbooks/005-skill-readability-refinement/005-mcp-tooling/spec.md
 specs/sk-doc/authoring-modes-and-playbooks/005-skill-readability-refinement/006-sk-code/spec.md

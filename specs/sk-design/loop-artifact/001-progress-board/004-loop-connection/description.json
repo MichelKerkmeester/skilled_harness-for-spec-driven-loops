@@ -1,0 +1,25 @@
+{
+  "level": "2",
+  "specFolder": "sk-design/loop-artifact/001-progress-board/004-loop-connection",
+  "description": "An instruction to refresh a page is forgotten, and a detached lead has no chat to be reminded in",
+  "keywords": [
+    "instruction",
+    "refresh",
+    "page",
+    "forgotten",
+    "detached",
+    "lead",
+    "chat",
+    "reminded"
+  ],
+  "lastUpdated": "2026-12-31T12:20:12.484Z",
+  "specId": "004",
+  "folderSlug": "loop-connection",
+  "parentChain": [
+    "sk-design",
+    "loop-artifact",
+    "001-progress-board"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

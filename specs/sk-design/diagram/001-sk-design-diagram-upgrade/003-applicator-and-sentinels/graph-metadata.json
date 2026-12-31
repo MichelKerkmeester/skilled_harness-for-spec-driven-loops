@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/diagram/001-sk-design-diagram-upgrade/003-applicator-and-sentinels",
+  "spec_folder": "sk-design/diagram/001-sk-design-diagram-upgrade/003-applicator-and-sentinels",
+  "parent_id": "sk-design/diagram/001-sk-design-diagram-upgrade",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "applicator and sentinels",
+      "a sentinel palette block per file",
+      "applicator and sentinels plan",
+      "applicator and sentinels tasks",
+      "applicator and sentinels acceptance criteria",
+      "packet goal",
+      "durable directive",
+      "completion criteria",
+      "sentinel applicator",
+      "applicator and sentinels implementation summary"
+    ],
+    "key_topics": [
+      "applicator",
+      "sentinels",
+      "sentinel",
+      "palette",
+      "block",
+      "per",
+      "file",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "packet"
+    ],
+    "importance_tier": "normal",
+    "status": "draft",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      ".opencode/skills/sk-design/sk-design-diagram/scripts/color-gates.cjs",
+      ".opencode/skills/sk-design/sk-design-diagram/scripts/apply-diagram-tokens.cjs",
+      ".opencode/skills/sk-design/sk-design-chart/scripts/apply-design-md.cjs",
+      ".opencode/skills/sk-design/sk-design-chart/scripts/color-gates.cjs",
+      "scripts/README.md"
+    ],
+    "entities": [],
+    "causal_summary": "`DIAGRAMPALETTE:BEGIN skin=light|dark|terminal … :END` blocks, one per file, in the four templates",
+    "created_at": "2026-09-10T17:17:42Z",
+    "last_save_at": "2026-12-31T12:20:14.374Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:0f066f867a08ebabd63398f4661b1cb96670b0e1c1dda1c00ec5c430e0bc4a27",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "d78ab87157044eddf741118b1bd7879347bd597dcc7b1c194c305abc8848aba3",
+      "plan.md": "e3d3aa122e00af2ebcb9d45b1fc5eb77749ebaf4157d54adb7375e439fd5093a",
+      "tasks.md": "d5b4168504da5443535fa2f5788d8e15d809086e7aff9c7c18919e8d6f4f2616",
+      "implementation-summary.md": "fd2db5ef17a1156ca094f06f9e09883e1c57e566964fc07537706c3c14987dd1"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

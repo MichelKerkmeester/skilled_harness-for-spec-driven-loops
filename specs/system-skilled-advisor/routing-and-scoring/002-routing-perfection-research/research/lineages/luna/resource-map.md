@@ -9,7 +9,7 @@ This map is maintained inside the detached lineage. It records the repository so
 - `.opencode/skills/{sk-design,sk-doc,sk-code,mcp-tooling,system-deep-loop,system-cli-orchestration}/` — graph metadata, hub router, router prose, and mode registry.
 - `.opencode/skills/sk-doc/sk-create-skill/scripts/ci-router-vocabulary-reach.cjs` — reachability gate implementation.
 - `.opencode/skills/system-skill-advisor/` compiled route sources — compiled/legacy boundary.
-- `specs/sk-design/018-sk-design-parent-v2/011-router-vocabulary-repair/scratch/` — existing measurements supplied as prior evidence.
+- `specs/sk-design/hub-and-global/018-sk-design-parent-v2/011-router-vocabulary-repair/scratch/` — existing measurements supplied as prior evidence.
 
 ## Iteration coverage
 
@@ -39,7 +39,7 @@ This map is maintained inside the detached lineage. It records the repository so
 ## Iteration 5 sources
 
 - `.opencode/skills/sk-doc/sk-create-skill/scripts/ci-router-vocabulary-reach.cjs:1-118`
-- `specs/sk-design/018-sk-design-parent-v2/011-router-vocabulary-repair/scratch/{fleet-reach-scan.md,why-a-checker.md,reach-check-after.txt}`
+- `specs/sk-design/hub-and-global/018-sk-design-parent-v2/011-router-vocabulary-repair/scratch/{fleet-reach-scan.md,why-a-checker.md,reach-check-after.txt}`
 
 ## Phase synthesis sources
 

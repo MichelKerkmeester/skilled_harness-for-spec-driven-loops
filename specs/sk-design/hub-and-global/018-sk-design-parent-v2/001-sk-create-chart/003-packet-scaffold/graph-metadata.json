@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/003-packet-scaffold",
+  "spec_folder": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/003-packet-scaffold",
+  "parent_id": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "scaffold chart skill package",
+      "create-skill template conformance",
+      "skill root metadata",
+      "package skill check",
+      "implementation",
+      "plan",
+      "name",
+      "template",
+      "plan core",
+      "tasks",
+      "tasks core",
+      "packet scaffold acceptance criteria"
+    ],
+    "key_topics": [
+      "scaffold",
+      "chart",
+      "skill",
+      "package",
+      "create-skill",
+      "template",
+      "conformance",
+      "root",
+      "metadata",
+      "check",
+      "implementation",
+      "plan"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md",
+      "scripts/README.md"
+    ],
+    "entities": [],
+    "causal_summary": "The source has its own document conventions",
+    "created_at": "2026-09-02T07:56:50Z",
+    "last_save_at": "2026-12-31T12:20:12.987Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:27eebf4a1d0fb3aea9533f961765f5f832ad9344446317884d2e9f46dc369f7e",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "4426f4b37daedd7e4f856e2edd5b60d871e06ae36ca02b5c96524e1b5712c272",
+      "plan.md": "0d418089e2603b4e1c6f118e87c6d1b91f9c6daa79a5511a0a79041b111468b1",
+      "tasks.md": "4f367383cc409a16b8cc4bb9101f6166304055ab466826946d5c3bc90fc74ef6",
+      "implementation-summary.md": "acbe77d43bb766954c60f5c00e0a5262c4aa406b158b7b84d114fc456282867d"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

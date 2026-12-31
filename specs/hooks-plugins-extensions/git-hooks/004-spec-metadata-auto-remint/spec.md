@@ -54,7 +54,7 @@ The backlog is cleared, and a packet's derived metadata is regenerated in the sa
 - Test coverage in the existing hook harness, which already covers the routing gate this one is modelled on
 
 ### Out of Scope
-- **`specs/sk-design/019-sk-design-diagram-upgrade`.** Another session was writing to it during the sweep. Repairing a tree someone is mid-edit in would collide with their work
+- **`specs/sk-design/diagram/001-sk-design-diagram-upgrade`.** Another session was writing to it during the sweep. Repairing a tree someone is mid-edit in would collide with their work
 - **The repair tool itself.** It is correct and already had a `--roots` mode. Nothing about it needed changing, only its being run
 - **A CI backstop.** The remote-side check for this class already exists in the validation workflow
 

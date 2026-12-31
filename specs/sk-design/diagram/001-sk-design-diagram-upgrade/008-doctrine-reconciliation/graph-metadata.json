@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/diagram/001-sk-design-diagram-upgrade/008-doctrine-reconciliation",
+  "spec_folder": "sk-design/diagram/001-sk-design-diagram-upgrade/008-doctrine-reconciliation",
+  "parent_id": "sk-design/diagram/001-sk-design-diagram-upgrade",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "doctrine reconciliation",
+      "the manual review s nine systemic patterns s1",
+      "doctrine reconciliation plan",
+      "doctrine reconciliation tasks",
+      "doctrine reconciliation acceptance criteria",
+      "packet goal",
+      "durable directive",
+      "completion criteria",
+      "doctrine reconciliation implementation summary"
+    ],
+    "key_topics": [
+      "doctrine",
+      "reconciliation",
+      "manual",
+      "review",
+      "nine",
+      "systemic",
+      "patterns",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "packet"
+    ],
+    "importance_tier": "normal",
+    "status": "draft",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      ".opencode/skills/sk-design/sk-design-diagram/references/foundations/style-guide.md",
+      ".opencode/skills/sk-design/sk-design-diagram/references/foundations/derivation-record.md",
+      ".opencode/skills/sk-design/sk-design-diagram/assets/diagrams/dp-integration.html",
+      ".opencode/skills/sk-design/sk-design-diagram/assets/diagrams/high-level.html",
+      ".opencode/skills/sk-design/sk-design-diagram/assets/diagrams/er.html",
+      ".opencode/skills/sk-design/sk-design-diagram/assets/diagrams/it-state.html",
+      ".opencode/skills/sk-design/sk-design-diagram/assets/diagrams/README.md",
+      ".opencode/skills/sk-design/sk-design-diagram/scripts/families/legend-fidelity.cjs",
+      ".opencode/skills/sk-design/sk-design-diagram/scripts/tests/mutation-cases.cjs",
+      ".opencode/skills/sk-design/sk-design-diagram/scripts/check-diagram-corpus.cjs"
+    ],
+    "entities": [],
+    "causal_summary": "The manual review found nine systemic patterns (S1-S9) where a document and the corpus disagree, or the corpus itself is internally inconsistent, and named a direction for each rather than leaving the contradiction open",
+    "created_at": "2026-09-11T03:52:46Z",
+    "last_save_at": "2026-12-31T12:20:14.485Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:d224f284aebe9e5adcdc2ae8301a1228f2b7c27b7f2d9cd7cd0e651955763486",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "3497aeb84ae0a3f175ea47b22a4cfd31970507e8665e1abc426fcc6059e24acf",
+      "plan.md": "215926063f9cc2a3e78918d8a73ebd07385b6c87a47cea111e9a54824f977d4b",
+      "tasks.md": "df16df36d4c24843d257ffcc31dab693b8017252be4bbbcb44ffc2d8e6911318",
+      "implementation-summary.md": "5caa1233e21a714c5e7d5d06bdec18e665580a554edf9c7ae4236a71dec861bf"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

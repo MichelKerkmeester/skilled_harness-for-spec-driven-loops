@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/020-chart-and-diagram-review",
+  "spec_folder": "sk-design/hub-and-global/020-chart-and-diagram-review",
+  "parent_id": "sk-design/hub-and-global",
+  "children_ids": [
+    "sk-design/hub-and-global/020-chart-and-diagram-review/001-chart-review",
+    "sk-design/hub-and-global/020-chart-and-diagram-review/002-diagram-review"
+  ],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "[Trigger phrase 1]",
+      "[Trigger phrase 2]"
+    ],
+    "key_topics": [
+      "trigger",
+      "phrase",
+      "one-paragraph",
+      "problem",
+      "statement",
+      "needs",
+      "solving",
+      "feature",
+      "specification",
+      "four-iteration",
+      "deep",
+      "review"
+    ],
+    "importance_tier": "important",
+    "status": "draft",
+    "key_files": [
+      "spec.md"
+    ],
+    "entities": [],
+    "causal_summary": "[One-paragraph problem statement — what needs solving and why]",
+    "created_at": "2026-09-11T17:13:02Z",
+    "last_save_at": "2026-12-31T12:20:14.143Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md"
+    ],
+    "source_fingerprint": "sha256:8964e85082c0e064fc7ac7d02c787f37b5cf0925e43ebe01df36c76fb18dd278",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "52045659efb6c6575c29598a30f40808fc212142f2b81814b7de10d97948be60"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

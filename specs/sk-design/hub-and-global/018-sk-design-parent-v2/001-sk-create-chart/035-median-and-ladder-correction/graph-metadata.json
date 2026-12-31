@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/035-median-and-ladder-correction",
+  "spec_folder": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/035-median-and-ladder-correction",
+  "parent_id": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "median and ladder correction",
+      "two of the three fixes in the packet",
+      "median and ladder correction plan",
+      "median and ladder correction tasks",
+      "median and ladder correction acceptance criteria",
+      "packet goal",
+      "durable directive",
+      "completion criteria",
+      "goal binding",
+      "median and ladder correction implementation summary"
+    ],
+    "key_topics": [
+      "median",
+      "ladder",
+      "correction",
+      "two",
+      "three",
+      "packet",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "goal",
+      "durable"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      "changelog/v2.3.0.0.md",
+      ".opencode/skills/sk-design/sk-design-chart/assets/templates/box-plot.html",
+      ".opencode/skills/sk-design/sk-design-chart/assets/templates/dumbbell.html"
+    ],
+    "entities": [],
+    "causal_summary": "Two geometry fixes shipped on the strength of my own reading of the captures, because the packet",
+    "created_at": "2026-09-10T07:13:30Z",
+    "last_save_at": "2026-12-31T12:20:13.959Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:13a31f3b4f7849961a1d6cefaaec145f5cf59b069a4e3d4f8a586bada31843ed",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "1084b9e0d5ef47b5b1de2de4d54af4fe0074ae65ee15fb937b812fd3d0d4e8be",
+      "plan.md": "b995916d7d818a2f3364fd4f9803aafb9e715b7e93a88d8c2ab63435f114d369",
+      "tasks.md": "34c566af835f97f7909baa053c4c6ed2259b406388f81360abe0e2ad81f3d0f8",
+      "implementation-summary.md": "7ad2a68995259482d1158cdf64cefb450961e779a1f7d52012385e90ac6361eb"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

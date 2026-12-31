@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/012-chart-hover-and-pointer-states/010-corpus-expansion-and-gallery/003-new-chart-forms",
+  "spec_folder": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/012-chart-hover-and-pointer-states/010-corpus-expansion-and-gallery/003-new-chart-forms",
+  "parent_id": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/012-chart-hover-and-pointer-states/010-corpus-expansion-and-gallery",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "new chart forms",
+      "the catalogue has twenty one forms and five",
+      "new chart forms plan",
+      "new chart forms tasks",
+      "new chart forms acceptance criteria",
+      "new chart forms implementation summary"
+    ],
+    "key_topics": [
+      "new",
+      "chart",
+      "forms",
+      "catalogue",
+      "twenty",
+      "one",
+      "five",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "implementation"
+    ],
+    "importance_tier": "normal",
+    "status": "draft",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md"
+    ],
+    "entities": [],
+    "causal_summary": "Twenty-one forms cover the common cases and leave gaps a reader hits quickly: there is no way to",
+    "created_at": "2026-09-06T06:26:44Z",
+    "last_save_at": "2026-12-31T12:20:13.698Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:e8419827c4d5d3b3699ffc1e63303b045b87d01dc71fc7f568a88379c99b6fc7",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "112d5d8daef028021bcb8f101e29404861f34600f0aa9b97792b2779f36a35b3",
+      "plan.md": "efd5d6fe3884f2419661faa265e7765e20a10c868d4f6a4e3d6a64a9ac92f177",
+      "tasks.md": "1effa6bc9ee04c2b21ac754e0a5175b56fbeba7b3db7c8686a9c01efa44553a7",
+      "implementation-summary.md": "2c97efd7d067aae71a96ffe5001c0a646344d972b0f5b8ef946bb4c2c8287c63"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

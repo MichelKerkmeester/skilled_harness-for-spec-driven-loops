@@ -1,0 +1,25 @@
+{
+  "level": "3",
+  "specFolder": "sk-design/diagram/001-sk-design-diagram-upgrade/004-corpus-and-catalog",
+  "description": "Repaint 1,577 literals and four template roots through the applicator's copies, promoted after",
+  "keywords": [
+    "repaint",
+    "literals",
+    "four",
+    "template",
+    "roots",
+    "applicator",
+    "copies",
+    "promoted"
+  ],
+  "lastUpdated": "2026-12-31T12:20:12.173Z",
+  "specId": "004",
+  "folderSlug": "corpus-and-catalog",
+  "parentChain": [
+    "sk-design",
+    "diagram",
+    "001-sk-design-diagram-upgrade"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

@@ -3964,7 +3964,7 @@
     },
     {
       "from": "specs/sk-doc/051-sk-create-chart/",
-      "to": "specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/",
+      "to": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/",
       "records": 1514,
       "agreement": 1
     },

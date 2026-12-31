@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "head": "d9eb517849c9ad221331d3f4111207f1900eda31",
+  "dirty": {},
+  "excludes": [
+    "specs/sk-design/loop-artifact/001-progress-board/009-review-progress-board-build/review",
+    "specs/sk-design/loop-artifact/001-progress-board/009-review-progress-board-build/review-archive"
+  ]
+}

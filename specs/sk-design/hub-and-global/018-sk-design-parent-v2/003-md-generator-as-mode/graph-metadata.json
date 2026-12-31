@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/018-sk-design-parent-v2/003-md-generator-as-mode",
+  "spec_folder": "sk-design/hub-and-global/018-sk-design-parent-v2/003-md-generator-as-mode",
+  "parent_id": "sk-design/hub-and-global/018-sk-design-parent-v2",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "md generator as mode",
+      "move 7 946 files as renames fold",
+      "md generator as mode plan",
+      "md generator as mode tasks",
+      "md generator as mode acceptance criteria",
+      "md generator as mode implementation summary"
+    ],
+    "key_topics": [
+      "generator",
+      "mode",
+      "move",
+      "files",
+      "renames",
+      "fold",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "implementation",
+      "summary"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      ".opencode/skills/sk-design/graph-metadata.json",
+      ".opencode/skills/sk-design/command-metadata.json",
+      ".claude/agents/design.md",
+      ".opencode/commands/design/extract.md"
+    ],
+    "entities": [],
+    "causal_summary": "`sk-design-md-generator` is a standalone skill with its own advisor identity",
+    "created_at": "2026-09-06T13:52:16Z",
+    "last_save_at": "2026-12-31T12:20:14.017Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:6babaee57b537bf120498830da1c63f53f9609269fd1436db25d8c5847b8f06c",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "556580f0327a501b263f07d33acd20cf6caa9c6850cfc1d367a94921a95c4b5f",
+      "plan.md": "176d8a27f5250ffdcb31e6496bee9c9fdeea923b2285c5a6900fd67720a86325",
+      "tasks.md": "4fa07314483bf5bfaa373eecc08ee2a42fd850ced8e5772584003367cba9e3ae",
+      "implementation-summary.md": "830e9770292ee5971f4d527164fd8705248160a314952bc7c565332055b08578"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

@@ -20653,7 +20653,7 @@
       "lastUpdated": "2026-11-13T10:04:47.328Z"
     },
     {
-      "specFolder": "sk-design/018-sk-design-parent-v2",
+      "specFolder": "sk-design/hub-and-global/018-sk-design-parent-v2",
       "description": "`sk-design` is a hub of four coherent modes, every request that reached a mode before still reaches",
       "keywords": [
         "sk-design",
@@ -20671,7 +20671,7 @@
       "lastUpdated": "2026-11-13T10:04:48.747Z"
     },
     {
-      "specFolder": "sk-design/018-sk-design-parent-v2/001-sk-create-chart",
+      "specFolder": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart",
       "description": "`lieflat-charts` is a data-visualization skill built elsewhere: 51 chart and report templates",
       "keywords": [
         "lieflat-charts",
@@ -20685,7 +20685,7 @@
       "lastUpdated": "2026-11-13T10:04:48.702Z"
     },
     {
-      "specFolder": "sk-design/018-sk-design-parent-v2/001-sk-create-chart/001-source-inventory-and-placement",
+      "specFolder": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/001-source-inventory-and-placement",
       "description": "The source repository is already shaped like a skill",
       "keywords": [
         "source",
@@ -20698,7 +20698,7 @@
       "lastUpdated": "2026-11-13T10:04:47.333Z"
     },
     {
-      "specFolder": "sk-design/018-sk-design-parent-v2/001-sk-create-chart/002-translation-and-voice",
+      "specFolder": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/002-translation-and-voice",
       "description": "Roughly 15,000 Chinese characters sit across six authored documents, the largest being the source `SKILL.md` at 8,304",
       "keywords": [
         "roughly",
@@ -20716,7 +20716,7 @@
       "lastUpdated": "2026-11-13T10:04:47.335Z"
     },
     {
-      "specFolder": "sk-design/018-sk-design-parent-v2/001-sk-create-chart/003-packet-scaffold",
+      "specFolder": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/003-packet-scaffold",
       "description": "The source has its own document conventions",
       "keywords": [
         "source",
@@ -20727,7 +20727,7 @@
       "lastUpdated": "2026-11-13T10:04:47.337Z"
     },
     {
-      "specFolder": "sk-design/018-sk-design-parent-v2/001-sk-create-chart/004-native-chart-build",
+      "specFolder": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/004-native-chart-build",
       "description": "The reference implementation is PolyForm Noncommercial and this repository is MIT and public",
       "keywords": [
         "reference",
@@ -20741,7 +20741,7 @@
       "lastUpdated": "2026-11-13T10:04:47.339Z"
     },
     {
-      "specFolder": "sk-design/018-sk-design-parent-v2/001-sk-create-chart/005-routing-integration",
+      "specFolder": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/005-routing-integration",
       "description": "A registry entry is not a route",
       "keywords": [
         "registry",
@@ -20751,7 +20751,7 @@
       "lastUpdated": "2026-11-13T10:04:47.340Z"
     },
     {
-      "specFolder": "sk-design/018-sk-design-parent-v2/001-sk-create-chart/006-playbook-and-closeout",
+      "specFolder": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/006-playbook-and-closeout",
       "description": "Nothing yet states what this skill doing its job looks like, so nothing can tell a later reader whether a change broke it",
       "keywords": [
         "nothing",
@@ -20771,7 +20771,7 @@
       "lastUpdated": "2026-11-13T10:04:47.345Z"
     },
     {
-      "specFolder": "sk-design/018-sk-design-parent-v2/001-sk-create-chart/007-fidelity-and-library-research",
+      "specFolder": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/007-fidelity-and-library-research",
       "description": "Three reference overviews start at `## 0",
       "keywords": [
         "three",
@@ -20782,7 +20782,7 @@
       "lastUpdated": "2026-11-13T10:04:47.462Z"
     },
     {
-      "specFolder": "sk-design/018-sk-design-parent-v2/001-sk-create-chart/008-evilcharts-reference-research",
+      "specFolder": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/008-evilcharts-reference-research",
       "description": "The mode ships twenty templates, three colour systems and a corpus validator",
       "keywords": [
         "mode",
@@ -20798,7 +20798,7 @@
       "lastUpdated": "2026-11-13T10:04:47.619Z"
     },
     {
-      "specFolder": "sk-design/018-sk-design-parent-v2/001-sk-create-chart/009-chart-visual-overhaul",
+      "specFolder": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/009-chart-visual-overhaul",
       "description": "The operator does not like how `sk-create-chart` looks",
       "keywords": [
         "operator",
@@ -20809,7 +20809,7 @@
       "lastUpdated": "2026-11-13T10:04:48.194Z"
     },
     {
-      "specFolder": "sk-design/018-sk-design-parent-v2/001-sk-create-chart/009-chart-visual-overhaul/001-visual-proof-and-forks",
+      "specFolder": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/009-chart-visual-overhaul/001-visual-proof-and-forks",
       "description": "Twenty templates share one visual register, so any chrome change is a twenty-file change",
       "keywords": [
         "twenty",
@@ -20825,7 +20825,7 @@
       "lastUpdated": "2026-11-13T10:04:47.690Z"
     },
     {
-      "specFolder": "sk-design/018-sk-design-parent-v2/001-sk-create-chart/009-chart-visual-overhaul/002-chrome-rollout",
+      "specFolder": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/009-chart-visual-overhaul/002-chrome-rollout",
       "description": "Twenty templates were authored one at a time, and every one of them re-types the same chrome by",
       "keywords": [
         "twenty",
@@ -20842,7 +20842,7 @@
       "lastUpdated": "2026-11-13T10:04:47.712Z"
     },
     {
-      "specFolder": "sk-design/018-sk-design-parent-v2/001-sk-create-chart/009-chart-visual-overhaul/003-motion-layer",
+      "specFolder": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/009-chart-visual-overhaul/003-motion-layer",
       "description": "`grep -rn 'prefers-reduced-motion' assets/` over the corpus returns nothing, and so does a search",
       "keywords": [
         "grep",
@@ -20856,7 +20856,7 @@
       "lastUpdated": "2026-11-13T10:04:48.058Z"
     },
     {
-      "specFolder": "sk-design/018-sk-design-parent-v2/001-sk-create-chart/009-chart-visual-overhaul/004-interaction-layer",
+      "specFolder": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/009-chart-visual-overhaul/004-interaction-layer",
       "description": "Twenty chart forms draw values and none of them respond to a pointer",
       "keywords": [
         "twenty",
@@ -20872,7 +20872,7 @@
       "lastUpdated": "2026-11-13T10:04:48.064Z"
     },
     {
-      "specFolder": "sk-design/018-sk-design-parent-v2/001-sk-create-chart/009-chart-visual-overhaul/005-dark-theme",
+      "specFolder": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/009-chart-visual-overhaul/005-dark-theme",
       "description": "Twenty chart forms, six family deliveries and three palette proof sheets all paint on a warm paper surface",
       "keywords": [
         "twenty",
@@ -20893,7 +20893,7 @@
       "lastUpdated": "2026-11-13T10:04:48.075Z"
     },
     {
-      "specFolder": "sk-design/018-sk-design-parent-v2/001-sk-create-chart/009-chart-visual-overhaul/006-catalog-and-contract",
+      "specFolder": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/009-chart-visual-overhaul/006-catalog-and-contract",
       "description": "Five separate defects, one theme",
       "keywords": [
         "five",
@@ -20905,7 +20905,7 @@
       "lastUpdated": "2026-11-13T10:04:48.081Z"
     },
     {
-      "specFolder": "sk-design/018-sk-design-parent-v2/001-sk-create-chart/009-chart-visual-overhaul/007-composed-form-and-closeout",
+      "specFolder": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/009-chart-visual-overhaul/007-composed-form-and-closeout",
       "description": "Three problems, and they close the packet together",
       "keywords": [
         "three",
@@ -20917,7 +20917,7 @@
       "lastUpdated": "2026-11-13T10:04:48.092Z"
     },
     {
-      "specFolder": "sk-design/018-sk-design-parent-v2/001-sk-create-chart/010-chart-review-remediation",
+      "specFolder": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/010-chart-review-remediation",
       "description": "The corpus check passed on every one of these",
       "keywords": [
         "corpus",
@@ -20929,7 +20929,7 @@
       "lastUpdated": "2026-11-13T10:04:48.198Z"
     },
     {
-      "specFolder": "sk-design/018-sk-design-parent-v2/001-sk-create-chart/011-chart-command-surface",
+      "specFolder": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/011-chart-command-surface",
       "description": "`sk-doc` routes fifteen workflow packets, and fourteen of them have their own slash command",
       "keywords": [
         "sk-doc",
@@ -20946,7 +20946,7 @@
       "lastUpdated": "2026-11-13T10:04:48.200Z"
     },
     {
-      "specFolder": "sk-design/018-sk-design-parent-v2/001-sk-create-chart/012-chart-hover-and-pointer-states",
+      "specFolder": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/012-chart-hover-and-pointer-states",
       "description": "The corpus answers a pointer inconsistently, and the inconsistency is not a design decision",
       "keywords": [
         "corpus",
@@ -20960,7 +20960,7 @@
       "lastUpdated": "2026-11-13T10:04:48.270Z"
     },
     {
-      "specFolder": "sk-design/018-sk-design-parent-v2/001-sk-create-chart/012-chart-hover-and-pointer-states/001-register-and-contract",
+      "specFolder": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/012-chart-hover-and-pointer-states/001-register-and-contract",
       "description": "`check-corpus.cjs` recognizes three interaction registers, `data-chart-tooltip`, `data-chart-legend` and `data-chart-dim`, and enforces hygiene, state",
       "keywords": [
         "check-corpus",
@@ -20979,7 +20979,7 @@
       "lastUpdated": "2026-11-13T10:04:48.203Z"
     },
     {
-      "specFolder": "sk-design/018-sk-design-parent-v2/001-sk-create-chart/012-chart-hover-and-pointer-states/002-annotate-inert-forms",
+      "specFolder": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/012-chart-hover-and-pointer-states/002-annotate-inert-forms",
       "description": "`progress-single`, `unit-ring`, `unit-grid`, `independent-percentages`, `bar-columns` and `bar-rows` each print every value they encode beside the",
       "keywords": [
         "progress-single",
@@ -20997,7 +20997,7 @@
       "lastUpdated": "2026-11-13T10:04:48.206Z"
     },
     {
-      "specFolder": "sk-design/018-sk-design-parent-v2/001-sk-create-chart/012-chart-hover-and-pointer-states/003-excerpt-and-grouped-bars",
+      "specFolder": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/012-chart-hover-and-pointer-states/003-excerpt-and-grouped-bars",
       "description": "`box-plot.html` carries a complete, working hover card, a click-to-pin path, a reduced-motion guard and a no-script fallback, all self-contained,",
       "keywords": [
         "box-plot",
@@ -21018,7 +21018,7 @@
       "lastUpdated": "2026-11-13T10:04:48.210Z"
     },
     {
-      "specFolder": "sk-design/018-sk-design-parent-v2/001-sk-create-chart/012-chart-hover-and-pointer-states/004-transfer-three-forms",
+      "specFolder": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/012-chart-hover-and-pointer-states/004-transfer-three-forms",
       "description": "`stacked-bars`, `daily-line` and `bar-line-composed` each carry a legend, a dim or both, but none of the three opens a hover card",
       "keywords": [
         "stacked-bars",
@@ -21036,7 +21036,7 @@
       "lastUpdated": "2026-11-13T10:04:48.212Z"
     },
     {
-      "specFolder": "sk-design/018-sk-design-parent-v2/001-sk-create-chart/012-chart-hover-and-pointer-states/005-stacked-area-pointed-band",
+      "specFolder": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/012-chart-hover-and-pointer-states/005-stacked-area-pointed-band",
       "description": "`stacked-area` carries a legend and a dim but no tooltip",
       "keywords": [
         "stacked-area",
@@ -21048,7 +21048,7 @@
       "lastUpdated": "2026-11-13T10:04:48.214Z"
     },
     {
-      "specFolder": "sk-design/018-sk-design-parent-v2/001-sk-create-chart/012-chart-hover-and-pointer-states/006-daily-range-endpoints",
+      "specFolder": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/012-chart-hover-and-pointer-states/006-daily-range-endpoints",
       "description": "`daily-range` carries no interaction register at all today",
       "keywords": [
         "daily-range",
@@ -21060,7 +21060,7 @@
       "lastUpdated": "2026-11-13T10:04:48.222Z"
     },
     {
-      "specFolder": "sk-design/018-sk-design-parent-v2/001-sk-create-chart/012-chart-hover-and-pointer-states/007-deliveries-to-parity",
+      "specFolder": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/012-chart-hover-and-pointer-states/007-deliveries-to-parity",
       "description": "Six delivered charts live under `assets/examples/`, and measured across all six, none carries `data-chart-tooltip`, `data-chart-legend`,",
       "keywords": [
         "six",
@@ -21079,7 +21079,7 @@
       "lastUpdated": "2026-11-13T10:04:48.225Z"
     },
     {
-      "specFolder": "sk-design/018-sk-design-parent-v2/001-sk-create-chart/012-chart-hover-and-pointer-states/008-closure-and-proof",
+      "specFolder": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/012-chart-hover-and-pointer-states/008-closure-and-proof",
       "description": "Phases 001 through 007 land the register, the annotations and the delivery transfers, but nothing yet proves the corpus checker actually fails a form",
       "keywords": [
         "phases",
@@ -21099,7 +21099,7 @@
       "lastUpdated": "2026-11-13T10:04:48.228Z"
     },
     {
-      "specFolder": "sk-design/018-sk-design-parent-v2/001-sk-create-chart/012-chart-hover-and-pointer-states/009-close-the-deferrals",
+      "specFolder": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/012-chart-hover-and-pointer-states/009-close-the-deferrals",
       "description": "The packet closed honestly and left four things written down rather than done",
       "keywords": [
         "packet",
@@ -21115,7 +21115,7 @@
       "lastUpdated": "2026-11-13T10:04:48.231Z"
     },
     {
-      "specFolder": "sk-design/018-sk-design-parent-v2/001-sk-create-chart/012-chart-hover-and-pointer-states/010-corpus-expansion-and-gallery",
+      "specFolder": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/012-chart-hover-and-pointer-states/010-corpus-expansion-and-gallery",
       "description": "The pointer targets are far smaller than the operator's \"sometimes way too small\" suggests",
       "keywords": [
         "pointer",
@@ -21132,7 +21132,7 @@
       "lastUpdated": "2026-11-13T10:04:48.251Z"
     },
     {
-      "specFolder": "sk-design/018-sk-design-parent-v2/001-sk-create-chart/012-chart-hover-and-pointer-states/010-corpus-expansion-and-gallery/001-pointer-target-size",
+      "specFolder": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/012-chart-hover-and-pointer-states/010-corpus-expansion-and-gallery/001-pointer-target-size",
       "description": "`markable()` sets `data-mark` on the visible geometry, so the pointer target is the drawn mark and",
       "keywords": [
         "markable",
@@ -21148,7 +21148,7 @@
       "lastUpdated": "2026-11-13T10:04:48.237Z"
     },
     {
-      "specFolder": "sk-design/018-sk-design-parent-v2/001-sk-create-chart/012-chart-hover-and-pointer-states/010-corpus-expansion-and-gallery/002-restyle-and-richer-data",
+      "specFolder": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/012-chart-hover-and-pointer-states/010-corpus-expansion-and-gallery/002-restyle-and-richer-data",
       "description": "All 21 templates print `Source: demo figures`, and the numbers behind them are placeholder-grade",
       "keywords": [
         "templates",
@@ -21164,7 +21164,7 @@
       "lastUpdated": "2026-11-13T10:04:48.240Z"
     },
     {
-      "specFolder": "sk-design/018-sk-design-parent-v2/001-sk-create-chart/012-chart-hover-and-pointer-states/010-corpus-expansion-and-gallery/003-new-chart-forms",
+      "specFolder": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/012-chart-hover-and-pointer-states/010-corpus-expansion-and-gallery/003-new-chart-forms",
       "description": "Twenty-one forms cover the common cases and leave gaps a reader hits quickly: there is no way to",
       "keywords": [
         "twenty-one",
@@ -21182,7 +21182,7 @@
       "lastUpdated": "2026-11-13T10:04:48.242Z"
     },
     {
-      "specFolder": "sk-design/018-sk-design-parent-v2/001-sk-create-chart/012-chart-hover-and-pointer-states/010-corpus-expansion-and-gallery/004-light-dark-gallery",
+      "specFolder": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/012-chart-hover-and-pointer-states/010-corpus-expansion-and-gallery/004-light-dark-gallery",
       "description": "Every file in the corpus carries a dark palette block behind `prefers-color-scheme`, and the checker",
       "keywords": [
         "every",
@@ -21199,7 +21199,7 @@
       "lastUpdated": "2026-11-13T10:04:48.245Z"
     },
     {
-      "specFolder": "sk-design/018-sk-design-parent-v2/001-sk-create-chart/012-chart-hover-and-pointer-states/010-corpus-expansion-and-gallery/005-closure-and-proof",
+      "specFolder": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/012-chart-hover-and-pointer-states/010-corpus-expansion-and-gallery/005-closure-and-proof",
       "description": "Four children changed the corpus from twenty-one forms with placeholder figures to twenty-six with",
       "keywords": [
         "four",
@@ -21215,7 +21215,7 @@
       "lastUpdated": "2026-11-13T10:04:48.248Z"
     },
     {
-      "specFolder": "sk-design/018-sk-design-parent-v2/001-sk-create-chart/013-shadcn-reference-research",
+      "specFolder": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/013-shadcn-reference-research",
       "description": "Our 26 chart forms were authored without reference to how the most-used open chart library in the same design tradition solves the same problems",
       "keywords": [
         "chart",
@@ -21235,7 +21235,7 @@
       "lastUpdated": "2026-11-13T10:04:48.282Z"
     },
     {
-      "specFolder": "sk-design/018-sk-design-parent-v2/001-sk-create-chart/014-shadcn-adoptions",
+      "specFolder": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/014-shadcn-adoptions",
       "description": "Phase 13 judged shadcn's chart decisions against the 26-form standalone corpus and found three worth carrying: semantic token indirection with per-key",
       "keywords": [
         "phase",
@@ -21259,7 +21259,7 @@
       "lastUpdated": "2026-11-13T10:04:48.285Z"
     },
     {
-      "specFolder": "sk-design/018-sk-design-parent-v2/001-sk-create-chart/015-shadcn-visual-upgrade",
+      "specFolder": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/015-shadcn-visual-upgrade",
       "description": "Phase 13 compared shadcn's chart examples with the standalone corpus and phase 14 adopted the three structural ideas worth keeping: keyed series",
       "keywords": [
         "phase",
@@ -21281,7 +21281,7 @@
       "lastUpdated": "2026-11-13T10:04:48.288Z"
     },
     {
-      "specFolder": "sk-design/018-sk-design-parent-v2/001-sk-create-chart/016-design-md-theming",
+      "specFolder": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/016-design-md-theming",
       "description": "`sk-design-md-generator` measures a live site into a v3 Style Reference, a `DESIGN.md` whose colour table, typography section and radius table hold",
       "keywords": [
         "sk-design-md-generator",
@@ -21302,7 +21302,7 @@
       "lastUpdated": "2026-11-13T10:04:48.293Z"
     },
     {
-      "specFolder": "sk-design/018-sk-design-parent-v2/001-sk-create-chart/017-visual-review-fixes",
+      "specFolder": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/017-visual-review-fixes",
       "description": "The operator reviewed the shipped shadcn register and found four defects the gates did not catch",
       "keywords": [
         "operator",
@@ -21319,7 +21319,7 @@
       "lastUpdated": "2026-11-13T10:04:48.296Z"
     },
     {
-      "specFolder": "sk-design/018-sk-design-parent-v2/001-sk-create-chart/018-opus-review-fixes",
+      "specFolder": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/018-opus-review-fixes",
       "description": "An independent Opus review of packets 015, 016 and 017 found that the checker's design-md branch skipped every gate when a role was not a six-digit",
       "keywords": [
         "independent",
@@ -21339,7 +21339,7 @@
       "lastUpdated": "2026-11-13T10:04:48.298Z"
     },
     {
-      "specFolder": "sk-design/018-sk-design-parent-v2/001-sk-create-chart/019-cursor-stock-register",
+      "specFolder": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/019-cursor-stock-register",
       "description": "The operator asked for the best Style Reference in the library to be the initial default styling of charts",
       "keywords": [
         "operator",
@@ -21356,7 +21356,7 @@
       "lastUpdated": "2026-11-13T10:04:48.299Z"
     },
     {
-      "specFolder": "sk-design/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library",
+      "specFolder": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library",
       "description": "The chart corpus was measured against one external reference, the frozen shadcn copy",
       "keywords": [
         "chart",
@@ -21373,7 +21373,7 @@
       "lastUpdated": "2026-11-13T10:04:48.600Z"
     },
     {
-      "specFolder": "sk-design/018-sk-design-parent-v2/001-sk-create-chart/021-visual-upgrade-research",
+      "specFolder": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/021-visual-upgrade-research",
       "description": "The corpus has been upgraded against one reference, shadcn, and re-based on the cursor register",
       "keywords": [
         "corpus",
@@ -21389,7 +21389,7 @@
       "lastUpdated": "2026-11-13T10:04:48.664Z"
     },
     {
-      "specFolder": "sk-design/018-sk-design-parent-v2/001-sk-create-chart/022-visual-polish",
+      "specFolder": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/022-visual-polish",
       "description": "Six things make a rendered chart read as a template rather than a product",
       "keywords": [
         "six",
@@ -21404,7 +21404,7 @@
       "lastUpdated": "2026-11-13T10:04:48.668Z"
     },
     {
-      "specFolder": "sk-design/018-sk-design-parent-v2/001-sk-create-chart/023-metric-delta-header",
+      "specFolder": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/023-metric-delta-header",
       "description": "Both research lanes found the same anatomy gap: our scalar and time-series forms carry their reading only as 14px prose while Apple, Vercel and Tremor",
       "keywords": [
         "research",
@@ -21429,7 +21429,7 @@
       "lastUpdated": "2026-11-13T10:04:48.670Z"
     },
     {
-      "specFolder": "sk-design/018-sk-design-parent-v2/001-sk-create-chart/024-micro-forms",
+      "specFolder": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/024-micro-forms",
       "description": "Tremor, Vercel and LayerChart answer three reader questions our 26 forms do not: a trend at KPI size, a run of discrete statuses over time, and a",
       "keywords": [
         "tremor",
@@ -21451,7 +21451,7 @@
       "lastUpdated": "2026-11-13T10:04:48.673Z"
     },
     {
-      "specFolder": "sk-design/018-sk-design-parent-v2/001-sk-create-chart/025-mark-and-indicator-policies",
+      "specFolder": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/025-mark-and-indicator-policies",
       "description": "Mark choices that carry meaning are still implicit per template: whether a short series shows its points, whether an area may split at zero, whether a",
       "keywords": [
         "mark",
@@ -21474,7 +21474,7 @@
       "lastUpdated": "2026-11-13T10:04:48.675Z"
     },
     {
-      "specFolder": "sk-design/018-sk-design-parent-v2/001-sk-create-chart/026-embedded-style-reference",
+      "specFolder": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/026-embedded-style-reference",
       "description": "Every colour, corner and type size in the corpus is a gated derivation of one Style Reference, and",
       "keywords": [
         "every",
@@ -21492,7 +21492,7 @@
       "lastUpdated": "2026-11-13T10:04:48.678Z"
     },
     {
-      "specFolder": "sk-design/018-sk-design-parent-v2/001-sk-create-chart/027-evilcharts-style-reference",
+      "specFolder": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/027-evilcharts-style-reference",
       "description": "The packet carries one Style Reference, the stock it was derived from",
       "keywords": [
         "packet",
@@ -21506,7 +21506,7 @@
       "lastUpdated": "2026-11-13T10:04:48.679Z"
     },
     {
-      "specFolder": "sk-design/018-sk-design-parent-v2/001-sk-create-chart/028-closeout",
+      "specFolder": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/028-closeout",
       "description": "Four phases closed with items recorded rather than done",
       "keywords": [
         "four",
@@ -21520,7 +21520,7 @@
       "lastUpdated": "2026-11-13T10:04:48.681Z"
     },
     {
-      "specFolder": "sk-design/018-sk-design-parent-v2/001-sk-create-chart/029-holding-the-boundaries",
+      "specFolder": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/029-holding-the-boundaries",
       "description": "The previous phase closed everything it could and recorded five things as boundaries a check cannot",
       "keywords": [
         "previous",
@@ -21537,7 +21537,7 @@
       "lastUpdated": "2026-11-13T10:04:48.683Z"
     },
     {
-      "specFolder": "sk-design/018-sk-design-parent-v2/001-sk-create-chart/030-mutation-suite",
+      "specFolder": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/030-mutation-suite",
       "description": "The corpus check is 3,435 lines, forty-two families and about 7,300 assertions, and it is the",
       "keywords": [
         "corpus",
@@ -21551,7 +21551,7 @@
       "lastUpdated": "2026-11-13T10:04:48.685Z"
     },
     {
-      "specFolder": "sk-design/018-sk-design-parent-v2/001-sk-create-chart/031-full-family-coverage",
+      "specFolder": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/031-full-family-coverage",
       "description": "The mutation suite covered twelve of the forty-seven families the corpus check registers: the ones",
       "keywords": [
         "mutation",
@@ -21568,7 +21568,7 @@
       "lastUpdated": "2026-11-13T10:04:48.686Z"
     },
     {
-      "specFolder": "sk-design/018-sk-design-parent-v2/001-sk-create-chart/032-evilcharts-stock",
+      "specFolder": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/032-evilcharts-stock",
       "description": "The operator asked for a custom evilcharts Style Reference",
       "keywords": [
         "operator",
@@ -21581,7 +21581,7 @@
       "lastUpdated": "2026-11-13T10:04:48.688Z"
     },
     {
-      "specFolder": "sk-design/018-sk-design-parent-v2/001-sk-create-chart/033-visual-verification",
+      "specFolder": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/033-visual-verification",
       "description": "The palette was replaced wholesale and the checks stayed green throughout, which proves that colour",
       "keywords": [
         "palette",
@@ -21597,7 +21597,7 @@
       "lastUpdated": "2026-11-13T10:04:48.691Z"
     },
     {
-      "specFolder": "sk-design/018-sk-design-parent-v2/001-sk-create-chart/034-emphasis-budget",
+      "specFolder": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/034-emphasis-budget",
       "description": "The rule that data never wears the ink arrived mid-round in the packet before this one, and the",
       "keywords": [
         "rule",
@@ -21613,7 +21613,7 @@
       "lastUpdated": "2026-11-13T10:04:48.692Z"
     },
     {
-      "specFolder": "sk-design/018-sk-design-parent-v2/001-sk-create-chart/035-median-and-ladder-correction",
+      "specFolder": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/035-median-and-ladder-correction",
       "description": "Two geometry fixes shipped on the strength of my own reading of the captures, because the packet",
       "keywords": [
         "two",
@@ -21629,7 +21629,7 @@
       "lastUpdated": "2026-11-13T10:04:48.694Z"
     },
     {
-      "specFolder": "sk-design/018-sk-design-parent-v2/001-sk-create-chart/036-evilcharts-only-and-open-tables",
+      "specFolder": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/036-evilcharts-only-and-open-tables",
       "description": "The stock palette has been derived from evilcharts since v2.1.0.0 and `--default` has themed from",
       "keywords": [
         "stock",
@@ -21643,7 +21643,7 @@
       "lastUpdated": "2026-11-13T10:04:48.696Z"
     },
     {
-      "specFolder": "sk-design/018-sk-design-parent-v2/001-sk-create-chart/037-remove-gallery",
+      "specFolder": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/037-remove-gallery",
       "description": "The gallery framed the corpus twice over and needed a height handshake in every template to show",
       "keywords": [
         "gallery",
@@ -21660,7 +21660,7 @@
       "lastUpdated": "2026-11-13T10:04:48.698Z"
     },
     {
-      "specFolder": "sk-design/018-sk-design-parent-v2/001-sk-create-chart/038-chart-command-alignment",
+      "specFolder": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/038-chart-command-alignment",
       "description": "The command that routes to the chart corpus had drifted from it",
       "keywords": [
         "command",
@@ -21672,7 +21672,7 @@
       "lastUpdated": "2026-11-13T10:04:48.699Z"
     },
     {
-      "specFolder": "sk-design/018-sk-design-parent-v2/001-sk-create-chart/039-prerelease-versioning-and-residue",
+      "specFolder": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/039-prerelease-versioning-and-residue",
       "description": "The chart packet numbered its releases from `v1.0.0.0` and reached `v2.5.0.0`, which reads as two public major versions with a breaking change between",
       "keywords": [
         "chart",
@@ -21692,7 +21692,7 @@
       "lastUpdated": "2026-11-13T10:04:48.701Z"
     },
     {
-      "specFolder": "sk-design/018-sk-design-parent-v2/002-hub-and-fundamentals",
+      "specFolder": "sk-design/hub-and-global/018-sk-design-parent-v2/002-hub-and-fundamentals",
       "description": "`sk-design` is a standalone skill: a 501-line `SKILL.md` at the root doing both the routing and the",
       "keywords": [
         "sk-design",
@@ -21706,7 +21706,7 @@
       "lastUpdated": "2026-11-13T10:04:48.705Z"
     },
     {
-      "specFolder": "sk-design/018-sk-design-parent-v2/003-md-generator-as-mode",
+      "specFolder": "sk-design/hub-and-global/018-sk-design-parent-v2/003-md-generator-as-mode",
       "description": "`sk-design-md-generator` is a standalone skill with its own advisor identity",
       "keywords": [
         "sk-design-md-generator",
@@ -21719,7 +21719,7 @@
       "lastUpdated": "2026-11-13T10:04:48.707Z"
     },
     {
-      "specFolder": "sk-design/018-sk-design-parent-v2/004-chart-and-diagram-cutover",
+      "specFolder": "sk-design/hub-and-global/018-sk-design-parent-v2/004-chart-and-diagram-cutover",
       "description": "`sk-create-chart` and `sk-create-diagram` live in a documentation hub whose other thirteen modes",
       "keywords": [
         "sk-create-chart",
@@ -21734,7 +21734,7 @@
       "lastUpdated": "2026-11-13T10:04:48.711Z"
     },
     {
-      "specFolder": "sk-design/018-sk-design-parent-v2/005-closure-and-routing-proof",
+      "specFolder": "sk-design/hub-and-global/018-sk-design-parent-v2/005-closure-and-routing-proof",
       "description": "Every phase in this packet closed against evidence it gathered itself, at the moment it ran",
       "keywords": [
         "every",
@@ -21751,7 +21751,7 @@
       "lastUpdated": "2026-11-13T10:04:48.716Z"
     },
     {
-      "specFolder": "sk-design/018-sk-design-parent-v2/006-design-mode-and-command-rename",
+      "specFolder": "sk-design/hub-and-global/018-sk-design-parent-v2/006-design-mode-and-command-rename",
       "description": "Chart and diagram live under `sk-design` but still carry `sk-create-` in their mode names and",
       "keywords": [
         "chart",
@@ -21767,7 +21767,7 @@
       "lastUpdated": "2026-11-13T10:04:48.719Z"
     },
     {
-      "specFolder": "sk-design/018-sk-design-parent-v2/007-close-inherited-failures",
+      "specFolder": "sk-design/hub-and-global/018-sk-design-parent-v2/007-close-inherited-failures",
       "description": "The closing phase measured the fleet and found two gates red",
       "keywords": [
         "closing",
@@ -21782,7 +21782,7 @@
       "lastUpdated": "2026-11-13T10:04:48.721Z"
     },
     {
-      "specFolder": "sk-design/018-sk-design-parent-v2/008-fundamentals-beyond-ui",
+      "specFolder": "sk-design/hub-and-global/018-sk-design-parent-v2/008-fundamentals-beyond-ui",
       "description": "`sk-design-fundamentals` reads as a UI skill",
       "keywords": [
         "sk-design-fundamentals",
@@ -21792,7 +21792,7 @@
       "lastUpdated": "2026-11-13T10:04:48.724Z"
     },
     {
-      "specFolder": "sk-design/018-sk-design-parent-v2/009-router-conformance",
+      "specFolder": "sk-design/hub-and-global/018-sk-design-parent-v2/009-router-conformance",
       "description": "The `sk-design` root router passes its contract validator and still does not read like any other",
       "keywords": [
         "sk-design",
@@ -21808,7 +21808,7 @@
       "lastUpdated": "2026-11-13T10:04:48.725Z"
     },
     {
-      "specFolder": "sk-design/018-sk-design-parent-v2/010-readme-human-voice",
+      "specFolder": "sk-design/hub-and-global/018-sk-design-parent-v2/010-readme-human-voice",
       "description": "The Human Voice Rules carry an explicit Em Dash Ban: never use one, prefer a comma, full stop or",
       "keywords": [
         "human",
@@ -21828,7 +21828,7 @@
       "lastUpdated": "2026-11-13T10:04:48.727Z"
     },
     {
-      "specFolder": "sk-design/018-sk-design-parent-v2/011-router-vocabulary-repair",
+      "specFolder": "sk-design/hub-and-global/018-sk-design-parent-v2/011-router-vocabulary-repair",
       "description": "The sk-design router declares 55 keywords its own scoring vocabulary never sees",
       "keywords": [
         "sk-design",
@@ -21844,7 +21844,7 @@
       "lastUpdated": "2026-11-13T10:04:48.731Z"
     },
     {
-      "specFolder": "sk-design/018-sk-design-parent-v2/012-template-screenshots",
+      "specFolder": "sk-design/hub-and-global/018-sk-design-parent-v2/012-template-screenshots",
       "description": "Both canvas modes ship HTML that has to be opened in a browser to be judged",
       "keywords": [
         "canvas",
@@ -21858,7 +21858,7 @@
       "lastUpdated": "2026-11-13T10:04:48.732Z"
     },
     {
-      "specFolder": "sk-design/018-sk-design-parent-v2/013-fix-sk-design-for-compiled-routing",
+      "specFolder": "sk-design/hub-and-global/018-sk-design-parent-v2/013-fix-sk-design-for-compiled-routing",
       "description": "`sk-design` is a live parent hub with four registered workflows, five root-router intents, and a populated leaf manifest",
       "keywords": [
         "sk-design",
@@ -21878,7 +21878,7 @@
       "lastUpdated": "2026-11-13T10:04:48.737Z"
     },
     {
-      "specFolder": "sk-design/018-sk-design-parent-v2/014-typed-handoff-shadow-pilot",
+      "specFolder": "sk-design/hub-and-global/018-sk-design-parent-v2/014-typed-handoff-shadow-pilot",
       "description": "Two live defects sit under the compiled sk-design hub, and the first one is not docs-only",
       "keywords": [
         "two",
@@ -21895,7 +21895,7 @@
       "lastUpdated": "2026-11-13T10:04:48.744Z"
     },
     {
-      "specFolder": "sk-design/019-sk-design-diagram-upgrade",
+      "specFolder": "sk-design/diagram/001-sk-design-diagram-upgrade",
       "description": "`sk-design-diagram` is where `sk-design-chart` stood before its v1.9.0.0: a good editorial design",
       "keywords": [
         "sk-design-diagram",
@@ -21908,7 +21908,7 @@
       "lastUpdated": "2026-11-13T10:04:48.851Z"
     },
     {
-      "specFolder": "sk-design/019-sk-design-diagram-upgrade/001-upgrade-research",
+      "specFolder": "sk-design/diagram/001-sk-design-diagram-upgrade/001-upgrade-research",
       "description": "The diagram skill's rules live in prose with nothing holding them, and the chart skill solved",
       "keywords": [
         "diagram",
@@ -21925,7 +21925,7 @@
       "lastUpdated": "2026-11-13T10:04:48.762Z"
     },
     {
-      "specFolder": "sk-design/019-sk-design-diagram-upgrade/002-skin-contract",
+      "specFolder": "sk-design/diagram/001-sk-design-diagram-upgrade/002-skin-contract",
       "description": "Sign the seven decisions: the 4px exemption list resolving `SKILL.md:403` against `:337`; marker vocabulary and id-uniqueness scope; node and",
       "keywords": [
         "sign",
@@ -21946,7 +21946,7 @@
       "lastUpdated": "2026-11-13T10:04:48.766Z"
     },
     {
-      "specFolder": "sk-design/019-sk-design-diagram-upgrade/003-applicator-and-sentinels",
+      "specFolder": "sk-design/diagram/001-sk-design-diagram-upgrade/003-applicator-and-sentinels",
       "description": "`DIAGRAMPALETTE:BEGIN skin=light|dark|terminal … :END` blocks, one per file, in the four templates",
       "keywords": [
         "diagrampalette",
@@ -21966,7 +21966,7 @@
       "lastUpdated": "2026-11-13T10:04:48.768Z"
     },
     {
-      "specFolder": "sk-design/019-sk-design-diagram-upgrade/004-corpus-and-catalog",
+      "specFolder": "sk-design/diagram/001-sk-design-diagram-upgrade/004-corpus-and-catalog",
       "description": "Repaint 1,577 literals and four template roots through the applicator's copies, promoted after",
       "keywords": [
         "repaint",
@@ -21981,7 +21981,7 @@
       "lastUpdated": "2026-11-13T10:04:48.771Z"
     },
     {
-      "specFolder": "sk-design/019-sk-design-diagram-upgrade/005-checker-mutations-and-ci",
+      "specFolder": "sk-design/diagram/001-sk-design-diagram-upgrade/005-checker-mutations-and-ci",
       "description": "`check-diagram-corpus.cjs` with the families phase 002 contracted: accessibility and metadata, no-external with a one-entry allowlist as net-new work",
       "keywords": [
         "check-diagram-corpus",
@@ -22000,7 +22000,7 @@
       "lastUpdated": "2026-11-13T10:04:48.773Z"
     },
     {
-      "specFolder": "sk-design/019-sk-design-diagram-upgrade/006-capture-and-judgment",
+      "specFolder": "sk-design/diagram/001-sk-design-diagram-upgrade/006-capture-and-judgment",
       "description": "The playbook scenario formalized: a skin-pinned third capture that must differ from the first, the settled double-capture, and the judged checklist —",
       "keywords": [
         "playbook",
@@ -22020,7 +22020,7 @@
       "lastUpdated": "2026-11-13T10:04:48.826Z"
     },
     {
-      "specFolder": "sk-design/019-sk-design-diagram-upgrade/007-manual-review-remediation",
+      "specFolder": "sk-design/diagram/001-sk-design-diagram-upgrade/007-manual-review-remediation",
       "description": "The manual review read all 38 corpus files and rendered each fresh, finding 34 numbered defects",
       "keywords": [
         "manual",
@@ -22037,7 +22037,7 @@
       "lastUpdated": "2026-11-13T10:04:48.829Z"
     },
     {
-      "specFolder": "sk-design/019-sk-design-diagram-upgrade/008-doctrine-reconciliation",
+      "specFolder": "sk-design/diagram/001-sk-design-diagram-upgrade/008-doctrine-reconciliation",
       "description": "The manual review found nine systemic patterns (S1-S9) where a document and the corpus disagree, or the corpus itself is internally inconsistent, and",
       "keywords": [
         "manual",
@@ -22057,7 +22057,7 @@
       "lastUpdated": "2026-11-13T10:04:48.833Z"
     },
     {
-      "specFolder": "sk-design/019-sk-design-diagram-upgrade/009-one-form-library",
+      "specFolder": "sk-design/diagram/001-sk-design-diagram-upgrade/009-one-form-library",
       "description": "The diagram skill splits its 38 worked diagrams into two directories by a distinction nobody uses: `assets/templates/` (4 skin skeletons) and",
       "keywords": [
         "diagram",
@@ -22077,7 +22077,7 @@
       "lastUpdated": "2026-11-13T10:04:48.835Z"
     },
     {
-      "specFolder": "sk-design/019-sk-design-diagram-upgrade/010-design-md-style-reference",
+      "specFolder": "sk-design/diagram/001-sk-design-diagram-upgrade/010-design-md-style-reference",
       "description": "The diagram skill has one colour system: `assets/color/diagram-palette.json`, applied by `apply-diagram-tokens.cjs`",
       "keywords": [
         "diagram",
@@ -22096,7 +22096,7 @@
       "lastUpdated": "2026-11-13T10:04:48.839Z"
     },
     {
-      "specFolder": "sk-design/019-sk-design-diagram-upgrade/011-full-page-capture",
+      "specFolder": "sk-design/diagram/001-sk-design-diagram-upgrade/011-full-page-capture",
       "description": "`render-screenshots.cjs` captures every form at a fixed `1280x900` Chrome window with no full-page option (confirmed empirically in this authoring",
       "keywords": [
         "render-screenshots",
@@ -22116,7 +22116,7 @@
       "lastUpdated": "2026-11-13T10:04:48.842Z"
     },
     {
-      "specFolder": "sk-design/020-chart-and-diagram-review",
+      "specFolder": "sk-design/hub-and-global/020-chart-and-diagram-review",
       "description": "[One-paragraph problem statement — what needs solving and why]",
       "keywords": [
         "one-paragraph",
@@ -22128,7 +22128,7 @@
       "lastUpdated": "2026-11-13T10:04:48.888Z"
     },
     {
-      "specFolder": "sk-design/020-chart-and-diagram-review/001-chart-review",
+      "specFolder": "sk-design/hub-and-global/020-chart-and-diagram-review/001-chart-review",
       "description": "[What is broken, missing, or inefficient? 2-3 sentences describing the specific pain point.]",
       "keywords": [
         "broken",
@@ -22143,7 +22143,7 @@
       "lastUpdated": "2026-11-13T10:04:48.868Z"
     },
     {
-      "specFolder": "sk-design/020-chart-and-diagram-review/002-diagram-review",
+      "specFolder": "sk-design/hub-and-global/020-chart-and-diagram-review/002-diagram-review",
       "description": "[What is broken, missing, or inefficient? 2-3 sentences describing the specific pain point.]",
       "keywords": [
         "broken",
@@ -22158,7 +22158,7 @@
       "lastUpdated": "2026-11-13T10:04:48.887Z"
     },
     {
-      "specFolder": "sk-design/021-deprecate-fundamentals",
+      "specFolder": "sk-design/hub-and-global/021-deprecate-fundamentals",
       "description": "Two design surfaces owned the same rules",
       "keywords": [
         "two",
@@ -22171,7 +22171,7 @@
       "lastUpdated": "2026-11-13T10:04:48.932Z"
     },
     {
-      "specFolder": "sk-design/021-deprecate-fundamentals/001-frontend-upgrade",
+      "specFolder": "sk-design/hub-and-global/021-deprecate-fundamentals/001-frontend-upgrade",
       "description": "The sk-code frontend surface writes web UI but owns no spacing, type, colour, hierarchy or motion values",
       "keywords": [
         "sk-code",
@@ -22190,7 +22190,7 @@
       "lastUpdated": "2026-11-13T10:04:48.891Z"
     },
     {
-      "specFolder": "sk-design/021-deprecate-fundamentals/002-retire-fundamentals",
+      "specFolder": "sk-design/hub-and-global/021-deprecate-fundamentals/002-retire-fundamentals",
       "description": "`sk-design-fundamentals` was a fourth design mode whose value and decision guidance moved into `sk-code-frontend` during phase 1",
       "keywords": [
         "sk-design-fundamentals",
@@ -22208,7 +22208,7 @@
       "lastUpdated": "2026-11-13T10:04:48.892Z"
     },
     {
-      "specFolder": "sk-design/021-deprecate-fundamentals/003-chart-research-cleanup",
+      "specFolder": "sk-design/hub-and-global/021-deprecate-fundamentals/003-chart-research-cleanup",
       "description": "The chart references cite a research packet a reader cannot open and name a phase that no longer explains the rule",
       "keywords": [
         "chart",
@@ -22228,7 +22228,7 @@
       "lastUpdated": "2026-11-13T10:04:48.893Z"
     },
     {
-      "specFolder": "sk-design/021-deprecate-fundamentals/004-review-remediation",
+      "specFolder": "sk-design/hub-and-global/021-deprecate-fundamentals/004-review-remediation",
       "description": "A visual-review request still compiles to `sk-code-review` alone, so `web-visual-hierarchy.md` never loads for the reader who asked for a design",
       "keywords": [
         "visual-review",
@@ -22247,7 +22247,7 @@
       "lastUpdated": "2026-11-13T10:04:48.900Z"
     },
     {
-      "specFolder": "sk-design/021-deprecate-fundamentals/005-advisor-negation-and-routing",
+      "specFolder": "sk-design/hub-and-global/021-deprecate-fundamentals/005-advisor-negation-and-routing",
       "description": "The explicit lane gives sk-doc a 0.7 write-doc-surface boost whenever a write verb and a doc word co-occur, even when the write is negated",
       "keywords": [
         "explicit",

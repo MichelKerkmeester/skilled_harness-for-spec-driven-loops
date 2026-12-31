@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/diagram",
+  "spec_folder": "sk-design/diagram",
+  "parent_id": "sk-design",
+  "children_ids": [
+    "sk-design/diagram/001-sk-design-diagram-upgrade"
+  ],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [],
+    "key_topics": [
+      "sk-design/diagram"
+    ],
+    "causal_summary": "Container folder for sk-design/diagram."
+  }
+}

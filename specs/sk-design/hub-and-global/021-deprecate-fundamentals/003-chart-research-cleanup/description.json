@@ -1,0 +1,30 @@
+{
+  "level": "2",
+  "specFolder": "sk-design/hub-and-global/021-deprecate-fundamentals/003-chart-research-cleanup",
+  "description": "The chart references cite a research packet a reader cannot open and name a phase that no longer explains the rule",
+  "keywords": [
+    "chart",
+    "references",
+    "cite",
+    "research",
+    "packet",
+    "reader",
+    "cannot",
+    "open",
+    "name",
+    "phase",
+    "longer",
+    "explains",
+    "rule"
+  ],
+  "lastUpdated": "2026-12-31T12:20:12.250Z",
+  "specId": "003",
+  "folderSlug": "chart-research-cleanup",
+  "parentChain": [
+    "sk-design",
+    "hub-and-global",
+    "021-deprecate-fundamentals"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

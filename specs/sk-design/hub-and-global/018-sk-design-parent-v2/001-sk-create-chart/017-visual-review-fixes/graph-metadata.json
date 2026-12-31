@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/017-visual-review-fixes",
+  "spec_folder": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/017-visual-review-fixes",
+  "parent_id": "sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "visual review fixes",
+      "operator review of the shadcn visual upgrade numeric",
+      "visual review fixes plan",
+      "visual review fixes tasks",
+      "visual review fixes implementation summary"
+    ],
+    "key_topics": [
+      "visual",
+      "review",
+      "operator",
+      "shadcn",
+      "upgrade",
+      "numeric",
+      "plan",
+      "tasks",
+      "implementation",
+      "summary",
+      "reviewed",
+      "shipped"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md",
+      ".opencode/skills/sk-design/sk-design-chart/assets/templates/daily-line.html"
+    ],
+    "entities": [],
+    "causal_summary": "The operator reviewed the shipped shadcn register and found four defects the gates did not catch",
+    "created_at": "2026-09-08T07:08:04Z",
+    "last_save_at": "2026-12-31T12:20:13.786Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:27323c68a4422c288abc4164dca672c753182a592adaa17e082590a80d219d5b",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "14c4e8afae4106145a440b32072abe5800b0d64b75ac5b2841b1792162e2a97a",
+      "plan.md": "4208e5602994443cd6772357459aa1ceeb62d207bcc8b9ab30b1694b59a31cc0",
+      "tasks.md": "1c65a31c248d5b061749b2255e4a4a3dc8b0d762077a69e956005ab2dd85f7f1",
+      "implementation-summary.md": "295d1711d943ae9c96feb271550af1b79612b44bc096364c5637d2726abd24cb"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/md-generator/003-remove-style-database",
+  "spec_folder": "sk-design/md-generator/003-remove-style-database",
+  "parent_id": "sk-design/md-generator",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "remove style database",
+      "remove the sqlite style database and the fts",
+      "sk-design-md-generator sqlite removal",
+      "remove style database plan",
+      "remove style database tasks",
+      "remove style database acceptance criteria",
+      "022-remove-style-database operator decisions",
+      "remove style database implementation summary"
+    ],
+    "key_topics": [
+      "remove",
+      "style",
+      "database",
+      "sqlite",
+      "fts",
+      "sk-design-md-generator",
+      "removal",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "022-remove-style-database"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "decision-record.md",
+      "implementation-summary.md",
+      ".skilled/skills/system-spec-kit/runtime/cli/retrieval/fixtures/lane-residue-allowlist.json",
+      ".skilled/skills/sk-doc/scripts/tests/code-folder/durable-directory-manifest.json",
+      ".skilled/skills/sk-design/sk-design-md-generator/changelog/v1.2.0.0.md",
+      ".skilled/skills/sk-design/sk-design-md-generator/SKILL.md"
+    ],
+    "entities": [],
+    "causal_summary": "The style library in sk-design-md-generator ships a persistent SQLite style database with its own indexer, vector store, operator commands, migration adapter, differential oracle and test suites, and the flat-file engine also builds a throwaway SQLite FTS5 index on every query",
+    "created_at": "2026-12-11T15:04:22Z",
+    "last_save_at": "2026-12-31T12:21:02.856Z",
+    "save_lineage": "same_pass",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "decision-record.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:8fe77056aa09e5323217c9e205eb383ad57837ac4f00a28345f3556381d4ad07",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "c18322c79c650a966344f60581c52ed61f62a1e4d5db489c728f910c9c3e450d",
+      "plan.md": "3dd384f21fc942fe3b00df86d2a3ece8099e42438321175855499989604c837a",
+      "tasks.md": "4e524ce8689a9e684521ae940f13f4b3a4cf646089c5ff57c99a5c13f8d65bd3",
+      "decision-record.md": "b6d9c1456823331db44188d4601317f8686d9dee2c8478b54365beafe3c6a6fc",
+      "implementation-summary.md": "bdb87a9a841ec7fc4c2efa5158773b376faaa9e45ffc7946d072f62cceeb54f9"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

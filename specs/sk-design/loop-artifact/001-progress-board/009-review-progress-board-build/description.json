@@ -1,0 +1,25 @@
+{
+  "level": "1",
+  "specFolder": "sk-design/loop-artifact/001-progress-board/009-review-progress-board-build",
+  "description": "Each part of the progress board was reviewed on its own while it was built",
+  "keywords": [
+    "part",
+    "progress",
+    "board",
+    "reviewed",
+    "own",
+    "while"
+  ],
+  "lastUpdated": "2026-12-31T12:20:12.507Z",
+  "specId": "009",
+  "folderSlug": "review-progress-board-build",
+  "parentChain": [
+    "sk-design",
+    "loop-artifact",
+    "001-progress-board"
+  ],
+  "memorySequence": 1,
+  "memoryNameHistory": [
+    "31-12-26_07-51__the-progress-board-was-reviewed-four-small-points.md"
+  ]
+}

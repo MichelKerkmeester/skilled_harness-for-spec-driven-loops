@@ -64,7 +64,7 @@ It did not settle which hub should own collision phrases such as `review this sc
 
 ## Sources Consulted
 
-All source files listed under “What was read,” plus the supplied worker prompt at `specs/system-skill-advisor/024-routing-perfection-research/research/dispatch-prompt.md` and the existing baseline measurements under `specs/sk-design/018-sk-design-parent-v2/011-router-vocabulary-repair/scratch/` (used as supplied context, not re-derived).
+All source files listed under “What was read,” plus the supplied worker prompt at `specs/system-skill-advisor/024-routing-perfection-research/research/dispatch-prompt.md` and the existing baseline measurements under `specs/sk-design/hub-and-global/018-sk-design-parent-v2/011-router-vocabulary-repair/scratch/` (used as supplied context, not re-derived).
 
 ## Assessment
 

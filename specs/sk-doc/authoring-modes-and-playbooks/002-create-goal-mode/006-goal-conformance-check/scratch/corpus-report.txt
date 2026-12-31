@@ -62,110 +62,110 @@ parent-budget_findings=4
 [check-goal] FINDING missing-binding-row specs/sk-communication/006-sk-communication-clarity: no binding-table target row for 015-evidence-rule-seam-links/goal.md
 [check-goal] FINDING missing-binding-row specs/sk-communication/006-sk-communication-clarity: no binding-table target row for 016-code-standards-alignment/goal.md
 [check-goal] FINDING criteria-count specs/sk-communication/006-sk-communication-clarity: completion criteria count is 9; expected 3 through 7
-[check-goal] FINDING placeholder specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/026-embedded-style-reference: objective contains unfilled template text
-[check-goal] FINDING placeholder specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/026-embedded-style-reference: decision table contains unfilled template text
-[check-goal] FINDING placeholder specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/026-embedded-style-reference: completion criterion contains unfilled template text
-[check-goal] FINDING placeholder specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/026-embedded-style-reference: completion criterion contains unfilled template text
-[check-goal] FINDING placeholder specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/026-embedded-style-reference: completion criterion contains unfilled template text
-[check-goal] FINDING placeholder specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/027-evilcharts-style-reference: objective contains unfilled template text
-[check-goal] FINDING placeholder specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/027-evilcharts-style-reference: decision table contains unfilled template text
-[check-goal] FINDING placeholder specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/027-evilcharts-style-reference: completion criterion contains unfilled template text
-[check-goal] FINDING placeholder specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/027-evilcharts-style-reference: completion criterion contains unfilled template text
-[check-goal] FINDING placeholder specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/027-evilcharts-style-reference: completion criterion contains unfilled template text
-[check-goal] FINDING placeholder specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/028-closeout: objective contains unfilled template text
-[check-goal] FINDING placeholder specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/028-closeout: decision table contains unfilled template text
-[check-goal] FINDING placeholder specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/028-closeout: completion criterion contains unfilled template text
-[check-goal] FINDING placeholder specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/028-closeout: completion criterion contains unfilled template text
-[check-goal] FINDING placeholder specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/028-closeout: completion criterion contains unfilled template text
-[check-goal] FINDING placeholder specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/029-holding-the-boundaries: objective contains unfilled template text
-[check-goal] FINDING placeholder specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/029-holding-the-boundaries: decision table contains unfilled template text
-[check-goal] FINDING placeholder specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/029-holding-the-boundaries: completion criterion contains unfilled template text
-[check-goal] FINDING placeholder specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/029-holding-the-boundaries: completion criterion contains unfilled template text
-[check-goal] FINDING placeholder specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/029-holding-the-boundaries: completion criterion contains unfilled template text
-[check-goal] FINDING placeholder specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/030-mutation-suite: objective contains unfilled template text
-[check-goal] FINDING placeholder specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/030-mutation-suite: decision table contains unfilled template text
-[check-goal] FINDING placeholder specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/030-mutation-suite: completion criterion contains unfilled template text
-[check-goal] FINDING placeholder specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/030-mutation-suite: completion criterion contains unfilled template text
-[check-goal] FINDING placeholder specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/030-mutation-suite: completion criterion contains unfilled template text
-[check-goal] FINDING placeholder specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/031-full-family-coverage: objective contains unfilled template text
-[check-goal] FINDING placeholder specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/031-full-family-coverage: decision table contains unfilled template text
-[check-goal] FINDING placeholder specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/031-full-family-coverage: completion criterion contains unfilled template text
-[check-goal] FINDING placeholder specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/031-full-family-coverage: completion criterion contains unfilled template text
-[check-goal] FINDING placeholder specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/031-full-family-coverage: completion criterion contains unfilled template text
-[check-goal] FINDING placeholder specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/032-evilcharts-stock: objective contains unfilled template text
-[check-goal] FINDING placeholder specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/032-evilcharts-stock: decision table contains unfilled template text
-[check-goal] FINDING placeholder specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/032-evilcharts-stock: completion criterion contains unfilled template text
-[check-goal] FINDING placeholder specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/032-evilcharts-stock: completion criterion contains unfilled template text
-[check-goal] FINDING placeholder specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/032-evilcharts-stock: completion criterion contains unfilled template text
-[check-goal] FINDING placeholder specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/033-visual-verification: objective contains unfilled template text
-[check-goal] FINDING placeholder specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/033-visual-verification: decision table contains unfilled template text
-[check-goal] FINDING placeholder specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/033-visual-verification: completion criterion contains unfilled template text
-[check-goal] FINDING placeholder specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/033-visual-verification: completion criterion contains unfilled template text
-[check-goal] FINDING placeholder specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/033-visual-verification: completion criterion contains unfilled template text
-[check-goal] FINDING criteria-count specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/038-chart-command-alignment: completion criteria count is 2; expected 3 through 7
-[check-goal] FINDING missing-binding-row specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart: no binding-table target row for 001-source-inventory-and-placement/goal.md
-[check-goal] FINDING missing-binding-row specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart: no binding-table target row for 002-translation-and-voice/goal.md
-[check-goal] FINDING missing-binding-row specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart: no binding-table target row for 003-packet-scaffold/goal.md
-[check-goal] FINDING missing-binding-row specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart: no binding-table target row for 004-native-chart-build/goal.md
-[check-goal] FINDING missing-binding-row specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart: no binding-table target row for 005-routing-integration/goal.md
-[check-goal] FINDING missing-binding-row specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart: no binding-table target row for 006-playbook-and-closeout/goal.md
-[check-goal] FINDING missing-binding-row specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart: no binding-table target row for 010-chart-review-remediation/goal.md
-[check-goal] FINDING missing-binding-row specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart: no binding-table target row for 011-chart-command-surface/goal.md
-[check-goal] FINDING missing-binding-row specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart: no binding-table target row for 012-chart-hover-and-pointer-states/goal.md
-[check-goal] FINDING missing-binding-row specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart: no binding-table target row for 013-shadcn-reference-research/goal.md
-[check-goal] FINDING missing-binding-row specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart: no binding-table target row for 014-shadcn-adoptions/goal.md
-[check-goal] FINDING missing-binding-row specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart: no binding-table target row for 015-shadcn-visual-upgrade/goal.md
-[check-goal] FINDING missing-binding-row specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart: no binding-table target row for 016-design-md-theming/goal.md
-[check-goal] FINDING missing-binding-row specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart: no binding-table target row for 017-visual-review-fixes/goal.md
-[check-goal] FINDING missing-binding-row specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart: no binding-table target row for 018-opus-review-fixes/goal.md
-[check-goal] FINDING missing-binding-row specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart: no binding-table target row for 019-cursor-stock-register/goal.md
-[check-goal] FINDING missing-binding-row specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart: no binding-table target row for 020-external-reference-library/goal.md
-[check-goal] FINDING missing-binding-row specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart: no binding-table target row for 021-visual-upgrade-research/goal.md
-[check-goal] FINDING missing-binding-row specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart: no binding-table target row for 022-visual-polish/goal.md
-[check-goal] FINDING missing-binding-row specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart: no binding-table target row for 023-metric-delta-header/goal.md
-[check-goal] FINDING missing-binding-row specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart: no binding-table target row for 024-micro-forms/goal.md
-[check-goal] FINDING missing-binding-row specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart: no binding-table target row for 025-mark-and-indicator-policies/goal.md
-[check-goal] FINDING missing-binding-row specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart: no binding-table target row for 026-embedded-style-reference/goal.md
-[check-goal] FINDING missing-binding-row specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart: no binding-table target row for 027-evilcharts-style-reference/goal.md
-[check-goal] FINDING missing-binding-row specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart: no binding-table target row for 028-closeout/goal.md
-[check-goal] FINDING missing-binding-row specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart: no binding-table target row for 029-holding-the-boundaries/goal.md
-[check-goal] FINDING missing-binding-row specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart: no binding-table target row for 030-mutation-suite/goal.md
-[check-goal] FINDING missing-binding-row specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart: no binding-table target row for 031-full-family-coverage/goal.md
-[check-goal] FINDING missing-binding-row specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart: no binding-table target row for 032-evilcharts-stock/goal.md
-[check-goal] FINDING missing-binding-row specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart: no binding-table target row for 033-visual-verification/goal.md
-[check-goal] FINDING missing-binding-row specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart: no binding-table target row for 034-emphasis-budget/goal.md
-[check-goal] FINDING missing-binding-row specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart: no binding-table target row for 035-median-and-ladder-correction/goal.md
-[check-goal] FINDING missing-binding-row specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart: no binding-table target row for 036-evilcharts-only-and-open-tables/goal.md
-[check-goal] FINDING missing-binding-row specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart: no binding-table target row for 037-remove-gallery/goal.md
-[check-goal] FINDING missing-binding-row specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart: no binding-table target row for 038-chart-command-alignment/goal.md
-[check-goal] FINDING missing-binding-row specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart: no binding-table target row for 039-prerelease-versioning-and-residue/goal.md
-[check-goal] FINDING criteria-count specs/sk-design/018-sk-design-parent-v2/003-md-generator-as-mode: completion criteria count is 0; expected 3 through 7
-[check-goal] FINDING criteria-count specs/sk-design/018-sk-design-parent-v2/004-chart-and-diagram-cutover: completion criteria count is 0; expected 3 through 7
-[check-goal] FINDING criteria-count specs/sk-design/018-sk-design-parent-v2/005-closure-and-routing-proof: completion criteria count is 0; expected 3 through 7
-[check-goal] FINDING criteria-count specs/sk-design/018-sk-design-parent-v2/006-design-mode-and-command-rename: completion criteria count is 0; expected 3 through 7
-[check-goal] FINDING criteria-count specs/sk-design/018-sk-design-parent-v2/007-close-inherited-failures: completion criteria count is 0; expected 3 through 7
-[check-goal] FINDING criteria-count specs/sk-design/018-sk-design-parent-v2/008-fundamentals-beyond-ui: completion criteria count is 0; expected 3 through 7
-[check-goal] FINDING criteria-count specs/sk-design/018-sk-design-parent-v2/009-router-conformance: completion criteria count is 0; expected 3 through 7
-[check-goal] FINDING criteria-count specs/sk-design/018-sk-design-parent-v2/010-readme-human-voice: completion criteria count is 0; expected 3 through 7
-[check-goal] FINDING criteria-count specs/sk-design/018-sk-design-parent-v2/011-router-vocabulary-repair: completion criteria count is 0; expected 3 through 7
-[check-goal] FINDING criteria-count specs/sk-design/018-sk-design-parent-v2/012-template-screenshots: completion criteria count is 0; expected 3 through 7
-[check-goal] FINDING missing-binding-row specs/sk-design/018-sk-design-parent-v2: no binding-table target row for 001-sk-create-chart/goal.md
-[check-goal] FINDING missing-binding-row specs/sk-design/018-sk-design-parent-v2: no binding-table target row for 002-hub-and-fundamentals/goal.md
-[check-goal] FINDING missing-binding-row specs/sk-design/018-sk-design-parent-v2: no binding-table target row for 003-md-generator-as-mode/goal.md
-[check-goal] FINDING missing-binding-row specs/sk-design/018-sk-design-parent-v2: no binding-table target row for 004-chart-and-diagram-cutover/goal.md
-[check-goal] FINDING missing-binding-row specs/sk-design/018-sk-design-parent-v2: no binding-table target row for 005-closure-and-routing-proof/goal.md
-[check-goal] FINDING missing-binding-row specs/sk-design/018-sk-design-parent-v2: no binding-table target row for 006-design-mode-and-command-rename/goal.md
-[check-goal] FINDING missing-binding-row specs/sk-design/018-sk-design-parent-v2: no binding-table target row for 007-close-inherited-failures/goal.md
-[check-goal] FINDING missing-binding-row specs/sk-design/018-sk-design-parent-v2: no binding-table target row for 008-fundamentals-beyond-ui/goal.md
-[check-goal] FINDING missing-binding-row specs/sk-design/018-sk-design-parent-v2: no binding-table target row for 009-router-conformance/goal.md
-[check-goal] FINDING missing-binding-row specs/sk-design/018-sk-design-parent-v2: no binding-table target row for 010-readme-human-voice/goal.md
-[check-goal] FINDING missing-binding-row specs/sk-design/018-sk-design-parent-v2: no binding-table target row for 011-router-vocabulary-repair/goal.md
-[check-goal] FINDING missing-binding-row specs/sk-design/018-sk-design-parent-v2: no binding-table target row for 012-template-screenshots/goal.md
-[check-goal] FINDING missing-binding-row specs/sk-design/018-sk-design-parent-v2: no binding-table target row for 013-fix-sk-design-for-compiled-routing/goal.md
-[check-goal] FINDING criteria-count specs/sk-design/018-sk-design-parent-v2: completion criteria count is 0; expected 3 through 7
-[check-goal] FINDING parent-budget specs/sk-design/018-sk-design-parent-v2: durable slice is 5013 characters, over the 4000-character limit
-[check-goal] FINDING criteria-count specs/sk-design/019-sk-design-diagram-upgrade: completion criteria count is 11; expected 3 through 7
-[check-goal] FINDING parent-budget specs/sk-design/019-sk-design-diagram-upgrade: durable slice is 5513 characters, over the 4000-character limit
+[check-goal] FINDING placeholder specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/026-embedded-style-reference: objective contains unfilled template text
+[check-goal] FINDING placeholder specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/026-embedded-style-reference: decision table contains unfilled template text
+[check-goal] FINDING placeholder specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/026-embedded-style-reference: completion criterion contains unfilled template text
+[check-goal] FINDING placeholder specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/026-embedded-style-reference: completion criterion contains unfilled template text
+[check-goal] FINDING placeholder specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/026-embedded-style-reference: completion criterion contains unfilled template text
+[check-goal] FINDING placeholder specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/027-evilcharts-style-reference: objective contains unfilled template text
+[check-goal] FINDING placeholder specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/027-evilcharts-style-reference: decision table contains unfilled template text
+[check-goal] FINDING placeholder specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/027-evilcharts-style-reference: completion criterion contains unfilled template text
+[check-goal] FINDING placeholder specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/027-evilcharts-style-reference: completion criterion contains unfilled template text
+[check-goal] FINDING placeholder specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/027-evilcharts-style-reference: completion criterion contains unfilled template text
+[check-goal] FINDING placeholder specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/028-closeout: objective contains unfilled template text
+[check-goal] FINDING placeholder specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/028-closeout: decision table contains unfilled template text
+[check-goal] FINDING placeholder specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/028-closeout: completion criterion contains unfilled template text
+[check-goal] FINDING placeholder specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/028-closeout: completion criterion contains unfilled template text
+[check-goal] FINDING placeholder specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/028-closeout: completion criterion contains unfilled template text
+[check-goal] FINDING placeholder specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/029-holding-the-boundaries: objective contains unfilled template text
+[check-goal] FINDING placeholder specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/029-holding-the-boundaries: decision table contains unfilled template text
+[check-goal] FINDING placeholder specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/029-holding-the-boundaries: completion criterion contains unfilled template text
+[check-goal] FINDING placeholder specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/029-holding-the-boundaries: completion criterion contains unfilled template text
+[check-goal] FINDING placeholder specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/029-holding-the-boundaries: completion criterion contains unfilled template text
+[check-goal] FINDING placeholder specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/030-mutation-suite: objective contains unfilled template text
+[check-goal] FINDING placeholder specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/030-mutation-suite: decision table contains unfilled template text
+[check-goal] FINDING placeholder specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/030-mutation-suite: completion criterion contains unfilled template text
+[check-goal] FINDING placeholder specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/030-mutation-suite: completion criterion contains unfilled template text
+[check-goal] FINDING placeholder specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/030-mutation-suite: completion criterion contains unfilled template text
+[check-goal] FINDING placeholder specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/031-full-family-coverage: objective contains unfilled template text
+[check-goal] FINDING placeholder specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/031-full-family-coverage: decision table contains unfilled template text
+[check-goal] FINDING placeholder specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/031-full-family-coverage: completion criterion contains unfilled template text
+[check-goal] FINDING placeholder specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/031-full-family-coverage: completion criterion contains unfilled template text
+[check-goal] FINDING placeholder specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/031-full-family-coverage: completion criterion contains unfilled template text
+[check-goal] FINDING placeholder specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/032-evilcharts-stock: objective contains unfilled template text
+[check-goal] FINDING placeholder specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/032-evilcharts-stock: decision table contains unfilled template text
+[check-goal] FINDING placeholder specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/032-evilcharts-stock: completion criterion contains unfilled template text
+[check-goal] FINDING placeholder specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/032-evilcharts-stock: completion criterion contains unfilled template text
+[check-goal] FINDING placeholder specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/032-evilcharts-stock: completion criterion contains unfilled template text
+[check-goal] FINDING placeholder specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/033-visual-verification: objective contains unfilled template text
+[check-goal] FINDING placeholder specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/033-visual-verification: decision table contains unfilled template text
+[check-goal] FINDING placeholder specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/033-visual-verification: completion criterion contains unfilled template text
+[check-goal] FINDING placeholder specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/033-visual-verification: completion criterion contains unfilled template text
+[check-goal] FINDING placeholder specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/033-visual-verification: completion criterion contains unfilled template text
+[check-goal] FINDING criteria-count specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart/038-chart-command-alignment: completion criteria count is 2; expected 3 through 7
+[check-goal] FINDING missing-binding-row specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart: no binding-table target row for 001-source-inventory-and-placement/goal.md
+[check-goal] FINDING missing-binding-row specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart: no binding-table target row for 002-translation-and-voice/goal.md
+[check-goal] FINDING missing-binding-row specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart: no binding-table target row for 003-packet-scaffold/goal.md
+[check-goal] FINDING missing-binding-row specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart: no binding-table target row for 004-native-chart-build/goal.md
+[check-goal] FINDING missing-binding-row specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart: no binding-table target row for 005-routing-integration/goal.md
+[check-goal] FINDING missing-binding-row specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart: no binding-table target row for 006-playbook-and-closeout/goal.md
+[check-goal] FINDING missing-binding-row specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart: no binding-table target row for 010-chart-review-remediation/goal.md
+[check-goal] FINDING missing-binding-row specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart: no binding-table target row for 011-chart-command-surface/goal.md
+[check-goal] FINDING missing-binding-row specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart: no binding-table target row for 012-chart-hover-and-pointer-states/goal.md
+[check-goal] FINDING missing-binding-row specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart: no binding-table target row for 013-shadcn-reference-research/goal.md
+[check-goal] FINDING missing-binding-row specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart: no binding-table target row for 014-shadcn-adoptions/goal.md
+[check-goal] FINDING missing-binding-row specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart: no binding-table target row for 015-shadcn-visual-upgrade/goal.md
+[check-goal] FINDING missing-binding-row specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart: no binding-table target row for 016-design-md-theming/goal.md
+[check-goal] FINDING missing-binding-row specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart: no binding-table target row for 017-visual-review-fixes/goal.md
+[check-goal] FINDING missing-binding-row specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart: no binding-table target row for 018-opus-review-fixes/goal.md
+[check-goal] FINDING missing-binding-row specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart: no binding-table target row for 019-cursor-stock-register/goal.md
+[check-goal] FINDING missing-binding-row specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart: no binding-table target row for 020-external-reference-library/goal.md
+[check-goal] FINDING missing-binding-row specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart: no binding-table target row for 021-visual-upgrade-research/goal.md
+[check-goal] FINDING missing-binding-row specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart: no binding-table target row for 022-visual-polish/goal.md
+[check-goal] FINDING missing-binding-row specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart: no binding-table target row for 023-metric-delta-header/goal.md
+[check-goal] FINDING missing-binding-row specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart: no binding-table target row for 024-micro-forms/goal.md
+[check-goal] FINDING missing-binding-row specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart: no binding-table target row for 025-mark-and-indicator-policies/goal.md
+[check-goal] FINDING missing-binding-row specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart: no binding-table target row for 026-embedded-style-reference/goal.md
+[check-goal] FINDING missing-binding-row specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart: no binding-table target row for 027-evilcharts-style-reference/goal.md
+[check-goal] FINDING missing-binding-row specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart: no binding-table target row for 028-closeout/goal.md
+[check-goal] FINDING missing-binding-row specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart: no binding-table target row for 029-holding-the-boundaries/goal.md
+[check-goal] FINDING missing-binding-row specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart: no binding-table target row for 030-mutation-suite/goal.md
+[check-goal] FINDING missing-binding-row specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart: no binding-table target row for 031-full-family-coverage/goal.md
+[check-goal] FINDING missing-binding-row specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart: no binding-table target row for 032-evilcharts-stock/goal.md
+[check-goal] FINDING missing-binding-row specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart: no binding-table target row for 033-visual-verification/goal.md
+[check-goal] FINDING missing-binding-row specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart: no binding-table target row for 034-emphasis-budget/goal.md
+[check-goal] FINDING missing-binding-row specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart: no binding-table target row for 035-median-and-ladder-correction/goal.md
+[check-goal] FINDING missing-binding-row specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart: no binding-table target row for 036-evilcharts-only-and-open-tables/goal.md
+[check-goal] FINDING missing-binding-row specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart: no binding-table target row for 037-remove-gallery/goal.md
+[check-goal] FINDING missing-binding-row specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart: no binding-table target row for 038-chart-command-alignment/goal.md
+[check-goal] FINDING missing-binding-row specs/sk-design/hub-and-global/018-sk-design-parent-v2/001-sk-create-chart: no binding-table target row for 039-prerelease-versioning-and-residue/goal.md
+[check-goal] FINDING criteria-count specs/sk-design/hub-and-global/018-sk-design-parent-v2/003-md-generator-as-mode: completion criteria count is 0; expected 3 through 7
+[check-goal] FINDING criteria-count specs/sk-design/hub-and-global/018-sk-design-parent-v2/004-chart-and-diagram-cutover: completion criteria count is 0; expected 3 through 7
+[check-goal] FINDING criteria-count specs/sk-design/hub-and-global/018-sk-design-parent-v2/005-closure-and-routing-proof: completion criteria count is 0; expected 3 through 7
+[check-goal] FINDING criteria-count specs/sk-design/hub-and-global/018-sk-design-parent-v2/006-design-mode-and-command-rename: completion criteria count is 0; expected 3 through 7
+[check-goal] FINDING criteria-count specs/sk-design/hub-and-global/018-sk-design-parent-v2/007-close-inherited-failures: completion criteria count is 0; expected 3 through 7
+[check-goal] FINDING criteria-count specs/sk-design/hub-and-global/018-sk-design-parent-v2/008-fundamentals-beyond-ui: completion criteria count is 0; expected 3 through 7
+[check-goal] FINDING criteria-count specs/sk-design/hub-and-global/018-sk-design-parent-v2/009-router-conformance: completion criteria count is 0; expected 3 through 7
+[check-goal] FINDING criteria-count specs/sk-design/hub-and-global/018-sk-design-parent-v2/010-readme-human-voice: completion criteria count is 0; expected 3 through 7
+[check-goal] FINDING criteria-count specs/sk-design/hub-and-global/018-sk-design-parent-v2/011-router-vocabulary-repair: completion criteria count is 0; expected 3 through 7
+[check-goal] FINDING criteria-count specs/sk-design/hub-and-global/018-sk-design-parent-v2/012-template-screenshots: completion criteria count is 0; expected 3 through 7
+[check-goal] FINDING missing-binding-row specs/sk-design/hub-and-global/018-sk-design-parent-v2: no binding-table target row for 001-sk-create-chart/goal.md
+[check-goal] FINDING missing-binding-row specs/sk-design/hub-and-global/018-sk-design-parent-v2: no binding-table target row for 002-hub-and-fundamentals/goal.md
+[check-goal] FINDING missing-binding-row specs/sk-design/hub-and-global/018-sk-design-parent-v2: no binding-table target row for 003-md-generator-as-mode/goal.md
+[check-goal] FINDING missing-binding-row specs/sk-design/hub-and-global/018-sk-design-parent-v2: no binding-table target row for 004-chart-and-diagram-cutover/goal.md
+[check-goal] FINDING missing-binding-row specs/sk-design/hub-and-global/018-sk-design-parent-v2: no binding-table target row for 005-closure-and-routing-proof/goal.md
+[check-goal] FINDING missing-binding-row specs/sk-design/hub-and-global/018-sk-design-parent-v2: no binding-table target row for 006-design-mode-and-command-rename/goal.md
+[check-goal] FINDING missing-binding-row specs/sk-design/hub-and-global/018-sk-design-parent-v2: no binding-table target row for 007-close-inherited-failures/goal.md
+[check-goal] FINDING missing-binding-row specs/sk-design/hub-and-global/018-sk-design-parent-v2: no binding-table target row for 008-fundamentals-beyond-ui/goal.md
+[check-goal] FINDING missing-binding-row specs/sk-design/hub-and-global/018-sk-design-parent-v2: no binding-table target row for 009-router-conformance/goal.md
+[check-goal] FINDING missing-binding-row specs/sk-design/hub-and-global/018-sk-design-parent-v2: no binding-table target row for 010-readme-human-voice/goal.md
+[check-goal] FINDING missing-binding-row specs/sk-design/hub-and-global/018-sk-design-parent-v2: no binding-table target row for 011-router-vocabulary-repair/goal.md
+[check-goal] FINDING missing-binding-row specs/sk-design/hub-and-global/018-sk-design-parent-v2: no binding-table target row for 012-template-screenshots/goal.md
+[check-goal] FINDING missing-binding-row specs/sk-design/hub-and-global/018-sk-design-parent-v2: no binding-table target row for 013-fix-sk-design-for-compiled-routing/goal.md
+[check-goal] FINDING criteria-count specs/sk-design/hub-and-global/018-sk-design-parent-v2: completion criteria count is 0; expected 3 through 7
+[check-goal] FINDING parent-budget specs/sk-design/hub-and-global/018-sk-design-parent-v2: durable slice is 5013 characters, over the 4000-character limit
+[check-goal] FINDING criteria-count specs/sk-design/diagram/001-sk-design-diagram-upgrade: completion criteria count is 11; expected 3 through 7
+[check-goal] FINDING parent-budget specs/sk-design/diagram/001-sk-design-diagram-upgrade: durable slice is 5513 characters, over the 4000-character limit
 [check-goal] FINDING missing-binding-row specs/sk-doc/049-sk-create-frontmatter: no binding-table target row for 001-inventory-and-contract/goal.md
 [check-goal] FINDING missing-binding-row specs/sk-doc/049-sk-create-frontmatter: no binding-table target row for 002-mode-scaffold/goal.md
 [check-goal] FINDING missing-binding-row specs/sk-doc/049-sk-create-frontmatter: no binding-table target row for 003-content-migration/goal.md
