@@ -117,7 +117,7 @@ h1,h2,h3{font-size:var(--t-m);font-weight:var(--w-b);line-height:1.3;letter-spac
 
 .card{display:flex;flex-direction:column;align-items:stretch;gap:var(--s-5);position:relative;width:100%;padding:var(--s-11) var(--s-12) var(--s-11) var(--s-18);border:1px solid var(--line);border-radius:var(--s-10);background:var(--surface)}
 /* the state is one bar at the left */
-.card::before,.fig[class*=" "]:not(.asks)::before{content:"";position:absolute;left:var(--s-6);top:var(--s-9);bottom:var(--s-9);width:var(--s-3);border-radius:2px;background:var(--c)}.fig{position:relative}
+.card::before,.fig[class*=" "]:not(.asks)::before{content:"";position:absolute;left:var(--s-6);top:var(--s-9);bottom:var(--s-9);width:2px;border-radius:var(--pill);background:var(--c)}.fig{position:relative}
 /* the bar of a card stands beside its caption line only */
 .card::before{top:var(--s-11);bottom:auto;height:var(--s-20)}
 .agents{display:grid;gap:var(--s-3);margin-top:var(--s-3);padding-top:var(--s-6);border-top:1px solid var(--line);font-size:var(--t-xs);color:var(--muted)}.agents .a{display:flex;flex-wrap:wrap;gap:0 var(--s-6)}.agents b{color:var(--ink-2)}.agents .on{color:var(--running-text)}

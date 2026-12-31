@@ -50,7 +50,7 @@
     "entities": [],
     "causal_summary": "Four phases build on each other",
     "created_at": "2026-12-31T16:27:49Z",
-    "last_save_at": "2026-12-31T21:31:29.942Z",
+    "last_save_at": "2026-12-31T21:32:43.394Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -61,7 +61,7 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:d675c74e16b888182299eb5ab788e5d9c7571cf0ab487daa9d1471896181a4f6",
+    "source_fingerprint": "sha256:3d6ad79a5e212948e7bcacf7568b78cbf0de49c15de00233aa3807d5527f1143",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "6eb652ef077d7e57d8fb33b26b4a1e8ad701c4ce8481252c3a5e9d450307f8c9",
