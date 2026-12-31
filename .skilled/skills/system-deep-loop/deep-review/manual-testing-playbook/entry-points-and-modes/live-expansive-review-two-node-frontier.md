@@ -1,7 +1,7 @@
 ---
 title: "DRV-084 -- Live expansive review of one small file"
 description: "This scenario validates a low-token live expansive review for `DRV-084`. It focuses on one 121-line file, two sub-target nodes, three deterministic iterations and the signals that show no node is answered yet."
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # DRV-084 -- Live expansive review of one small file
@@ -89,7 +89,7 @@ Check the config first. A cap still at 3 or null at command 5 means the invocati
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| `../../feature-catalog/loop-lifecycle/expansive-depth-mode.md` | Feature-catalog entry for review frontier growth |
+| `../../references/feature-catalog-loop-lifecycle-depth-and-convergence.md#expansive-depth-mode---depth-modeexpansive` | Feature-catalog entry for review frontier growth |
 | `../initialization-and-state-setup/expansive-seed-writes-depth-one-nodes.md` | Seed contract for review depth-one nodes |
 | `../iteration-execution-and-state-discipline/frontier-focus-and-node-dimension-coverage.md` | Node coverage rule this scenario observes |
 

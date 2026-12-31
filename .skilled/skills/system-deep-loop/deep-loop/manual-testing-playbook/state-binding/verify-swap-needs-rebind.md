@@ -1,7 +1,7 @@
 ---
 title: "DLM-025 -- A verify swap requires editing and rebind"
 description: "This scenario validates the repaired verify contract for DLM-025. It focuses on the refusal until the declared verify is edited and rebound."
-version: 1.1.0.0
+version: 1.1.1.0
 ---
 
 # DLM-025 -- A verify swap requires editing and rebind
@@ -136,7 +136,7 @@ Capture the packet files before and after the edit, all JSON lines, the state lo
 | File | Role |
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
-| [loop-mode.md](../../../feature-catalog/loop-mode/loop-mode.md) | Feature-catalog entry for the loop runner |
+| [Loop Mode (/deep:loop)](../../../references/feature-catalog-deep-loop-mode-classification.md#loop-mode-deeploop) | Feature-catalog entry for the loop runner |
 
 ### Implementation And Test Anchors
 

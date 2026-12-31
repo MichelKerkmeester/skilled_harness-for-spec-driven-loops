@@ -64,7 +64,6 @@ SK_DOC_NAME = 'sk-doc'
 # packages absent from this list (including any newly created catalog) fail closed from
 # their first validation.
 WARN_PACKAGE_IDS = frozenset({
-    'system-deep-loop/runtime',
     'system-spec-kit',
 })
 

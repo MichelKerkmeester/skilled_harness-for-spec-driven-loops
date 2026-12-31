@@ -1,7 +1,7 @@
 ---
 title: "DLR-050 -- Hermetic test isolation"
 description: "Manual validation scenario for Hermetic test isolation in the runtime/ skill."
-version: 1.4.1.0
+version: 1.4.2.0
 ---
 
 # DLR-050 -- Hermetic test isolation
@@ -36,7 +36,7 @@ Deep-loop runtime features are shared by multiple workflow modes. Manual validat
 
 - Working directory is repository root.
 - `runtime/` source tree is present.
-- Feature catalog entry exists at `feature-catalog/testing/hermetic-test-isolation.md`.
+- Feature catalog entry exists at `references/feature-catalog-testing.md#hermetic-test-isolation`.
 
 ### Prompt
 
@@ -91,7 +91,7 @@ Hermetic test isolation matches the documented current reality, the source ancho
 
 - Group: Testing
 - Playbook ID: DLR-050
-- Feature catalog entry: `feature-catalog/testing/hermetic-test-isolation.md`
+- Feature catalog entry: `references/feature-catalog-testing.md#hermetic-test-isolation`
 - Scenario file path: `manual-testing-playbook/testing/hermetic-test-isolation.md`
 - Canonical root source: `manual-testing-playbook/manual-testing-playbook.md`
 - Source phase: `specs/system-deep-loop/z_archive/024-deep-loop-improved/007-testing/001-hermetic-test-isolation`

@@ -7,7 +7,7 @@ trigger_phrases:
   - "mode append gateway flow"
   - "deep-loop package topology"
 importance_tier: "important"
-version: 1.0.9.0
+version: 1.0.10.0
 ---
 
 # Architecture: system-deep-loop
@@ -77,7 +77,7 @@ system-deep-loop/
 │   ├── references/              # Graph schema, state format, script contract
 │   └── tests/                   # unit, integration, stress, lifecycle, fixtures
 ├── benchmark/                   # Benchmark reports
-├── feature-catalog/             # Feature inventory
+├── references/                  # Feature inventory: feature-catalog.md and its category files
 ├── manual-testing-playbook/     # Operator scenarios
 └── changelog/                   # Versioned changelogs
 ```
@@ -163,5 +163,5 @@ Its facts rules also hold the docs to the code: the wiring rule behind `--wiring
 - [ROUTER.md](./ROUTER.md): Stage-two leaf router
 - [runtime/README.md](./runtime/README.md): Runtime surface
 - [runtime/references/integration-points.md](./runtime/references/integration-points.md): Consumers and call shapes
-- [feature-catalog/](./feature-catalog/): Feature inventory
+- [references/feature-catalog.md](./references/feature-catalog.md): Feature inventory
 - [manual-testing-playbook/](./manual-testing-playbook/): Operator scenarios

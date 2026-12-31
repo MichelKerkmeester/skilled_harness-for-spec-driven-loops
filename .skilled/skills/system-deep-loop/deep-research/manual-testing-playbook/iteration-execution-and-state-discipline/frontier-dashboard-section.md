@@ -1,7 +1,7 @@
 ---
 title: "DR-076 -- Frontier dashboard section on expansive runs only"
 description: "This scenario validates that the research dashboard shows a 6B. FRONTIER section with the frontier size, pruned count, revisits and band budget on an expansive run, and leaves it out of a default run, for `DR-076`."
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # DR-076 -- Frontier dashboard section on expansive runs only
@@ -94,4 +94,4 @@ Command 1 prints `Tests  1 passed` with the rest of the file skipped, and the ca
 - Playbook ID: DR-076
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `iteration-execution-and-state-discipline/frontier-dashboard-section.md`
-- Feature catalog status: `feature-catalog/convergence/expansive-depth-mode.md` covers the dashboard section in its Budget And Dashboard section.
+- Feature catalog status: `references/feature-catalog-convergence.md#expansive-depth-mode---depth-modeexpansive` covers the dashboard section in its Budget And Dashboard section.

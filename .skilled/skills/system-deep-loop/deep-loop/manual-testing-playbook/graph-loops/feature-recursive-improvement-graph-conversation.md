@@ -1,7 +1,7 @@
 ---
 title: "DLM-017 -- Feature recursive improvement graph"
 description: "This scenario validates two chained improvement generations measured against deterministic work units."
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # DLM-017 -- Feature recursive improvement graph
@@ -142,7 +142,7 @@ Review result.json, checkpoints.tsv, every turn's screen.txt, history.txt and ch
 | File | Role |
 |---|---|
 | ../manual-testing-playbook.md | Root playbook and operator guidance |
-| ../../../feature-catalog/loop-mode/loop-mode.md | Deep-loop feature contract |
+| ../../../references/feature-catalog-deep-loop-mode-classification.md#loop-mode-deeploop | Deep-loop feature contract |
 
 ### Implementation And Test Anchors
 

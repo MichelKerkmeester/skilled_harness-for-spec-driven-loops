@@ -1,7 +1,7 @@
 ---
 title: "DLR-054 -- Torn-tail recovery marker ordering"
 description: "Manual validation scenario for Torn-tail recovery marker ordering in the runtime/ skill."
-version: 1.4.2.0
+version: 1.4.3.0
 ---
 
 # DLR-054 -- Torn-tail recovery marker ordering
@@ -36,7 +36,7 @@ Deep-loop runtime features are shared by multiple workflow modes. Manual validat
 
 - Working directory is repository root.
 - `runtime/` source tree is present.
-- Feature catalog entry exists at `feature-catalog/state-safety/torn-tail-recovery-marker-ordering.md`.
+- Feature catalog entry exists at `references/feature-catalog-state-safety.md#torn-tail-recovery-marker-ordering`.
 
 ### Prompt
 
@@ -92,7 +92,7 @@ Torn-tail recovery marker ordering matches the documented current reality, the s
 
 - Group: State safety
 - Playbook ID: DLR-054
-- Feature catalog entry: `feature-catalog/state-safety/torn-tail-recovery-marker-ordering.md`
+- Feature catalog entry: `references/feature-catalog-state-safety.md#torn-tail-recovery-marker-ordering`
 - Scenario file path: `manual-testing-playbook/state-safety/torn-tail-recovery-marker-ordering.md`
 - Canonical root source: `manual-testing-playbook/manual-testing-playbook.md`
 - Source phase: `specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/005-blocker-closeout/004-durable-write-boundaries`

@@ -1,7 +1,7 @@
 ---
 title: "DRV-026 -- Review verdict determines post-review workflow"
 description: "Verify that FAIL routes to /speckit:plan, CONDITIONAL routes to /speckit:plan, and PASS routes to /create:changelog with hasAdvisories metadata."
-version: 1.11.1.0
+version: 1.11.2.0
 ---
 
 # DRV-026 -- Review verdict determines post-review workflow
@@ -65,7 +65,7 @@ Privilege the quick reference verdict table as the canonical routing contract an
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page, integrated review protocol, and scenario summary |
-| `feature-catalog/` | No dedicated feature catalog exists yet for `deep-review`, use the live docs below as the implementation contract |
+| `references/feature-catalog.md` | No dedicated feature catalog exists yet for `deep-review`, use the live docs below as the implementation contract |
 
 ### IMPLEMENTATION AND RUNTIME ANCHORS
 
@@ -85,4 +85,4 @@ Privilege the quick reference verdict table as the canonical routing contract an
 - Playbook ID: DRV-026
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `synthesis-save-and-guardrails/review-verdict-determines-post-review-workflow.md`
-- Feature catalog status: `feature-catalog/` exists under `.skilled/skills/system-deep-loop/deep-review/`; this scenario does not currently cite a specific catalog entry.
+- Feature catalog status: `references/feature-catalog.md` exists under `.skilled/skills/system-deep-loop/deep-review/`; this scenario does not currently cite a specific catalog entry.

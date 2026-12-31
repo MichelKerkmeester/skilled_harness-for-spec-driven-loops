@@ -1,7 +1,7 @@
 ---
 title: "DLM-030 -- A repeated failure is reported as a stall"
 description: "This scenario validates the stored failure signature and the stall entry status reports when two failed rows share one normalized output."
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # DLM-030 -- A repeated failure is reported as a stall
@@ -119,8 +119,8 @@ Capture the fixture files, both failed rows, the status JSON line and every exit
 | File | Role |
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
-| [status-command.md](../../feature-catalog/runner-commands/status-command.md) | Feature-catalog entry for the status fields |
-| [record-command.md](../../feature-catalog/runner-commands/record-command.md) | Feature-catalog entry for the failed run row |
+| [Status command](../../references/feature-catalog-runner-commands-running-items.md#status-command) | Feature-catalog entry for the status fields |
+| [Record command](../../references/feature-catalog-runner-commands-running-items.md#record-command) | Feature-catalog entry for the failed run row |
 
 ### Implementation And Test Anchors
 

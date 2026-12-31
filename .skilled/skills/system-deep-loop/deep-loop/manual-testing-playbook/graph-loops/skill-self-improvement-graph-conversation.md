@@ -1,7 +1,7 @@
 ---
 title: "DLM-016 -- Skill self-improvement graph"
 description: "This scenario validates a five-item skill improvement chain with a saved baseline score."
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # DLM-016 -- Skill self-improvement graph
@@ -143,7 +143,7 @@ Review result.json, checkpoints.tsv, every turn's screen.txt, history.txt and ch
 | File | Role |
 |---|---|
 | ../manual-testing-playbook.md | Root playbook and operator guidance |
-| ../../../feature-catalog/loop-mode/loop-mode.md | Deep-loop feature contract |
+| ../../../references/feature-catalog-deep-loop-mode-classification.md#loop-mode-deeploop | Deep-loop feature contract |
 
 ### Implementation And Test Anchors
 

@@ -1,7 +1,7 @@
 ---
 title: "DLM-010 -- Auto mode asks for a missing situation"
 description: "This scenario validates the mandatory input gate for /deep:loop:auto when no situation is supplied, the checked loop drafted after the reply and the pin that follows the check."
-version: 1.1.2.0
+version: 1.1.3.0
 ---
 
 # DLM-010 -- Auto mode asks for a missing situation
@@ -146,7 +146,7 @@ Review the runtime's `result.json`, `checkpoints.tsv`, both turns' `screen.txt`,
 | File | Role |
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page, review protocol and orchestration guide |
-| [loop-mode.md](../../../feature-catalog/loop-mode/loop-mode.md) | Hub feature-catalog entry for the loop mode |
+| [Loop Mode (/deep:loop)](../../../references/feature-catalog-deep-loop-mode-classification.md#loop-mode-deeploop) | Hub feature-catalog entry for the loop mode |
 
 ### Implementation And Test Anchors
 

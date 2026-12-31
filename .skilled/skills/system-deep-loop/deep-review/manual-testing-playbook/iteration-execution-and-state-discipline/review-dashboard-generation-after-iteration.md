@@ -1,7 +1,7 @@
 ---
 title: "DRV-013 -- Review dashboard generation after iteration"
 description: "Verify that the review dashboard with Findings Summary, Progress Table, Coverage, and Trend is generated after each iteration."
-version: 1.11.1.0
+version: 1.11.2.0
 ---
 
 # DRV-013 -- Review dashboard generation after iteration
@@ -65,7 +65,7 @@ Compare the dashboard template in assets/ with the reducer render output to veri
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page, integrated review protocol, and scenario summary |
-| `feature-catalog/` | No dedicated feature catalog exists yet for `deep-review`, use the live docs below as the implementation contract |
+| `references/feature-catalog.md` | No dedicated feature catalog exists yet for `deep-review`, use the live docs below as the implementation contract |
 
 ### IMPLEMENTATION AND RUNTIME ANCHORS
 
@@ -84,4 +84,4 @@ Compare the dashboard template in assets/ with the reducer render output to veri
 - Playbook ID: DRV-013
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `iteration-execution-and-state-discipline/review-dashboard-generation-after-iteration.md`
-- Feature catalog status: `feature-catalog/` exists under `.skilled/skills/system-deep-loop/deep-review/`; this scenario does not currently cite a specific catalog entry.
+- Feature catalog status: `references/feature-catalog.md` exists under `.skilled/skills/system-deep-loop/deep-review/`; this scenario does not currently cite a specific catalog entry.

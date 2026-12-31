@@ -1,7 +1,7 @@
 ---
 title: "DRV-081 -- Review pivot waits for a terminal frontier"
 description: "This scenario validates that under the expansive mode the review divergent pivot refuses to run while a frontier node stays open, seeds one revisit direction per closed sub-target the frontier left uncovered and leaves a default run untouched, for `DRV-081`."
-version: 1.13.4.0
+version: 1.13.5.0
 ---
 
 # DRV-081 -- Review pivot waits for a terminal frontier
@@ -80,7 +80,7 @@ Command 1 prints `Tests  5 passed` (the rest of the file skipped). Its five pass
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| `feature-catalog/` | `feature-catalog/loop-lifecycle/expansive-depth-mode.md` covers the `deep-review` expansive depth mode; the implementation anchors below are the contract |
+| `references/feature-catalog.md` | `references/feature-catalog-loop-lifecycle-depth-and-convergence.md#expansive-depth-mode---depth-modeexpansive` covers the `deep-review` expansive depth mode; the implementation anchors below are the contract |
 
 ### Implementation And Test Anchors
 

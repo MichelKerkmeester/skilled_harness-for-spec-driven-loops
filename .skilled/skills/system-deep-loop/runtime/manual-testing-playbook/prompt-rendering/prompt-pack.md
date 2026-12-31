@@ -1,7 +1,7 @@
 ---
 title: "DLR-004 -- Prompt pack"
 description: "Manual validation scenario for Prompt pack in the runtime/ skill."
-version: 1.4.1.0
+version: 1.4.2.0
 ---
 
 # DLR-004 -- Prompt pack
@@ -36,7 +36,7 @@ This feature is a shared runtime primitive. If it drifts, both deep-review and d
 
 - Working directory is repository root.
 - `runtime/` source tree is present.
-- Feature catalog entry exists at `feature-catalog/prompt-rendering/prompt-pack.md`.
+- Feature catalog entry exists at `references/feature-catalog-prompt-rendering.md#prompt-pack`.
 
 ### Prompt
 
@@ -91,7 +91,7 @@ Prompt pack matches the documented current reality, the source anchors are accur
 
 - Group: Prompt rendering
 - Playbook ID: DLR-004
-- Feature catalog entry: `feature-catalog/prompt-rendering/prompt-pack.md`
+- Feature catalog entry: `references/feature-catalog-prompt-rendering.md#prompt-pack`
 - Scenario file path: `manual-testing-playbook/prompt-rendering/prompt-pack.md`
 - Canonical root source: `manual-testing-playbook/manual-testing-playbook.md`
 - Expected verdict mode: GREEN when current tests and source anchors agree

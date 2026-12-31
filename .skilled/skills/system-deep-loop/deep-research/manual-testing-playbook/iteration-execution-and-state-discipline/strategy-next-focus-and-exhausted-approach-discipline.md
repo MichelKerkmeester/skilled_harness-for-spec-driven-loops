@@ -1,7 +1,7 @@
 ---
 title: "DR-009 -- Strategy “Next Focus” and exhausted-approach discipline"
 description: "Verify that the loop honors the strategy file’s Next Focus and avoids approaches marked exhausted or blocked."
-version: 1.14.1.0
+version: 1.14.2.0
 ---
 
 # DR-009 -- Strategy “Next Focus” and exhausted-approach discipline
@@ -65,7 +65,7 @@ If wording differs between docs, privilege the runtime pre-check plus the state-
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page, integrated review protocol, and scenario summary |
-| `feature-catalog/` | No dedicated feature catalog exists yet for `deep-research`; use the live docs below as the implementation contract |
+| `references/feature-catalog.md` | No dedicated feature catalog exists yet for `deep-research`; use the live docs below as the implementation contract |
 
 ### IMPLEMENTATION AND RUNTIME ANCHORS
 
@@ -84,4 +84,4 @@ If wording differs between docs, privilege the runtime pre-check plus the state-
 - Playbook ID: DR-009
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `iteration-execution-and-state-discipline/strategy-next-focus-and-exhausted-approach-discipline.md`
-- Feature catalog status: `feature-catalog/` exists under `.skilled/skills/system-deep-loop/deep-research/`; this scenario does not currently cite a specific catalog entry.
+- Feature catalog status: `references/feature-catalog.md` exists under `.skilled/skills/system-deep-loop/deep-research/`; this scenario does not currently cite a specific catalog entry.

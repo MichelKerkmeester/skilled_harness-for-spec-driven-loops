@@ -1,7 +1,7 @@
 ---
 title: "DR-018 -- JSONL reconstruction from iteration files"
 description: "Verify that missing or unusable JSONL can be reconstructed from `iteration-NNN.md` files."
-version: 1.14.0.15
+version: 1.14.1.0
 ---
 
 # DR-018 -- JSONL reconstruction from iteration files
@@ -65,7 +65,7 @@ Use the detailed state-format reconstruction algorithm as primary truth and trea
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page, integrated review protocol, and scenario summary |
-| `feature-catalog/` | No dedicated feature catalog exists yet for `deep-research`; use the live docs below as the implementation contract |
+| `references/feature-catalog.md` | No dedicated feature catalog exists yet for `deep-research`; use the live docs below as the implementation contract |
 
 ### IMPLEMENTATION AND RUNTIME ANCHORS
 
@@ -84,4 +84,4 @@ Use the detailed state-format reconstruction algorithm as primary truth and trea
 - Playbook ID: DR-018
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `pause-resume-and-fault-tolerance/jsonl-reconstruction-from-iteration-files.md`
-- Feature catalog status: `feature-catalog/` exists under `.skilled/skills/system-deep-loop/deep-research/`; this scenario does not currently cite a specific catalog entry.
+- Feature catalog status: `references/feature-catalog.md` exists under `.skilled/skills/system-deep-loop/deep-research/`; this scenario does not currently cite a specific catalog entry.

@@ -1,7 +1,7 @@
 ---
 title: "DLR-013 -- Coverage graph signals"
 description: "Manual validation scenario for Coverage graph signals in the runtime/ skill."
-version: 1.4.0.4
+version: 1.4.1.0
 ---
 
 # DLR-013 -- Coverage graph signals
@@ -36,7 +36,7 @@ Graph state is the convergence evidence layer for deep-review and deep-research.
 
 - Working directory is repository root.
 - `runtime/` source tree is present.
-- Feature catalog entry exists at `feature-catalog/coverage-graph/coverage-graph-signals.md`.
+- Feature catalog entry exists at `references/feature-catalog-coverage-graph.md#coverage-graph-signals`.
 
 ### Prompt
 
@@ -91,7 +91,7 @@ Coverage graph signals matches the documented current reality, the source anchor
 
 - Group: Coverage graph
 - Playbook ID: DLR-013
-- Feature catalog entry: `feature-catalog/coverage-graph/coverage-graph-signals.md`
+- Feature catalog entry: `references/feature-catalog-coverage-graph.md#coverage-graph-signals`
 - Scenario file path: `manual-testing-playbook/coverage-graph/coverage-graph-signals.md`
 - Canonical root source: `manual-testing-playbook/manual-testing-playbook.md`
 - Expected verdict mode: GREEN when current tests and source anchors agree

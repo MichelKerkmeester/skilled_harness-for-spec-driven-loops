@@ -1,7 +1,7 @@
 ---
 title: "DR-005 -- Resume classification from valid prior state"
 description: "Verify that the workflow classifies an existing valid scratch state as resumable before writing new files."
-version: 1.14.1.0
+version: 1.14.2.0
 ---
 
 # DR-005 -- Resume classification from valid prior state
@@ -65,7 +65,7 @@ Verify completed sessions route differently from active resumes and that the wor
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page, integrated review protocol, and scenario summary |
-| `feature-catalog/` | No dedicated feature catalog exists yet for `deep-research`; use the live docs below as the implementation contract |
+| `references/feature-catalog.md` | No dedicated feature catalog exists yet for `deep-research`; use the live docs below as the implementation contract |
 
 ### IMPLEMENTATION AND RUNTIME ANCHORS
 
@@ -83,4 +83,4 @@ Verify completed sessions route differently from active resumes and that the wor
 - Playbook ID: DR-005
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `initialization-and-state-setup/resume-classification-from-valid-prior-state.md`
-- Feature catalog status: `feature-catalog/` exists under `.skilled/skills/system-deep-loop/deep-research/`; this scenario does not currently cite a specific catalog entry.
+- Feature catalog status: `references/feature-catalog.md` exists under `.skilled/skills/system-deep-loop/deep-research/`; this scenario does not currently cite a specific catalog entry.

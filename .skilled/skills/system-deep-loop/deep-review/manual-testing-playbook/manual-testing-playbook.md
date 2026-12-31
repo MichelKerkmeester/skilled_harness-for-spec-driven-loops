@@ -1,7 +1,7 @@
 ---
 title: "deep-review: Manual Testing Playbook"
 description: "Operator-facing reference combining the manual testing directory, integrated review protocol, orchestration guidance, and per-scenario validation files for the deep-review skill."
-version: 1.13.23.0
+version: 1.13.24.0
 ---
 
 # deep-review: Manual Testing Playbook
@@ -857,7 +857,7 @@ Automated coverage for `deep-review` lives in the deep-loop runtime test tree an
 
 ## 14. FEATURE CATALOG CROSS-REFERENCE INDEX
 
-The deep-review feature catalog is at [`../feature-catalog/feature-catalog.md`](../feature-catalog/feature-catalog.md). Use the live source anchors inside each per-feature file as the canonical implementation cross-reference surface.
+The deep-review feature catalog is at [`../references/feature-catalog.md`](../references/feature-catalog.md). Use the live source anchors inside each per-feature file as the canonical implementation cross-reference surface.
 
 ### ENTRY POINTS AND MODES
 

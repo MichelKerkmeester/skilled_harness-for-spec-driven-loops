@@ -1,7 +1,7 @@
 ---
 title: "DR-068 -- Expansive depth flag and default byte identity"
 description: "This scenario validates that --depth-mode defaults to default, that a default run matches the pre-change baseline byte for byte and that only the expansive-only agent paragraph differs on CLI lineage prompts, for `DR-068`."
-version: 1.16.7.0
+version: 1.16.8.0
 ---
 
 # DR-068 -- Expansive depth flag and default byte identity
@@ -102,4 +102,4 @@ Command 1 prints three lines: the argument hint, the preflight `depth_mode` bind
 - Playbook ID: DR-068
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `entry-points-and-modes/expansive-depth-flag-and-default-identity.md`
-- Feature catalog status: `feature-catalog/convergence/expansive-depth-mode.md` covers the expansive depth mode.
+- Feature catalog status: `references/feature-catalog-convergence.md#expansive-depth-mode---depth-modeexpansive` covers the expansive depth mode.

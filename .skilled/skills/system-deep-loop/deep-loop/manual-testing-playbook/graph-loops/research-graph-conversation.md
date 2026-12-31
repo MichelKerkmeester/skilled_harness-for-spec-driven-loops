@@ -1,7 +1,7 @@
 ---
 title: "DLM-014 -- Research graph loop"
 description: "This scenario validates three independent source note items feeding a synthesis item."
-version: 1.1.2.0
+version: 1.1.3.0
 ---
 
 # DLM-014 -- Research graph loop
@@ -141,7 +141,7 @@ Review result.json, checkpoints.tsv, every turn's screen.txt, history.txt and ch
 | File | Role |
 |---|---|
 | ../manual-testing-playbook.md | Root playbook and operator guidance |
-| ../../../feature-catalog/loop-mode/loop-mode.md | Deep-loop feature contract |
+| ../../../references/feature-catalog-deep-loop-mode-classification.md#loop-mode-deeploop | Deep-loop feature contract |
 
 ### Implementation And Test Anchors
 

@@ -1,7 +1,7 @@
 ---
 title: "DLR-066 -- Fan-out sizes each expansive lineage from its seed share"
 description: "This scenario validates that under expansive depth a fan-out lineage with no matrix iterations is sized from its own seed share, that a lineage dealt no seed node runs at its loop default, and that the stderr notes name each budget and warn when lineages outnumber the open seeds, for `DLR-066`."
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # DLR-066 -- Fan-out sizes each expansive lineage from its seed share
@@ -95,4 +95,4 @@ Command 1 prints `Tests  6 passed` with the rest of the file skipped. The cases 
 - Playbook ID: DLR-066
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `fanout/fanout-expansive-lineage-budget.md`
-- Feature catalog status: `feature-catalog/fanout/fanout-run.md` covers the lineage budget.
+- Feature catalog status: `references/feature-catalog-fanout-run.md` covers the lineage budget.

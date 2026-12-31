@@ -1,7 +1,7 @@
 ---
 title: "DR-014 -- Stuck recovery widens focus and continues"
 description: "Verify that stuck detection triggers a recovery path that widens focus before giving up."
-version: 1.14.1.0
+version: 1.14.2.0
 ---
 
 # DR-014 -- Stuck recovery widens focus and continues
@@ -65,7 +65,7 @@ Check the convergence reference and loop protocol together because one defines t
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page, integrated review protocol, and scenario summary |
-| `feature-catalog/` | No dedicated feature catalog exists yet for `deep-research`; use the live docs below as the implementation contract |
+| `references/feature-catalog.md` | No dedicated feature catalog exists yet for `deep-research`; use the live docs below as the implementation contract |
 
 ### IMPLEMENTATION AND RUNTIME ANCHORS
 
@@ -84,4 +84,4 @@ Check the convergence reference and loop protocol together because one defines t
 - Playbook ID: DR-014
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `convergence-and-recovery/stuck-recovery-widens-focus-and-continues.md`
-- Feature catalog status: `feature-catalog/` exists under `.skilled/skills/system-deep-loop/deep-research/`; this scenario does not currently cite a specific catalog entry.
+- Feature catalog status: `references/feature-catalog.md` exists under `.skilled/skills/system-deep-loop/deep-research/`; this scenario does not currently cite a specific catalog entry.

@@ -1,7 +1,7 @@
 ---
 title: "DLM-001 -- Contract shape acceptance and refusal"
 description: "This scenario validates the loop contract checker for list, rotation and graph shapes and its refusal of a repeat line on a list shape."
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # DLM-001 -- Contract shape acceptance and refusal
@@ -187,7 +187,7 @@ Capture the full command transcript, the four printed JSON lines and the four `e
 | File | Role |
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page, review protocol and orchestration guide |
-| [loop-mode.md](../../../feature-catalog/loop-mode/loop-mode.md) | Hub feature-catalog entry for the loop mode |
+| [Loop Mode (/deep:loop)](../../../references/feature-catalog-deep-loop-mode-classification.md#loop-mode-deeploop) | Hub feature-catalog entry for the loop mode |
 
 ### Implementation And Test Anchors
 

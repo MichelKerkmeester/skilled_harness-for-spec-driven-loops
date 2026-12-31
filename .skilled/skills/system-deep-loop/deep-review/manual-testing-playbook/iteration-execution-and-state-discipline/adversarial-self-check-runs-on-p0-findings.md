@@ -1,7 +1,7 @@
 ---
 title: "DRV-012 -- Adversarial self-check runs on P0 findings"
 description: "Verify that the Hunter/Skeptic/Referee adversarial self-check runs on P0 candidates before recording them as confirmed findings, and that a distinct verifier, the refutation pass and an optional reproduction follow the same claim path."
-version: 1.11.3.0
+version: 1.11.4.0
 ---
 
 # DRV-012 -- Adversarial self-check runs on P0 findings
@@ -72,7 +72,7 @@ If the agent definition lacks explicit Hunter/Skeptic/Referee roles, check wheth
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page, integrated review protocol, and scenario summary |
-| `feature-catalog/` | No dedicated feature catalog exists yet for `deep-review`, use the live docs below as the implementation contract |
+| `references/feature-catalog.md` | No dedicated feature catalog exists yet for `deep-review`, use the live docs below as the implementation contract |
 
 ### IMPLEMENTATION AND RUNTIME ANCHORS
 
@@ -100,4 +100,4 @@ If the agent definition lacks explicit Hunter/Skeptic/Referee roles, check wheth
 - Playbook ID: DRV-012
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `iteration-execution-and-state-discipline/adversarial-self-check-runs-on-p0-findings.md`
-- Feature catalog status: `feature-catalog/` exists under `.skilled/skills/system-deep-loop/deep-review/`; this scenario does not currently cite a specific catalog entry.
+- Feature catalog status: `references/feature-catalog.md` exists under `.skilled/skills/system-deep-loop/deep-review/`; this scenario does not currently cite a specific catalog entry.

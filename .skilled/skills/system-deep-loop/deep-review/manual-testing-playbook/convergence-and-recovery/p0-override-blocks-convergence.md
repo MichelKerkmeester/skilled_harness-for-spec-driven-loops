@@ -1,7 +1,7 @@
 ---
 title: "DRV-017 -- P0 override blocks convergence"
 description: "Verify that a new P0 finding sets newFindingsRatio >= 0.50, blocking convergence regardless of other signals."
-version: 1.11.1.0
+version: 1.11.2.0
 ---
 
 # DRV-017 -- P0 override blocks convergence
@@ -65,7 +65,7 @@ Privilege the convergence reference for the exact P0 override rule and verify it
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page, integrated review protocol, and scenario summary |
-| `feature-catalog/` | No dedicated feature catalog exists yet for `deep-review`, use the live docs below as the implementation contract |
+| `references/feature-catalog.md` | No dedicated feature catalog exists yet for `deep-review`, use the live docs below as the implementation contract |
 
 ### IMPLEMENTATION AND RUNTIME ANCHORS
 
@@ -85,4 +85,4 @@ Privilege the convergence reference for the exact P0 override rule and verify it
 - Playbook ID: DRV-017
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `convergence-and-recovery/p0-override-blocks-convergence.md`
-- Feature catalog status: `feature-catalog/` exists under `.skilled/skills/system-deep-loop/deep-review/`; this scenario does not currently cite a specific catalog entry.
+- Feature catalog status: `references/feature-catalog.md` exists under `.skilled/skills/system-deep-loop/deep-review/`; this scenario does not currently cite a specific catalog entry.
