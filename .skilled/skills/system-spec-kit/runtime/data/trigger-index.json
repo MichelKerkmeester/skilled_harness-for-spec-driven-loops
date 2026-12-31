@@ -1,5 +1,5 @@
 {
-  "manifestHash": "e2fdae278b4cbfc66b1e22df2c2ac77e93cf930a948d60ddb05ca445f7482f4e",
+  "manifestHash": "7aa463d391442ef068dbb06d94786c89dbde612ada92b832f56e0145f7b73ec6",
   "normalization": {
     "case": "lower",
     "maxPhraseLength": 120,
@@ -17083,6 +17083,7 @@
     "bcd6418c62": ".skilled/skills/system-cli-orchestration/cli-opencode/changelog/v1.5.1.0.md",
     "bcd6c91ec4": ".skilled/skills/system-cli-orchestration/cli-opencode/changelog/v1.3.15.3.md",
     "bcd7b44426": ".skilled/skills/system-skilled-bots/changelog/v1.17.0.0.md",
+    "bcd90d4e51": ".skilled/skills/system-skilled-bots/skilled-bot-execution/feature-catalog/runs/run-guards.md",
     "bcda1d7a6f": "specs/agents-md/instruction-surface-integrity/004-doctor-agents-md/001-doctor-agents-md/005-verification-and-docs/spec.md",
     "bcdcbf2816": "specs/system-speckit/runtime-and-release/001-system-speckit-v4/017-memory-database-decommission/003-spec-memory-server-removal/spec.md",
     "bce11ae8e8": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/003-mcp-config-rollout/plan.md",
@@ -41929,6 +41930,9 @@
     "bot creation inventory": [
       "4fe397c8ec"
     ],
+    "bot cursor": [
+      "bcd90d4e51"
+    ],
     "bot definition": [
       "924842332f"
     ],
@@ -48139,6 +48143,9 @@
     ],
     "child write bar": [
       "4a6d5e62f7"
+    ],
+    "child write refused": [
+      "bcd90d4e51"
     ],
     "child write refused cloud": [
       "edc8aa4c5e"
@@ -114740,6 +114747,9 @@
     "outlier identification": [
       "cab62855a1"
     ],
+    "output cap": [
+      "bcd90d4e51"
+    ],
     "output contract layer": [
       "eec796b5cb"
     ],
@@ -139538,6 +139548,9 @@
     "retry throughput env knob": [
       "fa56a8b364"
     ],
+    "retry timeout": [
+      "bcd90d4e51"
+    ],
     "reunification with deep loop runtime": [
       "27a0aba0fc"
     ],
@@ -143244,6 +143257,9 @@
     ],
     "run folder schema": [
       "919234423a"
+    ],
+    "run guards": [
+      "bcd90d4e51"
     ],
     "run history shows resume lineage": [
       "e230beec77"
@@ -166029,6 +166045,9 @@
     ],
     "stuck escalation format": [
       "c0002f074a"
+    ],
+    "stuck judge": [
+      "bcd90d4e51"
     ],
     "stuck loop judge": [
       "ded22ec4aa"

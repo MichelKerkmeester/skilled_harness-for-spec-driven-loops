@@ -1,11 +1,11 @@
 {
   "counts": {
     "duplicate-phrase": 52,
-    "missing-frontmatter": 7557,
-    "ok": 23083,
+    "missing-frontmatter": 7569,
+    "ok": 23084,
     "valid-empty-list": 1574
   },
-  "documentsScanned": 32266,
+  "documentsScanned": 32279,
   "ignoredMalformedDocuments": 0,
   "ignoredPaths": [
     {
@@ -17,7 +17,7 @@
     "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/012-mcp-chrome-devtools-readme/context/seats/iter-002/deepseek.extracted.md"
   ],
   "malformedDocuments": 0,
-  "manifestHash": "e2fdae278b4cbfc66b1e22df2c2ac77e93cf930a948d60ddb05ca445f7482f4e",
+  "manifestHash": "7aa463d391442ef068dbb06d94786c89dbde612ada92b832f56e0145f7b73ec6",
   "parserVersion": "1.0.0",
   "phraseQuality": {
     "documents": {
@@ -35,7 +35,7 @@
       "folder-token-fallback": 28,
       "generic-workflow-word": 3,
       "numeric-only": 27,
-      "ok": 49748,
+      "ok": 49754,
       "prose-sentence": 24,
       "single-token": 151,
       "stop-word-only": 1,
@@ -33022,6 +33022,12 @@
     {
       "category": "missing-frontmatter",
       "line": 2,
+      "path": ".skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/conversations/chat-searches-its-own-older-lines.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
       "path": ".skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/conversations/chat-to-busy-bot-waits.md",
       "reason": "no trigger_phrases key in frontmatter"
     },
@@ -33112,7 +33118,19 @@
     {
       "category": "missing-frontmatter",
       "line": 2,
+      "path": ".skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/manual-run/person-runs-bot-answers-sees-end.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
       "path": ".skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/manual-run/quarantined-resume-requeued.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
+      "path": ".skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/manual-run/resumed-run-knows-what-was-done.md",
       "reason": "no trigger_phrases key in frontmatter"
     },
     {
@@ -33190,6 +33208,24 @@
     {
       "category": "missing-frontmatter",
       "line": 2,
+      "path": ".skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/run-control/answer-hold-delays-resume.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
+      "path": ".skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/run-control/answer-several-with-answers-flag.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
+      "path": ".skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/run-control/answer-take-back.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
       "path": ".skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/run-control/answered-run-reopens-its-session.md",
       "reason": "no trigger_phrases key in frontmatter"
     },
@@ -33202,7 +33238,19 @@
     {
       "category": "missing-frontmatter",
       "line": 2,
+      "path": ".skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/run-control/cursor-moves-on-completed-runs.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
       "path": ".skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/run-control/drain-lanes-run-bots-side-by-side.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
+      "path": ".skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/run-control/grant-kind-always-asks-refused.md",
       "reason": "no trigger_phrases key in frontmatter"
     },
     {
@@ -33238,6 +33286,12 @@
     {
       "category": "missing-frontmatter",
       "line": 2,
+      "path": ".skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/run-control/output-cap-cuts-long-output.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
       "path": ".skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/run-control/postcheck-decides-the-run.md",
       "reason": "no trigger_phrases key in frontmatter"
     },
@@ -33245,6 +33299,18 @@
       "category": "missing-frontmatter",
       "line": 2,
       "path": ".skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/run-control/provider-outage-waits.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
+      "path": ".skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/run-control/retry-timeout-opt-in.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
+      "path": ".skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/run-control/run-inside-bot-run-refused.md",
       "reason": "no trigger_phrases key in frontmatter"
     },
     {
@@ -33263,6 +33329,12 @@
       "category": "missing-frontmatter",
       "line": 2,
       "path": ".skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/run-control/stop-ends-a-live-run.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
+      "path": ".skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/run-control/stuck-judge-ends-run.md",
       "reason": "no trigger_phrases key in frontmatter"
     },
     {

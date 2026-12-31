@@ -1,5 +1,5 @@
 {
-  "manifestHash": "e2fdae278b4cbfc66b1e22df2c2ac77e93cf930a948d60ddb05ca445f7482f4e",
+  "manifestHash": "7aa463d391442ef068dbb06d94786c89dbde612ada92b832f56e0145f7b73ec6",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -18046,6 +18046,9 @@
     "bot creation inventory": [
       "bot creation inventory"
     ],
+    "bot cursor": [
+      "bot cursor"
+    ],
     "bot definition": [
       "bot definition"
     ],
@@ -24055,6 +24058,9 @@
     ],
     "child write bar": [
       "child-write bar"
+    ],
+    "child write refused": [
+      "child-write-refused"
     ],
     "child write refused cloud": [
       "child-write-refused cloud"
@@ -85785,6 +85791,9 @@
     "outlier identification": [
       "outlier identification"
     ],
+    "output cap": [
+      "output cap"
+    ],
     "output contract layer": [
       "output contract layer"
     ],
@@ -108898,6 +108907,9 @@
     "retry throughput env knob": [
       "retry-throughput env knob"
     ],
+    "retry timeout": [
+      "retry timeout"
+    ],
     "reunification with deep loop runtime": [
       "Reunification with deep-loop-runtime"
     ],
@@ -112368,6 +112380,9 @@
     ],
     "run folder schema": [
       "run folder schema"
+    ],
+    "run guards": [
+      "Run guards"
     ],
     "run history shows resume lineage": [
       "run history shows resume lineage"
@@ -134364,6 +134379,9 @@
     ],
     "stuck escalation format": [
       "stuck escalation format"
+    ],
+    "stuck judge": [
+      "stuck judge"
     ],
     "stuck loop judge": [
       "stuck loop judge"
