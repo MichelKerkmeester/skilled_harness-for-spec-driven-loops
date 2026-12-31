@@ -99,7 +99,7 @@
     "command": "/deep:loop",
     "ownerMode": "loop",
     "description": "Build and run a bounded, verified loop nested in its packet: list, rotation or graph. Modes :auto, :confirm.",
-    "argumentHint": "<situation> [:auto|:confirm] [--spec-folder=PATH] [--max-iterations=N] [--review-executor=<cli kind>] [--review-model=<name>] [--no-review]",
+    "argumentHint": "<situation> [:auto|:confirm] [--spec-folder=PATH] [--max-iterations=N] [--review-executor=<cli kind>] [--review-model=<name>] [--no-review] [--detached] [--lead=one|fresh] [--lead-model=<id>] [--board=live|local|none]",
     "mutating": "mutates",
     "gate3_location": "goal.md, loop.md and loop-state.jsonl in the owning packet",
     "ask_first": [

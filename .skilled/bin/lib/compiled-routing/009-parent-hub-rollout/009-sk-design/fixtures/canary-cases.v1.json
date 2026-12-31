@@ -122,6 +122,24 @@
         "expectedIntents": [],
         "expectedResources": []
       }
+    },
+    {
+      "id": "progress-board-loop",
+      "prompt": "progress board for this loop",
+      "riskSlice": "actor:mutating:single",
+      "expectedAction": "route",
+      "expectedSelectionKind": "single",
+      "expectedModes": [
+        "sk-design-loop-artifact"
+      ],
+      "gold": {
+        "expectedIntents": [
+          "sk-design-loop-artifact"
+        ],
+        "expectedResources": [
+          "sk-design-loop-artifact/references/progress-board.md"
+        ]
+      }
     }
   ]
 }

@@ -2,7 +2,7 @@
 name: system-spec-kit
 description: "Spec-folder workflow + context preservation: Levels 1-3, validation, trigger-index, ripgrep retrieval. Required for file changes."
 allowed-tools: [Bash, Edit, Glob, Grep, Read, Task, Write]
-version: 2.19.10.0
+version: 2.19.11.0
 ---
 
 <!-- Keywords: spec-kit, speckit, documentation-workflow, spec-folder, template-enforcement, context-preservation, progressive-documentation, validation, trigger-index, retrieval-conventions, ripgrep-retrieval, continuity-writer, handover, opencode-goal, goal-plugin, active_goal, session-goal, importance-tiers -->
@@ -94,6 +94,7 @@ A request that writes any file selects it, and so does a create, a save, a resum
 `references/workflows/quick-reference.md` loads first on every invocation as the command surface.
 The intent keywords choose the rest through `RESOURCE_MAP`. A plan, implement or plain write request starts with `references/workflows/spec-authoring-card.md`.
 A request that matches no intent returns `UNKNOWN_FALLBACK` and its checklist rather than a silent default.
+A request in normal words for a progress board over a spec packet routes to `.skilled/skills/sk-design/sk-design-loop-artifact/references/progress-board.md`, which holds the one question and its three answers.
 Read [`ROUTER.md`](./ROUTER.md) before selecting skill-local resources; open only the matched files.
 
 ---

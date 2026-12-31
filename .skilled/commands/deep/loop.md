@@ -1,6 +1,6 @@
 ---
 description: "Build and run a bounded, verified loop in its packet, in chat or detached. Modes :auto, :confirm."
-argument-hint: "<situation> [:auto|:confirm] [--spec-folder=PATH] [--max-iterations=N] [--review-executor=<cli kind>] [--review-model=<name>] [--no-review] [--detached] [--lead=one|fresh] [--lead-model=<id>]"
+argument-hint: "<situation> [:auto|:confirm] [--spec-folder=PATH] [--max-iterations=N] [--review-executor=<cli kind>] [--review-model=<name>] [--no-review] [--detached] [--lead=one|fresh] [--lead-model=<id>] [--board=live|local|none]"
 allowed-tools: Read, Write, Edit, Bash, Grep, Glob, Task
 ---
 
@@ -18,6 +18,7 @@ Thin router for building and running a bounded, verified loop in its owning pack
 - Name the missing reference in the question when a situation arrived but its subject cannot be read, so the operator can supply it or correct it.
 - A new loop needs a round cap from the operator. `--max-iterations=N`, a positive integer, binds `round_cap = N`. Without it, setup asks for the cap, `:auto` included, and never lets the drafter pick one. A resume needs no cap, because the recorded Loop row carries it.
 - Use only `$ARGUMENTS` or the operator's reply as `<situation>`. Never infer it from context, conversation history or open files. A resume binds no new situation: the recorded `goal.md` Loop row and `loop.md` carry the work.
+- `--board=live|local|none` answers the progress board question in advance, so the run never asks it. Without the flag, `node .skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs ask --packet <dir> --starting loop` decides whether a new loop asks, and a resume never asks. A packet without a folder yet has no stored answer, so the question is asked, and the answer is stored once the folder exists. The answer is stored with `node .skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs set --answer live|local|none --packet <dir>`. A missing script means no board and no question. The question and its three choices stand in `.skilled/skills/sk-design/sk-design-loop-artifact/references/progress-board.md`.
 
 ## 1. ROUTER CONTRACT
 

@@ -1,6 +1,6 @@
 ---
 description: "Author or revise a packet goal.md: top-level, phase-parent, child, retrofit, phase-add, amend. :auto/:confirm."
-argument-hint: "<packet path> [top-level|phase-parent|child|retrofit|phase-add|amend] [:auto|:confirm]"
+argument-hint: "<packet path> [top-level|phase-parent|child|retrofit|phase-add|amend] [:auto|:confirm] [--board=live|local|none]"
 allowed-tools: Read, Write, Edit, Bash, Grep, Glob
 ---
 
@@ -18,6 +18,7 @@ This command is a thin router. It separates execution routing from user-facing p
 4. Resolve `operation` from the six tokens `top-level`, `phase-parent`, `child`, `retrofit`, `phase-add`, `amend`. When no token is present, derive it from the packet's own files through the mode's routing decisions and record it; never infer it from unrelated conversation context.
 5. A request to set, bind or resend a session objective is not missing input. Route it away per section 3 and write no goal file.
 6. Accept `packet_path` only when it names an existing spec packet directory that holds `spec.md` and whose real path, with symlinks resolved, stays inside its workspace: the nearest directory above it that holds `.git` or `.skilled/skills`. Refuse any other path before reading from it.
+7. `--board=live|local|none` answers the progress board question in advance, so the run never asks it. Without the flag, `node .skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs ask --packet <dir> --starting parent-goal` decides whether to ask: the question applies to the operations phase-parent and phase-add, and to retrofit or amend of a phase parent, and never to a single goal. A packet without a folder yet has no stored answer, so the question is asked, and the answer is stored once the folder exists. The answer is stored with `node .skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs set --answer live|local|none --packet <dir>`. A missing script means no board and no question. The question and its three choices stand in `.skilled/skills/sk-design/sk-design-loop-artifact/references/progress-board.md`.
 
 | Field | Required | Source |
 |---|---:|---|

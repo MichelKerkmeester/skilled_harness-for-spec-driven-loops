@@ -3,7 +3,7 @@
     "command": "/speckit:plan",
     "ownerMode": "system-spec-kit",
     "description": "Planning workflow, 7 steps: spec through plan only. Modes :auto, :confirm, :autopilot; :with-* modifiers.",
-    "argumentHint": "<feature-description> [:auto|:confirm|:autopilot|:unattended|--unattended] [:with-context] [:with-phases] [--level=N]",
+    "argumentHint": "<feature-description> [:auto|:confirm|:autopilot|:unattended|--unattended] [:with-context] [:with-phases] [--level=N] [--board=live|local|none]",
     "mutating": "mutates",
     "gate3_location": "spec documents inside the bound spec folder",
     "userIntent": {
@@ -53,7 +53,7 @@
     "command": "/speckit:implement",
     "ownerMode": "system-spec-kit",
     "description": "Implementation workflow, 9 steps: execute pre-planned work from plan.md. Modes :auto, :confirm, :autopilot.",
-    "argumentHint": "<spec-folder> [:auto|:confirm|:autopilot|:unattended|--unattended] [--phase-folder=PATH]",
+    "argumentHint": "<spec-folder> [:auto|:confirm|:autopilot|:unattended|--unattended] [--phase-folder=PATH] [--board=live|local|none]",
     "mutating": "mutates",
     "gate3_location": "tracked code and spec documents under the bound spec folder",
     "userIntent": {
@@ -103,7 +103,7 @@
     "command": "/speckit:complete",
     "ownerMode": "system-spec-kit",
     "description": "End-to-end SpecKit workflow, 13 steps. Modes :auto, :confirm, :autopilot; :with-* workflow modifiers.",
-    "argumentHint": "<feature-description> [:auto|:confirm|:autopilot|:unattended|--unattended] [:with-research] [:with-context] [:with-phases]",
+    "argumentHint": "<feature-description> [:auto|:confirm|:autopilot|:unattended|--unattended] [:with-research] [:with-context] [:with-phases] [--board=live|local|none]",
     "mutating": "mutates",
     "gate3_location": "tracked code and spec documents under the bound spec folder",
     "userIntent": {

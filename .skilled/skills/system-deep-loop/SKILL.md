@@ -1,6 +1,6 @@
 ---
 name: system-deep-loop
-version: 2.3.21.0
+version: 2.3.22.0
 description: "Routes research, review and loop modes through registry-selected packets."
 allowed-tools: [Read, Write, Edit, Bash, Grep, Glob, Task, WebFetch]
 ---
@@ -19,6 +19,7 @@ Each active mode keeps its own contract in its packet. The hub only routes by `w
 **Version authority.** This file's `version` frontmatter is the hub's release version and matches the newest entry under `changelog/`; `description.json`, `mode-registry.json` and `hub-router.json` carry the same value, so every hub-root JSON routing file states the same release; `ROUTER.md` keeps its own document version.
 
 Use `/deep:loop` for a bounded, verified workflow loop. Use `@context` for one-shot retrieval. Use `/deep:research` for iterative investigation with a bounded context snapshot and `/deep:review` for iterative audit with a bounded review snapshot. Use `/speckit:plan` for implementation planning. Use `/doctor:deep-loop` to diagnose a run whose coverage graph or convergence looks wrong.
+A request in normal words for a progress board over a loop or its packet routes to `.skilled/skills/sk-design/sk-design-loop-artifact/references/progress-board.md`, which holds the one question and its three answers.
 
 ---
 

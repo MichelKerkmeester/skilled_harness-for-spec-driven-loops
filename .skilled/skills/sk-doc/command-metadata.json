@@ -445,7 +445,7 @@
     "command": "/create:goal",
     "ownerMode": "sk-create-goal",
     "description": "Author or revise a packet goal.md: top-level, phase-parent, child, retrofit, phase-add, amend. :auto/:confirm.",
-    "argumentHint": "<packet path> [top-level|phase-parent|child|retrofit|phase-add|amend] [:auto|:confirm]",
+    "argumentHint": "<packet path> [top-level|phase-parent|child|retrofit|phase-add|amend] [:auto|:confirm] [--board=live|local|none]",
     "mutating": "mutates",
     "gate3_location": "a goal.md inside the spec packet the user names",
     "userIntent": {

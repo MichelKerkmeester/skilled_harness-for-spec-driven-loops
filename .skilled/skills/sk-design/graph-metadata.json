@@ -34,7 +34,8 @@
     "design-knowledge",
     "flowchart",
     "diagram",
-    "chart"
+    "chart",
+    "progress-board"
   ],
   "intent_signals": [
     "design tokens",
@@ -165,7 +166,14 @@
     "flowchart of",
     "diagram of",
     "chart of",
-    "/design:extract"
+    "/design:extract",
+    "progress board",
+    "progress board for this loop",
+    "make a progress board",
+    "update the progress board",
+    "progress board of this packet",
+    "board for this loop",
+    "goal phases"
   ],
   "derived": {
     "trigger_phrases": [
@@ -182,7 +190,8 @@
       "create diagram",
       "ascii flowchart",
       "mermaid diagram",
-      "drawio diagram"
+      "drawio diagram",
+      "progress board"
     ],
     "key_topics": [
       "sk-design",
@@ -191,7 +200,8 @@
       "css-extraction",
       "design-tokens",
       "chart-forms",
-      "diagrams"
+      "diagrams",
+      "progress-board"
     ],
     "intent_signals": [
       "extract design tokens",
@@ -219,7 +229,7 @@
     "source_docs": [
       "SKILL.md"
     ],
-    "causal_summary": "sk-design is a design parent hub with three modes. sk-design-md-generator measures a live surface's real CSS into a validated Style Reference DESIGN.md. sk-design-chart picks the chart form that answers a reader's question and builds it as one self-contained HTML file. sk-design-diagram builds flowcharts and text, HTML, SVG, Mermaid and draw.io diagrams. Deciding UI values and reviewing a screen belong to sk-code's frontend surface.",
+    "causal_summary": "sk-design is a design parent hub with four modes. sk-design-md-generator measures a live surface's real CSS into a validated Style Reference DESIGN.md. sk-design-chart picks the chart form that answers a reader's question and builds it as one self-contained HTML file. sk-design-diagram builds flowcharts and text, HTML, SVG, Mermaid and draw.io diagrams. sk-design-loop-artifact builds a progress board for a loop or goal packet from the work's own records. Deciding UI values and reviewing a screen belong to sk-code's frontend surface.",
     "created_at": "2026-08-28T03:53:58.666360+00:00",
     "last_updated_at": "2026-11-05T00:00:00Z",
     "sanitizer_version": "sanitizeSkillLabel:v2"
@@ -323,6 +333,13 @@
     "chart palette",
     "chart's palette",
     "restyle this chart",
-    "restyle the chart"
+    "restyle the chart",
+    "progress board",
+    "progress board for this loop",
+    "make a progress board",
+    "update the progress board",
+    "progress board of this packet",
+    "board for this loop",
+    "goal phases"
   ]
 }

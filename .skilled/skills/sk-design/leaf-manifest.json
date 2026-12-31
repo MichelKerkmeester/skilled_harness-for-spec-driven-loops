@@ -153,6 +153,23 @@
     },
     {
       "leaves": [
+        "assets/notes.schema.json",
+        "assets/system/parts/decisions.html",
+        "assets/system/parts/frame.html",
+        "assets/system/parts/kanban.html",
+        "assets/system/parts/lists.html",
+        "assets/system/parts/overview.html",
+        "assets/system/parts/panel.html",
+        "assets/system/parts/roadmap.html",
+        "assets/system/shell.html",
+        "assets/system/tokens.css",
+        "references/progress-board.md"
+      ],
+      "packet": "sk-design-loop-artifact",
+      "workflowMode": "sk-design-loop-artifact"
+    },
+    {
+      "leaves": [
         "assets/cardinal-rules-card.md",
         "assets/design-md-prompt-template.md",
         "assets/source-of-truth-router-card.md",

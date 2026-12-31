@@ -1,0 +1,110 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Board notes",
+  "description": "The notes of a progress board, stored in board-notes.json beside board.json. Ignored by git.",
+  "type": "object",
+  "required": ["title", "now", "purpose", "items", "other", "need", "made", "found", "published"],
+  "properties": {
+    "title": {
+      "type": ["string", "null"],
+      "description": "The board title. Null takes the title from the spec of the owner."
+    },
+    "now": {
+      "type": ["string", "null"],
+      "description": "What the work is doing now."
+    },
+    "purpose": {
+      "type": ["string", "null"],
+      "description": "Why the work exists."
+    },
+    "items": {
+      "type": "object",
+      "description": "Notes per item id, keyed by the id the board gives the item.",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["note"],
+        "properties": {
+          "note": {
+            "type": "string",
+            "description": "The note of the item."
+          },
+          "title": {
+            "type": ["string", "null"],
+            "description": "A title that replaces the one from the records."
+          },
+          "phase": {
+            "type": ["string", "null"],
+            "description": "The folder name of a phase this loop item decides together with."
+          }
+        }
+      }
+    },
+    "other": {
+      "type": "array",
+      "description": "Work beside the phases and loops.",
+      "items": {
+        "type": "object",
+        "required": ["title", "state", "note"],
+        "properties": {
+          "title": { "type": "string" },
+          "kind": { "type": ["string", "null"] },
+          "state": { "enum": ["open", "running", "review", "done"] },
+          "note": { "type": "string" },
+          "evidence": {
+            "type": ["string", "null"],
+            "description": "The proof of a done entry. Required when the state is done."
+          },
+          "at": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "need": {
+      "type": "array",
+      "description": "Questions that wait for an answer.",
+      "items": {
+        "type": "object",
+        "required": ["title", "detail"],
+        "properties": {
+          "title": { "type": "string" },
+          "group": { "type": ["string", "null"] },
+          "detail": { "type": "string" },
+          "advice": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "made": {
+      "type": "array",
+      "description": "Decisions that were made.",
+      "items": {
+        "type": "object",
+        "required": ["title", "detail"],
+        "properties": {
+          "group": { "type": ["string", "null"] },
+          "title": { "type": "string" },
+          "detail": { "type": "string" },
+          "at": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "found": {
+      "type": "array",
+      "description": "Things that were found on the way.",
+      "items": {
+        "type": "object",
+        "required": ["title", "detail"],
+        "properties": {
+          "title": { "type": "string" },
+          "detail": { "type": "string" }
+        }
+      }
+    },
+    "published": {
+      "type": "object",
+      "description": "The address and the content hash of the published live page.",
+      "properties": {
+        "version": { "type": ["string", "null"] },
+        "hash": { "type": ["string", "null"] }
+      }
+    }
+  }
+}

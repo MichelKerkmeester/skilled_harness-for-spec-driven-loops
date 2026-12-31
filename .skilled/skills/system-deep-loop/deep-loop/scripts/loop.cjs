@@ -1034,6 +1034,24 @@ function gitHead(projectRoot) {
   }
 }
 
+// The board's own files never count in a digest of the tree: a rebuild that
+// follows a row would otherwise move every fingerprint and read as stale or
+// drifted work. The pages stand directly in a folder named specs, and the
+// state files, their temporary files and the lock folder anywhere below one.
+// Nothing else is excluded, so a digest recorded without board files keeps
+// its value.
+function isBoardFile(relativePath) {
+  const segments = String(relativePath).split('/');
+  const name = segments[segments.length - 1];
+  const specsAt = segments.lastIndexOf('specs');
+  if (specsAt === -1 || specsAt === segments.length - 1) return false;
+  const below = segments.slice(specsAt + 1);
+  if (name === 'board.json' || name === 'board-notes.json') return true;
+  if (/^board(-notes)?\.json\.tmp-[^/]+$/.test(name)) return true;
+  if (below.includes('board.lock')) return true;
+  return below.length === 1 && /^board--[^/]*\.html(\.tmp-[^/]+)?$/.test(name);
+}
+
 function listScopeFiles(root, scopePaths) {
   const files = new Set();
   const visit = (relativePath) => {
@@ -1070,7 +1088,7 @@ function listScopeFiles(root, scopePaths) {
     if (normalized.length === 0) continue;
     visit(normalized.length > 1 ? normalized.replace(/\/+$/, '') : normalized);
   }
-  return [...files];
+  return [...files].filter((file) => !isBoardFile(file));
 }
 
 // The packet log lives inside the tree a scope may name, so it has to be
@@ -1113,7 +1131,8 @@ function digestListedFiles(root, files) {
 // Tracked and untracked files are both listed, because a scoped item often
 // owns a file its first pass created and never added to the index. The git
 // listing skips ignored files, so whatever is on disk under a scope path is
-// added to it rather than trusting the index to be exhaustive.
+// added to it rather than trusting the index to be exhaustive. Board files
+// are dropped from both listings, tracked pages included.
 function scopeSha256(projectRoot, scopePaths, statePath) {
   if (!Array.isArray(scopePaths) || scopePaths.length === 0) return null;
   const root = path.resolve(projectRoot);
@@ -1128,7 +1147,7 @@ function scopeSha256(projectRoot, scopePaths, statePath) {
         stdio: ['ignore', 'pipe', 'ignore'],
         maxBuffer: 8 * 1024 * 1024,
       },
-    ).split('\0').filter((file) => file.length > 0);
+    ).split('\0').filter((file) => file.length > 0 && !isBoardFile(file));
   } catch (error) {
     files = [];
   }
@@ -1173,7 +1192,9 @@ function isWorkspaceExcluded(file, excludedPaths) {
 
 // The exclusion travels as a pathspec instead of a filter after listing, so the
 // whole tree is listed once and the list is never passed back to git as one
-// argument per file.
+// argument per file. Board files are dropped after listing by the same rule the
+// scope digest uses, so a rebuild never moves the fingerprint of the live tree
+// and never enters the copy an isolated item works in.
 function listWorkspaceFiles(projectRoot, packetPath) {
   const excludedPaths = workspaceExcludedPaths(projectRoot, packetPath);
   const pathspecs = ['.', ...excludedPaths.map((excludedPath) => ':(exclude)' + excludedPath)];
@@ -1187,7 +1208,7 @@ function listWorkspaceFiles(projectRoot, packetPath) {
       maxBuffer: 8 * 1024 * 1024,
     },
   ).split('\0').filter((file) => file.length > 0);
-  return listed.filter((file) => !isWorkspaceExcluded(file, excludedPaths));
+  return listed.filter((file) => !isWorkspaceExcluded(file, excludedPaths) && !isBoardFile(file));
 }
 
 // A scoped item reads only its declared paths, while an unscoped one compares
@@ -1304,6 +1325,30 @@ function workspaceDiff(workspacePath, base) {
   return { diff, files };
 }
 
+// A run inside the copy can create the board's own files there. They are
+// removed before the index is taken, so they never ride the diff into the
+// live tree, the same rule that keeps them out of the copy and the digests.
+function removeBoardFiles(workspacePath) {
+  let listed;
+  try {
+    listed = childProcess.execFileSync('git', [...WORKSPACE_GIT_CONFIG, 'ls-files', '-z', '--cached', '--others'], {
+      cwd: workspacePath,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+      maxBuffer: 8 * 1024 * 1024,
+    }).split('\0').filter((file) => file.length > 0 && isBoardFile(file));
+  } catch (error) {
+    return;
+  }
+  for (const file of listed) {
+    try {
+      fs.rmSync(path.join(workspacePath, file), { force: true });
+    } catch (error) {
+      // A file that is already gone needs no removal.
+    }
+  }
+}
+
 // A pass lands only while the live tree still holds the bytes the copy was
 // taken from, so a concurrent edit is refused instead of overwritten. A diff
 // the live tree will not take is refused the same way, and both refusals keep
@@ -1320,6 +1365,7 @@ function applyWorkspace(workspace, projectRoot, item) {
       ['workspace copy kept at ' + copy],
     );
   }
+  removeBoardFiles(copy);
   runWorkspaceGit(copy, ['add', '-A', '-f']);
   const { diff, files } = workspaceDiff(copy, workspace.base);
 
@@ -1533,6 +1579,111 @@ function findVerifySwap(contract, rows) {
 
 function printResult(result) {
   process.stdout.write(JSON.stringify(result) + '\n');
+}
+
+// The board is a courtesy and never a gate. It is rebuilt once per command
+// that wrote a row, after the result line is printed, and its own output is
+// dropped. A board that fails, hangs, prints too much, is missing or kills
+// itself costs one stderr line and nothing else: no exit status, no stdout
+// line and no state row ever changes because of it, and it never stops the
+// loop. The environment can lower the time limit so the suite proves the
+// timeout path quickly, the way LOOP_VERIFY_TIMEOUT_MS does for a verify.
+const BOARD_BUILD_TIMEOUT_MS = 10000;
+const BOARD_LINE_LIMIT = 300;
+
+function refreshBoard(packetDir) {
+  try {
+    // The board belongs to the first folder with a board.json on the way from
+    // the packet up to the folder named specs. The walk starts at the real
+    // path, because a packet reached through a symlink owns the board of its
+    // real folder, and only a regular file counts: reading a FIFO would block
+    // before the time limit below ever starts. Without one, or with the
+    // answer none, there is nothing to refresh.
+    let dir;
+    try {
+      dir = fs.realpathSync(path.resolve(packetDir));
+    } catch (error) {
+      dir = path.resolve(packetDir);
+    }
+    let answer;
+    while (true) {
+      const file = path.join(dir, 'board.json');
+      let stat = null;
+      try {
+        stat = fs.statSync(file);
+      } catch (error) {
+        stat = null;
+      }
+      if (stat !== null && stat.isFile()) {
+        try {
+          answer = JSON.parse(fs.readFileSync(file, 'utf8')).answer;
+        } catch (error) {
+          // An unreadable answer is left to the board to refuse by name.
+          answer = undefined;
+        }
+        break;
+      }
+      if (path.basename(dir) === 'specs') return;
+      const parent = path.dirname(dir);
+      if (parent === dir) return;
+      dir = parent;
+    }
+    if (answer === 'none') return;
+
+    const override = Number(process.env.LOOP_BOARD_TIMEOUT_MS);
+    const limit = Number.isSafeInteger(override) && override > 0
+      ? Math.min(override, BOARD_BUILD_TIMEOUT_MS)
+      : BOARD_BUILD_TIMEOUT_MS;
+    const script = path.join(__dirname, '..', '..', '..', 'sk-design', 'sk-design-loop-artifact', 'scripts', 'board.cjs');
+    let why = null;
+    if (!fs.existsSync(script)) {
+      why = 'board.cjs is missing';
+    } else {
+      // Its own process group, so the time limit also ends what the build started.
+      const result = childProcess.spawnSync(process.execPath, [script, 'build', '--packet', packetDir], {
+        detached: true,
+        encoding: 'utf8',
+        timeout: limit,
+        // SIGKILL rather than SIGTERM, because a board that ignores SIGTERM
+        // would hold the wait open past the limit, and the limit is the only
+        // bound the loop has on the board.
+        killSignal: 'SIGKILL',
+        maxBuffer: 1024 * 1024,
+        stdio: ['ignore', 'pipe', 'pipe'],
+      });
+      // However the build ended, its whole process group is ended when it
+      // still lives, with no grace period: a board that kills itself can leave
+      // a child behind, and the time limit and an output overflow end only the
+      // build itself.
+      if (Number.isInteger(result.pid) && result.pid > 1) {
+        signalGroup(result.pid, 'SIGKILL');
+      }
+      const timedOut = Boolean(result.error && result.error.code === 'ETIMEDOUT');
+      if (timedOut) {
+        why = 'the build took more than ' + limit + ' ms';
+      } else if (result.error && result.error.code === 'ENOBUFS') {
+        why = 'the build printed too much';
+      } else if (result.error) {
+        why = 'the build could not start';
+      } else if (result.signal) {
+        why = 'the build was killed by ' + result.signal;
+      } else if (result.status !== 0) {
+        // The board names what it misses, such as an item without a note, on its first line.
+        const told = String(result.stderr || '').split('\n').find((text) => text.trim());
+        why = 'the build exited ' + result.status + (told ? ': ' + told : '');
+      }
+    }
+    if (why !== null) {
+      const line = ('loop: board not refreshed: ' + why).replace(/\s+/g, ' ').trim();
+      // A synchronous write to descriptor 2 inside this try, because an
+      // asynchronous stream write raises its error outside the try when the
+      // reader has closed, and that error would change the exit code.
+      fs.writeSync(2, line.slice(0, BOARD_LINE_LIMIT) + '\n');
+    }
+  } catch (error) {
+    // A refresh that fails inside the runner itself stays silent rather than
+    // taking the loop down with it.
+  }
 }
 
 class RefusalError extends Error {
@@ -2974,6 +3125,7 @@ function runRunner(command, argv) {
     if (command === 'next') {
       let status = getStatus(contract, rows, binding.project_root, statePath);
       const ready = getReadyItems(contract, rows, status);
+      let wroteFinal = false;
       if (ready.length > 0 && ready[0].mutates) {
         captureBaselineIfNeeded(contract, rows, ready[0], status.round, statePath, binding, digests);
       } else if (ready.length === 0 && status.final_gate !== null
@@ -2982,10 +3134,12 @@ function runRunner(command, argv) {
         // carries no work status, and the recomputed status is what the caller
         // reads: done only when the command passed.
         appendFinalVerifyRow(contract, rows, statePath, binding, digests);
+        wroteFinal = true;
         status = getStatus(contract, rows, binding.project_root, statePath);
         appendFinishedRunRow(options.packet, binding.packet_path, status);
       }
       printResult({ round: status.round, ready, stop: status.stop, in_flight: status.in_flight });
+      if (wroteFinal) refreshBoard(options.packet);
       return 0;
     }
     if (command === 'rebind') {
@@ -3091,6 +3245,7 @@ function runRunner(command, argv) {
       ensureTrailingNewline(statePath);
       fs.appendFileSync(statePath, JSON.stringify(row) + '\n', 'utf8');
       printResult(row);
+      refreshBoard(options.packet);
       return 0;
     }
 
@@ -3147,6 +3302,7 @@ function runRunner(command, argv) {
       ensureTrailingNewline(statePath);
       fs.appendFileSync(statePath, JSON.stringify(row) + '\n', 'utf8');
       printResult(row);
+      refreshBoard(options.packet);
       return 0;
     }
 
@@ -3333,6 +3489,7 @@ function runRunner(command, argv) {
     rows.push(row);
     appendFinishedRunRow(options.packet, binding.packet_path, getStatus(contract, rows, binding.project_root, statePath));
     printResult(row);
+    refreshBoard(options.packet);
     return 0;
   } catch (error) {
     if (error instanceof UsageError) {

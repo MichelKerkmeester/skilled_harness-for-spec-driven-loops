@@ -1,13 +1,13 @@
 ---
 name: sk-design
-description: "Design parent hub. Routes one design identity to the mode that owns the artifact: a measured Style Reference, a chart or a diagram."
+description: "Design parent hub. Routes one design identity to the mode that owns the artifact: a measured Style Reference, a chart, a diagram or a progress board."
 allowed-tools: [Read, Write, Edit, Bash, Grep, Glob]
-version: 3.0.6.0
+version: 3.0.7.0
 metadata:
   family: design
 ---
 
-<!-- Keywords: style reference, design.md, extract design tokens, chart, diagram, flowchart -->
+<!-- Keywords: style reference, design.md, extract design tokens, chart, diagram, flowchart, progress board -->
 
 # Design (parent hub)
 
@@ -19,16 +19,17 @@ decision in front of you and hands over. The work lives in the modes.
 ## 1. WHEN TO USE
 
 Use this hub when the answer is a design artifact: a measured Style Reference of an existing
-surface, a data chart, or a process diagram.
+surface, a data chart, a process diagram, or a progress board for a loop or goal packet.
 
 | Mode | Command | Owns | Reach it by asking about |
 |------|---------|------|--------------------------|
 | `sk-design-md-generator` | `/design:extract` | Measuring an existing surface into a Style Reference, and validating one | extract, design.md, design tokens, from a url |
 | `sk-design-chart` | `/design:chart` | Chart forms: which one answers the question, and building it as a self-contained file | chart, plot, heatmap, bar chart, chart catalog |
 | `sk-design-diagram` | `/design:diagram` | Flowcharts and text diagrams | diagram, flowchart, ascii diagram, mermaid, drawio |
+| `sk-design-loop-artifact` | none | A progress board for a loop or goal packet: notes, pages and one live address | progress board, goal phases, board for this loop |
 
-Three modes. The generator reads values back off something that already exists. Chart and diagram
-each build one self-contained canvas.
+Four modes. The generator reads values back off something that already exists. Chart and diagram
+each build one self-contained canvas. The board mode builds pages from the work's own records.
 
 ### When NOT to Use
 
@@ -46,7 +47,7 @@ Routing runs in two stages.
 Stage one picks a mode from this hub.
 `hub-router.json` is its one authored vocabulary.
 `vocabularyClasses` holds the terms, and `routerSignals` maps each mode to the classes it scores.
-The three modes are `sk-design-md-generator`, `sk-design-chart` and `sk-design-diagram`.
+The four modes are `sk-design-md-generator`, `sk-design-chart`, `sk-design-diagram` and `sk-design-loop-artifact`.
 Stage two maps the chosen mode to its leaves in the root [`ROUTER.md`](./ROUTER.md).
 The route command copies the picks of `ROUTER.md`, and that router never re-decides the mode.
 The advisor routes every design query to the single identity `sk-design`.
@@ -61,17 +62,17 @@ With no signal at all, `routerPolicy.defaultMode` is `null`, so the request defe
 
 ### Terms
 
-- **`workflowMode`**: the public mode key, one of `sk-design-md-generator`, `sk-design-chart` or `sk-design-diagram`.
-- **`packetKind`**: `workflow` for all three modes, because this hub has no surface axis.
-- **`backendKind`**: `surface-router` for the generator, which resolves leaves from a reference set, while `template-scaffold` for chart and diagram builds an artifact from a form.
+- **`workflowMode`**: the public mode key, one of `sk-design-md-generator`, `sk-design-chart`, `sk-design-diagram` or `sk-design-loop-artifact`.
+- **`packetKind`**: `workflow` for all four modes, because this hub has no surface axis.
+- **`backendKind`**: `surface-router` for the generator, which resolves leaves from a reference set, while `template-scaffold` for chart, diagram and the board mode builds an artifact from a form or from records.
 - **`routingClass`**: `metadata` on every nested mode, so the advisor resolves this hub by membership and holds no entry of its own per mode.
 - **`mode-registry.json`**: what modes exist and what each may touch.
 - **`hub-router.json`**: stage one's signals, vocabulary classes, tie-break and default mode.
 - **`vocabularyClasses`**: the terms stage one matches, with `routerSignals` naming the classes each mode scores.
-- **`tieBreak`**: the `routerPolicy` order that ranks the three modes when scores are close.
+- **`tieBreak`**: the `routerPolicy` order that ranks the four modes when scores are close.
 - **`routerPolicy.defaultMode`**: `null`, so a request with no signal at all defers instead of landing on a mode.
 - **leaf**: a resource a chosen mode loads, counted as a canonical `(workflowMode, leafResourceId)` pair through `leaf-manifest.json`.
-- **`ROUTER.md`**: stage two's `INTENT_SIGNALS` and `RESOURCE_MAP` over the three leaf intents, CHART, FLOWCHART and EXTRACT.
+- **`ROUTER.md`**: stage two's `INTENT_SIGNALS` and `RESOURCE_MAP` over the four leaf intents, CHART, FLOWCHART, EXTRACT and BOARD.
 - **`intent_signals`**: the `graph-metadata.json` field that carries this hub's vocabulary to the advisor, since a `description.json` keyword is documentation and not scored.
 
 ### Layout
@@ -87,7 +88,8 @@ sk-design/
 ├── shared/scripts/          tooling both canvas modes use
 ├── sk-design-md-generator/  the extraction mode, its engine and style corpus
 ├── sk-design-chart/         the chart corpus, its checker, gallery and screenshots
-└── sk-design-diagram/       the diagram forms, their validator and screenshots
+├── sk-design-diagram/       the diagram forms, their validator and screenshots
+└── sk-design-loop-artifact/ the progress board mode, its generator and pages
 ```
 
 Per-mode behaviour is **not flattened**: each mode keeps its own contract, references, assets and
@@ -141,4 +143,5 @@ green gate all leave a request unable to arrive. Only replaying the request prov
 | `sk-design-md-generator/` | The extraction mode, its engine and its style corpus |
 | `sk-design-chart/` | The chart corpus and its checker |
 | `sk-design-diagram/` | The diagram forms and their validator |
+| `sk-design-loop-artifact/` | The progress board mode, its generator and its pages |
 | `command-metadata.json` | The commands this hub owns, and which mode owns each |

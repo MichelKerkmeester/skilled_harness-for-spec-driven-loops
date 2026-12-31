@@ -1,7 +1,7 @@
 ---
 title: "sk-design: Manual Testing Playbook"
 description: "Operator-facing index for sk-design smart-router validation: the canvas modes' resource loading, holdout generalization probes, and cross-canvas ambiguity."
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # sk-design: Manual Testing Playbook
@@ -34,6 +34,7 @@ This corpus exists because the two canvas modes moved here. `sk-design-chart` an
 | 1 | Resource Loading | `resource-loading/` | SD-005 | Router loads only the expected resource set for an assets-only FLOWCHART request. |
 | 2 | Unknown Fallback | `unknown-fallback/` | SD-007 | Router preserves both candidate intents when a visualise request could be either canvas. |
 | 3 | Holdout | `holdout/` | SD-H05, SD-H10 | Generalization probes excluded from any fitted routing aggregate: a natural-phrasing FLOWCHART rewrite and an independent keyword-blind FLOWCHART prompt. |
+| 4 | Progress Board | `progress-board/` | SD-011, SD-012, SD-013 | Plain board requests for a loop, a goal and a spec packet reach the board mode, and a gantt chart request does not. |
 
 ---
 
@@ -43,6 +44,9 @@ This corpus exists because the two canvas modes moved here. `sk-design-chart` an
 - **SD-007** — `unknown-fallback/ambiguous-multi-intent.md` — CHART and FLOWCHART tie within `AMBIGUITY_DELTA=1`.
 - **SD-H05** — `holdout/flowchart-natural.md` — FLOWCHART via natural phrasing.
 - **SD-H10** — `holdout/ind-flowchart.md` — FLOWCHART, keyword-blind.
+- **SD-011** -- [progress-board/loop-request.md](progress-board/loop-request.md) -- a plain request for a progress board of a loop reaches `sk-design-loop-artifact`.
+- **SD-012** -- [progress-board/goal-and-packet-requests.md](progress-board/goal-and-packet-requests.md) -- board requests for a goal and a spec packet reach `sk-design-loop-artifact`.
+- **SD-013** -- [progress-board/gantt-goes-to-diagram.md](progress-board/gantt-goes-to-diagram.md) -- a gantt chart request reaches `sk-design-diagram`, not the board mode.
 
 ### Why the ids read `SD-`
 

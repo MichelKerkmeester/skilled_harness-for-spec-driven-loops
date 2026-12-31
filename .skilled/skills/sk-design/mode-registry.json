@@ -1,8 +1,8 @@
 {
   "skill": "sk-design",
-  "version": "3.0.6.0",
+  "version": "3.0.7.0",
   "resourceContractVersion": 1,
-  "description": "Routes one design identity to the mode that owns the artifact: measuring an existing surface into a specification, a chart, or a diagram.",
+  "description": "Routes one design identity to the mode that owns the artifact: measuring an existing surface into a specification, a chart, a diagram, or a progress board for a loop or goal packet.",
   "discriminator": "workflowMode is the public mode key; packetKind says whether a mode acts or only supplies evidence; backendKind says what runs it.",
   "advisorRoutingContract": {
     "identity": "sk-design",
@@ -158,6 +158,42 @@
         "waffle chart",
         "histogram",
         "parallel coordinates"
+      ],
+      "advisorRouting": {
+        "routingClass": "metadata"
+      }
+    },
+    {
+      "workflowMode": "sk-design-loop-artifact",
+      "packetKind": "workflow",
+      "backendKind": "template-scaffold",
+      "toolSurface": {
+        "allowed": [
+          "Read",
+          "Write",
+          "Edit",
+          "Bash",
+          "Grep",
+          "Glob"
+        ],
+        "forbidden": [
+          "Task"
+        ],
+        "mutatesWorkspace": true,
+        "bashAllowlist": []
+      },
+      "packet": "sk-design-loop-artifact",
+      "packetSkillName": "sk-design-loop-artifact",
+      "grandfatheredFolderMismatch": false,
+      "command": null,
+      "aliases": [
+        "progress board",
+        "progress board for this loop",
+        "make a progress board",
+        "update the progress board",
+        "progress board of this packet",
+        "board for this loop",
+        "goal phases"
       ],
       "advisorRouting": {
         "routingClass": "metadata"

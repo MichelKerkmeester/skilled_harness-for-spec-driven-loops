@@ -1,6 +1,6 @@
 ---
 description: "Implementation workflow, 9 steps: execute pre-planned work from plan.md. Modes :auto, :confirm, :autopilot."
-argument-hint: "<spec-folder> [:auto|:confirm|:autopilot|:unattended|--unattended] [--phase-folder=PATH]"
+argument-hint: "<spec-folder> [:auto|:confirm|:autopilot|:unattended|--unattended] [--phase-folder=PATH] [--board=live|local|none]"
 allowed-tools: Read, Write, Edit, Bash, Grep, Glob, Task, opencode_goal, opencode_goal_status
 ---
 
@@ -46,6 +46,7 @@ is a workflow input, never an execution mode.
 |-------|-------|--------|
 | `<spec-folder>` | `PATH` | The packet to implement. It must already carry `plan.md`. |
 | `--phase-folder` | `PATH` | Targets one phase child of that packet instead of the parent. |
+| `--board` | `live` \| `local` \| `none` | Answers the progress board question in advance. Without it, `node .skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs ask --packet <dir>` decides whether to ask for the packet, and the answer is stored with `board.cjs set --answer live|local|none --packet <dir>`. A missing script means no board and no question. |
 
 Under `:auto` a `PRE-BOUND SETUP ANSWERS:` block in the prompt body binds the required setup
 values without an interactive prompt.

@@ -7,7 +7,7 @@ trigger_phrases:
   - "design intent routing"
 importance_tier: important
 contextType: implementation
-version: 3.0.5.0
+version: 3.0.6.0
 router_state: active
 skill_pointer: SKILL.md
 ---
@@ -29,15 +29,16 @@ An intent that matches nothing here is a gap to report, not a reason to load eve
 
 ## 2. INTENT MODEL
 
-Three intents across three modes. The split is real rather than decorative: authoring a chart
-canvas, authoring a diagram canvas, and reading values back off a surface that already exists all
-load different things.
+Four intents across four modes. The split is real rather than decorative: authoring a chart
+canvas, authoring a diagram canvas, reading values back off a surface that already exists, and
+boarding the work itself all load different things.
 
 | Intent | Mode | What the request is asking for |
 |--------|------|-------------------------------|
 | `CHART` | `sk-design-chart` | Author a data canvas: one file, one question a reader answers by looking |
 | `FLOWCHART` | `sk-design-diagram` | Author a process canvas, in markup or in text characters |
 | `EXTRACT` | `sk-design-md-generator` | Read values back off a surface that already exists |
+| `BOARD` | `sk-design-loop-artifact` | Board the work itself: notes, pages and one live address for a loop or goal packet |
 
 ---
 
@@ -54,13 +55,14 @@ The single machine-readable projection of the intent model above.
 ```python
 # No always-loaded preamble: a design request loads only the selected mode's
 # leaves, so the hub default route stays minimal and a no-match disambiguates
-# rather than pulling three modes' references into context.
+# rather than pulling four modes' references into context.
 DEFAULT_RESOURCE = []
 
 INTENT_SIGNALS = {
     "CHART": {"weight": 4, "keywords": ["create a chart", "make a chart", "chart this data", "chart the data", "plot the data", "plot this data", "standalone html chart", "chart catalog", "which chart type", "which chart should i use", "which chart fits", "what chart fits", "pick a chart", "choose a chart", "best chart for", "chart template", "chart color system", "chart colour system", "data visualization", "data visualisation", "data viz", "bar chart of", "line chart of", "scatter plot of", "treemap", "waterfall chart", "heat matrix", "heatmap", "heat map", "calendar heatmap", "box plot", "candlestick chart", "stacked area chart", "stacked bar chart", "grouped bar chart", "donut chart", "waffle chart", "histogram", "parallel coordinates", "measured site's look", "theme a chart", "theme this chart", "theme the chart", "bar chart", "line chart", "pie chart", "area chart", "scatter plot", "chart palette", "chart's palette", "restyle this chart", "restyle the chart"]},
     "FLOWCHART": {"weight": 4, "keywords": ["flowchart", "ascii", "text diagram", "text characters", "decision tree", "process diagram", "flow diagram", "diagram the", "as a diagram", "create diagram", "diagram", "architecture diagram", "sequence diagram", "er diagram", "entity relationship diagram", "data model diagram", "state machine diagram", "swimlane diagram", "swimlane", "venn diagram", "org chart", "quadrant diagram", "gantt chart", "radar chart", "high-level diagram", "medallion diagram", "data flow diagram", "draw.io", "drawio", "mermaid diagram", "redraw diagram", "self-contained html diagram", "editorial diagram", "create flowchart", "ascii flowchart", "workflow diagram", "decision branch", "parallel execution diagram", "approval loop diagram", "export diagram", "create:diagram", "/design:diagram", "theme diagram", "repaint diagram", "brand the diagram", "venn", "mermaid"]},
     "EXTRACT": {"weight": 4, "keywords": ["extract", "design.md", "style reference", "design tokens", "measure this surface", "from a url", "from a site", "css extraction", "validate design.md", "style guide from", "measure", "extract design tokens", "measure a surface", "extract css", "design tokens from a site", "style guide from a url"]},
+    "BOARD": {"weight": 4, "keywords": ["progress board", "progress board for this loop", "make a progress board", "update the progress board", "progress board of this packet", "board for this loop", "goal phases"]},
 }
 
 RESOURCE_MAP = {
@@ -77,6 +79,9 @@ RESOURCE_MAP = {
         "sk-design-md-generator/references/extraction-workflow.md",
         "sk-design-md-generator/references/design-md-format.md",
         "sk-design-md-generator/references/quality-checklist.md",
+    ],
+    "BOARD": [
+        "sk-design-loop-artifact/references/progress-board.md"
     ],
 }
 ```
@@ -115,8 +120,8 @@ no map of its own: the `INTENT_SIGNALS` and `RESOURCE_MAP` block in section 3 st
 
 ### Surface Router, per-intent leaf sets
 
-Stage 2 lives in section 3 of this file. It defines the three-intent leaf
-model (CHART, FLOWCHART, EXTRACT), the machine-readable `INTENT_SIGNALS` and
+Stage 2 lives in section 3 of this file. It defines the four-intent leaf
+model (CHART, FLOWCHART, EXTRACT, BOARD), the machine-readable `INTENT_SIGNALS` and
 `RESOURCE_MAP` block the deterministic router-replay parses, and the how-to-read rules: a dominant
 intent takes one leaf set, near-tied intents take a deduped union, and no keyword match is the hub's
 UNKNOWN fallback rather than a silent default. Every `RESOURCE_MAP` path resolves on disk and
@@ -127,10 +132,10 @@ This router stays a separate document from `SKILL.md` on purpose; [the parent-sk
 ### The discriminator
 
 - **`workflowMode`** — the public mode key: `sk-design-md-generator`, `sk-design-chart`,
-  `sk-design-diagram`.
-- **`packetKind`** — `workflow` for all three. There is no surface axis on this hub.
+  `sk-design-diagram`, `sk-design-loop-artifact`.
+- **`packetKind`** — `workflow` for all four. There is no surface axis on this hub.
 - **`backendKind`** — `surface-router` for the generator, which resolves leaves from a reference
-  set. `template-scaffold` for chart and diagram, which build an artifact from a form.
+  set. `template-scaffold` for chart, diagram and the board mode, which build an artifact from a form or from records.
 
 ### Routing rule
 
@@ -144,6 +149,7 @@ UNKNOWN_FALLBACK_CHECKLIST = [
     "A request to decide a value or review a screen belongs to sk-code, not this hub",
     "For a measure request, provide the live URL or path; there is nothing to read without one",
     "For a canvas request, state the question the artifact must answer, not the form you want",
+    "For a board request, name the loop, goal or packet the board belongs to",
 ]
 
 def _guard_in_skill(relative_path):
@@ -186,4 +192,4 @@ return single or ambiguous according to hub-router.json routerPolicy.outcomes
 ```
 
 `routerPolicy.defaultMode` is `null`: a design request with no clearer owner has no safe default
-among the three artifacts, so it defers and asks which one is wanted. The outcomes `routerPolicy.outcomes` defines are `single`, `orderedBundle`, `defer` and `none`.
+among the four artifacts, so it defers and asks which one is wanted. The outcomes `routerPolicy.outcomes` defines are `single`, `orderedBundle`, `defer` and `none`.

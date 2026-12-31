@@ -239,6 +239,8 @@ function buildWakePrompt() {
     + 'Read the recorded loop there: goal.md, loop.md and loop-state.jsonl. '
     + 'Follow deep-loop/SKILL.md "Run the Loop": run next, dispatch the ready item, record through loop.cjs only. '
     + 'End your turn when loop.cjs status shows a stop other than continue. '
+    + 'When the packet has a board, write one or two plain sentences with board.cjs note --packet <dir> --item <id> --text <text> before you start an item and when an item ends, name no private data, and build nothing by hand because the runner does it. '
+    + 'The id is the one the board shows, <id>/<area> for an item that repeats over areas, and when the board refuses an id it names the ones it knows. '
     + 'Do not start a second lead. Do not ask questions.';
 }
 

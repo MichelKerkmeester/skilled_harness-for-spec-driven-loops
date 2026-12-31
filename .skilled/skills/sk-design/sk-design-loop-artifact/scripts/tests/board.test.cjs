@@ -1,0 +1,1411 @@
+'use strict';
+// Cases for the board generator, one per rule. Every case runs the command line
+// only, builds its own git repository with a spec tree under specs/ inside a
+// temporary folder, and removes that folder when the case ends. The script under
+// test is the one BOARD_SCRIPT names, or board.cjs one folder above this file.
+// Loop states come from the real runner found relative to this file, with its run
+// index inside the temporary folder, and the approval row from rebind --no-review.
+
+const { test } = require('node:test');
+const assert = require('node:assert');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { execFile } = require('node:child_process');
+
+const NODE = process.execPath;
+const BOARD = process.env.BOARD_SCRIPT || path.join(__dirname, '..', 'board.cjs');
+const LOOP = path.join(__dirname, '..', '..', '..', '..', 'system-deep-loop', 'deep-loop', 'scripts', 'loop.cjs');
+
+// ---- running commands. A refusal is a result, so nothing here throws.
+function run(cmd, args, opt = {}) {
+  return new Promise((resolve) => {
+    execFile(cmd, args, { encoding: 'utf8', maxBuffer: 1 << 24, timeout: 30000, ...opt }, (err, stdout, stderr) => {
+      // a process that ran and exited speaks through its own stderr; the spawn error
+      // text only appears when the command never ran, and it echoes the arguments
+      const ran = !!err && typeof err.code === 'number';
+      const code = err ? (ran ? err.code : 1) : 0;
+      const text = err && !ran ? String(err.message || err) : stderr || '';
+      resolve({ code, out: stdout || '', err: text });
+    });
+  });
+}
+const GIT = ['-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'commit.gpgsign=false', '-c', 'core.hooksPath=/dev/null'];
+const git = (cwd, ...args) => run('git', [...GIT, ...args], { cwd });
+async function gitOk(cwd, ...args) {
+  const x = await git(cwd, ...args);
+  assert.strictEqual(x.code, 0, 'git ' + args.join(' ') + ' failed: ' + x.err);
+  return x;
+}
+const board = (cwd, packet, cmd, ...args) => run(NODE, [BOARD, cmd, '--packet', packet, ...args], { cwd });
+const loop = (cwd, packet, cmd, ...args) =>
+  run(NODE, [LOOP, cmd, '--packet', packet, ...args], {
+    cwd,
+    env: { ...process.env, DEEP_LOOP_RUN_INDEX: path.join(cwd, '.git', 'run-index.jsonl') },
+  });
+async function loopOk(cwd, packet, cmd, ...args) {
+  const x = await loop(cwd, packet, cmd, ...args);
+  assert.strictEqual(x.code, 0, 'runner ' + cmd + ' ' + args.join(' ') + ' refused: ' + (x.out + x.err).slice(0, 300));
+  return x;
+}
+
+// ---- the records a case plants, in the shapes the runner and the board read
+const spec = (title, status) =>
+  '---\ntitle: "Feature Specification: ' + title + '"\n---\n# Feature Specification: ' + title + '\n\n## 1. METADATA\n\n| Field | Value |\n|-------|-------|\n| **Level** | 1 |\n' +
+  (status == null ? '' : '| **Status** | ' + status + ' |\n') +
+  '| **Created** | 2027-01-01 |\n';
+const goal = (box, extra = '') =>
+  '# Goal: x\n\n## 1. DURABLE DIRECTIVE\n\n### Decisions\n\n| ID | Decision |\n|----|----------|\n| D1 | x |\n' +
+  extra +
+  '\n## 3. COMPLETION CRITERIA\n\n- [' + box + '] It works.\n\n## 4. LOG\n';
+const tasks = (...boxes) => '# Tasks: x\n\n' + boxes.map((b) => '- [' + b + '] Do it\n').join('');
+const acc = (...st) =>
+  '# Acceptance\n\n| AC-ID | REQ | Text | Verification | Status | Waiver | Verified-At |\n|--|--|--|--|--|--|--|\n' +
+  st.map((s, n) => '| A' + (n + 1) + ' | R' + (n + 1) + ' | x | y | ' + s + ' | - | - |\n').join('');
+function phase(dir, title, status, opt = {}) {
+  const { g = 'x', t = ['x'], a = ['Met'] } = opt;
+  const f = { [dir + '/spec.md']: spec(title, status) };
+  if (g !== null) f[dir + '/goal.md'] = goal(g);
+  if (t !== null) f[dir + '/tasks.md'] = tasks(...t);
+  if (a !== null) f[dir + '/acceptance-criteria.md'] = acc(...a);
+  return f;
+}
+function loopPacket(dir, ids, extra = '') {
+  return {
+    [dir + '/spec.md']: spec('Import loop', 'In Progress'),
+    [dir + '/goal.md']: goal(' ', '| D2 | Loop: list. Round cap: at most 3 rounds. No-progress exit: stop after 3 failures. |\n'),
+    [dir + '/loop.md']:
+      '---\ntitle: "Loop: x"\n---\n\n| id | after | executor | mutates | evidence bar | verify |\n|---|---|---|---|---|---|\n' +
+      ids.map((i) => '| ' + i + ' | | local agent | yes | the file ' + i + ' exists | test -f done/' + i + ' |').join('\n') +
+      '\n' +
+      extra,
+  };
+}
+const parent = (dir) => ({ [dir + '/spec.md']: spec('Board', 'Draft'), [dir + '/goal.md']: goal(' ') });
+
+// ---- a repository per case, inside a folder the case removes
+const spaces = [];
+process.on('exit', () => {
+  for (const d of spaces) fs.rmSync(d, { recursive: true, force: true });
+});
+function space() {
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'board-cases-'));
+  spaces.push(d);
+  return d;
+}
+function write(root, files) {
+  for (const [f, text] of Object.entries(files)) {
+    const p = path.join(root, f);
+    fs.mkdirSync(path.dirname(p), { recursive: true });
+    fs.writeFileSync(p, text);
+  }
+}
+async function repo(dir, files) {
+  const root = path.join(dir, 'repo');
+  fs.mkdirSync(root, { recursive: true });
+  await gitOk(root, 'init', '-q', '-b', 'main');
+  // the operator's global ignore file must not decide what a fixture repository sees
+  await gitOk(root, 'config', 'core.excludesFile', '/dev/null');
+  write(root, { 'README.md': 'x\n', ...files });
+  await gitOk(root, 'add', '-A');
+  await gitOk(root, 'commit', '-qm', 'start');
+  return root;
+}
+
+// ---- the data of a built page, read out of its const D= line the way a browser reads it
+function pages(root) {
+  const dir = path.join(root, 'specs');
+  return fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => f.startsWith('board--') && f.endsWith('.html')).sort() : [];
+}
+function pageFile(root, tab) {
+  const f = pages(root).find((x) => x.endsWith('--' + tab + '.html'));
+  return f ? path.join(root, 'specs', f) : null;
+}
+function dataOf(file) {
+  const s = fs.readFileSync(file, 'utf8');
+  const at = s.search(/const D\s*=\s*\{/);
+  if (at < 0) return null;
+  const from = s.indexOf('{', at);
+  let depth = 0;
+  let str = false;
+  for (let i = from; i < s.length; i++) {
+    const c = s[i];
+    if (str) {
+      if (c === '\\') i++;
+      else if (c === '"') str = false;
+    } else if (c === '"') str = true;
+    else if (c === '{') depth++;
+    else if (c === '}' && --depth === 0) return JSON.parse(s.slice(from, i + 1));
+  }
+  return null;
+}
+const dataIn = (root, tab = 'overview') => {
+  const f = pageFile(root, tab);
+  return f ? dataOf(f) : null;
+};
+const itemsOf = (d) => (d && d.groups ? d.groups.flatMap((g) => g.items || []) : []);
+const item = (d, id) => itemsOf(d).find((i) => i.id === id);
+
+// ---- the notes file, read and written the way the board stores it
+const notesFile = (owner) => path.join(owner, 'board-notes.json');
+function readNotes(owner) {
+  const f = notesFile(owner);
+  if (fs.existsSync(f)) return JSON.parse(fs.readFileSync(f, 'utf8'));
+  return { title: null, now: null, purpose: null, items: {}, other: [], need: [], made: [], found: [], published: { version: null, hash: null } };
+}
+function plantNote(owner, id, text) {
+  const n = readNotes(owner);
+  n.items = n.items || {};
+  n.items[id] = { title: null, phase: null, ...(n.items[id] || {}), note: text };
+  fs.writeFileSync(notesFile(owner), JSON.stringify(n));
+}
+
+async function statusCounts(root, packet) {
+  const x = await board(root, packet, 'status');
+  assert.strictEqual(x.code, 0, 'status exits 0: ' + x.err);
+  assert.strictEqual(x.out.trim().split('\n').filter(Boolean).length, 3, 'status prints three lines: ' + JSON.stringify(x.out));
+  const m = /(\d+) done, (\d+) in review, (\d+) running, (\d+) open, (\d+) unknown/.exec(x.out);
+  assert.ok(m, 'status prints the counts: ' + JSON.stringify(x.out));
+  return { done: +m[1], review: +m[2], running: +m[3], open: +m[4], unknown: +m[5] };
+}
+
+// ---- loop fixtures. The runner captures an item's baseline when next offers the
+// item, so the done file is written only after that offer, and items are finished
+// in table order because only the first ready item may be worked at a time.
+async function finish(root, packet, id) {
+  await loopOk(root, packet, 'next');
+  await loopOk(root, packet, 'start', '--item', id, '--owner', 'case');
+  fs.mkdirSync(path.join(root, 'done'), { recursive: true });
+  fs.writeFileSync(path.join(root, 'done', id), 'v1');
+  const rec = await loopOk(root, packet, 'record', '--item', id, '--run');
+  assert.strictEqual(JSON.parse(rec.out).status, 'verified', 'the fixture verifies ' + id);
+}
+async function attempt(root, packet, id) {
+  await loopOk(root, packet, 'next');
+  await loopOk(root, packet, 'start', '--item', id, '--owner', 'case');
+  const rec = await loopOk(root, packet, 'record', '--item', id, '--run');
+  assert.strictEqual(JSON.parse(rec.out).status, 'failed', 'the fixture fails ' + id);
+  return rec;
+}
+function verifiedLine(packet, id) {
+  const rows = fs.readFileSync(path.join(packet, 'loop-state.jsonl'), 'utf8').trim().split('\n');
+  const n = rows.findIndex((l) => {
+    try {
+      const o = JSON.parse(l);
+      return !o.kind && o.item === id && o.status === 'verified';
+    } catch {
+      return false;
+    }
+  });
+  assert.ok(n >= 0, 'the log holds a verified row for ' + id);
+  return n + 1;
+}
+
+// ---- cases run side by side. Top level tests wait one at a time, so each case
+// starts its work when it is declared and its test only waits for the result.
+const SLOTS = 12;
+let active = 0;
+const waiting = [];
+function acquire() {
+  return new Promise((resolve) => {
+    if (active < SLOTS) {
+      active += 1;
+      resolve();
+    } else waiting.push(resolve);
+  });
+}
+function release() {
+  const next = waiting.shift();
+  if (next) next();
+  else active -= 1;
+}
+function case_(name, fn) {
+  const p = (async () => {
+    await acquire();
+    try {
+      return await fn();
+    } finally {
+      release();
+    }
+  })();
+  p.catch(() => {});
+  test(name, async (t) => {
+    const r = await p;
+    if (r && r.skip) t.skip(r.skip);
+  });
+}
+
+const P = 'specs/001-board';
+const L = 'specs/002-loop';
+const gone = (dir) => fs.rmSync(dir, { recursive: true, force: true });
+
+// ---- ask
+case_('[ask] a stored answer is never asked again', async () => {
+  const dir = space();
+  try {
+    const r = await repo(dir, { ...parent(P), ...phase(P + '/001-one', 'One', 'Draft'), ...phase(P + '/002-two', 'Two', 'Draft') });
+    const packet = path.join(r, P);
+    let x = await board(r, packet, 'ask');
+    assert.strictEqual(x.code, 0, x.err);
+    assert.ok(/^ask: true$/m.test(x.out) && /^reason: \S/m.test(x.out), 'without an answer the board is offered: ' + JSON.stringify(x.out));
+    await board(r, packet, 'set', '--answer', 'local');
+    x = await board(r, packet, 'ask');
+    assert.ok(/^ask: false$/m.test(x.out) && /^reason: \S/m.test(x.out), 'a stored answer is not asked again: ' + JSON.stringify(x.out));
+    x = await board(r, path.join(r, P + '/002-two'), 'ask', '--starting', 'loop');
+    assert.ok(/^ask: false$/m.test(x.out), 'not even from a child with a starting flag: ' + JSON.stringify(x.out));
+  } finally {
+    gone(dir);
+  }
+});
+
+case_('[ask] a packet with a loop in reach is asked', async () => {
+  const dir = space();
+  try {
+    const r = await repo(dir, loopPacket(L, ['import-files']));
+    const x = await board(r, path.join(r, L), 'ask');
+    assert.strictEqual(x.code, 0, x.err);
+    assert.ok(/^ask: true$/m.test(x.out) && /^reason: \S/m.test(x.out), JSON.stringify(x.out));
+  } finally {
+    gone(dir);
+  }
+});
+
+case_('[ask] a plain packet without a loop or a goal is not asked', async () => {
+  const dir = space();
+  try {
+    const r = await repo(dir, { 'specs/005-plain/spec.md': spec('Plain', 'Draft') });
+    const x = await board(r, path.join(r, 'specs/005-plain'), 'ask');
+    assert.strictEqual(x.code, 0, x.err);
+    assert.ok(/^ask: false$/m.test(x.out) && /^reason: \S/m.test(x.out), JSON.stringify(x.out));
+  } finally {
+    gone(dir);
+  }
+});
+
+case_('[ask] the starting flag asks even for a plain packet', async () => {
+  const dir = space();
+  try {
+    const r = await repo(dir, { 'specs/005-plain/spec.md': spec('Plain', 'Draft') });
+    const packet = path.join(r, 'specs/005-plain');
+    for (const start of ['loop', 'parent-goal']) {
+      const x = await board(r, packet, 'ask', '--starting', start);
+      assert.strictEqual(x.code, 0, x.err);
+      assert.ok(/^ask: true$/m.test(x.out), start + ': ' + JSON.stringify(x.out));
+    }
+  } finally {
+    gone(dir);
+  }
+});
+
+// ---- owner
+case_('[owner] a child phase writes the answer into its parent', async () => {
+  const dir = space();
+  try {
+    const r = await repo(dir, { ...parent(P), ...phase(P + '/001-one', 'One', 'Draft') });
+    const x = await board(r, path.join(r, P + '/001-one'), 'set', '--answer', 'local');
+    assert.strictEqual(x.code, 0, x.err);
+    const f = path.join(r, P, 'board.json');
+    assert.ok(fs.existsSync(f), 'the answer file stands in the parent');
+    assert.ok(!fs.existsSync(path.join(r, P + '/001-one', 'board.json')), 'no answer file in the child');
+    assert.strictEqual(JSON.parse(fs.readFileSync(f, 'utf8')).answer, 'local');
+  } finally {
+    gone(dir);
+  }
+});
+
+case_('[owner] a packet outside a specs folder is refused', async () => {
+  const dir = space();
+  try {
+    const r = await repo(dir, { 'elsewhere/spec.md': spec('Elsewhere', 'Draft') });
+    const x = await board(r, path.join(r, 'elsewhere'), 'set', '--answer', 'local');
+    assert.strictEqual(x.code, 2, 'outside specs is wrong use: ' + x.code + ' ' + x.err);
+    assert.ok(x.err.trim().length > 0, 'the refusal says why');
+    assert.ok(!fs.existsSync(path.join(r, 'elsewhere', 'board.json')), 'nothing is written');
+  } finally {
+    gone(dir);
+  }
+});
+
+case_('[owner] an answer file above the packet owns the board', async () => {
+  const dir = space();
+  try {
+    const r = await repo(dir, { ...parent(P), ...phase(P + '/001-one', 'One', 'Draft'), ...phase(P + '/002-two', 'Two', 'Draft') });
+    await board(r, path.join(r, P), 'set', '--answer', 'local');
+    const x = await board(r, path.join(r, P + '/002-two'), 'status');
+    assert.strictEqual(x.code, 0, x.err);
+    assert.ok(/^board: local,/m.test(x.out), 'the child reads the parent answer: ' + JSON.stringify(x.out));
+  } finally {
+    gone(dir);
+  }
+});
+
+case_('[owner] a build without a stored answer prints board none and writes no page', async () => {
+  const dir = space();
+  try {
+    const r = await repo(dir, { ...parent(P), ...phase(P + '/001-one', 'One', 'Draft') });
+    const x = await board(r, path.join(r, P), 'build');
+    assert.strictEqual(x.code, 0, x.err);
+    assert.ok(/board: none/.test(x.out), JSON.stringify(x.out));
+    assert.strictEqual(pages(r).length, 0, pages(r).join());
+  } finally {
+    gone(dir);
+  }
+});
+
+// ---- phase states, one case per row of the table
+const ZERO = { done: 0, review: 0, running: 0, open: 0, unknown: 0 };
+const PHASES = [
+  ['complete with every box ticked is done', 'Complete', {}, { ...ZERO, done: 1 }],
+  ['complete with an unticked box is in review', 'Complete', { t: ['x', ' '] }, { ...ZERO, review: 1 }],
+  ['complete with an unmet row is in review', 'Complete', { a: ['Met', 'Unmet'] }, { ...ZERO, review: 1 }],
+  ['the words in review give review', 'In Review', {}, { ...ZERO, review: 1 }],
+  ['the words in progress give running', 'In Progress', {}, { ...ZERO, running: 1 }],
+  ['in progress with an underscore gives running', 'in_progress', {}, { ...ZERO, running: 1 }],
+  ['draft gives open', 'Draft', {}, { ...ZERO, open: 1 }],
+  ['planned with a dash tail gives open', 'Planned - not yet implemented', {}, { ...ZERO, open: 1 }],
+  ['not started gives open', 'Not Started', {}, { ...ZERO, open: 1 }],
+  ['no status word gives unknown', null, {}, { ...ZERO, unknown: 1 }],
+  ['any other word gives unknown', 'Blocked', {}, { ...ZERO, unknown: 1 }],
+  ['incomplete is not done', 'Incomplete', {}, { ...ZERO, unknown: 1 }],
+  ['not complete is not done', 'Not complete', {}, { ...ZERO, unknown: 1 }],
+  ['complete with a bracket tail is done', 'Complete (research)', {}, { ...ZERO, done: 1 }],
+  ['complete in capitals is done', 'COMPLETED', {}, { ...ZERO, done: 1 }],
+  ['complete with no goal tasks or acceptance file is in review', 'Complete', { g: null, t: null, a: null }, { ...ZERO, review: 1 }],
+  ['a missing goal file leaves its rule out', 'Complete', { g: null, t: ['X'] }, { ...ZERO, done: 1 }],
+  ['a waived row is not unmet', 'Complete', { a: ['Met', 'Waived'] }, { ...ZERO, done: 1 }],
+];
+for (const [name, status, opt, want] of PHASES) {
+  case_('[phase-state] ' + name, async () => {
+    const dir = space();
+    try {
+      const r = await repo(dir, { ...parent(P), ...phase(P + '/001-one', 'One', status, opt) });
+      const packet = path.join(r, P);
+      await board(r, packet, 'set', '--answer', 'local');
+      const got = await statusCounts(r, packet);
+      assert.deepStrictEqual(got, want, name);
+    } finally {
+      gone(dir);
+    }
+  });
+}
+
+case_('[phase-state] a done phase shows its proof on the page', async () => {
+  const dir = space();
+  try {
+    const r = await repo(dir, { ...parent(P), ...phase(P + '/001-one', 'One', 'Complete') });
+    const packet = path.join(r, P);
+    await board(r, packet, 'set', '--answer', 'local');
+    await board(r, packet, 'note', '--item', '001', '--text', 'closed by its records');
+    const b = await board(r, packet, 'build');
+    assert.strictEqual(b.code, 0, b.err);
+    const it = item(dataIn(r, 'overview'), '001');
+    assert.ok(it && it.state === 'done', JSON.stringify(it));
+    assert.strictEqual(it.proof, 'closed by its own records');
+  } finally {
+    gone(dir);
+  }
+});
+
+// ---- loop states
+case_('[loop-state] a verified item is done', async () => {
+  const dir = space();
+  try {
+    const r = await repo(dir, loopPacket(L, ['import-files', 'find-faces']));
+    const packet = path.join(r, L);
+    await board(r, packet, 'set', '--answer', 'local');
+    await loopOk(r, packet, 'rebind', '--no-review');
+    await finish(r, packet, 'import-files');
+    await board(r, packet, 'note', '--item', 'import-files', '--text', 'done and noted');
+    const b = await board(r, packet, 'build');
+    assert.strictEqual(b.code, 0, b.err);
+    const d = dataIn(r, 'overview');
+    const one = item(d, 'import-files');
+    assert.ok(one && one.state === 'done', JSON.stringify(one));
+    assert.strictEqual(one.proof, 'verified by the loop');
+    assert.ok(/^\d{4}-\d\d-\d\dT\d\d:\d\d/.test(one.at || ''), 'the time of the row: ' + one.at);
+    const two = item(d, 'find-faces');
+    assert.ok(two && two.state === 'open', JSON.stringify(two));
+  } finally {
+    gone(dir);
+  }
+});
+
+case_('[loop-state] a verified item whose file changed is in review as stale', async () => {
+  const dir = space();
+  try {
+    const r = await repo(dir, loopPacket(L, ['import-files'], 'scope: import-files done/import-files\n'));
+    const packet = path.join(r, L);
+    await board(r, packet, 'set', '--answer', 'local');
+    await loopOk(r, packet, 'rebind', '--no-review');
+    await finish(r, packet, 'import-files');
+    fs.writeFileSync(path.join(r, 'done', 'import-files'), 'v2');
+    await board(r, packet, 'note', '--item', 'import-files', '--text', 'done and noted');
+    const b = await board(r, packet, 'build');
+    assert.strictEqual(b.code, 0, b.err);
+    const it = item(dataIn(r, 'overview'), 'import-files');
+    assert.ok(it && it.state === 'review' && it.flag === 'stale', JSON.stringify(it));
+  } finally {
+    gone(dir);
+  }
+});
+
+case_('[loop-state] a started item with no record is running', async () => {
+  const dir = space();
+  try {
+    const r = await repo(dir, loopPacket(L, ['import-files', 'find-faces']));
+    const packet = path.join(r, L);
+    await board(r, packet, 'set', '--answer', 'local');
+    await loopOk(r, packet, 'rebind', '--no-review');
+    await loopOk(r, packet, 'next');
+    await loopOk(r, packet, 'start', '--item', 'import-files', '--owner', 'case');
+    await board(r, packet, 'note', '--item', 'import-files', '--text', 'under way');
+    const b = await board(r, packet, 'build');
+    assert.strictEqual(b.code, 0, b.err);
+    const it = item(dataIn(r, 'overview'), 'import-files');
+    assert.ok(it && it.state === 'running', JSON.stringify(it));
+  } finally {
+    gone(dir);
+  }
+});
+
+case_('[loop-state] a failed latest row is in review as failed', async () => {
+  const dir = space();
+  try {
+    const r = await repo(dir, loopPacket(L, ['import-files']));
+    const packet = path.join(r, L);
+    await board(r, packet, 'set', '--answer', 'local');
+    await loopOk(r, packet, 'rebind', '--no-review');
+    await attempt(r, packet, 'import-files');
+    await board(r, packet, 'note', '--item', 'import-files', '--text', 'failed and noted');
+    const b = await board(r, packet, 'build');
+    assert.strictEqual(b.code, 0, b.err);
+    const it = item(dataIn(r, 'overview'), 'import-files');
+    assert.ok(it && it.state === 'review' && it.flag === 'failed', JSON.stringify(it));
+  } finally {
+    gone(dir);
+  }
+});
+
+case_('[loop-state] a repaired row is in review as repaired', async () => {
+  const dir = space();
+  try {
+    const r = await repo(dir, loopPacket(L, ['import-files']));
+    const packet = path.join(r, L);
+    await board(r, packet, 'set', '--answer', 'local');
+    await loopOk(r, packet, 'rebind', '--no-review');
+    await attempt(r, packet, 'import-files');
+    const rec = await loopOk(r, packet, 'record', '--item', 'import-files', '--status', 'repaired', '--old-cmd', 'test -f done/import-files', '--reason', 'the check was wrong', '--new-cmd', 'test -f done/import-files');
+    assert.strictEqual(JSON.parse(rec.out).status, 'repaired');
+    await board(r, packet, 'note', '--item', 'import-files', '--text', 'repaired and noted');
+    const b = await board(r, packet, 'build');
+    assert.strictEqual(b.code, 0, b.err);
+    const it = item(dataIn(r, 'overview'), 'import-files');
+    assert.ok(it && it.state === 'review' && it.flag === 'repaired', JSON.stringify(it));
+  } finally {
+    gone(dir);
+  }
+});
+
+case_('[loop-state] a verified row taken back is in review as rolled back', async () => {
+  const dir = space();
+  try {
+    const r = await repo(dir, loopPacket(L, ['import-files']));
+    const packet = path.join(r, L);
+    await board(r, packet, 'set', '--answer', 'local');
+    await loopOk(r, packet, 'rebind', '--no-review');
+    await finish(r, packet, 'import-files');
+    await loopOk(r, packet, 'rollback', '--line', String(verifiedLine(packet, 'import-files')), '--reason', 'taken back');
+    await board(r, packet, 'note', '--item', 'import-files', '--text', 'taken back and noted');
+    const b = await board(r, packet, 'build');
+    assert.strictEqual(b.code, 0, b.err);
+    const it = item(dataIn(r, 'overview'), 'import-files');
+    assert.ok(it && it.state === 'review' && it.flag === 'rolled_back', JSON.stringify(it));
+  } finally {
+    gone(dir);
+  }
+});
+
+case_('[loop-state] an item with no row is open', async () => {
+  const dir = space();
+  try {
+    const r = await repo(dir, loopPacket(L, ['import-files', 'find-faces']));
+    const packet = path.join(r, L);
+    await board(r, packet, 'set', '--answer', 'local');
+    await loopOk(r, packet, 'rebind', '--no-review');
+    const b = await board(r, packet, 'build');
+    assert.strictEqual(b.code, 0, b.err);
+    const items = itemsOf(dataIn(r, 'overview'));
+    assert.strictEqual(items.length, 2, JSON.stringify(items));
+    assert.ok(items.every((i) => i.state === 'open'), JSON.stringify(items));
+  } finally {
+    gone(dir);
+  }
+});
+
+case_('[loop-state] a loop without a state log is all open', async () => {
+  const dir = space();
+  try {
+    const r = await repo(dir, loopPacket(L, ['import-files', 'find-faces']));
+    const packet = path.join(r, L);
+    await board(r, packet, 'set', '--answer', 'local');
+    const b = await board(r, packet, 'build');
+    assert.strictEqual(b.code, 0, b.err);
+    const items = itemsOf(dataIn(r, 'overview'));
+    assert.strictEqual(items.length, 2, JSON.stringify(items));
+    assert.ok(items.every((i) => i.state === 'open'), JSON.stringify(items));
+  } finally {
+    gone(dir);
+  }
+});
+
+case_('[loop-state] a loop item named like a phase folder decides that phase', async () => {
+  const dir = space();
+  try {
+    const loop = P + '/003-loop';
+    const r = await repo(dir, { ...parent(P), ...phase(P + '/002-share', 'Share it', 'Draft'), ...loopPacket(loop, ['share', 'other']) });
+    const packet = path.join(r, P);
+    await board(r, packet, 'set', '--answer', 'local');
+    await loopOk(r, path.join(r, loop), 'rebind', '--no-review');
+    await finish(r, path.join(r, loop), 'share');
+    await board(r, packet, 'note', '--item', '002', '--text', 'decided by the loop');
+    const b = await board(r, packet, 'build');
+    assert.strictEqual(b.code, 0, b.err);
+    const d = dataIn(r, 'overview');
+    const ph = item(d, '002');
+    assert.ok(ph && ph.state === 'done' && ph.proof === 'verified by the loop', JSON.stringify(ph));
+    assert.ok(!item(d, 'share'), 'the loop item keeps no row of its own');
+    assert.ok(!item(d, '003'), 'the loop folder is no phase row');
+    const other = item(d, 'other');
+    assert.ok(other && other.state === 'open', JSON.stringify(other));
+  } finally {
+    gone(dir);
+  }
+});
+
+case_('[loop-state] an item tied to a phase decides it together and keeps its row', async () => {
+  const dir = space();
+  try {
+    const loop = P + '/003-loop';
+    const r = await repo(dir, { ...parent(P), ...phase(P + '/001-one', 'One', 'Complete'), ...loopPacket(loop, ['last']) });
+    const packet = path.join(r, P);
+    await board(r, packet, 'set', '--answer', 'local');
+    const n = await board(r, packet, 'note', '--item', 'last', '--text', 'tied to the phase', '--phase', '001-one');
+    assert.strictEqual(n.code, 0, n.err);
+    const b = await board(r, packet, 'build');
+    assert.strictEqual(b.code, 0, b.err);
+    const d = dataIn(r, 'overview');
+    const ph = item(d, '001');
+    assert.ok(ph && ph.state === 'open', 'an open tied item takes done away: ' + JSON.stringify(ph));
+    const last = item(d, 'last');
+    assert.ok(last && last.state === 'open', 'the tied item keeps its row: ' + JSON.stringify(last));
+  } finally {
+    gone(dir);
+  }
+});
+
+// ---- unknown
+case_('[unknown] a broken state log makes every loop item unknown', async () => {
+  const dir = space();
+  try {
+    const r = await repo(dir, loopPacket(L, ['import-files', 'find-faces', 'sort']));
+    const packet = path.join(r, L);
+    await board(r, packet, 'set', '--answer', 'local');
+    await loopOk(r, packet, 'rebind', '--no-review');
+    await finish(r, packet, 'import-files');
+    fs.writeFileSync(path.join(r, L, 'loop-state.jsonl'), 'garbage\n');
+    const b = await board(r, packet, 'build');
+    assert.strictEqual(b.code, 0, b.err);
+    const items = itemsOf(dataIn(r, 'overview'));
+    assert.strictEqual(items.length, 3, JSON.stringify(items));
+    assert.ok(items.every((i) => i.state === 'unknown'), JSON.stringify(items.map((i) => i.state)));
+    assert.ok(!items.some((i) => i.state === 'done'), 'none of them is done');
+  } finally {
+    gone(dir);
+  }
+});
+
+case_('[unknown] a loop contract changed after approval makes every item unknown', async () => {
+  const dir = space();
+  try {
+    const r = await repo(dir, loopPacket(L, ['import-files', 'find-faces']));
+    const packet = path.join(r, L);
+    await board(r, packet, 'set', '--answer', 'local');
+    await loopOk(r, packet, 'rebind', '--no-review');
+    await finish(r, packet, 'import-files');
+    const md = path.join(r, L, 'loop.md');
+    fs.writeFileSync(md, fs.readFileSync(md, 'utf8').replace('the file import-files exists', 'the file import-files is present'));
+    const b = await board(r, packet, 'build');
+    assert.strictEqual(b.code, 0, b.err);
+    const items = itemsOf(dataIn(r, 'overview'));
+    assert.strictEqual(items.length, 2, JSON.stringify(items));
+    assert.ok(items.every((i) => i.state === 'unknown'), JSON.stringify(items.map((i) => i.state)));
+  } finally {
+    gone(dir);
+  }
+});
+
+case_('[unknown] a loop table that cannot be read gives one unknown row', async () => {
+  const dir = space();
+  try {
+    const files = loopPacket(L, ['import-files']);
+    files[L + '/loop.md'] = '# nothing\n';
+    const r = await repo(dir, files);
+    const packet = path.join(r, L);
+    await board(r, packet, 'set', '--answer', 'local');
+    const b = await board(r, packet, 'build');
+    assert.strictEqual(b.code, 0, b.err);
+    const d = dataIn(r, 'overview');
+    const g = d && d.groups ? d.groups.find((x) => x.path === L) : null;
+    assert.ok(g, 'the loop folder still gives a group: ' + JSON.stringify(d && d.groups));
+    assert.strictEqual(g.items.length, 1, JSON.stringify(g.items));
+    assert.strictEqual(g.items[0].state, 'unknown');
+  } finally {
+    gone(dir);
+  }
+});
+
+// ---- notes
+case_('[notes] a running item without a note stops the build and names the item', async () => {
+  const dir = space();
+  try {
+    const r = await repo(dir, loopPacket(L, ['import-files']));
+    const packet = path.join(r, L);
+    await board(r, packet, 'set', '--answer', 'local');
+    await loopOk(r, packet, 'rebind', '--no-review');
+    await loopOk(r, packet, 'next');
+    await loopOk(r, packet, 'start', '--item', 'import-files', '--owner', 'case');
+    const b = await board(r, packet, 'build');
+    assert.strictEqual(b.code, 1, 'the build stops: ' + b.code + ' ' + b.out);
+    assert.ok(b.err.includes('import-files') && /note/i.test(b.err), 'the refusal names the item: ' + b.err);
+  } finally {
+    gone(dir);
+  }
+});
+
+case_('[notes] a broken notes file is refused by name and never overwritten', async () => {
+  const dir = space();
+  try {
+    const r = await repo(dir, { ...parent(P), ...phase(P + '/001-one', 'One', 'Draft') });
+    const packet = path.join(r, P);
+    await board(r, packet, 'set', '--answer', 'local');
+    const f = notesFile(path.join(r, P));
+    fs.writeFileSync(f, '{broken');
+    const b = await board(r, packet, 'build');
+    assert.strictEqual(b.code, 1, 'the build refuses: ' + b.code);
+    assert.ok(/board-notes\.json/.test(b.err), 'the refusal names the file: ' + b.err);
+    const n = await board(r, packet, 'note', '--now', 'x');
+    assert.strictEqual(n.code, 1, 'the note refuses too: ' + n.code);
+    assert.strictEqual(fs.readFileSync(f, 'utf8'), '{broken', 'the broken file is not overwritten');
+  } finally {
+    gone(dir);
+  }
+});
+
+case_('[notes] an unknown item id is refused', async () => {
+  const dir = space();
+  try {
+    const r = await repo(dir, { ...parent(P), ...phase(P + '/001-one', 'One', 'Draft') });
+    const packet = path.join(r, P);
+    await board(r, packet, 'set', '--answer', 'local');
+    const x = await board(r, packet, 'note', '--item', 'nope', '--text', 'x');
+    assert.strictEqual(x.code, 1, 'the note refuses: ' + x.code);
+    assert.ok(x.err.includes('nope'), 'the refusal names the id: ' + x.err);
+  } finally {
+    gone(dir);
+  }
+});
+
+case_('[notes] an empty note text is refused', async () => {
+  const dir = space();
+  try {
+    const r = await repo(dir, { ...parent(P), ...phase(P + '/001-one', 'One', 'Draft') });
+    const packet = path.join(r, P);
+    await board(r, packet, 'set', '--answer', 'local');
+    const x = await board(r, packet, 'note', '--item', '001', '--text', '   ');
+    assert.notStrictEqual(x.code, 0, 'an empty text is refused');
+    assert.ok(x.err.trim().length > 0, 'the refusal says why');
+  } finally {
+    gone(dir);
+  }
+});
+
+case_('[notes] a done entry without evidence is refused', async () => {
+  const dir = space();
+  try {
+    const r = await repo(dir, { ...parent(P), ...phase(P + '/001-one', 'One', 'Draft') });
+    const packet = path.join(r, P);
+    await board(r, packet, 'set', '--answer', 'local');
+    const bad = await board(r, packet, 'note', '--other', 'Release', '--state', 'done', '--text', 'Out');
+    assert.strictEqual(bad.code, 1, 'done without evidence is refused: ' + bad.code);
+    const good = await board(r, packet, 'note', '--other', 'Release', '--state', 'done', '--text', 'Out', '--kind', 'Release', '--evidence', 'v1');
+    assert.strictEqual(good.code, 0, 'done with evidence is accepted: ' + good.err);
+  } finally {
+    gone(dir);
+  }
+});
+
+case_('[notes] the same title again replaces the entry', async () => {
+  const dir = space();
+  try {
+    const r = await repo(dir, { ...parent(P), ...phase(P + '/001-one', 'One', 'Draft') });
+    const packet = path.join(r, P);
+    await board(r, packet, 'set', '--answer', 'local');
+    await board(r, packet, 'note', '--now', 'first');
+    await board(r, packet, 'note', '--now', 'second');
+    const b = await board(r, packet, 'build');
+    assert.strictEqual(b.code, 0, b.err);
+    const d = dataIn(r, 'overview');
+    assert.ok(d && d.now === 'second', 'the later text wins: ' + JSON.stringify(d && d.now));
+  } finally {
+    gone(dir);
+  }
+});
+
+case_('[notes] the answer none removes the pages and keeps the notes', async () => {
+  const dir = space();
+  try {
+    const r = await repo(dir, { ...parent(P), ...phase(P + '/001-one', 'One', 'Draft') });
+    const packet = path.join(r, P);
+    await board(r, packet, 'set', '--answer', 'local');
+    const b = await board(r, packet, 'build');
+    assert.strictEqual(b.code, 0, b.err);
+    assert.strictEqual(pages(r).length, 4, pages(r).join());
+    const x = await board(r, packet, 'set', '--answer', 'none');
+    assert.strictEqual(x.code, 0, x.err);
+    assert.strictEqual(pages(r).length, 0, 'the pages are removed: ' + pages(r).join());
+    assert.ok(fs.existsSync(notesFile(path.join(r, P))), 'the notes are kept');
+    const a = await board(r, packet, 'ask');
+    assert.ok(/^ask: false$/m.test(a.out), 'none is a stored answer: ' + JSON.stringify(a.out));
+  } finally {
+    gone(dir);
+  }
+});
+
+// ---- scan. The secret texts are built from pieces so that no scanner stops on this file.
+const bs = String.fromCharCode(92);
+const SCAN = [
+  ['a home folder path in a note is refused', ['/Users/' + 'someone' + '/files/x', '/home/' + 'someone' + '/x', 'C:' + bs + 'Users' + bs + 'someone' + bs + 'x']],
+  ['a mail address in a note is refused', ['ask ' + 'someone' + '.' + 'doe' + '@' + 'example' + '.com' + ' now']],
+  [
+    'a private network address in a note is refused',
+    ['at ' + '10' + '.0.3.4', 'at ' + 'http://' + '192.168' + '.1.20:80', 'at ' + '172' + '.20.1.1', 'at ' + 'http://' + 'localhost' + ':3000/x'],
+  ],
+  ['an access key or a token in a note is refused', ['AK' + 'IA' + 'ABCD1234EFGH5678', 'gh' + 'p_' + 'a1B2'.repeat(9), 'sk' + '-' + 'aB3dE'.repeat(8), 'xox' + 'b-' + '1234567890-abcdefghij']],
+  ['a private key block in a note is refused', ['-----BEGIN ' + 'RSA PRIVATE' + ' KEY-----']],
+  ['a credential inside an address is refused', ['https://' + 'bob' + ':' + 'hunter' + '22' + '@' + 'example' + '.com' + '/x']],
+];
+const ALLOWED = ['Version 1.10.0.3 is out', 'Ratio 10.5 and 192 files', 'Use @' + 'someone' + ' in chat', 'users/home folder', 'https://' + 'github.com' + '/a/b'];
+
+async function scanRepo(dir) {
+  const r = await repo(dir, { ...parent(P), ...phase(P + '/001-one', 'One', 'Complete') });
+  const packet = path.join(r, P);
+  await board(r, packet, 'set', '--answer', 'local');
+  await board(r, packet, 'note', '--item', '001', '--text', 'a clean note');
+  const b = await board(r, packet, 'build');
+  assert.strictEqual(b.code, 0, 'the clean build works: ' + b.err);
+  const f = pageFile(r, 'overview');
+  assert.ok(f, 'the clean build writes a page');
+  return { r, packet, f, good: fs.readFileSync(f, 'utf8') };
+}
+
+for (const [name, texts] of SCAN) {
+  case_('[scan] ' + name, async () => {
+    const dir = space();
+    try {
+      const { r, packet, f, good } = await scanRepo(dir);
+      for (const text of texts) {
+        plantNote(path.join(r, P), '001', text);
+        const x = await board(r, packet, 'build');
+        assert.strictEqual(x.code, 1, 'the build refuses the planted text: ' + x.code);
+        assert.ok(x.err.includes('001') && /note/i.test(x.err), 'the refusal names the place: ' + x.err);
+        assert.ok(!x.err.includes(text) && !x.out.includes(text), 'the refusal never repeats the text');
+        assert.strictEqual(fs.readFileSync(f, 'utf8'), good, 'the old page stands');
+      }
+    } finally {
+      gone(dir);
+    }
+  });
+}
+
+case_('[scan] plain words, versions and clean links are allowed', async () => {
+  const dir = space();
+  try {
+    const { r, packet } = await scanRepo(dir);
+    for (const text of ALLOWED) {
+      await board(r, packet, 'note', '--item', '001', '--text', text);
+      const x = await board(r, packet, 'build');
+      assert.strictEqual(x.code, 0, 'the build allows this text: ' + x.err);
+      const d = dataIn(r, 'overview');
+      assert.ok(item(d, '001') && item(d, '001').note === text, 'the text reaches the page: ' + text);
+    }
+  } finally {
+    gone(dir);
+  }
+});
+
+// ---- text
+case_('[text] a dollar amp in a note reaches the page as text', async () => {
+  const dir = space();
+  try {
+    const r = await repo(dir, { ...parent(P), ...phase(P + '/001-one', 'One', 'Draft') });
+    const packet = path.join(r, P);
+    await board(r, packet, 'set', '--answer', 'local');
+    const text = 'cost ' + '$' + '&' + ' and ' + '$' + '1' + ' more';
+    await board(r, packet, 'note', '--item', '001', '--text', text);
+    const b = await board(r, packet, 'build');
+    assert.strictEqual(b.code, 0, b.err);
+    const f = pageFile(r, 'overview');
+    assert.ok(f, 'the build writes a page');
+    const d = dataOf(f);
+    assert.ok(item(d, '001') && item(d, '001').note === text, 'the text survives whole: ' + JSON.stringify(item(d, '001')));
+    assert.ok(fs.readFileSync(f, 'utf8').includes('$' + '&'), 'the page holds the characters as they are');
+  } finally {
+    gone(dir);
+  }
+});
+
+case_('[text] a script tag in a title shows as text and never as markup', async () => {
+  const dir = space();
+  try {
+    const tag = '<' + 'script' + '>' + 'alert' + '(1)' + '<' + '/script' + '>';
+    const r = await repo(dir, { ...parent(P), ...phase(P + '/001-one', 'One ' + tag, 'Draft') });
+    const packet = path.join(r, P);
+    await board(r, packet, 'set', '--answer', 'local');
+    const b = await board(r, packet, 'build');
+    assert.strictEqual(b.code, 0, b.err);
+    const f = pageFile(r, 'overview');
+    assert.ok(f, 'the build writes a page');
+    const d = dataOf(f);
+    assert.ok(item(d, '001') && item(d, '001').title === 'One ' + tag, 'the title survives as text: ' + JSON.stringify(item(d, '001')));
+    const raw = fs.readFileSync(f, 'utf8');
+    assert.ok(raw.includes('\\u003c'), 'every less than sign is escaped in the data');
+    assert.ok(!raw.includes('<' + 'script' + '>' + 'alert'), 'no live tag stands in the page');
+  } finally {
+    gone(dir);
+  }
+});
+
+case_('[text] a line separator in a note reaches the page as text', async () => {
+  const dir = space();
+  try {
+    const r = await repo(dir, { ...parent(P), ...phase(P + '/001-one', 'One', 'Draft') });
+    const packet = path.join(r, P);
+    await board(r, packet, 'set', '--answer', 'local');
+    const text = 'line' + String.fromCharCode(0x2028) + 'break';
+    await board(r, packet, 'note', '--item', '001', '--text', text);
+    const b = await board(r, packet, 'build');
+    assert.strictEqual(b.code, 0, b.err);
+    const f = pageFile(r, 'overview');
+    assert.ok(f, 'the build writes a page');
+    const d = dataOf(f);
+    assert.ok(item(d, '001') && item(d, '001').note === text, 'the separator survives: ' + JSON.stringify(item(d, '001')));
+    assert.ok(fs.readFileSync(f, 'utf8').includes('\\u2028'), 'the separator is escaped in the page source');
+  } finally {
+    gone(dir);
+  }
+});
+
+// ---- names
+case_('[names] two packets with the same last name build eight different pages', async () => {
+  const dir = space();
+  try {
+    const A = 'specs/alpha/001-same';
+    const B = 'specs/beta/001-same';
+    const r = await repo(dir, { [A + '/spec.md']: spec('Same', 'Draft'), [B + '/spec.md']: spec('Same', 'Draft') });
+    for (const d of [A, B]) {
+      await board(r, path.join(r, d), 'set', '--answer', 'local');
+      const x = await board(r, path.join(r, d), 'build');
+      assert.strictEqual(x.code, 0, x.err);
+    }
+    const ps = pages(r);
+    assert.strictEqual(ps.length, 8, ps.join());
+    assert.strictEqual(new Set(ps).size, 8, 'no packet overwrites another');
+    assert.ok(ps.includes('board--alpha--001-same--overview.html'), ps.join());
+    assert.ok(ps.includes('board--beta--001-same--overview.html'), ps.join());
+  } finally {
+    gone(dir);
+  }
+});
+
+case_('[names] two folder paths that join to one name still build different pages', async () => {
+  const dir = space();
+  try {
+    const A = 'specs/a/x/001-same';
+    const B = 'specs/a--x/001-same';
+    const r = await repo(dir, { [A + '/spec.md']: spec('Same', 'Draft'), [B + '/spec.md']: spec('Same', 'Draft') });
+    for (const d of [A, B]) {
+      await board(r, path.join(r, d), 'set', '--answer', 'local');
+      const x = await board(r, path.join(r, d), 'build');
+      assert.strictEqual(x.code, 0, x.err);
+    }
+    const ps = pages(r);
+    assert.strictEqual(ps.length, 8, ps.join());
+    assert.strictEqual(new Set(ps).size, 8, 'no two packets share a page name');
+  } finally {
+    gone(dir);
+  }
+});
+
+case_('[names] a nested phase takes its parent number in front', async () => {
+  const dir = space();
+  try {
+    const N = P + '/002-nested';
+    const r = await repo(dir, {
+      ...parent(P),
+      ...phase(P + '/001-one', 'One', 'Draft'),
+      [N + '/spec.md']: spec('Nested', 'Draft'),
+      ...phase(N + '/001-a', 'A', 'Draft'),
+      ...phase(N + '/002-b', 'B', 'Draft'),
+    });
+    const packet = path.join(r, P);
+    await board(r, packet, 'set', '--answer', 'local');
+    const b = await board(r, packet, 'build');
+    assert.strictEqual(b.code, 0, b.err);
+    const d = dataIn(r, 'overview');
+    const ids = itemsOf(d).map((i) => i.id);
+    assert.ok(ids.includes('001') && ids.includes('002/001') && ids.includes('002/002'), ids.join());
+    assert.ok(d.groups.some((g) => g.path === N && g.items.length === 2), 'the nested parent is its own group: ' + JSON.stringify(d.groups.map((g) => g.path)));
+  } finally {
+    gone(dir);
+  }
+});
+
+case_('[names] two loops that share an id take their folder number in front', async () => {
+  const dir = space();
+  try {
+    const A = P + '/001-alpha';
+    const B = P + '/002-beta';
+    const r = await repo(dir, { ...parent(P), ...loopPacket(A, ['same', 'x']), ...loopPacket(B, ['same', 'y']) });
+    const packet = path.join(r, P);
+    await board(r, packet, 'set', '--answer', 'local');
+    const b = await board(r, packet, 'build');
+    assert.strictEqual(b.code, 0, b.err);
+    const ids = itemsOf(dataIn(r, 'overview')).map((i) => i.id);
+    assert.ok(ids.includes('001/same') && ids.includes('002/same'), ids.join());
+    assert.strictEqual(new Set(ids).size, ids.length, 'every id stands once: ' + ids.join());
+  } finally {
+    gone(dir);
+  }
+});
+
+case_('[names] a loop item title comes from its id', async () => {
+  const dir = space();
+  try {
+    const r = await repo(dir, loopPacket(L, ['import-files']));
+    const packet = path.join(r, L);
+    await board(r, packet, 'set', '--answer', 'local');
+    const b = await board(r, packet, 'build');
+    assert.strictEqual(b.code, 0, b.err);
+    const it = item(dataIn(r, 'overview'), 'import-files');
+    assert.ok(it && it.title === 'Import files', JSON.stringify(it));
+  } finally {
+    gone(dir);
+  }
+});
+
+case_('[names] a phase title and path come from its spec', async () => {
+  const dir = space();
+  try {
+    const r = await repo(dir, { ...parent(P), ...phase(P + '/001-one', 'Photo archive', 'Draft') });
+    const packet = path.join(r, P);
+    await board(r, packet, 'set', '--answer', 'local');
+    const b = await board(r, packet, 'build');
+    assert.strictEqual(b.code, 0, b.err);
+    const it = item(dataIn(r, 'overview'), '001');
+    assert.ok(it && it.title === 'Photo archive' && it.path === P + '/001-one', JSON.stringify(it));
+  } finally {
+    gone(dir);
+  }
+});
+
+// ---- ignore
+case_('[ignore] a local build keeps pages and notes out of git status', async () => {
+  const dir = space();
+  try {
+    const r = await repo(dir, { ...parent(P), ...phase(P + '/001-one', 'One', 'Draft') });
+    const packet = path.join(r, P);
+    await board(r, packet, 'set', '--answer', 'local');
+    const b = await board(r, packet, 'build');
+    assert.strictEqual(b.code, 0, b.err);
+    assert.strictEqual(pages(r).length, 4, pages(r).join());
+    assert.ok(fs.existsSync(notesFile(path.join(r, P))), 'the notes exist');
+    const st = await git(r, 'status', '--porcelain', '-uall');
+    assert.strictEqual(st.out.trim(), '?? ' + P + '/board.json', 'git sees only the answer: ' + JSON.stringify(st.out));
+    const ex = await git(r, 'rev-parse', '--git-path', 'info/exclude');
+    const exFile = path.isAbsolute(ex.out.trim()) ? ex.out.trim() : path.join(r, ex.out.trim());
+    const lines = fs.readFileSync(exFile, 'utf8').split('\n').filter((l) => /board/.test(l));
+    assert.ok(lines.some((l) => /board--/.test(l)) && lines.some((l) => /board-notes/.test(l)), 'the ignore lines stand: ' + lines.join());
+  } finally {
+    gone(dir);
+  }
+});
+
+case_('[ignore] the ignore lines stand once after a second set', async () => {
+  const dir = space();
+  try {
+    const r = await repo(dir, { ...parent(P), ...phase(P + '/001-one', 'One', 'Draft') });
+    const packet = path.join(r, P);
+    await board(r, packet, 'set', '--answer', 'local');
+    await board(r, packet, 'set', '--answer', 'local');
+    const ex = await git(r, 'rev-parse', '--git-path', 'info/exclude');
+    const exFile = path.isAbsolute(ex.out.trim()) ? ex.out.trim() : path.join(r, ex.out.trim());
+    const lines = fs.readFileSync(exFile, 'utf8').split('\n').filter((l) => /board/.test(l));
+    assert.ok(lines.length >= 2 && new Set(lines).size === lines.length, 'the lines stand once: ' + lines.join());
+  } finally {
+    gone(dir);
+  }
+});
+
+case_('[ignore] a linked worktree writes its lines in the shared exclude file', async () => {
+  const dir = space();
+  try {
+    const r = await repo(dir, { ...parent(P), ...phase(P + '/001-one', 'One', 'Draft') });
+    const wt = path.join(dir, 'wt');
+    await gitOk(r, 'worktree', 'add', '-q', wt, '-b', 'side');
+    const packet = path.join(wt, P);
+    await board(wt, packet, 'set', '--answer', 'local');
+    const b = await board(wt, packet, 'build');
+    assert.strictEqual(b.code, 0, b.err);
+    assert.strictEqual(pages(wt).length, 4, pages(wt).join());
+    const st = await git(wt, 'status', '--porcelain', '-uall');
+    assert.strictEqual(st.out.trim(), '?? ' + P + '/board.json', 'the worktree stays clean: ' + JSON.stringify(st.out));
+    const ex = await git(wt, 'rev-parse', '--git-path', 'info/exclude');
+    const exFile = path.isAbsolute(ex.out.trim()) ? ex.out.trim() : path.join(wt, ex.out.trim());
+    assert.ok(/board--/.test(fs.readFileSync(exFile, 'utf8')), 'the shared exclude file holds the lines: ' + exFile);
+  } finally {
+    gone(dir);
+  }
+});
+
+case_('[ignore] track yes leaves the pages visible to git', async () => {
+  const dir = space();
+  try {
+    const r = await repo(dir, { ...parent(P), ...phase(P + '/001-one', 'One', 'Draft') });
+    const packet = path.join(r, P);
+    await board(r, packet, 'set', '--answer', 'local', '--track', 'yes');
+    const b = await board(r, packet, 'build');
+    assert.strictEqual(b.code, 0, b.err);
+    assert.strictEqual(pages(r).length, 4, pages(r).join());
+    const st = await git(r, 'status', '--porcelain', '-uall');
+    assert.ok(/board--/.test(st.out), 'the pages are visible: ' + JSON.stringify(st.out));
+  } finally {
+    gone(dir);
+  }
+});
+
+// ---- links. A bare repository takes the push so no network is needed, and the
+// recorded address is the one the base is read from.
+const HOST = 'github' + '.com';
+const PROJECT = 'example' + '/project';
+const HTTPS_URL = 'https://' + HOST + '/' + PROJECT + '.git';
+const SSH_URL = 'git' + '@' + HOST + ':' + PROJECT + '.git';
+const CRED_URL = 'https://' + 'token' + '123@' + HOST + '/' + PROJECT + '.git';
+const BASE_URL = 'https://' + HOST + '/' + PROJECT + '/tree/main/';
+const TOKEN = 'token' + '123';
+const PUB_ONE = 'https://' + 'example' + '.com' + '/board/one';
+const PUB_TWO = 'https://' + 'example' + '.com' + '/board/two';
+
+async function liveRepo(dir, url) {
+  const r = await repo(dir, { ...parent(P), ...phase(P + '/001-one', 'One', 'Draft') });
+  if (url) {
+    const bare = path.join(dir, 'remote.git');
+    await gitOk(dir, 'init', '-q', '--bare', bare);
+    await gitOk(r, 'remote', 'add', 'origin', bare);
+    await gitOk(r, 'push', '-q', '-u', 'origin', 'main');
+    await gitOk(r, 'remote', 'set-url', 'origin', url);
+  }
+  return r;
+}
+
+case_('[links] a pushed folder links and an unpushed folder shows its path as text', async () => {
+  const dir = space();
+  try {
+    const r = await liveRepo(dir, HTTPS_URL);
+    write(r, phase(P + '/002-new', 'New', 'Draft'));
+    const packet = path.join(r, P);
+    await board(r, packet, 'set', '--answer', 'live');
+    const b = await board(r, packet, 'build');
+    assert.strictEqual(b.code, 0, b.err);
+    assert.strictEqual(pages(r).length, 5, pages(r).join());
+    const live = dataIn(r, 'live');
+    assert.ok(live, 'the live page carries data');
+    assert.strictEqual(live.base, BASE_URL);
+    assert.ok(item(live, '001') && !item(live, '001').nolink, 'the pushed folder links: ' + JSON.stringify(item(live, '001')));
+    assert.strictEqual(item(live, '002') && item(live, '002').nolink, true, 'the unpushed folder shows its path as text: ' + JSON.stringify(item(live, '002')));
+    const local = dataIn(r, 'overview');
+    assert.ok(local && local.base === '../', 'local pages use the relative base: ' + JSON.stringify(local && local.base));
+    assert.ok(!item(local, '001').nolink && !item(local, '002').nolink, 'local pages link both');
+  } finally {
+    gone(dir);
+  }
+});
+
+case_('[links] an ssh remote becomes an https base', async () => {
+  const dir = space();
+  try {
+    const r = await liveRepo(dir, SSH_URL);
+    const packet = path.join(r, P);
+    await board(r, packet, 'set', '--answer', 'live');
+    const b = await board(r, packet, 'build');
+    assert.strictEqual(b.code, 0, b.err);
+    const live = dataIn(r, 'live');
+    assert.ok(live && live.base === BASE_URL, JSON.stringify(live && live.base));
+    assert.ok(!pages(r).some((p) => fs.readFileSync(path.join(r, 'specs', p), 'utf8').includes('git' + '@')), 'no ssh userinfo stands in a page');
+  } finally {
+    gone(dir);
+  }
+});
+
+case_('[links] credentials in a remote address are dropped', async () => {
+  const dir = space();
+  try {
+    const r = await liveRepo(dir, CRED_URL);
+    const packet = path.join(r, P);
+    await board(r, packet, 'set', '--answer', 'live');
+    const b = await board(r, packet, 'build');
+    assert.strictEqual(b.code, 0, b.err);
+    const live = dataIn(r, 'live');
+    assert.ok(live && live.base === BASE_URL, JSON.stringify(live && live.base));
+    assert.ok(!pages(r).some((p) => fs.readFileSync(path.join(r, 'specs', p), 'utf8').includes(TOKEN)), 'no credential stands in a page');
+  } finally {
+    gone(dir);
+  }
+});
+
+case_('[links] a board without a remote has no base', async () => {
+  const dir = space();
+  try {
+    const r = await liveRepo(dir, null);
+    const packet = path.join(r, P);
+    await board(r, packet, 'set', '--answer', 'live');
+    const b = await board(r, packet, 'build');
+    assert.strictEqual(b.code, 0, b.err);
+    const live = dataIn(r, 'live');
+    assert.ok(live && !live.base, 'no remote, no base: ' + JSON.stringify(live && live.base));
+    const local = dataIn(r, 'overview');
+    assert.ok(local && local.base === '../', JSON.stringify(local && local.base));
+    const st = await board(r, packet, 'status');
+    assert.ok(/^address: none$/m.test(st.out) && /^live page: none$/m.test(st.out), JSON.stringify(st.out));
+  } finally {
+    gone(dir);
+  }
+});
+
+// ---- theme
+async function themeRepo(dir, theme) {
+  const r = await repo(dir, { ...parent(P), ...phase(P + '/001-one', 'One', 'Draft') });
+  const packet = path.join(r, P);
+  await board(r, packet, 'set', '--answer', 'local');
+  const f = path.join(r, P, 'board.json');
+  assert.ok(fs.existsSync(f), 'set writes the answer file');
+  const b = JSON.parse(fs.readFileSync(f, 'utf8'));
+  b.theme = theme;
+  fs.writeFileSync(f, JSON.stringify(b));
+  return { r, packet };
+}
+
+case_('[theme] a token from the tokens file takes its colour on the page', async () => {
+  const dir = space();
+  try {
+    const { r, packet } = await themeRepo(dir, { '--success': '#123456' });
+    const b = await board(r, packet, 'build');
+    assert.strictEqual(b.code, 0, b.err);
+    assert.ok(pages(r).some((p) => fs.readFileSync(path.join(r, 'specs', p), 'utf8').includes('#123456')), 'the colour stands in a page: ' + pages(r).join());
+  } finally {
+    gone(dir);
+  }
+});
+
+case_('[theme] a theme key that is not a token is refused', async () => {
+  const dir = space();
+  try {
+    const { r, packet } = await themeRepo(dir, { '--nothing': '#111111' });
+    const x = await board(r, packet, 'build');
+    assert.strictEqual(x.code, 1, 'the build refuses: ' + x.code);
+    assert.ok(x.err.includes('--nothing'), 'the refusal names the key: ' + x.err);
+  } finally {
+    gone(dir);
+  }
+});
+
+case_('[theme] a theme value that is not a plain colour is refused', async () => {
+  const dir = space();
+  try {
+    const { r, packet } = await themeRepo(dir, { '--success': '#123456' });
+    const f = path.join(r, P, 'board.json');
+    for (const value of ['red;}' + '</style' + '><script', 'url(' + 'https://' + 'x.test' + '/a)']) {
+      const b = JSON.parse(fs.readFileSync(f, 'utf8'));
+      b.theme = { '--success': value };
+      fs.writeFileSync(f, JSON.stringify(b));
+      const x = await board(r, packet, 'build');
+      assert.strictEqual(x.code, 1, 'the build refuses this value: ' + x.code);
+    }
+  } finally {
+    gone(dir);
+  }
+});
+
+// ---- publish
+case_('[publish] a second address that differs is refused unless replace is given', async () => {
+  const dir = space();
+  try {
+    const r = await liveRepo(dir, HTTPS_URL);
+    const packet = path.join(r, P);
+    await board(r, packet, 'set', '--answer', 'live');
+    const b = await board(r, packet, 'build');
+    assert.strictEqual(b.code, 0, b.err);
+    const first = await board(r, packet, 'published', '--url', PUB_ONE, '--version', 'v1');
+    assert.strictEqual(first.code, 0, first.err);
+    const bj = path.join(r, P, 'board.json');
+    assert.strictEqual(JSON.parse(fs.readFileSync(bj, 'utf8')).url, PUB_ONE);
+    const notes = JSON.parse(fs.readFileSync(notesFile(path.join(r, P)), 'utf8'));
+    assert.strictEqual(notes.published.version, 'v1');
+    assert.ok(typeof notes.published.hash === 'string' && notes.published.hash.length > 0, 'a content hash is stored');
+    const second = await board(r, packet, 'published', '--url', PUB_TWO);
+    assert.strictEqual(second.code, 1, 'a second address is refused: ' + second.code);
+    assert.ok(second.err.trim().length > 0, 'the refusal says why');
+    assert.strictEqual(JSON.parse(fs.readFileSync(bj, 'utf8')).url, PUB_ONE, 'the first address stands');
+    const replaced = await board(r, packet, 'published', '--url', PUB_TWO, '--replace');
+    assert.strictEqual(replaced.code, 0, replaced.err);
+    assert.strictEqual(JSON.parse(fs.readFileSync(bj, 'utf8')).url, PUB_TWO);
+  } finally {
+    gone(dir);
+  }
+});
+
+case_('[publish] a live page behind the stored hash shows behind and current again', async () => {
+  const dir = space();
+  try {
+    const r = await liveRepo(dir, HTTPS_URL);
+    const packet = path.join(r, P);
+    await board(r, packet, 'set', '--answer', 'live');
+    let b = await board(r, packet, 'build');
+    assert.strictEqual(b.code, 0, b.err);
+    let st = await board(r, packet, 'status');
+    assert.ok(/^address: none$/m.test(st.out) && /^live page: none$/m.test(st.out), JSON.stringify(st.out));
+    const pub = await board(r, packet, 'published', '--url', PUB_ONE, '--version', 'v1');
+    assert.strictEqual(pub.code, 0, pub.err);
+    st = await board(r, packet, 'status');
+    assert.ok(st.out.includes('address: ' + PUB_ONE) && /^live page: current$/m.test(st.out), JSON.stringify(st.out));
+    await board(r, packet, 'note', '--now', 'Something new');
+    b = await board(r, packet, 'build');
+    assert.strictEqual(b.code, 0, b.err);
+    assert.ok(/^publish: .*--live\.html/m.test(b.out) && b.out.includes(PUB_ONE), 'the build says where to publish: ' + JSON.stringify(b.out));
+    st = await board(r, packet, 'status');
+    assert.ok(/^live page: behind$/m.test(st.out), JSON.stringify(st.out));
+    const again = await board(r, packet, 'published', '--url', PUB_ONE, '--version', 'v2');
+    assert.strictEqual(again.code, 0, again.err);
+    st = await board(r, packet, 'status');
+    assert.ok(/^live page: current$/m.test(st.out), JSON.stringify(st.out));
+  } finally {
+    gone(dir);
+  }
+});
+
+// ---- todo
+case_('[todo] todo names exactly the items without a note', async () => {
+  const dir = space();
+  try {
+    const r = await repo(dir, { ...parent(P), ...phase(P + '/001-one', 'One', 'Complete'), ...phase(P + '/002-two', 'Two', 'Draft') });
+    const packet = path.join(r, P);
+    await board(r, packet, 'set', '--answer', 'local');
+    const x = await board(r, packet, 'todo');
+    assert.strictEqual(x.code, 0, x.err);
+    assert.ok(/^001: \S/m.test(x.out), 'the done item without a note is named: ' + JSON.stringify(x.out));
+    assert.ok(!/^002: /m.test(x.out), 'the open item needs no note: ' + JSON.stringify(x.out));
+  } finally {
+    gone(dir);
+  }
+});
+
+case_('[todo] todo prints nothing to write when every item has a note', async () => {
+  const dir = space();
+  try {
+    const r = await repo(dir, { ...parent(P), ...phase(P + '/001-one', 'One', 'Complete') });
+    const packet = path.join(r, P);
+    await board(r, packet, 'set', '--answer', 'local');
+    await board(r, packet, 'note', '--item', '001', '--text', 'noted');
+    const x = await board(r, packet, 'todo');
+    assert.strictEqual(x.code, 0, x.err);
+    assert.ok(/nothing to write/.test(x.out), JSON.stringify(x.out));
+  } finally {
+    gone(dir);
+  }
+});
+
+// ---- check
+case_('[check] check names the faults of a broken page or says not checked', async () => {
+  const dir = space();
+  try {
+    const r = await repo(dir, { ...parent(P), ...phase(P + '/001-one', 'One', 'Draft') });
+    const packet = path.join(r, P);
+    await board(r, packet, 'set', '--answer', 'local');
+    await board(r, packet, 'build');
+    let f = pageFile(r, 'overview');
+    if (!f) {
+      // no page was built, so plant one where the board would put it
+      f = path.join(r, 'specs', 'board--' + P.slice('specs/'.length).replace(/\//g, '--') + '--overview.html');
+      fs.writeFileSync(f, '<!doctype html><html><body>broken</body></html>');
+    } else {
+      const raw = fs.readFileSync(f, 'utf8');
+      const planted = raw.replace(/--text-label:[^;]+;/, '--text-label:light-dark(#d8d8d8,#333);');
+      fs.writeFileSync(f, planted === raw ? '<!doctype html><html><body>broken</body></html>' : planted);
+    }
+    const x = await board(r, packet, 'check');
+    const said = x.out + x.err;
+    if (x.code === 2 && /not checked:/.test(said)) return { skip: said.trim().split('\n')[0] };
+    assert.strictEqual(x.code, 1, 'check exits 1 on a broken page: ' + x.code + ' ' + said.slice(0, 200));
+    assert.ok(said.trim().length > 0, 'check names its faults');
+  } finally {
+    gone(dir);
+  }
+});
+
+// ---- keep-old-page
+case_('[keep-old-page] a refused build keeps the old page bytes', async () => {
+  const dir = space();
+  try {
+    const r = await repo(dir, loopPacket(L, ['import-files']));
+    const packet = path.join(r, L);
+    await board(r, packet, 'set', '--answer', 'local');
+    await loopOk(r, packet, 'rebind', '--no-review');
+    await finish(r, packet, 'import-files');
+    await board(r, packet, 'note', '--item', 'import-files', '--text', 'a clean note');
+    const b = await board(r, packet, 'build');
+    assert.strictEqual(b.code, 0, b.err);
+    const f = pageFile(r, 'overview');
+    assert.ok(f, 'the first build writes a page');
+    const good = fs.readFileSync(f, 'utf8');
+    assert.ok(dataOf(f), 'the first page carries data');
+    plantNote(path.join(r, L), 'import-files', SCAN[1][1][0]);
+    const x = await board(r, packet, 'build');
+    assert.strictEqual(x.code, 1, 'the second build is refused: ' + x.code);
+    assert.strictEqual(fs.readFileSync(f, 'utf8'), good, 'the old page stands');
+  } finally {
+    gone(dir);
+  }
+});
+
+case_('[keep-old-page] a build that refuses a missing note keeps the old page', async () => {
+  const dir = space();
+  try {
+    const r = await repo(dir, loopPacket(L, ['import-files', 'find-faces']));
+    const packet = path.join(r, L);
+    await board(r, packet, 'set', '--answer', 'local');
+    await loopOk(r, packet, 'rebind', '--no-review');
+    await finish(r, packet, 'import-files');
+    await board(r, packet, 'note', '--item', 'import-files', '--text', 'done and noted');
+    const b = await board(r, packet, 'build');
+    assert.strictEqual(b.code, 0, b.err);
+    const f = pageFile(r, 'overview');
+    assert.ok(f, 'the first build writes a page');
+    const good = fs.readFileSync(f, 'utf8');
+    await finish(r, packet, 'find-faces');
+    const x = await board(r, packet, 'build');
+    assert.strictEqual(x.code, 1, 'the second build stops on the missing note: ' + x.code);
+    assert.ok(x.err.includes('find-faces'), 'the refusal names the item: ' + x.err);
+    assert.strictEqual(fs.readFileSync(f, 'utf8'), good, 'the old page stands');
+  } finally {
+    gone(dir);
+  }
+});

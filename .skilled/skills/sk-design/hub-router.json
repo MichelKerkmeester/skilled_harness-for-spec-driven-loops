@@ -1,13 +1,14 @@
 {
   "skill": "sk-design",
-  "version": "3.0.6.0",
+  "version": "3.0.7.0",
   "routerPolicy": {
     "defaultMode": null,
     "ambiguityDelta": 1,
     "tieBreak": [
       "sk-design-md-generator",
       "sk-design-chart",
-      "sk-design-diagram"
+      "sk-design-diagram",
+      "sk-design-loop-artifact"
     ],
     "outcomes": {
       "single": "one dominant design intent, load that mode",
@@ -42,9 +43,29 @@
       "resources": [
         "sk-design-chart/SKILL.md"
       ]
+    },
+    "sk-design-loop-artifact": {
+      "weight": 3,
+      "classes": [
+        "progress-board-aliases"
+      ],
+      "resources": [
+        "sk-design-loop-artifact/SKILL.md"
+      ]
     }
   },
   "vocabularyClasses": {
+    "progress-board-aliases": {
+      "keywords": [
+        "progress board",
+        "progress board for this loop",
+        "make a progress board",
+        "update the progress board",
+        "progress board of this packet",
+        "board for this loop",
+        "goal phases"
+      ]
+    },
     "surface-extraction": {
       "keywords": [
         "extract",

@@ -2,7 +2,7 @@
 name: sk-create-goal
 description: Authors packet goal.md files from existing specs and leaves the goal template and session state with their owners.
 allowed-tools: [Read, Write, Edit, Bash, Grep, Glob]
-version: 1.4.8.0
+version: 1.4.9.0
 ---
 
 # Create Packet Goals
@@ -46,6 +46,7 @@ A request to set, bind or resend a session objective is not file work, so the hu
 An authoring or revision request loads [`references/parent-and-nested-goals.md`](references/parent-and-nested-goals.md) first, which holds the workflow for every goal kind.
 The same request also loads [`references/authoring-standards.md`](references/authoring-standards.md), [`assets/goal-exemplars.md`](assets/goal-exemplars.md) and the template for the goal's kind.
 A budget measurement or a chat-slice handoff loads [`references/budget-and-handoff.md`](references/budget-and-handoff.md).
+A request in normal words for a progress board over nested goals routes to `.skilled/skills/sk-design/sk-design-loop-artifact/references/progress-board.md`, which holds the one question and its three answers.
 
 Read [`ROUTER.md`](./ROUTER.md) before selecting skill-local resources; open only the matched files.
 

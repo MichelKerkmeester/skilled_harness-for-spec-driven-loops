@@ -4602,3 +4602,484 @@ test('the verify timeout can be raised by the environment up to a fixed ceiling'
     assert.equal(verifyTimeoutMs(), expected, 'LOOP_VERIFY_TIMEOUT_MS=' + value);
   }
 });
+
+// ───────────────────────────────────────────────────────────────────
+// BOARD REFRESH
+// ───────────────────────────────────────────────────────────────────
+
+// A copy of the runner beside a fake board generator, because the runner
+// finds board.cjs relative to its own directory. The copy is made once and
+// shared by the cases below, and the fake generator beside it is rewritten
+// per case, so the real generator is never touched.
+let boardTree = null;
+
+function boardRunnerTree() {
+  if (boardTree !== null) return boardTree;
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'loop-board-tree-'));
+  process.on('exit', () => fs.rmSync(home, { recursive: true, force: true }));
+  const skills = path.join(home, 'skills');
+  const source = path.resolve(__dirname, '..', '..', '..');
+  for (const dir of ['deep-loop/scripts', 'runtime/scripts']) {
+    fs.cpSync(path.join(source, dir), path.join(skills, 'system-deep-loop', dir), {
+      recursive: true,
+      filter: (entry) => !entry.includes('node_modules') && !entry.split(path.sep).includes('tests'),
+    });
+  }
+  boardTree = {
+    home,
+    script: path.join(skills, 'system-deep-loop', 'deep-loop', 'scripts', 'loop.cjs'),
+    board: path.join(skills, 'sk-design', 'sk-design-loop-artifact', 'scripts', 'board.cjs'),
+  };
+  return boardTree;
+}
+
+// The fake generator records its arguments in the marker file and then
+// behaves the way the case baked in.
+function writeFakeBoard(tree, markerPath, behavior) {
+  fs.mkdirSync(path.dirname(tree.board), { recursive: true });
+  const record = 'require(\'fs\').appendFileSync(' + JSON.stringify(markerPath)
+    + ', process.argv.slice(2).join(\' \') + \'\\n\');\n';
+  fs.writeFileSync(tree.board, '\'use strict\';\n' + record + behavior, 'utf8');
+}
+
+// A repository with one loop packet under a folder named specs, so the board
+// walk has the folder it stops at. The item verifies when its file under
+// done/ exists at the repository root.
+function makeBoardRepo(t, options = {}) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'loop-board-repo-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  childProcess.execFileSync('git', ['init', '-q'], { cwd: root, stdio: 'ignore' });
+  const packetDir = path.join(root, 'specs', 'area', 'packet');
+  fs.mkdirSync(packetDir, { recursive: true });
+  fs.writeFileSync(path.join(packetDir, 'goal.md'), makeGoal('list', '3 rounds'), 'utf8');
+  fs.writeFileSync(path.join(packetDir, 'loop.md'), makeLoop([
+    ['one', '', 'local agent', 'yes', 'the file one exists', options.verify || 'test -f done/one'],
+  ], { extraLines: ['final verify: test -f done/one', ...(options.extraLines || [])] }), 'utf8');
+  if (options.boardAnswer !== undefined) {
+    const boardDir = options.boardAt === 'packet' ? packetDir : path.join(root, 'specs');
+    fs.writeFileSync(path.join(boardDir, 'board.json'), JSON.stringify({
+      answer: options.boardAnswer,
+      at: '2027-01-01T00:00:00.000Z',
+      url: null,
+      include: [],
+      track: false,
+      theme: {},
+    }) + '\n', 'utf8');
+  }
+  return { root, packetDir };
+}
+
+// The deadline is the test's own, never the board's, so a runner that waits on
+// the board past its limit fails here instead of hanging the suite.
+function runCopied(tree, root, args, extraEnv = {}, timeoutMs = 60000) {
+  return childProcess.spawnSync(process.execPath, [tree.script, ...args], {
+    encoding: 'utf8',
+    cwd: root,
+    timeout: timeoutMs,
+    env: { ...process.env, DEEP_LOOP_RUN_INDEX: path.join(root, '.git', 'run-index.jsonl'), ...extraEnv },
+  });
+}
+
+// Two runs on different repositories agree once what each run invents is
+// normalized away: its paths, its times, its durations and the digests that
+// hash those.
+function cleanRun(text, root) {
+  return text
+    .split(root).join('REPO')
+    .split(fs.realpathSync(root)).join('REPO')
+    .replace(/"worktree":"[^"]*"/g, '"worktree":"W"')
+    .replace(/"\w+_ms":\d+/g, '"ms":0')
+    .replace(/\d{4}-\d\d-\d\dT[\d:.]+Z/g, 'T')
+    .replace(/"(head|scope_sha256|supersedes_sha256|live_fingerprint|diff_sha256)":"[0-9a-f]+"/g, '"$1":"H"');
+}
+
+// How many times the fake generator has been called so far.
+function markerCallCount(markerPath) {
+  if (!fs.existsSync(markerPath)) return 0;
+  return fs.readFileSync(markerPath, 'utf8').split('\n').filter((line) => line.length > 0).length;
+}
+
+// A fake generator that also rebuilds a page, the way a real build changes the
+// board's own files in the live tree. The page stands directly in the folder
+// named specs above the packet, and its content moves with every call, so a
+// fingerprint that counts board files moves with it.
+function writePageBoard(tree, markerPath) {
+  const behavior = [
+    "const fs = require('node:fs');",
+    "const path = require('node:path');",
+    "let dir = process.argv[process.argv.indexOf('--packet') + 1];",
+    "while (path.basename(dir) !== 'specs' && path.dirname(dir) !== dir) dir = path.dirname(dir);",
+    "const seen = fs.readFileSync(" + JSON.stringify(markerPath) + ", 'utf8').split('\\n').filter((line) => line.length > 0).length;",
+    "fs.writeFileSync(path.join(dir, 'board--probe--overview.html'), 'build ' + seen + '\\n');",
+  ].join('\n') + '\n';
+  writeFakeBoard(tree, markerPath, behavior);
+}
+
+// A synced pause, so a test can wait for a killed process to be reaped.
+function pauseMs(ms) {
+  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+}
+
+// A process the board left behind must be gone once the refresh returned. The
+// kill is asynchronous, so the check waits out a short deadline.
+function assertPidEnds(pid, label) {
+  const deadline = Date.now() + 5000;
+  while (Date.now() < deadline) {
+    try {
+      process.kill(pid, 0);
+    } catch (error) {
+      return;
+    }
+    pauseMs(50);
+  }
+  assert.fail(label + ': process ' + pid + ' is still alive');
+}
+
+test('the runner refreshes the board after each row it writes and starts nothing without a board', (t) => {
+  const tree = boardRunnerTree();
+  const marker = path.join(tree.home, 'called.txt');
+  writeFakeBoard(tree, marker, '');
+
+  const sequence = (repo) => {
+    const steps = [];
+    const go = (...args) => {
+      const result = runCopied(tree, repo.root, [...args, '--packet', repo.packetDir]);
+      steps.push({ command: args.join(' '), code: result.status, out: cleanRun(result.stdout, repo.root), err: result.stderr, calls: markerCallCount(marker) });
+      return result;
+    };
+    go('rebind', '--no-review');
+    go('next');
+    go('start', '--item', 'one', '--owner', 'x');
+    fs.mkdirSync(path.join(repo.root, 'done'), { recursive: true });
+    fs.writeFileSync(path.join(repo.root, 'done', 'one'), '1\n', 'utf8');
+    go('record', '--item', 'one', '--run');
+    go('next');
+    go('status');
+    const lines = fs.readFileSync(path.join(repo.packetDir, 'loop-state.jsonl'), 'utf8').split('\n');
+    const verifiedLine = lines.findIndex((line) => line.includes('"status":"verified"')) + 1;
+    go('rollback', '--line', String(verifiedLine), '--reason', 'taken back');
+    go('record', '--item', 'nothing', '--run');
+    return { steps, log: cleanRun(fs.readFileSync(path.join(repo.packetDir, 'loop-state.jsonl'), 'utf8'), repo.root) };
+  };
+
+  const plainRepo = makeBoardRepo(t, {});
+  const plain = sequence(plainRepo);
+  assert.equal(fs.existsSync(marker), false, 'no board.json means no call');
+
+  const boardedRepo = makeBoardRepo(t, { boardAnswer: 'local' });
+  const boarded = sequence(boardedRepo);
+
+  assert.deepEqual(boarded.steps.map((step) => step.code), plain.steps.map((step) => step.code), 'exit codes');
+  assert.deepEqual(boarded.steps.map((step) => step.out), plain.steps.map((step) => step.out), 'stdout lines');
+  assert.equal(boarded.log, plain.log, 'state log');
+  for (const step of boarded.steps) {
+    assert.equal(step.err.includes('loop: board not refreshed:'), false, step.command + ' stderr: ' + step.err);
+  }
+
+  // The call count is asserted after each command, so a refresh dropped from a
+  // command that writes a row, or added to one that writes none, cannot pass.
+  // rebind, a next without a final row, status and a refused record call nothing.
+  assert.deepEqual(plain.steps.map((step) => step.calls), [0, 0, 0, 0, 0, 0, 0, 0], 'no board means no call after any command');
+  assert.deepEqual(
+    boarded.steps.map((step) => step.calls),
+    [0, 0, 1, 2, 3, 3, 4, 4],
+    'one build call per written row, counted after each command: ' + boarded.steps.map((step) => step.command + '=' + step.calls).join(', '),
+  );
+
+  // One build call after start, after record, after the final verify of next
+  // and after rollback.
+  const calls = fs.readFileSync(marker, 'utf8').trim().split('\n');
+  assert.deepEqual(calls, [
+    'build --packet ' + boardedRepo.packetDir,
+    'build --packet ' + boardedRepo.packetDir,
+    'build --packet ' + boardedRepo.packetDir,
+    'build --packet ' + boardedRepo.packetDir,
+  ]);
+});
+
+test('a board answer of none and a missing board.json both start no build', (t) => {
+  const tree = boardRunnerTree();
+  const marker = path.join(tree.home, 'called-none.txt');
+  writeFakeBoard(tree, marker, '');
+
+  const noneRepo = makeBoardRepo(t, { boardAnswer: 'none', boardAt: 'packet' });
+  let result = runCopied(tree, noneRepo.root, ['rebind', '--no-review', '--packet', noneRepo.packetDir]);
+  assert.equal(result.status, 0, result.stderr);
+  result = runCopied(tree, noneRepo.root, ['start', '--item', 'one', '--owner', 'x', '--packet', noneRepo.packetDir]);
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(fs.existsSync(marker), false, 'the answer none starts nothing');
+
+  const plainRepo = makeBoardRepo(t, {});
+  result = runCopied(tree, plainRepo.root, ['start', '--item', 'one', '--owner', 'x', '--packet', plainRepo.packetDir]);
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(fs.existsSync(marker), false, 'no board.json starts nothing');
+});
+
+test('a board that crashes, prints or hangs changes no exit code, output or state', (t) => {
+  const tree = boardRunnerTree();
+  const behaviors = [
+    ['crashes', 'throw new Error(\'boom\');\n'],
+    ['prints and exits 3', 'console.log(\'{"ok":false}\');\nconsole.error(\'x\'.repeat(200000));\nprocess.exit(3);\n'],
+    ['hangs', 'setInterval(() => {}, 1000);\n'],
+  ];
+  for (const [name, behavior] of behaviors) {
+    const marker = path.join(tree.home, 'called-' + name.replace(/[^a-z]+/g, '-') + '.txt');
+    writeFakeBoard(tree, marker, behavior);
+    const extraEnv = name === 'hangs' ? { LOOP_BOARD_TIMEOUT_MS: '400' } : {};
+
+    const sequence = (repo) => {
+      const steps = [];
+      const go = (...args) => {
+        const result = runCopied(tree, repo.root, [...args, '--packet', repo.packetDir], extraEnv);
+        steps.push({ command: args[0], code: result.status, out: cleanRun(result.stdout, repo.root), err: result.stderr });
+        return result;
+      };
+      go('rebind', '--no-review');
+      go('next');
+      go('start', '--item', 'one', '--owner', 'x');
+      fs.mkdirSync(path.join(repo.root, 'done'), { recursive: true });
+      fs.writeFileSync(path.join(repo.root, 'done', 'one'), '1\n', 'utf8');
+      go('record', '--item', 'one', '--run');
+      return { steps, log: cleanRun(fs.readFileSync(path.join(repo.packetDir, 'loop-state.jsonl'), 'utf8'), repo.root) };
+    };
+
+    const plainRepo = makeBoardRepo(t, {});
+    const plain = sequence(plainRepo);
+    assert.equal(fs.existsSync(marker), false, name + ': no board means no call');
+
+    const boardedRepo = makeBoardRepo(t, { boardAnswer: 'local' });
+    const startedAt = Date.now();
+    const boarded = sequence(boardedRepo);
+    const elapsedMs = Date.now() - startedAt;
+
+    assert.deepEqual(boarded.steps.map((step) => step.code), plain.steps.map((step) => step.code), name + ': exit codes');
+    assert.deepEqual(boarded.steps.map((step) => step.out), plain.steps.map((step) => step.out), name + ': stdout');
+    assert.equal(boarded.log, plain.log, name + ': state log');
+    assert.equal(fs.existsSync(marker), true, name + ': the board was called');
+    const calls = fs.readFileSync(marker, 'utf8').trim().split('\n');
+    assert.deepEqual(calls, [
+      'build --packet ' + boardedRepo.packetDir,
+      'build --packet ' + boardedRepo.packetDir,
+    ], name + ': one build call per written row');
+
+    const warnings = boarded.steps.flatMap((step) => step.err.split('\n'))
+      .filter((line) => line.startsWith('loop: board not refreshed:'));
+    assert.equal(warnings.length, 2, name + ': one stderr line per failed call');
+    for (const line of warnings) {
+      assert.ok(line.length <= 300, name + ': the line is at most 300 characters');
+    }
+    if (name === 'prints and exits 3') {
+      assert.ok(warnings[0].startsWith('loop: board not refreshed: the build exited 3: xxx'), name + ': the line says why');
+    }
+    if (name === 'hangs') {
+      assert.ok(elapsedMs < 20000, name + ': the loop did not wait on the board, took ' + elapsedMs + ' ms');
+    }
+  }
+});
+
+test('every written form of record refreshes the board once', (t) => {
+  const tree = boardRunnerTree();
+  const marker = path.join(tree.home, 'called-forms.txt');
+  writeFakeBoard(tree, marker, '');
+  const forms = [
+    ['a verified run', (repo, go) => {
+      fs.mkdirSync(path.join(repo.root, 'done'), { recursive: true });
+      fs.writeFileSync(path.join(repo.root, 'done', 'one'), '1\n', 'utf8');
+      return go('record', '--item', 'one', '--run');
+    }],
+    ['a failed run', (repo, go) => go('record', '--item', 'one', '--run')],
+    ['an explicitly failed record', (repo, go) => go('record', '--item', 'one', '--status', 'failed')],
+    ['a repaired record', (repo, go) => go('record', '--item', 'one', '--status', 'repaired',
+      '--old-cmd', 'test -f done/old', '--reason', 'the old check read the wrong file', '--new-cmd', 'test -f done/one')],
+  ];
+  for (const [name, record] of forms) {
+    const repo = makeBoardRepo(t, { boardAnswer: 'local' });
+    const go = (...args) => runCopied(tree, repo.root, [...args, '--packet', repo.packetDir]);
+    assert.equal(go('rebind', '--no-review').status, 0, name + ': rebind');
+    assert.equal(go('next').status, 0, name + ': next');
+    const before = markerCallCount(marker);
+    const result = record(repo, go);
+    assert.equal(result.status, 0, name + ': ' + result.stderr);
+    assert.equal(markerCallCount(marker), before + 1, name + ': one refresh for the written row');
+    const rows = fs.readFileSync(path.join(repo.packetDir, 'loop-state.jsonl'), 'utf8').trim().split('\n').map((line) => JSON.parse(line));
+    assert.equal(rows[rows.length - 1].item, 'one', name + ': the row was written');
+  }
+});
+
+test('a board that ignores SIGTERM ends at the time limit under an independent deadline', (t) => {
+  const tree = boardRunnerTree();
+  const marker = path.join(tree.home, 'called-sigterm.txt');
+  writeFakeBoard(tree, marker, "process.on('SIGTERM', () => {});\nsetInterval(() => {}, 1000);\n");
+  const repo = makeBoardRepo(t, { boardAnswer: 'local' });
+  const startedAt = Date.now();
+  const result = runCopied(tree, repo.root, ['start', '--item', 'one', '--owner', 'x', '--packet', repo.packetDir], { LOOP_BOARD_TIMEOUT_MS: '400' }, 15000);
+  const elapsedMs = Date.now() - startedAt;
+  assert.equal(result.error, undefined, 'the outer deadline was reached: ' + (result.error && result.error.message));
+  assert.equal(result.status, 0, result.stderr);
+  assert.ok(elapsedMs < 15000, 'the loop returned in ' + elapsedMs + ' ms');
+  assert.match(result.stderr, /loop: board not refreshed: the build took more than 400 ms/);
+  assert.equal(markerCallCount(marker), 1);
+});
+
+test('a board that kills itself leaves no child of its group running', (t) => {
+  const tree = boardRunnerTree();
+  const marker = path.join(tree.home, 'called-selfkill.txt');
+  const pidFile = path.join(tree.home, 'selfkill-child.pid');
+  writeFakeBoard(tree, marker, [
+    "const cp = require('node:child_process');",
+    "const child = cp.spawn(process.execPath, ['-e', 'setInterval(() => {}, 1000)'], { stdio: 'ignore' });",
+    "require('node:fs').writeFileSync(" + JSON.stringify(pidFile) + ', String(child.pid));',
+    "process.kill(process.pid, 'SIGKILL');",
+  ].join('\n') + '\n');
+  const repo = makeBoardRepo(t, { boardAnswer: 'local' });
+  const result = runCopied(tree, repo.root, ['start', '--item', 'one', '--owner', 'x', '--packet', repo.packetDir]);
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stderr, /loop: board not refreshed: the build was killed by SIGKILL/);
+  assert.equal(markerCallCount(marker), 1);
+  const childPid = Number(fs.readFileSync(pidFile, 'utf8'));
+  t.after(() => { try { process.kill(childPid, 'SIGKILL'); } catch (error) {} });
+  assertPidEnds(childPid, 'the child the board left behind');
+});
+
+test('a board that prints beyond the buffer warns and leaves no child running', (t) => {
+  const tree = boardRunnerTree();
+  const marker = path.join(tree.home, 'called-overflow.txt');
+  const pidFile = path.join(tree.home, 'overflow-child.pid');
+  writeFakeBoard(tree, marker, [
+    "const cp = require('node:child_process');",
+    "const child = cp.spawn(process.execPath, ['-e', 'setInterval(() => {}, 1000)'], { stdio: 'ignore' });",
+    "require('node:fs').writeFileSync(" + JSON.stringify(pidFile) + ', String(child.pid));',
+    "console.error('x'.repeat(2 * 1024 * 1024));",
+  ].join('\n') + '\n');
+  const repo = makeBoardRepo(t, { boardAnswer: 'local' });
+  const result = runCopied(tree, repo.root, ['start', '--item', 'one', '--owner', 'x', '--packet', repo.packetDir]);
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stderr, /loop: board not refreshed: the build printed too much/);
+  const childPid = Number(fs.readFileSync(pidFile, 'utf8'));
+  t.after(() => { try { process.kill(childPid, 'SIGKILL'); } catch (error) {} });
+  assertPidEnds(childPid, 'the child the overflowing board left behind');
+});
+
+test('a board.json that is not a regular file neither blocks nor owns the board', (t) => {
+  const tree = boardRunnerTree();
+  const marker = path.join(tree.home, 'called-fifo.txt');
+  writeFakeBoard(tree, marker, '');
+
+  // A FIFO with no writer blocks a read forever, so discovery must not read it.
+  const fifoRepo = makeBoardRepo(t, {});
+  childProcess.execFileSync('mkfifo', [path.join(fifoRepo.packetDir, 'board.json')]);
+  const hung = runCopied(tree, fifoRepo.root, ['start', '--item', 'one', '--owner', 'x', '--packet', fifoRepo.packetDir], {}, 15000);
+  assert.equal(hung.error, undefined, 'the FIFO blocked the loop: ' + (hung.error && hung.error.message));
+  assert.equal(hung.status, 0, hung.stderr);
+  assert.equal(markerCallCount(marker), 0, 'a FIFO is not a board.json');
+
+  // A real board.json further up is still found past the FIFO.
+  const shadowRepo = makeBoardRepo(t, { boardAnswer: 'local' });
+  childProcess.execFileSync('mkfifo', [path.join(shadowRepo.packetDir, 'board.json')]);
+  const found = runCopied(tree, shadowRepo.root, ['start', '--item', 'one', '--owner', 'x', '--packet', shadowRepo.packetDir], {}, 15000);
+  assert.equal(found.error, undefined, 'the FIFO blocked the loop: ' + (found.error && found.error.message));
+  assert.equal(found.status, 0, found.stderr);
+  assert.equal(markerCallCount(marker), 1, 'the walk passes a non-regular board.json');
+});
+
+test('a closed stderr reader does not change the exit code when the board warns', async (t) => {
+  const tree = boardRunnerTree();
+  // No generator beside the runner, so the refresh warns that board.cjs is missing.
+  fs.rmSync(tree.board, { force: true });
+
+  const plainRepo = makeBoardRepo(t, {});
+  const plain = runCopied(tree, plainRepo.root, ['start', '--item', 'one', '--owner', 'x', '--packet', plainRepo.packetDir]);
+  assert.equal(plain.status, 0, plain.stderr);
+
+  const boardRepo = makeBoardRepo(t, { boardAnswer: 'local' });
+  const child = childProcess.spawn(process.execPath, [tree.script, 'start', '--item', 'one', '--owner', 'x', '--packet', boardRepo.packetDir], {
+    cwd: boardRepo.root,
+    env: { ...process.env, DEEP_LOOP_RUN_INDEX: path.join(boardRepo.root, '.git', 'run-index.jsonl') },
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
+  // The reader closes before the runner can write its warning.
+  child.stderr.destroy();
+  let out = '';
+  child.stdout.on('data', (chunk) => { out += chunk; });
+  const code = await Promise.race([
+    new Promise((resolve) => child.on('close', resolve)),
+    new Promise((resolve) => setTimeout(() => { child.kill('SIGKILL'); resolve('deadline'); }, 20000)),
+  ]);
+  assert.notEqual(code, 'deadline', 'the runner did not exit');
+  assert.equal(code, 0, 'the warning must not change the exit code');
+  assert.equal(cleanRun(out, boardRepo.root), cleanRun(plain.stdout, plainRepo.root), 'the printed line is unchanged');
+});
+
+test('a packet reached through a symlink finds the board of its real folder', (t) => {
+  const tree = boardRunnerTree();
+  const marker = path.join(tree.home, 'called-symlink.txt');
+  writeFakeBoard(tree, marker, '');
+  const repo = makeBoardRepo(t, { boardAnswer: 'local' });
+  const aliasDir = fs.mkdtempSync(path.join(os.tmpdir(), 'loop-board-alias-'));
+  t.after(() => fs.rmSync(aliasDir, { recursive: true, force: true }));
+  const alias = path.join(aliasDir, 'packet');
+  fs.symlinkSync(repo.packetDir, alias);
+  const result = runCopied(tree, repo.root, ['start', '--item', 'one', '--owner', 'x', '--packet', alias]);
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(markerCallCount(marker), 1, 'the board above the real packet is found');
+  assert.match(fs.readFileSync(marker, 'utf8'), /build --packet /);
+});
+
+test('a verified item whose scope holds the board pages stays verified after a refresh', (t) => {
+  const tree = boardRunnerTree();
+  const marker = path.join(tree.home, 'called-scope.txt');
+  writePageBoard(tree, marker);
+  const repo = makeBoardRepo(t, { boardAnswer: 'local', extraLines: ['scope: one specs'] });
+  const go = (...args) => runCopied(tree, repo.root, [...args, '--packet', repo.packetDir]);
+
+  assert.equal(go('rebind', '--no-review').status, 0);
+  assert.equal(go('next').status, 0);
+  assert.equal(markerCallCount(marker), 0);
+  const started = go('start', '--item', 'one', '--owner', 'x');
+  assert.equal(started.status, 0, started.stderr);
+  assert.equal(markerCallCount(marker), 1);
+  fs.mkdirSync(path.join(repo.root, 'done'), { recursive: true });
+  fs.writeFileSync(path.join(repo.root, 'done', 'one'), '1\n', 'utf8');
+  const recorded = go('record', '--item', 'one', '--run');
+  assert.equal(recorded.status, 0, recorded.stderr);
+  const row = readJsonResult(recorded);
+  assert.equal(row.status, 'verified');
+  assert.match(row.tree.scope_sha256, /^[a-f0-9]{64}$/);
+  assert.equal(markerCallCount(marker), 2);
+
+  // The refresh rebuilt the page, and the verified item must not read stale.
+  const page = path.join(repo.root, 'specs', 'board--probe--overview.html');
+  assert.equal(fs.readFileSync(page, 'utf8'), 'build 2\n');
+  const status = go('status');
+  assert.equal(status.status, 0, status.stderr);
+  assert.deepEqual(readJsonResult(status).stale, []);
+});
+
+test('an isolated item records after a refresh rebuilt the board pages', (t) => {
+  const tree = boardRunnerTree();
+  const marker = path.join(tree.home, 'called-isolate.txt');
+  writePageBoard(tree, marker);
+  // The copy never carries the runner's own log, so this verify passes inside
+  // the copy and fails on the live tree, which keeps the baseline honest.
+  const repo = makeBoardRepo(t, {
+    boardAnswer: 'local',
+    verify: 'test ! -f specs/area/packet/loop-state.jsonl',
+    extraLines: ['isolate: one'],
+  });
+  const go = (...args) => runCopied(tree, repo.root, [...args, '--packet', repo.packetDir]);
+
+  assert.equal(go('rebind', '--no-review').status, 0);
+  assert.equal(go('next').status, 0);
+  const started = go('start', '--item', 'one', '--owner', 'x');
+  assert.equal(started.status, 0, started.stderr);
+  const startRow = readJsonResult(started);
+  t.after(() => fs.rmSync(startRow.workspace.path, { recursive: true, force: true }));
+  assert.equal(markerCallCount(marker), 1);
+
+  const recorded = go('record', '--item', 'one', '--run');
+  assert.equal(recorded.status, 0, recorded.stderr);
+  const row = readJsonResult(recorded);
+  assert.equal(row.status, 'verified');
+  assert.equal(row.workspace.applied, true);
+  assert.equal(markerCallCount(marker), 2);
+});

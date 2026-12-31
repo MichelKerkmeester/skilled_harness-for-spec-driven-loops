@@ -2709,6 +2709,28 @@ test('a bare SIGTERM spawns no new wake and leaves no child running', async (t) 
   }
 });
 
+// The prompt case sits ahead of the final no-process check, so the run it
+// starts is still covered by that check.
+test('the wake prompt carries the board note rule', async (t) => {
+  const packetDir = createReadyPacket(t);
+  const fakeDir = makeFakeClaude(t, { mode: 'ok' });
+  const { result, argsFile } = startDetached(t, packetDir, fakeDir);
+  assert.equal(result.status, 0, result.stderr);
+
+  await waitFor(() => fs.existsSync(argsFile), 5000, 'claude args file');
+  const line = fs.readFileSync(argsFile, 'utf8').split('\n')[0];
+  assert.ok(
+    line.includes('board.cjs note --packet <dir> --item <id> --text <text>'),
+    'the prompt names the note command',
+  );
+  assert.ok(/before you start an item and when an item ends/.test(line), 'the prompt says when to note');
+  assert.ok(/name no private data/.test(line), 'the prompt forbids private data');
+  assert.ok(/build nothing by hand because the runner does it/.test(line), 'the prompt leaves the build to the runner');
+  assert.ok(/The id is the one the board shows/.test(line), 'the prompt names the board item id');
+  assert.ok(/<id>\/<area>/.test(line), 'the prompt gives the area form for an item that repeats over areas');
+  assert.ok(/when the board refuses an id it names the ones it knows/.test(line), 'the prompt says a refused id names the known ones');
+});
+
 // ───────────────────────────────────────────────────────────────────
 // 47. NO PROCESS OF THE SUITE IS LEFT ALIVE
 // ───────────────────────────────────────────────────────────────────

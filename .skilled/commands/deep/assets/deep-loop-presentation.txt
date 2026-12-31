@@ -20,6 +20,7 @@ For `:auto`, show no prompt. Resolve setup from the table below. Ask a targeted 
 | lead | Yes when detached | `one`: `--lead=one|fresh` binds it and a restart reads the recorded lead | the setup follow-up asks it in `:confirm` and with no suffix when no flag or recorded value binds it. `:auto` never asks for it: the default `one` binds it |
 | lead_model | Yes when detached | none: `--lead-model=<id>` binds it and a restart reads the recorded model | the setup follow-up asks it in `:confirm` and with no suffix when no flag or recorded value binds it. In `:auto` with `--detached` and no bound model, ask it as a targeted question. A run that cannot ask shows the fail-fast display for `lead_model` |
 | allow_unattended | Yes when detached | none: the approval display asks for it and a restart reads the recorded yes | `:auto` with `--detached` and no recorded yes stops and asks once with the Unattended Yes display |
+| board | No | `--board=live|local|none` binds it; without the flag `node .skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs ask --packet <dir> --starting loop` decides, and the answer is stored with `node .skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs set --answer live|local|none --packet <dir>` | `:auto` without the flag asks only the board question when ask prints `ask: true`. A run that cannot ask, a detached lead included, makes no board, stores nothing and says so in its result |
 
 A situation that names a missing report, decision, finding, file path or prior result asks for that reference by name. Never fill it from conversation history, open files or a guess.
 
@@ -34,12 +35,13 @@ Deep loop setup
 5. Where should this loop run? A) here, in this chat (Recommended for short loops)  B) on its own beside this chat, it goes on after a handover
 6. Only with answer B to question 5, the form of the lead: A) one conversation leads the whole loop (Recommended when the work needs a memory of what was tried)  B) a new conversation for each round
 7. Only with answer B to question 5, the model the lead runs: <id>. The detached lead runs claude-code in this version
-Reply: "<situation>; A; A; A; A" or, with answer B to question 5, "<situation>; A; A; A; B; A; <model>"
+8. Only for a new loop, never on a resume, the progress board: Do you want a progress board for this work? It shows a roadmap, a kanban, highlights and decisions, and stays up to date while the work runs. A) Live page and local files  B) Local files only  C) No board
+Reply: "<situation>; A; A; A; A; A" or, with answer B to question 5, "<situation>; A; A; A; B; A; <model>; A". The last answer is question 8, and a `-` stands for it when `--board` bound the answer in advance.
 ```
 
 A loop lives in a packet, so the folder question has no skip option. Every answer goes through `phased-folder.cjs resolve --mode loop --resume --apply`, and `spec_folder` binds to the runFolder it prints. A plain packet is refused, and exit 2 asks question 2 again with the printed reason. Omit question 1 when the gate already bound the situation, question 3 when `--max-iterations=N` bound the round cap, and question 4 when a suffix is attached. The round cap has no default: the draft step writes the answer into the Loop row as `Round cap: at most <N> rounds`.
 
-Questions 6 and 7 stand in the same prompt message as questions 1 to 5, so one reply answers every field. Answer them only when question 5 takes B and leave them out with answer A. Omit question 5 when `--detached` was given and ask only the follow-ups whose values the flags did not bind.
+Questions 6 and 7 stand in the same prompt message as questions 1 to 5, so one reply answers every field. Answer them only when question 5 takes B and leave them out with answer A. Omit question 5 when `--detached` was given and ask only the follow-ups whose values the flags did not bind. Question 8 stands beside them in the same message for a new loop only: a resume shows no setup prompt and never asks it, `--board=live|local|none` answers it in advance, and without the flag `node .skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs ask --packet <dir> --starting loop` decides whether it appears. Store the answer with `node .skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs set --answer live|local|none --packet <dir>` once it is given, from the flag or from the reply. A missing script means no board and no question.
 
 ### Auto Fail-Fast Display
 
