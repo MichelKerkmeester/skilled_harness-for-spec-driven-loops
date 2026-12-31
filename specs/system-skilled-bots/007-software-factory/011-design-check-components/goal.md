@@ -8,15 +8,15 @@ contextType: "planning"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/007-software-factory/011-design-check-components"
-    last_updated_at: "2026-12-31T16:20:29Z"
+    last_updated_at: "2026-12-31T16:50:04Z"
     last_updated_by: "claude-opus-5-6"
-    recent_action: "Authored the durable directive"
+    recent_action: "Rewrote the directive with the Level 3 plan"
     next_safe_action: "Wait for the yes of the operator to build"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
-      session_id: "af4f7403-53dc-4032-87e0-62f08802c4e7"
+      session_id: "a2d90f15-09ca-4375-8a9e-9159f5c81f81"
       parent_session_id: null
     completion_pct: 0
     open_questions: []
@@ -40,10 +40,11 @@ _memory:
 Frozen choices. Changing one is an amendment.
 
 | ID | Decision |
-|----|----------|
+|---|---|
 | D1 | Three results plus a question: `allowed`, `justified`, `not-allowed` and `unclear`. |
 | D2 | The component check reports only. It repairs nothing and never adds a permission. |
 | D3 | A question stands in the report and parks no bot. |
+| D4 | Its memory is on. A fact from it is never proof for a result. |
 <!-- /ANCHOR:directive -->
 
 ---
@@ -79,5 +80,5 @@ and findings belong here.
 
 | Item | Note |
 |------|------|
-| None so far | Nothing is built yet |
+| Rewrite of 2026-12-31 | Q049 asked for Level 3 and Q050 for a memory of its own for each bot. Nothing is built yet |
 <!-- /ANCHOR:log -->

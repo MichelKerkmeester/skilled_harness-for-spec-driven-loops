@@ -15,7 +15,9 @@
       "phase 14 fix bot",
       "fix bot plan",
       "fix bot tasks",
+      "fix bot criteria",
       "fix bot goal",
+      "fix bot decisions",
       "fix bot implementation summary"
     ],
     "key_topics": [
@@ -23,14 +25,14 @@
       "phase",
       "plan",
       "tasks",
+      "criteria",
       "goal",
+      "decisions",
       "implementation",
       "summary",
       "review-then-fix",
       "changes",
-      "code",
-      "loads",
-      "only"
+      "code"
     ],
     "importance_tier": "normal",
     "status": "draft",
@@ -38,29 +40,34 @@
       "spec.md",
       "plan.md",
       "tasks.md",
+      "acceptance-criteria.md",
       "goal.md",
+      "decision-record.md",
       "implementation-summary.md"
     ],
     "entities": [],
     "causal_summary": "`review-then-fix` changes code but loads only the review part of `sk-code`",
     "created_at": "2026-12-31T16:20:33Z",
-    "last_save_at": "2026-12-31T16:25:31.197Z",
+    "last_save_at": "2026-12-31T16:51:33.564Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "plan.md",
       "tasks.md",
+      "acceptance-criteria.md",
       "goal.md",
+      "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:88184f68b5fc5d7ae466a14439ab54015ab5ef6593c1c6d9adef506e7d94b19b",
+    "source_fingerprint": "sha256:dc64237686a4065fa13c2cb8cf3dcdd10ccbad42c08c3ff424f6b50a90f14424",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "27739e37a06c94e7b756f150c04f8cb4a58004559c98a08eb7c4a1fb23833ce4",
-      "plan.md": "3ba9233e3082e8b17c587a540cc43daece38ea134c130e208e8f67c6fe46b5ff",
-      "tasks.md": "247e675dc0fddf24842f325be80612ca671948f54f6c543941d4b2d27983f0ec",
-      "implementation-summary.md": "bb30096b25efbf665f02e5a0f7487e6f1f2432d0f26235dcbf1f6c2df8ed01ce"
+      "spec.md": "1ac58b2e558e31f6891625da566c0f3b44e1e076905ebea21a3c34f82d9551cc",
+      "plan.md": "9958458f7506b1e889fd786a7ba7102c9d72b6b052b9f00a6c0d65dd7365429b",
+      "tasks.md": "fae91d467dc66620d45bee0346de3f1c361aec0c47a41683f064f9706485c193",
+      "decision-record.md": "ca041eefbc7ca4b870b8152cad55d868b5392aab1e0de069ca0ffa5c487b7b92",
+      "implementation-summary.md": "305d6ab6632e12b539fff12f00d1c56d9cfcf21e56b1d730b97e544c8f9874fb"
     },
     "last_active_child_id": null,
     "last_active_at": null

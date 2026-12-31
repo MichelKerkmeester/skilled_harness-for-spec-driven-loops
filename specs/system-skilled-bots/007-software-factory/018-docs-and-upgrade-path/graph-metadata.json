@@ -15,7 +15,9 @@
       "phase 18 docs and upgrade path",
       "docs and upgrade path plan",
       "docs and upgrade path tasks",
+      "docs and upgrade path criteria",
       "docs and upgrade path goal",
+      "docs and upgrade path decisions",
       "docs and upgrade path implementation summary"
     ],
     "key_topics": [
@@ -25,12 +27,12 @@
       "phase",
       "plan",
       "tasks",
+      "criteria",
       "goal",
+      "decisions",
       "implementation",
       "summary",
-      "thirty",
-      "documents",
-      "test"
+      "guides"
     ],
     "importance_tier": "normal",
     "status": "draft",
@@ -38,29 +40,34 @@
       "spec.md",
       "plan.md",
       "tasks.md",
+      "acceptance-criteria.md",
       "goal.md",
+      "decision-record.md",
       "implementation-summary.md"
     ],
     "entities": [],
-    "causal_summary": "More than thirty documents and test files name the old recipes",
+    "causal_summary": "The guides, the catalog, the playbook and several READMEs name the old recipes, 28 documents in all, and so do many tests",
     "created_at": "2026-12-31T16:20:38Z",
-    "last_save_at": "2026-12-31T16:25:31.104Z",
+    "last_save_at": "2026-12-31T16:51:39.224Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "plan.md",
       "tasks.md",
+      "acceptance-criteria.md",
       "goal.md",
+      "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:fdf5c3210d8f84b560ee9fe577d5ff63a05e6838c7ecfc687af3443ded8b4773",
+    "source_fingerprint": "sha256:975675f63b17b2e77410d5c4cba077f18b1e833a918e982b2aa2b03034a69c5c",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "df2af08264285e44f4e864af9a5ce700e9a337522f6e868147633dbb38ed9fcf",
-      "plan.md": "12bb6d19c85cd156e3652dce10952cf9f11af1c0d24b4849066ba4f7bf4a8db9",
-      "tasks.md": "a4e1cde9d01eda2f2dabce26e708cd359715ee37b9b41d9c0ad230a57bccf8ff",
-      "implementation-summary.md": "8a6ea9e9dd6f7f7aeeb4bdb408e1a32f138cdfdbf8d394467b0327d56f9866db"
+      "spec.md": "5d2c2a733869ce745410fd0854b3ce797766fb8ef496656c763441e32166d99f",
+      "plan.md": "0c9cca43801ea185bc0be7aa83ad6a83d7da5e938a8c9fcc174edad79ee9a572",
+      "tasks.md": "aa7364ae3a326e653fad2145d11b3861b2c24dcdbce90c61d539769814177bde",
+      "decision-record.md": "5c00158b3d6c2f1d5d567ccd99130fb387eeceef1cb235002ac3e7b453367cae",
+      "implementation-summary.md": "e1a02a66a48c27112daeccfe8b99c71f8befe2d5e18d2394066971ec6031cc1b"
     },
     "last_active_child_id": null,
     "last_active_at": null

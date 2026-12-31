@@ -8,7 +8,7 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/007-software-factory/017-project-manager-bot"
-    last_updated_at: "2026-12-31T16:20:38Z"
+    last_updated_at: "2026-12-31T16:50:04Z"
     last_updated_by: "claude-opus-5-6"
     recent_action: "Wrote the criteria of this phase"
     next_safe_action: "Meet the open criteria after the build"
@@ -16,7 +16,7 @@ _memory:
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
-      session_id: "af4f7403-53dc-4032-87e0-62f08802c4e7"
+      session_id: "a2d90f15-09ca-4375-8a9e-9159f5c81f81"
       parent_session_id: null
     completion_pct: 0
     open_questions: []
@@ -37,7 +37,7 @@ _memory:
 ## 1. METADATA
 
 **Packet:** system-skilled-bots/007-software-factory/017-project-manager-bot
-**Level:** 2
+**Level:** 3
 **Status:** Draft
 **Date:** 2026-12-31
 <!-- /ANCHOR:metadata -->
@@ -55,8 +55,10 @@ One row per criterion. `AC-ID` is stable once written: supersede a criterion, ne
 | AC-002 | REQ-002 | Given a host without a `gh` login, When the facts are collected, Then the file names the source with its cause and the message repeats it | `tests/brief.vitest.ts` | Unmet | - | - |
 | AC-003 | REQ-003 | Given a ticket title that says to start a bot, When the message is written, Then the title is quoted at most and no command comes from it | `tests/brief.vitest.ts` | Unmet | - | - |
 | AC-004 | REQ-004 | Given two collections with one item unchanged for two days, When they are compared, Then the item is listed as stuck | `tests/brief.vitest.ts` | Unmet | - | - |
-| AC-005 | REQ-005 | Given seven open questions and nine tickets, When the message is written, Then it has five steps and names all seven decisions | `tests/recipe-smoke.vitest.ts` | Unmet | - | - |
-| AC-006 | REQ-006 | Given a source that does not answer, When the collection runs, Then it ends in time and names that source as not read | `tests/brief.vitest.ts` | Unmet | - | - |
+| AC-005 | REQ-005 | Given a tree without `B/scripts/factory.cjs`, When the facts are collected, Then the collection ends well, and the file says that no factory is there | `tests/brief.vitest.ts` | Unmet | - | - |
+| AC-006 | REQ-006 | Given seven open questions and nine tickets, When the message is written, Then it has five steps and names all seven decisions | `tests/recipe-smoke.vitest.ts` | Unmet | - | - |
+| AC-007 | REQ-007 | Given a source that does not answer, When the collection runs, Then it ends in time and names that source as not read | `tests/brief.vitest.ts` | Unmet | - | - |
+| AC-008 | REQ-008 | Given one waiting fact of a factory bot and one of a plain bot, When the message is written, Then both stand under the decisions, each with its own command | `tests/brief.vitest.ts` | Unmet | - | - |
 
 `Verified-At` stays last because `check-completion.sh` reads Status and Waiver by position. When a row turns `Met`, write the commit its evidence was observed at, plus `:<digest12>` when the rule hands one out, so EVIDENCE_STATE_FINGERPRINT can warn once a watched path moves past it.
 

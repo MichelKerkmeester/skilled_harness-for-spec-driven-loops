@@ -9,7 +9,7 @@ contextType: "general"
 <!-- SPECKIT_TEMPLATE_SOURCE: tasks-core | v2.4 -->
 # Tasks: Phase 16: deep-loop-and-follow-ups
 
-<!-- SPECKIT_LEVEL: 1 -->
+<!-- SPECKIT_LEVEL: 3 -->
 
 ---
 
@@ -33,8 +33,7 @@ contextType: "general"
 <!-- ANCHOR:phase-1 -->
 ## Phase 1: Setup
 
-- [ ] T001 Read where each deep-loop recipe leaves its state and whether research takes the same executor route as review (`scratch/deep-loop.md`). Verify: the file cites a line of `.skilled/commands/deep/review.md` and of `.skilled/commands/deep/research.md`.
-- [ ] T002 Compare the two readers of notes and threads by file type, depth and memory of what was read (`scratch/readers.md`). Verify: the file holds one row per point with both values.
+- [ ] T001 Read where each deep-loop recipe leaves its state (`scratch/deep-loop.md`). Verify: the file names the folder per recipe and what the next fire finds there.
 <!-- /ANCHOR:phase-1 -->
 
 ---
@@ -42,10 +41,11 @@ contextType: "general"
 <!-- ANCHOR:phase-2 -->
 ## Phase 2: Implementation
 
-- [ ] T003 Write `deep-loop` and remove its two sources (`B/assets/recipes/deep-loop/bot.txt`). Verify: `node B/scripts/recipe-instantiate.cjs --check` prints `PASS: deep-loop`.
+- [ ] T002 Write `deep-loop` and remove its two sources (`B/assets/recipes/deep-loop/bot.txt`). Verify: `node B/scripts/recipe-instantiate.cjs --check` prints `PASS: deep-loop`.
+- [ ] T003 Let the reader walk subfolders (`B/backend/lib/ticket-proposals.ts`). Verify: `npx vitest run tests/ticket-proposals.vitest.ts tests/cli-tickets.vitest.ts` exits 0.
 - [ ] T004 Write `follow-ups` and remove its two sources (`B/assets/recipes/follow-ups/bot.txt`). Verify: `node B/scripts/recipe-instantiate.cjs --check` prints `PASS: follow-ups`.
 - [ ] T005 Move the hand-off example to the guide (`B/USER-GUIDE.md`). Verify: `rg -n 'hand-off' B/USER-GUIDE.md` prints its heading and the recipe folder is gone.
-- [ ] T006 Move the tests to the new names (`B/backend/tests/recipe-smoke.vitest.ts`). Verify: `npx vitest run tests/recipe-gate.vitest.ts tests/recipe-smoke.vitest.ts tests/ticket-proposals.vitest.ts tests/cli-tickets.vitest.ts` exits 0.
+- [ ] T006 Move the tests to the new names (`B/backend/tests/recipe-smoke.vitest.ts`). Verify: `npx vitest run tests/recipe-gate.vitest.ts tests/recipe-smoke.vitest.ts` exits 0.
 <!-- /ANCHOR:phase-2 -->
 
 ---
@@ -75,4 +75,80 @@ contextType: "general"
 
 - **Specification**: See `spec.md`
 - **Plan**: See `plan.md`
+- **Criteria**: See `acceptance-criteria.md`
+- **Decisions**: See `decision-record.md`
 <!-- /ANCHOR:cross-refs -->
+
+---
+
+## Verification Checklist
+
+<!-- ANCHOR:protocol -->
+## Verification Protocol
+
+| Priority | Handling | Completion Impact |
+|---|---|---|
+| **[P0]** | HARD BLOCKER | Cannot claim done until complete |
+| **[P1]** | Required | Must complete OR get user approval |
+| **[P2]** | Optional | Can defer with documented reason |
+<!-- /ANCHOR:protocol -->
+
+<!-- ANCHOR:pre-impl -->
+## Pre-Implementation
+
+- [ ] CHK-001 [P0] The operator said yes to building this phase
+- [ ] CHK-002 [P0] The Setup tasks have their results in `scratch/`
+<!-- /ANCHOR:pre-impl -->
+
+<!-- ANCHOR:code-quality -->
+## Code Quality
+
+- [ ] CHK-010 [P0] `npm run typecheck` exits 0
+- [ ] CHK-011 [P0] The quality gate of `sk-code` finds no blocker in the changed files
+- [ ] CHK-012 [P1] No module, option or test was added that no requirement needs
+<!-- /ANCHOR:code-quality -->
+
+<!-- ANCHOR:testing -->
+## Testing Checklist
+
+- [ ] CHK-020 [P0] Every row of `acceptance-criteria.md` is `Met` with evidence
+- [ ] CHK-021 [P0] The whole suite passed once from the final state
+<!-- /ANCHOR:testing -->
+
+<!-- ANCHOR:security -->
+## Security
+
+- [ ] CHK-030 [P0] No token or secret reaches a bot, a log or a report
+- [ ] CHK-031 [P0] Text from outside is named as data in the bot text and checked by the program
+<!-- /ANCHOR:security -->
+
+<!-- ANCHOR:arch-verify -->
+## L3: Architecture Verification
+
+- [ ] CHK-100 [P0] The change follows each record in `decision-record.md`, or a new record says why not
+- [ ] CHK-101 [P1] Each record names the options that were refused and the way back
+<!-- /ANCHOR:arch-verify -->
+
+<!-- ANCHOR:docs -->
+## Documentation
+
+- [ ] CHK-040 [P1] The recipe gallery names the bot as it now is. Phase 018 brings the other guides over
+<!-- /ANCHOR:docs -->
+
+<!-- ANCHOR:file-org -->
+## File Organization
+
+- [ ] CHK-050 [P1] Notes of the build stand in `scratch/` only
+<!-- /ANCHOR:file-org -->
+
+<!-- ANCHOR:summary -->
+## Verification Summary
+
+| Category | Total | Verified |
+|---|---|---|
+| P0 Items | 9 | 0/9 |
+| P1 Items | 4 | 0/4 |
+| P2 Items | 0 | 0/0 |
+
+**Verification Date**: not verified yet
+<!-- /ANCHOR:summary -->

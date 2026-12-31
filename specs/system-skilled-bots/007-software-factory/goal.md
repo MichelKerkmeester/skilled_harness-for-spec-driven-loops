@@ -124,7 +124,8 @@ and findings belong here.
 | Criteria 2 to 6 | Met on 2026-12-25 | On merge `c4ace491080`: bots runtime 6,119 passed and deep-loop runtime 4,310 passed, 0 failed, typecheck exit 0 in both. Factory tests: 1,812 passed, none skipped. The recipe check prints `PASS` for all six. All ten folders print `RESULT: PASSED` |
 | Criteria 1 and 7 | Open | A few open rows are not live tasks, such as T033 of phases 003 and 004, and the worktree check waits for the landing |
 | Live tasks of phases 003 to 009 | Waiting | Q035 of `decision-record.md` and the reading of the lead below it |
-| Plan of phases 010 to 018 | Written, to be rewritten at Level 3 | commit 5148110bc3b, all 19 folders print RESULT: PASSED |
+| Plan of phases 010 to 018 | Written | commit 5148110bc3b, all 19 folders print RESULT: PASSED |
+| Level 3 of phases 010 to 018 | Done, not built | Q049 and Q050. Each folder prints `RESULT: PASSED`. Building waits for a yes of the operator |
 
 ### Deviations and findings
 

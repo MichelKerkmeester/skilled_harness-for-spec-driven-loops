@@ -10,15 +10,25 @@ contextType: "general"
 <!-- SPECKIT_TEMPLATE_SOURCE: spec-core | v2.4 -->
 # Feature Specification: Phase 11: design-check-components
 
-<!-- SPECKIT_LEVEL: 2 -->
+<!-- SPECKIT_LEVEL: 3 -->
 ---
 
 <!-- ANCHOR:metadata -->
+## EXECUTIVE SUMMARY
+
+Nobody looks for restyled or copied components outside the pages in the design map. After this phase `design-check` reads the whole codebase in small parts and gives each override one of four results, and the program checks the proof behind it. The proof is ten prepared cases with a known right result and a run with false proof that ends as `unclear`.
+
+**Key Decisions**: the check reports and repairs nothing, a result without proof becomes `unclear`, an open question stands in the report and holds no bot
+
+**Critical Dependencies**: phase 010, for the pair of factory files
+
+---
+
 ## 1. METADATA
 
 | Field | Value |
 |-------|-------|
-| **Level** | 2 |
+| **Level** | 3 |
 | **Priority** | P1 |
 | **Status** | Draft |
 | **Created** | 2026-12-31 |
@@ -76,7 +86,7 @@ $ rg -n -A 6 'export interface AcceptedDeviation' .skilled/skills/system-skilled
 60:  '                    the same for the use of the approved components on every entry of the design map',
 ```
 
-Run on 2026-12-31 at `21feade5258`.
+Run on 2026-12-31 at `006cc39c1b1`.
 <!-- /ANCHOR:measured-behavior -->
 
 ---
@@ -101,10 +111,11 @@ Run on 2026-12-31 at `21feade5258`.
 `B` is `.skilled/skills/system-skilled-bots`.
 
 | File Path | Change Type | Description |
-|-----------|-------------|-------------|
-| `B/assets/recipes/design-check/` | Rename | From `factory-parity/`, with `factory.txt` and one part per kind of check |
+|---|---|---|
+| `B/assets/recipes/design-check/` | Rename | From `factory-parity/`, with `factory.txt`, `factory.json` and one part per kind of check |
 | `B/backend/factory/design-map.ts` | Modify | Parse the optional list `overrides` |
 | `B/backend/factory/rules/components.ts` | Create | Choice of files, parser and check of the cited proof. No current rule file judges unmapped code |
+| `B/backend/factory/setup.ts` | Modify | The row `parity` of the table points at `design-check` |
 | `B/backend/factory/feeder.ts, records.ts, factory-state.ts` | Modify | The kind of check, its item and the place in the rotation |
 | `B/backend/factory/person-verbs.ts, B/scripts/factory.cjs` | Modify | `parity overrides` starts one check by hand, beside the existing `parity components` |
 | `B/backend/factory/parity-report.ts` | Modify | The table of overrides and the questions in the local page |
@@ -131,7 +142,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 ### P0 - Blockers (MUST complete)
 
 | ID | Requirement |
-|----|-------------|
+|---|---|
 | REQ-001 | Every override in the answer has exactly one of the results `allowed`, `justified`, `not-allowed` and `unclear` |
 | REQ-002 | `allowed` needs a sentence that stands in the named rule file or an entry of `overrides` for that component and path |
 | REQ-003 | `justified` needs a design node of the frozen design in the map. Without a design the result is `unclear` |
@@ -140,9 +151,10 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 ### P1 - Required (complete OR user-approved deferral)
 
 | ID | Requirement |
-|----|-------------|
+|---|---|
 | REQ-005 | Each `unclear` override shows one question and the line a person adds to `overrides` to allow it |
 | REQ-006 | A run reads at most 40 files and the report says how many of all files were seen so far |
+| REQ-007 | The bot reads and writes only its own memory, and a fact never counts as proof for a result |
 
 > Acceptance criteria for these requirements live in `acceptance-criteria.md`,
 > which is the document that decides whether this packet may close.
@@ -163,7 +175,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 ## 6. RISKS & DEPENDENCIES
 
 | Type | Item | Impact | Mitigation |
-|------|------|--------|------------|
+|---|---|---|---|
 | Dependency | Phase 010 | The rename needs `factory.txt` | Build after 010 |
 | Dependency | The first repository and its Figma file | The live proof and the tolerances of phase 008 wait for them | Prove the code with made-up projects first |
 | Risk | The bot reads code and guesses which component is the parent | High. A wrong parent gives false findings | A parent is a component the map names, or one the repository's own `sk-code` or component folder rule names. Anything else is `unclear` |
@@ -172,8 +184,23 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 
 ---
 
+<!-- ANCHOR:nfr -->
+## 7. NON-FUNCTIONAL REQUIREMENTS
+
+### Performance
+- **NFR-P01**: One check reads at most 40 files and is one run.
+
+### Security
+- **NFR-S01**: A run that edits a file publishes nothing. Text of code files is data.
+
+### Reliability
+- **NFR-R01**: The place in the rotation is saved only after an answer was read, so a failed run is repeated with the same files.
+<!-- /ANCHOR:nfr -->
+
+---
+
 <!-- ANCHOR:edge-cases -->
-## L2: EDGE CASES
+## 8. EDGE CASES
 
 - Empty input: a map without components and a repository without a component rule ends as `no-components`, with one line on how to add them.
 - Maximum input: 40 files a run. The rest waits for the next run and the report says so.
@@ -182,9 +209,65 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 
 ---
 
+<!-- ANCHOR:complexity -->
+## 9. COMPLEXITY ASSESSMENT
+
+| Dimension | Score | Notes |
+|---|---|---|
+| Scope | 17/25 | 6 code files, 1 new module, 1 recipe |
+| Risk | 12/25 | Report only, no publish path |
+| Research | 12/20 | Which forms an override takes is measured first |
+| Multi-Agent | 4/15 | One builder and one reviewer |
+| Coordination | 8/15 | Needs 010, and 012 builds on it |
+| **Total** | **53/100** | **Level 3** |
+
+The score alone asks for a lower level. The operator asked for Level 3 (Q049 of the parent `decision-record.md`), for more detail and not for more to build.
+<!-- /ANCHOR:complexity -->
+
+---
+
+## 10. RISK MATRIX
+
+| Risk ID | Description | Impact | Likelihood | Mitigation |
+|---|---|---|---|---|
+| R-001 | The bot picks the wrong parent component | H | M | A parent comes from the map or from a written rule. Anything else is `unclear` |
+| R-002 | A wrapper with its own style is called an override | M | M | Ten prepared cases, two of them wrappers |
+| R-003 | The bot cites a rule that does not exist | H | M | The program looks for the exact sentence in the named file |
+| R-004 | The report is too long to read | M | M | `not-allowed` first, then the questions, then counts for the rest |
+
+---
+
+## 11. USER STORIES
+
+### US-001: Know which overrides are wrong (Priority: P0)
+
+**As a** designer, **I want** a list of overrides that break the parent component without a reason, **so that** I can have them put right.
+
+**Acceptance criteria:** see `acceptance-criteria.md`.
+
+---
+
+### US-002: Allow one on purpose (Priority: P1)
+
+**As a** operator, **I want** a ready line for the list of permissions with each open question, **so that** an accepted override is not reported again.
+
+**Acceptance criteria:** see `acceptance-criteria.md`.
+
+---
+
 <!-- ANCHOR:questions -->
-## 10. OPEN QUESTIONS
+## 12. OPEN QUESTIONS
 
 - On which repository and Figma file is this bot tried first? The operator decides. It is the same question as in phase 008.
 - How often is a result right? The ten prepared cases measure it.
 <!-- /ANCHOR:questions -->
+
+---
+
+## RELATED DOCUMENTS
+
+- **Implementation Plan**: See `plan.md`
+- **Task Breakdown**: See `tasks.md`
+- **Verification Checklist**: See `tasks.md`
+- **Acceptance Criteria**: See `acceptance-criteria.md`
+- **Decisions**: See `decision-record.md`

@@ -8,7 +8,7 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/007-software-factory/011-design-check-components"
-    last_updated_at: "2026-12-31T16:20:29Z"
+    last_updated_at: "2026-12-31T16:50:04Z"
     last_updated_by: "claude-opus-5-6"
     recent_action: "Wrote the criteria of this phase"
     next_safe_action: "Meet the open criteria after the build"
@@ -16,7 +16,7 @@ _memory:
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
-      session_id: "af4f7403-53dc-4032-87e0-62f08802c4e7"
+      session_id: "a2d90f15-09ca-4375-8a9e-9159f5c81f81"
       parent_session_id: null
     completion_pct: 0
     open_questions: []
@@ -37,7 +37,7 @@ _memory:
 ## 1. METADATA
 
 **Packet:** system-skilled-bots/007-software-factory/011-design-check-components
-**Level:** 2
+**Level:** 3
 **Status:** Draft
 **Date:** 2026-12-31
 <!-- /ANCHOR:metadata -->
@@ -57,6 +57,7 @@ One row per criterion. `AC-ID` is stable once written: supersede a criterion, ne
 | AC-004 | REQ-004 | Given a run of the kind `components` that changed one file, When its result is read, Then no publish job is written and the item names `report-only-edit` | `tests/factory-components.vitest.ts` | Unmet | - | - |
 | AC-005 | REQ-005 | Given one `unclear` override, When the report is built, Then it holds the question and one valid entry with the person and the date left to fill | `tests/factory-components.vitest.ts` | Unmet | - | - |
 | AC-006 | REQ-006 | Given a codebase of 100 component files, When three checks have ended, Then all 100 were read once and the report says 100 of 100 | `tests/factory-components.vitest.ts` | Unmet | - | - |
+| AC-007 | REQ-007 | Given an answer that names a confirmed fact as the reason for `allowed`, When it is checked, Then the result becomes `unclear`, because only a rule file or the list `overrides` counts | `tests/factory-components.vitest.ts` | Unmet | - | - |
 
 `Verified-At` stays last because `check-completion.sh` reads Status and Waiver by position. When a row turns `Met`, write the commit its evidence was observed at, plus `:<digest12>` when the rule hands one out, so EVIDENCE_STATE_FINGERPRINT can warn once a watched path moves past it.
 

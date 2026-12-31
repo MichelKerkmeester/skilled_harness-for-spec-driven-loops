@@ -8,7 +8,7 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/007-software-factory/015-upkeep-bot"
-    last_updated_at: "2026-12-31T16:20:35Z"
+    last_updated_at: "2026-12-31T16:50:04Z"
     last_updated_by: "claude-opus-5-6"
     recent_action: "Wrote the criteria of this phase"
     next_safe_action: "Meet the open criteria after the build"
@@ -16,7 +16,7 @@ _memory:
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
-      session_id: "af4f7403-53dc-4032-87e0-62f08802c4e7"
+      session_id: "a2d90f15-09ca-4375-8a9e-9159f5c81f81"
       parent_session_id: null
     completion_pct: 0
     open_questions: []
@@ -37,7 +37,7 @@ _memory:
 ## 1. METADATA
 
 **Packet:** system-skilled-bots/007-software-factory/015-upkeep-bot
-**Level:** 2
+**Level:** 3
 **Status:** Draft
 **Date:** 2026-12-31
 <!-- /ANCHOR:metadata -->
@@ -54,8 +54,10 @@ One row per criterion. `AC-ID` is stable once written: supersede a criterion, ne
 | AC-001 | REQ-001 | Given a coding-rules item whose tree edits a file of `sk-code`, When it is published, Then it ends as `rule-file-edit` | `tests/factory-publisher-guard.vitest.ts` | Unmet | - | - |
 | AC-002 | REQ-002 | Given a dead-code item in a repository with `ruleChanges`, When its tree edits a rule file, Then it is refused as today | `tests/factory-publisher-guard.vitest.ts` | Unmet | - | - |
 | AC-003 | REQ-003 | Given a day with one ended check, When the next cycle runs, Then no second check starts and the other chores may still start | `tests/factory-standards.vitest.ts` | Unmet | - | - |
-| AC-004 | REQ-004 | Given a profile with that rule, When it is read, Then the refusal names the chore `coding-rules` | `tests/factory-profile.vitest.ts` | Unmet | - | - |
-| AC-005 | REQ-005 | Given the old texts and the new one, When the recipe test runs, Then each result word and each chore name is found in its part | `tests/recipe-gate.vitest.ts` | Unmet | - | - |
+| AC-004 | REQ-004 | Given a claimed item of the kind `standards` with a result, When the next cycle reads the result, Then its findings are filed as issues and it does not end as a plain chore | `tests/factory-standards.vitest.ts` | Unmet | - | - |
+| AC-005 | REQ-005 | Given a profile with that rule, When it is read, Then the refusal names the chore `coding-rules` | `tests/factory-profile.vitest.ts` | Unmet | - | - |
+| AC-006 | REQ-006 | Given the old texts and the new one, When the recipe test runs, Then each result word and each chore name is found in its part | `tests/recipe-gate.vitest.ts` | Unmet | - | - |
+| AC-007 | REQ-007 | Given a profile with either, When it is read, Then the refusal names the field | `tests/factory-profile.vitest.ts` | Unmet | - | - |
 
 `Verified-At` stays last because `check-completion.sh` reads Status and Waiver by position. When a row turns `Met`, write the commit its evidence was observed at, plus `:<digest12>` when the rule hands one out, so EVIDENCE_STATE_FINGERPRINT can warn once a watched path moves past it.
 

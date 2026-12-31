@@ -17,6 +17,7 @@
       "design check components tasks",
       "design check components acceptance criteria",
       "design check components goal",
+      "design check components decisions",
       "design check components implementation summary"
     ],
     "key_topics": [
@@ -29,9 +30,9 @@
       "acceptance",
       "criteria",
       "goal",
+      "decisions",
       "implementation",
-      "summary",
-      "parity"
+      "summary"
     ],
     "importance_tier": "normal",
     "status": "draft",
@@ -41,12 +42,13 @@
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
+      "decision-record.md",
       "implementation-summary.md"
     ],
     "entities": [],
     "causal_summary": "The parity bot finds copies and restyled components only on pages that stand in the design map, and only for what a branch changed",
     "created_at": "2026-12-31T16:20:29Z",
-    "last_save_at": "2026-12-31T16:25:31.404Z",
+    "last_save_at": "2026-12-31T16:50:15.448Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -55,15 +57,17 @@
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
+      "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:d99beba047b3d5f3a103f5339753525b3a303ff6c5680b451883740e86bb82b8",
+    "source_fingerprint": "sha256:08370e57372b9531a872cd9beacb2a35ec810d5ac52e78147bf68323203b816f",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "1dd2bc230efec9220847f1f0e280a828f920991d7901ccec0cf7691899992389",
-      "plan.md": "925b284c34c7eeaf16e5579c8b7059d29364b481fc4c736e749682b8a435fccb",
-      "tasks.md": "2f733f1e4a7ce5bede4694fdcf07cbd4ec578d73a7c5092dba5500ff822f5625",
-      "implementation-summary.md": "b9a5999af40d138da1c47dbe4b08801e738d30f2bd5bc2798f4f92cceb6a35c6"
+      "spec.md": "593326b1665277f9b65e6c942ba1a88d2335f75d964420a9e1fe7fbb0641e7a7",
+      "plan.md": "a52d7fd3f31ed48aeb0835f706f939f39c7476c615a39b21623a4c3120208ee5",
+      "tasks.md": "3c7035644415013d94c65925ec1f19fff174d4be11b40d2020dccb150795729b",
+      "decision-record.md": "b6b53af57fedf234f68baa2263d23872ed19efca18175c2bbee2acd5cc1c5975",
+      "implementation-summary.md": "d1b2b9b990623370108172125344f24aa0fdddd54bd6af9519fe413303ca4bac"
     },
     "last_active_child_id": null,
     "last_active_at": null

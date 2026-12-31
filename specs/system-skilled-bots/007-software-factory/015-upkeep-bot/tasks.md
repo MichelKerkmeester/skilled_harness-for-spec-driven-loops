@@ -9,7 +9,7 @@ contextType: "general"
 <!-- SPECKIT_TEMPLATE_SOURCE: tasks-core | v2.4 -->
 # Tasks: Phase 15: upkeep-bot
 
-<!-- SPECKIT_LEVEL: 2 -->
+<!-- SPECKIT_LEVEL: 3 -->
 
 ---
 
@@ -43,9 +43,10 @@ contextType: "general"
 
 - [ ] T002 Write the guard cases for the merged bot first (`B/backend/tests/factory-publisher-guard.vitest.ts`). Verify: the new cases fail before T003 and pass after it.
 - [ ] T003 Decide the guard by the item kind (`B/backend/factory/publisher.ts`). Verify: `npx vitest run tests/factory-publisher-guard.vitest.ts` exits 0.
-- [ ] T004 Add the chore and the refusal (`B/backend/factory/profile.ts`). Verify: `npx vitest run tests/factory-profile.vitest.ts` exits 0.
-- [ ] T005 Find the bot by its chore (`B/backend/factory/feeder.ts`). Verify: `npx vitest run tests/factory-standards.vitest.ts tests/factory-upkeep.vitest.ts` exits 0.
-- [ ] T006 Write the one text and remove the two old folders (`B/assets/recipes/upkeep/factory.txt`). Verify: `node B/scripts/recipe-instantiate.cjs --check` prints `PASS: upkeep`.
+- [ ] T004 Add the chore, its limits and the refusal (`B/backend/factory/profile.ts`). Verify: `npx vitest run tests/factory-profile.vitest.ts` exits 0.
+- [ ] T005 Find the bot by its chore, end an item by its kind and keep the chore out of the plain proposals (`B/backend/factory/feeder.ts`). Verify: `npx vitest run tests/factory-standards.vitest.ts tests/factory-upkeep.vitest.ts` exits 0.
+- [ ] T006 Add the chore to the known ones and point the table at the new recipe (`B/backend/factory/setup.ts`). Verify: `npx vitest run tests/factory-setup.vitest.ts` exits 0.
+- [ ] T007 Write the one text and remove the two old folders (`B/assets/recipes/upkeep/factory.txt`). Verify: `node B/scripts/recipe-instantiate.cjs --check` prints `PASS: upkeep`.
 <!-- /ANCHOR:phase-2 -->
 
 ---
@@ -53,9 +54,9 @@ contextType: "general"
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Verification
 
-- [ ] T007 Read the whole change for what can be left out and for copied code (`spec.md`). Verify: the list of what was cut stands in `implementation-summary.md`, or the line that nothing was.
-- [ ] T008 Run the type check, the gallery gate and the whole suite once from the final state (`B/backend/package.json`). Verify: `npm run typecheck`, `node B/scripts/recipe-instantiate.cjs --check` and `npm test` exit 0.
-- [ ] T009 Write the summary and close the papers (`implementation-summary.md`). Verify: `validate.sh <this folder> --strict` prints `RESULT: PASSED`.
+- [ ] T008 Read the whole change for what can be left out and for copied code (`spec.md`). Verify: the list of what was cut stands in `implementation-summary.md`, or the line that nothing was.
+- [ ] T009 Run the type check, the gallery gate and the whole suite once from the final state (`B/backend/package.json`). Verify: `npm run typecheck`, `node B/scripts/recipe-instantiate.cjs --check` and `npm test` exit 0.
+- [ ] T010 Write the summary and close the papers (`implementation-summary.md`). Verify: `validate.sh <this folder> --strict` prints `RESULT: PASSED`.
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -76,6 +77,7 @@ contextType: "general"
 - **Specification**: See `spec.md`
 - **Plan**: See `plan.md`
 - **Criteria**: See `acceptance-criteria.md`
+- **Decisions**: See `decision-record.md`
 <!-- /ANCHOR:cross-refs -->
 
 ---
@@ -86,13 +88,11 @@ contextType: "general"
 ## Verification Protocol
 
 | Priority | Handling | Completion Impact |
-|----------|----------|-------------------|
+|---|---|---|
 | **[P0]** | HARD BLOCKER | Cannot claim done until complete |
 | **[P1]** | Required | Must complete OR get user approval |
 | **[P2]** | Optional | Can defer with documented reason |
 <!-- /ANCHOR:protocol -->
-
----
 
 <!-- ANCHOR:pre-impl -->
 ## Pre-Implementation
@@ -100,8 +100,6 @@ contextType: "general"
 - [ ] CHK-001 [P0] The operator said yes to building this phase
 - [ ] CHK-002 [P0] The Setup tasks have their results in `scratch/`
 <!-- /ANCHOR:pre-impl -->
-
----
 
 <!-- ANCHOR:code-quality -->
 ## Code Quality
@@ -111,16 +109,12 @@ contextType: "general"
 - [ ] CHK-012 [P1] No module, option or test was added that no requirement needs
 <!-- /ANCHOR:code-quality -->
 
----
-
 <!-- ANCHOR:testing -->
 ## Testing Checklist
 
 - [ ] CHK-020 [P0] Every row of `acceptance-criteria.md` is `Met` with evidence
 - [ ] CHK-021 [P0] The whole suite passed once from the final state
 <!-- /ANCHOR:testing -->
-
----
 
 <!-- ANCHOR:security -->
 ## Security
@@ -129,7 +123,12 @@ contextType: "general"
 - [ ] CHK-031 [P0] Text from outside is named as data in the bot text and checked by the program
 <!-- /ANCHOR:security -->
 
----
+<!-- ANCHOR:arch-verify -->
+## L3: Architecture Verification
+
+- [ ] CHK-100 [P0] The change follows each record in `decision-record.md`, or a new record says why not
+- [ ] CHK-101 [P1] Each record names the options that were refused and the way back
+<!-- /ANCHOR:arch-verify -->
 
 <!-- ANCHOR:docs -->
 ## Documentation
@@ -137,23 +136,19 @@ contextType: "general"
 - [ ] CHK-040 [P1] The recipe gallery names the bot as it now is. Phase 018 brings the other guides over
 <!-- /ANCHOR:docs -->
 
----
-
 <!-- ANCHOR:file-org -->
 ## File Organization
 
 - [ ] CHK-050 [P1] Notes of the build stand in `scratch/` only
 <!-- /ANCHOR:file-org -->
 
----
-
 <!-- ANCHOR:summary -->
 ## Verification Summary
 
 | Category | Total | Verified |
-|----------|-------|----------|
-| P0 Items | 8 | 0/8 |
-| P1 Items | 3 | 0/3 |
+|---|---|---|
+| P0 Items | 9 | 0/9 |
+| P1 Items | 4 | 0/4 |
 | P2 Items | 0 | 0/0 |
 
 **Verification Date**: not verified yet

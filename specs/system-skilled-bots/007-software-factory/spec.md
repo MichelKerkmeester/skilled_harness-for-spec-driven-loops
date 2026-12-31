@@ -113,7 +113,7 @@ Ship ready-made loop bots that do factory-style development with the Skilled ski
 | 7 | 007-recipes-and-repository-fit/ | One setup command, the profile inside the repository, a host job for the feeder and a proof in a second repository | In Progress |
 | 8 | 008-design-parity-bot/ | A bot that compares running pages, screens and components with their Figma design, checks that approved components are used, repairs differences and hands over design, before and after side by side | In Progress |
 | 9 | 009-sk-code-alignment-bot/ | A bot that compares code with the sk-code rules, fixes drift and files stale rules as issues a person approves. Needs phases 003 to 005 only | In Progress |
-| 10 | 010-builder-rules-and-gate/ | Every bot that changes code works by the `sk-code` of its repository, and the program runs the quality gate itself | Draft |
+| 10 | 010-builder-rules-and-gate/ | Every bot that changes code works by the `sk-code` of its repository, the program runs the quality gate itself and each factory bot has its own memory | Draft |
 | 11 | 011-design-check-components/ | `design-check` from the parity bot, plus a check of parent components with a result per override | Draft |
 | 12 | 012-design-check-review/ | A report on overall UI and UX, for a branch or the live site | Draft |
 | 13 | 013-code-review-bot/ | `code-review` from three reviewers | Draft |

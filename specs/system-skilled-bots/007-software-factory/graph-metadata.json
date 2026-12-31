@@ -80,7 +80,7 @@
     "entities": [],
     "causal_summary": "The bots skill can run a file-defined bot on a schedule, a queue or an event, and Skilled already has workflows for planning, building and reviewing",
     "created_at": "2026-12-22T05:23:57Z",
-    "last_save_at": "2026-12-31T16:31:46.418Z",
+    "last_save_at": "2026-12-31T16:51:42.039Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -88,13 +88,13 @@
       "goal.md",
       "decision-record.md"
     ],
-    "source_fingerprint": "sha256:bab8e9135f14e89bf58b2859b501b463c57cd1882d6040356c6aa10946159ccc",
+    "source_fingerprint": "sha256:2db7fe4f97f2a85c0e666039f8d05fe86e2463d0115d0598cebeeef46992a5b4",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "5f7494df8897f666afc2164f72aab21a6bb5be776b89e515bbf9db96e5974080",
-      "decision-record.md": "fbe621807dc2362f6e14cc2b58c58cab6184b720f8bb563e4ecd449dcdd00468"
+      "spec.md": "68fd53bfb802b1311d85f1c95606d94811a5c268be638ff13816a510dc670467",
+      "decision-record.md": "bf9ec11fac3a3749273fef7267ce9d9451b624d7c06c5d73a50cc6b20d4b935b"
     },
     "last_active_child_id": "system-skilled-bots/007-software-factory/010-builder-rules-and-gate",
-    "last_active_at": "2026-12-31T16:31:46.418Z"
+    "last_active_at": "2026-12-31T16:44:06.543Z"
   }
 }

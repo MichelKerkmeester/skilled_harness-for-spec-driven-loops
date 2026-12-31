@@ -9,7 +9,7 @@ contextType: "general"
 <!-- SPECKIT_TEMPLATE_SOURCE: tasks-core | v2.4 -->
 # Tasks: Phase 17: project-manager-bot
 
-<!-- SPECKIT_LEVEL: 2 -->
+<!-- SPECKIT_LEVEL: 3 -->
 
 ---
 
@@ -33,8 +33,8 @@ contextType: "general"
 <!-- ANCHOR:phase-1 -->
 ## Phase 1: Setup
 
-- [ ] T001 Read what `bots list --json`, `factory.cjs status --json` and the state of a watch already give (`scratch/sources.md`). Verify: the file names each field the message needs with its source, or says it is missing.
-- [ ] T002 Check that a read-only bot can read a file its precheck wrote (`scratch/sources.md`). Verify: the file holds the run id of a stub run that repeats one value of it.
+- [ ] T001 Write down the fields the message needs and where each comes from (`scratch/sources.md`). Verify: the file names each field with its source, or says it is missing.
+- [ ] T002 Check that a read-only bot in the shared folder can read the file its precheck wrote (`scratch/sources.md`). Verify: the file holds the run id of a stub run that repeats one value of it.
 <!-- /ANCHOR:phase-1 -->
 
 ---
@@ -77,6 +77,7 @@ contextType: "general"
 - **Specification**: See `spec.md`
 - **Plan**: See `plan.md`
 - **Criteria**: See `acceptance-criteria.md`
+- **Decisions**: See `decision-record.md`
 <!-- /ANCHOR:cross-refs -->
 
 ---
@@ -87,13 +88,11 @@ contextType: "general"
 ## Verification Protocol
 
 | Priority | Handling | Completion Impact |
-|----------|----------|-------------------|
+|---|---|---|
 | **[P0]** | HARD BLOCKER | Cannot claim done until complete |
 | **[P1]** | Required | Must complete OR get user approval |
 | **[P2]** | Optional | Can defer with documented reason |
 <!-- /ANCHOR:protocol -->
-
----
 
 <!-- ANCHOR:pre-impl -->
 ## Pre-Implementation
@@ -101,8 +100,6 @@ contextType: "general"
 - [ ] CHK-001 [P0] The operator said yes to building this phase
 - [ ] CHK-002 [P0] The Setup tasks have their results in `scratch/`
 <!-- /ANCHOR:pre-impl -->
-
----
 
 <!-- ANCHOR:code-quality -->
 ## Code Quality
@@ -112,16 +109,12 @@ contextType: "general"
 - [ ] CHK-012 [P1] No module, option or test was added that no requirement needs
 <!-- /ANCHOR:code-quality -->
 
----
-
 <!-- ANCHOR:testing -->
 ## Testing Checklist
 
 - [ ] CHK-020 [P0] Every row of `acceptance-criteria.md` is `Met` with evidence
 - [ ] CHK-021 [P0] The whole suite passed once from the final state
 <!-- /ANCHOR:testing -->
-
----
 
 <!-- ANCHOR:security -->
 ## Security
@@ -130,7 +123,12 @@ contextType: "general"
 - [ ] CHK-031 [P0] Text from outside is named as data in the bot text and checked by the program
 <!-- /ANCHOR:security -->
 
----
+<!-- ANCHOR:arch-verify -->
+## L3: Architecture Verification
+
+- [ ] CHK-100 [P0] The change follows each record in `decision-record.md`, or a new record says why not
+- [ ] CHK-101 [P1] Each record names the options that were refused and the way back
+<!-- /ANCHOR:arch-verify -->
 
 <!-- ANCHOR:docs -->
 ## Documentation
@@ -138,23 +136,19 @@ contextType: "general"
 - [ ] CHK-040 [P1] The recipe gallery names the bot as it now is. Phase 018 brings the other guides over
 <!-- /ANCHOR:docs -->
 
----
-
 <!-- ANCHOR:file-org -->
 ## File Organization
 
 - [ ] CHK-050 [P1] Notes of the build stand in `scratch/` only
 <!-- /ANCHOR:file-org -->
 
----
-
 <!-- ANCHOR:summary -->
 ## Verification Summary
 
 | Category | Total | Verified |
-|----------|-------|----------|
-| P0 Items | 8 | 0/8 |
-| P1 Items | 3 | 0/3 |
+|---|---|---|
+| P0 Items | 9 | 0/9 |
+| P1 Items | 4 | 0/4 |
 | P2 Items | 0 | 0/0 |
 
 **Verification Date**: not verified yet

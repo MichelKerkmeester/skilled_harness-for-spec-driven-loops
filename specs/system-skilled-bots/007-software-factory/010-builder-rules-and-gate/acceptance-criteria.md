@@ -8,7 +8,7 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/007-software-factory/010-builder-rules-and-gate"
-    last_updated_at: "2026-12-31T16:20:28Z"
+    last_updated_at: "2026-12-31T16:50:04Z"
     last_updated_by: "claude-opus-5-6"
     recent_action: "Wrote the criteria of this phase"
     next_safe_action: "Meet the open criteria after the build"
@@ -16,7 +16,7 @@ _memory:
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
-      session_id: "af4f7403-53dc-4032-87e0-62f08802c4e7"
+      session_id: "a2d90f15-09ca-4375-8a9e-9159f5c81f81"
       parent_session_id: null
     completion_pct: 0
     open_questions: []
@@ -37,7 +37,7 @@ _memory:
 ## 1. METADATA
 
 **Packet:** system-skilled-bots/007-software-factory/010-builder-rules-and-gate
-**Level:** 2
+**Level:** 3
 **Status:** Draft
 **Date:** 2026-12-31
 <!-- /ANCHOR:metadata -->
@@ -54,9 +54,11 @@ One row per criterion. `AC-ID` is stable once written: supersede a criterion, ne
 | AC-001 | REQ-001 | Given a repository whose base commit holds its own `sk-code`, When a job is written, Then `skCode.origin` is `repository`, and it is `skilled` for a repository without one | `tests/factory-work-folder.vitest.ts` | Unmet | - | - |
 | AC-002 | REQ-002 | Given an answer that ends in `done` and a tree with a gate blocker, When the publish job runs, Then it ends as `quality-failed` and no push and no pull request call is made | `tests/factory-publisher-guard.vitest.ts` | Unmet | - | - |
 | AC-003 | REQ-003 | Given a quality config the bot changed to start its own command, When the gate runs, Then the command of the base commit is the one used and no secret is in its environment | `tests/factory-publisher-guard.vitest.ts` | Unmet | - | - |
-| AC-004 | REQ-004 | Given an export of the tree, When its file list is read, Then it holds no path that ends in `factory.txt` and no `assets/recipes/ticket/` | `tests/public-export.vitest.ts` | Unmet | - | - |
+| AC-004 | REQ-004 | Given an export of the tree, When its file list is read, Then it holds no path that ends in `factory.txt` or `factory.json` and no `assets/recipes/ticket/` | `tests/public-export.vitest.ts` | Unmet | - | - |
 | AC-005 | REQ-005 | Given a repository with a `review-core.md` of its own, When a review is proposed, Then its input holds the bytes of that file | `tests/factory-review.vitest.ts` | Unmet | - | - |
 | AC-006 | REQ-006 | Given a job with the origin `skilled`, When the pull request text is built, Then one line names the general Skilled rules, and with `repository` the line is absent | `tests/factory-outgoing-text.vitest.ts` | Unmet | - | - |
+| AC-007 | REQ-007 | Given an answer with one `[REMEMBER]` line before its result line, When the run ends, Then one `memory-proposal` item waits, the result word is read as before and the next run holds the fact only after a confirm | `tests/factory-feeder.vitest.ts` | Unmet | - | - |
+| AC-008 | REQ-008 | Given two facts that wait in the state of the factory, When the status is read, Then one line holds the number 2 and the command with the state root of the factory | `tests/factory-verbs.vitest.ts` | Unmet | - | - |
 
 `Verified-At` stays last because `check-completion.sh` reads Status and Waiver by position. When a row turns `Met`, write the commit its evidence was observed at, plus `:<digest12>` when the rule hands one out, so EVIDENCE_STATE_FINGERPRINT can warn once a watched path moves past it.
 

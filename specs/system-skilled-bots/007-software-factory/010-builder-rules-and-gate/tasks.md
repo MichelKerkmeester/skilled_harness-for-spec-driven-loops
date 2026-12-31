@@ -9,7 +9,7 @@ contextType: "general"
 <!-- SPECKIT_TEMPLATE_SOURCE: tasks-core | v2.4 -->
 # Tasks: Phase 10: builder-rules-and-gate
 
-<!-- SPECKIT_LEVEL: 2 -->
+<!-- SPECKIT_LEVEL: 3 -->
 
 ---
 
@@ -34,7 +34,7 @@ contextType: "general"
 ## Phase 1: Setup
 
 - [ ] T001 Record the start commit and the results of the last green CI run for the bots suite (`scratch/baseline.txt`). Verify: the file holds a commit id and the totals of that run.
-- [ ] T002 Run the gate by hand inside the capture lock on a clean and on a broken change and note each program it needs (`scratch/gate-in-lock.md`). Verify: the file holds both exit codes, one of them 0 and one of them 1.
+- [ ] T002 Run the gate by hand inside the capture lock on a clean and on a broken change, with the gate program of the base commit and `--config`, and note each program it needs (`scratch/gate-in-lock.md`). Verify: the file holds both exit codes, one of them 0 and one of them 1.
 <!-- /ANCHOR:phase-1 -->
 
 ---
@@ -42,11 +42,15 @@ contextType: "general"
 <!-- ANCHOR:phase-2 -->
 ## Phase 2: Implementation
 
-- [ ] T003 Add the copy picker and the field `skCode` (`B/backend/factory/clone-prep.ts`). Verify: `npx vitest run tests/factory-work-folder.vitest.ts` exits 0.
-- [ ] T004 Add the gate step with the word `quality-failed` (`B/backend/factory/publisher.ts`). Verify: `npx vitest run tests/factory-publisher-guard.vitest.ts` exits 0.
-- [ ] T005 Read the review rules from the picked copy (`B/backend/factory/rules/review.ts`). Verify: `npx vitest run tests/factory-review.vitest.ts` exits 0.
-- [ ] T006 Accept `factory.txt` in the gallery gate and the setup and rename the ticket bot (`B/scripts/recipe-instantiate.cjs`). Verify: `node B/scripts/recipe-instantiate.cjs --check` prints `PASS: ticket` and no `FAIL`.
-- [ ] T007 Leave factory texts out of the public copy (`B/scripts/public-export.mjs`). Verify: `npx vitest run tests/public-export.vitest.ts` exits 0.
+- [ ] T003 Add `pickSkCode` and the field `skCode` (`B/backend/factory/clone-prep.ts`). Verify: `npx vitest run tests/factory-work-folder.vitest.ts` exits 0.
+- [ ] T004 Export the lock without a change in what it does (`B/backend/factory/capture.ts`). Verify: `npx vitest run tests/factory-capture.vitest.ts` exits 0.
+- [ ] T005 Add the gate step with the word `quality-failed` (`B/backend/factory/publisher.ts`). Verify: `npx vitest run tests/factory-publisher-guard.vitest.ts` exits 0.
+- [ ] T006 Read the review rules from the picked copy (`B/backend/factory/rules/review.ts`). Verify: `npx vitest run tests/factory-review.vitest.ts` exits 0.
+- [ ] T007 Accept the factory pair in the gallery gate and rename the ticket bot (`B/scripts/recipe-instantiate.cjs`). Verify: `node B/scripts/recipe-instantiate.cjs --check` prints `PASS: ticket` and no `FAIL`.
+- [ ] T008 Fill a factory bot from its pair through the table of rules (`B/backend/factory/setup.ts`). Verify: `npx vitest run tests/factory-setup.vitest.ts` exits 0.
+- [ ] T009 Switch the memory on in the six texts and add the sentence (`B/assets/recipes/factory-fix/bot.txt`). Verify: `rg -l '^memory: false' B/assets/recipes` prints nothing.
+- [ ] T010 Show the waiting facts (`B/backend/factory/person-verbs.ts`). Verify: `npx vitest run tests/factory-verbs.vitest.ts` exits 0.
+- [ ] T011 Leave the factory pairs out of the public copy (`B/scripts/public-export.mjs`). Verify: `npx vitest run tests/public-export.vitest.ts` exits 0.
 <!-- /ANCHOR:phase-2 -->
 
 ---
@@ -54,9 +58,9 @@ contextType: "general"
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Verification
 
-- [ ] T008 Read the whole change for what can be left out and for copied code (`spec.md`). Verify: the list of what was cut stands in `implementation-summary.md`, or the line that nothing was.
-- [ ] T009 Run the type check, the gallery gate and the whole suite once from the final state (`B/backend/package.json`). Verify: `npm run typecheck`, `node B/scripts/recipe-instantiate.cjs --check` and `npm test` exit 0.
-- [ ] T010 Write the summary and close the papers (`implementation-summary.md`). Verify: `validate.sh <this folder> --strict` prints `RESULT: PASSED`.
+- [ ] T012 Read the whole change for what can be left out and for copied code (`spec.md`). Verify: the list of what was cut stands in `implementation-summary.md`, or the line that nothing was.
+- [ ] T013 Run the type check, the gallery gate and the whole suite once from the final state (`B/backend/package.json`). Verify: `npm run typecheck`, `node B/scripts/recipe-instantiate.cjs --check` and `npm test` exit 0.
+- [ ] T014 Write the summary and close the papers (`implementation-summary.md`). Verify: `validate.sh <this folder> --strict` prints `RESULT: PASSED`.
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -77,6 +81,7 @@ contextType: "general"
 - **Specification**: See `spec.md`
 - **Plan**: See `plan.md`
 - **Criteria**: See `acceptance-criteria.md`
+- **Decisions**: See `decision-record.md`
 <!-- /ANCHOR:cross-refs -->
 
 ---
@@ -87,13 +92,11 @@ contextType: "general"
 ## Verification Protocol
 
 | Priority | Handling | Completion Impact |
-|----------|----------|-------------------|
+|---|---|---|
 | **[P0]** | HARD BLOCKER | Cannot claim done until complete |
 | **[P1]** | Required | Must complete OR get user approval |
 | **[P2]** | Optional | Can defer with documented reason |
 <!-- /ANCHOR:protocol -->
-
----
 
 <!-- ANCHOR:pre-impl -->
 ## Pre-Implementation
@@ -101,8 +104,6 @@ contextType: "general"
 - [ ] CHK-001 [P0] The operator said yes to building this phase
 - [ ] CHK-002 [P0] The Setup tasks have their results in `scratch/`
 <!-- /ANCHOR:pre-impl -->
-
----
 
 <!-- ANCHOR:code-quality -->
 ## Code Quality
@@ -112,16 +113,12 @@ contextType: "general"
 - [ ] CHK-012 [P1] No module, option or test was added that no requirement needs
 <!-- /ANCHOR:code-quality -->
 
----
-
 <!-- ANCHOR:testing -->
 ## Testing Checklist
 
 - [ ] CHK-020 [P0] Every row of `acceptance-criteria.md` is `Met` with evidence
 - [ ] CHK-021 [P0] The whole suite passed once from the final state
 <!-- /ANCHOR:testing -->
-
----
 
 <!-- ANCHOR:security -->
 ## Security
@@ -130,7 +127,12 @@ contextType: "general"
 - [ ] CHK-031 [P0] Text from outside is named as data in the bot text and checked by the program
 <!-- /ANCHOR:security -->
 
----
+<!-- ANCHOR:arch-verify -->
+## L3: Architecture Verification
+
+- [ ] CHK-100 [P0] The change follows each record in `decision-record.md`, or a new record says why not
+- [ ] CHK-101 [P1] Each record names the options that were refused and the way back
+<!-- /ANCHOR:arch-verify -->
 
 <!-- ANCHOR:docs -->
 ## Documentation
@@ -138,23 +140,19 @@ contextType: "general"
 - [ ] CHK-040 [P1] The recipe gallery names the bot as it now is. Phase 018 brings the other guides over
 <!-- /ANCHOR:docs -->
 
----
-
 <!-- ANCHOR:file-org -->
 ## File Organization
 
 - [ ] CHK-050 [P1] Notes of the build stand in `scratch/` only
 <!-- /ANCHOR:file-org -->
 
----
-
 <!-- ANCHOR:summary -->
 ## Verification Summary
 
 | Category | Total | Verified |
-|----------|-------|----------|
-| P0 Items | 8 | 0/8 |
-| P1 Items | 3 | 0/3 |
+|---|---|---|
+| P0 Items | 9 | 0/9 |
+| P1 Items | 4 | 0/4 |
 | P2 Items | 0 | 0/0 |
 
 **Verification Date**: not verified yet

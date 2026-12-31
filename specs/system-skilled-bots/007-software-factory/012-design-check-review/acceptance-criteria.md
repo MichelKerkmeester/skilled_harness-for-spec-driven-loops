@@ -8,7 +8,7 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/007-software-factory/012-design-check-review"
-    last_updated_at: "2026-12-31T16:20:31Z"
+    last_updated_at: "2026-12-31T16:50:04Z"
     last_updated_by: "claude-opus-5-6"
     recent_action: "Wrote the criteria of this phase"
     next_safe_action: "Meet the open criteria after the build"
@@ -16,7 +16,7 @@ _memory:
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
-      session_id: "af4f7403-53dc-4032-87e0-62f08802c4e7"
+      session_id: "a2d90f15-09ca-4375-8a9e-9159f5c81f81"
       parent_session_id: null
     completion_pct: 0
     open_questions: []
@@ -37,7 +37,7 @@ _memory:
 ## 1. METADATA
 
 **Packet:** system-skilled-bots/007-software-factory/012-design-check-review
-**Level:** 2
+**Level:** 3
 **Status:** Draft
 **Date:** 2026-12-31
 <!-- /ANCHOR:metadata -->

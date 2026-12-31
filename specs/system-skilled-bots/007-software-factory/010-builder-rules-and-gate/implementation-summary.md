@@ -8,23 +8,23 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/007-software-factory/010-builder-rules-and-gate"
-    last_updated_at: "2026-12-31T16:31:46Z"
-    last_updated_by: "generate-context"
-    recent_action: "Planned phases 010 to 018 and recorded four answers of the operator"
-    next_safe_action: "Update phases 010 to 018 at Level 3 with memory on for each bot"
-    packet_purpose: "Purpose: Hold every builder and the reviewer to one named copy of `sk-code`, and let no pull request open after a failed quality gate."
+    last_updated_at: "2026-12-31T16:50:04Z"
+    last_updated_by: "claude-opus-5-6"
+    recent_action: "Wrote the plan of this phase at Level 3"
+    next_safe_action: "Wait for the yes of the operator to build"
+    packet_purpose: "Purpose: Hold every builder and the reviewer to one named copy of `sk-code`, let no pull request open after a failed quality gate and give each factory bot its own memory."
     blockers: []
     key_files:
       - "specs/system-skilled-bots/007-software-factory/010-builder-rules-and-gate/spec.md"
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
-      session_id: "af4f7403-53dc-4032-87e0-62f08802c4e7"
+      session_id: "a2d90f15-09ca-4375-8a9e-9159f5c81f81"
       parent_session_id: null
     session_ref:
       runtime: "claude"
-      sessionId: "af4f7403-53dc-4032-87e0-62f08802c4e7"
+      sessionId: "10bea38d-5d69-4d52-8540-c8a9128595f3"
       workspace: "/Users/michelkerkmeester/MEGA/Development/Skilled"
-      savedAt: "2026-12-31T16:31:46Z"
+      savedAt: "2026-12-31T16:44:06Z"
       locatorKind: "transcript_path"
       version: 1
     completion_pct: 10
@@ -34,7 +34,7 @@ _memory:
 <!-- SPECKIT_TEMPLATE_SOURCE: impl-summary-core | v2.4 -->
 # Implementation Summary
 
-<!-- SPECKIT_LEVEL: 2 -->
+<!-- SPECKIT_LEVEL: 3 -->
 <!-- HVR_REFERENCE: .skilled/skills/sk-doc/sk-create-with-human-voice/references/hvr-rules.md -->
 
 ---
@@ -46,7 +46,7 @@ _memory:
 |-------|-------|
 | **Spec Folder** | 010-builder-rules-and-gate |
 | **Completed** | Not completed |
-| **Level** | 2 |
+| **Level** | 3 |
 <!-- /ANCHOR:metadata -->
 
 ---
@@ -78,7 +78,7 @@ Not delivered. The plan was written from a reading of the recipes and the progra
 
 | Decision | Why |
 |----------|-----|
-| The frozen choices of this phase stand in `goal.md` | One place, so they cannot drift apart |
+| The frozen choices stand in `goal.md`, and their reasons in `decision-record.md` | One place for each, so they cannot drift apart |
 <!-- /ANCHOR:decisions -->
 
 ---

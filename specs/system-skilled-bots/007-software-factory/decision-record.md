@@ -78,8 +78,8 @@ _memory:
 | Q042 | Three open points of the publisher review: a guard that runs out of time can be tried again, a refusal GitHub repeats stays open and visible, and a second tracker of the same kind is refused. Decided by the lead under the operator's standing order of 2026-12-22. | The appendix names the reason of each. | None | 003-repo-profile-and-publisher |
 | Q043 | When the newest base of the target repository repairs a refused bot definition or config, the feeder fetches it once and checks again. A question whose work item has ended still holds the clone. Decided by the lead under the operator's standing order of 2026-12-22. | Without the first a bad base locks the factory until a person repairs the clone by hand. The second is today's behavior and an answer frees it. | None | 004-feeder-and-ticket-trackers |
 | Q048 | Eight bots replace 17 recipes, planned as phases 010 to 018. The project manager only proposes, and bots that change code follow the `sk-code` and rules of their repository. | The operator wants fewer bots with a clear job each. | None | spec.md |
-| Q049 | The specs of phases 010 to 018 are rewritten at Level 3 with more detail before any build starts. | Not stated. | None | spec.md |
-| Q050 | Every one of the eight bots has its own memory, so the plan of memory for deep-loop alone is dropped. | Not stated. | The lead's line on memory under Q048 | spec.md |
+| Q049 | The specs of phases 010 to 018 are rewritten at Level 3 with more detail before any build starts. | Not stated. | None | 010-builder-rules-and-gate, 011-design-check-components, 012-design-check-review, 013-code-review-bot, 014-fix-bot, 015-upkeep-bot, 016-deep-loop-and-follow-ups, 017-project-manager-bot, 018-docs-and-upgrade-path |
+| Q050 | Every one of the eight bots has its own memory, so the plan of memory for deep-loop alone is dropped. | Not stated. | The lead's line on memory under Q048 | 010-builder-rules-and-gate, 011-design-check-components, 012-design-check-review, 013-code-review-bot, 014-fix-bot, 015-upkeep-bot, 016-deep-loop-and-follow-ups, 017-project-manager-bot, 018-docs-and-upgrade-path |
 | Q051 | The first repository, Figma file and live site for design-check are chosen later, and only the live proof waits for them. | Not stated. | None | spec.md |
 | Q052 | Packet 016 stays paused. | Not stated. | None | spec.md |
 <!-- /ANCHOR:operator-decisions -->
@@ -1066,6 +1066,6 @@ What this settles: the phases 010 to 018 are written here. It covers no build, n
 
 Decided by the lead while writing the phases, and open to change by the operator:
 - An unclear component override is a question in the report and no parked question, because an open question holds every other bot of that repository.
-- One bot name can hold two texts, one for a start alone and one for a start by the factory, because a bot has one kind of start.
-- Memory is off for every bot but `deep-loop`, because the others read text that other people wrote.
+- One bot name can hold two texts, one for a start alone and one for a start by the factory, because a bot has one kind of start. Made exact at Level 3: each kind of start has its own text and its own data file, and `code-review` has a third pair for ClickUp.
+- Memory is off for every bot but `deep-loop`, because the others read text that other people wrote. Replaced by Q050: each of the eight bots has its own memory, and a person confirms each fact.
 - The live proofs of phases 005, 006, 008 and 009 wait for the merged bots.

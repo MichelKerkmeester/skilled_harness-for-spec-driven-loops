@@ -17,6 +17,7 @@
       "builder rules and gate tasks",
       "builder rules and gate acceptance criteria",
       "builder rules and gate goal",
+      "builder rules and gate decisions",
       "builder rules and gate implementation summary"
     ],
     "key_topics": [
@@ -29,9 +30,9 @@
       "acceptance",
       "criteria",
       "goal",
+      "decisions",
       "implementation",
-      "summary",
-      "quality"
+      "summary"
     ],
     "importance_tier": "normal",
     "status": "draft",
@@ -41,12 +42,13 @@
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
+      "decision-record.md",
       "implementation-summary.md"
     ],
     "entities": [],
     "causal_summary": "The quality gate is only a sentence in the bots' own instructions",
     "created_at": "2026-12-31T16:20:27Z",
-    "last_save_at": "2026-12-31T16:31:46.359Z",
+    "last_save_at": "2026-12-31T16:50:13.611Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -55,15 +57,17 @@
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
+      "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:2450187eb62e5e92ef09ced667be2c1d253ffb4cc7dc770e81d4b70dfc3676a3",
+    "source_fingerprint": "sha256:27e39e6bf67b80ae09e0c3fa3d8526f60c37dfedc8ceb3b4899e0307ccaf6239",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "b9f92a648f026355f76dba529c05c33f6edad5329b6cfaf70716e30f6c72d134",
-      "plan.md": "1372db8d71c13c75d63dd839115203cf9e954495a0cd67b88f0b260b9a40cb97",
-      "tasks.md": "5f81117a15842cefb2aa8872ef0287fcbd3d9faac32a8c3e1f84e3f67592ab1b",
-      "implementation-summary.md": "b45c238f921b0c8fb62e7e754b055cb1272cb9182ac11ca04271d6544e04778e"
+      "spec.md": "86f9466c20d738b48f19ee3a9ebccd074d914821b3414c26db90a215040c0879",
+      "plan.md": "0e93b0b30063b9278a2841abef9191c7b1973f372c6d0016c3cdbde6662091ce",
+      "tasks.md": "2292f7936728e07ae6425f71a07cde0c05e90e07fe781a78dbb594a3bb4f4ae0",
+      "decision-record.md": "3c75906facad86ef0a3e724197ac4a2ba6b21d3aaa9cfba5d5c9364e4fcd00dd",
+      "implementation-summary.md": "547e79d83654f4b40011a26eb08ad8d39a3d3b443087caad9100767ba9352fa7"
     },
     "last_active_child_id": null,
     "last_active_at": null
