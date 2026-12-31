@@ -1,5 +1,5 @@
 {
-  "manifestHash": "052ff312a430dfeb92c9bc7988ac175327cbc14fcdc05d799aef29ea36bc5a01",
+  "manifestHash": "66300eec3947528e7af01b5d2ad3fc958c730e3cf53fe5c8e670ef6a7e99de2f",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -3985,6 +3985,9 @@
     ],
     "015 deep research loop and phase 5": [
       "015 deep-research loop and phase 5"
+    ],
+    "015 design system build loop operator decisions": [
+      "015-design-system-build-loop operator decisions"
     ],
     "015 docs drift review": [
       "015 docs drift review"
@@ -17956,38 +17959,53 @@
     "board cjs options": [
       "board.cjs options"
     ],
-    "board design atoms": [
-      "board design atoms"
+    "board data contract": [
+      "board data contract"
     ],
-    "board design model": [
-      "board design model"
+    "board data from records": [
+      "board data from records"
     ],
-    "board design molecules": [
-      "board design molecules"
+    "board data from records goal": [
+      "board data from records goal"
     ],
-    "board design organisms": [
-      "board design organisms"
+    "board data from records implementation summary": [
+      "board data from records implementation summary"
     ],
-    "board design pages": [
-      "board design pages"
+    "board data from records plan": [
+      "board data from records plan"
     ],
-    "board design preview": [
-      "board design preview"
+    "board data from records tasks": [
+      "board data from records tasks"
     ],
-    "board design tokens": [
-      "board design tokens"
+    "board design system": [
+      "board design system"
+    ],
+    "board design system goal": [
+      "board design system goal"
+    ],
+    "board design system implementation summary": [
+      "board design system implementation summary"
+    ],
+    "board design system loop": [
+      "board design system loop"
+    ],
+    "board design system plan": [
+      "board design system plan"
+    ],
+    "board design system tasks": [
+      "board design system tasks"
     ],
     "board exit codes": [
       "board exit codes"
+    ],
+    "board five views": [
+      "board five views"
     ],
     "board flag": [
       "--board flag"
     ],
     "board for this loop": [
       "board for this loop"
-    ],
-    "board four tabs": [
-      "board four tabs"
     ],
     "board handover line": [
       "board handover line"
@@ -18046,8 +18064,32 @@
     "board records": [
       "board records"
     ],
+    "board redesign": [
+      "board redesign"
+    ],
+    "board redesign acceptance criteria": [
+      "board redesign acceptance criteria"
+    ],
+    "board redesign goal": [
+      "board redesign goal"
+    ],
+    "board redesign implementation summary": [
+      "board redesign implementation summary"
+    ],
+    "board redesign plan": [
+      "board redesign plan"
+    ],
+    "board redesign tasks": [
+      "board redesign tasks"
+    ],
+    "board show output": [
+      "board show output"
+    ],
     "board state unknown": [
       "board state unknown"
+    ],
+    "board states from the loop": [
+      "board states from the loop"
     ],
     "board stays current while the loop runs": [
       "board stays current while the loop runs"
@@ -18060,6 +18102,9 @@
     ],
     "board todo list": [
       "board todo list"
+    ],
+    "board views overview list graph": [
+      "board views overview list graph"
     ],
     "body preservation invariant": [
       "body preservation invariant"
@@ -24275,8 +24320,8 @@
     "child phase research subfolder": [
       "child-phase research subfolder"
     ],
-    "child phases kanban": [
-      "child phases kanban"
+    "child phases on the board": [
+      "child phases on the board"
     ],
     "child preamble rule": [
       "child preamble rule"
@@ -45042,6 +45087,21 @@
     ],
     "design slop test": [
       "design slop test"
+    ],
+    "design system build loop": [
+      "design system build loop"
+    ],
+    "design system build loop goal": [
+      "design system build loop goal"
+    ],
+    "design system build loop implementation summary": [
+      "design system build loop implementation summary"
+    ],
+    "design system build loop plan": [
+      "design system build loop plan"
+    ],
+    "design system build loop tasks": [
+      "design system build loop tasks"
     ],
     "design system extraction": [
       "design system extraction"
@@ -68274,9 +68334,6 @@
     "judge module tasks": [
       "judge module tasks"
     ],
-    "kanban states from the loop": [
-      "kanban states from the loop"
-    ],
     "kebab case naming rule": [
       "kebab-case naming rule"
     ],
@@ -84003,6 +84060,21 @@
     "one closeout one commit": [
       "one closeout one commit"
     ],
+    "one command board": [
+      "one command board"
+    ],
+    "one command board goal": [
+      "one command board goal"
+    ],
+    "one command board implementation summary": [
+      "one command board implementation summary"
+    ],
+    "one command board plan": [
+      "one command board plan"
+    ],
+    "one command board tasks": [
+      "one command board tasks"
+    ],
     "one command demo": [
       "one command demo"
     ],
@@ -89838,6 +89910,9 @@
     "phase 10 barter open items": [
       "phase 10 barter open items"
     ],
+    "phase 10 board redesign": [
+      "phase 10 board redesign"
+    ],
     "phase 10 builder rules and gate": [
       "phase 10 builder rules and gate"
     ],
@@ -90006,6 +90081,9 @@
     "phase 11 bdg eval port note": [
       "phase 11 bdg eval port note"
     ],
+    "phase 11 board data from records": [
+      "phase 11 board data from records"
+    ],
     "phase 11 bot identity and sessions": [
       "phase 11 bot identity and sessions"
     ],
@@ -90143,6 +90221,9 @@
     ],
     "phase 12 authoring speed fixes and alignment": [
       "phase 12 authoring speed fixes and alignment"
+    ],
+    "phase 12 board design system": [
+      "phase 12 board design system"
     ],
     "phase 12 bots ask each other": [
       "phase 12 bots ask each other"
@@ -90330,6 +90411,9 @@
     "phase 13 mcp tooling routing canon": [
       "phase 13 mcp tooling routing canon"
     ],
+    "phase 13 one command board": [
+      "phase 13 one command board"
+    ],
     "phase 13 opencode child and title": [
       "phase 13 opencode child and title"
     ],
@@ -90471,6 +90555,9 @@
     "phase 14 tasks": [
       "phase 14 tasks"
     ],
+    "phase 14 token proof and docs": [
+      "phase 14 token proof and docs"
+    ],
     "phase 14 trigger extensions": [
       "phase 14 trigger extensions"
     ],
@@ -90518,6 +90605,9 @@
     ],
     "phase 15 deep review tasks": [
       "phase 15 deep review tasks"
+    ],
+    "phase 15 design system build loop": [
+      "phase 15 design system build loop"
     ],
     "phase 15 fix follow up review findings": [
       "phase 15 fix follow up review findings"
@@ -98540,9 +98630,6 @@
     "progress board answers": [
       "progress board answers"
     ],
-    "progress board atoms": [
-      "progress board atoms"
-    ],
     "progress board build loop": [
       "progress board build loop"
     ],
@@ -98675,14 +98762,8 @@
     "progress board mode and mini design system tasks": [
       "progress board mode and mini design system tasks"
     ],
-    "progress board model": [
-      "progress board model"
-    ],
-    "progress board molecules": [
-      "progress board molecules"
-    ],
-    "progress board organisms": [
-      "progress board organisms"
+    "progress board one command": [
+      "progress board one command"
     ],
     "progress board pages": [
       "progress board pages"
@@ -98711,9 +98792,6 @@
     "progress board plan and page design tasks": [
       "progress board plan and page design tasks"
     ],
-    "progress board preview": [
-      "progress board preview"
-    ],
     "progress board proof": [
       "progress board proof"
     ],
@@ -98737,9 +98815,6 @@
     ],
     "progress board references": [
       "progress board references"
-    ],
-    "progress board tokens": [
-      "progress board tokens"
     ],
     "progress step bots list": [
       "progress step bots list"
@@ -111489,9 +111564,6 @@
     "roadmap document": [
       "roadmap document"
     ],
-    "roadmap kanban decisions pages": [
-      "roadmap kanban decisions pages"
-    ],
     "roadmap style update": [
       "roadmap style update"
     ],
@@ -114918,6 +114990,9 @@
     ],
     "save reconsolidation merge precision tasks": [
       "save reconsolidation merge precision tasks"
+    ],
+    "save refreshes the progress board": [
+      "save refreshes the progress board"
     ],
     "save research context": [
       "save research context"
@@ -124354,6 +124429,9 @@
     "sk design 3 0 7 0": [
       "sk-design 3.0.7.0"
     ],
+    "sk design 3 0 8 0": [
+      "sk-design 3.0.8.0"
+    ],
     "sk design advisor identity": [
       "sk-design advisor identity"
     ],
@@ -124835,6 +124913,9 @@
     "sk design loop artifact 1 0 5 0": [
       "sk-design-loop-artifact 1.0.5.0"
     ],
+    "sk design loop artifact 1 0 6 0": [
+      "sk-design-loop-artifact 1.0.6.0"
+    ],
     "sk design loop artifact feature catalog references": [
       "sk-design-loop-artifact feature catalog references"
     ],
@@ -124861,6 +124942,9 @@
     ],
     "sk design loop artifact v1 0 5 0": [
       "sk-design-loop-artifact v1.0.5.0"
+    ],
+    "sk design loop artifact v1 0 6 0": [
+      "sk-design-loop-artifact v1.0.6.0"
     ],
     "sk design md generator": [
       "sk design md generator"
@@ -125119,6 +125203,9 @@
     ],
     "sk design v3 0 7 0": [
       "sk-design v3.0.7.0"
+    ],
+    "sk design v3 0 8 0": [
+      "sk-design v3.0.8.0"
     ],
     "sk doc": [
       "sk doc"
@@ -139452,6 +139539,9 @@
     "system spec kit 2 19 13 0": [
       "system-spec-kit 2.19.13.0"
     ],
+    "system spec kit 2 19 14 0": [
+      "system-spec-kit 2.19.14.0"
+    ],
     "system spec kit 2 19 2 0": [
       "system-spec-kit 2.19.2.0"
     ],
@@ -140186,6 +140276,9 @@
     ],
     "system spec kit v2 19 13 0": [
       "system-spec-kit v2.19.13.0"
+    ],
+    "system spec kit v2 19 14 0": [
+      "system-spec-kit v2.19.14.0"
     ],
     "system spec kit v2 19 2 0": [
       "system-spec-kit v2.19.2.0"
@@ -142722,6 +142815,21 @@
     ],
     "token priced cost pricing model": [
       "token priced cost pricing model"
+    ],
+    "token proof and docs": [
+      "token proof and docs"
+    ],
+    "token proof and docs goal": [
+      "token proof and docs goal"
+    ],
+    "token proof and docs implementation summary": [
+      "token proof and docs implementation summary"
+    ],
+    "token proof and docs plan": [
+      "token proof and docs plan"
+    ],
+    "token proof and docs tasks": [
+      "token proof and docs tasks"
     ],
     "token reduction": [
       "token reduction"

@@ -1,11 +1,11 @@
 {
   "counts": {
     "duplicate-phrase": 37,
-    "missing-frontmatter": 7629,
-    "ok": 22837,
+    "missing-frontmatter": 7625,
+    "ok": 22867,
     "valid-empty-list": 1574
   },
-  "documentsScanned": 32077,
+  "documentsScanned": 32103,
   "ignoredMalformedDocuments": 0,
   "ignoredPaths": [
     {
@@ -17,7 +17,7 @@
     "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/012-mcp-chrome-devtools-readme/context/seats/iter-002/deepseek.extracted.md"
   ],
   "malformedDocuments": 0,
-  "manifestHash": "052ff312a430dfeb92c9bc7988ac175327cbc14fcdc05d799aef29ea36bc5a01",
+  "manifestHash": "66300eec3947528e7af01b5d2ad3fc958c730e3cf53fe5c8e670ef6a7e99de2f",
   "parserVersion": "1.0.0",
   "phraseQuality": {
     "documents": {
@@ -35,7 +35,7 @@
       "folder-token-fallback": 26,
       "generic-workflow-word": 3,
       "numeric-only": 27,
-      "ok": 50193,
+      "ok": 50229,
       "prose-sentence": 24,
       "single-token": 153,
       "stop-word-only": 1,
@@ -4792,73 +4792,37 @@
     {
       "category": "missing-frontmatter",
       "line": 1,
-      "path": ".skilled/skills/sk-design/sk-design-loop-artifact/assets/system/atoms/select/README.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
       "path": ".skilled/skills/sk-design/sk-design-loop-artifact/assets/system/atoms/tag/README.md",
       "reason": "no opening frontmatter delimiter"
     },
     {
       "category": "missing-frontmatter",
       "line": 1,
-      "path": ".skilled/skills/sk-design/sk-design-loop-artifact/assets/system/atoms/text/README.md",
+      "path": ".skilled/skills/sk-design/sk-design-loop-artifact/assets/system/molecules/card/README.md",
       "reason": "no opening frontmatter delimiter"
     },
     {
       "category": "missing-frontmatter",
       "line": 1,
-      "path": ".skilled/skills/sk-design/sk-design-loop-artifact/assets/system/molecules/fact/README.md",
+      "path": ".skilled/skills/sk-design/sk-design-loop-artifact/assets/system/molecules/line/README.md",
       "reason": "no opening frontmatter delimiter"
     },
     {
       "category": "missing-frontmatter",
       "line": 1,
-      "path": ".skilled/skills/sk-design/sk-design-loop-artifact/assets/system/molecules/fold-list/README.md",
+      "path": ".skilled/skills/sk-design/sk-design-loop-artifact/assets/system/organisms/chart/README.md",
       "reason": "no opening frontmatter delimiter"
     },
     {
       "category": "missing-frontmatter",
       "line": 1,
-      "path": ".skilled/skills/sk-design/sk-design-loop-artifact/assets/system/molecules/item-row/README.md",
+      "path": ".skilled/skills/sk-design/sk-design-loop-artifact/assets/system/organisms/lanes/README.md",
       "reason": "no opening frontmatter delimiter"
     },
     {
       "category": "missing-frontmatter",
       "line": 1,
-      "path": ".skilled/skills/sk-design/sk-design-loop-artifact/assets/system/molecules/list-box/README.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/sk-design/sk-design-loop-artifact/assets/system/molecules/page-head/README.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/sk-design/sk-design-loop-artifact/assets/system/molecules/question/README.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/sk-design/sk-design-loop-artifact/assets/system/molecules/section/README.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/sk-design/sk-design-loop-artifact/assets/system/organisms/bar/README.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/sk-design/sk-design-loop-artifact/assets/system/organisms/lane/README.md",
+      "path": ".skilled/skills/sk-design/sk-design-loop-artifact/assets/system/organisms/lead/README.md",
       "reason": "no opening frontmatter delimiter"
     },
     {
@@ -4870,13 +4834,7 @@
     {
       "category": "missing-frontmatter",
       "line": 1,
-      "path": ".skilled/skills/sk-design/sk-design-loop-artifact/assets/system/organisms/roadmap-group/README.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/sk-design/sk-design-loop-artifact/assets/system/organisms/route/README.md",
+      "path": ".skilled/skills/sk-design/sk-design-loop-artifact/assets/system/pages/board/README.md",
       "reason": "no opening frontmatter delimiter"
     },
     {
@@ -4888,19 +4846,19 @@
     {
       "category": "missing-frontmatter",
       "line": 1,
-      "path": ".skilled/skills/sk-design/sk-design-loop-artifact/assets/system/pages/kanban/README.md",
+      "path": ".skilled/skills/sk-design/sk-design-loop-artifact/assets/system/pages/graph/README.md",
+      "reason": "no opening frontmatter delimiter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 1,
+      "path": ".skilled/skills/sk-design/sk-design-loop-artifact/assets/system/pages/list/README.md",
       "reason": "no opening frontmatter delimiter"
     },
     {
       "category": "missing-frontmatter",
       "line": 1,
       "path": ".skilled/skills/sk-design/sk-design-loop-artifact/assets/system/pages/overview/README.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/sk-design/sk-design-loop-artifact/assets/system/pages/roadmap/README.md",
       "reason": "no opening frontmatter delimiter"
     },
     {
@@ -4937,6 +4895,18 @@
       "category": "missing-frontmatter",
       "line": 2,
       "path": ".skilled/skills/sk-design/sk-design-loop-artifact/manual-testing-playbook/asking/parent-goal.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
+      "path": ".skilled/skills/sk-design/sk-design-loop-artifact/manual-testing-playbook/building/one-command.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
+      "path": ".skilled/skills/sk-design/sk-design-loop-artifact/manual-testing-playbook/building/save-refresh.md",
       "reason": "no trigger_phrases key in frontmatter"
     },
     {
@@ -39654,6 +39624,12 @@
     },
     {
       "category": "missing-frontmatter",
+      "line": 1,
+      "path": "specs/sk-design/loop-artifact/001-progress-board/015-design-system-build-loop/reviews/build.md",
+      "reason": "no opening frontmatter delimiter"
+    },
+    {
+      "category": "missing-frontmatter",
       "line": 2,
       "path": "specs/sk-design/md-generator/002-md-generator-as-mode/goal.md",
       "reason": "no trigger_phrases key in frontmatter"
@@ -62414,6 +62390,30 @@
     },
     {
       "path": "specs/sk-design/loop-artifact/001-progress-board/009-review-progress-board-build/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/sk-design/loop-artifact/001-progress-board/010-board-redesign/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/sk-design/loop-artifact/001-progress-board/011-board-data-from-records/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/sk-design/loop-artifact/001-progress-board/012-board-design-system/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/sk-design/loop-artifact/001-progress-board/013-one-command-board/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/sk-design/loop-artifact/001-progress-board/014-token-proof-and-docs/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/sk-design/loop-artifact/001-progress-board/015-design-system-build-loop/scratch",
       "reason": "excluded directory"
     },
     {
