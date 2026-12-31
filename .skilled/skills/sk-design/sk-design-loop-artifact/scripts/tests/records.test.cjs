@@ -848,11 +848,12 @@ test('[events] the date in a record gives the event of a phase its own record de
     const files = {
       [parent + '/spec.md']: spec('Dated', 'Draft'),
       [parent + '/001-one/spec.md']:
-        '---\ntitle: "Feature Specification: One"\nlast_updated_at: "2027-01-02"\n---\n# Feature Specification: One\n\n| Field | Value |\n|-------|-------|\n| **Status** | Draft |\n'
+        '---\ntitle: "Feature Specification: One"\nlast_updated_at: "2027-01-02"\n---\n# Feature Specification: One\n\n| Field | Value |\n|-------|-------|\n| **Status** | Draft |\n',
+      [parent + '/002-two/spec.md']: '---\nlast_updated_at: done\n---\n' + spec('Two', 'Draft')
     };
     write(root, files);
     const d = readBoard(path.join(root, parent), { repoRoot: root });
-    assert.deepStrictEqual(d.events, [{ id: '001', to: 'open', at: '2027-01-02' }], 'the record date is the event: ' + JSON.stringify(d.events));
+    assert.deepStrictEqual(d.events, [{ id: '001', to: 'open', at: '2027-01-02' }], 'only a real date in a record is an event: ' + JSON.stringify(d.events));
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }

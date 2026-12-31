@@ -822,6 +822,11 @@ function cmdPublished(args, place) {
   if (!publishable(url)) {
     throw store.refusal(2, 'published --url takes an https address with a host and without credentials; run ' + store.repair('published --url https://example.com/page', place.packet));
   }
+  // The address is stored in a file git tracks, so it passes the same scan as every text.
+  const kinds = guard.kindsIn(url);
+  if (kinds.length) {
+    throw store.refusal(1, 'the address holds what may not be stored: ' + kinds.join(', ') + '; run ' + store.repair('published --url <https address>', place.packet) + ' with the plain address of the page');
+  }
   const release = store.takeLock(place.owner);
   try {
     publishedLocked(args, place, url);

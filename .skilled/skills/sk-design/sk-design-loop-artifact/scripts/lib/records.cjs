@@ -529,7 +529,7 @@ function lastUpdated(ctx, dir) {
   for (const name of ['spec.md', 'goal.md', 'tasks.md', 'acceptance-criteria.md']) {
     const text = record(ctx, path.join(dir, name), dir).text;
     if (text === null) continue;
-    const match = /last_updated_at\s*:\s*"?([^"\s,]+)"?/.exec(blankExamples(text));
+    const match = /last_updated_at\s*:\s*"?(\d{4}-(?:0[1-9]|1[0-2])-\d{2}(?!\d)[^"\s,]*)"?/.exec(blankExamples(text));
     if (match && (latest === null || match[1] > latest)) latest = match[1];
   }
   return latest;

@@ -8,7 +8,7 @@ trigger_phrases:
   - "board page behind"
 importance_tier: normal
 contextType: reference
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # Publishing and Privacy
@@ -54,7 +54,7 @@ One page without a stored answer: `show --packet <dir> --out <dir>` writes `boar
 
 A board keeps one address, so a link that somebody saved keeps working. A different address is refused. Use `--replace` only when the owner agreed to it, for example because the old page is gone.
 
-The address must be https, with a host and without credentials. A query is never shown in a message.
+The address must be https, with a host and without credentials, a secret or a private host. A query is never shown in a message.
 
 ---
 

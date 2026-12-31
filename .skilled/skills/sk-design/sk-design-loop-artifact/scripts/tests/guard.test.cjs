@@ -317,6 +317,13 @@ case_('[published] only a valid https address is stored, and no message shows it
       assert.strictEqual(x.code, 2, 'the address is refused: ' + url + ' -> ' + x.code);
       assert.strictEqual(readJson(bj).url, null, 'nothing is stored for ' + url);
     }
+    const token = 'ghp' + '_' + 'A1b2C3d4'.repeat(5);
+    for (const url of [PUB_ONE + '?token=' + token, 'https://' + '192.168' + '.1.10/b']) {
+      const x = await board(r, packet, 'published', '--url', url);
+      assert.strictEqual(x.code, 1, 'a secret or private address is refused: ' + x.code);
+      assert.strictEqual(readJson(bj).url, null, 'nothing is stored');
+      assert.ok(!x.err.includes(token), 'the secret is never repeated');
+    }
     const ok = await board(r, packet, 'published', '--url', PUB_ONE, '--version', 'v1');
     assert.strictEqual(ok.code, 0, ok.err);
     assert.strictEqual(readJson(bj).url, PUB_ONE, 'a valid address is stored');
@@ -332,8 +339,10 @@ case_('[published] only a valid https address is stored, and no message shows it
     assert.ok(!x.err.includes('secretpw') && !x.err.includes('user:'), 'the refusal redacts the credentials: ' + x.err);
     assert.strictEqual(readJson(bj).url, CRED_URL, 'the stored address stands');
     const y = await board(r, packet, 'published', '--url', QUERY_URL, '--replace');
-    assert.strictEqual(y.code, 0, y.err);
-    assert.ok(!y.out.includes('querysecret'), 'the success line redacts the query: ' + y.out);
+    assert.strictEqual(y.code, 1, 'a secret in the query is refused: ' + y.code);
+    assert.ok(!y.err.includes('querysecret'), 'the refusal redacts the query: ' + y.err);
+    // An address an older board stored with a query stays out of every message
+    writeJson(bj, { ...readJson(bj), url: QUERY_URL });
     const st = await board(r, packet, 'status');
     assert.ok(!st.out.includes('querysecret'), 'the status line redacts the query: ' + st.out);
     const b2 = await board(r, packet, 'build');
