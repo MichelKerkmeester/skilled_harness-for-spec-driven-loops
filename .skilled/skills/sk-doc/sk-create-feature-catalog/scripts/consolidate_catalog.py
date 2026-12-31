@@ -398,6 +398,8 @@ class Category:
     heading_raw: str
     features: List[Tuple[RootEntry, FeatureFile]] = field(default_factory=list)
     intro_lines: List[str] = field(default_factory=list)
+    # Entries that stand in the index alone, with no feature file behind them.
+    index_only: List[Tuple[str, List[str]]] = field(default_factory=list)
 
 
 @dataclass
@@ -542,6 +544,31 @@ def parse_feature_file(path: Path, catalog_dir: Path) -> FeatureFile:
     )
 
 
+INDEX_LABELS = frozenset({'description', 'current reality'})
+
+
+def is_index_label(line: str) -> bool:
+    match = HEADING_RE.match(line)
+    return bool(match and len(match.group(1)) >= 4 and clean_heading_title(match.group(2)).lower() in INDEX_LABELS)
+
+
+def catalog_link_target(line: str, base: Path, catalog_dir: Path) -> Optional[str]:
+    """Return the last link of an index line that leads to a feature file of this catalog."""
+    found = None
+    for _text, target in extract_md_links(line):
+        file_part, _ = split_link_target(target)
+        if file_part.lower().endswith('.md') and is_relative_to((base / file_part).resolve(), catalog_dir.resolve()):
+            found = target
+    return found
+
+
+def is_pointer_line(stripped: str, target: Optional[str]) -> bool:
+    """True for a line that only leads to the feature file. Prose around a link is text to keep."""
+    if stripped.lower().startswith('see '):
+        return True
+    return target is not None and len(MD_LINK_RE.sub('', stripped)) < 40
+
+
 def parse_root_index(root_path: Path, catalog_dir: Path) -> Tuple[Dict[str, str], str, List[str], List[Category], List[str], List[Tuple[str, List[str]]]]:
     """Parse the root index into frontmatter, H1, preamble, categories, notes, extra sections."""
     text = root_path.read_text(encoding='utf-8')
@@ -629,26 +656,30 @@ def parse_root_index(root_path: Path, catalog_dir: Path) -> Tuple[Dict[str, str]
                 for l, t, i in block_headings
             )
 
-            link_target = None
+            pointer_target = None
+            mentioned_target = None
             summary_lines: List[str] = []
             for line in block_lines:
                 stripped = line.strip()
                 if not stripped or stripped == '---':
                     continue
-                link_match = MD_LINK_RE.search(line)
-                if link_match and '.md' in link_match.group(2):
-                    target = link_match.group(2)
-                    file_part, _ = split_link_target(target)
-                    if file_part.lower().endswith('.md'):
-                        link_target = target
-                        continue
-                if stripped.lower().startswith('see '):
+                target = catalog_link_target(line, root_path.parent, catalog_dir)
+                if is_pointer_line(stripped, target):
+                    pointer_target = target or pointer_target
                     continue
+                mentioned_target = target or mentioned_target
                 # Skip H4+ sub-heading labels, keep only their body text
                 sub_heading = HEADING_RE.match(line)
                 if sub_heading and len(sub_heading.group(1)) >= 4:
                     continue
                 summary_lines.append(line)
+
+            link_target = pointer_target or mentioned_target
+            if link_target is None:
+                body = [l for l in block_lines if not is_index_label(l) and l.strip() != '---']
+                if any(l.strip() for l in body):
+                    category.index_only.append((clean_heading_title(h3_title), squeeze_blank_lines(body)))
+                continue
 
             entry = RootEntry(
                 title=clean_heading_title(h3_title),
@@ -659,19 +690,12 @@ def parse_root_index(root_path: Path, catalog_dir: Path) -> Tuple[Dict[str, str]
                 folded=folded,
             )
 
-            if link_target is not None:
-                file_part, _ = split_link_target(link_target)
-                resolved = (root_path.parent / file_part).resolve()
-                try:
-                    rel_to_catalog = resolved.relative_to(catalog_dir.resolve())
-                    feature_path = catalog_dir / rel_to_catalog
-                    if feature_path.exists():
-                        ff = parse_feature_file(feature_path, catalog_dir)
-                        category.features.append((entry, ff))
-                        continue
-                except ValueError:
-                    pass
-                notes.append(f'root H3 {entry.title!r} links to missing file: {link_target}')
+            file_part, _ = split_link_target(link_target)
+            feature_path = catalog_dir / (root_path.parent / file_part).resolve().relative_to(catalog_dir.resolve())
+            if feature_path.exists():
+                category.features.append((entry, parse_feature_file(feature_path, catalog_dir)))
+                continue
+            notes.append(f'root H3 {entry.title!r} links to missing file: {link_target}')
 
         categories.append(category)
 
@@ -1263,6 +1287,15 @@ def build_root_index(plan: ConversionPlan) -> ContentBuilder:
                     name = f'feature-catalog-{ff.category_dir}.md'
                     b.line(f'See [{name}]({name}#{slug_base(entry.title)})')
                 b.line('')
+
+        for title, body in category.index_only:
+            b.line(f'### {title}')
+            b.line('')
+            b.block(body, root_base)
+            b.line('')
+            # The package validator reads this sentence, a missing link would fail without it.
+            b.line('No category file holds this entry.')
+            b.line('')
 
     for title, body in plan.root_extra_sections:
         b.line(f'## {title}')
@@ -1881,6 +1914,31 @@ def prove_link_stands(
     return bool(proofs) and all(proofs)
 
 
+def missing_index_text(plan: ConversionPlan) -> List[str]:
+    """Name the prose of the old index that stands nowhere in the new catalog.
+
+    An index can hold facts no feature file repeats, so it needs a check of its own.
+    Link text may change to a title, so links leave the comparison on both sides.
+    """
+    def bare(line: str) -> str:
+        return normalize_line_for_comparison(MD_LINK_RE.sub('', line)).casefold()
+
+    kept = {bare(line) for content in plan.target_files.values() for line in content.splitlines()}
+    raw = plan.root_index_path.read_text(encoding='utf-8')
+    match = FRONTMATTER_RE.match(raw)
+    lines = (raw[match.end():] if match else raw).splitlines()
+    regions = fence_regions(lines)
+    missing = []
+    for idx, line in enumerate(lines):
+        stripped = line.strip()
+        if idx in regions or not stripped or stripped.startswith(('|', '#', '---')) or 'feature-catalog' in stripped:
+            continue
+        target = catalog_link_target(line, plan.root_index_path.parent, plan.root_index_path.parent)
+        if not is_pointer_line(stripped, target) and bare(line) not in kept:
+            missing.append(f'index: {stripped[:80]}')
+    return missing
+
+
 def check_loss(plan: ConversionPlan) -> Tuple[int, int, int, List[str]]:
     """Compare old feature files against the new content, counting repeats."""
     missing_lines: List[str] = []
@@ -1938,6 +1996,8 @@ def check_loss(plan: ConversionPlan) -> Tuple[int, int, int, List[str]]:
             for phrase in ff.trigger_phrases:
                 if phrase.casefold() not in new_content.casefold():
                     missing_phrases.append(f'{label}: {phrase}')
+
+    missing_lines.extend(missing_index_text(plan))
 
     return len(missing_lines), len(missing_phrases), len(missing_links), (
         missing_lines + missing_phrases + missing_links

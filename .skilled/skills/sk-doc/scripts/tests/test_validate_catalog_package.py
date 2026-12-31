@@ -493,6 +493,13 @@ def run() -> int:
             'expect': {'unlinked_root_entry', 'unlinked_category_feature'},
         },
         {
+            'name': 'root entry that says it stands in the index alone passes without link',
+            'root': root_clean + '\n### Backend Note\n\nSummary.\n\nNo category file holds this entry.\n',
+            'files': {'feature-catalog-widgets.md': cat_clean},
+            'impl': [impl_ok],
+            'expect': set(),
+        },
+        {
             'name': 'folded root entry passes without link',
             'root': (
                 '# Catalog\n\n## Widgets\n\n'

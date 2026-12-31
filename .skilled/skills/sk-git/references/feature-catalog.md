@@ -2,7 +2,7 @@
 title: "sk-git: Feature Catalog"
 description: "Current-state inventory of sk-git's numbered worktree/branch naming, session isolation and reaping, commit/finish workflow guidance, and remote-platform integrations."
 last_updated: "2026-10-28"
-version: 1.2.10.0
+version: 1.2.11.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -28,6 +28,16 @@ Two flat per-namespace counters plus a set of grammar validators give every AI-c
 `worktree-naming.sh` allocates the next number in a namespace from that namespace's stored high-water mark plus every matching local/remote ref and (for `worktrees/`) every registered worktree basename (so a partial view can never reissue a live number, and a gap is never back-filled), and exposes `create`/`create-branch`/`create-detached` to allocate-and-create in one step. The same validators it uses internally (`is_valid_slug`, `is_valid_nnn`, `is_valid_branch`, `is_wrapper_branch`, `is_backup_branch`, `is_valid_pair`, `is_remote_push_allowlisted`) are exposed as CLI subcommands and are sourced directly by the pre-push naming hook, so the two surfaces can never drift out of agreement.
 
 See [feature-catalog-worktree-naming.md](feature-catalog-worktree-naming.md#numbered-worktreebranch-naming-grammar-and-allocator)
+
+### Pre-push remote-push-permission gate
+
+A `pre-push` git hook runs seven gates, and this entry covers the two that decide whether a push may leave at all. The others check skill metadata, compiled routing, track-root lists, the message contract and the Commit-Id, as the git-hooks README describes. The mass-deletion ceiling blocks a destructive range. The remote gate blocks any push to a branch outside the allowlist unless that push is approved, and it treats creating a branch and updating one as different decisions.
+
+Creating a branch on origin needs the branch named in the approval, because a bare `SPECKIT_ALLOW_REMOTE_PUSH=1` authorises an update and never a creation. `main`, the `skilled/v*` release lane and any pattern in the allowlist file pass with nothing set. A naming-grammar gate ran beside this one until it was removed, once it was clear it never refused a push this gate would have allowed, so its bypass variable no longer exists.
+
+#### Source Files
+
+See [`remote-branch-policy.md`](remote-branch-policy.md) for the approval forms and the autosync exemption, and `.skilled/scripts/git-hooks/tests/pre-push.test.sh` for the automated matrix.
 
 ## SESSION LIFECYCLE
 

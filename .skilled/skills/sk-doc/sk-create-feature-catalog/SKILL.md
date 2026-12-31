@@ -89,6 +89,7 @@ Canonical shape:
 - Every later H2 is a category heading.
 - H3 is a feature entry with its short summary and one link to `feature-catalog-<category>.md#<feature-slug>` or `feature-catalog-<category>-<topic>.md#<feature-slug>`.
 - A folded entry keeps its detail directly under the same H3 and has no link to a detail file. It is recognised by an `Implementation` heading one level below that H3.
+- An entry with no feature behind it, such as a backend note, holds its text in the root and says `No category file holds this entry.`
 - The root owns each feature short description. Do not repeat it in the category file.
 
 ### Feature Section Shape

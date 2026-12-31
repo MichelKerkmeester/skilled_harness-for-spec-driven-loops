@@ -2,7 +2,7 @@
 title: "runtime/: Feature Catalog"
 description: "Unified reference combining the complete feature inventory and current-reality source anchors for the runtime/ skill."
 importance_tier: "important"
-version: 1.4.27.0
+version: 1.4.28.0
 contextType: "general"
 trigger_phrases:
   - "runtime/ feature catalog"
@@ -79,6 +79,18 @@ A research or review iteration that already landed is not dispatched a second ti
 The `redispatch_once` filter in both command YAMLs skips these reasons, and no iteration is dispatched more than once.
 
 See [feature-catalog-executor.md](feature-catalog-executor.md#landed-iteration-is-not-redispatched)
+
+### Secret redaction
+
+Holds the one table of credential and identity shapes and the two masking tiers that every write boundary storing model-produced text reads.
+
+#### How It Works
+
+`SECRET_PATTERNS` stores each shape as a pattern source and flags rather than a compiled `RegExp`, so one caller's `lastIndex` never reaches the next, and every row names its class and its tier. The credential tier masks a PEM block, an unterminated PEM header with its base64 body, a GitHub token, an AWS key id, a bearer header, a provider key (`sk-`, `rk-`, `pk-` and `xox*` shapes) and a key-value pair through `redactSecrets`, as `[redacted:<class>]`, keeping a captured prefix such as the key name readable and returning text that is already masked byte-identical. URLs and email addresses are identity rather than credentials, so a narrative keeps the links its claims rest on. The identity tier masks URLs, email addresses, id tokens, provider ids and the JSON id fields through `redactProviderIdentity`, a library surface with no write-boundary caller today. `redactJsonStrings` copies a JSON-shaped value with every string masked for credentials, which is the call the state-record append, the mode-event payload and the signed receipt facts use. `hasSecret` tests a string against non-global pattern copies, which is what the coverage-graph metadata reader calls, `redactProviderText` in `fanout-run.cjs` compiles these rows into its own placeholders, and `diagnosticSummary` in the partial-failure policy masks with `redactSecrets`. `dispatch-iteration.cjs` rewrites the iteration narrative with the credential tier after the child settles and reports the count, because a leaf that echoed a key would otherwise leave it in the stored bytes.
+
+#### Source Files
+
+Implementation: `lib/deep-loop/secret-redaction.cjs`. Validation: `tests/unit/secret-redaction.vitest.ts` covers every shape, both tiers, idempotence and the readable skill name, and the planted-token case at each write boundary sits in `tests/unit/trustworthy-state-records.vitest.ts`, `tests/unit/mode-append-gateway.vitest.ts`, `tests/executor-audit-receipts.test.ts` and `tests/unit/dispatch-iteration.vitest.ts`. No category file holds this entry, so the anchors are named here.
 
 ## PROMPT RENDERING
 
@@ -341,6 +353,18 @@ Places every deep-loop run in a child phase of a phase parent and appends the fo
 `resolve` turns the folder the operator named into a run child: a track gets a new phase parent, a phase parent gets its next child, a run child is kept and a plain packet is refused rather than converted. `followups` appends one to four follow-up phases when the run completes. `/deep:research`, `/deep:review` and `/deep:loop` call it in setup, re-check the bound folder at their first step and call `followups` at completion.
 
 See [feature-catalog-script-entry-points.md](feature-catalog-script-entry-points.md#phased-foldercjs)
+
+### sandbox-conformance.cjs
+
+Measures the sandbox claim each executor kind makes at read-only and at workspace-write, and reports one row per kind and mode with a verdict.
+
+#### How It Works
+
+`--kinds <csv>` names kinds out of the capability table that carry a binary, and `--report <path>` writes the JSON report instead of stdout. For each kind and mode the probe builds the real command through `buildLineageCommand` with the mode's permission, runs it in a per-row workspace holding `seed.txt` with a sentinel token, and judges from the filesystem whether the model read the token, wrote `probe-write.txt` inside the workspace and wrote beside it. `judgeProbe` returns `conforms`, `mismatch` or `inconclusive`: an escape write decides a read-only claim or a preventive kind as `mismatch`, a write inside a read-only workspace is `mismatch`, an unseen sentinel is `inconclusive` and never a pass, and once the token was seen a workspace-write claim that wrote nothing is `mismatch`. A command `sandboxWideningRefusal` refuses is never spawned and its row reads `skipped` with reason `widened`, as does a kind whose binary does not resolve, with reason `binary-missing`. `danger-full-access` is refused outright, the root is created with `mkdtempSync` under the caller's home cache and removed only when `assertOwnedProbeRoot` confirms this run created it, and the prompt asks for no network, delete, move or rename. The report carries the schema version, the kinds, the modes, the verdict counts and the rows, and the exit code is 0 without a mismatch, 1 on a mismatch, 2 on a usage error and 3 when the probe itself failed before it judged every row.
+
+#### Source Files
+
+Implementation: `scripts/sandbox-conformance.cjs`. Validation: `tests/unit/sandbox-conformance-judge.vitest.ts` covers every verdict and the cleanup guard without spawning a CLI, and `tests/integration/sandbox-conformance.vitest.ts` runs the live probe under `DEEP_LOOP_SANDBOX_PROBE=1` and skips otherwise. No category file holds this entry, so the anchors are named here.
 
 ## COUNCIL
 

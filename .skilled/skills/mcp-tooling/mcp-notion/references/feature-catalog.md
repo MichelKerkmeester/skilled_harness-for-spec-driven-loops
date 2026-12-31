@@ -2,7 +2,7 @@
 title: "mcp-notion: Feature Catalog"
 description: "Current-state capability inventory for the mcp-notion mode — 24 official Notion MCP tools across 6 domains, 5 direct-API gap fills, and the Notion knowledge layer the mode encodes."
 last_updated: "2026-08-21"
-version: 0.1.3.0
+version: 0.1.4.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -44,6 +44,22 @@ Routing is **operation-based**: CRUD operations go through the MCP (§3-§8); th
 ## BACKEND SELECTION
 
 Notion ships two backends. They split cleanly by runtime, and the mode routes between them. Smart-router selection: interactive + OAuth available → remote MCP; else headless + `NOTION_TOKEN` → local stdio plus direct API for the 5 gaps; else escalate to the install guide. See the `## 3. MACHINE ROUTER` section of `../ROUTER.md` for the full routing pseudocode.
+
+### Local stdio backend (registered)
+
+The `notion` manual in `.utcp_config.json` targets `npx @notionhq/notion-mcp-server`, authenticated with `NOTION_TOKEN`. Tool names are hyphenated (`create-a-page`, `retrieve-a-page`, …).
+
+Headless-capable — the only backend Code Mode can drive, since Code Mode has no browser. Notion is deprecating the open-source local server in favor of the remote one; this is a **known risk to track**, not a wrong choice.
+
+No category file holds this entry.
+
+### Remote backend (recommended by Notion)
+
+`https://mcp.notion.com/mcp`, authenticated via OAuth. Tool names use a `notion-` prefix (`notion-create-pages`, …) plus async-task tools the local server lacks.
+
+Interactive-only — the OAuth flow requires a browser, so it cannot run headless in Code Mode. Use for interactive sessions with a browser, not for the mode's default headless path.
+
+No category file holds this entry.
 
 ## PAGES (7 TOOLS)
 
@@ -311,3 +327,35 @@ See [feature-catalog-api-gap-fills.md](feature-catalog-api-gap-fills.md#daily-no
 ## KNOWLEDGE-LAYER REFERENCES
 
 Operating a Notion workspace correctly requires more than tool calls. The mode encodes three knowledge pillars plus operational doctrine; the reference docs linked below carry the detail.
+
+### Hierarchy
+
+The database → data-source → page model.
+
+Queries target data sources, not databases — see `../references/database-model.md`.
+
+No category file holds this entry.
+
+### Property types
+
+The 22 Notion property types with their schema, value, filter, and sort semantics.
+
+Full detail in `../references/property-types.md`.
+
+No category file holds this entry.
+
+### Relational and computed model
+
+Relations (single and dual), rollups (14 aggregation functions), and Formulas 2.0 (~50 functions).
+
+Full detail in `../references/database-model.md`.
+
+No category file holds this entry.
+
+### Operational doctrine
+
+Rate limits and per-operation API-version pinning.
+
+3 requests/second per integration (honor `Retry-After` with backoff and jitter); `2025-09-03` for most tools, `2026-03-11` for the Markdown round-trip. Full detail in `../references/troubleshooting.md`.
+
+No category file holds this entry.

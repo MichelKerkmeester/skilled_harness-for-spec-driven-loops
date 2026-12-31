@@ -2,7 +2,7 @@
 title: "system-cli-orchestration: Feature Catalog"
 description: "Current-state inventory for CLI executor routing, compiled dispatch, authorization, session-isolated goal bindings and the experimental Mistral Vibe mode."
 last_updated: "2026-11-19"
-version: 1.7.24.0
+version: 1.7.25.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -234,6 +234,16 @@ The `cli-opencode` sidecar at `.skilled/skills/system-cli-orchestration/cli-open
 - Manual scenario: `../manual-testing-playbook/plugins-and-hooks/cli-dispatch-preflight-authorization.md`.
 
 ## SESSION-ISOLATED GOAL BINDINGS
+
+### Native Session Scope And Legacy Quarantine
+
+The runtime-neutral goal core stores one record per workspace, runtime, and native session id, and binds that session to a spec packet whose `goal.md` is the directive. Pi supplies identity through its extension session manager. The OpenCode-native `opencode-goal` plugin remains a separate per-session system that shares the packet slice module.
+
+Pi has a native registered `/goal-pi` management command (bind, resent, log, packet, set and the lifecycle actions) plus session-bound injection with the resend reminder and turn-end verification. Every management action still fails with `UNSUPPORTED_SESSION_BINDING`. Claude Code and Codex keep their native host goal command and reach the packet goal through the speckit workflows. Legacy `active-goal.json` is never injected automatically and can only be inspected, migrated to an explicit validated scope, or archived. Aggregate diagnostics expose counts and classification without raw session ids.
+
+#### Source Files
+
+See [`.skilled/hooks/goal/README.md`](../../../hooks/goal/README.md) for the support matrix, state layout, command examples, rollback, and automated verification. The operator scenario is [`goal-manage-cli.md`](../manual-testing-playbook/plugins-and-hooks/goal-manage-cli.md).
 
 ## OPENCODE VERSION DETECTION
 

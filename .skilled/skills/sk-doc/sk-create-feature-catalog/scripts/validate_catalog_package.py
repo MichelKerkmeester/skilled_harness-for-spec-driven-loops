@@ -52,6 +52,7 @@ from validation_switch import exit_if_validation_off  # type: ignore  # noqa: E4
 # 1. CONSTANTS
 # ───────────────────────────────────────────────────────────────
 
+INDEX_ONLY_SENTENCE = 'No category file holds this entry'
 CATALOG_DIRNAME = CATALOG_ROOT_NAMES[0]  # 'feature-catalog'
 ROOT_CATALOG_FILENAME = 'feature-catalog.md'
 SK_DOC_NAME = 'sk-doc'
@@ -904,7 +905,8 @@ def check_category_root_matching(
                     })
 
     # A root entry that links a category file without a fragment does not count as
-    # a feature link. A root entry with no link at all must be folded.
+    # a feature link. A root entry with no link at all must be folded, or say that it
+    # stands in the index alone, so a forgotten link still fails.
     linked_files = {
         _path_key((root_catalog_path.parent / file_part).resolve())
         for entry in root_entries
@@ -912,7 +914,7 @@ def check_category_root_matching(
     }
     document_keys = {_path_key(document.path) for document in documents}
     for entry in root_entries:
-        if entry.folded:
+        if entry.folded or INDEX_ONLY_SENTENCE in entry.text:
             continue
         entry_links = [
             (file_part, fragment) for file_part, fragment in entry.link_refs

@@ -913,6 +913,10 @@ def run() -> int:
                 ('Feature Four', 'cat-b', 'feat-four', 'Summary four.'),
             ]),
         ])
+        check_root = check_catalog / 'feature-catalog.md'
+        check_root.write_text(check_root.read_text(encoding='utf-8').replace(
+            'Summary one.', 'Summary one, limited to three as the [guide](../GUIDE.md) says for every reader.', 1,
+        ) + '\n### Index Only\n\n#### Description\n\nThis fact stands in the index alone.\n', encoding='utf-8')
         _git(tmp, 'add', '-A')
         _git(tmp, 'commit', '-m', 'add check pkg')
 
@@ -924,6 +928,11 @@ def run() -> int:
 
             cat_a_file = check_pkg / 'references' / 'feature-catalog-cat-a.md'
             good_cat_a = cat_a_file.read_text(encoding='utf-8')
+            new_index = (check_pkg / 'references' / 'feature-catalog.md').read_text(encoding='utf-8')
+            check('index: a paragraph with a link to another document is kept',
+                  'Summary one, limited to three as the [guide](../GUIDE.md) says for every reader.' in new_index)
+            check('index: an entry without a feature file is kept',
+                  '### Index Only\n\nThis fact stands in the index alone.\n\nNo category file holds this entry.\n' in new_index)
             check('mentions: a dot folder and a bare name stay text',
                   'It strips a leading `./` and a `../` from each hub `GUIDE.md`.\n' in good_cat_a)
             check('mentions: only a path that would break is recomputed',
