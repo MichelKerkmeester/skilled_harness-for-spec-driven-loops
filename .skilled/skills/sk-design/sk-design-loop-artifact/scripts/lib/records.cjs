@@ -35,8 +35,11 @@ const WORDS = [
   ['completed', 'done'],
   ['done', 'done'],
   ['implemented', 'done'],
+  ['landed', 'done'],
   ['shipped', 'done'],
   ['closed', 'done'],
+  ['superseded', 'done'],
+  ['withdrawn', 'done'],
   ['review', 'review'],
   ['in review', 'review'],
   ['in progress', 'running'],
@@ -44,13 +47,21 @@ const WORDS = [
   ['draft', 'open'],
   ['planned', 'open'],
   ['pending', 'open'],
+  ['ready', 'open'],
   ['not started', 'open'],
   ['scaffolded', 'open'],
   ['approved', 'open']
 ].sort((a, b) => b[0].length - a[0].length);
 
-// A status may go on after the word with one of these, as in Complete (research).
-const CONTINUES = new Set(['(', '[', '{', ',', '-', '/', '–', '—']);
+// A status may go on after the word with one of these, as in Complete (research)
+// or Done: closed on 2027-01-02.
+const CONTINUES = new Set(['(', '[', '{', ',', '-', '/', '–', '—', ':', '.', ';']);
+
+// A word that qualifies the status rather than continuing a sentence, as in
+// Closed on 2027-01-05, Landed in `91a8fce3`, Withdrawn by the operator or
+// Review round 4. A sentence that merely begins with a status word, such as
+// Complete the import first, names no state.
+const QUALIFIES = new Set(['on', 'in', 'by', 'within', 'round', 'at', 'via', 'during', 'after', 'before', 'since', 'until', 'per']);
 
 // A table separator cell: dashes with optional colons, at least two so the
 // short form a test fixture writes counts as well as the long form.
@@ -403,18 +414,23 @@ function statusRows(text) {
     .map((row) => ({ value: row.cells[1], doubtful: row.doubtful }));
 }
 
-// The status kind of a phase from all its status rows. No data row, a row that
-// gives no kind, rows that disagree, or only doubtful rows all mean unknown.
+// The status of a phase from all its status rows: the kind and the word that gave
+// it, or no kind with one plain sentence why. No data row, a row that gives no
+// kind, rows that disagree, or only doubtful rows all mean no kind.
 function phaseStatus(text) {
   const rows = statusRows(text);
-  if (rows.length === 0) return null;
-  if (rows.every((row) => row.doubtful)) return null;
-  const kinds = rows.map((row) => statusKind(row.value));
-  if (kinds.some((kind) => kind === null)) return null;
-  if (!kinds.every((kind) => kind === kinds[0])) return null;
-  return kinds[0];
+  if (rows.length === 0) return { kind: null, reason: 'the spec names no status' };
+  if (rows.every((row) => row.doubtful)) return { kind: null, reason: 'the only status rows stand inside examples' };
+  const reads = rows.map((row) => statusKind(row.value));
+  if (reads.some((read) => read === null)) return { kind: null, reason: 'the status text names no state word' };
+  if (reads.some((read) => read.kind === null)) return { kind: null, reason: 'the status begins a sentence instead of naming a state' };
+  if (!reads.every((read) => read.kind === reads[0].kind)) return { kind: null, reason: 'the status rows of the spec disagree' };
+  return { kind: reads[0].kind, word: reads[0].word, value: rows[0].value };
 }
 
+// The state a status cell names: {kind, word} when a word decides, {kind: null, word}
+// when a word starts the text but a sentence follows it, and null when no status
+// word starts the text.
 function statusKind(cell) {
   const text = String(cell == null ? '' : cell)
     .replace(/[*`]/g, ' ')
@@ -423,13 +439,16 @@ function statusKind(cell) {
     .replace(/\s+/g, ' ')
     .trim();
   if (!text) return null;
+  let began = null;
   for (const [word, kind] of WORDS) {
-    if (text === word) return kind;
     if (!text.startsWith(word)) continue;
     const rest = text.slice(word.length).replace(/^\s+/, '');
-    if (rest === '' || CONTINUES.has(rest.charAt(0))) return kind;
+    if (rest === '' || CONTINUES.has(rest.charAt(0))) return { kind, word };
+    const first = /^[a-z]+/.exec(rest);
+    if (first && QUALIFIES.has(first[0])) return { kind, word };
+    if (!began) began = word;
   }
-  return null;
+  return began ? { kind: null, word: began } : null;
 }
 
 // Boxes inside a code fence or an HTML comment are examples, not records.
@@ -524,18 +543,22 @@ function lastUpdated(ctx, dir) {
 function phaseRecord(ctx, dir) {
   const at = lastUpdated(ctx, dir) || undefined;
   const spec = record(ctx, path.join(dir, 'spec.md'), dir);
-  if (spec.text === null) return { state: 'unknown', at };
-  const kind = phaseStatus(spec.text);
-  if (kind === null) return { state: 'unknown', at };
-  if (kind !== 'done') return { state: kind, at };
+  if (spec.text === null) return { state: 'unknown', reason: 'the spec record is missing or cannot be read', at };
+  const status = phaseStatus(spec.text);
+  if (status.kind === null) return { state: 'unknown', reason: status.reason, at };
+  // Superseded and Withdrawn close an item by their own word and need no evidence.
+  if (status.word === 'superseded' || status.word === 'withdrawn') {
+    return { state: 'done', proof: String(status.value == null ? status.word : status.value).trim(), at };
+  }
+  if (status.kind !== 'done') return { state: status.kind, at };
   const goal = record(ctx, path.join(dir, 'goal.md'), dir);
   const tasks = record(ctx, path.join(dir, 'tasks.md'), dir);
   const acceptance = record(ctx, path.join(dir, 'acceptance-criteria.md'), dir);
   // A record that exists but cannot be read makes the phase unknown: an
   // unreadable existing record cannot establish completion.
-  if (!goal.missing && goal.text === null) return { state: 'unknown', at };
-  if (!tasks.missing && tasks.text === null) return { state: 'unknown', at };
-  if (!acceptance.missing && acceptance.text === null) return { state: 'unknown', at };
+  if (!goal.missing && goal.text === null) return { state: 'unknown', reason: 'a record of the phase exists but cannot be read', at };
+  if (!tasks.missing && tasks.text === null) return { state: 'unknown', reason: 'a record of the phase exists but cannot be read', at };
+  if (!acceptance.missing && acceptance.text === null) return { state: 'unknown', reason: 'a record of the phase exists but cannot be read', at };
   // A phase with none of the three records is in review, never done.
   if (goal.missing && tasks.missing && acceptance.missing) return { state: 'review', at };
   // An empty record, or one cut off inside a box, was not finished.
@@ -656,7 +679,10 @@ function combineUnit(unit, context) {
     if (staleLine !== undefined && last && last.line === staleLine && isWorkRow(last.row) && last.row.status === 'verified') {
       return { state: 'review', flag: 'stale', at: text0(last.row.ts) };
     }
-    return { state: 'unknown' };
+    return {
+      state: 'unknown',
+      reason: staleLine !== undefined ? 'the last loop row of the item is stale' : 'a stale loop row names the item without a log line'
+    };
   }
   const started = context.flight.get(key);
   // The runner drops a row that was taken back, so the start that row had closed looks open again.
@@ -664,13 +690,13 @@ function combineUnit(unit, context) {
   const reopened = Boolean(last) && last.row.kind === 'rollback' && (context.log.starts.get(key) || 0) < last.line;
   if (started && !reopened) return { state: 'running', at: text0(started.started_at) };
   const listed = context.open.has(key);
-  if (!last) return { state: listed ? 'open' : 'unknown' };
+  if (!last) return listed ? { state: 'open' } : { state: 'unknown', reason: 'the loop has no row for the item' };
   const row = last.row;
   const at = text0(row.ts);
   if (row.kind === 'rollback') return { state: 'review', flag: 'rolled_back', at };
   // Trouble shows even when the runner no longer lists the unit as open.
   if (row.status === 'failed' || row.status === 'repaired') return { state: 'review', flag: row.status, at };
-  if (row.status !== 'verified') return { state: 'unknown' };
+  if (row.status !== 'verified') return { state: 'unknown', reason: 'the last loop row of the item is not verified' };
   // Open with a verified last row is a new round of a rotation without a row in it yet.
   return listed ? { state: 'open' } : { state: 'done', proof: 'verified by the loop', at };
 }
@@ -711,9 +737,10 @@ function rawLoopIds(text) {
 
 function readLoop(ctx, dir) {
   const text = record(ctx, path.join(dir, 'loop.md'), dir).text;
-  if (text === null || typeof parseLoop !== 'function') return { folderUnknown: true };
+  if (text === null) return { folderUnknown: true, reason: 'the loop table cannot be read' };
+  if (typeof parseLoop !== 'function') return { folderUnknown: true, reason: 'the loop runner is missing' };
   const parsed = parseLoop(text);
-  if (!parsed || typeof parsed !== 'object') return { folderUnknown: true };
+  if (!parsed || typeof parsed !== 'object') return { folderUnknown: true, reason: 'the loop table cannot be read' };
   const items = arrayOf(parsed.items).filter((item) => item && typeof item.id === 'string' && item.id);
   const repeat = parsed.repeat && arrayOf(parsed.repeat.areas).length > 0 ? parsed.repeat : null;
   const repeating = new Set(repeat ? arrayOf(repeat.items) : []);
@@ -734,14 +761,14 @@ function readLoop(ctx, dir) {
     // including rows the parser dropped, so each still decides its phase.
     const ids = items.map((item) => item.id);
     for (const id of rawLoopIds(text)) if (!ids.includes(id)) ids.push(id);
-    if (ids.length === 0) return { folderUnknown: true };
-    return { units: makeUnits(ids).map((unit) => ({ ...unit, state: 'unknown' })) };
+    if (ids.length === 0) return { folderUnknown: true, reason: 'the loop table names no item' };
+    return { units: makeUnits(ids).map((unit) => ({ ...unit, state: 'unknown', reason: 'the loop runner refuses the packet' })) };
   }
   // A loop whose table cannot be read gives one unknown row for the folder.
-  if (items.length === 0) return { folderUnknown: true };
+  if (items.length === 0) return { folderUnknown: true, reason: 'the loop table names no item' };
   const units = makeUnits(items.map((item) => item.id));
   const log = readLog(dir);
-  if (log === null) return { units: units.map((unit) => ({ ...unit, state: 'unknown' })) };
+  if (log === null) return { units: units.map((unit) => ({ ...unit, state: 'unknown', reason: 'the loop log cannot be read' })) };
   const context = statusContext(status, log);
   return { units: units.map((unit) => ({ ...unit, ...combineUnit(unit, context) })) };
 }
@@ -772,19 +799,24 @@ function rank(decider) {
 }
 
 function combineDeciders(list) {
-  if (list.length === 0) return { state: 'unknown' };
+  if (list.length === 0) return { state: 'unknown', reason: 'no record decides the item' };
+  if (list.length === 1) return list[0];
   if (list.every((decider) => decider.state === 'done')) {
+    // A proof that names its own cause, such as a superseded status, outranks the standard phrases.
+    const own = list.map((decider) => decider.proof).find((proof) => proof && proof !== 'verified by the loop' && proof !== 'closed by its own records');
     const byLoop = list.some((decider) => decider.proof === 'verified by the loop');
     const times = list.map((decider) => decider.at).filter((at) => typeof at === 'string' && at).sort();
     return {
       state: 'done',
-      proof: byLoop ? 'verified by the loop' : 'closed by its own records',
+      proof: own || (byLoop ? 'verified by the loop' : 'closed by its own records'),
       at: times.length > 0 ? times[times.length - 1] : undefined
     };
   }
   let worst = list[0];
   for (const decider of list) if (rank(decider) < rank(worst)) worst = decider;
-  return { state: worst.state, flag: worst.flag, at: worst.at };
+  const decided = { state: worst.state, flag: worst.flag, at: worst.at };
+  if (worst.state === 'unknown' && worst.reason) decided.reason = worst.reason;
+  return decided;
 }
 
 // The note entry of an id, when the notes hold one.
@@ -799,10 +831,12 @@ function makeRow(ctx, id, decided, rowPath, fallbackTitle) {
   const row = {
     id,
     title: typeof entry.title === 'string' && entry.title.trim() ? entry.title : fallbackTitle,
-    state: decided.state
+    state: decided.state,
+    parts: []
   };
   if (decided.flag) row.flag = decided.flag;
   row.note = typeof entry.note === 'string' ? entry.note : '';
+  if (decided.state === 'unknown' && decided.reason) row.reason = decided.reason;
   if (decided.proof) row.proof = decided.proof;
   if (decided.at) row.at = decided.at;
   row.path = rowPath;
@@ -835,38 +869,47 @@ function matchesPhase(baseId, phaseDir, loopDir) {
   return baseId === name || baseId === name.replace(/^\d+[-_]/, '');
 }
 
-function walkFolder(ctx, dir, prefix, walk, chain) {
-  const kids = childPhases(ctx, dir).map((kid) => ({
-    dir: kid,
-    loop: namesLoop(kid),
-    kids: childPhases(ctx, kid)
-  }));
-  const plain = kids.filter((kid) => !kid.loop && kid.kids.length === 0);
-  const nested = kids.filter((kid) => kid.loop || kid.kids.length > 0);
-  if (plain.length > 0) {
+// The walk carries `item`: the phase entry when dir is an item or a part below
+// one, and null at an owner, a loop or a container. A numbered folder below a
+// phase is a part of that phase and never an item; a loop below keeps its rows
+// as items, so it is walked like any loop.
+function walkFolder(ctx, dir, prefix, walk, chain, item) {
+  const kids = childPhases(ctx, dir).map((kid) => ({ dir: kid, loop: namesLoop(kid) }));
+  const loops = kids.filter((kid) => kid.loop);
+  const below = kids.filter((kid) => !kid.loop);
+  if (item) {
+    // Parts of a part flatten into the list of the phase above them.
+    for (const kid of below) {
+      item.parts.push(kid.dir);
+      walkFolder(ctx, kid.dir, prefix.concat([folderNumber(kid.dir)]), walk, chain.concat([folderNumber(kid.dir)]), item);
+    }
+  } else if (below.length > 0) {
     const group = { kind: 'phase', dir, id: folderNumber(dir), title: titleOfBuild(ctx, dir), path: ctx.rel(dir), items: [], chain: chain.slice() };
     walk.groups.push(group);
-    for (const kid of plain) {
-      walk.phases.push({
+    for (const kid of below) {
+      const entry = {
         dir: kid.dir,
         id: prefix.concat([folderNumber(kid.dir)]).join('/'),
         group,
         deciders: [],
-        chain: chain.concat([folderNumber(kid.dir)])
-      });
+        chain: chain.concat([folderNumber(kid.dir)]),
+        parts: []
+      };
+      walk.phases.push(entry);
+      walkFolder(ctx, kid.dir, prefix.concat([folderNumber(kid.dir)]), walk, chain.concat([folderNumber(kid.dir)]), entry);
     }
   }
   // A parent folder with its own loop.md gives both groups. The loop group
   // takes another id when a phase group stands beside it, so no two groups
-  // share an id and kanban filtering by one never includes the other.
+  // share an id and a filter on one never includes the other.
   if (namesLoop(dir)) {
-    const id = plain.length > 0 ? folderNumber(dir) + '-loop' : folderNumber(dir);
+    const id = below.length > 0 ? folderNumber(dir) + '-loop' : folderNumber(dir);
     const group = { kind: 'loop', dir, id, title: titleOfBuild(ctx, dir), path: ctx.rel(dir), items: [], chain: chain.slice() };
     walk.groups.push(group);
     walk.loops.push({ dir, group, chain });
   }
-  for (const kid of nested) {
-    walkFolder(ctx, kid.dir, prefix.concat([folderNumber(kid.dir)]), walk, chain.concat([folderNumber(kid.dir)]));
+  for (const kid of loops) {
+    walkFolder(ctx, kid.dir, prefix.concat([folderNumber(kid.dir)]), walk, chain.concat([folderNumber(kid.dir)]), null);
   }
 }
 
@@ -935,7 +978,7 @@ function addTies(ctx, walk, entries) {
       || walk.phases.find((phase) => phase.id === name);
     if (!target) continue;
     const matching = tiedUnits(tieId, entries, walk.loops);
-    target.deciders.push(...(matching.length > 0 ? matching : [{ state: 'unknown' }]));
+    target.deciders.push(...(matching.length > 0 ? matching : [{ state: 'unknown', reason: 'a note names an item the loop does not hold' }]));
   }
 }
 
@@ -957,13 +1000,17 @@ function assemble(ctx, walk) {
   giveIds(walk, entries);
   addTies(ctx, walk, entries);
 
-  // Loop items that decide a phase replace its own record.
+  // Loop items that decide a phase replace its own record. A numbered folder
+  // below the phase is a part of it, read from its own records, never an item;
+  // the state of a part never moves the state of its phase.
   for (const phase of walk.phases) {
     const deciders = phase.deciders.length > 0 ? phase.deciders : [phaseRecord(ctx, phase.dir)];
-    phase.group.items.push(makeRow(ctx, phase.id, combineDeciders(deciders), ctx.rel(phase.dir), titleOfBuild(ctx, phase.dir)));
+    const row = makeRow(ctx, phase.id, combineDeciders(deciders), ctx.rel(phase.dir), titleOfBuild(ctx, phase.dir));
+    row.parts = phase.parts.map((dir) => ({ title: titleOfBuild(ctx, dir), state: phaseRecord(ctx, dir).state, path: ctx.rel(dir) }));
+    phase.group.items.push(row);
   }
   for (const { dir, group, read } of walk.loops) {
-    if (read.folderUnknown) group.items.push(makeRow(ctx, path.basename(dir), { state: 'unknown' }, ctx.rel(dir), titleOfBuild(ctx, dir)));
+    if (read.folderUnknown) group.items.push(makeRow(ctx, path.basename(dir), { state: 'unknown', reason: read.reason }, ctx.rel(dir), titleOfBuild(ctx, dir)));
   }
   for (const { units, loop } of entries) {
     for (const unit of units) loop.group.items.push(makeRow(ctx, unit.id, unit, ctx.rel(loop.dir), humanize(unit.baseId)));
@@ -995,10 +1042,10 @@ function readBoard(owner, options) {
   const ctx = openBuild(owner, opts);
   const walk = { groups: [], phases: [], loops: [] };
   const ownerDir = path.resolve(owner);
-  walkFolder(ctx, ownerDir, [], walk, [folderNumber(ownerDir)]);
+  walkFolder(ctx, ownerDir, [], walk, [folderNumber(ownerDir)], null);
   for (const dir of includeDirs(opts.include, ctx.base)) {
     const includeDir = path.resolve(dir);
-    walkFolder(ctx, includeDir, [], walk, [folderNumber(includeDir)]);
+    walkFolder(ctx, includeDir, [], walk, [folderNumber(includeDir)], null);
   }
   return assemble(ctx, walk);
 }

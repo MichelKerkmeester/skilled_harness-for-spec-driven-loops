@@ -537,3 +537,106 @@ test('[ties] a tie to a lost item does not move to its namesake in another loop'
     fs.rmSync(root, { recursive: true, force: true });
   }
 });
+
+// ---- The status forms real specs use, one folder per cause
+test('[status-forms] the status words of real specs decide the state and say why', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'board-records-'));
+  try {
+    const parent = 'specs/001-forms';
+    // A word with punctuation or a qualifying word after it decides; a sentence
+    // that merely begins with the word decides nothing.
+    const forms = [
+      ['001-colon', 'Done: closed on 2027-01-02 in the first lane', 'done'],
+      ['002-stop', 'In progress. Slice 0 stands, not compiled', 'running'],
+      ['003-semicolon', 'Implemented within the night run; docs pass', 'done'],
+      ['004-on', 'Closed on 2027-01-05', 'done'],
+      ['005-in', 'Landed in `91a8fce3`, records closed later', 'done'],
+      ['006-by', 'Closed by the operator on 2027-01-03', 'done'],
+      ['007-round', 'Review round 4 fixes built and verified', 'review'],
+      ['008-ready', 'Ready', 'open'],
+      ['009-sentence', 'Complete the import first', 'unknown'],
+      ['010-not', 'Not done yet', 'unknown'],
+      ['011-none', null, 'unknown']
+    ];
+    const files = { [parent + '/spec.md']: spec('Forms', 'Draft') };
+    for (const [folder, status] of forms) Object.assign(files, phase(parent + '/' + folder, folder, status));
+    // Superseded and withdrawn close by their own word, without any evidence.
+    Object.assign(files, phase(parent + '/012-superseded', 'Old', 'Superseded: replaced by 002 Other', { g: null, t: null, a: null }));
+    Object.assign(files, phase(parent + '/013-withdrawn', 'Old', 'Withdrawn by the operator on 2027-01-03', { g: null, t: null, a: null }));
+    // A done word still needs its evidence: an open box holds it in review.
+    Object.assign(files, phase(parent + '/014-open-box', 'Open box', 'Done: closed on 2027-01-04', { t: ['x', ' '] }));
+    write(root, files);
+    const d = readBoard(path.join(root, parent), { repoRoot: root });
+    for (const [folder, , expect] of forms) {
+      const row = item(d, folder.slice(0, 3));
+      assert.ok(row, folder + ' has an item');
+      assert.strictEqual(row.state, expect, folder + ' reads ' + row.state + ', expected ' + expect);
+      if (expect === 'unknown') assert.ok((row.reason || '').length > 10, folder + ' says why: ' + row.reason);
+      else assert.strictEqual(row.reason, undefined, folder + ' keeps no reason');
+    }
+    const superseded = item(d, '012');
+    assert.strictEqual(superseded.state, 'done', 'superseded needs no evidence: ' + superseded.state);
+    assert.ok(/superseded/i.test(superseded.proof || ''), 'the proof names superseded: ' + superseded.proof);
+    const withdrawn = item(d, '013');
+    assert.strictEqual(withdrawn.state, 'done', 'withdrawn needs no evidence: ' + withdrawn.state);
+    assert.ok(/withdrawn/i.test(withdrawn.proof || ''), 'the proof names withdrawn: ' + withdrawn.proof);
+    assert.strictEqual(item(d, '014').state, 'review', 'an open box holds a done word in review');
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+// ---- A numbered folder below a phase is a part of it, never an item
+test('[parts] a numbered folder below a phase is a part of it, never an item', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'board-records-'));
+  try {
+    const parent = 'specs/001-parts';
+    const wave = parent + '/001-wave';
+    const files = {
+      [parent + '/spec.md']: spec('Parts', 'Draft'),
+      ...phase(wave, 'Wave', 'Complete'),
+      ...phase(wave + '/001-step', 'Step one', 'Complete'),
+      ...phase(wave + '/002-step', 'Step two', 'Planned')
+    };
+    write(root, files);
+    const d = readBoard(path.join(root, parent), { repoRoot: root });
+    const rows = itemsOf(d);
+    assert.strictEqual(rows.length, 1, 'the phase is one item and its folders are parts: ' + JSON.stringify(rows.map((r) => r.id)));
+    const row = rows[0];
+    assert.strictEqual(row.id, '001');
+    assert.strictEqual(row.state, 'done', 'an open part does not move the finished parent: ' + row.state);
+    assert.deepStrictEqual(row.parts.map((p) => p.state), ['done', 'open']);
+    assert.deepStrictEqual(row.parts.map((p) => p.title), ['Step one', 'Step two']);
+    assert.deepStrictEqual(
+      row.parts.map((p) => p.path),
+      ['specs/001-parts/001-wave/001-step', 'specs/001-parts/001-wave/002-step']
+    );
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+// ---- The guards against a false done hold for a part, and a part never moves its phase
+test('[parts] a part keeps the guards and never moves the state of its phase', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'board-records-'));
+  try {
+    const parent = 'specs/001-guards';
+    const files = {
+      [parent + '/spec.md']: spec('Guards', 'Draft'),
+      // A phase whose own records leave a box open stays in review, even beside a done part.
+      ...phase(parent + '/001-wave', 'Wave', 'Complete', { t: ['x', ' '] }),
+      ...phase(parent + '/001-wave/001-step', 'Step', 'Complete'),
+      // A part with an open box is in review, and the finished parent stays done.
+      ...phase(parent + '/002-wave', 'Wave two', 'Complete'),
+      ...phase(parent + '/002-wave/001-step', 'Step', 'Complete', { t: ['x', ' '] })
+    };
+    write(root, files);
+    const d = readBoard(path.join(root, parent), { repoRoot: root });
+    assert.strictEqual(stateOf(d, '001'), 'review', 'the phase answers to its own records: ' + stateOf(d, '001'));
+    assert.deepStrictEqual(item(d, '001').parts.map((p) => p.state), ['done']);
+    assert.strictEqual(stateOf(d, '002'), 'done', 'a part in review does not move the parent: ' + stateOf(d, '002'));
+    assert.deepStrictEqual(item(d, '002').parts.map((p) => p.state), ['review'], 'an open box in a part is not done');
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});

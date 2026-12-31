@@ -32,7 +32,7 @@ contextType: "general"
 ## Phase 1: Setup
 
 - [ ] T001 List the cause of each unknown phase on the test packet (`scratch/unknown-causes.md`). Verify: the counts add up to the unknown count.
-- [ ] T002 Make a small invented packet with one folder per cause (`.skilled/skills/sk-design/sk-design-loop-artifact/scripts/tests/records.test.cjs`). Verify: the new cases fail before the change.
+- [x] T002 Make a small invented packet with one folder per cause (`.skilled/skills/sk-design/sk-design-loop-artifact/scripts/tests/records.test.cjs`). Verify: the new cases fail before the change.
 <!-- /ANCHOR:phase-1 -->
 
 ---
@@ -40,7 +40,7 @@ contextType: "general"
 <!-- ANCHOR:phase-2 -->
 ## Phase 2: Implementation
 
-- [ ] T003 Read the status forms of T001 (`.skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/records.cjs`). Verify: the cases of T002 pass.
+- [x] T003 Read the status forms of T001 (`.skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/records.cjs`). Verify: the cases of T002 pass.
 - [ ] T004 Take the note from the record when none is written (`.skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/records.cjs`). Verify: `board.cjs todo` names no item on a packet without notes.
 - [ ] T005 Add parts, order, events and agents (`.skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/records.cjs`). Verify: one case per field passes.
 <!-- /ANCHOR:phase-2 -->

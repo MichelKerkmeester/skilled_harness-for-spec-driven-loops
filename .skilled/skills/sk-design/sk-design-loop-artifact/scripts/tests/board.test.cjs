@@ -977,7 +977,7 @@ case_('[names] two folder paths that join to one name still build different page
   }
 });
 
-case_('[names] a nested phase takes its parent number in front', async () => {
+case_('[names] a folder below a phase is a part of it and no item', async () => {
   const dir = space();
   try {
     const N = P + '/002-nested';
@@ -993,9 +993,9 @@ case_('[names] a nested phase takes its parent number in front', async () => {
     const b = await board(r, packet, 'build');
     assert.strictEqual(b.code, 0, b.err);
     const d = dataIn(r, 'overview');
-    const ids = itemsOf(d).map((i) => i.id);
-    assert.ok(ids.includes('001') && ids.includes('002/001') && ids.includes('002/002'), ids.join());
-    assert.ok(d.groups.some((g) => g.path === N && g.items.length === 2), 'the nested parent is its own group: ' + JSON.stringify(d.groups.map((g) => g.path)));
+    const items = itemsOf(d);
+    assert.deepStrictEqual(items.map((i) => i.id), ['001', '002']);
+    assert.deepStrictEqual(items[1].parts.map((part) => part.path), [N + '/001-a', N + '/002-b']);
   } finally {
     gone(dir);
   }
