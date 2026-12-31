@@ -1,5 +1,5 @@
 {
-  "corpusHash": "204da88d0f7e5442a911d854453d5cb477cb176d918bdafd5f4289607ab0bca6",
+  "corpusHash": "f8cfd8c3e26d2c300edbb085d7bf44cc3e5da8580fcf697e14553fc7e91d675d",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: JSON with sorted keys and a two-space indent of [path, diagnostics row or null, [normalized phrase, raw spelling] pairs in code-unit order] + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 32265,
+  "includedPathCount": 32266,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -8615,6 +8615,7 @@
     ".skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/working-place/working-place-line.md",
     ".skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/worktree-and-delivery/desktop-delivery-recorded.md",
     ".skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/worktree-and-delivery/fatigue-stop-notice.md",
+    ".skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/worktree-and-delivery/quiet-hours-and-repeat-window.md",
     ".skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/worktree-and-delivery/worktree-run-cleans-up.md",
     ".skilled/skills/system-skilled-bots/skilled-bot-execution/references/approval-ladder.md",
     ".skilled/skills/system-skilled-bots/skilled-bot-execution/references/messaging-channels.md",
@@ -32289,7 +32290,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 3,
-  "manifestHash": "1d1a6dcc8e5d7f327f1215053d19d1f9f8b1f48253065eed8b2f84a73578fb5e",
+  "manifestHash": "e2fdae278b4cbfc66b1e22df2c2ac77e93cf930a948d60ddb05ca445f7482f4e",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
