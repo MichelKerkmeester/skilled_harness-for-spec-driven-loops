@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/usr/bin/env bash
 # ───────────────────────────────────────────────────────────────
 # COMPONENT: TOOL START
 # ───────────────────────────────────────────────────────────────
@@ -8,6 +8,8 @@
 # this place must stay the same when the version moves.
 # Installed as a copy per tool and never as a link, because a caller that
 # resolves links would lose the name.
+
+set -uo pipefail
 
 name=${0##*/}
 newer="/srv/bots-tools/.local/bin/$name"

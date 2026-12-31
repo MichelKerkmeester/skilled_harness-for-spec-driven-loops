@@ -3,9 +3,9 @@
 // ───────────────────────────────────────────────────────────────────
 //
 // The start script under test is docker/start-agents.sh in the docker
-// folder of this skill. Every case runs it through dash, the shell of
-// the image, with a fake claude first on PATH and a temp work folder and
-// home. A host without dash skips the start script cases and says so.
+// folder of this skill. Every case runs it through bash, as its
+// first line does, with a fake claude first on PATH and a temp work
+// folder and home.
 // Holds real children only for the switch off and TERM cases and stops
 // them by their own pid. The compose cases read the shipped files and
 // skip when docker is missing.
@@ -33,7 +33,7 @@ const TESTS_DIR = dirname(new URL(import.meta.url).pathname);
 const SCRIPT = join(TESTS_DIR, '..', '..', 'docker', 'start-agents.sh');
 const DOCKER_DIR = join(TESTS_DIR, '..', '..', 'docker');
 const HAS_DOCKER = spawnSync('docker', ['--version'], { stdio: 'ignore' }).status === 0;
-const DASH = ['/bin/dash', '/usr/bin/dash'].find((candidate) => existsSync(candidate)) ?? 'dash';
+const BASH = '/bin/bash';
 
 /** Writes one small executable stand-in file. */
 function stub(dir: string, name: string, body: string): string {
@@ -131,7 +131,7 @@ function keepPid(pid: number): number {
 
 /** Starts the script with open pipes so a case can write input and send TERM. */
 function startScript(fixture: Fixture, stdin: 'ignore' | 'pipe' = 'ignore'): Running {
-  const child = spawn(DASH, [SCRIPT], { env: fixture.env, stdio: [stdin, 'pipe', 'pipe'] });
+  const child = spawn(BASH, [SCRIPT], { env: fixture.env, stdio: [stdin, 'pipe', 'pipe'] });
   spawned.push(child);
   child.stdout?.resume();
   child.stderr?.resume();
@@ -217,10 +217,6 @@ afterEach(async () => {
 });
 
 describe('docker/start-agents.sh', () => {
-  it('has dash, the shell of the image, to run the cases below', () => {
-    expect(existsSync(DASH)).toBe(true);
-  });
-
   it('starts claude in the app folder with no terminal input and waits before it starts again', async () => {
     const body = [
       `printf 'cwd=%s\\n' "$PWD" >> "$FAKE_CLAUDE_LOG"`,
@@ -588,7 +584,7 @@ describe('docker/start-agents.sh', () => {
     const fixture = prepareAgents({ appOn: false });
     const target = which === 'root' ? fixture.agentsRoot : fixture.homeDir;
     rmSync(target, { recursive: true, force: true });
-    const run = spawnSync(DASH, [SCRIPT], { env: fixture.env, encoding: 'utf8', timeout: 10_000 });
+    const run = spawnSync(BASH, [SCRIPT], { env: fixture.env, encoding: 'utf8', timeout: 10_000 });
     expect(run.status).toBe(1);
     expect(run.stderr).toContain(`the folder ${target} does not exist`);
     expect(run.stderr).toContain('next step: recreate the container with docker compose up -d so the named volumes exist');
@@ -601,7 +597,7 @@ describe('docker/start-agents.sh', () => {
     chmodSync(target, 0o500);
     let run: ReturnType<typeof spawnSync>;
     try {
-      run = spawnSync(DASH, [SCRIPT], { env: fixture.env, encoding: 'utf8', timeout: 10_000 });
+      run = spawnSync(BASH, [SCRIPT], { env: fixture.env, encoding: 'utf8', timeout: 10_000 });
     } finally {
       chmodSync(target, 0o755);
     }

@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # land-sandbox.sh: proves that the shipped call filter lets a sandbox start and stays narrow.
 # usage: land-sandbox.sh [filter.json], run from the project root
 # The file check comes first, because a filter that allows everything would pass the run as well.

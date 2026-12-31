@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # suite-mac.sh: runs the whole bots suite on this Mac, on a committed state.
 # usage: suite-mac.sh, run from the project root
 # Two files are left out: they start a real Chrome, which would open on the screen of the person at this Mac.

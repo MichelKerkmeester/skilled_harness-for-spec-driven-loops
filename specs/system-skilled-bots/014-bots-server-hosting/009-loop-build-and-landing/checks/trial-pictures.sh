@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # trial-pictures.sh: runs the capture suite in a Linux container and refuses a skipped case.
 # usage: trial-pictures.sh, run from the project root
 set -euo pipefail

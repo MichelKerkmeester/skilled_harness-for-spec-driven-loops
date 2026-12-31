@@ -3,7 +3,7 @@
 // ───────────────────────────────────────────────────────────────────
 //
 // The script under test is docker/start.sh in the docker folder of
-// this skill. Every case runs it through /bin/sh with stand-ins first
+// this skill. Every case runs it through /bin/bash with stand-ins first
 // on PATH. The stand-ins cover stat and df and node and npm. The
 // folders come from BOTS_CHECKOUT and SKILLED_BOTS_STATE_ROOT and
 // HOME. No Docker runs here. No real tool and no browser starts here.
@@ -125,7 +125,7 @@ function prepareStart(options: {
   return { checkout, stateRoot, stateDir, homeDir, env, npmLog, serveLog };
 }
 
-/** Runs the start script once through /bin/sh and reads what the stand-ins recorded. */
+/** Runs the start script once through /bin/bash and reads what the stand-ins recorded. */
 function runStart(options: Parameters<typeof prepareStart>[0]): {
   status: number | null;
   stdout: string;
@@ -138,7 +138,7 @@ function runStart(options: Parameters<typeof prepareStart>[0]): {
   homeDir: string;
 } {
   const fixture = prepareStart(options);
-  const result = spawnSync('/bin/sh', [SCRIPT], {
+  const result = spawnSync('/bin/bash', [SCRIPT], {
     env: fixture.env,
     encoding: 'utf8',
     timeout: 30_000,
@@ -178,7 +178,7 @@ describe('docker/start.sh', () => {
 
   it('stays up with no checkout and prints the clone step', async () => {
     const fixture = prepareStart({ checkoutSetup: 'empty' });
-    const child = spawn('/bin/sh', [SCRIPT], { env: fixture.env });
+    const child = spawn('/bin/bash', [SCRIPT], { env: fixture.env });
     let stderr = '';
     child.stderr?.on('data', (chunk: Buffer) => {
       stderr += chunk.toString('utf8');

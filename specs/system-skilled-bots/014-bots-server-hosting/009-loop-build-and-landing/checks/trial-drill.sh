@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # trial-drill.sh: walks the update and the way back on Linux, plants a fault and swaps two images.
 # usage: trial-drill.sh, run from the project root after the image trial left its two images
 set -euo pipefail

@@ -1,9 +1,9 @@
-#!/bin/sh
+#!/usr/bin/env bash
 # One start file for the bots image.
 # It checks the checkout and the volumes, then hands over to the host process.
 # Every refusal names its folder and the next step.
 
-set -u
+set -uo pipefail
 
 CHECKOUT="${BOTS_CHECKOUT:-/srv/bots/checkout}"
 STATE_ROOT="${SKILLED_BOTS_STATE_ROOT:-/srv/bots/state}"

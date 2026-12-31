@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/usr/bin/env bash
 # ───────────────────────────────────────────────────────────────
 # COMPONENT: AGENTS START
 # ───────────────────────────────────────────────────────────────
@@ -8,7 +8,7 @@
 # Once a day it also brings the AI tools in the home volume to their
 # newest release, in the background and beside running sessions.
 
-set -u
+set -uo pipefail
 
 AGENTS_ROOT="${AGENTS_ROOT:-/srv/agents}"
 HOME_DIR="${HOME:-/home/bots}"
@@ -206,7 +206,7 @@ while :; do
         if [ -z "$child_pid" ]; then
             prepare_log
             # The child leads its own process group so a stop also ends the sessions it spawned.
-            # Python is in the image and on macOS, where setsid is missing and dash has no job control.
+            # Python is in the image and on macOS, where setsid is missing.
             (
                 cd "$APP_DIR" || exit 1
                 exec python3 -c \

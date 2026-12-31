@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # linux-box.sh: runs one command on the committed tree in a fresh Debian container, as a normal user.
 # usage: linux-box.sh <name> '<command>', run from the project root
 # The history is mounted read-only and cloned, so nothing in the container can change the checkout.
