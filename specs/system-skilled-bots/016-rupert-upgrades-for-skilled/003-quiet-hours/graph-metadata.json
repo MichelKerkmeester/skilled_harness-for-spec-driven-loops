@@ -50,15 +50,13 @@
       ".skilled/skills/system-skilled-bots/backend/tests/definition.vitest.ts",
       ".skilled/skills/system-skilled-bots/backend/tests/delivery.vitest.ts",
       ".skilled/skills/system-skilled-bots/USER-GUIDE.md",
-      ".skilled/skills/system-skilled-bots/feature-catalog/operator-loop/run-delivery.md",
-      ".skilled/skills/system-skilled-bots/feature-catalog/definition/bot-definition-contract.md",
       ".skilled/skills/system-skilled-bots/manual-testing-playbook/manual-testing-playbook.md"
     ],
     "entities": [],
     "causal_summary": "A bot with delivery targets tells them about every completed run",
     "created_at": "2026-12-30T07:02:07Z",
-    "last_save_at": "2026-12-30T07:31:08.209Z",
-    "save_lineage": "graph_only",
+    "last_save_at": "2026-12-31T00:03:33.117Z",
+    "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
@@ -67,13 +65,13 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:2237b0d9bde1df947c9356666fdb256adfda405821bd76489755c30a585036c6",
+    "source_fingerprint": "sha256:8a5507cb3b94bae1dba3a8d1135c1ca0f672ba880c4bee1c346f4153e3a3e6da",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "53a3b588060216587bc7e4c8c43d95cabccc37dab929863acf646ec93a2b4714",
       "plan.md": "786957ff4a4d23d141ebfd91c4afa67b7e435d8e55379ec9116f9a264f2b5388",
       "tasks.md": "fa93262dd8d0ac54f437d50e511a3b625a5cbeffd63cd194261c7a1569a29520",
-      "implementation-summary.md": "07f604a54dabee2ee3321d40e777ccb7c7c203ed2a7b611d20d49d5228b75f9d"
+      "implementation-summary.md": "6b62bf05c4add577f71a01e16fd4e829fd7caa480c2965a537788179f9eee6b3"
     },
     "last_active_child_id": null,
     "last_active_at": null

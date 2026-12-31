@@ -110,7 +110,7 @@ and findings belong here.
 | Specs of the seven phases | Done, 2026-12-30 | Each phase names its pages, its id block, its stand-ins and its checks. 001 is complete, GitHub run 52827290395 is green, 002 to 006 each add the missing pages of one mode, 007 closes the root |
 | Scheduling and status modes | Complete, on main as 7ae7347ec84 and... | Each package had a second review and a read by the lead. The playbook, catalog and link checks exit 0 and the count script prints 0 lost and 0 double |
 | Cloud mode | Complete, on main as e411a03ffc3 | A second review named one P1 and one P2, both repaired. All package checks exit 0 |
-| Execution mode | Written, the older scenarios are run again | BOT-350 to BOT-359 PASS in the writer's runs. The lead read each page and found three small points |
+| Execution mode | Written, a fresh review runs | BOT-350 to BOT-359 PASS and the older free scenarios ran again on Linux. Nine older pages are repaired in the copy. BOT-050 and BOT-184 are repaired on main. BOT-184 had found a real fault: the hidden secret prompt refused every Linux terminal, repaired in ed2101d07bf |
 | Exit status 7 in the lists of exit codes | Repaired in scheduling, status and cloud | Execution, creation and the hub root still lack it |
 
 ### Deviations and findings

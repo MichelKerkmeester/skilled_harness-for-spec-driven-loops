@@ -1,18 +1,20 @@
 {
+  "level": "2",
   "specFolder": "system-skilled-bots/016-rupert-upgrades-for-skilled/003-quiet-hours",
   "description": "Phase 3: quiet-hours",
   "keywords": [
     "phase",
     "quiet-hours"
   ],
-  "lastUpdated": "2026-12-30T07:02:09.204Z",
+  "lastUpdated": "2026-12-31T00:03:33.117Z",
   "specId": "003",
   "folderSlug": "quiet-hours",
   "parentChain": [
     "system-skilled-bots",
     "016-rupert-upgrades-for-skilled"
   ],
-  "memorySequence": 0,
-  "memoryNameHistory": [],
-  "level": "2"
+  "memorySequence": 1,
+  "memoryNameHistory": [
+    "31-12-26_01-03__the-repair-of-quiet-hours-was-read-by-the-lead.md"
+  ]
 }

@@ -46,7 +46,7 @@
     "entities": [],
     "causal_summary": "The mode has the most pages, but a held answer, a batch answer and several run guards have none",
     "created_at": "2026-12-30T19:27:23Z",
-    "last_save_at": "2026-12-30T21:24:27.014Z",
+    "last_save_at": "2026-12-31T00:03:13.424Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -57,13 +57,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:91557673a56d05ea0d1af77139b1f6346bd8d8701369a51779474c5a826b3b6b",
+    "source_fingerprint": "sha256:ac6aacfc24fc846b40dd3646b10026d9e585e1f1e6b8ea85894b5c99a42f8b94",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "3d9605a55bb0c64bb154a24e95b5f3b3c27b384c2266501cc1832fe9c19ef4e6",
       "plan.md": "91b778513fd960946e52014491a6066ff8c207ba01df948207155a033235c937",
       "tasks.md": "d67cf2b4596bedb4de0098bff64ea373016576c2eb603dc08f99e9cc0bd9ce34",
-      "implementation-summary.md": "85bba46d4ca8342d81b01b093f51a0830e2db30dd69af736cd7b1948b1964455"
+      "implementation-summary.md": "1b125d70abc198104982054cc2f9576a8a25ead3f51229262df45bb2349c5d16"
     },
     "last_active_child_id": null,
     "last_active_at": null
