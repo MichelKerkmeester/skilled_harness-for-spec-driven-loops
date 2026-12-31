@@ -1,7 +1,7 @@
 ---
 title: "MCP-H005 -- Filter Tasks via MCP"
 description: "This scenario validates Filter Tasks via MCP for `MCP-H005`. Objective: Verify `clickup_filter_tasks` lists the tasks in LIST_ID, including the test task."
-version: 1.1.0.0
+version: 1.1.1.0
 ---
 
 # MCP-H005 -- Filter Tasks via MCP
@@ -52,7 +52,7 @@ Each Code Mode step runs inside an async function passed to `mcp__code_mode__cal
 | File | Role |
 |------|------|
 | [`manual-testing-playbook.md`](../../manual-testing-playbook/manual-testing-playbook.md) | Root directory and scenario summary |
-| [`../../feature-catalog/mcp-high-priority/filter-tasks.md`](../../feature-catalog/mcp-high-priority/filter-tasks.md) | Feature catalog source |
+| [clickup_filter_tasks](../../references/feature-catalog-mcp-high-priority.md#clickup_filter_tasks) | Feature catalog source |
 
 ### Implementation And Test Anchors
 

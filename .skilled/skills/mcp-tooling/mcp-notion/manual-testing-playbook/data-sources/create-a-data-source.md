@@ -2,7 +2,7 @@
 title: "DS-005 -- Create a data source"
 description: "This scenario validates a scratch data-source creation through the confirmed notion_create-a-data-source tool."
 stage: routing
-version: 0.1.0.0
+version: 0.1.1.0
 ---
 
 # DS-005 -- Create a data source
@@ -81,7 +81,7 @@ Capture discovery, schema, the Code Mode response, the scratch parent page ID us
 | File | Role |
 |---|---|
 | [`../manual-testing-playbook.md`](../manual-testing-playbook.md) | Root MCP policy and scenario directory |
-| [`../../feature-catalog/data-sources/create-a-data-source.md`](../../feature-catalog/data-sources/create-a-data-source.md) | Catalog entry for the tool this scenario exercises |
+| [Create a data source](../../references/feature-catalog-data-sources.md#create-a-data-source) | Catalog entry for the tool this scenario exercises |
 
 ### Implementation And Test Anchors
 

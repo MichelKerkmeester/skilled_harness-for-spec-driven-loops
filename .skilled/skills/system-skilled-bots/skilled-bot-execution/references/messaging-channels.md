@@ -14,8 +14,8 @@ trigger_phrases:
   - "email channel"
   - "matrix channel"
 importance_tier: normal
-contextType: reference
-version: 1.0.43.0
+contextType: general
+version: 1.0.44.0
 ---
 
 # Bot Runs: Messaging Channels
@@ -28,13 +28,7 @@ Every command on this page runs on the host as the operator, and each transport 
 
 ### Purpose
 
-Give the operator the credentials to create, the secret names to set, the setup commands to run and the checks that prove each chat transport is ready. Sections 4 to 15 walk every network channel, and the terminal transport needs no secret and runs through `bots channel listen terminal`. `bots channel` holds the verbs `roster`, `link`, `unlink`, `list`, `listen`, `send`, `drain`, `dead`, `resend`, `dismiss` and `setup`, and `bots` means `node .skilled/bin/bots.cjs`. A secret value is never an argument: `bots secret set <name>` reads one line from stdin when stdin is not a terminal and prompts with echo off when it is.
-
-`bots channel listen <channel>` runs one transport until it is stopped. A listener that must outlive the terminal runs as a kept-alive launchd job instead: `bots schedule install listen:<channel>` installs it, held disabled until `bots enable listen:<channel>`, and `bots disable listen:<channel>` or `bots schedule uninstall listen:<channel>` stops it. The job runs `bots channel listen <channel>`, starts at login and starts again after an exit that is not 0, with at least 60 seconds between starts, so a listener that stopped on purpose stays stopped. A channel name other than telegram, slack, signal, whatsapp, ntfy, discord, teams, webpush, imessage, sms, email or matrix is refused `listen-channel-invalid`. `listen:imessage` installs only as a launchd job: on a Linux host, where the installer writes systemd units, it is refused `listen-platform-refused` and nothing is written.
-
-Signal and WhatsApp also need a second kept-alive job. `bots schedule install daemon:signal` runs `signal-cli daemon --http 127.0.0.1:8080` with no account flag, and `bots schedule install tunnel:whatsapp` runs the WhatsApp tunnel, the named `skilled-bots` tunnel by default and a quick tunnel on request. A plain install of either pins the host tool the installing shell finds on PATH, and an install with no tool, or a tunnel with no recorded kind, is refused `tool-path-invalid` or `tunnel-kind-invalid` and names `bots setup channel <channel>`. A quick tunnel gets a new hostname on every start, so it cannot back the fixed callback URL Meta posts to: installing `tunnel:whatsapp` as a quick tunnel prints one `bots: warning: a quick tunnel gets a new hostname ...` line on stderr, then installs as before with its usual output. Keep the quick tunnel for a diagnostic run and the named tunnel for the kept-alive job.
-
-`bots setup channel <channel>` walks one channel from nothing to a linked chat: it prints the channel's step sheet, installs a missing `signal-cli` or `cloudflared` with brew, stores the secrets with echo off, writes the channel config, probes the provider, adds the operator as the first roster owner, installs and enables the channel's jobs and links the chat. Every brew install and launchd job waits for one typed yes, so there is no `--yes` flag, and a rerun re-checks every step from the top and resumes at the first that is not done. `--check` prints `<id> <state>` per step and changes nothing, and `--check --json` prints the same as one document. `--remove` reverses the steps setup itself did. On WhatsApp it also generates the verify token, which it prints once, runs the handshake on loopback and, when `--hostname` names the public host, through the tunnel, and prints the callback URL to enter in the Meta app. Progress sits in `setup.json` under the identity's state folder, which holds secret names and never a value. The step sheets under [`assets/channels/`](../../assets/channels/) hold the lines only the operator can follow, and the sections below are the same walk by hand.
+Give the operator the credentials to create, the secret names to set, the setup commands to run and the checks that prove each chat transport is ready. Sections 4 to 15 walk every network channel, and section 17 holds what they share.
 
 ### When to Use
 
@@ -43,160 +37,6 @@ Signal and WhatsApp also need a second kept-alive job. `bots schedule install da
 - Checking a transport before a run depends on it.
 - Rotating a token, an app secret or a number.
 - A send failed, or a queue is not draining.
-
-### What a Chat Sees
-
-A message that starts a run is answered once with `Received, run started.` before the run's own reply, so the person knows it arrived. Telegram also shows its typing action once and Signal sends one typing indicator. Slack has no bot typing method and WhatsApp's typing indicator would mark the message read, so neither sends one.
-
-A link completed from a group carries one warning line after the link reply, that a prompt sent to a group cannot be answered there. Every transport passes whether a chat is a group, so the line is wired, but group messages are dropped before pairing, so today no reply carries it.
-
-A prompt answered on a channel whose `CAPABILITY_MATRIX` row declares edit (Telegram, Slack, Discord, Teams or Matrix) is rewritten in place, from the chat or from the host, so its last message ends with one line such as `Answered merge by ada from the terminal.` and its buttons go away. Every other channel declares no edit, so its prompts stay as sent. On Slack a run's later messages, such as the receipt of an answer, post in the thread of the run's first message. The `Received, run started.` line and the outcome of a resumed run post as new messages.
-
-A prompt is held by the chat it reached first. A button pressed in a chat that does not hold it answers nothing and gets `This prompt is open in telegram, so this press was not recorded. Answer it there.`, naming the channel of the first holder, or `another telegram chat` when that holder is a different chat on the same channel. Once the holding chat's entry is gone, as it is when the send to that chat failed for good, a press in another chat answers the item as usual.
-
-A prompt that holds several questions shows every question with the options and descriptions under each option. It holds no prompt a chat can answer and its buttons and numbered choices offer nothing to press or type. A reply there gets `Open the app to answer these questions.` and stores no answer. A bare number never answers its first question by accident. The whole set is answered on the review screen in the app or with `bots answer <item> --answers <json>` on the host. A secret in any question or option or description or split over two of them withholds the whole prompt from every chat and no send happens there.
-
-A photo, a file, a voice note or another attachment sent to Telegram, Slack, WhatsApp, Discord or Matrix is not taken. The first one a linked chat sends gets `Attachments are not supported yet. Send the message as text.`, and every later one in that chat is dropped without a reply. A chat with no link gets no reply, as an unlinked press gets none.
-
-### Escalation to More Chats
-
-A bot can let an unanswered question reach its other chats one at a time with `escalateAfter` in its `delivery` block, a whole number of minutes or hours from `1m` to `24h`:
-
-```yaml
-delivery:
-  targets: [telegram:81234567, slack:C0123ABC, ntfy:skilled-alerts]
-  escalateAfter: 10m
-```
-
-With it set, the question goes at once to the first target that can hold a prompt, and to any notify-only target listed before it. Each later target waits its turn: 10 minutes after the first chat is sent the prompt, with no answer, the next one is reached, and 10 minutes after that the one after it, in the order the list names them. The delivery of the question also sets a deadline, 10 minutes after the run parked it: a first chat whose prompt has not gone out by then, because its listener is down, it has no transport or it waits behind a stuck message, holds no one back, and the next target is reached on that deadline. When the first chat's prompt then goes out late, that chat holds the prompt too and the clock keeps running from the step already taken. After a long gap with no drain, such as a host that was off, the deadline has already passed, so the first and the second chat can be sent in the same pass; that is by design, because reaching someone matters more than the spacing. A listener checks once a minute, so a target is reached within a minute of its turn. A chat reached this way holds the prompt as well, so its buttons and its typed replies answer it. An ntfy target whose reply topic is not linked only notifies: it is sent its one-line notice at its turn and never holds the prompt. Once `bots channel link ntfy` linked its reply topic, an ntfy target holds the prompt like a chat and its buttons answer it. A chat whose channel tier lacks the answer verb is skipped, and the next target is reached in the same step. A channel already told about the run in another chat is skipped too, because a run sends each channel one notice.
-
-Escalation never widens who may approve. Every answer still passes the roster check and the per-item lock, and the first answer wins. Every other chat escalation involved is then told once how the prompt was answered: a holder whose prompt went out on a channel that declares edit is rewritten in place as above, and any other chat is sent one note such as `Prompt <item> was answered via telegram: Answered merge by ada.` That includes a chat escalation had queued the prompt for but not sent it yet: its queued prompt is ended as failed with `item-answered` and it gets the note instead, so no chat is shown live choices for an answered item. An answer given on the host stops the escalation and tells the chats the same way on the next drain pass, naming `the terminal`. Each chat is told once, even after retention clears the queue entries. The chat that answered, and any chat on its channel, learns from its own reply instead. A send that fails for good drops only that chat's hold. Once no chat holds the prompt, the next target is due at once, and the item stays open to answer on the host. While a target waits, the run's record shows it `not-attempted` with the evidence `escalation-waiting`, until its own send records its outcome. A target whose queued prompt was ended because the item was answered first, the first chat included, shows `not-attempted` with `escalation-cancelled: item-answered` instead.
-
-Without `escalateAfter` nothing changes: every chat target is sent the question at once and the first chat it reaches holds it.
-
-### Pacing and Order
-
-Each transport spaces its posts to one chat by the `minIntervalMs` its descriptor declares: Telegram 1 s in a chat and 3 s in a group (20 a minute), Slack 1 s in any channel. Signal and WhatsApp declare 0 because their providers publish no per-chat figure, and Matrix declares 0 because each homeserver sets its own limit and answers a 429 with the wait. The spacing covers the chunks of one long message and the next message to the same chat, while another chat never waits. It is kept in memory, so two processes sending to one chat are not spaced against each other.
-
-A chat also keeps its order. `bots channel drain` tries each chat's entries oldest first, and while an earlier entry of a chat is in flight or in back-off it leaves every later entry of that chat queued with the note `waits for <key> in its chat`. It sends them in order once the earlier one is delivered, failed or unknown. `bots channel send` drains the chat it sends to the same way, so a manual message goes after any earlier message of that chat whose wait has run out, and stays queued behind one still in back-off. A run's first message therefore stays the parent of the thread its later messages post in.
-
-A chat waits at most the back-off ladder for one head, 5, 25, 120 and 600 s over five attempts, or the wait the provider itself asks for when that is longer, up to one hour: a send whose asked wait is past that ceiling ends `failed` with `retry-after-too-long` instead of waiting, so the chat behind it goes at once and the entry waits in `bots channel dead` for a resend or a dismiss. A head whose drain stopped mid-send is ended `unknown` by the next drain, once its process is gone or its claim is older than 15 minutes on the wall clock, and it is never resent because it may have landed. A drain stamps its claim when it takes it and again every minute while the send runs, so a live send of any length never looks stopped. Fifteen minutes covers the 30 s send timeout plus the pacing wait for each chunk of a message of more than 25 chunks. A prompt the drain cannot index this pass, for example because its item is gone, holds nothing, so the next message of its chat can go first. A WhatsApp `131056` (the pair rate limit for one recipient) is `pair-rate-limited` and backs off that chat's entry only, while every other chat keeps draining. A hit on a later part of a long message backs off the same way, and the retry starts at that part, as Long Messages below describes.
-
-### Long Messages
-
-A message longer than one post is cut into parts, and the queue entry keeps a part cursor: each part's text, its state (`queued`, `sending`, `delivered` or `unknown`) and the platform id it produced. The first send records the transport's own cut, and each part is written to the entry as it lands, before the next part goes out. A send that stops part way therefore resumes at the first part that did not land and never posts a landed part again. The entry's `platformMessageIds` is the list of every landed part's id in order, so its first id, the first part's, stays the parent of the run's thread.
-
-How a failure on part 3 of a five-part message ends depends on what failed:
-
-| Failure on part 3 | Entry | Part 3 | The next drain |
-|-------------------|-------|--------|----------------|
-| Offline, a pre-connect cause code | `queued`, attempt count unchanged | `queued` | Posts parts 3 to 5 |
-| A rate limit | `queued`, after the back-off | `queued` | Posts parts 3 to 5 once the wait has run out |
-| Uncertain: a timeout, a server error or a dropped socket | `unknown` | `unknown` | Posts nothing. Parts 1 and 2 stay recorded as landed. On Matrix the entry is `queued` instead, after the back-off, because the retry carries part 3's own transaction id and the homeserver answers it with the event it already posted. It ends `unknown`, never `failed`, if the tries run out, a later try is refused, or the retry falls outside 10 minutes or a token change |
-| A refusal that sent nothing | `failed` | `queued` | Posts nothing |
-
-A drain that stops between two parts leaves the landed parts recorded and the next part marked `sending`. The next drain ends that part and the entry `unknown`, because the part may have gone out, and posts nothing again. An edit is always one part.
-
-An entry written before parts existed is read as one part holding the whole text, and its file is left as it is until its state next moves. Such an entry still `queued` has never had a chunk land, so its first send cuts it into parts as usual.
-
-A listener loads the runtime once when it starts, so restart every `bots channel listen` job after upgrading to this format, or it keeps reading the new entries with the old code. Before reverting to a version without parts, stop the drain and listener jobs. The older code refuses an entry in this format, so such an entry is neither sent nor pruned, a later message of its chat can overtake it and its run's thread can break. Decide each leftover file by hand: one whose parts are all `queued` can be sent again, and one with any `delivered` part must not be, because those parts already arrived.
-
-### Rich Parts and the Degradation Ladder
-
-A queue entry can carry one rich part: buttons, Markdown or a file. Every rich part carries a fallback text, and the queue refuses one without it with `queue-fallback-missing`, so the bottom rung of its ladder always has something to send. The drain sends the best rung the channel shows and records it on each part as `form`:
-
-| Rich part | Rungs, best first | What decides the rung |
-|-----------|-------------------|-----------------------|
-| Buttons | `buttons`, `numbered`, `code` | Buttons where the channel draws them for this prompt: it declares buttons, the prompt has no more choices than it draws (Discord 25) and every drawn label fits its cap (Slack 75, Discord 80). Else `numbered` where a chat can type a reply: the fallback text, which lists the choices by number or as YES and NO, and a typed number answers either. Else `code`: the fallback plus a line naming `bots answer <item>` on the host |
-| Markdown | `markdown`, `plain` | Telegram renders it in its HTML parse mode, Slack as mrkdwn and Discord as written. Every other channel gets the fallback as plain text |
-| File | `upload`, `link` | Telegram uploads it with `sendDocument` up to 50 MB and Slack with its three-step external upload up to 1 GB. Every other channel, and a file over the cap or gone, gets the fallback, which names the link or host path |
-
-A rung goes out once more in the same pass as its fallback only when the platform's answer proves nothing was posted, for a reason the form can cause, and none of the entry's parts landed yet. Each transport keeps its own list of such answers. On Telegram it is a 400 whose description names the markup, the keyboard or the length, and any refused upload. On Slack it is an error code such as `invalid_blocks`, `invalid_arguments`, `too_many_attachments`, `msg_too_long` or `missing_scope`. On Discord it is a 400 with code 50035, an invalid form body, on Teams a 400 whose JSON body carries the Bot Connector's error code, never a proxy's page, and on ntfy a 400. Web push carries its buttons inside an encrypted payload that no push service reads, so it keeps no list. Email keeps none either: its buttons rung is the numbered choices and the reply reference in the mail itself, an SMTP refusal never proves the form caused it, and its numbered rung would carry no reference to answer by, so a refused prompt mail ends `failed` and no second mail follows. The other channels send no rich form. Every other answer, however final it looks, never sends a second message: a 5xx, a timeout, a dropped connection, a rate limit, Slack's `internal_error`, `fatal_error`, `request_timeout` and `service_unavailable`, and any code the transport does not know read as a send that may have landed or is due a retry, and keep their rows in the Long Messages table. Once a part landed, a later refused part ends the entry `failed` with the landed parts on record, so the chat never shows the same content twice. The fallback is on record as posting before it posts, so a drain that stops mid-send leaves a receipt that names it. On Telegram a Markdown chunk the provider cannot parse is sent again as plain text by the transport itself, and only that part's `form` reads `plain`. A part with no `form`, written before forms were recorded, reads as `plain`.
-
-A prompt a parked run sends to a buttons channel is queued with its text form as the fallback, and so is an escalation target that draws buttons. A prompt for a text channel is queued in its text form already and carries no rich part. An answered prompt that fell to its text form is rewritten from that text, so the rewrite matches what the chat holds.
-
-A file part must name a regular file inside the identity's attachments folder, `<identity>/channels/attachments/`, or inside a root the caller passes. Nothing else in the state root is ever sent, so the secret vault, the queue and the approval index stay out of reach even when a caller names the state root itself. The path itself must not be a symbolic link, and its resolved path must still lie inside an allowed folder. The attachments folder counts only when no folder from the state root down to it, the attachments folder included, is a link, and a file with a second hard link is refused, so neither can name a vault file from inside the folder. The queue checks it when the part is queued. The transport checks it again, opens the file once without following a link, checks the size cap on that descriptor and reads at most that many bytes. A path outside is refused `queue-file-refused` at the queue and `file-path-refused` at the transport, and the transport's refusal sends the link instead.
-
-An upload gets the send timeout plus one second for every 256 KiB, about 2 Mbit/s, so a 50 MB Telegram document has about 230 seconds and a 1 GB Slack file about 68 minutes. A Slack upload that fails or times out before the share step has shown nothing in the chat, so the part goes out as its link at once rather than spending its attempts. A Telegram upload and a Slack share that fail in a way that may have reached the platform end `unknown` and are never uploaded again. Their link follows as a message of its own, under the key `uploadlink-<key>`, also when a drain stopped mid-upload and the next drain finds the entry still posting, which opens with a line saying the file may already be in the chat. On Telegram, a part whose text is longer than the 1,024-character caption sends the rest as messages after the document. A Slack file part's receipt is the share's message ts, so a later reply threads under the file.
-
-### Threads
-
-Each transport declares one thread model in its descriptor, and a delivery target names a thread only on a channel whose model keeps one:
-
-| Model | Channels | Where a run's reply goes |
-|-------|----------|--------------------------|
-| `native-thread` | Slack | Under the run's first message, or in the thread the run was started from |
-| `forum-topic` | Telegram | In the forum topic the run was started from |
-| `reply-quote` | None yet | A reply that quotes the message it answers |
-| `none` | Terminal, Signal, WhatsApp, ntfy, Discord, Teams, web push, iMessage, SMS, email and Matrix | In the chat itself |
-
-### What the State Keeps
-
-Each tick of `bots channel listen <channel>` sweeps that channel's own state after its drain pass, so the queue and the seen records stay bounded:
-
-| State | Kept for | Why |
-|-------|----------|-----|
-| A queue entry that ended `delivered`, `failed` or `unknown` | 14 days after its last move | Recent outcomes stay readable. An entry still `queued` or `sending` is never deleted, whatever its age, and neither is a dead letter until you dismiss or resend it. The 14 days then count from that close |
-| A Telegram seen record | 26 hours | Telegram keeps an undelivered update for at most 24 hours, and the record outlives that by a 2-hour margin |
-| A WhatsApp seen record | 38 hours | Meta retries a webhook over 36 hours, plus the same margin |
-| A Slack, Signal, Discord, Teams, email or Matrix seen record | 7 days plus the margin | None of them documents a redelivery window, and a Discord resume replays what a dropped socket missed, so the record is kept a week until a source gives one |
-| An iMessage seen record | 3 hours | Messages keeps a row for an hour at most, plus the 2-hour margin: the database never redelivers, so the record only covers a stop between taking a row and saving the cursor |
-| An SMS seen record | For good | A Twilio signature carries no timestamp, so the seen record is the only thing that keeps a replayed signed request from answering a later prompt |
-
-The windows come from `CHANNEL_DESCRIPTORS[*].redeliveryWindowMs`, and each is kept past its provider's window plus the two-hour seen margin.
-
-A seen record is what makes a redelivered message a duplicate, so each is kept past its provider's window and a deleted record can no longer meet a redelivery. Conversations are not swept here.
-
-### Dead Letters
-
-A dead letter is a send that may not have arrived: an entry that ended `unknown` or `failed` and that you have not closed yet. A queued prompt ended `failed` with `item-answered`, because its item was answered first, is no dead letter. If a try of that prompt may already have landed, as a Matrix retry may, it ends `unknown` with `item-answered` instead, and its run row reads `unknown`. Nothing resends a dead letter on its own, because a part that may have landed is never posted again by the runtime.
-
-```text
-$ bots channel dead
-send-3f2a... telegram 81234567 unknown age 2h0m landed 1/3 (Telegram sendMessage failed: socket hang up)
-bots: resend one with bots channel resend <key>, or close it with bots channel dismiss <key>
-$ bots channel resend send-3f2a...
-bots: send-3f2a... to telegram 81234567 is unknown: Telegram sendMessage failed: socket hang up
-bots: parts 1 of 3 landed
-bots: part 2 may have landed too
-bots: a resend posts the whole message again under a new key, so a part that landed arrives twice
-Type yes to resend it: yes
-bots: channel telegram: send-3f2a... resent as resend-9c1e...; it goes out on the next drain
-$ bots channel dismiss send-77b0...
-bots: channel telegram: send-77b0... dismissed
-```
-
-| Verb | What it does |
-|------|--------------|
-| `bots channel dead [--json]` | Lists every dead letter, oldest first, with its key, channel, chat, state, age since its last move, the parts on record as landed out of all parts, and why it stopped. `--json` prints `{ "version": 1, "deadLetters": [...] }`, each with `key`, `channel`, `conversationId`, `chatThreadId`, `state`, `enqueuedAt`, `updatedAt`, `ageSeconds`, `partCount`, `landedParts`, `runId`, `itemId`, `error` and `mayHaveLanded`. `mayHaveLanded` is true when an earlier try of the entry may have landed, read from the entry and never from its error, and the text line then says `may have landed`. It writes nothing, so a bot run may call it |
-| `bots channel resend <key>` | Shows what landed and asks a typed yes. On yes it queues the whole message again under a new key, `resend-` plus a hash of the old key, and closes the old entry with `resentAs` naming the new one. The new entry goes out on the listener's next tick or the next `bots channel drain`. A file part is resent as its fallback text, the one that names the link, and is never uploaded again. A prompt whose item is no longer open is refused with `queue-item-closed`. An entry whose earlier try may have landed says so before the typed yes, and the runtime refuses its resend with `queue-may-have-landed` unless that was shown |
-| `bots channel dismiss <key>` | Closes the entry without sending anything, so it leaves the list |
-| `bots channel dismiss --older-than <age>` | Closes every dead letter that last moved at least that long ago (`30m`, `12h`, `7d`), after a typed yes that names how many and the oldest. Only the entries that prompt counted are closed, so one that crosses the age while you read it stays open. One a drain or a reconcile holds at that moment stays open and is named, and the verb then exits 1 |
-
-The text list prints the oldest 50 and a line naming how many newer ones it left out; `--json` carries every one. A dead letter stays on disk until it is closed, so a pile left by a removed chat or a revoked credential grows until you close it with `--older-than`.
-
-Both close verbs refuse an entry that is no dead letter with `queue-not-dead-letter` and exit 4, and refuse an entry a drain or a reconcile holds at that moment with `queue-entry-busy`. The run's delivery row in `bots status` keeps the outcome the send ended with. A resend that is delivered updates that row.
-
-**Reconcile.** A listener whose provider can look a send up by the key the runtime posted it with asks about each `unknown` entry of its channel, at most every 5 minutes, once the entry has stood still for 2 minutes and for up to 24 hours after. It asks about the part that may have landed, only in the chat and thread the drain recorded on that part when it went out; a part written before that record existed is left as it is. Lookups run apart from the listener's drain, and one pass stops starting lookups after 60 seconds, so a slow provider never holds a chat's replies. An entry that moved during its lookup, for example under a platform failure report, keeps that move. An entry whose earlier try may have landed is never moved to not sent, because that try went out under a key the lookup does not search. The entry moves only on a definite answer:
-
-| The provider says | Entry | The dead-letter view |
-|-------------------|-------|----------------------|
-| It holds the part, and no later part is left | `delivered`, with the part's id recorded | Leaves the list |
-| It holds the part, and later parts were never posted | `failed`, `reconcile-incomplete` | Stays, with that part counted as landed |
-| It holds no such part, and can prove the part never existed | `failed`, `reconcile-not-sent` | Stays, ready to resend. No current provider gives this answer |
-| It cannot tell, or the lookup fails | `unknown`, unchanged | Stays |
-
-Reconcile never posts anything. Which providers answer:
-
-| Channel | Lookup |
-|---------|--------|
-| Slack | Sent only. Every posted part carries message metadata of type `skilled_bots_send` naming its key and part, and reconcile reads `conversations.history`, or `conversations.replies` for a part posted in a thread, from 10 minutes before the entry was queued, the clock skew it allows. A match settles the part as landed. No match stays unresolved, never not sent, because a post a person deleted and a host clock further ahead than the skew look the same as a post that never went. A read refused for scope, a body with no message list, or a history longer than 5 pages of 200 messages stays unresolved too. It needs the `channels:history` or `im:history` scope the chat already needs. If the workspace refuses message metadata (an error naming `metadata`), the post goes again once without it, the workspace is recorded in `channels/slack-no-metadata-<secret>.json`, every later post goes without metadata, and every lookup in that workspace stays unresolved. `bots channel list` and the doctor name the file; once the Slack app accepts metadata, delete it. If that record cannot be written, the refused post ends `failed` with `slack-metadata-flag-unwritable`, because nothing was posted |
-| WhatsApp | No lookup. A status webhook that reports a part `failed` after it was posted fails the entry, an `unknown` one included, and names that part, which no longer counts as landed |
-| Telegram, Signal, ntfy, Discord, Teams, web push, iMessage, SMS, email and Matrix | No lookup by a client id, so an `unknown` entry waits for you |
-
-### What `bots channel list` Shows
-
-`bots channel list` prints one row per configured channel, then a `listener <channel> up since <instant>` or `listener <channel> down` line for it. After the rows it prints one `held <channel> <conversation> <count>` line per chat holding a prompt, where a prompt several chats hold counts once in each, then one `window whatsapp <chatId> open until <instant>`, `window whatsapp <chatId> closed since <instant>` or `window whatsapp <chatId> unknown` line per linked WhatsApp chat, then one `notApprover <actor> <count>` line per actor a chat refused, then one `dead <channel> <count>` line per channel that has a dead letter, then one `slack-no-metadata <secret> since <instant>` line per Slack workspace recorded as refusing message metadata, naming the file to delete once the app accepts it. `--json` carries `held`, `listener` and `listenerSince` on each row, a top-level `notApprover` list of `actor`, `failures` and `lastAttemptAt`, a top-level `windows` list of `channel`, `chatId`, `state`, `until` and `since`, and, only while a dead letter exists, a top-level `dead` list of `channel` and `count`, and, only while a workspace is recorded, a top-level `slackNoMetadata` list of `secret`, `since`, `error` and `file`. The doctor warns when one channel holds 500 or more dead letters, because every drain pass reads every queue file.
 
 ---
 
@@ -483,6 +323,8 @@ Then send `482913` to the bot in a direct message. `bots setup channel discord` 
 | Rotation | Reset the token in the developer portal, then set `discord` again | The token is read at every send and every connect, so the next send uses the new one. Restart `listen discord` so the Gateway connects with it |
 | Identify count | Read `channels/discord-session.json` | `identifies` lists the identifies of the last 24 hours. A resume adds none |
 
+---
+
 ## 10. MICROSOFT TEAMS
 
 Teams delivers a chat only to a public HTTPS endpoint registered with an Azure bot, so it cannot use the outbound-only pattern Telegram, Slack and Signal use. The listener binds `127.0.0.1:8790` and answers one path, `/api/messages`. Your own ingress, the named tunnel or the TLS proxy the host already runs, forwards the bot's public messaging endpoint to it. Setup builds no tunnel and no relay for Teams.
@@ -717,7 +559,175 @@ Then send `482913` to the bot from a direct chat with encryption off. `bots setu
 | `invalid-request-guard` on a Discord entry | the queue entry's `error.kind` | Discord refused 1,000 calls in 10 minutes, so every call is held until the window moves on. The entry is retried after the wait it carries. Look for a bad token or a chat the bot cannot post in |
 | `queueDepth` grows in `bots channel list` | the channel row | The transport is down or rate limited. `bots channel drain` retries due entries and exits 1 when any due entry ended `failed` or `unknown` in that pass, else 0 |
 | `waits for <key> in its chat` on `bots channel drain`, or `bots channel send` prints `queued` | the drain line, the queue entry | An earlier message to the same chat is in back-off or in flight, so this one keeps its place behind it. It goes once the earlier one is delivered, failed or unknown. With no listener running, run `bots channel drain` after the wait. Section 1 under Pacing and Order |
-| `dead <channel> <count>` in `bots channel list` | the dead line | That many sends on the channel may not have arrived. `bots channel dead` lists them; resend or dismiss each. Section 1 under Dead Letters |
+| `dead <channel> <count>` in `bots channel list` | the dead line | That many sends on the channel may not have arrived. `bots channel dead` lists them; resend or dismiss each. Section 17 under Dead Letters |
 | `listener <channel> down` in `bots channel list` | the listener line | No listener holds that channel's lease. Run `bots channel listen <channel>` by hand, or install the kept-alive job with `bots schedule install listen:<channel>` and lift its first-install hold with `bots enable listen:<channel>` |
 | `held <channel> <conversation> <count>` above 0 in `bots channel list` | the held line | That chat holds a prompt that waits for an answer. Answer it from the chat or on the host with `bots answer` |
 | A prompt sits `queued` with no `listen` running | the queue folder | `bots channel listen <channel>` drains its own channel after every inbound turn and on a 60 s tick, so a prompt leaves the queue while a listener runs. With no listener, run `bots channel drain` by hand, or install the channel's kept-alive listener job |
+
+---
+
+## 17. WHAT EVERY CHANNEL SHARES
+
+### Verbs, Listeners and Setup
+
+The terminal transport needs no secret and runs through `bots channel listen terminal`. `bots channel` holds the verbs `roster`, `link`, `unlink`, `list`, `listen`, `send`, `drain`, `dead`, `resend`, `dismiss` and `setup`, and `bots` means `node .skilled/bin/bots.cjs`. A secret value is never an argument: `bots secret set <name>` reads one line from stdin when stdin is not a terminal and prompts with echo off when it is.
+
+`bots channel listen <channel>` runs one transport until it is stopped. A listener that must outlive the terminal runs as a kept-alive launchd job instead: `bots schedule install listen:<channel>` installs it, held disabled until `bots enable listen:<channel>`, and `bots disable listen:<channel>` or `bots schedule uninstall listen:<channel>` stops it. The job runs `bots channel listen <channel>`, starts at login and starts again after an exit that is not 0, with at least 60 seconds between starts, so a listener that stopped on purpose stays stopped. A channel name other than telegram, slack, signal, whatsapp, ntfy, discord, teams, webpush, imessage, sms, email or matrix is refused `listen-channel-invalid`. `listen:imessage` installs only as a launchd job: on a Linux host, where the installer writes systemd units, it is refused `listen-platform-refused` and nothing is written.
+
+Signal and WhatsApp also need a second kept-alive job. `bots schedule install daemon:signal` runs `signal-cli daemon --http 127.0.0.1:8080` with no account flag, and `bots schedule install tunnel:whatsapp` runs the WhatsApp tunnel, the named `skilled-bots` tunnel by default and a quick tunnel on request. A plain install of either pins the host tool the installing shell finds on PATH, and an install with no tool, or a tunnel with no recorded kind, is refused `tool-path-invalid` or `tunnel-kind-invalid` and names `bots setup channel <channel>`. A quick tunnel gets a new hostname on every start, so it cannot back the fixed callback URL Meta posts to: installing `tunnel:whatsapp` as a quick tunnel prints one `bots: warning: a quick tunnel gets a new hostname ...` line on stderr, then installs as before with its usual output. Keep the quick tunnel for a diagnostic run and the named tunnel for the kept-alive job.
+
+`bots setup channel <channel>` walks one channel from nothing to a linked chat: it prints the channel's step sheet, installs a missing `signal-cli` or `cloudflared` with brew, stores the secrets with echo off, writes the channel config, probes the provider, adds the operator as the first roster owner, installs and enables the channel's jobs and links the chat. Every brew install and launchd job waits for one typed yes, so there is no `--yes` flag, and a rerun re-checks every step from the top and resumes at the first that is not done. `--check` prints `<id> <state>` per step and changes nothing, and `--check --json` prints the same as one document. `--remove` reverses the steps setup itself did. On WhatsApp it also generates the verify token, which it prints once, runs the handshake on loopback and, when `--hostname` names the public host, through the tunnel, and prints the callback URL to enter in the Meta app. Progress sits in `setup.json` under the identity's state folder, which holds secret names and never a value. The step sheets under [`assets/channels/`](../../assets/channels/) hold the lines only the operator can follow, and sections 4 to 15 are the same walk by hand.
+
+### What a Chat Sees
+
+A message that starts a run is answered once with `Received, run started.` before the run's own reply, so the person knows it arrived. Telegram also shows its typing action once and Signal sends one typing indicator. Slack has no bot typing method and WhatsApp's typing indicator would mark the message read, so neither sends one.
+
+A link completed from a group carries one warning line after the link reply, that a prompt sent to a group cannot be answered there. Every transport passes whether a chat is a group, so the line is wired, but group messages are dropped before pairing, so today no reply carries it.
+
+A prompt answered on a channel whose `CAPABILITY_MATRIX` row declares edit (Telegram, Slack, Discord, Teams or Matrix) is rewritten in place, from the chat or from the host, so its last message ends with one line such as `Answered merge by ada from the terminal.` and its buttons go away. Every other channel declares no edit, so its prompts stay as sent. On Slack a run's later messages, such as the receipt of an answer, post in the thread of the run's first message. The `Received, run started.` line and the outcome of a resumed run post as new messages.
+
+A prompt is held by the chat it reached first. A button pressed in a chat that does not hold it answers nothing and gets `This prompt is open in telegram, so this press was not recorded. Answer it there.`, naming the channel of the first holder, or `another telegram chat` when that holder is a different chat on the same channel. Once the holding chat's entry is gone, as it is when the send to that chat failed for good, a press in another chat answers the item as usual.
+
+A prompt that holds several questions shows every question with the options and descriptions under each option. It holds no prompt a chat can answer and its buttons and numbered choices offer nothing to press or type. A reply there gets `Open the app to answer these questions.` and stores no answer. A bare number never answers its first question by accident. The whole set is answered on the review screen in the app or with `bots answer <item> --answers <json>` on the host. A secret in any question or option or description or split over two of them withholds the whole prompt from every chat and no send happens there.
+
+A photo, a file, a voice note or another attachment sent to Telegram, Slack, WhatsApp, Discord or Matrix is not taken. The first one a linked chat sends gets `Attachments are not supported yet. Send the message as text.`, and every later one in that chat is dropped without a reply. A chat with no link gets no reply, as an unlinked press gets none.
+
+### Escalation to More Chats
+
+A bot can let an unanswered question reach its other chats one at a time with `escalateAfter` in its `delivery` block, a whole number of minutes or hours from `1m` to `24h`:
+
+```yaml
+delivery:
+  targets: [telegram:81234567, slack:C0123ABC, ntfy:skilled-alerts]
+  escalateAfter: 10m
+```
+
+With it set, the question goes at once to the first target that can hold a prompt, and to any notify-only target listed before it. Each later target waits its turn: 10 minutes after the first chat is sent the prompt, with no answer, the next one is reached, and 10 minutes after that the one after it, in the order the list names them. The delivery of the question also sets a deadline, 10 minutes after the run parked it: a first chat whose prompt has not gone out by then, because its listener is down, it has no transport or it waits behind a stuck message, holds no one back, and the next target is reached on that deadline. When the first chat's prompt then goes out late, that chat holds the prompt too and the clock keeps running from the step already taken. After a long gap with no drain, such as a host that was off, the deadline has already passed, so the first and the second chat can be sent in the same pass; that is by design, because reaching someone matters more than the spacing. A listener checks once a minute, so a target is reached within a minute of its turn. A chat reached this way holds the prompt as well, so its buttons and its typed replies answer it. An ntfy target whose reply topic is not linked only notifies: it is sent its one-line notice at its turn and never holds the prompt. Once `bots channel link ntfy` linked its reply topic, an ntfy target holds the prompt like a chat and its buttons answer it. A chat whose channel tier lacks the answer verb is skipped, and the next target is reached in the same step. A channel already told about the run in another chat is skipped too, because a run sends each channel one notice.
+
+Escalation never widens who may approve. Every answer still passes the roster check and the per-item lock, and the first answer wins. Every other chat escalation involved is then told once how the prompt was answered: a holder whose prompt went out on a channel that declares edit is rewritten in place as above, and any other chat is sent one note such as `Prompt <item> was answered via telegram: Answered merge by ada.` That includes a chat escalation had queued the prompt for but not sent it yet: its queued prompt is ended as failed with `item-answered` and it gets the note instead, so no chat is shown live choices for an answered item. An answer given on the host stops the escalation and tells the chats the same way on the next drain pass, naming `the terminal`. Each chat is told once, even after retention clears the queue entries. The chat that answered, and any chat on its channel, learns from its own reply instead. A send that fails for good drops only that chat's hold. Once no chat holds the prompt, the next target is due at once, and the item stays open to answer on the host. While a target waits, the run's record shows it `not-attempted` with the evidence `escalation-waiting`, until its own send records its outcome. A target whose queued prompt was ended because the item was answered first, the first chat included, shows `not-attempted` with `escalation-cancelled: item-answered` instead.
+
+Without `escalateAfter` nothing changes: every chat target is sent the question at once and the first chat it reaches holds it.
+
+### Pacing and Order
+
+Each transport spaces its posts to one chat by the `minIntervalMs` its descriptor declares: Telegram 1 s in a chat and 3 s in a group (20 a minute), Slack 1 s in any channel. Signal and WhatsApp declare 0 because their providers publish no per-chat figure, and Matrix declares 0 because each homeserver sets its own limit and answers a 429 with the wait. The spacing covers the chunks of one long message and the next message to the same chat, while another chat never waits. It is kept in memory, so two processes sending to one chat are not spaced against each other.
+
+A chat also keeps its order. `bots channel drain` tries each chat's entries oldest first, and while an earlier entry of a chat is in flight or in back-off it leaves every later entry of that chat queued with the note `waits for <key> in its chat`. It sends them in order once the earlier one is delivered, failed or unknown. `bots channel send` drains the chat it sends to the same way, so a manual message goes after any earlier message of that chat whose wait has run out, and stays queued behind one still in back-off. A run's first message therefore stays the parent of the thread its later messages post in.
+
+A chat waits at most the back-off ladder for one head, 5, 25, 120 and 600 s over five attempts, or the wait the provider itself asks for when that is longer, up to one hour: a send whose asked wait is past that ceiling ends `failed` with `retry-after-too-long` instead of waiting, so the chat behind it goes at once and the entry waits in `bots channel dead` for a resend or a dismiss. A head whose drain stopped mid-send is ended `unknown` by the next drain, once its process is gone or its claim is older than 15 minutes on the wall clock, and it is never resent because it may have landed. A drain stamps its claim when it takes it and again every minute while the send runs, so a live send of any length never looks stopped. Fifteen minutes covers the 30 s send timeout plus the pacing wait for each chunk of a message of more than 25 chunks. A prompt the drain cannot index this pass, for example because its item is gone, holds nothing, so the next message of its chat can go first. A WhatsApp `131056` (the pair rate limit for one recipient) is `pair-rate-limited` and backs off that chat's entry only, while every other chat keeps draining. A hit on a later part of a long message backs off the same way, and the retry starts at that part, as Long Messages below describes.
+
+### Long Messages
+
+A message longer than one post is cut into parts, and the queue entry keeps a part cursor: each part's text, its state (`queued`, `sending`, `delivered` or `unknown`) and the platform id it produced. The first send records the transport's own cut, and each part is written to the entry as it lands, before the next part goes out. A send that stops part way therefore resumes at the first part that did not land and never posts a landed part again. The entry's `platformMessageIds` is the list of every landed part's id in order, so its first id, the first part's, stays the parent of the run's thread.
+
+How a failure on part 3 of a five-part message ends depends on what failed:
+
+| Failure on part 3 | Entry | Part 3 | The next drain |
+|-------------------|-------|--------|----------------|
+| Offline, a pre-connect cause code | `queued`, attempt count unchanged | `queued` | Posts parts 3 to 5 |
+| A rate limit | `queued`, after the back-off | `queued` | Posts parts 3 to 5 once the wait has run out |
+| Uncertain: a timeout, a server error or a dropped socket | `unknown` | `unknown` | Posts nothing. Parts 1 and 2 stay recorded as landed. On Matrix the entry is `queued` instead, after the back-off, because the retry carries part 3's own transaction id and the homeserver answers it with the event it already posted. It ends `unknown`, never `failed`, if the tries run out, a later try is refused, or the retry falls outside 10 minutes or a token change |
+| A refusal that sent nothing | `failed` | `queued` | Posts nothing |
+
+A drain that stops between two parts leaves the landed parts recorded and the next part marked `sending`. The next drain ends that part and the entry `unknown`, because the part may have gone out, and posts nothing again. An edit is always one part.
+
+An entry written before parts existed is read as one part holding the whole text, and its file is left as it is until its state next moves. Such an entry still `queued` has never had a chunk land, so its first send cuts it into parts as usual.
+
+A listener loads the runtime once when it starts, so restart every `bots channel listen` job after upgrading to this format, or it keeps reading the new entries with the old code. Before reverting to a version without parts, stop the drain and listener jobs. The older code refuses an entry in this format, so such an entry is neither sent nor pruned, a later message of its chat can overtake it and its run's thread can break. Decide each leftover file by hand: one whose parts are all `queued` can be sent again, and one with any `delivered` part must not be, because those parts already arrived.
+
+### Rich Parts and the Degradation Ladder
+
+A queue entry can carry one rich part: buttons, Markdown or a file. Every rich part carries a fallback text, and the queue refuses one without it with `queue-fallback-missing`, so the bottom rung of its ladder always has something to send. The drain sends the best rung the channel shows and records it on each part as `form`:
+
+| Rich part | Rungs, best first | What decides the rung |
+|-----------|-------------------|-----------------------|
+| Buttons | `buttons`, `numbered`, `code` | Buttons where the channel draws them for this prompt: it declares buttons, the prompt has no more choices than it draws (Discord 25) and every drawn label fits its cap (Slack 75, Discord 80). Else `numbered` where a chat can type a reply: the fallback text, which lists the choices by number or as YES and NO, and a typed number answers either. Else `code`: the fallback plus a line naming `bots answer <item>` on the host |
+| Markdown | `markdown`, `plain` | Telegram renders it in its HTML parse mode, Slack as mrkdwn and Discord as written. Every other channel gets the fallback as plain text |
+| File | `upload`, `link` | Telegram uploads it with `sendDocument` up to 50 MB and Slack with its three-step external upload up to 1 GB. Every other channel, and a file over the cap or gone, gets the fallback, which names the link or host path |
+
+A rung goes out once more in the same pass as its fallback only when the platform's answer proves nothing was posted, for a reason the form can cause, and none of the entry's parts landed yet. Each transport keeps its own list of such answers. On Telegram it is a 400 whose description names the markup, the keyboard or the length, and any refused upload. On Slack it is an error code such as `invalid_blocks`, `invalid_arguments`, `too_many_attachments`, `msg_too_long` or `missing_scope`. On Discord it is a 400 with code 50035, an invalid form body, on Teams a 400 whose JSON body carries the Bot Connector's error code, never a proxy's page, and on ntfy a 400. Web push carries its buttons inside an encrypted payload that no push service reads, so it keeps no list. Email keeps none either: its buttons rung is the numbered choices and the reply reference in the mail itself, an SMTP refusal never proves the form caused it, and its numbered rung would carry no reference to answer by, so a refused prompt mail ends `failed` and no second mail follows. The other channels send no rich form. Every other answer, however final it looks, never sends a second message: a 5xx, a timeout, a dropped connection, a rate limit, Slack's `internal_error`, `fatal_error`, `request_timeout` and `service_unavailable`, and any code the transport does not know read as a send that may have landed or is due a retry, and keep their rows in the Long Messages table. Once a part landed, a later refused part ends the entry `failed` with the landed parts on record, so the chat never shows the same content twice. The fallback is on record as posting before it posts, so a drain that stops mid-send leaves a receipt that names it. On Telegram a Markdown chunk the provider cannot parse is sent again as plain text by the transport itself, and only that part's `form` reads `plain`. A part with no `form`, written before forms were recorded, reads as `plain`.
+
+A prompt a parked run sends to a buttons channel is queued with its text form as the fallback, and so is an escalation target that draws buttons. A prompt for a text channel is queued in its text form already and carries no rich part. An answered prompt that fell to its text form is rewritten from that text, so the rewrite matches what the chat holds.
+
+A file part must name a regular file inside the identity's attachments folder, `<identity>/channels/attachments/`, or inside a root the caller passes. Nothing else in the state root is ever sent, so the secret vault, the queue and the approval index stay out of reach even when a caller names the state root itself. The path itself must not be a symbolic link, and its resolved path must still lie inside an allowed folder. The attachments folder counts only when no folder from the state root down to it, the attachments folder included, is a link, and a file with a second hard link is refused, so neither can name a vault file from inside the folder. The queue checks it when the part is queued. The transport checks it again, opens the file once without following a link, checks the size cap on that descriptor and reads at most that many bytes. A path outside is refused `queue-file-refused` at the queue and `file-path-refused` at the transport, and the transport's refusal sends the link instead.
+
+An upload gets the send timeout plus one second for every 256 KiB, about 2 Mbit/s, so a 50 MB Telegram document has about 230 seconds and a 1 GB Slack file about 68 minutes. A Slack upload that fails or times out before the share step has shown nothing in the chat, so the part goes out as its link at once rather than spending its attempts. A Telegram upload and a Slack share that fail in a way that may have reached the platform end `unknown` and are never uploaded again. Their link follows as a message of its own, under the key `uploadlink-<key>`, also when a drain stopped mid-upload and the next drain finds the entry still posting, which opens with a line saying the file may already be in the chat. On Telegram, a part whose text is longer than the 1,024-character caption sends the rest as messages after the document. A Slack file part's receipt is the share's message ts, so a later reply threads under the file.
+
+### Threads
+
+Each transport declares one thread model in its descriptor, and a delivery target names a thread only on a channel whose model keeps one:
+
+| Model | Channels | Where a run's reply goes |
+|-------|----------|--------------------------|
+| `native-thread` | Slack | Under the run's first message, or in the thread the run was started from |
+| `forum-topic` | Telegram | In the forum topic the run was started from |
+| `reply-quote` | None yet | A reply that quotes the message it answers |
+| `none` | Terminal, Signal, WhatsApp, ntfy, Discord, Teams, web push, iMessage, SMS, email and Matrix | In the chat itself |
+
+### What the State Keeps
+
+Each tick of `bots channel listen <channel>` sweeps that channel's own state after its drain pass, so the queue and the seen records stay bounded:
+
+| State | Kept for | Why |
+|-------|----------|-----|
+| A queue entry that ended `delivered`, `failed` or `unknown` | 14 days after its last move | Recent outcomes stay readable. An entry still `queued` or `sending` is never deleted, whatever its age, and neither is a dead letter until you dismiss or resend it. The 14 days then count from that close |
+| A Telegram seen record | 26 hours | Telegram keeps an undelivered update for at most 24 hours, and the record outlives that by a 2-hour margin |
+| A WhatsApp seen record | 38 hours | Meta retries a webhook over 36 hours, plus the same margin |
+| A Slack, Signal, Discord, Teams, email or Matrix seen record | 7 days plus the margin | None of them documents a redelivery window, and a Discord resume replays what a dropped socket missed, so the record is kept a week until a source gives one |
+| An iMessage seen record | 3 hours | Messages keeps a row for an hour at most, plus the 2-hour margin: the database never redelivers, so the record only covers a stop between taking a row and saving the cursor |
+| An SMS seen record | For good | A Twilio signature carries no timestamp, so the seen record is the only thing that keeps a replayed signed request from answering a later prompt |
+
+The windows come from `CHANNEL_DESCRIPTORS[*].redeliveryWindowMs`, and each is kept past its provider's window plus the two-hour seen margin.
+
+A seen record is what makes a redelivered message a duplicate, so each is kept past its provider's window and a deleted record can no longer meet a redelivery. Conversations are not swept here.
+
+### Dead Letters
+
+A dead letter is a send that may not have arrived: an entry that ended `unknown` or `failed` and that you have not closed yet. A queued prompt ended `failed` with `item-answered`, because its item was answered first, is no dead letter. If a try of that prompt may already have landed, as a Matrix retry may, it ends `unknown` with `item-answered` instead, and its run row reads `unknown`. Nothing resends a dead letter on its own, because a part that may have landed is never posted again by the runtime.
+
+```text
+$ bots channel dead
+send-3f2a... telegram 81234567 unknown age 2h0m landed 1/3 (Telegram sendMessage failed: socket hang up)
+bots: resend one with bots channel resend <key>, or close it with bots channel dismiss <key>
+$ bots channel resend send-3f2a...
+bots: send-3f2a... to telegram 81234567 is unknown: Telegram sendMessage failed: socket hang up
+bots: parts 1 of 3 landed
+bots: part 2 may have landed too
+bots: a resend posts the whole message again under a new key, so a part that landed arrives twice
+Type yes to resend it: yes
+bots: channel telegram: send-3f2a... resent as resend-9c1e...; it goes out on the next drain
+$ bots channel dismiss send-77b0...
+bots: channel telegram: send-77b0... dismissed
+```
+
+| Verb | What it does |
+|------|--------------|
+| `bots channel dead [--json]` | Lists every dead letter, oldest first, with its key, channel, chat, state, age since its last move, the parts on record as landed out of all parts, and why it stopped. `--json` prints `{ "version": 1, "deadLetters": [...] }`, each with `key`, `channel`, `conversationId`, `chatThreadId`, `state`, `enqueuedAt`, `updatedAt`, `ageSeconds`, `partCount`, `landedParts`, `runId`, `itemId`, `error` and `mayHaveLanded`. `mayHaveLanded` is true when an earlier try of the entry may have landed, read from the entry and never from its error, and the text line then says `may have landed`. It writes nothing, so a bot run may call it |
+| `bots channel resend <key>` | Shows what landed and asks a typed yes. On yes it queues the whole message again under a new key, `resend-` plus a hash of the old key, and closes the old entry with `resentAs` naming the new one. The new entry goes out on the listener's next tick or the next `bots channel drain`. A file part is resent as its fallback text, the one that names the link, and is never uploaded again. A prompt whose item is no longer open is refused with `queue-item-closed`. An entry whose earlier try may have landed says so before the typed yes, and the runtime refuses its resend with `queue-may-have-landed` unless that was shown |
+| `bots channel dismiss <key>` | Closes the entry without sending anything, so it leaves the list |
+| `bots channel dismiss --older-than <age>` | Closes every dead letter that last moved at least that long ago (`30m`, `12h`, `7d`), after a typed yes that names how many and the oldest. Only the entries that prompt counted are closed, so one that crosses the age while you read it stays open. One a drain or a reconcile holds at that moment stays open and is named, and the verb then exits 1 |
+
+The text list prints the oldest 50 and a line naming how many newer ones it left out; `--json` carries every one. A dead letter stays on disk until it is closed, so a pile left by a removed chat or a revoked credential grows until you close it with `--older-than`.
+
+Both close verbs refuse an entry that is no dead letter with `queue-not-dead-letter` and exit 4, and refuse an entry a drain or a reconcile holds at that moment with `queue-entry-busy`. The run's delivery row in `bots status` keeps the outcome the send ended with. A resend that is delivered updates that row.
+
+**Reconcile.** A listener whose provider can look a send up by the key the runtime posted it with asks about each `unknown` entry of its channel, at most every 5 minutes, once the entry has stood still for 2 minutes and for up to 24 hours after. It asks about the part that may have landed, only in the chat and thread the drain recorded on that part when it went out; a part written before that record existed is left as it is. Lookups run apart from the listener's drain, and one pass stops starting lookups after 60 seconds, so a slow provider never holds a chat's replies. An entry that moved during its lookup, for example under a platform failure report, keeps that move. An entry whose earlier try may have landed is never moved to not sent, because that try went out under a key the lookup does not search. The entry moves only on a definite answer:
+
+| The provider says | Entry | The dead-letter view |
+|-------------------|-------|----------------------|
+| It holds the part, and no later part is left | `delivered`, with the part's id recorded | Leaves the list |
+| It holds the part, and later parts were never posted | `failed`, `reconcile-incomplete` | Stays, with that part counted as landed |
+| It holds no such part, and can prove the part never existed | `failed`, `reconcile-not-sent` | Stays, ready to resend. No current provider gives this answer |
+| It cannot tell, or the lookup fails | `unknown`, unchanged | Stays |
+
+Reconcile never posts anything. Which providers answer:
+
+| Channel | Lookup |
+|---------|--------|
+| Slack | Sent only. Every posted part carries message metadata of type `skilled_bots_send` naming its key and part, and reconcile reads `conversations.history`, or `conversations.replies` for a part posted in a thread, from 10 minutes before the entry was queued, the clock skew it allows. A match settles the part as landed. No match stays unresolved, never not sent, because a post a person deleted and a host clock further ahead than the skew look the same as a post that never went. A read refused for scope, a body with no message list, or a history longer than 5 pages of 200 messages stays unresolved too. It needs the `channels:history` or `im:history` scope the chat already needs. If the workspace refuses message metadata (an error naming `metadata`), the post goes again once without it, the workspace is recorded in `channels/slack-no-metadata-<secret>.json`, every later post goes without metadata, and every lookup in that workspace stays unresolved. `bots channel list` and the doctor name the file; once the Slack app accepts metadata, delete it. If that record cannot be written, the refused post ends `failed` with `slack-metadata-flag-unwritable`, because nothing was posted |
+| WhatsApp | No lookup. A status webhook that reports a part `failed` after it was posted fails the entry, an `unknown` one included, and names that part, which no longer counts as landed |
+| Telegram, Signal, ntfy, Discord, Teams, web push, iMessage, SMS, email and Matrix | No lookup by a client id, so an `unknown` entry waits for you |
+
+### What `bots channel list` Shows
+
+`bots channel list` prints one row per configured channel, then a `listener <channel> up since <instant>` or `listener <channel> down` line for it. After the rows it prints one `held <channel> <conversation> <count>` line per chat holding a prompt, where a prompt several chats hold counts once in each, then one `window whatsapp <chatId> open until <instant>`, `window whatsapp <chatId> closed since <instant>` or `window whatsapp <chatId> unknown` line per linked WhatsApp chat, then one `notApprover <actor> <count>` line per actor a chat refused, then one `dead <channel> <count>` line per channel that has a dead letter, then one `slack-no-metadata <secret> since <instant>` line per Slack workspace recorded as refusing message metadata, naming the file to delete once the app accepts it. `--json` carries `held`, `listener` and `listenerSince` on each row, a top-level `notApprover` list of `actor`, `failures` and `lastAttemptAt`, a top-level `windows` list of `channel`, `chatId`, `state`, `until` and `since`, and, only while a dead letter exists, a top-level `dead` list of `channel` and `count`, and, only while a workspace is recorded, a top-level `slackNoMetadata` list of `secret`, `since`, `error` and `file`. The doctor warns when one channel holds 500 or more dead letters, because every drain pass reads every queue file.

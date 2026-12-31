@@ -1,7 +1,7 @@
 ---
 title: "CU-025 -- Complete Task with Note"
 description: "This scenario validates Complete Task with Note for `CU-025`. Objective: Verify `cupt done TASK_ID --note text` marks task complete AND adds comment in o."
-version: 1.0.0.6
+version: 1.0.1.0
 ---
 
 # CU-025 -- Complete Task with Note
@@ -52,7 +52,7 @@ PRE: Use a throwaway test task only.
 | File | Role |
 |------|------|
 | [`manual-testing-playbook.md`](../../manual-testing-playbook/manual-testing-playbook.md) | Root directory and scenario summary |
-| [`../../feature-catalog/cupt-task-completion/complete-with-note.md`](../../feature-catalog/cupt-task-completion/complete-with-note.md) | Feature catalog source |
+| [Complete with note](../../references/feature-catalog-cupt-task-completion.md#complete-with-note) | Feature catalog source |
 
 ### Implementation And Test Anchors
 

@@ -1,7 +1,7 @@
 ---
 title: "DRV-020 -- Dimension coverage convergence signal"
 description: "Verify the dimension coverage signal (weight 0.45) requires every configured dimension (the four by default) plus minStabilizationPasses >= 1 before contributing to convergence."
-version: 1.11.3.0
+version: 1.11.4.0
 ---
 
 # DRV-020 -- Dimension coverage convergence signal
@@ -65,7 +65,7 @@ Privilege the convergence reference for the signal formula and use the strategy 
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page, integrated review protocol, and scenario summary |
-| `feature-catalog/` | No dedicated feature catalog exists yet for `deep-review`, use the live docs below as the implementation contract |
+| `references/feature-catalog.md` | No dedicated feature catalog exists yet for `deep-review`, use the live docs below as the implementation contract |
 
 ### IMPLEMENTATION AND RUNTIME ANCHORS
 
@@ -85,4 +85,4 @@ Privilege the convergence reference for the signal formula and use the strategy 
 - Playbook ID: DRV-020
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `convergence-and-recovery/dimension-coverage-convergence-signal.md`
-- Feature catalog status: `feature-catalog/` exists under `.skilled/skills/system-deep-loop/deep-review/`; this scenario does not currently cite a specific catalog entry.
+- Feature catalog status: `references/feature-catalog.md` exists under `.skilled/skills/system-deep-loop/deep-review/`; this scenario does not currently cite a specific catalog entry.

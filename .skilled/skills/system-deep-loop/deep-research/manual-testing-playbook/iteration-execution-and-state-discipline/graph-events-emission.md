@@ -1,7 +1,7 @@
 ---
 title: "DR-029 -- Research iterations emit flat graphEvents"
 description: "Verify that research iteration records carry a graphEvents array using the current flat type-based schema (`question`, `finding`, `source`, `edge`)."
-version: 1.14.0.15
+version: 1.14.1.0
 ---
 
 # DR-029 -- Research iterations emit flat graphEvents
@@ -85,4 +85,4 @@ Privilege `references/state/state-format.md` for the payload contract, `referenc
 - Playbook ID: DR-029
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `iteration-execution-and-state-discipline/graph-events-emission.md`
-- Feature catalog status: `feature-catalog/` exists under `.skilled/skills/system-deep-loop/deep-research/`; this scenario does not currently cite a specific catalog entry.
+- Feature catalog status: `references/feature-catalog.md` exists under `.skilled/skills/system-deep-loop/deep-research/`; this scenario does not currently cite a specific catalog entry.

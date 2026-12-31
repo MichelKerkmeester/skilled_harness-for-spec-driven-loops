@@ -1,7 +1,7 @@
 ---
 title: "481 -- Authoring card loaded by five intents"
 description: "This scenario validates that the PLAN, IMPLEMENT, INTAKE, TEMPLATE_AUTHORING and WRITE intents load the authoring card and leave the long guide on demand."
-version: 1.0.6.0
+version: 1.0.7.0
 id: template-authoring-authoring-card-router-intents
 ---
 
@@ -89,7 +89,7 @@ A `4` on step 1 means one intent block still points elsewhere, so read the five 
 ## 4. SOURCE FILES
 
 - Root playbook: [manual-testing-playbook.md](../manual-testing-playbook.md)
-- Feature catalog: [spec-authoring-card.md](../../feature-catalog/tooling-and-scripts/spec-authoring-card.md)
+- Feature catalog: [Spec authoring card](../../references/feature-catalog-tooling-and-scripts-templates-and-frontmatter.md#spec-authoring-card)
 - Implementation: [ROUTER.md](../../ROUTER.md) §3 MACHINE ROUTER
 
 Provenance: manual only - awk over the five intent blocks in .skilled/skills/system-spec-kit/ROUTER.md §3

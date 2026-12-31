@@ -1,7 +1,7 @@
 ---
 title: "428 -- CLI Warm-Only No-Spawn Behavior"
 description: "Manual check that a --warm-only CLI call against an absent daemon socket exits 75 with a backend-unavailable error and never cold-spawns a launcher or daemon."
-version: 2.0.3.0
+version: 2.0.4.0
 id: tooling-and-scripts-cli-warm-only-no-spawn
 expected_workflow_mode: UNKNOWN
 expected_leaf_resources: []
@@ -85,7 +85,7 @@ An exit 0 means the call reached a daemon — check that `SPECKIT_IPC_SOCKET_DIR
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| `../../feature-catalog/tooling-and-scripts/cli-runtime-warm-only-fallbacks.md` | Feature-catalog source for the warm-only contract |
+| `../../references/feature-catalog-tooling-and-scripts-runtime-services.md#cli-hook-fallbacks-and-plugin-bridges` | Feature-catalog source for the warm-only contract |
 
 ### Implementation And Test Anchors
 

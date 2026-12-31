@@ -1,7 +1,7 @@
 ---
 title: "BOT-261 -- A workflow file passes the checker and a cycle is refused"
 description: "This scenario validates bot authoring for `BOT-261`. It focuses on the checker passing a workflow file whose steps name parsed bots, and refusing one whose needs form a cycle."
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # BOT-261 -- A workflow file passes the checker and a cycle is refused
@@ -99,7 +99,7 @@ The full output of both checker runs with their `exit=` lines, and the two workf
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `bot-authoring/workflow-file-check.md` | Canonical per-feature execution contract |
-| [../../feature-catalog/definition/workflow-file.md](../../feature-catalog/definition/workflow-file.md) | Feature-catalog source describing the implementation contract |
+| [Workflow file](../../references/feature-catalog-definition.md#workflow-file) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

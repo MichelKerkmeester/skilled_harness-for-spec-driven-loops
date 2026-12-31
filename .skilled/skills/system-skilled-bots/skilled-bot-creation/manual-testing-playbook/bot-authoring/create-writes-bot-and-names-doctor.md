@@ -1,7 +1,7 @@
 ---
 title: "BOT-262 -- The create mode writes a bot and names /doctor:bots"
 description: "This scenario validates bot authoring for `BOT-262`. It focuses on a conversation in which the create mode writes a BOT.md from the template and hands the check to /doctor:bots, because it runs no checker itself."
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # BOT-262 -- The create mode writes a bot and names /doctor:bots
@@ -107,7 +107,7 @@ The conversation above, the full checker output with its `exit=` line, and the l
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `bot-authoring/create-writes-bot-and-names-doctor.md` | Canonical per-feature execution contract |
-| [../../feature-catalog/definition/bot-definition-contract.md](../../feature-catalog/definition/bot-definition-contract.md) | Feature-catalog source describing the implementation contract |
+| [BOT.md definition contract](../../references/feature-catalog-definition.md#botmd-definition-contract) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

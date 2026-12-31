@@ -1,7 +1,7 @@
 ---
 title: "AGB-010 -- Install"
 description: "This scenario validates install for `AGB-010`. Install agent-browser on this Mac through the install script of this mode."
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # AGB-010 -- Install
@@ -81,7 +81,7 @@ The install output, the version read and each exit status.
 |---|---|
 | `.skilled/skills/mcp-browser-use/mcp-agent-browser/scripts/install.sh` | Installs agent-browser on this Mac |
 | `.skilled/skills/mcp-browser-use/mcp-agent-browser/INSTALL-GUIDE.md` | The install steps and their checks |
-| `.skilled/skills/mcp-browser-use/mcp-agent-browser/feature-catalog/install-and-health/install.md` | Feature catalog entry: Install |
+| `.skilled/skills/mcp-browser-use/mcp-agent-browser/references/feature-catalog-install-and-health.md#install` | Feature catalog entry: Install |
 
 ---
 

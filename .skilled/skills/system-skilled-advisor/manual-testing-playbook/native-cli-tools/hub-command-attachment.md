@@ -1,7 +1,7 @@
 ---
 title: "NC-011 Hub Recommendation Names Its Slash Command"
 description: "Manual validation that advisor_recommend adds the routed mode's slash command to a hub recommendation, holds a deep-loop command back until the prompt asks for the loop itself and does not report a command row and its owner as a tie."
-version: 1.0.3.0
+version: 1.0.4.0
 id: NC-011
 category: native_cli_tools
 stage: routing
@@ -119,8 +119,8 @@ The scores can move after an index rebuild. The commands, the routes and the `am
 | `.skilled/skills/system-skilled-advisor/runtime/lib/scorer/ambiguity.ts` | Keeps a command row and its owner out of the same tie |
 | `.skilled/skills/system-skilled-advisor/runtime/tests/command-attach.vitest.ts` | Unit tests for the table and the loop-request gate |
 | `.skilled/skills/system-skilled-advisor/runtime/tests/scorer/same-owner-ambiguity.vitest.ts` | Unit tests for the same-owner tie rule |
-| [`advisor-recommend.md`](../../feature-catalog/cli-surface/advisor-recommend.md) | Feature catalog entry for `advisor_recommend` |
-| [`ambiguity.md`](../../feature-catalog/scorer-fusion/ambiguity.md) | Feature catalog entry for the ambiguity window |
+| [advisor_recommend Command](../../references/feature-catalog-cli-surface-advisor-recommend.md#advisor_recommend-command) | Feature catalog entry for `advisor_recommend` |
+| [Top-2 Ambiguity Window](../../references/feature-catalog-scorer-fusion.md#top-2-ambiguity-window) | Feature catalog entry for the ambiguity window |
 
 ---
 

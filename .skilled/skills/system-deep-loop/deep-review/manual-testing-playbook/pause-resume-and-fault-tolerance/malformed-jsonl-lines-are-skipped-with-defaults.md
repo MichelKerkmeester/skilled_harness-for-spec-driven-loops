@@ -1,7 +1,7 @@
 ---
 title: "DRV-023 -- Malformed JSONL lines are skipped with defaults"
 description: "Verify that malformed JSONL lines in the review state log are skipped gracefully with sensible defaults applied."
-version: 1.11.1.0
+version: 1.11.2.0
 ---
 
 # DRV-023 -- Malformed JSONL lines are skipped with defaults
@@ -65,7 +65,7 @@ Privilege the state format reference for JSONL schema rules and the convergence 
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page, integrated review protocol, and scenario summary |
-| `feature-catalog/` | No dedicated feature catalog exists yet for `deep-review`, use the live docs below as the implementation contract |
+| `references/feature-catalog.md` | No dedicated feature catalog exists yet for `deep-review`, use the live docs below as the implementation contract |
 
 ### IMPLEMENTATION AND RUNTIME ANCHORS
 
@@ -86,4 +86,4 @@ Privilege the state format reference for JSONL schema rules and the convergence 
 - Playbook ID: DRV-023
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `pause-resume-and-fault-tolerance/malformed-jsonl-lines-are-skipped-with-defaults.md`
-- Feature catalog status: `feature-catalog/` exists under `.skilled/skills/system-deep-loop/deep-review/`; this scenario does not currently cite a specific catalog entry.
+- Feature catalog status: `references/feature-catalog.md` exists under `.skilled/skills/system-deep-loop/deep-review/`; this scenario does not currently cite a specific catalog entry.

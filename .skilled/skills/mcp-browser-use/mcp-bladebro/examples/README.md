@@ -5,7 +5,7 @@ trigger_phrases:
   - "bladebro examples"
   - "bladebro example scripts"
   - "bladebro workflow scripts"
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # Bladebro - Example Scripts
@@ -127,5 +127,5 @@ A screenshot counts only when the file exists, is non-empty and starts with the 
 - [`../SKILL.md`](../SKILL.md): the lane rule, the browser lanes and the safety rules
 - [`../references/cli-reference.md`](../references/cli-reference.md): the five tools, the output envelope and configuration
 - [`../references/browser-lanes.md`](../references/browser-lanes.md): the agent browser and the `rb` lanes, including attach
-- [`../feature-catalog/feature-catalog.md`](../feature-catalog/feature-catalog.md): the current capability inventory
+- [`../references/feature-catalog.md`](../references/feature-catalog.md): the current capability inventory
 - [`../scripts/doctor.sh`](../scripts/doctor.sh): read-only diagnostics, including the MCP stdio handshake

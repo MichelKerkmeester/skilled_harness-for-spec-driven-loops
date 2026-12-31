@@ -2,7 +2,7 @@
 name: skilled-bot-creation
 description: "Create mode of system-skilled-bots: write or edit a BOT.md from the template or a recipe. /doctor:bots runs the definition check."
 allowed-tools: [Read, Write, Edit, Grep, Glob]
-version: 1.1.0.0
+version: 0.2.1.0
 ---
 
 # Bots Create
@@ -47,7 +47,7 @@ The machine router, its intent signals and its resource map live in
 ## 3. HOW IT WORKS
 
 1. Confirm the bot id and the target repository. The id is lowercase letters, digits and hyphens.
-2. Copy `../assets/bot-template.txt` to `bots/<id>/BOT.md`, or open the existing file, and fill the fields the request names.
+2. Use `.skilled/.bots/` in place of `bots/` when the repository keeps its bots there and has no `bots/` in its root. Copy `../assets/bot-template.txt` to `bots/<id>/BOT.md`, or open the existing file, and fill the fields the request names.
 3. With a recipe, copy `../assets/recipes/<name>/bot.txt` to a new `bots/<id>/BOT.md` instead. Fill every {{parameter}} token from the values the request names or the recipe's `recipe.json` asks for, and keep the origin comment. With `--recipes-dir <path>`, read `<path>/<name>/bot.txt` and `recipe.json` from that private folder instead, with the same checks. Stop with STATUS=FAIL, naming the path, when the folder is missing or the recipe folder is a link. Stop with STATUS=FAIL when {recipe} or {bot_id} holds anything but lowercase letters, digits and hyphens, or when a parameter value holds a line break, a double brace or a character outside letters, digits, space and . _ / * , @ + -. Name the value. Once the file is written, print the recipe's operator commands and run none of them.
 4. Write the standing instructions in the body. An empty body fails the check.
 5. Report the file path and the fields you set. Name `/doctor:bots` as the next step, which runs the definition checker read-only over the repository.

@@ -1,7 +1,7 @@
 ---
 title: "BOT-165 -- A Telegram chat addresses a bot by its alias"
 description: "This scenario proves that a Telegram line addressed `@<alias>` through the transport's own inbound path is stored and queued under the bot id, and that the drain answers it."
-version: 1.0.7.0
+version: 1.0.8.0
 ---
 
 # BOT-165 -- A Telegram chat addresses a bot by its alias
@@ -126,7 +126,7 @@ The setup and send lines, the drain line with its exit and the stored line.
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `bot-identity/telegram-alias-address.md` | Canonical per-feature execution contract |
-| [../../feature-catalog/conversations/bot-identity-and-titles.md](../../feature-catalog/conversations/bot-identity-and-titles.md) | Feature-catalog source describing the implementation contract |
+| [Bot identity and session titles](../../references/feature-catalog-conversations.md#bot-identity-and-session-titles) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

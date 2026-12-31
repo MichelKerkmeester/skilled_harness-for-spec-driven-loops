@@ -2,7 +2,7 @@
 title: "BLK-004 -- Update a block"
 description: "This scenario validates a scratch-safe block edit through the confirmed notion_update-a-block tool, then archives the scratch page as cleanup."
 stage: routing
-version: 0.1.0.0
+version: 0.1.1.0
 ---
 
 # BLK-004 -- Update a block
@@ -83,7 +83,7 @@ Capture discovery, all four schema checks, the created page ID, the appended blo
 | File | Role |
 |---|---|
 | [`../manual-testing-playbook.md`](../manual-testing-playbook.md) | Root MCP policy and scenario index |
-| [`../../feature-catalog/blocks/update-a-block.md`](../../feature-catalog/blocks/update-a-block.md) | Catalog entry for the tool under test |
+| [Update a block](../../references/feature-catalog-blocks.md#update-a-block) | Catalog entry for the tool under test |
 
 ### Implementation And Test Anchors
 

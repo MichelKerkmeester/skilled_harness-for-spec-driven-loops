@@ -2,7 +2,7 @@
 name: sk-code
 description: "Implement, debug and verify code: TypeScript, Python, shell, Rust, JSON; quality and review workflow modes with stack surface packets."
 allowed-tools: [Read, Write, Edit, Bash, Grep, Glob]
-version: 3.12.16.0
+version: 3.12.17.0
 metadata:
   family: sk-code
 ---
@@ -106,7 +106,7 @@ sk-code/
   graph-metadata.json    # the ONE advisor identity for the whole skill
   leaf-manifest.json     # typed (workflowMode, leaf) pairs the router guards validate
   changelog/             # hub release notes, one v<version>.md per hub release
-  feature-catalog/       # current-state inventory of the hub's routing capabilities
+  references/            # feature catalog: current-state inventory of the hub's routing capabilities
   manual-testing-playbook/  # routing and disambiguation scenarios for the hub
   benchmark/             # historical routing benchmark inputs and reports
   sk-code-quality/       # quality mode packet     (workflow)

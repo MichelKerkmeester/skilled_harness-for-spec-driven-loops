@@ -9,7 +9,7 @@ expected_resources:
   - references/runner-contract.md
   - scripts/quality-gate.cjs
 catalog_applicable: true
-version: 1.1.5.0
+version: 1.1.6.0
 ---
 
 # CQ-009: Untrusted Config Reads Skipped Untrusted Until The Operator Grants Trust
@@ -180,7 +180,7 @@ Command transcript from steps 1 to 5, the frontmatter block with `expected_inten
 | File | Role |
 | --- | --- |
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| Catalog: [`repository-quality-config.md`](../../../feature-catalog/quality-gate/repository-quality-config.md) | The feature catalog entry for the trust boundary and the repair line |
+| Catalog: [Repository Quality Config](../../../references/feature-catalog-quality-gate.md#repository-quality-config) | The feature catalog entry for the trust boundary and the repair line |
 
 ### Implementation And Test Anchors
 

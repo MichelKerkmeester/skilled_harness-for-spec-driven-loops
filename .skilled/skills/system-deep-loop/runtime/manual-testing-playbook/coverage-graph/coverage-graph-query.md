@@ -1,7 +1,7 @@
 ---
 title: "DLR-012 -- Coverage graph query"
 description: "Manual validation scenario for Coverage graph query in the runtime/ skill."
-version: 1.4.0.4
+version: 1.4.1.0
 ---
 
 # DLR-012 -- Coverage graph query
@@ -36,7 +36,7 @@ Graph state is the convergence evidence layer for deep-review and deep-research.
 
 - Working directory is repository root.
 - `runtime/` source tree is present.
-- Feature catalog entry exists at `feature-catalog/coverage-graph/coverage-graph-query.md`.
+- Feature catalog entry exists at `references/feature-catalog-coverage-graph.md#coverage-graph-query`.
 
 ### Prompt
 
@@ -91,7 +91,7 @@ Coverage graph query matches the documented current reality, the source anchors 
 
 - Group: Coverage graph
 - Playbook ID: DLR-012
-- Feature catalog entry: `feature-catalog/coverage-graph/coverage-graph-query.md`
+- Feature catalog entry: `references/feature-catalog-coverage-graph.md#coverage-graph-query`
 - Scenario file path: `manual-testing-playbook/coverage-graph/coverage-graph-query.md`
 - Canonical root source: `manual-testing-playbook/manual-testing-playbook.md`
 - Expected verdict mode: GREEN when current tests and source anchors agree

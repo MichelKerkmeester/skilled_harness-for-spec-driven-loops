@@ -1,7 +1,7 @@
 ---
 title: "DR-035 -- Research resource-map emission"
 description: "Verify synthesis emits research/resource-map.md from converged deltas and honors the opt-out path."
-version: 1.14.2.0
+version: 1.14.3.0
 ---
 
 # DR-035 -- Research resource-map emission
@@ -78,7 +78,7 @@ Privilege the YAML synthesis step and reducer behavior over secondary docs if th
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page, integrated research protocol, and scenario summary |
-| `feature-catalog/loop-lifecycle/resource-map-emission.md` | Matching feature entry for the convergence-time emission contract |
+| `references/feature-catalog-loop-lifecycle.md#resource-map-emission` | Matching feature entry for the convergence-time emission contract |
 
 ### IMPLEMENTATION AND RUNTIME ANCHORS
 
@@ -98,4 +98,4 @@ Privilege the YAML synthesis step and reducer behavior over secondary docs if th
 - Playbook ID: DR-035
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `synthesis-save-and-guardrails/resource-map-emission.md`
-- Feature catalog entry: `feature-catalog/loop-lifecycle/resource-map-emission.md`
+- Feature catalog entry: `references/feature-catalog-loop-lifecycle.md#resource-map-emission`

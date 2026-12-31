@@ -1,7 +1,7 @@
 ---
 title: "425 -- Orphan Sweep Stop-Hook Activation"
 description: "Manual check for the automated-test-backed Stop-hook orphan-sweep fallback that stays off by default. When the operator opts in via the environment flag, the live fallback runs the full orphan sweeper, which reaps stale MCP helpers, temp-path orphans and Swift test helper orphans."
-version: 1.6.1.0
+version: 1.6.2.0
 id: tooling-and-scripts-orphan-sweep-stop-hook-activation
 expected_workflow_mode: UNKNOWN
 expected_leaf_resources: []
@@ -99,7 +99,7 @@ If the syntax check fails, inspect the function placement and the shell quoting 
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| `../../feature-catalog/tooling-and-scripts/orphan-sweep-stop-hook-activation.md` | Feature-catalog source describing the implementation contract |
+| `../../references/feature-catalog-tooling-and-scripts-runtime-services.md#orphan-sweep-stop-hook-activation` | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

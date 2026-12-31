@@ -1,7 +1,7 @@
 ---
 title: "BOT-187 -- The chat's working line counts its run and leaves nothing of the progress behind"
 description: "This scenario proves that while a chat send is out the working line reads a moving star and `Working…` with the seconds in brackets, that the line leads to the steps with `Ctrl+T` once the page knows the run, and that no progress line reaches a notice or the transcript."
-version: 1.0.9.0
+version: 1.0.10.0
 ---
 
 # BOT-187 -- The chat's working line counts its run and leaves nothing of the progress behind
@@ -148,7 +148,7 @@ Keep `steps.txt`, `final.txt` and every line the block printed. Name the variant
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `terminal-screen/chat-send-progress.md` | Canonical per-feature execution contract |
-| [../../feature-catalog/terminal-screen/terminal-screen.md](../../feature-catalog/terminal-screen/terminal-screen.md) | Feature-catalog source describing the implementation contract |
+| [Terminal screen](../../references/feature-catalog-terminal-screen.md#terminal-screen) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

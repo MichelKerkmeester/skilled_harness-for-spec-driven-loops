@@ -1,7 +1,7 @@
 ---
 title: "AGB-009 -- MCP server"
 description: "This scenario validates mcp server for `AGB-009`. Initialize the MCP server through the wrapper and list its tools."
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # AGB-009 -- MCP server
@@ -81,7 +81,7 @@ The initialize and tools/list replies. Tool schemas hold no page data and no sec
 |---|---|
 | `.skilled/skills/mcp-browser-use/mcp-agent-browser/references/mcp-wiring.md` | How the server is wired for this hub |
 | `.skilled/skills/mcp-browser-use/mcp-agent-browser/scripts/agent-browser.sh` | Allows the mcp command through the start script |
-| `.skilled/skills/mcp-browser-use/mcp-agent-browser/feature-catalog/transport/mcp-server.md` | Feature catalog entry: MCP server |
+| `.skilled/skills/mcp-browser-use/mcp-agent-browser/references/feature-catalog.md#mcp-server` | Feature catalog entry: MCP server |
 
 ---
 

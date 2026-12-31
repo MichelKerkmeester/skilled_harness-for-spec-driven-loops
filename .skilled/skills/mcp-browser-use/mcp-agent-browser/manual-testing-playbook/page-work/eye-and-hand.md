@@ -1,7 +1,7 @@
 ---
 title: "AGB-003 -- Work by eye and hand"
 description: "This scenario validates work by eye and hand for `AGB-003`. Click the canvas Send box by a position read from a picture, drag on the canvas and type at the keyboard in two ways."
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # AGB-003 -- Work by eye and hand
@@ -98,7 +98,7 @@ The screenshot path, the viewport read, the HIT read, the drag read and the keys
 |---|---|
 | `.skilled/skills/mcp-browser-use/mcp-agent-browser/references/eye-and-hand.md` | The eye and hand workflow and its coordinate rules |
 | `.skilled/skills/mcp-browser-use/mcp-agent-browser/scripts/agent-browser.sh` | The start script every mouse command runs through |
-| `.skilled/skills/mcp-browser-use/mcp-agent-browser/feature-catalog/page-work/eye-and-hand.md` | Feature catalog entry: Work by eye and hand |
+| `.skilled/skills/mcp-browser-use/mcp-agent-browser/references/feature-catalog-page-work.md#work-by-eye-and-hand` | Feature catalog entry: Work by eye and hand |
 
 ---
 

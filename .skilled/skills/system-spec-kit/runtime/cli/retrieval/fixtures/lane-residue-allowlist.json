@@ -18,7 +18,7 @@
       "reason": "The check's own doc. It names the --socket-dir default, /tmp/system-hf-embed, the folder apply deletes the model server's files from."
     },
     {
-      "path": ".skilled/skills/mcp-tooling/mcp-click-up/feature-catalog/cupt-task-completion/auto-note.md",
+      "path": ".skilled/skills/mcp-tooling/mcp-click-up/references/feature-catalog-cupt-task-completion.md",
       "reason": "It names Ollama as a future ClickUp note provider. Not the advisor lane."
     },
     {
@@ -142,7 +142,7 @@
       "reason": "It links a spec packet whose folder path contains embedder. A spec path, not the advisor lane."
     },
     {
-      "path": ".skilled/skills/system-spec-kit/feature-catalog/tooling-and-scripts/orphan-mcp-sweeper-and-launchagent-template.md",
+      "path": ".skilled/skills/system-spec-kit/references/feature-catalog-tooling-and-scripts-runtime-services.md",
       "reason": "It documents the sweeper guard that preserves an unrelated local Ollama server, and cites a spec folder path that contains embedder. A kept guard and a spec path, not the advisor lane."
     },
     {

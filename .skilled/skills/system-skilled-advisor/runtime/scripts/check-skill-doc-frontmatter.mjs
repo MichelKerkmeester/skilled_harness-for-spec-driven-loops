@@ -10,7 +10,7 @@
 // Contract (references/assets, README.md exempt):
 //   title            non-empty
 //   description      non-empty
-//   trigger_phrases  3-8 non-empty items
+//   trigger_phrases  3-8 non-empty items, with no upper limit for a feature catalog
 //   importance_tier  a canonical value or alias from the shared list
 //   contextType      a canonical document value or alias from the shared list
 //
@@ -135,14 +135,19 @@ function parseFrontmatter(content) {
   return fields;
 }
 
-function validateBlock(fields) {
+// A catalog file carries the phrases of every feature it holds.
+function isFeatureCatalog(file) {
+  return /^feature-catalog(-.*)?\.md$/.test(basename(file).toLowerCase());
+}
+
+function validateBlock(fields, maxPhrases) {
   const problems = [];
   if (!fields.title) problems.push('title missing or empty');
   if (!fields.description) problems.push('description missing or empty');
   const phrases = fields.trigger_phrases;
   if (!Array.isArray(phrases) || phrases.length === 0) {
     problems.push('trigger_phrases missing or empty');
-  } else if (phrases.length < 3 || phrases.length > 8) {
+  } else if (phrases.length > maxPhrases || (phrases.length < 3 && maxPhrases === 8)) {
     problems.push(`trigger_phrases must have 3-8 items (found ${phrases.length})`);
   }
   if (!fields.importance_tier) {
@@ -221,7 +226,7 @@ for (const skillName of skillDirs) {
         continue;
       }
 
-      const problems = validateBlock(fields ?? {});
+      const problems = validateBlock(fields ?? {}, isFeatureCatalog(file) ? Infinity : 8);
       if (problems.length > 0) {
         failures += 1;
         process.stdout.write(`FAIL ${relPath}: ${problems.join('; ')}\n`);

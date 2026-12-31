@@ -1,0 +1,19 @@
+{
+  "specFolder": "sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/002-converter-and-clickup-pilot",
+  "description": "Phase 2: converter-and-clickup-pilot",
+  "keywords": [
+    "phase",
+    "converter-and-clickup-pilot"
+  ],
+  "lastUpdated": "2026-12-31T12:20:50.347Z",
+  "specId": "002",
+  "folderSlug": "converter-and-clickup-pilot",
+  "parentChain": [
+    "sk-doc",
+    "authoring-modes-and-playbooks",
+    "008-feature-catalog-consolidation"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

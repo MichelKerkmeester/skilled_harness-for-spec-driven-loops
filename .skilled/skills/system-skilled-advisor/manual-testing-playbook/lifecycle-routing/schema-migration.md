@@ -6,7 +6,7 @@ trigger_phrases:
   - "schema migration"
   - "outdated database discard"
   - "schema version rescan"
-version: 0.8.4.0
+version: 0.8.5.0
 id: LC-004
 category: lifecycle_routing
 stage: routing
@@ -108,7 +108,7 @@ rm -rf "$WORK"
 
 - Root playbook: [manual-testing-playbook.md](../manual-testing-playbook.md)
 - Scenario [AU-005](../../manual-testing-playbook/auto-update-daemon/rebuild-from-source.md), rebuild-from-source.
-- Feature [`feature-catalog/daemon-and-freshness/rebuild-from-source.md`](../../feature-catalog/daemon-and-freshness/rebuild-from-source.md), outdated database discard.
+- Feature [Rebuild From Source on Corrupt SQLite](../../references/feature-catalog-daemon-and-freshness.md#rebuild-from-source-on-corrupt-sqlite), outdated database discard.
 - Source: `.skilled/skills/system-skilled-advisor/runtime/lib/skill-graph/skill-graph-db.ts`.
 
 ---

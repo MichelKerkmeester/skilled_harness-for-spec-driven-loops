@@ -17,6 +17,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { hostname } from 'node:os';
 import { dirname, isAbsolute, join } from 'node:path';
 
+import { botsFolder } from './bots-folder.cjs';
 import { PINNED_OPERATOR_ENV, resolveActor } from './actor.js';
 import { checkApproval, digestOf } from './approval.js';
 import { BOT_ID_PATTERN, definitionPath, parseDefinition, readDefinition } from './definition.js';
@@ -140,7 +141,7 @@ export interface BridgeClientOptions {
 
 /** The placement marker file beside one bot's BOT.md. */
 export function runOnFile(checkoutRoot: string, botId: string): string {
-  return join(checkoutRoot, 'bots', botId, 'run-on.json');
+  return join(checkoutRoot, botsFolder(checkoutRoot), botId, 'run-on.json');
 }
 
 /**

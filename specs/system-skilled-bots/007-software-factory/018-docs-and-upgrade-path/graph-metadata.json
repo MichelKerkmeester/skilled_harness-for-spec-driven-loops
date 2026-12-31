@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-skilled-bots/007-software-factory/018-docs-and-upgrade-path",
+  "spec_folder": "system-skilled-bots/007-software-factory/018-docs-and-upgrade-path",
+  "parent_id": "system-skilled-bots/007-software-factory",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "docs and upgrade path",
+      "phase 18 docs and upgrade path",
+      "docs and upgrade path plan",
+      "docs and upgrade path tasks",
+      "docs and upgrade path criteria",
+      "docs and upgrade path goal",
+      "docs and upgrade path decisions",
+      "docs and upgrade path implementation summary"
+    ],
+    "key_topics": [
+      "docs",
+      "upgrade",
+      "path",
+      "phase",
+      "plan",
+      "tasks",
+      "criteria",
+      "goal",
+      "decisions",
+      "implementation",
+      "summary",
+      "guides"
+    ],
+    "importance_tier": "normal",
+    "status": "draft",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "decision-record.md",
+      "implementation-summary.md"
+    ],
+    "entities": [],
+    "causal_summary": "The guides, the catalog, the playbook and several READMEs name the old recipes, 28 documents in all, and so do many tests",
+    "created_at": "2026-12-31T16:20:38Z",
+    "last_save_at": "2026-12-31T16:51:39.224Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "decision-record.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:975675f63b17b2e77410d5c4cba077f18b1e833a918e982b2aa2b03034a69c5c",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "5d2c2a733869ce745410fd0854b3ce797766fb8ef496656c763441e32166d99f",
+      "plan.md": "0c9cca43801ea185bc0be7aa83ad6a83d7da5e938a8c9fcc174edad79ee9a572",
+      "tasks.md": "aa7364ae3a326e653fad2145d11b3861b2c24dcdbce90c61d539769814177bde",
+      "decision-record.md": "5c00158b3d6c2f1d5d567ccd99130fb387eeceef1cb235002ac3e7b453367cae",
+      "implementation-summary.md": "e1a02a66a48c27112daeccfe8b99c71f8befe2d5e18d2394066971ec6031cc1b"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

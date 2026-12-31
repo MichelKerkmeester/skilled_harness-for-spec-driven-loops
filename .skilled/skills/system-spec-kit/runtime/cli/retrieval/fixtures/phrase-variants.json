@@ -1,5 +1,5 @@
 {
-  "manifestHash": "2a78daf1beafe2c50e5dc37fc5b2e2a760ba7c02d56f18f01d349e5db2e10b5b",
+  "manifestHash": "052ff312a430dfeb92c9bc7988ac175327cbc14fcdc05d799aef29ea36bc5a01",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -16141,6 +16141,18 @@
     "barter cannot apply state": [
       "barter cannot-apply state"
     ],
+    "barter copies and legacy removal": [
+      "barter copies and legacy removal"
+    ],
+    "barter copies and legacy removal acceptance criteria": [
+      "barter copies and legacy removal acceptance criteria"
+    ],
+    "barter copies and legacy removal plan": [
+      "barter copies and legacy removal plan"
+    ],
+    "barter copies and legacy removal tasks": [
+      "barter copies and legacy removal tasks"
+    ],
     "barter frontend proposals for skilled": [
       "barter frontend proposals for skilled"
     ],
@@ -16962,6 +16974,18 @@
     ],
     "benchmark hub reports keep their renderer shape instead": [
       "benchmark hub reports keep their renderer shape instead"
+    ],
+    "benchmark into playbook": [
+      "benchmark into playbook"
+    ],
+    "benchmark into playbook acceptance criteria": [
+      "benchmark into playbook acceptance criteria"
+    ],
+    "benchmark into playbook plan": [
+      "benchmark into playbook plan"
+    ],
+    "benchmark into playbook tasks": [
+      "benchmark into playbook tasks"
     ],
     "benchmark keyword triggers": [
       "benchmark keyword triggers"
@@ -18806,9 +18830,6 @@
     "bots hub modes": [
       "bots hub modes"
     ],
-    "bots hub shared helpers": [
-      "bots hub shared helpers"
-    ],
     "bots hub wiring": [
       "bots hub wiring"
     ],
@@ -18901,6 +18922,9 @@
     ],
     "bots module import groups": [
       "bots module import groups"
+    ],
+    "bots next to skilled": [
+      "bots next to skilled"
     ],
     "bots nightly backup": [
       "bots nightly backup"
@@ -20032,6 +20056,9 @@
     "browser launch fails": [
       "browser launch fails"
     ],
+    "browser lighthouse route references": [
+      "browser lighthouse route references"
+    ],
     "browser order for frontend checks": [
       "browser order for frontend checks"
     ],
@@ -20190,6 +20217,27 @@
     ],
     "buildcopilotpromptarg verification": [
       "buildCopilotPromptArg verification"
+    ],
+    "builder rules and gate": [
+      "builder rules and gate"
+    ],
+    "builder rules and gate acceptance criteria": [
+      "builder rules and gate acceptance criteria"
+    ],
+    "builder rules and gate decisions": [
+      "builder rules and gate decisions"
+    ],
+    "builder rules and gate goal": [
+      "builder rules and gate goal"
+    ],
+    "builder rules and gate implementation summary": [
+      "builder rules and gate implementation summary"
+    ],
+    "builder rules and gate plan": [
+      "builder rules and gate plan"
+    ],
+    "builder rules and gate tasks": [
+      "builder rules and gate tasks"
     ],
     "buildlineagecommand delegation plan": [
       "buildLineageCommand delegation plan"
@@ -21521,6 +21569,12 @@
     "catch up misfire skipped": [
       "catch_up misfire-skipped"
     ],
+    "category file example": [
+      "category file example"
+    ],
+    "category file template": [
+      "category file template"
+    ],
     "category quantity comparison": [
       "category quantity comparison"
     ],
@@ -22636,6 +22690,9 @@
     "channel setup acceptance criteria": [
       "channel setup acceptance criteria"
     ],
+    "channel setup assets": [
+      "channel setup assets"
+    ],
     "channel setup decision record": [
       "channel setup decision record"
     ],
@@ -22653,6 +22710,9 @@
     ],
     "channel setup tasks": [
       "channel setup tasks"
+    ],
+    "channel step sheets": [
+      "channel step sheets"
     ],
     "channel suppression benchmark tasks": [
       "channel suppression benchmark tasks"
@@ -27407,6 +27467,9 @@
     "cli opencode 2 0 10 0": [
       "cli-opencode 2.0.10.0"
     ],
+    "cli opencode 2 0 11 0": [
+      "cli-opencode 2.0.11.0"
+    ],
     "cli opencode 2 0 2 0": [
       "cli-opencode 2.0.2.0"
     ],
@@ -27706,6 +27769,9 @@
     ],
     "cli opencode v2 0 10 0": [
       "cli-opencode v2.0.10.0"
+    ],
+    "cli opencode v2 0 11 0": [
+      "cli-opencode v2.0.11.0"
     ],
     "cli opencode v2 0 2 0": [
       "cli-opencode v2.0.2.0"
@@ -28520,6 +28586,9 @@
     ],
     "clickup execute operator": [
       "clickup_execute_operator"
+    ],
+    "clickup feature catalog references": [
+      "clickup feature catalog references"
     ],
     "clickup features with no tool": [
       "clickup features with no tool"
@@ -30936,6 +31005,27 @@
     ],
     "code review benchmark reports": [
       "code-review benchmark reports"
+    ],
+    "code review bot": [
+      "code review bot"
+    ],
+    "code review bot criteria": [
+      "code review bot criteria"
+    ],
+    "code review bot decisions": [
+      "code review bot decisions"
+    ],
+    "code review bot goal": [
+      "code review bot goal"
+    ],
+    "code review bot implementation summary": [
+      "code review bot implementation summary"
+    ],
+    "code review bot plan": [
+      "code review bot plan"
+    ],
+    "code review bot tasks": [
+      "code review bot tasks"
     ],
     "code review flagged file exemptions": [
       "code-review flagged file exemptions"
@@ -35541,6 +35631,18 @@
     "convert standalone skill to parent hub": [
       "convert standalone skill to parent hub"
     ],
+    "converter and clickup pilot": [
+      "converter and clickup pilot"
+    ],
+    "converter and clickup pilot acceptance criteria": [
+      "converter and clickup pilot acceptance criteria"
+    ],
+    "converter and clickup pilot plan": [
+      "converter and clickup pilot plan"
+    ],
+    "converter and clickup pilot tasks": [
+      "converter and clickup pilot tasks"
+    ],
     "cooccurrence edge downweight": [
       "cooccurrence edge downweight"
     ],
@@ -40109,6 +40211,9 @@
     "deep loop 1 0 2 0": [
       "deep-loop 1.0.2.0"
     ],
+    "deep loop 1 0 3 0": [
+      "deep-loop 1.0.3.0"
+    ],
     "deep loop agent state jsonl bypass": [
       "deep-loop agent state jsonl bypass"
     ],
@@ -40120,6 +40225,27 @@
     ],
     "deep loop and cli contract drift": [
       "deep loop and cli contract drift"
+    ],
+    "deep loop and follow ups": [
+      "deep loop and follow ups"
+    ],
+    "deep loop and follow ups criteria": [
+      "deep loop and follow ups criteria"
+    ],
+    "deep loop and follow ups decisions": [
+      "deep loop and follow ups decisions"
+    ],
+    "deep loop and follow ups goal": [
+      "deep loop and follow ups goal"
+    ],
+    "deep loop and follow ups implementation summary": [
+      "deep loop and follow ups implementation summary"
+    ],
+    "deep loop and follow ups plan": [
+      "deep loop and follow ups plan"
+    ],
+    "deep loop and follow ups tasks": [
+      "deep loop and follow ups tasks"
     ],
     "deep loop and mcp doctor routing": [
       "deep-loop and mcp doctor routing"
@@ -40402,6 +40528,9 @@
     ],
     "deep loop feature catalog": [
       "deep-loop feature catalog"
+    ],
+    "deep loop feature catalog references": [
+      "deep-loop feature catalog references"
     ],
     "deep loop fenced writer plan": [
       "deep-loop fenced writer plan"
@@ -40908,6 +41037,9 @@
     "deep loop runtime 1 10 1 0": [
       "deep-loop-runtime 1.10.1.0"
     ],
+    "deep loop runtime 1 10 2 0": [
+      "deep-loop-runtime 1.10.2.0"
+    ],
     "deep loop runtime 1 2 0 0": [
       "deep-loop-runtime 1.2.0.0"
     ],
@@ -40992,6 +41124,9 @@
     "deep loop runtime code readmes": [
       "deep-loop runtime code readmes"
     ],
+    "deep loop runtime feature catalog references": [
+      "deep-loop-runtime feature catalog references"
+    ],
     "deep loop runtime fixes": [
       "deep loop runtime fixes"
     ],
@@ -41048,6 +41183,9 @@
     ],
     "deep loop runtime v1 10 1 0": [
       "deep-loop-runtime v1.10.1.0"
+    ],
+    "deep loop runtime v1 10 2 0": [
+      "deep-loop-runtime v1.10.2.0"
     ],
     "deep loop runtime v1 2 0 0": [
       "deep-loop-runtime v1.2.0.0"
@@ -41306,6 +41444,9 @@
     ],
     "deep loop v1 0 2 0": [
       "deep-loop v1.0.2.0"
+    ],
+    "deep loop v1 0 3 0": [
+      "deep-loop v1.0.3.0"
     ],
     "deep loop version drift fixture plan": [
       "deep-loop version drift fixture plan"
@@ -41566,6 +41707,9 @@
     "deep research 1 16 4 0": [
       "deep-research 1.16.4.0"
     ],
+    "deep research 1 16 5 0": [
+      "deep-research 1.16.5.0"
+    ],
     "deep research 1 2 0 0": [
       "deep-research 1.2.0.0"
     ],
@@ -41775,6 +41919,9 @@
     ],
     "deep research feature catalog": [
       "deep-research feature catalog"
+    ],
+    "deep research feature catalog references": [
+      "deep-research feature catalog references"
     ],
     "deep research goal": [
       "deep research goal"
@@ -42282,6 +42429,9 @@
     "deep research v1 16 4 0": [
       "deep-research v1.16.4.0"
     ],
+    "deep research v1 16 5 0": [
+      "deep-research v1.16.5.0"
+    ],
     "deep research v1 2 0 0": [
       "deep-research v1.2.0.0"
     ],
@@ -42429,6 +42579,9 @@
     ],
     "deep review 1 13 4 0": [
       "deep-review 1.13.4.0"
+    ],
+    "deep review 1 13 5 0": [
+      "deep-review 1.13.5.0"
     ],
     "deep review 1 2 0 0": [
       "deep-review 1.2.0.0"
@@ -42668,6 +42821,12 @@
     ],
     "deep review fanout dispatch task": [
       "deep-review fanout dispatch task"
+    ],
+    "deep review feature catalog": [
+      "deep-review feature catalog"
+    ],
+    "deep review feature catalog references": [
+      "deep-review feature catalog references"
     ],
     "deep review file coverage": [
       "deep review file coverage"
@@ -43309,6 +43468,9 @@
     ],
     "deep review v1 13 4 0": [
       "deep-review v1.13.4.0"
+    ],
+    "deep review v1 13 5 0": [
+      "deep-review v1.13.5.0"
     ],
     "deep review v1 2 0 0": [
       "deep-review v1.2.0.0"
@@ -44581,6 +44743,48 @@
     ],
     "design build manifest": [
       "design build manifest"
+    ],
+    "design check components": [
+      "design check components"
+    ],
+    "design check components acceptance criteria": [
+      "design check components acceptance criteria"
+    ],
+    "design check components decisions": [
+      "design check components decisions"
+    ],
+    "design check components goal": [
+      "design check components goal"
+    ],
+    "design check components implementation summary": [
+      "design check components implementation summary"
+    ],
+    "design check components plan": [
+      "design check components plan"
+    ],
+    "design check components tasks": [
+      "design check components tasks"
+    ],
+    "design check review": [
+      "design check review"
+    ],
+    "design check review acceptance criteria": [
+      "design check review acceptance criteria"
+    ],
+    "design check review decisions": [
+      "design check review decisions"
+    ],
+    "design check review goal": [
+      "design check review goal"
+    ],
+    "design check review implementation summary": [
+      "design check review implementation summary"
+    ],
+    "design check review plan": [
+      "design check review plan"
+    ],
+    "design check review tasks": [
+      "design check review tasks"
     ],
     "design diagram": [
       "/design:diagram"
@@ -46450,6 +46654,9 @@
     "doc frontmatter routing": [
       "doc frontmatter routing"
     ],
+    "doc harvest skips feature catalogs": [
+      "doc harvest skips feature catalogs"
+    ],
     "doc harvest smoke": [
       "doc harvest smoke"
     ],
@@ -46857,6 +47064,27 @@
     ],
     "docs and tests tasks": [
       "docs and tests tasks"
+    ],
+    "docs and upgrade path": [
+      "docs and upgrade path"
+    ],
+    "docs and upgrade path criteria": [
+      "docs and upgrade path criteria"
+    ],
+    "docs and upgrade path decisions": [
+      "docs and upgrade path decisions"
+    ],
+    "docs and upgrade path goal": [
+      "docs and upgrade path goal"
+    ],
+    "docs and upgrade path implementation summary": [
+      "docs and upgrade path implementation summary"
+    ],
+    "docs and upgrade path plan": [
+      "docs and upgrade path plan"
+    ],
+    "docs and upgrade path tasks": [
+      "docs and upgrade path tasks"
     ],
     "docs catalogs phase parent": [
       "docs catalogs phase parent"
@@ -49335,6 +49563,18 @@
     ],
     "dual importance tier fields": [
       "dual importance tier fields"
+    ],
+    "dual layout tooling": [
+      "dual layout tooling"
+    ],
+    "dual layout tooling acceptance criteria": [
+      "dual layout tooling acceptance criteria"
+    ],
+    "dual layout tooling plan": [
+      "dual layout tooling plan"
+    ],
+    "dual layout tooling tasks": [
+      "dual layout tooling tasks"
     ],
     "dual margin ambiguity": [
       "dual-margin ambiguity"
@@ -54624,6 +54864,9 @@
     "feature catalog capabilities": [
       "feature catalog capabilities"
     ],
+    "feature catalog category file": [
+      "feature catalog category file"
+    ],
     "feature catalog checkpoint front proxy schema": [
       "feature catalog checkpoint front proxy schema"
     ],
@@ -54641,6 +54884,12 @@
     ],
     "feature catalog conformance": [
       "feature catalog conformance"
+    ],
+    "feature catalog consolidation loop": [
+      "feature catalog consolidation loop"
+    ],
+    "feature catalog consolidation phase parent spec": [
+      "feature catalog consolidation phase parent spec"
     ],
     "feature catalog defects": [
       "feature catalog defects"
@@ -54869,8 +55118,8 @@
     "feature names over packet ids": [
       "feature names over packet ids"
     ],
-    "feature snippet scaffold": [
-      "feature snippet scaffold"
+    "feature section scaffold": [
+      "feature section scaffold"
     ],
     "feature specification": [
       "feature specification"
@@ -56166,6 +56415,27 @@
     ],
     "fix baseline test failures": [
       "fix baseline test failures"
+    ],
+    "fix bot": [
+      "fix bot"
+    ],
+    "fix bot criteria": [
+      "fix bot criteria"
+    ],
+    "fix bot decisions": [
+      "fix bot decisions"
+    ],
+    "fix bot goal": [
+      "fix bot goal"
+    ],
+    "fix bot implementation summary": [
+      "fix bot implementation summary"
+    ],
+    "fix bot plan": [
+      "fix bot plan"
+    ],
+    "fix bot tasks": [
+      "fix bot tasks"
     ],
     "fix broad staging in examples": [
       "fix broad staging in examples"
@@ -68031,6 +68301,9 @@
     "keep drop ledger": [
       "keep drop ledger"
     ],
+    "keep each skill s benchmark output inside": [
+      "keep each skill s benchmark output inside"
+    ],
     "keep global disposed branches": [
       "keep global disposed branches"
     ],
@@ -71892,6 +72165,15 @@
     "loop final verify rollback row": [
       "loop final verify rollback row"
     ],
+    "loop finish the feature catalog": [
+      "loop finish the feature catalog"
+    ],
+    "loop finish the feature catalog plan": [
+      "loop finish the feature catalog plan"
+    ],
+    "loop finish the feature catalog tasks": [
+      "loop finish the feature catalog tasks"
+    ],
     "loop finish the review redesign": [
       "loop finish the review redesign"
     ],
@@ -73285,8 +73567,14 @@
     "mcp agent browser 1 1 0 0": [
       "mcp-agent-browser 1.1.0.0"
     ],
+    "mcp agent browser 1 1 1 0": [
+      "mcp-agent-browser 1.1.1.0"
+    ],
     "mcp agent browser benchmark reports": [
       "mcp-agent-browser benchmark reports"
+    ],
+    "mcp agent browser feature catalog references": [
+      "mcp-agent-browser feature catalog references"
     ],
     "mcp agent browser mode": [
       "mcp-agent-browser mode"
@@ -73302,6 +73590,9 @@
     ],
     "mcp agent browser v1 1 0 0": [
       "mcp-agent-browser v1.1.0.0"
+    ],
+    "mcp agent browser v1 1 1 0": [
+      "mcp-agent-browser v1.1.1.0"
     ],
     "mcp argument validation tightening": [
       "MCP argument validation tightening"
@@ -73372,8 +73663,14 @@
     "mcp aside devtools 2 0 4 0": [
       "mcp-aside-devtools 2.0.4.0"
     ],
+    "mcp aside devtools 2 0 5 0": [
+      "mcp-aside-devtools 2.0.5.0"
+    ],
     "mcp aside devtools benchmark reports": [
       "mcp-aside-devtools benchmark reports"
+    ],
+    "mcp aside devtools feature catalog references": [
+      "mcp-aside-devtools feature catalog references"
     ],
     "mcp aside devtools implementation summary": [
       "mcp aside devtools implementation summary"
@@ -73453,6 +73750,9 @@
     "mcp aside devtools v2 0 4 0": [
       "mcp-aside-devtools v2.0.4.0"
     ],
+    "mcp aside devtools v2 0 5 0": [
+      "mcp-aside-devtools v2.0.5.0"
+    ],
     "mcp aside devtools workflow mode": [
       "mcp-aside-devtools workflow mode"
     ],
@@ -73495,8 +73795,14 @@
     "mcp bladebro 1 3 1 0": [
       "mcp-bladebro 1.3.1.0"
     ],
+    "mcp bladebro 1 3 2 0": [
+      "mcp-bladebro 1.3.2.0"
+    ],
     "mcp bladebro benchmark reports": [
       "mcp-bladebro benchmark reports"
+    ],
+    "mcp bladebro feature catalog references": [
+      "mcp-bladebro feature catalog references"
     ],
     "mcp bladebro router": [
       "mcp-bladebro router"
@@ -73530,6 +73836,9 @@
     ],
     "mcp bladebro v1 3 1 0": [
       "mcp-bladebro v1.3.1.0"
+    ],
+    "mcp bladebro v1 3 2 0": [
+      "mcp-bladebro v1.3.2.0"
     ],
     "mcp browser use": [
       "mcp-browser-use"
@@ -73572,6 +73881,9 @@
     ],
     "mcp browser use 1 3 0 0": [
       "mcp-browser-use 1.3.0.0"
+    ],
+    "mcp browser use 1 3 1 0": [
+      "mcp-browser-use 1.3.1.0"
     ],
     "mcp browser use advisor routing": [
       "mcp-browser-use advisor routing"
@@ -73647,6 +73959,9 @@
     ],
     "mcp browser use v1 3 0 0": [
       "mcp-browser-use v1.3.0.0"
+    ],
+    "mcp browser use v1 3 1 0": [
+      "mcp-browser-use v1.3.1.0"
     ],
     "mcp child restart needed": [
       "mcp child restart needed"
@@ -73738,6 +74053,9 @@
     "mcp chrome devtools 1 0 31 0": [
       "mcp-chrome-devtools 1.0.31.0"
     ],
+    "mcp chrome devtools 1 0 32 0": [
+      "mcp-chrome-devtools 1.0.32.0"
+    ],
     "mcp chrome devtools 1 0 7 0": [
       "mcp-chrome-devtools 1.0.7.0"
     ],
@@ -73746,6 +74064,12 @@
     ],
     "mcp chrome devtools benchmark reports": [
       "mcp-chrome-devtools benchmark reports"
+    ],
+    "mcp chrome devtools feature catalog": [
+      "mcp-chrome-devtools feature catalog"
+    ],
+    "mcp chrome devtools feature catalog references": [
+      "mcp-chrome-devtools feature catalog references"
     ],
     "mcp chrome devtools frontmatter alignment": [
       "mcp-chrome-devtools frontmatter alignment"
@@ -73855,6 +74179,9 @@
     "mcp chrome devtools v1 0 31 0": [
       "mcp-chrome-devtools v1.0.31.0"
     ],
+    "mcp chrome devtools v1 0 32 0": [
+      "mcp-chrome-devtools v1.0.32.0"
+    ],
     "mcp chrome devtools v1 0 7 0": [
       "mcp-chrome-devtools v1.0.7.0"
     ],
@@ -73963,6 +74290,9 @@
     "mcp click up 1 2 27 0": [
       "mcp-click-up 1.2.27.0"
     ],
+    "mcp click up 1 2 28 0": [
+      "mcp-click-up 1.2.28.0"
+    ],
     "mcp click up 1 2 3 0": [
       "mcp-click-up 1.2.3.0"
     ],
@@ -73986,6 +74316,9 @@
     ],
     "mcp click up browser hub pointer": [
       "mcp-click-up browser hub pointer"
+    ],
+    "mcp click up feature catalog": [
+      "mcp-click-up feature catalog"
     ],
     "mcp click up frontmatter alignment": [
       "mcp-click-up frontmatter alignment"
@@ -74091,6 +74424,9 @@
     ],
     "mcp click up v1 2 27 0": [
       "mcp-click-up v1.2.27.0"
+    ],
+    "mcp click up v1 2 28 0": [
+      "mcp-click-up v1.2.28.0"
     ],
     "mcp click up v1 2 3 0": [
       "mcp-click-up v1.2.3.0"
@@ -74685,8 +75021,14 @@
     "mcp figma 1 3 0 0": [
       "mcp-figma 1.3.0.0"
     ],
+    "mcp figma 1 3 1 0": [
+      "mcp-figma 1.3.1.0"
+    ],
     "mcp figma browser hub pointer": [
       "mcp-figma browser hub pointer"
+    ],
+    "mcp figma feature catalog references": [
+      "mcp-figma feature catalog references"
     ],
     "mcp figma implementation summary": [
       "mcp figma implementation summary"
@@ -74765,6 +75107,9 @@
     ],
     "mcp figma v1 3 0 0": [
       "mcp-figma v1.3.0.0"
+    ],
+    "mcp figma v1 3 1 0": [
+      "mcp-figma v1.3.1.0"
     ],
     "mcp front proxy": [
       "mcp front proxy"
@@ -74868,6 +75213,9 @@
     "mcp mobbin 1 1 10 0": [
       "mcp-mobbin 1.1.10.0"
     ],
+    "mcp mobbin 1 1 11 0": [
+      "mcp-mobbin 1.1.11.0"
+    ],
     "mcp mobbin 1 1 2 0": [
       "mcp-mobbin 1.1.2.0"
     ],
@@ -74901,6 +75249,9 @@
     "mcp mobbin design transport": [
       "mcp-mobbin design transport"
     ],
+    "mcp mobbin feature catalog references": [
+      "mcp-mobbin feature catalog references"
+    ],
     "mcp mobbin implementation summary": [
       "mcp mobbin implementation summary"
     ],
@@ -74930,6 +75281,9 @@
     ],
     "mcp mobbin v1 1 10 0": [
       "mcp-mobbin v1.1.10.0"
+    ],
+    "mcp mobbin v1 1 11 0": [
+      "mcp-mobbin v1.1.11.0"
     ],
     "mcp mobbin v1 1 2 0": [
       "mcp-mobbin v1.1.2.0"
@@ -74988,6 +75342,12 @@
     "mcp notion 0 1 6 0": [
       "mcp-notion 0.1.6.0"
     ],
+    "mcp notion 0 1 7 0": [
+      "mcp-notion 0.1.7.0"
+    ],
+    "mcp notion feature catalog references": [
+      "mcp-notion feature catalog references"
+    ],
     "mcp notion implementation summary": [
       "mcp notion implementation summary"
     ],
@@ -75023,6 +75383,9 @@
     ],
     "mcp notion v0 1 6 0": [
       "mcp-notion v0.1.6.0"
+    ],
+    "mcp notion v0 1 7 0": [
+      "mcp-notion v0.1.7.0"
     ],
     "mcp obsidian": [
       "mcp obsidian"
@@ -75096,6 +75459,9 @@
     "mcp refero 1 1 10 0": [
       "mcp-refero 1.1.10.0"
     ],
+    "mcp refero 1 1 11 0": [
+      "mcp-refero 1.1.11.0"
+    ],
     "mcp refero 1 1 2 0": [
       "mcp-refero 1.1.2.0"
     ],
@@ -75126,6 +75492,9 @@
     "mcp refero design transport": [
       "mcp-refero design transport"
     ],
+    "mcp refero feature catalog references": [
+      "mcp-refero feature catalog references"
+    ],
     "mcp refero implementation summary": [
       "mcp refero implementation summary"
     ],
@@ -75152,6 +75521,9 @@
     ],
     "mcp refero v1 1 10 0": [
       "mcp-refero v1.1.10.0"
+    ],
+    "mcp refero v1 1 11 0": [
+      "mcp-refero v1.1.11.0"
     ],
     "mcp refero v1 1 2 0": [
       "mcp-refero v1.1.2.0"
@@ -75460,6 +75832,9 @@
     "mcp tooling 1 10 5 0": [
       "mcp-tooling 1.10.5.0"
     ],
+    "mcp tooling 1 10 6 0": [
+      "mcp-tooling 1.10.6.0"
+    ],
     "mcp tooling 1 2 0 0": [
       "mcp-tooling 1.2.0.0"
     ],
@@ -75643,6 +76018,9 @@
     "mcp tooling feature catalog": [
       "mcp-tooling feature catalog"
     ],
+    "mcp tooling feature catalog references": [
+      "mcp-tooling feature catalog references"
+    ],
     "mcp tooling hub capabilities": [
       "mcp-tooling hub capabilities"
     ],
@@ -75702,6 +76080,9 @@
     ],
     "mcp tooling v1 10 5 0": [
       "mcp-tooling v1.10.5.0"
+    ],
+    "mcp tooling v1 10 6 0": [
+      "mcp-tooling v1.10.6.0"
     ],
     "mcp tooling v1 2 0 0": [
       "mcp-tooling v1.2.0.0"
@@ -78525,6 +78906,18 @@
     ],
     "merge graph metadata parent preservation": [
       "merge graph metadata parent preservation"
+    ],
+    "merge into create skill": [
+      "merge into create skill"
+    ],
+    "merge into create skill acceptance criteria": [
+      "merge into create skill acceptance criteria"
+    ],
+    "merge into create skill plan": [
+      "merge into create skill plan"
+    ],
+    "merge into create skill tasks": [
+      "merge into create skill tasks"
     ],
     "merge legality check": [
       "merge legality check"
@@ -82655,9 +83048,6 @@
     ],
     "numbered branch grammar": [
       "numbered branch grammar"
-    ],
-    "numbered category sections": [
-      "numbered category sections"
     ],
     "numbered commit format": [
       "numbered commit format"
@@ -88251,12 +88641,6 @@
     "per entry git mv verification": [
       "per entry git mv verification"
     ],
-    "per feature file example": [
-      "per-feature file example"
-    ],
-    "per feature file template": [
-      "per feature file template"
-    ],
     "per feature scenario file": [
       "per feature scenario file"
     ],
@@ -89223,6 +89607,9 @@
     "phase 1 drain grants and review items": [
       "phase 1 drain grants and review items"
     ],
+    "phase 1 dual layout tooling": [
+      "phase 1 dual layout tooling"
+    ],
     "phase 1 engine out of tree overlay folder": [
       "phase 1 engine out of tree overlay folder"
     ],
@@ -89451,6 +89838,9 @@
     "phase 10 barter open items": [
       "phase 10 barter open items"
     ],
+    "phase 10 builder rules and gate": [
+      "phase 10 builder rules and gate"
+    ],
     "phase 10 cli contracts and status reads": [
       "phase 10 cli contracts and status reads"
     ],
@@ -89631,6 +90021,9 @@
     "phase 11 declared chain": [
       "phase 11 declared chain"
     ],
+    "phase 11 design check components": [
+      "phase 11 design check components"
+    ],
     "phase 11 egress allowlist": [
       "phase 11 egress allowlist"
     ],
@@ -89762,6 +90155,9 @@
     ],
     "phase 12 channel messages": [
       "phase 12 channel messages"
+    ],
+    "phase 12 design check review": [
+      "phase 12 design check review"
     ],
     "phase 12 doc truth and run scheduling": [
       "phase 12 doc truth and run scheduling"
@@ -89895,6 +90291,9 @@
     "phase 13 claude goal copy block": [
       "phase 13 claude goal copy block"
     ],
+    "phase 13 code review bot": [
+      "phase 13 code review bot"
+    ],
     "phase 13 conformance stamp pin": [
       "phase 13 conformance stamp pin"
     ],
@@ -89999,6 +90398,9 @@
     ],
     "phase 14 executor bridge": [
       "phase 14 executor bridge"
+    ],
+    "phase 14 fix bot": [
+      "phase 14 fix bot"
     ],
     "phase 14 fix deep review findings": [
       "phase 14 fix deep review findings"
@@ -90177,6 +90579,9 @@
     "phase 15 template example neutralization": [
       "phase 15 template example neutralization"
     ],
+    "phase 15 upkeep bot": [
+      "phase 15 upkeep bot"
+    ],
     "phase 15 v4 0 0 13 changelog": [
       "phase 15 v4 0 0 13 changelog"
     ],
@@ -90203,6 +90608,9 @@
     ],
     "phase 16 closure gate": [
       "phase 16 closure gate"
+    ],
+    "phase 16 deep loop and follow ups": [
+      "phase 16 deep loop and follow ups"
     ],
     "phase 16 doc alignment check": [
       "phase 16 doc alignment check"
@@ -90312,6 +90720,9 @@
     "phase 17 plan": [
       "phase 17 plan"
     ],
+    "phase 17 project manager bot": [
+      "phase 17 project manager bot"
+    ],
     "phase 17 release changelog": [
       "phase 17 release changelog"
     ],
@@ -90359,6 +90770,9 @@
     ],
     "phase 18 design system folder": [
       "phase 18 design system folder"
+    ],
+    "phase 18 docs and upgrade path": [
+      "phase 18 docs and upgrade path"
     ],
     "phase 18 holdout row retirement": [
       "phase 18 holdout row retirement"
@@ -90554,6 +90968,9 @@
     ],
     "phase 2 conversation runtime and chat verb": [
       "phase 2 conversation runtime and chat verb"
+    ],
+    "phase 2 converter and clickup pilot": [
+      "phase 2 converter and clickup pilot"
     ],
     "phase 2 coverage gaps": [
       "phase 2 coverage gaps"
@@ -91575,6 +91992,9 @@
     "phase 3 skill binding through routers": [
       "phase 3 skill binding through routers"
     ],
+    "phase 3 skilled rollout": [
+      "phase 3 skilled rollout"
+    ],
     "phase 3 spec kit validator fixes": [
       "phase 3 spec kit validator fixes"
     ],
@@ -91751,6 +92171,9 @@
     ],
     "phase 4 archive search and json": [
       "phase 4 archive search and json"
+    ],
+    "phase 4 barter copies and legacy removal": [
+      "phase 4 barter copies and legacy removal"
     ],
     "phase 4 battery misses": [
       "phase 4 battery misses"
@@ -92646,6 +93069,9 @@
     "phase 6 measurement": [
       "phase 6 measurement"
     ],
+    "phase 6 merge into create skill": [
+      "phase 6 merge into create skill"
+    ],
     "phase 6 narrow layout": [
       "phase 6 narrow layout"
     ],
@@ -92951,6 +93377,9 @@
     ],
     "phase 7 lineage reducer compliance": [
       "phase 7 lineage reducer compliance"
+    ],
+    "phase 7 loop finish the feature catalog": [
+      "phase 7 loop finish the feature catalog"
     ],
     "phase 7 loop start record cleanup": [
       "phase 7 loop start record cleanup"
@@ -95795,6 +96224,9 @@
     "playbook case names": [
       "playbook case names"
     ],
+    "playbook catalog links references": [
+      "playbook catalog links references"
+    ],
     "playbook catalog readme alignment": [
       "playbook catalog readme alignment"
     ],
@@ -98372,6 +98804,27 @@
     "project context handoff": [
       "project context handoff"
     ],
+    "project manager bot": [
+      "project manager bot"
+    ],
+    "project manager bot acceptance criteria": [
+      "project manager bot acceptance criteria"
+    ],
+    "project manager bot decisions": [
+      "project manager bot decisions"
+    ],
+    "project manager bot goal": [
+      "project manager bot goal"
+    ],
+    "project manager bot implementation summary": [
+      "project manager bot implementation summary"
+    ],
+    "project manager bot plan": [
+      "project manager bot plan"
+    ],
+    "project manager bot tasks": [
+      "project manager bot tasks"
+    ],
     "project milestones": [
       "project milestones"
     ],
@@ -99281,8 +99734,14 @@
     "public bots contributing guide": [
       "public bots contributing guide"
     ],
+    "public bots front page": [
+      "public bots front page"
+    ],
     "public bots repository export": [
       "public bots repository export"
+    ],
+    "public bots repository readme": [
+      "public bots repository readme"
     ],
     "public bots security policy": [
       "public bots security policy"
@@ -111195,6 +111654,9 @@
     "root catalog anatomy": [
       "root catalog anatomy"
     ],
+    "root catalog index": [
+      "root catalog index"
+    ],
     "root catalog scaffold": [
       "root catalog scaffold"
     ],
@@ -111650,6 +112112,9 @@
     ],
     "router asset split plan": [
       "router asset split plan"
+    ],
+    "router check catalog references": [
+      "router check catalog references"
     ],
     "router command skeleton": [
       "router command skeleton"
@@ -119405,6 +119870,9 @@
     "sk code 3 12 16 0": [
       "sk-code 3.12.16.0"
     ],
+    "sk code 3 12 17 0": [
+      "sk-code 3.12.17.0"
+    ],
     "sk code 3 12 2 0": [
       "sk-code 3.12.2.0"
     ],
@@ -120023,6 +120491,9 @@
     ],
     "sk code feature catalog quality gate": [
       "sk-code feature catalog quality gate"
+    ],
+    "sk code feature catalog references": [
+      "sk-code feature catalog references"
     ],
     "sk code feature catalog rule overrides": [
       "sk-code feature catalog rule overrides"
@@ -121769,6 +122240,9 @@
     "sk code v3 12 16 0": [
       "sk-code v3.12.16.0"
     ],
+    "sk code v3 12 17 0": [
+      "sk-code v3.12.17.0"
+    ],
     "sk code v3 12 2 0": [
       "sk-code v3.12.2.0"
     ],
@@ -122568,6 +123042,9 @@
     "sk create feature catalog 1 0 12 0": [
       "sk-create-feature-catalog 1.0.12.0"
     ],
+    "sk create feature catalog 1 0 13 0": [
+      "sk-create-feature-catalog 1.0.13.0"
+    ],
     "sk create feature catalog 1 0 2 0": [
       "sk-create-feature-catalog 1.0.2.0"
     ],
@@ -122634,6 +123111,9 @@
     "sk create feature catalog v1 0 12 0": [
       "sk-create-feature-catalog v1.0.12.0"
     ],
+    "sk create feature catalog v1 0 13 0": [
+      "sk-create-feature-catalog v1.0.13.0"
+    ],
     "sk create feature catalog v1 0 2 0": [
       "sk-create-feature-catalog v1.0.2.0"
     ],
@@ -122666,6 +123146,9 @@
     ],
     "sk create frontmatter 1 0 1 0": [
       "sk-create-frontmatter 1.0.1.0"
+    ],
+    "sk create frontmatter 1 0 10 0": [
+      "sk-create-frontmatter 1.0.10.0"
     ],
     "sk create frontmatter 1 0 2 0": [
       "sk-create-frontmatter 1.0.2.0"
@@ -122720,6 +123203,9 @@
     ],
     "sk create frontmatter v1 0 1 0": [
       "sk-create-frontmatter v1.0.1.0"
+    ],
+    "sk create frontmatter v1 0 10 0": [
+      "sk-create-frontmatter v1.0.10.0"
     ],
     "sk create frontmatter v1 0 2 0": [
       "sk-create-frontmatter v1.0.2.0"
@@ -122974,6 +123460,9 @@
     "sk create manual testing playbook 1 3 2 0": [
       "sk-create-manual-testing-playbook 1.3.2.0"
     ],
+    "sk create manual testing playbook 1 3 3 0": [
+      "sk-create-manual-testing-playbook 1.3.3.0"
+    ],
     "sk create manual testing playbook implementation summary": [
       "sk create manual testing playbook implementation summary"
     ],
@@ -123051,6 +123540,9 @@
     ],
     "sk create manual testing playbook v1 3 2 0": [
       "sk-create-manual-testing-playbook v1.3.2.0"
+    ],
+    "sk create manual testing playbook v1 3 3 0": [
+      "sk-create-manual-testing-playbook v1.3.3.0"
     ],
     "sk create quality control": [
       "sk create quality control"
@@ -123466,6 +123958,9 @@
     "sk create skill 1 16 5 0": [
       "sk-create-skill 1.16.5.0"
     ],
+    "sk create skill 1 16 6 0": [
+      "sk-create-skill 1.16.6.0"
+    ],
     "sk create skill 1 2 0 0": [
       "sk-create-skill 1.2.0.0"
     ],
@@ -123627,6 +124122,9 @@
     ],
     "sk create skill v1 16 5 0": [
       "sk-create-skill v1.16.5.0"
+    ],
+    "sk create skill v1 16 6 0": [
+      "sk-create-skill v1.16.6.0"
     ],
     "sk create skill v1 2 0 0": [
       "sk-create-skill v1.2.0.0"
@@ -124172,6 +124670,9 @@
     "sk design diagram 1 2 10 0": [
       "sk-design-diagram 1.2.10.0"
     ],
+    "sk design diagram 1 2 11 0": [
+      "sk-design-diagram 1.2.11.0"
+    ],
     "sk design diagram 1 2 2 0": [
       "sk-design-diagram 1.2.2.0"
     ],
@@ -124204,6 +124705,9 @@
     ],
     "sk design diagram conversation tasks": [
       "sk design diagram conversation tasks"
+    ],
+    "sk design diagram feature catalog references": [
+      "sk-design-diagram feature catalog references"
     ],
     "sk design diagram implementation summary": [
       "sk design diagram implementation summary"
@@ -124240,6 +124744,9 @@
     ],
     "sk design diagram v1 2 10 0": [
       "sk-design-diagram v1.2.10.0"
+    ],
+    "sk design diagram v1 2 11 0": [
+      "sk-design-diagram v1.2.11.0"
     ],
     "sk design diagram v1 2 2 0": [
       "sk-design-diagram v1.2.2.0"
@@ -124325,6 +124832,12 @@
     "sk design loop artifact 1 0 4 0": [
       "sk-design-loop-artifact 1.0.4.0"
     ],
+    "sk design loop artifact 1 0 5 0": [
+      "sk-design-loop-artifact 1.0.5.0"
+    ],
+    "sk design loop artifact feature catalog references": [
+      "sk-design-loop-artifact feature catalog references"
+    ],
     "sk design loop artifact router": [
       "sk-design-loop-artifact router"
     ],
@@ -124345,6 +124858,9 @@
     ],
     "sk design loop artifact v1 0 4 0": [
       "sk-design-loop-artifact v1.0.4.0"
+    ],
+    "sk design loop artifact v1 0 5 0": [
+      "sk-design-loop-artifact v1.0.5.0"
     ],
     "sk design md generator": [
       "sk design md generator"
@@ -124396,6 +124912,12 @@
     ],
     "sk design md generator 1 2 2 0": [
       "sk-design-md-generator 1.2.2.0"
+    ],
+    "sk design md generator 1 2 3 0": [
+      "sk-design-md-generator 1.2.3.0"
+    ],
+    "sk design md generator feature catalog references": [
+      "sk-design-md-generator feature catalog references"
     ],
     "sk design md generator implementation summary": [
       "sk design md generator implementation summary"
@@ -124462,6 +124984,9 @@
     ],
     "sk design md generator v1 2 2 0": [
       "sk-design-md-generator v1.2.2.0"
+    ],
+    "sk design md generator v1 2 3 0": [
+      "sk-design-md-generator v1.2.3.0"
     ],
     "sk design metadata cleanup": [
       "sk-design metadata cleanup"
@@ -124844,6 +125369,12 @@
     "sk doc 4 0 1 0": [
       "sk-doc 4.0.1.0"
     ],
+    "sk doc 4 0 2 0": [
+      "sk-doc 4.0.2.0"
+    ],
+    "sk doc 4 0 3 0": [
+      "sk-doc 4.0.3.0"
+    ],
     "sk doc aligned code readmes": [
       "sk-doc aligned code readmes"
     ],
@@ -124957,6 +125488,9 @@
     ],
     "sk doc feature catalog": [
       "sk-doc feature catalog"
+    ],
+    "sk doc feature catalog references": [
+      "sk-doc feature catalog references"
     ],
     "sk doc frontmatter addendum": [
       "sk-doc frontmatter addendum"
@@ -125387,6 +125921,12 @@
     "sk doc v4 0 1 0": [
       "sk-doc v4.0.1.0"
     ],
+    "sk doc v4 0 2 0": [
+      "sk-doc v4.0.2.0"
+    ],
+    "sk doc v4 0 3 0": [
+      "sk-doc v4.0.3.0"
+    ],
     "sk doc validation off switch": [
       "sk-doc validation off switch"
     ],
@@ -125489,6 +126029,9 @@
     ],
     "sk git 1 11 21 0": [
       "sk-git 1.11.21.0"
+    ],
+    "sk git 1 11 22 0": [
+      "sk-git 1.11.22.0"
     ],
     "sk git 1 11 3 0": [
       "sk-git 1.11.3.0"
@@ -125663,6 +126206,9 @@
     ],
     "sk git feature catalog": [
       "sk-git feature catalog"
+    ],
+    "sk git feature catalog references": [
+      "sk-git feature catalog references"
     ],
     "sk git frontmatter alignment": [
       "sk-git frontmatter alignment"
@@ -125843,6 +126389,9 @@
     ],
     "sk git v1 11 21 0": [
       "sk-git v1.11.21.0"
+    ],
+    "sk git v1 11 22 0": [
+      "sk-git v1.11.22.0"
     ],
     "sk git v1 11 3 0": [
       "sk-git v1.11.3.0"
@@ -128459,14 +129008,20 @@
     "skilled and doc alignment tasks": [
       "skilled and doc alignment tasks"
     ],
-    "skilled bot cloud 1 0 0 0": [
-      "skilled-bot-cloud 1.0.0.0"
+    "skilled bot cloud 0 1 0 0": [
+      "skilled-bot-cloud 0.1.0.0"
     ],
-    "skilled bot cloud 1 1 0 0": [
-      "skilled-bot-cloud 1.1.0.0"
+    "skilled bot cloud 0 2 0 0": [
+      "skilled-bot-cloud 0.2.0.0"
+    ],
+    "skilled bot cloud 0 2 1 0": [
+      "skilled-bot-cloud 0.2.1.0"
     ],
     "skilled bot cloud feature catalog": [
       "skilled-bot-cloud feature catalog"
+    ],
+    "skilled bot cloud feature catalog references": [
+      "skilled-bot-cloud feature catalog references"
     ],
     "skilled bot cloud router": [
       "skilled-bot-cloud router"
@@ -128474,20 +129029,29 @@
     "skilled bot cloud routing": [
       "skilled-bot-cloud routing"
     ],
-    "skilled bot cloud v1 0 0 0": [
-      "skilled-bot-cloud v1.0.0.0"
+    "skilled bot cloud v0 1 0 0": [
+      "skilled-bot-cloud v0.1.0.0"
     ],
-    "skilled bot cloud v1 1 0 0": [
-      "skilled-bot-cloud v1.1.0.0"
+    "skilled bot cloud v0 2 0 0": [
+      "skilled-bot-cloud v0.2.0.0"
     ],
-    "skilled bot creation 1 0 0 0": [
-      "skilled-bot-creation 1.0.0.0"
+    "skilled bot cloud v0 2 1 0": [
+      "skilled-bot-cloud v0.2.1.0"
     ],
-    "skilled bot creation 1 1 0 0": [
-      "skilled-bot-creation 1.1.0.0"
+    "skilled bot creation 0 1 0 0": [
+      "skilled-bot-creation 0.1.0.0"
+    ],
+    "skilled bot creation 0 2 0 0": [
+      "skilled-bot-creation 0.2.0.0"
+    ],
+    "skilled bot creation 0 2 1 0": [
+      "skilled-bot-creation 0.2.1.0"
     ],
     "skilled bot creation feature catalog": [
       "skilled-bot-creation feature catalog"
+    ],
+    "skilled bot creation feature catalog references": [
+      "skilled-bot-creation feature catalog references"
     ],
     "skilled bot creation router": [
       "skilled-bot-creation router"
@@ -128495,20 +129059,29 @@
     "skilled bot creation routing": [
       "skilled-bot-creation routing"
     ],
-    "skilled bot creation v1 0 0 0": [
-      "skilled-bot-creation v1.0.0.0"
+    "skilled bot creation v0 1 0 0": [
+      "skilled-bot-creation v0.1.0.0"
     ],
-    "skilled bot creation v1 1 0 0": [
-      "skilled-bot-creation v1.1.0.0"
+    "skilled bot creation v0 2 0 0": [
+      "skilled-bot-creation v0.2.0.0"
     ],
-    "skilled bot execution 1 0 0 0": [
-      "skilled-bot-execution 1.0.0.0"
+    "skilled bot creation v0 2 1 0": [
+      "skilled-bot-creation v0.2.1.0"
     ],
-    "skilled bot execution 1 1 0 0": [
-      "skilled-bot-execution 1.1.0.0"
+    "skilled bot execution 0 1 0 0": [
+      "skilled-bot-execution 0.1.0.0"
+    ],
+    "skilled bot execution 0 2 0 0": [
+      "skilled-bot-execution 0.2.0.0"
+    ],
+    "skilled bot execution 0 2 1 0": [
+      "skilled-bot-execution 0.2.1.0"
     ],
     "skilled bot execution feature catalog": [
       "skilled-bot-execution feature catalog"
+    ],
+    "skilled bot execution feature catalog references": [
+      "skilled-bot-execution feature catalog references"
     ],
     "skilled bot execution router": [
       "skilled-bot-execution router"
@@ -128516,20 +129089,29 @@
     "skilled bot execution routing": [
       "skilled-bot-execution routing"
     ],
-    "skilled bot execution v1 0 0 0": [
-      "skilled-bot-execution v1.0.0.0"
+    "skilled bot execution v0 1 0 0": [
+      "skilled-bot-execution v0.1.0.0"
     ],
-    "skilled bot execution v1 1 0 0": [
-      "skilled-bot-execution v1.1.0.0"
+    "skilled bot execution v0 2 0 0": [
+      "skilled-bot-execution v0.2.0.0"
     ],
-    "skilled bot scheduling 1 0 0 0": [
-      "skilled-bot-scheduling 1.0.0.0"
+    "skilled bot execution v0 2 1 0": [
+      "skilled-bot-execution v0.2.1.0"
     ],
-    "skilled bot scheduling 1 1 0 0": [
-      "skilled-bot-scheduling 1.1.0.0"
+    "skilled bot scheduling 0 1 0 0": [
+      "skilled-bot-scheduling 0.1.0.0"
+    ],
+    "skilled bot scheduling 0 2 0 0": [
+      "skilled-bot-scheduling 0.2.0.0"
+    ],
+    "skilled bot scheduling 0 2 1 0": [
+      "skilled-bot-scheduling 0.2.1.0"
     ],
     "skilled bot scheduling feature catalog": [
       "skilled-bot-scheduling feature catalog"
+    ],
+    "skilled bot scheduling feature catalog references": [
+      "skilled-bot-scheduling feature catalog references"
     ],
     "skilled bot scheduling router": [
       "skilled-bot-scheduling router"
@@ -128537,20 +129119,29 @@
     "skilled bot scheduling routing": [
       "skilled-bot-scheduling routing"
     ],
-    "skilled bot scheduling v1 0 0 0": [
-      "skilled-bot-scheduling v1.0.0.0"
+    "skilled bot scheduling v0 1 0 0": [
+      "skilled-bot-scheduling v0.1.0.0"
     ],
-    "skilled bot scheduling v1 1 0 0": [
-      "skilled-bot-scheduling v1.1.0.0"
+    "skilled bot scheduling v0 2 0 0": [
+      "skilled-bot-scheduling v0.2.0.0"
     ],
-    "skilled bot status 1 0 0 0": [
-      "skilled-bot-status 1.0.0.0"
+    "skilled bot scheduling v0 2 1 0": [
+      "skilled-bot-scheduling v0.2.1.0"
     ],
-    "skilled bot status 1 1 0 0": [
-      "skilled-bot-status 1.1.0.0"
+    "skilled bot status 0 1 0 0": [
+      "skilled-bot-status 0.1.0.0"
+    ],
+    "skilled bot status 0 2 0 0": [
+      "skilled-bot-status 0.2.0.0"
+    ],
+    "skilled bot status 0 2 1 0": [
+      "skilled-bot-status 0.2.1.0"
     ],
     "skilled bot status feature catalog": [
       "skilled-bot-status feature catalog"
+    ],
+    "skilled bot status feature catalog references": [
+      "skilled-bot-status feature catalog references"
     ],
     "skilled bot status router": [
       "skilled-bot-status router"
@@ -128558,11 +129149,14 @@
     "skilled bot status routing": [
       "skilled-bot-status routing"
     ],
-    "skilled bot status v1 0 0 0": [
-      "skilled-bot-status v1.0.0.0"
+    "skilled bot status v0 1 0 0": [
+      "skilled-bot-status v0.1.0.0"
     ],
-    "skilled bot status v1 1 0 0": [
-      "skilled-bot-status v1.1.0.0"
+    "skilled bot status v0 2 0 0": [
+      "skilled-bot-status v0.2.0.0"
+    ],
+    "skilled bot status v0 2 1 0": [
+      "skilled-bot-status v0.2.1.0"
     ],
     "skilled bot trailer built": [
       "skilled-bot trailer built"
@@ -128602,6 +129196,9 @@
     ],
     "skilled bots performance": [
       "skilled bots performance"
+    ],
+    "skilled bots public readme": [
+      "skilled bots public readme"
     ],
     "skilled bots refinement research": [
       "skilled bots refinement research"
@@ -129020,14 +129617,26 @@
     "skilled rewrite completion criteria": [
       "skilled rewrite completion criteria"
     ],
+    "skilled rollout": [
+      "skilled rollout"
+    ],
+    "skilled rollout acceptance criteria": [
+      "skilled rollout acceptance criteria"
+    ],
     "skilled rollout checklist": [
       "skilled rollout checklist"
     ],
     "skilled rollout phase goal": [
       "skilled rollout phase goal"
     ],
+    "skilled rollout plan": [
+      "skilled rollout plan"
+    ],
     "skilled rollout push plan": [
       "skilled rollout push plan"
+    ],
+    "skilled rollout tasks": [
+      "skilled rollout tasks"
     ],
     "skilled root discovery": [
       "skilled root discovery"
@@ -129508,6 +130117,9 @@
     ],
     "sla task breakdown": [
       "sla task breakdown"
+    ],
+    "slack app manifest file": [
+      "slack app manifest file"
     ],
     "slack app tokens": [
       "slack app tokens"
@@ -132785,9 +133397,6 @@
     ],
     "spine architecture adr tasks": [
       "spine architecture ADR tasks"
-    ],
-    "split catalog feature file": [
-      "split catalog feature file"
     ],
     "split command refactor": [
       "split command refactor"
@@ -136227,6 +136836,9 @@
     "system cli orchestration 2 1 13 0": [
       "system-cli-orchestration 2.1.13.0"
     ],
+    "system cli orchestration 2 1 14 0": [
+      "system-cli-orchestration 2.1.14.0"
+    ],
     "system cli orchestration 2 1 2 0": [
       "system-cli-orchestration 2.1.2.0"
     ],
@@ -136304,6 +136916,9 @@
     ],
     "system cli orchestration feature catalog": [
       "system-cli-orchestration feature catalog"
+    ],
+    "system cli orchestration feature catalog references": [
+      "system-cli-orchestration feature catalog references"
     ],
     "system cli orchestration hub capabilities": [
       "system-cli-orchestration hub capabilities"
@@ -136424,6 +137039,9 @@
     ],
     "system cli orchestration v2 1 13 0": [
       "system-cli-orchestration v2.1.13.0"
+    ],
+    "system cli orchestration v2 1 14 0": [
+      "system-cli-orchestration v2.1.14.0"
     ],
     "system cli orchestration v2 1 2 0": [
       "system-cli-orchestration v2.1.2.0"
@@ -136734,6 +137352,9 @@
     "system deep loop 2 3 22 0": [
       "system-deep-loop 2.3.22.0"
     ],
+    "system deep loop 2 3 23 0": [
+      "system-deep-loop 2.3.23.0"
+    ],
     "system deep loop 2 3 3 0": [
       "system-deep-loop 2.3.3.0"
     ],
@@ -136817,6 +137438,9 @@
     ],
     "system deep loop feature catalog": [
       "system-deep-loop feature catalog"
+    ],
+    "system deep loop feature catalog references": [
+      "system-deep-loop feature catalog references"
     ],
     "system deep loop guard": [
       "system-deep-loop-guard"
@@ -137093,6 +137717,9 @@
     ],
     "system deep loop v2 3 22 0": [
       "system-deep-loop v2.3.22.0"
+    ],
+    "system deep loop v2 3 23 0": [
+      "system-deep-loop v2.3.23.0"
     ],
     "system deep loop v2 3 3 0": [
       "system-deep-loop v2.3.3.0"
@@ -137772,6 +138399,12 @@
     "system skilled advisor 2 1 12 0": [
       "system-skilled-advisor 2.1.12.0"
     ],
+    "system skilled advisor 2 1 13 0": [
+      "system-skilled-advisor 2.1.13.0"
+    ],
+    "system skilled advisor 2 1 14 0": [
+      "system-skilled-advisor 2.1.14.0"
+    ],
     "system skilled advisor 2 1 2 0": [
       "system-skilled-advisor 2.1.2.0"
     ],
@@ -137801,6 +138434,9 @@
     ],
     "system skilled advisor cutover order": [
       "system-skilled-advisor cutover order"
+    ],
+    "system skilled advisor feature catalog references": [
+      "system-skilled-advisor feature catalog references"
     ],
     "system skilled advisor hooks claude": [
       "system-skilled-advisor hooks/claude"
@@ -137844,6 +138480,12 @@
     "system skilled advisor v2 1 12 0": [
       "system-skilled-advisor v2.1.12.0"
     ],
+    "system skilled advisor v2 1 13 0": [
+      "system-skilled-advisor v2.1.13.0"
+    ],
+    "system skilled advisor v2 1 14 0": [
+      "system-skilled-advisor v2.1.14.0"
+    ],
     "system skilled advisor v2 1 2 0": [
       "system-skilled-advisor v2.1.2.0"
     ],
@@ -137871,125 +138513,134 @@
     "system skilled bots": [
       "system-skilled-bots"
     ],
-    "system skilled bots 1 0 0 0": [
-      "system-skilled-bots 1.0.0.0"
+    "system skilled bots 0 1 0 0": [
+      "system-skilled-bots 0.1.0.0"
     ],
-    "system skilled bots 1 0 1 0": [
-      "system-skilled-bots 1.0.1.0"
+    "system skilled bots 0 1 1 0": [
+      "system-skilled-bots 0.1.1.0"
     ],
-    "system skilled bots 1 0 2 0": [
-      "system-skilled-bots 1.0.2.0"
+    "system skilled bots 0 1 2 0": [
+      "system-skilled-bots 0.1.2.0"
     ],
-    "system skilled bots 1 0 3 0": [
-      "system-skilled-bots 1.0.3.0"
+    "system skilled bots 0 1 3 0": [
+      "system-skilled-bots 0.1.3.0"
     ],
-    "system skilled bots 1 0 4 0": [
-      "system-skilled-bots 1.0.4.0"
+    "system skilled bots 0 1 4 0": [
+      "system-skilled-bots 0.1.4.0"
     ],
-    "system skilled bots 1 0 5 0": [
-      "system-skilled-bots 1.0.5.0"
+    "system skilled bots 0 1 5 0": [
+      "system-skilled-bots 0.1.5.0"
     ],
-    "system skilled bots 1 0 6 0": [
-      "system-skilled-bots 1.0.6.0"
+    "system skilled bots 0 1 6 0": [
+      "system-skilled-bots 0.1.6.0"
     ],
-    "system skilled bots 1 0 7 0": [
-      "system-skilled-bots 1.0.7.0"
+    "system skilled bots 0 1 7 0": [
+      "system-skilled-bots 0.1.7.0"
     ],
-    "system skilled bots 1 1 0 0": [
-      "system-skilled-bots 1.1.0.0"
+    "system skilled bots 0 10 0 0": [
+      "system-skilled-bots 0.10.0.0"
     ],
-    "system skilled bots 1 10 0 0": [
-      "system-skilled-bots 1.10.0.0"
+    "system skilled bots 0 11 0 0": [
+      "system-skilled-bots 0.11.0.0"
     ],
-    "system skilled bots 1 11 0 0": [
-      "system-skilled-bots 1.11.0.0"
+    "system skilled bots 0 12 0 0": [
+      "system-skilled-bots 0.12.0.0"
     ],
-    "system skilled bots 1 12 0 0": [
-      "system-skilled-bots 1.12.0.0"
+    "system skilled bots 0 13 0 0": [
+      "system-skilled-bots 0.13.0.0"
     ],
-    "system skilled bots 1 12 1 0": [
-      "system-skilled-bots 1.12.1.0"
+    "system skilled bots 0 13 1 0": [
+      "system-skilled-bots 0.13.1.0"
     ],
-    "system skilled bots 1 13 0 0": [
-      "system-skilled-bots 1.13.0.0"
+    "system skilled bots 0 14 0 0": [
+      "system-skilled-bots 0.14.0.0"
     ],
-    "system skilled bots 1 14 0 0": [
-      "system-skilled-bots 1.14.0.0"
+    "system skilled bots 0 15 0 0": [
+      "system-skilled-bots 0.15.0.0"
     ],
-    "system skilled bots 1 15 0 0": [
-      "system-skilled-bots 1.15.0.0"
+    "system skilled bots 0 16 0 0": [
+      "system-skilled-bots 0.16.0.0"
     ],
-    "system skilled bots 1 16 0 0": [
-      "system-skilled-bots 1.16.0.0"
+    "system skilled bots 0 17 0 0": [
+      "system-skilled-bots 0.17.0.0"
     ],
-    "system skilled bots 1 17 0 0": [
-      "system-skilled-bots 1.17.0.0"
+    "system skilled bots 0 18 0 0": [
+      "system-skilled-bots 0.18.0.0"
     ],
-    "system skilled bots 1 17 1 0": [
-      "system-skilled-bots 1.17.1.0"
+    "system skilled bots 0 18 1 0": [
+      "system-skilled-bots 0.18.1.0"
     ],
-    "system skilled bots 1 17 2 0": [
-      "system-skilled-bots 1.17.2.0"
+    "system skilled bots 0 18 2 0": [
+      "system-skilled-bots 0.18.2.0"
     ],
-    "system skilled bots 1 18 0 0": [
-      "system-skilled-bots 1.18.0.0"
+    "system skilled bots 0 19 0 0": [
+      "system-skilled-bots 0.19.0.0"
     ],
-    "system skilled bots 1 18 1 0": [
-      "system-skilled-bots 1.18.1.0"
+    "system skilled bots 0 19 1 0": [
+      "system-skilled-bots 0.19.1.0"
     ],
-    "system skilled bots 1 18 2 0": [
-      "system-skilled-bots 1.18.2.0"
+    "system skilled bots 0 19 2 0": [
+      "system-skilled-bots 0.19.2.0"
     ],
-    "system skilled bots 1 19 0 0": [
-      "system-skilled-bots 1.19.0.0"
+    "system skilled bots 0 2 0 0": [
+      "system-skilled-bots 0.2.0.0"
     ],
-    "system skilled bots 1 2 0 0": [
-      "system-skilled-bots 1.2.0.0"
+    "system skilled bots 0 20 0 0": [
+      "system-skilled-bots 0.20.0.0"
     ],
-    "system skilled bots 1 2 1 0": [
-      "system-skilled-bots 1.2.1.0"
+    "system skilled bots 0 21 0 0": [
+      "system-skilled-bots 0.21.0.0"
     ],
-    "system skilled bots 1 2 2 0": [
-      "system-skilled-bots 1.2.2.0"
+    "system skilled bots 0 22 0 0": [
+      "system-skilled-bots 0.22.0.0"
     ],
-    "system skilled bots 1 20 0 0": [
-      "system-skilled-bots 1.20.0.0"
+    "system skilled bots 0 23 0 0": [
+      "system-skilled-bots 0.23.0.0"
     ],
-    "system skilled bots 1 21 0 0": [
-      "system-skilled-bots 1.21.0.0"
+    "system skilled bots 0 24 0 0": [
+      "system-skilled-bots 0.24.0.0"
     ],
-    "system skilled bots 1 22 0 0": [
-      "system-skilled-bots 1.22.0.0"
+    "system skilled bots 0 24 1 0": [
+      "system-skilled-bots 0.24.1.0"
     ],
-    "system skilled bots 1 3 0 0": [
-      "system-skilled-bots 1.3.0.0"
+    "system skilled bots 0 24 2 0": [
+      "system-skilled-bots 0.24.2.0"
     ],
-    "system skilled bots 1 4 0 0": [
-      "system-skilled-bots 1.4.0.0"
+    "system skilled bots 0 3 0 0": [
+      "system-skilled-bots 0.3.0.0"
     ],
-    "system skilled bots 1 5 0 0": [
-      "system-skilled-bots 1.5.0.0"
+    "system skilled bots 0 3 1 0": [
+      "system-skilled-bots 0.3.1.0"
     ],
-    "system skilled bots 1 6 0 0": [
-      "system-skilled-bots 1.6.0.0"
+    "system skilled bots 0 3 2 0": [
+      "system-skilled-bots 0.3.2.0"
     ],
-    "system skilled bots 1 7 0 0": [
-      "system-skilled-bots 1.7.0.0"
+    "system skilled bots 0 4 0 0": [
+      "system-skilled-bots 0.4.0.0"
     ],
-    "system skilled bots 1 7 1 0": [
-      "system-skilled-bots 1.7.1.0"
+    "system skilled bots 0 5 0 0": [
+      "system-skilled-bots 0.5.0.0"
     ],
-    "system skilled bots 1 7 2 0": [
-      "system-skilled-bots 1.7.2.0"
+    "system skilled bots 0 6 0 0": [
+      "system-skilled-bots 0.6.0.0"
     ],
-    "system skilled bots 1 8 0 0": [
-      "system-skilled-bots 1.8.0.0"
+    "system skilled bots 0 7 0 0": [
+      "system-skilled-bots 0.7.0.0"
     ],
-    "system skilled bots 1 8 1 0": [
-      "system-skilled-bots 1.8.1.0"
+    "system skilled bots 0 8 0 0": [
+      "system-skilled-bots 0.8.0.0"
     ],
-    "system skilled bots 1 9 0 0": [
-      "system-skilled-bots 1.9.0.0"
+    "system skilled bots 0 8 1 0": [
+      "system-skilled-bots 0.8.1.0"
+    ],
+    "system skilled bots 0 8 2 0": [
+      "system-skilled-bots 0.8.2.0"
+    ],
+    "system skilled bots 0 9 0 0": [
+      "system-skilled-bots 0.9.0.0"
+    ],
+    "system skilled bots 0 9 1 0": [
+      "system-skilled-bots 0.9.1.0"
     ],
     "system skilled bots architecture": [
       "system-skilled-bots architecture"
@@ -138002,6 +138653,9 @@
     ],
     "system skilled bots feature catalog": [
       "system-skilled-bots feature catalog"
+    ],
+    "system skilled bots feature catalog references": [
+      "system-skilled-bots feature catalog references"
     ],
     "system skilled bots first build": [
       "system-skilled-bots first build"
@@ -138021,128 +138675,134 @@
     "system skilled bots routing": [
       "system-skilled-bots routing"
     ],
-    "system skilled bots shared tier": [
-      "system-skilled-bots shared tier"
+    "system skilled bots v0 1 0 0": [
+      "system-skilled-bots v0.1.0.0"
     ],
-    "system skilled bots v1 0 0 0": [
-      "system-skilled-bots v1.0.0.0"
+    "system skilled bots v0 1 1 0": [
+      "system-skilled-bots v0.1.1.0"
     ],
-    "system skilled bots v1 0 1 0": [
-      "system-skilled-bots v1.0.1.0"
+    "system skilled bots v0 1 2 0": [
+      "system-skilled-bots v0.1.2.0"
     ],
-    "system skilled bots v1 0 2 0": [
-      "system-skilled-bots v1.0.2.0"
+    "system skilled bots v0 1 3 0": [
+      "system-skilled-bots v0.1.3.0"
     ],
-    "system skilled bots v1 0 3 0": [
-      "system-skilled-bots v1.0.3.0"
+    "system skilled bots v0 1 4 0": [
+      "system-skilled-bots v0.1.4.0"
     ],
-    "system skilled bots v1 0 4 0": [
-      "system-skilled-bots v1.0.4.0"
+    "system skilled bots v0 1 5 0": [
+      "system-skilled-bots v0.1.5.0"
     ],
-    "system skilled bots v1 0 5 0": [
-      "system-skilled-bots v1.0.5.0"
+    "system skilled bots v0 1 6 0": [
+      "system-skilled-bots v0.1.6.0"
     ],
-    "system skilled bots v1 0 6 0": [
-      "system-skilled-bots v1.0.6.0"
+    "system skilled bots v0 1 7 0": [
+      "system-skilled-bots v0.1.7.0"
     ],
-    "system skilled bots v1 0 7 0": [
-      "system-skilled-bots v1.0.7.0"
+    "system skilled bots v0 10 0 0": [
+      "system-skilled-bots v0.10.0.0"
     ],
-    "system skilled bots v1 1 0 0": [
-      "system-skilled-bots v1.1.0.0"
+    "system skilled bots v0 11 0 0": [
+      "system-skilled-bots v0.11.0.0"
     ],
-    "system skilled bots v1 10 0 0": [
-      "system-skilled-bots v1.10.0.0"
+    "system skilled bots v0 12 0 0": [
+      "system-skilled-bots v0.12.0.0"
     ],
-    "system skilled bots v1 11 0 0": [
-      "system-skilled-bots v1.11.0.0"
+    "system skilled bots v0 13 0 0": [
+      "system-skilled-bots v0.13.0.0"
     ],
-    "system skilled bots v1 12 0 0": [
-      "system-skilled-bots v1.12.0.0"
+    "system skilled bots v0 13 1 0": [
+      "system-skilled-bots v0.13.1.0"
     ],
-    "system skilled bots v1 12 1 0": [
-      "system-skilled-bots v1.12.1.0"
+    "system skilled bots v0 14 0 0": [
+      "system-skilled-bots v0.14.0.0"
     ],
-    "system skilled bots v1 13 0 0": [
-      "system-skilled-bots v1.13.0.0"
+    "system skilled bots v0 15 0 0": [
+      "system-skilled-bots v0.15.0.0"
     ],
-    "system skilled bots v1 14 0 0": [
-      "system-skilled-bots v1.14.0.0"
+    "system skilled bots v0 16 0 0": [
+      "system-skilled-bots v0.16.0.0"
     ],
-    "system skilled bots v1 15 0 0": [
-      "system-skilled-bots v1.15.0.0"
+    "system skilled bots v0 17 0 0": [
+      "system-skilled-bots v0.17.0.0"
     ],
-    "system skilled bots v1 16 0 0": [
-      "system-skilled-bots v1.16.0.0"
+    "system skilled bots v0 18 0 0": [
+      "system-skilled-bots v0.18.0.0"
     ],
-    "system skilled bots v1 17 0 0": [
-      "system-skilled-bots v1.17.0.0"
+    "system skilled bots v0 18 1 0": [
+      "system-skilled-bots v0.18.1.0"
     ],
-    "system skilled bots v1 17 1 0": [
-      "system-skilled-bots v1.17.1.0"
+    "system skilled bots v0 18 2 0": [
+      "system-skilled-bots v0.18.2.0"
     ],
-    "system skilled bots v1 17 2 0": [
-      "system-skilled-bots v1.17.2.0"
+    "system skilled bots v0 19 0 0": [
+      "system-skilled-bots v0.19.0.0"
     ],
-    "system skilled bots v1 18 0 0": [
-      "system-skilled-bots v1.18.0.0"
+    "system skilled bots v0 19 1 0": [
+      "system-skilled-bots v0.19.1.0"
     ],
-    "system skilled bots v1 18 1 0": [
-      "system-skilled-bots v1.18.1.0"
+    "system skilled bots v0 19 2 0": [
+      "system-skilled-bots v0.19.2.0"
     ],
-    "system skilled bots v1 18 2 0": [
-      "system-skilled-bots v1.18.2.0"
+    "system skilled bots v0 2 0 0": [
+      "system-skilled-bots v0.2.0.0"
     ],
-    "system skilled bots v1 19 0 0": [
-      "system-skilled-bots v1.19.0.0"
+    "system skilled bots v0 20 0 0": [
+      "system-skilled-bots v0.20.0.0"
     ],
-    "system skilled bots v1 2 0 0": [
-      "system-skilled-bots v1.2.0.0"
+    "system skilled bots v0 21 0 0": [
+      "system-skilled-bots v0.21.0.0"
     ],
-    "system skilled bots v1 2 1 0": [
-      "system-skilled-bots v1.2.1.0"
+    "system skilled bots v0 22 0 0": [
+      "system-skilled-bots v0.22.0.0"
     ],
-    "system skilled bots v1 2 2 0": [
-      "system-skilled-bots v1.2.2.0"
+    "system skilled bots v0 23 0 0": [
+      "system-skilled-bots v0.23.0.0"
     ],
-    "system skilled bots v1 20 0 0": [
-      "system-skilled-bots v1.20.0.0"
+    "system skilled bots v0 24 0 0": [
+      "system-skilled-bots v0.24.0.0"
     ],
-    "system skilled bots v1 21 0 0": [
-      "system-skilled-bots v1.21.0.0"
+    "system skilled bots v0 24 1 0": [
+      "system-skilled-bots v0.24.1.0"
     ],
-    "system skilled bots v1 22 0 0": [
-      "system-skilled-bots v1.22.0.0"
+    "system skilled bots v0 24 2 0": [
+      "system-skilled-bots v0.24.2.0"
     ],
-    "system skilled bots v1 3 0 0": [
-      "system-skilled-bots v1.3.0.0"
+    "system skilled bots v0 3 0 0": [
+      "system-skilled-bots v0.3.0.0"
     ],
-    "system skilled bots v1 4 0 0": [
-      "system-skilled-bots v1.4.0.0"
+    "system skilled bots v0 3 1 0": [
+      "system-skilled-bots v0.3.1.0"
     ],
-    "system skilled bots v1 5 0 0": [
-      "system-skilled-bots v1.5.0.0"
+    "system skilled bots v0 3 2 0": [
+      "system-skilled-bots v0.3.2.0"
     ],
-    "system skilled bots v1 6 0 0": [
-      "system-skilled-bots v1.6.0.0"
+    "system skilled bots v0 4 0 0": [
+      "system-skilled-bots v0.4.0.0"
     ],
-    "system skilled bots v1 7 0 0": [
-      "system-skilled-bots v1.7.0.0"
+    "system skilled bots v0 5 0 0": [
+      "system-skilled-bots v0.5.0.0"
     ],
-    "system skilled bots v1 7 1 0": [
-      "system-skilled-bots v1.7.1.0"
+    "system skilled bots v0 6 0 0": [
+      "system-skilled-bots v0.6.0.0"
     ],
-    "system skilled bots v1 7 2 0": [
-      "system-skilled-bots v1.7.2.0"
+    "system skilled bots v0 7 0 0": [
+      "system-skilled-bots v0.7.0.0"
     ],
-    "system skilled bots v1 8 0 0": [
-      "system-skilled-bots v1.8.0.0"
+    "system skilled bots v0 8 0 0": [
+      "system-skilled-bots v0.8.0.0"
     ],
-    "system skilled bots v1 8 1 0": [
-      "system-skilled-bots v1.8.1.0"
+    "system skilled bots v0 8 1 0": [
+      "system-skilled-bots v0.8.1.0"
     ],
-    "system skilled bots v1 9 0 0": [
-      "system-skilled-bots v1.9.0.0"
+    "system skilled bots v0 8 2 0": [
+      "system-skilled-bots v0.8.2.0"
+    ],
+    "system skilled bots v0 9 0 0": [
+      "system-skilled-bots v0.9.0.0"
+    ],
+    "system skilled bots v0 9 1 0": [
+      "system-skilled-bots v0.9.1.0"
     ],
     "system skilled doctor 1 0 0 0": [
       "system-skilled-doctor 1.0.0.0"
@@ -138786,6 +139446,12 @@
     "system spec kit 2 19 11 0": [
       "system-spec-kit 2.19.11.0"
     ],
+    "system spec kit 2 19 12 0": [
+      "system-spec-kit 2.19.12.0"
+    ],
+    "system spec kit 2 19 13 0": [
+      "system-spec-kit 2.19.13.0"
+    ],
     "system spec kit 2 19 2 0": [
       "system-spec-kit 2.19.2.0"
     ],
@@ -138974,6 +139640,9 @@
     ],
     "system spec kit conversation tasks": [
       "system spec kit conversation tasks"
+    ],
+    "system spec kit feature catalog references": [
+      "system-spec-kit feature catalog references"
     ],
     "system spec kit feature cli matrix": [
       "system-spec-kit feature cli matrix"
@@ -139511,6 +140180,12 @@
     ],
     "system spec kit v2 19 11 0": [
       "system-spec-kit v2.19.11.0"
+    ],
+    "system spec kit v2 19 12 0": [
+      "system-spec-kit v2.19.12.0"
+    ],
+    "system spec kit v2 19 13 0": [
+      "system-spec-kit v2.19.13.0"
     ],
     "system spec kit v2 19 2 0": [
       "system-spec-kit v2.19.2.0"
@@ -144859,6 +145534,27 @@
     ],
     "upgrades can be undone": [
       "upgrades can be undone"
+    ],
+    "upkeep bot": [
+      "upkeep bot"
+    ],
+    "upkeep bot acceptance criteria": [
+      "upkeep bot acceptance criteria"
+    ],
+    "upkeep bot decisions": [
+      "upkeep bot decisions"
+    ],
+    "upkeep bot goal": [
+      "upkeep bot goal"
+    ],
+    "upkeep bot implementation summary": [
+      "upkeep bot implementation summary"
+    ],
+    "upkeep bot plan": [
+      "upkeep bot plan"
+    ],
+    "upkeep bot tasks": [
+      "upkeep bot tasks"
     ],
     "upload a file to notion": [
       "upload a file to notion"

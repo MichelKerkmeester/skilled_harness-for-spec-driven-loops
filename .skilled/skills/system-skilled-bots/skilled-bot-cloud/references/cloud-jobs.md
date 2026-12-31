@@ -1,18 +1,18 @@
 ---
-title: "Cloud Jobs"
-description: "How bots cloud starts, lists, shows, tells, opens, stops and removes a job on the operator's server, and how the states and the Claude app switch work."
+title: Cloud Jobs
+description: How bots cloud starts, lists, shows, tells, opens, stops and removes a job on the operator's server, and how the states and the Claude app switch work.
 trigger_phrases:
   - "cloud jobs"
   - "run this on the server"
   - "what is running on the server"
 importance_tier: normal
-contextType: reference
-version: 1.0.6.0
+contextType: general
+version: 1.0.7.0
 ---
 
 # Cloud Jobs
 
-`bots cloud` runs a normal task on the operator's server without a `BOT.md`. This reference names every verb, its flags, the job states and the Claude app switch.
+Open this to start, follow or stop a task on the operator's server.
 
 ---
 
@@ -20,7 +20,7 @@ version: 1.0.6.0
 
 ### Purpose
 
-Give the cloud mode the contract of `bots cloud` so a task leaves the Mac, runs on the server and returns its commits without a bot file.
+Give the cloud mode the contract of `bots cloud` so a task leaves the Mac, runs on the server and returns its commits without a `BOT.md` file.
 
 ### When to Use
 

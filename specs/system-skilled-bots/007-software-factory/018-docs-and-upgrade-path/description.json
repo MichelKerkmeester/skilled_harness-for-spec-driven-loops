@@ -1,0 +1,18 @@
+{
+  "specFolder": "system-skilled-bots/007-software-factory/018-docs-and-upgrade-path",
+  "description": "Phase 18: docs-and-upgrade-path",
+  "keywords": [
+    "phase",
+    "docs-and-upgrade-path"
+  ],
+  "lastUpdated": "2026-12-31T16:20:39.343Z",
+  "specId": "018",
+  "folderSlug": "docs-and-upgrade-path",
+  "parentChain": [
+    "system-skilled-bots",
+    "007-software-factory"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "3"
+}

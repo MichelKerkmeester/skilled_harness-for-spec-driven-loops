@@ -1,7 +1,7 @@
 ---
 title: "BOT-089 -- A failed send's line returns only to the conversation it was sent from"
 description: "This scenario proves that a chat line whose run fails after the operator moved to another conversation of the same bot goes into no draft there, the resend key stays with the originating conversation, `Up` still recalls the line from the bot's history and both conversation files keep what each send appended."
-version: 1.0.15.0
+version: 1.0.16.0
 ---
 
 # BOT-089 -- A failed send's line returns only to the conversation it was sent from
@@ -169,7 +169,7 @@ Copy the frame right after the switch with the seeded line. Copy the frame after
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `conversations/chat-failed-line-stays-with-its-conversation.md` | Canonical per-feature execution contract |
-| [../../skilled-bot-execution/feature-catalog/conversations/bot-conversations.md](../../skilled-bot-execution/feature-catalog/conversations/bot-conversations.md) | Feature-catalog source describing the implementation contract |
+| [Bot conversations](../../skilled-bot-execution/references/feature-catalog-conversations.md#bot-conversations) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

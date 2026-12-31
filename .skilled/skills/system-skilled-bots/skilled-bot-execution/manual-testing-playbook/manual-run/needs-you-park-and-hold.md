@@ -1,7 +1,7 @@
 ---
 title: "BOT-014 -- A run that asks a question parks and holds the next run"
 description: "This scenario validates the manual runner for `BOT-014`. It focuses on a decision marker parking the run with exit 5, the inbox listing the item and a second run being refused until it is answered."
-version: 1.0.7.0
+version: 1.0.8.0
 ---
 
 # BOT-014 -- A run that asks a question parks and holds the next run
@@ -109,7 +109,7 @@ Both run lines with their exits, the full inbox output and the `records` lines. 
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `manual-run/needs-you-park-and-hold.md` | Canonical per-feature execution contract |
-| [../../feature-catalog/operator-loop/needs-you-items.md](../../feature-catalog/operator-loop/needs-you-items.md) | Feature-catalog source describing the implementation contract |
+| [Needs-you items](../../references/feature-catalog-operator-loop-needs-you.md#needs-you-items) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

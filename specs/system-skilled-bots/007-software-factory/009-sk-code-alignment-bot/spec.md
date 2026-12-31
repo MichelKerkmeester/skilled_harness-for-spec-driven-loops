@@ -240,6 +240,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 <!-- ANCHOR:questions -->
 ## 10. OPEN QUESTIONS
 
+- The live tasks of this phase wait for phase 015, where its work goes on under the name `upkeep`.
 - Answered by the operator on 2026-12-22, `../decision-record.md` Q022 to Q024: a phase of its own, a question before any rule change and report only outside Skilled.
 - UNKNOWN: how often the bot's verdict is right. T013 measures it on ten prepared mismatches before the bot may file a real issue.
 - Should a later version compare rules with outside sources, such as release notes of a language? Not decided. It needs a program that fetches them, because the bot has no network.

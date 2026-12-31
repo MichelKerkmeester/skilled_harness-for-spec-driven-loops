@@ -1,7 +1,7 @@
 ---
 title: "DLM-037 -- A timeout or a killed loop leaves no verify process behind"
 description: "This scenario validates how a verify is stopped for DLM-037. It checks that a timeout and a killed loop both stop what the verify started."
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # DLM-037 -- A timeout or a killed loop leaves no verify process behind
@@ -128,7 +128,7 @@ Capture the full command transcript, the state log and every `child` line. The f
 | File | Role |
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
-| [record-command.md](../../feature-catalog/runner-commands/record-command.md) | Feature-catalog entry for the record command |
+| [Record command](../../references/feature-catalog-runner-commands-running-items.md#record-command) | Feature-catalog entry for the record command |
 
 ### Implementation And Test Anchors
 

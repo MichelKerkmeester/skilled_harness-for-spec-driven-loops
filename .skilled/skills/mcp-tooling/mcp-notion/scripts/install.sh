@@ -181,7 +181,7 @@ QUICK REFERENCE:
 
 SKILL REFERENCE:
   .skilled/skills/mcp-tooling/mcp-notion/SKILL.md
-  .skilled/skills/mcp-tooling/mcp-notion/feature-catalog/FEATURE-CATALOG.md
+  .skilled/skills/mcp-tooling/mcp-notion/references/feature-catalog.md
 
 EOF
 }

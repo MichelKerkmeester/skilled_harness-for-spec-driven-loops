@@ -8,7 +8,7 @@ trigger_phrases:
   - "resume ladder"
   - "spec-kit runtime subsystems"
 importance_tier: "important"
-version: 1.0.12.0
+version: 1.0.13.0
 ---
 
 # Architecture: system-spec-kit
@@ -91,8 +91,7 @@ system-spec-kit/
 ├── shared/                 # Neutral modules importable by the CLI and the engine
 │   └── tests/              # node:test suites for the shared modules
 ├── templates/              # Level contract and document templates
-├── references/             # Workflow contracts and playbooks
-└── feature-catalog/        # Capability inventory
+└── references/             # Workflow contracts, playbooks and the feature catalog (feature-catalog*.md)
 ```
 
 Allowed dependency direction:
@@ -205,7 +204,7 @@ Spec-kit's quality gates run at three layers.
 - [README.md](./README.md): Human-facing package overview
 - [SKILL.md](./SKILL.md): Runtime invariants and the routing entry point
 - [ROUTER.md](./ROUTER.md): The machine router, intent model, resource map and loading levels
-- [feature-catalog/feature-catalog.md](./feature-catalog/feature-catalog.md): Current feature inventory
+- [references/feature-catalog.md](references/feature-catalog.md): Current feature inventory
 - [manual-testing-playbook/manual-testing-playbook.md](./manual-testing-playbook/manual-testing-playbook.md): Operator validation scenarios
 - [runtime/README.md](./runtime/README.md): Runtime package details
 - [references/](./references/): Workflow contracts, hook references, validation playbooks

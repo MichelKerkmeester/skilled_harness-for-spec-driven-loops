@@ -4,6 +4,22 @@
       "leaves": [
         "references/cupt-commands.md",
         "references/doc-pages.md",
+        "references/feature-catalog-cupt-attachments.md",
+        "references/feature-catalog-cupt-authentication.md",
+        "references/feature-catalog-cupt-global-flags.md",
+        "references/feature-catalog-cupt-notes-comments.md",
+        "references/feature-catalog-cupt-tag-management.md",
+        "references/feature-catalog-cupt-task-completion.md",
+        "references/feature-catalog-cupt-task-details.md",
+        "references/feature-catalog-cupt-task-listing.md",
+        "references/feature-catalog-cupt-time-tracking.md",
+        "references/feature-catalog-cupt-workspace.md",
+        "references/feature-catalog-mcp-high-priority.md",
+        "references/feature-catalog-mcp-low-priority-chat-and-people.md",
+        "references/feature-catalog-mcp-low-priority-docs-and-files.md",
+        "references/feature-catalog-mcp-medium-priority-lists-and-folders.md",
+        "references/feature-catalog-mcp-medium-priority-tasks-and-time.md",
+        "references/feature-catalog.md",
         "references/mcp-tools.md",
         "references/troubleshooting.md"
       ],
@@ -14,6 +30,8 @@
       "leaves": [
         "assets/env-template.md",
         "assets/utcp-figma-manual.md",
+        "references/feature-catalog-render-and-create.md",
+        "references/feature-catalog.md",
         "references/figma-cli-reference.md",
         "references/mcp-wiring.md",
         "references/tool-surface.md",
@@ -26,6 +44,7 @@
       "leaves": [
         "assets/utcp-mobbin-manual.md",
         "references/discovery-fixture-2026-07-16.json",
+        "references/feature-catalog.md",
         "references/mcp-wiring.md",
         "references/tool-surface.md",
         "references/troubleshooting.md"
@@ -37,6 +56,13 @@
       "leaves": [
         "references/api-gap-tools.md",
         "references/database-model.md",
+        "references/feature-catalog-api-gap-fills.md",
+        "references/feature-catalog-blocks.md",
+        "references/feature-catalog-comments.md",
+        "references/feature-catalog-data-sources.md",
+        "references/feature-catalog-pages.md",
+        "references/feature-catalog-users.md",
+        "references/feature-catalog.md",
         "references/mcp-tools.md",
         "references/migration-inventory.md",
         "references/property-types.md",
@@ -49,6 +75,10 @@
       "leaves": [
         "assets/utcp-refero-manual.md",
         "references/discovery-fixture-2026-07-16.json",
+        "references/feature-catalog-flows.md",
+        "references/feature-catalog-screens.md",
+        "references/feature-catalog-styles.md",
+        "references/feature-catalog.md",
         "references/mcp-wiring.md",
         "references/tool-surface.md",
         "references/troubleshooting.md"

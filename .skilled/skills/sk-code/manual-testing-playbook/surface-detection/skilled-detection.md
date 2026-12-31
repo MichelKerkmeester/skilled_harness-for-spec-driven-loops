@@ -1,7 +1,7 @@
 ---
 title: "SD-002: SKILLED Surface Detection"
 description: "Verify sk-code routes system-code prompts (paths under .skilled/) to the SKILLED surface and loads the opencode/* reference and asset trees with correct sub-language detection."
-version: 1.5.8.0
+version: 1.5.9.0
 ---
 
 # SD-002: SKILLED Surface Detection
@@ -105,7 +105,7 @@ Evidence: `/tmp/skc-SD002-loaded-refs.txt` (surface, sub-language, and loaded-re
 - `.skilled/skills/sk-code/sk-code-skilled/assets/scripts/verify_alignment_drift.py` — SKILLED alignment verifier (run after the edit for evidence).
 - `.skilled/agents/code.md` — @code agent dispatch convention.
 
-Catalog: `feature-catalog/two-axis-registry-driven-routing/two-axis-registry-driven-routing.md`, which inventories the declared-surface order SKILLED sits in as the fallback.
+Catalog: `references/feature-catalog.md#two-axis-registry-driven-routing`, which inventories the declared-surface order SKILLED sits in as the fallback.
 
 ---
 

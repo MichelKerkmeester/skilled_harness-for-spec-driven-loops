@@ -79,6 +79,12 @@ describe('check-skill-doc-frontmatter shared value list', () => {
     expect(result.out).toContain('violations=0');
   });
 
+  it('lets a feature catalog carry more than eight phrases and no other doc', () => {
+    const many = docBlock('planning', 'normal').replace('  - "first phrase"\n', Array.from({ length: 9 }, (_, i) => `  - "phrase number ${i}"\n`).join(''));
+    expect(runChecker(makeTree({ 'feature-catalog.md': many, 'feature-catalog-runs.md': many })).code).toBe(0);
+    expect(runChecker(makeTree({ 'guide.md': many })).out).toContain('3-8 items (found 11)');
+  });
+
   it('fails a value outside the shared list', () => {
     const root = makeTree({ 'outlier.md': docBlock('architecture', 'normal') });
     const result = runChecker(root);

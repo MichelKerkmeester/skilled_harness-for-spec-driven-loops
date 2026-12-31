@@ -1,7 +1,7 @@
 ---
 title: "BOT-195 -- Status names a failed intake's last exit"
 description: "This scenario runs the focused status test for the note an installed intake adds after a non-zero launchd exit."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # BOT-195 -- Status names a failed intake's last exit
@@ -93,7 +93,7 @@ Keep the focused test result and the block's exit line.
 |---|---|
 | `.skilled/skills/system-skilled-bots/backend/lib/status.ts` | Formats the failed intake note |
 | `.skilled/skills/system-skilled-bots/backend/tests/status.vitest.ts` | Asserts the exact note for a ClickUp intake with exit code 4 |
-| [status-and-inbox-report.md](../../feature-catalog/status/status-and-inbox-report.md) | Status and inbox catalog entry |
+| [Status and inbox report](../../references/feature-catalog-status.md#status-and-inbox-report) | Status and inbox catalog entry |
 
 ---
 

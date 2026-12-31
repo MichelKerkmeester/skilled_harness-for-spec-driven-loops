@@ -1,7 +1,7 @@
 ---
 title: "469 -- Heal spec-docs anchor repair dry run"
 description: "This scenario validates the heal-spec-docs anchor repair dry run for `469`. It focuses on the duplicate-anchor rename, the questions opener move, the refusal for a questions pair inside another anchor and the guarantee that a dry run writes nothing."
-version: 1.0.1.0
+version: 1.0.2.0
 id: tooling-and-scripts-heal-spec-docs-anchor-repair-dry-run
 expected_workflow_mode: UNKNOWN
 expected_leaf_resources: []
@@ -146,7 +146,7 @@ If the dry run prints `documents=0`, the fixture has no `specs/<track>/<packet>/
 ## 4. SOURCE FILES
 
 - Root playbook: [manual-testing-playbook.md](../manual-testing-playbook.md)
-- Feature catalog: [heal-spec-docs-anchor-repair.md](../../feature-catalog/tooling-and-scripts/heal-spec-docs-anchor-repair.md)
+- Feature catalog: [Heal spec docs anchor repair](../../references/feature-catalog-tooling-and-scripts-repair-and-upgrade.md#heal-spec-docs-anchor-repair)
 - Implementation: [heal-spec-docs.cjs](../../runtime/cli/spec/heal-spec-docs.cjs)
 
 Provenance: manual only - node .skilled/skills/system-spec-kit/runtime/cli/spec/heal-spec-docs.cjs --anchor-repair --roots specs

@@ -1,7 +1,7 @@
 ---
 title: "DR-073 -- Fan-out deals seeded frontier nodes round-robin"
 description: "This scenario validates that a fan-out run under the expansive mode deals the seeded depth-one nodes round-robin across its lineages, writes each lineage store before spawn and fails the merge guard when a partitioned node is missing, for `DR-073`."
-version: 1.16.4.0
+version: 1.16.5.0
 ---
 
 # DR-073 -- Fan-out deals seeded frontier nodes round-robin
@@ -100,4 +100,4 @@ Command 1 prints `Tests  2 passed` (the rest of the file skipped), with the case
 - Playbook ID: DR-073
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `fanout/fanout-frontier-partition-round-robin.md`
-- Feature catalog status: `feature-catalog/convergence/expansive-depth-mode.md` covers the fan-out frontier partition in its Fan-Out section.
+- Feature catalog status: `references/feature-catalog-convergence.md#expansive-depth-mode---depth-modeexpansive` covers the fan-out frontier partition in its Fan-Out section.

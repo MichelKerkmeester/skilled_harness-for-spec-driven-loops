@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-skilled-bots/007-software-factory/012-design-check-review",
+  "spec_folder": "system-skilled-bots/007-software-factory/012-design-check-review",
+  "parent_id": "system-skilled-bots/007-software-factory",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "design check review",
+      "phase 12 design check review",
+      "design check review plan",
+      "design check review tasks",
+      "design check review acceptance criteria",
+      "design check review goal",
+      "design check review decisions",
+      "design check review implementation summary"
+    ],
+    "key_topics": [
+      "design",
+      "check",
+      "review",
+      "phase",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "goal",
+      "decisions",
+      "implementation",
+      "summary"
+    ],
+    "importance_tier": "normal",
+    "status": "draft",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "decision-record.md",
+      "implementation-summary.md"
+    ],
+    "entities": [],
+    "causal_summary": "The design check measures whether a page equals its Figma design",
+    "created_at": "2026-12-31T16:20:30Z",
+    "last_save_at": "2026-12-31T16:50:16.976Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "decision-record.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:4ef1cc99a3c1e441defc4aa4c58b40464ffb044ee16790d9ed62ad8f75e97282",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "a5e9a8bcbe1175e1c915f46093268c4b2fbda919967495ccda1e0ebf0e4b2748",
+      "plan.md": "02725de16febc71cc96c942da8d7780cf8e6c27a21e4a3c09da21161b55adecf",
+      "tasks.md": "9b2af62aa92066e0d4bb1302f2eea519a6d8aacdc46d83c00775104b5dafc60a",
+      "decision-record.md": "843af75ae3d04cac569d2c33d9585cd9015330e38a109185be59b22679c6a07b",
+      "implementation-summary.md": "4c9255bf896f235536105596e2509f5d8db320b9882da1cc95d57d398c1c9c98"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

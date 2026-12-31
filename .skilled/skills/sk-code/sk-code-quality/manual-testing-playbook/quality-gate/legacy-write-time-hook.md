@@ -9,7 +9,7 @@ expected_resources:
   - scripts/check-comment-hygiene.sh
   - references/code-style-guide.md
 catalog_applicable: true
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # CQ-016: The Legacy Write-Time Hook Warns On A Labelled Comment
@@ -146,7 +146,7 @@ Command transcript from steps 1 to 5, the frontmatter block with `expected_inten
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| Catalog: no entry; the nearest is [`rule-overrides-and-hygiene-policy.md`](../../../feature-catalog/quality-gate/rule-overrides-and-hygiene-policy.md) | The feature catalog describes the hygiene policy and its layers, and names no write-time adapter entry |
+| Catalog: no entry; the nearest is [Rule Overrides And Hygiene Policy](../../../references/feature-catalog-quality-gate.md#rule-overrides-and-hygiene-policy) | The feature catalog describes the hygiene policy and its layers, and names no write-time adapter entry |
 
 ### Implementation And Test Anchors
 

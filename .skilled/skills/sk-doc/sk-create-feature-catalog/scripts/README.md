@@ -1,7 +1,7 @@
 ---
 title: "Create Feature Catalog Scripts: cross-file catalog package validator"
 description: "Strict package-level validator that checks root-to-leaf bijection, source-file existence and validation-type taxonomy across a feature catalog."
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # Create Feature Catalog Scripts
@@ -34,7 +34,7 @@ python3 .skilled/skills/sk-doc/sk-create-feature-catalog/scripts/validate_catalo
 
 Discovery is presence-based: every canonical `feature-catalog/` directory under `.skilled/skills/` becomes a package, keyed by its path relative to that root. The measured starting corpus is 26 packages and 804 leaves. Root filenames and link targets are compared case-insensitively so `FEATURE-CATALOG.md` does not create a false orphan.
 
-The default is fail-closed for promoted packages. The explicit WARN tier currently contains `system-spec-kit`, `mcp-tooling/mcp-refero`, `mcp-tooling/mcp-click-up`, and `system-deep-loop/deep-research`, which carry the known 104-orphan backlog. Repair work removes a package from that list when its backlog is cleared. `--report-only` always returns zero; `--strict` is retained as an alias for the default.
+The default is fail-closed for every package. `--report-only` always returns zero; `--strict` is retained as an alias for the default.
 
 The enforced package rules are root/leaf bijection, SOURCE FILES path existence, validation taxonomy, workflow-mode parity, phantom root rows, prose paths, root-H3/title parity, normalized description parity, packet-history rejection, dark-vs-shipped labeling, and volatile measurement-snapshot rejection. Structural rosters are derived from links and source tables; measured snapshots do not belong in catalog prose.
 

@@ -17,6 +17,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
 
+import { botsFolder } from './bots-folder.cjs';
 import { classifyAction, clipAction } from './action-kind.js';
 import { isAcceptanceExpectation, readAcceptance } from './acceptance.js';
 import { decideApproval } from './approval-ladder.js';
@@ -474,7 +475,7 @@ export function writeCandidate(input: WriteCandidateInput): Result<WriteCandidat
   const active = listed.value.filter((candidate) => candidate.state === 'candidate' || candidate.state === 'promoted');
   if (active.length >= FIXTURE_LIMIT) return { ok: false, reason: 'fixture-limit', detail: botId };
 
-  const stub = readAcceptance(join(input.checkoutRoot, 'bots', botId));
+  const stub = readAcceptance(join(input.checkoutRoot, botsFolder(input.checkoutRoot), botId));
   const prompt = stub.ok ? stub.value.prompt : null;
   const expect = stub.ok ? stub.value.expect : null;
   // The review shows both, so the expected lines are held to what the prompt is.
@@ -758,7 +759,7 @@ export async function checkFixtures(input: CheckFixturesInput): Promise<Result<C
   if (!Number.isInteger(input.repeats) || input.repeats < 1 || input.repeats > FIXTURE_REPEATS_MAX) {
     return { ok: false, reason: 'repeats-invalid', detail: String(input.repeats) };
   }
-  const botPath = join(input.checkoutRoot, 'bots', input.botId, 'BOT.md');
+  const botPath = join(input.checkoutRoot, botsFolder(input.checkoutRoot), input.botId, 'BOT.md');
   let botBytes: Buffer;
   try {
     botBytes = readFileSync(botPath);

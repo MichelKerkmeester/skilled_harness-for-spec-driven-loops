@@ -6,11 +6,11 @@ trigger_phrases:
   - "change a button label in the bots tui"
   - "change the text the app shows"
 importance_tier: important
-contextType: reference
-version: 1.0.1.0
+contextType: general
+version: 1.0.2.0
 ---
 
-# Change words
+# Recipe: change words
 
 Use this recipe when text on the screen must read in another way.
 
@@ -20,25 +20,27 @@ Use this recipe when text on the screen must read in another way.
 
 ### Purpose
 
-- Find each literal that draws the words.
-- Change the text at its source.
-- Rewrite the recorded frames that show the old text.
-- Refresh each README and picture that quotes the words.
-
-- `APP` means `.skilled/skills/system-skilled-bots/app`.
-- `DS` means `APP/design-system`.
-- `<target>` means the cargo build folder, `APP/target` unless `CARGO_TARGET_DIR` names another.
+Find each literal that draws the words and change the text at its source. Then refresh the recorded frames, READMEs and pictures that show the old text.
 
 ### When to Use
 
 - A button, a title, a hint or an error reads in new words.
 - A key label or a key description in the help changes.
 - A sign changes only as words.
-- A glyph change follows [`change-a-token.md`](./change-a-token.md).
+
+### Boundaries
+
+- **Out of scope**: a glyph change. It follows [`change-a-token.md`](./change-a-token.md).
 
 ---
 
 ## 2. THE CHANGE
+
+The steps use three short names:
+
+- `APP` means `.skilled/skills/system-skilled-bots/app`.
+- `DS` means `APP/design-system`.
+- `<target>` means the cargo build folder, `APP/target` unless `CARGO_TARGET_DIR` names another.
 
 ### 1. Find each literal
 

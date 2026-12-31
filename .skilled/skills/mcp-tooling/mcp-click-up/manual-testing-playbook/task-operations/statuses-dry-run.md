@@ -1,7 +1,7 @@
 ---
 title: "CU-023 -- Status Schema + Dry-Run — CRITICAL PATH"
 description: "This scenario validates Status Schema + Dry-Run — CRITICAL PATH for `CU-023`. Objective: Verify `cupt statuses TASK_ID` lists statuses and `cupt done TASK_ID --dry-run` ."
-version: 1.0.0.6
+version: 1.0.1.0
 ---
 
 # CU-023 -- Status Schema + Dry-Run — CRITICAL PATH
@@ -50,7 +50,7 @@ Verify `cupt statuses TASK_ID` lists statuses and `cupt done TASK_ID --dry-run` 
 | File | Role |
 |------|------|
 | [`manual-testing-playbook.md`](../../manual-testing-playbook/manual-testing-playbook.md) | Root directory and scenario summary |
-| [`../../feature-catalog/cupt-task-completion/dry-run.md`](../../feature-catalog/cupt-task-completion/dry-run.md) | Feature catalog source |
+| [Dry-run preview](../../references/feature-catalog-cupt-task-completion.md#dry-run-preview) | Feature catalog source |
 
 ### Implementation And Test Anchors
 

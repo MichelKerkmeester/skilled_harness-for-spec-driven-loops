@@ -199,6 +199,7 @@ Paths start at `.skilled/skills/system-skilled-bots/`.
 <!-- ANCHOR:questions -->
 ## 7. OPEN QUESTIONS
 
+- The live tasks of this phase wait for phases 010, 013 and 015, where its work goes on under the name `ticket`, `code-review` and `upkeep`.
 - UNKNOWN: does the locked Claude start read the job folder through `--add-dir`? Probe item 6 of phase 002 read it without the lock. The proof run of phase 003 or the first review run of T026 settles it.
 - UNKNOWN: does one hour cover a build run on a real ticket? The run times in `scratch/live-proof.md` settle it for a small one.
 - UNKNOWN: the cost of a run. The CLIs run on the operator's plans, so the cap counts runs and not money.

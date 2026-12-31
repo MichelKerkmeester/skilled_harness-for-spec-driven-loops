@@ -1,7 +1,7 @@
 ---
 title: "MCP-H001 -- Create Task via MCP"
 description: "This scenario validates Create Task via MCP for `MCP-H001`. Objective: Verify `clickup_create_task` creates a task in LIST_ID and returns its ID."
-version: 1.1.0.0
+version: 1.1.1.0
 ---
 
 # MCP-H001 -- Create Task via MCP
@@ -53,7 +53,7 @@ Each Code Mode step runs inside an async function passed to `mcp__code_mode__cal
 | File | Role |
 |------|------|
 | [`manual-testing-playbook.md`](../../manual-testing-playbook/manual-testing-playbook.md) | Root directory and scenario summary |
-| [`../../feature-catalog/mcp-high-priority/create-task.md`](../../feature-catalog/mcp-high-priority/create-task.md) | Feature catalog source |
+| [clickup_create_task](../../references/feature-catalog-mcp-high-priority.md#clickup_create_task) | Feature catalog source |
 
 ### Implementation And Test Anchors
 

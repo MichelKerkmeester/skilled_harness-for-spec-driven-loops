@@ -1,7 +1,7 @@
 ---
 title: "489 -- Trigger lookup total candidates"
 description: "This scenario validates that trigger-index lookup reports the omitted candidate count when results are limited to two."
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # 489 -- Trigger lookup total candidates
@@ -101,7 +101,7 @@ Confirm the command reads the repository's trigger index and uses the exact quer
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario registration |
-| `../../feature-catalog/retrieval/trigger-lookup-total-candidates.md` | Matching current-state feature reference |
+| `../../references/feature-catalog-retrieval.md#trigger-lookup-total-candidates` | Matching current-state feature reference |
 
 ### Implementation And Test Anchors
 

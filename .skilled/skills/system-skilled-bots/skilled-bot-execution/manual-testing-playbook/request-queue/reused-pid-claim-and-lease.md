@@ -1,7 +1,7 @@
 ---
 title: "BOT-093 -- A reused pid leaves an orphaned claim and a stale lease recoverable"
 description: "This scenario validates the request queue for `BOT-093`. It focuses on a claim and a lease whose pid now belongs to a later process reading as orphaned and reclaimable instead of live."
-version: 1.0.11.0
+version: 1.0.12.0
 ---
 
 # BOT-093 -- A reused pid leaves an orphaned claim and a stale lease recoverable
@@ -192,7 +192,7 @@ The enable lines, the enqueue line, the drain stderr and stdout lines with their
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `request-queue/reused-pid-claim-and-lease.md` | Canonical per-feature execution contract |
-| [../../feature-catalog/requests/queue-drain.md](../../feature-catalog/requests/queue-drain.md) | Feature-catalog source describing the implementation contract |
+| [Queue drain](../../references/feature-catalog-requests.md#queue-drain) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

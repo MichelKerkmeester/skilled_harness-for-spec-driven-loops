@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/007-loop-finish-the-feature-catalog",
+  "spec_folder": "sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/007-loop-finish-the-feature-catalog",
+  "parent_id": "sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "loop finish the feature catalog",
+      "phase 7 loop finish the feature catalog",
+      "loop finish the feature catalog plan",
+      "loop finish the feature catalog tasks",
+      "packet goal",
+      "durable directive",
+      "completion criteria",
+      "goal binding"
+    ],
+    "key_topics": [
+      "loop",
+      "finish",
+      "feature",
+      "catalog",
+      "phase",
+      "plan",
+      "tasks",
+      "packet",
+      "goal",
+      "durable",
+      "directive",
+      "completion"
+    ],
+    "importance_tier": "normal",
+    "status": "draft",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "goal.md",
+      "specs/sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/007-loop-finish-the-feature-catalog/loop.md",
+      "specs/sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/007-loop-finish-the-feature-catalog/check.py",
+      "specs/sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/007-loop-finish-the-feature-catalog/goal.md"
+    ],
+    "entities": [],
+    "causal_summary": "Phases 1 to 6 depend on each other and span several sessions, models and repositories",
+    "created_at": "2026-12-31T14:20:43Z",
+    "last_save_at": "2026-12-31T14:24:15.998Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "goal.md"
+    ],
+    "source_fingerprint": "sha256:5f008d4ab05c9e0ffe49e53106938efcf2ccc6b2ef4ef94cccbe66ff66b2439c",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "b9b4be16793ffb838d2fed9a261054f81a38e1d082ace6478d327a2ad60bc92a",
+      "plan.md": "a37759e1595e89f785469343e7ef8f5c6f9d57ccec7755b8078f47a78e37003a",
+      "tasks.md": "9e8a850bdfc29989be50e65318cf4da23421bf0d57ba1117f7ecbcd0aa209d95"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

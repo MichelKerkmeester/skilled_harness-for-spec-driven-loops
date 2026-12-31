@@ -1,20 +1,18 @@
 ---
-title: "Terminal screen captures"
-description: "The one contact sheet of the bots-ui terminal screen, which pictures it shows and how to draw it again."
+title: Terminal screen captures
+description: The one contact sheet of the bots-ui terminal screen, which pictures it shows and how to draw it again.
 trigger_phrases:
   - "terminal screen captures"
   - "bots ui screenshots"
   - "bots ui terminal captures"
-importance_tier: "normal"
-contextType: "reference"
-version: 1.9.3.0
+importance_tier: normal
+contextType: general
+version: 1.9.4.0
 ---
 
 # Terminal screen captures
 
 One picture shows every main screen of the bots terminal app, eight in a wide window and four in a narrow one.
-
-![Contact sheet of the bots terminal app with eight wide screens and four narrow screens](../contact-sheet.png)
 
 ## 1. OVERVIEW
 
@@ -26,15 +24,15 @@ This page says what each picture on the sheet shows and how to draw the sheet ag
 
 Read the sheet beside the table in section 2. Follow section 3 to replace it.
 
-### Where the pictures come from
+---
+
+## 2. THE PICTURES
+
+![Contact sheet of the bots terminal app with eight wide screens and four narrow screens](../contact-sheet.png)
 
 - The pictures are drawn from the frames that the crate tests record, so no browser and no window opens.
 - The frames hold invented fixture data, never a real bot.
 - The set is dark only, the one theme the screen draws.
-
----
-
-## 2. THE PICTURES
 
 | Picture | Shows |
 |---|---|

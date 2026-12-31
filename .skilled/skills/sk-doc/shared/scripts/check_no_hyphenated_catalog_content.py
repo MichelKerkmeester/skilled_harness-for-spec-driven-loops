@@ -4,11 +4,15 @@
 # ---------------------------------------------------------------------------
 """Enforce kebab-case for catalog and playbook content.
 
-Category folders and per-feature Markdown files must use kebab-case, matching the
-repo-wide filesystem-naming convention; an underscore in a content name is a
-violation. Root index files are outside the check because only content below a
-category folder is in scope. An underscore catalog/playbook ROOT is a hard error
-(the canonical roots are hyphenated) and is rejected before content is scanned.
+Category folders, per-feature Markdown files, and catalog Markdown files
+directly under a catalog root must use kebab-case, matching the repo-wide
+filesystem-naming convention; an underscore in a content name is a violation.
+Directly under a root means beside a feature-catalog/ root index, and for a
+converted catalog it means the feature-catalog*.md files that sit directly in
+the skill's references folder. Other files in references/ are not catalog
+files and are ignored. The root index stays allowed because its name is
+hyphenated. An underscore catalog/playbook ROOT is a hard error (the canonical
+roots are hyphenated) and is rejected before content is scanned.
 
 Usage:
   check_no_hyphenated_catalog_content.py [ROOT]
@@ -23,7 +27,7 @@ from pathlib import Path
 
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from naming_root_resolver import ALL_ROOT_NAMES, find_unsupported_root_dirs  # type: ignore
+from naming_root_resolver import ALL_ROOT_NAMES, CATALOG_ROOT_NAMES, find_unsupported_root_dirs  # type: ignore
 from validation_switch import exit_if_validation_off  # type: ignore
 
 
@@ -34,6 +38,10 @@ def find_underscored_content(root: Path):
         for parent in root.rglob(category_root):
             if not parent.is_dir():
                 continue
+            if category_root in CATALOG_ROOT_NAMES:
+                for root_file in parent.glob('*.md'):
+                    if '_' in root_file.name:
+                        offenders.append(root_file)
             for category in parent.iterdir():
                 if not category.is_dir():
                     continue
@@ -42,6 +50,18 @@ def find_underscored_content(root: Path):
                         offenders.append(candidate)
                     elif candidate.is_file() and candidate.suffix == '.md' and '_' in candidate.name:
                         offenders.append(candidate)
+    # A converted catalog keeps its files directly in the skill's references folder
+    # with no folder of its own, so only its feature-catalog*.md names are catalog
+    # content there and unrelated references files stay out of scope.
+    for references in root.rglob('references'):
+        if not references.is_dir():
+            continue
+        for candidate in references.iterdir():
+            if not candidate.is_file() or '_' not in candidate.name:
+                continue
+            name = candidate.name.lower()
+            if name.startswith('feature-catalog') and name.endswith('.md'):
+                offenders.append(candidate)
     return sorted(set(offenders))
 
 

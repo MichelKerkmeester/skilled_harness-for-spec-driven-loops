@@ -26,6 +26,7 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+from typing import Dict, List, Set
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'sk-create-feature-catalog' / 'scripts'))
 from validate_catalog_package import check_root_catalog_bijection, run_all_checks  # type: ignore  # noqa: E402
@@ -372,6 +373,209 @@ def run() -> int:
     negated_findings = [v for v in violations
                         if v['type'] == 'missing_prose_path' and v.get('path') == negated_path]
     check('path matched only by a negated .gitignore rule is reported missing', len(negated_findings) == 1)
+
+    # ---- New layout (references/feature-catalog.md) table-driven cases. ----
+    # Each case builds a small package in a temp folder from inline strings.
+    NEW_LAYOUT_ROOT = (
+        '# Catalog\n\n## Widgets\n\n'
+        '### {title}\n\n{summary}\n\n{link}\n'
+    )
+    NEW_LAYOUT_CATEGORY = (
+        '---\ntitle: Widgets\ndescription: Widget category\n---\n\n'
+        '# Widgets\n\n{features}'
+    )
+    NEW_LAYOUT_FEATURE = (
+        '## {title}\n\nOverview text.\n\n'
+        '### Implementation\n\n'
+        '| File | Layer | Role |\n|---|---|---|\n'
+        '| `{impl}` | Library | Source |\n'
+    )
+
+    def _build_new_layout(tmp: Path, root_text: str, files: Dict[str, str], impl_paths: List[str]) -> Path:
+        skills = tmp / '.skilled' / 'skills'
+        pkg = skills / 'new-layout-pkg'
+        refs = pkg / 'references'
+        refs.mkdir(parents=True)
+        (refs / 'feature-catalog.md').write_text(root_text, encoding='utf-8')
+        for rel, content in files.items():
+            (refs / rel).write_text(content, encoding='utf-8')
+        for impl in impl_paths:
+            target = tmp / impl
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text('// impl\n', encoding='utf-8')
+        return skills
+
+    impl_ok = '.skilled/skills/new-layout-pkg/lib/widget.ts'
+    feat_a = NEW_LAYOUT_FEATURE.format(title='Feature A', impl=impl_ok)
+    feat_b = NEW_LAYOUT_FEATURE.format(title='Feature B', impl=impl_ok)
+    cat_clean = NEW_LAYOUT_CATEGORY.format(features=feat_a + '\n' + feat_b)
+    root_clean = NEW_LAYOUT_ROOT.format(
+        title='Feature A', summary='Short summary.',
+        link='[Detail](feature-catalog-widgets.md#feature-a)',
+    ) + '\n' + NEW_LAYOUT_ROOT.format(
+        title='Feature B', summary='Short summary.',
+        link='[Detail](feature-catalog-widgets.md#feature-b)',
+    )
+
+    new_layout_cases = [
+        {
+            'name': 'clean new layout passes',
+            'root': root_clean,
+            'files': {'feature-catalog-widgets.md': cat_clean},
+            'impl': [impl_ok],
+            'expect': set(),
+        },
+        {
+            'name': 'category file without H2 fails',
+            'root': root_clean,
+            'files': {'feature-catalog-widgets.md': '---\ntitle: Widgets\n---\n\n# Widgets\n\nNo features here.\n'},
+            'impl': [impl_ok],
+            'expect': {'empty_category_file', 'missing_feature_anchor'},
+        },
+        {
+            'name': 'duplicate slugs in one file fail',
+            'root': NEW_LAYOUT_ROOT.format(
+                title='Feature A', summary='Summary.',
+                link='[Detail](feature-catalog-widgets.md#feature-a)',
+            ) + '\n' + NEW_LAYOUT_ROOT.format(
+                title='Feature A', summary='Summary.',
+                link='[Detail](feature-catalog-widgets.md#feature-a-1)',
+            ),
+            'files': {'feature-catalog-widgets.md': NEW_LAYOUT_CATEGORY.format(
+                features=feat_a + '\n' + feat_a,
+            )},
+            'impl': [impl_ok],
+            'expect': {'duplicate_feature_slug'},
+        },
+        {
+            'name': 'root link to missing anchor fails',
+            'root': NEW_LAYOUT_ROOT.format(
+                title='Feature A', summary='Summary.',
+                link='[Detail](feature-catalog-widgets.md#nonexistent)',
+            ),
+            'files': {'feature-catalog-widgets.md': NEW_LAYOUT_CATEGORY.format(features=feat_a)},
+            'impl': [impl_ok],
+            'expect': {'missing_feature_anchor', 'unlinked_category_feature'},
+        },
+        {
+            'name': 'unlinked category feature fails',
+            'root': NEW_LAYOUT_ROOT.format(
+                title='Feature A', summary='Summary.',
+                link='[Detail](feature-catalog-widgets.md#feature-a)',
+            ),
+            'files': {'feature-catalog-widgets.md': cat_clean},
+            'impl': [impl_ok],
+            'expect': {'unlinked_category_feature'},
+        },
+        {
+            'name': 'title mismatch between H2 and root H3 fails',
+            'root': NEW_LAYOUT_ROOT.format(
+                title='Wrong Title', summary='Summary.',
+                link='[Detail](feature-catalog-widgets.md#feature-a)',
+            ) + '\n' + NEW_LAYOUT_ROOT.format(
+                title='Feature B', summary='Summary.',
+                link='[Detail](feature-catalog-widgets.md#feature-b)',
+            ),
+            'files': {'feature-catalog-widgets.md': cat_clean},
+            'impl': [impl_ok],
+            'expect': {'category_title_mismatch'},
+        },
+        {
+            'name': 'root entry without link and not folded fails',
+            'root': NEW_LAYOUT_ROOT.format(
+                title='Feature A', summary='Summary.', link='',
+            ) + '\n' + NEW_LAYOUT_ROOT.format(
+                title='Feature B', summary='Summary.',
+                link='[Detail](feature-catalog-widgets.md#feature-b)',
+            ),
+            'files': {'feature-catalog-widgets.md': cat_clean},
+            'impl': [impl_ok],
+            'expect': {'unlinked_root_entry', 'unlinked_category_feature'},
+        },
+        {
+            'name': 'root entry that says it stands in the index alone passes without link',
+            'root': root_clean + '\n### Backend Note\n\nSummary.\n\nNo category file holds this entry.\n',
+            'files': {'feature-catalog-widgets.md': cat_clean},
+            'impl': [impl_ok],
+            'expect': set(),
+        },
+        {
+            'name': 'folded root entry passes without link',
+            'root': (
+                '# Catalog\n\n## Widgets\n\n'
+                '### Folded Feature\n\nSummary.\n\n'
+                '#### Implementation\n\n'
+                '| File | Layer | Role |\n|---|---|---|\n'
+                f'| `{impl_ok}` | Library | Source |\n'
+            ),
+            'files': {},
+            'impl': [impl_ok],
+            'expect': set(),
+        },
+        {
+            'name': 'overview headings and the tables of a folded feature are no root rows',
+            'root': (
+                '# Catalog\n\n## OVERVIEW\n\n### Capability areas\n\nThree areas.\n\n'
+                '## Widgets\n\n### Feature A\n\nSummary.\n\nSee [Detail](feature-catalog-widgets.md#feature-a)\n\n'
+                '### Folded Feature\n\nSummary.\n\n'
+                '#### Implementation\n\n'
+                '| File | Layer | Role |\n|---|---|---|\n'
+                f'| `{impl_ok}` | Library | Source |\n| `../SKILL.md` | Doc | Contract |\n\n'
+                '#### Related\n\n- [Feature A](feature-catalog-widgets.md#feature-a)\n'
+            ),
+            'files': {'feature-catalog-widgets.md': NEW_LAYOUT_CATEGORY.format(features=feat_a)},
+            'impl': [impl_ok, 'SKILL.md'],
+            'expect': set(),
+        },
+        {
+            'name': 'link without fragment does not count as feature link',
+            'root': NEW_LAYOUT_ROOT.format(
+                title='Feature A', summary='Summary.',
+                link='[Detail](feature-catalog-widgets.md)',
+            ),
+            'files': {'feature-catalog-widgets.md': NEW_LAYOUT_CATEGORY.format(features=feat_a)},
+            'impl': [impl_ok],
+            'expect': {'unlinked_category_feature'},
+        },
+        {
+            'name': 'missing source path in category feature section fails',
+            'root': NEW_LAYOUT_ROOT.format(
+                title='Feature A', summary='Summary.',
+                link='[Detail](feature-catalog-widgets.md#feature-a)',
+            ),
+            'files': {'feature-catalog-widgets.md': NEW_LAYOUT_CATEGORY.format(
+                features=NEW_LAYOUT_FEATURE.format(
+                    title='Feature A',
+                    impl='.skilled/skills/new-layout-pkg/lib/does-not-exist.ts',
+                ),
+            )},
+            'impl': [],
+            'expect': {'missing_source_path'},
+        },
+        {
+            'name': 'other references files are ignored',
+            'root': root_clean,
+            'files': {
+                'feature-catalog-widgets.md': cat_clean,
+                'other-reference.md': '# Other\n\nNot a catalog file.\n',
+            },
+            'impl': [impl_ok],
+            'expect': set(),
+        },
+    ]
+
+    for case in new_layout_cases:
+        with tempfile.TemporaryDirectory(prefix='new-layout-') as tmp_name:
+            tmp = Path(tmp_name)
+            skills = _build_new_layout(tmp, case['root'], case['files'], case['impl'])
+            violations = run_all_checks(skills, tmp, rules, ['new-layout-pkg'])
+            found_types = {v['type'] for v in violations if v.get('severity') != 'note'}
+            expected = case['expect']
+            if found_types == expected:
+                print(f"PASS new layout: {case['name']}")
+            else:
+                print(f"FAIL new layout: {case['name']}: expected {expected}, got {found_types}")
+                fails.append(f"new layout: {case['name']}")
 
     print(f"\n{'ALL PASS' if not fails else f'{len(fails)} FAILED'}")
     return 1 if fails else 0

@@ -1,0 +1,17 @@
+[
+  {
+    "workflowMode": "system-spec-kit",
+    "leafScopes": [
+      "assets",
+      "references/cli",
+      "references/config",
+      "references/debugging",
+      "references/memory",
+      "references/retrieval",
+      "references/structure",
+      "references/templates",
+      "references/validation",
+      "references/workflows"
+    ]
+  }
+]

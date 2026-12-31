@@ -43,7 +43,7 @@ const CATEGORY_ORDER = [
   {
     key: 'Skills',
     heading: '## 5. Skills',
-    description: '> `.skilled/skills/**` including `SKILL.md`, `references/`, `assets/`, `feature-catalog/`, `manual-testing-playbook/`, `scripts/`, `shared/`, `runtime/`.',
+    description: '> `.skilled/skills/**` including `SKILL.md`, `references/`, `assets/`, `manual-testing-playbook/`, `scripts/`, `shared/`, `runtime/`.',
   },
   {
     key: 'Specs',

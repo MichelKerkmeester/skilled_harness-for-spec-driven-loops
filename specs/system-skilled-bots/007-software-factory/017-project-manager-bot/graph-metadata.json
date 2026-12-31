@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-skilled-bots/007-software-factory/017-project-manager-bot",
+  "spec_folder": "system-skilled-bots/007-software-factory/017-project-manager-bot",
+  "parent_id": "system-skilled-bots/007-software-factory",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "project manager bot",
+      "phase 17 project manager bot",
+      "project manager bot plan",
+      "project manager bot tasks",
+      "project manager bot acceptance criteria",
+      "project manager bot goal",
+      "project manager bot decisions",
+      "project manager bot implementation summary"
+    ],
+    "key_topics": [
+      "project",
+      "manager",
+      "bot",
+      "phase",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "goal",
+      "decisions",
+      "implementation",
+      "summary"
+    ],
+    "importance_tier": "normal",
+    "status": "draft",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "decision-record.md",
+      "implementation-summary.md",
+      ".skilled/bin/bots.cjs"
+    ],
+    "entities": [],
+    "causal_summary": "Three recipes each tell one piece: `nightly-report` the commits and pull requests, `ci-queue-worker` the failed builds and `watch-check` one number",
+    "created_at": "2026-12-31T16:20:37Z",
+    "last_save_at": "2026-12-31T16:50:26.975Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "decision-record.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:afe542665cd4b4d091fe899ef4cc9bb195bcc2e42c12805301271544730fb132",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "8e202bebf990627846d8442393b9cb29e31ccf12db7bb3cb2e5d8dd4bfa02f8c",
+      "plan.md": "7dbb388aa8d77f3ac13db58d19a78be9de4992f47c6f127817d5456daef6d2c9",
+      "tasks.md": "ab735f8007075d59e3b0d93ecdbd4fb1b45d1a6640aa0683d75402b7241a371e",
+      "decision-record.md": "f786358717889ff4ddc614818a3e0dce0321a5a57fc416b38b0aa56663708fe5",
+      "implementation-summary.md": "531e12caef297a6e8f7fbc7d712b2abf75173c431560780c726baa016f0197da"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

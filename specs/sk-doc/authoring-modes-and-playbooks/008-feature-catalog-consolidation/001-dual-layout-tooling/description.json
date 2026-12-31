@@ -1,0 +1,19 @@
+{
+  "specFolder": "sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/001-dual-layout-tooling",
+  "description": "Phase 1: dual-layout-tooling",
+  "keywords": [
+    "phase",
+    "dual-layout-tooling"
+  ],
+  "lastUpdated": "2026-12-31T12:20:48.777Z",
+  "specId": "001",
+  "folderSlug": "dual-layout-tooling",
+  "parentChain": [
+    "sk-doc",
+    "authoring-modes-and-playbooks",
+    "008-feature-catalog-consolidation"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

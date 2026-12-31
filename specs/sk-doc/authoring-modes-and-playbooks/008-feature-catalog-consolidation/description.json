@@ -1,0 +1,24 @@
+{
+  "specFolder": "sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation",
+  "description": "Store each feature catalog category as one file instead of one file per feature",
+  "keywords": [
+    "store",
+    "feature",
+    "catalog",
+    "category",
+    "one",
+    "file",
+    "instead",
+    "per"
+  ],
+  "lastUpdated": "2026-12-31T12:20:46.698Z",
+  "specId": "008",
+  "folderSlug": "feature-catalog-consolidation",
+  "parentChain": [
+    "sk-doc",
+    "authoring-modes-and-playbooks"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

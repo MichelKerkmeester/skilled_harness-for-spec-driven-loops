@@ -1,7 +1,7 @@
 ---
 title: "480 -- Golden render of every level"
 description: "This scenario validates that every level renders to the stored golden snapshots and that each document keeps its frozen anchor count."
-version: 1.0.2.0
+version: 1.0.3.0
 id: template-authoring-golden-render-all-levels
 ---
 
@@ -95,7 +95,7 @@ A snapshot mismatch means a template change altered the render, so read the diff
 ## 4. SOURCE FILES
 
 - Root playbook: [manual-testing-playbook.md](../manual-testing-playbook.md)
-- Feature catalog: [template-section-fill-guidance.md](../../feature-catalog/tooling-and-scripts/template-section-fill-guidance.md)
+- Feature catalog: [Template section fill guidance](../../references/feature-catalog-tooling-and-scripts-templates-and-frontmatter.md#template-section-fill-guidance)
 - Implementation: [scaffold-golden-snapshots.vitest.ts](../../runtime/cli/tests/scaffold-golden-snapshots.vitest.ts)
 
 Provenance: manual only - cd .skilled/skills/system-spec-kit && ./node_modules/.bin/vitest run runtime/cli/tests/scaffold-golden-snapshots.vitest.ts --config vitest.config.ts

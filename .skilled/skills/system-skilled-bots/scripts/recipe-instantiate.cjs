@@ -31,6 +31,8 @@ const { existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync
 const { tmpdir } = require('node:os');
 const { dirname, isAbsolute, join, relative, resolve } = require('node:path');
 
+const { botsFolder } = require('../backend/lib/bots-folder.cjs');
+
 // ───────────────────────────────────────────────────────────────────
 // 1. CONSTANTS
 // ───────────────────────────────────────────────────────────────────
@@ -437,7 +439,7 @@ async function main(argv) {
   const filled = fillRecipe(loaded.value, values);
   if (!filled.ok) return refuseLine(recipeName, filled);
 
-  const botsDir = resolve(checkoutRoot, 'bots');
+  const botsDir = resolve(checkoutRoot, botsFolder(checkoutRoot));
   const target = resolve(botsDir, filled.value.botId, DEFINITION_FILE);
   const fromBots = relative(botsDir, target);
   if (fromBots.startsWith('..') || isAbsolute(fromBots)) {
@@ -477,7 +479,7 @@ async function main(argv) {
 /** What to do with a bot file a fill left behind: fix and recheck it, or remove its folder to fill again. */
 function keptAdvice(checkoutRoot, botId) {
   const root = resolve(checkoutRoot);
-  return `fix it and rerun node ${shellQuote(CHECKER)} ${shellQuote(root)} --bot ${botId}, or remove ${shellQuote(join(root, 'bots', botId))} to fill the recipe again`;
+  return `fix it and rerun node ${shellQuote(CHECKER)} ${shellQuote(root)} --bot ${botId}, or remove ${shellQuote(join(root, botsFolder(root), botId))} to fill the recipe again`;
 }
 
 /** One path as a POSIX shell word, so advice holding a space or a quote still works when pasted. */

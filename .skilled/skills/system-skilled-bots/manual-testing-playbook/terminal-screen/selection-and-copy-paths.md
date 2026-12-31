@@ -1,7 +1,7 @@
 ---
 title: "BOT-073 -- Every selection the body marks is copied, and the footer's first line names the path it took"
 description: "This scenario proves that a drag across a reply reverses its cells and on release leaves `Copied 9 characters with pbcopy` on the footer's first line while `pbpaste` prints `stub done`, that a double click takes the word and a triple click the whole drawn line, that `Ctrl+Shift+C` copies the held selection again and does nothing with nothing selected, that an arrow key, `Enter`, a typed character, a wheel step, a click, a tab change and a resize each clear the selection, and that the copy names `pbcopy and tmux`, `OSC 52` or `Copy failed: pbcopy not found` as the environment says."
-version: 1.0.18.0
+version: 1.0.19.0
 ---
 
 # BOT-073 -- Every selection the body marks is copied, and the footer's first line names the path it took
@@ -230,7 +230,7 @@ Copy the whole frame at seven decisive moments: the reply row with the drag's re
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `terminal-screen/selection-and-copy-paths.md` | Canonical per-feature execution contract |
-| [../../feature-catalog/terminal-screen/terminal-screen.md](../../feature-catalog/terminal-screen/terminal-screen.md) | Feature-catalog source describing the implementation contract |
+| [Terminal screen](../../references/feature-catalog-terminal-screen.md#terminal-screen) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

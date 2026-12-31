@@ -1,0 +1,19 @@
+{
+  "specFolder": "sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/006-merge-into-create-skill",
+  "description": "Phase 6: merge-into-create-skill",
+  "keywords": [
+    "phase",
+    "merge-into-create-skill"
+  ],
+  "lastUpdated": "2026-12-31T14:19:50.357Z",
+  "specId": "006",
+  "folderSlug": "merge-into-create-skill",
+  "parentChain": [
+    "sk-doc",
+    "authoring-modes-and-playbooks",
+    "008-feature-catalog-consolidation"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

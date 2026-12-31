@@ -19,7 +19,7 @@ import { defaultSeams, DRAIN_ID, jobCheckout } from '../lib/installer.js';
 import { LABEL_PREFIX } from '../lib/label.js';
 import { validatePosture } from '../lib/posture.js';
 import { gitPins } from '../lib/pull-request.js';
-import { CONFIG_RELATIVE_PATH, defaultRepoConfig, parseRepoConfig } from '../lib/repo-config.js';
+import { configRelativePath, defaultRepoConfig, parseRepoConfig } from '../lib/repo-config.js';
 import { installFile, PINNED_STATE_ROOT_ENV } from '../lib/state-root.js';
 import { linuxUnavailable } from './capture-lock-linux.js';
 import { gitEnv } from './commit-build.js';
@@ -261,34 +261,36 @@ function checkCodexConfig(input: HostCheckInput): Result<null> {
 
 /** The bots config of the clone. Without one the runtime takes its defaults, and so does this. */
 function readCloneConfig(input: HostCheckInput, read: typeof readAtHead): Result<RepoConfig> {
-  const text = read(input, CONFIG_RELATIVE_PATH);
+  const file = configRelativePath(input.loaded.profile.clone);
+  const text = read(input, file);
   if (!text.ok) return refusal('launch-unlocked', text.detail ?? text.reason);
   if (text.value === null) return { ok: true, value: defaultRepoConfig() };
   let raw: unknown;
   try {
     raw = JSON.parse(text.value);
   } catch {
-    return refusal('launch-unlocked', `${CONFIG_RELATIVE_PATH} of the clone is not valid JSON`);
+    return refusal('launch-unlocked', `${file} of the clone is not valid JSON`);
   }
   const config = parseRepoConfig(raw);
-  return config.ok ? config : refusal('launch-unlocked', `${CONFIG_RELATIVE_PATH} of the clone: ${config.reason} ${config.detail ?? ''}`.trimEnd());
+  return config.ok ? config : refusal('launch-unlocked', `${file} of the clone: ${config.reason} ${config.detail ?? ''}`.trimEnd());
 }
 
 function checkCloneConfig(input: HostCheckInput, config: RepoConfig): Result<null> {
   const { loaded } = input;
   const { clone, limits } = loaded.profile;
+  const file = configRelativePath(clone);
   const resolved = resolveIdentity({ checkoutRoot: clone, config, env: factoryRunEnv(loaded, input.env) });
   const identity = resolved.ok ? resolved.value.identity : null;
   if (identity === null || identityKey(identity) !== identityKey(loaded.identity)) {
     return refusal('identity-mismatch', `the clone resolves to ${identity ?? 'no repository'} and the profile is for ${loaded.identity}`);
   }
-  if (config.stateRoot !== null) return refusal('clone-state-root-set', `stateRoot in ${CONFIG_RELATIVE_PATH} of the clone`);
+  if (config.stateRoot !== null) return refusal('clone-state-root-set', `stateRoot in ${file} of the clone`);
   if (config.needsYou.expiryDays !== limits.questionDays) {
-    return refusal('question-days-mismatch', `limits.questionDays is ${limits.questionDays} and needsYou.expiryDays in ${CONFIG_RELATIVE_PATH} of the clone is ${config.needsYou.expiryDays}`);
+    return refusal('question-days-mismatch', `limits.questionDays is ${limits.questionDays} and needsYou.expiryDays in ${file} of the clone is ${config.needsYou.expiryDays}`);
   }
   // Another provider builds its own command, which never gets the job folder.
   const provider = config.sandbox?.provider ?? 'off';
-  return provider === 'off' ? PASSED : refusal('launch-unlocked', `sandbox.provider is ${provider} in ${CONFIG_RELATIVE_PATH} of the clone`);
+  return provider === 'off' ? PASSED : refusal('launch-unlocked', `sandbox.provider is ${provider} in ${file} of the clone`);
 }
 
 // ───────────────────────────────────────────────────────────────────

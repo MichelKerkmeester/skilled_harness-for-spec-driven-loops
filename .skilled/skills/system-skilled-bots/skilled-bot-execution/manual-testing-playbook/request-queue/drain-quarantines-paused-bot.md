@@ -1,7 +1,7 @@
 ---
 title: "BOT-019 -- A request for a paused bot is quarantined, not run"
 description: "This scenario validates the request queue for `BOT-019`. It focuses on the drain moving a paused bot's request to quarantine with its reason and leaving the watched folder empty."
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # BOT-019 -- A request for a paused bot is quarantined, not run
@@ -116,7 +116,7 @@ Every command's output with its exit, and both folder listings.
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `request-queue/drain-quarantines-paused-bot.md` | Canonical per-feature execution contract |
-| [../../feature-catalog/requests/queue-drain.md](../../feature-catalog/requests/queue-drain.md) | Feature-catalog source describing the implementation contract |
+| [Queue drain](../../references/feature-catalog-requests.md#queue-drain) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

@@ -1,7 +1,7 @@
 ---
 title: "Markdown link integrity guard"
 description: "This scenario validates the markdown link integrity guard. It runs check-markdown-links.cjs and its --self-test, records the current baseline, and confirms an injected broken link is named and counted before reverting."
-version: 1.6.1.0
+version: 1.6.2.0
 id: tooling-and-scripts-markdown-link-integrity-guard
 expected_workflow_mode: UNKNOWN
 expected_leaf_resources: []
@@ -114,7 +114,7 @@ Verify the guard script exists and runs with node; confirm the injected link tar
 
 ## 4. SOURCE FILES
 - Root playbook: [manual-testing-playbook.md](../../manual-testing-playbook/manual-testing-playbook.md)
-- Feature catalog: [tooling-and-scripts/markdown-link-integrity-guard.md](../../feature-catalog/tooling-and-scripts/markdown-link-integrity-guard.md)
+- Feature catalog: [Markdown link integrity guard](../../references/feature-catalog-tooling-and-scripts-code-guards.md#markdown-link-integrity-guard)
 
 Provenance: manual only - node .skilled/skills/system-spec-kit/runtime/cli/check-markdown-links.cjs
 

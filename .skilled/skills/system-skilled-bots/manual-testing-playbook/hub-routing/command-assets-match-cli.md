@@ -1,7 +1,7 @@
 ---
 title: "BOT-198 -- The bots command assets match the CLI"
 description: "This scenario runs the command asset suite and checks that every workflow command parses, owned options are covered and drift mutations fail."
-version: 1.0.7.0
+version: 1.0.8.0
 ---
 
 # BOT-198 -- The bots command assets match the CLI
@@ -106,7 +106,7 @@ Keep the test file summary and the block's exit line.
 | `.skilled/commands/bots/assets/bots-run-auto.yaml` and `.skilled/commands/bots/assets/bots-run-confirm.yaml` | Pass the optional tree on `run` and `drain` only |
 | `.skilled/commands/bots/assets/bots-schedule-auto.yaml` and `.skilled/commands/bots/assets/bots-schedule-confirm.yaml` | Pass the optional tree on `schedule install` only |
 | `.skilled/commands/bots/` | `/bots` command asset directory |
-| [four-mode-hub-routing.md](../../feature-catalog/hub-routing/four-mode-hub-routing.md) | Hub routing catalog entry |
+| [Five-mode hub routing](../../references/feature-catalog.md#five-mode-hub-routing) | Hub routing catalog entry |
 
 ---
 

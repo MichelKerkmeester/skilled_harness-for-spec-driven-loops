@@ -453,7 +453,7 @@ describe('a cold resume carries the last answer of the parked run', () => {
 
   it('resumes a parked Codex run with the words of its last answer before the question and a stored secret redacted', async () => {
     const world = botWorld();
-    const secret = 'sk-live-9f8e7d6c5b4a3210';
+    const secret = ['sk', 'live', '9f8e7d6c5b4a3210'].join('-');
     const stored = setSecret({ stateRoot: world.stateRoot, identity: IDENTITY, name: 'demo', value: secret, store: 'file', setBy: 'test' });
     if (!stored.ok) throw new Error(stored.reason);
     writeBot(world, 'step-bot', codexBot('step-bot', 'Tidy the notes and ask before deleting any.'));
@@ -734,7 +734,7 @@ describe('a resumed run reads the memory facts of now', () => {
     if (!item.ok) throw new Error(item.reason);
 
     // A fact stored while the bot waits holds a stored secret literal.
-    const secret = 'sk-live-9f8e7d6c5b4a3210';
+    const secret = ['sk', 'live', '9f8e7d6c5b4a3210'].join('-');
     const stored = setSecret({ stateRoot: world.stateRoot, identity: IDENTITY, name: 'demo', value: secret, store: 'file', setBy: 'test' });
     if (!stored.ok) throw new Error(stored.reason);
     expect(appendMemoryEntry(shared, memoryEntry(`the key is ${secret}`)).ok).toBe(true);

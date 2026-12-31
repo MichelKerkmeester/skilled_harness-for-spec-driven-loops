@@ -546,6 +546,21 @@ pub const BOT_FILE_UNKNOWN: &str = "no checkout here to find the bot's BOT.md in
 /// The line the status row draws when no editor is named.
 pub const BOT_EDITOR_UNSET: &str = "set VISUAL or EDITOR to edit a bot in an editor";
 
+/// The `BOT.md` of a bot: in `bots/` when the checkout has that folder, else in `.skilled/.bots/`
+/// when the file is there. A linked `.skilled` belongs to another checkout, so it never counts.
+fn bot_file(checkout: &std::path::Path, bot: &str) -> std::path::PathBuf {
+    let root = checkout.join("bots");
+    let skilled = checkout.join(".skilled");
+    let beside = skilled.join(".bots");
+    let own = !root.exists() && !skilled.is_symlink() && !beside.is_symlink();
+    let in_skilled = beside.join(bot).join("BOT.md");
+    if own && in_skilled.is_file() {
+        in_skilled
+    } else {
+        root.join(bot).join("BOT.md")
+    }
+}
+
 /// Hands the terminal to the operator's editor on the shown bot's `BOT.md`, where its schedule is
 /// written. The screen writes nothing itself: the editor does, and the next read shows the change.
 pub fn edit_bot(state: &mut State) -> Vec<Effect> {
@@ -571,10 +586,7 @@ pub fn edit_bot(state: &mut State) -> Vec<Effect> {
         });
         return Vec::new();
     };
-    let path = std::path::Path::new(&checkout)
-        .join("bots")
-        .join(&bot.0)
-        .join("BOT.md");
+    let path = bot_file(std::path::Path::new(&checkout), &bot.0);
     vec![Effect::EditFile { command, path }]
 }
 

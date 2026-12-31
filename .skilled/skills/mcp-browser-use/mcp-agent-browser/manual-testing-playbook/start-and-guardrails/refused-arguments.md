@@ -1,7 +1,7 @@
 ---
 title: "AGB-008 -- Refused arguments"
 description: "This scenario validates refused arguments for `AGB-008`. Refuse arguments that lead to a window or skip the updater and allow plain calls."
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # AGB-008 -- Refused arguments
@@ -88,7 +88,7 @@ Each stderr line and exit status. A separate missing program run with an empty P
 | File | Role |
 |---|---|
 | `.skilled/skills/mcp-browser-use/mcp-agent-browser/scripts/agent-browser.sh` | The argument check and the exit 2 refusals |
-| `.skilled/skills/mcp-browser-use/mcp-agent-browser/feature-catalog/start-and-guardrails/refused-arguments.md` | Feature catalog entry: Refused arguments |
+| `.skilled/skills/mcp-browser-use/mcp-agent-browser/references/feature-catalog-start-and-guardrails.md#refused-arguments` | Feature catalog entry: Refused arguments |
 
 ---
 

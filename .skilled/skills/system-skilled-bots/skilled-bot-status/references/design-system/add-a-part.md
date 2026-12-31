@@ -6,11 +6,11 @@ trigger_phrases:
   - "add a component to the bots tui"
   - "new bots tui part"
 importance_tier: important
-contextType: reference
-version: 1.0.1.0
+contextType: general
+version: 1.0.2.0
 ---
 
-# Add a part
+# Recipe: add a part
 
 Use this recipe when the app needs a part that other parts or pages draw.
 
@@ -20,24 +20,26 @@ Use this recipe when the app needs a part that other parts or pages draw.
 
 ### Purpose
 
-- Give a new part a Rust module.
-- Give it gallery entries in every state it draws.
-- Give it a folder in the design system with a README and a picture.
-
-- `APP` means `.skilled/skills/system-skilled-bots/app`.
-- `DS` means `APP/design-system`.
-- `<target>` means the cargo build folder, `APP/target` unless `CARGO_TARGET_DIR` names another.
+Give a new part its Rust module, its gallery entries in every state it draws and its folder in the design system with a README and a picture.
 
 ### When to Use
 
 - You build a new draw that a screen or a layout file calls.
 - You split one draw out of a file into a part of its own.
-- You do not use it for a new state of a part that already stands.
-- Use [`add-a-state.md`](./add-a-state.md) for that.
+
+### Boundaries
+
+- **Out of scope**: a new state of a part that already stands. Use [`add-a-state.md`](./add-a-state.md) for that.
 
 ---
 
 ## 2. THE CHANGE
+
+The steps use three short names:
+
+- `APP` means `.skilled/skills/system-skilled-bots/app`.
+- `DS` means `APP/design-system`.
+- `<target>` means the cargo build folder, `APP/target` unless `CARGO_TARGET_DIR` names another.
 
 ### 1. Pick the layer
 

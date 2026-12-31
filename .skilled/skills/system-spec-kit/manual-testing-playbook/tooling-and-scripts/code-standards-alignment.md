@@ -1,7 +1,7 @@
 ---
 title: "089 -- Code standards alignment"
 description: "This scenario validates Code standards alignment for `089`. It focuses on Confirm standards conformance."
-version: 1.6.0.15
+version: 1.6.1.0
 id: tooling-and-scripts-code-standards-alignment
 expected_workflow_mode: UNKNOWN
 expected_leaf_resources: []
@@ -76,7 +76,7 @@ Inspect code standards definition; verify linter rules cover the standards; chec
 
 ## 4. SOURCE FILES
 - Root playbook: [manual-testing-playbook.md](../../manual-testing-playbook/manual-testing-playbook.md)
-- Feature catalog: [tooling-and-scripts/code-standards-alignment.md](../../feature-catalog/tooling-and-scripts/code-standards-alignment.md)
+- Feature catalog: [Code standards alignment](../../references/feature-catalog-tooling-and-scripts-code-guards.md#code-standards-alignment)
 
 Provenance: manual only - run the scenario prompt: Validate Code standards alignment against the documented validation surface and report cited pass/fail evidence.
 

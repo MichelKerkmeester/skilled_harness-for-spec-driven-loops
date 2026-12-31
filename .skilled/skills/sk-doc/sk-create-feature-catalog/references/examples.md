@@ -1,20 +1,20 @@
 ---
-title: Feature Catalog Examples - Live Catalog Walkthrough
-description: Annotated walkthrough of the shipped system-skilled-advisor feature catalog, showing root-catalog anatomy and a real per-feature file section by section.
+title: Feature Catalog Examples - New Layout Walkthrough
+description: Annotated walkthrough of the root index, category file, folded root entry, and pinned feature file shapes in the current feature catalog layout.
 trigger_phrases:
   - "feature catalog example"
   - "feature catalog walkthrough"
-  - "per-feature file example"
+  - "category file example"
   - "root catalog anatomy"
   - "worked feature catalog"
 importance_tier: normal
 contextType: implementation
-version: 1.0.5.0
+version: 1.0.7.0
 ---
 
-# Feature Catalog Examples - Live Catalog Walkthrough
+# Feature Catalog Examples - New Layout Walkthrough
 
-A section-by-section reading of a real, shipped feature catalog so a new catalog can be modeled on a proven layout instead of the abstract contract alone.
+A section-by-section reading of the current feature catalog layout so a new catalog can be modeled on a proven shape instead of the abstract contract alone.
 
 ---
 
@@ -22,134 +22,239 @@ A section-by-section reading of a real, shipped feature catalog so a new catalog
 
 ### Purpose
 
-The packet `SKILL.md` states the contract. This reference shows a working instance of its content model. Everything below is drawn from the live catalog at `.skilled/skills/system-skilled-advisor/feature-catalog/`: one file per feature in its group folder, every claim carrying a real source and test path.
+The packet `SKILL.md` states the contract. This reference shows a worked instance of its content model. Every path below is illustrative and shows the shape a catalog in the new layout should take.
 
 ### When to Use
 
-Read this alongside the two scaffolds in `../assets/`. The templates give you the empty shape. This walkthrough shows the shape filled in well.
+Read this alongside the two scaffolds in `../assets/`. The root index scaffold is `../assets/feature-catalog-template.md`. The category file scaffold is `../assets/feature-catalog-snippet-template.md`. The templates give you the empty shape. This walkthrough shows the shape filled in well.
 
 ---
 
-## 2. THE LIVE EXAMPLE
-
-Location: `.skilled/skills/system-skilled-advisor/feature-catalog/`
-
-Canonical emitted shape, using content drawn from the live example:
+## 2. THE DEFAULT SHAPE
 
 ```text
-feature-catalog/
-├── feature-catalog.md        # root inventory + navigation
-├── cli-surface/              # per-feature files
-│   ├── advisor-recommend.md
-│   ├── advisor-status.md
-│   └── ...
-├── daemon-and-freshness/     # watcher.md, lease.md, lifecycle.md, ...
-├── auto-indexing/            # sanitizer.md, doc-frontmatter-harvest.md, ...
-├── scorer-fusion/
-├── lifecycle-routing/
-├── hooks-and-plugin/
-└── python-compat/
+<package>/references/
+├── feature-catalog.md                        # root index: H2 category, H3 feature summary and one link
+├── feature-catalog-command-surface.md        # category file: one H2 per feature
+├── feature-catalog-daemon-and-freshness.md   # category file: one H2 per feature
+└── feature-catalog-hooks-and-plugin-topic.md # optional split file for a big category
 ```
 
-The catalog groups a large command surface into category folders, each holding one file per feature. The root `feature-catalog.md` is the only navigation surface and owns the section order. The folder names do not encode ordering. Both the category folders and the per-feature files use bare descriptive kebab-case slugs with no numeric prefix.
+The root index is the only navigation surface. It owns each feature short description and one link to the detail section in a category file. Category files live directly in the package `references/` folder, and a package is found by `references/feature-catalog.md`. Other files in `references/` are not catalog files. Each category file holds the detailed sections for all features of one category. A big category may split across several `feature-catalog-<category>-<topic>.md` files, each at most 40,000 bytes. A catalog still in the old `feature-catalog/` folder keeps its one-file-per-feature layout until it is converted.
 
-One wrinkle worth copying only if you have the same reason: the directory layout skips a numeric slot between `scorer-fusion` and `cli-surface`, and the root says so in a note that tells you not to renumber. A deliberate gap with a written reason beats a silent one.
+A feature detail lives in exactly one of three homes:
+
+| Home | Shape | Use when |
+|---|---|---|
+| Category file | `references/feature-catalog-<category>.md` with one H2 per feature | Default |
+| Folded root entry | Detail under the root H3 with no detail link | One-feature category that keeps the root within 40,000 bytes and has no leaf manifest route |
+| Pinned feature file | `references/feature-catalog-<category>-<feature>.md`, a category file that holds one feature | A router or export rule names the path. A catalog still in the old folder keeps `feature-catalog/<category>/<feature>.md` until it is converted |
 
 ---
 
-## 3. ROOT CATALOG ANATOMY
+## 3. ROOT INDEX ANATOMY
 
-The root `feature-catalog.md` opens with frontmatter carrying `title`, `description`, `trigger_phrases` and a 4-part `version`, then the H1 and a short intro naming what the system does today and where its source of truth lives:
+The root `references/feature-catalog.md` opens with frontmatter carrying `title`, `description`, `trigger_phrases`, `importance_tier`, `contextType`, a quoted `last_updated`, and a four-part `version`, then an H1 and an `OVERVIEW` section naming what the system does today:
 
 ```markdown
 # Skill Advisor: Feature Catalog
 
-This catalog is the current inventory for the skill advisor. The package source
-of truth is `.skilled/skills/system-skilled-advisor/runtime/`, with adjacent
-OpenCode plugin docs included where the same hook/plugin ownership model applies.
-Each group links to per-feature files that cite the real implementation and test
-anchors.
+## OVERVIEW
+
+This document is the current feature inventory for the skill advisor. The
+package source of truth is `.skilled/skills/system-skilled-advisor/runtime/`.
+The root gives each feature a short summary and one link to its detail section.
 ```
 
-After the intro it uses numbered all-caps H2 sections, with `## 1. OVERVIEW` first and then one H2 per category (`## 2. DAEMON AND FRESHNESS`, and so on). There is no Table of Contents and no `<!-- ANCHOR -->` navigation comment.
-
-`## 1. OVERVIEW` carries the counts and the map: a sentence per group explaining what it owns, a `Group | Count | Scope` table linking each folder, and a baseline-metrics table pinned to a commit SHA. Numbers with a SHA attached age visibly, which is the point.
-
-Inside each category section, the root stays a pure index. Every feature is one row pointing at its own file:
+After that it uses one H2 per category and one H3 per feature:
 
 ```markdown
-## 6. COMMAND SURFACE
+## Command Surface
 
-| Feature | File |
-| --- | --- |
-| Native recommendation tool | [cli-surface/advisor-recommend.md](./cli-surface/advisor-recommend.md) |
-| Advisor status and freshness | [cli-surface/advisor-status.md](./cli-surface/advisor-status.md) |
+### `advisor_recommend` command
+
+Native recommendation command for any runtime caller.
+
+See [feature-catalog-command-surface.md#advisor_recommend-command](feature-catalog-command-surface.md#advisor_recommend-command).
+
+### `advisor_status` command
+
+Status command that reports freshness and runtime health.
+
+See [feature-catalog-command-surface.md#advisor_status-command](feature-catalog-command-surface.md#advisor_status-command).
 ```
 
-Note what the root does *not* do: it never dumps source-file tables, prose descriptions or scenario matrices. That depth lives one link away, in the per-feature file. A root that stays a table of links survives having features added to it.
+Note what the root does not do. It does not carry implementation tables, long behavior prose, trigger phrase lists per feature, or scenario matrices. It keeps one short description per feature and one link. Those short descriptions live in the root only and are not repeated in the category file.
 
 ---
 
-## 4. PER-FEATURE FILE ANATOMY
+## 4. CATEGORY FILE ANATOMY
 
-The file `cli-surface/advisor-recommend.md` is a good model for a full feature entry. It shows all four required sections and the sub-heading rule in action.
-
-**Frontmatter** carries a stable `title`, a one-line `description`, five `trigger_phrases`, and a 4-part `version`. The `trigger_phrases` lead with the exact tool name, then add natural-language alternates and one field name a reader might search for:
+The category file `feature-catalog-command-surface.md` is the default detail home for every command feature. Its frontmatter carries the trigger phrases for all features in the category:
 
 ```yaml
-title: "advisor_recommend Command"
+---
+title: "Command Surface"
+description: "Command-line surfaces and compatibility entrypoints for the skill advisor."
 trigger_phrases:
+  - "advisor_recommend command"
+  - "native recommendation tool"
   - "advisor_recommend"
-  - "mcp recommend tool"
-  - "native recommend"
-  - "skill recommendation tool"
-  - "compiledRoute enrichment"
+  - "advisor_status command"
+  - "advisor status and freshness"
+importance_tier: normal
+contextType: general
+version: 1.0.0.0
+---
 ```
 
-**H1**: the H1 names the tool, and `## 1. OVERVIEW` follows it directly:
+After the H1 and optional intro, the file has one H2 per feature. The H2 text must equal the root H3 text, character for character. The overview text sits directly under the H2 with no `Overview` sub-heading:
 
 ```markdown
-# advisor_recommend Command
+# Command Surface
+
+## `advisor_recommend` command
+
+Exposes the native scoring pipeline to any runtime caller through the CLI front door, with prompt-safe attribution and lifecycle-aware redirects.
+
+### How It Works
+
+The handler validates the request, compiles the route, and returns a stable
+response envelope.
+
+#### Compiled-Routing Enrichment
+
+When compiled routing is active the response includes the compiled route and
+its source. When the flag is off or the hub is ineligible, the fields are absent.
+
+### Implementation
+
+| File | Layer | Role |
+|---|---|---|
+| `runtime/handlers/recommend.ts` | Handler | Request validation and response envelope |
+| `runtime/routing/compiled.ts` | Shared | Compiled route enrichment |
+
+### Validation And Tests
+
+| File | Type | Role |
+|---|---|---|
+| `runtime/handlers/recommend.vitest.ts` | Vitest | Handler behavior and response fields |
+| `manual-testing-playbook.md` | Manual playbook | Operator scenarios for absent fields |
+
+### Related
+
+- [`advisor_status` command](#advisor_status-command)
 ```
 
-**`## 1. OVERVIEW`** is one sentence: expose the native scoring pipeline as a command that any runtime can call through the CLI front door, with prompt-safe attribution and lifecycle-aware redirects. Written from the caller's side, not the implementation's. One sentence is enough when the sentence is the right one.
+Observe the heading levels. The feature heading has level L=2, so `How It Works`, `Implementation`, `Validation And Tests`, and `Related` are H3. Sub-headings inside `How It Works` start at H4. Sections are not numbered. There is no `SOURCE METADATA` section and no per-feature frontmatter inside the category file.
 
-**`## 2. HOW IT WORKS`** runs long, so it names the handler, the schema and the response envelope in prose, then breaks out `### Compiled-Routing Enrichment (compiledRoute)` as an H3 because that behavior has its own gate, its own failure mode and its own flag. This is the sub-heading rule the contract asks for: split when a sub-behavior needs its own navigation anchor, not on a paragraph count. The section is also unusually good at stating when a field is *absent*: flag off, hub ineligible, legacy sentinel, probe failure. That is the half most feature docs skip.
+Omit `Validation And Tests` when the feature has no tests. Omit `Related` when there is nothing useful to link.
 
-**`## 3. SOURCE FILES`** carries two tables. The `### Implementation` table uses `File | Layer | Role` columns, with Handler / Schema / Shared / Script rows pointing at real `runtime/**` and `.skilled/bin/**` paths. The `### Validation And Tests` table uses `File | Type | Role` columns, mixing `Automated test` rows that point at real `*.vitest.ts` files with a `Manual playbook` row that links named scenarios in the testing playbook.
+### Reading Cheaply
 
-**`## 4. SOURCE METADATA`** closes with the group, the canonical catalog source, the feature file path, and `Related references` links to neighboring features plus the one cross-skill page the behavior depends on:
+Do not load the whole category file to answer a question about one feature. Search for the heading and read that section:
+
+```bash
+rg -n '^## `advisor_status` command' references/feature-catalog-command-surface.md
+```
+
+Then read only the section that follows that heading.
+
+### Heading Slugs
+
+A root link points to a GitHub heading slug in the category file. The slug is lower case, drops everything except letters, digits, spaces, hyphens, and underscores, and turns spaces into hyphens. The heading `` `advisor_recommend` command `` becomes `advisor_recommend-command`. A repeated slug in one file gets `-1`, `-2`, and so on. Headings inside code fences are ignored.
+
+---
+
+## 5. FOLDED AND PINNED SHAPES
+
+### Folded Root Entry
+
+A one-feature category may fold its detail into the root when the root stays within 40,000 bytes and the skill does not route catalog files through a leaf manifest. The root H3 entry holds the detail directly and has no link to a detail file. The marker is an `Implementation` heading one level below that H3:
 
 ```markdown
-- Group: Command surface
-- Canonical catalog source: `feature-catalog.md`
-- Feature file path: `cli-surface/advisor-recommend.md`
+### Single Route Table
 
-Related references:
+One shared route table resolves every workflow mode in this skill.
 
-- [advisor-status.md](../../feature-catalog/cli-surface/advisor-status.md).
-- [advisor-validate.md](../../feature-catalog/cli-surface/advisor-validate.md).
+#### How It Works
+
+The table maps each workflow mode to one packet entrypoint.
+
+#### Implementation
+
+| File | Layer | Role |
+|---|---|---|
+| `runtime/route-table.json` | Shared | Mode to packet mapping |
+
+#### Validation And Tests
+
+| File | Type | Role |
+|---|---|---|
+| `runtime/route-table.test.ts` | Node test | Mapping coverage |
+```
+
+In the root, L=3, so the section headings are H4 and sub-headings inside `How It Works` start at H5.
+
+### Pinned Feature File
+
+A pinned feature file lives at `references/feature-catalog-<category>-<feature>.md`. It is a category file that holds one feature, so it takes the shape of section 4 with a single H2 whose text equals the root H3 text. Create one only when a router or export rule names its path. A catalog still in the old `feature-catalog/` folder keeps its per-feature files at `feature-catalog/<category>/<feature>.md` with the numbered layout until it is deliberately converted.
+
+```markdown
+---
+title: "Named route"
+description: "One line on the feature."
+trigger_phrases:
+  - "named route"
+  - "route path rule"
+importance_tier: normal
+contextType: general
+version: 1.0.0.0
+---
+
+# Routing
+
+## Named route
+
+Overview text for the one feature this file holds.
+
+### How It Works
+
+...
+
+### Implementation
+
+| File | Layer | Role |
+|---|---|---|
+| `runtime/named-route.ts` | Handler | Path-named route |
+
+### Validation And Tests
+
+| File | Type | Role |
+|---|---|---|
+| `runtime/named-route.vitest.ts` | Vitest | Route coverage |
 ```
 
 ---
 
-## 5. PATTERNS TO REUSE
+## 6. PATTERNS TO REUSE
 
-- Keep the root a table of links per category. Resist inlining prose or source tables there.
-- Put counts and baseline metrics in `## 1. OVERVIEW`, and pin the metrics to a commit SHA so staleness is visible.
-- Name the tool in the H1 whenever the feature maps to one.
-- Make `trigger_phrases` lead with the exact tool or feature name, then add alternates. Each phrase needs two or more tokens: the spec-kit trigger index judges phrases against the negative classes in `.skilled/skills/system-spec-kit/references/retrieval/retrieval-conventions.md` section 8, and a bare tool name is its `single-token` class.
-- Apply the H3 sub-heading rule when a sub-behavior needs its own anchor, not on a paragraph count.
+- Make the category file the default detail home. Split a big category into `feature-catalog-<category>-<topic>.md` files under 40,000 bytes.
+- Keep the root a short index. Each H3 entry carries a short summary and one link, unless the entry is folded detail.
+- Match each category file H2 text to its root H3 text exactly. Link the root to `feature-catalog-<category>.md#<slug>`.
+- Keep one home per fact. The short description lives in the root only. Trigger phrases for all features of a category live in the category file frontmatter.
+- Use unnumbered sections: overview directly under the feature heading, then `How It Works`, `Implementation`, `Validation And Tests` when tests exist, and optional `Related`. Sub-headings start one level deeper.
+- Name the tool in the feature heading whenever the feature maps to one.
+- Make category file `trigger_phrases` lead with each feature heading, then alternates and tool names. Each phrase needs two or more tokens so it is useful to lexical search.
 - Say when a field or behavior is absent, not only when it fires.
-- Point `Related references` at adjacent features so readers navigate without returning to the root.
-- Reference real, stable source and test paths. The whole point of a per-feature file is that its claims are auditable.
+- Read one feature by searching for its heading in the category file and reading that section, not the whole file.
+- Reference real, stable source and test paths. The point of the detail home is that its claims are auditable.
 
 ---
 
-## 6. RELATED RESOURCES
+## 7. RELATED RESOURCES
 
-- [../SKILL.md](../SKILL.md) - root-catalog and per-feature requirements this example illustrates
+- [../SKILL.md](../SKILL.md) - root index, category file, folded entry, and pinned file rules this example illustrates
 - [common-pitfalls.md](common-pitfalls.md) - the defects this example avoids, with fixes
-- [../assets/feature-catalog-template.md](../assets/feature-catalog-template.md) - the empty root-catalog shape
-- [../assets/feature-catalog-snippet-template.md](../assets/feature-catalog-snippet-template.md) - the empty per-feature shape
-- `.skilled/skills/system-skilled-advisor/feature-catalog/` - the full live catalog read here
+- [../assets/feature-catalog-template.md](../assets/feature-catalog-template.md) - the empty root index shape and the folded entry shape
+- [../assets/feature-catalog-snippet-template.md](../assets/feature-catalog-snippet-template.md) - the empty category file shape

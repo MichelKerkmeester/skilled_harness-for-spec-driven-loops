@@ -1,7 +1,7 @@
 ---
 title: "BOT-115 -- Chat list names each conversation's channel and search finds stored text literally"
 description: "This scenario validates the conversations for `BOT-115`. It holds one Telegram exchange through the local stand-in and one shell exchange, then proves `bots chat --list` names each conversation with its channel and `bots chat --search` finds stored messages literally, ignoring case, newest first, within a second, on the stub executor and on pi DeepSeek V4.1 Flash."
-version: 1.0.10.0
+version: 1.0.11.0
 ---
 
 # BOT-115 -- Chat list names each conversation's channel and search finds stored text literally
@@ -153,7 +153,7 @@ The setup, send, drain and shell send lines, the list, the search rows, the two 
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `conversations/chat-list-and-search.md` | Canonical per-feature execution contract |
-| [../../feature-catalog/conversations/bot-conversations.md](../../feature-catalog/conversations/bot-conversations.md) | Feature-catalog source describing the implementation contract |
+| [Bot conversations](../../references/feature-catalog-conversations.md#bot-conversations) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

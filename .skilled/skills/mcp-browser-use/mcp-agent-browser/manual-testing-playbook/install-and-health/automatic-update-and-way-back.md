@@ -1,7 +1,7 @@
 ---
 title: "AGB-012 -- Automatic update and way back"
 description: "This scenario validates automatic update and way back for `AGB-012`. Show the update status, run one update check and bring the old version back."
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # AGB-012 -- Automatic update and way back
@@ -86,7 +86,7 @@ Each status output, the update result, the rollback result and the closing versi
 | `.skilled/skills/mcp-browser-use/mcp-agent-browser/scripts/auto-update.sh` | Calls the shared updater for this browser |
 | `.skilled/skills/mcp-browser-use/shared/scripts/browser-auto-update.sh` | Stages, checks, swaps, records and schedules updates |
 | `.skilled/skills/mcp-browser-use/mcp-agent-browser/references/install-and-verify.md` | The update steps and what the checks do not prove |
-| `.skilled/skills/mcp-browser-use/mcp-agent-browser/feature-catalog/install-and-health/automatic-update-and-way-back.md` | Feature catalog entry: Automatic update and way back |
+| `.skilled/skills/mcp-browser-use/mcp-agent-browser/references/feature-catalog-install-and-health.md#automatic-update-and-way-back` | Feature catalog entry: Automatic update and way back |
 
 ---
 

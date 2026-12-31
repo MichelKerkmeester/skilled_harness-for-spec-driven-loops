@@ -1,7 +1,7 @@
 ---
 title: "BOT-232 -- Throwaway list keeps listed files out of the loss naming"
 description: "This scenario validates the throwaway list for `BOT-232`. It focuses on listed ignored files staying out of the loss naming when a job is removed."
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # BOT-232 -- Throwaway list keeps listed files out of the loss naming
@@ -137,7 +137,7 @@ The full block output with every `exit=` line. The refusal output in full. The c
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `cloud-work/throwaway-list-keeps-files-out.md` | Canonical per-feature execution contract |
-| [throwaway-list.md](../../feature-catalog/cloud/throwaway-list.md) | Throwaway list catalog entry |
+| [Throwaway list](../../references/feature-catalog-cloud.md#throwaway-list) | Throwaway list catalog entry |
 
 ### Implementation And Test Anchors
 

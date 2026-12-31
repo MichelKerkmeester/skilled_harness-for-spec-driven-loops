@@ -1,20 +1,18 @@
 ---
-title: "Contributing to Skilled Bots"
-description: "How a change to the public bots repository gets in. The export takes this block off."
+title: Contributing to Skilled Bots
+description: How a change to the public bots repository gets in. The export takes this block off.
 trigger_phrases:
   - "contribute to the public bots repository"
   - "public bots contributing guide"
   - "bots pull request rules"
-importance_tier: "normal"
-contextType: "reference"
-version: 1.0.1.0
+importance_tier: normal
+contextType: general
+version: 1.0.2.0
 ---
 
 # Contributing to Skilled Bots
 
 Thank you for wanting to improve the bots. This repository is built from [Skilled](https://github.com/{{SOURCE_REPO}}), so a change takes one extra step on its way in.
-
----
 
 ## 1. OVERVIEW
 

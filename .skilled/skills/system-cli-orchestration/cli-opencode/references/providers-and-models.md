@@ -11,7 +11,7 @@ trigger_phrases:
   - "opencode-go deepseek route"
 importance_tier: normal
 contextType: implementation
-version: 1.4.37.0
+version: 1.4.38.0
 ---
 
 # cli-opencode Providers, Models & Invocation
@@ -76,12 +76,22 @@ Dispatch the base slug. A `-fast` slug spends the usage allowance quicker and ru
 
 ### opencode-go
 
-opencode-go gateway (subsidized "2x usage" rate). It hosts this mode's **default model**, `opencode-go/deepseek-v4.1-flash`, which serves the DeepSeek V4.1 Flash 1214 release, and Meta's Muse Ember 1.1 as `opencode-go/muse-ember-1.1`. Those two are the only opencode-go ids on this roster. opencode-go fronts other families too, and every other id it lists is forbidden under the closed-roster rule. That includes `opencode-go/muse-ember-1.1-free`, which OpenCode 2.5.1 answers with `Model unavailable`, and the Zen id `opencode/muse-ember-1.1-free`, which sits on a provider this roster does not carry. Authenticate with `opencode auth login opencode-go`, because OpenCode 2.0.32 listed no `opencode-go` provider otherwise. Confirm the listing with `opencode models --standalone` filtered for the `opencode-go/` prefix.
+opencode-go gateway (subsidized "2x usage" rate). It hosts this mode's **default model**, `opencode-go/deepseek-v4.1-flash`, which serves the DeepSeek V4.1 Flash 1214 release, and Meta's Muse Ember 1.1 as `opencode-go/muse-ember-1.1`. Those two are the only opencode-go ids on this roster. opencode-go fronts other families too, and every other id it lists is forbidden under the closed-roster rule. That includes `opencode-go/muse-ember-1.1-free`, which OpenCode 2.5.1 answers with `Model unavailable`, and the Zen id `opencode/muse-ember-1.1-free`, which the `opencode` section below leaves out. Authenticate with `opencode auth login opencode-go`, because OpenCode 2.0.32 listed no `opencode-go` provider otherwise. Confirm the listing with `opencode models --standalone` filtered for the `opencode-go/` prefix.
 
 | Model id | Default? | Notes |
 |----------|----------|-------|
 | `opencode-go/deepseek-v4.1-flash` | ✓ | **The mode default** for a direct dispatch. A deep-loop lineage has no default and must name its model. DeepSeek V4.1 Flash, the 1214 release, reasoning **and images**, so a dispatch that needs a screenshot or diagram does not have to leave this route. Dispatch it as `-m opencode-go/deepseek-v4.1-flash#max`. Context 1M, output 384K, catalog cost $0.15 in and $0.60 out per million tokens, cached reads $0.003. On 2026-11-19 `opencode models --standalone` on OpenCode 2.3.2 listed this id, and a live `opencode run` turn returned its token on 2026-09-11 |
 | `opencode-go/muse-ember-1.1` | no | Meta's Muse Ember 1.1, reasoning and images. Context 1M, output 270K. It takes all six effort levels, `#minimal`, `#low`, `#medium`, `#high`, `#xhigh` and `#max`, and refuses `#ultra` with `Variant unavailable for opencode-go/muse-ember-1.1: ultra`. On 2026-12-17 `opencode models` on OpenCode 2.5.1 listed the id, and one `opencode run` turn at each of the six levels replied `OK`. Meta's list price is $0.07 in and $0.35 out per million tokens, cached reads $0.002 |
+
+### opencode
+
+OpenCode's own provider. It serves one model on this roster, at no cost and outside the opencode-go allowance. Use it when the operator names it or when the opencode-go accounts have no allowance left and the operator agrees.
+
+| Model id | Default? | Notes |
+|----------|----------|-------|
+| `opencode/deepseek-v4.1-flash-free` | no | DeepSeek V4.1 Flash, the 1214 release, free for a limited time. OpenCode's Zen page says the provider keeps no data and trains on none, and states no usage limit. `-m opencode/deepseek-v4.1-flash-free#high` replied `OK` on OpenCode 2.7.0 on 2026-12-31 at a reported cost of 0 |
+
+> **The other free ids stay forbidden.** Several of them keep or train on what they receive, so a `-free` suffix says nothing about privacy.
 
 ### mistral
 

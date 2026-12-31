@@ -1,7 +1,7 @@
 ---
 title: "BOT-032 -- A skill proposal writes a draft and a review item, and a stale target is refused"
 description: "This scenario proves that `bots skill propose <run-id>` writes a draft and a `proposal.json` with six keys, writes one `skill-proposal` item under the `skill-proposals` sentinel, refuses a run id with no record, and refuses `proposal-stale` when the target changed after the proposal was read."
-version: 1.0.9.0
+version: 1.0.10.0
 ---
 
 # BOT-032 -- A skill proposal writes a draft and a review item, and a stale target is refused
@@ -158,7 +158,7 @@ The run line with its exit, the propose line with its exit, the file listing, th
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `conversations/skill-proposal-review.md` | Canonical per-feature execution contract |
-| [../../feature-catalog/conversations/bot-conversations.md](../../feature-catalog/conversations/bot-conversations.md) | Feature-catalog source describing the implementation contract |
+| [Bot conversations](../../references/feature-catalog-conversations.md#bot-conversations) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-skilled-bots/007-software-factory/013-code-review-bot",
+  "spec_folder": "system-skilled-bots/007-software-factory/013-code-review-bot",
+  "parent_id": "system-skilled-bots/007-software-factory",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "code review bot",
+      "phase 13 code review bot",
+      "code review bot plan",
+      "code review bot tasks",
+      "code review bot criteria",
+      "code review bot goal",
+      "code review bot decisions",
+      "code review bot implementation summary"
+    ],
+    "key_topics": [
+      "code",
+      "review",
+      "bot",
+      "phase",
+      "plan",
+      "tasks",
+      "criteria",
+      "goal",
+      "decisions",
+      "implementation",
+      "summary",
+      "three"
+    ],
+    "importance_tier": "normal",
+    "status": "draft",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "decision-record.md",
+      "implementation-summary.md"
+    ],
+    "entities": [],
+    "causal_summary": "Three bots review code by three yardsticks",
+    "created_at": "2026-12-31T16:20:31Z",
+    "last_save_at": "2026-12-31T16:51:32.069Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "decision-record.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:2b6a8a42d748cc340452564786349f32c78a4e6bda8417a33aa18ff94e893c91",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "73654ca2dc10b2db299f0b4ff1195613e2e710888bb80484aaad4652befc1eef",
+      "plan.md": "0b52f827c958ce3415f92b58f3eb7d233697fdec6271aaf44b2af9fce2ebc463",
+      "tasks.md": "5455018dd32e5ac80749a4a977f07a62d640b3398a359b19e5b886b2423abc53",
+      "decision-record.md": "59d537227a372df398e968371addf2abe5c2ecaf05261f3242d7b1cbe47945d7",
+      "implementation-summary.md": "24c000c289ed58f01118eebf8c1f33e8546ffdde3a64e2de02738852f7c98791"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

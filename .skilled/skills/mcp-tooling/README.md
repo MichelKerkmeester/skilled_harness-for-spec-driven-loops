@@ -6,7 +6,7 @@ trigger_phrases:
   - "notion mcp"
   - "figma cli"
   - "mcp tool bridge"
-version: 1.8.11.0
+version: 1.8.12.0
 ---
 
 # mcp-tooling
@@ -154,6 +154,6 @@ It prints `Result: PASS` and exits 0.
 | [`ROUTER.md`](./ROUTER.md) | Stage-two intent map and packet-qualified leaf resources |
 | [`mode-registry.json`](./mode-registry.json) | Mode identity, packet kind, backend and tool surface |
 | [`hub-router.json`](./hub-router.json) | Stage-one signals, vocabulary classes and tie-break order |
-| [`feature-catalog/feature-catalog.md`](./feature-catalog/feature-catalog.md) | Current capability inventory |
+| [`references/feature-catalog.md`](references/feature-catalog.md) | Current capability inventory |
 | [`manual-testing-playbook/manual-testing-playbook.md`](./manual-testing-playbook/manual-testing-playbook.md) | Live routing scenarios and holdouts |
 | [`benchmark/README.md`](./benchmark/README.md) | Frozen benchmark reports, kept as historical evidence |

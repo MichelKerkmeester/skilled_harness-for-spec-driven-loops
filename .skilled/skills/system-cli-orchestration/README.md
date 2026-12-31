@@ -14,7 +14,7 @@ trigger_phrases:
   - "delegate to vibe"
   - "cli dispatch"
   - "cross-ai delegation"
-version: 1.8.19.0
+version: 1.8.20.0
 ---
 
 # system-cli-orchestration
@@ -188,7 +188,7 @@ Reach for the hub when the work should run in another CLI. That covers a second 
 | [`mode-registry.json`](./mode-registry.json) | Mode identity, packet folder, aliases and tool surface |
 | [`hub-router.json`](./hub-router.json) | Routing policy, signals and vocabulary classes |
 | [`leaf-manifest.json`](./leaf-manifest.json) | The registered leaf resources and their typed pairs |
-| [`feature-catalog/feature-catalog.md`](./feature-catalog/feature-catalog.md) | Current-state inventory of the hub surface |
+| [`references/feature-catalog.md`](references/feature-catalog.md) | Current-state inventory of the hub surface |
 | [`manual-testing-playbook/manual-testing-playbook.md`](./manual-testing-playbook/manual-testing-playbook.md) | Operator scenarios that test routing against the live hub |
 | [`shared/references/child-dispatch-preamble.md`](./shared/references/child-dispatch-preamble.md) | The preamble every non-interactive dispatch prompt carries |
 | [`shared/references/delegation-and-orchestration.md`](./shared/references/delegation-and-orchestration.md) | Whether to delegate, what a brief carries and how to weigh what comes back |

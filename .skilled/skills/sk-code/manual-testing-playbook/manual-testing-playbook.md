@@ -1,7 +1,7 @@
 ---
 title: "sk-code: Manual Testing Playbook"
 description: "Operator-facing reference combining the manual testing directory, integrated review/orchestration guidance, execution expectations, and per-feature validation files for the sk-code skill."
-version: 1.5.30.0
+version: 1.5.31.0
 ---
 
 # sk-code: Manual Testing Playbook
@@ -343,28 +343,28 @@ The Catalog Entry column names the feature-catalog document that owns the behavi
 
 | Category | Feature ID | Per-Feature File | Catalog Entry | Critical Path |
 |---|---|---|---|---|
-| Surface Detection | SD-002 | [surface-detection/skilled-detection.md](surface-detection/skilled-detection.md) | `feature-catalog/two-axis-registry-driven-routing/two-axis-registry-driven-routing.md` | Yes |
-| Surface Detection | SD-003 | [surface-detection/unknown-fallback.md](surface-detection/unknown-fallback.md) | `feature-catalog/two-axis-registry-driven-routing/two-axis-registry-driven-routing.md` | Yes |
-| Surface Detection | SD-004 | [surface-detection/unknown-fallback-conversation.md](surface-detection/unknown-fallback-conversation.md) | `feature-catalog/two-axis-registry-driven-routing/two-axis-registry-driven-routing.md` | Yes |
-| Language Sub-Detection | LS-001 | [language-sub-detection/skilled-typescript.md](language-sub-detection/skilled-typescript.md) | `feature-catalog/two-axis-registry-driven-routing/two-axis-registry-driven-routing.md` | No |
-| Language Sub-Detection | LS-002 | [language-sub-detection/skilled-python.md](language-sub-detection/skilled-python.md) | `feature-catalog/two-axis-registry-driven-routing/two-axis-registry-driven-routing.md` | No |
-| Language Sub-Detection | LS-003 | [language-sub-detection/skilled-shell.md](language-sub-detection/skilled-shell.md) | `feature-catalog/two-axis-registry-driven-routing/two-axis-registry-driven-routing.md` | No |
-| Language Sub-Detection | LS-004 | [language-sub-detection/skilled-config.md](language-sub-detection/skilled-config.md) | `feature-catalog/two-axis-registry-driven-routing/two-axis-registry-driven-routing.md` | No |
-| Language Sub-Detection | LS-005 | [language-sub-detection/skilled-javascript.md](language-sub-detection/skilled-javascript.md) | `feature-catalog/two-axis-registry-driven-routing/two-axis-registry-driven-routing.md` | No |
-| Language Sub-Detection | LS-006 | [language-sub-detection/skilled-rust.md](language-sub-detection/skilled-rust.md) | `feature-catalog/two-axis-registry-driven-routing/two-axis-registry-driven-routing.md` | No |
-| Language Sub-Detection | LS-007 | [language-sub-detection/skilled-rust-app.md](language-sub-detection/skilled-rust-app.md) | `feature-catalog/two-axis-registry-driven-routing/two-axis-registry-driven-routing.md` | No |
-| Routing Disambiguation | RD-002 | [routing-disambiguation/skcode-vs-skdoc.md](routing-disambiguation/skcode-vs-skdoc.md) | `feature-catalog/two-axis-registry-driven-routing/two-axis-registry-driven-routing.md` | Yes |
-| Routing Disambiguation | RD-003 | [routing-disambiguation/frontend-reach.md](routing-disambiguation/frontend-reach.md) | `feature-catalog/two-axis-registry-driven-routing/two-axis-registry-driven-routing.md` | No |
-| Routing Disambiguation | RD-004 | [routing-disambiguation/frontend-review-bundle.md](routing-disambiguation/frontend-review-bundle.md) | `feature-catalog/two-axis-registry-driven-routing/two-axis-registry-driven-routing.md` | No |
-| Routing Disambiguation | RD-005 | [routing-disambiguation/frontend-negative-probes.md](routing-disambiguation/frontend-negative-probes.md) | `feature-catalog/two-axis-registry-driven-routing/two-axis-registry-driven-routing.md` | No |
+| Surface Detection | SD-002 | [surface-detection/skilled-detection.md](surface-detection/skilled-detection.md) | `references/feature-catalog.md#two-axis-registry-driven-routing` | Yes |
+| Surface Detection | SD-003 | [surface-detection/unknown-fallback.md](surface-detection/unknown-fallback.md) | `references/feature-catalog.md#two-axis-registry-driven-routing` | Yes |
+| Surface Detection | SD-004 | [surface-detection/unknown-fallback-conversation.md](surface-detection/unknown-fallback-conversation.md) | `references/feature-catalog.md#two-axis-registry-driven-routing` | Yes |
+| Language Sub-Detection | LS-001 | [language-sub-detection/skilled-typescript.md](language-sub-detection/skilled-typescript.md) | `references/feature-catalog.md#two-axis-registry-driven-routing` | No |
+| Language Sub-Detection | LS-002 | [language-sub-detection/skilled-python.md](language-sub-detection/skilled-python.md) | `references/feature-catalog.md#two-axis-registry-driven-routing` | No |
+| Language Sub-Detection | LS-003 | [language-sub-detection/skilled-shell.md](language-sub-detection/skilled-shell.md) | `references/feature-catalog.md#two-axis-registry-driven-routing` | No |
+| Language Sub-Detection | LS-004 | [language-sub-detection/skilled-config.md](language-sub-detection/skilled-config.md) | `references/feature-catalog.md#two-axis-registry-driven-routing` | No |
+| Language Sub-Detection | LS-005 | [language-sub-detection/skilled-javascript.md](language-sub-detection/skilled-javascript.md) | `references/feature-catalog.md#two-axis-registry-driven-routing` | No |
+| Language Sub-Detection | LS-006 | [language-sub-detection/skilled-rust.md](language-sub-detection/skilled-rust.md) | `references/feature-catalog.md#two-axis-registry-driven-routing` | No |
+| Language Sub-Detection | LS-007 | [language-sub-detection/skilled-rust-app.md](language-sub-detection/skilled-rust-app.md) | `references/feature-catalog.md#two-axis-registry-driven-routing` | No |
+| Routing Disambiguation | RD-002 | [routing-disambiguation/skcode-vs-skdoc.md](routing-disambiguation/skcode-vs-skdoc.md) | `references/feature-catalog.md#two-axis-registry-driven-routing` | Yes |
+| Routing Disambiguation | RD-003 | [routing-disambiguation/frontend-reach.md](routing-disambiguation/frontend-reach.md) | `references/feature-catalog.md#two-axis-registry-driven-routing` | No |
+| Routing Disambiguation | RD-004 | [routing-disambiguation/frontend-review-bundle.md](routing-disambiguation/frontend-review-bundle.md) | `references/feature-catalog.md#two-axis-registry-driven-routing` | No |
+| Routing Disambiguation | RD-005 | [routing-disambiguation/frontend-negative-probes.md](routing-disambiguation/frontend-negative-probes.md) | `references/feature-catalog.md#two-axis-registry-driven-routing` | No |
 | Routing Disambiguation | RD-006 | [routing-disambiguation/frontend-browser-evidence-conversation.md](routing-disambiguation/frontend-browser-evidence-conversation.md) | none | No |
-| Skill Advisor Integration | SA-001 | [skill-advisor-integration/advisor-probe-battery.md](skill-advisor-integration/advisor-probe-battery.md) | `feature-catalog/two-axis-registry-driven-routing/two-axis-registry-driven-routing.md` | Yes |
+| Skill Advisor Integration | SA-001 | [skill-advisor-integration/advisor-probe-battery.md](skill-advisor-integration/advisor-probe-battery.md) | `references/feature-catalog.md#two-axis-registry-driven-routing` | Yes |
 | Design Restraint | DR-001 | [design-restraint/design-restraint-ladder.md](design-restraint/design-restraint-ladder.md) | none | No |
 | Design Restraint | DR-002 | [design-restraint/implementer-anti-stall.md](design-restraint/implementer-anti-stall.md) | none | No |
-| Design Restraint | DR-003 | [design-restraint/ceiling-comment-convention.md](design-restraint/ceiling-comment-convention.md) | `feature-catalog/review-calibration/review-floor-lens-and-overrides.md` | No |
+| Design Restraint | DR-003 | [design-restraint/ceiling-comment-convention.md](design-restraint/ceiling-comment-convention.md) | `references/feature-catalog-review-calibration.md#review-floor-default-lens-and-rule-overrides` | No |
 | Design Restraint | DR-004 | [design-restraint/stack-folders-validator.md](design-restraint/stack-folders-validator.md) | none | No |
 | Tooling And Hooks | TH-001 | [tooling-and-hooks/check-dist-staleness-hook.md](tooling-and-hooks/check-dist-staleness-hook.md) | none | No |
-| Tooling And Hooks | TH-002 | [tooling-and-hooks/comment-hygiene-hook.md](tooling-and-hooks/comment-hygiene-hook.md) | `feature-catalog/quality-gate/rule-overrides-and-hygiene-policy.md` | No |
+| Tooling And Hooks | TH-002 | [tooling-and-hooks/comment-hygiene-hook.md](tooling-and-hooks/comment-hygiene-hook.md) | `references/feature-catalog-quality-gate.md#rule-overrides-and-hygiene-policy` | No |
 | Plugins And Hooks | `post-edit-quality-router` | [plugins-and-hooks/post-edit-quality-router.md](plugins-and-hooks/post-edit-quality-router.md) | none | No |
 
 **Operator scenarios**: 23, across the 8 operator categories, with 5 on the critical path (SD-002, SD-003, SD-004, RD-002, SA-001). The package's `compiled-routing/` folder holds 9 further routing-gold files that ship their own verdict through the topology gate, so the walked tree holds 32 scenario files in total. The package validator derives these numbers at run time; this paragraph repeats them so a reader without the validator sees the same figure.

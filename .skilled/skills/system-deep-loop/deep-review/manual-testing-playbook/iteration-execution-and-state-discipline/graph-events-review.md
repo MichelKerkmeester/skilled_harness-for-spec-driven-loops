@@ -1,7 +1,7 @@
 ---
 title: "DRV-015 -- Review iterations emit structured graphEvents"
 description: "Verify that review iteration records carry a graphEvents array consumed by the coverage-graph reducer with loop_type=review nodes and edges."
-version: 1.11.0.14
+version: 1.11.1.0
 ---
 
 # DRV-015 -- Review iterations emit structured graphEvents
@@ -85,4 +85,4 @@ Privilege the convergence reference for the contract, the `coverage-graph-db.ts`
 - Playbook ID: DRV-015
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `iteration-execution-and-state-discipline/graph-events-review.md`
-- Feature catalog status: `feature-catalog/` exists under `.skilled/skills/system-deep-loop/deep-review/`; this scenario does not currently cite a specific catalog entry.
+- Feature catalog status: `references/feature-catalog.md` exists under `.skilled/skills/system-deep-loop/deep-review/`; this scenario does not currently cite a specific catalog entry.

@@ -1,7 +1,7 @@
 ---
 title: "BOT-154 -- A bot that opts in runs an interrupted request again as a recovery that checks what already happened"
 description: "This scenario validates run control and recovery for `BOT-154`. It focuses on `recovery: true` turning an orphan that had started into a re-queued recovery run whose prompt names the interrupted run, at most twice a day."
-version: 1.0.9.0
+version: 1.0.10.0
 ---
 
 # BOT-154 -- A bot that opts in runs an interrupted request again as a recovery that checks what already happened
@@ -158,7 +158,7 @@ The two ids, both drain lines with exits, the folder listings, the recovery fiel
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `run-control/opt-in-orphan-recovery.md` | Canonical per-feature execution contract |
-| [../../feature-catalog/runs/run-control-and-recovery.md](../../feature-catalog/runs/run-control-and-recovery.md) | Feature-catalog source describing the implementation contract |
+| [Run control and recovery](../../references/feature-catalog-runs-control-and-results.md#run-control-and-recovery) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

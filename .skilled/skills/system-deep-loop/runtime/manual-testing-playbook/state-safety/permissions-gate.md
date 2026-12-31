@@ -1,7 +1,7 @@
 ---
 title: "DLR-009 -- Permissions gate"
 description: "Manual validation scenario for Permissions gate in the runtime/ skill."
-version: 1.4.0.4
+version: 1.4.1.0
 ---
 
 # DLR-009 -- Permissions gate
@@ -38,7 +38,7 @@ For permissions gate specifically: the out-of-scope tool use prevention above de
 
 - Working directory is repository root.
 - `runtime/` source tree is present.
-- Feature catalog entry exists at `feature-catalog/state-safety/permissions-gate.md`.
+- Feature catalog entry exists at `references/feature-catalog-state-safety.md#permissions-gate`.
 
 ### Prompt
 
@@ -92,7 +92,7 @@ Permissions gate matches the documented current reality, the source anchors are 
 
 - Group: State safety
 - Playbook ID: DLR-009
-- Feature catalog entry: `feature-catalog/state-safety/permissions-gate.md`
+- Feature catalog entry: `references/feature-catalog-state-safety.md#permissions-gate`
 - Scenario file path: `manual-testing-playbook/state-safety/permissions-gate.md`
 - Canonical root source: `manual-testing-playbook/manual-testing-playbook.md`
 - Expected verdict mode: GREEN when current tests and source anchors agree

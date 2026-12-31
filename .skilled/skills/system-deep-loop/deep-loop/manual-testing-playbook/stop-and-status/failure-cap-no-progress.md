@@ -1,7 +1,7 @@
 ---
 title: "DLM-028 -- The failure cap stops with no_progress"
 description: "This scenario validates the per-item failure cap for DLM-028. It focuses on the no_progress reason and refused record."
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # DLM-028 -- The failure cap stops with no_progress
@@ -119,7 +119,7 @@ Capture the fixture files, both failed state rows, the status JSON line, the pos
 | File | Role |
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
-| [stop-values.md](../../feature-catalog/runner-commands/stop-values.md) | Feature-catalog entry for loop stop values |
+| [Stop values](../../references/feature-catalog-runner-commands-running-items.md#stop-values) | Feature-catalog entry for loop stop values |
 
 ### Implementation And Test Anchors
 

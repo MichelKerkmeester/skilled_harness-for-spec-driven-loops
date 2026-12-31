@@ -8,7 +8,7 @@ trigger_phrases:
   - "iterative research"
   - "autonomous research"
   - "/deep:research"
-version: 1.14.38.0
+version: 1.14.39.0
 ---
 
 # deep-research
@@ -260,7 +260,7 @@ The skill ships a feature catalog and a manual testing playbook. The checks belo
 
 ### Feature Catalog
 
-`feature-catalog/` groups 30 live features by loop lifecycle, state management, convergence and research output. Each file explains how the feature works and lists the implementation and validation files behind it. Start at the [feature catalog index](./feature-catalog/feature-catalog.md).
+`references/feature-catalog.md` groups 30 live features by loop lifecycle, state management, convergence and research output. Each file explains how the feature works and lists the implementation and validation files behind it. Start at the [feature catalog index](references/feature-catalog.md).
 
 ### Manual Testing Playbook
 
@@ -301,7 +301,7 @@ The skill ships a feature catalog and a manual testing playbook. The checks belo
 | [`assets/deep-research-dashboard.md`](./assets/deep-research-dashboard.md) | Dashboard template with the convergence trend |
 | [`assets/prompt-pack-iteration.md.tmpl`](./assets/prompt-pack-iteration.md.tmpl) | Per-round prompt template dispatched to the agent |
 | [`assets/runtime-capabilities.json`](./assets/runtime-capabilities.json) | Capability manifest that tests check |
-| [`feature-catalog/`](./feature-catalog/) | 30 features across four categories |
+| [`references/feature-catalog.md`](./references/feature-catalog.md) | 30 features across four categories |
 | [`manual-testing-playbook/`](./manual-testing-playbook/) | 77 scenarios with expected signals and verdict rules |
 | [`behavior-benchmark/`](./behavior-benchmark/) | Behavior benchmark for the command surface under realistic prompts |
 | [`research.md`](../../../commands/deep/research.md) | The command entry that resolves setup and loads the workflow |

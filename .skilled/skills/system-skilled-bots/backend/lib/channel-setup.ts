@@ -1341,7 +1341,7 @@ export function channelSteps(options: ChannelSetupOptions): SetupStep[] {
 // ───────────────────────────────────────────────────────────────────
 
 /**
- * The sheet lines of one channel under its `## Manual steps` heading, as the
+ * The sheet lines of one channel under its `## 2. MANUAL STEPS` heading, as the
  * operator should read them in a terminal, or null when the sheet is absent.
  *
  * A sheet wraps an address or a command in backticks so the markdown render
@@ -1357,11 +1357,11 @@ function manualLines(channel: ConfiguredChannel): string[] | null {
     return null;
   }
   const lines = text.split(/\r?\n/);
-  const heading = lines.findIndex((line) => line.startsWith('## Manual steps'));
+  const heading = lines.findIndex((line) => line.startsWith('## 2. MANUAL STEPS'));
   if (heading < 0) return null;
   const section: string[] = [];
   for (const line of lines.slice(heading + 1)) {
-    if (line.startsWith('## ')) break;
+    if (line.startsWith('## ') || line === '---') break;
     if (line.trim() !== '') section.push(line.replace(/`([^`]+)`/g, '$1'));
   }
   return section;

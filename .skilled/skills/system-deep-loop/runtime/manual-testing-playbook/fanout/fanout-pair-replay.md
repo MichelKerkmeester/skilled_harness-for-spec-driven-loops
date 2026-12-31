@@ -1,7 +1,7 @@
 ---
 title: "DLR-059 -- Fan-out pair replay: census and label gate"
 description: "Validate the fan-out pair replay in score-fanout-pairs.cjs: the zero-call default census and the label-gate stop under 40 labeled pairs."
-version: 1.9.1.0
+version: 1.9.2.0
 ---
 
 # DLR-059 -- Fan-out pair replay: census and label gate
@@ -100,7 +100,7 @@ Command 2 reports 27 tests passing with exit 0. `label reader stops under 40 pai
 
 - Group: Fan-Out
 - Playbook ID: DLR-059
-- Feature catalog entry: `feature-catalog/fanout/fanout-pair-replay.md`
+- Feature catalog entry: `references/feature-catalog-fanout-results.md#fan-out-pair-replay`
 - Scenario file path: `manual-testing-playbook/fanout/fanout-pair-replay.md`
 - Canonical root source: `manual-testing-playbook/manual-testing-playbook.md`
 - Expected verdict mode: GREEN when the census prints its prefixes and stops at the label gate

@@ -1,7 +1,7 @@
 ---
 title: "BOT-211 -- Start and follow a job"
 description: "This scenario validates `bots cloud start` with `list` and `show` for `BOT-211`. It focuses on a small harmless task for `pb-follow-job` reaching the finished state."
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # BOT-211 -- Start and follow a job
@@ -115,7 +115,7 @@ The started line with its exit. Every list row from the poll. The full `show` bl
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `cloud-work/start-and-follow-a-job.md` | Canonical per-feature execution contract |
-| [cloud-agent-work.md](../../feature-catalog/cloud/cloud-agent-work.md) | Cloud agent work catalog entry |
+| [Cloud agent work](../../references/feature-catalog-cloud.md#cloud-agent-work) | Cloud agent work catalog entry |
 
 ### Implementation And Test Anchors
 

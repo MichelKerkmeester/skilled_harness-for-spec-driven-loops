@@ -1,7 +1,7 @@
 ---
 title: "sk-design-diagram: Manual Testing Playbook"
 description: "Operator-facing reference combining the manual testing directory, integrated review/orchestration guidance, execution expectations, and per-feature validation files for the sk-design-diagram workflow packet in the sk-design hub."
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # sk-design-diagram: Manual Testing Playbook
@@ -19,7 +19,7 @@ Canonical package artifacts:
 - `command-and-hub-integration/`
 - `capture-review/`
 
-The feature-catalog package ships as a sibling deliverable at `feature-catalog/`. Every `**Catalog:**` reference in this package resolves against it.
+The feature-catalog package ships as a sibling deliverable at `references/feature-catalog.md`. Every `**Catalog:**` reference in this package resolves against it.
 
 ### Result persistence
 
@@ -177,7 +177,7 @@ Desired user-visible outcome: a correct-typed, self-contained HTML diagram at th
 
 #### Test Execution
 > **Feature File:** [DIA-001](diagram-generation/type-selection-and-routing.md)
-> **Catalog:** [type-selection-and-routing](../feature-catalog/diagram-generation/type-selection-and-routing.md)
+> **Catalog:** [type-selection-and-routing](../references/feature-catalog-diagram-generation.md#type-selection-and-routing)
 
 ---
 
@@ -195,7 +195,7 @@ Desired user-visible outcome: a clean, readable swimlane whose every coordinate,
 
 #### Test Execution
 > **Feature File:** [DIA-002](diagram-generation/editorial-style-and-connectors.md)
-> **Catalog:** [editorial-style-and-connectors](../feature-catalog/diagram-generation/editorial-style-and-connectors.md)
+> **Catalog:** [editorial-style-and-connectors](../references/feature-catalog-diagram-generation.md#editorial-style-and-connectors)
 
 ---
 
@@ -213,7 +213,7 @@ Desired user-visible outcome: a confirmed gate, an auditable token proposal, an 
 
 #### Test Execution
 > **Feature File:** [DIA-003](diagram-generation/onboarding-flow.md)
-> **Catalog:** [onboarding-flow](../feature-catalog/diagram-generation/onboarding-flow.md)
+> **Catalog:** [onboarding-flow](../references/feature-catalog-diagram-generation.md#onboarding-flow)
 
 ---
 
@@ -231,7 +231,7 @@ Desired user-visible outcome: a hand-drawn-register diagram with crisp legible t
 
 #### Test Execution
 > **Feature File:** [DIA-004](diagram-generation/primitive-variants.md)
-> **Catalog:** [primitive-variants](../feature-catalog/diagram-generation/primitive-variants.md)
+> **Catalog:** [primitive-variants](../references/feature-catalog-diagram-generation.md#primitive-variants)
 
 ---
 
@@ -251,7 +251,7 @@ Desired user-visible outcome: a fresh editorial layout of the source content plu
 
 #### Test Execution
 > **Feature File:** [IMP-001](import-export/drawio-import.md)
-> **Catalog:** [drawio-import](../feature-catalog/import-export/drawio-import.md)
+> **Catalog:** [drawio-import](../references/feature-catalog-import-export.md#drawio-import)
 
 ---
 
@@ -269,7 +269,7 @@ Desired user-visible outcome: an editorial flowchart that keeps the source meani
 
 #### Test Execution
 > **Feature File:** [IMP-002](import-export/mermaid-import.md)
-> **Catalog:** [mermaid-import](../feature-catalog/import-export/mermaid-import.md)
+> **Catalog:** [mermaid-import](../references/feature-catalog-import-export.md#mermaid-import)
 
 ---
 
@@ -287,7 +287,7 @@ Desired user-visible outcome: a `.svg` and a transparent `.png` beside the sourc
 
 #### Test Execution
 > **Feature File:** [IMP-003](import-export/export-guidance.md)
-> **Catalog:** [export-guidance](../feature-catalog/import-export/export-guidance.md)
+> **Catalog:** [export-guidance](../references/feature-catalog-import-export.md#export-guidance)
 
 ---
 
@@ -307,7 +307,7 @@ Desired user-visible outcome: an HTML sequence diagram at the argument path, pro
 
 #### Test Execution
 > **Feature File:** [CMD-001](command-and-hub-integration/design-diagram-command.md)
-> **Catalog:** [design-diagram-command](../feature-catalog/command-and-hub-integration/design-diagram-command.md)
+> **Catalog:** [design-diagram-command](../references/feature-catalog-command-and-hub-integration.md#create-diagram-command)
 
 ---
 
@@ -325,7 +325,7 @@ Desired user-visible outcome: a registration verdict backed by the two manifest 
 
 #### Test Execution
 > **Feature File:** [CMD-002](command-and-hub-integration/hub-registration.md)
-> **Catalog:** [hub-registration](../feature-catalog/command-and-hub-integration/hub-registration.md)
+> **Catalog:** [hub-registration](../references/feature-catalog-command-and-hub-integration.md#hub-registration)
 
 ---
 

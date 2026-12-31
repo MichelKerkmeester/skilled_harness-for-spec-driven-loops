@@ -1,7 +1,7 @@
 ---
 title: "DLM-038 -- Start a detached run and hand the parent over"
 description: "This scenario validates that detached.cjs start spawns a driver that leads the loop beside the chat and goes on when the starting shell ends."
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # DLM-038 -- Start a detached run and hand the parent over
@@ -132,7 +132,7 @@ Capture the full command transcript, the JSON line of each command, the note lin
 | File | Role |
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page, review protocol and orchestration guide |
-| [detached-run.md](../../feature-catalog/detached-runs/detached-run.md) | Feature-catalog entry for the detached run command |
+| [Detached run command](../../references/feature-catalog.md#detached-run-command) | Feature-catalog entry for the detached run command |
 
 ### Implementation And Test Anchors
 

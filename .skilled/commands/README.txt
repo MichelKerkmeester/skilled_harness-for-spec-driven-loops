@@ -123,7 +123,7 @@ Scaffold Skilled components using the `sk-doc` skill. Each command supports `:au
 | Benchmark | `/create:benchmark <skill-or-mode> <spec-packet> --family=<family>` | Author or update family-keyed benchmark packages |
 | Changelog | `/create:changelog <spec-folder-or-component>` | Create a global changelog entry in `.skilled/changelog/` from recent work |
 | Command | `/create:command <command_invocation> [command_request]` | Create or update a Skilled slash command set |
-| Feature Catalog | `/create:feature-catalog <skill> [create\|update]` | Create or update a rooted `feature-catalog/` package |
+| Feature Catalog | `/create:feature-catalog <skill> [create\|update]` | Create or update the feature catalog in the `references/` folder of a skill |
 | Folder README | `/create:readme <target>` | Folder README workflow |
 | Goal (Packet) | `/create:goal <packet path> [top-level\|phase-parent\|child\|retrofit\|phase-add\|amend]` | Author or revise a spec packet's `goal.md` from its own sources |
 | Parent Skill | `/create:skill-parent <skill-name> [create\|update] [--modes <m1,m2,...>]` | Scaffold a parent skill with nested mode packets (one hub identity, registry source of truth) |

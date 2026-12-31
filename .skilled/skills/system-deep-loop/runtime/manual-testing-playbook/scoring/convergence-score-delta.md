@@ -1,7 +1,7 @@
 ---
 title: "DLR-040 -- Convergence score-delta"
 description: "Manual validation scenario for Convergence score-delta in the runtime/ skill."
-version: 1.4.1.0
+version: 1.4.2.0
 ---
 
 # DLR-040 -- Convergence score-delta
@@ -36,7 +36,7 @@ Deep-loop runtime features are shared by multiple workflow modes. Manual validat
 
 - Working directory is repository root.
 - `runtime/` source tree is present.
-- Feature catalog entry exists at `feature-catalog/scoring/convergence-score-delta.md`.
+- Feature catalog entry exists at `references/feature-catalog-scoring.md#convergence-score-delta`.
 
 ### Prompt
 
@@ -92,7 +92,7 @@ Convergence score-delta matches the documented current reality, the source ancho
 
 - Group: Scoring
 - Playbook ID: DLR-040
-- Feature catalog entry: `feature-catalog/scoring/convergence-score-delta.md`
+- Feature catalog entry: `references/feature-catalog-scoring.md#convergence-score-delta`
 - Scenario file path: `manual-testing-playbook/scoring/convergence-score-delta.md`
 - Canonical root source: `manual-testing-playbook/manual-testing-playbook.md`
 - Source phase: `specs/system-deep-loop/z_archive/024-deep-loop-improved/002-deep-loop-runtime/011-convergence-score-delta`

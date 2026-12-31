@@ -1,7 +1,7 @@
 ---
 title: "CU-013 -- Exclude by Tag — --no-tag"
 description: "This scenario validates Exclude by Tag — --no-tag for `CU-013`. Objective: Verify `cupt list --no-tag <name> --json` excludes tasks with that tag."
-version: 1.0.0.5
+version: 1.0.1.0
 ---
 
 # CU-013 -- Exclude by Tag — --no-tag
@@ -50,7 +50,7 @@ Verify `cupt list --no-tag <name> --json` excludes tasks with that tag is requir
 | File | Role |
 |------|------|
 | [`manual-testing-playbook.md`](../../manual-testing-playbook/manual-testing-playbook.md) | Root directory and scenario summary |
-| [`../../feature-catalog/cupt-task-listing/exclude-tag.md`](../../feature-catalog/cupt-task-listing/exclude-tag.md) | Feature catalog source |
+| [Exclude by tag](../../references/feature-catalog-cupt-task-listing.md#exclude-by-tag) | Feature catalog source |
 
 ### Implementation And Test Anchors
 

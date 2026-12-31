@@ -1,7 +1,7 @@
 ---
 title: "DLM-018 -- Build a small CLI with a graph loop"
 description: "This scenario validates graph dependencies for a small CLI feature and test build."
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # DLM-018 -- Build a small CLI with a graph loop
@@ -143,7 +143,7 @@ Review result.json, checkpoints.tsv, all three turns' screen.txt, history.txt an
 | File | Role |
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and orchestration guide |
-| [loop-mode.md](../../../feature-catalog/loop-mode/loop-mode.md) | Hub feature entry for loop mode |
+| [Loop Mode (/deep:loop)](../../../references/feature-catalog-deep-loop-mode-classification.md#loop-mode-deeploop) | Hub feature entry for loop mode |
 
 ### Implementation And Test Anchors
 

@@ -47,12 +47,11 @@ Frozen choices. Changing one is an amendment.
 | D1 | Code, tests and research only. No bot, loop or paid run starts until the operator says so, the runs approved in Q033 included. |
 | D2 | Live tasks stay open and marked as waiting. They never hold up later code, which is proven with tests, stubs and made-up data. |
 | D3 | The GitHub App, first repository and Figma file wait for live work. |
-| D4 | Local commits only in worktree 792. No push or merge without a new yes from the operator. |
+| D4 | Tested work goes to main through `sk-git`. A release, a tag or a paid run needs a new yes. |
 | D5 | The plan and the pull request are the default stop points. No bot merges, pushes to the base branch or pushes with force. |
 | D6 | Keys and tokens live in the login keychain, never in a file. Bot starts are locked by default and a factory bot never gets web search or extra tools. |
-| D7 | Only from 23:00 on 2026-12-22 to 05:30 on 2026-12-23: ask the operator nothing, decide as recommended and record it in `decision-record.md`. After that, decisions go to the operator again. |
-| D8 | That same night: high effort with ultracode until 05:00, then medium without it. Claude workers only, Sonnet or Opus at medium to build and higher levels to plan and review. From 05:30 the operator's standing settings apply. |
-| D9 | Design and code come before test cycles. A worker runs only its own test file once, a reviewer reads, and the full suites run once before the merge or the last commit. Target 05:00 on 2026-12-23, latest 07:00. |
+| D9 | Design and code come before test cycles. A worker runs only its own test file once, a reviewer reads, and the full suites run once before the merge or the last commit. |
+| D10 | Eight bots replace 17 recipes. `project-manager` proposes only. Builders follow their repository's `sk-code`. |
 
 <!-- /ANCHOR:directive -->
 
@@ -75,6 +74,15 @@ phase and binds as if written here.
 | 007 | `007-recipes-and-repository-fit/goal.md` |
 | 008 | `008-design-parity-bot/goal.md` |
 | 009 | `009-sk-code-alignment-bot/goal.md` |
+| 010 | `010-builder-rules-and-gate/goal.md` |
+| 011 | `011-design-check-components/goal.md` |
+| 012 | `012-design-check-review/goal.md` |
+| 013 | `013-code-review-bot/goal.md` |
+| 014 | `014-fix-bot/goal.md` |
+| 015 | `015-upkeep-bot/goal.md` |
+| 016 | `016-deep-loop-and-follow-ups/goal.md` |
+| 017 | `017-project-manager-bot/goal.md` |
+| 018 | `018-docs-and-upgrade-path/goal.md` |
 
 **Precedence.** Decisions above outrank child detail. Child detail outranks any
 summary of it. Name a conflict rather than resolving it silently.
@@ -92,6 +100,7 @@ string, not these files.
 - [x] `npm run typecheck` and `npm test` in `system-skilled-bots/runtime` and `system-deep-loop/runtime` exit 0 with 0 failed tests.
 - [x] `npx vitest run tests/factory-` in `system-skilled-bots/runtime` exits 0 with no skipped case.
 - [x] `recipe-instantiate.cjs --check` prints `PASS` for each of the six factory recipes.
+- [ ] After phase 018 that check prints eight `PASS` lines.
 - [x] `validate.sh --strict` prints `RESULT: PASSED` for this packet and each of its 9 phases. A phase with a waiting live task is not marked Complete.
 - [x] `scratch/skill-fit/` holds the study reports and `decision-record.md` names what the plan took from them.
 - [ ] `git status --porcelain` in worktree 792 is empty and no commit was pushed without a yes from the operator.
@@ -115,11 +124,16 @@ and findings belong here.
 | Criteria 2 to 6 | Met on 2026-12-25 | On merge `c4ace491080`: bots runtime 6,119 passed and deep-loop runtime 4,310 passed, 0 failed, typecheck exit 0 in both. Factory tests: 1,812 passed, none skipped. The recipe check prints `PASS` for all six. All ten folders print `RESULT: PASSED` |
 | Criteria 1 and 7 | Open | A few open rows are not live tasks, such as T033 of phases 003 and 004, and the worktree check waits for the landing |
 | Live tasks of phases 003 to 009 | Waiting | Q035 of `decision-record.md` and the reading of the lead below it |
+| Plan of phases 010 to 018 | Written | commit 5148110bc3b, all 19 folders print RESULT: PASSED |
+| Level 3 of phases 010 to 018 | Done, not built | Q049 and Q050. Each folder prints `RESULT: PASSED`. Building waits for a yes of the operator |
 
 ### Deviations and findings
 
 | Item | Note |
 |------|------|
+| Amendment of 2026-12-31 | Phases 010 to 018, D10 and the criterion on eight bots were added on the word of the operator: "Create or update phases with this plan we made". The operator chose this packet for them. |
+| D4 | Changed on 2026-12-31. The operator answered "Yes, update D4 (Recommended)". Before, it kept all commits in worktree 792 and asked before each push. |
+| D7 and D8 left the table | Both held only for the night of 2026-12-22 and ended by their own words on 2026-12-23. The target time of D9 ended too. Git keeps the text. |
 | D9 | Added on 2026-12-22 at 23:15. Operator: "Maybe we should be less reliant on test runs and focus on design implementation, code implementation above test cycles. I need all to be done ideally by 05:00 or 07:00". |
 | Child goals | Each of the nine phase folders now holds a `goal.md`. They were written after this goal. |
 | Handoff criteria in `spec.md` | Several rows of the phase map ask for a live proof. Q035 came later, so those proofs wait and the next phase may still build its code. |

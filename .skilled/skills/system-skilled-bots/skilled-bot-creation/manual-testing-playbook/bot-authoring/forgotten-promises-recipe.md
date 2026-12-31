@@ -1,7 +1,7 @@
 ---
 title: "BOT-263 -- The forgotten-promises recipe fills clean and its precheck marks what was seen"
 description: "This scenario fills the forgotten-promises recipe into a throwaway checkout, checks the filled bot, copies the three invented threads and runs the extracted precheck for its three cases plus a missing folder, with no model run."
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # BOT-263 -- The forgotten-promises recipe fills clean and its precheck marks what was seen
@@ -119,7 +119,7 @@ Every command's output with its exit, the filled `COMMAND:` lines, the two `grep
 | File | Role |
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
-| [../../feature-catalog/definition/recipe-gallery.md](../../feature-catalog/definition/recipe-gallery.md) | The recipe gallery entry |
+| [Recipe gallery](../../references/feature-catalog-definition.md#recipe-gallery) | The recipe gallery entry |
 
 ### Implementation And Test Anchors
 

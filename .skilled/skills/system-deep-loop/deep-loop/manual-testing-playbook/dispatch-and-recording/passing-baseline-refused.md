@@ -1,7 +1,7 @@
 ---
 title: "DLM-027 -- A passing baseline blocks a verified record"
 description: "This scenario validates passing baseline enforcement for DLM-027. It checks the lazy baseline created by record --run."
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # DLM-027 -- A passing baseline blocks a verified record
@@ -112,7 +112,7 @@ Capture the goal and loop files, marker, full runner output, state summary and e
 | File | Role |
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
-| [verified-record-guard.md](../../feature-catalog/safety-guards/verified-record-guard.md) | Feature-catalog entry for verified and repaired records |
+| [Verified record guard](../../references/feature-catalog-safety-guards.md#verified-record-guard) | Feature-catalog entry for verified and repaired records |
 
 ### Implementation And Test Anchors
 

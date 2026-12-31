@@ -6,7 +6,7 @@ trigger_phrases:
   - "dynamic loop mode"
   - "bounded verified loop"
   - "/deep:loop"
-version: 1.0.10.0
+version: 1.0.11.0
 ---
 
 # deep-loop
@@ -146,5 +146,5 @@ The packet check prints JSON with `ok: true` for a valid contract. Each verified
 - [`scripts/loop.cjs`](./scripts/loop.cjs) implements the runner commands.
 - [`scripts/detached.cjs`](./scripts/detached.cjs) implements the detached run commands.
 - [`manual-testing-playbook/`](./manual-testing-playbook/) carries deterministic scenarios for the runner, state and command surfaces.
-- [`feature-catalog/`](./feature-catalog/) is the feature inventory by category, with implementation and validation anchors.
+- [`references/feature-catalog.md`](./references/feature-catalog.md) is the feature inventory by category, with implementation and validation anchors.
 - [`behavior-benchmark/`](./behavior-benchmark/) carries the behavior scenarios and baselines that measure executor behavior at the `/deep:loop` surface.

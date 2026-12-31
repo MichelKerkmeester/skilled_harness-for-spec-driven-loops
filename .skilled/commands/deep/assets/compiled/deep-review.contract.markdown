@@ -27,22 +27,22 @@
     },
     {
       "path": ".skilled/skills/system-deep-loop/mode-registry.json",
-      "sha256": "7459c0ed09e59eb47fd4b1818a9689ccc974ea3ccb60fd5bf19eab43e398d447",
+      "sha256": "91bc124af4a162209e5c1e08fbce26fd4c28abd5754683785eab4d4c90cb1a80",
       "section": "full"
     },
     {
       "path": ".skilled/skills/system-deep-loop/SKILL.md",
-      "sha256": "51fc5be71367fcfd33c8ffdaed2f690e424c203e27b4bf578764c21977bc8a6a",
+      "sha256": "2c86f9f0a5144cd08161d5e5b21c6b64f4e2230f5213aceac9f82f5ad4551d38",
       "section": "full"
     },
     {
       "path": ".skilled/skills/system-deep-loop/deep-review/SKILL.md",
-      "sha256": "dc0bfccb49b7620a7203067e8c7c17494d2805cce527f33cb5e934428731ff04",
+      "sha256": "d97094a9baac854bb904083ae098577e886dbfa31fd40a68a04fd5c56dd91952",
       "section": "full"
     },
     {
       "path": ".skilled/skills/system-deep-loop/deep-review/references/protocol/loop-protocol.md",
-      "sha256": "ff7bec33f5939a08c6964b5490404bcaa14186c3cf38190ee772b09f6d06b561",
+      "sha256": "742673c4477044ba10cc990ac0cb7f22846bf45da3df496a78d44a5f987bf992",
       "section": "full"
     },
     {

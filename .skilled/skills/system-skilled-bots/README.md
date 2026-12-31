@@ -5,7 +5,7 @@ trigger_phrases:
   - "system-skilled-bots"
   - "skilled bots hub"
   - "headless bots"
-version: 1.0.59.0
+version: 1.0.60.0
 ---
 
 # Skilled Bots
@@ -521,7 +521,7 @@ It passes when it ends with `OK: parent-skill-check`. That proves the files are 
 |---|---|
 | [`ARCHITECTURE.md`](./ARCHITECTURE.md) | How every part connects, with a [map](./assets/architecture-map.html) |
 | [`app/design-system/`](./app/design-system/README.md) | Each visual part and page, with pictures and rules |
-| [`feature-catalog/`](./feature-catalog/feature-catalog.md) | Each feature with its source file and test. The root leads to the catalog of each mode |
+| [`references/feature-catalog.md`](references/feature-catalog.md) | Each feature with its source file and test. The root leads to the catalog of each mode |
 | [`manual-testing-playbook/`](./manual-testing-playbook/manual-testing-playbook.md) | The checks a person runs. The root leads to the playbook of each mode |
 | [`SKILL.md`](./SKILL.md) | The instructions an AI tool follows |
 | [`ROUTER.md`](./ROUTER.md), [`hub-router.json`](./hub-router.json) and [`mode-registry.json`](./mode-registry.json) | How a request finds its mode and its reference files |

@@ -28,6 +28,7 @@ import { randomBytes } from 'node:crypto';
 import { linkSync, readdirSync, readFileSync, renameSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+import { botsFolder } from './bots-folder.cjs';
 import { ownerAlive, processStartToken } from '../engine/loop-lock.js';
 
 import { definitionPath, readDefinition } from './definition.js';
@@ -279,7 +280,7 @@ export function enqueueFromCheckout(
 export function commitTriggeredBots(checkoutRoot: string): string[] {
   let names: string[];
   try {
-    names = readdirSync(join(checkoutRoot, 'bots'));
+    names = readdirSync(join(checkoutRoot, botsFolder(checkoutRoot)));
   } catch {
     return [];
   }

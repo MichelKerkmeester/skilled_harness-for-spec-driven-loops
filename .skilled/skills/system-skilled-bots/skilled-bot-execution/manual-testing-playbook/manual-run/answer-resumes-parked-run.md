@@ -1,7 +1,7 @@
 ---
 title: "BOT-015 -- Answering a needs-you item resumes the parked run"
 description: "This scenario validates the answer path for `BOT-015`. It focuses on `bots answer` queueing one resume request, a repeated answer staying a duplicate and the drain running the resumed bot to completion."
-version: 1.0.7.0
+version: 1.0.8.0
 ---
 
 # BOT-015 -- Answering a needs-you item resumes the parked run
@@ -116,7 +116,7 @@ Every command's output with its exit, the extracted item id, the `ls` result and
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `manual-run/answer-resumes-parked-run.md` | Canonical per-feature execution contract |
-| [../../feature-catalog/operator-loop/needs-you-answer.md](../../feature-catalog/operator-loop/needs-you-answer.md) | Feature-catalog source describing the implementation contract |
+| [Needs-you answer](../../references/feature-catalog-operator-loop-needs-you.md#needs-you-answer) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

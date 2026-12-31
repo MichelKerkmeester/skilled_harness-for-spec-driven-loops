@@ -1,7 +1,7 @@
 ---
 title: "467 -- Upgrade-legacy apply with manifest"
 description: "This scenario validates the upgrade-legacy apply for `467` on a disposable repository with an uncommitted edit inside a failing packet. It focuses on the recorded findings, the reversibility manifest in the git directory and the baseline the apply writes."
-version: 1.0.1.0
+version: 1.0.2.0
 id: tooling-and-scripts-upgrade-legacy-apply-manifest
 expected_workflow_mode: UNKNOWN
 expected_leaf_resources: []
@@ -124,7 +124,7 @@ If the apply exits 2 with `--apply requires REPO to be a git repository`, the fi
 ## 4. SOURCE FILES
 
 - Root playbook: [manual-testing-playbook.md](../manual-testing-playbook.md)
-- Feature catalog: [upgrade-legacy-reversibility-manifest.md](../../feature-catalog/tooling-and-scripts/upgrade-legacy-reversibility-manifest.md)
+- Feature catalog: [Upgrade-legacy reversibility manifest and refusals](../../references/feature-catalog-tooling-and-scripts-repair-and-upgrade.md#upgrade-legacy-reversibility-manifest-and-refusals)
 - Implementation: [upgrade-legacy.mjs](../../runtime/cli/spec/upgrade-legacy.mjs)
 
 Provenance: manual only - node .skilled/skills/system-spec-kit/runtime/cli/spec/upgrade-legacy.mjs --apply

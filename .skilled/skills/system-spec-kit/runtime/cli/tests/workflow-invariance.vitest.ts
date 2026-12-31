@@ -52,10 +52,12 @@ function collectDefaultSurfaces(): string[] {
     path.join(SKILL_ROOT, 'templates'),
     path.join(WORKSPACE_ROOT, '.skilled/command'),
     path.join(WORKSPACE_ROOT, '.skilled/agent'),
-    path.join(SKILL_ROOT, 'feature-catalog'),
     path.join(SKILL_ROOT, 'manual-testing-playbook'),
   ];
   const files = roots.flatMap((root) => walk(root, isTextSurface));
+  const catalog = walk(path.join(SKILL_ROOT, 'references'), (file) => /[\\/]feature-catalog[^\\/]*\.md$/u.test(file));
+  if (catalog.length === 0) throw new Error('the feature catalog is not in references/, so its text would go unchecked');
+  files.push(...catalog);
   for (const name of ['CLAUDE.md', 'AGENTS.md', 'AGENTS_Barter.md', 'AGENTS_example_fs_enterprises.md']) {
     const filePath = path.join(WORKSPACE_ROOT, name);
     if (pathExists(filePath)) files.push(filePath);
@@ -118,8 +120,7 @@ function isAllowedHit(hit: SurfaceHit, filePath: string, isExtra: boolean): bool
   if (/SPECKIT_CHILD_MANIFEST_FILE/u.test(hit.text)) return true;
   // /doctor router consolidation feature docs legitimately use "manifest" vocabulary (route
   // manifest + manifest-driven dispatch) — a real command surface, not private taxonomy.
-  if (rel.endsWith('.skilled/skills/system-spec-kit/feature-catalog/maintenance/doctor-router-and-manifest-dispatch.md')) return true;
-  if (rel.endsWith('.skilled/skills/system-spec-kit/feature-catalog/doctor-commands/category-overview.md')) return true;
+  if (/system-spec-kit\/references\/feature-catalog-(maintenance|doctor-commands)\.md$/u.test(rel)) return true;
   if (rel.startsWith('.skilled/skills/system-skilled-doctor/manual-testing-playbook/doctor-commands/')) return true;
   // Causal-graph edge records document a "kind" schema field (edge kind, e.g. "semantic") in their
   // JSON shape — a data-schema field name, not workflow taxonomy.
@@ -129,14 +130,15 @@ function isAllowedHit(hit: SurfaceHit, filePath: string, isExtra: boolean): bool
   // the CLI-manifest modules (code-index / skill-advisor / spec-memory), the checkpoint manifest,
   // the embedder registry manifest, the `templates/` source-template dirs (core/addons/packet-types), per-document
   // "manifest anchors" (validator output), and cross-reference links to the doctor-router doc.
-  if (rel.endsWith('.skilled/skills/system-spec-kit/feature-catalog/feature-catalog.md')) return true;
-  if (rel.endsWith('.skilled/skills/system-spec-kit/feature-catalog/lifecycle/checkpoint-restore-checkpointrestore.md')) return true;
-  if (rel.endsWith('.skilled/skills/system-spec-kit/feature-catalog/maintenance/memory-retention-sweep.md')) return true;
-  if (rel.endsWith('.skilled/skills/system-spec-kit/feature-catalog/maintenance/startup-runtime-compatibility-guards.md')) return true;
-  if (rel.endsWith('.skilled/skills/system-spec-kit/feature-catalog/tooling-and-scripts/code-index-cli-daemon-backed-surface.md')) return true;
-  if (rel.endsWith('.skilled/skills/system-spec-kit/feature-catalog/tooling-and-scripts/skill-advisor-cli-daemon-backed-surface.md')) return true;
-  if (rel.endsWith('.skilled/skills/system-spec-kit/feature-catalog/tooling-and-scripts/spec-memory-cli-daemon-backed-surface.md')) return true;
-  if (rel.endsWith('.skilled/skills/system-spec-kit/feature-catalog/tooling-and-scripts/embedder-list-registry-inventory.md')) return true;
+  if (rel.endsWith('.skilled/skills/system-spec-kit/references/feature-catalog.md')) return true;
+  // These catalog files hold several features, so only the word a real artifact or field needs is exempt.
+  if (rel.endsWith('/references/feature-catalog-tooling-and-scripts-runtime-services.md')) {
+    return !BANNED.test(hit.text.replace(/manifest/giu, ''));
+  }
+  // The upgrade-legacy manifest is a real file, and `layout.kind` and `beforeImage.kind` are real JSON fields.
+  if (rel.endsWith('/references/feature-catalog-tooling-and-scripts-repair-and-upgrade.md')) {
+    return !BANNED.test(hit.text.replace(/manifest|kind/giu, ''));
+  }
   if (rel.endsWith('.skilled/skills/system-spec-kit/manual-testing-playbook/lifecycle/checkpoint-v2-file-snapshot-roundtrip.md')) return true;
   if (rel.endsWith('.skilled/skills/system-spec-kit/manual-testing-playbook/memory-quality-and-indexing/spec-doc-structure-validator-and-continuity-frontmatter.md')) return true;
   if (rel.endsWith('.skilled/skills/system-spec-kit/manual-testing-playbook/tooling-and-scripts/cli-list-tools-parity.md')) return true;
@@ -145,8 +147,6 @@ function isAllowedHit(hit: SurfaceHit, filePath: string, isExtra: boolean): bool
   if (rel.endsWith('.skilled/skills/system-spec-kit/templates/examples/README.md')) return true;
   // The upgrade-legacy reversibility manifest is a real file (`upgrade-legacy.manifest.json`) that the
   // apply writes into the git directory, so "manifest" in these upgrade-legacy docs names that file.
-  if (rel.endsWith('.skilled/skills/system-spec-kit/feature-catalog/tooling-and-scripts/upgrade-legacy-reversibility-manifest.md')) return true;
-  if (rel.endsWith('.skilled/skills/system-spec-kit/feature-catalog/tooling-and-scripts/upgrade-legacy-downgrades-report.md')) return true;
   if (rel.endsWith('.skilled/skills/system-spec-kit/manual-testing-playbook/tooling-and-scripts/upgrade-legacy-apply-manifest.md')) return true;
   if (rel.endsWith('.skilled/skills/system-spec-kit/manual-testing-playbook/tooling-and-scripts/upgrade-legacy-refusal-without-git.md')) return true;
   // Docs that use "kind" as a JSON/YAML schema-enum field (verified values: document / code /
@@ -163,8 +163,7 @@ function isAllowedHit(hit: SurfaceHit, filePath: string, isExtra: boolean): bool
   if (rel.endsWith('.skilled/skills/system-spec-kit/manual-testing-playbook/plugins-and-hooks/compaction-history-lookup.md')) {
     return /\bm\.capabilities\b/u.test(hit.text);
   }
-  // The era report's `layout.kind` JSON field (values v3, v4 or both) is the real name these docs describe.
-  if (rel.endsWith('.skilled/skills/system-spec-kit/feature-catalog/tooling-and-scripts/repo-era-report.md')) return true;
+  // The era report's `layout.kind` JSON field (values v3, v4 or both) is the real name this doc describes.
   if (rel.endsWith('.skilled/skills/system-spec-kit/manual-testing-playbook/tooling-and-scripts/repo-era-report.md')) return true;
   return false;
 }

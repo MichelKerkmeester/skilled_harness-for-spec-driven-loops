@@ -1,0 +1,21 @@
+{
+  "level": "3",
+  "specFolder": "system-skilled-bots/007-software-factory/010-builder-rules-and-gate",
+  "description": "Phase 10: builder-rules-and-gate",
+  "keywords": [
+    "phase",
+    "builder-rules-and-gate"
+  ],
+  "lastUpdated": "2026-12-31T17:14:24.796Z",
+  "specId": "010",
+  "folderSlug": "builder-rules-and-gate",
+  "parentChain": [
+    "system-skilled-bots",
+    "007-software-factory"
+  ],
+  "memorySequence": 2,
+  "memoryNameHistory": [
+    "31-12-26_17-44__upgraded-phases-010-to-018-to-level-3-with.md",
+    "31-12-26_18-14__phases-010-to-018-have-their-level-3-content-and.md"
+  ]
+}

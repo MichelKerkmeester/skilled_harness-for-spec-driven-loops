@@ -1,7 +1,7 @@
 ---
 title: "DR-063 -- Loop-wide dry-run"
 description: "Verify that `--dry-run` performs safe preflight reads and halts before dispatch, state mutation, reducer refresh, or child spawn."
-version: 1.14.1.0
+version: 1.14.2.0
 ---
 
 # DR-063 -- Loop-wide dry-run
@@ -66,7 +66,7 @@ Privilege `research.md` for user-facing flag semantics and `deep-research.yaml` 
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page, integrated review protocol, and scenario summary |
-| `../../feature-catalog/loop-lifecycle/loop-wide-dry-run.md` | Matching feature catalog entry |
+| `../../references/feature-catalog-loop-lifecycle.md#loop-wide-dry-run` | Matching feature catalog entry |
 
 ### IMPLEMENTATION AND RUNTIME ANCHORS
 
@@ -83,4 +83,4 @@ Privilege `research.md` for user-facing flag semantics and `deep-research.yaml` 
 - Playbook ID: DR-063
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `entry-points-and-modes/loop-wide-dry-run.md`
-- Feature catalog: `feature-catalog/loop-lifecycle/loop-wide-dry-run.md`
+- Feature catalog: `references/feature-catalog-loop-lifecycle.md#loop-wide-dry-run`

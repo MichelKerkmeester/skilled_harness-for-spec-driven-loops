@@ -1,18 +1,18 @@
 ---
 title: "Bot Runs: The Approval Ladder"
-description: "The four rungs that decide whether a bot asks before it acts, the six kinds of action that ask in every edition, the two scopes an answer can grant and the one token a bot may declare."
+description: The four rungs that decide whether a bot asks before it acts, the six kinds of action that ask in every edition, the two scopes an answer can grant and the one token a bot may declare.
 trigger_phrases:
   - "approval ladder"
   - "why did the bot ask"
   - "grant scope"
 importance_tier: normal
-contextType: reference
-version: 1.0.15.0
+contextType: general
+version: 1.0.16.0
 ---
 
 # Bot Runs: The Approval Ladder
 
-A bot asks the operator before it acts when the ladder says the action is worth asking about. This reference names the four rungs in order, the six kinds of action that ask in every edition, the two scopes an answer can grant and the one token a bot may put in its question to raise the rung.
+Open this when a bot asked before it acted, or did not ask and you expected it to.
 
 ---
 

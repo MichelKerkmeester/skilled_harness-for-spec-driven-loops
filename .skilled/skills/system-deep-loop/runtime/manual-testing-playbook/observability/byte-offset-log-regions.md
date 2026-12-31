@@ -1,7 +1,7 @@
 ---
 title: "DLR-038 -- Byte-offset log regions"
 description: "Manual validation scenario for Byte-offset log regions in the runtime/ skill."
-version: 1.4.2.0
+version: 1.4.3.0
 ---
 
 # DLR-038 -- Byte-offset log regions
@@ -36,7 +36,7 @@ Deep-loop runtime features are shared by multiple workflow modes. Manual validat
 
 - Working directory is repository root.
 - `runtime/` source tree is present.
-- Feature catalog entry exists at `feature-catalog/observability/byte-offset-log-regions.md`.
+- Feature catalog entry exists at `references/feature-catalog-observability.md#byte-offset-log-regions`.
 
 ### Prompt
 
@@ -98,7 +98,7 @@ Byte-offset log regions matches the documented current reality, the source ancho
 
 - Group: Observability
 - Playbook ID: DLR-038
-- Feature catalog entry: `feature-catalog/observability/byte-offset-log-regions.md`
+- Feature catalog entry: `references/feature-catalog-observability.md#byte-offset-log-regions`
 - Scenario file path: `manual-testing-playbook/observability/byte-offset-log-regions.md`
 - Canonical root source: `manual-testing-playbook/manual-testing-playbook.md`
 - Source phase: `specs/system-deep-loop/z_archive/024-deep-loop-improved/002-deep-loop-runtime/009-byte-offset-log-regions`

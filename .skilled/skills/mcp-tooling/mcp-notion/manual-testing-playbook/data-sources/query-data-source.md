@@ -2,7 +2,7 @@
 title: "DS-003 -- Query a data source"
 description: "This scenario validates a scratch data-source row query, including an empty-result outcome, through the confirmed notion_query-data-source tool."
 stage: routing
-version: 0.1.0.0
+version: 0.1.1.0
 ---
 
 # DS-003 -- Query a data source
@@ -80,7 +80,7 @@ Capture discovery, schema, the Code Mode response, the scratch data-source ID us
 | File | Role |
 |---|---|
 | [`../manual-testing-playbook.md`](../manual-testing-playbook.md) | Root MCP policy and scenario directory |
-| [`../../feature-catalog/data-sources/query-data-source.md`](../../feature-catalog/data-sources/query-data-source.md) | Catalog entry for the tool this scenario exercises |
+| [Query a data source](../../references/feature-catalog-data-sources.md#query-a-data-source) | Catalog entry for the tool this scenario exercises |
 
 ### Implementation And Test Anchors
 

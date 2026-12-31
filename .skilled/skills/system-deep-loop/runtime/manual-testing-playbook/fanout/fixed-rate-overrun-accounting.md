@@ -1,7 +1,7 @@
 ---
 title: "DLR-039 -- Fixed-rate overrun accounting"
 description: "Manual validation scenario for Fixed-rate overrun accounting in the runtime/ skill."
-version: 1.4.2.0
+version: 1.4.3.0
 ---
 
 # DLR-039 -- Fixed-rate overrun accounting
@@ -36,7 +36,7 @@ Deep-loop runtime features are shared by multiple workflow modes. Manual validat
 
 - Working directory is repository root.
 - `runtime/` source tree is present.
-- Feature catalog entry exists at `feature-catalog/fanout/fixed-rate-overrun-accounting.md`.
+- Feature catalog entry exists at `references/feature-catalog-fanout-pool-and-recovery.md#fixed-rate-overrun-accounting`.
 
 ### Prompt
 
@@ -92,7 +92,7 @@ Fixed-rate overrun accounting matches the documented current reality, the source
 
 - Group: Fan-out
 - Playbook ID: DLR-039
-- Feature catalog entry: `feature-catalog/fanout/fixed-rate-overrun-accounting.md`
+- Feature catalog entry: `references/feature-catalog-fanout-pool-and-recovery.md#fixed-rate-overrun-accounting`
 - Scenario file path: `manual-testing-playbook/fanout/fixed-rate-overrun-accounting.md`
 - Canonical root source: `manual-testing-playbook/manual-testing-playbook.md`
 - Source phase: `specs/system-deep-loop/z_archive/024-deep-loop-improved/002-deep-loop-runtime/010-fixed-rate-overrun-accounting`

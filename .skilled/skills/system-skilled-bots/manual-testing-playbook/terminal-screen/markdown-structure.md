@@ -1,7 +1,7 @@
 ---
 title: "BOT-126 -- A chat reply draws quotes, task items, tables and rules as structure"
 description: "This scenario proves that a chat reply draws a block quote behind a bar, task items with a done or idle mark, a table aligned under a bold header with a rule and no pipes, and a thematic break as a rule."
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # BOT-126 -- A chat reply draws quotes, task items, tables and rules as structure
@@ -143,7 +143,7 @@ Copy the reply rows from both turns. Name the variant, and for the external vari
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `terminal-screen/markdown-structure.md` | Canonical per-feature execution contract |
-| [../../feature-catalog/terminal-screen/terminal-screen.md](../../feature-catalog/terminal-screen/terminal-screen.md) | Feature-catalog source describing the implementation contract |
+| [Terminal screen](../../references/feature-catalog-terminal-screen.md#terminal-screen) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

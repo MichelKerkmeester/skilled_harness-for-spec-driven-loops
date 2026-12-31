@@ -1,7 +1,7 @@
 ---
 title: "DLR-034 -- Lifecycle taxonomy guards"
 description: "Manual validation scenario for Lifecycle taxonomy guards in the runtime/ skill."
-version: 1.4.1.0
+version: 1.4.2.0
 ---
 
 # DLR-034 -- Lifecycle taxonomy guards
@@ -36,7 +36,7 @@ Deep-loop runtime features are shared by multiple workflow modes. Manual validat
 
 - Working directory is repository root.
 - `runtime/` source tree is present.
-- Feature catalog entry exists at `feature-catalog/lifecycle/lifecycle-taxonomy-guards.md`.
+- Feature catalog entry exists at `references/feature-catalog-lifecycle.md#lifecycle-taxonomy-guards`.
 
 ### Prompt
 
@@ -90,7 +90,7 @@ Lifecycle taxonomy guards matches the documented current reality, the source anc
 
 - Group: Lifecycle
 - Playbook ID: DLR-034
-- Feature catalog entry: `feature-catalog/lifecycle/lifecycle-taxonomy-guards.md`
+- Feature catalog entry: `references/feature-catalog-lifecycle.md#lifecycle-taxonomy-guards`
 - Scenario file path: `manual-testing-playbook/lifecycle/lifecycle-taxonomy-guards.md`
 - Canonical root source: `manual-testing-playbook/manual-testing-playbook.md`
 - Source phase: `specs/system-deep-loop/z_archive/024-deep-loop-improved/002-deep-loop-runtime/005-lifecycle-taxonomy-guards`

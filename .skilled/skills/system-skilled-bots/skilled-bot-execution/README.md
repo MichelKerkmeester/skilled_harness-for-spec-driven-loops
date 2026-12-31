@@ -1,7 +1,7 @@
 ---
 title: "skilled-bot-execution"
 description: "Run mode of system-skilled-bots: run, queue, drain or answer a bot, chat, link a channel and write memory or a skill proposal."
-version: 1.0.11.0
+version: 1.0.12.0
 ---
 
 # skilled-bot-execution
@@ -86,7 +86,7 @@ Never start a run only to test routing. Routing is checked by replaying the requ
 - `references/run-queue-and-answer.md`: the run verbs and their contract.
 - `references/approval-ladder.md`: the approval ladder's rungs and the two answer scopes.
 - `references/messaging-channels.md`: the `bots channel` setup per transport, its checks and its failure table.
-- `feature-catalog/`: what this mode does today, one page per feature.
+- `references/feature-catalog.md`: what this mode does today, one page per feature.
 - `manual-testing-playbook/`: the scenarios a person runs to check it.
 - `changelog/`: release notes for this packet.
 
@@ -111,7 +111,7 @@ The run passes when it ends with `OK: parent-skill-check`. A routing replay with
 - [`references/run-queue-and-answer.md`](./references/run-queue-and-answer.md): the run verbs and their contract.
 - [`references/approval-ladder.md`](./references/approval-ladder.md): the approval ladder's rungs and the two answer scopes.
 - [`references/messaging-channels.md`](./references/messaging-channels.md): the `bots channel` setup per transport, its checks and its failure table.
-- [`feature-catalog/feature-catalog.md`](./feature-catalog/feature-catalog.md): the feature inventory of this mode.
+- [`references/feature-catalog.md`](references/feature-catalog.md): the feature inventory of this mode.
 - [`manual-testing-playbook/manual-testing-playbook.md`](./manual-testing-playbook/manual-testing-playbook.md): the manual scenarios of this mode.
 - [`../README.md`](../README.md): the hub overview with all five modes.
 - [`../mode-registry.json`](../mode-registry.json): the packet registration this mode resolves through.

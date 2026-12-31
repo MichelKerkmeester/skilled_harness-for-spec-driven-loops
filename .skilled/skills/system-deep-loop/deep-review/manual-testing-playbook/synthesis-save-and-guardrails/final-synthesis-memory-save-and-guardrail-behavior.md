@@ -1,7 +1,7 @@
 ---
 title: "DRV-027 -- Final synthesis memory save and guardrail behavior"
 description: "Verify memory save via generate-context.js after review completion, LEAF-only agent enforcement, and the boundary between live and reference-only features."
-version: 1.11.2.0
+version: 1.11.3.0
 ---
 
 # DRV-027 -- Final synthesis memory save and guardrail behavior
@@ -65,7 +65,7 @@ Privilege the agent definitions for LEAF-only behavior and the skill rules for r
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page, integrated review protocol, and scenario summary |
-| `feature-catalog/` | No dedicated feature catalog exists yet for `deep-review`, use the live docs below as the implementation contract |
+| `references/feature-catalog.md` | No dedicated feature catalog exists yet for `deep-review`, use the live docs below as the implementation contract |
 
 ### IMPLEMENTATION AND RUNTIME ANCHORS
 
@@ -86,4 +86,4 @@ Privilege the agent definitions for LEAF-only behavior and the skill rules for r
 - Playbook ID: DRV-027
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `synthesis-save-and-guardrails/final-synthesis-memory-save-and-guardrail-behavior.md`
-- Feature catalog status: `feature-catalog/` exists under `.skilled/skills/system-deep-loop/deep-review/`; this scenario does not currently cite a specific catalog entry.
+- Feature catalog status: `references/feature-catalog.md` exists under `.skilled/skills/system-deep-loop/deep-review/`; this scenario does not currently cite a specific catalog entry.

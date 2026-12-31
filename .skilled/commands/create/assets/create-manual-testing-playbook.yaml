@@ -342,7 +342,7 @@ workflow:
   step_2_source_discovery:
     purpose: Resolve source strategy and scenario inventory
     activities:
-      - If source_strategy prefers feature catalog, inspect "[skill_path]/[skill_name]/feature-catalog/"
+      - If source_strategy prefers feature catalog, inspect "[skill_path]/[skill_name]/references/feature-catalog.md" and the category files beside it
       - Otherwise inspect current README/docs and operator-provided scenario list
       - Build provisional category list and scenario entry list
       - Preserve stable IDs and file paths if update mode

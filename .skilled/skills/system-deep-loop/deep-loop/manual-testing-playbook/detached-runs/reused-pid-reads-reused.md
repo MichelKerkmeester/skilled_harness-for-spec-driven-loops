@@ -1,7 +1,7 @@
 ---
 title: "DLM-041 -- A reused pid reads reused and is never signalled"
 description: "This scenario validates that a detached run record whose pid now belongs to another process reads reused and that stop signals nothing."
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # DLM-041 -- A reused pid reads reused and is never signalled
@@ -123,7 +123,7 @@ Capture the full command transcript, the JSON line of each command, the `ps` out
 | File | Role |
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page, review protocol and orchestration guide |
-| [detached-stop-guard.md](../../feature-catalog/safety-guards/detached-stop-guard.md) | Feature-catalog entry for the detached stop guard |
+| [Detached stop guard](../../references/feature-catalog-safety-guards.md#detached-stop-guard) | Feature-catalog entry for the detached stop guard |
 
 ### Implementation And Test Anchors
 

@@ -292,6 +292,16 @@ def _detect_document_type_with_source(file_path: str, content: str, rules: Dict[
     if any(f'/{name}/' in path_lower or f'\\{name}\\' in path_lower for name in CATALOG_DIR_NAMES):
         if portable_path.parent.parent.name in CATALOG_DIR_NAMES:
             return 'feature_catalog', 'rule'
+    # A converted catalog keeps its files directly in references/ with no folder of
+    # its own. The root index (references/feature-catalog.md) stays a readme; a
+    # category or pinned file (references/feature-catalog-*.md) is a feature_catalog.
+    # Other references files keep their own type.
+    if portable_path.parent.name == 'references':
+        stem = portable_path.name.casefold()
+        if stem == 'feature-catalog.md':
+            return 'readme', 'rule'
+        if stem.startswith('feature-catalog-') and stem.endswith('.md'):
+            return 'feature_catalog', 'rule'
     # A README inside a commands folder uses the .markdown extension so OpenCode does
     # not register it as a command, and the commands-folder rule would misread it.
     if portable_path.name == 'readme.markdown':

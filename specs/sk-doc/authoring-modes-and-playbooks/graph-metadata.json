@@ -10,7 +10,8 @@
     "sk-doc/authoring-modes-and-playbooks/004-conversation-playbook-scenarios",
     "sk-doc/authoring-modes-and-playbooks/005-skill-readability-refinement",
     "sk-doc/authoring-modes-and-playbooks/006-release-writing-defaults",
-    "sk-doc/authoring-modes-and-playbooks/007-playbook-run-recording"
+    "sk-doc/authoring-modes-and-playbooks/007-playbook-run-recording",
+    "sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation"
   ],
   "manual": {
     "depends_on": [],

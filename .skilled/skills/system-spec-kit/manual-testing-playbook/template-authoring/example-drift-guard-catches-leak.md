@@ -1,7 +1,7 @@
 ---
 title: "479 -- Example drift guard catches a leaked description"
 description: "This scenario validates that the example drift guard passes a clean tree and fails a copy whose description holds a leaked comment tail."
-version: 1.0.3.0
+version: 1.0.4.0
 id: template-authoring-example-drift-guard-catches-leak
 ---
 
@@ -107,7 +107,7 @@ A clean failure means the tree already holds drift, so read `$OUT/clean.txt` and
 ## 4. SOURCE FILES
 
 - Root playbook: [manual-testing-playbook.md](../manual-testing-playbook.md)
-- Feature catalog: [example-drift-guard.md](../../feature-catalog/tooling-and-scripts/example-drift-guard.md)
+- Feature catalog: [Example drift guard](../../references/feature-catalog-tooling-and-scripts-templates-and-frontmatter.md#example-drift-guard)
 - Implementation: [check-example-drift.sh](../../runtime/cli/spec/check-example-drift.sh)
 
 Provenance: manual only - bash .skilled/skills/system-spec-kit/runtime/cli/spec/check-example-drift.sh

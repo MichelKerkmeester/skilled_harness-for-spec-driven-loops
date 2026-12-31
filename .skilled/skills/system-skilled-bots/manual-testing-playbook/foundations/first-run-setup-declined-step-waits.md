@@ -1,7 +1,7 @@
 ---
 title: "BOT-201 -- A declined first-run setup step returns one waiting result"
 description: "This scenario validates first-run setup for `BOT-201`. It focuses on declining the config write and getting the exact waiting line with exit 5, without the no-tty `nothing changed` line."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # BOT-201 -- A declined first-run setup step returns one waiting result
@@ -92,7 +92,7 @@ Record the config proposal prompt, the final result line, the command exit and t
 | File | Role |
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
-| [first-run-setup.md](../../feature-catalog/foundations/first-run-setup.md) | Catalog behavior for the setup walk |
+| [First-run setup](../../references/feature-catalog-foundations.md#first-run-setup) | Catalog behavior for the setup walk |
 
 ### Implementation And Test Anchors
 

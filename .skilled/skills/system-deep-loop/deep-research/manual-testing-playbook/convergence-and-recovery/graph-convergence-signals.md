@@ -1,7 +1,7 @@
 ---
 title: "DR-031 -- Graph convergence signals act as STOP-blocking guards"
 description: "Verify that low sourceDiversity blocks a STOP vote and records blocked-stop evidence for deep research."
-version: 1.14.1.0
+version: 1.14.2.0
 ---
 
 # DR-031 -- Graph convergence signals act as STOP-blocking guards
@@ -85,4 +85,4 @@ Privilege the command contract for the enforcement rule and `references/converge
 - Playbook ID: DR-031
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `convergence-and-recovery/graph-convergence-signals.md`
-- Feature catalog status: `feature-catalog/` exists under `.skilled/skills/system-deep-loop/deep-research/`; this scenario does not currently cite a specific catalog entry.
+- Feature catalog status: `references/feature-catalog.md` exists under `.skilled/skills/system-deep-loop/deep-research/`; this scenario does not currently cite a specific catalog entry.

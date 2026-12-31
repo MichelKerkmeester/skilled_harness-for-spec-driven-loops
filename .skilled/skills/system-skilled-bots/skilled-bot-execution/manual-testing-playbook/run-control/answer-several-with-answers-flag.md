@@ -1,7 +1,7 @@
 ---
 title: BOT-352 -- Answering several questions with --answers takes one entry per question
 description: This scenario validates run control for `BOT-352`. It focuses on `bots answer <item-id> --answers <json>` settling a batch item with one entry per question, and on the refusals of a text alone, a wrong count, both forms together and the list form on a single question.
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # BOT-352 -- Answering several questions with --answers takes one entry per question
@@ -128,7 +128,7 @@ The inbox listing with both questions, the single item id, all six answer attemp
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `run-control/answer-several-with-answers-flag.md` | Canonical per-feature execution contract |
-| [../../feature-catalog/operator-loop/needs-you-answer.md](../../feature-catalog/operator-loop/needs-you-answer.md) | Feature-catalog source describing the answer verb |
+| [Needs-you answer](../../references/feature-catalog-operator-loop-needs-you.md#needs-you-answer) | Feature-catalog source describing the answer verb |
 
 ### Implementation And Test Anchors
 

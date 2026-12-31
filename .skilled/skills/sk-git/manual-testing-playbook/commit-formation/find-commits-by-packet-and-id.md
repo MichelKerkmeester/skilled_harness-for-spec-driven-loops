@@ -1,7 +1,7 @@
 ---
 title: "GIT-044 -- Find commits by packet and identifier"
 description: "This scenario validates Find commits by packet and identifier for `GIT-044`. It focuses on verify the three queries resolve a commit after a stamped commit exists."
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # GIT-044 -- Find commits by packet and identifier
@@ -61,7 +61,7 @@ Re-run the scenario in a disposable scratch repository when the operator needs p
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| `../../feature-catalog/workflow-playbooks/conventional-commit-workflows.md` | Feature-catalog entry describing commit identity and search |
+| `../../references/feature-catalog-workflow-playbooks.md#conventional-commit-workflows` | Feature-catalog entry describing commit identity and search |
 
 ### Implementation Anchors
 

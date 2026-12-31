@@ -2,7 +2,7 @@
 title: "DS-004 -- Update a data source"
 description: "This scenario validates a scratch data-source schema edit through the confirmed notion_update-a-data-source tool."
 stage: routing
-version: 0.1.0.0
+version: 0.1.1.0
 ---
 
 # DS-004 -- Update a data source
@@ -82,7 +82,7 @@ Capture discovery, both schemas, both Code Mode responses, the scratch data sour
 | File | Role |
 |---|---|
 | [`../manual-testing-playbook.md`](../manual-testing-playbook.md) | Root MCP policy and scenario directory |
-| [`../../feature-catalog/data-sources/update-a-data-source.md`](../../feature-catalog/data-sources/update-a-data-source.md) | Catalog entry for the tool this scenario exercises |
+| [Update a data source](../../references/feature-catalog-data-sources.md#update-a-data-source) | Catalog entry for the tool this scenario exercises |
 
 ### Implementation And Test Anchors
 

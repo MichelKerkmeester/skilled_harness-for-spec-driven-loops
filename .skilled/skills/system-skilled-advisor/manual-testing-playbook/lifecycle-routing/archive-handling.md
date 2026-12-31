@@ -6,7 +6,7 @@ trigger_phrases:
   - "z_archive skills"
   - "z_future skills"
   - "indexed not routed"
-version: 0.8.4.0
+version: 0.8.5.0
 id: LC-003
 category: lifecycle_routing
 stage: routing
@@ -77,7 +77,7 @@ node .skilled/bin/skill-advisor.cjs advisor_status --workspace-root /absolute/pa
 ## 4. SOURCE FILES
 
 - Root playbook: [manual-testing-playbook.md](../manual-testing-playbook.md)
-- Feature [`lifecycle-routing/archive-handling.md`](../../feature-catalog/lifecycle-routing/archive-handling.md).
+- Feature [Archive and Future Skills Indexed But Not Routed](../../references/feature-catalog-lifecycle-routing.md#archive-and-future-skills-indexed-but-not-routed).
 - Source: `.skilled/skills/system-skilled-advisor/runtime/lib/lifecycle/archive-handling.ts`.
 
 ---

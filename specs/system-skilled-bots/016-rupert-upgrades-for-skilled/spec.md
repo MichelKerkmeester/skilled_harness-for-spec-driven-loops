@@ -147,6 +147,7 @@ Skilled Bots gets the twelve features the operator picked on 2026-12-30, each as
 <!-- ANCHOR:questions -->
 ## 4. OPEN QUESTIONS
 
+- The recipes of phases 002, 005 and 007 are merged by packet 007 of this track: `watch-check` into `project-manager` in its phase 017, `forgotten-promises` and `meeting-tickets` into `follow-ups` in its phase 016. Their commands and code stay. Phase 012 touches the project manager, which starts no other bot in its first version.
 - The questions of each feature stand in the last section of its `spec.md`.
 <!-- /ANCHOR:questions -->
 

@@ -1,7 +1,7 @@
 ---
 title: "DRV-033 -- Review reducer surfaces blocked-stop history across registry, dashboard, and next-focus"
 description: "Verify that blocked_stop events preserve the review gate bundle in blockedStopHistory, render in the dashboard, and rewrite the strategy next-focus anchor with recovery guidance."
-version: 1.11.0.14
+version: 1.11.1.0
 ---
 
 # DRV-033 -- Review reducer surfaces blocked-stop history across registry, dashboard, and next-focus
@@ -93,4 +93,4 @@ Privilege `deep-review-findings-registry.json` as the reducer-owned source of tr
 - Playbook ID: DRV-033
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `convergence-and-recovery/blocked-stop-reducer-surfacing.md`
-- Feature catalog status: `feature-catalog/` exists under `.skilled/skills/system-deep-loop/deep-review/`; this scenario does not currently cite a specific catalog entry.
+- Feature catalog status: `references/feature-catalog.md` exists under `.skilled/skills/system-deep-loop/deep-review/`; this scenario does not currently cite a specific catalog entry.

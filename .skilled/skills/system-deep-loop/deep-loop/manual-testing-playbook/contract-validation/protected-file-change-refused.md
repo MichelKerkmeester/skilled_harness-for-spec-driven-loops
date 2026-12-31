@@ -1,7 +1,7 @@
 ---
 title: "DLM-024 -- A protected file edit requires rebind"
 description: "This scenario validates protected file digests for DLM-024. It focuses on the refusal after an approved protected file changes."
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # DLM-024 -- A protected file edit requires rebind
@@ -116,7 +116,7 @@ Capture the full command transcript, both versions of `protected.txt`, the packe
 | File | Role |
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
-| [loop-mode.md](../../../feature-catalog/loop-mode/loop-mode.md) | Feature-catalog entry for the loop runner |
+| [Loop Mode (/deep:loop)](../../../references/feature-catalog-deep-loop-mode-classification.md#loop-mode-deeploop) | Feature-catalog entry for the loop runner |
 
 ### Implementation And Test Anchors
 

@@ -1,7 +1,7 @@
 ---
 title: "RATELIMIT-001 -- 429 Retry-After And Backoff Observation"
 description: "This scenario validates rate-limit handling for `RATELIMIT-001`. It focuses on the documented 60 requests per 60 seconds per user contract: on HTTP 429 the agent honors Retry-After, then applies exponential backoff with jitter, and never invents finer burst or concurrency contracts. SKIP-valid: a 429 cannot be forced deliberately."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # RATELIMIT-001 -- 429 Retry-After And Backoff Observation
@@ -69,7 +69,7 @@ If a 429 payload carries a provider message, relay it verbatim in the evidence â
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| `../../feature-catalog/feature-catalog.md` | The cross-cutting rate-limit constraint this scenario exercises |
+| `../../references/feature-catalog.md` | The cross-cutting rate-limit constraint this scenario exercises |
 
 ### Implementation And Test Anchors
 

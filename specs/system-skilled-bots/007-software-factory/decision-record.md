@@ -77,6 +77,13 @@ _memory:
 | Q041 | The work so far goes to its own branch as a checkpoint and not to main. | The factory is not finished and its full gate has not run. | None | goal.md |
 | Q042 | Three open points of the publisher review: a guard that runs out of time can be tried again, a refusal GitHub repeats stays open and visible, and a second tracker of the same kind is refused. Decided by the lead under the operator's standing order of 2026-12-22. | The appendix names the reason of each. | None | 003-repo-profile-and-publisher |
 | Q043 | When the newest base of the target repository repairs a refused bot definition or config, the feeder fetches it once and checks again. A question whose work item has ended still holds the clone. Decided by the lead under the operator's standing order of 2026-12-22. | Without the first a bad base locks the factory until a person repairs the clone by hand. The second is today's behavior and an answer frees it. | None | 004-feeder-and-ticket-trackers |
+| Q048 | Eight bots replace 17 recipes, planned as phases 010 to 018. The project manager only proposes, and bots that change code follow the `sk-code` and rules of their repository. | The operator wants fewer bots with a clear job each. | None | spec.md |
+| Q049 | The specs of phases 010 to 018 are rewritten at Level 3 with more detail before any build starts. | Not stated. | None | 010-builder-rules-and-gate, 011-design-check-components, 012-design-check-review, 013-code-review-bot, 014-fix-bot, 015-upkeep-bot, 016-deep-loop-and-follow-ups, 017-project-manager-bot, 018-docs-and-upgrade-path |
+| Q050 | Every one of the eight bots has its own memory, so the plan of memory for deep-loop alone is dropped. | Not stated. | The lead's line on memory under Q048 | 010-builder-rules-and-gate, 011-design-check-components, 012-design-check-review, 013-code-review-bot, 014-fix-bot, 015-upkeep-bot, 016-deep-loop-and-follow-ups, 017-project-manager-bot, 018-docs-and-upgrade-path |
+| Q051 | The first repository, Figma file and live site for design-check are chosen later, and only the live proof waits for them. | Not stated. | None | spec.md |
+| Q052 | Packet 016 stays paused. | Not stated. | None | spec.md |
+| Q053 | Phase 010 is not built yet. The plan of phases 010 to 018 stays as written. | Not stated. | None | 010-builder-rules-and-gate |
+| Q054 | Tested factory work goes to main through sk-git. A release, a tag or a paid run needs a new yes. | Not stated. | Q041 and the earlier D4 of goal.md | goal.md |
 <!-- /ANCHOR:operator-decisions -->
 
 ---
@@ -962,4 +969,144 @@ Decision: the reviews of the night named small points that stay as they are buil
 - `installerJobs().installed` in the channel setups still reads only the install record. That code is older than the factory and belongs to its own change.
 - Rules: two titles that differ only in marks share one key, a rule sentence with a control character is refused, and drift in protected folders outside `sk-code` gets no issue. The first follows from the approved rule, no rule file holds the second today and the third would need the registry in each call.
 
+### Q049
+<!-- source: claude:af4f7403-53dc-4032-87e0-62f08802c4e7:toolu_01HgKNUbxNCLeUgPSj2PtT8f:0 -->
+
+Question:
+```text
+The nine phases for the smaller set of bots are written. May I start building phase 010, the rule that every bot that changes code follows its repository's sk-code and that the program runs the quality check itself? This is code and tests only, with no paid run.
+```
+
+Options:
+```text
+Yes, build 010 (Recommended)
+Yes, build 010 to 018
+Not yet
+```
+
+Answer:
+```text
+improve specs more detailed leve l3\
+
+```
+
+### Q050
+<!-- source: claude:af4f7403-53dc-4032-87e0-62f08802c4e7:toolu_01HgKNUbxNCLeUgPSj2PtT8f:1 -->
+
+Question:
+```text
+Bot memory: I planned to keep memory on only for deep-loop. The other seven read text written by other people, such as tickets, and that text could steer later runs. Is that right?
+```
+
+Options:
+```text
+Yes, only deep-loop (Recommended)
+Each bot has its own
+```
+
+Answer:
+```text
+Each bot has its own
+```
+
+### Q051
+<!-- source: claude:af4f7403-53dc-4032-87e0-62f08802c4e7:toolu_01HgKNUbxNCLeUgPSj2PtT8f:2 -->
+
+Question:
+```text
+On which project should design-check be tried first? It needs a repository, a Figma file and, for the UI and UX review, a live site. Choose Other to name them.
+```
+
+Options:
+```text
+Decide later (Recommended)
+I name them in chat
+```
+
+Answer:
+```text
+Decide later (Recommended)
+```
+
+### Q052
+<!-- source: claude:af4f7403-53dc-4032-87e0-62f08802c4e7:toolu_01HgKNUbxNCLeUgPSj2PtT8f:3 -->
+
+Question:
+```text
+The twelve-feature work (packet 016) is still paused, with four features open and two workers frozen on the server. Lift the pause?
+```
+
+Options:
+```text
+Keep it paused (Recommended)
+Lift the pause
+```
+
+Answer:
+```text
+Keep it paused (Recommended)
+```
+
+### Q053
+<!-- source: claude:a2d90f15-09ca-4375-8a9e-9159f5c81f81:toolu_01YMK7vKuBAgqAyvdFKoco8Z:0 -->
+
+Question:
+```text
+The nine phases for the eight bots now have full detail. May I build phase 010? It makes every bot that changes code follow its repository's rules, lets the program run the quality check itself and gives each factory bot a memory. It is code and tests only, with no paid run.
+```
+
+Options:
+```text
+Yes, build 010 (Recommended)
+Yes, build 010 to 018
+Not yet
+```
+
+Answer:
+```text
+Not yet
+```
+
+### Q054
+<!-- source: claude:a2d90f15-09ca-4375-8a9e-9159f5c81f81:toolu_01YMK7vKuBAgqAyvdFKoco8Z:1 -->
+
+Question:
+```text
+Decision D4 of the factory goal says: local commits only in worktree 792, and no push or merge without a new yes. You have since allowed pushes of tested work to main. May I change D4 to match?
+```
+
+Options:
+```text
+Yes, update D4 (Recommended)
+Keep D4
+```
+
+Answer:
+```text
+Yes, update D4 (Recommended)
+```
+
 <!-- /ANCHOR:operator-answers-verbatim -->
+
+### Q048
+
+Asked and answered in chat on 2026-12-31. The words of the operator:
+```text
+Maybe merge some bots so we dont have Too many
+Also a project manager bot maybe that acts as orchestrator
+Btw all building bots needs to check against its repo's sk code and rules
+Create or update phases with this plan we made
+```
+
+Question on the place of the plan, with four options. Answer:
+```text
+C) New phases under 007
+```
+
+What this settles: the phases 010 to 018 are written here. It covers no build, no live run and no paid run.
+
+Decided by the lead while writing the phases, and open to change by the operator:
+- An unclear component override is a question in the report and no parked question, because an open question holds every other bot of that repository.
+- One bot name can hold two texts, one for a start alone and one for a start by the factory, because a bot has one kind of start. Made exact at Level 3: each kind of start has its own text and its own data file, and `code-review` has a third pair for ClickUp.
+- Memory is off for every bot but `deep-loop`, because the others read text that other people wrote. Replaced by Q050: each of the eight bots has its own memory, and a person confirms each fact.
+- The live proofs of phases 005, 006, 008 and 009 wait for the merged bots.

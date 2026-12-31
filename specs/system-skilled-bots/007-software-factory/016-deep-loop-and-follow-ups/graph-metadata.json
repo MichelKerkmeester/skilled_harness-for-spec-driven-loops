@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-skilled-bots/007-software-factory/016-deep-loop-and-follow-ups",
+  "spec_folder": "system-skilled-bots/007-software-factory/016-deep-loop-and-follow-ups",
+  "parent_id": "system-skilled-bots/007-software-factory",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "deep loop and follow ups",
+      "phase 16 deep loop and follow ups",
+      "deep loop and follow ups plan",
+      "deep loop and follow ups tasks",
+      "deep loop and follow ups criteria",
+      "deep loop and follow ups goal",
+      "deep loop and follow ups decisions",
+      "deep loop and follow ups implementation summary"
+    ],
+    "key_topics": [
+      "deep",
+      "loop",
+      "follow",
+      "ups",
+      "phase",
+      "plan",
+      "tasks",
+      "criteria",
+      "goal",
+      "decisions",
+      "implementation",
+      "summary"
+    ],
+    "importance_tier": "normal",
+    "status": "draft",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "decision-record.md",
+      "implementation-summary.md"
+    ],
+    "entities": [],
+    "causal_summary": "Two recipes start the same deep loop with small differences",
+    "created_at": "2026-12-31T16:20:36Z",
+    "last_save_at": "2026-12-31T16:51:36.406Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "decision-record.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:a06c25dcfac20295becacb0af70995cec664a279939224ca9e5e8a45626236dd",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "3a173fac653c14589ac284a4641caca7fc07ede2ec54ad274c46efdc51f0ffdc",
+      "plan.md": "162aaf7e29074133a6e0d3976d0f9238fbaa40b4e39538503b3783c5885ad97e",
+      "tasks.md": "624beee158fd51384ffd42a29a0e6916a4dd54d776231a4dcef5d0991ab7e526",
+      "decision-record.md": "6202e91ac37728c8a1a5ac38c96c373d4836cb06852edd290268964668b496cb",
+      "implementation-summary.md": "ae6afcb673c5f1b4deac6b7e328b592aa1c55d8933389a802b23b04f87dd613a"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

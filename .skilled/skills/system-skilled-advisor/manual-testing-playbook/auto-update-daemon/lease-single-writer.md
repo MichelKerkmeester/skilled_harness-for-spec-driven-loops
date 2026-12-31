@@ -6,7 +6,7 @@ trigger_phrases:
   - "single writer lease"
   - "daemon lease heartbeat"
   - "lease reclaim stale"
-version: 0.8.1.0
+version: 0.8.2.0
 id: AU-002
 category: auto_update_daemon
 stage: routing
@@ -89,7 +89,7 @@ BLOCKED - missing disposable workspace copy at `/tmp/path-to-copy`; scenario com
 
 - Scenario [AU-003](../../manual-testing-playbook/auto-update-daemon/daemon-lifecycle-shutdown.md), graceful shutdown and SIGTERM.
 - Scenario [OP-003](../../manual-testing-playbook/operator-h5/unavailable-daemon.md), recovery from unreadable DB.
-- Feature [`daemon-and-freshness/lease.md`](../../feature-catalog/daemon-and-freshness/lease.md).
+- Feature [Workspace Single-Writer Lease](../../references/feature-catalog-daemon-and-freshness.md#workspace-single-writer-lease).
 - Source: `.skilled/skills/system-skilled-advisor/runtime/lib/daemon/lease.ts`.
 
 ---

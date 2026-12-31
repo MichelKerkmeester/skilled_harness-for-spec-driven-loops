@@ -1,7 +1,7 @@
 ---
 title: "474 -- Template phrase lint bypass"
 description: "This scenario validates the template phrase lint bypass for `474` in a throwaway git repository. It focuses on the SPECKIT_SKIP_PHRASE_LINT variable letting one commit through the phrase gate, the linter reporting the skip and the guarantee that the bypass is limited to that one command."
-version: 1.0.1.0
+version: 1.0.2.0
 id: tooling-and-scripts-template-phrase-lint-bypass
 expected_workflow_mode: UNKNOWN
 expected_leaf_resources: []
@@ -149,7 +149,7 @@ If the bypass commit still fails, a different gate is blocking it, so read that 
 ## 4. SOURCE FILES
 
 - Root playbook: [manual-testing-playbook.md](../manual-testing-playbook.md)
-- Feature catalog: [template-phrase-lint-commit-gate.md](../../feature-catalog/tooling-and-scripts/template-phrase-lint-commit-gate.md)
+- Feature catalog: [Template phrase lint commit gate](../../references/feature-catalog-tooling-and-scripts-templates-and-frontmatter.md#template-phrase-lint-commit-gate)
 - Implementation: [template-phrase-lint.mjs](../../runtime/cli/spec/template-phrase-lint.mjs)
 
 Provenance: manual only - SPECKIT_SKIP_PHRASE_LINT=1 git commit -q -m "add session phrase (bypass)"

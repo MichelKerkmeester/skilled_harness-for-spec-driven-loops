@@ -2,7 +2,7 @@
 name: system-skilled-bots
 description: "Parent hub for file-defined headless bots and normal agent work on the server: create, run, schedule, status and cloud modes, routed by workflowMode in mode-registry.json."
 allowed-tools: [Read, Write, Edit, Bash, Grep, Glob]
-version: 1.22.0.0
+version: 0.24.2.0
 metadata:
   family: system
 ---
@@ -92,14 +92,13 @@ system-skilled-bots/
   leaf-manifest.json
   changelog/
   manual-testing-playbook/  scenarios of the hub, with an index of the five modes
-  feature-catalog/  features of the hub, with an index of the five modes
+  references/      the feature catalog of the hub, feature-catalog.md leads to the five modes
   benchmark/
-  shared/
   assets/          the BOT.md template
   app/             the terminal screen: the bots-tui crate, binary bots-ui
   backend/         the bots backend and its tests
   scripts/         the definition checker and its fixtures
-  skilled-bot-creation/     each mode holds its own feature-catalog/ and manual-testing-playbook/
+  skilled-bot-creation/     each mode holds its own references/ with a feature catalog and manual-testing-playbook/
   skilled-bot-execution/
   skilled-bot-scheduling/
   skilled-bot-status/
@@ -148,7 +147,7 @@ system-skilled-bots/
 - [`INSTALL-GUIDE.md`](INSTALL-GUIDE.md): the install steps and their checks. Section 3.18 keeps the disk of a server free with `backend/scripts/server-space.sh`.
 - [`USER-GUIDE.md`](USER-GUIDE.md): how to use the CLI, the terminal app, the messaging clients and bot workflows.
 - [`ARCHITECTURE.md`](ARCHITECTURE.md) and [`assets/architecture-map.html`](assets/architecture-map.html): how every part connects, as built and as planned, with the HTML system map.
-- [`feature-catalog/feature-catalog.md`](feature-catalog/feature-catalog.md): current-state inventory of the hub, with the catalog of each mode.
+- [`references/feature-catalog.md`](references/feature-catalog.md): current-state inventory of the hub, with the catalog of each mode.
 - [`manual-testing-playbook/manual-testing-playbook.md`](manual-testing-playbook/manual-testing-playbook.md): manual scenarios of the hub, with the playbook of each mode.
 - [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md): the adapted third-party sources and their licences.
 

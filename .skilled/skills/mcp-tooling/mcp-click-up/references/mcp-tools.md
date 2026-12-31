@@ -11,7 +11,7 @@ trigger_phrases:
   - "mcp tools"
 importance_tier: "normal"
 contextType: "implementation"
-version: 1.1.25.0
+version: 1.1.26.0
 ---
 
 # Official ClickUp MCP Tools Reference
@@ -146,7 +146,7 @@ Two reads survive for things that cannot be edited: `clickup_get_task` with `inc
 
 ## 5. TOOL INVENTORY (67 TOOLS, LIVE 2026-11-06)
 
-Each tool has a feature card under `feature-catalog/` with its full parameter table. "Required" lists the parameters the schema marks as required. Most tools also accept `workspace_id`, which is needed only when the signed-in user belongs to several workspaces.
+Each tool has a section in one of the `feature-catalog-mcp-*.md` files beside this one, with its full parameter table. "Required" lists the parameters the schema marks as required. Most tools also accept `workspace_id`, which is needed only when the signed-in user belongs to several workspaces.
 
 ### Tasks (8)
 

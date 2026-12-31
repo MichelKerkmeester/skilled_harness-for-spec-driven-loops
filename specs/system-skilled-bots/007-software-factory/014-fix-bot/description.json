@@ -1,0 +1,18 @@
+{
+  "specFolder": "system-skilled-bots/007-software-factory/014-fix-bot",
+  "description": "Phase 14: fix-bot",
+  "keywords": [
+    "phase",
+    "fix-bot"
+  ],
+  "lastUpdated": "2026-12-31T16:20:33.968Z",
+  "specId": "014",
+  "folderSlug": "fix-bot",
+  "parentChain": [
+    "system-skilled-bots",
+    "007-software-factory"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "3"
+}

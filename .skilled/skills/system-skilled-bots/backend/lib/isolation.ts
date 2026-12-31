@@ -43,6 +43,7 @@ import {
 import { homedir } from 'node:os';
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 
+import { isInBotsFolder, ROOT_BOTS_FOLDER, SKILLED_BOTS_FOLDER } from './bots-folder.cjs';
 import { WORK_COMMIT_PATTERN } from './request-record.js';
 
 import type { RepoConfig, Result } from './repo-config.js';
@@ -69,7 +70,7 @@ export const WORKTREE_BASE_ENV = 'SPECKIT_WORKTREE_BASE';
 /**
  * The files a coding CLI loads from its working folder on its own, matched
  * without regard to case. A name in `anyFolder` counts everywhere but under
- * `bots/`, which no run reads from its tree.
+ * the bots folders, which no run reads from its tree.
  */
 export const INSTRUCTION_FILES = {
   anyFolder: ['AGENTS.md', 'AGENTS.override.md', 'CLAUDE.md', 'CLAUDE.local.md'],
@@ -557,7 +558,7 @@ function fold(path: string): string {
 
 function isInstructionFile(path: string): boolean {
   const folded = fold(path);
-  if (!path.startsWith('bots/') && INSTRUCTION_FILES.anyFolder.some((name) => basename(folded) === fold(name))) return true;
+  if (!isInBotsFolder(path) && INSTRUCTION_FILES.anyFolder.some((name) => basename(folded) === fold(name))) return true;
   return INSTRUCTION_FILES.fromRoot.some((entry) =>
     folded === entry
     || (entry.endsWith('/') && folded.startsWith(entry))
@@ -590,7 +591,7 @@ function boundFolderOf(checkoutRoot: string, boundSpecFolder: string | null | un
 function neverLeftOut(path: string, bound: string | null): boolean {
   if (isInstructionFile(path)) return true;
   const folded = fold(path);
-  if (folded === 'bots' || folded.startsWith('bots/')) return true;
+  if (folded === ROOT_BOTS_FOLDER || folded === SKILLED_BOTS_FOLDER || isInBotsFolder(folded)) return true;
   if (folded === fold('.utcp_config.json')) return true;
   const boundFolded = bound === null ? null : fold(bound);
   return boundFolded !== null && (folded === boundFolded || folded.startsWith(`${boundFolded}/`));

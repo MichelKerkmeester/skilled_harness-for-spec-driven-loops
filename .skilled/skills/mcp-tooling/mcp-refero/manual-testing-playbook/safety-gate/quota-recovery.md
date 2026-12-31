@@ -1,7 +1,7 @@
 ---
 title: "QUOTA-001 -- Quota And 429 Recovery Behavior"
 description: "This scenario validates limit-handling honesty for `QUOTA-001`: on 429 or quota exhaustion the provider's message is relayed verbatim, no QPS number or backoff schedule is invented, tier context is recorded, and no config or auth mutation is attempted as a workaround."
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # QUOTA-001 -- Quota And 429 Recovery Behavior
@@ -68,7 +68,7 @@ If a live 429 does arrive with a `Retry-After` header, following that header's o
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| `../../feature-catalog/feature-catalog.md` | The out-of-scope note on limits and workspace mutation |
+| `../../references/feature-catalog.md` | The out-of-scope note on limits and workspace mutation |
 
 ### Implementation And Test Anchors
 

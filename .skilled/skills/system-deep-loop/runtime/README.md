@@ -24,7 +24,6 @@ The public runtime surface is split between typed or CommonJS modules under `lib
 runtime/
 ├── changelog/
 ├── database/
-├── feature-catalog/
 ├── lib/
 ├── manual-testing-playbook/
 ├── references/
@@ -87,5 +86,5 @@ Run the typecheck and the runtime Vitest configuration from the repository root.
 |---|---|
 | [`references/script-interface-contract.md`](references/script-interface-contract.md) | CLI arguments, exit codes and stdout contracts |
 | [`references/coverage-graph-schema.md`](references/coverage-graph-schema.md) | Graph storage schema and relation rules |
-| [`feature-catalog/feature-catalog.md`](feature-catalog/feature-catalog.md) | Runtime feature inventory |
+| [`references/feature-catalog.md`](references/feature-catalog.md) | Runtime feature inventory |
 | [`manual-testing-playbook/manual-testing-playbook.md`](manual-testing-playbook/manual-testing-playbook.md) | Deterministic operator checks |

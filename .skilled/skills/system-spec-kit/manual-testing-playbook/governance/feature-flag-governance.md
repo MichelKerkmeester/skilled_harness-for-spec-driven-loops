@@ -2,7 +2,7 @@
 title: "063 -- Feature flag governance"
 description: "This scenario validates Feature flag governance for `063`. It focuses on Confirm governance policy conformance and the compiled-routing tri-state contract."
 audited_post_018: true
-version: 2.0.2.0
+version: 2.0.3.0
 id: governance-feature-flag-governance
 expected_workflow_mode: UNKNOWN
 expected_leaf_resources: []
@@ -70,7 +70,7 @@ Verify the enumeration covers every surviving flag read site rather than one mod
 
 ## 4. SOURCE FILES
 - Root playbook: [manual-testing-playbook.md](../manual-testing-playbook.md)
-- Feature catalog: [governance/feature-flag-governance.md](../../feature-catalog/governance/feature-flag-governance.md)
+- Feature catalog: [Feature flag governance](../../references/feature-catalog-governance.md#feature-flag-governance)
 
 Provenance: manual only - node .skilled/bin/compiled-route-status.cjs --all
 

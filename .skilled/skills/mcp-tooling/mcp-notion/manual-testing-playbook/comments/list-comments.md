@@ -2,7 +2,7 @@
 title: "CMT-002 -- List comments"
 description: "This scenario validates a read-only comment listing through the confirmed notion_list-comments tool."
 stage: routing
-version: 0.1.0.0
+version: 0.1.1.0
 ---
 
 # CMT-002 -- List comments
@@ -80,7 +80,7 @@ Capture tool discovery, schema, and the raw `results` array plus pagination fiel
 | File | Role |
 |---|---|
 | [`../manual-testing-playbook.md`](../manual-testing-playbook.md) | Root directory page and scenario summary |
-| [`../../feature-catalog/comments/list-comments.md`](../../feature-catalog/comments/list-comments.md) | Feature-catalog source describing the implementation contract |
+| [Retrieve comments](../../references/feature-catalog-comments.md#retrieve-comments) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

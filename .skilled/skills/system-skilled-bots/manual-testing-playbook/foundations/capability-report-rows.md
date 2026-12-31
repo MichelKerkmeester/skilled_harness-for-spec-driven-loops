@@ -1,7 +1,7 @@
 ---
 title: "BOT-183 -- The capability report reads pass only when every listed test passed, fail on a failure and not run otherwise"
 description: "This scenario proves that scripts/capability-report.cjs joins the shipped feature catalogs to a real vitest JSON report and a cargo test log, prints pass for a feature whose listed tests all passed, fail for one with a failed test and not run for one whose tests did not run, exits 1 on a failure, and reads every feature as not run with no results."
-version: 1.0.7.0
+version: 1.0.8.0
 ---
 
 # BOT-183 -- The capability report reads pass only when every listed test passed, fail on a failure and not run otherwise
@@ -26,7 +26,7 @@ The catalog names tests per feature and the playbook names manual scenarios, but
 - Real user request: `Which of my bot features actually have passing tests right now?`
 - Prompt: `Which of my bot features actually have passing tests right now?`
 - Expected execution process: run six vitest files to a JSON report, write a cargo log, run the report, run it again with no results, run one bot, then remove the world.
-- Expected signals: `vitest: exit=0`, `foundations/capability-report ... pass automated 1/1`, `requests/request-queue ... pass automated 5/5`, `terminal-screen/terminal-screen ... fail`, `definition/bot-definition-contract ... not run`, `report: exit=1`, `no results: 45 not run of 45` with `exit=0`, and a completed bot run.
+- Expected signals: `vitest: exit=0`, `foundations/capability-report ... pass automated 1/1`, `requests/request-queue ... pass automated 5/5`, `terminal-screen/terminal-screen ... fail`, `definition/botmd-definition-contract ... not run`, `report: exit=1`, `no results: 45 not run of 45` with `exit=0`, and a completed bot run.
 - Desired user-visible outcome: one table that tells a tested feature from an untested one, where a missing result never reads as a pass.
 - Pass/fail: PASS if each verdict and both exits print as named. FAIL if a feature with an absent result reads pass, a failed target does not fail its feature, or the exits differ.
 
@@ -61,7 +61,7 @@ mkdir -p "$W/checkout/bots/pb-cap" "$W/acct" "$W/state" "$W/skilled/.skilled/ski
 # A cargo test log in which the PTY smoke target failed and the pane target passed.
 printf '%s\n' '     Running tests/panes.rs (target/debug/deps/panes-1a2b)' 'test result: ok. 12 passed; 0 failed; 0 ignored' '     Running tests/pty_smoke.rs (target/debug/deps/pty_smoke-3c4d)' 'test approve_one_item ... FAILED' 'test result: FAILED. 0 passed; 1 failed; 0 ignored' > "$W/cargo.txt"
 "$NODE" "$REPORT" --vitest "$W/vitest.json" --cargo "$W/cargo.txt" > "$W/report.txt"; echo "report: exit=$?"
-grep -E '^(foundations/capability-report|requests/request-queue|terminal-screen/terminal-screen|definition/bot-definition-contract|features) ' "$W/report.txt"
+grep -E '^(foundations/capability-report|requests/request-queue|terminal-screen/terminal-screen|definition/botmd-definition-contract|features) ' "$W/report.txt"
 # With no results, nothing may read as a pass.
 "$NODE" "$REPORT" --json | "$NODE" -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const j=JSON.parse(s);console.log("no results: "+j.features.filter(f=>f.status==="not run").length+" not run of "+j.features.length)})'; echo "no results: exit=${PIPESTATUS[0]}"
 # The CLI still runs a bot on the variant's executor.
@@ -86,7 +86,7 @@ rm -rf "$W" && unset -f pbots
 ### Expected
 
 - `vitest: exit=0` and `report: exit=1`.
-- `definition/bot-definition-contract` reads `not run` with `automated 0/<n>`, since none of its tests ran.
+- `definition/botmd-definition-contract` reads `not run` with `automated 0/<n>`, since none of its tests ran.
 - `foundations/capability-report` reads `pass` with `automated 1/1  manual 1`.
 - `requests/request-queue` reads `pass` with `automated 5/5`.
 - `terminal-screen/terminal-screen` reads `fail`, because `tests/pty_smoke.rs` failed in the cargo log.
@@ -121,15 +121,15 @@ The two exits, the four feature rows, the count line, the no-results line and th
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `foundations/capability-report-rows.md` | Canonical per-feature execution contract |
-| [../../feature-catalog/foundations/capability-report.md](../../feature-catalog/foundations/capability-report.md) | Feature-catalog source describing the implementation contract |
+| [Capability report](../../references/feature-catalog-foundations.md#capability-report) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 
 | File | Role |
 |---|---|
 | `.skilled/skills/system-skilled-bots/scripts/capability-report.cjs` | The report |
-| `.skilled/skills/system-skilled-bots/feature-catalog/` | The hub tables the report reads |
-| `.skilled/skills/system-skilled-bots/skilled-bot-*/feature-catalog/` | The tables of the five modes the report reads |
+| `.skilled/skills/system-skilled-bots/references/feature-catalog.md` | The hub tables the report reads |
+| `.skilled/skills/system-skilled-bots/skilled-bot-*/references/feature-catalog.md` | The tables of the five modes the report reads |
 | `.skilled/skills/system-skilled-bots/backend/tests/capability-report.vitest.ts` | The automated twin of this scenario |
 
 ---

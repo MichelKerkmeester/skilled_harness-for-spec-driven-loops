@@ -1,7 +1,7 @@
 ---
 title: "DRV-025 -- Review report synthesis has all 9 sections"
 description: "Verify that review-report.md contains all 9 required sections: Executive Summary, Planning Trigger, Active Finding Registry, Remediation Workstreams, Spec Seed, Plan Seed, Traceability Status, Deferred Items, Audit Appendix."
-version: 1.11.1.0
+version: 1.11.2.0
 ---
 
 # DRV-025 -- Review report synthesis has all 9 sections
@@ -65,7 +65,7 @@ Privilege the quick reference section table as the canonical list and verify the
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page, integrated review protocol, and scenario summary |
-| `feature-catalog/` | No dedicated feature catalog exists yet for `deep-review`, use the live docs below as the implementation contract |
+| `references/feature-catalog.md` | No dedicated feature catalog exists yet for `deep-review`, use the live docs below as the implementation contract |
 
 ### IMPLEMENTATION AND RUNTIME ANCHORS
 
@@ -85,4 +85,4 @@ Privilege the quick reference section table as the canonical list and verify the
 - Playbook ID: DRV-025
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `synthesis-save-and-guardrails/review-report-synthesis-has-all-9-sections.md`
-- Feature catalog status: `feature-catalog/` exists under `.skilled/skills/system-deep-loop/deep-review/`; this scenario does not currently cite a specific catalog entry.
+- Feature catalog status: `references/feature-catalog.md` exists under `.skilled/skills/system-deep-loop/deep-review/`; this scenario does not currently cite a specific catalog entry.

@@ -1,7 +1,7 @@
 ---
 title: "ASD-027 -- Site skills browse"
 description: "This scenario validates the read-only half of the `aside skills` group for `ASD-027`: `aside skills list` names the site skills the installed build ships and `aside skills show <name>` prints one of them."
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # ASD-027 -- Site skills browse
@@ -82,7 +82,7 @@ The transcript of steps 1 to 3. Record the build, the skill names and the line c
 
 | File | Role |
 |---|---|
-| `.skilled/skills/mcp-browser-use/mcp-aside-devtools/feature-catalog/repl/site-skills.md` | The site skills capability and its evidence status |
+| `.skilled/skills/mcp-browser-use/mcp-aside-devtools/references/feature-catalog-repl.md#site-skills` | The site skills capability and its evidence status |
 | `.skilled/skills/mcp-browser-use/mcp-aside-devtools/references/repl-api.md` | Site skills section: the list names and the REPL global each one documents |
 
 ---

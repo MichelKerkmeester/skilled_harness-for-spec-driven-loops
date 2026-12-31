@@ -1,7 +1,7 @@
 ---
 title: "DRV-030 -- Stop on max iterations"
 description: "Verify review stops at maxIterations (default 7) even if dimensions remain uncovered."
-version: 1.11.1.0
+version: 1.11.2.0
 ---
 
 # DRV-030 -- Stop on max iterations
@@ -65,7 +65,7 @@ Privilege the convergence reference for exact algorithm and use the runtime stop
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page, integrated review protocol, and scenario summary |
-| `feature-catalog/` | No dedicated feature catalog exists yet for `deep-review`, use the live docs below as the implementation contract |
+| `references/feature-catalog.md` | No dedicated feature catalog exists yet for `deep-review`, use the live docs below as the implementation contract |
 
 ### IMPLEMENTATION AND RUNTIME ANCHORS
 
@@ -85,4 +85,4 @@ Privilege the convergence reference for exact algorithm and use the runtime stop
 - Playbook ID: DRV-030
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `convergence-and-recovery/stop-on-max-iterations.md`
-- Feature catalog status: `feature-catalog/` exists under `.skilled/skills/system-deep-loop/deep-review/`; this scenario does not currently cite a specific catalog entry.
+- Feature catalog status: `references/feature-catalog.md` exists under `.skilled/skills/system-deep-loop/deep-review/`; this scenario does not currently cite a specific catalog entry.

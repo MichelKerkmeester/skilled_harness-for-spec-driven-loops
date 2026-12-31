@@ -7,7 +7,7 @@ trigger_phrases:
   - "app design research"
   - "screen examples"
   - "ux flow references"
-version: 1.1.12.0
+version: 1.1.13.0
 ---
 
 # mcp-mobbin
@@ -237,7 +237,7 @@ The live-call checks need a paid account and operator OAuth. A SKIP with a docum
 | [`assets/utcp-mobbin-manual.md`](./assets/utcp-mobbin-manual.md) | The registered manual's reference shape and the post-registration checklist |
 | [`scripts/README.md`](./scripts/README.md) | The verify-only posture check and the report-only diagnostics, with the output each one prints |
 | [`examples/README.md`](./examples/README.md) | Worked Code Mode walkthroughs: a smoke search, a platform-filtered flow pass and an element intent |
-| [`feature-catalog/feature-catalog.md`](./feature-catalog/feature-catalog.md) | Capability inventory across the intent domains |
+| [`references/feature-catalog.md`](references/feature-catalog.md) | Capability inventory across the intent domains |
 | [`manual-testing-playbook/manual-testing-playbook.md`](./manual-testing-playbook/manual-testing-playbook.md) | Operator validation scenarios (read-only, SKIP allowed for OAuth-gated steps) |
 | [`mcp-servers/mobbin-mcp/README.md`](./mcp-servers/mobbin-mcp/README.md) | The hosted server pointer: the `mcp-remote` bridge, discovery, auth and plan posture |
 | [Skills Library](../../README.txt) | The skill catalog and routing front door |

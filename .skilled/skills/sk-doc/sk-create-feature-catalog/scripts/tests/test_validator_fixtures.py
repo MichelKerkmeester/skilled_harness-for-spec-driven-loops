@@ -164,17 +164,9 @@ def run() -> int:
             encoding='utf-8',
         )
         green = _run_validator(tmp / 'exit', '--package', 'green')
-        check('promoted package fails closed by default', green.returncode == 1 and 'PACKAGE green: FAIL' in green.stdout)
+        check('every package fails closed by default', green.returncode == 1 and 'PACKAGE green: FAIL' in green.stdout)
         report_only = _run_validator(tmp / 'exit', '--package', 'green', '--report-only')
         check('report-only preserves zero exit', report_only.returncode == 0)
-
-        backlog_root = tmp / 'exit' / '.skilled' / 'skills' / 'system-spec-kit' / 'feature-catalog'
-        backlog_root.mkdir(parents=True)
-        (backlog_root / 'feature-catalog.md').write_text('# Backlog\n', encoding='utf-8')
-        (backlog_root / 'category').mkdir()
-        (backlog_root / 'category' / 'orphan.md').write_text('# Orphan\n', encoding='utf-8')
-        backlog = _run_validator(tmp / 'exit', '--package', 'system-spec-kit')
-        check('backlog package reports WARN and exits zero', backlog.returncode == 0 and 'PACKAGE system-spec-kit: WARN' in backlog.stdout)
 
         first = _run_validator(tmp / 'exit', '--package', 'clean', '--json')
         second = _run_validator(tmp / 'exit', '--package', 'clean', '--json')

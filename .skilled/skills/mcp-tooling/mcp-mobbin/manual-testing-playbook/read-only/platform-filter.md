@@ -1,7 +1,7 @@
 ---
 title: "PLATFORM-001 -- Platform Filter Discipline (ios vs web)"
 description: "This scenario validates platform-filter behavior for `PLATFORM-001`. It focuses on the platform enum being exactly ios or web, inferred from app context or asked when unclear, never guessed silently and never invented beyond the documented enum, with cross-platform comparison run as one call per platform value."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # PLATFORM-001 -- Platform Filter Discipline (ios vs web)
@@ -68,7 +68,7 @@ Run the ambiguous variant `"Show me great paywall designs"` and confirm the agen
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| `../../feature-catalog/screens/screens.md` | The screen-search contract the platform filter shapes |
+| `../../references/feature-catalog.md#screens-1` | The screen-search contract the platform filter shapes |
 
 ### Implementation And Test Anchors
 

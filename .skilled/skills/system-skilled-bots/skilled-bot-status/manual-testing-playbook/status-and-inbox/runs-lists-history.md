@@ -1,7 +1,7 @@
 ---
 title: "BOT-331 -- bots runs lists the history, newest first"
 description: "This scenario validates the run history read for `BOT-331`. It focuses on `bots runs` listing every run record under the state root, newest first, in text and in JSON, and on the record that does not read."
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # BOT-331 -- bots runs lists the history, newest first
@@ -133,7 +133,7 @@ The empty read with its exit, both run lines with their exits and run ids, the t
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `status-and-inbox/runs-lists-history.md` | Canonical per-feature execution contract |
-| [../../feature-catalog/status/status-and-inbox-report.md](../../feature-catalog/status/status-and-inbox-report.md) | Feature-catalog source describing the implementation contract, in its Run History section |
+| [Status and inbox report](../../references/feature-catalog-status.md#status-and-inbox-report) | Feature-catalog source describing the implementation contract, in its Run History section |
 
 ### Implementation And Test Anchors
 

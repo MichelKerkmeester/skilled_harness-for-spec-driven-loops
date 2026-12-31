@@ -1,7 +1,7 @@
 ---
 title: BOT-222 -- bots workflow approve approves one workflow file by its hash
 description: This scenario validates run control and recovery for `BOT-222`. It focuses on `bots workflow approve` storing the sha256 of one workflow file so the drain follows its chain until the file changes.
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # BOT-222 -- bots workflow approve approves one workflow file by its hash
@@ -111,7 +111,7 @@ The file hash line and both approve outputs with their exits and the JSON summar
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `run-control/workflow-approve.md` | Canonical per-feature execution contract |
-| [../../feature-catalog/requests/queue-drain.md](../../feature-catalog/requests/queue-drain.md) | Feature-catalog source describing the implementation contract |
+| [Queue drain](../../references/feature-catalog-requests.md#queue-drain) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

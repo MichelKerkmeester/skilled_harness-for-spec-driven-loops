@@ -6,7 +6,7 @@ trigger_phrases:
   - "system-skilled-advisor routing"
 importance_tier: normal
 contextType: general
-version: 1.0.9.0
+version: 1.0.10.0
 router_state: active
 skill_pointer: SKILL.md
 ---
@@ -32,7 +32,7 @@ Selection draws from:
 
 - **References:** `references/scoring/`, `references/graph/`, `references/runtime/`, `references/config/` and `references/decisions/`.
 - **Hooks:** `hooks/` for prompt-time hook behavior.
-- **Package indexes:** the `feature-catalog/` and `manual-testing-playbook/` package indexes, when the request is a broad browse.
+- **Package indexes:** the `references/feature-catalog.md` and `manual-testing-playbook/manual-testing-playbook.md` package indexes, when the request is a broad browse.
 - **Ownership boundary:** the advisor recommends the target skill without absorbing its rules, so `sk-code`, `sk-doc`, `sk-git` and `mcp-code-mode` still own their own work once the recommendation lands.
 
 ---
@@ -54,11 +54,11 @@ Selection draws from:
 - **DB_PATH** — fires on "database path policy", "sqlite path", "db path"; loads `references/config/db-path-policy.md`.
 - **HOOK** — fires on "skill advisor hook", "prompt-time hook", "pi prompt advisor", "prompt-time brief", "advisor skipped my prompt", "advisor skip my prompt", "userpromptsubmit", "opencode plugin bridge", "goal opencode plugin"; loads `hooks/skill-advisor-hook.md`.
 - **DECISIONS** — fires on "deferred decision", "tier d", "deprecation banner"; loads `references/decisions/deferred-decisions.md`.
-- **RECOMMEND** — fires on "advisor_recommend", "recommend happy path"; loads `feature-catalog/cli-surface/advisor-recommend.md`.
-- **STATUS** — fires on "advisor_status", "status transition", "status and rebuild"; loads `feature-catalog/cli-surface/advisor-status.md`.
-- **REBUILD** — fires on "advisor_rebuild", "rebuild from source"; loads `feature-catalog/cli-surface/advisor-rebuild.md`.
-- **VALIDATE_TOOL** — fires on "advisor_validate"; loads `feature-catalog/cli-surface/advisor-validate.md`.
-- **CLI** — fires on "skill-advisor cli", "daemon-backed cli", "cli fallback"; loads `feature-catalog/cli-surface/skill-advisor-cli.md`.
+- **RECOMMEND** — fires on "advisor_recommend", "recommend happy path"; loads `references/feature-catalog-cli-surface-advisor-recommend.md`.
+- **STATUS** — fires on "advisor_status", "status transition", "status and rebuild"; loads `references/feature-catalog-cli-surface-advisor-status.md`.
+- **REBUILD** — fires on "advisor_rebuild", "rebuild from source"; loads `references/feature-catalog-cli-surface-advisor-rebuild.md`.
+- **VALIDATE_TOOL** — fires on "advisor_validate"; loads `references/feature-catalog-cli-surface-advisor-validate.md`.
+- **CLI** — fires on "skill-advisor cli", "daemon-backed cli", "cli fallback"; loads `references/feature-catalog-cli-surface-skill-advisor-cli.md`.
 
 ---
 
@@ -93,13 +93,13 @@ Resource domains:
 - `references/config/` documents package-local database path policy.
 - `hooks/` documents prompt-time hook behavior across runtimes.
 - `references/decisions/` documents deferred decision records and historical rationale that still affects operators.
-- `feature-catalog/` documents current advisor capabilities and source-of-truth feature references.
+- `references/feature-catalog.md` documents current advisor capabilities and source-of-truth feature references.
 - `manual-testing-playbook/` documents deterministic operator scenarios for advisor tools, hooks, compatibility, daemon behavior and skill graph flows.
 - `runtime/` owns handlers, schemas, tools, scripts, tests, library modules and the package-local SQLite database.
 
 **Typed leaf projection (fleet routing standard).** system-skilled-advisor is a normal, standalone single-mode skill. Its sole workflow mode is `system-skilled-advisor`, and there is no `mode-registry.json`.
 
-- Every routable leaf under the five declared leaf roots, `references/`, `assets/`, `feature-catalog/`, `manual-testing-playbook/` and `hooks/`, is enumerated in `leaf-manifest.json`, generated from `leaf-manifest.config.json` and narrowed by `leaf-scopes.json`.
+- Every routable leaf under the four declared leaf roots, `references/`, `assets/`, `manual-testing-playbook/` and `hooks/`, is enumerated in `leaf-manifest.json`, generated from `leaf-manifest.config.json` and narrowed by `leaf-scopes.json`.
 - `hooks/` is Markdown-only through `leaf-scopes.json`: the scope names its five hook docs, and the nine runtime `.ts`, `.py` and `.json` files beside them are never leaves. `assets/` is declared and has no docs to contribute.
 - Regenerate both generated class-S artifacts with `node .skilled/skills/sk-doc/sk-create-skill/scripts/ci-skill-root-metadata.cjs --fix`.
 - The plain gate must keep them byte-stable.
@@ -137,7 +137,6 @@ SKILL_ROOT = Path(__file__).resolve().parent
 RESOURCE_BASES = (
     SKILL_ROOT / "references",
     SKILL_ROOT / "assets",
-    SKILL_ROOT / "feature-catalog",
     SKILL_ROOT / "manual-testing-playbook",
     SKILL_ROOT / "hooks",
 )
@@ -162,7 +161,7 @@ DEFAULT_RESOURCE_SEMANTICS = "fallback-only"
 # leaves and from leaf-manifest.json. A broad "list the features / playbook"
 # request loads these; they never become a (mode, leaf) pair.
 PACKAGE_INDEXES = {
-    "FEATURES": "feature-catalog/feature-catalog.md",
+    "FEATURES": "references/feature-catalog.md",
     "PLAYBOOK": "manual-testing-playbook/manual-testing-playbook.md",
 }
 
@@ -216,11 +215,11 @@ RESOURCE_MAP = {
     "DB_PATH": ["references/config/db-path-policy.md"],
     "HOOK": ["hooks/skill-advisor-hook.md"],
     "DECISIONS": ["references/decisions/deferred-decisions.md"],
-    "RECOMMEND": ["feature-catalog/cli-surface/advisor-recommend.md"],
-    "STATUS": ["feature-catalog/cli-surface/advisor-status.md"],
-    "REBUILD": ["feature-catalog/cli-surface/advisor-rebuild.md"],
-    "VALIDATE_TOOL": ["feature-catalog/cli-surface/advisor-validate.md"],
-    "CLI": ["feature-catalog/cli-surface/skill-advisor-cli.md"],
+    "RECOMMEND": ["references/feature-catalog-cli-surface-advisor-recommend.md"],
+    "STATUS": ["references/feature-catalog-cli-surface-advisor-status.md"],
+    "REBUILD": ["references/feature-catalog-cli-surface-advisor-rebuild.md"],
+    "VALIDATE_TOOL": ["references/feature-catalog-cli-surface-advisor-validate.md"],
+    "CLI": ["references/feature-catalog-cli-surface-skill-advisor-cli.md"],
 }
 
 UNKNOWN_FALLBACK_CHECKLIST = [

@@ -1,20 +1,18 @@
 ---
-title: "Bots Design System README Template"
+title: Bots Design System README Template
 description: "The form of every README in the design system folder of the bots terminal app: parts, tokens, app pages, layers and guides, with the sections, the limits and the check."
 trigger_phrases:
   - "bots design system readme template"
   - "bots tui component readme"
   - "bots tui page readme"
 importance_tier: normal
-contextType: reference
-version: 1.0.1.0
+contextType: general
+version: 1.0.2.0
 ---
 
 # Bots Design System README Template
 
-Five forms for the documents of `app/design-system/`.
-
-Every rule below serves one goal. A designer finds one fact in a few seconds.
+Copy one of these five forms when you write a document of `app/design-system/`.
 
 ---
 
@@ -22,28 +20,15 @@ Every rule below serves one goal. A designer finds one fact in a few seconds.
 
 ### Purpose
 
-- Give every part, token file, app page, layer and guide the same shape.
-- Put the picture and the use first, and the long generated lists last.
-- Replace long paragraphs by headings, short lists and small tables.
+Give every part, token file, app page, layer and guide the same shape, with the picture and the use first and the long generated lists last.
 
 ### When to Use
 
 - You write or change a README under `design-system/`.
 
-### Usage
+### Core Principle
 
-1. Pick the form in section 2.
-2. Copy its block and fill each bracketed line from the code.
-3. Delete an optional section that has nothing to say. Never leave a placeholder.
-4. Run the commands in section 9.
-
-### Model page
-
-Read [`status-mark`](../../../app/design-system/components/atoms/status-mark/README.md) first.
-
-It is a filled page in this form.
-
-When it and this template disagree, this template wins.
+A designer finds one fact in a few seconds. Headings, short lists and small tables replace long paragraphs.
 
 ---
 
@@ -62,6 +47,21 @@ Every README and picture stands under `design-system/` as a real file.
 The Rust file in the folder is a link, made by the script.
 
 GitHub shows no picture through a link. Name the real file in every link and picture.
+
+### Fill the Form
+
+1. Pick the form in the table above.
+2. Copy its block and fill each bracketed line from the code.
+3. Delete an optional section that has nothing to say. Never leave a placeholder.
+4. Run the commands in section 9.
+
+### Model Page
+
+Read [`status-mark`](../../../app/design-system/components/atoms/status-mark/README.md) first.
+
+It is a filled page in this form.
+
+When it and this template disagree, this template wins.
 
 ---
 

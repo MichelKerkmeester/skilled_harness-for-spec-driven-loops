@@ -81,7 +81,7 @@ interface Patch {
 
 /** Folders and files by their path from the root. */
 export const PROTECTED_FROM_ROOT = [
-  '.github/', 'bots/', '.agents/', '.claude/', '.codex/', '.opencode/', '.pi/', '.vibe/', 'opencode.json',
+  '.github/', 'bots/', '.skilled/.bots/', '.agents/', '.claude/', '.codex/', '.opencode/', '.pi/', '.vibe/', 'opencode.json',
   '.skilled/bin/', '.skilled/hooks/', '.skilled/scripts/git-hooks/', '.githooks/', '.husky/', '.mcp.json',
 ];
 

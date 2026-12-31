@@ -6,7 +6,7 @@ trigger_phrases:
   - "sk-create-feature-catalog routing"
 importance_tier: normal
 contextType: general
-version: 1.0.2.0
+version: 1.0.3.0
 router_state: active
 skill_pointer: SKILL.md
 ---
@@ -14,20 +14,20 @@ skill_pointer: SKILL.md
 # Create Feature Catalog Router
 
 The machine router for [`SKILL.md`](./SKILL.md). `SKILL.md` keeps the short routing prose and the
-link that points here; this file holds the declaration a reader parses to decide what loads.
+link that points here. This file holds the declaration a reader parses to decide what loads.
 
 ---
 
 ## 1. OVERVIEW
 
-Requests reach this skill when the `sk-doc` hub routes a current-state feature inventory here: the request names a feature catalog, a feature inventory, a catalog package or `/create:feature-catalog`, and the hub's `sk-create-feature-catalog` mode signal selects this packet, which it does only when the feature surface is too large for a trustworthy README summary and other docs need one stable list of feature names and links.
+Requests reach this skill when the `sk-doc` hub routes a current-state feature inventory here: the request names a feature catalog, a feature inventory, a catalog package or `/create:feature-catalog`, and the hub's `sk-create-feature-catalog` mode signal selects this packet. It selects this packet only when the feature surface is too large for a trustworthy README summary and other docs need one stable list of feature names and links.
 
 It routes to two resource families:
 
-- **Scaffolds** under `assets/`: `assets/feature-catalog-template.md` builds the root catalog, and `assets/feature-catalog-snippet-template.md` builds each per-feature file.
-- **Overflow references** under `references/`: `references/README.md` is the route map, `references/examples.md` carries the worked live-catalog walkthrough, and `references/common-pitfalls.md` carries the deep-dive pitfalls.
+- **Scaffolds** under `assets/`: `assets/feature-catalog-template.md` builds the root index and shows the folded entry shape. `assets/feature-catalog-snippet-template.md` builds each category file, the default detail home.
+- **Overflow references** under `references/`: `references/README.md` is the route map, `references/examples.md` carries the worked layout walkthrough, and `references/common-pitfalls.md` carries the deep-dive pitfalls.
 
-`references/README.md` is the default resource and the fallback suggestion, and no other resource loads without an intent that selects it.
+`references/README.md` is the default resource and the fallback suggestion. No other resource loads without an intent that selects it.
 
 The router answers one question: given a request, which skill-local resources load, in what order, and
 what happens when nothing matches. Every path below stays inside this skill folder, and no resource other than `DEFAULT_RESOURCE`
@@ -37,8 +37,8 @@ loads before an intent selects it.
 
 ## 2. INTENT MODEL
 
-- **`root_catalog`** fires on `root catalog`, `feature catalog`, `capability inventory` and `catalog package` at weight 4. It selects `assets/feature-catalog-template.md` for the root catalog scaffold, then loads the flat markdown inventory under `references/` and `assets/`.
-- **`per_feature_file`** fires on `per-feature files`, `source anchors`, `feature inventory` and `/create:feature-catalog` at weight 4. It selects `assets/feature-catalog-snippet-template.md` for each per-feature file, then loads the same flat inventory, with `references/examples.md` carrying the worked live-catalog walkthrough and `references/common-pitfalls.md` the deep-dive pitfalls and the template-versus-reference split.
+- **`root_catalog`** fires on `root catalog`, `feature catalog`, `capability inventory` and `catalog package` at weight 4. It selects `assets/feature-catalog-template.md` for the root index scaffold, then loads the flat markdown inventory under `references/` and `assets/`.
+- **`category_file`** fires on `category file`, `per-feature files`, `source anchors`, `feature inventory` and `/create:feature-catalog` at weight 4. It selects `assets/feature-catalog-snippet-template.md` for each category file, then loads the same flat inventory, with `references/examples.md` carrying the worked layout walkthrough and `references/common-pitfalls.md` the deep-dive pitfalls and the template-versus-reference split.
 
 ---
 
@@ -76,7 +76,7 @@ Need a stable, reviewable current-state inventory?
 
 ### Family Boundary
 
-This is a nested workflow packet under `sk-doc`. It carries its own `SKILL.md`, `README.md`, `references/`, `assets/`, and `changelog/`, but it must not define a packet-local `graph-metadata.json`; advisor identity lives at the `sk-doc` hub root.
+This is a nested workflow packet under `sk-doc`. It carries its own `SKILL.md`, `README.md`, `references/`, `assets/`, and `changelog/`. It must not define a packet-local `graph-metadata.json` because advisor identity lives at the `sk-doc` hub root.
 
 ### Router Resilience
 
@@ -90,7 +90,7 @@ This packet routes by whether the target needs a stable, reviewable current-stat
 ### Smart Router Pseudocode
 
 For this flat-reference packet, the canonical resilient router discovers resources at call
-time, guards and loads only what exists, scores the root-catalog vs per-feature-file intent,
+time, guards and loads only what exists, scores the root-index vs category-file intent,
 and returns a disambiguation checklist rather than silently loading nothing:
 
 ```python
@@ -100,14 +100,14 @@ SKILL_ROOT = Path(__file__).resolve().parent
 RESOURCE_BASES = (SKILL_ROOT / "references", SKILL_ROOT / "assets")
 DEFAULT_RESOURCE = "references/README.md"
 
-# Two routing targets; keywords come from this packet's activation triggers.
+# Two routing targets. Keywords come from this packet's activation triggers.
 INTENT_MODEL = {
     "root_catalog": {"weight": 4, "keywords": ["root catalog", "feature catalog", "capability inventory", "catalog package"]},
-    "per_feature_file": {"weight": 4, "keywords": ["per-feature files", "source anchors", "feature inventory", "/create:feature-catalog"]},
+    "category_file": {"weight": 4, "keywords": ["category file", "per-feature files", "source anchors", "feature inventory", "/create:feature-catalog"]},
 }
 UNKNOWN_FALLBACK_CHECKLIST = [
     "Confirm the target system, skill, or surface the catalog should cover",
-    "Confirm whether the request needs the root catalog, per-feature files, or the full package",
+    "Confirm whether the request needs the root index, category files, or the full package",
     "Confirm where implementation source anchors and validation/test anchors live for the claimed features",
 ]
 
@@ -157,7 +157,7 @@ def route_feature_catalog_request(request):
 
     intent = max(scores, key=scores.get)                      # Tier 2: happy path
     # Flat resource topology: no references/<key>/ subdirectories. The intent selects the
-    # root-catalog or per-feature template already documented above, not a keyed subtree.
+    # root-index or category-file template documented above, not a keyed subtree.
     for path in sorted(inventory):
         load_if_available(path, inventory, loaded, seen)
     return {"intent": intent, "resources": loaded}

@@ -1,18 +1,18 @@
 ---
 title: "Bot Schedules: Install, Enable, Pause and Uninstall"
-description: "How a cron bot's launchd schedule is installed held disabled, enabled, paused, resumed and removed through the bots CLI."
+description: How a cron bot's launchd schedule is installed held disabled, enabled, paused, resumed and removed through the bots CLI.
 trigger_phrases:
   - "schedule a bot"
   - "pause the bot"
   - "bot schedule lifecycle"
 importance_tier: normal
-contextType: reference
-version: 1.0.20.0
+contextType: general
+version: 1.0.21.0
 ---
 
 # Bot Schedules: Install, Enable, Pause and Uninstall
 
-A cron bot runs from a launchd agent that only the installer writes. This reference names the verbs that preview, install, hold and remove it.
+A cron bot runs from a launchd agent that only the installer writes. Open this before you install, hold or remove one.
 
 ---
 

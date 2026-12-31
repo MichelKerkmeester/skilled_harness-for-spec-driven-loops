@@ -1,7 +1,7 @@
 ---
 title: "GIT-045 -- Template rules block nonconforming commits"
 description: "This scenario validates Template rules block nonconforming commits for `GIT-045`. It focuses on verify a repository's own rules block decides what the commit-msg gate refuses, with no bypass."
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # GIT-045 -- Template rules block nonconforming commits
@@ -61,7 +61,7 @@ Run `git -C "$R" commit --allow-empty --no-verify -m "Fixed stuff"` and then the
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| `../../feature-catalog/workflow-playbooks/message-contract-enforcement.md` | Feature-catalog entry describing the template-driven contract |
+| `../../references/feature-catalog-workflow-playbooks.md#template-driven-message-contract` | Feature-catalog entry describing the template-driven contract |
 
 ### Implementation Anchors
 

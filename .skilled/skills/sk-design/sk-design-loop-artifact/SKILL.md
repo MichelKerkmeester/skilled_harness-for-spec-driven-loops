@@ -2,7 +2,7 @@
 name: sk-design-loop-artifact
 description: "Progress board for a loop or goal packet: plain notes and roadmap, kanban and decisions pages that stay current while work runs."
 allowed-tools: [Read, Write, Edit, Bash, Grep, Glob]
-version: 1.0.4.0
+version: 1.0.5.0
 metadata:
   packetKind: workflow
 ---
@@ -168,5 +168,5 @@ Open `DESIGN.md` only for this. To see the design system, open `assets/previews/
 - [`README.md`](./README.md) - what this mode is and how to start.
 - [`scripts/README.md`](./scripts/README.md) - the generator, its libraries and its tests.
 - [`assets/README.md`](./assets/README.md) - the design system files and the previews.
-- [`feature-catalog/feature-catalog.md`](./feature-catalog/feature-catalog.md) - what the mode does today, one page per behaviour.
+- [`references/feature-catalog.md`](references/feature-catalog.md) - what the mode does today, one heading per behaviour.
 - [`../SKILL.md`](../SKILL.md) - the hub that routes here.

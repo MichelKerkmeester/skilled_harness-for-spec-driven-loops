@@ -1,7 +1,7 @@
 ---
 title: "BOT-370 -- A bot with a short spend window runs its high priority requests first"
 description: "This scenario validates the priority order rule: a bot with a spend window that cannot cover all its waiting requests runs a later high request before an earlier low one, while a bot without a window keeps its send order."
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # BOT-370 -- A bot with a short spend window runs its high priority requests first
@@ -122,7 +122,7 @@ The three enqueue lines, the inbox listing, the records listing, the drain lines
 | File | Role |
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
-| [../../feature-catalog/requests/queue-drain.md](../../feature-catalog/requests/queue-drain.md) | Feature-catalog source describing the drain order rule |
+| [Queue drain](../../references/feature-catalog-requests.md#queue-drain) | Feature-catalog source describing the drain order rule |
 
 ### Implementation And Test Anchors
 

@@ -1,7 +1,7 @@
 ---
 title: "BOT-113 -- A WhatsApp chat follows its own conversation across three turns"
 description: "This scenario validates the conversations for `BOT-113`. It sends a three-line fixture conversation through the WhatsApp transport's local stand-in, runs each line with the real drain on the stub executor and on pi DeepSeek V4.1 Flash, and proves each later run was handed the earlier lines and their replies."
-version: 1.0.7.0
+version: 1.0.8.0
 ---
 
 # BOT-113 -- A WhatsApp chat follows its own conversation across three turns
@@ -161,7 +161,7 @@ The setup and send lines, each drain line with its exit, each `roles:` line, the
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `conversations/whatsapp-chat-follows-its-history.md` | Canonical per-feature execution contract |
-| [../../feature-catalog/conversations/bot-conversations.md](../../feature-catalog/conversations/bot-conversations.md) | Feature-catalog source describing the implementation contract |
+| [Bot conversations](../../references/feature-catalog-conversations.md#bot-conversations) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

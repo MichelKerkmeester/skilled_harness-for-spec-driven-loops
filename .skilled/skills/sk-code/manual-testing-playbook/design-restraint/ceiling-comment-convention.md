@@ -1,7 +1,7 @@
 ---
 title: "DR-003: Intentional-simplification ceiling comment"
 description: "Verify that when sk-code takes a deliberate shortcut it emits a neutral ceiling: comment naming the shortcut, its ceiling, and the upgrade trigger as a durable WHY, and that comment-hygiene passes it without allow-listing."
-version: 1.6.1.0
+version: 1.6.2.0
 ---
 
 # DR-003: Intentional-simplification ceiling comment
@@ -90,7 +90,7 @@ Evidence: `/tmp/skc-DR003-hygiene.txt` (comment-hygiene checker output).
 - `.skilled/skills/sk-code/sk-code-quality/scripts/check-comment-hygiene.sh` — Comment-hygiene checker the convention must pass without an allow-list entry.
 - `.skilled/skills/sk-code/sk-code-quality/scripts/lib/quality-config.cjs` — the target file and its `readHygieneRules()` call.
 
-Catalog: `feature-catalog/review-calibration/review-floor-lens-and-overrides.md`, which carries the review lens rule `review.ceiling-marker` this producer-side convention pairs with.
+Catalog: `references/feature-catalog-review-calibration.md#review-floor-default-lens-and-rule-overrides`, which carries the review lens rule `review.ceiling-marker` this producer-side convention pairs with.
 
 ---
 

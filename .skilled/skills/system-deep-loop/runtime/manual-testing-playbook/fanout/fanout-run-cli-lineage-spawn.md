@@ -1,7 +1,7 @@
 ---
 title: "DLR-025 -- Fan-out CLI lineage driver spawn and isolation"
 description: "Validate fanout-run.cjs creates per-lineage dirs with isolated .executor-state paths, saves stdout to logs/, writes orchestration summary and ledger, returns early for native-only configs, and that its three operator controls, --status, --stop and --preempt, behave as documented."
-version: 1.4.9.0
+version: 1.4.10.0
 ---
 
 # DLR-025 -- Fan-out CLI lineage driver spawn and isolation
@@ -115,7 +115,7 @@ Every selected case passes. Lineage dirs created, `.executor-state` dirs distinc
 
 - Group: Fan-Out
 - Playbook ID: DLR-025
-- Feature catalog entry: `feature-catalog/fanout/fanout-run.md`
+- Feature catalog entry: `references/feature-catalog-fanout-run.md`
 - Scenario file path: `manual-testing-playbook/fanout/fanout-run-cli-lineage-spawn.md`
 - Canonical root source: `manual-testing-playbook/manual-testing-playbook.md`
 - Expected verdict mode: GREEN when every selected case passes and source anchors agree

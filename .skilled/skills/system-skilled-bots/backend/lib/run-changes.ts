@@ -22,6 +22,7 @@ import { createHash } from 'node:crypto';
 import { closeSync, constants, fstatSync, lstatSync, openSync, readdirSync, readlinkSync, readSync, realpathSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 
+import { isInBotsFolder } from './bots-folder.cjs';
 import { readRunRecord } from './run-record.js';
 import { checkoutEnv, diffTexts, gitWithin, isBinary, leftOutMarks, MAX_FILE_BYTES, NO_LINK, readPlainFile } from './run-steps-diff.js';
 
@@ -530,7 +531,7 @@ function topRank(change: Change, hooks: string | null, isWithScripts: boolean): 
   const path = toText(change.key).toLowerCase();
   if (path.startsWith('.github/workflows/')) return TOP.workflow;
   if (HOOK_PATH.test(path) || (hooks !== null && path.startsWith(hooks))) return TOP.hook;
-  if (path.startsWith('bots/')) return TOP.bot;
+  if (isInBotsFolder(path)) return TOP.bot;
   if (isWithScripts) return TOP.scripts;
   if (statusOf(change) === 'mode' || (change.kind === 'new' && isExecutable(change))) return TOP.executable;
   return statusOf(change) === 'link' ? TOP.link : null;

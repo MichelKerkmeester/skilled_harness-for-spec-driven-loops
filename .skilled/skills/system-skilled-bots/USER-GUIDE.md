@@ -6,7 +6,7 @@ trigger_phrases:
   - "how do i use skilled bots"
   - "bots terminal app and messaging clients"
   - "bots loops and workflows"
-version: 1.2.192.0
+version: 1.2.194.0
 ---
 
 # Skilled Bots User Guide
@@ -26,6 +26,8 @@ alias bots='node .skilled/bin/bots.cjs'
 ## 1. OVERVIEW
 
 A bot is a folder `bots/<id>/` holding one `BOT.md`. Its frontmatter says when the bot starts and how it runs. Its body holds the standing instructions every run carries. An executor CLI on your machine does the work.
+
+A repository that carries its own copy of Skilled can keep its bots in `.skilled/.bots/` instead, with the same files inside. The bots then stand with the rest of Skilled. A `bots/` folder in the root always wins, so keep one of the two. `.skilled/.bots/` counts once it holds a bot or a `config.json`, and never when `.skilled` is a link. The software factory reads its own files, such as `bots/factory.json`, only from the root folder. This guide writes `bots/` for both places.
 
 | I want to... | Go to |
 |---|---|
@@ -3368,7 +3370,7 @@ It prints `bots: setup removed` and exits 0. When the record holds no first-run 
 - [skilled-bot-scheduling/SKILL.md](./skilled-bot-scheduling/SKILL.md) installs or removes a schedule and enables, disables, pauses or resumes a bot.
 - [skilled-bot-status/SKILL.md](./skilled-bot-status/SKILL.md) reads installed bots, last runs, deliveries, activity, routines and needs-you items.
 - [skilled-bot-cloud/SKILL.md](./skilled-bot-cloud/SKILL.md) runs a normal task on the server, follows the job and fetches its commits.
-- [feature-catalog/feature-catalog.md](./feature-catalog/feature-catalog.md) lists every feature with the file that backs it.
+- [references/feature-catalog.md](references/feature-catalog.md) lists every feature with the file that backs it.
 - [ARCHITECTURE.md](./ARCHITECTURE.md) is the module map, and [assets/architecture-map.html](./assets/architecture-map.html) is the same map drawn.
 
 From an AI assistant, the five commands `/bots:create`, `/bots:run`, `/bots:schedule`, `/bots:status` and `/bots:cloud` run the five modes for you, and `/doctor:bots` runs the definition check read-only.

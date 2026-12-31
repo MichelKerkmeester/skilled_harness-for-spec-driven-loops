@@ -20,7 +20,6 @@ import {
   CARGO_NO,
   CARGO_NONE,
   CHANNEL_NO,
-  CONFIG_FILE,
   DRAIN_HELD,
   FONT_INSTALL,
   FONT_NO,
@@ -233,9 +232,9 @@ describe('FS-03 config is shown and written only after yes', () => {
     if (!record.ok) return;
     const entry = record.value.scopes[FIRST_RUN_SCOPE]?.steps.config;
     expect(entry?.by).toBe('setup');
-    expect(entry?.files).toEqual([{ path: CONFIG_FILE, sha256: sha256(text) }]);
+    expect(entry?.files).toEqual([{ path: 'bots/config.json', sha256: sha256(text) }]);
 
-    expect(run.lines).toContain(`bots: ${CONFIG_FILE} will read:`);
+    expect(run.lines).toContain(`bots: bots/config.json will read:`);
   });
 
   it('two remote-less repos with the same folder name get different identities', () => {
@@ -336,7 +335,7 @@ describe('FS-03 config is shown and written only after yes', () => {
     const outcome = await setupFirstRun(run.options);
 
     expect(outcome).toMatchObject({ kind: 'failed', step: 'config' });
-    expect(run.confirms).not.toContainEqual([`write ${CONFIG_FILE}`]);
+    expect(run.confirms).not.toContainEqual([`write bots/config.json`]);
   });
 
   it('a folder name with nothing usable falls back to repo', () => {
@@ -518,7 +517,7 @@ describe('FS-03 resume writes nothing twice', () => {
     const second = world({ checkoutRoot: checkout, stateRoot: first.options.stateRoot });
     await setupFirstRun(second.options);
 
-    expect(second.confirms.filter((commands) => commands.includes(`write ${CONFIG_FILE}`))).toEqual([]);
+    expect(second.confirms.filter((commands) => commands.includes(`write bots/config.json`))).toEqual([]);
     expect(readConfigText(checkout)).toBe(text1);
     expect(statSync(config).mtimeMs).toBe(mtime1);
 

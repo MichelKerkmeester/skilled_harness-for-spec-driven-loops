@@ -11,8 +11,12 @@
 // (not changed-files) on purpose: a deleted target breaks UNCHANGED referrers.
 //
 // Conventions: a relative link is valid if it resolves against EITHER the source file's
-// directory OR the repo root. Fenced code blocks, anchors, http(s), and template-variable
-// refs are not links. A narrow (file,ref) allowlist below covers the intentional template
+// directory OR the repo root. Fenced code blocks, http(s), and template-variable refs are not
+// links. When a link targets a catalog Markdown file and carries a fragment, the fragment must
+// equal the slug of a heading in that file. A catalog file is one inside a feature-catalog/
+// folder, or references/feature-catalog.md and references/feature-catalog-*.md in the
+// references folder of a converted package. A pure #fragment link inside a catalog Markdown
+// file is checked the same way. Links to other files ignore the fragment. A narrow (file,ref) allowlist below covers the intentional template
 // fill-in placeholders + one illustrative example so the guard is green today and only fires
 // on NEW breakage — it deliberately does NOT skip whole template directories.
 //
@@ -80,6 +84,10 @@ const ALLOWLIST = new Set([
   // runtime-generated, gitignored advisory log — written only when the sentinel emits one,
   // so it is never a committed file; the referring row itself says "when the log exists"
   '.skilled/skills/.state/completion-sentinel/README.md::../../logs/completion-sentinel-advisories.log',
+  // API parameter tables document ClickUp's inline mention link syntax rather than a catalog heading
+  '.skilled/skills/mcp-tooling/mcp-click-up/references/feature-catalog-mcp-high-priority.md::#user_mention#user_id',
+  '.skilled/skills/mcp-tooling/mcp-click-up/references/feature-catalog-mcp-high-priority.md::#user_mention#81344',
+  '.skilled/skills/mcp-tooling/mcp-click-up/references/feature-catalog-mcp-medium-priority-tasks-and-time.md::#user_mention#user_id',
 ]);
 
 // ───────────────────────────────────────────────────────────────────
@@ -157,17 +165,90 @@ function extractRefs(content) {
 function checkable(raw) {
   if (!raw) return false;
   if (/^[a-z]+:/i.test(raw)) return false;                 // http:, mailto:, etc.
-  if (raw.startsWith('#')) return false;                    // pure anchor
   if (/[<>{}*$]/.test(raw)) return false;                  // autolink / placeholder / glob / var
   return true;
 }
 
-function resolves(file, raw) {
+function isMarkdown(p) {
+  return /\.(md|markdown)$/i.test(p);
+}
+
+function isCatalogMarkdown(p) {
+  if (!isMarkdown(p)) return false;
+  const parts = path.resolve(p).split(path.sep);
+  if (parts.includes('feature-catalog')) return true;
+  const name = parts[parts.length - 1];
+  // A converted package keeps its catalog directly in references/ with no folder of its own.
+  // Other references files are not catalog files.
+  return parts[parts.length - 2] === 'references' && /^feature-catalog(?:-.+)?\.(md|markdown)$/i.test(name);
+}
+
+function slugifyHeading(text) {
+  return text
+    .trim()
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}\s_-]/gu, '')
+    .replace(/\s/g, '-');
+}
+
+function headingSlugs(content) {
+  const slugs = [];
+  const counts = new Map();
+  let fence = null;
+  for (const line of content.split(/\r?\n/)) {
+    const fenceMatch = /^\s{0,3}(`{3,}|~{3,})/.exec(line);
+    if (fenceMatch) {
+      const marker = fenceMatch[1][0];
+      const length = fenceMatch[1].length;
+      if (fence === null) fence = { marker, length };
+      else if (fence.marker === marker && length >= fence.length) fence = null;
+      continue;
+    }
+    if (fence !== null) continue;
+    const match = /^\s{0,3}(#{1,6})\s+(.*?)\s*$/.exec(line);
+    if (match === null) continue;
+    const text = match[2].replace(/\s+#+\s*$/, '');
+    const base = slugifyHeading(text);
+    const seen = counts.get(base) ?? 0;
+    counts.set(base, seen + 1);
+    slugs.push(seen === 0 ? base : `${base}-${seen}`);
+  }
+  return slugs;
+}
+
+function hasHeading(content, fragment) {
+  return headingSlugs(content).includes(fragment);
+}
+
+function fragmentOf(raw) {
+  const hash = raw.indexOf('#');
+  if (hash === -1 || hash === raw.length - 1) return null;
+  const fragment = raw.slice(hash + 1);
+  try { return decodeURIComponent(fragment); } catch { return fragment; }
+}
+
+function readText(file, cache) {
+  const key = path.resolve(file);
+  if (!cache.has(key)) {
+    try { cache.set(key, fs.readFileSync(key, 'utf8')); } catch { cache.set(key, null); }
+  }
+  return cache.get(key);
+}
+
+function headingSet(file, contentCache, headingCache) {
+  const key = path.resolve(file);
+  if (!headingCache.has(key)) {
+    headingCache.set(key, new Set(headingSlugs(readText(file, contentCache) ?? '')));
+  }
+  return headingCache.get(key);
+}
+
+function targetOf(file, raw) {
   let t = raw.split('#')[0].split('?')[0].trim();
-  if (!t) return true;                                      // anchor on this file
+  if (!t) return null;
   try { t = decodeURIComponent(t); } catch { /* malformed % */ }
   t = t.replace(/\/+$/, '');
-  if (!t) return true;
+  if (!t) return null;
   const cands = t.startsWith('/')
     ? [path.join('.', t)]
     : [path.join(path.dirname(file), t), path.join('.', t)];
@@ -179,7 +260,12 @@ function resolves(file, raw) {
     const rel = path.relative('.', path.resolve(c));
     return rel === '' || (!rel.startsWith('..') && !path.isAbsolute(rel));
   };
-  return cands.some((c) => { try { return inside(c) && fs.existsSync(c); } catch { return false; } });
+  for (const c of cands) {
+    try {
+      if (inside(c) && fs.existsSync(c)) return path.resolve(c);
+    } catch { /* keep looking */ }
+  }
+  return undefined;
 }
 
 // `--self-test`: assert inline-code handling on synthetic inputs (no filesystem walk). A guard's
@@ -204,6 +290,35 @@ function runSelfTest() {
     if (!ok) failed++;
     console.log(`${ok ? 'PASS' : 'FAIL'}  ${c.name}  → [${got.join(', ')}] (expect [${c.expect.join(', ')}])`);
   }
+  const anchorCases = [
+    { name: 'heading present matches its slug',                content: '# Overview\n\n## How It Works\n',    fragment: 'how-it-works', expect: true },
+    { name: 'heading missing is refused',                      content: '# Overview\n',                     fragment: 'missing',      expect: false },
+    { name: 'heading inside a code fence does not count',      content: '```md\n## Hidden\n```\n',           fragment: 'hidden',       expect: false },
+    { name: 'repeated heading gets -1',                        content: '## Same\n\n## Same\n',             fragment: 'same-1',       expect: true },
+  ];
+  for (const c of anchorCases) {
+    const got = hasHeading(c.content, c.fragment);
+    const ok = got === c.expect;
+    if (!ok) failed++;
+    console.log(`${ok ? 'PASS' : 'FAIL'}  ${c.name}  → ${got} (expect ${c.expect})`);
+  }
+  const catalogCases = [
+    { name: 'old folder leaf is a catalog file',     path: '/repo/.skilled/skills/x/feature-catalog/runs/all-pass.md',            expect: true },
+    { name: 'old folder root is a catalog file',     path: '/repo/.skilled/skills/x/feature-catalog/feature-catalog.md',         expect: true },
+    { name: 'references root index is a catalog file', path: '/repo/.skilled/skills/x/references/feature-catalog.md',             expect: true },
+    { name: 'references root index compares case-insensitively', path: '/repo/.skilled/skills/x/references/FEATURE-CATALOG.md',   expect: true },
+    { name: 'references category file is a catalog file', path: '/repo/.skilled/skills/x/references/feature-catalog-runs.md',     expect: true },
+    { name: 'references pinned file is a catalog file', path: '/repo/.skilled/skills/x/references/feature-catalog-runs-all-pass.md', expect: true },
+    { name: 'other references file is not a catalog file', path: '/repo/.skilled/skills/x/references/quick-reference.md',         expect: false },
+    { name: 'root index outside references is not a catalog file', path: '/repo/docs/feature-catalog.md',                         expect: false },
+    { name: 'non-markdown references file is not a catalog file', path: '/repo/.skilled/skills/x/references/feature-catalog-runs.txt', expect: false },
+  ];
+  for (const c of catalogCases) {
+    const got = isCatalogMarkdown(c.path);
+    const ok = got === c.expect;
+    if (!ok) failed++;
+    console.log(`${ok ? 'PASS' : 'FAIL'}  ${c.name}  → ${got} (expect ${c.expect})`);
+  }
   console.log(failed ? `\nself-test: ${failed} case(s) FAILED` : '\nself-test: all cases passed');
   process.exit(failed ? 1 : 0);
 }
@@ -224,22 +339,43 @@ for (const root of ROOTS) if (fs.existsSync(root)) walk(root, files);
 
 const broken = [];
 let checked = 0;
+const contentCache = new Map();
+const headingCache = new Map();
 for (const file of files) {
-  let content;
-  try { content = fs.readFileSync(file, 'utf8'); } catch { continue; }
+  const content = readText(file, contentCache);
+  if (content === null) continue;
   for (const raw of extractRefs(content)) {
+    const pureAnchor = raw.startsWith('#');
+    if (pureAnchor && !isCatalogMarkdown(file)) continue;
     if (!checkable(raw)) continue;
+    const fragment = fragmentOf(raw);
+    if (pureAnchor) {
+      if (fragment === null) continue;
+      checked++;
+      if (headingSet(file, contentCache, headingCache).has(fragment)) continue;
+      if (ALLOWLIST.has(file + '::' + raw)) continue;
+      broken.push({ file, raw, reason: `heading is missing in ${path.relative('.', path.resolve(file))}: #${fragment}` });
+      continue;
+    }
     checked++;
-    if (resolves(file, raw)) continue;
-    if (ALLOWLIST.has(file + '::' + raw)) continue;        // intentional placeholder/example
-    broken.push({ file, raw });
+    const target = targetOf(file, raw);
+    if (target === undefined) {
+      if (ALLOWLIST.has(file + '::' + raw)) continue;      // intentional placeholder/example
+      broken.push({ file, raw });
+      continue;
+    }
+    if (fragment !== null && target !== null && isCatalogMarkdown(target)) {
+      if (headingSet(target, contentCache, headingCache).has(fragment)) continue;
+      if (ALLOWLIST.has(file + '::' + raw)) continue;
+      broken.push({ file, raw, reason: `heading is missing in ${path.relative('.', target)}: #${fragment}` });
+    }
   }
 }
 
 console.log(`check-markdown-links: ${files.length} files, ${checked} links checked, ${broken.length} broken`);
 if (broken.length) {
-  console.error('\nBroken markdown links (target resolves under neither the file dir nor repo root):');
-  for (const b of broken) console.error(`  ${b.file}  ](${b.raw})`);
+  console.error('\nBroken markdown links (target missing, or heading missing in a catalog file):');
+  for (const b of broken) console.error(`  ${b.file}  ](${b.raw})${b.reason ? `  ${b.reason}` : ''}`);
   console.error('\nFix the link, or — if it is an intentional placeholder/example — add it to the ALLOWLIST in this script.');
   process.exit(1);
 }

@@ -9,7 +9,7 @@ expected_resources:
   - scripts/quality-gate.cjs
   - scripts/tests/fixtures.cjs
 catalog_applicable: true
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # CQ-018: Every Runner Flag Changes The Run The Way The CLI Table Says
@@ -218,7 +218,7 @@ Command transcript from steps 1 to 3, the frontmatter block with `expected_inten
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| Catalog: [`codebase-agnostic-quality-gate.md`](../../../feature-catalog/quality-gate/codebase-agnostic-quality-gate.md) | The feature catalog entry for the runner, its scopes and its exit codes |
+| Catalog: [Codebase-Agnostic Quality Gate](../../../references/feature-catalog-quality-gate.md#codebase-agnostic-quality-gate) | The feature catalog entry for the runner, its scopes and its exit codes |
 
 ### Implementation And Test Anchors
 

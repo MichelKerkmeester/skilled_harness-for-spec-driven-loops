@@ -49,6 +49,7 @@ import { accessSync, constants, existsSync, mkdirSync, mkdtempSync, readdirSync,
 import { homedir, tmpdir, userInfo } from 'node:os';
 import { delimiter, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 
+import { botsFolder } from './bots-folder.cjs';
 import { writeStateAtomic, writeTextAtomic } from '../engine/atomic-state.js';
 import { EXECUTOR_ADAPTER_CAPABILITIES } from '../engine/executor-config.js';
 import { PINNED_OPERATOR_ENV, resolveActor } from './actor.js';
@@ -967,7 +968,7 @@ function preflight(input: InstallInput, seams: InstallerSeams): Result<Preflight
     translation = translated.value;
     // Refused here, before any job file is written, whether or not the bot carries a routine block.
     const floor = checkStartsFloor(expressions, schedulePeriodSeconds(translation, new Date()));
-    if (!floor.ok) return { ok: false, reason: floor.reason, detail: `bots/${input.botId}/BOT.md: ${floor.detail ?? ''}` };
+    if (!floor.ok) return { ok: false, reason: floor.reason, detail: `${botsFolder(input.checkoutRoot)}/${input.botId}/BOT.md: ${floor.detail ?? ''}` };
   }
   const label = buildBotLabel(identity.value.identity, input.botId, 0);
   if (!label.ok) return label;
@@ -1995,7 +1996,7 @@ export function enableSchedule(input: InstallInput): Result<SwitchReport> {
         // the approval could not say which files it pins.
         const parsed = parseDefinition(bytes.toString('utf8'));
         if (!parsed.ok) {
-          return { ok: false, reason: 'definition-malformed', detail: `bots/${input.botId}/BOT.md: ${parsed.reason}${parsed.detail !== undefined ? `: ${parsed.detail}` : ''}` };
+          return { ok: false, reason: 'definition-malformed', detail: `${botsFolder(input.checkoutRoot)}/${input.botId}/BOT.md: ${parsed.reason}${parsed.detail !== undefined ? `: ${parsed.detail}` : ''}` };
         }
         // A bot with no schedule runs from the queue, so its references are pinned in the tree the drain job reads.
         const drainTree = readInstallRecord(context.value.stateRoot, context.value.identity, DRAIN_ID)?.skilledTree ?? input.skilledTree;

@@ -13,7 +13,7 @@ stage: routing
 expected_workflow_mode: system-skilled-advisor
 expected_leaf_resources:
   - workflow_mode: system-skilled-advisor
-    leaf_resource_id: feature-catalog/cli-surface/advisor-recommend.md
+    leaf_resource_id: references/feature-catalog-cli-surface-advisor-recommend.md
 ---
 
 # NC-005 Lifecycle Redirect Metadata

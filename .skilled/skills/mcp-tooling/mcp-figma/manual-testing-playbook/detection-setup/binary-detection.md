@@ -1,7 +1,7 @@
 ---
 title: "DETECT-001 -- Binary Detection And The Naming-Trap Refusal"
 description: "This scenario validates binary detection for `DETECT-001`. It focuses on confirming the canonical silships figma-ds-cli is detected and the unrelated figma-cli npm package is rejected by name."
-version: 1.0.0.1
+version: 1.0.1.0
 ---
 
 # DETECT-001 -- Binary Detection And The Naming-Trap Refusal
@@ -68,7 +68,7 @@ If `figma-ds-cli@1.0.0` resolves from npm, note the version trap: the published 
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| `../../feature-catalog/connect-and-daemon/connect-and-daemon.md` | Feature-catalog source for the connect/daemon foundation this unblocks |
+| `../../references/feature-catalog.md#connect-and-daemon-1` | Feature-catalog source for the connect/daemon foundation this unblocks |
 
 ### Implementation And Test Anchors
 

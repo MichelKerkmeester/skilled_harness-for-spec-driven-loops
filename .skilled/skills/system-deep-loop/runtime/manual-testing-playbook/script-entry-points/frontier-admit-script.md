@@ -1,7 +1,7 @@
 ---
 title: "DLR-065 -- frontier-admit.cjs"
 description: "This scenario validates the frontier-admit.cjs CLI: seed writes depth-1 nodes and reports the budget, admit prunes a proposal with its reason, close appends a status row, and a pruned node cannot be closed as live, for `DLR-065`."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # DLR-065 -- frontier-admit.cjs
@@ -115,4 +115,4 @@ Command 1 exits 0 with every case passing. Command 2 prints the budget notice on
 - Playbook ID: DLR-065
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `script-entry-points/frontier-admit-script.md`
-- Feature catalog status: `feature-catalog/script-entry-points/frontier-admit-script.md` covers this scenario.
+- Feature catalog status: `references/feature-catalog-script-entry-points.md#frontier-admitcjs` covers this scenario.

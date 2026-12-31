@@ -3,7 +3,7 @@ id: ci-foreign-repository-profile
 category: foreign_repository
 title: 'A repository with its own switch names reads clean in /doctor:ci'
 description: "This scenario validates the CI doctor in a repository that is not this one. It builds a fresh repository with ACME_CI switches and three workflows, then reads the report with a mocked gh, renders the scaffold and plans four toggles. The report reads the real switch state with no false flag, the scaffold prints no Skilled text, and the toggle accepts ACME_CI_TESTS and refuses the variable behind the required check."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # A Repository With Its Own Switch Names Reads Clean In /doctor:ci
@@ -247,7 +247,7 @@ Command transcript from steps 1 to 5, the frontmatter block, the report's six li
 | File | Role |
 | --- | --- |
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| [ci-workflow-doctor-and-switches.md](../../../feature-catalog/doctor-commands/ci-workflow-doctor-and-switches.md) | Feature-catalog entry that records the profile lookup order and the foreign-repository behaviour this scenario exercises |
+| [CI Workflow Doctor And Switches](../../../references/feature-catalog-doctor-commands.md#ci-workflow-doctor-and-switches) | Feature-catalog entry that records the profile lookup order and the foreign-repository behaviour this scenario exercises |
 
 ### Implementation And Test Anchors
 
