@@ -1,18 +1,33 @@
+// ───────────────────────────────────────────────────────────────────
+// MODULE: Board Page Check
+// ───────────────────────────────────────────────────────────────────
 'use strict';
+
 // The page checks in a headless browser: contrast, sideways scroll, target size,
 // text sizes and weights, script errors, outside loads, folding and the focus ring.
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 1. IMPORTS
+// ─────────────────────────────────────────────────────────────────────────────
+
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 
-// playwright-core sits beside this mode in the design hub; a normal require is the fallback.
+// ─────────────────────────────────────────────────────────────────────────────
+// 2. BROWSER
+// ─────────────────────────────────────────────────────────────────────────────
+
+// The playwright-core package sits beside this mode in the design hub; a normal require is the fallback.
 function loadPlaywright() {
   const beside = path.join(__dirname, '..', '..', '..', 'sk-design-md-generator', 'backend', 'node_modules', 'playwright-core');
   for (const name of [beside, 'playwright-core']) {
     try {
       return require(name);
-    } catch {}
+    } catch {
+      // Not installed at this place, so the next one is tried.
+    }
   }
   return null;
 }
@@ -92,7 +107,9 @@ function findBrowser(pw) {
   try {
     const own = pw.chromium.executablePath();
     if (own && fs.existsSync(own)) return own;
-  } catch {}
+  } catch {
+    // Playwright knows no browser here, so the folders below are searched.
+  }
   for (const base of caches()) {
     const found = newestBrowser(base);
     if (found) return found;
@@ -102,6 +119,10 @@ function findBrowser(pw) {
 }
 
 const short = (e) => String((e && e.message) || e).split('\n')[0].slice(0, 160);
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 3. PAGE CHECKS
+// ─────────────────────────────────────────────────────────────────────────────
 
 // The tab name of a page file: the part after the last -- before .html.
 function nameOf(file) {
@@ -234,6 +255,10 @@ async function ringCheck(page, where) {
   if (!afterKey.ring) where('ring', 'the keyboard shows no ring on "' + afterKey.text + '"');
 }
 
+// ─────────────────────────────────────────────────────────────────────────────
+// 4. CORE LOGIC
+// ─────────────────────────────────────────────────────────────────────────────
+
 // One page in one scheme at one width. A fault names the page, the width, the
 // scheme, the rule and the first words of the element.
 async function runJob(browser, job, faults) {
@@ -265,9 +290,14 @@ async function runJob(browser, job, faults) {
   }
 }
 
-// Check the built pages in a headless browser, in light and dark at 1280 and 390
-// pixels wide, pages side by side. Returns { faults } or { missing } with the reason
-// when no browser can be found. The whole check ends within half a minute.
+/**
+ * Check the built pages in a headless browser, in light and dark at 1280 and 390
+ * pixels wide, pages side by side. Returns { faults } or { missing } with the reason
+ * when no browser can be found. The whole check ends within half a minute.
+ *
+ * @param {string[]|Object<string, string>} files - Page files to check
+ * @returns {Promise<{faults: string[]}|{missing: string}>} The faults, or why nothing was checked
+ */
 async function checkPages(files) {
   const list = (Array.isArray(files) ? files : Object.values(files || {})).filter((f) => typeof f === 'string' && f);
   if (!list.length) return { faults: [] };
@@ -308,5 +338,9 @@ async function checkPages(files) {
   }
   return { faults: faults.slice(0, 60) };
 }
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 5. EXPORTS
+// ─────────────────────────────────────────────────────────────────────────────
 
 module.exports = { checkPages };

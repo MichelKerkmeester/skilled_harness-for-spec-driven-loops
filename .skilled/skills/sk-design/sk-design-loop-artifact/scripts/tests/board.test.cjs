@@ -1,10 +1,18 @@
+// ───────────────────────────────────────────────────────────────────
+// MODULE: Board Generator Tests
+// ───────────────────────────────────────────────────────────────────
 'use strict';
+
 // Cases for the board generator, one per rule. Every case runs the command line
 // only, builds its own git repository with a spec tree under specs/ inside a
 // temporary folder, and removes that folder when the case ends. The script under
 // test is the one BOARD_SCRIPT names, or board.cjs one folder above this file.
 // Loop states come from the real runner found relative to this file, with its run
 // index inside the temporary folder, and the approval row from rebind --no-review.
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 1. IMPORTS
+// ─────────────────────────────────────────────────────────────────────────────
 
 const { test } = require('node:test');
 const assert = require('node:assert');
@@ -13,15 +21,23 @@ const os = require('node:os');
 const path = require('node:path');
 const { execFile } = require('node:child_process');
 
+// ─────────────────────────────────────────────────────────────────────────────
+// 2. CONSTANTS
+// ─────────────────────────────────────────────────────────────────────────────
+
 const NODE = process.execPath;
 const BOARD = process.env.BOARD_SCRIPT || path.join(__dirname, '..', 'board.cjs');
 const LOOP = path.join(__dirname, '..', '..', '..', '..', 'system-deep-loop', 'deep-loop', 'scripts', 'loop.cjs');
 
-// ---- running commands. A refusal is a result, so nothing here throws.
+// ─────────────────────────────────────────────────────────────────────────────
+// 3. HELPERS
+// ─────────────────────────────────────────────────────────────────────────────
+
+// ---- Running commands. A refusal is a result, so nothing here throws.
 function run(cmd, args, opt = {}) {
   return new Promise((resolve) => {
     execFile(cmd, args, { encoding: 'utf8', maxBuffer: 1 << 24, timeout: 30000, ...opt }, (err, stdout, stderr) => {
-      // a process that ran and exited speaks through its own stderr; the spawn error
+      // A process that ran and exited speaks through its own stderr; the spawn error
       // text only appears when the command never ran, and it echoes the arguments
       const ran = !!err && typeof err.code === 'number';
       const code = err ? (ran ? err.code : 1) : 0;
@@ -49,7 +65,7 @@ async function loopOk(cwd, packet, cmd, ...args) {
   return x;
 }
 
-// ---- the records a case plants, in the shapes the runner and the board read
+// ---- The records a case plants, in the shapes the runner and the board read
 const spec = (title, status) =>
   '---\ntitle: "Feature Specification: ' + title + '"\n---\n# Feature Specification: ' + title + '\n\n## 1. METADATA\n\n| Field | Value |\n|-------|-------|\n| **Level** | 1 |\n' +
   (status == null ? '' : '| **Status** | ' + status + ' |\n') +
@@ -83,7 +99,7 @@ function loopPacket(dir, ids, extra = '') {
 }
 const parent = (dir) => ({ [dir + '/spec.md']: spec('Board', 'Draft'), [dir + '/goal.md']: goal(' ') });
 
-// ---- a repository per case, inside a folder the case removes
+// ---- A repository per case, inside a folder the case removes
 const spaces = [];
 process.on('exit', () => {
   for (const d of spaces) fs.rmSync(d, { recursive: true, force: true });
@@ -104,7 +120,7 @@ async function repo(dir, files) {
   const root = path.join(dir, 'repo');
   fs.mkdirSync(root, { recursive: true });
   await gitOk(root, 'init', '-q', '-b', 'main');
-  // the operator's global ignore file must not decide what a fixture repository sees
+  // The operator's global ignore file must not decide what a fixture repository sees
   await gitOk(root, 'config', 'core.excludesFile', '/dev/null');
   write(root, { 'README.md': 'x\n', ...files });
   await gitOk(root, 'add', '-A');
@@ -112,7 +128,7 @@ async function repo(dir, files) {
   return root;
 }
 
-// ---- the data of a built page, read out of its const D= line the way a browser reads it
+// ---- The data of a built page, read out of its const D= line the way a browser reads it
 function pages(root) {
   const dir = path.join(root, 'specs');
   return fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => f.startsWith('board--') && f.endsWith('.html')).sort() : [];
@@ -146,7 +162,7 @@ const dataIn = (root, tab = 'overview') => {
 const itemsOf = (d) => (d && d.groups ? d.groups.flatMap((g) => g.items || []) : []);
 const item = (d, id) => itemsOf(d).find((i) => i.id === id);
 
-// ---- the notes file, read and written the way the board stores it
+// ---- The notes file, read and written the way the board stores it
 const notesFile = (owner) => path.join(owner, 'board-notes.json');
 function readNotes(owner) {
   const f = notesFile(owner);
@@ -169,7 +185,7 @@ async function statusCounts(root, packet) {
   return { done: +m[1], review: +m[2], running: +m[3], open: +m[4], unknown: +m[5] };
 }
 
-// ---- loop fixtures. The runner captures an item's baseline when next offers the
+// ---- Loop fixtures. The runner captures an item's baseline when next offers the
 // item, so the done file is written only after that offer, and items are finished
 // in table order because only the first ready item may be worked at a time.
 async function finish(root, packet, id) {
@@ -201,7 +217,7 @@ function verifiedLine(packet, id) {
   return n + 1;
 }
 
-// ---- cases run side by side. Top level tests wait one at a time, so each case
+// ---- Cases run side by side. Top level tests wait one at a time, so each case
 // starts its work when it is declared and its test only waits for the result.
 const SLOTS = 12;
 let active = 0;
@@ -235,11 +251,15 @@ function case_(name, fn) {
   });
 }
 
+// ─────────────────────────────────────────────────────────────────────────────
+// 4. CASES
+// ─────────────────────────────────────────────────────────────────────────────
+
 const P = 'specs/001-board';
 const L = 'specs/002-loop';
 const gone = (dir) => fs.rmSync(dir, { recursive: true, force: true });
 
-// ---- ask
+// ---- Ask
 case_('[ask] a stored answer is never asked again', async () => {
   const dir = space();
   try {
@@ -308,7 +328,7 @@ case_('[ask] the starting flag asks even for a plain packet', async () => {
   }
 });
 
-// ---- owner
+// ---- Owner
 case_('[owner] a child phase writes the answer into its parent', async () => {
   const dir = space();
   try {
@@ -363,7 +383,7 @@ case_('[owner] a build without a stored answer prints board none and writes no p
   }
 });
 
-// ---- phase states, one case per row of the table
+// ---- Phase states, one case per row of the table
 const ZERO = { done: 0, review: 0, running: 0, open: 0, unknown: 0 };
 const PHASES = [
   ['complete with every box ticked is done', 'Complete', {}, { ...ZERO, done: 1 }],
@@ -417,7 +437,7 @@ case_('[phase-state] a done phase shows its proof on the page', async () => {
   }
 });
 
-// ---- loop states
+// ---- Loop states
 case_('[loop-state] a verified item is done', async () => {
   const dir = space();
   try {
@@ -614,7 +634,7 @@ case_('[loop-state] an item tied to a phase decides it together and keeps its ro
   }
 });
 
-// ---- unknown
+// ---- Unknown
 case_('[unknown] a broken state log makes every loop item unknown', async () => {
   const dir = space();
   try {
@@ -675,7 +695,7 @@ case_('[unknown] a loop table that cannot be read gives one unknown row', async 
   }
 });
 
-// ---- notes
+// ---- Notes
 case_('[notes] a running item without a note stops the build and names the item', async () => {
   const dir = space();
   try {
@@ -792,7 +812,7 @@ case_('[notes] the answer none removes the pages and keeps the notes', async () 
   }
 });
 
-// ---- scan. The secret texts are built from pieces so that no scanner stops on this file.
+// ---- Scan. The secret texts are built from pieces so that no scanner stops on this file.
 const bs = String.fromCharCode(92);
 const SCAN = [
   ['a home folder path in a note is refused', ['/Users/' + 'someone' + '/files/x', '/home/' + 'someone' + '/x', 'C:' + bs + 'Users' + bs + 'someone' + bs + 'x']],
@@ -854,7 +874,7 @@ case_('[scan] plain words, versions and clean links are allowed', async () => {
   }
 });
 
-// ---- text
+// ---- Text
 case_('[text] a dollar amp in a note reaches the page as text', async () => {
   const dir = space();
   try {
@@ -916,7 +936,7 @@ case_('[text] a line separator in a note reaches the page as text', async () => 
   }
 });
 
-// ---- names
+// ---- Names
 case_('[names] two packets with the same last name build eight different pages', async () => {
   const dir = space();
   try {
@@ -1029,7 +1049,7 @@ case_('[names] a phase title and path come from its spec', async () => {
   }
 });
 
-// ---- ignore
+// ---- Ignore
 case_('[ignore] a local build keeps pages and notes out of git status', async () => {
   const dir = space();
   try {
@@ -1104,7 +1124,7 @@ case_('[ignore] track yes leaves the pages visible to git', async () => {
   }
 });
 
-// ---- links. A bare repository takes the push so no network is needed, and the
+// ---- Links. A bare repository takes the push so no network is needed, and the
 // recorded address is the one the base is read from.
 const HOST = 'github' + '.com';
 const PROJECT = 'example' + '/project';
@@ -1202,7 +1222,7 @@ case_('[links] a board without a remote has no base', async () => {
   }
 });
 
-// ---- theme
+// ---- Theme
 async function themeRepo(dir, theme) {
   const r = await repo(dir, { ...parent(P), ...phase(P + '/001-one', 'One', 'Draft') });
   const packet = path.join(r, P);
@@ -1256,7 +1276,7 @@ case_('[theme] a theme value that is not a plain colour is refused', async () =>
   }
 });
 
-// ---- publish
+// ---- Publish
 case_('[publish] a second address that differs is refused unless replace is given', async () => {
   const dir = space();
   try {
@@ -1313,7 +1333,7 @@ case_('[publish] a live page behind the stored hash shows behind and current aga
   }
 });
 
-// ---- todo
+// ---- Todo
 case_('[todo] todo names exactly the items without a note', async () => {
   const dir = space();
   try {
@@ -1344,7 +1364,7 @@ case_('[todo] todo prints nothing to write when every item has a note', async ()
   }
 });
 
-// ---- check
+// ---- Check
 case_('[check] check names the faults of a broken page or says not checked', async () => {
   const dir = space();
   try {
@@ -1354,7 +1374,7 @@ case_('[check] check names the faults of a broken page or says not checked', asy
     await board(r, packet, 'build');
     let f = pageFile(r, 'overview');
     if (!f) {
-      // no page was built, so plant one where the board would put it
+      // No page was built, so plant one where the board would put it
       f = path.join(r, 'specs', 'board--' + P.slice('specs/'.length).replace(/\//g, '--') + '--overview.html');
       fs.writeFileSync(f, '<!doctype html><html><body>broken</body></html>');
     } else {
@@ -1372,7 +1392,7 @@ case_('[check] check names the faults of a broken page or says not checked', asy
   }
 });
 
-// ---- keep-old-page
+// ---- Keep-old-page
 case_('[keep-old-page] a refused build keeps the old page bytes', async () => {
   const dir = space();
   try {

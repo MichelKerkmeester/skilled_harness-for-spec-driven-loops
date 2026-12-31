@@ -1,6 +1,14 @@
+// ───────────────────────────────────────────────────────────────────
+// MODULE: Board Guard Tests
+// ───────────────────────────────────────────────────────────────────
 'use strict';
+
 // Cases for the faults found in the board generator. Cases with one cause join
 // into one table of inputs; sensitive texts are built from pieces so no scanner stops here.
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 1. IMPORTS
+// ─────────────────────────────────────────────────────────────────────────────
 
 const { test } = require('node:test');
 const assert = require('node:assert');
@@ -11,11 +19,20 @@ const crypto = require('node:crypto');
 const http = require('node:http');
 const { execFile } = require('node:child_process');
 
+// ─────────────────────────────────────────────────────────────────────────────
+// 2. CONSTANTS
+// ─────────────────────────────────────────────────────────────────────────────
+
 const NODE = process.execPath;
 const BOARD = process.env.BOARD_SCRIPT || path.join(__dirname, '..', 'board.cjs');
 const STORE = path.join(path.dirname(BOARD), 'lib', 'store.cjs');
 const GUARD = path.join(path.dirname(BOARD), 'lib', 'guard.cjs');
-// ---- running commands. A refusal is a result, so nothing here throws.
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 3. HELPERS
+// ─────────────────────────────────────────────────────────────────────────────
+
+// ---- Running commands. A refusal is a result, so nothing here throws.
 function run(cmd, args, opt = {}) {
   return new Promise((resolve) => {
     execFile(cmd, args, { encoding: 'utf8', maxBuffer: 1 << 24, timeout: 60000, ...opt }, (err, stdout, stderr) => {
@@ -32,7 +49,7 @@ async function gitOk(cwd, ...args) {
   return x;
 }
 const board = (cwd, packet, cmd, ...args) => run(NODE, [BOARD, cmd, '--packet', packet, ...args], { cwd });
-// ---- the records a case plants, in the shapes the board reads
+// ---- The records a case plants, in the shapes the board reads
 const spec = (title, status) =>
   '---\ntitle: "Feature Specification: ' + title + '"\n---\n# Feature Specification: ' + title + '\n\n## 1. METADATA\n\n| Field | Value |\n|-------|-------|\n| **Level** | 1 |\n' +
   (status == null ? '' : '| **Status** | ' + status + ' |\n') +
@@ -52,7 +69,7 @@ function phase(dir, title, status) {
   };
 }
 const parent = (dir) => ({ [dir + '/spec.md']: spec('Board', 'Draft'), [dir + '/goal.md']: goal(' ') });
-// ---- a folder per case, removed when the process ends
+// ---- A folder per case, removed when the process ends
 const spaces = [];
 process.on('exit', () => spaces.forEach((d) => fs.rmSync(d, { recursive: true, force: true })));
 function space() {
@@ -72,19 +89,19 @@ async function repo(dir, files) {
   const root = path.join(dir, 'repo');
   fs.mkdirSync(root, { recursive: true });
   await gitOk(root, 'init', '-q', '-b', 'main');
-  // the operator's global ignore file must not decide what a fixture repository sees
+  // The operator's global ignore file must not decide what a fixture repository sees
   await gitOk(root, 'config', 'core.excludesFile', '/dev/null');
   write(root, { 'README.md': 'x\n', ...files });
   await gitOk(root, 'add', '-A');
   await gitOk(root, 'commit', '-qm', 'start');
   return root;
 }
-// the fixture most cases start from: a parent board with one draft phase
+// The fixture most cases start from: a parent board with one draft phase
 async function fixture(dir, files = {}) {
   const r = await repo(dir, { ...parent(P), ...phase(P + '/001-one', 'One', 'Draft'), ...files });
   return { r, packet: path.join(r, P) };
 }
-// ---- the data of a built page, read out of its const D= line the way a browser reads it
+// ---- The data of a built page, read out of its const D= line the way a browser reads it
 function pages(root) {
   const dir = path.join(root, 'specs');
   return fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => f.startsWith('board--') && f.endsWith('.html')).sort() : [];
@@ -93,12 +110,12 @@ function pageFile(root, tab) {
   const f = pages(root).find((x) => x.endsWith('--' + tab + '.html'));
   return f ? path.join(root, 'specs', f) : null;
 }
-// ---- the notes file, read and written the way the board stores it
+// ---- The notes file, read and written the way the board stores it
 const notesFile = (dir) => path.join(dir, 'board-notes.json');
 const readJson = (f) => JSON.parse(fs.readFileSync(f, 'utf8'));
 const writeJson = (f, o) => fs.writeFileSync(f, JSON.stringify(o));
 const readNotes = (dir) => (fs.existsSync(notesFile(dir)) ? readJson(notesFile(dir)) : {});
-// ---- cases run side by side: top level tests wait one at a time, so each case
+// ---- Cases run side by side: top level tests wait one at a time, so each case
 // starts its work when it is declared and its test only waits for the result.
 const SLOTS = 12;
 let active = 0;
@@ -122,8 +139,12 @@ function case_(name, fn) {
   });
 }
 
+// ─────────────────────────────────────────────────────────────────────────────
+// 4. CASES
+// ─────────────────────────────────────────────────────────────────────────────
+
 const P = 'specs/001-board';
-// ---- sensitive texts, built from pieces so that no scanner stops on this file
+// ---- Sensitive texts, built from pieces so that no scanner stops on this file
 const bs = String.fromCharCode(92);
 const ROOT_PATH = '/' + 'root/' + 'private' + '/key';
 const HOME_PATH = '/' + 'home/' + String.fromCharCode(0x674e) + '/notes';
@@ -139,7 +160,7 @@ const TOKEN_ASSIGN = 'token' + '=' + 'abcdefghijklmnop';
 const CRED_URL = 'https' + '://' + 'user' + ':' + 'secretpw' + '@' + 'example.com' + '/a';
 const QUERY_URL = 'https' + '://' + 'example.com' + '/b?to' + 'ken=' + 'querysecret';
 const LOOPBACK = '127.' + '0.0.1';
-// ---- a repository with a pushed branch and a recorded remote address
+// ---- A repository with a pushed branch and a recorded remote address
 const HOST = 'github' + '.com';
 const PROJECT = 'example' + '/project';
 const HTTPS_URL = 'https://' + HOST + '/' + PROJECT + '.git';
@@ -154,7 +175,7 @@ async function liveRepo(dir) {
   await gitOk(r, 'remote', 'set-url', 'origin', HTTPS_URL);
   return r;
 }
-// ---- the scan: one build refuses every bad text, one build allows every good one
+// ---- The scan: one build refuses every bad text, one build allows every good one
 // [text, kind named in the refusal when the kind is asserted]
 const SCAN_BAD = [
   ['at ' + PRIV_DOT + ' now', 'private address'],
@@ -216,7 +237,7 @@ case_('[scan] every bad text is refused by place, every good text is allowed', a
     assert.strictEqual(b0.code, 0, 'the clean board builds: ' + b0.err);
     const f = pageFile(r, 'overview');
     const good = fs.readFileSync(f, 'utf8');
-    // every bad text on its own item, so one build names every place
+    // Every bad text on its own item, so one build names every place
     const items = {};
     SCAN_BAD.forEach((row, i) => (items[scanId(i)] = { note: row[0] }));
     writeJson(notesFile(packet), { items });
@@ -230,7 +251,7 @@ case_('[scan] every bad text is refused by place, every good text is allowed', a
     });
     assert.ok(/repair it with/.test(x.err) && /note --item/.test(x.err), 'the refusal names the repair command: ' + x.err.slice(0, 400));
     assert.strictEqual(fs.readFileSync(f, 'utf8'), good, 'the old page stands');
-    // the good texts on the same items build again
+    // The good texts on the same items build again
     const good2 = {};
     SCAN_GOOD.forEach((text, i) => (good2[scanId(i)] = { note: text }));
     writeJson(notesFile(packet), { items: good2 });
@@ -240,7 +261,7 @@ case_('[scan] every bad text is refused by place, every good text is allowed', a
     gone(dir);
   }
 });
-// ---- stored entries that break a rule are refused by position, never by title
+// ---- Stored entries that break a rule are refused by position, never by title
 case_('[notes] stored entries that break a rule are refused by position', async () => {
   const dir = space();
   try {
@@ -268,12 +289,12 @@ case_('[notes] stored entries that break a rule are refused by position', async 
       assert.ok(!x.err.includes(secret) && !x.out.includes(secret), 'the refusal never repeats the title: ' + x.err);
       assert.strictEqual(fs.readFileSync(f, 'utf8'), good, 'the old page stands');
     }
-    // space alone is no evidence, at the command; the stored file stays byte for byte
+    // Space alone is no evidence, at the command; the stored file stays byte for byte
     const before = fs.readFileSync(nf, 'utf8');
     const bad = await board(r, packet, 'note', '--other', 'Ship', '--state', 'done', '--text', 'ready', '--evidence', ' ');
     assert.notStrictEqual(bad.code, 0, 'space alone is refused as evidence: ' + bad.code);
     assert.strictEqual(fs.readFileSync(nf, 'utf8'), before, 'nothing is stored');
-    // one of the four states with a note builds again
+    // One of the four states with a note builds again
     writeJson(nf, { other: [{ title: 'ShipIt', kind: null, state: 'review', note: 'ready', evidence: null, at: '2027-01-01T00:00' }] });
     const ok = await board(r, packet, 'build');
     assert.strictEqual(ok.code, 0, 'a valid entry builds: ' + ok.err);
@@ -281,7 +302,7 @@ case_('[notes] stored entries that break a rule are refused by position', async 
     gone(dir);
   }
 });
-// ---- published takes only a valid https address, and no message shows its secrets
+// ---- Published takes only a valid https address, and no message shows its secrets
 case_('[published] only a valid https address is stored, and no message shows its secrets', async () => {
   const dir = space();
   try {
@@ -302,7 +323,7 @@ case_('[published] only a valid https address is stored, and no message shows it
     const second = await board(r, packet, 'published', '--url', PUB_TWO);
     assert.strictEqual(second.code, 1, 'a second address is refused: ' + second.code);
     assert.strictEqual(readJson(bj).url, PUB_ONE, 'the first address stands');
-    // a stored address with credentials or a query never reaches a message
+    // A stored address with credentials or a query never reaches a message
     const stored = readJson(bj);
     stored.url = CRED_URL;
     writeJson(bj, stored);
@@ -324,7 +345,7 @@ case_('[published] only a valid https address is stored, and no message shows it
     const z = await board(r, packet, 'published', '--url', CRED_URL, '--replace');
     assert.notStrictEqual(z.code, 0, 'credentials in the new address are refused: ' + z.code);
     assert.ok(!z.err.includes('secretpw') && !z.out.includes('secretpw'), 'the refusal redacts them: ' + z.err);
-    // a broken notes file refuses the command before anything is written
+    // A broken notes file refuses the command before anything is written
     const nf = notesFile(path.join(r, P));
     fs.writeFileSync(nf, '{broken');
     const url = readJson(bj).url;
@@ -337,7 +358,7 @@ case_('[published] only a valid https address is stored, and no message shows it
     gone(dir);
   }
 });
-// ---- includes stay inside the repository and inside the specs root of the board
+// ---- Includes stay inside the repository and inside the specs root of the board
 case_('[include] a stored include stays inside the repository and the specs root', async () => {
   const dir = space();
   try {
@@ -364,7 +385,7 @@ case_('[include] a stored include stays inside the repository and the specs root
       assert.strictEqual(fs.readFileSync(f, 'utf8'), good, 'the old page stands');
       assert.ok(noLeak(), 'no outside heading reaches a page');
     }
-    // a stored include that escapes through a symlink inside specs
+    // A stored include that escapes through a symlink inside specs
     fs.symlinkSync(path.join(dir, 'outside'), path.join(r, 'specs', 'link'));
     const stored = readJson(bj);
     stored.include = ['specs/link'];
@@ -380,7 +401,7 @@ case_('[include] a stored include stays inside the repository and the specs root
     gone(dir);
   }
 });
-// ---- a temporary page a killed build left behind is removed by the next build
+// ---- A temporary page a killed build left behind is removed by the next build
 case_('[tmp] a killed build leaves a temporary page that the next build removes', async () => {
   const dir = space();
   try {
@@ -390,13 +411,13 @@ case_('[tmp] a killed build leaves a temporary page that the next build removes'
     assert.strictEqual(b.code, 0, b.err);
     const store = require(STORE);
     const guard = require(GUARD);
-    // git wants paths against the real root; the temp dir may reach it through a symlink
+    // Git wants paths against the real root; the temp dir may reach it through a symlink
     const root = fs.realpathSync(r);
     const names = guard.pageNames(store.findOwner(packet));
     const stale = [names.overview + '.tmp-999999', names.overview + '.tmp-12345'];
     const foreign = path.join(root, 'specs', 'board--zz--overview.html.tmp-1');
     for (const f of stale.concat([foreign])) fs.writeFileSync(f, 'left by a killed build\n');
-    // the ignore lines cover the temporary names, so git never sees them
+    // The ignore lines cover the temporary names, so git never sees them
     const rels = stale.concat([foreign]).map((f) => path.relative(root, f));
     const ig = await git(r, 'check-ignore', ...rels);
     assert.strictEqual(ig.code, 0, 'git ignores the temporary names: ' + ig.err);
@@ -412,7 +433,7 @@ case_('[tmp] a killed build leaves a temporary page that the next build removes'
     gone(dir);
   }
 });
-// ---- a file that is not a page of this board is never touched, and a refused
+// ---- A file that is not a page of this board is never touched, and a refused
 // build keeps the old pages and leaves no temporary file
 case_('[ownership] a foreign target is never touched and a refused build keeps the old pages', async () => {
   const dir = space();
@@ -431,7 +452,7 @@ case_('[ownership] a foreign target is never touched and a refused build keeps t
     assert.strictEqual(n.code, 0, 'none still succeeds: ' + n.err);
     assert.strictEqual(fs.readFileSync(names.overview, 'utf8'), 'precious unrelated content\n', 'none leaves the file');
     assert.ok((n.err + n.out).includes(path.basename(names.overview)), 'none says so: ' + n.err + n.out);
-    // a target that cannot be replaced refuses the build before anything is renamed
+    // A target that cannot be replaced refuses the build before anything is renamed
     fs.rmSync(names.overview);
     await board(r, packet, 'set', '--answer', 'local');
     const ok = await board(r, packet, 'build');
@@ -459,7 +480,7 @@ case_('[ownership] a foreign target is never touched and a refused build keeps t
     gone(dir);
   }
 });
-// ---- page names stay unique even when a folder looks like the added hash
+// ---- Page names stay unique even when a folder looks like the added hash
 case_('[names] a last folder that looks like the added hash still gets its own hash', async () => {
   const dir = space();
   try {
@@ -480,7 +501,7 @@ case_('[names] a last folder that looks like the added hash still gets its own h
     gone(dir);
   }
 });
-// ---- broken stored files are refused by name and never overwritten; without an
+// ---- Broken stored files are refused by name and never overwritten; without an
 // answer the build says none before it reads the notes
 case_('[stored] a broken stored file is refused by name and never overwritten', async () => {
   const dir = space();
@@ -524,7 +545,7 @@ case_('[stored] a broken stored file is refused by name and never overwritten', 
     gone(dir);
   }
 });
-// ---- a board.json that cannot be read is refused by name, and a theme fault
+// ---- A board.json that cannot be read is refused by name, and a theme fault
 // names the token and the command that repairs it
 case_('[ask] a broken answer file is refused by name, and a theme fault names its repair', async () => {
   const dir = space();
@@ -561,7 +582,7 @@ case_('[ask] a broken answer file is refused by name, and a theme fault names it
     gone(dir);
   }
 });
-// ---- track counts only as the boolean true, and a non-ASCII folder is not quoted
+// ---- Track counts only as the boolean true, and a non-ASCII folder is not quoted
 case_('[track] only the boolean true disables the ignore check, and git sees no page', async () => {
   const dir = space();
   try {
@@ -582,9 +603,9 @@ case_('[track] only the boolean true disables the ignore check, and git sees no 
     writeJson(bj, stored);
     const y = await board(r, packet, 'build');
     assert.strictEqual(y.code, 0, 'the boolean true still allows it: ' + y.err);
-    // the force-added page leaves the index again, so only the ignore lines hide it
+    // The force-added page leaves the index again, so only the ignore lines hide it
     await gitOk(r, 'reset', '-q');
-    // a board under a non-ASCII folder builds and stays out of git status
+    // A board under a non-ASCII folder builds and stays out of git status
     const c = path.join(r, C);
     await board(r, c, 'set', '--answer', 'local');
     const z = await board(r, c, 'build');
@@ -595,7 +616,7 @@ case_('[track] only the boolean true disables the ignore check, and git sees no 
     gone(dir);
   }
 });
-// ---- note takes one form per call, and an unknown id names the ids that end with it
+// ---- Note takes one form per call, and an unknown id names the ids that end with it
 case_('[note] wrong use is refused, and an unknown id names the known ids that end with it', async () => {
   const dir = space();
   try {
@@ -617,7 +638,7 @@ case_('[note] wrong use is refused, and an unknown id names the known ids that e
       assert.notStrictEqual(e.code, 0, flag + ' with space alone is refused: ' + e.code);
       assert.strictEqual(readNotes(packet)[key], was, flag + ' keeps the previous text');
     }
-    // an unknown id that ends a known id names that known id
+    // An unknown id that ends a known id names that known id
     const near = await board(r, packet, 'note', '--item', '01', '--text', 'x');
     assert.strictEqual(near.code, 1, 'the unknown id is refused: ' + near.code);
     assert.ok(near.err.includes('01') && near.err.includes('001'), 'the refusal names the supplied id and the known id: ' + near.err);
@@ -628,7 +649,7 @@ case_('[note] wrong use is refused, and an unknown id names the known ids that e
     gone(dir);
   }
 });
-// ---- the page check reports its faults on stderr and blocks outside requests
+// ---- The page check reports its faults on stderr and blocks outside requests
 case_('[check] a failing page check prints its faults and blocks outside requests', async () => {
   const dir = space();
   let server = null;
@@ -639,7 +660,7 @@ case_('[check] a failing page check prints its faults and blocks outside request
     assert.strictEqual(b.code, 0, b.err);
     const f = pageFile(r, 'overview');
     const clean = fs.readFileSync(f, 'utf8');
-    // an outside image is blocked before the request leaves the browser
+    // An outside image is blocked before the request leaves the browser
     let hits = 0;
     server = http.createServer((req, res) => {
       hits += 1;
@@ -651,7 +672,7 @@ case_('[check] a failing page check prints its faults and blocks outside request
       server.listen(0, LOOPBACK, resolve);
     });
     const src = 'http' + '://' + LOOPBACK + ':' + server.address().port + '/x.png';
-    // a faint paragraph on a white ground cannot reach the contrast ratio
+    // A faint paragraph on a white ground cannot reach the contrast ratio
     const faint = '<p style="color:#eeeeee;background:#ffffff">faint words here</p>';
     fs.writeFileSync(f, clean.replace('</body>', faint + '\n<img src="' + src + '">\n</body>'));
     const x = await board(r, packet, 'check');
@@ -689,7 +710,7 @@ case_('[ask] a packet without a folder yet is asked for, unless a board above it
     gone(bare);
   }
 });
-// ---- two commands that read before either writes both survive, and a refusal
+// ---- Two commands that read before either writes both survive, and a refusal
 // inside the lock leaves nothing behind
 case_('[lock] two notes that read before either writes both survive', async () => {
   const dir = space();
@@ -699,7 +720,7 @@ case_('[lock] two notes that read before either writes both survive', async () =
     const store = require(STORE);
     const marks = path.join(dir, 'marks');
     fs.mkdirSync(marks);
-    // the wrapper announces the reach for the lock and the read of the notes,
+    // The wrapper announces the reach for the lock and the read of the notes,
     // then waits for the other command, so both would read the same old file
     // when nothing serializes them; the wait ends on the other command, not a clock
     const wrap = path.join(dir, 'wrap.cjs');
@@ -761,7 +782,7 @@ require(process.env.BOARD_UNDER_TEST);
     gone(dir);
   }
 });
-// ---- a page that cannot be removed is reported, not silently kept
+// ---- A page that cannot be removed is reported, not silently kept
 case_('[set] a page that cannot be removed is reported', async () => {
   const dir = space();
   try {
@@ -770,7 +791,7 @@ case_('[set] a page that cannot be removed is reported', async () => {
     const b = await board(r, packet, 'build');
     assert.strictEqual(b.code, 0, b.err);
     assert.strictEqual(pages(r).length, 4, 'four pages stand');
-    // a wrapper refuses every removal of a page inside its own process, then runs set there
+    // A wrapper refuses every removal of a page inside its own process, then runs set there
     const wrap = path.join(dir, 'wrap.cjs');
     fs.writeFileSync(wrap, `'use strict';
 const fs = require('node:fs');
@@ -796,13 +817,13 @@ require(process.env.BOARD_UNDER_TEST);
     gone(dir);
   }
 });
-// ---- a write that fails halfway leaves no partial file behind
+// ---- A write that fails halfway leaves no partial file behind
 case_('[tmp] a write that fails halfway leaves no partial file', async () => {
   const dir = space();
   try {
     const { r, packet } = await fixture(dir);
     await board(r, packet, 'set', '--answer', 'local');
-    // the wrapper writes a partial temporary file and then fails, inside its own process
+    // The wrapper writes a partial temporary file and then fails, inside its own process
     const partial = `'use strict';
 const fs = require('node:fs');
 const write = fs.writeFileSync.bind(fs);
@@ -823,7 +844,7 @@ require(process.env.BOARD_UNDER_TEST);
     const left = fs.readdirSync(path.join(r, 'specs')).filter((n) => n.includes('.tmp-'));
     assert.strictEqual(left.length, 0, 'no partial page file stays: ' + left.join());
     assert.strictEqual(pages(r).length, 0, 'no page is written');
-    // the store writes its files the same way
+    // The store writes its files the same way
     const bj = path.join(packet, 'board.json');
     const before = fs.readFileSync(bj, 'utf8');
     const wrapStore = path.join(dir, 'wrap-store.cjs');
@@ -845,7 +866,7 @@ try {
     gone(dir);
   }
 });
-// ---- a place that itself fails the scan is named by its position, never repeated
+// ---- A place that itself fails the scan is named by its position, never repeated
 case_('[scan] a row whose id fails the scan is named by its position', () => {
   const guard = require(GUARD);
   const data = {
@@ -858,7 +879,7 @@ case_('[scan] a row whose id fails the scan is named by its position', () => {
   assert.deepStrictEqual(faults, ['item 1 id: mail address', 'group 2 id: mail address'], 'the positions are named: ' + JSON.stringify(faults));
   assert.ok(!faults.join(' ').includes(MAIL_TITLE), 'the address is never repeated');
 });
-// ---- the scan allows every text of the sample data
+// ---- The scan allows every text of the sample data
 case_('[sample] the scan allows every text of the sample data', () => {
   const guard = require(GUARD);
   const root = path.resolve(__dirname, '../../../../../..');

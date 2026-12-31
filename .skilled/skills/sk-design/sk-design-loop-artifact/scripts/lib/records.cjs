@@ -1,10 +1,22 @@
+// ───────────────────────────────────────────────────────────────────
+// MODULE: Board Records Reader
+// ───────────────────────────────────────────────────────────────────
 'use strict';
+
 // Reads the records of a packet tree into board data: groups, items and their states.
 // A broken record never throws here; it reads as unknown. Only a programming fault throws.
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 1. IMPORTS
+// ─────────────────────────────────────────────────────────────────────────────
 
 const fs = require('node:fs');
 const path = require('node:path');
 const childProcess = require('node:child_process');
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 2. CONSTANTS
+// ─────────────────────────────────────────────────────────────────────────────
 
 // The loop runner lives in the neighbouring skill folder, four levels up from this file.
 const RUNNER = path.resolve(__dirname, '../../../../system-deep-loop/deep-loop/scripts/loop.cjs');
@@ -55,6 +67,10 @@ const BOX = /^\s*(?:>\s*)*(?:[-*+]|\d+[.)])\s*\[(\s*|[^\]\n])\](?!\()/;
 
 const NO_BOXES = { total: 0, ticked: 0 };
 const CUT_BOX = /^\s*(?:[-*+]|\d+[.)])\s*\[.?\s*$/m;
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 3. TEXT HELPERS
+// ─────────────────────────────────────────────────────────────────────────────
 
 // The line that closes a fence: the same character, at least as long, with nothing after it.
 function fenceEnd(lines, index) {
@@ -128,6 +144,10 @@ function doubtfulFlags(lines) {
   }
   return flags;
 }
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 4. FOLDERS AND RECORDS
+// ─────────────────────────────────────────────────────────────────────────────
 
 // The nearest ancestor folder named specs, or null when there is none. The real
 // path is returned so a symlinked temporary folder compares equal to the real
@@ -296,10 +316,19 @@ function titleOfBuild(ctx, dir) {
   return headingTitle(ctx, dir) || humanize(path.basename(dir));
 }
 
-// The title of a folder outside a build, for the command line.
+/**
+ * The title of a folder outside a build, for the command line.
+ *
+ * @param {string} dir - Folder to name
+ * @returns {string} The title
+ */
 function titleOf(dir) {
   return titleOfBuild(openBuild(dir, {}), dir);
 }
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 5. TABLES AND PHASE STATES
+// ─────────────────────────────────────────────────────────────────────────────
 
 // Tables are runs of lines that hold a pipe, read the way the runner reads them.
 function pipeBlocks(text) {
@@ -520,6 +549,10 @@ function phaseRecord(ctx, dir) {
   return { state: 'review', at };
 }
 
+// ─────────────────────────────────────────────────────────────────────────────
+// 6. LOOP STATES
+// ─────────────────────────────────────────────────────────────────────────────
+
 function unitKey(item, area) {
   const left = item === undefined || item === null ? '' : String(item);
   const right = area === undefined || area === null ? '' : String(area);
@@ -713,6 +746,10 @@ function readLoop(ctx, dir) {
   return { units: units.map((unit) => ({ ...unit, ...combineUnit(unit, context) })) };
 }
 
+// ─────────────────────────────────────────────────────────────────────────────
+// 7. ROWS AND IDS
+// ─────────────────────────────────────────────────────────────────────────────
+
 function groupBy(list, keyOf) {
   const map = new Map();
   for (const entry of list) {
@@ -902,6 +939,10 @@ function addTies(ctx, walk, entries) {
   }
 }
 
+// ─────────────────────────────────────────────────────────────────────────────
+// 8. BOARD DATA
+// ─────────────────────────────────────────────────────────────────────────────
+
 function assemble(ctx, walk) {
   // A loop item named like a phase folder decides that phase and keeps no row of its own.
   const entries = [];
@@ -942,6 +983,13 @@ function includeDirs(include, base) {
     .map((entry) => path.resolve(base, entry));
 }
 
+/**
+ * Reads the owner folder and its include folders into groups, items and states.
+ *
+ * @param {string} owner - Folder that owns the board
+ * @param {Object} [options] - Notes, include folders and roots of the build
+ * @returns {{kind: string, phases: Object[], groups: Object[]}} The board data
+ */
 function readBoard(owner, options) {
   const opts = options || {};
   const ctx = openBuild(owner, opts);
@@ -955,9 +1003,18 @@ function readBoard(owner, options) {
   return assemble(ctx, walk);
 }
 
-// A build needs a note for every item that is done, running or in review.
+/**
+ * A build needs a note for every item that is done, running or in review.
+ *
+ * @param {Object} item - Board item
+ * @returns {boolean} True when the item needs a note
+ */
 function needsNote(item) {
   return Boolean(item) && (item.state === 'done' || item.state === 'running' || item.state === 'review');
 }
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 9. EXPORTS
+// ─────────────────────────────────────────────────────────────────────────────
 
 module.exports = { readBoard, needsNote, titleOf };

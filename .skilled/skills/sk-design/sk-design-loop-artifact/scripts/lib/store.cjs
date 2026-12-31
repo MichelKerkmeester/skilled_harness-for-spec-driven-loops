@@ -1,13 +1,36 @@
+// ───────────────────────────────────────────────────────────────────
+// MODULE: Board Store and Ask Rules
+// ───────────────────────────────────────────────────────────────────
 'use strict';
+
 // Finds the owner folder of a board, reads and writes its two files, and holds the ask rules.
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 1. IMPORTS
+// ─────────────────────────────────────────────────────────────────────────────
+
 const fs = require('node:fs');
 const path = require('node:path');
 const cp = require('node:child_process');
 const guard = require('./guard.cjs');
 
+// ─────────────────────────────────────────────────────────────────────────────
+// 2. CONSTANTS
+// ─────────────────────────────────────────────────────────────────────────────
+
 const BOARD = path.join(__dirname, '..', 'board.cjs');
 
-// A refusal names the place and the command that repairs it. Code 1 is a refusal, 2 is wrong use.
+// ─────────────────────────────────────────────────────────────────────────────
+// 3. REFUSALS AND MESSAGES
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * A refusal names the place and the command that repairs it. Code 1 is a refusal, 2 is wrong use.
+ *
+ * @param {number} code - Exit code
+ * @param {string} message - What is wrong and how to repair it
+ * @returns {Error} The refusal to throw
+ */
 function refusal(code, message) {
   const error = new Error(message);
   error.name = 'Refusal';
@@ -15,25 +38,52 @@ function refusal(code, message) {
   return error;
 }
 
+/**
+ * Tells a refusal from a programming fault.
+ *
+ * @param {*} error - Caught value
+ * @returns {boolean} True for a refusal
+ */
 function isRefusal(error) {
   return Boolean(error) && error.name === 'Refusal';
 }
 
-// Quoted for a shell command, so a path with spaces survives a copy and paste.
+/**
+ * Quoted for a shell command, so a path with spaces survives a copy and paste.
+ *
+ * @param {string} p - Path or text
+ * @returns {string} The quoted text
+ */
 function quote(p) {
   return /[\s"']/.test(p) ? '"' + p.replace(/"/g, '\\"') + '"' : p;
 }
 
-// A message never repeats a text that fails the scan; a placeholder stands in its place.
+/**
+ * A message never repeats a text that fails the scan; a placeholder stands in its place.
+ *
+ * @param {*} text - Text to show
+ * @param {string} placeholder - Stand-in for a text that fails the scan
+ * @returns {string} The text or the placeholder
+ */
 function showText(text, placeholder) {
   const s = String(text == null ? '' : text);
   return guard.showPlace(s, placeholder) === s ? quote(s) : String(placeholder);
 }
 
-// The repair command for a message, with the packet filled in.
+/**
+ * The repair command for a message, with the packet filled in.
+ *
+ * @param {string} command - Command with its options
+ * @param {string} packet - Packet folder
+ * @returns {string} The full command line
+ */
 function repair(command, packet) {
   return 'node ' + quote(BOARD) + ' ' + command + ' --packet ' + showText(packet, '<packet>');
 }
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 4. OWNER FOLDER
+// ─────────────────────────────────────────────────────────────────────────────
 
 function isFile(f) {
   try {
@@ -73,10 +123,15 @@ function gitRoot(dir) {
   }
 }
 
-// Walk up from the packet to the folder named specs, and to the first folder on
-// the way that holds a board.json; that folder owns the board. Without one the
-// packet owns the board when it has child phases, else its parent when that holds
-// a spec.md, else the packet itself.
+/**
+ * Walk up from the packet to the folder named specs, and to the first folder on
+ * the way that holds a board.json; that folder owns the board. Without one the
+ * packet owns the board when it has child phases, else its parent when that holds
+ * a spec.md, else the packet itself.
+ *
+ * @param {string} packet - Packet folder
+ * @returns {{owner: string, specsRoot: string, repoRoot: string|null, packet: string}} The place of the board
+ */
 function findOwner(packet) {
   let real;
   let stat;
@@ -110,6 +165,10 @@ function findOwner(packet) {
   return { owner, specsRoot, repoRoot: gitRoot(real), packet: real };
 }
 
+// ─────────────────────────────────────────────────────────────────────────────
+// 5. STORED FILES
+// ─────────────────────────────────────────────────────────────────────────────
+
 function answerFile(owner) {
   return path.join(owner, 'board.json');
 }
@@ -118,10 +177,17 @@ function notesFile(owner) {
   return path.join(owner, 'board-notes.json');
 }
 
+/**
+ * Removes a file and stays silent when that fails.
+ *
+ * @param {string} f - File to remove
+ */
 function removeFile(f) {
   try {
     fs.unlinkSync(f);
-  } catch {}
+  } catch {
+    // A file that is already gone needs no work.
+  }
 }
 
 // The temporary name stands beside the file with the process number, so a build
@@ -130,8 +196,14 @@ function tempName(file) {
   return file + '.tmp-' + process.pid;
 }
 
-// A file is written through a temporary file beside it and renamed over the
-// target, so a refused or broken write keeps the old file.
+/**
+ * A file is written through a temporary file beside it and renamed over the
+ * target, so a refused or broken write keeps the old file.
+ *
+ * @param {string} file - Target file
+ * @param {string} text - Content
+ * @returns {string} The temporary file
+ */
 function writeTemp(file, text) {
   const temp = tempName(file);
   try {
@@ -143,6 +215,12 @@ function writeTemp(file, text) {
   return temp;
 }
 
+/**
+ * Puts a temporary file in the place of its target.
+ *
+ * @param {string} temp - Temporary file
+ * @param {string} file - Target file
+ */
 function renameTemp(temp, file) {
   fs.renameSync(temp, file);
 }
@@ -187,6 +265,12 @@ function readStored(owner, file, shape, command) {
   return data;
 }
 
+/**
+ * Reads board.json and refuses one that is broken.
+ *
+ * @param {string} owner - Folder that owns the board
+ * @returns {Object|null} The stored answer, or null without one
+ */
 function readAnswer(owner) {
   const data = readStored(owner, 'board.json', ANSWER_SHAPE, 'set --answer local');
   if (!data) return null;
@@ -197,17 +281,33 @@ function readAnswer(owner) {
   return data;
 }
 
+/**
+ * Writes board.json.
+ *
+ * @param {string} owner - Folder that owns the board
+ * @param {Object} answer - Answer to store
+ */
 function writeAnswer(owner, answer) {
   writeAtomic(answerFile(owner), JSON.stringify(answer, null, 2) + '\n');
 }
 
-// The empty notes file, in the shape the schema describes.
+/**
+ * The empty notes file, in the shape the schema describes.
+ *
+ * @returns {Object} Notes without content
+ */
 function emptyNotes() {
   return { title: null, now: null, purpose: null, items: {}, other: [], need: [], made: [], found: [], published: { version: null, hash: null } };
 }
 
 const OTHER_STATES = ['open', 'running', 'review', 'done'];
 
+/**
+ * Reads board-notes.json and refuses one that is broken.
+ *
+ * @param {string} owner - Folder that owns the board
+ * @returns {Object|null} The notes with every key present, or null without a file
+ */
 function readNotes(owner) {
   const data = readStored(owner, 'board-notes.json', NOTES_SHAPE, 'note --now <text>');
   if (!data) return null;
@@ -249,9 +349,19 @@ function readNotes(owner) {
   };
 }
 
+/**
+ * Writes board-notes.json.
+ *
+ * @param {string} owner - Folder that owns the board
+ * @param {Object} notes - Notes to store
+ */
 function writeNotes(owner, notes) {
   writeAtomic(notesFile(owner), JSON.stringify(notes, null, 2) + '\n');
 }
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 6. LOCK
+// ─────────────────────────────────────────────────────────────────────────────
 
 // The lock folder beside board.json serializes the commands that read and then
 // write the stored files, so two commands at once never read the same old file.
@@ -259,7 +369,12 @@ const LOCK = 'board.lock';
 const LOCK_WAIT = 5000;
 const nap = new Int32Array(new SharedArrayBuffer(4));
 
-// Take the lock with mkdir, waiting at most five seconds for the holder to finish.
+/**
+ * Take the lock with mkdir, waiting at most five seconds for the holder to finish.
+ *
+ * @param {string} owner - Folder that owns the board
+ * @returns {Function} Call it to release the lock
+ */
 function takeLock(owner) {
   const dir = path.join(owner, LOCK);
   const started = Date.now();
@@ -269,7 +384,9 @@ function takeLock(owner) {
       return () => {
         try {
           fs.rmdirSync(dir);
-        } catch {}
+        } catch {
+          // A lock folder that is already gone needs no release.
+        }
       };
     } catch (e) {
       if (e.code !== 'EEXIST') throw e;
@@ -280,6 +397,10 @@ function takeLock(owner) {
     Atomics.wait(nap, 0, 0, 50);
   }
 }
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 7. ASK RULES
+// ─────────────────────────────────────────────────────────────────────────────
 
 // A stored answer counts only when it holds one of the three answers as a text;
 // a file that holds none is refused by name, never read as a guess.
@@ -299,8 +420,15 @@ function askStart(place, starting) {
   return null;
 }
 
-// Without a stored answer the board is offered when the owner has a child phase
-// with a goal.md, or the packet or one of its child phases holds a loop.md.
+/**
+ * Without a stored answer the board is offered when the owner has a child phase
+ * with a goal.md, or the packet or one of its child phases holds a loop.md.
+ *
+ * @param {Object} place - Owner folder, specs root, repository root and packet
+ * @param {Object} [options] - Ask options
+ * @param {string} [options.starting] - Name of the command that starts
+ * @returns {{ask: boolean, reason: string}} The verdict
+ */
 function shouldAsk(place, options) {
   const starting = options && options.starting;
   const early = askStart(place, starting);
@@ -321,8 +449,15 @@ function shouldAsk(place, options) {
   return { ask: false, reason: 'no loop.md and no goal.md in sight' };
 }
 
-// A command may ask before it creates the packet folder; the nearest folder that
-// exists then tells whether a board above already holds an answer.
+/**
+ * A command may ask before it creates the packet folder; the nearest folder that
+ * exists then tells whether a board above already holds an answer.
+ *
+ * @param {string} packet - Packet folder that may not exist yet
+ * @param {Object} [options] - Ask options
+ * @param {string} [options.starting] - Name of the command that starts
+ * @returns {{ask: boolean, reason: string}} The verdict
+ */
 function askBeforePacket(packet, options) {
   const starting = options && options.starting;
   let near = path.resolve(packet);
@@ -337,9 +472,21 @@ function askBeforePacket(packet, options) {
   return { ask: false, reason: 'the packet does not exist yet' };
 }
 
-// An include folder must be a folder inside the repository and inside the specs
-// root of this board, symlinks resolved. One check serves set and the read of a
-// stored include; the code is 2 at set, 1 when a stored one is read again.
+// ─────────────────────────────────────────────────────────────────────────────
+// 8. INCLUDES AND IGNORE LINES
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * An include folder must be a folder inside the repository and inside the specs
+ * root of this board, symlinks resolved. One check serves set and the read of a
+ * stored include; the code is 2 at set, 1 when a stored one is read again.
+ *
+ * @param {Object} place - Owner folder, specs root, repository root and packet
+ * @param {string} abs - Absolute path of the folder
+ * @param {number} code - Exit code of a refusal
+ * @param {string} shown - Folder as the user wrote it
+ * @returns {string} The real path
+ */
 function checkInclude(place, abs, code, shown) {
   const fail = (why) => {
     throw refusal(code, 'include ' + showText(shown, '<dir>') + ' ' + why + '; pass a folder inside ' + showText(place.specsRoot, 'the specs folder') + ' with ' + repair('set --answer local --include <dir>', place.packet));
@@ -361,7 +508,13 @@ function checkInclude(place, abs, code, shown) {
   return real;
 }
 
-// The stored include folders, each checked again at every read of them.
+/**
+ * The stored include folders, each checked again at every read of them.
+ *
+ * @param {Object} place - Owner folder, specs root, repository root and packet
+ * @param {Object|null} answer - Stored answer
+ * @returns {string[]} The include folders
+ */
 function checkedInclude(place, answer) {
   const list = answer && Array.isArray(answer.include) ? answer.include : [];
   return list.map((entry) => {
@@ -370,8 +523,12 @@ function checkedInclude(place, answer) {
   });
 }
 
-// The ignore lines for the pages, their temporary files, the notes and the lock
-// stand once in the shared exclude file, which also works in a linked worktree.
+/**
+ * The ignore lines for the pages, their temporary files, the notes and the lock
+ * stand once in the shared exclude file, which also works in a linked worktree.
+ *
+ * @param {Object} place - Owner folder, specs root, repository root and packet
+ */
 function addIgnoreLines(place) {
   if (!place.repoRoot) return;
   let exclude;
@@ -406,6 +563,10 @@ function addIgnoreLines(place) {
   const separator = existing && !existing.endsWith('\n') ? '\n' : '';
   fs.writeFileSync(excludePath, existing + separator + added.join('\n') + '\n');
 }
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 9. EXPORTS
+// ─────────────────────────────────────────────────────────────────────────────
 
 module.exports = {
   refusal,

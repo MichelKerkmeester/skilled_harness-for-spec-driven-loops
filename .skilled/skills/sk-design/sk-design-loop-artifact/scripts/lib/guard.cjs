@@ -1,10 +1,23 @@
+// ───────────────────────────────────────────────────────────────────
+// MODULE: Board Scan and Page Names
+// ───────────────────────────────────────────────────────────────────
 'use strict';
+
 // The scan over the data and the finished pages, the page names, the link base,
 // the git ignore check and the theme check.
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 1. IMPORTS
+// ─────────────────────────────────────────────────────────────────────────────
+
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const cp = require('node:child_process');
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 2. CONSTANTS
+// ─────────────────────────────────────────────────────────────────────────────
 
 // One rule is a name for the fault and a pattern. A fault names the place and the
 // kind, never the text it found, so a secret is not repeated into a log. A home
@@ -29,6 +42,10 @@ const RULES = [
 ];
 // Mail addresses need the match itself, because a git remote is not one.
 const MAIL = /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g;
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 3. SCAN
+// ─────────────────────────────────────────────────────────────────────────────
 
 // A git remote such as git@host:path is not a mail address: the path must follow
 // the colon directly, so a colon that starts a sentence does not hide a mail address.
@@ -114,7 +131,12 @@ function ipv6Kind(text) {
   return null;
 }
 
-// The kinds of fault in one string, each kind once.
+/**
+ * The kinds of fault in one string, each kind once.
+ *
+ * @param {string} text - Text to scan
+ * @returns {string[]} The kinds of fault
+ */
 function kindsIn(text) {
   const kinds = [];
   for (const [kind, re] of RULES) if (re.test(text)) kinds.push(kind);
@@ -131,15 +153,27 @@ function kindsIn(text) {
   return kinds;
 }
 
-// A place as a message names it: the text itself when it passes the scan, else its
-// position, because a message never repeats text that itself fails the scan.
+/**
+ * A place as a message names it: the text itself when it passes the scan, else its
+ * position, because a message never repeats text that itself fails the scan.
+ *
+ * @param {string} text - Text that names the place
+ * @param {string|number} position - Stand-in for a text that fails the scan
+ * @returns {string} The name to show
+ */
 function showPlace(text, position) {
   const s = String(text == null ? '' : text);
   return s && kindsIn(s).length === 0 ? s : String(position);
 }
 
-// The scan walks every string of the data. The place is named by the id of an item
-// or by the position of the entry, never by a title or another free text.
+/**
+ * The scan walks every string of the data. The place is named by the id of an item
+ * or by the position of the entry, never by a title or another free text.
+ *
+ * @param {Object} data - Board data
+ * @param {Object} place - Place of the board, passed by the caller and not read here
+ * @returns {string[]} The faults, each once
+ */
 function scan(data, place) {
   const faults = [];
   const seen = new Set();
@@ -184,24 +218,44 @@ function scan(data, place) {
   return faults;
 }
 
-// The same rules over a finished page. The page itself holds none of them,
-// so a hit names the page.
+/**
+ * The same rules over a finished page. The page itself holds none of them,
+ * so a hit names the page.
+ *
+ * @param {string} html - Finished page
+ * @param {string} name - Name of the page
+ * @returns {string[]} The faults
+ */
 function scanPage(html, name) {
   if (typeof html !== 'string' || !html) return [];
   return kindsIn(html).map((kind) => 'page ' + name + ': ' + kind);
 }
 
-// The packet path below the specs folder, with / between folders. It marks the
-// pages of the board in their head and builds their file names.
+// ─────────────────────────────────────────────────────────────────────────────
+// 4. PAGE NAMES
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * The packet path below the specs folder, with / between folders. It marks the
+ * pages of the board in their head and builds their file names.
+ *
+ * @param {Object} place - Owner folder, specs root, repository root and packet
+ * @returns {string} The key of the board
+ */
 function boardKey(place) {
   const rel = path.relative(place.specsRoot, place.owner || place.packet).split(path.sep).join('/');
   return rel || path.basename(place.specsRoot);
 }
 
-// The page files of one board, in the root of the specs folder. A folder name that
-// itself holds -- or starts or ends with - adds a short hash of the real path, so no
-// two packets ever share a name; a last folder of eight hex characters adds it too,
-// because it could collide with such a hash.
+/**
+ * The page files of one board, in the root of the specs folder. A folder name that
+ * itself holds -- or starts or ends with - adds a short hash of the real path, so no
+ * two packets ever share a name; a last folder of eight hex characters adds it too,
+ * because it could collide with such a hash.
+ *
+ * @param {Object} place - Owner folder, specs root, repository root and packet
+ * @returns {Object<string, string>} The file of each view
+ */
 function pageNames(place) {
   if (!place || !place.specsRoot) throw new Error('pageNames needs the place of the owner');
   const root = place.specsRoot;
@@ -221,6 +275,10 @@ function pageNames(place) {
   const file = (tab) => path.join(root, 'board--' + name + '--' + tab + '.html');
   return { overview: file('overview'), roadmap: file('roadmap'), kanban: file('kanban'), decisions: file('decisions'), live: file('live') };
 }
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 5. GIT
+// ─────────────────────────────────────────────────────────────────────────────
 
 // Turn a remote address into the https base of the branch. SSH addresses become
 // https and credentials are dropped. A local path has no https address.
@@ -246,11 +304,16 @@ function httpsBase(url, branch) {
   return 'https://' + host + '/' + rel + style + enc + '/';
 }
 
-// The https base of the live page and whether folders stand on the pushed branch.
-// Only the local records of git are read, never the network. The remote branch is
-// the upstream of the present branch, else origin/<branch>. One rev-parse answers
-// the branch and its upstream together; one cat-file --batch-check answers many
-// folders at once, with their names on stdin.
+/**
+ * The https base of the live page and whether folders stand on the pushed branch.
+ * Only the local records of git are read, never the network. The remote branch is
+ * the upstream of the present branch, else origin/<branch>. One rev-parse answers
+ * the branch and its upstream together; one cat-file --batch-check answers many
+ * folders at once, with their names on stdin.
+ *
+ * @param {Object} place - Owner folder, specs root, repository root and packet
+ * @returns {{base: string|null, isPushed: Function, pushed: Function}} The base and the two lookups
+ */
 function linkBase(place) {
   const root = place && place.repoRoot;
   if (!root) return { base: null, isPushed: () => false, pushed: () => new Set() };
@@ -290,9 +353,15 @@ function linkBase(place) {
   return { base, isPushed, pushed };
 }
 
-// The files git would track among the given ones: everything check-ignore does
-// not list. Outside a repository there is nothing to check; a failed answer
-// refuses every file, because nothing is skipped silently.
+/**
+ * The files git would track among the given ones: everything check-ignore does
+ * not list. Outside a repository there is nothing to check; a failed answer
+ * refuses every file, because nothing is skipped silently.
+ *
+ * @param {Object} place - Owner folder, specs root, repository root and packet
+ * @param {string[]} files - Files to ask about
+ * @returns {string[]} The files git would track
+ */
 function ignoredByGit(place, files) {
   const root = place && place.repoRoot;
   const list = (Array.isArray(files) ? files : []).filter((f) => typeof f === 'string' && f);
@@ -318,6 +387,10 @@ function ignoredByGit(place, files) {
   return outside.concat(inside.filter((x) => !ignored.has(x.rel)).map((x) => x.abs));
 }
 
+// ─────────────────────────────────────────────────────────────────────────────
+// 6. THEME
+// ─────────────────────────────────────────────────────────────────────────────
+
 const HEX = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/;
 
 // A plain colour: #rgb, #rrggbb, #rrggbbaa, or light-dark() of two of these.
@@ -327,9 +400,15 @@ function plainColour(value) {
   return !!m && HEX.test(m[1]) && HEX.test(m[2]);
 }
 
-// The faults of a stored theme: every key must be a token that exists, and every
-// value a plain colour, so a theme cannot break out of the style block. A key that
-// itself fails the scan is named by its position, never repeated.
+/**
+ * The faults of a stored theme: every key must be a token that exists, and every
+ * value a plain colour, so a theme cannot break out of the style block. A key that
+ * itself fails the scan is named by its position, never repeated.
+ *
+ * @param {Object} theme - Stored theme
+ * @param {string[]} tokenNames - Tokens that exist
+ * @returns {string[]} The faults
+ */
 function checkTheme(theme, tokenNames) {
   const faults = [];
   if (!theme || typeof theme !== 'object') return faults;
@@ -346,5 +425,9 @@ function checkTheme(theme, tokenNames) {
   }
   return faults;
 }
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 7. EXPORTS
+// ─────────────────────────────────────────────────────────────────────────────
 
 module.exports = { scan, scanPage, pageNames, boardKey, linkBase, ignoredByGit, checkTheme, showPlace, kindsIn };

@@ -1,5 +1,10 @@
+// ───────────────────────────────────────────────────────────────────
+// MODULE: Board Page Builder
+// ───────────────────────────────────────────────────────────────────
 'use strict';
+
 // Joins the shell, the tokens and the parts into one finished page.
+
 const fs = require('node:fs');
 const path = require('node:path');
 
@@ -17,7 +22,11 @@ function partText(name, tag) {
   return m ? m[1].replace(/^\n/, '').replace(/\n$/, '') : '';
 }
 
-// The custom property names that tokens.css declares.
+/**
+ * The custom property names that tokens.css declares.
+ *
+ * @returns {string[]} Token names, each once
+ */
 function tokenNames() {
   const names = [];
   for (const m of read('tokens.css').matchAll(/(--[a-z0-9-]+)\s*:/g)) {
@@ -26,6 +35,15 @@ function tokenNames() {
   return names;
 }
 
+/**
+ * Joins the board data, the tokens and the parts into one page.
+ *
+ * @param {Object} data - Board data
+ * @param {string} view - View the page opens with
+ * @param {Object} [options] - Page options
+ * @param {Object} [options.theme] - Colours that override single tokens
+ * @returns {string} The finished HTML page
+ */
 function joinPage(data, view, options) {
   const opts = options || {};
   let tokens = read('tokens.css');

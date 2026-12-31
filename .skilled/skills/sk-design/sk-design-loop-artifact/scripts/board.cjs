@@ -1,6 +1,15 @@
 #!/usr/bin/env node
+// ───────────────────────────────────────────────────────────────────
+// MODULE: Progress Board Command Line
+// ───────────────────────────────────────────────────────────────────
 'use strict';
+
 // The command line of the progress board. Reads arguments, calls the modules, prints.
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 1. IMPORTS
+// ─────────────────────────────────────────────────────────────────────────────
+
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
@@ -9,6 +18,10 @@ const records = require('./lib/records.cjs');
 const guard = require('./lib/guard.cjs');
 const page = require('./lib/page.cjs');
 const checkPage = require('./lib/check-page.cjs');
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 2. CONSTANTS
+// ─────────────────────────────────────────────────────────────────────────────
 
 const BOARD = path.join(__dirname, 'board.cjs');
 const USAGE = 'usage: node ' + path.basename(BOARD) + ' <ask|set|note|build|published|todo|check|status> --packet <dir> [options]';
@@ -30,6 +43,10 @@ const OPTIONS = {
   check: {},
   status: {},
 };
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 3. HELPERS
+// ─────────────────────────────────────────────────────────────────────────────
 
 // Parse the command line. Returns { error } on wrong use, else the command and its options.
 function parseArgs(argv) {
@@ -230,7 +247,9 @@ function missingNotes(data, notes) {
   return missing;
 }
 
-// ---- the commands
+// ─────────────────────────────────────────────────────────────────────────────
+// 4. COMMANDS
+// ─────────────────────────────────────────────────────────────────────────────
 
 function cmdAsk(args, place) {
   const starting = args.starting;
@@ -279,7 +298,7 @@ function setLocked(args, place, answer) {
     at: new Date().toISOString(),
     url: existing.url || null,
     include,
-    // track counts as true only when it is the boolean true, never a truthy string
+    // Track counts as true only when it is the boolean true, never a truthy string
     track: args.track ? args.track === 'yes' : existing.track === true,
     theme: existing.theme || {},
   };
@@ -769,7 +788,9 @@ function cmdStatus(args, place) {
   console.log('live page: ' + (hash === notes.published.hash ? 'current' : 'behind'));
 }
 
-// ---- the entry point
+// ─────────────────────────────────────────────────────────────────────────────
+// 5. ENTRY POINT
+// ─────────────────────────────────────────────────────────────────────────────
 
 const COMMANDS = {
   ask: cmdAsk,
