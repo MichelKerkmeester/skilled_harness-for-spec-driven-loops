@@ -6,7 +6,7 @@ trigger_phrases:
   - "bot recipes"
   - "bots create --recipe"
   - "recipe-instantiate.cjs"
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # Recipe gallery (/bots:create --recipe)
@@ -23,7 +23,7 @@ A recipe is a ready bot definition with `{{name}}` tokens in place of its values
 
 ### The recipes
 
-Each folder under `assets/recipes/` holds a `bot.txt` and a `recipe.json`. The nine general recipes are:
+Each folder under `assets/recipes/` holds a `bot.txt` and a `recipe.json`. The ten general recipes are:
 
 - `nightly-report` is a cron report.
 - `commit-reviewer` is a cron review of new commits that reads a vault token.
@@ -34,6 +34,7 @@ Each folder under `assets/recipes/` holds a `bot.txt` and a `recipe.json`. The n
 - `deep-loop-sweep` is a cron bot that starts a fresh deep research or deep review run on a bound spec folder at every fire, with a required topic or target and a small iteration cap.
 - `scheduled-deep-review` is a cron bot that runs one bounded `/deep:review` loop inside the 3,600 s executor ceiling.
 - `watch-check` is a cron bot gated by one numeric watch rule that starts in record-only mode.
+- `forgotten-promises` is a cron bot that reads the `.txt` and `.md` threads of one folder with its subfolders and lists each open promise or buried request with its exact sentence. Its precheck stays silent when no thread file is newer than the report, and its three invented threads live under `backend/tests/fixtures/forgotten-promises/`.
 
 The software factory has its own queue bots: `factory-ticket`, `factory-review`, `factory-upkeep`, `factory-fix`, `factory-parity` and `factory-standards`. `clickup-code-review`, `review-then-fix`, `scheduled-deep-review`, `factory-fix`, `factory-parity` and `factory-review` declare `isolation: worktree`. The others share the checkout they run in, so the shared factory bots belong in a factory clone only.
 

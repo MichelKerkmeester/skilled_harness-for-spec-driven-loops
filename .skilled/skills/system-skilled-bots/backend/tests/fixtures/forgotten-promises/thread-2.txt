@@ -1,0 +1,15 @@
+From: Jonas Petrov <jonas.petrov@example.com>
+To: Support Team <support@example.com>
+Date: Tue, 13 Jan 2026 16:40:00 +0000
+Subject: Invoice question
+
+Hello
+
+Thanks for the quick answer yesterday. That solved the login problem.
+
+By the way, could you also resend invoice 1042 to my new address? It would help me close the books this month.
+
+The login steps you sent work fine now. No further trouble there.
+
+Regards
+Jonas

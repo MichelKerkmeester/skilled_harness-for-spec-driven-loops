@@ -6,7 +6,7 @@ trigger_phrases:
   - "bot recipes"
   - "bots create --recipe"
   - "scheduled deep review recipe"
-version: 1.0.13.0
+version: 1.0.14.0
 ---
 
 # system-skilled-bots / assets / recipes
@@ -30,6 +30,7 @@ A recipe is copied when a bot is created. The copy replaces every `{{token}}` wi
 | `clickup-code-review` | event `clickup` `taskStatusUpdated` | Reviews a ClickUp task once its status moves to the review status you name and writes one review. | `bots secret set clickup-webhook`, `bots enable <bot-id>`, `bots schedule install intake:clickup`, `bots schedule install drain` |
 | `commit-reviewer` | cron `0 * * * *` | Writes one review file per new commit on a branch. | `bots secret set github-token`, `bots schedule install <bot-id>`, `bots enable <bot-id>` |
 | `deep-loop-sweep` | cron `0 3 * * *` | Starts a fresh deep research or deep review run on a bound spec folder at every fire, with the iteration cap kept small so one fire never holds the next one. | `bots schedule install <bot-id>`, `bots enable <bot-id>`, `bots run <bot-id>` |
+| `forgotten-promises` | cron `0 8 * * *` | Reads the `.txt` and `.md` threads of one folder and writes one row per open promise or buried request, with its exact sentence. | `bots run <bot-id>`, `bots schedule install <bot-id>`, `bots enable <bot-id>`, `bots status` |
 | `nightly-report` | cron `0 2 * * *` | Writes a nightly report of merged commits, open pull requests and failing checks. | `bots schedule install <bot-id>`, `bots enable <bot-id>`, `bots status` |
 | `review-then-fix` | manual | Reviews a folder, asks before it fixes anything and applies the fixes after your answer. | `bots run <bot-id>`, `bots inbox`, `bots answer <item-id> yes --scope once`, `bots drain` |
 | `scheduled-deep-review` | cron `0 3 * * *` | Runs one `/deep:review` loop on a folder into the spec folder you name, capped at a few iterations so it ends inside the 3,600 s executor ceiling. | `bots schedule install <bot-id>`, `bots enable <bot-id>`, `bots status` |
@@ -56,6 +57,8 @@ Each cron expression is that recipe's default. A create run that supplies its ow
 `scheduled-deep-review` requires `spec_folder`, a folder under `specs/` that already holds `spec.md`, because `/deep:review` keeps its state under `<spec_folder>/review/`. The copy refuses `parameter-missing` without one, the bot binds it as its `spec_folder` and the body passes it as `--spec-folder`. The body also passes `--executor=cli-codex`: the bot is already the codex executor, so the workflow runs each iteration in that same process rather than starting a codex inside a codex run, which its recursion guard refuses. The recipe supports `cli-codex` only: the checker refuses a bot whose body passes `--executor=<kind>` to a deep-loop command while its `runtime.kind` is another kind, as `executor-runtime-mismatch`. The gate makes the sample's spec folder in its temp checkout.
 
 A `scheduled-deep-review` run is one executor call, and deep-loop caps one executor call at 3,600 s. The loop, its synthesis and its report all have to finish inside that hour, so keep `max_iterations` small. Whether a full loop fits in one bot run has not been measured yet: one manual run of the bot settles it.
+
+The [user guide](../../USER-GUIDE.md) says what `forgotten-promises` reads and writes, when its precheck stays silent and how to keep the threads and the report out of git.
 
 ---
 

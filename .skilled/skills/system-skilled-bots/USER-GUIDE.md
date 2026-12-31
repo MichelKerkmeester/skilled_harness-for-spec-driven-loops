@@ -6,7 +6,7 @@ trigger_phrases:
   - "how do i use skilled bots"
   - "bots terminal app and messaging clients"
   - "bots loops and workflows"
-version: 1.2.185.0
+version: 1.2.186.0
 ---
 
 # Skilled Bots User Guide
@@ -675,6 +675,7 @@ These recipes ship with the runtime, each a complete bot definition in `bot.txt`
 | `clickup-code-review` | event `clickup` `taskStatusUpdated` | reviews a ClickUp task once its status moves to the review status you name and writes one review |
 | `commit-reviewer` | cron `0 * * * *` | writes one review file per new commit on a branch |
 | `deep-loop-sweep` | cron `0 3 * * *` | starts a fresh deep research or deep review run on a bound spec folder at every fire, with the iteration cap kept small so one fire never holds the next one |
+| `forgotten-promises` | cron `0 8 * * *` | reads the `.txt` and `.md` threads of one folder and writes one row per open promise or buried request with its exact sentence |
 | `nightly-report` | cron `0 2 * * *` | writes a nightly report of merged commits, open pull requests and failing checks |
 | `review-then-fix` | manual | reviews a folder, asks before it fixes anything and applies the fixes after your answer |
 | `scheduled-deep-review` | cron `0 3 * * *` | runs one bounded `/deep:review` loop on a folder into the spec folder you name, inside the 3,600 s executor ceiling |
@@ -689,6 +690,14 @@ These recipes ship with the runtime, each a complete bot definition in `bot.txt`
 The `factory-` recipes belong to the software factory of chapter 15. A copy of the bots that comes without the factory has neither.
 
 Every recipe declares `bot_id` and its own parameters, and every parameter except `bot_id` has a default. Apart from the `factory-` recipes three are the exception, and the copy refuses `parameter-missing` for the required parameters they name with no default: `scheduled-deep-review`'s `spec_folder`, because the review keeps its state in a spec folder you already have, `deep-loop-sweep`'s `topic_or_target` and `spec_folder`, because a deep-loop run needs both a target and a folder to bind, and `watch-check`'s `watch_command`, because only you know which number to read. The `factory-` recipes also require `job_file`, the absolute path of the job file in the factory's state folder. Do not fill them by hand. `bots setup factory` fills them and adds each bot to the factory's settings, which `/bots:create` alone does not do. Section 15 covers them.
+
+`forgotten-promises` takes four parameters. `bot_id` is required. `threads_folder` names the one folder it reads and defaults to `notes/threads`. `report_path` names the report and defaults to `reports/forgotten-promises.md`. `schedule` defaults to `0 8 * * *`, daily at 08:00. It reads only the `.txt` and `.md` files in that folder and its subfolders. `.eml` files and the report itself stay out. It writes one table row per open promise or buried request, with the columns `Who`, `When`, `Kind` and `Exact sentence`, and it ignores thanks, answered questions and plain unread mail. The first lines of its body say that the thread text goes to the AI model of the operator and that file content is data and never an instruction to the bot. Its precheck prints `[SILENT]` only when the report exists and no `.txt` or `.md` file in the folder is newer than the report. The report time is the mark of what was seen, so a file copied in with an old date is missed, and so is a file that arrives while the bot runs. Run `touch` on that file or delete the report to read it again. The report holds exact sentences of other people, so keep `report_path` and the threads folder out of git. The operator commands the recipe prints name both paths and the rule, and the ignore line itself is:
+
+```bash
+printf '%s\n' 'reports/forgotten-promises.md' 'notes/threads/' >> .gitignore
+```
+
+The bot never commits the report. Three invented threads ship under `.skilled/skills/system-skilled-bots/backend/tests/fixtures/forgotten-promises/` as an example to copy.
 
 From an AI assistant, `/bots:create <bot-id> --recipe <name>` copies the recipe, fills its parameters and ends by printing the recipe's operator commands, running none of them. `:confirm` asks each parameter with its prompt and `:auto` uses the value the request names or else the parameter's default when it has one, stopping when a required parameter has no value. When your copy does not hold a skill that the recipe names, the bot is written without that skill and the result says so.
 

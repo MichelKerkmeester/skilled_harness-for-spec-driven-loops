@@ -314,6 +314,7 @@ The setup offers these recipes and asks what each one needs to know. The [recipe
 | `review-then-fix` | When you ask | A review first, then fixes after your yes |
 | `artifact-hand-off` | An earlier step | A short update made from the file that step wrote |
 | `watch-check` | A number stays past your line | A short report that the watch fired |
+| `forgotten-promises` | Each morning | One row for each open promise or buried request in your exported threads |
 
 Two more recipes, `scheduled-deep-review` and `deep-loop-sweep`, need the whole of [Skilled](https://github.com/{{SOURCE_REPO}}).
 

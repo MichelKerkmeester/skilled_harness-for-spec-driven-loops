@@ -1,0 +1,14 @@
+From: Priya Nair <priya.nair@example.com>
+To: Dev Team <dev@example.com>
+Date: Wed, 14 Jan 2026 08:05:00 +0000
+Subject: Export question answered
+
+Hi team
+
+Thanks for the weekly update. It arrived in good shape.
+
+Last week you asked whether the export should keep the old ids. I can answer that now: yes, keep the old ids in the export.
+
+The maintenance window is planned for Sunday. No action is needed from your side.
+
+Priya
