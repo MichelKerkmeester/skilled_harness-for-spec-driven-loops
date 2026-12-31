@@ -6,7 +6,7 @@ trigger_phrases:
   - "how do i use skilled bots"
   - "bots terminal app and messaging clients"
   - "bots loops and workflows"
-version: 1.2.182.0
+version: 1.2.183.0
 ---
 
 # Skilled Bots User Guide
@@ -489,6 +489,26 @@ bots: digest refused before dispatch (secret-unknown): github-token is not store
 `delivery` takes `local-only`, which sends nothing, or an object with `targets` and `onFailure`. A target is `<channel>` or `<channel>:<address>`, and the channels are `desktop` plus every network channel named in `CHANNEL_NAMES` (every entry except `terminal`; [Messaging Channels](skilled-bot-execution/references/messaging-channels.md) names them all). A failed run goes to `onFailure` when you declare one. A refusal that is not a failure, such as a disabled bot or a skipped precheck, tells nobody.
 
 `escalateAfter` is optional and sits beside `targets`: a whole number of minutes or hours from `1m` to `24h`, such as `escalateAfter: 10m`. With it, a question the bot parks goes first to the first chat target that can answer it, and each later target is reached one at a time once the question has gone that long unanswered since the last one. Any other value is refused `delivery.escalateAfter-invalid`. Without it every chat target gets the question at once, as before. [Messaging Channels](skilled-bot-execution/references/messaging-channels.md#escalation-to-more-chats) covers the holders and the answered note.
+
+`quietHours` and `repeatWindow` are optional beside `targets`:
+
+```yaml
+delivery: {targets: [desktop], quietHours: {from: "22:00", to: "07:00", timeZone: Europe/Amsterdam}, repeatWindow: 2h}
+```
+
+`quietHours` holds a completed-run notice from `from` inclusive to `to` exclusive. The window may cross midnight. `timeZone` is an optional IANA time zone. The host time zone counts when you leave it out. `repeatWindow` is a whole number of minutes or hours from `1m` to `24h`.
+
+- A bad window is refused `delivery.quietHours-invalid`.
+- A bad zone is refused `delivery.timeZone-invalid`.
+- A bad repeat duration is refused `delivery.repeatWindow-invalid`.
+
+Only completed-run notices to declared targets use these windows. Questions, approvals, failed runs and replies to a person pass both windows. A reply is never counted as a repeat.
+
+A held notice keeps its delivery entries `queued`. The first delivery pass at or after the window end sends it. A pass inside the window holds it again. No new periodic job runs. The notice waits when no delivery pass runs.
+
+The hold is a marker file named by the run id under the identity state root. It holds no settings. Each release pass reads the run record for the bot id and the current `BOT.md` for the windows. A run record that is gone loses its marker, because nothing is left to send. A bot whose `BOT.md` is gone has no window in force, so its notice sends and loses its marker. A `BOT.md` that does not parse keeps its marker, and the notice waits.
+
+The repeat window sends the same news once. The same news means the same bot id, outcome word, exit reason and pull request URL. A kept-worktree line does not make two notices different. The notice carries no text of the answer, so different answers still count as the same news. The later entry reads `not-attempted` with evidence `repeat-window`.
 
 A failed run tells its declared targets only when it is the first failure in a row. A second failure in a row sends nothing to them, and the fatigue stop raises its own item instead. section 5.7 covers the streak.
 

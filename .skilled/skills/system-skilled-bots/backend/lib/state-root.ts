@@ -568,6 +568,16 @@ export function deliveryClaimFolder(stateRoot: string, identity: string): string
   return join(identityStatePaths(stateRoot, identity).base, 'deliveries');
 }
 
+/** The folder that keeps completed-run notices until their quiet window ends. Creates nothing. */
+export function deliveryHoldFolder(stateRoot: string, identity: string): string {
+  return join(deliveryClaimFolder(stateRoot, identity), 'held');
+}
+
+/** The recent-notice file of one bot. Throws `bot-id-invalid` on an unsafe id. Creates nothing. */
+export function deliveryRecentFile(stateRoot: string, identity: string, botId: string): string {
+  return join(deliveryClaimFolder(stateRoot, identity), 'recent', `${segmentOrThrow('bot-id', botId)}.json`);
+}
+
 /**
  * The hashes of the definition and the repository config an operator last
  * approved for one bot's unattended runs. Throws `bot-id-invalid` on an unsafe id.

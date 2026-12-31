@@ -1,7 +1,7 @@
 ---
 title: "skilled-bot-execution: Manual Testing Playbook"
 description: "Operator index for the skilled-bot-execution mode: running, queueing and draining a bot, answering its questions, chatting with it, linking a channel, and what a run can reach."
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # skilled-bot-execution: Manual Testing Playbook
@@ -155,9 +155,9 @@ Expected signals: the new inbox request has the same id as the quarantined reque
 
 ---
 
-## 8. WORKTREE AND DELIVERY (`BOT-016..BOT-017`, `BOT-200`)
+## 8. WORKTREE AND DELIVERY (`BOT-016..BOT-017`, `BOT-200`, `BOT-362`)
 
-Three scenarios on where a run works and how it tells the operator it finished. BOT-200 checks the notice sent when a failure reaches the fatigue threshold.
+Four scenarios on where a run works and how it tells the operator it finished. BOT-200 checks the notice sent when a failure reaches the fatigue threshold. BOT-362 checks a notice held in quiet hours and the same news told once.
 
 ### BOT-016 | A worktree bot runs in its own tree and the clean tree is removed
 
@@ -197,6 +197,19 @@ Expected signals: two failure notices are recorded, the second reaches `desktop:
 
 #### Test Execution
 > **Feature File:** [BOT-200](worktree-and-delivery/fatigue-stop-notice.md)
+
+### BOT-362 | Quiet hours hold a notice and a repeat window tells the same news once
+
+#### Description
+Verify a completed notice waits inside its quiet window, goes out with the first pass after it and is not sent again for the same news.
+
+#### Scenario Contract
+Prompt: `Hold my completed notice until morning and send the same news only once.`
+
+Expected signals: the first entry stays `queued` beside one marker named by the run id, the drain gives it a queue key and removes the marker, and the second run reads `not-attempted` with evidence `repeat-window`.
+
+#### Test Execution
+> **Feature File:** [BOT-362](worktree-and-delivery/quiet-hours-and-repeat-window.md)
 
 ---
 
@@ -1114,7 +1127,7 @@ The runtime's automated suites cover the same behavior with stubbed hosts.
 | `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/queued-run.vitest.ts` | Render at dispatch and the cleared-message fallback | BOT-117 |
 | `.skilled/skills/system-skilled-bots/backend/tests/injection-scan.vitest.ts` | The injection rules, the warning on the request and the record, and the `runs show` line | BOT-180 |
 | `.skilled/skills/system-skilled-bots/backend/tests/answer.vitest.ts` | Requeueing a quarantined resume under the same id | BOT-197 |
-| `.skilled/skills/system-skilled-bots/backend/tests/delivery.vitest.ts` | The fatigue-threshold notice to a failure target | BOT-200 |
+| `.skilled/skills/system-skilled-bots/backend/tests/delivery.vitest.ts` | The fatigue-threshold notice to a failure target, quiet hours and the repeat window | BOT-200, BOT-362 |
 | `.skilled/skills/system-skilled-bots/backend/tests/cli-steer.vitest.ts` | Accepted and refused steers through the CLI | BOT-218 |
 | `.skilled/skills/system-skilled-bots/backend/tests/steer.vitest.ts` | Live Pi delivery and the fallback queue | BOT-218 |
 | `.skilled/skills/system-skilled-bots/backend/tests/approval-ladder.vitest.ts` | The revoke line and the empty list after it | BOT-221 |
@@ -1201,3 +1214,4 @@ The feature inventory of this mode lives in [`../feature-catalog/feature-catalog
 | BOT-218 | bots steer sends a message to a run in flight | Run Control | [BOT-218](run-control/steer-a-running-bot.md) | [steer-a-running-bot](../feature-catalog/runs/steer-a-running-bot.md) |
 | BOT-221 | bots grants list and revoke show and end a standing grant | Run Control | [BOT-221](run-control/grants-list-and-revoke.md) | [needs-you-answer](../feature-catalog/operator-loop/needs-you-answer.md) |
 | BOT-222 | bots workflow approve approves one workflow file by its hash | Run Control | [BOT-222](run-control/workflow-approve.md) | [queue-drain](../feature-catalog/requests/queue-drain.md) |
+| BOT-362 | Quiet hours hold a notice and a repeat window tells the same news once | Worktree And Delivery | [BOT-362](worktree-and-delivery/quiet-hours-and-repeat-window.md) | [run-delivery](../feature-catalog/operator-loop/run-delivery.md) |

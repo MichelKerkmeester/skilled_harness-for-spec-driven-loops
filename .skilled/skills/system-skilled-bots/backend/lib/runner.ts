@@ -55,7 +55,7 @@ import { approvalKeyOf, approveDefinition, checkApproval, digestOf, driftedFiles
 import { resolveApps, restoreTreeUtcpConfig, UTCP_CONFIG_NAME, writeRunUtcpConfig } from './apps.js';
 import { CHAT_SOURCE } from './conversation.js';
 import { checkBrowser, definitionPath, delegateOf, parseDefinition, readAgentsFile } from './definition.js';
-import { deliverRecord, resolveDeliveryEntries } from './delivery.js';
+import { deliverRecord, releaseHeldNotices, resolveDeliveryEntries } from './delivery.js';
 import { prepareWorktreeDisk } from './disk-space.js';
 import { BROWSER_TOOL_UNSUPPORTED, browserProfileDir, browserToolRefusalForPosture, mintBrowserEgressToken, startRunBrowserForRun } from './browser-run.js';
 import { buildEgressAllowlist, EGRESS_UNAVAILABLE, egressPaths, egressRefusalsFile, mintEgressToken, readEgressRefusalsChecked, revokeEgressToken, sweepEgressTokens, withEgressCredentials } from './egress.js';
@@ -1132,9 +1132,26 @@ function activeTreeEvidence(tree: BotWorktree, postureSource: WorktreeEvidence['
 /**
  * Send a terminal record's queued notices. A delivery failure is the
  * delivery's own outcome, recorded on its entry, and never the run's.
+ * The delivery object carries quietHours and repeatWindow with its targets,
+ * and the escalation time is read from it here.
  */
-function deliverTerminal(input: RunBotInput, stateRoot: string, identity: string, runId: string | null, escalateAfterMs: number | null = null): void {
+function deliverTerminal(
+  input: RunBotInput,
+  stateRoot: string,
+  identity: string,
+  runId: string | null,
+  delivery: Delivery | null = null,
+  replyTarget: string | null = null,
+): void {
   if (runId === null || !existsSync(recordFile(stateRoot, identity, runId))) return;
+  releaseHeldNotices({
+    stateRoot,
+    identity,
+    checkoutRoot: input.checkoutRoot,
+    env: input.env ?? process.env,
+    ...(input.senders !== undefined ? { senders: input.senders } : {}),
+    ...(input.deliveryPlatform !== undefined ? { platform: input.deliveryPlatform } : {}),
+  });
   try {
     deliverRecord({
       stateRoot,
@@ -1142,7 +1159,9 @@ function deliverTerminal(input: RunBotInput, stateRoot: string, identity: string
       runId,
       env: input.env ?? process.env,
       checkoutRoot: input.checkoutRoot,
-      escalateAfterMs,
+      escalateAfterMs: delivery?.mode === 'targets' ? delivery.escalateAfterMs ?? null : null,
+      delivery,
+      replyTarget,
       ...(input.senders !== undefined ? { senders: input.senders } : {}),
       ...(input.deliveryPlatform !== undefined ? { platform: input.deliveryPlatform } : {}),
     });
@@ -2264,7 +2283,14 @@ export async function runBot(input: RunBotInput): Promise<RunOutcome> {
   // record's notices later, so a signalled run's notices are dropped; the record itself says why the run ended.
   if (watch.caught() !== null) return outcome;
   // The terminal record is on disk before the first send starts.
-  deliverTerminal(input, context.stateRoot, context.identity, outcome.runId, definition?.delivery.mode === 'targets' ? definition.delivery.escalateAfterMs ?? null : null);
+  deliverTerminal(
+    input,
+    context.stateRoot,
+    context.identity,
+    outcome.runId,
+    definition?.delivery ?? null,
+    seed.replyTarget ?? null,
+  );
   return outcome;
 }
 

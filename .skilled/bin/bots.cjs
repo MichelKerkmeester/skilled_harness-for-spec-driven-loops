@@ -1694,6 +1694,11 @@ async function drainVerb(rt, checkoutRoot, skilledTree, scheduled, resolveEnv) {
   } else {
     // An empty pass would load the runner and the job environment only to report nothing.
     const context = rt.runner.resolveBotContext({ checkoutRoot, skilledTree, env: resolveEnv });
+    if (context.ok) {
+      // The release rides on the context this pass resolved anyway, before the empty queue returns early.
+      const delivery = await runtimeModule('delivery');
+      delivery.releaseHeldNotices({ stateRoot: context.value.stateRoot, identity: context.value.identity, checkoutRoot, env: resolveEnv });
+    }
     const stateRootModule = context.ok ? await runtimeModule('state-root') : null;
     const host = context.ok && stateRootModule !== null ? stateRootModule.readHostResult(context.value.stateRoot) : null;
     if (host !== null && !host.ok) {
@@ -3380,6 +3385,8 @@ async function listenVerb(rt, ctx, io) {
     let draining = Promise.resolve();
     const drainOwn = () => {
       draining = draining.then(async () => {
+        const delivery = await runtimeModule('delivery');
+        delivery.releaseHeldNotices({ stateRoot, identity, checkoutRoot, env: io.env });
         const report = await queue.drainQueue({
           stateRoot,
           identity,
