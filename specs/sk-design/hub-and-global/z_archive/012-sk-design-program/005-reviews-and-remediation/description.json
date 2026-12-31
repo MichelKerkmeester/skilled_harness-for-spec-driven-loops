@@ -1,0 +1,28 @@
+{
+  "level": "2",
+  "specFolder": "sk-design/hub-and-global/z_archive/012-sk-design-program/005-reviews-and-remediation",
+  "description": "The shipped style-database and interface-command work needed independent review before it could be trusted — and the findings needed remediation, not",
+  "keywords": [
+    "shipped",
+    "style-database",
+    "interface-command",
+    "work",
+    "needed",
+    "independent",
+    "review",
+    "trusted",
+    "findings",
+    "remediation"
+  ],
+  "lastUpdated": "2026-12-31T12:42:31.450Z",
+  "specId": "005",
+  "folderSlug": "reviews-and-remediation",
+  "parentChain": [
+    "sk-design",
+    "hub-and-global",
+    "z_archive",
+    "012-sk-design-program"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

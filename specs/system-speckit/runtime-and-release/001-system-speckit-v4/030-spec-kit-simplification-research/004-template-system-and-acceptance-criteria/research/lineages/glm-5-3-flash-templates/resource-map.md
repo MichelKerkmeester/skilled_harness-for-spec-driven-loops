@@ -74,5 +74,5 @@ Emitted from this lineage's deltas (`deltas/iter-*.jsonl`) at synthesis. Lists t
 - 035 siblings 001/002/003/005 (authored-but-Unmet AC tables, Level 2, post-cutoff)
 - specs/mcp-tooling/019-official-obsidian-cli/ (parent goal.md WITH binding :60,75,109 + child goal; Met-row AC sample)
 - specs/system-speckit/033-system-speckit-v4/ (parent WITHOUT goal.md; child 010-goal-file-addon with one)
-- specs/sk-design/hub-and-global/018-sk-design-parent-v2/ + specs/mcp-tooling/013-mcp-obsidian/ (freeform goal.md samples)
+- specs/sk-design/018-sk-design-parent-v2/ + specs/mcp-tooling/013-mcp-obsidian/ (freeform goal.md samples)
 - Corpus censuses: 144 acceptance-criteria.md under specs/; 75 goal.md (15 with ANCHOR:binding); 0 checklist.md; 4340×v2.2 + 32×v1.0 spec.md markers (14 live v1.0)

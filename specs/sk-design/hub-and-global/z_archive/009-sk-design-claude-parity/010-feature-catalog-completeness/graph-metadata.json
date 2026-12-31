@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/010-feature-catalog-completeness",
+  "spec_folder": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/010-feature-catalog-completeness",
+  "parent_id": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "feature catalog completeness",
+      "sk-design feature catalog",
+      "procedure card system catalog",
+      "phase 010",
+      "tasks",
+      "phase 010 implementation summary",
+      "feature catalog completeness summary",
+      "sk-design catalog remediation evidence",
+      "procedure card catalog completeness"
+    ],
+    "key_topics": [
+      "feature",
+      "catalog",
+      "completeness",
+      "sk-design",
+      "procedure",
+      "card",
+      "system",
+      "phase",
+      "tasks",
+      "implementation",
+      "summary",
+      "remediation"
+    ],
+    "importance_tier": "high",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md",
+      ".opencode/skills/sk-design/graph-metadata.json",
+      ".opencode/skills/sk-design/SKILL.md"
+    ],
+    "entities": [],
+    "causal_summary": "Only one of the six `sk-design` packages — `design-md-generator` — has a `featurecatalog/` package (`design-md-generator/featurecatalog/featurecatalog.md`, 7 categories)",
+    "created_at": "2026-07-06T04:35:22.460Z",
+    "last_save_at": "2026-12-31T12:42:32.383Z",
+    "save_lineage": "same_pass",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:c30389b08a2209c970b673b383bbaa7d393b9e8f1e99959713d0bbbf1bc9c212",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "c4623681853db2f0dacf012c82aa5db243c0aa41821e4a639b68169e67eb38e5",
+      "plan.md": "d7b1f679ddfad72da78cc91010b6babd22ff16eb85defd8eb61b00ab7add576d",
+      "tasks.md": "8fe34b8ea3ff4b9efcde2118052df8d9e8baf0018fa1b4faa9b6ba859cacc90b",
+      "implementation-summary.md": "566bbbeb5e9ea4aac0088cd11294c033a58c8958b3e4f4875d9f8089b9e336a9"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

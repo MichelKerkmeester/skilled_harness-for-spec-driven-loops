@@ -1,0 +1,26 @@
+{
+  "level": "2",
+  "specFolder": "sk-design/hub-and-global/z_archive/014-template-conformance/005-design-mcp-open-design/008-manual-testing-playbook",
+  "description": "`.opencode/skills/sk-design/design-mcp-open-design/manual-testing-playbook/` has not been audited against",
+  "keywords": [
+    "opencode",
+    "skills",
+    "sk-design",
+    "design-mcp-open-design",
+    "manual-testing-playbook",
+    "audited",
+    "against"
+  ],
+  "lastUpdated": "2026-12-31T12:42:31.546Z",
+  "specId": "008",
+  "folderSlug": "manual-testing-playbook",
+  "parentChain": [
+    "sk-design",
+    "hub-and-global",
+    "z_archive",
+    "014-template-conformance",
+    "005-design-mcp-open-design"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

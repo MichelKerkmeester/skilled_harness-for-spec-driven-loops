@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/008-design-shared-backbone",
+  "spec_folder": "sk-design/hub-and-global/z_archive/008-design-shared-backbone",
+  "parent_id": null,
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "sk-design shared backbone reconstruction",
+      "design context loading contract",
+      "shared design proof gates",
+      "sk-design benchmark and feature catalog",
+      "shared backbone reconstruction plan",
+      "sk-design context proof plan",
+      "design benchmark evidence plan",
+      "design procedure card plan",
+      "shared backbone reconstruction tasks",
+      "sk-design proof contract tasks",
+      "design benchmark evidence tasks",
+      "shared procedure card tasks"
+    ],
+    "key_topics": [
+      "sk-design",
+      "shared",
+      "backbone",
+      "reconstruction",
+      "design",
+      "context",
+      "loading",
+      "contract",
+      "proof",
+      "gates",
+      "benchmark",
+      "feature"
+    ],
+    "importance_tier": "normal",
+    "status": "draft",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md"
+    ],
+    "entities": [],
+    "causal_summary": "The sk-design family shares a backbone of register, context, proof, transport-boundary, token, procedure, and verification contracts, but this packet was absent from git and memory",
+    "created_at": "2026-07-16T09:11:04.878Z",
+    "last_save_at": "2026-12-31T12:42:32.146Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md"
+    ],
+    "source_fingerprint": "sha256:16daa4bfd6bf99c24c64f84021c48625617e4cdb916b10181bef9ee7cf52d808",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "3fadfc8307edf41b5daf7a38c77d99c115cb25e85462d09273085dc29ef7ee2d",
+      "plan.md": "0a396c1b01c5cd963f17c53bf548cd33ef1cc27937659efbb5b5a56e659980f9",
+      "tasks.md": "4ab80596512aad7444eeffcb202a003c6f4554b44bb6763580b1345c46bb6b86"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

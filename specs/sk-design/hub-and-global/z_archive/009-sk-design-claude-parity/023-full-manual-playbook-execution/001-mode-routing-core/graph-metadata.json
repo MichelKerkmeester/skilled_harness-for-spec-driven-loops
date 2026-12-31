@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/023-full-manual-playbook-execution/001-mode-routing-core",
+  "spec_folder": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/023-full-manual-playbook-execution/001-mode-routing-core",
+  "parent_id": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/023-full-manual-playbook-execution",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "wave 001 mode routing core",
+      "MR-001 MR-002 MR-003 MR-004 MR-006",
+      "mode routing dispatch wave",
+      "wave 001 plan",
+      "mode routing dispatch plan",
+      "tasks",
+      "wave 001 tasks",
+      "implementation",
+      "summary",
+      "wave 001 implementation summary",
+      "mode routing core dispatch summary"
+    ],
+    "key_topics": [
+      "wave",
+      "mode",
+      "routing",
+      "core",
+      "mr-001",
+      "mr-002",
+      "mr-003",
+      "mr-004",
+      "mr-006",
+      "dispatch",
+      "plan",
+      "tasks"
+    ],
+    "importance_tier": "high",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "entities": [],
+    "causal_summary": "The sk-design `manualtestingplaybook`'s `mode-routing` category has never been dispatched for real",
+    "created_at": "2026-07-07T15:09:43.419Z",
+    "last_save_at": "2026-12-31T12:42:32.551Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:59793cc7425a19eb4b1ba5619cf69f7fe47f0fcc903ab29f7fa9e714a51b027b",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "a2e544b127c2f9bd2278e6dbd3932c63b8cd99375c4018910d4aaab3e7e25eaf",
+      "plan.md": "371173062931bfedf52aec476d6599579d6e2938249891e6ada7127ae1877d34",
+      "tasks.md": "13d6ca664626092904ba24b1b44feaf0310c18f82ca4b9ff05cb33c566a4c89e",
+      "implementation-summary.md": "c2a44806e484df5c95dfd07c870e648f153aae78df0491d5866979a77b0933ef"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

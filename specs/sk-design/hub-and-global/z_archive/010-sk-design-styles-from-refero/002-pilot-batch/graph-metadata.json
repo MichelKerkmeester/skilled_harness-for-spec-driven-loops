@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/010-sk-design-styles-from-refero/002-pilot-batch",
+  "spec_folder": "sk-design/hub-and-global/z_archive/010-sk-design-styles-from-refero/002-pilot-batch",
+  "parent_id": "sk-design/hub-and-global/z_archive/010-sk-design-styles-from-refero",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "refero pilot batch",
+      "styles pilot extraction",
+      "50 style go no-go",
+      "refero pilot plan",
+      "styles pilot plan",
+      "go no-go plan",
+      "refero pilot tasks",
+      "styles pilot tasks",
+      "go no-go tasks",
+      "refero pilot summary",
+      "styles pilot status",
+      "go no-go result"
+    ],
+    "key_topics": [
+      "refero",
+      "pilot",
+      "batch",
+      "styles",
+      "extraction",
+      "style",
+      "no-go",
+      "plan",
+      "tasks",
+      "summary",
+      "status",
+      "result"
+    ],
+    "importance_tier": "important",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "entities": [],
+    "causal_summary": "The harness is proven on three styles, but a decision to extract all 1,290 needs evidence at a representative scale: does the output hold across varied styles, how long does it take, and what does the storage footprint look like?",
+    "created_at": "2026-07-18T06:30:48.677Z",
+    "last_save_at": "2026-12-31T12:42:32.700Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:d05a98c535e052a3e6021b4972945b866d848b2c9708ae6c40ed627e5a0a6a71",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "b2828502d5f844f57520c7d324ff68bf6892631148b6922b781080a7eff62550",
+      "plan.md": "c746d21545e8d4c8b6ddcad7266f14a1858f8a7e0922d4efd847e94017e1cd2f",
+      "tasks.md": "712e01caaab1b6773310f45bc380ac79d98337d24dd2d0ccacb9a0e01947364c",
+      "implementation-summary.md": "cb7bd559fbdaa512a34a4597784df9999c4e571d7015111788f801ac35b5011e"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

@@ -7,7 +7,7 @@ importance_tier: "important"
 contextType: "implementation"
 _memory:
   continuity:
-    packet_pointer: "scaffold/002-diagram-review"
+    packet_pointer: "sk-design/diagram/002-diagram-review"
     last_updated_at: "2026-09-11T17:13:04Z"
     last_updated_by: "scaffold"
     recent_action: "Authored the acceptance criteria for this packet"

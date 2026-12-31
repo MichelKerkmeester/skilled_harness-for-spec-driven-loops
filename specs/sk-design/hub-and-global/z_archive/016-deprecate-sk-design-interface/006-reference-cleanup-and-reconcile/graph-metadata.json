@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/016-deprecate-sk-design-interface/006-reference-cleanup-and-reconcile",
+  "spec_folder": "sk-design/hub-and-global/z_archive/016-deprecate-sk-design-interface/006-reference-cleanup-and-reconcile",
+  "parent_id": "sk-design/hub-and-global/z_archive/016-deprecate-sk-design-interface",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "reconcile sk-design references",
+      "sk-design reference cleanup",
+      "reconcile sk-design references plan",
+      "reconcile sk-design references tasks",
+      "reconcile sk-design references summary"
+    ],
+    "key_topics": [
+      "reconcile",
+      "sk-design",
+      "references",
+      "reference",
+      "cleanup",
+      "plan",
+      "tasks",
+      "summary",
+      "phase",
+      "reconciles",
+      "every",
+      "live"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md",
+      ".opencode/skills/README.txt"
+    ],
+    "entities": [],
+    "causal_summary": "Phase 006 reconciles every live cross-skill contract that named the deleted sk-design hub — advisor graph identity + edges, command bridges, advisor/contract tests, and cross-skill docs — reframing the retired judgment capability as out-of-scope rather than falsely repointing it at the surviving extraction leaf, and records the documented-residual set left to main-side regeneration.",
+    "created_at": "2026-08-19T11:26:00.779Z",
+    "last_save_at": "2026-12-31T12:42:34.320Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:495f3fe8ccceb8b24d4c22b5c6a0f79667010262f67bf01f6bd47a327e496374",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "a1431c129e7b61d282f500cd8587e5d9e52839fae3c0aeac2c1f3d5f90f4ca23",
+      "plan.md": "0138f6aa37dfc21368cd65b54ed70109d88c0d8d1e03a163cc22c57d946f2f9a",
+      "tasks.md": "686864a571b6365b7099235e5f34d0332742c9cd4204fe2fd7d4db47b31ace66",
+      "implementation-summary.md": "8675733fd45b80d2e762e24bd43df7fa464cb8cc37d85b69f3d87a256e917f56"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

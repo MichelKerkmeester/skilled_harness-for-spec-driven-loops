@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/016-deprecate-sk-design-interface/002-extract-md-generator-and-styles",
+  "spec_folder": "sk-design/hub-and-global/z_archive/016-deprecate-sk-design-interface/002-extract-md-generator-and-styles",
+  "parent_id": "sk-design/hub-and-global/z_archive/016-deprecate-sk-design-interface",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "extract md-generator standalone",
+      "git mv sk-design-md-generator",
+      "extract md-generator plan",
+      "extract md-generator tasks",
+      "extract md-generator summary"
+    ],
+    "key_topics": [
+      "extract",
+      "md-generator",
+      "standalone",
+      "git",
+      "sk-design-md-generator",
+      "plan",
+      "tasks",
+      "summary",
+      "phase",
+      "moves",
+      "tracked",
+      "styles"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "entities": [],
+    "causal_summary": "Phase 002 moves sk-design-md-generator (120 tracked) and styles (7,812 tracked) out of the doomed hub into a new top-level skill root via directory git mv, preserving build artifacts and the style corpus, leaving a transiently unwired tree that phase 003 repairs.",
+    "created_at": "2026-08-19T05:03:10.568Z",
+    "last_save_at": "2026-12-31T12:42:34.295Z",
+    "save_lineage": "same_pass",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:e2b3d236c27a036eec291b0056c5703f8689a936e8f0c5cba9f6ab5033ec5009",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "0d70457d1c84e36f56d687a90b894a7da434e41bb5b3e6f29d08a2434f098e36",
+      "plan.md": "221d0516cfb3d588fff84cb69086bfc022f4fe4f4b22594a5601d5aa8cafebb6",
+      "tasks.md": "2ea6f94c74276bba5140859ad739769526e5ad6da18eb6604048e4f13906ef76",
+      "implementation-summary.md": "783a0389a4c23b716f40aa84d79d21f1deb89a7522888f45874bf50ca8325406"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

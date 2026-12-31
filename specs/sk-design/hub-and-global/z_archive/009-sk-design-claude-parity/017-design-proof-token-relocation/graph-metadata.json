@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/017-design-proof-token-relocation",
+  "spec_folder": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/017-design-proof-token-relocation",
+  "parent_id": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "design proof token relocation",
+      "phase 017 sk-design references",
+      "sk-design shared folder consolidation",
+      "phase 017 plan",
+      "design proof token relocation plan",
+      "tasks",
+      "phase 017 tasks",
+      "implementation",
+      "summary",
+      "phase 017 implementation summary",
+      "design proof token relocation summary"
+    ],
+    "key_topics": [
+      "design",
+      "proof",
+      "token",
+      "relocation",
+      "phase",
+      "sk-design",
+      "references",
+      "shared",
+      "folder",
+      "consolidation",
+      "plan",
+      "tasks"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md",
+      ".opencode/skills/sk-design/hub-router.json"
+    ],
+    "entities": [],
+    "causal_summary": "`sk-design`'s hub root had a `references/` folder containing exactly one file, `designprooftoken.md`, while every other cross-cutting design doc (`antislopprinciples.md`, `cognitivelaws.md`, `designtokenvocabulary.md`, etc.) already lives directly in `shared/`",
+    "created_at": "2026-07-07T04:26:23.402Z",
+    "last_save_at": "2026-12-31T12:42:32.450Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:bc3355b29d5b69dc10740c030c5d6d4766dc640d282a1ec684881c309d5a9a5a",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "4fdeb8cf23c2de3f5c6be639fc9004f0c9a377daf017e5ec5164c948a760ebec",
+      "plan.md": "7f596acdd1dedb8497474f879224c2f13c406969cecd0e0f59ef519591858849",
+      "tasks.md": "0aba1015b0b809304bcea8fbfe909f9d8e5892b66c1c7904080117c2cb7fc096",
+      "implementation-summary.md": "a66a033d031f41cd731cc12369079396ba58dd7956766fa6f13772a8736068f2"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

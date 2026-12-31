@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/012-sk-design-program/003-interface-commands/004-interface-command-research-refactor",
+  "spec_folder": "sk-design/hub-and-global/z_archive/012-sk-design-program/003-interface-commands/004-interface-command-research-refactor",
+  "parent_id": "sk-design/hub-and-global/z_archive/012-sk-design-program/003-interface-commands",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "interface command research refactor",
+      "design command deep research sol-fast opus",
+      "sk-design interface commands useful tested benchmarked",
+      "interface command refactor plan",
+      "thin router create-command alignment plan",
+      "design command research refactor plan",
+      "interface command refactor tasks",
+      "thin router refactor task ledger",
+      "design command research tasks",
+      "interface command refactor done",
+      "thin router create-command aligned summary",
+      "design command benchmark scorecard"
+    ],
+    "key_topics": [
+      "interface",
+      "command",
+      "research",
+      "refactor",
+      "design",
+      "deep",
+      "sol-fast",
+      "opus",
+      "sk-design",
+      "commands",
+      "useful",
+      "tested"
+    ],
+    "importance_tier": "important",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md",
+      "research/research.md"
+    ],
+    "entities": [],
+    "causal_summary": "Evidence-based deep research (web-enabled, mixed GPT-5.6-SOL-fast + Opus-4.8-max executors) into how leading tools structure design/UI commands, then refactor or re-author the five /interface:* commands to be genuinely useful, tested, and benchmarked — hard-aligned with the sk-doc create-command standard.",
+    "created_at": "2026-07-22T04:45:48.388Z",
+    "last_save_at": "2026-12-31T12:42:33.077Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md",
+      "research/research.md"
+    ],
+    "source_fingerprint": "sha256:ecc5d3c7ce463ffd0dcbc106207f516e92f32620fbd510c19e8dd29d8c72912c",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "3d595251b21bc08397511251faa1644e0872a8e88173d0f26f501ed7873953ee",
+      "plan.md": "94a592fb083ba10b762c3ffa1af11ceb34fc3cf7746d7437e939fb59a85fd072",
+      "tasks.md": "d95abd59387a05097891502b47f485750ba3a37d6cc50a9ff68b099577f7be06",
+      "implementation-summary.md": "1d767ce3b3634e33187672bde92e64f2bcc75091307481e916441c9be9eaa53e",
+      "research/research.md": "510a7ed66cb0e25cc26cc71040262c7bcb8308d7c4ca8d02e4ddab8e0225c4df"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

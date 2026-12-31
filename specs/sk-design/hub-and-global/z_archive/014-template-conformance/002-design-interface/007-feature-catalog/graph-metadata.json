@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/014-template-conformance/002-design-interface/007-feature-catalog",
+  "spec_folder": "sk-design/hub-and-global/z_archive/014-template-conformance/002-design-interface/007-feature-catalog",
+  "parent_id": "sk-design/hub-and-global/z_archive/014-template-conformance/002-design-interface",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "design-interface feature-catalog conformance",
+      "feature catalog template audit",
+      "feature-catalog plan",
+      "feature-catalog tasks",
+      "feature-catalog implementation summary"
+    ],
+    "key_topics": [
+      "design-interface",
+      "feature-catalog",
+      "conformance",
+      "feature",
+      "catalog",
+      "template",
+      "audit",
+      "plan",
+      "tasks",
+      "implementation",
+      "summary",
+      "kebab-case"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md",
+      "feature-catalog/feature-catalog.md"
+    ],
+    "entities": [],
+    "causal_summary": "`feature-catalog/` has 5 kebab-case category directories with no numeric prefix (`adaptation-and-data/`, `aesthetic-direction-process/`, `delivery-gates/`, `procedure-cards/`, `token-system/`) holding 11 feature files, plus the root `feature-catalog.md` (`lastupdated: \"2026-07-06\"` present)",
+    "created_at": "2026-07-27T14:56:08.741Z",
+    "last_save_at": "2026-12-31T12:42:33.896Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:395a210028dcc670d3f1f0ab33359123526e218aeb3318d09ddf085ad203dcf6",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "af77ea4e3d527ef7f70187603837630c8f2ecdd4477933cbfa2b063159d9c7e3",
+      "plan.md": "6bddd56fb30b0cd25ae0d4b881f06fda35bc6da28079a019c24a1c52e48356bd",
+      "tasks.md": "ac678741b2ef8e1636f2d8ff3dd0130583e6de9b01dcd771d27188ad1a46b9cf",
+      "implementation-summary.md": "db812497d3f9dd0dd149081fa528292c1a7797ad90e74e5aa4879e1c7e396cf9"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

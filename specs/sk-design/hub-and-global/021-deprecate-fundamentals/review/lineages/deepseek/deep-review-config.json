@@ -1,5 +1,5 @@
 {
-  "topic": "Review: specs/sk-design/hub-and-global/021-deprecate-fundamentals",
+  "topic": "Review: specs/sk-design/021-deprecate-fundamentals",
   "sessionId": "fanout-deepseek-1793872885543-931fzb",
   "parentSessionId": null,
   "lineageMode": "new",
@@ -17,7 +17,7 @@
   "maxToolCallsPerIteration": 12,
   "maxMinutesPerIteration": 10,
   "progressiveSynthesis": false,
-  "specFolder": "specs/sk-design/hub-and-global/021-deprecate-fundamentals",
+  "specFolder": "specs/sk-design/021-deprecate-fundamentals",
   "createdAt": "2026-11-05T10:09:34Z",
   "status": "complete",
   "releaseReadinessState": "in-progress",
@@ -31,7 +31,7 @@
     "timeoutSeconds": 900
   },
   "mode": "review",
-  "reviewTarget": "specs/sk-design/hub-and-global/021-deprecate-fundamentals",
+  "reviewTarget": "specs/sk-design/021-deprecate-fundamentals",
   "reviewTargetType": "spec-folder",
   "reviewDimensions": [
     "correctness",
@@ -141,5 +141,5 @@
   "resource_map": {
     "emit": true
   },
-  "fanout_lineage_artifact_dir": "/Users/michelkerkmeester/worktrees/public/316-deprecate-design-fundamentals/specs/sk-design/hub-and-global/021-deprecate-fundamentals/review/lineages/deepseek"
+  "fanout_lineage_artifact_dir": "/Users/michelkerkmeester/worktrees/public/316-deprecate-design-fundamentals/specs/sk-design/021-deprecate-fundamentals/review/lineages/deepseek"
 }

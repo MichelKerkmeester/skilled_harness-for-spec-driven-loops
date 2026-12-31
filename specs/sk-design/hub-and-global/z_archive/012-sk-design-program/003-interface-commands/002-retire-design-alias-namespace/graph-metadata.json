@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/012-sk-design-program/003-interface-commands/002-retire-design-alias-namespace",
+  "spec_folder": "sk-design/hub-and-global/z_archive/012-sk-design-program/003-interface-commands/002-retire-design-alias-namespace",
+  "parent_id": "sk-design/hub-and-global/z_archive/012-sk-design-program/003-interface-commands",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "retire design aliases",
+      "interface command surface",
+      "command namespace dedup",
+      "retire design aliases plan",
+      "interface surface rekey",
+      "command dedup plan",
+      "retire design aliases tasks",
+      "interface rekey tasks",
+      "command dedup tasks",
+      "retire design aliases summary",
+      "interface surface dedup",
+      "command namespace retirement"
+    ],
+    "key_topics": [
+      "retire",
+      "design",
+      "aliases",
+      "interface",
+      "command",
+      "surface",
+      "namespace",
+      "dedup",
+      "plan",
+      "rekey",
+      "tasks",
+      "summary"
+    ],
+    "importance_tier": "important",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md",
+      ".opencode/skills/sk-design/command-metadata.json",
+      ".opencode/skills/sk-design/hub-router.json",
+      ".opencode/skills/sk-design/mode-registry.json",
+      ".opencode/skills/sk-design/SKILL.md"
+    ],
+    "entities": [],
+    "causal_summary": "Phase 004 shipped the five `/interface:` creation commands but kept a full `/design:` alias layer for backward compatibility: five thin alias wrappers under `.opencode/commands/design/`, fifteen alias assets, `canonicalCommand` + `compatibilityAliases` fields across the command registries, and alias-reconciliation machinery in the surface checker",
+    "created_at": "2026-07-20T18:20:43.509Z",
+    "last_save_at": "2026-12-31T12:42:33.018Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:571708949fd24769b2bc8e26e97d629f94643fa853361aed64f771ff92dac8b0",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "5a5ca9ecc5462067780dfc8c8c33df490734926cee773d2e64685d86e2c3ac10",
+      "plan.md": "64c61da6a0bff32b8f5b297cfa1d478cdf61ff02135bf822c2f47a28d995b38f",
+      "tasks.md": "69ff8c906d0b77e95f65168a397c92c57370e885edcf227b89885fca54eec80d",
+      "implementation-summary.md": "25485b85ba5c273c900fa81668b2616dd752e2ede8b59a9e1c3433461fb3d284"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/016-deprecate-sk-design-interface/005-delete-hub-and-interface-commands",
+  "spec_folder": "sk-design/hub-and-global/z_archive/016-deprecate-sk-design-interface/005-delete-hub-and-interface-commands",
+  "parent_id": "sk-design/hub-and-global/z_archive/016-deprecate-sk-design-interface",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "delete sk-design hub",
+      "remove interface commands",
+      "delete sk-design hub plan",
+      "delete sk-design hub tasks",
+      "delete sk-design hub summary"
+    ],
+    "key_topics": [
+      "delete",
+      "sk-design",
+      "hub",
+      "remove",
+      "interface",
+      "commands",
+      "plan",
+      "tasks",
+      "summary",
+      "phase",
+      "deletes",
+      "judgment"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "entities": [],
+    "causal_summary": "Phase 005 deletes the sk-design judgment hub (.opencode/skills/sk-design/) and the /interface command namespace (.opencode/commands/interface/) after the extraction survivor is proven detached and green, honoring the extraction-before-deletion invariant.",
+    "created_at": "2026-08-19T11:26:00.465Z",
+    "last_save_at": "2026-12-31T12:42:34.314Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:48ed04c439b69dc63b19415ebcc43321c3cc8b033e598232e92f81c39ad4d2c4",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "79e42d72de880bd105c1c94c5c0ceec3dcba0c2e1d1bab55a2c60346f3baa86d",
+      "plan.md": "178dd373b7f0ddbc1b75b9affecf730ab31c90e4633d70a0ac32bb310c7a48ed",
+      "tasks.md": "b41d532adbd35c866357d4d8bd4e50730dfc97843c8c1b7278b2e684d2501e43",
+      "implementation-summary.md": "79a133cb9d02d7cd1a4d0754bf03a68a6cdd9ab5348e6ef0a76755e07dd56892"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

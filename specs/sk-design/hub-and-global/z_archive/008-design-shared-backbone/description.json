@@ -1,0 +1,30 @@
+{
+  "level": "2",
+  "specFolder": "sk-design/hub-and-global/z_archive/008-design-shared-backbone",
+  "description": "The sk-design family shares a backbone of register, context, proof, transport-boundary, token, procedure, and verification contracts, but this packet",
+  "keywords": [
+    "sk-design",
+    "family",
+    "shares",
+    "backbone",
+    "register",
+    "context",
+    "proof",
+    "transport-boundary",
+    "token",
+    "procedure",
+    "verification",
+    "contracts",
+    "packet"
+  ],
+  "lastUpdated": "2026-12-31T12:42:31.262Z",
+  "specId": "008",
+  "folderSlug": "design-shared-backbone",
+  "parentChain": [
+    "sk-design",
+    "hub-and-global",
+    "z_archive"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

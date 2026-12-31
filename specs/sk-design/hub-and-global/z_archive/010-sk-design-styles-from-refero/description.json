@@ -1,0 +1,31 @@
+{
+  "level": "2",
+  "specFolder": "sk-design/hub-and-global/z_archive/010-sk-design-styles-from-refero",
+  "description": "`sk-design` holds exactly one extracted design reference (`.opencode/skills/sk-design/styles/cursor/`), captured by hand from a styles.refero.design",
+  "keywords": [
+    "sk-design",
+    "holds",
+    "exactly",
+    "one",
+    "extracted",
+    "design",
+    "reference",
+    "opencode",
+    "skills",
+    "styles",
+    "cursor",
+    "captured",
+    "hand",
+    "refero"
+  ],
+  "lastUpdated": "2026-12-31T12:42:31.352Z",
+  "specId": "010",
+  "folderSlug": "sk-design-styles-from-refero",
+  "parentChain": [
+    "sk-design",
+    "hub-and-global",
+    "z_archive"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

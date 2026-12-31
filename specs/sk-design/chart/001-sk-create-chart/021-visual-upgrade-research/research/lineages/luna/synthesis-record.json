@@ -13,6 +13,6 @@
   "stopReason": "maxIterationsReached",
   "status": "complete",
   "terminal": true,
-  "artifactDir": "specs/sk-design/chart/001-sk-create-chart/021-visual-upgrade-research/research/lineages/luna",
+  "artifactDir": "specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/021-visual-upgrade-research/research/lineages/luna",
   "timestamp": "2026-09-08T16:21:27Z"
 }

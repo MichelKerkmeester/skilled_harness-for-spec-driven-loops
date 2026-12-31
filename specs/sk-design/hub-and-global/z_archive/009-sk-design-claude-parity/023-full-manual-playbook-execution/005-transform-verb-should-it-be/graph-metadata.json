@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/023-full-manual-playbook-execution/005-transform-verb-should-it-be",
+  "spec_folder": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/023-full-manual-playbook-execution/005-transform-verb-should-it-be",
+  "parent_id": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/023-full-manual-playbook-execution",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "wave 005 transform verb should it be",
+      "TV-002 TV-003 TV-004 dispatch results",
+      "should it be audit routing",
+      "clarify alias only foundations excluded aliases",
+      "wave 005 plan",
+      "should it be dispatch plan",
+      "tasks",
+      "wave 005 tasks",
+      "implementation",
+      "summary",
+      "wave 005 implementation summary",
+      "transform verb should it be summary"
+    ],
+    "key_topics": [
+      "wave",
+      "transform",
+      "verb",
+      "tv-002",
+      "tv-003",
+      "tv-004",
+      "dispatch",
+      "results",
+      "audit",
+      "routing",
+      "clarify",
+      "alias"
+    ],
+    "importance_tier": "high",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md",
+      "dispatch-log.md"
+    ],
+    "entities": [],
+    "causal_summary": "The sk-design manual-testing-playbook category `transform-verb-framing` has three scenario files (`should-it-be-audit.md`, `clarify-alias-only.md`, `foundations-excluded-aliases.md`) that assert precise routing contracts for `transformVerbRouting` in `mode-registry.json`: \"should it be\"-framed transform verbs must resolve to `audit`; `clarify` must resolve to `interface` (as an alias-only entry excluded from command projection parity); and `typeset`/`colorize` must never resolve to `foundations` solely by themselves",
+    "created_at": "2026-07-07T15:08:39.400Z",
+    "last_save_at": "2026-12-31T12:42:32.623Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:c8f6136f3639c1fb6e2608548b7d5e1a6e29277a8c82566c22059477789bf8b6",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "85374236bf332a890cdd630e710ac6e07eb1f9b7a49e22ad534be7fdb5e66365",
+      "plan.md": "8bbb8eaa52f45be30e6b5d1030cd9edc086909b1405a821dda73f6a54f93a816",
+      "tasks.md": "e794711edd9e8e9ee72d07214ad0d4d327f80afbe20c6e21f88bea9340c50f3f",
+      "implementation-summary.md": "43794d0d0c1e3e56fc068777edde62444e439ec6266aedf58987b75bbb46569d"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

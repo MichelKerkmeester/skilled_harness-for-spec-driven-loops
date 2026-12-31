@@ -49,7 +49,7 @@ A four-iteration deep review of `sk-design-diagram` with a verdict: CONDITIONAL,
 
 ### Phase 2: diagram-review
 
-Beyond that defect, `../synthesis.md` records the same document-versus-tree pattern as the chart packet and more of it: the 4px grid exemption list closed in the document and open in the checker, a presentation that loads a YAML that does not exist, a declared version the changelog stops short of, and series colours below the gate the style guide says they clear.
+Beyond that defect, `specs/sk-design/chart/002-chart-review/synthesis.md` records the same document-versus-tree pattern as the chart packet and more of it: the 4px grid exemption list closed in the document and open in the checker, a presentation that loads a YAML that does not exist, a declared version the changelog stops short of, and series colours below the gate the style guide says they clear.
 
 ### Files Changed
 
@@ -57,7 +57,7 @@ Beyond that defect, `../synthesis.md` records the same document-versus-tree patt
 |------|--------|---------|
 | `review/lineages/deepseek/iterations/iteration-001.md` to `iteration-004.md` | Created (by the loop) | The four review iterations |
 | `review/orchestration-summary.json` | Created (by the runner) | Run outcome across lineages |
-| `../synthesis.md` | Created | Verified findings and the verdict for both packets |
+| `specs/sk-design/chart/002-chart-review/synthesis.md` | Created | Verified findings and the verdict for both packets |
 <!-- /ANCHOR:what-built -->
 
 ---
@@ -65,7 +65,7 @@ Beyond that defect, `../synthesis.md` records the same document-versus-tree patt
 <!-- ANCHOR:how-delivered -->
 ## How It Was Delivered
 
-Three lineages were launched; only the DeepSeek V4.1 Flash lineage (`review/lineages/deepseek`, `cli-pi`, `reasoningEffort: max`) wrote iteration reports. The GPT-5.6-LUNA lineage wrote only `invocation-metadata.json` and the second DeepSeek lineage (`review/lineages/ds4`) wrote state lines and no reports, so both were dropped. Every P1 was re-opened at the file and line it names before the parent `../synthesis.md` repeats it.
+Three lineages were launched; only the DeepSeek V4.1 Flash lineage (`review/lineages/deepseek`, `cli-pi`, `reasoningEffort: max`) wrote iteration reports. The GPT-5.6-LUNA lineage wrote only `invocation-metadata.json` and the second DeepSeek lineage (`review/lineages/ds4`) wrote state lines and no reports, so both were dropped. Every P1 was re-opened at the file and line it names before the parent `specs/sk-design/chart/002-chart-review/synthesis.md` repeats it.
 <!-- /ANCHOR:how-delivered -->
 
 ---
@@ -87,7 +87,7 @@ Three lineages were launched; only the DeepSeek V4.1 Flash lineage (`review/line
 | Check | Result |
 |-------|--------|
 | Iteration reports present | PASS, `iteration-001.md` to `iteration-004.md` in the DeepSeek lineage |
-| Write-path defect re-opened at its line | PASS, `scripts/apply-design-md.cjs:974` with the mechanism at `:804-805`, recorded in `../synthesis.md` |
+| Write-path defect re-opened at its line | PASS, `scripts/apply-design-md.cjs:974` with the mechanism at `:804-805`, recorded in `specs/sk-design/chart/002-chart-review/synthesis.md` |
 | `review/orchestration-summary.json` | Records `succeeded: 0`, `failed: 1` for the runner's own lineage accounting |
 <!-- /ANCHOR:verification -->
 
@@ -97,7 +97,7 @@ Three lineages were launched; only the DeepSeek V4.1 Flash lineage (`review/line
 ## Known Limitations
 
 1. **One model's reading.** The LUNA and second DeepSeek lineages produced no reports.
-2. **This phase's planning docs were never filled.** `spec.md`, `tasks.md` and `acceptance-criteria.md` still hold the scaffold; the record of the work is the review tree and `../synthesis.md`.
+2. **This phase's planning docs were never filled.** `spec.md`, `tasks.md` and `acceptance-criteria.md` still hold the scaffold; the record of the work is the review tree and `specs/sk-design/chart/002-chart-review/synthesis.md`.
 <!-- /ANCHOR:limitations -->
 
 ---

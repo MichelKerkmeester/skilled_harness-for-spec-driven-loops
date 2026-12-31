@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/014-template-conformance/013-design-command-decomposition-research",
+  "spec_folder": "sk-design/hub-and-global/z_archive/014-template-conformance/013-design-command-decomposition-research",
+  "parent_id": "sk-design/hub-and-global/z_archive/014-template-conformance",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "design command decomposition research",
+      "interface design command split",
+      "sk-design command surface research",
+      "design-interface lane seams",
+      "design command decomposition research plan",
+      "interface design command split plan",
+      "sk-design command surface research plan",
+      "design command decomposition research tasks",
+      "interface design command split tasks",
+      "sk-design command surface research tasks",
+      "design command decomposition research implementation summary",
+      "interface design command split summary"
+    ],
+    "key_topics": [
+      "design",
+      "command",
+      "decomposition",
+      "research",
+      "interface",
+      "split",
+      "sk-design",
+      "surface",
+      "design-interface",
+      "lane",
+      "seams",
+      "plan"
+    ],
+    "importance_tier": "important",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md",
+      "research/lineages/glm/research.md",
+      "research/lineages/composer/research.md",
+      ".opencode/skills/sk-design/mode-registry.json"
+    ],
+    "entities": [],
+    "causal_summary": "`/interface:design` is now one of only two public sk-design commands (with `/interface:design-reference`), after a consolidation that took the hub from 6 modes / 5 commands to 2 workflow modes + 1 transport / 2 commands",
+    "created_at": "2026-07-27T17:50:43.207Z",
+    "last_save_at": "2026-12-31T12:42:34.257Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:f97e70fe73fbfd985b526fc273afaf04c57829370fbed68ed00a66430fc3be68",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "9751a67661212fd3ef19626c8905ce293add95495ca979bc7a1c086242bda147",
+      "plan.md": "2386d484b6e9c3a1ed33fd3f78ed6605155e8b90658379231f184127eedc44c0",
+      "tasks.md": "f6628ef41b55e622fdc15e02818ed2e8b809ca2174122c4ba5b4d557991653ad",
+      "implementation-summary.md": "270e420160b4e18d4ef0b6a0a8e5dd2d7fbf0f7642e9953e05a583c50db3f709"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

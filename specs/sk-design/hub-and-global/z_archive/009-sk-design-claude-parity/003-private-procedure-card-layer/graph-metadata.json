@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/003-private-procedure-card-layer",
+  "spec_folder": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/003-private-procedure-card-layer",
+  "parent_id": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [
+      {
+        "packet_id": "sk-design/009-sk-design-claude-parity/002-parent-hub-compatibility-shell",
+        "reason": "Phase 002 parent hub routing assumptions must be available before Phase 003 procedure-card implementation begins",
+        "source": "manual",
+        "spec_folder": "sk-design/009-sk-design-claude-parity/002-parent-hub-compatibility-shell",
+        "title": "Phase 002 - Parent Hub Compatibility Shell"
+      }
+    ],
+    "supersedes": [],
+    "related_to": [
+      {
+        "packet_id": "sk-design/009-sk-design-claude-parity/001-baseline-ownership-gate",
+        "reason": "Phase 001 establishes ownership boundaries that Phase 003 must preserve",
+        "source": "manual",
+        "spec_folder": "sk-design/009-sk-design-claude-parity/001-baseline-ownership-gate",
+        "title": "Phase 001 - Baseline Ownership Gate"
+      }
+    ]
+  },
+  "derived": {
+    "trigger_phrases": [
+      "private procedure card layer",
+      "procedure-card schema",
+      "mode-local procedure cards",
+      "Claude procedure adaptation",
+      "sk-design procedure routing",
+      "private cards not public skills",
+      "phase 003 plan",
+      "procedure-card implementation plan",
+      "mode-local cards",
+      "source adaptation rules",
+      "phase 003 tasks",
+      "procedure-card tasks"
+    ],
+    "key_topics": [
+      "private",
+      "procedure",
+      "card",
+      "layer",
+      "procedure-card",
+      "schema",
+      "mode-local",
+      "cards",
+      "claude",
+      "adaptation",
+      "sk-design",
+      "routing"
+    ],
+    "importance_tier": "high",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "decision-record.md",
+      "implementation-summary.md",
+      ".opencode/skills/sk-design/graph-metadata.json"
+    ],
+    "entities": [],
+    "causal_summary": "The external Claude procedure set contains useful design-manager behaviors, but exposing those procedures as fourteen public OpenCode skills would fragment the `sk-design` surface and create a taxonomy users did not ask for",
+    "created_at": "2026-07-05T00:00:00.000Z",
+    "last_save_at": "2026-12-31T12:42:32.187Z",
+    "save_lineage": "same_pass",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "decision-record.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:dbf9ed38a805aa56eb605468cd200d670aae8012d754e3e7638456f1307144bc",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "66f0e554064775bdd45e69a5c1e10b05a92d3778d474e4e26769c60a4c8d2e90",
+      "plan.md": "bfe9b8c4ca80421583b02f73e00733fd2094f4b5a05603f31add74d37b0e71c4",
+      "tasks.md": "0bf56183c6c2b7a51fdb1bc8a5abe15b82318deca9176eaa9cdf68dbb1929c41",
+      "decision-record.md": "e4b9e1154346b0416412274b924601992b381aaaf2728ce8f0208db153ee275c",
+      "implementation-summary.md": "b26e8593c18ad850d65b560e8cd76f5c86903e2449e03c726455e4e0705cc55b"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

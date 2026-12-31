@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/012-sk-design-program/001-research/005-gap-remediation-research/003-db-fate",
+  "spec_folder": "sk-design/hub-and-global/z_archive/012-sk-design-program/001-research/005-gap-remediation-research/003-db-fate",
+  "parent_id": "sk-design/hub-and-global/z_archive/012-sk-design-program/001-research/005-gap-remediation-research",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "styles database fate research",
+      "styles sqlite wire in or shelve",
+      "styles db utilization decision",
+      "styles database fate research plan",
+      "styles sqlite wire in or shelve plan",
+      "styles database fate tasks",
+      "styles sqlite wire in or shelve tasks"
+    ],
+    "key_topics": [
+      "styles",
+      "database",
+      "fate",
+      "research",
+      "sqlite",
+      "wire",
+      "shelve",
+      "utilization",
+      "decision",
+      "plan",
+      "tasks",
+      "forced"
+    ],
+    "importance_tier": "important",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md"
+    ],
+    "entities": [],
+    "causal_summary": "Forced 5-iter GPT-5.6-SOL research deciding whether to wire the dormant styles SQLite DB into the default path or formally shelve it in favor of the flat-file engine.",
+    "created_at": "2026-07-21T09:46:41.787Z",
+    "last_save_at": "2026-12-31T12:42:32.837Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md"
+    ],
+    "source_fingerprint": "sha256:d10abbfea644fe57b7c013ce5f670d39ad79b984deba26687451df251bafafbe",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "8ebcadc10b843c11d52fb54f8b971c204150d863abed5ee136d5b4b7318d2a1c",
+      "plan.md": "27849ce8674f9dc7e377857798e0711cb31fc308a5f7ab865b9ee1dc0fa5c720",
+      "tasks.md": "0f5dd08864f8710de0bfc54bd27329c818e38914fcc60d42bf0d2d86f5a51ef4"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

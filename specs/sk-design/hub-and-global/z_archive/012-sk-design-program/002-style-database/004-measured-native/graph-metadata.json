@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/012-sk-design-program/002-style-database/004-measured-native",
+  "spec_folder": "sk-design/hub-and-global/z_archive/012-sk-design-program/002-style-database/004-measured-native",
+  "parent_id": "sk-design/hub-and-global/z_archive/012-sk-design-program/002-style-database",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "measured native experiments roadmap phase 2",
+      "slo crossing entry gate no rust valid outcome",
+      "sqlite-vec ort sidecar bounded rust parse core",
+      "measured native experiments implementation plan",
+      "sk-code 018 shell adapter core shape",
+      "oracle win byte parity promotion gate",
+      "measured native experiments tasks",
+      "entry gate candidate evaluation tasks",
+      "promote or reject no rust tasks",
+      "measured native experiments implementation summary",
+      "planning packet no runtime code shipped",
+      "roadmap phase 2 conditional native"
+    ],
+    "key_topics": [
+      "measured",
+      "native",
+      "experiments",
+      "roadmap",
+      "phase",
+      "slo",
+      "crossing",
+      "entry",
+      "gate",
+      "rust",
+      "valid",
+      "outcome"
+    ],
+    "importance_tier": "important",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "entities": [],
+    "causal_summary": "The 013 research concluded no Rust rewrite now, but reserved a conditional, measured path for later native work",
+    "created_at": "2026-07-20T09:21:23.740Z",
+    "last_save_at": "2026-12-31T12:42:32.886Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:8fca27beef0a2ffafff86665709bae9bd259186d1af8aa61baaedfdad822fac1",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "3e4d59214e4c84dcff0c8044704d2ae0b4ebc1af9484e2479cdfa3874da06267",
+      "plan.md": "cb085ac75ca6fd88f800ae16245fcc0a5637681cc51467d363765b6785e010f8",
+      "tasks.md": "3245f17e7a41c420396f7826778db020dd317f980f77b13a414a6c7745416530",
+      "implementation-summary.md": "1989cbe59ce062badb2282ef299d021dd1427c7c649d8614705610f3e349413d"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

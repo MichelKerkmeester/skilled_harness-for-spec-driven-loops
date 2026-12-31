@@ -1,0 +1,29 @@
+{
+  "level": "2",
+  "specFolder": "sk-design/hub-and-global/z_archive/014-template-conformance/003-design-motion/004-procedures",
+  "description": "`procedures/` holds exactly one file, `interaction-states-pass.md`, which was not part of the 014 program's seed sample",
+  "keywords": [
+    "procedures",
+    "holds",
+    "exactly",
+    "one",
+    "file",
+    "interaction-states-pass",
+    "part",
+    "program",
+    "seed",
+    "sample"
+  ],
+  "lastUpdated": "2026-12-31T12:42:31.491Z",
+  "specId": "004",
+  "folderSlug": "procedures",
+  "parentChain": [
+    "sk-design",
+    "hub-and-global",
+    "z_archive",
+    "014-template-conformance",
+    "003-design-motion"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

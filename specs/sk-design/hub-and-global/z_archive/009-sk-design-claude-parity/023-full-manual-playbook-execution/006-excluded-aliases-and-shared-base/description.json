@@ -1,0 +1,31 @@
+{
+  "level": "2",
+  "specFolder": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/023-full-manual-playbook-execution/006-excluded-aliases-and-shared-base",
+  "description": "The sk-design `manualtestingplaybook` has never been exercised end-to-end against the real `cli-opencode` orchestrator for two specific behavioral",
+  "keywords": [
+    "sk-design",
+    "manualtestingplaybook",
+    "never",
+    "exercised",
+    "end-to-end",
+    "against",
+    "real",
+    "cli-opencode",
+    "orchestrator",
+    "two",
+    "specific",
+    "behavioral"
+  ],
+  "lastUpdated": "2026-12-31T12:42:31.325Z",
+  "specId": "006",
+  "folderSlug": "excluded-aliases-and-shared-base",
+  "parentChain": [
+    "sk-design",
+    "hub-and-global",
+    "z_archive",
+    "009-sk-design-claude-parity",
+    "023-full-manual-playbook-execution"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

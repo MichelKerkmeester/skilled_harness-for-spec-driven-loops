@@ -1,0 +1,32 @@
+{
+  "level": "3",
+  "specFolder": "sk-design/hub-and-global/z_archive/011-sk-design-styles-utilization/008-interface-audit-pilots",
+  "description": "The phase-007 shared context seam defines a neutral `CORPUSCONTEXTPLAN` envelope with common generation, provenance, role, transformation, fallback,",
+  "keywords": [
+    "phase-007",
+    "shared",
+    "context",
+    "seam",
+    "defines",
+    "neutral",
+    "corpuscontextplan",
+    "envelope",
+    "common",
+    "generation",
+    "provenance",
+    "role",
+    "transformation",
+    "fallback"
+  ],
+  "lastUpdated": "2026-12-31T12:42:31.370Z",
+  "specId": "008",
+  "folderSlug": "interface-audit-pilots",
+  "parentChain": [
+    "sk-design",
+    "hub-and-global",
+    "z_archive",
+    "011-sk-design-styles-utilization"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

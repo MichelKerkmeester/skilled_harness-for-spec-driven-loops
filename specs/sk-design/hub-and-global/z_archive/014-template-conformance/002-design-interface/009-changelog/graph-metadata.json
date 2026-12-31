@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/014-template-conformance/002-design-interface/009-changelog",
+  "spec_folder": "sk-design/hub-and-global/z_archive/014-template-conformance/002-design-interface/009-changelog",
+  "parent_id": "sk-design/hub-and-global/z_archive/014-template-conformance/002-design-interface",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "design-interface changelog conformance",
+      "changelog cross-mode contamination",
+      "foundations changelog entry",
+      "changelog plan",
+      "changelog tasks",
+      "changelog implementation summary"
+    ],
+    "key_topics": [
+      "design-interface",
+      "changelog",
+      "conformance",
+      "cross-mode",
+      "contamination",
+      "foundations",
+      "entry",
+      "plan",
+      "tasks",
+      "implementation",
+      "summary",
+      "holds"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "entities": [],
+    "causal_summary": "`changelog/` holds exactly 2 files: `v1.0.0.0.md` (65 lines, titled \"interface v1.0.0.0 - Data-backed and Claude Design parity\", genuinely about `design-interface`) and `v1.0.0.0-foundations.md` (21 lines, titled \"foundations v1.0.0.0 - Initial Release\")",
+    "created_at": "2026-07-27T14:56:09.053Z",
+    "last_save_at": "2026-12-31T12:42:33.912Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:6768e44f16e94748bdbc54827f1943ea9447ee36dbdf401f860aa51ad8939900",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "de0a8d2cd589744e9fd67b571405ee1577e80be98a791db8a1b6928207bb7f34",
+      "plan.md": "92834b78c53fdd73bd6689eee6a2c10b4c7f0660b09c8c865a8000dc15b509ac",
+      "tasks.md": "fb6bf26ff932efd5e1e8fb1cd8ab6085179f5b5dd003a9079d1645773b9fdc86",
+      "implementation-summary.md": "36a00ec5d93b083a57c05bd2c1807b0c95f473cee53aba27515415cc65073288"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

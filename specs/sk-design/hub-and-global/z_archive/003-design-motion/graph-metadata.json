@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/003-design-motion",
+  "spec_folder": "sk-design/hub-and-global/z_archive/003-design-motion",
+  "parent_id": null,
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "sk-design motion reconstruction",
+      "temporal interaction design",
+      "animation choreography mode",
+      "motion reduced motion handoff",
+      "motion reconstruction plan",
+      "temporal interaction plan",
+      "animation choreography workflow",
+      "motion handoff plan",
+      "motion reconstruction tasks",
+      "temporal interaction tasks",
+      "sk-design motion task breakdown",
+      "motion source traceability tasks"
+    ],
+    "key_topics": [
+      "sk-design",
+      "motion",
+      "reconstruction",
+      "temporal",
+      "interaction",
+      "design",
+      "animation",
+      "choreography",
+      "mode",
+      "reduced",
+      "handoff",
+      "plan"
+    ],
+    "importance_tier": "normal",
+    "status": "draft",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md"
+    ],
+    "entities": [],
+    "causal_summary": "The shipped motion mode defines the temporal layer for the sk-design family, but its packet was absent from git and memory",
+    "created_at": "2026-07-16T09:10:50.637Z",
+    "last_save_at": "2026-12-31T12:42:32.102Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md"
+    ],
+    "source_fingerprint": "sha256:753bfebdc8da59c1da3ab4235f7f401a89e0daeb7bdd7d7cb6f36caadad13dae",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "260143fd51afd4aa2bbf97769567b5deb9a0325cec225e63aa98e515fb0940eb",
+      "plan.md": "3695f295959e9add932aa34e95c62841e7e81a12646e29b9a79858cf87708f9a",
+      "tasks.md": "cca87762e7611d25f64a78d01874455468ee22fdab8c72bcb8a8af7f7d88c817"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

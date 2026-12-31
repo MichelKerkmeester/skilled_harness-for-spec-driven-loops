@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/012-sk-design-program/003-interface-commands/001-interface-commands",
+  "spec_folder": "sk-design/hub-and-global/z_archive/012-sk-design-program/003-interface-commands/001-interface-commands",
+  "parent_id": "sk-design/hub-and-global/z_archive/012-sk-design-program/003-interface-commands",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "interface commands implementation",
+      "creation-template commands",
+      "design command rename",
+      "interface commands plan",
+      "interface commands tasks",
+      "interface creation commands complete",
+      "design command compatibility aliases"
+    ],
+    "key_topics": [
+      "interface",
+      "commands",
+      "implementation",
+      "creation-template",
+      "design",
+      "command",
+      "rename",
+      "plan",
+      "tasks",
+      "creation",
+      "complete",
+      "compatibility"
+    ],
+    "importance_tier": "important",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md",
+      ".opencode/skills/sk-design/mode-registry.json",
+      ".opencode/skills/sk-design/command-metadata.json",
+      ".opencode/skills/sk-design/hub-router.json"
+    ],
+    "entities": [],
+    "causal_summary": "The five `/design:` commands are thin routers with no creation scaffolding",
+    "created_at": "2026-07-19T09:44:56.632Z",
+    "last_save_at": "2026-12-31T12:42:32.991Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:61dd41b499721f6fd317926988ff2dae3f0ad2401617d617c13fe27a256a665d",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "ac140f29c8f0f5a068c0ebd2912c6cd337605e786f40728005d48b30316649ef",
+      "plan.md": "f0c956b220c139790b90cedbb6f5220c51c89a640b7793ab9d65193e8cc28d45",
+      "tasks.md": "9eb19840b946cd33dbbb58ac1cb1d0373c39cdc62288c4efac79d04f351803c5",
+      "implementation-summary.md": "3ab7cf7e5908ddd5b8e76a2a2a34b94f1b8dcccef38aa98ec372a44134b1fcba"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

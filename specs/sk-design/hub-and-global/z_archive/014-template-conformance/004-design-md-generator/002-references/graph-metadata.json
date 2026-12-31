@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/014-template-conformance/004-design-md-generator/002-references",
+  "spec_folder": "sk-design/hub-and-global/z_archive/014-template-conformance/004-design-md-generator/002-references",
+  "parent_id": "sk-design/hub-and-global/z_archive/014-template-conformance/004-design-md-generator",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "design-md-generator references conformance",
+      "extraction-workflow importance_tier enum",
+      "vendor DESIGN.md exemplar placement decision",
+      "references plan",
+      "references tasks",
+      "vendor exemplar placement decision",
+      "references examples relocate or exempt",
+      "DESIGN.md exemplar conformance ADR",
+      "references implementation summary"
+    ],
+    "key_topics": [
+      "design-md-generator",
+      "references",
+      "conformance",
+      "extraction-workflow",
+      "enum",
+      "vendor",
+      "design",
+      "exemplar",
+      "placement",
+      "decision",
+      "plan",
+      "tasks"
+    ],
+    "importance_tier": "important",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "decision-record.md",
+      "implementation-summary.md"
+    ],
+    "entities": [],
+    "causal_summary": "`references/` holds 10 flat files plus an `examples/` tree with 4 vendor subdirectories (`linear/`, `stripe/`, `supabase/`, `vercel/`), each carrying `DESIGN.md`, `tokens.json`, and `writing-notes.md`",
+    "created_at": "2026-07-27T15:10:01.534Z",
+    "last_save_at": "2026-12-31T12:42:33.995Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "decision-record.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:0a158419d2943ae8e2ba4e29cdef413bf90a69a05262d7276fae9ea9cd409b7c",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "a8ee1aac90d01554051b316633a136463ee48be019ae8a2a098b15dd7db50e95",
+      "plan.md": "040cdd3437594c131c7df05953e95e81f2961cbc1b8aa7a91a2aa20c0f7f3651",
+      "tasks.md": "286f4f7bf54057aad90e8557c769954864cc3650770243b37461126a6212a641",
+      "decision-record.md": "70349289d54f4e5d81ebbe0c169ce101ff0c148a526a16179e0f90fa966967a3",
+      "implementation-summary.md": "6f76f5800767c51aafab4b142b0af55dedcf224eb88dafed7e8a90044572b5da"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

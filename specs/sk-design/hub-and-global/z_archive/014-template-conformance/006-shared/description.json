@@ -1,0 +1,30 @@
+{
+  "level": "2",
+  "specFolder": "sk-design/hub-and-global/z_archive/014-template-conformance/006-shared",
+  "description": "`shared/` holds cross-packet vocabulary consumed by every sk-design mode (11 root markdown contracts, plus",
+  "keywords": [
+    "shared",
+    "holds",
+    "cross-packet",
+    "vocabulary",
+    "consumed",
+    "every",
+    "sk-design",
+    "mode",
+    "root",
+    "markdown",
+    "contracts",
+    "plus"
+  ],
+  "lastUpdated": "2026-12-31T12:42:31.602Z",
+  "specId": "006",
+  "folderSlug": "shared",
+  "parentChain": [
+    "sk-design",
+    "hub-and-global",
+    "z_archive",
+    "014-template-conformance"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

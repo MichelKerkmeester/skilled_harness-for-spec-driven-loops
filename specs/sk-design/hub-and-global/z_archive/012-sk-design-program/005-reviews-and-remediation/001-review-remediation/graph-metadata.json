@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/012-sk-design-program/005-reviews-and-remediation/001-review-remediation",
+  "spec_folder": "sk-design/hub-and-global/z_archive/012-sk-design-program/005-reviews-and-remediation/001-review-remediation",
+  "parent_id": "sk-design/hub-and-global/z_archive/012-sk-design-program/005-reviews-and-remediation",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "review remediation",
+      "packet 012 findings",
+      "style database hardening",
+      "review remediation plan",
+      "review remediation tasks",
+      "review remediation implementation summary"
+    ],
+    "key_topics": [
+      "review",
+      "remediation",
+      "packet",
+      "findings",
+      "style",
+      "database",
+      "hardening",
+      "plan",
+      "tasks",
+      "implementation",
+      "summary",
+      "gpt-5"
+    ],
+    "importance_tier": "important",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "entities": [],
+    "causal_summary": "The GPT-5.6-SOL deep review over packet 012 stabilized 0 P0, 9 P1, 1 P2",
+    "created_at": "2026-07-19T13:04:50.464Z",
+    "last_save_at": "2026-12-31T12:42:33.465Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:7bab964b4497aaa4e4cc8ba9d8f8f9efa9a83306677c6f0f4ed9d07d128f766e",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "c9021710c661434ff7a6ee0f6368b5ad3f736f42744b3342fa4fdc1ad50926e9",
+      "plan.md": "98e6a22554e18142d99017c5074d83509dc9f809eec1943162bc7f0e845dbd01",
+      "tasks.md": "075abc87cd73dfba75a1ab6118d59f9b405376a6f8eabaeb20cb30c1cee6b745",
+      "implementation-summary.md": "2841980bafc700be6dfefcb033fcf32b2424bdcdf97b9242d202061dff774625"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

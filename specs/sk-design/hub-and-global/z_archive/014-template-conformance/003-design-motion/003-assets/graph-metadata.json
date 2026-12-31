@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/014-template-conformance/003-design-motion/003-assets",
+  "spec_folder": "sk-design/hub-and-global/z_archive/014-template-conformance/003-design-motion/003-assets",
+  "parent_id": "sk-design/hub-and-global/z_archive/014-template-conformance/003-design-motion",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "design-motion assets conformance",
+      "motion assets template audit",
+      "motion fill-in cards conformance",
+      "assets plan",
+      "assets tasks",
+      "assets implementation summary"
+    ],
+    "key_topics": [
+      "design-motion",
+      "assets",
+      "conformance",
+      "motion",
+      "template",
+      "audit",
+      "fill-in",
+      "cards",
+      "plan",
+      "tasks",
+      "implementation",
+      "summary"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "entities": [],
+    "causal_summary": "`assets/` holds 3 files — `animate-presence-checklist.md`, `motion-pattern-cards.md`, `motion-performance-failure-card.md` — none of which was part of the 014 program's seed sample",
+    "created_at": "2026-07-27T14:53:13.315Z",
+    "last_save_at": "2026-12-31T12:42:33.938Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:06c69ed7c77427ad0ee6c06e7770f9a47bb6f4c273c027cdc70ca44cc167ec0a",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "2b117d845fb6bc659395131bd4063d53781ad6102eb0731683fd7b802f1673cf",
+      "plan.md": "07081d7c26d6d4298146d24aa0f9a09148ece40d4c6886860dc1acf170559936",
+      "tasks.md": "03185c68cb84dc2d80d1b27edfc3c917a2b06fa7691fd12f1d75db80c763e1c0",
+      "implementation-summary.md": "565af39acfe495b13069b315f665c6a8ffb4d0ef818e8be3f35b9cf8c509e242"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

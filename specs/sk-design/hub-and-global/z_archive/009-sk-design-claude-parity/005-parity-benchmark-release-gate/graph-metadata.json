@@ -1,0 +1,105 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/005-parity-benchmark-release-gate",
+  "spec_folder": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/005-parity-benchmark-release-gate",
+  "parent_id": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [
+      {
+        "packet_id": "sk-design/009-sk-design-claude-parity/004-mode-packet-refactor",
+        "reason": "Phase 005 benchmarks must run against the refactored mode-packet behavior produced by Phase 004",
+        "source": "manual",
+        "spec_folder": "sk-design/009-sk-design-claude-parity/004-mode-packet-refactor",
+        "title": "Phase 004 - Mode Packet Refactor"
+      }
+    ],
+    "supersedes": [],
+    "related_to": [
+      {
+        "packet_id": "sk-design/009-sk-design-claude-parity/001-baseline-ownership-gate",
+        "reason": "Phase 001 ownership boundaries constrain release-gate evidence and future benchmark artifact writes",
+        "source": "manual",
+        "spec_folder": "sk-design/009-sk-design-claude-parity/001-baseline-ownership-gate",
+        "title": "Phase 001 - Baseline Ownership Gate"
+      },
+      {
+        "packet_id": "sk-design/009-sk-design-claude-parity/002-parent-hub-compatibility-shell",
+        "reason": "Phase 002 parent hub compatibility shell defines routing behavior that release invariants must preserve",
+        "source": "manual",
+        "spec_folder": "sk-design/009-sk-design-claude-parity/002-parent-hub-compatibility-shell",
+        "title": "Phase 002 - Parent Hub Compatibility Shell"
+      },
+      {
+        "packet_id": "sk-design/009-sk-design-claude-parity/003-private-procedure-card-layer",
+        "reason": "Phase 003 private procedure cards are the internal selection layer that Phase 005 proof gates must verify",
+        "source": "manual",
+        "spec_folder": "sk-design/009-sk-design-claude-parity/003-private-procedure-card-layer",
+        "title": "Phase 003 - Private Procedure Card Layer"
+      }
+    ]
+  },
+  "derived": {
+    "trigger_phrases": [
+      "parity benchmark release gate",
+      "Claude Design-like behavior",
+      "sk-design release readiness",
+      "golden prompts",
+      "procedure selection checks",
+      "context manifest proof gates",
+      "anti-slop review",
+      "manual playbook scenarios",
+      "phase 005 plan",
+      "parity benchmark plan",
+      "release gate plan",
+      "golden prompt corpus"
+    ],
+    "key_topics": [
+      "parity",
+      "benchmark",
+      "release",
+      "gate",
+      "claude",
+      "design-like",
+      "behavior",
+      "sk-design",
+      "readiness",
+      "golden",
+      "prompts",
+      "procedure"
+    ],
+    "importance_tier": "high",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "decision-record.md",
+      "implementation-summary.md"
+    ],
+    "entities": [],
+    "causal_summary": "The parity refactor can look correct at the router layer while still failing live design usefulness, procedure selection, proof discipline, anti-slop judgment, accessibility, hierarchy, interaction quality, polish, or md-generator preservation",
+    "created_at": "2026-07-05T00:00:00.000Z",
+    "last_save_at": "2026-12-31T12:42:32.249Z",
+    "save_lineage": "same_pass",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "decision-record.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:0b1b1290297d9f41d53dd00b3841a7981d2cd9df59808a6533969c6fb0cdd473",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "338a8299280244f2b27210909276cc1d62c1948f2f14a7b7dbd0fc2fc4142a96",
+      "plan.md": "d75d0e6283ce58b3b8fb9ee7c7e30783c50aef985a1caf72b21cf7dd64cbedff",
+      "tasks.md": "4bf8b53e3950187c20b3a9688a81a7a43a10f36708561c0a102a7a73f18734d4",
+      "decision-record.md": "fb395b8025f24a2ec3ff748000150338c66c82a2f22b67cadb47531613e5b503",
+      "implementation-summary.md": "6352460f933825fee6a9c1331b0f5dabb405ce7f25855534fc91f6e0e42c930f"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

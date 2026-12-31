@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/014-template-conformance/014-skill-word-cap-relief",
+  "spec_folder": "sk-design/hub-and-global/z_archive/014-template-conformance/014-skill-word-cap-relief",
+  "parent_id": "sk-design/hub-and-global/z_archive/014-template-conformance",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "skill word cap relief",
+      "design-interface SKILL.md word count",
+      "sk-design 5000 word cap",
+      "motion prose relocation",
+      "skill word cap relief plan",
+      "design-interface SKILL.md trim plan",
+      "motion prose relocation plan",
+      "skill word cap relief tasks",
+      "design-interface SKILL.md trim tasks",
+      "skill word cap relief summary",
+      "design-interface SKILL.md word count result",
+      "motion sequence relocation outcome"
+    ],
+    "key_topics": [
+      "skill",
+      "word",
+      "cap",
+      "relief",
+      "design-interface",
+      "count",
+      "sk-design",
+      "motion",
+      "prose",
+      "relocation",
+      "plan",
+      "trim"
+    ],
+    "importance_tier": "important",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md",
+      ".opencode/commands/doctor/scripts/parent-skill-check.cjs"
+    ],
+    "entities": [],
+    "causal_summary": "`design-interface/SKILL.md` measured 4,991 words against the 5,000-word hard cap enforced by `packageskill.py` (`MAXSKILLMDWORDS`) — nine words of headroom",
+    "created_at": "2026-07-27T18:44:01.993Z",
+    "last_save_at": "2026-12-31T12:42:34.265Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:e1d8171db540e54ae45da0e5f594995004ac843935829b1457105401a9282fd7",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "a6c7d064c93e30d62b06feb6ec1f15bceee178dd38145fb500d06fa0b97f957d",
+      "plan.md": "b78ac965c53fd701b27f30f2e0838f78908016809f945d7e9a5e56e837581233",
+      "tasks.md": "015165174740a6ce8dcf452630ba894459f6b24da34d74e518f24a55087896d3",
+      "implementation-summary.md": "8899d26ef1d9a78aad2aed0f1915712d16620813027efa3dc66fd25898fd0238"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

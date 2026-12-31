@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/012-sk-design-program/002-style-database",
+  "spec_folder": "sk-design/hub-and-global/z_archive/012-sk-design-program/002-style-database",
+  "parent_id": "sk-design/hub-and-global/z_archive/012-sk-design-program",
+  "children_ids": [
+    "sk-design/hub-and-global/z_archive/012-sk-design-program/002-style-database/001-style-database",
+    "sk-design/hub-and-global/z_archive/012-sk-design-program/002-style-database/002-foundation",
+    "sk-design/hub-and-global/z_archive/012-sk-design-program/002-style-database/003-js-capabilities",
+    "sk-design/hub-and-global/z_archive/012-sk-design-program/002-style-database/004-measured-native",
+    "sk-design/hub-and-global/z_archive/012-sk-design-program/002-style-database/005-growth",
+    "sk-design/hub-and-global/z_archive/012-sk-design-program/002-style-database/006-library-restructure",
+    "sk-design/hub-and-global/z_archive/012-sk-design-program/002-style-database/007-persistent-db-activation",
+    "sk-design/hub-and-global/z_archive/012-sk-design-program/002-style-database/008-styles-folder-readmes",
+    "sk-design/hub-and-global/z_archive/012-sk-design-program/002-style-database/009-styles-readme-create-readme-alignment",
+    "sk-design/hub-and-global/z_archive/012-sk-design-program/002-style-database/010-manual-testing-playbook-and-db-readme"
+  ],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "sk-design style database phase",
+      "style database build",
+      "styles database evolution",
+      "persistent style database activation"
+    ],
+    "key_topics": [
+      "sk-design",
+      "style",
+      "database",
+      "phase",
+      "styles",
+      "evolution",
+      "persistent",
+      "activation",
+      "library",
+      "began",
+      "13k",
+      "flat"
+    ],
+    "importance_tier": "important",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md"
+    ],
+    "entities": [],
+    "causal_summary": "The style library began as 13k flat files with no indexed query, no semantic retrieval, and no incremental sync — the largest structured dataset in `sk-design` still trapped in flat files",
+    "created_at": "2026-07-22T16:38:24.094Z",
+    "last_save_at": "2026-12-31T12:42:32.856Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md"
+    ],
+    "source_fingerprint": "sha256:1612616c828b276751c3cc8614d0578311e8f1d58ce6989e921250a1df0bd9e9",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "dc03f96d4956dd9be3aec79ec5fcec8beeb89c023e540850e535d8cfc6080944"
+    },
+    "last_active_child_id": "sk-design/hub-and-global/z_archive/012-sk-design-program/002-style-database/001-style-database",
+    "last_active_at": null
+  }
+}

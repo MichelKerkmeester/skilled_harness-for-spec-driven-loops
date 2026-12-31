@@ -1,5 +1,5 @@
 {
-  "corpusHash": "e2b4990baf5fe6d92d2496be4c46d7a36546911e14367768476634846655b4ed",
+  "corpusHash": "0a5ace5e3af94faa8e7ed4688cd64798327134b6d68f827ada06c2f099a0c8bd",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: JSON with sorted keys and a two-space indent of [path, diagnostics row or null, [normalized phrase, raw spelling] pairs in code-unit order] + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 32452,
+  "includedPathCount": 32451,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -14787,6 +14787,7 @@
     "specs/sk-design/chart/002-chart-review/implementation-summary.md",
     "specs/sk-design/chart/002-chart-review/plan.md",
     "specs/sk-design/chart/002-chart-review/spec.md",
+    "specs/sk-design/chart/002-chart-review/synthesis.md",
     "specs/sk-design/chart/002-chart-review/tasks.md",
     "specs/sk-design/diagram/001-sk-design-diagram-upgrade/001-upgrade-research/acceptance-criteria.md",
     "specs/sk-design/diagram/001-sk-design-diagram-upgrade/001-upgrade-research/goal.md",
@@ -14939,8 +14940,6 @@
     "specs/sk-design/hub-and-global/018-sk-design-parent-v2/goal.md",
     "specs/sk-design/hub-and-global/018-sk-design-parent-v2/roadmap.md",
     "specs/sk-design/hub-and-global/018-sk-design-parent-v2/spec.md",
-    "specs/sk-design/hub-and-global/020-chart-and-diagram-review/spec.md",
-    "specs/sk-design/hub-and-global/020-chart-and-diagram-review/synthesis.md",
     "specs/sk-design/hub-and-global/021-deprecate-fundamentals/001-frontend-upgrade/acceptance-criteria.md",
     "specs/sk-design/hub-and-global/021-deprecate-fundamentals/001-frontend-upgrade/implementation-summary.md",
     "specs/sk-design/hub-and-global/021-deprecate-fundamentals/001-frontend-upgrade/plan.md",
@@ -32476,7 +32475,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 3,
-  "manifestHash": "9f796d68645e1f976749e0e2849852a91d260772f5dc120cf66c799f45bef1ef",
+  "manifestHash": "2a78daf1beafe2c50e5dc37fc5b2e2a760ba7c02d56f18f01d349e5db2e10b5b",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
@@ -37820,10 +37819,6 @@
     },
     {
       "path": "specs/sk-design/md-generator/z_archive",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/sk-design/z_archive",
       "reason": "excluded directory"
     },
     {

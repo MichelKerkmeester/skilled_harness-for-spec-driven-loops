@@ -1,11 +1,12 @@
 {
   "level": "sub-track",
   "specFolder": "sk-design/hub-and-global",
-  "description": "Container folder for sk-design/hub-and-global.",
+  "description": "Work on the sk-design hub and on several modes at once: routing, naming, retired modes and the shared style work.",
   "keywords": [
     "hub",
-    "and",
-    "global"
+    "routing",
+    "naming",
+    "fundamentals"
   ],
   "lastUpdated": "2026-12-31T12:20:10.474Z",
   "specId": "sk-design/hub-and-global",

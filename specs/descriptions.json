@@ -22116,18 +22116,6 @@
       "lastUpdated": "2026-11-13T10:04:48.842Z"
     },
     {
-      "specFolder": "sk-design/hub-and-global/020-chart-and-diagram-review",
-      "description": "[One-paragraph problem statement — what needs solving and why]",
-      "keywords": [
-        "one-paragraph",
-        "problem",
-        "statement",
-        "needs",
-        "solving"
-      ],
-      "lastUpdated": "2026-11-13T10:04:48.888Z"
-    },
-    {
       "specFolder": "sk-design/chart/002-chart-review",
       "description": "[What is broken, missing, or inefficient? 2-3 sentences describing the specific pain point.]",
       "keywords": [
@@ -22268,7 +22256,7 @@
       "lastUpdated": "2026-11-13T10:04:48.905Z"
     },
     {
-      "specFolder": "sk-design/z_archive/001-design-foundations",
+      "specFolder": "sk-design/hub-and-global/z_archive/001-design-foundations",
       "description": "The shipped foundations mode defines the static visual system for the sk-design family, but its packet was absent from git and memory",
       "keywords": [
         "shipped",
@@ -22288,7 +22276,7 @@
       "lastUpdated": "2026-11-13T10:04:48.935Z"
     },
     {
-      "specFolder": "sk-design/z_archive/002-design-interface",
+      "specFolder": "sk-design/hub-and-global/z_archive/002-design-interface",
       "description": "The shipped interface mode defines the overall direction for distinctive UI, including visual voice, information architecture, component direction,",
       "keywords": [
         "shipped",
@@ -22308,7 +22296,7 @@
       "lastUpdated": "2026-11-13T10:04:48.936Z"
     },
     {
-      "specFolder": "sk-design/z_archive/003-design-motion",
+      "specFolder": "sk-design/hub-and-global/z_archive/003-design-motion",
       "description": "The shipped motion mode defines the temporal layer for the sk-design family, but its packet was absent from git and memory",
       "keywords": [
         "shipped",
@@ -22327,7 +22315,7 @@
       "lastUpdated": "2026-11-13T10:04:48.937Z"
     },
     {
-      "specFolder": "sk-design/z_archive/004-design-audit",
+      "specFolder": "sk-design/hub-and-global/z_archive/004-design-audit",
       "description": "The shipped `audit` mode is the cross-cutting QA and critique child of the `sk-design` family, but its packet was absent from git and memory",
       "keywords": [
         "shipped",
@@ -22346,7 +22334,7 @@
       "lastUpdated": "2026-11-13T10:04:48.938Z"
     },
     {
-      "specFolder": "sk-design/z_archive/005-design-md-generator",
+      "specFolder": "sk-design/md-generator/z_archive/001-design-md-generator",
       "description": "Design references generated from a live site need to preserve measured CSS values and clearly separate observed facts from interpretation",
       "keywords": [
         "design",
@@ -22367,7 +22355,7 @@
       "lastUpdated": "2026-11-13T10:04:48.939Z"
     },
     {
-      "specFolder": "sk-design/z_archive/006-design-mcp-open-design",
+      "specFolder": "sk-design/hub-and-global/z_archive/006-design-mcp-open-design",
       "description": "The shipped `design-mcp-open-design` transport mode had no packet in git or memory",
       "keywords": [
         "shipped",
@@ -22381,7 +22369,7 @@
       "lastUpdated": "2026-11-13T10:04:48.940Z"
     },
     {
-      "specFolder": "sk-design/z_archive/007-design-hub-routing",
+      "specFolder": "sk-design/hub-and-global/z_archive/007-design-hub-routing",
       "description": "The shipped sk-design hub is the public advisor-routable home for the design family, but its hub-level routing contract was absent from git and memory",
       "keywords": [
         "shipped",
@@ -22402,7 +22390,7 @@
       "lastUpdated": "2026-11-13T10:04:48.941Z"
     },
     {
-      "specFolder": "sk-design/z_archive/008-design-shared-backbone",
+      "specFolder": "sk-design/hub-and-global/z_archive/008-design-shared-backbone",
       "description": "The sk-design family shares a backbone of register, context, proof, transport-boundary, token, procedure, and verification contracts, but this packet",
       "keywords": [
         "sk-design",
@@ -22422,7 +22410,7 @@
       "lastUpdated": "2026-11-13T10:04:48.942Z"
     },
     {
-      "specFolder": "sk-design/z_archive/009-sk-design-claude-parity",
+      "specFolder": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity",
       "description": "The research packet found that `sk-design` already has the right OpenCode-native backbone: one advisor-routable hub, five public modes,",
       "keywords": [
         "research",
@@ -22443,7 +22431,7 @@
       "lastUpdated": "2026-11-13T10:04:49.028Z"
     },
     {
-      "specFolder": "sk-design/z_archive/009-sk-design-claude-parity/001-baseline-ownership-gate",
+      "specFolder": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/001-baseline-ownership-gate",
       "description": "The sk-design parity refactor must not begin while existing or uncommitted `sk-design` changes have unclear ownership",
       "keywords": [
         "sk-design",
@@ -22461,7 +22449,7 @@
       "lastUpdated": "2026-11-13T10:04:48.943Z"
     },
     {
-      "specFolder": "sk-design/z_archive/009-sk-design-claude-parity/002-parent-hub-compatibility-shell",
+      "specFolder": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/002-parent-hub-compatibility-shell",
       "description": "The parent `sk-design` hub needed the feel of a design manager: context first, visible plan, proof expectations, and verifier cadence before mode",
       "keywords": [
         "parent",
@@ -22484,7 +22472,7 @@
       "lastUpdated": "2026-11-13T10:04:48.944Z"
     },
     {
-      "specFolder": "sk-design/z_archive/009-sk-design-claude-parity/003-private-procedure-card-layer",
+      "specFolder": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/003-private-procedure-card-layer",
       "description": "The external Claude procedure set contains useful design-manager behaviors, but exposing those procedures as fourteen public OpenCode skills would",
       "keywords": [
         "external",
@@ -22505,7 +22493,7 @@
       "lastUpdated": "2026-11-13T13:14:09.223Z"
     },
     {
-      "specFolder": "sk-design/z_archive/009-sk-design-claude-parity/004-mode-packet-refactor",
+      "specFolder": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/004-mode-packet-refactor",
       "description": "The five `sk-design` mode packets currently provide the public execution lanes for design work, but they have not yet been refactored to consume the",
       "keywords": [
         "five",
@@ -22525,7 +22513,7 @@
       "lastUpdated": "2026-11-13T13:14:09.425Z"
     },
     {
-      "specFolder": "sk-design/z_archive/009-sk-design-claude-parity/005-parity-benchmark-release-gate",
+      "specFolder": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/005-parity-benchmark-release-gate",
       "description": "The parity refactor can look correct at the router layer while still failing live design usefulness, procedure selection, proof discipline, anti-slop",
       "keywords": [
         "parity",
@@ -22549,7 +22537,7 @@
       "lastUpdated": "2026-11-13T13:14:09.670Z"
     },
     {
-      "specFolder": "sk-design/z_archive/009-sk-design-claude-parity/006-parent-skill-canon-verification",
+      "specFolder": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/006-parent-skill-canon-verification",
       "description": "Phases 001-005 refactored `sk-design` toward Claude Design-like manager behavior while preserving the OpenCode-native parent-hub shape: one advisor",
       "keywords": [
         "phases",
@@ -22571,7 +22559,7 @@
       "lastUpdated": "2026-11-13T10:04:48.950Z"
     },
     {
-      "specFolder": "sk-design/z_archive/009-sk-design-claude-parity/007-procedure-card-template-alignment",
+      "specFolder": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/007-procedure-card-template-alignment",
       "description": "Phase 003 invented a private procedure-card schema (`shared/procedurecardschema.md`) and fourteen cards without checking whether the pattern should",
       "keywords": [
         "phase",
@@ -22591,7 +22579,7 @@
       "lastUpdated": "2026-11-13T13:14:09.672Z"
     },
     {
-      "specFolder": "sk-design/z_archive/009-sk-design-claude-parity/008-smart-routing-optimization",
+      "specFolder": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/008-smart-routing-optimization",
       "description": "The sk-design Lane-C skill-benchmark harness recorded a `CONDITIONAL` verdict at aggregate `69/100` in both the frozen `benchmark/baseline/` run (21",
       "keywords": [
         "sk-design",
@@ -22610,7 +22598,7 @@
       "lastUpdated": "2026-11-13T10:04:48.953Z"
     },
     {
-      "specFolder": "sk-design/z_archive/009-sk-design-claude-parity/009-readme-alignment",
+      "specFolder": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/009-readme-alignment",
       "description": "`sk-design`'s hub `README.md` and its five mode-packet `README.md` files describe a snapshot of the skill that predates Phases 002-005",
       "keywords": [
         "sk-design",
@@ -22628,7 +22616,7 @@
       "lastUpdated": "2026-11-13T10:04:48.954Z"
     },
     {
-      "specFolder": "sk-design/z_archive/009-sk-design-claude-parity/010-feature-catalog-completeness",
+      "specFolder": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/010-feature-catalog-completeness",
       "description": "Only one of the six `sk-design` packages — `design-md-generator` — has a `featurecatalog/` package",
       "keywords": [
         "only",
@@ -22643,7 +22631,7 @@
       "lastUpdated": "2026-11-13T10:04:48.955Z"
     },
     {
-      "specFolder": "sk-design/z_archive/009-sk-design-claude-parity/011-manual-testing-playbook-alignment",
+      "specFolder": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/011-manual-testing-playbook-alignment",
       "description": "The sk-design hub and mode-packet manual testing playbooks did not fully exercise behavior added by earlier parity-refactor work:",
       "keywords": [
         "sk-design",
@@ -22662,7 +22650,7 @@
       "lastUpdated": "2026-11-13T10:04:48.956Z"
     },
     {
-      "specFolder": "sk-design/z_archive/009-sk-design-claude-parity/012-routing-benchmark-rigor",
+      "specFolder": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/012-routing-benchmark-rigor",
       "description": "The Phase 012 packet still described future work as \"Planned / Not Started\" even though a real benchmark run already exists and passed at",
       "keywords": [
         "phase",
@@ -22685,7 +22673,7 @@
       "lastUpdated": "2026-11-13T13:14:09.679Z"
     },
     {
-      "specFolder": "sk-design/z_archive/009-sk-design-claude-parity/013-design-commands-asset-refactor",
+      "specFolder": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/013-design-commands-asset-refactor",
       "description": "The five `/design:` commands (`interface`, `foundations`, `motion`, `audit`, `md-generator`) are currently flat, single-file commands with no",
       "keywords": [
         "five",
@@ -22703,7 +22691,7 @@
       "lastUpdated": "2026-11-13T13:14:09.230Z"
     },
     {
-      "specFolder": "sk-design/z_archive/009-sk-design-claude-parity/014-review-remediation",
+      "specFolder": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/014-review-remediation",
       "description": "The 10-iteration deep review of the sk-design Claude-parity packet (`.opencode/specs/sk-design/009-sk-design-claude-parity/review/review-report.md`)",
       "keywords": [
         "10-iteration",
@@ -22720,7 +22708,7 @@
       "lastUpdated": "2026-11-13T10:04:48.960Z"
     },
     {
-      "specFolder": "sk-design/z_archive/009-sk-design-claude-parity/015-design-commands-implementation",
+      "specFolder": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/015-design-commands-implementation",
       "description": "The five `/design:` commands remain flat single-file commands with routing logic and presentation content (Ask-first wording, STATUS templates,",
       "keywords": [
         "five",
@@ -22741,7 +22729,7 @@
       "lastUpdated": "2026-11-13T10:04:48.961Z"
     },
     {
-      "specFolder": "sk-design/z_archive/009-sk-design-claude-parity/016-hub-routing-optimization",
+      "specFolder": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/016-hub-routing-optimization",
       "description": "`sk-code` and `sk-doc` (the other two parent hubs in this repo) both carry two structural conventions in their `mode-registry.json`/`hub-router.json`",
       "keywords": [
         "sk-code",
@@ -22760,7 +22748,7 @@
       "lastUpdated": "2026-11-13T10:04:48.962Z"
     },
     {
-      "specFolder": "sk-design/z_archive/009-sk-design-claude-parity/017-design-proof-token-relocation",
+      "specFolder": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/017-design-proof-token-relocation",
       "description": "`sk-design`'s hub root had a `references/` folder containing exactly one file, `designprooftoken.md`, while every other cross-cutting design doc",
       "keywords": [
         "sk-design",
@@ -22782,7 +22770,7 @@
       "lastUpdated": "2026-11-13T10:04:48.963Z"
     },
     {
-      "specFolder": "sk-design/z_archive/009-sk-design-claude-parity/018-mcp-open-design-transport-integration",
+      "specFolder": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/018-mcp-open-design-transport-integration",
       "description": "The operator physically moved and renamed `.opencode/skills/mcp-open-design/` to `.opencode/skills/sk-design/design-mcp-open-design/` via a raw `mv`",
       "keywords": [
         "operator",
@@ -22800,7 +22788,7 @@
       "lastUpdated": "2026-11-13T10:04:48.964Z"
     },
     {
-      "specFolder": "sk-design/z_archive/009-sk-design-claude-parity/019-transport-mode-benchmark-coverage",
+      "specFolder": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/019-transport-mode-benchmark-coverage",
       "description": "Phase 018 integrated `design-mcp-open-design` as a registered `packetKind: \"transport\"` mode in sk-design's registries, but the hub's",
       "keywords": [
         "phase",
@@ -22817,7 +22805,7 @@
       "lastUpdated": "2026-11-13T10:04:48.965Z"
     },
     {
-      "specFolder": "sk-design/z_archive/009-sk-design-claude-parity/021-command-surface-validator-and-agent-parity",
+      "specFolder": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/021-command-surface-validator-and-agent-parity",
       "description": "The 020 deep-research audit (`../020-drift-and-improvement-audit/research/research.md`) found `design-command-surface-check.mjs` reporting",
       "keywords": [
         "deep-research",
@@ -22832,7 +22820,7 @@
       "lastUpdated": "2026-11-13T10:04:48.968Z"
     },
     {
-      "specFolder": "sk-design/z_archive/009-sk-design-claude-parity/022-benchmark-rerun-and-coverage-fill",
+      "specFolder": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/022-benchmark-rerun-and-coverage-fill",
       "description": "Phase 021 rewrote `design-command-surface-check.mjs` and fixed the remaining 020 deep-research findings, but the Lane C skill-benchmark had not been",
       "keywords": [
         "phase",
@@ -22848,7 +22836,7 @@
       "lastUpdated": "2026-11-13T10:04:48.969Z"
     },
     {
-      "specFolder": "sk-design/z_archive/009-sk-design-claude-parity/023-full-manual-playbook-execution",
+      "specFolder": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/023-full-manual-playbook-execution",
       "description": "sk-design's `manualtestingplaybook` (37 scenarios, 8 categories) has only ever been exercised by the automated Lane C skill-benchmark harness, which",
       "keywords": [
         "sk-design",
@@ -22866,7 +22854,7 @@
       "lastUpdated": "2026-11-13T10:04:48.985Z"
     },
     {
-      "specFolder": "sk-design/z_archive/009-sk-design-claude-parity/023-full-manual-playbook-execution/001-mode-routing-core",
+      "specFolder": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/023-full-manual-playbook-execution/001-mode-routing-core",
       "description": "The sk-design `manualtestingplaybook`'s `mode-routing` category has never been dispatched for real",
       "keywords": [
         "sk-design",
@@ -22880,7 +22868,7 @@
       "lastUpdated": "2026-11-13T10:04:48.970Z"
     },
     {
-      "specFolder": "sk-design/z_archive/009-sk-design-claude-parity/023-full-manual-playbook-execution/002-transport-and-negative-controls",
+      "specFolder": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/023-full-manual-playbook-execution/002-transport-and-negative-controls",
       "description": "Phase 023's parent scoped this child wave to 5 dispatches spanning two different playbook categories: the Open Design transport mode's routing",
       "keywords": [
         "phase",
@@ -22903,7 +22891,7 @@
       "lastUpdated": "2026-11-13T10:04:48.971Z"
     },
     {
-      "specFolder": "sk-design/z_archive/009-sk-design-claude-parity/023-full-manual-playbook-execution/003-advisor-positive-controls",
+      "specFolder": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/023-full-manual-playbook-execution/003-advisor-positive-controls",
       "description": "`AI-001: Positive Design Controls` defines a single 6-probe battery (P1-P6) verifying that the advisor picks the single public `sk-design` identity —",
       "keywords": [
         "ai-001",
@@ -22925,7 +22913,7 @@
       "lastUpdated": "2026-11-13T10:04:48.974Z"
     },
     {
-      "specFolder": "sk-design/z_archive/009-sk-design-claude-parity/023-full-manual-playbook-execution/004-transform-verb-make-it",
+      "specFolder": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/023-full-manual-playbook-execution/004-transform-verb-make-it",
       "description": "Phase 023's parent scope assigned this child wave 5 of the 55 real constituent dispatches: all 4 variants of `TV-001` (`make it` transform-verb",
       "keywords": [
         "phase",
@@ -22944,7 +22932,7 @@
       "lastUpdated": "2026-11-13T10:04:48.975Z"
     },
     {
-      "specFolder": "sk-design/z_archive/009-sk-design-claude-parity/023-full-manual-playbook-execution/005-transform-verb-should-it-be",
+      "specFolder": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/023-full-manual-playbook-execution/005-transform-verb-should-it-be",
       "description": "The sk-design manual-testing-playbook category `transform-verb-framing` has three scenario files (`should-it-be-audit.md`, `clarify-alias-only.md`,",
       "keywords": [
         "sk-design",
@@ -22960,7 +22948,7 @@
       "lastUpdated": "2026-11-13T10:04:48.977Z"
     },
     {
-      "specFolder": "sk-design/z_archive/009-sk-design-claude-parity/023-full-manual-playbook-execution/006-excluded-aliases-and-shared-base",
+      "specFolder": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/023-full-manual-playbook-execution/006-excluded-aliases-and-shared-base",
       "description": "The sk-design `manualtestingplaybook` has never been exercised end-to-end against the real `cli-opencode` orchestrator for two specific behavioral",
       "keywords": [
         "sk-design",
@@ -22979,7 +22967,7 @@
       "lastUpdated": "2026-11-13T10:04:48.979Z"
     },
     {
-      "specFolder": "sk-design/z_archive/009-sk-design-claude-parity/023-full-manual-playbook-execution/007-shared-base-and-parity-core",
+      "specFolder": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/023-full-manual-playbook-execution/007-shared-base-and-parity-core",
       "description": "Phase 023 (full manual playbook execution) requires every `manualtestingplaybook` scenario to be dispatched for real through `cli-opencode` with the",
       "keywords": [
         "phase",
@@ -22998,7 +22986,7 @@
       "lastUpdated": "2026-11-13T10:04:48.980Z"
     },
     {
-      "specFolder": "sk-design/z_archive/009-sk-design-claude-parity/023-full-manual-playbook-execution/008-parity-proof-and-fallback-start",
+      "specFolder": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/023-full-manual-playbook-execution/008-parity-proof-and-fallback-start",
       "description": "The larger 023 manual-playbook-execution packet needs every `manualtestingplaybook` scenario actually dispatched through the real `cli-opencode`",
       "keywords": [
         "larger",
@@ -23016,7 +23004,7 @@
       "lastUpdated": "2026-11-13T10:04:48.982Z"
     },
     {
-      "specFolder": "sk-design/z_archive/009-sk-design-claude-parity/023-full-manual-playbook-execution/009-fallback-and-hub-intake",
+      "specFolder": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/023-full-manual-playbook-execution/009-fallback-and-hub-intake",
       "description": "The sk-design `manualtestingplaybook` documents real-orchestrator scenarios but none of the fallback-and-resilience (`fallback-and-resilience/`) or",
       "keywords": [
         "sk-design",
@@ -23030,7 +23018,7 @@
       "lastUpdated": "2026-11-13T10:04:48.983Z"
     },
     {
-      "specFolder": "sk-design/z_archive/009-sk-design-claude-parity/023-full-manual-playbook-execution/010-md-generator-serial-pipeline",
+      "specFolder": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/023-full-manual-playbook-execution/010-md-generator-serial-pipeline",
       "description": "The `md-generator` mode is the only `sk-design` mode with `mutatesWorkspace: true` and `Write`/`Edit`/`Bash` tool access, so its",
       "keywords": [
         "md-generator",
@@ -23048,7 +23036,7 @@
       "lastUpdated": "2026-11-13T10:04:48.984Z"
     },
     {
-      "specFolder": "sk-design/z_archive/009-sk-design-claude-parity/024-manual-playbook-bug-remediation",
+      "specFolder": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/024-manual-playbook-bug-remediation",
       "description": "Phase 023's first-ever full manual execution of sk-design's `manualtestingplaybook` (56 real dispatches through `cli-opencode`, `openai/gpt-5.5-fast",
       "keywords": [
         "phase",
@@ -23068,7 +23056,7 @@
       "lastUpdated": "2026-11-13T10:04:48.986Z"
     },
     {
-      "specFolder": "sk-design/z_archive/009-sk-design-claude-parity/025-pb002-advisor-and-audit-bundle-fix",
+      "specFolder": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/025-pb002-advisor-and-audit-bundle-fix",
       "description": "A fresh, independent Opus-max audit of sk-design's parent hub and all 6 subskills (dispatched after phase 024 closed its 8 bugs) cross-referenced the",
       "keywords": [
         "fresh",
@@ -23088,7 +23076,7 @@
       "lastUpdated": "2026-11-13T10:04:48.987Z"
     },
     {
-      "specFolder": "sk-design/z_archive/009-sk-design-claude-parity/026-mr004-fix-and-doc-symmetry",
+      "specFolder": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/026-mr004-fix-and-doc-symmetry",
       "description": "Phase 025 closed `PB-002` but left four items explicitly open or deferred: `MR-004`'s newly-discovered live-daemon-path advisor conflict (out of that",
       "keywords": [
         "phase",
@@ -23109,7 +23097,7 @@
       "lastUpdated": "2026-11-13T10:04:48.988Z"
     },
     {
-      "specFolder": "sk-design/z_archive/009-sk-design-claude-parity/027-comprehensive-deep-review",
+      "specFolder": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/027-comprehensive-deep-review",
       "description": "The `009-sk-design-claude-parity` packet built sk-design to Claude-parity and was closed complete on 2026-07-06, with its own 10-iteration review",
       "keywords": [
         "009-sk-design-claude-parity",
@@ -23125,7 +23113,7 @@
       "lastUpdated": "2026-11-13T10:04:49.009Z"
     },
     {
-      "specFolder": "sk-design/z_archive/010-sk-design-styles-from-refero",
+      "specFolder": "sk-design/hub-and-global/z_archive/010-sk-design-styles-from-refero",
       "description": "`sk-design` holds exactly one extracted design reference (`.opencode/skills/sk-design/styles/cursor/`), captured by hand from a styles.refero.design",
       "keywords": [
         "sk-design",
@@ -23146,7 +23134,7 @@
       "lastUpdated": "2026-11-13T10:04:49.038Z"
     },
     {
-      "specFolder": "sk-design/z_archive/010-sk-design-styles-from-refero/001-extraction-harness",
+      "specFolder": "sk-design/hub-and-global/z_archive/010-sk-design-styles-from-refero/001-extraction-harness",
       "description": "The styles.refero.design per-style tabs (DESIGN.md, Tailwind v4, CSS Variables, Design Tokens, each Extended) are client-rendered, so they cannot be",
       "keywords": [
         "styles",
@@ -23165,7 +23153,7 @@
       "lastUpdated": "2026-11-13T10:04:49.030Z"
     },
     {
-      "specFolder": "sk-design/z_archive/010-sk-design-styles-from-refero/002-pilot-batch",
+      "specFolder": "sk-design/hub-and-global/z_archive/010-sk-design-styles-from-refero/002-pilot-batch",
       "description": "The harness is proven on three styles, but a decision to extract all 1,290 needs evidence at a representative scale: does the output hold across",
       "keywords": [
         "harness",
@@ -23185,7 +23173,7 @@
       "lastUpdated": "2026-11-13T10:04:49.033Z"
     },
     {
-      "specFolder": "sk-design/z_archive/010-sk-design-styles-from-refero/003-full-set",
+      "specFolder": "sk-design/hub-and-global/z_archive/010-sk-design-styles-from-refero/003-full-set",
       "description": "The pilot proved the harness on 50 styles and recorded GO",
       "keywords": [
         "pilot",
@@ -23197,7 +23185,7 @@
       "lastUpdated": "2026-11-13T10:04:49.037Z"
     },
     {
-      "specFolder": "sk-design/z_archive/011-sk-design-styles-utilization",
+      "specFolder": "sk-design/hub-and-global/z_archive/011-sk-design-styles-utilization",
       "description": "Packet `010-sk-design-styles-from-refero` extracts ~1,290 real design systems into `.opencode/skills/sk-design/styles/`, each a folder of DESIGN.md +",
       "keywords": [
         "packet",
@@ -23215,7 +23203,7 @@
       "lastUpdated": "2026-11-13T10:04:49.160Z"
     },
     {
-      "specFolder": "sk-design/z_archive/011-sk-design-styles-utilization/001-research-utilization",
+      "specFolder": "sk-design/hub-and-global/z_archive/011-sk-design-styles-utilization/001-research-utilization",
       "description": "The extracted styles library (`.opencode/skills/sk-design/styles/`, ~1,290 real design systems as DESIGN.md + token files) is unused by the sk-design",
       "keywords": [
         "extracted",
@@ -23234,7 +23222,7 @@
       "lastUpdated": "2026-11-13T10:04:49.060Z"
     },
     {
-      "specFolder": "sk-design/z_archive/011-sk-design-styles-utilization/002-md-generator-upgrade",
+      "specFolder": "sk-design/hub-and-global/z_archive/011-sk-design-styles-utilization/002-md-generator-upgrade",
       "description": "The sk-design `design-md-generator` mode (backend `formatters-v3` + the DESIGN.md section schema at `.opencode/skills/sk-design/design-md-generator/`)",
       "keywords": [
         "sk-design",
@@ -23251,7 +23239,7 @@
       "lastUpdated": "2026-11-13T10:04:49.078Z"
     },
     {
-      "specFolder": "sk-design/z_archive/011-sk-design-styles-utilization/003-global-modes-utilization",
+      "specFolder": "sk-design/hub-and-global/z_archive/011-sk-design-styles-utilization/003-global-modes-utilization",
       "description": "The 001 research settled a shared retrieval substrate and md-generator gets its own deep dive in 002, but the other sk-design modes —",
       "keywords": [
         "research",
@@ -23270,7 +23258,7 @@
       "lastUpdated": "2026-11-13T10:04:49.092Z"
     },
     {
-      "specFolder": "sk-design/z_archive/011-sk-design-styles-utilization/004-retrieval-substrate",
+      "specFolder": "sk-design/hub-and-global/z_archive/011-sk-design-styles-utilization/004-retrieval-substrate",
       "description": "Packet `010-sk-design-styles-from-refero` extracted 1,290 real design-system bundles into `.opencode/skills/sk-design/styles/` (1,291 child",
       "keywords": [
         "packet",
@@ -23288,7 +23276,7 @@
       "lastUpdated": "2026-11-13T10:04:49.093Z"
     },
     {
-      "specFolder": "sk-design/z_archive/011-sk-design-styles-utilization/005-md-generator-schema-contract",
+      "specFolder": "sk-design/hub-and-global/z_archive/011-sk-design-styles-utilization/005-md-generator-schema-contract",
       "description": "The `design-md-generator` backend defines DESIGN.md structure in several disconnected places: the formatter (`formatters-v3.ts`) decides emission, the",
       "keywords": [
         "design-md-generator",
@@ -23307,7 +23295,7 @@
       "lastUpdated": "2026-11-13T10:04:49.095Z"
     },
     {
-      "specFolder": "sk-design/z_archive/011-sk-design-styles-utilization/006-md-generator-study-exemplars",
+      "specFolder": "sk-design/hub-and-global/z_archive/011-sk-design-styles-utilization/006-md-generator-study-exemplars",
       "description": "The `design-md-generator` mode writes DESIGN.md prose with no grounding in any real, shipped design system",
       "keywords": [
         "design-md-generator",
@@ -23323,7 +23311,7 @@
       "lastUpdated": "2026-11-13T10:04:49.096Z"
     },
     {
-      "specFolder": "sk-design/z_archive/011-sk-design-styles-utilization/007-shared-context-seam",
+      "specFolder": "sk-design/hub-and-global/z_archive/011-sk-design-styles-utilization/007-shared-context-seam",
       "description": "The 003 global-modes research settled that the styles library is a mode-owned evidence system, not a hub-level style chooser, and that its top-ranked,",
       "keywords": [
         "global-modes",
@@ -23342,7 +23330,7 @@
       "lastUpdated": "2026-11-13T10:04:49.097Z"
     },
     {
-      "specFolder": "sk-design/z_archive/011-sk-design-styles-utilization/008-interface-audit-pilots",
+      "specFolder": "sk-design/hub-and-global/z_archive/011-sk-design-styles-utilization/008-interface-audit-pilots",
       "description": "The phase-007 shared context seam defines a neutral `CORPUSCONTEXTPLAN` envelope with common generation, provenance, role, transformation, fallback,",
       "keywords": [
         "phase-007",
@@ -23363,7 +23351,7 @@
       "lastUpdated": "2026-11-13T10:04:49.098Z"
     },
     {
-      "specFolder": "sk-design/z_archive/011-sk-design-styles-utilization/009-foundations-motion",
+      "specFolder": "sk-design/hub-and-global/z_archive/011-sk-design-styles-utilization/009-foundations-motion",
       "description": "The 003 research settled that the styles library is a mode-owned evidence system and ranked `design-foundations` (rank 4) and `design-motion` (rank 5)",
       "keywords": [
         "research",
@@ -23381,7 +23369,7 @@
       "lastUpdated": "2026-11-13T10:04:49.100Z"
     },
     {
-      "specFolder": "sk-design/z_archive/011-sk-design-styles-utilization/010-open-design-transport",
+      "specFolder": "sk-design/hub-and-global/z_archive/011-sk-design-styles-utilization/010-open-design-transport",
       "description": "The `design-mcp-open-design` transport moves design work between the sk-design modes and an external Open Design daemon, but it has no way to carry",
       "keywords": [
         "design-mcp-open-design",
@@ -23401,7 +23389,7 @@
       "lastUpdated": "2026-11-13T10:04:49.101Z"
     },
     {
-      "specFolder": "sk-design/z_archive/012-sk-design-program",
+      "specFolder": "sk-design/hub-and-global/z_archive/012-sk-design-program",
       "description": "The sk-design program grew across many packets — style-database research and build, the design-command redesign, hallmark design-system adoption, and",
       "keywords": [
         "sk-design",
@@ -23421,7 +23409,7 @@
       "lastUpdated": "2026-11-13T10:04:49.443Z"
     },
     {
-      "specFolder": "sk-design/z_archive/012-sk-design-program/001-research",
+      "specFolder": "sk-design/hub-and-global/z_archive/012-sk-design-program/001-research",
       "description": "The sk-design program needed evidence before building: which database technology fits the style library, why the design commands did not help create,",
       "keywords": [
         "sk-design",
@@ -23440,7 +23428,7 @@
       "lastUpdated": "2026-11-13T10:04:49.316Z"
     },
     {
-      "specFolder": "sk-design/z_archive/012-sk-design-program/001-research/001-research-style-database",
+      "specFolder": "sk-design/hub-and-global/z_archive/012-sk-design-program/001-research/001-research-style-database",
       "description": "The 1,291-style library in `.opencode/skills/sk-design/styles/` is ~13k flat files with only a file-walking retrieval engine (`styles/engine`, packet",
       "keywords": [
         "291-style",
@@ -23461,7 +23449,7 @@
       "lastUpdated": "2026-11-13T10:04:49.181Z"
     },
     {
-      "specFolder": "sk-design/z_archive/012-sk-design-program/001-research/002-research-design-commands",
+      "specFolder": "sk-design/hub-and-global/z_archive/012-sk-design-program/001-research/002-research-design-commands",
       "description": "The five design commands (`.opencode/commands/design/{interface,audit,foundations,motion,md-generator}.md`) are thin routers: each resolves an",
       "keywords": [
         "five",
@@ -23480,7 +23468,7 @@
       "lastUpdated": "2026-11-13T10:04:49.194Z"
     },
     {
-      "specFolder": "sk-design/z_archive/012-sk-design-program/001-research/003-styles-database-rust-opportunities",
+      "specFolder": "sk-design/hub-and-global/z_archive/012-sk-design-program/001-research/003-styles-database-rust-opportunities",
       "description": "The styles database (`styles/db/`, SQLite + FTS5 + rebuildable vector projection over ~1,290 style bundles) works, but the question is whether Rust",
       "keywords": [
         "styles",
@@ -23500,7 +23488,7 @@
       "lastUpdated": "2026-11-13T10:04:49.224Z"
     },
     {
-      "specFolder": "sk-design/z_archive/012-sk-design-program/001-research/004-hallmark-design-skill-research",
+      "specFolder": "sk-design/hub-and-global/z_archive/012-sk-design-program/001-research/004-hallmark-design-skill-research",
       "description": "Hallmark is a shipped design skill for AI coding assistants (\"refuses to look AI-generated\") whose four verbs — build, `audit`, `redesign`, `study`",
       "keywords": [
         "hallmark",
@@ -23522,7 +23510,7 @@
       "lastUpdated": "2026-11-13T10:04:49.260Z"
     },
     {
-      "specFolder": "sk-design/z_archive/012-sk-design-program/001-research/005-gap-remediation-research",
+      "specFolder": "sk-design/hub-and-global/z_archive/012-sk-design-program/001-research/005-gap-remediation-research",
       "description": "Phase parent for forced GPT-5.6-SOL deep-research on the four confirmed gaps in the sk-design styles library and /interface:* commands, feeding an",
       "keywords": [
         "phase",
@@ -23544,7 +23532,7 @@
       "lastUpdated": "2026-11-13T10:04:49.306Z"
     },
     {
-      "specFolder": "sk-design/z_archive/012-sk-design-program/001-research/005-gap-remediation-research/001-restructure",
+      "specFolder": "sk-design/hub-and-global/z_archive/012-sk-design-program/001-research/005-gap-remediation-research/001-restructure",
       "description": "Forced 5-iter GPT-5.6-SOL research on separating the 1,290 style data folders from backend code and aligning the styles tree to the deep-loop/runtime",
       "keywords": [
         "forced",
@@ -23567,7 +23555,7 @@
       "lastUpdated": "2026-11-13T10:04:49.271Z"
     },
     {
-      "specFolder": "sk-design/z_archive/012-sk-design-program/001-research/005-gap-remediation-research/002-naming-manifests",
+      "specFolder": "sk-design/hub-and-global/z_archive/012-sk-design-program/001-research/005-gap-remediation-research/002-naming-manifests",
       "description": "Forced 5-iter GPT-5.6-SOL research on renaming the underscore styles backend to kebab-case and reconciling the two overlapping manifests into one",
       "keywords": [
         "forced",
@@ -23589,7 +23577,7 @@
       "lastUpdated": "2026-11-13T10:04:49.286Z"
     },
     {
-      "specFolder": "sk-design/z_archive/012-sk-design-program/001-research/005-gap-remediation-research/003-db-fate",
+      "specFolder": "sk-design/hub-and-global/z_archive/012-sk-design-program/001-research/005-gap-remediation-research/003-db-fate",
       "description": "Forced 5-iter GPT-5.6-SOL research deciding whether to wire the dormant styles SQLite DB into the default path or formally shelve it in favor of the",
       "keywords": [
         "forced",
@@ -23612,7 +23600,7 @@
       "lastUpdated": "2026-11-13T10:04:49.298Z"
     },
     {
-      "specFolder": "sk-design/z_archive/012-sk-design-program/001-research/005-gap-remediation-research/004-commands",
+      "specFolder": "sk-design/hub-and-global/z_archive/012-sk-design-program/001-research/005-gap-remediation-research/004-commands",
       "description": "Forced 5-iter GPT-5.6-SOL research on rewriting the /interface:* commands as literal self-contained design prompts, spending the 002 research that",
       "keywords": [
         "forced",
@@ -23632,7 +23620,7 @@
       "lastUpdated": "2026-11-13T10:04:49.305Z"
     },
     {
-      "specFolder": "sk-design/z_archive/012-sk-design-program/001-research/006-mode-consolidation-research",
+      "specFolder": "sk-design/hub-and-global/z_archive/012-sk-design-program/001-research/006-mode-consolidation-research",
       "description": "sk-design has grown to seven modes — interface, foundations, motion, audit, md-generator, the design-mcp-open-design transport, plus a large `styles`",
       "keywords": [
         "sk-design",
@@ -23653,7 +23641,7 @@
       "lastUpdated": "2026-11-13T10:04:49.315Z"
     },
     {
-      "specFolder": "sk-design/z_archive/012-sk-design-program/002-style-database",
+      "specFolder": "sk-design/hub-and-global/z_archive/012-sk-design-program/002-style-database",
       "description": "The style library began as 13k flat files with no indexed query, no semantic retrieval, and no incremental sync — the largest structured dataset in",
       "keywords": [
         "style",
@@ -23675,7 +23663,7 @@
       "lastUpdated": "2026-11-13T10:04:49.331Z"
     },
     {
-      "specFolder": "sk-design/z_archive/012-sk-design-program/002-style-database/001-style-database",
+      "specFolder": "sk-design/hub-and-global/z_archive/012-sk-design-program/002-style-database/001-style-database",
       "description": "The 1,290-style library (`.opencode/skills/sk-design/styles/`) is served by a file-walking retrieval engine (`styles/engine`) whose read path rebuilds",
       "keywords": [
         "290-style",
@@ -23696,7 +23684,7 @@
       "lastUpdated": "2026-11-13T10:04:49.317Z"
     },
     {
-      "specFolder": "sk-design/z_archive/012-sk-design-program/002-style-database/002-foundation",
+      "specFolder": "sk-design/hub-and-global/z_archive/012-sk-design-program/002-style-database/002-foundation",
       "description": "The styles database evolution roadmap (015) has no measurement plane",
       "keywords": [
         "styles",
@@ -23709,7 +23697,7 @@
       "lastUpdated": "2026-11-13T10:04:49.318Z"
     },
     {
-      "specFolder": "sk-design/z_archive/012-sk-design-program/002-style-database/003-js-capabilities",
+      "specFolder": "sk-design/hub-and-global/z_archive/012-sk-design-program/002-style-database/003-js-capabilities",
       "description": "Once Phase 0 (`001-foundation`) ships its measurement plane, the 013 research identified six concrete JS-only capability opportunities the styles",
       "keywords": [
         "phase",
@@ -23729,7 +23717,7 @@
       "lastUpdated": "2026-11-13T10:04:49.319Z"
     },
     {
-      "specFolder": "sk-design/z_archive/012-sk-design-program/002-style-database/004-measured-native",
+      "specFolder": "sk-design/hub-and-global/z_archive/012-sk-design-program/002-style-database/004-measured-native",
       "description": "The 013 research concluded no Rust rewrite now, but reserved a conditional, measured path for later native work",
       "keywords": [
         "research",
@@ -23748,7 +23736,7 @@
       "lastUpdated": "2026-11-13T10:04:49.321Z"
     },
     {
-      "specFolder": "sk-design/z_archive/012-sk-design-program/002-style-database/005-growth",
+      "specFolder": "sk-design/hub-and-global/z_archive/012-sk-design-program/002-style-database/005-growth",
       "description": "At 10x-100x corpus growth (roughly 129,000 bundles versus today's ~1,290), the eligible-ID SQL-parameter shape used for broad queries can approach or",
       "keywords": [
         "10x-100x",
@@ -23768,7 +23756,7 @@
       "lastUpdated": "2026-11-13T10:04:49.322Z"
     },
     {
-      "specFolder": "sk-design/z_archive/012-sk-design-program/002-style-database/006-library-restructure",
+      "specFolder": "sk-design/hub-and-global/z_archive/012-sk-design-program/002-style-database/006-library-restructure",
       "description": "The `.opencode/skills/sk-design/styles/` root mixes three unrelated lifecycles under one flat, underscore-prefixed layout: 1,290 committed style",
       "keywords": [
         "opencode",
@@ -23790,7 +23778,7 @@
       "lastUpdated": "2026-11-13T10:04:49.324Z"
     },
     {
-      "specFolder": "sk-design/z_archive/012-sk-design-program/002-style-database/007-persistent-db-activation",
+      "specFolder": "sk-design/hub-and-global/z_archive/012-sk-design-program/002-style-database/007-persistent-db-activation",
       "description": "The `003-db-fate` gap research recommended shelving the SQLite styles database: the JS math is tiny and parity-sensitive over 1,290 style bundles, and",
       "keywords": [
         "003-db-fate",
@@ -23810,7 +23798,7 @@
       "lastUpdated": "2026-11-13T10:04:49.325Z"
     },
     {
-      "specFolder": "sk-design/z_archive/012-sk-design-program/002-style-database/008-styles-folder-readmes",
+      "specFolder": "sk-design/hub-and-global/z_archive/012-sk-design-program/002-style-database/008-styles-folder-readmes",
       "description": "Give every non-data folder under .opencode/skills/sk-design/styles a README.md stating its purpose, key files, and architecture fit — completing the",
       "keywords": [
         "give",
@@ -23833,7 +23821,7 @@
       "lastUpdated": "2026-11-13T10:04:49.326Z"
     },
     {
-      "specFolder": "sk-design/z_archive/012-sk-design-program/002-style-database/009-styles-readme-create-readme-alignment",
+      "specFolder": "sk-design/hub-and-global/z_archive/012-sk-design-program/002-style-database/009-styles-readme-create-readme-alignment",
       "description": "The `007-styles-folder-readmes` packet gave every styles folder a README, but most are minimal stubs",
       "keywords": [
         "007-styles-folder-readmes",
@@ -23849,7 +23837,7 @@
       "lastUpdated": "2026-11-13T10:04:49.328Z"
     },
     {
-      "specFolder": "sk-design/z_archive/012-sk-design-program/002-style-database/010-manual-testing-playbook-and-db-readme",
+      "specFolder": "sk-design/hub-and-global/z_archive/012-sk-design-program/002-style-database/010-manual-testing-playbook-and-db-readme",
       "description": "Phase-parent packet: realign two off-canon styles-library documents.",
       "keywords": [
         "phase-parent",
@@ -23863,7 +23851,7 @@
       "lastUpdated": "2026-11-13T10:04:49.330Z"
     },
     {
-      "specFolder": "sk-design/z_archive/012-sk-design-program/002-style-database/010-manual-testing-playbook-and-db-readme/001-playbook-realign-and-relocate",
+      "specFolder": "sk-design/hub-and-global/z_archive/012-sk-design-program/002-style-database/010-manual-testing-playbook-and-db-readme/001-playbook-realign-and-relocate",
       "description": "The styles manual-testing playbook lives at `.opencode/skills/sk-design/styles/docs/manual-testing-playbook.md` (~49 lines, version `1.0.0.0`)",
       "keywords": [
         "styles",
@@ -23881,7 +23869,7 @@
       "lastUpdated": "2026-11-13T10:04:49.329Z"
     },
     {
-      "specFolder": "sk-design/z_archive/012-sk-design-program/002-style-database/010-manual-testing-playbook-and-db-readme/002-database-readme-speckit-alignment",
+      "specFolder": "sk-design/hub-and-global/z_archive/012-sk-design-program/002-style-database/010-manual-testing-playbook-and-db-readme/002-database-readme-speckit-alignment",
       "description": "`.opencode/skills/sk-design/styles/database/README.md` is a 3-line stub:",
       "keywords": [
         "opencode",
@@ -23896,7 +23884,7 @@
       "lastUpdated": "2026-11-13T10:04:49.330Z"
     },
     {
-      "specFolder": "sk-design/z_archive/012-sk-design-program/003-interface-commands",
+      "specFolder": "sk-design/hub-and-global/z_archive/012-sk-design-program/003-interface-commands",
       "description": "The design commands were thin routers that resolved a mode and deferred to the hub — no structured brief intake, no exemplar grounding, no scaffolded",
       "keywords": [
         "design",
@@ -23917,7 +23905,7 @@
       "lastUpdated": "2026-11-13T10:04:49.339Z"
     },
     {
-      "specFolder": "sk-design/z_archive/012-sk-design-program/003-interface-commands/001-interface-commands",
+      "specFolder": "sk-design/hub-and-global/z_archive/012-sk-design-program/003-interface-commands/001-interface-commands",
       "description": "The five `/design:` commands are thin routers with no creation scaffolding",
       "keywords": [
         "five",
@@ -23931,7 +23919,7 @@
       "lastUpdated": "2026-11-13T10:04:49.331Z"
     },
     {
-      "specFolder": "sk-design/z_archive/012-sk-design-program/003-interface-commands/002-retire-design-alias-namespace",
+      "specFolder": "sk-design/hub-and-global/z_archive/012-sk-design-program/003-interface-commands/002-retire-design-alias-namespace",
       "description": "Phase 004 shipped the five `/interface:` creation commands but kept a full `/design:` alias layer for backward compatibility: five thin alias wrappers",
       "keywords": [
         "phase",
@@ -23953,7 +23941,7 @@
       "lastUpdated": "2026-11-13T10:04:49.333Z"
     },
     {
-      "specFolder": "sk-design/z_archive/012-sk-design-program/003-interface-commands/003-interface-command-rewrite",
+      "specFolder": "sk-design/hub-and-global/z_archive/012-sk-design-program/003-interface-commands/003-interface-command-rewrite",
       "description": "The five `/interface:` command bodies (`design`, `foundations`, `motion`, `audit`, `design-reference`) are substantive thin routers: each carries a",
       "keywords": [
         "five",
@@ -23973,7 +23961,7 @@
       "lastUpdated": "2026-11-13T10:04:49.333Z"
     },
     {
-      "specFolder": "sk-design/z_archive/012-sk-design-program/003-interface-commands/004-interface-command-research-refactor",
+      "specFolder": "sk-design/hub-and-global/z_archive/012-sk-design-program/003-interface-commands/004-interface-command-research-refactor",
       "description": "Evidence-based deep research (web-enabled, mixed GPT-5.6-SOL-fast + Opus-4.8-max executors) into how leading tools structure design/UI commands, then",
       "keywords": [
         "evidence-based",
@@ -23995,7 +23983,7 @@
       "lastUpdated": "2026-11-13T10:04:49.335Z"
     },
     {
-      "specFolder": "sk-design/z_archive/012-sk-design-program/003-interface-commands/005-interface-command-benchmark",
+      "specFolder": "sk-design/hub-and-global/z_archive/012-sk-design-program/003-interface-commands/005-interface-command-benchmark",
       "description": "Hybrid benchmark of the five /interface:* design commands: a deterministic structure/conformance axis (contract test + per-command scorecard) plus a",
       "keywords": [
         "hybrid",
@@ -24017,7 +24005,7 @@
       "lastUpdated": "2026-11-13T10:04:49.338Z"
     },
     {
-      "specFolder": "sk-design/z_archive/012-sk-design-program/004-hallmark-design-system",
+      "specFolder": "sk-design/hub-and-global/z_archive/012-sk-design-program/004-hallmark-design-system",
       "description": "The hallmark design system needed adopting into sk-design in a controlled way — surgical fixes first, then evidence envelopes, authored cards,",
       "keywords": [
         "hallmark",
@@ -24038,7 +24026,7 @@
       "lastUpdated": "2026-11-13T10:04:49.383Z"
     },
     {
-      "specFolder": "sk-design/z_archive/012-sk-design-program/004-hallmark-design-system/001-surgical-fixes",
+      "specFolder": "sk-design/hub-and-global/z_archive/012-sk-design-program/004-hallmark-design-system/001-surgical-fixes",
       "description": "Hallmark (an external, MIT-licensed static-site design skill researched in packet",
       "keywords": [
         "hallmark",
@@ -24053,7 +24041,7 @@
       "lastUpdated": "2026-11-13T10:04:49.341Z"
     },
     {
-      "specFolder": "sk-design/z_archive/012-sk-design-program/004-hallmark-design-system/002-evidence-envelopes",
+      "specFolder": "sk-design/hub-and-global/z_archive/012-sk-design-program/004-hallmark-design-system/002-evidence-envelopes",
       "description": "sk-design modes currently have no shared evidence contracts for three gaps that two independent Hallmark adoption research syntheses converged on as",
       "keywords": [
         "sk-design",
@@ -24075,7 +24063,7 @@
       "lastUpdated": "2026-11-13T10:04:49.342Z"
     },
     {
-      "specFolder": "sk-design/z_archive/012-sk-design-program/004-hallmark-design-system/003-authored-cards",
+      "specFolder": "sk-design/hub-and-global/z_archive/012-sk-design-program/004-hallmark-design-system/003-authored-cards",
       "description": "sk-design has no independently-authored library of abstract structural-fingerprint cards",
       "keywords": [
         "sk-design",
@@ -24088,7 +24076,7 @@
       "lastUpdated": "2026-11-13T10:04:49.343Z"
     },
     {
-      "specFolder": "sk-design/z_archive/012-sk-design-program/004-hallmark-design-system/004-brand-first-lane",
+      "specFolder": "sk-design/hub-and-global/z_archive/012-sk-design-program/004-hallmark-design-system/004-brand-first-lane",
       "description": "sk-design's five modes are measured/evidence-first by design, and Phases 1-3 of this packet only fold Hallmark heuristics into that existing, measured",
       "keywords": [
         "sk-design",
@@ -24108,7 +24096,7 @@
       "lastUpdated": "2026-11-13T10:04:49.345Z"
     },
     {
-      "specFolder": "sk-design/z_archive/012-sk-design-program/004-hallmark-design-system/005-measured-composition-and-retrieval-facets",
+      "specFolder": "sk-design/hub-and-global/z_archive/012-sk-design-program/004-hallmark-design-system/005-measured-composition-and-retrieval-facets",
       "description": "The shipped style database can query text, generic facets, token axes, capabilities, and vectors, but it cannot describe or query the measured page",
       "keywords": [
         "shipped",
@@ -24130,7 +24118,7 @@
       "lastUpdated": "2026-11-13T10:04:49.346Z"
     },
     {
-      "specFolder": "sk-design/z_archive/012-sk-design-program/005-reviews-and-remediation",
+      "specFolder": "sk-design/hub-and-global/z_archive/012-sk-design-program/005-reviews-and-remediation",
       "description": "The shipped style-database and interface-command work needed independent review before it could be trusted — and the findings needed remediation, not",
       "keywords": [
         "shipped",
@@ -24147,7 +24135,7 @@
       "lastUpdated": "2026-11-13T10:04:49.425Z"
     },
     {
-      "specFolder": "sk-design/z_archive/012-sk-design-program/005-reviews-and-remediation/001-review-remediation",
+      "specFolder": "sk-design/hub-and-global/z_archive/012-sk-design-program/005-reviews-and-remediation/001-review-remediation",
       "description": "The GPT-5.6-SOL deep review over packet 012 stabilized 0 P0, 9 P1, 1 P2",
       "keywords": [
         "gpt-5",
@@ -24160,7 +24148,7 @@
       "lastUpdated": "2026-11-13T10:04:49.392Z"
     },
     {
-      "specFolder": "sk-design/z_archive/012-sk-design-program/005-reviews-and-remediation/002-session-shipped-work-review",
+      "specFolder": "sk-design/hub-and-global/z_archive/012-sk-design-program/005-reviews-and-remediation/002-session-shipped-work-review",
       "description": "Deep-review charter auditing three session-shipped commits on skilled/v4.0.0.0 for correctness, honesty and scope discipline; findings only, no",
       "keywords": [
         "deep-review",
@@ -24180,7 +24168,7 @@
       "lastUpdated": "2026-11-13T10:04:49.402Z"
     },
     {
-      "specFolder": "sk-design/z_archive/012-sk-design-program/005-reviews-and-remediation/003-remediation-program-review",
+      "specFolder": "sk-design/hub-and-global/z_archive/012-sk-design-program/005-reviews-and-remediation/003-remediation-program-review",
       "description": "Independent 10-iteration GPT-5.6-SOL review of the three implementation packets shipped this session (interface-command rewrite, styles library",
       "keywords": [
         "independent",
@@ -24201,7 +24189,7 @@
       "lastUpdated": "2026-11-13T10:04:49.423Z"
     },
     {
-      "specFolder": "sk-design/z_archive/012-sk-design-program/005-reviews-and-remediation/004-post-review-remediation",
+      "specFolder": "sk-design/hub-and-global/z_archive/012-sk-design-program/005-reviews-and-remediation/004-post-review-remediation",
       "description": "Remediate the verified findings from the 017 GPT-5.6-SOL review: fix stale _db/_engine path references in the styles playbook, the database README,",
       "keywords": [
         "remediate",
@@ -24221,7 +24209,7 @@
       "lastUpdated": "2026-11-13T10:04:49.424Z"
     },
     {
-      "specFolder": "sk-design/z_archive/012-sk-design-program/006-design-mode-consolidation",
+      "specFolder": "sk-design/hub-and-global/z_archive/012-sk-design-program/006-design-mode-consolidation",
       "description": "Foundations and audit were registered as peer hub modes despite being interface-domain workflows",
       "keywords": [
         "foundations",
@@ -24237,7 +24225,7 @@
       "lastUpdated": "2026-11-13T10:04:49.441Z"
     },
     {
-      "specFolder": "sk-design/z_archive/012-sk-design-program/007-consolidation-remediation",
+      "specFolder": "sk-design/hub-and-global/z_archive/012-sk-design-program/007-consolidation-remediation",
       "description": "After `/interface:audit` and `/interface:foundations` were retired, a five-iteration deep-review returned CONDITIONAL (P0=0, P1=4, P2=3) and a",
       "keywords": [
         "interface",
@@ -24252,7 +24240,7 @@
       "lastUpdated": "2026-11-13T10:04:49.441Z"
     },
     {
-      "specFolder": "sk-design/z_archive/012-sk-design-program/008-remediation-closeout",
+      "specFolder": "sk-design/hub-and-global/z_archive/012-sk-design-program/008-remediation-closeout",
       "description": "`007-consolidation-remediation` shipped nine fixes and reached a full green gate set, but it explicitly recorded five items as deferred rather than",
       "keywords": [
         "007-consolidation-remediation",
@@ -24273,7 +24261,7 @@
       "lastUpdated": "2026-11-13T10:04:49.442Z"
     },
     {
-      "specFolder": "sk-design/z_archive/013-structure-naming-cleanup",
+      "specFolder": "sk-design/hub-and-global/z_archive/013-structure-naming-cleanup",
       "description": "Three structural/naming defects in `sk-design`: (1) a misplaced `styles/docs/` folder holding a stray `manual-testing-playbook.md` whose content the",
       "keywords": [
         "three",
@@ -24294,7 +24282,7 @@
       "lastUpdated": "2026-11-13T10:04:49.445Z"
     },
     {
-      "specFolder": "sk-design/z_archive/014-template-conformance",
+      "specFolder": "sk-design/hub-and-global/z_archive/014-template-conformance",
       "description": "An audit of every folder across every `sk-design` mode (`design-interface`, `design-motion`, `design-md-generator`, `design-mcp-open-design`,",
       "keywords": [
         "audit",
@@ -24311,7 +24299,7 @@
       "lastUpdated": "2026-11-13T10:04:49.521Z"
     },
     {
-      "specFolder": "sk-design/z_archive/014-template-conformance/001-apache-devendoring",
+      "specFolder": "sk-design/hub-and-global/z_archive/014-template-conformance/001-apache-devendoring",
       "description": "`.opencode/skills/sk-design/design-interface/LICENSE.txt` was the full Apache-2.0 text, committed in the skill's first commit (`536db0c217e`) as the",
       "keywords": [
         "opencode",
@@ -24332,7 +24320,7 @@
       "lastUpdated": "2026-11-13T10:04:49.447Z"
     },
     {
-      "specFolder": "sk-design/z_archive/014-template-conformance/002-design-interface",
+      "specFolder": "sk-design/hub-and-global/z_archive/014-template-conformance/002-design-interface",
       "description": "The `design-interface` mode (`.opencode/skills/sk-design/design-interface/`) grew nine top-level folders — packet root, `references/`, `assets/`,",
       "keywords": [
         "design-interface",
@@ -24352,7 +24340,7 @@
       "lastUpdated": "2026-11-13T10:04:49.459Z"
     },
     {
-      "specFolder": "sk-design/z_archive/014-template-conformance/002-design-interface/001-packet-root",
+      "specFolder": "sk-design/hub-and-global/z_archive/014-template-conformance/002-design-interface/001-packet-root",
       "description": "The `design-interface` packet root has `SKILL.md` (345 lines, 4,336 words per `wc -w`, 36,702 bytes) and `README.md` (202 lines, 2,260 words, 16,826",
       "keywords": [
         "design-interface",
@@ -24368,7 +24356,7 @@
       "lastUpdated": "2026-11-13T10:04:49.449Z"
     },
     {
-      "specFolder": "sk-design/z_archive/014-template-conformance/002-design-interface/002-references",
+      "specFolder": "sk-design/hub-and-global/z_archive/014-template-conformance/002-design-interface/002-references",
       "description": "`references/` holds 29 files (5 in `aesthetics/`, 2 in `design-grounding/`, 10 in `design-process/`, 10 in `foundations/` including `color/`,",
       "keywords": [
         "references",
@@ -24384,7 +24372,7 @@
       "lastUpdated": "2026-11-13T10:04:49.450Z"
     },
     {
-      "specFolder": "sk-design/z_archive/014-template-conformance/002-design-interface/003-assets",
+      "specFolder": "sk-design/hub-and-global/z_archive/014-template-conformance/002-design-interface/003-assets",
       "description": "`assets/` holds 3 files (`interface-preflight-card.md`, 210 lines; `foundations/contrast-pair-inventory.md`, 55 lines; `foundations/token-starter.md`,",
       "keywords": [
         "assets",
@@ -24399,7 +24387,7 @@
       "lastUpdated": "2026-11-13T10:04:49.451Z"
     },
     {
-      "specFolder": "sk-design/z_archive/014-template-conformance/002-design-interface/004-procedures",
+      "specFolder": "sk-design/hub-and-global/z_archive/014-template-conformance/002-design-interface/004-procedures",
       "description": "`procedures/` holds 9 cards (39-44 lines each: `aesthetic-direction.md`, `component-system-inventory.md`, `deck-direction-spec.md`,",
       "keywords": [
         "procedures",
@@ -24413,7 +24401,7 @@
       "lastUpdated": "2026-11-13T10:04:49.452Z"
     },
     {
-      "specFolder": "sk-design/z_archive/014-template-conformance/002-design-interface/005-corpus",
+      "specFolder": "sk-design/hub-and-global/z_archive/014-template-conformance/002-design-interface/005-corpus",
       "description": "`corpus/` is not one of the three canonical bundled-resource categories (`scripts/`, `references/`, `assets/`) documented in",
       "keywords": [
         "corpus",
@@ -24430,7 +24418,7 @@
       "lastUpdated": "2026-11-13T10:04:49.454Z"
     },
     {
-      "specFolder": "sk-design/z_archive/014-template-conformance/002-design-interface/006-scripts",
+      "specFolder": "sk-design/hub-and-global/z_archive/014-template-conformance/002-design-interface/006-scripts",
       "description": "`scripts/` holds `README.md`, three deterministic Python checkers (`baselinerhythmcheck.py`, `contrastcheck.py`, `namingdoccheck.py`), and",
       "keywords": [
         "scripts",
@@ -24447,7 +24435,7 @@
       "lastUpdated": "2026-11-13T10:04:49.455Z"
     },
     {
-      "specFolder": "sk-design/z_archive/014-template-conformance/002-design-interface/007-feature-catalog",
+      "specFolder": "sk-design/hub-and-global/z_archive/014-template-conformance/002-design-interface/007-feature-catalog",
       "description": "`feature-catalog/` has 5 kebab-case category directories with no numeric prefix (`adaptation-and-data/`, `aesthetic-direction-process/`,",
       "keywords": [
         "feature-catalog",
@@ -24462,7 +24450,7 @@
       "lastUpdated": "2026-11-13T10:04:49.456Z"
     },
     {
-      "specFolder": "sk-design/z_archive/014-template-conformance/002-design-interface/008-manual-testing-playbook",
+      "specFolder": "sk-design/hub-and-global/z_archive/014-template-conformance/002-design-interface/008-manual-testing-playbook",
       "description": "`manual-testing-playbook/` has 20 category subdirectories (a `find -maxdepth 1 -type d` count; the dispatching brief cited 21 — corrected here to the",
       "keywords": [
         "manual-testing-playbook",
@@ -24480,7 +24468,7 @@
       "lastUpdated": "2026-11-13T10:04:49.458Z"
     },
     {
-      "specFolder": "sk-design/z_archive/014-template-conformance/002-design-interface/009-changelog",
+      "specFolder": "sk-design/hub-and-global/z_archive/014-template-conformance/002-design-interface/009-changelog",
       "description": "`changelog/` holds exactly 2 files: `v1.0.0.0.md` (65 lines, titled \"interface v1.0.0.0 - Data-backed and Claude Design parity\", genuinely about",
       "keywords": [
         "changelog",
@@ -24500,7 +24488,7 @@
       "lastUpdated": "2026-11-13T10:04:49.459Z"
     },
     {
-      "specFolder": "sk-design/z_archive/014-template-conformance/003-design-motion",
+      "specFolder": "sk-design/hub-and-global/z_archive/014-template-conformance/003-design-motion",
       "description": "`design-motion` is the smallest and cleanest sk-design mode (19 dirs, 39 files), but a sample pass already found real conformance gaps in",
       "keywords": [
         "design-motion",
@@ -24521,7 +24509,7 @@
       "lastUpdated": "2026-11-13T10:04:49.471Z"
     },
     {
-      "specFolder": "sk-design/z_archive/014-template-conformance/003-design-motion/001-packet-root",
+      "specFolder": "sk-design/hub-and-global/z_archive/014-template-conformance/003-design-motion/001-packet-root",
       "description": "`design-motion`'s packet root carries exactly two markdown files, `SKILL.md` and `README.md`",
       "keywords": [
         "design-motion",
@@ -24538,7 +24526,7 @@
       "lastUpdated": "2026-11-13T10:04:49.461Z"
     },
     {
-      "specFolder": "sk-design/z_archive/014-template-conformance/003-design-motion/002-references",
+      "specFolder": "sk-design/hub-and-global/z_archive/014-template-conformance/003-design-motion/002-references",
       "description": "`references/` holds 7 flat files, all governed by `skill-reference-template.md`",
       "keywords": [
         "references",
@@ -24551,7 +24539,7 @@
       "lastUpdated": "2026-11-13T10:04:49.462Z"
     },
     {
-      "specFolder": "sk-design/z_archive/014-template-conformance/003-design-motion/003-assets",
+      "specFolder": "sk-design/hub-and-global/z_archive/014-template-conformance/003-design-motion/003-assets",
       "description": "`assets/` holds 3 files — `animate-presence-checklist.md`, `motion-pattern-cards.md`, `motion-performance-failure-card.md` — none of which was part of",
       "keywords": [
         "assets",
@@ -24566,7 +24554,7 @@
       "lastUpdated": "2026-11-13T10:04:49.463Z"
     },
     {
-      "specFolder": "sk-design/z_archive/014-template-conformance/003-design-motion/004-procedures",
+      "specFolder": "sk-design/hub-and-global/z_archive/014-template-conformance/003-design-motion/004-procedures",
       "description": "`procedures/` holds exactly one file, `interaction-states-pass.md`, which was not part of the 014 program's seed sample",
       "keywords": [
         "procedures",
@@ -24583,7 +24571,7 @@
       "lastUpdated": "2026-11-13T10:04:49.465Z"
     },
     {
-      "specFolder": "sk-design/z_archive/014-template-conformance/003-design-motion/005-corpus",
+      "specFolder": "sk-design/hub-and-global/z_archive/014-template-conformance/003-design-motion/005-corpus",
       "description": "`corpus/` has no authored sk-doc template — it holds `README.md`, `motion-evidence.mjs`, and `tests/` (`README.md`, `fixtures.mjs`,",
       "keywords": [
         "corpus",
@@ -24600,7 +24588,7 @@
       "lastUpdated": "2026-11-13T10:04:49.466Z"
     },
     {
-      "specFolder": "sk-design/z_archive/014-template-conformance/003-design-motion/006-feature-catalog",
+      "specFolder": "sk-design/hub-and-global/z_archive/014-template-conformance/003-design-motion/006-feature-catalog",
       "description": "`feature-catalog/` carries a root `feature-catalog.md` plus three subdirectories — `build-cards/` (`motion-fill-in-cards.md`), `procedure-cards/`",
       "keywords": [
         "feature-catalog",
@@ -24616,7 +24604,7 @@
       "lastUpdated": "2026-11-13T10:04:49.467Z"
     },
     {
-      "specFolder": "sk-design/z_archive/014-template-conformance/003-design-motion/007-manual-testing-playbook",
+      "specFolder": "sk-design/hub-and-global/z_archive/014-template-conformance/003-design-motion/007-manual-testing-playbook",
       "description": "`manual-testing-playbook/` is the largest folder in `design-motion`: a root `manual-testing-playbook.md` plus 7 subdirectories (`advanced-craft/`,",
       "keywords": [
         "manual-testing-playbook",
@@ -24631,7 +24619,7 @@
       "lastUpdated": "2026-11-13T10:04:49.468Z"
     },
     {
-      "specFolder": "sk-design/z_archive/014-template-conformance/003-design-motion/008-changelog",
+      "specFolder": "sk-design/hub-and-global/z_archive/014-template-conformance/003-design-motion/008-changelog",
       "description": "`changelog/` holds exactly one file, `v1.0.0.0.md`, which was not part of the 014 program's seed sample",
       "keywords": [
         "changelog",
@@ -24647,7 +24635,7 @@
       "lastUpdated": "2026-11-13T10:04:49.470Z"
     },
     {
-      "specFolder": "sk-design/z_archive/014-template-conformance/004-design-md-generator",
+      "specFolder": "sk-design/hub-and-global/z_archive/014-template-conformance/004-design-md-generator",
       "description": "`design-md-generator` is the largest and most structurally varied sk-design mode: a 3-file packet root (`SKILL.md`, `README.md`, and an",
       "keywords": [
         "design-md-generator",
@@ -24665,7 +24653,7 @@
       "lastUpdated": "2026-11-13T10:04:49.481Z"
     },
     {
-      "specFolder": "sk-design/z_archive/014-template-conformance/004-design-md-generator/001-packet-root",
+      "specFolder": "sk-design/hub-and-global/z_archive/014-template-conformance/004-design-md-generator/001-packet-root",
       "description": "`design-md-generator`'s packet root is unusual among sk-design modes: it carries three root markdown files, not two",
       "keywords": [
         "design-md-generator",
@@ -24684,7 +24672,7 @@
       "lastUpdated": "2026-11-13T10:04:49.472Z"
     },
     {
-      "specFolder": "sk-design/z_archive/014-template-conformance/004-design-md-generator/002-references",
+      "specFolder": "sk-design/hub-and-global/z_archive/014-template-conformance/004-design-md-generator/002-references",
       "description": "`references/` holds 10 flat files plus an `examples/` tree with 4 vendor subdirectories (`linear/`, `stripe/`, `supabase/`, `vercel/`), each carrying",
       "keywords": [
         "references",
@@ -24705,7 +24693,7 @@
       "lastUpdated": "2026-11-13T10:04:49.474Z"
     },
     {
-      "specFolder": "sk-design/z_archive/014-template-conformance/004-design-md-generator/003-assets",
+      "specFolder": "sk-design/hub-and-global/z_archive/014-template-conformance/004-design-md-generator/003-assets",
       "description": "`assets/` holds 3 files — `cardinal-rules-card.md`, `design-md-prompt-template.md`, `source-of-truth-router-card.md` — none of which was part of the",
       "keywords": [
         "assets",
@@ -24720,7 +24708,7 @@
       "lastUpdated": "2026-11-13T10:04:49.475Z"
     },
     {
-      "specFolder": "sk-design/z_archive/014-template-conformance/004-design-md-generator/004-procedures",
+      "specFolder": "sk-design/hub-and-global/z_archive/014-template-conformance/004-design-md-generator/004-procedures",
       "description": "`procedures/` holds exactly one file, `design-system-extraction.md`, which was not part of the 014 program's seed sample",
       "keywords": [
         "procedures",
@@ -24737,7 +24725,7 @@
       "lastUpdated": "2026-11-13T10:04:49.475Z"
     },
     {
-      "specFolder": "sk-design/z_archive/014-template-conformance/004-design-md-generator/005-backend",
+      "specFolder": "sk-design/hub-and-global/z_archive/014-template-conformance/004-design-md-generator/005-backend",
       "description": "`backend/` is structurally unlike every other sk-design mode folder: it is a real TypeScript package (`package.json`, `tsconfig.json`,",
       "keywords": [
         "backend",
@@ -24756,7 +24744,7 @@
       "lastUpdated": "2026-11-13T10:04:49.477Z"
     },
     {
-      "specFolder": "sk-design/z_archive/014-template-conformance/004-design-md-generator/006-feature-catalog",
+      "specFolder": "sk-design/hub-and-global/z_archive/014-template-conformance/004-design-md-generator/006-feature-catalog",
       "description": "`feature-catalog/` carries a root `feature-catalog.md` plus 7 subdirectories — `cluster-classify/`, `extract/`, `feature-extractors/`,",
       "keywords": [
         "feature-catalog",
@@ -24771,7 +24759,7 @@
       "lastUpdated": "2026-11-13T10:04:49.478Z"
     },
     {
-      "specFolder": "sk-design/z_archive/014-template-conformance/004-design-md-generator/007-manual-testing-playbook",
+      "specFolder": "sk-design/hub-and-global/z_archive/014-template-conformance/004-design-md-generator/007-manual-testing-playbook",
       "description": "`manual-testing-playbook/` is the largest folder in `design-md-generator`: a root `manual-testing-playbook.md` plus 12 subdirectories",
       "keywords": [
         "manual-testing-playbook",
@@ -24785,7 +24773,7 @@
       "lastUpdated": "2026-11-13T10:04:49.479Z"
     },
     {
-      "specFolder": "sk-design/z_archive/014-template-conformance/004-design-md-generator/008-changelog",
+      "specFolder": "sk-design/hub-and-global/z_archive/014-template-conformance/004-design-md-generator/008-changelog",
       "description": "`changelog/` holds exactly one file, `v1.0.0.0.md`, which was not part of the 014 program's seed sample",
       "keywords": [
         "changelog",
@@ -24801,7 +24789,7 @@
       "lastUpdated": "2026-11-13T10:04:49.480Z"
     },
     {
-      "specFolder": "sk-design/z_archive/014-template-conformance/005-design-mcp-open-design",
+      "specFolder": "sk-design/hub-and-global/z_archive/014-template-conformance/005-design-mcp-open-design",
       "description": "The Open Design MCP transport packet (`design-mcp-open-design/`) has not been audited against the create-skill template family",
       "keywords": [
         "open",
@@ -24819,7 +24807,7 @@
       "lastUpdated": "2026-11-13T10:04:49.490Z"
     },
     {
-      "specFolder": "sk-design/z_archive/014-template-conformance/005-design-mcp-open-design/001-packet-root",
+      "specFolder": "sk-design/hub-and-global/z_archive/014-template-conformance/005-design-mcp-open-design/001-packet-root",
       "description": "The packet root of `design-mcp-open-design/` holds seven files: `SKILL.md`, `README.md`, `INSTALL-GUIDE.md`, and four loose `.mjs` executables",
       "keywords": [
         "packet",
@@ -24839,7 +24827,7 @@
       "lastUpdated": "2026-11-13T10:04:49.482Z"
     },
     {
-      "specFolder": "sk-design/z_archive/014-template-conformance/005-design-mcp-open-design/002-references",
+      "specFolder": "sk-design/hub-and-global/z_archive/014-template-conformance/005-design-mcp-open-design/002-references",
       "description": "`.opencode/skills/sk-design/design-mcp-open-design/references/` has not been fully audited against",
       "keywords": [
         "opencode",
@@ -24854,7 +24842,7 @@
       "lastUpdated": "2026-11-13T10:04:49.483Z"
     },
     {
-      "specFolder": "sk-design/z_archive/014-template-conformance/005-design-mcp-open-design/003-fixtures",
+      "specFolder": "sk-design/hub-and-global/z_archive/014-template-conformance/005-design-mcp-open-design/003-fixtures",
       "description": "`.opencode/skills/sk-design/design-mcp-open-design/fixtures/` has not been audited against",
       "keywords": [
         "opencode",
@@ -24868,7 +24856,7 @@
       "lastUpdated": "2026-11-13T10:04:49.484Z"
     },
     {
-      "specFolder": "sk-design/z_archive/014-template-conformance/005-design-mcp-open-design/004-scripts",
+      "specFolder": "sk-design/hub-and-global/z_archive/014-template-conformance/005-design-mcp-open-design/004-scripts",
       "description": "`.opencode/skills/sk-design/design-mcp-open-design/scripts/` has not been audited against",
       "keywords": [
         "opencode",
@@ -24882,7 +24870,7 @@
       "lastUpdated": "2026-11-13T10:04:49.485Z"
     },
     {
-      "specFolder": "sk-design/z_archive/014-template-conformance/005-design-mcp-open-design/005-tests",
+      "specFolder": "sk-design/hub-and-global/z_archive/014-template-conformance/005-design-mcp-open-design/005-tests",
       "description": "`.opencode/skills/sk-design/design-mcp-open-design/tests/` has not been audited against",
       "keywords": [
         "opencode",
@@ -24896,7 +24884,7 @@
       "lastUpdated": "2026-11-13T10:04:49.486Z"
     },
     {
-      "specFolder": "sk-design/z_archive/014-template-conformance/005-design-mcp-open-design/006-mcp-servers",
+      "specFolder": "sk-design/hub-and-global/z_archive/014-template-conformance/005-design-mcp-open-design/006-mcp-servers",
       "description": "`.opencode/skills/sk-design/design-mcp-open-design/mcp-servers/` has not been audited against",
       "keywords": [
         "opencode",
@@ -24910,7 +24898,7 @@
       "lastUpdated": "2026-11-13T10:04:49.487Z"
     },
     {
-      "specFolder": "sk-design/z_archive/014-template-conformance/005-design-mcp-open-design/007-feature-catalog",
+      "specFolder": "sk-design/hub-and-global/z_archive/014-template-conformance/005-design-mcp-open-design/007-feature-catalog",
       "description": "`.opencode/skills/sk-design/design-mcp-open-design/feature-catalog/` has not been audited against",
       "keywords": [
         "opencode",
@@ -24924,7 +24912,7 @@
       "lastUpdated": "2026-11-13T10:04:49.488Z"
     },
     {
-      "specFolder": "sk-design/z_archive/014-template-conformance/005-design-mcp-open-design/008-manual-testing-playbook",
+      "specFolder": "sk-design/hub-and-global/z_archive/014-template-conformance/005-design-mcp-open-design/008-manual-testing-playbook",
       "description": "`.opencode/skills/sk-design/design-mcp-open-design/manual-testing-playbook/` has not been audited against",
       "keywords": [
         "opencode",
@@ -24938,7 +24926,7 @@
       "lastUpdated": "2026-11-13T10:04:49.489Z"
     },
     {
-      "specFolder": "sk-design/z_archive/014-template-conformance/005-design-mcp-open-design/009-changelog",
+      "specFolder": "sk-design/hub-and-global/z_archive/014-template-conformance/005-design-mcp-open-design/009-changelog",
       "description": "`.opencode/skills/sk-design/design-mcp-open-design/changelog/` has not been audited against",
       "keywords": [
         "opencode",
@@ -24952,7 +24940,7 @@
       "lastUpdated": "2026-11-13T10:04:49.489Z"
     },
     {
-      "specFolder": "sk-design/z_archive/014-template-conformance/006-shared",
+      "specFolder": "sk-design/hub-and-global/z_archive/014-template-conformance/006-shared",
       "description": "`shared/` holds cross-packet vocabulary consumed by every sk-design mode (11 root markdown contracts, plus",
       "keywords": [
         "shared",
@@ -24971,7 +24959,7 @@
       "lastUpdated": "2026-11-13T10:04:49.497Z"
     },
     {
-      "specFolder": "sk-design/z_archive/014-template-conformance/006-shared/001-root-docs",
+      "specFolder": "sk-design/hub-and-global/z_archive/014-template-conformance/006-shared/001-root-docs",
       "description": "`.opencode/skills/sk-design/shared/ (11 root markdown files)` has not been audited against `no single authored template for loose shared-root",
       "keywords": [
         "opencode",
@@ -24992,7 +24980,7 @@
       "lastUpdated": "2026-11-13T10:04:49.491Z"
     },
     {
-      "specFolder": "sk-design/z_archive/014-template-conformance/006-shared/002-references",
+      "specFolder": "sk-design/hub-and-global/z_archive/014-template-conformance/006-shared/002-references",
       "description": "`.opencode/skills/sk-design/shared/references/` has not been fully audited against",
       "keywords": [
         "opencode",
@@ -25007,7 +24995,7 @@
       "lastUpdated": "2026-11-13T10:04:49.492Z"
     },
     {
-      "specFolder": "sk-design/z_archive/014-template-conformance/006-shared/003-assets",
+      "specFolder": "sk-design/hub-and-global/z_archive/014-template-conformance/006-shared/003-assets",
       "description": "`.opencode/skills/sk-design/shared/assets/` has not been audited against `.opencode/skills/sk-doc/create-skill/assets/skill/skill-asset-template.md`",
       "keywords": [
         "opencode",
@@ -25025,7 +25013,7 @@
       "lastUpdated": "2026-11-13T10:04:49.493Z"
     },
     {
-      "specFolder": "sk-design/z_archive/014-template-conformance/006-shared/004-procedures",
+      "specFolder": "sk-design/hub-and-global/z_archive/014-template-conformance/006-shared/004-procedures",
       "description": "`.opencode/skills/sk-design/shared/procedures/` has not been audited against",
       "keywords": [
         "opencode",
@@ -25039,7 +25027,7 @@
       "lastUpdated": "2026-11-13T10:04:49.494Z"
     },
     {
-      "specFolder": "sk-design/z_archive/014-template-conformance/006-shared/005-scripts",
+      "specFolder": "sk-design/hub-and-global/z_archive/014-template-conformance/006-shared/005-scripts",
       "description": "`.opencode/skills/sk-design/shared/scripts/` has not been audited against `.opencode/skills/sk-doc/create-skill/references/shared/overview.md",
       "keywords": [
         "opencode",
@@ -25057,7 +25045,7 @@
       "lastUpdated": "2026-11-13T10:04:49.494Z"
     },
     {
-      "specFolder": "sk-design/z_archive/014-template-conformance/006-shared/006-corpus-context",
+      "specFolder": "sk-design/hub-and-global/z_archive/014-template-conformance/006-shared/006-corpus-context",
       "description": "`.opencode/skills/sk-design/shared/corpus-context/` has not been audited against `.opencode/skills/sk-doc/create-skill/references/shared/overview.md",
       "keywords": [
         "opencode",
@@ -25075,7 +25063,7 @@
       "lastUpdated": "2026-11-13T10:04:49.495Z"
     },
     {
-      "specFolder": "sk-design/z_archive/014-template-conformance/006-shared/007-authored-brand",
+      "specFolder": "sk-design/hub-and-global/z_archive/014-template-conformance/006-shared/007-authored-brand",
       "description": "`.opencode/skills/sk-design/shared/authored-brand/` has not been audited against `.opencode/skills/sk-doc/create-skill/references/shared/overview.md",
       "keywords": [
         "opencode",
@@ -25093,7 +25081,7 @@
       "lastUpdated": "2026-11-13T10:04:49.496Z"
     },
     {
-      "specFolder": "sk-design/z_archive/014-template-conformance/006-shared/008-evidence-envelopes",
+      "specFolder": "sk-design/hub-and-global/z_archive/014-template-conformance/006-shared/008-evidence-envelopes",
       "description": "`.opencode/skills/sk-design/shared/evidence-envelopes/` has not been audited against",
       "keywords": [
         "opencode",
@@ -25107,7 +25095,7 @@
       "lastUpdated": "2026-11-13T10:04:49.497Z"
     },
     {
-      "specFolder": "sk-design/z_archive/014-template-conformance/007-hub-root",
+      "specFolder": "sk-design/hub-and-global/z_archive/014-template-conformance/007-hub-root",
       "description": "The sk-design hub root itself (8 identity/registry files, plus benchmark/, changelog/, feature-catalog/, manual-testing-playbook/, and styles/) has",
       "keywords": [
         "sk-design",
@@ -25127,7 +25115,7 @@
       "lastUpdated": "2026-11-13T10:04:49.505Z"
     },
     {
-      "specFolder": "sk-design/z_archive/014-template-conformance/007-hub-root/001-identity-and-registry",
+      "specFolder": "sk-design/hub-and-global/z_archive/014-template-conformance/007-hub-root/001-identity-and-registry",
       "description": "`.opencode/skills/sk-design/ (8 hub-root identity/registry files)` has not been audited against",
       "keywords": [
         "opencode",
@@ -25143,7 +25131,7 @@
       "lastUpdated": "2026-11-13T10:04:49.499Z"
     },
     {
-      "specFolder": "sk-design/z_archive/014-template-conformance/007-hub-root/002-changelog",
+      "specFolder": "sk-design/hub-and-global/z_archive/014-template-conformance/007-hub-root/002-changelog",
       "description": "`.opencode/skills/sk-design/changelog/` has not been audited against `.opencode/skills/sk-doc/shared/assets/changelog-template.md`",
       "keywords": [
         "opencode",
@@ -25160,7 +25148,7 @@
       "lastUpdated": "2026-11-13T10:04:49.500Z"
     },
     {
-      "specFolder": "sk-design/z_archive/014-template-conformance/007-hub-root/003-feature-catalog",
+      "specFolder": "sk-design/hub-and-global/z_archive/014-template-conformance/007-hub-root/003-feature-catalog",
       "description": "`.opencode/skills/sk-design/feature-catalog/` has not been audited against",
       "keywords": [
         "opencode",
@@ -25173,7 +25161,7 @@
       "lastUpdated": "2026-11-13T10:04:49.501Z"
     },
     {
-      "specFolder": "sk-design/z_archive/014-template-conformance/007-hub-root/004-manual-testing-playbook",
+      "specFolder": "sk-design/hub-and-global/z_archive/014-template-conformance/007-hub-root/004-manual-testing-playbook",
       "description": "`.opencode/skills/sk-design/manual-testing-playbook/` has not been audited against",
       "keywords": [
         "opencode",
@@ -25186,7 +25174,7 @@
       "lastUpdated": "2026-11-13T10:04:49.502Z"
     },
     {
-      "specFolder": "sk-design/z_archive/014-template-conformance/007-hub-root/005-benchmark",
+      "specFolder": "sk-design/hub-and-global/z_archive/014-template-conformance/007-hub-root/005-benchmark",
       "description": "`.opencode/skills/sk-design/benchmark/` has not been audited against `.opencode/skills/sk-doc/create-skill/references/shared/overview.md directory",
       "keywords": [
         "opencode",
@@ -25205,7 +25193,7 @@
       "lastUpdated": "2026-11-13T10:04:49.503Z"
     },
     {
-      "specFolder": "sk-design/z_archive/014-template-conformance/007-hub-root/006-styles",
+      "specFolder": "sk-design/hub-and-global/z_archive/014-template-conformance/007-hub-root/006-styles",
       "description": "`.opencode/skills/sk-design/styles/ (top-level shape only)` has not been audited against",
       "keywords": [
         "opencode",
@@ -25221,7 +25209,7 @@
       "lastUpdated": "2026-11-13T10:04:49.504Z"
     },
     {
-      "specFolder": "sk-design/z_archive/014-template-conformance/008-structural-anomalies",
+      "specFolder": "sk-design/hub-and-global/z_archive/014-template-conformance/008-structural-anomalies",
       "description": "Four small, unrelated structural irregularities surfaced during the hub-wide template audit that don't belong to any single mode's own conformance",
       "keywords": [
         "four",
@@ -25243,7 +25231,7 @@
       "lastUpdated": "2026-11-13T10:04:49.506Z"
     },
     {
-      "specFolder": "sk-design/z_archive/014-template-conformance/009-aesthetics-retirement",
+      "specFolder": "sk-design/hub-and-global/z_archive/014-template-conformance/009-aesthetics-retirement",
       "description": "`design-interface/references/aesthetics/` holds 5 hand-written look descriptions (`minimalist.md`, `brutalist.md`, `soft.md`, `apple-bento.md`,",
       "keywords": [
         "design-interface",
@@ -25261,7 +25249,7 @@
       "lastUpdated": "2026-11-13T10:04:49.507Z"
     },
     {
-      "specFolder": "sk-design/z_archive/014-template-conformance/010-motion-merge",
+      "specFolder": "sk-design/hub-and-global/z_archive/014-template-conformance/010-motion-merge",
       "description": "`design-motion` (39 files, 4,175 lines — confirmed by `git ls-tree -r c52071edb6^`) was a standalone mode with its own `SKILL.md`, `README.md`, and",
       "keywords": [
         "design-motion",
@@ -25280,7 +25268,7 @@
       "lastUpdated": "2026-11-13T10:04:49.508Z"
     },
     {
-      "specFolder": "sk-design/z_archive/014-template-conformance/011-retirement-residue",
+      "specFolder": "sk-design/hub-and-global/z_archive/014-template-conformance/011-retirement-residue",
       "description": "Two unrelated kinds of residue survived this session's earlier retirements",
       "keywords": [
         "two",
@@ -25295,7 +25283,7 @@
       "lastUpdated": "2026-11-13T10:04:49.510Z"
     },
     {
-      "specFolder": "sk-design/z_archive/014-template-conformance/012-remaining-mode-conformance",
+      "specFolder": "sk-design/hub-and-global/z_archive/014-template-conformance/012-remaining-mode-conformance",
       "description": "The program parent's hub-wide audit covered `design-interface`, `design-motion`, `shared`, and the hub root, but never reached `design-md-generator`",
       "keywords": [
         "program",
@@ -25315,7 +25303,7 @@
       "lastUpdated": "2026-11-13T10:04:49.511Z"
     },
     {
-      "specFolder": "sk-design/z_archive/014-template-conformance/013-design-command-decomposition-research",
+      "specFolder": "sk-design/hub-and-global/z_archive/014-template-conformance/013-design-command-decomposition-research",
       "description": "`/interface:design` is now one of only two public sk-design commands (with `/interface:design-reference`), after a consolidation that took the hub",
       "keywords": [
         "interface",
@@ -25335,7 +25323,7 @@
       "lastUpdated": "2026-11-13T10:04:49.519Z"
     },
     {
-      "specFolder": "sk-design/z_archive/014-template-conformance/014-skill-word-cap-relief",
+      "specFolder": "sk-design/hub-and-global/z_archive/014-template-conformance/014-skill-word-cap-relief",
       "description": "`design-interface/SKILL.md` measured 4,991 words against the 5,000-word hard cap enforced by `packageskill.py` (`MAXSKILLMDWORDS`) — nine words of",
       "keywords": [
         "design-interface",
@@ -25354,7 +25342,7 @@
       "lastUpdated": "2026-11-13T10:04:49.520Z"
     },
     {
-      "specFolder": "sk-design/z_archive/015-deprecate-open-design",
+      "specFolder": "sk-design/hub-and-global/z_archive/015-deprecate-open-design",
       "description": "The Open Design transport (`sk-design-mcp-open-design` skill + `opendesign` MCP server registration in `.utcpconfig.json` + `od` CLI wiring) is being",
       "keywords": [
         "open",
@@ -25374,7 +25362,7 @@
       "lastUpdated": "2026-11-13T13:14:42.855Z"
     },
     {
-      "specFolder": "sk-design/z_archive/016-deprecate-sk-design-interface",
+      "specFolder": "sk-design/hub-and-global/z_archive/016-deprecate-sk-design-interface",
       "description": "The `sk-design` parent hub currently routes exactly two workflow modes through `mode-registry.json`: `sk-design-interface` (invents new visual",
       "keywords": [
         "sk-design",
@@ -25396,7 +25384,7 @@
       "lastUpdated": "2026-11-13T10:04:49.542Z"
     },
     {
-      "specFolder": "sk-design/z_archive/016-deprecate-sk-design-interface/001-inventory-and-dependency-map",
+      "specFolder": "sk-design/hub-and-global/z_archive/016-deprecate-sk-design-interface/001-inventory-and-dependency-map",
       "description": "sk-design is referenced across ~180 files; this read-only phase classifies every reference into reconcile buckets and produces dependency-map.md for",
       "keywords": [
         "sk-design",
@@ -25416,7 +25404,7 @@
       "lastUpdated": "2026-11-13T10:04:49.530Z"
     },
     {
-      "specFolder": "sk-design/z_archive/016-deprecate-sk-design-interface/002-extract-md-generator-and-styles",
+      "specFolder": "sk-design/hub-and-global/z_archive/016-deprecate-sk-design-interface/002-extract-md-generator-and-styles",
       "description": "Phase 002 moves sk-design-md-generator (120 tracked) and styles (7,812 tracked) out of the doomed hub into a new top-level skill root via directory",
       "keywords": [
         "phase",
@@ -25436,7 +25424,7 @@
       "lastUpdated": "2026-11-13T10:04:49.533Z"
     },
     {
-      "specFolder": "sk-design/z_archive/016-deprecate-sk-design-interface/003-standalone-rewire-and-metadata",
+      "specFolder": "sk-design/hub-and-global/z_archive/016-deprecate-sk-design-interface/003-standalone-rewire-and-metadata",
       "description": "Phase 003 repairs the code paths broken by the 002 move, authors the standalone-root metadata (graph-metadata + leaf-manifest.config, generated",
       "keywords": [
         "phase",
@@ -25455,7 +25443,7 @@
       "lastUpdated": "2026-11-13T10:04:49.534Z"
     },
     {
-      "specFolder": "sk-design/z_archive/016-deprecate-sk-design-interface/004-fold-design-knowledge",
+      "specFolder": "sk-design/hub-and-global/z_archive/016-deprecate-sk-design-interface/004-fold-design-knowledge",
       "description": "Phase 004 distills a condensed general design-knowledge layer (Brand-vs-Product register, anti-slop principles, cognitive and numeric design laws,",
       "keywords": [
         "phase",
@@ -25476,7 +25464,7 @@
       "lastUpdated": "2026-11-13T10:04:49.536Z"
     },
     {
-      "specFolder": "sk-design/z_archive/016-deprecate-sk-design-interface/005-delete-hub-and-interface-commands",
+      "specFolder": "sk-design/hub-and-global/z_archive/016-deprecate-sk-design-interface/005-delete-hub-and-interface-commands",
       "description": "Phase 005 deletes the sk-design judgment hub (.opencode/skills/sk-design/) and the /interface command namespace (.opencode/commands/interface/) after",
       "keywords": [
         "phase",
@@ -25494,7 +25482,7 @@
       "lastUpdated": "2026-11-13T10:04:49.539Z"
     },
     {
-      "specFolder": "sk-design/z_archive/016-deprecate-sk-design-interface/006-reference-cleanup-and-reconcile",
+      "specFolder": "sk-design/hub-and-global/z_archive/016-deprecate-sk-design-interface/006-reference-cleanup-and-reconcile",
       "description": "Phase 006 reconciles every live cross-skill contract that named the deleted sk-design hub — advisor graph identity + edges, command bridges,",
       "keywords": [
         "phase",
@@ -25517,7 +25505,7 @@
       "lastUpdated": "2026-11-13T10:04:49.540Z"
     },
     {
-      "specFolder": "sk-design/z_archive/016-deprecate-sk-design-interface/007-rename-design-reference-to-extract",
+      "specFolder": "sk-design/hub-and-global/z_archive/016-deprecate-sk-design-interface/007-rename-design-reference-to-extract",
       "description": "Phase 007 renames the surviving design-reference command to /design:extract (file, owned assets, all six runtime mirrors), and closes the",
       "keywords": [
         "phase",
@@ -25538,7 +25526,7 @@
       "lastUpdated": "2026-11-13T10:04:49.541Z"
     },
     {
-      "specFolder": "sk-design/z_archive/017-design-skill",
+      "specFolder": "sk-design/hub-and-global/z_archive/017-design-skill",
       "description": "Root packet for the sk-design authoring skill and the surfaces that route to it, phased by delivery.",
       "keywords": [
         "root",
@@ -25554,7 +25542,7 @@
       "lastUpdated": "2026-11-13T10:04:49.545Z"
     },
     {
-      "specFolder": "sk-design/z_archive/017-design-skill/001-skill-build",
+      "specFolder": "sk-design/hub-and-global/z_archive/017-design-skill/001-skill-build",
       "description": "Agents building UI in this repo have no source of design values, so they invent them: 17px padding, a hand-picked hex, a 400ms transition because 400",
       "keywords": [
         "agents",
@@ -25575,7 +25563,7 @@
       "lastUpdated": "2026-11-13T10:04:49.544Z"
     },
     {
-      "specFolder": "sk-design/z_archive/017-design-skill/002-agent-alignment",
+      "specFolder": "sk-design/hub-and-global/z_archive/017-design-skill/002-agent-alignment",
       "description": "The `design` agent was written when extraction was the only surviving design capability",
       "keywords": [
         "design",

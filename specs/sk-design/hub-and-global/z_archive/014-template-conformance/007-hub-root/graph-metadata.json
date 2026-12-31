@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/014-template-conformance/007-hub-root",
+  "spec_folder": "sk-design/hub-and-global/z_archive/014-template-conformance/007-hub-root",
+  "parent_id": "sk-design/hub-and-global/z_archive/014-template-conformance",
+  "children_ids": [
+    "sk-design/hub-and-global/z_archive/014-template-conformance/007-hub-root/001-identity-and-registry",
+    "sk-design/hub-and-global/z_archive/014-template-conformance/007-hub-root/002-changelog",
+    "sk-design/hub-and-global/z_archive/014-template-conformance/007-hub-root/003-feature-catalog",
+    "sk-design/hub-and-global/z_archive/014-template-conformance/007-hub-root/004-manual-testing-playbook",
+    "sk-design/hub-and-global/z_archive/014-template-conformance/007-hub-root/005-benchmark",
+    "sk-design/hub-and-global/z_archive/014-template-conformance/007-hub-root/006-styles"
+  ],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "sk-design hub-root template conformance",
+      "template conformance",
+      "phase parent"
+    ],
+    "key_topics": [
+      "sk-design",
+      "hub-root",
+      "template",
+      "conformance",
+      "phase",
+      "parent",
+      "hub",
+      "root",
+      "itself",
+      "identity",
+      "registry",
+      "files"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md"
+    ],
+    "entities": [],
+    "causal_summary": "The sk-design hub root itself (8 identity/registry files, plus benchmark/, changelog/, feature-catalog/, manual-testing-playbook/, and styles/) has never been audited as a unit against the parent-skill-hub template family",
+    "created_at": "2026-07-27T14:59:56.036Z",
+    "last_save_at": "2026-12-31T12:42:34.159Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md"
+    ],
+    "source_fingerprint": "sha256:7a119640eaea33ba40a10fa662b5b81d575e9b7e7a2f4c4508b85fb715230bb6",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "ba12e53f009f644710a8a22f07670cffc15f3165ad5d81ff538152e8af109d06"
+    },
+    "last_active_child_id": "sk-design/hub-and-global/z_archive/014-template-conformance/007-hub-root/006-styles",
+    "last_active_at": null
+  }
+}

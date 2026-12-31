@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/011-sk-design-styles-utilization/007-shared-context-seam",
+  "spec_folder": "sk-design/hub-and-global/z_archive/011-sk-design-styles-utilization/007-shared-context-seam",
+  "parent_id": "sk-design/hub-and-global/z_archive/011-sk-design-styles-utilization",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "shared context seam",
+      "corpus context plan envelope",
+      "sk-design shared proof fields",
+      "shared context seam plan",
+      "corpus context plan build",
+      "sk-design shared fixtures plan",
+      "shared context seam tasks",
+      "corpus context plan tasks",
+      "sk-design shared fixtures tasks",
+      "shared context seam summary",
+      "corpus context plan status",
+      "sk-design shared seam status"
+    ],
+    "key_topics": [
+      "shared",
+      "context",
+      "seam",
+      "corpus",
+      "plan",
+      "envelope",
+      "sk-design",
+      "proof",
+      "fields",
+      "fixtures",
+      "tasks",
+      "summary"
+    ],
+    "importance_tier": "important",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "entities": [],
+    "causal_summary": "The 003 global-modes research settled that the styles library is a mode-owned evidence system, not a hub-level style chooser, and that its top-ranked, ship-first deliverable is a thin shared seam (Phase A)",
+    "created_at": "2026-07-18T14:14:26.760Z",
+    "last_save_at": "2026-12-31T12:42:32.758Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:4d2ce3b086c30cd593c7b1dfb1fd2feeb2a711fafd544120ff94b59a549a1198",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "fab1c35ecc6685b09b576b1f6340712d605055258d98f6cc2d4ff81cdb47f43d",
+      "plan.md": "4602c1a8ffe7f7f00c5d6075567b1ba150a28196ea1aa3b4148334a38c3bbd65",
+      "tasks.md": "d6172287cfc78e46e70f47e5324708554a3b2752577151a5547b5c412bf02064",
+      "implementation-summary.md": "bacade35a952467c6eb5b4c1b0e8dd9dda9fdded5cec75f27e0bddb68cd785ee"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

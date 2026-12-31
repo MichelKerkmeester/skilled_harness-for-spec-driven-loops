@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/011-sk-design-styles-utilization/001-research-utilization",
+  "spec_folder": "sk-design/hub-and-global/z_archive/011-sk-design-styles-utilization/001-research-utilization",
+  "parent_id": "sk-design/hub-and-global/z_archive/011-sk-design-styles-utilization",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "styles utilization research",
+      "how to use the style library",
+      "design library retrieval research",
+      "styles utilization research plan",
+      "design library research plan",
+      "deep research styles plan",
+      "styles utilization research tasks",
+      "design library research tasks",
+      "deep research styles tasks",
+      "styles utilization research summary",
+      "design library research status",
+      "deep research styles status"
+    ],
+    "key_topics": [
+      "styles",
+      "utilization",
+      "research",
+      "style",
+      "library",
+      "design",
+      "retrieval",
+      "plan",
+      "deep",
+      "tasks",
+      "summary",
+      "status"
+    ],
+    "importance_tier": "important",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md",
+      "research/lineages/sol/research.md"
+    ],
+    "entities": [],
+    "causal_summary": "The extracted styles library (`.opencode/skills/sk-design/styles/`, ~1,290 real design systems as DESIGN.md + token files) is unused by the sk-design runtime",
+    "created_at": "2026-07-18T09:21:31.414Z",
+    "last_save_at": "2026-12-31T12:42:32.718Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:32e0898270088fad7d8ce12792186d5aea75c6817782ce0aa8c55022674b2ab0",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "aaac82d8926f4cf16e31783bef810dd6ef8db7d3c71e4070611ae8800a3ea826",
+      "plan.md": "d0ea6aa49574d2ea1f56af28196a54fd21e23bf0bfac373525d509ad7fe37e4b",
+      "tasks.md": "04838dec80e1c30c205aeed69e860ab977ee69ec59b3faef178112786faa89ed",
+      "implementation-summary.md": "00655bd569565908d7f496dc858118661188ad0b46f05cf63024b24e8b7f5b84"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

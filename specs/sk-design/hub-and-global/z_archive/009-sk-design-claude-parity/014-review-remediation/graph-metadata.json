@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/014-review-remediation",
+  "spec_folder": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/014-review-remediation",
+  "parent_id": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "review remediation",
+      "sk-design claude parity remediation",
+      "design-md-generator fixes",
+      "phase 014",
+      "implementation",
+      "plan",
+      "phase 014 plan",
+      "tasks",
+      "phase 014 tasks",
+      "summary",
+      "phase 014 implementation summary"
+    ],
+    "key_topics": [
+      "review",
+      "remediation",
+      "sk-design",
+      "claude",
+      "parity",
+      "design-md-generator",
+      "phase",
+      "implementation",
+      "plan",
+      "tasks",
+      "summary",
+      "10-iteration"
+    ],
+    "importance_tier": "high",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "entities": [],
+    "causal_summary": "The 10-iteration deep review of the sk-design Claude-parity packet (`.opencode/specs/sk-design/009-sk-design-claude-parity/review/review-report.md`) returned verdict CONDITIONAL with 8 P1 and 3 P2 active findings, all concentrated in the `design-md-generator` backend: missing component facts in the WRITE prompt, unsanitized prompt-data and CSS-value injection surfaces, an output-path guard that doesn't enforce the documented spec-folder/sandbox boundary, a comma-splitting bug in transition-shorthand parsing, and a feature-catalog claim that doesn't match code behavior",
+    "created_at": "2026-07-06T17:16:14.933Z",
+    "last_save_at": "2026-12-31T12:42:32.422Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:e0f52e1ed93cc27439433d83442775ba954dc28e9508dc32bc0bd5e7c5b65166",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "467061823fd339672a69b99fce8ca9af66be627a978bc154d3eb8ec3f0508e51",
+      "plan.md": "b66b5d08a2bf217d4f0461109c42a1b065bc8450bb41a63324d6a37c9dd7147d",
+      "tasks.md": "762b205a4f1bfa12c4d25d487c704b2d8c403884b0244b0ed02c941296858842",
+      "implementation-summary.md": "fe075b0f5c86ff527634e4bec8b135f18b3fd307786b2cd04445970ef59bfd98"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

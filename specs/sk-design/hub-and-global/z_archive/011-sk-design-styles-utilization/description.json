@@ -1,0 +1,28 @@
+{
+  "level": "2",
+  "specFolder": "sk-design/hub-and-global/z_archive/011-sk-design-styles-utilization",
+  "description": "Packet `010-sk-design-styles-from-refero` extracts ~1,290 real design systems into `.opencode/skills/sk-design/styles/`, each a folder of DESIGN.md +",
+  "keywords": [
+    "packet",
+    "010-sk-design-styles-from-refero",
+    "extracts",
+    "real",
+    "design",
+    "systems",
+    "opencode",
+    "skills",
+    "sk-design",
+    "styles",
+    "folder"
+  ],
+  "lastUpdated": "2026-12-31T12:42:31.375Z",
+  "specId": "011",
+  "folderSlug": "sk-design-styles-utilization",
+  "parentChain": [
+    "sk-design",
+    "hub-and-global",
+    "z_archive"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

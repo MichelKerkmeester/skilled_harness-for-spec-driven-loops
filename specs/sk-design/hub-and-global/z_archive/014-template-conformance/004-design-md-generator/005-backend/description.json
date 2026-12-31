@@ -1,0 +1,31 @@
+{
+  "level": "2",
+  "specFolder": "sk-design/hub-and-global/z_archive/014-template-conformance/004-design-md-generator/005-backend",
+  "description": "`backend/` is structurally unlike every other sk-design mode folder: it is a real TypeScript package (`package.json`, `tsconfig.json`,",
+  "keywords": [
+    "backend",
+    "structurally",
+    "unlike",
+    "every",
+    "sk-design",
+    "mode",
+    "folder",
+    "real",
+    "typescript",
+    "package",
+    "json",
+    "tsconfig"
+  ],
+  "lastUpdated": "2026-12-31T12:42:31.509Z",
+  "specId": "005",
+  "folderSlug": "backend",
+  "parentChain": [
+    "sk-design",
+    "hub-and-global",
+    "z_archive",
+    "014-template-conformance",
+    "004-design-md-generator"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/011-sk-design-styles-utilization",
+  "spec_folder": "sk-design/hub-and-global/z_archive/011-sk-design-styles-utilization",
+  "parent_id": null,
+  "children_ids": [
+    "sk-design/hub-and-global/z_archive/011-sk-design-styles-utilization/001-research-utilization",
+    "sk-design/hub-and-global/z_archive/011-sk-design-styles-utilization/002-md-generator-upgrade",
+    "sk-design/hub-and-global/z_archive/011-sk-design-styles-utilization/003-global-modes-utilization",
+    "sk-design/hub-and-global/z_archive/011-sk-design-styles-utilization/004-retrieval-substrate",
+    "sk-design/hub-and-global/z_archive/011-sk-design-styles-utilization/005-md-generator-schema-contract",
+    "sk-design/hub-and-global/z_archive/011-sk-design-styles-utilization/006-md-generator-study-exemplars",
+    "sk-design/hub-and-global/z_archive/011-sk-design-styles-utilization/007-shared-context-seam",
+    "sk-design/hub-and-global/z_archive/011-sk-design-styles-utilization/008-interface-audit-pilots",
+    "sk-design/hub-and-global/z_archive/011-sk-design-styles-utilization/009-foundations-motion",
+    "sk-design/hub-and-global/z_archive/011-sk-design-styles-utilization/010-open-design-transport"
+  ],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "sk-design styles utilization",
+      "use the refero style library",
+      "design token library retrieval",
+      "styles utilization handover",
+      "implement packet 011",
+      "sk-design retrieval implementation"
+    ],
+    "key_topics": [
+      "sk-design",
+      "styles",
+      "utilization",
+      "refero",
+      "style",
+      "library",
+      "design",
+      "token",
+      "retrieval",
+      "handover",
+      "implement",
+      "packet"
+    ],
+    "importance_tier": "important",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "handover.md",
+      "001-research-utilization/spec.md",
+      "review/review-report.md",
+      "001-research-utilization/research/lineages/sol/research.md"
+    ],
+    "entities": [],
+    "causal_summary": "Packet `010-sk-design-styles-from-refero` extracts ~1,290 real design systems into `.opencode/skills/sk-design/styles/`, each a folder of DESIGN.md + CSS-variables + Tailwind-v4 + design-tokens + provenance",
+    "created_at": "2026-07-18T09:21:31.581Z",
+    "last_save_at": "2026-12-31T12:42:32.712Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "handover.md"
+    ],
+    "source_fingerprint": "sha256:6c4a0f15879651d57972b9ed6ebec988a82953cde36a6af57b48bd6bf00cd121",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "abf0a6102c0892a301f2ee3673d2a494c6578d13c0d4cd1abc8146cf60e4aa04",
+      "handover.md": "b07d4f0be6e5bdbec47c56fad7e614dfe8fc20359d7cb345b99dad4ff5ffadc5"
+    },
+    "last_active_child_id": "sk-design/hub-and-global/z_archive/011-sk-design-styles-utilization/009-foundations-motion",
+    "last_active_at": null
+  }
+}

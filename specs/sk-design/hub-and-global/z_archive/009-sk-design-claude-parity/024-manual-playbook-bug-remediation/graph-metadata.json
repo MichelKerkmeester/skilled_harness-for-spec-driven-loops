@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/024-manual-playbook-bug-remediation",
+  "spec_folder": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/024-manual-playbook-bug-remediation",
+  "parent_id": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "manual playbook bug remediation",
+      "phase 024 sk-design",
+      "MG-004 authoring boundary fix",
+      "sk-design 8 real bugs remediation",
+      "phase 024 plan",
+      "manual playbook remediation workflow plan",
+      "tasks",
+      "phase 024 tasks",
+      "implementation",
+      "summary",
+      "phase 024 implementation summary",
+      "manual playbook bug remediation summary"
+    ],
+    "key_topics": [
+      "manual",
+      "playbook",
+      "bug",
+      "remediation",
+      "phase",
+      "sk-design",
+      "mg-004",
+      "authoring",
+      "boundary",
+      "real",
+      "bugs",
+      "plan"
+    ],
+    "importance_tier": "high",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md",
+      ".opencode/skills/sk-design/SKILL.md",
+      ".opencode/skills/sk-design/graph-metadata.json",
+      ".opencode/skills/sk-design/description.json"
+    ],
+    "entities": [],
+    "causal_summary": "Phase 023's first-ever full manual execution of sk-design's `manualtestingplaybook` (56 real dispatches through `cli-opencode`, `openai/gpt-5.5-fast --variant medium`) produced a genuine `NOT READY` release verdict and catalogued 8 real bugs in `023-full-manual-playbook-execution/verdict-matrix.md`'s \"Real bugs found\" section — routing misses, a skipped ALWAYS-marked resource load, an unenforced excluded-alias rule, a router-precedence loss on a brief-only authoring-boundary scenario, an intake-before-routing violation, a weak-signal transform-verb prompt producing zero skill routing, and a",
+    "created_at": "2026-07-07T19:18:48.068Z",
+    "last_save_at": "2026-12-31T12:42:32.663Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:84eaf3338dd60169c561b6b0b0b9079e928e7c6af88d26b8935e0637a212c228",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "88fb92380e5251d81cb8fd093f618f6865e774f992b43ab1bc348e2feea27cac",
+      "plan.md": "680faff0976b526960a6bcaf314a54ead1d649aa7e0cb299cf41f1d7dd495398",
+      "tasks.md": "3bbb9aeac81335d7549fb24ce53906fcd774c0e7c25fd2af05324f8c8ed48bad",
+      "implementation-summary.md": "9c55b75c568ac2fadbdd517d163041c6799e9f2513dc09c3f9fc5a31996e3dab"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

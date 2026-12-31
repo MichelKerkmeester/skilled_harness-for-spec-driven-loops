@@ -1,0 +1,35 @@
+{
+  "level": "2",
+  "specFolder": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/023-full-manual-playbook-execution/002-transport-and-negative-controls",
+  "description": "Phase 023's parent scoped this child wave to 5 dispatches spanning two different playbook categories: the Open Design transport mode's routing",
+  "keywords": [
+    "phase",
+    "parent",
+    "scoped",
+    "child",
+    "wave",
+    "dispatches",
+    "spanning",
+    "two",
+    "different",
+    "playbook",
+    "categories",
+    "open",
+    "design",
+    "transport",
+    "mode",
+    "routing"
+  ],
+  "lastUpdated": "2026-12-31T12:42:31.317Z",
+  "specId": "002",
+  "folderSlug": "transport-and-negative-controls",
+  "parentChain": [
+    "sk-design",
+    "hub-and-global",
+    "z_archive",
+    "009-sk-design-claude-parity",
+    "023-full-manual-playbook-execution"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

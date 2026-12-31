@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/023-full-manual-playbook-execution/010-md-generator-serial-pipeline",
+  "spec_folder": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/023-full-manual-playbook-execution/010-md-generator-serial-pipeline",
+  "parent_id": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/023-full-manual-playbook-execution",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "wave 010 md-generator serial pipeline",
+      "sk-design manual playbook wave 010",
+      "MR-005 AI-001-P5 PB-003 MG-001 MG-002 MG-003 MG-004 FR-001-md-generator FR-002-md-generator",
+      "wave 010 plan",
+      "md-generator serial pipeline dispatch plan",
+      "tasks",
+      "wave 010 tasks",
+      "implementation",
+      "summary",
+      "wave 010 implementation summary",
+      "md-generator serial pipeline dispatch summary"
+    ],
+    "key_topics": [
+      "wave",
+      "md-generator",
+      "serial",
+      "pipeline",
+      "sk-design",
+      "manual",
+      "playbook",
+      "mr-005",
+      "ai-001-p5",
+      "pb-003",
+      "mg-001",
+      "mg-002"
+    ],
+    "importance_tier": "high",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "entities": [],
+    "causal_summary": "The `md-generator` mode is the only `sk-design` mode with `mutatesWorkspace: true` and `Write`/`Edit`/`Bash` tool access, so its manual-testing-playbook scenarios (mode routing, positive advisor control P5, parity preservation, the full four-scenario `md-generator-pipeline/` set, and both md-generator variants of the fallback-and-resilience negative controls) had never been run through a real `opencode run` dispatch that actually performs a live URL crawl and writes files",
+    "created_at": "2026-07-07T16:16:46.832Z",
+    "last_save_at": "2026-12-31T12:42:32.656Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:fbec0d766794ea89e93333c3b90406091e426604b80625c89389202a1370179d",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "6da63353dd458adb77894b51f5e7cb581af01d24ad1a398b0be1f32518cb27df",
+      "plan.md": "e226ad8da54298e4164dc60bfa33c1decc9b7e89c0acbd3714f5063fb5293a3d",
+      "tasks.md": "f79915f11a9d88c2994085f98c2e0a3779d69195d38f4acddfdb0ce108e2c355",
+      "implementation-summary.md": "1534127abc7476123ef6f6d1fade97244bb89026412d17d8a8a0fce41b24354a"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

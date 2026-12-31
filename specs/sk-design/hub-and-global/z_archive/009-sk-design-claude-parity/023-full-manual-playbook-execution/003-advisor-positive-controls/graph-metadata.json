@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/023-full-manual-playbook-execution/003-advisor-positive-controls",
+  "spec_folder": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/023-full-manual-playbook-execution/003-advisor-positive-controls",
+  "parent_id": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/023-full-manual-playbook-execution",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "wave 003 advisor positive controls",
+      "AI-001 P1 P2 P3 P4 P6",
+      "positive design controls dispatch wave",
+      "wave 003 plan",
+      "advisor positive controls dispatch plan",
+      "tasks",
+      "wave 003 tasks",
+      "implementation",
+      "summary",
+      "wave 003 implementation summary",
+      "advisor positive controls dispatch summary"
+    ],
+    "key_topics": [
+      "wave",
+      "advisor",
+      "positive",
+      "controls",
+      "ai-001",
+      "design",
+      "dispatch",
+      "plan",
+      "tasks",
+      "implementation",
+      "summary",
+      "defines"
+    ],
+    "importance_tier": "high",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "entities": [],
+    "causal_summary": "`AI-001: Positive Design Controls` defines a single 6-probe battery (P1-P6) verifying that the advisor picks the single public `sk-design` identity — never a child mode as a separate identity — for every positive design-family prompt, and that the hub then resolves each probe to its documented `workflowMode` and packet",
+    "created_at": "2026-07-07T15:17:02.203Z",
+    "last_save_at": "2026-12-31T12:42:32.575Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:2fd6ccfdff2fbbe6f36c5e9d7bf61569ed6e900cdf91e0eaae5d82713c7bd94d",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "725a49ff6be116dc62bba7be187589245f8584f4367fe279a04befef2f497ec7",
+      "plan.md": "bb6a1824ae4b1b45f624acf860a10ed3d78a3b057c422facbe75d834f7c4ad44",
+      "tasks.md": "8b2142fda970f948b447ccb71db7563fb5cfe1ac14a9804425c3c3aa585b2668",
+      "implementation-summary.md": "a4f558303001fbc219e77cb2bb0cbef8e78dff12697e0b39509427cd0afa8087"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

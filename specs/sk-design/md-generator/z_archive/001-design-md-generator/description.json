@@ -1,0 +1,31 @@
+{
+  "level": "2",
+  "specFolder": "sk-design/md-generator/z_archive/001-design-md-generator",
+  "description": "Design references generated from a live site need to preserve measured CSS values and clearly separate observed facts from interpretation",
+  "keywords": [
+    "design",
+    "references",
+    "live",
+    "site",
+    "need",
+    "preserve",
+    "measured",
+    "css",
+    "values",
+    "clearly",
+    "separate",
+    "observed",
+    "facts",
+    "interpretation"
+  ],
+  "lastUpdated": "2026-12-31T12:42:31.255Z",
+  "specId": "001",
+  "folderSlug": "design-md-generator",
+  "parentChain": [
+    "sk-design",
+    "md-generator",
+    "z_archive"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

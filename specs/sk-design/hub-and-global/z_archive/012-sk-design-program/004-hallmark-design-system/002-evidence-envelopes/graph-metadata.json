@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/012-sk-design-program/004-hallmark-design-system/002-evidence-envelopes",
+  "spec_folder": "sk-design/hub-and-global/z_archive/012-sk-design-program/004-hallmark-design-system/002-evidence-envelopes",
+  "parent_id": "sk-design/hub-and-global/z_archive/012-sk-design-program/004-hallmark-design-system",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "owned asset manifest",
+      "motion character handoff",
+      "measured motion section design.md",
+      "evidence envelopes plan",
+      "evidence envelopes tasks",
+      "evidence envelopes implementation summary"
+    ],
+    "key_topics": [
+      "owned",
+      "asset",
+      "manifest",
+      "motion",
+      "character",
+      "handoff",
+      "measured",
+      "section",
+      "design",
+      "evidence",
+      "envelopes",
+      "plan"
+    ],
+    "importance_tier": "important",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "entities": [],
+    "causal_summary": "sk-design modes currently have no shared evidence contracts for three gaps that two independent Hallmark adoption research syntheses converged on as their highest-confidence findings: (1) there is no provider-neutral schema for describing owned assets without hotlinking or bundling third-party binaries; (2) there is no semantic vocabulary connecting motion \"character\" intent to sk-design's existing timing/easing bands; (3) the `MotionSystem` detector already produces motion evidence, but the v3 DESIGN.md schema has no output section for it — the gap is output, not detection",
+    "created_at": "2026-07-20T09:21:25.442Z",
+    "last_save_at": "2026-12-31T12:42:33.300Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:60a686420456f046c8d66e4067f4404b48bc8da5d7565124a96ade288912f97b",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "9ceffc9b47aee60f399a4bd6825978470fc74d3811ceefdec0c29e4c61b84242",
+      "plan.md": "28161ede340eca82f52d42d5e8af5daf301a2b2556ddb7ffa08d0a99597cc494",
+      "tasks.md": "299d92930528b2b8294a780b571139f7fd4230f1d5ad24bf6409d2985c7b880f",
+      "implementation-summary.md": "ea41c3bd4ca5342d8873c1998a8782b1990d0b86f701e42bf4c4a106ba1b85b5"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

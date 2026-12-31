@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/014-template-conformance/002-design-interface/008-manual-testing-playbook",
+  "spec_folder": "sk-design/hub-and-global/z_archive/014-template-conformance/002-design-interface/008-manual-testing-playbook",
+  "parent_id": "sk-design/hub-and-global/z_archive/014-template-conformance/002-design-interface",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "design-interface manual-testing-playbook conformance",
+      "playbook template audit",
+      "foundations scenario residue",
+      "manual-testing-playbook plan",
+      "manual-testing-playbook tasks",
+      "manual-testing-playbook implementation summary"
+    ],
+    "key_topics": [
+      "design-interface",
+      "manual-testing-playbook",
+      "conformance",
+      "playbook",
+      "template",
+      "audit",
+      "foundations",
+      "scenario",
+      "residue",
+      "plan",
+      "tasks",
+      "implementation"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "entities": [],
+    "causal_summary": "`manual-testing-playbook/` has 20 category subdirectories (a `find -maxdepth 1 -type d` count; the dispatching brief cited 21 — corrected here to the measured count)",
+    "created_at": "2026-07-27T14:56:08.891Z",
+    "last_save_at": "2026-12-31T12:42:33.905Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:f50eef3f6b27425818050128f7d61e1faff87f79402b3ec8d240edf3ee6143cf",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "e53de11fbf324ee2d2dd68a6d4f86f146db979165a4152c016dbe605687d5cb5",
+      "plan.md": "ec3579bb02dd2960e186140a69da4a0007e0c22f780353485395b6e60a6df139",
+      "tasks.md": "b5c760b817a9c2178b8f9b280d8eb9f7d64dbcc0b11c3831b4d72cedf17fe9ed",
+      "implementation-summary.md": "e23ce865794fa5ded5dd3a2f209e473dc81e1310caa28687c7189864f5aa44b2"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

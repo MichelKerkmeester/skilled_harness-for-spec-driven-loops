@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/013-design-commands-asset-refactor",
+  "spec_folder": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/013-design-commands-asset-refactor",
+  "parent_id": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "design commands asset refactor",
+      "design command router split",
+      "design presentation dashboard",
+      "design auto confirm workflow",
+      "sk-design command family parity",
+      "phase 013 design commands",
+      "phase 013 plan",
+      "design command router split plan",
+      "design auto confirm workflow plan",
+      "design presentation asset plan",
+      "phase 013 tasks",
+      "design command router split tasks"
+    ],
+    "key_topics": [
+      "design",
+      "commands",
+      "asset",
+      "refactor",
+      "command",
+      "router",
+      "split",
+      "presentation",
+      "dashboard",
+      "auto",
+      "confirm",
+      "workflow"
+    ],
+    "importance_tier": "high",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "decision-record.md",
+      "implementation-summary.md",
+      ".opencode/commands/speckit/plan.md",
+      ".opencode/skills/sk-design/SKILL.md"
+    ],
+    "entities": [],
+    "causal_summary": "The five `/design:` commands (`interface`, `foundations`, `motion`, `audit`, `md-generator`) are currently flat, single-file commands with no `assets/` folder",
+    "created_at": "2026-07-06T04:33:03.987Z",
+    "last_save_at": "2026-12-31T12:42:32.411Z",
+    "save_lineage": "same_pass",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "decision-record.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:6db4103f33533c632b09b1ca2e569e93abc4b63580380438b3626028061df0e9",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "94f051f43f866e2fdb28ba44c212d36c219fe122c30771a9733b7d1c9eaba0a8",
+      "plan.md": "ce9e39859a96590b5407db18a6da952e00548d643c3c685600b77f2590d486e8",
+      "tasks.md": "4201973ce1eeb21a98321f687d941c9a63c0c0b2f20ef97f93b43363cc0371a1",
+      "decision-record.md": "9452cd015109d261a63fa0b382ca71ad0d8f9d69af649ac76654aeadc322bc0e",
+      "implementation-summary.md": "37e73de0c1aafeae703dd872de50ea3fa35a58d42bc1d3588188be616ba0509f"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

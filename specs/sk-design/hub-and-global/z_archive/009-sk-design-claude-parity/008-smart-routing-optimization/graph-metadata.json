@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/008-smart-routing-optimization",
+  "spec_folder": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/008-smart-routing-optimization",
+  "parent_id": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "smart routing optimization",
+      "sk-design routing vocabulary",
+      "hub-router keyword sync",
+      "mode packet SMART ROUTING",
+      "procedure-card routing cross-reference",
+      "phase 008",
+      "tasks",
+      "phase 008 implementation summary",
+      "smart routing optimization complete",
+      "sk-design routing vocabulary evidence"
+    ],
+    "key_topics": [
+      "smart",
+      "routing",
+      "optimization",
+      "sk-design",
+      "vocabulary",
+      "hub-router",
+      "keyword",
+      "sync",
+      "mode",
+      "packet",
+      "procedure-card",
+      "cross-reference"
+    ],
+    "importance_tier": "high",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md",
+      ".opencode/skills/sk-design/SKILL.md",
+      ".opencode/skills/sk-design/hub-router.json",
+      ".opencode/skills/sk-design/mode-registry.json",
+      "benchmark-after-008/report.json",
+      "benchmark-after-008/report.md"
+    ],
+    "entities": [],
+    "causal_summary": "The sk-design Lane-C skill-benchmark harness recorded a `CONDITIONAL` verdict at aggregate `69/100` in both the frozen `benchmark/baseline/` run (21 scenarios, pre-Phase-002) and the Phase-005 `benchmark/2026-07-06--after-009--router/` rerun (24 scenarios, post-Phase-005)",
+    "created_at": "2026-07-06T04:34:34.389Z",
+    "last_save_at": "2026-12-31T12:42:32.364Z",
+    "save_lineage": "same_pass",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:1c8d37bac8b4350e91656914145ce7a59391a0354c9b6dfd20afceb544ef6d41",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "98e3dbd67f4e8d3743f3364b1c5e005629e75c372bd228bb3e6aa4f7d89c4d6d",
+      "plan.md": "01735c7c5a83efec079c873b4978953c72d5c1c57b3149dd0243e236c2797560",
+      "tasks.md": "a669d6ac4f338c323ee46faab29565186f6189eef7b880f79ae4cd743ad88117",
+      "implementation-summary.md": "04a1c40fa8be04c17834e3fb59e73cf9b7f161aa263285af6d7a83cd72d7f44c"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

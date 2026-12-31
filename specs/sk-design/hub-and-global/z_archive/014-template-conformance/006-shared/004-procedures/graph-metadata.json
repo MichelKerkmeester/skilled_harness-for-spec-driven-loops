@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/014-template-conformance/006-shared/004-procedures",
+  "spec_folder": "sk-design/hub-and-global/z_archive/014-template-conformance/006-shared/004-procedures",
+  "parent_id": "sk-design/hub-and-global/z_archive/014-template-conformance/006-shared",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "sk-design shared procedures conformance",
+      "template conformance audit",
+      "plan",
+      "tasks"
+    ],
+    "key_topics": [
+      "sk-design",
+      "shared",
+      "procedures",
+      "conformance",
+      "template",
+      "audit",
+      "plan",
+      "tasks",
+      "opencode",
+      "skills",
+      "audited",
+      "against"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "entities": [],
+    "causal_summary": "`.opencode/skills/sk-design/shared/procedures/` has not been audited against `.opencode/skills/sk-doc/create-skill/assets/skill/skill-procedure-template.md`",
+    "created_at": "2026-07-27T14:59:52.385Z",
+    "last_save_at": "2026-12-31T12:42:34.129Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:edd1f33e03956ee1950d5d9421e746217c1a770b25b4c80b75d0d18d1c57c0d0",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "002c18b54e666b94b3a52911aa4ce9be4e8ec1dc89f06e86bd87f541eaae2b34",
+      "plan.md": "a25cc71dd35f996fe48d617a382a0d46f99b2108a960419fe2e23a65ec9b4a3f",
+      "tasks.md": "a04b96007bc1176f404db4cd542c52ccf5c786aebd1e2393ce95042302f0360d",
+      "implementation-summary.md": "d504d7a308e07d8c8ebc116f6dedd7b4931ae1a9408eed752f2a3590853d0726"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

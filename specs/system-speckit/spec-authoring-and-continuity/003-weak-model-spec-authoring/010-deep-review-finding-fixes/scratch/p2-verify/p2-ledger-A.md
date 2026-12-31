@@ -37,7 +37,7 @@ Production fact behind several rows: `validate.sh` delegates to the orchestrator
   - `specs/system-deep-loop/036-deep-loop-innovation/028-cli-lineage-nesting-and-containment-guard`
   - `specs/sk-doc/052-routing-completeness/003-gate-b-realistic-corpus`
   - `specs/sk-doc/052-routing-completeness/007-spec-kit-residue`
-  - `specs/sk-design/chart/001-sk-create-chart/011-chart-command-surface`
+  - `specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/011-chart-command-surface`
   - Found with `rg -l '^title:.*\[template:' specs` (14 live docs outside scratch, memory, review and research) plus `extract_status_table_value`.
 - **R2-P2-002 fixed on the orchestrator side:** a title check in PLACEHOLDER_FILLED would flag the same 14 docs, Draft packets included (for example `018/.../004-native-chart-build`). The implementation-summary docs of the seven `018/.../012-*` children may be flagged as well, depending on which docs the orchestrator reads for each level. That was not checked.
 - **R8-P2-001:** changes the status every status rule reads, so any packet with more than one Status row may change verdict. That was not enumerated.

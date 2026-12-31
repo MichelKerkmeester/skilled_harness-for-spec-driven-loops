@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/014-template-conformance/006-shared/001-root-docs",
+  "spec_folder": "sk-design/hub-and-global/z_archive/014-template-conformance/006-shared/001-root-docs",
+  "parent_id": "sk-design/hub-and-global/z_archive/014-template-conformance/006-shared",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "sk-design shared root-docs conformance",
+      "template conformance audit",
+      "plan",
+      "tasks"
+    ],
+    "key_topics": [
+      "sk-design",
+      "shared",
+      "root-docs",
+      "conformance",
+      "template",
+      "audit",
+      "plan",
+      "tasks",
+      "opencode",
+      "skills",
+      "root",
+      "markdown"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "entities": [],
+    "causal_summary": "`.opencode/skills/sk-design/shared/ (11 root markdown files)` has not been audited against `no single authored template for loose shared-root contracts; closest structural analog is .opencode/skills/sk-doc/create-skill/assets/skill/skill-reference-template.md (numbered OVERVIEW, --- separators) — apply as a judgment call and record it`",
+    "created_at": "2026-07-27T14:59:51.122Z",
+    "last_save_at": "2026-12-31T12:42:34.111Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:a02757355466e1ce249bd6b7850826db4951134103a7864b780c26c493384a0c",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "08c1abb64cee1a1d412980d43dc67d4411fbd267eac5662bb9eb51fc5aa5247a",
+      "plan.md": "25efe44b0da43519764b563acdaf1b4a090d04c888bcdb5f2ca4eea7d41400c5",
+      "tasks.md": "ad0754f1916835bc895c97132c4b4304fdb061ee87c804fe2cc01350c7f3ca56",
+      "implementation-summary.md": "4b02a2e0b868441cb72bc656d28cc9b7821809e9d02bc3f618cc232229852bb0"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

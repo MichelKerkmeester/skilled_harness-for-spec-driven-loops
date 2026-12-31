@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/023-full-manual-playbook-execution/006-excluded-aliases-and-shared-base",
+  "spec_folder": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/023-full-manual-playbook-execution/006-excluded-aliases-and-shared-base",
+  "parent_id": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/023-full-manual-playbook-execution",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "wave 006 excluded aliases shared base",
+      "TV-005 SR-002 SR-003",
+      "excluded aliases shared reference base playbook wave",
+      "wave 006 plan",
+      "excluded aliases shared base dispatch plan",
+      "tasks",
+      "wave 006 tasks",
+      "implementation",
+      "summary",
+      "wave 006 implementation summary",
+      "excluded aliases shared base summary"
+    ],
+    "key_topics": [
+      "wave",
+      "excluded",
+      "aliases",
+      "shared",
+      "base",
+      "tv-005",
+      "sr-002",
+      "sr-003",
+      "reference",
+      "playbook",
+      "plan",
+      "dispatch"
+    ],
+    "importance_tier": "high",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "entities": [],
+    "causal_summary": "The sk-design `manualtestingplaybook` has never been exercised end-to-end against the real `cli-opencode` orchestrator for two specific behavioral guarantees: that `harden` and `polish` are excluded from `audit` transform-verb aliasing (`TV-005`), and that the four non-md-generator design modes correctly use `backendKind: reference-base` while the shared reference base itself is never invoked as a user-facing workflow (`SR-002`, `SR-003`)",
+    "created_at": "2026-07-07T15:07:59.169Z",
+    "last_save_at": "2026-12-31T12:42:32.630Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:890c5c9a2a3bd24189248103dbe4c4c0d3b4d07a17a7c66398dc98188717a7fb",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "2cf23407259aa48324498b0fec29173bd34124c937ca0884b03bd23b43da6fb4",
+      "plan.md": "b6cc1050e49f85bdc2525bae13a4682571f0f70c2f7c0ad8bf4a767c99574b5f",
+      "tasks.md": "772c090ce4cbdeed59ba3fb549346f841fa7e285ccfe4bc66409801c4aea0cfc",
+      "implementation-summary.md": "2a2a7a3f6b053d96d70450fc1f57eabbad3d0281644b685b1c2c0707dceca217"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

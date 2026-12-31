@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/014-template-conformance/001-apache-devendoring",
+  "spec_folder": "sk-design/hub-and-global/z_archive/014-template-conformance/001-apache-devendoring",
+  "parent_id": "sk-design/hub-and-global/z_archive/014-template-conformance",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "apache devendoring",
+      "design-interface license removal",
+      "design principles rewrite",
+      "vendored guidance de-vendor",
+      "apache devendoring plan",
+      "design-interface license removal plan",
+      "design principles rewrite plan",
+      "vendored guidance de-vendor plan",
+      "apache devendoring tasks",
+      "design-interface license removal tasks",
+      "design principles rewrite tasks",
+      "vendored guidance de-vendor tasks"
+    ],
+    "key_topics": [
+      "apache",
+      "devendoring",
+      "design-interface",
+      "license",
+      "removal",
+      "design",
+      "principles",
+      "rewrite",
+      "vendored",
+      "guidance",
+      "de-vendor",
+      "plan"
+    ],
+    "importance_tier": "important",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "decision-record.md",
+      "implementation-summary.md"
+    ],
+    "entities": [],
+    "causal_summary": "`.opencode/skills/sk-design/design-interface/LICENSE.txt` was the full Apache-2.0 text, committed in the skill's first commit (`536db0c217e`) as the compliance artefact for content vendored verbatim from Anthropic's `frontend-design` skill",
+    "created_at": "2026-07-27T14:48:39.949Z",
+    "last_save_at": "2026-12-31T12:42:33.836Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "decision-record.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:6a56d59a5ff6cf822f2f49f539878b850128f12ed900c740f4c6266b9171dac6",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "c3eda4e1b756480f42cf2621aab460622bfd8bf3c71abdf538377802ac6ad92e",
+      "plan.md": "62a4804adbc97dd1498b98e8fe72d5967ea614de9606e421b5f3aac952bf3706",
+      "tasks.md": "68fa48325a36a72ce7d54035b0803d2dbe7e0b04e58d5f0ba0d3901c8b0ba621",
+      "decision-record.md": "967e5c5ecc1e6a3293acc727898c6aec0ba32cc5cec4c13717894821469e9504",
+      "implementation-summary.md": "a66929ed90a80a945fe214e4374829709451ec2f39e3cb1b4d2e28770459efc4"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

@@ -17,11 +17,11 @@ Operator review focus: judged only what the progress board build changed (commit
 
 ## Files Reviewed
 
-- `specs/sk-design/loop-artifact/001-progress-board/spec.md:1-152` — scope, files to change, phase map
-- `specs/sk-design/loop-artifact/001-progress-board/goal.md:1-132` — completion criteria and log
+- `specs/system-speckit/spec-folder-tooling/008-progress-board/spec.md:1-152` — scope, files to change, phase map
+- `specs/system-speckit/spec-folder-tooling/008-progress-board/goal.md:1-132` — completion criteria and log
 - All eight phase `acceptance-criteria.md` files (status + evidence columns): 24 rows Met, 1 row Unmet (`AC-018`)
-- `specs/sk-design/loop-artifact/001-progress-board/008-loop-board-build/check.cjs:7-19` — subcommand table
-- `specs/sk-design/loop-artifact/001-progress-board/008-loop-board-build/loop-state.jsonl` — tail rows
+- `specs/system-speckit/spec-folder-tooling/008-progress-board/008-loop-board-build/check.cjs:7-19` — subcommand table
+- `specs/system-speckit/spec-folder-tooling/008-progress-board/008-loop-board-build/loop-state.jsonl` — tail rows
 - `.skilled/skills/sk-design/sk-design-loop-artifact/SKILL.md:1-109`, `DESIGN.md:87`, `references/progress-board.md:1-60`
 - `.skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs:14,225-270,348-511,567-760,774-806`
 - `.skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/guard.cjs:143,196-223,290-350`
@@ -63,7 +63,7 @@ The board CLI exposes the eight commands `ask|set|note|build|published|todo|chec
 
 ### checklist_evidence — pass
 
-24 of 25 AC rows are Met; `AC-018` is the single Unmet row and is explicitly known open [SOURCE: specs/sk-design/loop-artifact/001-progress-board/007-proof/acceptance-criteria.md:60]. Every `check.cjs` subcommand named in AC evidence cells (`parts`, `generator`, `loop-link`, `commands`, `catalog`, `mode`, `suites`, `looks`, `real-loop`, `talks`) exists [SOURCE: specs/sk-design/loop-artifact/001-progress-board/008-loop-board-build/check.cjs:7-19]. AC-019 cited byte sizes match the tree: SKILL.md 5,902; DESIGN.md 5,939; largest part `kanban.html` 7,151 bytes [SOURCE: specs/sk-design/loop-artifact/001-progress-board/002-mode-and-design-system/acceptance-criteria.md:54]. The phase 008 `loop-state.jsonl` tail ends with a verified `proof-talks` row, consistent with AC-025 [SOURCE: specs/sk-design/loop-artifact/001-progress-board/008-loop-board-build/acceptance-criteria.md:54]. The root goal completion list honestly leaves "Every acceptance row of every phase is Met with evidence" unchecked [SOURCE: specs/sk-design/loop-artifact/001-progress-board/goal.md:94].
+24 of 25 AC rows are Met; `AC-018` is the single Unmet row and is explicitly known open [SOURCE: specs/system-speckit/spec-folder-tooling/008-progress-board/007-proof/acceptance-criteria.md:60]. Every `check.cjs` subcommand named in AC evidence cells (`parts`, `generator`, `loop-link`, `commands`, `catalog`, `mode`, `suites`, `looks`, `real-loop`, `talks`) exists [SOURCE: specs/system-speckit/spec-folder-tooling/008-progress-board/008-loop-board-build/check.cjs:7-19]. AC-019 cited byte sizes match the tree: SKILL.md 5,902; DESIGN.md 5,939; largest part `kanban.html` 7,151 bytes [SOURCE: specs/system-speckit/spec-folder-tooling/008-progress-board/002-mode-and-design-system/acceptance-criteria.md:54]. The phase 008 `loop-state.jsonl` tail ends with a verified `proof-talks` row, consistent with AC-025 [SOURCE: specs/system-speckit/spec-folder-tooling/008-progress-board/008-loop-board-build/acceptance-criteria.md:54]. The root goal completion list honestly leaves "Every acceptance row of every phase is Met with evidence" unchecked [SOURCE: specs/system-speckit/spec-folder-tooling/008-progress-board/goal.md:94].
 
 ### feature_catalog_code — pass
 
@@ -108,8 +108,8 @@ The mode is registered in mode-registry [SOURCE: .skilled/skills/sk-design/mode-
 ## Ruled Out
 
 - Question wording or command-flag drift across the rule file and five command presentations: identical wording and flags; `ask` accepts an omitted `--starting` [SOURCE: .skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs:235-243].
-- Feature catalog / playbook / checklist drift from code: claims matched code and evidence; AC-018 is the sole Unmet row and known open [SOURCE: specs/sk-design/loop-artifact/001-progress-board/007-proof/acceptance-criteria.md:60].
-- Missing `check.cjs` evidence subcommands: every cited subcommand exists [SOURCE: specs/sk-design/loop-artifact/001-progress-board/008-loop-board-build/check.cjs:7-19].
+- Feature catalog / playbook / checklist drift from code: claims matched code and evidence; AC-018 is the sole Unmet row and known open [SOURCE: specs/system-speckit/spec-folder-tooling/008-progress-board/007-proof/acceptance-criteria.md:60].
+- Missing `check.cjs` evidence subcommands: every cited subcommand exists [SOURCE: specs/system-speckit/spec-folder-tooling/008-progress-board/008-loop-board-build/check.cjs:7-19].
 - Token drift between `DESIGN.md` and `tokens.css`: all 43 CSS tokens match; extra regex hits are prose.
 
 ## Next Focus

@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/014-template-conformance/007-hub-root/006-styles",
+  "spec_folder": "sk-design/hub-and-global/z_archive/014-template-conformance/007-hub-root/006-styles",
+  "parent_id": "sk-design/hub-and-global/z_archive/014-template-conformance/007-hub-root",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "sk-design hub styles top-level conformance",
+      "template conformance audit",
+      "plan",
+      "tasks"
+    ],
+    "key_topics": [
+      "sk-design",
+      "hub",
+      "styles",
+      "top-level",
+      "conformance",
+      "template",
+      "audit",
+      "plan",
+      "tasks",
+      "opencode",
+      "skills",
+      "shape"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "entities": [],
+    "causal_summary": "`.opencode/skills/sk-design/styles/ (top-level shape only)` has not been audited against `.opencode/skills/sk-doc/create-skill/references/shared/overview.md directory rules (no authored styles/ template; this is a 1,304-dir/7,812-file bespoke data library, audited at top-level shape only)`",
+    "created_at": "2026-07-27T14:59:55.205Z",
+    "last_save_at": "2026-12-31T12:42:34.201Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:31e776263d34c72402ed57bb0f337647b988b3aff8925c977e8b6a5ddd1a99bc",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "c10b11656d5d5c12797c326a4b2ec89278dd69910b9a04eea3357d3dc6135d09",
+      "plan.md": "5df610c6338f60ed633ea307fc3c3524e2dfd13066e0588411006cfd1383e9d8",
+      "tasks.md": "73d03ac53c96efcaf67d67fae26332e284765fcad7ada1a8dbc89637662d4493",
+      "implementation-summary.md": "0a91288c285d742da448ebb3abdfa555d7656114d19debc746f10d9fba260c14"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

@@ -2,13 +2,13 @@
 
 ## What was read
 
-- The frozen shared helper, including `ChartConfig`, `ChartContainer`, and the tooltip/legend aliases and props: `[SOURCE: specs/sk-design/chart/001-sk-create-chart/013-shadcn-reference-research/scratch/shadcn/chart.tsx:14-23]`, `[SOURCE: specs/sk-design/chart/001-sk-create-chart/013-shadcn-reference-research/scratch/shadcn/chart.tsx:41-80]`, and `[SOURCE: specs/sk-design/chart/001-sk-create-chart/013-shadcn-reference-research/scratch/shadcn/chart.tsx:116-145]`.
+- The frozen shared helper, including `ChartConfig`, `ChartContainer`, and the tooltip/legend aliases and props: `[SOURCE: specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/013-shadcn-reference-research/scratch/shadcn/chart.tsx:14-23]`, `[SOURCE: specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/013-shadcn-reference-research/scratch/shadcn/chart.tsx:41-80]`, and `[SOURCE: specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/013-shadcn-reference-research/scratch/shadcn/chart.tsx:116-145]`.
 - All 70 frozen shadcn chart filenames and their family descriptions, grouped below by family.
 - The standalone question-first catalog, its form aliases, and its explicit radar and pie substitutions: `[SOURCE: .opencode/skills/sk-design/sk-design-chart/references/catalog.md:22-38]`, `[SOURCE: .opencode/skills/sk-design/sk-design-chart/references/catalog.md:44-69]`, and `[SOURCE: .opencode/skills/sk-design/sk-design-chart/references/catalog.md:128-160]`.
 
 ## What was measured
 
-The local file inventory counted 70 examples: area 10, bar 10, line 10, pie 11, radar 14, radial 6, and tooltip 9. The family list below accounts for every file. Nine tooltip examples are the same stacked bar geometry with tooltip-focused knobs; the shared helper exposes tooltip content as a separate concern rather than a chart geometry: `[SOURCE: specs/sk-design/chart/001-sk-create-chart/013-shadcn-reference-research/scratch/shadcn/chart.tsx:116-145]`.
+The local file inventory counted 70 examples: area 10, bar 10, line 10, pie 11, radar 14, radial 6, and tooltip 9. The family list below accounts for every file. Nine tooltip examples are the same stacked bar geometry with tooltip-focused knobs; the shared helper exposes tooltip content as a separate concern rather than a chart geometry: `[SOURCE: specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/013-shadcn-reference-research/scratch/shadcn/chart.tsx:116-145]`.
 
 | Frozen family and all entries | Distinct reader-question forms | Standalone answer |
 |---|---|---|
@@ -22,7 +22,7 @@ The local file inventory counted 70 examples: area 10, bar 10, line 10, pie 11, 
 
 ## Findings
 
-1. **OBSERVED, high confidence:** The 70-file count substantially overstates form diversity. Area, bar, line, pie, radar, and radial families contain geometry alternatives mixed with labels, dots, grid styles, icons, legends, active states, and interpolation choices. The tooltip family is explicitly support machinery: the shared component accepts `indicator`, `hideLabel`, `hideIndicator`, formatters, and key aliases without selecting a geometry: `[SOURCE: specs/sk-design/chart/001-sk-create-chart/013-shadcn-reference-research/scratch/shadcn/chart.tsx:118-145]`. The corpus should compare reader questions, not example count.
+1. **OBSERVED, high confidence:** The 70-file count substantially overstates form diversity. Area, bar, line, pie, radar, and radial families contain geometry alternatives mixed with labels, dots, grid styles, icons, legends, active states, and interpolation choices. The tooltip family is explicitly support machinery: the shared component accepts `indicator`, `hideLabel`, `hideIndicator`, formatters, and key aliases without selecting a geometry: `[SOURCE: specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/013-shadcn-reference-research/scratch/shadcn/chart.tsx:118-145]`. The corpus should compare reader questions, not example count.
 
 2. **OBSERVED, high confidence:** The standalone catalog is stronger at preserving the reader-question boundary. It maps a form in both directions, gives each template a primary question, and records data ceilings: `[SOURCE: .opencode/skills/sk-design/sk-design-chart/references/catalog.md:34-38]`, `[SOURCE: .opencode/skills/sk-design/sk-design-chart/references/catalog.md:44-82]`. That makes `bar-columns`, `bar-rows`, `grouped-bars`, `stacked-bars`, `stacked-area`, `daily-line`, and `bar-line-composed` comparable to shadcn forms by use rather than by styling.
 

@@ -211,7 +211,7 @@ All paths are under `W=/Users/michelkerkmeester/worktrees/public/792-software-fa
 ## 7. Other capture and screenshot code
 - **Terminal screen harness:** `W/specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/008-screen-captures/scratch/capture/{capture.sh,render.py,sheet.py,window.sh}`. It renders tmux text frames to PNG with inventory and contact sheets, and the `--no-window` path is headless. It is terminal only, but the before-set and after-set pattern transfers.
 - **Before/after image page:** `S/system-skilled-bots/assets/screenshots/terminal-screen/before-after.html` has two columns of base64 images. I did not find its generator.
-- **Chart scratch scripts:** `specs/sk-design/chart/001-sk-create-chart/020-external-reference-library/scratch/capture-{playwright,details}.cjs` (not read).
+- **Chart scratch scripts:** `specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library/scratch/capture-{playwright,details}.cjs` (not read).
 - **mcp-figma routes** (`mcp-tooling/mcp-figma/references/mcp-wiring.md`):
   - `figma-console-mcp` has `figma_take_screenshot` and `figma_check_design_parity` (`:176`). I did not read what the latter compares.
   - The `figma` manual is in `W/.utcp_config.json:135-148` and needs `figma_FIGMA_ACCESS_TOKEN`.
@@ -222,7 +222,7 @@ All paths are under `W=/Users/michelkerkmeester/worktrees/public/792-software-fa
 - `007-software-factory/decision-record.md:53` (Q017): "The design parity bot joins this packet as phase 008."
 - `007-software-factory/002-factory-live-probe/scratch/design-parity-research-workflow.js` is the script for this research. It holds no findings.
 - `specs/mcp/mcp-browser-use/001-mcp-browser-use-hub/009-sk-code-browser-evidence/spec.md` (Complete) added the browser evidence rule.
-- `specs/sk-code/code-surfaces/006-frontend-upstream-proposals/` and `specs/sk-design/hub-and-global/021-deprecate-fundamentals/001-frontend-upgrade` mention `figma-to-code` (grep only, not read).
+- `specs/sk-code/code-surfaces/006-frontend-upstream-proposals/` and `specs/sk-design/021-deprecate-fundamentals/001-frontend-upgrade` mention `figma-to-code` (grep only, not read).
 - `specs/mcp/mcp-tooling/clickup-figma/002-figma-hosted-from-cli-children` and `004-figma-console-mcp-code-mode` cover the Figma wiring (titles and grep only).
 - I found no earlier built visual-comparison or design-parity program. The `visual regression` or `pixelmatch` hits I listed look unrelated by path (not opened).
 

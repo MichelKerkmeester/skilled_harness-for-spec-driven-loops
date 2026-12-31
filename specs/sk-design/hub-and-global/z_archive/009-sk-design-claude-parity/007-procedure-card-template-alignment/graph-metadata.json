@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/007-procedure-card-template-alignment",
+  "spec_folder": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/007-procedure-card-template-alignment",
+  "parent_id": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "procedure card template alignment",
+      "procedure-card schema audit",
+      "sk-doc procedure card template",
+      "field-by-field template diff",
+      "procedure card canon decision",
+      "mode-local card conformance",
+      "phase 007 plan",
+      "procedure-card template alignment plan",
+      "sk-doc canon path A",
+      "local schema tightening path B",
+      "phase 007 tasks",
+      "procedure-card audit tasks"
+    ],
+    "key_topics": [
+      "procedure",
+      "card",
+      "template",
+      "alignment",
+      "procedure-card",
+      "schema",
+      "audit",
+      "sk-doc",
+      "field-by-field",
+      "diff",
+      "canon",
+      "decision"
+    ],
+    "importance_tier": "high",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "decision-record.md",
+      "implementation-summary.md",
+      ".opencode/commands/doctor/scripts/parent-skill-check.cjs"
+    ],
+    "entities": [],
+    "causal_summary": "Phase 003 invented a private procedure-card schema (`shared/procedurecardschema.md`) and fourteen cards without checking whether the pattern should conform to sk-doc's existing template canon (`skillassettemplate.md`, `skillreferencetemplate.md`, `featurecatalogsnippettemplate.md`)",
+    "created_at": "2026-07-06T04:33:38.235Z",
+    "last_save_at": "2026-12-31T12:42:32.355Z",
+    "save_lineage": "same_pass",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "decision-record.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:607c7eac03f24f3576c5f71429744da28ee0bdf9ad3e62d48baf1ac9dc66ad12",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "4c4449978b6da0af624f5ea5b0eae1b0e9c32c6dced1d52023f0b82853426e4a",
+      "plan.md": "5060cc008b0c0934b2f6525f0780ec9c23c4a8121ddbbcb434dd5b077703faaa",
+      "tasks.md": "a0d4d0c07852acddd315c1a1139894d2e6b420135d4240fb040f411335288a01",
+      "decision-record.md": "3a4e91596deb041bb444704657d55535622f4ca7dbaaac0e7a5ed584043e940d",
+      "implementation-summary.md": "55f8de02269bb7f80693217bd527c652a982a47efe696bfaf1db0c32bb89bf73"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

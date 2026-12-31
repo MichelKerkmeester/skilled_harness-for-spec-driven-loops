@@ -1,0 +1,28 @@
+{
+  "level": "2",
+  "specFolder": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/014-review-remediation",
+  "description": "The 10-iteration deep review of the sk-design Claude-parity packet (`.opencode/specs/sk-design/009-sk-design-claude-parity/review/review-report.md`)",
+  "keywords": [
+    "10-iteration",
+    "deep",
+    "review",
+    "sk-design",
+    "claude-parity",
+    "packet",
+    "opencode",
+    "specs",
+    "009-sk-design-claude-parity",
+    "review-report"
+  ],
+  "lastUpdated": "2026-12-31T12:42:31.298Z",
+  "specId": "014",
+  "folderSlug": "review-remediation",
+  "parentChain": [
+    "sk-design",
+    "hub-and-global",
+    "z_archive",
+    "009-sk-design-claude-parity"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

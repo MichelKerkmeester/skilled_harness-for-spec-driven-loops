@@ -1,0 +1,30 @@
+{
+  "level": "2",
+  "specFolder": "sk-design/hub-and-global/z_archive/014-template-conformance/014-skill-word-cap-relief",
+  "description": "`design-interface/SKILL.md` measured 4,991 words against the 5,000-word hard cap enforced by `packageskill.py` (`MAXSKILLMDWORDS`) — nine words of",
+  "keywords": [
+    "design-interface",
+    "skill",
+    "measured",
+    "words",
+    "against",
+    "000-word",
+    "hard",
+    "cap",
+    "enforced",
+    "packageskill",
+    "maxskillmdwords",
+    "nine"
+  ],
+  "lastUpdated": "2026-12-31T12:42:31.682Z",
+  "specId": "014",
+  "folderSlug": "skill-word-cap-relief",
+  "parentChain": [
+    "sk-design",
+    "hub-and-global",
+    "z_archive",
+    "014-template-conformance"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

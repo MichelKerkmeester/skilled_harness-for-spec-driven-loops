@@ -134,7 +134,7 @@ Taken at advisor daemon generation 679 with an explicit rebuild.
 The fleet is 13 skill roots, 6 of them hubs. Routing decides which skill answers a request, so a
 phrase that reaches nobody is a capability the fleet has and cannot be asked for.
 
-Prior work in `specs/sk-design/hub-and-global/018-sk-design-parent-v2/011-router-vocabulary-repair/scratch/`
+Prior work in `specs/sk-design/018-sk-design-parent-v2/011-router-vocabulary-repair/scratch/`
 holds the raw per-hub scans and a note on the compiled-routing gap. Read them; do not repeat
 them.
 

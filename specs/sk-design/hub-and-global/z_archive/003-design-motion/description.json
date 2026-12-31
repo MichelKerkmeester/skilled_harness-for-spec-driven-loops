@@ -1,0 +1,29 @@
+{
+  "level": "2",
+  "specFolder": "sk-design/hub-and-global/z_archive/003-design-motion",
+  "description": "The shipped motion mode defines the temporal layer for the sk-design family, but its packet was absent from git and memory",
+  "keywords": [
+    "shipped",
+    "motion",
+    "mode",
+    "defines",
+    "temporal",
+    "layer",
+    "sk-design",
+    "family",
+    "packet",
+    "absent",
+    "git",
+    "memory"
+  ],
+  "lastUpdated": "2026-12-31T12:42:31.251Z",
+  "specId": "003",
+  "folderSlug": "design-motion",
+  "parentChain": [
+    "sk-design",
+    "hub-and-global",
+    "z_archive"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

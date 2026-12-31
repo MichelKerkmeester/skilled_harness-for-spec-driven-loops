@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/011-sk-design-styles-utilization/003-global-modes-utilization",
+  "spec_folder": "sk-design/hub-and-global/z_archive/011-sk-design-styles-utilization/003-global-modes-utilization",
+  "parent_id": "sk-design/hub-and-global/z_archive/011-sk-design-styles-utilization",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "global styles utilization research",
+      "styles across design modes",
+      "sk-design hub library integration",
+      "global styles utilization plan",
+      "styles across design modes plan",
+      "sk-design hub integration plan",
+      "global styles utilization tasks",
+      "styles across design modes tasks",
+      "sk-design hub integration tasks",
+      "global styles utilization summary",
+      "styles across design modes status",
+      "sk-design hub integration status"
+    ],
+    "key_topics": [
+      "global",
+      "styles",
+      "utilization",
+      "research",
+      "across",
+      "design",
+      "modes",
+      "sk-design",
+      "hub",
+      "library",
+      "integration",
+      "plan"
+    ],
+    "importance_tier": "important",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md",
+      "research/lineages/sol/research.md"
+    ],
+    "entities": [],
+    "causal_summary": "The 001 research settled a shared retrieval substrate and md-generator gets its own deep dive in 002, but the other sk-design modes — `design-interface`, `design-foundations`, `design-motion`, `design-audit`, plus the `design-mcp-open-design` transport — have no defined way to exploit the 1,290-style library",
+    "created_at": "2026-07-18T12:23:41.736Z",
+    "last_save_at": "2026-12-31T12:42:32.730Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:73f32ba2dd542dbab0ef65fe2cb7b4c059bc5c9b5f20c92f07597db9e15d519d",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "8028519037a276e6d2d8a0a595b0df5538047b770958f140a9045f74314f18f4",
+      "plan.md": "b8dea1fe1fc798d8bd8505c301ffea785724a03e62020ee346661609867fefb2",
+      "tasks.md": "a920783aad482c7752cc73ededeb2419a77b790e7165e8b2c06bce32932f13fa",
+      "implementation-summary.md": "cc695b2b20ff8d4c0224d9e62626d6acca336aa3586d502f6f69569d793448eb"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

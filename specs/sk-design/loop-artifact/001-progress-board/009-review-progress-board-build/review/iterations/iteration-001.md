@@ -13,7 +13,7 @@
   - BINDING: convergence=0.1
   - BINDING: mode=review
   - BINDING: dimensions=correctness,security,traceability,maintainability
-  - BINDING: specFolder=specs/sk-design/loop-artifact/001-progress-board/009-review-progress-board-build
+  - BINDING: specFolder=specs/system-speckit/spec-folder-tooling/008-progress-board/009-review-progress-board-build
 
 ## Files Reviewed
 - `.skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs:1-807` (full)

@@ -51,7 +51,7 @@ Five tests for live features check nothing. `test-phase-validation.js` and `test
 
 Reviving them exposed three defects in the code they cover:
 
-- `create.sh --phase` never fills a new parent's phase map. Commit `81e26f770fa` renamed the template's row markers and left the script matching the old text, so since 2026-09-07 every new phase parent has an empty map with the marker still in it. `specs/sk-design/hub-and-global/020-chart-and-diagram-review` is one.
+- `create.sh --phase` never fills a new parent's phase map. Commit `81e26f770fa` renamed the template's row markers and left the script matching the old text, so since 2026-09-07 every new phase parent has an empty map with the marker still in it. `specs/sk-design/020-chart-and-diagram-review` is one.
 - `create.sh --parent` prints appended rows after the blank line that ends the phase table, so they render outside the map.
 - `validate.sh --recursive` skips a phase child with no packet docs. The shell engine validated every child, and when it was deleted on 2026-08-29 an empty child stopped being checked at all.
 
@@ -79,7 +79,7 @@ Every test file left in spec-kit loads, tests code that exists and runs from a p
 - Fix the three defects the revived tests expose: the unfilled phase map, the appended rows outside it, and the unchecked empty phase child
 - Keep `create.sh --json` stdout to the JSON payload
 - Make the renderer and level contract fallbacks produce what their TypeScript sources produce, and have both renderers read a template path given before `--level`
-- Fill the phase map of `specs/sk-design/hub-and-global/020-chart-and-diagram-review`, the one parent the marker defect left empty, and give its `synthesis.md` the frontmatter it lacked
+- Fill the phase map of `specs/sk-design/020-chart-and-diagram-review`, the one parent the marker defect left empty, and give its `synthesis.md` the frontmatter it lacked
 - Report on stderr each generated file `create.sh` skips because the build or install is missing
 
 ### Out of Scope
@@ -116,7 +116,7 @@ Every test file left in spec-kit loads, tests code that exists and runs from a p
 | `runtime/cli/lib/template-utils.sh` | Modify | A plain-JavaScript copy of the level contract resolver as the fallback |
 | `runtime/cli/tests/inline-gate-renderer-fallback.vitest.ts`, `level-contract-fallback.vitest.ts` | Create | Hold each fallback to its TypeScript source |
 | `runtime/cli/tests/inline-gate-renderer.vitest.ts` | Modify | Cover a template path given before `--level` |
-| `specs/sk-design/hub-and-global/020-chart-and-diagram-review/spec.md`, `synthesis.md` | Modify | Fill its phase map, and add the synthesis frontmatter |
+| `specs/sk-design/020-chart-and-diagram-review/spec.md`, `synthesis.md` | Modify | Fill its phase map, and add the synthesis frontmatter |
 | `runtime/cli/tests/create-without-build.vitest.ts` | Create | Fail if a scaffold with no build skips a generated file without a warning |
 
 All paths are under `.skilled/skills/system-spec-kit/` unless they start with `sk-doc/` (under `.skilled/skills/`) or `specs/`, or are `CONTRIBUTING.md` (repo root).

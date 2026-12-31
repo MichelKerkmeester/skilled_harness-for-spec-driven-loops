@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/014-template-conformance/010-motion-merge",
+  "spec_folder": "sk-design/hub-and-global/z_archive/014-template-conformance/010-motion-merge",
+  "parent_id": "sk-design/hub-and-global/z_archive/014-template-conformance",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "motion merge",
+      "design-motion retirement",
+      "restraint gate ordering",
+      "interface motion command retirement",
+      "motion merge plan",
+      "design-motion retirement plan",
+      "restraint gate ordering plan",
+      "motion merge tasks",
+      "design-motion retirement tasks",
+      "restraint gate ordering tasks",
+      "motion merge implementation summary",
+      "design-motion retirement summary"
+    ],
+    "key_topics": [
+      "motion",
+      "merge",
+      "design-motion",
+      "retirement",
+      "restraint",
+      "gate",
+      "ordering",
+      "interface",
+      "command",
+      "plan",
+      "tasks",
+      "implementation"
+    ],
+    "importance_tier": "important",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md",
+      ".opencode/skills/sk-design/hub-router.json",
+      "feature-catalog/feature-catalog.md",
+      "manual-testing-playbook/manual-testing-playbook.md"
+    ],
+    "entities": [],
+    "causal_summary": "`design-motion` (39 files, 4,175 lines — confirmed by `git ls-tree -r c52071edb6^`) was a standalone mode with its own `SKILL.md`, `README.md`, and `/interface:motion` command",
+    "created_at": "2026-07-27T16:52:20.903Z",
+    "last_save_at": "2026-12-31T12:42:34.228Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:9550a2cedf8109323e19a860af03a02c0d19835549cee350a60b1b58b47598a5",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "5cd79b08b9a641a71b0cd060b8312ca5b794c620aaa0339a6613381850cc225a",
+      "plan.md": "d77eeba57f55ef93382ef777d4c6fec7ee0404202c333c7ac9ec985efbec9f26",
+      "tasks.md": "6cf006898a567eaa6d2c9d54a92b09256d4fb38651b315bf175ae32121715a00",
+      "implementation-summary.md": "33957436228b8559306dd6d3690ae865ba98945e700a6c7b464d39f4435a0553"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

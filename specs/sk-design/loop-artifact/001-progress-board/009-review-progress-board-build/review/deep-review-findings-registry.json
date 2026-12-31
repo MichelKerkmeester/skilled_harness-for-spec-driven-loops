@@ -349,7 +349,7 @@
         ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/guard.cjs:143-185",
         ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs:596-629",
         ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/records.cjs:760-772",
-        "specs/sk-design/loop-artifact/001-progress-board/003-generator/spec.md:113"
+        "specs/system-speckit/spec-folder-tooling/008-progress-board/003-generator/spec.md:113"
       ],
       "reason": "Direct read of scan field lists and build gate found no unscanned rendered field and no write before scan."
     },
@@ -415,15 +415,15 @@
       "id": "SL-009",
       "dimension": "traceability",
       "targetRefs": [
-        "specs/sk-design/loop-artifact/001-progress-board/spec.md",
-        "specs/sk-design/loop-artifact/001-progress-board/goal.md",
+        "specs/system-speckit/spec-folder-tooling/008-progress-board/spec.md",
+        "specs/system-speckit/spec-folder-tooling/008-progress-board/goal.md",
         ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs"
       ],
       "bugClass": "contract_mismatch",
       "disposition": "ruled_out",
       "rationale": "Every requirement checked maps to an implemented, reachable code path.",
       "evidenceRefs": [
-        "specs/sk-design/loop-artifact/001-progress-board/spec.md:106-116",
+        "specs/system-speckit/spec-folder-tooling/008-progress-board/spec.md:106-116",
         ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs:235-243",
         ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/guard.cjs:205-222",
         ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/guard.cjs:333-348"
@@ -453,8 +453,8 @@
       "id": "SL-011",
       "dimension": "traceability",
       "targetRefs": [
-        "specs/sk-design/loop-artifact/001-progress-board/005-commands-and-skills/acceptance-criteria.md",
-        "specs/sk-design/loop-artifact/001-progress-board/006-catalog-playbook-routing/acceptance-criteria.md",
+        "specs/system-speckit/spec-folder-tooling/008-progress-board/005-commands-and-skills/acceptance-criteria.md",
+        "specs/system-speckit/spec-folder-tooling/008-progress-board/006-catalog-playbook-routing/acceptance-criteria.md",
         ".skilled/commands"
       ],
       "bugClass": "contract_mismatch",
@@ -476,17 +476,17 @@
       "id": "SL-012",
       "dimension": "traceability",
       "targetRefs": [
-        "specs/sk-design/loop-artifact/001-progress-board/007-proof/acceptance-criteria.md",
-        "specs/sk-design/loop-artifact/001-progress-board/008-loop-board-build/acceptance-criteria.md",
-        "specs/sk-design/loop-artifact/001-progress-board/008-loop-board-build/check.cjs"
+        "specs/system-speckit/spec-folder-tooling/008-progress-board/007-proof/acceptance-criteria.md",
+        "specs/system-speckit/spec-folder-tooling/008-progress-board/008-loop-board-build/acceptance-criteria.md",
+        "specs/system-speckit/spec-folder-tooling/008-progress-board/008-loop-board-build/check.cjs"
       ],
       "bugClass": "contract_mismatch",
       "disposition": "ruled_out",
       "rationale": "Checklist statuses and cited evidence agree with the repository; the single Unmet row is the known-open AC-018.",
       "evidenceRefs": [
-        "specs/sk-design/loop-artifact/001-progress-board/007-proof/acceptance-criteria.md:60",
-        "specs/sk-design/loop-artifact/001-progress-board/008-loop-board-build/check.cjs:7-19",
-        "specs/sk-design/loop-artifact/001-progress-board/002-mode-and-design-system/acceptance-criteria.md:54"
+        "specs/system-speckit/spec-folder-tooling/008-progress-board/007-proof/acceptance-criteria.md:60",
+        "specs/system-speckit/spec-folder-tooling/008-progress-board/008-loop-board-build/check.cjs:7-19",
+        "specs/system-speckit/spec-folder-tooling/008-progress-board/002-mode-and-design-system/acceptance-criteria.md:54"
       ],
       "reason": "All checked Met rows rest on existing artifacts and matching sizes; AC-018 open is known."
     },
@@ -648,7 +648,7 @@
         ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/guard.cjs:143-185",
         ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs:596-629",
         ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/records.cjs:760-772",
-        "specs/sk-design/loop-artifact/001-progress-board/003-generator/spec.md:113"
+        "specs/system-speckit/spec-folder-tooling/008-progress-board/003-generator/spec.md:113"
       ],
       "proof": "Direct read of scan field lists and build gate found no unscanned rendered field and no write before scan."
     },
@@ -714,15 +714,15 @@
       "id": "SL-009",
       "dimension": "traceability",
       "targetRefs": [
-        "specs/sk-design/loop-artifact/001-progress-board/spec.md",
-        "specs/sk-design/loop-artifact/001-progress-board/goal.md",
+        "specs/system-speckit/spec-folder-tooling/008-progress-board/spec.md",
+        "specs/system-speckit/spec-folder-tooling/008-progress-board/goal.md",
         ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs"
       ],
       "bugClass": "contract_mismatch",
       "disposition": "ruled_out",
       "rationale": "Every requirement checked maps to an implemented, reachable code path.",
       "evidenceRefs": [
-        "specs/sk-design/loop-artifact/001-progress-board/spec.md:106-116",
+        "specs/system-speckit/spec-folder-tooling/008-progress-board/spec.md:106-116",
         ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs:235-243",
         ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/guard.cjs:205-222",
         ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/guard.cjs:333-348"
@@ -752,8 +752,8 @@
       "id": "SL-011",
       "dimension": "traceability",
       "targetRefs": [
-        "specs/sk-design/loop-artifact/001-progress-board/005-commands-and-skills/acceptance-criteria.md",
-        "specs/sk-design/loop-artifact/001-progress-board/006-catalog-playbook-routing/acceptance-criteria.md",
+        "specs/system-speckit/spec-folder-tooling/008-progress-board/005-commands-and-skills/acceptance-criteria.md",
+        "specs/system-speckit/spec-folder-tooling/008-progress-board/006-catalog-playbook-routing/acceptance-criteria.md",
         ".skilled/commands"
       ],
       "bugClass": "contract_mismatch",
@@ -775,17 +775,17 @@
       "id": "SL-012",
       "dimension": "traceability",
       "targetRefs": [
-        "specs/sk-design/loop-artifact/001-progress-board/007-proof/acceptance-criteria.md",
-        "specs/sk-design/loop-artifact/001-progress-board/008-loop-board-build/acceptance-criteria.md",
-        "specs/sk-design/loop-artifact/001-progress-board/008-loop-board-build/check.cjs"
+        "specs/system-speckit/spec-folder-tooling/008-progress-board/007-proof/acceptance-criteria.md",
+        "specs/system-speckit/spec-folder-tooling/008-progress-board/008-loop-board-build/acceptance-criteria.md",
+        "specs/system-speckit/spec-folder-tooling/008-progress-board/008-loop-board-build/check.cjs"
       ],
       "bugClass": "contract_mismatch",
       "disposition": "ruled_out",
       "rationale": "Checklist statuses and cited evidence agree with the repository; the single Unmet row is the known-open AC-018.",
       "evidenceRefs": [
-        "specs/sk-design/loop-artifact/001-progress-board/007-proof/acceptance-criteria.md:60",
-        "specs/sk-design/loop-artifact/001-progress-board/008-loop-board-build/check.cjs:7-19",
-        "specs/sk-design/loop-artifact/001-progress-board/002-mode-and-design-system/acceptance-criteria.md:54"
+        "specs/system-speckit/spec-folder-tooling/008-progress-board/007-proof/acceptance-criteria.md:60",
+        "specs/system-speckit/spec-folder-tooling/008-progress-board/008-loop-board-build/check.cjs:7-19",
+        "specs/system-speckit/spec-folder-tooling/008-progress-board/002-mode-and-design-system/acceptance-criteria.md:54"
       ],
       "proof": "All checked Met rows rest on existing artifacts and matching sizes; AC-018 open is known."
     },
@@ -892,8 +892,8 @@
       {
         "applicable": true,
         "evidence": [
-          "specs/sk-design/loop-artifact/001-progress-board/spec.md:106-116",
-          "specs/sk-design/loop-artifact/001-progress-board/goal.md:92-97",
+          "specs/system-speckit/spec-folder-tooling/008-progress-board/spec.md:106-116",
+          "specs/system-speckit/spec-folder-tooling/008-progress-board/goal.md:92-97",
           ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs:235-243",
           ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs:255-261",
           ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs:671-694",
@@ -902,8 +902,8 @@
           ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/store.cjs:391-392"
         ],
         "evidenceRefs": [
-          "specs/sk-design/loop-artifact/001-progress-board/spec.md:106-116",
-          "specs/sk-design/loop-artifact/001-progress-board/goal.md:92-97",
+          "specs/system-speckit/spec-folder-tooling/008-progress-board/spec.md:106-116",
+          "specs/system-speckit/spec-folder-tooling/008-progress-board/goal.md:92-97",
           ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs:235-243",
           ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/guard.cjs:205-222",
           ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/guard.cjs:333-348",
@@ -917,16 +917,16 @@
       {
         "applicable": true,
         "evidence": [
-          "specs/sk-design/loop-artifact/001-progress-board/007-proof/acceptance-criteria.md:60",
-          "specs/sk-design/loop-artifact/001-progress-board/008-loop-board-build/check.cjs:7-19",
-          "specs/sk-design/loop-artifact/001-progress-board/002-mode-and-design-system/acceptance-criteria.md:54",
-          "specs/sk-design/loop-artifact/001-progress-board/goal.md:94"
+          "specs/system-speckit/spec-folder-tooling/008-progress-board/007-proof/acceptance-criteria.md:60",
+          "specs/system-speckit/spec-folder-tooling/008-progress-board/008-loop-board-build/check.cjs:7-19",
+          "specs/system-speckit/spec-folder-tooling/008-progress-board/002-mode-and-design-system/acceptance-criteria.md:54",
+          "specs/system-speckit/spec-folder-tooling/008-progress-board/goal.md:94"
         ],
         "evidenceRefs": [
-          "specs/sk-design/loop-artifact/001-progress-board/007-proof/acceptance-criteria.md:60",
-          "specs/sk-design/loop-artifact/001-progress-board/008-loop-board-build/check.cjs:7-19",
-          "specs/sk-design/loop-artifact/001-progress-board/002-mode-and-design-system/acceptance-criteria.md:54",
-          "specs/sk-design/loop-artifact/001-progress-board/goal.md:94"
+          "specs/system-speckit/spec-folder-tooling/008-progress-board/007-proof/acceptance-criteria.md:60",
+          "specs/system-speckit/spec-folder-tooling/008-progress-board/008-loop-board-build/check.cjs:7-19",
+          "specs/system-speckit/spec-folder-tooling/008-progress-board/002-mode-and-design-system/acceptance-criteria.md:54",
+          "specs/system-speckit/spec-folder-tooling/008-progress-board/goal.md:94"
         ],
         "gateClass": "hard",
         "protocolId": "checklist_evidence",
@@ -978,10 +978,10 @@
       {
         "applicable": false,
         "evidence": [
-          "specs/sk-design/loop-artifact/001-progress-board/spec.md:76-97"
+          "specs/system-speckit/spec-folder-tooling/008-progress-board/spec.md:76-97"
         ],
         "evidenceRefs": [
-          "specs/sk-design/loop-artifact/001-progress-board/spec.md:76-97"
+          "specs/system-speckit/spec-folder-tooling/008-progress-board/spec.md:76-97"
         ],
         "gateClass": "advisory",
         "protocolId": "skill_agent",
@@ -991,10 +991,10 @@
       {
         "applicable": false,
         "evidence": [
-          "specs/sk-design/loop-artifact/001-progress-board/spec.md:76-97"
+          "specs/system-speckit/spec-folder-tooling/008-progress-board/spec.md:76-97"
         ],
         "evidenceRefs": [
-          "specs/sk-design/loop-artifact/001-progress-board/spec.md:76-97"
+          "specs/system-speckit/spec-folder-tooling/008-progress-board/spec.md:76-97"
         ],
         "gateClass": "advisory",
         "protocolId": "agent_cross_runtime",

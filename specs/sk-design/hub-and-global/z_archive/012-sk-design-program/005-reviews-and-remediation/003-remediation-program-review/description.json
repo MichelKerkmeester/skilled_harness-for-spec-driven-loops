@@ -1,0 +1,33 @@
+{
+  "level": "1",
+  "specFolder": "sk-design/hub-and-global/z_archive/012-sk-design-program/005-reviews-and-remediation/003-remediation-program-review",
+  "description": "Independent 10-iteration GPT-5.6-SOL review of the three implementation packets shipped this session (interface-command rewrite, styles library",
+  "keywords": [
+    "independent",
+    "10-iteration",
+    "gpt-5",
+    "6-sol",
+    "review",
+    "three",
+    "implementation",
+    "packets",
+    "shipped",
+    "session",
+    "interface-command",
+    "rewrite",
+    "styles",
+    "library"
+  ],
+  "lastUpdated": "2026-12-31T12:42:31.447Z",
+  "specId": "003",
+  "folderSlug": "remediation-program-review",
+  "parentChain": [
+    "sk-design",
+    "hub-and-global",
+    "z_archive",
+    "012-sk-design-program",
+    "005-reviews-and-remediation"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

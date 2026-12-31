@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/011-sk-design-styles-utilization/008-interface-audit-pilots",
+  "spec_folder": "sk-design/hub-and-global/z_archive/011-sk-design-styles-utilization/008-interface-audit-pilots",
+  "parent_id": "sk-design/hub-and-global/z_archive/011-sk-design-styles-utilization",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "interface audit pilots",
+      "design-interface styles pilot",
+      "design-audit comparison lane",
+      "interface audit pilots plan",
+      "design-interface pilot plan",
+      "design-audit comparison plan",
+      "interface audit pilots tasks",
+      "design-interface pilot tasks",
+      "design-audit comparison tasks",
+      "interface audit pilots decisions",
+      "design-interface pilot adr",
+      "design-audit non-authority adr"
+    ],
+    "key_topics": [
+      "interface",
+      "audit",
+      "pilots",
+      "design-interface",
+      "styles",
+      "pilot",
+      "design-audit",
+      "comparison",
+      "lane",
+      "plan",
+      "tasks",
+      "decisions"
+    ],
+    "importance_tier": "important",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "decision-record.md",
+      "implementation-summary.md"
+    ],
+    "entities": [],
+    "causal_summary": "The phase-007 shared context seam defines a neutral `CORPUSCONTEXTPLAN` envelope with common generation, provenance, role, transformation, fallback, and proof fields, but no mode consumes it yet",
+    "created_at": "2026-07-18T14:17:16.591Z",
+    "last_save_at": "2026-12-31T12:42:32.765Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "decision-record.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:ecc2019819fd241d7ed9367ec14c9923b6a2fafa4aab977666550a76d042b230",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "18a4ff9f979cd7f8d732355f2f82e1d6bf08c43d525716316bcde82966166f5d",
+      "plan.md": "4d5f71ad129e31c28ac55f5e53bbb7cb9485647be1b68cbc322b7e365d2429e0",
+      "tasks.md": "83257b126fb69e7d080f9059279ed80c338d13d61384de5ab2d7594fedac7d03",
+      "decision-record.md": "c3c60fdaa4fe3665ee01a1c9e66d159a3e7940192f68f7a50b604aed1ed331dc",
+      "implementation-summary.md": "35fec4f8fdd8d9257420e9968e4baa96932a03771a239634a93fb1bc49850376"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

@@ -215,7 +215,7 @@
       "description": "The local Carbon, Apple, Vercel and Observable captures provide rendered pixels but no external hex or RGB token table, so they cannot justify a new contrast-tested token.",
       "iteration": 4,
       "status": "supported",
-      "sources": ["specs/sk-design/chart/001-sk-create-chart/020-external-reference-library/library/index.md:7-14,35-38,49-58", "specs/sk-design/chart/001-sk-create-chart/020-external-reference-library/library/details/carbon-palettes-light-01.jpg", "specs/sk-design/chart/001-sk-create-chart/020-external-reference-library/library/details/apple-hig-charts-light-01.jpg", "specs/sk-design/chart/001-sk-create-chart/020-external-reference-library/library/details/vercel-analytics-dark-03.jpg", "specs/sk-design/chart/001-sk-create-chart/020-external-reference-library/library/details/plot-area-docs-dark-06.jpg"]
+      "sources": ["specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library/library/index.md:7-14,35-38,49-58", "specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library/library/details/carbon-palettes-light-01.jpg", "specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library/library/details/apple-hig-charts-light-01.jpg", "specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library/library/details/vercel-analytics-dark-03.jpg", "specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library/library/details/plot-area-docs-dark-06.jpg"]
     },
     {
       "id": "luna-i005-f001",
@@ -223,7 +223,7 @@
       "description": "The 26 current rows cover the principal quantitative question families, while the local references expose compact monitoring and context forms that are not represented as catalog rows.",
       "iteration": 5,
       "status": "supported",
-      "sources": [".opencode/skills/sk-design/sk-design-chart/references/catalog.md:42-69,105-118,149-167", "specs/sk-design/chart/001-sk-create-chart/020-external-reference-library/library/details/index.md:25-29"]
+      "sources": [".opencode/skills/sk-design/sk-design-chart/references/catalog.md:42-69,105-118,149-167", "specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library/library/details/index.md:25-29"]
     },
     {
       "id": "luna-i005-f002",
@@ -231,7 +231,7 @@
       "description": "The compact trend role is distinct from the full daily-line form, but its three marks should share one spark question rather than become unrelated gaps.",
       "iteration": 5,
       "status": "supported",
-      "sources": ["specs/sk-design/chart/001-sk-create-chart/020-external-reference-library/library/tremor-spark-light.jpg", "specs/sk-design/chart/001-sk-create-chart/020-external-reference-library/library/details/vercel-analytics-light-01.jpg", ".opencode/skills/sk-design/sk-design-chart/references/catalog.md:57"]
+      "sources": ["specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library/library/tremor-spark-light.jpg", "specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library/library/details/vercel-analytics-light-01.jpg", ".opencode/skills/sk-design/sk-design-chart/references/catalog.md:57"]
     },
     {
       "id": "luna-i005-f003",
@@ -239,7 +239,7 @@
       "description": "Equal status blocks answer whether each period was healthy, missing or exceptional, distinct from a numeric daily line and a full-year quantity grid.",
       "iteration": 5,
       "status": "supported",
-      "sources": ["specs/sk-design/chart/001-sk-create-chart/020-external-reference-library/library/tremor-tracker-light.jpg", ".opencode/skills/sk-design/sk-design-chart/references/catalog.md:57,59", ".opencode/skills/sk-design/sk-design-chart/assets/color/palettes.json:95-103"]
+      "sources": ["specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library/library/tremor-tracker-light.jpg", ".opencode/skills/sk-design/sk-design-chart/references/catalog.md:57,59", ".opencode/skills/sk-design/sk-design-chart/assets/color/palettes.json:95-103"]
     },
     {
       "id": "luna-i005-f004",
@@ -247,7 +247,7 @@
       "description": "In-bar labels and right-edge values create a compact density contract for long names while preserving the existing comparison semantics.",
       "iteration": 5,
       "status": "supported",
-      "sources": ["specs/sk-design/chart/001-sk-create-chart/020-external-reference-library/library/tremor-bar-list-light.jpg", ".opencode/skills/sk-design/sk-design-chart/references/catalog.md:49-50"]
+      "sources": ["specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library/library/tremor-bar-list-light.jpg", ".opencode/skills/sk-design/sk-design-chart/references/catalog.md:49-50"]
     },
     {
       "id": "luna-i005-f005",
@@ -255,7 +255,7 @@
       "description": "A primary value and meaningful baseline delta can improve a form whose data supplies them, but goal progress and countable part-to-whole already have honest forms.",
       "iteration": 5,
       "status": "supported",
-      "sources": ["specs/sk-design/chart/001-sk-create-chart/020-external-reference-library/library/tremor-spark-light.jpg", "specs/sk-design/chart/001-sk-create-chart/020-external-reference-library/library/details/vercel-docs-analytics-light-01.jpg", "specs/sk-design/chart/001-sk-create-chart/020-external-reference-library/library/details/apple-hig-charts-light-07.jpg", ".opencode/skills/sk-design/sk-design-chart/references/catalog.md:53,61,132,139-142"]
+      "sources": ["specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library/library/tremor-spark-light.jpg", "specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library/library/details/vercel-docs-analytics-light-01.jpg", "specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library/library/details/apple-hig-charts-light-07.jpg", ".opencode/skills/sk-design/sk-design-chart/references/catalog.md:53,61,132,139-142"]
     },
     {
       "id": "luna-i005-f006",

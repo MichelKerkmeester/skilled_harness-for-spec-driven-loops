@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/014-template-conformance/006-shared",
+  "spec_folder": "sk-design/hub-and-global/z_archive/014-template-conformance/006-shared",
+  "parent_id": "sk-design/hub-and-global/z_archive/014-template-conformance",
+  "children_ids": [
+    "sk-design/hub-and-global/z_archive/014-template-conformance/006-shared/001-root-docs",
+    "sk-design/hub-and-global/z_archive/014-template-conformance/006-shared/002-references",
+    "sk-design/hub-and-global/z_archive/014-template-conformance/006-shared/003-assets",
+    "sk-design/hub-and-global/z_archive/014-template-conformance/006-shared/004-procedures",
+    "sk-design/hub-and-global/z_archive/014-template-conformance/006-shared/005-scripts",
+    "sk-design/hub-and-global/z_archive/014-template-conformance/006-shared/006-corpus-context",
+    "sk-design/hub-and-global/z_archive/014-template-conformance/006-shared/007-authored-brand",
+    "sk-design/hub-and-global/z_archive/014-template-conformance/006-shared/008-evidence-envelopes"
+  ],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "sk-design shared/ template conformance",
+      "template conformance",
+      "phase parent"
+    ],
+    "key_topics": [
+      "sk-design",
+      "shared",
+      "template",
+      "conformance",
+      "phase",
+      "parent",
+      "holds",
+      "cross-packet",
+      "vocabulary",
+      "consumed",
+      "every",
+      "mode"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md"
+    ],
+    "entities": [],
+    "causal_summary": "`shared/` holds cross-packet vocabulary consumed by every sk-design mode (11 root markdown contracts, plus references/assets/procedures/scripts/corpus-context/authored-brand/evidence-envelopes subdirectories), and it has never been audited against the create-skill template family",
+    "created_at": "2026-07-27T14:59:55.744Z",
+    "last_save_at": "2026-12-31T12:42:34.104Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md"
+    ],
+    "source_fingerprint": "sha256:59f047574c8bd610d28cda7c2d107d174465b6dac6ed480ab40ac880d45215e5",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "73fcbe389b369184c4fef0112ffe5cd1e880e9e66fbfcfab87f4c0fc60a5af3b"
+    },
+    "last_active_child_id": "sk-design/hub-and-global/z_archive/014-template-conformance/006-shared/008-evidence-envelopes",
+    "last_active_at": null
+  }
+}

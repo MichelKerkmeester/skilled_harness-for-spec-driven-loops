@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/014-template-conformance/003-design-motion/005-corpus",
+  "spec_folder": "sk-design/hub-and-global/z_archive/014-template-conformance/003-design-motion/005-corpus",
+  "parent_id": "sk-design/hub-and-global/z_archive/014-template-conformance/003-design-motion",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "design-motion corpus conformance",
+      "motion-evidence corpus structure audit",
+      "corpus tests directory rules",
+      "corpus plan",
+      "corpus tasks",
+      "corpus implementation summary"
+    ],
+    "key_topics": [
+      "design-motion",
+      "corpus",
+      "conformance",
+      "motion-evidence",
+      "structure",
+      "audit",
+      "tests",
+      "directory",
+      "rules",
+      "plan",
+      "tasks",
+      "implementation"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "entities": [],
+    "causal_summary": "`corpus/` has no authored sk-doc template — it holds `README.md`, `motion-evidence.mjs`, and `tests/` (`README.md`, `fixtures.mjs`, `motion-evidence.schema.test.mjs`, `motion-evidence.test.mjs`)",
+    "created_at": "2026-07-27T14:53:13.735Z",
+    "last_save_at": "2026-12-31T12:42:33.950Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:4b52bc88b37026652f587fb749be0b5ae0d1a6faed4f33bc9957a7753925b546",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "2af60649baae2cf0e7098d1dbc102aee8f0569204dff02df68cd5899e11e6a73",
+      "plan.md": "d321c0033651338ac515b56b760eed5c2a137c4636a12bfabc10afd0a8581155",
+      "tasks.md": "c7bc6df224d93ab7d0bd6752fd3a54f43b798783dbb56265cef387f0ddfdc9e7",
+      "implementation-summary.md": "c7c233c8fbcff12fe4f0bb384ec55df5fe96255931f436398f34e9ebe9605c15"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

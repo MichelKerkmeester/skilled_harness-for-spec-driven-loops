@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/012-sk-design-program/001-research/005-gap-remediation-research",
+  "spec_folder": "sk-design/hub-and-global/z_archive/012-sk-design-program/001-research/005-gap-remediation-research",
+  "parent_id": "sk-design/hub-and-global/z_archive/012-sk-design-program/001-research",
+  "children_ids": [
+    "sk-design/hub-and-global/z_archive/012-sk-design-program/001-research/005-gap-remediation-research/001-restructure",
+    "sk-design/hub-and-global/z_archive/012-sk-design-program/001-research/005-gap-remediation-research/002-naming-manifests",
+    "sk-design/hub-and-global/z_archive/012-sk-design-program/001-research/005-gap-remediation-research/003-db-fate",
+    "sk-design/hub-and-global/z_archive/012-sk-design-program/001-research/005-gap-remediation-research/004-commands"
+  ],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "styles gap remediation research",
+      "sk-design styles restructure research",
+      "interface commands literal prompts research"
+    ],
+    "key_topics": [
+      "styles",
+      "gap",
+      "remediation",
+      "research",
+      "sk-design",
+      "restructure",
+      "interface",
+      "commands",
+      "literal",
+      "prompts",
+      "phase",
+      "parent"
+    ],
+    "importance_tier": "important",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "handover.md",
+      "gap-analysis.md"
+    ],
+    "entities": [],
+    "causal_summary": "Phase parent for forced GPT-5.6-SOL deep-research on the four confirmed gaps in the sk-design styles library and /interface:* commands, feeding an evidence-backed remediation plan.",
+    "created_at": "2026-07-21T09:46:40.846Z",
+    "last_save_at": "2026-12-31T12:42:32.820Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "handover.md"
+    ],
+    "source_fingerprint": "sha256:f28a2b71fdcc0fb8ffcc375777e5ea5186994a8ec7eab388a31b5b840fe101bd",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "009aee1903b30ada836dca797594f0f254d6c3f010b9af49b5e0faf74e1ade6d",
+      "handover.md": "10827fe8408db2f93c6988f81479a59c9571eb119222261da7cea2ef634983c9"
+    },
+    "last_active_child_id": "sk-design/hub-and-global/z_archive/012-sk-design-program/001-research/005-gap-remediation-research/001-restructure",
+    "last_active_at": null
+  }
+}

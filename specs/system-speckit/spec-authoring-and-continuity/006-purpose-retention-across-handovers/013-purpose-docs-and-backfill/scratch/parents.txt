@@ -8,4 +8,4 @@ specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/007-executor-a
 specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/008-review-and-rollback-followup
 specs/hooks-plugins-extensions/hook-platform/005-smart-rule-injection
 specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelligence/003-spec-data-quality/001-on-write-quality
-specs/sk-design/hub-and-global/020-chart-and-diagram-review
+specs/sk-design/020-chart-and-diagram-review

@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/014-template-conformance/005-design-mcp-open-design/001-packet-root",
+  "spec_folder": "sk-design/hub-and-global/z_archive/014-template-conformance/005-design-mcp-open-design/001-packet-root",
+  "parent_id": "sk-design/hub-and-global/z_archive/014-template-conformance/005-design-mcp-open-design",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "design-mcp-open-design packet-root doc conformance",
+      "template conformance audit",
+      "plan",
+      "tasks"
+    ],
+    "key_topics": [
+      "design-mcp-open-design",
+      "packet-root",
+      "doc",
+      "conformance",
+      "template",
+      "audit",
+      "plan",
+      "tasks",
+      "packet",
+      "root",
+      "holds",
+      "seven"
+    ],
+    "importance_tier": "normal",
+    "status": "planned",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "entities": [],
+    "causal_summary": "The packet root of `design-mcp-open-design/` holds seven files: `SKILL.md`, `README.md`, `INSTALL-GUIDE.md`, and four loose `.mjs` executables (`grounding-receipt.mjs`, `live-transport.mjs`, `offline-gate.mjs`, `return-reconciliation.mjs`)",
+    "created_at": "2026-07-27T15:02:56.539Z",
+    "last_save_at": "2026-12-31T12:42:34.048Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:0058255ca2b57d001a75d5c15189583dee9926cfcdb1cf902f8b3cbf70bf4445",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "e42080a75e2b0dc212464b5df0addf9d020e2ed9a1a3c1296cf1ab66e388b969",
+      "plan.md": "7653e51e1a40d4243f6680f081bede55450a2e34b6edd25baf610467e5b97f5f",
+      "tasks.md": "f9763cf4b751df31cd2d6e143795e06dc3ebc0878b661964f912847bd0dc7428",
+      "implementation-summary.md": "d0feb5d4c10d9f2e57515832e78ff53def2c23b3f8c992177e6da7b31093e638"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

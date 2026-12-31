@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/010-sk-design-styles-from-refero/001-extraction-harness",
+  "spec_folder": "sk-design/hub-and-global/z_archive/010-sk-design-styles-from-refero/001-extraction-harness",
+  "parent_id": "sk-design/hub-and-global/z_archive/010-sk-design-styles-from-refero",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "refero extraction harness",
+      "styles capture script",
+      "sitemap style crawler",
+      "refero harness plan",
+      "styles capture plan",
+      "sitemap crawler plan",
+      "refero harness tasks",
+      "styles capture tasks",
+      "sitemap crawler tasks",
+      "refero harness summary",
+      "styles capture summary",
+      "sitemap crawler status"
+    ],
+    "key_topics": [
+      "refero",
+      "extraction",
+      "harness",
+      "styles",
+      "capture",
+      "script",
+      "sitemap",
+      "style",
+      "crawler",
+      "plan",
+      "tasks",
+      "summary"
+    ],
+    "importance_tier": "important",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "entities": [],
+    "causal_summary": "The styles.refero.design per-style tabs (DESIGN.md, Tailwind v4, CSS Variables, Design Tokens, each Extended) are client-rendered, so they cannot be read from raw HTML and cannot be reproduced through the Refero MCP (a different dataset)",
+    "created_at": "2026-07-18T06:28:09.083Z",
+    "last_save_at": "2026-12-31T12:42:32.694Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:1c718146fb1aa77842ab02d3a68993b89f2281a47e1ed5eb869e64b4c026cf89",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "b175cea8c402307a39b2deab61937896d1bee51ead27561376c2cf6d0f75d0c0",
+      "plan.md": "8a23c7ebd2d01453ca499ed35a9b828d3b6d3bf554a2b960cd74a64024bc1989",
+      "tasks.md": "0a96f0a6abdc0772d2be900827aaa34af4ea86d7e0da8080991abf26bfa40666",
+      "implementation-summary.md": "1f656ed1c28ccd4f8a56f9e43d7b09be4805e149eca2e99c6a00050496a73b46"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

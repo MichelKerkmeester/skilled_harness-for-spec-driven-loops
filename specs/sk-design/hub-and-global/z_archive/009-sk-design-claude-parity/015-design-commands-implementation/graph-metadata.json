@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/015-design-commands-implementation",
+  "spec_folder": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/015-design-commands-implementation",
+  "parent_id": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "design commands implementation",
+      "design command router split implementation",
+      "phase 015 design commands",
+      "design auto confirm build",
+      "phase 015 plan",
+      "design command implementation plan",
+      "tasks",
+      "phase 015 tasks",
+      "implementation",
+      "summary",
+      "phase 015 implementation summary",
+      "design commands implementation summary"
+    ],
+    "key_topics": [
+      "design",
+      "commands",
+      "implementation",
+      "command",
+      "router",
+      "split",
+      "phase",
+      "auto",
+      "confirm",
+      "plan",
+      "tasks",
+      "summary"
+    ],
+    "importance_tier": "high",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md",
+      ".opencode/commands/speckit/plan.md"
+    ],
+    "entities": [],
+    "causal_summary": "The five `/design:` commands remain flat single-file commands with routing logic and presentation content (Ask-first wording, STATUS templates, handoff grammar) mixed together",
+    "created_at": "2026-07-06T18:57:35.656Z",
+    "last_save_at": "2026-12-31T12:42:32.432Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:7ea62e02624fbc3a5bdb81dd06788400e2c9b5b21aa2cf57a7177c328550024d",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "249df210aba9bb6ff45563e37bd62f4654ee3bc681cf73d30aff26aaefe83ad2",
+      "plan.md": "e55ab3bf5f590b1196444a6fc78ce784338641820d82afe303c6a196be4bb1be",
+      "tasks.md": "bb45cd1c09269210bd4b987a8758cb0fa62ea45749dcacf57dbc6dce9c04d0b9",
+      "implementation-summary.md": "71cf104329265c229830e06cd46894711495f09b876d5562199e1834e66bbfa8"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

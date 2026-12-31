@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/016-deprecate-sk-design-interface/004-fold-design-knowledge",
+  "spec_folder": "sk-design/hub-and-global/z_archive/016-deprecate-sk-design-interface/004-fold-design-knowledge",
+  "parent_id": "sk-design/hub-and-global/z_archive/016-deprecate-sk-design-interface",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "fold design knowledge",
+      "condensed design layer md-generator",
+      "fold design knowledge plan",
+      "fold design knowledge tasks",
+      "fold design knowledge summary"
+    ],
+    "key_topics": [
+      "fold",
+      "design",
+      "knowledge",
+      "condensed",
+      "layer",
+      "md-generator",
+      "plan",
+      "tasks",
+      "summary",
+      "phase",
+      "distills",
+      "general"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "entities": [],
+    "causal_summary": "Phase 004 distills a condensed general design-knowledge layer (Brand-vs-Product register, anti-slop principles, cognitive and numeric design laws, design-token vocabulary, and a design-principles digest) from the soon-to-be-deleted sk-design hub into references/design-knowledge/ of the standalone md-generator, and repoints the 3 dangling ../shared/* links to the local copies.",
+    "created_at": "2026-08-19T06:07:45.237Z",
+    "last_save_at": "2026-12-31T12:42:34.307Z",
+    "save_lineage": "same_pass",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:fd1bf121da388509e38ee1eec25d6bbffbe8982e282feb9148dc7bd76283b810",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "3b6035b7c9062f04704125efe585ce69032a6b93c6198c320156f84198b465d7",
+      "plan.md": "9c8bbcf77cfc834fd0b8b209575371569ab5bb67b5255842724046e5bda262f5",
+      "tasks.md": "e42559435dd6aea07dbca41a161fc3cc6403b3b757897d083e33d5b773d02c2c",
+      "implementation-summary.md": "be1756fe907bbb89dba4abcb7f732b9a19d3616fe2199fc4878d303b51928c67"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

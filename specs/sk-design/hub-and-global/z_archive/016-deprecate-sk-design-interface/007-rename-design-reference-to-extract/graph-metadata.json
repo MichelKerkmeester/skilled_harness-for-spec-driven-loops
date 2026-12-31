@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/016-deprecate-sk-design-interface/007-rename-design-reference-to-extract",
+  "spec_folder": "sk-design/hub-and-global/z_archive/016-deprecate-sk-design-interface/007-rename-design-reference-to-extract",
+  "parent_id": "sk-design/hub-and-global/z_archive/016-deprecate-sk-design-interface",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "rename design-reference command",
+      "design extract command rename",
+      "clean up interface command mirrors",
+      "rename design-reference to extract plan",
+      "rename design-reference to extract tasks",
+      "rename design-reference to extract summary"
+    ],
+    "key_topics": [
+      "rename",
+      "design-reference",
+      "command",
+      "design",
+      "extract",
+      "clean",
+      "interface",
+      "mirrors",
+      "plan",
+      "tasks",
+      "summary",
+      "phase"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md",
+      ".claude/commands/design/extract.md",
+      ".codex/agents/design.toml",
+      ".pi/agents/design.md",
+      ".opencode/agents/design.md",
+      ".claude/agents/design.md",
+      ".opencode/commands/README.txt",
+      ".opencode/commands/design/extract.md",
+      ".codex/prompts/design-extract.md",
+      ".pi/prompts/design-extract.md"
+    ],
+    "entities": [],
+    "causal_summary": "Phase 007 renames the surviving design-reference command to /design:extract (file, owned assets, all six runtime mirrors), and closes the interface->design mirror residue that 016/006 documented but did not fully clean: broken .claude/commands/interface symlinks and stale, never-synced .codex/.pi interface-*.md prompt copies.",
+    "created_at": "2026-08-20T18:58:22.797Z",
+    "last_save_at": "2026-12-31T12:42:34.328Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:e07623b09eca3ad24f295847875c587a19395dba3dc8149bce5724ef8e1cf0c8",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "569704e792a5be34bce608acb247a63ffb959204f93c085db4914a860dca4611",
+      "plan.md": "7b6c5b866ba08953fa5f288ef08088f61d1d138a08f5aadaf5412311f80cb101",
+      "tasks.md": "66b8494c1df1bc602cc5a7a542336d0d58b40954c63eb2154431ff001416d7cf",
+      "implementation-summary.md": "d335730d9b00d2af4ca8159961b37636d7c1c2ecb539916b3e7c97135dbbcfc2"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

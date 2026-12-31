@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/012-sk-design-program/005-reviews-and-remediation",
+  "spec_folder": "sk-design/hub-and-global/z_archive/012-sk-design-program/005-reviews-and-remediation",
+  "parent_id": "sk-design/hub-and-global/z_archive/012-sk-design-program",
+  "children_ids": [
+    "sk-design/hub-and-global/z_archive/012-sk-design-program/005-reviews-and-remediation/000-program-review-artifacts",
+    "sk-design/hub-and-global/z_archive/012-sk-design-program/005-reviews-and-remediation/001-review-remediation",
+    "sk-design/hub-and-global/z_archive/012-sk-design-program/005-reviews-and-remediation/002-session-shipped-work-review",
+    "sk-design/hub-and-global/z_archive/012-sk-design-program/005-reviews-and-remediation/003-remediation-program-review",
+    "sk-design/hub-and-global/z_archive/012-sk-design-program/005-reviews-and-remediation/004-post-review-remediation"
+  ],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "sk-design reviews and remediation phase",
+      "remediation program review",
+      "post-review remediation",
+      "session shipped work review"
+    ],
+    "key_topics": [
+      "sk-design",
+      "reviews",
+      "remediation",
+      "phase",
+      "program",
+      "review",
+      "post-review",
+      "session",
+      "shipped",
+      "work",
+      "style-database",
+      "interface-command"
+    ],
+    "importance_tier": "important",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md"
+    ],
+    "entities": [],
+    "causal_summary": "The shipped style-database and interface-command work needed independent review before it could be trusted — and the findings needed remediation, not just recording",
+    "created_at": "2026-07-22T16:38:23.175Z",
+    "last_save_at": "2026-12-31T12:42:33.439Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md"
+    ],
+    "source_fingerprint": "sha256:0f9e11eb37d904c64a1d290b7d158e5b52cb80707cad0fdb65475f598ecc3517",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "819547419aecd3dbfc9cbfe1c5b02aba7ff5472aa6a9539baf1c2d4e489c222c"
+    },
+    "last_active_child_id": "sk-design/hub-and-global/z_archive/012-sk-design-program/005-reviews-and-remediation/002-session-shipped-work-review",
+    "last_active_at": null
+  }
+}

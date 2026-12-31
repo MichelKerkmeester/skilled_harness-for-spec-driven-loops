@@ -1,9 +1,12 @@
 {
   "level": "sub-track",
   "specFolder": "sk-design/diagram",
-  "description": "Container folder for sk-design/diagram.",
+  "description": "How the diagram mode of sk-design was upgraded and reviewed: skins, corpus, checker and capture.",
   "keywords": [
-    "diagram"
+    "diagram",
+    "skin",
+    "corpus",
+    "sk-design-diagram"
   ],
   "lastUpdated": "2026-12-31T12:20:10.471Z",
   "specId": "sk-design/diagram",

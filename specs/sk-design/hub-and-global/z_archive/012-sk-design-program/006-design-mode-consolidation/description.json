@@ -1,0 +1,29 @@
+{
+  "level": "3",
+  "specFolder": "sk-design/hub-and-global/z_archive/012-sk-design-program/006-design-mode-consolidation",
+  "description": "Foundations and audit were registered as peer hub modes despite being interface-domain workflows",
+  "keywords": [
+    "foundations",
+    "audit",
+    "registered",
+    "peer",
+    "hub",
+    "modes",
+    "despite",
+    "interface-domain",
+    "workflows"
+  ],
+  "lastUpdated": "2026-12-31T12:42:31.453Z",
+  "specId": "006",
+  "folderSlug": "design-mode-consolidation",
+  "parentChain": [
+    "sk-design",
+    "hub-and-global",
+    "z_archive",
+    "012-sk-design-program"
+  ],
+  "memorySequence": 1,
+  "memoryNameHistory": [
+    "26-07-26_10-12__initialized-the-packet-2-level-3-boundary-parent.md"
+  ]
+}

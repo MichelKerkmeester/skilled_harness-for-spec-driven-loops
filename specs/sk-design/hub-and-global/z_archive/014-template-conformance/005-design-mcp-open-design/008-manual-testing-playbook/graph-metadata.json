@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/014-template-conformance/005-design-mcp-open-design/008-manual-testing-playbook",
+  "spec_folder": "sk-design/hub-and-global/z_archive/014-template-conformance/005-design-mcp-open-design/008-manual-testing-playbook",
+  "parent_id": "sk-design/hub-and-global/z_archive/014-template-conformance/005-design-mcp-open-design",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "design-mcp-open-design manual-testing-playbook conformance",
+      "template conformance audit",
+      "plan",
+      "tasks"
+    ],
+    "key_topics": [
+      "design-mcp-open-design",
+      "manual-testing-playbook",
+      "conformance",
+      "template",
+      "audit",
+      "plan",
+      "tasks",
+      "opencode",
+      "skills",
+      "sk-design",
+      "audited",
+      "against"
+    ],
+    "importance_tier": "normal",
+    "status": "planned",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "entities": [],
+    "causal_summary": "`.opencode/skills/sk-design/design-mcp-open-design/manual-testing-playbook/` has not been audited against `.opencode/skills/sk-doc/create-manual-testing-playbook/assets/manual-testing-playbook-template.md`",
+    "created_at": "2026-07-27T15:02:59.572Z",
+    "last_save_at": "2026-12-31T12:42:34.091Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:cfe5657c27fc55878be98f82307a5d0e88856f35031cccde7f74a5857d2afa2c",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "8212f733b91833e9fd9bb922777c415ee0c70e94ee03a761edb969edc3af0ea9",
+      "plan.md": "2f4d841b99e10e2c5fd64a46ca085af131502ad47b8f529db42b8d54a12e3246",
+      "tasks.md": "acb9dcf02f97883baa0eee38d37bc08e359c299e3e69add71ec3709eabdb7b47",
+      "implementation-summary.md": "1d67b44f564ca80db2e5abbc57887e4b124b076ce630f1591939badf8127e7e1"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

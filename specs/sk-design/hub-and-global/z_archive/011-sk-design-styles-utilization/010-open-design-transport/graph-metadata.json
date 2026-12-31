@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/011-sk-design-styles-utilization/010-open-design-transport",
+  "spec_folder": "sk-design/hub-and-global/z_archive/011-sk-design-styles-utilization/010-open-design-transport",
+  "parent_id": "sk-design/hub-and-global/z_archive/011-sk-design-styles-utilization",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "open design transport grounding receipt",
+      "design-mcp-open-design styles provenance",
+      "transport return reconciliation",
+      "open design transport plan",
+      "grounding receipt plan",
+      "transport reconciliation plan",
+      "open design transport tasks",
+      "grounding receipt tasks",
+      "transport reconciliation tasks",
+      "open design transport summary",
+      "grounding receipt status",
+      "transport reconciliation status"
+    ],
+    "key_topics": [
+      "open",
+      "design",
+      "transport",
+      "grounding",
+      "receipt",
+      "design-mcp-open-design",
+      "styles",
+      "provenance",
+      "return",
+      "reconciliation",
+      "plan",
+      "tasks"
+    ],
+    "importance_tier": "important",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "entities": [],
+    "causal_summary": "The `design-mcp-open-design` transport moves design work between the sk-design modes and an external Open Design daemon, but it has no way to carry the styles-library provenance that the earlier phases (007 shared seam, 008 pilots) settled",
+    "created_at": "2026-07-18T14:14:53.230Z",
+    "last_save_at": "2026-12-31T12:42:32.778Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:3dc2a0b3d16a470ba49f901b67e5724f08ae75c2cd70a4fd838946c05d0e3755",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "265f274b677320a400cbd37332deacbcd2c3be2006db0b2351d65cdb19432286",
+      "plan.md": "259968bf1a0e44e0acdf266e06e9a07c37b8063c5eb1280cb9df21829dd0a1d5",
+      "tasks.md": "970ffad47674430e58b531d03fad5148164be5fd90d32e43ff7e94867e0dc5c8",
+      "implementation-summary.md": "7b2a0038592b52e70c96ad5306a2c84108397991b02e9488411a9ec15d9b02a4"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

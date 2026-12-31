@@ -1,0 +1,33 @@
+{
+  "level": "1",
+  "specFolder": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/017-design-proof-token-relocation",
+  "description": "`sk-design`'s hub root had a `references/` folder containing exactly one file, `designprooftoken.md`, while every other cross-cutting design doc",
+  "keywords": [
+    "sk-design",
+    "hub",
+    "root",
+    "references",
+    "folder",
+    "containing",
+    "exactly",
+    "one",
+    "file",
+    "designprooftoken",
+    "while",
+    "every",
+    "cross-cutting",
+    "design",
+    "doc"
+  ],
+  "lastUpdated": "2026-12-31T12:42:31.304Z",
+  "specId": "017",
+  "folderSlug": "design-proof-token-relocation",
+  "parentChain": [
+    "sk-design",
+    "hub-and-global",
+    "z_archive",
+    "009-sk-design-claude-parity"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

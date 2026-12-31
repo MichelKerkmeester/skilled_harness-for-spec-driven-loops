@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/002-parent-hub-compatibility-shell",
+  "spec_folder": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/002-parent-hub-compatibility-shell",
+  "parent_id": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [
+      {
+        "packet_id": "sk-design/009-sk-design-claude-parity/001-baseline-ownership-gate",
+        "reason": "Phase 001 gates must close before Phase 002 implementation begins",
+        "source": "manual",
+        "spec_folder": "sk-design/009-sk-design-claude-parity/001-baseline-ownership-gate",
+        "title": "Phase 001 - Baseline Ownership Gate"
+      }
+    ],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "parent hub compatibility shell",
+      "sk-design manager shell",
+      "context-first intake",
+      "visible plan",
+      "proof gates",
+      "verifier cadence",
+      "mode registry",
+      "tasks",
+      "decision record",
+      "complete"
+    ],
+    "key_topics": [
+      "parent",
+      "hub",
+      "compatibility",
+      "shell",
+      "sk-design",
+      "manager",
+      "context-first",
+      "intake",
+      "visible",
+      "plan",
+      "proof",
+      "gates"
+    ],
+    "importance_tier": "high",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "decision-record.md",
+      "implementation-summary.md",
+      ".opencode/skills/sk-design/SKILL.md",
+      ".opencode/skills/sk-design/graph-metadata.json",
+      ".opencode/skills/sk-design/mode-registry.json"
+    ],
+    "entities": [],
+    "causal_summary": "The parent `sk-design` hub needed the feel of a design manager: context first, visible plan, proof expectations, and verifier cadence before mode handoff",
+    "created_at": "2026-07-05T00:00:00.000Z",
+    "last_save_at": "2026-12-31T12:42:32.180Z",
+    "save_lineage": "same_pass",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "decision-record.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:da9c46b78dcc8ee9613190bafeca63046b2769bae391256283085f233eebd30c",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "e1a38a344b6f519442b02eb9c672cb86468ae499661428278705c8809f68ae56",
+      "plan.md": "e269bd1b62a29d9f67b9dcc65451e11b7c18a56e369277050735991d38081a77",
+      "tasks.md": "7bc81d583a56e08b808122160c902da083b83607647c4a4f112c35261399c6c5",
+      "decision-record.md": "3a8512a7919ea3167a4a78ad5b3310e4aeeac16474fc39a6e4e5ae42790485fd",
+      "implementation-summary.md": "61127ab447e789f78f70a8fa90b3e5c4c96464b35140cecb7b6530e34dd8529d"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

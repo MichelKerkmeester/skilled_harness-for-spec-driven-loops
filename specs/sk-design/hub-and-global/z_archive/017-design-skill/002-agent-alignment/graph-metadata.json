@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/017-design-skill/002-agent-alignment",
+  "spec_folder": "sk-design/hub-and-global/z_archive/017-design-skill/002-agent-alignment",
+  "parent_id": "sk-design/hub-and-global/z_archive/017-design-skill",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "design agent alignment",
+      "design agent routing",
+      "decide versus measure design",
+      "design subagent sk-design",
+      "implementation",
+      "plan",
+      "name",
+      "template",
+      "plan core",
+      "tasks",
+      "tasks core",
+      "summary"
+    ],
+    "key_topics": [
+      "design",
+      "agent",
+      "alignment",
+      "routing",
+      "decide",
+      "versus",
+      "measure",
+      "subagent",
+      "sk-design",
+      "implementation",
+      "plan",
+      "name"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md",
+      ".opencode/agents/design.md",
+      ".claude/agents/design.md",
+      ".pi/agents/design.md",
+      ".opencode/commands/design/extract.md",
+      ".opencode/skills/sk-doc/sk-create-agent/SKILL.md"
+    ],
+    "entities": [],
+    "causal_summary": "The `design` agent was written when extraction was the only surviving design capability",
+    "created_at": "2026-08-28T10:46:56Z",
+    "last_save_at": "2026-12-31T12:42:34.351Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:28c83c99e2fcb4495af94545e780a41b34ff0e10576907a0d3c3e7a208485d50",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "eac3a30c98d551d10c2492734fe01d7fec073aa5f557c6ebeb007d7a9413bdbe",
+      "plan.md": "8f8d8246f6d4e6c3361bb6273ad7d77a6768e5188cbfb1c28234108319905611",
+      "tasks.md": "c5ec82a80ac4b9dc4f729aca1d9e0755dd682ca7ef13ace57b8f7afd0b27783b",
+      "implementation-summary.md": "565464ec8e26e8eb0bf4271b9772188304b3c296f403685f96cb72b0b19e1e80"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

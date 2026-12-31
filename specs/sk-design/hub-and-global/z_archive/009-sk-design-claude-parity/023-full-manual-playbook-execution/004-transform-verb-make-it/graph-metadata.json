@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/023-full-manual-playbook-execution/004-transform-verb-make-it",
+  "spec_folder": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/023-full-manual-playbook-execution/004-transform-verb-make-it",
+  "parent_id": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/023-full-manual-playbook-execution",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "wave 004 transform verb make it",
+      "TV-001 TV-002 dispatch",
+      "make it bolder quieter distill delight",
+      "phase 004 sk-design manual playbook",
+      "phase 004 plan",
+      "transform verb make it dispatch plan",
+      "tasks",
+      "phase 004 tasks",
+      "implementation",
+      "summary",
+      "phase 004 implementation summary",
+      "transform verb make it wave summary"
+    ],
+    "key_topics": [
+      "wave",
+      "transform",
+      "verb",
+      "tv-001",
+      "tv-002",
+      "dispatch",
+      "bolder",
+      "quieter",
+      "distill",
+      "delight",
+      "phase",
+      "sk-design"
+    ],
+    "importance_tier": "high",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "entities": [],
+    "causal_summary": "Phase 023's parent scope assigned this child wave 5 of the 55 real constituent dispatches: all 4 variants of `TV-001` (`make it` transform-verb prompts that should route to `interface`) plus the first variant of `TV-002` (`should it be` transform-verb prompts that should route to `audit`)",
+    "created_at": "2026-07-07T15:12:22.642Z",
+    "last_save_at": "2026-12-31T12:42:32.617Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:5fc99732eeb9cac280b23fd70d61e9e8c66681f2749d701a5fbf50b11ae4c8b5",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "3ce6331861e8039d2a199bcca29fe4459d98891d9a89abd3ba24be4fe09fc01f",
+      "plan.md": "a62ba340ea601922b1275d1908c33cd8478b26b815e8386ab2870dccb7a131b2",
+      "tasks.md": "fb062a5436c9f1a5df3aaa5418cda9aaf92c514fa8968799f444236de88e893c",
+      "implementation-summary.md": "1b31e71d6a5c177a159845fd7b44cb09584626d350c3c1336b7ddf65cebe0f01"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

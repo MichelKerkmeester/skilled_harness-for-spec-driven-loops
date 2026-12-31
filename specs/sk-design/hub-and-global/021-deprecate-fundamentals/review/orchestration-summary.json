@@ -1,8 +1,8 @@
 {
   "run_id": "1793872885543-931fzb",
   "loop_type": "review",
-  "spec_folder": "specs/sk-design/hub-and-global/021-deprecate-fundamentals",
-  "base_artifact_dir": "/Users/michelkerkmeester/worktrees/public/316-deprecate-design-fundamentals/specs/sk-design/hub-and-global/021-deprecate-fundamentals/review",
+  "spec_folder": "specs/sk-design/021-deprecate-fundamentals",
+  "base_artifact_dir": "/Users/michelkerkmeester/worktrees/public/316-deprecate-design-fundamentals/specs/sk-design/021-deprecate-fundamentals/review",
   "total_cli_lineages": 1,
   "orphaned_lineages": [],
   "total": 1,

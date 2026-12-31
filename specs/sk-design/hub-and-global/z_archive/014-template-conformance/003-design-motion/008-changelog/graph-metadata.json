@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/014-template-conformance/003-design-motion/008-changelog",
+  "spec_folder": "sk-design/hub-and-global/z_archive/014-template-conformance/003-design-motion/008-changelog",
+  "parent_id": "sk-design/hub-and-global/z_archive/014-template-conformance/003-design-motion",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "design-motion changelog conformance",
+      "motion changelog template audit",
+      "v1.0.0.0 changelog structure check",
+      "changelog plan",
+      "changelog tasks",
+      "changelog implementation summary"
+    ],
+    "key_topics": [
+      "design-motion",
+      "changelog",
+      "conformance",
+      "motion",
+      "template",
+      "audit",
+      "structure",
+      "check",
+      "plan",
+      "tasks",
+      "implementation",
+      "summary"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "entities": [],
+    "causal_summary": "`changelog/` holds exactly one file, `v1.0.0.0.md`, which was not part of the 014 program's seed sample",
+    "created_at": "2026-07-27T14:53:14.301Z",
+    "last_save_at": "2026-12-31T12:42:33.973Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:8b562c9a5c67d1cd3ad3685b89eb5c9df89d63c43d22ec554802fd67f113b0e4",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "805020b6d0df8b7e1e67b5fa196fbd75d5b32f29eb62ac792315c7a65e24f8c2",
+      "plan.md": "5cc8a109f905fd3f4a4ff26093b5a1dac6cb4cd4ce6e3938b8101533fff6628c",
+      "tasks.md": "067e83f8a33c866565705f1ab35df52b7b31ce50180e8b961bee9aaab110a799",
+      "implementation-summary.md": "01a268162af807f1df887d39a47cda6379bbbc6744fc186ea93ea86a8551ef41"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

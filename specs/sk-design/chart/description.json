@@ -1,9 +1,12 @@
 {
   "level": "sub-track",
   "specFolder": "sk-design/chart",
-  "description": "Container folder for sk-design/chart.",
+  "description": "How the chart mode of sk-design was built, reviewed and extended: chart forms, themes, hover states and reference research.",
   "keywords": [
-    "chart"
+    "chart",
+    "form",
+    "theme",
+    "sk-design-chart"
   ],
   "lastUpdated": "2026-12-31T12:29:11.059Z",
   "specId": "sk-design/chart",

@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/001-design-foundations",
+  "spec_folder": "sk-design/hub-and-global/z_archive/001-design-foundations",
+  "parent_id": null,
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "sk-design foundations reconstruction",
+      "static visual system specification",
+      "design foundations mode",
+      "foundations source packet",
+      "foundations reconstruction plan",
+      "static visual system plan",
+      "sk-design foundations workflow",
+      "design token handoff plan",
+      "foundations reconstruction tasks",
+      "static visual system tasks",
+      "sk-design task breakdown",
+      "foundations source traceability tasks"
+    ],
+    "key_topics": [
+      "sk-design",
+      "foundations",
+      "reconstruction",
+      "static",
+      "visual",
+      "system",
+      "specification",
+      "design",
+      "mode",
+      "source",
+      "packet",
+      "plan"
+    ],
+    "importance_tier": "normal",
+    "status": "draft",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md"
+    ],
+    "entities": [],
+    "causal_summary": "The shipped foundations mode defines the static visual system for the sk-design family, but its packet was absent from git and memory",
+    "created_at": "2026-07-16T08:42:11.070Z",
+    "last_save_at": "2026-12-31T12:42:32.055Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md"
+    ],
+    "source_fingerprint": "sha256:3e0775f4f7a7794a9238087d3685eb82c6ee2e0dba5174553da816faaf852c93",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "cc17d4bf3138757c130fd8ea81048d9a27caabdab420ba274e0bdc99174e0483",
+      "plan.md": "ebeab7497ac508d431f21751e474cb3473bb5a66135629fdbdc468e4fe05149d",
+      "tasks.md": "aef4054e09dd090ffb1c711420e325403b3df89dd930a742ba4fbe957018b845"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

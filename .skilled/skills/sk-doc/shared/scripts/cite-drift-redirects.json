@@ -1,8 +1,8 @@
 {
   "source": {
     "command": "git log -M --diff-filter=R --name-status --format= HEAD",
-    "commit": "6ef12b1847780b0c12c3b39c5b42b9ec18a38925",
-    "renameRecords": 633818,
+    "commit": "4ea449a1950227051dbb8e267b57d6b2e88c738c",
+    "renameRecords": 635244,
     "minRecords": 50,
     "minAgreement": 0.95,
     "derivedBy": "deriveRedirects in cite-drift-scan.mjs"
@@ -4524,6 +4524,24 @@
       "from": "specs/sk-design/021-deprecate-fundamentals/",
       "to": "specs/sk-design/hub-and-global/021-deprecate-fundamentals/",
       "records": 105,
+      "agreement": 1
+    },
+    {
+      "from": "specs/sk-design/hub-and-global/018-sk-design-parent-v2/",
+      "to": "specs/sk-design/chart/",
+      "records": 1303,
+      "agreement": 1
+    },
+    {
+      "from": "specs/sk-design/hub-and-global/020-chart-and-diagram-review/",
+      "to": "specs/sk-design/diagram/",
+      "records": 57,
+      "agreement": 1
+    },
+    {
+      "from": "specs/sk-design/hub-and-global/020-chart-and-diagram-review/001-chart-review/",
+      "to": "specs/sk-design/chart/002-chart-review/",
+      "records": 56,
       "agreement": 1
     },
     {

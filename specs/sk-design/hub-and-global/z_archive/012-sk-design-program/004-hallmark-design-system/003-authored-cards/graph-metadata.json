@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/012-sk-design-program/004-hallmark-design-system/003-authored-cards",
+  "spec_folder": "sk-design/hub-and-global/z_archive/012-sk-design-program/004-hallmark-design-system/003-authored-cards",
+  "parent_id": "sk-design/hub-and-global/z_archive/012-sk-design-program/004-hallmark-design-system",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "structural fingerprint cards",
+      "load on demand design cards",
+      "authored macrostructure cards",
+      "authored cards plan",
+      "authored cards tasks"
+    ],
+    "key_topics": [
+      "structural",
+      "fingerprint",
+      "cards",
+      "load",
+      "demand",
+      "design",
+      "authored",
+      "macrostructure",
+      "plan",
+      "tasks",
+      "sk-design",
+      "independently-authored"
+    ],
+    "importance_tier": "important",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md",
+      ".opencode/skills/sk-design/SKILL.md"
+    ],
+    "entities": [],
+    "causal_summary": "sk-design has no independently-authored library of abstract structural-fingerprint cards",
+    "created_at": "2026-07-20T09:21:26.003Z",
+    "last_save_at": "2026-12-31T12:42:33.337Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:a7d6dfb9e7b40f381982edce6c003014004702c863f3c94424eb7d0e83fdbdd2",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "3dccdcbb7d26ef4c516b025350e92e48b89ada20604d5eafe36b891139fa23f6",
+      "plan.md": "e9cc75d8e8bd9d1b7a5bfd86c049373588e1b9619fcd240a9fd91dd2d1ffb039",
+      "tasks.md": "260deccaebecbfaa73ce566bd943fa6a59c7953cade2d29f4573660cf017875f",
+      "implementation-summary.md": "3528a3d0d724687814a8f4991c32106eeca91de64d4c476f55e2b873874126d0"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

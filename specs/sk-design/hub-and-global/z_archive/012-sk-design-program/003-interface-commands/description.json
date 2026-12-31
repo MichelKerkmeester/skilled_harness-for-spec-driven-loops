@@ -1,0 +1,32 @@
+{
+  "level": "2",
+  "specFolder": "sk-design/hub-and-global/z_archive/012-sk-design-program/003-interface-commands",
+  "description": "The design commands were thin routers that resolved a mode and deferred to the hub — no structured brief intake, no exemplar grounding, no scaffolded",
+  "keywords": [
+    "design",
+    "commands",
+    "thin",
+    "routers",
+    "resolved",
+    "mode",
+    "deferred",
+    "hub",
+    "structured",
+    "brief",
+    "intake",
+    "exemplar",
+    "grounding",
+    "scaffolded"
+  ],
+  "lastUpdated": "2026-12-31T12:42:31.429Z",
+  "specId": "003",
+  "folderSlug": "interface-commands",
+  "parentChain": [
+    "sk-design",
+    "hub-and-global",
+    "z_archive",
+    "012-sk-design-program"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

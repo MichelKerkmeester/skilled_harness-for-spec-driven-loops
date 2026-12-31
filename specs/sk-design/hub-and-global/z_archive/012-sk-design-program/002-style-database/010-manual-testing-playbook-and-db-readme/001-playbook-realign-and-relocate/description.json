@@ -1,0 +1,31 @@
+{
+  "level": "2",
+  "specFolder": "sk-design/hub-and-global/z_archive/012-sk-design-program/002-style-database/010-manual-testing-playbook-and-db-readme/001-playbook-realign-and-relocate",
+  "description": "The styles manual-testing playbook lives at `.opencode/skills/sk-design/styles/docs/manual-testing-playbook.md` (~49 lines, version `1.0.0.0`)",
+  "keywords": [
+    "styles",
+    "manual-testing",
+    "playbook",
+    "lives",
+    "opencode",
+    "skills",
+    "sk-design",
+    "docs",
+    "manual-testing-playbook",
+    "lines",
+    "version"
+  ],
+  "lastUpdated": "2026-12-31T12:42:31.414Z",
+  "specId": "001",
+  "folderSlug": "playbook-realign-and-relocate",
+  "parentChain": [
+    "sk-design",
+    "hub-and-global",
+    "z_archive",
+    "012-sk-design-program",
+    "002-style-database",
+    "010-manual-testing-playbook-and-db-readme"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

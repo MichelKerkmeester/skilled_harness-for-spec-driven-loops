@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/012-routing-benchmark-rigor",
+  "spec_folder": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/012-routing-benchmark-rigor",
+  "parent_id": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "routing benchmark rigor",
+      "sk-design routing accuracy",
+      "skill-advisor confidence floor",
+      "gap-to-second",
+      "near-perfect routing",
+      "procedure-card selection accuracy",
+      "phase 012 plan",
+      "routing benchmark plan",
+      "post-011 baseline",
+      "advisor confidence extension",
+      "phase 012 tasks",
+      "routing benchmark tasks"
+    ],
+    "key_topics": [
+      "routing",
+      "benchmark",
+      "rigor",
+      "sk-design",
+      "accuracy",
+      "skill-advisor",
+      "confidence",
+      "floor",
+      "gap-to-second",
+      "near-perfect",
+      "procedure-card",
+      "selection"
+    ],
+    "importance_tier": "high",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "decision-record.md",
+      "implementation-summary.md"
+    ],
+    "entities": [],
+    "causal_summary": "The Phase 012 packet still described future work as \"Planned / Not Started\" even though a real benchmark run already exists and passed at `.opencode/skills/sk-design/benchmark/reports/2026-07-06--after-012-routing-rigor--router/report.{json,md}`",
+    "created_at": "2026-07-06T04:40:02.795Z",
+    "last_save_at": "2026-12-31T12:42:32.400Z",
+    "save_lineage": "same_pass",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "decision-record.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:e529cd13bee03548dd11bff0f5e7380760f31b47fbfe224e7e717aa29a0b61c5",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "adfb3d827fa373dd0c824e6a8b30ca61877bad05f3d1cfd4cb4ac80d8c1c59e4",
+      "plan.md": "d8b9d2cff0245d7183a7c1bde02fc4d4e83a0b81997921ee8fd42caaf5af5b56",
+      "tasks.md": "e17bd786c708106fa7e18816447e2fe3e5d27bf2a9d207a1600ab08bb1db6e51",
+      "decision-record.md": "d4dcc40f0c49f57d8068a8c57353ee826c312335e5d703898fc4d47c778ed4a3",
+      "implementation-summary.md": "a523c2a9e8011a694102777929558993625bf1a5fd32bf011d9e4a03d80e84d1"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

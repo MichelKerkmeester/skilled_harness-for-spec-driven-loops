@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/012-sk-design-program/006-design-mode-consolidation",
+  "spec_folder": "sk-design/hub-and-global/z_archive/012-sk-design-program/006-design-mode-consolidation",
+  "parent_id": "sk-design/hub-and-global/z_archive/012-sk-design-program",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "sk-design mode consolidation",
+      "four design modes",
+      "interface foundations audit subworkflows",
+      "sk-design consolidation plan",
+      "four design mode implementation",
+      "sk-design consolidation tasks",
+      "design subworkflow migration",
+      "sk-design consolidation decisions",
+      "design command subworkflow architecture",
+      "sk-design consolidation summary",
+      "four design mode implementation evidence",
+      "sk-design consolidation handover"
+    ],
+    "key_topics": [
+      "sk-design",
+      "mode",
+      "consolidation",
+      "four",
+      "design",
+      "modes",
+      "interface",
+      "foundations",
+      "audit",
+      "subworkflows",
+      "plan",
+      "implementation"
+    ],
+    "importance_tier": "important",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "decision-record.md",
+      "implementation-summary.md",
+      "research/research.md",
+      "handover.md",
+      ".opencode/skills/sk-design/mode-registry.json",
+      "scratch/styles.sha256.before",
+      "scratch/foundations-files.before.txt",
+      "scratch/audit-files.before.txt",
+      "scratch/benchmark-before/report.json",
+      "scratch/routing.sha256.before",
+      ".opencode/skills/sk-design/SKILL.md",
+      ".opencode/skills/sk-design/hub-router.json",
+      ".opencode/skills/sk-design/command-metadata.json"
+    ],
+    "entities": [],
+    "causal_summary": "Foundations and audit were registered as peer hub modes despite being interface-domain workflows",
+    "created_at": "2026-07-26T09:12:46.542Z",
+    "last_save_at": "2026-12-31T12:42:33.747Z",
+    "save_lineage": "same_pass",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "decision-record.md",
+      "implementation-summary.md",
+      "research/research.md",
+      "handover.md"
+    ],
+    "source_fingerprint": "sha256:0551932cae2b918e9a01b3d316a4602b2067f224f893737ca34dc3a05e1f6974",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "cd31295dba98294302a95d5da4c0ffa5d3b48b4daacef1b6132121ead6772aba",
+      "plan.md": "fa250247ce50d3ba156823f31fe805cee1eec5b723b88fb2e66d3310de59ce60",
+      "tasks.md": "7a7f20cd60bc4b7f5ba0f337dd9b5bd1a377e5f0d2665ac9e4a60a8b3dee8fe9",
+      "decision-record.md": "856e63422b21c36e780cd931e821915626ca9a2d339bf34fb3c54c706de68946",
+      "implementation-summary.md": "51e40f78c6463b37a846354c1315b60ea4ea657290cab887d298477300c8a0f3",
+      "research/research.md": "2328551d69cdb968a8855cab3142a002492a764fd477dbd767d7dd19dd98f9fa",
+      "handover.md": "e97b52cce4efc674359e711a7ed6d6de4bbaa3da263e277dd562d4ebc9dea7c3"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

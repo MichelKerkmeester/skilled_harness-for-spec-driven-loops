@@ -1,0 +1,32 @@
+{
+  "level": "2",
+  "specFolder": "sk-design/hub-and-global/z_archive/012-sk-design-program",
+  "description": "The sk-design program grew across many packets — style-database research and build, the design-command redesign, hallmark design-system adoption, and",
+  "keywords": [
+    "sk-design",
+    "program",
+    "grew",
+    "across",
+    "many",
+    "packets",
+    "style-database",
+    "research",
+    "design-command",
+    "redesign",
+    "hallmark",
+    "design-system",
+    "adoption"
+  ],
+  "lastUpdated": "2026-12-31T12:42:31.459Z",
+  "specId": "012",
+  "folderSlug": "sk-design-program",
+  "parentChain": [
+    "sk-design",
+    "hub-and-global",
+    "z_archive"
+  ],
+  "memorySequence": 1,
+  "memoryNameHistory": [
+    "26-07-26_10-15__refreshed-the-sk-design-program-parent-after.md"
+  ]
+}

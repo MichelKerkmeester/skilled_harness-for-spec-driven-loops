@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/014-template-conformance/004-design-md-generator/004-procedures",
+  "spec_folder": "sk-design/hub-and-global/z_archive/014-template-conformance/004-design-md-generator/004-procedures",
+  "parent_id": "sk-design/hub-and-global/z_archive/014-template-conformance/004-design-md-generator",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "design-md-generator procedures conformance",
+      "design-system-extraction template audit",
+      "md-generator procedure template check",
+      "procedures plan",
+      "procedures tasks",
+      "procedures implementation summary"
+    ],
+    "key_topics": [
+      "design-md-generator",
+      "procedures",
+      "conformance",
+      "design-system-extraction",
+      "template",
+      "audit",
+      "md-generator",
+      "procedure",
+      "check",
+      "plan",
+      "tasks",
+      "implementation"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "entities": [],
+    "causal_summary": "`procedures/` holds exactly one file, `design-system-extraction.md`, which was not part of the 014 program's seed sample",
+    "created_at": "2026-07-27T15:10:02.062Z",
+    "last_save_at": "2026-12-31T12:42:34.007Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:883c76bd74000fc2b10d1c75510f08f2976f29280cd3178e7d5e62eb0bee65e4",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "814d57dcd0ee9c69a6d1cf12d55b921c328602a385aeb10aa950c1aa637d046e",
+      "plan.md": "07a2d2d8a0ce8800f760232c3f19c3b7f9a801030530ea434cb48bf46b12b7e4",
+      "tasks.md": "b3e3034afccf59a964f28e6e6eaf54d561dc16df0dfb470e6a906e80c28dce60",
+      "implementation-summary.md": "0cddf545722da63291e0dfef9c3c9be6b7c396ed514b6039af1cd65b5342654f"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

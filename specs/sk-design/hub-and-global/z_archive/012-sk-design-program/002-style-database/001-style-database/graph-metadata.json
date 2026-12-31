@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/012-sk-design-program/002-style-database/001-style-database",
+  "spec_folder": "sk-design/hub-and-global/z_archive/012-sk-design-program/002-style-database/001-style-database",
+  "parent_id": "sk-design/hub-and-global/z_archive/012-sk-design-program/002-style-database",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "style database implementation",
+      "styles sqlite fts vector",
+      "styles _engine database backend",
+      "style database plan",
+      "style database tasks",
+      "style database implementation summary"
+    ],
+    "key_topics": [
+      "style",
+      "database",
+      "implementation",
+      "styles",
+      "sqlite",
+      "fts",
+      "vector",
+      "backend",
+      "plan",
+      "tasks",
+      "summary",
+      "290-style"
+    ],
+    "importance_tier": "important",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md",
+      "shared/algorithms/rrf-fusion.ts"
+    ],
+    "entities": [],
+    "causal_summary": "The 1,290-style library (`.opencode/skills/sk-design/styles/`) is served by a file-walking retrieval engine (`styles/engine`) whose read path rebuilds a 5.89 MB denormalized manifest and a disposable in-memory FTS index on every query — a full-corpus query measured at 6,246.5 ms",
+    "created_at": "2026-07-19T08:37:30.136Z",
+    "last_save_at": "2026-12-31T12:42:32.863Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:ade0bdf763f4fa2561f912ef15dd2014599bca2456c652d149eabea0f4467d0c",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "59278090080aeec6a530b045dff84aec1a61da3cf9b68aff06a0bd5a47ebf45e",
+      "plan.md": "9940308c83d5cd7e55e31359a659452d0cf20437031274386d41c44274d8a964",
+      "tasks.md": "5f8948ab0dc6b27b509b177adf27f2ad8d03ecaa217cd16476a5a28d69ab15ff",
+      "implementation-summary.md": "f49c3f65fa48a482d9457ff16cc443098aeb95aae8dcadb1552f8f142181c2ff"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

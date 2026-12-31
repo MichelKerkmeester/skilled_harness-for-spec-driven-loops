@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/014-template-conformance/006-shared/006-corpus-context",
+  "spec_folder": "sk-design/hub-and-global/z_archive/014-template-conformance/006-shared/006-corpus-context",
+  "parent_id": "sk-design/hub-and-global/z_archive/014-template-conformance/006-shared",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "sk-design shared corpus-context conformance",
+      "template conformance audit",
+      "plan",
+      "tasks"
+    ],
+    "key_topics": [
+      "sk-design",
+      "shared",
+      "corpus-context",
+      "conformance",
+      "template",
+      "audit",
+      "plan",
+      "tasks",
+      "opencode",
+      "skills",
+      "audited",
+      "against"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "entities": [],
+    "causal_summary": "`.opencode/skills/sk-design/shared/corpus-context/` has not been audited against `.opencode/skills/sk-doc/create-skill/references/shared/overview.md directory rules + packageskill.py file-type gates (no authored corpus-context/ template)`",
+    "created_at": "2026-07-27T14:59:52.924Z",
+    "last_save_at": "2026-12-31T12:42:34.141Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:eb872652b11d5508fb1bf33ac1e03e842c5510340b3ed5a4fc594e2c9b96d19a",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "10a5276ae933c1c0bb7198d459a4f771b98143f56ecbe625d065fb66f0a8ab05",
+      "plan.md": "2ff4788ebf17ab925802cfaaab73ddafa8938f427c11dbd081f2af58ec0a11e7",
+      "tasks.md": "f8f83b67b3f5d765042af427e44a925322c23acc4f0f60d04bd0c7ccd3491b98",
+      "implementation-summary.md": "bb0bd49ad1d50b1182def3fd396465838275a0948356eabf8ba8267e034fcd64"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

@@ -70,7 +70,7 @@ None.
 | Protocol | Status | Gate | Evidence | Notes |
 |----------|--------|------|----------|-------|
 | spec_code | partial | hard | `references/color-system.md:307-310` vs `scripts/apply-design-md.cjs:469-482`, `scripts/check-corpus.cjs:526-641`; `references/catalog.md:46-47,81,112-119` vs `scripts/check-corpus.cjs:2541-2579,2616-2644` | Two documented rules have no implementation; the code is green, so the fault is the document |
-| checklist_evidence | pending | hard | `specs/sk-design/chart/002-chart-review/` holds no `checklist.md` | Level-2 scaffold; nothing to verify against in this iteration |
+| checklist_evidence | pending | hard | `specs/sk-design/020-chart-and-diagram-review/001-chart-review/` holds no `checklist.md` | Level-2 scaffold; nothing to verify against in this iteration |
 | feature_catalog_code | partial | overlay | `references/catalog.md` sentinel block parses; both-direction id/file resolution enforced at `scripts/check-corpus.cjs:2581-2614` | `family` column ungated — F002 |
 | playbook_capability | pass | overlay | `manual-testing-playbook/manual-testing-playbook.md` plus 9 scenario docs present | Not exercised in this iteration |
 

@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/md-generator/z_archive/001-design-md-generator",
+  "spec_folder": "sk-design/md-generator/z_archive/001-design-md-generator",
+  "parent_id": null,
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "sk-design md-generator reconstruction",
+      "design token extraction specification",
+      "measured DESIGN.md generation",
+      "live site design system extraction",
+      "md-generator reconstruction plan",
+      "design extraction implementation plan",
+      "DESIGN.md token pipeline plan",
+      "Playwright design token workflow",
+      "md-generator reconstruction tasks",
+      "design extraction task list",
+      "DESIGN.md pipeline tasks",
+      "source faithful token extraction tasks"
+    ],
+    "key_topics": [
+      "sk-design",
+      "md-generator",
+      "reconstruction",
+      "design",
+      "token",
+      "extraction",
+      "specification",
+      "measured",
+      "generation",
+      "live",
+      "site",
+      "system"
+    ],
+    "importance_tier": "normal",
+    "status": "planned",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md"
+    ],
+    "entities": [],
+    "causal_summary": "Design references generated from a live site need to preserve measured CSS values and clearly separate observed facts from interpretation",
+    "created_at": "2026-07-16T09:27:32.433Z",
+    "last_save_at": "2026-12-31T12:42:32.121Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md"
+    ],
+    "source_fingerprint": "sha256:085c1b513ab448770e7feaeb96703fdb2735e81bebb6cb00a50cd959fbea4074",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "195e6966e08698d1889095398a46c0ec5c727437b1cce0fc6d2a1ad8b93fc689",
+      "plan.md": "f7df49fb45dca5f08d09707c60bf971acb012e2e6c8ef8d7cd95cbac6f3f7f81",
+      "tasks.md": "4c4897bca1845078bd3664d1dd9e8f3d78acdaa20376238a570ca87e1d8d05d6"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

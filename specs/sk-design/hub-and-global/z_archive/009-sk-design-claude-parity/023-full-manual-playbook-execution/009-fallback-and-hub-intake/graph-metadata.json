@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/023-full-manual-playbook-execution/009-fallback-and-hub-intake",
+  "spec_folder": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/023-full-manual-playbook-execution/009-fallback-and-hub-intake",
+  "parent_id": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/023-full-manual-playbook-execution",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "wave 009 fallback and hub intake",
+      "sk-design manual playbook wave 009",
+      "FR-001 FR-002 HM-001 HM-002 HM-003 HM-004",
+      "wave 009 plan",
+      "fallback hub intake dispatch plan",
+      "tasks",
+      "wave 009 tasks",
+      "implementation",
+      "summary",
+      "wave 009 implementation summary",
+      "fallback hub intake dispatch summary"
+    ],
+    "key_topics": [
+      "wave",
+      "fallback",
+      "hub",
+      "intake",
+      "sk-design",
+      "manual",
+      "playbook",
+      "fr-001",
+      "fr-002",
+      "hm-001",
+      "hm-002",
+      "hm-003"
+    ],
+    "importance_tier": "high",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md",
+      ".opencode/skills/sk-design/SKILL.md"
+    ],
+    "entities": [],
+    "causal_summary": "The sk-design `manualtestingplaybook` documents real-orchestrator scenarios but none of the fallback-and-resilience (`fallback-and-resilience/`) or hub-manager-intake (`hub-manager-intake/`) scenarios had ever been run through a real `opencode run` dispatch against the live GPT-5.5-fast executor",
+    "created_at": "2026-07-07T15:21:16.287Z",
+    "last_save_at": "2026-12-31T12:42:32.649Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:e785221bebba6a5394ff61abbc8ba4edee7e7a47501d659d2a7400092b36d048",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "3e55ddb427a6da91b1c60d9fbfaebb015ad02edd10fa1880b4f74c5fcbeb9fd7",
+      "plan.md": "c81766c76e342cd08a78a76f834bdf7a179735da221554fe7b25489823456d79",
+      "tasks.md": "3f16989123156d65fd3a6bf8db926d40c3df8867f426d9049e56308272730252",
+      "implementation-summary.md": "dae948c6aeca3d063374d24e5d8d8193bf5a5b118d3d0131cad659f22afdf6b9"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

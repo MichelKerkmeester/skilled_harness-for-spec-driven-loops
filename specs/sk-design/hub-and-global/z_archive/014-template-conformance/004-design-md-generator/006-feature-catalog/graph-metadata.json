@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/014-template-conformance/004-design-md-generator/006-feature-catalog",
+  "spec_folder": "sk-design/hub-and-global/z_archive/014-template-conformance/004-design-md-generator/006-feature-catalog",
+  "parent_id": "sk-design/hub-and-global/z_archive/014-template-conformance/004-design-md-generator",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "design-md-generator feature-catalog conformance",
+      "md-generator feature catalog template audit",
+      "cluster-classify extract validate cards",
+      "feature catalog plan",
+      "feature catalog tasks",
+      "feature catalog implementation summary"
+    ],
+    "key_topics": [
+      "design-md-generator",
+      "feature-catalog",
+      "conformance",
+      "md-generator",
+      "feature",
+      "catalog",
+      "template",
+      "audit",
+      "cluster-classify",
+      "extract",
+      "validate",
+      "cards"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "entities": [],
+    "causal_summary": "`feature-catalog/` carries a root `feature-catalog.md` plus 7 subdirectories — `cluster-classify/`, `extract/`, `feature-extractors/`, `interaction-capture/`, `procedure-cards/`, `report-preview/`, `validate/`, `write-design-md/` — each holding one file, 8 subdirectory files plus the root (9 total)",
+    "created_at": "2026-07-27T15:10:02.584Z",
+    "last_save_at": "2026-12-31T12:42:34.021Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:85ea6506a4b54684d8b37ec8e18950d448cb9ca17fc357fe0333a2f8a9bf8811",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "44fe8d974fd86fe1396bf58e5afa5f84154bf361a4bd31e1bddb89fba23eba58",
+      "plan.md": "98264160126a45db729ac987cb7fb1b2d2486bd29daf3f1b052d39187bf1024c",
+      "tasks.md": "d6e62104b303530fbd6cdd8194f482b1f34a7146318e903027fc8c0e2757aeb6",
+      "implementation-summary.md": "2239d1478ec856a2bc29bbca2fda8bc902f26523b5ab3bf4d0f5758e3812b31a"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

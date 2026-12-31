@@ -1,0 +1,31 @@
+{
+  "level": "2",
+  "specFolder": "sk-design/hub-and-global/z_archive/010-sk-design-styles-from-refero/002-pilot-batch",
+  "description": "The harness is proven on three styles, but a decision to extract all 1,290 needs evidence at a representative scale: does the output hold across",
+  "keywords": [
+    "harness",
+    "proven",
+    "three",
+    "styles",
+    "decision",
+    "extract",
+    "needs",
+    "evidence",
+    "representative",
+    "scale",
+    "output",
+    "hold",
+    "across"
+  ],
+  "lastUpdated": "2026-12-31T12:42:31.349Z",
+  "specId": "002",
+  "folderSlug": "pilot-batch",
+  "parentChain": [
+    "sk-design",
+    "hub-and-global",
+    "z_archive",
+    "010-sk-design-styles-from-refero"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

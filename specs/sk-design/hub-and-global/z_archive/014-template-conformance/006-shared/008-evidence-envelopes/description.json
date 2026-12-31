@@ -1,0 +1,26 @@
+{
+  "level": "2",
+  "specFolder": "sk-design/hub-and-global/z_archive/014-template-conformance/006-shared/008-evidence-envelopes",
+  "description": "`.opencode/skills/sk-design/shared/evidence-envelopes/` has not been audited against",
+  "keywords": [
+    "opencode",
+    "skills",
+    "sk-design",
+    "shared",
+    "evidence-envelopes",
+    "audited",
+    "against"
+  ],
+  "lastUpdated": "2026-12-31T12:42:31.601Z",
+  "specId": "008",
+  "folderSlug": "evidence-envelopes",
+  "parentChain": [
+    "sk-design",
+    "hub-and-global",
+    "z_archive",
+    "014-template-conformance",
+    "006-shared"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

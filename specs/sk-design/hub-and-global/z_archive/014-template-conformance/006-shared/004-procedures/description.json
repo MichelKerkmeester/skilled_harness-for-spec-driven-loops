@@ -1,0 +1,26 @@
+{
+  "level": "2",
+  "specFolder": "sk-design/hub-and-global/z_archive/014-template-conformance/006-shared/004-procedures",
+  "description": "`.opencode/skills/sk-design/shared/procedures/` has not been audited against",
+  "keywords": [
+    "opencode",
+    "skills",
+    "sk-design",
+    "shared",
+    "procedures",
+    "audited",
+    "against"
+  ],
+  "lastUpdated": "2026-12-31T12:42:31.580Z",
+  "specId": "004",
+  "folderSlug": "procedures",
+  "parentChain": [
+    "sk-design",
+    "hub-and-global",
+    "z_archive",
+    "014-template-conformance",
+    "006-shared"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/012-sk-design-program/002-style-database/010-manual-testing-playbook-and-db-readme/002-database-readme-speckit-alignment",
+  "spec_folder": "sk-design/hub-and-global/z_archive/012-sk-design-program/002-style-database/010-manual-testing-playbook-and-db-readme/002-database-readme-speckit-alignment",
+  "parent_id": "sk-design/hub-and-global/z_archive/012-sk-design-program/002-style-database/010-manual-testing-playbook-and-db-readme",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "styles database readme speckit alignment",
+      "expand styles database readme stub",
+      "database folder readme conventions",
+      "styles database readme plan",
+      "database folder readme sections",
+      "styles database readme exemplar mapping",
+      "styles database readme tasks",
+      "database folder readme task breakdown",
+      "expand database readme stub tasks",
+      "styles database readme summary",
+      "database folder readme implementation summary",
+      "styles database readme planning stub"
+    ],
+    "key_topics": [
+      "styles",
+      "database",
+      "readme",
+      "speckit",
+      "alignment",
+      "expand",
+      "stub",
+      "folder",
+      "conventions",
+      "plan",
+      "sections",
+      "exemplar"
+    ],
+    "importance_tier": "standard",
+    "status": "planned",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "entities": [],
+    "causal_summary": "`.opencode/skills/sk-design/styles/database/README.md` is a 3-line stub:",
+    "created_at": "2026-07-22T06:16:26.730Z",
+    "last_save_at": "2026-12-31T12:42:32.952Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:7309676b61ccdacf98052925babb6c7c1b2d43f0e5a0bd35e81dcc3d8747fa3b",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "95ffd5ed0f872d34f5eeefbb5fd7b9e55fabf4423006a922efbc7a7efce0b14c",
+      "plan.md": "fdc390c74ecafe5dcf0bb62d128d50803466ad22254ecb595bbe8834b321cf95",
+      "tasks.md": "a29eef7a4ed0a5049630ca42cd9a79d8c37316c07f94c0dc557c0bc5a523484b",
+      "implementation-summary.md": "9bf990adb7381df894fefd49f910ae03a718c192711c4d74f31b5a35e90b2a2c"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

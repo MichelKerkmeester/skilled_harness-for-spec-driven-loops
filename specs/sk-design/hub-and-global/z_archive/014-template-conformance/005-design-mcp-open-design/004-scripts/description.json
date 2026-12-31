@@ -1,0 +1,26 @@
+{
+  "level": "2",
+  "specFolder": "sk-design/hub-and-global/z_archive/014-template-conformance/005-design-mcp-open-design/004-scripts",
+  "description": "`.opencode/skills/sk-design/design-mcp-open-design/scripts/` has not been audited against",
+  "keywords": [
+    "opencode",
+    "skills",
+    "sk-design",
+    "design-mcp-open-design",
+    "scripts",
+    "audited",
+    "against"
+  ],
+  "lastUpdated": "2026-12-31T12:42:31.526Z",
+  "specId": "004",
+  "folderSlug": "scripts",
+  "parentChain": [
+    "sk-design",
+    "hub-and-global",
+    "z_archive",
+    "014-template-conformance",
+    "005-design-mcp-open-design"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

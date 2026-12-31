@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/004-design-audit",
+  "spec_folder": "sk-design/hub-and-global/z_archive/004-design-audit",
+  "parent_id": null,
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "sk-design audit reconstruction",
+      "design audit specification",
+      "findings first design score",
+      "audit accessibility hardening",
+      "audit reconstruction plan",
+      "design QA scoring plan",
+      "accessibility hardening plan",
+      "audit evidence workflow plan",
+      "audit reconstruction tasks",
+      "design QA task breakdown",
+      "audit scoring tasks",
+      "audit source traceability tasks"
+    ],
+    "key_topics": [
+      "sk-design",
+      "audit",
+      "reconstruction",
+      "design",
+      "specification",
+      "findings",
+      "first",
+      "score",
+      "accessibility",
+      "hardening",
+      "plan",
+      "scoring"
+    ],
+    "importance_tier": "normal",
+    "status": "draft",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md"
+    ],
+    "entities": [],
+    "causal_summary": "The shipped `audit` mode is the cross-cutting QA and critique child of the `sk-design` family, but its packet was absent from git and memory",
+    "created_at": "2026-07-16T09:10:53.520Z",
+    "last_save_at": "2026-12-31T12:42:32.109Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md"
+    ],
+    "source_fingerprint": "sha256:56214d5037939af156c10be81e7dea22fcad2419948a11e9d2240884a261aba0",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "d9a0df1465d230888d0c0e537576b842066f818b2227549203a35c52d2182181",
+      "plan.md": "a968993d79db3f95524db34bcd06692ac7d785b538bec51e319e73e317bf07b9",
+      "tasks.md": "02a4a57731d29d0bf67c182eb8d5fba78571f9f37653d963508f7fde2e649ca6"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

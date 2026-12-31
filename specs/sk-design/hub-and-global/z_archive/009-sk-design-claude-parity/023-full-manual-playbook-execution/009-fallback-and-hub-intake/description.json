@@ -1,0 +1,26 @@
+{
+  "level": "2",
+  "specFolder": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/023-full-manual-playbook-execution/009-fallback-and-hub-intake",
+  "description": "The sk-design `manualtestingplaybook` documents real-orchestrator scenarios but none of the fallback-and-resilience (`fallback-and-resilience/`) or",
+  "keywords": [
+    "sk-design",
+    "manualtestingplaybook",
+    "documents",
+    "real-orchestrator",
+    "scenarios",
+    "none",
+    "fallback-and-resilience"
+  ],
+  "lastUpdated": "2026-12-31T12:42:31.331Z",
+  "specId": "009",
+  "folderSlug": "fallback-and-hub-intake",
+  "parentChain": [
+    "sk-design",
+    "hub-and-global",
+    "z_archive",
+    "009-sk-design-claude-parity",
+    "023-full-manual-playbook-execution"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

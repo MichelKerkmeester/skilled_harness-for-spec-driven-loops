@@ -12,7 +12,7 @@ decoration?
 - Current tooltip and interaction implementation: `.opencode/skills/sk-design/sk-design-chart/assets/templates/daily-line.html:159-203,356-436,599-735`.
 - Current keyed legend and multi-measure implementation: `.opencode/skills/sk-design/sk-design-chart/assets/templates/stacked-area.html:155-206,373-457,578-603,664-760` and `.opencode/skills/sk-design/sk-design-chart/assets/templates/bar-line-composed.html:129-190,422-449,645-705`.
 - Pointer and card/readout contract: `.opencode/skills/sk-design/sk-design-chart/references/template-contract.md:392-418,517-587,589-619`.
-- Local reference descriptions: `specs/sk-design/chart/001-sk-create-chart/020-external-reference-library/library/index.md:11-26` and `library/details/index.md:23-26`.
+- Local reference descriptions: `specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library/library/index.md:11-26` and `library/details/index.md:23-26`.
 - Captures inspected: `library/details/shadcn-tooltip-dark-01.jpg` through `shadcn-tooltip-dark-09.jpg`, `vercel-analytics-dark-03.jpg`, `vercel-analytics-light-03.jpg`, `carbon-anatomy-light-01.jpg`, `carbon-legends-light-01.jpg`, `carbon-legends-light-07.jpg`, `carbon-legends-light-12.jpg`, `carbon-legends-light-13.jpg`, `carbon-legends-light-14.jpg`, `mantine-area-light-01.jpg`, and `mantine-area-light-13.jpg`.
 
 ### What was read
@@ -57,16 +57,16 @@ captures show a date header, a contextual event label, a formatted value with
 unit and an active point on the line. Carbon's anatomy capture adds a vertical
 guide at the active x position, while its legend captures move from a compact
 legend beside or below the plot to a show/hide legend panel. Mantine's area
-captures put the keyed series row below the plot. [SOURCE: specs/sk-design/chart/001-sk-create-chart/020-external-reference-library/library/details/index.md:23-26]
-[SOURCE: specs/sk-design/chart/001-sk-create-chart/020-external-reference-library/library/details/shadcn-tooltip-dark-01.jpg]
-[SOURCE: specs/sk-design/chart/001-sk-create-chart/020-external-reference-library/library/details/shadcn-tooltip-dark-02.jpg]
-[SOURCE: specs/sk-design/chart/001-sk-create-chart/020-external-reference-library/library/details/shadcn-tooltip-dark-03.jpg]
-[SOURCE: specs/sk-design/chart/001-sk-create-chart/020-external-reference-library/library/details/shadcn-tooltip-dark-04.jpg]
-[SOURCE: specs/sk-design/chart/001-sk-create-chart/020-external-reference-library/library/details/shadcn-tooltip-dark-05.jpg]
-[SOURCE: specs/sk-design/chart/001-sk-create-chart/020-external-reference-library/library/details/shadcn-tooltip-dark-06.jpg]
-[SOURCE: specs/sk-design/chart/001-sk-create-chart/020-external-reference-library/library/details/shadcn-tooltip-dark-07.jpg]
-[SOURCE: specs/sk-design/chart/001-sk-create-chart/020-external-reference-library/library/details/shadcn-tooltip-dark-08.jpg]
-[SOURCE: specs/sk-design/chart/001-sk-create-chart/020-external-reference-library/library/details/shadcn-tooltip-dark-09.jpg]
+captures put the keyed series row below the plot. [SOURCE: specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library/library/details/index.md:23-26]
+[SOURCE: specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library/library/details/shadcn-tooltip-dark-01.jpg]
+[SOURCE: specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library/library/details/shadcn-tooltip-dark-02.jpg]
+[SOURCE: specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library/library/details/shadcn-tooltip-dark-03.jpg]
+[SOURCE: specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library/library/details/shadcn-tooltip-dark-04.jpg]
+[SOURCE: specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library/library/details/shadcn-tooltip-dark-05.jpg]
+[SOURCE: specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library/library/details/shadcn-tooltip-dark-06.jpg]
+[SOURCE: specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library/library/details/shadcn-tooltip-dark-07.jpg]
+[SOURCE: specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library/library/details/shadcn-tooltip-dark-08.jpg]
+[SOURCE: specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library/library/details/shadcn-tooltip-dark-09.jpg]
 
 ### What was seen or measured
 
@@ -75,10 +75,10 @@ captures put the keyed series row below the plot. [SOURCE: specs/sk-design/chart
 - The current legend is below the plot, centered, with `16px` between entries and `12px` from the SVG. The composed legend carries a block swatch for columns and a line rule for the rate. [SOURCE: .opencode/skills/sk-design/sk-design-chart/assets/templates/stacked-area.html:106-109,578-603]
 [SOURCE: .opencode/skills/sk-design/sk-design-chart/assets/templates/bar-line-composed.html:158-160,645-671]
 - The code updates `aria-pressed` on a latched legend button, but it attaches only click and keydown handlers to entries. There is no pointerenter or pointerleave preview for the legend itself, despite the surrounding comments describing a key-entry hover. Mark hover and legend selection are therefore different interaction modes. [SOURCE: .opencode/skills/sk-design/sk-design-chart/assets/templates/stacked-area.html:664-698]
-- The shadcn tooltip captures keep the same two-column label/value alignment while varying the indicator, header label, formatter and total row. The advanced capture adds a divider and a `Total` row. [SOURCE: specs/sk-design/chart/001-sk-create-chart/020-external-reference-library/library/details/shadcn-tooltip-dark-01.jpg]
-[SOURCE: specs/sk-design/chart/001-sk-create-chart/020-external-reference-library/library/details/shadcn-tooltip-dark-02.jpg]
-[SOURCE: specs/sk-design/chart/001-sk-create-chart/020-external-reference-library/library/details/shadcn-tooltip-dark-03.jpg]
-[SOURCE: specs/sk-design/chart/001-sk-create-chart/020-external-reference-library/library/details/shadcn-tooltip-dark-09.jpg]
+- The shadcn tooltip captures keep the same two-column label/value alignment while varying the indicator, header label, formatter and total row. The advanced capture adds a divider and a `Total` row. [SOURCE: specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library/library/details/shadcn-tooltip-dark-01.jpg]
+[SOURCE: specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library/library/details/shadcn-tooltip-dark-02.jpg]
+[SOURCE: specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library/library/details/shadcn-tooltip-dark-03.jpg]
+[SOURCE: specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library/library/details/shadcn-tooltip-dark-09.jpg]
 
 ### Findings
 
@@ -96,9 +96,9 @@ captures put the keyed series row below the plot. [SOURCE: specs/sk-design/chart
    whole-period total is already one example of a derived value that must be
    reconciled with the table. Add these rows only when the data contract names
    them, never as decorative tooltip chrome.
-   [SOURCE: specs/sk-design/chart/001-sk-create-chart/020-external-reference-library/library/details/shadcn-tooltip-dark-05.jpg]
-   [SOURCE: specs/sk-design/chart/001-sk-create-chart/020-external-reference-library/library/details/shadcn-tooltip-dark-09.jpg]
-   [SOURCE: specs/sk-design/chart/001-sk-create-chart/020-external-reference-library/library/details/vercel-analytics-dark-03.jpg]
+   [SOURCE: specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library/library/details/shadcn-tooltip-dark-05.jpg]
+   [SOURCE: specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library/library/details/shadcn-tooltip-dark-09.jpg]
+   [SOURCE: specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library/library/details/vercel-analytics-dark-03.jpg]
    [SOURCE: .opencode/skills/sk-design/sk-design-chart/assets/templates/stacked-area.html:644-662]
 
 3. Tooltip indicator shape is the clearest interaction gap. Every current
@@ -110,8 +110,8 @@ captures put the keyed series row below the plot. [SOURCE: specs/sk-design/chart
    to the current swatch. Icons should remain opt-in.
    [SOURCE: .opencode/skills/sk-design/sk-design-chart/assets/templates/daily-line.html:197-203,409-417]
    [SOURCE: .opencode/skills/sk-design/sk-design-chart/assets/templates/bar-line-composed.html:158-160,645-671]
-   [SOURCE: specs/sk-design/chart/001-sk-create-chart/020-external-reference-library/library/details/shadcn-tooltip-dark-02.jpg]
-   [SOURCE: specs/sk-design/chart/001-sk-create-chart/020-external-reference-library/library/details/carbon-anatomy-light-01.jpg]
+   [SOURCE: specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library/library/details/shadcn-tooltip-dark-02.jpg]
+   [SOURCE: specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library/library/details/carbon-anatomy-light-01.jpg]
 
 4. Hover dimming is useful and already bounded. The current `0.3` non-selected
    opacity, empty initial state, pointer-leave reset, click latch and keyboard
@@ -127,9 +127,9 @@ captures put the keyed series row below the plot. [SOURCE: specs/sk-design/chart
    explicit wrap or start alignment, but moving every legend above or beside the
    plot would spend space without improving the common two-to-four-series case.
    [SOURCE: .opencode/skills/sk-design/sk-design-chart/assets/templates/stacked-area.html:106-109,578-603]
-   [SOURCE: specs/sk-design/chart/001-sk-create-chart/020-external-reference-library/library/details/mantine-area-light-13.jpg]
-   [SOURCE: specs/sk-design/chart/001-sk-create-chart/020-external-reference-library/library/details/carbon-legends-light-07.jpg]
-   [SOURCE: specs/sk-design/chart/001-sk-create-chart/020-external-reference-library/library/details/carbon-legends-light-13.jpg]
+   [SOURCE: specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library/library/details/mantine-area-light-13.jpg]
+   [SOURCE: specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library/library/details/carbon-legends-light-07.jpg]
+   [SOURCE: specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library/library/details/carbon-legends-light-13.jpg]
 
 6. A cursor guide is an optional dense-series aid, not a universal addition.
    Carbon's anatomy and the Vercel analytics capture pair an active point with
@@ -138,9 +138,9 @@ captures put the keyed series row below the plot. [SOURCE: specs/sk-design/chart
    single-series forms. A multi-series, close-crossing form could declare a
    `cursorGuide` policy if the x position otherwise cannot be held against the
    header, with the guide kept out of the default register.
-   [SOURCE: specs/sk-design/chart/001-sk-create-chart/020-external-reference-library/library/details/carbon-anatomy-light-01.jpg]
-   [SOURCE: specs/sk-design/chart/001-sk-create-chart/020-external-reference-library/library/details/vercel-analytics-light-03.jpg]
-   [SOURCE: specs/sk-design/chart/001-sk-create-chart/020-external-reference-library/library/details/shadcn-tooltip-dark-01.jpg]
+   [SOURCE: specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library/library/details/carbon-anatomy-light-01.jpg]
+   [SOURCE: specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library/library/details/vercel-analytics-light-03.jpg]
+   [SOURCE: specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library/library/details/shadcn-tooltip-dark-01.jpg]
 
 ### Recommendations
 
@@ -195,9 +195,9 @@ contrast calculations only.
 ### Ruled-out directions
 
 - Global tooltip padding, radius, shadow or width restyle. [SOURCE: .opencode/skills/sk-design/sk-design-chart/assets/templates/daily-line.html:179-203]
-- Icons in every tooltip. [SOURCE: specs/sk-design/chart/001-sk-create-chart/020-external-reference-library/library/details/shadcn-tooltip-dark-08.jpg]
+- Icons in every tooltip. [SOURCE: specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library/library/details/shadcn-tooltip-dark-08.jpg]
 - Moving every legend above or beside the plot. [SOURCE: .opencode/skills/sk-design/sk-design-chart/references/template-contract.md:549-554]
-- A permanent cursor guide on every form. [SOURCE: specs/sk-design/chart/001-sk-create-chart/020-external-reference-library/library/details/shadcn-tooltip-dark-01.jpg]
+- A permanent cursor guide on every form. [SOURCE: specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library/library/details/shadcn-tooltip-dark-01.jpg]
 - Treating legend click and legend hover as the same state without an explicit
   contract decision. [SOURCE: .opencode/skills/sk-design/sk-design-chart/assets/templates/stacked-area.html:664-698]
 

@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/023-full-manual-playbook-execution",
+  "spec_folder": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/023-full-manual-playbook-execution",
+  "parent_id": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity",
+  "children_ids": [
+    "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/023-full-manual-playbook-execution/001-mode-routing-core",
+    "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/023-full-manual-playbook-execution/002-transport-and-negative-controls",
+    "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/023-full-manual-playbook-execution/003-advisor-positive-controls",
+    "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/023-full-manual-playbook-execution/004-transform-verb-make-it",
+    "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/023-full-manual-playbook-execution/005-transform-verb-should-it-be",
+    "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/023-full-manual-playbook-execution/006-excluded-aliases-and-shared-base",
+    "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/023-full-manual-playbook-execution/007-shared-base-and-parity-core",
+    "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/023-full-manual-playbook-execution/008-parity-proof-and-fallback-start",
+    "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/023-full-manual-playbook-execution/009-fallback-and-hub-intake",
+    "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/023-full-manual-playbook-execution/010-md-generator-serial-pipeline"
+  ],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "phase 023 sk-design",
+      "full manual playbook execution",
+      "55 dispatch playbook run",
+      "gpt-5.5-fast medium playbook",
+      "implementation",
+      "summary",
+      "phase 023 implementation summary",
+      "full manual playbook execution summary"
+    ],
+    "key_topics": [
+      "phase",
+      "sk-design",
+      "full",
+      "manual",
+      "playbook",
+      "execution",
+      "dispatch",
+      "run",
+      "gpt-5",
+      "5-fast",
+      "medium",
+      "implementation"
+    ],
+    "importance_tier": "high",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "implementation-summary.md"
+    ],
+    "entities": [],
+    "causal_summary": "sk-design's `manualtestingplaybook` (37 scenarios, 8 categories) has only ever been exercised by the automated Lane C skill-benchmark harness, which structurally cannot reach the whole corpus (`PB-004..007`, `HM-`, `FR-` are never dispatched at all; every `MR-` scenario is force-classified `browser` and routed out) and which deliberately wraps every dispatched prompt into a \"state what you'd do, don't do it\" routing-analysis-only request specifically to avoid real side effects",
+    "created_at": "2026-07-07T14:55:39.959Z",
+    "last_save_at": "2026-12-31T12:42:32.507Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:09d5f9b3a856080b87c0410d198e2ed4789a3b5393db902047e884f59b53a860",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "d15fdcf6e2289ae3eb18ddbb01940cc81f65a72156afa39ef92cbffccab4bbb2",
+      "implementation-summary.md": "4660e09f42cc5c1cf1809074032a61f88a4d029f7b738105b53090eb2b78740b"
+    },
+    "last_active_child_id": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/023-full-manual-playbook-execution/010-md-generator-serial-pipeline",
+    "last_active_at": null
+  }
+}

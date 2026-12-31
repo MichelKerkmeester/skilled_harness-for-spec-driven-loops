@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/016-deprecate-sk-design-interface/001-inventory-and-dependency-map",
+  "spec_folder": "sk-design/hub-and-global/z_archive/016-deprecate-sk-design-interface/001-inventory-and-dependency-map",
+  "parent_id": "sk-design/hub-and-global/z_archive/016-deprecate-sk-design-interface",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "sk-design reference inventory",
+      "sk-design dependency map",
+      "sk-design inventory plan",
+      "sk-design inventory tasks",
+      "sk-design inventory summary"
+    ],
+    "key_topics": [
+      "sk-design",
+      "reference",
+      "inventory",
+      "dependency",
+      "map",
+      "plan",
+      "tasks",
+      "summary",
+      "referenced",
+      "across",
+      "files",
+      "read-only"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md",
+      "AGENTS.md",
+      "README.md"
+    ],
+    "entities": [],
+    "causal_summary": "sk-design is referenced across ~180 files; this read-only phase classifies every reference into reconcile buckets and produces dependency-map.md for phases 002-006.",
+    "created_at": "2026-08-19T04:18:34.845Z",
+    "last_save_at": "2026-12-31T12:42:34.288Z",
+    "save_lineage": "same_pass",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:ef564c352ccdc239d373847566db772a3f133f26ce9040c85ed1a68a3ca3527c",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "55d9d91fb36683aeb4cbd8cff0f019371a64c73c6810368d96cbcd11e10d85cc",
+      "plan.md": "d483b3ce235c7e443f89d7ff4d739db71487fdeba4a9b9ae3eda453b216d0bf2",
+      "tasks.md": "048c8669e46b1e376e44b945247c5a75c2434da6764c5d7be3441c311a0f1c77",
+      "implementation-summary.md": "f805cac449a4871f35cb1db11c20127f15a5f353d9185626e24c2c8b5dd2884b"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

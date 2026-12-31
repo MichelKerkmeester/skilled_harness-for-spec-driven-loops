@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/014-template-conformance/003-design-motion/002-references",
+  "spec_folder": "sk-design/hub-and-global/z_archive/014-template-conformance/003-design-motion/002-references",
+  "parent_id": "sk-design/hub-and-global/z_archive/014-template-conformance/003-design-motion",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "design-motion references conformance",
+      "motion-strategy separator discipline",
+      "advanced-craft H2 casing",
+      "references plan",
+      "references tasks",
+      "references implementation summary"
+    ],
+    "key_topics": [
+      "design-motion",
+      "references",
+      "conformance",
+      "motion-strategy",
+      "separator",
+      "discipline",
+      "advanced-craft",
+      "casing",
+      "plan",
+      "tasks",
+      "implementation",
+      "summary"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "entities": [],
+    "causal_summary": "`references/` holds 7 flat files, all governed by `skill-reference-template.md`",
+    "created_at": "2026-07-27T14:53:13.117Z",
+    "last_save_at": "2026-12-31T12:42:33.932Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:856203692889ccd78d17c18b3c19c1850e02971a8942511efe274c983455ca4b",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "dafd33ba72534dc41c48554d73fa507b60d1716c3384ca4638ceb8fc40dafe03",
+      "plan.md": "dd2aab8af5402b1f4de6ca982be1b0dd5930103cfd3a6b4c1512b9d2b3df9879",
+      "tasks.md": "5d6f0cf11ea020cb1b52b64e82f55d111ad1db291359c0bf9706aab120ecdfe5",
+      "implementation-summary.md": "f7cf52bbc1b747ca6713d7d8b9e2640f3221f0caabbb4d52f3fdcb5f30715cfa"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

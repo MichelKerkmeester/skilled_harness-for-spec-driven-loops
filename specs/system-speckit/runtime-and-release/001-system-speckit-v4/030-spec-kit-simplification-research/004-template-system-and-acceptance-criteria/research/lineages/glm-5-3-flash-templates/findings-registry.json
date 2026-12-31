@@ -427,7 +427,7 @@
         "references/workflows/goal-set-string-playbook.md:20,27-31",
         "specs/mcp-tooling/019-official-obsidian-cli/goal.md:60,75,109",
         "ls specs/system-speckit/033-system-speckit-v4/",
-        "specs/sk-design/hub-and-global/018-sk-design-parent-v2/goal.md",
+        "specs/sk-design/018-sk-design-parent-v2/goal.md",
         "specs/mcp-tooling/013-mcp-obsidian/goal.md",
         "runtime/lib/validation/orchestrator.ts:507-510"
       ]

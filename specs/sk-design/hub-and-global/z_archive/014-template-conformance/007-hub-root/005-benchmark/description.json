@@ -1,0 +1,31 @@
+{
+  "level": "2",
+  "specFolder": "sk-design/hub-and-global/z_archive/014-template-conformance/007-hub-root/005-benchmark",
+  "description": "`.opencode/skills/sk-design/benchmark/` has not been audited against `.opencode/skills/sk-doc/create-skill/references/shared/overview.md directory",
+  "keywords": [
+    "opencode",
+    "skills",
+    "sk-design",
+    "benchmark",
+    "audited",
+    "against",
+    "sk-doc",
+    "create-skill",
+    "references",
+    "shared",
+    "overview",
+    "directory"
+  ],
+  "lastUpdated": "2026-12-31T12:42:31.631Z",
+  "specId": "005",
+  "folderSlug": "benchmark",
+  "parentChain": [
+    "sk-design",
+    "hub-and-global",
+    "z_archive",
+    "014-template-conformance",
+    "007-hub-root"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

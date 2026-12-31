@@ -131,7 +131,7 @@ Iteration 1: Angle 1 -- the scorer's shape. Locate the scoring function under .o
 ### Bounded Context Snapshot
 
 - Source pointers: scorer under .opencode/skills/system-skill-advisor/mcp-server/ (advisor-server.ts, lib/, handlers/); per-hub contracts at .opencode/skills/<hub>/{graph-metadata.json,hub-router.json,ROUTER.md,mode-registry.json} for sk-design, sk-doc, sk-code, mcp-tooling, system-deep-loop, system-cli-orchestration; reachability probe at .opencode/skills/sk-doc/sk-create-skill/scripts/ci-router-vocabulary-reach.cjs; compiled router at .opencode/bin/compiled-route.cjs.
-- Prior work to read, not repeat: specs/sk-design/hub-and-global/018-sk-design-parent-v2/011-router-vocabulary-repair/scratch/ (raw per-hub scans, compiled-routing gap note).
+- Prior work to read, not repeat: specs/sk-design/018-sk-design-parent-v2/011-router-vocabulary-repair/scratch/ (raw per-hub scans, compiled-routing gap note).
 - Integration points: advisor daemon (skill-graph-daemon-lease.sqlite under .opencode/skills/.state/advisor/), hub hub-router.json INTENT_SIGNALS blocks, graph-metadata.json intent_signals arrays.
 - Constraints and risks: reads anywhere, writes only inside the lineage directory; no generate-context.js, no validate.sh, no git writes; reducer CLI resolves outside the lineage so reducer steps are fulfilled inline.
 

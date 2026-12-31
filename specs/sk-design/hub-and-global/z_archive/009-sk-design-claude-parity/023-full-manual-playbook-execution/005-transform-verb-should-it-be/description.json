@@ -1,0 +1,28 @@
+{
+  "level": "2",
+  "specFolder": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/023-full-manual-playbook-execution/005-transform-verb-should-it-be",
+  "description": "The sk-design manual-testing-playbook category `transform-verb-framing` has three scenario files (`should-it-be-audit.md`, `clarify-alias-only.md`,",
+  "keywords": [
+    "sk-design",
+    "manual-testing-playbook",
+    "category",
+    "transform-verb-framing",
+    "three",
+    "scenario",
+    "files",
+    "should-it-be-audit",
+    "clarify-alias-only"
+  ],
+  "lastUpdated": "2026-12-31T12:42:31.323Z",
+  "specId": "005",
+  "folderSlug": "transform-verb-should-it-be",
+  "parentChain": [
+    "sk-design",
+    "hub-and-global",
+    "z_archive",
+    "009-sk-design-claude-parity",
+    "023-full-manual-playbook-execution"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/006-parent-skill-canon-verification",
+  "spec_folder": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/006-parent-skill-canon-verification",
+  "parent_id": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [
+      {
+        "packet_id": "sk-design/009-sk-design-claude-parity/005-parity-benchmark-release-gate",
+        "reason": "Phase 005 documentation-level closure (CONDITIONAL release verdict) is the go signal for Phase 006 audit and decision work",
+        "source": "manual",
+        "spec_folder": "sk-design/009-sk-design-claude-parity/005-parity-benchmark-release-gate",
+        "title": "Phase 005 - Parity Benchmark Release Gate"
+      }
+    ],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "parent-skill canon verification",
+      "sk-design canon re-verification",
+      "procedures pattern formalization",
+      "proceduresPath companion directory",
+      "parent-skill-check.cjs re-run",
+      "sk-doc canon gap",
+      "tasks",
+      "procedures pattern decision",
+      "sk-design-local convention",
+      "companion file policy formalization",
+      "three hubs extension matrix",
+      "rule of three"
+    ],
+    "key_topics": [
+      "parent-skill",
+      "canon",
+      "verification",
+      "sk-design",
+      "re-verification",
+      "procedures",
+      "pattern",
+      "formalization",
+      "procedurespath",
+      "companion",
+      "directory",
+      "parent-skill-check"
+    ],
+    "importance_tier": "high",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "decision-record.md",
+      "implementation-summary.md",
+      ".opencode/skills/sk-design/mode-registry.json",
+      ".opencode/skills/sk-design/SKILL.md"
+    ],
+    "entities": [],
+    "causal_summary": "Phases 001-005 refactored `sk-design` toward Claude Design-like manager behavior while preserving the OpenCode-native parent-hub shape: one advisor identity, registry-driven routing, five public modes",
+    "created_at": "2026-07-06T04:36:21.215Z",
+    "last_save_at": "2026-12-31T12:42:32.345Z",
+    "save_lineage": "same_pass",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "decision-record.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:71304688652ef02f68c6c4a693b832a6e7d18310597a4a3971c0209ac1fd2c62",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "525679d659d01ab6e1e1b09821d496880eba7e3335c0e5cc5cf00b188dcab3a7",
+      "plan.md": "064cb98190d7878c5220655252b681d541c8c8f84c11b1e3345a500f599b9de7",
+      "tasks.md": "c44ce946e3919db0bb680805938216839470cc9f15f644628032f680400d719b",
+      "decision-record.md": "072166ce28d01dd7e2a215c7d7c719dfdde755a9249c7399b75edaf3e0e951fb",
+      "implementation-summary.md": "8c5230c11d68c83670387963ba67f577a5f268f2dca59dc88719e5fc81032628"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

@@ -77,7 +77,7 @@ and findings belong here.
 | Item | State | Evidence |
 |------|-------|----------|
 | Phase planned | Done | 2026-11-14 at `1bedb33577`, baselines in `plan.md` section 5 |
-| Sentence verdicts | Done | 2026-11-14: the operator approved all eleven sentences as written: the eight deep-loop parents `001` to `008`, `005-smart-rule-injection`, `001-on-write-quality` and `sk-design/hub-and-global/020-chart-and-diagram-review`. The `sk-design/020` title stays as it is, and the five packets phase 012 leaves without a line get no sentence |
+| Sentence verdicts | Done | 2026-11-14: the operator approved all eleven sentences as written: the eight deep-loop parents `001` to `008`, `005-smart-rule-injection`, `001-on-write-quality` and `sk-design/hub-and-global/z_archive/020-chart-and-diagram-review`. The `sk-design/020` title stays as it is, and the five packets phase 012 leaves without a line get no sentence |
 | Build start | Done | At `97085a45bf`. Catalog `violations=0` with 4 notes, playbook `scenarios=119`, docs search empty, eleven parents strict PASSED, parent check `0 of 11` with the eight on `ancestor`. All 24 search texts counted 1 |
 | Phase built | Done | One DeepSeek V4.1 Flash max worker on dsh 0.2.2-rc.3 applied E1 to E20 in about ten minutes, exit 0 with a `completed` final event |
 

@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/014-template-conformance/006-shared/003-assets",
+  "spec_folder": "sk-design/hub-and-global/z_archive/014-template-conformance/006-shared/003-assets",
+  "parent_id": "sk-design/hub-and-global/z_archive/014-template-conformance/006-shared",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "sk-design shared assets conformance",
+      "template conformance audit",
+      "plan",
+      "tasks"
+    ],
+    "key_topics": [
+      "sk-design",
+      "shared",
+      "assets",
+      "conformance",
+      "template",
+      "audit",
+      "plan",
+      "tasks",
+      "opencode",
+      "skills",
+      "audited",
+      "against"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "entities": [],
+    "causal_summary": "`.opencode/skills/sk-design/shared/assets/` has not been audited against `.opencode/skills/sk-doc/create-skill/assets/skill/skill-asset-template.md`",
+    "created_at": "2026-07-27T14:59:52.023Z",
+    "last_save_at": "2026-12-31T12:42:34.123Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:b6e1f52bf72d8ca1c5639b98fb44c6889b622d534c53b9f5d47d15559099c702",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "72d197a28506d4760e79b8c043b527176ce9d783a8843f094b78b8b036f99c4b",
+      "plan.md": "1fef842ddfee8426094b0760528aa05be58bf421dd8ba92a045dd1ffa2139e3c",
+      "tasks.md": "af0d3a68af15e0a8cbc26db72ed8d81dff954b036a34db54a3a265bc3214c769",
+      "implementation-summary.md": "b77b8cedae4394a35eeca9be302c095eb29525d8a74eea434a7132032f5969c5"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

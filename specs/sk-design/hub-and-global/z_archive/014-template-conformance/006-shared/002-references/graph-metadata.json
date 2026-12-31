@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/014-template-conformance/006-shared/002-references",
+  "spec_folder": "sk-design/hub-and-global/z_archive/014-template-conformance/006-shared/002-references",
+  "parent_id": "sk-design/hub-and-global/z_archive/014-template-conformance/006-shared",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "sk-design shared references conformance",
+      "template conformance audit",
+      "plan",
+      "tasks"
+    ],
+    "key_topics": [
+      "sk-design",
+      "shared",
+      "references",
+      "conformance",
+      "template",
+      "audit",
+      "plan",
+      "tasks",
+      "opencode",
+      "skills",
+      "fully",
+      "audited"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "entities": [],
+    "causal_summary": "`.opencode/skills/sk-design/shared/references/` has not been fully audited against `.opencode/skills/sk-doc/create-skill/assets/skill/skill-reference-template.md`",
+    "created_at": "2026-07-27T14:59:51.551Z",
+    "last_save_at": "2026-12-31T12:42:34.117Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:b24c4dd9c01eaf135e008898046b0f7f50e09a05ceed256aef9f5ca788e6c17a",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "fe1d55cdcba2f9180335f92a2a17ad543606a4ecc3e6a260c876119f58d6afaf",
+      "plan.md": "bf5fb912953e3b7c69da6cc38fe4b0f3144c0d44647cb15f7e010dfabc7ad7d3",
+      "tasks.md": "b5c88ab4dd75416b618f172116c1f8cb7a68f0d560a6724c6bc110512eda3d3f",
+      "implementation-summary.md": "8e3d64e5ed417dfabd0ee071fcc08d9077198a1d11d7b09eed9f80f8188dcc8f"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

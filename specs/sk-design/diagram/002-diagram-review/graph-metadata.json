@@ -39,13 +39,14 @@
       "tasks.md",
       "acceptance-criteria.md",
       "implementation-summary.md",
+      "specs/sk-design/chart/002-chart-review/synthesis.md",
       "review/lineages/deepseek/iterations/iteration-001.md",
       "review/orchestration-summary.json"
     ],
     "entities": [],
     "causal_summary": "[What is broken, missing, or inefficient? 2-3 sentences describing the specific pain point.]",
     "created_at": "2026-09-11T17:13:03Z",
-    "last_save_at": "2026-12-31T12:29:12.570Z",
+    "last_save_at": "2026-12-31T12:52:21.460Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -55,13 +56,13 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:2d9901f5bc66675a271454388d985d4837b5f2e181d13eb0b72fa2478d2ed471",
+    "source_fingerprint": "sha256:f7f6f3f3480e47b039ac4d2f74a673d0e2566c1cc1b11960688091412e8061c6",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "25b70879ccf40d099b50a7a56c7a86594f17b4c4f2d6cf011b538c5e8c621b2c",
       "plan.md": "3ba170869afe88894645911626454888979056665544fa868d40bd2865e84dcc",
       "tasks.md": "e4eb3c6e5e4a2cafabd1925a53c6892defd4699d87c77b802a3198c6feb2ecfc",
-      "implementation-summary.md": "fd631e7964e1fe2972e0c1b52d7faac794129d1d9e8656567894c2b16cd0a582"
+      "implementation-summary.md": "2ab988accd37d636fc42c9fb99509fd3a601de51b5d991adf48aa0efba458c1f"
     },
     "last_active_child_id": null,
     "last_active_at": null

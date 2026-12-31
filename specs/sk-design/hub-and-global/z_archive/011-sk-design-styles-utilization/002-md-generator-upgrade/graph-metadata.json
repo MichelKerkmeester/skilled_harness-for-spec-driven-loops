@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/011-sk-design-styles-utilization/002-md-generator-upgrade",
+  "spec_folder": "sk-design/hub-and-global/z_archive/011-sk-design-styles-utilization/002-md-generator-upgrade",
+  "parent_id": "sk-design/hub-and-global/z_archive/011-sk-design-styles-utilization",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "md generator upgrade research",
+      "design-md-generator styles",
+      "improve DESIGN.md output",
+      "md generator upgrade plan",
+      "design-md-generator research plan",
+      "improve DESIGN.md plan",
+      "md generator upgrade tasks",
+      "design-md-generator research tasks",
+      "improve DESIGN.md tasks",
+      "md generator upgrade summary",
+      "design-md-generator research status",
+      "improve DESIGN.md status"
+    ],
+    "key_topics": [
+      "generator",
+      "upgrade",
+      "research",
+      "design-md-generator",
+      "styles",
+      "improve",
+      "design",
+      "output",
+      "plan",
+      "tasks",
+      "summary",
+      "status"
+    ],
+    "importance_tier": "important",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md",
+      "research/lineages/sol/research.md"
+    ],
+    "entities": [],
+    "causal_summary": "The sk-design `design-md-generator` mode (backend `formatters-v3` + the DESIGN.md section schema at `.opencode/skills/sk-design/design-md-generator/`) generates design documents without any grounding in real, high-quality design systems",
+    "created_at": "2026-07-18T12:23:41.357Z",
+    "last_save_at": "2026-12-31T12:42:32.724Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:f32f739d1cc0e1789e6c78e9a5361a3586fd624a508bd725c9e790055b99b0b3",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "e0bcfad6f533820214c8054ec8b29b4978027100053795180fa2e712ebde1656",
+      "plan.md": "a483ed4eba29f5fe8b66e17d4fac75535aa498665a2c6a9b00520b83519bf97e",
+      "tasks.md": "622697ae3fab0303108d7c70375a643d8b4c83ef493fe6a2124c25f0ce224433",
+      "implementation-summary.md": "a8de0d6f2a03957d9b112585697ac535ad4af42a9584f5d2f66e233769e4af7f"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

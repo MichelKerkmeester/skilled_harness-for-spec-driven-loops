@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/014-template-conformance/005-design-mcp-open-design/006-mcp-servers",
+  "spec_folder": "sk-design/hub-and-global/z_archive/014-template-conformance/005-design-mcp-open-design/006-mcp-servers",
+  "parent_id": "sk-design/hub-and-global/z_archive/014-template-conformance/005-design-mcp-open-design",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "design-mcp-open-design mcp-servers conformance",
+      "template conformance audit",
+      "plan",
+      "tasks"
+    ],
+    "key_topics": [
+      "design-mcp-open-design",
+      "mcp-servers",
+      "conformance",
+      "template",
+      "audit",
+      "plan",
+      "tasks",
+      "opencode",
+      "skills",
+      "sk-design",
+      "audited",
+      "against"
+    ],
+    "importance_tier": "normal",
+    "status": "planned",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "entities": [],
+    "causal_summary": "`.opencode/skills/sk-design/design-mcp-open-design/mcp-servers/` has not been audited against `.opencode/skills/sk-doc/create-skill/references/shared/overview.md directory rules (no authored mcp-servers/ template; this is a bespoke transport-only directory)`",
+    "created_at": "2026-07-27T15:02:58.984Z",
+    "last_save_at": "2026-12-31T12:42:34.080Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:4316635a7c228a5700418eb1d4e4613cd5641ca0095b2c86a69c50b80fdbe1bb",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "5a65b22f2b4aa64393962342d2d71c0732b55de4193c94913733c497c56d4028",
+      "plan.md": "37545d821187b591182e6cb313af28762c6288255d115e7cc5b47149588bbc67",
+      "tasks.md": "4e7f8e3eb257cc26ba721e916d3bc4f29ffc08918af1b8d0715e54425dfa9631",
+      "implementation-summary.md": "63535187a8580a0447976417acdd97f2f31cee8171785b43519948e2573abb9c"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/014-template-conformance/006-shared/005-scripts",
+  "spec_folder": "sk-design/hub-and-global/z_archive/014-template-conformance/006-shared/005-scripts",
+  "parent_id": "sk-design/hub-and-global/z_archive/014-template-conformance/006-shared",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "sk-design shared scripts conformance",
+      "template conformance audit",
+      "plan",
+      "tasks"
+    ],
+    "key_topics": [
+      "sk-design",
+      "shared",
+      "scripts",
+      "conformance",
+      "template",
+      "audit",
+      "plan",
+      "tasks",
+      "opencode",
+      "skills",
+      "audited",
+      "against"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "entities": [],
+    "causal_summary": "`.opencode/skills/sk-design/shared/scripts/` has not been audited against `.opencode/skills/sk-doc/create-skill/references/shared/overview.md directory rules + packageskill.py file-type gates (no authored scripts/ template)`",
+    "created_at": "2026-07-27T14:59:52.668Z",
+    "last_save_at": "2026-12-31T12:42:34.135Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:b5744840ad4d39d58e31d919066f52c886c95cc87d247b608ab748f0b31b3019",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "8464e4385fd35a237265d7f63a2499f6fc56046c18c30857a889a721ac4b3836",
+      "plan.md": "5568b1103ff530f5fd4f5e9190e903a7cacb5631cc2a77a81363cdef502f0766",
+      "tasks.md": "88039f8afb5809d0cc20e7bc26fc6eaf3961e866a0bc98ab9c6f350cae41ceba",
+      "implementation-summary.md": "543fb105b06e0e2eb85f86e09f3dc4e1b8328a3f383d35aa378e615fc5ec3828"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

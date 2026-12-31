@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity",
+  "spec_folder": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity",
+  "parent_id": null,
+  "children_ids": [
+    "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/001-baseline-ownership-gate",
+    "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/002-parent-hub-compatibility-shell",
+    "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/003-private-procedure-card-layer",
+    "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/004-mode-packet-refactor",
+    "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/005-parity-benchmark-release-gate",
+    "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/006-parent-skill-canon-verification",
+    "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/007-procedure-card-template-alignment",
+    "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/008-smart-routing-optimization",
+    "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/009-readme-alignment",
+    "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/010-feature-catalog-completeness",
+    "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/011-manual-testing-playbook-alignment",
+    "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/012-routing-benchmark-rigor",
+    "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/013-design-commands-asset-refactor",
+    "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/014-review-remediation",
+    "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/015-design-commands-implementation",
+    "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/016-hub-routing-optimization",
+    "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/017-design-proof-token-relocation",
+    "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/018-mcp-open-design-transport-integration",
+    "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/019-transport-mode-benchmark-coverage",
+    "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/020-drift-and-improvement-audit",
+    "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/021-command-surface-validator-and-agent-parity",
+    "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/022-benchmark-rerun-and-coverage-fill",
+    "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/023-full-manual-playbook-execution",
+    "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/024-manual-playbook-bug-remediation",
+    "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/025-pb002-advisor-and-audit-bundle-fix",
+    "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/026-mr004-fix-and-doc-symmetry",
+    "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/027-comprehensive-deep-review"
+  ],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "sk-design Claude parity",
+      "Claude Design-like sk-design refactor",
+      "sk-design procedure card layer"
+    ],
+    "key_topics": [
+      "sk-design",
+      "claude",
+      "parity",
+      "design-like",
+      "refactor",
+      "procedure",
+      "card",
+      "layer",
+      "research",
+      "packet",
+      "found",
+      "already"
+    ],
+    "importance_tier": "important",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "research/research.md",
+      "research/iterations/iteration-010.md"
+    ],
+    "entities": [],
+    "causal_summary": "The research packet found that `sk-design` already has the right OpenCode-native backbone: one advisor-routable hub, five public modes, registry-driven routing, a shared reference base, and a measured `design-md-generator` extraction backend",
+    "created_at": "2026-07-05T00:00:00.000Z",
+    "last_save_at": "2026-12-31T12:42:32.163Z",
+    "save_lineage": "same_pass",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "research/research.md"
+    ],
+    "source_fingerprint": "sha256:858d7499787ee4218e016d81389a41505762fcea1717d4ed50448b83b0a1871b",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "87d5ffa39f71f65a444c1dd8920497e9cb62616919332c9a19627dc63a509b3c",
+      "research/research.md": "4a214d9650239467a4c3f71dd610c44eccea758100cc0377e3c2245e5775cea6"
+    },
+    "last_active_child_id": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/027-comprehensive-deep-review",
+    "last_active_at": "2026-07-09T09:52:55.773Z"
+  }
+}

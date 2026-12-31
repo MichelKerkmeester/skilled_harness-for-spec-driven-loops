@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/014-template-conformance/012-remaining-mode-conformance",
+  "spec_folder": "sk-design/hub-and-global/z_archive/014-template-conformance/012-remaining-mode-conformance",
+  "parent_id": "sk-design/hub-and-global/z_archive/014-template-conformance",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "remaining mode conformance",
+      "design-md-generator conformance",
+      "design-mcp-open-design conformance",
+      "unnumbered H2 headings",
+      "remaining mode conformance plan",
+      "design-md-generator conformance plan",
+      "design-mcp-open-design conformance plan",
+      "remaining mode conformance tasks",
+      "design-md-generator conformance tasks",
+      "design-mcp-open-design conformance tasks",
+      "remaining mode conformance implementation summary",
+      "design-md-generator conformance summary"
+    ],
+    "key_topics": [
+      "remaining",
+      "mode",
+      "conformance",
+      "design-md-generator",
+      "design-mcp-open-design",
+      "unnumbered",
+      "headings",
+      "plan",
+      "tasks",
+      "implementation",
+      "summary",
+      "program"
+    ],
+    "importance_tier": "important",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "entities": [],
+    "causal_summary": "The program parent's hub-wide audit covered `design-interface`, `design-motion`, `shared`, and the hub root, but never reached `design-md-generator` or `design-mcp-open-design`",
+    "created_at": "2026-07-27T16:52:21.147Z",
+    "last_save_at": "2026-12-31T12:42:34.248Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:190d8e4c40e9b29640a41be2b9dec172961213181875495a6dd9bcd2ea9f1f01",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "bf4216baff04948ca0085230d94fabf28e766316f0e9676bc5d22ee1eaffb526",
+      "plan.md": "f1e89e9d1020b2e60cb79597eb7a37672d533ca9703692afce0e6f3fbc2e00ad",
+      "tasks.md": "a325e72b472ecfab16b0e2f83f09f9bd74c07b0be01bb3e81c4ce0a5d7a73f6e",
+      "implementation-summary.md": "3d2d40a3ecdb4cd88e2a86e3ac4c8d6e60e8372147badb26a02c5a33242e0f52"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

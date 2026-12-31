@@ -13,7 +13,7 @@ shipped phases 15 to 19?
 - Current stacked area implementation: `.opencode/skills/sk-design/sk-design-chart/assets/templates/stacked-area.html:128-148,349-370,504-555`.
 - Current column implementation: `.opencode/skills/sk-design/sk-design-chart/assets/templates/bar-columns.html:129-164,266-318`.
 - The local corpus catalog and current register: `.opencode/skills/sk-design/sk-design-chart/catalog.md:44-69,137-142`.
-- The local reference index and detail index: `specs/sk-design/chart/001-sk-create-chart/020-external-reference-library/library/index.md:7-28` and `specs/sk-design/chart/001-sk-create-chart/020-external-reference-library/library/details/index.md:21-29`.
+- The local reference index and detail index: `specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library/library/index.md:7-28` and `specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library/library/details/index.md:21-29`.
 - Captures inspected: `library/details/shadcn-line-light-03.jpg`, `shadcn-area-light-02.jpg`, `shadcn-bar-light-05.jpg`, `tremor-area-light-01.jpg`, `mantine-area-light-09.jpg`, `mantine-area-light-17.jpg`, `plot-area-docs-light-01.jpg`, `plot-area-docs-dark-06.jpg`, `layerchart-light-06.jpg`, `unovis-gallery-light-01.jpg`, `carbon-storybook-light-01.jpg`, and `carbon-storybook-light-08.jpg`.
 
 ### What was read
@@ -45,7 +45,7 @@ line variants, shadcn's labelled and negative bar variants, Tremor's soft
 gradient and three-series area treatments, Mantine's dotted, stacked, split and
 step areas, Observable Plot's monochrome, negative, gap and faceted areas, and
 Unovis and LayerChart's smooth, stacked, grouped and in-band-label variants.
-[SOURCE: specs/sk-design/chart/001-sk-create-chart/020-external-reference-library/library/details/index.md:21-29]
+[SOURCE: specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library/library/details/index.md:21-29]
 
 The captures confirm that these are choices attached to data semantics, not one
 universal style. The shadcn step line and area cards retain isolated card
@@ -54,13 +54,13 @@ visible point markers and separates positive and negative area fills around
 zero. Observable Plot uses a dense monochrome area for high-frequency data.
 LayerChart and Unovis demonstrate smooth and stacked alternatives, while the
 Carbon Storybook bar and area examples reduce the visual to the mark itself.
-[SOURCE: specs/sk-design/chart/001-sk-create-chart/020-external-reference-library/library/details/shadcn-line-light-03.jpg]
-[SOURCE: specs/sk-design/chart/001-sk-create-chart/020-external-reference-library/library/details/tremor-area-light-01.jpg]
-[SOURCE: specs/sk-design/chart/001-sk-create-chart/020-external-reference-library/library/details/mantine-area-light-09.jpg]
-[SOURCE: specs/sk-design/chart/001-sk-create-chart/020-external-reference-library/library/details/plot-area-docs-dark-06.jpg]
-[SOURCE: specs/sk-design/chart/001-sk-create-chart/020-external-reference-library/library/details/unovis-gallery-light-01.jpg]
-[SOURCE: specs/sk-design/chart/001-sk-create-chart/020-external-reference-library/library/details/carbon-storybook-light-01.jpg]
-[SOURCE: specs/sk-design/chart/001-sk-create-chart/020-external-reference-library/library/details/carbon-storybook-light-08.jpg]
+[SOURCE: specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library/library/details/shadcn-line-light-03.jpg]
+[SOURCE: specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library/library/details/tremor-area-light-01.jpg]
+[SOURCE: specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library/library/details/mantine-area-light-09.jpg]
+[SOURCE: specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library/library/details/plot-area-docs-dark-06.jpg]
+[SOURCE: specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library/library/details/unovis-gallery-light-01.jpg]
+[SOURCE: specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library/library/details/carbon-storybook-light-01.jpg]
+[SOURCE: specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library/library/details/carbon-storybook-light-08.jpg]
 
 ### What was seen or measured
 
@@ -70,7 +70,7 @@ Carbon Storybook bar and area examples reduce the visual to the mark itself.
 - Current line and stacked-area paths explicitly preserve gaps. The line refuses to invent a value across a missing day, and the stack omits a one-period run from the band while keeping the table as the source of truth. [SOURCE: .opencode/skills/sk-design/sk-design-chart/assets/templates/daily-line.html:484-496]
 [SOURCE: .opencode/skills/sk-design/sk-design-chart/assets/templates/stacked-area.html:504-513]
 - The current column geometry makes baseline contact square and rounds only the free end. The shadcn labelled-bar capture rounds the free ends more visibly, but it does not establish that a baseline corner should be rounded in a quantitative column. [SOURCE: .opencode/skills/sk-design/sk-design-chart/assets/templates/bar-columns.html:129-131,270-280]
-[SOURCE: specs/sk-design/chart/001-sk-create-chart/020-external-reference-library/library/details/shadcn-bar-light-05.jpg]
+[SOURCE: specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library/library/details/shadcn-bar-light-05.jpg]
 
 ### Findings
 
@@ -92,8 +92,8 @@ Carbon Storybook bar and area examples reduce the visual to the mark itself.
    `dotPolicy: none | sparse | all`, with `none` remaining the default for a
    dense daily series.
    [SOURCE: .opencode/skills/sk-design/sk-design-chart/assets/templates/daily-line.html:516-524]
-   [SOURCE: specs/sk-design/chart/001-sk-create-chart/020-external-reference-library/library/details/index.md:23,26]
-   [SOURCE: specs/sk-design/chart/001-sk-create-chart/020-external-reference-library/library/details/mantine-area-light-17.jpg]
+   [SOURCE: specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library/library/details/index.md:23,26]
+   [SOURCE: specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library/library/details/mantine-area-light-17.jpg]
 
 3. Signed area is the strongest mark-level visual gap. The current daily area
    closes every run to `BASE`, so it gives one treatment to values above and
@@ -102,8 +102,8 @@ Carbon Storybook bar and area examples reduce the visual to the mark itself.
    regions can be separated around an explicit zero baseline. This belongs only
    on a form whose question makes zero meaningful, not on every area or stack.
    [SOURCE: .opencode/skills/sk-design/sk-design-chart/assets/templates/daily-line.html:484-513]
-   [SOURCE: specs/sk-design/chart/001-sk-create-chart/020-external-reference-library/library/details/index.md:26,28]
-   [SOURCE: specs/sk-design/chart/001-sk-create-chart/020-external-reference-library/library/details/mantine-area-light-09.jpg]
+   [SOURCE: specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library/library/details/index.md:26,28]
+   [SOURCE: specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library/library/details/mantine-area-light-09.jpg]
 
 4. The stacked-area fill should stay flat and separated. Tremor's soft gradient
    is effective for a single or small multi-series magnitude chart, but a
@@ -111,21 +111,21 @@ Carbon Storybook bar and area examples reduce the visual to the mark itself.
    compete with the series identity. The existing `0.4` fills, surface stroke
    and `CAPACITY = 4` make composition, boundaries and palette capacity legible.
    [SOURCE: .opencode/skills/sk-design/sk-design-chart/assets/templates/stacked-area.html:128-142,515-527]
-   [SOURCE: specs/sk-design/chart/001-sk-create-chart/020-external-reference-library/library/details/tremor-area-light-01.jpg]
+   [SOURCE: specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library/library/details/tremor-area-light-01.jpg]
 
 5. Baseline contact in columns is not a defect to polish away. The current
    `topRounded` path clamps radius to the column height and leaves the measured
    end square at the baseline. This is a more defensible quantitative default
    than copying fully rounded bar silhouettes from a labelled component example.
    [SOURCE: .opencode/skills/sk-design/sk-design-chart/assets/templates/bar-columns.html:266-280]
-   [SOURCE: specs/sk-design/chart/001-sk-create-chart/020-external-reference-library/library/details/shadcn-bar-light-05.jpg]
+   [SOURCE: specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library/library/details/shadcn-bar-light-05.jpg]
 
 6. In-band labels and smoother curves are optional density responses, not shared
    mark defaults. Unovis demonstrates labels inside wide stacked regions and
    LayerChart demonstrates smooth areas, while the current catalog already has
    explicit curve support and separate table readouts. Adding either globally
    would risk label collisions or imply interpolated values where the source is
-   sparse. [SOURCE: specs/sk-design/chart/001-sk-create-chart/020-external-reference-library/library/details/index.md:27,29]
+   sparse. [SOURCE: specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library/library/details/index.md:27,29]
    [SOURCE: .opencode/skills/sk-design/sk-design-chart/assets/templates/daily-line.html:332-353]
 
 ### Recommendations

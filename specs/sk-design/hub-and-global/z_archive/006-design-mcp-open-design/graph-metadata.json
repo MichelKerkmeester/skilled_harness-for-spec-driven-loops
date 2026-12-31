@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/006-design-mcp-open-design",
+  "spec_folder": "sk-design/hub-and-global/z_archive/006-design-mcp-open-design",
+  "parent_id": null,
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "sk-design Open Design transport reconstruction",
+      "design-mcp-open-design source packet",
+      "Open Design CLI MCP transport",
+      "od daemon wiring and gated runs",
+      "Open Design transport reconstruction plan",
+      "od CLI MCP wiring plan",
+      "design-mcp-open-design workflow",
+      "guarded Open Design run plan",
+      "Open Design transport reconstruction tasks",
+      "od CLI MCP task breakdown",
+      "design-mcp-open-design source tasks",
+      "guarded Open Design verification tasks"
+    ],
+    "key_topics": [
+      "sk-design",
+      "open",
+      "design",
+      "transport",
+      "reconstruction",
+      "design-mcp-open-design",
+      "source",
+      "packet",
+      "cli",
+      "mcp",
+      "daemon",
+      "wiring"
+    ],
+    "importance_tier": "normal",
+    "status": "draft",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      ".opencode/skills/sk-design/mode-registry.json"
+    ],
+    "entities": [],
+    "causal_summary": "The shipped `design-mcp-open-design` transport mode had no packet in git or memory",
+    "created_at": "2026-07-16T09:10:59.222Z",
+    "last_save_at": "2026-12-31T12:42:32.132Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md"
+    ],
+    "source_fingerprint": "sha256:56a287f615d0d5fc4cc79ecdf6440105934160529df131315ae6a2b09cde4571",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "8af32a635b8015a6cc5dd5f9764e191fd381f964e35b1990160ec09836dc2def",
+      "plan.md": "fb5b4caf96f6a1f420d9c8c9fe8d72080e2a195f1b97cd99e1099c99ce281d45",
+      "tasks.md": "ba0262593cd1829e6f2adf85e0eeded81e34cfb39779824bf66adbcb5c5216ac"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

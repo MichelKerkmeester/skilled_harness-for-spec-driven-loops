@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/018-mcp-open-design-transport-integration",
+  "spec_folder": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/018-mcp-open-design-transport-integration",
+  "parent_id": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "design-mcp-open-design integration",
+      "sk-design transport axis",
+      "phase 018 mcp-open-design",
+      "open design nested transport packet",
+      "phase 018 plan",
+      "design-mcp-open-design integration plan",
+      "tasks",
+      "phase 018 tasks",
+      "implementation",
+      "summary",
+      "phase 018 implementation summary",
+      "design-mcp-open-design integration summary"
+    ],
+    "key_topics": [
+      "design-mcp-open-design",
+      "integration",
+      "sk-design",
+      "transport",
+      "axis",
+      "phase",
+      "mcp-open-design",
+      "open",
+      "design",
+      "nested",
+      "packet",
+      "plan"
+    ],
+    "importance_tier": "high",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md",
+      ".opencode/skills/sk-design/mode-registry.json",
+      ".opencode/skills/sk-design/hub-router.json",
+      ".opencode/skills/sk-design/graph-metadata.json",
+      ".opencode/skills/sk-code/mode-registry.json"
+    ],
+    "entities": [],
+    "causal_summary": "The operator physically moved and renamed `.opencode/skills/mcp-open-design/` to `.opencode/skills/sk-design/design-mcp-open-design/` via a raw `mv` (outside git)",
+    "created_at": "2026-07-07T07:42:15.977Z",
+    "last_save_at": "2026-12-31T12:42:32.477Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:9b6045552338a56390c791838e0245b55b85cfd75ca8b515b6dda1f61237141e",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "6acb35f2c4529a67e245cfa9c72274c5e91f5e41519243c609f9ca9fc499c08c",
+      "plan.md": "94e39c2f5e74655eee2e6c05c1a3e09c1a5e0fee1e88b181d8f81ecbd4e5793d",
+      "tasks.md": "613dc9a6656641266d105287fa9591ffee3c1b3741c2c00a547c5f2b6e5a769a",
+      "implementation-summary.md": "b5775baa6d02908e5cde68643b4ffcb23612efa0ad4db172e780716651f52003"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

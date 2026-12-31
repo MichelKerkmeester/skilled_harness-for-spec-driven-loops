@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/014-template-conformance/005-design-mcp-open-design/009-changelog",
+  "spec_folder": "sk-design/hub-and-global/z_archive/014-template-conformance/005-design-mcp-open-design/009-changelog",
+  "parent_id": "sk-design/hub-and-global/z_archive/014-template-conformance/005-design-mcp-open-design",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "design-mcp-open-design changelog conformance",
+      "template conformance audit",
+      "plan",
+      "tasks"
+    ],
+    "key_topics": [
+      "design-mcp-open-design",
+      "changelog",
+      "conformance",
+      "template",
+      "audit",
+      "plan",
+      "tasks",
+      "opencode",
+      "skills",
+      "sk-design",
+      "audited",
+      "against"
+    ],
+    "importance_tier": "normal",
+    "status": "planned",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "entities": [],
+    "causal_summary": "`.opencode/skills/sk-design/design-mcp-open-design/changelog/` has not been audited against `.opencode/skills/sk-doc/shared/assets/changelog-template.md`",
+    "created_at": "2026-07-27T15:02:59.935Z",
+    "last_save_at": "2026-12-31T12:42:34.097Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:54751b0c4b3ef08f032fb348aab897176e383edcbf660ddfffdb6e319b6163da",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "4c0d708a60ab94bd83a5d94d0974c2b3e35053d3cff00abadadd0ec4ce1f7d75",
+      "plan.md": "ebeea8aa699b97983d843b71b73b0f26607eb505fd71f7fe6c19293c9c7b2620",
+      "tasks.md": "254062b679f9cacb009202e6fc65c88a30b5e1a2a865509c2136e8f6a1e493ab",
+      "implementation-summary.md": "ea44c8d9f406205ce3692b6469ab9d34e9d65171a31351a5c84d2f0bdf0965c6"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

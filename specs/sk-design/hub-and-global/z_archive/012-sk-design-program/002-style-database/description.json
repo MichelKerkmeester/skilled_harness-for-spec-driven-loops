@@ -1,0 +1,33 @@
+{
+  "level": "2",
+  "specFolder": "sk-design/hub-and-global/z_archive/012-sk-design-program/002-style-database",
+  "description": "The style library began as 13k flat files with no indexed query, no semantic retrieval, and no incremental sync — the largest structured dataset in",
+  "keywords": [
+    "style",
+    "library",
+    "began",
+    "13k",
+    "flat",
+    "files",
+    "indexed",
+    "query",
+    "semantic",
+    "retrieval",
+    "incremental",
+    "sync",
+    "largest",
+    "structured",
+    "dataset"
+  ],
+  "lastUpdated": "2026-12-31T12:42:31.418Z",
+  "specId": "002",
+  "folderSlug": "style-database",
+  "parentChain": [
+    "sk-design",
+    "hub-and-global",
+    "z_archive",
+    "012-sk-design-program"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

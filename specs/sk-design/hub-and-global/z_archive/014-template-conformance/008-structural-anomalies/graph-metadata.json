@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/014-template-conformance/008-structural-anomalies",
+  "spec_folder": "sk-design/hub-and-global/z_archive/014-template-conformance/008-structural-anomalies",
+  "parent_id": "sk-design/hub-and-global/z_archive/014-template-conformance",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "sk-design structural anomalies",
+      "design-mcp-open-design loose executables",
+      "compiled-routing missing index",
+      "vestigial node_modules stub",
+      "sk-design structural anomalies plan",
+      "design-mcp-open-design loose executables plan",
+      "compiled-routing missing index plan",
+      "vestigial node_modules stub plan",
+      "sk-design structural anomalies tasks",
+      "design-mcp-open-design loose executables tasks",
+      "compiled-routing missing index tasks",
+      "vestigial node_modules stub tasks"
+    ],
+    "key_topics": [
+      "sk-design",
+      "structural",
+      "anomalies",
+      "design-mcp-open-design",
+      "loose",
+      "executables",
+      "compiled-routing",
+      "missing",
+      "index",
+      "vestigial",
+      "stub",
+      "plan"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md",
+      "scripts/README.md",
+      "tests/README.md"
+    ],
+    "entities": [],
+    "causal_summary": "Four small, unrelated structural irregularities surfaced during the hub-wide template audit that don't belong to any single mode's own conformance child: a vestigial empty test-result stub sitting where a real dependency install would go, four loose runtime `.mjs` modules at a packet root when every sibling mode keeps equivalent code in a domain-named subdirectory, a benchmark run-category directory missing the index file its siblings all have, and two structural absences (`procedures/` in one mode, `scripts/` in another) that are legitimate rather than gaps",
+    "created_at": "2026-07-27T14:48:40.147Z",
+    "last_save_at": "2026-12-31T12:42:34.209Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:a8900a6fcc6d9d46d8c6a563d3774691b9bf0a82b0bcf1b3b423254f2d4c2331",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "8cc3e2635b984ef914a32e9f4930ea4b3afff16438d9af1644f5238b6244408c",
+      "plan.md": "bdeed2b11eab12b66fc047a42450d13d854b270fca8c7dde055c37f1c9afeca9",
+      "tasks.md": "3ea35897768a7c149c1f970ac14b0271f497be98e643421eb0140008815351b0",
+      "implementation-summary.md": "2898459a563c1db7057adfeebc94071abf4c3610052fb1adc4406def1a89fb81"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

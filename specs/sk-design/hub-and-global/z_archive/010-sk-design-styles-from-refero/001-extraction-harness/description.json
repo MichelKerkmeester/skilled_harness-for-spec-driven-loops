@@ -1,0 +1,30 @@
+{
+  "level": "2",
+  "specFolder": "sk-design/hub-and-global/z_archive/010-sk-design-styles-from-refero/001-extraction-harness",
+  "description": "The styles.refero.design per-style tabs (DESIGN.md, Tailwind v4, CSS Variables, Design Tokens, each Extended) are client-rendered, so they cannot be",
+  "keywords": [
+    "styles",
+    "refero",
+    "design",
+    "per-style",
+    "tabs",
+    "tailwind",
+    "css",
+    "variables",
+    "tokens",
+    "extended",
+    "client-rendered",
+    "cannot"
+  ],
+  "lastUpdated": "2026-12-31T12:42:31.347Z",
+  "specId": "001",
+  "folderSlug": "extraction-harness",
+  "parentChain": [
+    "sk-design",
+    "hub-and-global",
+    "z_archive",
+    "010-sk-design-styles-from-refero"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

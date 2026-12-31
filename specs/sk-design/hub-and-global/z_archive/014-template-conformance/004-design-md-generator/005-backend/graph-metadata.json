@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/014-template-conformance/004-design-md-generator/005-backend",
+  "spec_folder": "sk-design/hub-and-global/z_archive/014-template-conformance/004-design-md-generator/005-backend",
+  "parent_id": "sk-design/hub-and-global/z_archive/014-template-conformance/004-design-md-generator",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "design-md-generator backend structure conformance",
+      "backend scripts tests directory rules",
+      "md-generator test suite structural audit",
+      "backend plan",
+      "backend tasks",
+      "backend implementation summary"
+    ],
+    "key_topics": [
+      "design-md-generator",
+      "backend",
+      "structure",
+      "conformance",
+      "scripts",
+      "tests",
+      "directory",
+      "rules",
+      "md-generator",
+      "test",
+      "suite",
+      "structural"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "entities": [],
+    "causal_summary": "`backend/` is structurally unlike every other sk-design mode folder: it is a real TypeScript package (`package.json`, `tsconfig.json`, `tsconfig.build.json`, `vitest.config.ts`, `README.md`, `.npmignore`) with `scripts/` (29 `.ts` files) and `tests/` (19 `.ts` files + fixtures, 173 tests total)",
+    "created_at": "2026-07-27T15:10:02.344Z",
+    "last_save_at": "2026-12-31T12:42:34.014Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:f3d4106089d1974523736eadfd388f9421098d88fa8d8ad5f14306c658cf5a52",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "1fc6615594f06fb1d0b9c8195ef93a93c1765ec98dcc1384ce95e5b8f48ed9cb",
+      "plan.md": "fa338d8870c54ba3a046e23519eecff04a686e45b5a98ab8e0c64437275d0c7f",
+      "tasks.md": "24fbf37058698ffec090a2f867e26e89de920d1440c1f93f862f4545a9733545",
+      "implementation-summary.md": "37ff47fc70e8dcea9fcaa0a094dd3c2d527afb82deda917e8342448643f10206"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

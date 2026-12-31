@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/012-sk-design-program/004-hallmark-design-system/005-measured-composition-and-retrieval-facets",
+  "spec_folder": "sk-design/hub-and-global/z_archive/012-sk-design-program/004-hallmark-design-system/005-measured-composition-and-retrieval-facets",
+  "parent_id": "sk-design/hub-and-global/z_archive/012-sk-design-program/004-hallmark-design-system",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "measured composition DNA",
+      "page shape retrieval facets",
+      "style composition query"
+    ],
+    "key_topics": [
+      "measured",
+      "composition",
+      "dna",
+      "page",
+      "shape",
+      "retrieval",
+      "facets",
+      "style",
+      "query",
+      "shipped",
+      "database",
+      "text"
+    ],
+    "importance_tier": "important",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "entities": [],
+    "causal_summary": "The shipped style database can query text, generic facets, token axes, capabilities, and vectors, but it cannot describe or query the measured page shape already present in each style's canonical record, token axes, and `DESIGN.md` headings",
+    "created_at": "2026-07-22T19:16:29.110Z",
+    "last_save_at": "2026-12-31T12:42:33.412Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:ab69babb8ca7c5ecc03fdde3fb4972fa60b805351d4b963fb9902c8364fadedf",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "39e2453c087e58d2119cb3702bf67b2cdab66ab9a61c4cb29f4e77f721ad0c94",
+      "plan.md": "7f7b50f02a0f0da1e76f70efed880b95a01618e928c2ba0b83940b0bec402145",
+      "tasks.md": "2a43d411b2474fcbd5ecd6745178f8c0ae5e2ee0f997dbecca56263a13bbda5b",
+      "implementation-summary.md": "b7e3bf9cb176a236a9a37b15fb956f220e89a2b86d38467de913068c32802c66"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

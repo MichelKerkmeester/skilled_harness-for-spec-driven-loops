@@ -1,0 +1,29 @@
+{
+  "level": "2",
+  "specFolder": "sk-design/hub-and-global/z_archive/014-template-conformance/004-design-md-generator",
+  "description": "`design-md-generator` is the largest and most structurally varied sk-design mode: a 3-file packet root (`SKILL.md`, `README.md`, and an",
+  "keywords": [
+    "design-md-generator",
+    "largest",
+    "structurally",
+    "varied",
+    "sk-design",
+    "mode",
+    "3-file",
+    "packet",
+    "root",
+    "skill",
+    "readme"
+  ],
+  "lastUpdated": "2026-12-31T12:42:31.517Z",
+  "specId": "004",
+  "folderSlug": "design-md-generator",
+  "parentChain": [
+    "sk-design",
+    "hub-and-global",
+    "z_archive",
+    "014-template-conformance"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

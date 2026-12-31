@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/014-template-conformance/007-hub-root/002-changelog",
+  "spec_folder": "sk-design/hub-and-global/z_archive/014-template-conformance/007-hub-root/002-changelog",
+  "parent_id": "sk-design/hub-and-global/z_archive/014-template-conformance/007-hub-root",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "sk-design hub changelog conformance",
+      "template conformance audit",
+      "plan",
+      "tasks"
+    ],
+    "key_topics": [
+      "sk-design",
+      "hub",
+      "changelog",
+      "conformance",
+      "template",
+      "audit",
+      "plan",
+      "tasks",
+      "opencode",
+      "skills",
+      "audited",
+      "against"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "entities": [],
+    "causal_summary": "`.opencode/skills/sk-design/changelog/` has not been audited against `.opencode/skills/sk-doc/shared/assets/changelog-template.md`",
+    "created_at": "2026-07-27T14:59:54.043Z",
+    "last_save_at": "2026-12-31T12:42:34.171Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:3c617ab42333998035d53c351a9edfe17a2e8059b2d7c702a3e7a26cbe5690cc",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "1c84113daf0fb63e3b94a775ecf8894c2188a3a499689d59b0738a383a582197",
+      "plan.md": "950d97243150ca29fdbbafd8c8fe21f41777cbde2e78fa08dbf467efdd0222ad",
+      "tasks.md": "85c639ba157037d98e2b7a0650e5074172dfcd3c3bca219577bcb8c3ae4120d6",
+      "implementation-summary.md": "2a6b10db40e710c83d2c5d985fe88cf1f4b33bf80c62a4d00dbf9bea50e37d36"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

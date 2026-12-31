@@ -409,7 +409,7 @@
     },
     {
       "id": "finding-10-3-live-evidence-two-packets-carry-the-placeholder-source-specs-sk-design-019-sk-de",
-      "text": "Live evidence: two packets carry the placeholder [SOURCE: specs/sk-design/diagram/001-sk-design-diagram-upgrade/spec.md:5] [SOURCE: specs/sk-design/hub-and-global/020-chart-and-diagram-review/spec.md:5], and the committed index contains the normalized phrase (`trigger phrase 1`) [SOURCE: .skilled/skills/system-spec-kit/runtime/data/trigger-index.json:123581]. The judge's template-default class holds only the four core phrases (established in obs-iter009-001), so the bracket placeholders surface as legitimate search phrases rather than being suppressed.",
+      "text": "Live evidence: two packets carry the placeholder [SOURCE: specs/sk-design/019-sk-design-diagram-upgrade/spec.md:5] [SOURCE: specs/sk-design/020-chart-and-diagram-review/spec.md:5], and the committed index contains the normalized phrase (`trigger phrase 1`) [SOURCE: .skilled/skills/system-spec-kit/runtime/data/trigger-index.json:123581]. The judge's template-default class holds only the four core phrases (established in obs-iter009-001), so the bracket placeholders surface as legitimate search phrases rather than being suppressed.",
       "addedAtIteration": 10,
       "sources": []
     },

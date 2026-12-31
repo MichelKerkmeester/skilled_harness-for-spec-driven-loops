@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/022-benchmark-rerun-and-coverage-fill",
+  "spec_folder": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/022-benchmark-rerun-and-coverage-fill",
+  "parent_id": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "benchmark rerun coverage fill",
+      "phase 022 sk-design",
+      "manual testing playbook coverage audit",
+      "PB-007 AI-004 MG-004 HM-004",
+      "phase 022 plan",
+      "coverage audit workflow plan",
+      "tasks",
+      "phase 022 tasks",
+      "implementation",
+      "summary",
+      "phase 022 implementation summary",
+      "benchmark rerun coverage fill summary"
+    ],
+    "key_topics": [
+      "benchmark",
+      "rerun",
+      "coverage",
+      "fill",
+      "phase",
+      "sk-design",
+      "manual",
+      "testing",
+      "playbook",
+      "audit",
+      "pb-007",
+      "ai-004"
+    ],
+    "importance_tier": "high",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md",
+      ".opencode/skills/sk-design/README.md"
+    ],
+    "entities": [],
+    "causal_summary": "Phase 021 rewrote `design-command-surface-check.mjs` and fixed the remaining 020 deep-research findings, but the Lane C skill-benchmark had not been re-run since before that work, so there was no fresh evidence it didn't regress anything",
+    "created_at": "2026-07-07T13:00:00.167Z",
+    "last_save_at": "2026-12-31T12:42:32.499Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:b72c9a98ad436df8237f8a9dda86367c250a5358793fbfbcf37491a860680545",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "b46e611857870ca24b4ed088c7df322c29c1d95d926f154b19b580d9a269ebf8",
+      "plan.md": "c6c7108fe9dd8e46c4cf6471b68d730165b8e8c3ef64287c4ad6cbe88cec325a",
+      "tasks.md": "076cdb3a61ff80dadaa1ee7e3e3a09beca9a828a1aaf872c905d69a803daba53",
+      "implementation-summary.md": "1879f16c58ad554435f680637642f36e2e019c117c5aafc0c18fc5f1bff6898d"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

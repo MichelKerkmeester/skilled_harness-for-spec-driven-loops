@@ -16,7 +16,7 @@ Rule sources: all eight code files resolve to the SKILLED surface; one override 
 
 2. `006-purpose-carry-follow-ups/spec.md` (Purpose and REQ-001) and `plan.md` E1 to E10. The plan fixes 5 parents but claims "every live phase parent states its own reason". OBSERVED.
    - **What is wrong:** 83 of 304 live phase parents have no purpose the helper can read. After E1 to E10, 78 remain: 9 hold a bracket placeholder, 11 hold no purpose text, 57 use another heading and 1 uses an inline label. REQ-001 measures only the scaffold sentence, so it will pass while the claim is false.
-   - **Failure scenario:** `specs/sk-design/hub-and-global/020-chart-and-diagram-review` resolves to `null` and both of its children have no purpose either, so resume and compaction show nothing for that whole tree. Child 001's gate covers only new parents, and nothing flags existing ones.
+   - **Failure scenario:** `specs/sk-design/020-chart-and-diagram-review` resolves to `null` and both of its children have no purpose either, so resume and compaction show nothing for that whole tree. Child 001's gate covers only new parents, and nothing flags existing ones.
    - **Evidence:** `{"phaseParents":304,"withoutOwnPurpose":83,"ofWhichScaffoldSentence":5,"childrenWithNoOwnPurposeUnderThem":229}`.
 
 **P2**

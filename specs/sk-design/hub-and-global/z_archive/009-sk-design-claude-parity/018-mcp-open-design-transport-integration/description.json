@@ -1,0 +1,29 @@
+{
+  "level": "2",
+  "specFolder": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/018-mcp-open-design-transport-integration",
+  "description": "The operator physically moved and renamed `.opencode/skills/mcp-open-design/` to `.opencode/skills/sk-design/design-mcp-open-design/` via a raw `mv`",
+  "keywords": [
+    "operator",
+    "physically",
+    "moved",
+    "renamed",
+    "opencode",
+    "skills",
+    "mcp-open-design",
+    "sk-design",
+    "design-mcp-open-design",
+    "via",
+    "raw"
+  ],
+  "lastUpdated": "2026-12-31T12:42:31.307Z",
+  "specId": "018",
+  "folderSlug": "mcp-open-design-transport-integration",
+  "parentChain": [
+    "sk-design",
+    "hub-and-global",
+    "z_archive",
+    "009-sk-design-claude-parity"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

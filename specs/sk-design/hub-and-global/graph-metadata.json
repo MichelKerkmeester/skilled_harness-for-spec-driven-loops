@@ -5,7 +5,6 @@
   "parent_id": "sk-design",
   "children_ids": [
     "sk-design/hub-and-global/018-sk-design-parent-v2",
-    "sk-design/hub-and-global/020-chart-and-diagram-review",
     "sk-design/hub-and-global/021-deprecate-fundamentals"
   ],
   "manual": {

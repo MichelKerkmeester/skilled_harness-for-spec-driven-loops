@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/012-sk-design-program/001-research/003-styles-database-rust-opportunities",
+  "spec_folder": "sk-design/hub-and-global/z_archive/012-sk-design-program/001-research/003-styles-database-rust-opportunities",
+  "parent_id": "sk-design/hub-and-global/z_archive/012-sk-design-program/001-research",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "styles database rust opportunities",
+      "rust features optimizations automations integrations styles",
+      "sk-design styles rust research",
+      "styles database rust opportunities plan",
+      "styles database rust opportunities tasks",
+      "styles database rust opportunities implementation summary"
+    ],
+    "key_topics": [
+      "styles",
+      "database",
+      "rust",
+      "opportunities",
+      "features",
+      "optimizations",
+      "automations",
+      "integrations",
+      "sk-design",
+      "research",
+      "plan",
+      "tasks"
+    ],
+    "importance_tier": "important",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "entities": [],
+    "causal_summary": "The styles database (`styles/db/`, SQLite + FTS5 + rebuildable vector projection over ~1,290 style bundles) works, but the question is whether Rust could make it materially better — not whether to port it",
+    "created_at": "2026-07-20T07:00:06.322Z",
+    "last_save_at": "2026-12-31T12:42:32.807Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:08dc52d64ca2f489de15f388c1f8aa941be3b120dc7d407ec8cbbf2ae6eabc22",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "015e8ce30f63426f00659b1f1d5515d8308021fd3bc3e9ff29fed0eaf1781983",
+      "plan.md": "5167e1b9d825c31fac653756099a7aaea16721f0fd674d55b73998fc4f3f2049",
+      "tasks.md": "bf7549029a7e2d6f281fd08b3fa01ab03e2181c1bcfaa9fca4b9772625e743a4",
+      "implementation-summary.md": "7ba3ffa02bce15e5eb7ad6aec4e3131dab25ff7bd71ae010638693077eba9e41"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

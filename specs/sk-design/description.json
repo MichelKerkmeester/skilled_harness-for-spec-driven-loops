@@ -1,6 +1,6 @@
 {
   "specFolder": "sk-design",
-  "description": "Track folder for design packets - interface design, design transports, Figma integration, design markdown extraction, and the parent design skill surface.",
+  "description": "Track folder for sk-design, with one sub-track per mode (chart, diagram, md-generator, loop-artifact) and hub-and-global for the hub and for work on several modes.",
   "keywords": [
     "design",
     "track",

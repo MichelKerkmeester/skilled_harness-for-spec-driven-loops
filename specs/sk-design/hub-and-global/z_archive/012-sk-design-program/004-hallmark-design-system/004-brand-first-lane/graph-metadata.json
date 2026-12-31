@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/012-sk-design-program/004-hallmark-design-system/004-brand-first-lane",
+  "spec_folder": "sk-design/hub-and-global/z_archive/012-sk-design-program/004-hallmark-design-system/004-brand-first-lane",
+  "parent_id": "sk-design/hub-and-global/z_archive/012-sk-design-program/004-hallmark-design-system",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "brand first authoring lane",
+      "authored design artifact",
+      "authored to measured conversion gate",
+      "implementation",
+      "plan",
+      "004",
+      "brand",
+      "tasks",
+      "first",
+      "authoring"
+    ],
+    "key_topics": [
+      "brand",
+      "first",
+      "authoring",
+      "lane",
+      "authored",
+      "design",
+      "artifact",
+      "measured",
+      "conversion",
+      "gate",
+      "implementation",
+      "plan"
+    ],
+    "importance_tier": "important",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md",
+      ".opencode/skills/sk-design/SKILL.md"
+    ],
+    "entities": [],
+    "causal_summary": "sk-design's five modes are measured/evidence-first by design, and Phases 1-3 of this packet only fold Hallmark heuristics into that existing, measured surface",
+    "created_at": "2026-07-20T09:21:26.534Z",
+    "last_save_at": "2026-12-31T12:42:33.374Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:7526acc3e9a969511b675eaead6385570afc22c34debe87ac4fd95a99b990460",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "258b807c473a6a720c6697f26f73d75c9eacae30daf87543db70f97aee35b368",
+      "plan.md": "8bc61499029f4bfa009c5e7e312082af838e176206ace06fc4a35dac2d25adc6",
+      "tasks.md": "1c7718e65a2fd3c4f72db907c8a96ccb1a9de5e721589bdd30d5e879b931823c",
+      "implementation-summary.md": "4da9bd1396e5e567d650279ec05ec75ed15be5db89fd1ea639572f5e63fa3e68"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

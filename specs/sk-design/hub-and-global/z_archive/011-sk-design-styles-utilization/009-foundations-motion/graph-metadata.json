@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/011-sk-design-styles-utilization/009-foundations-motion",
+  "spec_folder": "sk-design/hub-and-global/z_archive/011-sk-design-styles-utilization/009-foundations-motion",
+  "parent_id": "sk-design/hub-and-global/z_archive/011-sk-design-styles-utilization",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "foundations motion styles wiring",
+      "design-foundations compatibility graph",
+      "design-motion restraint gate",
+      "foundations motion wiring plan",
+      "compatibility graph plan",
+      "restraint gate plan",
+      "foundations motion wiring tasks",
+      "compatibility graph tasks",
+      "restraint gate tasks",
+      "foundations motion decisions",
+      "typed edges decision",
+      "restraint gate decision"
+    ],
+    "key_topics": [
+      "foundations",
+      "motion",
+      "styles",
+      "wiring",
+      "design-foundations",
+      "compatibility",
+      "graph",
+      "design-motion",
+      "restraint",
+      "gate",
+      "plan",
+      "tasks"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "decision-record.md",
+      "implementation-summary.md"
+    ],
+    "entities": [],
+    "causal_summary": "The 003 research settled that the styles library is a mode-owned evidence system and ranked `design-foundations` (rank 4) and `design-motion` (rank 5) as the highest-semantic-complexity consumers, but neither mode has a wired path to the library",
+    "created_at": "2026-07-18T14:16:42.726Z",
+    "last_save_at": "2026-12-31T12:42:32.772Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "decision-record.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:03ab6c5fde8550dc953eaf1bb377b16ae605dc55e39e10d63143036c5fb5b90a",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "2ee9e3bdff0d6f3bbe6a6da31269309576907550718d35a5b93f6abe85ddaee3",
+      "plan.md": "e2dd23294e30f3854a519a47da9be569314bb1dbf0e8ff176221d03b13123550",
+      "tasks.md": "32090471850032cb30d527721cfb3d3797f5a47f37ffdd244711a43edbcddeac",
+      "decision-record.md": "af05f812a9707e94dbe80faf9fa90526de227a7b73ac75e2e42739c8c66a660e",
+      "implementation-summary.md": "3560f8f89f25c3d46a71cd9f1c319a161c3664e01d7c4d5b7f8fb341eb136fac"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

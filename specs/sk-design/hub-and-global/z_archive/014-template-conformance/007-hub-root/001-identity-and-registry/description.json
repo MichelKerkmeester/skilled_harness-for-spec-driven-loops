@@ -1,0 +1,28 @@
+{
+  "level": "2",
+  "specFolder": "sk-design/hub-and-global/z_archive/014-template-conformance/007-hub-root/001-identity-and-registry",
+  "description": "`.opencode/skills/sk-design/ (8 hub-root identity/registry files)` has not been audited against",
+  "keywords": [
+    "opencode",
+    "skills",
+    "sk-design",
+    "hub-root",
+    "identity",
+    "registry",
+    "files",
+    "audited",
+    "against"
+  ],
+  "lastUpdated": "2026-12-31T12:42:31.607Z",
+  "specId": "001",
+  "folderSlug": "identity-and-registry",
+  "parentChain": [
+    "sk-design",
+    "hub-and-global",
+    "z_archive",
+    "014-template-conformance",
+    "007-hub-root"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

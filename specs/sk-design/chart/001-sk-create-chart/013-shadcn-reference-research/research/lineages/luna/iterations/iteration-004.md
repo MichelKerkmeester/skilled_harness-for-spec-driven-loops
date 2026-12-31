@@ -2,7 +2,7 @@
 
 ## What was read
 
-- The frozen local shadcn light and dark chart tokens and their backgrounds: `[SOURCE: specs/sk-design/chart/001-sk-create-chart/008-evilcharts-reference-research/context/evilcharts/src/app/globals.css:54-79]` and `[SOURCE: specs/sk-design/chart/001-sk-create-chart/008-evilcharts-reference-research/context/evilcharts/src/app/globals.css:102-126]`.
+- The frozen local shadcn light and dark chart tokens and their backgrounds: `[SOURCE: specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/008-evilcharts-reference-research/context/evilcharts/src/app/globals.css:54-79]` and `[SOURCE: specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/008-evilcharts-reference-research/context/evilcharts/src/app/globals.css:102-126]`.
 - The standalone surface/ink grounds, palette systems, capacities, and numeric gates: `[SOURCE: .opencode/skills/sk-design/sk-design-chart/assets/color/palettes.json:5-23]`, `[SOURCE: .opencode/skills/sk-design/sk-design-chart/assets/color/palettes.json:58-96]`.
 - The color-system guidance on neutral, ordered, categorical, and gradient roles: `[SOURCE: .opencode/skills/sk-design/sk-design-chart/references/color-system.md:126-166]`.
 
@@ -25,9 +25,9 @@ The shadcn light ramp's adjacent hue gaps were `[147.0, 43.4, 146.1, 16.0]` degr
 
 ## Findings
 
-1. **OBSERVED, high confidence:** Shadcn light has a 16.0° minimum adjacent hue gap, 1.72:1 minimum contrast on its own white ground, and 0.058 minimum simulated deutan separation. The closest light tokens are visibly close in hue/value by this measurement: `[SOURCE: specs/sk-design/chart/001-sk-create-chart/008-evilcharts-reference-research/context/evilcharts/src/app/globals.css:54-79]`.
+1. **OBSERVED, high confidence:** Shadcn light has a 16.0° minimum adjacent hue gap, 1.72:1 minimum contrast on its own white ground, and 0.058 minimum simulated deutan separation. The closest light tokens are visibly close in hue/value by this measurement: `[SOURCE: specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/008-evilcharts-reference-research/context/evilcharts/src/app/globals.css:54-79]`.
 
-2. **OBSERVED, high confidence:** Shadcn dark improves hue separation to a 71.1° minimum and own-ground contrast to 2.92:1, but its minimum simulated protan separation is still 0.084. Its five-token ramp is more distinguishable than its light counterpart, not uniformly robust: `[SOURCE: specs/sk-design/chart/001-sk-create-chart/008-evilcharts-reference-research/context/evilcharts/src/app/globals.css:102-126]`.
+2. **OBSERVED, high confidence:** Shadcn dark improves hue separation to a 71.1° minimum and own-ground contrast to 2.92:1, but its minimum simulated protan separation is still 0.084. Its five-token ramp is more distinguishable than its light counterpart, not uniformly robust: `[SOURCE: specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/008-evilcharts-reference-research/context/evilcharts/src/app/globals.css:102-126]`.
 
 3. **OBSERVED, high confidence:** The standalone categorical system is more cross-hue than shadcn in both themes: 92.9° light and 96.5° dark minimum adjacent hue gaps versus 16.0° and 71.1°. Its own-ground minimum contrast is also higher at 3.37:1 light and 3.38:1 dark. The source palette assigns categorical roles four distinct hues and keeps explicit light/dark values: `[SOURCE: .opencode/skills/sk-design/sk-design-chart/assets/color/palettes.json:70-96]`.
 

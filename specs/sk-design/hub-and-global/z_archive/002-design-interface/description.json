@@ -1,0 +1,30 @@
+{
+  "level": "2",
+  "specFolder": "sk-design/hub-and-global/z_archive/002-design-interface",
+  "description": "The shipped interface mode defines the overall direction for distinctive UI, including visual voice, information architecture, component direction,",
+  "keywords": [
+    "shipped",
+    "interface",
+    "mode",
+    "defines",
+    "overall",
+    "direction",
+    "distinctive",
+    "including",
+    "visual",
+    "voice",
+    "information",
+    "architecture",
+    "component"
+  ],
+  "lastUpdated": "2026-12-31T12:42:31.243Z",
+  "specId": "002",
+  "folderSlug": "design-interface",
+  "parentChain": [
+    "sk-design",
+    "hub-and-global",
+    "z_archive"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

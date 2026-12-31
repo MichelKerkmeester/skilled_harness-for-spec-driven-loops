@@ -14,7 +14,7 @@ the checker?
 - Checker assertion inventory and failure responsibilities: `.opencode/skills/sk-design/sk-design-chart/scripts/README.md:73-131`.
 - Micro-form captures: `tremor-tracker-light.jpg`, `tremor-bar-list-light.jpg`, `tremor-spark-light.jpg`, `tremor-blocks-light.jpg` and `vercel-analytics-light-01.jpg`.
 - Radial and ring captures: `layerchart-light-01.jpg` through `layerchart-light-04.jpg`, `apple-health-light-01.jpg` and `apple-health-light-02.jpg`.
-- Reference descriptions: `specs/sk-design/chart/001-sk-create-chart/020-external-reference-library/library/details/index.md:17-29`.
+- Reference descriptions: `specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library/library/details/index.md:17-29`.
 
 ### What was read
 
@@ -47,24 +47,24 @@ status blocks. Its example includes long runs of green with isolated red and
 amber blocks, a missing-data segment in the larger example and an optional
 hover effect. This is a discrete status-over-time question rather than a
 continuous quantity that should be folded into `calendar-grid` or `daily-line`.
-[SOURCE: specs/sk-design/chart/001-sk-create-chart/020-external-reference-library/library/tremor-tracker-light.jpg]
+[SOURCE: specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library/library/tremor-tracker-light.jpg]
 
 The Tremor bar-list capture places the category name inside each horizontal bar
 and the value at the right edge. It is compact and rank-readable even when the
 labels are path-like words. That differs from the current `bar-rows` geometry,
 which leaves the label outside the bar and uses the bar end as the value
-anchor. [SOURCE: specs/sk-design/chart/001-sk-create-chart/020-external-reference-library/library/tremor-bar-list-light.jpg] [SOURCE: .opencode/skills/sk-design/sk-design-chart/references/catalog.md:49-50]
+anchor. [SOURCE: specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library/library/tremor-bar-list-light.jpg] [SOURCE: .opencode/skills/sk-design/sk-design-chart/references/catalog.md:49-50]
 
 The Tremor spark capture shows line, filled-area and column variants in the
 same small footprint. Its context example pairs a compact line with a primary
 value and a green period delta. Vercel's analytics capture demonstrates the
 same low-height trend role with multiple thin series and a sparse time axis.
-[SOURCE: specs/sk-design/chart/001-sk-create-chart/020-external-reference-library/library/tremor-spark-light.jpg] [SOURCE: specs/sk-design/chart/001-sk-create-chart/020-external-reference-library/library/details/vercel-analytics-light-01.jpg]
+[SOURCE: specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library/library/tremor-spark-light.jpg] [SOURCE: specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library/library/details/vercel-analytics-light-01.jpg]
 
 LayerChart details 01 through 04 show a 70 percent gauge, a partial ring and
 multi-ring progress compositions. The Apple Health captures show a product
 notification and a heart-shaped status icon, not a quantitative ring chart
-whose values can be read as a standalone corpus form. [SOURCE: specs/sk-design/chart/001-sk-create-chart/020-external-reference-library/library/details/layerchart-light-01.jpg] [SOURCE: specs/sk-design/chart/001-sk-create-chart/020-external-reference-library/library/details/layerchart-light-02.jpg] [SOURCE: specs/sk-design/chart/001-sk-create-chart/020-external-reference-library/library/details/layerchart-light-03.jpg] [SOURCE: specs/sk-design/chart/001-sk-create-chart/020-external-reference-library/library/details/layerchart-light-04.jpg] [SOURCE: specs/sk-design/chart/001-sk-create-chart/020-external-reference-library/library/details/apple-health-light-01.jpg] [SOURCE: specs/sk-design/chart/001-sk-create-chart/020-external-reference-library/library/details/apple-health-light-02.jpg]
+whose values can be read as a standalone corpus form. [SOURCE: specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library/library/details/layerchart-light-01.jpg] [SOURCE: specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library/library/details/layerchart-light-02.jpg] [SOURCE: specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library/library/details/layerchart-light-03.jpg] [SOURCE: specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library/library/details/layerchart-light-04.jpg] [SOURCE: specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library/library/details/apple-health-light-01.jpg] [SOURCE: specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library/library/details/apple-health-light-02.jpg]
 
 ### Findings
 
@@ -74,7 +74,7 @@ whose values can be read as a standalone corpus form. [SOURCE: specs/sk-design/c
    questions. The reference library adds compact monitoring and context
    components that are not represented as rows, so the additions should be
    limited to forms with a distinct question or a distinct compact reading
-   contract. [SOURCE: .opencode/skills/sk-design/sk-design-chart/references/catalog.md:42-69,105-118] [SOURCE: specs/sk-design/chart/001-sk-create-chart/020-external-reference-library/library/details/index.md:25-29]
+   contract. [SOURCE: .opencode/skills/sk-design/sk-design-chart/references/catalog.md:42-69,105-118] [SOURCE: specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library/library/details/index.md:25-29]
 
 2. A spark capability earns a place as one question with line, area and bar
    mark variants. The question is a small trend used beside a primary value,
@@ -82,21 +82,21 @@ whose values can be read as a standalone corpus form. [SOURCE: specs/sk-design/c
    as one spark family avoids three catalog rows that differ only in mark
    geometry. If the one-file-per-identity rule requires separate files, the
    files should remain linked variants of one `spark` question rather than
-   independent gaps. [SOURCE: specs/sk-design/chart/001-sk-create-chart/020-external-reference-library/library/tremor-spark-light.jpg] [SOURCE: specs/sk-design/chart/001-sk-create-chart/020-external-reference-library/library/details/vercel-analytics-light-01.jpg] [SOURCE: .opencode/skills/sk-design/sk-design-chart/references/catalog.md:57]
+   independent gaps. [SOURCE: specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library/library/tremor-spark-light.jpg] [SOURCE: specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library/library/details/vercel-analytics-light-01.jpg] [SOURCE: .opencode/skills/sk-design/sk-design-chart/references/catalog.md:57]
 
 3. A tracker earns a place as a discrete status-over-time form. Its equal
    blocks answer whether each period was healthy, missing or exceptional,
    while `daily-line` answers how a numeric reading moved and `calendar-grid`
    answers a year of quantities. A tracker can use the existing categorical
    role and must not introduce a new status palette solely to copy the
-   reference capture. [SOURCE: specs/sk-design/chart/001-sk-create-chart/020-external-reference-library/library/tremor-tracker-light.jpg] [SOURCE: .opencode/skills/sk-design/sk-design-chart/references/catalog.md:57,59] [SOURCE: .opencode/skills/sk-design/sk-design-chart/assets/color/palettes.json:95-103]
+   reference capture. [SOURCE: specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library/library/tremor-tracker-light.jpg] [SOURCE: .opencode/skills/sk-design/sk-design-chart/references/catalog.md:57,59] [SOURCE: .opencode/skills/sk-design/sk-design-chart/assets/color/palettes.json:95-103]
 
 4. A bar-list earns a place as a compact ranked-list variant, but not as a
    new comparison family. In-bar labels and right-edge values make long names
    readable in the compact footprint shown by Tremor. The distinction from
    `bar-rows` is a stable label-placement and density contract, so the
    implementation should share the existing comparison semantics and palette
-   register rather than inventing a new mark family. [SOURCE: specs/sk-design/chart/001-sk-create-chart/020-external-reference-library/library/tremor-bar-list-light.jpg] [SOURCE: .opencode/skills/sk-design/sk-design-chart/references/catalog.md:49-50]
+   register rather than inventing a new mark family. [SOURCE: specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library/library/tremor-bar-list-light.jpg] [SOURCE: .opencode/skills/sk-design/sk-design-chart/references/catalog.md:49-50]
 
 5. KPI delta belongs in card anatomy, not in the chart catalog. Vercel,
    Tremor and Apple foreground a primary value with a period or range before a
@@ -105,7 +105,7 @@ whose values can be read as a standalone corpus form. [SOURCE: specs/sk-design/c
    data-backed. `progress-single` already answers value versus goal and
    `unit-ring` already answers countable part-to-whole, so a generic
    `progress-circle` or `radial-ring` row would duplicate an existing question
-   and add angle-estimation cost. [SOURCE: specs/sk-design/chart/001-sk-create-chart/020-external-reference-library/library/tremor-spark-light.jpg] [SOURCE: specs/sk-design/chart/001-sk-create-chart/020-external-reference-library/library/details/vercel-docs-analytics-light-01.jpg] [SOURCE: specs/sk-design/chart/001-sk-create-chart/020-external-reference-library/library/details/apple-hig-charts-light-07.jpg] [SOURCE: .opencode/skills/sk-design/sk-design-chart/references/catalog.md:53,61,132,139-142]
+   and add angle-estimation cost. [SOURCE: specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library/library/tremor-spark-light.jpg] [SOURCE: specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library/library/details/vercel-docs-analytics-light-01.jpg] [SOURCE: specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library/library/details/apple-hig-charts-light-07.jpg] [SOURCE: .opencode/skills/sk-design/sk-design-chart/references/catalog.md:53,61,132,139-142]
 
 6. The checker should enforce stable shared contracts and leave question-fit
    and visual judgement to each template. Existing assertions can enforce the
@@ -173,7 +173,7 @@ whose values can be read as a standalone corpus form. [SOURCE: specs/sk-design/c
   corpus adopts them.
 - The inspected Apple Health ring imagery is product status art rather than a
   standalone chart reference, so it cannot settle a chart-level radial use
-  case. [SOURCE: specs/sk-design/chart/001-sk-create-chart/020-external-reference-library/library/details/apple-health-light-01.jpg] [SOURCE: specs/sk-design/chart/001-sk-create-chart/020-external-reference-library/library/details/apple-health-light-02.jpg]
+  case. [SOURCE: specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library/library/details/apple-health-light-01.jpg] [SOURCE: specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library/library/details/apple-health-light-02.jpg]
 
 ### Assessment
 
@@ -200,14 +200,14 @@ and scope boundaries.
 ### Ruled-out directions
 
 - Adding `progress-circle` or `radial-ring` as new catalog questions solely from
-  gauge and ring imagery. [SOURCE: specs/sk-design/chart/001-sk-create-chart/020-external-reference-library/library/details/layerchart-light-01.jpg] [SOURCE: .opencode/skills/sk-design/sk-design-chart/references/catalog.md:61,132,139-142]
+  gauge and ring imagery. [SOURCE: specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library/library/details/layerchart-light-01.jpg] [SOURCE: .opencode/skills/sk-design/sk-design-chart/references/catalog.md:61,132,139-142]
 - Treating KPI delta as a sixth universal card part or a standalone chart id.
-  [SOURCE: specs/sk-design/chart/001-sk-create-chart/020-external-reference-library/library/tremor-spark-light.jpg] [SOURCE: .opencode/skills/sk-design/sk-design-chart/references/catalog.md:61]
+  [SOURCE: specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library/library/tremor-spark-light.jpg] [SOURCE: .opencode/skills/sk-design/sk-design-chart/references/catalog.md:61]
 - Adding three unrelated catalog rows for spark line, spark area and spark bar.
-  [SOURCE: specs/sk-design/chart/001-sk-create-chart/020-external-reference-library/library/tremor-spark-light.jpg]
+  [SOURCE: specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library/library/tremor-spark-light.jpg]
 - Replacing the current `bar-rows` comparison semantics with a new palette or
   external implementation merely to reproduce the Tremor bar-list capture.
-  [SOURCE: specs/sk-design/chart/001-sk-create-chart/020-external-reference-library/library/tremor-bar-list-light.jpg] [SOURCE: .opencode/skills/sk-design/sk-design-chart/references/catalog.md:49-50]
+  [SOURCE: specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library/library/tremor-bar-list-light.jpg] [SOURCE: .opencode/skills/sk-design/sk-design-chart/references/catalog.md:49-50]
 - Making the checker judge headline quality, guide density, metric eligibility
   or radial worth. [SOURCE: .opencode/skills/sk-design/sk-design-chart/references/template-contract.md:506-514]
 

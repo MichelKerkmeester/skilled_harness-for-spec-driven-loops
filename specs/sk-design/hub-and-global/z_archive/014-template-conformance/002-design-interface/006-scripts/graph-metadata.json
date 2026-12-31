@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/014-template-conformance/002-design-interface/006-scripts",
+  "spec_folder": "sk-design/hub-and-global/z_archive/014-template-conformance/002-design-interface/006-scripts",
+  "parent_id": "sk-design/hub-and-global/z_archive/014-template-conformance/002-design-interface",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "design-interface scripts conformance",
+      "scripts tests requirement",
+      "missing tests directory",
+      "scripts plan",
+      "scripts tasks",
+      "scripts implementation summary"
+    ],
+    "key_topics": [
+      "design-interface",
+      "scripts",
+      "conformance",
+      "tests",
+      "requirement",
+      "missing",
+      "directory",
+      "plan",
+      "tasks",
+      "implementation",
+      "summary",
+      "holds"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md",
+      "scripts/README.md"
+    ],
+    "entities": [],
+    "causal_summary": "`scripts/` holds `README.md`, three deterministic Python checkers (`baselinerhythmcheck.py`, `contrastcheck.py`, `namingdoccheck.py`), and `fixtures/naming-doc/{compliant.md,violating.md}` used as positive/negative examples for `namingdoccheck.py` itself",
+    "created_at": "2026-07-27T14:56:08.594Z",
+    "last_save_at": "2026-12-31T12:42:33.890Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:6a51a65607cdc808fad3a7e4a3a023be306c022fffc05d2ad293a8b9dcee7732",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "cde818bda4eebb31df82b715b57e8ea99c0c921ed7750b3374cd2b2128a0413e",
+      "plan.md": "1928db7279edc7310313dc0eb204c869a4507314c651b348243b49691b14dd0f",
+      "tasks.md": "d167bd9b8b0d00841c22e60afbabab54ec57975853ae0befd3f13edea893e195",
+      "implementation-summary.md": "9610d3ec000fe5c07f6fe18f5d9a99a986b82f4c2db0fe4bbc79274a1a70b439"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

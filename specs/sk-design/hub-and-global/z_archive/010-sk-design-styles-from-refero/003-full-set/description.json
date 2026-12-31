@@ -1,0 +1,23 @@
+{
+  "level": "1",
+  "specFolder": "sk-design/hub-and-global/z_archive/010-sk-design-styles-from-refero/003-full-set",
+  "description": "The pilot proved the harness on 50 styles and recorded GO",
+  "keywords": [
+    "pilot",
+    "proved",
+    "harness",
+    "styles",
+    "recorded"
+  ],
+  "lastUpdated": "2026-12-31T12:42:31.351Z",
+  "specId": "003",
+  "folderSlug": "full-set",
+  "parentChain": [
+    "sk-design",
+    "hub-and-global",
+    "z_archive",
+    "010-sk-design-styles-from-refero"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

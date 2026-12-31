@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/012-sk-design-program/004-hallmark-design-system/001-surgical-fixes",
+  "spec_folder": "sk-design/hub-and-global/z_archive/012-sk-design-program/004-hallmark-design-system/001-surgical-fixes",
+  "parent_id": "sk-design/hub-and-global/z_archive/012-sk-design-program/004-hallmark-design-system",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "hallmark surgical fixes",
+      "anti-slop audit probes",
+      "hero media contract",
+      "surgical fixes plan",
+      "surgical fixes tasks",
+      "hallmark surgical fixes implemented"
+    ],
+    "key_topics": [
+      "hallmark",
+      "surgical",
+      "anti-slop",
+      "audit",
+      "probes",
+      "hero",
+      "media",
+      "contract",
+      "plan",
+      "tasks",
+      "implemented",
+      "external"
+    ],
+    "importance_tier": "important",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md",
+      ".opencode/skills/sk-design/SKILL.md"
+    ],
+    "entities": [],
+    "causal_summary": "Hallmark (an external, MIT-licensed static-site design skill researched in packet `012-sk-design-program/001-research/004-hallmark-design-skill-research`) encodes several heuristics that sk-design's existing modes currently lack: a disciplined hero/media enrichment gate, an explicit multi-page coherence lock, a broader anti-slop audit probe set with cognitive/perceptual rationale, engineering-verifiable fallback-font layout-shift proof, and a target-derived responsive proof matrix",
+    "created_at": "2026-07-20T09:08:50.381Z",
+    "last_save_at": "2026-12-31T12:42:33.258Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:fcd314d20f6e27183333e21bd746ab76d610773955439b732a8ed104ccd8ab09",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "93fc7c8c4f4f06f9e28815c548a6a0e1442046b5a0208929bf0d18d9b51050f1",
+      "plan.md": "531b65e5c68e7065ed6bec9aeb85257495084f33e160f4406cac7944c9adbdee",
+      "tasks.md": "010918a30f9ef585ababd69b13c2dcd4e4f848d22236c4917a9e9f76ea8610b0",
+      "implementation-summary.md": "509afa7849d730d3402b56cd02bda8bc9d41c56d4bf1eb3f0e8dd2b11c21cb86"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

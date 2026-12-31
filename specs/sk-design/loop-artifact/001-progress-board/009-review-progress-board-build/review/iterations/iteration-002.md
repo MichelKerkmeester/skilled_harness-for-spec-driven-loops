@@ -13,7 +13,7 @@
   - BINDING: convergence=0.1
   - BINDING: mode=review
   - BINDING: dimensions=correctness,security,traceability,maintainability
-  - BINDING: specFolder=specs/sk-design/loop-artifact/001-progress-board/009-review-progress-board-build
+  - BINDING: specFolder=specs/system-speckit/spec-folder-tooling/008-progress-board/009-review-progress-board-build
 - Operator focus addressed: only the progress board build files (all new in the build commits, plus the modified `loop.cjs` and `detached-driver.cjs` hunks) were reviewed; every security direction below was checked for a failure reachable in normal use, and no finding was filed without a reachable failure. No scratch reproduction was needed because no candidate defect survived the read.
 
 ## Files Reviewed
@@ -27,7 +27,7 @@
 - `.skilled/skills/system-deep-loop/deep-loop/scripts/detached-driver.cjs:236-245` (changed wake-prompt lines)
 - `.skilled/skills/sk-design/sk-design-loop-artifact/assets/system/shell.html:1-23`, `parts/frame.html:45-64`, `parts/panel.html:25-64`, `assets/notes.schema.json:1-110`
 - `.skilled/skills/sk-design/sk-design-loop-artifact/scripts/tests/guard.test.cjs:150-205,280-330`, `scripts/tests/board.test.cjs:784-900,1097-1240`
-- Contract context: `specs/sk-design/loop-artifact/001-progress-board/003-generator/spec.md:113-121`, `001-plan-and-page-design/plan.md:165-190`, and feature-catalog `pages/privacy-scan.md`, `pages/live-page-and-address.md`, `pages/page-names-and-ignored-files.md`, `board-basics/ask-and-store-the-answer.md`
+- Contract context: `specs/system-speckit/spec-folder-tooling/008-progress-board/003-generator/spec.md:113-121`, `001-plan-and-page-design/plan.md:165-190`, and feature-catalog `pages/privacy-scan.md`, `pages/live-page-and-address.md`, `pages/page-names-and-ignored-files.md`, `board-basics/ask-and-store-the-answer.md`
 - All reads were read-only; nothing in the review target or product source was modified.
 
 ## Findings - New

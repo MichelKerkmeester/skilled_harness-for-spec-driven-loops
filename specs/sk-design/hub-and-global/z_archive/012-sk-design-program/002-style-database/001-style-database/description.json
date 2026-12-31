@@ -1,0 +1,33 @@
+{
+  "level": "2",
+  "specFolder": "sk-design/hub-and-global/z_archive/012-sk-design-program/002-style-database/001-style-database",
+  "description": "The 1,290-style library (`.opencode/skills/sk-design/styles/`) is served by a file-walking retrieval engine (`styles/engine`) whose read path rebuilds",
+  "keywords": [
+    "290-style",
+    "library",
+    "opencode",
+    "skills",
+    "sk-design",
+    "styles",
+    "served",
+    "file-walking",
+    "retrieval",
+    "engine",
+    "whose",
+    "read",
+    "path",
+    "rebuilds"
+  ],
+  "lastUpdated": "2026-12-31T12:42:31.394Z",
+  "specId": "001",
+  "folderSlug": "style-database",
+  "parentChain": [
+    "sk-design",
+    "hub-and-global",
+    "z_archive",
+    "012-sk-design-program",
+    "002-style-database"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

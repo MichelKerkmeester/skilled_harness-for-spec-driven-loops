@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/014-template-conformance/002-design-interface/001-packet-root",
+  "spec_folder": "sk-design/hub-and-global/z_archive/014-template-conformance/002-design-interface/001-packet-root",
+  "parent_id": "sk-design/hub-and-global/z_archive/014-template-conformance/002-design-interface",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "design-interface SKILL.md conformance",
+      "design-interface README conformance",
+      "packet root template audit",
+      "packet root plan",
+      "SKILL.md conformance plan",
+      "packet root tasks",
+      "packet root implementation summary"
+    ],
+    "key_topics": [
+      "design-interface",
+      "skill",
+      "conformance",
+      "readme",
+      "packet",
+      "root",
+      "template",
+      "audit",
+      "plan",
+      "tasks",
+      "implementation",
+      "summary"
+    ],
+    "importance_tier": "normal",
+    "status": "planned",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "entities": [],
+    "causal_summary": "The `design-interface` packet root has `SKILL.md` (345 lines, 4,336 words per `wc -w`, 36,702 bytes) and `README.md` (202 lines, 2,260 words, 16,826 bytes)",
+    "created_at": "2026-07-27T14:56:07.692Z",
+    "last_save_at": "2026-12-31T12:42:33.850Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:7e93e24a53cf215bf3dcac447d2d9c5187f0660bd272cd478d465be154dc630b",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "c83aef0bc2fee3179b7e300f9f9854d0041231c63f70c4d957c5fad04956ec8e",
+      "plan.md": "e2dd52d44a9a0c0ce63da0b4cc2466555a944152e0b454aa060b69d18cec3f28",
+      "tasks.md": "b635e207d41a7dbd3121cde9a18953fe5b2b5776b0514cdaba56ead4e67c3d86",
+      "implementation-summary.md": "0cde247208616a87ac0730246ebf62b4ba7f1c1fc798959688cefbc18e966677"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/027-comprehensive-deep-review",
+  "spec_folder": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/027-comprehensive-deep-review",
+  "parent_id": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "sk-design comprehensive review",
+      "sk-design 20 iteration review",
+      "sk-design bug sweep",
+      "sk-design comprehensive review plan",
+      "sk-design comprehensive review tasks",
+      "sk-design comprehensive review implementation summary"
+    ],
+    "key_topics": [
+      "sk-design",
+      "comprehensive",
+      "review",
+      "iteration",
+      "bug",
+      "sweep",
+      "plan",
+      "tasks",
+      "implementation",
+      "summary",
+      "009-sk-design-claude-parity",
+      "packet"
+    ],
+    "importance_tier": "important",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md",
+      ".opencode/skills/sk-design/SKILL.md",
+      ".opencode/skills/system-deep-loop/runtime/lib/deep-loop/executor-audit.ts",
+      ".opencode/skills/sk-doc/scripts/package_skill.py",
+      ".opencode/commands/doctor/scripts/parent-skill-check.cjs",
+      ".opencode/skills/sk-design/mode-registry.json"
+    ],
+    "entities": [],
+    "causal_summary": "The `009-sk-design-claude-parity` packet built sk-design to Claude-parity and was closed complete on 2026-07-06, with its own 10-iteration review covering only the spec-folder documentation of packet 009 itself (`009/review/`, status complete, 8 P1 findings recommending a `010-...-remediation` follow-up)",
+    "created_at": "2026-07-09T05:17:37.332Z",
+    "last_save_at": "2026-12-31T12:42:32.682Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:372066cf3dd79ea18380cba63f94f801a64c989ca1acd4e5bef3175a7f2f5496",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "3a4e735f7019011a530cc90056c3c7a0772cb8057b3cc4e40dbfda3be9eb5e62",
+      "plan.md": "89ba05a742e4269079ea9b224c6713bab3983f3bfc8cf16d9362a8372dd992ad",
+      "tasks.md": "e52775bb137778b2d354b1b66833ade36a391a24bddb727b9482dc77ba499f1b",
+      "implementation-summary.md": "4933cda4a0ff29adb96f159c4c513116f5b7b6f52e720183a429a00cb4df3bb4"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

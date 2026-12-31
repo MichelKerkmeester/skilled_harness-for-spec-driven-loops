@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/016-deprecate-sk-design-interface/003-standalone-rewire-and-metadata",
+  "spec_folder": "sk-design/hub-and-global/z_archive/016-deprecate-sk-design-interface/003-standalone-rewire-and-metadata",
+  "parent_id": "sk-design/hub-and-global/z_archive/016-deprecate-sk-design-interface",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "rewire standalone md-generator",
+      "standalone skill metadata",
+      "rewire standalone plan",
+      "rewire standalone tasks",
+      "rewire standalone summary"
+    ],
+    "key_topics": [
+      "rewire",
+      "standalone",
+      "md-generator",
+      "skill",
+      "metadata",
+      "plan",
+      "tasks",
+      "summary",
+      "phase",
+      "repairs",
+      "code",
+      "paths"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "entities": [],
+    "causal_summary": "Phase 003 repairs the code paths broken by the 002 move, authors the standalone-root metadata (graph-metadata + leaf-manifest.config, generated leaf-manifest + leaf-aliases), and proves the skill functional (173/173 backend tests, styles engine resolves, Class-S contract passes).",
+    "created_at": "2026-08-19T05:52:32.952Z",
+    "last_save_at": "2026-12-31T12:42:34.300Z",
+    "save_lineage": "same_pass",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:3366469d903ba58453e56e4d577d878200c8c31f4689d1ffad38a230a882d10e",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "d25ca93bfe7d431310b4f6c34b027454adf2126f3de6e3120172351b49fbb7b2",
+      "plan.md": "550d3b8602021af5fe82ceae4df879d8e5f2af178b5a184e8d3d45fff7b556a8",
+      "tasks.md": "26a203ad9362c6bbbc3b770dd9a1667e4660dcc431a3836159b7e1e00d86b822",
+      "implementation-summary.md": "53a34e731f14b0845efc257fc331637ceced402f67885c075e783b17e319825f"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

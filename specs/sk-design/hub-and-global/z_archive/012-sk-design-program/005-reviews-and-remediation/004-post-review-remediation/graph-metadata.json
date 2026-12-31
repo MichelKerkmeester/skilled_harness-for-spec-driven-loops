@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/012-sk-design-program/005-reviews-and-remediation/004-post-review-remediation",
+  "spec_folder": "sk-design/hub-and-global/z_archive/012-sk-design-program/005-reviews-and-remediation/004-post-review-remediation",
+  "parent_id": "sk-design/hub-and-global/z_archive/012-sk-design-program/005-reviews-and-remediation",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "post review remediation stale db engine paths",
+      "017 review findings fix playbook readme phase-map",
+      "graph-metadata key_files pointer restructure remediation",
+      "post review remediation plan",
+      "fix stale db engine paths plan",
+      "017 findings remediation approach",
+      "post review remediation tasks",
+      "stale db engine path fix tasks",
+      "017 findings remediation ledger",
+      "post review remediation summary",
+      "stale db engine path fix done",
+      "017 findings remediation p1-006 refuted"
+    ],
+    "key_topics": [
+      "post",
+      "review",
+      "remediation",
+      "stale",
+      "engine",
+      "paths",
+      "findings",
+      "playbook",
+      "readme",
+      "phase-map",
+      "graph-metadata",
+      "pointer"
+    ],
+    "importance_tier": "important",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "entities": [],
+    "causal_summary": "Remediate the verified findings from the 017 GPT-5.6-SOL review: fix stale _db/_engine path references in the styles playbook, the database README, the 015 parent phase-map, and the graph-metadata key_files pointers left behind by the 005 restructure. Documentation/metadata only; no shipped code behavior changes.",
+    "created_at": "2026-07-21T18:23:49.821Z",
+    "last_save_at": "2026-12-31T12:42:33.702Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:c335a8e9481e1b6e48578916845ae08b3b28c0accfc0ae989a3e65e1cb405b1c",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "88eb6a54cefa56a66774be351954b102f8308e59688a9a427ee824bff6afe442",
+      "plan.md": "48b694f390f8fc6557b919819c4695cd5d64425091c6028f125041ccf662ed9b",
+      "tasks.md": "206b8a57ad9c4c9ed2995441ab86ea8404383c2a13a56392c9816554e0bfb1e4",
+      "implementation-summary.md": "41ed879c50f299a5c95598f1c05f43d68b6d517e590ced5f57d9288593fcf3c5"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

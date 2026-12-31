@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/012-sk-design-program/008-remediation-closeout",
+  "spec_folder": "sk-design/hub-and-global/z_archive/012-sk-design-program/008-remediation-closeout",
+  "parent_id": "sk-design/hub-and-global/z_archive/012-sk-design-program",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "sk-design remediation closeout",
+      "styles sha256 verification",
+      "design benchmark regeneration",
+      "generate-description level bug",
+      "sk-design remediation closeout plan",
+      "styles sha256 verification plan",
+      "sk-design remediation closeout tasks",
+      "styles sha256 verification tasks",
+      "sk-design remediation closeout summary",
+      "styles sha256 verification summary"
+    ],
+    "key_topics": [
+      "sk-design",
+      "remediation",
+      "closeout",
+      "styles",
+      "sha256",
+      "verification",
+      "design",
+      "benchmark",
+      "regeneration",
+      "generate-description",
+      "level",
+      "bug"
+    ],
+    "importance_tier": "important",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "entities": [],
+    "causal_summary": "`007-consolidation-remediation` shipped nine fixes and reached a full green gate set, but it explicitly recorded five items as deferred rather than dropped: two verification gates were never run (styles SHA-256 equality, the design benchmark), one validator warning on the sibling `006` packet was never diagnosed, and one capability decision (AI-tell fixture restoration) was left for the operator",
+    "created_at": "2026-07-27T08:54:36.515Z",
+    "last_save_at": "2026-12-31T12:42:33.795Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:b2856ee56dc191b0f974087663cce73a41504cffe909e5de2eed9d460cd0f188",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "32382d33a7c5cdb6613af1351af50736f9cfc4be94c7afbc4232a9afb386ccb3",
+      "plan.md": "ca4cceef7d0160484c62c61b8ba4aef276f892731116405007b53b3709f5e48e",
+      "tasks.md": "3de266bb33bc9ae5194b503ac94be75fb7634c7cff6894e638142f5a39cffd16",
+      "implementation-summary.md": "3809e540abee254d6961b3a8efac0026c279cba351d80d5a9869b20f6c0d1111"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

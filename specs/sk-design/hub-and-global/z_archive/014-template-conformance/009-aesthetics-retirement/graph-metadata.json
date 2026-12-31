@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/014-template-conformance/009-aesthetics-retirement",
+  "spec_folder": "sk-design/hub-and-global/z_archive/014-template-conformance/009-aesthetics-retirement",
+  "parent_id": "sk-design/hub-and-global/z_archive/014-template-conformance",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "aesthetics retirement",
+      "mode aesthetic lane removal",
+      "design-interface aesthetics folder",
+      "aesthetic argument lane",
+      "aesthetics retirement plan",
+      "mode aesthetic lane removal plan",
+      "design-interface aesthetics folder plan",
+      "aesthetics retirement tasks",
+      "mode aesthetic lane removal tasks",
+      "design-interface aesthetics folder tasks",
+      "aesthetics retirement implementation summary",
+      "mode aesthetic lane removal summary"
+    ],
+    "key_topics": [
+      "aesthetics",
+      "retirement",
+      "mode",
+      "aesthetic",
+      "lane",
+      "removal",
+      "design-interface",
+      "folder",
+      "argument",
+      "plan",
+      "tasks",
+      "implementation"
+    ],
+    "importance_tier": "important",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md",
+      ".opencode/skills/sk-design/command-metadata.json",
+      ".opencode/skills/sk-design/hub-router.json",
+      ".opencode/skills/sk-design/leaf-manifest.json"
+    ],
+    "entities": [],
+    "causal_summary": "`design-interface/references/aesthetics/` holds 5 hand-written look descriptions (`minimalist.md`, `brutalist.md`, `soft.md`, `apple-bento.md`, `README.md`, ~290 lines total) and a paired `--mode aesthetic` argument lane wired through `SKILL.md`'s `AESTHETICS` intent, `command-metadata.json`'s task-lane table, `commands/interface/design.md`'s lane row and `argument-hint`, its 2 YAML assets, and `hub-router.json`'s vocabulary",
+    "created_at": "2026-07-27T16:52:20.774Z",
+    "last_save_at": "2026-12-31T12:42:34.218Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:4a586b65e6ae95ff2a61f375486bc2c64fb7b846e9d1469c65dd431869578183",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "1a79e6bbb2335ceba9e3eded6c3f194f740284b05dc5c1297be5b169e91d909d",
+      "plan.md": "b8bb44a46c2364d3d9cba2d426fa37af132e1ddb6bfead43a687f055c77564a3",
+      "tasks.md": "88e5e06b31a2c06aab54e8edcefd1065c02fcda871d199c82e8f64a90d53e071",
+      "implementation-summary.md": "1efe9b18d79df80941f1bc17fdd4a90071bc1834a33fd94655c104e98d2a226c"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

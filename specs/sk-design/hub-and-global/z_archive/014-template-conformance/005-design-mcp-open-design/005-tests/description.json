@@ -1,0 +1,26 @@
+{
+  "level": "2",
+  "specFolder": "sk-design/hub-and-global/z_archive/014-template-conformance/005-design-mcp-open-design/005-tests",
+  "description": "`.opencode/skills/sk-design/design-mcp-open-design/tests/` has not been audited against",
+  "keywords": [
+    "opencode",
+    "skills",
+    "sk-design",
+    "design-mcp-open-design",
+    "tests",
+    "audited",
+    "against"
+  ],
+  "lastUpdated": "2026-12-31T12:42:31.528Z",
+  "specId": "005",
+  "folderSlug": "tests",
+  "parentChain": [
+    "sk-design",
+    "hub-and-global",
+    "z_archive",
+    "014-template-conformance",
+    "005-design-mcp-open-design"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

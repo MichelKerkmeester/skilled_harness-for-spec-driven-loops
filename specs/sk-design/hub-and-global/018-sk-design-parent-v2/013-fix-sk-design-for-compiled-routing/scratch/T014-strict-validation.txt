@@ -1,7 +1,7 @@
 
 Spec Folder Validation v3.0.0
 
-  Folder: /Users/michelkerkmeester/MEGA/Development/Code_Environment/Public/specs/sk-design/hub-and-global/018-sk-design-parent-v2/013-fix-sk-design-for-compiled-routing
+  Folder: /Users/michelkerkmeester/MEGA/Development/Code_Environment/Public/specs/sk-design/018-sk-design-parent-v2/013-fix-sk-design-for-compiled-routing
   Level:  3
   Engine: orchestrator
 
@@ -32,7 +32,7 @@ Spec Folder Validation v3.0.0
 + GRAPH_METADATA_CHILD_DRIFT: children_ids matches the on-disk phase children
 + GRAPH_METADATA_CHILD_IDENTITY: children_ids entries all carry the packet's own identity
 + GRAPH_METADATA_SHAPE: graph-metadata.json shape validation passed
-+ METADATA_DISK_PATH_CONSISTENCY: Generated metadata paths match on-disk folder: sk-design/hub-and-global/018-sk-design-parent-v2/013-fix-sk-design-for-compiled-routing
++ METADATA_DISK_PATH_CONSISTENCY: Generated metadata paths match on-disk folder: sk-design/018-sk-design-parent-v2/013-fix-sk-design-for-compiled-routing
 + DESCRIPTION_SHAPE: description.json shape validation passed
 + NORMALIZER_LINT: No local normalizeScope*/getOptionalString declarations found outside allowed files
 + SPEC_DOC_INTEGRITY: Spec doc references, metadata, and handover targets resolve cleanly

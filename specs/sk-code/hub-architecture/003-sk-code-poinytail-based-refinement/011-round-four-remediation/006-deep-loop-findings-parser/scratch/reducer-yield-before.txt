@@ -3,8 +3,8 @@ specs/mcp/mcp-tooling/z_archive/013-mcp-obsidian/025-plugin-coverage-review/revi
 specs/mcp/mcp-tooling/z_archive/013-mcp-obsidian/025-plugin-coverage-review/review/lineages/luna-max-cycle2-CONDITIONAL open 8 -> 4, resolved 0 -> 0
 specs/sk-code/z_archive/006-sk-code-skilled-merger/review open 9 -> 5, resolved 0 -> 0
 specs/sk-communication/006-sk-communication-clarity/review/program-review/lineages/sonnet5-xhigh open 18 -> 12, resolved 0 -> 0
-specs/sk-design/chart/002-chart-review/review/lineages/deepseek open 32 -> 22, resolved 0 -> 0
-specs/sk-design/diagram/002-diagram-review/review/lineages/deepseek open 37 -> 30, resolved 0 -> 0
+specs/sk-design/020-chart-and-diagram-review/001-chart-review/review/lineages/deepseek open 32 -> 22, resolved 0 -> 0
+specs/sk-design/020-chart-and-diagram-review/002-diagram-review/review/lineages/deepseek open 37 -> 30, resolved 0 -> 0
 specs/sk-design/z_archive/012-sk-design-program/005-reviews-and-remediation/002-session-shipped-work-review/review/lineages/deepseek-v4-pro-high open 18 -> 13, resolved 0 -> 0
 specs/sk-doc/062-doc-validation-off-switches/review/lineages/deepseek open 10 -> 6, resolved 0 -> 0
 specs/sk-doc/z_archive/018-benchmark-authoring-and-validation-fixes/review/lineages/gpt56-sol-medium open 12 -> 8, resolved 0 -> 0

@@ -1,0 +1,29 @@
+{
+  "level": "2",
+  "specFolder": "sk-design/hub-and-global/z_archive/014-template-conformance/003-design-motion/005-corpus",
+  "description": "`corpus/` has no authored sk-doc template — it holds `README.md`, `motion-evidence.mjs`, and `tests/` (`README.md`, `fixtures.mjs`,",
+  "keywords": [
+    "corpus",
+    "authored",
+    "sk-doc",
+    "template",
+    "holds",
+    "readme",
+    "motion-evidence",
+    "mjs",
+    "tests",
+    "fixtures"
+  ],
+  "lastUpdated": "2026-12-31T12:42:31.493Z",
+  "specId": "005",
+  "folderSlug": "corpus",
+  "parentChain": [
+    "sk-design",
+    "hub-and-global",
+    "z_archive",
+    "014-template-conformance",
+    "003-design-motion"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

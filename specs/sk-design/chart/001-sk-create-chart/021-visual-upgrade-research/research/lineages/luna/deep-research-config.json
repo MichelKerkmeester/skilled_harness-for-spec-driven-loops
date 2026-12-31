@@ -13,7 +13,7 @@
   "maxToolCallsPerIteration": 12,
   "maxMinutesPerIteration": 10,
   "progressiveSynthesis": true,
-  "specFolder": "specs/sk-design/chart/001-sk-create-chart/021-visual-upgrade-research",
+  "specFolder": "specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/021-visual-upgrade-research",
   "createdAt": "2026-09-08T15:46:27Z",
   "status": "initialized",
   "executionMode": "auto",

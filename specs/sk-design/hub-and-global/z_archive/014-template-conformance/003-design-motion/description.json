@@ -1,0 +1,32 @@
+{
+  "level": "2",
+  "specFolder": "sk-design/hub-and-global/z_archive/014-template-conformance/003-design-motion",
+  "description": "`design-motion` is the smallest and cleanest sk-design mode (19 dirs, 39 files), but a sample pass already found real conformance gaps in",
+  "keywords": [
+    "design-motion",
+    "smallest",
+    "cleanest",
+    "sk-design",
+    "mode",
+    "dirs",
+    "files",
+    "sample",
+    "pass",
+    "already",
+    "found",
+    "real",
+    "conformance",
+    "gaps"
+  ],
+  "lastUpdated": "2026-12-31T12:42:31.499Z",
+  "specId": "003",
+  "folderSlug": "design-motion",
+  "parentChain": [
+    "sk-design",
+    "hub-and-global",
+    "z_archive",
+    "014-template-conformance"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

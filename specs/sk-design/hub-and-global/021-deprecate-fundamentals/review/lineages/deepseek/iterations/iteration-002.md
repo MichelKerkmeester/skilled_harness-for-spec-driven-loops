@@ -15,13 +15,13 @@ accuracy parts are carried to iterations 3 and 5.
 
 ## Files Reviewed
 
-- `specs/sk-design/hub-and-global/021-deprecate-fundamentals/spec.md:117-136` (phase map and handoff criteria)
-- `specs/sk-design/hub-and-global/021-deprecate-fundamentals/001-frontend-upgrade/acceptance-criteria.md:54-77`
-- `specs/sk-design/hub-and-global/021-deprecate-fundamentals/001-frontend-upgrade/implementation-summary.md:45-90`
-- `specs/sk-design/hub-and-global/021-deprecate-fundamentals/002-retire-fundamentals/acceptance-criteria.md:54-77`
-- `specs/sk-design/hub-and-global/021-deprecate-fundamentals/002-retire-fundamentals/implementation-summary.md:55-75`
-- `specs/sk-design/hub-and-global/021-deprecate-fundamentals/003-chart-research-cleanup/acceptance-criteria.md:50-62`
-- `specs/sk-design/hub-and-global/021-deprecate-fundamentals/003-chart-research-cleanup/implementation-summary.md:55-90`
+- `specs/sk-design/021-deprecate-fundamentals/spec.md:117-136` (phase map and handoff criteria)
+- `specs/sk-design/021-deprecate-fundamentals/001-frontend-upgrade/acceptance-criteria.md:54-77`
+- `specs/sk-design/021-deprecate-fundamentals/001-frontend-upgrade/implementation-summary.md:45-90`
+- `specs/sk-design/021-deprecate-fundamentals/002-retire-fundamentals/acceptance-criteria.md:54-77`
+- `specs/sk-design/021-deprecate-fundamentals/002-retire-fundamentals/implementation-summary.md:55-75`
+- `specs/sk-design/021-deprecate-fundamentals/003-chart-research-cleanup/acceptance-criteria.md:50-62`
+- `specs/sk-design/021-deprecate-fundamentals/003-chart-research-cleanup/implementation-summary.md:55-90`
 - the five new changelogs and the four chart references' rule groups
 
 Command evidence used:
@@ -49,7 +49,7 @@ mapping.
 
 ### P2 Findings
 
-3. **Phase 2's changed-file table names a file that never changed** -- `specs/sk-design/hub-and-global/021-deprecate-fundamentals/002-retire-fundamentals/implementation-summary.md:75` -- The row says `.skilled/skills/mcp-tooling/mcp-figma/manual-testing-playbook/figma-to-code/node-to-token-markup.md` was modified to point at the frontend reference. The file is byte-identical to baseline `10474a9567` and contains no fundamentals or frontend reference at all.
+3. **Phase 2's changed-file table names a file that never changed** -- `specs/sk-design/021-deprecate-fundamentals/002-retire-fundamentals/implementation-summary.md:75` -- The row says `.skilled/skills/mcp-tooling/mcp-figma/manual-testing-playbook/figma-to-code/node-to-token-markup.md` was modified to point at the frontend reference. The file is byte-identical to baseline `10474a9567` and contains no fundamentals or frontend reference at all.
    Case: a reviewer or a future phase uses the table as the audit trail for the repoint, trusts
    that this scenario was updated, and skips it. `git diff 10474a9567 --stat -- <path>` prints
    nothing, while `grep -n 'fundamentals|web-visual-values'` on the file prints no line.
@@ -59,7 +59,7 @@ mapping.
    Affected surface hints: ["phase 2 implementation summary", "mcp-figma playbook audit"]
    Recommendation: drop the row, or update the scenario if the intended repoint is still needed.
 
-4. **Phase 1's routing criterion mixes a five-prompt baseline with an eight-prompt replay** -- `specs/sk-design/hub-and-global/021-deprecate-fundamentals/001-frontend-upgrade/acceptance-criteria.md:62` -- AC-005 says "Given the five baseline value prompts ... each one routes to sk-code-frontend", but its verification cell says the replay routes "all eight value, review and motion prompts". The row records a `Met` status without naming which prompt set was replayed.
+4. **Phase 1's routing criterion mixes a five-prompt baseline with an eight-prompt replay** -- `specs/sk-design/021-deprecate-fundamentals/001-frontend-upgrade/acceptance-criteria.md:62` -- AC-005 says "Given the five baseline value prompts ... each one routes to sk-code-frontend", but its verification cell says the replay routes "all eight value, review and motion prompts". The row records a `Met` status without naming which prompt set was replayed.
    Case: a later reader repeats the gate with the five baseline prompts and cannot tell whether
    the three extra prompts are a requirement, a sample, or the real contract. The phase summary
    separately says "all eight", so the two documents disagree on the scope of the same evidence.
@@ -86,7 +86,7 @@ mapping.
   rerun. The review therefore checks the recorded evidence's specificity and cross-document
   agreement, and does not claim the gate was re-observed. That is the same standard the packet's
   own "Known Limitations" rows use.
-- `specs/sk-design/hub-and-global/021-deprecate-fundamentals/` is untracked in this worktree, so git cannot show
+- `specs/sk-design/021-deprecate-fundamentals/` is untracked in this worktree, so git cannot show
   an intra-packet delta. Baseline comparison is against `10474a9567` for the repo files and
   against the packet's own text for the untracked docs.
 - The phase-2 file table's folder row shows as "not changed" in `git status` only because git

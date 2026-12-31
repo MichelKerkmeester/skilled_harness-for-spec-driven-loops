@@ -1,0 +1,26 @@
+{
+  "level": "3",
+  "specFolder": "sk-design/hub-and-global/z_archive/017-design-skill",
+  "description": "Root packet for the sk-design authoring skill and the surfaces that route to it, phased by delivery.",
+  "keywords": [
+    "root",
+    "packet",
+    "sk-design",
+    "authoring",
+    "skill",
+    "surfaces",
+    "route",
+    "phased",
+    "delivery"
+  ],
+  "lastUpdated": "2026-12-30T17:16:59.513Z",
+  "specId": "017",
+  "folderSlug": "design-skill",
+  "parentChain": [
+    "sk-design",
+    "hub-and-global",
+    "z_archive"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

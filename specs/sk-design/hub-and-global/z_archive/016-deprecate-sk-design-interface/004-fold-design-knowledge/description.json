@@ -1,0 +1,36 @@
+{
+  "level": "1",
+  "specFolder": "sk-design/hub-and-global/z_archive/016-deprecate-sk-design-interface/004-fold-design-knowledge",
+  "description": "Phase 004 distills a condensed general design-knowledge layer (Brand-vs-Product register, anti-slop principles, cognitive and numeric design laws,",
+  "keywords": [
+    "phase",
+    "distills",
+    "condensed",
+    "general",
+    "design-knowledge",
+    "layer",
+    "brand-vs-product",
+    "register",
+    "anti-slop",
+    "principles",
+    "cognitive",
+    "numeric",
+    "design",
+    "laws"
+  ],
+  "lastUpdated": "2026-12-31T12:42:31.713Z",
+  "specId": "004",
+  "folderSlug": "fold-design-knowledge",
+  "parentChain": [
+    "sk-design",
+    "hub-and-global",
+    "z_archive",
+    "016-deprecate-sk-design-interface"
+  ],
+  "memorySequence": 3,
+  "memoryNameHistory": [
+    "19-08-26_07-07__next-steps.md",
+    "19-08-26_07-09__next-steps.md",
+    "19-08-26_07-10__next-steps.md"
+  ]
+}

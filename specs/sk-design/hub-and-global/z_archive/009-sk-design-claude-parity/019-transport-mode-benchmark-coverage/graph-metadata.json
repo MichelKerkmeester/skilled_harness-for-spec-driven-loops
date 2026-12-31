@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/019-transport-mode-benchmark-coverage",
+  "spec_folder": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/019-transport-mode-benchmark-coverage",
+  "parent_id": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "transport mode benchmark coverage",
+      "phase 019 sk-design",
+      "sk-design re-benchmark after transport integration",
+      "MR-007 open design routing",
+      "phase 019 plan",
+      "transport mode benchmark plan",
+      "tasks",
+      "phase 019 tasks",
+      "implementation",
+      "summary",
+      "phase 019 implementation summary",
+      "transport mode benchmark coverage summary"
+    ],
+    "key_topics": [
+      "transport",
+      "mode",
+      "benchmark",
+      "coverage",
+      "phase",
+      "sk-design",
+      "re-benchmark",
+      "integration",
+      "mr-007",
+      "open",
+      "design",
+      "routing"
+    ],
+    "importance_tier": "high",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md",
+      ".opencode/skills/sk-design/README.md",
+      ".opencode/skills/sk-design/description.json",
+      ".opencode/skills/sk-design/graph-metadata.json"
+    ],
+    "entities": [],
+    "causal_summary": "Phase 018 integrated `design-mcp-open-design` as a registered `packetKind: \"transport\"` mode in sk-design's registries, but the hub's `manualtestingplaybook` (the corpus the skill-benchmark harness scores against) still only exercised the five original design-judgment modes — it had zero scenarios naming the new mode",
+    "created_at": "2026-07-07T08:32:09.549Z",
+    "last_save_at": "2026-12-31T12:42:32.484Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:cffefa8ff3242158b06ae1fbc7c1e771eb017a8e38ad1bc07020d826b9cb9fe5",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "2537e773db207c8ea2478e700e320a48efb442137f70aba1fe904a91713bb0bc",
+      "plan.md": "d9e8ee7310d910229ff2529ced5a7074702d4b2b81f6cc40942646bb625e1b5d",
+      "tasks.md": "6e8c0013c8703e8be32a321e565741cfa180659b1f7c86c1cb5c798d46158615",
+      "implementation-summary.md": "c1672f72facba71edea024841332f763c763696767c5c88491aa17b02e18b0b3"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

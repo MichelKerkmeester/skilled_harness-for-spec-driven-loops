@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/014-template-conformance/006-shared/008-evidence-envelopes",
+  "spec_folder": "sk-design/hub-and-global/z_archive/014-template-conformance/006-shared/008-evidence-envelopes",
+  "parent_id": "sk-design/hub-and-global/z_archive/014-template-conformance/006-shared",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "sk-design shared evidence-envelopes conformance",
+      "template conformance audit",
+      "plan",
+      "tasks"
+    ],
+    "key_topics": [
+      "sk-design",
+      "shared",
+      "evidence-envelopes",
+      "conformance",
+      "template",
+      "audit",
+      "plan",
+      "tasks",
+      "opencode",
+      "skills",
+      "audited",
+      "against"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "entities": [],
+    "causal_summary": "`.opencode/skills/sk-design/shared/evidence-envelopes/` has not been audited against `.opencode/skills/sk-doc/create-skill/references/shared/overview.md directory rules + packageskill.py file-type gates (no authored evidence-envelopes/ template; bespoke shared subdir)`",
+    "created_at": "2026-07-27T14:59:53.472Z",
+    "last_save_at": "2026-12-31T12:42:34.153Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:369b5f1aa977275705cea991e6d31f005363f09e62bb00743068513fff7a43e2",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "b4e19562c5413e75120aeaeafe848dcfad01353f0857318a6ea77f0a7ba4f95e",
+      "plan.md": "5ebab0003956d8cdd32c6c1e684e3644b06d9bde76e7cb3b4fe79e29b90b8b26",
+      "tasks.md": "895d613ce88e6f4a5e37e3baaf9281c70d44f1c077c80f0168d76d29f978db01",
+      "implementation-summary.md": "52a004b37b8091f5e198b92adc19e6b123f6cacd5b8ed8176efa4e9c4b4b991c"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

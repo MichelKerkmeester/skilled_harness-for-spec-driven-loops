@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/014-template-conformance/002-design-interface/005-corpus",
+  "spec_folder": "sk-design/hub-and-global/z_archive/014-template-conformance/002-design-interface/005-corpus",
+  "parent_id": "sk-design/hub-and-global/z_archive/014-template-conformance/002-design-interface",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "design-interface corpus conformance",
+      "corpus directory audit",
+      "corpus plan",
+      "corpus tasks",
+      "corpus implementation summary"
+    ],
+    "key_topics": [
+      "design-interface",
+      "corpus",
+      "conformance",
+      "directory",
+      "audit",
+      "plan",
+      "tasks",
+      "implementation",
+      "summary",
+      "one",
+      "three",
+      "canonical"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md",
+      "tests/README.md",
+      "scripts/README.md"
+    ],
+    "entities": [],
+    "causal_summary": "`corpus/` is not one of the three canonical bundled-resource categories (`scripts/`, `references/`, `assets/`) documented in `create-skill/references/shared/overview.md` §2, so no authored template governs it directly",
+    "created_at": "2026-07-27T14:56:08.426Z",
+    "last_save_at": "2026-12-31T12:42:33.880Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:77e1da6c7cb1a23dd3b5048ef5857f25c7c84b62cb668d194096351f58cb724f",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "cc301a92e9bc3a7cf08545be4cf0c94ba782ee6c14733258e644a66aa33c01e1",
+      "plan.md": "6279dd7e3514386b2c79103cc2923af89fbdc805df3e316418ca20d3e31f33d4",
+      "tasks.md": "40d26dce8365a57b9114c2ca6acf089a9688acf8676141cb901db1ed2a49c181",
+      "implementation-summary.md": "0b789756b800bd9cf10040bef3280f3cb4cd9ab35088c69bdcb8a7d43c35af04"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

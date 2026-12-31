@@ -109,7 +109,7 @@
       "severity": "P2",
       "dimension": "traceability",
       "title": "The review target spec folder is an unfilled Level-2 scaffold, so spec_code and checklist_evidence have no counterpart",
-      "file": "specs/sk-design/chart/002-chart-review/spec.md:28-33",
+      "file": "specs/sk-design/020-chart-and-diagram-review/001-chart-review/spec.md:28-33",
       "firstSeen": 2,
       "lastSeen": 2,
       "status": "active",

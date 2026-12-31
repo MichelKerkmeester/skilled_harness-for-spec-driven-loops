@@ -1,0 +1,32 @@
+{
+  "level": "2",
+  "specFolder": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/015-design-commands-implementation",
+  "description": "The five `/design:` commands remain flat single-file commands with routing logic and presentation content (Ask-first wording, STATUS templates,",
+  "keywords": [
+    "five",
+    "design",
+    "commands",
+    "remain",
+    "flat",
+    "single-file",
+    "routing",
+    "logic",
+    "presentation",
+    "content",
+    "ask-first",
+    "wording",
+    "status",
+    "templates"
+  ],
+  "lastUpdated": "2026-12-31T12:42:31.300Z",
+  "specId": "015",
+  "folderSlug": "design-commands-implementation",
+  "parentChain": [
+    "sk-design",
+    "hub-and-global",
+    "z_archive",
+    "009-sk-design-claude-parity"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

@@ -1,0 +1,26 @@
+{
+  "level": "2",
+  "specFolder": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/023-full-manual-playbook-execution/001-mode-routing-core",
+  "description": "The sk-design `manualtestingplaybook`'s `mode-routing` category has never been dispatched for real",
+  "keywords": [
+    "sk-design",
+    "manualtestingplaybook",
+    "mode-routing",
+    "category",
+    "never",
+    "dispatched",
+    "real"
+  ],
+  "lastUpdated": "2026-12-31T12:42:31.315Z",
+  "specId": "001",
+  "folderSlug": "mode-routing-core",
+  "parentChain": [
+    "sk-design",
+    "hub-and-global",
+    "z_archive",
+    "009-sk-design-claude-parity",
+    "023-full-manual-playbook-execution"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/012-sk-design-program/002-style-database/006-library-restructure",
+  "spec_folder": "sk-design/hub-and-global/z_archive/012-sk-design-program/002-style-database/006-library-restructure",
+  "parent_id": "sk-design/hub-and-global/z_archive/012-sk-design-program/002-style-database",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "styles library restructure kebab rename",
+      "sk-design styles shallow ownership tree lib paths.mjs",
+      "g1 g2 g3 green mixed states manifest v2 projector",
+      "styles library restructure plan",
+      "g1 g2 g3 migration lib paths.mjs plan",
+      "checkpoint a checkpoint b manifest v2 projector plan",
+      "styles library restructure tasks",
+      "g1 g2 g3 module bundle relocation tasks",
+      "checkpoint a checkpoint b manifest projector tasks",
+      "styles library restructure summary",
+      "g1 g2 g3 shipped byte parity summary",
+      "database git-ignored restructure summary"
+    ],
+    "key_topics": [
+      "styles",
+      "library",
+      "restructure",
+      "kebab",
+      "rename",
+      "sk-design",
+      "shallow",
+      "ownership",
+      "tree",
+      "lib",
+      "paths",
+      "mjs"
+    ],
+    "importance_tier": "important",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "entities": [],
+    "causal_summary": "The `.opencode/skills/sk-design/styles/` root mixes three unrelated lifecycles under one flat, underscore-prefixed layout: 1,290 committed style bundles (7,740 files across six-file units), importable engine and database source, extraction tooling, two committed manifests, and documentation — a confirmed 7,800 tracked files with 60 non-bundle backend files",
+    "created_at": "2026-07-21T11:27:45.852Z",
+    "last_save_at": "2026-12-31T12:42:32.903Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:4c4a672171504ba6b3f51358da2c7119fc487f339d8c5c8f54ba78076ffbfa2d",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "8f55a7bef8bdde4b65636eb583d13d6635bba6bd0414301a0d9f9a255cd89c30",
+      "plan.md": "e7c4e5bc5c7cb74957873539cf20151c55b945c09afb54a7e4af3789e72c99ba",
+      "tasks.md": "fb062808819bd3950a0b9352a031cffdb3c11dffb29075040cd13d8232aaa05a",
+      "implementation-summary.md": "fbda24f6789e268748d4a84241de4a0e1e906c17d70016ad3d802e226c14b9c9"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

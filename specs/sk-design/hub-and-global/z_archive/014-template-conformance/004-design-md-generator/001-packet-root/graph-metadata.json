@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/014-template-conformance/004-design-md-generator/001-packet-root",
+  "spec_folder": "sk-design/hub-and-global/z_archive/014-template-conformance/004-design-md-generator/001-packet-root",
+  "parent_id": "sk-design/hub-and-global/z_archive/014-template-conformance/004-design-md-generator",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "design-md-generator packet root audit",
+      "design-md-generator INSTALL-GUIDE conformance",
+      "md-generator root template check",
+      "packet root plan",
+      "packet root tasks",
+      "packet root implementation summary"
+    ],
+    "key_topics": [
+      "design-md-generator",
+      "packet",
+      "root",
+      "audit",
+      "install-guide",
+      "conformance",
+      "md-generator",
+      "template",
+      "check",
+      "plan",
+      "tasks",
+      "implementation"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "entities": [],
+    "causal_summary": "`design-md-generator`'s packet root is unusual among sk-design modes: it carries three root markdown files, not two",
+    "created_at": "2026-07-27T15:10:01.252Z",
+    "last_save_at": "2026-12-31T12:42:33.988Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:f846fb3737f8b56412fbde08379f7e13b8dced887785ea822c20b65cd4a105b4",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "6e1d1f230b2135a074f5014a0850a64cca7ce3c4933e4ebf73dc67c4a1e88a17",
+      "plan.md": "7a6c4e8b27402275e2970a9fbd49b1981ab5943a27df96e274aa001e7b23f21c",
+      "tasks.md": "033b3650e0528d427dee96a9ebbe8b67cffe30871d861815d20729713f945abc",
+      "implementation-summary.md": "3830ee922324f5967d0a06cc0a00e0113e9a2b9ef3386361a47a970398f3e683"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

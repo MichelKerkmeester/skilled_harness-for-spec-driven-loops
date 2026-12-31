@@ -1,10 +1,12 @@
 {
   "level": "sub-track",
   "specFolder": "sk-design/md-generator",
-  "description": "Container folder for sk-design/md-generator.",
+  "description": "How the md generator mode of sk-design became a mode and lost its style database: measured Style References from live CSS.",
   "keywords": [
-    "md",
-    "generator"
+    "md-generator",
+    "style-reference",
+    "tokens",
+    "sk-design-md-generator"
   ],
   "lastUpdated": "2026-12-31T12:20:10.474Z",
   "specId": "sk-design/md-generator",

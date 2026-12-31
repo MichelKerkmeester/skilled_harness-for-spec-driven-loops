@@ -1,5 +1,5 @@
 {
-  "manifestHash": "9f796d68645e1f976749e0e2849852a91d260772f5dc120cf66c799f45bef1ef",
+  "manifestHash": "2a78daf1beafe2c50e5dc37fc5b2e2a760ba7c02d56f18f01d349e5db2e10b5b",
   "normalization": {
     "case": "lower",
     "maxPhraseLength": 120,
@@ -3349,7 +3349,6 @@
     "254afc852e": "specs/sk-code/hub-architecture/003-sk-code-poinytail-based-refinement/016-residual-closeout/003-admission-gold/plan.md",
     "254bfd9d84": "specs/system-speckit/spec-authoring-and-continuity/005-goldfish-cold-read-plan-review/007-fix-deep-review-p2-findings-for-plan-check-builds/tasks.md",
     "2554d113d1": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/006-runtime-docs-and-integrity-hardening/013-deep-loop-alignment-review/015-review-confirmed-findings/plan.md",
-    "25598056b2": "specs/sk-design/hub-and-global/020-chart-and-diagram-review/spec.md",
     "25598641e4": "specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/004-navigation-and-help/tasks.md",
     "255b36bfca": ".skilled/skills/system-skilled-bots/changelog/v1.0.6.0.md",
     "255c5acd29": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/001-research-inputs-and-architecture/002-deep-loop-effectiveness-and-fanout/decision-record.md",
@@ -10896,6 +10895,7 @@
     "780ba972f4": ".skilled/changelog/skilled/v4.0.0.0.md",
     "780bfb7242": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/003-mode-contracts-migration-and-cutover/002-mode-and-lane-migrations/008-deep-alignment/004-certificates-and-receipts/implementation-summary.md",
     "7814efd865": "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/008-review-3-remediation/goal.md",
+    "7816b6f219": "specs/sk-design/chart/002-chart-review/synthesis.md",
     "7816c225aa": "specs/hooks-plugins-extensions/pi-fast-mode/002-cli-pi-worktree-extension-clash/tasks.md",
     "7818199320": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/004-embedding-backlog-drain-investigation/tasks.md",
     "781a8b3e6a": "specs/sk-code/hub-architecture/003-sk-code-poinytail-based-refinement/005-review-output-additions/goal.md",
@@ -12357,7 +12357,6 @@
     "87ecf619da": "specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelligence/001-release-cleanup/017-findings-remediation/005-misplacement-and-layout/spec.md",
     "87ed7003be": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/029-align-runtime-code-with-sk-code-skilled/spec.md",
     "87efb7e284": "specs/sk-doc/document-standards/003-changelog-system/007-changelog-voice-rewrite/009-system-skill-advisor-changelogs/tasks.md",
-    "87f45b10ca": "specs/sk-design/hub-and-global/020-chart-and-diagram-review/synthesis.md",
     "87f70e82ba": "specs/sk-design/chart/001-sk-create-chart/003-packet-scaffold/spec.md",
     "87f9a138b2": "specs/sk-code/code-surfaces/006-frontend-upstream-proposals/007-web-only-frontend/tasks.md",
     "87f9c973e5": "specs/system-skilled-bots/010-pi-bolt-app-design/012-questions-and-approvals/implementation-summary.md",
@@ -31916,7 +31915,7 @@
       "0096cd19c7"
     ],
     "4px grid exemption list": [
-      "87f45b10ca"
+      "7816b6f219"
     ],
     "5 backend streams": [
       "7c3b665a3a"
@@ -46873,7 +46872,7 @@
       "9c99921263"
     ],
     "chart and diagram review synthesis": [
-      "87f45b10ca"
+      "7816b6f219"
     ],
     "chart bar growth": [
       "8f6026518b"
@@ -63758,7 +63757,7 @@
       "f756e46725"
     ],
     "dark skin declares five roles": [
-      "87f45b10ca"
+      "7816b6f219"
     ],
     "dark spine canonical authority": [
       "e03b08f06e"
@@ -64631,7 +64630,7 @@
       "cb527fdfc9"
     ],
     "decoration exemption lost partway through a file": [
-      "87f45b10ca"
+      "7816b6f219"
     ],
     "decorative heading symbols": [
       "a3a6662437"
@@ -69266,7 +69265,7 @@
       "4df5947a8d"
     ],
     "default palette changes half the stock colours": [
-      "87f45b10ca"
+      "7816b6f219"
     ],
     "default reads local copy": [
       "fdbccd1845"
@@ -70972,7 +70971,7 @@
       "c34cba903c"
     ],
     "diagram applicator contrast gate": [
-      "87f45b10ca"
+      "7816b6f219"
     ],
     "diagram catalog": [
       "7e2df3b4dd"
@@ -109728,7 +109727,7 @@
       "a39cede6d5"
     ],
     "mutation suites claim more than their cases prove": [
-      "87f45b10ca"
+      "7816b6f219"
     ],
     "mutation time delivery": [
       "09b444639a"
@@ -147791,7 +147790,7 @@
       "147417fb57"
     ],
     "series colours below the contrast gate": [
-      "87f45b10ca"
+      "7816b6f219"
     ],
     "series mapping check": [
       "727c76ce12"
@@ -155369,7 +155368,7 @@
       "04ac49c8fa"
     ],
     "sk design chart review verdict": [
-      "87f45b10ca"
+      "7816b6f219"
     ],
     "sk design chart router": [
       "bf4718a935"
@@ -155544,7 +155543,7 @@
       "68ccbc6d82"
     ],
     "sk design diagram review verdict": [
-      "87f45b10ca"
+      "7816b6f219"
     ],
     "sk design diagram router": [
       "3e55bd050a"
@@ -173905,7 +173904,7 @@
       "e6adc1bfd9"
     ],
     "themed delivery ships unmeasured contrast": [
-      "87f45b10ca"
+      "7816b6f219"
     ],
     "themed parent tracks 027": [
       "f672cd7ddd"
@@ -175544,11 +175543,9 @@
       "2f5a202f93"
     ],
     "trigger phrase 1": [
-      "25598056b2",
       "ffd7008839"
     ],
     "trigger phrase 2": [
-      "25598056b2",
       "ffd7008839"
     ],
     "trigger phrase configuration": [

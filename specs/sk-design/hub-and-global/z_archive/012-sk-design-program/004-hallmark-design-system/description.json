@@ -1,0 +1,32 @@
+{
+  "level": "2",
+  "specFolder": "sk-design/hub-and-global/z_archive/012-sk-design-program/004-hallmark-design-system",
+  "description": "The hallmark design system needed adopting into sk-design in a controlled way — surgical fixes first, then evidence envelopes, authored cards,",
+  "keywords": [
+    "hallmark",
+    "design",
+    "system",
+    "needed",
+    "adopting",
+    "sk-design",
+    "controlled",
+    "way",
+    "surgical",
+    "first",
+    "evidence",
+    "envelopes",
+    "authored",
+    "cards"
+  ],
+  "lastUpdated": "2026-12-31T12:42:31.442Z",
+  "specId": "004",
+  "folderSlug": "hallmark-design-system",
+  "parentChain": [
+    "sk-design",
+    "hub-and-global",
+    "z_archive",
+    "012-sk-design-program"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

@@ -1,8 +1,8 @@
 {
   "run_id": "1789151247807-azut43",
   "loop_type": "review",
-  "spec_folder": "specs/sk-design/chart/002-chart-review",
-  "base_artifact_dir": "specs/sk-design/chart/002-chart-review/review",
+  "spec_folder": "specs/sk-design/020-chart-and-diagram-review/001-chart-review",
+  "base_artifact_dir": "specs/sk-design/020-chart-and-diagram-review/001-chart-review/review",
   "total_cli_lineages": 1,
   "orphaned_lineages": [],
   "total": 1,

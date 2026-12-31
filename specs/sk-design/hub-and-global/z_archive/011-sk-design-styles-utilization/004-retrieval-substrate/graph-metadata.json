@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/011-sk-design-styles-utilization/004-retrieval-substrate",
+  "spec_folder": "sk-design/hub-and-global/z_archive/011-sk-design-styles-utilization/004-retrieval-substrate",
+  "parent_id": "sk-design/hub-and-global/z_archive/011-sk-design-styles-utilization",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "styles retrieval substrate",
+      "retrieval manifest generator",
+      "corpus use proof gate",
+      "retrieval substrate plan",
+      "style-library.mjs plan",
+      "manifest generator plan",
+      "retrieval substrate tasks",
+      "style-library.mjs tasks",
+      "manifest generator tasks",
+      "retrieval substrate decisions",
+      "corpus use proof adr",
+      "eligibility authority adr"
+    ],
+    "key_topics": [
+      "styles",
+      "retrieval",
+      "substrate",
+      "manifest",
+      "generator",
+      "corpus",
+      "proof",
+      "gate",
+      "plan",
+      "style-library",
+      "mjs",
+      "tasks"
+    ],
+    "importance_tier": "important",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "decision-record.md",
+      "implementation-summary.md"
+    ],
+    "entities": [],
+    "causal_summary": "Packet `010-sk-design-styles-from-refero` extracted 1,290 real design-system bundles into `.opencode/skills/sk-design/styles/` (1,291 child directories, one of which is `harness` infrastructure)",
+    "created_at": "2026-07-18T14:18:05.487Z",
+    "last_save_at": "2026-12-31T12:42:32.738Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "decision-record.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:c5e761cd05e527e1d479fda3db0be93157a329ae2a8c827579db914348a4c862",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "91430783ea0ca87d949406e4a25081fe3858cb997013f7356706669d7c5e9c60",
+      "plan.md": "40e564f124e4b89b76f373c22067c27a73911cfd906ee7f9dba299fabd90290a",
+      "tasks.md": "03669c8dc49c3b8271c3e9b8a873728ce0bf647115df8c93db40b15b11a3540c",
+      "decision-record.md": "43858fc35152c3c3101bb63f39d5cf29e469e072e660c90c95dd9245d65e1723",
+      "implementation-summary.md": "f0eeed47dc21094a16c9b5b500e08d21348fbd747d1cf3ea8ec09ac5b76f19f6"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

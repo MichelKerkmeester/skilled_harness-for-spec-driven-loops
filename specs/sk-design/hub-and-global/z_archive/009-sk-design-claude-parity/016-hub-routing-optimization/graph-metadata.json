@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/016-hub-routing-optimization",
+  "spec_folder": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/016-hub-routing-optimization",
+  "parent_id": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "hub routing optimization",
+      "phase 016 hub routing",
+      "sk-design routing parity with sk-code sk-doc",
+      "phase 016 plan",
+      "hub routing optimization plan",
+      "tasks",
+      "phase 016 tasks",
+      "implementation",
+      "summary",
+      "phase 016 implementation summary",
+      "hub routing optimization summary"
+    ],
+    "key_topics": [
+      "hub",
+      "routing",
+      "optimization",
+      "phase",
+      "sk-design",
+      "parity",
+      "sk-code",
+      "sk-doc",
+      "plan",
+      "tasks",
+      "implementation",
+      "summary"
+    ],
+    "importance_tier": "high",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md",
+      ".opencode/skills/sk-design/mode-registry.json",
+      ".opencode/skills/sk-design/hub-router.json",
+      ".opencode/skills/sk-design/command-metadata.json",
+      ".opencode/skills/sk-doc/mode-registry.json",
+      ".opencode/skills/sk-doc/hub-router.json",
+      ".opencode/skills/sk-code/hub-router.json"
+    ],
+    "entities": [],
+    "causal_summary": "`sk-code` and `sk-doc` (the other two parent hubs in this repo) both carry two structural conventions in their `mode-registry.json`/`hub-router.json` that `sk-design`'s equivalents lack: (1) a per-mode `\"command\"` field recording the bound slash command, documented in `advisorRoutingContract`; (2) a `\"hub-identity\"` vocabulary class wired into every mode's `routerSignals.classes` array",
+    "created_at": "2026-07-06T19:50:05.020Z",
+    "last_save_at": "2026-12-31T12:42:32.441Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:151611a5853eab492d11ad27f2131104c4f000c6e8727026b69b7576b75cf92a",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "9aee7cc984bdf732694903f4707e6ed97883d80d792dae532ab43f37da9d50bd",
+      "plan.md": "3a90a47cf9ae2cbfed69b865eea94dc0109e211e97f6e8c15cf70622354da8e4",
+      "tasks.md": "e41fd6fc25059c682045cbb57115e5e1e0403e2bee3bd29f2c58872def72a744",
+      "implementation-summary.md": "be20ba0f0d7b2b294651ccfc7a3abe36d4a935d8722ff9e0c2014ad91aa83251"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

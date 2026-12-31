@@ -1,0 +1,26 @@
+{
+  "level": "2",
+  "specFolder": "sk-design/hub-and-global/z_archive/012-sk-design-program/003-interface-commands/001-interface-commands",
+  "description": "The five `/design:` commands are thin routers with no creation scaffolding",
+  "keywords": [
+    "five",
+    "design",
+    "commands",
+    "thin",
+    "routers",
+    "creation",
+    "scaffolding"
+  ],
+  "lastUpdated": "2026-12-31T12:42:31.420Z",
+  "specId": "001",
+  "folderSlug": "interface-commands",
+  "parentChain": [
+    "sk-design",
+    "hub-and-global",
+    "z_archive",
+    "012-sk-design-program",
+    "003-interface-commands"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

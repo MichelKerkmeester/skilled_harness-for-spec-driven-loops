@@ -130,10 +130,10 @@ The supplied daemon-generation-679 baseline is 439 declared multi-word phrases, 
 ### Findings
 
 1. The checker’s multi-word filtering is the correct hard-failure boundary; bare one-word vocabulary is skipped. [SOURCE: `.opencode/skills/sk-doc/sk-create-skill/scripts/ci-router-vocabulary-reach.cjs:7-18,37-51`]
-2. `wrong-hub` should fail, while `no-reach` should remain visible telemetry. [SOURCE: `.opencode/skills/sk-doc/sk-create-skill/scripts/ci-router-vocabulary-reach.cjs:80-118`; `specs/sk-design/hub-and-global/018-sk-design-parent-v2/011-router-vocabulary-repair/scratch/reach-check-after.txt:1-15`]
+2. `wrong-hub` should fail, while `no-reach` should remain visible telemetry. [SOURCE: `.opencode/skills/sk-doc/sk-create-skill/scripts/ci-router-vocabulary-reach.cjs:80-118`; `specs/sk-design/018-sk-design-parent-v2/011-router-vocabulary-repair/scratch/reach-check-after.txt:1-15`]
 3. Probe and JSON errors are silently dropped, creating a false-green path when the advisor is unavailable. [SOURCE: `.opencode/skills/sk-doc/sk-create-skill/scripts/ci-router-vocabulary-reach.cjs:54-65,74-93`; `.opencode/skills/system-skill-advisor/mcp-server/dist/mcp-server/skill-advisor-cli.js:1105-1124`]
 4. `--limit` can truncate the inventory, so CI must require an untruncated declaration set and identity/generation record. [SOURCE: `.opencode/skills/sk-doc/sk-create-skill/scripts/ci-router-vocabulary-reach.cjs:68-78`]
-5. Stable gate assertions are probe health, complete inventory, zero wrong-hub, and visible no-reach telemetry—not frozen confidence values or hard failure on every no-reach row. [SOURCE: `specs/sk-design/hub-and-global/018-sk-design-parent-v2/011-router-vocabulary-repair/scratch/fleet-reach-scan.md:57-65`; `.opencode/skills/sk-doc/sk-create-skill/scripts/ci-router-vocabulary-reach.cjs:110-118`]
+5. Stable gate assertions are probe health, complete inventory, zero wrong-hub, and visible no-reach telemetry—not frozen confidence values or hard failure on every no-reach row. [SOURCE: `specs/sk-design/018-sk-design-parent-v2/011-router-vocabulary-repair/scratch/fleet-reach-scan.md:57-65`; `.opencode/skills/sk-doc/sk-create-skill/scripts/ci-router-vocabulary-reach.cjs:110-118`]
 
 ### Recommendations
 

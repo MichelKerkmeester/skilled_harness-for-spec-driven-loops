@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/012-sk-design-program/001-research/002-research-design-commands",
+  "spec_folder": "sk-design/hub-and-global/z_archive/012-sk-design-program/001-research/002-research-design-commands",
+  "parent_id": "sk-design/hub-and-global/z_archive/012-sk-design-program/001-research",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "design command research",
+      "interface command redesign",
+      "creation-template prompts",
+      "implementation",
+      "plan",
+      "deep",
+      "research",
+      "002",
+      "tasks",
+      "design",
+      "interface",
+      "creation"
+    ],
+    "key_topics": [
+      "design",
+      "command",
+      "research",
+      "interface",
+      "redesign",
+      "creation-template",
+      "prompts",
+      "implementation",
+      "plan",
+      "deep",
+      "tasks",
+      "creation"
+    ],
+    "importance_tier": "important",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md",
+      "research/research.md",
+      ".opencode/skills/sk-design/SKILL.md",
+      ".opencode/skills/sk-design/mode-registry.json"
+    ],
+    "entities": [],
+    "causal_summary": "The five design commands (`.opencode/commands/design/{interface,audit,foundations,motion,md-generator}.md`) are thin routers: each resolves an execution mode and defers to the `sk-design` hub, carrying routing contracts and sibling discriminators but no generative scaffolding",
+    "created_at": "2026-07-19T06:46:18.402Z",
+    "last_save_at": "2026-12-31T12:42:32.801Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md",
+      "research/research.md"
+    ],
+    "source_fingerprint": "sha256:e7898b6cfa930dc827c27bcd2023ce13b5210a3fd73f719053261fd9d7a73a12",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "5d9492248166538b9b73369d5b1db8c994388ed7c65b3ff39b0a4fe7b9a8484e",
+      "plan.md": "446a62b5418500d84715205fe07d02c85d11edfe98ef70a666549921936dcadc",
+      "tasks.md": "507d2a8fa1855f5950d6f91e4aae745cbbec5b7a0fadd71dbda6c34ef79edbb7",
+      "implementation-summary.md": "2071fe7a3ffd87a86339ae383f903ac1914a17d80d5188aaf81ed3a2e90995ba",
+      "research/research.md": "92257c0464c1ed2743fbce9b112ba9505e53bf92aaa229dfd725a75cc05062c0"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

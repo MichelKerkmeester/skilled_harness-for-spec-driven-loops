@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/023-full-manual-playbook-execution/007-shared-base-and-parity-core",
+  "spec_folder": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/023-full-manual-playbook-execution/007-shared-base-and-parity-core",
+  "parent_id": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/023-full-manual-playbook-execution",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "wave 007 shared base parity core",
+      "SR-004 PB-001 PB-002 PB-004 PB-005",
+      "shared reference base routing-only proof",
+      "parity behavior procedure selection proof",
+      "wave 007 plan",
+      "shared base parity core dispatch plan",
+      "tasks",
+      "wave 007 tasks",
+      "implementation",
+      "summary",
+      "wave 007 implementation summary",
+      "shared base parity core summary"
+    ],
+    "key_topics": [
+      "wave",
+      "shared",
+      "base",
+      "parity",
+      "core",
+      "sr-004",
+      "pb-001",
+      "pb-002",
+      "pb-004",
+      "pb-005",
+      "reference",
+      "routing-only"
+    ],
+    "importance_tier": "high",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md",
+      "dispatch-log.md"
+    ],
+    "entities": [],
+    "causal_summary": "Phase 023 (full manual playbook execution) requires every `manualtestingplaybook` scenario to be dispatched for real through `cli-opencode` with the raw scenario prompt, not the Lane C harness's routing-analysis-only wrapper, and graded against that scenario file's own Pass/Fail Criteria",
+    "created_at": "2026-07-07T15:11:26.139Z",
+    "last_save_at": "2026-12-31T12:42:32.637Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:831347c65bc7aed070df1aa2d816b5c0dd1ad459dfab296930bcbc115e9e96ea",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "84ac419cafc09beeeb66745dcdf292d80da64ad41a74f7e9d2b377fe56064dfb",
+      "plan.md": "fc283a5242fb708bcc08b61ccb8f5d7b8db59663f84947e0459edb29d6876385",
+      "tasks.md": "ed80abeb632d69a5685f92103e7c6f52c61bce86d00d225075a91d1dce0170ca",
+      "implementation-summary.md": "0247e2aea05c834cd379ccbd0024fac28196873392505981b1afa2084f1a222e"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

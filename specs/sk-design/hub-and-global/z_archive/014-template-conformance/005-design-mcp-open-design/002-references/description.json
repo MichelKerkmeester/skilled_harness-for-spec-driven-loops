@@ -1,0 +1,27 @@
+{
+  "level": "2",
+  "specFolder": "sk-design/hub-and-global/z_archive/014-template-conformance/005-design-mcp-open-design/002-references",
+  "description": "`.opencode/skills/sk-design/design-mcp-open-design/references/` has not been fully audited against",
+  "keywords": [
+    "opencode",
+    "skills",
+    "sk-design",
+    "design-mcp-open-design",
+    "references",
+    "fully",
+    "audited",
+    "against"
+  ],
+  "lastUpdated": "2026-12-31T12:42:31.521Z",
+  "specId": "002",
+  "folderSlug": "references",
+  "parentChain": [
+    "sk-design",
+    "hub-and-global",
+    "z_archive",
+    "014-template-conformance",
+    "005-design-mcp-open-design"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

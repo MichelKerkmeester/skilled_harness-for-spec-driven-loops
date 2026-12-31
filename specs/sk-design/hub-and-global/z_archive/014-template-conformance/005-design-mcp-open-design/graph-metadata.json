@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/014-template-conformance/005-design-mcp-open-design",
+  "spec_folder": "sk-design/hub-and-global/z_archive/014-template-conformance/005-design-mcp-open-design",
+  "parent_id": "sk-design/hub-and-global/z_archive/014-template-conformance",
+  "children_ids": [
+    "sk-design/hub-and-global/z_archive/014-template-conformance/005-design-mcp-open-design/001-packet-root",
+    "sk-design/hub-and-global/z_archive/014-template-conformance/005-design-mcp-open-design/002-references",
+    "sk-design/hub-and-global/z_archive/014-template-conformance/005-design-mcp-open-design/003-fixtures",
+    "sk-design/hub-and-global/z_archive/014-template-conformance/005-design-mcp-open-design/004-scripts",
+    "sk-design/hub-and-global/z_archive/014-template-conformance/005-design-mcp-open-design/005-tests",
+    "sk-design/hub-and-global/z_archive/014-template-conformance/005-design-mcp-open-design/006-mcp-servers",
+    "sk-design/hub-and-global/z_archive/014-template-conformance/005-design-mcp-open-design/007-feature-catalog",
+    "sk-design/hub-and-global/z_archive/014-template-conformance/005-design-mcp-open-design/008-manual-testing-playbook",
+    "sk-design/hub-and-global/z_archive/014-template-conformance/005-design-mcp-open-design/009-changelog"
+  ],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "design-mcp-open-design template conformance",
+      "template conformance",
+      "phase parent"
+    ],
+    "key_topics": [
+      "design-mcp-open-design",
+      "template",
+      "conformance",
+      "phase",
+      "parent",
+      "open",
+      "design",
+      "mcp",
+      "transport",
+      "packet",
+      "audited",
+      "against"
+    ],
+    "importance_tier": "normal",
+    "status": "planned",
+    "key_files": [
+      "spec.md"
+    ],
+    "entities": [],
+    "causal_summary": "The Open Design MCP transport packet (`design-mcp-open-design/`) has not been audited against the create-skill template family",
+    "created_at": "2026-07-27T15:03:00.371Z",
+    "last_save_at": "2026-12-31T12:42:34.041Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md"
+    ],
+    "source_fingerprint": "sha256:866c9f50f46a0b963b31498243fb16bfc75548562d794abede661f1578c60f5d",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "4e1227ff8aa48ce4a7f29b94cf1310e18c7071f647d8e24b94e748cd6e797060"
+    },
+    "last_active_child_id": "sk-design/hub-and-global/z_archive/014-template-conformance/005-design-mcp-open-design/009-changelog",
+    "last_active_at": null
+  }
+}

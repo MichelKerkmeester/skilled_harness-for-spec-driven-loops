@@ -1,0 +1,100 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/004-mode-packet-refactor",
+  "spec_folder": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/004-mode-packet-refactor",
+  "parent_id": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [
+      {
+        "packet_id": "sk-design/009-sk-design-claude-parity/003-private-procedure-card-layer",
+        "reason": "Phase 003 defines the private procedure-card layer that Phase 004 mode-packet integration consumes",
+        "source": "manual",
+        "spec_folder": "sk-design/009-sk-design-claude-parity/003-private-procedure-card-layer",
+        "title": "Phase 003 - Private Procedure Card Layer"
+      }
+    ],
+    "supersedes": [],
+    "related_to": [
+      {
+        "packet_id": "sk-design/009-sk-design-claude-parity/002-parent-hub-compatibility-shell",
+        "reason": "Phase 002 parent hub compatibility shell establishes routing behavior that Phase 004 must preserve",
+        "source": "manual",
+        "spec_folder": "sk-design/009-sk-design-claude-parity/002-parent-hub-compatibility-shell",
+        "title": "Phase 002 - Parent Hub Compatibility Shell"
+      },
+      {
+        "packet_id": "sk-design/009-sk-design-claude-parity/001-baseline-ownership-gate",
+        "reason": "Phase 001 ownership boundaries constrain future edits to sk-design mode packets",
+        "source": "manual",
+        "spec_folder": "sk-design/009-sk-design-claude-parity/001-baseline-ownership-gate",
+        "title": "Phase 001 - Baseline Ownership Gate"
+      }
+    ]
+  },
+  "derived": {
+    "trigger_phrases": [
+      "mode packet refactor",
+      "sk-design mode procedures",
+      "Claude-like procedure strategy",
+      "design-interface procedure integration",
+      "design-foundations procedure integration",
+      "design-motion procedure integration",
+      "design-audit procedure integration",
+      "design-md-generator procedure integration",
+      "phase 004 plan",
+      "mode packet refactor plan",
+      "sk-design procedure integration",
+      "five mode packet verification"
+    ],
+    "key_topics": [
+      "mode",
+      "packet",
+      "refactor",
+      "sk-design",
+      "procedures",
+      "claude-like",
+      "procedure",
+      "strategy",
+      "design-interface",
+      "integration",
+      "design-foundations",
+      "design-motion"
+    ],
+    "importance_tier": "high",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "decision-record.md",
+      "implementation-summary.md",
+      ".opencode/skills/sk-design/SKILL.md",
+      ".opencode/skills/sk-design/README.md"
+    ],
+    "entities": [],
+    "causal_summary": "The five `sk-design` mode packets currently provide the public execution lanes for design work, but they have not yet been refactored to consume the Claude-like private procedure strategy from the parent/procedure model",
+    "created_at": "2026-07-05T00:00:00.000Z",
+    "last_save_at": "2026-12-31T12:42:32.234Z",
+    "save_lineage": "same_pass",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "decision-record.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:6a6ebb73a0285c67575e10481a51f15e19b695ef53bd38710d8e967f68d1d5f7",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "78e22a8ff5ad15016637c29606c277613925fef1eb8753a4178aa11fc62837d8",
+      "plan.md": "44a4d7fc03989250d1aa7a5515100976b3a65838bddd04ca0fd58d734139d4e4",
+      "tasks.md": "35cd8dca214534ba5409636717fb46f151328fefbefdc9d3dccbe3c25ccd1160",
+      "decision-record.md": "f7134b50330a51bc4064750a4b01a3ae6ea81172375fd04df076070cfddcd43d",
+      "implementation-summary.md": "e834035dd0c1a6d29d8d726901420ea28d4763ffc7ef4a55f9968b17447e8121"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

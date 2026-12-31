@@ -502,6 +502,93 @@
           "to": "sk-design/diagram/002-diagram-review"
         }
       ]
+    },
+    {
+      "applied_at": "2026-12-31T12:43:39.963Z",
+      "base_commit": "4ea449a1950227051dbb8e267b57d6b2e88c738c",
+      "steps": {
+        "redirects": true,
+        "triggerIndex": true,
+        "sweep": true
+      },
+      "moves": [
+        {
+          "from": "sk-design/z_archive/001-design-foundations",
+          "to": "sk-design/hub-and-global/z_archive/001-design-foundations"
+        },
+        {
+          "from": "sk-design/z_archive/002-design-interface",
+          "to": "sk-design/hub-and-global/z_archive/002-design-interface"
+        },
+        {
+          "from": "sk-design/z_archive/003-design-motion",
+          "to": "sk-design/hub-and-global/z_archive/003-design-motion"
+        },
+        {
+          "from": "sk-design/z_archive/004-design-audit",
+          "to": "sk-design/hub-and-global/z_archive/004-design-audit"
+        },
+        {
+          "from": "sk-design/z_archive/005-design-md-generator",
+          "to": "sk-design/md-generator/z_archive/001-design-md-generator"
+        },
+        {
+          "from": "sk-design/z_archive/006-design-mcp-open-design",
+          "to": "sk-design/hub-and-global/z_archive/006-design-mcp-open-design"
+        },
+        {
+          "from": "sk-design/z_archive/007-design-hub-routing",
+          "to": "sk-design/hub-and-global/z_archive/007-design-hub-routing"
+        },
+        {
+          "from": "sk-design/z_archive/008-design-shared-backbone",
+          "to": "sk-design/hub-and-global/z_archive/008-design-shared-backbone"
+        },
+        {
+          "from": "sk-design/z_archive/009-sk-design-claude-parity",
+          "to": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity"
+        },
+        {
+          "from": "sk-design/z_archive/010-sk-design-styles-from-refero",
+          "to": "sk-design/hub-and-global/z_archive/010-sk-design-styles-from-refero"
+        },
+        {
+          "from": "sk-design/z_archive/011-sk-design-styles-utilization",
+          "to": "sk-design/hub-and-global/z_archive/011-sk-design-styles-utilization"
+        },
+        {
+          "from": "sk-design/z_archive/012-sk-design-program",
+          "to": "sk-design/hub-and-global/z_archive/012-sk-design-program"
+        },
+        {
+          "from": "sk-design/z_archive/012-style-database-and-interface-commands",
+          "to": "sk-design/hub-and-global/z_archive/022-style-database-and-interface-commands"
+        },
+        {
+          "from": "sk-design/z_archive/013-structure-naming-cleanup",
+          "to": "sk-design/hub-and-global/z_archive/013-structure-naming-cleanup"
+        },
+        {
+          "from": "sk-design/z_archive/014-template-conformance",
+          "to": "sk-design/hub-and-global/z_archive/014-template-conformance"
+        },
+        {
+          "from": "sk-design/z_archive/015-deprecate-open-design",
+          "to": "sk-design/hub-and-global/z_archive/015-deprecate-open-design"
+        },
+        {
+          "from": "sk-design/z_archive/016-deprecate-sk-design-interface",
+          "to": "sk-design/hub-and-global/z_archive/016-deprecate-sk-design-interface"
+        },
+        {
+          "from": "sk-design/z_archive/017-design-skill",
+          "to": "sk-design/hub-and-global/z_archive/017-design-skill"
+        },
+        {
+          "from": "sk-design/hub-and-global/020-chart-and-diagram-review",
+          "to": "sk-design/hub-and-global/z_archive/020-chart-and-diagram-review"
+        }
+      ]
     }
   ]
 }

@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/023-full-manual-playbook-execution/008-parity-proof-and-fallback-start",
+  "spec_folder": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/023-full-manual-playbook-execution/008-parity-proof-and-fallback-start",
+  "parent_id": "sk-design/hub-and-global/z_archive/009-sk-design-claude-parity/023-full-manual-playbook-execution",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "wave 008 parity proof fallback start",
+      "PB-006 PB-007 FR-001",
+      "polish gate selection proof",
+      "variation set selection proof",
+      "no card matches fallback",
+      "wave 008 plan",
+      "parity proof fallback start plan",
+      "tasks",
+      "wave 008 tasks",
+      "implementation",
+      "summary",
+      "wave 008 implementation summary"
+    ],
+    "key_topics": [
+      "wave",
+      "parity",
+      "proof",
+      "fallback",
+      "start",
+      "pb-006",
+      "pb-007",
+      "fr-001",
+      "polish",
+      "gate",
+      "selection",
+      "variation"
+    ],
+    "importance_tier": "high",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "entities": [],
+    "causal_summary": "The larger 023 manual-playbook-execution packet needs every `manualtestingplaybook` scenario actually dispatched through the real `cli-opencode` orchestrator (not just read or reasoned about) and graded strictly against that scenario file's own Pass/Fail Criteria",
+    "created_at": "2026-07-07T15:09:17.527Z",
+    "last_save_at": "2026-12-31T12:42:32.643Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:fa6368f33bf39c16ce48f4534e1630a633f2a03db9b2a8c9cca4ba44d69593bd",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "91f56338578fca762a04832ae46befb1c05f84841a4998ffd69484c04ba40889",
+      "plan.md": "e0a4dff9a86158af2e4c7a620bc9a77ac988c85c6de14540e3b8855c0da519c6",
+      "tasks.md": "904605f0d7d93b66ada6520e09ede598b9f084dc281a0a11caf69e93476bec8f",
+      "implementation-summary.md": "8b68dfd10f082370af500f7fd98488e4ca5906675a44539e61d15f29563a0b4d"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

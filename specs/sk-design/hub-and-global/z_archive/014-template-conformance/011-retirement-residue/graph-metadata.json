@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/014-template-conformance/011-retirement-residue",
+  "spec_folder": "sk-design/hub-and-global/z_archive/014-template-conformance/011-retirement-residue",
+  "parent_id": "sk-design/hub-and-global/z_archive/014-template-conformance",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "retirement residue",
+      "audit foundations vocabulary cleanup",
+      "design-interface leaf docs finish",
+      "interrupted packet docs",
+      "retirement residue plan",
+      "audit foundations vocabulary cleanup plan",
+      "design-interface leaf docs finish plan",
+      "retirement residue tasks",
+      "audit foundations vocabulary cleanup tasks",
+      "design-interface leaf docs finish tasks",
+      "retirement residue implementation summary",
+      "audit foundations vocabulary cleanup summary"
+    ],
+    "key_topics": [
+      "retirement",
+      "residue",
+      "audit",
+      "foundations",
+      "vocabulary",
+      "cleanup",
+      "design-interface",
+      "leaf",
+      "docs",
+      "finish",
+      "interrupted",
+      "packet"
+    ],
+    "importance_tier": "important",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md",
+      ".opencode/commands/README.txt",
+      "scripts/README.md"
+    ],
+    "entities": [],
+    "causal_summary": "Two unrelated kinds of residue survived this session's earlier retirements",
+    "created_at": "2026-07-27T16:52:21.024Z",
+    "last_save_at": "2026-12-31T12:42:34.239Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:b210f318b9467bdd7700581fbbf6e52279105be393d9a61830a809e67728dc4b",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "15113d53de08d7bc95bbcd4c33a614299ae986e6faf6587c3517e379dcc1a250",
+      "plan.md": "c9e0cf7d899a763c6e6d3a8340ddb9932dae197f05203097fb4f46b01b010b33",
+      "tasks.md": "e389de4ac182dc1e67c10f62678e10c1d59628cf827440eab63b3a4169590da8",
+      "implementation-summary.md": "0d98e6f932495f39efa5a4a97cde7d003cd89d20a480b8ee9131888448d123d3"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

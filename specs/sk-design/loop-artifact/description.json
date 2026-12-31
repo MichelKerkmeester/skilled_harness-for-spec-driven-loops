@@ -1,10 +1,12 @@
 {
   "level": "sub-track",
   "specFolder": "sk-design/loop-artifact",
-  "description": "Container folder for sk-design/loop-artifact.",
+  "description": "How the progress board mode of sk-design was built: the page a loop shows, its parts, tokens and generator.",
   "keywords": [
+    "progress-board",
     "loop",
-    "artifact"
+    "artifact",
+    "sk-design-loop-artifact"
   ],
   "lastUpdated": "2026-12-31T12:20:10.474Z",
   "specId": "sk-design/loop-artifact",

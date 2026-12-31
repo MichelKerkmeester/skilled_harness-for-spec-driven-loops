@@ -3,7 +3,7 @@ Phase scope: the chart research-reference cleanup. See the PHASE 003 block in fa
 READ FIRST:
 1. specs/sk-design/hub-and-global/021-deprecate-fundamentals/001-frontend-upgrade/scratch/facts.md. This is the only evidence source. Every command, number and result you write must come from it. Do not invent results, and do not run the implementation commands again.
 2. Each of the five files in specs/sk-design/hub-and-global/021-deprecate-fundamentals/003-chart-research-cleanup/. Each has FILL comments that say what goes in every section. Follow them.
-3. One finished example for shape: specs/sk-design/hub-and-global/020-chart-and-diagram-review (read any child spec.md, tasks.md and implementation-summary.md there).
+3. One finished example for shape: specs/sk-design/hub-and-global/z_archive/020-chart-and-diagram-review (read any child spec.md, tasks.md and implementation-summary.md there).
 
 RULES:
 - Replace every [YOUR_VALUE_HERE: ...] and every "[To be defined during planning]" with real content from facts.md. Delete FILL comments only if the template says to; otherwise leave HTML comments as they are.

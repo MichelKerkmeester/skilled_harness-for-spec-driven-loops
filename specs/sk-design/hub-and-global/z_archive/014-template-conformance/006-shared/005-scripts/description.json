@@ -1,0 +1,30 @@
+{
+  "level": "2",
+  "specFolder": "sk-design/hub-and-global/z_archive/014-template-conformance/006-shared/005-scripts",
+  "description": "`.opencode/skills/sk-design/shared/scripts/` has not been audited against `.opencode/skills/sk-doc/create-skill/references/shared/overview.md",
+  "keywords": [
+    "opencode",
+    "skills",
+    "sk-design",
+    "shared",
+    "scripts",
+    "audited",
+    "against",
+    "sk-doc",
+    "create-skill",
+    "references",
+    "overview"
+  ],
+  "lastUpdated": "2026-12-31T12:42:31.584Z",
+  "specId": "005",
+  "folderSlug": "scripts",
+  "parentChain": [
+    "sk-design",
+    "hub-and-global",
+    "z_archive",
+    "014-template-conformance",
+    "006-shared"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

@@ -57,7 +57,7 @@ crops. The capture files provide rendered pixels and the local index provides
 source descriptions, but they do not provide an accompanying external hex or
 RGB token table. The only external numeric colour comparison available in the
 local text is the previously recorded shadcn comparison.
-[SOURCE: specs/sk-design/chart/001-sk-create-chart/020-external-reference-library/library/index.md:7-14,35-38,49-58]
+[SOURCE: specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library/library/index.md:7-14,35-38,49-58]
 [SOURCE: .opencode/skills/sk-design/sk-design-chart/references/color-system.md:50-64]
 
 ### What was seen or measured
@@ -94,16 +94,16 @@ for standalone categorical. [SOURCE: .opencode/skills/sk-design/sk-design-chart/
 The Carbon, Apple, Vercel and Observable crops were inspected for token evidence.
 No local file exposes external hex or RGB values, so no external contrast ratio
 was inferred from screenshot pixels. Their visible rendering is therefore not
-used to justify a new numeric token. [SOURCE: specs/sk-design/chart/001-sk-create-chart/020-external-reference-library/library/details/carbon-palettes-light-01.jpg]
-[SOURCE: specs/sk-design/chart/001-sk-create-chart/020-external-reference-library/library/details/carbon-palettes-light-05.jpg]
-[SOURCE: specs/sk-design/chart/001-sk-create-chart/020-external-reference-library/library/details/carbon-palettes-light-08.jpg]
-[SOURCE: specs/sk-design/chart/001-sk-create-chart/020-external-reference-library/library/details/apple-hig-charts-light-01.jpg]
-[SOURCE: specs/sk-design/chart/001-sk-create-chart/020-external-reference-library/library/details/shadcn-area-light-02.jpg]
-[SOURCE: specs/sk-design/chart/001-sk-create-chart/020-external-reference-library/library/details/shadcn-bar-light-05.jpg]
-[SOURCE: specs/sk-design/chart/001-sk-create-chart/020-external-reference-library/library/details/vercel-analytics-light-01.jpg]
-[SOURCE: specs/sk-design/chart/001-sk-create-chart/020-external-reference-library/library/details/vercel-analytics-light-03.jpg]
-[SOURCE: specs/sk-design/chart/001-sk-create-chart/020-external-reference-library/library/details/plot-area-docs-light-01.jpg]
-[SOURCE: specs/sk-design/chart/001-sk-create-chart/020-external-reference-library/library/details/plot-area-docs-dark-06.jpg]
+used to justify a new numeric token. [SOURCE: specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library/library/details/carbon-palettes-light-01.jpg]
+[SOURCE: specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library/library/details/carbon-palettes-light-05.jpg]
+[SOURCE: specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library/library/details/carbon-palettes-light-08.jpg]
+[SOURCE: specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library/library/details/apple-hig-charts-light-01.jpg]
+[SOURCE: specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library/library/details/shadcn-area-light-02.jpg]
+[SOURCE: specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library/library/details/shadcn-bar-light-05.jpg]
+[SOURCE: specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library/library/details/vercel-analytics-light-01.jpg]
+[SOURCE: specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library/library/details/vercel-analytics-light-03.jpg]
+[SOURCE: specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library/library/details/plot-area-docs-light-01.jpg]
+[SOURCE: specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library/library/details/plot-area-docs-dark-06.jpg]
 
 ### Findings
 
@@ -150,11 +150,11 @@ used to justify a new numeric token. [SOURCE: specs/sk-design/chart/001-sk-creat
    safe external tokens. They can be used as rendered reference material in
    other angles, but this angle has no admissible external hex or RGB values to
    calculate. A direct screenshot sampling would mix anti-aliasing, alpha and
-   surrounding pixels and would not identify the source token. [SOURCE: specs/sk-design/chart/001-sk-create-chart/020-external-reference-library/library/index.md:7-14,35-38,49-58]
-   [SOURCE: specs/sk-design/chart/001-sk-create-chart/020-external-reference-library/library/details/carbon-palettes-light-01.jpg]
-   [SOURCE: specs/sk-design/chart/001-sk-create-chart/020-external-reference-library/library/details/apple-hig-charts-light-01.jpg]
-   [SOURCE: specs/sk-design/chart/001-sk-create-chart/020-external-reference-library/library/details/vercel-analytics-dark-03.jpg]
-   [SOURCE: specs/sk-design/chart/001-sk-create-chart/020-external-reference-library/library/details/plot-area-docs-dark-06.jpg]
+   surrounding pixels and would not identify the source token. [SOURCE: specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library/library/index.md:7-14,35-38,49-58]
+   [SOURCE: specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library/library/details/carbon-palettes-light-01.jpg]
+   [SOURCE: specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library/library/details/apple-hig-charts-light-01.jpg]
+   [SOURCE: specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library/library/details/vercel-analytics-dark-03.jpg]
+   [SOURCE: specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library/library/details/plot-area-docs-dark-06.jpg]
 
 ### Recommendations
 
@@ -210,7 +210,7 @@ per-template judgement.
 - Replacing the cursor palette with a raw shadcn blue set. [SOURCE: .opencode/skills/sk-design/sk-design-chart/references/color-system.md:50-64]
 - Reversing the light arrays to make the dark theme. [SOURCE: .opencode/skills/sk-design/sk-design-chart/references/color-system.md:197-203]
 - Adding a new unmeasured external palette token from Carbon, Apple, Vercel or
-  Observable screenshots. [SOURCE: specs/sk-design/chart/001-sk-create-chart/020-external-reference-library/library/index.md:7-14,35-38,49-58]
+  Observable screenshots. [SOURCE: specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/020-external-reference-library/library/index.md:7-14,35-38,49-58]
 - Using the structural rule role as a data mark. [SOURCE: .opencode/skills/sk-design/sk-design-chart/references/color-system.md:292-294]
 - Adding categorical multi-step sweeps. [SOURCE: .opencode/skills/sk-design/sk-design-chart/references/color-system.md:223-228]
 

@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/012-sk-design-program/002-style-database/007-persistent-db-activation",
+  "spec_folder": "sk-design/hub-and-global/z_archive/012-sk-design-program/002-style-database/007-persistent-db-activation",
+  "parent_id": "sk-design/hub-and-global/z_archive/012-sk-design-program/002-style-database",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "activate persistent styles database wire build",
+      "styles db 006 shadow parity perf gate flip",
+      "install-time prewarm distribution legacy kill switch",
+      "persistent styles db activation plan",
+      "shadow parity perf gate flip plan",
+      "install-time prewarm generation build plan",
+      "persistent styles db activation tasks",
+      "generation build shadow parity flip tasks",
+      "install-time prewarm kill switch tasks",
+      "persistent styles db activation summary",
+      "first generation shadow parity perf summary",
+      "wire override built cutover human-gated"
+    ],
+    "key_topics": [
+      "activate",
+      "persistent",
+      "styles",
+      "database",
+      "wire",
+      "shadow",
+      "parity",
+      "perf",
+      "gate",
+      "flip",
+      "install-time",
+      "prewarm"
+    ],
+    "importance_tier": "important",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "entities": [],
+    "causal_summary": "The `003-db-fate` gap research recommended shelving the SQLite styles database: the JS math is tiny and parity-sensitive over 1,290 style bundles, and no measured SLO breach justified a storage swap",
+    "created_at": "2026-07-21T11:26:38.944Z",
+    "last_save_at": "2026-12-31T12:42:32.911Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:e78fec52bbcb2ea4e3395bcdc521444ff00a41131ed51468257a5efd700679b2",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "f60d4e405195cc65b82bfde10c8ab9059df7544f5b2ce58c83ba4edc7c4ffcae",
+      "plan.md": "4fbb9bdf1aab61b5ef512f7f9a3844b53238a30bc7442ca52df764841fb7503b",
+      "tasks.md": "63e4d9969dcd9a1ec4bd9c85fd340338911a947d9eeeefb3578a6eac4bd10c44",
+      "implementation-summary.md": "b2d03d94c2d4dc8ed20daa858ad3494427f66a96d24362d9ef147bc155c20391"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

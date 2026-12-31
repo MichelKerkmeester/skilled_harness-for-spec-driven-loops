@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/014-template-conformance/003-design-motion/007-manual-testing-playbook",
+  "spec_folder": "sk-design/hub-and-global/z_archive/014-template-conformance/003-design-motion/007-manual-testing-playbook",
+  "parent_id": "sk-design/hub-and-global/z_archive/014-template-conformance/003-design-motion",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "design-motion manual-testing-playbook conformance",
+      "motion playbook template audit",
+      "motion procedure-card-contract structure",
+      "manual testing playbook plan",
+      "manual testing playbook tasks",
+      "manual testing playbook implementation summary"
+    ],
+    "key_topics": [
+      "design-motion",
+      "manual-testing-playbook",
+      "conformance",
+      "motion",
+      "playbook",
+      "template",
+      "audit",
+      "procedure-card-contract",
+      "structure",
+      "manual",
+      "testing",
+      "plan"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "entities": [],
+    "causal_summary": "`manual-testing-playbook/` is the largest folder in `design-motion`: a root `manual-testing-playbook.md` plus 7 subdirectories (`advanced-craft/`, `decision/`, `micro-interactions/`, `presence/`, `procedure-card-contract/`, `reduced-motion/`, `strategy/`) holding 13 further files, 14 total",
+    "created_at": "2026-07-27T14:53:14.129Z",
+    "last_save_at": "2026-12-31T12:42:33.966Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:e0c430b3fda218abc319692eb6cb81fa4773d1ee6adb447f7591798ccb4f0a4f",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "3580a2dedf99b73c203a8b0014fdde05833e8ac1251a3a829ce6635459c964b9",
+      "plan.md": "fa0eda464a86f018f186cd187072d7122ad549343498f40a49e836e5488634b1",
+      "tasks.md": "e53d21e13b329f86651a6c1fb66de4adfe3c59ec309014bacff56e0ca7988e3e",
+      "implementation-summary.md": "47223e7b2933ba458eb3c4d47cdd7d64c7a20872459470ab86c77f1bd9c1f3af"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

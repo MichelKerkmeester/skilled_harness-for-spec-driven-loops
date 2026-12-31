@@ -1,0 +1,26 @@
+{
+  "level": "1",
+  "specFolder": "sk-design/hub-and-global/z_archive/012-sk-design-program/002-style-database/010-manual-testing-playbook-and-db-readme",
+  "description": "Phase-parent packet: realign two off-canon styles-library documents.",
+  "keywords": [
+    "phase-parent",
+    "packet",
+    "realign",
+    "two",
+    "off-canon",
+    "styles-library",
+    "documents"
+  ],
+  "lastUpdated": "2026-12-31T12:42:31.417Z",
+  "specId": "010",
+  "folderSlug": "manual-testing-playbook-and-db-readme",
+  "parentChain": [
+    "sk-design",
+    "hub-and-global",
+    "z_archive",
+    "012-sk-design-program",
+    "002-style-database"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

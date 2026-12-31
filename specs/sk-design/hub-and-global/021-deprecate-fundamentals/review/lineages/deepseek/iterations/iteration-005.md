@@ -19,8 +19,8 @@ vocabulary has regression coverage in the hub canary.
 - `.skilled/skills/sk-code/sk-code-frontend/references/web-visual-hierarchy.md:474-590`
 - `.skilled/skills/sk-code/hub-router.json:90`
 - `.skilled/bin/lib/compiled-routing/009-parent-hub-rollout/001-sk-code/fixtures/canary-cases.v1.json:180-210`
-- `specs/sk-design/hub-and-global/021-deprecate-fundamentals/review/lineages/deepseek/deep-review-findings-registry.json`
-- `specs/sk-design/hub-and-global/021-deprecate-fundamentals/review/lineages/deepseek/steer.md` (absent)
+- `specs/sk-design/021-deprecate-fundamentals/review/lineages/deepseek/deep-review-findings-registry.json`
+- `specs/sk-design/021-deprecate-fundamentals/review/lineages/deepseek/steer.md` (absent)
 
 Command evidence used:
 

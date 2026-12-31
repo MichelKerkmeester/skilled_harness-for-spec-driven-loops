@@ -1,8 +1,8 @@
 {
   "run_id": "1789151250756-g4m9oj",
   "loop_type": "review",
-  "spec_folder": "specs/sk-design/diagram/002-diagram-review",
-  "base_artifact_dir": "specs/sk-design/diagram/002-diagram-review/review",
+  "spec_folder": "specs/sk-design/020-chart-and-diagram-review/002-diagram-review",
+  "base_artifact_dir": "specs/sk-design/020-chart-and-diagram-review/002-diagram-review/review",
   "total_cli_lineages": 1,
   "orphaned_lineages": [
     {

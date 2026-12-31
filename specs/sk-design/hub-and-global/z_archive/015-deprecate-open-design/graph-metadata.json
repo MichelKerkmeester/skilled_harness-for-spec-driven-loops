@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/015-deprecate-open-design",
+  "spec_folder": "sk-design/hub-and-global/z_archive/015-deprecate-open-design",
+  "parent_id": null,
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "deprecate open design",
+      "remove mcp-open-design references",
+      "sk-design-mcp-open-design deprecation",
+      "open design transport removal"
+    ],
+    "key_topics": [
+      "deprecate",
+      "open",
+      "design",
+      "remove",
+      "mcp-open-design",
+      "references",
+      "sk-design-mcp-open-design",
+      "deprecation",
+      "transport",
+      "removal",
+      "skill",
+      "opendesign"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "decision-record.md",
+      "implementation-summary.md",
+      ".utcp_config.json",
+      ".opencode/skills/sk-design/SKILL.md",
+      ".opencode/agents/design.md",
+      ".claude/.utcp_config.json",
+      ".opencode/commands/doctor/mcp.md",
+      ".opencode/skills/sk-design/mode-registry.json",
+      ".claude/agents/design.md",
+      ".codex/agents/design.toml",
+      ".pi/agents/design.md",
+      ".opencode/skills/sk-code/sk-code-skilled/assets/checklists/mcp-server-authoring.md",
+      "review/review-report.md",
+      "review/deep-review-config.json",
+      ".pi/agents/deep-review.md"
+    ],
+    "entities": [],
+    "causal_summary": "The Open Design transport (`sk-design-mcp-open-design` skill + `opendesign` MCP server registration in `.utcpconfig.json` + `od` CLI wiring) is being retired by operator decision",
+    "created_at": "2026-08-10T08:15:00Z",
+    "last_save_at": "2026-12-31T12:42:34.273Z",
+    "save_lineage": "same_pass",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "decision-record.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:75218ab18cc029982e2f8d7d43e3b39cbbde03cdb90b41467904ea83824e9ba4",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "65ae84c8a45a3d95422cf5370ea4dde5009ab19da4589505acdbeeae77cbf355",
+      "plan.md": "b388f9e080de384aa0a44421d091bff9adf2864ca69e9c27182629555f236e13",
+      "tasks.md": "0fca6491229ea35dccd3335fc31c582240dbff8448b501fb49685a6a22897db9",
+      "decision-record.md": "b8296d930ad0b62bdbd214fd852f24427e94b9a33467ca6277768cc92ffe3c7c",
+      "implementation-summary.md": "05cca23078ac73fbc006cf6923cb54d742d10236b14d601065f3f19e09c0c5d0"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

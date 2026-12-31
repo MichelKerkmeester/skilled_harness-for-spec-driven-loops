@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/014-template-conformance/004-design-md-generator/003-assets",
+  "spec_folder": "sk-design/hub-and-global/z_archive/014-template-conformance/004-design-md-generator/003-assets",
+  "parent_id": "sk-design/hub-and-global/z_archive/014-template-conformance/004-design-md-generator",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "design-md-generator assets conformance",
+      "md-generator assets template audit",
+      "cardinal rules card conformance",
+      "assets plan",
+      "assets tasks",
+      "assets implementation summary"
+    ],
+    "key_topics": [
+      "design-md-generator",
+      "assets",
+      "conformance",
+      "md-generator",
+      "template",
+      "audit",
+      "cardinal",
+      "rules",
+      "card",
+      "plan",
+      "tasks",
+      "implementation"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "entities": [],
+    "causal_summary": "`assets/` holds 3 files — `cardinal-rules-card.md`, `design-md-prompt-template.md`, `source-of-truth-router-card.md` — none of which was part of the 014 program's seed sample",
+    "created_at": "2026-07-27T15:10:01.812Z",
+    "last_save_at": "2026-12-31T12:42:34.002Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:d90051a0c1295e367f79b5746e4b386cb67d6a9f76d6d695e722ddc9fa082cd6",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "2b903878a01ac8b4b38a81d16fd0af5d702aad37c2b0d9145fd311b6c75dd823",
+      "plan.md": "f240a666b8f7948f46289ff129e112a8302e47af2755c0aba2d2ebf671f21cde",
+      "tasks.md": "3f5d777adbccb0ddaa0a45e9955368ee23e41a87ed7e1719e96d037cd0bf868b",
+      "implementation-summary.md": "bef71a720e0867e001696c7ea980abd8a55c506e19054101134581eea4773fbf"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

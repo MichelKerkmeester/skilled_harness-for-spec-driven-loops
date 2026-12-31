@@ -1,5 +1,5 @@
 {
-  "topic": "What should the standalone chart corpus visually upgrade, judged against the external reference library. Read specs/sk-design/chart/001-sk-create-chart/021-visual-upgrade-research/research/dispatch-prompt.md first; it is the brief. Five angles, one per iteration, in order.",
+  "topic": "What should the standalone chart corpus visually upgrade, judged against the external reference library. Read specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/021-visual-upgrade-research/research/dispatch-prompt.md first; it is the brief. Five angles, one per iteration, in order.",
   "maxIterations": 5,
   "convergenceThreshold": 0.05,
   "antiConvergence": {
@@ -12,8 +12,8 @@
   "maxToolCallsPerIteration": 12,
   "maxMinutesPerIteration": 30,
   "progressiveSynthesis": true,
-  "specFolder": "specs/sk-design/chart/001-sk-create-chart/021-visual-upgrade-research",
-  "artifactDir": "specs/sk-design/chart/001-sk-create-chart/021-visual-upgrade-research/research/lineages/glm",
+  "specFolder": "specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/021-visual-upgrade-research",
+  "artifactDir": "specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/021-visual-upgrade-research/research/lineages/glm",
   "artifactDirSource": "bound via config.fanout_lineage_artifact_dir override; step_resolve_artifact_root not executed (executor instruction)",
   "createdAt": "2026-09-08T16:15:00Z",
   "status": "running",
@@ -38,7 +38,7 @@
     "continuedFromRun": null,
     "fanout": {
       "label": "glm",
-      "artifactDir": "specs/sk-design/chart/001-sk-create-chart/021-visual-upgrade-research/research/lineages/glm"
+      "artifactDir": "specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/021-visual-upgrade-research/research/lineages/glm"
     }
   },
   "resourceMapPresent": false,

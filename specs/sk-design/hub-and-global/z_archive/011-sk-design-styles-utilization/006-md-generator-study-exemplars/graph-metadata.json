@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/011-sk-design-styles-utilization/006-md-generator-study-exemplars",
+  "spec_folder": "sk-design/hub-and-global/z_archive/011-sk-design-styles-utilization/006-md-generator-study-exemplars",
+  "parent_id": "sk-design/hub-and-global/z_archive/011-sk-design-styles-utilization",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "md generator study exemplars",
+      "design-md-generator STUDY phase",
+      "bounded exemplar hydration",
+      "md generator study plan",
+      "STUDY exemplar build plan",
+      "source-leak gate plan",
+      "md generator study tasks",
+      "STUDY exemplar tasks",
+      "source-leak gate tasks",
+      "md generator study summary",
+      "STUDY exemplar status",
+      "source-leak gate status"
+    ],
+    "key_topics": [
+      "generator",
+      "study",
+      "exemplars",
+      "design-md-generator",
+      "phase",
+      "bounded",
+      "exemplar",
+      "hydration",
+      "plan",
+      "source-leak",
+      "gate",
+      "tasks"
+    ],
+    "importance_tier": "important",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "entities": [],
+    "causal_summary": "The `design-md-generator` mode writes DESIGN.md prose with no grounding in any real, shipped design system",
+    "created_at": "2026-07-18T14:14:08.114Z",
+    "last_save_at": "2026-12-31T12:42:32.753Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:c7d882b3f5fdbb555cec0f10981e38665f4b43283296c28c9031b56f95694071",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "f678eed258acc3b908c447c65077e95e0e55dbfa32f79f32fc49e5552a0b83ab",
+      "plan.md": "14cc71c171bfd0dd252129fb3e247fce116794c8201dd58770b2a69d5d0d858e",
+      "tasks.md": "51de26bad1ea0c63ceb2acb533c479534c4017202f77f77fbb4d0baf7cea0972",
+      "implementation-summary.md": "7007acc128c7906f6ea9ff3b5329deac3909bbf923f32e646a7defc6deef5e79"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

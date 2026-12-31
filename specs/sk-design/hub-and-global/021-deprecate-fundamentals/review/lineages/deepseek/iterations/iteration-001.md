@@ -14,7 +14,7 @@ published. Lost guidance and chart-citation accuracy are carried to iterations 3
 
 ## Files Reviewed
 
-- `specs/sk-design/hub-and-global/021-deprecate-fundamentals/spec.md` (scope, phase map, handoff criteria)
+- `specs/sk-design/021-deprecate-fundamentals/spec.md` (scope, phase map, handoff criteria)
 - `.skilled/skills/sk-design/mode-registry.json` (three modes, no commands on the removed mode)
 - `.skilled/skills/sk-design/hub-router.json` (defaultMode null, tie-break, vocabulary classes)
 - `.skilled/skills/sk-design/ROUTER.md` (three intents, values and review rows gone)
@@ -25,7 +25,7 @@ published. Lost guidance and chart-citation accuracy are carried to iterations 3
 - `.skilled/bin/lib/compiled-routing/009-parent-hub-rollout/009-sk-design/lib/registry-compiler.cjs`
 - `.skilled/bin/lib/compiled-routing/009-parent-hub-rollout/009-sk-design/fixtures/canary-cases.v1.json`
 - `.skilled/agents/design.md` plus the `.claude`, `.codex`, `.pi`, `.hermes` mirrors (spot-checked)
-- `specs/sk-design/hub-and-global/021-deprecate-fundamentals/review/lineages/deepseek/steer.md` (absent; no lead ruling)
+- `specs/sk-design/021-deprecate-fundamentals/review/lineages/deepseek/steer.md` (absent; no lead ruling)
 
 Command evidence used:
 

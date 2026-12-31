@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/hub-and-global/z_archive/007-design-hub-routing",
+  "spec_folder": "sk-design/hub-and-global/z_archive/007-design-hub-routing",
+  "parent_id": null,
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "sk-design hub routing reconstruction",
+      "design mode registry routing",
+      "hub router signals vocabulary",
+      "single advisor identity",
+      "hub routing reconstruction plan",
+      "sk-design mode registry plan",
+      "design router signal plan",
+      "single advisor identity plan",
+      "hub routing reconstruction tasks",
+      "mode registry routing tasks",
+      "router vocabulary task breakdown",
+      "sk-design hub source traceability tasks"
+    ],
+    "key_topics": [
+      "sk-design",
+      "hub",
+      "routing",
+      "reconstruction",
+      "design",
+      "mode",
+      "registry",
+      "router",
+      "signals",
+      "vocabulary",
+      "single",
+      "advisor"
+    ],
+    "importance_tier": "normal",
+    "status": "draft",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      ".opencode/skills/sk-design/SKILL.md",
+      ".opencode/skills/sk-design/mode-registry.json",
+      ".opencode/skills/sk-design/hub-router.json"
+    ],
+    "entities": [],
+    "causal_summary": "The shipped sk-design hub is the public advisor-routable home for the design family, but its hub-level routing contract was absent from git and memory as a spec packet",
+    "created_at": "2026-07-16T09:11:02.038Z",
+    "last_save_at": "2026-12-31T12:42:32.139Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md"
+    ],
+    "source_fingerprint": "sha256:f3f94f0f2a32daab54b0e5dd0831fe02f70b4bdd65e3e4c1a8081a8ce1f221e8",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "75142cb1cd6d1132792beaddd0cc92aa8d2925885d013fb34d09855d12e157bc",
+      "plan.md": "ae63c9bf8dde0bb585fcc70bc8a3c4b0d8b6d9649a4f26ee5ab9825c0b0af6f4",
+      "tasks.md": "8f79769c0e230c78b3f6c34c72471550c602e0788a732f7edb65916cc9183bf7"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

@@ -2,7 +2,7 @@
 
 - **Focus:** How evilcharts assembles a chart from shadcn primitives over Recharts (and where ECharts steps in); what the shared container/tooltip/legend/dot/brush/background components do; which of those responsibilities exist in the sk-create-chart corpus.
 - **Method:** Read `src/registry/ui/recharts-chart.tsx` (259 lines), `recharts-tooltip.tsx` (189), `recharts-legend.tsx` (204), `recharts-dot.tsx` (175), `recharts-brush.tsx` (702), `recharts-background.tsx` (229), `echarts-chart.tsx` (head), `registry-chart.ts` (head), `charts/recharts-line-chart.tsx` (head, 1002 total); target `references/template-contract.md`, `SKILL.md`.
-- **All citations resolve inside `specs/sk-design/chart/001-sk-create-chart/008-evilcharts-reference-research/context/evilcharts/`.**
+- **All citations resolve inside `specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/008-evilcharts-reference-research/context/evilcharts/`.**
 
 ## Key findings
 
