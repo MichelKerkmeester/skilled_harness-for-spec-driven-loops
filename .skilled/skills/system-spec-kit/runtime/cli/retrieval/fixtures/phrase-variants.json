@@ -1,5 +1,5 @@
 {
-  "manifestHash": "aa69b14e195d0bf49d13b6a2e914814299b76effe8d7c077252f486b43be68f7",
+  "manifestHash": "24cdbd2aabecff28367979ee469614c0a92407b4aa0100953fccb278def056bc",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -20215,6 +20215,24 @@
     "buildcopilotpromptarg verification": [
       "buildCopilotPromptArg verification"
     ],
+    "builder rules and gate": [
+      "builder rules and gate"
+    ],
+    "builder rules and gate acceptance criteria": [
+      "builder rules and gate acceptance criteria"
+    ],
+    "builder rules and gate goal": [
+      "builder rules and gate goal"
+    ],
+    "builder rules and gate implementation summary": [
+      "builder rules and gate implementation summary"
+    ],
+    "builder rules and gate plan": [
+      "builder rules and gate plan"
+    ],
+    "builder rules and gate tasks": [
+      "builder rules and gate tasks"
+    ],
     "buildlineagecommand delegation plan": [
       "buildLineageCommand delegation plan"
     ],
@@ -30967,6 +30985,21 @@
     "code review benchmark reports": [
       "code-review benchmark reports"
     ],
+    "code review bot": [
+      "code review bot"
+    ],
+    "code review bot goal": [
+      "code review bot goal"
+    ],
+    "code review bot implementation summary": [
+      "code review bot implementation summary"
+    ],
+    "code review bot plan": [
+      "code review bot plan"
+    ],
+    "code review bot tasks": [
+      "code review bot tasks"
+    ],
     "code review flagged file exemptions": [
       "code-review flagged file exemptions"
     ],
@@ -40163,6 +40196,21 @@
     "deep loop and cli contract drift": [
       "deep loop and cli contract drift"
     ],
+    "deep loop and follow ups": [
+      "deep loop and follow ups"
+    ],
+    "deep loop and follow ups goal": [
+      "deep loop and follow ups goal"
+    ],
+    "deep loop and follow ups implementation summary": [
+      "deep loop and follow ups implementation summary"
+    ],
+    "deep loop and follow ups plan": [
+      "deep loop and follow ups plan"
+    ],
+    "deep loop and follow ups tasks": [
+      "deep loop and follow ups tasks"
+    ],
     "deep loop and mcp doctor routing": [
       "deep-loop and mcp doctor routing"
     ],
@@ -44624,6 +44672,42 @@
     "design build manifest": [
       "design build manifest"
     ],
+    "design check components": [
+      "design check components"
+    ],
+    "design check components acceptance criteria": [
+      "design check components acceptance criteria"
+    ],
+    "design check components goal": [
+      "design check components goal"
+    ],
+    "design check components implementation summary": [
+      "design check components implementation summary"
+    ],
+    "design check components plan": [
+      "design check components plan"
+    ],
+    "design check components tasks": [
+      "design check components tasks"
+    ],
+    "design check review": [
+      "design check review"
+    ],
+    "design check review acceptance criteria": [
+      "design check review acceptance criteria"
+    ],
+    "design check review goal": [
+      "design check review goal"
+    ],
+    "design check review implementation summary": [
+      "design check review implementation summary"
+    ],
+    "design check review plan": [
+      "design check review plan"
+    ],
+    "design check review tasks": [
+      "design check review tasks"
+    ],
     "design diagram": [
       "/design:diagram"
     ],
@@ -46899,6 +46983,21 @@
     ],
     "docs and tests tasks": [
       "docs and tests tasks"
+    ],
+    "docs and upgrade path": [
+      "docs and upgrade path"
+    ],
+    "docs and upgrade path goal": [
+      "docs and upgrade path goal"
+    ],
+    "docs and upgrade path implementation summary": [
+      "docs and upgrade path implementation summary"
+    ],
+    "docs and upgrade path plan": [
+      "docs and upgrade path plan"
+    ],
+    "docs and upgrade path tasks": [
+      "docs and upgrade path tasks"
     ],
     "docs catalogs phase parent": [
       "docs catalogs phase parent"
@@ -56226,6 +56325,21 @@
     ],
     "fix baseline test failures": [
       "fix baseline test failures"
+    ],
+    "fix bot": [
+      "fix bot"
+    ],
+    "fix bot goal": [
+      "fix bot goal"
+    ],
+    "fix bot implementation summary": [
+      "fix bot implementation summary"
+    ],
+    "fix bot plan": [
+      "fix bot plan"
+    ],
+    "fix bot tasks": [
+      "fix bot tasks"
     ],
     "fix broad staging in examples": [
       "fix broad staging in examples"
@@ -89538,6 +89652,9 @@
     "phase 10 barter open items": [
       "phase 10 barter open items"
     ],
+    "phase 10 builder rules and gate": [
+      "phase 10 builder rules and gate"
+    ],
     "phase 10 cli contracts and status reads": [
       "phase 10 cli contracts and status reads"
     ],
@@ -89718,6 +89835,9 @@
     "phase 11 declared chain": [
       "phase 11 declared chain"
     ],
+    "phase 11 design check components": [
+      "phase 11 design check components"
+    ],
     "phase 11 egress allowlist": [
       "phase 11 egress allowlist"
     ],
@@ -89849,6 +89969,9 @@
     ],
     "phase 12 channel messages": [
       "phase 12 channel messages"
+    ],
+    "phase 12 design check review": [
+      "phase 12 design check review"
     ],
     "phase 12 doc truth and run scheduling": [
       "phase 12 doc truth and run scheduling"
@@ -89982,6 +90105,9 @@
     "phase 13 claude goal copy block": [
       "phase 13 claude goal copy block"
     ],
+    "phase 13 code review bot": [
+      "phase 13 code review bot"
+    ],
     "phase 13 conformance stamp pin": [
       "phase 13 conformance stamp pin"
     ],
@@ -90086,6 +90212,9 @@
     ],
     "phase 14 executor bridge": [
       "phase 14 executor bridge"
+    ],
+    "phase 14 fix bot": [
+      "phase 14 fix bot"
     ],
     "phase 14 fix deep review findings": [
       "phase 14 fix deep review findings"
@@ -90264,6 +90393,9 @@
     "phase 15 template example neutralization": [
       "phase 15 template example neutralization"
     ],
+    "phase 15 upkeep bot": [
+      "phase 15 upkeep bot"
+    ],
     "phase 15 v4 0 0 13 changelog": [
       "phase 15 v4 0 0 13 changelog"
     ],
@@ -90290,6 +90422,9 @@
     ],
     "phase 16 closure gate": [
       "phase 16 closure gate"
+    ],
+    "phase 16 deep loop and follow ups": [
+      "phase 16 deep loop and follow ups"
     ],
     "phase 16 doc alignment check": [
       "phase 16 doc alignment check"
@@ -90399,6 +90534,9 @@
     "phase 17 plan": [
       "phase 17 plan"
     ],
+    "phase 17 project manager bot": [
+      "phase 17 project manager bot"
+    ],
     "phase 17 release changelog": [
       "phase 17 release changelog"
     ],
@@ -90446,6 +90584,9 @@
     ],
     "phase 18 design system folder": [
       "phase 18 design system folder"
+    ],
+    "phase 18 docs and upgrade path": [
+      "phase 18 docs and upgrade path"
     ],
     "phase 18 holdout row retirement": [
       "phase 18 holdout row retirement"
@@ -98473,6 +98614,24 @@
     ],
     "project context handoff": [
       "project context handoff"
+    ],
+    "project manager bot": [
+      "project manager bot"
+    ],
+    "project manager bot acceptance criteria": [
+      "project manager bot acceptance criteria"
+    ],
+    "project manager bot goal": [
+      "project manager bot goal"
+    ],
+    "project manager bot implementation summary": [
+      "project manager bot implementation summary"
+    ],
+    "project manager bot plan": [
+      "project manager bot plan"
+    ],
+    "project manager bot tasks": [
+      "project manager bot tasks"
     ],
     "project milestones": [
       "project milestones"
@@ -144988,6 +145147,24 @@
     ],
     "upgrades can be undone": [
       "upgrades can be undone"
+    ],
+    "upkeep bot": [
+      "upkeep bot"
+    ],
+    "upkeep bot acceptance criteria": [
+      "upkeep bot acceptance criteria"
+    ],
+    "upkeep bot goal": [
+      "upkeep bot goal"
+    ],
+    "upkeep bot implementation summary": [
+      "upkeep bot implementation summary"
+    ],
+    "upkeep bot plan": [
+      "upkeep bot plan"
+    ],
+    "upkeep bot tasks": [
+      "upkeep bot tasks"
     ],
     "upload a file to notion": [
       "upload a file to notion"

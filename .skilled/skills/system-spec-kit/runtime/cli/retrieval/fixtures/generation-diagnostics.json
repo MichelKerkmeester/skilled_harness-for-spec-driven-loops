@@ -2,10 +2,10 @@
   "counts": {
     "duplicate-phrase": 52,
     "missing-frontmatter": 7633,
-    "ok": 23222,
+    "ok": 23272,
     "valid-empty-list": 1574
   },
-  "documentsScanned": 32481,
+  "documentsScanned": 32531,
   "ignoredMalformedDocuments": 0,
   "ignoredPaths": [
     {
@@ -17,7 +17,7 @@
     "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/012-mcp-chrome-devtools-readme/context/seats/iter-002/deepseek.extracted.md"
   ],
   "malformedDocuments": 0,
-  "manifestHash": "aa69b14e195d0bf49d13b6a2e914814299b76effe8d7c077252f486b43be68f7",
+  "manifestHash": "24cdbd2aabecff28367979ee469614c0a92407b4aa0100953fccb278def056bc",
   "parserVersion": "1.0.0",
   "phraseQuality": {
     "documents": {
@@ -35,7 +35,7 @@
       "folder-token-fallback": 28,
       "generic-workflow-word": 3,
       "numeric-only": 27,
-      "ok": 50004,
+      "ok": 50063,
       "prose-sentence": 24,
       "single-token": 151,
       "stop-word-only": 1,
@@ -68231,6 +68231,42 @@
     },
     {
       "path": "specs/system-skilled-bots/007-software-factory/009-sk-code-alignment-bot/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/007-software-factory/010-builder-rules-and-gate/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/007-software-factory/011-design-check-components/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/007-software-factory/012-design-check-review/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/007-software-factory/013-code-review-bot/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/007-software-factory/014-fix-bot/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/007-software-factory/015-upkeep-bot/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/007-software-factory/016-deep-loop-and-follow-ups/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/007-software-factory/017-project-manager-bot/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/007-software-factory/018-docs-and-upgrade-path/scratch",
       "reason": "excluded directory"
     },
     {
