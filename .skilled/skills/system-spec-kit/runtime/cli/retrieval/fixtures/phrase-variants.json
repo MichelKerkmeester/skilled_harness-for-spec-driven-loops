@@ -1,5 +1,5 @@
 {
-  "manifestHash": "24cdbd2aabecff28367979ee469614c0a92407b4aa0100953fccb278def056bc",
+  "manifestHash": "969d06a65619f48e9450975a754a4b7f0b4d644a3d0035f179b682c54f2217cd",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -20221,6 +20221,9 @@
     "builder rules and gate acceptance criteria": [
       "builder rules and gate acceptance criteria"
     ],
+    "builder rules and gate decisions": [
+      "builder rules and gate decisions"
+    ],
     "builder rules and gate goal": [
       "builder rules and gate goal"
     ],
@@ -30988,6 +30991,12 @@
     "code review bot": [
       "code review bot"
     ],
+    "code review bot criteria": [
+      "code review bot criteria"
+    ],
+    "code review bot decisions": [
+      "code review bot decisions"
+    ],
     "code review bot goal": [
       "code review bot goal"
     ],
@@ -40199,6 +40208,12 @@
     "deep loop and follow ups": [
       "deep loop and follow ups"
     ],
+    "deep loop and follow ups criteria": [
+      "deep loop and follow ups criteria"
+    ],
+    "deep loop and follow ups decisions": [
+      "deep loop and follow ups decisions"
+    ],
     "deep loop and follow ups goal": [
       "deep loop and follow ups goal"
     ],
@@ -44678,6 +44693,9 @@
     "design check components acceptance criteria": [
       "design check components acceptance criteria"
     ],
+    "design check components decisions": [
+      "design check components decisions"
+    ],
     "design check components goal": [
       "design check components goal"
     ],
@@ -44695,6 +44713,9 @@
     ],
     "design check review acceptance criteria": [
       "design check review acceptance criteria"
+    ],
+    "design check review decisions": [
+      "design check review decisions"
     ],
     "design check review goal": [
       "design check review goal"
@@ -46986,6 +47007,12 @@
     ],
     "docs and upgrade path": [
       "docs and upgrade path"
+    ],
+    "docs and upgrade path criteria": [
+      "docs and upgrade path criteria"
+    ],
+    "docs and upgrade path decisions": [
+      "docs and upgrade path decisions"
     ],
     "docs and upgrade path goal": [
       "docs and upgrade path goal"
@@ -56328,6 +56355,12 @@
     ],
     "fix bot": [
       "fix bot"
+    ],
+    "fix bot criteria": [
+      "fix bot criteria"
+    ],
+    "fix bot decisions": [
+      "fix bot decisions"
     ],
     "fix bot goal": [
       "fix bot goal"
@@ -98620,6 +98653,9 @@
     ],
     "project manager bot acceptance criteria": [
       "project manager bot acceptance criteria"
+    ],
+    "project manager bot decisions": [
+      "project manager bot decisions"
     ],
     "project manager bot goal": [
       "project manager bot goal"
@@ -145153,6 +145189,9 @@
     ],
     "upkeep bot acceptance criteria": [
       "upkeep bot acceptance criteria"
+    ],
+    "upkeep bot decisions": [
+      "upkeep bot decisions"
     ],
     "upkeep bot goal": [
       "upkeep bot goal"
