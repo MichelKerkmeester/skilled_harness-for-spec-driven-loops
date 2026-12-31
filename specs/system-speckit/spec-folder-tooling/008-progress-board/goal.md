@@ -48,14 +48,14 @@ Frozen choices. Changing one is an amendment.
 | D5 | A failing board never stops or fails a loop. |
 | D6 | Notes and local pages stay out of git unless the operator says otherwise. |
 | D7 | The page, its generator and its rule file live in a new mode `sk-design-loop-artifact` of `sk-design`. The spec kit, the deep loop, the goal skill and their commands connect to it. |
-| D8 | The mode carries a mini design system with its own `DESIGN.md`. An AI makes and updates a board with short notes and commands, without reading or writing the page, so it costs few tokens. |
-| D9 | Version Q is the page. The operator approved it on 2026-12-30 and it is frozen in `001-plan-and-page-design/scratch/design/q/template.html`. |
-| D10 | The mode follows the skill, feature catalog and testing playbook standards of `sk-doc` in full, with its own catalog, playbook and router. The hub catalog, playbook and routing name it too. |
+| D8 | The mode carries a mini design system with its own `DESIGN.md`. An AI updates a board with short notes and commands and never reads or writes the page. |
+| D9 | The page is version Q, approved on 2026-12-30 and frozen in `001-plan-and-page-design/scratch/design/q/template.html`. |
+| D10 | The mode follows the skill, feature catalog and testing playbook standards of `sk-doc` in full, with its own catalog, playbook and router. The hub names it too. |
 | D11 | Mistral 5 Flash at max or high through Vibe builds. Astra medium reviews the state reader and the link to the loop runner. |
 | D12 | The build runs as the deep loop in phase 008 with at most 3 rounds. Commits are allowed, a push needs a yes. |
-| D13 | Until 2026-12-31 06:00 the build goes on without questions, also after a session handover. The lead takes the recommended choice and notes it in the log. A push, a join to main and anything that cannot be undone or reaches outside the worktree waits for the operator. |
-| D14 | The build stays small and quick: efficient architecture, no over-engineering, no slow test bloat. A review finding gets code only when normal use can hit it, and findings with one cause share one rule and one case. Pinned checks and the states of real packets stay whole. |
-| D15 | Astra runs only when a pinned check needs it, once for all parts together. Mistral reviews between repairs. |
+| D13 | Until 2026-12-31 06:00 the build runs on without questions. A push, a join and what cannot be undone wait for the operator. |
+| D14 | The build stays small and quick. A review finding gets code only when normal use can hit it, with one rule and one case per cause. Pinned checks stay whole. |
+| D15 | Astra runs only when a pinned check needs it. Mistral reviews in between. |
 <!-- /ANCHOR:directive -->
 
 ---

@@ -5,12 +5,15 @@ description: "This scenario validates that a plain request to draw a gantt chart
 stage: routing
 expected_intent: sk-design-diagram
 expected_resources:
-  - sk-design-diagram/assets/diagrams/gantt.html
+  - sk-design-diagram/assets/ascii-patterns/simple-workflow.md
+  - sk-design-diagram/assets/ascii-patterns/decision-tree-flow.md
 expected_workflow_mode: sk-design-diagram
 expected_leaf_resources:
   - workflow_mode: sk-design-diagram
-    leaf_resource_id: assets/diagrams/gantt.html
-version: 1.0.0.0
+    leaf_resource_id: assets/ascii-patterns/simple-workflow.md
+  - workflow_mode: sk-design-diagram
+    leaf_resource_id: assets/ascii-patterns/decision-tree-flow.md
+version: 1.0.1.0
 ---
 
 # SD-013: A Gantt Chart Request Does Not Reach the Board Mode
@@ -35,8 +38,8 @@ The board mode and the diagram mode both produce HTML pages. Without a clean bou
 - Real user request: `Draw a gantt chart of the release plan.`
 - Prompt: `Draw a gantt chart of the release plan.`
 - Expected signals: Intent resolves to `sk-design-diagram`; loaded resources match `expected_resources`; the board mode is not selected.
-- Desired user-visible outcome: The router trace names the diagram mode and its gantt example, and the board mode stays unloaded.
-- Pass/fail: PASS when the intent is the diagram mode with the expected resource; FAIL when the board mode is selected or the output is empty.
+- Desired user-visible outcome: The router trace names the diagram mode and the two files every diagram request starts from, and the board mode stays unloaded.
+- Pass/fail: PASS when the intent is the diagram mode with the expected resources; FAIL when the board mode is selected or the output is empty.
 
 ---
 
