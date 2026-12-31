@@ -36,7 +36,7 @@ _memory:
 |-------|-------|
 | **Level** | 1 |
 | **Priority** | P1 |
-| **Status** | Draft |
+| **Status** | Complete |
 | **Created** | 2026-12-30 |
 | **Branch** | `main` |
 | **Parent Spec** | ../spec.md |
@@ -132,8 +132,8 @@ $ rg -n "is a command the run executes first" .skilled/skills/system-skilled-bot
 | `.skilled/skills/system-skilled-bots/assets/public-repo/README.md` | Modify | Add the recipe to the public ready-made bots table |
 | `.skilled/skills/system-skilled-bots/backend/tests/recipe-gate.vitest.ts` | Modify | Add the recipe to the shipped list and test the notice, data rule, precheck, gitignore commands and fixture threads |
 | `.skilled/skills/system-skilled-bots/backend/tests/README.md` | Modify | Describe the new recipe and precheck coverage |
-| `.skilled/skills/system-skilled-bots/feature-catalog/definition/recipe-gallery.md` | Modify | Add the recipe, its fixture threads and the next free BOT number test row |
-| `.skilled/skills/system-skilled-bots/manual-testing-playbook/bot-authoring/forgotten-promises-recipe.md` | Create | Scenario for the next free BOT number for the gate, notice and precheck |
+| `.skilled/skills/system-skilled-bots/skilled-bot-creation/feature-catalog/definition/recipe-gallery.md` | Modify | Add the recipe, its fixture threads and the next free BOT number test row |
+| `.skilled/skills/system-skilled-bots/skilled-bot-creation/manual-testing-playbook/bot-authoring/forgotten-promises-recipe.md` | Create | Scenario for the next free BOT number for the gate, notice and precheck |
 | `.skilled/skills/system-skilled-bots/manual-testing-playbook/manual-testing-playbook.md` | Modify | Add the next free BOT number to section 8, the test cross-reference and the index |
 | `.skilled/skills/system-skilled-bots/changelog/<file of the next version>.md` | Create | Changelog entry for the recipe in the changelog file of the next version |
 | `.skilled/skills/system-skilled-bots/SKILL.md` | Modify | Version authority matches the changelog file of the next version |
@@ -171,7 +171,7 @@ $ rg -n "is a command the run executes first" .skilled/skills/system-skilled-bot
 |----|-------------|---------------------|
 | REQ-007 | No backend code, new verb, new flag, secret, network client, open port or database is added. The recipe reuses the existing precheck gate and recipe copy. | `git diff --name-only` lists no file under `.skilled/skills/system-skilled-bots/backend/lib/` and no change to `.skilled/skills/system-skilled-bots/scripts/recipe-instantiate.cjs`. |
 | REQ-008 | The recipe gate and smoke suites pass on macOS and Linux with the new recipe included. | `npm --prefix .skilled/skills/system-skilled-bots/backend test -- tests/recipe-gate.vitest.ts tests/recipe-smoke.vitest.ts` exits 0 on macOS and on Linux. The gate prints `PASS: forgotten-promises`. |
-| REQ-009 | The recipe docs, user guide, feature catalog, manual playbook and changelog file of the next version name the new recipe. The playbook scenario takes the next free BOT number. | `rg -n "forgotten-promises"` finds the recipe in `assets/recipes/README.md`, `USER-GUIDE.md`, `README.md`, `assets/public-repo/README.md`, `feature-catalog/definition/recipe-gallery.md` and `manual-testing-playbook/manual-testing-playbook.md`. `rg -l "forgotten-promises" .skilled/skills/system-skilled-bots/changelog` prints the changelog file of the next version. |
+| REQ-009 | The recipe docs, user guide, feature catalog, manual playbook and changelog file of the next version name the new recipe. The playbook scenario takes the next free BOT number. | `rg -n "forgotten-promises"` finds the recipe in `assets/recipes/README.md`, `USER-GUIDE.md`, `README.md`, `assets/public-repo/README.md`, `skilled-bot-creation/feature-catalog/definition/recipe-gallery.md` and `manual-testing-playbook/manual-testing-playbook.md`. `rg -l "forgotten-promises" .skilled/skills/system-skilled-bots/changelog` prints the changelog file of the next version. |
 | REQ-010 | Bots of today and existing recipes keep their current behavior. | `node .skilled/skills/system-skilled-bots/scripts/recipe-instantiate.cjs --check` prints one `PASS:` line for every recipe and no `FAIL:` line. |
 <!-- /ANCHOR:requirements -->
 

@@ -34,7 +34,7 @@
       "new"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -44,12 +44,14 @@
       "implementation-summary.md",
       ".skilled/skills/system-skilled-bots/feature-catalog/feature-catalog.md",
       ".skilled/skills/system-skilled-bots/manual-testing-playbook/manual-testing-playbook.md",
-      ".skilled/skills/system-skilled-bots/SKILL.md"
+      ".skilled/skills/system-skilled-bots/SKILL.md",
+      ".skilled/skills/system-skilled-bots/changelog/v1.20.0.0.md",
+      "scratch/counts.txt"
     ],
     "entities": [],
     "causal_summary": "The new pages of phases 002 to 006 change what the hub offers",
     "created_at": "2026-12-30T19:27:26Z",
-    "last_save_at": "2026-12-31T01:50:29.374Z",
+    "last_save_at": "2026-12-31T03:15:26.827Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -60,13 +62,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:e4c9313e403ee273ea076e9fcadc32e2fcc23d3c8e56e38d5fd4d10156042066",
+    "source_fingerprint": "sha256:b59897e6235ecbb8281b0ba64fd1a9550c7bcfe618cd753a6801e956ee329060",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "03f3d4204eefa704401bce90fa4ecd708dc9271e12eb39459e72efa858f063b4",
-      "plan.md": "b66f9c3712e454a26c83e044cbdb166c292cd290e48557168e6990f66931e68e",
-      "tasks.md": "af0df8db2274a65cf4933867b6dffe55c07905ed15367bced57c426db3858414",
-      "implementation-summary.md": "303cbed355d026f75c0902f3b9e84dcbdd1f4bfb76d03744bfdfcd8f575ceb4c"
+      "spec.md": "637d090a1912acd11afa195a3c66c9f11b28f005872c22c560a0661916a23303",
+      "plan.md": "cfcf188428ffbdd183e2474ff32681da6a1c8a687d2560277a8d1af4bc2470e4",
+      "tasks.md": "e2503ea193a3bfdd1c54ed916141e8cfd10d7cbdb44d30c5fff2352cbf88ecf7",
+      "implementation-summary.md": "6ecbf5f9ccba8fd544e7c4cb8896f6361913b3d54d83f261b65bde41d2f60a75"
     },
     "last_active_child_id": null,
     "last_active_at": null

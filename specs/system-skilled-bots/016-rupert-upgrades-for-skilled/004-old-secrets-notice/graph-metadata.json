@@ -32,26 +32,27 @@
       "stored"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "implementation-summary.md",
-      "specs/system-skilled-bots/016-rupert-upgrades-for-skilled/004-old-secrets-notice/spec.md",
       ".skilled/skills/system-skilled-bots/backend/lib/definition.ts",
       ".skilled/skills/system-skilled-bots/backend/lib/readiness.ts",
+      ".skilled/skills/system-skilled-bots/assets/bot-template.txt",
       ".skilled/skills/system-skilled-bots/backend/tests/definition.vitest.ts",
       ".skilled/skills/system-skilled-bots/backend/tests/readiness.vitest.ts",
       ".skilled/skills/system-skilled-bots/USER-GUIDE.md",
       ".skilled/skills/system-skilled-bots/skilled-bot-creation/references/bot-definition.md",
-      ".skilled/skills/system-skilled-bots/assets/bot-template.txt",
+      ".skilled/skills/system-skilled-bots/skilled-bot-execution/feature-catalog/vault/secret-vault.md",
+      ".skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/vault/old-secret-notice.md",
       ".skilled/skills/system-skilled-bots/manual-testing-playbook/manual-testing-playbook.md"
     ],
     "entities": [],
     "causal_summary": "The readiness report names a stored secret that is missing or unreadable",
     "created_at": "2026-12-30T07:02:10Z",
-    "last_save_at": "2026-12-31T00:30:31.631Z",
+    "last_save_at": "2026-12-31T03:15:20.094Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -60,13 +61,13 @@
       "tasks.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:7d1582a4fc7c635388c92ba580b6e5b731d31cc67777031c1b88f558456b0d06",
+    "source_fingerprint": "sha256:0c1915836887eeff636afc3f0193c7811ea6fe535c803f6fd4fad05ce5d6ea68",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "1f2381214cd0bc428e80fb02831c783f2dc966d68853874d5d5065ad5fbbcd7f",
-      "plan.md": "da9526a3f776e470bcdb71886e4ee88d6b1b5195f670e2776058830385f13071",
-      "tasks.md": "3864017f649d4c5085495bfaa4f1ec1271217654af61012cb1df00098d9f2b32",
-      "implementation-summary.md": "088a437d595238a2474328acb950c1addd09338ad8d22a4586475c90fc071e10"
+      "spec.md": "1768baab9e680670d3a723a9734838a8395a9c8e418147cc2b304ed4e8ca1ac7",
+      "plan.md": "5f17c0766e78b7a7d8f74d44fb8e20c414b113e1f04a3a03f5734ceddf3c95c2",
+      "tasks.md": "fa69484bd67f780be1ce524a62346a99b9952b0f762f9cc40013b5302e194b66",
+      "implementation-summary.md": "bd9cbe99f21282dd9f7d3608f0e9aed0e1036180a6335bb37365220963b1a59d"
     },
     "last_active_child_id": null,
     "last_active_at": null

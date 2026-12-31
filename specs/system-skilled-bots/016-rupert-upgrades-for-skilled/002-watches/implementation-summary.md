@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary"
-description: "Nothing is built yet. The watch spec and plan are ready for review and wait for their turn in the phase order."
+description: "A bot starts only when a number stays past a line, through one check that costs no model call."
 trigger_phrases:
   - "watches implementation summary"
 importance_tier: "normal"
@@ -10,8 +10,8 @@ _memory:
     packet_pointer: "system-skilled-bots/016-rupert-upgrades-for-skilled/002-watches"
     last_updated_at: "2026-12-31T00:30:37Z"
     last_updated_by: "generate-context"
-    recent_action: "Started the review of the watch check"
-    next_safe_action: "Review the findings and repair the watch check"
+    recent_action: "Closed the phase on GitHub run 52888568263"
+    next_safe_action: "Review the parent spec for the next open phase"
     packet_purpose: "Purpose: The operator writes one watch rule and names it in a bot precheck."
     blockers: []
     key_files: []
@@ -26,7 +26,7 @@ _memory:
       savedAt: "2026-12-31T00:30:37Z"
       locatorKind: "transcript_path"
       version: 1
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -44,7 +44,7 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 002-watches |
-| **Completed** | Not started |
+| **Completed** | 2026-12-31 |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -53,17 +53,18 @@ _memory:
 <!-- ANCHOR:what-built -->
 ## What Was Built
 
-Nothing is built yet. This phase has its spec, plan, tasks and acceptance criteria only and waits for its turn.
-
-### Phase 2: watches
-
-The spec designs `bots watch check <rule file>` as a precheck verb that keeps rule state under the state root and stays `[SILENT]` unless the rule fires. No source file, test, recipe or doc outside this packet has changed.
+`bots watch check <rule file>` reads one number with a command and compares it with a fire and a clear line. A quiet, recording or cooling watch prints `[SILENT]`, so the run is refused before any model call. The recipe `watch-check` makes such a bot and starts in record-only mode.
 
 ### Files Changed
 
 | File | Action | Purpose |
 |------|--------|---------|
-| None yet | - | The build starts after the spec review and the settled lead decisions are carried into code |
+| `.skilled/bin/bots.cjs` | Modified | The verb and its child refusal |
+| `.skilled/skills/system-skilled-bots/backend/lib/watch.ts` | Created | Rule check, states and state file |
+| `.skilled/skills/system-skilled-bots/backend/lib/runner.ts` | Modified | Hands the state root and identity to a precheck |
+| `.skilled/skills/system-skilled-bots/assets/recipes/watch-check/` | Created | The recipe |
+
+The guide, the feature catalog and the playbook describe it too.
 <!-- /ANCHOR:what-built -->
 
 ---
@@ -71,7 +72,7 @@ The spec designs `bots watch check <rule file>` as a precheck verb that keeps ru
 <!-- ANCHOR:how-delivered -->
 ## How It Was Delivered
 
-Not delivered yet. Nothing was built, tested or shipped.
+A worker on the server built it, a second run reviewed it and the lead repaired, cut and landed it as `771c8b5271a`. Version 1.20.0.0 names it. No release and no tag was made.
 <!-- /ANCHOR:how-delivered -->
 
 ---
@@ -96,9 +97,8 @@ Not delivered yet. Nothing was built, tested or shipped.
 
 | Check | Result |
 |-------|--------|
-| Spec packet validation | Not run yet. Command: `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system-skilled-bots/016-rupert-upgrades-for-skilled/002-watches --strict` |
-| Unit and CLI tests | Not run yet, nothing is built. Command: `cd .skilled/skills/system-skilled-bots/backend && npm test -- tests/watch.vitest.ts tests/cli-watch.vitest.ts` |
-| Manual scenario under the next free BOT number | Not run yet. Artifact: `manual-testing-playbook/manual-run/watch-check-precheck.md` |
+| Backend suites and typecheck on macOS and Linux | Passed in GitHub run 52888568263 |
+| BOT-363 | Passed on the Linux server. It did not run on macOS |
 <!-- /ANCHOR:verification -->
 
 ---
@@ -106,7 +106,8 @@ Not delivered yet. Nothing was built, tested or shipped.
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
-1. **Nothing built yet.** The spec waits for its turn and the operator review before the build starts. No operator question remains because the lead settled the precheck environment names, the recipe command value and the cooling restart on 2026-12-30.
+1. **Fifteen minutes.** A check runs no more often than a schedule allows.
+2. **No real model run.** BOT-363 uses a stand-in.
 <!-- /ANCHOR:limitations -->
 
 ---

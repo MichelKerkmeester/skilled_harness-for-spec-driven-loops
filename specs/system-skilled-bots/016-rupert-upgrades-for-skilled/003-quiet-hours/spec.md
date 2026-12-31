@@ -37,7 +37,7 @@ _memory:
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1 |
-| **Status** | Draft |
+| **Status** | Complete |
 | **Created** | 2026-12-30 |
 | **Branch** | `main` |
 | **Parent Spec** | ../spec.md |
@@ -136,9 +136,9 @@ $ rg -n "key !== 'escalateAfter'|escalateAfterMs|noticeKey\(input.runId" .skille
 | `.skilled/skills/system-skilled-bots/backend/tests/definition.vitest.ts` | Modify | Test parse, refusals and the off default |
 | `.skilled/skills/system-skilled-bots/backend/tests/delivery.vitest.ts` | Modify | Test pass-through, reply target, hold, release, repeat, midnight, time zone and sleep |
 | `.skilled/skills/system-skilled-bots/USER-GUIDE.md` | Modify | Document the two keys in section 3.5 |
-| `.skilled/skills/system-skilled-bots/feature-catalog/operator-loop/run-delivery.md` | Modify | Describe the quiet and repeat gates |
-| `.skilled/skills/system-skilled-bots/feature-catalog/definition/bot-definition-contract.md` | Modify | Describe the two delivery keys and their refusals |
-| `.skilled/skills/system-skilled-bots/manual-testing-playbook/worktree-and-delivery/quiet-hours-and-repeat-window.md` | Create | Add the scenario with the next free BOT number |
+| `.skilled/skills/system-skilled-bots/skilled-bot-execution/feature-catalog/operator-loop/run-delivery.md` | Modify | Describe the quiet and repeat gates |
+| `.skilled/skills/system-skilled-bots/skilled-bot-creation/feature-catalog/definition/bot-definition-contract.md` | Modify | Describe the two delivery keys and their refusals |
+| `.skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/worktree-and-delivery/quiet-hours-and-repeat-window.md` | Create | Add the scenario with the next free BOT number |
 | `.skilled/skills/system-skilled-bots/manual-testing-playbook/manual-testing-playbook.md` | Modify | Link the scenario with the next free BOT number in the index |
 | `.skilled/skills/system-skilled-bots/changelog/` | Create | Write the changelog file of the next version with the release note for the two delivery keys |
 <!-- /ANCHOR:scope -->

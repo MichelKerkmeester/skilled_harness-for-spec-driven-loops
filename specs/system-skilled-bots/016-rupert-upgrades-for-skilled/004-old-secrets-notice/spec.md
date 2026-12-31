@@ -36,7 +36,7 @@ _memory:
 |-------|-------|
 | **Level** | 1 |
 | **Priority** | P2 |
-| **Status** | Draft |
+| **Status** | Complete |
 | **Created** | 2026-12-30 |
 | **Branch** | `main` |
 | **Parent Spec** | ../spec.md |
@@ -127,8 +127,8 @@ $ rg -n "secret_max_age|secret-old|old secret|secret age" .skilled/skills/system
 | `.skilled/skills/system-skilled-bots/USER-GUIDE.md` | Modify | Describe the key and the note |
 | `.skilled/skills/system-skilled-bots/skilled-bot-creation/references/bot-definition.md` | Modify | Document the new `BOT.md` key |
 | `.skilled/skills/system-skilled-bots/assets/bot-template.txt` | Modify | Show the optional key in the template |
-| `.skilled/skills/system-skilled-bots/feature-catalog/vault/secret-vault.md` | Modify | List the readiness check and its source files |
-| `.skilled/skills/system-skilled-bots/manual-testing-playbook/vault/old-secret-notice.md` | Create | Manual scenario with the next free BOT number for the old secret notice |
+| `.skilled/skills/system-skilled-bots/skilled-bot-execution/feature-catalog/vault/secret-vault.md` | Modify | List the readiness check and its source files |
+| `.skilled/skills/system-skilled-bots/skilled-bot-execution/manual-testing-playbook/vault/old-secret-notice.md` | Create | Manual scenario with the next free BOT number for the old secret notice |
 | `.skilled/skills/system-skilled-bots/manual-testing-playbook/manual-testing-playbook.md` | Modify | Register the scenario in the Vault section and the index |
 | `.skilled/skills/system-skilled-bots/changelog/` | Create | Changelog entry for the opt-in old secret notice |
 <!-- /ANCHOR:scope -->

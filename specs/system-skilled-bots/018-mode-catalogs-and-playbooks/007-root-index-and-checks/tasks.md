@@ -31,7 +31,7 @@ contextType: "general"
 <!-- ANCHOR:phase-1 -->
 ## Phase 1: Setup
 
-- [ ] T001 Count the pages of each mode (`scratch/counts.txt`). Verify: the file holds one line for each mode.
+- [x] T001 Count the pages of each mode (`scratch/counts.txt`). Verify: the file holds one line for each mode.
 <!-- /ANCHOR:phase-1 -->
 
 ---
@@ -39,9 +39,9 @@ contextType: "general"
 <!-- ANCHOR:phase-2 -->
 ## Phase 2: Implementation
 
-- [ ] T002 Update the root indexes (`.skilled/skills/system-skilled-bots/feature-catalog/feature-catalog.md`). Verify: each mode row carries the count of `scratch/counts.txt`.
-- [ ] T003 Raise the version and write the entry (`.skilled/skills/system-skilled-bots/changelog/`). Verify: the entry carries the version of `SKILL.md`.
-- [ ] T004 Refresh the manifest and the trigger index (`.skilled/`). Verify: both freshness checks exit 0.
+- [x] T002 Update the root indexes (`.skilled/skills/system-skilled-bots/feature-catalog/feature-catalog.md`). Verify: each mode row carries the count of `scratch/counts.txt`.
+- [x] T003 Raise the version and write the entry (`.skilled/skills/system-skilled-bots/changelog/`). Verify: the entry carries the version of `SKILL.md`.
+- [x] T004 Refresh the manifest and the trigger index (`.skilled/`). Verify: both freshness checks exit 0.
 <!-- /ANCHOR:phase-2 -->
 
 ---
@@ -49,8 +49,8 @@ contextType: "general"
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Verification
 
-- [ ] T005 Run the package checks (`.skilled/skills/system-skilled-bots/`). Verify: the playbook, catalog and link checks exit 0.
-- [ ] T006 Read the GitHub job (`playbook-operator-contract`). Verify: it is green on the last commit.
+- [x] T005 Run the package checks (`.skilled/skills/system-skilled-bots/`). Verify: the playbook, catalog and link checks exit 0.
+- [x] T006 Read the GitHub job (`playbook-operator-contract`). Verify: it is green on the last commit.
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -58,9 +58,9 @@ contextType: "general"
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]`
-- [ ] No `[B]` blocked tasks remaining
-- [ ] Every row of `acceptance-criteria.md` is met
+- [x] All tasks marked `[x]`
+- [x] No `[B]` blocked tasks remaining
+- [x] Every row of `acceptance-criteria.md` is met
 <!-- /ANCHOR:completion -->
 
 ---
@@ -100,8 +100,8 @@ contextType: "general"
 <!-- ANCHOR:code-quality -->
 ## Code Quality
 
-- [ ] CHK-010 [P0] The playbook and catalog checks exit 0
-- [ ] CHK-011 [P1] Each page follows the template of its `sk-doc` mode
+- [x] CHK-010 [P0] The playbook and catalog checks exit 0
+- [x] CHK-011 [P1] Each page follows the template of its `sk-doc` mode
 <!-- /ANCHOR:code-quality -->
 
 ---
@@ -109,8 +109,8 @@ contextType: "general"
 <!-- ANCHOR:testing -->
 ## Testing Checklist
 
-- [ ] CHK-020 [P0] All acceptance criteria met
-- [ ] CHK-021 [P0] The count script prints 0 lost and 0 double
+- [x] CHK-020 [P0] All acceptance criteria met
+- [x] CHK-021 [P0] The count script prints 0 lost and 0 double
 <!-- /ANCHOR:testing -->
 
 ---
@@ -118,7 +118,7 @@ contextType: "general"
 <!-- ANCHOR:security -->
 ## Security
 
-- [ ] CHK-030 [P0] No page holds a key, a token or a real address
+- [x] CHK-030 [P0] No page holds a key, a token or a real address
 <!-- /ANCHOR:security -->
 
 ---
@@ -126,7 +126,7 @@ contextType: "general"
 <!-- ANCHOR:docs -->
 ## Documentation
 
-- [ ] CHK-040 [P1] Each index names every page of its package
+- [x] CHK-040 [P1] Each index names every page of its package
 <!-- /ANCHOR:docs -->
 
 ---
@@ -134,7 +134,7 @@ contextType: "general"
 <!-- ANCHOR:file-org -->
 ## File Organization
 
-- [ ] CHK-050 [P1] Work files stand only in `scratch/`
+- [x] CHK-050 [P1] Work files stand only in `scratch/`
 <!-- /ANCHOR:file-org -->
 
 ---
@@ -144,10 +144,10 @@ contextType: "general"
 
 | Category | Total | Verified |
 |----------|-------|----------|
-| P0 Items | 6 | 2/6 |
-| P1 Items | 3 | 0/3 |
+| P0 Items | 6 | 6/6 |
+| P1 Items | 3 | 3/3 |
 | P2 Items | 0 | 0/0 |
 
-**Verification Date**: 2026-12-30
+**Verification Date**: 2026-12-31
 <!-- /ANCHOR:summary -->
 

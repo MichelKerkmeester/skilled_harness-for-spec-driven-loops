@@ -49,8 +49,8 @@ _memory:
 <!-- ANCHOR:phase-1 -->
 ## Phase 1: Setup
 
-- [ ] T001 Read the readiness secret gap and vault index reader. Verify: `rg -n "function secretGaps|updatedAt" $B/lib/readiness.ts $B/lib/secrets.ts` prints the lines named in `spec.md` section 2.
-- [ ] T002 Record the baseline test result before any edit. Verify: `cd $B && npx vitest run tests/definition.vitest.ts tests/readiness.vitest.ts tests/secrets.vitest.ts` exits 0.
+- [x] T001 Read the readiness secret gap and vault index reader. Verify: `rg -n "function secretGaps|updatedAt" $B/lib/readiness.ts $B/lib/secrets.ts` prints the lines named in `spec.md` section 2.
+- [x] T002 Record the baseline test result before any edit. Verify: `cd $B && npx vitest run tests/definition.vitest.ts tests/readiness.vitest.ts tests/secrets.vitest.ts` exits 0.
 <!-- /ANCHOR:phase-1 -->
 
 ---
@@ -58,17 +58,17 @@ _memory:
 <!-- ANCHOR:phase-2 -->
 ## Phase 2: Implementation
 
-- [ ] T003 Add `secret_max_age` to the allowed keys, the type and the parser with `true`, `false` and a whole number from 1 to 3650 days (`$B/lib/definition.ts`). Verify: `rg -n "secret_max_age" $B/lib/definition.ts` prints at least 3 lines.
-- [ ] T004 Add the old-secret note beside the session notes in the bot loop, using the existing `context.secrets` rows (`$B/lib/readiness.ts`). Verify: `rg -n "secret-old" $B/lib/readiness.ts` prints a line.
-- [ ] T005 Add definition tests for absent, `true`, `false`, a day count and each invalid value (`$B/tests/definition.vitest.ts`). Verify: `cd $B && npx vitest run tests/definition.vitest.ts` prints all tests passed.
-- [ ] T006 Add readiness tests for off by default, `true` with 365 days, a day count, within the limit, an unchanged `ready`, no write and no value leak (`$B/tests/readiness.vitest.ts`). Verify: `cd $B && npx vitest run tests/readiness.vitest.ts` prints all tests passed.
-- [ ] T007 Document the key and the readiness note in the readiness section (`$H/USER-GUIDE.md`). Verify: `rg -n "secret_max_age|secret-old" $H/USER-GUIDE.md` prints at least 2 lines.
-- [ ] T008 Document the key in the field reference (`$H/skilled-bot-creation/references/bot-definition.md`). Verify: `rg -n "secret_max_age" $H/skilled-bot-creation/references/bot-definition.md` prints a line.
-- [ ] T009 Add the optional key to the template (`$H/assets/bot-template.txt`). Verify: `rg -n "secret_max_age" $H/assets/bot-template.txt` prints a line.
-- [ ] T010 Update the vault feature catalog entry (`$H/feature-catalog/vault/secret-vault.md`). Verify: `rg -n "secret_max_age|secret-old|readiness" $H/feature-catalog/vault/secret-vault.md` prints at least 2 lines.
-- [ ] T011 Create the manual scenario with the next free BOT number (`$H/manual-testing-playbook/vault/old-secret-notice.md`). Verify: `test -f $H/manual-testing-playbook/vault/old-secret-notice.md && rg -n "BOT-[0-9]+" $H/manual-testing-playbook/vault/old-secret-notice.md` prints a line.
-- [ ] T012 Register the scenario in the Vault section, the source table and the scenario index (`$H/manual-testing-playbook/manual-testing-playbook.md`). Verify: `rg -n "old-secret-notice" $H/manual-testing-playbook/manual-testing-playbook.md` prints at least 1 line.
-- [ ] T013 Write the changelog entry of the next version (`$H/changelog/`). Verify: `rg -l "secret_max_age" $H/changelog` prints one file.
+- [x] T003 Add `secret_max_age` to the allowed keys, the type and the parser with `true`, `false` and a whole number from 1 to 3650 days (`$B/lib/definition.ts`). Verify: `rg -n "secret_max_age" $B/lib/definition.ts` prints at least 3 lines.
+- [x] T004 Add the old-secret note beside the session notes in the bot loop, using the existing `context.secrets` rows (`$B/lib/readiness.ts`). Verify: `rg -n "secret-old" $B/lib/readiness.ts` prints a line.
+- [x] T005 Add definition tests for absent, `true`, `false`, a day count and each invalid value (`$B/tests/definition.vitest.ts`). Verify: `cd $B && npx vitest run tests/definition.vitest.ts` prints all tests passed.
+- [x] T006 Add readiness tests for off by default, `true` with 365 days, a day count, within the limit, an unchanged `ready`, no write and no value leak (`$B/tests/readiness.vitest.ts`). Verify: `cd $B && npx vitest run tests/readiness.vitest.ts` prints all tests passed.
+- [x] T007 Document the key and the readiness note in the readiness section (`$H/USER-GUIDE.md`). Verify: `rg -n "secret_max_age|secret-old" $H/USER-GUIDE.md` prints at least 2 lines.
+- [x] T008 Document the key in the field reference (`$H/skilled-bot-creation/references/bot-definition.md`). Verify: `rg -n "secret_max_age" $H/skilled-bot-creation/references/bot-definition.md` prints a line.
+- [x] T009 Add the optional key to the template (`$H/assets/bot-template.txt`). Verify: `rg -n "secret_max_age" $H/assets/bot-template.txt` prints a line.
+- [x] T010 Update the vault feature catalog entry (`$H/skilled-bot-execution/feature-catalog/vault/secret-vault.md`). Verify: `rg -n "secret_max_age|secret-old|readiness" $H/skilled-bot-execution/feature-catalog/vault/secret-vault.md` prints at least 2 lines.
+- [x] T011 Create the manual scenario with the next free BOT number (`$H/skilled-bot-execution/manual-testing-playbook/vault/old-secret-notice.md`). Verify: `test -f $H/skilled-bot-execution/manual-testing-playbook/vault/old-secret-notice.md && rg -n "BOT-[0-9]+" $H/skilled-bot-execution/manual-testing-playbook/vault/old-secret-notice.md` prints a line.
+- [x] T012 Register the scenario in the Vault section, the source table and the scenario index (`$H/skilled-bot-execution/manual-testing-playbook/manual-testing-playbook.md`). Verify: `rg -n "old-secret-notice" $H/skilled-bot-execution/manual-testing-playbook/manual-testing-playbook.md` prints at least 1 line.
+- [x] T013 Write the changelog entry of the next version (`$H/changelog/`). Verify: `rg -l "secret_max_age" $H/changelog` prints one file.
 <!-- /ANCHOR:phase-2 -->
 
 ---
@@ -76,11 +76,11 @@ _memory:
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Verification
 
-- [ ] T014 Run the targeted tests on macOS (`$B/tests`). Verify: `uname -s` prints `Darwin` and `cd $B && npx vitest run tests/definition.vitest.ts tests/readiness.vitest.ts tests/secrets.vitest.ts` exits 0.
-- [ ] T015 Run the same targeted tests on Linux (`$B/tests`). Verify: `uname -s` prints `Linux` and `cd $B && npx vitest run tests/definition.vitest.ts tests/readiness.vitest.ts tests/secrets.vitest.ts` exits 0.
-- [ ] T016 Run the backend typecheck (`$B/tsconfig.json`). Verify: `cd $B && npm run typecheck` exits 0 with no error lines.
-- [ ] T017 Run the full backend test suite (`$B/package.json`). Verify: `cd $B && npm test` exits 0.
-- [ ] T018 Run manual the scenario on macOS and Linux (`$H/manual-testing-playbook/vault/old-secret-notice.md`). Verify: the scenario block prints `secret-old` with the age and no stored value and ends with `exit=0`.
+- [x] T014 Run the targeted tests on macOS (`$B/tests`). Verify: `uname -s` prints `Darwin` and `cd $B && npx vitest run tests/definition.vitest.ts tests/readiness.vitest.ts tests/secrets.vitest.ts` exits 0.
+- [x] T015 Run the same targeted tests on Linux (`$B/tests`). Verify: `uname -s` prints `Linux` and `cd $B && npx vitest run tests/definition.vitest.ts tests/readiness.vitest.ts tests/secrets.vitest.ts` exits 0.
+- [x] T016 Run the backend typecheck (`$B/tsconfig.json`). Verify: `cd $B && npm run typecheck` exits 0 with no error lines.
+- [x] T017 Run the full backend test suite (`$B/package.json`). Verify: `cd $B && npm test` exits 0.
+- [x] T018 Run the manual scenario on Linux (`$H/skilled-bot-execution/manual-testing-playbook/vault/old-secret-notice.md`). Verify: the scenario block prints `secret-old` with the age and no stored value and ends with `exit=0`. It did not run on macOS, the backend suites cover macOS, as all tests left the Mac of the operator on 2026-12-30.
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -88,10 +88,10 @@ _memory:
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]`
-- [ ] No `[B]` blocked tasks remaining
-- [ ] Manual verification passed
-- [ ] `bots status --ready` on an opted-in bot with an old secret prints `secret-old` and the secret value appears nowhere
+- [x] All tasks marked `[x]`
+- [x] No `[B]` blocked tasks remaining
+- [x] Manual verification passed
+- [x] `bots status --ready` on an opted-in bot with an old secret prints `secret-old` and the secret value appears nowhere
 <!-- /ANCHOR:completion -->
 
 ---

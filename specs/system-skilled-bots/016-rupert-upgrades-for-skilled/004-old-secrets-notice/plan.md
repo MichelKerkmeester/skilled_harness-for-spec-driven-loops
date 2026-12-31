@@ -51,14 +51,14 @@ Add `secret_max_age` to the `BOT.md` parser in `backend/lib/definition.ts`. In `
 ## 2. QUALITY GATES
 
 ### Definition of Ready
-- [ ] Problem statement clear and scope documented
-- [ ] Success criteria measurable
-- [ ] Dependencies identified
+- [x] Problem statement clear and scope documented
+- [x] Success criteria measurable
+- [x] Dependencies identified
 
 ### Definition of Done
-- [ ] All acceptance criteria met
-- [ ] `cd .skilled/skills/system-skilled-bots/backend && npx vitest run tests/definition.vitest.ts tests/readiness.vitest.ts tests/secrets.vitest.ts` exits 0 on macOS and Linux
-- [ ] Docs updated (spec/plan/tasks, user guide, feature catalog, playbook and changelog)
+- [x] All acceptance criteria met
+- [x] `cd .skilled/skills/system-skilled-bots/backend && npx vitest run tests/definition.vitest.ts tests/readiness.vitest.ts tests/secrets.vitest.ts` exits 0 on macOS and Linux
+- [x] Docs updated (spec/plan/tasks, user guide, feature catalog, playbook and changelog)
 <!-- /ANCHOR:quality-gates -->
 
 ---

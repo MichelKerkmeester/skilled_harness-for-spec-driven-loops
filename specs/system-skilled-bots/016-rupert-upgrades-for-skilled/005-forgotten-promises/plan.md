@@ -51,15 +51,15 @@ Add one recipe folder `forgotten-promises` with exactly `bot.txt` and `recipe.js
 ## 2. QUALITY GATES
 
 ### Definition of Ready
-- [ ] Problem statement clear and scope documented. Check: `rg -n "Problem Statement|In Scope|Out of Scope" specs/system-skilled-bots/016-rupert-upgrades-for-skilled/005-forgotten-promises/spec.md` prints the three headings.
-- [ ] Success criteria measurable. Check: `rg -n "SC-00" specs/system-skilled-bots/016-rupert-upgrades-for-skilled/005-forgotten-promises/spec.md` prints eight lines.
-- [ ] Dependencies identified. Check: `rg -n "^\| Dependency" specs/system-skilled-bots/016-rupert-upgrades-for-skilled/005-forgotten-promises/spec.md` prints two rows.
+- [x] Problem statement clear and scope documented. Check: `rg -n "Problem Statement|In Scope|Out of Scope" specs/system-skilled-bots/016-rupert-upgrades-for-skilled/005-forgotten-promises/spec.md` prints the three headings.
+- [x] Success criteria measurable. Check: `rg -n "SC-00" specs/system-skilled-bots/016-rupert-upgrades-for-skilled/005-forgotten-promises/spec.md` prints eight lines.
+- [x] Dependencies identified. Check: `rg -n "^\| Dependency" specs/system-skilled-bots/016-rupert-upgrades-for-skilled/005-forgotten-promises/spec.md` prints two rows.
 
 ### Definition of Done
-- [ ] All acceptance criteria met.
-- [ ] `node .skilled/skills/system-skilled-bots/scripts/recipe-instantiate.cjs --check` prints `PASS: forgotten-promises` and exits 0.
-- [ ] `npm --prefix .skilled/skills/system-skilled-bots/backend test -- tests/recipe-gate.vitest.ts tests/recipe-smoke.vitest.ts` exits 0 on macOS and Linux.
-- [ ] Docs updated (spec/plan/tasks).
+- [x] All acceptance criteria met.
+- [x] `node .skilled/skills/system-skilled-bots/scripts/recipe-instantiate.cjs --check` prints `PASS: forgotten-promises` and exits 0.
+- [x] `npm --prefix .skilled/skills/system-skilled-bots/backend test -- tests/recipe-gate.vitest.ts tests/recipe-smoke.vitest.ts` exits 0 on macOS and Linux.
+- [x] Docs updated (spec/plan/tasks).
 <!-- /ANCHOR:quality-gates -->
 
 ---

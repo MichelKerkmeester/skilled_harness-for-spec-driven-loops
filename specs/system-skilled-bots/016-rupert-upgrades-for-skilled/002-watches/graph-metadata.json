@@ -33,33 +33,33 @@
       "bot"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
       "implementation-summary.md",
+      ".skilled/bin/bots.cjs",
+      ".skilled/skills/system-skilled-bots/backend/lib/watch.ts",
+      ".skilled/skills/system-skilled-bots/backend/lib/runner.ts",
       ".skilled/skills/system-skilled-bots/backend/lib/state-root.ts",
       ".skilled/skills/system-skilled-bots/backend/lib/identity.ts",
-      ".skilled/bin/bots.cjs",
-      ".skilled/skills/system-skilled-bots/backend/lib/runner.ts",
       ".skilled/skills/system-skilled-bots/backend/lib/README.md",
+      ".skilled/skills/system-skilled-bots/backend/tests/watch.vitest.ts",
+      ".skilled/skills/system-skilled-bots/backend/tests/cli-watch.vitest.ts",
       ".skilled/skills/system-skilled-bots/backend/tests/state-root.vitest.ts",
       ".skilled/skills/system-skilled-bots/backend/tests/recipe-gate.vitest.ts",
       ".skilled/skills/system-skilled-bots/backend/tests/recipe-smoke.vitest.ts",
+      ".skilled/skills/system-skilled-bots/assets/recipes/watch-check/bot.txt",
+      ".skilled/skills/system-skilled-bots/assets/recipes/watch-check/recipe.json",
       ".skilled/skills/system-skilled-bots/assets/recipes/README.md",
-      ".skilled/skills/system-skilled-bots/USER-GUIDE.md",
-      ".skilled/skills/system-skilled-bots/feature-catalog/feature-catalog.md",
-      ".skilled/skills/system-skilled-bots/feature-catalog/foundations/state-layout.md",
-      ".skilled/skills/system-skilled-bots/manual-testing-playbook/manual-testing-playbook.md",
-      ".skilled/skills/system-skilled-bots/SKILL.md",
-      ".skilled/skills/system-skilled-bots/description.json"
+      ".skilled/skills/system-skilled-bots/USER-GUIDE.md"
     ],
     "entities": [],
     "causal_summary": "A bot on a schedule runs every slot even when the number it checks is fine",
     "created_at": "2026-12-30T07:02:05Z",
-    "last_save_at": "2026-12-31T00:30:37.350Z",
+    "last_save_at": "2026-12-31T03:15:16.145Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -69,13 +69,13 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:c6e49a2fe925704d4c2a4decaaa289248b57bf4257b57954e500f98060a175d1",
+    "source_fingerprint": "sha256:20e62d78dcca4dfeb33cff36a40c32172abf1547315b37c2f42b134ddacb0d61",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "35e693f0daf9f4157721ae15748bb52c1de0411ef36a2232b3c3b44ea8ff597c",
-      "plan.md": "3d795b1971e4b95abe62c81109645d741f7f690a20920ec97c91b55ac469daa4",
-      "tasks.md": "583befd9cb2d56ea469ac5337ee56b69476ac5e24062dae34a1d1aca1e3b47a5",
-      "implementation-summary.md": "b63a64026c6eec2879bc10fafab95c018dcae6b207d801ca214ae3fe540b2c74"
+      "spec.md": "1fec7b4fd46d31740cc54a7d5dc8a504b4993a864f5231dfe54ebd515e91bf33",
+      "plan.md": "1c82f8cc23c490dd13ed558178141f00a311bd598d4c4f6062184028fb2fcf10",
+      "tasks.md": "6c92a00df3d05deb51d398924532f2602b3b02fbc01c4baaa2786fd1450d1c6a",
+      "implementation-summary.md": "8efac24dcc29578277be72bab8398c3778ec27a67b05918a3169ec0cf049de85"
     },
     "last_active_child_id": null,
     "last_active_at": null

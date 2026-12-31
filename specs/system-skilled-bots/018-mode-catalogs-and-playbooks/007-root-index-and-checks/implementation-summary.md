@@ -8,10 +8,10 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/018-mode-catalogs-and-playbooks/007-root-index-and-checks"
-    last_updated_at: "2026-12-31T01:50:29Z"
+    last_updated_at: "2026-12-31T02:45:34Z"
     last_updated_by: "generate-context"
-    recent_action: "Committed both recipes locally"
-    next_safe_action: "Review the server test logs, push, then raise the version"
+    recent_action: "Closed the phase on GitHub run 52888568263"
+    next_safe_action: "Review the parent, all seven phases are complete"
     packet_purpose: "Purpose: The root leads to every mode, and one release note says what each mode gained."
     blockers: []
     key_files: []
@@ -21,12 +21,12 @@ _memory:
       parent_session_id: null
     session_ref:
       runtime: "claude"
-      sessionId: "172791bc-e6f2-43e8-92b3-05d881424ca7"
+      sessionId: "be38a6d5-aafd-42a4-85b0-8f15ed985ce4"
       workspace: "/Users/michelkerkmeester/MEGA/Development/Skilled"
-      savedAt: "2026-12-31T01:50:29Z"
+      savedAt: "2026-12-31T02:45:34Z"
       locatorKind: "transcript_path"
       version: 1
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -44,7 +44,7 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 007-root-index-and-checks |
-| **Completed** | Not yet |
+| **Completed** | 2026-12-31 |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -53,7 +53,16 @@ _memory:
 <!-- ANCHOR:what-built -->
 ## What Was Built
 
-Nothing yet. The phase is planned and its work has not started.
+Both root indexes name the five modes with the number of their pages. Version 1.20.0.0 has a release note that says what each mode gained.
+
+### Files Changed
+
+| File | Action | Purpose |
+|------|--------|---------|
+| `.skilled/skills/system-skilled-bots/feature-catalog/feature-catalog.md` | Modified | Counts of the features |
+| `.skilled/skills/system-skilled-bots/manual-testing-playbook/manual-testing-playbook.md` | Modified | Counts of the scenarios |
+| `.skilled/skills/system-skilled-bots/SKILL.md` | Modified | Version |
+| `.skilled/skills/system-skilled-bots/changelog/v1.20.0.0.md` | Created | Release note |
 <!-- /ANCHOR:what-built -->
 
 ---
@@ -61,7 +70,7 @@ Nothing yet. The phase is planned and its work has not started.
 <!-- ANCHOR:how-delivered -->
 ## How It Was Delivered
 
-Not delivered yet.
+The lead counted the pages, wrote the entry and pushed it to main as c8dbd90f437. No release and no tag was made.
 <!-- /ANCHOR:how-delivered -->
 
 ---
@@ -81,7 +90,10 @@ Not delivered yet.
 
 | Check | Result |
 |-------|--------|
-| Checks of `acceptance-criteria.md` | Not run |
+| Playbook, catalog and link checks | Exit 0 on 2026-12-31 |
+| Count script | 0 lost and 0 double |
+| `Playbook Operator Contract` | Success on 1424c0278ad |
+| Backend suites on macOS and Linux | Passed in GitHub run 52888568263 |
 <!-- /ANCHOR:verification -->
 
 ---
@@ -89,6 +101,6 @@ Not delivered yet.
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
-1. **Pages still missing.** The gaps of `spec.md` section 2 stand until this phase lands.
+1. **No release.** The version stands on main. A release and a tag each need a yes of the operator.
 <!-- /ANCHOR:limitations -->
 

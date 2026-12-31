@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary: Quiet hours and repeat window for delivery"
-description: "Nothing is built yet. This phase has a reviewed spec, plan and tasks. It waits for its turn in the build order."
+description: "A bot keeps the notice of a finished run until morning and tells the same news only once."
 trigger_phrases:
   - "quiet hours implementation summary"
 importance_tier: "normal"
@@ -10,8 +10,8 @@ _memory:
     packet_pointer: "system-skilled-bots/016-rupert-upgrades-for-skilled/003-quiet-hours"
     last_updated_at: "2026-12-31T00:30:23Z"
     last_updated_by: "generate-context"
-    recent_action: "Landed quiet hours on main"
-    next_safe_action: "Review the GitHub run on macOS and close the phase after the changelog"
+    recent_action: "Closed the phase on GitHub run 52888568263"
+    next_safe_action: "Review the parent spec for the next open phase"
     packet_purpose: "Purpose: A completed-run notice waits until a quiet window ends and the same news from two runs inside a repeat window goes out once."
     blockers: []
     key_files: []
@@ -26,7 +26,7 @@ _memory:
       savedAt: "2026-12-31T00:30:23Z"
       locatorKind: "transcript_path"
       version: 1
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -44,7 +44,7 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 003-quiet-hours |
-| **Completed** | Not started |
+| **Completed** | 2026-12-31 |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -53,17 +53,18 @@ _memory:
 <!-- ANCHOR:what-built -->
 ## What Was Built
 
-Nothing is built yet. This phase waits for its turn after the spec is reviewed.
-
-### Phase 3: quiet-hours
-
-No code changed. `spec.md`, `plan.md` and `tasks.md` describe one quiet window and one repeat window in the existing `delivery` settings of `BOT.md`. The windows cover only notices to the declared targets. A run whose request carries a reply target passes both windows. No new periodic job is added. A held notice goes out with the first delivery pass after the window.
+The delivery settings of `BOT.md` take `quietHours` and `repeatWindow`. A completed notice waits inside the quiet window, and the same news inside the repeat window goes out once. Questions, approvals, failed runs and replies to a person always pass.
 
 ### Files Changed
 
 | File | Action | Purpose |
 |------|--------|---------|
-| None yet | - | The build has not started |
+| `.skilled/skills/system-skilled-bots/backend/lib/definition.ts` | Modified | Reads and refuses the two keys |
+| `.skilled/skills/system-skilled-bots/backend/lib/delivery.ts` | Modified | Holds, releases and compares notices |
+| `.skilled/skills/system-skilled-bots/backend/lib/installer.ts` | Modified | Releases held notices on a scheduled drain |
+| `.skilled/bin/bots.cjs` | Modified | Releases them on a drain and a listener tick |
+
+The guide, the feature catalog and the playbook describe it too.
 <!-- /ANCHOR:what-built -->
 
 ---
@@ -71,7 +72,7 @@ No code changed. `spec.md`, `plan.md` and `tasks.md` describe one quiet window a
 <!-- ANCHOR:how-delivered -->
 ## How It Was Delivered
 
-Not started. No test, build or command ran for this phase beyond reading the code and the research.
+A worker on the server built it, a second run reviewed it and the lead repaired, cut and landed it as `0a966894dd6`. Version 1.20.0.0 names it. No release and no tag was made.
 <!-- /ANCHOR:how-delivered -->
 
 ---
@@ -99,10 +100,8 @@ Not started. No test, build or command ran for this phase beyond reading the cod
 
 | Check | Result |
 |-------|--------|
-| Spec validation with `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system-skilled-bots/016-rupert-upgrades-for-skilled/003-quiet-hours --strict` | PASSED for this spec |
-| Build | Not started |
-| Tests on macOS and Linux with `npm --prefix .skilled/skills/system-skilled-bots/backend test -- tests/definition.vitest.ts tests/delivery.vitest.ts` | Not started |
-| Manual scenario with the next free BOT number | Not started |
+| Backend suites and typecheck on macOS and Linux | Passed in GitHub run 52888568263 |
+| BOT-362 | Passed on the Linux server. It did not run on macOS |
 <!-- /ANCHOR:verification -->
 
 ---
@@ -110,8 +109,8 @@ Not started. No test, build or command ran for this phase beyond reading the cod
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
-1. **Not built yet** The behavior and its tests wait for the build stage.
-2. **No release at the window end** No new periodic job is added. A held notice goes out with the first delivery pass after the window. The user guide states this limit plainly.
+1. **No release at the window end.** A held notice goes out with the first delivery pass after the window.
+2. **One extra notice.** A stop between a send and the note of it may send it twice, never lose it.
 <!-- /ANCHOR:limitations -->
 
 ---
