@@ -1,5 +1,5 @@
 {
-  "manifestHash": "b912cfa1adc250610f15ea4f1fa1ec3516063adb9167f8ef69e07a23de1ed8e7",
+  "manifestHash": "aa69b14e195d0bf49d13b6a2e914814299b76effe8d7c077252f486b43be68f7",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -16141,6 +16141,18 @@
     "barter cannot apply state": [
       "barter cannot-apply state"
     ],
+    "barter copies and legacy removal": [
+      "barter copies and legacy removal"
+    ],
+    "barter copies and legacy removal acceptance criteria": [
+      "barter copies and legacy removal acceptance criteria"
+    ],
+    "barter copies and legacy removal plan": [
+      "barter copies and legacy removal plan"
+    ],
+    "barter copies and legacy removal tasks": [
+      "barter copies and legacy removal tasks"
+    ],
     "barter frontend proposals for skilled": [
       "barter frontend proposals for skilled"
     ],
@@ -16962,6 +16974,18 @@
     ],
     "benchmark hub reports keep their renderer shape instead": [
       "benchmark hub reports keep their renderer shape instead"
+    ],
+    "benchmark into playbook": [
+      "benchmark into playbook"
+    ],
+    "benchmark into playbook acceptance criteria": [
+      "benchmark into playbook acceptance criteria"
+    ],
+    "benchmark into playbook plan": [
+      "benchmark into playbook plan"
+    ],
+    "benchmark into playbook tasks": [
+      "benchmark into playbook tasks"
     ],
     "benchmark keyword triggers": [
       "benchmark keyword triggers"
@@ -35547,6 +35571,18 @@
     "convert standalone skill to parent hub": [
       "convert standalone skill to parent hub"
     ],
+    "converter and clickup pilot": [
+      "converter and clickup pilot"
+    ],
+    "converter and clickup pilot acceptance criteria": [
+      "converter and clickup pilot acceptance criteria"
+    ],
+    "converter and clickup pilot plan": [
+      "converter and clickup pilot plan"
+    ],
+    "converter and clickup pilot tasks": [
+      "converter and clickup pilot tasks"
+    ],
     "cooccurrence edge downweight": [
       "cooccurrence edge downweight"
     ],
@@ -49342,6 +49378,18 @@
     "dual importance tier fields": [
       "dual importance tier fields"
     ],
+    "dual layout tooling": [
+      "dual layout tooling"
+    ],
+    "dual layout tooling acceptance criteria": [
+      "dual layout tooling acceptance criteria"
+    ],
+    "dual layout tooling plan": [
+      "dual layout tooling plan"
+    ],
+    "dual layout tooling tasks": [
+      "dual layout tooling tasks"
+    ],
     "dual margin ambiguity": [
       "dual-margin ambiguity"
     ],
@@ -54647,6 +54695,12 @@
     ],
     "feature catalog conformance": [
       "feature catalog conformance"
+    ],
+    "feature catalog consolidation loop": [
+      "feature catalog consolidation loop"
+    ],
+    "feature catalog consolidation phase parent spec": [
+      "feature catalog consolidation phase parent spec"
     ],
     "feature catalog defects": [
       "feature catalog defects"
@@ -68037,6 +68091,9 @@
     "keep drop ledger": [
       "keep drop ledger"
     ],
+    "keep each skill s benchmark output inside": [
+      "keep each skill s benchmark output inside"
+    ],
     "keep global disposed branches": [
       "keep global disposed branches"
     ],
@@ -71897,6 +71954,15 @@
     ],
     "loop final verify rollback row": [
       "loop final verify rollback row"
+    ],
+    "loop finish the feature catalog": [
+      "loop finish the feature catalog"
+    ],
+    "loop finish the feature catalog plan": [
+      "loop finish the feature catalog plan"
+    ],
+    "loop finish the feature catalog tasks": [
+      "loop finish the feature catalog tasks"
     ],
     "loop finish the review redesign": [
       "loop finish the review redesign"
@@ -78531,6 +78597,18 @@
     ],
     "merge graph metadata parent preservation": [
       "merge graph metadata parent preservation"
+    ],
+    "merge into create skill": [
+      "merge into create skill"
+    ],
+    "merge into create skill acceptance criteria": [
+      "merge into create skill acceptance criteria"
+    ],
+    "merge into create skill plan": [
+      "merge into create skill plan"
+    ],
+    "merge into create skill tasks": [
+      "merge into create skill tasks"
     ],
     "merge legality check": [
       "merge legality check"
@@ -89229,6 +89307,9 @@
     "phase 1 drain grants and review items": [
       "phase 1 drain grants and review items"
     ],
+    "phase 1 dual layout tooling": [
+      "phase 1 dual layout tooling"
+    ],
     "phase 1 engine out of tree overlay folder": [
       "phase 1 engine out of tree overlay folder"
     ],
@@ -90561,6 +90642,9 @@
     "phase 2 conversation runtime and chat verb": [
       "phase 2 conversation runtime and chat verb"
     ],
+    "phase 2 converter and clickup pilot": [
+      "phase 2 converter and clickup pilot"
+    ],
     "phase 2 coverage gaps": [
       "phase 2 coverage gaps"
     ],
@@ -91581,6 +91665,9 @@
     "phase 3 skill binding through routers": [
       "phase 3 skill binding through routers"
     ],
+    "phase 3 skilled rollout": [
+      "phase 3 skilled rollout"
+    ],
     "phase 3 spec kit validator fixes": [
       "phase 3 spec kit validator fixes"
     ],
@@ -91757,6 +91844,9 @@
     ],
     "phase 4 archive search and json": [
       "phase 4 archive search and json"
+    ],
+    "phase 4 barter copies and legacy removal": [
+      "phase 4 barter copies and legacy removal"
     ],
     "phase 4 battery misses": [
       "phase 4 battery misses"
@@ -92652,6 +92742,9 @@
     "phase 6 measurement": [
       "phase 6 measurement"
     ],
+    "phase 6 merge into create skill": [
+      "phase 6 merge into create skill"
+    ],
     "phase 6 narrow layout": [
       "phase 6 narrow layout"
     ],
@@ -92957,6 +93050,9 @@
     ],
     "phase 7 lineage reducer compliance": [
       "phase 7 lineage reducer compliance"
+    ],
+    "phase 7 loop finish the feature catalog": [
+      "phase 7 loop finish the feature catalog"
     ],
     "phase 7 loop start record cleanup": [
       "phase 7 loop start record cleanup"
@@ -129035,14 +129131,26 @@
     "skilled rewrite completion criteria": [
       "skilled rewrite completion criteria"
     ],
+    "skilled rollout": [
+      "skilled rollout"
+    ],
+    "skilled rollout acceptance criteria": [
+      "skilled rollout acceptance criteria"
+    ],
     "skilled rollout checklist": [
       "skilled rollout checklist"
     ],
     "skilled rollout phase goal": [
       "skilled rollout phase goal"
     ],
+    "skilled rollout plan": [
+      "skilled rollout plan"
+    ],
     "skilled rollout push plan": [
       "skilled rollout push plan"
+    ],
+    "skilled rollout tasks": [
+      "skilled rollout tasks"
     ],
     "skilled root discovery": [
       "skilled root discovery"
