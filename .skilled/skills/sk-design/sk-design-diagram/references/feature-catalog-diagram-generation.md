@@ -1,7 +1,7 @@
 ---
 title: "sk-design-diagram: DIAGRAM GENERATION"
 description: "Feature catalog for the DIAGRAM GENERATION category of the sk-design-diagram skill."
-version: 1.0.4.0
+version: 1.2.4.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:

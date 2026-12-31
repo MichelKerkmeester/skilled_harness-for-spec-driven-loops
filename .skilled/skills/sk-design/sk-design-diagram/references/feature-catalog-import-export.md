@@ -1,7 +1,7 @@
 ---
 title: "sk-design-diagram: IMPORT AND EXPORT"
 description: "Feature catalog for the IMPORT AND EXPORT category of the sk-design-diagram skill."
-version: 1.0.1.0
+version: 1.2.1.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:

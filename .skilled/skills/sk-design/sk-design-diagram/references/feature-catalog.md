@@ -2,7 +2,7 @@
 title: "sk-design-diagram: Feature Catalog"
 description: "Unified reference combining the complete feature inventory and current-reality reference for the sk-design-diagram workflow packet in the sk-design hub."
 last_updated: "2026-08-12"
-version: 1.0.3.0
+version: 1.2.3.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
