@@ -24,7 +24,7 @@ const checkPage = require('./lib/check-page.cjs');
 // ─────────────────────────────────────────────────────────────────────────────
 
 const BOARD = path.join(__dirname, 'board.cjs');
-const USAGE = 'usage: node ' + path.basename(BOARD) + ' <ask|set|note|build|published|todo|check|status> --packet <dir> [options]';
+const USAGE = 'usage: node ' + path.basename(BOARD) + ' <ask|set|note|build|published|todo|check|status|show> --packet <dir> [options]';
 
 // Options per command. 'value' takes one argument, 'multi' takes one and may repeat, 'flag' takes none.
 const OPTIONS = {
@@ -42,6 +42,7 @@ const OPTIONS = {
   todo: {},
   check: {},
   status: {},
+  show: { out: 'value' },
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -189,6 +190,20 @@ function boardPaths(data) {
   return paths;
 }
 
+// The states of every item, counted for the state line. A state outside the five
+// counts as unknown.
+function stateCounts(data) {
+  const counts = { total: 0, done: 0, running: 0, review: 0, open: 0, unknown: 0 };
+  const known = ['done', 'running', 'review', 'open', 'unknown'];
+  for (const g of data.groups) {
+    for (const item of g.items) {
+      counts.total += 1;
+      counts[known.includes(item.state) ? item.state : 'unknown'] += 1;
+    }
+  }
+  return counts;
+}
+
 // Build the page data from the records and the notes. When pushed is given, items
 // and groups whose folder is not in that set get nolink, and the base is the https
 // address.
@@ -330,6 +345,28 @@ function setLocked(args, place, answer) {
   }
   if (!board.track) store.addIgnoreLines(place);
   console.log('board: ' + answer);
+}
+
+// Show without --out is the yes for the packet: the answer becomes live, also when
+// none was stored, and a stored none becomes live with it. What was stored beside
+// the answer stays, and the notes file and the ignore lines are written the way
+// set writes them for a live answer.
+function storeLive(place, existing) {
+  if (existing && existing.answer === 'live') return existing;
+  const board = {
+    answer: 'live',
+    at: new Date().toISOString(),
+    url: (existing && existing.url) || null,
+    include: (existing && existing.include) || [],
+    track: Boolean(existing && existing.track === true),
+    theme: (existing && existing.theme) || {},
+  };
+  store.writeAnswer(place.owner, board);
+  if (!fs.existsSync(path.join(place.owner, 'board-notes.json'))) {
+    store.writeNotes(place.owner, store.emptyNotes());
+  }
+  if (!board.track) store.addIgnoreLines(place);
+  return board;
 }
 
 // The options each form of note accepts. One form per call: a second form, or an
@@ -548,35 +585,124 @@ function scanRepair(where, packet) {
 
 // A page target may be replaced only when it is absent or carries the mark of this
 // board. Called once for every target before anything is renamed.
-function checkTarget(t, key, place) {
+function checkTarget(t, key, repairCmd) {
   if (!fs.existsSync(t.path)) return;
   let stat;
   try {
     stat = fs.statSync(t.path);
   } catch {
-    throw store.refusal(1, 'the page path ' + store.showText(t.path, 'the ' + t.name + ' page') + ' cannot be read; move it away and run ' + store.repair('build', place.packet) + ' again');
+    throw store.refusal(1, 'the page path ' + store.showText(t.path, 'the ' + t.name + ' page') + ' cannot be read; move it away and run ' + repairCmd + ' again');
   }
   if (!stat.isFile()) {
-    throw store.refusal(1, 'the page path ' + store.showText(t.path, 'the ' + t.name + ' page') + ' is not a file; move it away and run ' + store.repair('build', place.packet) + ' again');
+    throw store.refusal(1, 'the page path ' + store.showText(t.path, 'the ' + t.name + ' page') + ' is not a file; move it away and run ' + repairCmd + ' again');
   }
   if (!ownsPage(t.path, key)) {
-    throw store.refusal(1, store.showText(t.path, 'the ' + t.name + ' page') + ' is not a page of this board; move it away and run ' + store.repair('build', place.packet) + ' again');
+    throw store.refusal(1, store.showText(t.path, 'the ' + t.name + ' page') + ' is not a page of this board; move it away and run ' + repairCmd + ' again');
   }
 }
 
 // A temporary page that a killed build left behind is removed by the next build
 // of the same board. Only the temporary names of this board's own pages match.
-function removeStaleTemps(names) {
-  const root = path.dirname(names.overview);
-  let entries;
-  try {
-    entries = fs.readdirSync(root);
-  } catch {
-    return;
+function removeStaleTemps(paths) {
+  const byDir = new Map();
+  for (const p of paths) {
+    const dir = path.dirname(p);
+    if (!byDir.has(dir)) byDir.set(dir, []);
+    byDir.get(dir).push(path.basename(p));
   }
-  const bases = Object.values(names).map((p) => path.basename(p));
-  for (const entry of entries) {
-    if (bases.some((base) => entry.startsWith(base + '.tmp-') && /\.tmp-\d+$/.test(entry))) store.removeFile(path.join(root, entry));
+  for (const [dir, bases] of byDir) {
+    let entries;
+    try {
+      entries = fs.readdirSync(dir);
+    } catch {
+      continue;
+    }
+    for (const entry of entries) {
+      if (bases.some((base) => entry.startsWith(base + '.tmp-') && /\.tmp-\d+$/.test(entry))) store.removeFile(path.join(dir, entry));
+    }
+  }
+}
+
+// The faults of the notes, each with the command that repairs it. Other work
+// without a note stops a build, whatever its state, and done other work without
+// evidence. An item is never stopped for a missing note, because its note falls
+// back to the description of its spec.
+function noteFaults(place, notes) {
+  return missingNotes(notes).map((m) =>
+    m.why === 'evidence'
+      ? 'other work ' + m.pos + ' is done without evidence; add it with ' + store.repair('note --other <title> --state done --text <text> --evidence <text>', place.packet)
+      : 'other work ' + m.pos + ' has no note; write one with ' + store.repair('note --other <title> --state <state> --text <text>', place.packet)
+  );
+}
+
+// The faults of a stored theme, each with its repair. The theme may only set
+// tokens that exist, to plain colours.
+function themeFaults(place, answer) {
+  return guard
+    .checkTheme((answer && answer.theme) || {}, page.tokenNames())
+    .map((f) => f + '; repair the theme in ' + store.showText(path.join(place.owner, 'board.json'), 'board.json') + ' by hand and run ' + store.repair('build', place.packet) + ' again');
+}
+
+// The faults of the scan over the page data and the finished pages, each with its
+// repair. The scan runs before anything is written.
+function scanFaults(place, pages) {
+  const faults = [];
+  for (const p of pages) faults.push(...guard.scan(p.data, place));
+  for (const p of pages) faults.push(...guard.scanPage(p.html, p.name));
+  return faults.map((f) => f + '; repair it with ' + scanRepair(f, place.packet));
+}
+
+// The pages git would track among the pages and the notes, each with its repair.
+// Git must ignore them, unless track is the boolean true.
+function gitFaults(place, answer, pages) {
+  if (!place.repoRoot || answer.track === true) return [];
+  const files = pages.map((p) => ({ path: p.path, role: 'the ' + p.name + ' page' })).concat([{ path: path.join(place.owner, 'board-notes.json'), role: 'the notes file' }]);
+  const tracked = guard.ignoredByGit(place, files.map((f) => f.path));
+  return tracked.map((f) => {
+    const role = (files.find((x) => x.path === f) || {}).role || 'that file';
+    return 'git would track ' + store.showText(f, role) + '; ignore it with ' + store.repair('set --answer ' + answer.answer, place.packet) + ' or allow it with --track yes';
+  });
+}
+
+// The pages a build writes, joined in memory, each with the mark of this board in
+// its head. With out given, one page stands in that folder with the links the live
+// page would have, because an out page is meant to go online. One git call answers
+// for every folder whether it stands on the pushed branch.
+function joinPages(place, answer, notes, data, out) {
+  const key = guard.boardKey(place);
+  const theme = answer ? answer.theme : undefined;
+  if (out) {
+    const link = guard.linkBase(place);
+    const liveData = buildPageData(place, notes, data, link.base, link.pushed(boardPaths(data)));
+    const target = path.join(out, 'board.html');
+    return [{ path: target, html: markPage(page.joinPage(liveData, 'overview', { theme }), key), name: 'live', data: liveData }];
+  }
+  const names = guard.pageNames(place);
+  const localData = buildPageData(place, notes, data, '../', null);
+  const pages = [{ path: names.overview, html: markPage(page.joinPage(localData, 'overview', { theme }), key), name: 'overview', data: localData }];
+  if (answer.answer === 'live') {
+    const link = guard.linkBase(place);
+    const liveData = buildPageData(place, notes, data, link.base, link.pushed(boardPaths(data)));
+    pages.push({ path: names.live, html: markPage(page.joinPage(liveData, 'overview', { theme }), key), name: 'live', data: liveData });
+  }
+  return pages;
+}
+
+// Write every page through a temporary file beside its target and rename it over,
+// so a refused or broken write keeps the old pages. A temporary page a killed
+// build left behind goes first, and every target is looked at once before
+// anything is renamed.
+function writePages(pages, key, repairCmd, stalePaths) {
+  removeStaleTemps(stalePaths);
+  const temps = [];
+  try {
+    for (const p of pages) temps.push(store.writeTemp(p.path, p.html));
+    for (const p of pages) checkTarget(p, key, repairCmd);
+    pages.forEach((p, i) => store.renameTemp(temps[i], p.path));
+  } catch (e) {
+    for (const temp of temps) store.removeFile(temp);
+    if (store.isRefusal(e)) throw e;
+    throw store.refusal(1, 'the pages could not be written; run ' + repairCmd + ' again');
   }
 }
 
@@ -588,94 +714,102 @@ function cmdBuild(args, place) {
     console.log('board: none');
     return;
   }
-  const notes = store.readNotes(place.owner) || store.emptyNotes();
-  const include = store.checkedInclude(place, answer);
-  const data = records.readBoard(place.owner, { notes, include, repoRoot: place.repoRoot });
+  const { notes, data } = readBoard(place);
 
-  // Step 1: other work without a note stops the build, whatever its state, and
-  // done other work without evidence. An item is never stopped for a missing
-  // note, because its note falls back to the description of its spec.
-  const missing = missingNotes(notes);
+  // Step 1: the notes and the theme are checked before anything is joined.
+  const missing = noteFaults(place, notes);
   if (missing.length) {
-    for (const m of missing) {
-      if (m.why === 'evidence') {
-        console.error('other work ' + m.pos + ' is done without evidence; add it with ' + store.repair('note --other <title> --state done --text <text> --evidence <text>', place.packet));
-      } else {
-        console.error('other work ' + m.pos + ' has no note; write one with ' + store.repair('note --other <title> --state <state> --text <text>', place.packet));
-      }
-    }
+    for (const f of missing) console.error(f);
+    process.exit(1);
+  }
+  const theme = themeFaults(place, answer);
+  if (theme.length) {
+    for (const f of theme) console.error(f);
     process.exit(1);
   }
 
-  // The theme may only set tokens that exist, to plain colours.
-  const themeFaults = guard.checkTheme(answer.theme || {}, page.tokenNames());
-  if (themeFaults.length) {
-    for (const f of themeFaults) {
-      console.error(f + '; repair the theme in ' + store.showText(path.join(place.owner, 'board.json'), 'board.json') + ' by hand and run ' + store.repair('build', place.packet) + ' again');
-    }
-    process.exit(1);
-  }
-
-  // Build the page data for the local pages and, with live, for the live page.
-  // One git call answers for every folder whether it stands on the pushed branch.
-  const localData = buildPageData(place, notes, data, '../', null);
-  const link = answer.answer === 'live' ? guard.linkBase(place) : null;
-  const liveData = link ? buildPageData(place, notes, data, link.base, link.pushed(boardPaths(data))) : null;
-
-  // Join the pages in memory, each with the mark of this board in its head.
-  const key = guard.boardKey(place);
-  const names = guard.pageNames(place);
-  const pages = [{ path: names.overview, html: markPage(page.joinPage(localData, 'overview', { theme: answer.theme }), key), name: 'overview', data: localData }];
-  if (liveData) {
-    pages.push({ path: names.live, html: markPage(page.joinPage(liveData, 'overview', { theme: answer.theme }), key), name: 'live', data: liveData });
-  }
-
-  // Step 2: the scan runs over the data and the finished pages before anything is written.
-  const faults = [];
-  faults.push(...guard.scan(localData, place));
-  if (liveData) faults.push(...guard.scan(liveData, place));
-  for (const p of pages) faults.push(...guard.scanPage(p.html, p.name));
+  // Step 2: the pages are joined in memory and the scan runs over the data and
+  // the finished pages before anything is written.
+  const pages = joinPages(place, answer, notes, data, null);
+  const faults = scanFaults(place, pages);
   if (faults.length) {
-    for (const f of faults) console.error(f + '; repair it with ' + scanRepair(f, place.packet));
+    for (const f of faults) console.error(f);
     process.exit(1);
   }
 
   // Step 3: git must ignore the pages and the notes, unless track is the boolean true.
-  if (place.repoRoot && answer.track !== true) {
-    const files = pages.map((p) => ({ path: p.path, role: 'the ' + p.name + ' page' })).concat([{ path: path.join(place.owner, 'board-notes.json'), role: 'the notes file' }]);
-    const tracked = guard.ignoredByGit(place, files.map((f) => f.path));
-    if (tracked.length) {
-      for (const f of tracked) {
-        const role = (files.find((x) => x.path === f) || {}).role || 'that file';
-        console.error('git would track ' + store.showText(f, role) + '; ignore it with ' + store.repair('set --answer ' + answer.answer, place.packet) + ' or allow it with --track yes');
-      }
-      process.exit(1);
-    }
+  const tracked = gitFaults(place, answer, pages);
+  if (tracked.length) {
+    for (const f of tracked) console.error(f);
+    process.exit(1);
   }
 
-  // Step 4: a temporary page a killed build left behind goes first. Then every
-  // page is written beside its target and renamed over it. Every target is looked
-  // at once before anything is renamed, so a refused build keeps the old pages.
-  removeStaleTemps(names);
-  const temps = [];
-  try {
-    for (const p of pages) temps.push(store.writeTemp(p.path, p.html));
-    for (const p of pages) checkTarget(p, key, place);
-    pages.forEach((p, i) => store.renameTemp(temps[i], p.path));
-  } catch (e) {
-    for (const temp of temps) store.removeFile(temp);
-    if (store.isRefusal(e)) throw e;
-    throw store.refusal(1, 'the pages could not be written; run ' + store.repair('build', place.packet) + ' again');
-  }
+  // Step 4: the pages are written where they stand.
+  const names = guard.pageNames(place);
+  writePages(pages, guard.boardKey(place), store.repair('build', place.packet), Object.values(names));
 
   // Print the summary. The live page has its own second line.
   const allItems = data.groups.flatMap((g) => g.items);
   const done = allItems.filter((i) => i.state === 'done').length;
   const specsRel = place.repoRoot ? path.relative(place.repoRoot, place.specsRoot).split(path.sep).join('/') : place.specsRoot;
   console.log('board: ' + done + ' of ' + allItems.length + ' done, page ' + path.basename(names.overview) + ' in ' + specsRel);
-  if (liveData) {
+  if (pages.some((p) => p.name === 'live')) {
     console.log('publish: ' + names.live + (answer.url ? ' ' + safeAddress(answer.url) : ''));
   }
+}
+
+// Show reads, checks and builds, and prints the few lines an agent needs to put
+// the page online. With --out the one page stands in that folder and nothing in
+// the packet changes; without it the answer becomes live and the build runs as
+// today. It asks nothing.
+function cmdShow(args, place) {
+  const out = args.out ? path.resolve(args.out) : null;
+  if (!out) {
+    // The typed show is the yes for the packet, so the answer is stored first.
+    const release = store.takeLock(place.owner);
+    try {
+      storeLive(place, store.readAnswer(place.owner));
+    } finally {
+      release();
+    }
+  }
+  const { answer, notes, data } = readBoard(place);
+  const pages = joinPages(place, answer, notes, data, out);
+
+  // Every check of a build runs here too. A problem is one line with its repair.
+  const problems = noteFaults(place, notes).concat(themeFaults(place, answer), scanFaults(place, pages));
+  if (!out) problems.push(...gitFaults(place, answer, pages));
+  if (problems.length) {
+    for (const p of problems) console.error('problem: ' + p);
+    process.exit(1);
+  }
+
+  if (out) {
+    try {
+      fs.mkdirSync(out, { recursive: true });
+    } catch {
+      throw store.refusal(1, 'the out folder ' + store.showText(out, '<dir>') + ' cannot be created; pass a writable folder with ' + store.repair('show --out <dir>', place.packet));
+    }
+  }
+  writePages(
+    pages,
+    guard.boardKey(place),
+    store.repair(out ? 'show --out <dir>' : 'show', place.packet),
+    out ? pages.map((p) => p.path) : Object.values(guard.pageNames(place))
+  );
+
+  // The answer: the page to put online, its title, the known address, the counts
+  // and one plain sentence about what to do with the page.
+  const shown = out ? pages[0] : pages.find((p) => p.name === 'live');
+  const counts = stateCounts(data);
+  const url = answer && answer.url ? safeAddress(answer.url) : 'none';
+  console.log('page: ' + shown.path);
+  console.log('title: ' + boardTitle(place, notes));
+  console.log('live: ' + url);
+  console.log('state: ' + counts.total + ' items, ' + counts.done + ' done, ' + counts.running + ' running, ' + counts.review + ' review, ' + counts.open + ' open, ' + counts.unknown + ' unknown');
+  console.log(
+    'next: ' + (url === 'none' ? 'Put the page online with the artifact tool under this title, then run published with the address it gives.' : 'Update the artifact at ' + url + ' with the page.')
+  );
 }
 
 function cmdPublished(args, place) {
@@ -793,6 +927,7 @@ const COMMANDS = {
   todo: cmdTodo,
   check: cmdCheck,
   status: cmdStatus,
+  show: cmdShow,
 };
 
 async function main() {

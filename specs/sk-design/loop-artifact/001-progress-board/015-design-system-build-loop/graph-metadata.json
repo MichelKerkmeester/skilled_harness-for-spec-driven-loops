@@ -47,7 +47,7 @@
     "entities": [],
     "causal_summary": "Four phases build on each other",
     "created_at": "2026-12-31T16:27:49Z",
-    "last_save_at": "2026-12-31T18:35:40.186Z",
+    "last_save_at": "2026-12-31T18:51:23.637Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -57,7 +57,7 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:be26a73ea9e083236e4080e7b0dba24868d50c228e6317f3e529d5d2b383ae24",
+    "source_fingerprint": "sha256:6feb3aed22046b88b0084f61dd39020195ef8c98527cf9e3f2e2e772c97a2ab6",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "7c8c4ee574c7d7585d188ac8159c39d70ae0ae2d29929b9d62d1406eccbf6ffb",

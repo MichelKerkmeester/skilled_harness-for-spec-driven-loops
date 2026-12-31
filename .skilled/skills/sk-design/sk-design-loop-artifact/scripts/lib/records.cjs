@@ -902,7 +902,7 @@ function descriptionNote(ctx, dir) {
 function cutNote(text) {
   const value = String(text == null ? '' : text);
   if (value.length <= 200) return value;
-  return value.slice(0, 199).replace(/\s+\S*$/, '') + '\u2026';
+  return value.slice(0, 199).replace(/[\s,;:]+\S*$/, '') + '\u2026';
 }
 
 // The main documents a folder holds, in the order the contract names them.

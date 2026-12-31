@@ -21,6 +21,7 @@ export const MODE_COMMANDS: Readonly<Record<string, Readonly<Record<string, stri
   'sk-design': {
     'sk-design-chart': '/design:chart',
     'sk-design-diagram': '/design:diagram',
+    'sk-design-loop-artifact': '/design:board',
     'sk-design-md-generator': '/design:extract',
   },
   'sk-doc': {
@@ -158,6 +159,7 @@ export const TRACKED_COMMANDS: Readonly<Record<string, TrackedCommand>> = {
   '/deep:loop': { policy: 'ask', ownerSkillId: 'system-deep-loop', scorerRow: false },
   '/deep:research': { policy: 'ask', ownerSkillId: 'system-deep-loop', scorerRow: false },
   '/deep:review': { policy: 'ask', ownerSkillId: 'system-deep-loop', scorerRow: false },
+  '/design:board': { policy: 'start', ownerSkillId: 'sk-design', scorerRow: false },
   '/design:chart': { policy: 'start', ownerSkillId: 'sk-design', scorerRow: false },
   '/design:diagram': { policy: 'start', ownerSkillId: 'sk-design', scorerRow: false },
   '/design:extract': { policy: 'ask', ownerSkillId: 'sk-design', scorerRow: false },

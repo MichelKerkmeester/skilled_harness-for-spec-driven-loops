@@ -15,7 +15,7 @@ function card(i){const s=st(i);
   h('span',{class:'ctop'},h('span',{class:'kicker'},h('span',{class:'t'},i.g.title)),s==='trouble'||nextUp===i?pill(i):null),
   h('span',{class:'title'},i.title),
   h('span',{class:'idline mono'},h('span',{class:'path'},near(i.path)+'/')),
-  s==='trouble'?h('span',{class:'blocker'},i.note||why(i)):null,
+  s==='trouble'?h('span',{class:'blocker'},reason(i)||why(i)):null,
   ['running','review'].includes(s)&&i.note?h('span',{class:'cnote'},i.note):null,
   kids.length?h('span',{class:'subs'},h('span',{},'Parts',h('span',{class:'mono'},ok+'/'+kids.length)),h('span',{class:'pbar'},h('i',{style:`width:${ok/kids.length*100}%`}))):null,
   s==='done'&&i.at?h('span',{class:'mono'},'done '+when(i.at,false)):null,

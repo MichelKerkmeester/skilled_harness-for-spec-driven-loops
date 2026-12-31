@@ -39,13 +39,14 @@
       "tasks.md",
       "goal.md",
       ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs",
+      ".skilled/commands/design/board.md",
       ".skilled/skills/system-spec-kit/runtime/cli/continuity/generate-context.ts",
       ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/tests/board.test.cjs"
     ],
     "entities": [],
     "causal_summary": "Before the first command an agent reads 39,649 bytes, about 10,000 tokens: the hub, its router, the mode, its router and one reference",
     "created_at": "2026-12-31T16:22:44Z",
-    "last_save_at": "2026-12-31T16:30:22.779Z",
+    "last_save_at": "2026-12-31T18:51:23.637Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -54,12 +55,12 @@
       "tasks.md",
       "goal.md"
     ],
-    "source_fingerprint": "sha256:3280b23743b3191c8005107b06b2880ab5972826c879203eeee412313ad14a68",
+    "source_fingerprint": "sha256:f0f94806e6f389ed882777211b16dafd182174c32d9671ad31a8eb4e33cd6467",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "60409a947a95d65bcd4d3c53edd1d8f3143c5292e3825aafe9dd6921979f6f96",
       "plan.md": "6f9128ae01d37ace94b9627307a566a6d9355dc61f3f664c24d84c43c7887b29",
-      "tasks.md": "e0e1275e533fcc2a2e2f62e688a5b062179e6a73cdde0d61c561c77978c5b7e2"
+      "tasks.md": "d8f2dedaf9834b8de87b0fdc9da898bda169140ad38e1ed2dce66d92d6e078e0"
     },
     "last_active_child_id": null,
     "last_active_at": null

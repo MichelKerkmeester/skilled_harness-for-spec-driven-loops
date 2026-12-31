@@ -185,7 +185,7 @@
       "packet": "sk-design-loop-artifact",
       "packetSkillName": "sk-design-loop-artifact",
       "grandfatheredFolderMismatch": false,
-      "command": null,
+      "command": "/design:board",
       "aliases": [
         "progress board",
         "progress board for this loop",

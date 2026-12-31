@@ -2,9 +2,9 @@
   "schemaVersion": 2,
   "generatedBy": "scripts/command-bridges/derive-command-bridges.cjs",
   "counts": {
-    "commandMetadata": 32,
+    "commandMetadata": 33,
     "doctorRoutes": 36,
-    "generated": 68,
+    "generated": 69,
     "typescriptActive": 52,
     "pythonActive": 58
   },
@@ -790,6 +790,29 @@
             "deep:review"
           ],
           "owningSkill": "deep-review"
+        }
+      }
+    },
+    {
+      "id": "command-design-board",
+      "command": "/design:board",
+      "skillId": "sk-design",
+      "ownerMode": "sk-design-loop-artifact",
+      "description": "Put the progress board of a packet online as a private artifact, in three calls.",
+      "ownedSignals": [
+        "put the progress board online",
+        "show the board of a packet",
+        "publish the board as an artifact"
+      ],
+      "standalone": false,
+      "mutating": "mutates",
+      "source": ".skilled/skills/sk-design/command-metadata.json",
+      "runtime": {
+        "typescript": {
+          "enabled": false
+        },
+        "python": {
+          "enabled": false
         }
       }
     },
@@ -3249,6 +3272,13 @@
         "spend"
       ],
       "policy": "ask"
+    },
+    {
+      "command": "/design:board",
+      "route": null,
+      "mutating": "mutates",
+      "askFirst": [],
+      "policy": "start"
     },
     {
       "command": "/design:chart",

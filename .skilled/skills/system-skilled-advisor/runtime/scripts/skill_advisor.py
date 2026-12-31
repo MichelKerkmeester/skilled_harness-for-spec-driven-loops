@@ -2969,6 +2969,15 @@ GENERATED_COMMAND_BRIDGES = {
         "owner_mode": "loop",
         "routing_enabled": False,
     },
+    "command-design-board": {
+        "description": "",
+        "slash_markers": ["/design:board"],
+        "inventory_id": "command-design-board",
+        "command": "/design:board",
+        "skill_id": "sk-design",
+        "owner_mode": "sk-design-loop-artifact",
+        "routing_enabled": False,
+    },
     "command-design-chart": {
         "description": "",
         "slash_markers": ["/design:chart"],

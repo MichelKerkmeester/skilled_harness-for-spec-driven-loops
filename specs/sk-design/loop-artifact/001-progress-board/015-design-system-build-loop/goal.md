@@ -81,6 +81,7 @@ and findings belong here.
 | Loops inside phases | The check of `read-states` holds no phase with its own loop. On a real packet each loop row became a card. `read-details` repairs that and proves it with its own case |
 | Rule for done | On a real packet 77 phases said done and stood in review, because old boxes were open. The operator chose on 2026-12-31: "Done, with open count (Recommended)". Contract and check follow that |
 | Dark mode | The check of `five-views` did not see that the page stayed light. The operator allowed a stricter check: "Yes, stricter (Recommended)". It now measures the ground in both themes, against the setting of the machine |
+| Bar on a card | The operator on 2026-12-31: "lets bot make them 100% height but cut them off atlike where the caption sit". The bar stands beside the caption line only. The drawing in phase 010 still shows the long bar, the figures on top keep theirs |
 | Review of the checks | Four Mistral reviews found eight gaps, and all are closed. The last two repairs were small, so the contract is pinned without a fifth review to save the weekly allowance |
 <!-- /ANCHOR:log -->
 

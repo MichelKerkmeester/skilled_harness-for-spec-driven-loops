@@ -503,6 +503,7 @@
      "id": "006/001",
      "title": "Choose paper size",
      "state": "unknown",
+     "reason": "the state file cannot be read",
      "note": "The state file cannot be read.",
      "path": "specs/archive/001-photo-archive/006-printing/001-choose-paper-size",
      "after": [

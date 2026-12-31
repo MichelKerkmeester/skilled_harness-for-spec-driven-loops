@@ -1446,3 +1446,121 @@ case_('[keep-old-page] a build after new work without notes writes a new page', 
     gone(dir);
   }
 });
+
+// ---- Show. The one command reads, checks, builds and prints a few lines.
+// The lines of a show answer, by their key.
+function showLines(out) {
+  const lines = {};
+  for (const l of out.trim().split('\n')) {
+    const m = /^([a-z]+): (.*)$/.exec(l);
+    if (m) lines[m[1]] = m[2];
+  }
+  return lines;
+}
+
+case_('[show] --out writes one page outside the packet and changes nothing in it', async () => {
+  const dir = space();
+  try {
+    const r = await repo(dir, { ...parent(P), ...phase(P + '/001-one', 'One', 'Complete'), ...phase(P + '/002-two', 'Two', 'Draft') });
+    const packet = path.join(r, P);
+    const out = path.join(dir, 'out');
+    const before = (await gitOk(r, 'status', '--porcelain', '--ignored')).out;
+    const x = await board(r, packet, 'show', '--out', out);
+    assert.strictEqual(x.code, 0, x.err);
+    assert.ok(x.out.trim().split('\n').length <= 10, 'at most ten lines: ' + JSON.stringify(x.out));
+    const lines = showLines(x.out);
+    assert.ok(lines.page && lines.page.startsWith(out), 'the page stands in the out folder: ' + lines.page);
+    assert.ok(fs.existsSync(lines.page), 'the page is written');
+    assert.ok(lines.title.length > 0, 'it names a title');
+    assert.strictEqual(lines.live, 'none', 'no address is known yet');
+    assert.strictEqual(lines.state, '2 items, 1 done, 0 running, 0 review, 1 open, 0 unknown', 'the counts are right: ' + lines.state);
+    assert.ok(lines.next.length > 10, 'it says what comes next');
+    assert.strictEqual(itemsOf(dataOf(lines.page)).length, 2, 'the one page holds every item');
+    assert.strictEqual((await gitOk(r, 'status', '--porcelain', '--ignored')).out, before, 'nothing changed in the repository');
+    assert.ok(!fs.existsSync(path.join(r, P, 'board.json')), 'no answer is stored');
+    assert.ok(!fs.existsSync(notesFile(path.join(r, P))), 'no notes file is written');
+    assert.ok(!fs.existsSync(path.join(r, P, 'board.lock')), 'no lock is left behind');
+    // With a stored answer the stored files stay byte for byte what they were.
+    await board(r, packet, 'set', '--answer', 'local');
+    const b = await board(r, packet, 'build');
+    assert.strictEqual(b.code, 0, b.err);
+    const answer = fs.readFileSync(path.join(r, P, 'board.json'), 'utf8');
+    const notes = fs.readFileSync(notesFile(path.join(r, P)), 'utf8');
+    const y = await board(r, packet, 'show', '--out', out);
+    assert.strictEqual(y.code, 0, y.err);
+    assert.strictEqual(fs.readFileSync(path.join(r, P, 'board.json'), 'utf8'), answer, 'the stored answer is untouched');
+    assert.strictEqual(fs.readFileSync(notesFile(path.join(r, P)), 'utf8'), notes, 'the stored notes are untouched');
+  } finally {
+    gone(dir);
+  }
+});
+
+case_('[show] without --out the answer becomes live and the build runs as today', async () => {
+  const dir = space();
+  try {
+    const r = await repo(dir, { ...parent(P), ...phase(P + '/001-one', 'One', 'Complete') });
+    const packet = path.join(r, P);
+    const x = await board(r, packet, 'show');
+    assert.strictEqual(x.code, 0, x.err);
+    const lines = showLines(x.out);
+    assert.strictEqual(JSON.parse(fs.readFileSync(path.join(r, P, 'board.json'), 'utf8')).answer, 'live', 'the typed show is the yes');
+    assert.ok(fs.existsSync(notesFile(path.join(r, P))), 'the notes file is created');
+    assert.strictEqual(pages(r).length, 2, 'the build writes the local and the live page: ' + pages(r).join());
+    assert.ok(lines.page.endsWith('--live.html') && fs.existsSync(lines.page), 'the page to put online is the live page: ' + lines.page);
+    const pub = await board(r, packet, 'published', '--url', PUB_ONE);
+    assert.strictEqual(pub.code, 0, pub.err);
+    const again = showLines((await board(r, packet, 'show')).out);
+    assert.ok(again.live.includes(PUB_ONE), 'the known address is shown: ' + again.live);
+    assert.ok(/^Update the artifact at /.test(again.next), 'the next line says to update it: ' + again.next);
+  } finally {
+    gone(dir);
+  }
+});
+
+case_('[show] a stored none becomes live', async () => {
+  const dir = space();
+  try {
+    const r = await repo(dir, { ...parent(P), ...phase(P + '/001-one', 'One', 'Complete') });
+    const packet = path.join(r, P);
+    await board(r, packet, 'set', '--answer', 'none');
+    const x = await board(r, packet, 'show');
+    assert.strictEqual(x.code, 0, x.err);
+    assert.strictEqual(JSON.parse(fs.readFileSync(path.join(r, P, 'board.json'), 'utf8')).answer, 'live', 'the person now asks for a board');
+  } finally {
+    gone(dir);
+  }
+});
+
+case_('[show] a secret stops the page with exit 1 and nothing is written', async () => {
+  const dir = space();
+  try {
+    const secret = 'sk' + '-ant-' + 'api03-' + 'A1b2C3d4'.repeat(6);
+    const r = await repo(dir, { ...parent(P), ...phase(P + '/001-one', 'Key ' + secret, 'Complete') });
+    const out = path.join(dir, 'out');
+    const x = await board(r, path.join(r, P), 'show', '--out', out);
+    assert.strictEqual(x.code, 1, 'the secret stops the page: ' + x.code);
+    assert.ok(/^problem: .+; .+/m.test(x.err), 'a problem is one line with its repair: ' + x.err);
+    assert.ok(!x.err.includes(secret) && !x.out.includes(secret), 'the secret is never repeated');
+    assert.ok(!fs.existsSync(path.join(out, 'board.html')), 'no page is written');
+    assert.ok(!fs.existsSync(path.join(r, P, 'board.json')), 'nothing is stored in the packet');
+  } finally {
+    gone(dir);
+  }
+});
+
+case_('[show] --out links only where the live page would', async () => {
+  const dir = space();
+  try {
+    const r = await liveRepo(dir, HTTPS_URL);
+    write(r, phase(P + '/002-new', 'New', 'Draft'));
+    const out = path.join(dir, 'out');
+    const x = await board(r, path.join(r, P), 'show', '--out', out);
+    assert.strictEqual(x.code, 0, x.err);
+    const d = dataOf(showLines(x.out).page);
+    assert.ok(d && d.base === BASE_URL, 'the out page carries the https base: ' + JSON.stringify(d && d.base));
+    assert.ok(item(d, '001') && !item(d, '001').nolink, 'the pushed folder links');
+    assert.strictEqual(item(d, '002') && item(d, '002').nolink, true, 'the unpushed folder shows its path as text');
+  } finally {
+    gone(dir);
+  }
+});

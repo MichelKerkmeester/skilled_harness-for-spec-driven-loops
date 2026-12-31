@@ -26,7 +26,7 @@ surface, a data chart, a process diagram, or a progress board for a loop or goal
 | `sk-design-md-generator` | `/design:extract` | Measuring an existing surface into a Style Reference, and validating one | extract, design.md, design tokens, from a url |
 | `sk-design-chart` | `/design:chart` | Chart forms: which one answers the question, and building it as a self-contained file | chart, plot, heatmap, bar chart, chart catalog |
 | `sk-design-diagram` | `/design:diagram` | Flowcharts and text diagrams | diagram, flowchart, ascii diagram, mermaid, drawio |
-| `sk-design-loop-artifact` | none | A progress board for a loop or goal packet: notes, pages and one live address | progress board, goal phases, board for this loop |
+| `sk-design-loop-artifact` | `/design:board` | A progress board for a loop or goal packet: notes, pages and one live address | progress board, goal phases, board for this loop |
 
 Four modes. The generator reads values back off something that already exists. Chart and diagram
 each build one self-contained canvas. The board mode builds pages from the work's own records.
