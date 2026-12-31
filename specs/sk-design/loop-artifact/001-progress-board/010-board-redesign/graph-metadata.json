@@ -49,7 +49,7 @@
     "entities": [],
     "causal_summary": "The first board had one look, a roadmap that said little and a kanban without order or workers",
     "created_at": "2026-12-31T14:20:02Z",
-    "last_save_at": "2026-12-31T17:39:31.104Z",
+    "last_save_at": "2026-12-31T21:38:44.647Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -60,13 +60,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:5780900ef5feabf74c034901c4ed36943c84f7b014b2bdd5397e5b24689907b7",
+    "source_fingerprint": "sha256:044b79220a63302a2e345e61060dc8f91ceda02bb1e6ab6ea67736589aeca647",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "6ccb1c739304db535ec59046c2e4b29f7a0aa27db53394c91b1e4a11e0cd0537",
       "plan.md": "b587521fbbd21320ade77b3250db1e8591da436622bef09f5fa075d16449012c",
       "tasks.md": "b403a0eed6bad1c044a875077225ef2b3d1a70603c62085bd254357205c67c8e",
-      "implementation-summary.md": "223f51d7f9243b2f1f5585b0e9216170a26ebafd315ba4e02bd49d3aa1dfc807"
+      "implementation-summary.md": "792d452ac2f83d84f5168e8d32507eb6c25fe4bc7c7b4abe55705c1ab0f6390c"
     },
     "last_active_child_id": null,
     "last_active_at": null
