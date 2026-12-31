@@ -11,7 +11,7 @@ _memory:
     last_updated_at: "2026-12-31T22:00:00Z"
     last_updated_by: "claude-opus-5-6"
     recent_action: "Built and checked the readable design system"
-    next_safe_action: "Get the yes for the push and for the size limit"
+    next_safe_action: "None in this phase"
     blockers: []
     key_files: []
     session_dedup:
@@ -73,8 +73,8 @@ and findings belong here.
 
 | Item | Note |
 |------|------|
-| Source size | The source grew to 127,358 bytes. The check `parts` of phase 015 allows 90,000 and stays red until the operator decides |
-| Colour check | The same check reads the property `white-space` as the colour white once it stands on its own line, in ten files. No part holds a named colour |
+| Source size | The source grew to 127,358 bytes. The check `parts` of phase 015 allows 90,000 of source. The operator chose "Count the page (Recommended)", so it now measures the joined page |
+| Colour check | The same check reads the property `white-space` as the colour white once it stands on its own line, in ten files. No part holds a named colour. The same answer covers this repair |
 | Part count | Every card said 0 finished parts. The card read a field the data no longer has |
 | Phone figures | The state bar touched its words on a phone. The figure has 4 px more room now |
 <!-- /ANCHOR:log -->

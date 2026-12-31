@@ -140,7 +140,7 @@ find assets/system assets/previews -type d, compared with the README files in th
 <!-- ANCHOR:questions -->
 ## 7. OPEN QUESTIONS
 
-- The protected check of phase 015 allows 90,000 bytes of source in `assets/system`. The written out source has 127,358. The page a board carries has 75,618. May the limit count the page in place of the source, and may the check stop reading `white-space` as a colour?
+- None
 <!-- /ANCHOR:questions -->
 
 ---

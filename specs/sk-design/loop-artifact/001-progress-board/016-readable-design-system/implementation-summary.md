@@ -11,7 +11,7 @@ _memory:
     last_updated_at: "2026-12-31T22:00:00Z"
     last_updated_by: "generate-context"
     recent_action: "Readable design system built and checked"
-    next_safe_action: "Get the yes for the push and for the size limit"
+    next_safe_action: "None in this phase"
     blockers: []
     key_files: []
     session_dedup:
@@ -85,7 +85,7 @@ The lead did it in one session without workers. Prettier wrote the layout and th
 | Views before and after | PASS, 28 of 28 equal without the part count |
 | `verify_alignment_drift.py` | PASS, 0 findings |
 | `guard.test.cjs`, `board.test.cjs`, `records.test.cjs` | PASS, 21, 90 and 25 |
-| `check.cjs parts` of phase 015 | FAIL on 11 of 117 lines: the source size, and ten times `white-space` read as a colour |
+| `check.cjs parts` of phase 015 | PASS, 117 of 117 after the operator let the limit count the page |
 <!-- /ANCHOR:verification -->
 
 ---
@@ -93,8 +93,7 @@ The lead did it in one session without workers. Prettier wrote the layout and th
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
-1. **The size limit is open.** The source has 127,358 bytes and the old check allows 90,000. The page has 75,618.
-2. **No card in review in the pictures.** The sample holds no such item.
+1. **No card in review in the pictures.** The sample holds no such item.
 <!-- /ANCHOR:limitations -->
 
 ---

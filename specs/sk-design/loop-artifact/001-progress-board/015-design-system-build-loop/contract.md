@@ -76,7 +76,7 @@ A worker run keeps its journal in `scratch/runs/<name>/out/`, outside git. A rev
 | `/design:board` command file | 2,000 bytes, and it names no other file to read |
 | Output of `show` | 10 lines |
 | Files read for a plain question about a board | 16,000 bytes |
-| Code and style in `assets/system/` | 90,000 bytes |
+| Code and style a page carries, joined from `assets/system/` | 90,000 bytes |
 | Raw values outside `assets/system/tokens/` | No colour, and no length of 3 px or more except in a media or container query |
 | Reading 160 phases | 2 seconds |
 | A board made by a fresh agent | 3,000 tokens, counted as bytes of its journal divided by four: what it read, wrote and got back |
