@@ -1,7 +1,7 @@
 ---
 title: "MCP-M016 -- Read Document Pages"
 description: "This scenario validates Read Document Pages for `MCP-M016`. Objective: Verify `clickup_list_document_pages` and `clickup_get_document_pages` read the document from MCP-M015."
-version: 1.1.0.0
+version: 1.1.1.0
 ---
 
 # MCP-M016 -- Read Document Pages
@@ -52,7 +52,7 @@ Each Code Mode step runs inside an async function passed to `mcp__code_mode__cal
 | File | Role |
 |------|------|
 | [`manual-testing-playbook.md`](../../manual-testing-playbook/manual-testing-playbook.md) | Root directory and scenario summary |
-| [`../../feature-catalog/mcp-low-priority/list-document-pages.md`](../../feature-catalog/mcp-low-priority/list-document-pages.md) | Feature catalog source |
+| [clickup_list_document_pages](../../references/feature-catalog-mcp-low-priority-docs-and-files.md#clickup_list_document_pages) | Feature catalog source |
 
 ### Implementation And Test Anchors
 

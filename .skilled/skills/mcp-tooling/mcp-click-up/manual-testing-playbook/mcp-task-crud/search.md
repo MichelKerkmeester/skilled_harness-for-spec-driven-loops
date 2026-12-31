@@ -1,7 +1,7 @@
 ---
 title: "MCP-H009 -- Search the Workspace via MCP"
 description: "This scenario validates Search the Workspace via MCP for `MCP-H009`. Objective: Verify `clickup_search` finds the test task by keyword."
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # MCP-H009 -- Search the Workspace via MCP
@@ -52,7 +52,7 @@ Each Code Mode step runs inside an async function passed to `mcp__code_mode__cal
 | File | Role |
 |------|------|
 | [`manual-testing-playbook.md`](../../manual-testing-playbook/manual-testing-playbook.md) | Root directory and scenario summary |
-| [`../../feature-catalog/mcp-high-priority/search.md`](../../feature-catalog/mcp-high-priority/search.md) | Feature catalog source |
+| [clickup_search](../../references/feature-catalog-mcp-high-priority.md#clickup_search) | Feature catalog source |
 
 ### Implementation And Test Anchors
 

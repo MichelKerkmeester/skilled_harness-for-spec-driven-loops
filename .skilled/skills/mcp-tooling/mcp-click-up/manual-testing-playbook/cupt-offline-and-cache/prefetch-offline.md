@@ -1,7 +1,7 @@
 ---
 title: "CU-020 -- Prefetch + Offline Mode"
 description: "This scenario validates Prefetch + Offline Mode for `CU-020`. Objective: Verify `cupt prefetch` populates cache and `cupt show TASK_ID --offline` succeed."
-version: 1.0.0.5
+version: 1.0.1.0
 ---
 
 # CU-020 -- Prefetch + Offline Mode
@@ -50,7 +50,7 @@ Verify `cupt prefetch` populates cache and `cupt show TASK_ID --offline` succeed
 | File | Role |
 |------|------|
 | [`manual-testing-playbook.md`](../../manual-testing-playbook/manual-testing-playbook.md) | Root directory and scenario summary |
-| [`../../feature-catalog/cupt-workspace/prefetch.md`](../../feature-catalog/cupt-workspace/prefetch.md) | Feature catalog source |
+| [Prefetch cache](../../references/feature-catalog-cupt-workspace.md#prefetch-cache) | Feature catalog source |
 
 ### Implementation And Test Anchors
 

@@ -1,7 +1,7 @@
 ---
 title: "FAIL-002 -- Empty Queue Is Valid"
 description: "This scenario validates Empty Queue Is Valid for `FAIL-002`. Objective: Verify `cupt list --tag nonexistent_xyz --json` returns `[]` with exit 0 — not a."
-version: 1.0.0.6
+version: 1.0.1.0
 ---
 
 # FAIL-002 -- Empty Queue Is Valid
@@ -50,7 +50,7 @@ Verify `cupt list --tag nonexistent_xyz --json` returns `[]` with exit 0 — not
 | File | Role |
 |------|------|
 | [`manual-testing-playbook.md`](../../manual-testing-playbook/manual-testing-playbook.md) | Root directory and scenario summary |
-| [`../../feature-catalog/cupt-task-listing/list-assigned.md`](../../feature-catalog/cupt-task-listing/list-assigned.md) | Feature catalog source |
+| [List assigned](../../references/feature-catalog-cupt-task-listing.md#list-assigned) | Feature catalog source |
 
 ### Implementation And Test Anchors
 

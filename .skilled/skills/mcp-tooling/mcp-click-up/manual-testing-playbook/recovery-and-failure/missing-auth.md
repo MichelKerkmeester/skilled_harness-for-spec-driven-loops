@@ -1,7 +1,7 @@
 ---
 title: "FAIL-001 -- Missing Auth Recovery"
 description: "This scenario validates Missing Auth Recovery for `FAIL-001`. Objective: Verify that after `cupt logout`, commands fail with AuthError and `cupt auth` re."
-version: 1.0.0.6
+version: 1.0.1.0
 ---
 
 # FAIL-001 -- Missing Auth Recovery
@@ -52,7 +52,7 @@ PRE: Run against a non-production workspace; have credentials ready to re-enter.
 | File | Role |
 |------|------|
 | [`manual-testing-playbook.md`](../../manual-testing-playbook/manual-testing-playbook.md) | Root directory and scenario summary |
-| [`../../feature-catalog/cupt-authentication/logout.md`](../../feature-catalog/cupt-authentication/logout.md) | Feature catalog source |
+| [Logout](../../references/feature-catalog-cupt-authentication.md#logout) | Feature catalog source |
 
 ### Implementation And Test Anchors
 

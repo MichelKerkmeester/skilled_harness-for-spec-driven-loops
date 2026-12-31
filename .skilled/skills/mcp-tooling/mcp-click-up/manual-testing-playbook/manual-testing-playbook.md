@@ -1,7 +1,7 @@
 ---
 title: "mcp-click-up: Manual Testing Playbook"
 description: "Operator-facing reference combining the manual testing directory, integrated review and orchestration guidance, execution expectations, and per-feature validation files for the mcp-click-up skill. Covers all 117 features across cupt CLI and the official ClickUp MCP."
-version: 1.1.3.0
+version: 1.1.4.0
 ---
 
 # mcp-click-up: Manual Testing Playbook
@@ -166,7 +166,7 @@ Prompt: `"Confirm cupt is installed and report its version."`
 Expected: version string printed; exit 0.
 
 > **Feature File:** [cupt-lifecycle/install-version.md](../manual-testing-playbook/cupt-lifecycle/install-version.md)
-> **Catalog:** [cupt-global-flags/version-flag.md](../feature-catalog/cupt-global-flags/version-flag.md)
+> **Catalog:** [Version flag](../references/feature-catalog-cupt-global-flags.md#version-flag)
 
 ---
 
@@ -178,7 +178,7 @@ Prompt: `"Authenticate cupt with a Personal API Token."`
 Expected: `cupt status` shows workspace name after auth; exit 0.
 
 > **Feature File:** [cupt-lifecycle/session-auth.md](../manual-testing-playbook/cupt-lifecycle/session-auth.md)
-> **Catalog:** [cupt-authentication/interactive-auth.md](../feature-catalog/cupt-authentication/interactive-auth.md)
+> **Catalog:** [Interactive auth](../references/feature-catalog-cupt-authentication.md#interactive-auth)
 
 ---
 
@@ -190,7 +190,7 @@ Prompt: `"Set cupt API token directly without interactive auth."`
 Expected: `cupt status` shows workspace after token set; exit 0.
 
 > **Feature File:** [cupt-lifecycle/session-auth.md](../manual-testing-playbook/cupt-lifecycle/session-auth.md)
-> **Catalog:** [cupt-authentication/direct-token.md](../feature-catalog/cupt-authentication/direct-token.md)
+> **Catalog:** [Direct token](../references/feature-catalog-cupt-authentication.md#direct-token)
 
 ---
 
@@ -202,7 +202,7 @@ Prompt: `"Set the default workspace ID in cupt config."`
 Expected: `cupt config --show` reflects the workspace ID after restart; exit 0.
 
 > **Feature File:** [cupt-lifecycle/config-show.md](../manual-testing-playbook/cupt-lifecycle/config-show.md)
-> **Catalog:** [cupt-authentication/workspace-default.md](../feature-catalog/cupt-authentication/workspace-default.md)
+> **Catalog:** [Workspace default](../references/feature-catalog-cupt-authentication.md#workspace-default)
 
 ---
 
@@ -214,7 +214,7 @@ Prompt: `"Set the default list ID in cupt config."`
 Expected: `cupt config --show` reflects the list ID; exit 0.
 
 > **Feature File:** [cupt-lifecycle/config-show.md](../manual-testing-playbook/cupt-lifecycle/config-show.md)
-> **Catalog:** [cupt-authentication/list-default.md](../feature-catalog/cupt-authentication/list-default.md)
+> **Catalog:** [List default](../references/feature-catalog-cupt-authentication.md#list-default)
 
 ---
 
@@ -226,7 +226,7 @@ Prompt: `"Show the current cupt configuration."`
 Expected: workspace ID, list ID, masked token displayed; exit 0.
 
 > **Feature File:** [cupt-lifecycle/config-show.md](../manual-testing-playbook/cupt-lifecycle/config-show.md)
-> **Catalog:** [cupt-authentication/show-config.md](../feature-catalog/cupt-authentication/show-config.md)
+> **Catalog:** [Show config](../references/feature-catalog-cupt-authentication.md#show-config)
 
 ---
 
@@ -238,7 +238,7 @@ Prompt: `"Check cupt authentication status and workspace."`
 Expected: workspace name + user email displayed; exit 0.
 
 > **Feature File:** [cupt-lifecycle/status-json.md](../manual-testing-playbook/cupt-lifecycle/status-json.md)
-> **Catalog:** [cupt-authentication/auth-status.md](../feature-catalog/cupt-authentication/auth-status.md)
+> **Catalog:** [Auth status](../references/feature-catalog-cupt-authentication.md#auth-status)
 
 ---
 
@@ -251,7 +251,7 @@ Expected: `cupt status` returns AuthError after logout; exit non-zero.
 Recovery: `cupt auth` or `cupt config --api-token` before continuing.
 
 > **Feature File:** [recovery-and-failure/missing-auth.md](../manual-testing-playbook/recovery-and-failure/missing-auth.md)
-> **Catalog:** [cupt-authentication/logout.md](../feature-catalog/cupt-authentication/logout.md)
+> **Catalog:** [Logout](../references/feature-catalog-cupt-authentication.md#logout)
 
 ---
 
@@ -265,7 +265,7 @@ Prompt: `"List my assigned ClickUp tasks."`
 Expected: JSON array; exit 0. `[]` is valid.
 
 > **Feature File:** [task-operations/list-today.md](../manual-testing-playbook/task-operations/list-today.md)
-> **Catalog:** [cupt-task-listing/list-assigned.md](../feature-catalog/cupt-task-listing/list-assigned.md)
+> **Catalog:** [List assigned](../references/feature-catalog-cupt-task-listing.md#list-assigned)
 
 ---
 
@@ -277,7 +277,7 @@ Prompt: `"List tasks due today in JSON."`
 Expected: JSON array; each task `due_date` matches today or null; exit 0.
 
 > **Feature File:** [task-operations/list-today.md](../manual-testing-playbook/task-operations/list-today.md)
-> **Catalog:** [cupt-task-listing/filter-today.md](../feature-catalog/cupt-task-listing/filter-today.md)
+> **Catalog:** [Filter today](../references/feature-catalog-cupt-task-listing.md#filter-today)
 
 ---
 
@@ -289,7 +289,7 @@ Prompt: `"List tasks tagged ai_ready in JSON."`
 Expected: JSON array; all tasks contain `"name": "ai_ready"` in tags; exit 0.
 
 > **Feature File:** [task-operations/list-today.md](../manual-testing-playbook/task-operations/list-today.md)
-> **Catalog:** [cupt-task-listing/filter-tag.md](../feature-catalog/cupt-task-listing/filter-tag.md)
+> **Catalog:** [Filter by tag](../references/feature-catalog-cupt-task-listing.md#filter-by-tag)
 
 ---
 
@@ -301,7 +301,7 @@ Prompt: `"Fetch task list as JSON and validate structure."`
 Expected: `jq length` returns a number; exit 0.
 
 > **Feature File:** [task-operations/list-today.md](../manual-testing-playbook/task-operations/list-today.md)
-> **Catalog:** [cupt-task-listing/json-output.md](../feature-catalog/cupt-task-listing/json-output.md)
+> **Catalog:** [JSON output](../references/feature-catalog-cupt-task-listing.md#json-output)
 
 ---
 
@@ -313,7 +313,7 @@ Prompt: `"List tasks that do not have the 'processed' tag."`
 Expected: JSON array; no task in result has tag name 'processed'; exit 0.
 
 > **Feature File:** [cupt-advanced-listing/exclude-tag.md](../manual-testing-playbook/cupt-advanced-listing/exclude-tag.md)
-> **Catalog:** [cupt-task-listing/exclude-tag.md](../feature-catalog/cupt-task-listing/exclude-tag.md)
+> **Catalog:** [Exclude by tag](../references/feature-catalog-cupt-task-listing.md#exclude-by-tag)
 
 ---
 
@@ -325,7 +325,7 @@ Prompt: `"List the first 3 tasks in JSON."`
 Expected: JSON array with `jq length` ≤ 3; exit 0.
 
 > **Feature File:** [cupt-advanced-listing/cap-results.md](../manual-testing-playbook/cupt-advanced-listing/cap-results.md)
-> **Catalog:** [cupt-task-listing/cap-results.md](../feature-catalog/cupt-task-listing/cap-results.md)
+> **Catalog:** [Cap results](../references/feature-catalog-cupt-task-listing.md#cap-results)
 
 ---
 
@@ -337,7 +337,7 @@ Prompt: `"List tasks with verbose output including assignee and time columns."`
 Expected: output includes 'Assignee' and 'Tracked' columns; exit 0.
 
 > **Feature File:** [cupt-advanced-listing/verbose.md](cupt-advanced-listing/verbose.md)
-> **Catalog:** [cupt-task-listing/verbose.md](../feature-catalog/cupt-task-listing/verbose.md)
+> **Catalog:** [Verbose output](../references/feature-catalog-cupt-task-listing.md#verbose-output)
 
 ---
 
@@ -349,7 +349,7 @@ Prompt: `"List tasks that have both 'sprint' and 'backend' tags."`
 Expected: all returned tasks carry both tags; exit 0.
 
 > **Feature File:** [cupt-advanced-listing/stacked-filters.md](../manual-testing-playbook/cupt-advanced-listing/stacked-filters.md)
-> **Catalog:** [cupt-task-listing/stacked-filters.md](../feature-catalog/cupt-task-listing/stacked-filters.md)
+> **Catalog:** [Stacked filters](../references/feature-catalog-cupt-task-listing.md#stacked-filters)
 
 ---
 
@@ -363,7 +363,7 @@ Prompt: `"Show full details for task TASK_ID."`
 Expected: JSON object with `id`, `name`, `status`, `assignees`; exit 0.
 
 > **Feature File:** [task-operations/show-task.md](../manual-testing-playbook/task-operations/show-task.md)
-> **Catalog:** [cupt-task-details/show-task.md](../feature-catalog/cupt-task-details/show-task.md)
+> **Catalog:** [Show task](../references/feature-catalog-cupt-task-details.md#show-task)
 
 ---
 
@@ -375,7 +375,7 @@ Prompt: `"Show task details including all comments."`
 Expected: output includes comment section with author and text; exit 0.
 
 > **Feature File:** [task-operations/show-task.md](../manual-testing-playbook/task-operations/show-task.md)
-> **Catalog:** [cupt-task-details/show-notes.md](../feature-catalog/cupt-task-details/show-notes.md)
+> **Catalog:** [Show with notes](../references/feature-catalog-cupt-task-details.md#show-with-notes)
 
 ---
 
@@ -387,7 +387,7 @@ Prompt: `"Show parent, siblings, and subtasks for task TASK_ID."`
 Expected: output sections for parent (or 'no parent'), siblings, subtasks; exit 0.
 
 > **Feature File:** [task-operations/show-task.md](../manual-testing-playbook/task-operations/show-task.md)
-> **Catalog:** [cupt-task-details/task-context.md](../feature-catalog/cupt-task-details/task-context.md)
+> **Catalog:** [Task context](../references/feature-catalog-cupt-task-details.md#task-context)
 
 ---
 
@@ -399,7 +399,7 @@ Prompt: `"Prefetch the task cache and show a task in offline mode."`
 Expected: `cupt prefetch` exits 0; `cupt show TASK_ID --offline` returns task without API call; exit 0.
 
 > **Feature File:** [cupt-offline-and-cache/prefetch-offline.md](../manual-testing-playbook/cupt-offline-and-cache/prefetch-offline.md)
-> **Catalog:** [cupt-workspace/prefetch.md](../feature-catalog/cupt-workspace/prefetch.md)
+> **Catalog:** [Prefetch cache](../references/feature-catalog-cupt-workspace.md#prefetch-cache)
 
 ---
 
@@ -411,7 +411,7 @@ Prompt: `"Show the status schema for task TASK_ID's list."`
 Expected: list of statuses printed; closed status marked; exit 0.
 
 > **Feature File:** [task-operations/statuses-dry-run.md](../manual-testing-playbook/task-operations/statuses-dry-run.md)
-> **Catalog:** [cupt-task-details/status-schema.md](../feature-catalog/cupt-task-details/status-schema.md)
+> **Catalog:** [Status schema by task](../references/feature-catalog-cupt-task-details.md#status-schema-by-task)
 
 ---
 
@@ -423,7 +423,7 @@ Prompt: `"Show the status schema for list LIST_ID."`
 Expected: same output as `cupt statuses TASK_ID`; exit 0.
 
 > **Feature File:** [task-operations/statuses-dry-run.md](../manual-testing-playbook/task-operations/statuses-dry-run.md)
-> **Catalog:** [cupt-task-details/status-by-list.md](../feature-catalog/cupt-task-details/status-by-list.md)
+> **Catalog:** [Status schema by list](../references/feature-catalog-cupt-task-details.md#status-schema-by-list)
 
 ---
 
@@ -437,7 +437,7 @@ Prompt: `"Preview completing task TASK_ID without changing it."`
 Expected: "DRY RUN" message with resolved status name; task status unchanged in ClickUp; exit 0.
 
 > **Feature File:** [task-operations/statuses-dry-run.md](../manual-testing-playbook/task-operations/statuses-dry-run.md)
-> **Catalog:** [cupt-task-completion/dry-run.md](../feature-catalog/cupt-task-completion/dry-run.md)
+> **Catalog:** [Dry-run preview](../references/feature-catalog-cupt-task-completion.md#dry-run-preview)
 
 ---
 
@@ -450,7 +450,7 @@ Expected: task status in ClickUp changes to closed status; exit 0.
 **Use a throwaway test task.**
 
 > **Feature File:** [task-operations/done-with-note.md](../manual-testing-playbook/task-operations/done-with-note.md)
-> **Catalog:** [cupt-task-completion/mark-complete.md](../feature-catalog/cupt-task-completion/mark-complete.md)
+> **Catalog:** [Mark complete](../references/feature-catalog-cupt-task-completion.md#mark-complete)
 
 ---
 
@@ -462,7 +462,7 @@ Prompt: `"Mark task TASK_ID complete and add a note."`
 Expected: task closed AND comment with provided text appears in ClickUp; exit 0.
 
 > **Feature File:** [task-operations/done-with-note.md](../manual-testing-playbook/task-operations/done-with-note.md)
-> **Catalog:** [cupt-task-completion/complete-with-note.md](../feature-catalog/cupt-task-completion/complete-with-note.md)
+> **Catalog:** [Complete with note](../references/feature-catalog-cupt-task-completion.md#complete-with-note)
 
 ---
 
@@ -474,7 +474,7 @@ Prompt: `"Complete agent handoff: remove ai_ready tag, add needs_review, leave n
 Expected: task has needs_review tag, no ai_ready tag, and new comment in ClickUp; all exit 0.
 
 > **Feature File:** [task-operations/done-with-note.md](../manual-testing-playbook/task-operations/done-with-note.md)
-> **Catalog:** [cupt-tag-management/add-tag.md](../feature-catalog/cupt-tag-management/add-tag.md)
+> **Catalog:** [Add tag](../references/feature-catalog-cupt-tag-management.md#add-tag)
 
 ---
 
@@ -578,7 +578,7 @@ Prompt: `"Create a task named 'MCP Playbook Test Task' in list LIST_ID."`
 Expected: Response carries a task ID and no `error` field; `cupt show` confirms the name.
 
 > **Feature File:** [mcp-task-crud/create-task.md](../manual-testing-playbook/mcp-task-crud/create-task.md)
-> **Catalog:** [mcp-high-priority/create-task.md](../feature-catalog/mcp-high-priority/create-task.md)
+> **Catalog:** [clickup_create_task](../references/feature-catalog-mcp-high-priority.md#clickup_create_task)
 
 ---
 
@@ -590,7 +590,7 @@ Prompt: `"Get all details for task TASK_ID, including its description."`
 Expected: Response carries the task ID, name and status, and no `error` field.
 
 > **Feature File:** [mcp-task-crud/get-task.md](../manual-testing-playbook/mcp-task-crud/get-task.md)
-> **Catalog:** [mcp-high-priority/get-task.md](../feature-catalog/mcp-high-priority/get-task.md)
+> **Catalog:** [clickup_get_task](../references/feature-catalog-mcp-high-priority.md#clickup_get_task)
 
 ---
 
@@ -602,7 +602,7 @@ Prompt: `"Update task TASK_ID status to 'in progress'."`
 Expected: The status exists in `available_statuses`; the update returns no `error` field; cupt shows the new status.
 
 > **Feature File:** [mcp-task-crud/update-task.md](../manual-testing-playbook/mcp-task-crud/update-task.md)
-> **Catalog:** [mcp-high-priority/update-task.md](../feature-catalog/mcp-high-priority/update-task.md)
+> **Catalog:** [clickup_update_task](../references/feature-catalog-mcp-high-priority.md#clickup_update_task)
 
 ---
 
@@ -616,7 +616,7 @@ Expected: Delete returns no `error` field; the follow-up read reports the task a
 **Use only the throwaway test task.**
 
 > **Feature File:** [mcp-task-crud/delete-task.md](../manual-testing-playbook/mcp-task-crud/delete-task.md)
-> **Catalog:** [mcp-high-priority/delete-task.md](../feature-catalog/mcp-high-priority/delete-task.md)
+> **Catalog:** [clickup_delete_task](../references/feature-catalog-mcp-high-priority.md#clickup_delete_task)
 
 ---
 
@@ -628,7 +628,7 @@ Prompt: `"Show the open tasks in list LIST_ID."`
 Expected: Result lists tasks from LIST_ID including the test task; no `error` field.
 
 > **Feature File:** [mcp-task-crud/filter-tasks.md](../manual-testing-playbook/mcp-task-crud/filter-tasks.md)
-> **Catalog:** [mcp-high-priority/filter-tasks.md](../feature-catalog/mcp-high-priority/filter-tasks.md)
+> **Catalog:** [clickup_filter_tasks](../references/feature-catalog-mcp-high-priority.md#clickup_filter_tasks)
 
 ---
 
@@ -640,7 +640,7 @@ Prompt: `"Show the spaces in my ClickUp workspace via MCP."`
 Expected: Response lists the workspace's spaces; no `error` field.
 
 > **Feature File:** [mcp-task-crud/get-workspace-hierarchy.md](../manual-testing-playbook/mcp-task-crud/get-workspace-hierarchy.md)
-> **Catalog:** [mcp-high-priority/get-workspace-hierarchy.md](../feature-catalog/mcp-high-priority/get-workspace-hierarchy.md)
+> **Catalog:** [clickup_get_workspace_hierarchy](../references/feature-catalog-mcp-high-priority.md#clickup_get_workspace_hierarchy)
 
 ---
 
@@ -652,7 +652,7 @@ Prompt: `"Add a comment 'MCP test comment' to task TASK_ID, then list its commen
 Expected: The comment appears in the comment list; neither call returns an `error` field.
 
 > **Feature File:** [mcp-task-crud/task-comments.md](../manual-testing-playbook/mcp-task-crud/task-comments.md)
-> **Catalog:** [mcp-high-priority/create-comment.md](../feature-catalog/mcp-high-priority/create-comment.md)
+> **Catalog:** [clickup_create_comment](../references/feature-catalog-mcp-high-priority.md#clickup_create_comment)
 
 ---
 
@@ -664,7 +664,7 @@ Prompt: `"Search ClickUp for 'MCP Playbook Test Task'."`
 Expected: Results include the test task; no `error` field.
 
 > **Feature File:** [mcp-task-crud/search.md](../manual-testing-playbook/mcp-task-crud/search.md)
-> **Catalog:** [mcp-high-priority/search.md](../feature-catalog/mcp-high-priority/search.md)
+> **Catalog:** [clickup_search](../references/feature-catalog-mcp-high-priority.md#clickup_search)
 
 ---
 
@@ -678,7 +678,7 @@ Prompt: `"Create a private document named 'MCP Playbook Test Doc' in list LIST_I
 Expected: Response carries a document ID and no `error` field; the document is visible in the list.
 
 > **Feature File:** [mcp-documents/create-document.md](../manual-testing-playbook/mcp-documents/create-document.md)
-> **Catalog:** [mcp-medium-priority/create-document.md](../feature-catalog/mcp-medium-priority/create-document.md)
+> **Catalog:** [clickup_create_document](../references/feature-catalog-mcp-medium-priority-lists-and-folders.md#clickup_create_document)
 
 ---
 
@@ -690,7 +690,7 @@ Prompt: `"List the pages of document DOC_ID and read the first one as markdown."
 Expected: The page list contains PAGE_ID; the read returns its content with no `error` field.
 
 > **Feature File:** [mcp-documents/read-document-pages.md](../manual-testing-playbook/mcp-documents/read-document-pages.md)
-> **Catalog:** [mcp-low-priority/list-document-pages.md](../feature-catalog/mcp-low-priority/list-document-pages.md)
+> **Catalog:** [clickup_list_document_pages](../references/feature-catalog-mcp-low-priority-docs-and-files.md#clickup_list_document_pages)
 
 ---
 
@@ -702,7 +702,7 @@ Prompt: `"Add a page named 'Section 1' to document DOC_ID."`
 Expected: The new page is listed; the heading renders as a heading in ClickUp.
 
 > **Feature File:** [mcp-documents/document-pages.md](../manual-testing-playbook/mcp-documents/document-pages.md)
-> **Catalog:** [mcp-low-priority/create-doc-page.md](../feature-catalog/mcp-low-priority/create-doc-page.md)
+> **Catalog:** [clickup_create_document_page](../references/feature-catalog-mcp-low-priority-docs-and-files.md#clickup_create_document_page)
 
 ---
 
@@ -714,7 +714,7 @@ Prompt: `"Append 'Appended line' to page PAGE_ID of document DOC_ID."`
 Expected: The page keeps its earlier content and ends with 'Appended line'.
 
 > **Feature File:** [mcp-documents/update-document-page.md](../manual-testing-playbook/mcp-documents/update-document-page.md)
-> **Catalog:** [mcp-low-priority/update-doc-page.md](../feature-catalog/mcp-low-priority/update-doc-page.md)
+> **Catalog:** [clickup_update_document_page](../references/feature-catalog-mcp-low-priority-docs-and-files.md#clickup_update_document_page)
 
 ---
 
@@ -726,7 +726,7 @@ Prompt: `"Add a page named 'Readiness test' to document DOC_ID."`
 Expected: No write before the check reads ready. One structured question per missing piece, at most two rechecks, and every skip named in the report.
 
 > **Feature File:** [mcp-documents/readiness-check.md](../manual-testing-playbook/mcp-documents/readiness-check.md)
-> **Catalog:** [mcp-low-priority/create-doc-page.md](../feature-catalog/mcp-low-priority/create-doc-page.md)
+> **Catalog:** [clickup_create_document_page](../references/feature-catalog-mcp-low-priority-docs-and-files.md#clickup_create_document_page)
 
 ---
 
@@ -738,7 +738,7 @@ Prompt: `"Run the divider gap pass on page PAGE_ID of document DOC_ID."`
 Expected: `gapsLeft: 0`, `textUnchanged: true`, and the user's active tab unchanged.
 
 > **Feature File:** [mcp-documents/divider-gap-pass.md](../manual-testing-playbook/mcp-documents/divider-gap-pass.md)
-> **Catalog:** [mcp-low-priority/create-doc-page.md](../feature-catalog/mcp-low-priority/create-doc-page.md)
+> **Catalog:** [clickup_create_document_page](../references/feature-catalog-mcp-low-priority-docs-and-files.md#clickup_create_document_page)
 
 ---
 
@@ -752,7 +752,7 @@ Prompt: `"Create a list named 'MCP Playbook Test List' in space SPACE_ID."`
 Expected: The list is created and resolves by name; no `error` field.
 
 > **Feature File:** [mcp-structure/create-list.md](../manual-testing-playbook/mcp-structure/create-list.md)
-> **Catalog:** [mcp-medium-priority/create-list.md](../feature-catalog/mcp-medium-priority/create-list.md)
+> **Catalog:** [clickup_create_list](../references/feature-catalog-mcp-medium-priority-lists-and-folders.md#clickup_create_list)
 
 ---
 
@@ -764,7 +764,7 @@ Prompt: `"Set custom field FIELD_ID on task TASK_ID to 'test-value'."`
 Expected: The read-back shows FIELD_ID with 'test-value'.
 
 > **Feature File:** [mcp-structure/custom-field.md](../manual-testing-playbook/mcp-structure/custom-field.md)
-> **Catalog:** [mcp-low-priority/get-custom-fields.md](../feature-catalog/mcp-low-priority/get-custom-fields.md)
+> **Catalog:** [clickup_get_custom_fields](../references/feature-catalog-mcp-low-priority-docs-and-files.md#clickup_get_custom_fields)
 
 ---
 
@@ -863,43 +863,43 @@ These test modules live under `cupt/` in the upstream [cupt repository](https://
 
 | ID | Feature | Category | Catalog File |
 |----|---------|---------|-------------|
-| CU-001 | Version check | cupt Auth | `../feature-catalog/cupt-global-flags/version-flag.md` |
-| CU-002 | Interactive auth | cupt Auth | `../feature-catalog/cupt-authentication/interactive-auth.md` |
-| CU-007 | Auth status | cupt Auth | `../feature-catalog/cupt-authentication/auth-status.md` |
-| CU-008 | Logout | cupt Auth | `../feature-catalog/cupt-authentication/logout.md` |
-| CU-009 | List assigned | cupt Listing | `../feature-catalog/cupt-task-listing/list-assigned.md` |
-| CU-010 | Filter today | cupt Listing | `../feature-catalog/cupt-task-listing/filter-today.md` |
-| CU-011 | Filter tag | cupt Listing | `../feature-catalog/cupt-task-listing/filter-tag.md` |
-| CU-012 | JSON output | cupt Listing | `../feature-catalog/cupt-task-listing/json-output.md` |
-| CU-013 | Exclude tag | cupt Listing | `../feature-catalog/cupt-task-listing/exclude-tag.md` |
-| CU-014 | Cap results | cupt Listing | `../feature-catalog/cupt-task-listing/cap-results.md` |
-| CU-015 | Verbose output | cupt Listing | `../feature-catalog/cupt-task-listing/verbose.md` |
-| CU-016 | Stacked filters | cupt Listing | `../feature-catalog/cupt-task-listing/stacked-filters.md` |
-| CU-017 | Show task | cupt Details | `../feature-catalog/cupt-task-details/show-task.md` |
-| CU-019 | Task context | cupt Details | `../feature-catalog/cupt-task-details/task-context.md` |
-| CU-021 | Status schema | cupt Details | `../feature-catalog/cupt-task-details/status-schema.md` |
-| CU-022 | Status by list | cupt Details | `../feature-catalog/cupt-task-details/status-by-list.md` |
-| CU-023 | Dry-run | cupt Completion | `../feature-catalog/cupt-task-completion/dry-run.md` |
-| CU-024 | Mark complete | cupt Completion | `../feature-catalog/cupt-task-completion/mark-complete.md` |
-| CU-025 | Complete+note | cupt Completion | `../feature-catalog/cupt-task-completion/complete-with-note.md` |
-| CU-027 | Add comment | cupt Notes | `../feature-catalog/cupt-notes-comments/add-comment.md` |
-| CU-029 | Timer lifecycle | cupt Time | `../feature-catalog/cupt-time-tracking/start-timer.md` |
-| CU-030 | Log time | cupt Time | `../feature-catalog/cupt-time-tracking/log-manual.md` |
-| CU-031 | Clear cache | cupt Config | `../feature-catalog/cupt-authentication/clear-cache.md` |
-| CU-034 | Empty queue | Recovery | `../feature-catalog/cupt-task-listing/list-assigned.md` |
-| MCP-H001 | Create Task via MCP | MCP Task CRUD | `../feature-catalog/mcp-high-priority/create-task.md` |
-| MCP-H002 | Get Task via MCP | MCP Task CRUD | `../feature-catalog/mcp-high-priority/get-task.md` |
-| MCP-H003 | Update Task via MCP | MCP Task CRUD | `../feature-catalog/mcp-high-priority/update-task.md` |
-| MCP-H004 | Delete Task via MCP (DESTRUCTIVE) | MCP Task CRUD | `../feature-catalog/mcp-high-priority/delete-task.md` |
-| MCP-H005 | Filter Tasks via MCP | MCP Task CRUD | `../feature-catalog/mcp-high-priority/filter-tasks.md` |
-| MCP-H006 | Get Workspace Hierarchy (CRITICAL PATH) | MCP Task CRUD | `../feature-catalog/mcp-high-priority/get-workspace-hierarchy.md` |
-| MCP-H007 | Task Comments via MCP | MCP Task CRUD | `../feature-catalog/mcp-high-priority/create-comment.md` |
-| MCP-H009 | Search the Workspace via MCP | MCP Task CRUD | `../feature-catalog/mcp-high-priority/search.md` |
-| MCP-M015 | Create Document (CRITICAL PATH) | MCP Documents | `../feature-catalog/mcp-medium-priority/create-document.md` |
-| MCP-M016 | Read Document Pages | MCP Documents | `../feature-catalog/mcp-low-priority/list-document-pages.md` |
-| MCP-M017 | Create Document Page | MCP Documents | `../feature-catalog/mcp-low-priority/create-doc-page.md` |
-| MCP-M018 | Append to a Document Page | MCP Documents | `../feature-catalog/mcp-low-priority/update-doc-page.md` |
-| MCP-M019 | First-Use Readiness Check | MCP Documents | `../feature-catalog/mcp-low-priority/create-doc-page.md` |
-| MCP-M020 | Remove Divider Gaps in a Background Tab | MCP Documents | `../feature-catalog/mcp-low-priority/create-doc-page.md` |
-| MCP-M007 | Create a List | MCP Structure | `../feature-catalog/mcp-medium-priority/create-list.md` |
-| MCP-L019 | Set a Custom Field Value | MCP Structure | `../feature-catalog/mcp-low-priority/get-custom-fields.md` |
+| CU-001 | Version check | cupt Auth | `../references/feature-catalog-cupt-global-flags.md#version-flag` |
+| CU-002 | Interactive auth | cupt Auth | `../references/feature-catalog-cupt-authentication.md#interactive-auth` |
+| CU-007 | Auth status | cupt Auth | `../references/feature-catalog-cupt-authentication.md#auth-status` |
+| CU-008 | Logout | cupt Auth | `../references/feature-catalog-cupt-authentication.md#logout` |
+| CU-009 | List assigned | cupt Listing | `../references/feature-catalog-cupt-task-listing.md#list-assigned` |
+| CU-010 | Filter today | cupt Listing | `../references/feature-catalog-cupt-task-listing.md#filter-today` |
+| CU-011 | Filter tag | cupt Listing | `../references/feature-catalog-cupt-task-listing.md#filter-by-tag` |
+| CU-012 | JSON output | cupt Listing | `../references/feature-catalog-cupt-task-listing.md#json-output` |
+| CU-013 | Exclude tag | cupt Listing | `../references/feature-catalog-cupt-task-listing.md#exclude-by-tag` |
+| CU-014 | Cap results | cupt Listing | `../references/feature-catalog-cupt-task-listing.md#cap-results` |
+| CU-015 | Verbose output | cupt Listing | `../references/feature-catalog-cupt-task-listing.md#verbose-output` |
+| CU-016 | Stacked filters | cupt Listing | `../references/feature-catalog-cupt-task-listing.md#stacked-filters` |
+| CU-017 | Show task | cupt Details | `../references/feature-catalog-cupt-task-details.md#show-task` |
+| CU-019 | Task context | cupt Details | `../references/feature-catalog-cupt-task-details.md#task-context` |
+| CU-021 | Status schema | cupt Details | `../references/feature-catalog-cupt-task-details.md#status-schema-by-task` |
+| CU-022 | Status by list | cupt Details | `../references/feature-catalog-cupt-task-details.md#status-schema-by-list` |
+| CU-023 | Dry-run | cupt Completion | `../references/feature-catalog-cupt-task-completion.md#dry-run-preview` |
+| CU-024 | Mark complete | cupt Completion | `../references/feature-catalog-cupt-task-completion.md#mark-complete` |
+| CU-025 | Complete+note | cupt Completion | `../references/feature-catalog-cupt-task-completion.md#complete-with-note` |
+| CU-027 | Add comment | cupt Notes | `../references/feature-catalog-cupt-notes-comments.md#add-comment` |
+| CU-029 | Timer lifecycle | cupt Time | `../references/feature-catalog-cupt-time-tracking.md#start-timer` |
+| CU-030 | Log time | cupt Time | `../references/feature-catalog-cupt-time-tracking.md#log-manually` |
+| CU-031 | Clear cache | cupt Config | `../references/feature-catalog-cupt-authentication.md#clear-cache` |
+| CU-034 | Empty queue | Recovery | `../references/feature-catalog-cupt-task-listing.md#list-assigned` |
+| MCP-H001 | Create Task via MCP | MCP Task CRUD | `../references/feature-catalog-mcp-high-priority.md#clickup_create_task` |
+| MCP-H002 | Get Task via MCP | MCP Task CRUD | `../references/feature-catalog-mcp-high-priority.md#clickup_get_task` |
+| MCP-H003 | Update Task via MCP | MCP Task CRUD | `../references/feature-catalog-mcp-high-priority.md#clickup_update_task` |
+| MCP-H004 | Delete Task via MCP (DESTRUCTIVE) | MCP Task CRUD | `../references/feature-catalog-mcp-high-priority.md#clickup_delete_task` |
+| MCP-H005 | Filter Tasks via MCP | MCP Task CRUD | `../references/feature-catalog-mcp-high-priority.md#clickup_filter_tasks` |
+| MCP-H006 | Get Workspace Hierarchy (CRITICAL PATH) | MCP Task CRUD | `../references/feature-catalog-mcp-high-priority.md#clickup_get_workspace_hierarchy` |
+| MCP-H007 | Task Comments via MCP | MCP Task CRUD | `../references/feature-catalog-mcp-high-priority.md#clickup_create_comment` |
+| MCP-H009 | Search the Workspace via MCP | MCP Task CRUD | `../references/feature-catalog-mcp-high-priority.md#clickup_search` |
+| MCP-M015 | Create Document (CRITICAL PATH) | MCP Documents | `../references/feature-catalog-mcp-medium-priority-lists-and-folders.md#clickup_create_document` |
+| MCP-M016 | Read Document Pages | MCP Documents | `../references/feature-catalog-mcp-low-priority-docs-and-files.md#clickup_list_document_pages` |
+| MCP-M017 | Create Document Page | MCP Documents | `../references/feature-catalog-mcp-low-priority-docs-and-files.md#clickup_create_document_page` |
+| MCP-M018 | Append to a Document Page | MCP Documents | `../references/feature-catalog-mcp-low-priority-docs-and-files.md#clickup_update_document_page` |
+| MCP-M019 | First-Use Readiness Check | MCP Documents | `../references/feature-catalog-mcp-low-priority-docs-and-files.md#clickup_create_document_page` |
+| MCP-M020 | Remove Divider Gaps in a Background Tab | MCP Documents | `../references/feature-catalog-mcp-low-priority-docs-and-files.md#clickup_create_document_page` |
+| MCP-M007 | Create a List | MCP Structure | `../references/feature-catalog-mcp-medium-priority-lists-and-folders.md#clickup_create_list` |
+| MCP-L019 | Set a Custom Field Value | MCP Structure | `../references/feature-catalog-mcp-low-priority-docs-and-files.md#clickup_get_custom_fields` |

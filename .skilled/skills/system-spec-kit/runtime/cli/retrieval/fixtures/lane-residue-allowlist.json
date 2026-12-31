@@ -18,7 +18,7 @@
       "reason": "The check's own doc. It names the --socket-dir default, /tmp/system-hf-embed, the folder apply deletes the model server's files from."
     },
     {
-      "path": ".skilled/skills/mcp-tooling/mcp-click-up/feature-catalog/cupt-task-completion/auto-note.md",
+      "path": ".skilled/skills/mcp-tooling/mcp-click-up/references/feature-catalog-cupt-task-completion.md",
       "reason": "It names Ollama as a future ClickUp note provider. Not the advisor lane."
     },
     {

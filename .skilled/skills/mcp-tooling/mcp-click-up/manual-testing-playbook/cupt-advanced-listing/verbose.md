@@ -1,7 +1,7 @@
 ---
 title: "CU-015 -- Verbose Output — --verbose"
 description: "This scenario validates Verbose Output — --verbose for `CU-015`. Objective: Verify `cupt list --verbose` adds assignee and time columns to the output."
-version: 1.0.0.5
+version: 1.0.1.0
 ---
 
 # CU-015 -- Verbose Output — --verbose
@@ -48,7 +48,7 @@ Verify `cupt list --verbose` adds assignee and time columns to the output is req
 | File | Role |
 |------|------|
 | [`manual-testing-playbook.md`](../../manual-testing-playbook/manual-testing-playbook.md) | Root directory and scenario summary |
-| [`../../feature-catalog/cupt-task-listing/verbose.md`](../../feature-catalog/cupt-task-listing/verbose.md) | Feature catalog source |
+| [Verbose output](../../references/feature-catalog-cupt-task-listing.md#verbose-output) | Feature catalog source |
 
 ### Implementation And Test Anchors
 

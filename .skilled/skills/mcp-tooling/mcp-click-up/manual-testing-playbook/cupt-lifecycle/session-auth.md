@@ -1,7 +1,7 @@
 ---
 title: "CU-002 -- cupt Authentication"
 description: "This scenario validates cupt Authentication for `CU-002`. It focuses on Verify `cupt config --api-token pk_xxx` stores credentials and `cupt status` con."
-version: 1.0.0.5
+version: 1.0.1.0
 ---
 
 # CU-002 -- cupt Authentication
@@ -53,7 +53,7 @@ Operators run the exact prompt and command sequence for `CU-002` and confirm the
 | File | Role |
 |------|------|
 | [`manual-testing-playbook.md`](../../manual-testing-playbook/manual-testing-playbook.md) | Root directory and scenario summary |
-| [`../../feature-catalog/cupt-authentication/interactive-auth.md`](../../feature-catalog/cupt-authentication/interactive-auth.md) | Feature catalog source |
+| [Interactive auth](../../references/feature-catalog-cupt-authentication.md#interactive-auth) | Feature catalog source |
 
 ### Implementation And Test Anchors
 

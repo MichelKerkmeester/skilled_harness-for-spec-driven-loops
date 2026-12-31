@@ -1,7 +1,7 @@
 ---
 title: "CU-029 -- Timer Lifecycle — start, status, stop"
 description: "This scenario validates Timer Lifecycle — start, status, stop for `CU-029`. Objective: Verify timer start/status/stop lifecycle: start exits 0, status shows running ti."
-version: 1.0.0.6
+version: 1.0.1.0
 ---
 
 # CU-029 -- Timer Lifecycle — start, status, stop
@@ -52,7 +52,7 @@ PRE: `cupt time status`  # → must show 'no timer running'
 | File | Role |
 |------|------|
 | [`manual-testing-playbook.md`](../../manual-testing-playbook/manual-testing-playbook.md) | Root directory and scenario summary |
-| [`../../feature-catalog/cupt-time-tracking/start-timer.md`](../../feature-catalog/cupt-time-tracking/start-timer.md) | Feature catalog source |
+| [Start timer](../../references/feature-catalog-cupt-time-tracking.md#start-timer) | Feature catalog source |
 
 ### Implementation And Test Anchors
 
