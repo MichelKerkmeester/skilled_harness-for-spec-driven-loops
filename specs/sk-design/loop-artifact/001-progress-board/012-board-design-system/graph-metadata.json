@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/loop-artifact/001-progress-board/012-board-design-system",
+  "spec_folder": "sk-design/loop-artifact/001-progress-board/012-board-design-system",
+  "parent_id": "sk-design/loop-artifact/001-progress-board",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "board design system",
+      "phase 12 board design system",
+      "board design system plan",
+      "board design system tasks",
+      "board design system goal"
+    ],
+    "key_topics": [
+      "board",
+      "design",
+      "system",
+      "phase",
+      "plan",
+      "tasks",
+      "goal",
+      "mode",
+      "still",
+      "draws",
+      "old",
+      "look"
+    ],
+    "importance_tier": "normal",
+    "status": "planned",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "goal.md",
+      ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/page.cjs",
+      ".skilled/skills/sk-design/sk-design-loop-artifact/DESIGN.md",
+      ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/build-previews.cjs"
+    ],
+    "entities": [],
+    "causal_summary": "The mode still draws the old look from 144 kB of parts",
+    "created_at": "2026-12-31T16:22:43Z",
+    "last_save_at": "2026-12-31T16:30:21.284Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "goal.md"
+    ],
+    "source_fingerprint": "sha256:28976bb7ae642a1b1e33b042d3c4eb2cc9d6800819ccb1076fb57a4e1589753e",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "680ec7958220e57c9c8ad2edc6de66184e6f200733367674316fa1cd52576589",
+      "plan.md": "f1ffbf5f8afc5f498cfd1015a51b18cdb07d9181f5f9ab8bb1c322731275f387",
+      "tasks.md": "6bbd4fc553e7b4b29107d6592737e28314384cb4d72a9ca8ff75b02f8ac8b612"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

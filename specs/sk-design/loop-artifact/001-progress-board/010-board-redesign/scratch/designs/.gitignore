@@ -1,0 +1,8 @@
+# Pictures and built pages stay out of git, and so do the drafts that were not chosen.
+*.png
+*.html
+a-console/
+b-workspace/
+base/
+c-deck/
+d-literal/

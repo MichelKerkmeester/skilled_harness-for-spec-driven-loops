@@ -35,7 +35,7 @@ _memory:
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1 |
-| **Status** | Complete |
+| **Status** | In Progress |
 | **Created** | 2026-12-30 |
 | **Branch** | `worktrees/830-progress-board` |
 | **Parent Spec** | None |
@@ -114,11 +114,18 @@ Any deep loop and any parent goal with child goals can have a board that stays r
 | 7 | 007-proof/ | A real loop, real conversations and the existing suites show that the feature works and breaks nothing. | Complete |
 | 8 | 008-loop-board-build/ | One bounded deep loop carries phases 002 to 007 to their proof. | Complete |
 | 9 | 009-review-progress-board-build/ | Two outside models read the whole build and report what a normal user can meet. | Complete |
+| 10 | 010-board-redesign/ | One approved design with five views, two themes and real data. | In Progress |
+| 11 | 011-board-data-from-records/ | The records give the whole board, so nobody writes notes to get one. | Planned |
+| 12 | 012-board-design-system/ | The approved design becomes tokens, parts and views the generator joins. | Planned |
+| 13 | 013-one-command-board/ | `/design:board <packet>` brings a page online in three calls. | Planned |
+| 14 | 014-token-proof-and-docs/ | Short instructions, current docs and a measured limit of 3,000 tokens per board. | Planned |
+| 15 | 015-design-system-build-loop/ | One bounded loop builds phases 011 to 014 and proves them. | Planned |
 
 ### Phase Transition Rules
 
 - Each phase passes `validate.sh` before the next one begins
 - Phase 008 runs beside phases 002 to 007 and closes last
+- Phase 015 runs beside phases 011 to 014 and closes last
 - `validate.sh --recursive` on this folder checks all phases together
 
 ### Phase Handoff Criteria
@@ -133,6 +140,12 @@ Any deep loop and any parent goal with child goals can have a board that stays r
 | 006-catalog-playbook-routing | 007-proof | Every validator of `sk-doc` exits 0 on the mode and the hub | The acceptance rows of 006-catalog-playbook-routing |
 | 007-proof | 008-loop-board-build | Every acceptance row in every phase is Met | The acceptance rows of 007-proof |
 | 008-loop-board-build | 009-review-progress-board-build | The build is on main and its checks are green | The loop log of 008-loop-board-build and the GitHub checks on `222cee88245` |
+| 009-review-progress-board-build | 010-board-redesign | The four small repairs are on main | `git log` of the mode |
+| 010-board-redesign | 011-board-data-from-records | The operator approved the page and `e-final/` holds its script, style and notes | The requirements of 010-board-redesign |
+| 011-board-data-from-records | 012-board-design-system | The reader gives the right state for every phase of the test packet and needs no note | The requirements of 011-board-data-from-records |
+| 012-board-design-system | 013-one-command-board | The built page equals the drawing and `build-previews.cjs --check` prints `previews: current` | The requirements of 012-board-design-system |
+| 013-one-command-board | 014-token-proof-and-docs | `/design:board <packet>` gives a page online in three calls | The requirements of 013-one-command-board |
+| 014-token-proof-and-docs | 015-design-system-build-loop | A fresh agent makes a right board within the limit and every validator passes | The checks `docs` and `proof` of 015-design-system-build-loop |
 <!-- /ANCHOR:phase-map -->
 
 ---

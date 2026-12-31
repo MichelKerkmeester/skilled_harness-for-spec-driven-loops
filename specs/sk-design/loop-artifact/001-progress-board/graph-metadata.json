@@ -12,7 +12,13 @@
     "sk-design/loop-artifact/001-progress-board/006-catalog-playbook-routing",
     "sk-design/loop-artifact/001-progress-board/007-proof",
     "sk-design/loop-artifact/001-progress-board/008-loop-board-build",
-    "sk-design/loop-artifact/001-progress-board/009-review-progress-board-build"
+    "sk-design/loop-artifact/001-progress-board/009-review-progress-board-build",
+    "sk-design/loop-artifact/001-progress-board/010-board-redesign",
+    "sk-design/loop-artifact/001-progress-board/011-board-data-from-records",
+    "sk-design/loop-artifact/001-progress-board/012-board-design-system",
+    "sk-design/loop-artifact/001-progress-board/013-one-command-board",
+    "sk-design/loop-artifact/001-progress-board/014-token-proof-and-docs",
+    "sk-design/loop-artifact/001-progress-board/015-design-system-build-loop"
   ],
   "manual": {
     "depends_on": [],
@@ -39,7 +45,7 @@
       "nested"
     ],
     "importance_tier": "important",
-    "status": "complete",
+    "status": "in_progress",
     "key_files": [
       "spec.md",
       "goal.md",
@@ -57,25 +63,25 @@
       ".skilled/commands/speckit/plan.md",
       ".skilled/commands/speckit/handoff.md",
       "001-plan-and-page-design/plan.md",
-      "001-plan-and-page-design/scratch/design/q/template.html",
-      "001-plan-and-page-design/goal.md",
-      "002-mode-and-design-system/goal.md",
-      "003-generator/goal.md"
+      "010-board-redesign/goal.md",
+      "011-board-data-from-records/goal.md",
+      "012-board-design-system/goal.md",
+      "013-one-command-board/goal.md"
     ],
     "entities": [],
     "causal_summary": "A loop records its state in `loop-state.jsonl` and nested goals record theirs in many child folders",
     "created_at": "2026-12-30T19:56:59Z",
-    "last_save_at": "2026-12-31T12:20:14.713Z",
+    "last_save_at": "2026-12-31T16:32:52.216Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "goal.md"
     ],
-    "source_fingerprint": "sha256:d52500f6026140196b68deef52a2199d493c5c8f0b903b3cf6e4e6e010af2a34",
+    "source_fingerprint": "sha256:43244c1888adf213b04fa7351ca3021dd6307e1326d17ea308a117a656c780b8",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "d8067720c4cf9670835cdf66638d90fa434f2c3dce2a30fa12c74f73d161bb76"
+      "spec.md": "323a98665a89fa020267d391145155e348dd300578155cb29fb184527796e38c"
     },
     "last_active_child_id": "sk-design/loop-artifact/001-progress-board/009-review-progress-board-build",
     "last_active_at": "2026-12-31T06:51:55.841Z"

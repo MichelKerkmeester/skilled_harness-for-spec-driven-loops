@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/loop-artifact/001-progress-board/015-design-system-build-loop",
+  "spec_folder": "sk-design/loop-artifact/001-progress-board/015-design-system-build-loop",
+  "parent_id": "sk-design/loop-artifact/001-progress-board",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "design system build loop",
+      "phase 15 design system build loop",
+      "design system build loop plan",
+      "design system build loop tasks",
+      "design system build loop goal",
+      "design system build loop implementation summary"
+    ],
+    "key_topics": [
+      "design",
+      "system",
+      "loop",
+      "phase",
+      "plan",
+      "tasks",
+      "goal",
+      "implementation",
+      "summary",
+      "four",
+      "phases",
+      "feature"
+    ],
+    "importance_tier": "normal",
+    "status": "planned",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "goal.md",
+      "implementation-summary.md",
+      "specs/sk-design/loop-artifact/001-progress-board/015-design-system-build-loop/loop.md",
+      "specs/sk-design/loop-artifact/001-progress-board/015-design-system-build-loop/contract.md",
+      "specs/sk-design/loop-artifact/001-progress-board/015-design-system-build-loop/check.cjs"
+    ],
+    "entities": [],
+    "causal_summary": "Four phases build on each other",
+    "created_at": "2026-12-31T16:27:49Z",
+    "last_save_at": "2026-12-31T16:31:32.273Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:e4a3849b552115a4fdd313c5aa1389651c63853e8180638044c39b463d5cfd56",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "7c8c4ee574c7d7585d188ac8159c39d70ae0ae2d29929b9d62d1406eccbf6ffb",
+      "plan.md": "51b122e89c78803c8e15f7b2b83d3ee7cbbaab9f26ec6dce6f87e900b234472e",
+      "tasks.md": "b53660ed007154e59d411f45c3744dc0cc2731f6b5814c069b0a68f9f4fc490a",
+      "implementation-summary.md": "ec76ee6e0bd29e5c3fd3d0d6ed16ee2a5a1dc1b06947d7850c87ccc97468026d"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

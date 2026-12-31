@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-design/loop-artifact/001-progress-board/011-board-data-from-records",
+  "spec_folder": "sk-design/loop-artifact/001-progress-board/011-board-data-from-records",
+  "parent_id": "sk-design/loop-artifact/001-progress-board",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "board data from records",
+      "phase 11 board data from records",
+      "board data from records plan",
+      "board data from records tasks",
+      "board data from records goal"
+    ],
+    "key_topics": [
+      "board",
+      "data",
+      "records",
+      "phase",
+      "plan",
+      "tasks",
+      "goal",
+      "packet",
+      "phases",
+      "reader",
+      "finds",
+      "items"
+    ],
+    "importance_tier": "normal",
+    "status": "planned",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "goal.md",
+      ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/lib/records.cjs",
+      ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs",
+      ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/tests/records.test.cjs"
+    ],
+    "entities": [],
+    "causal_summary": "On a packet of 159 phases the reader finds 495 items, calls 248 of them unknown and stops the build until 123 notes are written by hand",
+    "created_at": "2026-12-31T16:22:41Z",
+    "last_save_at": "2026-12-31T16:30:19.747Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "goal.md"
+    ],
+    "source_fingerprint": "sha256:f5a76727a9d62c671b7993994f19e34c9849da46626466d013091110c825088d",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "f6d4505471f9d1db3a2641d5171237b810fb462bde543dd89e3954148ba3b4cb",
+      "plan.md": "df8a20ddb6bda35528f3ab477f74d0ef05d2a87596e8f111583ced97e6645fed",
+      "tasks.md": "f93e37ed9c3631e0b49226bbe1845632e0853283be605d4a5a330cfaf70ba945"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

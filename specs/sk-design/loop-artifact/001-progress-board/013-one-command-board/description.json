@@ -1,0 +1,19 @@
+{
+  "specFolder": "sk-design/loop-artifact/001-progress-board/013-one-command-board",
+  "description": "Phase 13: one-command-board",
+  "keywords": [
+    "phase",
+    "one-command-board"
+  ],
+  "lastUpdated": "2026-12-31T16:22:44.832Z",
+  "specId": "013",
+  "folderSlug": "one-command-board",
+  "parentChain": [
+    "sk-design",
+    "loop-artifact",
+    "001-progress-board"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "1"
+}

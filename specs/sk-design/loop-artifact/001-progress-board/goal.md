@@ -8,17 +8,17 @@ contextType: "planning"
 _memory:
   continuity:
     packet_pointer: "sk-design/loop-artifact/001-progress-board"
-    last_updated_at: "2026-12-30T21:30:00Z"
+    last_updated_at: "2026-12-31T16:45:00Z"
     last_updated_by: "claude-opus-5-6"
-    recent_action: "Three of 14 loop items verified, generator nearly done in the clone"
-    next_safe_action: "Go on with loop.cjs status in phase 008, no questions until 2026-12-31 06:00"
+    recent_action: "Planned phases 011 to 015: records, design system, one command, token proof and the loop"
+    next_safe_action: "Get the yes on page and plan, then start the loop in phase 015"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "board-goal-parent"
       parent_session_id: null
-    completion_pct: 12
+    completion_pct: 67
     open_questions: []
     answered_questions: []
 ---
@@ -44,18 +44,24 @@ Frozen choices. Changing one is an amendment.
 | D1 | One generator and one rule file serve every command and skill. |
 | D2 | No board exists without a stored yes, and the stored answer is never asked again. |
 | D3 | An item is Done only when its record says so. An unreadable state is unknown. |
-| D4 | One page with four tabs, and one local file per tab in the root of the specs folder. |
+| D4 | One page, with the views of D16. |
 | D5 | A failing board never stops or fails a loop. |
 | D6 | Notes and local pages stay out of git unless the operator says otherwise. |
-| D7 | The page, its generator and its rule file live in a new mode `sk-design-loop-artifact` of `sk-design`. The spec kit, the deep loop, the goal skill and their commands connect to it. |
-| D8 | The mode carries a mini design system with its own `DESIGN.md`. An AI updates a board with short notes and commands and never reads or writes the page. |
-| D9 | The page is version Q, approved on 2026-12-30 and frozen in `001-plan-and-page-design/scratch/design/q/template.html`. |
-| D10 | The mode follows the skill, feature catalog and testing playbook standards of `sk-doc` in full, with its own catalog, playbook and router. The hub names it too. |
-| D11 | Mistral 5 Flash at max or high through Vibe builds. Astra medium reviews the state reader and the link to the loop runner. |
-| D12 | The build runs as the deep loop in phase 008 with at most 3 rounds. Commits are allowed, a push needs a yes. |
-| D13 | Until 2026-12-31 06:00 the build runs on without questions. A push, a join and what cannot be undone wait for the operator. |
-| D14 | The build stays small and quick. A review finding gets code only when normal use can hit it, with one rule and one case per cause. Pinned checks stay whole. |
-| D15 | Astra runs only when a pinned check needs it. Mistral reviews in between. |
+| D7 | Page, generator and rule file live in the mode `sk-design-loop-artifact`. |
+| D8 | An AI never reads or writes the page. The mode has its own `DESIGN.md`. |
+| D9 | Replaced by D16. |
+| D10 | The mode follows the standards of `sk-doc` in full. |
+| D11 | Replaced by D21. |
+| D12 | A build runs as a deep loop of at most 3 rounds. Commits are allowed, a push needs a yes. |
+| D13 | Ended on 2026-12-31. |
+| D14 | Small and quick: code only for what normal use can hit, one rule and one case per cause. |
+| D15 | Astra only when a pinned check needs it. |
+| D16 | From phase 010 on the page is the design in `010-board-redesign/scratch/designs/e-final/`: one page with Overview, Board, List, Graph and Decisions. |
+| D17 | The records give the whole board. A written note is optional. |
+| D18 | A typed `/design:board` is the yes of D2 for that packet. A loop or a goal still asks once. |
+| D19 | After the yes a loop item and a save build the board again. Only bringing it online stays with the agent. |
+| D20 | A board costs an agent at most 3,000 tokens, whatever the size of the packet. A test guards it. |
+| D21 | Mistral 5 Flash at high or max through Vibe builds and reviews phases 011 to 014 in the loop of phase 015. |
 <!-- /ANCHOR:directive -->
 
 ---
@@ -63,19 +69,16 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:binding -->
 ## 2. BINDING
 
-**Read the child goal before working a phase.** Each is authoritative for its
-phase and binds as if written here.
+**Read the child goal before working a phase.** Each binds as if written here. The closed phases 001 to 008 keep theirs in their folder.
 
 | Phase | Goal document |
 |-------|---------------|
-| 001-plan-and-page-design | `001-plan-and-page-design/goal.md` |
-| 002-mode-and-design-system | `002-mode-and-design-system/goal.md` |
-| 003-generator | `003-generator/goal.md` |
-| 004-loop-connection | `004-loop-connection/goal.md` |
-| 005-commands-and-skills | `005-commands-and-skills/goal.md` |
-| 006-catalog-playbook-routing | `006-catalog-playbook-routing/goal.md` |
-| 007-proof | `007-proof/goal.md` |
-| 008-loop-board-build | `008-loop-board-build/goal.md` |
+| 010-board-redesign | `010-board-redesign/goal.md` |
+| 011-board-data-from-records | `011-board-data-from-records/goal.md` |
+| 012-board-design-system | `012-board-design-system/goal.md` |
+| 013-one-command-board | `013-one-command-board/goal.md` |
+| 014-token-proof-and-docs | `014-token-proof-and-docs/goal.md` |
+| 015-design-system-build-loop | `015-design-system-build-loop/goal.md` |
 
 **Precedence.** Decisions above outrank child detail. Child detail outranks any
 summary of it. Name a conflict rather than resolving it silently.
@@ -95,6 +98,9 @@ string, not these files.
 - [x] A real loop of three items ends with three items under Done on its board, with no build started by hand.
 - [x] The `sk-doc` validators for skills, catalogs, playbooks and hub routing exit 0 on the mode and its hub.
 - [x] The existing loop, goal and command suites match their counts from before the build.
+- [ ] `loop.cjs status` on `015-design-system-build-loop` prints `"stop":"done"`.
+- [ ] A fresh agent makes a right board of a packet of 160 phases within 3,000 tokens.
+- [ ] A packet with a yes keeps its board current without a build by hand.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -116,6 +122,8 @@ and findings belong here.
 | Build | Done | 14 of 14 loop items verified, `loop.cjs status` prints `"stop":"done"`. The code stands in `6d280357935` |
 | Proof | Done | 2,150 tests, 20 pictures, eleven conversations and a real loop pass |
 | Review | Done | Four DeepSeek rounds and two Mistral reviews found no P0 and no P1. The report stands in `009-review-progress-board-build/review/review-report.md` |
+| Redesign | In progress | The operator chose the look in several rounds on 2026-12-31. The final yes on the page is open |
+| Design system | Planned | Phases 011 to 015 with goals, a contract and eleven checks that fail on the code of today |
 
 ### Deviations and findings
 
@@ -130,5 +138,10 @@ and findings belong here.
 | Operator, 2026-12-31 | Yes to new words for AC-018: "opens no design file and no page part". The first words asked for `SKILL.md` only, but `SKILL.md` itself points to two more files |
 | Operator, 2026-12-31 | Yes to ticking the three met criteria in the pinned goal of phase 008 |
 | Operator, 2026-12-31 | The review: "dont use vibe" for the DeepSeek rounds, two Mistral 5 Flash runs "As replacement for 2 deepseek opencode", those two through Vibe because the API allowance was used up, "No, close it now" for a last round, and "Repair all 4" |
+| Operator, 2026-12-31 afternoon | "Plan phases so we naken proper design system so it doesnt take much tokens to pop up a artifact like this", "Yeah optimize that too", "Should be as automated as possible", "Use mistral flash hogh or max as needed" and "Update loop, goal, state erc". That changed D4, D8 and D9 through D16 to D21 |
+| Reader on a large packet | On 159 real phases it found 495 items, called 248 unknown and asked for 123 notes. One cause is that a status with a colon, such as `Done: closed on ...`, is not read |
+| First text of D9 | The page is version Q, approved on 2026-12-30 and frozen in `001-plan-and-page-design/scratch/design/q/template.html`. |
+| First text of D11 | Mistral 5 Flash at max or high through Vibe builds. Astra medium reviews the state reader and the link to the loop runner. |
+| First text of D13 | Until 2026-12-31 06:00 the build runs on without questions. A push, a join and what cannot be undone wait for the operator. |
 <!-- /ANCHOR:log -->
 

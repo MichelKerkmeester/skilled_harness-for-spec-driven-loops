@@ -1,0 +1,19 @@
+{
+  "specFolder": "sk-design/loop-artifact/001-progress-board/014-token-proof-and-docs",
+  "description": "Phase 14: token-proof-and-docs",
+  "keywords": [
+    "phase",
+    "token-proof-and-docs"
+  ],
+  "lastUpdated": "2026-12-31T16:22:45.725Z",
+  "specId": "014",
+  "folderSlug": "token-proof-and-docs",
+  "parentChain": [
+    "sk-design",
+    "loop-artifact",
+    "001-progress-board"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "1"
+}
