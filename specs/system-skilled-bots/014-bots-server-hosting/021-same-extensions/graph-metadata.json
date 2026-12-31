@@ -18,6 +18,7 @@
       "same extensions tasks",
       "same extensions acceptance criteria",
       "same extensions goal",
+      "021-same-extensions operator decisions",
       "same extensions implementation summary"
     ],
     "key_topics": [
@@ -32,7 +33,7 @@
       "acceptance",
       "criteria",
       "goal",
-      "implementation"
+      "021-same-extensions"
     ],
     "importance_tier": "normal",
     "status": "complete",
@@ -42,6 +43,7 @@
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
+      "decision-record.md",
       "implementation-summary.md",
       ".skilled/.bots/cloud-setup.sh",
       "scratch/setup-script-trial.txt",
@@ -55,7 +57,7 @@
     "entities": [],
     "causal_summary": "A job copy on the server holds only what git tracks",
     "created_at": "2026-12-29T06:55:15Z",
-    "last_save_at": "2026-12-31T08:17:28.828Z",
+    "last_save_at": "2026-12-31T12:05:54.019Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -64,15 +66,17 @@
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
+      "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:1d9bd42fd4e0bc3736445a7b1bbece09a5b9b2a1e3015a339d6355ba16521031",
+    "source_fingerprint": "sha256:f2df4fd848c98d3ee8575d6e01e6a44159bd69494cde566f7f7abb18d642f5b4",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "8bd60b2561b71dc404eaf736ec751385a61d731a2b8c464fa6f6d13d45ce3c4a",
       "plan.md": "620a0f6a40f03b25fccd13ec4e50804ca6bd2e0600bdbc89da5aa4d8542e483b",
       "tasks.md": "320931604638a4b4f5145d4412f0350c5bb1f8eceabc46da5a5f9c0fa94d7f60",
-      "implementation-summary.md": "b8c7dc6ab3a005821329126070fbccf866c7ad4633ba795c5114682b2fd1b281"
+      "decision-record.md": "7c02eb5a19a75fd0428f6f3de86889d4a1d9835821a804f113cf0be112302b87",
+      "implementation-summary.md": "19d974342038447b4cd0ad80d13e687c896611641ff5bac4317b8dce86f5c620"
     },
     "last_active_child_id": null,
     "last_active_at": null

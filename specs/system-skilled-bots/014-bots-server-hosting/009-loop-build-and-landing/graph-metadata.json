@@ -19,6 +19,7 @@
       "durable directive",
       "completion criteria",
       "goal binding",
+      "009-loop-build-and-landing operator decisions",
       "loop build and landing implementation summary"
     ],
     "key_topics": [
@@ -42,6 +43,7 @@
       "plan.md",
       "tasks.md",
       "goal.md",
+      "decision-record.md",
       "implementation-summary.md",
       "scratch/loop-status.txt",
       "specs/system-skilled-bots/014-bots-server-hosting/009-loop-build-and-landing/items.json",
@@ -50,7 +52,7 @@
     "entities": [],
     "causal_summary": "The build of phases 001 to 007 touches files that several phases share",
     "created_at": "2026-12-26T08:13:04Z",
-    "last_save_at": "2026-12-28T13:39:31.060Z",
+    "last_save_at": "2026-12-31T12:05:49.579Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -58,15 +60,17 @@
       "plan.md",
       "tasks.md",
       "goal.md",
+      "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:9fa94142045a0281a3b6e25a287be262921eeebb972ddfb10d4008af81b011b6",
+    "source_fingerprint": "sha256:6e51b3ca3bcab2ed1c74989fe38425f373f7c7c342b22d3676b0d39c263fbb07",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "583cafc3710207db691f26288f61a1c065ac16e0d01a0c3e5b6008914d981a7d",
       "plan.md": "fdc5eeed092ae56f146a34900f401aea4408b90be6c2f74cc4b0f588c4e65aea",
       "tasks.md": "925806869bfc22961808b4aa2d0783a089caaf26acb22b8f931f06862cad70ed",
-      "implementation-summary.md": "423533cd53375a8408e56ee33f253d95040d4ae3b28136bd6be401ea2547fb6b"
+      "decision-record.md": "d56c33532ccedbb9080a1e0329aa38fac1d936cb5f99ef33199d5e6fe7717190",
+      "implementation-summary.md": "8a562f364b25942b415862b66675b3725eb7208938728377b52624cb38bf89be"
     },
     "last_active_child_id": null,
     "last_active_at": null
