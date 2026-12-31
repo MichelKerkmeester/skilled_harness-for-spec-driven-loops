@@ -1,5 +1,5 @@
 {
-  "manifestHash": "8ca47ab1f1ab0ab800f294befa31b8420b58da85b4acddb7c8a7eb2e6beb7455",
+  "manifestHash": "1c62f4f75fb1ccec0033e1c4c24a8b9372cf64774f48299165a5f5b78a7f3e7f",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -3190,6 +3190,9 @@
     ],
     "011 005 tasks": [
       "011/005 tasks"
+    ],
+    "011 ci health followups operator decisions": [
+      "011-ci-health-followups operator decisions"
     ],
     "011 cli matrix adapter runners": [
       "011-cli-matrix-adapter-runners"

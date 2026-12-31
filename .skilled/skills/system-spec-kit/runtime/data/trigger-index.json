@@ -1,5 +1,5 @@
 {
-  "manifestHash": "8ca47ab1f1ab0ab800f294befa31b8420b58da85b4acddb7c8a7eb2e6beb7455",
+  "manifestHash": "1c62f4f75fb1ccec0033e1c4c24a8b9372cf64774f48299165a5f5b78a7f3e7f",
   "normalization": {
     "case": "lower",
     "maxPhraseLength": 120,
@@ -7823,6 +7823,7 @@
     "5665e5c531": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/016-pi-context-decisions-based-research-refinement/024-ollama-lane-removal/008-cleanup-wiring-and-gating/goal.md",
     "56671c73f6": "specs/system-skilled-bots/005-bots-refinement-research/004-notices-status-retention/spec.md",
     "56679bdb03": "specs/sk-code/hub-architecture/003-sk-code-poinytail-based-refinement/011-round-four-remediation/007-hook-deadline-margins/spec.md",
+    "5671395b65": "specs/system-speckit/repo-operations/002-ci-workflow-efficiency/011-ci-health-followups/decision-record.md",
     "5671584f5f": "specs/system-speckit/repo-operations/005-main-ci-red-checks/acceptance-criteria.md",
     "5676b44cad": "specs/system-speckit/memory-search-and-knowledge/002-xce-research-based-refinement/changelog/002-memory-store-and-search/changelog-002-004-001-shared-feedback-aggregation.md",
     "567777a2e1": "specs/sk-code/hub-architecture/003-sk-code-poinytail-based-refinement/015-closeout/006-compiled-route-content-check/tasks.md",
@@ -26524,6 +26525,9 @@
     ],
     "011 005 tasks": [
       "782cde4023"
+    ],
+    "011 ci health followups operator decisions": [
+      "5671395b65"
     ],
     "011 cli matrix adapter runners": [
       "2c344d0319",

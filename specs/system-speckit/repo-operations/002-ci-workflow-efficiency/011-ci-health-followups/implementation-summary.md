@@ -8,16 +8,26 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system-speckit/repo-operations/002-ci-workflow-efficiency/011-ci-health-followups"
-    last_updated_at: "2026-10-27T06:21:05Z"
-    last_updated_by: "claude-opus-5-5"
-    recent_action: "Fixed both flakes; lockfiles at pi-coding-agent 1.4.0 with audit 0"
-    next_safe_action: "None; the orchestrator lands the commits"
+    last_updated_at: "2026-12-31T08:00:56Z"
+    last_updated_by: "generate-context"
+    recent_action: "Made five workflow checkouts skip specs and the Rust scan conditional"
+    next_safe_action: "None, the phase is closed"
+    packet_purpose: "Purpose: Both tests fail only when the code under test is wrong, and the extension lockfiles carry a pi-coding-agent version that `npm audit` reports clean."
     blockers: []
-    key_files: []
+    key_files:
+      - ".github/workflows/codeql.yml"
+      - ".github/workflows/README.md"
     session_dedup:
-      fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      fingerprint: "sha256:4fe42f99ce3742399d298ceb89a1a9d5bb4493b63fe194ac01042eaf03a168f1"
       session_id: "2026-10-27-053-011-ci-health-followups"
       parent_session_id: null
+    session_ref:
+      runtime: "claude"
+      sessionId: "9f068a41-c929-43e5-abb4-5edc9afc4f94"
+      workspace: "/Volumes/ExternalSSD/worktrees/skilled/830-progress-board"
+      savedAt: "2026-12-31T08:00:56Z"
+      locatorKind: "transcript_path"
+      version: 1
     completion_pct: 100
     open_questions: []
     answered_questions: []

@@ -1,5 +1,5 @@
 {
-  "corpusHash": "bc763298da933ccd3253bc3bacbbf37aaa64eed861d37d438468b24e9c8bbd67",
+  "corpusHash": "72ee0d2bb2250dc7aca71dccb9557994b3ce7d42139d877fa6ada19773f3824b",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: JSON with sorted keys and a two-space indent of [path, diagnostics row or null, [normalized phrase, raw spelling] pairs in code-unit order] + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 32405,
+  "includedPathCount": 32406,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -29804,6 +29804,7 @@
     "specs/system-speckit/repo-operations/002-ci-workflow-efficiency/010-review-remediation/spec.md",
     "specs/system-speckit/repo-operations/002-ci-workflow-efficiency/010-review-remediation/tasks.md",
     "specs/system-speckit/repo-operations/002-ci-workflow-efficiency/011-ci-health-followups/acceptance-criteria.md",
+    "specs/system-speckit/repo-operations/002-ci-workflow-efficiency/011-ci-health-followups/decision-record.md",
     "specs/system-speckit/repo-operations/002-ci-workflow-efficiency/011-ci-health-followups/implementation-summary.md",
     "specs/system-speckit/repo-operations/002-ci-workflow-efficiency/011-ci-health-followups/plan.md",
     "specs/system-speckit/repo-operations/002-ci-workflow-efficiency/011-ci-health-followups/spec.md",
@@ -32429,7 +32430,7 @@
     "specs/system-speckit/spec-folder-tooling/008-progress-board/spec.md"
   ],
   "indexSchemaVersion": 3,
-  "manifestHash": "8ca47ab1f1ab0ab800f294befa31b8420b58da85b4acddb7c8a7eb2e6beb7455",
+  "manifestHash": "1c62f4f75fb1ccec0033e1c4c24a8b9372cf64774f48299165a5f5b78a7f3e7f",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
