@@ -49,8 +49,8 @@
     "entities": [],
     "causal_summary": "The new pages of phases 002 to 006 change what the hub offers",
     "created_at": "2026-12-30T19:27:26Z",
-    "last_save_at": "2026-12-30T19:55:34.113Z",
-    "save_lineage": "graph_only",
+    "last_save_at": "2026-12-31T00:30:42.066Z",
+    "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
@@ -60,13 +60,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:8506f5ad56773d19237e31ec3a88f841b716fdece5de9b67dfe59cb6edfbd81d",
+    "source_fingerprint": "sha256:a9c935003b7a103be2ab003524189e2e596bf9915c85b8151a2ede071000b93f",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "03f3d4204eefa704401bce90fa4ecd708dc9271e12eb39459e72efa858f063b4",
       "plan.md": "b66f9c3712e454a26c83e044cbdb166c292cd290e48557168e6990f66931e68e",
       "tasks.md": "af0df8db2274a65cf4933867b6dffe55c07905ed15367bced57c426db3858414",
-      "implementation-summary.md": "7f028f8ab42a68c054acb2ec5d9fddcde54c553e8023ecd911ecbc453df593a0"
+      "implementation-summary.md": "be84ed7361a714fa427e467f7c90659c806144bf5a5b4a01fba2a251841cd308"
     },
     "last_active_child_id": null,
     "last_active_at": null

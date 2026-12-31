@@ -6,15 +6,16 @@
     "phase",
     "quiet-hours"
   ],
-  "lastUpdated": "2026-12-31T00:03:33.117Z",
+  "lastUpdated": "2026-12-31T00:30:23.941Z",
   "specId": "003",
   "folderSlug": "quiet-hours",
   "parentChain": [
     "system-skilled-bots",
     "016-rupert-upgrades-for-skilled"
   ],
-  "memorySequence": 1,
+  "memorySequence": 2,
   "memoryNameHistory": [
-    "31-12-26_01-03__the-repair-of-quiet-hours-was-read-by-the-lead.md"
+    "31-12-26_01-03__the-repair-of-quiet-hours-was-read-by-the-lead.md",
+    "31-12-26_01-30__quiet-hours-and-the-repeat-window-are-on-main-as.md"
   ]
 }
