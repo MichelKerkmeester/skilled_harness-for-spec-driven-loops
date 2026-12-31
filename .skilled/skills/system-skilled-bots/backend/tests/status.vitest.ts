@@ -21,7 +21,7 @@ import { approvalKeyOf, approveDefinition } from '../lib/approval.js';
 import { createListenerHealthWriter, LISTENER_DEGRADED_FAILURES, listenHealthFile, listenLeaseFile, writeChannelConfig } from '../lib/channel.js';
 import { recordLastChat } from '../lib/conversation.js';
 import { previewCronStarts } from '../lib/cron-translator.js';
-import { pollRefusalFile } from '../lib/event-poll-clickup.js';
+import { pollCatchUpReportFile, pollRefusalFile } from '../lib/event-poll-clickup.js';
 import { identityKey } from '../lib/identity.js';
 import { detectSkilledTree } from '../lib/installer.js';
 import { buildDaemonLabel, buildIntakeLabel, buildListenLabel, buildTunnelLabel } from '../lib/label.js';
@@ -1169,7 +1169,7 @@ describe('IO-13 status shows each listener and no bot row for it', () => {
 // ───────────────────────────────────────────────────────────────────
 
 /** Write the install record an intake job leaves, so a status read finds the job installed. */
-function writeIntakeRecord(world: StatusWorld, identity: string, provider: string, checkout: string): string {
+function writeIntakeRecord(world: StatusWorld, identity: string, provider: string, checkout: string, team?: string): string {
   const tree = detectSkilledTree(checkout);
   if (!tree.ok) throw new Error(tree.reason);
   const label = buildIntakeLabel(identity, provider);
@@ -1195,6 +1195,7 @@ function writeIntakeRecord(world: StatusWorld, identity: string, provider: strin
     hold: 'first-install',
     installedAt: '2026-11-20T09:00:00.000Z',
     enabledAt: null,
+    ...(team === undefined ? {} : { team }),
   };
   writeStateAtomic(installFile(world.stateRoot, identity, `intake.${provider}`), record);
   return label.value;
@@ -1587,5 +1588,87 @@ describe('the success line since the approval', () => {
     const line = formatStatus(value).find((candidate) => candidate.startsWith('withdrawn\tacme/tool\tasker\titem w1\t'));
     expect(line?.split('\t')[0]).toBe('withdrawn');
     expect(line?.split('\t').at(-1)).toBe('withdrawn bot-disabled');
+  });
+});
+
+describe('a catch-up pass is noted', () => {
+  /** Leave the report file a catch-up pass writes. */
+  function writeReport(world: StatusWorld, team: string, body: unknown): void {
+    const path = pollCatchUpReportFile(world.stateRoot, 'acme/tool', team);
+    mkdirSync(dirname(path), { recursive: true });
+    writeStateAtomic(path, body);
+  }
+
+  it('catch-up note names the kept and skipped counts of the last pass', () => {
+    const world = statusWorld();
+    writeIntakeRecord(world, 'acme/tool', 'clickup', statusCheckout(world, 'acme/tool'), '9001');
+    writeReport(world, '9001', {
+      schemaVersion: 1,
+      team: '9001',
+      at: '2026-12-01T12:00:00.000Z',
+      truncated: false,
+      readUpTo: null,
+      summary: null,
+      kept: 2,
+      skipped: 1,
+      rows: [{ taskId: 'a', enteredAt: 1796126400500, status: 'code review', botId: 'reconcile-bot', reason: 'over-max-tasks' }],
+    });
+    expect(formatStatus(report(world)).filter((line) => line.startsWith('note: intake:'))).toEqual([
+      'note: intake:clickup last catch-up kept 2 skipped 1 at 2026-12-01T12:00:00.000Z',
+    ]);
+  });
+
+  it('catch-up note says the read stopped at the page cap when the report is truncated', () => {
+    const world = statusWorld();
+    writeIntakeRecord(world, 'acme/tool', 'clickup', statusCheckout(world, 'acme/tool'), '9001');
+    writeReport(world, '9001', {
+      schemaVersion: 1,
+      team: '9001',
+      at: '2026-12-01T12:00:00.000Z',
+      truncated: true,
+      readUpTo: '2026-12-01T12:00:05.000Z',
+      summary: 'read stopped at the page cap, read up to 2026-12-01T12:00:05.000Z, the next pass goes on from there',
+      kept: 5,
+      skipped: 0,
+      rows: [],
+    });
+    expect(formatStatus(report(world)).filter((line) => line.startsWith('note: intake:'))).toEqual([
+      'note: intake:clickup last catch-up kept 5 skipped 0 at 2026-12-01T12:00:00.000Z: read stopped at the page cap, read up to 2026-12-01T12:00:05.000Z, the next pass goes on from there',
+    ]);
+  });
+
+  it('catch-up note prints nothing for an unreadable report or a record that names no team', () => {
+    const world = statusWorld();
+    const checkout = statusCheckout(world, 'acme/tool');
+    writeIntakeRecord(world, 'acme/tool', 'clickup', checkout, '9001');
+    // A report whose rows do not read as one a pass wrote adds no note.
+    writeReport(world, '9001', {
+      schemaVersion: 1,
+      team: '9001',
+      at: '2026-12-01T12:00:00.000Z',
+      truncated: false,
+      readUpTo: null,
+      summary: null,
+      kept: 0,
+      skipped: 1,
+      rows: [{ taskId: 'a', enteredAt: 1796126400500, status: 'code review', botId: 'reconcile-bot', reason: 'free text from elsewhere' }],
+    });
+    expect(formatStatus(report(world)).filter((line) => line.startsWith('note: intake:'))).toEqual([]);
+
+    // A record that names no team reads no report, even beside a valid one.
+    const other = statusWorld();
+    writeIntakeRecord(other, 'acme/tool', 'clickup', statusCheckout(other, 'acme/tool'));
+    writeReport(other, '9001', {
+      schemaVersion: 1,
+      team: '9001',
+      at: '2026-12-01T12:00:00.000Z',
+      truncated: false,
+      readUpTo: null,
+      summary: null,
+      kept: 2,
+      skipped: 0,
+      rows: [],
+    });
+    expect(formatStatus(report(other)).filter((line) => line.startsWith('note: intake:'))).toEqual([]);
   });
 });

@@ -19,7 +19,7 @@ import { isValidEgressEntry } from './egress.js';
 import { GATEWAY_KEY_SECRETS, GATEWAY_KINDS } from './gateway.js';
 import { ISOLATION_VALUES } from './repo-config.js';
 import { EVENT_FIELD_PATH_PATTERN } from './request-record.js';
-import { parseRoutine, renderTrigger, routineDelivery } from './routine.js';
+import { parseRoutine, renderTrigger, routineDelivery, cronExpressions } from './routine.js';
 import { unpricedSource } from './run-cost.js';
 import { COST_CAPPED } from './run-record.js';
 import { parseSkillEntries } from './skills.js';
@@ -168,6 +168,8 @@ export interface BotDefinition {
   stallMinutes: number | null;
   /** What a schedule fire past its slot does: run anyway, skip past the grace window, or skip past this many minutes. Absent reads as run. */
   catchUp: CatchUp;
+  /** The age and count limits one poll pass keeps for this bot, null when the bot did not opt into the catch-up. */
+  pollCatchUp: PollCatchUp | null;
   /** How many times in a row the child may report the same tool error before the run is ended as stuck. Null means no judge. */
   stuckRepeats: number | null;
   /** MiB the run's stdout log may reach before the run is ended as output-capped. Null means no ceiling. */
@@ -197,6 +199,22 @@ export type CatchUp = 'run' | 'skip' | number;
 
 /** The longest lateness limit `catch_up` takes, in minutes: a week. */
 export const CATCH_UP_MINUTES_MAX = 7 * 24 * 60;
+
+/** The age and count limits one poll pass keeps for a bot that opts into the ClickUp catch-up. */
+export interface PollCatchUp {
+  /** Entries older than this many days are skipped. */
+  maxAgeDays: number;
+  /** The most entries one pass keeps for the bot. */
+  maxTasks: number;
+}
+
+/** The fewest and the most days `poll_catch_up.max_age_days` takes. */
+export const POLL_CATCH_UP_AGE_MIN = 1;
+export const POLL_CATCH_UP_AGE_MAX = 365;
+
+/** The fewest and the most tasks `poll_catch_up.max_tasks` takes. */
+export const POLL_CATCH_UP_TASKS_MIN = 1;
+export const POLL_CATCH_UP_TASKS_MAX = 5000;
 
 /** The fewest and the most repeats `stuck_repeats` takes. Fewer would end a run on a tool that failed twice and then worked. */
 export const STUCK_REPEATS_MIN = 3;
@@ -333,6 +351,7 @@ const FRONTMATTER_KEYS = new Set([
   'postcheck',
   'stall_minutes',
   'catch_up',
+  'poll_catch_up',
   'stuck_repeats',
   'max_output_mib',
   'spec_folder',
@@ -872,6 +891,15 @@ export function collectDefinition(text: string): DefinitionCheck {
     refuse('catch_up-needs-cron', 'a fire is late only against a cron slot, so the key is read only for a bot whose trigger is a cron start');
   }
 
+  const pollCatchUp = take(parsePollCatchUp(raw.poll_catch_up));
+  // Only a bot whose cron start beside its clickup event start polls, so the key is read only for one.
+  if (
+    pollCatchUp !== null &&
+    (trigger === null || trigger.kind !== 'event' || trigger.source !== 'clickup' || cronExpressions(routine, trigger).length === 0)
+  ) {
+    refuse('poll_catch_up-needs-poll', 'poll_catch_up belongs to a bot whose cron start beside its clickup event start polls the intake');
+  }
+
   const stuck = raw.stuck_repeats;
   if (stuck !== undefined && stuck !== null && (typeof stuck !== 'number' || !Number.isInteger(stuck) || stuck < STUCK_REPEATS_MIN || stuck > STUCK_REPEATS_MAX)) {
     refuse('stuck_repeats-invalid', `expected a whole number from ${STUCK_REPEATS_MIN} to ${STUCK_REPEATS_MAX}`);
@@ -926,6 +954,7 @@ export function collectDefinition(text: string): DefinitionCheck {
       postcheck: strings.postcheck ?? null,
       stallMinutes: typeof stall === 'number' ? stall : null,
       catchUp: catchUp ?? 'run',
+      pollCatchUp,
       stuckRepeats: typeof stuck === 'number' ? stuck : null,
       maxOutputMib: typeof ceiling === 'number' ? ceiling : null,
       secretMaxAgeDays: secretMaxAge,
@@ -962,6 +991,33 @@ function parseCatchUp(value: unknown): Result<CatchUp> {
   if (value === 'skip') return { ok: true, value: 'skip' };
   if (typeof value === 'number' && Number.isInteger(value) && value >= 1 && value <= CATCH_UP_MINUTES_MAX) return { ok: true, value };
   return { ok: false, reason: 'catch_up-invalid', detail: `expected run, skip or a whole number of minutes from 1 to ${CATCH_UP_MINUTES_MAX}` };
+}
+
+// The catch-up limits are a choice of the bot's, so the key is off unless it is set: absent and null both mean no limits.
+function parsePollCatchUp(value: unknown): Result<PollCatchUp | null> {
+  if (value === undefined || value === null) return { ok: true, value: null };
+  if (!isPlainObject(value)) {
+    return { ok: false, reason: 'poll_catch_up-invalid', detail: 'expected an object with max_age_days and max_tasks' };
+  }
+  const unknown = Object.keys(value).find((key) => key !== 'max_age_days' && key !== 'max_tasks');
+  if (unknown !== undefined) return { ok: false, reason: 'poll_catch_up-invalid', detail: `poll_catch_up.${unknown}` };
+  const age = value.max_age_days;
+  if (typeof age !== 'number' || !Number.isInteger(age) || age < POLL_CATCH_UP_AGE_MIN || age > POLL_CATCH_UP_AGE_MAX) {
+    return {
+      ok: false,
+      reason: 'poll_catch_up-invalid',
+      detail: `max_age_days: expected a whole number of days from ${POLL_CATCH_UP_AGE_MIN} to ${POLL_CATCH_UP_AGE_MAX}`,
+    };
+  }
+  const tasks = value.max_tasks;
+  if (typeof tasks !== 'number' || !Number.isInteger(tasks) || tasks < POLL_CATCH_UP_TASKS_MIN || tasks > POLL_CATCH_UP_TASKS_MAX) {
+    return {
+      ok: false,
+      reason: 'poll_catch_up-invalid',
+      detail: `max_tasks: expected a whole number from ${POLL_CATCH_UP_TASKS_MIN} to ${POLL_CATCH_UP_TASKS_MAX}`,
+    };
+  }
+  return { ok: true, value: { maxAgeDays: age, maxTasks: tasks } };
 }
 
 // A pull request is pushed from the run's own branch, which only a worktree run has: a shared run's

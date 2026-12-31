@@ -59,7 +59,7 @@
     "entities": [],
     "causal_summary": "Today Skilled Bots can read ClickUp events and write review files but it cannot turn plain meeting notes into proposed tickets",
     "created_at": "2026-12-30T07:02:18Z",
-    "last_save_at": "2026-12-31T07:15:17.512Z",
+    "last_save_at": "2026-12-31T07:15:51.857Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -69,13 +69,13 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:42aca231da88934f61b38658a1a3499fff5ab5add561bf631b8388f1956fa6ec",
+    "source_fingerprint": "sha256:255afc308e382d7cf676c4324e05bfcd0abf3246c86eada0b5ea8714f1e85559",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "fb09100ee542a51ce862a2f2b81bf50b969335682b71ad2151fb5243ea5fa67b",
       "plan.md": "b46be40074a84d9aaf3b59cf6b2efeb44f2069ff1da66774f812778a27c5180a",
       "tasks.md": "5b9967d7072eaccf18655d3fb6b768921e71deb0c06e52d2986533dc6c6a646b",
-      "implementation-summary.md": "ec5e3037e92a1be6a0539d5b8b72a9c0134d1b12eb24220fe6fdbf0633feb63d"
+      "implementation-summary.md": "2778c3ba7d89d4c0ee7dd2d0adabad7e1a151a8819b1b0aa7899cddbf6e8deaf"
     },
     "last_active_child_id": null,
     "last_active_at": null

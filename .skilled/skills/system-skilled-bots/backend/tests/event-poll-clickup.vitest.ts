@@ -11,16 +11,19 @@ import { dirname, join } from 'node:path';
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { DEFAULT_POLL_TOKEN_NAME } from '../lib/event-intake.js';
+import { DEFAULT_POLL_TOKEN_NAME, POLL_SKIP_REASONS } from '../lib/event-intake.js';
 import {
   CLICKUP_API_BASE,
   POLL_IDLE_RECHECK_MS,
   POLL_PAGE_LIMIT,
   POLL_PAGE_SIZE,
   POLL_TIMER_MAX_MS,
+  pollCatchUpReportFile,
   pollClickUp,
   pollCursorFile,
   pollRefusalFile,
+  previewClickUp,
+  readPollCatchUpReport,
   readPollRefusal,
   startPollSchedule,
 } from '../lib/event-poll-clickup.js';
@@ -66,9 +69,9 @@ const RECONCILE_BOT = [
 ].join('\n');
 
 /** A temp world holding the one bot that opts into the poll and a vault token. */
-function world(): BotWorld {
+function world(bot: string = RECONCILE_BOT): BotWorld {
   const w = botWorld();
-  writeBot(w, 'reconcile-bot', RECONCILE_BOT);
+  writeBot(w, 'reconcile-bot', bot);
   const stored = setSecret({
     stateRoot: w.stateRoot,
     identity: IDENTITY,
@@ -79,6 +82,11 @@ function world(): BotWorld {
   });
   if (!stored.ok) throw new Error(`${stored.reason}: ${stored.detail ?? ''}`);
   return w;
+}
+
+/** The poll bot with the catch-up limits line added, so the world's bot opts into the catch-up. */
+function catchUpBot(limits: string): string {
+  return RECONCILE_BOT.replace('runtime: {kind: cli-codex}', `poll_catch_up: ${limits}\nruntime: {kind: cli-codex}`);
 }
 
 /** Write the cursor a previous pass left, so the next pass reads it. */
@@ -92,6 +100,11 @@ function seed(w: BotWorld, cursor: number = T): void {
 function storedCursor(w: BotWorld): number {
   const parsed = JSON.parse(readFileSync(pollCursorFile(w.stateRoot, IDENTITY, TEAM), 'utf8')) as { cursor: number };
   return parsed.cursor;
+}
+
+/** The whole cursor file, so a test reads the entry floor beside the cursor. */
+function storedCursorFile(w: BotWorld): { cursor: number; floor?: number } {
+  return JSON.parse(readFileSync(pollCursorFile(w.stateRoot, IDENTITY, TEAM), 'utf8')) as { cursor: number; floor?: number };
 }
 
 /** The requests waiting in a world's inbox, or none when the intake never made the folder. */
@@ -239,6 +252,62 @@ function backlogProvider(count: number, asked: Asked): PollFetch {
   };
 }
 
+/** One task of a provider that serves from memory. */
+interface MemoryTask {
+  id: string;
+  updated: number;
+  status: string;
+  enteredAt: number;
+}
+
+/** `count` tasks that each changed once after the seeded cursor, every hundredth one moving to code review. */
+function backlogTasks(count: number): MemoryTask[] {
+  const tasks: MemoryTask[] = [];
+  for (let n = 0; n < count; n += 1) {
+    const moved = n % MOVED_EVERY === 0;
+    tasks.push({ id: `t${n}`, updated: T + n + 1, status: moved ? 'code review' : 'to do', enteredAt: moved ? T + n + 1 : T });
+  }
+  return tasks;
+}
+
+/** A provider that serves every page and every time-in-status answer from one in-memory task list, oldest first unless asked otherwise. */
+function memoryProvider(tasks: MemoryTask[], newestFirst = false, served?: Set<string>, beforeServe?: (request: number) => void): PollFetch {
+  const byId = new Map(tasks.map((task) => [task.id, task]));
+  let requests = 0;
+  return async (url): Promise<PollResponse> => {
+    requests += 1;
+    beforeServe?.(requests);
+    const query = new URL(url).searchParams;
+    let answer: Answer;
+    if (query.has('page')) {
+      const since = Number(query.get('date_updated_gt'));
+      const before = query.has('date_updated_lt') ? Number(query.get('date_updated_lt')) : Number.POSITIVE_INFINITY;
+      const start = Number(query.get('page')) * POLL_PAGE_SIZE;
+      const rows = tasks
+        .filter((task) => task.updated > since && task.updated < before)
+        .sort(
+          (left, right) =>
+            (newestFirst ? right.updated - left.updated : left.updated - right.updated) || (left.id < right.id ? -1 : left.id > right.id ? 1 : 0),
+        );
+      const page = rows.slice(start, start + POLL_PAGE_SIZE);
+      for (const task of page) served?.add(task.id);
+      answer = listPage(page.map((task): [string, number] => [task.id, task.updated]));
+    } else {
+      const ids = query.getAll('task_ids');
+      answer = bulk(
+        Object.fromEntries(
+          ids.map((id): [string, [string, number]] => {
+            const task = byId.get(id) ?? tasks.find((row) => row.id === id);
+            if (task === undefined) throw new Error(`no task ${id}`);
+            return [id, [task.status, task.enteredAt]];
+          }),
+        ),
+      );
+    }
+    return { status: answer.status, headers: { get: () => null }, text: async () => answer.body ?? '' };
+  };
+}
+
 /** The options one pass runs with, against a world's own checkout and environment. */
 function options(
   w: BotWorld,
@@ -266,6 +335,7 @@ describe('WF-17 ClickUp poll fetcher reads the provider and fails closed', () =>
       `${JSON.stringify({ schemaVersion: 2, cursor: T - 60_000 })}\n`,
       `${JSON.stringify({ cursor: T - 60_000 })}\n`,
       '{not json',
+      `${JSON.stringify({ schemaVersion: 1, cursor: T - 60_000, floor: T })}\n`,
     ];
 
     for (const body of bodies) {
@@ -557,7 +627,7 @@ describe('WF-17 ClickUp poll fetcher reads the provider and fails closed', () =>
     expect(storedCursor(w)).toBe(T);
   });
 
-  it('refuses a backlog past the page limit by its own reason and keeps the cursor', async () => {
+  it('backlog refusal when no poll bot opts in keeps the cursor and queues nothing', async () => {
     const w = world();
     seed(w);
     const asked: Asked = { pages: 0, bulks: 0, ids: new Set() };
@@ -932,5 +1002,298 @@ describe('WF-17 the intake polls on the slots of the poll start', () => {
     expect(lines).toEqual(['bots: intake clickup poll refused intake-poll-failed']);
     expect(inbox(w)).toEqual([]);
     schedule.stop();
+  });
+});
+
+describe('WF-17 the clickup catch-up pass', () => {
+  const HOUR = 3_600_000;
+  const DAY = 86_400_000;
+
+  it('two passes over 5000 tasks', async () => {
+    const w = world(catchUpBot('{max_age_days: 365, max_tasks: 5000}'));
+    seed(w);
+    const tasks = backlogTasks(6000);
+    // The task at the cap boundary moved to code review too, so the second pass reads it again and the seen marker catches the repeat.
+    tasks[4999]!.status = 'code review';
+    tasks[4999]!.enteredAt = T + 5000;
+    // A task behind the cap that only changed, until it moves in the span of the first pass and is edited in the span of the second.
+    const late: MemoryTask = { id: 'x', updated: T + 5000, status: 'to do', enteredAt: T };
+    tasks.push(late);
+
+    const served = new Set<string>();
+    const first = await pollClickUp(options(w, memoryProvider(tasks, false, served)));
+    expect(first.ok).toBe(true);
+    if (!first.ok) throw new Error(first.reason);
+    // The first pass stops at the page cap and moves the cursor to the newest change read minus 1 ms, keeping the floor of the time before it.
+    expect(first.value.cursor).toBe(T + 4999);
+    expect(storedCursorFile(w)).toMatchObject({ cursor: T + 4999, floor: T });
+    const report1 = readPollCatchUpReport(w.stateRoot, IDENTITY, TEAM);
+    expect(report1).toMatchObject({
+      truncated: true,
+      readUpTo: new Date(T + 5000).toISOString(),
+      summary: `read stopped at the page cap, read up to ${new Date(T + 5000).toISOString()}, the next pass goes on from there`,
+      kept: 51,
+      skipped: 0,
+    });
+
+    // The task moved in the span of the first pass and is edited in the span of the second.
+    late.status = 'code review';
+    late.enteredAt = T + 2600;
+    late.updated = T + 5500;
+
+    const second = await pollClickUp(options(w, memoryProvider(tasks, false, served)));
+    expect(second.ok).toBe(true);
+    if (!second.ok) throw new Error(second.reason);
+    // The second pass goes on from the cursor the first pass left and ends below the cap, so the floor is dropped.
+    expect(second.value.cursor).toBe(T + 6000);
+    expect(storedCursorFile(w)).toMatchObject({ cursor: T + 6000 });
+    expect(storedCursorFile(w).floor).toBeUndefined();
+
+    // Both passes together read every task, and no task is queued twice.
+    expect(served.size).toBe(6001);
+    const enqueued = [...first.value.results, ...second.value.results].filter((row) => row.outcome === 'enqueued').map((row) => row.taskId);
+    expect(new Set(enqueued).size).toBe(enqueued.length);
+    expect(enqueued.sort()).toEqual([...Array.from({ length: 60 }, (_, n) => `t${n * 100}`), 't4999', 'x'].sort());
+    expect(inbox(w)).toHaveLength(62);
+
+    // The boundary task is read again and queued once, and the late task is queued once by the floor alone.
+    expect(second.value.results.filter((row) => row.taskId === 't4999')).toMatchObject([{ outcome: 'duplicate', reason: 'already-queued' }]);
+    expect(first.value.results.some((row) => row.taskId === 'x')).toBe(false);
+    expect(second.value.results.some((row) => row.taskId === 'x' && row.outcome === 'enqueued')).toBe(true);
+  });
+
+  it('truncated summary row', async () => {
+    const w = world(catchUpBot('{max_age_days: 365, max_tasks: 10}'));
+    seed(w);
+    const tasks = backlogTasks(5100);
+
+    const result = await pollClickUp(options(w, memoryProvider(tasks)));
+    expect(result.ok).toBe(true);
+
+    const report = readPollCatchUpReport(w.stateRoot, IDENTITY, TEAM);
+    expect(report).toMatchObject({
+      truncated: true,
+      readUpTo: new Date(T + 5000).toISOString(),
+      summary: `read stopped at the page cap, read up to ${new Date(T + 5000).toISOString()}, the next pass goes on from there`,
+      kept: 10,
+      skipped: 40,
+    });
+    if (report === null) throw new Error('no report');
+    // No per-task row names a task behind the cap, which this pass never read.
+    expect(report.rows).toHaveLength(40);
+    for (const row of report.rows) {
+      expect(Number(row.taskId.slice(1))).toBeLessThan(5000);
+      expect(POLL_SKIP_REASONS).toContain(row.reason);
+    }
+  });
+
+  it('writes one skip reason per task', async () => {
+    const w = world(catchUpBot('{max_age_days: 1, max_tasks: 2}'));
+    seed(w, T - 10 * DAY);
+    const tasks: MemoryTask[] = [
+      { id: 'a', updated: T + 1000, status: 'code review', enteredAt: T - 5 * DAY },
+      { id: 'b', updated: T + 2000, status: 'code review', enteredAt: T - 2 * HOUR },
+      { id: 'c', updated: T + 3000, status: 'code review', enteredAt: T - HOUR },
+      { id: 'd', updated: T + 4000, status: 'code review', enteredAt: T - 30 * 60_000 },
+    ];
+
+    const result = await pollClickUp(options(w, memoryProvider(tasks)));
+    expect(result.ok).toBe(true);
+    if (!result.ok) throw new Error(result.reason);
+    expect(result.value.results).toMatchObject([
+      { taskId: 'a', outcome: 'skipped', reason: 'older-than-max-age' },
+      { taskId: 'b', outcome: 'skipped', reason: 'over-max-tasks' },
+      { taskId: 'c', outcome: 'enqueued' },
+      { taskId: 'd', outcome: 'enqueued' },
+    ]);
+
+    const report = readPollCatchUpReport(w.stateRoot, IDENTITY, TEAM);
+    if (report === null) throw new Error('no report');
+    expect(report.truncated).toBe(false);
+    expect(report.summary).toBeNull();
+    expect(report.kept).toBe(2);
+    expect(report.skipped).toBe(2);
+    expect(report.rows).toEqual([
+      { taskId: 'a', enteredAt: T - 5 * DAY, status: 'code review', botId: 'reconcile-bot', reason: 'older-than-max-age' },
+      { taskId: 'b', enteredAt: T - 2 * HOUR, status: 'code review', botId: 'reconcile-bot', reason: 'over-max-tasks' },
+    ]);
+    expect(inbox(w)).toHaveLength(2);
+  });
+
+  it('same-time capped read', async () => {
+    const w = world(catchUpBot('{max_age_days: 365, max_tasks: 5000}'));
+    seed(w);
+    // Every task carries the same change time, so a capped read cannot move its cursor past any of them.
+    const tasks: MemoryTask[] = [];
+    for (let n = 0; n < 5000; n += 1) tasks.push({ id: `t${n}`, updated: T + 1000, status: 'to do', enteredAt: T });
+
+    const result = await pollClickUp(options(w, memoryProvider(tasks)));
+
+    expect(result).toEqual({ ok: false, reason: 'intake-poll-backlog' });
+    expect(storedCursor(w)).toBe(T);
+    expect(inbox(w)).toEqual([]);
+    expect(readPollRefusal(w.stateRoot, IDENTITY)).toEqual({ reason: 'intake-poll-backlog', at: NOW.toISOString() });
+    expect(existsSync(pollCatchUpReportFile(w.stateRoot, IDENTITY, TEAM))).toBe(false);
+  });
+
+  it('wrong-order capped read', async () => {
+    const w = world(catchUpBot('{max_age_days: 365, max_tasks: 5000}'));
+    seed(w);
+    // The change times fall from page to page, so the tasks behind the cap would move when the cursor moves.
+    const tasks: MemoryTask[] = [];
+    for (let n = 0; n < 5000; n += 1) tasks.push({ id: `t${n}`, updated: T + 5000 - n, status: 'to do', enteredAt: T });
+
+    const result = await pollClickUp(options(w, memoryProvider(tasks, true)));
+
+    expect(result).toEqual({ ok: false, reason: 'intake-poll-backlog' });
+    expect(storedCursor(w)).toBe(T);
+    expect(inbox(w)).toEqual([]);
+    expect(readPollRefusal(w.stateRoot, IDENTITY)).toEqual({ reason: 'intake-poll-backlog', at: NOW.toISOString() });
+  });
+
+  it('a capped read after older times moves its cursor', async () => {
+    const w = world(catchUpBot('{max_age_days: 365, max_tasks: 5000}'));
+    seed(w);
+    const tasks: MemoryTask[] = [];
+    for (let n = 0; n < 150; n += 1) tasks.push({ id: `f${n}`, updated: T + n + 1, status: 'to do', enteredAt: T });
+    // The first listing settles; before the second listing reads, 5000 tasks appear at one change time.
+    const fetch = memoryProvider(tasks, false, undefined, (request) => {
+      if (request !== 5) return;
+      for (let n = 0; n < 5000; n += 1) tasks.push({ id: `g${n}`, updated: T + 1000, status: 'to do', enteredAt: T });
+      tasks.push({ id: 'g5000', updated: T + 1001, status: 'to do', enteredAt: T });
+    });
+
+    const result = await pollClickUp(options(w, fetch));
+
+    // The pass read older times in the first listing and newer ones in the capped second, so its cursor moves.
+    expect(result.ok).toBe(true);
+    if (!result.ok) throw new Error(result.reason);
+    expect(result.value.cursor).toBe(T + 999);
+    expect(storedCursorFile(w)).toMatchObject({ cursor: T + 999, floor: T });
+    expect(inbox(w)).toEqual([]);
+  });
+
+  it('never writes the token', async () => {
+    const w = world(catchUpBot('{max_age_days: 30, max_tasks: 1}'));
+    seed(w);
+    const tasks: MemoryTask[] = [
+      { id: 'a', updated: T + 1000, status: 'code review', enteredAt: T + 100 },
+      { id: 'b', updated: T + 2000, status: 'code review', enteredAt: T + 200 },
+      { id: 'c', updated: T + 3000, status: 'code review', enteredAt: T + 300 },
+    ];
+
+    const preview = await previewClickUp({ checkoutRoot: w.checkoutRoot, teamId: TEAM, env: w.env, now: () => NOW, fetch: memoryProvider(tasks) });
+    expect(preview).toMatchObject({
+      ok: true,
+      value: {
+        lines: ['reconcile-bot a skipped over-max-tasks', 'reconcile-bot b skipped over-max-tasks', 'reconcile-bot c kept', 'kept 1 skipped 2'],
+      },
+    });
+    const pass = await pollClickUp(options(w, memoryProvider(tasks)));
+    expect(pass.ok).toBe(true);
+
+    const texts = [
+      JSON.stringify(pass),
+      JSON.stringify(preview),
+      readFileSync(pollCursorFile(w.stateRoot, IDENTITY, TEAM), 'utf8'),
+      readFileSync(pollCatchUpReportFile(w.stateRoot, IDENTITY, TEAM), 'utf8'),
+      ...(preview.ok ? preview.value.lines : []),
+    ];
+    for (const name of inbox(w)) texts.push(readFileSync(join(queuePaths(w.stateRoot, IDENTITY).inbox, name), 'utf8'));
+    for (const text of texts) expect(text).not.toContain(TOKEN);
+
+    // The reasons are fixed words.
+    const report = readPollCatchUpReport(w.stateRoot, IDENTITY, TEAM);
+    if (report === null) throw new Error('no report');
+    for (const row of report.rows) expect(POLL_SKIP_REASONS).toContain(row.reason);
+  });
+
+  it('queues its requests before the cursor is written, so a stop costs a repeat the seen marker catches', async () => {
+    const w = world(catchUpBot('{max_age_days: 30, max_tasks: 2}'));
+    seed(w);
+    const path = pollCursorFile(w.stateRoot, IDENTITY, TEAM);
+    const tasks: MemoryTask[] = [
+      { id: 'a', updated: T + 1000, status: 'code review', enteredAt: T + 100 },
+      { id: 'b', updated: T + 2000, status: 'code review', enteredAt: T + 200 },
+      { id: 'c', updated: T + 3000, status: 'code review', enteredAt: T + 300 },
+    ];
+    const served = memoryProvider(tasks);
+    // A folder in the cursor's place makes its write fail once the pass has read the cursor.
+    const fetch: PollFetch = async (url, init) => {
+      if (!existsSync(join(path, 'held'))) {
+        rmSync(path);
+        mkdirSync(join(path, 'held'), { recursive: true });
+      }
+      return served(url, init);
+    };
+
+    const stopped = await pollClickUp(options(w, fetch));
+    expect(stopped).toEqual({ ok: false, reason: 'intake-poll-cursor-unwritable' });
+    // The requests are queued already, so the stop costs no task.
+    expect(inbox(w)).toHaveLength(2);
+
+    rmSync(path, { recursive: true });
+    seed(w);
+    const repeated = await pollClickUp(options(w, memoryProvider(tasks)));
+    expect(repeated.ok).toBe(true);
+    if (!repeated.ok) throw new Error(repeated.reason);
+    // b and c are already queued, so they take no max_tasks place and a is kept.
+    expect(repeated.value.results).toMatchObject([
+      { taskId: 'a', outcome: 'enqueued' },
+      { taskId: 'b', outcome: 'duplicate', reason: 'already-queued' },
+      { taskId: 'c', outcome: 'duplicate', reason: 'already-queued' },
+    ]);
+    expect(inbox(w)).toHaveLength(3);
+  });
+
+  it('an already-queued task takes no max_tasks place', async () => {
+    const w = world(catchUpBot('{max_age_days: 365, max_tasks: 1}'));
+    seed(w);
+    const tasks: MemoryTask[] = [];
+    for (let n = 0; n < 4998; n += 1) tasks.push({ id: `f${n}`, updated: T + n + 1, status: 'to do', enteredAt: T });
+    tasks.push({ id: 'b', updated: T + 4999, status: 'code review', enteredAt: T + 200 });
+    tasks.push({ id: 'top', updated: T + 5000, status: 'to do', enteredAt: T });
+    tasks.push({ id: 'behind', updated: T + 5001, status: 'to do', enteredAt: T });
+
+    const first = await pollClickUp(options(w, memoryProvider(tasks)));
+    expect(first.ok).toBe(true);
+    if (!first.ok) throw new Error(first.reason);
+    expect(first.value.results).toMatchObject([{ taskId: 'b', outcome: 'enqueued' }]);
+    expect(storedCursorFile(w)).toMatchObject({ cursor: T + 4999, floor: T });
+
+    // b is edited and a new task n appears, so the second pass reads both.
+    tasks.find((task) => task.id === 'b')!.updated = T + 5500;
+    tasks.push({ id: 'n', updated: T + 6000, status: 'code review', enteredAt: T + 150 });
+
+    const second = await pollClickUp(options(w, memoryProvider(tasks)));
+    expect(second.ok).toBe(true);
+    if (!second.ok) throw new Error(second.reason);
+    // b is already queued, so it takes no place and n is kept instead of being skipped for good.
+    expect(second.value.results).toMatchObject([
+      { taskId: 'b', outcome: 'duplicate', reason: 'already-queued' },
+      { taskId: 'n', outcome: 'enqueued' },
+    ]);
+    expect(inbox(w)).toHaveLength(2);
+
+    const third = await pollClickUp(options(w, memoryProvider(tasks)));
+    expect(third.ok).toBe(true);
+    expect(inbox(w)).toHaveLength(2);
+    expect(readPollCatchUpReport(w.stateRoot, IDENTITY, TEAM)).toMatchObject({ kept: 1, skipped: 1 });
+  });
+
+  it('writes the report only for a pass where a bot opted in', async () => {
+    const tasks: MemoryTask[] = [{ id: 'a', updated: T + 1000, status: 'code review', enteredAt: T + 100 }];
+
+    const plain = world();
+    seed(plain);
+    const plainPass = await pollClickUp(options(plain, memoryProvider(tasks)));
+    expect(plainPass.ok).toBe(true);
+    expect(existsSync(pollCatchUpReportFile(plain.stateRoot, IDENTITY, TEAM))).toBe(false);
+
+    const opted = world(catchUpBot('{max_age_days: 30, max_tasks: 10}'));
+    seed(opted);
+    const optedPass = await pollClickUp(options(opted, memoryProvider(tasks)));
+    expect(optedPass.ok).toBe(true);
+    expect(readPollCatchUpReport(opted.stateRoot, IDENTITY, TEAM)).toMatchObject({ kept: 1, skipped: 0, truncated: false });
   });
 });

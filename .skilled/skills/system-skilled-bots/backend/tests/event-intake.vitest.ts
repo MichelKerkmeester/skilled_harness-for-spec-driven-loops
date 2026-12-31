@@ -1256,7 +1256,7 @@ describe('WF-17 poll reconcile shares one key with the webhook', () => {
       now: () => NOW,
       fetchEntries: async (token) => {
         tokens.push(token);
-        return [ENTRY];
+        return { entries: [ENTRY], truncated: false };
       },
     });
     expect(result).toMatchObject({ ok: true, value: [{ botId: 'reconcile-bot', outcome: 'enqueued' }] });
@@ -1278,7 +1278,7 @@ describe('WF-17 poll reconcile shares one key with the webhook', () => {
       now: () => NOW,
       fetchEntries: async () => {
         calls += 1;
-        return [ENTRY];
+        return { entries: [ENTRY], truncated: false };
       },
     });
     expect(result.ok).toBe(false);
@@ -1330,5 +1330,126 @@ describe('WF-17 poll reconcile shares one key with the webhook', () => {
     expect(pollStartExpressions(w.checkoutRoot, 'clickup')).toEqual([]);
     expect(await reconcileStatusEntries(contextFor(w, 'clickup'), [ENTRY])).toEqual({ ok: true, value: [] });
     expect(inbox(w)).toEqual([]);
+  });
+});
+
+describe('the poll catch-up gate', () => {
+  /** A poll bot's definition, with the catch-up limits line when the bot opts in. */
+  function pollBotText(id: string, limits: string | null): string {
+    return [
+      '---',
+      `id: ${id}`,
+      'routine:',
+      '  what: review a task that reached code review',
+      '  starts:',
+      '    - {kind: event, source: clickup, events: [taskStatusUpdated], field: {path: history_items.0.after.status, equals: "code review"}}',
+      '    - {kind: cron, expression: "*/30 * * * *"}',
+      '  does: act',
+      'runtime: {kind: cli-codex}',
+      'budget: {maxIterations: 2, timeoutSeconds: 60}',
+      'isolation: shared',
+      'delivery: local-only',
+      'version: 1.0.0.0',
+      ...(limits === null ? [] : [`poll_catch_up: ${limits}`]),
+      '---',
+      'Review the task the event names and write nothing outside reviews/.',
+    ].join('\n');
+  }
+
+  /** One status entry that matches the start's filter, entering its status `ageMs` before the fixed clock. */
+  const entry = (taskId: string, ageMs: number) => ({ taskId, status: 'code review', enteredAt: NOW.getTime() - ageMs });
+
+  const HOUR = 3_600_000;
+  const DAY = 86_400_000;
+
+  it('limits catch-up entries', async () => {
+    const rows: Array<{
+      limits: string;
+      entries: Array<{ taskId: string; status: string; enteredAt: number }>;
+      expected: Array<[string, string, string?]>;
+    }> = [
+      {
+        limits: '{max_age_days: 1, max_tasks: 10}',
+        entries: [entry('old-task', 2 * DAY), entry('fresh-task', HOUR)],
+        expected: [
+          ['old-task', 'skipped', 'older-than-max-age'],
+          ['fresh-task', 'enqueued'],
+        ],
+      },
+      {
+        limits: '{max_age_days: 30, max_tasks: 2}',
+        entries: [entry('t1', 4000), entry('t2', 3000), entry('t3', 2000), entry('t4', 1000)],
+        expected: [
+          ['t1', 'skipped', 'over-max-tasks'],
+          ['t2', 'skipped', 'over-max-tasks'],
+          ['t3', 'enqueued'],
+          ['t4', 'enqueued'],
+        ],
+      },
+    ];
+
+    for (const row of rows) {
+      const w = botWorld();
+      writeBot(w, 'reconcile-bot', pollBotText('reconcile-bot', row.limits));
+      const result = await reconcileStatusEntries(contextFor(w, 'clickup'), row.entries);
+      expect(result.ok).toBe(true);
+      if (!result.ok) continue;
+      const byTask = new Map(result.value.map((decision) => [decision.taskId, decision]));
+      for (const [taskId, outcome, reason] of row.expected) {
+        const decision = byTask.get(taskId);
+        expect(decision?.outcome).toBe(outcome);
+        if (reason !== undefined) expect(decision?.reason).toBe(reason);
+      }
+      expect(inbox(w)).toHaveLength(row.expected.filter(([, outcome]) => outcome === 'enqueued').length);
+    }
+
+    // A backlog drains over several passes, and each pass queues at most max_tasks, in every pass and not only a capped one.
+    const w = botWorld();
+    writeBot(w, 'reconcile-bot', pollBotText('reconcile-bot', '{max_age_days: 30, max_tasks: 2}'));
+    const backlog = [1, 2, 3, 4, 5].map((n) => entry(`b${n}`, (6 - n) * 1000));
+
+    const pass1 = await reconcileStatusEntries(contextFor(w, 'clickup'), backlog, { capped: true });
+    expect(pass1.ok && pass1.value.filter((decision) => decision.outcome === 'enqueued').map((decision) => decision.taskId)).toEqual(['b4', 'b5']);
+    expect(pass1.ok && pass1.value.filter((decision) => decision.outcome === 'skipped').map((decision) => decision.reason)).toEqual([
+      'over-max-tasks',
+      'over-max-tasks',
+      'over-max-tasks',
+    ]);
+    expect(inbox(w)).toHaveLength(2);
+
+    const pass2 = await reconcileStatusEntries(contextFor(w, 'clickup'), [backlog[0]!, backlog[1]!, backlog[2]!]);
+    expect(pass2.ok && pass2.value.filter((decision) => decision.outcome === 'enqueued').map((decision) => decision.taskId)).toEqual(['b2', 'b3']);
+    expect(inbox(w)).toHaveLength(4);
+
+    const pass3 = await reconcileStatusEntries(contextFor(w, 'clickup'), [backlog[0]!]);
+    expect(pass3).toMatchObject({ ok: true, value: [{ botId: 'reconcile-bot', outcome: 'enqueued', taskId: 'b1' }] });
+    expect(inbox(w)).toHaveLength(5);
+  });
+
+  it('answers a bot that did not opt in with catch-up-not-enabled in a capped pass', async () => {
+    const w = botWorld();
+    writeBot(w, 'reconcile-bot', pollBotText('reconcile-bot', '{max_age_days: 30, max_tasks: 10}'));
+    writeBot(w, 'plain-bot', pollBotText('plain-bot', null));
+
+    const capped = await reconcileStatusEntries(contextFor(w, 'clickup'), [entry('task9', 1000)], { capped: true });
+    expect(capped).toMatchObject({
+      ok: true,
+      value: [
+        { botId: 'plain-bot', outcome: 'skipped', reason: 'catch-up-not-enabled' },
+        { botId: 'reconcile-bot', outcome: 'enqueued' },
+      ],
+    });
+    expect(inbox(w)).toHaveLength(1);
+
+    // A pass under the cap decides as it always did, so the bot that did not opt in queues its own tasks.
+    const open = await reconcileStatusEntries(contextFor(w, 'clickup'), [entry('task10', 2000)]);
+    expect(open).toMatchObject({
+      ok: true,
+      value: [
+        { botId: 'plain-bot', outcome: 'enqueued' },
+        { botId: 'reconcile-bot', outcome: 'enqueued' },
+      ],
+    });
+    expect(inbox(w)).toHaveLength(3);
   });
 });

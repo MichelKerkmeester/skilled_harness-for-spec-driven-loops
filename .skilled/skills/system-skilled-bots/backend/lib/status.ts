@@ -31,7 +31,7 @@ import { CONFIGURED_CHANNELS, readChannelConfig, readListenerState } from './cha
 import { translateCronStarts } from './cron-translator.js';
 import { botAliases, listBots, readLastChat } from './conversation.js';
 import { readDefinition } from './definition.js';
-import { readPollRefusal } from './event-poll-clickup.js';
+import { readPollCatchUpReport, readPollRefusal } from './event-poll-clickup.js';
 import { identityGuard, identityKey } from './identity.js';
 import { checkInstalls, checkInstallsFor, defaultSeams, intakeProvider, isBotId, jobCheckout, jobEnv, readInstallRecord } from './installer.js';
 import { printLabel, UNKNOWN } from './launchctl-print.js';
@@ -739,6 +739,13 @@ export function statusReport(input: StatusInput): Result<StatusReport> {
       // The poll runs inside the kept-alive listener, so a refused pass leaves no exit code to read.
       const refusal = intakeProvider(check.botId) === 'clickup' ? readPollRefusal(input.stateRoot, identity) : null;
       if (refusal !== null) notes.push(`${check.botId} last poll refused ${refusal.reason} at ${refusal.at}`);
+      // A catch-up pass writes one report per team, and the installed job's record names the team.
+      const team = intakeProvider(check.botId) === 'clickup' ? installed.records.get(check.botId)?.team : undefined;
+      const catchUp = typeof team === 'string' ? readPollCatchUpReport(input.stateRoot, identity, team) : null;
+      if (catchUp !== null) {
+        const note = `${check.botId} last catch-up kept ${catchUp.kept} skipped ${catchUp.skipped} at ${catchUp.at}`;
+        notes.push(catchUp.summary === null ? note : `${note}: ${catchUp.summary}`);
+      }
     }
     rows.push(...itemRows(snapshot, key, identity, now, withdrawn));
 

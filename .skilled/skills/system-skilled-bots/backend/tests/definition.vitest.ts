@@ -71,6 +71,7 @@ describe('worked shapes', () => {
       postcheck: null,
       stallMinutes: null,
       catchUp: 'run',
+      pollCatchUp: null,
       stuckRepeats: null,
       maxOutputMib: null,
       secretMaxAgeDays: null,
@@ -1013,5 +1014,65 @@ describe('browser key', () => {
     const on = { ...defaultRepoConfig(), egress: { enforce: true, allow: ['example.com'] } };
     expect(checkBrowser({ browser: true }, on, 'darwin')).toMatchObject({ ok: false, reason: 'browser-needs-linux', detail: expect.stringContaining('darwin') });
     expect(checkBrowser({ browser: true }, on, 'linux')).toEqual({ ok: true, value: null });
+  });
+});
+
+describe('the poll_catch_up key', () => {
+  /** A bot whose cron start beside its clickup event start polls the intake, with an optional extra frontmatter line. */
+  const pollBot = (extra = '') =>
+    [
+      '---',
+      'id: b',
+      'routine:',
+      '  what: review a task that reached code review',
+      '  starts:',
+      '    - {kind: event, source: clickup, events: [taskStatusUpdated]}',
+      '    - {kind: cron, expression: "*/30 * * * *"}',
+      '  does: act',
+      ...(extra === '' ? [] : [extra]),
+      '---',
+      'body',
+      '',
+    ].join('\n');
+
+  it('poll_catch_up: parses the limits in range and reads the key absent as off', () => {
+    const rows: Array<[string, { maxAgeDays: number; maxTasks: number }]> = [
+      ['poll_catch_up: {max_age_days: 1, max_tasks: 1}', { maxAgeDays: 1, maxTasks: 1 }],
+      ['poll_catch_up: {max_age_days: 365, max_tasks: 5000}', { maxAgeDays: 365, maxTasks: 5000 }],
+      ['poll_catch_up: {max_age_days: 30, max_tasks: 100}', { maxAgeDays: 30, maxTasks: 100 }],
+    ];
+    for (const [line, expected] of rows) {
+      const result = parseDefinition(pollBot(line));
+      if (!result.ok) throw new Error(result.reason);
+      expect(result.value.pollCatchUp).toEqual(expected);
+    }
+    const absent = parseDefinition(pollBot());
+    if (!absent.ok) throw new Error(absent.reason);
+    expect(absent.value.pollCatchUp).toBeNull();
+  });
+
+  it('refuses a bad poll_catch_up with a fixed reason', () => {
+    const rows: Array<[string, string]> = [
+      ['poll_catch_up: {max_age_days: 30}', 'poll_catch_up-invalid'],
+      ['poll_catch_up: {max_tasks: 100}', 'poll_catch_up-invalid'],
+      ['poll_catch_up: {max_age_days: 0, max_tasks: 100}', 'poll_catch_up-invalid'],
+      ['poll_catch_up: {max_age_days: 366, max_tasks: 100}', 'poll_catch_up-invalid'],
+      ['poll_catch_up: {max_age_days: 30, max_tasks: 0}', 'poll_catch_up-invalid'],
+      ['poll_catch_up: {max_age_days: 30, max_tasks: 5001}', 'poll_catch_up-invalid'],
+      ['poll_catch_up: {max_age_days: 1.5, max_tasks: 100}', 'poll_catch_up-invalid'],
+      ['poll_catch_up: {max_age_days: 30, max_tasks: 100, extra: 1}', 'poll_catch_up-invalid'],
+      ['poll_catch_up: true', 'poll_catch_up-invalid'],
+      ['poll_catch_up: {max_age_days: 30, max_tasks: 100}', 'poll_catch_up-needs-poll'],
+    ];
+    for (const [line, reason] of rows) {
+      // The last row names the key on a bot that holds no poll start.
+      const text = reason === 'poll_catch_up-needs-poll' ? `---\nid: b\ntrigger: {kind: manual}\n${line}\n---\nbody\n` : pollBot(line);
+      expect(parseDefinition(text)).toMatchObject({ ok: false, reason });
+    }
+    // A clickup event bot without a cron start beside it polls nothing, so the key is refused there too.
+    const noCron = parseDefinition(
+      ['---', 'id: b', 'trigger: {kind: event, source: clickup, events: [taskStatusUpdated]}', 'poll_catch_up: {max_age_days: 30, max_tasks: 100}', '---', 'body', ''].join('\n'),
+    );
+    expect(noCron).toMatchObject({ ok: false, reason: 'poll_catch_up-needs-poll' });
   });
 });

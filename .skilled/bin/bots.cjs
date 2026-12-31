@@ -321,6 +321,10 @@ const USAGE = [
   '                 or linear; --port defaults to 47800 and --secret names the vault secret',
   '                 that signs each event, <provider>-webhook by default',
   '                 --team, for clickup only, polls that team on the slots of each bot\'s poll start',
+  '  intake preview clickup --team <id>',
+  '                 print the kept and skipped decisions of the next ClickUp poll pass for that',
+  '                 team, with the same fetch and the same rules a pass uses, and write nothing:',
+  '                 no inbox request, no cursor and no catch-up report',
   '  gateway serve',
   '                 run the credential gateway on 127.0.0.1 until stopped: it holds the',
   '                 anthropic-api-key and openai-api-key vault secrets, and a bot with',
@@ -1339,7 +1343,16 @@ function parseArgs(argv) {
     return { verb, id: ids[0], args: [ids[1]], options };
   }
   if (verb === 'intake') {
-    if (ids[0] !== 'listen') return { error: 'intake needs listen' };
+    if (ids[0] === 'preview') {
+      if (ids[1] !== 'clickup') return { error: 'intake preview takes clickup' };
+      if (ids.length > 2) return { error: `unexpected argument: ${ids[2]}` };
+      if (options.port !== undefined) return { error: '--port is taken only by intake listen' };
+      if (options.secret !== undefined) return { error: '--secret is taken only by intake listen' };
+      if (options.team === undefined) return { error: 'intake-poll-team-invalid: intake preview clickup needs --team <id>' };
+      if (!/^[0-9]{1,20}$/.test(options.team)) return { error: 'intake-poll-team-invalid: --team takes a ClickUp team id of 1 to 20 digits' };
+      return { verb, id: undefined, args: ['preview', 'clickup'], options };
+    }
+    if (ids[0] !== 'listen') return { error: 'intake needs listen or preview' };
     if (!ids[1]) return { error: `intake listen needs a provider: ${INTAKE_PROVIDERS.join(', ')}` };
     if (!INTAKE_PROVIDERS.includes(ids[1])) return { error: `intake listen takes ${INTAKE_PROVIDERS.join(', ')}` };
     if (ids.length > 2) return { error: `unexpected argument: ${ids[2]}` };
@@ -4215,9 +4228,10 @@ async function runCloudVerb(parsed, io = {}) {
  * and writes only to the streams it is given, so a test drives it in process with no terminal.
  *
  * @param {string[]} argv - The arguments after the script name, the intake verb first
- * @param {Object} [io] - Optional env, stderr, signal and port to use in place of the process ones
+ * @param {Object} [io] - Optional env, stdout, stderr, signal and port to use in place of the process ones
  * @param {Object} [io.env] - The environment identity and the state root resolve under
- * @param {Object} [io.stderr] - The stream the listener's lines go to
+ * @param {Object} [io.stdout] - The stream the preview's decision lines go to
+ * @param {Object} [io.stderr] - The stream the listener's lines and the refusals go to
  * @param {AbortSignal} [io.signal] - Stops the listener in place of SIGINT and SIGTERM
  * @param {number} [io.port] - A port only tests pass, 0 lets the system pick
  * @param {Function} [io.fetch] - The fetch the poll sends every request through, so a test serves recorded answers
@@ -4226,6 +4240,7 @@ async function runCloudVerb(parsed, io = {}) {
  */
 async function runIntakeVerb(argv, io = {}) {
   const env = io.env ?? process.env;
+  const stdout = io.stdout ?? process.stdout;
   const stderr = io.stderr ?? process.stderr;
   // A bot child must never start a listener, so the bar answers before the parser does.
   const bar = intakeBarRefusal(argv, env);
@@ -4239,6 +4254,20 @@ async function runIntakeVerb(argv, io = {}) {
   // Identity and the state root resolve under the intake job's own environment, so the requests it
   // queues are the ones the drain job reads.
   const resolveEnv = rt.installer.jobEnv({ checkoutRoot, botId: `intake:${provider}`, env });
+  if (parsed.args[0] === 'preview') {
+    // The preview reads the vault token exactly as a pass does, so the bar above refuses it inside a bot run too.
+    const poll = await runtimeModule('event-poll-clickup');
+    const preview = await poll.previewClickUp({
+      checkoutRoot,
+      teamId: parsed.options.team,
+      env: resolveEnv,
+      secretStore: { env },
+      fetch: io.fetch ?? ((url, init) => globalThis.fetch(url, init)),
+    });
+    if (!preview.ok) { stderr.write(`${describeRefusal(preview)}\n`); return rt.runner.EXIT_CODES.refused; }
+    for (const line of preview.value.lines) stdout.write(`${line}\n`);
+    return 0;
+  }
   const intake = await runtimeModule('event-intake');
   const started = await intake.startIntake({
     provider,

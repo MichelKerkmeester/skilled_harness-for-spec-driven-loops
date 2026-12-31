@@ -299,6 +299,10 @@ verbs:
                  or linear; --port defaults to 47800 and --secret names the vault secret
                  that signs each event, <provider>-webhook by default
                  --team, for clickup only, polls that team on the slots of each bot's poll start
+  intake preview clickup --team <id>
+                 print the kept and skipped decisions of the next ClickUp poll pass for that
+                 team, with the same fetch and the same rules a pass uses, and write nothing:
+                 no inbox request, no cursor and no catch-up report
   gateway serve
                  run the credential gateway on 127.0.0.1 until stopped: it holds the
                  anthropic-api-key and openai-api-key vault secrets, and a bot with

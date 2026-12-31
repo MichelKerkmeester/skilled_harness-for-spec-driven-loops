@@ -6,15 +6,17 @@
 // reads and the bar that keeps it out of a bot run.
 
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { INTAKE_PROVIDERS } from '../lib/event-adapters.js';
-import { DEFAULT_INTAKE_PORT } from '../lib/event-intake.js';
+import { DEFAULT_INTAKE_PORT, DEFAULT_POLL_TOKEN_NAME } from '../lib/event-intake.js';
+import { pollCatchUpReportFile, pollCursorFile } from '../lib/event-poll-clickup.js';
 import { installSchedule } from '../lib/installer.js';
+import { queuePaths } from '../lib/request-queue.js';
 import { setSecret } from '../lib/secrets.js';
 import { installFile } from '../lib/state-root.js';
 import { CHANNEL_BOTS_CLI, runBots, temporaryStateRoot } from './channel-support.js';
@@ -38,6 +40,7 @@ const {
     argv: string[],
     io: {
       env: NodeJS.ProcessEnv;
+      stdout?: { write(text: string): void };
       stderr: { write(text: string): void };
       signal: AbortSignal;
       port: number;
@@ -99,6 +102,7 @@ describe('WF-09 bots intake listen', () => {
       ['intake', 'listen', 'clickup'],
       ['intake', 'listen'],
       ['intake', 'listen', '--bogus'],
+      ['intake', 'preview', 'clickup', '--team', '9001'],
     ];
     for (const args of forms) {
       const run = spawnSync(process.execPath, [CHANNEL_BOTS_CLI, ...args], {
@@ -115,7 +119,7 @@ describe('WF-09 bots intake listen', () => {
   it('refuses a wrong action, a missing or unknown provider and a bad port as usage', () => {
     const world = temporaryStateRoot();
     const cases: Array<[string[], string]> = [
-      [['intake', 'serve', 'clickup'], 'bots: intake needs listen'],
+      [['intake', 'serve', 'clickup'], 'bots: intake needs listen or preview'],
       [['intake', 'listen'], 'bots: intake listen needs a provider: clickup, github, linear'],
       [['intake', 'listen', 'gitlab'], 'bots: intake listen takes clickup, github, linear'],
       [['intake', 'listen', 'clickup', '--port', '0'], 'bots: --port takes a port from 1 to 65535'],
@@ -320,4 +324,112 @@ describe('WF-17 the CLI takes the team the clickup intake polls', () => {
     expect(timers).toHaveLength(1);
     expect(fetched).toEqual([]);
   }, 60_000);
+});
+
+// The preview runs the same fetch and the same decision code as a pass and writes nothing, so an
+// operator reads what the next pass would do before it runs.
+describe('WF-17 the CLI previews the clickup poll', () => {
+  /** The bot that opts into the catch-up, written into a channel world's checkout. */
+  const PREVIEW_BOT = [
+    '---',
+    'id: preview-bot',
+    'routine:',
+    '  what: review a task that reached code review',
+    '  starts:',
+    '    - {kind: event, source: clickup, events: [taskStatusUpdated], field: {path: history_items.0.after.status, equals: "code review"}}',
+    '    - {kind: cron, expression: "*/30 * * * *"}',
+    '  does: act',
+    'runtime: {kind: cli-codex}',
+    'budget: {maxIterations: 2, timeoutSeconds: 60}',
+    'isolation: shared',
+    'delivery: local-only',
+    'version: 1.0.0.0',
+    'poll_catch_up: {max_age_days: 365, max_tasks: 1}',
+    '---',
+    'Review the task the event names and write nothing outside reviews/.',
+  ].join('\n');
+
+  it('parses the preview form and refuses what it does not take', () => {
+    expect(parseArgs(['intake', 'preview', 'clickup', '--team', '9001'])).toMatchObject({ verb: 'intake', args: ['preview', 'clickup'], options: { team: '9001' } });
+    const world = temporaryStateRoot();
+    const cases: Array<[string[], string]> = [
+      [['intake', 'preview', 'linear', '--team', '9001'], 'bots: intake preview takes clickup'],
+      [['intake', 'preview', 'clickup'], 'bots: intake-poll-team-invalid: intake preview clickup needs --team <id>'],
+      [['intake', 'preview', 'clickup', '--team', 'x'], 'bots: intake-poll-team-invalid: --team takes a ClickUp team id of 1 to 20 digits'],
+      [['intake', 'preview', 'clickup', '--team', '9001', '--port', '47901'], 'bots: --port is taken only by intake listen'],
+      [['intake', 'preview', 'clickup', '--team', '9001', '--secret', 'hook'], 'bots: --secret is taken only by intake listen'],
+    ];
+    for (const [args, line] of cases) {
+      const run = runBots(world, args);
+      expect(run.status).toBe(2);
+      expect(run.stderr).toContain(line);
+    }
+  });
+
+  it('preview writes nothing', async () => {
+    const world = temporaryStateRoot();
+    const folder = join(world.checkoutRoot, 'bots', 'preview-bot');
+    mkdirSync(folder, { recursive: true });
+    writeFileSync(join(folder, 'BOT.md'), PREVIEW_BOT);
+    const TOKEN = 'planted-preview-token-3f9a';
+    const stored = setSecret({ stateRoot: world.stateRoot, identity: world.identity, name: DEFAULT_POLL_TOKEN_NAME, value: TOKEN, store: 'file', setBy: null });
+    expect(stored.ok).toBe(true);
+
+    // A cursor a previous pass left, so the preview has decisions to print.
+    const cursor = Date.now() - 60_000;
+    const cursorPath = pollCursorFile(world.stateRoot, world.identity, '9001');
+    mkdirSync(dirname(cursorPath), { recursive: true });
+    const seeded = `${JSON.stringify({ schemaVersion: 1, cursor })}\n`;
+    writeFileSync(cursorPath, seeded);
+
+    // The fake provider serves one page and one time-in-status answer from memory.
+    const fetch = async (url: string): Promise<unknown> => {
+      const query = new URL(url).searchParams;
+      const body = query.has('page')
+        ? {
+            tasks: [
+              { id: 'a', name: 'task a', status: { status: 'code review' }, date_updated: String(cursor + 1000) },
+              { id: 'b', name: 'task b', status: { status: 'code review' }, date_updated: String(cursor + 2000) },
+            ],
+          }
+        : {
+            a: { current_status: { status: 'code review', total_time: { since: String(cursor + 500) } } },
+            b: { current_status: { status: 'code review', total_time: { since: String(cursor + 1500) } } },
+          };
+      return { status: 200, headers: { get: () => null }, text: async () => JSON.stringify(body) };
+    };
+
+    let stdout = '';
+    let stderr = '';
+    const run = runIntakeVerb(['intake', 'preview', 'clickup', '--team', '9001', '--repo', world.checkoutRoot], {
+      env: world.env,
+      stdout: {
+        write: (text: string) => {
+          stdout += text;
+        },
+      },
+      stderr: {
+        write: (text: string) => {
+          stderr += text;
+        },
+      },
+      signal: new AbortController().signal,
+      port: 0,
+      fetch,
+    });
+
+    expect(await run).toBe(0);
+    // The decision lines go to stdout and the errors to stderr.
+    expect(stdout).toContain('preview-bot a skipped over-max-tasks');
+    expect(stdout).toContain('preview-bot b kept');
+    expect(stdout).toContain('kept 1 skipped 1');
+    expect(stderr).not.toContain('preview-bot');
+    expect(stdout).not.toContain(TOKEN);
+    expect(stderr).not.toContain(TOKEN);
+    // No inbox request, no cursor move and no catch-up file.
+    expect(readFileSync(cursorPath, 'utf8')).toBe(seeded);
+    expect(existsSync(pollCatchUpReportFile(world.stateRoot, world.identity, '9001'))).toBe(false);
+    const inboxFolder = queuePaths(world.stateRoot, world.identity).inbox;
+    expect(existsSync(inboxFolder) ? readdirSync(inboxFolder) : []).toEqual([]);
+  });
 });

@@ -1,7 +1,7 @@
 ---
 title: "skilled-bot-execution: Manual Testing Playbook"
 description: "Operator index for the skilled-bot-execution mode: running, queueing and draining a bot, answering its questions, chatting with it, linking a channel, and what a run can reach."
-version: 1.0.6.0
+version: 1.0.7.0
 ---
 
 # skilled-bot-execution: Manual Testing Playbook
@@ -266,9 +266,9 @@ Expected signals: the first entry stays `queued` beside one marker named by the 
 
 ---
 
-## 9. REQUEST QUEUE (`BOT-018..BOT-019`, `BOT-024..BOT-025`, `BOT-091`, `BOT-093`, `BOT-180`)
+## 9. REQUEST QUEUE (`BOT-018..BOT-019`, `BOT-024..BOT-025`, `BOT-091`, `BOT-093`, `BOT-180`, `BOT-366`)
 
-Seven scenarios on queued runs: a repeated event stays one run, a refused request goes to quarantine instead of looping, a bot whose definition changed after approval is not run, and a commit queues a request without running anything. Two more cover a busy bot's request that waits instead of failing and a reused pid that never keeps a dead claim or lease alive, and BOT-180 a request whose text tries to redirect the bot, which still runs and carries a warning. A queued run uses only an approved definition, so each drain scenario approves its bot with `bots enable` first. BOT-025 queues and never drains, so it needs no approval.
+Eight scenarios on queued runs: a repeated event stays one run, a refused request goes to quarantine instead of looping, a bot whose definition changed after approval is not run, and a commit queues a request without running anything. Two more cover a busy bot's request that waits instead of failing and a reused pid that never keeps a dead claim or lease alive, and BOT-180 a request whose text tries to redirect the bot, which still runs and carries a warning. A queued run uses only an approved definition, so each drain scenario approves its bot with `bots enable` first. BOT-025 queues and never drains, so it needs no approval. BOT-366 checks the limits a bot sets to catch up on a long ClickUp backlog and calls no provider.
 
 ### BOT-018 | An event queued twice runs once when the queue drains
 
@@ -360,6 +360,19 @@ Expected signals: `inbox: evt-inj-1 warnings=[...override-instructions...prompt-
 
 #### Test Execution
 > **Feature File:** [BOT-180](request-queue/injection-warning-audit-only.md)
+
+### BOT-366 | The catch-up key checks and the status note reads without ClickUp
+
+#### Description
+Verify the `poll_catch_up` key is accepted on a poll bot, both of its refusals name their reason, a bad team is refused and the status note reads a catch-up report.
+
+#### Scenario Contract
+Prompt: `Check my catch-up bot and show me what the last catch-up pass did.`
+
+Expected signals: the checker exits 0 on the poll bot and 1 on each bad bot with `poll_catch_up-invalid` or `poll_catch_up-needs-poll`, the preview exits 2 on a bad and on a missing team, and `bots status` prints the catch-up note, first plain and then with the page cap row.
+
+#### Test Execution
+> **Feature File:** [BOT-366](request-queue/clickup-catch-up.md)
 
 ---
 
@@ -1318,6 +1331,7 @@ The runtime's automated suites cover the same behavior with stubbed hosts.
 | `.skilled/skills/system-skilled-bots/backend/tests/delivery.vitest.ts` | Delivery claims and states | BOT-017 |
 | `.skilled/skills/system-skilled-bots/backend/tests/dedupe.vitest.ts` | Duplicate events and drains | BOT-018 |
 | `.skilled/skills/system-skilled-bots/backend/tests/quarantine.vitest.ts` | Quarantine routing | BOT-019 |
+| `.skilled/skills/system-skilled-bots/backend/tests/event-poll-clickup.vitest.ts` | The ClickUp poll, its catch-up pass and the report | BOT-366 |
 | `.skilled/skills/system-skilled-bots/backend/tests/approval.vitest.ts` | Unapproved and drifted definitions | BOT-018, BOT-019, BOT-024 |
 | `.skilled/skills/system-skilled-bots/backend/tests/post-commit-leg.test.sh` | The post-commit enqueue leg through the real hook | BOT-025 |
 | `$REPO_ROOT/.skilled/skills/system-skilled-bots/backend/tests/conversation.vitest.ts` | Chat transcripts and the at-bot address | BOT-026, BOT-027 |
@@ -1464,4 +1478,5 @@ The feature inventory of this mode lives in [`../feature-catalog/feature-catalog
 | BOT-363 | A watch check gates a run on a reading | Manual Run | [BOT-363](manual-run/watch-check-gates-a-run.md) | [watch-check](../feature-catalog/runs/watch-check.md) |
 | BOT-364 | An old stored secret gets a readiness note and never its value | Vault | [BOT-364](vault/old-secret-notice.md) | [secret-vault](../feature-catalog/vault/secret-vault.md) |
 | BOT-365 | Meeting notes become proposed tickets only after a confirm | Manual Run | [BOT-365](manual-run/meeting-notes-become-tickets.md) | [ticket-proposals](../feature-catalog/operator-loop/ticket-proposals.md) |
+| BOT-366 | The catch-up key checks and the status note reads without ClickUp | Request Queue | [BOT-366](request-queue/clickup-catch-up.md) | [routine-layer](../../skilled-bot-scheduling/feature-catalog/routines/routine-layer.md) |
 | BOT-368 | A resumed run reads the facts of now | Memory | [BOT-368](memory/resumed-run-reads-newer-memory.md) | [bot-memory](../feature-catalog/memory/bot-memory.md) |

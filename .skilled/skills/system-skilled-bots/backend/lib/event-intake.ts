@@ -13,7 +13,7 @@
 // appears in a log line or an answer.
 
 import { createServer } from 'node:http';
-import { readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { translateCronStarts } from './cron-translator.js';
@@ -30,10 +30,12 @@ import { readSwitch } from './switches.js';
 
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import type { Trigger } from './definition.js';
+import type { PollCatchUp, Trigger } from './definition.js';
 import type { EventAdapter, IntakeHeaders, IntakeProvider } from './event-adapters.js';
 import type { Result } from './repo-config.js';
+import type { EnqueueResult } from './request-queue.js';
 import type { DeliveryEntry, PullRequestEvidence, RunRecord } from './run-record.js';
+import type { QueuedRequest } from './request-record.js';
 import type { SecretStoreOptions } from './secrets.js';
 
 // ───────────────────────────────────────────────────────────────────
@@ -141,23 +143,30 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
+/** One bot the intake serves: its event start and the catch-up limits it opted into, null when it did not. */
+export interface PollBot {
+  /** The bot's id, which is its folder name. */
+  botId: string;
+  /** The event start that matches the provider's events. */
+  trigger: Extract<Trigger, { kind: 'event' }>;
+  /** The age and count limits one poll pass keeps for this bot. */
+  pollCatchUp: PollCatchUp | null;
+}
+
 /**
  * The bots of one checkout that take this provider's events, sorted by id.
  * The bots are read on every event, so a bot added or stopped needs no
  * restart. A definition that does not read, or whose id is not its folder
  * name, is skipped rather than failing the whole event.
  */
-function eventBots(
-  checkoutRoot: string,
-  provider: IntakeProvider,
-): Array<{ botId: string; trigger: Extract<Trigger, { kind: 'event' }> }> {
+function eventBots(checkoutRoot: string, provider: IntakeProvider): PollBot[] {
   let names: string[];
   try {
     names = readdirSync(join(checkoutRoot, 'bots'));
   } catch {
     return [];
   }
-  const bots: Array<{ botId: string; trigger: Extract<Trigger, { kind: 'event' }> }> = [];
+  const bots: PollBot[] = [];
   for (const name of names) {
     if (!isSafeSegment(name)) continue;
     const definition = readDefinition(definitionPath(checkoutRoot, name));
@@ -166,7 +175,7 @@ function eventBots(
     const trigger = definition.value.trigger;
     if (trigger.kind !== 'event') continue;
     if (trigger.source !== provider) continue;
-    bots.push({ botId: name, trigger });
+    bots.push({ botId: name, trigger, pollCatchUp: definition.value.pollCatchUp });
   }
   return bots.sort((left, right) => (left.botId < right.botId ? -1 : left.botId > right.botId ? 1 : 0));
 }
@@ -559,10 +568,28 @@ export interface ReconcileResult {
   /** The shared status-entry id both legs build. */
   eventId: string;
   /** What the intake did with the entry for this bot. */
-  outcome: IntakeOutcome;
+  outcome: IntakeOutcome | 'skipped';
   /** The request the entry became, or null when the bot took nothing. */
   requestId: string | null;
+  /** The task that moved, present on a decision of a pass where a bot opted into the catch-up. */
+  taskId?: string;
+  /** When the task entered its status, present beside `taskId`. */
+  enteredAt?: number;
+  /** The status the task entered, present beside `taskId`. */
+  status?: string;
+  /** One fixed reason word, present on a decision that queued nothing new in a catch-up pass. */
+  reason?: string;
 }
+
+/** The fixed reason words a poll decision that queued nothing new carries. */
+export const POLL_SKIP_REASONS: readonly string[] = [
+  'older-than-max-age',
+  'over-max-tasks',
+  'catch-up-not-enabled',
+  'already-queued',
+  'bot-paused',
+  'bot-disabled',
+];
 
 /**
  * The shared id of one entry into a status. Both legs build it from the task
@@ -673,8 +700,26 @@ function pollFloorRefusal(checkoutRoot: string, botId: string, now: Date): strin
  * start, which is the bot's opt-in to the poll. A bot whose cron starts break
  * the 15-minute floor is left out.
  */
-function reconcilingBots(checkoutRoot: string, provider: IntakeProvider, now: Date = new Date()): ReturnType<typeof eventBots> {
+export function pollBots(checkoutRoot: string, provider: IntakeProvider, now: Date = new Date()): PollBot[] {
   return eventBots(checkoutRoot, provider).filter((bot) => pollFloorRefusal(checkoutRoot, bot.botId, now) === null);
+}
+
+/** What the fetch seam of one poll returns: the entries read and whether the read stopped at the page cap. */
+export interface PollFetchResult {
+  /** The status entries the read found. */
+  entries: StatusEntry[];
+  /** Whether the read stopped at the page cap, so newer changes wait for the next pass. */
+  truncated: boolean;
+}
+
+/** What a caller gives to reconcile one pass of status entries. */
+export interface ReconcileOptions {
+  /** Whether the read behind these entries stopped at the page cap. */
+  capped?: boolean;
+  /** The bots the caller read, so one pass parses each definition once. Defaulting to a fresh read. */
+  bots?: PollBot[];
+  /** The enqueue seam, defaulting to the queue's own write, so a preview probes the seen marker read-only. */
+  enqueue?: (stateRoot: string, request: QueuedRequest) => Result<EnqueueResult>;
 }
 
 /**
@@ -685,41 +730,119 @@ function reconcilingBots(checkoutRoot: string, provider: IntakeProvider, now: Da
  * is the status-entry marker the webhook leg claims. The listener's process
  * runs this pass too, so it answers webhooks between two entries.
  *
+ * When at least one bot opted into the catch-up, each opted-in bot keeps the
+ * newest entries of this pass within its own age and count limits and every
+ * other decision carries one fixed reason word. A bot that did not opt in
+ * keeps nothing of a capped pass, with the reason `catch-up-not-enabled`, so
+ * one bot's opt-in never moves another bot's tasks in silence. Without an
+ * opted-in bot the pass decides exactly as it always did.
+ *
  * @param context - The provider's facts, the queue and the clock, without a signing secret.
  * @param entries - The status entries the poll found, in the order it found them.
+ * @param options - Whether the read was capped, the bots read by the caller and the enqueue seam.
  * @returns One result per bot the entries reached, or a refusal when a request could not be built or enqueued.
  */
 export async function reconcileStatusEntries(
   context: Omit<IntakeContext, 'secret'>,
   entries: readonly StatusEntry[],
+  options: ReconcileOptions = {},
 ): Promise<Result<ReconcileResult[]>> {
   const provider = context.adapter.provider;
   if (provider !== 'clickup') return { ok: true, value: [] };
 
-  const bots = reconcilingBots(context.checkoutRoot, provider, context.now());
+  const bots = options.bots ?? pollBots(context.checkoutRoot, provider, context.now());
+  const enqueue = options.enqueue ?? enqueueRequest;
+  const catchUpActive = bots.some((bot) => bot.pollCatchUp !== null);
   const results: ReconcileResult[] = [];
 
-  for (const entry of entries) {
-    // Each entry writes files synchronously, so a long backlog would hold every webhook until its end.
-    await new Promise<void>((resolve) => { setImmediate(resolve); });
+  // Each entry's shared id and the payload the starts match against, built once for the gate and the loop.
+  const prepared = entries.map((entry) => {
     const eventId = statusEntryEventId(entry.taskId, entry.enteredAt);
-    if (eventId === null) continue;
-    if (typeof entry.status !== 'string') continue;
-
+    if (eventId === null || typeof entry.status !== 'string') return null;
     const payload: Record<string, unknown> = {
       event: 'taskStatusUpdated',
       task_id: entry.taskId,
       history_items: [{ field: 'status', date: eventId.slice(eventId.lastIndexOf(':') + 1), after: { status: entry.status } }],
     };
+    return { entry, eventId, payload };
+  });
+
+  // The catch-up gate: per bot, the reason each entry of this pass is skipped, newest first within the bot's limits.
+  const skipReasons = new Map<string, Map<number, string>>();
+  if (catchUpActive) {
+    for (const bot of bots) {
+      const reasons = new Map<number, string>();
+      const matching = prepared
+        .map((row, index) => (row !== null && eventMatchesStart(bot.trigger, 'taskStatusUpdated', row.payload) ? index : -1))
+        .filter((index) => index >= 0);
+      if (bot.pollCatchUp === null) {
+        // A bot that did not opt in keeps nothing of a capped pass, and the reason says why.
+        if (options.capped === true) for (const index of matching) reasons.set(index, 'catch-up-not-enabled');
+      } else {
+        const limit = bot.pollCatchUp;
+        const oldest = context.now().getTime() - limit.maxAgeDays * 86_400_000;
+        const newestFirst = [...matching].sort((left, right) => {
+          const a = prepared[left]?.entry;
+          const b = prepared[right]?.entry;
+          if (a === undefined || b === undefined) return 0;
+          return b.enteredAt - a.enteredAt || (a.taskId < b.taskId ? -1 : a.taskId > b.taskId ? 1 : 0);
+        });
+        const seen = identityStatePaths(context.stateRoot, context.identity).requests.seen;
+        let kept = 0;
+        for (const index of newestFirst) {
+          const row = prepared[index];
+          if (row === null) continue;
+          if (row.entry.enteredAt < oldest) {
+            reasons.set(index, 'older-than-max-age');
+            continue;
+          }
+          // The seen marker is asked before the count, so a task already queued takes no max_tasks place.
+          const key = deriveIdempotencyKey({ source: provider, eventId: row.eventId });
+          if (key.ok && existsSync(join(seen, eventDigest(bot.botId, key.value)))) continue;
+          if (kept >= limit.maxTasks) {
+            reasons.set(index, 'over-max-tasks');
+            continue;
+          }
+          kept += 1;
+        }
+      }
+      skipReasons.set(bot.botId, reasons);
+    }
+  }
+
+  for (let index = 0; index < prepared.length; index += 1) {
+    const row = prepared[index];
+    if (row === null) continue;
+    // Each entry writes files synchronously, so a long backlog would hold every webhook until its end.
+    await new Promise<void>((resolve) => { setImmediate(resolve); });
+    const { entry, eventId, payload } = row;
 
     for (const bot of bots) {
+      const skipped = skipReasons.get(bot.botId)?.get(index);
+      if (skipped !== undefined) {
+        results.push({ botId: bot.botId, eventId, outcome: 'skipped', requestId: null, taskId: entry.taskId, enteredAt: entry.enteredAt, status: entry.status, reason: skipped });
+        continue;
+      }
       if (!eventMatchesStart(bot.trigger, 'taskStatusUpdated', payload)) continue;
+
+      // The entry fields ride along in a catch-up pass, so the report and the preview name the task without parsing the id.
+      const decide = (outcome: ReconcileResult['outcome'], requestId: string | null, reason: string | null): void => {
+        const result: ReconcileResult = { botId: bot.botId, eventId, outcome, requestId };
+        if (catchUpActive && reason !== null) result.reason = reason;
+        if (catchUpActive) {
+          result.taskId = entry.taskId;
+          result.enteredAt = entry.enteredAt;
+          result.status = entry.status;
+        }
+        results.push(result);
+      };
+
       if (readSwitch(context.stateRoot, context.identity, bot.botId, 'disabled') !== null) {
-        results.push({ botId: bot.botId, eventId, outcome: 'disabled', requestId: null });
+        decide('disabled', null, 'bot-disabled');
         continue;
       }
       if (readSwitch(context.stateRoot, context.identity, bot.botId, 'paused') !== null) {
-        results.push({ botId: bot.botId, eventId, outcome: 'paused', requestId: null });
+        decide('paused', null, 'bot-paused');
         continue;
       }
 
@@ -737,14 +860,14 @@ export async function reconcileStatusEntries(
 
       let sent: ReturnType<typeof enqueueRequest>;
       try {
-        sent = enqueueRequest(context.stateRoot, request.value);
+        sent = enqueue(context.stateRoot, request.value);
       } catch {
         // A queue folder that takes no write throws, and the poll's caller keeps only a refusal it is answered.
         return { ok: false, reason: 'intake-enqueue-failed' };
       }
       if (!sent.ok) return { ok: false, reason: 'intake-enqueue-failed' };
 
-      results.push({ botId: bot.botId, eventId, outcome: sent.value.status, requestId: sent.value.requestId });
+      decide(sent.value.status, sent.value.requestId, sent.value.status === 'duplicate' ? 'already-queued' : null);
     }
   }
 
@@ -765,8 +888,32 @@ export interface PollOptions {
   secretStore?: SecretStoreOptions;
   /** The clock, defaulting to the system one. */
   now?: () => Date;
+  /** The bots the caller read, so one pass parses each definition once. Defaulting to a fresh read. */
+  bots?: PollBot[];
   /** Reads the status entries from the provider with the token. It is the one seam a provider call goes through, so the token never reaches a file, argv or a log. */
-  fetchEntries: (token: string) => Promise<StatusEntry[]>;
+  fetchEntries: (token: string) => Promise<PollFetchResult>;
+}
+
+/**
+ * Read the poll token from the vault by name, the one read the poll leg and the preview share.
+ *
+ * @param stateRoot - The user-level state root the vault lives under.
+ * @param identity - The repository identity the vault belongs to.
+ * @param tokenName - The vault name of the token.
+ * @param secretStore - Where the token store reads from.
+ * @returns The token value, or a refusal for an unreadable or empty one.
+ */
+export function resolvePollToken(
+  stateRoot: string,
+  identity: string,
+  tokenName: string,
+  secretStore: SecretStoreOptions,
+): Result<string> {
+  const token = resolveSecret(stateRoot, identity, tokenName, secretStore);
+  if (!token.ok) return token;
+  // A value file emptied outside the vault's own set reads back empty, and an empty token would poll as nobody.
+  if (token.value.trim() === '') return { ok: false, reason: 'secret-empty', detail: `${tokenName} holds no value` };
+  return { ok: true, value: token.value };
 }
 
 /**
@@ -774,9 +921,11 @@ export interface PollOptions {
  * the queue.
  *
  * The token is read from the vault by name and handed only to the fetch seam.
+ * A read that stopped at the page cap keeps today's refusal unless at least
+ * one bot opted into the catch-up.
  *
  * @param options - The provider, the checkout, the token name and the overrides.
- * @returns One result per bot the entries reached, or a refusal for a bad config, an unknown identity, an unreadable or empty token or a failed poll.
+ * @returns One result per bot the entries reached, or a refusal for a bad config, an unknown identity, an unreadable or empty token, a capped read no bot opted into or a failed poll.
  */
 export async function pollIntake(options: PollOptions): Promise<Result<ReconcileResult[]>> {
   const env = options.env ?? process.env;
@@ -786,23 +935,25 @@ export async function pollIntake(options: PollOptions): Promise<Result<Reconcile
   if (!queue.ok) return queue;
   const { identity, stateRoot } = queue.value;
 
-  const tokenName = options.tokenName ?? DEFAULT_POLL_TOKEN_NAME;
-  const token = resolveSecret(stateRoot, identity, tokenName, options.secretStore ?? { env });
+  const token = resolvePollToken(stateRoot, identity, options.tokenName ?? DEFAULT_POLL_TOKEN_NAME, options.secretStore ?? { env });
   if (!token.ok) return token;
-  // A value file emptied outside the vault's own set reads back empty, and an empty token would poll as nobody.
-  if (token.value.trim() === '') return { ok: false, reason: 'secret-empty', detail: `${tokenName} holds no value` };
 
-  let entries: StatusEntry[];
+  let got: PollFetchResult;
   try {
-    entries = await options.fetchEntries(token.value);
+    got = await options.fetchEntries(token.value);
   } catch {
     // A provider's own text could hold the token, so the refusal carries no detail.
     return { ok: false, reason: 'intake-poll-failed' };
   }
 
+  const bots = options.bots ?? pollBots(options.checkoutRoot, options.provider, now());
+  // Every later pass meets the same backlog, so a capped read no bot opted into is told apart from a failure the next slot can heal.
+  if (got.truncated && !bots.some((bot) => bot.pollCatchUp !== null)) return { ok: false, reason: 'intake-poll-backlog' };
+
   return reconcileStatusEntries(
     { adapter: adapterFor(options.provider), checkoutRoot: options.checkoutRoot, identity, stateRoot, now },
-    entries,
+    got.entries,
+    { capped: got.truncated, bots },
   );
 }
 
@@ -818,7 +969,7 @@ export async function pollIntake(options: PollOptions): Promise<Result<Reconcile
  */
 export function pollStartExpressions(checkoutRoot: string, provider: IntakeProvider, now: Date = new Date()): string[] {
   const expressions = new Set<string>();
-  for (const bot of reconcilingBots(checkoutRoot, provider, now)) {
+  for (const bot of pollBots(checkoutRoot, provider, now)) {
     const definition = readDefinition(definitionPath(checkoutRoot, bot.botId));
     if (!definition.ok) continue;
     for (const start of definition.value.routine?.starts ?? []) {
