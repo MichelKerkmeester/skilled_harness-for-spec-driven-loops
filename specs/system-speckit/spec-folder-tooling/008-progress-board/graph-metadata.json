@@ -42,11 +42,15 @@
     "key_files": [
       "spec.md",
       "goal.md",
+      ".skilled/skills/sk-design/sk-design-loop-artifact/SKILL.md",
       ".skilled/skills/sk-design/sk-design-loop-artifact/DESIGN.md",
       ".skilled/skills/sk-design/mode-registry.json",
+      ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs",
       ".skilled/skills/sk-design/sk-design-loop-artifact/scripts/tests/board.test.cjs",
+      ".skilled/skills/sk-design/sk-design-loop-artifact/assets/notes.schema.json",
       ".skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs",
       ".skilled/skills/system-deep-loop/deep-loop/scripts/detached-driver.cjs",
+      ".skilled/skills/sk-design/sk-design-loop-artifact/references/progress-board.md",
       ".skilled/commands/deep/loop.md",
       ".skilled/commands/create/goal.md",
       ".skilled/commands/speckit/plan.md",
@@ -55,23 +59,19 @@
       "001-plan-and-page-design/scratch/design/q/template.html",
       "001-plan-and-page-design/goal.md",
       "002-mode-and-design-system/goal.md",
-      "003-generator/goal.md",
-      "004-loop-connection/goal.md",
-      "005-commands-and-skills/goal.md",
-      "006-catalog-playbook-routing/goal.md",
-      "007-proof/goal.md"
+      "003-generator/goal.md"
     ],
     "entities": [],
     "causal_summary": "A loop records its state in `loop-state.jsonl` and nested goals record theirs in many child folders",
     "created_at": "2026-12-30T19:56:59Z",
-    "last_save_at": "2026-12-30T22:21:57.689Z",
+    "last_save_at": "2026-12-31T00:46:56.885Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "goal.md"
     ],
-    "source_fingerprint": "sha256:8b99693d7d5d4ee691b6d3adf0c880ce435dad275a5f78ce64fad033f1aff0fe",
+    "source_fingerprint": "sha256:491b446b8d37b2e1073fa2f3cab42636dd42083c21320c1ee70309ef23fae60a",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "a1e463d10dfc05f4d01df3efbe70b9f8b17637a85c221d514a4102a883a999ef"

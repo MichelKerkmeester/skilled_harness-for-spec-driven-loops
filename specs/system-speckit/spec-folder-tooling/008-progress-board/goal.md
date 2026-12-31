@@ -113,7 +113,7 @@ and findings belong here.
 | Plan | Done | The operator said yes on 2026-12-30 |
 | Page design | Done | The operator said "Yes, freeze Q" on 2026-12-30 |
 | Structure | Done | The operator asked for a "multi ohased parent with nested goals and deep:loop" on 2026-12-30 |
-| Build | Running | Three of 14 items verified: `suite-baseline`, `page-parts`, `board-cases`. The generator passed its checks in a staging clone. The first Astra review found 17 P0 and 15 P1, which are under repair |
+| Build | Running | Ten of 14 items verified. The code is committed on the branch. The four proofs are left: suites, pictures, a real loop and the conversations |
 
 ### Deviations and findings
 
@@ -124,5 +124,6 @@ and findings belong here.
 | Night of 2026-12-30 | The operator: "continue autonomously persisted post in session handover dont wait for me to answer questions, continue as recommended always and push things back to do need human decisions untill i wake up at 06:00" |
 | Operator, 2026-12-30 evening | "Yes, repair and pin" for the outside checks of the generator. Done in `578188b3466`. The contract now says that `todo` leaves out open items ("Correct the contract") |
 | Operator, 2026-12-30 evening | "Yes, when all 14 pass" for the push of the branch and the join to main. If one item fails, nothing is pushed |
+| Operator, 2026-12-31 | "Yes to both". The loop gets one line that skips the first check of `review-generator`, because the lead wrote the review file before the item started. The kanban shows the date of a card on its own line, in the page and in the approved template, because Mistral judged the hanging dot as a fault |
 <!-- /ANCHOR:log -->
 

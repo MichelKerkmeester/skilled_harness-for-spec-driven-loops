@@ -121,7 +121,7 @@ select{appearance:none;width:100%;max-width:280px;padding-right:34px;font-weight
 .col .more{grid-column:1/-1}.kcard{height:100%}
 .col:focus{outline:none}
 .kcard{display:flex;flex-direction:column;gap:4px;width:100%;padding:12px;border-radius:var(--corner-button)}
-.kcard:hover{border-color:var(--border-strong)}.kcard .facts{margin-top:auto;padding-top:2px}
+.kcard:hover{border-color:var(--border-strong)}.kcard .facts{margin-top:auto;padding-top:2px}.kcard .facts+.facts{margin-top:-4px;padding:0}
 .col.open .kcard{padding:8px 10px;gap:2px;min-height:44px}
 .col.open .kcard .facts{padding-top:0}
 .flag{display:flex;gap:6px;color:var(--destructive-text)}.col .empty{padding:8px}.col .more{border-radius:var(--corner-button);padding:0 8px}
@@ -391,7 +391,7 @@ h('section',{},rows.length?rows:h('p',{class:'none box soft'},'No groups yet. Th
 other.length?section(3,'Other work',other.length,list(plain(),other,otherRow)):null]}
 const F={g:'',bad:false};
 const COLS=[['open','Open'],['running','Running'],['review','In review'],['unknown','State unknown'],['done','Done']];
-const card=(i,note,proof)=>h('button',{class:'kcard',type:'button',onclick:e=>show(i,e.currentTarget)},h('span',{class:'t'},i.title),i.flag?h('span',{class:'flag'},sym('bad'),flagged(i)):null,note?h('span',{class:'soft'},note):null,factsOf([i.id,F.g?'':i.group,lately(i),proof]));
+const card=(i,note,proof)=>h('button',{class:'kcard',type:'button',onclick:e=>show(i,e.currentTarget)},h('span',{class:'t'},i.title),i.flag?h('span',{class:'flag'},sym('bad'),flagged(i)):null,note?h('span',{class:'soft'},note):null,factsOf([i.id,F.g?'':i.group]),factsOf([lately(i),proof]));
 function kanban(arg){F.g=groups.some(g=>g.key===arg)?arg:'';if(!items.length)return[tools('Kanban','0 items'),h('p',{class:'none box soft'},'No cards yet. They show here as soon as the work is laid out.')];
 const out=h('div'),note=h('span',{role:'status'});
 const clear=()=>{F.bad=false;expandAll=true;setGroup('');render('');expandAll=false;$('main').focus()};

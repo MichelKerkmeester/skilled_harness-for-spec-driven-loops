@@ -30,6 +30,7 @@ The rules of the loop stand in `goal.md`. Each verify runs one check of `check.c
 
 protected: specs/system-speckit/spec-folder-tooling/008-progress-board/008-loop-board-build/check.cjs, specs/system-speckit/spec-folder-tooling/008-progress-board/008-loop-board-build/checks/lib.cjs, specs/system-speckit/spec-folder-tooling/008-progress-board/008-loop-board-build/checks/page.cjs, specs/system-speckit/spec-folder-tooling/008-progress-board/008-loop-board-build/checks/board.cjs, specs/system-speckit/spec-folder-tooling/008-progress-board/008-loop-board-build/checks/rest.cjs, specs/system-speckit/spec-folder-tooling/008-progress-board/008-loop-board-build/checks/suite-names.json, specs/system-speckit/spec-folder-tooling/008-progress-board/003-generator/scratch/contract.md, specs/system-speckit/spec-folder-tooling/008-progress-board/001-plan-and-page-design/scratch/design/q/template.html, specs/system-speckit/spec-folder-tooling/008-progress-board/001-plan-and-page-design/scratch/design/sample.json, specs/system-speckit/spec-folder-tooling/008-progress-board/001-plan-and-page-design/scratch/design/sample-301.json
 failure cap: 3
+baseline: skip review-generator because the review file stood in place before the item started, so its first check could not fail, and the operator approved this line on 2026-12-31
 
 ## Work without questions
 
