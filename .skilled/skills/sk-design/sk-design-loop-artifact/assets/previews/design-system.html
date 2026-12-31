@@ -65,6 +65,7 @@
    A part never writes a length, it reads a token. Only a line under 3 px is written out.
    Media and container queries keep their own numbers, they cannot read a token. */
 :root{
+color-scheme:light dark;
 /* Text steps and weights */
 --t-xs:11px;--t-s:12.5px;--t-m:14px;--t-l:16px;--t-xl:24px;
 --w:400;--w-b:600;--w-h:800;
@@ -81,6 +82,9 @@
 --s-100:100px;--s-104:104px;--s-168:168px;--s-180:180px;--s-210:210px;--s-214:214px;
 --s-216:216px;--s-300:300px;--s-400:400px;--s-460:460px;
 }
+
+/* A chosen theme sets the scheme, so light-dark() follows it; auto follows the system. */
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;margin:0}html{-webkit-text-size-adjust:100%}[hidden]{display:none!important}
 body{min-height:100vh;background:var(--canvas);color:var(--ink);font:var(--w) var(--t-m)/1.45 var(--sans);-webkit-font-smoothing:antialiased}
 button,select,input{font:inherit;color:inherit}button{background:none;border:0;padding:0;text-align:left;cursor:pointer}
@@ -89,6 +93,8 @@ h1,h2,h3{font-size:var(--t-m);font-weight:var(--w-b);line-height:1.3;letter-spac
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}main:focus{outline:0}
 .mono{font:var(--w) var(--t-xs)/1.4 var(--mono);color:var(--muted);font-variant-numeric:tabular-nums}
 .muted{color:var(--ink-2)}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+/* the boxes a done item still has open: a warning in the muted waiting tone, words only */
+.opencount{font-size:var(--t-xs);color:var(--waiting-text)}
 .waiting{--c:var(--waiting);--ct:var(--waiting-text);--soft:var(--waiting-soft)}.ready{--c:var(--ready);--ct:var(--ready-text);--soft:var(--ready-soft)}.running{--c:var(--running);--ct:var(--running-text);--soft:var(--running-soft)}.review{--c:var(--review);--ct:var(--review-text);--soft:var(--review-soft)}.trouble{--c:var(--trouble);--ct:var(--trouble-text);--soft:var(--trouble-soft)}.done{--c:var(--done);--ct:var(--done-text);--soft:var(--done-soft)}
 .t{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .phead h2,.node .title,.link .t{overflow-wrap:anywhere}
@@ -147,7 +153,7 @@ h1,h2,h3{font-size:var(--t-m);font-weight:var(--w-b);line-height:1.3;letter-spac
 .crit h2{font-size:var(--t-xs);font-weight:var(--w-h);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .crit ol{display:flex;flex-wrap:wrap;gap:var(--s-6) 0;min-width:0}.crit li{display:flex;align-items:center}.crit li+li::before{content:"›";padding:0 var(--s-6);color:var(--muted);font-weight:var(--w-h)}
 .node-pill{min-height:var(--s-28);padding:0 var(--s-10);border:1px solid var(--gold-line);border-radius:var(--pill);background:var(--gold-soft);font-size:var(--t-s);font-weight:var(--w-h);font-variant-numeric:tabular-nums}
-.sum{font-weight:var(--w-h);color:var(--ink-2)}
+.sum{font-weight:var(--w-h);color:var(--ink-2);white-space:nowrap}
 .warn{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-4) var(--s-12);margin-top:var(--s-12);padding:var(--s-4) var(--s-12);border:1px solid var(--line);border-radius:var(--s-9);background:var(--surface);color:var(--ink-2);font-size:var(--t-s)}.warn button{min-height:var(--s-30);text-decoration:underline;text-underline-offset:var(--s-3)}.warn b{font-weight:var(--w-h)}
 
 .next,.crit,.warn{margin-top:0;margin-bottom:var(--s-10)}.next{min-height:var(--s-40);padding:var(--s-6) var(--s-12);border-radius:var(--r-m)}.warn{border-radius:var(--r-m)}.node-pill{border-radius:var(--r-s);background:var(--surface-2);border-color:var(--line-2);font-weight:var(--w-b)}
@@ -300,8 +306,10 @@ const nic=(n)=>svg('nav-ic',18,N[n]);
 
 'use strict';
 // Month names and the one date format the board uses: a day and a month, with the time when asked.
+// Beside them the words for the boxes a done item still has open.
 const M='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
 const when=(s,t=true)=>s?`${+s.slice(8,10)} ${M[s.slice(5,7)-1]}`+(t&&s.length>10?', '+s.slice(11,16):''):'';
+const openWords=(n)=>n+(n===1?' box still open':' boxes still open');
 
 'use strict';
 // Reads the board data D once and gives every view the same lists. A field that is missing
@@ -319,11 +327,13 @@ D.made=Array.isArray(D.made)?D.made:[];
 D.found=Array.isArray(D.found)?D.found:[];
 
 const base=(p)=>String(p||'').split('/').pop();
-const packet=D.root||((D.groups||[])[0]||{}).path?.split('/').slice(0,-1).join('/')||'';
+// The opened folder: the path of the one group, else the folder the groups stand in.
+const paths=(D.groups||[]).map((g)=>g.path||'');
+const packet=D.root||(paths.length===1?paths[0]:(paths[0]||'').split('/').slice(0,-1).join('/'));
 const near=(p)=>base(packet)+String(p||'').slice(packet.length);
 
 // First the groups, then the items, so every item can point at its own group object.
-const groups=(D.groups||[]).map((g)=>{
+let groups=(D.groups||[]).map((g)=>{
   const path=g.path||'';
   return {...g,title:path===packet?(g.title||''):base(path),path,items:(g.items||[]).map((i)=>({...i}))};
 });
@@ -345,6 +355,21 @@ const items=groups.flatMap((g)=>g.items.map((i)=>{
 }));
 // Put the normalised items back into their groups, so a group and its items agree.
 for(const g of groups)g.items=g.items.map((i)=>items.find((x)=>x.id===i.id)||i);
+// A group of more than 40 items, all with a number as id, is split for the page
+// into ranges of 20 by number, so no view and no filter faces one long list.
+// The items keep their full folder path; only the group they show in changes.
+const RANGE=20;
+const ranged=[];
+for(const g of groups){
+  if(g.items.length<=40||!g.items.every((i)=>/^\d+$/.test(String(i.id)))){ranged.push(g);continue}
+  for(let at=0;at<g.items.length;at+=RANGE){
+    const part=g.items.slice(at,at+RANGE);
+    const range={...g,id:g.id+'-'+(at/RANGE+1),title:part[0].id+' to '+part[part.length-1].id,items:part};
+    for(const i of part)i.g=range;
+    ranged.push(range);
+  }
+}
+groups=ranged;
 const by=new Map(items.map((i)=>[i.id,i]));
 for(const i of items)i.next=items.filter((o)=>o.after.includes(i.id)).map((o)=>o.id);
 const raw=(i)=>i.flag||i.state==='unknown'?'trouble':i.state;
@@ -362,7 +387,8 @@ const reach=(id,seen=new Set())=>{for(const n of by.get(id).next)if(!seen.has(n)
 /* longest chain of work that is left */
 const memo=new Map();const chain=(id)=>{if(memo.has(id))return memo.get(id);const best=by.get(id).next.map(chain).sort((a,b)=>b.length-a.length)[0]||[];const r=NOW.get(id)==='done'?best:[id,...best];memo.set(id,r);return r};
 const critical=items.map((i)=>chain(i.id)).sort((a,b)=>b.length-a.length)[0]||[];
-const nextUp=items.filter((i)=>st(i)==='ready').sort((a,b)=>reach(b.id).size-reach(a.id).size)[0];
+/* the item to do next: ready, and opens the way for at least one other item */
+const nextUp=items.filter((i)=>st(i)==='ready'&&reach(i.id).size>0).sort((a,b)=>reach(b.id).size-reach(a.id).size)[0];
 const many=items.length>60;let whole=!many;
 const f={q:'',g:'',s:'',ready:false,by:'group'};let view='board',step=null,timer=null,pending=null,zoomed=false,zoom=innerWidth<860?.72:.86;
 const match=(i)=>(!f.g||i.g.id===f.g)&&(!f.s||st(i)===f.s)&&(!f.q||(i.path+' '+i.label+' '+i.note+' '+i.g.title+' '+(i.agents||[]).map((x)=>x.model+' '+x.cli+' '+x.effort).join(' ')).toLowerCase().includes(f.q.toLowerCase()))&&(!f.ready||view!=='list'||st(i)==='ready');
@@ -406,6 +432,7 @@ function card(i){const s=st(i);
   ['running','review'].includes(s)&&i.note?h('span',{class:'cnote'},i.note):null,
   kids.length?h('span',{class:'subs'},h('span',{},'Parts',h('span',{class:'mono'},ok+'/'+kids.length)),h('span',{class:'pbar'},h('i',{style:`width:${ok/kids.length*100}%`}))):null,
   s==='done'&&i.at?h('span',{class:'mono'},'done '+when(i.at,false)):null,
+  s==='done'&&i.open?h('span',{class:'opencount'},openWords(i.open)):null,
   deps(i),agents(i))}
 
 'use strict';
@@ -427,7 +454,7 @@ function figures(){const l=inGroup();const cell=(s,name,n,sub)=>h('button',{clas
 function lead(){const l=inGroup();const bad=l.filter((i)=>st(i)==='trouble');
  return[figures(),
   nextUp?h('button',{class:'next',onclick:()=>show(nextUp)},h('span',{class:'flag'},'Do this next'),h('span',{class:'t'},h('b',{},nextUp.title),'. Ready now and opens the way for '+reach(nextUp.id).size+' items.')):null,
-  critical.length>1?h('div',{class:'crit'},h('h2',{},'Critical path'),h('ol',{},critical.map((id)=>h('li',{},h('button',{class:'node-pill','aria-label':`${by.get(id).title}, ${S[NOW.get(id)]}`,title:near(by.get(id).path)+', '+S[NOW.get(id)],onclick:()=>show(by.get(id))},by.get(id).title)))),h('span',{class:'sum'},'= '+critical.length+' items left')):null,
+  critical.length>1?h('div',{class:'crit'},h('h2',{},'Critical path'),h('ol',{},critical.slice(0,6).map((id)=>h('li',{},h('button',{class:'node-pill','aria-label':`${by.get(id).title}, ${S[NOW.get(id)]}`,title:near(by.get(id).path)+', '+S[NOW.get(id)],onclick:()=>show(by.get(id))},by.get(id).title)))),critical.length>6?h('span',{class:'sum'},critical.length-6+' more'):null):null,
   bad.length?h('div',{class:'warn'},nic('warn'),h('b',{},'Trouble:'),bad.map((i)=>h('button',{onclick:()=>show(i)},h('b',{},i.title),' '+why(i).toLowerCase()))):null]}
 
 'use strict';
@@ -446,7 +473,7 @@ const copy=(t)=>h('button',{class:'btn',onclick:async(e)=>{const b=e.currentTarg
 function show(i){const d=$('dialog');const go=(id)=>h('button',{class:'link '+NOW.get(id),onclick:()=>show(by.get(id))},ic(NOW.get(id)),h('span',{class:'t'},by.get(id).title),h('span',{class:'mono'},S[NOW.get(id)]));
  const ev=D.events.filter((e)=>e.id===i.id);const part=(t,...k)=>h('section',{},h('h3',{},t),k);const fact=(t,v)=>v?h('div',{},h('dt',{},t),h('dd',{},v)):null;
  d.replaceChildren(h('div',{class:'phead'},h('div',{},h('p',{class:'kicker'},i.g.title),h('h2',{id:'pt'},i.title),h('p',{class:'label2'},i.label)),h('button',{class:'btn sq','aria-label':'Close',onclick:()=>d.close()},nic('close'))),
- h('div',{class:'pbody'},part('Spec folder',h('div',{class:'where'},h('code',{class:'mono path'},i.path+'/'),copy(i.path)),i.files?.length?h('ul',{class:'files'},i.files.map((x)=>h('li',{class:'chip'},x))):null),h('dl',{class:'facts'},fact('State',h('span',{class:'stname'},ic(st(i)),S[st(i)])),fact('Proof',i.proof),fact('Last change',i.at&&when(i.at))),crew(i,part),
+ h('div',{class:'pbody'},part('Spec folder',h('div',{class:'where'},h('code',{class:'mono path'},i.path+'/'),copy(i.path)),i.files?.length?h('ul',{class:'files'},i.files.map((x)=>h('li',{class:'chip'},x))):null),h('dl',{class:'facts'},fact('State',h('span',{class:'stname'},ic(st(i)),S[st(i)])),fact('Proof',i.proof),fact('Last change',i.at&&when(i.at))),i.open?h('p',{class:'opencount'},openWords(i.open)):null,crew(i,part),
  why(i)&&h('p',{class:'why'},why(i)),h('p',{class:'note'},i.note||'No note yet.'),
  i.after.length?part('Comes before this',h('div',{class:'links'},i.after.map(go))):null,i.next.length?part('Comes after this',h('div',{class:'links'},i.next.map(go))):null,
  i.parts?.length?part('Parts, '+i.parts.filter((p)=>p.s==='done').length+' of '+i.parts.length+' complete',h('ul',{class:'hist'},i.parts.map((p)=>h('li',{class:p.s==='open'?'waiting':p.s},ic(p.s==='open'?'waiting':p.s),h('span',{class:'mono path'},p.t),h('span',{class:'mono'},p.s==='open'?'Planned':S[p.s]))))):null,
@@ -481,7 +508,7 @@ V.board={name:'Board',draw(){return[...lead(),h('p',{class:'hint'},'Open a card 
 const shut=new Set(many?[...groups.filter((g)=>g.items.every((i)=>NOW.get(i.id)==='done')).map((g)=>g.id),'done']:[]);
 function rows(){const l=shown();if(!l.length)return h('p',{class:'none'},'No item matches. ',h('button',{class:'btn',onclick:clear},'Show all'));
  const row=(i)=>h('button',{class:'lrow '+st(i),onclick:()=>show(i)},ic(st(i)),h('span',{class:'title'},i.title,h('span',{class:'mono'},near(i.path)+'/')),
-  h('span',{class:'tags'},waits(i)?h('span',{class:'waits'},waits(i)):null,why(i)?h('span',{class:'tag trouble'},why(i)):f.by==='group'?h('span',{class:'state '+st(i)},S[st(i)]):h('span',{class:'chip'},i.g.title),names(i)&&st(i)!=='done'?h('span',{class:'waits'},i.agents[0].model+(i.agents.length>1?' and '+(i.agents.length-1)+' more':'')):null),h('span',{class:'mono date'},when(i.at,false)));
+  h('span',{class:'tags'},waits(i)?h('span',{class:'waits'},waits(i)):null,why(i)?h('span',{class:'tag trouble'},why(i)):f.by==='group'?h('span',{class:'state '+st(i)},S[st(i)]):h('span',{class:'chip'},i.g.title),st(i)==='done'&&i.open?h('span',{class:'opencount'},openWords(i.open)):null,names(i)&&st(i)!=='done'?h('span',{class:'waits'},i.agents[0].model+(i.agents.length>1?' and '+(i.agents.length-1)+' more':'')):null),h('span',{class:'mono date'},when(i.at,false)));
  const secs=f.by==='group'?groups.map((g)=>[g.id,null,g.title,l.filter((i)=>i.g===g),true]):UNSEEN.map((s)=>[s,h('span',{class:s},ic(s)),S[s],l.filter((i)=>st(i)===s)]);
  return h('div',{},secs.filter((s)=>s[3].length).map(([k,m,t,x,g])=>h('section',{class:'lgroup'},h('h2',{},h('button',{id:'f-'+k,'aria-expanded':String(!shut.has(k)),onclick:()=>{shut.has(k)?shut.delete(k):shut.add(k);refresh();$('#f-'+CSS.escape(k)).focus()}},nic('caret'),m,t,h('span',{class:'mono'},g?count('done',x)+' of '+x.length+' done':x.length))),shut.has(k)&&!f.q?null:x.map(row))))}
 V.list={name:'List',draw(){const seg=(k,t,icon)=>h('button',{id:'by-'+k,'aria-pressed':String(f.by===k),onclick:()=>{f.by=k;refresh();$('#by-'+k).focus()}},nic(icon),t);

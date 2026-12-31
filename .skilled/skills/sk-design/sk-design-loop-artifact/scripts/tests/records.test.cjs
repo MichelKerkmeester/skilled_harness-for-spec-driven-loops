@@ -155,24 +155,24 @@ const B1 = 'specs/101-texts';
 const HEAD = '---\ntitle: "Feature Specification: One"\n---\n# Feature Specification: One\n\n';
 const META = '## 1. METADATA\n\n| Field | Value |\n|-------|-------|\n| **Level** | 1 |\n| **Status** | Incomplete |\n';
 const STATUS_TABLE = '| Field | Value |\n|-------|-------|\n| **Status** | Complete |\n';
-// [folder, files beside the standard complete phase, expected state]
+// [folder, files beside the standard complete phase, expected state, expected open boxes]
 const TEXT_CASES = [
   ['001-fenced-status', { 'spec.md': HEAD + '```markdown\n' + STATUS_TABLE + '```\n\n' + META }, 'unknown'],
   ['002-commented-status', { 'spec.md': HEAD + '<!--\n' + STATUS_TABLE + '-->\n\n' + META }, 'unknown'],
   ['003-indented-status', { 'spec.md': HEAD + '    | Status | Complete |\n    |--------|----------|\n\n' + META }, 'unknown'],
   ['004-header-status', { 'spec.md': HEAD + '## 1. METADATA\n\n| Status | Complete |\n|--------|----------|\n| Deploy | Incomplete |\n' }, 'unknown'],
   ['005-unclosed-fence', { 'spec.md': HEAD + '```markdown\n' + STATUS_TABLE }, 'unknown'],
-  ['006-fenced-criteria', { 'goal.md': '# Goal: x\n\n## 3. COMPLETION CRITERIA\n\n- [x] First criterion.\n\n```markdown\n# example\n```\n\n- [ ] Second criterion.\n\n## 4. LOG\n' }, 'review'],
+  ['006-fenced-criteria', { 'goal.md': '# Goal: x\n\n## 3. COMPLETION CRITERIA\n\n- [x] First criterion.\n\n```markdown\n# example\n```\n\n- [ ] Second criterion.\n\n## 4. LOG\n' }, 'done', 1],
   ['007-fenced-box', { 'tasks.md': '# Tasks: x\n\n```\n- [ ] example box\n```\n\n- [x] Real task\n' }, 'done'],
-  ['008-numbered-box', { 'tasks.md': '# Tasks: x\n\n1. [ ] ship\n2. [x] document\n' }, 'review'],
-  ['009-paren-box', { 'tasks.md': '# Tasks: x\n\n1) [ ] ship\n' }, 'review'],
-  ['010-quoted-box', { 'tasks.md': '# Tasks: x\n\n- [x] done\n\n> - [ ] ship\n' }, 'review'],
-  ['011-second-table-unmet', { 'acceptance-criteria.md': '# Acceptance\n\n| AC-ID | Status |\n|--|--|\n| A1 | Met |\n\n| AC-ID | Status |\n|--|--|\n| A2 | Unmet |\n' }, 'review'],
-  ['012-heading-above-table', { 'acceptance-criteria.md': '# Acceptance\n\n## Acceptance | ship\n| AC-ID | Text | Status |\n|--|--|--|\n| A1 | x | Unmet |\n' }, 'review'],
-  ['013-second-criteria', { 'goal.md': '# Goal: x\n\n## Completion criteria\n\n- [x] First.\n\n## More detail\n\n## Completion criteria\n\n- [ ] Second.\n' }, 'review'],
-  ['014-indented-heading', { 'goal.md': '# Goal: x\n\n## Completion criteria\n\n- [x] First.\n\n    # example\n\n- [ ] Second.\n\n## Log\n' }, 'review'],
-  ['015-underlined-heading', { 'goal.md': '# Goal: x\n\nCompletion criteria\n-------------------\n\n- [ ] Only criterion.\n\nLog\n---\n' }, 'review'],
-  ['016-no-criteria-box', { 'goal.md': '# Goal: x\n\n## Notes\n\n- [ ] An unticked box beside no criteria section.\n' }, 'review'],
+  ['008-numbered-box', { 'tasks.md': '# Tasks: x\n\n1. [ ] ship\n2. [x] document\n' }, 'done', 1],
+  ['009-paren-box', { 'tasks.md': '# Tasks: x\n\n1) [ ] ship\n' }, 'done', 1],
+  ['010-quoted-box', { 'tasks.md': '# Tasks: x\n\n- [x] done\n\n> - [ ] ship\n' }, 'done', 1],
+  ['011-second-table-unmet', { 'acceptance-criteria.md': '# Acceptance\n\n| AC-ID | Status |\n|--|--|\n| A1 | Met |\n\n| AC-ID | Status |\n|--|--|\n| A2 | Unmet |\n' }, 'done', 1],
+  ['012-heading-above-table', { 'acceptance-criteria.md': '# Acceptance\n\n## Acceptance | ship\n| AC-ID | Text | Status |\n|--|--|--|\n| A1 | x | Unmet |\n' }, 'done', 1],
+  ['013-second-criteria', { 'goal.md': '# Goal: x\n\n## Completion criteria\n\n- [x] First.\n\n## More detail\n\n## Completion criteria\n\n- [ ] Second.\n' }, 'done', 1],
+  ['014-indented-heading', { 'goal.md': '# Goal: x\n\n## Completion criteria\n\n- [x] First.\n\n    # example\n\n- [ ] Second.\n\n## Log\n' }, 'done', 1],
+  ['015-underlined-heading', { 'goal.md': '# Goal: x\n\nCompletion criteria\n-------------------\n\n- [ ] Only criterion.\n\nLog\n---\n' }, 'done', 1],
+  ['016-no-criteria-box', { 'goal.md': '# Goal: x\n\n## Notes\n\n- [ ] An unticked box beside no criteria section.\n' }, 'done', 1],
   ['017-unreadable-tasks', {}, 'unknown'],
   ['018-outside-spec', {}, 'unknown'],
 ];
@@ -193,12 +193,12 @@ const B9 = 'specs/111-title';
 const B10 = 'specs/112-both';
 
 const MARKS = [
-  ['001-comment', '- [x] a\n<!-- never closed\n- [ ] b\n', 'review'],
-  ['002-fence', '- [x] a\n```\n- [ ] b\n', 'review'],
-  ['003-inline', '- [x] handles `<!--` marks\n- [ ] b\n\n<!-- note -->\n', 'review'],
+  ['001-comment', '- [x] a\n<!-- never closed\n- [ ] b\n', 'done', 1],
+  ['002-fence', '- [x] a\n```\n- [ ] b\n', 'done', 1],
+  ['003-inline', '- [x] handles `<!--` marks\n- [ ] b\n\n<!-- note -->\n', 'done', 1],
   ['004-longer', '- [x] a\n````\n```\n- [ ] example\n````\n', 'done'],
   ['005-two', '- [x] a <!-- one --> <!-- - [ ] two -->\n<!--\n- [ ] example\n-->\n', 'done'],
-  ['006-info', '```\n- [ ] example\n```js\n```\n- [ ] b\n', 'review'],
+  ['006-info', '```\n- [ ] example\n```js\n```\n- [ ] b\n', 'done', 1],
 ];
 
 let sharedPromise = null;
@@ -271,9 +271,10 @@ async function buildShared() {
 case_('[texts] every fixture text decides its phase', async () => {
   const r = await sharedRepo();
   const d = readBoard(path.join(r, B1), { notes: {}, repoRoot: r });
-  for (const [folder, , expect] of TEXT_CASES) {
+  for (const [folder, , expect, open] of TEXT_CASES) {
     const id = folder.slice(0, 3);
     assert.strictEqual(stateOf(d, id), expect, folder + ' reads ' + stateOf(d, id) + ', expected ' + expect);
+    assert.strictEqual(item(d, id).open, open, folder + ' counts open ' + item(d, id).open + ', expected ' + open);
   }
   const outside = item(d, '018');
   assert.ok(outside && outside.title !== 'Secret Project: hidden', 'the outside heading does not enter: ' + JSON.stringify(outside));
@@ -366,6 +367,7 @@ case_('[marks] an unclosed mark hides nothing and a fenced heading is no title',
   const r = await sharedRepo();
   const d = readBoard(path.join(r, B8), { notes: {}, repoRoot: r });
   assert.deepStrictEqual(d.groups[0].items.map((i) => i.state), MARKS.map((m) => m[2]), 'the mark fixtures read as expected');
+  assert.deepStrictEqual(d.groups[0].items.map((i) => i.open), MARKS.map((m) => m[3]), 'the open boxes are counted: ' + JSON.stringify(d.groups[0].items.map((i) => i.open)));
   const t = readBoard(path.join(r, B9), { notes: {}, repoRoot: r });
   assert.strictEqual(t.groups[0].title, 'Real Title', 'the first real heading is the title: ' + JSON.stringify(t.groups[0].title));
 });
@@ -475,7 +477,7 @@ test('[shared-ids] a group keeps its number when one of its phases has the same 
   }
 });
 
-test('[phase-state] an unfinished or split record is never done', () => {
+test('[phase-state] the status decides done, and open counts what the records leave open', () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'board-records-'));
   try {
     const parent = path.join(root, 'specs/001-parent');
@@ -509,10 +511,32 @@ test('[phase-state] an unfinished or split record is never done', () => {
     fs.mkdirSync(path.join(parent, '010-split'));
     fs.writeFileSync(path.join(parent, '010-split/spec.md'), spec('Split', 'Complete') + '\n| Status | In progress |\n');
     for (const name of ['010-old', '010-split']) fs.writeFileSync(path.join(parent, name, 'tasks.md'), '- [x] a\n');
-    const states = readBoard(parent, { repoRoot: root }).groups[0].items.map((item) => item.state);
-    const done = ['008-example', '009-fine', '009-summary'];
-    const names = [...Object.keys(records), '010-old', '010-split'].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
-    assert.deepStrictEqual(states, names.map((name) => (name.startsWith('010') ? 'unknown' : done.includes(name) ? 'done' : 'review')));
+    const items = readBoard(parent, { repoRoot: root }).groups[0].items;
+    // [state, open] per folder: the status word decides done, and open counts the
+    // unticked boxes and unmet rows the one record of the folder still holds.
+    const expected = {
+      '001-empty': ['done'],
+      '002-cut': ['done'],
+      '003-rule': ['done', 1],
+      '004-gap': ['done', 1],
+      '005-title': ['done'],
+      '006-bare': ['done', 1],
+      '007-quote': ['done', 1],
+      '008-example': ['done'],
+      '008-wide': ['done', 1],
+      '008-tight': ['done', 1],
+      '008-owner': ['done'],
+      '008-later': ['done', 1],
+      '008-number': ['done', 1],
+      '008-header': ['done'],
+      '009-summary': ['done'],
+      '009-fine': ['done'],
+      '010-old': ['unknown'],
+      '010-split': ['unknown']
+    };
+    const names = Object.keys(expected).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+    assert.deepStrictEqual(items.map((i) => i.state), names.map((n) => expected[n][0]), 'the states: ' + JSON.stringify(items.map((i) => [i.title, i.state])));
+    assert.deepStrictEqual(items.map((i) => i.open), names.map((n) => expected[n][1]), 'the open counts: ' + JSON.stringify(items.map((i) => [i.title, i.open])));
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
@@ -560,7 +584,7 @@ test('[status-forms] the status words of real specs decide the state and say why
     // Superseded and withdrawn close by their own word, without any evidence.
     Object.assign(files, phase(parent + '/012-superseded', 'Old', 'Superseded: replaced by 002 Other', { g: null, t: null, a: null }));
     Object.assign(files, phase(parent + '/013-withdrawn', 'Old', 'Withdrawn by the operator on 2027-01-03', { g: null, t: null, a: null }));
-    // A done word still needs its evidence: an open box holds it in review.
+    // A done word decides; the boxes its records leave open are counted.
     Object.assign(files, phase(parent + '/014-open-box', 'Open box', 'Done: closed on 2027-01-04', { t: ['x', ' '] }));
     write(root, files);
     const d = readBoard(path.join(root, parent), { repoRoot: root });
@@ -577,7 +601,8 @@ test('[status-forms] the status words of real specs decide the state and say why
     const withdrawn = item(d, '013');
     assert.strictEqual(withdrawn.state, 'done', 'withdrawn needs no evidence: ' + withdrawn.state);
     assert.ok(/withdrawn/i.test(withdrawn.proof || ''), 'the proof names withdrawn: ' + withdrawn.proof);
-    assert.strictEqual(item(d, '014').state, 'review', 'an open box holds a done word in review');
+    assert.strictEqual(item(d, '014').state, 'done', 'the done word decides: ' + item(d, '014').state);
+    assert.strictEqual(item(d, '014').open, 1, 'the open box is counted: ' + item(d, '014').open);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
@@ -613,26 +638,27 @@ test('[parts] a numbered folder below a phase is a part of it, never an item', (
   }
 });
 
-// ---- The guards against a false done hold for a part, and a part never moves its phase
-test('[parts] a part keeps the guards and never moves the state of its phase', () => {
+// ---- A part follows the status of its own spec, and never moves its phase
+test('[parts] a part follows its status and never moves the state of its phase', () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'board-records-'));
   try {
     const parent = 'specs/001-guards';
     const files = {
       [parent + '/spec.md']: spec('Guards', 'Draft'),
-      // A phase whose own records leave a box open stays in review, even beside a done part.
+      // A phase whose status says done is done, and its open box is counted, even beside a done part.
       ...phase(parent + '/001-wave', 'Wave', 'Complete', { t: ['x', ' '] }),
       ...phase(parent + '/001-wave/001-step', 'Step', 'Complete'),
-      // A part with an open box is in review, and the finished parent stays done.
+      // A part whose status says done is done, and the finished parent stays done.
       ...phase(parent + '/002-wave', 'Wave two', 'Complete'),
       ...phase(parent + '/002-wave/001-step', 'Step', 'Complete', { t: ['x', ' '] })
     };
     write(root, files);
     const d = readBoard(path.join(root, parent), { repoRoot: root });
-    assert.strictEqual(stateOf(d, '001'), 'review', 'the phase answers to its own records: ' + stateOf(d, '001'));
+    assert.strictEqual(stateOf(d, '001'), 'done', 'the status of the phase decides it: ' + stateOf(d, '001'));
+    assert.strictEqual(item(d, '001').open, 1, 'its open box is counted: ' + item(d, '001').open);
     assert.deepStrictEqual(item(d, '001').parts.map((p) => p.state), ['done']);
-    assert.strictEqual(stateOf(d, '002'), 'done', 'a part in review does not move the parent: ' + stateOf(d, '002'));
-    assert.deepStrictEqual(item(d, '002').parts.map((p) => p.state), ['review'], 'an open box in a part is not done');
+    assert.strictEqual(stateOf(d, '002'), 'done', 'a part does not move the parent: ' + stateOf(d, '002'));
+    assert.deepStrictEqual(item(d, '002').parts.map((p) => p.state), ['done'], 'the status of the part decides it: ' + JSON.stringify(item(d, '002').parts));
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
@@ -773,7 +799,7 @@ test('[fields] the title is the folder name, the label the spec title, the note 
       [parent + '/001-one/plan.md']: '# Plan\n',
       [parent + '/001-one/tasks.md']: '# Tasks\n',
       [parent + '/002-two/spec.md']: described('A written note wins over this description.'),
-      [parent + '/003-three/spec.md']: described('x'.repeat(250) + '. Tail.')
+      [parent + '/003-three/spec.md']: described('word '.repeat(60).trim() + '. Tail.')
     };
     write(root, files);
     const d = readBoard(path.join(root, parent), { notes: { items: { '002': { note: 'written note' } } }, repoRoot: root });
@@ -784,7 +810,9 @@ test('[fields] the title is the folder name, the label the spec title, the note 
     assert.deepStrictEqual(one.files, ['spec.md', 'plan.md', 'tasks.md'], 'the documents that exist: ' + JSON.stringify(one.files));
     assert.strictEqual(one.path, parent + '/001-one', 'the path stands from the repository root: ' + one.path);
     assert.strictEqual(item(d, '002').note, 'written note', 'a written note wins over the description');
-    assert.strictEqual(item(d, '003').note.length, 200, 'the note stops at 200 characters: ' + item(d, '003').note.length);
+    const cut = item(d, '003').note;
+    assert.ok(cut.length <= 200 && cut.endsWith('\u2026'), 'the note stops at 200 characters with an ellipsis: ' + cut.length);
+    assert.ok('word '.repeat(60).startsWith(cut.slice(0, -1) + ' '), 'the cut ends at a whole word: ' + JSON.stringify(cut.slice(-12)));
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }

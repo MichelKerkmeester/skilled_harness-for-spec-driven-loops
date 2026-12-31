@@ -383,12 +383,13 @@ case_('[owner] a build without a stored answer prints board none and writes no p
   }
 });
 
-// ---- Phase states, one case per row of the table
+// ---- Phase states, one case per row of the table. The last column is the open
+// count the built page carries: the boxes and criteria the records leave open.
 const ZERO = { done: 0, review: 0, running: 0, open: 0, unknown: 0 };
 const PHASES = [
   ['complete with every box ticked is done', 'Complete', {}, { ...ZERO, done: 1 }],
-  ['complete with an unticked box is in review', 'Complete', { t: ['x', ' '] }, { ...ZERO, review: 1 }],
-  ['complete with an unmet row is in review', 'Complete', { a: ['Met', 'Unmet'] }, { ...ZERO, review: 1 }],
+  ['complete with an unticked box is done and counts it open', 'Complete', { t: ['x', ' '] }, { ...ZERO, done: 1 }, 1],
+  ['complete with an unmet row is done and counts it open', 'Complete', { a: ['Met', 'Unmet'] }, { ...ZERO, done: 1 }, 1],
   ['the words in review give review', 'In Review', {}, { ...ZERO, review: 1 }],
   ['the words in progress give running', 'In Progress', {}, { ...ZERO, running: 1 }],
   ['in progress with an underscore gives running', 'in_progress', {}, { ...ZERO, running: 1 }],
@@ -401,11 +402,11 @@ const PHASES = [
   ['not complete is not done', 'Not complete', {}, { ...ZERO, unknown: 1 }],
   ['complete with a bracket tail is done', 'Complete (research)', {}, { ...ZERO, done: 1 }],
   ['complete in capitals is done', 'COMPLETED', {}, { ...ZERO, done: 1 }],
-  ['complete with no goal tasks or acceptance file is in review', 'Complete', { g: null, t: null, a: null }, { ...ZERO, review: 1 }],
+  ['complete with no goal tasks or acceptance file is done', 'Complete', { g: null, t: null, a: null }, { ...ZERO, done: 1 }],
   ['a missing goal file leaves its rule out', 'Complete', { g: null, t: ['X'] }, { ...ZERO, done: 1 }],
   ['a waived row is not unmet', 'Complete', { a: ['Met', 'Waived'] }, { ...ZERO, done: 1 }],
 ];
-for (const [name, status, opt, want] of PHASES) {
+for (const [name, status, opt, want, open] of PHASES) {
   case_('[phase-state] ' + name, async () => {
     const dir = space();
     try {
@@ -414,6 +415,9 @@ for (const [name, status, opt, want] of PHASES) {
       await board(r, packet, 'set', '--answer', 'local');
       const got = await statusCounts(r, packet);
       assert.deepStrictEqual(got, want, name);
+      const b = await board(r, packet, 'build');
+      assert.strictEqual(b.code, 0, b.err);
+      assert.strictEqual((item(dataIn(r, 'overview'), '001') || {}).open, open, name + ' counts open: ' + JSON.stringify(item(dataIn(r, 'overview'), '001')));
     } finally {
       gone(dir);
     }
@@ -431,7 +435,7 @@ case_('[phase-state] a done phase shows its proof on the page', async () => {
     assert.strictEqual(b.code, 0, b.err);
     const it = item(dataIn(r, 'overview'), '001');
     assert.ok(it && it.state === 'done', JSON.stringify(it));
-    assert.strictEqual(it.proof, 'closed by its own records');
+    assert.strictEqual(it.proof, 'Complete', 'the proof names the status word: ' + it.proof);
   } finally {
     gone(dir);
   }
@@ -798,7 +802,7 @@ case_('[notes] the answer none removes the pages and keeps the notes', async () 
     await board(r, packet, 'set', '--answer', 'local');
     const b = await board(r, packet, 'build');
     assert.strictEqual(b.code, 0, b.err);
-    assert.strictEqual(pages(r).length, 4, pages(r).join());
+    assert.strictEqual(pages(r).length, 1, pages(r).join());
     const x = await board(r, packet, 'set', '--answer', 'none');
     assert.strictEqual(x.code, 0, x.err);
     assert.strictEqual(pages(r).length, 0, 'the pages are removed: ' + pages(r).join());
@@ -936,7 +940,7 @@ case_('[text] a line separator in a note reaches the page as text', async () => 
 });
 
 // ---- Names
-case_('[names] two packets with the same last name build eight different pages', async () => {
+case_('[names] two packets with the same last name build two different pages', async () => {
   const dir = space();
   try {
     const A = 'specs/alpha/001-same';
@@ -948,8 +952,8 @@ case_('[names] two packets with the same last name build eight different pages',
       assert.strictEqual(x.code, 0, x.err);
     }
     const ps = pages(r);
-    assert.strictEqual(ps.length, 8, ps.join());
-    assert.strictEqual(new Set(ps).size, 8, 'no packet overwrites another');
+    assert.strictEqual(ps.length, 2, ps.join());
+    assert.strictEqual(new Set(ps).size, 2, 'no packet overwrites another');
     assert.ok(ps.includes('board--alpha--001-same--overview.html'), ps.join());
     assert.ok(ps.includes('board--beta--001-same--overview.html'), ps.join());
   } finally {
@@ -969,8 +973,8 @@ case_('[names] two folder paths that join to one name still build different page
       assert.strictEqual(x.code, 0, x.err);
     }
     const ps = pages(r);
-    assert.strictEqual(ps.length, 8, ps.join());
-    assert.strictEqual(new Set(ps).size, 8, 'no two packets share a page name');
+    assert.strictEqual(ps.length, 2, ps.join());
+    assert.strictEqual(new Set(ps).size, 2, 'no two packets share a page name');
   } finally {
     gone(dir);
   }
@@ -1060,7 +1064,7 @@ case_('[ignore] a local build keeps pages and notes out of git status', async ()
     await board(r, packet, 'set', '--answer', 'local');
     const b = await board(r, packet, 'build');
     assert.strictEqual(b.code, 0, b.err);
-    assert.strictEqual(pages(r).length, 4, pages(r).join());
+    assert.strictEqual(pages(r).length, 1, pages(r).join());
     assert.ok(fs.existsSync(notesFile(path.join(r, P))), 'the notes exist');
     const st = await git(r, 'status', '--porcelain', '-uall');
     assert.strictEqual(st.out.trim(), '?? ' + P + '/board.json', 'git sees only the answer: ' + JSON.stringify(st.out));
@@ -1099,7 +1103,7 @@ case_('[ignore] a linked worktree writes its lines in the shared exclude file', 
     await board(wt, packet, 'set', '--answer', 'local');
     const b = await board(wt, packet, 'build');
     assert.strictEqual(b.code, 0, b.err);
-    assert.strictEqual(pages(wt).length, 4, pages(wt).join());
+    assert.strictEqual(pages(wt).length, 1, pages(wt).join());
     const st = await git(wt, 'status', '--porcelain', '-uall');
     assert.strictEqual(st.out.trim(), '?? ' + P + '/board.json', 'the worktree stays clean: ' + JSON.stringify(st.out));
     const ex = await git(wt, 'rev-parse', '--git-path', 'info/exclude');
@@ -1118,7 +1122,7 @@ case_('[ignore] track yes leaves the pages visible to git', async () => {
     await board(r, packet, 'set', '--answer', 'local', '--track', 'yes');
     const b = await board(r, packet, 'build');
     assert.strictEqual(b.code, 0, b.err);
-    assert.strictEqual(pages(r).length, 4, pages(r).join());
+    assert.strictEqual(pages(r).length, 1, pages(r).join());
     const st = await git(r, 'status', '--porcelain', '-uall');
     assert.ok(/board--/.test(st.out), 'the pages are visible: ' + JSON.stringify(st.out));
   } finally {
@@ -1159,7 +1163,7 @@ case_('[links] a pushed folder links and an unpushed folder shows its path as te
     await board(r, packet, 'set', '--answer', 'live');
     const b = await board(r, packet, 'build');
     assert.strictEqual(b.code, 0, b.err);
-    assert.strictEqual(pages(r).length, 5, pages(r).join());
+    assert.strictEqual(pages(r).length, 2, pages(r).join());
     const live = dataIn(r, 'live');
     assert.ok(live, 'the live page carries data');
     assert.strictEqual(live.base, BASE_URL);
@@ -1240,7 +1244,7 @@ async function themeRepo(dir, theme) {
 case_('[theme] a token from the tokens file takes its colour on the page', async () => {
   const dir = space();
   try {
-    const { r, packet } = await themeRepo(dir, { '--success': '#123456' });
+    const { r, packet } = await themeRepo(dir, { '--canvas': '#123456' });
     const b = await board(r, packet, 'build');
     assert.strictEqual(b.code, 0, b.err);
     assert.ok(pages(r).some((p) => fs.readFileSync(path.join(r, 'specs', p), 'utf8').includes('#123456')), 'the colour stands in a page: ' + pages(r).join());
@@ -1264,11 +1268,11 @@ case_('[theme] a theme key that is not a token is refused', async () => {
 case_('[theme] a theme value that is not a plain colour is refused', async () => {
   const dir = space();
   try {
-    const { r, packet } = await themeRepo(dir, { '--success': '#123456' });
+    const { r, packet } = await themeRepo(dir, { '--canvas': '#123456' });
     const f = path.join(r, P, 'board.json');
     for (const value of ['red;}' + '</style' + '><script', 'url(' + 'https://' + 'x.test' + '/a)']) {
       const b = JSON.parse(fs.readFileSync(f, 'utf8'));
-      b.theme = { '--success': value };
+      b.theme = { '--canvas': value };
       fs.writeFileSync(f, JSON.stringify(b));
       const x = await board(r, packet, 'build');
       assert.strictEqual(x.code, 1, 'the build refuses this value: ' + x.code);
@@ -1381,7 +1385,7 @@ case_('[check] check names the faults of a broken page or says not checked', asy
       fs.writeFileSync(f, '<!doctype html><html><body>broken</body></html>');
     } else {
       const raw = fs.readFileSync(f, 'utf8');
-      const planted = raw.replace(/--text-label:[^;]+;/, '--text-label:light-dark(#d8d8d8,#333);');
+      const planted = raw.replace(/--ink:[^;]+;/, '--ink:light-dark(#fafafa,#09090b);');
       fs.writeFileSync(f, planted === raw ? '<!doctype html><html><body>broken</body></html>' : planted);
     }
     const x = await board(r, packet, 'check');

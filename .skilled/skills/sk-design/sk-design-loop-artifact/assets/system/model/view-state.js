@@ -11,7 +11,8 @@ const reach=(id,seen=new Set())=>{for(const n of by.get(id).next)if(!seen.has(n)
 /* longest chain of work that is left */
 const memo=new Map();const chain=(id)=>{if(memo.has(id))return memo.get(id);const best=by.get(id).next.map(chain).sort((a,b)=>b.length-a.length)[0]||[];const r=NOW.get(id)==='done'?best:[id,...best];memo.set(id,r);return r};
 const critical=items.map((i)=>chain(i.id)).sort((a,b)=>b.length-a.length)[0]||[];
-const nextUp=items.filter((i)=>st(i)==='ready').sort((a,b)=>reach(b.id).size-reach(a.id).size)[0];
+/* the item to do next: ready, and opens the way for at least one other item */
+const nextUp=items.filter((i)=>st(i)==='ready'&&reach(i.id).size>0).sort((a,b)=>reach(b.id).size-reach(a.id).size)[0];
 const many=items.length>60;let whole=!many;
 const f={q:'',g:'',s:'',ready:false,by:'group'};let view='board',step=null,timer=null,pending=null,zoomed=false,zoom=innerWidth<860?.72:.86;
 const match=(i)=>(!f.g||i.g.id===f.g)&&(!f.s||st(i)===f.s)&&(!f.q||(i.path+' '+i.label+' '+i.note+' '+i.g.title+' '+(i.agents||[]).map((x)=>x.model+' '+x.cli+' '+x.effort).join(' ')).toLowerCase().includes(f.q.toLowerCase()))&&(!f.ready||view!=='list'||st(i)==='ready');

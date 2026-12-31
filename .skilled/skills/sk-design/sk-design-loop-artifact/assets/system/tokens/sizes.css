@@ -2,6 +2,7 @@
    A part never writes a length, it reads a token. Only a line under 3 px is written out.
    Media and container queries keep their own numbers, they cannot read a token. */
 :root{
+color-scheme:light dark;
 /* Text steps and weights */
 --t-xs:11px;--t-s:12.5px;--t-m:14px;--t-l:16px;--t-xl:24px;
 --w:400;--w-b:600;--w-h:800;
@@ -18,3 +19,6 @@
 --s-100:100px;--s-104:104px;--s-168:168px;--s-180:180px;--s-210:210px;--s-214:214px;
 --s-216:216px;--s-300:300px;--s-400:400px;--s-460:460px;
 }
+
+/* A chosen theme sets the scheme, so light-dark() follows it; auto follows the system. */
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}

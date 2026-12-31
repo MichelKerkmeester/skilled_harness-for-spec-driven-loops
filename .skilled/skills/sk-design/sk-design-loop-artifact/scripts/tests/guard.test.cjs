@@ -340,7 +340,7 @@ case_('[published] only a valid https address is stored, and no message shows it
     assert.strictEqual(b2.code, 0, b2.err);
     assert.ok(!b2.out.includes('querysecret'), 'the build line redacts the query: ' + b2.out);
     const lines = b2.out.trim().split('\n');
-    assert.ok(/ done, 4 pages in /.test(lines[0]) && !/5 pages/.test(lines[0]), 'the first line says 4 pages: ' + JSON.stringify(lines[0]));
+    assert.ok(/ done, page \S+--overview\.html in /.test(lines[0]) && !/--live\.html/.test(lines[0]), 'the first line names the local page: ' + JSON.stringify(lines[0]));
     assert.ok(/^publish: .*--live\.html/.test(lines[1] || ''), 'the live page has its own second line: ' + JSON.stringify(lines));
     const z = await board(r, packet, 'published', '--url', CRED_URL, '--replace');
     assert.notStrictEqual(z.code, 0, 'credentials in the new address are refused: ' + z.code);
@@ -428,7 +428,7 @@ case_('[tmp] a killed build leaves a temporary page that the next build removes'
     assert.strictEqual(x.code, 0, 'the next build runs: ' + x.err);
     for (const f of stale) assert.ok(!fs.existsSync(f), 'the stale temporary page is removed: ' + path.basename(f));
     assert.ok(fs.existsSync(foreign), 'another board temporary file is left alone');
-    assert.strictEqual(pages(r).length, 4, 'the four pages stand: ' + pages(r).join());
+    assert.strictEqual(pages(r).length, 1, 'the page stands: ' + pages(r).join());
   } finally {
     gone(dir);
   }
@@ -454,24 +454,24 @@ case_('[ownership] a foreign target is never touched and a refused build keeps t
     assert.ok((n.err + n.out).includes(path.basename(names.overview)), 'none says so: ' + n.err + n.out);
     // A target that cannot be replaced refuses the build before anything is renamed
     fs.rmSync(names.overview);
-    await board(r, packet, 'set', '--answer', 'local');
+    await board(r, packet, 'set', '--answer', 'live');
     const ok = await board(r, packet, 'build');
     assert.strictEqual(ok.code, 0, ok.err);
     const f = pageFile(r, 'overview');
     const good = fs.readFileSync(f, 'utf8');
     const stood = pages(r).map((p) => [p, fs.readFileSync(path.join(r, 'specs', p), 'utf8')]);
     await board(r, packet, 'note', '--now', 'something new');
-    const road = pageFile(r, 'roadmap');
-    fs.unlinkSync(road);
-    fs.mkdirSync(road);
+    const live = pageFile(r, 'live');
+    fs.unlinkSync(live);
+    fs.mkdirSync(live);
     const x = await board(r, packet, 'build');
     assert.strictEqual(x.code, 1, 'the build refuses: ' + x.code);
     assert.ok(!/^\s+at\s/m.test(x.err), 'the refusal is a clean message, not a crash: ' + x.err.slice(0, 200));
-    assert.ok(x.err.includes(path.basename(road)), 'the refusal names the file: ' + x.err);
+    assert.ok(x.err.includes(path.basename(live)), 'the refusal names the file: ' + x.err);
     assert.strictEqual(fs.readFileSync(f, 'utf8'), good, 'the old overview stands');
-    assert.ok(fs.statSync(road).isDirectory(), 'the directory is untouched');
+    assert.ok(fs.statSync(live).isDirectory(), 'the directory is untouched');
     for (const [p, text] of stood) {
-      if (p === path.basename(road)) continue;
+      if (p === path.basename(live)) continue;
       assert.strictEqual(fs.readFileSync(path.join(r, 'specs', p), 'utf8'), text, 'the old ' + p + ' stands');
     }
     const leftovers = fs.readdirSync(path.join(r, 'specs')).filter((n2) => n2.includes('.tmp-'));
@@ -495,8 +495,8 @@ case_('[names] a last folder that looks like the added hash still gets its own h
       assert.strictEqual(x.code, 0, d + ' builds: ' + x.err);
     }
     const ps = pages(r);
-    assert.strictEqual(ps.length, 8, 'no packet overwrites another: ' + ps.join());
-    assert.strictEqual(new Set(ps).size, 8, 'every page name stands once: ' + ps.join());
+    assert.strictEqual(ps.length, 2, 'no packet overwrites another: ' + ps.join());
+    assert.strictEqual(new Set(ps).size, 2, 'every page name stands once: ' + ps.join());
   } finally {
     gone(dir);
   }
@@ -790,7 +790,7 @@ case_('[set] a page that cannot be removed is reported', async () => {
     await board(r, packet, 'set', '--answer', 'local');
     const b = await board(r, packet, 'build');
     assert.strictEqual(b.code, 0, b.err);
-    assert.strictEqual(pages(r).length, 4, 'four pages stand');
+    assert.strictEqual(pages(r).length, 1, 'the page stands');
     // A wrapper refuses every removal of a page inside its own process, then runs set there
     const wrap = path.join(dir, 'wrap.cjs');
     fs.writeFileSync(wrap, `'use strict';
@@ -811,7 +811,7 @@ require(process.env.BOARD_UNDER_TEST);
     assert.strictEqual(x.code, 1, 'the failed removal refuses: ' + x.code);
     assert.ok(/could not remove/.test(x.err), 'the refusal names the failure: ' + x.err);
     assert.ok(x.err.includes(path.basename(pageFile(r, 'overview'))), 'the refusal names the page: ' + x.err);
-    assert.strictEqual(pages(r).length, 4, 'the pages still stand');
+    assert.strictEqual(pages(r).length, 1, 'the page still stands');
     assert.ok(!/board: none/.test(x.out), 'no success is claimed: ' + JSON.stringify(x.out));
   } finally {
     gone(dir);

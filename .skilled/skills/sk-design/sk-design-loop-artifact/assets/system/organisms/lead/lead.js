@@ -10,5 +10,5 @@ function figures(){const l=inGroup();const cell=(s,name,n,sub)=>h('button',{clas
 function lead(){const l=inGroup();const bad=l.filter((i)=>st(i)==='trouble');
  return[figures(),
   nextUp?h('button',{class:'next',onclick:()=>show(nextUp)},h('span',{class:'flag'},'Do this next'),h('span',{class:'t'},h('b',{},nextUp.title),'. Ready now and opens the way for '+reach(nextUp.id).size+' items.')):null,
-  critical.length>1?h('div',{class:'crit'},h('h2',{},'Critical path'),h('ol',{},critical.map((id)=>h('li',{},h('button',{class:'node-pill','aria-label':`${by.get(id).title}, ${S[NOW.get(id)]}`,title:near(by.get(id).path)+', '+S[NOW.get(id)],onclick:()=>show(by.get(id))},by.get(id).title)))),h('span',{class:'sum'},'= '+critical.length+' items left')):null,
+  critical.length>1?h('div',{class:'crit'},h('h2',{},'Critical path'),h('ol',{},critical.slice(0,6).map((id)=>h('li',{},h('button',{class:'node-pill','aria-label':`${by.get(id).title}, ${S[NOW.get(id)]}`,title:near(by.get(id).path)+', '+S[NOW.get(id)],onclick:()=>show(by.get(id))},by.get(id).title)))),critical.length>6?h('span',{class:'sum'},critical.length-6+' more'):null):null,
   bad.length?h('div',{class:'warn'},nic('warn'),h('b',{},'Trouble:'),bad.map((i)=>h('button',{onclick:()=>show(i)},h('b',{},i.title),' '+why(i).toLowerCase()))):null]}

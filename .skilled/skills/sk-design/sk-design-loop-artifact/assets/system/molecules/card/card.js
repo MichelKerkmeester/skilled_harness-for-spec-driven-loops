@@ -19,4 +19,5 @@ function card(i){const s=st(i);
   ['running','review'].includes(s)&&i.note?h('span',{class:'cnote'},i.note):null,
   kids.length?h('span',{class:'subs'},h('span',{},'Parts',h('span',{class:'mono'},ok+'/'+kids.length)),h('span',{class:'pbar'},h('i',{style:`width:${ok/kids.length*100}%`}))):null,
   s==='done'&&i.at?h('span',{class:'mono'},'done '+when(i.at,false)):null,
+  s==='done'&&i.open?h('span',{class:'opencount'},openWords(i.open)):null,
   deps(i),agents(i))}

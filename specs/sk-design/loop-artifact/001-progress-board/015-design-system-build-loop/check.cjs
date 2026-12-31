@@ -17,7 +17,7 @@ const FORMS = [
   ['Implemented within the night run; docs pass', 'done'], ['Superseded: replaced by 012-other, closed on 2027-01-02', 'done', 'superseded'],
   ['Withdrawn by the operator on 2027-01-03: the part was removed', 'done', 'withdrawn'], ['In progress. Slice 0 stands, not compiled', 'running'],
   ['In Progress: five rounds landed', 'running'], ['Planned', 'open'], ['Draft', 'open'], ['Review round 4 fixes built and verified', 'review'],
-  ['Complete the import first', 'unknown'], [null, 'unknown'], ['Done: closed on 2027-01-04', 'review', null, { t: ['x', ' '] }], ['Not done yet', 'unknown'], ['Closed on 2027-01-05', 'done'],
+  ['Complete the import first', 'unknown'], [null, 'unknown'], ['Done: closed on 2027-01-04', 'done', null, { t: ['x', ' '] }], ['Not done yet', 'unknown'], ['Closed on 2027-01-05', 'done'],
   ['Completed', 'done'], ['In review', 'review'], ['Pending', 'open'], ['Ready', 'open'],
 ];
 const want = {};
@@ -48,6 +48,7 @@ function states() {
   const { data, ms } = reader(big(), P), items = L.itemsOf(data), at = byId(data);
   ok('160 phases are 160 items', items.length === 160, items.length);
   FORMS.forEach(([status], n) => { const id = String(n + 1).padStart(3, '0'), i = at[id] || {}, w = want[id]; ok(`"${status}" is ${w.state}`, i.state === w.state, i.state); if (w.proof) ok(`"${status}" says ${w.proof}`, new RegExp(w.proof, 'i').test(i.proof || ''), i.proof); if (w.state === 'unknown') ok(`"${status}" says why`, (i.reason || '').length > 10, i.reason); });
+  ok('an open box is counted', (at['014'] || {}).open === 1, (at['014'] || {}).open); ok('no open box is no count', !(at['001'] || {}).open, (at['001'] || {}).open);
   ok('every state is right', items.every((i) => i.state === (want[String(i.id).slice(0, 3)] || {}).state)); ok('reading takes under 2 seconds', ms < 2000, ms);
 }
 function loopRepo() {
@@ -84,8 +85,8 @@ function parts() {
 const show = (root, dir, ...a) => { const r = L.board(root, dir, 'show', ...a), v = (k) => (new RegExp('^' + k + ': (.*)$', 'm').exec(r.out) || [])[1] || ''; return { ...r, v, lines: r.out.trim().split('\n').length }; };
 async function views() {
   const root = big(); L.board(root, P, 'set', '--answer', 'local'); L.board(root, P, 'build'); const file = L.pages(root).map((f) => path.join(root, 'specs', f)).find((f) => /overview|board/.test(f)) || ''; ok('a page is built', has(file)); if (!has(file)) return;
-  const b = await L.chromium(); try { for (const [w, h] of [[1440, 900], [390, 844]]) for (const scheme of ['dark', 'light']) { const p = await b.newPage({ viewport: { width: w, height: h }, colorScheme: scheme }), bad = []; p.on('pageerror', (e) => bad.push(e.message)); await p.addInitScript((t) => { try { localStorage.setItem('board-theme', t); } catch {} }, scheme);
-    for (const view of ['overview', 'board', 'list', 'graph', 'decisions']) { await p.goto('file://' + file + '#' + view); await p.reload(); await p.waitForTimeout(150); const s = await p.evaluate(() => ({ over: document.documentElement.scrollWidth - innerWidth, text: document.body.innerText, on: (document.querySelector('nav [aria-current]') || {}).innerText || '', cards: document.querySelectorAll('.card').length })); const n = `${view} ${w} ${scheme}`; ok(n + ' fits', s.over <= 1, s.over); ok(n + ' is open', s.on.toLowerCase().includes(view), s.on); if (view === 'board') { ok(n + ' shows folder names', /\d{3}-part-of-work-\d+/.test(s.text)); ok(n + ' has cards', s.cards >= 20, s.cards); } }
+  const b = await L.chromium(); try { for (const [w, h] of [[1440, 900], [390, 844]]) for (const scheme of ['dark', 'light']) { const p = await b.newPage({ viewport: { width: w, height: h }, colorScheme: scheme === 'dark' ? 'light' : 'dark' }), bad = []; p.on('pageerror', (e) => bad.push(e.message)); await p.addInitScript((t) => { try { localStorage.setItem('board-theme', t); } catch {} }, scheme);
+    for (const view of ['overview', 'board', 'list', 'graph', 'decisions']) { await p.goto('file://' + file + '#' + view); await p.reload(); await p.waitForTimeout(150); const s = await p.evaluate(() => ({ over: document.documentElement.scrollWidth - innerWidth, text: document.body.innerText, on: (document.querySelector('nav [aria-current]') || {}).innerText || '', cards: document.querySelectorAll('.card').length, ground: [...document.querySelectorAll('html, body')].map((e) => getComputedStyle(e).backgroundColor).filter((c) => !/, 0\)$/.test(c)).pop() || '' })); const n = `${view} ${w} ${scheme}`; ok(n + ' fits', s.over <= 1, s.over); const lum = (s.ground.match(/[\d.]+/g) || []).slice(0, 3).reduce((c, x) => c + Number(x), 0) / 3; ok(n + ' has its ground', scheme === 'dark' ? s.ground && lum < 40 : lum > 230, s.ground); ok(n + ' is open', s.on.toLowerCase().includes(view), s.on); if (view === 'board') { ok(n + ' shows folder names', /\d{3}-part-of-work-\d+/.test(s.text)); ok(n + ' has cards', s.cards >= 20, s.cards); } }
     ok(`no script error ${w} ${scheme}`, !bad.length, bad[0]); await p.close(); } } finally { await b.close(); }
 }
 function command() {

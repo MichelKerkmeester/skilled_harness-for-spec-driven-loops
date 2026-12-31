@@ -79,6 +79,8 @@ and findings belong here.
 |------|------|
 | Late measurement | The lead started `read-states` without `next`, so the runner measured after the work. The check was run again on the old code and shows 18 faults, on the new code 0. The loop table names this in a `baseline: skip` line. The check did not change |
 | Loops inside phases | The check of `read-states` holds no phase with its own loop. On a real packet each loop row became a card. `read-details` repairs that and proves it with its own case |
+| Rule for done | On a real packet 77 phases said done and stood in review, because old boxes were open. The operator chose on 2026-12-31: "Done, with open count (Recommended)". Contract and check follow that |
+| Dark mode | The check of `five-views` did not see that the page stayed light. The operator allowed a stricter check: "Yes, stricter (Recommended)". It now measures the ground in both themes, against the setting of the machine |
 | Review of the checks | Four Mistral reviews found eight gaps, and all are closed. The last two repairs were small, so the contract is pinned without a fifth review to save the weekly allowance |
 <!-- /ANCHOR:log -->
 

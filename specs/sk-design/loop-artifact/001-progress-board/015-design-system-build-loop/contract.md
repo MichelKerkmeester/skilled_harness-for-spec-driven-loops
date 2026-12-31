@@ -23,6 +23,7 @@ An item is a phase of the packet or a row of its loop. A folder below a phase is
 | `state` | `open`, `running`, `review`, `done` or `unknown` | `unknown` |
 | `reason` | Why the state is unknown, in one plain sentence | Left out unless unknown |
 | `note` | The written note, else the first sentence of the spec description, at most 200 characters | Empty |
+| `open` | How many boxes and criteria are still open in a done item | Left out |
 | `proof` | What closes a done item. `superseded` or `withdrawn` stands in it when the status says so | Left out |
 | `at` | Last change named by the record | Left out |
 | `after` | Ids it waits for | `[]` |
@@ -37,7 +38,7 @@ The board data also has `events`: `{id, to, at}` in order of time, from the loop
 - `Complete`, `Completed`, `Done`, `Closed`, `Landed`, `Implemented`, `Superseded` and `Withdrawn` at the start of a status mean done, also when a colon, a full stop or more text follows.
 - `Review` and `In review` mean in review. `In progress` means running. `Planned`, `Draft`, `Pending` and `Ready` mean open.
 - A sentence that only begins with such a word, such as `Complete the import first`, gives no state.
-- Done still needs its own evidence as today: a ticked box or a verdict, and nothing left open. Else the item is in review. `Superseded` and `Withdrawn` need no evidence.
+- The status of the spec decides. When it says done while boxes in `tasks.md` or the criteria of `goal.md` are open, or a criterion is unmet, the item is done and `open` counts them. A card then says `4 boxes still open`. A record that exists and cannot be read still makes the item unknown.
 
 ## 3. AGENTS
 

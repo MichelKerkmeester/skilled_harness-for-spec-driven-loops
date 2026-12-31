@@ -77,7 +77,6 @@ function isSeparatorRow(cells) {
 const BOX = /^\s*(?:>\s*)*(?:[-*+]|\d+[.)])\s*\[(\s*|[^\]\n])\](?!\()/;
 
 const NO_BOXES = { total: 0, ticked: 0 };
-const CUT_BOX = /^\s*(?:[-*+]|\d+[.)])\s*\[.?\s*$/m;
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 3. TEXT HELPERS
@@ -519,10 +518,6 @@ function criteriaBoxes(text) {
   return { total, ticked };
 }
 
-function allTicked(boxes) {
-  return boxes.total === boxes.ticked;
-}
-
 // The verdicts of an acceptance file: every cell after the first of a data row, whatever its column. The first cell holds an id, or a word of the legend.
 function verdicts(text) {
   return dataRows(text).flatMap((row) => row.cells.slice(1).map(keyCell));
@@ -540,7 +535,10 @@ function lastUpdated(ctx, dir) {
   return latest;
 }
 
-// A phase without a deciding loop item reads its own files.
+// A phase without a deciding loop item reads its own files. The status of the
+// spec decides: a done word makes the item done, and open counts the boxes and
+// criteria its records still leave open. A record that exists and cannot be
+// read keeps the item unknown, because an unreadable record cannot be counted.
 function phaseRecord(ctx, dir) {
   const at = lastUpdated(ctx, dir) || undefined;
   const spec = record(ctx, path.join(dir, 'spec.md'), dir);
@@ -555,22 +553,16 @@ function phaseRecord(ctx, dir) {
   const goal = record(ctx, path.join(dir, 'goal.md'), dir);
   const tasks = record(ctx, path.join(dir, 'tasks.md'), dir);
   const acceptance = record(ctx, path.join(dir, 'acceptance-criteria.md'), dir);
-  // A record that exists but cannot be read makes the phase unknown: an
-  // unreadable existing record cannot establish completion.
-  if (!goal.missing && goal.text === null) return { state: 'unknown', reason: 'a record of the phase exists but cannot be read', at };
-  if (!tasks.missing && tasks.text === null) return { state: 'unknown', reason: 'a record of the phase exists but cannot be read', at };
-  if (!acceptance.missing && acceptance.text === null) return { state: 'unknown', reason: 'a record of the phase exists but cannot be read', at };
-  // A phase with none of the three records is in review, never done.
-  if (goal.missing && tasks.missing && acceptance.missing) return { state: 'review', at };
-  // An empty record, or one cut off inside a box, was not finished.
-  if ([goal, tasks, acceptance].some((file) => !file.missing && (!file.text.trim() || CUT_BOX.test(blankExamples(file.text))))) return { state: 'review', at };
-  const criteria = goal.missing ? NO_BOXES : criteriaBoxes(goal.text);
+  if ([goal, tasks, acceptance].some((file) => !file.missing && file.text === null)) {
+    return { state: 'unknown', reason: 'a record of the phase exists but cannot be read', at };
+  }
   const work = tasks.missing ? NO_BOXES : boxesOf(tasks.text);
+  const criteria = goal.missing ? NO_BOXES : criteriaBoxes(goal.text);
   const judged = acceptance.missing ? [] : verdicts(acceptance.text);
-  // Records without a ticked box or a verdict say nothing about the work.
-  const evidence = criteria.ticked + work.ticked > 0 || judged.includes('met') || judged.includes('waived');
-  if (evidence && allTicked(criteria) && allTicked(work) && !judged.includes('unmet')) return { state: 'done', proof: 'closed by its own records', at };
-  return { state: 'review', at };
+  const open = work.total - work.ticked + (criteria.total - criteria.ticked) + judged.filter((v) => v === 'unmet').length;
+  const out = { state: 'done', proof: String(status.value == null ? status.word : status.value).trim(), at };
+  if (open > 0) out.open = open;
+  return out;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -863,15 +855,13 @@ function combineDeciders(list) {
   if (list.length === 0) return { state: 'unknown', reason: 'no record decides the item' };
   if (list.length === 1) return list[0];
   if (list.every((decider) => decider.state === 'done')) {
-    // A proof that names its own cause, such as a superseded status, outranks the standard phrases.
-    const own = list.map((decider) => decider.proof).find((proof) => proof && proof !== 'verified by the loop' && proof !== 'closed by its own records');
-    const byLoop = list.some((decider) => decider.proof === 'verified by the loop');
+    // A proof that names its own cause, such as the status word, outranks the loop's phrase.
+    const own = list.map((decider) => decider.proof).find((proof) => proof && proof !== 'verified by the loop');
     const times = list.map((decider) => decider.at).filter((at) => typeof at === 'string' && at).sort();
-    return {
-      state: 'done',
-      proof: own || (byLoop ? 'verified by the loop' : 'closed by its own records'),
-      at: times.length > 0 ? times[times.length - 1] : undefined
-    };
+    const open = list.reduce((n, decider) => n + (decider.open || 0), 0);
+    const out = { state: 'done', proof: own || 'verified by the loop', at: times.length > 0 ? times[times.length - 1] : undefined };
+    if (open > 0) out.open = open;
+    return out;
   }
   let worst = list[0];
   for (const decider of list) if (rank(decider) < rank(worst)) worst = decider;
@@ -887,8 +877,8 @@ function noteOf(notes, id) {
   return entry && typeof entry === 'object' ? entry : {};
 }
 
-// The first sentence of the description in the front matter of a spec, at most
-// 200 characters: the note an item carries when no note was written for it.
+// The first sentence of the description in the front matter of a spec: the note
+// an item carries when no note was written for it. The length limit is cutNote's.
 function descriptionNote(ctx, dir) {
   const text = record(ctx, path.join(dir, 'spec.md'), dir).text;
   if (text === null) return '';
@@ -903,7 +893,16 @@ function descriptionNote(ctx, dir) {
   // A template line nobody filled in says nothing about the work.
   if (/YOUR_?VALUE_?HERE/.test(value)) return '';
   const sentence = /^(.*?[.!?])(\s|$)/.exec(value);
-  return (sentence ? sentence[1] : value).slice(0, 200);
+  return sentence ? sentence[1] : value;
+}
+
+// A note holds at most 200 characters. A longer one is cut at a whole word and
+// ends with an ellipsis character, so the cut never stands inside a word and
+// the total, ellipsis included, stays within the limit.
+function cutNote(text) {
+  const value = String(text == null ? '' : text);
+  if (value.length <= 200) return value;
+  return value.slice(0, 199).replace(/\s+\S*$/, '') + '\u2026';
 }
 
 // The main documents a folder holds, in the order the contract names them.
@@ -976,7 +975,7 @@ function makeRow(ctx, id, decided, dir, shape) {
     title: shape.title,
     label: shape.label || '',
     state: decided.state,
-    note: written || descriptionNote(ctx, dir),
+    note: cutNote(written || descriptionNote(ctx, dir)),
     after: shape.after || [],
     agents: shape.agents || [],
     parts: [],
@@ -986,6 +985,7 @@ function makeRow(ctx, id, decided, dir, shape) {
   if (decided.flag) row.flag = decided.flag;
   if (decided.state === 'unknown' && decided.reason) row.reason = decided.reason;
   if (decided.proof) row.proof = decided.proof;
+  if (decided.open) row.open = decided.open;
   if (decided.at) row.at = decided.at;
   return row;
 }
