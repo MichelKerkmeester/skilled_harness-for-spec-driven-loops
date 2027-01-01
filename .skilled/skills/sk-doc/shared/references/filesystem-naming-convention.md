@@ -8,7 +8,7 @@ trigger_phrases:
   - "snake_case exemption boundary"
 importance_tier: important
 contextType: general
-version: 2.1.5.0
+version: 2.1.6.0
 ---
 
 # Filesystem Naming Convention - Kebab-Case Canon
@@ -35,11 +35,11 @@ Use it when you create or rename an in-scope file or directory, when a name look
 
 - `my-document.md`, not `my_document.md`
 - `rename-engine.ts`, not `rename_engine.ts`
-- `references/feature-catalog-mcp-tool-surface.md`, not the underscore form
+- `references/feature-catalog/mcp-tool-surface.md`, not the underscore form
 
 Kebab-case is chosen because it is the form already mandated by hard convention for OpenCode skill, agent, and command directories and for spec phase-folders (`^[0-9]{3}-[a-z0-9-]+$`). Making it the canon everywhere removes the split-brain where those trees were hyphenated while catalog and playbook content was underscored.
 
-Catalog detail lives in a category file named `references/feature-catalog-<category>.md` with one H2 per feature. A file that holds one feature keeps the pinned name `references/feature-catalog-<category>-<feature>.md` only when a router or export rule names its path. An unconverted catalog keeps its `feature-catalog/<category>/<feature>.md` files until it is converted.
+Catalog detail lives in a category file named `references/feature-catalog/<category>.md` with one H2 per feature. A file that holds one feature keeps the pinned name `references/feature-catalog/<category>-<feature>.md` only when a router or export rule names its path. An unconverted catalog keeps its `feature-catalog/<category>/<feature>.md` files until it is converted.
 
 ---
 
@@ -104,7 +104,7 @@ This document states the rule. Nothing in `validate_document.py` enforces it: th
 |------|-------|
 | [`check_no_new_snake_case.py`](../scripts/check_no_new_snake_case.py) | Every in-scope filesystem name, whole-tree (`--all`) or changed-only (`--changed-since <ref>`). Exits 1 with offenders listed. |
 | [`check_authored_name_kebab.py`](../scripts/check_authored_name_kebab.py) | One authored basename or slug, delegating the exemption boundary above to `check_no_new_snake_case.py`. |
-| [`check_no_hyphenated_catalog_content.py`](../scripts/check_no_hyphenated_catalog_content.py) | Category folders and files under `feature-catalog/` and `manual-testing-playbook/`, Markdown files directly under a `feature-catalog/` root, and the `references/feature-catalog*.md` files of a converted catalog. |
+| [`check_no_hyphenated_catalog_content.py`](../scripts/check_no_hyphenated_catalog_content.py) | Category folders and files under `feature-catalog/` and `manual-testing-playbook/`, and Markdown files directly under a `feature-catalog/` root. |
 
 [`core-standards.md`](core-standards.md) §2 states the same kebab-case rule and points here for the full exemption boundary. The two agree; this document is the source and `core-standards.md` is the summary a document-authoring pass reads.
 

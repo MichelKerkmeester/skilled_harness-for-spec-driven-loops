@@ -7,7 +7,7 @@ trigger_phrases:
   - "mode append gateway flow"
   - "deep-loop package topology"
 importance_tier: "important"
-version: 1.0.11.0
+version: 1.0.12.0
 ---
 
 # Architecture: system-deep-loop
@@ -163,5 +163,5 @@ Its facts rules also hold the docs to the code: the wiring rule behind `--wiring
 - [ROUTER.md](./ROUTER.md): Stage-two leaf router
 - [runtime/README.md](./runtime/README.md): Runtime surface
 - [runtime/references/integration-points.md](./runtime/references/integration-points.md): Consumers and call shapes
-- [references/feature-catalog.md](./references/feature-catalog.md): Feature inventory
+- [references/feature-catalog/feature-catalog.md](references/feature-catalog/feature-catalog.md): Feature inventory
 - [manual-testing-playbook/](./manual-testing-playbook/): Operator scenarios

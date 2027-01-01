@@ -2,7 +2,7 @@
 name: sk-create-skill
 description: Scaffold OpenCode skills and two-axis sk-doc parent hubs, including standalone, nested workflow, and surface packets.
 allowed-tools: [Read, Write, Edit, Bash, Grep, Glob]
-version: 1.16.7.0
+version: 1.16.8.0
 ---
 
 # Create Skill
@@ -241,7 +241,7 @@ standalone shape apply identically here.
 
 ### Feature Catalog Workflow
 
-Use the catalog path when the request is a canonical feature inventory for a shipped system. The full workflow, package contract, content rules and validation live in [`references/catalog/catalog-workflow.md`](references/catalog/catalog-workflow.md). The short version: the root index at `references/feature-catalog.md` lists features by category with one link each, category files at `references/feature-catalog-<category>.md` hold the detail, and `scripts/validate_catalog_package.py` proves the package.
+Use the catalog path when the request is a canonical feature inventory for a shipped system. The full workflow, package contract, content rules and validation live in [`references/catalog/catalog-workflow.md`](references/catalog/catalog-workflow.md). The short version: the root index at `references/feature-catalog/feature-catalog.md` lists features by category with one link each, category files at `references/feature-catalog/<category>.md` hold the detail, and `scripts/validate_catalog_package.py` proves the package.
 
 ### Validation And Packaging Gate
 

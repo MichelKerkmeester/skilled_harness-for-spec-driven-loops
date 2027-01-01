@@ -2,7 +2,7 @@
 title: "SRCH-001 -- Search"
 description: "This scenario validates title-only search behavior - a title match succeeds and a body-only phrase does not - through the confirmed notion_search tool."
 stage: routing
-version: 0.1.1.0
+version: 0.1.2.0
 ---
 
 # SRCH-001 -- Search
@@ -80,7 +80,7 @@ Capture tool discovery, schema, and both result arrays (`titleHit`, `bodyMiss`).
 | File | Role |
 |---|---|
 | [`../manual-testing-playbook.md`](../manual-testing-playbook.md) | Root directory page and scenario summary |
-| [Search](../../references/feature-catalog.md#search) | Feature-catalog source describing the implementation contract |
+| [Search](../../references/feature-catalog/feature-catalog.md#search) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

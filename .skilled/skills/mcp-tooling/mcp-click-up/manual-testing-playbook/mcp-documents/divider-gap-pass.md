@@ -1,7 +1,7 @@
 ---
 title: "MCP-M020 -- Remove Divider Gaps in a Background Tab"
 description: "This scenario validates Remove Divider Gaps in a Background Tab for `MCP-M020`. Objective: Verify the divider gap pass removes every empty block under a divider in a background tab, leaves the text unchanged and closes only its own tab."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # MCP-M020 -- Remove Divider Gaps in a Background Tab
@@ -55,7 +55,7 @@ Each Code Mode step runs inside an async function passed to `mcp__code_mode__cal
 | File | Role |
 |------|------|
 | [`manual-testing-playbook.md`](../../manual-testing-playbook/manual-testing-playbook.md) | Root directory and scenario summary |
-| [clickup_create_document_page](../../references/feature-catalog-mcp-low-priority-docs-and-files.md#clickup_create_document_page) | Feature catalog source |
+| [clickup_create_document_page](../../references/feature-catalog/mcp-docs-and-files.md#clickup_create_document_page) | Feature catalog source |
 
 ### Implementation And Test Anchors
 

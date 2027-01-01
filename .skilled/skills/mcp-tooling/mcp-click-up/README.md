@@ -7,7 +7,7 @@ trigger_phrases:
   - "task management"
   - "time tracking"
   - "click up"
-version: 1.1.12.0
+version: 1.1.13.0
 ---
 
 # mcp-click-up
@@ -195,7 +195,7 @@ Two scripts under `examples/` double as end-to-end workflows and manual checks a
 | `references/` | cupt commands and MCP tools, plus the troubleshooting guide |
 | `examples/` | The queue and timer scripts |
 | `scripts/` | `install.sh`, `doctor.sh` and their notes |
-| `references/feature-catalog*.md` | One section per CLI feature and MCP tool |
+| `references/feature-catalog/*.md` | One section per CLI feature and MCP tool |
 | `manual-testing-playbook/` | 37 scenarios, grouped by feature area, that validate the catalog |
 | `mcp-servers/` | Install pointers for the CLI and the hosted server |
 
@@ -288,7 +288,7 @@ The skill ships a manual testing playbook and two example scripts that double as
 | [`references/mcp-tools.md`](./references/mcp-tools.md) | The 67 MCP tools by area, with the markdown contract and invocation |
 | [`references/doc-pages.md`](./references/doc-pages.md) | How to write a document page: the browser-first writer, the divider gap pass and columns |
 | [`references/troubleshooting.md`](./references/troubleshooting.md) | Error reference, diagnostic sequence and recovery steps |
-| [`references/feature-catalog.md`](./references/feature-catalog.md) | Current-state inventory of every CLI feature and MCP tool |
+| [`references/feature-catalog/feature-catalog.md`](references/feature-catalog/feature-catalog.md) | Current-state inventory of every CLI feature and MCP tool |
 | [`manual-testing-playbook/manual-testing-playbook.md`](./manual-testing-playbook/manual-testing-playbook.md) | Manual scenarios that validate the catalog by feature area |
 | [`examples/README.md`](./examples/README.md) | Guide to the two production scripts and their exit codes |
 | [`scripts/install.sh`](./scripts/install.sh) | Installer for `cupt` that prints the MCP config snippet |

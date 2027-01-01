@@ -1,7 +1,7 @@
 ---
 title: "DLR-049 -- Unified observability event envelope"
 description: "Manual validation scenario for Unified observability event envelope in the runtime/ skill."
-version: 1.4.4.0
+version: 1.4.5.0
 ---
 
 # DLR-049 -- Unified observability event envelope
@@ -36,7 +36,7 @@ Deep-loop runtime features are shared by multiple workflow modes. Manual validat
 
 - Working directory is repository root.
 - `runtime/` source tree is present.
-- Feature catalog entry exists at `references/feature-catalog-observability.md#unified-observability-event-envelope`.
+- Feature catalog entry exists at `references/feature-catalog/state-and-lifecycle.md#unified-observability-event-envelope`.
 
 ### Prompt
 
@@ -100,7 +100,7 @@ Unified observability event envelope matches the documented current reality, the
 
 - Group: Observability
 - Playbook ID: DLR-049
-- Feature catalog entry: `references/feature-catalog-observability.md#unified-observability-event-envelope`
+- Feature catalog entry: `references/feature-catalog/state-and-lifecycle.md#unified-observability-event-envelope`
 - Scenario file path: `manual-testing-playbook/observability/unified-observability-event-envelope.md`
 - Canonical root source: `manual-testing-playbook/manual-testing-playbook.md`
 - Source phase: `specs/system-deep-loop/z_archive/024-deep-loop-improved/006-ux-observability-automation/003-unified-observability-event-envelope`

@@ -1,7 +1,7 @@
 ---
 title: "BOT-368 -- A resumed run reads the facts of now"
 description: "This scenario stores a fact, parks a stub run on a question, changes the facts while the bot waits, answers and drains the resume, then checks that the resumed prompt carries the facts of the answer moment and not the facts of the park moment, with the question and the answer word for word."
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # BOT-368 -- A resumed run reads the facts of now
@@ -147,7 +147,7 @@ Every command's output with its exit, the extracted item id and entry id, the `r
 | `.skilled/skills/system-skilled-bots/backend/lib/runner.ts` | Reads both files for a resumed run and swaps the blocks after the working-place and run-end lines are placed |
 | `.skilled/skills/system-skilled-bots/backend/tests/memory.vitest.ts` | Direct coverage of the swap and its decoys |
 | `.skilled/skills/system-skilled-bots/backend/tests/resume.vitest.ts` | Automated coverage of the resumed prompt, the secret guard and the budget note |
-| `skilled-bot-execution/references/feature-catalog-memory.md` | Memory catalog entry |
+| `skilled-bot-execution/references/feature-catalog/conversations-and-memory.md` | Memory catalog entry |
 
 ---
 

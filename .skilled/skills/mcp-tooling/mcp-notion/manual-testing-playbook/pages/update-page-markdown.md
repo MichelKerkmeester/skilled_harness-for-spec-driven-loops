@@ -2,7 +2,7 @@
 title: "PAGE-007 -- Update page via Markdown"
 description: "This scenario validates notion_update-page-markdown by creating a scratch page, writing Markdown content, reading it back, then archiving as cleanup."
 stage: routing
-version: 0.1.1.0
+version: 0.1.2.0
 ---
 
 # PAGE-007 -- Update page via Markdown
@@ -84,7 +84,7 @@ Capture discovery, schema, the create/write/confirm/archive responses, and the s
 | File | Role |
 |---|---|
 | [`../manual-testing-playbook.md`](../manual-testing-playbook.md) | Root MCP policy and wave order |
-| [Update page from Markdown](../../references/feature-catalog-pages.md#update-page-from-markdown) | Catalog entry for the tool under test |
+| [Update page from Markdown](../../references/feature-catalog/pages-and-blocks.md#update-page-from-markdown) | Catalog entry for the tool under test |
 
 ### Implementation And Test Anchors
 

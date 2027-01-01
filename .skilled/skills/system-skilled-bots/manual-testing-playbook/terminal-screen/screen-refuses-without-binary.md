@@ -1,7 +1,7 @@
 ---
 title: "BOT-043 -- The ui verb refuses a missing crate and a missing binary, and the crate is MIT and Apache-2.0"
 description: "This scenario proves that `bots ui` refuses `ui-unavailable` with exit 4 when the skilled tree holds no crate, refuses `ui-not-built` with exit 4 and the build command when the crate is present and the binary is absent, passes a stub binary's exit code through, and that the crate declares the `MIT AND Apache-2.0` licence with no GPL header."
-version: 1.0.11.0
+version: 1.0.12.0
 ---
 
 # BOT-043 -- The ui verb refuses a missing crate and a missing binary, and the crate is MIT and Apache-2.0
@@ -130,7 +130,7 @@ Both refusal lines with their exits, the build command line, the stub's argv lin
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `terminal-screen/screen-refuses-without-binary.md` | Canonical per-feature execution contract |
-| [Terminal screen](../../references/feature-catalog-terminal-screen.md#terminal-screen) | Feature-catalog source describing the implementation contract |
+| [Terminal screen](../../references/feature-catalog/terminal-screen.md#terminal-screen) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

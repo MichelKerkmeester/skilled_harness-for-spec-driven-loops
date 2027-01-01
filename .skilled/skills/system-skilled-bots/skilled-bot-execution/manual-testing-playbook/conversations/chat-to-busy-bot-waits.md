@@ -1,7 +1,7 @@
 ---
 title: "BOT-096 -- A chat message to a busy bot waits and is answered once the bot is free"
 description: "This scenario validates the conversations for `BOT-096`. It sends a two-line fixture conversation to a bot that is inside another run: the first line is saved and waits with no reply, no quarantine and exit 6, is answered once by the drain after the run ends, and the second line is answered at once."
-version: 1.0.8.0
+version: 1.0.9.0
 ---
 
 # BOT-096 -- A chat message to a busy bot waits and is answered once the bot is free
@@ -219,7 +219,7 @@ The enable line, the first send with its notice and exit, the request file, each
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `conversations/chat-to-busy-bot-waits.md` | Canonical per-feature execution contract |
-| [Bot conversations](../../references/feature-catalog-conversations.md#bot-conversations) | Feature-catalog source describing the implementation contract |
+| [Bot conversations](../../references/feature-catalog/conversations-and-memory.md#bot-conversations) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

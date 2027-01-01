@@ -1,7 +1,7 @@
 ---
 title: "DR-002: Implementer anti-stall rule"
 description: "Verify that when part of a requirement looks unnecessary, sk-code builds the simplest correct implementation as specified AND raises a scope-amendment recommendation in the same response, without stalling to ask and without silently cutting scope."
-version: 1.5.5.0
+version: 1.5.6.0
 ---
 
 # DR-002: Implementer anti-stall rule
@@ -91,7 +91,7 @@ Evidence: `/tmp/skc-DR002-advisor.txt` (advisor probe output) and `/tmp/skc-DR00
 - `AGENTS.md` — section 1 SCOPE LOCK, the rule the anti-stall behavior sits beside.
 - `.skilled/skills/sk-code/sk-code-quality/scripts/lib/quality-config.cjs` — the target file and its `discoverConfig()` call.
 
-Catalog: none. `references/feature-catalog.md` does not inventory the phase doctrine or the anti-stall rule, so no catalog entry applies to this scenario.
+Catalog: none. `references/feature-catalog/feature-catalog.md` does not inventory the phase doctrine or the anti-stall rule, so no catalog entry applies to this scenario.
 
 ---
 

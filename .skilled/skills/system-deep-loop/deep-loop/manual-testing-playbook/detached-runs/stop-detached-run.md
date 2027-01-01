@@ -1,7 +1,7 @@
 ---
 title: "DLM-040 -- Stop a detached run by file"
 description: "This scenario validates that detached.cjs stop ends a living run by STOP file, reads none when no run is recorded and refuses a start while STOP exists."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # DLM-040 -- Stop a detached run by file
@@ -134,7 +134,7 @@ Capture the full command transcript, the JSON line of each command and the exit 
 | File | Role |
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page, review protocol and orchestration guide |
-| [Detached stop guard](../../references/feature-catalog-safety-guards.md#detached-stop-guard) | Feature-catalog entry for the detached stop guard |
+| [Detached stop guard](../../references/feature-catalog/safety-guards.md#detached-stop-guard) | Feature-catalog entry for the detached stop guard |
 
 ### Implementation And Test Anchors
 

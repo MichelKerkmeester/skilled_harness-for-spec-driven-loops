@@ -7,7 +7,7 @@ description: "Verify status reports done and no_progress for completed rotations
 expected_intent: loop
 expected_workflow_mode: loop
 expected_leaf_resources: []
-version: "1.0.1.0"
+version: "1.0.2.0"
 ---
 
 # LM-004: Rotation Stop Status
@@ -125,7 +125,7 @@ node "$REPO_ROOT/.skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs" st
 - `.skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs`
 - `.skilled/skills/system-deep-loop/deep-loop/scripts/tests/loop.test.cjs`
 - [manual-testing-playbook.md](../manual-testing-playbook.md) - package-level operator guidance.
-- [Loop Mode (/deep:loop)](../../references/feature-catalog-deep-loop-mode-classification.md#loop-mode-deeploop) - catalog entry for the contract and runner.
+- [Loop Mode (/deep:loop)](../../references/feature-catalog/mode-classification.md#loop-mode-deeploop) - catalog entry for the contract and runner.
 
 ---
 

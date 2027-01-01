@@ -1,7 +1,7 @@
 ---
 title: "DR-019 -- Final synthesis plus memory save and guardrail behavior"
 description: "Verify final synthesis, supported memory save, LEAF-only agent behavior, and the boundary between live and reference-only features."
-version: 1.14.2.0
+version: 1.14.3.0
 ---
 
 # DR-019 -- Final synthesis plus memory save and guardrail behavior
@@ -65,7 +65,7 @@ Privilege the OpenCode runtime agent and skill rules for LEAF-only behavior, and
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page, integrated review protocol, and scenario summary |
-| `references/feature-catalog.md` | No dedicated feature catalog exists yet for `deep-research`; use the live docs below as the implementation contract |
+| `references/feature-catalog/feature-catalog.md` | No dedicated feature catalog exists yet for `deep-research`; use the live docs below as the implementation contract |
 
 ### IMPLEMENTATION AND RUNTIME ANCHORS
 
@@ -88,4 +88,4 @@ Privilege the OpenCode runtime agent and skill rules for LEAF-only behavior, and
 - Playbook ID: DR-019
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `synthesis-save-and-guardrails/final-synthesis-memory-save-and-guardrail-behavior.md`
-- Feature catalog status: `references/feature-catalog.md` exists under `.skilled/skills/system-deep-loop/deep-research/`; this scenario does not currently cite a specific catalog entry.
+- Feature catalog status: `references/feature-catalog/feature-catalog.md` exists under `.skilled/skills/system-deep-loop/deep-research/`; this scenario does not currently cite a specific catalog entry.

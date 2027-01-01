@@ -1,7 +1,7 @@
 ---
 title: "GIT-046 -- Scope aliases, length target and breaking sections"
 description: "This scenario validates Scope aliases, length target and breaking sections for `GIT-046`. It focuses on verify the commit-msg gate refuses an alias scope, warns past the subject length target, and requires every breaking-change body section."
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # GIT-046 -- Scope aliases, length target and breaking sections
@@ -61,7 +61,7 @@ Run the pre-push range check, `node .skilled/skills/sk-git/scripts/validate-mess
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| `../../references/feature-catalog-workflow-playbooks.md#template-driven-message-contract` | Feature-catalog entry describing the template-driven contract |
+| `../../references/feature-catalog/workflows-and-remotes.md#template-driven-message-contract` | Feature-catalog entry describing the template-driven contract |
 
 ### Implementation Anchors
 

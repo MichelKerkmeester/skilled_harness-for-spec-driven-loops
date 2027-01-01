@@ -7,7 +7,7 @@ trigger_phrases:
   - "single writer lease"
 importance_tier: "important"
 contextType: "implementation"
-version: 0.8.7.0
+version: 0.8.8.0
 ---
 
 # Daemon Lease Contract
@@ -154,6 +154,6 @@ The launcher keeps `process.on('exit', clearLeaseFile)` as a normal-exit backsto
 - [`freshness-contract.md`](./freshness-contract.md), daemon responsibilities plus trust state vocabulary
 - [`db-path-policy.md`](../config/db-path-policy.md), where the lease file plus SQLite live
 - [`validation-baselines.md`](../scoring/validation-baselines.md), latency baselines that depend on lease cleanliness
-- `references/feature-catalog-daemon-and-freshness.md#workspace-single-writer-lease`, feature inventory entry
+- `references/feature-catalog/indexing-and-daemon.md#workspace-single-writer-lease`, feature inventory entry
 - `manual-testing-playbook/auto-update-daemon/lease-single-writer.md`, operator scenario
 - `runtime/lib/daemon/lease.ts`, source-of-truth implementation

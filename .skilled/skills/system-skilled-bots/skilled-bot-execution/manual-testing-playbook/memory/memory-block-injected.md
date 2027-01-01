@@ -1,7 +1,7 @@
 ---
 title: "BOT-049 -- The memory block reaches the prompt and a false flag keeps it out"
 description: "This scenario proves that `buildBotPrompt` inserts the shared file's block and then the bot's file's block at the memory position, each inside one `<memory file=\"<path>\">` block, that a bot with `memory: false` receives neither, that any other value is refused `memory-invalid`, and that a bot with no memory file of its own receives the shared block alone because a block is omitted for an empty file."
-version: 1.0.9.0
+version: 1.0.10.0
 ---
 
 # BOT-049 -- The memory block reaches the prompt and a false flag keeps it out
@@ -155,7 +155,7 @@ Both append lines, the `blocks` output for each run, the index line, the refusal
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `memory/memory-block-injected.md` | Canonical per-feature execution contract |
-| [Bot memory](../../references/feature-catalog-memory.md#bot-memory) | Feature-catalog source describing the implementation contract |
+| [Bot memory](../../references/feature-catalog/conversations-and-memory.md#bot-memory) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

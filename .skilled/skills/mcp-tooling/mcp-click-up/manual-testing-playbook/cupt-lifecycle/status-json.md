@@ -1,7 +1,7 @@
 ---
 title: "CU-007 -- Auth Status Check"
 description: "This scenario validates Auth Status Check for `CU-007`. It focuses on Verify `cupt status` exits 0, shows workspace name, user email, and workspace ID."
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # CU-007 -- Auth Status Check
@@ -54,7 +54,7 @@ Operators run the exact prompt and command sequence for `CU-007` and confirm the
 | File | Role |
 |------|------|
 | [`manual-testing-playbook.md`](../../manual-testing-playbook/manual-testing-playbook.md) | Root directory and scenario summary |
-| [Auth status](../../references/feature-catalog-cupt-authentication.md#auth-status) | Feature catalog source |
+| [Auth status](../../references/feature-catalog/cupt-setup-and-time.md#auth-status) | Feature catalog source |
 
 ### Implementation And Test Anchors
 

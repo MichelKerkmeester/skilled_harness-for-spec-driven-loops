@@ -1,7 +1,7 @@
 ---
 title: "ASD-016 -- DOM query + inspection"
 description: "This scenario validates Chrome-DevTools DOM-panel parity for `ASD-016` through the aside REPL: page.$eval / page.evaluate / snapshot against a bound tab, with the exact repl code, the recorded snapshot result shape and a SKIP-valid path when no bound session exists."
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # ASD-016 -- DOM query + inspection
@@ -86,7 +86,7 @@ The full REPL transcript and the parsed JSON. Record the snapshot result shape (
 
 | File | Role |
 |---|---|
-| `.skilled/skills/mcp-browser-use/mcp-aside-devtools/references/feature-catalog-devtools-parity.md#dom-inspection-and-js-evaluation` | Capability leaf with the repl code patterns |
+| `.skilled/skills/mcp-browser-use/mcp-aside-devtools/references/feature-catalog/devtools-parity.md#dom-inspection-and-js-evaluation` | Capability leaf with the repl code patterns |
 | `.skilled/skills/mcp-browser-use/mcp-aside-devtools/references/repl-api.md` | Globals, the snapshot options, the ref-id rules and the recorded result shape |
 | `.skilled/skills/mcp-browser-use/mcp-aside-devtools/references/aside-2-0-research-2026-12-06.md` | Section 3 records the snapshot probe |
 

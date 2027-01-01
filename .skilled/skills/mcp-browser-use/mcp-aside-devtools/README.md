@@ -7,7 +7,7 @@ trigger_phrases:
   - "aside cli"
   - "aside mcp"
   - "browser agent task"
-version: 2.0.3.0
+version: 2.0.4.0
 ---
 
 # mcp-aside-devtools
@@ -231,7 +231,7 @@ Not with any documented isolation. Keep one manual and one writer per account an
 | [`scripts/doctor.sh`](./scripts/doctor.sh) | Read-only diagnostics |
 | [`scripts/install.sh`](./scripts/install.sh) | Operator-invoked install wrapper |
 | [`scripts/README.md`](./scripts/README.md) | Script side effects and usage |
-| [`references/feature-catalog.md`](references/feature-catalog.md) | Capability inventory over the six capability areas |
+| [`references/feature-catalog/feature-catalog.md`](references/feature-catalog/feature-catalog.md) | Capability inventory over the six capability areas |
 | [`manual-testing-playbook/manual-testing-playbook.md`](./manual-testing-playbook/manual-testing-playbook.md) | Manual scenarios across the lanes |
 | [`mcp-servers/aside-cli/README.md`](./mcp-servers/aside-cli/README.md) | CLI install pointer |
 | [`mcp-servers/aside-mcp/README.md`](./mcp-servers/aside-mcp/README.md) | MCP registration pointer |

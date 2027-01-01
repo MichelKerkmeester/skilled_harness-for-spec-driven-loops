@@ -1,7 +1,7 @@
 ---
 title: "DLR-010 -- Bayesian scorer"
 description: "Manual validation scenario for Bayesian scorer in the runtime/ skill."
-version: 1.4.1.0
+version: 1.4.2.0
 ---
 
 # DLR-010 -- Bayesian scorer
@@ -36,7 +36,7 @@ This feature is a shared runtime primitive. If it drifts, both deep-review and d
 
 - Working directory is repository root.
 - `runtime/` source tree is present.
-- Feature catalog entry exists at `references/feature-catalog-scoring.md#bayesian-scorer`.
+- Feature catalog entry exists at `references/feature-catalog/graph-council-and-checks.md#bayesian-scorer`.
 
 ### Prompt
 
@@ -90,7 +90,7 @@ Bayesian scorer matches the documented current reality, the source anchors are a
 
 - Group: Scoring
 - Playbook ID: DLR-010
-- Feature catalog entry: `references/feature-catalog-scoring.md#bayesian-scorer`
+- Feature catalog entry: `references/feature-catalog/graph-council-and-checks.md#bayesian-scorer`
 - Scenario file path: `manual-testing-playbook/scoring/bayesian-scorer.md`
 - Canonical root source: `manual-testing-playbook/manual-testing-playbook.md`
 - Expected verdict mode: GREEN when current tests and source anchors agree

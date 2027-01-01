@@ -1,7 +1,7 @@
 ---
 title: "SKL-008 -- Replay Stage-Two leaf routes"
 description: "This scenario validates the Stage-Two leaf-route replay for `SKL-008`. It focuses on the zero-call default, the per-hub lines and the replay stop line."
-version: 1.5.1.0
+version: 1.5.2.0
 ---
 
 # SKL-008 -- Replay Stage-Two leaf routes
@@ -77,7 +77,7 @@ Capture the prompt, the replay output with its exit status and the report folder
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root package policy and scenario index |
-| [Leaf Route Replay](../../../references/feature-catalog-packet-authored-registry-routing.md#leaf-route-replay) | The sk-doc hub catalog entry for the script |
+| [Leaf Route Replay](../../../references/feature-catalog/validation-and-routing.md#leaf-route-replay) | The sk-doc hub catalog entry for the script |
 
 ### Implementation And Test Anchors
 

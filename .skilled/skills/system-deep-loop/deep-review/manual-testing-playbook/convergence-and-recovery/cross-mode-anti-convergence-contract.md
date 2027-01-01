@@ -1,7 +1,7 @@
 ---
 title: "DRV-068 -- Cross-mode anti-convergence contract"
 description: "Verify that deep-review participates in the cross-mode antiConvergence contract with a minimum iteration floor and a fail-closed runtime stop policy."
-version: 1.11.2.0
+version: 1.11.3.0
 ---
 
 # DRV-068 -- Cross-mode anti-convergence contract
@@ -78,7 +78,7 @@ Privilege the live config and runtime helper over older references.
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page, integrated review protocol, and scenario summary |
-| `../../references/feature-catalog-severity-system.md#cross-mode-anti-convergence-contract` | Feature-catalog source describing the shipped contract |
+| `../../references/feature-catalog/severity-system.md#cross-mode-anti-convergence-contract` | Feature-catalog source describing the shipped contract |
 
 ### IMPLEMENTATION AND RUNTIME ANCHORS
 
@@ -97,4 +97,4 @@ Privilege the live config and runtime helper over older references.
 - Playbook ID: DRV-068
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `convergence-and-recovery/cross-mode-anti-convergence-contract.md`
-- Feature catalog: `../../references/feature-catalog-severity-system.md#cross-mode-anti-convergence-contract`
+- Feature catalog: `../../references/feature-catalog/severity-system.md#cross-mode-anti-convergence-contract`

@@ -8,7 +8,7 @@ expected_resources:
   - references/quality-config.md
   - scripts/quality-gate.cjs
 catalog_applicable: true
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # CQ-023: The Quality Doctor Shows The Seats, The Override Rows And The Disabled Rules
@@ -170,7 +170,7 @@ Command transcript from steps 1 to 3, the frontmatter block with `expected_inten
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| Catalog: [sk-code Setup And Quality Doctor](../../../references/feature-catalog-doctor-commands.md#sk-code-setup-and-quality-doctor) | The feature catalog entry for the quality target, its seats and the `init` write |
+| Catalog: [sk-code Setup And Quality Doctor](../../../references/feature-catalog/quality-gate-and-doctor.md#sk-code-setup-and-quality-doctor) | The feature catalog entry for the quality target, its seats and the `init` write |
 
 ### Implementation And Test Anchors
 

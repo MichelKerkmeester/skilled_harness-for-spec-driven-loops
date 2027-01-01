@@ -5,7 +5,7 @@ trigger_phrases:
   - "code skill"
   - "code mode router"
   - "sk-code hub"
-version: 2.2.58.0
+version: 2.2.59.0
 ---
 
 # sk-code
@@ -153,7 +153,7 @@ Repeat these steps for each surface you drop. `<surface>` is the folder name of 
 3. Remove its `routerPolicy.tieBreak` entry and its `vocabularyMirrors` entry from `hub-router.json`. Remove its `routerSignals` entry and the `vocabularyClasses` that entry names.
 4. Regenerate the leaf manifest with `node .skilled/skills/sk-doc/sk-create-skill/scripts/generate-leaf-manifest.cjs --write .skilled/skills/sk-code`.
 5. Edit section 8 of `ROUTER.md` by hand, because it is the authored source for the intent vocabulary. Delete every `RESOURCE_MAP` path under `<surface>/`, then delete each key left with no paths from both `RESOURCE_MAP` and `INTENT_SIGNALS`.
-6. Update the docs that name the surface: the surface table in `SKILL.md`, the surface lines in the root `README.md`, the packet rows in `references/feature-catalog.md` and the scenarios in `manual-testing-playbook/`.
+6. Update the docs that name the surface: the surface table in `SKILL.md`, the surface lines in the root `README.md`, the packet rows in `references/feature-catalog/feature-catalog.md` and the scenarios in `manual-testing-playbook/`.
 7. Run `node .skilled/skills/sk-code/sk-code-skilled/assets/scripts/verify-doc-claims.cjs` and fix every dead path and stale surface count it lists. Then run `node .skilled/skills/sk-doc/sk-create-skill/scripts/regenerate-skill-derived.cjs --root .skilled/skills/sk-code --write`, which prunes every derived path that no longer resolves. Update `causal_summary` by hand if it names the packet.
 
 ### Add Your Own Surface
@@ -216,7 +216,7 @@ node .skilled/bin/compiled-route.cjs --hub sk-code --prompt "<a prompt about you
 | [`hub-router.json`](./hub-router.json) | The routing vocabulary, the tie-break order and the surface bundle policy |
 | [`leaf-manifest.json`](./leaf-manifest.json) | The typed pairs the router guards validate |
 | [`shared/README.md`](./shared/README.md) | The shared folder index and the workflow doctrine |
-| [`references/feature-catalog.md`](references/feature-catalog.md) | Current-state inventory of every mode and routing capability |
+| [`references/feature-catalog/feature-catalog.md`](references/feature-catalog/feature-catalog.md) | Current-state inventory of every mode and routing capability |
 | [`manual-testing-playbook/manual-testing-playbook.md`](./manual-testing-playbook/manual-testing-playbook.md) | Manual routing and disambiguation scenarios |
 | [`sk-code-quality/README.md`](./sk-code-quality/README.md) | The quality mode |
 | [`sk-code-review/README.md`](./sk-code-review/README.md) | The review mode |

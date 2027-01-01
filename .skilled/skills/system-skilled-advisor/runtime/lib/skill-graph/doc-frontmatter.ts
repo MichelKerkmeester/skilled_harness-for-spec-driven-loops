@@ -173,8 +173,7 @@ const MAX_DOCS_PER_SKILL = 200;
 
 function isHarvestableMarkdown(name: string): boolean {
   const lower = name.toLowerCase();
-  // A feature catalog lists phrases for every feature, so it answers lookups and must not steer routing.
-  return lower.endsWith('.md') && lower !== 'readme.md' && !/^feature-catalog(-.*)?\.md$/.test(lower);
+  return lower.endsWith('.md') && lower !== 'readme.md';
 }
 
 function walkDocsDir(dir: string, depth: number, collected: string[]): void {
@@ -189,6 +188,8 @@ function walkDocsDir(dir: string, depth: number, collected: string[]): void {
     if (collected.length >= MAX_DOCS_PER_SKILL) return;
     const fullPath = join(dir, entry.name);
     if (entry.isDirectory()) {
+      // A feature catalog lists phrases for every feature, so it answers lookups and must not steer routing.
+      if (entry.name.toLowerCase() === 'feature-catalog') continue;
       walkDocsDir(fullPath, depth + 1, collected);
       continue;
     }

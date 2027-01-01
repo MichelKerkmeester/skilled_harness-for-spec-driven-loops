@@ -1,7 +1,7 @@
 ---
 title: "DR-004: Language reference folder validator"
 description: "Verify verify_stack_folders.py confirms every known sk-code-skilled language has an on-disk references folder, allows shared material, flags unknown reference folders, and exits non-zero on a mismatch."
-version: 2.1.3.0
+version: 2.1.4.0
 ---
 
 # DR-004: Language reference folder validator
@@ -96,7 +96,7 @@ Evidence: the exit code and report text captured from each `verify_stack_folders
 - `.skilled/skills/sk-code/sk-code-skilled/assets/scripts/verify_stack_folders.py` — sk-code-skilled language reference folder validator.
 - `.skilled/skills/sk-code/sk-code-skilled/references/` — language reference folders and shared cross-language material checked by the validator.
 
-Catalog: none. `references/feature-catalog.md` does not inventory the reference-folder validator, so no catalog entry applies to this scenario.
+Catalog: none. `references/feature-catalog/feature-catalog.md` does not inventory the reference-folder validator, so no catalog entry applies to this scenario.
 
 ---
 

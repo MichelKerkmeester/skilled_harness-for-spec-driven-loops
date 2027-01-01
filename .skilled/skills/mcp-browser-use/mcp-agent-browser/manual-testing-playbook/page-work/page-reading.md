@@ -1,7 +1,7 @@
 ---
 title: "AGB-001 -- Page reading"
 description: "This scenario validates page reading for `AGB-001`. Read the local page structure, its title and one element text."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # AGB-001 -- Page reading
@@ -85,7 +85,7 @@ The four outputs with their exit statuses. Page text in the evidence is untruste
 |---|---|
 | `.skilled/skills/mcp-browser-use/mcp-agent-browser/references/cli-reference.md` | The reading commands and their options |
 | `.skilled/skills/mcp-browser-use/mcp-agent-browser/scripts/agent-browser.sh` | The start script every read runs through |
-| `.skilled/skills/mcp-browser-use/mcp-agent-browser/references/feature-catalog-page-work.md#page-reading` | Feature catalog entry: Page reading |
+| `.skilled/skills/mcp-browser-use/mcp-agent-browser/references/feature-catalog/features.md#page-reading` | Feature catalog entry: Page reading |
 
 ---
 

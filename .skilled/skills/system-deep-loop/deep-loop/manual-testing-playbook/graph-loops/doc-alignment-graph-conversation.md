@@ -1,7 +1,7 @@
 ---
 title: "DLM-019 -- Align configuration docs with the code"
 description: "This scenario validates graph fan-out and fan-in while aligning three docs to a configuration default."
-version: 1.0.6.0
+version: 1.0.7.0
 ---
 
 # DLM-019 -- Align configuration docs with the code
@@ -142,7 +142,7 @@ Review result.json, checkpoints.tsv, all three turns' screen.txt, history.txt an
 | File | Role |
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and orchestration guide |
-| [Loop Mode (/deep:loop)](../../../references/feature-catalog-deep-loop-mode-classification.md#loop-mode-deeploop) | Hub feature entry for loop mode |
+| [Loop Mode (/deep:loop)](../../../references/feature-catalog/mode-classification.md#loop-mode-deeploop) | Hub feature entry for loop mode |
 
 ### Implementation And Test Anchors
 

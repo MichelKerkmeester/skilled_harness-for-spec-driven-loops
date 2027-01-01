@@ -1,7 +1,7 @@
 ---
 title: "BOT-166 -- A bot's AGENTS.md comes before its body in every chat"
 description: "This scenario proves that `bots/<id>/AGENTS.md` reaches every chat run's prompt after the memory and before the `BOT.md` body, that the checker reports it, and with a real model that the personality shapes each reply."
-version: 1.0.8.0
+version: 1.0.9.0
 ---
 
 # BOT-166 -- A bot's AGENTS.md comes before its body in every chat
@@ -131,7 +131,7 @@ The checker line with its exit, both replies with their exits and the count line
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `bot-identity/agents-md-before-every-chat.md` | Canonical per-feature execution contract |
-| [Bot identity and session titles](../../references/feature-catalog-conversations.md#bot-identity-and-session-titles) | Feature-catalog source describing the implementation contract |
+| [Bot identity and session titles](../../references/feature-catalog/conversations-and-memory.md#bot-identity-and-session-titles) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

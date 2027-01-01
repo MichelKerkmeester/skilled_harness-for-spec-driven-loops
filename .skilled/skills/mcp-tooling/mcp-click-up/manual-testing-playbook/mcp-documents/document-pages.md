@@ -1,7 +1,7 @@
 ---
 title: "MCP-M017 -- Create Document Page"
 description: "This scenario validates Create Document Page for `MCP-M017`. Objective: Verify `clickup_create_document_page` adds a markdown page to the test document."
-version: 1.1.1.0
+version: 1.1.2.0
 ---
 
 # MCP-M017 -- Create Document Page
@@ -52,7 +52,7 @@ Each Code Mode step runs inside an async function passed to `mcp__code_mode__cal
 | File | Role |
 |------|------|
 | [`manual-testing-playbook.md`](../../manual-testing-playbook/manual-testing-playbook.md) | Root directory and scenario summary |
-| [clickup_create_document_page](../../references/feature-catalog-mcp-low-priority-docs-and-files.md#clickup_create_document_page) | Feature catalog source |
+| [clickup_create_document_page](../../references/feature-catalog/mcp-docs-and-files.md#clickup_create_document_page) | Feature catalog source |
 
 ### Implementation And Test Anchors
 

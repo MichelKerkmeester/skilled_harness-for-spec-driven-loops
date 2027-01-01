@@ -55,7 +55,7 @@ function collectDefaultSurfaces(): string[] {
     path.join(SKILL_ROOT, 'manual-testing-playbook'),
   ];
   const files = roots.flatMap((root) => walk(root, isTextSurface));
-  const catalog = walk(path.join(SKILL_ROOT, 'references'), (file) => /[\\/]feature-catalog[^\\/]*\.md$/u.test(file));
+  const catalog = walk(path.join(SKILL_ROOT, 'references', 'feature-catalog'), (file) => file.endsWith('.md'));
   if (catalog.length === 0) throw new Error('the feature catalog is not in references/, so its text would go unchecked');
   files.push(...catalog);
   for (const name of ['CLAUDE.md', 'AGENTS.md', 'AGENTS_Barter.md', 'AGENTS_example_fs_enterprises.md']) {
@@ -120,7 +120,7 @@ function isAllowedHit(hit: SurfaceHit, filePath: string, isExtra: boolean): bool
   if (/SPECKIT_CHILD_MANIFEST_FILE/u.test(hit.text)) return true;
   // /doctor router consolidation feature docs legitimately use "manifest" vocabulary (route
   // manifest + manifest-driven dispatch) — a real command surface, not private taxonomy.
-  if (/system-spec-kit\/references\/feature-catalog-(maintenance|doctor-commands)\.md$/u.test(rel)) return true;
+  if (/system-spec-kit\/references\/feature-catalog\/(memory-lifecycle-and-maintenance|doctor-flags-and-governance)\.md$/u.test(rel)) return true;
   if (rel.startsWith('.skilled/skills/system-skilled-doctor/manual-testing-playbook/doctor-commands/')) return true;
   // Causal-graph edge records document a "kind" schema field (edge kind, e.g. "semantic") in their
   // JSON shape — a data-schema field name, not workflow taxonomy.
@@ -130,13 +130,13 @@ function isAllowedHit(hit: SurfaceHit, filePath: string, isExtra: boolean): bool
   // the CLI-manifest modules (code-index / skill-advisor / spec-memory), the checkpoint manifest,
   // the embedder registry manifest, the `templates/` source-template dirs (core/addons/packet-types), per-document
   // "manifest anchors" (validator output), and cross-reference links to the doctor-router doc.
-  if (rel.endsWith('.skilled/skills/system-spec-kit/references/feature-catalog.md')) return true;
+  if (rel.endsWith('.skilled/skills/system-spec-kit/references/feature-catalog/feature-catalog.md')) return true;
   // These catalog files hold several features, so only the word a real artifact or field needs is exempt.
-  if (rel.endsWith('/references/feature-catalog-tooling-and-scripts-runtime-services.md')) {
+  if (rel.endsWith('/references/feature-catalog/runtime-services.md')) {
     return !BANNED.test(hit.text.replace(/manifest/giu, ''));
   }
   // The upgrade-legacy manifest is a real file, and `layout.kind` and `beforeImage.kind` are real JSON fields.
-  if (rel.endsWith('/references/feature-catalog-tooling-and-scripts-repair-and-upgrade.md')) {
+  if (rel.endsWith('/references/feature-catalog/repair-and-upgrade.md')) {
     return !BANNED.test(hit.text.replace(/manifest|kind/giu, ''));
   }
   if (rel.endsWith('.skilled/skills/system-spec-kit/manual-testing-playbook/lifecycle/checkpoint-v2-file-snapshot-roundtrip.md')) return true;

@@ -1,7 +1,7 @@
 ---
 title: "BOT-064 -- Every switch key reaches its bot and a question opens on the bot's page"
 description: "This scenario proves that `Tab` opens the bots list in the place of the input and gives the keys back, that `Alt+J` walks the list to the next bot and `Tab` closes the list on its page, that `Ctrl+Left` and `Ctrl+Right` step the open bots and wrap at both ends, that `Ctrl+N` opens the waiting question on its bot's page, that `Esc` closes the question, that the menu's `refresh` reads again and `Ctrl+L` repaints, that a composer draft survives a switch, and that `Ctrl+W` closes the shown bot's open tab."
-version: 1.0.22.0
+version: 1.0.23.0
 ---
 
 # BOT-064 -- Every switch key reaches its bot and a question opens on the bot's page
@@ -186,7 +186,7 @@ Copy the frame at each decisive moment: the question and the page after `Esc` in
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `terminal-screen/tabs-and-navigation.md` | Canonical per-feature execution contract |
-| [Terminal screen](../../references/feature-catalog-terminal-screen.md#terminal-screen) | Feature-catalog source describing the implementation contract |
+| [Terminal screen](../../references/feature-catalog/terminal-screen.md#terminal-screen) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 
@@ -205,7 +205,7 @@ Copy the frame at each decisive moment: the question and the page after `Esc` in
 | `.skilled/skills/system-skilled-bots/app/src/layout/overlay.rs` | The card prompt's content and numbered replies |
 | `.skilled/skills/system-skilled-bots/app/tests/panes/tabs.rs` | The open-bot tests: opening, switching, closing the last tab and the list's size sweep |
 
-The wrap at either end is [SOURCE: .skilled/skills/system-skilled-bots/references/feature-catalog-terminal-screen.md:40]. The start-up state is [SOURCE: .skilled/skills/system-skilled-bots/app/src/state/mod.rs] (`start_state`), the typing choice at start-up is [SOURCE: .skilled/skills/system-skilled-bots/app/src/update/chat.rs] (`chat_first_choice`), and the exit hint is [SOURCE: .skilled/skills/system-skilled-bots/app/src/state/context.rs] (`EXIT_HINT_MS`).
+The wrap at either end is [SOURCE: .skilled/skills/system-skilled-bots/references/feature-catalog/terminal-screen.md:40]. The start-up state is [SOURCE: .skilled/skills/system-skilled-bots/app/src/state/mod.rs] (`start_state`), the typing choice at start-up is [SOURCE: .skilled/skills/system-skilled-bots/app/src/update/chat.rs] (`chat_first_choice`), and the exit hint is [SOURCE: .skilled/skills/system-skilled-bots/app/src/state/context.rs] (`EXIT_HINT_MS`).
 
 ---
 

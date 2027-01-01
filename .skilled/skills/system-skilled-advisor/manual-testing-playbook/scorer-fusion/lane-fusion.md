@@ -6,7 +6,7 @@ trigger_phrases:
   - "lane fusion"
   - "lane weights canonical"
   - "advisor fusion"
-version: 0.8.6.0
+version: 0.8.7.0
 id: SC-001
 category: scorer_fusion
 stage: routing
@@ -75,7 +75,7 @@ node .skilled/bin/skill-advisor.cjs advisor_recommend --prompt "save this conver
 ## 4. SOURCE FILES
 
 - Scenario [SC-004](../../manual-testing-playbook/scorer-fusion/lane-attribution.md), lane attribution metadata.
-- Feature [Analytical Lane Fusion](../../references/feature-catalog-scorer-fusion.md#analytical-lane-fusion).
+- Feature [Analytical Lane Fusion](../../references/feature-catalog/scorer-fusion.md#analytical-lane-fusion).
 - Source: `.skilled/skills/system-skilled-advisor/runtime/lib/scorer/fusion.ts` and `lib/scorer/weights-config.ts`.
 
 ---

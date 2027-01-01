@@ -1,7 +1,7 @@
 ---
 title: "DRV-005 -- Resume classification from valid prior review state"
 description: "Verify that resume detects existing review state and continues from the last completed iteration."
-version: 1.11.3.0
+version: 1.11.4.0
 ---
 
 # DRV-005 -- Resume classification from valid prior review state
@@ -65,7 +65,7 @@ Verify the classify step inspects all three state files (config, JSONL, strategy
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page, integrated review protocol, and scenario summary |
-| `references/feature-catalog.md` | No dedicated feature catalog exists yet for `deep-review`, use the live docs below as the implementation contract |
+| `references/feature-catalog/feature-catalog.md` | No dedicated feature catalog exists yet for `deep-review`, use the live docs below as the implementation contract |
 
 ### IMPLEMENTATION AND RUNTIME ANCHORS
 
@@ -83,4 +83,4 @@ Verify the classify step inspects all three state files (config, JSONL, strategy
 - Playbook ID: DRV-005
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `initialization-and-state-setup/resume-classification-from-valid-prior-review-state.md`
-- Feature catalog status: `references/feature-catalog.md` exists under `.skilled/skills/system-deep-loop/deep-review/`; this scenario does not currently cite a specific catalog entry.
+- Feature catalog status: `references/feature-catalog/feature-catalog.md` exists under `.skilled/skills/system-deep-loop/deep-review/`; this scenario does not currently cite a specific catalog entry.

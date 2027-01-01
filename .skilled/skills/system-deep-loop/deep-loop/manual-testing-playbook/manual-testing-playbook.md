@@ -1,7 +1,7 @@
 ---
 title: "deep-loop: Manual Testing Playbook"
 description: "Operator-facing reference combining the manual testing directory with integrated review and orchestration guidance plus the per-scenario validation files for the deep-loop mode."
-version: 1.0.16.0
+version: 1.0.17.0
 ---
 
 # deep-loop: Manual Testing Playbook
@@ -788,7 +788,7 @@ Related hub files:
 - [Hub single-writer scenario](../../manual-testing-playbook/loop-mode/single-writer-next.md)
 - [Hub verified-record scenario](../../manual-testing-playbook/loop-mode/verified-record-guard.md)
 - [Hub rotation-stop scenario](../../manual-testing-playbook/loop-mode/rotation-stop-status.md)
-- [Hub loop-mode feature catalog](../../references/feature-catalog-deep-loop-mode-classification.md#loop-mode-deeploop)
+- [Hub loop-mode feature catalog](../../references/feature-catalog/mode-classification.md#loop-mode-deeploop)
 
 | Feature ID | Feature Name | Category | Feature File |
 |---|---|---|---|

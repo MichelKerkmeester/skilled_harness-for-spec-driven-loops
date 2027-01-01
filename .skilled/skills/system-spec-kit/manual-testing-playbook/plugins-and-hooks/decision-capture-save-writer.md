@@ -5,7 +5,7 @@ trigger_phrases:
   - "operator decisions save"
   - "decision record writer"
   - "verbatim operator answers"
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # decision-capture-save-writer -- Decision capture save writer
@@ -102,7 +102,7 @@ Capture, for every step in the Commands sequence above:
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 
-Feature catalog: [Operator decision capture](../../references/feature-catalog-ux-hooks.md#operator-decision-capture)
+Feature catalog: [Operator decision capture](../../references/feature-catalog/ux-hooks.md#operator-decision-capture)
 
 ### Implementation And Test Anchors
 

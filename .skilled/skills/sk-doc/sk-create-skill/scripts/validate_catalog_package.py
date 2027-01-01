@@ -67,11 +67,8 @@ RECORD_TREE_NAMES = frozenset({'.git', 'node_modules', 'specs', 'export'})
 RECORD_TREE_PATHS = frozenset({'benchmark/reports', 'z_benchmark/reports'})
 
 WORKFLOW_MODE_INVENTORY_PATHS = {
-    'root catalog': Path('references') / ROOT_CATALOG_FILENAME,
-    'packet-authored registry routing': (
-        Path('references')
-        / 'feature-catalog-packet-authored-registry-routing-packet-authored-registry-routing.md'
-    ),
+    'root catalog': Path('references') / CATALOG_DIRNAME / ROOT_CATALOG_FILENAME,
+    'packet-authored registry routing': Path('references') / CATALOG_DIRNAME / 'validation-and-routing.md',
 }
 
 DASH_VALUES = {'—', '-', '–', ''}
@@ -132,38 +129,21 @@ def discover_catalog_directories(skills_root: Path) -> List[Path]:
     return sorted(found, key=lambda path: path.as_posix())
 
 
-def discover_reference_catalog_dirs(skills_root: Path) -> List[Path]:
-    """Discover references/ directories holding a feature-catalog.md root (new layout).
-
-    A converted package keeps its catalog in references/ with no folder of its own.
-    Only a references/ directory whose feature-catalog.md root exists marks a package;
-    a plain references/ folder of ordinary docs is not a catalog.
-    """
-    if not skills_root.exists():
-        return []
+def find_loose_catalogs(skills_root: Path) -> List[Path]:
+    """Find catalog files that stand in references/ itself, outside their subfolder."""
     found: List[Path] = []
-    root_name = ROOT_CATALOG_FILENAME.casefold()
     for current, dirnames, filenames in os.walk(skills_root):
         base = Path(current)
         dirnames[:] = [name for name in dirnames if not _is_record_tree((base / name).relative_to(skills_root).parts)]
-        if base.name != 'references':
-            continue
-        if any(name.casefold() == root_name for name in filenames):
-            found.append(base)
+        if base.name == 'references':
+            found.extend(base / name for name in filenames if name.casefold() == ROOT_CATALOG_FILENAME)
     return sorted(found, key=lambda path: path.as_posix())
-
-
-def _is_reference_layout(catalog_dir: Path) -> bool:
-    """True when catalog_dir is a references/ folder holding a converted catalog."""
-    return catalog_dir.name == 'references'
 
 
 def _catalog_layout(catalog_dir: Path) -> str:
     """Classify a feature-catalog/ directory as 'flat', 'old', or 'mixed'.
 
-    Flat: the converted layout kept in feature-catalog/ instead of references/.
-    The root index and feature-catalog-*.md category files sit directly in the
-    folder, with no category subfolders holding Markdown files.
+    Flat: the root index and its category files sit directly in the folder.
     Old: category subfolders hold one Markdown file per feature.
     Mixed: both shapes stand in the same folder, which is a failure.
     """
@@ -171,35 +151,28 @@ def _catalog_layout(catalog_dir: Path) -> str:
         return 'old'
     root_name = ROOT_CATALOG_FILENAME.casefold()
     entries = list(catalog_dir.iterdir())
-    has_root = any(p.is_file() and p.name.casefold() == root_name for p in entries)
-    if not has_root:
+    if not any(p.is_file() and p.name.casefold() == root_name for p in entries):
         return 'old'
-    has_flat_files = any(
-        p.is_file() and p.suffix == '.md'
-        and p.name.casefold() != root_name
-        and p.name.casefold().startswith('feature-catalog-')
-        for p in entries
+    has_category_files = any(
+        p.is_file() and p.suffix == '.md' and p.name.casefold() != root_name for p in entries
     )
-    has_subfolder_md = any(
-        p.is_dir() and any(f.suffix == '.md' for f in p.rglob('*.md'))
-        for p in entries
-    )
-    if has_flat_files and has_subfolder_md:
-        return 'mixed'
-    if has_flat_files:
-        return 'flat'
-    return 'old'
+    has_subfolder_md = any(p.is_dir() and any(p.rglob('*.md')) for p in entries)
+    if has_subfolder_md:
+        return 'mixed' if has_category_files else 'old'
+    return 'flat'
 
 
 def _is_consolidated_layout(catalog_dir: Path) -> bool:
-    """True for a references/ catalog or a flat feature-catalog/ kept folder."""
-    if _is_reference_layout(catalog_dir):
-        return True
+    """True when the category files sit directly in the catalog folder."""
     return _catalog_layout(catalog_dir) == 'flat'
 
 
 def _package_id(catalog_dir: Path, skills_root: Path) -> str:
-    return catalog_dir.parent.relative_to(skills_root).as_posix()
+    """Name the package that owns a catalog, which stands in its references/ folder or beside it."""
+    home = catalog_dir.parent
+    if home.name == 'references':
+        home = home.parent
+    return home.relative_to(skills_root).as_posix()
 
 
 def _is_excluded_package(package_id: str) -> bool:
@@ -210,10 +183,10 @@ def _is_excluded_package(package_id: str) -> bool:
 
 
 def expected_root_packages(skills_root: Path) -> List[Dict[str, str]]:
-    """Return packages whose presence is proved by a catalog root, old or new layout."""
+    """Return packages whose presence is proved by a catalog folder, old or new layout."""
     packages = []
     seen_ids: Set[str] = set()
-    for catalog_dir in discover_catalog_directories(skills_root) + discover_reference_catalog_dirs(skills_root):
+    for catalog_dir in discover_catalog_directories(skills_root):
         package_id = _package_id(catalog_dir, skills_root)
         if _is_excluded_package(package_id) or package_id in seen_ids:
             continue
@@ -234,7 +207,7 @@ def check_discovery_coverage(
     packages = list(ruled_packages) if ruled_packages is not None else expected_root_packages(skills_root)
     ruled_ids = {pkg['name'] for pkg in packages}
     violations = []
-    all_dirs = discover_catalog_directories(skills_root) + discover_reference_catalog_dirs(skills_root)
+    all_dirs = discover_catalog_directories(skills_root)
     for catalog_dir in all_dirs:
         package_id = _package_id(catalog_dir, skills_root)
         if _is_excluded_package(package_id) or package_id in ruled_ids:
@@ -396,9 +369,7 @@ def _iter_leaf_files(catalog_dir: Path) -> Iterator[Path]:
     """Yield every catalog leaf .md file, for either the old or the new layout.
 
     Old layout (feature-catalog/ directory): every .md file below the directory.
-    New layout (references/ directory or flat feature-catalog/): only
-    feature-catalog*.md files sitting directly in the folder; other files are
-    not catalog files.
+    New layout: every .md file sitting directly in the folder.
     """
     if _is_consolidated_layout(catalog_dir):
         root_name = ROOT_CATALOG_FILENAME.casefold()
@@ -406,8 +377,6 @@ def _iter_leaf_files(catalog_dir: Path) -> Iterator[Path]:
             if not path.is_file() or path.suffix != '.md':
                 continue
             if path.name.casefold() == root_name:
-                continue
-            if not path.name.casefold().startswith('feature-catalog-'):
                 continue
             yield path
         return
@@ -663,23 +632,10 @@ def _default_root_catalog(catalog_dir: Path) -> Optional[Path]:
 
 
 def _direct_category_file_paths(catalog_dir: Path) -> List[Path]:
-    """Category files sitting directly under the catalog root, either layout.
-
-    Old layout: any .md directly in feature-catalog/ except the root index.
-    New layout: feature-catalog-*.md directly in references/ or in a flat
-    feature-catalog/ folder, except the root index.
-    """
+    """Category files sitting directly under the catalog root, in either layout."""
     if not catalog_dir.exists():
         return []
     root_name = ROOT_CATALOG_FILENAME.casefold()
-    if _is_consolidated_layout(catalog_dir):
-        return sorted(
-            (path.resolve() for path in catalog_dir.iterdir()
-             if path.is_file() and path.suffix == '.md'
-             and path.name.casefold() != root_name
-             and path.name.casefold().startswith('feature-catalog-')),
-            key=lambda path: path.as_posix(),
-        )
     return sorted(
         (path.resolve() for path in catalog_dir.iterdir()
          if path.is_file() and path.suffix == '.md' and path.name.casefold() != root_name),
@@ -1511,9 +1467,25 @@ def check_mixed_layout(package_name: str, catalog_dir: Path) -> List[Dict[str, A
         'path': str(catalog_dir),
         'message': (
             f'{package_name}: feature-catalog/ mixes category subfolders with '
-            f'flat feature-catalog-*.md files; pick one layout'
+            f'category files beside the root index; pick one layout'
         ),
     }]
+
+
+def check_loose_catalogs(skills_root: Path, package_ids: Set[str]) -> List[Dict[str, Any]]:
+    """Reject a catalog that stands in references/ without its own subfolder."""
+    violations = []
+    for index in find_loose_catalogs(skills_root):
+        package = index.parent.parent.relative_to(skills_root).as_posix()
+        if package_ids and package not in package_ids:
+            continue
+        violations.append({
+            'type': 'loose_catalog',
+            'package': package,
+            'path': str(index),
+            'message': f'{package}: the catalog stands in references/ itself, move it to references/{CATALOG_DIRNAME}/',
+        })
+    return violations
 
 
 def run_all_checks(
@@ -1530,6 +1502,7 @@ def run_all_checks(
         violations.extend(check_workflow_mode_parity(skills_root))
     if not selected_ids:
         violations.extend(check_discovery_coverage(skills_root, all_packages))
+    violations.extend(check_loose_catalogs(skills_root, selected_ids))
     violations.extend(check_root_catalog_bijection(skills_root, packages))
     for pkg in packages:
         catalog_dir = Path(pkg['catalog_dir'])

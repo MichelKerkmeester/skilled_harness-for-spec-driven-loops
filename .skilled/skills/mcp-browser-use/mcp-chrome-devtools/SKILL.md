@@ -2,7 +2,7 @@
 name: mcp-chrome-devtools
 description: "Chrome DevTools orchestrator: routes between bdg CLI (fast, token-efficient) and Code Mode MCP (multi-tool integration)."
 allowed-tools: [Bash, Edit, Glob, Grep, mcp__code_mode__call_tool_chain, Read, Write]
-version: 1.0.33.0
+version: 1.0.34.0
 ---
 
 # Chrome DevTools Orchestrator - CLI + MCP Integration
@@ -232,7 +232,7 @@ Scripts: `scripts/install.sh` and `scripts/doctor.sh`, both documented in `scrip
 
 Examples: [`examples/README.md`](examples/README.md) — automation example scripts. It lives outside the `references/`/`assets/` discovery roots, so it is linked here rather than auto-loaded by the router.
 
-Feature catalog: [`references/feature-catalog.md`](references/feature-catalog.md): the full CLI + MCP capability inventory (31 features across 7 domains), with one file per domain.
+Feature catalog: [`references/feature-catalog/feature-catalog.md`](references/feature-catalog/feature-catalog.md): the full CLI + MCP capability inventory (31 features across 7 domains), with one file per domain.
 
 Server pointers: [`mcp-servers/bdg-cli/README.md`](mcp-servers/bdg-cli/README.md) (CLI install pointer) and [`mcp-servers/chrome-devtools-mcp/README.md`](mcp-servers/chrome-devtools-mcp/README.md) (the Code Mode server behind the manuals) — nothing vendored.
 

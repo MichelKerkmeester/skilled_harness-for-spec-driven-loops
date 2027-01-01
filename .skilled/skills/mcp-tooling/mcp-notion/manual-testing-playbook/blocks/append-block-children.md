@@ -2,7 +2,7 @@
 title: "BLK-003 -- Append block children"
 description: "This scenario validates a scratch-safe block append through the confirmed notion_append-block-children tool, then archives the scratch page as cleanup."
 stage: routing
-version: 0.1.1.0
+version: 0.1.2.0
 ---
 
 # BLK-003 -- Append block children
@@ -82,7 +82,7 @@ Capture discovery, all three schema checks, the created page ID, the full append
 | File | Role |
 |---|---|
 | [`../manual-testing-playbook.md`](../manual-testing-playbook.md) | Root MCP policy and scenario index |
-| [Append block children](../../references/feature-catalog-blocks.md#append-block-children) | Catalog entry for the tool under test |
+| [Append block children](../../references/feature-catalog/pages-and-blocks.md#append-block-children) | Catalog entry for the tool under test |
 
 ### Implementation And Test Anchors
 

@@ -1,7 +1,7 @@
 ---
 title: "DLR-068 -- phased-folder.cjs"
 description: "Manual validation scenario for phased-folder.cjs in the runtime/ skill."
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # DLR-068 -- phased-folder.cjs
@@ -36,7 +36,7 @@ The three deep commands bind whatever folder this script prints. A wrong decisio
 
 - Working directory is repository root.
 - `runtime/` source tree is present.
-- Feature catalog entry exists at `references/feature-catalog-script-entry-points.md#phased-foldercjs`.
+- Feature catalog entry exists at `references/feature-catalog/script-entry-points.md#phased-foldercjs`.
 - A scratch directory outside the repository tree.
 
 ### Prompt
@@ -101,7 +101,7 @@ The three deep commands bind whatever folder this script prints. A wrong decisio
 
 - Group: Script entry points
 - Playbook ID: DLR-068
-- Feature catalog entry: `references/feature-catalog-script-entry-points.md#phased-foldercjs`
+- Feature catalog entry: `references/feature-catalog/script-entry-points.md#phased-foldercjs`
 - Scenario file path: `manual-testing-playbook/script-entry-points/phased-folder-script.md`
 - Canonical root source: `manual-testing-playbook/manual-testing-playbook.md`
 - Expected verdict mode: GREEN when current tests and source anchors agree

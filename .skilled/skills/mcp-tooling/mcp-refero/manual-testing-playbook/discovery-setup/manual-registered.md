@@ -1,7 +1,7 @@
 ---
 title: "MANUAL-001 -- Manual Verified Read-Only"
 description: "This scenario validates wiring verification for `MANUAL-001`. It focuses on confirming the refero manual is verified present in .utcp_config.json strictly read-only, with the plan and auth gates surfaced and nothing edited."
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # MANUAL-001 -- Manual Verified Read-Only
@@ -67,7 +67,7 @@ If the manual is absent, that absence is the scenario result, not a blocker: the
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| `../../references/feature-catalog.md` | Capability inventory this wiring unblocks |
+| `../../references/feature-catalog/feature-catalog.md` | Capability inventory this wiring unblocks |
 
 ### Implementation And Test Anchors
 

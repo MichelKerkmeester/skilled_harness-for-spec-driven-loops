@@ -13,7 +13,7 @@ stage: routing
 expected_workflow_mode: system-skilled-advisor
 expected_leaf_resources:
   - workflow_mode: system-skilled-advisor
-    leaf_resource_id: references/feature-catalog-cli-surface-advisor-status.md
+    leaf_resource_id: references/feature-catalog/cli-surface.md
 ---
 
 # NC-006 Advisor Status and Rebuild Separation

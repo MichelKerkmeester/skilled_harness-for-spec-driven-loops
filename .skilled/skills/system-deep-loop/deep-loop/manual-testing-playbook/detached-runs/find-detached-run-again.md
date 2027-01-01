@@ -1,7 +1,7 @@
 ---
 title: "DLM-039 -- Find a detached run again from its note line"
 description: "This scenario validates that a new shell finds a living detached run from the note line alone and reads the same pid and start token."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # DLM-039 -- Find a detached run again from its note line
@@ -137,7 +137,7 @@ Capture the full command transcript, the note line, the collect command output, 
 | File | Role |
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page, review protocol and orchestration guide |
-| [Detached run command](../../references/feature-catalog.md#detached-run-command) | Feature-catalog entry for the detached run command |
+| [Detached run command](../../references/feature-catalog/feature-catalog.md#detached-run-command) | Feature-catalog entry for the detached run command |
 
 ### Implementation And Test Anchors
 

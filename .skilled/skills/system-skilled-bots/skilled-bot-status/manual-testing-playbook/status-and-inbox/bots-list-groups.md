@@ -1,7 +1,7 @@
 ---
 title: BOT-219 -- bots list shows every bot once in its most urgent group
 description: This scenario validates status and the inbox for `BOT-219`. It focuses on `bots list` placing every bot once in its most urgent group and on its `--json` and `--state` reads.
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # BOT-219 -- bots list shows every bot once in its most urgent group
@@ -122,7 +122,7 @@ The three run exits and the parked item id and the text list and the JSON summar
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `status-and-inbox/bots-list-groups.md` | Canonical per-feature execution contract |
-| [Bot list and timeline](../../references/feature-catalog-status.md#bot-list-and-timeline) | Feature-catalog source describing the implementation contract |
+| [Bot list and timeline](../../references/feature-catalog/status.md#bot-list-and-timeline) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

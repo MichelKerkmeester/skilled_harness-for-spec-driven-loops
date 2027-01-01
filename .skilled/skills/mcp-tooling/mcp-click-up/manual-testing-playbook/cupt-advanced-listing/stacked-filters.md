@@ -1,7 +1,7 @@
 ---
 title: "CU-016 -- Stacked Filters — AND logic for --tag"
 description: "This scenario validates Stacked Filters — AND logic for --tag for `CU-016`. Objective: Verify stacking two --tag flags returns only tasks with BOTH tags."
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # CU-016 -- Stacked Filters — AND logic for --tag
@@ -50,7 +50,7 @@ PRE: Create or find tasks in ClickUp with both tags.
 | File | Role |
 |------|------|
 | [`manual-testing-playbook.md`](../../manual-testing-playbook/manual-testing-playbook.md) | Root directory and scenario summary |
-| [Stacked filters](../../references/feature-catalog-cupt-task-listing.md#stacked-filters) | Feature catalog source |
+| [Stacked filters](../../references/feature-catalog/cupt-tasks.md#stacked-filters) | Feature catalog source |
 
 ### Implementation And Test Anchors
 

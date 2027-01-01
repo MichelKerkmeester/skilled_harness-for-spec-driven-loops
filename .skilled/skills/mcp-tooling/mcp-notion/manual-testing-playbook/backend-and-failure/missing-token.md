@@ -2,7 +2,7 @@
 title: "FAIL-001 -- Missing Token"
 description: "This scenario validates that calling retrieve-bot-user with no Notion token configured fails with a named-credential error, not a generic crash."
 stage: routing
-version: 0.1.1.0
+version: 0.1.2.0
 ---
 
 # FAIL-001 -- Missing Token
@@ -85,7 +85,7 @@ Cleanup: restore `notion_NOTION_TOKEN` to a valid value before any other scenari
 | File | Role |
 |---|---|
 | [`../manual-testing-playbook.md`](../manual-testing-playbook.md) | Root MCP policy, wave order (last wave, token-perturbing), and result-persistence contract |
-| [`../../references/feature-catalog.md`](../../references/feature-catalog.md) | Root catalog, section 2 Backend selection (auth prerequisite) |
+| [`../../references/feature-catalog/feature-catalog.md`](../../references/feature-catalog/feature-catalog.md) | Root catalog, section 2 Backend selection (auth prerequisite) |
 
 ### Implementation And Test Anchors
 

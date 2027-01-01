@@ -1,7 +1,7 @@
 ---
 title: "AGB-005 -- Sessions and kept login"
 description: "This scenario validates sessions and kept login for `AGB-005`. Keep login state in a profile folder across a close and a new session and inspect the live session."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # AGB-005 -- Sessions and kept login
@@ -88,7 +88,7 @@ Both storage and cookie reads, the session info JSON and the two close results. 
 |---|---|
 | `.skilled/skills/mcp-browser-use/mcp-agent-browser/references/cli-reference.md` | Session, profile and restore options |
 | `.skilled/skills/mcp-browser-use/mcp-agent-browser/scripts/agent-browser.sh` | Sets the namespace and blocks variables that change the browser |
-| `.skilled/skills/mcp-browser-use/mcp-agent-browser/references/feature-catalog-sessions-and-tabs.md#sessions-and-kept-login` | Feature catalog entry: Sessions and kept login |
+| `.skilled/skills/mcp-browser-use/mcp-agent-browser/references/feature-catalog/features.md#sessions-and-kept-login` | Feature catalog entry: Sessions and kept login |
 
 ---
 

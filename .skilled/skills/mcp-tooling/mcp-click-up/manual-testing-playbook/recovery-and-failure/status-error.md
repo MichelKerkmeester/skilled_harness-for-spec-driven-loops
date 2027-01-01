@@ -1,7 +1,7 @@
 ---
 title: "FAIL-003 -- Status Resolution Error"
 description: "This scenario validates Status Resolution Error for `FAIL-003`. Objective: Verify cupt provides a clear error when a list has no closed status defined."
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # FAIL-003 -- Status Resolution Error
@@ -50,7 +50,7 @@ Verify cupt provides a clear error when a list has no closed status defined is r
 | File | Role |
 |------|------|
 | [`manual-testing-playbook.md`](../../manual-testing-playbook/manual-testing-playbook.md) | Root directory and scenario summary |
-| [Status schema by task](../../references/feature-catalog-cupt-task-details.md#status-schema-by-task) | Feature catalog source |
+| [Status schema by task](../../references/feature-catalog/cupt-tasks.md#status-schema-by-task) | Feature catalog source |
 
 ### Implementation And Test Anchors
 

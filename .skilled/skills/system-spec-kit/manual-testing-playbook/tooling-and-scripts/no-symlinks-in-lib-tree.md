@@ -1,7 +1,7 @@
 ---
 title: "152 -- No symlinks in lib/ tree"
 description: "This scenario validates the no-symlinks policy by confirming zero symlinks exist under runtime/lib/. It enforces the ARCHITECTURE.md 'No Symlinks in lib/ Tree' policy."
-version: 1.6.1.0
+version: 1.6.2.0
 id: tooling-and-scripts-no-symlinks-in-lib-tree
 expected_workflow_mode: UNKNOWN
 expected_leaf_resources: []
@@ -78,7 +78,7 @@ Identify symlink -> determine if intentional -> replace with canonical import pa
 
 ## 4. SOURCE FILES
 - Root playbook: [manual-testing-playbook.md](../../manual-testing-playbook/manual-testing-playbook.md)
-- Feature catalog: [Architecture boundary enforcement](../../references/feature-catalog-tooling-and-scripts-code-guards.md#architecture-boundary-enforcement)
+- Feature catalog: [Architecture boundary enforcement](../../references/feature-catalog/code-guards.md#architecture-boundary-enforcement)
 - Policy: [ARCHITECTURE.md](../../ARCHITECTURE.md) -- "No Symlinks in lib/ Tree" subsection
 
 Provenance: manual only - find runtime/lib -type l

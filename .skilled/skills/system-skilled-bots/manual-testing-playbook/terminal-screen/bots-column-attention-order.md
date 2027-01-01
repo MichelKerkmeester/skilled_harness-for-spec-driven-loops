@@ -1,7 +1,7 @@
 ---
 title: "BOT-101 -- The bots list puts the bot that needs you first, and a click or Alt+J and Alt+K switch bots"
 description: "This scenario proves that the bots list draws a bot with a waiting question above a bot whose name sorts first, that `Alt+J` and `Alt+K` step through that order, wrapping, and that a click picks a bot line in the open list and a click on the picked line switches the conversation to that bot and closes the list."
-version: 1.0.16.0
+version: 1.0.17.0
 ---
 
 # BOT-101 -- The bots list puts the bot that needs you first, and a click or Alt+J and Alt+K switch bots
@@ -146,7 +146,7 @@ Copy the frame of each turn with the bots list open, and the page after the list
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `terminal-screen/bots-column-attention-order.md` | Canonical per-feature execution contract |
-| [Terminal screen](../../references/feature-catalog-terminal-screen.md#terminal-screen) | Feature-catalog source describing the implementation contract |
+| [Terminal screen](../../references/feature-catalog/terminal-screen.md#terminal-screen) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

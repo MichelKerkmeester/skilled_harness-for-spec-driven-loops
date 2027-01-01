@@ -7,7 +7,7 @@ trigger_phrases:
   - "advisor_validate troubleshooting"
 importance_tier: "normal"
 contextType: "research"
-version: 0.8.7.0
+version: 0.8.8.0
 ---
 
 # Validation Baselines + Troubleshooting
@@ -156,6 +156,6 @@ Drift signal: cache-hit > 15 ms or uncached > 25 ms. Likely causes are SQLite co
 - [`lane-weight-tuning.md`](./lane-weight-tuning.md), when plus how to change lane weights
 - [`advisor-scorer.md`](./advisor-scorer.md), scorer mechanics that the validate slices probe
 - [`freshness-contract.md`](../runtime/freshness-contract.md), trust state affects validate outcomes
-- `references/feature-catalog.md` §1, canonical baseline source
+- `references/feature-catalog/feature-catalog.md` §1, canonical baseline source
 - `runtime/handlers/advisor-validate.ts`, handler implementation
 - `runtime/bench/`, latency benchmark harnesses

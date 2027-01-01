@@ -1,7 +1,7 @@
 ---
 title: "BOT-081 -- A failed chat send draws the failed turn's closing line and the notice row, and the resend lands the reply"
 description: "This scenario proves that a chat send whose executor prints `partial output` to stderr and exits 1 draws the failed turn's closing line ` ✻ Turn failed after <n>s (<hh:mm>) · /ask why for the reason` in place of the failed message, puts the send's exit line beside `Enter sends it again` on the notice row above the blank row over the composer's top rule, keeps the sent line in the draft and in the history, so a `Ctrl+U` clear followed by `Up` brings it back, and that the resend against a succeeding stand-in lands the plain reply ` ● The report is ready.` while the file after exit holds four messages with the failed reply and the good reply both kept."
-version: 1.0.22.0
+version: 1.0.23.0
 ---
 
 # BOT-081 -- A failed chat send draws the failed turn's closing line and the notice row, and the resend lands the reply
@@ -256,7 +256,7 @@ Copy the first landed frame with the composer row. Copy the frame that catches t
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `conversations/chat-failed-send.md` | Canonical per-feature execution contract |
-| [Bot conversations](../../skilled-bot-execution/references/feature-catalog-conversations.md#bot-conversations) | Feature-catalog source describing the implementation contract |
+| [Bot conversations](../../skilled-bot-execution/references/feature-catalog/conversations-and-memory.md#bot-conversations) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

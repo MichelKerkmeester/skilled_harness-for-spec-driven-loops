@@ -285,23 +285,17 @@ def _detect_document_type_with_source(file_path: str, content: str, rules: Dict[
         # holds run results, not scenarios, so it never takes a playbook type.
         if 'z_benchmark' not in portable_path.parts and portable_path.parent.parent.name in PLAYBOOK_DIR_NAMES:
             return 'playbook_feature', 'rule'
-    # Per-feature catalog leaves sit one level below the catalog root
-    # (feature-catalog/<category>/<feature>.md). These carry the Validation And Tests
-    # table whose Type taxonomy and placeholder rows the generic readme path misses.
-    # Classify by structural position rather than an ordinal folder-name prefix; the
-    # root index file (whose parent IS the feature_catalog dir) stays excluded.
-    if any(f'/{name}/' in path_lower or f'\\{name}\\' in path_lower for name in CATALOG_DIR_NAMES):
-        if portable_path.parent.parent.name in CATALOG_DIR_NAMES:
-            return 'feature_catalog', 'rule'
-    # A converted catalog keeps its files directly in references/ with no folder of
-    # its own. The root index (references/feature-catalog.md) stays a readme; a
-    # category or pinned file (references/feature-catalog-*.md) is a feature_catalog.
-    # Other references files keep their own type.
-    if portable_path.parent.name == 'references':
-        stem = portable_path.name.casefold()
-        if stem == 'feature-catalog.md':
-            return 'readme', 'rule'
-        if stem.startswith('feature-catalog-') and stem.endswith('.md'):
+    # A catalog folder holds its root index and the category files beside it. Category
+    # files, and per-feature files one level deeper in the older layout, carry the
+    # Validation And Tests table whose Type taxonomy and placeholder rows the generic
+    # readme path misses. The root index is a readme.
+    if portable_path.suffix == '.md':
+        if portable_path.parent.name in CATALOG_DIR_NAMES:
+            if portable_path.name == 'feature-catalog.md':
+                return 'readme', 'rule'
+            if portable_path.name != 'readme.md':
+                return 'feature_catalog', 'rule'
+        elif portable_path.parent.parent.name in CATALOG_DIR_NAMES:
             return 'feature_catalog', 'rule'
     # A README inside a commands folder uses the .markdown extension so OpenCode does
     # not register it as a command, and the commands-folder rule would misread it.

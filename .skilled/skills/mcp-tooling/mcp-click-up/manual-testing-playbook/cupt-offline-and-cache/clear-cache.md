@@ -1,7 +1,7 @@
 ---
 title: "CU-031 -- Clear Cache"
 description: "This scenario validates Clear Cache for `CU-031`. Objective: Verify `cupt config --clear-cache` removes cached data, forcing fresh API fetch."
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # CU-031 -- Clear Cache
@@ -50,7 +50,7 @@ Verify `cupt config --clear-cache` removes cached data, forcing fresh API fetch 
 | File | Role |
 |------|------|
 | [`manual-testing-playbook.md`](../../manual-testing-playbook/manual-testing-playbook.md) | Root directory and scenario summary |
-| [Clear cache](../../references/feature-catalog-cupt-authentication.md#clear-cache) | Feature catalog source |
+| [Clear cache](../../references/feature-catalog/cupt-setup-and-time.md#clear-cache) | Feature catalog source |
 
 ### Implementation And Test Anchors
 

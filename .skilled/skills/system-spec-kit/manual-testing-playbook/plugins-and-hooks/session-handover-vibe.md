@@ -7,7 +7,7 @@ trigger_phrases:
   - "skilled-loop vibe handover"
   - "Vibe automatic relaunch tier"
   - "Vibe handover withdraw"
-version: 1.0.10.0
+version: 1.0.11.0
 id: session-handover-vibe
 expected_workflow_mode: UNKNOWN
 expected_leaf_resources: []
@@ -215,7 +215,7 @@ Evidence: the filtered log, the pane text, the wrapper line and the note status.
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root index and execution verdict rules. |
-| `../../references/feature-catalog-context-preservation-session-handover.md` | Shared handoff implementation and runtime coverage. |
+| `../../references/feature-catalog/session-handover.md` | Shared handoff implementation and runtime coverage. |
 | `../../../../hooks/session-handover/runtime-behavior.md` | Runtime adapter matrix, launch syntax and the automatic tier. |
 | `../../../system-cli-orchestration/cli-mistral-vibe/manual-testing-playbook/hook-scenarios/relaunch-automatic-tier.md` | The Vibe package scenario for the same tier. |
 
@@ -245,6 +245,6 @@ Provenance: .skilled/hooks/session-handover/tests/vibe-adapters.test.cjs
 - Feature file path: `plugins-and-hooks/session-handover-vibe.md`
 
 Related references:
-- [Session handover feature entry](../../references/feature-catalog-context-preservation-session-handover.md#session-handover-loop)
+- [Session handover feature entry](../../references/feature-catalog/session-handover.md#session-handover-loop)
 - [Codex session handover scenarios](session-handover-command-runtimes.md)
 - [Vibe automatic tier conversation](../../../system-cli-orchestration/cli-mistral-vibe/manual-testing-playbook/hook-scenarios/relaunch-automatic-tier.md)

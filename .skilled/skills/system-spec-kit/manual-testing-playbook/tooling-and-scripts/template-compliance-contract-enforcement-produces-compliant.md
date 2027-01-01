@@ -1,7 +1,7 @@
 ---
 title: "181 -- Template Compliance Contract Enforcement"
 description: "Verify that the 3-layer template compliance system prevents non-compliant spec documents from being created."
-version: 1.6.1.0
+version: 1.6.2.0
 id: tooling-and-scripts-template-compliance-contract-enforcement-produces-compliant
 expected_workflow_mode: system-spec-kit
 expected_leaf_resources:
@@ -65,7 +65,7 @@ Inspect template definitions in `templates/`; verify distributed-governance spec
 
 ## 4. SOURCE FILES
 - Root playbook: [manual-testing-playbook.md](../../manual-testing-playbook/manual-testing-playbook.md)
-- Feature catalog: [tooling-and-scripts/](../../references/feature-catalog.md#tooling-and-scripts)
+- Feature catalog: [tooling-and-scripts/](../../references/feature-catalog/feature-catalog.md#tooling-and-scripts)
 
 Provenance: manual only - bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh --strict <spec-folder>
 

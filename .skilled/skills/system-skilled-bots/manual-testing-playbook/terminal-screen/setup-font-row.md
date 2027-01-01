@@ -1,7 +1,7 @@
 ---
 title: "BOT-189 -- The setup check names JetBrainsMono Nerd Font and offers its install only after a yes"
 description: "This scenario proves that bots setup --check --json carries a font row that passes when a JetBrainsMono Nerd Font file is in the home font folder, reads missing with the brew cask command otherwise, and that a setup without a TTY shows that command and installs nothing."
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # BOT-189 -- The setup check names JetBrainsMono Nerd Font and offers its install only after a yes
@@ -121,7 +121,7 @@ Keep every line the block printed and `setup.out`.
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `terminal-screen/setup-font-row.md` | Canonical per-feature execution contract |
-| [Terminal screen](../../references/feature-catalog-terminal-screen.md#terminal-screen) | Feature-catalog source describing the implementation contract |
+| [Terminal screen](../../references/feature-catalog/terminal-screen.md#terminal-screen) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

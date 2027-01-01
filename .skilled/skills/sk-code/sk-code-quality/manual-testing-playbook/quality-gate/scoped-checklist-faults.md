@@ -9,7 +9,7 @@ expected_resources:
   - references/quality-config.md
   - scripts/quality-gate.cjs
 catalog_applicable: true
-version: 1.1.6.0
+version: 1.1.7.0
 ---
 
 # CQ-010: A Checklist Row Fault Stays Scoped To The Files Its Declaration Reaches
@@ -181,7 +181,7 @@ Command transcript from steps 1 to 4, the frontmatter block with `expected_inten
 | File | Role |
 | --- | --- |
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| Catalog: [Rule Overrides And Hygiene Policy](../../../references/feature-catalog-quality-gate.md#rule-overrides-and-hygiene-policy) | The feature catalog entry for the checklist row rules and the explain output |
+| Catalog: [Rule Overrides And Hygiene Policy](../../../references/feature-catalog/quality-gate-and-doctor.md#rule-overrides-and-hygiene-policy) | The feature catalog entry for the checklist row rules and the explain output |
 
 ### Implementation And Test Anchors
 

@@ -1,7 +1,7 @@
 ---
 title: "DR-078 -- Live extension of a finished expansive research run"
 description: "This scenario validates `--extend=1` on the live expansive run from `DR-077` for `DR-078`. It focuses on reusing the finished run, the single extended ledger row and the synthesis snapshot without a fresh session."
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # DR-078 -- Live extension of a finished expansive research run
@@ -89,7 +89,7 @@ Check the state log first. A missing `extended` row with a correct config means 
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
 | `live-expansive-research-two-node-frontier.md` | The finished run this scenario extends (`DR-077`) |
 | `extend-completed-research-run.md` | The default-mode extension contract for the same flag |
-| `../../references/feature-catalog-loop-lifecycle.md#completed-run-extension---extend` | Feature-catalog entry for completed-run extension |
+| `../../references/feature-catalog/loop-lifecycle.md#completed-run-extension---extend` | Feature-catalog entry for completed-run extension |
 
 ### Implementation And Test Anchors
 

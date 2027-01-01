@@ -2,7 +2,7 @@
 title: "GAP-004 -- Async-Task Polling"
 description: "This scenario validates polling the direct async-tasks endpoint to completion for a long-running local-backend operation, or documents the named SKIP blocker when no task id is available."
 stage: routing
-version: 0.1.1.0
+version: 0.1.2.0
 ---
 
 # GAP-004 -- Async-Task Polling
@@ -82,7 +82,7 @@ Cleanup: none (read-only polling against an operation triggered outside this sce
 | File | Role |
 |---|---|
 | [`../manual-testing-playbook.md`](../manual-testing-playbook.md) | Root MCP policy and wave order |
-| [Async-task polling](../../references/feature-catalog-api-gap-fills.md#async-task-polling) | Catalog entry for this gap fill |
+| [Async-task polling](../../references/feature-catalog/users-comments-and-gap-fills.md#async-task-polling) | Catalog entry for this gap fill |
 
 ### Implementation And Test Anchors
 

@@ -1,7 +1,7 @@
 ---
 title: "mcp-bladebro"
 description: "Bladebro mode of mcp-browser-use: CLI first with a Code Mode MCP fallback, an owned agent-browser default, operator-gated real-browser lanes and three safety rules."
-version: 1.2.6.0
+version: 1.2.7.0
 ---
 
 # mcp-bladebro
@@ -42,7 +42,7 @@ The packet is authored from upstream documentation pinned to v4.8.2. The install
 - `scripts/install.sh` and `scripts/doctor.sh`: the pinned install wrapper and the read-only doctor, described in `scripts/README.md`.
 - `scripts/auto-update.sh`: the checked update, its way back and its job.
 - `INSTALL-GUIDE.md`: the operator install walk-through.
-- `references/feature-catalog.md`: the current capability inventory, one file per category, linked from the playbook scenarios.
+- `references/feature-catalog/feature-catalog.md`: the current capability inventory, one file per category, linked from the playbook scenarios.
 - `examples/`: runnable example scripts for an isolated agent-browser read, a step plan and read-only attach reads, described in `examples/README.md`.
 - `mcp-servers/`: install pointers for the `bladebro` binary (`bladebro-cli/`) and the built-in MCP server (`bladebro-mcp/`). Nothing is vendored there.
 - `manual-testing-playbook/z_benchmark/`: the live-run reports.

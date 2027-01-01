@@ -1,7 +1,7 @@
 ---
 title: "DLR-036 -- Loop-lock heartbeat hardening"
 description: "Manual validation scenario for Loop-lock heartbeat hardening in the runtime/ skill."
-version: 1.4.2.0
+version: 1.4.3.0
 ---
 
 # DLR-036 -- Loop-lock heartbeat hardening
@@ -36,7 +36,7 @@ Deep-loop runtime features are shared by multiple workflow modes. Manual validat
 
 - Working directory is repository root.
 - `runtime/` source tree is present.
-- Feature catalog entry exists at `references/feature-catalog-state-safety.md#loop-lock-heartbeat-hardening`.
+- Feature catalog entry exists at `references/feature-catalog/state-and-lifecycle.md#loop-lock-heartbeat-hardening`.
 
 ### Prompt
 
@@ -90,7 +90,7 @@ Loop-lock heartbeat hardening matches the documented current reality, the source
 
 - Group: State safety
 - Playbook ID: DLR-036
-- Feature catalog entry: `references/feature-catalog-state-safety.md#loop-lock-heartbeat-hardening`
+- Feature catalog entry: `references/feature-catalog/state-and-lifecycle.md#loop-lock-heartbeat-hardening`
 - Scenario file path: `manual-testing-playbook/state-safety/loop-lock-heartbeat-hardening.md`
 - Canonical root source: `manual-testing-playbook/manual-testing-playbook.md`
 - Source phase: `specs/system-deep-loop/z_archive/024-deep-loop-improved/002-deep-loop-runtime/007-loop-lock-heartbeat-hardening`

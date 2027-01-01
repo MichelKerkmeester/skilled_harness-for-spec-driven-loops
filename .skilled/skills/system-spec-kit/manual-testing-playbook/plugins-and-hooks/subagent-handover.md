@@ -4,7 +4,7 @@ description: "This scenario checks that a nearly full sub-agent returns a note a
 trigger_phrases:
   - "sub-agent handover"
   - "subagent handover scenario"
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # subagent-handover -- Sub-agent handover
@@ -99,7 +99,7 @@ Keep the suite summary, the live answer, the four `code-` lines and the request 
 | File | Role |
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root playbook and scenario index |
-| [session-handover-loop](../../references/feature-catalog-context-preservation-session-handover.md#session-handover-loop) | Feature contract for the handover |
+| [session-handover-loop](../../references/feature-catalog/session-handover.md#session-handover-loop) | Feature contract for the handover |
 
 ### Implementation And Test Anchors
 

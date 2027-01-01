@@ -1,7 +1,7 @@
 ---
 title: "BOT-230 -- Whole job path on the stand-ins"
 description: "This scenario validates the whole cloud job path for `BOT-230`. It focuses on setup, start, list, show, fetch and remove on the stand-ins."
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # BOT-230 -- Whole job path on the stand-ins
@@ -149,7 +149,7 @@ The full block output with every `exit=` line. The started line with its session
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `cloud-work/whole-job-path-on-stand-ins.md` | Canonical per-feature execution contract |
-| [Cloud agent work](../../references/feature-catalog-cloud.md#cloud-agent-work) | Cloud agent work catalog entry |
+| [Cloud agent work](../../references/feature-catalog/cloud.md#cloud-agent-work) | Cloud agent work catalog entry |
 
 ### Implementation And Test Anchors
 

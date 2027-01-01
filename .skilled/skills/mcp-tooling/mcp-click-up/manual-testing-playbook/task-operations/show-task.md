@@ -1,7 +1,7 @@
 ---
 title: "CU-017 -- Show Task — cupt show --json"
 description: "This scenario validates Show Task — cupt show --json for `CU-017`. Objective: Verify `cupt show TASK_ID --json` returns a complete task object."
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # CU-017 -- Show Task — cupt show --json
@@ -50,7 +50,7 @@ Verify `cupt show TASK_ID --json` returns a complete task object is required for
 | File | Role |
 |------|------|
 | [`manual-testing-playbook.md`](../../manual-testing-playbook/manual-testing-playbook.md) | Root directory and scenario summary |
-| [Show task](../../references/feature-catalog-cupt-task-details.md#show-task) | Feature catalog source |
+| [Show task](../../references/feature-catalog/cupt-tasks.md#show-task) | Feature catalog source |
 
 ### Implementation And Test Anchors
 

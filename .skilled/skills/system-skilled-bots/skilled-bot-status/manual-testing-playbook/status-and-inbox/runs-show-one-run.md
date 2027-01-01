@@ -1,7 +1,7 @@
 ---
 title: "BOT-150 -- bots runs show prints what one run did, its answer included"
 description: "This scenario validates run control and recovery for `BOT-150`. It focuses on `bots runs show <run-id> [--json] [--all]` printing a run's exit, delivery, kept worktree and redacted answer, staying within the checkout's repository, and being refused inside a bot run."
-version: 1.0.9.0
+version: 1.0.10.0
 ---
 
 # BOT-150 -- bots runs show prints what one run did, its answer included
@@ -128,7 +128,7 @@ The run line, the text form with exit, the JSON line and the unknown id with exi
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `status-and-inbox/runs-show-one-run.md` | Canonical per-feature execution contract |
-| [Run control and recovery](../../../skilled-bot-execution/references/feature-catalog-runs-control-and-results.md#run-control-and-recovery) | Feature-catalog source describing the implementation contract |
+| [Run control and recovery](../../../skilled-bot-execution/references/feature-catalog/run-control-and-results.md#run-control-and-recovery) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

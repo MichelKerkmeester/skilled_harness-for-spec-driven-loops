@@ -231,23 +231,18 @@
   },
   {
     "workflowMode": "sk-git",
-    "leafResourceId": "references/feature-catalog-remote-platform-integration.md",
-    "diskPath": "references/feature-catalog-remote-platform-integration.md"
+    "leafResourceId": "references/feature-catalog/feature-catalog.md",
+    "diskPath": "references/feature-catalog/feature-catalog.md"
   },
   {
     "workflowMode": "sk-git",
-    "leafResourceId": "references/feature-catalog-session-lifecycle.md",
-    "diskPath": "references/feature-catalog-session-lifecycle.md"
+    "leafResourceId": "references/feature-catalog/sessions-and-worktrees.md",
+    "diskPath": "references/feature-catalog/sessions-and-worktrees.md"
   },
   {
     "workflowMode": "sk-git",
-    "leafResourceId": "references/feature-catalog-workflow-playbooks.md",
-    "diskPath": "references/feature-catalog-workflow-playbooks.md"
-  },
-  {
-    "workflowMode": "sk-git",
-    "leafResourceId": "references/feature-catalog-worktree-naming.md",
-    "diskPath": "references/feature-catalog-worktree-naming.md"
+    "leafResourceId": "references/feature-catalog/workflows-and-remotes.md",
+    "diskPath": "references/feature-catalog/workflows-and-remotes.md"
   },
   {
     "workflowMode": "sk-git",

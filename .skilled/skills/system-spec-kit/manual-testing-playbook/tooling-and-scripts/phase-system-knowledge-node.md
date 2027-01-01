@@ -1,7 +1,7 @@
 ---
 title: "236 -- Phase-System Knowledge Node"
 description: "This scenario validates phase-system knowledge node for `236`. It focuses on confirming the documented phase workflow aligns with the executable phase creation and recursive validation surfaces."
-version: 1.6.1.0
+version: 1.6.2.0
 id: tooling-and-scripts-phase-system-knowledge-node
 expected_workflow_mode: system-spec-kit
 expected_leaf_resources:
@@ -64,7 +64,7 @@ Test transcript, recursive validation output, and direct rule output
 
 ## 4. SOURCE FILES
 - Root playbook: [manual-testing-playbook.md](../../manual-testing-playbook/manual-testing-playbook.md)
-- Feature catalog: [Phase-system knowledge node](../../references/feature-catalog-tooling-and-scripts-lifecycle-and-decisions.md#phase-system-knowledge-node)
+- Feature catalog: [Phase-system knowledge node](../../references/feature-catalog/lifecycle-and-decisions.md#phase-system-knowledge-node)
 
 Provenance: manual only - bash .skilled/skills/system-spec-kit/runtime/cli/tests/test-phase-system.sh
 

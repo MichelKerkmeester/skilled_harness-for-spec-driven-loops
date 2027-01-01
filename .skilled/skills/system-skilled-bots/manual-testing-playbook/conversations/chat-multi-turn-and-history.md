@@ -1,7 +1,7 @@
 ---
 title: "BOT-082 -- Several chat turns, the history walk and the clear that keeps its line"
 description: "This scenario proves that three sends stack six messages that fill the 18-row window, that a fourth edited send brings the earlier marker `↑ <n> lines above · PgUp` to the window's first row, that Up in the empty composer recalls `three` then `two` and Down returns to `three`, that an edited recall sends as the new turn `three again`, that Ctrl+U clears a typed draft and the history keeps it as its newest line for Up to bring back, that a Ctrl+J draft of two lines sends as one turn with its line feeds kept and lands under the marker `↑ <n> lines above · PgUp`, that one PgUp from that window reaches the top of the conversation over two blank rows, and that the read after exit counts ten messages with the two-line text stored whole."
-version: 1.0.23.0
+version: 1.0.24.0
 ---
 
 # BOT-082 -- Several chat turns, the history walk and the clear that keeps its line
@@ -301,7 +301,7 @@ Copy the first landed frame with the composer row. Copy the frame after the thir
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `conversations/chat-multi-turn-and-history.md` | Canonical per-feature execution contract |
-| [Bot conversations](../../skilled-bot-execution/references/feature-catalog-conversations.md#bot-conversations) | Feature-catalog source describing the implementation contract |
+| [Bot conversations](../../skilled-bot-execution/references/feature-catalog/conversations-and-memory.md#bot-conversations) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

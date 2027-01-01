@@ -1,7 +1,7 @@
 ---
 title: "DLR-031 -- Atomic-state integrity helpers"
 description: "Manual validation scenario for Atomic-state integrity helpers in the runtime/ skill."
-version: 1.4.2.0
+version: 1.4.3.0
 ---
 
 # DLR-031 -- Atomic-state integrity helpers
@@ -36,7 +36,7 @@ Deep-loop runtime features are shared by multiple workflow modes. Manual validat
 
 - Working directory is repository root.
 - `runtime/` source tree is present.
-- Feature catalog entry exists at `references/feature-catalog-state-safety.md#atomic-state-integrity-helpers`.
+- Feature catalog entry exists at `references/feature-catalog/state-and-lifecycle.md#atomic-state-integrity-helpers`.
 
 ### Prompt
 
@@ -117,7 +117,7 @@ Atomic-state integrity helpers matches the documented current reality, the sourc
 
 - Group: State safety
 - Playbook ID: DLR-031
-- Feature catalog entry: `references/feature-catalog-state-safety.md#atomic-state-integrity-helpers`
+- Feature catalog entry: `references/feature-catalog/state-and-lifecycle.md#atomic-state-integrity-helpers`
 - Scenario file path: `manual-testing-playbook/state-safety/atomic-state-integrity-helpers.md`
 - Canonical root source: `manual-testing-playbook/manual-testing-playbook.md`
 - Source phase: `specs/system-deep-loop/z_archive/024-deep-loop-improved/002-deep-loop-runtime/002-atomic-state-integrity-helpers`

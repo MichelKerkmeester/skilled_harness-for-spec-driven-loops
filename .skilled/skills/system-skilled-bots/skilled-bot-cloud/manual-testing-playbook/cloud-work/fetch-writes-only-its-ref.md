@@ -1,7 +1,7 @@
 ---
 title: BOT-215 -- Fetch writes only its ref
 description: This scenario validates cloud fetch for `BOT-215`. It focuses on a fetch that writes only `refs/cloud/<job>` and a job with no commits that exits 0.
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # BOT-215 -- Fetch writes only its ref
@@ -118,7 +118,7 @@ The head and status and branch reads before and after the fetch. Both fetch outp
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `cloud-work/fetch-writes-only-its-ref.md` | Canonical per-feature execution contract |
-| [Fetch and remove](../../references/feature-catalog-cloud.md#fetch-and-remove) | Feature-catalog source for fetch and removal |
+| [Fetch and remove](../../references/feature-catalog/cloud.md#fetch-and-remove) | Feature-catalog source for fetch and removal |
 
 ### Implementation And Test Anchors
 

@@ -1,7 +1,7 @@
 ---
 title: "BOT-202 -- The short help names the daily verbs and help all names every verb"
 description: "This scenario validates the CLI help for `BOT-202`. It focuses on `bots --help` fitting in 40 lines with the daily verbs, `bots help all` naming every verb, and an unknown verb answered with the short help."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # BOT-202 -- The short help names the daily verbs and help all names every verb
@@ -84,7 +84,7 @@ The short help, its line count, the full-help lines for the four verbs and the r
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `foundations/short-help-and-help-all.md` | Canonical per-feature execution contract |
-| [CLI short help and verb aliases](../../references/feature-catalog-foundations.md#cli-short-help-and-verb-aliases) | Feature-catalog source describing the implementation contract |
+| [CLI short help and verb aliases](../../references/feature-catalog/foundations.md#cli-short-help-and-verb-aliases) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

@@ -1,7 +1,7 @@
 ---
 title: "DLM-008 -- State log must be a regular file"
 description: "This scenario validates the regular-file guard for a symlinked loop-state.jsonl and a directory at the same path."
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # DLM-008 -- State log must be a regular file
@@ -123,7 +123,7 @@ Capture the full command transcript, both JSON lines, the two exit statuses, the
 | File | Role |
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page, review protocol and orchestration guide |
-| [Loop Mode (/deep:loop)](../../../references/feature-catalog-deep-loop-mode-classification.md#loop-mode-deeploop) | Hub feature-catalog entry for the loop mode |
+| [Loop Mode (/deep:loop)](../../../references/feature-catalog/mode-classification.md#loop-mode-deeploop) | Hub feature-catalog entry for the loop mode |
 
 ### Implementation And Test Anchors
 

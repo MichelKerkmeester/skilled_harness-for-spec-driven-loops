@@ -8,7 +8,7 @@ trigger_phrases:
   - "notion mcp setup"
 importance_tier: "supporting"
 contextType: "reference"
-version: 0.1.1.0
+version: 0.1.2.0
 ---
 
 # scripts: Notion MCP Setup and Diagnostics
@@ -47,6 +47,6 @@ Expected result: `doctor.sh` prints a checklist with no red `✗` lines when Nod
 
 ## 4. RELATED RESOURCES
 
-- [`../references/feature-catalog.md`](../references/feature-catalog.md): the full 24-tool + 5-gap capability inventory
+- [`../references/feature-catalog/feature-catalog.md`](../references/feature-catalog/feature-catalog.md): the full 24-tool + 5-gap capability inventory
 - [`../manual-testing-playbook/manual-testing-playbook.md`](../manual-testing-playbook/manual-testing-playbook.md), scratch-safe test scenarios
 - [`../examples/README.md`](../examples/README.md). Code Mode workflow index

@@ -1,7 +1,7 @@
 ---
 title: "466 -- Upgrade-legacy dry run"
 description: "This scenario validates the upgrade-legacy dry run for `466`. It focuses on the failing-packet report, the Downgrades section, the grouped detail, the repository era block and the guarantee that a dry run writes nothing."
-version: 1.0.2.0
+version: 1.0.3.0
 id: tooling-and-scripts-upgrade-legacy-dry-run
 expected_workflow_mode: UNKNOWN
 expected_leaf_resources: []
@@ -123,7 +123,7 @@ If the report names no failing packet, check that the packet's `spec.md` still h
 ## 4. SOURCE FILES
 
 - Root playbook: [manual-testing-playbook.md](../manual-testing-playbook.md)
-- Feature catalog: [Upgrade-legacy Downgrades and grouped detail](../../references/feature-catalog-tooling-and-scripts-repair-and-upgrade.md#upgrade-legacy-downgrades-and-grouped-detail)
+- Feature catalog: [Upgrade-legacy Downgrades and grouped detail](../../references/feature-catalog/repair-and-upgrade.md#upgrade-legacy-downgrades-and-grouped-detail)
 - Implementation: [upgrade-legacy.mjs](../../runtime/cli/spec/upgrade-legacy.mjs)
 
 Provenance: manual only - node .skilled/skills/system-spec-kit/runtime/cli/spec/upgrade-legacy.mjs

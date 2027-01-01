@@ -1,7 +1,7 @@
 ---
 title: "DLR-023 -- Fan-out config schema"
 description: "Validate parseFanoutConfig + expandLineages: unique-label enforcement, collision detection, count expansion, per-entry kind validation reuse, and lineageId byte-identity when absent."
-version: 1.4.1.0
+version: 1.4.2.0
 ---
 
 # DLR-023 -- Fan-out config schema
@@ -90,7 +90,7 @@ salvage, and merge primitives receive malformed lineage descriptors.
 
 - Group: Fan-Out
 - Playbook ID: DLR-023
-- Feature catalog entry: `references/feature-catalog-fanout-pool-and-recovery.md#fan-out-config-schema`
+- Feature catalog entry: `references/feature-catalog/fanout-results-and-recovery.md#fan-out-config-schema`
 - Scenario file path: `manual-testing-playbook/fanout/fanout-config-schema.md`
 - Canonical root source: `manual-testing-playbook/manual-testing-playbook.md`
 - Expected verdict mode: GREEN when 36/36 pass and source anchors agree

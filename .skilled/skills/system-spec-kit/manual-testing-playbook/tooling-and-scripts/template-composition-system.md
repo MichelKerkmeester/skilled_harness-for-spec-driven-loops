@@ -1,7 +1,7 @@
 ---
 title: "244 -- Template Composition System"
 description: "This scenario validates Level-based packet generation and vocabulary invariance for the current template flow."
-version: 1.6.3.0
+version: 1.6.4.0
 id: tooling-and-scripts-template-composition-system
 expected_workflow_mode: system-spec-kit
 expected_leaf_resources:
@@ -242,7 +242,7 @@ Inspect the Level contract resolver, inline gate renderer, scaffolder output, an
 
 ## 4. SOURCE FILES
 - Root playbook: [manual-testing-playbook.md](../../manual-testing-playbook/manual-testing-playbook.md)
-- Feature catalog: [Template composition system](../../references/feature-catalog-tooling-and-scripts-templates-and-frontmatter.md#template-composition-system)
+- Feature catalog: [Template composition system](../../references/feature-catalog/templates-and-frontmatter.md#template-composition-system)
 
 Provenance: manual only - bash .skilled/skills/system-spec-kit/runtime/cli/spec/create.sh --level 1 --path "$TMPDIR/test-1" --name "test-1"
 

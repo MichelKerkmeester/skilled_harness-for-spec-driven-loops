@@ -1,7 +1,7 @@
 ---
 title: "BOT-162 -- A long first message is cut to a short title and a secret never becomes one"
 description: "This scenario proves that a long first message lists as a title of at most 60 characters ending in an ellipsis, that a conversation whose first message holds a value later stored in the vault lists no title, and that a rename holding that value is refused `title-secret`. It also proves the chat loop's opening line shows no such title, and that a list with an unreadable vault answers with every title withheld."
-version: 1.1.8.0
+version: 1.1.9.0
 ---
 
 # BOT-162 -- A long first message is cut to a short title and a secret never becomes one
@@ -151,7 +151,7 @@ The list, the two node lines, the refusal line with its exit and the grep line.
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `bot-identity/chat-title-cut-and-secret-free.md` | Canonical per-feature execution contract |
-| [Bot identity and session titles](../../references/feature-catalog-conversations.md#bot-identity-and-session-titles) | Feature-catalog source describing the implementation contract |
+| [Bot identity and session titles](../../references/feature-catalog/conversations-and-memory.md#bot-identity-and-session-titles) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

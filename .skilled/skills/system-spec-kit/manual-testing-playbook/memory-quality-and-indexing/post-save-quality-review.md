@@ -2,7 +2,7 @@
 title: "155 -- Post-save quality review"
 description: "This scenario validates the POST-SAVE QUALITY REVIEW block a JSON mode save prints, which reports SKIPPED because the save target is the packet folder, and the reviewer's own suite for issue grading."
 audited_post_018: true
-version: 1.7.4.0
+version: 1.7.5.0
 id: memory-quality-and-indexing-post-save-quality-review
 expected_workflow_mode: UNKNOWN
 expected_leaf_resources: []
@@ -81,7 +81,7 @@ A `PASSED` or `ISSUES FOUND` block from step 2 means the save now hands the revi
 
 ## 4. SOURCE FILES
 - Root playbook: [manual-testing-playbook.md](../../manual-testing-playbook/manual-testing-playbook.md)
-- Feature catalog: [Post-save quality review](../../references/feature-catalog-memory-quality-and-indexing.md#post-save-quality-review)
+- Feature catalog: [Post-save quality review](../../references/feature-catalog/memory-lifecycle-and-maintenance.md#post-save-quality-review)
 - Related entry: [tooling-and-scripts/json-mode-hybrid-enrichment.md](../../manual-testing-playbook/tooling-and-scripts/json-mode-hybrid-enrichment.md)
 - Workflow hook: `runtime/cli/core/post-save-review.ts`
 - Save pipeline: `runtime/cli/core/workflow.ts`

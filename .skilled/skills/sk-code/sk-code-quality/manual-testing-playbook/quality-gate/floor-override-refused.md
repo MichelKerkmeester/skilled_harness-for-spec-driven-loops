@@ -9,7 +9,7 @@ expected_resources:
   - references/runner-contract.md
   - scripts/quality-gate.cjs
 catalog_applicable: true
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # CQ-013: A Hard-Floor Rule Cannot Be Overridden Or Disabled
@@ -199,7 +199,7 @@ Command transcript from steps 1 to 5, the frontmatter block with `expected_inten
 | File | Role |
 | --- | --- |
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| Catalog: [Rule Overrides And Hygiene Policy](../../../references/feature-catalog-quality-gate.md#rule-overrides-and-hygiene-policy) | The feature catalog entry for the hard floor and the refused section |
+| Catalog: [Rule Overrides And Hygiene Policy](../../../references/feature-catalog/quality-gate-and-doctor.md#rule-overrides-and-hygiene-policy) | The feature catalog entry for the hard floor and the refused section |
 
 ### Implementation And Test Anchors
 

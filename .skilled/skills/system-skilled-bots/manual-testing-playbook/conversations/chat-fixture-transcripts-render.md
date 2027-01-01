@@ -1,7 +1,7 @@
 ---
 title: "BOT-086 -- The conversation fixtures render their transcript rows as built"
 description: "This scenario proves that each conversation transcript the crate ships as a fixture, seeded one JSON message per line into the world's own state root, draws the rows the built screen draws: markdown as structure with no marker reaching a cell, fenced code coloured per tag with Alt+H putting the colour away, long paragraphs wrapped between words, CJK and emoji holding two cells with no drift in the rows below, the failed and parked turns on their own marks, the redacted reply drawn as text with its token, and a reply with nothing to say drawing `(empty reply)` over the blank rows its own text keeps."
-version: 1.0.17.0
+version: 1.0.18.0
 ---
 
 # BOT-086 -- The conversation fixtures render their transcript rows as built
@@ -653,7 +653,7 @@ Copy the frame each turn names: the markdown fixture's open rows and its rows af
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `conversations/chat-fixture-transcripts-render.md` | Canonical per-feature execution contract |
-| [Bot conversations](../../skilled-bot-execution/references/feature-catalog-conversations.md#bot-conversations) | Feature-catalog source describing the implementation contract |
+| [Bot conversations](../../skilled-bot-execution/references/feature-catalog/conversations-and-memory.md#bot-conversations) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

@@ -8,7 +8,7 @@ trigger_phrases:
   - "advisor daemon"
   - "skill graph"
 importance_tier: "important"
-version: 1.0.15.0
+version: 1.0.16.0
 ---
 
 # Architecture: system-skilled-advisor
@@ -167,6 +167,6 @@ Validation runs at two layers.
 - [README.md](./README.md): Human-facing package overview
 - [SKILL.md](./SKILL.md): Runtime routing and invariants
 - [INSTALL-GUIDE.md](./INSTALL-GUIDE.md): Bootstrap, build and operator checks
-- [references/feature-catalog.md](references/feature-catalog.md): Current feature inventory and per-tool detail
+- [references/feature-catalog/feature-catalog.md](references/feature-catalog/feature-catalog.md): Current feature inventory and per-tool detail
 - [manual-testing-playbook/manual-testing-playbook.md](./manual-testing-playbook/manual-testing-playbook.md): Operator validation scenarios
 - [references/](./references/): Operator references including the hook reference manual

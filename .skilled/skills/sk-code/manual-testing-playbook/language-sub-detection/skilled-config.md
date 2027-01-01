@@ -1,7 +1,7 @@
 ---
 title: "LS-004: SKILLED JSON/JSONC Sub-Detection"
 description: "Verify that within SKILLED surface, JSON/JSONC extensions trigger loading of config/* references."
-version: 1.5.4.0
+version: 1.5.5.0
 ---
 
 # LS-004: SKILLED JSON/JSONC Sub-Detection
@@ -78,7 +78,7 @@ Evidence: `/tmp/skc-LS004-loaded-refs.txt` (loaded-refs transcript).
 - `.skilled/skills/sk-code/shared/references/stack-detection.md` (section 3, the CONFIG row).
 - `.skilled/skills/sk-code/sk-code-skilled/references/config/{style-guide,quality-standards,quick-reference}.md`.
 
-Catalog: `references/feature-catalog.md#two-axis-registry-driven-routing`, the entry that names `ROUTER.md` as the owner of the stage-two resource maps the language overlay lives in.
+Catalog: `references/feature-catalog/feature-catalog.md#two-axis-registry-driven-routing`, the entry that names `ROUTER.md` as the owner of the stage-two resource maps the language overlay lives in.
 
 ---
 

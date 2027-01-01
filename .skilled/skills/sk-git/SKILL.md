@@ -3,7 +3,7 @@ name: sk-git
 description: "Git: numbered worktrees, conventional commits, PRs, merge/rebase, and finish; single-skill workflow guidance with no spec."
 allowed-tools: [Read, Bash, mcp__code_mode__call_tool_chain]
 argument-hint: "[worktree|commit|finish]"
-version: 1.11.23.0
+version: 1.11.24.0
 ---
 
 <!-- Keywords: git-workflow, git-worktree, create-worktree, numbered-worktree, restructure-worktrees, worktree-prefix, wt-branch, worktree-branch, branch-naming-allocator, skilled-branch, branch, commit, conventional-commits, pull-request, PR, merge, rebase, finish-work, integrate-changes, commit-hygiene, workspace-isolation, version-control, github, issues, pr-review, gitkraken, gitlens, gitlens-launchpad, gitlens-commit-composer, cross-platform-pr, multi-provider-issue -->
@@ -463,6 +463,6 @@ Validate the structure from the repository root with `node .skilled/skills/sk-do
 
 ### Feature Catalog
 
-A companion `references/feature-catalog.md` lists every sk-git capability with its entry point and source files.
+A companion `references/feature-catalog/feature-catalog.md` lists every sk-git capability with its entry point and source files.
 
 Related: `system-spec-kit` (packet recovery, continuity), `sk-doc` (PR, release, documentation quality).

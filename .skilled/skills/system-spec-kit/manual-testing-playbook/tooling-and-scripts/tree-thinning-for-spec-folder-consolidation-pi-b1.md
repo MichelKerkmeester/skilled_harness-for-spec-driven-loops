@@ -1,7 +1,7 @@
 ---
 title: "061 -- Tree thinning for spec folder consolidation (PI-B1)"
 description: "This scenario validates Tree thinning for spec folder consolidation (PI-B1) for `061`. It focuses on Confirm small-file merge thinning."
-version: 1.6.1.0
+version: 1.6.2.0
 id: tooling-and-scripts-tree-thinning-for-spec-folder-consolidation-pi-b1
 expected_workflow_mode: UNKNOWN
 expected_leaf_resources: []
@@ -226,7 +226,7 @@ Verify file size thresholds; inspect per-parent merge caps; check overflow promo
 
 ## 4. SOURCE FILES
 - Root playbook: [manual-testing-playbook.md](../../manual-testing-playbook/manual-testing-playbook.md)
-- Feature catalog: [Tree thinning for spec folder consolidation](../../references/feature-catalog-tooling-and-scripts-session-input.md#tree-thinning-for-spec-folder-consolidation)
+- Feature catalog: [Tree thinning for spec folder consolidation](../../references/feature-catalog/session-input.md#tree-thinning-for-spec-folder-consolidation)
 
 Provenance: manual only - run the scenario prompt: Validate Tree thinning for spec folder consolidation (PI-B1) against the documented validation surface and report cited pass/fail evidence.
 

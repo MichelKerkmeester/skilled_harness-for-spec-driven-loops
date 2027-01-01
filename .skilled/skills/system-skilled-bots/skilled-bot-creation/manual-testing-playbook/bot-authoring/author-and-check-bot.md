@@ -1,7 +1,7 @@
 ---
 title: "BOT-009 -- New bot from the template passes the definition checker"
 description: "This scenario validates bot authoring for `BOT-009`. It focuses on the shipped template failing the checker as written and passing once its id and isolation are filled in."
-version: 1.0.8.0
+version: 1.0.9.0
 ---
 
 # BOT-009 -- New bot from the template passes the definition checker
@@ -98,7 +98,7 @@ The full output of both checker runs with their `exit=` lines, and the two lines
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `bot-authoring/author-and-check-bot.md` | Canonical per-feature execution contract |
-| [BOT.md definition contract](../../references/feature-catalog-definition.md#botmd-definition-contract) | Feature-catalog source describing the implementation contract |
+| [BOT.md definition contract](../../references/feature-catalog/definition.md#botmd-definition-contract) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

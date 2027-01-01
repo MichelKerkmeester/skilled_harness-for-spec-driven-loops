@@ -1,7 +1,7 @@
 ---
 title: "DR-070 -- Frontier admission prunes each proposal with its reason"
 description: "This scenario validates that each failing admission check prunes a leaf proposal with that check's own reason and that only an admitted proposal reaches the research inbox, for `DR-070`."
-version: 1.16.5.0
+version: 1.16.6.0
 ---
 
 # DR-070 -- Frontier admission prunes each proposal with its reason
@@ -98,4 +98,4 @@ Command 1 prints one line per guarded return. Every one of the seven reason stri
 - Playbook ID: DR-070
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `iteration-execution-and-state-discipline/frontier-admission-prunes-with-reasons.md`
-- Feature catalog status: `references/feature-catalog-convergence.md#expansive-depth-mode---depth-modeexpansive` covers the expansive admission step in its Seeding And Admission section.
+- Feature catalog status: `references/feature-catalog/convergence.md#expansive-depth-mode---depth-modeexpansive` covers the expansive admission step in its Seeding And Admission section.

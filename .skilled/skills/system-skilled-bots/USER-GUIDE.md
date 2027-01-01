@@ -6,7 +6,7 @@ trigger_phrases:
   - "how do i use skilled bots"
   - "bots terminal app and messaging clients"
   - "bots loops and workflows"
-version: 1.2.194.0
+version: 1.2.195.0
 ---
 
 # Skilled Bots User Guide
@@ -3370,7 +3370,7 @@ It prints `bots: setup removed` and exits 0. When the record holds no first-run 
 - [skilled-bot-scheduling/SKILL.md](./skilled-bot-scheduling/SKILL.md) installs or removes a schedule and enables, disables, pauses or resumes a bot.
 - [skilled-bot-status/SKILL.md](./skilled-bot-status/SKILL.md) reads installed bots, last runs, deliveries, activity, routines and needs-you items.
 - [skilled-bot-cloud/SKILL.md](./skilled-bot-cloud/SKILL.md) runs a normal task on the server, follows the job and fetches its commits.
-- [references/feature-catalog.md](references/feature-catalog.md) lists every feature with the file that backs it.
+- [references/feature-catalog/feature-catalog.md](references/feature-catalog/feature-catalog.md) lists every feature with the file that backs it.
 - [ARCHITECTURE.md](./ARCHITECTURE.md) is the module map, and [assets/architecture-map.html](./assets/architecture-map.html) is the same map drawn.
 
 From an AI assistant, the five commands `/bots:create`, `/bots:run`, `/bots:schedule`, `/bots:status` and `/bots:cloud` run the five modes for you, and `/doctor:bots` runs the definition check read-only.

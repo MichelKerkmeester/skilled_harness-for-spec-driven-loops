@@ -7,7 +7,7 @@ trigger_phrases:
   - "skill-advisor architectural deferrals"
 importance_tier: "normal"
 contextType: "general"
-version: 0.8.6.0
+version: 0.8.7.0
 ---
 
 # Deferred Decisions (Tier D)
@@ -147,11 +147,11 @@ None. Status quo. If a future sk-doc template revision broadens the canonical st
 
 ### Current state
 
-`references/feature-catalog.md` TOC numbers sections 1-8 sequentially while directory layout uses 01, 02, 03, 04, 06, 07, 08 (gap at 05). Section 5 (SCORER FUSION) in the TOC maps to directory `scorer-fusion`, section 6 (COMMAND SURFACE) maps to `cli-surface`, creating a mismatch.
+`references/feature-catalog/feature-catalog.md` TOC numbers sections 1-8 sequentially while directory layout uses 01, 02, 03, 04, 06, 07, 08 (gap at 05). Section 5 (SCORER FUSION) in the TOC maps to directory `scorer-fusion`, section 6 (COMMAND SURFACE) maps to `cli-surface`, creating a mismatch.
 
 ### Action already taken
 
-Gap-05 explanatory note added to feature-catalog.md §1 documenting the intentional reservation. The note states the gap is preserved for spec-folder cross-reference stability.
+Gap-05 explanatory note added to feature-catalog/feature-catalog.md §1 documenting the intentional reservation. The note states the gap is preserved for spec-folder cross-reference stability.
 
 ### Recommended action
 
@@ -190,7 +190,7 @@ Playbook root `manual-testing-playbook.md` now carries §17.5 "Catalog group ↔
 
 ### Original-current state (preserved for history)
 
-`manual-testing-playbook/` has 9 categories. `references/feature-catalog.md` has 7 groups. Mapping is not 1:1:
+`manual-testing-playbook/` has 9 categories. `references/feature-catalog/feature-catalog.md` has 7 groups. Mapping is not 1:1:
 
 - Playbook `compat-and-disable` plus `operator-h5` have NO corresponding feature_catalog groups.
 - Catalog `daemon-and-freshness` has NO dedicated playbook category (split across `auto-update-daemon` plus `operator-h5`).

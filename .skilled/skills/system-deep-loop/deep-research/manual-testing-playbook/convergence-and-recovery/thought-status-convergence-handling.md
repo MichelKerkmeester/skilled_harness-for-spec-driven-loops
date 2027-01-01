@@ -1,7 +1,7 @@
 ---
 title: "DR-030 -- Thought status handling in convergence"
 description: "Verify that thought iterations are handled correctly in convergence and do not count as stuck or toward rolling average."
-version: 1.14.2.0
+version: 1.14.3.0
 ---
 
 # DR-030 -- Thought status handling in convergence
@@ -66,7 +66,7 @@ Privilege state-format.md for the status taxonomy and convergence.md for the alg
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page, integrated review protocol, and scenario summary |
-| `references/feature-catalog.md` | No dedicated feature catalog exists yet for `deep-research`; use the live docs below as the implementation contract |
+| `references/feature-catalog/feature-catalog.md` | No dedicated feature catalog exists yet for `deep-research`; use the live docs below as the implementation contract |
 
 ### IMPLEMENTATION AND RUNTIME ANCHORS
 
@@ -86,4 +86,4 @@ Privilege state-format.md for the status taxonomy and convergence.md for the alg
 - Playbook ID: DR-030
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `convergence-and-recovery/thought-status-convergence-handling.md`
-- Feature catalog status: `references/feature-catalog.md` exists under `.skilled/skills/system-deep-loop/deep-research/`; this scenario does not currently cite a specific catalog entry.
+- Feature catalog status: `references/feature-catalog/feature-catalog.md` exists under `.skilled/skills/system-deep-loop/deep-research/`; this scenario does not currently cite a specific catalog entry.

@@ -1,7 +1,7 @@
 ---
 title: "BOT-164 -- The checker refuses a shared alias and an alias that is an id, and status carries the alias"
 description: "This scenario proves that the definition checker fails `duplicate-alias` and `alias-id-clash`, passes a unique alias, and that `bots status --json` carries the alias on the bot row and in `checkout.aliases` after a run."
-version: 1.0.8.0
+version: 1.0.9.0
 ---
 
 # BOT-164 -- The checker refuses a shared alias and an alias that is an id, and status carries the alias
@@ -127,7 +127,7 @@ The three checker lines with their exits, the run line with its exit and the sta
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `bot-identity/alias-uniqueness-and-status.md` | Canonical per-feature execution contract |
-| [Bot identity and session titles](../../references/feature-catalog-conversations.md#bot-identity-and-session-titles) | Feature-catalog source describing the implementation contract |
+| [Bot identity and session titles](../../references/feature-catalog/conversations-and-memory.md#bot-identity-and-session-titles) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

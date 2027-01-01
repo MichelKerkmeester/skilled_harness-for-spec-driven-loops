@@ -1,7 +1,7 @@
 ---
 title: "497 -- Decision worklist lists open decisions"
 description: "This scenario validates that the decision worklist lists the unlinked, missing and empty operator decisions of a throwaway packet in that order, leaves out the resolved one, and counts each verdict."
-version: 1.0.2.0
+version: 1.0.3.0
 id: tooling-and-scripts-decision-worklist
 ---
 
@@ -100,7 +100,7 @@ No `ROW` lines means the worklist read no rows, so check that step 2 printed `4`
 ## 4. SOURCE FILES
 
 - Root playbook: [manual-testing-playbook.md](../manual-testing-playbook.md)
-- Feature catalog: [Decision worklist](../../references/feature-catalog-tooling-and-scripts-lifecycle-and-decisions.md#decision-worklist)
+- Feature catalog: [Decision worklist](../../references/feature-catalog/lifecycle-and-decisions.md#decision-worklist)
 - Implementation: [decision-worklist.mjs](../../runtime/cli/spec/decision-worklist.mjs)
 
 Provenance: manual only - node .skilled/skills/system-spec-kit/runtime/cli/spec/decision-worklist.mjs [<folder>]

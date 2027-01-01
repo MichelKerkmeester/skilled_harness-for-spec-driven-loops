@@ -1,7 +1,7 @@
 ---
 title: "ASD-020 -- Performance timing + Lighthouse gap"
 description: "This scenario validates Chrome-DevTools Performance parity for `ASD-020`: page.evaluate over the Performance API through the aside REPL on Aside 2.x, and an explicit assertion of the honest Lighthouse gap, with a SKIP-valid path when no bound session exists. Not yet run on 2.26.1206.512."
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # ASD-020 -- Performance timing + Lighthouse gap
@@ -85,7 +85,7 @@ The REPL transcript, the `aside --version` output from the same shell and the pa
 
 | File | Role |
 |---|---|
-| `.skilled/skills/mcp-browser-use/mcp-aside-devtools/references/feature-catalog-devtools-parity.md#performance-timing-and-web-vitals` | Capability leaf with the repl code + Lighthouse gap |
+| `.skilled/skills/mcp-browser-use/mcp-aside-devtools/references/feature-catalog/devtools-parity.md#performance-timing-and-web-vitals` | Capability leaf with the repl code + Lighthouse gap |
 | `.skilled/skills/mcp-browser-use/mcp-aside-devtools/references/repl-api.md` | REPL globals and the capture calls recorded on 2.x |
 | `.skilled/skills/mcp-browser-use/mcp-aside-devtools/references/discovery-fixture-2026-12-06.json` | Recorded default inventory of four tools, none for Lighthouse or a trace |
 

@@ -1,7 +1,7 @@
 ---
 title: "TH-002: check-comment-hygiene.sh wiring into claude-posttooluse.sh"
 description: "Verify that an Edit introducing a forbidden ephemeral-artifact comment makes the legacy PostToolUse hook print a COMMENT HYGIENE WARNING banner to stdout while always exiting 0, and that the direct check-comment-hygiene.sh checker returns rc=1 on the offending file and rc=0 once the comment is rewritten as a durable WHY."
-version: 1.5.7.0
+version: 1.5.8.0
 ---
 
 # TH-002: check-comment-hygiene.sh wiring into claude-posttooluse.sh
@@ -129,7 +129,7 @@ Evidence: `/tmp/th002-hook-stdout.txt` (full hook stdout), `/tmp/th002-direct-pr
 - `.skilled/skills/sk-code/sk-code-quality/scripts/check-comment-hygiene.sh` — Comment-hygiene checker (Python, `.sh` extension); ships executable (`-rwxr-xr-x`). Exit 0 clean, 1 violations (printed as `<file>:<lineno>: <excerpt>`), 2 skipped (excluded dir, unknown extension, or unreadable).
 - `.skilled/skills/sk-code/sk-code-quality/references/code-style-guide.md` §4: the forbidden ephemeral-artifact-pointer classes and the durable-WHY convention the checker enforces.
 
-Catalog: `references/feature-catalog-quality-gate.md#rule-overrides-and-hygiene-policy`, which inventories the comment-hygiene rules and the `commentHygiene.disableRules` key this checker's rules are named by.
+Catalog: `references/feature-catalog/quality-gate-and-doctor.md#rule-overrides-and-hygiene-policy`, which inventories the comment-hygiene rules and the `commentHygiene.disableRules` key this checker's rules are named by.
 
 **Related**: `claude-posttooluse.sh` also runs the dist-staleness checker (`check-dist-staleness.sh`) on the same edit; that branch is validated by TH-001 (see `tooling-and-hooks/check-dist-staleness-hook.md`). The `ceiling:` intentional-simplification convention that must pass this same comment-hygiene checker without allow-listing is validated by DR-003 (see `design-restraint/ceiling-comment-convention.md`), which asserts the checker exits 0 on a well-formed ceiling comment; TH-002 is the complementary case, asserting rc=1 (and the banner) on a genuine violation.
 

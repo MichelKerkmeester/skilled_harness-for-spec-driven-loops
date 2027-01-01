@@ -1,7 +1,7 @@
 ---
 title: "DR-072 -- Frontier open veto holds a soft stop"
 description: "This scenario validates that under the expansive mode an open frontier node turns a composite convergence stop into CONTINUE, and that the cap, the floor, stuck recovery, convergence off and the max-iterations policy still decide first, for `DR-072`."
-version: 1.16.3.0
+version: 1.16.4.0
 ---
 
 # DR-072 -- Frontier open veto holds a soft stop
@@ -97,4 +97,4 @@ Command 1 prints `Tests  28 passed` (the rest of the file skipped), because the 
 - Playbook ID: DR-072
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `convergence-and-recovery/frontier-open-veto-holds-soft-stop.md`
-- Feature catalog status: `references/feature-catalog-convergence.md#expansive-depth-mode---depth-modeexpansive` covers the frontier veto in its Stop And Next Focus section.
+- Feature catalog status: `references/feature-catalog/convergence.md#expansive-depth-mode---depth-modeexpansive` covers the frontier veto in its Stop And Next Focus section.

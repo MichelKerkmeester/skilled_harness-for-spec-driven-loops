@@ -1,7 +1,7 @@
 ---
 title: "SD-003: UNKNOWN Surface Fallback"
 description: "Verify sk-code asks for runtime/verification disambiguation when the prompt targets an unsupported stack (Go, Swift, generic Node.js)."
-version: 1.5.8.0
+version: 1.5.9.0
 ---
 
 # SD-003: UNKNOWN Surface Fallback
@@ -93,7 +93,7 @@ Evidence: `/tmp/skc-SD003-response.txt` (surface decision, AI disambiguation res
 - `.skilled/skills/sk-code/ROUTER.md` — section 6, UNKNOWN FALLBACK, and its four-question checklist.
 - `.skilled/skills/sk-code/shared/references/stack-detection.md` — marker definitions (none should match Go) and the test cases that return UNKNOWN.
 
-Catalog: `references/feature-catalog.md#two-axis-registry-driven-routing`, which inventories the UNKNOWN rank at the end of the declared-surface order.
+Catalog: `references/feature-catalog/feature-catalog.md#two-axis-registry-driven-routing`, which inventories the UNKNOWN rank at the end of the declared-surface order.
 
 ---
 

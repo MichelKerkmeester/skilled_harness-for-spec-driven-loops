@@ -1,7 +1,7 @@
 ---
 title: "LS-003: SKILLED Shell Sub-Detection"
 description: "Verify that within SKILLED surface, shell-script extensions trigger loading of shell/* references (not typescript, python, or config)."
-version: 1.5.4.0
+version: 1.5.5.0
 ---
 
 # LS-003: SKILLED Shell Sub-Detection
@@ -78,7 +78,7 @@ Evidence: `/tmp/skc-LS003-loaded-refs.txt` (loaded-refs transcript).
 - `.skilled/skills/sk-code/shared/references/stack-detection.md` (section 3, the SHELL row).
 - `.skilled/skills/sk-code/sk-code-skilled/references/shell/` — the three expected-loaded Shell reference folders, `style-guide/`, `quality-standards/` and `quick-reference/`, each split into topic parts.
 
-Catalog: `references/feature-catalog.md#two-axis-registry-driven-routing`, the entry that names `ROUTER.md` as the owner of the stage-two resource maps the language overlay lives in.
+Catalog: `references/feature-catalog/feature-catalog.md#two-axis-registry-driven-routing`, the entry that names `ROUTER.md` as the owner of the stage-two resource maps the language overlay lives in.
 
 ---
 

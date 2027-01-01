@@ -1,7 +1,7 @@
 ---
 title: "BOT-030 -- The grant rides on the item, on the inbox line and on the resumed run"
 description: "This scenario proves that a parked item carries a `grants` object with its action kind, its rung and a null scope, that `bots inbox` prints that grant on the item's own line, that `bots inbox --json` carries the same object, and that an item written before the grant existed reads with `grants: null`."
-version: 1.0.8.0
+version: 1.0.9.0
 ---
 
 # BOT-030 -- The grant rides on the item, on the inbox line and on the resumed run
@@ -155,7 +155,7 @@ The park line with its exit, the plain inbox output, both JSON inbox outputs, bo
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `conversations/grants-on-the-item.md` | Canonical per-feature execution contract |
-| [Bot conversations](../../references/feature-catalog-conversations.md#bot-conversations) | Feature-catalog source describing the implementation contract |
+| [Bot conversations](../../references/feature-catalog/conversations-and-memory.md#bot-conversations) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

@@ -1,7 +1,7 @@
 ---
 title: "153 -- JSON mode structured summary hardening"
 description: "This scenario validates the structured JSON summary contract for generate-context.js, including toolCalls/exchanges fields, file-backed JSON authority, and Wave 2 hardening."
-version: 1.6.2.0
+version: 1.6.3.0
 id: tooling-and-scripts-json-mode-hybrid-enrichment
 expected_workflow_mode: UNKNOWN
 expected_leaf_resources: []
@@ -520,7 +520,7 @@ Check resolveProjectPhase() in session-extractor.ts and projectPhase propagation
 
 ## 4. SOURCE FILES
 - Root playbook: [manual-testing-playbook.md](../../manual-testing-playbook/manual-testing-playbook.md)
-- Feature catalog: [JSON mode structured summary hardening](../../references/feature-catalog-tooling-and-scripts-session-input.md#json-mode-structured-summary-hardening)
+- Feature catalog: [JSON mode structured summary hardening](../../references/feature-catalog/session-input.md#json-mode-structured-summary-hardening)
 - Source spec: the JSON-mode hybrid-enrichment specification packet in this repository's spec tree
 
 Provenance: manual only - node .skilled/skills/system-spec-kit/runtime/cli/dist/continuity/generate-context.js --json '<payload>' <spec-folder>

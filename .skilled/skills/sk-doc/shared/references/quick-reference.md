@@ -8,7 +8,7 @@ trigger_phrases:
   - "quality gates at a glance"
 importance_tier: normal
 contextType: general
-version: 2.1.7.0
+version: 2.1.8.0
 ---
 
 # Markdown Optimizer - Quick Reference
@@ -259,10 +259,10 @@ active resource map.
 
 **Quick Steps**
 1. **Plan categories** -> Define the capability categories and stable slugs
-2. **Create the root index** -> `{SKILL_PATH}/references/feature-catalog.md`
+2. **Create the root index** -> `{SKILL_PATH}/references/feature-catalog/feature-catalog.md`
 3. **Copy scaffolds** -> Fill the root index and one category file scaffold per category
 4. **Write root summaries** -> Add one short summary and one category file link per feature
-5. **Fill category files** -> Add one H2 per feature with implementation and validation tables in `references/feature-catalog-<category>.md`
+5. **Fill category files** -> Add one H2 per feature with implementation and validation tables in `references/feature-catalog/<category>.md`
 6. **Validate** -> Run validation on the root index and each category file and verify the category file links
 
 ---

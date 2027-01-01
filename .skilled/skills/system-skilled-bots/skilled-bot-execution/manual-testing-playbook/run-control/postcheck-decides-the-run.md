@@ -1,7 +1,7 @@
 ---
 title: "BOT-141 -- A bot's postcheck turns a clean run into a failed one when the check fails"
 description: "This scenario validates run control and recovery for `BOT-141`. It focuses on the `postcheck` command running after a clean run and failing the run with class `author` when it exits non-zero."
-version: 1.0.7.0
+version: 1.0.8.0
 ---
 
 # BOT-141 -- A bot's postcheck turns a clean run into a failed one when the check fails
@@ -128,7 +128,7 @@ Both run lines with exits, the `records` rows and the `runs show` lines.
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `run-control/postcheck-decides-the-run.md` | Canonical per-feature execution contract |
-| [Run control and recovery](../../references/feature-catalog-runs-control-and-results.md#run-control-and-recovery) | Feature-catalog source describing the implementation contract |
+| [Run control and recovery](../../references/feature-catalog/run-control-and-results.md#run-control-and-recovery) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

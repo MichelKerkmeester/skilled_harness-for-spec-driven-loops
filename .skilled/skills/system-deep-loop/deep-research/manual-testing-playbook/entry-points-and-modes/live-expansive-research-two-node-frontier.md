@@ -1,7 +1,7 @@
 ---
 title: "DR-077 -- Live expansive research with two frontier nodes"
 description: "This scenario validates a low-token live expansive research run for `DR-077`. It focuses on a two-node frontier cap, three deterministic iterations and the dashboard, node-store and iteration-count signals an operator can read afterwards."
-version: 1.0.6.0
+version: 1.0.7.0
 ---
 
 # DR-077 -- Live expansive research with two frontier nodes
@@ -89,7 +89,7 @@ Check the config first. A cap still at 3 or null at command 5 means the invocati
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| `../../references/feature-catalog-convergence.md#expansive-depth-mode---depth-modeexpansive` | Feature-catalog entry for research frontier growth |
+| `../../references/feature-catalog/convergence.md#expansive-depth-mode---depth-modeexpansive` | Feature-catalog entry for research frontier growth |
 | `expansive-depth-flag-and-default-identity.md` | Flag and default-identity scenario for the same mode |
 
 ### Implementation And Test Anchors

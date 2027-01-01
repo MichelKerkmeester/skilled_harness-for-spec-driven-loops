@@ -1,7 +1,7 @@
 ---
 title: BOT-354 -- The cursor of a bot moves on only when a completed run prints one
 description: "This scenario validates run control for `BOT-354`. It focuses on the `cursor: true` key handing `SKILLED_BOT_CURSOR` to the next run, only a completed run moving the stored cursor, a failed run leaving it, and an unreadable cursor file refusing the run."
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # BOT-354 -- The cursor of a bot moves on only when a completed run prints one
@@ -131,7 +131,7 @@ Both completed run lines, the cursor file after each run, the two grep results w
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `run-control/cursor-moves-on-completed-runs.md` | Canonical per-feature execution contract |
-| [Run guards](../../references/feature-catalog-runs-running-a-bot.md#run-guards) | Feature-catalog source describing the guards of a run |
+| [Run guards](../../references/feature-catalog/running-a-bot.md#run-guards) | Feature-catalog source describing the guards of a run |
 
 ### Implementation And Test Anchors
 

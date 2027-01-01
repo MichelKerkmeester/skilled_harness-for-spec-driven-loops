@@ -1,7 +1,7 @@
 ---
 title: "464 -- Shared frontmatter value list"
 description: "This scenario validates the shared frontmatter value list for `464`. It focuses on the FRONTMATTER_VALUES helper printing one warning that names the canonical values for a contextType outside the list, staying silent on an alias, and exiting 0 both times."
-version: 2.7.5.0
+version: 2.7.6.0
 ---
 
 # 464 -- Shared frontmatter value list
@@ -79,7 +79,7 @@ Capture step 3's output, step 4's full stdout with its exit line and step 6's fu
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| `../../references/feature-catalog-tooling-and-scripts-templates-and-frontmatter.md#shared-frontmatter-value-list` | Feature-catalog source describing the implementation contract |
+| `../../references/feature-catalog/templates-and-frontmatter.md#shared-frontmatter-value-list` | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

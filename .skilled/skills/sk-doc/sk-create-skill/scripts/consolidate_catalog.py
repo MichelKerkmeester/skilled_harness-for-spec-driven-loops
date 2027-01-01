@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Deterministic converter from one-file-per-feature catalogs to the consolidated layout.
 
-Reads a package's feature-catalog/ folder, builds the new references/ layout
+Reads a package's feature-catalog/ folder, builds the new references/feature-catalog/ layout
 (root index, category files, pinned feature files), proves no content was lost,
 and rewrites links across tracked text files. No model rewrites catalog text.
 
@@ -10,7 +10,7 @@ Usage:
   consolidate_catalog.py <package dir> --write      convert and rewrite links
   consolidate_catalog.py <package dir> --check REF  compare disk vs git ref
   consolidate_catalog.py <package dir> --topics FILE.json
-  consolidate_catalog.py <package dir> --keep-folder  stay in feature-catalog/ instead of references/
+  consolidate_catalog.py <package dir> --keep-folder  stay in feature-catalog/ instead of references/feature-catalog/
 """
 
 import argparse
@@ -411,6 +411,11 @@ class FeatureTarget:
     line_index: int
 
 
+def catalog_home(keep_folder: bool) -> str:
+    """The folder of a converted catalog, relative to its package."""
+    return 'feature-catalog' if keep_folder else 'references/feature-catalog'
+
+
 @dataclass
 class ConversionPlan:
     """The full plan for converting one package."""
@@ -440,7 +445,7 @@ class ConversionPlan:
     @property
     def target_dir(self) -> str:
         """Directory name the converted catalog lands in."""
-        return 'feature-catalog' if self.keep_folder else 'references'
+        return catalog_home(self.keep_folder)
 
 
 def find_package_id(package_dir: Path, repo_root: Path) -> str:
@@ -1199,8 +1204,7 @@ def build_category_file(
 def build_pinned_file(plan: ConversionPlan, entry: RootEntry, ff: FeatureFile) -> ContentBuilder:
     """Build a pinned feature file: a category file that holds exactly one feature.
 
-    The validator reads every feature-catalog-*.md file in references/ as a
-    category document, so the pinned file takes the category shape: an H1, then
+    The validator reads every file beside the root index as a category document, so the pinned file takes the category shape: an H1, then
     the feature as a single H2 whose text equals the root H3 text, with its
     sections one level deeper.
     """
@@ -1292,7 +1296,7 @@ def build_root_index(plan: ConversionPlan) -> ContentBuilder:
                 else:
                     # An oversize category without a topics map has no record yet;
                     # the write stops on needs_topics before anything is written.
-                    name = f'feature-catalog-{ff.category_dir}.md'
+                    name = f'{ff.category_dir}.md'
                     b.line(f'See [{name}]({name}#{slug_base(entry.title)})')
                 b.line('')
 
@@ -1411,7 +1415,7 @@ def owning_package(directory: Path, repo_root: Path) -> Path:
         if candidate == repo_root:
             break
         if any((candidate / name).exists() for name in
-               ('SKILL.md', 'feature-catalog', 'references/feature-catalog.md')):
+               ('SKILL.md', 'feature-catalog', 'references/feature-catalog')):
             return candidate
     return repo_root
 
@@ -1748,12 +1752,12 @@ def build_target_files(plan: ConversionPlan, topics_map: Optional[Dict]) -> None
         regular = [(e, f) for e, f in cat_features if (e, f) not in pinned and (e, f) not in folded]
 
         for entry, ff in pinned:
-            relpath = f'{plan.target_dir}/feature-catalog-{ff.category_dir}-{ff.stem}.md'
+            relpath = f'{plan.target_dir}/{ff.category_dir}-{ff.stem}.md'
             builders[relpath] = build_pinned_file(plan, entry, ff)
 
         if regular:
             cat_stem = regular[0][1].category_dir
-            single_relpath = f'{plan.target_dir}/feature-catalog-{cat_stem}.md'
+            single_relpath = f'{plan.target_dir}/{cat_stem}.md'
             single = build_category_file(plan, category, regular)
             single_bytes = len(single.text().encode('utf-8'))
 
@@ -1775,7 +1779,7 @@ def build_target_files(plan: ConversionPlan, topics_map: Optional[Dict]) -> None
                         topic_features = [(e, f) for e, f in regular if f.stem in feature_stems]
                         if not topic_features:
                             continue
-                        relpath = f'{plan.target_dir}/feature-catalog-{cat_stem}-{topic_slug}.md'
+                        relpath = f'{plan.target_dir}/{cat_stem}-{topic_slug}.md'
                         builders[relpath] = build_category_file(plan, category, topic_features)
                         plan.split_categories.setdefault(category.heading, []).append(relpath)
 
@@ -2143,10 +2147,6 @@ def cmd_write(package_dir: Path, topics_map: Optional[Dict], allow_uncommitted: 
             print(f'ERROR: target already exists: {target}', file=sys.stderr)
             return 1
 
-    if not keep_folder:
-        references_dir = package_dir / 'references'
-        references_dir.mkdir(parents=True, exist_ok=True)
-
     for relpath, content in plan.target_files.items():
         target = package_dir / relpath
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -2237,7 +2237,7 @@ def cmd_check(package_dir: Path, git_ref: str, topics_map: Optional[Dict] = None
     """Compare the catalog on disk with the catalog at a git ref."""
     repo_root = find_repo_root(package_dir)
     package_dir = package_dir.resolve()
-    target_dir = package_dir / ('feature-catalog' if keep_folder else 'references')
+    target_dir = package_dir / catalog_home(keep_folder)
 
     with tempfile.TemporaryDirectory(prefix='catalog-check-') as td:
         # Resolve: the temp dir may sit behind a symlink (/var on macOS) while
@@ -2258,8 +2258,7 @@ def cmd_check(package_dir: Path, git_ref: str, topics_map: Optional[Dict] = None
         new_files: Dict[str, str] = {}
         if target_dir.is_dir():
             for p in sorted(target_dir.rglob('*.md')):
-                if 'feature-catalog' in p.name.casefold():
-                    new_files[p.relative_to(package_dir).as_posix()] = p.read_text(encoding='utf-8')
+                new_files[p.relative_to(package_dir).as_posix()] = p.read_text(encoding='utf-8')
 
         # Map each old file to the new file and slug that hold its content.
         mapping: Dict[str, Tuple[str, Optional[str]]] = {}
@@ -2385,7 +2384,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                         help='Convert several linked packages before one commit')
     parser.add_argument('--topics', metavar='FILE', help='JSON topics map for splitting oversize categories')
     parser.add_argument('--keep-folder', action='store_true',
-                        help='Keep the catalog in feature-catalog/ instead of moving to references/')
+                        help='Keep the catalog in feature-catalog/ instead of moving to references/feature-catalog/')
     args = parser.parse_args(argv)
 
     package_dir = Path(args.package_dir).resolve()

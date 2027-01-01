@@ -7,7 +7,7 @@ trigger_phrases:
   - "skill graph rebuild"
 importance_tier: "normal"
 contextType: "implementation"
-version: 0.8.10.0
+version: 0.8.11.0
 ---
 
 # Skill Graph Drift Reconciliation
@@ -152,5 +152,5 @@ After hard reset, verify with `advisor_status` plus `skill_graph_validate` befor
 - [`daemon-lease-contract.md`](../runtime/daemon-lease-contract.md), lease must release cleanly for rebuild
 - [`skill-graph-query-cookbook.md`](./skill-graph-query-cookbook.md), query the graph after reconciliation
 - [`tool-ids-reference.md`](../runtime/tool-ids-reference.md), `advisor_rebuild`, `skill_graph_scan`, `skill_graph_validate` schemas
-- `references/feature-catalog-daemon-and-freshness.md#rebuild-from-source-on-corrupt-sqlite`, feature inventory
+- `references/feature-catalog/indexing-and-daemon.md#rebuild-from-source-on-corrupt-sqlite`, feature inventory
 - `runtime/handlers/skill-graph/scan.ts`, `runtime/handlers/advisor-rebuild.ts`, source

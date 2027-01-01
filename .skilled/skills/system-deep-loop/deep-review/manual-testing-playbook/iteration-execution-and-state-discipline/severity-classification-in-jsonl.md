@@ -1,7 +1,7 @@
 ---
 title: "DRV-014 -- Severity classification in JSONL"
 description: "Verify that findingsSummary and findingsNew fields in JSONL include P0/P1/P2 counts for every iteration record."
-version: 1.11.2.0
+version: 1.11.3.0
 ---
 
 # DRV-014 -- Severity classification in JSONL
@@ -65,7 +65,7 @@ Check the on_missing_outputs fallback JSONL template to verify it also includes 
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page, integrated review protocol, and scenario summary |
-| `references/feature-catalog.md` | No dedicated feature catalog exists yet for `deep-review`, use the live docs below as the implementation contract |
+| `references/feature-catalog/feature-catalog.md` | No dedicated feature catalog exists yet for `deep-review`, use the live docs below as the implementation contract |
 
 ### IMPLEMENTATION AND RUNTIME ANCHORS
 
@@ -84,4 +84,4 @@ Check the on_missing_outputs fallback JSONL template to verify it also includes 
 - Playbook ID: DRV-014
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `iteration-execution-and-state-discipline/severity-classification-in-jsonl.md`
-- Feature catalog status: `references/feature-catalog.md` exists under `.skilled/skills/system-deep-loop/deep-review/`; this scenario does not currently cite a specific catalog entry.
+- Feature catalog status: `references/feature-catalog/feature-catalog.md` exists under `.skilled/skills/system-deep-loop/deep-review/`; this scenario does not currently cite a specific catalog entry.

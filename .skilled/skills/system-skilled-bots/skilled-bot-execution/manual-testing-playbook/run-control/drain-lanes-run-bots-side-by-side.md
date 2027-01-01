@@ -1,7 +1,7 @@
 ---
 title: "BOT-146 -- With drainLanes set, a quick bot runs beside a slow one instead of waiting for it"
 description: "This scenario validates run control and recovery for `BOT-146`. It focuses on `drainLanes` in the bots config letting one drain pass run bots that cannot collide side by side, capped at the count."
-version: 1.0.9.0
+version: 1.0.10.0
 ---
 
 # BOT-146 -- With drainLanes set, a quick bot runs beside a slow one instead of waiting for it
@@ -134,7 +134,7 @@ Both drains with their lines and exits, both gap lines and the `records` rows.
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `run-control/drain-lanes-run-bots-side-by-side.md` | Canonical per-feature execution contract |
-| [Run control and recovery](../../references/feature-catalog-runs-control-and-results.md#run-control-and-recovery) | Feature-catalog source describing the implementation contract |
+| [Run control and recovery](../../references/feature-catalog/run-control-and-results.md#run-control-and-recovery) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

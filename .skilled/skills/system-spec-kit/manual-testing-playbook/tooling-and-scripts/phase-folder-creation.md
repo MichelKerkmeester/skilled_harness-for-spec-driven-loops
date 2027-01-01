@@ -1,7 +1,7 @@
 ---
 title: "PHASE-002 -- Phase folder creation"
 description: "This scenario validates Phase folder creation for `PHASE-002`. It focuses on Run `create.sh \"Test\" --phase --level 3 --phases 3` and verify parent+children structure."
-version: 1.6.2.0
+version: 1.6.3.0
 id: tooling-and-scripts-phase-folder-creation
 expected_workflow_mode: system-spec-kit
 expected_leaf_resources:
@@ -117,7 +117,7 @@ If `create_exit` is not 0, read `$OUT/phase.err` for the cause. If a child is no
 ## 4. SOURCE FILES
 
 - Root playbook: [manual-testing-playbook.md](../../manual-testing-playbook/manual-testing-playbook.md)
-- Feature catalog: [Spec lifecycle automation](../../references/feature-catalog-tooling-and-scripts-lifecycle-and-decisions.md#spec-lifecycle-automation)
+- Feature catalog: [Spec lifecycle automation](../../references/feature-catalog/lifecycle-and-decisions.md#spec-lifecycle-automation)
 - Implementation: [create.sh](../../runtime/cli/spec/create.sh)
 
 Provenance: manual only - bash .skilled/skills/system-spec-kit/runtime/cli/spec/create.sh "Phase Test" --phase --level 3 --phases 3 --phase-names "Design,Implement,Verify"

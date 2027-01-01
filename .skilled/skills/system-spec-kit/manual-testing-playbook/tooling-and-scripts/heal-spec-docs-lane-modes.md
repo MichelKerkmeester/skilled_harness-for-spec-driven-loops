@@ -1,7 +1,7 @@
 ---
 title: "471 -- Heal spec-docs lane modes"
 description: "This scenario validates the heal-spec-docs lane modes for `471`. It focuses on the anchor-wrap and continuity-placeholder actions that a dry run previews and an apply writes, the refusal for a packet with no SPECKIT_LEVEL marker and the guarantee that a dry run writes nothing."
-version: 1.0.2.0
+version: 1.0.3.0
 id: tooling-and-scripts-heal-spec-docs-lane-modes
 expected_workflow_mode: UNKNOWN
 expected_leaf_resources: []
@@ -133,7 +133,7 @@ If the dry run prints no `would apply` lines, the scaffolded packet has no remov
 ## 4. SOURCE FILES
 
 - Root playbook: [manual-testing-playbook.md](../manual-testing-playbook.md)
-- Feature catalog: [Heal spec docs lane modes](../../references/feature-catalog-tooling-and-scripts-repair-and-upgrade.md#heal-spec-docs-lane-modes)
+- Feature catalog: [Heal spec docs lane modes](../../references/feature-catalog/repair-and-upgrade.md#heal-spec-docs-lane-modes)
 - Implementation: [heal-spec-docs.cjs](../../runtime/cli/spec/heal-spec-docs.cjs)
 
 Provenance: manual only - node .skilled/skills/system-spec-kit/runtime/cli/spec/heal-spec-docs.cjs --lane-modes --roots specs --apply

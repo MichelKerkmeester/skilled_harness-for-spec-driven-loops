@@ -1,7 +1,7 @@
 ---
 title: "DLM-015 -- Review graph loop"
 description: "This scenario validates three independent review finding items feeding one verdict item."
-version: 1.1.3.0
+version: 1.1.4.0
 ---
 
 # DLM-015 -- Review graph loop
@@ -152,7 +152,7 @@ Review result.json, checkpoints.tsv, every turn's screen.txt, history.txt and ch
 | File | Role |
 |---|---|
 | ../manual-testing-playbook.md | Root playbook and operator guidance |
-| ../../../references/feature-catalog-deep-loop-mode-classification.md#loop-mode-deeploop | Deep-loop feature contract |
+| ../../../references/feature-catalog/mode-classification.md#loop-mode-deeploop | Deep-loop feature contract |
 
 ### Implementation And Test Anchors
 

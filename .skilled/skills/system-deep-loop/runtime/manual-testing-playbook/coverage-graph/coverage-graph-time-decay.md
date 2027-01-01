@@ -1,7 +1,7 @@
 ---
 title: "DLR-042 -- Coverage-graph time decay"
 description: "Manual validation scenario for Coverage-graph time decay in the runtime/ skill."
-version: 1.4.2.0
+version: 1.4.3.0
 ---
 
 # DLR-042 -- Coverage-graph time decay
@@ -36,7 +36,7 @@ Deep-loop runtime features are shared by multiple workflow modes. Manual validat
 
 - Working directory is repository root.
 - `runtime/` source tree is present.
-- Feature catalog entry exists at `references/feature-catalog-coverage-graph.md#coverage-graph-time-decay`.
+- Feature catalog entry exists at `references/feature-catalog/graph-council-and-checks.md#coverage-graph-time-decay`.
 
 ### Prompt
 
@@ -90,7 +90,7 @@ Coverage-graph time decay matches the documented current reality, the source anc
 
 - Group: Coverage graph
 - Playbook ID: DLR-042
-- Feature catalog entry: `references/feature-catalog-coverage-graph.md#coverage-graph-time-decay`
+- Feature catalog entry: `references/feature-catalog/graph-council-and-checks.md#coverage-graph-time-decay`
 - Scenario file path: `manual-testing-playbook/coverage-graph/coverage-graph-time-decay.md`
 - Canonical root source: `manual-testing-playbook/manual-testing-playbook.md`
 - Source phase: `specs/system-deep-loop/z_archive/024-deep-loop-improved/002-deep-loop-runtime/013-coverage-graph-time-decay`

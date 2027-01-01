@@ -1,7 +1,7 @@
 ---
 title: "DRV-021 -- Pause sentinel halts between review iterations"
 description: "Verify that the review/.deep-review-pause sentinel halts the review loop between iterations and logs a pause event."
-version: 1.11.2.0
+version: 1.11.3.0
 ---
 
 # DRV-021 -- Pause sentinel halts between review iterations
@@ -65,7 +65,7 @@ Use the loop protocol pause subsection as the canonical flow and verify the revi
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page, integrated review protocol, and scenario summary |
-| `references/feature-catalog.md` | No dedicated feature catalog exists yet for `deep-review`, use the live docs below as the implementation contract |
+| `references/feature-catalog/feature-catalog.md` | No dedicated feature catalog exists yet for `deep-review`, use the live docs below as the implementation contract |
 
 ### IMPLEMENTATION AND RUNTIME ANCHORS
 
@@ -86,4 +86,4 @@ Use the loop protocol pause subsection as the canonical flow and verify the revi
 - Playbook ID: DRV-021
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `pause-resume-and-fault-tolerance/pause-sentinel-halts-between-review-iterations.md`
-- Feature catalog status: `references/feature-catalog.md` exists under `.skilled/skills/system-deep-loop/deep-review/`; this scenario does not currently cite a specific catalog entry.
+- Feature catalog status: `references/feature-catalog/feature-catalog.md` exists under `.skilled/skills/system-deep-loop/deep-review/`; this scenario does not currently cite a specific catalog entry.

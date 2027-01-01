@@ -1,7 +1,7 @@
 ---
 title: "DLR-047 -- Persisted-wait crash resume"
 description: "Manual validation scenario for Persisted-wait crash resume in the runtime/ skill."
-version: 1.4.3.0
+version: 1.4.4.0
 ---
 
 # DLR-047 -- Persisted-wait crash resume
@@ -36,7 +36,7 @@ Deep-loop runtime features are shared by multiple workflow modes. Manual validat
 
 - Working directory is repository root.
 - `runtime/` source tree is present.
-- Feature catalog entry exists at `references/feature-catalog-fanout-pool-and-recovery.md#persisted-wait-crash-resume`.
+- Feature catalog entry exists at `references/feature-catalog/fanout-results-and-recovery.md#persisted-wait-crash-resume`.
 
 ### Prompt
 
@@ -92,7 +92,7 @@ Persisted-wait crash resume matches the documented current reality, the source a
 
 - Group: Fan-out
 - Playbook ID: DLR-047
-- Feature catalog entry: `references/feature-catalog-fanout-pool-and-recovery.md#persisted-wait-crash-resume`
+- Feature catalog entry: `references/feature-catalog/fanout-results-and-recovery.md#persisted-wait-crash-resume`
 - Scenario file path: `manual-testing-playbook/fanout/persisted-wait-crash-resume.md`
 - Canonical root source: `manual-testing-playbook/manual-testing-playbook.md`
 - Source phase: `specs/system-deep-loop/z_archive/024-deep-loop-improved/002-deep-loop-runtime/018-persisted-wait-crash-resume`

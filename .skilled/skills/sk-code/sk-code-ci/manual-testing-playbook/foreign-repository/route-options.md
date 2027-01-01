@@ -3,7 +3,7 @@ id: ci-doctor-route-options
 category: foreign_repository
 title: 'Report, scaffold and toggle honour their flags and exit codes'
 description: "This scenario validates the doctor route options for `ci-doctor-route-options`. It focuses on the report's offline mode, its four exit codes, its drift and purpose output and its newest non-rebuild commit, on the scaffold's job render and its two refusals, and on the toggle's plan, no-op and state-to-on paths."
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # Report, scaffold and toggle honour their flags and exit codes
@@ -351,7 +351,7 @@ Command transcript from steps 1 to 9 with every exit status, the offline output,
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| [CI Workflow Doctor And Switches](../../../references/feature-catalog-doctor-commands.md#ci-workflow-doctor-and-switches) | Feature-catalog entry that records the three targets and their flags |
+| [CI Workflow Doctor And Switches](../../../references/feature-catalog/quality-gate-and-doctor.md#ci-workflow-doctor-and-switches) | Feature-catalog entry that records the three targets and their flags |
 
 ### Implementation And Test Anchors
 

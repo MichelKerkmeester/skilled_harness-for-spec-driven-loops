@@ -11,13 +11,10 @@
 // catalog to a vitest JSON report and a cargo test log and prints one row per
 // feature. It runs no test itself. --catalog reads that one catalog instead.
 //
-// A catalog lives in one of two places. An unconverted package keeps the old
-// feature-catalog/ folder with one file per feature. A converted package keeps
-// its catalog directly in references/, found by its references/feature-catalog.md
-// root index: category files at references/feature-catalog-<category>.md, pinned
-// files at references/feature-catalog-<category>-<feature>.md, and folded entries
-// in the root itself. Other references files are not catalog files. Either way a
-// feature is named <category>/<slug>, with no feature-catalog- prefix.
+// A catalog stands in the references/feature-catalog/ folder of its package: a
+// feature-catalog.md root index, one file per category beside it, and folded entries
+// in the root itself. An unconverted package keeps the old feature-catalog/ folder
+// with one file per feature. Either way a feature is named <category>/<slug>.
 //
 // A feature passes only when every automated test it lists passed in the
 // results given. A failed test fails it. A feature that lists no automated
@@ -43,13 +40,10 @@ const STATUSES = ['pass', 'fail', 'not run'];
 // 1. CATALOG
 // ───────────────────────────────────────────────────────────────────
 
-/** The catalog dir of one package home: references/ when the package is converted, else the old folder. */
+/** The catalog dir of one package home: in references/ when the package is converted, else the old folder. */
 function catalogDirOf(home) {
-  const references = path.join(home, 'references');
-  try {
-    if (fs.readdirSync(references).some((name) => name.toLowerCase() === ROOT_INDEX)) return references;
-  } catch { /* no references folder */ }
-  return path.join(home, CATALOG);
+  const converted = path.join(home, 'references', CATALOG);
+  return fs.existsSync(converted) ? converted : path.join(home, CATALOG);
 }
 
 /** The hub's own catalog and one per mode folder. A mode without one stays in the list, so it is refused and not skipped. */
@@ -202,10 +196,10 @@ function detailLink(lines, headings, index, endLine, catalog) {
       resolved = path.resolve(catalog, decodeURIComponent(target));
       if (fragment !== null) fragment = decodeURIComponent(fragment);
     } catch { continue; }
-    // Only a catalog file directly in references/ counts. Other references files are not catalog files.
+    // Only a file beside the root index is a category file.
     if (path.dirname(resolved) !== path.resolve(catalog)) continue;
     const name = path.basename(resolved).toLowerCase();
-    if (!name.startsWith('feature-catalog-') || !name.endsWith('.md')) continue;
+    if (name === ROOT_INDEX || !name.endsWith('.md')) continue;
     if (!fs.existsSync(resolved)) continue;
     return { file: resolved, fragment };
   }
@@ -279,7 +273,7 @@ function foldedFeatures(text) {
   return found;
 }
 
-/** Every feature of a converted package, read from the root index of its references/ folder. */
+/** Every feature of a converted package, read from its root index. */
 function convertedFeatures(catalog) {
   const rootName = fs.readdirSync(catalog).find((name) => name.toLowerCase() === ROOT_INDEX);
   if (rootName === undefined) return [];
@@ -287,9 +281,9 @@ function convertedFeatures(catalog) {
   return [...foldedFeatures(text), ...linkedFeatures(text, catalog)];
 }
 
-/** Every feature of one catalog: from references/ when the package is converted, else from the old one-file-per-feature folder. */
+/** Every feature of one catalog: from the root index when the package is converted, else from the old one-file-per-feature folder. */
 function catalogFeatures(catalog) {
-  return path.basename(catalog) === 'references' ? convertedFeatures(catalog) : pinnedFeatures(catalog);
+  return path.basename(path.dirname(catalog)) === 'references' ? convertedFeatures(catalog) : pinnedFeatures(catalog);
 }
 
 // ───────────────────────────────────────────────────────────────────

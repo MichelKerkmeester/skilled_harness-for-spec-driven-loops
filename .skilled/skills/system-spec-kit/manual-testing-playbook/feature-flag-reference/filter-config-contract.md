@@ -1,7 +1,7 @@
 ---
 title: "224 -- Filter Config Contract"
 description: "This scenario validates Filter Config Contract for `224`. It focuses on confirming the content-filter loader honors file-backed pipeline settings, stage order, thresholds, and deep-merge fallback behavior."
-version: 1.6.1.0
+version: 1.6.2.0
 id: feature-flag-reference-filter-config-contract
 expected_workflow_mode: UNKNOWN
 expected_leaf_resources: []
@@ -65,7 +65,7 @@ Inspect `runtime/cli/lib/content-filter.ts` loader and merge logic, verify the f
 
 ## 4. SOURCE FILES
 - Root playbook: [manual-testing-playbook.md](../../manual-testing-playbook/manual-testing-playbook.md)
-- Feature catalog: [Filter config contract](../../references/feature-catalog-feature-flag-reference.md#filter-config-contract)
+- Feature catalog: [Filter config contract](../../references/feature-catalog/doctor-flags-and-governance.md#filter-config-contract)
 
 Provenance: manual only - run the scenario prompt: Validate Filter Config Contract against config/filters.jsonc and verify file-backed pipeline settings and fallback behavior.
 

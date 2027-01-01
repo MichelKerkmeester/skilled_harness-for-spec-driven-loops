@@ -1,7 +1,7 @@
 ---
 title: "AGB-007 -- Start without a window"
 description: "This scenario validates start without a window for `AGB-007`. Prove the start script forces headless flags with the sandbox on, even when the environment asks for a window."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # AGB-007 -- Start without a window
@@ -89,7 +89,7 @@ The two flag counts, the stand-in failure line and the live open and close resul
 | `.skilled/skills/mcp-browser-use/mcp-agent-browser/scripts/agent-browser.sh` | Forces the config file and the headless browser path |
 | `.skilled/skills/mcp-browser-use/mcp-agent-browser/scripts/headless-chrome.sh` | Stands in for Chrome and fixes the final flags |
 | `.skilled/skills/mcp-browser-use/mcp-agent-browser/scripts/agent-browser.json` | The config file with headed set to false |
-| `.skilled/skills/mcp-browser-use/mcp-agent-browser/references/feature-catalog-start-and-guardrails.md#start-without-a-window` | Feature catalog entry: Start without a window |
+| `.skilled/skills/mcp-browser-use/mcp-agent-browser/references/feature-catalog/features.md#start-without-a-window` | Feature catalog entry: Start without a window |
 
 ---
 

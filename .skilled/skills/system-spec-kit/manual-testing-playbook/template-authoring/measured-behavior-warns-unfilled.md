@@ -1,7 +1,7 @@
 ---
 title: "485 -- Measured behavior warns when unfilled"
 description: "This scenario validates that a fresh v2.4 scaffold with its measured-behavior block left open reports MEASURED_BEHAVIOR as a warning and still passes strict validation."
-version: 1.0.1.0
+version: 1.0.2.0
 id: template-authoring-measured-behavior-warns-unfilled
 ---
 
@@ -96,7 +96,7 @@ A `pass` entry means the block held output or an `N/A:` line, so read the block 
 ## 4. SOURCE FILES
 
 - Root playbook: [manual-testing-playbook.md](../manual-testing-playbook.md)
-- Feature catalog: [Measured behavior block](../../references/feature-catalog-tooling-and-scripts-validation.md#measured-behavior-block)
+- Feature catalog: [Measured behavior block](../../references/feature-catalog/validation.md#measured-behavior-block)
 - Implementation: [check-measured-behavior.sh](../../runtime/cli/rules/check-measured-behavior.sh)
 
 Provenance: manual only - bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh <spec-folder> --strict --json

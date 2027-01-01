@@ -1,7 +1,7 @@
 ---
 title: "mcp-click-up Installation Guide"
 description: "Installation and configuration for ClickUp task management through the cupt CLI and the ClickUp MCP path."
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # mcp-click-up Installation Guide
@@ -217,7 +217,7 @@ Full diagnosis and recovery: [`references/troubleshooting.md`](references/troubl
 | [`references/troubleshooting.md`](references/troubleshooting.md) | Full diagnosis and recovery for install failures (loaded by the smart router on INSTALL intent alongside this guide) |
 | [`references/cupt-commands.md`](references/cupt-commands.md) | Complete cupt command reference with `--json` variants |
 | [`references/mcp-tools.md`](references/mcp-tools.md) | Official MCP tool catalog: priorities + invocation |
-| [`references/feature-catalog.md`](references/feature-catalog.md) | Full cupt + MCP feature inventory |
+| [`references/feature-catalog/feature-catalog.md`](references/feature-catalog/feature-catalog.md) | Full cupt + MCP feature inventory |
 | [`examples/README.md`](examples/README.md) | Production scripts: task queue + time tracking |
 | [`mcp-servers/clickup-cli/README.md`](mcp-servers/clickup-cli/README.md) | cupt install pointer |
 | [`mcp-servers/clickup-mcp/README.md`](mcp-servers/clickup-mcp/README.md) | Official MCP server configuration notes |

@@ -1,7 +1,7 @@
 ---
 title: "STYLES-001 -- Metadata-First Styles Funnel"
 description: "This scenario validates the read-only styles research funnel for `STYLES-001`: semantic search, metadata shortlisting, bounded get_style batches, source-URL citation, and no taste verdict from the transport."
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # STYLES-001 -- Metadata-First Styles Funnel
@@ -68,7 +68,7 @@ If a batch call fails, the recovery is a retry with fewer IDs, never a switch to
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| `../../references/feature-catalog-styles.md#styles` | Feature-catalog source for the styles layer |
+| `../../references/feature-catalog/screens-flows-and-styles.md#styles` | Feature-catalog source for the styles layer |
 
 ### Implementation And Test Anchors
 

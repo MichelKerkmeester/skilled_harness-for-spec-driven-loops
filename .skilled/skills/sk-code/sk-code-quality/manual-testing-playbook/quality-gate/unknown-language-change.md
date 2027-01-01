@@ -9,7 +9,7 @@ expected_resources:
   - scripts/quality-gate.cjs
   - assets/comment-syntax.json
 catalog_applicable: true
-version: 1.1.7.0
+version: 1.1.8.0
 ---
 
 # CQ-003: A Change With No Checkable File Reports Nothing Checked
@@ -151,7 +151,7 @@ Command transcript from steps 1 to 4, the frontmatter block with `expected_inten
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| Catalog: [Codebase-Agnostic Quality Gate](../../../references/feature-catalog-quality-gate.md#codebase-agnostic-quality-gate) | The feature catalog entry for the runner and the gate values it prints |
+| Catalog: [Codebase-Agnostic Quality Gate](../../../references/feature-catalog/quality-gate-and-doctor.md#codebase-agnostic-quality-gate) | The feature catalog entry for the runner and the gate values it prints |
 
 ### Implementation And Test Anchors
 

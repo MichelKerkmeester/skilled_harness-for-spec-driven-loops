@@ -8,7 +8,7 @@ trigger_phrases:
   - "board records"
 importance_tier: normal
 contextType: reference
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # States and Records
@@ -93,6 +93,6 @@ Do not change a record to get a nicer board. When you cannot tell what happened,
 
 ## 6. RELATED RESOURCES
 
-- [States from phase records](feature-catalog-board-basics.md#states-from-phase-records) - the phase rules with their source files and tests.
-- [States from a loop](feature-catalog-board-basics.md#states-from-a-loop) - the loop rules with their source files and tests.
+- [States from phase records](feature-catalog/board-features.md#states-from-phase-records) - the phase rules with their source files and tests.
+- [States from a loop](feature-catalog/board-features.md#states-from-a-loop) - the loop rules with their source files and tests.
 - [`command-reference.md`](./command-reference.md) - the options of `status` and `note`.

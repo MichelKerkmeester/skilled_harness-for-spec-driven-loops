@@ -6,7 +6,7 @@ trigger_phrases:
   - "figma-ds-cli example scripts"
   - "figma safe connect example"
   - "figma export walkthrough"
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # mcp-figma - Example Walkthroughs
@@ -136,7 +136,7 @@ Full failure catalog: [`../references/troubleshooting.md`](../references/trouble
 - [`../ROUTER.md#3-machine-router`](../ROUTER.md#3-machine-router) - Machine router: intent map, resource map and loading levels
 - [`../references/figma-cli-reference.md`](../references/figma-cli-reference.md) - CLI/daemon/connect model and command examples
 - [`../references/tool-surface.md`](../references/tool-surface.md) - Read-only / mutating / destructive taxonomy
-- [`../references/feature-catalog.md`](../references/feature-catalog.md) - Full capability inventory with class tags
+- [`../references/feature-catalog/feature-catalog.md`](../references/feature-catalog/feature-catalog.md) - Full capability inventory with class tags
 - [`../manual-testing-playbook/manual-testing-playbook.md`](../manual-testing-playbook/manual-testing-playbook.md) - The scenario contracts these examples mirror
 
 ### Contributing

@@ -7,7 +7,7 @@ trigger_phrases:
   - "notion workspace"
   - "notion database"
   - "notion page"
-version: 0.1.7.0
+version: 0.1.8.0
 ---
 
 # mcp-notion
@@ -209,5 +209,5 @@ Most MCP tools pin `2025-09-03`. The two markdown tools need `2026-03-11`. File 
 | [`scripts/README.md`](./scripts/README.md) | The setup and diagnostic scripts, with their flags |
 | [`examples/README.md`](./examples/README.md) | Code Mode workflow examples for common page and data-source work |
 | [`mcp-servers/notion-mcp/README.md`](./mcp-servers/notion-mcp/README.md) | Server configuration notes and the deprecation status |
-| [`references/feature-catalog.md`](references/feature-catalog.md) | The 29-capability inventory behind the 24 tools and 5 gap fills |
+| [`references/feature-catalog/feature-catalog.md`](references/feature-catalog/feature-catalog.md) | The 29-capability inventory behind the 24 tools and 5 gap fills |
 | [`manual-testing-playbook/manual-testing-playbook.md`](./manual-testing-playbook/manual-testing-playbook.md) | The 33 read-only and scratch-safe test scenarios |

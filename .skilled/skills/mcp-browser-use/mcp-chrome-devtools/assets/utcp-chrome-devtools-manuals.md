@@ -9,7 +9,7 @@ trigger_phrases:
   - "chrome devtools code mode snapshot"
 importance_tier: normal
 contextType: implementation
-version: 1.0.8.0
+version: 1.0.9.0
 ---
 
 # Chrome DevTools Code Mode Manuals - registered-state snapshot
@@ -174,4 +174,4 @@ For the parallel pattern across both manuals, see `INSTALL-GUIDE.md` §6 Pattern
 - [../SKILL.md](../SKILL.md) - §3 MCP approach, isolated instances, invocation pattern.
 - [../INSTALL-GUIDE.md](../INSTALL-GUIDE.md) - §4 UTCP configuration steps and §10 MCP tools reference.
 - [../mcp-servers/chrome-devtools-mcp/README.md](../mcp-servers/chrome-devtools-mcp/README.md) - The Code Mode server behind these manuals (nothing vendored).
-- [Dual-instance parallel](../references/feature-catalog-mcp-parallel-instances.md#dual-instance-parallel) - The parallelism capability these two entries enable.
+- [Dual-instance parallel](../references/feature-catalog/mcp-parallel-instances.md#dual-instance-parallel) - The parallelism capability these two entries enable.

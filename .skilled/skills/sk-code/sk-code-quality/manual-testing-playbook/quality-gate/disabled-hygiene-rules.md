@@ -9,7 +9,7 @@ expected_resources:
   - references/runner-contract.md
   - scripts/quality-gate.cjs
 catalog_applicable: true
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # CQ-012: A Repository That Switches A Hygiene Rule Off Is Not Blocked By It
@@ -193,7 +193,7 @@ Command transcript from steps 1 to 5, the frontmatter block with `expected_inten
 | File | Role |
 | --- | --- |
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| Catalog: [Rule Overrides And Hygiene Policy](../../../references/feature-catalog-quality-gate.md#rule-overrides-and-hygiene-policy) | The feature catalog entry for the hygiene key and the disabled-rule list |
+| Catalog: [Rule Overrides And Hygiene Policy](../../../references/feature-catalog/quality-gate-and-doctor.md#rule-overrides-and-hygiene-policy) | The feature catalog entry for the hygiene key and the disabled-rule list |
 
 ### Implementation And Test Anchors
 

@@ -1,7 +1,7 @@
 ---
 title: "DR-001 -- Auto mode deep-research kickoff"
 description: "Verify that autonomous mode is exposed consistently across the README, quick reference, command entrypoint and the deep-research.yaml workflow."
-version: 1.14.2.0
+version: 1.14.3.0
 ---
 
 # DR-001 -- Auto mode deep-research kickoff
@@ -65,7 +65,7 @@ Start with the README examples, confirm the Markdown command maps `:auto` to aut
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page, integrated review protocol, and scenario summary |
-| `references/feature-catalog.md` | No dedicated feature catalog exists yet for `deep-research`; use the live docs below as the implementation contract |
+| `references/feature-catalog/feature-catalog.md` | No dedicated feature catalog exists yet for `deep-research`; use the live docs below as the implementation contract |
 
 ### IMPLEMENTATION AND RUNTIME ANCHORS
 
@@ -84,4 +84,4 @@ Start with the README examples, confirm the Markdown command maps `:auto` to aut
 - Playbook ID: DR-001
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `entry-points-and-modes/auto-mode-deep-research-kickoff.md`
-- Feature catalog status: `references/feature-catalog.md` exists under `.skilled/skills/system-deep-loop/deep-research/`; this scenario does not currently cite a specific catalog entry.
+- Feature catalog status: `references/feature-catalog/feature-catalog.md` exists under `.skilled/skills/system-deep-loop/deep-research/`; this scenario does not currently cite a specific catalog entry.

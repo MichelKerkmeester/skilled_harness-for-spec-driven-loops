@@ -60,7 +60,7 @@ const TWO_TASKS_IN_ONE_PACKET = [
     prompt: 'run a lighthouse audit on localhost:3000 and check the console errors and network requests in devtools',
     mode: 'mcp-chrome-devtools',
     weaker: [
-      'mcp-chrome-devtools/references/feature-catalog-mcp-parallel-instances-lighthouse-and-performance-trace.md',
+      'mcp-chrome-devtools/references/feature-catalog/mcp-parallel-instances.md',
       'mcp-chrome-devtools/assets/utcp-chrome-devtools-manuals.md',
     ],
   },

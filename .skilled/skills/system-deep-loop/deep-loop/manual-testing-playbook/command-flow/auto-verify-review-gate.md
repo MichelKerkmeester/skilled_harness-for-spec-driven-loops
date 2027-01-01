@@ -1,7 +1,7 @@
 ---
 title: "DLM-029 -- A failing or unavailable review stops :auto before round one"
 description: "This scenario validates the verify review gate for DLM-029. It focuses on a failing review and an unavailable review that each stop an :auto run before round one."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # DLM-029 -- A failing or unavailable review stops :auto before round one
@@ -157,9 +157,9 @@ Review the runtime's `result.json`, `checkpoints.tsv`, both turns' `loop-check.j
 | File | Role |
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page, review protocol and orchestration guide |
-| [Loop Mode (/deep:loop)](../../../references/feature-catalog-deep-loop-mode-classification.md#loop-mode-deeploop) | Hub feature-catalog entry for the loop mode |
-| [Verify review gate](../../references/feature-catalog-safety-guards.md#verify-review-gate) | Safety-guard entry for the verify review gate |
-| [Review command](../../references/feature-catalog-runner-commands-contract-and-recovery.md#review-command) | Runner-command entry for `review-prompt` and `review` |
+| [Loop Mode (/deep:loop)](../../../references/feature-catalog/mode-classification.md#loop-mode-deeploop) | Hub feature-catalog entry for the loop mode |
+| [Verify review gate](../../references/feature-catalog/safety-guards.md#verify-review-gate) | Safety-guard entry for the verify review gate |
+| [Review command](../../references/feature-catalog/runner-contract-and-recovery.md#review-command) | Runner-command entry for `review-prompt` and `review` |
 
 ### Implementation And Test Anchors
 

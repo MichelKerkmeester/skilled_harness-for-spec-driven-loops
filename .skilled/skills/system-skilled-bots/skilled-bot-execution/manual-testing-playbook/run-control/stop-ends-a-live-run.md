@@ -1,7 +1,7 @@
 ---
 title: "BOT-145 -- bots stop ends a live run and records it as stopped by the operator"
 description: "This scenario validates run control and recovery for `BOT-145`. It focuses on `bots stop <bot>` ending the bot's run in flight, the run recording `stopped-by-operator`, and a second stop finding nothing to stop."
-version: 1.0.9.0
+version: 1.0.10.0
 ---
 
 # BOT-145 -- bots stop ends a live run and records it as stopped by the operator
@@ -136,7 +136,7 @@ The stop line and exit, the run exit and seconds, `$W/run.log`, the `records` ro
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `run-control/stop-ends-a-live-run.md` | Canonical per-feature execution contract |
-| [Run control and recovery](../../references/feature-catalog-runs-control-and-results.md#run-control-and-recovery) | Feature-catalog source describing the implementation contract |
+| [Run control and recovery](../../references/feature-catalog/run-control-and-results.md#run-control-and-recovery) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

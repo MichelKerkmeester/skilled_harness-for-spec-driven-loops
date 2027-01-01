@@ -1,7 +1,7 @@
 ---
 title: "BOT-123 -- The bots list lists every defined bot and a bot that never ran stands last"
 description: "This scenario proves that the bots list lists every bot the checkout defines, including one that has never run and was never enabled, and that such a bot stands last with the idle mark before its name, the status word `No run yet` and nothing after it."
-version: 1.0.14.0
+version: 1.0.15.0
 ---
 
 # BOT-123 -- The bots list lists every defined bot and a bot that never ran stands last
@@ -151,7 +151,7 @@ Copy the bots list rows at 132x30 and under `--ascii`, and the rows after each `
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `terminal-screen/every-defined-bot.md` | Canonical per-feature execution contract |
-| [Terminal screen](../../references/feature-catalog-terminal-screen.md#terminal-screen) | Feature-catalog source describing the implementation contract |
+| [Terminal screen](../../references/feature-catalog/terminal-screen.md#terminal-screen) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

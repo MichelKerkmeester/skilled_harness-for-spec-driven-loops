@@ -1,7 +1,7 @@
 ---
 title: "MCP-H004 -- Delete Task via MCP (DESTRUCTIVE)"
 description: "This scenario validates Delete Task via MCP (DESTRUCTIVE) for `MCP-H004`. Objective: Verify `clickup_delete_task` removes the throwaway task from MCP-H001."
-version: 1.1.1.0
+version: 1.1.2.0
 ---
 
 # MCP-H004 -- Delete Task via MCP (DESTRUCTIVE)
@@ -53,7 +53,7 @@ Each Code Mode step runs inside an async function passed to `mcp__code_mode__cal
 | File | Role |
 |------|------|
 | [`manual-testing-playbook.md`](../../manual-testing-playbook/manual-testing-playbook.md) | Root directory and scenario summary |
-| [clickup_delete_task](../../references/feature-catalog-mcp-high-priority.md#clickup_delete_task) | Feature catalog source |
+| [clickup_delete_task](../../references/feature-catalog/mcp-high-priority.md#clickup_delete_task) | Feature catalog source |
 
 ### Implementation And Test Anchors
 

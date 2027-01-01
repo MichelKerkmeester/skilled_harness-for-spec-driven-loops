@@ -1,7 +1,7 @@
 ---
 title: "BOT-012 -- A manual run completes and leaves one record"
 description: "This scenario validates the manual runner for `BOT-012`. It focuses on one dispatch, exit 0, one terminal record and a dispatch receipt under the state root."
-version: 1.0.9.0
+version: 1.0.10.0
 ---
 
 # BOT-012 -- A manual run completes and leaves one record
@@ -113,7 +113,7 @@ The linked-tree refusal and exit, the normal run line with its exit, the `record
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `manual-run/manual-run-completes.md` | Canonical per-feature execution contract |
-| [Bot runner](../../references/feature-catalog-runs-running-a-bot.md#bot-runner) | Feature-catalog source describing the implementation contract |
+| [Bot runner](../../references/feature-catalog/running-a-bot.md#bot-runner) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

@@ -1,7 +1,7 @@
 ---
 title: "FLOWS-001 -- Flow Intent With Labeled Reconstruction"
 description: "This scenario validates flow-intent research for `FLOWS-001`. Since the 2026-07-16 discovery, a live search_flows tool exists: journey research uses its returned ordering as fact and labels anything beyond it as inference; screens-level fallback keeps the old reconstruction discipline."
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # FLOWS-001 -- Flow Intent With Labeled Reconstruction
@@ -68,7 +68,7 @@ If results are too sparse to support any sequence, the honest outcome is "screen
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| `../../references/feature-catalog.md#flows-1` | The flow-intent capability this scenario exercises |
+| `../../references/feature-catalog/feature-catalog.md#flows-1` | The flow-intent capability this scenario exercises |
 
 ### Implementation And Test Anchors
 

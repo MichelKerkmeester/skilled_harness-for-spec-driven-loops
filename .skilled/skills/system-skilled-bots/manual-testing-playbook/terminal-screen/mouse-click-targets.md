@@ -1,7 +1,7 @@
 ---
 title: "BOT-072 -- Every mouse click target answers where the pointer names it"
 description: "This scenario proves that a left click runs the target the pointer names on the one screen: a status bar key hint on a screen that draws the bar runs its key, a menu entry runs as Enter does and a verb opens its confirm line, each welcome key line runs its key's action, a composer cell focuses at rest and places the caret while typing, a click on a bot's row in the bots list picks it and a click on the picked row opens that bot, a click on a reply of the open question chooses it and a click on the send line sends it, a send that waits draws its notice with no failed mark and no key, so a click on that row sends nothing, a refused send stands as a failed turn and goes out again on `Enter`, the transcript markers jump to the ends they name, a blank row of the list names nothing, and a click outside the open menu closes the menu and nothing else."
-version: 1.1.17.0
+version: 1.1.18.0
 ---
 
 # BOT-072 -- Every mouse click target answers where the pointer names it
@@ -284,7 +284,7 @@ Every turn's screen text as it appeared: the parked bot's page of turn 1, the pa
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `terminal-screen/mouse-click-targets.md` | Canonical per-feature execution contract |
-| [Terminal screen](../../references/feature-catalog-terminal-screen.md#terminal-screen) | Feature-catalog source describing the implementation contract |
+| [Terminal screen](../../references/feature-catalog/terminal-screen.md#terminal-screen) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

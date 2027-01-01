@@ -1,7 +1,7 @@
 ---
 title: "DIA-001 -- Type selection and routing"
 description: "This scenario validates type selection and routing for `DIA-001`. It focuses on selecting the correct diagram type from the 27-type selection guide and loading the matching type reference before drawing."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # DIA-001 -- Type selection and routing
@@ -79,7 +79,7 @@ Run a second variant with a decision-logic request (`Draw a flowchart of our ref
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root directory page and scenario summary |
-| [Type selection and routing](../../references/feature-catalog-diagram-generation.md#type-selection-and-routing) | Feature-catalog source describing the implementation contract |
+| [Type selection and routing](../../references/feature-catalog/generation-and-commands.md#type-selection-and-routing) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

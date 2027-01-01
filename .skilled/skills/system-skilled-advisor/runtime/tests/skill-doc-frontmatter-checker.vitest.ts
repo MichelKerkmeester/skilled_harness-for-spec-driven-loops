@@ -38,7 +38,10 @@ function makeTree(docs: Record<string, string>): string {
   roots.push(root);
   const refs = path.join(root, '.skilled', 'skills', 'demo-skill', 'references');
   mkdirSync(refs, { recursive: true });
-  for (const [name, body] of Object.entries(docs)) writeFileSync(path.join(refs, name), body);
+  for (const [name, body] of Object.entries(docs)) {
+    mkdirSync(path.dirname(path.join(refs, name)), { recursive: true });
+    writeFileSync(path.join(refs, name), body);
+  }
   return root;
 }
 
@@ -81,7 +84,7 @@ describe('check-skill-doc-frontmatter shared value list', () => {
 
   it('lets a feature catalog carry more than eight phrases and no other doc', () => {
     const many = docBlock('planning', 'normal').replace('  - "first phrase"\n', Array.from({ length: 9 }, (_, i) => `  - "phrase number ${i}"\n`).join(''));
-    expect(runChecker(makeTree({ 'feature-catalog.md': many, 'feature-catalog-runs.md': many })).code).toBe(0);
+    expect(runChecker(makeTree({ 'feature-catalog/feature-catalog.md': many, 'feature-catalog/runs.md': many })).code).toBe(0);
     expect(runChecker(makeTree({ 'guide.md': many })).out).toContain('3-8 items (found 11)');
   });
 

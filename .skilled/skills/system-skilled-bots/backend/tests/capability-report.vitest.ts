@@ -36,9 +36,9 @@ function feature(dir: string, group: string, name: string, rows: string[]): void
   ].join('\n'));
 }
 
-/** One pinned feature file of a converted package: a category file at references/feature-catalog-<category>-<name>.md that holds one feature. */
+/** One pinned feature file of a converted package: a category file at references/feature-catalog/<category>-<name>.md that holds one feature. */
 function pinnedFeature(dir: string, category: string, name: string, title: string, rows: string[]): void {
-  writeFileSync(join(dir, `feature-catalog-${category}-${name}.md`), [
+  writeFileSync(join(dir, `${category}-${name}.md`), [
     '---', `title: "${title}"`, '---', `# ${category}`, '',
     `## ${title}`, '',
     'Summary.', '',
@@ -51,7 +51,7 @@ function pinnedFeature(dir: string, category: string, name: string, title: strin
 
 /** A converted package of eight features covering every verdict and every detail home, with the results that decide them. */
 function convertedWorld() {
-  const dir = join(tempDir('bots-catalog-'), 'references');
+  const dir = join(tempDir('bots-catalog-'), 'references', 'feature-catalog');
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, 'feature-catalog.md'), [
     '# root', '',
@@ -67,28 +67,28 @@ function convertedWorld() {
     '## Notes', '',
     '### Passing', '',
     'Summary.', '',
-    'See [feature-catalog-notes.md#passing](feature-catalog-notes.md#passing).', '',
+    'See [notes.md#passing](notes.md#passing).', '',
     '### Failing', '',
     'Summary.', '',
-    'See [feature-catalog-notes.md#failing](feature-catalog-notes.md#failing).', '',
+    'See [notes.md#failing](notes.md#failing).', '',
     '## Runs', '',
     '### All Pass', '',
     'Summary.', '',
-    'See [feature-catalog-runs-all-pass.md#all-pass](feature-catalog-runs-all-pass.md#all-pass).', '',
+    'See [runs-all-pass.md#all-pass](runs-all-pass.md#all-pass).', '',
     '### One Fails', '',
     'Summary.', '',
-    'See [feature-catalog-runs-one-fails.md#one-fails](feature-catalog-runs-one-fails.md#one-fails).', '',
+    'See [runs-one-fails.md#one-fails](runs-one-fails.md#one-fails).', '',
     '### Manual Only', '',
     'Summary.', '',
-    'See [feature-catalog-runs-manual-only.md#manual-only](feature-catalog-runs-manual-only.md#manual-only).', '',
+    'See [runs-manual-only.md#manual-only](runs-manual-only.md#manual-only).', '',
     '### Missing Result', '',
     'Summary.', '',
-    'See [feature-catalog-runs-missing-result.md#missing-result](feature-catalog-runs-missing-result.md#missing-result).', '',
+    'See [runs-missing-result.md#missing-result](runs-missing-result.md#missing-result).', '',
     '### Cargo Fails', '',
     'Summary.', '',
-    'See [feature-catalog-runs-cargo-fails.md#cargo-fails](feature-catalog-runs-cargo-fails.md#cargo-fails).', '',
+    'See [runs-cargo-fails.md#cargo-fails](runs-cargo-fails.md#cargo-fails).', '',
   ].join('\n'));
-  writeFileSync(join(dir, 'feature-catalog-notes.md'), [
+  writeFileSync(join(dir, 'notes.md'), [
     '---', 'title: "Notes"', '---', '# Notes', '',
     '## Passing', '',
     'Summary.', '',
@@ -110,7 +110,7 @@ function convertedWorld() {
   pinnedFeature(dir, 'runs', 'manual-only', 'Manual Only', ['| `x/manual.md` | Manual playbook | c |', `| \`${RT}/tests/runner-support.ts\` | Test harness | d |`]);
   pinnedFeature(dir, 'runs', 'missing-result', 'Missing Result', [`| \`${RT}/tests/a.vitest.ts\` | Vitest | a |`, `| \`${RT}/tests/never-ran.vitest.ts\` | Vitest | e |`]);
   pinnedFeature(dir, 'runs', 'cargo-fails', 'Cargo Fails', [`| \`${APP}/tests/chat.rs\` | Integration | f |`]);
-  // A plain references file is not a catalog file and must never reach the report.
+  // A file the root index does not link must never reach the report.
   writeFileSync(join(dir, 'other-reference.md'), [
     '# Other Reference', '',
     '## Ghost', '',

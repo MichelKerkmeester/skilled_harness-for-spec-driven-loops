@@ -1,7 +1,7 @@
 ---
 title: "ASD-030 -- Memory and history search from the CLI"
 description: "This scenario validates the read-only CLI memory and history lanes for `ASD-030`: `aside memory search` and `aside history search` each return a result whose count is recorded while every returned value stays out of the report."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # ASD-030 -- Memory and history search from the CLI
@@ -84,7 +84,7 @@ The two counts, the exit codes and whether Context Awareness is on. Never paste 
 
 | File | Role |
 |---|---|
-| `.skilled/skills/mcp-browser-use/mcp-aside-devtools/references/feature-catalog.md#memory-and-history` | The memory and history capability, its boundary rules and its evidence status |
+| `.skilled/skills/mcp-browser-use/mcp-aside-devtools/references/feature-catalog/feature-catalog.md#memory-and-history` | The memory and history capability, its boundary rules and its evidence status |
 | `.skilled/skills/mcp-browser-use/mcp-aside-devtools/references/aside-cli-reference.md` | The `aside memory` and `aside history` groups |
 | `.skilled/skills/mcp-browser-use/mcp-aside-devtools/references/mcp-wiring.md` | The memory MCP mode that serves the same data |
 

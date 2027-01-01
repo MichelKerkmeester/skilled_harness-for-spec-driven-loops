@@ -1,7 +1,7 @@
 ---
 title: "BOT-360 -- A chat searches its own older lines with --conversation"
 description: "This scenario proves that `bots chat --search <text> --conversation <name>` searches one conversation only, so two chats of one bot that hold the same word give one line naming the first, and the cut note of a long chat is present in the prompt the run received."
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # BOT-360 -- A chat searches its own older lines with --conversation
@@ -173,7 +173,7 @@ The two search lines, the JSON document, the unknown-conversation exit, the host
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `conversations/chat-searches-its-own-older-lines.md` | Canonical per-feature execution contract |
-| [Bot conversations](../../references/feature-catalog-conversations.md#bot-conversations) | Feature-catalog source describing the implementation contract |
+| [Bot conversations](../../references/feature-catalog/conversations-and-memory.md#bot-conversations) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

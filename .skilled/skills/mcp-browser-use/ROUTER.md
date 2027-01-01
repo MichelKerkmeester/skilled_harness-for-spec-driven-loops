@@ -6,7 +6,7 @@ trigger_phrases:
   - "mcp-browser-use routing"
 importance_tier: normal
 contextType: general
-version: 1.1.11.0
+version: 1.1.12.0
 router_state: active
 skill_pointer: SKILL.md
 ---
@@ -65,7 +65,7 @@ RESOURCE_MAP = {
         "mcp-chrome-devtools/references/session-management.md"
     ],
     "LIGHTHOUSE_TRACE": [
-        "mcp-chrome-devtools/references/feature-catalog-mcp-parallel-instances-lighthouse-and-performance-trace.md",
+        "mcp-chrome-devtools/references/feature-catalog/mcp-parallel-instances.md",
         "mcp-chrome-devtools/assets/utcp-chrome-devtools-manuals.md"
     ],
     "ASIDE_DEVTOOLS": [

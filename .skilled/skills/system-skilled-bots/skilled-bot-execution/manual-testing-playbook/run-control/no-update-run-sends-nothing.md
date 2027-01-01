@@ -1,7 +1,7 @@
 ---
 title: "BOT-142 -- A run that answers with the no-update marker is recorded as no update and delivers nothing"
 description: "This scenario validates run control and recovery for `BOT-142`. It focuses on an answer starting with `[NO-UPDATE]` marking the run `noUpdate` and leaving its declared delivery unsent."
-version: 1.0.8.0
+version: 1.0.9.0
 ---
 
 # BOT-142 -- A run that answers with the no-update marker is recorded as no update and delivers nothing
@@ -124,7 +124,7 @@ The run line, the `records` row, the `runs show` lines and the explain line.
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `run-control/no-update-run-sends-nothing.md` | Canonical per-feature execution contract |
-| [Run control and recovery](../../references/feature-catalog-runs-control-and-results.md#run-control-and-recovery) | Feature-catalog source describing the implementation contract |
+| [Run control and recovery](../../references/feature-catalog/run-control-and-results.md#run-control-and-recovery) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

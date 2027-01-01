@@ -6,7 +6,7 @@ trigger_phrases:
   - "system-spec-kit routing"
 importance_tier: normal
 contextType: general
-version: 1.0.13.0
+version: 1.0.14.0
 router_state: active
 skill_pointer: SKILL.md
 ---
@@ -95,7 +95,7 @@ Keep this section focused on domains rather than static file inventories.
 - The one exception is `references/templates/template-guide.md`, which the `ON_DEMAND` level loads on request.
 - The manifest stays the inventory. A leaf added to the corpus without an intent is a routing gap to close, not a browse-only tier.
 - Remaining package content is deliberately NOT routable. `runtime/cli/`, `runtime/`, `shared/`, `templates/`, `changelog/` and other engine dirs are the spec-kit runtime.
-- The feature catalog (`references/feature-catalog*.md`) and `manual-testing-playbook/` are runtime-engine capability docs and behavior-test fixtures. No `RESOURCE_MAP` intent selects them. `leaf-scopes.json` lists the routable reference folders and leaves the catalog out, the playbook is no leaf root, and neither appears in the manifest.
+- The feature catalog (`references/feature-catalog/*.md`) and `manual-testing-playbook/` are runtime-engine capability docs and behavior-test fixtures. No `RESOURCE_MAP` intent selects them. `leaf-scopes.json` lists the routable reference folders and leaves the catalog out, the playbook is no leaf root, and neither appears in the manifest.
 - This is an intentionally thin router. It maps spec-folder workflow intents (plan, implement, complete, memory, phase, hooks, …) to a small set of reference docs. The large playbook chiefly exercises validation and generator behavior rather than doc routing. Most scenarios carry empty typed gold.
 - Regenerate `leaf-manifest.json` and keep `leaf-aliases.json` in sync whenever the `references/` or `assets/` corpus changes.
 

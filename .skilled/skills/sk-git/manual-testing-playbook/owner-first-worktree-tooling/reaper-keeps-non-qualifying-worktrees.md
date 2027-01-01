@@ -1,7 +1,7 @@
 ---
 title: "GIT-033 -- Keep human, detached, dirty, and marker-ambiguous worktrees"
 description: "This scenario validates report-only keep behavior for `GIT-033`. It focuses on prove the reaper leaves every non-qualifying worktree alone: human task, detached, dirty wrapper, live-marker wrapper, malformed-marker wrapper, and non-wrapper-grammar work/ branches."
-version: 1.1.3.0
+version: 1.1.4.0
 ---
 
 # GIT-033 -- Keep human, detached, dirty, and marker-ambiguous worktrees
@@ -61,7 +61,7 @@ Add a sixth fixture worktree on a `work/human` branch (missing the runtime/slug 
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| [Worktree reaper](../../references/feature-catalog-session-lifecycle.md#worktree-reaper) | Matching feature catalog entry |
+| [Worktree reaper](../../references/feature-catalog/sessions-and-worktrees.md#worktree-reaper) | Matching feature catalog entry |
 
 ### Implementation Anchors
 

@@ -7,7 +7,7 @@ trigger_phrases:
   - "design reference"
   - "ui reference search"
   - "real app screens"
-version: 1.1.12.0
+version: 1.1.13.0
 ---
 
 # mcp-refero
@@ -240,7 +240,7 @@ The live-call checks need a Pro account and operator OAuth. A SKIP with a docume
 | [`references/discovery-fixture-2026-07-16.json`](./references/discovery-fixture-2026-07-16.json) | The dated pre-auth discovery fixture the callable baseline comes from |
 | [`assets/utcp-refero-manual.md`](./assets/utcp-refero-manual.md) | The verified manual snapshot and the Bearer alternative, verbatim |
 | [`examples/README.md`](./examples/README.md) | Worked Code Mode walkthroughs: the full funnel, a metadata-first lookup and a screen-image fetch |
-| [`references/feature-catalog.md`](references/feature-catalog.md) | Capability inventory by layer, with one entry per documented tool |
+| [`references/feature-catalog/feature-catalog.md`](references/feature-catalog/feature-catalog.md) | Capability inventory by layer, with one entry per documented tool |
 | [`manual-testing-playbook/manual-testing-playbook.md`](./manual-testing-playbook/manual-testing-playbook.md) | Operator validation scenarios, with SKIP allowed for paid or OAuth-gated steps |
 | [`scripts/README.md`](./scripts/README.md) | What each helper script checks and the output it prints |
 | [`mcp-servers/refero-mcp/README.md`](./mcp-servers/refero-mcp/README.md) | The remote server registration: the bridge, discovery, auth and plan posture |

@@ -1,7 +1,7 @@
 ---
 title: "DRV-018 -- Review quality guards block premature stop"
 description: "Verify that 3 binary gates (evidence, scope, coverage) must all pass before the review loop can issue STOP."
-version: 1.11.3.0
+version: 1.11.4.0
 ---
 
 # DRV-018 -- Review quality guards block premature stop
@@ -67,7 +67,7 @@ Privilege the convergence reference for gate definitions and the workflow gate b
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page, integrated review protocol, and scenario summary |
-| `references/feature-catalog.md` | No dedicated feature catalog exists yet for `deep-review`, use the live docs below as the implementation contract |
+| `references/feature-catalog/feature-catalog.md` | No dedicated feature catalog exists yet for `deep-review`, use the live docs below as the implementation contract |
 
 ### IMPLEMENTATION AND RUNTIME ANCHORS
 
@@ -87,4 +87,4 @@ Privilege the convergence reference for gate definitions and the workflow gate b
 - Playbook ID: DRV-018
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `convergence-and-recovery/review-quality-guards-block-premature-stop.md`
-- Feature catalog status: `references/feature-catalog.md` exists under `.skilled/skills/system-deep-loop/deep-review/`; this scenario does not currently cite a specific catalog entry.
+- Feature catalog status: `references/feature-catalog/feature-catalog.md` exists under `.skilled/skills/system-deep-loop/deep-review/`; this scenario does not currently cite a specific catalog entry.

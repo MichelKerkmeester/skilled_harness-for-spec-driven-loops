@@ -1,7 +1,7 @@
 ---
 title: "CU-033 -- List Attachments"
 description: "This scenario validates List Attachments for `CU-033`. Objective: Verify `cupt attach list TASK_ID` returns attachment metadata or 'no attachments."
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # CU-033 -- List Attachments
@@ -49,7 +49,7 @@ Verify `cupt attach list TASK_ID` returns attachment metadata or 'no attachments
 | File | Role |
 |------|------|
 | [`manual-testing-playbook.md`](../../manual-testing-playbook/manual-testing-playbook.md) | Root directory and scenario summary |
-| [List attachments](../../references/feature-catalog-cupt-attachments.md#list-attachments) | Feature catalog source |
+| [List attachments](../../references/feature-catalog/cupt-tasks.md#list-attachments) | Feature catalog source |
 
 ### Implementation And Test Anchors
 

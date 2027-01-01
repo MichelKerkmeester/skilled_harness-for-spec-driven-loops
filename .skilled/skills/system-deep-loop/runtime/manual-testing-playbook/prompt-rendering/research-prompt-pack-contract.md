@@ -1,7 +1,7 @@
 ---
 title: "DLR-060 -- Research prompt pack contract"
 description: "This scenario validates the research prompt pack for `DLR-060`. It focuses on the conditional research.md write path and the Recommended Next Focus heading the reducer parses."
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # DLR-060 -- Research prompt pack contract
@@ -76,8 +76,8 @@ If the lockstep case fails on the real pack, compare the write-path entry and th
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| `../../references/feature-catalog-prompt-rendering.md#research-prompt-pack-contract` | Feature-catalog entry for the research prompt pack contract |
-| `../../references/feature-catalog-prompt-rendering.md#prompt-pack` | Feature-catalog source for the prompt pack |
+| `../../references/feature-catalog/executor-and-prompts.md#research-prompt-pack-contract` | Feature-catalog entry for the research prompt pack contract |
+| `../../references/feature-catalog/executor-and-prompts.md#prompt-pack` | Feature-catalog source for the prompt pack |
 
 ### Implementation And Test Anchors
 

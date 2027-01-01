@@ -178,7 +178,7 @@ function buildSites(): Site[] {
   const installGuide = read('INSTALL-GUIDE.md');
   const arch = read('ARCHITECTURE.md');
   const messaging = read('skilled-bot-execution/references/messaging-channels.md');
-  const operatorCatalog = read('skilled-bot-execution/references/feature-catalog-operator-loop-messages-and-tickets.md');
+  const operatorCatalog = read('skilled-bot-execution/references/feature-catalog/messages-and-tickets.md');
   const sites: Site[] = [
     // ── Help text ──
     {
@@ -462,52 +462,52 @@ function buildSites(): Site[] {
       mustNotContain: ['Telegram, Slack and Signal'],
     },
     {
-      group: 'reference', name: 'feature catalog delivery set', path: 'skilled-bot-execution/references/feature-catalog.md',
+      group: 'reference', name: 'feature catalog delivery set', path: 'skilled-bot-execution/references/feature-catalog/feature-catalog.md',
       view: (text) => paragraphWith(text, 'The shipped channels are'),
       mode: 'pointer', required: NETWORK, pointerMarkers: ['CHANNEL_NAMES'], checkPartial: false,
       mustContain: ['desktop'],
     },
     {
-      group: 'reference', name: 'feature catalog messaging description', path: 'skilled-bot-execution/references/feature-catalog.md',
+      group: 'reference', name: 'feature catalog messaging description', path: 'skilled-bot-execution/references/feature-catalog/feature-catalog.md',
       view: (text) => paragraphWith(text, 'Lets a roster member answer a bot'),
       mode: 'rule', mustContain: ['any configured network channel'],
       mustNotContain: ['Telegram, Slack, Signal, WhatsApp or the terminal'],
     },
     {
-      group: 'reference', name: 'feature catalog messaging edit set', path: 'skilled-bot-execution/references/feature-catalog.md',
+      group: 'reference', name: 'feature catalog messaging edit set', path: 'skilled-bot-execution/references/feature-catalog/feature-catalog.md',
       view: (text) => paragraphWith(text, 'Every channel whose `CAPABILITY_MATRIX` row declares edit'),
       mode: 'enumerated', required: EDIT_SET,
     },
     {
-      group: 'reference', name: 'operator catalog messaging description', path: 'skilled-bot-execution/references/feature-catalog-operator-loop-messages-and-tickets.md', text: operatorCatalog,
+      group: 'reference', name: 'operator catalog messaging description', path: 'skilled-bot-execution/references/feature-catalog/messages-and-tickets.md', text: operatorCatalog,
       view: (text) => paragraphWith(text, 'Lets a roster member answer a bot'),
       mode: 'rule', mustContain: ['any configured network channel'],
       mustNotContain: ['Telegram, Slack, Signal, WhatsApp or the terminal'],
     },
     {
-      group: 'reference', name: 'operator catalog button set', path: 'skilled-bot-execution/references/feature-catalog-operator-loop-messages-and-tickets.md',
+      group: 'reference', name: 'operator catalog button set', path: 'skilled-bot-execution/references/feature-catalog/messages-and-tickets.md',
       view: (text) => paragraphWith(text, 'declares buttons'),
       mode: 'enumerated', required: BUTTON_SET,
     },
     {
-      group: 'reference', name: 'operator catalog edit set', path: 'skilled-bot-execution/references/feature-catalog-operator-loop-messages-and-tickets.md',
+      group: 'reference', name: 'operator catalog edit set', path: 'skilled-bot-execution/references/feature-catalog/messages-and-tickets.md',
       view: (text) => paragraphWith(text, 'declares edit'),
       mode: 'enumerated', required: EDIT_SET,
     },
     {
-      group: 'reference', name: 'run-delivery shipped channels', path: 'skilled-bot-execution/references/feature-catalog-operator-loop-messages-and-tickets.md',
+      group: 'reference', name: 'run-delivery shipped channels', path: 'skilled-bot-execution/references/feature-catalog/messages-and-tickets.md',
       view: (text) => paragraphWith(text, 'The shipped channels are'),
       mode: 'pointer', required: NETWORK, pointerMarkers: ['CHANNEL_NAMES'], checkPartial: false,
       mustContain: ['desktop'],
     },
     {
-      group: 'reference', name: 'launchd installer listener rule', path: 'skilled-bot-scheduling/references/feature-catalog-scheduling.md',
+      group: 'reference', name: 'launchd installer listener rule', path: 'skilled-bot-scheduling/references/feature-catalog/scheduling.md',
       view: (text) => paragraphWith(text, 'The id `listen:<channel>` is one channel'),
       mode: 'rule', mustContain: ['CHANNEL_NAMES', 'terminal', 'listen:imessage'],
       mustNotContain: ['telegram, slack, signal, whatsapp, ntfy, discord, imessage, sms or matrix'],
     },
     {
-      group: 'reference', name: 'bot conversations chat channels', path: 'skilled-bot-execution/references/feature-catalog-conversations.md',
+      group: 'reference', name: 'bot conversations chat channels', path: 'skilled-bot-execution/references/feature-catalog/conversations-and-memory.md',
       view: (text) => paragraphWith(text, 'whose trust tier grants chat'),
       mode: 'enumerated', required: CHAT_SET,
     },

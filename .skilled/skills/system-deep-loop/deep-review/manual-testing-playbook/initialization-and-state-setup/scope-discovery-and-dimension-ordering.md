@@ -1,7 +1,7 @@
 ---
 title: "DRV-007 -- Scope discovery and dimension ordering"
 description: "Verify that scope discovery resolves target type to a file list and dimensions are ordered by risk priority (Correctness > Security > Traceability > Maintainability)."
-version: 1.11.3.0
+version: 1.11.4.0
 ---
 
 # DRV-007 -- Scope discovery and dimension ordering
@@ -65,7 +65,7 @@ Check the YAML step_scope_discovery resolve block for each target type (spec-fol
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page, integrated review protocol, and scenario summary |
-| `references/feature-catalog.md` | No dedicated feature catalog exists yet for `deep-review`, use the live docs below as the implementation contract |
+| `references/feature-catalog/feature-catalog.md` | No dedicated feature catalog exists yet for `deep-review`, use the live docs below as the implementation contract |
 
 ### IMPLEMENTATION AND RUNTIME ANCHORS
 
@@ -83,4 +83,4 @@ Check the YAML step_scope_discovery resolve block for each target type (spec-fol
 - Playbook ID: DRV-007
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `initialization-and-state-setup/scope-discovery-and-dimension-ordering.md`
-- Feature catalog status: `references/feature-catalog.md` exists under `.skilled/skills/system-deep-loop/deep-review/`; this scenario does not currently cite a specific catalog entry.
+- Feature catalog status: `references/feature-catalog/feature-catalog.md` exists under `.skilled/skills/system-deep-loop/deep-review/`; this scenario does not currently cite a specific catalog entry.

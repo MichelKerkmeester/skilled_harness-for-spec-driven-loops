@@ -2,7 +2,7 @@
 title: "GAP-003 -- Page Property Items"
 description: "This scenario validates recovering a full paginated relation property past the ~25-item MCP truncation via the direct page-property-item endpoint."
 stage: routing
-version: 0.1.1.0
+version: 0.1.2.0
 ---
 
 # GAP-003 -- Page Property Items
@@ -82,7 +82,7 @@ Cleanup: none (read-only). Reuse the existing pre-seeded scratch page; do not cr
 | File | Role |
 |---|---|
 | [`../manual-testing-playbook.md`](../manual-testing-playbook.md) | Root MCP policy and wave order |
-| [Page property items (non-truncated)](../../references/feature-catalog-api-gap-fills.md#page-property-items-non-truncated) | Catalog entry for this gap fill |
+| [Page property items (non-truncated)](../../references/feature-catalog/users-comments-and-gap-fills.md#page-property-items-non-truncated) | Catalog entry for this gap fill |
 
 ### Implementation And Test Anchors
 

@@ -1,7 +1,7 @@
 ---
 title: "BOT-059 -- Start-up opens on the bot page with the composer focused"
 description: "This scenario proves that the screen opens on the bot page with the composer focused, that the start header names the app `bots` with its key rows and the line `pb-chat has no conversation yet. Write a message to start one.` and the input shows a bare `❯`, that typing `1 2 3 ?` keeps every character in the draft with no help panel, that Ctrl+U clears the draft and `?` then opens the key list with the `Ctrl+U Clear` row, that Esc closes help and Esc again leaves typing, that a bare `1` on the page starts a message, and that Ctrl+D twice exits."
-version: 1.0.16.0
+version: 1.0.17.0
 ---
 
 # BOT-059 -- Start-up opens on the bot page with the composer focused
@@ -146,7 +146,7 @@ Each turn's screen text as it appeared: the launch frame in full, the composer r
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `terminal-screen/startup-chat-first.md` | Canonical per-feature execution contract |
-| [Terminal screen](../../references/feature-catalog-terminal-screen.md#terminal-screen) | Feature-catalog source describing the implementation contract |
+| [Terminal screen](../../references/feature-catalog/terminal-screen.md#terminal-screen) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

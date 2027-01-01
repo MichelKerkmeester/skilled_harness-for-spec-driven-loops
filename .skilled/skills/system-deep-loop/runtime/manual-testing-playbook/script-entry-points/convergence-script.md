@@ -1,7 +1,7 @@
 ---
 title: "DLR-014 -- convergence.cjs"
 description: "Manual validation scenario for convergence.cjs in the runtime/ skill."
-version: 1.4.1.0
+version: 1.4.2.0
 ---
 
 # DLR-014 -- convergence.cjs
@@ -36,7 +36,7 @@ Consumer YAML depends on this direct script interface. A drift in args, stdout J
 
 - Working directory is repository root.
 - `runtime/` source tree is present.
-- Feature catalog entry exists at `references/feature-catalog-script-entry-points.md#convergencecjs`.
+- Feature catalog entry exists at `references/feature-catalog/script-entry-points.md#convergencecjs`.
 
 ### Prompt
 
@@ -90,7 +90,7 @@ convergence.cjs matches the documented current reality, the source anchors are a
 
 - Group: Script entry points
 - Playbook ID: DLR-014
-- Feature catalog entry: `references/feature-catalog-script-entry-points.md#convergencecjs`
+- Feature catalog entry: `references/feature-catalog/script-entry-points.md#convergencecjs`
 - Scenario file path: `manual-testing-playbook/script-entry-points/convergence-script.md`
 - Canonical root source: `manual-testing-playbook/manual-testing-playbook.md`
 - Expected verdict mode: GREEN when current tests and source anchors agree

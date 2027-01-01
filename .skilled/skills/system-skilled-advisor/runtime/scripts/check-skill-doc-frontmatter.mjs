@@ -137,7 +137,7 @@ function parseFrontmatter(content) {
 
 // A catalog file carries the phrases of every feature it holds.
 function isFeatureCatalog(file) {
-  return /^feature-catalog(-.*)?\.md$/.test(basename(file).toLowerCase());
+  return basename(dirname(file)).toLowerCase() === 'feature-catalog';
 }
 
 function validateBlock(fields, maxPhrases) {

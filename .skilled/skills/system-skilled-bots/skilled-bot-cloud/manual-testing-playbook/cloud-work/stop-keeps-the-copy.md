@@ -1,7 +1,7 @@
 ---
 title: "BOT-214 -- Stop keeps the copy"
 description: "This scenario validates `bots cloud stop` for `BOT-214`. It focuses on `stopped pb-stop-job.` with the job then reading stopped. It also focuses on `show` still reading the job after the stop."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # BOT-214 -- Stop keeps the copy
@@ -120,7 +120,7 @@ The started line and the working row. The session line before the stop. The stop
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `cloud-work/stop-keeps-the-copy.md` | Canonical per-feature execution contract |
-| [Cloud agent work](../../references/feature-catalog-cloud.md#cloud-agent-work) | Cloud agent work catalog entry |
+| [Cloud agent work](../../references/feature-catalog/cloud.md#cloud-agent-work) | Cloud agent work catalog entry |
 
 ### Implementation And Test Anchors
 

@@ -1,7 +1,7 @@
 ---
 title: "DISCOVER-001 -- Discovery-First Callable Confirmation"
 description: "This scenario validates discovery discipline for `DISCOVER-001`. It focuses on confirming mobbin.mobbin_search_screens is never called without a check in the same session: live tool_info precedes any call, drift fails closed, and a stale-session or pre-OAuth state SKIPs the live half cleanly."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # DISCOVER-001 -- Discovery-First Callable Confirmation
@@ -68,7 +68,7 @@ The 2026-07-16 fixture already recorded the extra fields (`mode` — including `
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| `../../references/feature-catalog.md` | Capability inventory this discovery gates |
+| `../../references/feature-catalog/feature-catalog.md` | Capability inventory this discovery gates |
 
 ### Implementation And Test Anchors
 

@@ -1,7 +1,7 @@
 ---
 title: "DLR-016 -- query.cjs"
 description: "Manual validation scenario for query.cjs in the runtime/ skill."
-version: 1.4.1.0
+version: 1.4.2.0
 ---
 
 # DLR-016 -- query.cjs
@@ -36,7 +36,7 @@ Consumer YAML depends on this direct script interface. A drift in args, stdout J
 
 - Working directory is repository root.
 - `runtime/` source tree is present.
-- Feature catalog entry exists at `references/feature-catalog-script-entry-points.md#querycjs`.
+- Feature catalog entry exists at `references/feature-catalog/script-entry-points.md#querycjs`.
 
 ### Prompt
 
@@ -90,7 +90,7 @@ query.cjs matches the documented current reality, the source anchors are accurat
 
 - Group: Script entry points
 - Playbook ID: DLR-016
-- Feature catalog entry: `references/feature-catalog-script-entry-points.md#querycjs`
+- Feature catalog entry: `references/feature-catalog/script-entry-points.md#querycjs`
 - Scenario file path: `manual-testing-playbook/script-entry-points/query-script.md`
 - Canonical root source: `manual-testing-playbook/manual-testing-playbook.md`
 - Expected verdict mode: GREEN when current tests and source anchors agree

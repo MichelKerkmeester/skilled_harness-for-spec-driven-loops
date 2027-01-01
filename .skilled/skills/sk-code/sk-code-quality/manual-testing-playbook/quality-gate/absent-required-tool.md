@@ -9,7 +9,7 @@ expected_resources:
   - references/quality-config.md
   - scripts/quality-gate.cjs
 catalog_applicable: true
-version: 1.1.6.0
+version: 1.1.7.0
 ---
 
 # CQ-006: Absent Required Tool Reports Unverified
@@ -165,7 +165,7 @@ Command transcript from steps 1 to 5, the frontmatter block with `expected_inten
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| Catalog: [Repository Quality Config](../../../references/feature-catalog-quality-gate.md#repository-quality-config) | The feature catalog entry for the config, the trust boundary and the required checks |
+| Catalog: [Repository Quality Config](../../../references/feature-catalog/quality-gate-and-doctor.md#repository-quality-config) | The feature catalog entry for the config, the trust boundary and the required checks |
 
 ### Implementation And Test Anchors
 

@@ -1,7 +1,7 @@
 ---
 title: "495 -- Spec validation of archived packets"
 description: "This scenario validates archive-aware validation for `495`. It focuses on validate.sh --recursive visiting an archived packet only when --include-archive is passed, and refusing that flag without --recursive."
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # 495 -- Spec validation of archived packets
@@ -176,7 +176,7 @@ Capture the printed `VALIDATE_ARCHIVE_DEMO` path, the folder lines of steps 3 an
 | File | Role |
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario registration |
-| [Spec validation rule engine](../../references/feature-catalog-tooling-and-scripts-validation.md#spec-validation-rule-engine) | Matching current-state feature reference |
+| [Spec validation rule engine](../../references/feature-catalog/validation.md#spec-validation-rule-engine) | Matching current-state feature reference |
 
 ### Implementation And Test Anchors
 

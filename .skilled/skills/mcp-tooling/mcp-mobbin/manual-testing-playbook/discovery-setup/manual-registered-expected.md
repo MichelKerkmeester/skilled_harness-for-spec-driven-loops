@@ -1,7 +1,7 @@
 ---
 title: "MANUAL-001 -- Wiring State Reported Honestly (Presence Expected)"
 description: "This scenario validates wiring-state reporting for `MANUAL-001`. It focuses on confirming the mobbin manual's state in .utcp_config.json is reported strictly read-only, with presence verified as the healthy registered state, absence escalated as a failure symptom, and the plan/auth gates surfaced, nothing edited."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # MANUAL-001 -- Wiring State Reported Honestly (Presence Expected)
@@ -67,7 +67,7 @@ If the manual turns out to be absent (a broken or reverted registration), `docto
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| `../../references/feature-catalog.md` | Capability inventory this wiring state gates |
+| `../../references/feature-catalog/feature-catalog.md` | Capability inventory this wiring state gates |
 
 ### Implementation And Test Anchors
 

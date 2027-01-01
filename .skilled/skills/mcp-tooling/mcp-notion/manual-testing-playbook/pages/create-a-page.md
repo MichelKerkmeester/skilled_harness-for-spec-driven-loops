@@ -2,7 +2,7 @@
 title: "PAGE-001 -- Create a page"
 description: "This scenario validates notion_create-a-page by creating a disposable scratch page under a shared parent and archiving it as cleanup."
 stage: routing
-version: 0.1.1.0
+version: 0.1.2.0
 ---
 
 # PAGE-001 -- Create a page
@@ -82,7 +82,7 @@ Capture discovery, schema, the created page object, the archive result, and the 
 | File | Role |
 |---|---|
 | [`../manual-testing-playbook.md`](../manual-testing-playbook.md) | Root MCP policy and wave order |
-| [Create a page](../../references/feature-catalog-pages.md#create-a-page) | Catalog entry for the tool under test |
+| [Create a page](../../references/feature-catalog/pages-and-blocks.md#create-a-page) | Catalog entry for the tool under test |
 
 ### Implementation And Test Anchors
 

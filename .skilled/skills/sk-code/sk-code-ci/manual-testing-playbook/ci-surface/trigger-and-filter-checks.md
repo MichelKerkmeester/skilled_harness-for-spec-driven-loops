@@ -3,7 +3,7 @@ id: ci-surface-trigger-and-filter
 category: ci_surface
 title: 'The twin rule fails a one-sided path filter and the trigger rules match their evidence'
 description: "This scenario validates the trigger and filter rules for `ci-surface-trigger-and-filter`. It focuses on the twin rule as the gate enforces it, and on the rebuild-commit, push-only and intentional-exception rules as the workflow lines they cite."
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # The twin rule fails a one-sided path filter and the trigger rules match their evidence
@@ -230,7 +230,7 @@ Command transcript from steps 1 to 7 with each step's exit status, the gate's tw
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| [Two-Axis Registry-Driven Routing](../../../references/feature-catalog.md#two-axis-registry-driven-routing) | Feature-catalog entry that records the surface bundling this packet supplies evidence for; the trigger rules have no separate catalog entry |
+| [Two-Axis Registry-Driven Routing](../../../references/feature-catalog/feature-catalog.md#two-axis-registry-driven-routing) | Feature-catalog entry that records the surface bundling this packet supplies evidence for; the trigger rules have no separate catalog entry |
 
 ### Implementation And Test Anchors
 

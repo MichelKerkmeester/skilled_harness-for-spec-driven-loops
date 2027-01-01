@@ -9,7 +9,7 @@ trigger_phrases:
   - "five field frontmatter block"
 importance_tier: important
 contextType: general
-version: 1.0.10.0
+version: 1.0.11.0
 ---
 
 # YAML Frontmatter Templates - Document Type Reference
@@ -531,7 +531,7 @@ version: 1.0.0.0
 
 **Required Fields**: `title`, `description`, `trigger_phrases`, `version`
 
-A catalog root, a category file, and a pinned feature file each carry one block at the top of the file. A new catalog lives in the package `references/` folder: the root index at `references/feature-catalog.md`, a category file at `references/feature-catalog-<category>.md`, and a pinned feature file at `references/feature-catalog-<category>-<feature>.md`. A catalog still in the old `feature-catalog/` folder keeps its layout until it is converted.
+A catalog root, a category file, and a pinned feature file each carry one block at the top of the file. A new catalog lives in `references/feature-catalog/`: the root index at `references/feature-catalog/feature-catalog.md`, a category file at `references/feature-catalog/<category>.md`, and a pinned feature file at `references/feature-catalog/<category>-<feature>.md`. A catalog still in the old `feature-catalog/` folder keeps its layout until it is converted.
 
 Category file, the default detail home. It carries one block for the whole file and lists trigger phrases for every feature in the category:
 

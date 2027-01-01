@@ -1,7 +1,7 @@
 ---
 title: "BOT-055 -- A secret printed by the child is redacted and the run is not delivered"
 description: "This scenario proves that every stored value joins the known-secret map, that a child which prints its value has the line redacted in `stdout.log`, that the run record carries `secret-in-output` and the run is not delivered, and that a body holding the value is refused `body-secret` before dispatch."
-version: 1.0.9.0
+version: 1.0.10.0
 ---
 
 # BOT-055 -- A secret printed by the child is redacted and the run is not delivered
@@ -153,7 +153,7 @@ The store line, the run line with its exit, the log path, both searches with the
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `vault/secret-in-output-redacted.md` | Canonical per-feature execution contract |
-| [Secret vault](../../references/feature-catalog-vault.md#secret-vault) | Feature-catalog source describing the implementation contract |
+| [Secret vault](../../references/feature-catalog/needs-you-and-vault.md#secret-vault) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

@@ -6,14 +6,14 @@ trigger_phrases:
   - "rebuild from source"
   - "corrupt sqlite advisor"
   - "daemon recovery rebuild"
-version: 0.8.5.0
+version: 0.8.6.0
 id: AU-005
 category: auto_update_daemon
 stage: routing
 expected_workflow_mode: system-skilled-advisor
 expected_leaf_resources:
   - workflow_mode: system-skilled-advisor
-    leaf_resource_id: references/feature-catalog-cli-surface-advisor-rebuild.md
+    leaf_resource_id: references/feature-catalog/cli-surface.md
 ---
 
 # AU-005 Rebuild From Source on Corrupt SQLite
@@ -120,7 +120,7 @@ BLOCKED - Missing disposable workspace copy and backup required by the scenario 
 
 - Scenario [OP-003](../../manual-testing-playbook/operator-h5/unavailable-daemon.md), operator recovery flow.
 - Scenario [AU-004](../../manual-testing-playbook/auto-update-daemon/generation-publication.md), generation publication after rebuild.
-- Feature [Rebuild From Source on Corrupt SQLite](../../references/feature-catalog-daemon-and-freshness.md#rebuild-from-source-on-corrupt-sqlite).
+- Feature [Rebuild From Source on Corrupt SQLite](../../references/feature-catalog/indexing-and-daemon.md#rebuild-from-source-on-corrupt-sqlite).
 - Source: `.skilled/skills/system-skilled-advisor/runtime/lib/skill-graph/skill-graph-db.ts`.
 
 ---

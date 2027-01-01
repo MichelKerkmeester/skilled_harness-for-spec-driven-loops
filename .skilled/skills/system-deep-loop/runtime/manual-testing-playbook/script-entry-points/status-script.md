@@ -1,7 +1,7 @@
 ---
 title: "DLR-017 -- status.cjs"
 description: "Manual validation scenario for status.cjs in the runtime/ skill."
-version: 1.4.1.0
+version: 1.4.2.0
 ---
 
 # DLR-017 -- status.cjs
@@ -36,7 +36,7 @@ Consumer YAML depends on this direct script interface. A drift in args, stdout J
 
 - Working directory is repository root.
 - `runtime/` source tree is present.
-- Feature catalog entry exists at `references/feature-catalog-script-entry-points.md#statuscjs`.
+- Feature catalog entry exists at `references/feature-catalog/script-entry-points.md#statuscjs`.
 
 ### Prompt
 
@@ -90,7 +90,7 @@ status.cjs matches the documented current reality, the source anchors are accura
 
 - Group: Script entry points
 - Playbook ID: DLR-017
-- Feature catalog entry: `references/feature-catalog-script-entry-points.md#statuscjs`
+- Feature catalog entry: `references/feature-catalog/script-entry-points.md#statuscjs`
 - Scenario file path: `manual-testing-playbook/script-entry-points/status-script.md`
 - Canonical root source: `manual-testing-playbook/manual-testing-playbook.md`
 - Expected verdict mode: GREEN when current tests and source anchors agree

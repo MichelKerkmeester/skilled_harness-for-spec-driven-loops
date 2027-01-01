@@ -2,7 +2,7 @@
 title: "GAP-002 -- Views"
 description: "This scenario validates creating, listing, querying, and deleting a saved database view via the direct Notion REST views API."
 stage: routing
-version: 0.1.1.0
+version: 0.1.2.0
 ---
 
 # GAP-002 -- Views
@@ -84,7 +84,7 @@ Cleanup: the created view is deleted in step 4 as its own cleanup; deleting a vi
 | File | Role |
 |---|---|
 | [`../manual-testing-playbook.md`](../manual-testing-playbook.md) | Root MCP policy and wave order |
-| [Views](../../references/feature-catalog-api-gap-fills.md#views) | Catalog entry for this gap fill |
+| [Views](../../references/feature-catalog/users-comments-and-gap-fills.md#views) | Catalog entry for this gap fill |
 
 ### Implementation And Test Anchors
 

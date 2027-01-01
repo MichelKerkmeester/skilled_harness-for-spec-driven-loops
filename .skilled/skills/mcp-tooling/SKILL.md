@@ -2,7 +2,7 @@
 name: mcp-tooling
 description: "Parent hub for five modes: two workflow modes and three read-only design transports routed by workflowMode."
 allowed-tools: [Read, Write, Edit, Bash, Grep, Glob, mcp__code_mode__call_tool_chain]
-version: 1.10.7.0
+version: 1.10.8.0
 metadata:
   family: mcp
 ---
@@ -143,4 +143,4 @@ Existing workflow and transport packets retain their own safety contracts: workf
 - [`ROUTER.md`](ROUTER.md) — stage-two packet resource router.
 - [`README.md`](README.md) — operator-facing hub overview.
 - [`manual-testing-playbook/manual-testing-playbook.md`](manual-testing-playbook/manual-testing-playbook.md) — live hub routing scenarios.
-- [`references/feature-catalog.md`](references/feature-catalog.md) — current capability inventory.
+- [`references/feature-catalog/feature-catalog.md`](references/feature-catalog/feature-catalog.md) — current capability inventory.

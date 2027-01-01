@@ -1,7 +1,7 @@
 ---
 title: "DR-061 -- Run-now control"
 description: "Verify that the `.deep-research-run-now` sentinel triggers one immediate iteration with pause precedence and audit events."
-version: 1.14.2.0
+version: 1.14.3.0
 ---
 
 # DR-061 -- Run-now control
@@ -65,7 +65,7 @@ Privilege `deep-research.yaml` for live workflow behavior and `run-now-yaml-cont
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page, integrated review protocol, and scenario summary |
-| `../../references/feature-catalog-loop-lifecycle.md#run-now-control` | Matching feature catalog entry |
+| `../../references/feature-catalog/loop-lifecycle.md#run-now-control` | Matching feature catalog entry |
 
 ### IMPLEMENTATION AND RUNTIME ANCHORS
 
@@ -82,4 +82,4 @@ Privilege `deep-research.yaml` for live workflow behavior and `run-now-yaml-cont
 - Playbook ID: DR-061
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `pause-resume-and-fault-tolerance/run-now-control.md`
-- Feature catalog: `references/feature-catalog-loop-lifecycle.md#run-now-control`
+- Feature catalog: `references/feature-catalog/loop-lifecycle.md#run-now-control`

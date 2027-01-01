@@ -9,7 +9,7 @@ trigger_phrases:
   - "create feature catalog reference index"
 importance_tier: normal
 contextType: implementation
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # Feature Catalog References
@@ -29,7 +29,7 @@ Two scaffolds live in `../../assets/catalog/` and are the starting point for act
 - `feature-catalog-template.md`: root index scaffold, plus its when-to-create table, detail home design, authoring notes, and publishing checklist. It also shows the folded root entry shape.
 - `feature-catalog-snippet-template.md`: category file scaffold, the default detail home, plus its frontmatter contract, authoring notes, and checklist.
 
-A new catalog lives in the package `references/` folder with no folder of its own: the root index at `references/feature-catalog.md`, category files at `references/feature-catalog-<category>.md`, and pinned feature files at `references/feature-catalog-<category>-<feature>.md`. A pinned feature file is a category file that holds one feature. Use it only when a router or export rule names the path. A catalog still in the old `feature-catalog/` folder keeps its per-feature files at `feature-catalog/<category>/<feature>.md` until it is converted.
+A new catalog always stands in its own subfolder, `references/feature-catalog/`: the root index at `references/feature-catalog/feature-catalog.md`, category files at `references/feature-catalog/<category>.md`, and pinned feature files at `references/feature-catalog/<category>-<feature>.md`. A pinned feature file is a category file that holds one feature. Use it only when a router or export rule names the path. A catalog still in the old `feature-catalog/` folder keeps its per-feature files at `feature-catalog/<category>/<feature>.md` until it is converted.
 
 ---
 

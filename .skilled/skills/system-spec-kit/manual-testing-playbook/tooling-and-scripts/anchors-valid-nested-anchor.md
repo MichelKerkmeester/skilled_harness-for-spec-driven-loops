@@ -1,7 +1,7 @@
 ---
 title: "475 -- ANCHORS_VALID nested anchor"
 description: "This scenario validates the ANCHORS_VALID nesting check for `475` on a scaffolded Level 1 packet. It focuses on strict validation passing the un-nested packet, failing it once an anchor opens inside another anchor and the finding text that names the nested anchors."
-version: 1.0.2.0
+version: 1.0.3.0
 id: tooling-and-scripts-anchors-valid-nested-anchor
 expected_workflow_mode: UNKNOWN
 expected_leaf_resources: []
@@ -132,7 +132,7 @@ If step 2 fails, the scaffold itself is not clean, so read `$OUT/val-before.txt`
 ## 4. SOURCE FILES
 
 - Root playbook: [manual-testing-playbook.md](../manual-testing-playbook.md)
-- Feature catalog: [Anchor integrity and nesting check](../../references/feature-catalog-tooling-and-scripts-validation.md#anchor-integrity-and-nesting-check)
+- Feature catalog: [Anchor integrity and nesting check](../../references/feature-catalog/validation.md#anchor-integrity-and-nesting-check)
 - Implementation: [orchestrator.ts](../../runtime/lib/validation/orchestrator.ts)
 
 Provenance: manual only - bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh <spec-folder> --strict

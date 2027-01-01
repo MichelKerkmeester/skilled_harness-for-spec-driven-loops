@@ -1,7 +1,7 @@
 ---
 title: "240 -- Core Workflow Infrastructure"
 description: "This scenario validates core workflow infrastructure for `240`. It focuses on confirming the shared post-save review, scoring, and workflow helper modules through targeted regression suites."
-version: 1.6.3.0
+version: 1.6.4.0
 id: tooling-and-scripts-core-workflow-infrastructure
 expected_workflow_mode: UNKNOWN
 expected_leaf_resources: []
@@ -66,7 +66,7 @@ Inspect `post-save-review.ts`, `quality-scorer.ts`, `config.ts`, and workflow en
 
 ## 4. SOURCE FILES
 - Root playbook: [manual-testing-playbook.md](../../manual-testing-playbook/manual-testing-playbook.md)
-- Feature catalog: [Core workflow infrastructure](../../references/feature-catalog-tooling-and-scripts-lifecycle-and-decisions.md#core-workflow-infrastructure)
+- Feature catalog: [Core workflow infrastructure](../../references/feature-catalog/lifecycle-and-decisions.md#core-workflow-infrastructure)
 
 Provenance: manual only - run the scenario prompt: Validate Core Workflow Infrastructure against cd .skilled/skills/system-spec-kit/runtime/cli && npx vitest run --config ../../vitest.config.ts --project cli tests/post-save-review.vitest.ts tests/quality-scorer-calibration.vitest.ts tests/generate-context-cli-authority.vitest.ts and report cited pass/fail evidence.
 

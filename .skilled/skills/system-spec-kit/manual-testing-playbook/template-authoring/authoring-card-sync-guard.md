@@ -1,7 +1,7 @@
 ---
 title: "482 -- Authoring card sync guard"
 description: "This scenario validates that the card sync guard passes the changed tree and fails a disposable copy whose card is missing."
-version: 1.0.5.0
+version: 1.0.6.0
 id: template-authoring-authoring-card-sync-guard
 ---
 
@@ -109,7 +109,7 @@ A tree failure means one of the four surfaces is already out of step, so read `$
 ## 4. SOURCE FILES
 
 - Root playbook: [manual-testing-playbook.md](../manual-testing-playbook.md)
-- Feature catalog: [Spec authoring card](../../references/feature-catalog-tooling-and-scripts-templates-and-frontmatter.md#spec-authoring-card)
+- Feature catalog: [Spec authoring card](../../references/feature-catalog/templates-and-frontmatter.md#spec-authoring-card)
 - Implementation: [check-card-sync.sh](../../runtime/cli/spec/check-card-sync.sh)
 
 Provenance: manual only - bash .skilled/skills/system-spec-kit/runtime/cli/spec/check-card-sync.sh

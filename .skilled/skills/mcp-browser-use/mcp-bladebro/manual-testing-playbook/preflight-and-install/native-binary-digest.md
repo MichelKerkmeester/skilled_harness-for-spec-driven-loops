@@ -1,7 +1,7 @@
 ---
 title: "BB-003 -- Native binary digest against the release sidecar"
 description: "This scenario validates the native binary pin for `BB-003`. It focuses on the SHA-256 of the installed binary matching the release sidecar before the binary first runs."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # BB-003 -- Native binary digest against the release sidecar
@@ -80,7 +80,7 @@ Both digest lines.
 | File | Role |
 |---|---|
 | `.skilled/skills/mcp-browser-use/mcp-bladebro/references/install-and-verify.md` | Install, digest pin and doctor checks |
-| `.skilled/skills/mcp-browser-use/mcp-bladebro/references/feature-catalog-install-and-health.md#pinned-install-and-digest-check` | Feature catalog entry: Pinned install and digest check |
+| `.skilled/skills/mcp-browser-use/mcp-bladebro/references/feature-catalog/install-and-safety.md#pinned-install-and-digest-check` | Feature catalog entry: Pinned install and digest check |
 
 ---
 

@@ -1,7 +1,7 @@
 ---
 title: "DLR-033 -- Abortable chunked sleep"
 description: "Manual validation scenario for Abortable chunked sleep in the runtime/ skill."
-version: 1.4.2.0
+version: 1.4.3.0
 ---
 
 # DLR-033 -- Abortable chunked sleep
@@ -36,7 +36,7 @@ Deep-loop runtime features are shared by multiple workflow modes. Manual validat
 
 - Working directory is repository root.
 - `runtime/` source tree is present.
-- Feature catalog entry exists at `references/feature-catalog-lifecycle.md#abortable-chunked-sleep`.
+- Feature catalog entry exists at `references/feature-catalog/state-and-lifecycle.md#abortable-chunked-sleep`.
 
 ### Prompt
 
@@ -90,7 +90,7 @@ Abortable chunked sleep matches the documented current reality, the source ancho
 
 - Group: Lifecycle
 - Playbook ID: DLR-033
-- Feature catalog entry: `references/feature-catalog-lifecycle.md#abortable-chunked-sleep`
+- Feature catalog entry: `references/feature-catalog/state-and-lifecycle.md#abortable-chunked-sleep`
 - Scenario file path: `manual-testing-playbook/lifecycle/abortable-chunked-sleep.md`
 - Canonical root source: `manual-testing-playbook/manual-testing-playbook.md`
 - Source phase: `specs/system-deep-loop/z_archive/024-deep-loop-improved/002-deep-loop-runtime/004-abortable-chunked-sleep`

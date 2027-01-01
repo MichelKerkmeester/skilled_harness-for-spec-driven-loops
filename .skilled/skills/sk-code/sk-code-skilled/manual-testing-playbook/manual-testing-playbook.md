@@ -1,7 +1,7 @@
 ---
 title: "sk-code-skilled: Manual Testing Playbook"
 description: "Routing-recall corpus for the sk-code-skilled surface: one scenario per declared intent, plus the always-load shared tier, the guard exit statuses and the SKILLED surface detection the packet rests on."
-version: 1.2.7.0
+version: 1.2.8.0
 ---
 
 # sk-code-skilled: Manual Testing Playbook
@@ -472,7 +472,7 @@ than prose alone, and explains that the packet is bundled as surface evidence be
 #### Test Execution
 
 > **Feature File:** [OC-012](routing-tier/skilled-surface-detection.md)
-> **Catalog:** [two-axis-registry-driven-routing](../../references/feature-catalog.md#two-axis-registry-driven-routing)
+> **Catalog:** [two-axis-registry-driven-routing](../../references/feature-catalog/feature-catalog.md#two-axis-registry-driven-routing)
 
 ---
 

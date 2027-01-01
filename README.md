@@ -299,7 +299,7 @@ The payoff is your own subscriptions working together. Work in Claude Code and s
 
 Ask in plain words, for example "use cli-opencode to review this diff". The advisor routes it to the right bridge, which checks the CLI is installed and the request is safe to send. [Runtimes And CLI Bridges](#10--runtimes-and-cli-bridges) lists all five.
 
-Have more than one OpenCode Go account? When one hits its usage limit, calls move to the next account with quota left, so a long run keeps going. The [fallback router](.skilled/skills/system-deep-loop/runtime/references/feature-catalog-executor.md#fallback-router) explains the setup.
+Have more than one OpenCode Go account? When one hits its usage limit, calls move to the next account with quota left, so a long run keeps going. The [fallback router](.skilled/skills/system-deep-loop/runtime/references/feature-catalog/executor-and-prompts.md#fallback-router) explains the setup.
 
 &nbsp;
 
@@ -803,7 +803,7 @@ It runs as a small background service behind one command, so every runtime can c
 
 - **[Release Notes](.skilled/changelog/skilled/)** - every Skilled release, one file per version
 - **[Skills Index](.skilled/skills/README.txt)** - the skill library at a glance
-- **[Spec Kit Feature Catalog](.skilled/skills/system-spec-kit/references/feature-catalog.md)** - the Spec Kit's shipped features by area
+- **[Spec Kit Feature Catalog](.skilled/skills/system-spec-kit/references/feature-catalog/feature-catalog.md)** - the Spec Kit's shipped features by area
 
 <!-- readme-check
 allow-ref CLAUDE.md | the instruction file Claude Code reads, which this repository does not ship

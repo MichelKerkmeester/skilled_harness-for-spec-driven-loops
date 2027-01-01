@@ -418,7 +418,7 @@ function expectNoFactoryPaths(root: string): void {
     `${BOT_SKILL}/backend/factory/`,
     `${BOT_SKILL}/scripts/factory.cjs`,
     `${BOT_SKILL}/manual-testing-playbook/z_benchmark/`,
-    `${BOT_SKILL}/references/feature-catalog-factory-`,
+    `${BOT_SKILL}/references/feature-catalog/software-factory`,
     `${BOT_SKILL}/manual-testing-playbook/factory/`,
     `${BOT_SKILL}/scripts/public-export.mjs`,
     `${BOT_SKILL}/assets/public-export-known-values.json`,

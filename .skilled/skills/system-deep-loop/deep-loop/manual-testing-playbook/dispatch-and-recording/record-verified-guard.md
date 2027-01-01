@@ -1,7 +1,7 @@
 ---
 title: "DLM-004 -- Record refuses an unverified row"
 description: "This scenario validates the record guard that refuses a caller-supplied verified row and accepts only the exit the runner observes from the declared verify."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # DLM-004 -- Record refuses an unverified row
@@ -128,7 +128,7 @@ Capture the full command transcript, the two refusal lines, both appended rows, 
 | File | Role |
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page, review protocol and orchestration guide |
-| [Loop Mode (/deep:loop)](../../../references/feature-catalog-deep-loop-mode-classification.md#loop-mode-deeploop) | Hub feature-catalog entry for the loop mode |
+| [Loop Mode (/deep:loop)](../../../references/feature-catalog/mode-classification.md#loop-mode-deeploop) | Hub feature-catalog entry for the loop mode |
 
 ### Implementation And Test Anchors
 

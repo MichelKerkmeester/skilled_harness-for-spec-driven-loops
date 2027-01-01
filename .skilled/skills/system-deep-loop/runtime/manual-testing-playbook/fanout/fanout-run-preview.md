@@ -1,7 +1,7 @@
 ---
 title: "DLR-067 -- Fan-out preview builds every lineage command without writing"
 description: "This scenario validates that fanout-run.cjs --preview prints each lineage's command with its prompt replaced by a digest, its effective config and the aggregate budget, and exits before any directory, ledger, store or root-config write, for `DLR-067`."
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # DLR-067 -- Fan-out preview builds every lineage command without writing
@@ -96,4 +96,4 @@ Command 1 prints `Tests  4 passed` with the rest of the file skipped. The cases 
 - Playbook ID: DLR-067
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `fanout/fanout-run-preview.md`
-- Feature catalog status: `references/feature-catalog-fanout-run.md` covers the preview under "Completion, Preview and Diagnostics".
+- Feature catalog status: `references/feature-catalog/fanout-run.md` covers the preview under "Completion, Preview and Diagnostics".

@@ -6,7 +6,7 @@ trigger_phrases:
   - "age haircut derived"
   - "age decay"
   - "lifecycle age"
-version: 0.8.6.0
+version: 0.8.7.0
 id: LC-001
 category: lifecycle_routing
 stage: routing
@@ -82,7 +82,7 @@ node .skilled/bin/skill-advisor.cjs advisor_recommend --prompt "<prompt matching
 
 - Root playbook: [manual-testing-playbook.md](../manual-testing-playbook.md)
 - Scenario [SC-001](../../manual-testing-playbook/scorer-fusion/lane-fusion.md), lane fusion basics.
-- Feature [Derived-Lane-Only Age Haircut](../../references/feature-catalog-lifecycle-routing.md#derived-lane-only-age-haircut).
+- Feature [Derived-Lane-Only Age Haircut](../../references/feature-catalog/hooks-lifecycle-and-python.md#derived-lane-only-age-haircut).
 - Source: `.skilled/skills/system-skilled-advisor/runtime/lib/lifecycle/age-haircut.ts`.
 
 ---

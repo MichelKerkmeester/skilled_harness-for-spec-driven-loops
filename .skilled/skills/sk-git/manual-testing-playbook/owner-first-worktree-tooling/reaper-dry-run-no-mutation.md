@@ -1,7 +1,7 @@
 ---
 title: "GIT-034 -- Reaper dry-run changes nothing"
 description: "This scenario validates dry-run safety for `GIT-034`. It focuses on prove --dry-run prints the exact prune, remove, and branch-delete actions it would take without mutating any worktree, branch, or marker."
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # GIT-034 -- Reaper dry-run changes nothing
@@ -65,7 +65,7 @@ Follow the dry-run with a real (flag-free) run against the same untouched fixtur
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| [Worktree reaper](../../references/feature-catalog-session-lifecycle.md#worktree-reaper) | Matching feature catalog entry |
+| [Worktree reaper](../../references/feature-catalog/sessions-and-worktrees.md#worktree-reaper) | Matching feature catalog entry |
 
 ### Implementation Anchors
 

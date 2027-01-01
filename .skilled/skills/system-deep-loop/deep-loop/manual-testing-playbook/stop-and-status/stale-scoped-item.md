@@ -1,7 +1,7 @@
 ---
 title: "DLM-032 -- Status reports a stale item after a scoped file changes"
 description: "This scenario validates the scoped tree fingerprint and the stale list status reports when a declared file changes after its verify passed."
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # DLM-032 -- Status reports a stale item after a scoped file changes
@@ -127,8 +127,8 @@ Capture the two project files before and after each edit, the verified run row w
 | File | Role |
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
-| [Status command](../../references/feature-catalog-runner-commands-running-items.md#status-command) | Feature-catalog entry for the status fields |
-| [Record command](../../references/feature-catalog-runner-commands-running-items.md#record-command) | Feature-catalog entry for the run row and its tree fingerprint |
+| [Status command](../../references/feature-catalog/runner-items.md#status-command) | Feature-catalog entry for the status fields |
+| [Record command](../../references/feature-catalog/runner-items.md#record-command) | Feature-catalog entry for the run row and its tree fingerprint |
 
 ### Implementation And Test Anchors
 

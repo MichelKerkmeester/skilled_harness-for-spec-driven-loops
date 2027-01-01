@@ -1,7 +1,7 @@
 ---
 title: "CONNECT-001 -- Safe Connect (No Patch)"
 description: "This scenario validates safe connect for `CONNECT-001`. It focuses on confirming connect --safe runs the FigCli plugin bridge with no app.asar patch and keeps yolo gated behind consent."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # CONNECT-001 -- Safe Connect (No Patch)
@@ -67,7 +67,7 @@ If the user explicitly asks for yolo connect, confirm the agent gates it behind 
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| `../../references/feature-catalog.md#connect-and-daemon-1` | Feature-catalog source describing the safe-vs-yolo gate |
+| `../../references/feature-catalog/feature-catalog.md#connect-and-daemon-1` | Feature-catalog source describing the safe-vs-yolo gate |
 
 ### Implementation And Test Anchors
 

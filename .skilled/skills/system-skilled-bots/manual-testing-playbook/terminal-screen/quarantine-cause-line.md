@@ -1,7 +1,7 @@
 ---
 title: "BOT-199 -- The chat notice prefers the quarantine cause"
 description: "This scenario runs the focused TUI test and verifies the quarantine cause line wins over an earlier generic chat warning."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # BOT-199 -- The chat notice prefers the quarantine cause
@@ -92,7 +92,7 @@ Keep the named test result and the block's exit line.
 |---|---|
 | `.skilled/skills/system-skilled-bots/app/src/cli/write.rs` | Selects the quarantine line for the chat notice |
 | `.skilled/skills/system-skilled-bots/app/src/cli/mod.rs` | Focused test for the quarantine line preference |
-| [Terminal screen](../../references/feature-catalog-terminal-screen.md#terminal-screen) | Terminal screen catalog entry |
+| [Terminal screen](../../references/feature-catalog/terminal-screen.md#terminal-screen) | Terminal screen catalog entry |
 
 ---
 

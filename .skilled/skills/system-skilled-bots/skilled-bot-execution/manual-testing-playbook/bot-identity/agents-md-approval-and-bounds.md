@@ -1,7 +1,7 @@
 ---
 title: "BOT-167 -- An edited AGENTS.md waits for approval and an oversized one is refused"
 description: "This scenario proves that an `AGENTS.md` changed after the bot was enabled makes the next chat fail `definition-drifted` naming the file until `bots enable` approves it, and that a file over 8,192 bytes refuses a run and fails the checker."
-version: 1.0.7.0
+version: 1.0.8.0
 ---
 
 # BOT-167 -- An edited AGENTS.md waits for approval and an oversized one is refused
@@ -133,7 +133,7 @@ The three chat replies with their exits, the second enable, the run line with it
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `bot-identity/agents-md-approval-and-bounds.md` | Canonical per-feature execution contract |
-| [Bot identity and session titles](../../references/feature-catalog-conversations.md#bot-identity-and-session-titles) | Feature-catalog source describing the implementation contract |
+| [Bot identity and session titles](../../references/feature-catalog/conversations-and-memory.md#bot-identity-and-session-titles) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

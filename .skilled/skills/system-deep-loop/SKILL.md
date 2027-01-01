@@ -1,6 +1,6 @@
 ---
 name: system-deep-loop
-version: 2.3.24.0
+version: 2.3.25.0
 description: "Routes research, review and loop modes through registry-selected packets."
 allowed-tools: [Read, Write, Edit, Bash, Grep, Glob, Task, WebFetch]
 ---
@@ -87,7 +87,7 @@ system-deep-loop/
 ```
 
 Always resolve a packet path through `mode-registry.json` instead of hardcoding it.
-Each active mode packet keeps its own `SKILL.md`, `references/`, `scripts/`, `assets/`, `references/feature-catalog.md` or `manual-testing-playbook/`, as applicable, with internal paths repointed.
+Each active mode packet keeps its own `SKILL.md`, `references/`, `scripts/`, `assets/`, `references/feature-catalog/feature-catalog.md` or `manual-testing-playbook/`, as applicable, with internal paths repointed.
 Mode packets have **no per-packet `graph-metadata.json`**. Only this hub carries one, so the advisor discovers exactly one skill.
 
 ### Backend

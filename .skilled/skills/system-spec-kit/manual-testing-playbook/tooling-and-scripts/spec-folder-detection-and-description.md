@@ -1,7 +1,7 @@
 ---
 title: "242 -- Spec-Folder Detection and Description Metadata"
 description: "This scenario validates spec-folder detection and description metadata for `242`. It focuses on confirming folder detection, alignment validation, subfolder resolution, and description generation."
-version: 1.6.1.0
+version: 1.6.2.0
 id: tooling-and-scripts-spec-folder-detection-and-description
 expected_workflow_mode: UNKNOWN
 expected_leaf_resources: []
@@ -128,7 +128,7 @@ Inspect `runtime/cli/spec-folder/folder-detector.ts`, `alignment-validator.ts`, 
 
 ## 4. SOURCE FILES
 - Root playbook: [manual-testing-playbook.md](../../manual-testing-playbook/manual-testing-playbook.md)
-- Feature catalog: [Spec-folder detection and description metadata](../../references/feature-catalog-tooling-and-scripts-folders-and-tracks.md#spec-folder-detection-and-description-metadata)
+- Feature catalog: [Spec-folder detection and description metadata](../../references/feature-catalog/folders-and-tracks.md#spec-folder-detection-and-description-metadata)
 
 Provenance: manual only - npx tsx .skilled/skills/system-spec-kit/runtime/cli/spec-folder/generate-description.ts <spec-folder> .opencode/specs --description "Manual scenario description"
 

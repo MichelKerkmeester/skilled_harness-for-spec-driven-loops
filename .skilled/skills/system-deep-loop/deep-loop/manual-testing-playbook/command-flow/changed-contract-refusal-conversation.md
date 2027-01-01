@@ -1,7 +1,7 @@
 ---
 title: "DLM-023 -- A changed contract is refused without a new approval"
 description: "This negative scenario validates that an edited loop.md after the approval pin is refused as Contract refused, with no new rebind row, no dispatch and no state change."
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # DLM-023 -- A changed contract is refused without a new approval
@@ -142,7 +142,7 @@ Review the runtime's `result.json`, `checkpoints.tsv`, the turn's `loop-check.js
 | File | Role |
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page, review protocol and orchestration guide |
-| [Loop Mode (/deep:loop)](../../../references/feature-catalog-deep-loop-mode-classification.md#loop-mode-deeploop) | Hub feature-catalog entry for the loop mode |
+| [Loop Mode (/deep:loop)](../../../references/feature-catalog/mode-classification.md#loop-mode-deeploop) | Hub feature-catalog entry for the loop mode |
 
 ### Implementation And Test Anchors
 

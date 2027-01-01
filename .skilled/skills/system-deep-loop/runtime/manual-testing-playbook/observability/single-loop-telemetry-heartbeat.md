@@ -1,7 +1,7 @@
 ---
 title: "DLR-048 -- Single-loop telemetry heartbeat"
 description: "Manual validation scenario for Single-loop telemetry heartbeat in the runtime/ skill."
-version: 1.4.3.0
+version: 1.4.4.0
 ---
 
 # DLR-048 -- Single-loop telemetry heartbeat
@@ -36,7 +36,7 @@ Deep-loop runtime features are shared by multiple workflow modes. Manual validat
 
 - Working directory is repository root.
 - `runtime/` source tree is present.
-- Feature catalog entry exists at `references/feature-catalog-observability.md#single-loop-telemetry-heartbeat`.
+- Feature catalog entry exists at `references/feature-catalog/state-and-lifecycle.md#single-loop-telemetry-heartbeat`.
 
 ### Prompt
 
@@ -92,7 +92,7 @@ Single-loop telemetry heartbeat matches the documented current reality, the sour
 
 - Group: Observability
 - Playbook ID: DLR-048
-- Feature catalog entry: `references/feature-catalog-observability.md#single-loop-telemetry-heartbeat`
+- Feature catalog entry: `references/feature-catalog/state-and-lifecycle.md#single-loop-telemetry-heartbeat`
 - Scenario file path: `manual-testing-playbook/observability/single-loop-telemetry-heartbeat.md`
 - Canonical root source: `manual-testing-playbook/manual-testing-playbook.md`
 - Source phase: `specs/system-deep-loop/z_archive/024-deep-loop-improved/006-ux-observability-automation/002-single-loop-telemetry-heartbeat`

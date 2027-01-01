@@ -1,7 +1,7 @@
 ---
 title: "skilled-bot-cloud: Manual Testing Playbook"
 description: "Operator index for the skilled-bot-cloud mode: setting the server connection up, starting, following, opening, stopping and removing a job, fetching its commits, switching the Claude app, and the free scenarios that run on the stand-ins."
-version: 1.1.2.0
+version: 1.1.3.0
 ---
 
 # skilled-bot-cloud: Manual Testing Playbook
@@ -303,23 +303,23 @@ The runtime's automated suites cover the same behavior with stubbed hosts.
 
 ## 10. FEATURE CATALOG CROSS-REFERENCE INDEX
 
-The feature inventory of this mode lives in [`../references/feature-catalog.md`](../references/feature-catalog.md). Every row names the catalog entry its scenario exercises most directly. An entry that serves several modes stands in the hub catalog.
+The feature inventory of this mode lives in [`../references/feature-catalog/feature-catalog.md`](../references/feature-catalog/feature-catalog.md). Every row names the catalog entry its scenario exercises most directly. An entry that serves several modes stands in the hub catalog.
 
 | Feature ID | Feature Name | Category | Feature File | Catalog Entry |
 |---|---|---|---|---|
-| BOT-210 | Setup check names each part | Cloud Work | [BOT-210](cloud-work/setup-check-names-each-part.md) | [connection-setup](../references/feature-catalog-cloud.md#connection-setup) |
-| BOT-211 | Start and follow a job | Cloud Work | [BOT-211](cloud-work/start-and-follow-a-job.md) | [cloud-agent-work](../references/feature-catalog-cloud.md#cloud-agent-work) |
-| BOT-212 | Follow-up to a finished job | Cloud Work | [BOT-212](cloud-work/follow-up-to-a-finished-job.md) | [cloud-agent-work](../references/feature-catalog-cloud.md#cloud-agent-work) |
-| BOT-213 | Open and leave a job | Cloud Work | [BOT-213](cloud-work/open-and-leave-a-job.md) | [cloud-agent-work](../references/feature-catalog-cloud.md#cloud-agent-work) |
-| BOT-214 | Stop keeps the copy | Cloud Work | [BOT-214](cloud-work/stop-keeps-the-copy.md) | [cloud-agent-work](../references/feature-catalog-cloud.md#cloud-agent-work) |
-| BOT-215 | Fetch writes only its ref | Cloud Work | [BOT-215](cloud-work/fetch-writes-only-its-ref.md) | [fetch-and-remove](../references/feature-catalog-cloud.md#fetch-and-remove) |
-| BOT-216 | Remove names unfetched work first | Cloud Work | [BOT-216](cloud-work/remove-names-unfetched-work.md) | [fetch-and-remove](../references/feature-catalog-cloud.md#fetch-and-remove) |
-| BOT-217 | Claude app switch status on off and the full login refusal | Cloud Work | [BOT-217](cloud-work/claude-app-switch.md) | [claude-app-switch](../references/feature-catalog-cloud.md#claude-app-switch) |
-| BOT-230 | Whole job path on the stand-ins | Cloud Work | [BOT-230](cloud-work/whole-job-path-on-stand-ins.md) | [cloud-agent-work](../references/feature-catalog-cloud.md#cloud-agent-work) |
-| BOT-231 | Setup script runs on start and a failed one is named | Cloud Work | [BOT-231](cloud-work/setup-script-runs-on-start.md) | [project-setup-script](../references/feature-catalog-cloud.md#project-setup-script) |
-| BOT-232 | Throwaway list keeps listed files out of the loss naming | Cloud Work | [BOT-232](cloud-work/throwaway-list-keeps-files-out.md) | [throwaway-list](../references/feature-catalog-cloud.md#throwaway-list) |
-| BOT-233 | Package over the byte limit is refused | Cloud Work | [BOT-233](cloud-work/package-over-byte-limit.md) | [fetch-and-remove](../references/feature-catalog-cloud.md#fetch-and-remove) |
-| BOT-234 | Follow-up to a working job is refused | Cloud Work | [BOT-234](cloud-work/follow-up-to-working-job-refused.md) | [cloud-agent-work](../references/feature-catalog-cloud.md#cloud-agent-work) |
-| BOT-235 | App switch is refused without a full login | Cloud Work | [BOT-235](cloud-work/app-switch-without-full-login.md) | [claude-app-switch](../references/feature-catalog-cloud.md#claude-app-switch) |
-| BOT-236 | Cloud verb inside a bot run is refused | Cloud Work | [BOT-236](cloud-work/cloud-verb-inside-bot-run.md) | [cloud-verbs-refused-in-bot-run](../references/feature-catalog-cloud.md#cloud-verbs-refused-in-a-bot-run) |
-| BOT-237 | Conversation hands a task to the server and asks how it went | Cloud Work | [BOT-237](cloud-work/conversation-hands-task-to-server.md) | [cloud-agent-work](../references/feature-catalog-cloud.md#cloud-agent-work) |
+| BOT-210 | Setup check names each part | Cloud Work | [BOT-210](cloud-work/setup-check-names-each-part.md) | [connection-setup](../references/feature-catalog/cloud.md#connection-setup) |
+| BOT-211 | Start and follow a job | Cloud Work | [BOT-211](cloud-work/start-and-follow-a-job.md) | [cloud-agent-work](../references/feature-catalog/cloud.md#cloud-agent-work) |
+| BOT-212 | Follow-up to a finished job | Cloud Work | [BOT-212](cloud-work/follow-up-to-a-finished-job.md) | [cloud-agent-work](../references/feature-catalog/cloud.md#cloud-agent-work) |
+| BOT-213 | Open and leave a job | Cloud Work | [BOT-213](cloud-work/open-and-leave-a-job.md) | [cloud-agent-work](../references/feature-catalog/cloud.md#cloud-agent-work) |
+| BOT-214 | Stop keeps the copy | Cloud Work | [BOT-214](cloud-work/stop-keeps-the-copy.md) | [cloud-agent-work](../references/feature-catalog/cloud.md#cloud-agent-work) |
+| BOT-215 | Fetch writes only its ref | Cloud Work | [BOT-215](cloud-work/fetch-writes-only-its-ref.md) | [fetch-and-remove](../references/feature-catalog/cloud.md#fetch-and-remove) |
+| BOT-216 | Remove names unfetched work first | Cloud Work | [BOT-216](cloud-work/remove-names-unfetched-work.md) | [fetch-and-remove](../references/feature-catalog/cloud.md#fetch-and-remove) |
+| BOT-217 | Claude app switch status on off and the full login refusal | Cloud Work | [BOT-217](cloud-work/claude-app-switch.md) | [claude-app-switch](../references/feature-catalog/cloud.md#claude-app-switch) |
+| BOT-230 | Whole job path on the stand-ins | Cloud Work | [BOT-230](cloud-work/whole-job-path-on-stand-ins.md) | [cloud-agent-work](../references/feature-catalog/cloud.md#cloud-agent-work) |
+| BOT-231 | Setup script runs on start and a failed one is named | Cloud Work | [BOT-231](cloud-work/setup-script-runs-on-start.md) | [project-setup-script](../references/feature-catalog/cloud.md#project-setup-script) |
+| BOT-232 | Throwaway list keeps listed files out of the loss naming | Cloud Work | [BOT-232](cloud-work/throwaway-list-keeps-files-out.md) | [throwaway-list](../references/feature-catalog/cloud.md#throwaway-list) |
+| BOT-233 | Package over the byte limit is refused | Cloud Work | [BOT-233](cloud-work/package-over-byte-limit.md) | [fetch-and-remove](../references/feature-catalog/cloud.md#fetch-and-remove) |
+| BOT-234 | Follow-up to a working job is refused | Cloud Work | [BOT-234](cloud-work/follow-up-to-working-job-refused.md) | [cloud-agent-work](../references/feature-catalog/cloud.md#cloud-agent-work) |
+| BOT-235 | App switch is refused without a full login | Cloud Work | [BOT-235](cloud-work/app-switch-without-full-login.md) | [claude-app-switch](../references/feature-catalog/cloud.md#claude-app-switch) |
+| BOT-236 | Cloud verb inside a bot run is refused | Cloud Work | [BOT-236](cloud-work/cloud-verb-inside-bot-run.md) | [cloud-verbs-refused-in-bot-run](../references/feature-catalog/cloud.md#cloud-verbs-refused-in-a-bot-run) |
+| BOT-237 | Conversation hands a task to the server and asks how it went | Cloud Work | [BOT-237](cloud-work/conversation-hands-task-to-server.md) | [cloud-agent-work](../references/feature-catalog/cloud.md#cloud-agent-work) |

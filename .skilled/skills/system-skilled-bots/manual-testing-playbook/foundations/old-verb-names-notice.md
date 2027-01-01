@@ -1,7 +1,7 @@
 ---
 title: "BOT-203 -- An old read name prints one notice and the same rows"
 description: "This scenario validates the verb aliases for `BOT-203`. It focuses on `bots status` and `bots activity` printing one stderr line that names `bots list`, the same stdout as before, no notice under `--json`, and bare `bots` printing the list when piped."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # BOT-203 -- An old read name prints one notice and the same rows
@@ -99,7 +99,7 @@ Both stderr files, the JSON notice count and the `cmp` result.
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `foundations/old-verb-names-notice.md` | Canonical per-feature execution contract |
-| [CLI short help and verb aliases](../../references/feature-catalog-foundations.md#cli-short-help-and-verb-aliases) | Feature-catalog source describing the implementation contract |
+| [CLI short help and verb aliases](../../references/feature-catalog/foundations.md#cli-short-help-and-verb-aliases) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

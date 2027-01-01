@@ -1,7 +1,7 @@
 ---
 title: "RD-002: sk-code vs sk-doc Anti-Pattern Routing"
 description: "Verify the skill advisor routes documentation-edit prompts to sk-doc, NOT sk-code, even when the prompt mentions code-related vocabulary."
-version: 1.5.3.0
+version: 1.5.4.0
 ---
 
 # RD-002: sk-code vs sk-doc Anti-Pattern Routing
@@ -85,7 +85,7 @@ Evidence: `/tmp/skc-RD002-advisor.txt` (advisor probe output: the ordered candid
 - `.skilled/skills/sk-code/SKILL.md` — sk-code routing scope.
 - `.skilled/skills/sk-doc/SKILL.md` — sk-doc routing scope (markdown specialist).
 
-Catalog: `references/feature-catalog.md#two-axis-registry-driven-routing`, the entry that states the skill advisor routes every code-related prompt to the single identity `sk-code`.
+Catalog: `references/feature-catalog/feature-catalog.md#two-axis-registry-driven-routing`, the entry that states the skill advisor routes every code-related prompt to the single identity `sk-code`.
 
 ---
 

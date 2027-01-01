@@ -2,7 +2,7 @@
 name: mcp-aside-devtools
 description: "Aside AI-browser orchestrator: routes between agent tasks, the REPL, read-only memory and history, and Aside MCP via Code Mode."
 allowed-tools: [Read, Write, Edit, Bash, Glob, Grep, mcp__code_mode__call_tool_chain]
-version: 2.0.6.0
+version: 2.0.7.0
 ---
 
 # Aside Browser Orchestrator - CLI + MCP Integration
@@ -236,7 +236,7 @@ Aside ships an `aside-browser` skill that `aside skills install` writes into cod
 ### Chrome DevTools Parity (via the repl Playwright `page` API)
 
 Aside covers part of the Chrome DevTools surface through one lane: the Playwright `page` API inside `aside repl`.
-Full patterns and playbook scenarios live in the DevTools-parity feature family ([`references/feature-catalog-devtools-parity.md`](references/feature-catalog-devtools-parity.md)).
+Full patterns and playbook scenarios live in the DevTools-parity feature family ([`references/feature-catalog/devtools-parity.md`](references/feature-catalog/devtools-parity.md)).
 Status labels: `recorded` ran on the build named in `references/aside-cli-reference.md` and returned the stated result; `documented` comes from Aside's guide and was not run; `not yet run` is a pattern no probe on that build covered; `gap` means no Aside equivalent.
 
 | DevTools capability | Aside repl pattern | Status |
@@ -285,7 +285,7 @@ This skill routes over the flat reference set: `references/aside-cli-reference.m
 
 Assets: [`assets/utcp-aside-manual.md`](assets/utcp-aside-manual.md) is the registered `aside` UTCP manual snapshot (verify with jq, do not re-add), loaded for MCP intent.
 
-Feature catalog: [`references/feature-catalog.md`](references/feature-catalog.md) is the capability inventory.
+Feature catalog: [`references/feature-catalog/feature-catalog.md`](references/feature-catalog/feature-catalog.md) is the capability inventory.
 
 Scripts: `scripts/install.sh`, `scripts/doctor.sh`.
 

@@ -2,7 +2,7 @@
 title: "PAGE-005 -- Move a page"
 description: "This scenario validates notion_move-page by creating a scratch page, moving it to a second scratch parent, then archiving it as cleanup."
 stage: routing
-version: 0.1.1.0
+version: 0.1.2.0
 ---
 
 # PAGE-005 -- Move a page
@@ -84,7 +84,7 @@ Capture discovery, schema, the create/move/confirm/archive responses, and both s
 | File | Role |
 |---|---|
 | [`../manual-testing-playbook.md`](../manual-testing-playbook.md) | Root MCP policy and wave order |
-| [Move a page](../../references/feature-catalog-pages.md#move-a-page) | Catalog entry for the tool under test |
+| [Move a page](../../references/feature-catalog/pages-and-blocks.md#move-a-page) | Catalog entry for the tool under test |
 
 ### Implementation And Test Anchors
 

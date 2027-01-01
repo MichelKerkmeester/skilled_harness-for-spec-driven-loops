@@ -1,7 +1,7 @@
 ---
 title: "DR-006 -- Invalid or contradictory state halts for repair"
 description: "Verify that partial or contradictory scratch artifacts trigger a halt for repair instead of a guessed resume path."
-version: 1.14.2.0
+version: 1.14.3.0
 ---
 
 # DR-006 -- Invalid or contradictory state halts for repair
@@ -65,7 +65,7 @@ Distinguish invalid-state from recoverable JSONL corruption and verify the workf
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page, integrated review protocol, and scenario summary |
-| `references/feature-catalog.md` | No dedicated feature catalog exists yet for `deep-research`; use the live docs below as the implementation contract |
+| `references/feature-catalog/feature-catalog.md` | No dedicated feature catalog exists yet for `deep-research`; use the live docs below as the implementation contract |
 
 ### IMPLEMENTATION AND RUNTIME ANCHORS
 
@@ -84,4 +84,4 @@ Distinguish invalid-state from recoverable JSONL corruption and verify the workf
 - Playbook ID: DR-006
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `initialization-and-state-setup/invalid-or-contradictory-state-halts-for-repair.md`
-- Feature catalog status: `references/feature-catalog.md` exists under `.skilled/skills/system-deep-loop/deep-research/`; this scenario does not currently cite a specific catalog entry.
+- Feature catalog status: `references/feature-catalog/feature-catalog.md` exists under `.skilled/skills/system-deep-loop/deep-research/`; this scenario does not currently cite a specific catalog entry.

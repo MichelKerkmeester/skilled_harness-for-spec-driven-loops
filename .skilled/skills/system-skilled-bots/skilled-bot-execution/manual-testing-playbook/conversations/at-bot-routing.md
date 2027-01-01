@@ -1,7 +1,7 @@
 ---
 title: "BOT-027 -- An at-bot address routes the message and an unknown bot is refused"
 description: "This scenario proves that `@<bot-id>` at the start of a message routes it to that bot, and that a message naming a bot with no BOT.md is refused `bot-unknown` with nothing appended."
-version: 1.0.8.0
+version: 1.0.9.0
 ---
 
 # BOT-027 -- An at-bot address routes the message and an unknown bot is refused
@@ -131,7 +131,7 @@ Both send lines with their exits, the whole transcript object, the `records` lin
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `conversations/at-bot-routing.md` | Canonical per-feature execution contract |
-| [Bot conversations](../../references/feature-catalog-conversations.md#bot-conversations) | Feature-catalog source describing the implementation contract |
+| [Bot conversations](../../references/feature-catalog/conversations-and-memory.md#bot-conversations) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

@@ -113,8 +113,8 @@ describe('doc file discovery', () => {
       writeDoc(root, 'alpha', 'references/nested/deep.md', '# deep');
       writeDoc(root, 'alpha', 'assets/asset.md', '# asset');
       writeDoc(root, 'alpha', 'references/README.md', '# readme');
-      writeDoc(root, 'alpha', 'references/feature-catalog.md', '# catalog');
-      writeDoc(root, 'alpha', 'references/feature-catalog-runs.md', '# catalog');
+      writeDoc(root, 'alpha', 'references/feature-catalog/feature-catalog.md', '# catalog');
+      writeDoc(root, 'alpha', 'references/feature-catalog/runs.md', '# catalog');
       writeDoc(root, 'alpha', 'references/notes.txt', 'not markdown');
       writeDoc(root, 'alpha', 'constitutional/rule.md', '# out of scope');
 

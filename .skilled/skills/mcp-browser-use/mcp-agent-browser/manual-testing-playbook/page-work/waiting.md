@@ -1,7 +1,7 @@
 ---
 title: "AGB-004 -- Waiting"
 description: "This scenario validates waiting for `AGB-004`. Wait for a delayed element by selector and by text on the local page."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # AGB-004 -- Waiting
@@ -85,7 +85,7 @@ The two wait results, the text read and each exit status.
 |---|---|
 | `.skilled/skills/mcp-browser-use/mcp-agent-browser/references/cli-reference.md` | The wait forms and their timeouts |
 | `.skilled/skills/mcp-browser-use/mcp-agent-browser/scripts/agent-browser.sh` | The start script every wait runs through |
-| `.skilled/skills/mcp-browser-use/mcp-agent-browser/references/feature-catalog-page-work.md#waiting` | Feature catalog entry: Waiting |
+| `.skilled/skills/mcp-browser-use/mcp-agent-browser/references/feature-catalog/features.md#waiting` | Feature catalog entry: Waiting |
 
 ---
 

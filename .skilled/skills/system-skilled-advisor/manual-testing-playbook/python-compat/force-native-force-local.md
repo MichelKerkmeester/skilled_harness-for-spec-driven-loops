@@ -6,7 +6,7 @@ trigger_phrases:
   - "force-native flag"
   - "force-local flag"
   - "compat force toggles"
-version: 0.8.4.0
+version: 0.8.5.0
 id: PC-002
 category: python_compat
 stage: routing
@@ -89,7 +89,7 @@ SPECKIT_SKILL_ADVISOR_HOOK_DISABLED=1 python3 .skilled/skills/system-skilled-adv
 - Root playbook: [manual-testing-playbook.md](../manual-testing-playbook.md)
 - Scenario [CP-002](../../manual-testing-playbook/compat-and-disable/force-local-force-native.md), original toggles scenario.
 - Scenario [PC-003](../../manual-testing-playbook/python-compat/threshold-flag.md), threshold flag.
-- Feature [Python CLI Shim (skill_advisor.py)](../../references/feature-catalog-python-compat.md#python-cli-shim-skill_advisorpy).
+- Feature [Python CLI Shim (skill_advisor.py)](../../references/feature-catalog/hooks-lifecycle-and-python.md#python-cli-shim-skill_advisorpy).
 - Source: `.skilled/skills/system-skilled-advisor/runtime/scripts/skill_advisor.py` and `scripts/skill_advisor_runtime.py`.
 
 ---

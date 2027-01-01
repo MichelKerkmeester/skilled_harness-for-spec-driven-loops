@@ -2,7 +2,7 @@
 title: "PAGE-006 -- Retrieve page as Markdown"
 description: "This scenario validates notion_retrieve-page-markdown by reading a known scratch page's block content as Markdown."
 stage: routing
-version: 0.1.1.0
+version: 0.1.2.0
 ---
 
 # PAGE-006 -- Retrieve page as Markdown
@@ -81,7 +81,7 @@ Capture discovery, schema, the returned Markdown, and the scratch page ID.
 | File | Role |
 |---|---|
 | [`../manual-testing-playbook.md`](../manual-testing-playbook.md) | Root MCP policy and wave order |
-| [Fetch page as Markdown](../../references/feature-catalog-pages.md#fetch-page-as-markdown) | Catalog entry for the tool under test |
+| [Fetch page as Markdown](../../references/feature-catalog/pages-and-blocks.md#fetch-page-as-markdown) | Catalog entry for the tool under test |
 
 ### Implementation And Test Anchors
 

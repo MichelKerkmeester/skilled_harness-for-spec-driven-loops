@@ -1,7 +1,7 @@
 ---
 title: "456 -- Canonical-first spec-root resolution"
 description: "This scenario validates canonical-first bare-name resolution, explicit-path preservation, legacy-only read fallback, divergent-duplicate write rejection, and no-alias writes without touching either live spec root."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # 456 -- Canonical-first spec-root resolution
@@ -177,7 +177,7 @@ Inspect `runtime/cli/core/spec-root-canonical-resolver.ts` first for precedence 
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario registration |
-| `../../references/feature-catalog-tooling-and-scripts-folders-and-tracks.md#canonical-first-spec-root-resolution` | Matching current-state feature reference and deployment-gated rollout status |
+| `../../references/feature-catalog/folders-and-tracks.md#canonical-first-spec-root-resolution` | Matching current-state feature reference and deployment-gated rollout status |
 
 ### Implementation And Test Anchors
 

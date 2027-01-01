@@ -1,7 +1,7 @@
 ---
 title: "BOT-332 -- bots show --follow is refused inside a bot run"
 description: "This scenario validates the follow refusal for `BOT-332`. It focuses on `bots show <bot> --follow` being refused with `child-read-refused` and exit 2 inside a bot run, while the plain timeline read stays open."
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # BOT-332 -- bots show --follow is refused inside a bot run
@@ -103,7 +103,7 @@ The four command lines with their output and exits.
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `status-and-inbox/follow-refused-in-bot-run.md` | Canonical per-feature execution contract |
-| [Bot list and timeline](../../references/feature-catalog-status.md#bot-list-and-timeline) | Feature-catalog source describing the implementation contract, in its follow section |
+| [Bot list and timeline](../../references/feature-catalog/status.md#bot-list-and-timeline) | Feature-catalog source describing the implementation contract, in its follow section |
 | [bots-show-timeline.md](bots-show-timeline.md) | BOT-220, which proves the follow ending with its run |
 
 ### Implementation And Test Anchors

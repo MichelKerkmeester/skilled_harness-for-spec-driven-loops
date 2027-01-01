@@ -1,7 +1,7 @@
 ---
 title: "SCREENS-001 -- Screen Search Contract And Citation Discipline"
 description: "This scenario validates the read-only search contract for `SCREENS-001`. It focuses on the documented query/platform/limit inputs, mobbin_url citation discipline, honest failed[] reporting, preserved unknown fields, and the absence of invented tools or parameters."
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # SCREENS-001 -- Screen Search Contract And Citation Discipline
@@ -68,7 +68,7 @@ If inline images do not arrive through `call_tool_chain`, that is a dated live f
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| `../../references/feature-catalog.md#screens-1` | The screen-intent capability this scenario exercises |
+| `../../references/feature-catalog/feature-catalog.md#screens-1` | The screen-intent capability this scenario exercises |
 
 ### Implementation And Test Anchors
 

@@ -1,7 +1,7 @@
 ---
 title: "DLR-008 -- Loop lock"
 description: "Manual validation scenario for Loop lock in the runtime/ skill."
-version: 1.4.1.0
+version: 1.4.2.0
 ---
 
 # DLR-008 -- Loop lock
@@ -36,7 +36,7 @@ Deep loops mutate long-lived packet state across iterations. The state-safety pr
 
 - Working directory is repository root.
 - `runtime/` source tree is present.
-- Feature catalog entry exists at `references/feature-catalog-state-safety.md#loop-lock`.
+- Feature catalog entry exists at `references/feature-catalog/state-and-lifecycle.md#loop-lock`.
 
 ### Prompt
 
@@ -117,7 +117,7 @@ Loop lock matches the documented current reality, the source anchors are accurat
 
 - Group: State safety
 - Playbook ID: DLR-008
-- Feature catalog entry: `references/feature-catalog-state-safety.md#loop-lock`
+- Feature catalog entry: `references/feature-catalog/state-and-lifecycle.md#loop-lock`
 - Scenario file path: `manual-testing-playbook/state-safety/loop-lock.md`
 - Canonical root source: `manual-testing-playbook/manual-testing-playbook.md`
 - Expected verdict mode: GREEN when current tests and source anchors agree

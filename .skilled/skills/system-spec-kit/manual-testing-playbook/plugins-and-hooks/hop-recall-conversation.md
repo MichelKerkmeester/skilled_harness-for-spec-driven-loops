@@ -4,7 +4,7 @@ description: "This scenario measures whether a session that claims a handoff not
 trigger_phrases:
   - "hop recall conversation"
   - "handoff recall with lookup"
-version: 1.0.8.0
+version: 1.0.9.0
 ---
 
 # hop-recall-conversation -- Hop recall conversation
@@ -139,7 +139,7 @@ Pi, OpenCode and Codex are optional follow-ups after Claude Code. OpenCode and C
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root playbook and scenario index |
 | [hop-recall-baseline-conversation](hop-recall-baseline-conversation.md) | The same hop with the lookup CLI hidden |
-| [session-handover-loop](../../references/feature-catalog-context-preservation-session-handover.md#session-handover-loop) | Feature contract for the handover and the wrapper |
+| [session-handover-loop](../../references/feature-catalog/session-handover.md#session-handover-loop) | Feature contract for the handover and the wrapper |
 | [session-handover-claude](session-handover-claude.md) | The live hop procedure and its recorded results |
 
 ### Implementation And Test Anchors

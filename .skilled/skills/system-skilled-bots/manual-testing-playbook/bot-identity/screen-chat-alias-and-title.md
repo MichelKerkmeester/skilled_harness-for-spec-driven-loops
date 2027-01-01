@@ -1,7 +1,7 @@
 ---
 title: "BOT-172 -- The Chat page names its bot by alias and its conversation by title"
 description: "This scenario proves that the first footer line names the bot's alias, that the detail fields name the conversation's title and keep the id beside it, and that no message row carries a clock time or a speaker name while the turn closes with one quiet line under the reply."
-version: 1.0.14.0
+version: 1.0.15.0
 ---
 
 # BOT-172 -- The Chat page names its bot by alias and its conversation by title
@@ -141,7 +141,7 @@ Copy the first footer line, the transcript, the composer and the fields panel. N
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `bot-identity/screen-chat-alias-and-title.md` | Canonical per-feature execution contract |
-| [Bot identity and session titles](../../skilled-bot-execution/references/feature-catalog-conversations.md#bot-identity-and-session-titles) | Feature-catalog source describing the implementation contract |
+| [Bot identity and session titles](../../skilled-bot-execution/references/feature-catalog/conversations-and-memory.md#bot-identity-and-session-titles) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

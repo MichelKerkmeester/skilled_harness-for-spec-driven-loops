@@ -1,7 +1,7 @@
 ---
 title: "MCP-M007 -- Create a List"
 description: "This scenario validates Create a List for `MCP-M007`. Objective: Verify `clickup_create_list` creates a list in SPACE_ID."
-version: 1.1.1.0
+version: 1.1.2.0
 ---
 
 # MCP-M007 -- Create a List
@@ -53,7 +53,7 @@ Each Code Mode step runs inside an async function passed to `mcp__code_mode__cal
 | File | Role |
 |------|------|
 | [`manual-testing-playbook.md`](../../manual-testing-playbook/manual-testing-playbook.md) | Root directory and scenario summary |
-| [clickup_create_list](../../references/feature-catalog-mcp-medium-priority-lists-and-folders.md#clickup_create_list) | Feature catalog source |
+| [clickup_create_list](../../references/feature-catalog/mcp-lists-and-folders.md#clickup_create_list) | Feature catalog source |
 
 ### Implementation And Test Anchors
 

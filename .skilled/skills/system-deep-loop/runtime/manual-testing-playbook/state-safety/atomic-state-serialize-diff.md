@@ -1,7 +1,7 @@
 ---
 title: "DLR-030 -- Atomic-state serialize-diff"
 description: "Manual validation scenario for Atomic-state serialize-diff in the runtime/ skill."
-version: 1.4.2.0
+version: 1.4.3.0
 ---
 
 # DLR-030 -- Atomic-state serialize-diff
@@ -36,7 +36,7 @@ Deep-loop runtime features are shared by multiple workflow modes. Manual validat
 
 - Working directory is repository root.
 - `runtime/` source tree is present.
-- Feature catalog entry exists at `references/feature-catalog-state-safety.md#atomic-state-serialize-diff`.
+- Feature catalog entry exists at `references/feature-catalog/state-and-lifecycle.md#atomic-state-serialize-diff`.
 
 ### Prompt
 
@@ -116,7 +116,7 @@ Atomic-state serialize-diff matches the documented current reality, the source a
 
 - Group: State safety
 - Playbook ID: DLR-030
-- Feature catalog entry: `references/feature-catalog-state-safety.md#atomic-state-serialize-diff`
+- Feature catalog entry: `references/feature-catalog/state-and-lifecycle.md#atomic-state-serialize-diff`
 - Scenario file path: `manual-testing-playbook/state-safety/atomic-state-serialize-diff.md`
 - Canonical root source: `manual-testing-playbook/manual-testing-playbook.md`
 - Source phase: `specs/system-deep-loop/z_archive/024-deep-loop-improved/002-deep-loop-runtime/001-atomic-state-serialize-diff`

@@ -1,7 +1,7 @@
 ---
 title: "237 -- Spec Lifecycle Automation"
 description: "This scenario validates spec lifecycle automation for `237`. It focuses on confirming the lifecycle toolchain exposes recommendation, upgrade, completeness, completion, and archival entrypoints."
-version: 1.6.1.0
+version: 1.6.2.0
 id: tooling-and-scripts-spec-lifecycle-automation
 expected_workflow_mode: UNKNOWN
 expected_leaf_resources: []
@@ -241,7 +241,7 @@ Inspect `runtime/cli/spec/recommend-level.sh`, `runtime/cli/tests/test-upgrade-l
 
 ## 4. SOURCE FILES
 - Root playbook: [manual-testing-playbook.md](../../manual-testing-playbook/manual-testing-playbook.md)
-- Feature catalog: [Spec lifecycle automation](../../references/feature-catalog-tooling-and-scripts-lifecycle-and-decisions.md#spec-lifecycle-automation)
+- Feature catalog: [Spec lifecycle automation](../../references/feature-catalog/lifecycle-and-decisions.md#spec-lifecycle-automation)
 
 Provenance: manual only - bash .skilled/skills/system-spec-kit/runtime/cli/spec/recommend-level.sh --help
 

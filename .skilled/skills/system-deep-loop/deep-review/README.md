@@ -8,7 +8,7 @@ trigger_phrases:
   - "release readiness"
   - "convergence detection"
   - "/deep:review"
-version: 1.11.39.0
+version: 1.11.40.0
 ---
 
 # deep-review
@@ -298,7 +298,7 @@ The skill ships a feature catalog and a manual testing playbook. The catalog gro
 | [`../runtime/scripts/reduce-state.cjs`](../runtime/scripts/reduce-state.cjs) | The state reducer that writes the registry, the dashboard and the strategy updates |
 | [`../runtime/scripts/convergence.cjs`](../runtime/scripts/convergence.cjs) | The stop decision, computed once per pass from config, log, registry and coverage graph |
 | [`scripts/runtime-capabilities.cjs`](./scripts/runtime-capabilities.cjs) | Capability lookup bound to this packet |
-| [`references/feature-catalog.md`](./references/feature-catalog.md) | Feature inventory by category, with implementation and validation anchors |
+| [`references/feature-catalog/feature-catalog.md`](references/feature-catalog/feature-catalog.md) | Feature inventory by category, with implementation and validation anchors |
 | [`manual-testing-playbook/`](./manual-testing-playbook/) | Deterministic scenarios with preconditions and expected signals |
 | [`behavior-benchmark/`](./behavior-benchmark/) | Scenario set that measures what an executor does at the `/deep:review` surface |
 

@@ -36,10 +36,10 @@ def run() -> int:
         (f'{SKILL}/manual-testing-playbook/read_path/x.md', 'playbook_feature', 'underscore playbook leaf'),
         (f'{SKILL}/manual-testing-playbook/manual-testing-playbook.md', 'readme', 'playbook root index excluded'),
         (f'{SKILL}/feature-catalog/06--x/sub/deep.md', 'readme', 'deeper nesting not a leaf'),
-        (f'{SKILL}/references/feature-catalog.md', 'readme', 'new layout root index stays readme'),
-        (f'{SKILL}/references/feature-catalog-mcp-tool-surface.md', 'feature_catalog', 'new layout category file'),
-        (f'{SKILL}/references/feature-catalog-mcp-tool-surface-widget-a.md', 'feature_catalog', 'new layout pinned feature file'),
-        (f'{SKILL}/references/FEATURE-CATALOG.md', 'readme', 'new layout root index case-insensitive'),
+        (f'{SKILL}/references/feature-catalog/feature-catalog.md', 'readme', 'new layout root index stays readme'),
+        (f'{SKILL}/references/feature-catalog/mcp-tool-surface.md', 'feature_catalog', 'new layout category file'),
+        (f'{SKILL}/references/feature-catalog/mcp-tool-surface-widget-a.md', 'feature_catalog', 'new layout pinned feature file'),
+        (f'{SKILL}/references/feature-catalog/FEATURE-CATALOG.md', 'readme', 'new layout root index case-insensitive'),
         (f'{SKILL}/references/other-reference.md', 'reference', 'other references file keeps its type'),
         (f'{SKILL}/references/sub/deep.md', 'reference', 'deeper references nesting keeps its type'),
     ]
@@ -105,9 +105,10 @@ def run() -> int:
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
         references = root / 'sk-x' / 'references'
-        references.mkdir(parents=True)
-        (references / 'FEATURE-CATALOG.md').touch()
-        (references / 'feature-catalog-mcp-tool-surface.md').touch()
+        catalog = references / 'feature-catalog'
+        catalog.mkdir(parents=True)
+        (catalog / 'FEATURE-CATALOG.md').touch()
+        (catalog / 'mcp-tool-surface.md').touch()
         (references / 'other_notes.md').touch()
         clean = subprocess.run([sys.executable, str(GUARD), str(root)], capture_output=True, text=True)
         if clean.returncode == 0:
@@ -116,7 +117,7 @@ def run() -> int:
             print(f'FAIL guard should accept references catalog files (exit {clean.returncode})')
             failures += 1
 
-        (references / 'feature-catalog-legacy_category.md').touch()
+        (catalog / 'legacy_category.md').touch()
         dirty = subprocess.run([sys.executable, str(GUARD), str(root)], capture_output=True, text=True)
         if dirty.returncode == 1:
             print('PASS guard rejects underscore catalog files in references')

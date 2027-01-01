@@ -1,7 +1,7 @@
 ---
 title: "138 -- MODULE: header compliance via verify_alignment_drift.py"
 description: "This scenario validates MODULE: header compliance via verify_alignment_drift.py for `138`. It focuses on Verify `verify_alignment_drift.py` returns 0 TS-MODULE-HEADER findings."
-version: 1.6.1.0
+version: 1.6.2.0
 id: tooling-and-scripts-module-header-compliance-via-verify-alignment-drift-py
 expected_workflow_mode: UNKNOWN
 expected_leaf_resources: []
@@ -86,7 +86,7 @@ Check for new .ts files without MODULE: header → Add 3-line header block → R
 
 ## 4. SOURCE FILES
 - Root playbook: [manual-testing-playbook.md](../../manual-testing-playbook/manual-testing-playbook.md)
-- Feature catalog: [Code standards alignment](../../references/feature-catalog-tooling-and-scripts-code-guards.md#code-standards-alignment)
+- Feature catalog: [Code standards alignment](../../references/feature-catalog/code-guards.md#code-standards-alignment)
 
 Provenance: manual only - python3 ../sk-code/assets/scripts/verify_alignment_drift.py --root .
 

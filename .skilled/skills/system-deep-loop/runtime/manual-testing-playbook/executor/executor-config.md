@@ -1,7 +1,7 @@
 ---
 title: "DLR-001 -- Executor config"
 description: "Manual validation scenario for Executor config in the runtime/ skill."
-version: 1.4.2.0
+version: 1.4.3.0
 ---
 
 # DLR-001 -- Executor config
@@ -36,7 +36,7 @@ This feature is a shared runtime primitive. If it drifts, both deep-review and d
 
 - Working directory is repository root.
 - `runtime/` source tree is present.
-- Feature catalog entry exists at `references/feature-catalog-executor.md#executor-config`.
+- Feature catalog entry exists at `references/feature-catalog/executor-and-prompts.md#executor-config`.
 
 ### Prompt
 
@@ -94,7 +94,7 @@ Executor config matches the documented current reality, the source anchors are a
 
 - Group: Executor
 - Playbook ID: DLR-001
-- Feature catalog entry: `references/feature-catalog-executor.md#executor-config`
+- Feature catalog entry: `references/feature-catalog/executor-and-prompts.md#executor-config`
 - Scenario file path: `manual-testing-playbook/executor/executor-config.md`
 - Canonical root source: `manual-testing-playbook/manual-testing-playbook.md`
 - Expected verdict mode: GREEN when current tests and source anchors agree

@@ -1,7 +1,7 @@
 ---
 title: "BOT-094 -- The desktop-grade look reads in a real terminal window at the desktop size and both phone grids"
 description: "This scenario proves that the desktop-grade look holds in a real terminal window: at 140 columns by 40 rows the band behind your own chat line reads as distinct from the page and the picked row of the bots list stands on its own band while the input and the reply stand on the page, that a 24-bit background fill draws as a grey block, that fast key presses and a chat scroll draw no torn frame and no `?2026` text, that 46x36 and 92x12 still draw the conversation as the whole terminal with the input between two rules at the foot, and that the same three frames are read headless in a private tmux server."
-version: 1.0.25.0
+version: 1.0.26.0
 ---
 
 # BOT-094 -- The desktop-grade look reads in a real terminal window at the desktop size and both phone grids
@@ -222,7 +222,7 @@ Copy the three panes step 3 captured, each under the count and the `exit=` its g
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `terminal-screen/phone-grid.md` | The phone sizes this scenario reads in a real window |
 | `conversations/live-bot-first-conversation.md` | The live `cli-pi` bot, its budget line and its three preconditions |
-| [Terminal screen](../../references/feature-catalog-terminal-screen.md#terminal-screen) | Feature-catalog source describing the implementation contract |
+| [Terminal screen](../../references/feature-catalog/terminal-screen.md#terminal-screen) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

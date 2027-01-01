@@ -1,7 +1,7 @@
 ---
 title: "LS-007: SKILLED Rust App Sub-Detection"
 description: "Verify that within SKILLED surface, an app-style Rust binary named only by its crate (a clap CLI, with no .rs path in the prompt) loads the rust/* references alone, and that no TypeScript, Python, Shell or Config reference loads when no other language is in play."
-version: 1.1.2.0
+version: 1.1.3.0
 ---
 
 # LS-007: SKILLED Rust App Sub-Detection
@@ -108,7 +108,7 @@ Evidence: `/tmp/skc-LS007-replay.json` (prompt-only replay), `/tmp/skc-LS007-adv
 - `.skilled/skills/sk-code/sk-code-skilled/references/rust/` - the expected-loaded Rust references.
 - `.skilled/skills/sk-code/sk-code-skilled/assets/checklists/rust-checklist/` - the Rust checklist parts, whose scope names app-style Rust.
 
-Catalog: `references/feature-catalog.md#two-axis-registry-driven-routing`, the entry that names `ROUTER.md` as the owner of the stage-two resource maps the language overlay lives in.
+Catalog: `references/feature-catalog/feature-catalog.md#two-axis-registry-driven-routing`, the entry that names `ROUTER.md` as the owner of the stage-two resource maps the language overlay lives in.
 
 ---
 

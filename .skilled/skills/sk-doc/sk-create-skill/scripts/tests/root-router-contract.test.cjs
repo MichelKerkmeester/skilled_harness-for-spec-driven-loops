@@ -59,7 +59,7 @@ const ON_DISK = new Set([
   'references/packet-a.md',
   'manual-testing-playbook/manual-testing-playbook.md',
   'feature-catalog/feature-catalog.md',
-  'references/feature-catalog.md',
+  'references/feature-catalog/feature-catalog.md',
   // The same stem under a folder that does not match it is an ordinary
   // document, so the package-index exemption must never reach these.
   'assets/feature-catalog.md',
@@ -204,7 +204,7 @@ function testStandaloneActivePositive() {
 function testStandaloneRoutesToItsPackageIndex() {
   // The generator leaves a package index out of the manifest, so a standalone
   // router that names one passes, and a hub router that names it still fails.
-  for (const page of ['manual-testing-playbook/manual-testing-playbook.md', 'feature-catalog/feature-catalog.md', 'references/feature-catalog.md']) {
+  for (const page of ['manual-testing-playbook/manual-testing-playbook.md', 'feature-catalog/feature-catalog.md', 'references/feature-catalog/feature-catalog.md']) {
     const routed = validateStandalone({ routerText: leafRouterText(page) });
     assert.equal(routed.ok, true, JSON.stringify(routed.violations));
     const hub = validate({ routerText: leafRouterText(page) });

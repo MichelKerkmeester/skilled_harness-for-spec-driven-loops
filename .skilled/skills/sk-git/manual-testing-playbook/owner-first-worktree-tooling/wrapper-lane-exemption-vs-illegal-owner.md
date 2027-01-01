@@ -1,7 +1,7 @@
 ---
 title: "GIT-026 -- Wrapper-lane exemption vs backup-lane recognition"
 description: "This scenario validates Wrapper-lane exemption vs backup-lane recognition for `GIT-026`. It focuses on prove is_wrapper_branch and is_backup_branch recognize the exempt machine-owned lanes as legal-but-non-task branches while create still rejects a malformed slug before touching the repository."
-version: 1.1.2.0
+version: 1.1.3.0
 ---
 
 # GIT-026 -- Wrapper-lane exemption vs backup-lane recognition
@@ -61,7 +61,7 @@ Re-run step 1 against a non-wrapper-shaped `work/human` branch (no runtime/slug 
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| [Numbered worktree/branch naming grammar and allocator](../../references/feature-catalog-worktree-naming.md#numbered-worktreebranch-naming-grammar-and-allocator) | Matching feature catalog entry |
+| [Numbered worktree/branch naming grammar and allocator](../../references/feature-catalog/sessions-and-worktrees.md#numbered-worktreebranch-naming-grammar-and-allocator) | Matching feature catalog entry |
 
 ### Implementation Anchors
 

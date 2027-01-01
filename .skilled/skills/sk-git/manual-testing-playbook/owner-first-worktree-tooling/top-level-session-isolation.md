@@ -1,7 +1,7 @@
 ---
 title: "GIT-027 -- Top-level session isolates into its own worktree, branch, and databases"
 description: "This scenario validates Top-level session isolation for `GIT-027`. It focuses on prove a top-level launch of worktree-session.sh allocates a brand-new worktree, a work/<runtime>/<slug> branch, and per-session MCP database and socket directories distinct from the main checkout."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # GIT-027 -- Top-level session isolates into its own worktree, branch, and databases
@@ -61,7 +61,7 @@ Re-run with `SPECKIT_AUTOSYNC=0` and confirm the printed plan reflects the opera
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| [Launch-wrapper session isolation](../../references/feature-catalog-session-lifecycle.md#launch-wrapper-session-isolation) | Matching feature catalog entry |
+| [Launch-wrapper session isolation](../../references/feature-catalog/sessions-and-worktrees.md#launch-wrapper-session-isolation) | Matching feature catalog entry |
 
 ### Implementation Anchors
 

@@ -47,7 +47,7 @@ This document is a routing and reference surface only. Run the command entrypoin
 | **benchmark** | `/create:benchmark <skill-or-mode> <spec-packet> [create\|update] --family=<family> [--benchmark-id <id>] [--date YYYY-MM-DD] [--path <dir>] [:auto\|:confirm]` | Author or update family-keyed benchmark packages |
 | **changelog** | `/create:changelog <spec-folder-or-component> [--bump <major\|minor\|patch\|build\|auto>] [--release] [:auto\|:confirm]` | Create a global changelog entry under `.skilled/changelog/` that search can find, with a GitHub release for the `skilled` line when asked |
 | **command** | `/create:command <command_invocation> [command_request] [:auto\|:confirm]` | Create or update a Skilled slash command set with router and `:auto`/`:confirm` workflow assets |
-| **feature-catalog** | `/create:feature-catalog <skill-name> [create\|update] [--path <dir>] [:auto\|:confirm]` | Create or update the feature catalog in the `references/` folder of a skill using the shipped `sk-doc` contract |
+| **feature-catalog** | `/create:feature-catalog <skill-name> [create\|update] [--path <dir>] [:auto\|:confirm]` | Create or update the feature catalog in the `references/feature-catalog/` folder of a skill using the shipped `sk-doc` contract |
 | **goal** | `/create:goal <packet path> [top-level\|phase-parent\|child\|retrofit\|phase-add\|amend] [:auto\|:confirm]` | Author or revise a packet `goal.md` for top-level, phase-parent, child, retrofit, phase-add and amend |
 | **manual-testing-playbook** | `/create:manual-testing-playbook <skill-name> [create\|update] [--path <dir>] [:auto\|:confirm]` | Create or update a rooted `manual-testing-playbook/` package using the shipped `sk-doc` contract |
 | **readme** | `/create:readme <target> [--type <project\|component\|feature\|skill>] [--output <path>] [:auto\|:confirm]` | Folder README creation with `sk-doc` quality standards |
@@ -116,7 +116,7 @@ Both modes load the same YAML workflow from `assets/`, `create-<command>.yaml`. 
 The `--chained` flag on `/create:sk-skill` doc-only operations indicates parent workflow handoff.
 
 The documentation-package commands preserve the live `sk-doc` contracts:
-- `/create:feature-catalog` produces `references/feature-catalog.md` plus one `references/feature-catalog-<category>.md` per category (the root catalog owns display order)
+- `/create:feature-catalog` produces `references/feature-catalog/feature-catalog.md` plus one `references/feature-catalog/<category>.md` per category (the root catalog owns display order)
 - `/create:manual-testing-playbook` produces `manual-testing-playbook/manual-testing-playbook.md` plus bare descriptive-slug category folders (the root playbook owns display order) and no sidecar review/ledger files
 
 ---

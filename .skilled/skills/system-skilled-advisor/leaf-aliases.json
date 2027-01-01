@@ -281,63 +281,33 @@
   },
   {
     "workflowMode": "system-skilled-advisor",
-    "leafResourceId": "references/feature-catalog-auto-indexing.md",
-    "diskPath": "references/feature-catalog-auto-indexing.md"
+    "leafResourceId": "references/feature-catalog/advisor-recommend.md",
+    "diskPath": "references/feature-catalog/advisor-recommend.md"
   },
   {
     "workflowMode": "system-skilled-advisor",
-    "leafResourceId": "references/feature-catalog-cli-surface-advisor-rebuild.md",
-    "diskPath": "references/feature-catalog-cli-surface-advisor-rebuild.md"
+    "leafResourceId": "references/feature-catalog/cli-surface.md",
+    "diskPath": "references/feature-catalog/cli-surface.md"
   },
   {
     "workflowMode": "system-skilled-advisor",
-    "leafResourceId": "references/feature-catalog-cli-surface-advisor-recommend.md",
-    "diskPath": "references/feature-catalog-cli-surface-advisor-recommend.md"
+    "leafResourceId": "references/feature-catalog/feature-catalog.md",
+    "diskPath": "references/feature-catalog/feature-catalog.md"
   },
   {
     "workflowMode": "system-skilled-advisor",
-    "leafResourceId": "references/feature-catalog-cli-surface-advisor-status.md",
-    "diskPath": "references/feature-catalog-cli-surface-advisor-status.md"
+    "leafResourceId": "references/feature-catalog/hooks-lifecycle-and-python.md",
+    "diskPath": "references/feature-catalog/hooks-lifecycle-and-python.md"
   },
   {
     "workflowMode": "system-skilled-advisor",
-    "leafResourceId": "references/feature-catalog-cli-surface-advisor-validate.md",
-    "diskPath": "references/feature-catalog-cli-surface-advisor-validate.md"
+    "leafResourceId": "references/feature-catalog/indexing-and-daemon.md",
+    "diskPath": "references/feature-catalog/indexing-and-daemon.md"
   },
   {
     "workflowMode": "system-skilled-advisor",
-    "leafResourceId": "references/feature-catalog-cli-surface-skill-advisor-cli.md",
-    "diskPath": "references/feature-catalog-cli-surface-skill-advisor-cli.md"
-  },
-  {
-    "workflowMode": "system-skilled-advisor",
-    "leafResourceId": "references/feature-catalog-cli-surface.md",
-    "diskPath": "references/feature-catalog-cli-surface.md"
-  },
-  {
-    "workflowMode": "system-skilled-advisor",
-    "leafResourceId": "references/feature-catalog-daemon-and-freshness.md",
-    "diskPath": "references/feature-catalog-daemon-and-freshness.md"
-  },
-  {
-    "workflowMode": "system-skilled-advisor",
-    "leafResourceId": "references/feature-catalog-hooks-and-plugin.md",
-    "diskPath": "references/feature-catalog-hooks-and-plugin.md"
-  },
-  {
-    "workflowMode": "system-skilled-advisor",
-    "leafResourceId": "references/feature-catalog-lifecycle-routing.md",
-    "diskPath": "references/feature-catalog-lifecycle-routing.md"
-  },
-  {
-    "workflowMode": "system-skilled-advisor",
-    "leafResourceId": "references/feature-catalog-python-compat.md",
-    "diskPath": "references/feature-catalog-python-compat.md"
-  },
-  {
-    "workflowMode": "system-skilled-advisor",
-    "leafResourceId": "references/feature-catalog-scorer-fusion.md",
-    "diskPath": "references/feature-catalog-scorer-fusion.md"
+    "leafResourceId": "references/feature-catalog/scorer-fusion.md",
+    "diskPath": "references/feature-catalog/scorer-fusion.md"
   },
   {
     "workflowMode": "system-skilled-advisor",

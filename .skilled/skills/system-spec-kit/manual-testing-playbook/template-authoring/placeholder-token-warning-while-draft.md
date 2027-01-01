@@ -1,7 +1,7 @@
 ---
 title: "476 -- Placeholder token warning while Draft"
 description: "This scenario validates that a v2.3-or-later scaffold keeps an unfilled value token as a warning and still passes strict validation while its status is Draft."
-version: 1.0.2.0
+version: 1.0.3.0
 id: template-authoring-placeholder-token-warning-while-draft
 ---
 
@@ -95,7 +95,7 @@ A `pass` entry means the scaffold held no token, so read the stamp line. A stamp
 ## 4. SOURCE FILES
 
 - Root playbook: [manual-testing-playbook.md](../manual-testing-playbook.md)
-- Feature catalog: [Versioned placeholder gate](../../references/feature-catalog-tooling-and-scripts-templates-and-frontmatter.md#versioned-placeholder-gate)
+- Feature catalog: [Versioned placeholder gate](../../references/feature-catalog/templates-and-frontmatter.md#versioned-placeholder-gate)
 - Implementation: [validate.sh](../../runtime/cli/spec/validate.sh)
 
 Provenance: manual only - bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh <spec-folder> --strict --json

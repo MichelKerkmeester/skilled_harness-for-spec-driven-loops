@@ -1,7 +1,7 @@
 ---
 title: "DLM-003 -- Next returns at most one mutating item"
 description: "This scenario validates the runner's ready-work selection for two mutating items, for two read-only items and for the records that readiness refuses."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # DLM-003 -- Next returns at most one mutating item
@@ -175,7 +175,7 @@ Capture the full command transcript, the three `next` JSON lines, both refusal l
 | File | Role |
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page, review protocol and orchestration guide |
-| [Loop Mode (/deep:loop)](../../../references/feature-catalog-deep-loop-mode-classification.md#loop-mode-deeploop) | Hub feature-catalog entry for the loop mode |
+| [Loop Mode (/deep:loop)](../../../references/feature-catalog/mode-classification.md#loop-mode-deeploop) | Hub feature-catalog entry for the loop mode |
 
 ### Implementation And Test Anchors
 

@@ -2,7 +2,7 @@
 title: "201 -- Spec-doc structure validator and continuity frontmatter"
 description: "This scenario validates the phase 018 spec-doc structure validator for `201`. It focuses on the five fail-closed rules and the thin `_memory.continuity` block."
 audited_post_018: true
-version: 1.6.1.0
+version: 1.6.2.0
 id: memory-quality-and-indexing-spec-doc-structure-validator-and-continuity-frontmatter
 expected_workflow_mode: UNKNOWN
 expected_leaf_resources: []
@@ -71,7 +71,7 @@ Inspect `runtime/lib/validation/spec-doc-structure.ts` rule dispatch, validate.s
 
 ## 4. SOURCE FILES
 - Root playbook: [manual-testing-playbook.md](../../manual-testing-playbook/manual-testing-playbook.md)
-- Feature catalog: [Spec-doc structure validator](../../references/feature-catalog-memory-quality-and-indexing.md#spec-doc-structure-validator)
+- Feature catalog: [Spec-doc structure validator](../../references/feature-catalog/memory-lifecycle-and-maintenance.md#spec-doc-structure-validator)
 - Source files: `runtime/lib/validation/spec-doc-structure.ts`, `runtime/cli/spec/validate.sh`
 
 Provenance: manual only - bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh --strict <target-spec>

@@ -45,8 +45,8 @@
       "<stem>-presentation.txt"
     ],
     "create-feature-catalog.yaml": [
-      "references/feature-catalog.md",
-      "references/feature-catalog-category-name.md"
+      "references/feature-catalog/feature-catalog.md",
+      "references/feature-catalog/category-name.md"
     ],
     "create-feature-catalog-presentation.txt": [
       ".skilled/skills/system-spec-kit/feature-catalog"

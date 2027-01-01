@@ -1,7 +1,7 @@
 ---
 title: "494 -- Ripgrep archive search"
 description: "This scenario validates archive-aware search for `494`. It focuses on rg-wrapper.mjs leaving archived packets out by default and, with --include-archive, marking each archived hit and listing matching archived metadata files."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # 494 -- Ripgrep archive search
@@ -216,7 +216,7 @@ Capture the printed `RG_ARCHIVE_DEMO` path, the full output of steps 3 to 7 and 
 | File | Role |
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario registration |
-| [Ripgrep archive search](../../references/feature-catalog-retrieval.md#ripgrep-archive-search) | Matching current-state feature reference |
+| [Ripgrep archive search](../../references/feature-catalog/context-and-retrieval.md#ripgrep-archive-search) | Matching current-state feature reference |
 
 ### Implementation And Test Anchors
 

@@ -1,7 +1,7 @@
 ---
 title: "DLM-026 -- An always-true verify is refused"
 description: "This scenario validates always-true verify rejection for DLM-026. It checks both contract validation and repaired records."
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # DLM-026 -- An always-true verify is refused
@@ -135,7 +135,7 @@ Capture both packet files, the rebind row, the full JSON output and every exit l
 | File | Role |
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
-| [Loop Mode (/deep:loop)](../../../references/feature-catalog-deep-loop-mode-classification.md#loop-mode-deeploop) | Feature-catalog entry for the loop runner |
+| [Loop Mode (/deep:loop)](../../../references/feature-catalog/mode-classification.md#loop-mode-deeploop) | Feature-catalog entry for the loop runner |
 
 ### Implementation And Test Anchors
 

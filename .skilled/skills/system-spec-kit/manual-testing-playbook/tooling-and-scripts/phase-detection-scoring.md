@@ -1,7 +1,7 @@
 ---
 title: "PHASE-001 -- Phase detection scoring"
 description: "This scenario validates Phase detection scoring for `PHASE-001`. It focuses on Run `recommend-level.sh --recommend-phases --json` on a high-complexity spec and verify scoring output."
-version: 1.6.1.0
+version: 1.6.2.0
 id: tooling-and-scripts-phase-detection-scoring
 expected_workflow_mode: system-spec-kit
 expected_leaf_resources:
@@ -67,7 +67,7 @@ Verify spec folder path exists and contains spec.md; check script has execute pe
 
 ## 4. SOURCE FILES
 - Root playbook: [manual-testing-playbook.md](../../manual-testing-playbook/manual-testing-playbook.md)
-- Feature catalog: [Progressive validation for spec documents](../../references/feature-catalog-tooling-and-scripts-validation.md#progressive-validation-for-spec-documents)
+- Feature catalog: [Progressive validation for spec documents](../../references/feature-catalog/validation.md#progressive-validation-for-spec-documents)
 
 Provenance: manual only - bash .skilled/skills/system-spec-kit/runtime/cli/spec/recommend-level.sh --recommend-phases --json specs/<target-spec>
 

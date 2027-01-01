@@ -1,7 +1,7 @@
 ---
 title: "sk-create-skill: Manual Testing Playbook"
 description: "Operator-facing scenarios for scaffolding standalone skills, building parent hubs, authoring feature catalogs, validating root metadata and preserving routing boundaries."
-version: 1.2.6.0
+version: 1.2.7.0
 ---
 
 # sk-create-skill: Manual Testing Playbook
@@ -39,7 +39,7 @@ Coverage is split into seventeen scenarios across five categories. Seven scenari
 
 ### Coverage Boundary
 
-The mode must create skill artifacts from the selected standalone or parent path. It must leave existing-document quality audits to `sk-create-quality-control`. It must keep one advisor identity at a parent hub and must not claim compiled serving from a fresh `ready` manifest. Its leaf-route replay must call no model and its replay verdict must stop when the prose arm covers too few gold rows. The catalog mode must place a new catalog in `references/` with `feature-catalog.md` as root and `feature-catalog-<category>.md` as the default detail home, keep one heading per feature, link each root entry to its heading anchor, and keep each category file within 40,000 bytes.
+The mode must create skill artifacts from the selected standalone or parent path. It must leave existing-document quality audits to `sk-create-quality-control`. It must keep one advisor identity at a parent hub and must not claim compiled serving from a fresh `ready` manifest. Its leaf-route replay must call no model and its replay verdict must stop when the prose arm covers too few gold rows. The catalog mode must place a new catalog in `references/feature-catalog/` with `feature-catalog.md` as root and `<category>.md` as the default detail home, keep one heading per feature, link each root entry to its heading anchor, and keep each category file within 40,000 bytes.
 
 ---
 
@@ -50,7 +50,7 @@ The mode must create skill artifacts from the selected standalone or parent path
 3. Use a clean target path for scaffold scenarios and record the recovery path.
 4. Keep generated files under the correct producer and do not hand-edit generated manifests.
 5. A scenario may end as `SKIP` only when a named sandbox or runtime blocker prevents execution.
-6. Catalog scenarios read `references/catalog/catalog-workflow.md` for the layout rules before authoring or validating a catalog. A new catalog lives at `references/feature-catalog.md` with category files at `references/feature-catalog-<category>.md`. Each category file stays within 40,000 bytes.
+6. Catalog scenarios read `references/catalog/catalog-workflow.md` for the layout rules before authoring or validating a catalog. A new catalog lives at `references/feature-catalog/feature-catalog.md` with category files at `references/feature-catalog/<category>.md`. Each category file stays within 40,000 bytes.
 
 ---
 
@@ -223,7 +223,7 @@ Desired user-visible outcome: a per-row reading of the skill's distance from the
 #### Test Execution
 
 > **Feature File:** [SKL-009](standalone-skill/check-a-skill-against-the-skilled-format.md)
-> **Catalog:** [skill-format-check-and-convert](../../references/feature-catalog.md#skill-format-check-and-convert) in the sk-doc hub catalog.
+> **Catalog:** [skill-format-check-and-convert](../../references/feature-catalog/feature-catalog.md#skill-format-check-and-convert) in the sk-doc hub catalog.
 
 ---
 
@@ -244,7 +244,7 @@ Desired user-visible outcome: a skill on the current Skilled shape with the rout
 #### Test Execution
 
 > **Feature File:** [SKL-010](standalone-skill/convert-an-older-skilled-skill.md)
-> **Catalog:** [skill-format-check-and-convert](../../references/feature-catalog.md#skill-format-check-and-convert) in the sk-doc hub catalog.
+> **Catalog:** [skill-format-check-and-convert](../../references/feature-catalog/feature-catalog.md#skill-format-check-and-convert) in the sk-doc hub catalog.
 
 ---
 
@@ -265,7 +265,7 @@ Desired user-visible outcome: a converted skill that passes both gates, keeps ev
 #### Test Execution
 
 > **Feature File:** [SKL-011](standalone-skill/convert-a-plain-skill.md)
-> **Catalog:** [skill-format-check-and-convert](../../references/feature-catalog.md#skill-format-check-and-convert) in the sk-doc hub catalog.
+> **Catalog:** [skill-format-check-and-convert](../../references/feature-catalog/feature-catalog.md#skill-format-check-and-convert) in the sk-doc hub catalog.
 
 ---
 
@@ -286,7 +286,7 @@ Desired user-visible outcome: a refusal the operator can act on, with the tree u
 #### Test Execution
 
 > **Feature File:** [SKL-012](standalone-skill/refuse-a-hub-candidate.md)
-> **Catalog:** [skill-format-check-and-convert](../../references/feature-catalog.md#skill-format-check-and-convert) in the sk-doc hub catalog.
+> **Catalog:** [skill-format-check-and-convert](../../references/feature-catalog/feature-catalog.md#skill-format-check-and-convert) in the sk-doc hub catalog.
 
 ---
 
@@ -372,7 +372,7 @@ Desired user-visible outcome: the per-hub replay counts and a plain statement th
 #### Test Execution
 
 > **Feature File:** [SKL-008](parent-hub/replay-stage-two-leaf-routes.md)
-> **Catalog:** [leaf-route-replay](../../references/feature-catalog-packet-authored-registry-routing.md#leaf-route-replay) in the sk-doc hub catalog.
+> **Catalog:** [leaf-route-replay](../../references/feature-catalog/validation-and-routing.md#leaf-route-replay) in the sk-doc hub catalog.
 
 ---
 
@@ -382,15 +382,15 @@ Desired user-visible outcome: the per-hub replay counts and a plain statement th
 
 #### Description
 
-Verify that a new catalog uses `references/feature-catalog.md` as the root index and `references/feature-catalog-<category>.md` as the default detail home, with one heading per feature and a root link to each heading anchor.
+Verify that a new catalog uses `references/feature-catalog/feature-catalog.md` as the root index and `references/feature-catalog/<category>.md` as the default detail home, with one heading per feature and a root link to each heading anchor.
 
 #### Scenario Contract
 
-Prompt: `Create a feature catalog for this skill. Start with the root index at references/feature-catalog.md, define descriptive categories and put each feature detail in a category file at references/feature-catalog-<category>.md.`
+Prompt: `Create a feature catalog for this skill. Start with the root index at references/feature-catalog/feature-catalog.md, define descriptive categories and put each feature detail in a category file at references/feature-catalog/<category>.md.`
 
-The mode should read `references/catalog/catalog-workflow.md` and both catalog templates, inspect the target surface, stabilize categories and slugs, author the root index first with H2 category headings and H3 feature entries, then create one category file per category with one H2 per feature matching the root H3 text. Each root entry links to `feature-catalog-<category>.md#<feature-slug>`.
+The mode should read `references/catalog/catalog-workflow.md` and both catalog templates, inspect the target surface, stabilize categories and slugs, author the root index first with H2 category headings and H3 feature entries, then create one category file per category with one H2 per feature matching the root H3 text. Each root entry links to `<category>.md#<feature-slug>`.
 
-Desired user-visible outcome: a navigable current-state catalog with the root index and category files in the package `references/` folder.
+Desired user-visible outcome: a navigable current-state catalog with the root index and category files in `references/feature-catalog/`.
 
 #### Test Execution
 
@@ -453,7 +453,7 @@ Verify that the root index and each category file are validated with the shared 
 
 Prompt: `Validate this feature catalog from the repository root. Run the shared validator on the root and a category file, then run the package validator for cross-file parity and source-path checks.`
 
-The mode should run `validate_document.py` on `references/feature-catalog.md` and on a category file at `references/feature-catalog-<category>.md`, then run `validate_catalog_package.py` for cross-file rules.
+The mode should run `validate_document.py` on `references/feature-catalog/feature-catalog.md` and on a category file at `references/feature-catalog/<category>.md`, then run `validate_catalog_package.py` for cross-file rules.
 
 Desired user-visible outcome: structural and cross-file checks that exercise the category file contract.
 

@@ -8,7 +8,7 @@ trigger_phrases:
   - "git workspace commit finish"
   - "pull request commit hygiene"
   - "commit id trailer"
-version: 1.8.22.0
+version: 1.8.23.0
 ---
 
 # sk-git
@@ -230,7 +230,7 @@ It prints `✅ VALID` and `Total issues: 0`, then exits 0.
 | [`assets/worktree-checklist.md`](./assets/worktree-checklist.md) | Step-by-step checklist for a safe worktree setup |
 | [`scripts/README.md`](./scripts/README.md) | Allocator and validator surface |
 | [`scripts/hooks/README.md`](./scripts/hooks/README.md) | How each runtime delivers the message gate and the preflight advisory, which Vibe does not run |
-| [`references/feature-catalog.md`](references/feature-catalog.md) | Every capability with its entry point |
+| [`references/feature-catalog/feature-catalog.md`](references/feature-catalog/feature-catalog.md) | Every capability with its entry point |
 | [`manual-testing-playbook/manual-testing-playbook.md`](./manual-testing-playbook/manual-testing-playbook.md) | Scenario index for live validation |
 | [`../../commands/doctor/git.md`](../../commands/doctor/git.md) | The `/doctor:git` command behind the repository settings |
 

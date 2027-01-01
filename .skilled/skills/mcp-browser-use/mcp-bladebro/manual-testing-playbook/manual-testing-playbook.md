@@ -1,7 +1,7 @@
 ---
 title: "mcp-bladebro: Manual Testing Playbook"
 description: "Operator playbook for the mcp-bladebro mode: install and pin checks, the MCP and Code Mode lane, the agent-browser probe, the real-browser probe and teardown, following the 14-step macOS plan."
-version: 1.1.3.0
+version: 1.1.4.0
 ---
 
 # mcp-bladebro: Manual Testing Playbook
@@ -318,25 +318,25 @@ Expected signals: the doctor prints the data root, the operator confirms no need
 
 ## 12. FEATURE CATALOG CROSS-REFERENCE INDEX
 
-Each scenario maps to the feature-catalog entry that describes the behavior it validates. The catalog root is [../references/feature-catalog.md](../references/feature-catalog.md), and each scenario file names its catalog entry in its implementation anchors.
+Each scenario maps to the feature-catalog entry that describes the behavior it validates. The catalog root is [../references/feature-catalog/feature-catalog.md](../references/feature-catalog/feature-catalog.md), and each scenario file names its catalog entry in its implementation anchors.
 
 | Feature ID | Feature Name | Category | Feature File | Catalog Entry |
 |---|---|---|---|---|
-| BB-001 | Host preflight before install | Preflight and Install | [BB-001](preflight-and-install/host-preflight.md) | [Pinned install and digest check](../references/feature-catalog-install-and-health.md#pinned-install-and-digest-check) |
-| BB-002 | Pinned npm install | Preflight and Install | [BB-002](preflight-and-install/npm-install.md) | [Pinned install and digest check](../references/feature-catalog-install-and-health.md#pinned-install-and-digest-check) |
-| BB-003 | Native binary digest against the release sidecar | Preflight and Install | [BB-003](preflight-and-install/native-binary-digest.md) | [Pinned install and digest check](../references/feature-catalog-install-and-health.md#pinned-install-and-digest-check) |
-| BB-004 | Version and doctor health check | Preflight and Install | [BB-004](preflight-and-install/version-and-doctor.md) | [Health diagnostics](../references/feature-catalog-install-and-health.md#health-diagnostics) |
-| BB-005 | MCP tools and a Code Mode call | MCP Lane | [BB-005](mcp-lane/mcp-tools-and-code-mode.md) | [MCP lane through Code Mode](../references/feature-catalog-transport.md#mcp-lane-through-code-mode) |
-| BB-006 | Read page content | Agent Browser | [BB-006](agent-browser/see-content.md) | [Page reads](../references/feature-catalog-agent-browser.md#page-reads) |
-| BB-007 | Page model and a click by text | Agent Browser | [BB-007](agent-browser/see-model-and-click.md) | [Page actions](../references/feature-catalog-agent-browser.md#page-actions) |
-| BB-008 | Marked screenshot | Agent Browser | [BB-008](agent-browser/vision-marks.md) | [Marked screenshots](../references/feature-catalog-agent-browser.md#marked-screenshots) |
-| BB-009 | Tab list and a step plan | Agent Browser | [BB-009](agent-browser/tabs-and-run-plan.md) | [Step plans](../references/feature-catalog-agent-browser.md#step-plans) |
-| BB-010 | Real-browser lane status and selection | Real Browser | [BB-010](real-browser/lane-status-and-selection.md) | [Lane selection and status](../references/feature-catalog-real-browser.md#lane-selection-and-status) |
-| BB-011 | Real-browser lane on in clone mode | Real Browser | [BB-011](real-browser/lane-on-clone.md) | [Clone mode](../references/feature-catalog-real-browser.md#clone-mode) |
-| BB-012 | Reads and actions in the real-browser lane | Real Browser | [BB-012](real-browser/real-mode-reads.md) | [Clone mode](../references/feature-catalog-real-browser.md#clone-mode) |
-| BB-015 | Reads by attaching to a running browser | Real Browser | [BB-015](real-browser/attach-mode-reads.md) | [Attach mode](../references/feature-catalog-real-browser.md#attach-mode) |
-| BB-016 | No-window clone run | Real Browser | [BB-016](real-browser/no-window-clone-run.md) | [Clone mode](../references/feature-catalog-real-browser.md#clone-mode) |
-| BB-013 | Lane off, clone wiped and daemon stopped | Teardown | [BB-013](teardown/lane-off-and-stop.md) | [Teardown and rollback](../references/feature-catalog-install-and-health.md#teardown-and-rollback) |
-| BB-014 | Uninstall and data root removal | Teardown | [BB-014](teardown/uninstall-and-data-root.md) | [Teardown and rollback](../references/feature-catalog-install-and-health.md#teardown-and-rollback) |
+| BB-001 | Host preflight before install | Preflight and Install | [BB-001](preflight-and-install/host-preflight.md) | [Pinned install and digest check](../references/feature-catalog/install-and-safety.md#pinned-install-and-digest-check) |
+| BB-002 | Pinned npm install | Preflight and Install | [BB-002](preflight-and-install/npm-install.md) | [Pinned install and digest check](../references/feature-catalog/install-and-safety.md#pinned-install-and-digest-check) |
+| BB-003 | Native binary digest against the release sidecar | Preflight and Install | [BB-003](preflight-and-install/native-binary-digest.md) | [Pinned install and digest check](../references/feature-catalog/install-and-safety.md#pinned-install-and-digest-check) |
+| BB-004 | Version and doctor health check | Preflight and Install | [BB-004](preflight-and-install/version-and-doctor.md) | [Health diagnostics](../references/feature-catalog/install-and-safety.md#health-diagnostics) |
+| BB-005 | MCP tools and a Code Mode call | MCP Lane | [BB-005](mcp-lane/mcp-tools-and-code-mode.md) | [MCP lane through Code Mode](../references/feature-catalog/browsers-and-transport.md#mcp-lane-through-code-mode) |
+| BB-006 | Read page content | Agent Browser | [BB-006](agent-browser/see-content.md) | [Page reads](../references/feature-catalog/browsers-and-transport.md#page-reads) |
+| BB-007 | Page model and a click by text | Agent Browser | [BB-007](agent-browser/see-model-and-click.md) | [Page actions](../references/feature-catalog/browsers-and-transport.md#page-actions) |
+| BB-008 | Marked screenshot | Agent Browser | [BB-008](agent-browser/vision-marks.md) | [Marked screenshots](../references/feature-catalog/browsers-and-transport.md#marked-screenshots) |
+| BB-009 | Tab list and a step plan | Agent Browser | [BB-009](agent-browser/tabs-and-run-plan.md) | [Step plans](../references/feature-catalog/browsers-and-transport.md#step-plans) |
+| BB-010 | Real-browser lane status and selection | Real Browser | [BB-010](real-browser/lane-status-and-selection.md) | [Lane selection and status](../references/feature-catalog/browsers-and-transport.md#lane-selection-and-status) |
+| BB-011 | Real-browser lane on in clone mode | Real Browser | [BB-011](real-browser/lane-on-clone.md) | [Clone mode](../references/feature-catalog/browsers-and-transport.md#clone-mode) |
+| BB-012 | Reads and actions in the real-browser lane | Real Browser | [BB-012](real-browser/real-mode-reads.md) | [Clone mode](../references/feature-catalog/browsers-and-transport.md#clone-mode) |
+| BB-015 | Reads by attaching to a running browser | Real Browser | [BB-015](real-browser/attach-mode-reads.md) | [Attach mode](../references/feature-catalog/browsers-and-transport.md#attach-mode) |
+| BB-016 | No-window clone run | Real Browser | [BB-016](real-browser/no-window-clone-run.md) | [Clone mode](../references/feature-catalog/browsers-and-transport.md#clone-mode) |
+| BB-013 | Lane off, clone wiped and daemon stopped | Teardown | [BB-013](teardown/lane-off-and-stop.md) | [Teardown and rollback](../references/feature-catalog/install-and-safety.md#teardown-and-rollback) |
+| BB-014 | Uninstall and data root removal | Teardown | [BB-014](teardown/uninstall-and-data-root.md) | [Teardown and rollback](../references/feature-catalog/install-and-safety.md#teardown-and-rollback) |
 
-Catalog entries with no scenario yet: [CLI lane and output envelope](../references/feature-catalog-transport.md#cli-lane-and-output-envelope), [Agent-browser isolation](../references/feature-catalog-agent-browser.md#agent-browser-isolation), [Tabs, cookies and sessions](../references/feature-catalog-agent-browser.md#tabs-cookies-and-sessions), [Pause, resume and switch back](../references/feature-catalog-real-browser.md#pause-resume-and-switch-back), [Capability gaps and handoffs](../references/feature-catalog-limits-and-safety.md#capability-gaps-and-handoffs) and [Consent gates and blocked verdicts](../references/feature-catalog-limits-and-safety.md#consent-gates-and-blocked-verdicts). The first three are exercised along the way by BB-006 and BB-009. The pause and resume pair has no live run.
+Catalog entries with no scenario yet: [CLI lane and output envelope](../references/feature-catalog/browsers-and-transport.md#cli-lane-and-output-envelope), [Agent-browser isolation](../references/feature-catalog/browsers-and-transport.md#agent-browser-isolation), [Tabs, cookies and sessions](../references/feature-catalog/browsers-and-transport.md#tabs-cookies-and-sessions), [Pause, resume and switch back](../references/feature-catalog/browsers-and-transport.md#pause-resume-and-switch-back), [Capability gaps and handoffs](../references/feature-catalog/install-and-safety.md#capability-gaps-and-handoffs) and [Consent gates and blocked verdicts](../references/feature-catalog/install-and-safety.md#consent-gates-and-blocked-verdicts). The first three are exercised along the way by BB-006 and BB-009. The pause and resume pair has no live run.

@@ -1,7 +1,7 @@
 ---
 title: "DRV-004 -- Fresh review initialization creates canonical state files"
 description: "Verify that a fresh review session creates the canonical config, JSONL, strategy, and iteration directory from the shipped assets."
-version: 1.11.2.0
+version: 1.11.3.0
 ---
 
 # DRV-004 -- Fresh review initialization creates canonical state files
@@ -65,7 +65,7 @@ Check the workflow in both execution modes, verify the JSONL init step writes a 
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page, integrated review protocol, and scenario summary |
-| `references/feature-catalog.md` | No dedicated feature catalog exists yet for `deep-review`, use the live docs below as the implementation contract |
+| `references/feature-catalog/feature-catalog.md` | No dedicated feature catalog exists yet for `deep-review`, use the live docs below as the implementation contract |
 
 ### IMPLEMENTATION AND RUNTIME ANCHORS
 
@@ -84,4 +84,4 @@ Check the workflow in both execution modes, verify the JSONL init step writes a 
 - Playbook ID: DRV-004
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `initialization-and-state-setup/fresh-review-initialization-creates-canonical-state-files.md`
-- Feature catalog status: `references/feature-catalog.md` exists under `.skilled/skills/system-deep-loop/deep-review/`; this scenario does not currently cite a specific catalog entry.
+- Feature catalog status: `references/feature-catalog/feature-catalog.md` exists under `.skilled/skills/system-deep-loop/deep-review/`; this scenario does not currently cite a specific catalog entry.

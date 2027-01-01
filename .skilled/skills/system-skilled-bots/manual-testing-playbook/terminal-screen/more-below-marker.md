@@ -1,7 +1,7 @@
 ---
 title: "BOT-128 -- A reply taller than the transcript shows its end and counts the lines above"
 description: "This scenario proves that a chat reply taller than the transcript at 80x24 shows its last lines at rest, counts the lines above them on its first row and reads whole in the viewer."
-version: 1.0.11.0
+version: 1.0.12.0
 ---
 
 # BOT-128 -- A reply taller than the transcript shows its end and counts the lines above
@@ -140,7 +140,7 @@ Copy the transcript rows after turn 1 and turn 3 and the viewer's first and last
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `terminal-screen/more-below-marker.md` | Canonical per-feature execution contract |
-| [Terminal screen](../../references/feature-catalog-terminal-screen.md#terminal-screen) | Feature-catalog source describing the implementation contract |
+| [Terminal screen](../../references/feature-catalog/terminal-screen.md#terminal-screen) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

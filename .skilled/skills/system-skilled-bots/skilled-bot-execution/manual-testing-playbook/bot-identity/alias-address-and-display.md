@@ -1,7 +1,7 @@
 ---
 title: "BOT-163 -- An alias addresses a bot like its id and is shown in its replies"
 description: "This scenario proves that `@<alias>` in a chat message routes to the bot that carries the alias, that `bots chat <alias>` takes the alias as the positional bot, that the reply and the working notice show the alias, and that the run record keeps the bot id."
-version: 1.0.8.0
+version: 1.0.9.0
 ---
 
 # BOT-163 -- An alias addresses a bot like its id and is shown in its replies
@@ -131,7 +131,7 @@ The three sends with their notices, replies and exits, the two record rows and t
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `bot-identity/alias-address-and-display.md` | Canonical per-feature execution contract |
-| [Bot identity and session titles](../../references/feature-catalog-conversations.md#bot-identity-and-session-titles) | Feature-catalog source describing the implementation contract |
+| [Bot identity and session titles](../../references/feature-catalog/conversations-and-memory.md#bot-identity-and-session-titles) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

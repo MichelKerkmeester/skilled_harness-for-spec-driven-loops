@@ -2,7 +2,7 @@
 name: mcp-agent-browser
 description: "Drives agent-browser without a window: snapshot and ref loop by CLI and eye-and-hand clicks for canvas pages."
 allowed-tools: [Read, Write, Edit, Bash, Glob, Grep, mcp__code_mode__call_tool_chain]
-version: 1.1.2.0
+version: 1.1.3.0
 ---
 
 # Agent Browser Driver - Headless CLI and MCP
@@ -223,7 +223,7 @@ Install guide: [`INSTALL-GUIDE.md`](./INSTALL-GUIDE.md).
 - [`examples/`](./examples/): runnable scripts for a page read, a form and a click by position.
 - [`mcp-servers/`](./mcp-servers/): pointers for the program and its MCP server.
 - [`manual-testing-playbook/z_benchmark/reports/`](./manual-testing-playbook/z_benchmark/reports/): recorded runs of the playbook.
-- [`references/feature-catalog.md`](./references/feature-catalog.md): the capability inventory of this mode.
+- [`references/feature-catalog/feature-catalog.md`](references/feature-catalog/feature-catalog.md): the capability inventory of this mode.
 - [`manual-testing-playbook/`](./manual-testing-playbook/): the hand test cases of this mode.
 - [`changelog/`](./changelog/): release notes including the 0.45.1 pin.
 - Upstream guide: run `scripts/agent-browser.sh skills get core` on the installed version.

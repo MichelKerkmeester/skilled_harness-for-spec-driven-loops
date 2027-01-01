@@ -1,7 +1,7 @@
 ---
 title: "468 -- Upgrade-legacy refusal without git"
 description: "This scenario validates that upgrade-legacy refuses an apply when the tree is not a git repository, while the dry run still reports the failing packet. It focuses on the stderr message, the exit code and the guarantee that a refused apply writes nothing."
-version: 1.0.2.0
+version: 1.0.3.0
 id: tooling-and-scripts-upgrade-legacy-refusal-without-git
 expected_workflow_mode: UNKNOWN
 expected_leaf_resources: []
@@ -114,7 +114,7 @@ If the apply runs without an error, the fixture sits inside a git repository, so
 ## 4. SOURCE FILES
 
 - Root playbook: [manual-testing-playbook.md](../manual-testing-playbook.md)
-- Feature catalog: [Upgrade-legacy reversibility manifest and refusals](../../references/feature-catalog-tooling-and-scripts-repair-and-upgrade.md#upgrade-legacy-reversibility-manifest-and-refusals)
+- Feature catalog: [Upgrade-legacy reversibility manifest and refusals](../../references/feature-catalog/repair-and-upgrade.md#upgrade-legacy-reversibility-manifest-and-refusals)
 - Implementation: [upgrade-legacy.mjs](../../runtime/cli/spec/upgrade-legacy.mjs)
 
 Provenance: manual only - node .skilled/skills/system-spec-kit/runtime/cli/spec/upgrade-legacy.mjs --apply

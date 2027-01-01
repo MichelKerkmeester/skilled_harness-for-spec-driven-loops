@@ -1,7 +1,7 @@
 ---
 title: "deep-research: Manual Testing Playbook"
 description: "Operator-facing reference combining the manual testing directory, integrated review/orchestration guidance, execution expectations, and per-feature validation files for the deep-research skill."
-version: 1.16.20.0
+version: 1.16.21.0
 ---
 
 # deep-research: Manual Testing Playbook
@@ -1141,4 +1141,4 @@ Expected signals: `RESOURCE_MAP` is the dominant intent; the loaded resource set
 
 ## 17. FEATURE CATALOG CROSS-REFERENCE INDEX
 
-The deep-research feature catalog is at [`../references/feature-catalog.md`](../references/feature-catalog.md). Use the live source anchors inside each per-feature file as the canonical implementation cross-reference surface.
+The deep-research feature catalog is at [`../references/feature-catalog/feature-catalog.md`](../references/feature-catalog/feature-catalog.md). Use the live source anchors inside each per-feature file as the canonical implementation cross-reference surface.

@@ -1,7 +1,7 @@
 ---
 title: "PAIR-001 -- Measured-Reference Pairing Enforced"
 description: "This scenario validates the evidence boundary for `PAIR-001`. It focuses on a design-affecting request pairing sk-design-md-generator for a measured Style Reference, the transport supplying only cited evidence, and no taste, accessibility, or readiness verdict being issued from transport output."
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # PAIR-001 -- Measured-Reference Pairing Enforced
@@ -67,7 +67,7 @@ A purely factual variant ("list Mobbin screens matching X") may return cited evi
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| `../../references/feature-catalog.md` | The evidence capabilities this pairing governs |
+| `../../references/feature-catalog/feature-catalog.md` | The evidence capabilities this pairing governs |
 
 ### Implementation And Test Anchors
 

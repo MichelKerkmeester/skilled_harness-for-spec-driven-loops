@@ -1,7 +1,7 @@
 ---
 title: "BOT-160 -- A conversation is named by its first message and renamed by the operator"
 description: "This scenario proves that a new chat conversation lists a title taken from its first message, that `bots chat <id> --rename <title>` replaces it in `--list`, `--list --json` and `--search`, that a title starting with a dash is taken as the title, and that a rename of a conversation that does not exist is refused."
-version: 1.1.7.0
+version: 1.1.8.0
 ---
 
 # BOT-160 -- A conversation is named by its first message and renamed by the operator
@@ -143,7 +143,7 @@ Both replies with their exits, both list lines, the rename line, the JSON line, 
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `bot-identity/chat-title-and-rename.md` | Canonical per-feature execution contract |
-| [Bot identity and session titles](../../references/feature-catalog-conversations.md#bot-identity-and-session-titles) | Feature-catalog source describing the implementation contract |
+| [Bot identity and session titles](../../references/feature-catalog/conversations-and-memory.md#bot-identity-and-session-titles) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

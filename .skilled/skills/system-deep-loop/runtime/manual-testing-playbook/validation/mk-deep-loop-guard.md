@@ -1,7 +1,7 @@
 ---
 title: "DLR-052 -- system-deep-loop-guard"
 description: "Manual validation scenario for system-deep-loop-guard in the runtime/ skill."
-version: 1.1.2.0
+version: 1.1.3.0
 ---
 
 # DLR-052 -- system-deep-loop-guard
@@ -36,7 +36,7 @@ If this plugin silently stops firing (hook deregistered, registry path resolutio
 
 - Working directory is repository root.
 - `opencode` CLI is installed and reachable (`opencode --version`).
-- Feature catalog entry exists at `references/feature-catalog-validation.md#system-deep-loop-guard`.
+- Feature catalog entry exists at `references/feature-catalog/graph-council-and-checks.md#system-deep-loop-guard`.
 
 ### Prompt
 
@@ -97,7 +97,7 @@ The automated test passes, and the live-dispatch checks (warn, reject with corre
 
 - Group: Validation
 - Playbook ID: DLR-052
-- Feature catalog entry: `references/feature-catalog-validation.md#system-deep-loop-guard`
+- Feature catalog entry: `references/feature-catalog/graph-council-and-checks.md#system-deep-loop-guard`
 - Scenario file path: `manual-testing-playbook/validation/mk-deep-loop-guard.md`
 - Canonical root source: `manual-testing-playbook/manual-testing-playbook.md`
 - Expected verdict mode: GREEN when the automated test and all live-dispatch checks pass

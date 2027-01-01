@@ -1,7 +1,7 @@
 ---
 title: "DLR-003 -- Fallback router"
 description: "Manual validation scenario for Fallback router in the runtime/ skill."
-version: 1.4.6.0
+version: 1.4.7.0
 ---
 
 # DLR-003 -- Fallback router
@@ -36,7 +36,7 @@ This feature is a shared runtime primitive. If it drifts, both deep-review and d
 
 - Working directory is repository root.
 - `runtime/` source tree is present.
-- Feature catalog entry exists at `references/feature-catalog-executor.md#fallback-router`.
+- Feature catalog entry exists at `references/feature-catalog/executor-and-prompts.md#fallback-router`.
 
 ### Prompt
 
@@ -100,7 +100,7 @@ Fallback router matches the documented current reality, the source anchors are a
 
 - Group: Executor
 - Playbook ID: DLR-003
-- Feature catalog entry: `references/feature-catalog-executor.md#fallback-router`
+- Feature catalog entry: `references/feature-catalog/executor-and-prompts.md#fallback-router`
 - Scenario file path: `manual-testing-playbook/executor/fallback-router.md`
 - Canonical root source: `manual-testing-playbook/manual-testing-playbook.md`
 - Expected verdict mode: GREEN when current tests and source anchors agree

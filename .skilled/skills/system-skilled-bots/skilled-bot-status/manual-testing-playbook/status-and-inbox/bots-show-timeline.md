@@ -1,7 +1,7 @@
 ---
 title: BOT-220 -- bots show prints one timeline and --follow prints steps as they happen
 description: This scenario validates status and the inbox for `BOT-220`. It focuses on `bots show <bot>` printing one timeline in text and in JSON with `--answered` and on `--follow` printing the steps of a run as they land.
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # BOT-220 -- bots show prints one timeline and --follow prints steps as they happen
@@ -129,7 +129,7 @@ The chat park line and both item ids and the text timeline and both JSON summari
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `status-and-inbox/bots-show-timeline.md` | Canonical per-feature execution contract |
-| [Bot list and timeline](../../references/feature-catalog-status.md#bot-list-and-timeline) | Feature-catalog source describing the implementation contract |
+| [Bot list and timeline](../../references/feature-catalog/status.md#bot-list-and-timeline) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

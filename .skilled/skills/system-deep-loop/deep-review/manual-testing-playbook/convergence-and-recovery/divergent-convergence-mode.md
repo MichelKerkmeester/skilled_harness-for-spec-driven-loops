@@ -1,7 +1,7 @@
 ---
 title: "RV-069 -- Divergent convergence mode"
 description: "Verify eligible clean-review pivots preserve synthesis-only verdict derivation, security gates, and target read-only authority."
-version: 1.11.3.0
+version: 1.11.4.0
 ---
 
 # RV-069 -- Divergent convergence mode
@@ -79,7 +79,7 @@ Privilege YAML indentation and branch destinations for reachability. `phase_synt
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page, integrated review protocol, and scenario summary |
-| `../../references/feature-catalog-severity-system.md#divergent-convergence-mode` | Feature-catalog source describing the shipped review modifier |
+| `../../references/feature-catalog/severity-system.md#divergent-convergence-mode` | Feature-catalog source describing the shipped review modifier |
 
 ### IMPLEMENTATION AND RUNTIME ANCHORS
 
@@ -98,4 +98,4 @@ Privilege YAML indentation and branch destinations for reachability. `phase_synt
 - Playbook ID: RV-069
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `convergence-and-recovery/divergent-convergence-mode.md`
-- Feature catalog: `../../references/feature-catalog-severity-system.md#divergent-convergence-mode`
+- Feature catalog: `../../references/feature-catalog/severity-system.md#divergent-convergence-mode`

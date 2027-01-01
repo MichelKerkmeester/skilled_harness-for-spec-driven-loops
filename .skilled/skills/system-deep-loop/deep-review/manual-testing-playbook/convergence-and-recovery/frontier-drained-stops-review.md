@@ -1,7 +1,7 @@
 ---
 title: "DRV-083 -- Drained frontier forms a review stop candidate"
 description: "This scenario validates that under the expansive mode a review whose frontier holds no open or active node and at least one answered node forms the frontier_drained hard stop candidate, and that the legal-stop gates and every earlier stop rule still decide it, for `DRV-083`."
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # DRV-083 -- Drained frontier forms a review stop candidate
@@ -87,7 +87,7 @@ The table covers the hotspot, P0 and traceability gates only. It makes no claim 
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| `references/feature-catalog.md` | `references/feature-catalog-loop-lifecycle-depth-and-convergence.md#expansive-depth-mode---depth-modeexpansive` covers the `deep-review` expansive depth mode; the implementation anchors below are the contract |
+| `references/feature-catalog/feature-catalog.md` | `references/feature-catalog/depth-and-convergence.md#expansive-depth-mode---depth-modeexpansive` covers the `deep-review` expansive depth mode; the implementation anchors below are the contract |
 
 ### Implementation And Test Anchors
 

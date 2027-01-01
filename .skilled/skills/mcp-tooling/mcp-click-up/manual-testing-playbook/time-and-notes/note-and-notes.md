@@ -1,7 +1,7 @@
 ---
 title: "CU-027 -- Add Comment + List Comments"
 description: "This scenario validates Add Comment + List Comments for `CU-027`. Objective: Verify `cupt note TASK_ID text` adds a comment and `cupt notes TASK_ID` lists it."
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # CU-027 -- Add Comment + List Comments
@@ -49,7 +49,7 @@ Verify `cupt note TASK_ID text` adds a comment and `cupt notes TASK_ID` lists it
 | File | Role |
 |------|------|
 | [`manual-testing-playbook.md`](../../manual-testing-playbook/manual-testing-playbook.md) | Root directory and scenario summary |
-| [Add comment](../../references/feature-catalog-cupt-notes-comments.md#add-comment) | Feature catalog source |
+| [Add comment](../../references/feature-catalog/cupt-tasks.md#add-comment) | Feature catalog source |
 
 ### Implementation And Test Anchors
 

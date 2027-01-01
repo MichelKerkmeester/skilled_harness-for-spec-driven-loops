@@ -14,8 +14,7 @@
 // directory OR the repo root. Fenced code blocks, http(s), and template-variable refs are not
 // links. When a link targets a catalog Markdown file and carries a fragment, the fragment must
 // equal the slug of a heading in that file. A catalog file is one inside a feature-catalog/
-// folder, or references/feature-catalog.md and references/feature-catalog-*.md in the
-// references folder of a converted package. A pure #fragment link inside a catalog Markdown
+// folder. A pure #fragment link inside a catalog Markdown
 // file is checked the same way. Links to other files ignore the fragment. A narrow (file,ref) allowlist below covers the intentional template
 // fill-in placeholders + one illustrative example so the guard is green today and only fires
 // on NEW breakage — it deliberately does NOT skip whole template directories.
@@ -85,9 +84,9 @@ const ALLOWLIST = new Set([
   // so it is never a committed file; the referring row itself says "when the log exists"
   '.skilled/skills/.state/completion-sentinel/README.md::../../logs/completion-sentinel-advisories.log',
   // API parameter tables document ClickUp's inline mention link syntax rather than a catalog heading
-  '.skilled/skills/mcp-tooling/mcp-click-up/references/feature-catalog-mcp-high-priority.md::#user_mention#user_id',
-  '.skilled/skills/mcp-tooling/mcp-click-up/references/feature-catalog-mcp-high-priority.md::#user_mention#81344',
-  '.skilled/skills/mcp-tooling/mcp-click-up/references/feature-catalog-mcp-medium-priority-tasks-and-time.md::#user_mention#user_id',
+  '.skilled/skills/mcp-tooling/mcp-click-up/references/feature-catalog/mcp-high-priority.md::#user_mention#user_id',
+  '.skilled/skills/mcp-tooling/mcp-click-up/references/feature-catalog/mcp-high-priority.md::#user_mention#81344',
+  '.skilled/skills/mcp-tooling/mcp-click-up/references/feature-catalog/mcp-tasks-and-time.md::#user_mention#user_id',
 ]);
 
 // ───────────────────────────────────────────────────────────────────
@@ -175,12 +174,7 @@ function isMarkdown(p) {
 
 function isCatalogMarkdown(p) {
   if (!isMarkdown(p)) return false;
-  const parts = path.resolve(p).split(path.sep);
-  if (parts.includes('feature-catalog')) return true;
-  const name = parts[parts.length - 1];
-  // A converted package keeps its catalog directly in references/ with no folder of its own.
-  // Other references files are not catalog files.
-  return parts[parts.length - 2] === 'references' && /^feature-catalog(?:-.+)?\.(md|markdown)$/i.test(name);
+  return path.dirname(path.resolve(p)).split(path.sep).includes('feature-catalog');
 }
 
 function slugifyHeading(text) {
@@ -305,13 +299,11 @@ function runSelfTest() {
   const catalogCases = [
     { name: 'old folder leaf is a catalog file',     path: '/repo/.skilled/skills/x/feature-catalog/runs/all-pass.md',            expect: true },
     { name: 'old folder root is a catalog file',     path: '/repo/.skilled/skills/x/feature-catalog/feature-catalog.md',         expect: true },
-    { name: 'references root index is a catalog file', path: '/repo/.skilled/skills/x/references/feature-catalog.md',             expect: true },
-    { name: 'references root index compares case-insensitively', path: '/repo/.skilled/skills/x/references/FEATURE-CATALOG.md',   expect: true },
-    { name: 'references category file is a catalog file', path: '/repo/.skilled/skills/x/references/feature-catalog-runs.md',     expect: true },
-    { name: 'references pinned file is a catalog file', path: '/repo/.skilled/skills/x/references/feature-catalog-runs-all-pass.md', expect: true },
+    { name: 'references root index is a catalog file', path: '/repo/.skilled/skills/x/references/feature-catalog/feature-catalog.md', expect: true },
+    { name: 'references category file is a catalog file', path: '/repo/.skilled/skills/x/references/feature-catalog/runs.md',     expect: true },
     { name: 'other references file is not a catalog file', path: '/repo/.skilled/skills/x/references/quick-reference.md',         expect: false },
     { name: 'root index outside references is not a catalog file', path: '/repo/docs/feature-catalog.md',                         expect: false },
-    { name: 'non-markdown references file is not a catalog file', path: '/repo/.skilled/skills/x/references/feature-catalog-runs.txt', expect: false },
+    { name: 'non-markdown references file is not a catalog file', path: '/repo/.skilled/skills/x/references/feature-catalog/runs.txt', expect: false },
   ];
   for (const c of catalogCases) {
     const got = isCatalogMarkdown(c.path);

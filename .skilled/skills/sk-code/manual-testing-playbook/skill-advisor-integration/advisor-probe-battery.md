@@ -1,7 +1,7 @@
 ---
 title: "SA-001: Skill Advisor Probe Battery"
 description: "Run a labeled probe set (12 positives + >=5 negatives) through the skill advisor and verify sk-code routing accuracy meets threshold."
-version: 1.5.7.0
+version: 1.5.8.0
 ---
 
 # SA-001: Skill Advisor Probe Battery
@@ -125,7 +125,7 @@ If negative FPR > 0:
 - `.skilled/skills/system-skilled-advisor/runtime/scripts/routing-accuracy/labeled-prompts.jsonl` — golden set source (used for P2-P10).
 - `.skilled/skills/system-spec-kit/runtime/cli/observability/smart-router-measurement-results.jsonl` — baseline accuracy reference (4 of 17 sk-code-labelled prompts correct, in that file's own recorded measurement).
 
-Catalog: `references/feature-catalog.md#two-axis-registry-driven-routing`, the entry that states the skill advisor routes every code-related prompt to the single identity `sk-code`.
+Catalog: `references/feature-catalog/feature-catalog.md#two-axis-registry-driven-routing`, the entry that states the skill advisor routes every code-related prompt to the single identity `sk-code`.
 
 ---
 

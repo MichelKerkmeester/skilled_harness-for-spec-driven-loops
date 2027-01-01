@@ -8,7 +8,7 @@ trigger_phrases:
   - "render in figma"
   - "drive figma from the terminal"
   - "figma mcp"
-version: 1.2.1.0
+version: 1.2.2.0
 ---
 
 # mcp-figma
@@ -241,7 +241,7 @@ This skill is the transport. It reads Figma and writes Figma. The `sk-design-md-
 | [`assets/env-template.md`](./assets/env-template.md) | The prefixed `figma_FIGMA_ACCESS_TOKEN` line for `.env` and the token scopes |
 | [`examples/README.md`](./examples/README.md) | Safe worked walkthroughs: connect, daemon health, read-only export and the MCP pull |
 | [`scripts/README.md`](./scripts/README.md) | What each setup, connect, daemon and diagnostic script changes |
-| [`references/feature-catalog.md`](references/feature-catalog.md) | Capability inventory tagged read-only, mutating, destructive or arbitrary |
+| [`references/feature-catalog/feature-catalog.md`](references/feature-catalog/feature-catalog.md) | Capability inventory tagged read-only, mutating, destructive or arbitrary |
 | [`manual-testing-playbook/manual-testing-playbook.md`](./manual-testing-playbook/manual-testing-playbook.md) | Operator scenarios across detection, daemon health, read-only access, the gate and routing |
 | [`mcp-servers/figma-cli/README.md`](./mcp-servers/figma-cli/README.md) | Install and verification notes for the binary the skill drives |
 | [`mcp-servers/figma-mcp/README.md`](./mcp-servers/figma-mcp/README.md) | The Code Mode `figma-console-mcp` registration and its setup |

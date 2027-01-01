@@ -1,7 +1,7 @@
 ---
 title: BOT-217 -- Claude app switch status on off and the full login refusal
 description: This scenario validates the Claude app switch for `BOT-217`. It focuses on status and on and off and the refusal with no full Claude login.
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # BOT-217 -- Claude app switch status on off and the full login refusal
@@ -97,7 +97,7 @@ Each status output with exit. The on output with exit on stdout and stderr kept 
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `cloud-work/claude-app-switch.md` | Canonical per-feature execution contract |
-| [Claude app switch](../../references/feature-catalog-cloud.md#claude-app-switch) | Feature-catalog source for the Claude app switch |
+| [Claude app switch](../../references/feature-catalog/cloud.md#claude-app-switch) | Feature-catalog source for the Claude app switch |
 
 ### Implementation And Test Anchors
 

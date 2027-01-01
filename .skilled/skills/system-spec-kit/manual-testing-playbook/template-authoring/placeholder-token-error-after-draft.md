@@ -1,7 +1,7 @@
 ---
 title: "477 -- Placeholder token error after Draft"
 description: "This scenario validates that the same v2.4 packet fails strict validation once its status leaves Draft with a value token still unfilled."
-version: 1.0.2.0
+version: 1.0.3.0
 id: template-authoring-placeholder-token-error-after-draft
 ---
 
@@ -102,7 +102,7 @@ A `warn` entry means the status edit did not land, so check step 2. A `pass` ent
 ## 4. SOURCE FILES
 
 - Root playbook: [manual-testing-playbook.md](../manual-testing-playbook.md)
-- Feature catalog: [Versioned placeholder gate](../../references/feature-catalog-tooling-and-scripts-templates-and-frontmatter.md#versioned-placeholder-gate)
+- Feature catalog: [Versioned placeholder gate](../../references/feature-catalog/templates-and-frontmatter.md#versioned-placeholder-gate)
 - Implementation: [validate.sh](../../runtime/cli/spec/validate.sh)
 
 Provenance: manual only - bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh <spec-folder> --strict --json

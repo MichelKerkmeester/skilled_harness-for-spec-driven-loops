@@ -1,7 +1,7 @@
 ---
 title: "CU-001 -- cupt Version Check"
 description: "This scenario validates cupt Version Check for `CU-001`. It focuses on Verify `cupt --version` exits 0 and prints a version string matching semver patt."
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # CU-001 -- cupt Version Check
@@ -52,7 +52,7 @@ Operators run the exact prompt and command sequence for `CU-001` and confirm the
 | File | Role |
 |------|------|
 | [`manual-testing-playbook.md`](../../manual-testing-playbook/manual-testing-playbook.md) | Root directory and scenario summary |
-| [Version flag](../../references/feature-catalog-cupt-global-flags.md#version-flag) | Feature catalog source |
+| [Version flag](../../references/feature-catalog/cupt-setup-and-time.md#version-flag) | Feature catalog source |
 
 ### Implementation And Test Anchors
 

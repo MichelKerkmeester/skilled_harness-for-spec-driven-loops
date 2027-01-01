@@ -1,7 +1,7 @@
 ---
 title: "BOT-023 -- Status and the inbox agree on an open needs-you item"
 description: "This scenario validates status and the inbox for `BOT-023`. It focuses on a parked run's item showing in text status, in `--json` status and in the inbox under the same item id."
-version: 1.0.9.0
+version: 1.0.10.0
 ---
 
 # BOT-023 -- Status and the inbox agree on an open needs-you item
@@ -111,7 +111,7 @@ The run line, the item id, the text status, the JSON check line, `status.json` i
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `status-and-inbox/status-json-open-item.md` | Canonical per-feature execution contract |
-| [Status and inbox report](../../references/feature-catalog-status.md#status-and-inbox-report) | Feature-catalog source describing the implementation contract |
+| [Status and inbox report](../../references/feature-catalog/status.md#status-and-inbox-report) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

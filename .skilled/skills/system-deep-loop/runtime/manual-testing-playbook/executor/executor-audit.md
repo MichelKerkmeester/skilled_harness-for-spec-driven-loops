@@ -1,7 +1,7 @@
 ---
 title: "DLR-002 -- Executor audit"
 description: "Manual validation scenario for Executor audit in the runtime/ skill."
-version: 1.4.1.0
+version: 1.4.2.0
 ---
 
 # DLR-002 -- Executor audit
@@ -36,7 +36,7 @@ This feature is a shared runtime primitive. If it drifts, both deep-review and d
 
 - Working directory is repository root.
 - `runtime/` source tree is present.
-- Feature catalog entry exists at `references/feature-catalog-executor.md#executor-audit`.
+- Feature catalog entry exists at `references/feature-catalog/executor-and-prompts.md#executor-audit`.
 
 ### Prompt
 
@@ -90,7 +90,7 @@ Executor audit matches the documented current reality, the source anchors are ac
 
 - Group: Executor
 - Playbook ID: DLR-002
-- Feature catalog entry: `references/feature-catalog-executor.md#executor-audit`
+- Feature catalog entry: `references/feature-catalog/executor-and-prompts.md#executor-audit`
 - Scenario file path: `manual-testing-playbook/executor/executor-audit.md`
 - Canonical root source: `manual-testing-playbook/manual-testing-playbook.md`
 - Expected verdict mode: GREEN when current tests and source anchors agree

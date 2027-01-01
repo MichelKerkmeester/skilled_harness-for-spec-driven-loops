@@ -2,7 +2,7 @@
 title: "DS-006 -- List data source templates"
 description: "This scenario validates a scratch data-source template listing, including the common empty-result outcome, through the confirmed notion_list-data-source-templates tool."
 stage: routing
-version: 0.1.1.0
+version: 0.1.2.0
 ---
 
 # DS-006 -- List data source templates
@@ -80,7 +80,7 @@ Capture discovery, schema, the Code Mode response, the scratch data-source ID us
 | File | Role |
 |---|---|
 | [`../manual-testing-playbook.md`](../manual-testing-playbook.md) | Root MCP policy and scenario directory |
-| [List data source templates](../../references/feature-catalog-data-sources.md#list-data-source-templates) | Catalog entry for the tool this scenario exercises |
+| [List data source templates](../../references/feature-catalog/data-sources.md#list-data-source-templates) | Catalog entry for the tool this scenario exercises |
 
 ### Implementation And Test Anchors
 

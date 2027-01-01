@@ -1,7 +1,7 @@
 ---
 title: "BB-006 -- Read page content"
 description: "This scenario validates `see content` on the agent browser for `BB-006`. It focuses on page text returned in the ok, is_error and text shape."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # BB-006 -- Read page content
@@ -79,7 +79,7 @@ The JSON and the exit status.
 |---|---|
 | `.skilled/skills/mcp-browser-use/mcp-bladebro/references/cli-reference.md` | Bladebro CLI commands and flags |
 | `.skilled/skills/mcp-browser-use/mcp-bladebro/references/browser-lanes.md` | Agent-browser and real-browser lanes |
-| `.skilled/skills/mcp-browser-use/mcp-bladebro/references/feature-catalog-agent-browser.md#page-reads` | Feature catalog entry: Page reads |
+| `.skilled/skills/mcp-browser-use/mcp-bladebro/references/feature-catalog/browsers-and-transport.md#page-reads` | Feature catalog entry: Page reads |
 
 ---
 

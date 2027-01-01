@@ -1,7 +1,7 @@
 ---
 title: "sk-code-quality: Manual Testing Playbook"
 description: "Operator-facing reference combining the manual testing directory, review protocol, execution expectations and per-feature validation files for the sk-code-quality skill."
-version: 1.1.16.0
+version: 1.1.17.0
 ---
 
 # sk-code-quality: Manual Testing Playbook
@@ -404,7 +404,7 @@ Desired user-visible outcome: the author rebuilds the package whose output is st
 #### Test Execution
 
 > **Feature File:** [CQ-014](quality-gate/dist-staleness-adapter.md)
-> **Catalog:** none; the nearest is [Codebase-Agnostic Quality Gate](../../references/feature-catalog-quality-gate.md#codebase-agnostic-quality-gate)
+> **Catalog:** none; the nearest is [Codebase-Agnostic Quality Gate](../../references/feature-catalog/quality-gate-and-doctor.md#codebase-agnostic-quality-gate)
 
 ### CQ-015 | The ceiling report tags the markers whose trigger cannot fire
 
@@ -423,7 +423,7 @@ Desired user-visible outcome: the reviewer gets the shortcuts with their trigger
 #### Test Execution
 
 > **Feature File:** [CQ-015](quality-gate/ceiling-marker-report.md)
-> **Catalog:** none; the nearest is [Codebase-Agnostic Quality Gate](../../references/feature-catalog-quality-gate.md#codebase-agnostic-quality-gate)
+> **Catalog:** none; the nearest is [Codebase-Agnostic Quality Gate](../../references/feature-catalog/quality-gate-and-doctor.md#codebase-agnostic-quality-gate)
 
 ### CQ-016 | The legacy write-time hook warns on a labelled comment
 
@@ -442,7 +442,7 @@ Desired user-visible outcome: the author replaces the label before the next turn
 #### Test Execution
 
 > **Feature File:** [CQ-016](quality-gate/legacy-write-time-hook.md)
-> **Catalog:** none; the nearest is [Rule Overrides And Hygiene Policy](../../references/feature-catalog-quality-gate.md#rule-overrides-and-hygiene-policy)
+> **Catalog:** none; the nearest is [Rule Overrides And Hygiene Policy](../../references/feature-catalog/quality-gate-and-doctor.md#rule-overrides-and-hygiene-policy)
 
 ### CQ-017 | An unblocked hygiene layer leaves a touched-file label as debt
 
@@ -461,7 +461,7 @@ Desired user-visible outcome: the author learns whether the commit will be refus
 #### Test Execution
 
 > **Feature File:** [CQ-017](quality-gate/hygiene-layers-and-debt.md)
-> **Catalog:** [Rule Overrides And Hygiene Policy](../../references/feature-catalog-quality-gate.md#rule-overrides-and-hygiene-policy)
+> **Catalog:** [Rule Overrides And Hygiene Policy](../../references/feature-catalog/quality-gate-and-doctor.md#rule-overrides-and-hygiene-policy)
 
 ### CQ-018 | Every runner flag changes the run the way the CLI table says
 
@@ -480,7 +480,7 @@ Desired user-visible outcome: the operator can gate a branch, widen the line rul
 #### Test Execution
 
 > **Feature File:** [CQ-018](quality-gate/cli-flag-surface.md)
-> **Catalog:** [Codebase-Agnostic Quality Gate](../../references/feature-catalog-quality-gate.md#codebase-agnostic-quality-gate)
+> **Catalog:** [Codebase-Agnostic Quality Gate](../../references/feature-catalog/quality-gate-and-doctor.md#codebase-agnostic-quality-gate)
 
 ### CQ-019 | A request the runner cannot honour exits 3 and names the reason
 
@@ -499,7 +499,7 @@ Desired user-visible outcome: the operator can tell a broken install from a move
 #### Test Execution
 
 > **Feature File:** [CQ-019](quality-gate/refused-requests.md)
-> **Catalog:** [Codebase-Agnostic Quality Gate](../../references/feature-catalog-quality-gate.md#codebase-agnostic-quality-gate)
+> **Catalog:** [Codebase-Agnostic Quality Gate](../../references/feature-catalog/quality-gate-and-doctor.md#codebase-agnostic-quality-gate)
 
 ### CQ-020 | A check that produced no evidence never reads as clean
 
@@ -518,7 +518,7 @@ Desired user-visible outcome: the operator fixes the evidence gap or reverts the
 #### Test Execution
 
 > **Feature File:** [CQ-020](quality-gate/no-evidence-states.md)
-> **Catalog:** [Codebase-Agnostic Quality Gate](../../references/feature-catalog-quality-gate.md#codebase-agnostic-quality-gate)
+> **Catalog:** [Codebase-Agnostic Quality Gate](../../references/feature-catalog/quality-gate-and-doctor.md#codebase-agnostic-quality-gate)
 
 ### CQ-021 | Two checklists at one level that disagree leave the rule unverified
 
@@ -537,7 +537,7 @@ Desired user-visible outcome: the author sees which rule the repository has not 
 #### Test Execution
 
 > **Feature File:** [CQ-021](quality-gate/rule-override-conflict.md)
-> **Catalog:** [Rule Overrides And Hygiene Policy](../../references/feature-catalog-quality-gate.md#rule-overrides-and-hygiene-policy)
+> **Catalog:** [Rule Overrides And Hygiene Policy](../../references/feature-catalog/quality-gate-and-doctor.md#rule-overrides-and-hygiene-policy)
 
 ### CQ-022 | A manifest implies a check the runner suggests and never runs
 
@@ -556,7 +556,7 @@ Desired user-visible outcome: the author can paste a suggested entry into the re
 #### Test Execution
 
 > **Feature File:** [CQ-022](quality-gate/manifest-suggestions.md)
-> **Catalog:** [Repository Quality Config](../../references/feature-catalog-quality-gate.md#repository-quality-config)
+> **Catalog:** [Repository Quality Config](../../references/feature-catalog/quality-gate-and-doctor.md#repository-quality-config)
 
 ### CQ-023 | The quality doctor shows the seats, the override rows and the disabled rules
 
@@ -575,7 +575,7 @@ Desired user-visible outcome: the operator sees exactly what the gate would appl
 #### Test Execution
 
 > **Feature File:** [CQ-023](quality-gate/quality-doctor.md)
-> **Catalog:** [sk-code Setup And Quality Doctor](../../references/feature-catalog-doctor-commands.md#sk-code-setup-and-quality-doctor)
+> **Catalog:** [sk-code Setup And Quality Doctor](../../references/feature-catalog/quality-gate-and-doctor.md#sk-code-setup-and-quality-doctor)
 > **Doctor scenarios:** [system-skilled-doctor playbook](../../../system-skilled-doctor/manual-testing-playbook/manual-testing-playbook.md)
 
 ### CQ-024 | Swift comment hygiene flags forbidden comments and skips strings
@@ -595,7 +595,7 @@ Desired user-visible outcome: a forbidden comment id in Swift is reported, while
 #### Test Execution
 
 > **Feature File:** [CQ-024](quality-gate/swift-comment-hygiene.md)
-> **Catalog:** [Codebase-Agnostic Quality Gate](../../references/feature-catalog-quality-gate.md#codebase-agnostic-quality-gate)
+> **Catalog:** [Codebase-Agnostic Quality Gate](../../references/feature-catalog/quality-gate-and-doctor.md#codebase-agnostic-quality-gate)
 
 ---
 

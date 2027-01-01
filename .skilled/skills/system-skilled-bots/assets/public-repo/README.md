@@ -7,7 +7,7 @@ trigger_phrases:
   - "skilled bots public readme"
 importance_tier: normal
 contextType: general
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 <div align="center">
@@ -187,7 +187,7 @@ To update, run `git pull` in the clone. `bots setup --check` then tells you when
 
 ## 3. ✨ FEATURES
 
-Every picture shows invented bots. The [feature catalog](.skilled/skills/system-skilled-bots/references/feature-catalog.md) describes every feature in detail, and the [design system](.skilled/skills/system-skilled-bots/app/design-system/README.md) shows each page and part of the app.
+Every picture shows invented bots. The [feature catalog](.skilled/skills/system-skilled-bots/references/feature-catalog/feature-catalog.md) describes every feature in detail, and the [design system](.skilled/skills/system-skilled-bots/app/design-system/README.md) shows each page and part of the app.
 
 &nbsp;
 
@@ -498,7 +498,7 @@ Adapted parts stay under their own MIT or Apache-2.0 license, as the notices abo
 **Reference**
 
 - [Architecture](.skilled/skills/system-skilled-bots/ARCHITECTURE.md) - how every part connects
-- [Feature Catalog](.skilled/skills/system-skilled-bots/references/feature-catalog.md) - each feature with its source file and test
+- [Feature Catalog](.skilled/skills/system-skilled-bots/references/feature-catalog/feature-catalog.md) - each feature with its source file and test
 - [Design System](.skilled/skills/system-skilled-bots/app/design-system/README.md) - every page and part of the terminal app
 - [Work in Progress](.skilled/skills/system-skilled-bots/WORK-IN-PROGRESS.md) - what is unfinished
 - [Changelog](.skilled/skills/system-skilled-bots/changelog/) - what changed in each release

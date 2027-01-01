@@ -1,7 +1,7 @@
 ---
 title: "GIT-028 -- Orchestrated child execs in place"
 description: "This scenario validates Orchestrated child execs in place for `GIT-028`. It focuses on prove a dispatched child (AI_SESSION_CHILD=1) or a session already inside a linked worktree execs the runtime in place instead of allocating a second nested worktree."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # GIT-028 -- Orchestrated child execs in place
@@ -61,7 +61,7 @@ Confirm `SYSTEM_SPEC_GATE_ENFORCE=0` is exported before the in-place exec, so a 
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| [Launch-wrapper session isolation](../../references/feature-catalog-session-lifecycle.md#launch-wrapper-session-isolation) | Matching feature catalog entry |
+| [Launch-wrapper session isolation](../../references/feature-catalog/sessions-and-worktrees.md#launch-wrapper-session-isolation) | Matching feature catalog entry |
 
 ### Implementation Anchors
 

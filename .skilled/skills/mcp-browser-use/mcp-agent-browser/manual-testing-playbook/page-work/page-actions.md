@@ -1,7 +1,7 @@
 ---
 title: "AGB-002 -- Page actions"
 description: "This scenario validates page actions for `AGB-002`. Fill a field by selector, click the button by role and name and read the changed title."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # AGB-002 -- Page actions
@@ -85,7 +85,7 @@ The fill result, the click result, the title read and each exit status.
 |---|---|
 | `.skilled/skills/mcp-browser-use/mcp-agent-browser/references/cli-reference.md` | The action commands and their targeting rules |
 | `.skilled/skills/mcp-browser-use/mcp-agent-browser/scripts/agent-browser.sh` | The start script every action runs through |
-| `.skilled/skills/mcp-browser-use/mcp-agent-browser/references/feature-catalog-page-work.md#page-actions` | Feature catalog entry: Page actions |
+| `.skilled/skills/mcp-browser-use/mcp-agent-browser/references/feature-catalog/features.md#page-actions` | Feature catalog entry: Page actions |
 
 ---
 

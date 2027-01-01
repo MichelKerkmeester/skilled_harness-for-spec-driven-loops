@@ -1,7 +1,7 @@
 ---
 title: "BOT-016 -- A worktree bot runs in its own tree and the clean tree is removed"
 description: "This scenario validates worktree isolation for `BOT-016`. It focuses on a run happening in a numbered tree outside the checkout and that tree being removed after a clean run."
-version: 1.0.7.0
+version: 1.0.8.0
 ---
 
 # BOT-016 -- A worktree bot runs in its own tree and the clean tree is removed
@@ -114,7 +114,7 @@ The run line, the `records` line, the base listing, the worktree list and the em
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `worktree-and-delivery/worktree-run-cleans-up.md` | Canonical per-feature execution contract |
-| [Worktree isolation](../../references/feature-catalog-runs-running-a-bot.md#worktree-isolation) | Feature-catalog source describing the implementation contract |
+| [Worktree isolation](../../references/feature-catalog/running-a-bot.md#worktree-isolation) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

@@ -1,7 +1,7 @@
 ---
 title: "BOT-013 -- A run past its timeout fails with an environment class"
 description: "This scenario validates the manual runner for `BOT-013`. It focuses on a run that outlives `timeoutSeconds` being stopped at the bound and recorded as a timeout."
-version: 1.0.7.0
+version: 1.0.8.0
 ---
 
 # BOT-013 -- A run past its timeout fails with an environment class
@@ -104,7 +104,7 @@ The run line, the `exit=` and `seconds=` values and the `records` line.
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `manual-run/manual-run-timeout.md` | Canonical per-feature execution contract |
-| [Bot runner](../../references/feature-catalog-runs-running-a-bot.md#bot-runner) | Feature-catalog source describing the implementation contract |
+| [Bot runner](../../references/feature-catalog/running-a-bot.md#bot-runner) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

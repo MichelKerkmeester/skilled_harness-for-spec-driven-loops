@@ -1,7 +1,7 @@
 ---
 title: "139 -- Session capturing pipeline quality"
 description: "This scenario validates Session capturing pipeline quality for `139`. It focuses on Canonical coverage sourced from M-007 session-capturing closure verification."
-version: 1.6.5.0
+version: 1.6.6.0
 id: tooling-and-scripts-session-capturing-pipeline-quality-coverage
 expected_workflow_mode: UNKNOWN
 expected_leaf_resources: []
@@ -207,7 +207,7 @@ Inspect the M-007 snippet, the session-capturing catalog entry, and the related 
 
 ## 4. SOURCE FILES
 - Root playbook: [manual-testing-playbook.md](../../manual-testing-playbook/manual-testing-playbook.md)
-- Feature catalog: [Session capturing pipeline quality](../../references/feature-catalog-tooling-and-scripts-session-capture.md#session-capturing-pipeline-quality)
+- Feature catalog: [Session capturing pipeline quality](../../references/feature-catalog/session-capture.md#session-capturing-pipeline-quality)
 - Canonical memory/spec scenario: [M-007](../../manual-testing-playbook/tooling-and-scripts/session-capturing-pipeline-quality.md)
 
 Provenance: manual only - npm run check

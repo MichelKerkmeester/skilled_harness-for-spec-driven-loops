@@ -1,7 +1,7 @@
 ---
 title: "DRV-032 -- Review graph convergence signals participate in legal-stop gates"
 description: "Verify that graph-backed dimension coverage can block premature STOP in deep review."
-version: 1.11.2.0
+version: 1.11.3.0
 ---
 
 # DRV-032 -- Review graph convergence signals participate in legal-stop gates
@@ -85,4 +85,4 @@ Privilege `references/convergence/convergence.md` for the review stop contract a
 - Playbook ID: DRV-032
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `convergence-and-recovery/graph-convergence-review.md`
-- Feature catalog status: `references/feature-catalog.md` exists under `.skilled/skills/system-deep-loop/deep-review/`; this scenario does not currently cite a specific catalog entry.
+- Feature catalog status: `references/feature-catalog/feature-catalog.md` exists under `.skilled/skills/system-deep-loop/deep-review/`; this scenario does not currently cite a specific catalog entry.

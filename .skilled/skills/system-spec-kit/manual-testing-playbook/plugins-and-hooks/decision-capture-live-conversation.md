@@ -5,7 +5,7 @@ trigger_phrases:
   - "decision capture live conversation"
   - "decision capture runtime matrix"
   - "live decision capture scenario"
-version: 1.0.8.0
+version: 1.0.9.0
 ---
 
 # decision-capture-live-conversation -- Decision capture live conversation
@@ -402,7 +402,7 @@ Keep the runner's screen.txt, question screens, check output and exit code for e
 | File | Role |
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root playbook and scenario index |
-| [operator-decision-capture](../../references/feature-catalog-ux-hooks.md#operator-decision-capture) | Feature contract for operator decision capture |
+| [operator-decision-capture](../../references/feature-catalog/ux-hooks.md#operator-decision-capture) | Feature contract for operator decision capture |
 | [decision-capture-claude-hook](./decision-capture-claude-hook.md) | Unit-level check of the Claude capture hook |
 | [decision-capture-transcript-sweeps](./decision-capture-transcript-sweeps.md) | Unit-level check of the save-time sweeps |
 | [decision-capture-save-writer](./decision-capture-save-writer.md) | Unit-level check of the decision-record writer |

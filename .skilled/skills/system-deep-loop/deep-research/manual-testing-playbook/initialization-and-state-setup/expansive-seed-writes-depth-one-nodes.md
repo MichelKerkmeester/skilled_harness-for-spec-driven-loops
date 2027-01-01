@@ -1,7 +1,7 @@
 ---
 title: "DR-069 -- Expansive seed writes depth-one nodes before iteration one"
 description: "This scenario validates that the expansive seed step runs before the fan-out spawn and after config creation, and that a repeated seed does not decompose the topic a second time, for `DR-069`."
-version: 1.16.5.0
+version: 1.16.6.0
 ---
 
 # DR-069 -- Expansive seed writes depth-one nodes before iteration one
@@ -98,4 +98,4 @@ Command 1 prints four lines in file order. The first `step_frontier_seed` line c
 - Playbook ID: DR-069
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `initialization-and-state-setup/expansive-seed-writes-depth-one-nodes.md`
-- Feature catalog status: `references/feature-catalog-convergence.md#expansive-depth-mode---depth-modeexpansive` covers the expansive seed step in its Seeding And Admission section.
+- Feature catalog status: `references/feature-catalog/convergence.md#expansive-depth-mode---depth-modeexpansive` covers the expansive seed step in its Seeding And Admission section.

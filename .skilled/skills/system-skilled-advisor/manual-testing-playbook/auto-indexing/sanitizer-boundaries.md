@@ -6,7 +6,7 @@ trigger_phrases:
   - "metadata sanitizer"
   - "sanitizeSkillLabel"
   - "write boundary sanitization"
-version: 0.8.5.0
+version: 0.8.6.0
 id: AI-002
 category: auto_indexing
 stage: routing
@@ -96,7 +96,7 @@ node_modules/.bin/vitest run tests/skill-graph-db.vitest.ts tests/legacy/advisor
 ## 4. SOURCE FILES
 
 - Root playbook: [manual-testing-playbook.md](../manual-testing-playbook.md)
-- Feature [Metadata and Label Sanitizers](../../references/feature-catalog-auto-indexing.md#metadata-and-label-sanitizers).
+- Feature [Metadata and Label Sanitizers](../../references/feature-catalog/indexing-and-daemon.md#metadata-and-label-sanitizers).
 - Source: `.skilled/skills/system-skilled-advisor/runtime/lib/skill-graph/metadata-sanitizer.ts` and `lib/render.ts`.
 
 ---

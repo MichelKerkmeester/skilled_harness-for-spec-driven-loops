@@ -1,7 +1,7 @@
 ---
 title: BOT-216 -- Remove names unfetched work first
 description: This scenario validates cloud remove for `BOT-216`. It focuses on naming work this Mac does not have and failing closed with no terminal.
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # BOT-216 -- Remove names unfetched work first
@@ -104,7 +104,7 @@ The list rows before and after each remove. Both remove outputs with exits and s
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `cloud-work/remove-names-unfetched-work.md` | Canonical per-feature execution contract |
-| [Fetch and remove](../../references/feature-catalog-cloud.md#fetch-and-remove) | Feature-catalog source for fetch and removal |
+| [Fetch and remove](../../references/feature-catalog/cloud.md#fetch-and-remove) | Feature-catalog source for fetch and removal |
 
 ### Implementation And Test Anchors
 

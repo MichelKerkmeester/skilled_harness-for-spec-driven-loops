@@ -1,7 +1,7 @@
 ---
 title: "M-009 -- Runtime Family Count Census"
 description: "This snippet preserves the canonical memory/spec-kit operator workflow for `M-009`."
-version: 1.6.1.0
+version: 1.6.2.0
 id: tooling-and-scripts-runtime-family-count-census
 expected_workflow_mode: UNKNOWN
 expected_leaf_resources: []
@@ -57,7 +57,7 @@ any family missing files or has extras; collect counts and identify discrepancy.
 
 ## 4. SOURCE FILES
 - Root playbook: [manual-testing-playbook.md](../../manual-testing-playbook/manual-testing-playbook.md)
-- Feature catalog: [Source-dist alignment enforcement](../../references/feature-catalog-tooling-and-scripts-code-guards.md#source-dist-alignment-enforcement)
+- Feature catalog: [Source-dist alignment enforcement](../../references/feature-catalog/code-guards.md#source-dist-alignment-enforcement)
 
 Provenance: manual only - run the scenario prompt: Validate Runtime Family Count Census against the documented validation surface and report cited pass/fail evidence.
 

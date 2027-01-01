@@ -1,7 +1,7 @@
 ---
 title: "DLR-032 -- Atomic-state deferred writer"
 description: "Manual validation scenario for Atomic-state deferred writer in the runtime/ skill."
-version: 1.4.2.0
+version: 1.4.3.0
 ---
 
 # DLR-032 -- Atomic-state deferred writer
@@ -36,7 +36,7 @@ Deep-loop runtime features are shared by multiple workflow modes. Manual validat
 
 - Working directory is repository root.
 - `runtime/` source tree is present.
-- Feature catalog entry exists at `references/feature-catalog-state-safety.md#atomic-state-deferred-writer`.
+- Feature catalog entry exists at `references/feature-catalog/state-and-lifecycle.md#atomic-state-deferred-writer`.
 
 ### Prompt
 
@@ -117,7 +117,7 @@ Atomic-state deferred writer matches the documented current reality, the source 
 
 - Group: State safety
 - Playbook ID: DLR-032
-- Feature catalog entry: `references/feature-catalog-state-safety.md#atomic-state-deferred-writer`
+- Feature catalog entry: `references/feature-catalog/state-and-lifecycle.md#atomic-state-deferred-writer`
 - Scenario file path: `manual-testing-playbook/state-safety/atomic-state-deferred-writer.md`
 - Canonical root source: `manual-testing-playbook/manual-testing-playbook.md`
 - Source phase: `specs/system-deep-loop/z_archive/024-deep-loop-improved/002-deep-loop-runtime/003-atomic-state-deferred-writer`

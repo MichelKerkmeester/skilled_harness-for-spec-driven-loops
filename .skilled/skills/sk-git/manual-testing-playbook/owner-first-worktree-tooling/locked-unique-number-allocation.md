@@ -1,7 +1,7 @@
 ---
 title: "GIT-023 -- Locked unique number allocation"
 description: "This scenario validates Locked unique number allocation for `GIT-023`. It focuses on prove concurrent allocator calls each get a distinct, monotonically increasing 3-digit number seeded from every worktree, ref, and stored high-water mark already in use in the target namespace."
-version: 1.1.2.0
+version: 1.1.3.0
 ---
 
 # GIT-023 -- Locked unique number allocation
@@ -61,7 +61,7 @@ Re-run the concurrent-allocation step with a deliberately stale lock directory (
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| [Numbered worktree/branch naming grammar and allocator](../../references/feature-catalog-worktree-naming.md#numbered-worktreebranch-naming-grammar-and-allocator) | Matching feature catalog entry |
+| [Numbered worktree/branch naming grammar and allocator](../../references/feature-catalog/sessions-and-worktrees.md#numbered-worktreebranch-naming-grammar-and-allocator) | Matching feature catalog entry |
 
 ### Implementation Anchors
 

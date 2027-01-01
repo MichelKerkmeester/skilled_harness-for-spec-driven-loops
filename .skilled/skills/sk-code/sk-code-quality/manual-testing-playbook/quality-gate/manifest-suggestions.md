@@ -9,7 +9,7 @@ expected_resources:
   - references/runner-contract.md
   - scripts/quality-gate.cjs
 catalog_applicable: true
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # CQ-022: A Manifest Implies A Check The Runner Suggests And Never Runs
@@ -155,7 +155,7 @@ Command transcript from steps 1 to 4, the frontmatter block with `expected_inten
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| Catalog: [Repository Quality Config](../../../references/feature-catalog-quality-gate.md#repository-quality-config) | The feature catalog entry for the config and the commands a repository names |
+| Catalog: [Repository Quality Config](../../../references/feature-catalog/quality-gate-and-doctor.md#repository-quality-config) | The feature catalog entry for the config and the commands a repository names |
 
 ### Implementation And Test Anchors
 
