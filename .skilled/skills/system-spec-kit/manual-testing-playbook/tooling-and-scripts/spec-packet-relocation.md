@@ -1,7 +1,7 @@
 ---
 title: "492 -- Spec packet relocation and renumbering"
 description: "This scenario validates spec packet relocation for `492`. It focuses on the relocate.mjs dry run, a refused move onto an archived number, an applied renumber, exit status 3 and a rerun after a failed late step, all inside a throwaway copy of the checkout."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # 492 -- Spec packet relocation and renumbering
@@ -329,7 +329,7 @@ The transcripts for steps 4 to 12 above were recorded from one run of this fixtu
 | File | Role |
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario registration |
-| [Spec packet relocation](../../references/feature-catalog/folders-and-tracks.md#spec-packet-relocation) | Matching current-state feature reference |
+| [Spec packet relocation](../../references/feature-catalog/features--folders-and-tracks.md#spec-packet-relocation) | Matching current-state feature reference |
 
 ### Implementation And Test Anchors
 

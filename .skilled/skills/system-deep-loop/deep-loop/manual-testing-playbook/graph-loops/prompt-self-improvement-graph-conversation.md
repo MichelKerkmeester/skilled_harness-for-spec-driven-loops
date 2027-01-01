@@ -1,7 +1,7 @@
 ---
 title: "DLM-022 -- Improve a prompt with an evaluation graph"
 description: "This scenario validates a prompt self-improvement graph with a fixed five-case evaluation."
-version: 1.0.7.0
+version: 1.0.8.0
 ---
 
 # DLM-022 -- Improve a prompt with an evaluation graph
@@ -149,7 +149,7 @@ Review result.json, checkpoints.tsv, all three turns' screen.txt, history.txt an
 | File | Role |
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and orchestration guide |
-| [Loop Mode (/deep:loop)](../../../references/feature-catalog/mode-classification.md#loop-mode-deeploop) | Hub feature entry for loop mode |
+| [Loop Mode (/deep:loop)](../../../references/feature-catalog/features.md#loop-mode-deeploop) | Hub feature entry for loop mode |
 
 ### Implementation And Test Anchors
 

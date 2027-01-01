@@ -1,7 +1,7 @@
 ---
 title: "CU-006 -- Config Show"
 description: "This scenario validates Config Show for `CU-006`. It focuses on Verify `cupt config --show` prints workspace ID, default list ID, and masked tok."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # CU-006 -- Config Show
@@ -54,7 +54,7 @@ Operators run the exact prompt and command sequence for `CU-006` and confirm the
 | File | Role |
 |------|------|
 | [`manual-testing-playbook.md`](../../manual-testing-playbook/manual-testing-playbook.md) | Root directory and scenario summary |
-| [Show config](../../references/feature-catalog/cupt-setup-and-time.md#show-config) | Feature catalog source |
+| [Show config](../../references/feature-catalog/features--cupt-setup-and-time.md#show-config) | Feature catalog source |
 
 ### Implementation And Test Anchors
 

@@ -1,7 +1,7 @@
 ---
 title: "DR-075 -- Frontier band budget closes spent bands and rolls down"
 description: "This scenario validates that under the expansive mode a depth band that spends its share closes its open nodes as exhausted with reason budget, and that an unspent share rolls down to the next band but never up, for `DR-075`."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # DR-075 -- Frontier band budget closes spent bands and rolls down
@@ -95,4 +95,4 @@ Command 1 prints `Tests  3 passed` with the rest of the file skipped. The three 
 - Playbook ID: DR-075
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `iteration-execution-and-state-discipline/frontier-band-budget-rolls-down.md`
-- Feature catalog status: `references/feature-catalog/convergence.md#expansive-depth-mode---depth-modeexpansive` covers the band budget in its Budget And Dashboard section.
+- Feature catalog status: `references/feature-catalog/features--convergence.md#expansive-depth-mode---depth-modeexpansive` covers the band budget in its Budget And Dashboard section.

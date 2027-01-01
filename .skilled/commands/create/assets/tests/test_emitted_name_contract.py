@@ -19,7 +19,8 @@ import yaml
 
 ASSET_ROOT = Path(__file__).resolve().parents[1]
 FIXTURE_PATH = ASSET_ROOT / "tests" / "fixtures" / "emitted-name-contract.json"
-KEBAB_SEGMENT = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+# A double hyphen stands only after "features", where it starts the subject of a catalog file.
+KEBAB_SEGMENT = re.compile(r"^(?:features--)?[a-z0-9]+(?:-[a-z0-9]+)*$")
 
 
 class EmittedNameContractTest(unittest.TestCase):

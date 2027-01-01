@@ -7,7 +7,7 @@ trigger_phrases:
   - "advisor_recommend"
   - "which skill should handle this"
   - "route this request"
-version: 0.12.36.0
+version: 0.12.37.0
 ---
 
 # system-skilled-advisor
@@ -188,7 +188,7 @@ The graph is a package-local SQLite file at `runtime/database/skill-graph.sqlite
 | [Freshness contract](./references/runtime/freshness-contract.md) | Trust states and caller obligations |
 | [Hook reference](./hooks/skill-advisor-hook.md) | Prompt-time adapters across runtimes |
 | [Skill graph query cookbook](./references/graph/skill-graph-query-cookbook.md) | Worked examples for all ten query types |
-| [Goal plugin reference](references/feature-catalog/hooks-lifecycle-and-python.md#goal-opencode-plugin) | The `/goal` plugin on the same OpenCode surface |
+| [Goal plugin reference](references/feature-catalog/features--hooks-lifecycle-and-python.md#goal-opencode-plugin) | The `/goal` plugin on the same OpenCode surface |
 | [Feature catalog](references/feature-catalog/feature-catalog.md) | Current feature inventory |
 | [Manual testing playbook](./manual-testing-playbook/manual-testing-playbook.md) | Operator validation scenarios |
 | [Release changelogs](./changelog/) | Versioned release entries |

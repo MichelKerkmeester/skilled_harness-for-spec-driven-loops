@@ -1,7 +1,7 @@
 ---
 title: "BOT-033 -- A link code needs a roster owner, and a terminal chat answers a prompt by number"
 description: "This scenario proves that a send to an unlinked chat is refused `channel-unlinked`, that `bots channel link telegram` refuses `channel-roster-missing` until the roster names an owner and then prints a six-digit code bound to that actor, and that a numbered reply on the terminal transport answers the parked prompt with the scope `once` and queues one resume."
-version: 1.0.13.0
+version: 1.0.14.0
 ---
 
 # BOT-033 -- A link code needs a roster owner, and a terminal chat answers a prompt by number
@@ -170,7 +170,7 @@ Both refusal lines with their exits, the code line with its digit count, the `co
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `conversations/channel-link-and-reply.md` | Canonical per-feature execution contract |
-| [Bot conversations](../../references/feature-catalog/conversations-and-memory.md#bot-conversations) | Feature-catalog source describing the implementation contract |
+| [Bot conversations](../../references/feature-catalog/features--conversations-and-memory.md#bot-conversations) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

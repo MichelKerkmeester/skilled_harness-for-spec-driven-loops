@@ -6,7 +6,7 @@ trigger_phrases:
   - "resume purpose row"
   - "parent purpose row"
 id: plugins-and-hooks-packet-purpose-resume
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # Packet purpose on resume
@@ -107,7 +107,7 @@ Capture the exact command, the full brief and the exit status for each of the th
 ## 4. SOURCE FILES
 
 - Root playbook: [manual-testing-playbook.md](../../manual-testing-playbook/manual-testing-playbook.md)
-- Feature catalog: [Packet purpose carry](../../references/feature-catalog/context-and-retrieval.md#packet-purpose-carry)
+- Feature catalog: [Packet purpose carry](../../references/feature-catalog/features--context-and-retrieval.md#packet-purpose-carry)
 - Purpose reader: `runtime/lib/spec/packet-purpose.ts`
 - Resume workflow: `.skilled/commands/speckit/assets/speckit-resume.yaml`
 - Workflow contract test: `runtime/cli/tests/test-phase-command-workflows.js`

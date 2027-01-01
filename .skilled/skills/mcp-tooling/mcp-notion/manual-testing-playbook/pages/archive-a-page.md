@@ -2,7 +2,7 @@
 title: "PAGE-004 -- Archive a page"
 description: "This scenario validates notion_archive-a-page by creating a disposable scratch page and archiving it, confirming the reversible trash state."
 stage: routing
-version: 0.1.2.0
+version: 0.1.3.0
 ---
 
 # PAGE-004 -- Archive a page
@@ -83,7 +83,7 @@ Capture discovery, schema, the create/archive/confirm responses, and the scratch
 | File | Role |
 |---|---|
 | [`../manual-testing-playbook.md`](../manual-testing-playbook.md) | Root MCP policy and wave order |
-| [Archive a page](../../references/feature-catalog/pages-and-blocks.md#archive-a-page) | Catalog entry for the tool under test |
+| [Archive a page](../../references/feature-catalog/features--pages-and-blocks.md#archive-a-page) | Catalog entry for the tool under test |
 
 ### Implementation And Test Anchors
 

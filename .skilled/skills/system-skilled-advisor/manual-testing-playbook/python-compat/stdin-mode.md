@@ -6,7 +6,7 @@ trigger_phrases:
   - "python shim stdin"
   - "skill_advisor.py stdin"
   - "compat shim stdin"
-version: 0.8.5.0
+version: 0.8.6.0
 id: PC-001
 category: python_compat
 stage: routing
@@ -80,7 +80,7 @@ printf '%s' "save this conversation context to memory" | python3 .skilled/skills
 - Root playbook: [manual-testing-playbook.md](../manual-testing-playbook.md)
 - Scenario [CP-001](../../manual-testing-playbook/compat-and-disable/python-shim-stdin.md), original shim stdin scenario.
 - Scenario [PC-002](../../manual-testing-playbook/python-compat/force-native-force-local.md), force toggles.
-- Feature [Python CLI Shim (skill_advisor.py)](../../references/feature-catalog/hooks-lifecycle-and-python.md#python-cli-shim-skill_advisorpy).
+- Feature [Python CLI Shim (skill_advisor.py)](../../references/feature-catalog/features--hooks-lifecycle-and-python.md#python-cli-shim-skill_advisorpy).
 - Source: `.skilled/skills/system-skilled-advisor/runtime/scripts/skill_advisor.py`.
 
 ---

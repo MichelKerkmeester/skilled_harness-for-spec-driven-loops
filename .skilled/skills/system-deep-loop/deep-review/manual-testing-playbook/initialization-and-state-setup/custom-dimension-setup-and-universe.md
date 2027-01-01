@@ -1,7 +1,7 @@
 ---
 title: "DRV-074 -- Configured custom dimension joins the review dimension set"
 description: "This scenario validates that a custom review dimension named at setup joins the dimension set for `DRV-074`. It focuses on the normalized name list, the canonical-first order and the review prompt line."
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # DRV-074 -- Configured custom dimension joins the review dimension set
@@ -77,7 +77,7 @@ If command 1 shows no custom-name wording, the workflow input or normalize rule 
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| `references/feature-catalog/feature-catalog.md` | `references/feature-catalog/review-dimensions.md#custom-review-dimensions` covers custom review dimensions; the implementation anchors below are the contract |
+| `references/feature-catalog/feature-catalog.md` | `references/feature-catalog/features--review-dimensions.md#custom-review-dimensions` covers custom review dimensions; the implementation anchors below are the contract |
 
 ### Implementation And Test Anchors
 

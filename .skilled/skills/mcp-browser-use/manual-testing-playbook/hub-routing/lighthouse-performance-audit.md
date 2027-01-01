@@ -5,12 +5,12 @@ stage: routing
 id: MT-013
 expected_intent: mcp-chrome-devtools
 expected_resources:
-  - mcp-chrome-devtools/references/feature-catalog/mcp-parallel-instances.md
+  - mcp-chrome-devtools/references/feature-catalog/features--mcp-parallel-instances.md
   - mcp-chrome-devtools/assets/utcp-chrome-devtools-manuals.md
 expected_workflow_mode: mcp-chrome-devtools
 expected_leaf_resources:
   - workflow_mode: mcp-chrome-devtools
-    leaf_resource_id: references/feature-catalog/mcp-parallel-instances.md
+    leaf_resource_id: references/feature-catalog/features--mcp-parallel-instances.md
   - workflow_mode: mcp-chrome-devtools
     leaf_resource_id: assets/utcp-chrome-devtools-manuals.md
 version: 1.0.0.0

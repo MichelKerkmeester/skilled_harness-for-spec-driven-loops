@@ -1,7 +1,7 @@
 ---
 title: "GIT-030 -- Session-activity marker recorded and read"
 description: "This scenario validates Session-activity marker recorded and read for `GIT-030`. It focuses on prove a launched top-level session records a PID marker under the common git dir that the reaper later uses to prove liveness or death."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # GIT-030 -- Session-activity marker recorded and read
@@ -61,7 +61,7 @@ Delete the `worktree-sessions/` directory's write permission before launch to co
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| [Launch-wrapper session isolation](../../references/feature-catalog/sessions-and-worktrees.md#launch-wrapper-session-isolation) | Matching feature catalog entry |
+| [Launch-wrapper session isolation](../../references/feature-catalog/features--sessions-and-worktrees.md#launch-wrapper-session-isolation) | Matching feature catalog entry |
 
 ### Implementation Anchors
 

@@ -1,7 +1,7 @@
 ---
 title: "BOT-207 -- Every factory recipe passes the recipe gate"
 description: "This scenario proves that the gate fills each factory recipe with its samples and that the definition checker accepts every copy."
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # BOT-207 -- Every factory recipe passes the recipe gate
@@ -79,7 +79,7 @@ A `FAIL:` line names the recipe and the reason. Read that recipe's `bot.txt` and
 | File | Role |
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
-| [Software factory](../../references/feature-catalog/software-factory.md#software-factory) | Catalog behavior for the software factory |
+| [Software factory](../../references/feature-catalog/features--software-factory.md#software-factory) | Catalog behavior for the software factory |
 
 ### Implementation And Test Anchors
 

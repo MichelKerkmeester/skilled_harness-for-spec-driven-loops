@@ -3,7 +3,7 @@ id: ci-surface-protected-set
 category: ci_surface
 title: 'The CI profile resolves from four sources and the protected set refuses a switch-off'
 description: "This scenario validates the repository CI profile and the protected set for `ci-surface-protected-set`. It focuses on the four profile sources and their three refusals, and on the toggle refusing a variable from the ruleset, from neverOff, from the workflows README or from an ignored profile, and asking a second confirmation for a protected workflow."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # The CI profile resolves from four sources and the protected set refuses a switch-off
@@ -404,7 +404,7 @@ Command transcript from steps 1 to 11 with each step's exit status, the four sou
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| [CI Workflow Doctor And Switches](../../../references/feature-catalog/quality-gate-and-doctor.md#ci-workflow-doctor-and-switches) | Feature-catalog entry that records the profile lookup order, the three doctor targets and the switch refusals |
+| [CI Workflow Doctor And Switches](../../../references/feature-catalog/features--quality-gate-and-doctor.md#ci-workflow-doctor-and-switches) | Feature-catalog entry that records the profile lookup order, the three doctor targets and the switch refusals |
 
 ### Implementation And Test Anchors
 

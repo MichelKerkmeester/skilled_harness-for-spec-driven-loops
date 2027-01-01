@@ -198,8 +198,8 @@ def run() -> int:
         # Test 2: merge - category with 2 features becomes one file
         plan = build_plan(pkg)
         check('merge: cat-a becomes one file',
-              'references/feature-catalog/cat-a.md' in plan.target_files)
-        cat_a_content = plan.target_files.get('references/feature-catalog/cat-a.md', '')
+              'references/feature-catalog/features.md' in plan.target_files)
+        cat_a_content = plan.target_files.get('references/feature-catalog/features.md', '')
         check('merge: both features in cat-a file',
               '## Feature One' in cat_a_content and '## Feature Two' in cat_a_content)
 
@@ -232,7 +232,7 @@ def run() -> int:
         check('no fold with leafRoots: cat-b not folded',
               'cat-b/feat-three' not in plan2.folded_features)
         check('no fold with leafRoots: cat-b gets category file',
-              'references/feature-catalog/cat-b.md' in plan2.target_files)
+              'references/feature-catalog/features--cat-b.md' in plan2.target_files)
         (pkg / 'leaf-manifest.config.json').unlink()
 
         # Test 5: pinned file untouched
@@ -253,17 +253,17 @@ def run() -> int:
         plan3 = build_plan(pinned_pkg)
         route_edits, _hand, _count = compute_external_edits(plan3, tmp.resolve())
         check('pinned: a route names the file without a heading',
-              'Loads `references/feature-catalog/cli-surface-advisor-recommend.md`.\n' in route_edits.values())
+              'Loads `references/feature-catalog/features.md`.\n' in route_edits.values())
         check('pinned: advisor-recommend is pinned',
               'cli-surface/advisor-recommend' in plan3.pinned_features)
         check('pinned: gets own file',
-              'references/feature-catalog/cli-surface-advisor-recommend.md' in plan3.target_files)
+              'references/feature-catalog/features.md' in plan3.target_files)
         check('pinned: not folded',
               'cli-surface/advisor-recommend' not in plan3.folded_features)
 
         # Test 5b: pinned file shape - H1, then the feature as H2, sections one level deeper
         pinned_content = plan3.target_files.get(
-            'references/feature-catalog/cli-surface-advisor-recommend.md', '')
+            'references/feature-catalog/features.md', '')
         pinned_headings = iter_headings(pinned_content)
         check('pinned: H1 then H2 feature heading',
               len(pinned_headings) >= 2
@@ -305,8 +305,8 @@ def run() -> int:
         }
         plan4 = build_plan(big_pkg, topics)
         check('split: two topic files created',
-              'references/feature-catalog/big-cat-topic-one.md' in plan4.target_files
-              and 'references/feature-catalog/big-cat-topic-two.md' in plan4.target_files)
+              'references/feature-catalog/features--big-cat-topic-one.md' in plan4.target_files
+              and 'references/feature-catalog/features--big-cat-topic-two.md' in plan4.target_files)
         check('split: no needs_topics with map',
               len(plan4.needs_topics) == 0)
 
@@ -330,7 +330,7 @@ def run() -> int:
         plan_heavy = build_plan(heavy_pkg)
         check('fold: the largest feature leaves an index that would be too big',
               sorted(plan_heavy.folded_features) == ['cat-middle/middle', 'cat-small/small']
-              and set(plan_heavy.target_files) == {'references/feature-catalog/feature-catalog.md', 'references/feature-catalog/cat-large.md'})
+              and set(plan_heavy.target_files) == {'references/feature-catalog/feature-catalog.md', 'references/feature-catalog/features.md'})
 
         # Test 7: code fence containing "## 1. OVERVIEW"
         fence_pkg = _make_package(tmp, 'fence-pkg')
@@ -401,7 +401,7 @@ def run() -> int:
             check('check: exits zero after clean write', check_result.returncode == 0)
 
             # Remove a line and check again
-            new_file = copy_pkg / 'references' / 'feature-catalog' / 'cat-a.md'
+            new_file = copy_pkg / 'references' / 'feature-catalog' / 'features.md'
             if new_file.exists():
                 content = new_file.read_text(encoding='utf-8')
                 lines = content.splitlines()
@@ -442,7 +442,7 @@ def run() -> int:
         if playbook_write.returncode == 0:
             scenario_text = playbook.read_text(encoding='utf-8')
             check('playbook write: scenario link rewritten',
-                  '[feature one](../references/feature-catalog/cat-a.md#feature-one)' in scenario_text)
+                  '[feature one](../references/feature-catalog/features.md#feature-one)' in scenario_text)
             check('playbook write: old path gone',
                   '../feature-catalog/cat-a/feat-one.md' not in scenario_text)
 
@@ -462,8 +462,8 @@ def run() -> int:
         ])
         plan_other = build_plan(other_pkg)
         check('same-named category: other package planned independently',
-              'references/feature-catalog/cat-a.md' in plan_other.target_files)
-        other_content = plan_other.target_files.get('references/feature-catalog/cat-a.md', '')
+              'references/feature-catalog/features.md' in plan_other.target_files)
+        other_content = plan_other.target_files.get('references/feature-catalog/features.md', '')
         check('same-named category: other package has own feature',
               'Other Feature' in other_content and 'Feature One' not in other_content)
 
@@ -569,27 +569,27 @@ def run() -> int:
         link_write = _run(tmp, str(link_pkg), '--write', '--allow-uncommitted')
         check('links: write exits zero', link_write.returncode == 0)
         if link_write.returncode == 0:
-            new_cat_a = (link_pkg / 'references' / 'feature-catalog' / 'cat-a.md').read_text(encoding='utf-8')
+            new_cat_a = (link_pkg / 'references' / 'feature-catalog' / 'features--cat-a.md').read_text(encoding='utf-8')
             check('links: same-file link becomes fragment',
                   '[two](#feature-two)' in new_cat_a)
             check('links: cross-file link points to new file and slug',
-                  '[three](cat-b.md#feature-three)' in new_cat_a)
+                  '[three](features--cat-b.md#feature-three)' in new_cat_a)
             check('links: a link inside a heading is recomputed too',
                   '(from [the router](../../ROUTER.md))' in new_cat_a)
             check('links: a data file keeps its label and gets the new path',
                   '[`../../data/run.json`](../../data/run.json)' in new_cat_a)
             check('links: a feature named in the text of another category is not copied there',
-                  '## Feature One' not in (link_pkg / 'references' / 'feature-catalog' / 'cat-b.md').read_text(encoding='utf-8'))
+                  '## Feature One' not in (link_pkg / 'references' / 'feature-catalog' / 'features--cat-b.md').read_text(encoding='utf-8'))
             check('links: unmoved target recomputed from new location',
                   '[router](../../ROUTER.md)' in new_cat_a)
             scenario_text = scenario.read_text(encoding='utf-8')
             check('links: playbook path-as-text link rewritten',
-                  '[Feature One](../../references/feature-catalog/cat-a.md#feature-one)' in scenario_text)
+                  '[Feature One](../../references/feature-catalog/features--cat-a.md#feature-one)' in scenario_text)
             notes_text = notes.read_text(encoding='utf-8')
             check('links: plain mention rewritten',
-                  '`references/feature-catalog/cat-a.md#feature-one`' in notes_text)
+                  '`references/feature-catalog/features--cat-a.md#feature-one`' in notes_text)
             check('links: a file git does not track yet is rewritten',
-                  'cat-a.md#feature-two' in fresh.read_text(encoding='utf-8'))
+                  'features--cat-a.md#feature-two' in fresh.read_text(encoding='utf-8'))
             check('links: an old path in a code block is named for a hand edit',
                   'TREE.md:4' in link_write.stdout)
             check('links: own folder mention names the index',
@@ -602,7 +602,7 @@ def run() -> int:
                   'needs a hand edit:' in link_write.stdout and 'tool.py:1' in link_write.stdout)
             docs_text = other2_docs.read_text(encoding='utf-8')
             check('links: cross-package link rewritten',
-                  '[one](../link-pkg/references/feature-catalog/cat-a.md#feature-one)' in docs_text)
+                  '[one](../link-pkg/references/feature-catalog/features--cat-a.md#feature-one)' in docs_text)
             check('links: unconverted package link untouched',
                   '[own](../other2-pkg/feature-catalog/cat-x/feat-x.md)' in docs_text)
             check('links: summary printed',
@@ -637,10 +637,10 @@ def run() -> int:
         plan_rec = build_plan(rec_pkg)
         rec_root = plan_rec.target_files.get('references/feature-catalog/feature-catalog.md', '')
         check('record: prefix title links to its own file',
-              '](cat-2.md#auth)' in rec_root)
+              '](features--cat-2.md#auth)' in rec_root)
         check('record: repeated title gets -1 slug',
-              '](cat-3.md#repeat-feature)' in rec_root
-              and '](cat-3.md#repeat-feature-1)' in rec_root)
+              '](features--cat-3.md#repeat-feature)' in rec_root
+              and '](features--cat-3.md#repeat-feature-1)' in rec_root)
         rec_ml, rec_mp, rec_mk, _rec_details = check_loss(plan_rec)
         check('record: loss check passes with exact targets',
               rec_ml == 0 and rec_mp == 0 and rec_mk == 0)
@@ -677,7 +677,7 @@ def run() -> int:
             ]),
         ])
         plan_yaml = build_plan(yaml_pkg)
-        yaml_rel = 'references/feature-catalog/factory-software-factory.md'
+        yaml_rel = 'references/feature-catalog/features.md'
         yaml_content = plan_yaml.target_files.get(yaml_rel, '')
         yaml_fm, _yaml_body = parse_frontmatter(yaml_content)
         check('yaml: description round-trips quotes and backslashes',
@@ -744,7 +744,7 @@ def run() -> int:
             ]),
         ])
         plan_f15 = build_plan(fence2_pkg)
-        f15_rel = 'references/feature-catalog/cat-f.md'
+        f15_rel = 'references/feature-catalog/features.md'
         f15_content = plan_f15.target_files.get(f15_rel, '')
         check('fence: repeated line inside fence kept',
               f15_content.count('echo hi') == 2)
@@ -926,7 +926,7 @@ def run() -> int:
             clean_check = _run(tmp, str(check_pkg), '--check', 'HEAD')
             check('check-links: clean write passes check', clean_check.returncode == 0)
 
-            cat_a_file = check_pkg / 'references' / 'feature-catalog' / 'cat-a.md'
+            cat_a_file = check_pkg / 'references' / 'feature-catalog' / 'features--cat-a.md'
             good_cat_a = cat_a_file.read_text(encoding='utf-8')
             new_index = (check_pkg / 'references' / 'feature-catalog' / 'feature-catalog.md').read_text(encoding='utf-8')
             check('index: a paragraph with a link to another document is kept',
@@ -940,7 +940,7 @@ def run() -> int:
             check('check-links: same-file related link kept as fragment',
                   '- [Feature Two](#feature-two)\n' in good_cat_a)
             check('check-links: cross-file related link rewritten',
-                  '[Feature Three](cat-b.md#feature-three)' in good_cat_a)
+                  '[Feature Three](features--cat-b.md#feature-three)' in good_cat_a)
 
             # (a) delete the cross-file link: --check must report it
             lines = [l for l in good_cat_a.splitlines() if 'Feature Three](' not in l]
@@ -989,11 +989,11 @@ def run() -> int:
             check('keep-folder: root index at feature-catalog/feature-catalog.md',
                   (keep_catalog / 'feature-catalog.md').is_file())
             check('keep-folder: category file flat in feature-catalog/',
-                  (keep_catalog / 'cat-a.md').is_file())
+                  (keep_catalog / 'features.md').is_file())
             check('keep-folder: no category subfolder stays',
                   not (keep_catalog / 'cat-a').exists()
                   and not (keep_catalog / 'cat-b').exists())
-            cat_a_text = (keep_catalog / 'cat-a.md').read_text(encoding='utf-8')
+            cat_a_text = (keep_catalog / 'features.md').read_text(encoding='utf-8')
             check('keep-folder: category file has H2 feature headings',
                   '## Feature One' in cat_a_text and '## Feature Two' in cat_a_text)
 
@@ -1039,7 +1039,7 @@ def run() -> int:
         ext_write = _run(tmp, str(ext_pkg), '--write', '--keep-folder')
         check('keep-folder external link: write exits zero', ext_write.returncode == 0)
         if ext_write.returncode == 0:
-            ext_cat_a = (ext_catalog / 'cat-a.md').read_text(encoding='utf-8')
+            ext_cat_a = (ext_catalog / 'features.md').read_text(encoding='utf-8')
             check('keep-folder external link: link to outside file still resolves',
                   '[the router](../ROUTER.md)' in ext_cat_a)
 
@@ -1069,13 +1069,13 @@ def run() -> int:
         check('spaces and dash: write exits zero', space_write.returncode == 0)
         if space_write.returncode == 0:
             check('spaces and dash: flat file created',
-                  (space_catalog / 'cat-a.md').is_file())
+                  (space_catalog / 'features.md').is_file())
             check('spaces and dash: no subfolder stays',
                   not (space_catalog / 'cat-a').exists())
             check('spaces and dash: a link from the playbook is rewritten',
-                  '(../../feature-catalog/cat-a.md#feature-one)' in space_scene.read_text(encoding='utf-8'))
+                  '(../../feature-catalog/features.md#feature-one)' in space_scene.read_text(encoding='utf-8'))
             check('a pattern inside a code span is no link',
-                  pattern in (space_catalog / 'cat-a.md').read_text(encoding='utf-8'))
+                  pattern in (space_catalog / 'features.md').read_text(encoding='utf-8'))
 
     print(f"\n{'ALL PASS' if not failures else f'{len(failures)} FAILED'}")
     return 1 if failures else 0

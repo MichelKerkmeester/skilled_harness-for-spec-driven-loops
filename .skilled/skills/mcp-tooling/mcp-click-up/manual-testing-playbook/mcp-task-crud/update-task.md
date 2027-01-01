@@ -1,7 +1,7 @@
 ---
 title: "MCP-H003 -- Update Task via MCP"
 description: "This scenario validates Update Task via MCP for `MCP-H003`. Objective: Verify `clickup_update_task` changes the test task's status to a valid value."
-version: 1.1.2.0
+version: 1.1.3.0
 ---
 
 # MCP-H003 -- Update Task via MCP
@@ -53,7 +53,7 @@ Each Code Mode step runs inside an async function passed to `mcp__code_mode__cal
 | File | Role |
 |------|------|
 | [`manual-testing-playbook.md`](../../manual-testing-playbook/manual-testing-playbook.md) | Root directory and scenario summary |
-| [clickup_update_task](../../references/feature-catalog/mcp-high-priority.md#clickup_update_task) | Feature catalog source |
+| [clickup_update_task](../../references/feature-catalog/features--mcp-high-priority.md#clickup_update_task) | Feature catalog source |
 
 ### Implementation And Test Anchors
 

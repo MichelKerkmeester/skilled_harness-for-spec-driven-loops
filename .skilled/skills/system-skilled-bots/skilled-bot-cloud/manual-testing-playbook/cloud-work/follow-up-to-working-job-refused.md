@@ -1,7 +1,7 @@
 ---
 title: "BOT-234 -- Follow-up to a working job is refused"
 description: "This scenario validates the follow-up refusal for `BOT-234`. It focuses on a tell to a working job being refused with no message sent to the server."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # BOT-234 -- Follow-up to a working job is refused
@@ -130,7 +130,7 @@ The full block output with every `exit=` line. The refusal line with exit 2. The
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `cloud-work/follow-up-to-working-job-refused.md` | Canonical per-feature execution contract |
-| [Cloud agent work](../../references/feature-catalog/cloud.md#cloud-agent-work) | Cloud agent work catalog entry |
+| [Cloud agent work](../../references/feature-catalog/features.md#cloud-agent-work) | Cloud agent work catalog entry |
 
 ### Implementation And Test Anchors
 

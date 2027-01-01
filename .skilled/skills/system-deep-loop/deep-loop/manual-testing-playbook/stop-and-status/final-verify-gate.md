@@ -1,7 +1,7 @@
 ---
 title: "DLM-031 -- A list loop reaches done only after the final verify passes"
 description: "This scenario validates the optional final verify line, the failed and passed final rows and the status each one reports."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # DLM-031 -- A list loop reaches done only after the final verify passes
@@ -134,8 +134,8 @@ Capture the fixture files, the `check` line, both final rows and the four status
 | File | Role |
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
-| [Next command](../../references/feature-catalog/runner-items.md#next-command) | Feature-catalog entry for the `next` call that runs the final verify |
-| [Status command](../../references/feature-catalog/runner-items.md#status-command) | Feature-catalog entry for the status fields |
+| [Next command](../../references/feature-catalog/features--runner-items.md#next-command) | Feature-catalog entry for the `next` call that runs the final verify |
+| [Status command](../../references/feature-catalog/features--runner-items.md#status-command) | Feature-catalog entry for the status fields |
 
 ### Implementation And Test Anchors
 

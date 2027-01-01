@@ -5,7 +5,7 @@ trigger_phrases:
   - "Codex session handover"
   - "session-handover-command-runtimes"
   - "skilled-loop codex"
-version: 1.0.37.0
+version: 1.0.38.0
 id: session-handover-command-runtimes
 expected_workflow_mode: UNKNOWN
 expected_leaf_resources: []
@@ -401,7 +401,7 @@ Codex 0.164.0. Evidence lives in `specs/hooks-plugins-extensions/session-handove
 | File | Role |
 |---|---|---|
 | `manual-testing-playbook.md` | Root index and execution verdict rules. |
-| `../../references/feature-catalog/session-handover.md` | Shared handoff implementation and runtime coverage. |
+| `../../references/feature-catalog/features--session-handover.md` | Shared handoff implementation and runtime coverage. |
 | `../../../../hooks/session-handover/runtime-behavior.md` | Runtime adapter matrix, launch syntax and command-only reasons. |
 | `../../../../../specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/scratch/contracts/interface-contract.md` | Section 12 contract for the Codex runtime. |
 | `../../../../../specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/003-command-trigger-runtimes/scratch/spike/SPIKE-codex.md` | Codex spike verdict and captured payloads. |
@@ -437,6 +437,6 @@ Provenance: .skilled/hooks/session-handover/tests/skilled-loop-wrapper-claim-goa
 - Feature file path: `plugins-and-hooks/session-handover-command-runtimes.md`
 
 Related references:
-- [Session handover feature entry](../../references/feature-catalog/session-handover.md#session-handover-loop)
+- [Session handover feature entry](../../references/feature-catalog/features--session-handover.md#session-handover-loop)
 - [Claude session handover scenarios](session-handover-claude.md)
 - [Pi and OpenCode session handover scenarios](session-handover-pi-opencode.md)

@@ -1,7 +1,7 @@
 ---
 title: "BB-015 -- Reads in the real-browser lane by attaching to a running browser"
 description: "This scenario validates page reads and an eval for `BB-015` by attaching to a browser the operator already runs on a fixed debug port. It focuses on reaching a signed-in site without copying the profile."
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # BB-015 -- Reads in the real-browser lane by attaching to a running browser
@@ -89,7 +89,7 @@ Every output and exit status. Page text, hostnames, account names, workspace nam
 |---|---|
 | `.skilled/skills/mcp-browser-use/mcp-bladebro/references/browser-lanes.md` | Agent-browser and real-browser lanes |
 | `.skilled/skills/mcp-browser-use/mcp-bladebro/references/cli-reference.md` | Bladebro CLI commands and the JSON result envelope |
-| `.skilled/skills/mcp-browser-use/mcp-bladebro/references/feature-catalog/browsers-and-transport.md#attach-mode` | Feature catalog entry: Attach mode and the per-command `--port` flag |
+| `.skilled/skills/mcp-browser-use/mcp-bladebro/references/feature-catalog/features--browsers-and-transport.md#attach-mode` | Feature catalog entry: Attach mode and the per-command `--port` flag |
 
 ---
 

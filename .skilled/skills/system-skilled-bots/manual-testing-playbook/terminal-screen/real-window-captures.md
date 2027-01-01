@@ -1,7 +1,7 @@
 ---
 title: "BOT-095 -- The seven main screens captured by hand from a real terminal window"
 description: "This scenario proves that the seven main screens of the terminal screen can be shot by hand from a 140 by 40 macOS Terminal window, that each of the seven frames holds the rows its headless frame holds, and that the seven pictures are kept in a folder outside the repository under the window- prefix."
-version: 1.0.25.0
+version: 1.0.26.0
 ---
 
 # BOT-095 -- The seven main screens captured by hand from a real terminal window
@@ -282,7 +282,7 @@ Copy the seven text files and the count and exit each grep printed. Copy the sev
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `terminal-screen/phone-grid.md` | The throwaway world, the parked item and the chat send this block builds on |
 | `conversations/live-bot-first-conversation.md` | The `cli-pi` bot, its budget line and the three `pi` preconditions the `pi` branch takes |
-| [Terminal screen](../../references/feature-catalog/terminal-screen.md#terminal-screen) | Feature-catalog source describing the implementation contract |
+| [Terminal screen](../../references/feature-catalog/features--terminal-screen.md#terminal-screen) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

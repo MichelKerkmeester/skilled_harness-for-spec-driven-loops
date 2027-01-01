@@ -1,7 +1,7 @@
 ---
 title: "DLR-051 -- Record-replay cassette harness"
 description: "Manual validation scenario for Record-replay cassette harness in the runtime/ skill."
-version: 1.4.3.0
+version: 1.4.4.0
 ---
 
 # DLR-051 -- Record-replay cassette harness
@@ -36,7 +36,7 @@ Deep-loop runtime features are shared by multiple workflow modes. Manual validat
 
 - Working directory is repository root.
 - `runtime/` source tree is present.
-- Feature catalog entry exists at `references/feature-catalog/graph-council-and-checks.md#record-replay-cassette-harness`.
+- Feature catalog entry exists at `references/feature-catalog/features--graph-council-and-checks.md#record-replay-cassette-harness`.
 
 ### Prompt
 
@@ -93,7 +93,7 @@ Record-replay cassette harness matches the documented current reality, the sourc
 
 - Group: Testing
 - Playbook ID: DLR-051
-- Feature catalog entry: `references/feature-catalog/graph-council-and-checks.md#record-replay-cassette-harness`
+- Feature catalog entry: `references/feature-catalog/features--graph-council-and-checks.md#record-replay-cassette-harness`
 - Scenario file path: `manual-testing-playbook/testing/record-replay-cassette-harness.md`
 - Canonical root source: `manual-testing-playbook/manual-testing-playbook.md`
 - Source phase: `specs/system-deep-loop/z_archive/024-deep-loop-improved/007-testing/002-record-replay-cassette-harness`

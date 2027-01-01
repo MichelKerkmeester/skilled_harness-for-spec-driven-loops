@@ -1,7 +1,7 @@
 ---
 title: "BOT-183 -- The capability report reads pass only when every listed test passed, fail on a failure and not run otherwise"
 description: "This scenario proves that scripts/capability-report.cjs joins the shipped feature catalogs to a real vitest JSON report and a cargo test log, prints pass for a feature whose listed tests all passed, fail for one with a failed test and not run for one whose tests did not run, exits 1 on a failure, and reads every feature as not run with no results."
-version: 1.0.9.0
+version: 1.0.10.0
 ---
 
 # BOT-183 -- The capability report reads pass only when every listed test passed, fail on a failure and not run otherwise
@@ -121,7 +121,7 @@ The two exits, the four feature rows, the count line, the no-results line and th
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `foundations/capability-report-rows.md` | Canonical per-feature execution contract |
-| [Capability report](../../references/feature-catalog/foundations.md#capability-report) | Feature-catalog source describing the implementation contract |
+| [Capability report](../../references/feature-catalog/features--foundations.md#capability-report) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

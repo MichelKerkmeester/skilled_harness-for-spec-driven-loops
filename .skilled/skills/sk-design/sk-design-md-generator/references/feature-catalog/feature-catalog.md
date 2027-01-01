@@ -2,7 +2,7 @@
 title: "md-generator: Feature Catalog"
 description: "Unified capability inventory for the md-generator skill, covering extraction, clustering, v3 Style Reference DESIGN.md writing, validation, reporting, and per-feature detection across a three-phase pipeline."
 last_updated: "2026-06-26"
-version: 1.0.2.0
+version: 1.0.3.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -51,11 +51,11 @@ The capability surface has one hard prerequisite and four phases. Everything dep
 |---|---|---|
 | Extract | Crawls a live URL across 5 viewports, collects computed CSS, emits tokens.json | [Extract](#extract-1) |
 | Cluster and classify | OKLCH color clustering and L1-L4 stability classification on extracted tokens | [Cluster and classify](#cluster-and-classify-1) |
-| Write DESIGN file | Composes the v3 Style Reference as a DESIGN markdown file, pasting deterministic value sections (formatters-v3.ts) and writing prose only | [Write DESIGN.md](write-and-validate.md#write-designmd) |
-| Validate | Checks hex accuracy against tokens.json, v3 section completeness, and Quick-Start fidelity | [Validate](write-and-validate.md#validate) |
+| Write DESIGN file | Composes the v3 Style Reference as a DESIGN markdown file, pasting deterministic value sections (formatters-v3.ts) and writing prose only | [Write DESIGN.md](features--write-and-validate.md#write-designmd) |
+| Validate | Checks hex accuracy against tokens.json, v3 section completeness, and Quick-Start fidelity | [Validate](features--write-and-validate.md#validate) |
 | Report and preview | Generates HTML report, visual preview, and proof artifacts | [Report and preview](#report-and-preview-1) |
-| Feature extractors | Per-feature detection: accessibility, dark mode, framework, icons, motion, design boundary | [Feature extractors](extraction.md#feature-extractors) |
-| Interaction capture | Records hover/focus/active/disabled component states (`--with-interaction`) for the v3 Components section | [Interaction Capture](extraction.md#interaction-capture) |
+| Feature extractors | Per-feature detection: accessibility, dark mode, framework, icons, motion, design boundary | [Feature extractors](features--extraction.md#feature-extractors) |
+| Interaction capture | Records hover/focus/active/disabled component states (`--with-interaction`) for the v3 Components section | [Interaction Capture](features--extraction.md#interaction-capture) |
 
 ## EXTRACT
 
@@ -95,7 +95,7 @@ The orchestrator (`extract.ts`) accepts a URL and dispatch flags, then hands off
 
 ##### Interaction capture flags
 
-Interaction state capture (hover, focus, active, disabled) runs by default: `extract.ts` sets `noInteraction = false`, so the extractor captures interaction states unless told to skip. Opt out with `--no-interaction` or `--fast-no-interaction`. `--with-interaction` is still accepted but is now redundant — it requests the behavior that is already the default. `--fast` reduces crawl depth (`maxPages = 5`) but STILL captures interaction; `--fast-no-interaction` is the combined fast-crawl-and-skip-interaction mode (the old `--fast` behavior). The full interaction-capture surface is documented in [Interaction Capture](extraction.md#interaction-capture).
+Interaction state capture (hover, focus, active, disabled) runs by default: `extract.ts` sets `noInteraction = false`, so the extractor captures interaction states unless told to skip. Opt out with `--no-interaction` or `--fast-no-interaction`. `--with-interaction` is still accepted but is now redundant — it requests the behavior that is already the default. `--fast` reduces crawl depth (`maxPages = 5`) but STILL captures interaction; `--fast-no-interaction` is the combined fast-crawl-and-skip-interaction mode (the old `--fast` behavior). The full interaction-capture surface is documented in [Interaction Capture](features--extraction.md#interaction-capture).
 
 ##### DOM collection and CSS analysis
 
@@ -235,7 +235,7 @@ The classification drives the write-phase gating:
 
 - [references/color-role-taxonomy.md](../color-role-taxonomy.md) — color role naming conventions and hierarchy
 - [Extract](#extract-1) — the extraction phase that produces tokens consumed by the cluster
-- [Write DESIGN.md](write-and-validate.md#write-designmd) — the write phase that applies stability gating
+- [Write DESIGN.md](features--write-and-validate.md#write-designmd) — the write phase that applies stability gating
 
 ## WRITE DESIGN.MD
 
@@ -258,13 +258,13 @@ Produces the v3 Style Reference `DESIGN.md` from `tokens.json` — a named, role
 
 #### Source Files
 
-See [Write DESIGN.md](write-and-validate.md#write-designmd) for the cardinal fidelity rule, the v3 Style Reference contract, the doc-as-view v3 emitters, and the write-phase prompt template.
+See [Write DESIGN.md](features--write-and-validate.md#write-designmd) for the cardinal fidelity rule, the v3 Style Reference contract, the doc-as-view v3 emitters, and the write-phase prompt template.
 
 ### Write DESIGN.md
 
 Compose the v3 Style Reference DESIGN.md from tokens.json, pasting deterministic value sections (formatters-v3.ts) and writing prose only, under the cardinal fidelity rule.
 
-See [write-and-validate.md](write-and-validate.md#write-designmd)
+See [features--write-and-validate.md](features--write-and-validate.md#write-designmd)
 
 ## VALIDATE
 
@@ -285,13 +285,13 @@ Confirms every hex in DESIGN.md traces to `tokens.json`, the required v3 Style R
 
 #### Source Files
 
-See [Validate](write-and-validate.md#validate) for the validation rules, the score model, and the escalation triggers.
+See [Validate](features--write-and-validate.md#validate) for the validation rules, the score model, and the escalation triggers.
 
 ### Validate
 
 Check hex accuracy against tokens.json, confirm v3 Style Reference section completeness, verify Quick-Start fidelity, detect hex-format violations, and flag phantom colors.
 
-See [write-and-validate.md](write-and-validate.md#validate)
+See [features--write-and-validate.md](features--write-and-validate.md#validate)
 
 ## REPORT AND PREVIEW
 
@@ -375,7 +375,7 @@ All three scripts resolve their output directory through the shared output-polic
 
 #### Related
 
-- [Validate](write-and-validate.md#validate) — the validation phase that precedes report generation
+- [Validate](features--write-and-validate.md#validate) — the validation phase that precedes report generation
 - [references/extraction-workflow.md](../extraction-workflow.md) — the full pipeline including report as Phase 4
 
 ## FEATURE EXTRACTORS
@@ -396,13 +396,13 @@ Six per-feature detectors that run inline during extraction, each targeting a sp
 
 #### Source Files
 
-See [Feature extractors](extraction.md#feature-extractors) for each detector's extraction method, the token-schema fields it populates, and the absence-reporting rule.
+See [Feature extractors](features--extraction.md#feature-extractors) for each detector's extraction method, the token-schema fields it populates, and the absence-reporting rule.
 
 ### Feature extractors
 
 Per-feature detection run inline during extraction: accessibility, dark mode, CSS framework, icon system, motion tokens, and design boundary.
 
-See [extraction.md](extraction.md#feature-extractors)
+See [features--extraction.md](features--extraction.md#feature-extractors)
 
 ## INTERACTION CAPTURE
 
@@ -420,13 +420,13 @@ Captures hover, focus, active, and disabled component states when extraction run
 
 #### Source Files
 
-See [Interaction Capture](extraction.md#interaction-capture) for the interaction-capture method, the state-matrix schema, and the `--with-interaction` flag contract.
+See [Interaction Capture](features--extraction.md#interaction-capture) for the interaction-capture method, the state-matrix schema, and the `--with-interaction` flag contract.
 
 ### Interaction Capture
 
 Capture hover, focus, active, and disabled component states from a live page; detect loading, empty, and error states; produce interaction diffs that are folded into the tokens.json component variants the v3 writer turns into Components interaction states.
 
-See [extraction.md](extraction.md#interaction-capture)
+See [features--extraction.md](features--extraction.md#interaction-capture)
 
 ## PROCEDURE CARDS
 
@@ -475,4 +475,4 @@ The card grants no additional permission beyond the mode's existing extraction p
 #### Related
 
 - [Extract](#extract-1) - Extraction pipeline the card's tool boundary is scoped to.
-- [Validate](write-and-validate.md#validate) - Validation gate the card's output must still pass.
+- [Validate](features--write-and-validate.md#validate) - Validation gate the card's output must still pass.

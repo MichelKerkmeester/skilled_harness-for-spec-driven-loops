@@ -1,7 +1,7 @@
 ---
 title: "DLR-018 -- Multi-seat dispatch"
 description: "Manual validation scenario for Multi-seat dispatch in the runtime/ skill."
-version: 1.4.3.0
+version: 1.4.4.0
 ---
 
 # DLR-018 -- Multi-seat dispatch
@@ -36,7 +36,7 @@ This is the parallel-dispatch primitive the divergent pivot consumes when a stal
 
 - Working directory is repository root.
 - `runtime/` source tree is present.
-- Feature catalog entry exists at `references/feature-catalog/graph-council-and-checks.md#multi-seat-dispatch`.
+- Feature catalog entry exists at `references/feature-catalog/features--graph-council-and-checks.md#multi-seat-dispatch`.
 
 ### Prompt
 
@@ -90,7 +90,7 @@ Multi-seat dispatch matches the documented current reality, the source anchors a
 
 - Group: Council
 - Playbook ID: DLR-018
-- Feature catalog entry: `references/feature-catalog/graph-council-and-checks.md#multi-seat-dispatch`
+- Feature catalog entry: `references/feature-catalog/features--graph-council-and-checks.md#multi-seat-dispatch`
 - Scenario file path: `manual-testing-playbook/council/multi-seat-dispatch.md`
 - Canonical root source: `manual-testing-playbook/manual-testing-playbook.md`
 - Expected verdict mode: GREEN when current tests and source anchors agree

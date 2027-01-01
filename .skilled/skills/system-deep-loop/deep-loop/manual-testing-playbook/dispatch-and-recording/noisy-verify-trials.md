@@ -1,7 +1,7 @@
 ---
 title: "DLM-034 -- A flaky trials verify cannot pass and a real change can"
 description: "This scenario validates repeated verify runs for DLM-034. It grades an alternating verify and a real change over four runs each."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # DLM-034 -- A flaky trials verify cannot pass and a real change can
@@ -167,7 +167,7 @@ Capture the full command transcript, both state logs, `flaky-count.txt`, both lo
 | File | Role |
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
-| [Noisy verify trials guard](../../references/feature-catalog/safety-guards.md#noisy-verify-trials-guard) | Feature-catalog entry for the repeated-run rule |
+| [Noisy verify trials guard](../../references/feature-catalog/features--safety-guards.md#noisy-verify-trials-guard) | Feature-catalog entry for the repeated-run rule |
 
 ### Implementation And Test Anchors
 

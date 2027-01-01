@@ -1,7 +1,7 @@
 ---
 title: "BOT-330 -- bots inbox --json --with joins reads and refuses a bad form"
 description: "This scenario validates the joined inbox read for `BOT-330`. It focuses on `bots inbox --json --with` answering the inbox and several other reads in one process and on the refusals of a mistyped form."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # BOT-330 -- bots inbox --json --with joins reads and refuses a bad form
@@ -142,7 +142,7 @@ The park line with its exit, the joined call with its exit and stderr size, the 
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `status-and-inbox/inbox-with-joins-reads.md` | Canonical per-feature execution contract |
-| [Inbox joined read](../../references/feature-catalog/status.md#inbox-joined-read) | Feature-catalog source describing the implementation contract |
+| [Inbox joined read](../../references/feature-catalog/features.md#inbox-joined-read) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

@@ -6,7 +6,7 @@ trigger_phrases:
   - "python regression suite"
   - "regression harness coverage"
   - "skill_advisor_regression.py"
-version: 0.8.4.0
+version: 0.8.5.0
 id: PC-004
 category: python_compat
 stage: routing
@@ -82,7 +82,7 @@ python3 .skilled/skills/system-skilled-advisor/runtime/scripts/skill_advisor_reg
 - Root playbook: [manual-testing-playbook.md](../manual-testing-playbook.md)
 - Scenario [PC-005](../../manual-testing-playbook/python-compat/bench-runner.md), bench runner.
 - Scenario [NC-003](../../manual-testing-playbook/native-cli-tools/native-validate-slices.md), native validate.
-- Feature [Python Regression Dataset](../../references/feature-catalog/hooks-lifecycle-and-python.md#python-regression-dataset).
+- Feature [Python Regression Dataset](../../references/feature-catalog/features--hooks-lifecycle-and-python.md#python-regression-dataset).
 - Source: `.skilled/skills/system-skilled-advisor/runtime/scripts/skill_advisor_regression.py` and `scripts/fixtures/skill-advisor-regression-cases.jsonl`.
 
 ---

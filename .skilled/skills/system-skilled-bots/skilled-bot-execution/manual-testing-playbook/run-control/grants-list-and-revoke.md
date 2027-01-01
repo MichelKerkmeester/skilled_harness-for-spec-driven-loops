@@ -1,7 +1,7 @@
 ---
 title: BOT-221 -- bots grants list and revoke show and end a standing grant
 description: This scenario validates run control and recovery for `BOT-221`. It focuses on `bots grants list` showing a live standing grant and on `bots grants revoke` ending it and reopening a question the grant answered.
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # BOT-221 -- bots grants list and revoke show and end a standing grant
@@ -127,7 +127,7 @@ The empty list and the park exit and the answer lines with the grant id capture 
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `run-control/grants-list-and-revoke.md` | Canonical per-feature execution contract |
-| [Needs-you answer](../../references/feature-catalog/needs-you-and-vault.md#needs-you-answer) | Feature-catalog source describing the implementation contract |
+| [Needs-you answer](../../references/feature-catalog/features--needs-you-and-vault.md#needs-you-answer) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

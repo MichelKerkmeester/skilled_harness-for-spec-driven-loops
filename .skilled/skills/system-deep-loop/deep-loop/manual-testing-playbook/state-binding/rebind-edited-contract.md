@@ -1,7 +1,7 @@
 ---
 title: "DLM-007 -- Rebind re-approves an edited contract"
 description: "This scenario validates the contract-digest guard that refuses an edited loop.md until rebind records a new approval."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # DLM-007 -- Rebind re-approves an edited contract
@@ -137,7 +137,7 @@ Capture the full command transcript, all JSON lines and exit statuses plus the f
 | File | Role |
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page, review protocol and orchestration guide |
-| [Loop Mode (/deep:loop)](../../../references/feature-catalog/mode-classification.md#loop-mode-deeploop) | Hub feature-catalog entry for the loop mode |
+| [Loop Mode (/deep:loop)](../../../references/feature-catalog/features.md#loop-mode-deeploop) | Hub feature-catalog entry for the loop mode |
 
 ### Implementation And Test Anchors
 

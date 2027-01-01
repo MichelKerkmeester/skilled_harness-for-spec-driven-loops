@@ -9,7 +9,7 @@ expected_resources:
   - scripts/quality-gate.cjs
   - scripts/check-comment-hygiene.sh
 catalog_applicable: true
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # CQ-017: An Unblocked Hygiene Layer Leaves A Touched-File Label As Debt
@@ -175,7 +175,7 @@ Command transcript from steps 1 to 3, the frontmatter block with `expected_inten
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| Catalog: [Rule Overrides And Hygiene Policy](../../../references/feature-catalog/quality-gate-and-doctor.md#rule-overrides-and-hygiene-policy) | The feature catalog entry for the hygiene policy, its layers and the disabled-rule list |
+| Catalog: [Rule Overrides And Hygiene Policy](../../../references/feature-catalog/features--quality-gate-and-doctor.md#rule-overrides-and-hygiene-policy) | The feature catalog entry for the hygiene policy, its layers and the disabled-rule list |
 
 ### Implementation And Test Anchors
 

@@ -1,7 +1,7 @@
 ---
 title: "208 -- Template Compliance Contract Enforcement"
 description: "This scenario validates Template Compliance Contract Enforcement for `208`. It focuses on confirming the 3-layer contract prevents non-compliant spec documents from passing strict validation."
-version: 1.6.3.0
+version: 1.6.4.0
 id: tooling-and-scripts-template-compliance-contract-enforcement-blocks-non-compliant
 expected_workflow_mode: system-spec-kit
 expected_leaf_resources:
@@ -187,7 +187,7 @@ Inspect `references/validation/template-compliance-contract.md`, `runtime/cli/sp
 
 ## 4. SOURCE FILES
 - Root playbook: [manual-testing-playbook.md](../../manual-testing-playbook/manual-testing-playbook.md)
-- Feature catalog: [Template compliance contract enforcement](../../references/feature-catalog/templates-and-frontmatter.md#template-compliance-contract-enforcement)
+- Feature catalog: [Template compliance contract enforcement](../../references/feature-catalog/features--templates-and-frontmatter.md#template-compliance-contract-enforcement)
 
 Provenance: manual only - run the scenario prompt: Validate Template Compliance Contract Enforcement against references/validation/template-compliance-contract.md and report cited pass/fail evidence.
 

@@ -1,7 +1,7 @@
 ---
 title: "BOT-333 -- A person asks what the bots need and gets an answer without a write"
 description: "This scenario validates the read-only answer for `BOT-333`. It focuses on a person asking what the bots need, the status mode answering from its read verbs turn by turn, and a block that proves the reads write nothing."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # BOT-333 -- A person asks what the bots need and gets an answer without a write
@@ -125,8 +125,8 @@ The park line with its exit, the three reads with their rows and exits, the file
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `status-and-inbox/ask-what-bots-need.md` | Canonical per-feature execution contract |
-| [Status and inbox report](../../references/feature-catalog/status.md#status-and-inbox-report) | Feature-catalog source describing the reads, in its status and inbox sections |
-| [Bot list and timeline](../../references/feature-catalog/status.md#bot-list-and-timeline) | Feature-catalog source for the list and show reads |
+| [Status and inbox report](../../references/feature-catalog/features.md#status-and-inbox-report) | Feature-catalog source describing the reads, in its status and inbox sections |
+| [Bot list and timeline](../../references/feature-catalog/features.md#bot-list-and-timeline) | Feature-catalog source for the list and show reads |
 
 ### Implementation And Test Anchors
 

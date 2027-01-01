@@ -1,7 +1,7 @@
 ---
 title: "DLM-035 -- An unlisted scorer import fails closed in pinned mode"
 description: "This scenario validates the pinned verify store for DLM-035. It grades an unlisted scorer import in both modes and a tampered stored copy."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # DLM-035 -- An unlisted scorer import fails closed in pinned mode
@@ -174,7 +174,7 @@ Capture the full command transcript, both loop files, both helper versions, the 
 | File | Role |
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
-| [Protected files guard](../../references/feature-catalog/safety-guards.md#protected-files-guard) | Feature-catalog entry for protected files and pinned mode |
+| [Protected files guard](../../references/feature-catalog/features--safety-guards.md#protected-files-guard) | Feature-catalog entry for protected files and pinned mode |
 
 ### Implementation And Test Anchors
 

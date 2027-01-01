@@ -5,7 +5,7 @@ trigger_phrases:
   - "decision capture sibling re-proof conversation"
   - "decision capture table match live test"
   - "decision capture mid-message chat question live test"
-version: 1.0.7.0
+version: 1.0.8.0
 ---
 
 # decision-capture-sibling-reproof-conversation -- Decision capture sibling re-proof conversation
@@ -221,7 +221,7 @@ Each check copies the queue, consumed log and nudge files into CONVERSATION_TURN
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root playbook and scenario index |
 | [decision-capture-live-conversation](decision-capture-live-conversation.md) | The scenario these stages extend |
-| [operator-decision-capture](../../references/feature-catalog/ux-hooks.md#operator-decision-capture) | Feature contract for operator decision capture |
+| [operator-decision-capture](../../references/feature-catalog/features--ux-hooks.md#operator-decision-capture) | Feature contract for operator decision capture |
 
 ### Implementation And Test Anchors
 

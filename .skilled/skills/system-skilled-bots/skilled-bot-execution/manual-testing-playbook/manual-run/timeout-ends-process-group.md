@@ -1,7 +1,7 @@
 ---
 title: "BOT-092 -- A run past its timeout ends every process its executor started"
 description: "This scenario validates the manual runner for `BOT-092`. It focuses on a run that outlives `timeoutSeconds` ending the executor and every process it started, not only the direct child."
-version: 1.0.10.0
+version: 1.0.11.0
 ---
 
 # BOT-092 -- A run past its timeout ends every process its executor started
@@ -153,7 +153,7 @@ The run line, the `exit=` and `seconds=` values, the `grandchild gone` or `grand
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `manual-run/timeout-ends-process-group.md` | Canonical per-feature execution contract |
-| [Bot runner](../../references/feature-catalog/running-a-bot.md#bot-runner) | Feature-catalog source describing the implementation contract |
+| [Bot runner](../../references/feature-catalog/features--running-a-bot.md#bot-runner) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

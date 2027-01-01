@@ -1,7 +1,7 @@
 ---
 title: BOT-359 -- A person runs a bot, answers its question and sees the end
 description: This scenario validates the manual run loop for `BOT-359`. It follows one conversation in which a person asks an agent to run a bot, answers the question the run parks on, and sees the resumed run finish, with one bash block that proves the end state.
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # BOT-359 -- A person runs a bot, answers its question and sees the end
@@ -129,8 +129,8 @@ The parked run line with exit 5, the open inbox row with the question, the answe
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `manual-run/person-runs-bot-answers-sees-end.md` | Canonical per-feature execution contract |
-| [Needs-you answer](../../references/feature-catalog/needs-you-and-vault.md#needs-you-answer) | Feature-catalog source describing the answer and the resume |
-| [Needs-you items](../../references/feature-catalog/needs-you-and-vault.md#needs-you-items) | Feature-catalog source describing the parked item |
+| [Needs-you answer](../../references/feature-catalog/features--needs-you-and-vault.md#needs-you-answer) | Feature-catalog source describing the answer and the resume |
+| [Needs-you items](../../references/feature-catalog/features--needs-you-and-vault.md#needs-you-items) | Feature-catalog source describing the parked item |
 
 ### Implementation And Test Anchors
 

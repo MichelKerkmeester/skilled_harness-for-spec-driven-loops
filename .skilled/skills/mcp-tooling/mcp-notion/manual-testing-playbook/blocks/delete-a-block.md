@@ -2,7 +2,7 @@
 title: "BLK-005 -- Delete a block"
 description: "This scenario validates a scratch-safe, reversible block trash through the confirmed notion_delete-a-block tool, then archives the scratch page as cleanup."
 stage: routing
-version: 0.1.2.0
+version: 0.1.3.0
 ---
 
 # BLK-005 -- Delete a block
@@ -84,7 +84,7 @@ Capture discovery, all five schema checks, the created page ID, the appended blo
 | File | Role |
 |---|---|
 | [`../manual-testing-playbook.md`](../manual-testing-playbook.md) | Root MCP policy and scenario index |
-| [Delete a block](../../references/feature-catalog/pages-and-blocks.md#delete-a-block) | Catalog entry for the tool under test |
+| [Delete a block](../../references/feature-catalog/features--pages-and-blocks.md#delete-a-block) | Catalog entry for the tool under test |
 
 ### Implementation And Test Anchors
 

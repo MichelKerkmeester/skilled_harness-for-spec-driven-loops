@@ -1,7 +1,7 @@
 ---
 title: "DR-074 -- Frontier graph mirror closes unanswered nodes as claims"
 description: "This scenario validates that under the expansive mode the frontier node store is mirrored into the coverage graph, that a pruned node never reaches the graph, and that a node closed without an answer is re-kinded from QUESTION to a closed CLAIM, for `DR-074`."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # DR-074 -- Frontier graph mirror closes unanswered nodes as claims
@@ -91,7 +91,7 @@ The tests re-kind only an `exhausted` node. The `blocked` and `abstained` status
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| `references/feature-catalog/feature-catalog.md` | `references/feature-catalog/convergence.md#expansive-depth-mode---depth-modeexpansive` covers the frontier graph mirror; the implementation anchors below are the contract |
+| `references/feature-catalog/feature-catalog.md` | `references/feature-catalog/features--convergence.md#expansive-depth-mode---depth-modeexpansive` covers the frontier graph mirror; the implementation anchors below are the contract |
 
 ### Implementation And Test Anchors
 
@@ -111,4 +111,4 @@ The tests re-kind only an `exhausted` node. The `blocked` and `abstained` status
 - Playbook ID: DR-074
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `iteration-execution-and-state-discipline/frontier-graph-mirror-closes-unanswered-nodes.md`
-- Feature catalog status: `references/feature-catalog/convergence.md#expansive-depth-mode---depth-modeexpansive` covers the frontier graph mirror under expansive depth mode.
+- Feature catalog status: `references/feature-catalog/features--convergence.md#expansive-depth-mode---depth-modeexpansive` covers the frontier graph mirror under expansive depth mode.

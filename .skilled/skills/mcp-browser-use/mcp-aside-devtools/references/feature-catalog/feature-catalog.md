@@ -2,7 +2,7 @@
 title: "mcp-aside-devtools: Feature Catalog"
 description: "Unified capability inventory for the mcp-aside-devtools orchestrator on Aside 2.x: the task, repl, mcp, memory, install, troubleshoot and headless domains plus the DevTools-parity family, mapped over the agent-task CLI, the deterministic REPL and the registered Aside MCP manual, with the mutation class and the evidence status of each capability."
 last_updated: "2026-12-06"
-version: 1.1.5.0
+version: 1.1.6.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -70,25 +70,25 @@ Outcome-oriented browser-agent work. `aside exec` runs a natural-language goal u
 | Session control | List, inspect, steer, queue, stop, archive and delete a session | MUTATING (Aside-side) | `aside session inspect <id>` |
 | Remote hosts | Sign the CLI in and run a session on another machine | MUTATING (CLI host and account) | `aside host list`, `--host <id-or-name>` |
 
-See [Task](repl-and-task.md#task) for the boundary rules and the pause model, [Session control](repl-and-task.md#session-control) for the `aside session` group and the retry rule after a timeout, and [Remote hosts](repl-and-task.md#remote-hosts) for hosts, `aside login` and Remote Control.
+See [Task](features--repl-and-task.md#task) for the boundary rules and the pause model, [Session control](features--repl-and-task.md#session-control) for the `aside session` group and the retry rule after a timeout, and [Remote hosts](features--repl-and-task.md#remote-hosts) for hosts, `aside login` and Remote Control.
 
 ### Task
 
 Outcome-oriented browser-agent work through the aside CLI. Natural-language tasks, session continuation with aside session resume, explicit exec with provider, model and permission controls, and account or profile selection. Approval-gated and mutating on the browser side.
 
-See [repl-and-task.md](repl-and-task.md#task)
+See [features--repl-and-task.md](features--repl-and-task.md#task)
 
 ### Session control
 
 Session control through the aside CLI: list, inspect, resume, stop, steer, queue, archive and delete a task session. Mutating on the Aside side. The steer, queue and delete commands work only on a local host.
 
-See [repl-and-task.md](repl-and-task.md#session-control)
+See [features--repl-and-task.md](features--repl-and-task.md#session-control)
 
 ### Remote hosts
 
 Remote host selection and CLI sign-in through the aside CLI. Covers aside login and aside logout. Covers the aside host list, profiles, use and status commands and the --host flag. A CLI on one machine can drive the Aside app on another machine. Mutating on the CLI host and account side.
 
-See [repl-and-task.md](repl-and-task.md#remote-hosts)
+See [features--repl-and-task.md](features--repl-and-task.md#remote-hosts)
 
 ## REPL
 
@@ -101,25 +101,25 @@ Deterministic proof steps. `aside repl` runs Playwright-style JavaScript for tab
 | Site skills | Aside's ready-made recipes for sites it already knows how to drive | READ-ONLY to browse, MUTATING to install | `aside skills list`, `aside skills show <name>` |
 | Sub-profiles | A separate cookie jar for a second account of one site | MUTATING (browser-side) | `subProfiles.create(name)`, then `openTab(url, { subProfile: name })` |
 
-See [Repl](repl-and-task.md#repl) for the evidence lane and the artifact rule, [Site skills](repl-and-task.md#site-skills) for the site skills and the operator-invoked `aside skills install`, and [Sub-profiles](repl-and-task.md#sub-profiles) for the Sub-profile lifetime and the 403 rule.
+See [Repl](features--repl-and-task.md#repl) for the evidence lane and the artifact rule, [Site skills](features--repl-and-task.md#site-skills) for the site skills and the operator-invoked `aside skills install`, and [Sub-profiles](features--repl-and-task.md#sub-profiles) for the Sub-profile lifetime and the 403 rule.
 
 ### Repl
 
 Deterministic browser steps through aside repl. One process keeps a Playwright-style ES2023 context for tabs, snapshots, screenshots and PDFs. An artifact is proven by its bytes, never by a successful tool response.
 
-See [repl-and-task.md](repl-and-task.md#repl)
+See [features--repl-and-task.md](features--repl-and-task.md#repl)
 
 ### Site skills
 
 Aside's own site skills through the aside CLI. List the recipes shipped with the build and read one by name. Write Aside's aside-browser skill into coding agents. Browsing is read-only and the install is mutating and operator-invoked.
 
-See [repl-and-task.md](repl-and-task.md#site-skills)
+See [features--repl-and-task.md](features--repl-and-task.md#site-skills)
 
 ### Sub-profiles
 
 Separate cookie jars for a second account of one site inside the aside repl sandbox. Create one with subProfiles.create and open a tab into it. Aside's guide and docs give the lifetime and the 403 rule. Neither was timed. The capability class is MUTATING on the browser side.
 
-See [repl-and-task.md](repl-and-task.md#sub-profiles)
+See [features--repl-and-task.md](features--repl-and-task.md#sub-profiles)
 
 ## MCP
 
@@ -131,13 +131,13 @@ Code Mode composition. `aside mcp` is a local stdio process with no credential f
 | Code Mode composition | Chain browser work with other Code Mode tools through the registered manual | MUTATING (browser-side) | `aside.aside_repl({ code, agent, title })`. Registry name `aside.aside.repl` |
 | Profile selection | List browser profiles and bind a call to one | READ-ONLY to list | `browser_profiles`, then `profile_id` on `repl` or `exec` |
 
-See [Mcp](install-and-mcp.md#mcp) for the three server modes, the rediscovery mandate and the profile selection steps.
+See [Mcp](features--install-and-mcp.md#mcp) for the three server modes, the rediscovery mandate and the profile selection steps.
 
 ### Mcp
 
 The Aside MCP transport: aside mcp over local stdio, four default tools across three server modes, profile selection through browser_profiles, the runtime rediscovery mandate and Code Mode composition through the one registered aside manual.
 
-See [install-and-mcp.md](install-and-mcp.md#mcp)
+See [features--install-and-mcp.md](features--install-and-mcp.md#mcp)
 
 ## INSTALL
 
@@ -150,19 +150,19 @@ Operator-invoked setup and diagnostics: the official curl installer for macOS an
 | CLI settings | Read the effective settings. The `save-sessions`, `computer-use` and `analytics` switches are operator-invoked | READ-ONLY to read, MUTATING to switch | `aside settings get` |
 | CLI update (operator-invoked) | Check for and install the newest release | MUTATING (host install) | `aside update` |
 
-See [Install](install-and-mcp.md#install) for prerequisites, the preflight fixture discipline and the never-install-implicitly rule. See [Settings and update](install-and-mcp.md#settings-and-update) for the settings group, the Computer Use switch and the updater.
+See [Install](features--install-and-mcp.md#install) for prerequisites, the preflight fixture discipline and the never-install-implicitly rule. See [Settings and update](features--install-and-mcp.md#settings-and-update) for the settings group, the Computer Use switch and the updater.
 
 ### Install
 
 Operator-invoked install and read-only diagnostics for the aside CLI: the official macOS and Linux curl installer, the packaged idempotent wrapper, the preflight fixture discipline and the doctor health check.
 
-See [install-and-mcp.md](install-and-mcp.md#install)
+See [features--install-and-mcp.md](features--install-and-mcp.md#install)
 
 ### Settings and update
 
 The aside settings group and aside update on Aside 2.x: read the effective CLI settings, and the three switches and the updater that change the user's machine or account and stay operator-invoked.
 
-See [install-and-mcp.md](install-and-mcp.md#settings-and-update)
+See [features--install-and-mcp.md](features--install-and-mcp.md#settings-and-update)
 
 ## TROUBLESHOOT
 
@@ -215,8 +215,8 @@ Guarded probes cover the remaining gaps. `page.on('console')` throws with `page 
 
 #### Related
 
-- [Install](install-and-mcp.md#install) covers the doctor that runs this triage end-to-end
-- [Mcp](install-and-mcp.md#mcp) covers the transport whose failures this domain classifies
+- [Install](features--install-and-mcp.md#install) covers the doctor that runs this triage end-to-end
+- [Mcp](features--install-and-mcp.md#mcp) covers the transport whose failures this domain classifies
 
 ## DEVTOOLS PARITY
 
@@ -231,7 +231,7 @@ A family that mirrors the Chrome DevTools capability surface (`mcp-chrome-devtoo
 | Performance timing | Navigation and paint metrics. No Lighthouse | READ-ONLY | `page.evaluate(performance.getEntriesByType(...))` |
 | Navigation and multi-tab | Open, attach, navigate and enumerate. No parallel isolation | MUTATING (browser-side) | `openTab`, `attachActiveBrowserTab`, `page.goto`, `tabs` |
 
-See [DOM Inspection and JS Evaluation](devtools-parity.md#dom-inspection-and-js-evaluation), [Screenshots, Element Captures, and PDF](devtools-parity.md#screenshots-element-captures-and-pdf), [Console and Network Capture](devtools-parity.md#console-and-network-capture), [Cookies and Web Storage](devtools-parity.md#cookies-and-web-storage), [Performance Timing and Web Vitals](devtools-parity.md#performance-timing-and-web-vitals) and [Chrome DevTools capability -> Aside repl pattern](devtools-parity.md#chrome-devtools-capability---aside-repl-pattern).
+See [DOM Inspection and JS Evaluation](features--devtools-parity.md#dom-inspection-and-js-evaluation), [Screenshots, Element Captures, and PDF](features--devtools-parity.md#screenshots-element-captures-and-pdf), [Console and Network Capture](features--devtools-parity.md#console-and-network-capture), [Cookies and Web Storage](features--devtools-parity.md#cookies-and-web-storage), [Performance Timing and Web Vitals](features--devtools-parity.md#performance-timing-and-web-vitals) and [Chrome DevTools capability -> Aside repl pattern](features--devtools-parity.md#chrome-devtools-capability---aside-repl-pattern).
 
 ### Chrome DevTools capability -> Aside repl pattern
 
@@ -240,37 +240,37 @@ Each DevTools capability with its Aside repl pattern and its evidence status on 
 |---|---|---|---|
 | Raw CDP domain access | none. Playwright-style API only | none | **gap: no CDP** |
 
-See [devtools-parity.md](devtools-parity.md#chrome-devtools-capability---aside-repl-pattern)
+See [features--devtools-parity.md](features--devtools-parity.md#chrome-devtools-capability---aside-repl-pattern)
 
 ### DOM Inspection and JS Evaluation
 
 Chrome-DevTools DOM-panel and console-eval parity through the aside repl on Aside 2.26.1206.512: the recorded snapshot(page) object with tree, refs and diff, the reading order from repl-api, ref ids as locator ids and page.evaluate read back through page.console.logs(). Aside has no typed aside dom subcommand.
 
-See [devtools-parity.md](devtools-parity.md#dom-inspection-and-js-evaluation)
+See [features--devtools-parity.md](features--devtools-parity.md#dom-inspection-and-js-evaluation)
 
 ### Screenshots, Element Captures, and PDF
 
 Chrome-DevTools visual-capture parity through the aside repl: page.screenshot and page.pdf as recorded on build 2.26.1206.512, the artifact bytes as the only proof, the option parity that is not yet run and annotatedScreenshot as the Aside-native visual check.
 
-See [devtools-parity.md](devtools-parity.md#screenshots-element-captures-and-pdf)
+See [features--devtools-parity.md](features--devtools-parity.md#screenshots-element-captures-and-pdf)
 
 ### Console and Network Capture
 
 Chrome-DevTools Console and Network panel parity in the aside repl on Aside 2.26.1206.512. page.console.logs() returns console lines and page.on('console') throws. page.on('request') and page.on('response') deliver network events. There is no native HAR export, so a script assembles its own JSON.
 
-See [devtools-parity.md](devtools-parity.md#console-and-network-capture)
+See [features--devtools-parity.md](features--devtools-parity.md#console-and-network-capture)
 
 ### Cookies and Web Storage
 
 Chrome-DevTools Application-panel parity through the aside repl on Aside 2.26.1206.512. Page-visible cookie names and localStorage/sessionStorage keys through page.evaluate, values redacted. page.context is undefined on 2.26.1206.512, so context cookies stay a gap.
 
-See [devtools-parity.md](devtools-parity.md#cookies-and-web-storage)
+See [features--devtools-parity.md](features--devtools-parity.md#cookies-and-web-storage)
 
 ### Performance Timing and Web Vitals
 
 Chrome-DevTools Performance parity through the aside repl with page.evaluate over the Performance API: navigation timing, resource entries and paint metrics. The Lighthouse gap stays. Aside has no built-in Lighthouse audit, no trace recorder and no raw CDP, so a Lighthouse-parity run needs external tooling.
 
-See [devtools-parity.md](devtools-parity.md#performance-timing-and-web-vitals)
+See [features--devtools-parity.md](features--devtools-parity.md#performance-timing-and-web-vitals)
 
 ## MEMORY
 
@@ -345,8 +345,8 @@ Evidence. The `tools/list` inventory of both servers was recorded on 2.26.1206.5
 
 #### Related
 
-- [Mcp](install-and-mcp.md#mcp) covers the default `aside mcp` server and Code Mode registration
-- [Task](repl-and-task.md#task) covers `aside exec --agent other --title "<short task name>"`, the lane to use when the user wants Aside to remember something
+- [Mcp](features--install-and-mcp.md#mcp) covers the default `aside mcp` server and Code Mode registration
+- [Task](features--repl-and-task.md#task) covers `aside exec --agent other --title "<short task name>"`, the lane to use when the user wants Aside to remember something
 - [Troubleshoot](#troubleshoot-1) covers signed-out and transport failure recovery
 
 ## HEADLESS
@@ -404,8 +404,8 @@ The copy has no Aside memory, history, session control or Vault autofill, so a t
 
 #### Related
 
-- [Sub-profiles](repl-and-task.md#sub-profiles) covers a second account of one site inside the visible app
-- [Mcp](install-and-mcp.md#mcp) covers the registered `aside` manual, which works in the visible app
+- [Sub-profiles](features--repl-and-task.md#sub-profiles) covers a second account of one site inside the visible app
+- [Mcp](features--install-and-mcp.md#mcp) covers the registered `aside` manual, which works in the visible app
 
 ## 10. CAPABILITY COUNT SUMMARY
 
@@ -413,10 +413,10 @@ Each area lists its features. The DevTools-parity family holds six features that
 
 | Section | Area | Capabilities | Feature(s) |
 |---|---|---|---|
-| 2 | Task | 6 | [Task](repl-and-task.md#task), [Session control](repl-and-task.md#session-control), [Remote hosts](repl-and-task.md#remote-hosts) |
-| 3 | Repl | 4 | [Repl](repl-and-task.md#repl), [Site skills](repl-and-task.md#site-skills), [Sub-profiles](repl-and-task.md#sub-profiles) |
-| 4 | Mcp | 3 | [Mcp](install-and-mcp.md#mcp) |
-| 5 | Install | 4 | [Install](install-and-mcp.md#install), [Settings and update](install-and-mcp.md#settings-and-update) |
+| 2 | Task | 6 | [Task](features--repl-and-task.md#task), [Session control](features--repl-and-task.md#session-control), [Remote hosts](features--repl-and-task.md#remote-hosts) |
+| 3 | Repl | 4 | [Repl](features--repl-and-task.md#repl), [Site skills](features--repl-and-task.md#site-skills), [Sub-profiles](features--repl-and-task.md#sub-profiles) |
+| 4 | Mcp | 3 | [Mcp](features--install-and-mcp.md#mcp) |
+| 5 | Install | 4 | [Install](features--install-and-mcp.md#install), [Settings and update](features--install-and-mcp.md#settings-and-update) |
 | 6 | Troubleshoot | 2 | [Troubleshoot](#troubleshoot-1) |
 | 7 | DevTools Parity | 6 | `devtools-parity/` (6 leaves) |
 | 8 | Memory | 3 | [Memory and history](#memory-and-history) |

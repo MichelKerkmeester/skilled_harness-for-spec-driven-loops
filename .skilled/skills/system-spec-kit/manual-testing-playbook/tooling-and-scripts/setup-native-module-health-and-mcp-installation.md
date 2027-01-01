@@ -1,7 +1,7 @@
 ---
 title: "243 -- Setup, Native Module Health, and MCP Installation"
 description: "This scenario validates setup and native module health for `243`. It focuses on confirming prerequisite checks, native-module diagnostics, and marker recording."
-version: 1.6.6.0
+version: 1.6.7.0
 id: tooling-and-scripts-setup-native-module-health-and-mcp-installation
 expected_workflow_mode: UNKNOWN
 expected_leaf_resources: []
@@ -98,7 +98,7 @@ Inspect `runtime/cli/setup/check-prerequisites.sh`, `check-native-modules.sh`, `
 
 ## 4. SOURCE FILES
 - Root playbook: [manual-testing-playbook.md](../../manual-testing-playbook/manual-testing-playbook.md)
-- Feature catalog: [Setup, native module health and prerequisite validation](../../references/feature-catalog/runtime-services.md#setup-native-module-health-and-prerequisite-validation)
+- Feature catalog: [Setup, native module health and prerequisite validation](../../references/feature-catalog/features--runtime-services.md#setup-native-module-health-and-prerequisite-validation)
 
 Provenance: manual only - SPECIFY_FEATURE=<track>/<packet> bash .skilled/skills/system-spec-kit/runtime/cli/setup/check-prerequisites.sh --json --validate
 

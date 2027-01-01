@@ -1,7 +1,7 @@
 ---
 title: "ASD-028 -- Sub-profile for a second account"
 description: "This scenario validates the Sub-profile calls for `ASD-028` in one aside REPL evaluation: create a Sub-profile, open example.com inside it, list it and remove it again."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # ASD-028 -- Sub-profile for a second account
@@ -86,7 +86,7 @@ The REPL transcript and the printed JSON. Record the three fields and the exit c
 
 | File | Role |
 |---|---|
-| `.skilled/skills/mcp-browser-use/mcp-aside-devtools/references/feature-catalog/repl-and-task.md#sub-profiles` | The Sub-profile capability, its limits and its evidence status |
+| `.skilled/skills/mcp-browser-use/mcp-aside-devtools/references/feature-catalog/features--repl-and-task.md#sub-profiles` | The Sub-profile capability, its limits and its evidence status |
 | `.skilled/skills/mcp-browser-use/mcp-aside-devtools/references/repl-api.md` | The `subProfiles` calls and the note that none was run |
 | `.skilled/skills/mcp-browser-use/mcp-aside-devtools/references/troubleshooting.md` | The SUBPROFILE_BLOCKED recovery row |
 

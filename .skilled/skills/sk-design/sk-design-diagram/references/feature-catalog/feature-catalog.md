@@ -2,7 +2,7 @@
 title: "sk-design-diagram: Feature Catalog"
 description: "Unified reference combining the complete feature inventory and current-reality reference for the sk-design-diagram workflow packet in the sk-design hub."
 last_updated: "2026-08-12"
-version: 1.2.4.0
+version: 1.2.5.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -28,28 +28,28 @@ Use this catalog as the canonical inventory for the live `sk-design-diagram` fea
 Classifies each request into one of five intents (GENERATE, IMPORT, EXPORT, ASCII_MARKDOWN or STYLE), resolves the output format, then selects one of the 27 supported diagram types and loads the matching `references/types/type-*.md` convention before drawing.
 The router scores request vocabulary (`diagram`, `architecture`, `sequence`, `drawio`, `mermaid`, `export`, `png`, plus the ascii-markdown and customize wording) with an ambiguity delta of 1, guards every resource path, and loads `references/foundations/style-guide.md` always plus the conditional type/import/export references, the `ascii-format` pattern set and `references/foundations/onboarding.md`; the 27-type selection guide maps components-and-connections to Architecture, decision logic to Flowchart, time-ordered messages to Sequence, and so on.
 
-See [generation-and-commands.md](generation-and-commands.md#type-selection-and-routing)
+See [features--generation-and-commands.md](features--generation-and-commands.md#type-selection-and-routing)
 
 ### Editorial style and connectors
 
 The shared editorial design system every diagram draws against: semantic color and typography tokens, the 4px grid, the complexity budget, and the five non-negotiable connector rules.
 Tokens live in `references/foundations/style-guide.md` (paper, ink, muted, accent, link) with a light-dark inversion rule and a separate terminal skin; every coordinate, size, and gap must be divisible by 4; the per-diagram budget is 9 nodes, 12 arrows, 2 focal elements, and 2 callouts; connectors must use rounded orthogonal elbows, masked arrow labels with a 6-10px gap, fanned attach points, and no overlapping strokes.
 
-See [generation-and-commands.md](generation-and-commands.md#editorial-style-and-connectors)
+See [features--generation-and-commands.md](features--generation-and-commands.md#editorial-style-and-connectors)
 
 ### Onboarding flow
 
 The style-guide gate before the first diagram in a project, plus agent-mediated skin extraction from a website URL, an installed skill, or a local folder that rewrites `style-guide.md`.
 The gate fires only when the `accent` token is still the shipped default and offers five options (URL, skill, folder, manual tokens, default); onboarding reads the source, extracts colors and fonts, maps them to semantic roles, runs contrast checks, proposes a diff, and writes only after approval; `references/foundations/onboarding.md` documents the full flow.
 
-See [generation-and-commands.md](generation-and-commands.md#onboarding-flow)
+See [features--generation-and-commands.md](features--generation-and-commands.md#onboarding-flow)
 
 ### Primitive variants
 
 Four on-demand primitives loaded only on explicit request: annotation callouts, the sketchy filter, the terminal skin, and the monochrome icon library.
 Annotation callouts are italic serif asides with a dashed Bézier leader and landing dot, max 2 per diagram; the sketchy filter wobbles shapes but never text; the terminal skin is a fixed monospace one-accent register with macOS-style titlebar dots and a `$` prompt; icons are monochrome 24×24 `currentColor` glyphs with license attribution, browsable in `assets/style-reference/harness-diagram/icons.html`.
 
-See [generation-and-commands.md](generation-and-commands.md#primitive-variants)
+See [features--generation-and-commands.md](features--generation-and-commands.md#primitive-variants)
 
 ## IMPORT AND EXPORT
 
@@ -58,21 +58,21 @@ See [generation-and-commands.md](generation-and-commands.md#primitive-variants)
 Redraws a `.drawio` source (raw XML, deflate+base64, or PNG/SVG-embedded mxfile) into an editorial diagram via the `drawio_extract.py` intermediate representation, at a chosen format, size, detail level, and audience.
 The extractor never reads the source as a document — it decodes it into a digest of nodes, edges, hubs, containers, cycle detection, and budget flags; the agent sets the four dials, picks a target type, redraws from scratch (discarding source coordinates, colors, and shape quirks), and reports a fidelity ledger; `faithful` is the one documented complexity-budget exemption, zoned above 9 nodes and split into overview + detail above 24.
 
-See [import-export.md](import-export.md#drawio-import)
+See [features--import-export.md](features--import-export.md#drawio-import)
 
 ### Mermaid import
 
 Redraws a `.mmd`, `.mermaid`, or fenced Mermaid block into an editorial diagram via the `mermaid_extract.py` intermediate representation, without copying the renderer layout or theme.
 The extractor parses flowchart/graph, sequenceDiagram, stateDiagram-v2, and erDiagram with a strict trust boundary (it never evaluates, renders, fetches, or executes Mermaid content), discards init themes, classes, and click targets, and reports unsupported kinds verbatim; the redraw keeps source meaning plus the fidelity ledger and never inherits Mermaid's automatic spacing or routing.
 
-See [import-export.md](import-export.md#mermaid-import)
+See [features--import-export.md](features--import-export.md#mermaid-import)
 
 ### Export guidance
 
 Manual, diagram-only export of a generated diagram HTML file to a portable `.svg` and/or `.png` beside it, following `references/import-export/export.md`.
 Both formats deliver only the `<svg>` node; SVG preserves the prefixed accessible title/desc and merges the font `@import`; PNG renders the original HTML and screenshots the svg element's bounding box at `viewBox × device_scale_factor` with a transparent background, requiring a local Playwright install; export never runs unprompted and never modifies the source HTML.
 
-See [import-export.md](import-export.md#export-guidance)
+See [features--import-export.md](features--import-export.md#export-guidance)
 
 ## COMMAND AND HUB INTEGRATION
 
@@ -81,11 +81,11 @@ See [import-export.md](import-export.md#export-guidance)
 The `/design:diagram` router — a thin router that loads a presentation contract, resolves `:auto` or `:confirm` mode, and executes the bound workflow YAML.
 The router reads `diagram-presentation.txt`, runs Phase 0 verification and setup resolution, binds `diagram-auto.yaml` for `:auto` or `diagram-confirm.yaml` for `:confirm` (and for an omitted mode), and executes the chosen workflow step by step; user-facing wording lives only in the presentation contract and is never invented by the router.
 
-See [generation-and-commands.md](generation-and-commands.md#create-diagram-command)
+See [features--generation-and-commands.md](features--generation-and-commands.md#create-diagram-command)
 
 ### Hub registration
 
 The packet's registration in the `sk-design` hub: `workflowMode`, command, and aliases in `mode-registry.json`, router signals in `hub-router.json`, leaves in `leaf-manifest.json`, command metadata, and the no-packet-local-`graph-metadata.json` invariant.
 `sk-design-diagram` is registered with command `/design:diagram` and 27 aliases including `drawio`, `mermaid diagram`, `redraw diagram`, `export diagram`, and the merged `sk-create-flowchart` ASCII/markdown vocabulary (`flowchart`, `decision tree`, `swimlane`, etc.); `hub-router.json` routes the `create-diagram-aliases` class at weight 3 to this packet's SKILL.md; the packet root carries no packet-local advisor metadata (advisor identity lives at the `sk-design` hub root); `validate_skill_package.py` is the packaging gate.
 
-See [generation-and-commands.md](generation-and-commands.md#hub-registration)
+See [features--generation-and-commands.md](features--generation-and-commands.md#hub-registration)

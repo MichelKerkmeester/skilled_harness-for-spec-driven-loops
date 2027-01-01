@@ -6,7 +6,7 @@ trigger_phrases:
   - "system-skilled-advisor routing"
 importance_tier: normal
 contextType: general
-version: 1.0.11.0
+version: 1.0.12.0
 router_state: active
 skill_pointer: SKILL.md
 ---
@@ -54,11 +54,11 @@ Selection draws from:
 - **DB_PATH** — fires on "database path policy", "sqlite path", "db path"; loads `references/config/db-path-policy.md`.
 - **HOOK** — fires on "skill advisor hook", "prompt-time hook", "pi prompt advisor", "prompt-time brief", "advisor skipped my prompt", "advisor skip my prompt", "userpromptsubmit", "opencode plugin bridge", "goal opencode plugin"; loads `hooks/skill-advisor-hook.md`.
 - **DECISIONS** — fires on "deferred decision", "tier d", "deprecation banner"; loads `references/decisions/deferred-decisions.md`.
-- **RECOMMEND** — fires on "advisor_recommend", "recommend happy path"; loads `references/feature-catalog/advisor-recommend.md`.
-- **STATUS** — fires on "advisor_status", "status transition", "status and rebuild"; loads `references/feature-catalog/cli-surface.md`.
-- **REBUILD** — fires on "advisor_rebuild", "rebuild from source"; loads `references/feature-catalog/cli-surface.md`.
-- **VALIDATE_TOOL** — fires on "advisor_validate"; loads `references/feature-catalog/cli-surface.md`.
-- **CLI** — fires on "skill-advisor cli", "daemon-backed cli", "cli fallback"; loads `references/feature-catalog/cli-surface.md`.
+- **RECOMMEND** — fires on "advisor_recommend", "recommend happy path"; loads `references/feature-catalog/features--advisor-recommend.md`.
+- **STATUS** — fires on "advisor_status", "status transition", "status and rebuild"; loads `references/feature-catalog/features--cli-surface.md`.
+- **REBUILD** — fires on "advisor_rebuild", "rebuild from source"; loads `references/feature-catalog/features--cli-surface.md`.
+- **VALIDATE_TOOL** — fires on "advisor_validate"; loads `references/feature-catalog/features--cli-surface.md`.
+- **CLI** — fires on "skill-advisor cli", "daemon-backed cli", "cli fallback"; loads `references/feature-catalog/features--cli-surface.md`.
 
 ---
 
@@ -215,11 +215,11 @@ RESOURCE_MAP = {
     "DB_PATH": ["references/config/db-path-policy.md"],
     "HOOK": ["hooks/skill-advisor-hook.md"],
     "DECISIONS": ["references/decisions/deferred-decisions.md"],
-    "RECOMMEND": ["references/feature-catalog/advisor-recommend.md"],
-    "STATUS": ["references/feature-catalog/cli-surface.md"],
-    "REBUILD": ["references/feature-catalog/cli-surface.md"],
-    "VALIDATE_TOOL": ["references/feature-catalog/cli-surface.md"],
-    "CLI": ["references/feature-catalog/cli-surface.md"],
+    "RECOMMEND": ["references/feature-catalog/features--advisor-recommend.md"],
+    "STATUS": ["references/feature-catalog/features--cli-surface.md"],
+    "REBUILD": ["references/feature-catalog/features--cli-surface.md"],
+    "VALIDATE_TOOL": ["references/feature-catalog/features--cli-surface.md"],
+    "CLI": ["references/feature-catalog/features--cli-surface.md"],
 }
 
 UNKNOWN_FALLBACK_CHECKLIST = [

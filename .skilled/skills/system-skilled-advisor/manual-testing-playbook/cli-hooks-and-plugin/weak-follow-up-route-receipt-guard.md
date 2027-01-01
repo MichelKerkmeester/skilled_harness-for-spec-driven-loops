@@ -6,7 +6,7 @@ trigger_phrases:
   - "weak follow-up route receipt"
   - "route-receipt guard"
   - "session route receipt"
-version: 1.0.3.0
+version: 1.0.4.0
 id: CL-011
 category: cli_hooks_and_plugin
 stage: routing
@@ -128,7 +128,7 @@ Keep the three JSON responses, their stderr files, the copied route-receipt JSON
 
 ## 4. SOURCE FILES
 
-- Feature [Weak Follow-Up Route-Receipt Guard](../../references/feature-catalog/hooks-lifecycle-and-python.md#weak-follow-up-route-receipt-guard).
+- Feature [Weak Follow-Up Route-Receipt Guard](../../references/feature-catalog/features--hooks-lifecycle-and-python.md#weak-follow-up-route-receipt-guard).
 - `.skilled/skills/system-skilled-advisor/hooks/lib/route-receipt.ts`
 - `.skilled/skills/system-skilled-advisor/hooks/claude/user-prompt-submit.ts`
 - `.skilled/skills/system-skilled-advisor/runtime/tests/hooks/route-receipt.vitest.ts`

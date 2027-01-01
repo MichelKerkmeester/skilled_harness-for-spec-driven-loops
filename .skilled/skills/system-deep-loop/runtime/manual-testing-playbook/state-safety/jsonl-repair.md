@@ -1,7 +1,7 @@
 ---
 title: "DLR-007 -- JSONL repair"
 description: "Manual validation scenario for JSONL repair in the runtime/ skill."
-version: 1.4.2.0
+version: 1.4.3.0
 ---
 
 # DLR-007 -- JSONL repair
@@ -36,7 +36,7 @@ Deep loops mutate long-lived packet state across iterations. The state-safety pr
 
 - Working directory is repository root.
 - `runtime/` source tree is present.
-- Feature catalog entry exists at `references/feature-catalog/state-and-lifecycle.md#jsonl-repair`.
+- Feature catalog entry exists at `references/feature-catalog/features--state-and-lifecycle.md#jsonl-repair`.
 
 ### Prompt
 
@@ -117,7 +117,7 @@ JSONL repair matches the documented current reality, the source anchors are accu
 
 - Group: State safety
 - Playbook ID: DLR-007
-- Feature catalog entry: `references/feature-catalog/state-and-lifecycle.md#jsonl-repair`
+- Feature catalog entry: `references/feature-catalog/features--state-and-lifecycle.md#jsonl-repair`
 - Scenario file path: `manual-testing-playbook/state-safety/jsonl-repair.md`
 - Canonical root source: `manual-testing-playbook/manual-testing-playbook.md`
 - Expected verdict mode: GREEN when current tests and source anchors agree

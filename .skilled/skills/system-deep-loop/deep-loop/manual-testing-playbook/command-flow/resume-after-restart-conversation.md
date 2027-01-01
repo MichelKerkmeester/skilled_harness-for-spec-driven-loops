@@ -1,7 +1,7 @@
 ---
 title: "DLM-012 -- Restart resumes the recorded loop"
 description: "This scenario validates that a restarted session resumes a recorded loop with next, reports its started unit as in flight, finishes it through record --run and keeps the approved contract pinned."
-version: 1.2.3.0
+version: 1.2.4.0
 ---
 
 # DLM-012 -- Restart resumes the recorded loop
@@ -155,7 +155,7 @@ Review the runtime's `result.json`, `checkpoints.tsv`, the first two turns' `sta
 | File | Role |
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page, review protocol and orchestration guide |
-| [Loop Mode (/deep:loop)](../../../references/feature-catalog/mode-classification.md#loop-mode-deeploop) | Hub feature-catalog entry for the loop mode |
+| [Loop Mode (/deep:loop)](../../../references/feature-catalog/features.md#loop-mode-deeploop) | Hub feature-catalog entry for the loop mode |
 
 ### Implementation And Test Anchors
 

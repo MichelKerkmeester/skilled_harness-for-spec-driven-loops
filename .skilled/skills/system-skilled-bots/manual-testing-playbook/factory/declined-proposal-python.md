@@ -1,7 +1,7 @@
 ---
 title: "BOT-204 -- A declined factory proposal in a Python checkout writes nothing"
 description: "This scenario proves that `bots setup factory` proposes settings for a Python checkout, shows them whole and writes nothing when the operator answers no."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # BOT-204 -- A declined factory proposal in a Python checkout writes nothing
@@ -106,7 +106,7 @@ Record the printed settings, the last result line, the exit and the absence chec
 | File | Role |
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
-| [Software factory](../../references/feature-catalog/software-factory.md#software-factory) | Catalog behavior for the software factory |
+| [Software factory](../../references/feature-catalog/features--software-factory.md#software-factory) | Catalog behavior for the software factory |
 
 ### Implementation And Test Anchors
 

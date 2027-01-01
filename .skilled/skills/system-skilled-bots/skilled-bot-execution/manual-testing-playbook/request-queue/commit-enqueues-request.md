@@ -1,7 +1,7 @@
 ---
 title: "BOT-025 -- A commit in an opted-in repository queues one request and never runs a bot"
 description: "This scenario validates the post-commit enqueue leg for `BOT-025`. It focuses on one request per commit for a git-hook bot, and on a commit inside a bot run or with the leg switched off queuing nothing."
-version: 1.0.7.0
+version: 1.0.8.0
 ---
 
 # BOT-025 -- A commit in an opted-in repository queues one request and never runs a bot
@@ -147,7 +147,7 @@ Every command's output with its exit, both inbox counts, the two `grep` lines wi
 | `.skilled/skills/system-skilled-bots/backend/lib/request-queue.ts` | Finds git-hook bots and enqueues one request each |
 | `.skilled/skills/system-skilled-bots/backend/lib/request-record.ts` | The `git-commit` source and its key |
 | `.skilled/skills/system-skilled-bots/backend/tests/post-commit-leg.test.sh` | Automated coverage of the same leg |
-| [Commit-triggered requests](../../references/feature-catalog/requests-and-skills.md#commit-triggered-requests) | Feature catalog entry |
+| [Commit-triggered requests](../../references/feature-catalog/features--requests-and-skills.md#commit-triggered-requests) | Feature catalog entry |
 
 ---
 

@@ -1,7 +1,7 @@
 ---
 title: "483 -- Level 1 packet authored from the card"
 description: "This scenario validates that a cli-pi DeepSeek V4.1 Flash max worker can scaffold and fill a Level 1 packet from the authoring card alone, with strict validation passing and no token left."
-version: 1.0.7.0
+version: 1.0.8.0
 id: template-authoring-level-1-packet-authored-from-card
 ---
 
@@ -146,7 +146,7 @@ An `escaped=` count above zero means the worker wrote outside its track, so reco
 ## 4. SOURCE FILES
 
 - Root playbook: [manual-testing-playbook.md](../manual-testing-playbook.md)
-- Feature catalog: [Spec authoring card](../../references/feature-catalog/templates-and-frontmatter.md#spec-authoring-card)
+- Feature catalog: [Spec authoring card](../../references/feature-catalog/features--templates-and-frontmatter.md#spec-authoring-card)
 - Implementation: [spec-authoring-card.md](../../references/workflows/spec-authoring-card.md)
 
 Provenance: manual only - cli-pi DeepSeek V4.1 Flash max run on opencode-go

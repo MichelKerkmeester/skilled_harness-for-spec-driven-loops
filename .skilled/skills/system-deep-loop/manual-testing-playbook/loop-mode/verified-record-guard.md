@@ -7,7 +7,7 @@ description: "Verify record refuses verified status without --verify-cmd and --e
 expected_intent: loop
 expected_workflow_mode: loop
 expected_leaf_resources: []
-version: "1.0.2.0"
+version: "1.0.3.0"
 ---
 
 # LM-003: Verified Record Guard
@@ -124,7 +124,7 @@ printf 'state_unchanged_after_missing_exit=yes\n'
 - `.skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs`
 - `.skilled/skills/system-deep-loop/deep-loop/scripts/tests/loop.test.cjs`
 - [manual-testing-playbook.md](../manual-testing-playbook.md) - package-level operator guidance.
-- [Loop Mode (/deep:loop)](../../references/feature-catalog/mode-classification.md#loop-mode-deeploop) - catalog entry for the contract and runner.
+- [Loop Mode (/deep:loop)](../../references/feature-catalog/features.md#loop-mode-deeploop) - catalog entry for the contract and runner.
 
 ---
 

@@ -6,7 +6,7 @@ trigger_phrases:
   - "session-handover-claude"
   - "skilled-loop handoff"
   - "Claude context nudge"
-version: 1.0.42.0
+version: 1.0.43.0
 id: session-handover-claude
 expected_workflow_mode: UNKNOWN
 expected_leaf_resources: []
@@ -1011,7 +1011,7 @@ Capture each command exit code. Save the tmux pane, handoff note path and status
 | File | Role |
 |---|---|
 | .skilled/skills/system-spec-kit/manual-testing-playbook/manual-testing-playbook.md | Root playbook directory and scenario index. |
-| ../../references/feature-catalog/session-handover.md | Feature catalog entry for the Claude handoff behavior. |
+| ../../references/feature-catalog/features--session-handover.md | Feature catalog entry for the Claude handoff behavior. |
 
 ### Implementation And Test Anchors
 

@@ -1,7 +1,7 @@
 ---
 title: "DR-062 -- Per-iteration lineage context refresh"
 description: "Verify that each completed iteration is persisted lineage-locally and refreshed into the next prompt context."
-version: 1.14.3.0
+version: 1.14.4.0
 ---
 
 # DR-062 -- Per-iteration lineage context refresh
@@ -65,7 +65,7 @@ Privilege the workflow for live ordering and the unit test for required step seq
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page, integrated review protocol, and scenario summary |
-| `../../references/feature-catalog/loop-lifecycle.md#per-iteration-lineage-context-refresh` | Matching feature catalog entry |
+| `../../references/feature-catalog/features--loop-lifecycle.md#per-iteration-lineage-context-refresh` | Matching feature catalog entry |
 
 ### IMPLEMENTATION AND RUNTIME ANCHORS
 
@@ -82,4 +82,4 @@ Privilege the workflow for live ordering and the unit test for required step seq
 - Playbook ID: DR-062
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `synthesis-save-and-guardrails/per-iteration-memory-upsert.md`
-- Feature catalog: `references/feature-catalog/loop-lifecycle.md#per-iteration-lineage-context-refresh`
+- Feature catalog: `references/feature-catalog/features--loop-lifecycle.md#per-iteration-lineage-context-refresh`

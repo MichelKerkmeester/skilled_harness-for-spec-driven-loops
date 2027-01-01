@@ -1,7 +1,7 @@
 ---
 title: "M-010 -- Runtime Lineage Naming Parity"
 description: "This snippet preserves the canonical memory/spec-kit operator workflow for `M-010`."
-version: 1.6.2.0
+version: 1.6.3.0
 id: tooling-and-scripts-runtime-lineage-naming-parity
 expected_workflow_mode: UNKNOWN
 expected_leaf_resources: []
@@ -57,7 +57,7 @@ any mismatch or `research/research.md` hit; collect diff output and identify div
 
 ## 4. SOURCE FILES
 - Root playbook: [manual-testing-playbook.md](../../manual-testing-playbook/manual-testing-playbook.md)
-- Feature catalog: [Source-dist alignment enforcement](../../references/feature-catalog/code-guards.md#source-dist-alignment-enforcement)
+- Feature catalog: [Source-dist alignment enforcement](../../references/feature-catalog/features--code-guards.md#source-dist-alignment-enforcement)
 
 Provenance: manual only - run the scenario prompt: Validate Runtime Lineage Naming Parity against the documented validation surface and report cited pass/fail evidence.
 

@@ -1,7 +1,7 @@
 ---
 title: "454 -- Goal OpenCode plugin active-goal injection and status"
 description: "Manual scenario validating the local /goal-opencode OpenCode plugin, active-goal injection preview, prompt metadata, and restart boundary."
-version: 1.8.4.0
+version: 1.8.5.0
 id: ux-hooks-goal-opencode-plugin
 expected_workflow_mode: system-spec-kit
 expected_leaf_resources:
@@ -189,7 +189,7 @@ Confirm OpenCode was restarted -> inspect `.opencode/plugins/opencode-goal.js` p
 ## 4. SOURCE FILES
 
 - Root playbook: [manual-testing-playbook.md](../../manual-testing-playbook/manual-testing-playbook.md)
-- Feature catalog: [Goal OpenCode plugin](../../references/feature-catalog/ux-hooks.md#goal-opencode-plugin)
+- Feature catalog: [Goal OpenCode plugin](../../references/feature-catalog/features--ux-hooks.md#goal-opencode-plugin)
 - Operator reference: [goal-plugin.md](../../../../hooks/goal/goal-plugin.md)
 - Source file: `.opencode/plugins/opencode-goal.js`
 - Command file: `.opencode/commands/goal-opencode.md`

@@ -1,7 +1,7 @@
 ---
 title: "MCP-M019 -- First-Use Readiness Check"
 description: "This scenario validates First-Use Readiness Check for `MCP-M019`. Objective: Verify the readiness check finds a missing ClickUp approval or browser login, asks for it, rechecks and only then writes."
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # MCP-M019 -- First-Use Readiness Check
@@ -55,7 +55,7 @@ Each Code Mode step runs inside an async function passed to `mcp__code_mode__cal
 | File | Role |
 |------|------|
 | [`manual-testing-playbook.md`](../../manual-testing-playbook/manual-testing-playbook.md) | Root directory and scenario summary |
-| [clickup_create_document_page](../../references/feature-catalog/mcp-docs-and-files.md#clickup_create_document_page) | Feature catalog source |
+| [clickup_create_document_page](../../references/feature-catalog/features--mcp-docs-and-files.md#clickup_create_document_page) | Feature catalog source |
 
 ### Implementation And Test Anchors
 

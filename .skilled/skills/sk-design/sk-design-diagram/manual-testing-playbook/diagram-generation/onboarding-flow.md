@@ -2,7 +2,7 @@
 title: "DIA-003 -- Onboarding flow"
 description: "This scenario validates the style-guide gate and onboarding approval behavior in Claude Code for `DIA-003`. It focuses on preserving the shipped guide after a decline and applying only approved token changes."
 stage: routing
-version: 1.0.6.0
+version: 1.0.7.0
 ---
 
 # DIA-003 -- Onboarding flow
@@ -247,7 +247,7 @@ Capture Claude Code's `setup.log`, the gate, source and approval questions, the 
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root directory page and scenario summary |
-| [Onboarding flow](../../references/feature-catalog/generation-and-commands.md#onboarding-flow) | Feature-catalog source describing the onboarding contract |
+| [Onboarding flow](../../references/feature-catalog/features--generation-and-commands.md#onboarding-flow) | Feature-catalog source describing the onboarding contract |
 
 ### Implementation And Test Anchors
 

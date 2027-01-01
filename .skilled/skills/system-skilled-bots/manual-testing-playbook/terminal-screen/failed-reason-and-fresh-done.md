@@ -1,7 +1,7 @@
 ---
 title: "BOT-124 -- A failed row names its reason, and a new run renews the done row"
 description: "This scenario proves that a failed row draws the reason its run recorded behind its status word on the main row, and that a new run of a finished bot shows its age anew at the right edge of the done row."
-version: 1.0.15.0
+version: 1.0.16.0
 ---
 
 # BOT-124 -- A failed row names its reason, and a new run renews the done row
@@ -146,7 +146,7 @@ Copy the bots list at each turn, the styled `capture-pane -e -p` of `pb-fail`'s 
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `terminal-screen/failed-reason-and-fresh-done.md` | Canonical per-feature execution contract |
-| [Terminal screen](../../references/feature-catalog/terminal-screen.md#terminal-screen) | Feature-catalog source describing the implementation contract |
+| [Terminal screen](../../references/feature-catalog/features--terminal-screen.md#terminal-screen) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

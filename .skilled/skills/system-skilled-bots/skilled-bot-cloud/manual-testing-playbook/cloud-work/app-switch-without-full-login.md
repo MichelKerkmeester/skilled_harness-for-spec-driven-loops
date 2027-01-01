@@ -1,7 +1,7 @@
 ---
 title: "BOT-235 -- App switch is refused without a full login"
 description: "This scenario validates the app switch login check for `BOT-235`. It focuses on app on being refused when the server login is a setup token and not a full login."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # BOT-235 -- App switch is refused without a full login
@@ -124,7 +124,7 @@ The full block output with every `exit=` line. The refusal line with exit 1. Bot
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `cloud-work/app-switch-without-full-login.md` | Canonical per-feature execution contract |
-| [Claude app switch](../../references/feature-catalog/cloud.md#claude-app-switch) | Claude app switch catalog entry |
+| [Claude app switch](../../references/feature-catalog/features.md#claude-app-switch) | Claude app switch catalog entry |
 
 ### Implementation And Test Anchors
 

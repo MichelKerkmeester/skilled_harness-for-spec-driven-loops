@@ -1,7 +1,7 @@
 ---
 title: "BOT-130 -- The command menu stops a run, a working row says what it is doing, and waits elsewhere are counted"
 description: "This scenario proves that the command menu offers stop with its confirm line and sends bots stop, that a run at work draws what it is doing where the activity read names progress, and that open items in another identity on the same state root draw in the bots list as a flat row with its identity and its question count."
-version: 1.2.12.0
+version: 1.2.13.0
 ---
 
 # BOT-130 -- The command menu stops a run, a working row says what it is doing, and waits elsewhere are counted
@@ -146,7 +146,7 @@ Copy the working row, the page's working line, the elsewhere row, the menu rows,
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `terminal-screen/run-progress-elsewhere-and-stop.md` | Canonical per-feature execution contract |
-| [Terminal screen](../../references/feature-catalog/terminal-screen.md#terminal-screen) | Feature-catalog source describing the implementation contract |
+| [Terminal screen](../../references/feature-catalog/features--terminal-screen.md#terminal-screen) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

@@ -1,7 +1,7 @@
 ---
 title: "MCP-M015 -- Create Document (CRITICAL PATH)"
 description: "This scenario validates Create Document (CRITICAL PATH) for `MCP-M015`. Objective: Verify `clickup_create_document` creates a document in LIST_ID and returns its ID."
-version: 1.1.2.0
+version: 1.1.3.0
 ---
 
 # MCP-M015 -- Create Document (CRITICAL PATH)
@@ -53,7 +53,7 @@ Each Code Mode step runs inside an async function passed to `mcp__code_mode__cal
 | File | Role |
 |------|------|
 | [`manual-testing-playbook.md`](../../manual-testing-playbook/manual-testing-playbook.md) | Root directory and scenario summary |
-| [clickup_create_document](../../references/feature-catalog/mcp-lists-and-folders.md#clickup_create_document) | Feature catalog source |
+| [clickup_create_document](../../references/feature-catalog/features--mcp-lists-and-folders.md#clickup_create_document) | Feature catalog source |
 
 ### Implementation And Test Anchors
 

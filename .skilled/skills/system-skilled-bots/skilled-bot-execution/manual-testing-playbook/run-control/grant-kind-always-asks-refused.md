@@ -1,7 +1,7 @@
 ---
 title: BOT-358 -- A grant for a kind that always asks is refused
 description: This scenario validates run control for `BOT-358`. It focuses on the refusal `grant-kind-always-asks` when an answer tries to stand a grant for a kind that always asks, here `pay`, while the same answer with `--scope once` is accepted and enqueues its resume request.
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # BOT-358 -- A grant for a kind that always asks is refused
@@ -120,7 +120,7 @@ The refusal line `bots: grant-kind-always-asks: pay` with `exit=4`, the unchange
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `run-control/grant-kind-always-asks-refused.md` | Canonical per-feature execution contract |
-| [Needs-you answer](../../references/feature-catalog/needs-you-and-vault.md#needs-you-answer) | Feature-catalog source describing the answer and its grants |
+| [Needs-you answer](../../references/feature-catalog/features--needs-you-and-vault.md#needs-you-answer) | Feature-catalog source describing the answer and its grants |
 
 ### Implementation And Test Anchors
 

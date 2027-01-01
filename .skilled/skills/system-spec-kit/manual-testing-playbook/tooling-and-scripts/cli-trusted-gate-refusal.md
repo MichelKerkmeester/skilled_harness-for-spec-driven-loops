@@ -1,7 +1,7 @@
 ---
 title: "431 -- skill-advisor CLI Trusted-Gate Refusal"
 description: "Manual check that the skill-advisor CLI fail-closed trusted-mutation gate refuses untrusted mutation commands with exit 64 before any daemon contact, and that --trusted / SYSTEM_SKILLED_ADVISOR_CLI_TRUSTED grant passage."
-version: 1.6.4.0
+version: 1.6.5.0
 id: tooling-and-scripts-cli-trusted-gate-refusal
 expected_workflow_mode: UNKNOWN
 expected_leaf_resources: []
@@ -124,7 +124,7 @@ An untrusted mutation reaching IPC means `assertTrustedForMutation` lost a tool 
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| `../../../system-skilled-advisor/references/feature-catalog/cli-surface.md` | Feature-catalog source for the skill-advisor CLI |
+| `../../../system-skilled-advisor/references/feature-catalog/features--cli-surface.md` | Feature-catalog source for the skill-advisor CLI |
 
 ### Implementation And Test Anchors
 

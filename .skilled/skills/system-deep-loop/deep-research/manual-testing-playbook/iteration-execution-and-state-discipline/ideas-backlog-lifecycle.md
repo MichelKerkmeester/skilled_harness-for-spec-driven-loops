@@ -1,7 +1,7 @@
 ---
 title: "DR-059 -- Ideas backlog lifecycle"
 description: "Verify that leaf agents only observe ideas and the reducer owns promotion, ranking, and rejection suppression."
-version: 1.14.3.0
+version: 1.14.4.0
 ---
 
 # DR-059 -- Ideas backlog lifecycle
@@ -67,7 +67,7 @@ Privilege `.skilled/agents/deep-research.md` for leaf permissions and `reduce-st
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page, integrated review protocol, and scenario summary |
-| `../../references/feature-catalog/state-and-output.md#ideas-backlog-lifecycle` | Matching feature catalog entry |
+| `../../references/feature-catalog/features--state-and-output.md#ideas-backlog-lifecycle` | Matching feature catalog entry |
 
 ### IMPLEMENTATION AND RUNTIME ANCHORS
 
@@ -88,4 +88,4 @@ Privilege `.skilled/agents/deep-research.md` for leaf permissions and `reduce-st
 - Playbook ID: DR-059
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `iteration-execution-and-state-discipline/ideas-backlog-lifecycle.md`
-- Feature catalog: `references/feature-catalog/state-and-output.md#ideas-backlog-lifecycle`
+- Feature catalog: `references/feature-catalog/features--state-and-output.md#ideas-backlog-lifecycle`

@@ -1,7 +1,7 @@
 ---
 title: "BOT-129 -- A colour-scheme report the screen never asked for costs no key"
 description: "This scenario proves the screen reads its keys through a pseudo-terminal interposer that takes a stray mode-2031 colour-scheme report out, a report split across writes included, keeps every key and paste typed around it whole, leaves the frame as it was, still reaches the frame with a resize, and never asks the terminal for its background or its scheme."
-version: 2.0.8.0
+version: 2.0.9.0
 ---
 
 # BOT-129 -- A colour-scheme report the screen never asked for costs no key
@@ -143,7 +143,7 @@ Copy the composer rows, the count of differing colour sequences between the two 
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `terminal-screen/theme-follow.md` | Canonical per-feature execution contract |
-| [Terminal screen](../../references/feature-catalog/terminal-screen.md#terminal-screen) | Feature-catalog source describing the implementation contract |
+| [Terminal screen](../../references/feature-catalog/features--terminal-screen.md#terminal-screen) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

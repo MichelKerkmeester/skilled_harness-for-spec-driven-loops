@@ -1,7 +1,7 @@
 ---
 title: "BOT-061 -- The composer edits, stashes and holds a draft without sending it"
 description: "This scenario proves that the Chat composer grows a row per line feed and stops at nine rows at 30 rows tall, that `Ctrl+J`, a backslash then `Enter`, `Ctrl+W`, `Ctrl+K`, `Ctrl+Y`, `Ctrl+A`, `Ctrl+E`, `Ctrl+S`, `Ctrl+U`, `Esc` and `Enter` edit, set aside, clear and keep the draft, and that no line is sent."
-version: 1.0.15.0
+version: 1.0.16.0
 ---
 
 # BOT-061 -- The composer edits, stashes and holds a draft without sending it
@@ -199,7 +199,7 @@ Copy the frame at four decisive moments: the two row composer after Turn 2, the 
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `terminal-screen/composer-editing-and-stash.md` | Canonical per-feature execution contract |
-| [Terminal screen](../../references/feature-catalog/terminal-screen.md#terminal-screen) | Feature-catalog source describing the implementation contract |
+| [Terminal screen](../../references/feature-catalog/features--terminal-screen.md#terminal-screen) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

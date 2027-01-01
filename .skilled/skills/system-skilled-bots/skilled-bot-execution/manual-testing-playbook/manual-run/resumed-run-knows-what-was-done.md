@@ -1,7 +1,7 @@
 ---
 title: "BOT-361 -- A cold resume carries what the parked run said"
 description: "This scenario parks a stub run that said step 1 done, answers it, drains the resume and checks that the resumed prompt holds a block with those words before the question."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # BOT-361 -- A cold resume carries what the parked run said
@@ -131,7 +131,7 @@ Every command's output with its exit, the extracted item id, the `records` lines
 | `.skilled/skills/system-skilled-bots/backend/lib/runner.ts` | Adds the block to a cold resumed run and drops it over budget |
 | `.skilled/skills/system-skilled-bots/backend/tests/resume.vitest.ts` | Automated coverage of the block and its place |
 | `.skilled/skills/system-skilled-bots/backend/tests/session-resume.vitest.ts` | A reopened session keeps the prompt of today |
-| [Needs-you answer](../../references/feature-catalog/needs-you-and-vault.md#needs-you-answer) | Needs-you answer catalog entry |
+| [Needs-you answer](../../references/feature-catalog/features--needs-you-and-vault.md#needs-you-answer) | Needs-you answer catalog entry |
 
 ---
 

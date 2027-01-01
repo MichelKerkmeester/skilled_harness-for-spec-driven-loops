@@ -43,6 +43,11 @@ class AuthoredNameKebabTests(unittest.TestCase):
         self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
         self.assertIn("must match", result.stdout)
 
+    def test_double_hyphen_only_starts_a_catalog_subject(self) -> None:
+        """A catalog file may separate its subject with a double hyphen, other names may not."""
+        self.assertEqual(self.run_checker("features--read-path.md").returncode, 0)
+        self.assertEqual(self.run_checker("read--path.md").returncode, 1)
+
     def test_canon_exempt_names_pass(self) -> None:
         """Python, tool-mandated, and frozen-history names remain exempt."""
         for artifact in (

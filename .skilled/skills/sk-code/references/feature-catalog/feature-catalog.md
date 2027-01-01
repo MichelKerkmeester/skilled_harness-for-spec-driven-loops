@@ -2,7 +2,7 @@
 title: "sk-code: Feature Catalog"
 description: "Current-state inventory for the sk-code hub, covering its two-axis registry-driven routing, the compiled-routing fast path, the quality gate and its repository config, the rule overrides a repository can set, the sk-code and CI doctors, review reach calibration and the review floor, lens and agent verdict."
 last_updated: "2026-12-16"
-version: 1.0.21.0
+version: 1.0.22.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -119,11 +119,11 @@ By default (and always when `SPECKIT_COMPILED_ROUTING=1`), the directive shells 
 
 ##### Outcome Handling
 
-A served compiled decision returns one of four actions — `route` (use the returned `targets`), `clarify` or `defer` (disambiguate before proceeding), or `reject` (refuse) — which the `sk-code` directive follows directly. A `route` decision may also carry `resources`, the files the `ROUTER.md` map picks for the prompt. Read those and skip `ROUTER.md`. Without the key, read `ROUTER.md`. The same decision, when returned inside `advisor_recommend`, is additionally attached to that recommendation's `compiledRoute` field and threaded into brief rendering as `metadata.compiledRouteSummary`; see [advisor_recommend Command](../../../system-skilled-advisor/references/feature-catalog/advisor-recommend.md#advisor_recommend-command) for the shared advisor-side consumption path.
+A served compiled decision returns one of four actions — `route` (use the returned `targets`), `clarify` or `defer` (disambiguate before proceeding), or `reject` (refuse) — which the `sk-code` directive follows directly. A `route` decision may also carry `resources`, the files the `ROUTER.md` map picks for the prompt. Read those and skip `ROUTER.md`. Without the key, read `ROUTER.md`. The same decision, when returned inside `advisor_recommend`, is additionally attached to that recommendation's `compiledRoute` field and threaded into brief rendering as `metadata.compiledRouteSummary`; see [advisor_recommend Command](../../../system-skilled-advisor/references/feature-catalog/features--advisor-recommend.md#advisor_recommend-command) for the shared advisor-side consumption path.
 
 ##### Serving Status And Drift
 
-`node .skilled/bin/compiled-route-status.cjs --hub sk-code` reports `sk-code`'s current serving posture as one stable JSON record with a `causeCode`: `compiled-serving` when the flag permits, the manifest authorizes, and the engine actually routes; `flag-off` or `legacy-authority` when the manifest is ready but the flag or manifest authority withholds it (expected drift, not breakage); `missing-manifest` when no promoted manifest exists; `engine-throw` when the flag and manifest both authorize compiled serving but the engine itself fails (a genuine break, distinct from expected drift). See [Feature flag governance](../../../system-spec-kit/references/feature-catalog/doctor-flags-and-governance.md#feature-flag-governance) for the `SPECKIT_COMPILED_ROUTING` flag-governance entry.
+`node .skilled/bin/compiled-route-status.cjs --hub sk-code` reports `sk-code`'s current serving posture as one stable JSON record with a `causeCode`: `compiled-serving` when the flag permits, the manifest authorizes, and the engine actually routes; `flag-off` or `legacy-authority` when the manifest is ready but the flag or manifest authority withholds it (expected drift, not breakage); `missing-manifest` when no promoted manifest exists; `engine-throw` when the flag and manifest both authorize compiled serving but the engine itself fails (a genuine break, distinct from expected drift). See [Feature flag governance](../../../system-spec-kit/references/feature-catalog/features--doctor-flags-and-governance.md#feature-flag-governance) for the `SPECKIT_COMPILED_ROUTING` flag-governance entry.
 
 #### Implementation
 
@@ -145,8 +145,8 @@ A served compiled decision returns one of four actions — `route` (use the retu
 #### Related
 
 - [Two-Axis Registry-Driven Routing](#two-axis-registry-driven-routing) — the registry-driven routing this directive resolves ahead of.
-- [Feature flag governance](../../../system-spec-kit/references/feature-catalog/doctor-flags-and-governance.md#feature-flag-governance) — `SPECKIT_COMPILED_ROUTING` flag governance (phased defaults, eligibility, serving status, drift, kill-switch).
-- [advisor_recommend Command](../../../system-skilled-advisor/references/feature-catalog/advisor-recommend.md#advisor_recommend-command) — how `advisor_recommend` attaches or omits `compiledRoute`.
+- [Feature flag governance](../../../system-spec-kit/references/feature-catalog/features--doctor-flags-and-governance.md#feature-flag-governance) — `SPECKIT_COMPILED_ROUTING` flag governance (phased defaults, eligibility, serving status, drift, kill-switch).
+- [advisor_recommend Command](../../../system-skilled-advisor/references/feature-catalog/features--advisor-recommend.md#advisor_recommend-command) — how `advisor_recommend` attaches or omits `compiledRoute`.
 
 ## QUALITY GATE
 
@@ -155,21 +155,21 @@ A served compiled decision returns one of four actions — `route` (use the retu
 One runner prints one machine verdict for a change in any repository, from built-in sensors, a comment-hygiene call, a parse floor and the checks the repository names.
 `quality-gate.cjs` checks the worktree change, a base range or named files, writes no file and never reports a pass. Its exit code is the verdict: `NO_BLOCKER_FOUND`, `BLOCKED`, `NOTHING_CHECKED`, `ERROR` or `UNVERIFIED`. The comment-hygiene call reads `sk-code-quality/assets/comment-syntax.json`, whose families include Swift with nested block comments, raw strings, multi-line strings and interpolation.
 
-See [quality-gate-and-doctor.md](quality-gate-and-doctor.md#codebase-agnostic-quality-gate)
+See [features--quality-gate-and-doctor.md](features--quality-gate-and-doctor.md#codebase-agnostic-quality-gate)
 
 ### Repository Quality Config
 
 A committed `repository/quality.json` in the `sk-code-quality` packet names the commands a repository runs as quality checks, and a configured check starts only from a config the repository or an operator vouched for.
 Discovery takes the first of `--config`, a stored `skcode.qualityConfig`, `repository/quality.json` in the `sk-code-quality` packet and none. A `repository` field limits a copy to the repository it names, and a file at the former root-level `.sk-code/` path is refused rather than read. A configured command runs as an argv array with no shell inside the workspace guard, and an untrusted config reads `SKIPPED_UNTRUSTED` with a repair line. The same file can switch named comment-hygiene rules off through `commentHygiene.disableRules`.
 
-See [quality-gate-and-doctor.md](quality-gate-and-doctor.md#repository-quality-config)
+See [features--quality-gate-and-doctor.md](features--quality-gate-and-doctor.md#repository-quality-config)
 
 ### Rule Overrides And Hygiene Policy
 
 A repository drops or replaces any quality or review rule outside a fixed hard floor, in a `## Rule overrides` section of a checklist it already declares and in `commentHygiene.disableRules`.
 The shared linter refuses a row that names a hard-floor id, and the quality runner reads the section of every checklist it loads: a refused section or an unknown rule id ends the run `CONFIG_INVALID` with exit 3, each accepted row lands in `rule_overrides` and the envelope's `p0_p1_p2_decisions`, and two checklists that disagree at one level keep the default and make the rule unverified. The explain entry shows the same rows and conflicts for several files at once. The runner, the pre-commit hook and the CI job honor the hygiene key together, and the verdict lists the disabled rules in `config.hygiene.disabled`.
 
-See [quality-gate-and-doctor.md](quality-gate-and-doctor.md#rule-overrides-and-hygiene-policy)
+See [features--quality-gate-and-doctor.md](features--quality-gate-and-doctor.md#rule-overrides-and-hygiene-policy)
 
 ## DOCTOR COMMANDS
 
@@ -178,14 +178,14 @@ See [quality-gate-and-doctor.md](quality-gate-and-doctor.md#rule-overrides-and-h
 /doctor:sk-code runs the read-only nine-leg setup battery by default, and its quality target shows, checks and once creates the repository quality config.
 `setup` names a repair command for each failing leg, and its last leg checks the quality gate itself. `quality` names the hygiene rules the config switches off and shows what the gate would apply: each checklist with its seat, its override rows or why they were refused, same-level conflicts and the hygiene rules in force, resolved through the runner's explain entry over a sample of the tree. A refused section, an unknown rule id or a missing checklist fails the status. It suggests the spec-kit rules for a repository with no `specs/` folder without writing them, and writes `repository/quality.json` in the `sk-code-quality` packet only after approval and never over an existing file.
 
-See [quality-gate-and-doctor.md](quality-gate-and-doctor.md#sk-code-setup-and-quality-doctor)
+See [features--quality-gate-and-doctor.md](features--quality-gate-and-doctor.md#sk-code-setup-and-quality-doctor)
 
 ### CI Workflow Doctor And Switches
 
 /doctor:ci reports every GitHub Actions workflow with its switch state, scaffolds a new workflow from the standards templates and toggles one CI switch after approval, all read against the repository's own CI profile.
 `report` is read-only and prints switch states, never variable values, and a repository with no CI profile reads clean under a default that forces no convention. `toggle` accepts any variable a workflow compares against `off`, refuses the variable behind a status check the live branch ruleset requires and any variable the profile or its README keeps unset, and asks for the variable name a second time before it stops a protected workflow. Here the profile is `.skilled/skills/sk-code/sk-code-ci/repository/ci.json` and the switches are the six `SKILLED_CI*` variables.
 
-See [quality-gate-and-doctor.md](quality-gate-and-doctor.md#ci-workflow-doctor-and-switches)
+See [features--quality-gate-and-doctor.md](features--quality-gate-and-doctor.md#ci-workflow-doctor-and-switches)
 
 ## REVIEW CALIBRATION
 
@@ -194,18 +194,18 @@ See [quality-gate-and-doctor.md](quality-gate-and-doctor.md#ci-workflow-doctor-a
 A P0 or P1 review finding must name its reach, an input or caller the code's stated contract allows, and a finding that cannot name one is P2.
 Out-of-contract input is P2 hardening unless the code claims to validate it, and data that crosses a trust boundary is always in reach. The escalation rule never lifts a finding with no reach.
 
-See [review-calibration.md](review-calibration.md#review-reach-calibration)
+See [features--review-calibration.md](features--review-calibration.md#review-reach-calibration)
 
 ### Review Floor, Default Lens And Rule Overrides
 
 The review mode keeps a fixed floor of security and correctness rules, applies a default lens a repository can change and records every rule source on one `Rule sources:` line.
 Each checklist rule carries an id. The review reads a file's checklists and parsed override rows from the quality runner's explain entry, applies them by the shared precedence and lists applied, refused, ignored and conflicting rows. A hygiene rule the repository switched off raises no review finding.
 
-See [review-calibration.md](review-calibration.md#review-floor-default-lens-and-rule-overrides)
+See [features--review-calibration.md](features--review-calibration.md#review-floor-default-lens-and-rule-overrides)
 
 ### Review Agent Severity Verdict
 
 The `@review` agent applies the review mode's rules and decides pass or fail from severity alone, with its 100-point score kept as advisory information.
 Any P0 finding, or an open P1, means `REQUESTED_CHANGES` and a failed gate. Every report format uses the mode's three status values, `@orchestrate` adds the `CODE-REVIEW` marker to a review dispatch, and the report checkers fail a verdict that contradicts its findings.
 
-See [review-calibration.md](review-calibration.md#review-agent-severity-verdict)
+See [features--review-calibration.md](features--review-calibration.md#review-agent-severity-verdict)

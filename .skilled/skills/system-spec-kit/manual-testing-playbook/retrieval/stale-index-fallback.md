@@ -1,7 +1,7 @@
 ---
 title: "490 -- Stale trigger index fallback"
 description: "This scenario validates stale trigger index fallback for `490`. It focuses on finding a packet before the trigger index is rebuilt."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # 490 -- Stale trigger index fallback
@@ -110,7 +110,7 @@ Confirm setup ran `git init` and wrote the seeded packet, since the fallback rep
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario registration |
-| `../../references/feature-catalog/context-and-retrieval.md#stale-index-fallback` | Matching current-state feature reference |
+| `../../references/feature-catalog/features--context-and-retrieval.md#stale-index-fallback` | Matching current-state feature reference |
 
 ### Implementation And Test Anchors
 

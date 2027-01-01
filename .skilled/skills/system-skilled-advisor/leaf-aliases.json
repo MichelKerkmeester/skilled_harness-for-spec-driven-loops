@@ -281,33 +281,33 @@
   },
   {
     "workflowMode": "system-skilled-advisor",
-    "leafResourceId": "references/feature-catalog/advisor-recommend.md",
-    "diskPath": "references/feature-catalog/advisor-recommend.md"
-  },
-  {
-    "workflowMode": "system-skilled-advisor",
-    "leafResourceId": "references/feature-catalog/cli-surface.md",
-    "diskPath": "references/feature-catalog/cli-surface.md"
-  },
-  {
-    "workflowMode": "system-skilled-advisor",
     "leafResourceId": "references/feature-catalog/feature-catalog.md",
     "diskPath": "references/feature-catalog/feature-catalog.md"
   },
   {
     "workflowMode": "system-skilled-advisor",
-    "leafResourceId": "references/feature-catalog/hooks-lifecycle-and-python.md",
-    "diskPath": "references/feature-catalog/hooks-lifecycle-and-python.md"
+    "leafResourceId": "references/feature-catalog/features--advisor-recommend.md",
+    "diskPath": "references/feature-catalog/features--advisor-recommend.md"
   },
   {
     "workflowMode": "system-skilled-advisor",
-    "leafResourceId": "references/feature-catalog/indexing-and-daemon.md",
-    "diskPath": "references/feature-catalog/indexing-and-daemon.md"
+    "leafResourceId": "references/feature-catalog/features--cli-surface.md",
+    "diskPath": "references/feature-catalog/features--cli-surface.md"
   },
   {
     "workflowMode": "system-skilled-advisor",
-    "leafResourceId": "references/feature-catalog/scorer-fusion.md",
-    "diskPath": "references/feature-catalog/scorer-fusion.md"
+    "leafResourceId": "references/feature-catalog/features--hooks-lifecycle-and-python.md",
+    "diskPath": "references/feature-catalog/features--hooks-lifecycle-and-python.md"
+  },
+  {
+    "workflowMode": "system-skilled-advisor",
+    "leafResourceId": "references/feature-catalog/features--indexing-and-daemon.md",
+    "diskPath": "references/feature-catalog/features--indexing-and-daemon.md"
+  },
+  {
+    "workflowMode": "system-skilled-advisor",
+    "leafResourceId": "references/feature-catalog/features--scorer-fusion.md",
+    "diskPath": "references/feature-catalog/features--scorer-fusion.md"
   },
   {
     "workflowMode": "system-skilled-advisor",

@@ -1,7 +1,7 @@
 ---
 title: "BOT-053 -- Secret set reads stdin, list prints no value and forget is idempotent"
 description: "This scenario proves that `bots secret set` reads the value from stdin and never from an argument, that `bots secret list` prints names and metadata only, that an empty value is refused `secret-empty` with exit 2, that a closed stdin is refused `secret-no-input`, and that `bots secret forget` is idempotent."
-version: 1.0.9.0
+version: 1.0.10.0
 ---
 
 # BOT-053 -- Secret set reads stdin, list prints no value and forget is idempotent
@@ -141,7 +141,7 @@ The store line with its exit, the list output with its value count, the unknown-
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `vault/secret-set-and-list.md` | Canonical per-feature execution contract |
-| [Secret vault](../../references/feature-catalog/needs-you-and-vault.md#secret-vault) | Feature-catalog source describing the implementation contract |
+| [Secret vault](../../references/feature-catalog/features--needs-you-and-vault.md#secret-vault) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

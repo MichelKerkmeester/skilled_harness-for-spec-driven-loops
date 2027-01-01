@@ -1,7 +1,7 @@
 ---
 title: "DLR-005 -- Post-dispatch validate"
 description: "Manual validation scenario for Post-dispatch validate in the runtime/ skill."
-version: 1.4.2.0
+version: 1.4.3.0
 ---
 
 # DLR-005 -- Post-dispatch validate
@@ -36,7 +36,7 @@ This feature is a shared runtime primitive. If it drifts, both deep-review and d
 
 - Working directory is repository root.
 - `runtime/` source tree is present.
-- Feature catalog entry exists at `references/feature-catalog/graph-council-and-checks.md#post-dispatch-validate`.
+- Feature catalog entry exists at `references/feature-catalog/features--graph-council-and-checks.md#post-dispatch-validate`.
 
 ### Prompt
 
@@ -90,7 +90,7 @@ Post-dispatch validate matches the documented current reality, the source anchor
 
 - Group: Validation
 - Playbook ID: DLR-005
-- Feature catalog entry: `references/feature-catalog/graph-council-and-checks.md#post-dispatch-validate`
+- Feature catalog entry: `references/feature-catalog/features--graph-council-and-checks.md#post-dispatch-validate`
 - Scenario file path: `manual-testing-playbook/validation/post-dispatch-validate.md`
 - Canonical root source: `manual-testing-playbook/manual-testing-playbook.md`
 - Expected verdict mode: GREEN when current tests and source anchors agree

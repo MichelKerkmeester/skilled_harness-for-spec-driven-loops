@@ -1,7 +1,7 @@
 ---
 title: "DLR-037 -- Loop-lock single-flight decision"
 description: "Manual validation scenario for Loop-lock single-flight decision in the runtime/ skill."
-version: 1.4.3.0
+version: 1.4.4.0
 ---
 
 # DLR-037 -- Loop-lock single-flight decision
@@ -36,7 +36,7 @@ Deep-loop runtime features are shared by multiple workflow modes. Manual validat
 
 - Working directory is repository root.
 - `runtime/` source tree is present.
-- Feature catalog entry exists at `references/feature-catalog/state-and-lifecycle.md#loop-lock-single-flight-decision`.
+- Feature catalog entry exists at `references/feature-catalog/features--state-and-lifecycle.md#loop-lock-single-flight-decision`.
 
 ### Prompt
 
@@ -90,7 +90,7 @@ Loop-lock single-flight decision matches the documented current reality, the sou
 
 - Group: State safety
 - Playbook ID: DLR-037
-- Feature catalog entry: `references/feature-catalog/state-and-lifecycle.md#loop-lock-single-flight-decision`
+- Feature catalog entry: `references/feature-catalog/features--state-and-lifecycle.md#loop-lock-single-flight-decision`
 - Scenario file path: `manual-testing-playbook/state-safety/loop-lock-single-flight-decision.md`
 - Canonical root source: `manual-testing-playbook/manual-testing-playbook.md`
 - Source phase: `specs/system-deep-loop/z_archive/024-deep-loop-improved/002-deep-loop-runtime/008-loop-lock-single-flight-decision`

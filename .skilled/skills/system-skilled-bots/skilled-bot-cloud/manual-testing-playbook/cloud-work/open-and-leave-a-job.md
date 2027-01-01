@@ -1,7 +1,7 @@
 ---
 title: "BOT-213 -- Open and leave a job"
 description: "This scenario validates `bots cloud open` for `BOT-213`. It focuses on a refusal with no terminal. It then focuses on the attached session on a terminal and the job still working after the operator leaves."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # BOT-213 -- Open and leave a job
@@ -116,7 +116,7 @@ The started line and the first list row. The no-terminal refusal with exit 2. Th
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `cloud-work/open-and-leave-a-job.md` | Canonical per-feature execution contract |
-| [Cloud agent work](../../references/feature-catalog/cloud.md#cloud-agent-work) | Cloud agent work catalog entry |
+| [Cloud agent work](../../references/feature-catalog/features.md#cloud-agent-work) | Cloud agent work catalog entry |
 
 ### Implementation And Test Anchors
 

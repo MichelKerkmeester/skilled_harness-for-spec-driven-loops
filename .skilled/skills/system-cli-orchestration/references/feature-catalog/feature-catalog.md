@@ -2,7 +2,7 @@
 title: "system-cli-orchestration: Feature Catalog"
 description: "Current-state inventory for CLI executor routing, compiled dispatch, authorization, session-isolated goal bindings and the experimental Mistral Vibe mode."
 last_updated: "2026-11-19"
-version: 1.7.26.0
+version: 1.7.27.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -120,11 +120,11 @@ By default (and always when `SPECKIT_COMPILED_ROUTING=1`), the directive shells 
 
 ##### Outcome Handling
 
-A served compiled decision returns one of four actions — `route` (use the returned `targets`), `clarify` or `defer` (disambiguate before proceeding), or `reject` (refuse) — which the `system-cli-orchestration` directive follows directly. A `route` decision may also carry `resources`, the files the `ROUTER.md` map picks for the prompt. Read those and skip `ROUTER.md`. Without the key, read `ROUTER.md`. The same decision, when returned inside `advisor_recommend`, is additionally attached to that recommendation's `compiledRoute` field and threaded into brief rendering as `metadata.compiledRouteSummary`; see [`advisor-recommend.md`](../../../system-skilled-advisor/references/feature-catalog/advisor-recommend.md#advisor_recommend-command) for the shared advisor-side consumption path.
+A served compiled decision returns one of four actions — `route` (use the returned `targets`), `clarify` or `defer` (disambiguate before proceeding), or `reject` (refuse) — which the `system-cli-orchestration` directive follows directly. A `route` decision may also carry `resources`, the files the `ROUTER.md` map picks for the prompt. Read those and skip `ROUTER.md`. Without the key, read `ROUTER.md`. The same decision, when returned inside `advisor_recommend`, is additionally attached to that recommendation's `compiledRoute` field and threaded into brief rendering as `metadata.compiledRouteSummary`; see [`features--advisor-recommend.md`](../../../system-skilled-advisor/references/feature-catalog/features--advisor-recommend.md#advisor_recommend-command) for the shared advisor-side consumption path.
 
 ##### Serving Status And Drift
 
-`node .skilled/bin/compiled-route-status.cjs --hub system-cli-orchestration` reports `system-cli-orchestration`'s current serving posture as one stable JSON record with a `causeCode`: `compiled-serving` when the flag permits, the manifest authorizes, and the engine actually routes; `flag-off` or `legacy-authority` when the manifest is ready but the flag or manifest authority withholds it (expected drift, not breakage); `missing-manifest` when the status probe cannot load a valid promoted manifest; `stale-manifest` when the compiled manifest no longer matches current policy; `identity-mismatch` when the engine returns a different policy hash or generation than the manifest selected; `engine-throw` when the engine throws while the flag and manifest authorize compiled serving (a genuine break, distinct from expected drift). See [Feature flag governance](../../../system-spec-kit/references/feature-catalog/doctor-flags-and-governance.md#feature-flag-governance) for the `SPECKIT_COMPILED_ROUTING` flag-governance entry.
+`node .skilled/bin/compiled-route-status.cjs --hub system-cli-orchestration` reports `system-cli-orchestration`'s current serving posture as one stable JSON record with a `causeCode`: `compiled-serving` when the flag permits, the manifest authorizes, and the engine actually routes; `flag-off` or `legacy-authority` when the manifest is ready but the flag or manifest authority withholds it (expected drift, not breakage); `missing-manifest` when the status probe cannot load a valid promoted manifest; `stale-manifest` when the compiled manifest no longer matches current policy; `identity-mismatch` when the engine returns a different policy hash or generation than the manifest selected; `engine-throw` when the engine throws while the flag and manifest authorize compiled serving (a genuine break, distinct from expected drift). See [Feature flag governance](../../../system-spec-kit/references/feature-catalog/features--doctor-flags-and-governance.md#feature-flag-governance) for the `SPECKIT_COMPILED_ROUTING` flag-governance entry.
 
 #### Implementation
 
@@ -146,8 +146,8 @@ A served compiled decision returns one of four actions — `route` (use the retu
 #### Related
 
 - [CLI Executor Two-Axis Dispatch Routing](#cli-executor-two-axis-dispatch-routing) — the registry-driven routing this directive resolves ahead of.
-- [Feature flag governance](../../../system-spec-kit/references/feature-catalog/doctor-flags-and-governance.md#feature-flag-governance) — `SPECKIT_COMPILED_ROUTING` flag governance (phased defaults, eligibility, serving status, drift, kill-switch).
-- [advisor-recommend.md](../../../system-skilled-advisor/references/feature-catalog/advisor-recommend.md#advisor_recommend-command) — how `advisor_recommend` attaches or omits `compiledRoute`.
+- [Feature flag governance](../../../system-spec-kit/references/feature-catalog/features--doctor-flags-and-governance.md#feature-flag-governance) — `SPECKIT_COMPILED_ROUTING` flag governance (phased defaults, eligibility, serving status, drift, kill-switch).
+- [features--advisor-recommend.md](../../../system-skilled-advisor/references/feature-catalog/features--advisor-recommend.md#advisor_recommend-command) — how `advisor_recommend` attaches or omits `compiledRoute`.
 
 ## CLI DISPATCH AUTHORIZATION AND INSPECTION
 

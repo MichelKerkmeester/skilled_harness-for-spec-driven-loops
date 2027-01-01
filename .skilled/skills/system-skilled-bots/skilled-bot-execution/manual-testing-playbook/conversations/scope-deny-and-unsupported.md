@@ -1,7 +1,7 @@
 ---
 title: "BOT-029 -- A denied scope records a denial and an unsupported scope is refused"
 description: "This scenario proves three things. The `--scope deny` answer records a denial on the item grant. The `--scope conversation` answer is refused `grant-scope-unsupported` with exit 2 and leaves the item open. A bare `no` on an approval is refused `answer-scope-required` with exit 4 and leaves the item open until the answer is sent again with `--scope deny`."
-version: 1.0.12.0
+version: 1.0.13.0
 ---
 
 # BOT-029 -- A denied scope records a denial and an unsupported scope is refused
@@ -170,7 +170,7 @@ The park line with its exit, the `item` dumps after turns 2, 4, 5 and 6, the ref
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `conversations/scope-deny-and-unsupported.md` | Canonical per-feature execution contract |
-| [Bot conversations](../../references/feature-catalog/conversations-and-memory.md#bot-conversations) | Feature-catalog source describing the implementation contract |
+| [Bot conversations](../../references/feature-catalog/features--conversations-and-memory.md#bot-conversations) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

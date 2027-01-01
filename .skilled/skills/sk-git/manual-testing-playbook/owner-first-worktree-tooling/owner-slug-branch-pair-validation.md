@@ -1,7 +1,7 @@
 ---
 title: "GIT-024 -- Slug/NNN/branch/pair grammar validation"
 description: "This scenario validates Slug/NNN/branch/pair grammar validation for `GIT-024`. It focuses on prove validate-slug, validate-nnn, validate-branch, validate-backup, and validate-pair accept every legal numbered form and reject every malformed one."
-version: 1.1.3.0
+version: 1.1.4.0
 ---
 
 # GIT-024 -- Slug/NNN/branch/pair grammar validation
@@ -61,7 +61,7 @@ Run `validate-branch` against `work/opencode/20260101-1` and confirm it validate
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| [Numbered worktree/branch naming grammar and allocator](../../references/feature-catalog/sessions-and-worktrees.md#numbered-worktreebranch-naming-grammar-and-allocator) | Matching feature catalog entry |
+| [Numbered worktree/branch naming grammar and allocator](../../references/feature-catalog/features--sessions-and-worktrees.md#numbered-worktreebranch-naming-grammar-and-allocator) | Matching feature catalog entry |
 
 ### Implementation Anchors
 

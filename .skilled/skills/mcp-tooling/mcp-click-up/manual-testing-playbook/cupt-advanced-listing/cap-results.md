@@ -1,7 +1,7 @@
 ---
 title: "CU-014 -- Cap Results — -n N"
 description: "This scenario validates Cap Results — -n N for `CU-014`. Objective: Verify `cupt list -n 3 --json` returns at most 3 tasks regardless of total queue."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # CU-014 -- Cap Results — -n N
@@ -51,7 +51,7 @@ PRE: workspace must have more than 3 tasks.
 | File | Role |
 |------|------|
 | [`manual-testing-playbook.md`](../../manual-testing-playbook/manual-testing-playbook.md) | Root directory and scenario summary |
-| [Cap results](../../references/feature-catalog/cupt-tasks.md#cap-results) | Feature catalog source |
+| [Cap results](../../references/feature-catalog/features--cupt-tasks.md#cap-results) | Feature catalog source |
 
 ### Implementation And Test Anchors
 

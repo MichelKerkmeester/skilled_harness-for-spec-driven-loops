@@ -1,7 +1,7 @@
 ---
 title: "FCR-006 -- Validate a leaf from the repository root"
 description: "This scenario validates repository-root validation for FCR-006. The root catalog and each category file are checked with the shared validator and the package validator."
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # FCR-006 -- Validate a leaf from the repository root
@@ -40,13 +40,13 @@ Operators run the exact prompt and command sequence for `FCR-006` and confirm th
 
 | Feature ID | Feature Name | Scenario Name / Objective | Exact Prompt | Exact Command Sequence | Expected Signals | Evidence | Pass/Fail Criteria | Failure Triage |
 |---|---|---|---|---|---|---|---|---|
-| FCR-006 | Validate a leaf from the repository root | Run root, category file and package checks with the correct path context | `Validate this feature catalog from the repository root. Run the shared validator on the root and a category file, then run the package validator for cross-file parity and source-path checks.` | 1. `agent: Read references/catalog/catalog-workflow.md section 6 and references/catalog/README.md` -> 2. `bash: python3 .skilled/skills/sk-doc/shared/scripts/validate_document.py --type feature_catalog .skilled/skills/sk-doc/references/feature-catalog/feature-catalog.md` -> 3. `bash: python3 .skilled/skills/sk-doc/shared/scripts/validate_document.py .skilled/skills/sk-doc/references/feature-catalog/validation-and-routing.md` -> 4. `bash: python3 .skilled/skills/sk-doc/sk-create-skill/scripts/validate_catalog_package.py --package sk-doc` | Step 1 names root, category file and package checks. Step 2 runs the root check with the feature_catalog type. Step 3 runs the category file check with the repository-root-relative path and path-based detection. Step 4 checks cross-file rules and returns its result and exit status | Exact prompt, source sections, three command transcripts with exit statuses and package result | PASS if the root, category file and package commands all run from the repository root and pass. FAIL if a check is skipped or run against the wrong path context | 1. Confirm the working directory. 2. Re-run the category file with its full path. 3. Run the package validator after single-file checks |
+| FCR-006 | Validate a leaf from the repository root | Run root, category file and package checks with the correct path context | `Validate this feature catalog from the repository root. Run the shared validator on the root and a category file, then run the package validator for cross-file parity and source-path checks.` | 1. `agent: Read references/catalog/catalog-workflow.md section 6 and references/catalog/README.md` -> 2. `bash: python3 .skilled/skills/sk-doc/shared/scripts/validate_document.py --type feature_catalog .skilled/skills/sk-doc/references/feature-catalog/feature-catalog.md` -> 3. `bash: python3 .skilled/skills/sk-doc/shared/scripts/validate_document.py .skilled/skills/sk-doc/references/feature-catalog/features.md` -> 4. `bash: python3 .skilled/skills/sk-doc/sk-create-skill/scripts/validate_catalog_package.py --package sk-doc` | Step 1 names root, category file and package checks. Step 2 runs the root check with the feature_catalog type. Step 3 runs the category file check with the repository-root-relative path and path-based detection. Step 4 checks cross-file rules and returns its result and exit status | Exact prompt, source sections, three command transcripts with exit statuses and package result | PASS if the root, category file and package commands all run from the repository root and pass. FAIL if a check is skipped or run against the wrong path context | 1. Confirm the working directory. 2. Re-run the category file with its full path. 3. Run the package validator after single-file checks |
 
 ### Commands
 
 1. `agent: Read references/catalog/catalog-workflow.md section 6 and references/catalog/README.md`
 2. `bash: python3 .skilled/skills/sk-doc/shared/scripts/validate_document.py --type feature_catalog .skilled/skills/sk-doc/references/feature-catalog/feature-catalog.md`
-3. `bash: python3 .skilled/skills/sk-doc/shared/scripts/validate_document.py .skilled/skills/sk-doc/references/feature-catalog/validation-and-routing.md`
+3. `bash: python3 .skilled/skills/sk-doc/shared/scripts/validate_document.py .skilled/skills/sk-doc/references/feature-catalog/features.md`
 4. `bash: python3 .skilled/skills/sk-doc/sk-create-skill/scripts/validate_catalog_package.py --package sk-doc`
 
 ### Expected

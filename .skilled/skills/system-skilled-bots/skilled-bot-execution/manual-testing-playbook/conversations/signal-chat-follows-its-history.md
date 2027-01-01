@@ -1,7 +1,7 @@
 ---
 title: "BOT-112 -- A Signal chat follows its own conversation across three turns"
 description: "This scenario validates the conversations for `BOT-112`. It sends a three-line fixture conversation through the Signal transport's local stand-in, runs each line with the real drain on the stub executor and on pi DeepSeek V4.1 Flash, and proves each later run was handed the earlier lines and their replies."
-version: 1.0.10.0
+version: 1.0.11.0
 ---
 
 # BOT-112 -- A Signal chat follows its own conversation across three turns
@@ -161,7 +161,7 @@ The setup and send lines, each drain line with its exit, each `roles:` line, the
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `conversations/signal-chat-follows-its-history.md` | Canonical per-feature execution contract |
-| [Bot conversations](../../references/feature-catalog/conversations-and-memory.md#bot-conversations) | Feature-catalog source describing the implementation contract |
+| [Bot conversations](../../references/feature-catalog/features--conversations-and-memory.md#bot-conversations) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

@@ -1,7 +1,7 @@
 ---
 title: "457 -- Cross-runtime directive-lifecycle dedup"
 description: "Validate lifecycle-scoped directive delivery through the canonical decision, registered runtime adapters, plugin and Pi seams, and separately classified native-host receipts."
-version: 1.7.13.0
+version: 1.7.14.0
 id: ux-hooks-directive-lifecycle-dedup
 expected_workflow_mode: system-spec-kit
 expected_leaf_resources:
@@ -139,7 +139,7 @@ A complete run stores:
 ## 4. SOURCE FILES
 
 - Root playbook: [manual-testing-playbook.md](../../manual-testing-playbook/manual-testing-playbook.md)
-- Feature catalog: [Cross-runtime directive-lifecycle dedup](../../references/feature-catalog/ux-hooks.md#cross-runtime-directive-lifecycle-dedup)
+- Feature catalog: [Cross-runtime directive-lifecycle dedup](../../references/feature-catalog/features--ux-hooks.md#cross-runtime-directive-lifecycle-dedup)
 - Operator contract: [hooks/injection-contract.md](../../../../hooks/injection-contract.md)
 - Canonical core: `.skilled/skills/system-skilled-advisor/hooks/lib/directive-lifecycle.ts`
 - Durable store: `.skilled/skills/system-skilled-advisor/hooks/lib/directive-lifecycle-file-store.ts`

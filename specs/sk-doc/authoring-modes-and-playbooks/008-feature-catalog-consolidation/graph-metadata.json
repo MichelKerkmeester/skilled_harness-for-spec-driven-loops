@@ -11,7 +11,8 @@
     "sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/005-benchmark-into-playbook",
     "sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/006-merge-into-create-skill",
     "sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/007-loop-finish-the-feature-catalog",
-    "sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/008-other-systems"
+    "sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/008-other-systems",
+    "sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/009-file-names"
   ],
   "manual": {
     "depends_on": [],
@@ -37,7 +38,7 @@
       "store"
     ],
     "importance_tier": "important",
-    "status": "draft",
+    "status": "in_progress",
     "key_files": [
       "spec.md",
       "001-dual-layout-tooling/tasks.md",
@@ -47,16 +48,16 @@
     "entities": [],
     "causal_summary": "Skilled holds 681 catalog files for 651 features",
     "created_at": "2026-12-31T12:20:46Z",
-    "last_save_at": "2027-01-01T09:41:48.578Z",
+    "last_save_at": "2027-01-01T10:10:03.531Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md"
     ],
-    "source_fingerprint": "sha256:bd04f3e2ee4fe5e0367fc36ce3e5c316bc0ef6d2f4e5b5aaa42bd30a41036dc9",
+    "source_fingerprint": "sha256:418c09f6b9bdc14eb1a91675bbbc265704a337112dc3527da1e9151148e1021f",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "ff04badfd49e0183543ba907296813bad2f76d29c524ca4e6e9ff69677872807"
+      "spec.md": "3b1e605868b632483965db145ee56499e194fd0704cd5658435af08421f366fa"
     },
     "last_active_child_id": "sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/007-loop-finish-the-feature-catalog",
     "last_active_at": "2026-12-31T16:04:23.358Z"

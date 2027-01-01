@@ -1,7 +1,7 @@
 ---
 title: "BB-002 -- Pinned npm install"
 description: "This scenario validates the pinned Bladebro npm install for `BB-002`. It focuses on the global package and its native darwin package arriving without a postinstall script."
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # BB-002 -- Pinned npm install
@@ -78,7 +78,7 @@ The npm output and exit status.
 | File | Role |
 |---|---|
 | `.skilled/skills/mcp-browser-use/mcp-bladebro/references/install-and-verify.md` | Install, digest pin and doctor checks |
-| `.skilled/skills/mcp-browser-use/mcp-bladebro/references/feature-catalog/install-and-safety.md#pinned-install-and-digest-check` | Feature catalog entry: Pinned install and digest check |
+| `.skilled/skills/mcp-browser-use/mcp-bladebro/references/feature-catalog/features--install-and-safety.md#pinned-install-and-digest-check` | Feature catalog entry: Pinned install and digest check |
 
 ---
 

@@ -2,7 +2,7 @@
 title: "131 -- Description.json batch backfill validation (PI-B3)"
 description: "This scenario validates Description.json batch backfill validation (PI-B3) for `131`. It focuses on Confirm batch-generated folder descriptions exist and conform to schema."
 audited_post_018: true
-version: 1.6.4.0
+version: 1.6.5.0
 id: memory-quality-and-indexing-description-json-batch-backfill-validation-pi-b3
 expected_workflow_mode: UNKNOWN
 expected_leaf_resources: []
@@ -268,7 +268,7 @@ Verify generateFolderDescriptions covers the current spec inventory → Check JS
 
 ## 4. SOURCE FILES
 - Root playbook: [manual-testing-playbook.md](../../manual-testing-playbook/manual-testing-playbook.md)
-- Feature catalog: [Spec folder description discovery](../../references/feature-catalog/memory-lifecycle-and-maintenance.md#spec-folder-description-discovery)
+- Feature catalog: [Spec folder description discovery](../../references/feature-catalog/features--memory-lifecycle-and-maintenance.md#spec-folder-description-discovery)
 
 Provenance: manual only - node --trace-warnings ...
 

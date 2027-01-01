@@ -1,7 +1,7 @@
 ---
 title: BOT-351 -- Holding an answer delays its resume and an over-long hold is refused
 description: This scenario validates run control for `BOT-351`. It focuses on `bots answer <item-id> <text> --hold <seconds>` delaying the resume request, the drain waiting for a request due soon and leaving a later one for the next pass, and the refusal of a hold over 60 seconds.
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # BOT-351 -- Holding an answer delays its resume and an over-long hold is refused
@@ -128,7 +128,7 @@ The hold-invalid line with its exit, the open item line after it, both answer li
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `run-control/answer-hold-delays-resume.md` | Canonical per-feature execution contract |
-| [Needs-you answer](../../references/feature-catalog/needs-you-and-vault.md#needs-you-answer) | Feature-catalog source describing the answer verb |
+| [Needs-you answer](../../references/feature-catalog/features--needs-you-and-vault.md#needs-you-answer) | Feature-catalog source describing the answer verb |
 
 ### Implementation And Test Anchors
 

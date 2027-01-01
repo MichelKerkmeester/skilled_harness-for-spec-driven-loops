@@ -1,7 +1,7 @@
 ---
 title: BOT-357 -- The retry timeout gives a timed-out request another pass
 description: This scenario validates run control for `BOT-357`. It focuses on the `retry_timeout` key sending a request whose run hit its time budget back to the inbox for another pass, while the same timeout without the key quarantines the request, and both runs are recorded as `timeout` with class `environment`.
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # BOT-357 -- The retry timeout gives a timed-out request another pass
@@ -120,8 +120,8 @@ The two drain request lines, the remain line with its exit, the two `timeout | e
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `run-control/retry-timeout-opt-in.md` | Canonical per-feature execution contract |
-| [Run guards](../../references/feature-catalog/running-a-bot.md#run-guards) | Feature-catalog source describing the guards of a run |
-| [Queue drain](../../references/feature-catalog/requests-and-skills.md#queue-drain) | Feature-catalog source describing the drain and its retry delay |
+| [Run guards](../../references/feature-catalog/features--running-a-bot.md#run-guards) | Feature-catalog source describing the guards of a run |
+| [Queue drain](../../references/feature-catalog/features--requests-and-skills.md#queue-drain) | Feature-catalog source describing the drain and its retry delay |
 
 ### Implementation And Test Anchors
 

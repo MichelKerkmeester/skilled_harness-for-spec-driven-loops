@@ -31,7 +31,8 @@ from check_no_new_snake_case import (  # type: ignore  # noqa: E402
 from validation_switch import exit_if_validation_off  # type: ignore  # noqa: E402
 
 
-KEBAB_CASE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+# A double hyphen stands only after "features", where it starts the subject of a catalog file.
+KEBAB_CASE = re.compile(r"^(?:features--)?[a-z0-9]+(?:-[a-z0-9]+)*$")
 
 
 def _repository_relative_path(repo_root: Path, artifact: Path) -> PurePosixPath:

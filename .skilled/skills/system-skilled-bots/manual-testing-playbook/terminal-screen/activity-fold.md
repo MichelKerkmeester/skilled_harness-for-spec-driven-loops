@@ -1,7 +1,7 @@
 ---
 title: "BOT-121 -- The bots list keeps the picked row in view and counts the rows a short terminal hides"
 description: "This scenario proves that the bots list draws its bots as flat rows with no group headings, that typing searches the rows, that a click picks a row and a second click on the picked row opens it, and that a list taller than the terminal scrolls a window that keeps the picked row in view and counts the rows hidden above and below."
-version: 1.0.15.0
+version: 1.0.16.0
 ---
 
 # BOT-121 -- The bots list keeps the picked row in view and counts the rows a short terminal hides
@@ -161,7 +161,7 @@ Copy the list rows at 120x40 before and after the search and the clicks, the win
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `terminal-screen/activity-fold.md` | Canonical per-feature execution contract |
-| [Terminal screen](../../references/feature-catalog/terminal-screen.md#terminal-screen) | Feature-catalog source describing the implementation contract |
+| [Terminal screen](../../references/feature-catalog/features--terminal-screen.md#terminal-screen) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

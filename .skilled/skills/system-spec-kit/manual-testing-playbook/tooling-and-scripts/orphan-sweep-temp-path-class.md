@@ -1,7 +1,7 @@
 ---
 title: "487 -- Orphan Sweep Temp-Path Class"
 description: "Manual check for the temp-path orphan kill class, the Darwin session-tree pgrep fix and the advisor preserve rules, combining the automated class matrix with a live dry run inside a working session."
-version: 1.0.3.0
+version: 1.0.4.0
 id: tooling-and-scripts-orphan-sweep-temp-path-class
 expected_workflow_mode: UNKNOWN
 expected_leaf_resources: []
@@ -126,7 +126,7 @@ To watch the class produce a kill line without waiting six hours, run command 2 
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| `../../references/feature-catalog/runtime-services.md#orphan-mcp-sweeper-and-launchagent-template` | Feature-catalog source describing the sweeper contract and the temp-path class |
+| `../../references/feature-catalog/features--runtime-services.md#orphan-mcp-sweeper-and-launchagent-template` | Feature-catalog source describing the sweeper contract and the temp-path class |
 
 ### Implementation And Test Anchors
 

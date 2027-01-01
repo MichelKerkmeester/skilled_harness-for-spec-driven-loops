@@ -1,7 +1,7 @@
 ---
 title: "BB-016 -- No-window clone run"
 description: "This scenario validates `rb visible off` on the clone lane for `BB-016`. It focuses on a signed-in read that opens no window and on putting the lane back afterwards."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # BB-016 -- No-window clone run
@@ -87,7 +87,7 @@ Every output with personal data redacted, and a note that no window appeared.
 | File | Role |
 |---|---|
 | `.skilled/skills/mcp-browser-use/mcp-bladebro/SKILL.md` | No-Window Runs section |
-| `.skilled/skills/mcp-browser-use/mcp-bladebro/references/feature-catalog/browsers-and-transport.md#clone-mode` | Feature catalog entry: Clone mode |
+| `.skilled/skills/mcp-browser-use/mcp-bladebro/references/feature-catalog/features--browsers-and-transport.md#clone-mode` | Feature catalog entry: Clone mode |
 
 ---
 

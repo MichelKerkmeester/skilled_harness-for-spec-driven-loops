@@ -7,7 +7,7 @@ trigger_phrases:
   - "doctor commands manual testing playbook"
 importance_tier: "important"
 contextType: "general"
-version: 1.1.12.0
+version: 1.1.13.0
 ---
 
 # system-skilled-doctor Manual Testing Playbook
@@ -558,7 +558,7 @@ The script tests cover the engine contracts. A scenario covers what the operator
 
 ### Feature catalog
 
-Feature catalogs stay with the skill that owns the engine or capability a command drives, not with the command's owner, so this skill keeps no catalog of its own. The catalog entry the doctor rows cite is `.skilled/skills/system-spec-kit/references/feature-catalog/memory-lifecycle-and-maintenance.md`, and each scenario file carries its own catalog link where one applies.
+Feature catalogs stay with the skill that owns the engine or capability a command drives, not with the command's owner, so this skill keeps no catalog of its own. The catalog entry the doctor rows cite is `.skilled/skills/system-spec-kit/references/feature-catalog/features--memory-lifecycle-and-maintenance.md`, and each scenario file carries its own catalog link where one applies.
 
 ### Numbering
 

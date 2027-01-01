@@ -6,7 +6,7 @@ trigger_phrases:
   - "goal opencode plugin"
   - "/goal-opencode command"
   - "opencode_goal"
-version: 0.8.6.0
+version: 0.8.7.0
 id: CL-007
 category: cli_hooks_and_plugin
 stage: routing
@@ -116,7 +116,7 @@ node .opencode/plugins/tests/opencode-goal-capabilities.test.cjs
 
 ## 4. SOURCE FILES
 
-- Feature [Goal OpenCode Plugin](../../references/feature-catalog/hooks-lifecycle-and-python.md#goal-opencode-plugin)
+- Feature [Goal OpenCode Plugin](../../references/feature-catalog/features--hooks-lifecycle-and-python.md#goal-opencode-plugin)
 - Source: `.opencode/plugins/opencode-goal.js`
 - Source: `.opencode/commands/goal-opencode.md`
 - Tests: `.opencode/plugins/tests/opencode-goal-*.test.cjs`

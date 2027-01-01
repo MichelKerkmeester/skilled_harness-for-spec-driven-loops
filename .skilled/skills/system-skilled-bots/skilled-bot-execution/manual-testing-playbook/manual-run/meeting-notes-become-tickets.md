@@ -1,7 +1,7 @@
 ---
 title: "BOT-365 -- Meeting notes become proposed tickets only after a confirm"
 description: "This scenario sets the notes folder of a tickets bot, checks the silent scan, reads a new note as untrusted data, collects one bad and one good proposal, prints the Markdown list and proves the write subverbs refuse inside a bot run."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # BOT-365 -- Meeting notes become proposed tickets only after a confirm
@@ -128,7 +128,7 @@ Every command's output with its exit, and the removed-file line.
 | `.skilled/bin/bots.cjs` | The `tickets` verb and its child write refusal |
 | `.skilled/skills/system-skilled-bots/backend/tests/ticket-proposals.vitest.ts` | Automated coverage of the scan, the collect refusals and the read |
 | `.skilled/skills/system-skilled-bots/backend/tests/cli-tickets.vitest.ts` | Automated coverage of the verb as its own process and the child refusal |
-| [Ticket proposals](../../references/feature-catalog/messages-and-tickets.md#ticket-proposals) | Ticket proposals catalog entry |
+| [Ticket proposals](../../references/feature-catalog/features--messages-and-tickets.md#ticket-proposals) | Ticket proposals catalog entry |
 
 ---
 

@@ -2,7 +2,7 @@
 title: "system-deep-loop: Feature Catalog"
 description: "Current-state inventory for the system-deep-loop hub, covering its three registry-driven workflow modes and the default-on compiled-routing fast path that resolves ahead of them."
 last_updated: "2026-12-10"
-version: 1.0.14.0
+version: 1.0.15.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -37,28 +37,28 @@ Use this catalog as the current-state inventory for the `system-deep-loop` hub. 
 `mode-registry.json` is the single source of truth for the hub's three `workflowMode` packets, each carrying a `workflowMode`/`runtimeLoopType`/`backendKind` three-tier discriminator.
 `runtimeLoopType` is the graph-backed convergence key consumed by `runtime/scripts/convergence.cjs`. Research and review use `backendKind: runtime-loop-type`, and the loop mode uses `backendKind: custom` with `runtimeLoopType: null`, because its packet-owned `loop.cjs` runner does the work instead of `runtime/`. A second-layer surface router at the root `ROUTER.md` supports router-replay benchmarking without re-deciding the mode.
 
-See [mode-classification.md](mode-classification.md#registry-driven-deep-loop-mode-classification)
+See [features.md](features.md#registry-driven-deep-loop-mode-classification)
 
 ### Loop Mode (/deep:loop)
 
 The /deep:loop command routes bounded, verified workflow loops to a packet-owned contract and runner.
 The `deep-loop/` packet keeps the Loop decision in `goal.md`, the item table in `loop.md` and the append-only `loop-state.jsonl` log together. Its contract supports list, rotation and graph shapes. The `loop.cjs` runner validates the contract, returns ready work, records results and reports stop status. The assistant dispatches work and runs the declared verification commands.
 
-See [mode-classification.md](mode-classification.md#loop-mode-deeploop)
+See [features.md](features.md#loop-mode-deeploop)
 
 ### Depth mode flag (--depth-mode)
 
 The --depth-mode flag on /deep:research and /deep:review selects default or expansive depth, and leaves the registry-driven workflowMode, runtimeLoopType and backendKind classification unchanged.
 `mode-registry.json` has no depth field, and the runtime acts only on the expansive value. The behavior is documented in the research and review catalogs.
 
-See [mode-classification.md](mode-classification.md#depth-mode-flag---depth-mode)
+See [features.md](features.md#depth-mode-flag---depth-mode)
 
 ### Completed-run extension flags (--extend, --extend-minutes)
 
 The --extend=N flag on /deep:research and /deep:review reopens a completed single-executor run in place, and --extend-minutes=M, valid only with --extend, adds minutes to the later of that run's duration budget and the time already elapsed since createdAt. Neither flag changes the registry-driven workflowMode, runtimeLoopType and backendKind classification.
 `mode-registry.json` has no extension field. The extension sets `maxIterations` to the iterations run so far plus N, keeps the session and generation, and is refused with fan-out. The behavior is documented in the research and review catalogs.
 
-See [mode-classification.md](mode-classification.md#completed-run-extension-flags---extend---extend-minutes)
+See [features.md](features.md#completed-run-extension-flags---extend---extend-minutes)
 
 ## FAN-OUT WRITE CONTAINMENT
 
@@ -152,7 +152,7 @@ The directive is on by default for `system-deep-loop`, one of the seven activate
 
 A default-on, flag-gated, additive directive in `system-deep-loop`'s `ROUTER.md` asks the compiled per-hub router contract to resolve the mode before falling through to the deep-loop mode classification above.
 
-`system-deep-loop`'s `ROUTER.md` carries a default-on, flag-gated, additive directive that asks the compiled per-hub router contract to resolve the mode before falling through to the mode-registry-driven routing described in [Registry-Driven Deep-Loop Mode Classification](mode-classification.md#registry-driven-deep-loop-mode-classification).
+`system-deep-loop`'s `ROUTER.md` carries a default-on, flag-gated, additive directive that asks the compiled per-hub router contract to resolve the mode before falling through to the mode-registry-driven routing described in [Registry-Driven Deep-Loop Mode Classification](features.md#registry-driven-deep-loop-mode-classification).
 
 The directive is on by default for `system-deep-loop` (a member of the per-hub default-on cohort): the compiled front door resolves and `system-deep-loop` follows the returned decision directly. Because compiled routing is verified byte-identical to legacy on every scenario (`compiledRouting.subVerdict: 'compiled-serving'`), this is a transparent implementation swap, not a behavior change. Setting `SPECKIT_COMPILED_ROUTING=0` is the explicit kill-switch: it forces `system-deep-loop` (and every eligible hub) back to legacy registry-driven routing.
 
@@ -168,11 +168,11 @@ By default (and always when `SPECKIT_COMPILED_ROUTING=1`), the directive shells 
 
 ##### Outcome Handling
 
-A served compiled decision returns one of four actions — `route` (use the returned `targets`), `clarify` or `defer` (disambiguate before proceeding), or `reject` (refuse) — which the `system-deep-loop` directive follows directly. A `route` decision may also carry `resources`, the files the `ROUTER.md` map picks for the prompt. Read those and skip `ROUTER.md`. Without the key, read `ROUTER.md`. The same decision, when returned inside `advisor_recommend`, is additionally attached to that recommendation's `compiledRoute` field and threaded into brief rendering as `metadata.compiledRouteSummary`; see [advisor_recommend Command](../../../system-skilled-advisor/references/feature-catalog/advisor-recommend.md#advisor_recommend-command) for the shared advisor-side consumption path.
+A served compiled decision returns one of four actions — `route` (use the returned `targets`), `clarify` or `defer` (disambiguate before proceeding), or `reject` (refuse) — which the `system-deep-loop` directive follows directly. A `route` decision may also carry `resources`, the files the `ROUTER.md` map picks for the prompt. Read those and skip `ROUTER.md`. Without the key, read `ROUTER.md`. The same decision, when returned inside `advisor_recommend`, is additionally attached to that recommendation's `compiledRoute` field and threaded into brief rendering as `metadata.compiledRouteSummary`; see [advisor_recommend Command](../../../system-skilled-advisor/references/feature-catalog/features--advisor-recommend.md#advisor_recommend-command) for the shared advisor-side consumption path.
 
 ##### Serving Status And Drift
 
-`node .skilled/bin/compiled-route-status.cjs --hub system-deep-loop` reports `system-deep-loop`'s current serving posture as one stable JSON record with a `causeCode`: `compiled-serving` when the flag permits, the manifest authorizes, and the engine actually routes; `flag-off` or `legacy-authority` when the manifest is ready but the flag or manifest authority withholds it (expected drift, not breakage); `missing-manifest` when no promoted manifest exists; `engine-throw` when the flag and manifest both authorize compiled serving but the engine itself fails (a genuine break, distinct from expected drift). See [Feature flag governance](../../../system-spec-kit/references/feature-catalog/doctor-flags-and-governance.md#feature-flag-governance) for the `SPECKIT_COMPILED_ROUTING` flag-governance entry.
+`node .skilled/bin/compiled-route-status.cjs --hub system-deep-loop` reports `system-deep-loop`'s current serving posture as one stable JSON record with a `causeCode`: `compiled-serving` when the flag permits, the manifest authorizes, and the engine actually routes; `flag-off` or `legacy-authority` when the manifest is ready but the flag or manifest authority withholds it (expected drift, not breakage); `missing-manifest` when no promoted manifest exists; `engine-throw` when the flag and manifest both authorize compiled serving but the engine itself fails (a genuine break, distinct from expected drift). See [Feature flag governance](../../../system-spec-kit/references/feature-catalog/features--doctor-flags-and-governance.md#feature-flag-governance) for the `SPECKIT_COMPILED_ROUTING` flag-governance entry.
 
 #### Implementation
 
@@ -193,6 +193,6 @@ A served compiled decision returns one of four actions — `route` (use the retu
 
 #### Related
 
-- [Registry-Driven Deep-Loop Mode Classification](mode-classification.md#registry-driven-deep-loop-mode-classification) — the registry-driven routing this directive resolves ahead of.
-- [Feature flag governance](../../../system-spec-kit/references/feature-catalog/doctor-flags-and-governance.md#feature-flag-governance) — `SPECKIT_COMPILED_ROUTING` flag governance (phased defaults, eligibility, serving status, drift, kill-switch).
-- [advisor_recommend Command](../../../system-skilled-advisor/references/feature-catalog/advisor-recommend.md#advisor_recommend-command) — how `advisor_recommend` attaches or omits `compiledRoute`.
+- [Registry-Driven Deep-Loop Mode Classification](features.md#registry-driven-deep-loop-mode-classification) — the registry-driven routing this directive resolves ahead of.
+- [Feature flag governance](../../../system-spec-kit/references/feature-catalog/features--doctor-flags-and-governance.md#feature-flag-governance) — `SPECKIT_COMPILED_ROUTING` flag governance (phased defaults, eligibility, serving status, drift, kill-switch).
+- [advisor_recommend Command](../../../system-skilled-advisor/references/feature-catalog/features--advisor-recommend.md#advisor_recommend-command) — how `advisor_recommend` attaches or omits `compiledRoute`.

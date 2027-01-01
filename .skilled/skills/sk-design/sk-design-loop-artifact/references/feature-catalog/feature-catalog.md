@@ -1,7 +1,7 @@
 ---
 title: "sk-design-loop-artifact: Feature Catalog"
 description: "Current-reality feature catalog of the progress board mode: the question and its stored answer, the states the board reads, the notes, the built page, the live address, and the places the mode meets the loop runner, a save, the commands and a handover."
-version: 1.0.3.0
+version: 1.0.4.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -25,25 +25,25 @@ The board has one question, one stored answer and one generator, `scripts/board.
 
 Runs ask to decide whether the one board question is asked and set to store the answer in the owning folder's board.json.
 
-See [board-features.md](board-features.md#ask-and-store-the-answer)
+See [features.md](features.md#ask-and-store-the-answer)
 
 ### States from a loop
 
 Reads the loop's items from loop.md and their recorded rows from loop-state.jsonl and states each item open, running, in review, done or unknown.
 
-See [board-features.md](board-features.md#states-from-a-loop)
+See [features.md](features.md#states-from-a-loop)
 
 ### States from phase records
 
 Reads the child phase folders of a goal packet and states each phase from the status words in its own records. A done phase with open boxes shows how many are still open.
 
-See [board-features.md](board-features.md#states-from-phase-records)
+See [features.md](features.md#states-from-phase-records)
 
 ### Notes and todo
 
 Writes optional notes. An item never owes one, and only other work without a note stops the build.
 
-See [board-features.md](board-features.md#notes-and-todo)
+See [features.md](features.md#notes-and-todo)
 
 ## PAGES
 
@@ -51,49 +51,49 @@ See [board-features.md](board-features.md#notes-and-todo)
 
 One command reads, checks and builds one self-contained page with the five views Overview, Board, List, Graph and Decisions. `--out` puts the page in another folder and changes nothing in the packet.
 
-See [board-features.md](board-features.md#show-and-the-five-views)
+See [features.md](features.md#show-and-the-five-views)
 
 ### Privacy scan
 
 Scans every string of the data and the finished pages for private data before anything is written and refuses with a repair hint.
 
-See [board-features.md](board-features.md#privacy-scan)
+See [features.md](features.md#privacy-scan)
 
 ### Page names and ignored files
 
 Names the built pages board--key--overview.html and board--key--live.html in the specs folder and adds the ignore lines that keep the board's files out of git.
 
-See [board-features.md](board-features.md#page-names-and-ignored-files)
+See [features.md](features.md#page-names-and-ignored-files)
 
 ### Links to folders
 
 Derives the https base of the live page from the local git records and links the packet's folders that stand on the pushed branch.
 
-See [board-features.md](board-features.md#links-to-folders)
+See [features.md](features.md#links-to-folders)
 
 ### The live page and its address
 
 Builds the live page for a live answer, stores the one https address with published and reports current or behind with status.
 
-See [board-features.md](board-features.md#the-live-page-and-its-address)
+See [features.md](features.md#the-live-page-and-its-address)
 
 ### Page checks
 
 Runs the headless browser checks over the built pages with check and reports each fault by name.
 
-See [board-features.md](board-features.md#page-checks)
+See [features.md](features.md#page-checks)
 
 ### The card and the panel of an item
 
 Shows one item with its state, path, parts, order, agents and history. The agent in flight stands out.
 
-See [board-features.md](board-features.md#the-card-and-the-panel-of-an-item)
+See [features.md](features.md#the-card-and-the-panel-of-an-item)
 
 ### Theme
 
 Applies the theme tokens stored in board.json to the built pages and refuses tokens the pages do not define.
 
-See [board-features.md](board-features.md#theme)
+See [features.md](features.md#theme)
 
 ## INTEGRATIONS
 
@@ -101,22 +101,22 @@ See [board-features.md](board-features.md#theme)
 
 The deep-loop runner rebuilds the board after each recorded item, so a run never builds by hand.
 
-See [board-features.md](board-features.md#refresh-by-the-loop-runner)
+See [features.md](features.md#refresh-by-the-loop-runner)
 
 ### Refresh after a save
 
 A full-auto save rebuilds the board when it ends, silently, and never changes the save.
 
-See [board-features.md](board-features.md#refresh-after-a-save)
+See [features.md](features.md#refresh-after-a-save)
 
 ### The question in the commands
 
 The calling commands carry the one agreed question in their setup, take the --board flag and store the answer with set.
 
-See [board-features.md](board-features.md#the-question-in-the-commands)
+See [features.md](features.md#the-question-in-the-commands)
 
 ### The board line of a handover
 
 A run that leaves a board behind ends its handover note with one line naming the packet, the address or local, and current or behind.
 
-See [board-features.md](board-features.md#the-board-line-of-a-handover)
+See [features.md](features.md#the-board-line-of-a-handover)

@@ -1,7 +1,7 @@
 ---
 title: "BOT-117 -- A chat message queued behind a running one sees that run's reply"
 description: "This scenario validates the conversations for `BOT-117`. It sends a second Telegram line through the local stand-in while the first line's run still holds the bot, then proves the second run is handed the first line, the first reply and its own line last, because the drain renders the conversation at dispatch, on the stub executor and on pi DeepSeek V4.1 Flash."
-version: 1.0.11.0
+version: 1.0.12.0
 ---
 
 # BOT-117 -- A chat message queued behind a running one sees that run's reply
@@ -194,7 +194,7 @@ The setup and both send lines, the holder line, the background drain log, both `
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `conversations/queued-message-sees-reply-ahead.md` | Canonical per-feature execution contract |
-| [Bot conversations](../../references/feature-catalog/conversations-and-memory.md#bot-conversations) | Feature-catalog source describing the implementation contract |
+| [Bot conversations](../../references/feature-catalog/features--conversations-and-memory.md#bot-conversations) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

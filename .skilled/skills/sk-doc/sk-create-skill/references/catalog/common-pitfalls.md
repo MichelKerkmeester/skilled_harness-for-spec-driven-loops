@@ -9,7 +9,7 @@ trigger_phrases:
   - "template versus reference split"
 importance_tier: normal
 contextType: implementation
-version: 1.0.6.0
+version: 1.0.7.0
 ---
 
 # Feature Catalog Common Pitfalls
@@ -40,7 +40,7 @@ A feature catalog fails quietly. Structure validation passes, links resolve, and
 
 **Why it breaks**: Pinned feature files are meant for a router or export rule that names the path. Using them everywhere fragments related behavior and makes the catalog harder to read and maintain.
 
-**Fix**: Put feature detail in a category file at `references/feature-catalog/<category>.md`, the default home. Keep pinned files at `references/feature-catalog/<category>-<feature>.md` only when a router or export rule names the path. An update preserves a catalog still in the old `feature-catalog/` folder.
+**Fix**: Put feature detail in a category file at `references/feature-catalog/features--<category>.md`, the default home. Keep pinned files at `references/feature-catalog/features--<category>-<feature>.md` only when a router or export rule names the path. An update preserves a catalog still in the old `feature-catalog/` folder.
 
 ### Folding when the category does not qualify
 
@@ -48,7 +48,7 @@ A feature catalog fails quietly. Structure validation passes, links resolve, and
 
 **Why it breaks**: Folding is allowed only when the category holds one feature, the root stays within 40,000 bytes, and the skill does not route catalog files through a leaf manifest. Breaking any condition bloats the root and blurs the index.
 
-**Fix**: Move the detail to a category file. Keep the root entry to its short description and one link to `<category>.md#<feature-slug>`.
+**Fix**: Move the detail to a category file. Keep the root entry to its short description and one link to `features--<category>.md#<feature-slug>`.
 
 ### Duplicating facts between root and category file
 
@@ -62,7 +62,7 @@ A feature catalog fails quietly. Structure validation passes, links resolve, and
 
 **Symptom**: The root H3 says one feature name and the category file H2 says a slightly different one, or the root anchor does not resolve.
 
-**Why it breaks**: Heading parity and the `<category>.md#<slug>` link depend on exact heading text. A mismatch leaves the root link pointing nowhere or into the wrong section.
+**Why it breaks**: Heading parity and the `features--<category>.md#<slug>` link depend on exact heading text. A mismatch leaves the root link pointing nowhere or into the wrong section.
 
 **Fix**: Copy the exact root H3 text into the category file H2. Compute the GitHub heading slug from the same text: lower case, drop everything except letters, digits, spaces, hyphens, and underscores, turn spaces into hyphens, and append `-1`, `-2` for repeated slugs in one file. Ignore headings inside code fences. Run `check-markdown-links.cjs`, which checks links and catalog headings.
 
@@ -88,7 +88,7 @@ A feature catalog fails quietly. Structure validation passes, links resolve, and
 
 **Why it breaks**: The layout caps a category file at 40,000 bytes, and a huge file is expensive to load for one feature.
 
-**Fix**: Split the category into `<category>-<topic>.md` files in `references/feature-catalog/`. Update each root link to the file that holds its anchor.
+**Fix**: Split the category into `features--<category>-<topic>.md` files in `references/feature-catalog/`. Update each root link to the file that holds its anchor.
 
 ### Reading a whole category file for one feature
 

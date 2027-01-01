@@ -2,7 +2,7 @@
 title: "PAGE-002 -- Retrieve a page"
 description: "This scenario validates notion_retrieve-a-page by reading properties and metadata from a known scratch page."
 stage: routing
-version: 0.1.2.0
+version: 0.1.3.0
 ---
 
 # PAGE-002 -- Retrieve a page
@@ -81,7 +81,7 @@ Capture discovery, schema, the returned page object, and the scratch page ID.
 | File | Role |
 |---|---|
 | [`../manual-testing-playbook.md`](../manual-testing-playbook.md) | Root MCP policy and wave order |
-| [Retrieve a page](../../references/feature-catalog/pages-and-blocks.md#retrieve-a-page) | Catalog entry for the tool under test |
+| [Retrieve a page](../../references/feature-catalog/features--pages-and-blocks.md#retrieve-a-page) | Catalog entry for the tool under test |
 
 ### Implementation And Test Anchors
 

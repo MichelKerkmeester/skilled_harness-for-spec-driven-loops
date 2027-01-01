@@ -1,7 +1,7 @@
 ---
 title: "238 -- Spec Validation Rule Engine"
 description: "This scenario validates spec validation rule engine for `238`. It focuses on confirming compliant validation, warning escalation, and recursive phase validation behavior."
-version: 1.6.3.0
+version: 1.6.4.0
 id: tooling-and-scripts-spec-validation-rule-engine
 expected_workflow_mode: system-spec-kit
 expected_leaf_resources:
@@ -68,7 +68,7 @@ Inspect `runtime/cli/spec/validate.sh`, `.speckit.yaml` rule ordering, `runtime/
 
 ## 4. SOURCE FILES
 - Root playbook: [manual-testing-playbook.md](../../manual-testing-playbook/manual-testing-playbook.md)
-- Feature catalog: [Spec validation rule engine](../../references/feature-catalog/validation.md#spec-validation-rule-engine)
+- Feature catalog: [Spec validation rule engine](../../references/feature-catalog/features--validation.md#spec-validation-rule-engine)
 
 Provenance: runtime/cli/tests/continuity-freshness.vitest.ts
 

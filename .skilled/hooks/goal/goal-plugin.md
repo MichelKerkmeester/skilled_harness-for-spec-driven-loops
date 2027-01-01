@@ -172,6 +172,6 @@ The shared CLI keeps the base OpenCode action envelope and adds `bind`, `unbind`
 
 - [`hook-system.md`](../../skills/system-spec-kit/references/config/hook-system.md) - cross-runtime hook and plugin transport map.
 - [`injection-contract.md`](../injection-contract.md) - the active-goal block's per-runtime visibility.
-- [Goal OpenCode plugin](../../skills/system-spec-kit/references/feature-catalog/ux-hooks.md#goal-opencode-plugin) - current feature catalog entry.
+- [Goal OpenCode plugin](../../skills/system-spec-kit/references/feature-catalog/features--ux-hooks.md#goal-opencode-plugin) - current feature catalog entry.
 - [`goal-opencode-plugin.md`](../../skills/system-spec-kit/manual-testing-playbook/ux-hooks/goal-opencode-plugin.md) - operator validation scenario.
 - [`README.md`](README.md) - current cross-runtime session-isolation and legacy-cutover contract.

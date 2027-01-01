@@ -9,7 +9,7 @@ expected_resources:
   - scripts/check-comment-hygiene.sh
   - assets/comment-syntax.json
 catalog_applicable: true
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # CQ-015: The Ceiling Report Tags The Markers Whose Trigger Cannot Fire
@@ -135,7 +135,7 @@ Command transcript from steps 1 to 5, the frontmatter block with `expected_inten
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| Catalog: no entry; the nearest is [Codebase-Agnostic Quality Gate](../../../references/feature-catalog/quality-gate-and-doctor.md#codebase-agnostic-quality-gate) | The feature catalog describes the runner and its checks, and names no ceiling-report entry |
+| Catalog: no entry; the nearest is [Codebase-Agnostic Quality Gate](../../../references/feature-catalog/features--quality-gate-and-doctor.md#codebase-agnostic-quality-gate) | The feature catalog describes the runner and its checks, and names no ceiling-report entry |
 
 ### Implementation And Test Anchors
 

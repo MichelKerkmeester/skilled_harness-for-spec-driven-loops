@@ -1,7 +1,7 @@
 ---
 title: "DOC-395 -- Doctor sk-code quality"
 description: "Manual scenario validating that /doctor:sk-code quality reports the config source, its trust state and the rules the gate would apply read-only, refuses an existing config with CONFIG_EXISTS, and creates the config only after an approved plan."
-version: 1.0.3.0
+version: 1.0.4.0
 id: doctor-commands-doctor-sk-code-quality
 expected_workflow_mode: UNKNOWN
 expected_leaf_resources: []
@@ -97,7 +97,7 @@ If `status` reports `TRUST=untrusted`, compare the config's `repository` field w
 
 Provenance: manual only - /doctor:sk-code quality
 
-Catalog: `.skilled/skills/sk-code/references/feature-catalog/quality-gate-and-doctor.md#sk-code-setup-and-quality-doctor`, which inventories the quality target, its three modes and the one-time write.
+Catalog: `.skilled/skills/sk-code/references/feature-catalog/features--quality-gate-and-doctor.md#sk-code-setup-and-quality-doctor`, which inventories the quality target, its three modes and the one-time write.
 
 ---
 

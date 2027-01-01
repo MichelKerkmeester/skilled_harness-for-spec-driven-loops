@@ -1,7 +1,7 @@
 ---
 title: "BOT-205 -- A wrong field in the factory settings is named and left alone"
 description: "This scenario proves that `bots setup factory --check` names a field that has no place in the factory settings and changes nothing."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # BOT-205 -- A wrong field in the factory settings is named and left alone
@@ -89,7 +89,7 @@ Record every row, the exit and the comparison.
 | File | Role |
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
-| [Software factory](../../references/feature-catalog/software-factory.md#software-factory) | Catalog behavior for the software factory |
+| [Software factory](../../references/feature-catalog/features--software-factory.md#software-factory) | Catalog behavior for the software factory |
 
 ### Implementation And Test Anchors
 

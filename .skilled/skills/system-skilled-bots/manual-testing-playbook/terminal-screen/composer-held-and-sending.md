@@ -1,7 +1,7 @@
 ---
 title: "BOT-062 -- A send out draws the working line and a refusal holds the composer"
 description: "This scenario proves that a send out draws the working line with its star and its elapsed count while the composer stays empty and a second Enter sends nothing, that the reply lands when the stand-in executor answers after eight seconds, and that a bot dropped from the checkout while the screen is open refuses the next send, keeps the draft, draws the refusal in the transcript and then on the notice row with its next step, and holds the composer at rest with `Enter` unbound."
-version: 1.0.20.0
+version: 1.0.21.0
 ---
 
 # BOT-062 -- A send out draws the working line and a refusal holds the composer
@@ -173,7 +173,7 @@ Copy the frame at five decisive moments: the working line with its star and elap
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `terminal-screen/composer-held-and-sending.md` | Canonical per-feature execution contract |
-| [Terminal screen](../../references/feature-catalog/terminal-screen.md#terminal-screen) | Feature-catalog source describing the implementation contract |
+| [Terminal screen](../../references/feature-catalog/features--terminal-screen.md#terminal-screen) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

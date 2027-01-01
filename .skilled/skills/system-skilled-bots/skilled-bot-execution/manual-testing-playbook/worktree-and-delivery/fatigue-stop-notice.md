@@ -1,7 +1,7 @@
 ---
 title: "BOT-200 -- A fatigue stop still notifies its target"
 description: "This scenario runs the focused delivery test and verifies the failure reaching the fatigue threshold still tells the failure target."
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # BOT-200 -- A fatigue stop still notifies its target
@@ -91,7 +91,7 @@ Keep the focused test result and the block's exit line.
 |---|---|
 | `.skilled/skills/system-skilled-bots/backend/lib/delivery.ts` | Keeps the fatigue threshold failure from the quiet streak rule |
 | `.skilled/skills/system-skilled-bots/backend/tests/delivery.vitest.ts` | Asserts the failure target hears the threshold stop |
-| [Run delivery](../../references/feature-catalog/messages-and-tickets.md#run-delivery) | Run delivery catalog entry |
+| [Run delivery](../../references/feature-catalog/features--messages-and-tickets.md#run-delivery) | Run delivery catalog entry |
 
 ---
 

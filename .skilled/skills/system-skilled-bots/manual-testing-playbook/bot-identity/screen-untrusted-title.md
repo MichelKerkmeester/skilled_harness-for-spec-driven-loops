@@ -1,7 +1,7 @@
 ---
 title: "BOT-174 -- A hostile, long or wide conversation title draws safely on the page"
 description: "This scenario proves that a conversation title holding a terminal escape and a direction override draws as plain text with neither taking effect, and that a long title of wide characters is cut inside the page's text columns without breaking the frame."
-version: 1.0.15.0
+version: 1.0.16.0
 ---
 
 # BOT-174 -- A hostile, long or wide conversation title draws safely on the page
@@ -142,7 +142,7 @@ Copy the fields panel's `title` field and the rule above it at three widths and 
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `bot-identity/screen-untrusted-title.md` | Canonical per-feature execution contract |
-| [Bot identity and session titles](../../skilled-bot-execution/references/feature-catalog/conversations-and-memory.md#bot-identity-and-session-titles) | Feature-catalog source describing the implementation contract |
+| [Bot identity and session titles](../../skilled-bot-execution/references/feature-catalog/features--conversations-and-memory.md#bot-identity-and-session-titles) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

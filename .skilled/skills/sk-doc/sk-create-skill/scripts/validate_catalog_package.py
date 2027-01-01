@@ -55,6 +55,8 @@ from validation_switch import exit_if_validation_off  # type: ignore  # noqa: E4
 INDEX_ONLY_SENTENCE = 'No category file holds this entry'
 CATALOG_DIRNAME = CATALOG_ROOT_NAMES[0]  # 'feature-catalog'
 ROOT_CATALOG_FILENAME = 'feature-catalog.md'
+SINGLE_DETAIL_NAME = 'features.md'
+SUBJECT_DETAIL_NAME = re.compile(r'features--[a-z0-9]+(?:-[a-z0-9]+)*\.md')
 SK_DOC_NAME = 'sk-doc'
 
 # Explicit rulings here exclude any runtime-data root that gains a same-named directory without a skill contract.
@@ -68,7 +70,7 @@ RECORD_TREE_PATHS = frozenset({'benchmark/reports', 'z_benchmark/reports'})
 
 WORKFLOW_MODE_INVENTORY_PATHS = {
     'root catalog': Path('references') / CATALOG_DIRNAME / ROOT_CATALOG_FILENAME,
-    'packet-authored registry routing': Path('references') / CATALOG_DIRNAME / 'validation-and-routing.md',
+    'packet-authored registry routing': Path('references') / CATALOG_DIRNAME / 'features.md',
 }
 
 DASH_VALUES = {'—', '-', '–', ''}
@@ -1472,6 +1474,25 @@ def check_mixed_layout(package_name: str, catalog_dir: Path) -> List[Dict[str, A
     }]
 
 
+def check_detail_names(package_name: str, catalog_dir: Path) -> List[Dict[str, Any]]:
+    """Require features.md for a single detail file and features--<subject>.md for each of several."""
+    if _catalog_layout(catalog_dir) != 'flat':
+        return []
+    paths = _direct_category_file_paths(catalog_dir)
+    if len(paths) == 1:
+        wrong = [path for path in paths if path.name != SINGLE_DETAIL_NAME]
+        rule = f'the only detail file is named {SINGLE_DETAIL_NAME}'
+    else:
+        wrong = [path for path in paths if not SUBJECT_DETAIL_NAME.fullmatch(path.name)]
+        rule = 'with more than one detail file, each is named features--<subject>.md in kebab-case'
+    return [{
+        'type': 'detail_file_name',
+        'package': package_name,
+        'path': str(path),
+        'message': f'{package_name}/{path.name}: {rule}',
+    } for path in wrong]
+
+
 def check_loose_catalogs(skills_root: Path, package_ids: Set[str]) -> List[Dict[str, Any]]:
     """Reject a catalog that stands in references/ without its own subfolder."""
     violations = []
@@ -1507,6 +1528,7 @@ def run_all_checks(
     for pkg in packages:
         catalog_dir = Path(pkg['catalog_dir'])
         violations.extend(check_mixed_layout(pkg['name'], catalog_dir))
+        violations.extend(check_detail_names(pkg['name'], catalog_dir))
         roots = _root_catalog_candidates(catalog_dir) if catalog_dir.exists() else []
         root_catalog = roots[0] if roots else None
         if root_catalog is not None:

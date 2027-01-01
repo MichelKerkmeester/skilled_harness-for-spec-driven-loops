@@ -1,7 +1,7 @@
 ---
 title: "BOT-147 -- A run that writes nothing for its stall bound is ended as stalled, and a live run shows its progress"
 description: "This scenario validates run control and recovery for `BOT-147`. It focuses on `stall_minutes` ending a run whose child wrote nothing, the `progress` field on live activity rows and `max_output_mib` being refused for a kind whose log stays empty until it ends."
-version: 1.0.14.0
+version: 1.0.15.0
 ---
 
 # BOT-147 -- A run that writes nothing for its stall bound is ended as stalled, and a live run shows its progress
@@ -133,7 +133,7 @@ The JSON and text activity lines, the run exit and seconds, `$W/run.log` and the
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `run-control/stall-watchdog-and-progress.md` | Canonical per-feature execution contract |
-| [Run control and recovery](../../references/feature-catalog/run-control-and-results.md#run-control-and-recovery) | Feature-catalog source describing the implementation contract |
+| [Run control and recovery](../../references/feature-catalog/features--run-control-and-results.md#run-control-and-recovery) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

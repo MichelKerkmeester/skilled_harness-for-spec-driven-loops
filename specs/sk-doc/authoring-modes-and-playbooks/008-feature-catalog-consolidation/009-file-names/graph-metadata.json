@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "packet_id": "sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/009-file-names",
+  "spec_folder": "sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation/009-file-names",
+  "parent_id": "sk-doc/authoring-modes-and-playbooks/008-feature-catalog-consolidation",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "catalog file names",
+      "phase 9 file names",
+      "catalog file names plan",
+      "catalog file names tasks",
+      "catalog file names acceptance criteria",
+      "009-file-names implementation summary"
+    ],
+    "key_topics": [
+      "catalog",
+      "file",
+      "names",
+      "phase",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "009-file-names",
+      "implementation",
+      "summary",
+      "only"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md"
+    ],
+    "entities": [],
+    "causal_summary": "Only `feature-catalog.md` had a fixed name",
+    "created_at": "2026-12-31T15:28:21Z",
+    "last_save_at": "2027-01-01T10:10:41.522Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:3c23a6e95d32918a666102e7592fd655527c74bcb4fb965624ee07212a60d5a5",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "b62b8741c3bc97061811b723e0f6f6a07cfac25bb0163325f2441ed0f30f7088",
+      "plan.md": "e766f8e2cd05990efd832928976014928df3fd031d20c463d541f87b22640ab0",
+      "tasks.md": "031386f494b22cb133f8157f9d1ea0f1c43ec6b0318a96364c6fba56002ecabe",
+      "implementation-summary.md": "c34186f2420771bb9d33736d9a6176ef3de443c10747ebdd7ce6eb00ad53fcc8"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

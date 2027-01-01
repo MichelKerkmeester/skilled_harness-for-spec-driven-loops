@@ -1,7 +1,7 @@
 ---
 title: "GIT-032 -- Auto-reap a clean, merged, marker-dead wrapper pair"
 description: "This scenario validates auto-reap of a qualifying wrapper pair for `GIT-032`. It focuses on prove the reaper removes a wrapper worktree/branch pair only when the tree is clean, the branch is merged into the live integration tip, and the session marker proves the recorded PID is dead."
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # GIT-032 -- Auto-reap a clean, merged, marker-dead wrapper pair
@@ -61,7 +61,7 @@ Add an unrelated sibling worktree that does NOT qualify (e.g. dirty) in the same
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| [Worktree reaper](../../references/feature-catalog/sessions-and-worktrees.md#worktree-reaper) | Matching feature catalog entry |
+| [Worktree reaper](../../references/feature-catalog/features--sessions-and-worktrees.md#worktree-reaper) | Matching feature catalog entry |
 
 ### Implementation Anchors
 

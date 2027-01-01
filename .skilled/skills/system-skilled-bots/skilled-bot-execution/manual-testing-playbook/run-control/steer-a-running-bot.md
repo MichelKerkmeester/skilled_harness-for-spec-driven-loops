@@ -1,7 +1,7 @@
 ---
 title: BOT-218 -- bots steer sends a message to a run in flight
 description: This scenario validates run control and recovery for `BOT-218`. It focuses on `bots steer` landing one message beside a live run and on the refusals that write nothing.
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # BOT-218 -- bots steer sends a message to a run in flight
@@ -124,7 +124,7 @@ The idle refusal with its exit and the two steer outputs with their exits and th
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `run-control/steer-a-running-bot.md` | Canonical per-feature execution contract |
-| [Steer a running bot](../../references/feature-catalog/run-control-and-results.md#steer-a-running-bot) | Feature-catalog source describing the implementation contract |
+| [Steer a running bot](../../references/feature-catalog/features--run-control-and-results.md#steer-a-running-bot) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

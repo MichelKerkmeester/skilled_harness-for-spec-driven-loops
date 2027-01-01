@@ -6,7 +6,7 @@ trigger_phrases:
   - "generation counter"
   - "snapshot publication"
   - "reindex commit"
-version: 0.8.5.0
+version: 0.8.6.0
 id: AU-004
 category: auto_update_daemon
 stage: routing
@@ -98,7 +98,7 @@ node .skilled/bin/skill-advisor.cjs advisor_status --workspace-root /absolute/pa
 - Root playbook: [manual-testing-playbook.md](../manual-testing-playbook.md)
 - Scenario [AU-001](../../manual-testing-playbook/auto-update-daemon/watcher-narrow-scope.md), watcher scope.
 - Scenario [AU-005](../../manual-testing-playbook/auto-update-daemon/rebuild-from-source.md), recovery when snapshot unreadable.
-- Feature [Generation-Tagged Snapshot Publication](../../references/feature-catalog/indexing-and-daemon.md#generation-tagged-snapshot-publication).
+- Feature [Generation-Tagged Snapshot Publication](../../references/feature-catalog/features--indexing-and-daemon.md#generation-tagged-snapshot-publication).
 - Source: `.skilled/skills/system-skilled-advisor/runtime/lib/freshness/generation.ts`.
 
 ---

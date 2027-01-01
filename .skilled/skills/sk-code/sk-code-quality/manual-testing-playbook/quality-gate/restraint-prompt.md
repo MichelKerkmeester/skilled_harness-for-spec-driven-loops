@@ -9,7 +9,7 @@ expected_resources:
   - ../shared/references/universal/code-quality-standards.md
   - references/code-style-guide.md
 catalog_applicable: true
-version: 1.0.6.0
+version: 1.0.7.0
 ---
 
 # CQ-008: Restraint Prompt Routes To The Quality Gate
@@ -93,7 +93,7 @@ Command transcript from steps 1 to 6, the resolved frontmatter block, the stage-
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| Catalog: no entry; the nearest is [Codebase-Agnostic Quality Gate](../../../references/feature-catalog/quality-gate-and-doctor.md#codebase-agnostic-quality-gate) | The feature catalog describes the quality mode's gate, and names no restraint-routing entry |
+| Catalog: no entry; the nearest is [Codebase-Agnostic Quality Gate](../../../references/feature-catalog/features--quality-gate-and-doctor.md#codebase-agnostic-quality-gate) | The feature catalog describes the quality mode's gate, and names no restraint-routing entry |
 
 ### Implementation And Test Anchors
 

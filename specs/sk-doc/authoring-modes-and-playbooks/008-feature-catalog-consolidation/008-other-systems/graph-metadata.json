@@ -44,7 +44,7 @@
     "entities": [],
     "causal_summary": "Six systems outside Skilled keep 17 feature catalogs with 622 files in the old layout",
     "created_at": "2026-12-31T15:28:21Z",
-    "last_save_at": "2027-01-01T09:41:48.876Z",
+    "last_save_at": "2027-01-01T10:10:03.744Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -54,10 +54,10 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:f633c08cf7cbb252592b3e7314fb4105c67a50cd4201644fd7bbddf9957b584d",
+    "source_fingerprint": "sha256:5bb03b7662d78c360406edf953a69e4e8b5c4d917fe96c3068b883c67f96510e",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "c49c12fc0f7c59828b1d55042b15761f09f9bd4fb8444b3f4358c7edce2a28a6",
+      "spec.md": "fe91363132d44b35a424e0f401412e2ee35a345aff2548a30d73ab6d69d6bece",
       "plan.md": "cc44bf855b3e8d0040d71dcf5100131478cf71d2eace7d38653c6ea11ce0eec8",
       "tasks.md": "06891b458df80e15665da882f926d37c63eb9c1b6f76c2580460359ba9848942",
       "implementation-summary.md": "16563cb07a36e32f6b668e63ff03279ad303f103c102d0348e554ea260e137f2"

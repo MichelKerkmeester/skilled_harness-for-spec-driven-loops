@@ -1,7 +1,7 @@
 ---
 title: "sk-code: Manual Testing Playbook"
 description: "Operator-facing reference combining the manual testing directory, integrated review/orchestration guidance, execution expectations, and per-feature validation files for the sk-code skill."
-version: 1.5.33.0
+version: 1.5.34.0
 ---
 
 # sk-code: Manual Testing Playbook
@@ -361,10 +361,10 @@ The Catalog Entry column names the feature-catalog document that owns the behavi
 | Skill Advisor Integration | SA-001 | [skill-advisor-integration/advisor-probe-battery.md](skill-advisor-integration/advisor-probe-battery.md) | `references/feature-catalog/feature-catalog.md#two-axis-registry-driven-routing` | Yes |
 | Design Restraint | DR-001 | [design-restraint/design-restraint-ladder.md](design-restraint/design-restraint-ladder.md) | none | No |
 | Design Restraint | DR-002 | [design-restraint/implementer-anti-stall.md](design-restraint/implementer-anti-stall.md) | none | No |
-| Design Restraint | DR-003 | [design-restraint/ceiling-comment-convention.md](design-restraint/ceiling-comment-convention.md) | `references/feature-catalog/review-calibration.md#review-floor-default-lens-and-rule-overrides` | No |
+| Design Restraint | DR-003 | [design-restraint/ceiling-comment-convention.md](design-restraint/ceiling-comment-convention.md) | `references/feature-catalog/features--review-calibration.md#review-floor-default-lens-and-rule-overrides` | No |
 | Design Restraint | DR-004 | [design-restraint/stack-folders-validator.md](design-restraint/stack-folders-validator.md) | none | No |
 | Tooling And Hooks | TH-001 | [tooling-and-hooks/check-dist-staleness-hook.md](tooling-and-hooks/check-dist-staleness-hook.md) | none | No |
-| Tooling And Hooks | TH-002 | [tooling-and-hooks/comment-hygiene-hook.md](tooling-and-hooks/comment-hygiene-hook.md) | `references/feature-catalog/quality-gate-and-doctor.md#rule-overrides-and-hygiene-policy` | No |
+| Tooling And Hooks | TH-002 | [tooling-and-hooks/comment-hygiene-hook.md](tooling-and-hooks/comment-hygiene-hook.md) | `references/feature-catalog/features--quality-gate-and-doctor.md#rule-overrides-and-hygiene-policy` | No |
 | Plugins And Hooks | `post-edit-quality-router` | [plugins-and-hooks/post-edit-quality-router.md](plugins-and-hooks/post-edit-quality-router.md) | none | No |
 
 **Operator scenarios**: 23, across the 8 operator categories, with 5 on the critical path (SD-002, SD-003, SD-004, RD-002, SA-001). The package's `compiled-routing/` folder holds 9 further routing-gold files that ship their own verdict through the topology gate, so the walked tree holds 32 scenario files in total. The package validator derives these numbers at run time; this paragraph repeats them so a reader without the validator sees the same figure.

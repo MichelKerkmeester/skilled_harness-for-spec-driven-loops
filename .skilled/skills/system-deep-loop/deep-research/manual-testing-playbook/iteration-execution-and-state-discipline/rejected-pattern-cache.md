@@ -1,7 +1,7 @@
 ---
 title: "DR-058 -- Rejected-pattern cache"
 description: "Verify that rejected ideas and patterns are suppressed from future focus candidates until removed or reset."
-version: 1.14.3.0
+version: 1.14.4.0
 ---
 
 # DR-058 -- Rejected-pattern cache
@@ -67,7 +67,7 @@ Privilege reducer behavior for active suppression and `state-jsonl.md` for event
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page, integrated review protocol, and scenario summary |
-| `../../references/feature-catalog/state-and-output.md#rejected-pattern-cache` | Matching feature catalog entry |
+| `../../references/feature-catalog/features--state-and-output.md#rejected-pattern-cache` | Matching feature catalog entry |
 
 ### IMPLEMENTATION AND RUNTIME ANCHORS
 
@@ -87,4 +87,4 @@ Privilege reducer behavior for active suppression and `state-jsonl.md` for event
 - Playbook ID: DR-058
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `iteration-execution-and-state-discipline/rejected-pattern-cache.md`
-- Feature catalog: `references/feature-catalog/state-and-output.md#rejected-pattern-cache`
+- Feature catalog: `references/feature-catalog/features--state-and-output.md#rejected-pattern-cache`

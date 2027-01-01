@@ -2,7 +2,7 @@
 title: "sk-doc: Feature Catalog"
 description: "Current-state inventory for the sk-doc hub, covering its packet-authored, registry-projected routing across twelve documentation-authoring packets, the default-on compiled-routing fast path that resolves ahead of it, the stage-two leaf route replay with its keep rule, the shared validator's changelog entry check and render checks, the render ledger and rewrite guard, the advisory goal-criteria lint and the skill format check that converts a skill in place."
 last_updated: "2026-11-05"
-version: 2.3.15.0
+version: 2.3.16.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -43,14 +43,14 @@ Use this catalog as the current-state inventory for the `sk-doc` hub. The hub do
 Each of the hub's twelve packets owns a single `Keyword triggers:` line as the source of truth for its routing vocabulary. Modes and packets are separately addressable: the `sk-create-skill` packet backs three modes (`sk-create-skill`, `sk-create-skill-parent` and `sk-create-skill-catalog`), so the fourteen workflow modes span twelve packets rather than mapping one-to-one. `mode-registry.json` and `hub-router.json` are synchronized runtime projections, not an independently-maintained second source.
 `workflowMode` spans `sk-create-skill`, `sk-create-skill-parent`, `sk-create-readme`, `sk-create-agent`, `sk-create-command`, `sk-create-skill-catalog`, `sk-create-manual-testing-playbook`, `sk-create-benchmark`, `sk-create-changelog`, `sk-create-frontmatter`, `sk-create-repo-rule`, `sk-create-with-human-voice`, `sk-create-goal`, and `sk-create-quality-control`. Every packet is `packetKind: "workflow"` — there is no surface axis at this hub.
 
-See [validation-and-routing.md](validation-and-routing.md#packet-authored-registry-projected-routing)
+See [features.md](features.md#packet-authored-registry-projected-routing)
 
 ### Leaf Route Replay
 
 Replays each parent hub's stage-two keyword block against the committed gold with zero model calls and judges keep, drop or stop against the prose arm.
 `leaf-route-replay.cjs` in `sk-create-skill` runs each parent hub's `INTENT_SIGNALS` block, or its `INTENT_MODEL` when no `INTENT_SIGNALS` is declared, with `RESOURCE_MAP` over the 66-row committed gold, one row per committed scenario that carries a prompt and leaf pairs, and prints per-hub precision, recall, F1 and exact match with zero model calls. sk-code's nine gold rows print `surface slice not replayed` and stay unscored. `--transcripts <dir>` recounts each hub's router-file reads behind the block as counts and bytes per hub and week, and `--prose <file>` compares the keyword arm with the pairs a prose transcript records under the coverage rule `10*P >= 9*N` and prints `replay verdict: keep`, `drop` or `stop (prose arm covers <P> of <N> rows)`.
 
-See [validation-and-routing.md](validation-and-routing.md#leaf-route-replay)
+See [features.md](features.md#leaf-route-replay)
 
 ## COMPILED ROUTING
 
@@ -63,7 +63,7 @@ The directive is on by default for `sk-doc`, one of the seven activated hubs: wi
 
 A default-on, flag-gated, additive directive in `sk-doc`'s `ROUTER.md` asks the compiled per-hub router contract to resolve the mode before falling through to the packet routing above.
 
-`sk-doc`'s `ROUTER.md` carries a default-on, flag-gated, additive directive that asks the compiled per-hub router contract to resolve the mode before falling through to the mode-registry-driven routing described in [Packet-Authored, Registry-Projected Routing](validation-and-routing.md#packet-authored-registry-projected-routing).
+`sk-doc`'s `ROUTER.md` carries a default-on, flag-gated, additive directive that asks the compiled per-hub router contract to resolve the mode before falling through to the mode-registry-driven routing described in [Packet-Authored, Registry-Projected Routing](features.md#packet-authored-registry-projected-routing).
 
 The directive is on by default for `sk-doc` (a member of the per-hub default-on cohort): the compiled front door resolves and `sk-doc` follows the returned decision directly. Because compiled routing was verified byte-identical to legacy on every scenario (Lane C parity, `compiledRouting.subVerdict: 'compiled-serving'`, measured before that harness was retired), this is a transparent implementation swap, not a behavior change. Setting `SPECKIT_COMPILED_ROUTING=0` is the explicit kill-switch: it forces `sk-doc` (and every eligible hub) back to legacy registry-driven routing.
 
@@ -79,11 +79,11 @@ By default (and always when `SPECKIT_COMPILED_ROUTING=1`), the directive shells 
 
 ##### Outcome Handling
 
-A served compiled decision returns one of four actions — `route` (use the returned `targets`), `clarify` or `defer` (disambiguate before proceeding), or `reject` (refuse) — which the `sk-doc` directive follows directly. A `route` decision may also carry `resources`, the files the `ROUTER.md` map picks for the prompt. Read those and skip `ROUTER.md`. Without the key, read `ROUTER.md`. The same decision, when returned inside `advisor_recommend`, is additionally attached to that recommendation's `compiledRoute` field and threaded into brief rendering as `metadata.compiledRouteSummary`; see [advisor_recommend Command](../../../system-skilled-advisor/references/feature-catalog/advisor-recommend.md#advisor_recommend-command) for the shared advisor-side consumption path.
+A served compiled decision returns one of four actions — `route` (use the returned `targets`), `clarify` or `defer` (disambiguate before proceeding), or `reject` (refuse) — which the `sk-doc` directive follows directly. A `route` decision may also carry `resources`, the files the `ROUTER.md` map picks for the prompt. Read those and skip `ROUTER.md`. Without the key, read `ROUTER.md`. The same decision, when returned inside `advisor_recommend`, is additionally attached to that recommendation's `compiledRoute` field and threaded into brief rendering as `metadata.compiledRouteSummary`; see [advisor_recommend Command](../../../system-skilled-advisor/references/feature-catalog/features--advisor-recommend.md#advisor_recommend-command) for the shared advisor-side consumption path.
 
 ##### Serving Status And Drift
 
-`node .skilled/bin/compiled-route-status.cjs --hub sk-doc` reports `sk-doc`'s current serving posture as one stable JSON record with a `causeCode`: `compiled-serving` when the flag permits, the manifest authorizes, and the engine actually routes; `flag-off` or `legacy-authority` when the manifest is ready but the flag or manifest authority withholds it (expected drift, not breakage); `missing-manifest` when no promoted manifest exists; `engine-throw` when the flag and manifest both authorize compiled serving but the engine itself fails (a genuine break, distinct from expected drift). See [Feature flag governance](../../../system-spec-kit/references/feature-catalog/doctor-flags-and-governance.md#feature-flag-governance) for the `SPECKIT_COMPILED_ROUTING` flag-governance entry.
+`node .skilled/bin/compiled-route-status.cjs --hub sk-doc` reports `sk-doc`'s current serving posture as one stable JSON record with a `causeCode`: `compiled-serving` when the flag permits, the manifest authorizes, and the engine actually routes; `flag-off` or `legacy-authority` when the manifest is ready but the flag or manifest authority withholds it (expected drift, not breakage); `missing-manifest` when no promoted manifest exists; `engine-throw` when the flag and manifest both authorize compiled serving but the engine itself fails (a genuine break, distinct from expected drift). See [Feature flag governance](../../../system-spec-kit/references/feature-catalog/features--doctor-flags-and-governance.md#feature-flag-governance) for the `SPECKIT_COMPILED_ROUTING` flag-governance entry.
 
 #### Implementation
 
@@ -104,9 +104,9 @@ A served compiled decision returns one of four actions — `route` (use the retu
 
 #### Related
 
-- [Packet-Authored, Registry-Projected Routing](validation-and-routing.md#packet-authored-registry-projected-routing) — the registry-driven routing this directive resolves ahead of.
-- [Feature flag governance](../../../system-spec-kit/references/feature-catalog/doctor-flags-and-governance.md#feature-flag-governance) — `SPECKIT_COMPILED_ROUTING` flag governance (phased defaults, eligibility, serving status, drift, kill-switch).
-- [advisor_recommend Command](../../../system-skilled-advisor/references/feature-catalog/advisor-recommend.md#advisor_recommend-command) — how `advisor_recommend` attaches or omits `compiledRoute`.
+- [Packet-Authored, Registry-Projected Routing](features.md#packet-authored-registry-projected-routing) — the registry-driven routing this directive resolves ahead of.
+- [Feature flag governance](../../../system-spec-kit/references/feature-catalog/features--doctor-flags-and-governance.md#feature-flag-governance) — `SPECKIT_COMPILED_ROUTING` flag governance (phased defaults, eligibility, serving status, drift, kill-switch).
+- [advisor_recommend Command](../../../system-skilled-advisor/references/feature-catalog/features--advisor-recommend.md#advisor_recommend-command) — how `advisor_recommend` attaches or omits `compiledRoute`.
 
 ## DOCUMENT VALIDATION
 
@@ -115,42 +115,42 @@ A served compiled decision returns one of four actions — `route` (use the retu
 Blocks a changelog entry that lacks the search metadata a spec document carries, so every entry stays findable by component and version.
 `validate_document.py` types every document under a `changelog/` folder as a changelog and holds each `v{VERSION}.md` entry and each `changelog-` prefixed entry to the five-key block that the sk-create-changelog Frontmatter Contract defines.
 
-See [validation-and-routing.md](validation-and-routing.md#changelog-entry-frontmatter-check)
+See [features.md](features.md#changelog-entry-frontmatter-check)
 
 ### Citation Drift Scan
 
 Reports the dead file-and-line citations in the tracked skill docs, where the target is gone or the cited line sits past its end, so an author can repair the citation before a reader follows it.
 `cite-drift-scan.mjs` in `sk-doc`'s shared scripts counts the file-and-line citations in the prose of every tracked skill doc at `HEAD`, resolves each against the tracked files and prints one `cite dead: <doc>:<line> -> <target>:<line>` line per dead citation, where the target is missing on disk or the cited line sits past its end. A run makes zero model calls and writes no file.
 
-See [validation-and-routing.md](validation-and-routing.md#citation-drift-scan)
+See [features.md](features.md#citation-drift-scan)
 
 ### Citation Drift Census Across Doc Families
 
 Extends the citation drift scan to the spec docs as well as the skill docs, with per-family counts, moved citations resolved through a git-derived redirect table and file-name-only matches kept out of the in-range count.
 `cite-drift-scan.mjs --corpus skills|specs|all` defaults to `skills`, skips any `z_archive` path and groups the spec docs by track, prints one `family` line per family and a totals line ending `corpus=<corpus> commit=<sha12>`, and adds the `moved_in_range`, `moved_past_end` and `basename_only` classes. The redirect table `cite-drift-redirects.json` keeps a directory-prefix rule only when at least 50 git rename records stand behind it with 95% agreement. `--moved` adds one `cite moved:` line per moved citation with its new path; without it the output is unchanged. The default run makes zero model calls, reads no credential and writes no file.
 
-See [validation-and-routing.md](validation-and-routing.md#citation-drift-census-across-doc-families)
+See [features.md](features.md#citation-drift-census-across-doc-families)
 
 ### Shared Frontmatter Value Warning
 
 Warns, never blocks, when a document's contextType or importance_tier is outside the shared value list that system-spec-kit owns, so skill docs and spec docs are judged by the same list.
 `validate_document.py` reads sk-create-frontmatter's `sk-create-frontmatter/assets/frontmatter-values.json` and adds a `frontmatter_value_outside_list` warning, never an error, for a `contextType` or `importance_tier` outside the list, for every document type. Aliases are legal, and a checkout without the list stays silent.
 
-See [validation-and-routing.md](validation-and-routing.md#shared-frontmatter-value-warning)
+See [features.md](features.md#shared-frontmatter-value-warning)
 
 ### Render Checks
 
 Flags a document that validates but reads wrong once rendered, from a joined bold label to a citation of a section that no longer exists, and fails a skill's strict packaging on any finding.
 `validate_document.py` runs sixteen `render_*` checks and reports each finding as a warning. The shape checks run for the types whose rule sets `renderChecks`. `render_section_reference` runs for every type except changelog and spec, which set `sectionReferenceChecks` to false. `package_skill.py --strict` fails a skill on any render finding in the docs it scans.
 
-See [validation-and-routing.md](validation-and-routing.md#render-checks)
+See [features.md](features.md#render-checks)
 
 ### Render Ledger And Rewrite Guard
 
 Records the render findings a doc may keep and the docs code depends on, and proves before commit that a form-only rewrite kept every claim.
 `render-known-debt.json` holds the `debt`, `exempt` and `pinned` records, and `render_exempt.py --check` reports every entry that does not hold. `doc-rewrite-guard.py --base <ref>` exits 1 on a `HARD` finding, such as an edited code block, a dropped citation, a removed or retitled cited section, or an edit to an exempt or pinned doc.
 
-See [validation-and-routing.md](validation-and-routing.md#render-ledger-and-rewrite-guard)
+See [features.md](features.md#render-ledger-and-rewrite-guard)
 
 ## SKILL FORMAT CONVERSION
 
@@ -214,5 +214,5 @@ A conversion refuses a hub candidate rather than guessing. A `mode-registry.json
 
 #### Related
 
-- [Packet-Authored, Registry-Projected Routing](validation-and-routing.md#packet-authored-registry-projected-routing) - how the hub routes an authoring request to the packet that owns the format these rows read
+- [Packet-Authored, Registry-Projected Routing](features.md#packet-authored-registry-projected-routing) - how the hub routes an authoring request to the packet that owns the format these rows read
 - [upgrading-a-skill-to-v4.md](../../sk-create-skill/references/skill/upgrading-a-skill-to-v4.md) - the count-distinct-jobs rule, and the parent-hub path a refused hub candidate follows

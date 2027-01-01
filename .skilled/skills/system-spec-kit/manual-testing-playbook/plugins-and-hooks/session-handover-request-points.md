@@ -4,7 +4,7 @@ description: "This scenario checks which token point each runtime uses for its f
 trigger_phrases:
   - "session handover request points"
   - "handover first and second tokens"
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # session-handover-request-points -- Session handover request points
@@ -92,7 +92,7 @@ The four printed lines.
 | File | Role |
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root playbook and scenario index |
-| [session-handover-loop](../../references/feature-catalog/session-handover.md#session-handover-loop) | Feature contract for the handover |
+| [session-handover-loop](../../references/feature-catalog/features--session-handover.md#session-handover-loop) | Feature contract for the handover |
 
 ### Implementation And Test Anchors
 

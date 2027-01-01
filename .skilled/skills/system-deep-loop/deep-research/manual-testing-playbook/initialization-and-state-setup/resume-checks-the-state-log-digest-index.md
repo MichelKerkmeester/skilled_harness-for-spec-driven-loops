@@ -1,7 +1,7 @@
 ---
 title: "DR-080 -- Resume checks the state log digest index"
 description: "This scenario validates that `state-log-index.cjs record` leaves one digest entry per completed run beside the state log, and that resume reads `ok`, `truncated`, `edited` and `index_missing` as four different results, halting only on the two that mean the log changed, for `DR-080`."
-version: 1.16.17.0
+version: 1.16.18.0
 ---
 
 # DR-080 -- Resume checks the state log digest index
@@ -97,7 +97,7 @@ Command 2 prints `"status":"recorded"`, `"run":1`, a 64-character `recordDigest`
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| `../../references/feature-catalog/state-and-output.md#jsonl-state-log` | Feature-catalog entry for the JSONL state log the index describes |
+| `../../references/feature-catalog/features--state-and-output.md#jsonl-state-log` | Feature-catalog entry for the JSONL state log the index describes |
 
 ### Implementation And Test Anchors
 
@@ -116,4 +116,4 @@ Command 2 prints `"status":"recorded"`, `"run":1`, a 64-character `recordDigest`
 - Playbook ID: DR-080
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `initialization-and-state-setup/resume-checks-the-state-log-digest-index.md`
-- Feature catalog status: `references/feature-catalog/state-and-output.md#jsonl-state-log` describes the state log the index is compared with. The index itself has no catalog entry yet.
+- Feature catalog status: `references/feature-catalog/features--state-and-output.md#jsonl-state-log` describes the state log the index is compared with. The index itself has no catalog entry yet.

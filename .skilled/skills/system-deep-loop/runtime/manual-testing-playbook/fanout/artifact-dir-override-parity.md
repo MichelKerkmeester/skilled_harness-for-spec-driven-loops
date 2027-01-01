@@ -1,7 +1,7 @@
 ---
 title: "DLR-029 -- Artifact-dir override and single-executor parity"
 description: "Validate the YAML artifact-dir override branch is byte-identical to the original resolver in single-executor mode, and that step_fanout_spawn + step_fanout_merge are fully skipped when config.fanout is absent."
-version: 1.4.3.0
+version: 1.4.4.0
 ---
 
 # DLR-029 -- Artifact-dir override and single-executor parity
@@ -93,7 +93,7 @@ Source inspection confirms `if_absent` branch is unchanged. Both fan-out steps s
 
 - Group: Fan-Out
 - Playbook ID: DLR-029
-- Feature catalog entry: `references/feature-catalog/fanout-results-and-recovery.md#fan-out-config-schema`
+- Feature catalog entry: `references/feature-catalog/features--fanout-results-and-recovery.md#fan-out-config-schema`
 - Scenario file path: `manual-testing-playbook/fanout/artifact-dir-override-parity.md`
 - Canonical root source: `manual-testing-playbook/manual-testing-playbook.md`
 - Expected verdict mode: GREEN when source inspection confirms guards and 197/197 vitest passes

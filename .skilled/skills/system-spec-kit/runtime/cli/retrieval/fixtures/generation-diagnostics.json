@@ -2,10 +2,10 @@
   "counts": {
     "duplicate-phrase": 30,
     "missing-frontmatter": 6495,
-    "ok": 22851,
+    "ok": 22882,
     "valid-empty-list": 1574
   },
-  "documentsScanned": 30950,
+  "documentsScanned": 30981,
   "ignoredMalformedDocuments": 0,
   "ignoredPaths": [
     {
@@ -17,7 +17,7 @@
     "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/012-mcp-chrome-devtools-readme/context/seats/iter-002/deepseek.extracted.md"
   ],
   "malformedDocuments": 0,
-  "manifestHash": "3f0171210d7f00d28caf28a91dea8ab8ae495b4ca2aac7445254b1c1b230433a",
+  "manifestHash": "fef865f7d7fd4fee8baac4929f6af31056fcb748ffd3864ea066d8d5b1d0f128",
   "parserVersion": "1.0.0",
   "phraseQuality": {
     "documents": {
@@ -35,7 +35,7 @@
       "folder-token-fallback": 26,
       "generic-workflow-word": 3,
       "numeric-only": 27,
-      "ok": 50351,
+      "ok": 50435,
       "prose-sentence": 24,
       "single-token": 153,
       "stop-word-only": 1,
@@ -796,7 +796,7 @@
     {
       "category": "duplicate-phrase",
       "line": 24,
-      "path": ".skilled/skills/mcp-browser-use/mcp-chrome-devtools/references/feature-catalog/mcp-parallel-instances.md",
+      "path": ".skilled/skills/mcp-browser-use/mcp-chrome-devtools/references/feature-catalog/features--mcp-parallel-instances.md",
       "rawKey": "trigger_phrases",
       "reason": "duplicate normalized phrase \"chrome devtools live\""
     },
@@ -25380,28 +25380,28 @@
     {
       "category": "duplicate-phrase",
       "line": 25,
-      "path": ".skilled/skills/system-deep-loop/runtime/references/feature-catalog/executor-and-prompts.md",
+      "path": ".skilled/skills/system-deep-loop/runtime/references/feature-catalog/features--executor-and-prompts.md",
       "rawKey": "trigger_phrases",
       "reason": "duplicate normalized phrase \"fallback router typed reroute\""
     },
     {
       "category": "duplicate-phrase",
       "line": 38,
-      "path": ".skilled/skills/system-deep-loop/runtime/references/feature-catalog/fanout-results-and-recovery.md",
+      "path": ".skilled/skills/system-deep-loop/runtime/references/feature-catalog/features--fanout-results-and-recovery.md",
       "rawKey": "trigger_phrases",
       "reason": "duplicate normalized phrase \"fixed rate overrun accounting\""
     },
     {
       "category": "duplicate-phrase",
       "line": 24,
-      "path": ".skilled/skills/system-deep-loop/runtime/references/feature-catalog/graph-council-and-checks.md",
+      "path": ".skilled/skills/system-deep-loop/runtime/references/feature-catalog/features--graph-council-and-checks.md",
       "rawKey": "trigger_phrases",
       "reason": "duplicate normalized phrase \"observation threshold guard\""
     },
     {
       "category": "duplicate-phrase",
       "line": 29,
-      "path": ".skilled/skills/system-deep-loop/runtime/references/feature-catalog/state-and-lifecycle.md",
+      "path": ".skilled/skills/system-deep-loop/runtime/references/feature-catalog/features--state-and-lifecycle.md",
       "rawKey": "trigger_phrases",
       "reason": "duplicate normalized phrase \"atomic state serialize diff\""
     },
@@ -25516,7 +25516,7 @@
     {
       "category": "duplicate-phrase",
       "line": 17,
-      "path": ".skilled/skills/system-skilled-advisor/references/feature-catalog/cli-surface.md",
+      "path": ".skilled/skills/system-skilled-advisor/references/feature-catalog/features--cli-surface.md",
       "rawKey": "trigger_phrases",
       "reason": "duplicate normalized phrase \"skill graph scan\""
     },
@@ -26843,7 +26843,7 @@
     {
       "category": "duplicate-phrase",
       "line": 35,
-      "path": ".skilled/skills/system-skilled-bots/skilled-bot-cloud/references/feature-catalog/cloud.md",
+      "path": ".skilled/skills/system-skilled-bots/skilled-bot-cloud/references/feature-catalog/features.md",
       "rawKey": "trigger_phrases",
       "reason": "duplicate normalized phrase \"bots cloud throwaway\""
     },
@@ -27468,7 +27468,7 @@
     {
       "category": "duplicate-phrase",
       "line": 11,
-      "path": ".skilled/skills/system-skilled-bots/skilled-bot-execution/references/feature-catalog/running-a-bot.md",
+      "path": ".skilled/skills/system-skilled-bots/skilled-bot-execution/references/feature-catalog/features--running-a-bot.md",
       "rawKey": "trigger_phrases",
       "reason": "duplicate normalized phrase \"bots run\""
     },
@@ -27715,7 +27715,7 @@
     {
       "category": "duplicate-phrase",
       "line": 15,
-      "path": ".skilled/skills/system-skilled-bots/skilled-bot-status/references/feature-catalog/status.md",
+      "path": ".skilled/skills/system-skilled-bots/skilled-bot-status/references/feature-catalog/features.md",
       "rawKey": "trigger_phrases",
       "reason": "duplicate normalized phrase \"bots status\""
     },
@@ -28851,7 +28851,7 @@
     {
       "category": "duplicate-phrase",
       "line": 21,
-      "path": ".skilled/skills/system-spec-kit/references/feature-catalog/repair-and-upgrade.md",
+      "path": ".skilled/skills/system-spec-kit/references/feature-catalog/features--repair-and-upgrade.md",
       "rawKey": "trigger_phrases",
       "reason": "duplicate normalized phrase \"heal spec docs anchor repair\""
     },

@@ -1,7 +1,7 @@
 ---
 title: "M-007 -- Session Capturing Pipeline Quality"
 description: "This snippet preserves the canonical memory/spec-kit operator workflow for `M-007`."
-version: 1.6.3.0
+version: 1.6.4.0
 id: tooling-and-scripts-session-capturing-pipeline-quality
 expected_workflow_mode: UNKNOWN
 expected_leaf_resources: []
@@ -136,7 +136,7 @@ Capture, for every step in the Commands sequence above:
 
 ## 4. SOURCE FILES
 - Root playbook: [manual-testing-playbook.md](../../manual-testing-playbook/manual-testing-playbook.md)
-- Feature catalog: [Session capturing pipeline quality](../../references/feature-catalog/session-capture.md#session-capturing-pipeline-quality)
+- Feature catalog: [Session capturing pipeline quality](../../references/feature-catalog/features--session-capture.md#session-capturing-pipeline-quality)
 
 Provenance: manual only - npm run check
 

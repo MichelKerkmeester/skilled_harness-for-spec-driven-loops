@@ -1,7 +1,7 @@
 ---
 title: "DR-055 -- Anti-convergence floor"
 description: "Verify that convergence STOP is blocked until the configured minimum iteration floor clears."
-version: 1.14.3.0
+version: 1.14.4.0
 ---
 
 # DR-055 -- Anti-convergence floor
@@ -66,7 +66,7 @@ Privilege the workflow for live workflow behavior and the config asset for shipp
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page, integrated review protocol, and scenario summary |
-| `../../references/feature-catalog/convergence.md#anti-convergence-floor` | Matching feature catalog entry |
+| `../../references/feature-catalog/features--convergence.md#anti-convergence-floor` | Matching feature catalog entry |
 
 ### IMPLEMENTATION AND RUNTIME ANCHORS
 
@@ -84,4 +84,4 @@ Privilege the workflow for live workflow behavior and the config asset for shipp
 - Playbook ID: DR-055
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `convergence-and-recovery/anti-convergence-floor.md`
-- Feature catalog: `references/feature-catalog/convergence.md#anti-convergence-floor`
+- Feature catalog: `references/feature-catalog/features--convergence.md#anti-convergence-floor`

@@ -1,7 +1,7 @@
 ---
 title: "PHASE-003 -- Recursive phase validation"
 description: "This scenario validates Recursive phase validation for `PHASE-003`. It focuses on Run `validate.sh --recursive` on a phase parent folder and verify per-phase results."
-version: 1.6.2.0
+version: 1.6.3.0
 id: tooling-and-scripts-recursive-phase-validation
 expected_workflow_mode: system-spec-kit
 expected_leaf_resources:
@@ -73,7 +73,7 @@ Verify parent folder contains child folders matching `[0-9][0-9][0-9]-*/` patter
 
 ## 4. SOURCE FILES
 - Root playbook: [manual-testing-playbook.md](../../manual-testing-playbook/manual-testing-playbook.md)
-- Feature catalog: [Progressive validation for spec documents](../../references/feature-catalog/validation.md#progressive-validation-for-spec-documents)
+- Feature catalog: [Progressive validation for spec documents](../../references/feature-catalog/features--validation.md#progressive-validation-for-spec-documents)
 
 Provenance: manual only - bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh --recursive specs/<phase-parent>
 

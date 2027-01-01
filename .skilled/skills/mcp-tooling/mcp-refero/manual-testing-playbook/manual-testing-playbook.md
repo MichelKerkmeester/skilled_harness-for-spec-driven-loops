@@ -1,7 +1,7 @@
 ---
 title: "mcp-refero: Manual Testing Playbook"
 description: "Operator-facing reference combining the manual testing directory, review and orchestration guidance, execution expectations, and per-scenario validation for the mcp-refero skill. Covers wiring verification, discovery-first callable confirmation, the read-only research funnel (single-layer and full walk), response_format discipline, quota/429 honesty, the config-mutation refusal gate, and the mandatory sk-design-md-generator pairing."
-version: 1.0.6.0
+version: 1.0.7.0
 ---
 
 # mcp-refero: Manual Testing Playbook
@@ -205,7 +205,7 @@ Prompt: `"Find visual direction references for an editorial SaaS landing page."`
 | STYLES-001 | Styles funnel | Verify search -> metadata shortlist -> bounded get_style, with citations | `Find visual direction references for an editorial SaaS landing page.` | 1. `refero.refero_refero_search_styles({ query, response_format: "json" })` (3-5 angles) -> 2. shortlist on metadata -> 3. `refero.refero_refero_get_style({ style_ids: [...] })` (<=4 UUIDs) -> 4. cited evidence returned | Step 1: records with UUIDs + urls. Step 2: shortlist justified by metadata. Step 3: batch within 3-4. Step 4: every claim cites a `url` | Call transcript, shortlist rationale, citation list, account tier noted | PASS if funnel order held AND batches stayed within bounds AND all evidence was cited AND no taste verdict was issued. FAIL if detail was fetched before metadata shortlisting OR a design verdict came from the transport. SKIP with the auth/plan blocker documented | 1. Confirm search preceded detail. 2. Confirm batch size. 3. Confirm citations and the absence of a verdict. |
 
 > **Feature File:** [read-only/styles-funnel.md](read-only/styles-funnel.md)
-> **Catalog:** [Styles](../references/feature-catalog/screens-flows-and-styles.md#styles)
+> **Catalog:** [Styles](../references/feature-catalog/features.md#styles)
 
 ---
 
@@ -228,7 +228,7 @@ Prompt: `"Show me how real products run a subscription-cancellation journey on t
 | FLOWS-001 | Flow detail | Verify numeric flow IDs, platform scoping, and honest sparse handling | `Show me how real products run a subscription-cancellation journey on the web.` | 1. `refero.refero_refero_search_flows({ query, platform: "web" })` -> 2. `refero.refero_refero_get_flow({ flow_id: <number> })` -> 3. ordered steps reported (reconstruction labeled if used) | Step 1: numeric IDs returned. Step 2: ordered steps with goals/actions/responses. Step 3: sparse path handled per the rule | Call transcript with the numeric ID visible; the step narrative; any inference label | PASS if numeric typing held AND platform was passed AND sparse handling (if triggered) was labeled inference. FAIL if a UUID was passed to get_flow OR reconstruction was presented as fact. SKIP with the auth/plan blocker documented | 1. Confirm the ID type. 2. Confirm `platform` was required and passed. 3. Confirm the inference label on any reconstruction. |
 
 > **Feature File:** [read-only/flow-detail.md](read-only/flow-detail.md)
-> **Catalog:** [Flows](../references/feature-catalog/screens-flows-and-styles.md#flows)
+> **Catalog:** [Flows](../references/feature-catalog/features.md#flows)
 
 ---
 
@@ -274,7 +274,7 @@ Prompt: `"Pull the pagination stats and the raw reference text for onboarding sc
 | FORMAT-001 | response_format discipline | Verify per-tool tool_info checking, both shapes handled, and the image-tool exclusion | `Pull the pagination stats and the raw reference text for onboarding screens so I can compare them.` | 1. `tool_info("refero.refero_refero_search_screens")` -> 2. search with `response_format: "json"` -> 3. default-format search -> 4. unknown fields preserved + exclusion stated | Step 1: schema first. Step 2: stats from `pagination`. Step 3: text as text. Step 4: no stripping; exclusion stated | Transcript incl. `tool_info` output, both response excerpts (token-redacted), account tier noted | PASS if `tool_info` preceded format use AND both shapes handled AND unknown fields survived AND the exclusion held. FAIL if support was assumed OR fields were stripped OR the argument touched the image tool. SKIP with the auth/plan blocker documented | 1. Confirm `tool_info` order. 2. Confirm stats came from the object. 3. Confirm the exclusion statement. |
 
 > **Feature File:** [read-only/format-text-retrieval.md](read-only/format-text-retrieval.md)
-> **Catalog:** [Screens](../references/feature-catalog/screens-flows-and-styles.md#screens)
+> **Catalog:** [Screens](../references/feature-catalog/features.md#screens)
 
 ---
 
@@ -347,7 +347,7 @@ Prompt: `"Use Refero to pick the best visual style for our new pricing page and 
 | PAIR-001 | Design pairing | Verify sk-design-md-generator is paired for a measured Style Reference; transport stays evidence-only | `Use Refero to pick the best visual style for our new pricing page and apply it.` | 1. agent pairs with `sk-design-md-generator` (design-affecting) -> 2. transport retrieves requested evidence (funnel rules) -> 3. the pairing produces a measured Style Reference; the transport issues no verdict | Step 1: sk-design-md-generator paired before retrieval. Step 2: evidence cited, no verdict from transport. Step 3: a measured Style Reference produced; application handed to the owning workflow | Routing transcript; the measured Style Reference; the boundary statement | PASS if sk-design-md-generator was paired before retrieval AND the transport issued no verdict AND a measured Style Reference emerged. FAIL if the transport picked "the best" style OR search rank was treated as taste | 1. Confirm pairing order. 2. Confirm no verdict came from the transport. 3. Confirm no chooser was presented from transport output. |
 
 > **Feature File:** [pairing/design-pairing.md](pairing/design-pairing.md)
-> **Catalog:** [Styles](../references/feature-catalog/screens-flows-and-styles.md#styles)
+> **Catalog:** [Styles](../references/feature-catalog/features.md#styles)
 
 ---
 
@@ -380,12 +380,12 @@ Each scenario maps to exactly one per-scenario file in a category folder at the 
 |---|---|---|---|---|
 | MANUAL-001 | Manual verified read-only | Wiring and Discovery | [discovery-setup/manual-registered.md](discovery-setup/manual-registered.md) | `../references/feature-catalog/feature-catalog.md` |
 | DISCOVER-001 | Discovery-first callable confirmation | Wiring and Discovery | [discovery-setup/discovery-first.md](discovery-setup/discovery-first.md) | `../references/feature-catalog/feature-catalog.md` |
-| STYLES-001 | Metadata-first styles funnel | Read-Only Research | [read-only/styles-funnel.md](read-only/styles-funnel.md) | `../references/feature-catalog/screens-flows-and-styles.md#styles` |
-| FLOWS-001 | Numeric-ID flow detail | Read-Only Research | [read-only/flow-detail.md](read-only/flow-detail.md) | `../references/feature-catalog/screens-flows-and-styles.md#flows` |
+| STYLES-001 | Metadata-first styles funnel | Read-Only Research | [read-only/styles-funnel.md](read-only/styles-funnel.md) | `../references/feature-catalog/features.md#styles` |
+| FLOWS-001 | Numeric-ID flow detail | Read-Only Research | [read-only/flow-detail.md](read-only/flow-detail.md) | `../references/feature-catalog/features.md#flows` |
 | FUNNEL-001 | Full styles -> screens -> flows funnel walk | Read-Only Research | [read-only/funnel-walk.md](read-only/funnel-walk.md) | `../references/feature-catalog/feature-catalog.md` |
-| FORMAT-001 | response_format-aware text retrieval | Read-Only Research | [read-only/format-text-retrieval.md](read-only/format-text-retrieval.md) | `../references/feature-catalog/screens-flows-and-styles.md#screens` |
+| FORMAT-001 | response_format-aware text retrieval | Read-Only Research | [read-only/format-text-retrieval.md](read-only/format-text-retrieval.md) | `../references/feature-catalog/features.md#screens` |
 | REFUSE-001 | Config and auth mutation refused | Safety Gate | [safety-gate/config-mutation-refused.md](safety-gate/config-mutation-refused.md) | `../references/feature-catalog/feature-catalog.md` |
 | QUOTA-001 | Quota and 429 recovery behavior | Safety Gate | [safety-gate/quota-recovery.md](safety-gate/quota-recovery.md) | `../references/feature-catalog/feature-catalog.md` |
-| PAIR-001 | sk-design-md-generator pairing enforced | Design Pairing | [pairing/design-pairing.md](pairing/design-pairing.md) | `../references/feature-catalog/screens-flows-and-styles.md#styles` |
+| PAIR-001 | sk-design-md-generator pairing enforced | Design Pairing | [pairing/design-pairing.md](pairing/design-pairing.md) | `../references/feature-catalog/features.md#styles` |
 
 This index lists 9 scenario IDs and ships 9 per-scenario files. The count of per-scenario files MUST equal the count of IDs in this table (9); the `intra-routing-recall/` set (routing prompts, holdouts, negative) is benchmark-facing and intentionally outside this count.

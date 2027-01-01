@@ -1,7 +1,7 @@
 ---
 title: "BOT-233 -- Package over the byte limit is refused"
 description: "This scenario validates the fetch byte limit for `BOT-233`. It focuses on a package over the limit being refused with nothing written to the local refs."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # BOT-233 -- Package over the byte limit is refused
@@ -137,7 +137,7 @@ The full block output with every `exit=` line. The refusal line with its byte co
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `cloud-work/package-over-byte-limit.md` | Canonical per-feature execution contract |
-| [Fetch and remove](../../references/feature-catalog/cloud.md#fetch-and-remove) | Fetch and remove catalog entry |
+| [Fetch and remove](../../references/feature-catalog/features.md#fetch-and-remove) | Fetch and remove catalog entry |
 
 ### Implementation And Test Anchors
 

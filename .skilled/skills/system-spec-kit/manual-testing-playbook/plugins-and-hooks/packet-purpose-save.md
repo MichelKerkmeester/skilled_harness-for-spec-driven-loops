@@ -6,7 +6,7 @@ trigger_phrases:
   - "packet_purpose continuity field"
   - "save purpose field"
 id: plugins-and-hooks-packet-purpose-save
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # Packet purpose on save
@@ -111,7 +111,7 @@ Capture each save command, its full output and its exit status. Quote the `packe
 ## 4. SOURCE FILES
 
 - Root playbook: [manual-testing-playbook.md](../../manual-testing-playbook/manual-testing-playbook.md)
-- Feature catalog: [Packet purpose carry](../../references/feature-catalog/context-and-retrieval.md#packet-purpose-carry)
+- Feature catalog: [Packet purpose carry](../../references/feature-catalog/features--context-and-retrieval.md#packet-purpose-carry)
 - Purpose reader: `runtime/lib/spec/packet-purpose.ts`
 - Continuity save workflow: `runtime/cli/core/workflow.ts`
 - Workflow contract test: `runtime/cli/tests/test-phase-command-workflows.js`

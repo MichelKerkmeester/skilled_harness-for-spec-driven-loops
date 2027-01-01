@@ -1,7 +1,7 @@
 ---
 title: "DR-071 -- Frontier focus picks the shallowest open node"
 description: "This scenario validates that Next Focus under the expansive mode picks the open node at the lowest depth, that one visit with that focus leaves its question open and that a reworded focus still counts as a visit, for `DR-071`."
-version: 1.16.4.0
+version: 1.16.5.0
 ---
 
 # DR-071 -- Frontier focus picks the shallowest open node
@@ -97,4 +97,4 @@ Command 1 prints `Tests  1 passed` (the rest of the file skipped), with the case
 - Playbook ID: DR-071
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `iteration-execution-and-state-discipline/frontier-focus-picks-shallowest-open-node.md`
-- Feature catalog status: `references/feature-catalog/convergence.md#expansive-depth-mode---depth-modeexpansive` covers the frontier focus branch in its Stop And Next Focus section.
+- Feature catalog status: `references/feature-catalog/features--convergence.md#expansive-depth-mode---depth-modeexpansive` covers the frontier focus branch in its Stop And Next Focus section.

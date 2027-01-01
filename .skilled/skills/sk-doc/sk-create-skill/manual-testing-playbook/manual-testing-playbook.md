@@ -1,7 +1,7 @@
 ---
 title: "sk-create-skill: Manual Testing Playbook"
 description: "Operator-facing scenarios for scaffolding standalone skills, building parent hubs, authoring feature catalogs, validating root metadata and preserving routing boundaries."
-version: 1.2.7.0
+version: 1.2.8.0
 ---
 
 # sk-create-skill: Manual Testing Playbook
@@ -372,7 +372,7 @@ Desired user-visible outcome: the per-hub replay counts and a plain statement th
 #### Test Execution
 
 > **Feature File:** [SKL-008](parent-hub/replay-stage-two-leaf-routes.md)
-> **Catalog:** [leaf-route-replay](../../references/feature-catalog/validation-and-routing.md#leaf-route-replay) in the sk-doc hub catalog.
+> **Catalog:** [leaf-route-replay](../../references/feature-catalog/features.md#leaf-route-replay) in the sk-doc hub catalog.
 
 ---
 

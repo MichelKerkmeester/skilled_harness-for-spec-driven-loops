@@ -2,7 +2,7 @@
 title: "042 -- Spec folder description discovery (PI-B3)"
 description: "This scenario validates Spec folder description discovery (PI-B3) for `042`. It focuses on Confirm per-folder + aggregated routing."
 audited_post_018: true
-version: 1.6.2.0
+version: 1.6.3.0
 id: memory-quality-and-indexing-spec-folder-description-discovery-pi-b3
 expected_workflow_mode: UNKNOWN
 expected_leaf_resources: []
@@ -133,7 +133,7 @@ Verify create.sh generates description.json → Check stale detection mtime comp
 
 ## 4. SOURCE FILES
 - Root playbook: [manual-testing-playbook.md](../../manual-testing-playbook/manual-testing-playbook.md)
-- Feature catalog: [Spec folder description discovery](../../references/feature-catalog/memory-lifecycle-and-maintenance.md#spec-folder-description-discovery)
+- Feature catalog: [Spec folder description discovery](../../references/feature-catalog/features--memory-lifecycle-and-maintenance.md#spec-folder-description-discovery)
 
 Provenance: manual only - node .skilled/skills/system-spec-kit/runtime/cli/retrieval/generate-trigger-index.mjs
 

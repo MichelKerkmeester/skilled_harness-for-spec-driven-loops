@@ -1,7 +1,7 @@
 ---
 title: "BOT-144 -- An answered run reopens the harness session its question was asked in"
 description: "This scenario validates run control and recovery for `BOT-144`. It focuses on a cli-claude-code or cli-pi run starting with a session id and its resume reopening that same session once the question is answered."
-version: 1.0.9.0
+version: 1.0.10.0
 ---
 
 # BOT-144 -- An answered run reopens the harness session its question was asked in
@@ -138,7 +138,7 @@ Both run lines with exits, the item id, both `records` calls, the answer and dra
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `run-control/answered-run-reopens-its-session.md` | Canonical per-feature execution contract |
-| [Run control and recovery](../../references/feature-catalog/run-control-and-results.md#run-control-and-recovery) | Feature-catalog source describing the implementation contract |
+| [Run control and recovery](../../references/feature-catalog/features--run-control-and-results.md#run-control-and-recovery) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

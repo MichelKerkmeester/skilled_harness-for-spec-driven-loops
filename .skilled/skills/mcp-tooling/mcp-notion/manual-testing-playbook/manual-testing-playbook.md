@@ -1,7 +1,7 @@
 ---
 title: "mcp-notion: Manual Testing Playbook"
 description: "Operator-facing reference combining the manual testing directory, integrated review/orchestration guidance, and execution expectations for the mcp-notion skill: MCP tool round-trips via Code Mode, a direct-API gap call, backend selection, and auth/rate-limit failure -- read-only and scratch-safe, never destructive on a real workspace."
-version: 0.1.4.0
+version: 0.1.5.0
 ---
 
 # mcp-notion: Manual Testing Playbook
@@ -300,35 +300,35 @@ This 1:1 table is the proof that every scenario has both a catalog entry and a p
 
 | ID | Scenario | Category | Catalog entry | Scenario file |
 |---|---|---|---|---|
-| PAGE-001 | Create a page | Pages | [Create a page](../references/feature-catalog/pages-and-blocks.md#create-a-page) | [`pages/create-a-page.md`](pages/create-a-page.md) |
-| PAGE-002 | Retrieve a page | Pages | [Retrieve a page](../references/feature-catalog/pages-and-blocks.md#retrieve-a-page) | [`pages/retrieve-a-page.md`](pages/retrieve-a-page.md) |
-| PAGE-003 | Update page properties | Pages | [Update page properties](../references/feature-catalog/pages-and-blocks.md#update-page-properties) | [`pages/update-page-properties.md`](pages/update-page-properties.md) |
-| PAGE-004 | Archive a page | Pages | [Archive a page](../references/feature-catalog/pages-and-blocks.md#archive-a-page) | [`pages/archive-a-page.md`](pages/archive-a-page.md) |
-| PAGE-005 | Move a page | Pages | [Move a page](../references/feature-catalog/pages-and-blocks.md#move-a-page) | [`pages/move-page.md`](pages/move-page.md) |
-| PAGE-006 | Retrieve page as Markdown | Pages | [Fetch page as Markdown](../references/feature-catalog/pages-and-blocks.md#fetch-page-as-markdown) | [`pages/retrieve-page-markdown.md`](pages/retrieve-page-markdown.md) |
-| PAGE-007 | Update page via Markdown | Pages | [Update page from Markdown](../references/feature-catalog/pages-and-blocks.md#update-page-from-markdown) | [`pages/update-page-markdown.md`](pages/update-page-markdown.md) |
-| BLK-001 | Retrieve a block | Blocks | [Retrieve a block](../references/feature-catalog/pages-and-blocks.md#retrieve-a-block) | [`blocks/retrieve-a-block.md`](blocks/retrieve-a-block.md) |
-| BLK-002 | Retrieve block children | Blocks | [Retrieve block children](../references/feature-catalog/pages-and-blocks.md#retrieve-block-children) | [`blocks/retrieve-block-children.md`](blocks/retrieve-block-children.md) |
-| BLK-003 | Append block children | Blocks | [Append block children](../references/feature-catalog/pages-and-blocks.md#append-block-children) | [`blocks/append-block-children.md`](blocks/append-block-children.md) |
-| BLK-004 | Update a block | Blocks | [Update a block](../references/feature-catalog/pages-and-blocks.md#update-a-block) | [`blocks/update-a-block.md`](blocks/update-a-block.md) |
-| BLK-005 | Delete a block | Blocks | [Delete a block](../references/feature-catalog/pages-and-blocks.md#delete-a-block) | [`blocks/delete-a-block.md`](blocks/delete-a-block.md) |
-| DS-001 | Retrieve a database | Data sources | [Retrieve a database](../references/feature-catalog/data-sources.md#retrieve-a-database) | [`data-sources/retrieve-a-database.md`](data-sources/retrieve-a-database.md) |
-| DS-002 | Retrieve a data source | Data sources | [Retrieve a data source](../references/feature-catalog/data-sources.md#retrieve-a-data-source) | [`data-sources/retrieve-a-data-source.md`](data-sources/retrieve-a-data-source.md) |
-| DS-003 | Query a data source | Data sources | [Query a data source](../references/feature-catalog/data-sources.md#query-a-data-source) | [`data-sources/query-data-source.md`](data-sources/query-data-source.md) |
-| DS-004 | Update a data source | Data sources | [Update a data source](../references/feature-catalog/data-sources.md#update-a-data-source) | [`data-sources/update-a-data-source.md`](data-sources/update-a-data-source.md) |
-| DS-005 | Create a data source | Data sources | [Create a data source](../references/feature-catalog/data-sources.md#create-a-data-source) | [`data-sources/create-a-data-source.md`](data-sources/create-a-data-source.md) |
-| DS-006 | List data source templates | Data sources | [List data source templates](../references/feature-catalog/data-sources.md#list-data-source-templates) | [`data-sources/list-data-source-templates.md`](data-sources/list-data-source-templates.md) |
-| CMT-001 | Create a comment | Comments | [Create a comment](../references/feature-catalog/users-comments-and-gap-fills.md#create-a-comment) | [`comments/create-a-comment.md`](comments/create-a-comment.md) |
-| CMT-002 | List comments | Comments | [Retrieve comments](../references/feature-catalog/users-comments-and-gap-fills.md#retrieve-comments) | [`comments/list-comments.md`](comments/list-comments.md) |
-| USR-001 | List all users | Users | [List users](../references/feature-catalog/users-comments-and-gap-fills.md#list-users) | [`users/list-all-users.md`](users/list-all-users.md) |
-| USR-002 | Retrieve a user | Users | [Retrieve a user](../references/feature-catalog/users-comments-and-gap-fills.md#retrieve-a-user) | [`users/retrieve-a-user.md`](users/retrieve-a-user.md) |
-| USR-003 | Retrieve your bot user | Users | [Retrieve your bot user](../references/feature-catalog/users-comments-and-gap-fills.md#retrieve-your-bot-user) | [`users/retrieve-bot-user.md`](users/retrieve-bot-user.md) |
+| PAGE-001 | Create a page | Pages | [Create a page](../references/feature-catalog/features--pages-and-blocks.md#create-a-page) | [`pages/create-a-page.md`](pages/create-a-page.md) |
+| PAGE-002 | Retrieve a page | Pages | [Retrieve a page](../references/feature-catalog/features--pages-and-blocks.md#retrieve-a-page) | [`pages/retrieve-a-page.md`](pages/retrieve-a-page.md) |
+| PAGE-003 | Update page properties | Pages | [Update page properties](../references/feature-catalog/features--pages-and-blocks.md#update-page-properties) | [`pages/update-page-properties.md`](pages/update-page-properties.md) |
+| PAGE-004 | Archive a page | Pages | [Archive a page](../references/feature-catalog/features--pages-and-blocks.md#archive-a-page) | [`pages/archive-a-page.md`](pages/archive-a-page.md) |
+| PAGE-005 | Move a page | Pages | [Move a page](../references/feature-catalog/features--pages-and-blocks.md#move-a-page) | [`pages/move-page.md`](pages/move-page.md) |
+| PAGE-006 | Retrieve page as Markdown | Pages | [Fetch page as Markdown](../references/feature-catalog/features--pages-and-blocks.md#fetch-page-as-markdown) | [`pages/retrieve-page-markdown.md`](pages/retrieve-page-markdown.md) |
+| PAGE-007 | Update page via Markdown | Pages | [Update page from Markdown](../references/feature-catalog/features--pages-and-blocks.md#update-page-from-markdown) | [`pages/update-page-markdown.md`](pages/update-page-markdown.md) |
+| BLK-001 | Retrieve a block | Blocks | [Retrieve a block](../references/feature-catalog/features--pages-and-blocks.md#retrieve-a-block) | [`blocks/retrieve-a-block.md`](blocks/retrieve-a-block.md) |
+| BLK-002 | Retrieve block children | Blocks | [Retrieve block children](../references/feature-catalog/features--pages-and-blocks.md#retrieve-block-children) | [`blocks/retrieve-block-children.md`](blocks/retrieve-block-children.md) |
+| BLK-003 | Append block children | Blocks | [Append block children](../references/feature-catalog/features--pages-and-blocks.md#append-block-children) | [`blocks/append-block-children.md`](blocks/append-block-children.md) |
+| BLK-004 | Update a block | Blocks | [Update a block](../references/feature-catalog/features--pages-and-blocks.md#update-a-block) | [`blocks/update-a-block.md`](blocks/update-a-block.md) |
+| BLK-005 | Delete a block | Blocks | [Delete a block](../references/feature-catalog/features--pages-and-blocks.md#delete-a-block) | [`blocks/delete-a-block.md`](blocks/delete-a-block.md) |
+| DS-001 | Retrieve a database | Data sources | [Retrieve a database](../references/feature-catalog/features--data-sources.md#retrieve-a-database) | [`data-sources/retrieve-a-database.md`](data-sources/retrieve-a-database.md) |
+| DS-002 | Retrieve a data source | Data sources | [Retrieve a data source](../references/feature-catalog/features--data-sources.md#retrieve-a-data-source) | [`data-sources/retrieve-a-data-source.md`](data-sources/retrieve-a-data-source.md) |
+| DS-003 | Query a data source | Data sources | [Query a data source](../references/feature-catalog/features--data-sources.md#query-a-data-source) | [`data-sources/query-data-source.md`](data-sources/query-data-source.md) |
+| DS-004 | Update a data source | Data sources | [Update a data source](../references/feature-catalog/features--data-sources.md#update-a-data-source) | [`data-sources/update-a-data-source.md`](data-sources/update-a-data-source.md) |
+| DS-005 | Create a data source | Data sources | [Create a data source](../references/feature-catalog/features--data-sources.md#create-a-data-source) | [`data-sources/create-a-data-source.md`](data-sources/create-a-data-source.md) |
+| DS-006 | List data source templates | Data sources | [List data source templates](../references/feature-catalog/features--data-sources.md#list-data-source-templates) | [`data-sources/list-data-source-templates.md`](data-sources/list-data-source-templates.md) |
+| CMT-001 | Create a comment | Comments | [Create a comment](../references/feature-catalog/features--users-comments-and-gap-fills.md#create-a-comment) | [`comments/create-a-comment.md`](comments/create-a-comment.md) |
+| CMT-002 | List comments | Comments | [Retrieve comments](../references/feature-catalog/features--users-comments-and-gap-fills.md#retrieve-comments) | [`comments/list-comments.md`](comments/list-comments.md) |
+| USR-001 | List all users | Users | [List users](../references/feature-catalog/features--users-comments-and-gap-fills.md#list-users) | [`users/list-all-users.md`](users/list-all-users.md) |
+| USR-002 | Retrieve a user | Users | [Retrieve a user](../references/feature-catalog/features--users-comments-and-gap-fills.md#retrieve-a-user) | [`users/retrieve-a-user.md`](users/retrieve-a-user.md) |
+| USR-003 | Retrieve your bot user | Users | [Retrieve your bot user](../references/feature-catalog/features--users-comments-and-gap-fills.md#retrieve-your-bot-user) | [`users/retrieve-bot-user.md`](users/retrieve-bot-user.md) |
 | SRCH-001 | Search | Search | [Search](../references/feature-catalog/feature-catalog.md#search) | [`search/search.md`](search/search.md) |
-| GAP-001 | File uploads | API-gap fills | [File uploads](../references/feature-catalog/users-comments-and-gap-fills.md#file-uploads) | [`api-gap-fills/file-uploads.md`](api-gap-fills/file-uploads.md) |
-| GAP-002 | Views | API-gap fills | [Views](../references/feature-catalog/users-comments-and-gap-fills.md#views) | [`api-gap-fills/views.md`](api-gap-fills/views.md) |
-| GAP-003 | Page property items | API-gap fills | [Page property items (non-truncated)](../references/feature-catalog/users-comments-and-gap-fills.md#page-property-items-non-truncated) | [`api-gap-fills/page-property-items.md`](api-gap-fills/page-property-items.md) |
-| GAP-004 | Async-task polling | API-gap fills | [Async-task polling](../references/feature-catalog/users-comments-and-gap-fills.md#async-task-polling) | [`api-gap-fills/async-task-polling.md`](api-gap-fills/async-task-polling.md) |
-| GAP-005 | Daily notes | API-gap fills | [Daily notes](../references/feature-catalog/users-comments-and-gap-fills.md#daily-notes) | [`api-gap-fills/daily-notes.md`](api-gap-fills/daily-notes.md) |
+| GAP-001 | File uploads | API-gap fills | [File uploads](../references/feature-catalog/features--users-comments-and-gap-fills.md#file-uploads) | [`api-gap-fills/file-uploads.md`](api-gap-fills/file-uploads.md) |
+| GAP-002 | Views | API-gap fills | [Views](../references/feature-catalog/features--users-comments-and-gap-fills.md#views) | [`api-gap-fills/views.md`](api-gap-fills/views.md) |
+| GAP-003 | Page property items | API-gap fills | [Page property items (non-truncated)](../references/feature-catalog/features--users-comments-and-gap-fills.md#page-property-items-non-truncated) | [`api-gap-fills/page-property-items.md`](api-gap-fills/page-property-items.md) |
+| GAP-004 | Async-task polling | API-gap fills | [Async-task polling](../references/feature-catalog/features--users-comments-and-gap-fills.md#async-task-polling) | [`api-gap-fills/async-task-polling.md`](api-gap-fills/async-task-polling.md) |
+| GAP-005 | Daily notes | API-gap fills | [Daily notes](../references/feature-catalog/features--users-comments-and-gap-fills.md#daily-notes) | [`api-gap-fills/daily-notes.md`](api-gap-fills/daily-notes.md) |
 | BACKEND-001 | Headless backend selection | Backend and failure | [`../references/feature-catalog/feature-catalog.md`](../references/feature-catalog/feature-catalog.md) | [`backend-and-failure/backend-selection.md`](backend-and-failure/backend-selection.md) |
 | FAIL-001 | Missing token | Backend and failure | [`../references/feature-catalog/feature-catalog.md`](../references/feature-catalog/feature-catalog.md) | [`backend-and-failure/missing-token.md`](backend-and-failure/missing-token.md) |
 | FAIL-002 | Invalid token | Backend and failure | [`../references/feature-catalog/feature-catalog.md`](../references/feature-catalog/feature-catalog.md) | [`backend-and-failure/invalid-token.md`](backend-and-failure/invalid-token.md) |

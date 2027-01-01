@@ -1,7 +1,7 @@
 ---
 title: "ASD-029 -- Host list and status"
 description: "This scenario validates the read-only half of the `aside host` group for `ASD-029`: `aside host status` shows the default session host and `aside host list` lists the available hosts as JSON."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # ASD-029 -- Host list and status
@@ -86,7 +86,7 @@ The transcript of steps 1 to 4. Record the default host kind, local or remote, a
 
 | File | Role |
 |---|---|
-| `.skilled/skills/mcp-browser-use/mcp-aside-devtools/references/feature-catalog/repl-and-task.md#remote-hosts` | The remote-host capability, its setup and its evidence status |
+| `.skilled/skills/mcp-browser-use/mcp-aside-devtools/references/feature-catalog/features--repl-and-task.md#remote-hosts` | The remote-host capability, its setup and its evidence status |
 | `.skilled/skills/mcp-browser-use/mcp-aside-devtools/references/aside-cli-reference.md` | The `aside host` group and the `--host` flag |
 | `.skilled/skills/mcp-browser-use/mcp-aside-devtools/references/troubleshooting.md` | The REMOTE_HOST_OFFLINE recovery row |
 

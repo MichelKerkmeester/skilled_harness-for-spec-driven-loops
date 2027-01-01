@@ -1,7 +1,7 @@
 ---
 title: "DLM-036 -- An isolated item applies a pass, discards a failure and refuses after live drift"
 description: "This scenario validates the throwaway workspace for DLM-036. It applies a passing diff, discards a failing one and refuses a pass after the live tree changes."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # DLM-036 -- An isolated item applies a pass, discards a failure and refuses after live drift
@@ -207,7 +207,7 @@ Capture the full command transcript, the three `start` rows, each `workspace` ob
 | File | Role |
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
-| [Isolated workspace guard](../../references/feature-catalog/safety-guards.md#isolated-workspace-guard) | Feature-catalog entry for the throwaway copy and apply rule |
+| [Isolated workspace guard](../../references/feature-catalog/features--safety-guards.md#isolated-workspace-guard) | Feature-catalog entry for the throwaway copy and apply rule |
 
 ### Implementation And Test Anchors
 

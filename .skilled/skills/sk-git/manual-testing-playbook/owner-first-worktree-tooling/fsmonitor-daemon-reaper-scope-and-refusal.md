@@ -1,7 +1,7 @@
 ---
 title: "GIT-047 -- fsmonitor daemon reaper stays inside its scope"
 description: "This scenario validates the fsmonitor daemon reaper for `GIT-047`. It focuses on prove the dry run ends nothing, --apply --worktree refuses while a live process is inside the worktree and another repository's daemon is never touched."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # GIT-047 -- fsmonitor daemon reaper stays inside its scope
@@ -67,7 +67,7 @@ Before step 8, end the parked process with `kill <blocker-pid>` and rerun step 6
 | File | Role |
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
-| [fsmonitor daemon reaper](../../references/feature-catalog/sessions-and-worktrees.md#fsmonitor-daemon-reaper) | Matching feature catalog entry |
+| [fsmonitor daemon reaper](../../references/feature-catalog/features--sessions-and-worktrees.md#fsmonitor-daemon-reaper) | Matching feature catalog entry |
 
 ### Implementation Anchors
 

@@ -1,7 +1,7 @@
 ---
 title: "DOC-382 -- Doctor sk-code setup"
 description: "Manual scenario validating that /doctor:sk-code setup runs the nine-leg read-only setup battery, maps its exit codes to STATUS=OK, STATUS=FAIL and STATUS=ERROR and writes nothing."
-version: 1.1.5.0
+version: 1.1.6.0
 id: doctor-commands-doctor-sk-code-setup
 expected_workflow_mode: UNKNOWN
 expected_leaf_resources: []
@@ -91,7 +91,7 @@ If a leg fails on a clean tree, run the `repair:` command the battery printed un
 - Setup battery: [.skilled/commands/doctor/scripts/sk-code-setup-check.cjs](../../../../commands/doctor/scripts/sk-code-setup-check.cjs)
 - Environment guide: [doctor-commands README](README.md)
 
-Catalog: `.skilled/skills/sk-code/references/feature-catalog/quality-gate-and-doctor.md#sk-code-setup-and-quality-doctor`, which inventories the nine setup legs and their repair lines.
+Catalog: `.skilled/skills/sk-code/references/feature-catalog/features--quality-gate-and-doctor.md#sk-code-setup-and-quality-doctor`, which inventories the nine setup legs and their repair lines.
 
 Provenance: manual only - /doctor:sk-code
 

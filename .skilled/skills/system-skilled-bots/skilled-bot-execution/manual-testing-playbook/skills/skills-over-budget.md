@@ -1,7 +1,7 @@
 ---
 title: "BOT-057 -- Both byte caps refuse before the prompt is built"
 description: "This scenario proves the two byte caps on skill bodies, 16,384 bytes for one body and 20,480 bytes for the list, that neither cap truncates, that the list cap names the skill that crossed the line, that a duplicate name and a name outside the grammar are refused at parse time, and that the checker reports the two budget invariants without a run."
-version: 1.0.11.0
+version: 1.0.12.0
 ---
 
 # BOT-057 -- Both byte caps refuse before the prompt is built
@@ -167,7 +167,7 @@ The five `mkbody` byte counts, the two accepted run lines with their exits, the 
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `skills/skills-over-budget.md` | Canonical per-feature execution contract |
-| [Bot skills](../../references/feature-catalog/requests-and-skills.md#bot-skills) | Feature-catalog source describing the implementation contract |
+| [Bot skills](../../references/feature-catalog/features--requests-and-skills.md#bot-skills) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

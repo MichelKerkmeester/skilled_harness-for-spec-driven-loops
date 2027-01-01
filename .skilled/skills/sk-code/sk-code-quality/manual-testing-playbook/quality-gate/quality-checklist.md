@@ -8,7 +8,7 @@ expected_resources:
   - references/runner-contract.md
   - references/quality-config.md
 catalog_applicable: true
-version: 1.2.5.0
+version: 1.2.6.0
 ---
 
 # CQ-001: Quality Gate Routes To The Checklist
@@ -109,7 +109,7 @@ excerpt.
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| Catalog: no entry; the nearest is [Codebase-Agnostic Quality Gate](../../../references/feature-catalog/quality-gate-and-doctor.md#codebase-agnostic-quality-gate) | The feature catalog describes the runner, its checks and its exit codes, and names no prompt-intent projection entry |
+| Catalog: no entry; the nearest is [Codebase-Agnostic Quality Gate](../../../references/feature-catalog/features--quality-gate-and-doctor.md#codebase-agnostic-quality-gate) | The feature catalog describes the runner, its checks and its exit codes, and names no prompt-intent projection entry |
 
 ### Implementation And Test Anchors
 

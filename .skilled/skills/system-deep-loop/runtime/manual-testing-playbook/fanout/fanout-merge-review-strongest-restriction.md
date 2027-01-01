@@ -1,7 +1,7 @@
 ---
 title: "DLR-028 -- Fan-out merge: review strongest-restriction"
 description: "Validate mergeReviewRegistries strongest-restriction: clean A + P0 B → FAIL; duplicate findingId escalates to highest severity; non-active findings excluded; P1-only → CONDITIONAL; all clean → PASS."
-version: 1.4.2.0
+version: 1.4.3.0
 ---
 
 # DLR-028 -- Fan-out merge: review strongest-restriction
@@ -88,7 +88,7 @@ Without this, a clean lineage could dilute a blocking lineage's P0 finding.
 
 - Group: Fan-Out
 - Playbook ID: DLR-028
-- Feature catalog entry: `references/feature-catalog/fanout-results-and-recovery.md#fan-out-cross-lineage-merge`
+- Feature catalog entry: `references/feature-catalog/features--fanout-results-and-recovery.md#fan-out-cross-lineage-merge`
 - Scenario file path: `manual-testing-playbook/fanout/fanout-merge-review-strongest-restriction.md`
 - Canonical root source: `manual-testing-playbook/manual-testing-playbook.md`
 - Expected verdict mode: GREEN when all 5 review tests pass and source anchors agree

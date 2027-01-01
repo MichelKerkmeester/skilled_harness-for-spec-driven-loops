@@ -1,7 +1,7 @@
 ---
 title: "DOC-389 -- Doctor routing setup hint on a no-match"
 description: "Manual scenario validating that a no-match advisor brief for a prompt with setup wording adds the /doctor:setup hint line and leaves the directive block unchanged."
-version: 1.0.5.0
+version: 1.0.6.0
 id: doctor-commands-doctor-routing-setup-hint
 expected_workflow_mode: UNKNOWN
 expected_leaf_resources: []
@@ -76,7 +76,7 @@ If the hint is missing, check `SETUP_WORDING` and the `setupWording` render opti
 ## 4. SOURCE FILES
 
 - Root playbook: [manual-testing-playbook.md](../manual-testing-playbook.md)
-- Feature catalog: [Doctor Command Routing](../../../system-skilled-advisor/references/feature-catalog/scorer-fusion.md#doctor-command-routing)
+- Feature catalog: [Doctor Command Routing](../../../system-skilled-advisor/references/feature-catalog/features--scorer-fusion.md#doctor-command-routing)
 - Hook entrypoint: [.skilled/skills/system-skilled-advisor/hooks/claude/user-prompt-submit.ts](../../../system-skilled-advisor/hooks/claude/user-prompt-submit.ts)
 - Brief renderer: [.skilled/skills/system-skilled-advisor/runtime/lib/render.ts](../../../system-skilled-advisor/runtime/lib/render.ts)
 

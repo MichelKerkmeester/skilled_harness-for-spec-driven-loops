@@ -9,7 +9,7 @@ trigger_phrases:
   - "worked feature catalog"
 importance_tier: normal
 contextType: implementation
-version: 1.0.9.0
+version: 1.0.10.0
 ---
 
 # Feature Catalog Examples - New Layout Walkthrough
@@ -35,20 +35,20 @@ Read this alongside the two scaffolds in `../../assets/catalog/`. The root index
 ```text
 <package>/references/feature-catalog/
 ├── feature-catalog.md          # root index: H2 category, H3 feature summary and one link
-├── command-surface.md          # category file: one H2 per feature
-├── daemon-and-freshness.md     # category file: one H2 per feature
-└── hooks-and-plugin-topic.md   # optional split file for a big category
+├── features--command-surface.md          # category file: one H2 per feature
+├── features--daemon-and-freshness.md     # category file: one H2 per feature
+└── features--hooks-and-plugin-topic.md   # optional split file for a big category
 ```
 
-The root index is the only navigation surface. It owns each feature short description and one link to the detail section in a category file. Category files stand beside it in `references/feature-catalog/`, and a package is found by that folder. Each category file holds the detailed sections for all features of one category, or of several small ones. A big category may split across several `<category>-<topic>.md` files, each at most 40,000 bytes. A catalog still in the old `feature-catalog/` folder keeps its one-file-per-feature layout until it is converted.
+The root index is the only navigation surface. It owns each feature short description and one link to the detail section in a category file. Category files stand beside it in `references/feature-catalog/`, and a package is found by that folder. Each category file holds the detailed sections for all features of one category, or of several small ones. When one file holds every detail section, its name is `features.md`. A big category may split across several `features--<category>-<topic>.md` files, each at most 40,000 bytes. A catalog still in the old `feature-catalog/` folder keeps its one-file-per-feature layout until it is converted.
 
 A feature detail lives in exactly one of three homes:
 
 | Home | Shape | Use when |
 |---|---|---|
-| Category file | `references/feature-catalog/<category>.md` with one H2 per feature | Default |
+| Category file | `references/feature-catalog/features--<category>.md` with one H2 per feature | Default |
 | Folded root entry | Detail under the root H3 with no detail link | One-feature category that keeps the root within 40,000 bytes and has no leaf manifest route |
-| Pinned feature file | `references/feature-catalog/<category>-<feature>.md`, a category file that holds one feature | A router or export rule names the path. A catalog still in the old folder keeps `feature-catalog/<category>/<feature>.md` until it is converted |
+| Pinned feature file | `references/feature-catalog/features--<category>-<feature>.md`, a category file that holds one feature | A router or export rule names the path. A catalog still in the old folder keeps `feature-catalog/<category>/<feature>.md` until it is converted |
 
 ---
 
@@ -75,13 +75,13 @@ After that it uses one H2 per category and one H3 per feature:
 
 Native recommendation command for any runtime caller.
 
-See [command-surface.md#advisor_recommend-command](command-surface.md#advisor_recommend-command).
+See [features--command-surface.md#advisor_recommend-command](features--command-surface.md#advisor_recommend-command).
 
 ### `advisor_status` command
 
 Status command that reports freshness and runtime health.
 
-See [command-surface.md#advisor_status-command](command-surface.md#advisor_status-command).
+See [features--command-surface.md#advisor_status-command](features--command-surface.md#advisor_status-command).
 ```
 
 Note what the root does not do. It does not carry implementation tables, long behavior prose, trigger phrase lists per feature, or scenario matrices. It keeps one short description per feature and one link. Those short descriptions live in the root only and are not repeated in the category file.
@@ -90,7 +90,7 @@ Note what the root does not do. It does not carry implementation tables, long be
 
 ## 4. CATEGORY FILE ANATOMY
 
-The category file `command-surface.md` is the default detail home for every command feature. Its frontmatter carries the trigger phrases for all features in the category:
+The category file `features--command-surface.md` is the default detail home for every command feature. Its frontmatter carries the trigger phrases for all features in the category:
 
 ```yaml
 ---
@@ -155,7 +155,7 @@ Omit `Validation And Tests` when the feature has no tests. Omit `Related` when t
 Do not load the whole category file to answer a question about one feature. Search for the heading and read that section:
 
 ```bash
-rg -n '^## `advisor_status` command' references/feature-catalog/command-surface.md
+rg -n '^## `advisor_status` command' references/feature-catalog/features--command-surface.md
 ```
 
 Then read only the section that follows that heading.
@@ -198,7 +198,7 @@ In the root, L=3, so the section headings are H4 and sub-headings inside `How It
 
 ### Pinned Feature File
 
-A pinned feature file lives at `references/feature-catalog/<category>-<feature>.md`. It is a category file that holds one feature, so it takes the shape of section 4 with a single H2 whose text equals the root H3 text. Create one only when a router or export rule names its path. A catalog still in the old `feature-catalog/` folder keeps its per-feature files at `feature-catalog/<category>/<feature>.md` with the numbered layout until it is deliberately converted.
+A pinned feature file lives at `references/feature-catalog/features--<category>-<feature>.md`. It is a category file that holds one feature, so it takes the shape of section 4 with a single H2 whose text equals the root H3 text. Create one only when a router or export rule names its path. A catalog still in the old `feature-catalog/` folder keeps its per-feature files at `feature-catalog/<category>/<feature>.md` with the numbered layout until it is deliberately converted.
 
 ```markdown
 ---
@@ -239,9 +239,9 @@ Overview text for the one feature this file holds.
 
 ## 6. PATTERNS TO REUSE
 
-- Make the category file the default detail home. Split a big category into `<category>-<topic>.md` files under 40,000 bytes.
+- Make the category file the default detail home. Split a big category into `features--<category>-<topic>.md` files under 40,000 bytes.
 - Keep the root a short index. Each H3 entry carries a short summary and one link, unless the entry is folded detail.
-- Match each category file H2 text to its root H3 text exactly. Link the root to `<category>.md#<slug>`.
+- Match each category file H2 text to its root H3 text exactly. Link the root to `features--<category>.md#<slug>`.
 - Keep one home per fact. The short description lives in the root only. Trigger phrases for all features of a category live in the category file frontmatter.
 - Use unnumbered sections: overview directly under the feature heading, then `How It Works`, `Implementation`, `Validation And Tests` when tests exist, and optional `Related`. Sub-headings start one level deeper.
 - Name the tool in the feature heading whenever the feature maps to one.

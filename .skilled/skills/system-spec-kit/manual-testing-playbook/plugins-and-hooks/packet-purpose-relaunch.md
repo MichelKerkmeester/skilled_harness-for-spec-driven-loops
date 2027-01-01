@@ -6,7 +6,7 @@ trigger_phrases:
   - "handoff note purpose line"
   - "relaunch note Goal"
 id: plugins-and-hooks-packet-purpose-relaunch
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # Packet purpose on relaunch
@@ -102,7 +102,7 @@ Capture the test command, its full output and its exit status. For each note, ca
 ## 4. SOURCE FILES
 
 - Root playbook: [manual-testing-playbook.md](../../manual-testing-playbook/manual-testing-playbook.md)
-- Feature catalog: [Packet purpose carry](../../references/feature-catalog/context-and-retrieval.md#packet-purpose-carry)
+- Feature catalog: [Packet purpose carry](../../references/feature-catalog/features--context-and-retrieval.md#packet-purpose-carry)
 - Relaunch note helper: `.skilled/hooks/session-handover/lib/nudge.cjs`
 - Handoff command: `.skilled/commands/speckit/handoff.md`
 - Purpose reader: `runtime/lib/spec/packet-purpose.ts`

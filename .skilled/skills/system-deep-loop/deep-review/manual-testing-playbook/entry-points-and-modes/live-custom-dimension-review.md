@@ -1,7 +1,7 @@
 ---
 title: "DRV-085 -- Live review of one custom dimension"
 description: "This scenario validates a low-token live review with one custom dimension for `DRV-085`. It focuses on the setup answer `correctness, performance`, two deterministic iterations and the coverage evidence that performance was reviewed."
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # DRV-085 -- Live review of one custom dimension
@@ -87,7 +87,7 @@ Check the config first. A config that lists all four canonical names means the s
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
 | `../initialization-and-state-setup/custom-dimension-setup-and-universe.md` | Setup normalization and dimension-universe contract |
 | `../review-depth-v2-rollout/stop-gate-custom-dimension-coverage.md` | Covered custom dimension at the clean stop |
-| `../../references/feature-catalog/review-dimensions.md#custom-review-dimensions` | Feature-catalog entry for custom review dimensions |
+| `../../references/feature-catalog/features--review-dimensions.md#custom-review-dimensions` | Feature-catalog entry for custom review dimensions |
 
 ### Implementation And Test Anchors
 

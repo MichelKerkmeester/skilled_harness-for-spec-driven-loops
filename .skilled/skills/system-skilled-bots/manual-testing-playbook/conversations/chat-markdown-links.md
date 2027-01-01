@@ -1,7 +1,7 @@
 ---
 title: "BOT-105 -- A markdown link in a reply draws its text and then its target, and the target opens"
 description: "This scenario proves, as a two-turn test conversation, that a reply holding a markdown link draws the link text followed by its target in brackets, never the raw brackets and parentheses, and that the target stays one run a Cmd-click or Ctrl-click opens."
-version: 1.0.6.0
+version: 1.0.7.0
 ---
 
 # BOT-105 -- A markdown link in a reply draws its text and then its target, and the target opens
@@ -145,7 +145,7 @@ Copy the frame after each reply and the transcript read with its exit. Name the 
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `conversations/chat-markdown-links.md` | Canonical per-feature execution contract |
-| [Terminal screen](../../references/feature-catalog/terminal-screen.md#terminal-screen) | Feature-catalog source describing the implementation contract |
+| [Terminal screen](../../references/feature-catalog/features--terminal-screen.md#terminal-screen) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

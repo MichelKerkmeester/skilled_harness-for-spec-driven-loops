@@ -1,7 +1,7 @@
 ---
 title: "MCP-H007 -- Task Comments via MCP"
 description: "This scenario validates Task Comments via MCP for `MCP-H007`. Objective: Verify `clickup_create_comment` posts a comment and `clickup_get_task_comments` reads it back."
-version: 1.1.2.0
+version: 1.1.3.0
 ---
 
 # MCP-H007 -- Task Comments via MCP
@@ -52,7 +52,7 @@ Each Code Mode step runs inside an async function passed to `mcp__code_mode__cal
 | File | Role |
 |------|------|
 | [`manual-testing-playbook.md`](../../manual-testing-playbook/manual-testing-playbook.md) | Root directory and scenario summary |
-| [clickup_create_comment](../../references/feature-catalog/mcp-high-priority.md#clickup_create_comment) | Feature catalog source |
+| [clickup_create_comment](../../references/feature-catalog/features--mcp-high-priority.md#clickup_create_comment) | Feature catalog source |
 
 ### Implementation And Test Anchors
 

@@ -411,24 +411,31 @@ def run() -> int:
     cat_clean = NEW_LAYOUT_CATEGORY.format(features=feat_a + '\n' + feat_b)
     root_clean = NEW_LAYOUT_ROOT.format(
         title='Feature A', summary='Short summary.',
-        link='[Detail](widgets.md#feature-a)',
+        link='[Detail](features.md#feature-a)',
     ) + '\n' + NEW_LAYOUT_ROOT.format(
         title='Feature B', summary='Short summary.',
-        link='[Detail](widgets.md#feature-b)',
+        link='[Detail](features.md#feature-b)',
+    )
+
+    one_a = NEW_LAYOUT_CATEGORY.format(features=feat_a)
+    one_b = NEW_LAYOUT_CATEGORY.format(features=feat_b)
+    two_root = '\n'.join(
+        NEW_LAYOUT_ROOT.format(title=f'Feature {x.upper()}', summary='Short summary.', link=f'[Detail]({{{x}}}#feature-{x})')
+        for x in 'ab'
     )
 
     new_layout_cases = [
         {
             'name': 'clean new layout passes',
             'root': root_clean,
-            'files': {'widgets.md': cat_clean},
+            'files': {'features.md': cat_clean},
             'impl': [impl_ok],
             'expect': set(),
         },
         {
             'name': 'category file without H2 fails',
             'root': root_clean,
-            'files': {'widgets.md': '---\ntitle: Widgets\n---\n\n# Widgets\n\nNo features here.\n'},
+            'files': {'features.md': '---\ntitle: Widgets\n---\n\n# Widgets\n\nNo features here.\n'},
             'impl': [impl_ok],
             'expect': {'empty_category_file', 'missing_feature_anchor'},
         },
@@ -436,12 +443,12 @@ def run() -> int:
             'name': 'duplicate slugs in one file fail',
             'root': NEW_LAYOUT_ROOT.format(
                 title='Feature A', summary='Summary.',
-                link='[Detail](widgets.md#feature-a)',
+                link='[Detail](features.md#feature-a)',
             ) + '\n' + NEW_LAYOUT_ROOT.format(
                 title='Feature A', summary='Summary.',
-                link='[Detail](widgets.md#feature-a-1)',
+                link='[Detail](features.md#feature-a-1)',
             ),
-            'files': {'widgets.md': NEW_LAYOUT_CATEGORY.format(
+            'files': {'features.md': NEW_LAYOUT_CATEGORY.format(
                 features=feat_a + '\n' + feat_a,
             )},
             'impl': [impl_ok],
@@ -451,9 +458,9 @@ def run() -> int:
             'name': 'root link to missing anchor fails',
             'root': NEW_LAYOUT_ROOT.format(
                 title='Feature A', summary='Summary.',
-                link='[Detail](widgets.md#nonexistent)',
+                link='[Detail](features.md#nonexistent)',
             ),
-            'files': {'widgets.md': NEW_LAYOUT_CATEGORY.format(features=feat_a)},
+            'files': {'features.md': NEW_LAYOUT_CATEGORY.format(features=feat_a)},
             'impl': [impl_ok],
             'expect': {'missing_feature_anchor', 'unlinked_category_feature'},
         },
@@ -461,9 +468,9 @@ def run() -> int:
             'name': 'unlinked category feature fails',
             'root': NEW_LAYOUT_ROOT.format(
                 title='Feature A', summary='Summary.',
-                link='[Detail](widgets.md#feature-a)',
+                link='[Detail](features.md#feature-a)',
             ),
-            'files': {'widgets.md': cat_clean},
+            'files': {'features.md': cat_clean},
             'impl': [impl_ok],
             'expect': {'unlinked_category_feature'},
         },
@@ -471,12 +478,12 @@ def run() -> int:
             'name': 'title mismatch between H2 and root H3 fails',
             'root': NEW_LAYOUT_ROOT.format(
                 title='Wrong Title', summary='Summary.',
-                link='[Detail](widgets.md#feature-a)',
+                link='[Detail](features.md#feature-a)',
             ) + '\n' + NEW_LAYOUT_ROOT.format(
                 title='Feature B', summary='Summary.',
-                link='[Detail](widgets.md#feature-b)',
+                link='[Detail](features.md#feature-b)',
             ),
-            'files': {'widgets.md': cat_clean},
+            'files': {'features.md': cat_clean},
             'impl': [impl_ok],
             'expect': {'category_title_mismatch'},
         },
@@ -486,16 +493,16 @@ def run() -> int:
                 title='Feature A', summary='Summary.', link='',
             ) + '\n' + NEW_LAYOUT_ROOT.format(
                 title='Feature B', summary='Summary.',
-                link='[Detail](widgets.md#feature-b)',
+                link='[Detail](features.md#feature-b)',
             ),
-            'files': {'widgets.md': cat_clean},
+            'files': {'features.md': cat_clean},
             'impl': [impl_ok],
             'expect': {'unlinked_root_entry', 'unlinked_category_feature'},
         },
         {
             'name': 'root entry that says it stands in the index alone passes without link',
             'root': root_clean + '\n### Backend Note\n\nSummary.\n\nNo category file holds this entry.\n',
-            'files': {'widgets.md': cat_clean},
+            'files': {'features.md': cat_clean},
             'impl': [impl_ok],
             'expect': set(),
         },
@@ -516,14 +523,14 @@ def run() -> int:
             'name': 'overview headings and the tables of a folded feature are no root rows',
             'root': (
                 '# Catalog\n\n## OVERVIEW\n\n### Capability areas\n\nThree areas.\n\n'
-                '## Widgets\n\n### Feature A\n\nSummary.\n\nSee [Detail](widgets.md#feature-a)\n\n'
+                '## Widgets\n\n### Feature A\n\nSummary.\n\nSee [Detail](features.md#feature-a)\n\n'
                 '### Folded Feature\n\nSummary.\n\n'
                 '#### Implementation\n\n'
                 '| File | Layer | Role |\n|---|---|---|\n'
                 f'| `{impl_ok}` | Library | Source |\n| `../SKILL.md` | Doc | Contract |\n\n'
-                '#### Related\n\n- [Feature A](widgets.md#feature-a)\n'
+                '#### Related\n\n- [Feature A](features.md#feature-a)\n'
             ),
-            'files': {'widgets.md': NEW_LAYOUT_CATEGORY.format(features=feat_a)},
+            'files': {'features.md': NEW_LAYOUT_CATEGORY.format(features=feat_a)},
             'impl': [impl_ok, 'SKILL.md'],
             'expect': set(),
         },
@@ -531,9 +538,9 @@ def run() -> int:
             'name': 'link without fragment does not count as feature link',
             'root': NEW_LAYOUT_ROOT.format(
                 title='Feature A', summary='Summary.',
-                link='[Detail](widgets.md)',
+                link='[Detail](features.md)',
             ),
-            'files': {'widgets.md': NEW_LAYOUT_CATEGORY.format(features=feat_a)},
+            'files': {'features.md': NEW_LAYOUT_CATEGORY.format(features=feat_a)},
             'impl': [impl_ok],
             'expect': {'unlinked_category_feature'},
         },
@@ -541,9 +548,9 @@ def run() -> int:
             'name': 'missing source path in category feature section fails',
             'root': NEW_LAYOUT_ROOT.format(
                 title='Feature A', summary='Summary.',
-                link='[Detail](widgets.md#feature-a)',
+                link='[Detail](features.md#feature-a)',
             ),
-            'files': {'widgets.md': NEW_LAYOUT_CATEGORY.format(
+            'files': {'features.md': NEW_LAYOUT_CATEGORY.format(
                 features=NEW_LAYOUT_FEATURE.format(
                     title='Feature A',
                     impl='.skilled/skills/new-layout-pkg/lib/does-not-exist.ts',
@@ -556,7 +563,7 @@ def run() -> int:
             'name': 'other references files are ignored',
             'root': root_clean,
             'files': {
-                'widgets.md': cat_clean,
+                'features.md': cat_clean,
                 '../other-reference.md': '# Other\n\nNot a catalog file.\n',
             },
             'impl': [impl_ok],
@@ -565,9 +572,30 @@ def run() -> int:
         {
             'name': 'a catalog that stands in references/ itself is refused',
             'root': root_clean,
-            'files': {'widgets.md': cat_clean, '../feature-catalog.md': root_clean},
+            'files': {'features.md': cat_clean, '../feature-catalog.md': root_clean},
             'impl': [impl_ok],
             'expect': {'loose_catalog'},
+        },
+        {
+            'name': 'a single detail file with a subject name is refused',
+            'root': root_clean.replace('features.md', 'features--widgets.md'),
+            'files': {'features--widgets.md': cat_clean},
+            'impl': [impl_ok],
+            'expect': {'detail_file_name'},
+        },
+        {
+            'name': 'several detail files with a subject name pass',
+            'root': two_root.format(a='features--one.md', b='features--two.md'),
+            'files': {'features--one.md': one_a, 'features--two.md': one_b},
+            'impl': [impl_ok],
+            'expect': set(),
+        },
+        {
+            'name': 'several detail files without the features-- start are refused',
+            'root': two_root.format(a='features.md', b='two.md'),
+            'files': {'features.md': one_a, 'two.md': one_b},
+            'impl': [impl_ok],
+            'expect': {'detail_file_name'},
         },
     ]
 
@@ -610,17 +638,17 @@ def run() -> int:
     flat_cat_clean = NEW_LAYOUT_CATEGORY.format(features=flat_feat_a + '\n' + flat_feat_b)
     flat_root_clean = NEW_LAYOUT_ROOT.format(
         title='Feature A', summary='Short summary.',
-        link='[Detail](widgets.md#feature-a)',
+        link='[Detail](features.md#feature-a)',
     ) + '\n' + NEW_LAYOUT_ROOT.format(
         title='Feature B', summary='Short summary.',
-        link='[Detail](widgets.md#feature-b)',
+        link='[Detail](features.md#feature-b)',
     )
 
     flat_cases = [
         {
             'name': 'validator accepts flat kept folder',
             'root': flat_root_clean,
-            'files': {'widgets.md': flat_cat_clean},
+            'files': {'features.md': flat_cat_clean},
             'subfolder_files': {},
             'impl': [flat_impl],
             'expect': set(),
@@ -628,7 +656,7 @@ def run() -> int:
         {
             'name': 'validator refuses a mix of old and flat',
             'root': flat_root_clean,
-            'files': {'widgets.md': flat_cat_clean},
+            'files': {'features.md': flat_cat_clean},
             'subfolder_files': {'widget-category/old-feat.md': '# Old Feature\n'},
             'impl': [flat_impl],
             'expect': {'mixed_catalog_layout', 'orphan_leaf_file'},
@@ -636,10 +664,18 @@ def run() -> int:
         {
             'name': 'validator refuses a category file whose feature headings are gone',
             'root': flat_root_clean,
-            'files': {'widgets.md': '---\ntitle: Widgets\n---\n\n# Widgets\n\nNo features here.\n'},
+            'files': {'features.md': '---\ntitle: Widgets\n---\n\n# Widgets\n\nNo features here.\n'},
             'subfolder_files': {},
             'impl': [flat_impl],
             'expect': {'empty_category_file', 'missing_feature_anchor'},
+        },
+        {
+            'name': 'a single detail file with a subject name is refused',
+            'root': flat_root_clean.replace('features.md', 'features--widgets.md'),
+            'files': {'features--widgets.md': flat_cat_clean},
+            'subfolder_files': {},
+            'impl': [flat_impl],
+            'expect': {'detail_file_name'},
         },
     ]
 

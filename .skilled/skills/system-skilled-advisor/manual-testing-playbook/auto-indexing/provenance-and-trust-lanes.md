@@ -5,7 +5,7 @@ trigger_phrases:
   - "ai-003"
   - "edge provenance"
   - "trust lanes"
-version: 0.8.5.0
+version: 0.8.6.0
 id: AI-003
 category: auto_indexing
 stage: routing
@@ -83,7 +83,7 @@ git status --short ..
 - Root playbook: [manual-testing-playbook.md](../manual-testing-playbook.md)
 - Scenario [LC-001](../../manual-testing-playbook/lifecycle-routing/age-haircut.md), the age haircut on live recommendations.
 - Scenario [SC-004](../../manual-testing-playbook/scorer-fusion/lane-attribution.md), lane attribution on the read side.
-- Feature [Trust Lanes and Edge Provenance](../../references/feature-catalog/indexing-and-daemon.md#trust-lanes-and-edge-provenance).
+- Feature [Trust Lanes and Edge Provenance](../../references/feature-catalog/features--indexing-and-daemon.md#trust-lanes-and-edge-provenance).
 - Source: `.skilled/skills/system-skilled-advisor/runtime/lib/derived/trust-lanes.ts` and `lib/cross-skill-edges/apply-graph-metadata-patch.ts`.
 
 ---

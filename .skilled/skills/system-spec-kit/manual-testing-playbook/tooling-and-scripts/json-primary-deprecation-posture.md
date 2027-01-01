@@ -1,7 +1,7 @@
 ---
 title: "154 -- JSON-primary deprecation posture"
 description: "This scenario validates the JSON-primary deprecation posture: routine saves prefer --json/--stdin, direct positional JSON file input remains supported on the same structured path, and operator guidance reflects the JSON-first save contract."
-version: 1.6.2.0
+version: 1.6.3.0
 id: tooling-and-scripts-json-primary-deprecation-posture
 expected_workflow_mode: UNKNOWN
 expected_leaf_resources: []
@@ -67,7 +67,7 @@ Check generate-context.ts argument parsing, loader routing, and structured-input
 
 ## 4. SOURCE FILES
 - Root playbook: [manual-testing-playbook.md](../../manual-testing-playbook/manual-testing-playbook.md)
-- Feature catalog: [JSON-primary deprecation posture](../../references/feature-catalog/session-input.md#json-primary-deprecation-posture)
+- Feature catalog: [JSON-primary deprecation posture](../../references/feature-catalog/features--session-input.md#json-primary-deprecation-posture)
 - Source spec: the JSON-primary deprecation posture specification packet in this repository's spec tree
 
 Provenance: manual only - node .skilled/skills/system-spec-kit/runtime/cli/dist/continuity/generate-context.js --json '{"specFolder":"test","sessionSummary":"test"}' <spec-folder>

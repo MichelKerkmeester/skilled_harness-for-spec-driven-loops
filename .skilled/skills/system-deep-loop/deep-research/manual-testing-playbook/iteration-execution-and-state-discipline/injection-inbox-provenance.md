@@ -1,7 +1,7 @@
 ---
 title: "DR-056 -- Injection inbox provenance"
 description: "Verify that late-question injections use `research/inbox.jsonl` and preserve question provenance."
-version: 1.14.2.0
+version: 1.14.3.0
 ---
 
 # DR-056 -- Injection inbox provenance
@@ -66,7 +66,7 @@ Privilege `reduce-state.cjs` for live behavior and `deep-research-strategy.md` f
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page, integrated review protocol, and scenario summary |
-| `../../references/feature-catalog/state-and-output.md#injection-inbox-provenance` | Matching feature catalog entry |
+| `../../references/feature-catalog/features--state-and-output.md#injection-inbox-provenance` | Matching feature catalog entry |
 
 ### IMPLEMENTATION AND RUNTIME ANCHORS
 
@@ -84,4 +84,4 @@ Privilege `reduce-state.cjs` for live behavior and `deep-research-strategy.md` f
 - Playbook ID: DR-056
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `iteration-execution-and-state-discipline/injection-inbox-provenance.md`
-- Feature catalog: `references/feature-catalog/state-and-output.md#injection-inbox-provenance`
+- Feature catalog: `references/feature-catalog/features--state-and-output.md#injection-inbox-provenance`

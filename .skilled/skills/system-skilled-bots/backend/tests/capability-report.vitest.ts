@@ -36,9 +36,9 @@ function feature(dir: string, group: string, name: string, rows: string[]): void
   ].join('\n'));
 }
 
-/** One pinned feature file of a converted package: a category file at references/feature-catalog/<category>-<name>.md that holds one feature. */
+/** One pinned feature file of a converted package: a category file at references/feature-catalog/features--<category>-<name>.md that holds one feature. */
 function pinnedFeature(dir: string, category: string, name: string, title: string, rows: string[]): void {
-  writeFileSync(join(dir, `${category}-${name}.md`), [
+  writeFileSync(join(dir, `features--${category}-${name}.md`), [
     '---', `title: "${title}"`, '---', `# ${category}`, '',
     `## ${title}`, '',
     'Summary.', '',
@@ -67,28 +67,28 @@ function convertedWorld() {
     '## Notes', '',
     '### Passing', '',
     'Summary.', '',
-    'See [notes.md#passing](notes.md#passing).', '',
+    'See [features--notes.md#passing](features--notes.md#passing).', '',
     '### Failing', '',
     'Summary.', '',
-    'See [notes.md#failing](notes.md#failing).', '',
+    'See [features--notes.md#failing](features--notes.md#failing).', '',
     '## Runs', '',
     '### All Pass', '',
     'Summary.', '',
-    'See [runs-all-pass.md#all-pass](runs-all-pass.md#all-pass).', '',
+    'See [features--runs-all-pass.md#all-pass](features--runs-all-pass.md#all-pass).', '',
     '### One Fails', '',
     'Summary.', '',
-    'See [runs-one-fails.md#one-fails](runs-one-fails.md#one-fails).', '',
+    'See [features--runs-one-fails.md#one-fails](features--runs-one-fails.md#one-fails).', '',
     '### Manual Only', '',
     'Summary.', '',
-    'See [runs-manual-only.md#manual-only](runs-manual-only.md#manual-only).', '',
+    'See [features--runs-manual-only.md#manual-only](features--runs-manual-only.md#manual-only).', '',
     '### Missing Result', '',
     'Summary.', '',
-    'See [runs-missing-result.md#missing-result](runs-missing-result.md#missing-result).', '',
+    'See [features--runs-missing-result.md#missing-result](features--runs-missing-result.md#missing-result).', '',
     '### Cargo Fails', '',
     'Summary.', '',
-    'See [runs-cargo-fails.md#cargo-fails](runs-cargo-fails.md#cargo-fails).', '',
+    'See [features--runs-cargo-fails.md#cargo-fails](features--runs-cargo-fails.md#cargo-fails).', '',
   ].join('\n'));
-  writeFileSync(join(dir, 'notes.md'), [
+  writeFileSync(join(dir, 'features--notes.md'), [
     '---', 'title: "Notes"', '---', '# Notes', '',
     '## Passing', '',
     'Summary.', '',

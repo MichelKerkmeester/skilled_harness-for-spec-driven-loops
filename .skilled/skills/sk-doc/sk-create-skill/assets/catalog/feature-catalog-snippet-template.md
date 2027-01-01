@@ -8,12 +8,12 @@ trigger_phrases:
   - "feature section scaffold"
 importance_tier: normal
 contextType: general
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # Feature Catalog Category File Template
 
-Category files are the default detail home for feature catalogs. A category file lives beside the root index at `references/feature-catalog/{CATEGORY}.md`.
+Category files are the default detail home for feature catalogs. A category file lives beside the root index at `references/feature-catalog/features--{CATEGORY}.md`.
 
 ---
 
@@ -23,18 +23,18 @@ Category files are the default detail home for feature catalogs. A category file
 
 Each category file is the canonical home for the detailed current-reality reference of every feature in one category, or in several small ones. The root `feature-catalog.md` keeps the short description and one link per feature. The category file carries the fuller behavior description, implementation tables, validation anchors, and optional related links.
 
-A big category may use several files named `<category>-<topic>.md`. Each file stays within 40,000 bytes and each root entry links to the file that holds its anchor.
+When one file holds every detail section, its name is `features.md`. A big category may use several files named `features--<category>-<topic>.md`. Each file stays within 40,000 bytes and each root entry links to the file that holds its anchor.
 
 ### Usage
 
 | Use this template when | Do NOT use this template for |
 |---|---|
-| Adding the detail for features in a category at `references/feature-catalog/<category>.md` | Folding a one-feature category into the root index |
-| Splitting a big category into `<category>-<topic>.md` files | Replacing the root catalog index |
-| A feature needs structured implementation and test references | Pinned feature files at `references/feature-catalog/<category>-<feature>.md` |
+| Adding the detail for features in a category at `references/feature-catalog/features--<category>.md` | Folding a one-feature category into the root index |
+| Splitting a big category into `features--<category>-<topic>.md` files | Replacing the root catalog index |
+| A feature needs structured implementation and test references | Pinned feature files at `references/feature-catalog/features--<category>-<feature>.md` |
 | A feature maps to a named MCP tool or CLI command | Features not yet shipped (mark as not-yet-implemented in `How It Works` instead) |
 
-A pinned feature file at `references/feature-catalog/<category>-<feature>.md` is a category file that holds one feature. Use one only when a router or export rule names its path. A catalog still in the old `feature-catalog/` folder keeps its per-feature files until it is converted, and an update preserves that layout. The root template explains the three detail homes.
+A pinned feature file at `references/feature-catalog/features--<category>-<feature>.md` is a category file that holds one feature. Use one only when a router or export rule names its path. A catalog still in the old `feature-catalog/` folder keeps its per-feature files until it is converted, and an update preserves that layout. The root template explains the three detail homes.
 
 ---
 
@@ -68,7 +68,7 @@ version: 1.0.0.0
 
 ## 3. TEMPLATE SCAFFOLD
 
-Copy everything inside the code fence into `references/feature-catalog/{CATEGORY}.md`. The category name must be kebab-case. For a split category use `references/feature-catalog/{CATEGORY}-{TOPIC}.md` and keep the file at or below 40,000 bytes.
+Copy everything inside the code fence into `references/feature-catalog/features--{CATEGORY}.md`. The category name must be kebab-case. For a split category use `references/feature-catalog/features--{CATEGORY}-{TOPIC}.md` and keep the file at or below 40,000 bytes.
 
 ```markdown
 ---
@@ -162,7 +162,7 @@ A feature section uses the heading level of its own heading as L. In a category 
 
 - One H2 per feature. The H2 text must equal the root H3 text for that feature, character for character.
 - GitHub heading slugs lower case, drop everything except letters, digits, spaces, hyphens, and underscores, then turn spaces into hyphens. A repeated slug in one file gets `-1`, `-2`, and so on. Headings inside code fences are ignored.
-- Root links point to `<category>.md#<slug>` or `<category>-<topic>.md#<slug>`.
+- Root links point to `features--<category>.md#<slug>` or `features--<category>-<topic>.md#<slug>`.
 
 **Overview**
 
@@ -193,7 +193,7 @@ A feature section uses the heading level of its own heading as L. In a category 
 
 **Size and reading cost**
 
-- Keep the category file at or below 40,000 bytes. Split a big category into `<category>-<topic>.md` files and update the root links.
+- Keep the category file at or below 40,000 bytes. Split a big category into `features--<category>-<topic>.md` files and update the root links.
 - Readers should search for the feature heading in the category file and read that section, not the whole file.
 - Do not freeze measured counts or dated census snapshots in prose. Derive structural rosters from links and tables instead.
 - Do not cite packet numbers or phase history. Cite current paths and behavior.
@@ -206,7 +206,8 @@ Before publishing a category file, verify:
 
 ```markdown
 Structure:
-- [ ] File is at `references/feature-catalog/<category>.md` or a split `references/feature-catalog/<category>-<topic>.md` file and is at most 40,000 bytes
+- [ ] The only detail file of the catalog is `references/feature-catalog/features.md`
+- [ ] With more detail files, the file is at `references/feature-catalog/features--<category>.md` or a split `references/feature-catalog/features--<category>-<topic>.md` file and is at most 40,000 bytes
 - [ ] Frontmatter has title, description, trigger_phrases for all its features, and version
 - [ ] One H1 and optional intro, then one H2 per feature
 - [ ] Each H2 text equals the matching root H3 text

@@ -1,7 +1,7 @@
 ---
 title: "BOT-260 -- An acceptance.json with a bad outcome is refused"
 description: "This scenario validates bot authoring for `BOT-260`. It focuses on the checker passing a stub that reads and failing a stub whose outcome is outside the three."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # BOT-260 -- An acceptance.json with a bad outcome is refused
@@ -98,7 +98,7 @@ The full output of both checker runs with their `exit=` lines, and the two stub 
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `bot-authoring/acceptance-bad-outcome-refused.md` | Canonical per-feature execution contract |
-| [Acceptance stub](../../references/feature-catalog/definition.md#acceptance-stub) | Feature-catalog source describing the implementation contract |
+| [Acceptance stub](../../references/feature-catalog/features.md#acceptance-stub) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

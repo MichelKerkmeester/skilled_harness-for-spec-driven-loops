@@ -1,7 +1,7 @@
 ---
 title: "DLM-005 -- Record refuses an unknown flag"
 description: "This scenario validates that record rejects the unknown --diff-read option as a usage error before it writes any state."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # DLM-005 -- Record refuses an unknown flag
@@ -107,7 +107,7 @@ Capture the full command transcript, the JSON line, the `diff-read exit=` line a
 | File | Role |
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page, review protocol and orchestration guide |
-| [Loop Mode (/deep:loop)](../../../references/feature-catalog/mode-classification.md#loop-mode-deeploop) | Hub feature-catalog entry for the loop mode |
+| [Loop Mode (/deep:loop)](../../../references/feature-catalog/features.md#loop-mode-deeploop) | Hub feature-catalog entry for the loop mode |
 
 ### Implementation And Test Anchors
 

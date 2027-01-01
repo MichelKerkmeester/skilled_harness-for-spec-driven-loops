@@ -84,9 +84,9 @@ const ALLOWLIST = new Set([
   // so it is never a committed file; the referring row itself says "when the log exists"
   '.skilled/skills/.state/completion-sentinel/README.md::../../logs/completion-sentinel-advisories.log',
   // API parameter tables document ClickUp's inline mention link syntax rather than a catalog heading
-  '.skilled/skills/mcp-tooling/mcp-click-up/references/feature-catalog/mcp-high-priority.md::#user_mention#user_id',
-  '.skilled/skills/mcp-tooling/mcp-click-up/references/feature-catalog/mcp-high-priority.md::#user_mention#81344',
-  '.skilled/skills/mcp-tooling/mcp-click-up/references/feature-catalog/mcp-tasks-and-time.md::#user_mention#user_id',
+  '.skilled/skills/mcp-tooling/mcp-click-up/references/feature-catalog/features--mcp-high-priority.md::#user_mention#user_id',
+  '.skilled/skills/mcp-tooling/mcp-click-up/references/feature-catalog/features--mcp-high-priority.md::#user_mention#81344',
+  '.skilled/skills/mcp-tooling/mcp-click-up/references/feature-catalog/features--mcp-tasks-and-time.md::#user_mention#user_id',
 ]);
 
 // ───────────────────────────────────────────────────────────────────

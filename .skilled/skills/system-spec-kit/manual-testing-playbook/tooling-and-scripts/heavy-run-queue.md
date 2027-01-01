@@ -1,7 +1,7 @@
 ---
 title: "498 -- Heavy-run makes two runs take turns"
 description: "This scenario validates that heavy-run starts the second command only after the first one ended, stops a run at its limit, shows a pause and returns each command's own exit code."
-version: 1.0.2.0
+version: 1.0.3.0
 id: tooling-and-scripts-heavy-run-queue
 ---
 
@@ -86,7 +86,7 @@ If both commands overlap, confirm that `HEAVY_RUN_ACTIVE` and `GITHUB_ACTIONS` a
 ## 4. SOURCE FILES
 
 - Root playbook: [manual-testing-playbook.md](../manual-testing-playbook.md)
-- Feature catalog: [Heavy-run queue](../../references/feature-catalog/runtime-services.md#heavy-run-queue)
+- Feature catalog: [Heavy-run queue](../../references/feature-catalog/features--runtime-services.md#heavy-run-queue)
 - Implementation: [heavy-run](../../../../bin/heavy-run)
 
 Provenance: manual only - .skilled/bin/heavy-run run|status|pause|resume

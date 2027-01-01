@@ -1,7 +1,7 @@
 ---
 title: "BOT-026 -- A chat message appends one human and one bot message"
 description: "This scenario proves that `bots chat --message` appends one human message, dispatches exactly one run and appends one bot message, so the conversation file holds two lines and the run record holds one."
-version: 1.0.11.0
+version: 1.0.12.0
 ---
 
 # BOT-026 -- A chat message appends one human and one bot message
@@ -128,7 +128,7 @@ The turn 1 line with its exit, the whole transcript object, the line count and t
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `conversations/chat-appends-one-message.md` | Canonical per-feature execution contract |
-| [Bot conversations](../../references/feature-catalog/conversations-and-memory.md#bot-conversations) | Feature-catalog source describing the implementation contract |
+| [Bot conversations](../../references/feature-catalog/features--conversations-and-memory.md#bot-conversations) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

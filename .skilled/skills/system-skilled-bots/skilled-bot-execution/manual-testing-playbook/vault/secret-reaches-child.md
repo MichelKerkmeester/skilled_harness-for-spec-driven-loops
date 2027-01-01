@@ -1,7 +1,7 @@
 ---
 title: "BOT-054 -- A named secret reaches the child environment and the record names it"
 description: "This scenario proves that `secrets:` names one store entry, that the runner resolves the name before dispatch, that the value reaches the child environment only under `SKILLED_BOT_SECRET_<NAME>`, that `posture.secretsUsed` records the names and never the values, that a name the store does not hold is refused `secret-unknown` with exit 4, and that a name outside the grammar is refused `secret-name-invalid` at parse time."
-version: 1.0.9.0
+version: 1.0.10.0
 ---
 
 # BOT-054 -- A named secret reaches the child environment and the record names it
@@ -147,7 +147,7 @@ The store line, the run line with its exit, the receipt environment line, the re
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `vault/secret-reaches-child.md` | Canonical per-feature execution contract |
-| [Secret vault](../../references/feature-catalog/needs-you-and-vault.md#secret-vault) | Feature-catalog source describing the implementation contract |
+| [Secret vault](../../references/feature-catalog/features--needs-you-and-vault.md#secret-vault) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

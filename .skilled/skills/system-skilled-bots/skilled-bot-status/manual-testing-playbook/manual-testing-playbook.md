@@ -1,7 +1,7 @@
 ---
 title: "skilled-bot-status: Manual Testing Playbook"
 description: "Operator index for the skilled-bot-status mode: reading the list, a timeline, status, the inbox and activity, in text and in JSON."
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # skilled-bot-status: Manual Testing Playbook
@@ -320,19 +320,19 @@ The feature inventory of this mode lives in [`../references/feature-catalog/feat
 
 | Feature ID | Feature Name | Category | Feature File | Catalog Entry |
 |---|---|---|---|---|
-| BOT-022 | Status says when its index is stale and a rebuild catches up | Status And Inbox | [BOT-022](status-and-inbox/status-stale-and-rebuild.md) | [status-index](../references/feature-catalog/status.md#status-index) |
-| BOT-023 | Status and the inbox agree on an open needs-you item | Status And Inbox | [BOT-023](status-and-inbox/status-json-open-item.md) | [status-and-inbox-report](../references/feature-catalog/status.md#status-and-inbox-report) |
+| BOT-022 | Status says when its index is stale and a rebuild catches up | Status And Inbox | [BOT-022](status-and-inbox/status-stale-and-rebuild.md) | [status-index](../references/feature-catalog/features.md#status-index) |
+| BOT-023 | Status and the inbox agree on an open needs-you item | Status And Inbox | [BOT-023](status-and-inbox/status-json-open-item.md) | [status-and-inbox-report](../references/feature-catalog/features.md#status-and-inbox-report) |
 | BOT-040 | Activity prints its rows under the seven ids in one fixed order | Activity | [BOT-040](activity/activity-groups-seven-ids.md) | [activity-report](../references/feature-catalog/feature-catalog.md#activity-report) |
 | BOT-041 | The JSON inbox carries 27 fields and hides an answered item until all is asked | Activity | [BOT-041](activity/inbox-json-item-fields.md) | [activity-report](../references/feature-catalog/feature-catalog.md#activity-report) |
 | BOT-042 | The actor rides on the run record and the answer names its approver | Activity | [BOT-042](activity/actor-on-answer-and-record.md) | [activity-report](../references/feature-catalog/feature-catalog.md#activity-report) |
-| BOT-149 | bots activity --explain prints why each of a bot's rows is where it is | Status And Inbox | [BOT-149](status-and-inbox/activity-explains-each-row.md) | [run-control-and-recovery](../../skilled-bot-execution/references/feature-catalog/run-control-and-results.md#run-control-and-recovery) |
-| BOT-150 | bots runs show prints what one run did, its answer included | Status And Inbox | [BOT-150](status-and-inbox/runs-show-one-run.md) | [run-control-and-recovery](../../skilled-bot-execution/references/feature-catalog/run-control-and-results.md#run-control-and-recovery) |
-| BOT-151 | bots status --json counts the questions waiting in other repositories without naming them | Status And Inbox | [BOT-151](status-and-inbox/status-counts-items-elsewhere.md) | [run-control-and-recovery](../../skilled-bot-execution/references/feature-catalog/run-control-and-results.md#run-control-and-recovery) |
-| BOT-195 | Status names a failed intake's last exit | Status And Inbox | [BOT-195](status-and-inbox/intake-failure-note.md) | [status-and-inbox-report](../references/feature-catalog/status.md#status-and-inbox-report) |
-| BOT-196 | Rebuild keeps only the newest done requests | Status And Inbox | [BOT-196](status-and-inbox/done-request-retention.md) | [status-index](../references/feature-catalog/status.md#status-index) |
-| BOT-219 | bots list shows every bot once in its most urgent group | Status And Inbox | [BOT-219](status-and-inbox/bots-list-groups.md) | [bot-list-and-timeline](../references/feature-catalog/status.md#bot-list-and-timeline) |
-| BOT-220 | bots show prints one timeline and --follow prints steps as they happen | Status And Inbox | [BOT-220](status-and-inbox/bots-show-timeline.md) | [bot-list-and-timeline](../references/feature-catalog/status.md#bot-list-and-timeline) |
-| BOT-330 | bots inbox --json --with joins reads and refuses a bad form | Status And Inbox | [BOT-330](status-and-inbox/inbox-with-joins-reads.md) | [inbox-joined-read](../references/feature-catalog/status.md#inbox-joined-read) |
-| BOT-331 | bots runs lists the history, newest first | Status And Inbox | [BOT-331](status-and-inbox/runs-lists-history.md) | [status-and-inbox-report](../references/feature-catalog/status.md#status-and-inbox-report) |
-| BOT-332 | bots show --follow is refused inside a bot run | Status And Inbox | [BOT-332](status-and-inbox/follow-refused-in-bot-run.md) | [bot-list-and-timeline](../references/feature-catalog/status.md#bot-list-and-timeline) |
-| BOT-333 | A person asks what the bots need and gets an answer without a write | Status And Inbox | [BOT-333](status-and-inbox/ask-what-bots-need.md) | [status-and-inbox-report](../references/feature-catalog/status.md#status-and-inbox-report) |
+| BOT-149 | bots activity --explain prints why each of a bot's rows is where it is | Status And Inbox | [BOT-149](status-and-inbox/activity-explains-each-row.md) | [run-control-and-recovery](../../skilled-bot-execution/references/feature-catalog/features--run-control-and-results.md#run-control-and-recovery) |
+| BOT-150 | bots runs show prints what one run did, its answer included | Status And Inbox | [BOT-150](status-and-inbox/runs-show-one-run.md) | [run-control-and-recovery](../../skilled-bot-execution/references/feature-catalog/features--run-control-and-results.md#run-control-and-recovery) |
+| BOT-151 | bots status --json counts the questions waiting in other repositories without naming them | Status And Inbox | [BOT-151](status-and-inbox/status-counts-items-elsewhere.md) | [run-control-and-recovery](../../skilled-bot-execution/references/feature-catalog/features--run-control-and-results.md#run-control-and-recovery) |
+| BOT-195 | Status names a failed intake's last exit | Status And Inbox | [BOT-195](status-and-inbox/intake-failure-note.md) | [status-and-inbox-report](../references/feature-catalog/features.md#status-and-inbox-report) |
+| BOT-196 | Rebuild keeps only the newest done requests | Status And Inbox | [BOT-196](status-and-inbox/done-request-retention.md) | [status-index](../references/feature-catalog/features.md#status-index) |
+| BOT-219 | bots list shows every bot once in its most urgent group | Status And Inbox | [BOT-219](status-and-inbox/bots-list-groups.md) | [bot-list-and-timeline](../references/feature-catalog/features.md#bot-list-and-timeline) |
+| BOT-220 | bots show prints one timeline and --follow prints steps as they happen | Status And Inbox | [BOT-220](status-and-inbox/bots-show-timeline.md) | [bot-list-and-timeline](../references/feature-catalog/features.md#bot-list-and-timeline) |
+| BOT-330 | bots inbox --json --with joins reads and refuses a bad form | Status And Inbox | [BOT-330](status-and-inbox/inbox-with-joins-reads.md) | [inbox-joined-read](../references/feature-catalog/features.md#inbox-joined-read) |
+| BOT-331 | bots runs lists the history, newest first | Status And Inbox | [BOT-331](status-and-inbox/runs-lists-history.md) | [status-and-inbox-report](../references/feature-catalog/features.md#status-and-inbox-report) |
+| BOT-332 | bots show --follow is refused inside a bot run | Status And Inbox | [BOT-332](status-and-inbox/follow-refused-in-bot-run.md) | [bot-list-and-timeline](../references/feature-catalog/features.md#bot-list-and-timeline) |
+| BOT-333 | A person asks what the bots need and gets an answer without a write | Status And Inbox | [BOT-333](status-and-inbox/ask-what-bots-need.md) | [status-and-inbox-report](../references/feature-catalog/features.md#status-and-inbox-report) |

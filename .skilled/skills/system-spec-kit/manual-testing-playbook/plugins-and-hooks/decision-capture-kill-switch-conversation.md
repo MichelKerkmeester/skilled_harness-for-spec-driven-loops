@@ -4,7 +4,7 @@ description: "This scenario validates that the decision-capture kill switch leav
 trigger_phrases:
   - "decision capture kill switch conversation"
   - "decision capture disabled live test"
-version: 1.0.7.0
+version: 1.0.8.0
 ---
 
 # decision-capture-kill-switch-conversation -- Decision capture kill-switch conversation
@@ -134,7 +134,7 @@ The check copies any queue JSONL files, consumed.jsonl, nudge files and decision
 | File | Role |
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root playbook and scenario index |
-| [operator-decision-capture](../../references/feature-catalog/ux-hooks.md#operator-decision-capture) | Feature contract for operator decision capture |
+| [operator-decision-capture](../../references/feature-catalog/features--ux-hooks.md#operator-decision-capture) | Feature contract for operator decision capture |
 
 ### Implementation And Test Anchors
 

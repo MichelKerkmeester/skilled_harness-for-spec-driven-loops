@@ -1,7 +1,7 @@
 ---
 title: "DLR-045 -- LLM-judge hardening"
 description: "Manual validation scenario for LLM-judge hardening in the runtime/ skill."
-version: 1.4.3.0
+version: 1.4.4.0
 ---
 
 # DLR-045 -- LLM-judge hardening
@@ -36,7 +36,7 @@ Deep-loop runtime features are shared by multiple workflow modes. Manual validat
 
 - Working directory is repository root.
 - `runtime/` source tree is present.
-- Feature catalog entry exists at `references/feature-catalog/graph-council-and-checks.md#llm-judge-hardening`.
+- Feature catalog entry exists at `references/feature-catalog/features--graph-council-and-checks.md#llm-judge-hardening`.
 
 ### Prompt
 
@@ -90,7 +90,7 @@ LLM-judge hardening matches the documented current reality, the source anchors a
 
 - Group: Validation
 - Playbook ID: DLR-045
-- Feature catalog entry: `references/feature-catalog/graph-council-and-checks.md#llm-judge-hardening`
+- Feature catalog entry: `references/feature-catalog/features--graph-council-and-checks.md#llm-judge-hardening`
 - Scenario file path: `manual-testing-playbook/validation/llm-judge-hardening.md`
 - Canonical root source: `manual-testing-playbook/manual-testing-playbook.md`
 - Source phase: `specs/system-deep-loop/z_archive/024-deep-loop-improved/002-deep-loop-runtime/016-llm-judge-hardening`

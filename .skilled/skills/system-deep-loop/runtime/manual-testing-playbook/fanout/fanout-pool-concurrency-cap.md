@@ -1,7 +1,7 @@
 ---
 title: "DLR-024 -- Fan-out worker pool concurrency cap"
 description: "Validate runCappedPool refuses a width that cannot be a concurrency, records the configured width, observed peak and mean in flight, starts the lowest aged priority first, requeues a preempted attempt without a retry, isolates per-item failures, returns ordered results, emits ledger events, and reports all_failed when every item fails."
-version: 1.4.4.0
+version: 1.4.5.0
 ---
 
 # DLR-024 -- Fan-out worker pool concurrency cap
@@ -103,7 +103,7 @@ to do.
 
 - Group: Fan-Out
 - Playbook ID: DLR-024
-- Feature catalog entry: `references/feature-catalog/fanout-results-and-recovery.md#fan-out-worker-pool`
+- Feature catalog entry: `references/feature-catalog/features--fanout-results-and-recovery.md#fan-out-worker-pool`
 - Scenario file path: `manual-testing-playbook/fanout/fanout-pool-concurrency-cap.md`
 - Canonical root source: `manual-testing-playbook/manual-testing-playbook.md`
 - Expected verdict mode: GREEN when all 56 cases pass and source anchors agree

@@ -1,7 +1,7 @@
 ---
 title: "MCP-H002 -- Get Task via MCP"
 description: "This scenario validates Get Task via MCP for `MCP-H002`. Objective: Verify `clickup_get_task` returns the task created in MCP-H001."
-version: 1.1.2.0
+version: 1.1.3.0
 ---
 
 # MCP-H002 -- Get Task via MCP
@@ -52,7 +52,7 @@ Each Code Mode step runs inside an async function passed to `mcp__code_mode__cal
 | File | Role |
 |------|------|
 | [`manual-testing-playbook.md`](../../manual-testing-playbook/manual-testing-playbook.md) | Root directory and scenario summary |
-| [clickup_get_task](../../references/feature-catalog/mcp-high-priority.md#clickup_get_task) | Feature catalog source |
+| [clickup_get_task](../../references/feature-catalog/features--mcp-high-priority.md#clickup_get_task) | Feature catalog source |
 
 ### Implementation And Test Anchors
 

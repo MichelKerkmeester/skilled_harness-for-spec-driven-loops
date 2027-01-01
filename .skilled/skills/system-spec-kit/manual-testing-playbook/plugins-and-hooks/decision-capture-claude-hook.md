@@ -5,7 +5,7 @@ trigger_phrases:
   - "decision capture hook"
   - "askuserquestion capture"
   - "operator answer queue"
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # decision-capture-claude-hook -- Decision capture Claude hook
@@ -111,7 +111,7 @@ Capture, for every step in the Commands sequence above:
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 
-Feature catalog: [Operator decision capture](../../references/feature-catalog/ux-hooks.md#operator-decision-capture)
+Feature catalog: [Operator decision capture](../../references/feature-catalog/features--ux-hooks.md#operator-decision-capture)
 
 ### Implementation And Test Anchors
 

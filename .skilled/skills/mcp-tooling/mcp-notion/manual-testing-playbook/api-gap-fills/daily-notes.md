@@ -2,7 +2,7 @@
 title: "GAP-005 -- Daily Notes"
 description: "This scenario validates the query-then-create daily-notes convention resolves idempotently to a single dated page using only existing MCP tools."
 stage: routing
-version: 0.1.2.0
+version: 0.1.3.0
 ---
 
 # GAP-005 -- Daily Notes
@@ -83,7 +83,7 @@ Cleanup: archive the created daily-note page after the scenario. If a scratch "D
 | File | Role |
 |---|---|
 | [`../manual-testing-playbook.md`](../manual-testing-playbook.md) | Root MCP policy and wave order |
-| [Daily notes](../../references/feature-catalog/users-comments-and-gap-fills.md#daily-notes) | Catalog entry for this gap fill |
+| [Daily notes](../../references/feature-catalog/features--users-comments-and-gap-fills.md#daily-notes) | Catalog entry for this gap fill |
 
 ### Implementation And Test Anchors
 

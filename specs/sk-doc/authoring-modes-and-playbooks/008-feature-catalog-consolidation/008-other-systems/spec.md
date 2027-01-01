@@ -24,9 +24,9 @@ contextType: "general"
 | **Created** | 2026-12-31 |
 | **Branch** | `main`, built in a numbered worktree |
 | **Parent Spec** | ../spec.md |
-| **Phase** | 8 of 8 |
+| **Phase** | 8 of 9 |
 | **Predecessor** | 007-loop-finish-the-feature-catalog |
-| **Successor** | None |
+| **Successor** | 009-file-names |
 | **Handoff Criteria** | 17 catalogs in six systems use category files and their benchmark output stands in their playbooks |
 <!-- /ANCHOR:metadata -->
 

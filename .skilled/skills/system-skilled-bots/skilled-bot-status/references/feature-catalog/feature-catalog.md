@@ -1,7 +1,7 @@
 ---
 title: "skilled-bot-status: Feature Catalog"
 description: "Current-state inventory of the skilled-bot-status mode: reading what the bots did and need: the list, one bot's timeline, status, inbox, activity and the index behind them."
-version: 1.0.11.0
+version: 1.0.12.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -29,28 +29,28 @@ This mode only reads. Every report comes from the run records and needs-you item
 Keeps a derived SQLite index of run records and needs-you items under the user-level state root that a rebuild can always restore.
 The index is one SQLite file under the user-level state root. Run rows are written once and delivery and item changes live in their own tables. The generation stamp tells status when to suggest `bots status --rebuild`. Retention bounds rows, run folders and closed items per identity and bot, and a failed build deletes nothing. `bots status --unregister <owner/name>` hides an identity's rows and reports how many it hid, read from the same rows a status read draws, and it deletes nothing.
 
-See [status.md](status.md#status-index)
+See [features.md](features.md#status-index)
 
 ### Status and inbox report
 
 Joins the status index, the install records and launchctl print into one bots status report and the needs-you inbox.
 `bots status` shows every installed bot with its last run, delivery and one row state such as `ok`, `never-run`, `held`, `completed`, `needs-reinstall` or `run-folder-gone`. A row ends with `branch <name>` when the last run recorded a branch and `worktree <path>` when it ran in a worktree, and it ends with `duration <n>m` after those parts when the last run measured its elapsed minutes, at most one decimal. `bots status --json` carries both as `lastRun.branch` and `lastRun.worktreePath` and the measured minutes as `lastRun.durationMinutes`. `bots status` also prints one line per configured channel as `listener <identity> <channel> <state>`, where the state is `up`, `degraded`, `credential-rejected`, `halted` or `down`, and one tab-separated `quarantined <identity> <reason> <count> <id,id,...>` line per identity and quarantine reason, while `--json` carries them as a top-level key `listeners` and a top-level key `quarantined`, and a listener job never draws a bot row. Status reads three fields from `launchctl print` and answers `unknown` otherwise. `bots inbox` lists open and expired needs-you items. Neither opens a run folder. `bots runs` is the read over every run record, newest first, one line per run with its exit reason, `duration <n>m` or `duration -` and `cost $<n>` or `cost -`, and it writes nothing. The status mode's other read, `bots activity`, groups what every bot is doing and has its own entry.
 
-See [status.md](status.md#status-and-inbox-report)
+See [features.md](features.md#status-and-inbox-report)
 
 ### Bot list and timeline
 
 Bots list shows every bot of the checkout once in its most urgent group. Bots show prints one timeline in text or JSON and can follow a run as its steps land.
 `bots list` folds the inbox and status and activity and routines reads into one row per bot of this checkout. Groups run from `needs_you` to `failed` to `working` to `scheduled` to `done` to `idle` and the first group that applies wins. `--state <group>` filters the rows and `--json` prints the same payload as one document. `bots show <bot>` joins its schedule with its messages and runs and questions into one oldest-first timeline. `--answered` adds answered items and `--follow` prints a run cleaned steps as they are written.
 
-See [status.md](status.md#bot-list-and-timeline)
+See [features.md](features.md#bot-list-and-timeline)
 
 ### Inbox joined read
 
 One `bots inbox --json --with` call answers the inbox and several other reads in one process. Each part carries the bytes its own verb prints.
 `bots inbox --json --with <names>` runs the inbox read and each named read in one process and prints one document with `version` and a `parts` object. `inbox` stands first and the named parts follow. The names are a comma list of `status`, `activity`, `routines`, `list`, `show` and `chat`, each at most once. `show` and `chat` read the bot that `--bot` names, and `--conversation <name>` picks a named conversation for `chat`. Each part carries the `code`, `stdout` and `stderr` that verb's own `--json` call prints, so a part that fails keeps its own code and the whole call still exits 0. The `show` part carries the answered questions too. `--all` adds answered items to the `inbox` part alone. The terminal screen answers one refresh with this call. A mistyped form is refused at exit 2 before any read runs.
 
-See [status.md](status.md#inbox-joined-read)
+See [features.md](features.md#inbox-joined-read)
 
 ## ACTIVITY
 
@@ -133,6 +133,6 @@ The read refreshes the status index on the way, so a run that ended after the la
 
 #### Related
 
-- [Status and inbox report](status.md#status-and-inbox-report) - the status report and the inbox the read shares
-- [Status index](status.md#status-index) - the index the read groups
-- [Run record and result ledger](../../../skilled-bot-execution/references/feature-catalog/run-control-and-results.md#run-record-and-result-ledger) - the record that carries the actor
+- [Status and inbox report](features.md#status-and-inbox-report) - the status report and the inbox the read shares
+- [Status index](features.md#status-index) - the index the read groups
+- [Run record and result ledger](../../../skilled-bot-execution/references/feature-catalog/features--run-control-and-results.md#run-record-and-result-ledger) - the record that carries the actor

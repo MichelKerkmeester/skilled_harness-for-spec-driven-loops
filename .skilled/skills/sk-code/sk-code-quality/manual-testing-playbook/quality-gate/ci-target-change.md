@@ -9,7 +9,7 @@ expected_resources:
   - scripts/quality-gate.cjs
   - assets/quality-defaults.json
 catalog_applicable: true
-version: 1.1.8.0
+version: 1.1.9.0
 ---
 
 # CQ-004: A CI Workflow Change Lists The CI Checklist
@@ -151,7 +151,7 @@ Command transcript from steps 1 to 4, the frontmatter block with `expected_inten
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| Catalog: [Codebase-Agnostic Quality Gate](../../../references/feature-catalog/quality-gate-and-doctor.md#codebase-agnostic-quality-gate) | The feature catalog entry for the runner, its checklist rows and its exit codes |
+| Catalog: [Codebase-Agnostic Quality Gate](../../../references/feature-catalog/features--quality-gate-and-doctor.md#codebase-agnostic-quality-gate) | The feature catalog entry for the runner, its checklist rows and its exit codes |
 
 ### Implementation And Test Anchors
 

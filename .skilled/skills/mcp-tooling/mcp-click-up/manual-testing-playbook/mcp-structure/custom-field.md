@@ -1,7 +1,7 @@
 ---
 title: "MCP-L019 -- Set a Custom Field Value"
 description: "This scenario validates Set a Custom Field Value for `MCP-L019`. Objective: Verify a custom field value set through `clickup_update_task` reads back."
-version: 1.1.2.0
+version: 1.1.3.0
 ---
 
 # MCP-L019 -- Set a Custom Field Value
@@ -53,7 +53,7 @@ Each Code Mode step runs inside an async function passed to `mcp__code_mode__cal
 | File | Role |
 |------|------|
 | [`manual-testing-playbook.md`](../../manual-testing-playbook/manual-testing-playbook.md) | Root directory and scenario summary |
-| [clickup_get_custom_fields](../../references/feature-catalog/mcp-docs-and-files.md#clickup_get_custom_fields) | Feature catalog source |
+| [clickup_get_custom_fields](../../references/feature-catalog/features--mcp-docs-and-files.md#clickup_get_custom_fields) | Feature catalog source |
 
 ### Implementation And Test Anchors
 

@@ -1,7 +1,7 @@
 ---
 title: "DR-060 -- Dashboard sparkline trend"
 description: "Verify that the dashboard renders new-information and score history as sparklines with flatline advisory evidence."
-version: 1.14.2.0
+version: 1.14.3.0
 ---
 
 # DR-060 -- Dashboard sparkline trend
@@ -66,7 +66,7 @@ Privilege `reduce-state.cjs` for live dashboard output and `reduce-state-sparkli
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page, integrated review protocol, and scenario summary |
-| `../../references/feature-catalog/state-and-output.md#dashboard-sparkline-trend` | Matching feature catalog entry |
+| `../../references/feature-catalog/features--state-and-output.md#dashboard-sparkline-trend` | Matching feature catalog entry |
 
 ### IMPLEMENTATION AND RUNTIME ANCHORS
 
@@ -84,4 +84,4 @@ Privilege `reduce-state.cjs` for live dashboard output and `reduce-state-sparkli
 - Playbook ID: DR-060
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `iteration-execution-and-state-discipline/dashboard-sparkline-trend.md`
-- Feature catalog: `references/feature-catalog/state-and-output.md#dashboard-sparkline-trend`
+- Feature catalog: `references/feature-catalog/features--state-and-output.md#dashboard-sparkline-trend`

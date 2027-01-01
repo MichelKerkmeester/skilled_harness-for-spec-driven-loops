@@ -6,7 +6,7 @@ trigger_phrases:
   - "daemon lifecycle"
   - "sigterm shutdown"
   - "daemon health"
-version: 0.8.7.0
+version: 0.8.8.0
 id: AU-003
 category: auto_update_daemon
 stage: routing
@@ -126,7 +126,7 @@ BLOCKED - `/tmp/path-to-copy` does not exist, and `advisor_status({"workspaceRoo
 
 - Scenario [AU-002](../../manual-testing-playbook/auto-update-daemon/lease-single-writer.md), single-writer lease reclaim.
 - Scenario [OP-001](../../manual-testing-playbook/operator-h5/degraded-daemon.md), degraded state detection.
-- Feature [Daemon Lifecycle and Health Reporting](../../references/feature-catalog/indexing-and-daemon.md#daemon-lifecycle-and-health-reporting).
+- Feature [Daemon Lifecycle and Health Reporting](../../references/feature-catalog/features--indexing-and-daemon.md#daemon-lifecycle-and-health-reporting).
 - Source: `.skilled/skills/system-skilled-advisor/runtime/lib/daemon/lifecycle.ts`.
 - Source: `.skilled/skills/system-skilled-advisor/runtime/lib/ipc/launcher-idle-timeout.ts`.
 

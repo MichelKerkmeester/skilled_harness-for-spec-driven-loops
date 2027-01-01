@@ -1,7 +1,7 @@
 ---
 title: "491 -- Ripgrep one row per file"
 description: "This scenario validates ripgrep per-file result shaping for `491`. It focuses on keeping the best row from each file visible and reporting repeated matches."
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # 491 -- Ripgrep one row per file
@@ -108,7 +108,7 @@ Confirm setup copied `.skilled` and `.claude`, seeded 25 matching lines in `vk2-
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario registration |
-| `../../references/feature-catalog/context-and-retrieval.md#ripgrep-one-row-per-file` | Matching current-state feature reference |
+| `../../references/feature-catalog/features--context-and-retrieval.md#ripgrep-one-row-per-file` | Matching current-state feature reference |
 
 ### Implementation And Test Anchors
 

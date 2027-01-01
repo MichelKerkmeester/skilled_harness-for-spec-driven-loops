@@ -1,7 +1,7 @@
 ---
 title: "DLR-043 -- Coverage-graph fuzzy merge"
 description: "Manual validation scenario for Coverage-graph fuzzy merge in the runtime/ skill."
-version: 1.4.3.0
+version: 1.4.4.0
 ---
 
 # DLR-043 -- Coverage-graph fuzzy merge
@@ -36,7 +36,7 @@ Deep-loop runtime features are shared by multiple workflow modes. Manual validat
 
 - Working directory is repository root.
 - `runtime/` source tree is present.
-- Feature catalog entry exists at `references/feature-catalog/graph-council-and-checks.md#coverage-graph-fuzzy-merge`.
+- Feature catalog entry exists at `references/feature-catalog/features--graph-council-and-checks.md#coverage-graph-fuzzy-merge`.
 
 ### Prompt
 
@@ -90,7 +90,7 @@ Coverage-graph fuzzy merge matches the documented current reality, the source an
 
 - Group: Coverage graph
 - Playbook ID: DLR-043
-- Feature catalog entry: `references/feature-catalog/graph-council-and-checks.md#coverage-graph-fuzzy-merge`
+- Feature catalog entry: `references/feature-catalog/features--graph-council-and-checks.md#coverage-graph-fuzzy-merge`
 - Scenario file path: `manual-testing-playbook/coverage-graph/coverage-graph-fuzzy-merge.md`
 - Canonical root source: `manual-testing-playbook/manual-testing-playbook.md`
 - Source phase: `specs/system-deep-loop/z_archive/024-deep-loop-improved/002-deep-loop-runtime/014-coverage-graph-fuzzy-merge`

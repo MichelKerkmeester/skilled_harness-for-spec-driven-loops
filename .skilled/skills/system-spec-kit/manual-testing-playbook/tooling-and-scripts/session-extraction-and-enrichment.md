@@ -1,7 +1,7 @@
 ---
 title: "241 -- Session Extraction and Enrichment"
 description: "This scenario validates session extraction and enrichment for `241`. It focuses on confirming extractor loading, session enrichment, phase classification, and description enrichment behavior."
-version: 1.6.2.0
+version: 1.6.3.0
 id: tooling-and-scripts-session-extraction-and-enrichment
 expected_workflow_mode: UNKNOWN
 expected_leaf_resources: []
@@ -66,7 +66,7 @@ Inspect `runtime/cli/extractors/file-extractor.ts`, `diagram-extractor.ts`, `ses
 
 ## 4. SOURCE FILES
 - Root playbook: [manual-testing-playbook.md](../../manual-testing-playbook/manual-testing-playbook.md)
-- Feature catalog: [Session extraction and enrichment](../../references/feature-catalog/session-capture.md#session-extraction-and-enrichment)
+- Feature catalog: [Session extraction and enrichment](../../references/feature-catalog/features--session-capture.md#session-extraction-and-enrichment)
 
 Provenance: manual only - run the scenario prompt: Validate Session Extraction and Enrichment against cd .skilled/skills/system-spec-kit/runtime/cli && node tests/test-extractors-loaders.js and report cited pass/fail evidence.
 

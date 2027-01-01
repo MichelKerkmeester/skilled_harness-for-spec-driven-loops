@@ -46,7 +46,7 @@
     ],
     "create-feature-catalog.yaml": [
       "references/feature-catalog/feature-catalog.md",
-      "references/feature-catalog/category-name.md"
+      "references/feature-catalog/features--category-name.md"
     ],
     "create-feature-catalog-presentation.txt": [
       ".skilled/skills/system-spec-kit/feature-catalog"
@@ -98,6 +98,8 @@
     "sample-skill/assets/topic-template.md",
     "sample-skill/feature-catalog/feature-catalog.md",
     "sample-skill/feature-catalog/authentication/session-renewal.md",
+    "sample-skill/references/feature-catalog/features.md",
+    "sample-skill/references/feature-catalog/features--authentication.md",
     "sample-skill/manual-testing-playbook/manual-testing-playbook.md",
     "sample-skill/manual-testing-playbook/authentication/expired-session.md",
     "commands/create/example.md",

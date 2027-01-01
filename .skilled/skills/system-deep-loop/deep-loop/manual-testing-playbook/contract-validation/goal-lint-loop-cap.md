@@ -1,7 +1,7 @@
 ---
 title: "DLM-002 -- Goal lint refuses an uncapped Loop row"
 description: "This scenario validates the goal criteria lint for a Loop row with no cap and the same row after a readable cap is added."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # DLM-002 -- Goal lint refuses an uncapped Loop row
@@ -132,7 +132,7 @@ Capture the full command transcript, both lint reports and the two `exit=` lines
 | File | Role |
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page, review protocol and orchestration guide |
-| [Loop Mode (/deep:loop)](../../../references/feature-catalog/mode-classification.md#loop-mode-deeploop) | Hub feature-catalog entry for the loop mode |
+| [Loop Mode (/deep:loop)](../../../references/feature-catalog/features.md#loop-mode-deeploop) | Hub feature-catalog entry for the loop mode |
 
 ### Implementation And Test Anchors
 

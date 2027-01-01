@@ -1,7 +1,7 @@
 ---
 title: "skilled-bot-scheduling: Feature Catalog"
 description: "Current-state inventory of the skilled-bot-scheduling mode: starting a bot on its own: cron and routines, the launchd and systemd jobs, missed slots and the switches that stop a bot."
-version: 1.0.4.0
+version: 1.0.5.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -33,28 +33,28 @@ A schedule stands in the bot's `BOT.md`. This mode turns it into a launchd job o
 Turns a cron expression into launchd calendar dictionaries that fire exactly as cron would, or refuses it with a named invariant id.
 Every-minute cron becomes `StartInterval 60`, and other expressions expand to a capped, ordered list of `StartCalendarInterval` dictionaries. `@reboot`, power macros, malformed fields and day-field combinations launchd would read differently are refused by id. A schedule that restricts only one day field, such as weekdays, is emitted with that key alone, as a live fire log confirmed launchd fires it only on matching days.
 
-See [scheduling.md](scheduling.md#cron-translation)
+See [features.md](features.md#cron-translation)
 
 ### launchd installer
 
 Installs a cron bot, the queue-drain job, a channel's kept-alive listener, one provider's event intake, the Signal daemon, the WhatsApp and event intake tunnels, the credential gateway, the shared state service's bridge or the software factory as a launchd agent through one preflighted transaction, held disabled on first install.
 Every install reruns its preflight, then renders, lints, boots out, moves, bootstraps and reads back the job in one transaction. Every job pins the state root and identity, and a bot job carries the scheduled-fire marker. The install record pins the bot's executor path, which a scheduled fire puts first on its otherwise bare PATH. The drain job pins every executor the shell resolves for the queued runs it starts. Install and enable approve the bot's definition. A first install stays disabled until `bots enable`. Labels carry the identity, bot id and schedule index. The id `drain` is the per-identity queue-drain job. The id `listen:<channel>` is one channel's kept-alive listener job, which runs `bots channel listen <channel>` under the label `com.skilled.bots.<identity key>.listen-<channel>` with `RunAtLoad` true and `KeepAlive` set to `{ SuccessfulExit: false }` and a 60-second restart throttle. A channel no listener job runs is refused `listen-channel-invalid`. The id `intake:<provider>` is one provider's kept-alive webhook listener job. It runs `bots intake listen <provider>` under the label `com.skilled.bots.<identity key>.intake-<provider>` with `RunAtLoad` true and `KeepAlive` true and a 60-second restart throttle. It holds no secret value. Its job passes `--port`, else 47800, and a port another installed intake job holds, or one of the hub's own service jobs binds, such as the Signal daemon's, is refused `intake-port-taken`. A provider the intake does not serve is refused `intake-provider-invalid`. The id `daemon:signal` is the Signal daemon job, which runs `signal-cli daemon --http 127.0.0.1:8080` with no account flag, and the id `tunnel:whatsapp` is the WhatsApp tunnel job, the named `skilled-bots` tunnel by default and a quick tunnel on request. Both pin their host tool's path at install, so an install with no tool is refused `tool-path-invalid` and a tunnel with no recorded kind is refused `tunnel-kind-invalid`. Install records let status name a stale install that needs a reinstall. On Linux the same transaction writes systemd user units through `systemctl --user`: a timer with `Persistent=true` for a schedule, a path unit for the drain and a restarting service for a kept-alive job, and a held label writes no unit. `bots schedule preview <id>` is a pure read that prints the phrase, the cron, the local zone and the next five fire times, and it refuses `schedule-not-cron` for a start that is not cron or for `drain`. Before an install writes, it reads the environment the job would start with, `systemctl --user show-environment` on Linux and `launchctl getenv` one metered name at a time on macOS, and it refuses `metered-key-in-unit` with exit 4 when that environment names one of the six metered provider keys, unless the install passes `--metered`. An environment that cannot be read is refused `scheduler-env-unreadable`. A daemon, tunnel or gateway job runs no executor, so its install is not read.
 
-See [scheduling.md](scheduling.md#launchd-installer)
+See [features.md](features.md#launchd-installer)
 
 ### Missed-slot accounting
 
 Names the slot each scheduled fire stands for, classifies how late it ran and summarizes missed slots without running them.
 A scheduled fire records the slot it stands for and classes itself `on-time`, `late` or `catch-up` against a grace window. Slots missed while the host slept are summarized and never backfilled. The per-schedule fire record is written before dispatch, so a held or refused fire is still counted once.
 
-See [scheduling.md](scheduling.md#missed-slot-accounting)
+See [features.md](features.md#missed-slot-accounting)
 
 ### Self-undoing update
 
 Runs a server update to a proof and puts the old image and the old checkout back by itself when the window of watch ends without the proofs.
 `server-update.sh apply` prints its commands, waits for one typed yes and arms a systemd timer before it changes a container. The timer checks that the new version runs, the host is healthy and the heartbeat moves. When 600 seconds of watch end without all three, it puts the old image and the old checkout back and writes a report. State data is never put back by itself.
 
-See [scheduling.md](scheduling.md#self-undoing-update)
+See [features.md](features.md#self-undoing-update)
 
 ## OPERATOR LOOP
 
@@ -94,8 +94,8 @@ A disabled or paused run is refused before dispatch with a record and no notice.
 
 #### Related
 
-- [Run delivery](../../../skilled-bot-execution/references/feature-catalog/messages-and-tickets.md#run-delivery) - why a switched-off run sends no notice
-- [launchd installer](scheduling.md#launchd-installer) - the job a disable also holds
+- [Run delivery](../../../skilled-bot-execution/references/feature-catalog/features--messages-and-tickets.md#run-delivery) - why a switched-off run sends no notice
+- [launchd installer](features.md#launchd-installer) - the job a disable also holds
 
 ## ROUTINES
 
@@ -174,6 +174,6 @@ A start is phrased as `by hand`, `on commit`, `on queue <name>`, `on <source> <e
 
 #### Related
 
-- [Cron translation](scheduling.md#cron-translation) - the cron expression a start carries
+- [Cron translation](features.md#cron-translation) - the cron expression a start carries
 - [Stop switches](#stop-switches) - the switches a routine reads as
-- [Needs-you items](../../../skilled-bot-execution/references/feature-catalog/needs-you-and-vault.md#needs-you-items) - the fatigue notice the operator answers
+- [Needs-you items](../../../skilled-bot-execution/references/feature-catalog/features--needs-you-and-vault.md#needs-you-items) - the fatigue notice the operator answers

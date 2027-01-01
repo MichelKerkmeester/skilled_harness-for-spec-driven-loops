@@ -8,7 +8,7 @@ expected_resources:
   - references/runner-contract.md
   - references/quality-config.md
 catalog_applicable: true
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # CQ-021: Two Checklists At One Level That Disagree Leave The Rule Unverified
@@ -171,7 +171,7 @@ Command transcript from steps 1 to 4, the frontmatter block with `expected_inten
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| Catalog: [Rule Overrides And Hygiene Policy](../../../references/feature-catalog/quality-gate-and-doctor.md#rule-overrides-and-hygiene-policy) | The feature catalog entry that names the same-level conflict and `rule_overrides` |
+| Catalog: [Rule Overrides And Hygiene Policy](../../../references/feature-catalog/features--quality-gate-and-doctor.md#rule-overrides-and-hygiene-policy) | The feature catalog entry that names the same-level conflict and `rule_overrides` |
 
 ### Implementation And Test Anchors
 

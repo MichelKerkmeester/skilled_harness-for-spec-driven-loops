@@ -27,6 +27,10 @@ from pathlib import Path
 from typing import Dict, List, Optional, Sequence, Set, Tuple
 
 CATEGORY_FILE_MAX_BYTES = 40000
+# The only detail file of a catalog, and the start of each name when there are more.
+SINGLE_DETAIL_NAME = 'features.md'
+SUBJECT_PREFIX = 'features--'
+
 ROOT_INDEX_NAMES = ('feature-catalog.md', 'FEATURE-CATALOG.md')
 
 # These files stay as standalone pinned feature files after conversion because a
@@ -1296,7 +1300,7 @@ def build_root_index(plan: ConversionPlan) -> ContentBuilder:
                 else:
                     # An oversize category without a topics map has no record yet;
                     # the write stops on needs_topics before anything is written.
-                    name = f'{ff.category_dir}.md'
+                    name = f'{SUBJECT_PREFIX}{ff.category_dir}.md'
                     b.line(f'See [{name}]({name}#{slug_base(entry.title)})')
                 b.line('')
 
@@ -1752,12 +1756,12 @@ def build_target_files(plan: ConversionPlan, topics_map: Optional[Dict]) -> None
         regular = [(e, f) for e, f in cat_features if (e, f) not in pinned and (e, f) not in folded]
 
         for entry, ff in pinned:
-            relpath = f'{plan.target_dir}/{ff.category_dir}-{ff.stem}.md'
+            relpath = f'{plan.target_dir}/{SUBJECT_PREFIX}{ff.category_dir}-{ff.stem}.md'
             builders[relpath] = build_pinned_file(plan, entry, ff)
 
         if regular:
             cat_stem = regular[0][1].category_dir
-            single_relpath = f'{plan.target_dir}/{cat_stem}.md'
+            single_relpath = f'{plan.target_dir}/{SUBJECT_PREFIX}{cat_stem}.md'
             single = build_category_file(plan, category, regular)
             single_bytes = len(single.text().encode('utf-8'))
 
@@ -1779,9 +1783,13 @@ def build_target_files(plan: ConversionPlan, topics_map: Optional[Dict]) -> None
                         topic_features = [(e, f) for e, f in regular if f.stem in feature_stems]
                         if not topic_features:
                             continue
-                        relpath = f'{plan.target_dir}/{cat_stem}-{topic_slug}.md'
+                        relpath = f'{plan.target_dir}/{SUBJECT_PREFIX}{cat_stem}-{topic_slug}.md'
                         builders[relpath] = build_category_file(plan, category, topic_features)
                         plan.split_categories.setdefault(category.heading, []).append(relpath)
+
+    # One detail file needs no subject in its name.
+    if len(builders) == 1 and not plan.needs_topics:
+        builders = {f'{plan.target_dir}/{SINGLE_DETAIL_NAME}': b for b in builders.values()}
 
     for relpath, b in builders.items():
         record_file_targets(plan, relpath, b)

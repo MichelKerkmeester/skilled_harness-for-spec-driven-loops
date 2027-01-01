@@ -1,7 +1,7 @@
 ---
 title: "CU-010 -- Filter Today — cupt list --today --json"
 description: "This scenario validates Filter Today — cupt list --today --json for `CU-010`. Objective: Verify `cupt list --today --json` returns valid JSON array of today's tasks."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # CU-010 -- Filter Today — cupt list --today --json
@@ -50,7 +50,7 @@ Verify `cupt list --today --json` returns valid JSON array of today's tasks is r
 | File | Role |
 |------|------|
 | [`manual-testing-playbook.md`](../../manual-testing-playbook/manual-testing-playbook.md) | Root directory and scenario summary |
-| [Filter today](../../references/feature-catalog/cupt-tasks.md#filter-today) | Feature catalog source |
+| [Filter today](../../references/feature-catalog/features--cupt-tasks.md#filter-today) | Feature catalog source |
 
 ### Implementation And Test Anchors
 

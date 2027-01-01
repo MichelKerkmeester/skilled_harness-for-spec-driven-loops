@@ -4,7 +4,7 @@ description: "This scenario validates the decision-capture transcript sweeps for
 trigger_phrases:
   - "decision capture sweep"
   - "opencode session sweep"
-version: 1.0.7.0
+version: 1.0.8.0
 ---
 
 # decision-capture-transcript-sweeps -- Decision capture transcript sweeps
@@ -87,7 +87,7 @@ Capture, for every step in the Commands sequence above:
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 
-Feature catalog: [Operator decision capture](../../references/feature-catalog/ux-hooks.md#operator-decision-capture)
+Feature catalog: [Operator decision capture](../../references/feature-catalog/features--ux-hooks.md#operator-decision-capture)
 
 ### Implementation And Test Anchors
 

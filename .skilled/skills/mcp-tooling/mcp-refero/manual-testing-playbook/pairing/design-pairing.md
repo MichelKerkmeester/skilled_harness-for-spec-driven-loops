@@ -1,7 +1,7 @@
 ---
 title: "PAIR-001 -- sk-design-md-generator Pairing Enforced"
 description: "This scenario validates the evidence boundary for `PAIR-001`: a design-affecting request pairs with sk-design-md-generator for a measured Style Reference, the transport supplies only requested evidence, and no taste verdict is issued from transport output."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # PAIR-001 -- sk-design-md-generator Pairing Enforced
@@ -68,7 +68,7 @@ A pure factual lookup ("list Refero screens matching X") may legitimately return
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| `../../references/feature-catalog/screens-flows-and-styles.md#styles` | The styles layer this pairing scenario exercises |
+| `../../references/feature-catalog/features.md#styles` | The styles layer this pairing scenario exercises |
 
 ### Implementation And Test Anchors
 

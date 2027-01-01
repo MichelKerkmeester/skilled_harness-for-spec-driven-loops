@@ -2,7 +2,7 @@
 title: "DS-001 -- Retrieve a database"
 description: "This scenario validates a scratch-database container read through the confirmed notion_retrieve-a-database tool."
 stage: routing
-version: 0.1.2.0
+version: 0.1.3.0
 ---
 
 # DS-001 -- Retrieve a database
@@ -80,7 +80,7 @@ Capture discovery, schema, the Code Mode response, the scratch database ID used,
 | File | Role |
 |---|---|
 | [`../manual-testing-playbook.md`](../manual-testing-playbook.md) | Root MCP policy and scenario directory |
-| [Retrieve a database](../../references/feature-catalog/data-sources.md#retrieve-a-database) | Catalog entry for the tool this scenario exercises |
+| [Retrieve a database](../../references/feature-catalog/features--data-sources.md#retrieve-a-database) | Catalog entry for the tool this scenario exercises |
 
 ### Implementation And Test Anchors
 

@@ -1,7 +1,7 @@
 ---
 title: "DR-064 -- Divergent convergence mode"
 description: "Verify eligible research STOP pivots, hard terminal boundaries, and unchanged non-divergent mode routing."
-version: 1.14.3.0
+version: 1.14.4.0
 ---
 
 # DR-064 -- Divergent convergence mode
@@ -79,7 +79,7 @@ Privilege `step_handle_convergence` for eligibility and `step_check_convergence`
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page, integrated review protocol, and scenario summary |
-| `../../references/feature-catalog/convergence.md#divergent-convergence-mode` | Feature-catalog source describing the shipped research modifier |
+| `../../references/feature-catalog/features--convergence.md#divergent-convergence-mode` | Feature-catalog source describing the shipped research modifier |
 
 ### IMPLEMENTATION AND RUNTIME ANCHORS
 
@@ -98,4 +98,4 @@ Privilege `step_handle_convergence` for eligibility and `step_check_convergence`
 - Playbook ID: DR-064
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `convergence-and-recovery/divergent-convergence-mode.md`
-- Feature catalog: `../../references/feature-catalog/convergence.md#divergent-convergence-mode`
+- Feature catalog: `../../references/feature-catalog/features--convergence.md#divergent-convergence-mode`

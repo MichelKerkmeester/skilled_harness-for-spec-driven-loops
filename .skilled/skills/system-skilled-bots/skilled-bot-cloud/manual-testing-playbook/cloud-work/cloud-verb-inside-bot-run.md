@@ -1,7 +1,7 @@
 ---
 title: "BOT-236 -- Cloud verb inside a bot run is refused"
 description: "This scenario validates the bot run refusal for `BOT-236`. It focuses on every cloud verb being refused inside a bot run before the parser reads it."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # BOT-236 -- Cloud verb inside a bot run is refused
@@ -131,7 +131,7 @@ The full block output with every `exit=` line. The three refusal lines with exit
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `cloud-work/cloud-verb-inside-bot-run.md` | Canonical per-feature execution contract |
-| [Cloud verbs refused in a bot run](../../references/feature-catalog/cloud.md#cloud-verbs-refused-in-a-bot-run) | Cloud verbs refused in a bot run catalog entry |
+| [Cloud verbs refused in a bot run](../../references/feature-catalog/features.md#cloud-verbs-refused-in-a-bot-run) | Cloud verbs refused in a bot run catalog entry |
 
 ### Implementation And Test Anchors
 

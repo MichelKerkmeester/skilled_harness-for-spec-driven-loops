@@ -1,7 +1,7 @@
 ---
 title: "ASD-019 -- Cookies + web storage read"
 description: "This scenario validates Chrome-DevTools Application-panel parity for `ASD-019`: the `page.context` cookie gap recorded on build 2.26.1206.512, page-visible cookie names and localStorage/sessionStorage key reads through the aside REPL, all redacted, with a SKIP-valid path when no bound session exists."
-version: 1.0.6.0
+version: 1.0.7.0
 ---
 
 # ASD-019 -- Cookies + web storage read
@@ -80,7 +80,7 @@ The REPL transcript and the parsed, redacted JSON. Never save cookie or storage 
 
 | File | Role |
 |---|---|
-| `.skilled/skills/mcp-browser-use/mcp-aside-devtools/references/feature-catalog/devtools-parity.md#cookies-and-web-storage` | Capability leaf with the repl code patterns |
+| `.skilled/skills/mcp-browser-use/mcp-aside-devtools/references/feature-catalog/features--devtools-parity.md#cookies-and-web-storage` | Capability leaf with the repl code patterns |
 | `.skilled/skills/mcp-browser-use/mcp-aside-devtools/references/session-management.md` | §4: saved password values stay hidden from the agent |
 
 ---

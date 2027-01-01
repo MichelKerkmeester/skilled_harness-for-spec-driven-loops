@@ -2,7 +2,7 @@
 title: "PAGE-003 -- Update page properties"
 description: "This scenario validates notion_update-page-properties by patching a property on a disposable scratch page, then archiving it as cleanup."
 stage: routing
-version: 0.1.2.0
+version: 0.1.3.0
 ---
 
 # PAGE-003 -- Update page properties
@@ -83,7 +83,7 @@ Capture discovery, schema, the create/update/archive responses, and the scratch 
 | File | Role |
 |---|---|
 | [`../manual-testing-playbook.md`](../manual-testing-playbook.md) | Root MCP policy and wave order |
-| [Update page properties](../../references/feature-catalog/pages-and-blocks.md#update-page-properties) | Catalog entry for the tool under test |
+| [Update page properties](../../references/feature-catalog/features--pages-and-blocks.md#update-page-properties) | Catalog entry for the tool under test |
 
 ### Implementation And Test Anchors
 

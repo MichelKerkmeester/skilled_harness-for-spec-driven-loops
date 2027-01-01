@@ -1,7 +1,7 @@
 ---
 title: "DLR-055 -- append-mode-event.cjs"
 description: "Manual validation scenario for append-mode-event.cjs in the runtime/ skill."
-version: 1.4.3.0
+version: 1.4.4.0
 ---
 
 # DLR-055 -- append-mode-event.cjs
@@ -36,7 +36,7 @@ The append gateway is the sanctioned way every canonical record reaches a mode's
 
 - Working directory is repository root.
 - `runtime/` source tree is present.
-- Feature catalog entry exists at `references/feature-catalog/script-entry-points.md#append-mode-eventcjs`.
+- Feature catalog entry exists at `references/feature-catalog/features--script-entry-points.md#append-mode-eventcjs`.
 - A scratch authority root and run directory are available outside the repository tree.
 
 ### Prompt
@@ -154,7 +154,7 @@ Exit 2 is the refusal path, demonstrably: it is a halt, never a licence to write
 
 - Group: Script entry points
 - Playbook ID: DLR-055
-- Feature catalog entry: `references/feature-catalog/script-entry-points.md#append-mode-eventcjs`
+- Feature catalog entry: `references/feature-catalog/features--script-entry-points.md#append-mode-eventcjs`
 - Scenario file path: `manual-testing-playbook/script-entry-points/append-mode-event-script.md`
 - Canonical root source: `manual-testing-playbook/manual-testing-playbook.md`
 - Expected verdict mode: GREEN when current tests and source anchors agree

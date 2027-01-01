@@ -169,15 +169,15 @@ operation_router:
     detail_home_default: category_file
     output_scope:
       - references/feature-catalog/feature-catalog.md
-      - references/feature-catalog/category-name.md
-      - references/feature-catalog/category-name-feature-name.md
+      - references/feature-catalog/features--category-name.md
+      - references/feature-catalog/features--category-name-feature-name.md
   update:
     requires_existing_catalog: true
     existing_layout_rule: "Follow the layout already present. When a catalog still uses one file per feature in the old feature-catalog/ folder, keep its pinned feature files and links and do not convert it during the update."
     output_scope:
       - references/feature-catalog/feature-catalog.md
-      - references/feature-catalog/category-name.md
-      - references/feature-catalog/category-name-feature-name.md
+      - references/feature-catalog/features--category-name.md
+      - references/feature-catalog/features--category-name-feature-name.md
 
 reference_sources:
   specific_creation: .skilled/skills/sk-doc/sk-create-skill/references/catalog/README.md
@@ -198,12 +198,13 @@ quality_standards:
   frontmatter_required: true
   root_requirements:
     - "H2 is a category heading"
-    - "H3 is a feature entry with a short summary and one link to <category>.md#<feature-slug>, or folded detail with no detail link"
+    - "H3 is a feature entry with a short summary and one link to features--<category>.md#<feature-slug>, or folded detail with no detail link"
     - "no Table of Contents"
   detail_homes:
-    - "category file: references/feature-catalog/<category>.md beside the root index, default home, one H2 per feature, at most 40,000 bytes"
+    - "category file: references/feature-catalog/features--<category>.md beside the root index, default home, one H2 per feature, at most 40,000 bytes"
     - "folded in root: one-feature category, root stays within 40,000 bytes, skill does not route catalog files through a leaf manifest, and an Implementation heading sits one level below the root H3"
-    - "pinned feature file: references/feature-catalog/<category>-<feature>.md, a category file that holds one feature, used only when a router or export rule names the path. A catalog still in the old feature-catalog/ folder keeps feature-catalog/<category>/<feature>.md until it is converted"
+    - "single detail file: references/feature-catalog/features.md, when one file holds every detail section"
+    - "pinned feature file: references/feature-catalog/features--<category>-<feature>.md, a category file that holds one feature, used only when a router or export rule names the path. A catalog still in the old feature-catalog/ folder keeps feature-catalog/<category>/<feature>.md until it is converted"
   feature_section_requirements:
     - "overview text directly under the feature heading at level L"
     - "level L+1 How It Works with sub-headings from L+2"
@@ -218,8 +219,8 @@ quality_standards:
   current_reality_rule: "Describe shipped behavior, not speculative roadmap content"
   validation_pipeline:
     - "python3 .skilled/skills/sk-doc/shared/scripts/validate_document.py [catalog_root]/feature-catalog.md"
-    - "python3 .skilled/skills/sk-doc/shared/scripts/validate_document.py [catalog_root]/<category>.md"
-    - "python3 .skilled/skills/sk-doc/shared/scripts/validate_document.py [catalog_root]/<category>-<feature>.md for pinned feature files only"
+    - "python3 .skilled/skills/sk-doc/shared/scripts/validate_document.py [catalog_root]/features--<category>.md"
+    - "python3 .skilled/skills/sk-doc/shared/scripts/validate_document.py [catalog_root]/features--<category>-<feature>.md for pinned feature files only"
     - "node .skilled/skills/system-spec-kit/runtime/cli/check-markdown-links.cjs"
 
 gate_logic:
@@ -348,7 +349,7 @@ workflow:
       - If source_strategy prefers playbook, inspect "[skill_path]/[skill_name]/manual-testing-playbook/"
       - Otherwise inspect current README/docs and operator-provided inventory
       - Build provisional category list and feature entry list
-      - Choose the detail home for each feature. Default to a category file at references/feature-catalog/<category>.md. Fold only when the category has one feature, the root stays within 40,000 bytes, and the skill does not route catalog files through a leaf manifest. Pin a feature file at references/feature-catalog/<category>-<feature>.md only when a router or export rule names its path
+      - Choose the detail home for each feature. Default to a category file at references/feature-catalog/features--<category>.md. Fold only when the category has one feature, the root stays within 40,000 bytes, and the skill does not route catalog files through a leaf manifest. Pin a feature file at references/feature-catalog/features--<category>-<feature>.md only when a router or export rule names its path
       - In update mode, inspect the existing catalog layout and keep it. If the catalog still uses one file per feature, follow that pinned layout and do not convert it
       - Preserve stable names, heading text, and slugs if update mode
     outputs:
@@ -379,14 +380,14 @@ workflow:
     purpose: "Generate or update the rooted catalog package. Under confirm, draft it for the checkpoint and write it only after the checkpoint is approved"
     activities:
       - Ensure catalog_root exists
-      - Create or update feature-catalog.md with H2 category headings and H3 feature entries. Each linked H3 carries a short summary and one link to <category>.md#<slug> or <category>-<topic>.md#<slug>
-      - Create or update category files at references/feature-catalog/<category>.md. Merge small categories into one file until it holds about 20,000 to 40,000 bytes. Use <category>-<topic>.md when a big category splits, and keep each file at or below 40,000 bytes
+      - Create or update feature-catalog.md with H2 category headings and H3 feature entries. Each linked H3 carries a short summary and one link to features--<category>.md#<slug> or features--<category>-<topic>.md#<slug>
+      - Create or update category files at references/feature-catalog/features--<category>.md. Name the file features.md when it is the only detail file. Merge small categories into one file until it holds about 20,000 to 40,000 bytes. Use features--<category>-<topic>.md when a big category splits, and keep each file at or below 40,000 bytes
       - Write category file frontmatter with title, description, trigger_phrases for all features in the category, importance_tier, contextType and version
       - Write one H2 per feature in the category file. The H2 text must equal the root H3 text
       - Write each feature section with overview text directly under the heading, then unnumbered How It Works, Implementation, Validation And Tests when tests exist, and optional Related
       - Do not add per-feature frontmatter, numbered sections, or SOURCE METADATA inside a category file
       - Fold an entry into the root only when its category has one feature, the root stays within 40,000 bytes, and the skill does not route catalog files through a leaf manifest. Put the detail under the root H3 and add no detail link
-      - Create a pinned feature file at references/feature-catalog/<category>-<feature>.md only when a router or export rule names its path. In update mode, preserve any existing pinned layout in the old feature-catalog/ folder without converting it
+      - Create a pinned feature file at references/feature-catalog/features--<category>-<feature>.md only when a router or export rule names its path. In update mode, preserve any existing pinned layout in the old feature-catalog/ folder without converting it
       - Keep the short feature description in the root only and route detail into the chosen home
     outputs:
       - generated_root_catalog
@@ -539,11 +540,11 @@ termination:
 rules:
   must:
     - "Load the creation reference, root index template, and category file template before writing"
-    - "Use category files at references/feature-catalog/<category>.md as the default detail home and keep the root as a short index"
+    - "Use category files at references/feature-catalog/features--<category>.md as the default detail home and keep the root as a short index"
     - "Fold a feature into the root only when its category holds one feature, the root stays within 40,000 bytes, and the skill does not route catalog files through a leaf manifest"
-    - "Pin a feature file at references/feature-catalog/<category>-<feature>.md only when a router or export rule names its path. An update preserves a catalog still in the old feature-catalog/ folder"
-    - "Keep each category file at or below 40,000 bytes and split big categories into <category>-<topic>.md"
-    - "Match each category file H2 text to its root H3 text and link the root to <category>.md#<feature-slug>"
+    - "Pin a feature file at references/feature-catalog/features--<category>-<feature>.md only when a router or export rule names its path. An update preserves a catalog still in the old feature-catalog/ folder"
+    - "Keep each category file at or below 40,000 bytes and split big categories into features--<category>-<topic>.md"
+    - "Match each category file H2 text to its root H3 text and link the root to features--<category>.md#<feature-slug>"
     - "Keep one home per fact: the short feature description lives in the root only and trigger phrases for all features of a category live in the category file frontmatter"
     - "Follow the existing layout in update mode, including one file per feature when that is what the catalog uses"
   must_not:

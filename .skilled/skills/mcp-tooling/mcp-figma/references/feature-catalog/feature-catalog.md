@@ -2,7 +2,7 @@
 title: "mcp-figma: Feature Catalog"
 description: "Unified capability inventory for the mcp-figma skill, covering figma-ds-cli connect/daemon, inspect, design-system extract/import, render/create, tokens/variables, export, a11y/analysis, and the optional Figma MCP via Code Mode, with each capability tagged read-only, mutating, or destructive."
 last_updated: "2026-06-14"
-version: 1.1.3.0
+version: 1.1.4.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -252,7 +252,7 @@ Extract is read-only against the Figma document but still writes a file, so it c
 #### Related
 
 - [Inspect](#inspect-1) covers the read-only inspect verbs that precede extract
-- [Render and create](render-and-create.md#render-and-create) covers the gated authoring verbs that import joins
+- [Render and create](features.md#render-and-create) covers the gated authoring verbs that import joins
 
 ## RENDER AND CREATE
 
@@ -275,13 +275,13 @@ Author content in the document: render JSX-described nodes, create frames/icons/
 | Screenshot/recreate from URL | Captures or recreates a design from a URL | MUTATING | `figma-ds-cli screenshot-url \| recreate-url <url>` |
 | Arbitrary execution | Runs arbitrary code/commands, can do anything, review first | ARBITRARY | `figma-ds-cli eval\|raw\|run ...` |
 
-See [Render and create](render-and-create.md#render-and-create) for the authoring surface, the dry-run previews, and the arbitrary-execution caveat.
+See [Render and create](features.md#render-and-create) for the authoring surface, the dry-run previews, and the arbitrary-execution caveat.
 
 ### Render and create
 
 Author content in the Figma document behind gates: render JSX nodes, create frames/icons/images and primitives, lay out, duplicate, componentize, and generate variants; eval/raw/run are arbitrary execution.
 
-See [render-and-create.md](render-and-create.md#render-and-create)
+See [features.md](features.md#render-and-create)
 
 ## TOKENS AND VARIABLES
 
@@ -342,7 +342,7 @@ A typical caller lists variables read-only, then creates or binds tokens behind 
 
 #### Related
 
-- [Render and create](render-and-create.md#render-and-create) covers the authoring verbs tokens are bound into
+- [Render and create](features.md#render-and-create) covers the authoring verbs tokens are bound into
 - [Export](#export-1) covers exporting token styles as CSS or Tailwind
 
 ## EXPORT
@@ -439,7 +439,7 @@ A typical caller runs an a11y audit or analysis to learn about the document befo
 #### Related
 
 - [Inspect](#inspect-1) covers the read-only structure verbs a11y and analysis build on
-- [Render and create](render-and-create.md#render-and-create) covers the applied gradient path, which is mutating
+- [Render and create](features.md#render-and-create) covers the applied gradient path, which is mutating
 
 ## OPTIONAL MCP CONTEXT
 
@@ -496,7 +496,7 @@ Each capability area maps to exactly one feature. The command count is the decis
 | 2 | Connect and daemon | 10 | [Connect and daemon](#connect-and-daemon-1) |
 | 3 | Inspect | 10 | [Inspect](#inspect-1) |
 | 4 | Design-system extract and import | 2 | [Design-system extract and import](#design-system-extract-and-import-1) |
-| 5 | Render and create | 14 | [Render and create](render-and-create.md#render-and-create) |
+| 5 | Render and create | 14 | [Render and create](features.md#render-and-create) |
 | 6 | Tokens and variables | 9 | [Tokens and variables](#tokens-and-variables-1) |
 | 7 | Export | 5 | [Export](#export-1) |
 | 8 | A11y and analysis | 5 | [A11y and analysis](#a11y-and-analysis-1) |

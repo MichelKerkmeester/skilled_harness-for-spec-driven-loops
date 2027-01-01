@@ -1,7 +1,7 @@
 ---
 title: "DR-057 -- Question conflict ownership"
 description: "Verify that inbox and registry question disagreements emit conflict events instead of overwriting strategy markdown."
-version: 1.14.3.0
+version: 1.14.4.0
 ---
 
 # DR-057 -- Question conflict ownership
@@ -66,7 +66,7 @@ Privilege `state-reducer-registry.md` for ownership language and `reduce-state.c
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page, integrated review protocol, and scenario summary |
-| `../../references/feature-catalog/state-and-output.md#question-conflict-ownership` | Matching feature catalog entry |
+| `../../references/feature-catalog/features--state-and-output.md#question-conflict-ownership` | Matching feature catalog entry |
 
 ### IMPLEMENTATION AND RUNTIME ANCHORS
 
@@ -86,4 +86,4 @@ Privilege `state-reducer-registry.md` for ownership language and `reduce-state.c
 - Playbook ID: DR-057
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `iteration-execution-and-state-discipline/question-conflict-ownership.md`
-- Feature catalog: `references/feature-catalog/state-and-output.md#question-conflict-ownership`
+- Feature catalog: `references/feature-catalog/features--state-and-output.md#question-conflict-ownership`

@@ -1,7 +1,7 @@
 ---
 title: "486 -- Draft auto-repair rewrites derived metadata"
 description: "This scenario validates that a strict run on a Draft packet with stale derived metadata repairs it once and names the rewritten file, and that the off switch leaves the packet failing."
-version: 1.0.2.0
+version: 1.0.3.0
 id: template-authoring-draft-auto-repair-rewrites-derived
 ---
 
@@ -111,7 +111,7 @@ No notice in step 2 means the repair refused, so check that `CI` is unset, that 
 ## 4. SOURCE FILES
 
 - Root playbook: [manual-testing-playbook.md](../manual-testing-playbook.md)
-- Feature catalog: [Draft auto-repair](../../references/feature-catalog/repair-and-upgrade.md#draft-auto-repair)
+- Feature catalog: [Draft auto-repair](../../references/feature-catalog/features--repair-and-upgrade.md#draft-auto-repair)
 - Implementation: [validate.sh](../../runtime/cli/spec/validate.sh)
 
 Provenance: manual only - bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh <spec-folder> --strict

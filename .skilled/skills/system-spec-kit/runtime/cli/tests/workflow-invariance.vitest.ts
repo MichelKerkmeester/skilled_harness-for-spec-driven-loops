@@ -134,11 +134,11 @@ function isAllowedHit(hit: SurfaceHit, filePath: string, isExtra: boolean): bool
   // "manifest anchors" (validator output), and cross-reference links to the doctor-router doc.
   if (rel.endsWith('.skilled/skills/system-spec-kit/references/feature-catalog/feature-catalog.md')) return true;
   // These catalog files hold several features, so only the word a real artifact or field needs is exempt.
-  if (rel.endsWith('/references/feature-catalog/runtime-services.md')) {
+  if (rel.endsWith('/references/feature-catalog/features--runtime-services.md')) {
     return !BANNED.test(hit.text.replace(/manifest/giu, ''));
   }
   // The upgrade-legacy manifest is a real file, and `layout.kind` and `beforeImage.kind` are real JSON fields.
-  if (rel.endsWith('/references/feature-catalog/repair-and-upgrade.md')) {
+  if (rel.endsWith('/references/feature-catalog/features--repair-and-upgrade.md')) {
     return !BANNED.test(hit.text.replace(/manifest|kind/giu, ''));
   }
   if (rel.endsWith('.skilled/skills/system-spec-kit/manual-testing-playbook/lifecycle/checkpoint-v2-file-snapshot-roundtrip.md')) return true;

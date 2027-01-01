@@ -1,7 +1,7 @@
 ---
 title: "DLM-011 -- Advisor offers deep loop and waits for the operator"
 description: "This scenario validates that the Vibe advisor offers /deep:loop for a plain bounded-loop prompt and that the subject waits for the operator instead of drafting or starting a loop."
-version: 1.1.9.0
+version: 1.1.10.0
 ---
 
 # DLM-011 -- Advisor offers deep loop and waits for the operator
@@ -146,7 +146,7 @@ Review the runtime's `result.json`, `checkpoints.tsv`, the turn's `screen.txt`, 
 | File | Role |
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page, review protocol and orchestration guide |
-| [Loop Mode (/deep:loop)](../../../references/feature-catalog/mode-classification.md#loop-mode-deeploop) | Hub feature-catalog entry for the loop mode |
+| [Loop Mode (/deep:loop)](../../../references/feature-catalog/features.md#loop-mode-deeploop) | Hub feature-catalog entry for the loop mode |
 
 ### Implementation And Test Anchors
 

@@ -2,7 +2,7 @@
 title: "DS-002 -- Retrieve a data source"
 description: "This scenario validates a scratch data-source schema read through the confirmed notion_retrieve-a-data-source tool."
 stage: routing
-version: 0.1.2.0
+version: 0.1.3.0
 ---
 
 # DS-002 -- Retrieve a data source
@@ -80,7 +80,7 @@ Capture discovery, schema, the Code Mode response, the scratch data-source ID us
 | File | Role |
 |---|---|
 | [`../manual-testing-playbook.md`](../manual-testing-playbook.md) | Root MCP policy and scenario directory |
-| [Retrieve a data source](../../references/feature-catalog/data-sources.md#retrieve-a-data-source) | Catalog entry for the tool this scenario exercises |
+| [Retrieve a data source](../../references/feature-catalog/features--data-sources.md#retrieve-a-data-source) | Catalog entry for the tool this scenario exercises |
 
 ### Implementation And Test Anchors
 

@@ -5,7 +5,7 @@ trigger_phrases:
   - "chrome devtools mcp server"
   - "chrome_devtools_1 server"
   - "chrome devtools code mode"
-version: 1.0.8.0
+version: 1.0.9.0
 ---
 
 # chrome-devtools-mcp
@@ -31,7 +31,7 @@ mcp-chrome-devtools routes multi-tool and parallel-browser work, the surfaces th
 
 ### What It Does
 
-Two manuals, `chrome_devtools_1` and `chrome_devtools_2`, as registered in `.utcp_config.json`, each launch the server over stdio via `npx` with `--isolated=true`, so each instance owns an independent browser process with isolated cookie/storage state. That is what enables parallel browser testing (e.g. production vs staging simultaneously) with no session conflicts. A third manual, `chrome_devtools_live`, launches the same server with `--autoConnect` and attaches to the user's own Chrome for signed-in work, as `../../references/feature-catalog/mcp-parallel-instances.md#live-instance` describes. A fourth manual, `chrome_devtools_headless`, launches it with `--browserUrl http://127.0.0.1:9333` and drives the headless signed-in browser that `mcp-browser-use/shared/scripts/headless-profile.sh` starts, so signed-in work runs with no window. Your AI client sees only the 4 Code Mode tools instead of the 29 Chrome DevTools tools natively (~78k tokens avoided).
+Two manuals, `chrome_devtools_1` and `chrome_devtools_2`, as registered in `.utcp_config.json`, each launch the server over stdio via `npx` with `--isolated=true`, so each instance owns an independent browser process with isolated cookie/storage state. That is what enables parallel browser testing (e.g. production vs staging simultaneously) with no session conflicts. A third manual, `chrome_devtools_live`, launches the same server with `--autoConnect` and attaches to the user's own Chrome for signed-in work, as `../../references/feature-catalog/features--mcp-parallel-instances.md#live-instance` describes. A fourth manual, `chrome_devtools_headless`, launches it with `--browserUrl http://127.0.0.1:9333` and drives the headless signed-in browser that `mcp-browser-use/shared/scripts/headless-profile.sh` starts, so signed-in work runs with no window. Your AI client sees only the 4 Code Mode tools instead of the 29 Chrome DevTools tools natively (~78k tokens avoided).
 
 ---
 

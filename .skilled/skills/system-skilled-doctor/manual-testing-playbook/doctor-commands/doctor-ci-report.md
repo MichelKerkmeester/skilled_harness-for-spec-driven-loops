@@ -1,7 +1,7 @@
 ---
 title: "DOC-392 -- Doctor CI report"
 description: "Manual scenario validating that /doctor:ci report lists every GitHub Actions workflow file, returns an empty error list on a clean tree, reads every switch variable as unknown offline, rejects a bad argument with exit 2 and writes nothing."
-version: 1.0.5.0
+version: 1.0.6.0
 id: doctor-commands-doctor-ci-report
 expected_workflow_mode: UNKNOWN
 expected_leaf_resources: []
@@ -99,7 +99,7 @@ If `errors` is not empty, the named workflow failed to parse. Fix that file, the
 
 Provenance: manual only - /doctor:ci report
 
-Catalog: `.skilled/skills/sk-code/references/feature-catalog/quality-gate-and-doctor.md#ci-workflow-doctor-and-switches`, which inventories the report, scaffold and toggle routes and the repository CI profile they read.
+Catalog: `.skilled/skills/sk-code/references/feature-catalog/features--quality-gate-and-doctor.md#ci-workflow-doctor-and-switches`, which inventories the report, scaffold and toggle routes and the repository CI profile they read.
 
 ---
 

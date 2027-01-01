@@ -1,7 +1,7 @@
 ---
 title: "skilled-bot-creation: Manual Testing Playbook"
 description: "Operator index for the skilled-bot-creation mode: writing a BOT.md and the files beside it and proving them with the definition checker before anything runs it."
-version: 1.0.6.0
+version: 1.0.7.0
 ---
 
 # skilled-bot-creation: Manual Testing Playbook
@@ -185,10 +185,10 @@ The feature inventory of this mode lives in [`../references/feature-catalog/feat
 
 | Feature ID | Feature Name | Category | Feature File | Catalog Entry |
 |---|---|---|---|---|
-| BOT-009 | New bot from the template passes the definition checker | Bot Authoring | [BOT-009](bot-authoring/author-and-check-bot.md) | [bot-definition-contract](../references/feature-catalog/definition.md#botmd-definition-contract) |
-| BOT-010 | Definition checker fails each defect by name | Bot Authoring | [BOT-010](bot-authoring/checker-reports-defects.md) | [definition-checker](../references/feature-catalog/definition.md#definition-checker) |
-| BOT-011 | A bot left on the native runtime is refused before dispatch | Bot Authoring | [BOT-011](bot-authoring/native-runtime-refused.md) | [executor-posture-and-secret-guard](../../skilled-bot-execution/references/feature-catalog/running-a-bot.md#executor-posture-and-secret-guard) |
-| BOT-260 | An acceptance.json with a bad outcome is refused | Bot Authoring | [BOT-260](bot-authoring/acceptance-bad-outcome-refused.md) | [acceptance-stub](../references/feature-catalog/definition.md#acceptance-stub) |
-| BOT-261 | A workflow file passes the checker and a cycle is refused | Bot Authoring | [BOT-261](bot-authoring/workflow-file-check.md) | [workflow-file](../references/feature-catalog/definition.md#workflow-file) |
-| BOT-262 | The create mode writes a bot and names /doctor:bots | Bot Authoring | [BOT-262](bot-authoring/create-writes-bot-and-names-doctor.md) | [bot-definition-contract](../references/feature-catalog/definition.md#botmd-definition-contract) |
-| BOT-263 | The forgotten-promises recipe fills clean and its precheck marks what was seen | Bot Authoring | [BOT-263](bot-authoring/forgotten-promises-recipe.md) | [recipe-gallery](../references/feature-catalog/definition.md#recipe-gallery) |
+| BOT-009 | New bot from the template passes the definition checker | Bot Authoring | [BOT-009](bot-authoring/author-and-check-bot.md) | [bot-definition-contract](../references/feature-catalog/features.md#botmd-definition-contract) |
+| BOT-010 | Definition checker fails each defect by name | Bot Authoring | [BOT-010](bot-authoring/checker-reports-defects.md) | [definition-checker](../references/feature-catalog/features.md#definition-checker) |
+| BOT-011 | A bot left on the native runtime is refused before dispatch | Bot Authoring | [BOT-011](bot-authoring/native-runtime-refused.md) | [executor-posture-and-secret-guard](../../skilled-bot-execution/references/feature-catalog/features--running-a-bot.md#executor-posture-and-secret-guard) |
+| BOT-260 | An acceptance.json with a bad outcome is refused | Bot Authoring | [BOT-260](bot-authoring/acceptance-bad-outcome-refused.md) | [acceptance-stub](../references/feature-catalog/features.md#acceptance-stub) |
+| BOT-261 | A workflow file passes the checker and a cycle is refused | Bot Authoring | [BOT-261](bot-authoring/workflow-file-check.md) | [workflow-file](../references/feature-catalog/features.md#workflow-file) |
+| BOT-262 | The create mode writes a bot and names /doctor:bots | Bot Authoring | [BOT-262](bot-authoring/create-writes-bot-and-names-doctor.md) | [bot-definition-contract](../references/feature-catalog/features.md#botmd-definition-contract) |
+| BOT-263 | The forgotten-promises recipe fills clean and its precheck marks what was seen | Bot Authoring | [BOT-263](bot-authoring/forgotten-promises-recipe.md) | [recipe-gallery](../references/feature-catalog/features.md#recipe-gallery) |

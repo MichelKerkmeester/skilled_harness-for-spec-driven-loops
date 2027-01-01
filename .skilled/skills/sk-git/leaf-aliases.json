@@ -236,13 +236,13 @@
   },
   {
     "workflowMode": "sk-git",
-    "leafResourceId": "references/feature-catalog/sessions-and-worktrees.md",
-    "diskPath": "references/feature-catalog/sessions-and-worktrees.md"
+    "leafResourceId": "references/feature-catalog/features--sessions-and-worktrees.md",
+    "diskPath": "references/feature-catalog/features--sessions-and-worktrees.md"
   },
   {
     "workflowMode": "sk-git",
-    "leafResourceId": "references/feature-catalog/workflows-and-remotes.md",
-    "diskPath": "references/feature-catalog/workflows-and-remotes.md"
+    "leafResourceId": "references/feature-catalog/features--workflows-and-remotes.md",
+    "diskPath": "references/feature-catalog/features--workflows-and-remotes.md"
   },
   {
     "workflowMode": "sk-git",

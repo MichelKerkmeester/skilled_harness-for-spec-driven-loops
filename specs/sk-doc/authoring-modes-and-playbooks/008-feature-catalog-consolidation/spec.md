@@ -45,7 +45,7 @@ _memory:
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1 |
-| **Status** | Complete |
+| **Status** | In Progress |
 | **Created** | 2026-12-31 |
 | **Branch** | `main` |
 | **Parent Spec** | `../spec.md` |
@@ -113,6 +113,7 @@ Keep every documented feature while Skilled carries 111 catalog files instead of
 | 6 | 006-merge-into-create-skill/ | The catalog mode becomes part of sk-create-skill, the command stays | Complete |
 | 7 | 007-loop-finish-the-feature-catalog/ | The loop that builds, checks and lands phases 1 to 6 | Complete |
 | 8 | 008-other-systems/ | 17 catalogs and the benchmark folders of six other systems | Complete |
+| 9 | 009-file-names/ | Detail files are named features.md or features--subject.md everywhere | In Progress |
 
 ### Phase Transition Rules
 
@@ -132,6 +133,7 @@ Keep every documented feature while Skilled carries 111 catalog files instead of
 | 005-benchmark-into-playbook | 006-merge-into-create-skill | The previous phase has landed and its closing checks passed | Phase 3 tasks of the previous phase |
 | 006-merge-into-create-skill | 007-loop-finish-the-feature-catalog | The previous phase has landed and its closing checks passed | Phase 3 tasks of the previous phase |
 | 007-loop-finish-the-feature-catalog | 008-other-systems | The previous phase has landed and its closing checks passed | Phase 3 tasks of the previous phase |
+| 008-other-systems | 009-file-names | The previous phase has landed and its closing checks passed | Phase 3 tasks of the previous phase |
 <!-- /ANCHOR:phase-map -->
 
 ---

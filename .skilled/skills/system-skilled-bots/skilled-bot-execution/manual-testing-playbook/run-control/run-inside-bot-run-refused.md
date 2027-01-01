@@ -1,7 +1,7 @@
 ---
 title: BOT-353 -- A run started inside a bot run is refused and reads stay open
 description: "This scenario validates run control for `BOT-353`. It focuses on the child bar that refuses the writing verbs inside a bot run with `bots: child-write-refused` and exit 2, while the reading verbs keep working."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # BOT-353 -- A run started inside a bot run is refused and reads stay open
@@ -114,7 +114,7 @@ The five refusal lines with their exits, the list row, the show line and the com
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `run-control/run-inside-bot-run-refused.md` | Canonical per-feature execution contract |
-| [Run guards](../../references/feature-catalog/running-a-bot.md#run-guards) | Feature-catalog source describing the guards of a run |
+| [Run guards](../../references/feature-catalog/features--running-a-bot.md#run-guards) | Feature-catalog source describing the guards of a run |
 
 ### Implementation And Test Anchors
 

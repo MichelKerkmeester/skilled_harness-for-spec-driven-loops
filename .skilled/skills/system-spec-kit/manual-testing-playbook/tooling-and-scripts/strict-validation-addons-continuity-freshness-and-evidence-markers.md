@@ -1,7 +1,7 @@
 ---
 title: "272 -- Strict validation add-ons: continuity freshness and evidence markers"
 description: "This scenario validates the strict-validation add-ons for `272`. It focuses on proving that strict validation checks continuity freshness and generated metadata and that the evidence-marker audit runs on its own."
-version: 1.6.5.0
+version: 1.6.6.0
 id: tooling-and-scripts-strict-validation-addons-continuity-freshness-and-evidence-markers
 expected_workflow_mode: UNKNOWN
 expected_leaf_resources: []
@@ -96,7 +96,7 @@ Inspect `runtime/cli/spec/validate.sh`, `runtime/cli/validation/continuity-fresh
 
 ## 4. SOURCE FILES
 - Root playbook: [manual-testing-playbook.md](../../manual-testing-playbook/manual-testing-playbook.md)
-- Feature catalog: [Strict validation add-ons: continuity freshness and evidence markers](../../references/feature-catalog/validation.md#strict-validation-add-ons-continuity-freshness-and-evidence-markers)
+- Feature catalog: [Strict validation add-ons: continuity freshness and evidence markers](../../references/feature-catalog/features--validation.md#strict-validation-add-ons-continuity-freshness-and-evidence-markers)
 
 Provenance: runtime/cli/tests/evidence-marker-audit.vitest.ts
 

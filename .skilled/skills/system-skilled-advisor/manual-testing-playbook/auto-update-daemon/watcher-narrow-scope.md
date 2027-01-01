@@ -6,7 +6,7 @@ trigger_phrases:
   - "watcher scope"
   - "chokidar narrow scope"
   - "auto update daemon watcher"
-version: 0.8.7.0
+version: 0.8.8.0
 id: AU-001
 category: auto_update_daemon
 stage: routing
@@ -100,7 +100,7 @@ touch .skilled/skills/sk-doc/ROUTER.md
 
 - Scenario [AU-002](../../manual-testing-playbook/auto-update-daemon/lease-single-writer.md), single-writer lease semantics.
 - Scenario [AU-004](../../manual-testing-playbook/auto-update-daemon/generation-publication.md), generation bump publication.
-- Feature [Chokidar Narrow-Scope Watcher](../../references/feature-catalog/indexing-and-daemon.md#chokidar-narrow-scope-watcher).
+- Feature [Chokidar Narrow-Scope Watcher](../../references/feature-catalog/features--indexing-and-daemon.md#chokidar-narrow-scope-watcher).
 - Source: `.skilled/skills/system-skilled-advisor/runtime/lib/daemon/watcher.ts`.
 
 ---

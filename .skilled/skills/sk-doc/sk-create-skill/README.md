@@ -4,7 +4,7 @@ description: "Scaffold, validate and package standalone Skilled skills and two-a
 trigger_phrases:
   - "create skill"
   - "parent hub"
-version: 1.2.18.0
+version: 1.2.19.0
 ---
 
 # create-skill
@@ -147,7 +147,7 @@ On the parent path, the scaffolder writes the hub root and one `<hub>-primary` w
 |---|---|
 | **`create-skill`** | `SKILL.md`, `ROUTER.md`, `graph-metadata.json`, `leaf-manifest.config.json`, the generated `leaf-manifest.json` and `leaf-aliases.json`, the corpus trees |
 | **`create-skill-parent`** | `SKILL.md`, `README.md`, `ROUTER.md`, `mode-registry.json`, `hub-router.json`, `description.json`, `graph-metadata.json`, the generated `leaf-manifest.json`, `changelog/`, the corpus trees and one `<hub>-primary` packet |
-| **`create-skill-catalog`** | A root index at `references/feature-catalog/feature-catalog.md`, category files at `references/feature-catalog/<category>.md`, and optional pinned feature files, proven by `validate_catalog_package.py` |
+| **`create-skill-catalog`** | A root index at `references/feature-catalog/feature-catalog.md`, category files at `references/feature-catalog/features--<category>.md`, and optional pinned feature files, proven by `validate_catalog_package.py` |
 
 Both scaffolds finish by running `ci-skill-root-metadata.cjs --fix`, scoped to the new root. It writes `leaf-manifest.json`. On a standalone root it writes `leaf-aliases.json` too. Every other root JSON file is authored rather than generated. `--fix` never rewrites one, which is why a `MISSING_REQUIRED_FILE` finding asks you to write it.
 

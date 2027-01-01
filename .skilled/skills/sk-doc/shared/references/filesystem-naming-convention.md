@@ -8,7 +8,7 @@ trigger_phrases:
   - "snake_case exemption boundary"
 importance_tier: important
 contextType: general
-version: 2.1.6.0
+version: 2.1.7.0
 ---
 
 # Filesystem Naming Convention - Kebab-Case Canon
@@ -31,7 +31,7 @@ Use it when you create or rename an in-scope file or directory, when a name look
 
 ## 2. THE RULE
 
-**In-scope filesystem names use kebab-case.** This covers directory names, file names, and script filenames.
+**In-scope filesystem names use kebab-case.** This covers directory names, file names, and script filenames. A double hyphen has one use in an authored file name: `features--<subject>.md` names the detail files of a feature catalog, as [`catalog-workflow.md`](../../sk-create-skill/references/catalog/catalog-workflow.md) says.
 
 - `my-document.md`, not `my_document.md`
 - `rename-engine.ts`, not `rename_engine.ts`

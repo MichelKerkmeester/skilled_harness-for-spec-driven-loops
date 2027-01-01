@@ -1,7 +1,7 @@
 ---
 title: "BOT-210 -- Setup check names each part"
 description: "This scenario validates `bots cloud setup --check` for `BOT-210`. It focuses on one line per part with stored settings. It also covers the refusal with no settings file."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # BOT-210 -- Setup check names each part
@@ -100,7 +100,7 @@ Both check runs with their exit lines. The `settings file: absent` line. The two
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `cloud-work/setup-check-names-each-part.md` | Canonical per-feature execution contract |
-| [Connection setup](../../references/feature-catalog/cloud.md#connection-setup) | Feature-catalog source for the settings file and each check part |
+| [Connection setup](../../references/feature-catalog/features.md#connection-setup) | Feature-catalog source for the settings file and each check part |
 
 ### Implementation And Test Anchors
 

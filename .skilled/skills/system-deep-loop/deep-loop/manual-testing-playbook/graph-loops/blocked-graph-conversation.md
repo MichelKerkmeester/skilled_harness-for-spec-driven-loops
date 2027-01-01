@@ -1,7 +1,7 @@
 ---
 title: "DLM-021 -- Stop a graph at an impossible middle check"
 description: "This scenario validates that a failed middle item blocks a graph and leaves downstream work unverified."
-version: 1.0.7.0
+version: 1.0.8.0
 ---
 
 # DLM-021 -- Stop a graph at an impossible middle check
@@ -150,7 +150,7 @@ Review result.json, checkpoints.tsv, all three turns' screen.txt, history.txt an
 | File | Role |
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and orchestration guide |
-| [Loop Mode (/deep:loop)](../../../references/feature-catalog/mode-classification.md#loop-mode-deeploop) | Hub feature entry for loop mode |
+| [Loop Mode (/deep:loop)](../../../references/feature-catalog/features.md#loop-mode-deeploop) | Hub feature entry for loop mode |
 
 ### Implementation And Test Anchors
 

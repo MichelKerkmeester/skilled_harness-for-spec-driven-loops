@@ -3,7 +3,7 @@ title: "190 -- Session recovery via /speckit:resume"
 description: "This scenario validates interrupted-session recovery via /speckit:resume for `190`."
 audited_post_018: true
 phase_018_change: Removed CONTINUE_SESSION from the active ladder and aligned the recovery order to `handover.md -> _memory.continuity -> spec docs`.
-version: 2.0.6.0
+version: 2.0.7.0
 id: retrieval-session-recovery-spec-kit-resume
 expected_workflow_mode: system-spec-kit
 expected_leaf_resources:
@@ -69,7 +69,7 @@ Verify `/speckit:resume` command routing against `.skilled/commands/speckit/resu
 
 ## 4. SOURCE FILES
 - Root playbook: [manual-testing-playbook.md](../../manual-testing-playbook/manual-testing-playbook.md)
-- Feature catalog: [Session recovery via /speckit:resume](../../references/feature-catalog/context-and-retrieval.md#session-recovery-via-speckitresume)
+- Feature catalog: [Session recovery via /speckit:resume](../../references/feature-catalog/features--context-and-retrieval.md#session-recovery-via-speckitresume)
 
 Provenance: manual only - /speckit:resume specs/<target-spec> :auto
 

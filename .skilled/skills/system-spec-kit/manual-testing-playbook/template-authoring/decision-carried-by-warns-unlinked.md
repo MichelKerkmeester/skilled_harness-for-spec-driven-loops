@@ -1,7 +1,7 @@
 ---
 title: "496 -- Decision carried by warns when unlinked"
 description: "This scenario validates that a decision record with an unlinked row and a row naming a missing doc reports DECISION_CARRIED_BY as a warning naming both rows, and still passes strict validation."
-version: 1.0.2.0
+version: 1.0.3.0
 id: template-authoring-decision-carried-by-warns-unlinked
 ---
 
@@ -102,7 +102,7 @@ A `pass` entry means the rule read no rows, so check that step 2 printed `3` and
 ## 4. SOURCE FILES
 
 - Root playbook: [manual-testing-playbook.md](../manual-testing-playbook.md)
-- Feature catalog: [Decision carried by rule](../../references/feature-catalog/lifecycle-and-decisions.md#decision-carried-by-rule)
+- Feature catalog: [Decision carried by rule](../../references/feature-catalog/features--lifecycle-and-decisions.md#decision-carried-by-rule)
 - Implementation: [check-decision-carried-by.sh](../../runtime/cli/rules/check-decision-carried-by.sh)
 
 Provenance: manual only - bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh <spec-folder> --strict --json

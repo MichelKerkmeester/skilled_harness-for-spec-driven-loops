@@ -1,7 +1,7 @@
 ---
 title: "BOT-078 -- A send out draws the working line and the waiting draft sends once the reply lands"
 description: "This scenario proves that a send out draws the working line with its star and its elapsed count while the composer stays empty and Enter sends nothing, that a line typed meanwhile waits as the queued block above the working line and keeps its text, that the whole reply lands at once after about six seconds on the row that opens on the round reply mark `●`, under the operator's turn, and that the waiting line sends itself as the second turn the moment the reply lands."
-version: 1.0.21.0
+version: 1.0.22.0
 ---
 
 # BOT-078 -- A send out draws the working line and the waiting draft sends once the reply lands
@@ -240,7 +240,7 @@ Copy the frame at four decisive moments: the working line with its star and elap
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `conversations/chat-working-then-reply.md` | Canonical per-feature execution contract |
-| [Bot conversations](../../skilled-bot-execution/references/feature-catalog/conversations-and-memory.md#bot-conversations) | Feature-catalog source describing the implementation contract |
+| [Bot conversations](../../skilled-bot-execution/references/feature-catalog/features--conversations-and-memory.md#bot-conversations) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

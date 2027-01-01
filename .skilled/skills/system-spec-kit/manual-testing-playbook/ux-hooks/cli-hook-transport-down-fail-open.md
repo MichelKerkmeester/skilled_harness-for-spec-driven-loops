@@ -1,7 +1,7 @@
 ---
 title: "433 -- CLI Hook Transport-Down Fail-Open"
 description: "Manual check that the skill-advisor prompt hook exits 0 and never blocks the prompt when the daemon socket is absent, with a status line or a brief in every case."
-version: 1.6.8.0
+version: 1.6.9.0
 id: ux-hooks-cli-hook-transport-down-fail-open
 expected_workflow_mode: UNKNOWN
 expected_leaf_resources: []
@@ -122,7 +122,7 @@ A non-zero exit breaks the fail-open contract: hooks must degrade output and nev
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| `../../references/feature-catalog/runtime-services.md#cli-hook-fallbacks-and-plugin-bridges` | Feature-catalog source for the CLI hook fallbacks |
+| `../../references/feature-catalog/features--runtime-services.md#cli-hook-fallbacks-and-plugin-bridges` | Feature-catalog source for the CLI hook fallbacks |
 
 ### Implementation And Test Anchors
 

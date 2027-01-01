@@ -1,7 +1,7 @@
 ---
 title: "BOT-017 -- A desktop delivery target sends one notice and records it"
 description: "This scenario validates delivery for `BOT-017`. It focuses on a completed run sending one macOS desktop notice and recording that send as attempted."
-version: 1.0.8.0
+version: 1.0.9.0
 ---
 
 # BOT-017 -- A desktop delivery target sends one notice and records it
@@ -106,7 +106,7 @@ The run line, a screenshot or note of the notification, the `records` line and t
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `worktree-and-delivery/desktop-delivery-recorded.md` | Canonical per-feature execution contract |
-| [Run delivery](../../references/feature-catalog/messages-and-tickets.md#run-delivery) | Feature-catalog source describing the implementation contract |
+| [Run delivery](../../references/feature-catalog/features--messages-and-tickets.md#run-delivery) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

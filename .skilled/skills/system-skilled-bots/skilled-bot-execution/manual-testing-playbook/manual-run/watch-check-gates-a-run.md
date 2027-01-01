@@ -1,7 +1,7 @@
 ---
 title: "BOT-363 -- A watch check gates a run on a reading"
 description: "This scenario runs a record-only watch check, refuses a run on a quiet precheck, lets a firing precheck start the run and refuses the next run while the rule cools."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # BOT-363 -- A watch check gates a run on a reading
@@ -186,7 +186,7 @@ Every command's output with its exit, the state file after each check, the mode 
 | `.skilled/bin/bots.cjs` | The `watch check` verb and its output lines |
 | `.skilled/skills/system-skilled-bots/backend/tests/watch.vitest.ts` | Automated coverage of the rule, the transition, the state file and the secret exclusion |
 | `.skilled/skills/system-skilled-bots/backend/tests/cli-watch.vitest.ts` | Automated coverage of the exit codes 0, 2 and 4 and the runner precheck |
-| [Watch check](../../references/feature-catalog/run-control-and-results.md#watch-check) | Watch check catalog entry |
+| [Watch check](../../references/feature-catalog/features--run-control-and-results.md#watch-check) | Watch check catalog entry |
 
 ---
 

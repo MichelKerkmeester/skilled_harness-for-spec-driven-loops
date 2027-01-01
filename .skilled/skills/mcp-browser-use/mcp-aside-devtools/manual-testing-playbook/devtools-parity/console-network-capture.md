@@ -1,7 +1,7 @@
 ---
 title: "ASD-018 -- Console + network event capture"
 description: "This scenario validates Chrome-DevTools Console/Network parity for `ASD-018` in the aside REPL on 2.26.1206.512. The console listener is unsupported. `page.console.logs()` returns the lines. The request and response listeners deliver events. It carries the exact repl code, the honest HAR-assembly gap and a SKIP-valid path when no bound session exists."
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # ASD-018 -- Console + network event capture
@@ -82,7 +82,7 @@ The full REPL transcript and the parsed shapes (redacted). Save the result shape
 
 | File | Role |
 |---|---|
-| `.skilled/skills/mcp-browser-use/mcp-aside-devtools/references/feature-catalog/devtools-parity.md#console-and-network-capture` | Capability leaf with the repl code and the HAR gap |
+| `.skilled/skills/mcp-browser-use/mcp-aside-devtools/references/feature-catalog/features--devtools-parity.md#console-and-network-capture` | Capability leaf with the repl code and the HAR gap |
 | `.skilled/skills/mcp-browser-use/mcp-aside-devtools/references/repl-api.md` | Console and network capture calls with what was recorded on this build |
 | `.skilled/skills/mcp-browser-use/mcp-aside-devtools/references/aside-2-0-research-2026-12-06.md` | Section 3 records the REPL capture probe on 2.26.1206.512 |
 | `.skilled/skills/mcp-browser-use/mcp-aside-devtools/manual-testing-playbook/probes-and-gaps/console-probe.md` | ASD-012 guarded probe this scenario supersedes |
