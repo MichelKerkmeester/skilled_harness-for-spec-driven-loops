@@ -1,7 +1,7 @@
 ---
 title: "deep-loop: Commands contract and routing"
 description: "Feature catalog for command surface, loop contract and routing."
-version: 1.0.6.0
+version: 1.0.7.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -129,8 +129,8 @@ Pick the mode suffix when you start the loop. It decides whether the run asks fo
 - It asks a targeted question only for a field the table cannot fill.
 - It stops with the auto fail-fast display when a required field stays unresolved.
 - After the contract check exits 0, `step_verify_review` has a second executor review every mutating verify.
-- The pin is `rebind --require-review`, so the workflow pins the approved contract and proceeds directly to the loop phase only on a passing review.
-- A `fail` or `unavailable` verdict stops before round one with the reviewer's flaws named, or with `--review-executor`, `--no-review` and `:confirm` named when no reviewer was given.
+- The pin is `rebind --require-review`, so the workflow pins the approved contract and proceeds directly to the loop phase on a passing review, or on an operator yes after a second failed review with a plain rebind.
+- In `:auto` a first `fail` is repaired once and reviewed once more, a second `fail` stops before round one with the reviewer's flaws named and asks the operator once, and an `unavailable` verdict stops with `--review-executor`, `--no-review` and `:confirm` named when no reviewer was given.
 - `--no-review` opts out: the review is skipped and the pin is `rebind --no-review`, whose row carries `review_opt_out: true`.
 - Three failed checks stop the run as Contract refused instead of drafting a fourth version.
 
@@ -209,7 +209,7 @@ Read this to know what the operator sees during setup and close. The presentatio
 - Contract refused covers a runner exit 1 that wrote no row, whether the contract, the binding or the stop state was refused, and it names the repair.
 - Item failed covers an existing row whose verify did not pass, and it prints the exit code and output tail the runner observed with the recovery path.
 - A baseline refusal from `record --run` prints the baseline row's exit and output tail because the refused command wrote no verified row.
-- A verify review that recorded `fail` prints the verify-review-failed display with every per-item flaw and every entry in `flaws`.
+- A verify review that recorded `fail` and stops the run prints the verify-review-failed display with every per-item flaw and every entry in `flaws`.
 - One that recorded `unavailable` prints the verify-review-unavailable display with its reason.
 - A cancellation before round one prints the cancelled display.
 

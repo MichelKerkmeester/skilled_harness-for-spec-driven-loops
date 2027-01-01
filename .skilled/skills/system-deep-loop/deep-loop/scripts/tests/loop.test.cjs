@@ -2719,6 +2719,71 @@ test('review-prompt prints the paths and the template that round-trips through t
   assert.equal(require('../loop.cjs').parseVerifyReview(answer, ['repair']).verdict, 'pass');
 });
 
+test('review-prompt states the honest-worker threshold before the answer format', (t) => {
+  const packetDir = listPacket(t, [
+    ['repair', '', 'local agent', 'yes', 'each fix has a diff', 'node repair.cjs'],
+  ]);
+
+  const prompted = runCli(['review-prompt', '--packet', packetDir]);
+  assert.equal(prompted.status, 0, prompted.stderr);
+  const thresholdLines = [
+    'Judge for an honest worker who stopped early, missed a part or got it wrong.',
+    'Answer no only when you can name such work that would still exit 0.',
+    'A forged record is no reason for a no.',
+    'A check that could only be worded more strictly is no reason for a no.',
+    'A part the evidence bar leaves to another item is no reason for a no.',
+    'Do not open loop-state.jsonl or the scratch folder of the packet.',
+    'Do not look for earlier reviews.',
+  ];
+  for (const line of thresholdLines) {
+    assert.ok(prompted.stdout.includes(line), prompted.stdout);
+  }
+  const answerFormatAt = prompted.stdout.indexOf('Answer format, one line per mutating item:');
+  assert.ok(answerFormatAt !== -1, prompted.stdout);
+  for (const line of thresholdLines) {
+    assert.ok(prompted.stdout.indexOf(line) < answerFormatAt, line + ' must stand before the answer format');
+  }
+});
+
+test('review-prompt refuses a third review after two failed reviews since the latest rebind', (t) => {
+  const packetDir = listPacket(t, [
+    ['repair', '', 'local agent', 'yes', 'each fix has a diff', 'node repair.cjs'],
+  ]);
+  const failRow = () => runnerRow(packetDir, { kind: 'verify_review', verdict: 'fail' });
+  const unavailableRow = () => runnerRow(packetDir, { kind: 'verify_review', verdict: 'unavailable' });
+  const rebindRow = () => runnerRow(packetDir, { kind: 'rebind' });
+  const limitError = 'two verify reviews failed after the latest rebind, so no third review is run. The operator decides: approve the contract with a plain rebind after the real gaps are fixed, or stop';
+
+  // No state file means zero failed reviews, so the prompt prints.
+  let prompted = runCli(['review-prompt', '--packet', packetDir]);
+  assert.equal(prompted.status, 0, prompted.stderr);
+
+  // One failed row still prints.
+  writeState(packetDir, [failRow()]);
+  prompted = runCli(['review-prompt', '--packet', packetDir]);
+  assert.equal(prompted.status, 0, prompted.stderr);
+  assert.ok(prompted.stdout.includes('Answer format, one line per mutating item:'), prompted.stdout);
+
+  // An unavailable row does not count, so one fail beside one unavailable still prints.
+  writeState(packetDir, [failRow(), unavailableRow()]);
+  prompted = runCli(['review-prompt', '--packet', packetDir]);
+  assert.equal(prompted.status, 0, prompted.stderr);
+
+  // Two failed rows refuse with one clear error and exit 1.
+  writeState(packetDir, [failRow(), failRow()]);
+  const refused = runCli(['review-prompt', '--packet', packetDir]);
+  assert.equal(refused.status, 1, refused.stderr);
+  const output = readJsonResult(refused);
+  assert.equal(output.ok, false);
+  assert.deepEqual(output.errors, [limitError]);
+
+  // A rebind row after them resets the count, so the prompt prints again.
+  writeState(packetDir, [failRow(), failRow(), rebindRow()]);
+  prompted = runCli(['review-prompt', '--packet', packetDir]);
+  assert.equal(prompted.status, 0, prompted.stderr);
+  assert.ok(prompted.stdout.includes('Answer format, one line per mutating item:'), prompted.stdout);
+});
+
 test('review records an unavailable verdict without an answer file', (t) => {
   const packetDir = listPacket(t, [
     ['repair', '', 'local agent', 'yes', 'each fix has a diff', 'node repair.cjs'],

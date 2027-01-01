@@ -8,7 +8,7 @@ trigger_phrases:
   - "loop state JSONL"
 importance_tier: important
 contextType: reference
-version: 1.0.17.0
+version: 1.0.18.0
 ---
 
 # Loop Contract
@@ -243,7 +243,7 @@ A rollback row names one line and takes it back. The named line stops counting a
 
 Rolling back an item that another verified item depended on leaves that dependent verified. A dependent whose files are named on a `scope:` line shows up under `stale` when the taken-back work changed them, and the final verify is the whole-loop gate that decides `done`.
 
-Every runner command that reads the log (`next`, `record`, `status`, `start`, `rollback`, `rebind` and `review`) checks that each superseded line still hashes to its `supersedes_sha256`. A hand-edited line is refused with `loop-state.jsonl line <n> rolls back line <m>, whose text no longer matches its recorded sha256`, and a missing line is refused with `loop-state.jsonl line <n> rolls back line <m>, which is missing`. `check` applies the same hash check without reading the rest of the log. `review-prompt` reads no state file by design, because it describes a contract that may not be pinned yet, so the hash check does not apply to it.
+Every runner command that reads the log (`next`, `record`, `status`, `start`, `rollback`, `rebind`, `review` and `review-prompt`) checks that each superseded line still hashes to its `supersedes_sha256`. A hand-edited line is refused with `loop-state.jsonl line <n> rolls back line <m>, whose text no longer matches its recorded sha256`, and a missing line is refused with `loop-state.jsonl line <n> rolls back line <m>, which is missing`. `check` applies the same hash check without reading the rest of the log. `review-prompt` reads the log only to count failed reviews for the limit below, because it describes a contract that may not be pinned yet and still skips the approved digests.
 
 ### What the counts mean
 
@@ -327,7 +327,9 @@ When one item hides its own repeated cycle, such as a review that repeats over s
 
 A mutating verify can exit zero without proving the change, so a second executor checks each one before an `:auto` pin and before a verify-cell swap. `:auto` requires the review, while `:confirm` shows its verdict to the operator. A contract with no mutating item has nothing to review, so the workflow dispatches nothing and writes no row.
 
-Run `node .skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs review-prompt --packet <dir>` to print the prompt. It prints the goal.md Loop row, each mutating item's `id`, `evidence bar` and `verify`, the protected paths, the three questions and the exact answer lines. It reads no state file, so it works on an edited contract that is not pinned yet, and it launches nothing.
+Run `node .skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs review-prompt --packet <dir>` to print the prompt. It prints the goal.md Loop row, each mutating item's `id`, `evidence bar` and `verify`, the protected paths, the three questions and the exact answer lines. It reads the state log only to count failed reviews, so it still works on an edited contract that is not pinned yet, and it launches nothing.
+
+There are at most two reviews before a pin: `review-prompt` exits 1 with one error when the log holds two `verify_review` rows with `verdict: "fail"` after the latest `rebind` row. An `unavailable` row does not count, a `rebind` row resets the count and no state file means zero. The error says that two reviews failed, that no third is run and that the operator decides: approve the contract with a plain rebind after the real gaps are fixed, or stop.
 
 The reviewer answers with one line per mutating item in this form:
 
@@ -356,7 +358,7 @@ Use it again after the operator approves an edited `goal.md` or `loop.md`, or af
 
 Every rebind row also carries `loop_shape_sha256`, the SHA-256 of the `check` result with every item's `verify` removed. The value changes when any other contract field changes, so a review of the current verifies can be told apart from a review of a different contract.
 
-`:auto` pins with `rebind --require-review` unless `--no-review` opted out. The flag refuses unless the latest `verify_review` row has `verdict: "pass"` and its `reviewed` digests equal the digests the rebind writes. It also refuses a review of an older `loop.md`, and, once a contract is approved, a changed `goal.md` or protected file. With an approved contract it additionally refuses with `verify review authorizes only a verify cell change; run rebind after operator approval` when the approved row's `loop_shape_sha256` is missing or differs from the current one. A passing review therefore authorizes only a verify cell change: a baseline skip, failure cap, evidence bar, item or `after` cell edited beside the swap needs the operator. The first pin has no approved contract, so that shape check does not apply, and a contract with no mutating item needs no review row.
+`:auto` pins with `rebind --require-review` unless `--no-review` opted out, and an operator yes after a second failed review pins with a plain rebind instead. The flag refuses unless the latest `verify_review` row has `verdict: "pass"` and its `reviewed` digests equal the digests the rebind writes. It also refuses a review of an older `loop.md`, and, once a contract is approved, a changed `goal.md` or protected file. With an approved contract it additionally refuses with `verify review authorizes only a verify cell change; run rebind after operator approval` when the approved row's `loop_shape_sha256` is missing or differs from the current one. A passing review therefore authorizes only a verify cell change: a baseline skip, failure cap, evidence bar, item or `after` cell edited beside the swap needs the operator. The first pin has no approved contract, so that shape check does not apply, and a contract with no mutating item needs no review row.
 
 Run `rebind --no-review` to pin or re-approve a loop without a review. It appends the same pin row as plain `rebind` plus `review_opt_out: true`, so an explicit opt-out is in the state log. `--no-review` together with `--require-review` is a usage error and exits `2`. A verify-cell swap under an opt-out still stops with `verify change needs approval`. `rebind` without either flag is unchanged apart from `loop_shape_sha256`.
 

@@ -2,7 +2,7 @@
 name: deep-loop
 description: Builds bounded, verified work loops from a situation and records progress in the packet that owns it.
 argument-hint: "[situation]"
-version: 1.0.9.0
+version: 1.0.10.0
 allowed-tools: [Read, Write, Edit, Bash, Grep, Glob, Task]
 ---
 
@@ -88,7 +88,7 @@ Before a mutating item runs, `next` captures its verify result as a baseline. If
 
 The `failure cap: <n>` line defaults to `3` and counts `failed` rows per item, or per item and area for repeated work. `repaired` rows do not count. Once the cap is reached, `status` reports `stop: "no_progress"` before the `blocked` check. Further `record` calls print `record is refused while the loop stop is no_progress (<unit> failed <count> times, reaching the failure cap of <cap>)`.
 
-A mutating verify can exit zero without proving the change, so `step_verify_review` asks a second executor whether each one can fail. `review-prompt` prints the rubric and the exact answer lines, `review` parses the reviewer's own output into a `verify_review` row, and the `:auto` pin runs `rebind --require-review`, which accepts only a passing review of the current contract. The verdict is shown in `:confirm`, and `--no-review` opts out and records `review_opt_out: true` on the pin row.
+A mutating verify can exit zero without proving the change, so `step_verify_review` asks a second executor whether each one can fail. `review-prompt` prints the rubric and the exact answer lines, `review` parses the reviewer's own output into a `verify_review` row, and the `:auto` pin runs `rebind --require-review`, which accepts only a passing review of the current contract, except that an operator yes after a second failed review pins with a plain rebind. There are at most two reviews before a pin: a first fail in `:auto` is repaired once and reviewed once more, and a second fail stops and asks the operator once. The verdict is shown in `:confirm`, and `--no-review` opts out and records `review_opt_out: true` on the pin row.
 
 For every exact integrity refusal from `check`, `record`, `next` or `status`, see [the loop contract](./references/loop-contract.md#integrity-refusal-messages).
 

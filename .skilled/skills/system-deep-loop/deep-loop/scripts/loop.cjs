@@ -1006,6 +1006,15 @@ function buildReviewPrompt(packetDir, contract) {
   lines.push('- fails_on_wrong: would it exit nonzero if the item\'s work were wrong or missing');
 
   lines.push('');
+  lines.push('Judge for an honest worker who stopped early, missed a part or got it wrong.');
+  lines.push('Answer no only when you can name such work that would still exit 0.');
+  lines.push('A forged record is no reason for a no.');
+  lines.push('A check that could only be worded more strictly is no reason for a no.');
+  lines.push('A part the evidence bar leaves to another item is no reason for a no.');
+  lines.push('Do not open loop-state.jsonl or the scratch folder of the packet.');
+  lines.push('Do not look for earlier reviews.');
+
+  lines.push('');
   lines.push('Answer format, one line per mutating item:');
   for (const item of mutating) {
     lines.push(verifyReviewItemTemplate(item.id));
@@ -1542,6 +1551,28 @@ function latestPassingReview(rows, digests) {
   }
   if (latest === null || latest.verdict !== 'pass') return null;
   return reviewedDigestsMatch(latest.reviewed, digests) ? latest : null;
+}
+
+// Two failed reviews after the latest rebind end the review loop. A later review
+// reads the earlier answers in the packet scratch folder and follows them instead
+// of judging the contract, so no third prompt is printed. A rebind row resets the
+// count, an unavailable row never counts as a fail and no state file means zero.
+function failedReviewsAfterLatestRebind(rows) {
+  let startIndex = 0;
+  for (let index = 0; index < rows.length; index += 1) {
+    if (rows[index].kind === 'rebind') startIndex = index + 1;
+  }
+  let failed = 0;
+  for (const row of rows.slice(startIndex)) {
+    if (row.kind === 'verify_review' && row.verdict === 'fail') failed += 1;
+  }
+  return failed;
+}
+
+function assertReviewLimit(rows) {
+  if (failedReviewsAfterLatestRebind(rows) >= 2) {
+    throw new RefusalError('two verify reviews failed after the latest rebind, so no third review is run. The operator decides: approve the contract with a plain rebind after the real gaps are fixed, or stop');
+  }
 }
 
 // A review scores the verifies, so it can authorize only a verify-cell change.
@@ -3073,8 +3104,13 @@ function runRunner(command, argv) {
     }
 
     // The prompt describes an edited contract before it is pinned, so it runs
-    // checkPacket alone and never opens the state log.
+    // checkPacket alone and skips the approved digests. It still reads the state
+    // log for the review limit: two failed reviews after the latest rebind refuse
+    // a third prompt, because no third review is run.
     if (command === 'review-prompt') {
+      const binding = resolveBinding(options.packet);
+      const { rows } = readState(options.packet, binding);
+      assertReviewLimit(rows);
       process.stdout.write(buildReviewPrompt(options.packet, contract) + '\n');
       return 0;
     }

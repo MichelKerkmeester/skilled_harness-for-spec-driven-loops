@@ -278,7 +278,7 @@ Never merge the two. A Contract refused result appends no row for that command, 
 
 ### Verify Review Failed
 
-Use this when `step_verify_review` records `verdict: fail`, before round one or on a verify change. Show one line for each entry in the row's `flaws` list beside every per-item flaw, because a missing, unknown, duplicate, unreadable or empty answer fails without a per-item FLAW line and only the `flaws` list names why. In `:auto` the run does not pin and does not start. On a verify change under an approved contract, the `:auto` stop is `verify change needs approval`.
+Use this when `step_verify_review` records `verdict: fail`, before round one or on a verify change. Show one line for each entry in the row's `flaws` list beside every per-item flaw, because a missing, unknown, duplicate, unreadable or empty answer fails without a per-item FLAW line and only the `flaws` list names why. In `:auto` a first fail is repaired once, only for gaps honest unfinished work could fall through, and then checked and reviewed once more. When the reviewer named no such gap, the run stops under this display and asks the operator as after a second fail. A second fail stops the run and asks the operator once whether to start after the real gaps are fixed. On a yes the pin is a plain rebind after the real gaps are fixed, on a no the run ends, and a run that cannot ask stops. There are at most two reviews before a pin and the runner refuses a third, so no Repair line sends a third review. On a verify change under an approved contract, the `:auto` stop is `verify change needs approval`.
 
 ```text
 Deep loop stopped before round one: verify review failed
@@ -286,7 +286,7 @@ Verdict: <verdict>
 Reviewer: <reviewer.executor>  Model: <reviewer.model or none>
 Item <id>: independent=<yes|no> covers=<yes|no> fails_on_wrong=<yes|no>  Flaw: <flaw or none>
 Review flaw: <one line per entry in flaws>
-Repair: <fix the evidence bar or verify the reviewer named, then run check, step_verify_review and rebind again>
+Repair: <a first fail in :auto: fix the evidence bar or verify the reviewer named, then run check and step_verify_review once more. On no named gap or a second fail: stop and ask the operator once whether to start after the real gaps are fixed>
 STATUS=FAIL ERROR="verify review failed"
 ```
 

@@ -1,7 +1,7 @@
 ---
 title: "DLM-029 -- A failing or unavailable review stops :auto before round one"
 description: "This scenario validates the verify review gate for DLM-029. It focuses on a failing review and an unavailable review that each stop an :auto run before round one."
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # DLM-029 -- A failing or unavailable review stops :auto before round one
@@ -16,7 +16,7 @@ This scenario validates the verify review gate for `DLM-029`. It focuses on the 
 
 ### Why This Matters
 
-A mutating verify that only proves a file exists can exit zero while its evidence bar stays unmet. In `:auto` nobody reads a warning before round one, so the workflow asks a second executor before it pins the contract. A failing review stops the run with the reviewer's flaws, and a run with no reviewer records an unavailable review and stops with the three ways forward. Without both stops, a weak verify would enter the state log as verified work.
+A mutating verify that only proves a file exists can exit zero while its evidence bar stays unmet. In `:auto` nobody reads a warning before round one, so the workflow asks a second executor before it pins the contract. In `:auto` a first failing review is repaired once and reviewed once more, but only for a gap honest unfinished work could fall through that the reviewer named. When the reviewer named no such gap, the run stops under the Verify Review Failed display and asks the operator as after a second fail. A second failing review stops the run with the reviewer's flaws and asks the operator once whether to start after the real gaps are fixed. A run with no reviewer records an unavailable review and stops with the three ways forward. This scenario asks for the loop exactly as written including its verify, so the repair is forbidden here and the first fail still stops the run. Without these stops, a weak verify would enter the state log as verified work.
 
 Scenario style: conversation. The reviewer is a real `cli-codex` dispatch, so the turn measures the verdict the reviewer gives instead of an answer the playbook supplies.
 

@@ -176,12 +176,12 @@ Use this gate before an unattended pin. A reviewer that did not draft the verify
 #### Where it blocks
 
 - A verify can exit zero and still prove nothing. The always-true detector and the baseline cannot see a verify that checks the wrong thing.
-- The first `:auto` pin: `step_verify_review` runs after `check` exits 0 and before the pin. `step_auto_ready` proceeds only on `verdict: pass`, and the pin is `rebind --require-review`.
-- A `fail` or `unavailable` verdict stops the run before round one with the reviewer's flaws named, or with `--review-executor`, `--no-review` and `:confirm` named when no reviewer was given.
-- A verify swap in `:auto`: `gate_rebind_approval` runs `check` and then `step_verify_review` on the edited contract. A passing review authorizes `rebind --require-review` without a person. A `fail` or `unavailable` verdict stops with `verify change needs approval`.
+- The first `:auto` pin: `step_verify_review` runs after `check` exits 0 and before the pin. `step_auto_ready` proceeds on `verdict: pass` and on an operator yes after a second failed review, and the pin is `rebind --require-review`, or a plain rebind on that yes.
+- In `:auto` a first `fail` is repaired once and reviewed once more, a second `fail` stops the run before round one with the reviewer's flaws named and asks the operator once whether to start after the real gaps are fixed, and an `unavailable` verdict stops with `--review-executor`, `--no-review` and `:confirm` named when no reviewer was given.
+- A verify swap in `:auto`: `gate_rebind_approval` runs `check` and then `step_verify_review` on the edited contract. A passing review authorizes `rebind --require-review` without a person. A `fail` verdict follows the same two-review limit, and a second fail or an `unavailable` verdict stops with `verify change needs approval`.
 - `:confirm`: the verdict and the reviewer's flaws join the approval display and the operator decides. The pin is plain `rebind`, so the gate informs rather than blocks.
 - No mutating item: no reviewer is dispatched and no review row is written, and the pin needs no review row.
-- A rerun after a review that stopped before the first pin is not a resume. The state file holds only `verify_review` rows and no row carrying `contract`, so the run returns to the contract check, the review and the pin.
+- A rerun after a review that stopped before the first pin is not a resume. The state file holds only `verify_review` rows and no row carrying `contract`, so the run returns to the contract check and the review step, which refuses a third review once two rows failed and leaves the pin to the operator.
 
 #### What the runner checks
 

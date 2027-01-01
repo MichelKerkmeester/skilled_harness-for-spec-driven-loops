@@ -1,7 +1,7 @@
 ---
 title: "deep-loop: Runner commands, runner contract and recovery"
 description: "Feature catalog for the runner commands category of the deep-loop skill."
-version: 1.0.8.0
+version: 1.0.9.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -248,7 +248,7 @@ The review asks a second executor whether each mutating verify can fail and reco
 
 - `review-prompt --packet <dir>` prints the `Loop:` row from `goal.md`, every mutating item's id, evidence bar and verify, the protected paths and the three questions.
 - Each question has one answer key. `independent` asks whether the reviewer is independent of the work. `covers` asks whether the verify checks the contract's evidence bar. `fails_on_wrong` asks whether it fails for a plausible wrong answer.
-- The prompt names protected paths without embedding their contents. It reads no state file, so it works on an edited contract that is not yet pinned.
+- The prompt names protected paths without embedding their contents. It reads the state log only to enforce the two-review limit, so it still works on an edited contract that is not yet pinned.
 
 #### The answer format
 

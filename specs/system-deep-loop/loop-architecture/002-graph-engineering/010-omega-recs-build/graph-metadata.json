@@ -20,7 +20,8 @@
     "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/014-remove-cost-tracking",
     "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/015-open-ends",
     "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/016-calibration-isolation-rerun",
-    "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery"
+    "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery",
+    "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/018-verify-review-cap"
   ],
   "manual": {
     "depends_on": [],
@@ -64,173 +65,28 @@
       ".skilled/skills/system-deep-loop/deep-loop/references/loop-contract.md",
       ".skilled/skills/system-deep-loop/deep-loop/README.md",
       ".skilled/skills/system-deep-loop/deep-loop/SKILL.md",
-      ".skilled/skills/system-deep-loop/deep-loop/feature-catalog/feature-catalog.md",
       ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/manual-testing-playbook.md",
       ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts",
       ".skilled/skills/system-deep-loop/runtime/scripts/README.md",
       ".skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs",
       ".skilled/skills/system-deep-loop/runtime/scripts/synthesis-closeout.cjs",
-      ".skilled/skills/system-deep-loop/runtime/tests/unit/fanout-run.vitest.ts"
+      ".skilled/skills/system-deep-loop/runtime/tests/unit/fanout-run.vitest.ts",
+      ".skilled/commands/deep/assets/deep-loop-presentation.txt"
     ],
-    "entities": [
-      {
-        "name": "spec.md",
-        "kind": "doc",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "decision-record.md",
-        "kind": "doc",
-        "path": "decision-record.md",
-        "source": "derived"
-      },
-      {
-        "name": "README.md",
-        "kind": "doc",
-        "path": "016-calibration-isolation-rerun/evidence/README.md",
-        "source": "derived"
-      },
-      {
-        "name": "deep-review.contract.markdown",
-        "kind": "file",
-        "path": ".skilled/commands/deep/assets/compiled/deep-review.contract.markdown",
-        "source": "derived"
-      },
-      {
-        "name": "deep-review.yaml",
-        "kind": "config",
-        "path": ".skilled/commands/deep/assets/deep-review.yaml",
-        "source": "derived"
-      },
-      {
-        "name": "loop.cjs",
-        "kind": "file",
-        "path": ".skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs",
-        "source": "derived"
-      },
-      {
-        "name": "loop.test.cjs",
-        "kind": "file",
-        "path": ".skilled/skills/system-deep-loop/deep-loop/scripts/tests/loop.test.cjs",
-        "source": "derived"
-      },
-      {
-        "name": "deep-research.contract.markdown",
-        "kind": "file",
-        "path": ".skilled/commands/deep/assets/compiled/deep-research.contract.markdown",
-        "source": "derived"
-      },
-      {
-        "name": "deep-loop.yaml",
-        "kind": "config",
-        "path": ".skilled/commands/deep/assets/deep-loop.yaml",
-        "source": "derived"
-      },
-      {
-        "name": "deep-research.yaml",
-        "kind": "config",
-        "path": ".skilled/commands/deep/assets/deep-research.yaml",
-        "source": "derived"
-      },
-      {
-        "name": "loop-contract.md",
-        "kind": "doc",
-        "path": ".skilled/skills/system-deep-loop/deep-loop/references/loop-contract.md",
-        "source": "derived"
-      },
-      {
-        "name": "SKILL.md",
-        "kind": "doc",
-        "path": ".skilled/skills/system-deep-loop/deep-loop/SKILL.md",
-        "source": "derived"
-      },
-      {
-        "name": "feature-catalog.md",
-        "kind": "doc",
-        "path": ".skilled/skills/system-deep-loop/deep-loop/feature-catalog/feature-catalog.md",
-        "source": "derived"
-      },
-      {
-        "name": "manual-testing-playbook.md",
-        "kind": "doc",
-        "path": ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/manual-testing-playbook.md",
-        "source": "derived"
-      },
-      {
-        "name": "executor-config.ts",
-        "kind": "code",
-        "path": ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts",
-        "source": "derived"
-      },
-      {
-        "name": "fanout-run.cjs",
-        "kind": "file",
-        "path": ".skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs",
-        "source": "derived"
-      },
-      {
-        "name": "synthesis-closeout.cjs",
-        "kind": "file",
-        "path": ".skilled/skills/system-deep-loop/runtime/scripts/synthesis-closeout.cjs",
-        "source": "derived"
-      },
-      {
-        "name": "fanout-run.vitest.ts",
-        "kind": "test",
-        "path": ".skilled/skills/system-deep-loop/runtime/tests/unit/fanout-run.vitest.ts",
-        "source": "derived"
-      },
-      {
-        "name": "Feature Specification",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Parent Spec",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Parent Packet",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Handoff Criteria",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Problem Statement The",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Purpose Build",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      }
-    ],
+    "entities": [],
     "causal_summary": "The omega study (`../009-omega-study/`) found 56 ways the system-deep-loop hub and its research, review and loop modes let a run look better than it is",
     "created_at": "2026-12-13T06:27:46Z",
-    "last_save_at": "2026-12-18T14:01:18.802Z",
+    "last_save_at": "2027-01-01T20:30:46.436Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "decision-record.md"
     ],
-    "source_fingerprint": "sha256:ffb473d62d33ed61b2c3eece362e514e468f361b2c893aa75ac8478b61c575d8",
+    "source_fingerprint": "sha256:9056f300bd5284fceeaccdf240a09e49edf17a4309da2e9475cea78bd0545b63",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "7a9a31fc96d29528353f0371b65081a46a0b041761e2095b50c2544b32b4458f",
+      "spec.md": "f22e8fe1b12bc8f22bbebd7bfa61422e7a62518f309ba2ae867ab29fbe0b8e25",
       "decision-record.md": "9deb707f342ad77f379ce606b0736a91496fc6771126a30ab4a3630bd1ba13a8"
     },
     "last_active_child_id": "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery",

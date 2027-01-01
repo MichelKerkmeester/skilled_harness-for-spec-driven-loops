@@ -165,6 +165,7 @@ Audit summary of the files more than one phase edits. Per-phase detail lives in 
 | 15 | [015-open-ends/](015-open-ends/spec.md) | Close the report index mismatch, record the main-merge and follow-up operator decisions, check the root folders and record the comment-hygiene exemption as out of scope | None | Complete |
 | 16 | [016-calibration-isolation-rerun/](016-calibration-isolation-rerun/spec.md) | Keep sealed keys out of subject reach, fix the Vibe and Pi legs, rerun the nine calibration cells strictly sequentially and point phase 010's evidence here | R9 follow-up | Complete |
 | 17 | [017-quota-and-stall-recovery/](017-quota-and-stall-recovery/spec.md) | Recover fan-out workers from provider rate limits and quota stops, reroute a spent OpenCode Go account to a second one, and check the stall watchdog's warnings, in four child phases | Hapimatic follow-up | Complete |
+| 18 | 018-verify-review-cap/ | [Phase 18 scope] | Pending |
 
 ### Build Order
 
