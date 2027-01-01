@@ -1218,12 +1218,13 @@ describe('canonical compiled-route manifest', { concurrency: false }, () => {
       runManifestCliAsync(args),
     ]);
     assert.deepEqual(results.map((result) => result.code).sort(), [0, 1]);
-    assert.deepEqual(
-      results.map((result) => result.json.causeCode).sort(),
-      ['fresh', 'publication-locked'],
-    );
-    assert.equal(results.find((result) => result.code === 0).json.created, true);
-    assert.equal(results.find((result) => result.code === 1).json.created, false);
+    const winner = results.find((result) => result.code === 0).json;
+    const loser = results.find((result) => result.code === 1).json;
+    assert.equal(winner.causeCode, 'fresh');
+    assert.equal(winner.created, true);
+    // The loser meets the lock while the winner writes, or the finished file right after it.
+    assert.ok(['publication-locked', 'already-exists'].includes(loser.causeCode), loser.causeCode);
+    assert.equal(loser.created, false);
     const retry = runManifestCli(args);
     assert.equal(retry.status, 1);
     assert.equal(retry.json.causeCode, 'already-exists');
