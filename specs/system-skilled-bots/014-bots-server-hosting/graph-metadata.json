@@ -87,7 +87,7 @@
     "entities": [],
     "causal_summary": "Bots can run on one always-on Linux server, and most servers run Linux",
     "created_at": "2026-12-25T10:39:56Z",
-    "last_save_at": "2027-01-01T13:16:00.351Z",
+    "last_save_at": "2027-01-01T14:31:18.018Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -95,10 +95,10 @@
       "goal.md",
       "decision-record.md"
     ],
-    "source_fingerprint": "sha256:095a12620f65c0303b4a379811357fedddf14617efb6ee89a17b56dcc95ff138",
+    "source_fingerprint": "sha256:89acbec803abf6cbe8d4e47d279b2af1c51e3b016bddcc3c5f502b21bef4663f",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "cbb1bc680fdc281bb2bccae9e9ae418a764b1d943584863652c11ded816595c8",
+      "spec.md": "84a252ad9dec95d6ec78d9d8bc8d036674ced86d58448007b034745ef7883021",
       "decision-record.md": "cdc401a2f07beaa0a33cd9debb16c3c10660f0d20ed8fdf1334751ab7efe94c2"
     },
     "last_active_child_id": "system-skilled-bots/014-bots-server-hosting/021-same-extensions",
