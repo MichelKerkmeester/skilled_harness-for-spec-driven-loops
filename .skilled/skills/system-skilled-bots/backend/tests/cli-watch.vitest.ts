@@ -124,7 +124,7 @@ describe('watch runner precheck', () => {
     const baselineEnv = commonEnv(world.env);
     addGitConfig(baselineEnv, 'core.sparseCheckout', 'true');
     const baselineOutput = join(world.home, 'baseline-env.json');
-    const baselineRun = spawnSync('/bin/sh', ['-c', `${quote(process.execPath)} ${quote(probe)} ${quote(baselineOutput)}`], {
+    const baselineRun = spawnSync('/bin/sh', ['-c', '"$1" "$2" "$3"', 'sh', process.execPath, probe, baselineOutput], {
       cwd: world.checkoutRoot,
       env: baselineEnv,
       encoding: 'utf8',

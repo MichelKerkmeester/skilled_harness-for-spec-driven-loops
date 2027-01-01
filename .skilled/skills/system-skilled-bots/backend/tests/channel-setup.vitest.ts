@@ -793,7 +793,7 @@ describe('CS-07 the handshake and the callback URL', () => {
     // The listener answers the challenge on loopback and the tunnel carries it on the public host.
     world.options.host.fetch = async (input) => {
       const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
-      if (!url.startsWith('http://127.0.0.1:8787') && !url.startsWith('https://bots.example.com')) {
+      if (!url.startsWith('http://127.0.0.1:8787') && !url.startsWith('https://bots.example.com/')) {
         throw new TypeError(`unexpected fetch: ${url}`);
       }
       world.fetchUrls.push(url.split('?')[0]);
@@ -852,7 +852,7 @@ describe('CS-07 the handshake and the callback URL', () => {
     // The listener answers the challenge on loopback and the tunnel carries the same request on the public host.
     world.options.host.fetch = async (input) => {
       const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
-      if (!url.startsWith('http://127.0.0.1:8787') && !url.startsWith('https://bots.example.com')) {
+      if (!url.startsWith('http://127.0.0.1:8787') && !url.startsWith('https://bots.example.com/')) {
         throw new TypeError(`unexpected fetch: ${url}`);
       }
       world.fetchUrls.push(url.split('?')[0]);
@@ -883,7 +883,7 @@ describe('CS-07 the handshake and the callback URL', () => {
     // A reply that is not the challenge the run sent proves nothing about the token the listener holds.
     world.options.host.fetch = async (input) => {
       const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
-      if (!url.startsWith('http://127.0.0.1:8787') && !url.startsWith('https://bots.example.com')) {
+      if (!url.startsWith('http://127.0.0.1:8787') && !url.startsWith('https://bots.example.com/')) {
         throw new TypeError(`unexpected fetch: ${url}`);
       }
       world.fetchUrls.push(url.split('?')[0]);
@@ -926,7 +926,7 @@ describe('CS-07 the handshake and the callback URL', () => {
     // The listener answers the challenge on loopback and the operator's own tunnel carries it on the public host.
     world.options.host.fetch = async (input) => {
       const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
-      if (!url.startsWith('http://127.0.0.1:8787') && !url.startsWith('https://bots.example.com')) {
+      if (!url.startsWith('http://127.0.0.1:8787') && !url.startsWith('https://bots.example.com/')) {
         throw new TypeError(`unexpected fetch: ${url}`);
       }
       world.fetchUrls.push(url.split('?')[0]);
@@ -957,11 +957,11 @@ describe('CS-07 the handshake and the callback URL', () => {
     // The listener answers on loopback while the tunnel is not up yet, so the first run stops at the handshake.
     world.options.host.fetch = async (input) => {
       const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
-      if (!url.startsWith('http://127.0.0.1:8787') && !url.startsWith('https://bots.example.com')) {
+      if (!url.startsWith('http://127.0.0.1:8787') && !url.startsWith('https://bots.example.com/')) {
         throw new TypeError(`unexpected fetch: ${url}`);
       }
       world.fetchUrls.push(url.split('?')[0]);
-      if (url.startsWith('https://bots.example.com')) return new Response('bad gateway', { status: 502 });
+      if (url.startsWith('https://bots.example.com/')) return new Response('bad gateway', { status: 502 });
       return new Response(new URL(url).searchParams.get('hub.challenge') ?? '', { status: 200 });
     };
 
@@ -973,7 +973,7 @@ describe('CS-07 the handshake and the callback URL', () => {
     world.fetchUrls.length = 0;
     world.options.host.fetch = async (input) => {
       const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
-      if (!url.startsWith('http://127.0.0.1:8787') && !url.startsWith('https://bots.example.com')) {
+      if (!url.startsWith('http://127.0.0.1:8787') && !url.startsWith('https://bots.example.com/')) {
         throw new TypeError(`unexpected fetch: ${url}`);
       }
       world.fetchUrls.push(url.split('?')[0]);
@@ -996,11 +996,11 @@ describe('CS-07 the handshake and the callback URL', () => {
     // The listener answers on loopback while the tunnel is not up yet, so the first run stops at the handshake.
     world.options.host.fetch = async (input) => {
       const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
-      if (!url.startsWith('http://127.0.0.1:8787') && !url.startsWith('https://bots.example.com')) {
+      if (!url.startsWith('http://127.0.0.1:8787') && !url.startsWith('https://bots.example.com/')) {
         throw new TypeError(`unexpected fetch: ${url}`);
       }
       world.fetchUrls.push(url.split('?')[0]);
-      if (url.startsWith('https://bots.example.com')) return new Response('bad gateway', { status: 502 });
+      if (url.startsWith('https://bots.example.com/')) return new Response('bad gateway', { status: 502 });
       return new Response(new URL(url).searchParams.get('hub.challenge') ?? '', { status: 200 });
     };
 
@@ -1017,7 +1017,7 @@ describe('CS-07 the handshake and the callback URL', () => {
     world.fetchUrls.length = 0;
     world.options.host.fetch = async (input) => {
       const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
-      if (!url.startsWith('http://127.0.0.1:8787') && !url.startsWith('https://bots.example.com')) {
+      if (!url.startsWith('http://127.0.0.1:8787') && !url.startsWith('https://bots.example.com/')) {
         throw new TypeError(`unexpected fetch: ${url}`);
       }
       world.fetchUrls.push(url.split('?')[0]);
@@ -1040,11 +1040,11 @@ describe('CS-07 the handshake and the callback URL', () => {
     // The listener answers on loopback while the tunnel is not up yet, so the first run stops at the handshake.
     world.options.host.fetch = async (input) => {
       const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
-      if (!url.startsWith('http://127.0.0.1:8787') && !url.startsWith('https://bots.example.com')) {
+      if (!url.startsWith('http://127.0.0.1:8787') && !url.startsWith('https://bots.example.com/')) {
         throw new TypeError(`unexpected fetch: ${url}`);
       }
       world.fetchUrls.push(url.split('?')[0]);
-      if (url.startsWith('https://bots.example.com')) return new Response('bad gateway', { status: 502 });
+      if (url.startsWith('https://bots.example.com/')) return new Response('bad gateway', { status: 502 });
       return new Response(new URL(url).searchParams.get('hub.challenge') ?? '', { status: 200 });
     };
 
@@ -1055,11 +1055,11 @@ describe('CS-07 the handshake and the callback URL', () => {
     // A rerun that names a new host keeps the installed job, so the check is what carries the new host into the record.
     world.options.host.fetch = async (input) => {
       const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
-      if (!url.startsWith('http://127.0.0.1:8787') && !url.startsWith('https://b.example.com')) {
+      if (!url.startsWith('http://127.0.0.1:8787') && !url.startsWith('https://b.example.com/')) {
         throw new TypeError(`unexpected fetch: ${url}`);
       }
       world.fetchUrls.push(url.split('?')[0]);
-      if (url.startsWith('https://b.example.com')) return new Response('bad gateway', { status: 502 });
+      if (url.startsWith('https://b.example.com/')) return new Response('bad gateway', { status: 502 });
       return new Response(new URL(url).searchParams.get('hub.challenge') ?? '', { status: 200 });
     };
 
@@ -1081,7 +1081,7 @@ describe('CS-07 the handshake and the callback URL', () => {
     world.fetchUrls.length = 0;
     world.options.host.fetch = async (input) => {
       const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
-      if (!url.startsWith('http://127.0.0.1:8787') && !url.startsWith('https://b.example.com')) {
+      if (!url.startsWith('http://127.0.0.1:8787') && !url.startsWith('https://b.example.com/')) {
         throw new TypeError(`unexpected fetch: ${url}`);
       }
       world.fetchUrls.push(url.split('?')[0]);
@@ -1451,11 +1451,11 @@ describe('CS-11 no secret outside the vault', () => {
     // The listener answers on loopback while the tunnel is not up yet, so the first run stops at the handshake.
     world.options.host.fetch = async (input) => {
       const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
-      if (!url.startsWith('http://127.0.0.1:8787') && !url.startsWith('https://bots.example.com')) {
+      if (!url.startsWith('http://127.0.0.1:8787') && !url.startsWith('https://bots.example.com/')) {
         throw new TypeError(`unexpected fetch: ${url}`);
       }
       world.fetchUrls.push(url.split('?')[0]);
-      if (url.startsWith('https://bots.example.com')) return new Response('bad gateway', { status: 502 });
+      if (url.startsWith('https://bots.example.com/')) return new Response('bad gateway', { status: 502 });
       return new Response(new URL(url).searchParams.get('hub.challenge') ?? '', { status: 200 });
     };
 

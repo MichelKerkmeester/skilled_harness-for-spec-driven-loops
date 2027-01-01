@@ -14,7 +14,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawn, spawnSync } = require('node:child_process');
-const { createHash } = require('node:crypto');
+const { createHash, randomBytes } = require('node:crypto');
 
 const { resolveOpencodeBinary } = require('./opencode-version.cjs');
 const {
@@ -5881,7 +5881,7 @@ async function main() {
       artifactDir: lineagesDir,
       gitToplevel: (dir) => containmentInternals.resolveGitToplevel(dir),
     });
-  const runId = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  const runId = `${Date.now()}-${randomBytes(3).toString('hex')}`;
   const parsedFanoutConfig = parseFanoutConfig(rawConfig);
   // CLI flag first, then the fan-out config value, then the schema default. Mutable
   // because a detected second writer latches this run into preserve for good.

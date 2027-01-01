@@ -187,7 +187,7 @@ describe('secret-literal detector', () => {
     expect(findSecretLiteral(JSON.stringify({ output: quoted }), new Map([['QUOTED', `${quoted}\nshort-tail`]]))).toEqual({ kind: 'key', name: 'QUOTED' });
     expect(findSecretLiteral(armored, known)).toEqual({ kind: 'key', name: 'ARMORED' });
     // No line of this value is looked for alone, so only its form with the other line ends can match here.
-    expect(findSecretLiteral(armored.replace('\n', '\r\n'), known)).toEqual({ kind: 'key', name: 'ARMORED' });
+    expect(findSecretLiteral(armored.replaceAll('\n', '\r\n'), known)).toEqual({ kind: 'key', name: 'ARMORED' });
   });
 
   it('lets an armor line and a line of one repeated character of a stored value of several lines pass', () => {

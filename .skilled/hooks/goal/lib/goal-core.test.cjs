@@ -998,6 +998,13 @@ test('appendGoalLog refuses to touch the durable slice and keeps the frontmatter
   assert.ok(after.includes('session_id: "SECRET-SESSION"'));
 });
 
+test('a log row can open or close no comment, in either closing form', () => {
+  const goalPath = writePacketGoal('specs/t/001-fixture', packetGoalDoc());
+  core.bindGoal({ packetPath: 'specs/t/001-fixture' }, opts());
+  core.appendGoalLog({ item: 'a<!--b', state: 'Done', evidence: 'c-->d--!>e' }, opts());
+  assert.ok(readFileSync(goalPath, 'utf8').includes('| a<! --b | Done | c-- >d-- !>e |'));
+});
+
 test('unbindGoal drops the pointer and the record renders from its stored copy again', () => {
   writePacketGoal('specs/t/001-fixture', packetGoalDoc());
   core.bindGoal({ packetPath: 'specs/t/001-fixture' }, opts());

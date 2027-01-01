@@ -120,6 +120,9 @@ export const DISCORD_INVALID_GUARD = 1_000;
 /** How long a socket this transport closed may take to report its close before the loop gives up on it and connects again. */
 export const DISCORD_CLOSE_WAIT_MS = 5_000;
 
+/** The longest wait between two heartbeats. A timer runs at once when its wait is too large, so an extreme value from the server would beat without a pause. */
+export const DISCORD_HEARTBEAT_MAX_MS = 300_000;
+
 /** How long the loop waits before it connects again, inside the one to five seconds Discord asks for after an invalid session. */
 export const DISCORD_RECONNECT_MS = 2_000;
 
@@ -1249,8 +1252,9 @@ export function createDiscordTransport(options: DiscordTransportOptions): Discor
         if (typeof payload.s === 'number') lastSequence = payload.s;
         switch (payload.op) {
           case 10: {
-            const interval = Number(asRecord(payload.d)?.heartbeat_interval);
-            if (Number.isFinite(interval) && interval > 0) schedule(interval, true);
+            const asked = Number(asRecord(payload.d)?.heartbeat_interval);
+            const interval = asked <= DISCORD_HEARTBEAT_MAX_MS ? asked : DISCORD_HEARTBEAT_MAX_MS;
+            if (Number.isFinite(asked) && asked > 0) schedule(interval, true);
             if (resume !== null) {
               // The replay starts after the kept sequence, so it begins with any event that failed, and each event it applies may be kept again.
               holdSequence = false;
