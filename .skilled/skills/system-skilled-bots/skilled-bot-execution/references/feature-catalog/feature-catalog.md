@@ -1,7 +1,7 @@
 ---
 title: "skilled-bot-execution: Feature Catalog"
 description: "Current-state inventory of the skilled-bot-execution mode: running a bot: the runner, the request queue, questions and answers, chat and channels, memory, skills, apps and the vault."
-version: 1.0.8.0
+version: 1.0.9.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -81,7 +81,7 @@ A bot runs headless through a deep-loop executor, with every rule in the runtime
 | Feature | What it does |
 |---|---|
 | [Bot conversations](features--conversations-and-memory.md#bot-conversations) | Sends each chat message to one bot as one run and keeps the exchange in one append-only conversation file per identity. |
-| [Bot identity and session titles](features--conversations-and-memory.md#bot-identity-and-session-titles) | Names each chat by its first message or an operator rename, gives a bot a unique alias and reads its AGENTS.md before every run. |
+| [Bot identity and session titles](features--conversations-and-memory.md#bot-identity-and-session-titles) | Names each chat by its first message or an operator rename, gives a bot an optional unique alias and reads an optional per-bot AGENTS.md before every run. |
 
 ---
 
@@ -97,7 +97,7 @@ A bot runs headless through a deep-loop executor, with every rule in the runtime
 
 | Feature | What it does |
 |---|---|
-| [Bot memory](features--conversations-and-memory.md#bot-memory) | Lets an operator record a fact once in a shared or per-bot file so every bot reads it and the write stays with the operator. |
+| [Bot memory](features--conversations-and-memory.md#bot-memory) | Lets an operator record a fact once in a shared file every bot reads or a per-bot file only that bot reads, and the write stays with the operator. |
 
 ---
 

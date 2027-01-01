@@ -8,7 +8,7 @@ trigger_phrases:
   - "elements"
 importance_tier: "normal"
 contextType: "general"
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # mcp-mobbin: Features
@@ -79,7 +79,7 @@ Research concrete UI patterns from real shipped apps: screen types, states and j
 - The confirmed callable `mobbin.mobbin_search_screens({ query, platform, limit? })` takes a natural-language `query` derived from the user's actual words.
 - `platform: "ios"|"web"` is required in practice. Infer it from context. Ask when unclear.
 - `limit` defaults to 5, with ~15 as ceiling guidance. Ask before widening materially.
-- It returns `screens: [{ index, id, app_name, mobbin_url, image_url, platform }]`, a `failed[]` list and inline images in the same order as the metadata. `index` correlates image to record.
+- The call returns `screens: [{ index, id, app_name, mobbin_url, image_url, platform }]`, a `failed[]` list and inline images in the same order as the metadata. `index` correlates image to record.
 
 The official operating sequence:
 

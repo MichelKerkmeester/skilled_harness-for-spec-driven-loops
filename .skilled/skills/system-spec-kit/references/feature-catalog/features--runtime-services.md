@@ -1,7 +1,7 @@
 ---
 title: "Spec Kit: Tooling and scripts, runtime services"
 description: "Feature catalog for the tooling and scripts category of the system-spec-kit skill."
-version: 1.6.10.0
+version: 1.6.11.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -57,7 +57,7 @@ trigger_phrases:
 
 ## CLI hook fallbacks and plugin bridges
 
-A prompt-time hook still gets a skill recommendation when the advisor daemon is down. The hook hands the prompt to a small CLI, and that CLI owns starting the daemon. Every 028 CLI workstream shipped these paired runtime integrations, because a CLI that no runtime calls does not close the transport-down incident class.
+When the advisor daemon is down, a prompt-time hook gets a degraded local answer or fails open. It never blocks the prompt. The hook hands the prompt to a small CLI, and that CLI owns starting the daemon. Every 028 CLI workstream shipped these paired runtime integrations, because a CLI that no runtime calls does not close the transport-down incident class.
 
 ### How it works
 

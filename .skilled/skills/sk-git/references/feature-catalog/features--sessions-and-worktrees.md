@@ -1,7 +1,7 @@
 ---
 title: "sk-git: Sessions and worktrees"
 description: "Feature catalog for session lifecycle and worktree naming."
-version: 1.1.8.0
+version: 1.1.9.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -363,7 +363,7 @@ Use this to give every AI-created branch one numbered shape, so the Git-UI branc
 
 #### Validators as a shared contract
 
-- `validate-slug`, `validate-nnn`, `validate-branch`, `validate-pair` and `validate-backup` expose the same predicates the allocator uses internally (`is_valid_slug`, `is_valid_nnn`, `is_valid_branch`, `is_valid_pair`, `is_wrapper_branch`, `is_backup_branch` and `is_remote_push_allowlisted`) as CLI-callable checks.
+- `validate-slug`, `validate-nnn`, `validate-branch`, `validate-pair` and `validate-backup` expose the same predicates the allocator uses internally (`is_valid_slug`, `is_valid_nnn`, `is_valid_branch`, `is_valid_pair` and `is_backup_branch`) as CLI-callable checks. `validate-remote-allowlist` exposes `is_remote_push_allowlisted` the same way.
 - The pre-push naming hook sources this same script rather than reimplementing the grammar, so the enforcement gate and the creation path can never drift out of agreement.
 
 ### Source

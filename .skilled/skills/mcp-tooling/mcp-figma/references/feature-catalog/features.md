@@ -1,7 +1,7 @@
 ---
 title: "mcp-figma: Render and create"
 description: "Feature catalog for the render and create category of the mcp-figma skill."
-version: 1.0.3.0
+version: 1.0.4.0
 importance_tier: "important"
 contextType: "general"
 trigger_phrases:
@@ -225,7 +225,6 @@ Use this to manage Figma variables and collections, bind `var:name` references a
 
 - `figma-ds-cli var create <name> -c collection -t type [-v value]` creates a variable. Collection and type are required. `-t` is one of `COLOR`, `FLOAT`, `STRING` or `BOOLEAN`. The initial value is optional.
 - `figma-ds-cli var create-batch <json> -c collection` creates many at once.
-- `figma-ds-cli var set|rename <name> ...` sets a variable value or renames it.
 - `figma-ds-cli var visualize` renders a token visualization.
 - `figma-ds-cli use|theme <name> [--dry-run]` applies a collection or theme. All of these are MUTATING. The `--dry-run` form of use/theme is a read-only preview.
 

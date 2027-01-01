@@ -2,7 +2,7 @@
 title: "mcp-tooling: Feature Catalog"
 description: "Current-state inventory for the mcp-tooling hub, covering five workflow-vs-transport modes, metadata routing, generated leaf resources, and the conditional compiled-routing front door."
 last_updated: "2026-09-20"
-version: 1.2.9.0
+version: 1.2.10.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -45,7 +45,7 @@ The mcp-tooling hub picks the packet that fits a request and hands the request o
 
 | Feature | What it does |
 |---|---|
-| [Conditional Compiled Front Door And Legacy Fallback](features.md#conditional-compiled-front-door-and-legacy-fallback) | Serves a compiled routing decision only when the runtime flag and a fresh activation manifest allow it, and falls back to registry routing otherwise. |
+| [Conditional Compiled Front Door And Legacy Fallback](features.md#conditional-compiled-front-door-and-legacy-fallback) | Serves a compiled routing decision only when the runtime flag and a promoted, fresh activation manifest allow it, and falls back to registry routing otherwise. |
 
 ---
 

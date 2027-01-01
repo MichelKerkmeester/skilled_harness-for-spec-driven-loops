@@ -1,7 +1,7 @@
 ---
 title: "deep-review: Feature Catalog"
 description: "Unified reference combining the complete feature inventory and current-reality reference for the deep-review review-loop system."
-version: 1.11.19.0
+version: 1.11.20.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -34,7 +34,7 @@ deep-review runs an iterative review loop that audits a target across correctnes
 | [Synthesis](features--run-flow.md#synthesis) | Compiles iteration output into the final review report, verdict and terminal state. |
 | [Memory save](features--run-flow.md#memory-save) | Preserves the completed review context for future recovery outside the verdict path. |
 | [Resource map emission](features--depth-and-convergence.md#resource-map-emission) | Writes a resource map when the review converges, grouped by category with per-file P0, P1 and P2 counts, and lets you opt out per run. |
-| [Resource Map Coverage Gate](features--depth-and-convergence.md#resource-map-coverage-gate) | Adds a report section that shows which artifacts from the spec resource map the review touched and which it left untouched. |
+| [Resource Map Coverage Gate](features--depth-and-convergence.md#resource-map-coverage-gate) | Adds a conditional report section showing which spec resource map artifacts the review touched and which it left untouched. |
 | [Executor selection contract](features--run-flow.md#executor-selection-contract) | Chooses the executor for each iteration and rejects unsupported flags before dispatch. |
 | [Fan-out loop dispatch](features--run-flow.md#fan-out-loop-dispatch) | Runs one review across several CLI lineages and merges their findings into one verdict. |
 | [Completed-run extension (--extend)](features--run-flow.md#completed-run-extension---extend) | Adds N iterations to a completed run under --extend=N and keeps its session and generation. |

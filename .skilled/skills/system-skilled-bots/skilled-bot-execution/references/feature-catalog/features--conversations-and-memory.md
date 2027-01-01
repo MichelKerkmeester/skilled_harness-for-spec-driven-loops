@@ -1,7 +1,7 @@
 ---
 title: "skilled-bot-execution: Conversations and memory"
 description: "Feature catalog for conversations and memory."
-version: 1.0.20.0
+version: 1.0.21.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -249,7 +249,7 @@ Give each chat session a name you can tell apart, address a bot by a short alias
 
 ## Bot memory
 
-A bot that starts every run with no history asks the same question again. Record a fact once and every later run reads it. The operator edits the memory files by hand and a bot never writes its own memory.
+A bot that starts every run with no history asks the same question again. Record a fact once in the shared file every bot reads or in a per-bot file only that bot reads. The operator edits the memory files by hand and a bot never writes its own memory.
 
 **Example:** `bots remember "The release notes ship on Friday."`
 

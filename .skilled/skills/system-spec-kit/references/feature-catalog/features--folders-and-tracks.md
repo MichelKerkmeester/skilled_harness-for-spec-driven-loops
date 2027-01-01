@@ -1,7 +1,7 @@
 ---
 title: "Spec Kit: Tooling and scripts, folders and tracks"
 description: "Feature catalog for the tooling and scripts category of the system-spec-kit skill."
-version: 2.0.13.0
+version: 2.0.14.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -118,7 +118,7 @@ Use this when a session names a packet without a path. It gives the bare name on
 
 ## Spec-folder detection and description metadata
 
-The save workflow uses this script surface to decide which spec folder a session belongs to. It validates that choice against the conversation content, prepares the target spec-doc record directory and maintains the per-folder `description.json` metadata used elsewhere in the system. The slice combines interactive and deterministic folder selection, content-alignment safety checks, path-safety enforcement and the CLI that generates or refreshes per-folder `description.json` metadata.
+The save workflow uses this script surface to decide which spec folder a session belongs to. It validates that choice against the conversation content, prepares the target spec-doc record directory and maintains the per-folder `description.json` metadata used elsewhere in the system. The audited slice combines interactive and deterministic folder selection, content-alignment safety checks, path-safety enforcement and the CLI that generates or refreshes per-folder `description.json` metadata.
 
 ### How it works
 
@@ -201,10 +201,11 @@ This is the AI-rule layer of the literal-naming discipline that complements the 
 
 This is the script-level half of the literal-naming discipline. When an operator scaffolds phase children without literal names, `create.sh` leaves a visible placeholder instead of a generic name, so generic `phase-N` names never reach the spec tree.
 
-**Example:** `create.sh "task" --phase --phases N`
+**Example:** `create.sh "Validate Test" --phase --level 2 --phases 2`
 
 ### How it works
 
+- When an operator runs `create.sh "task" --phase --phases N` without `--phase-names`, every generated child folder ends with the literal token `PROVIDE-DESCRIPTIVE-SLUG`.
 - The fallback path lives entirely inside `runtime/cli/spec/create.sh`. When `--phase` is active and `--phase-names` is absent or under-supplied, the script synthesizes a child slug of the form `phase-${N}-PROVIDE-DESCRIPTIVE-SLUG`.
 - It writes one `[speckit] Warning:` line per child to stderr: `[speckit] Warning: Falling back to generic phase name 'phase-N-PROVIDE-DESCRIPTIVE-SLUG'. Provide --phase-names with literal slugs.`
 - The validation phase scaffolded by the script also seeds an initial `001-validation-phase-PROVIDE-DESCRIPTIVE-SLUG` child for the validation track.
@@ -231,7 +232,7 @@ This is the script-level half of the literal-naming discipline. When an operator
 
 ## Spec packet relocation
 
-Use `relocate.mjs` to move, renumber or re-parent a spec packet when a track is regrouped into sub-tracks. A packet's path is written in many places, so a folder moved by hand leaves most of them naming the old place. The tool owns the order of operations, drives the writer that already owns each store and is the tool `archive.sh` calls when a restored packet needs a new number.
+Use `relocate.mjs` to move, renumber or re-parent a spec packet, for example to regroup a track into sub-tracks. A packet's path is written in many places, so a folder moved by hand leaves most of them naming the old place. The tool owns the order of operations, drives the writer that already owns each store and is the tool `archive.sh` calls when a restored packet needs a new number.
 
 ### How it works
 

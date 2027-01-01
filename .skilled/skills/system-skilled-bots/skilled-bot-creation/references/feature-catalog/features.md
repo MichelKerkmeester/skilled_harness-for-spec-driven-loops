@@ -1,7 +1,7 @@
 ---
 title: "skilled-bot-creation: Definition"
 description: "Feature catalog for the definition category of the skilled-bot-creation skill."
-version: 1.0.10.0
+version: 1.0.11.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -305,7 +305,7 @@ The software factory has its own queue bots: `factory-ticket`, `factory-review`,
 
 ## Acceptance stub
 
-Use this to state what one run of a bot should produce. The stub is the author's own words about a good run. It sits at `bots/<id>/acceptance.json`, next to the `BOT.md`. Only `bots run <id> --acceptance` turns it into a run. That happens only when an operator names that verb. The checker reads the same file and says whether it reads, so a broken stub fails before anyone asks for a run.
+Use this to state what one run of a bot should produce. The stub is the author's own words about a good run. It sits at `bots/<id>/acceptance.json`, an optional file next to the `BOT.md`. Only `bots run <id> --acceptance` turns it into a run. That happens only when an operator names that verb. The checker reads the same file and says whether it reads, so a broken stub fails before anyone asks for a run.
 
 ### How it works
 

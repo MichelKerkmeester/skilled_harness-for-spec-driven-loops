@@ -1,7 +1,7 @@
 ---
 title: "system-skilled-bots: Software factory"
 description: "Takes tickets and pull requests of one GitHub repository, runs one bot at a time in a factory clone and publishes what a second program has checked as a pull request."
-version: 1.0.7.0
+version: 1.0.8.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -83,7 +83,7 @@ The host code asks no model. A bot edits code and ends its run. The factory then
 - Inside a bot run, setup is refused.
 - A factory bot gets no token and no secret.
 - Factory commits are unsigned and a person merges.
-- The parity commands start no bot and write no pull request.
+- The parity commands with `--branch` start no bot and write no pull request.
 - `factory-standards` has no network, so it compares a rule only with this repository and never with practice outside the repository.
 - Only a creator in `allowedAuthors` may start a full design check.
 - A full design check never changes the status or the tag.

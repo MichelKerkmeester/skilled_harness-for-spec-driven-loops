@@ -1,7 +1,7 @@
 ---
 title: "mcp-notion: Users comments and gap fills"
 description: "Feature catalog for users (3 tools), comments (2 tools) and API-gap fills (5 direct-API capabilities)."
-version: 0.1.3.0
+version: 0.1.4.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -183,7 +183,7 @@ Use this to add a comment to a Notion page or to reply inside an existing discus
 
 ## Retrieve comments
 
-Use this when you need the comments on a Notion page or block.
+Use this when you need the unresolved comments on a Notion page or block.
 
 **Example:** `notion["notion_list-comments"]`
 

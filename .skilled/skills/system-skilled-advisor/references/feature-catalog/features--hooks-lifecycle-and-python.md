@@ -1,7 +1,7 @@
 ---
 title: "Skill Advisor: Hooks lifecycle and Python"
 description: "Feature catalog for hooks and plugin, lifecycle routing and Python compat."
-version: 1.0.8.0
+version: 1.0.9.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -76,7 +76,7 @@ See skill recommendations inside Claude Code when you send a prompt. The hook an
 - When no skill matched the line is `Advisor: no skill matched.` When the prompt gate skips the prompt the line is `Advisor: prompt skipped.`
 - The `/doctor:setup` hint appears on no-match and outage lines when prompts use set up, set-up or setup wording, install or reinstall wording including installation and installer, or configure or configuration wording.
 - The hint also appears when `check` is followed within three words by environment, env, config, hooks, tools, tooling, toolchain or skilled.
-- The no-match line ends with `For setup or health checks, run /doctor:setup.` The outage line places `for setup or health checks, run /doctor:setup;` before `route by hand`, so the command stays last.
+- The no-match line ends with ` For setup or health checks, run /doctor:setup.` The outage line places `for setup or health checks, run /doctor:setup;` before `route by hand`, so the command stays last.
 - Directive-lifecycle dedup treats that fallback like a brief. In a known, confirmed session the first no-route turn gets the whole text and later turns get the status line alone.
 - Unknown sessions, the dedup kill switch and thrown errors still get the whole text.
 
@@ -95,8 +95,7 @@ See skill recommendations inside Claude Code when you send a prompt. The hook an
 
 ### Limits
 
-- On an unhandled crash the hook emits the timeout fallback, or the skipped fallback for an already skipped prompt.
-- It returns `{}` when the prompt string is missing, the prompt holds nothing but host-written blocks or fallback delivery fails.
+- On an unhandled crash the hook emits the timeout fallback, or the skipped fallback for an already skipped prompt. It returns `{}` instead when the prompt string is missing, the prompt holds nothing but host-written blocks or fallback delivery fails.
 - Raw prompts never appear in diagnostics.
 
 ### Source

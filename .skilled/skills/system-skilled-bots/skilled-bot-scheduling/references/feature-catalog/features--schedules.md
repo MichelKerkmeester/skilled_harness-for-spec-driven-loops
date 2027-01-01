@@ -1,7 +1,7 @@
 ---
 title: "skilled-bot-scheduling: Scheduling"
 description: "Feature catalog for the scheduling category of the skilled-bot-scheduling skill."
-version: 1.0.27.0
+version: 1.0.28.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -31,7 +31,7 @@ trigger_phrases:
 
 ## Cron translation
 
-Use this to put a bot on a calendar trigger. The translateCron function reads the cron expression in the BOT.md and either produces the exact launchd dictionaries or refuses with a named invariant id.
+Use this to put a bot on a calendar trigger. The translateCron function turns a cron expression into launchd calendar dictionaries that fire exactly as cron would, or refuses it with a named invariant id.
 
 **Example:** `0 9 * * 1-5`
 
@@ -61,7 +61,7 @@ The rule is one constant in the translator, and setting it back to refuse restor
 
 `@reboot`, power macros, malformed fields and day-field combinations launchd would read differently are refused by id.
 
-A schedule that restricts only one day field, such as weekdays, is emitted with that key alone, as a live fire log confirmed launchd fires it only on matching days.
+A schedule that restricts only one day field, such as weekdays, is emitted with that key alone, and a live fire log confirmed the lone `Weekday` case.
 
 ### Limits
 
@@ -128,7 +128,7 @@ A label carries the repository identity, the bot id and the schedule index under
 
 The id `drain` is reserved for the one queue-drain job per identity, which watches the request inbox, throttles its fires and backs off after repeated failures.
 
-The id `listen:<channel>` is one channel's kept-alive listener job, which runs `bots channel listen <channel>` for any network channel (every `CHANNEL_NAMES` entry except `terminal`. `listen:imessage` installs only under launchd, never systemd) under the label `com.skilled.bots.<identity key>.listen-<channel>`.
+The id `listen:<channel>` is one channel's kept-alive listener job, which runs `bots channel listen <channel>` for any network channel (every `CHANNEL_NAMES` entry except `terminal`, while `listen:imessage` installs only under launchd, never systemd) under the label `com.skilled.bots.<identity key>.listen-<channel>`.
 
 Its job carries `RunAtLoad` and `KeepAlive` set to `{ SuccessfulExit: false }`, and a 60-second restart throttle, so a listener that exits at once is relaunched at most once a minute and one that dies survives a crash and a reboot.
 
@@ -194,7 +194,7 @@ It runs `bots intake listen <provider>` under the label `com.skilled.bots.<ident
 
 It holds no secret value.
 
-Its job passes `--port`, else 47800, and a port another installed intake job holds, or one of the hub's own service jobs binds, such as the Signal daemon's, is refused `intake-port-taken`.
+Its job passes `--port`, the port its install named with `--port`, else the one its record holds, else 47800, and a port another installed intake job in the same state root holds, or one of the hub's own service jobs binds, such as the Signal daemon's or the credential gateway's, is refused `intake-port-taken`.
 
 A provider the intake does not serve is refused `intake-provider-invalid`.
 
@@ -437,7 +437,7 @@ It also refuses when a needed program is missing.
 
 The timer checks that the new version runs, the host is healthy and the heartbeat moves.
 
-When 600 seconds of watch end without all three, it puts the old image and the old checkout back and writes a report.
+When 600 seconds of watch end without all three, the check puts the old image and the old checkout back and writes a report.
 
 State data is never put back by itself.
 
@@ -515,7 +515,7 @@ Use this to stop a bot's runs without touching its checkout.
 ### How it works
 
 - A bot run may write its checkout, so a stop kept there could be cleared by the run it is meant to stop.
-- The switches live outside every checkout, one file per bot and kind, and the schedule mode sets and clears them.
+- The switches live under the user-level state root, outside every checkout, one file per bot and kind, and the schedule mode sets and clears them.
 
 `bots disable <id>` stops every run of a bot until `bots enable <id>`, and for an installed schedule it also holds the launchd job.
 

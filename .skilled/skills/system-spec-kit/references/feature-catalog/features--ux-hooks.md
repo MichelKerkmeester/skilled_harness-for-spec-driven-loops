@@ -1,7 +1,7 @@
 ---
 title: "Spec Kit: UX hooks"
 description: "Feature catalog for the UX hooks category of the system-spec-kit skill."
-version: 1.9.3.0
+version: 1.9.4.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -188,7 +188,7 @@ Use this to give an OpenCode session a completion objective that lasts across tu
 - `/goal-opencode bind <packet-path>` makes a packet's `goal.md` the directive.
 - `/goal-opencode set <objective>` sets a text goal.
 - The block is rendered from the packet file when bound. Frontmatter is never included and the packet's completion criteria ride as their own `criteria:` lines in both the full and compact block.
-- It exposes tool-backed status, history, doctor/health, resume, resent, packet read and mutation operations.
+- The plugin exposes tool-backed status, history, doctor/health, resume, resent, packet read and mutation operations.
 - `.opencode/plugins/opencode-goal.js` is auto-loaded by OpenCode. It registers:
   - `experimental.chat.system.transform` appends `[active_goal:<goalId>]` when the session has an active goal.
   - `event` restores goals, records message activity, tracks prompt blockers, verifies on idle and gates continuation.

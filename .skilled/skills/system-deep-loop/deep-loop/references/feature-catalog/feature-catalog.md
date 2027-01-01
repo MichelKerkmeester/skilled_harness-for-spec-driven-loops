@@ -2,7 +2,7 @@
 title: "deep-loop: Feature Catalog"
 description: "Unified reference combining the complete feature inventory and current-reality reference for the deep-loop system."
 last_updated: "2026-12-24"
-version: 1.0.13.0
+version: 1.0.14.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -60,7 +60,7 @@ deep-loop runs a bounded work loop in the spec packet that owns the work. An ope
 | [Check command](features--runner-contract-and-recovery.md#check-command) | Validates goal.md, loop.md, the verify commands and the protected paths before work starts and refuses a broken contract or state log. |
 | [Next command](features--runner-items.md#next-command) | Shows which loop items are ready to dispatch now, with the current round and the stop value. |
 | [Start command](features--runner-items.md#start-command) | Marks a ready item as in flight before its executor is dispatched. |
-| [Record command](features--runner-items.md#record-command) | Runs an item's verify itself and appends the observed result to the state log, after baseline, repair and stop guards. |
+| [Record command](features--runner-items.md#record-command) | Appends an item's result to the state log after baseline, repair and stop guards, running the verify itself only with `--run`. |
 | [Status command](features--runner-items.md#status-command) | Reports loop progress, open items, findings and the stop reason. |
 | [Rollback command](features--runner-contract-and-recovery.md#rollback-command) | Appends one rollback row that supersedes a verified work row or a passed final row. |
 | [Rebind command](features--runner-contract-and-recovery.md#rebind-command) | Records the operator's approval of an edited contract or a moved packet so the existing state log stays usable. |
@@ -75,7 +75,7 @@ deep-loop runs a bounded work loop in the spec packet that owns the work. An ope
 |---|---|
 | [Single-writer rule](features--safety-guards.md#single-writer-rule) | Keeps one mutating writer active per worktree during dispatch. |
 | [Verified record guard](features--safety-guards.md#verified-record-guard) | Allows a verified row only after the runner observed the verify pass itself, plus a failed baseline or reasoned skip for mutating items. |
-| [Verify review gate](features--safety-guards.md#verify-review-gate) | Requires a passing second-executor review of every mutating verify before an :auto pin or a verify swap. |
+| [Verify review gate](features--safety-guards.md#verify-review-gate) | Requires a passing second-executor review of every mutating verify before an :auto pin or a verify swap, unless `--no-review` skips the review for the pin. |
 | [Protected files guard](features--safety-guards.md#protected-files-guard) | Hashes declared project files into the approved contract and refuses stateful runner commands after a protected file changes. |
 | [Noisy verify trials guard](features--safety-guards.md#noisy-verify-trials-guard) | Grades a noisy mutating item over 4 to 20 runs and verifies the record only when it clears the baseline's Wilson interval. |
 | [Isolated workspace guard](features--safety-guards.md#isolated-workspace-guard) | Runs a mutating item in a throwaway copy and applies its diff to the live tree only after a pass on an unchanged tree. |

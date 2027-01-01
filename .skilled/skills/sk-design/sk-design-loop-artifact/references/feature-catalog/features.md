@@ -190,7 +190,6 @@ Use show to turn a packet into one self-contained page. The page carries its dat
 - It prints the page, its title, the live address, the state counts and one next step.
 - `show --packet <dir>` turns the packet's records and notes into one self-contained HTML page. The page carries its data inline and renders without any network request. Five views stand on it: Overview, Board, List, Graph and Decisions, with the router between them.
 - `--out` puts the page in another folder and changes nothing in the packet.
-- `--out` keeps page, notes and address in another folder and changes nothing in the packet.
 - Without `--out` the typed command is the yes: a packet without an answer, or with a stored `none`, becomes `live`, and a stored `local` stays local, and the page stands in the folder that owns the board.
 - With `--out <dir>` the one page stands in that folder as `board.html` and nothing in the packet changes.
 - A problem is one line `problem: <what>; <repair>` and the exit code is 1.
@@ -284,7 +283,7 @@ Use this to know where the built pages stand and why the board's files stay out 
 
 - Every built page has a fixed name in the folder that owns the board, so any runtime finds it beside the spec. The board's own files stay out of git through ignore lines the store adds.
 - The guard names the local page `board.html` and the page to put online `board-live.html`.
-- Older versions wrote `board--<key>--*.html` into the `specs` folder. A build or a `none` removes those that carry the mark of this board.
+- Older versions wrote `board--<key>--overview.html` and `board--<key>--live.html` into the `specs` folder. A build or a `none` removes those that carry the mark of this board.
 - `set` and every build add the ignore lines to the shared git exclude file: the two pages, their temporary files, the notes file and the lock folder. The lines stand once, so a second `set` adds nothing. The lock folder `board.lock` beside the answer file serializes the commands that read and then write.
 
 ### Source

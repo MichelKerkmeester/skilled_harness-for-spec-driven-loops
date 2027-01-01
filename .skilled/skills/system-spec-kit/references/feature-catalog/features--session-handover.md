@@ -1,7 +1,7 @@
 ---
 title: "Spec Kit: Context preservation"
 description: "Feature catalog for the context preservation category of the system-spec-kit skill."
-version: 1.0.56.0
+version: 1.0.57.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -124,6 +124,7 @@ Use this when a session runs near its context limit. The session writes a struct
 - Pi extension-selection flags ride in from the launch line.
 - The sender's latest model and effort replace the launch values for the next hop. Prepare reads them from the Claude session log, the Codex rollout or the OpenCode database.
 - The Pi extension hands in the model, provider and thinking level when it arms.
+- A level outside the runtime's list or a malformed model id is dropped with a warning.
 - The wrapper applies the same value check to model, name, Pi extension and Pi provider options.
 - Relative Pi extension paths are resolved against the wrapper's starting directory.
 - Claude and Pi are the only runtimes with a launch-time name flag.
@@ -155,6 +156,8 @@ Use this when a session runs near its context limit. The session writes a struct
 - Its automatic hop also needs the runtime folders `.claude`, `.codex`, `.opencode`, `.pi` and `.vibe` linked or registered, because each runtime reads its hooks from the project it starts in.
 - A sourced shell shim starts every interactive runtime launch under the wrapper, including in a repository that links `.skilled` from the sourced checkout.
 - It runs only a wrapper inside the sourced checkout, a linked worktree registered to it or a checkout listed in `SKILLED_LOOP_TRUSTED_CHECKOUTS`.
+- Subcommands, print and one-shot modes, version, help and OpenCode's `--completions` run the binary directly.
+- Claude `attach` and OpenCode `mini` open a session but run the binary directly too, because a hop rebuilds the root command and cannot return to either.
 - Each runtime's list is copied by hand from its own `--help`.
 - OpenCode's list matches 2.6.7, which reads any other first word, such as the v1 names `providers`, `agent`, `attach` and `web`, as a directory to open a session in, so those words stay wrapped.
 - Codex `resume` and `fork` stay wrapped because they open a session.
@@ -272,10 +275,7 @@ Use this when a session runs near its context limit. The session writes a struct
 - While the loop is off for a runtime, no adapter nudges and `/speckit:handoff` refuses.
 - With no environment value, no `autoCompactWindow` and no `[1m]` marker the window is unknown, so the nudge is skipped and the hook log records `context-nudge-skipped` with `reason=window-unknown`.
 - Any other child program is not detected by the shell-child check.
-- Subcommands, print and one-shot modes, version, help and OpenCode's `--completions` run the binary directly.
-- Claude `attach` and OpenCode `mini` open a session but run the binary directly too, because a hop rebuilds the root command and cannot return to either.
 - An unknown option followed by a bare word declines the hop with a warning.
-- A level outside the runtime's list or a malformed model id is dropped with a warning.
 - The wrapper leaves a value equal to `--` or starting with `-` in the first launch's arguments and does not carry it into later hops.
 - The receiving runtime never runs prepare on an already claimed note.
 - Pi has no sub-agent tool.

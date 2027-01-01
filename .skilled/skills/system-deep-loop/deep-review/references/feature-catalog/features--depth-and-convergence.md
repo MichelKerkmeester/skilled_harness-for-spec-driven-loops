@@ -1,7 +1,7 @@
 ---
 title: "deep-review: Loop lifecycle, depth and convergence"
 description: "Feature catalog for the loop lifecycle category of the deep-review skill."
-version: 1.11.6.0
+version: 1.11.7.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -259,7 +259,7 @@ This keeps a young review run going when the convergence check wants to stop it.
 
 ## Expansive depth mode (--depth-mode=expansive)
 
-Use this when one review target is too wide for a single pass. It splits the target into sub-target nodes and keeps the review going until every node is closed.
+`--depth-mode=expansive` is opt-in. It seeds depth-one sub-target nodes from the review target and holds a review stop while nodes stay open.
 
 ### How it works
 

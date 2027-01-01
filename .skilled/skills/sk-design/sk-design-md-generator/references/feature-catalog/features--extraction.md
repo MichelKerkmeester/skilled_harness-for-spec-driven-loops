@@ -1,7 +1,7 @@
 ---
 title: "md-generator: Extraction"
 description: "Feature catalog for feature extractors and interaction capture."
-version: 1.0.3.0
+version: 1.0.4.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -26,7 +26,7 @@ trigger_phrases:
 
 ## Feature extractors
 
-Use this to understand the six detectors that run during extraction. Each detector measures one part of the design system and writes the result into the token output.
+Use this to understand the six detectors that run during extraction. Each detector measures one part of the design system and writes the result into the extraction output.
 
 ### How it works
 

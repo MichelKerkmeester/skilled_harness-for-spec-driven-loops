@@ -1,7 +1,7 @@
 ---
 title: "mcp-chrome-devtools: CLI features"
 description: "Feature catalog for CLI bdg lifecycle, protocol discovery, DOM and screenshot, console and network, automation and performance and recovery and troubleshooting."
-version: 1.0.5.0
+version: 1.0.6.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -722,7 +722,7 @@ No test.
 
 ## Missing browser
 
-Start a session when no Chrome, Chromium or Edge browser is resolvable. The failure is clear and the fix is `CHROME_PATH`.
+`bdg <url>` fails when no Chrome, Chromium or Edge browser is resolvable. The failure is clear and the fix is `CHROME_PATH`.
 
 ### How it works
 

@@ -1,7 +1,7 @@
 ---
 title: "deep-research: Feature Catalog"
 description: "Unified reference combining the complete feature inventory and current-reality reference for the deep-research autonomous research loop."
-version: 1.14.22.0
+version: 1.14.23.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -52,7 +52,7 @@ deep-research runs an autonomous research loop that investigates a topic over ma
 | [Question conflict ownership](features--state-and-output.md#question-conflict-ownership) | Makes the registry the question owner and records inbox disagreements as explicit conflict events with operator decisions. |
 | [Rejected-pattern cache](features--state-and-output.md#rejected-pattern-cache) | Keeps rejected candidates in a bounded cache so they stay out of next-focus and recovery selection until removed or reset. |
 | [Ideas backlog lifecycle](features--state-and-output.md#ideas-backlog-lifecycle) | Promotes recurring leaf-agent ideas through a reducer-owned observation threshold and ranking rules. |
-| [Dashboard sparkline trend](features--state-and-output.md#dashboard-sparkline-trend) | Renders novelty and score history as dashboard sparklines and emits an advisory event when the recent trend is flat. |
+| [Dashboard sparkline trend](features--state-and-output.md#dashboard-sparkline-trend) | Renders novelty and score history as dashboard sparklines and can emit an advisory event when the recent trend is flat for the configured window. |
 | [Next Focus free-text guard](features--state-and-output.md#next-focus-free-text-guard) | Derives the next focus from open questions and the latest leaf so answered questions and status free text cannot hijack it. |
 | [Findings gate and focusAlignment read leaf fields](features--state-and-output.md#findings-gate-and-focusalignment-read-leaf-fields) | Judges what each leaf wrote, failing unenumerated findings and holding runs that answer outside their key questions. |
 

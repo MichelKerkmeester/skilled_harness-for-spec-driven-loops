@@ -1,7 +1,7 @@
 ---
 title: "system-skilled-bots: Terminal screen"
 description: "Feature catalog for the terminal screen category of the system-skilled-bots skill."
-version: 1.1.22.0
+version: 1.1.23.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -43,7 +43,7 @@ Use this to see what every bot is doing and to answer a question a bot parked, a
 - `--bell` posts one notification, or rings the bell, for each waiting item no earlier notice named, naming its bot and question. `--bell-failed` posts one for each failed run as well.
 - The verb returns the binary's own exit code, 128 plus the signal number when a signal ended it and 1 when the binary did not start.
 - The binary exits 0 on a normal quit, 1 on a lost thread or a terminal error, 2 on an argv it cannot parse, 128 plus the signal number on a signal and 129 when a terminal closes without a signal.
-- It runs before the runtime loads, so a screen that cannot start never depends on the modules a run needs.
+- The verb runs before the runtime loads, so a screen that cannot start never depends on the modules a run needs.
 - `payload-contract.vitest.ts` holds the chat transcript, the conversation list and the inbox with grants to a frozen shape per payload contract, printed from a real CLI. A shape change fails until the shape file is updated, and a crate sample that holds a key the runtime no longer prints fails at once.
 
 #### What the screen reads
@@ -137,7 +137,7 @@ Use this to see what every bot is doing and to answer a question a bot parked, a
 - `Enter` asks once, as `Pause digest?  Its schedule stops until you resume it` with the real command under it, and a second `Enter` runs the verb.
 - It also lists the health and settings entries, `ask`, `permissions`, `no questions`, `take back` and `run detail`, `expired` and the shown bot's named conversations.
 - One `answer` entry per waiting item lands on its question without sending. `print` and the keys of the context it opened from are listed too.
-- From the list or on the page it rides in a list under the input, with at most five rows around the picked one. The picked row starts with `→` and draws in the picked weight.
+- On a conversation page it rides in a list under the input, with at most five rows around the picked one. The picked row starts with `→` and draws in the picked weight.
 - A quiet row beneath the entries reads `(1/<n>)` while more commands match than the list shows.
 - On a screen with no composer, or while the bots list is open, the menu docks in its panel with the `Commands` title and its `1 of <n>` count.
 - Its filter ranks matches by word start, then inside a word, then the first letters of a name's words, so `nq` finds `Ctrl+N Next question`.

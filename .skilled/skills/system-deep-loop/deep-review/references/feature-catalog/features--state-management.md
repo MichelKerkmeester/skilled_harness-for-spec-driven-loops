@@ -1,7 +1,7 @@
 ---
 title: "deep-review: State management"
 description: "Feature catalog for the state management category of the deep-review skill."
-version: 1.11.4.0
+version: 1.11.5.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -66,7 +66,7 @@ Read this log to see what the review did, in the order it did it. `deep-review-s
 - The log is append-only. It starts with a config record, then appends one record per iteration.
 - Required fields cover focus, dimensions, files reviewed, findings counts, severity-weighted `newFindingsRatio`, session lineage and timing.
 - Optional fields add traceability checks, graph events, coverage, ruled-out directions and convergence signals.
-- The same file persists first-class lifecycle events: `blocked_stop`, `graph_convergence`, `userPaused`, `stuckRecovery` and `synthesis_complete`.
+- The same file persists first-class lifecycle events such as `blocked_stop`, `graph_convergence`, `userPaused`, `stuckRecovery` and `synthesis_complete`.
 - The loop recomputes decisions from stored state, so this contract is load-bearing for convergence replay, dashboard refreshes and restart-safe reducer output.
 
 ### Source
@@ -322,7 +322,7 @@ Read this event to see why the loop did or did not stop. It is a first-class `de
 
 ## Pause sentinel
 
-Use this file to hold an autonomous review loop between iterations so you can inspect state without killing the process or losing prior state. The loop halts and emits a normalized `userPaused` event. In autonomous mode the sentinel is the only graceful intervention short of terminating the run.
+Use this file to hold an autonomous review loop at any time between iterations so you can inspect state without killing the process or losing prior state. The loop halts and emits a normalized `userPaused` event. In autonomous mode the sentinel is the only graceful intervention short of terminating the run.
 
 **Example:** `touch {artifact_dir}/.deep-review-pause`
 
@@ -331,8 +331,8 @@ Use this file to hold an autonomous review loop between iterations so you can in
 - Before each dispatch, Step 2a checks for `review/.deep-review-pause`. The file name uses the shared `-pause` suffix.
 - When the sentinel exists, the loop logs a JSONL event `{"type":"event","event":"userPaused","mode":"review","stopReason":"userPaused","reason":"sentinel file detected"}` and halts with a message that tells the operator to delete the sentinel to resume.
 - Resuming reads persisted state and continues from the last completed iteration rather than restarting from iteration 1.
-- A normalization rule governs the event name. If the runtime first observes a raw `paused` condition or a raw `stuck_recovery` condition, it rewrites the emitted JSONL event names to `userPaused` and `stuckRecovery` before appending.
-- Persisted review JSONL never contains raw `paused` or raw `stuck_recovery` rows after emission.
+- A normalization rule governs the event name. If the runtime first observes a raw `paused` condition or a raw `stuck_recovery` condition, it must rewrite the emitted JSONL event names to `userPaused` and `stuckRecovery` before appending.
+- Persisted review JSONL should never contain raw `paused` or raw `stuck_recovery` rows after emission.
 
 ### Source
 

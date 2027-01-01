@@ -1,7 +1,7 @@
 ---
 title: "sk-doc: Validation and routing"
 description: "Feature catalog for document validation and packet routing."
-version: 2.9.5.0
+version: 2.9.6.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -131,7 +131,7 @@ It resolves each citation in order against these bases:
 
 ## Citation Drift Census Across Doc Families
 
-Use this to census citation drift across doc families, not just one skill.
+Use this to census citation drift across doc families, the spec docs as well as the skill docs.
 
 ### How it works
 
@@ -417,7 +417,7 @@ Use this to know which routing decision `sk-doc` serves. A default-on, flag-gate
 
 - By default (and always when `SPECKIT_COMPILED_ROUTING=1`), the directive shells out to `node .skilled/bin/compiled-route.cjs --hub sk-doc --prompt-file <task-file>` before running the registry-driven routing above. Write the task there with your file tool, never a heredoc.
 - The front door is a thin, promoted delegate. It resolves `.skilled/bin/lib/compiled-routing/014-runtime-engine/lib/resolve.cjs` and calls `resolveRoute(hubId, taskText)`.
-- It authorizes a compiled decision only when BOTH the tri-state runtime flag permits it AND `sk-doc`'s promoted activation manifest (`.skilled/bin/lib/compiled-routing/013-live-activation/activation/sk-doc/manifest.json`) reports `servingAuthority: "compiled"`.
+- `resolveRoute` authorizes a compiled decision only when BOTH the tri-state runtime flag permits it AND `sk-doc`'s promoted activation manifest (`.skilled/bin/lib/compiled-routing/013-live-activation/activation/sk-doc/manifest.json`) reports `servingAuthority: "compiled"`.
 - Any other combination, or any error while resolving, prints the legacy sentinel `{"servingAuthority":"legacy"}` and `sk-doc` routes unchanged.
 - As of this writing, `sk-doc`'s promoted manifest already reports `servingAuthority: "compiled"` and `shadowOnly: false`. `sk-doc` is a member of the per-hub default-on cohort, so with the flag unset compiled routing serves by default. `SPECKIT_COMPILED_ROUTING=0` is the only way to withhold it.
 - Compiled routing was verified byte-identical to legacy on every scenario (Lane C parity, `compiledRouting.subVerdict: 'compiled-serving'`, measured before that harness was retired), so this is a transparent implementation swap, not a behavior change.

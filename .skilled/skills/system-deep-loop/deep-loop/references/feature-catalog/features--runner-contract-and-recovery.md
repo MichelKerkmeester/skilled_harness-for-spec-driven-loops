@@ -1,7 +1,7 @@
 ---
 title: "deep-loop: Runner commands, runner contract and recovery"
 description: "Feature catalog for the runner commands category of the deep-loop skill."
-version: 1.0.7.0
+version: 1.0.8.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -33,7 +33,7 @@ trigger_phrases:
 
 Use `check` as the read-only gate at the start of a loop. No work is dispatched until the packet passes it.
 
-**Example:** `loop.cjs check --packet specs/dlm-probe`
+**Example:** `node .skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs check --packet specs/my-track/001-my-loop`
 
 ### How it works
 
@@ -114,7 +114,7 @@ Use `check` as the read-only gate at the start of a loop. No work is dispatched 
 
 Run this when a verified row turns out to be wrong, including after a failed final verify. It reopens the loop without editing the state log by hand.
 
-**Example:** `loop.cjs rollback --packet specs/my-track/001-my-loop --line 2 --reason "The note changed after the verify."`
+**Example:** `node .skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs rollback --packet specs/my-track/001-my-loop --line 2 --reason "The note changed after the verify."`
 
 ### How it works
 
@@ -175,7 +175,7 @@ Run this when a verified row turns out to be wrong, including after a failed fin
 
 The runner detects a changed contract or a changed packet binding and refuses further work until an operator approves the change. Use `rebind` to record that approval.
 
-**Example:** `loop.cjs rebind --packet specs/my-track/001-my-loop`
+**Example:** `node .skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs rebind --packet specs/my-track/001-my-loop`
 
 ### How it works
 
@@ -309,15 +309,13 @@ FLAW <id>: <text>
 
 Use `detached.cjs` when a loop must keep running beside the chat that started it and past a handover.
 
-**Example:** `detached.cjs start --packet specs/my-track/001-my-loop --model <id> --allow-unattended "yes run without prompts"`
-
 ### How it works
 
 `detached.cjs` is the command line of a detached run. It starts the driver that leads the loop beside the chat, reads the run state, stops the run and prints the note line a later session uses to find it again.
 
 #### Start
 
-- `start --packet <dir> --model <id> --allow-unattended "<the operator's words>"` takes `--lead one|fresh`, `--effort <level>` and `--max-hours <n>` as options.
+- `detached.cjs start --packet <dir> --model <id> --allow-unattended "<the operator's words>"` takes `--lead one|fresh`, `--effort <level>` and `--max-hours <n>` as options.
 - It refuses with exit 1 when `loop.cjs status` does not exit 0 for the packet, when the stop is not `continue`, when the state log has no `rebind` row, when a detached run for the packet is alive already or when `STOP` exists.
 - `--allow-unattended` is required and a missing value exits 2, because the lead runs without permission prompts and the operator has to say yes to that in their own words.
 - `--max-hours` defaults to 48 and the round cap stays the one the loop recorded.

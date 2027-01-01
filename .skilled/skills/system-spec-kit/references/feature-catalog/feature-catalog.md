@@ -2,7 +2,7 @@
 title: "Spec Kit: Feature Catalog"
 description: "Unified reference combining the complete current feature inventory for the system-spec-kit engine after the memory server was removed."
 last_updated: "2026-11-15"
-version: 2.1.64.0
+version: 2.1.65.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -38,7 +38,7 @@ Spec Kit scaffolds spec packets, validates their documents, saves session contin
 
 | Feature | What it does |
 |---|---|
-| [Anchor integrity and nesting check](features--validation.md#anchor-integrity-and-nesting-check) | Fails a spec document whose anchors nest, close early or outnumber their openers, or miss a template-required anchor. |
+| [Anchor integrity and nesting check](features--validation.md#anchor-integrity-and-nesting-check) | Fails a spec document whose anchors nest, close early or outnumber their openers, or that misses a template-required anchor when stamped v2.3 or later. |
 | [Architecture boundary enforcement](features--code-guards.md#architecture-boundary-enforcement) | Fails npm run check when shared/ imports runtime/ code or when runtime/scripts/ holds a file that is not a thin wrapper. |
 | [Canonical-first spec-root resolution](features--folders-and-tracks.md#canonical-first-spec-root-resolution) | Resolves a bare packet name to one canonical folder, keeps explicit paths, reads legacy-only packets and blocks divergent duplicate-root writes. |
 | [CLI hook fallbacks and plugin bridges](features--runtime-services.md#cli-hook-fallbacks-and-plugin-bridges) | Prompt-time hooks call a fallback CLI that starts the advisor daemon, and the hook fails open without blocking the prompt when the daemon is down. |
@@ -51,7 +51,7 @@ Spec Kit scaffolds spec packets, validates their documents, saves session contin
 | [Dist-freshness enforcement](features--code-guards.md#dist-freshness-enforcement) | Tells you when a compiled dist output is stale against its TypeScript source, so a caller can refuse or warn instead of running an old build. |
 | [Draft auto-repair](features--repair-and-upgrade.md#draft-auto-repair) | Runs the derived-metadata repair once during a strict validate of a Draft packet whose errors are all recomputable. |
 | [Example drift guard](features--templates-and-frontmatter.md#example-drift-guard) | Checks every hand-written example packet against its template and fails when an anchor or the description drifts. |
-| [Graph metadata write guard](features--repair-and-upgrade.md#graph-metadata-write-guard) | Decides whether graph-metadata.json may be written to a path and refuses destinations outside the specs roots of both workspaces. |
+| [Graph metadata write guard](features--repair-and-upgrade.md#graph-metadata-write-guard) | Decides where graph-metadata.json may be written and refuses destinations outside the specs roots of the destination's workspace and the process's workspace. |
 | [Heal spec docs anchor repair](features--repair-and-upgrade.md#heal-spec-docs-anchor-repair) | Repairs duplicate anchor pairs and moves a nested questions anchor back above its heading in spec.md. |
 | [Heal spec docs lane modes](features--repair-and-upgrade.md#heal-spec-docs-lane-modes) | Runs five document repairs over each packet in order and refuses the defects it cannot derive. |
 | [JSON mode structured summary hardening](features--session-input.md#json-mode-structured-summary-hardening) | Accept structured JSON session data in generate-context, keep file-backed JSON authoritative and harden the counts, confidence and titles it carries. |
@@ -68,7 +68,7 @@ Spec Kit scaffolds spec packets, validates their documents, saves session contin
 | [Progressive validation for spec documents](features--validation.md#progressive-validation-for-spec-documents) | Checks spec documents in four steps, auto-fixes the easy problems and suggests fixes for the rest. |
 | [Repository era report](features--repair-and-upgrade.md#repository-era-report) | Classifies a repository as a v3 or v4 spec layout and counts its packets and metadata without changing any file. |
 | [Research metadata backfill](features--repair-and-upgrade.md#research-metadata-backfill) | Creates missing description.json and graph-metadata.json files under research iteration folders without rewriting complete folders. |
-| [Session capturing pipeline quality](features--session-capture.md#session-capturing-pipeline-quality) | Saves session context into a spec packet through `generate-context.js` with quality gates, sufficiency enforcement and template-contract validation. |
+| [Session capturing pipeline quality](features--session-capture.md#session-capturing-pipeline-quality) | Saves session context into a spec packet through `generate-context.js` with quality gates and sufficiency enforcement. |
 | [Session extraction and enrichment](features--session-capture.md#session-extraction-and-enrichment) | Turns raw session telemetry into file, diagram and activity-signal structures for the save pipeline, exposed through one extractor barrel. |
 | [Setup, native module health and prerequisite validation](features--runtime-services.md#setup-native-module-health-and-prerequisite-validation) | Validates spec-folder prerequisites, probes native module health, rebuilds ABI-sensitive packages and records the Node ABI marker. |
 | [Shared frontmatter value list](features--templates-and-frontmatter.md#shared-frontmatter-value-list) | One JSON file holds the legal contextType and importance_tier values, and a rule warns when a packet doc carries a value outside the list. |
@@ -83,12 +83,12 @@ Spec Kit scaffolds spec packets, validates their documents, saves session contin
 | [Spec lifecycle automation](features--lifecycle-and-decisions.md#spec-lifecycle-automation) | Shell scripts that recommend spec depth, create folders and phases, upgrade level, measure completion and archive finished work. |
 | [Spec packet relocation](features--folders-and-tracks.md#spec-packet-relocation) | Moves, renumbers and re-parents spec packets and rewrites every store that records the packet path, as a dry run unless --apply is passed. |
 | [Spec validation rule engine](features--validation.md#spec-validation-rule-engine) | Runs the validation rules through one orchestrator behind validate.sh, with level detection and recursive phases. |
-| [Strict validation add-ons: continuity freshness and evidence markers](features--validation.md#strict-validation-add-ons-continuity-freshness-and-evidence-markers) | Adds four strict-only rules for continuity freshness, evidence state and generated metadata, plus a marker audit. |
+| [Strict validation add-ons: continuity freshness and evidence markers](features--validation.md#strict-validation-add-ons-continuity-freshness-and-evidence-markers) | Adds four strict-only rules for continuity freshness, evidence state and generated metadata, plus a standalone marker audit that runs by hand. |
 | [Sub-track proposal](features--lifecycle-and-decisions.md#sub-track-proposal) | Proposes a sub-track grouping for a flat track or names the declared sub-track a new packet fits, and writes nothing. |
 | [Template compliance contract enforcement](features--templates-and-frontmatter.md#template-compliance-contract-enforcement) | A three-layer contract that makes agent-written spec documents pass structural validation on the first write. |
 | [Template composition system](features--templates-and-frontmatter.md#template-composition-system) | Generates packet documents from one level contract, with inline gates that render only the parts a level needs. |
 | [Template phrase lint commit gate](features--templates-and-frontmatter.md#template-phrase-lint-commit-gate) | Blocks a commit that adds a trigger phrase copied from a template default or an editor fallback. |
-| [Template section fill guidance](features--templates-and-frontmatter.md#template-section-fill-guidance) | Puts one fill instruction with a good and a weak example below every template section heading. |
+| [Template section fill guidance](features--templates-and-frontmatter.md#template-section-fill-guidance) | Puts one fill instruction below every template content section heading, with a good and a weak example where the section needs both. |
 | [Track-root children lists](features--folders-and-tracks.md#track-root-children-lists) | Keeps each track root's children_ids list equal to the packets the track holds and blocks a push whose list disagrees. |
 | [Tree thinning for spec folder consolidation](features--session-input.md#tree-thinning-for-spec-folder-consolidation) | Reduce tokens before spec-folder consolidation by classifying files and merging small ones into parent-level summaries. |
 | [Upgrade-legacy reversibility manifest and refusals](features--repair-and-upgrade.md#upgrade-legacy-reversibility-manifest-and-refusals) | Records a reversibility manifest before a dirty tree is repaired and refuses an apply that cannot be undone. |

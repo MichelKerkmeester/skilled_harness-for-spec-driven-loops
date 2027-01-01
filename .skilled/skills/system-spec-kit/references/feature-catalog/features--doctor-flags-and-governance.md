@@ -1,7 +1,7 @@
 ---
 title: "Spec Kit: Doctor flags and governance"
 description: "Feature catalog for doctor commands, configuration contracts and governance."
-version: 2.0.10.0
+version: 2.0.11.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -73,7 +73,7 @@ Run one of these commands to diagnose and repair a spec-kit subsystem. Each rout
 #### Where the scenarios live
 
 - Every command's `DOC` scenarios live in the `system-skilled-doctor` playbook, the skill that owns every doctor command. The playbook peer at `.skilled/skills/system-skilled-doctor/manual-testing-playbook/doctor-commands/` holds them, including the live-session rows for `/doctor:agents-md`, which record what a real session actually sees rather than what the engines write.
-- Scenarios that test a skill mode through its doctor command stay in that skill's playbook, such as `CQ-023` in sk-code-quality and the two foreign-repository scenarios in sk-code-ci. `/doctor:overlay` is covered by that playbook's `overlays/` category instead.
+- Scenarios that test a skill mode through its doctor command stay in that skill's playbook, such as `CQ-023` in sk-code-quality and the two foreign-repository scenarios in sk-code-ci. `/doctor:overlay` is covered by the `system-skilled-doctor` playbook's `overlays/` category instead.
 - The `/doctor:ci` script tests are `ci-report.test.cjs` and `doctor-ci-contract.test.cjs` in `.skilled/commands/doctor/scripts/tests/`.
 
 ### Source

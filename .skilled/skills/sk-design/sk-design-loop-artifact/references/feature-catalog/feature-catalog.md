@@ -1,7 +1,7 @@
 ---
 title: "sk-design-loop-artifact: Feature Catalog"
 description: "Current-reality feature catalog of the progress board mode: the question and its stored answer, the states the board reads, the notes, the built page, the live address, and the places the mode meets the loop runner, a save, the commands and a handover."
-version: 1.0.7.0
+version: 1.0.8.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -45,7 +45,7 @@ The progress board mode asks one question, stores one answer and turns a loop or
 | [Privacy scan](features.md#privacy-scan) | Scans every string of the data and the finished pages for private data before anything is written. |
 | [Page names and ignored files](features.md#page-names-and-ignored-files) | Names the built pages and adds the ignore lines that keep the board's files out of git. |
 | [Links to folders](features.md#links-to-folders) | Derives the https base from the local git records and links the folders on the pushed branch. |
-| [The live page and its address](features.md#the-live-page-and-its-address) | Keeps one live page at one https address and reports whether it is current or behind. |
+| [The live page and its address](features.md#the-live-page-and-its-address) | For a live answer, keeps one live page at one https address and reports whether it is current or behind. |
 | [Page checks](features.md#page-checks) | Runs the headless browser checks over the built pages and reports each fault by name. |
 | [The card and the panel of an item](features.md#the-card-and-the-panel-of-an-item) | Shows each item as a card on the board and its whole record in a panel. |
 | [Theme](features.md#theme) | Applies the theme tokens stored in board.json to the built pages. |
@@ -59,4 +59,4 @@ The progress board mode asks one question, stores one answer and turns a loop or
 | [Refresh by the loop runner](features.md#refresh-by-the-loop-runner) | The deep-loop runner rebuilds the board after each recorded item. |
 | [Refresh after a save](features.md#refresh-after-a-save) | A full-auto save rebuilds the board when it ends, silently. |
 | [The question in the commands](features.md#the-question-in-the-commands) | The calling commands carry the board question in their setup and take the --board flag. |
-| [The board line of a handover](features.md#the-board-line-of-a-handover) | Ends the handover note with one line that names the packet, the address or local and whether the live page is current or behind. |
+| [The board line of a handover](features.md#the-board-line-of-a-handover) | A run that leaves a board behind ends its handover note with one line that names the packet, the address or local and current or behind. |

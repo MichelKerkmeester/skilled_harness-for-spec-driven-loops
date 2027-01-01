@@ -1,7 +1,7 @@
 ---
 title: "deep-review: Review dimensions"
 description: "Feature catalog for the review dimensions category of the deep-review skill."
-version: 1.11.3.0
+version: 1.11.4.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -70,7 +70,7 @@ Use this dimension to check that the reviewed system does what it claims. It ask
 
 ## Security
 
-Use this dimension to check that the target exposes no vulnerabilities. It examines input handling, authn or authz drift, secrets leakage and other attacker-controlled paths. Security is the second review dimension.
+Use this dimension to check whether the target exposes vulnerabilities. It examines input handling, authn or authz drift, secrets leakage and other attacker-controlled paths. Security is the second review dimension.
 
 ### How it works
 

@@ -1,7 +1,7 @@
 ---
 title: "Skill Advisor: Command surface"
 description: "Native command that returns prompt-safe skill recommendations with lane attribution, lifecycle metadata, fail-open freshness semantics and an optional compiled-routing enrichment."
-version: 0.9.28.0
+version: 0.9.29.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -101,7 +101,7 @@ node .skilled/bin/skill-advisor.cjs advisor_recommend --prompt "save this conver
 - A prompt that only names a topic such as research or review gets no deep-loop command. The same holds for `iterative` that describes the subject, as in "the iterative solver". Depth wording such as `thorough` or `in depth` gets none either, because it asks for care inside one pass.
 - `attachCommand()` returns no command when the prompt refuses or asks about it. It returns no writing command when the prompt rules out a change. A read-only deep-loop run keeps its command under that wording.
 - The ask or decline lead must sit right before the command. A command named after a history lead such as `ran`, `already ran`, `was running` or `undo what` is withheld too. A command named with no such lead is offered when its owner and route gates pass.
-- It also returns no command when the prompt asks for a correction inside an existing readme, catalog or playbook, because that request is not a call for a creation workflow.
+- `attachCommand()` also returns no command when the prompt asks for a correction inside an existing readme, catalog or playbook, because that request is not a call for a creation workflow.
 - A prompt that matches `NO_EDIT_REQUEST` gets no command from any hub, because a reader who rules out a change is never handed work that writes. The one exception is a read-only deep-loop mode: a review or research run reads code and writes none, so "run a deep review of the parser but don't change anything" keeps `/deep:review`.
 
 ### Source

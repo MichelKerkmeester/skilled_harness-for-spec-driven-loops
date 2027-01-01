@@ -1,7 +1,7 @@
 ---
 title: "deep-loop: Safety guards"
 description: "Feature catalog for the safety guards category of the deep-loop skill."
-version: 1.1.4.0
+version: 1.1.5.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -169,8 +169,6 @@ Use this guard when you close a loop item. A verified row exists only when the r
 ## Verify review gate
 
 Use this gate before an unattended pin. A reviewer that did not draft the verify judges every mutating verify first, and the runner enforces the verdict rather than prose. In `:confirm` the operator sees the same verdict and remains the judge.
-
-**Example:** `/deep:loop --no-review`
 
 ### How it works
 

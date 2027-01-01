@@ -1,7 +1,7 @@
 ---
 title: "skilled-bot-execution: Operator loop"
 description: "Feature catalog for the operator loop category of the skilled-bot-execution skill."
-version: 1.0.10.0
+version: 1.0.11.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -119,7 +119,7 @@ Use this to turn a folder of plain text meeting notes into ClickUp tickets you c
 
 ## Run delivery
 
-Use this to make every run tell its declared targets what happened, so an unattended run is never silent until someone reads the state root. A failed run tells them only on the first failure in a row, because a streak of the same failure is one thing to report.
+Use this to announce each run's outcome to its declared targets at most once, after the terminal record is written. Without it an unattended run that fails stays silent until someone reads the state root. A failed run tells them only on the first failure in a row, because a streak of the same failure is one thing to report.
 
 ### How it works
 
@@ -190,7 +190,7 @@ Use this to make every run tell its declared targets what happened, so an unatte
 
 ## Messaging channels
 
-Use this to let a roster member answer a bot from any configured network channel or the terminal, instead of walking to the host. What a chat may do is checked against its channel's trust tier first, then the roster. Only a person the roster names may answer or start a run, and only on a channel whose tier grants that verb.
+Use this to let a roster member answer a bot's needs-you question from any configured network channel or the terminal, instead of walking to the host. What a chat may do is checked against its channel's trust tier first, then the roster. Only a person the roster names may answer or start a run, and only on a channel whose tier grants that verb.
 
 **Example:** `bots setup channel telegram`
 

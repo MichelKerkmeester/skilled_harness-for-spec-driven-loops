@@ -1,7 +1,7 @@
 ---
 title: "Spec Kit: Tooling and scripts, code guards"
 description: "Feature catalog for the tooling and scripts category of the system-spec-kit skill."
-version: 1.6.4.0
+version: 1.6.5.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -47,7 +47,7 @@ trigger_phrases:
 
 Use this guard to keep the package sections from importing across their boundaries. The checker runs over the surviving package tree as part of `npm run check` and fails the run when a rule is broken.
 
-**Example:** `npm run check`
+**Example:** `cd .skilled/skills/system-spec-kit/runtime/cli && npm run check`
 
 ### How it works
 

@@ -1,7 +1,7 @@
 ---
 title: "Skill Advisor: Indexing and daemon"
 description: "Feature catalog for auto-indexing and daemon and freshness."
-version: 1.0.8.0
+version: 1.0.9.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -113,7 +113,7 @@ Malformed or malicious text must stay out of the surfaces that affect trust: the
 
 ## Trust Lanes and Edge Provenance
 
-Score evidence by its origin. A trust lane marks scores that came from the skill's author. A `source_kind` stamp records whether a person or a tool wrote a graph edge.
+Score evidence by its origin. A trust lane says whether a score came from the skill's author. A `source_kind` stamp records whether a person or a tool wrote a graph edge.
 
 ### How it works
 
@@ -505,7 +505,7 @@ Ensure the advisor never gets stuck in an unrecoverable state when SQLite storag
 
 ## Generation-Tied Cache Invalidation
 
-Prevent stale cache reads after a graph reindex. Every cache entry is tagged with the generation under which it was computed, so a generation bump invalidates affected entries without blowing away the whole cache.
+Prevent stale cache reads after a graph reindex. Every cache entry is tagged with the generation under which it was computed, so a generation bump atomically invalidates affected entries without blowing away the whole cache.
 
 ### How it works
 

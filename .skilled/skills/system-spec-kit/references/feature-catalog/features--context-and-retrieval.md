@@ -1,7 +1,7 @@
 ---
 title: "Spec Kit: Context and retrieval"
 description: "Feature catalog for context preservation and retrieval."
-version: 2.0.11.0
+version: 2.0.12.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -187,7 +187,7 @@ Every hop repeats one short sentence of why the packet exists, so a tight budget
 
 ## Session recovery via /speckit:resume
 
-When a session stops mid-work, `/speckit:resume` rebuilds the most likely previous state from the packet's own files and routes you to one next step. It handles a crash, a context compaction, a timeout and an ordinary handoff between sessions.
+When a session stops mid-work, `/speckit:resume` rebuilds the most likely previous state and routes you to one next step. It handles a crash, a context compaction, a timeout and an ordinary handoff between sessions.
 
 **Example:** `/speckit:resume`
 

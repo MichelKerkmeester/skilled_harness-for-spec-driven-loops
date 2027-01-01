@@ -1,7 +1,7 @@
 ---
 title: "runtime/: Script entry points"
 description: "Feature catalog for the script entry points category of the runtime skill."
-version: 1.4.13.0
+version: 1.4.14.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -450,7 +450,7 @@ Use this script to run the expansive frontier node store. The orchestrating work
 
 ## phased-folder.cjs
 
-Use this script before a deep-loop run starts and when it completes. It places the run in a child phase of a phase parent and appends the follow-up phases the run's conclusion calls for. `/deep:research`, `/deep:review` and `/deep:loop` all call it, so the placement rule lives in one place for the three commands.
+Use this script before a deep-loop run starts and when it completes. It places every deep-loop run in a child phase of a phase parent and appends the follow-up phases a run's conclusion calls for. `/deep:research`, `/deep:review` and `/deep:loop` all call it, so the placement rule lives in one place for the three commands.
 
 ### How it works
 

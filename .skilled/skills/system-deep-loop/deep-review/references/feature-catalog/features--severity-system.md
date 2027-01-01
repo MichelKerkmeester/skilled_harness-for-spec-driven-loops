@@ -1,7 +1,7 @@
 ---
 title: "deep-review: Severity system"
 description: "Feature catalog for the severity system category of the deep-review skill."
-version: 1.11.8.0
+version: 1.11.9.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -58,7 +58,7 @@ trigger_phrases:
 
 ## Severity classification
 
-Use this to see what each severity level means and how much it weighs. The loop turns raw review observations into blocker, required or suggestion findings. Those levels drive the convergence math, the verdict routing and whether a finding can block release.
+Use this to see what each severity level means and how much it weighs. The severity system turns raw review observations into blocker, required or suggestion findings. Those levels drive the convergence math, the verdict routing and whether a finding can block release.
 
 ### How it works
 
@@ -199,6 +199,7 @@ Use this to read the final decision of a review run. Verdicts tell downstream wo
 
 ### How it works
 
+- The verdict contract is stable across the skill.
 - FAIL applies when an active P0 remains or any required gate fails.
 - CONDITIONAL applies when no P0 remains but at least one active P1 is still open or search debt remains open.
 - PASS applies only when active P0, active P1 and open search debt are all zero, with `hasAdvisories=true` when P2 remains.

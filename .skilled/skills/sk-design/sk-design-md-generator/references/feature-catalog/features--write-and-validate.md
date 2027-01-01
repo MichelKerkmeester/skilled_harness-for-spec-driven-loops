@@ -1,7 +1,7 @@
 ---
 title: "md-generator: Write and validate"
 description: "Feature catalog for writing DESIGN.md and validating it."
-version: 1.0.4.0
+version: 1.0.5.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -30,8 +30,6 @@ Use this phase to write the v3 Style Reference `DESIGN.md` from a measured `toke
 
 ### How it works
 
-- The v3 Style Reference replaces the old v2 17-section extraction report.
-
 #### Cardinal fidelity rule
 
 - The cardinal fidelity rule is the single non-negotiable contract of the skill.
@@ -40,7 +38,7 @@ Use this phase to write the v3 Style Reference `DESIGN.md` from a measured `toke
 
 #### Authoring boundary
 
-- Every value has a legible origin: measured (present in `tokens.json`), brief-provided (supplied by the user, not the page), inferred (a grounded characterization of a measured value) or absent (never captured).
+- The cardinal rule stays enforceable by inspection because every value has a legible origin: measured (present in `tokens.json`), brief-provided (supplied by the user, not the page), inferred (a grounded characterization of a measured value) or absent (never captured).
 - Only measured values enter the token tables, and they enter unlabeled, so an unlabeled value is a promise it was measured.
 - Brief-provided values stay in prose as a stated intent and never sit in a value table.
 - Inferred claims carry `[INFERRED]` and cite the measured token they rest on.
@@ -86,7 +84,7 @@ Use this phase to write the v3 Style Reference `DESIGN.md` from a measured `toke
 #### Voice
 
 - The v3 voice is named, confident and restrained: assign evocative colour names and roles, characterize components by function (Primary CTA, Ghost Link, Card, Badge, never "Variant-N") and infer Similar Brands as grounded inference.
-- There are no frequency dumps, no "div" or "Variant-N" placeholders and no extractor-internal var names.
+- No frequency dumps, no "div" or "Variant-N" placeholders and no extractor-internal var names.
 - Anti-pattern AP-29 (Interpretive Fabrication) governs this contract.
 
 #### Header

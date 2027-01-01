@@ -1,7 +1,7 @@
 ---
 title: "mcp-aside-devtools: DevTools parity"
 description: "Feature catalog for the DevTools parity category of the mcp-aside-devtools skill."
-version: 1.0.11.0
+version: 1.0.12.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -166,7 +166,6 @@ await page.screenshot({ path: './artifacts/dom.png' });
 - The primary read path is `snapshot(page)`. On 2.26.1206.512 it returned an object with the keys `tree`, `refs` and `diff`. That result was recorded on 2026-12-06. Prefer a snapshot over a screenshot for reading structure, because the snapshot carries the element refs the browser agent acts on.
 - The snapshot options are `interactive` for interactive elements only and `showHidden`. Add one of `ref` or `selector` to narrow the scope. `selector` takes a CSS selector such as `[role="dialog"]`, not a role name.
 - `page.evaluate` runs the code in page context. Read its `console.log` lines back with `page.console.logs()`, which returns entries with `level`, `message` and `timestamp`.
-- `page.$eval` reads one element, next to `page.evaluate` for page-context JavaScript.
 - Recorded on 2.26.1206.512 on 2026-12-06: the `snapshot(page, { interactive: true })` result shape, a `page.evaluate` call that printed into the page console, `page.console.logs()` returning that line and `page.screenshot` writing PNG bytes. Not yet run on 2.26.1206.512: a snapshot narrowed by `selector`, `showHidden` or `ref`, a `page.locator(...)` read and `annotatedScreenshot(page)`.
 - Ref ids such as `e12` are virtual locator ids. Pass one to `page.locator('e12')`. Never mix one into a CSS selector. A new snapshot invalidates every earlier ref id, so take a fresh snapshot after each action. An action is unconfirmed until a fresh snapshot shows the expected state.
 - `openTab()` and `click()` already wait for the page to settle, so add no `sleep()` right after them. Prefer a locator action with a ref id over `page.evaluate()` for interaction.
@@ -203,7 +202,7 @@ await page.screenshot({ path: './artifacts/dom.png' });
 
 ## Screenshots, Element Captures, and PDF
 
-Capture a page image, a full-page image, a single-element image or a PDF from the Aside repl. Chrome DevTools' capture-screenshot, capture-full-size and capture-node commands map to the two page-level calls `page.screenshot(options?)` and `page.pdf(options?)`, plus `annotatedScreenshot(page)` for an image with ref ids drawn on it.
+Capture a page image, a full-page image, a single-element image or a PDF from the Aside repl. Chrome DevTools' capture-screenshot, capture-full-size and capture-node commands cover a page image, a full-page image and a single-element image. `aside repl` exposes two page-level calls, `page.screenshot(options?)` and `page.pdf(options?)`, plus `annotatedScreenshot(page)` for an image with ref ids drawn on it.
 
 **Example:** `aside repl --agent other --title "capture evidence" --file capture.js`
 
@@ -345,7 +344,7 @@ Read cookie names and storage keys from the Aside repl. Chrome DevTools' Applica
 
 ### How it works
 
-- Recorded on 2.26.1206.512 on 2026-12-06: the probe read `typeof page.context` against `https://example.com` and it came back undefined. The probe did not call `page.context()`.
+- Recorded on 2.26.1206.512 on 2026-12-06: the probe read `typeof page.context` against `https://example.com` and it came back undefined. The probe did not call `page.context()`. Context cookies, including HttpOnly ones and their domains, cannot be read this way. `addCookies()` is unavailable for the same reason.
 - The `page.evaluate` read of page-visible cookie names and storage keys is not among the probes the research record lists. Not yet run on 2.26.1206.512. A run on the 1.26 line, on 2026-11-22, read those names and keys without error. Retry `page.context().cookies()` only when a later build reports `typeof page.context` as `"function"`.
 - The read below opens its own tab, records whether the context API exists and reads names and keys only. The API check was recorded on 2.26.1206.512 on 2026-12-06. The storage write after the read has not been run either.
 
@@ -372,7 +371,7 @@ console.log('storage set');
 ### Limits
 
 - Capability class: READ-ONLY for reads of cookie names and storage keys, MUTATING for writes such as `localStorage.setItem`. Cookies and storage are sensitive. Redact values from every log, transcript, saved capture, report and reply. Record names and keys only (SKILL.md ALWAYS rule 8). Saved password values stay hidden from the agent, per `references/session-management.md` section 4.
-- `document.cookie` cannot see HttpOnly cookies or cookie domains, and the probe ran against a plain example page, not a signed-in site. Reading context cookies and injecting a cookie through `addCookies()` are gaps on 2.26.1206.512. Context cookies, including HttpOnly ones and their domains, cannot be read this way. `addCookies()` is unavailable for the same reason.
+- `document.cookie` cannot see HttpOnly cookies or cookie domains, and the probe ran against a plain example page, not a signed-in site. Reading context cookies and injecting a cookie through `addCookies()` are gaps on 2.26.1206.512.
 - Aside has no isolated browser instance, so do not expect a `chrome_devtools_1`-style split. Cookie and storage state stays inside the browser profile. A Sub-profile gives a second account of one site its own cookie jar. It is not a way to run two writers on one account. Keep one writer per account and profile.
 - Redact all values. Log names and keys only unless the operator explicitly needs a value.
 

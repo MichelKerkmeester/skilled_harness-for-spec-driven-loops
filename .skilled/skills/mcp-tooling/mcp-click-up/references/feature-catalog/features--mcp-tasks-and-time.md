@@ -1,7 +1,7 @@
 ---
-title: "mcp-click-up: OFFICIAL CLICKUP MCP: Medium priority (27 tools), MCP tasks and time"
+title: "mcp-click-up: Official ClickUp MCP: Medium priority (27 tools), MCP tasks and time"
 description: "Feature catalog for the official ClickUp MCP: medium priority (27 tools) category of the mcp-click-up skill."
-version: 1.1.3.0
+version: 1.1.4.0
 importance_tier: "normal"
 contextType: "implementation"
 trigger_phrases:
@@ -56,7 +56,7 @@ trigger_phrases:
   - "time report"
 ---
 
-# mcp-click-up: OFFICIAL CLICKUP MCP: Medium priority (27 tools), MCP tasks and time
+# mcp-click-up: Official ClickUp MCP: Medium priority (27 tools), MCP tasks and time
 
 [All features](feature-catalog.md) · [clickup_create_space_tag](#clickup_create_space_tag) · [clickup_add_tag_to_task](#clickup_add_tag_to_task) · [clickup_remove_tag_from_task](#clickup_remove_tag_from_task) · [clickup_update_comment](#clickup_update_comment) · [clickup_delete_comment](#clickup_delete_comment) · [clickup_get_threaded_comments](#clickup_get_threaded_comments) · [clickup_merge_tasks](#clickup_merge_tasks) · [clickup_add_task_to_list](#clickup_add_task_to_list) · [clickup_remove_task_from_list](#clickup_remove_task_from_list) · [clickup_add_task_dependency](#clickup_add_task_dependency) · [clickup_remove_task_dependency](#clickup_remove_task_dependency) · [clickup_add_task_link](#clickup_add_task_link) · [clickup_remove_task_link](#clickup_remove_task_link) · [clickup_start_time_tracking](#clickup_start_time_tracking) · [clickup_stop_time_tracking](#clickup_stop_time_tracking) · [clickup_add_time_entry](#clickup_add_time_entry) · [clickup_get_current_time_entry](#clickup_get_current_time_entry) · [clickup_get_time_entries](#clickup_get_time_entries)
 

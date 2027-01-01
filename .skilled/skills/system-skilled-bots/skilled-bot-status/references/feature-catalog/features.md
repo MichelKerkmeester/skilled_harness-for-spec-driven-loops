@@ -1,7 +1,7 @@
 ---
 title: "skilled-bot-status: Status"
 description: "Feature catalog for the status category of the skilled-bot-status skill."
-version: 1.0.10.0
+version: 1.0.11.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -56,7 +56,7 @@ Use this to keep the status reads fast and current. It holds a derived SQLite in
 - It removes every conversation older than `channels.conversationDays`, 30 by default and 0 keeps all.
 - A running channel listener applies those two bounds from its tick too, at most every 5 minutes, so they hold where nobody rebuilds.
 - `doneRequestsPerIdentity` defaults to 200.
-- The done folder keeps the newest valid requests by `enqueuedAt`, using the filename to break a tie.
+- The done folder keeps the newest valid requests by `enqueuedAt`, using the filename to break a tie. Unreadable files are excluded.
 - A build plans its deletions and carries them out only after the new file is in place, so a build that fails deletes nothing.
 
 #### Rebuild and unregister
@@ -68,7 +68,6 @@ Use this to keep the status reads fast and current. It holds a derived SQLite in
 
 ### Limits
 
-- Unreadable files are excluded from retention.
 - The claimed, seen and quarantine folders are left alone.
 - Unregister hides the rows and deletes nothing.
 - Rebuild and unregister both write, so the status mode names them for the operator instead of running them.
@@ -163,7 +162,7 @@ Use this to see every installed bot, its last run and what needs you. The report
 
 ### Limits
 
-- Neither `bots status` nor `bots inbox` opens a run folder. Status only asks whether the folder's path still exists, so a folder lost to a re-pin shows as gone instead of crashing.
+- `bots status` never opens a run folder. It only asks whether the folder's path still exists, so a folder lost to a re-pin shows as gone instead of crashing.
 - A run on a detached HEAD records no branch, so its row shows neither part.
 - The launchctl reader never guesses a healthy or failed job from output it does not understand.
 - An unreadable checkout path judges nothing, so it is never reported as missing and never relinked.
