@@ -1,5 +1,5 @@
 {
-  "manifestHash": "d06380305913f8c241ca9e4110ca05b8f7d65be654e35d72bfea2d76b13c298f",
+  "manifestHash": "3213c86c3cff24403f38cd42313236fa77224242d6eba5457a7e5cef5197968c",
   "normalization": {
     "case": "lower",
     "maxPhraseLength": 120,
@@ -9855,6 +9855,7 @@
     "6d84453b49": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/changelog/002-spec-kit-internals/changelog-006-001-extraction-design-and-adr.md",
     "6d85c9823e": "specs/sk-code/hub-architecture/003-sk-code-poinytail-based-refinement/014-skill-authoring-ux-research/012-advisor-doc-target-and-engines/implementation-summary.md",
     "6d87bc7d6b": "specs/sk-git/worktree-lifecycle/004-fsmonitor-daemon-and-worktree-relocation-regression/spec.md",
+    "6d8ad7d3a7": ".skilled/skills/system-spec-kit/changelog/v2.19.19.0.md",
     "6d8b26b208": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/changelog/000-release-and-program-cleanup/changelog-006-001-automation-self-management-research.md",
     "6d8b4cea95": "specs/system-speckit/memory-search-and-knowledge/002-xce-research-based-refinement/005-verification-and-remediation/002-tri-system-deep-research/tasks.md",
     "6d8c59bd1b": "specs/system-skilled-doctor/007-overlay-framework-root-layout/005-barter-move-overlays-out-of-tree/plan.md",
@@ -10016,6 +10017,7 @@
     "6f0affc40c": "specs/sk-code/hub-architecture/003-sk-code-poinytail-based-refinement/012-post-merge-deep-review/002-webflow-runtime-and-references/plan.md",
     "6f10f4cf4e": "specs/system-skilled-bots/001-headless-bots-first-build/008-hub-wiring/timeline.md",
     "6f14d2d5c5": "specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelligence/002-speckit-memory/041-fix-deep-dive-p0-p2-findings-for-mk-spec-memory/013-absorb-028-004-review-remediation-closeout/tasks.md",
+    "6f19894296": "specs/system-speckit/spec-authoring-and-continuity/011-second-save-of-a-flat-packet/implementation-summary.md",
     "6f1a0ad830": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/changelog/012-runtime-enablement/011-delete-overengineering/changelog-011-delete-overengineering.md",
     "6f2655ec11": "specs/system-speckit/spec-folder-tooling/001-spec-folder-lifecycle/003-spec-folder-tooling/009-gate-3-menu-series-parent/spec.md",
     "6f2697e3ce": "specs/commands/002-doctor-audit-and-fixes/001-doctor-command-audit/001-mcp-install-code-mode/spec.md",
@@ -17314,6 +17316,7 @@
     "c04ce022a2": "specs/sk-doc/document-standards/003-changelog-system/007-changelog-voice-rewrite/002-skilled-release-line/plan.md",
     "c04d139e12": "specs/sk-code/hub-architecture/003-sk-code-poinytail-based-refinement/017-release-changelog/goal.md",
     "c0532a8d98": "specs/sk-code/hub-architecture/003-sk-code-poinytail-based-refinement/011-round-four-remediation/008-session-aware-tie-break/implementation-summary.md",
+    "c05abcb84f": "specs/system-speckit/spec-authoring-and-continuity/011-second-save-of-a-flat-packet/plan.md",
     "c05fb75a66": ".skilled/changelog/skilled/v4.0.0.12.md",
     "c0603cbc52": "specs/system-speckit/spec-authoring-and-continuity/003-weak-model-spec-authoring/changelog/changelog-054-016-scaffold-filler-section-trim.md",
     "c0610c4c40": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/006-mcp-launcher-concurrency/spec.md",
@@ -21082,6 +21085,7 @@
     "eaf953d98a": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/000-release-and-program-cleanup/003-cross-cutting-cleanup-pass/021-sk-doc-conformance-template-sweep/implementation-summary.md",
     "eafb36cc04": ".skilled/skills/mcp-browser-use/mcp-aside-devtools/changelog/v1.1.4.0.md",
     "eafced4afd": "specs/system-cli-orchestration/opencode-platform/002-opencode-v1-v2-dual-compat/060-v4-0-0-13-changelog-rewrite/spec.md",
+    "eb03b56f82": "specs/system-speckit/spec-authoring-and-continuity/011-second-save-of-a-flat-packet/tasks.md",
     "eb07fbd0b6": "specs/system-speckit/memory-search-and-knowledge/002-xce-research-based-refinement/004-shared-infrastructure/002-command-presentation-workflow-separation/001-memory-commands/003-router-rewire/plan.md",
     "eb09589665": "specs/system-speckit/runtime-and-release/001-system-speckit-v4/020-runtime-package-rename/tasks.md",
     "eb09f7b2c6": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/000-release-and-program-cleanup/005-stress-test/003-fix-mcp-runtime-stress-findings/003-memory-context-truncation-telemetry-contract/spec.md",
@@ -21959,6 +21963,7 @@
     "f46f5f6502": "specs/sk-git/worktree-lifecycle/004-fsmonitor-daemon-and-worktree-relocation-regression/003-fsmonitor-daemon-lifecycle/spec.md",
     "f4724307b3": "specs/system-skilled-bots/018-mode-catalogs-and-playbooks/004-execution-mode/tasks.md",
     "f4739ecf2c": "specs/system-skilled-advisor/routing-and-scoring/008-command-surfacing-build/038-alignment-p1-remediation/tasks.md",
+    "f4752556c8": "specs/system-speckit/spec-authoring-and-continuity/011-second-save-of-a-flat-packet/spec.md",
     "f477d42394": "specs/system-skilled-bots/014-bots-server-hosting/003-backup-and-restore/goal.md",
     "f4794e216c": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/000-release-and-program-cleanup/005-stress-test/003-fix-mcp-runtime-stress-findings/019-search-query-rag-optimization-research/tasks.md",
     "f479c24581": "specs/sk-doc/authoring-modes-and-playbooks/005-skill-readability-refinement/005-mcp-tooling/008-mcp-obsidian/goal.md",
@@ -148042,6 +148047,21 @@
     "second rewrite pass every subject normalized": [
       "14ff04b0cf"
     ],
+    "second save of a flat packet": [
+      "f4752556c8"
+    ],
+    "second save of a flat packet implementation summary": [
+      "6f19894296"
+    ],
+    "second save of a flat packet plan": [
+      "c05abcb84f"
+    ],
+    "second save of a flat packet tasks": [
+      "eb03b56f82"
+    ],
+    "second save of a packet directly under specs": [
+      "f4752556c8"
+    ],
     "secondary factors override": [
       "bb9e224810"
     ],
@@ -172252,6 +172272,9 @@
     "system spec kit 2 19 18 0": [
       "501c7594b7"
     ],
+    "system spec kit 2 19 19 0": [
+      "6d8ad7d3a7"
+    ],
     "system spec kit 2 19 2 0": [
       "f9653b7473"
     ],
@@ -172527,6 +172550,9 @@
     ],
     "system spec kit runtime tests validation": [
       "028f719de2"
+    ],
+    "system spec kit second save flat packet": [
+      "6d8ad7d3a7"
     ],
     "system spec kit shared duplicate emit": [
       "8ae877d69c"
@@ -173010,6 +173036,9 @@
     ],
     "system spec kit v2 19 18 0": [
       "501c7594b7"
+    ],
+    "system spec kit v2 19 19 0": [
+      "6d8ad7d3a7"
     ],
     "system spec kit v2 19 2 0": [
       "f9653b7473"

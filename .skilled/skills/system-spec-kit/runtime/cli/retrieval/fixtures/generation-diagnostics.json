@@ -2,10 +2,10 @@
   "counts": {
     "duplicate-phrase": 30,
     "missing-frontmatter": 6496,
-    "ok": 22956,
+    "ok": 22961,
     "valid-empty-list": 1574
   },
-  "documentsScanned": 31056,
+  "documentsScanned": 31061,
   "ignoredMalformedDocuments": 0,
   "ignoredPaths": [
     {
@@ -17,7 +17,7 @@
     "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/012-mcp-chrome-devtools-readme/context/seats/iter-002/deepseek.extracted.md"
   ],
   "malformedDocuments": 0,
-  "manifestHash": "d06380305913f8c241ca9e4110ca05b8f7d65be654e35d72bfea2d76b13c298f",
+  "manifestHash": "3213c86c3cff24403f38cd42313236fa77224242d6eba5457a7e5cef5197968c",
   "parserVersion": "1.0.0",
   "phraseQuality": {
     "documents": {
@@ -35,7 +35,7 @@
       "folder-token-fallback": 26,
       "generic-workflow-word": 3,
       "numeric-only": 27,
-      "ok": 50595,
+      "ok": 50603,
       "prose-sentence": 24,
       "single-token": 158,
       "stop-word-only": 1,
@@ -65951,6 +65951,10 @@
     },
     {
       "path": "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/005-retry-loop-stall-detector/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-speckit/spec-authoring-and-continuity/011-second-save-of-a-flat-packet/scratch",
       "reason": "excluded directory"
     },
     {

@@ -1,5 +1,5 @@
 {
-  "corpusHash": "296530accc3da9a092b5e744197280a0116ac8635947bf91edbb0a7b5cc59c4a",
+  "corpusHash": "3d66fe23b944874fa13296da3636c53dfc05eecd7d730a2538b93aa3ee07abfb",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: JSON with sorted keys and a two-space indent of [path, diagnostics row or null, [normalized phrase, raw spelling] pairs in code-unit order] + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -21,7 +21,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31056,
+  "includedPathCount": 31061,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -7684,6 +7684,7 @@
     ".skilled/skills/system-spec-kit/changelog/v2.19.16.0.md",
     ".skilled/skills/system-spec-kit/changelog/v2.19.17.0.md",
     ".skilled/skills/system-spec-kit/changelog/v2.19.18.0.md",
+    ".skilled/skills/system-spec-kit/changelog/v2.19.19.0.md",
     ".skilled/skills/system-spec-kit/changelog/v2.19.2.0.md",
     ".skilled/skills/system-spec-kit/changelog/v2.19.3.0.md",
     ".skilled/skills/system-spec-kit/changelog/v2.19.4.0.md",
@@ -30599,6 +30600,10 @@
     "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/decision-record.md",
     "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/goal.md",
     "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/spec.md",
+    "specs/system-speckit/spec-authoring-and-continuity/011-second-save-of-a-flat-packet/implementation-summary.md",
+    "specs/system-speckit/spec-authoring-and-continuity/011-second-save-of-a-flat-packet/plan.md",
+    "specs/system-speckit/spec-authoring-and-continuity/011-second-save-of-a-flat-packet/spec.md",
+    "specs/system-speckit/spec-authoring-and-continuity/011-second-save-of-a-flat-packet/tasks.md",
     "specs/system-speckit/spec-folder-tooling/001-spec-folder-lifecycle/001-spec-root-resolution-hardening/001-resolver-registry-and-preflight/plan.md",
     "specs/system-speckit/spec-folder-tooling/001-spec-folder-lifecycle/001-spec-root-resolution-hardening/001-resolver-registry-and-preflight/spec.md",
     "specs/system-speckit/spec-folder-tooling/001-spec-folder-lifecycle/001-spec-root-resolution-hardening/001-resolver-registry-and-preflight/tasks.md",
@@ -31081,7 +31086,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 3,
-  "manifestHash": "d06380305913f8c241ca9e4110ca05b8f7d65be654e35d72bfea2d76b13c298f",
+  "manifestHash": "3213c86c3cff24403f38cd42313236fa77224242d6eba5457a7e5cef5197968c",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
@@ -46793,6 +46798,10 @@
     },
     {
       "path": "specs/system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings/005-retry-loop-stall-detector/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-speckit/spec-authoring-and-continuity/011-second-save-of-a-flat-packet/scratch",
       "reason": "excluded directory"
     },
     {

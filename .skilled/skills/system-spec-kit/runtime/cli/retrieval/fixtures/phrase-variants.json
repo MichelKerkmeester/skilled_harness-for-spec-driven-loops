@@ -1,5 +1,5 @@
 {
-  "manifestHash": "d06380305913f8c241ca9e4110ca05b8f7d65be654e35d72bfea2d76b13c298f",
+  "manifestHash": "3213c86c3cff24403f38cd42313236fa77224242d6eba5457a7e5cef5197968c",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -117146,6 +117146,21 @@
     "second rewrite pass every subject normalized": [
       "second rewrite pass every subject normalized"
     ],
+    "second save of a flat packet": [
+      "second save of a flat packet"
+    ],
+    "second save of a flat packet implementation summary": [
+      "second save of a flat packet implementation summary"
+    ],
+    "second save of a flat packet plan": [
+      "second save of a flat packet plan"
+    ],
+    "second save of a flat packet tasks": [
+      "second save of a flat packet tasks"
+    ],
+    "second save of a packet directly under specs": [
+      "second save of a packet directly under specs"
+    ],
     "secondary factors override": [
       "secondary factors override"
     ],
@@ -140629,6 +140644,9 @@
     "system spec kit 2 19 18 0": [
       "system-spec-kit 2.19.18.0"
     ],
+    "system spec kit 2 19 19 0": [
+      "system-spec-kit 2.19.19.0"
+    ],
     "system spec kit 2 19 2 0": [
       "system-spec-kit 2.19.2.0"
     ],
@@ -140898,6 +140916,9 @@
     ],
     "system spec kit runtime tests validation": [
       "system-spec-kit runtime/tests/validation"
+    ],
+    "system spec kit second save flat packet": [
+      "system-spec-kit second save flat packet"
     ],
     "system spec kit shared duplicate emit": [
       "system-spec-kit shared duplicate emit"
@@ -141381,6 +141402,9 @@
     ],
     "system spec kit v2 19 18 0": [
       "system-spec-kit v2.19.18.0"
+    ],
+    "system spec kit v2 19 19 0": [
+      "system-spec-kit v2.19.19.0"
     ],
     "system spec kit v2 19 2 0": [
       "system-spec-kit v2.19.2.0"
