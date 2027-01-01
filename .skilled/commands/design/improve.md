@@ -44,4 +44,4 @@ The report format lives in the mode skill. This command adds no screen text of i
 2. Accept a screen file, a folder or a URL as the target. Accept `--platform web|mobile|universal` to set the platform.
 3. A URL alone can only be diagnosed. Edits need the source files. Say so in the report when only a URL is given.
 4. With `:confirm` or no suffix, show the diagnosis and wait for a yes before the first edit.
-5. With `:auto`, list the offers for a light or healthy case and edit no file, because nobody can accept. Still stop for a heavy case or an "ask first" finding and return the proposed direction.
+5. With `:auto`, list the offers for a light or healthy case and edit no file, because nobody can accept and a yes in advance for a redesign does not count as acceptance here. Still stop for a heavy case or an "ask first" finding and return the proposed direction.
