@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-speckit/spec-authoring-and-continuity/011-second-save-of-a-flat-packet",
+  "spec_folder": "system-speckit/spec-authoring-and-continuity/011-second-save-of-a-flat-packet",
+  "parent_id": "system-speckit/spec-authoring-and-continuity",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "second save of a flat packet",
+      "second save of a packet directly under specs",
+      "second save of a flat packet plan",
+      "second save of a flat packet tasks",
+      "second save of a flat packet implementation summary"
+    ],
+    "key_topics": [
+      "second",
+      "save",
+      "flat",
+      "packet",
+      "directly",
+      "specs",
+      "plan",
+      "tasks",
+      "implementation",
+      "summary",
+      "project",
+      "keep"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md",
+      ".skilled/skills/system-spec-kit/runtime/lib/continuity/thin-continuity-record.ts",
+      ".skilled/skills/system-spec-kit/runtime/tests/thin-continuity-record.vitest.ts",
+      ".skilled/skills/sk-design/sk-design-loop-artifact/manual-testing-playbook/building/save-refresh.md"
+    ],
+    "entities": [],
+    "causal_summary": "A project may keep its packets directly under `specs/`",
+    "created_at": "2027-01-01T14:53:59Z",
+    "last_save_at": "2027-01-01T15:00:10.805Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:a902ed30846a7c466fb363622713c2867678c6698047a114303a31e50c0832eb",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "86d69c68da2b9caadef2bb0b8f07f3c1a0522e5cf32129f2eb74c97682b46835",
+      "plan.md": "6fb90dc529f4474e09dea3ced5cc366f8af71bf0f8c18f07b400b83948f743bd",
+      "tasks.md": "a71f7c35f95f674332f059c361a4d48739c6a62215bffd91bbd1ca39461f51d0",
+      "implementation-summary.md": "d7b22d694a727f531510d3089c16f5232de26c76f70f4a597f21d0b8325a837f"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

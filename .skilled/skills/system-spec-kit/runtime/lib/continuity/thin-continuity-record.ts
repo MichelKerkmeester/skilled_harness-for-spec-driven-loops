@@ -156,7 +156,9 @@ const BODY_AFTER_FRONTMATTER_RE = /^(?:\uFEFF)?(?:\s*<!--[\s\S]*?-->\s*)*---\s*\
 // content lines and splice the fences and body back unchanged.
 const FRONTMATTER_PARTS_RE = /^((?:\uFEFF)?(?:\s*<!--[\s\S]*?-->\s*)*---\s*\r?\n)([\s\S]*?)(\r?\n---(?:\s*\r?\n|$))/;
 const QUESTION_ID_RE = /^Q[1-9][0-9]*$/;
-const PACKET_POINTER_RE = /^[a-z0-9._-]+(?:\/[a-z0-9._-]+)+\/?$/;
+// One segment is legal, because a repository may keep its packets directly under
+// specs/. The spec-doc validator accepts the same shape, so keep the two alike.
+const PACKET_POINTER_RE = /^[a-z0-9._-]+(?:\/[a-z0-9._-]+)*\/?$/;
 const ACTOR_RE = /^[a-z0-9][a-z0-9._-]{1,63}$/;
 const SESSION_ID_RE = /^[A-Za-z0-9][A-Za-z0-9._:-]{2,63}$/;
 const FINGERPRINT_RE = /^sha256:[a-f0-9]{64}$/;

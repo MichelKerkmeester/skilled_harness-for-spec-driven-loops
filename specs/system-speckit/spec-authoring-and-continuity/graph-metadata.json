@@ -12,7 +12,8 @@
     "system-speckit/spec-authoring-and-continuity/007-speckit-command-gates-step-order-drift",
     "system-speckit/spec-authoring-and-continuity/008-specloop-learnings-research",
     "system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate",
-    "system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings"
+    "system-speckit/spec-authoring-and-continuity/010-hapimatic-learnings",
+    "system-speckit/spec-authoring-and-continuity/011-second-save-of-a-flat-packet"
   ],
   "manual": {
     "depends_on": [],
