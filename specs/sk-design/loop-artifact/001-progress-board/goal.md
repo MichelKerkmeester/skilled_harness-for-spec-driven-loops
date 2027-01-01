@@ -71,12 +71,10 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:binding -->
 ## 2. BINDING
 
-**Read the child goal before working a phase.** Each binds as if written here. Phases 001 to 016 are closed.
+**Read the child goal before working a phase.** Each binds as if written here. Phases 001 to 018 are closed.
 
 | Phase | Goal document |
 |-------|---------------|
-| 017-before-and-after-page | `017-before-and-after-page/goal.md` |
-| 018-cheap-updates | `018-cheap-updates/goal.md` |
 | 019-pages-in-the-packet | `019-pages-in-the-packet/goal.md` |
 | 020-one-question-in-the-same-words | `020-one-question-in-the-same-words/goal.md` |
 

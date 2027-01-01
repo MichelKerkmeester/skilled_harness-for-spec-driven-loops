@@ -68,22 +68,22 @@
       ".skilled/commands/speckit/plan.md",
       ".skilled/commands/speckit/handoff.md",
       "001-plan-and-page-design/plan.md",
-      "017-before-and-after-page/goal.md",
-      "018-cheap-updates/goal.md",
       "019-pages-in-the-packet/goal.md",
-      "020-one-question-in-the-same-words/goal.md"
+      "020-one-question-in-the-same-words/goal.md",
+      "009-review-progress-board-build/review/review-report.md",
+      "001-plan-and-page-design/scratch/design/q/template.html"
     ],
     "entities": [],
     "causal_summary": "A loop records its state in `loop-state.jsonl` and nested goals record theirs in many child folders",
     "created_at": "2026-12-30T19:56:59Z",
-    "last_save_at": "2027-01-01T14:39:58.312Z",
+    "last_save_at": "2027-01-01T15:22:22.523Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "goal.md"
     ],
-    "source_fingerprint": "sha256:8edc391d8f133bbbe8bdf70de05007914ab95caa6647b588af177c6f528d2205",
+    "source_fingerprint": "sha256:2ab0dd6c0dbc5bab42a250acedfa39a818274f3cc6622c9190cd00eeef62ff06",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "51233b14f7b016d4dba3d9e033866fe24fbcca5951ed67eab812a4b00e04f0a2"
