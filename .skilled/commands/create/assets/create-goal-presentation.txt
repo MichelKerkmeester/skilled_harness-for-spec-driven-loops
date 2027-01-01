@@ -62,7 +62,7 @@ show this block, write nothing, and stop.
   Mode:           A) auto   B) confirm
 
   Board:          only for phase-parent and phase-add, and for retrofit or amend of a phase parent, never for a single goal. Ask it only when `node .skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs ask --packet <dir> --starting parent-goal` prints `ask: true` and `--board` did not answer it in advance:
-                  Do you want a progress board for this work? It shows a roadmap, a kanban, highlights and decisions, and stays up to date while the work runs. A) Live page and local files  B) Local files only  C) No board
+                  Do you want a progress board for this work? It shows an overview, a board, a list, a graph and the decisions, and stays up to date while the work runs. A) Live page and local files  B) Local files only  C) No board
 
   Reply: "<packet path>; <operation letter>; <mode letter>; <board letter>", with `-` as the last answer when the board question does not apply or `--board` bound it. Example: "specs/example/, B, A, A" answers a phase-parent goal in confirm mode with a live board, and "specs/example/, C, A, -" answers a single child goal with no board question.
 

@@ -6,7 +6,7 @@ trigger_phrases:
   - "sk-design-loop-artifact routing"
 importance_tier: normal
 contextType: general
-version: 1.0.6.0
+version: 1.0.7.0
 router_state: active
 skill_pointer: SKILL.md
 ---
@@ -19,15 +19,15 @@ The machine router for [`SKILL.md`](./SKILL.md). This file holds what a reader p
 
 ## 1. OVERVIEW
 
-Requests reach this mode when the work itself is the subject: a progress board for a loop, a goal or a packet. The resources are the references, the generator `scripts/board.cjs`, `DESIGN.md` with `assets/` and the catalog with the playbook. Nothing loads before an intent selects it.
+Requests reach this mode when the work itself is the subject: a progress board for a loop, a goal or a packet. Nothing loads before an intent selects it.
 
 ---
 
 ## 2. INTENT MODEL
 
 - **`BOARD_SHOW`**: a request for a board itself. Runs `scripts/board.cjs show --packet <dir>` and loads `references/progress-board.md`.
-- **`BOARD_WRITE`**: write a note or rebuild the page. Runs `note`, `todo`, `build` or `status` and loads `references/writing-notes.md`.
-- **`BOARD_PUBLISH`**: put the live page up. Hands the page to the artifact tool and runs `published` to the one address.
+- **`BOARD_WRITE`**: write a note or rebuild the page. Runs `note`, `story` or `show` and loads `references/writing-notes.md`.
+- **`BOARD_PUBLISH`**: put the live page up or update it. Does what the `next` line of `show` says.
 - **`BOARD_REPAIR`**: a state looks wrong or a command refuses. Loads `references/states-and-records.md` or `references/command-reference.md`.
 - **`BOARD_DESIGN`**: change how a view looks. Loads `DESIGN.md` and the folders of the parts it names.
 

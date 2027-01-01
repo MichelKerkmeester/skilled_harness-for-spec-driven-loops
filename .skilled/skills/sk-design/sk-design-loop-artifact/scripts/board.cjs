@@ -24,7 +24,7 @@ const checkPage = require('./lib/check-page.cjs');
 // ─────────────────────────────────────────────────────────────────────────────
 
 const BOARD = path.join(__dirname, 'board.cjs');
-const USAGE = 'usage: node ' + path.basename(BOARD) + ' <ask|set|note|build|published|todo|check|status|show> --packet <dir> [options]';
+const USAGE = 'usage: node ' + path.basename(BOARD) + ' <show|published|note|story|ask|set|build|todo|check|status> --packet <dir> [options]';
 
 // Options per command. 'value' takes one argument, 'multi' takes one and may repeat, 'flag' takes none.
 const OPTIONS = {
@@ -37,9 +37,11 @@ const OPTIONS = {
     ask: 'value', advice: 'value', group: 'value', answered: 'value',
     decision: 'value', found: 'value',
     change: 'value', before: 'value', after: 'value', spec: 'multi',
+    file: 'value', out: 'value',
   },
   build: {},
-  published: { url: 'value', version: 'value', replace: 'flag' },
+  published: { url: 'value', version: 'value', replace: 'flag', out: 'value' },
+  story: { out: 'value' },
   todo: {},
   check: {},
   status: {},
@@ -146,21 +148,6 @@ function boardTitle(place, notes) {
   return records.titleOf(place.owner);
 }
 
-// Stringify with sorted keys at every level, so a hash does not depend on key order.
-function stableStringify(value) {
-  if (value === null || typeof value !== 'object') return JSON.stringify(value);
-  if (Array.isArray(value)) return '[' + value.map(stableStringify).join(',') + ']';
-  const keys = Object.keys(value).sort();
-  return '{' + keys.map((k) => JSON.stringify(k) + ':' + stableStringify(value[k])).join(',') + '}';
-}
-
-// The hash of the live data without its at, with stable key order.
-function hashData(data) {
-  const copy = { ...data };
-  delete copy.at;
-  return crypto.createHash('sha256').update(stableStringify(copy)).digest('hex');
-}
-
 // Read the data out of a finished page, the way a browser reads the const D line.
 function dataOfPage(html) {
   const at = html.search(/const D\s*=\s*\{/);
@@ -178,6 +165,15 @@ function dataOfPage(html) {
     else if (c === '}' && --depth === 0) return JSON.parse(html.slice(from, i + 1));
   }
   return null;
+}
+
+// The hash of a page without its build time. It covers the design too, so a page
+// drawn by an older version of this skill counts as behind.
+function hashPage(html) {
+  const data = dataOfPage(html);
+  if (!data) return null;
+  const timeless = html.replace('"at":' + JSON.stringify(data.at), () => '"at":""');
+  return crypto.createHash('sha256').update(timeless).digest('hex');
 }
 
 // The paths of every group and item, so one git call answers whether they all
@@ -237,11 +233,24 @@ function buildPageData(place, notes, data, base, pushed) {
   return out;
 }
 
+// A board with --out keeps its answer and notes beside its page, so the packet
+// stays untouched. Until something is stored there, those of the packet hold.
+const homeOf = (place) => place.out || place.owner;
+const readAnswer = (place) => store.readAnswer(homeOf(place)) || store.readAnswer(place.owner);
+const readNotes = (place) => store.readNotes(homeOf(place)) || store.readNotes(place.owner) || store.emptyNotes();
+
+// The command that repairs a fault. It names the out folder when the call had one.
+function repair(command, target) {
+  const place = typeof target === 'string' ? { packet: target } : target;
+  const out = place.out && !command.includes('--out') ? ' --out ' + store.showText(place.out, '<dir>') : '';
+  return store.repair(command + out, place.packet);
+}
+
 // Read the answer and the notes, and read the board afresh. Every stored include
 // is checked again at the read.
 function readBoard(place) {
-  const answer = store.readAnswer(place.owner);
-  const notes = store.readNotes(place.owner) || store.emptyNotes();
+  const answer = readAnswer(place);
+  const notes = readNotes(place);
   const include = store.checkedInclude(place, answer);
   const data = records.readBoard(place.owner, { notes, include, repoRoot: place.repoRoot });
   return { answer, notes, data };
@@ -268,7 +277,7 @@ function missingNotes(notes) {
 function cmdAsk(args, place) {
   const starting = args.starting;
   if (starting && starting !== 'loop' && starting !== 'parent-goal') {
-    throw store.refusal(2, 'ask takes --starting loop or parent-goal; run ' + store.repair('ask --starting loop', args.packet));
+    throw store.refusal(2, 'ask takes --starting loop or parent-goal; run ' + repair('ask --starting loop', args.packet));
   }
   const { ask, reason } = place ? store.shouldAsk(place, { starting }) : store.askBeforePacket(args.packet, { starting });
   console.log('ask: ' + ask);
@@ -288,10 +297,10 @@ function resolveInclude(place, dir) {
 function cmdSet(args, place) {
   const answer = args.answer;
   if (!answer || !['live', 'local', 'none'].includes(answer)) {
-    throw store.refusal(2, 'set needs --answer live, local or none; run ' + store.repair('set --answer local', place.packet));
+    throw store.refusal(2, 'set needs --answer live, local or none; run ' + repair('set --answer local', place));
   }
   if (args.track && args.track !== 'yes' && args.track !== 'no') {
-    throw store.refusal(2, 'set --track takes yes or no; run ' + store.repair('set --answer ' + answer + ' --track yes', place.packet));
+    throw store.refusal(2, 'set --track takes yes or no; run ' + repair('set --answer ' + answer + ' --track yes', place));
   }
   const release = store.takeLock(place.owner);
   try {
@@ -333,7 +342,7 @@ function setLocked(args, place, answer) {
       try {
         fs.unlinkSync(p);
       } catch {
-        failed.push('could not remove ' + store.showText(p, 'the ' + tab + ' page') + '; remove it by hand and run ' + store.repair('set --answer none', place.packet) + ' again');
+        failed.push('could not remove ' + store.showText(p, 'the ' + tab + ' page') + '; remove it by hand and run ' + repair('set --answer none', place) + ' again');
       }
     }
     if (failed.length) throw store.refusal(1, failed.join('\n'));
@@ -384,19 +393,67 @@ const NOTE_FORMS = {
   decision: ['decision', 'text', 'group'],
   found: ['found', 'text'],
   change: ['change', 'before', 'text', 'after', 'spec'],
+  file: ['file'],
 };
 
 const CHANGE_NOTE = 'note --change <title> --before <text> --text <what changed> --after <text> --spec <id>';
 
+const FILE_NOTE = 'note --file -';
+
+// What a notes file may hold: the texts, and per list the fields an entry needs and may have.
+const FILE_TEXTS = ['title', 'purpose', 'now'];
+const FILE_LISTS = {
+  changes: [['title', 'before', 'change', 'after'], ['specs']],
+  need: [['title', 'detail'], ['advice', 'group']],
+  made: [['title', 'detail'], ['group', 'at']],
+  found: [['title', 'detail'], []],
+  other: [['title', 'state', 'note'], ['kind', 'evidence', 'at']],
+};
+
+// Read a notes file, or the standard input for -. Every fault is refused by its
+// place and never by its text, and nothing is stored while one stands.
+function readNotesFile(file, place) {
+  const fail = (why) => {
+    throw store.refusal(1, 'the notes ' + why + '; correct them and run ' + repair(FILE_NOTE, place) + ' again');
+  };
+  let given;
+  try {
+    given = JSON.parse(fs.readFileSync(file === '-' ? 0 : file, 'utf8'));
+  } catch {
+    fail('are not a readable JSON file');
+  }
+  if (!given || typeof given !== 'object' || Array.isArray(given)) fail('are not one JSON object');
+  const filled = (value) => typeof value === 'string' && value.trim() !== '';
+  for (const [key, value] of Object.entries(given)) {
+    if (FILE_TEXTS.includes(key)) {
+      if (!filled(value)) fail('hold ' + key + ' without a text');
+      continue;
+    }
+    if (!Object.hasOwn(FILE_LISTS, key)) fail('may hold only ' + FILE_TEXTS.concat(Object.keys(FILE_LISTS)).join(', '));
+    if (!Array.isArray(value)) fail('hold ' + key + ' that is not a list');
+    const [needs, may] = FILE_LISTS[key];
+    value.forEach((entry, i) => {
+      const where = key + ' ' + (i + 1);
+      if (!entry || typeof entry !== 'object' || Array.isArray(entry)) fail('hold ' + where + ' that is not an object');
+      const hole = needs.find((field) => !filled(entry[field]));
+      if (hole) fail('hold ' + where + ' without ' + hole);
+      if (Object.keys(entry).some((field) => !needs.includes(field) && !may.includes(field))) fail('hold ' + where + ' with a field other than ' + needs.concat(may).join(', '));
+      if (entry.specs !== undefined && !(Array.isArray(entry.specs) && entry.specs.every(filled))) fail('hold ' + where + ' with specs that are not a list of ids');
+      if (key === 'other' && !['open', 'running', 'review', 'done'].includes(entry.state)) fail('hold ' + where + ' with a state other than open, running, review or done');
+    });
+  }
+  return given;
+}
+
 // The form of a note call, or a wrong-use message. The primary option chooses the
 // form; --title stands alone or modifies --item.
 function noteForm(args) {
-  const primary = ['item', 'now', 'purpose', 'other', 'ask', 'answered', 'decision', 'found', 'change'].filter((k) => args[k] !== undefined);
+  const primary = ['item', 'now', 'purpose', 'other', 'ask', 'answered', 'decision', 'found', 'change', 'file'].filter((k) => args[k] !== undefined);
   if (primary.length > 1) return { error: 'note takes one form per call, not --' + primary.join(' --') };
   const form = primary[0] || (args.title !== undefined ? 'title' : null);
   if (!form) return { form: null };
   for (const key of Object.keys(args)) {
-    if (key === 'command' || key === 'packet' || key === 'include') continue;
+    if (['command', 'packet', 'include', 'out'].includes(key)) continue;
     if (args[key] === undefined) continue;
     if (!NOTE_FORMS[form].includes(key)) return { error: 'note --' + key + ' does not belong to the --' + form + ' form' };
   }
@@ -407,7 +464,7 @@ function cmdNote(args, place) {
   // One form per call, and every text non-empty, checked before anything is read or locked.
   const form = noteForm(args);
   if (form.error) {
-    throw store.refusal(2, form.error + '; run ' + store.repair('note --now <text>', place.packet));
+    throw store.refusal(2, form.error + '; run ' + repair('note --now <text>', place));
   }
   // Every text option must hold more than space, in every form of note. A title or
   // another free text never stands in a message, so the repair commands use placeholders.
@@ -428,15 +485,19 @@ function cmdNote(args, place) {
     change: CHANGE_NOTE,
     before: CHANGE_NOTE,
     after: CHANGE_NOTE,
+    file: FILE_NOTE,
   };
   for (const [key, example] of Object.entries(NOTE_TEXT)) {
     if (args[key] !== undefined && !String(args[key]).trim()) {
-      throw store.refusal(2, 'note --' + key + ' needs a non-empty text; run ' + store.repair(example, place.packet));
+      throw store.refusal(2, 'note --' + key + ' needs a non-empty text; run ' + repair(example, place));
     }
   }
-  const release = store.takeLock(place.owner);
+  // The input is read before the lock, so a slow sender never holds the board.
+  const given = args.file === undefined ? null : readNotesFile(args.file, place);
+  if (place.out) makeOut(place);
+  const release = store.takeLock(homeOf(place));
   try {
-    noteLocked(args, place);
+    noteLocked(args, place, given);
   } finally {
     release();
   }
@@ -459,25 +520,41 @@ function checkItem(data, id, repairText) {
 }
 
 // The note command under the lock, between reading the notes and writing them.
-function noteLocked(args, place) {
-  const notes = store.readNotes(place.owner) || store.emptyNotes();
-  const answer = store.readAnswer(place.owner);
+function noteLocked(args, place, given) {
+  const notes = readNotes(place);
+  const answer = readAnswer(place);
   const include = store.checkedInclude(place, answer);
-  const save = () => store.writeNotes(place.owner, notes);
+  const save = () => store.writeNotes(homeOf(place), notes);
   const readRecords = () => records.readBoard(place.owner, { notes, include, repoRoot: place.repoRoot });
+
+  // --file <path or ->: every part the file names takes the place of the stored one
+  if (given) {
+    const specs = (given.changes || []).flatMap((c) => c.specs || []);
+    if (specs.length) {
+      const data = readRecords();
+      for (const id of specs) checkItem(data, id, 'name a real one and run ' + repair(FILE_NOTE, place) + ' again');
+    }
+    const at = localTime();
+    Object.assign(notes, given);
+    if (given.changes) notes.changes = given.changes.map((c) => ({ ...c, specs: c.specs || [] }));
+    for (const key of ['made', 'other']) if (given[key]) notes[key] = given[key].map((e) => ({ at, ...e }));
+    save();
+    console.log('note: ' + Object.keys(given).join(', '));
+    return;
+  }
 
   // --item <id> --text <text> [--title <text>] [--phase <folder>]
   if (args.item !== undefined) {
     const text = args.text;
     if (text === undefined || !text.trim()) {
-      throw store.refusal(2, 'note --item needs a non-empty --text; run ' + store.repair('note --item <id> --text <text>', place.packet));
+      throw store.refusal(2, 'note --item needs a non-empty --text; run ' + repair('note --item <id> --text <text>', place));
     }
     const data = readRecords();
-    checkItem(data, args.item, 'write a note for a real item with ' + store.repair('note --item <id> --text <text>', place.packet));
+    checkItem(data, args.item, 'write a note for a real item with ' + repair('note --item <id> --text <text>', place));
     // A tie to a phase that does not exist would hold nothing back, so a typo is refused.
     const phase = args.phase === undefined ? null : args.phase.trim();
     if (phase && !data.phases.some((known) => known.id === phase || known.name === phase)) {
-      throw store.refusal(1, 'phase ' + store.showText(phase, '<folder>') + ' does not exist on this board; name its folder in ' + store.repair('note --item <id> --text <text> --phase <folder>', place.packet));
+      throw store.refusal(1, 'phase ' + store.showText(phase, '<folder>') + ' does not exist on this board; name its folder in ' + repair('note --item <id> --text <text> --phase <folder>', place));
     }
     const prev = notes.items[args.item] || {};
     notes.items[args.item] = {
@@ -505,15 +582,15 @@ function noteLocked(args, place) {
     const state = args.state;
     const text = args.text;
     if (!state || !['open', 'running', 'review', 'done'].includes(state)) {
-      throw store.refusal(2, 'note --other needs --state open, running, review or done; run ' + store.repair('note --other <title> --state running --text <text>', place.packet));
+      throw store.refusal(2, 'note --other needs --state open, running, review or done; run ' + repair('note --other <title> --state running --text <text>', place));
     }
     if (text === undefined || !text.trim()) {
-      throw store.refusal(2, 'note --other needs a non-empty --text; run ' + store.repair('note --other <title> --state ' + state + ' --text <text>', place.packet));
+      throw store.refusal(2, 'note --other needs a non-empty --text; run ' + repair('note --other <title> --state ' + state + ' --text <text>', place));
     }
     // Space alone counts as empty: evidence of only space is no evidence.
     const evidence = args.evidence && args.evidence.trim() ? args.evidence : null;
     if (state === 'done' && !evidence) {
-      throw store.refusal(1, 'other work is done without evidence; add --evidence <text> to ' + store.repair('note --other <title> --state done --text <text> --evidence <text>', place.packet));
+      throw store.refusal(1, 'other work is done without evidence; add --evidence <text> to ' + repair('note --other <title> --state done --text <text> --evidence <text>', place));
     }
     const entry = { title, kind: args.kind || null, state, note: text, evidence, at: localTime() };
     notes.other = replaceByTitle(notes.other, entry);
@@ -527,7 +604,7 @@ function noteLocked(args, place) {
     const title = args.ask;
     const text = args.text;
     if (text === undefined || !text.trim()) {
-      throw store.refusal(2, 'note --ask needs a non-empty --text; run ' + store.repair('note --ask <title> --text <text>', place.packet));
+      throw store.refusal(2, 'note --ask needs a non-empty --text; run ' + repair('note --ask <title> --text <text>', place));
     }
     const entry = { title, group: args.group || null, detail: text, advice: args.advice || null };
     notes.need = replaceByTitle(notes.need, entry);
@@ -550,7 +627,7 @@ function noteLocked(args, place) {
     const title = args.decision;
     const text = args.text;
     if (text === undefined || !text.trim()) {
-      throw store.refusal(2, 'note --decision needs a non-empty --text; run ' + store.repair('note --decision <title> --text <text>', place.packet));
+      throw store.refusal(2, 'note --decision needs a non-empty --text; run ' + repair('note --decision <title> --text <text>', place));
     }
     const entry = { group: args.group || null, title, detail: text, at: localTime() };
     notes.made = replaceByTitle(notes.made, entry);
@@ -564,7 +641,7 @@ function noteLocked(args, place) {
     const title = args.found;
     const text = args.text;
     if (text === undefined || !text.trim()) {
-      throw store.refusal(2, 'note --found needs a non-empty --text; run ' + store.repair('note --found <title> --text <text>', place.packet));
+      throw store.refusal(2, 'note --found needs a non-empty --text; run ' + repair('note --found <title> --text <text>', place));
     }
     const entry = { title, detail: text };
     notes.found = replaceByTitle(notes.found, entry);
@@ -577,11 +654,11 @@ function noteLocked(args, place) {
   if (args.change !== undefined) {
     // One text missing leaves a hole in the story, so all three are asked for.
     if ([args.before, args.text, args.after].some((t) => t === undefined)) {
-      throw store.refusal(2, 'note --change needs --before, --text and --after; run ' + store.repair(CHANGE_NOTE, place.packet));
+      throw store.refusal(2, 'note --change needs --before, --text and --after; run ' + repair(CHANGE_NOTE, place));
     }
     if (args.spec) {
       const data = readRecords();
-      for (const id of args.spec) checkItem(data, id, 'name a real one in ' + store.repair(CHANGE_NOTE, place.packet));
+      for (const id of args.spec) checkItem(data, id, 'name a real one in ' + repair(CHANGE_NOTE, place));
     }
     // A topic keeps its place when it is written again, because the page tells them in order.
     const at = notes.changes.findIndex((c) => c.title === args.change);
@@ -594,7 +671,7 @@ function noteLocked(args, place) {
     return;
   }
 
-  throw store.refusal(2, 'note needs one of --item, --now, --purpose, --title, --other, --ask, --answered, --decision, --found or --change; run ' + store.repair('note --now <text>', place.packet));
+  throw store.refusal(2, 'note needs one of --item, --now, --purpose, --title, --other, --ask, --answered, --decision, --found, --change or --file; run ' + repair('note --now <text>', place));
 }
 
 // The command that repairs a scan fault, by the kind of place the fault names.
@@ -614,7 +691,7 @@ function scanRepair(where, packet) {
     purpose: 'note --purpose <text>',
     now: 'note --now <text>',
   }[head];
-  return store.repair(command || 'build', packet);
+  return repair(command || 'build', packet);
 }
 
 // A page target may be replaced only when it is absent or carries the mark of this
@@ -664,8 +741,8 @@ function removeStaleTemps(paths) {
 function noteFaults(place, notes) {
   return missingNotes(notes).map((m) =>
     m.why === 'evidence'
-      ? 'other work ' + m.pos + ' is done without evidence; add it with ' + store.repair('note --other <title> --state done --text <text> --evidence <text>', place.packet)
-      : 'other work ' + m.pos + ' has no note; write one with ' + store.repair('note --other <title> --state <state> --text <text>', place.packet)
+      ? 'other work ' + m.pos + ' is done without evidence; add it with ' + repair('note --other <title> --state done --text <text> --evidence <text>', place)
+      : 'other work ' + m.pos + ' has no note; write one with ' + repair('note --other <title> --state <state> --text <text>', place)
   );
 }
 
@@ -674,7 +751,7 @@ function noteFaults(place, notes) {
 function themeFaults(place, answer) {
   return guard
     .checkTheme((answer && answer.theme) || {}, page.tokenNames())
-    .map((f) => f + '; repair the theme in ' + store.showText(path.join(place.owner, 'board.json'), 'board.json') + ' by hand and run ' + store.repair('build', place.packet) + ' again');
+    .map((f) => f + '; repair the theme in ' + store.showText(path.join(place.owner, 'board.json'), 'board.json') + ' by hand and run ' + repair('build', place) + ' again');
 }
 
 // The faults of the scan over the page data and the finished pages, each with its
@@ -683,7 +760,7 @@ function scanFaults(place, pages) {
   const faults = [];
   for (const p of pages) faults.push(...guard.scan(p.data, place));
   for (const p of pages) faults.push(...guard.scanPage(p.html, p.name));
-  return faults.map((f) => f + '; repair it with ' + scanRepair(f, place.packet));
+  return faults.map((f) => f + '; repair it with ' + scanRepair(f, place));
 }
 
 // The pages git would track among the pages and the notes, each with its repair.
@@ -694,7 +771,7 @@ function gitFaults(place, answer, pages) {
   const tracked = guard.ignoredByGit(place, files.map((f) => f.path));
   return tracked.map((f) => {
     const role = (files.find((x) => x.path === f) || {}).role || 'that file';
-    return 'git would track ' + store.showText(f, role) + '; ignore it with ' + store.repair('set --answer ' + answer.answer, place.packet) + ' or allow it with --track yes';
+    return 'git would track ' + store.showText(f, role) + '; ignore it with ' + repair('set --answer ' + answer.answer, place) + ' or allow it with --track yes';
   });
 }
 
@@ -780,7 +857,7 @@ function cmdBuild(args, place) {
 
   // Step 4: the pages are written where they stand.
   const names = guard.pageNames(place);
-  writePages(pages, guard.boardKey(place), store.repair('build', place.packet), Object.values(names));
+  writePages(pages, guard.boardKey(place), repair('build', place), Object.values(names));
 
   // Print the summary. The live page has its own second line.
   const allItems = data.groups.flatMap((g) => g.items);
@@ -792,12 +869,21 @@ function cmdBuild(args, place) {
   }
 }
 
+// The folder of --out, made when it is missing.
+function makeOut(place) {
+  try {
+    fs.mkdirSync(place.out, { recursive: true });
+  } catch {
+    throw store.refusal(1, 'the out folder ' + store.showText(place.out, '<dir>') + ' cannot be created; pass a writable folder with ' + repair('show --out <dir>', place));
+  }
+}
+
 // Show reads, checks and builds, and prints the few lines an agent needs to put
 // the page online. With --out the one page stands in that folder and nothing in
 // the packet changes; without it a packet that has no yes yet gets the answer live
 // and the build runs as today. It asks nothing.
 function cmdShow(args, place) {
-  const out = args.out ? path.resolve(args.out) : null;
+  const out = place.out;
   if (!out) {
     // The typed show is the yes for the packet, so the answer is stored first.
     const release = store.takeLock(place.owner);
@@ -818,52 +904,80 @@ function cmdShow(args, place) {
     process.exit(1);
   }
 
-  if (out) {
-    try {
-      fs.mkdirSync(out, { recursive: true });
-    } catch {
-      throw store.refusal(1, 'the out folder ' + store.showText(out, '<dir>') + ' cannot be created; pass a writable folder with ' + store.repair('show --out <dir>', place.packet));
-    }
-  }
+  if (out) makeOut(place);
   writePages(
     pages,
     guard.boardKey(place),
-    store.repair(out ? 'show --out <dir>' : 'show', place.packet),
+    repair(out ? 'show --out <dir>' : 'show', place),
     out ? pages.map((p) => p.path) : Object.values(guard.pageNames(place))
   );
 
-  // The answer: the page to put online, its title, the known address, the counts
-  // and one plain sentence about what to do with the page.
+  // The answer holds only what the next step needs: a current page needs no path.
   const shown = out ? pages[0] : pages.find((p) => p.name === 'live') || pages[0];
   const staysLocal = !out && answer.answer === 'local';
   const counts = stateCounts(data);
   const url = answer && answer.url && !staysLocal ? safeAddress(answer.url) : 'none';
-  console.log('page: ' + shown.path);
-  console.log('title: ' + boardTitle(place, notes));
+  const current = url !== 'none' && hashPage(shown.html) === notes.published.hash;
+  let next = 'Publish the page as a new version of the live artifact, then run: ' + repair('published --version <new version>', place);
+  if (current) next = 'The live page is current. Publish nothing.';
+  else if (staysLocal) next = 'This board stays local, so give the path of the page. Only when its owner wants it online, run ' + repair('set --answer live', place) + ' and show again.';
+  else if (url === 'none') next = 'Publish the page as a new private artifact under this title, then run: ' + repair('published --url <address> --version <version>', place);
+  if (!current) {
+    console.log('page: ' + shown.path);
+    console.log('title: ' + boardTitle(place, notes));
+  }
   console.log('live: ' + url);
+  if (!current && url !== 'none' && notes.published.version) console.log('version: ' + notes.published.version);
   console.log('state: ' + counts.total + ' items, ' + counts.done + ' done, ' + counts.running + ' running, ' + counts.review + ' review, ' + counts.open + ' open, ' + counts.unknown + ' unknown');
-  let next = 'Update the artifact at ' + url + ' with the page.';
-  if (staysLocal) next = 'This board stays local, so give the path of the page. Only when its owner wants it online, run ' + store.repair('set --answer live', place.packet) + ' and show again.';
-  else if (url === 'none') next = 'Put the page online with the artifact tool under this title, then run published with the address it gives.';
   console.log('next: ' + next);
 }
 
+// Story prints what an agent needs to write the before and after, so it opens no
+// spec: the topics that stand, then the done items no topic names, newest first.
+const STORY_ITEMS = 40;
+
+function cmdStory(args, place) {
+  const { notes, data } = readBoard(place);
+  const told = new Set(notes.changes.flatMap((c) => c.specs || []));
+  const open = data.groups
+    .flatMap((g) => g.items)
+    .filter((i) => i.state === 'done' && !told.has(i.id))
+    .sort((a, b) => String(b.at || '').localeCompare(String(a.at || '')));
+  console.log('topics: ' + (notes.changes.map((c) => guard.showPlace(c.title, '<title>')).join(' | ') || 'none'));
+  for (const i of open.slice(0, STORY_ITEMS)) console.log(guard.showPlace(i.id + ': ' + (i.note || i.label || i.title), i.id));
+  if (open.length > STORY_ITEMS) console.log('and ' + (open.length - STORY_ITEMS) + ' older items');
+  console.log(
+    'next: ' +
+      (open.length
+        ? 'Write three to seven topics a user would notice, one to three short plain sentences per text, and only what is true. The list replaces the stored topics. Send {"changes":[{"title":"","before":"","change":"","after":"","specs":["<id>"]}]} to ' + repair(FILE_NOTE, place)
+        : 'Every done item stands in a topic. Write nothing.')
+  );
+}
+
 function cmdPublished(args, place) {
-  const url = args.url;
+  // An update goes to the stored address, so only the first publish has to name it.
+  const url = args.url || (readAnswer(place) || {}).url;
   if (!url) {
-    throw store.refusal(2, 'published needs --url <https address>; run ' + store.repair('published --url <https address>', place.packet));
+    throw store.refusal(2, 'published needs --url <https address>; run ' + repair('published --url <https address>', place));
   }
   if (!publishable(url)) {
-    throw store.refusal(2, 'published --url takes an https address with a host and without credentials; run ' + store.repair('published --url https://example.com/page', place.packet));
+    throw store.refusal(2, 'published --url takes an https address with a host and without credentials; run ' + repair('published --url https://example.com/page', place));
+  }
+  if (args.version !== undefined && !/^[\w.-]{1,80}$/.test(args.version)) {
+    throw store.refusal(2, 'published --version takes the version id the artifact tool gave; run ' + repair('published --version <version>', place));
   }
   // The address is stored in a file git tracks, so it passes the same scan as every text.
   const kinds = guard.kindsIn(url);
   // A bare `key` is a plain word in a text, but in a query it carries a credential.
   if ([...new URL(url).searchParams.keys()].some((name) => /^key$/i.test(name))) kinds.push('a key in the query');
   if (kinds.length) {
-    throw store.refusal(1, 'the address holds what may not be stored: ' + kinds.join(', ') + '; run ' + store.repair('published --url <https address>', place.packet) + ' with the plain address of the page');
+    throw store.refusal(1, 'the address holds what may not be stored: ' + kinds.join(', ') + '; run ' + repair('published --url <https address>', place) + ' with the plain address of the page');
   }
-  const release = store.takeLock(place.owner);
+  const home = homeOf(place);
+  if (!fs.existsSync(home)) {
+    throw store.refusal(1, 'no page stands in the out folder; build one with ' + repair('show', place));
+  }
+  const release = store.takeLock(home);
   try {
     publishedLocked(args, place, url);
   } finally {
@@ -874,31 +988,29 @@ function cmdPublished(args, place) {
 // The published command under the lock. Everything is read and checked before
 // anything is written, so a refusal keeps the old address and the old notes.
 function publishedLocked(args, place, url) {
-  const answer = store.readAnswer(place.owner) || {};
+  const answer = readAnswer(place) || {};
   // A board keeps one address. A second address that differs is refused unless --replace is given.
   // The addresses are shown without user name, password or query.
   if (answer.url && answer.url !== url && !args.replace) {
-    throw store.refusal(1, 'the board keeps one address ' + store.quote(safeAddress(answer.url)) + ', not ' + store.quote(safeAddress(url)) + '; replace it with ' + store.repair('published --url <https address> --replace', place.packet));
+    throw store.refusal(1, 'the board keeps one address ' + store.quote(safeAddress(answer.url)) + ', not ' + store.quote(safeAddress(url)) + '; replace it with ' + repair('published --url <https address> --replace', place));
   }
   // The hash is of the live page that stands on the disk, because that is what was published.
-  const names = guard.pageNames(place);
-  const livePage = names.live;
+  const livePage = place.out ? path.join(place.out, 'board.html') : guard.pageNames(place).live;
   if (!livePage || !fs.existsSync(livePage)) {
-    throw store.refusal(1, 'no live page stands on the disk; build one with ' + store.repair('build', place.packet));
+    throw store.refusal(1, 'no live page stands on the disk; build one with ' + repair('build', place));
   }
-  const data = dataOfPage(fs.readFileSync(livePage, 'utf8'));
-  if (!data) {
-    throw store.refusal(1, 'the live page at ' + store.showText(livePage, 'its path') + ' holds no data; build it again with ' + store.repair('build', place.packet));
+  const hash = hashPage(fs.readFileSync(livePage, 'utf8'));
+  if (!hash) {
+    throw store.refusal(1, 'the live page at ' + store.showText(livePage, 'its path') + ' holds no data; build it again with ' + repair('build', place));
   }
-  const hash = hashData(data);
-  const notes = store.readNotes(place.owner) || store.emptyNotes();
+  const notes = readNotes(place);
   const updated = { ...notes, published: { version: args.version || null, hash } };
   try {
-    store.writeNotes(place.owner, updated);
-    store.writeAnswer(place.owner, { ...answer, url, at: new Date().toISOString() });
+    store.writeNotes(homeOf(place), updated);
+    store.writeAnswer(homeOf(place), { answer: 'live', ...answer, url, at: new Date().toISOString() });
   } catch (e) {
     if (store.isRefusal(e)) throw e;
-    throw store.refusal(1, 'the publication could not be stored; run ' + store.repair('published --url <https address> --replace', place.packet) + ' again');
+    throw store.refusal(1, 'the publication could not be stored; run ' + repair('published --url <https address> --replace', place) + ' again');
   }
   console.log('published: ' + safeAddress(url));
 }
@@ -914,7 +1026,7 @@ async function cmdCheck(args, place) {
   const names = guard.pageNames(place);
   const files = Object.values(names).filter((p) => p && fs.existsSync(p));
   if (!files.length) {
-    console.error('not checked: no pages are built; build them with ' + store.repair('build', place.packet));
+    console.error('not checked: no pages are built; build them with ' + repair('build', place));
     process.exit(2);
   }
   const result = await checkPage.checkPages(files);
@@ -947,9 +1059,8 @@ function cmdStatus(args, place) {
     console.log('live page: none');
     return;
   }
-  const link = guard.linkBase(place);
-  const liveData = buildPageData(place, notes, data, link.base, link.pushed(boardPaths(data)));
-  const hash = hashData(liveData);
+  const [live] = joinPages(place, answer, notes, data, place.owner);
+  const hash = hashPage(live.html);
   console.log('live page: ' + (hash === notes.published.hash ? 'current' : 'behind'));
 }
 
@@ -967,6 +1078,7 @@ const COMMANDS = {
   check: cmdCheck,
   status: cmdStatus,
   show: cmdShow,
+  story: cmdStory,
 };
 
 async function main() {
@@ -978,6 +1090,7 @@ async function main() {
   try {
     const early = args.command === 'ask' && !fs.existsSync(args.packet);
     const place = early ? null : store.findOwner(args.packet);
+    if (place && args.out) place.out = path.resolve(args.out);
     await COMMANDS[args.command](args, place);
   } catch (e) {
     if (store.isRefusal(e)) {

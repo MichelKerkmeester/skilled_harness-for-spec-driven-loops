@@ -1,7 +1,7 @@
 ---
 title: "sk-design-loop-artifact: BOARD FEATURES"
 description: "Feature catalog for BOARD BASICS, PAGES and INTEGRATIONS."
-version: 1.0.6.0
+version: 1.0.7.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -203,7 +203,7 @@ The view Overview ends with one box per topic, with three texts beside each othe
 
 ### How It Works
 
-`note --change <title> --before <text> --text <what changed> --after <text> --spec <id>` writes one topic into `board-notes.json`. All three texts are required. `--spec` may repeat, and an id that is not on the board is refused. The same title again replaces the topic in its place, so the order of the story stays. The part is left out while no topic exists. The privacy scan reads every text of a topic. The writing rules stand in `references/writing-notes.md`.
+`note --change <title> --before <text> --text <what changed> --after <text> --spec <id>` writes one topic into `board-notes.json`. All three texts are required. `--spec` may repeat, and an id that is not on the board is refused. The same title again replaces the topic in its place, so the order of the story stays. `story` prints the topics and the done items no topic names, and `note --file -` takes the whole list in one call. The part is left out while no topic exists. The privacy scan reads every text of a topic. The writing rules stand in `references/writing-notes.md`.
 
 ### Implementation
 
@@ -296,7 +296,7 @@ A live answer keeps the local page and one live page at one https address. `buil
 
 ### How It Works
 
-With a live answer the build also writes the live page, which carries the link base of the pushed branch, and prints a second line that names it. The session hands that file to the runtime's artifact tool by path, never reads it, and then runs `published --url <https address>`, which stores the address in `board.json` and the version and content hash in the notes. A board keeps one address: a second address that differs is refused unless `--replace` is given. `status` prints the answer, the state counts, the address and whether the live page is current or behind. A runtime without an artifact tool keeps the local page and says so in one sentence.
+With a live answer the build also writes the live page, which carries the link base of the pushed branch, and prints a second line that names it. The session hands that file to the runtime's artifact tool by path, never reads it, and then runs the command `show` names, `published --url <https address> --version <id>`, which stores the address in `board.json` and the version and the hash of the page in the notes. An update needs no address. The hash covers the design too, and `show` ends with one line when the live page is current. A board keeps one address: a second address that differs is refused unless `--replace` is given. `status` prints the answer, the state counts, the address and whether the live page is current or behind. A runtime without an artifact tool keeps the local page and says so in one sentence.
 
 ### Implementation
 

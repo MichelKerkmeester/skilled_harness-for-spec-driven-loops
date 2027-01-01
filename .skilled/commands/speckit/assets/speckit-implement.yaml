@@ -166,7 +166,7 @@ goal_prompting:
 
 progress_board:
   shared_tail: "assets/speckit-lifecycle-shared.yaml#progress_board"
-  shared_tail_note: "The board question, the answer binding and the note and build rule after a state change live once in the shared lifecycle include."
+  shared_tail_note: "The board question, the answer binding and the one show at the end of the run live once in the shared lifecycle include."
 
 # REQUEST HANDLING
 request_handling:

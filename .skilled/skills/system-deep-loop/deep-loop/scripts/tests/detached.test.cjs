@@ -2720,12 +2720,12 @@ test('the wake prompt carries the board note rule', async (t) => {
   await waitFor(() => fs.existsSync(argsFile), 5000, 'claude args file');
   const line = fs.readFileSync(argsFile, 'utf8').split('\n')[0];
   assert.ok(
-    line.includes('board.cjs note --packet <dir> --item <id> --text <text>'),
-    'the prompt names the note command',
+    line.includes('board.cjs note --packet <dir> --ask <question> --text <facts>'),
+    'the prompt names the one note a run may owe',
   );
-  assert.ok(/before you start an item and when an item ends/.test(line), 'the prompt says when to note');
-  assert.ok(/name no private data/.test(line), 'the prompt forbids private data');
-  assert.ok(/build nothing by hand because the runner does it/.test(line), 'the prompt leaves the build to the runner');
+  assert.ok(/write no note per item/.test(line), 'the prompt asks for no note per item');
+  assert.ok(/names no private data/.test(line), 'the prompt forbids private data');
+  assert.ok(/build nothing by hand, because the runner builds it/.test(line), 'the prompt leaves the build to the runner');
   assert.ok(/The id is the one the board shows/.test(line), 'the prompt names the board item id');
   assert.ok(/<id>\/<area>/.test(line), 'the prompt gives the area form for an item that repeats over areas');
   assert.ok(/when the board refuses an id it suggests the ones that look alike/.test(line), 'the prompt says a refused id brings the ones that look alike');

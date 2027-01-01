@@ -24,9 +24,9 @@ contextType: "general"
 | **Created** | 2027-01-01 |
 | **Branch** | `worktrees/830-progress-board` |
 | **Parent Spec** | ../spec.md |
-| **Phase** | 17 of 17 |
+| **Phase** | 17 of 18 |
 | **Predecessor** | 016-readable-design-system |
-| **Successor** | None |
+| **Successor** | 018-cheap-updates |
 | **Handoff Criteria** | A topic written with one command stands on the page, and a board without one looks as before |
 <!-- /ANCHOR:metadata -->
 
@@ -115,7 +115,7 @@ usage: node board.cjs <ask|set|note|build|published|todo|check|status|show> --pa
 |---|---|---|
 | REQ-003 | A board keeps five views | The bar shows five links with and without a topic |
 | REQ-005 | A topic lists its related specs | The same test stores the ids and refuses one that is not on the board |
-| REQ-006 | Every page ends 16 px above the bar | Measured on five views at 320 and 393 px with the home bar of a phone |
+| REQ-006 | Every page ends 24 px above the bar | Measured on five views at 320 and 393 px with the home bar of a phone |
 | REQ-007 | A long group title fits its head | It takes at most three lines, and icon and count stay on the first |
 | REQ-004 | The texts are easy to read | `references/writing-notes.md` section 5 asks for plain words and the Human Voice Rules |
 <!-- /ANCHOR:requirements -->

@@ -36,9 +36,13 @@ Step 4 is the whole answer. There is no other screen text.
 
 ## 5. INSTRUCTIONS
 
-1. Run `node .skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs show --packet <folder>`. It prints the lines page, title, live, state and next. A line that starts with `problem:` names its own repair: do that and run show again. When `next` says the board stays local, answer with the path and the state line and stop.
-2. Create or update the artifact from the file in `page` with the artifact tool of the runtime: private, under the title in `title`, at the address in `live` when there is one. Never read or write the page and never write page code. Without an artifact tool, give the path of the page and stop.
-3. Run `node .skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs published --url <address> --packet <folder>` with the address the artifact tool gave.
+The script reads the packet, so never list or open its folder. These steps are all you need.
+
+1. Run `node .skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs show --packet <folder>`. A line that starts with `problem:` names its own repair: do that and run show again.
+2. Do what the line `next` says. When it says to publish, hand the file in `page` to the artifact tool of the runtime as `index.html`: private, under `title`, and for an update at the address in `live` with `version` as the version it replaces. Never read the page and never write page code. Without an artifact tool, give the path of the page and stop.
+3. After a publish, run the command in `next`, which is `published --url <address> --version <version>` the first time.
 4. Answer with the address and the state line.
+
+Asked what changed for the user, run `board.cjs story --packet <folder>` first and do what its `next` says.
 
 Without a folder, use the packet of the session; when the session has none, ask for it.

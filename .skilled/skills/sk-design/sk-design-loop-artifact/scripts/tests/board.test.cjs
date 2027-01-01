@@ -1578,7 +1578,65 @@ case_('[show] without --out the answer becomes live and the build runs as today'
     assert.strictEqual(pub.code, 0, pub.err);
     const again = showLines((await board(r, packet, 'show')).out);
     assert.ok(again.live.includes(PUB_ONE), 'the known address is shown: ' + again.live);
-    assert.ok(/^Update the artifact at /.test(again.next), 'the next line says to update it: ' + again.next);
+    assert.ok(/^The live page is current/.test(again.next) && !again.page, 'an unchanged board ends after one call: ' + again.next);
+    await board(r, packet, 'note', '--now', 'Something new');
+    const later = showLines((await board(r, packet, 'show')).out);
+    assert.ok(later.page && /new version/.test(later.next), 'a changed board asks for an update: ' + later.next);
+    const update = await board(r, packet, 'published', '--version', 'v2');
+    assert.strictEqual(update.code, 0, 'an update needs no address: ' + update.err);
+    assert.ok(/is current/.test(showLines((await board(r, packet, 'show')).out).next), 'the update is stored');
+  } finally {
+    gone(dir);
+  }
+});
+
+case_('[show] a board with --out keeps its notes, address and version beside its page', async () => {
+  const dir = space();
+  try {
+    const r = await repo(dir, { ...parent(P), ...phase(P + '/001-one', 'One', 'Complete') });
+    const packet = path.join(r, P);
+    const out = ['--out', path.join(dir, 'out')];
+    const before = fs.readdirSync(packet).join();
+    const note = await board(r, packet, 'note', '--now', 'Told outside', ...out);
+    assert.strictEqual(note.code, 0, note.err);
+    const first = showLines((await board(r, packet, 'show', ...out)).out);
+    assert.ok(fs.readFileSync(first.page, 'utf8').includes('Told outside'), 'the page holds the note');
+    const pub = await board(r, packet, 'published', '--url', PUB_ONE, '--version', 'v1', ...out);
+    assert.strictEqual(pub.code, 0, pub.err);
+    assert.ok(/is current/.test(showLines((await board(r, packet, 'show', ...out)).out).next), 'the publish is stored');
+    await board(r, packet, 'note', '--now', 'Told again', ...out);
+    const later = showLines((await board(r, packet, 'show', ...out)).out);
+    assert.ok(later.live.includes(PUB_ONE) && later.version === 'v1', 'an update knows address and version: ' + JSON.stringify(later));
+    assert.strictEqual(fs.readdirSync(packet).join(), before, 'nothing is written in the packet');
+  } finally {
+    gone(dir);
+  }
+});
+
+case_('[notes] one file writes the whole story, and a fault stores nothing', async () => {
+  const dir = space();
+  try {
+    const r = await repo(dir, { ...parent(P), ...phase(P + '/001-one', 'One', 'Complete'), ...phase(P + '/002-two', 'Two', 'Complete') });
+    const packet = path.join(r, P);
+    await board(r, packet, 'set', '--answer', 'local');
+    const file = path.join(dir, 'notes.json');
+    const send = (given) => {
+      fs.writeFileSync(file, JSON.stringify(given));
+      return board(r, packet, 'note', '--file', file);
+    };
+    const topic = { title: 'First', before: 'By hand.', change: 'It is new.', after: 'By itself.', specs: ['001'] };
+    const ok = await send({ purpose: 'Why it exists', changes: [topic], made: [{ title: 'A', detail: 'Chosen.' }] });
+    assert.strictEqual(ok.code, 0, ok.err);
+    const stored = fs.readFileSync(notesFile(packet), 'utf8');
+    for (const bad of [{ changes: [{ ...topic, after: ' ' }] }, { changes: [{ ...topic, specs: ['099'] }] }, { items: {} }, []]) {
+      const x = await send(bad);
+      assert.strictEqual(x.code, 1, 'refused: ' + JSON.stringify(bad));
+      assert.strictEqual(fs.readFileSync(notesFile(packet), 'utf8'), stored, 'nothing is stored');
+    }
+    const story = await board(r, packet, 'story');
+    assert.ok(/^002: /m.test(story.out) && !/^001: /m.test(story.out), 'story names only what no topic tells: ' + story.out);
+    await board(r, packet, 'build');
+    assert.deepStrictEqual(dataIn(r, 'overview').changes, [topic]);
   } finally {
     gone(dir);
   }

@@ -8,7 +8,7 @@ trigger_phrases:
   - "board handover line"
 importance_tier: normal
 contextType: reference
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # Progress Board Rule
@@ -31,7 +31,7 @@ A run may start a board, or a session with one ends.
 
 ## 2. THE ONE COMMAND
 
-`board.cjs show --packet <dir>` reads, checks and builds, then prints the page, its title, the live address, the state counts and one next step. It asks nothing. A plain board needs no notes. Without `--out` the typed command is the yes: a packet without an answer, or with a stored `none`, becomes `live`, and a stored `local` stays local. With `--out <dir>` the page stands in that folder and the packet does not change. A problem is one line `problem: <what>; <repair>`.
+`board.cjs show --packet <dir>` reads, checks and builds, then prints the state and one next step with the command to run. It asks nothing. An unchanged live page ends there. A plain board needs no notes. Without `--out` the typed command is the yes: a packet without an answer, or with a stored `none`, becomes `live`, and a stored `local` stays local. With `--out <dir>` page, notes and address stand in that folder and the packet does not change. A problem is one line `problem: <what>; <repair>`.
 
 `/design:board` runs this command and puts the page online with the artifact tool of the runtime.
 
@@ -49,7 +49,7 @@ A calling command may still ask, never reworded: "Do you want a progress board f
 
 ## 4. THE MOMENTS OF AN UPDATE
 
-- An item is recorded in a loop: the loop runner rebuilds the board.
+- An item is recorded in a loop: the loop runner rebuilds the board. Nobody writes a note per item.
 - The packet is saved with `--full-auto`: the save rebuilds the board once it is done, silently.
 - The notes changed outside a loop: run `show` again.
 

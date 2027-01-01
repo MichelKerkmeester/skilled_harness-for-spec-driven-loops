@@ -1930,7 +1930,7 @@ min-height: var(--s-44);
 height: var(--s-42);
 }
 main {
-padding: var(--s-14) var(--s-16) var(--s-16);
+padding: var(--s-14) var(--s-16) var(--s-24);
 }
 main > :last-child {
 margin-bottom: 0;
@@ -3001,7 +3001,17 @@ const live = shownItems().filter((i) => ['running', 'review'].includes(stateOf(i
 last = shownItems()
 .filter((i) => stateOf(i) === 'done')
 .sort((a, b) => (b.at < a.at ? -1 : 1))
-.slice(0, 5);
+.slice(0, 5),
+working = panel(
+'Working now',
+D.now,
+'',
+live.length
+? live.map((i) =>
+itemLine(i, (agentNames(i) ? agentNames(i) + '. ' : '') + i.note, formatDate(i.at)),
+)
+: emptyLine('Nothing is running.'),
+);
 return [
 ...lead(),
 h(
@@ -3015,21 +3025,14 @@ groupChart(),
 ),
 panel('Items by state', 'Share of the items shown', '', stateDonut()),
 ),
-h(
+D.need.length
+? h(
 'div',
 { class: 'bento b' },
-panel(
-'Working now',
-D.now,
-'',
-live.length
-? live.map((i) =>
-itemLine(i, (agentNames(i) ? agentNames(i) + '. ' : '') + i.note, formatDate(i.at)),
-)
-: emptyLine('Nothing is running.'),
-),
+working,
 panel('Questions for you', 'Each one waits for your answer', '', D.need.map(question)),
-),
+)
+: working,
 panel(
 'Done last',
 'Newest first',

@@ -8,7 +8,7 @@ trigger_phrases:
   - "board page behind"
 importance_tier: normal
 contextType: reference
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # Publishing and Privacy
@@ -38,15 +38,14 @@ The owner keeps one address that always shows the newest board, and nothing priv
 
 ## 2. PUBLISH THE LIVE PAGE
 
-1. Run `build`. The line that starts with `publish:` names the live file, and the address when one is stored.
-2. Hand that file to the artifact tool by its path. Do not read it, because it only fills the context.
-3. With a stored address, publish to that same address as a new version.
-4. Run `node .skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs published --packet <dir> --url <https address>`.
-5. Run `status`. It must say `live page: current`.
+1. Run `show --packet <dir>`. When it says the live page is current, stop.
+2. Hand the file in `page` to the artifact tool by its path. Do not read it, because it only fills the context.
+3. With an address in `live`, publish to that same address as a new version that replaces `version`.
+4. Run the command in `next`. It stores the version, and the first time also the address.
 
-One page without a stored answer: `show --packet <dir> --out <dir>` writes `board.html` in the folder you name and changes nothing in the packet. Hand that file to the artifact tool the same way.
+To leave a packet untouched, give `--out <dir>` to every command. The page, `board.json` and `board-notes.json` then stand in that folder, so the next update finds its notes, its address and its version there.
 
-`published` compares the stored content with the page on disk. When the notes or states change later, `status` says `behind` until the next publish.
+`published` compares the page that was published with the page on disk, without its build time. A new design counts as a change too. When the notes or states change later, `show` asks for an update and `status` says `behind` until the next publish.
 
 ---
 

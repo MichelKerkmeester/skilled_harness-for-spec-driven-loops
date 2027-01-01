@@ -9,7 +9,7 @@ trigger_phrases:
   - "write before and after"
 importance_tier: normal
 contextType: reference
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # Writing Board Notes
@@ -79,24 +79,31 @@ When the answer comes, run `note --answered <title>` with the same title, and th
 
 ## 5. BEFORE AND AFTER
 
-The part Before and after of the view Overview tells the story of the work to somebody who uses the result and never saw it being made. Write one topic per thing that reader would notice, three to seven in all, with the most important one first:
+The part Before and after of the view Overview tells the story of the work to somebody who uses the result and never saw it being made. Write one topic per thing that reader would notice, three to seven in all, with the most important one first.
 
-`note --change <title> --before <text> --text <what changed> --after <text> --spec <id>`
+1. Run `story`. It prints the topics that stand and the done items no topic names, each with one sentence, so you need not open their specs.
+2. Send the whole story in one call to `note --file -`:
+
+```json
+{"changes": [{"title": "Adding photos", "before": "", "change": "", "after": "", "specs": ["011"]}]}
+```
+
+The list replaces the stored topics, so leave one out to drop it. To rewrite a single topic, use `note --change <title> --before <text> --text <what changed> --after <text> --spec <id>`.
 
 | Text | Answers | Example |
 |---|---|---|
 | Title | What is this about | "Adding photos" |
-| `--before` | How did it work, and what was annoying about it | "You copied photos from each phone by hand. Some were forgotten." |
-| `--text` | What is different | "The archive now looks at every phone itself." |
-| `--after` | What do I do, and what happens then | "Put your phone on the home network. New photos appear the same evening." |
-| `--spec` | Which specs did this, as their ids on the board. Repeat it for each one | `011` |
+| `before` | How did it work, and what was annoying about it | "You copied photos from each phone by hand. Some were forgotten." |
+| `change` | What is different | "The archive now looks at every phone itself." |
+| `after` | What do I do, and what happens then | "Put your phone on the home network. New photos appear the same evening." |
+| `specs` | Which specs did this, as their ids on the board | `011` |
 
 - **Plain words.** One to three short sentences per text. No file names, function names or phase numbers. Explain a term or leave it out.
 - **Talk to the reader.** Write "you" and name what they see or do.
 - **Human voice.** Follow the [Human Voice Rules](../../../sk-doc/sk-create-with-human-voice/references/hvr-rules.md): no em dashes, no semicolons, no sales words.
-- **Only what is true.** Read the specs and summaries of the work first. Work that is not finished does not belong under `--after`.
+- **Only what is true.** Open a spec when its one sentence is not enough. Work that is not finished does not belong under `after`.
 
-The same title again replaces a topic in its place. Its specs stay unless you name new ones.
+With `--change`, the same title again replaces a topic in its place. Its specs stay unless you name new ones.
 
 ---
 

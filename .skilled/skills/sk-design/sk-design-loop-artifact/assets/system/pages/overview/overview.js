@@ -12,7 +12,18 @@ VIEWS.overview = {
       last = shownItems()
         .filter((i) => stateOf(i) === 'done')
         .sort((a, b) => (b.at < a.at ? -1 : 1))
-        .slice(0, 5);
+        .slice(0, 5),
+      // It takes the full width while no question waits beside it.
+      working = panel(
+        'Working now',
+        D.now,
+        '',
+        live.length
+          ? live.map((i) =>
+              itemLine(i, (agentNames(i) ? agentNames(i) + '. ' : '') + i.note, formatDate(i.at)),
+            )
+          : emptyLine('Nothing is running.'),
+      );
     return [
       ...lead(),
       h(
@@ -26,21 +37,14 @@ VIEWS.overview = {
         ),
         panel('Items by state', 'Share of the items shown', '', stateDonut()),
       ),
-      h(
-        'div',
-        { class: 'bento b' },
-        panel(
-          'Working now',
-          D.now,
-          '',
-          live.length
-            ? live.map((i) =>
-                itemLine(i, (agentNames(i) ? agentNames(i) + '. ' : '') + i.note, formatDate(i.at)),
-              )
-            : emptyLine('Nothing is running.'),
-        ),
-        panel('Questions for you', 'Each one waits for your answer', '', D.need.map(question)),
-      ),
+      D.need.length
+        ? h(
+            'div',
+            { class: 'bento b' },
+            working,
+            panel('Questions for you', 'Each one waits for your answer', '', D.need.map(question)),
+          )
+        : working,
       panel(
         'Done last',
         'Newest first',

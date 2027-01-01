@@ -47,7 +47,7 @@ _memory:
 
 The view Overview ends with a part "Before and after". Each topic shows how it worked, what changed and how it works now, with its related specs as buttons. `note --change` in `scripts/board.cjs` writes a topic and `assets/system/organisms/changes/changes.js` draws it.
 
-On a phone every view ends 16 px above the bottom bar, whatever the height of the home bar. A group title in List may take three lines, with its icon and count on the first.
+On a phone every view ends 24 px above the bottom bar, whatever the height of the home bar. A group title in List may take three lines, with its icon and count on the first.
 
 ### Files Changed
 
@@ -95,7 +95,7 @@ The lead did it in one session without workers.
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
-1. **No command takes a topic off.** Writing the same title again replaces it. To drop one, remove it from `board-notes.json`.
+1. **None known.** Phase 018 added the way to drop a topic.
 <!-- /ANCHOR:limitations -->
 
 ---

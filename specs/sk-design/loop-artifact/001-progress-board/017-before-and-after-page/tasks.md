@@ -44,7 +44,7 @@ contextType: "general"
 - [x] T004 Draw the pictures (`scripts/build-pictures.cjs`). Verify: it prints 35 lines that start with `drew:`.
 - [x] T005 Write the guide, catalog and changelog (`references/`, `changelog/v1.0.9.0.md`). Verify: the changelog check prints `fail=0`.
 - [x] T008 List the related specs and place the part at the end of Overview (`assets/system/`). Verify: Overview shows every topic in full.
-- [x] T009 Repair the phone layout (`assets/system/atoms/base/media.css`, `assets/system/pages/list/`). Verify: 16 px above the bar on every view.
+- [x] T009 Repair the phone layout (`assets/system/atoms/base/media.css`, `assets/system/pages/list/`). Verify: 24 px above the bar on every view.
 <!-- /ANCHOR:phase-2 -->
 
 ---

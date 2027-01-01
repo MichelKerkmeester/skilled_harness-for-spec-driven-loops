@@ -53,7 +53,7 @@ Q2. Execution Mode, if no suffix: A) Autonomous  B) Interactive  C) Autopilot (u
 Q3. Prior Work Context, only when prior records exist: A) Latest  B) Recent 3  C) Skip
 Q4. Incomplete Session, only when detected: A) Resume  B) Restart  C) Cancel
 Q5. Session Goal (optional): A) Offer or reference a session goal for this workflow  B) Set goal: <objective>  C) Skip
-Q6. Progress Board, only when `node .skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs ask --packet <dir>` prints `ask: true` and `--board` did not answer it in advance: Do you want a progress board for this work? It shows a roadmap, a kanban, highlights and decisions, and stays up to date while the work runs. A) Live page and local files  B) Local files only  C) No board
+Q6. Progress Board, only when `node .skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs ask --packet <dir>` prints `ask: true` and `--board` did not answer it in advance: Do you want a progress board for this work? It shows an overview, a board, a list, a graph and the decisions, and stays up to date while the work runs. A) Live page and local files  B) Local files only  C) No board
 
 Reply format covers Q0-Q6 in order, with `-` for omitted conditional answers: "specs/example/, A, A, C, -, A, A" or "-, A, A, -, -, B, -".
 ```

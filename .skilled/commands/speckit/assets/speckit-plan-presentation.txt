@@ -83,7 +83,7 @@ Q5. Phase Decomposition, if not already enabled: A) No  B) Yes
 Q6. Phase Count, if phase decomposition is enabled and not provided: default 3
 Q7. Phase Names, if phase decomposition is enabled and not provided: optional comma-separated names
 Q8. Session Goal (optional): A) Offer or reference a session goal for this workflow  B) Set goal: <objective>  C) Skip
-Q9. Progress Board, only when `node .skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs ask --packet <dir>` prints `ask: true` and `--board` did not answer it in advance: Do you want a progress board for this work? It shows a roadmap, a kanban, highlights and decisions, and stays up to date while the work runs. A) Live page and local files  B) Local files only  C) No board
+Q9. Progress Board, only when `node .skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs ask --packet <dir>` prints `ask: true` and `--board` did not answer it in advance: Do you want a progress board for this work? It shows an overview, a board, a list, a graph and the decisions, and stays up to date while the work runs. A) Live page and local files  B) Local files only  C) No board
 
 If folder intake is required, include the intake interview in this same prompt.
 

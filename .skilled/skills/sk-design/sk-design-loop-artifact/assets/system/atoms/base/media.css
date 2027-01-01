@@ -154,7 +154,7 @@
     height: var(--s-42);
   }
   main {
-    padding: var(--s-14) var(--s-16) var(--s-16);
+    padding: var(--s-14) var(--s-16) var(--s-24);
   }
   main > :last-child {
     margin-bottom: 0;

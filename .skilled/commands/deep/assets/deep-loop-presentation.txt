@@ -35,7 +35,7 @@ Deep loop setup
 5. Where should this loop run? A) here, in this chat (Recommended for short loops)  B) on its own beside this chat, it goes on after a handover
 6. Only with answer B to question 5, the form of the lead: A) one conversation leads the whole loop (Recommended when the work needs a memory of what was tried)  B) a new conversation for each round
 7. Only with answer B to question 5, the model the lead runs: <id>. The detached lead runs claude-code in this version
-8. Only for a new loop, never on a resume, the progress board: Do you want a progress board for this work? It shows a roadmap, a kanban, highlights and decisions, and stays up to date while the work runs. A) Live page and local files  B) Local files only  C) No board
+8. Only for a new loop, never on a resume, the progress board: Do you want a progress board for this work? It shows an overview, a board, a list, a graph and the decisions, and stays up to date while the work runs. A) Live page and local files  B) Local files only  C) No board
 Reply: "<situation>; A; A; A; A; A" or, with answer B to question 5, "<situation>; A; A; A; B; A; <model>; A". The last answer is question 8, and a `-` stands for it when `--board` bound the answer in advance.
 ```
 

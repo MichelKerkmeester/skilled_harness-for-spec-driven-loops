@@ -73,7 +73,7 @@ To change a view, open these folders:
 - The card of an item names its agents, and the agent in flight stands out.
 - Text from records only as text.
 - Nothing is loaded from elsewhere.
-- On a phone a page ends 16 px above the bar, the same space as at its sides. The bar stands in the page, so no part reserves room for it.
+- On a phone a page ends 24 px above the bar, one and a half times the space at its sides. The bar stands in the page, so no part reserves room for it.
 - A title that folds its group may take three lines. Its icon and its count stay on the first one.
 - The page starts dark. A choice is remembered in this browser under `board-theme`.
 - Text shades pass 4.5 to 1, and a focus ring shows for the keyboard.

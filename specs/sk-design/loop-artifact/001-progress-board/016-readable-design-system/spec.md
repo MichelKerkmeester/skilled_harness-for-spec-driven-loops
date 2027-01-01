@@ -24,7 +24,7 @@ contextType: "general"
 | **Created** | 2026-12-31 |
 | **Branch** | `worktrees/830-progress-board` |
 | **Parent Spec** | ../spec.md |
-| **Phase** | 16 of 17 |
+| **Phase** | 16 of 18 |
 | **Predecessor** | 015-design-system-build-loop |
 | **Successor** | 017-before-and-after-page |
 | **Handoff Criteria** | Every folder shows itself, every view draws as before and every validator passes |

@@ -1,7 +1,7 @@
 ---
 title: "sk-design-loop-artifact: Feature Catalog"
 description: "Current-reality feature catalog of the progress board mode: the question and its stored answer, the states the board reads, the notes, the built page, the live address, and the places the mode meets the loop runner, a save, the commands and a handover."
-version: 1.0.4.0
+version: 1.0.5.0
 importance_tier: "normal"
 contextType: "general"
 trigger_phrases:
@@ -49,7 +49,7 @@ See [features.md](features.md#notes-and-todo)
 
 ### Show and the five views
 
-One command reads, checks and builds one self-contained page with the five views Overview, Board, List, Graph and Decisions. `--out` puts the page in another folder and changes nothing in the packet.
+One command reads, checks and builds one self-contained page with the five views Overview, Board, List, Graph and Decisions. It names the next step with its command. `--out` keeps page, notes and address in another folder and changes nothing in the packet.
 
 See [features.md](features.md#show-and-the-five-views)
 
@@ -57,7 +57,7 @@ See [features.md](features.md#show-and-the-five-views)
 
 Tells per topic how a thing worked before, what changed and how it works now, in plain words.
 
-See [board-features.md](board-features.md#before-and-after)
+See [features.md](features.md#before-and-after)
 
 ### Privacy scan
 

@@ -49,7 +49,7 @@
     "entities": [],
     "causal_summary": "The five views say what is done, running and open",
     "created_at": "2027-01-01T09:23:48.037Z",
-    "last_save_at": "2027-01-01T10:19:06.228Z",
+    "last_save_at": "2027-01-01T10:30:28.959Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -59,13 +59,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:d71bbfff347265722b656ecec41921f20f15d94e85954f2514f27999a6d21621",
+    "source_fingerprint": "sha256:9fc69c72c9f65f92fc22e7345b1736079d371998f596b1404a722a9ebe78a99f",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "6a47c48182ecedecf6850db97193ca19d5fbea2314f84cafbf2e795d6a8cb33d",
+      "spec.md": "bfde89b28b0beeddab3764cf44165da25674c206b21859fd3e7f137373c984fc",
       "plan.md": "0d08f699f64d61bf1e353d68b7c7dba6501c250cbf96a19803a16ded3ade8efc",
-      "tasks.md": "a833b7c4e4df6c7e8df767d15a844aa4cb6dba1bb53a9ffb890602ae2a8f14d1",
-      "implementation-summary.md": "0733a0ba53472b91231d245c88c73f21639cf596476945068713cfec7ad74d20"
+      "tasks.md": "eef9b63da4e05a1570a2fce0d862c29bd695fc43097731cc1474620e09cab44f",
+      "implementation-summary.md": "10d747b88d71a519c725618c5152ac6c6255fd1c4a9bf7deb2adbb41717018a1"
     },
     "last_active_child_id": null,
     "last_active_at": null

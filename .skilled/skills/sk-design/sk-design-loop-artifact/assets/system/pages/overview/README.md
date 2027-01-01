@@ -29,7 +29,7 @@ Where the work stands, on one page.
 | Lead | Figures, next item, critical path and trouble | [Lead](../../organisms/lead/README.md) |
 | Charts | Progress by group and items by state | [Charts](../../organisms/chart/README.md) |
 | Working now | Running items with their agents | [Line](../../molecules/line/README.md) |
-| Questions | What waits for an answer | [Line](../../molecules/line/README.md) |
+| Questions | What waits for an answer, left out when nothing waits | [Line](../../molecules/line/README.md) |
 | Done last | Five items, newest first | [Line](../../molecules/line/README.md) |
 | Before and after | One box per topic, with its related specs. Left out without a topic | [Changes](../../organisms/changes/README.md) |
 

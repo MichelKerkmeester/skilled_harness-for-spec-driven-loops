@@ -8,7 +8,7 @@ trigger_phrases:
   - "progress board pages"
 importance_tier: normal
 contextType: general
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # sk-design-loop-artifact
@@ -31,7 +31,7 @@ version: 1.0.4.0
 
 ### What It Does
 
-The mode reads the work's own records: the phases of a packet, the items of a loop and their states, and the notes a run writes as the work moves. It joins them into one quiet page with five views: Overview, Board, List, Graph and Decisions. Overview also tells in plain words how a thing worked before, what changed and how it works now, once `note --change` has written a topic. A done item with open boxes shows how many are still open, and the panel of an item names the agents of its phase. An item never owes a note, so a plain board needs no notes at all.
+The mode reads the work's own records: the phases of a packet, the items of a loop and their states, and the notes a run writes as the work moves. It joins them into one quiet page with five views: Overview, Board, List, Graph and Decisions. Overview also tells in plain words how a thing worked before, what changed and how it works now, once a topic is written. A done item with open boxes shows how many are still open, and the panel of an item names the agents of its phase. An item never owes a note, so a plain board needs no notes at all.
 
 The board answers one question once, in one wording, held in `references/progress-board.md`. A stored answer is never asked again.
 
@@ -47,28 +47,29 @@ Charts and diagrams belong to their own modes. Deciding what a value should be b
 # Build the board of a packet and read where it stands
 node .skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs show --packet <dir>
 
-# Put the one page in another folder, and change nothing in the packet
+# Keep page, notes and address in another folder, and change nothing in the packet
 node .skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs show --packet <dir> --out <dir>
 ```
 
-`show` prints the page, its title, the live address, the state counts and one next step. A plain board needs only this command. The commands below cover the optional paths.
+`show` prints the page, its title, the live address and version, the state counts and one next step with the command to run. When the live page is current it says so, and an update ends after one call. A plain board needs only this command. The commands below cover the optional paths.
 
 ```bash
 # Decide whether the board question should be asked, and store the answer
 node .skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs ask --packet <dir>
 node .skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs set --packet <dir> --answer local
 
-# Write a note, or rebuild and read the counts
+# Write a note, or read what a before and after needs and send it in one call
 node .skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs note --packet <dir> --item <id> --text <text>
-node .skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs note --packet <dir> --change <title> --before <text> --text <what changed> --after <text>
+node .skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs story --packet <dir>
+node .skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs note --packet <dir> --file -
 node .skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs build --packet <dir>
 node .skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs status --packet <dir>
 ```
 
-With a live answer, `build` also names the live page. Hand that file to the artifact tool of the runtime by its path, never read it, then record the address:
+Hand the page to the artifact tool of the runtime by its path, never read it, then record the address. An update needs only the version:
 
 ```bash
-node .skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs published --packet <dir> --url <https address>
+node .skilled/skills/sk-design/sk-design-loop-artifact/scripts/board.cjs published --packet <dir> --url <https address> --version <id>
 ```
 
 ---
