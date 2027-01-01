@@ -834,7 +834,7 @@ def other(step):
         names = list(system['red'])
         with ThreadPoolExecutor(max_workers=6) as pool:
             for name, (code, out) in zip(names, pool.map(lambda name: run(system['red'][name], AI), names)):
-                then = (HERE / 'sync-loop-before' / f'{name}.txt').read_text(encoding='utf-8')
+                then = (HERE / 'sync-loop-before' / f'{name.replace("_", "-")}.txt').read_text(encoding='utf-8')
                 new = [line for line in lines(out) - lines(then) if re.search(r'feature-catalog|benchmark|No such file|Traceback|' + re.escape(LOOP_HOME), line)]
                 need(out.strip() and not new, f'{name} reports something new after the move: {new[:2]}')
 

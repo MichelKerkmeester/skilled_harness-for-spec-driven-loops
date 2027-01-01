@@ -44,7 +44,7 @@
     "entities": [],
     "causal_summary": "Only `feature-catalog.md` had a fixed name",
     "created_at": "2026-12-31T15:28:21Z",
-    "last_save_at": "2027-01-01T10:38:06.265Z",
+    "last_save_at": "2027-01-01T10:49:10.138Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -54,13 +54,13 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:842bf33893a878b8347f70a408498046d8c6249f6d8317397ef509e876b2cf28",
+    "source_fingerprint": "sha256:bfd69ba2ce87f65bc76762e99d780606525272bb49fca6c7768c5cb6ffd9210e",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "c623aca2945ec137ea7a8a4cc320b71082ad34f43f70d460ffe4da895841349c",
       "plan.md": "e8cb4bd188635383f364a7fcaa59e8f1ff04d0cb4b1987fabfcfb152f01afe40",
       "tasks.md": "aebb34dabf66dde2066ea473fd4bd3cc067ad0d72c0af65e84f3b29d004ea17a",
-      "implementation-summary.md": "b07c968f70783c53406b8d4df4819b0437259c24e649e46b602e06de15f8ae80"
+      "implementation-summary.md": "5231de6f6b3f0a35d80bf127d9ed4802a5b2ca46bd218033a65405e8ab2c00d9"
     },
     "last_active_child_id": null,
     "last_active_at": null

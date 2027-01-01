@@ -73,7 +73,7 @@ One script resolved each path on disk before it changed a name. Ten places it co
 | Decision | Why |
 |----------|-----|
 | The Transcriber app catalog follows the same names | One rule for every catalog. It is the lead's reading of Michel's answer |
-| The old evidence files of phase 007 keep their underscores | The closed loop contract names them as protected |
+| The five evidence files of phase 007 have hyphens in their names now | Michel asked for it after the close. The loop contract is pinned again and still counts 23 verified steps |
 <!-- /ANCHOR:decisions -->
 
 ---

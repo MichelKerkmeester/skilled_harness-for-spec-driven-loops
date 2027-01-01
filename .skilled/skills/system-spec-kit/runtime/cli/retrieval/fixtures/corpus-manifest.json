@@ -1,5 +1,5 @@
 {
-  "corpusHash": "927871fb8d86aace01d02b47ff93743801e0ab0f9ea7644b1cdd579383089855",
+  "corpusHash": "2021a97d72ab6ce58504c6202574594adfa3fa237cea202969736e4c3ad0e362",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: JSON with sorted keys and a two-space indent of [path, diagnostics row or null, [normalized phrase, raw spelling] pairs in code-unit order] + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -21,7 +21,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 30996,
+  "includedPathCount": 31023,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -21944,6 +21944,33 @@
     "specs/system-skilled-bots/018-mode-catalogs-and-playbooks/007-root-index-and-checks/tasks.md",
     "specs/system-skilled-bots/018-mode-catalogs-and-playbooks/goal.md",
     "specs/system-skilled-bots/018-mode-catalogs-and-playbooks/spec.md",
+    "specs/system-skilled-bots/019-home-defender-bots/001-research-home-defender-bots/implementation-summary.md",
+    "specs/system-skilled-bots/019-home-defender-bots/001-research-home-defender-bots/plan.md",
+    "specs/system-skilled-bots/019-home-defender-bots/001-research-home-defender-bots/research/research.md",
+    "specs/system-skilled-bots/019-home-defender-bots/001-research-home-defender-bots/spec.md",
+    "specs/system-skilled-bots/019-home-defender-bots/001-research-home-defender-bots/tasks.md",
+    "specs/system-skilled-bots/019-home-defender-bots/002-macbook-test-signal/implementation-summary.md",
+    "specs/system-skilled-bots/019-home-defender-bots/002-macbook-test-signal/plan.md",
+    "specs/system-skilled-bots/019-home-defender-bots/002-macbook-test-signal/spec.md",
+    "specs/system-skilled-bots/019-home-defender-bots/002-macbook-test-signal/tasks.md",
+    "specs/system-skilled-bots/019-home-defender-bots/003-log-event-source/implementation-summary.md",
+    "specs/system-skilled-bots/019-home-defender-bots/003-log-event-source/plan.md",
+    "specs/system-skilled-bots/019-home-defender-bots/003-log-event-source/spec.md",
+    "specs/system-skilled-bots/019-home-defender-bots/003-log-event-source/tasks.md",
+    "specs/system-skilled-bots/019-home-defender-bots/004-nas-router-receiver/implementation-summary.md",
+    "specs/system-skilled-bots/019-home-defender-bots/004-nas-router-receiver/plan.md",
+    "specs/system-skilled-bots/019-home-defender-bots/004-nas-router-receiver/spec.md",
+    "specs/system-skilled-bots/019-home-defender-bots/004-nas-router-receiver/tasks.md",
+    "specs/system-skilled-bots/019-home-defender-bots/005-night-watch/implementation-summary.md",
+    "specs/system-skilled-bots/019-home-defender-bots/005-night-watch/plan.md",
+    "specs/system-skilled-bots/019-home-defender-bots/005-night-watch/spec.md",
+    "specs/system-skilled-bots/019-home-defender-bots/005-night-watch/tasks.md",
+    "specs/system-skilled-bots/019-home-defender-bots/006-macbook-real-logins/implementation-summary.md",
+    "specs/system-skilled-bots/019-home-defender-bots/006-macbook-real-logins/plan.md",
+    "specs/system-skilled-bots/019-home-defender-bots/006-macbook-real-logins/spec.md",
+    "specs/system-skilled-bots/019-home-defender-bots/006-macbook-real-logins/tasks.md",
+    "specs/system-skilled-bots/019-home-defender-bots/goal.md",
+    "specs/system-skilled-bots/019-home-defender-bots/spec.md",
     "specs/system-skilled-doctor/001-skill-and-overlay-build/001-skill-and-tag-move/acceptance-criteria.md",
     "specs/system-skilled-doctor/001-skill-and-overlay-build/001-skill-and-tag-move/decision-record.md",
     "specs/system-skilled-doctor/001-skill-and-overlay-build/001-skill-and-tag-move/goal.md",
@@ -31021,7 +31048,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 3,
-  "manifestHash": "a0803aa0c14e9ed07e1bfa03439793618a3eb39df78e1838b8e3df2cd925f7ad",
+  "manifestHash": "f403d46f6dfa923cee457bd217a28b635414df39ecec336d595ba0a950119a80",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
@@ -32745,6 +32772,14 @@
     },
     {
       "path": "specs/agents/007-agent-alignment-follow-ups/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/cli-external-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/001-deep-research/research/lineages",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/cli-external-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/013-dsh-live-contract-pin/research/fanout-live-2",
       "reason": "excluded directory"
     },
     {
@@ -42680,6 +42715,62 @@
       "reason": "excluded directory"
     },
     {
+      "path": "specs/system-skilled-bots/019-home-defender-bots/001-research-home-defender-bots/research/deep-research-audit-ledger",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/019-home-defender-bots/001-research-home-defender-bots/research/deep-research-ledger",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/019-home-defender-bots/001-research-home-defender-bots/research/deltas",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/019-home-defender-bots/001-research-home-defender-bots/research/dispatch-receipts",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/019-home-defender-bots/001-research-home-defender-bots/research/evidence",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/019-home-defender-bots/001-research-home-defender-bots/research/iterations",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/019-home-defender-bots/001-research-home-defender-bots/research/locks-and-fencing-v1",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/019-home-defender-bots/001-research-home-defender-bots/research/prompts",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/019-home-defender-bots/001-research-home-defender-bots/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/019-home-defender-bots/002-macbook-test-signal/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/019-home-defender-bots/003-log-event-source/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/019-home-defender-bots/004-nas-router-receiver/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/019-home-defender-bots/005-night-watch/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/019-home-defender-bots/006-macbook-real-logins/scratch",
+      "reason": "excluded directory"
+    },
+    {
       "path": "specs/system-skilled-doctor/001-skill-and-overlay-build/001-skill-and-tag-move/scratch",
       "reason": "excluded directory"
     },
@@ -46441,6 +46532,14 @@
     },
     {
       "path": "specs/system-speckit/spec-authoring-and-continuity/003-weak-model-spec-authoring/review/lineages",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-speckit/spec-authoring-and-continuity/004-decision-capture/research/lineages",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-speckit/spec-authoring-and-continuity/004-decision-capture/review/lineages",
       "reason": "excluded directory"
     },
     {

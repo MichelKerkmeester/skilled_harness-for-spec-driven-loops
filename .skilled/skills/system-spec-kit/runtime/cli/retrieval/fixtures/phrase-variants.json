@@ -1,5 +1,5 @@
 {
-  "manifestHash": "a0803aa0c14e9ed07e1bfa03439793618a3eb39df78e1838b8e3df2cd925f7ad",
+  "manifestHash": "f403d46f6dfa923cee457bd217a28b635414df39ecec336d595ba0a950119a80",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -64617,6 +64617,12 @@
     "home config cutover checklist": [
       "home config cutover checklist"
     ],
+    "home defender bots goal": [
+      "home defender bots goal"
+    ],
+    "home defender bots phase parent spec": [
+      "home defender bots phase parent spec"
+    ],
     "home screen web app answers": [
       "home screen web app answers"
     ],
@@ -72138,6 +72144,18 @@
     "log elapsed time": [
       "log elapsed time"
     ],
+    "log event source": [
+      "log event source"
+    ],
+    "log event source implementation summary": [
+      "log event source implementation summary"
+    ],
+    "log event source plan": [
+      "log event source plan"
+    ],
+    "log event source tasks": [
+      "log event source tasks"
+    ],
     "log every credentials gated skip": [
       "log every credentials-gated skip"
     ],
@@ -72701,6 +72719,30 @@
     ],
     "mac unlock sh": [
       "mac-unlock.sh"
+    ],
+    "macbook real logins": [
+      "macbook real logins"
+    ],
+    "macbook real logins implementation summary": [
+      "macbook real logins implementation summary"
+    ],
+    "macbook real logins plan": [
+      "macbook real logins plan"
+    ],
+    "macbook real logins tasks": [
+      "macbook real logins tasks"
+    ],
+    "macbook test signal": [
+      "macbook test signal"
+    ],
+    "macbook test signal implementation summary": [
+      "macbook test signal implementation summary"
+    ],
+    "macbook test signal plan": [
+      "macbook test signal plan"
+    ],
+    "macbook test signal tasks": [
+      "macbook test signal tasks"
     ],
     "machine and consumer cutover implementation summary": [
       "machine and consumer cutover implementation summary"
@@ -81892,6 +81934,18 @@
     "narrow the alignment drift guard so it skips": [
       "narrow the alignment drift guard so it skips"
     ],
+    "nas router receiver": [
+      "nas router receiver"
+    ],
+    "nas router receiver implementation summary": [
+      "nas router receiver implementation summary"
+    ],
+    "nas router receiver plan": [
+      "nas router receiver plan"
+    ],
+    "nas router receiver tasks": [
+      "nas router receiver tasks"
+    ],
     "native": [
       "native"
     ],
@@ -82515,6 +82569,18 @@
     ],
     "nfkc unification hardening": [
       "nfkc unification hardening"
+    ],
+    "night watch": [
+      "night watch"
+    ],
+    "night watch implementation summary": [
+      "night watch implementation summary"
+    ],
+    "night watch plan": [
+      "night watch plan"
+    ],
+    "night watch tasks": [
+      "night watch tasks"
     ],
     "nightly backup on the mac": [
       "nightly backup on the mac"
@@ -90090,6 +90156,9 @@
     "phase 1 research": [
       "phase 1 research"
     ],
+    "phase 1 research home defender bots": [
+      "phase 1 research home defender bots"
+    ],
     "phase 1 research pi bolt terminal design": [
       "phase 1 research pi bolt terminal design"
     ],
@@ -91473,6 +91542,9 @@
     "phase 2 loop runner record rows": [
       "phase 2 loop runner record rows"
     ],
+    "phase 2 macbook test signal": [
+      "phase 2 macbook test signal"
+    ],
     "phase 2 mcp aside devtools": [
       "phase 2 mcp aside devtools"
     ],
@@ -92259,6 +92331,9 @@
     "phase 3 literal hook renames": [
       "phase 3 literal hook renames"
     ],
+    "phase 3 log event source": [
+      "phase 3 log event source"
+    ],
     "phase 3 loop scorer isolation": [
       "phase 3 loop scorer isolation"
     ],
@@ -92754,6 +92829,9 @@
     "phase 4 name file in plan phase lines": [
       "phase 4 name file in plan phase lines"
     ],
+    "phase 4 nas router receiver": [
+      "phase 4 nas router receiver"
+    ],
     "phase 4 navigation and help": [
       "phase 4 navigation and help"
     ],
@@ -93111,6 +93189,9 @@
     "phase 5 memory": [
       "phase 5 memory"
     ],
+    "phase 5 night watch": [
+      "phase 5 night watch"
+    ],
     "phase 5 open ends": [
       "phase 5 open ends"
     ],
@@ -93464,6 +93545,9 @@
     ],
     "phase 6 live trials": [
       "phase 6 live-trials"
+    ],
+    "phase 6 macbook real logins": [
+      "phase 6 macbook real logins"
     ],
     "phase 6 mcp mobbin": [
       "phase 6 mcp mobbin"
@@ -108373,6 +108457,18 @@
     ],
     "research graph stop blockers": [
       "research graph stop blockers"
+    ],
+    "research home defender bots": [
+      "research home defender bots"
+    ],
+    "research home defender bots implementation summary": [
+      "research home defender bots implementation summary"
+    ],
+    "research home defender bots plan": [
+      "research home defender bots plan"
+    ],
+    "research home defender bots tasks": [
+      "research home defender bots tasks"
     ],
     "research how close skilled bots can get": [
       "research how close skilled bots can get"
