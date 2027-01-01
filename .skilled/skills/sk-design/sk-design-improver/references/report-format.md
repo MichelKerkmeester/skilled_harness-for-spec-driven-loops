@@ -7,7 +7,7 @@ trigger_phrases:
   - "severity and evidence rules"
 importance_tier: important
 contextType: implementation
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # Report Format
@@ -33,7 +33,7 @@ The report always ends with a Not checked list. It names everything you could no
 
 ## 4. Before and after
 
-After a fix, list what changed by screen. Capture before and after of the same screen with the same data and appearance when you can.
+After a fix, list what changed by screen. Capture before and after of the same screen with the same data and appearance when you can. Put them next to each other at the same size and enlarge the changed regions. When the biggest visible difference is not the one you meant, make one more pass and no more. Without pictures, this goes under Not checked.
 
 ## 5. Rewritten copy
 

@@ -7,7 +7,7 @@ trigger_phrases:
   - "design improver process"
 importance_tier: important
 contextType: implementation
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # Improve Workflow
@@ -24,6 +24,8 @@ Use the screens the person named. If the person names none, use the first-run pa
 
 ## 3. Form your own view
 
+Look at a picture of the screen before any edit, drawn now or saved in the project. Name the one element that should lead the screen. When nothing leads or the wrong thing leads, that is the first finding. Without a picture, say so in the report and make no claim about how the screen looks.
+
 Walk each top task as three people before you run the detector: a first-time user, a returning user in a hurry and a user with the largest text who uses a screen reader. Note what slows each of them, so the sign list does not become the review.
 
 ## 4. Scan
@@ -32,17 +34,21 @@ Run `node scripts/scan.cjs <paths> [--platform web|mobile|universal]`. Pass `--p
 
 ## 5. Diagnose
 
-Check the signs in [generic-design-signs.md](generic-design-signs.md). Verify numbers, live indicators, keyboard use and zoom with [review-vocabulary.md](review-vocabulary.md). For a mobile screen, read the guide of its stack: [mobile-react-native-expo.md](mobile-react-native-expo.md), [mobile-swift.md](mobile-swift.md) or [mobile-android.md](mobile-android.md). Put anything that blocks or slows a task before anything that is only visual.
+Check the signs in [generic-design-signs.md](generic-design-signs.md). Verify numbers, live indicators, keyboard use and zoom with [review-vocabulary.md](review-vocabulary.md). For a mobile screen, read the guide of its stack: [mobile-react-native-expo.md](mobile-react-native-expo.md), [mobile-swift.md](mobile-swift.md) or [mobile-android.md](mobile-android.md). Put anything that blocks or slows a task before anything that is only visual. List the leader finding first among the visual findings.
 
 ## 6. Call it heavy, light or healthy
 
 - **Heavy.** Generic signs across color, type, icons, copy and layout, or a core task that is blocked. Plan the full treatment.
-- **Light.** A mostly designed screen with a few signs left. Fix only the findings and keep the palette, type and layout.
+- **Light.** A mostly designed screen with a few signs left. Offer the fixes and edit only what the person accepts. Keep the palette, type and layout.
 - **Healthy.** Say so plainly. Offer small refinements and apply them only if the person agrees. Never change a good screen to make it different.
+
+Plan the visual work in this order: type size and weight, then spacing and grouping, then color, then motion. A blocked or slowed task still comes before anything visual.
 
 ## 7. Agree the change
 
-For a heavy case, write a short direction from what the product does and who uses it. Show it with the diagnosis and wait for the answer before the first edit. For a light case, say which findings you will fix and go ahead. For a healthy case, stop unless the person agrees.
+List every planned edit as one row of a table with Before, After and Why. Write the cells in words about what a person sees or can do. Leave out an edit that changes nothing a person can see or use, such as moving strings to another file. Accessibility fixes count as something a person can use.
+
+For a heavy case, write a short direction from what the product does and who uses it. Show it with the diagnosis and wait for the answer before the first edit. For a light or healthy case, the rows of the table are the offers. Edit only what the person accepts. Under `:auto` nobody can accept an offer, so the report lists the offers and no file is edited.
 
 ## 8. Record the wiring
 
@@ -52,9 +58,13 @@ Before the first edit, run `node scripts/record.js <paths>` on the files in scop
 
 Fix tokens and shared components before single screens, then screens in the order of the findings. Limit the diff to the agreed screens and the shared code those screens need.
 
+Pick the one change that helps the screen most and make it first, still through shared tokens where they exist. A step between type sizes needs a ratio of about 1.25 to be seen. A ratio of 1.125 to 1.2 is enough in a dense app screen.
+
 ## 10. Verify
 
 Rebuild and re-check the changed screens. Run the detector again on the changed files. Run `node scripts/record.js --check`: exit code 2 means something went missing. Restore it or ask first. Never drop a control silently. Run the page probe `scripts/dom-probe.js` when a browser is available. Without one, the report says "not checked" for what it would have measured.
+
+Put before and after next to each other at the same size and enlarge the changed regions. When the biggest visible difference is not the one you meant, make one more pass and no more. Without pictures, this goes under Not checked.
 
 ## 11. Fresh eyes
 

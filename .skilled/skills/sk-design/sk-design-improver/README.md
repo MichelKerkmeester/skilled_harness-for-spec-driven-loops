@@ -8,7 +8,7 @@ trigger_phrases:
   - "make it look less generic"
 importance_tier: normal
 contextType: general
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # sk-design-improver
@@ -28,9 +28,9 @@ version: 1.0.0.0
 
 ### What It Does
 
-The mode reads the project context and its accepted exceptions, sets the scope and forms its own view of the screens before any tool runs. It runs the detector through `scripts/scan.cjs` and checks every hit in context, because a hit is a lead and not a finding. It calls the case heavy, light or healthy and agrees the change before the first edit.
+The mode reads the project context and its accepted exceptions, sets the scope and forms its own view of the screens before any tool runs. It looks at a picture of the screen first and names the one element that should lead. It runs the detector through `scripts/scan.cjs` and checks every hit in context, because a hit is a lead and not a finding. It calls the case heavy, light or healthy. A heavy case agrees the change before the first edit. A light or healthy case gets offers and edits only what the person accepts.
 
-Before editing, `scripts/record.js` saves the wiring of the files in scope: every link, field and handler. Fixes start at shared tokens and shared components and move to single screens. After the last edit, `node scripts/record.js --check` names anything that went missing. One fresh-eyes reviewer looks at the result when a sub-agent can start.
+Before editing, `scripts/record.js` saves the wiring of the files in scope: every link, field and handler. Fixes start at shared tokens and shared components and move to single screens. The biggest visible change comes first. After the last edit, `node scripts/record.js --check` names anything that went missing. One fresh-eyes reviewer looks at the result when a sub-agent can start.
 
 ### What Stays Out of This Mode
 
@@ -59,10 +59,14 @@ The sign list lives in [references/generic-design-signs.md](references/generic-d
 
 ## 4. CREDITS
 
-This mode adapts ideas from two skills. The scripts `scripts/detect.js`, `scripts/record.js` and `scripts/dom-probe.js` come from unslop-anything version 4.1.0 at commit cb36b17. Only issue numbers in comments were removed. Their license is in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). The guides are written in our own words.
+This mode adapts ideas from six skills. The scripts `scripts/detect.js`, `scripts/record.js` and `scripts/dom-probe.js` come from unslop-anything version 4.1.0 at commit cb36b17. Only issue numbers in comments were removed. Their license is in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). The guides are written in our own words. The last four credits are ideas only. No text or code was copied from them.
 
 - **unslop-anything** by Erkam Yaman (MIT): the detector and its scan command, the diagnose and agree workflow, the wiring record and the fresh-eyes review.
 - **apple-design-skill** by Peilin Wu (MIT): the review lenses and an improvement mode that plans tokens before layout.
+- **design-taste** by madebymustafa (MIT): look at the screen first and name what leads.
+- **taste-skill** by Leonxlnx (MIT): judge the picture and not the code.
+- **designtaste** by ethanplusai (MIT): offer before editing and compare side by side.
+- **design-taste** by h3nryprod01 (MIT): type steps and the before, after and why table.
 
 ## 5. RELATED DOCUMENTS
 

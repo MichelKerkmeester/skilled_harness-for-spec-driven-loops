@@ -141,7 +141,7 @@ When a measured reference reports a ratio, do not generate the next size by mult
 
 1. **Load the skill.** Read `.skilled/skills/sk-design/sk-design-improver/SKILL.md` and follow `references/improve-workflow.md` for the twelve steps from context to report.
 2. **No fresh-eyes step.** This agent may not start another agent, so it skips the fresh-eyes reviewer and says "no fresh look happened" in its report.
-3. **No questions.** For a heavy case it returns the proposed direction and stops before the first edit. It does not ask the person to agree the change.
+3. **No questions.** For a heavy case it returns the proposed direction and stops before the first edit. For a light or healthy case it lists the offers and edits no file. It does not ask the person to agree the change.
 
 ---
 
